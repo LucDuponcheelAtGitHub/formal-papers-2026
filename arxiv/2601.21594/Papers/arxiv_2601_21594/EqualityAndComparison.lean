@@ -11,9 +11,13 @@ module
    implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_21594.MainTwoFunctionTheorem
+public import Papers.arxiv_2601_21594.Defs
 
 import Papers.arxiv_2601_21594.ElementaryInequalities
+import Papers.arxiv_2601_21594.MainTwoFunctionTheorem
+import Papers.arxiv_2601_21594.ReverseLp
+import Papers.arxiv_2601_21594.TwoFunctionApplications
+import Papers.arxiv_2601_21594.TwoFunctionBounds
 
 /-!
 # Equality Characterization in Remark 2.4 and Example 2.5 (Mooney Comparison)
@@ -21,40 +25,48 @@ import Papers.arxiv_2601_21594.ElementaryInequalities
 This module formalizes the equality characterization in Remark 2.4 and Example 2.5 of Aghajani and
 Kinnunen (`arXiv:2601.21594`, Section 2):
 
-1. **Equality characterization in Remark 2.4 (`\label{equality}`, lines 552--555)**:
+1. **Equality characterization in Remark 2.4 (`pams.tex` lines 552--555)**:
    * For `1 < p`, `p ≠ 2`, and nonnegative `f, g ∈ Lᵖ(μ)` with `lpNorm g (ENNReal.ofReal p) μ ≠ 0`,
      `upperJ p μ f g = lowerJ p μ f g` holds if and only if either `f * g = 0` almost everywhere
      (disjoint supports) or there exist `α', β' > 0` such that `α' * f x = β' * g x` almost
      everywhere on `{x | g x ≠ 0}`.
-2. **Example 2.5 (`\label{comparison}`, lines 558--571)**:
+2. **Example 2.5 (`pams.tex` lines 558--571)**:
    * On disjoint sets `A, B` with `f = α • A.indicator φ + B.indicator ψ₁` and
-     `g = β • A.indicator φ + B.indicator ψ₂` (`2 < p`):
-     * When `ψ₂ = 0`, exact equality `lowerJ p μ f g = upperJ p μ f g` holds in Theorem 1.1 while
-       `upperJ p μ f g * (‖f‖_p^p + ‖g‖_p^p) < mooneyBound p μ f g`, strictly improving on the
-       Ivanisvili–Mooney upper bound.
-     * By right-continuity at `0`, the strict improvement over `mooneyBound p μ f g` persists for
-       all sufficiently small perturbations `ψ₂ = ε • ψ₂₀` (`0 < ε < δ`).
+     `g = β • A.indicator φ + B.indicator ψ₂`:
+     * For `2 < p`, when `ψ₂ = 0`, exact equality `lowerJ p μ f g = upperJ p μ f g` holds in
+       Theorem 1.1 while `upperJ p μ f g * (‖f‖_p^p + ‖g‖_p^p) < mooneyBound p μ f g`, strictly
+       improving on the Ivanisvili–Mooney upper bound; moreover, this strict improvement persists
+       uniformly over all nonnegative `ψ₂` in a sufficiently small `L^p(B)` ball
+       (`0 < ‖B.indicator ψ₂‖_p < δ`).
+     * For `1 < p < 2`, when `ψ₂ = 0`, exact equality `lowerJ p μ f g = upperJ p μ f g` holds
+       and `mooneyBound p μ f g < upperJ p μ f g * (‖f‖_p^p + ‖g‖_p^p)`, strictly improving on
+       the reversed Ivanisvili–Mooney lower bound; this strict improvement likewise persists
+       uniformly over a sufficiently small `L^p(B)` ball (`0 < ‖B.indicator ψ₂‖_p < δ`).
 
 ## Main declarations
 
 * `Papers.arxiv_2601_21594.upperJ_eq_lowerJ_iff_disjoint_or_proportional`: equality criterion
   in Remark 2.4.
-* `Papers.arxiv_2601_21594.example_eq_and_lt_mooneyBound_of_zero`: Example 2.5 when `ψ₂ = 0`.
-* `Papers.arxiv_2601_21594.example_lt_mooneyBound_eventually_small`: Example 2.5 for small
-  nonzero `ψ₂`.
+* `Papers.arxiv_2601_21594.example_eq_and_lt_mooneyBound_of_zero`: Example 2.5 (`2 < p`, `ψ₂ = 0`).
+* `Papers.arxiv_2601_21594.example_lt_mooneyBound_eventually_small`: Example 2.5 (`2 < p`, uniform
+  small `L^p(B)` ball).
+* `Papers.arxiv_2601_21594.example_eq_and_mooneyBound_lt_of_zero`: Example 2.5 (`1 < p < 2`,
+  `ψ₂ = 0`).
+* `Papers.arxiv_2601_21594.example_mooneyBound_lt_eventually_small`: Example 2.5 (`1 < p < 2`,
+  uniform small `L^p(B)` ball).
 
 ## Source correspondence
 
 * `pams.tex` (`arXiv:2601.21594`):
-  * Remark 2.4 (`\label{equality}`, lines 552--555).
-  * Example 2.5 (`\label{comparison}`, lines 558--571).
+  * Remark 2.4 (lines 552--555).
+  * Example 2.5 (lines 558--571).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Real Set
 open scoped ENNReal Topology
@@ -722,335 +734,616 @@ theorem example_eq_and_lt_mooneyBound_of_zero {p α' β' : ℝ} (hp : 2 < p)
   rw [h_prod_eq, hfg_pow, hmooney_eq]
   exact lt_mooneyScalarRHS_of_two_lt hp hα hβ hX_pos hY_pos
 
-private lemma continuousAt_lpNorm_add_smul {p : ℝ} (hp : 1 ≤ p) {u v : α → ℝ}
-    (hu : MemLp u (ENNReal.ofReal p) μ) (hv : MemLp v (ENNReal.ofReal p) μ) :
-    ContinuousAt (fun ε : ℝ ↦ lpNorm (u + ε • v) (ENNReal.ofReal p) μ) 0 := by
-  have hp1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal p := by
-    rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hp
-  refine Metric.continuousAt_iff.2 fun η hη ↦ ?_
-  let M : ℝ := lpNorm v (ENNReal.ofReal p) μ
-  have hM_nn : 0 ≤ M := lpNorm_nonneg
-  refine ⟨η / (M + 1), div_pos hη (by linarith), fun {ε} hε ↦ ?_⟩
-  rw [Real.dist_eq, sub_zero] at hε
-  rw [Real.dist_eq]
-  have hu0 : u + (0 : ℝ) • v = u := by ext x; simp
-  rw [hu0]
-  have hdiff1 : lpNorm (u + ε • v) (ENNReal.ofReal p) μ - lpNorm u (ENNReal.ofReal p) μ ≤
-      |ε| * M := by
-    calc
-      lpNorm (u + ε • v) (ENNReal.ofReal p) μ - lpNorm u (ENNReal.ofReal p) μ
-          ≤ lpNorm (ε • v) (ENNReal.ofReal p) μ := by
-            linarith [lpNorm_add_le (g := ε • v) hu hp1]
-      _ = |ε| * M := by
-            rw [lpNorm_const_smul, coe_nnNorm, Real.norm_eq_abs]
-  have hdiff2 : lpNorm u (ENNReal.ofReal p) μ - lpNorm (u + ε • v) (ENNReal.ofReal p) μ ≤
-      |ε| * M := by
-    have h1 : u = (u + ε • v) + (-ε) • v := by ext x; simp
-    conv_lhs => lhs; rw [h1]
-    calc
-      lpNorm ((u + ε • v) + (-ε) • v) (ENNReal.ofReal p) μ -
-          lpNorm (u + ε • v) (ENNReal.ofReal p) μ
-          ≤ lpNorm ((-ε) • v) (ENNReal.ofReal p) μ := by
-            linarith [lpNorm_add_le (g := (-ε) • v) (hu.add (hv.const_smul ε)) hp1]
-      _ = |ε| * M := by
-            rw [lpNorm_const_smul, coe_nnNorm, Real.norm_eq_abs, abs_neg]
-  have habs : |lpNorm (u + ε • v) (ENNReal.ofReal p) μ - lpNorm u (ENNReal.ofReal p) μ| ≤
-      |ε| * M := abs_le.2 ⟨by linarith, hdiff1⟩
-  have hM : |ε| * M < η := by
-    have h1 := (lt_div_iff₀ (by linarith : 0 < M + 1)).1 hε
-    nlinarith [abs_nonneg ε]
-  exact habs.trans_lt hM
+private noncomputable def exJFun (p α' β' X Y : ℝ) (t : ℝ × ℝ × ℝ) : ℝ :=
+  (1 + ((1 + (α' ^ (p - 1) * β' * X + t.1) ^ (1 / (p - 1)) /
+      (β' ^ p * X + t.2.1) ^ (1 / (p - 1))) ^ p - 1 -
+    ((α' ^ (p - 1) * β' * X + t.1) ^ (1 / (p - 1)) /
+      (β' ^ p * X + t.2.1) ^ (1 / (p - 1))) ^ p) /
+    (1 + (α' ^ p * X + Y) / (β' ^ p * X + t.2.1))) *
+    ((α' ^ p * X + Y) + (β' ^ p * X + t.2.1))
 
-/-- **Example 2.5 (persistence for small nonzero `ψ₂`).** Under the hypotheses of
-`example_eq_and_lt_mooneyBound_of_zero`, if `ψ₂₀ 1_B ∈ Lᵖ(μ)` is nonnegative with
-`0 < lpNorm (B.indicator ψ₂₀) (ENNReal.ofReal p) μ`, then there exists `δ > 0` such that for all
-`ε ∈ Ioo 0 δ`, setting `g_ε = β • A.indicator φ + ε • B.indicator ψ₂₀`, we have
-`0 < lpNorm (B.indicator (ε • ψ₂₀)) (ENNReal.ofReal p) μ` and
-`upperJ p μ f g_ε * (‖f‖_p^p + ‖g_ε‖_p^p) < mooneyBound p μ f g_ε`. -/
-theorem example_lt_mooneyBound_eventually_small {p α' β' : ℝ} (hp : 2 < p)
+private noncomputable def exMFun (p α' β' X Y : ℝ) (t : ℝ × ℝ × ℝ) : ℝ :=
+  (((1 + √(1 - ((2 * ((α' * β') ^ (p / 2) * X + t.2.2)) /
+      ((α' ^ p * X + Y) + (β' ^ p * X + t.2.1))) ^ 2)) / 2) ^ (1 / p) +
+    ((1 - √(1 - ((2 * ((α' * β') ^ (p / 2) * X + t.2.2)) /
+      ((α' ^ p * X + Y) + (β' ^ p * X + t.2.1))) ^ 2)) / 2) ^ (1 / p)) ^ p *
+    ((α' ^ p * X + Y) + (β' ^ p * X + t.2.1))
+
+private lemma example_perturbation_identities {p α' β' : ℝ} (hp1 : 1 < p)
     (hα : 0 < α') (hβ : 0 < β') {A B : Set α} (hdisj : Disjoint A B)
-    {φ ψ₁ ψ₂₀ : α → ℝ}
+    {φ ψ₁ ψ₂ : α → ℝ}
     (hφ : MemLp (A.indicator φ) (ENNReal.ofReal p) μ)
     (hψ₁ : MemLp (B.indicator ψ₁) (ENNReal.ofReal p) μ)
-    (hψ₂₀ : MemLp (B.indicator ψ₂₀) (ENNReal.ofReal p) μ)
+    (hψ₂ : MemLp (B.indicator ψ₂) (ENNReal.ofReal p) μ)
     (hφ_nn : ∀ᵐ x ∂μ, 0 ≤ A.indicator φ x)
     (hψ₁_nn : ∀ᵐ x ∂μ, 0 ≤ B.indicator ψ₁ x)
-    (hψ₂₀_nn : ∀ᵐ x ∂μ, 0 ≤ B.indicator ψ₂₀ x)
-    (hX_pos : 0 < ∫ x, A.indicator φ x ^ p ∂μ)
-    (hY_pos : 0 < ∫ x, B.indicator ψ₁ x ^ p ∂μ)
-    (hψ₂₀_pos : 0 < lpNorm (B.indicator ψ₂₀) (ENNReal.ofReal p) μ) :
+    (hψ₂_nn : ∀ᵐ x ∂μ, 0 ≤ B.indicator ψ₂ x)
+    (hX_pos : 0 < ∫ x, A.indicator φ x ^ p ∂μ) :
+    let X : ℝ := ∫ x, A.indicator φ x ^ p ∂μ
+    let Y : ℝ := ∫ x, B.indicator ψ₁ x ^ p ∂μ
     let f : α → ℝ := α' • A.indicator φ + B.indicator ψ₁
-    let g : ℝ → α → ℝ := fun ε ↦ β' • A.indicator φ + ε • B.indicator ψ₂₀
-    ∃ δ > 0, ∀ ε ∈ Ioo 0 δ,
-      0 < lpNorm (B.indicator (ε • ψ₂₀)) (ENNReal.ofReal p) μ ∧
-        upperJ p μ f (g ε) *
-          (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm (g ε) (ENNReal.ofReal p) μ ^ p) <
-            mooneyBound p μ f (g ε) := by
-  intro f g
-  have hp0 : 0 < p := by linarith
-  have hp1 : 1 < p := by linarith
-  have hp1_pos : 0 < p - 1 := by linarith
-  have h_base := example_eq_and_lt_mooneyBound_of_zero hp hα hβ hdisj hφ hψ₁ hφ_nn hψ₁_nn
-    hX_pos hY_pos
-  have hg0_eq : g 0 = β' • A.indicator φ := by ext x; simp [g]
-  have h_g0_pos : 0 < lpNorm (g 0) (ENNReal.ofReal p) μ := by
-    rw [hg0_eq, lpNorm_const_smul, coe_nnNorm, Real.norm_of_nonneg hβ.le]
-    refine mul_pos hβ ?_
-    by_contra hle
-    have h0 : lpNorm (A.indicator φ) (ENNReal.ofReal p) μ = 0 :=
-      le_antisymm (not_lt.1 hle) lpNorm_nonneg
-    have h2 := lpNorm_rpow_eq_integral_of_nonneg hp0 hφ_nn hφ
-    rw [h0, Real.zero_rpow hp0.ne'] at h2
-    linarith
-  have h_g0_conj_pos :
-      0 < lpNorm (fun x ↦ g 0 x ^ (p / (p - 1))) (ENNReal.ofReal (p - 1)) μ := by
-    have hg0_nn : ∀ᵐ x ∂μ, 0 ≤ g 0 x := by
-      filter_upwards [hφ_nn] with x hx
-      dsimp only [g, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      linarith [mul_nonneg hβ.le hx]
-    rw [lpNorm_rpow_conj_sub_one hp1 hg0_nn
-      (by rw [hg0_eq]; exact (hφ.const_smul β').aestronglyMeasurable)]
-    exact Real.rpow_pos_of_pos h_g0_pos _
+    let g : α → ℝ := β' • A.indicator φ + B.indicator ψ₂
+    let s₁ : ℝ := ∫ x, B.indicator ψ₁ x ^ (p - 1) * B.indicator ψ₂ x ∂μ
+    let s₂ : ℝ := lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ ^ p
+    let s₃ : ℝ := ∫ x, (B.indicator ψ₁ x * B.indicator ψ₂ x) ^ (p / 2) ∂μ
+    0 ≤ s₁ ∧ s₁ ≤ lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ *
+        lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ ^ (p - 1) ∧
+      0 ≤ s₂ ∧
+      0 ≤ s₃ ∧ s₃ ≤ (lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ *
+        lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ) ^ (p / 2) ∧
+      lpNorm f (ENNReal.ofReal p) μ ^ p = α' ^ p * X + Y ∧
+      lpNorm g (ENNReal.ofReal p) μ ^ p = β' ^ p * X + s₂ ∧
+      lpNorm g (ENNReal.ofReal p) μ ≠ 0 ∧
+      upperJ p μ f g *
+          (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) =
+        exJFun p α' β' X Y (s₁, s₂, s₃) ∧
+      mooneyBound p μ f g = exMFun p α' β' X Y (s₁, s₂, s₃) := by
+  intro X Y f g s₁ s₂ s₃
+  have hp0 : 0 < p := zero_lt_one.trans hp1
+  have hp1_pos : 0 < p - 1 := sub_pos.2 hp1
+  have hp2_pos : 0 < p / 2 := by linarith
   have hf_mem : MemLp f (ENNReal.ofReal p) μ := (hφ.const_smul α').add hψ₁
-  have hg0_mem : MemLp (g 0) (ENNReal.ofReal p) μ := by
-    rw [hg0_eq]; exact hφ.const_smul β'
+  have hg_mem : MemLp g (ENNReal.ofReal p) μ := (hφ.const_smul β').add hψ₂
   have hf_nn : ∀ᵐ x ∂μ, 0 ≤ f x := by
     filter_upwards [hφ_nn, hψ₁_nn] with x h1 h2
     dsimp only [f, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; positivity
-  have hg0_nn' : ∀ᵐ x ∂μ, 0 ≤ g 0 x := by
-    filter_upwards [hφ_nn] with x hx
-    dsimp only [g, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    linarith [mul_nonneg hβ.le hx]
-  -- Right-continuity at `0` of `ε ↦ lpNorm (fun x ↦ f x * g ε x ^ (1 / (p - 1))) (p - 1) μ`
-  have h_cont_num : ContinuousWithinAt
-      (fun ε : ℝ ↦ lpNorm (fun x ↦ f x * g ε x ^ (1 / (p - 1))) (ENNReal.ofReal (p - 1)) μ)
-      (Ici 0) 0 := by
-    let u0 : α → ℝ := fun x ↦ f x * g 0 x ^ (1 / (p - 1))
-    let v0 : α → ℝ := fun x ↦ B.indicator ψ₁ x * B.indicator ψ₂₀ x ^ (1 / (p - 1))
-    have h_ae : ∀ ε ∈ Ici (0 : ℝ),
-        (fun x ↦ f x * g ε x ^ (1 / (p - 1))) =ᵐ[μ] u0 + (ε ^ (1 / (p - 1))) • v0 := by
-      intro ε hε
-      rw [mem_Ici] at hε
-      filter_upwards [hψ₂₀_nn] with x hψ2_x
-      dsimp only [f, g, u0, v0, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      by_cases hxA : x ∈ A
-      · have hxB : x ∉ B := Set.disjoint_left.1 hdisj hxA
-        simp only [Set.indicator_of_mem hxA, Set.indicator_of_notMem hxB,
-          mul_zero, add_zero, zero_mul]
-      · by_cases hxB : x ∈ B
-        · simp only [Set.indicator_of_notMem hxA, Set.indicator_of_mem hxB] at hψ2_x ⊢
-          simp only [mul_zero, zero_mul, zero_add]
-          rw [Real.zero_rpow (one_div_ne_zero hp1_pos.ne'), Real.mul_rpow hε hψ2_x]; ring
-        · simp only [Set.indicator_of_notMem hxA, Set.indicator_of_notMem hxB,
-            mul_zero, add_zero, zero_mul]
-    have h_eq_on : EqOn
-        (fun ε : ℝ ↦ lpNorm (fun x ↦ f x * g ε x ^ (1 / (p - 1))) (ENNReal.ofReal (p - 1)) μ)
-        (fun ε : ℝ ↦ lpNorm (u0 + (ε ^ (1 / (p - 1))) • v0) (ENNReal.ofReal (p - 1)) μ)
-        (Ici 0) := fun ε hε ↦ lpNorm_ae_eq (h_ae ε hε)
-    refine ContinuousWithinAt.congr_of_eventuallyEq ?_
-      (eventuallyEq_of_mem self_mem_nhdsWithin h_eq_on) (h_eq_on (mem_Ici.2 le_rfl))
-    have h_pow_cont : ContinuousWithinAt (fun ε : ℝ ↦ ε ^ (1 / (p - 1))) (Ici 0) 0 :=
-      (Real.continuous_rpow_const (one_div_nonneg.2 hp1_pos.le)).continuousWithinAt
-    have hu0_mem : MemLp u0 (ENNReal.ofReal (p - 1)) μ :=
-      memLp_mul_rpow_inv_sub_one hp1 hf_mem hg0_mem hf_nn hg0_nn'
-    have hv0_mem : MemLp v0 (ENNReal.ofReal (p - 1)) μ :=
-      memLp_mul_rpow_inv_sub_one hp1 hψ₁ hψ₂₀ hψ₁_nn hψ₂₀_nn
-    have h_outer : ContinuousAt
-        (fun s : ℝ ↦ lpNorm (u0 + s • v0) (ENNReal.ofReal (p - 1)) μ)
-        ((0 : ℝ) ^ (1 / (p - 1))) := by
-      rw [Real.zero_rpow (one_div_ne_zero hp1_pos.ne')]
-      exact continuousAt_lpNorm_add_smul (by linarith) hu0_mem hv0_mem
-    exact h_outer.comp_continuousWithinAt (f := fun ε : ℝ ↦ ε ^ (1 / (p - 1))) h_pow_cont
-  -- Right-continuity at `0` of `ε ↦ lpNorm (fun x ↦ g ε x ^ (p / (p - 1))) (p - 1) μ`
-  have h_cont_den : ContinuousWithinAt
-      (fun ε : ℝ ↦ lpNorm (fun x ↦ g ε x ^ (p / (p - 1))) (ENNReal.ofReal (p - 1)) μ)
-      (Ici 0) 0 := by
-    let u0 : α → ℝ := fun x ↦ g 0 x ^ (p / (p - 1))
-    let v0 : α → ℝ := fun x ↦ B.indicator ψ₂₀ x ^ (p / (p - 1))
-    have h_ae : ∀ ε ∈ Ici (0 : ℝ),
-        (fun x ↦ g ε x ^ (p / (p - 1))) =ᵐ[μ] u0 + (ε ^ (p / (p - 1))) • v0 := by
-      intro ε hε
-      rw [mem_Ici] at hε
-      filter_upwards [hψ₂₀_nn] with x hψ2_x
-      dsimp only [g, u0, v0, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      by_cases hxA : x ∈ A
-      · have hxB : x ∉ B := Set.disjoint_left.1 hdisj hxA
-        simp only [Set.indicator_of_mem hxA, Set.indicator_of_notMem hxB,
-          mul_zero, add_zero, Real.zero_rpow (div_ne_zero hp0.ne' hp1_pos.ne')]
-      · by_cases hxB : x ∈ B
-        · simp only [Set.indicator_of_notMem hxA, Set.indicator_of_mem hxB] at hψ2_x ⊢
-          simp only [mul_zero, zero_mul, zero_add]
-          rw [Real.zero_rpow (div_ne_zero hp0.ne' hp1_pos.ne'), Real.mul_rpow hε hψ2_x, zero_add]
-        · simp only [Set.indicator_of_notMem hxA, Set.indicator_of_notMem hxB,
-            mul_zero, add_zero, Real.zero_rpow (div_ne_zero hp0.ne' hp1_pos.ne')]
-    have h_eq_on : EqOn
-        (fun ε : ℝ ↦ lpNorm (fun x ↦ g ε x ^ (p / (p - 1))) (ENNReal.ofReal (p - 1)) μ)
-        (fun ε : ℝ ↦ lpNorm (u0 + (ε ^ (p / (p - 1))) • v0) (ENNReal.ofReal (p - 1)) μ)
-        (Ici 0) := fun ε hε ↦ lpNorm_ae_eq (h_ae ε hε)
-    refine ContinuousWithinAt.congr_of_eventuallyEq ?_
-      (eventuallyEq_of_mem self_mem_nhdsWithin h_eq_on) (h_eq_on (mem_Ici.2 le_rfl))
-    have h_pow_cont : ContinuousWithinAt (fun ε : ℝ ↦ ε ^ (p / (p - 1))) (Ici 0) 0 :=
-      (Real.continuous_rpow_const (div_nonneg hp0.le hp1_pos.le)).continuousWithinAt
-    have hu0_mem : MemLp u0 (ENNReal.ofReal (p - 1)) μ := by
-      have h1 := hg0_mem.norm_rpow_div (ENNReal.ofReal (p / (p - 1)))
-      rw [ENNReal.toReal_ofReal (div_nonneg hp0.le hp1_pos.le),
-        ← ENNReal.ofReal_div_of_pos (div_pos hp0 hp1_pos),
-        div_div_cancel₀ hp0.ne'] at h1
-      refine h1.ae_eq (hg0_nn'.mono fun x hx ↦ ?_)
-      dsimp only [u0]; rw [Real.norm_of_nonneg hx]
-    have hv0_mem : MemLp v0 (ENNReal.ofReal (p - 1)) μ := by
-      have h1 := hψ₂₀.norm_rpow_div (ENNReal.ofReal (p / (p - 1)))
-      rw [ENNReal.toReal_ofReal (div_nonneg hp0.le hp1_pos.le),
-        ← ENNReal.ofReal_div_of_pos (div_pos hp0 hp1_pos),
-        div_div_cancel₀ hp0.ne'] at h1
-      refine h1.ae_eq (hψ₂₀_nn.mono fun x hx ↦ ?_)
-      dsimp only [v0]; rw [Real.norm_of_nonneg hx]
-    have h_outer : ContinuousAt
-        (fun s : ℝ ↦ lpNorm (u0 + s • v0) (ENNReal.ofReal (p - 1)) μ)
-        ((0 : ℝ) ^ (p / (p - 1))) := by
-      rw [Real.zero_rpow (div_ne_zero hp0.ne' hp1_pos.ne')]
-      exact continuousAt_lpNorm_add_smul (by linarith) hu0_mem hv0_mem
-    exact h_outer.comp_continuousWithinAt (f := fun ε : ℝ ↦ ε ^ (p / (p - 1))) h_pow_cont
-  -- Continuity at `0` of `ε ↦ lpNorm (g ε) p μ`
-  have h_cont_gnorm : ContinuousAt (fun ε : ℝ ↦ lpNorm (g ε) (ENNReal.ofReal p) μ) 0 :=
-    continuousAt_lpNorm_add_smul (by linarith) (hφ.const_smul β') hψ₂₀
-  -- Continuity at `0` of `ε ↦ lpNorm (fun x ↦ f x * g ε x) (p / 2) μ`
-  have h_cont_prod : ContinuousAt
-      (fun ε : ℝ ↦ lpNorm (fun x ↦ f x * g ε x) (ENNReal.ofReal (p / 2)) μ) 0 := by
-    let u0 : α → ℝ := fun x ↦ f x * g 0 x
-    let v0 : α → ℝ := fun x ↦ f x * B.indicator ψ₂₀ x
-    have h_eq : (fun ε : ℝ ↦ lpNorm (fun x ↦ f x * g ε x) (ENNReal.ofReal (p / 2)) μ) =
-        fun ε : ℝ ↦ lpNorm (u0 + ε • v0) (ENNReal.ofReal (p / 2)) μ := by
-      ext ε
-      congr 1; ext x
-      dsimp only [g, u0, v0, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      ring
-    rw [h_eq]
-    exact continuousAt_lpNorm_add_smul (by linarith)
-      (memLp_mul_half hp0 hf_mem hg0_mem) (memLp_mul_half hp0 hf_mem hψ₂₀)
-  -- Right-continuity at `0` of `upperJRatio p μ f (g ε)` and `upperJ p μ f (g ε)`
-  have h_cont_ratio : ContinuousWithinAt (fun ε : ℝ ↦ upperJRatio p μ f (g ε)) (Ici 0) 0 :=
-    h_cont_num.div h_cont_den h_g0_conj_pos.ne'
-  have h_cont_upperJ : ContinuousWithinAt (fun ε : ℝ ↦ upperJ p μ f (g ε)) (Ici 0) 0 := by
-    have h_num1 : ContinuousWithinAt
-        (fun ε : ℝ ↦ (1 + upperJRatio p μ f (g ε)) ^ p - 1 - upperJRatio p μ f (g ε) ^ p)
-        (Ici 0) 0 := by
-      refine (((continuousWithinAt_const.add h_cont_ratio).rpow_const
-        (Or.inr hp0.le)).sub continuousWithinAt_const).sub
-        (h_cont_ratio.rpow_const (Or.inr hp0.le))
-    have h_den1 : ContinuousWithinAt
-        (fun ε : ℝ ↦ 1 + (lpNorm f (ENNReal.ofReal p) μ / lpNorm (g ε) (ENNReal.ofReal p) μ) ^ p)
-        (Ici 0) 0 :=
-      continuousWithinAt_const.add
-        ((continuousWithinAt_const.div h_cont_gnorm.continuousWithinAt h_g0_pos.ne').rpow_const
-          (Or.inr hp0.le))
-    have hT0_nn : 0 ≤ lpNorm f (ENNReal.ofReal p) μ / lpNorm (g 0) (ENNReal.ofReal p) μ :=
-      div_nonneg lpNorm_nonneg lpNorm_nonneg
-    have h_den1_pos : 0 < 1 +
-        (lpNorm f (ENNReal.ofReal p) μ / lpNorm (g 0) (ENNReal.ofReal p) μ) ^ p := by
-      positivity
-    exact continuousWithinAt_const.add (h_num1.div h_den1 h_den1_pos.ne')
-  have h_cont_lhs : ContinuousWithinAt
-      (fun ε : ℝ ↦ upperJ p μ f (g ε) *
-        (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm (g ε) (ENNReal.ofReal p) μ ^ p))
-      (Ici 0) 0 :=
-    h_cont_upperJ.mul (continuousWithinAt_const.add
-      (h_cont_gnorm.continuousWithinAt.rpow_const (Or.inr hp0.le)))
-  -- Continuity at `0` of `mooneyBound p μ f (g ε)`
-  have hgp_pos : 0 < lpNorm (g 0) (ENNReal.ofReal p) μ ^ p := Real.rpow_pos_of_pos h_g0_pos _
-  have hfp_nn : 0 ≤ lpNorm f (ENNReal.ofReal p) μ ^ p := Real.rpow_nonneg lpNorm_nonneg _
-  have h_sum_pos :
-      0 < lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm (g 0) (ENNReal.ofReal p) μ ^ p := by
+  have hg_nn : ∀ᵐ x ∂μ, 0 ≤ g x := by
+    filter_upwards [hφ_nn, hψ₂_nn] with x h1 h2
+    dsimp only [g, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; positivity
+  have hs₁_nn : 0 ≤ s₁ := by
+    refine integral_nonneg_of_ae ?_
+    filter_upwards [hψ₁_nn, hψ₂_nn] with x h1 h2
+    exact mul_nonneg (Real.rpow_nonneg h1 _) h2
+  have hs₁_le : s₁ ≤ lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ *
+      lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ ^ (p - 1) := by
+    have h1 := lpNorm_one_mul_rpow_sub_one_le hp1 hψ₂_nn hψ₁_nn hψ₂ hψ₁
+    refine le_of_eq_of_le ?_ h1
+    refine integral_congr_ae (ae_of_all _ fun _ ↦ mul_comm _ _)
+  have hs₂_nn : 0 ≤ s₂ := Real.rpow_nonneg lpNorm_nonneg _
+  have hs₃_nn : 0 ≤ s₃ := by
+    refine integral_nonneg_of_ae ?_
+    filter_upwards [hψ₁_nn, hψ₂_nn] with x h1 h2
+    exact Real.rpow_nonneg (mul_nonneg h1 h2) _
+  have hs₃_le : s₃ ≤ (lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ *
+      lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ) ^ (p / 2) := by
+    have heq := integral_mul_rpow_half_eq hp0 hψ₁_nn hψ₂_nn hψ₁ hψ₂
+    have hle := lpNorm_rpow_half_mul_le hp0 hψ₁ hψ₂
+    dsimp only [s₃]
+    rw [heq]
+    exact Real.rpow_le_rpow lpNorm_nonneg hle hp2_pos.le
+  have hf_pow : lpNorm f (ENNReal.ofReal p) μ ^ p = α' ^ p * X + Y := by
+    have h_f_eq : f = A.indicator (α' • φ) + B.indicator ψ₁ := by
+      dsimp [f]; rw [smul_indicator_eq_indicator_smul]
+    have h_ind_mem : MemLp (A.indicator (α' • φ)) (ENNReal.ofReal p) μ := by
+      rw [← smul_indicator_eq_indicator_smul]; exact hφ.const_smul α'
+    have h_ind_nn : ∀ᵐ x ∂μ, 0 ≤ A.indicator (α' • φ) x := by
+      rw [← smul_indicator_eq_indicator_smul]
+      exact hφ_nn.mono fun _ h ↦ mul_nonneg hα.le h
+    rw [h_f_eq, disjoint_indicator_rpow_integral hp0 hdisj h_ind_mem hψ₁ h_ind_nn hψ₁_nn]
+    have h3 : (fun x ↦ A.indicator (α' • φ) x ^ p) =ᵐ[μ]
+        fun x ↦ α' ^ p * A.indicator φ x ^ p := by
+      rw [← smul_indicator_eq_indicator_smul]
+      exact hφ_nn.mono fun _ hx ↦ Real.mul_rpow hα.le hx
+    rw [integral_congr_ae h3, integral_const_mul]
+  have hg_pow : lpNorm g (ENNReal.ofReal p) μ ^ p = β' ^ p * X + s₂ := by
+    have h_g_eq : g = A.indicator (β' • φ) + B.indicator ψ₂ := by
+      dsimp [g]; rw [smul_indicator_eq_indicator_smul]
+    have h_ind_mem : MemLp (A.indicator (β' • φ)) (ENNReal.ofReal p) μ := by
+      rw [← smul_indicator_eq_indicator_smul]; exact hφ.const_smul β'
+    have h_ind_nn : ∀ᵐ x ∂μ, 0 ≤ A.indicator (β' • φ) x := by
+      rw [← smul_indicator_eq_indicator_smul]
+      exact hφ_nn.mono fun _ h ↦ mul_nonneg hβ.le h
+    rw [h_g_eq, disjoint_indicator_rpow_integral hp0 hdisj h_ind_mem hψ₂ h_ind_nn hψ₂_nn]
+    have h3 : (fun x ↦ A.indicator (β' • φ) x ^ p) =ᵐ[μ]
+        fun x ↦ β' ^ p * A.indicator φ x ^ p := by
+      rw [← smul_indicator_eq_indicator_smul]
+      exact hφ_nn.mono fun _ hx ↦ Real.mul_rpow hβ.le hx
+    rw [integral_congr_ae h3, integral_const_mul,
+      ← lpNorm_rpow_eq_integral_of_nonneg hp0 hψ₂_nn hψ₂]
+  have hg_ne : lpNorm g (ENNReal.ofReal p) μ ≠ 0 := by
+    intro h0
+    have hpos : 0 < β' ^ p * X + s₂ := by positivity
+    rw [h0, Real.zero_rpow hp0.ne'] at hg_pow
     linarith
-  have h_cont_gamma : ContinuousAt (fun ε : ℝ ↦ mooneyGamma p μ f (g ε)) 0 := by
-    refine (continuousAt_const.mul (h_cont_prod.rpow_const (Or.inr (by linarith)))).div
-      (continuousAt_const.add (h_cont_gnorm.rpow_const (Or.inr hp0.le))) h_sum_pos.ne'
-  have h_gamma_lt_one : mooneyGamma p μ f (g 0) < 1 := by
-    have h_f_g0_int : 2 * lpNorm (fun x ↦ f x * g 0 x) (ENNReal.ofReal (p / 2)) μ ^ (p / 2) <
-        lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm (g 0) (ENNReal.ofReal p) μ ^ p := by
-      rw [hg0_eq]
-      let X : ℝ := ∫ x, A.indicator φ x ^ p ∂μ
-      let Y : ℝ := ∫ x, B.indicator ψ₁ x ^ p ∂μ
-      have hf_pow : lpNorm f (ENNReal.ofReal p) μ ^ p = α' ^ p * X + Y := by
-        have h_f_eq : f = A.indicator (α' • φ) + B.indicator ψ₁ := by
-          dsimp [f]; rw [smul_indicator_eq_indicator_smul]
-        have h_ind_mem : MemLp (A.indicator (α' • φ)) (ENNReal.ofReal p) μ := by
-          rw [← smul_indicator_eq_indicator_smul]; exact hφ.const_smul α'
-        have h_ind_nn : ∀ᵐ x ∂μ, 0 ≤ A.indicator (α' • φ) x := by
-          rw [← smul_indicator_eq_indicator_smul]
-          exact hφ_nn.mono fun _ h ↦ mul_nonneg hα.le h
-        rw [h_f_eq, disjoint_indicator_rpow_integral hp0 hdisj h_ind_mem hψ₁ h_ind_nn hψ₁_nn]
-        have h3 : (fun x ↦ A.indicator (α' • φ) x ^ p) =ᵐ[μ]
-            fun x ↦ α' ^ p * A.indicator φ x ^ p := by
-          rw [← smul_indicator_eq_indicator_smul]
-          exact hφ_nn.mono fun _ hx ↦ Real.mul_rpow hα.le hx
-        rw [integral_congr_ae h3, integral_const_mul]
-      have hg_pow : lpNorm (β' • A.indicator φ) (ENNReal.ofReal p) μ ^ p = β' ^ p * X := by
-        rw [lpNorm_const_smul, coe_nnNorm, Real.norm_of_nonneg hβ.le,
-          Real.mul_rpow hβ.le lpNorm_nonneg, lpNorm_rpow_eq_integral_of_nonneg hp0 hφ_nn hφ]
-      have hprod_ae : (fun x ↦ f x * (β' • A.indicator φ) x) =ᵐ[μ]
-          (α' * β') • (fun x ↦ A.indicator φ x ^ 2) := by
-        refine ae_of_all _ fun x ↦ ?_
-        dsimp only [f, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        by_cases hxA : x ∈ A
-        · have hxB : x ∉ B := Set.disjoint_left.1 hdisj hxA
-          simp [Set.indicator_of_mem hxA, Set.indicator_of_notMem hxB]; ring
-        · simp [Set.indicator_of_notMem hxA]
-      have h_half_pow : lpNorm (fun x ↦ f x * (β' • A.indicator φ) x) (ENNReal.ofReal (p / 2)) μ ^
-          (p / 2) = (α' * β') ^ (p / 2) * X := by
-        rw [lpNorm_ae_eq hprod_ae, lpNorm_const_smul, coe_nnNorm,
-          Real.norm_of_nonneg (by positivity), Real.mul_rpow (by positivity) lpNorm_nonneg]
-        congr 1
-        have hsq_nn : ∀ᵐ x ∂μ, 0 ≤ A.indicator φ x ^ 2 := ae_of_all _ fun _ ↦ sq_nonneg _
-        have hsq_mem : MemLp (fun x ↦ A.indicator φ x ^ 2) (ENNReal.ofReal (p / 2)) μ := by
-          have h1 := hφ.norm_rpow_div (ENNReal.ofReal 2)
-          rw [ENNReal.toReal_ofReal zero_le_two,
-            ← ENNReal.ofReal_div_of_pos zero_lt_two] at h1
-          refine h1.ae_eq (hφ_nn.mono fun x hx ↦ ?_)
-          dsimp only; rw [Real.norm_of_nonneg hx, Real.rpow_two]
-        rw [lpNorm_rpow_eq_integral_of_nonneg (by linarith : 0 < p / 2) hsq_nn hsq_mem]
-        dsimp [X]
-        refine integral_congr_ae (hφ_nn.mono fun x hx ↦ ?_)
-        dsimp only
-        rw [← Real.rpow_two, ← Real.rpow_mul hx, show (2 : ℝ) * (p / 2) = p by ring]
-      have hamgm_ab : 2 * (α' * β') ^ (p / 2) ≤ α' ^ p + β' ^ p := by
-        have hsq : 0 ≤ (α' ^ (p / 2) - β' ^ (p / 2)) ^ 2 := sq_nonneg _
-        have ha_sq : (α' ^ (p / 2)) ^ 2 = α' ^ p := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul hα.le]; norm_num
-        have hb_sq : (β' ^ (p / 2)) ^ 2 = β' ^ p := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul hβ.le]; norm_num
-        rw [Real.mul_rpow hα.le hβ.le]
-        nlinarith
-      rw [hf_pow, hg_pow, h_half_pow]
-      nlinarith
-    rw [mooneyGamma_def, div_lt_one h_sum_pos]
-    exact h_f_g0_int
-  have h_one_sub_sq_pos : 0 < 1 - mooneyGamma p μ f (g 0) ^ 2 := by
-    have hnn := mooneyGamma_nonneg p μ f (g 0)
+  have h_num_eq : lpNorm (fun x ↦ f x * g x ^ (1 / (p - 1))) (ENNReal.ofReal (p - 1)) μ =
+      (α' ^ (p - 1) * β' * X + s₁) ^ (1 / (p - 1)) := by
+    let h : α → ℝ := fun x ↦ f x * g x ^ (1 / (p - 1))
+    have hh_mem : MemLp h (ENNReal.ofReal (p - 1)) μ :=
+      memLp_mul_rpow_inv_sub_one hp1 hf_mem hg_mem hf_nn hg_nn
+    have hh_nn : ∀ᵐ x ∂μ, 0 ≤ h x := by
+      filter_upwards [hf_nn, hg_nn] with x hfx hgx
+      exact mul_nonneg hfx (Real.rpow_nonneg hgx _)
+    have hae : (fun x ↦ h x ^ (p - 1)) =ᵐ[μ] fun x ↦
+        (α' ^ (p - 1) * β') * A.indicator φ x ^ p +
+          B.indicator ψ₁ x ^ (p - 1) * B.indicator ψ₂ x := by
+      filter_upwards [hφ_nn, hψ₁_nn, hψ₂_nn] with x hφx hψ1x hψ2x
+      dsimp only [h, f, g, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      by_cases hxA : x ∈ A
+      · have hxB : x ∉ B := Set.disjoint_left.1 hdisj hxA
+        simp only [Set.indicator_of_mem hxA, Set.indicator_of_notMem hxB,
+          add_zero, Real.zero_rpow hp1_pos.ne', zero_mul] at hφx ⊢
+        rw [Real.mul_rpow (mul_nonneg hα.le hφx)
+            (Real.rpow_nonneg (mul_nonneg hβ.le hφx) _),
+          ← Real.rpow_mul (mul_nonneg hβ.le hφx),
+          one_div_mul_cancel hp1_pos.ne', Real.rpow_one,
+          Real.mul_rpow hα.le hφx]
+        have hφ_pow : φ x ^ (p - 1) * φ x = φ x ^ p := by
+          conv_lhs => rhs; rw [← Real.rpow_one (φ x)]
+          rw [← Real.rpow_add' hφx (by linarith : (p - 1) + 1 ≠ 0)]
+          ring_nf
+        calc
+          α' ^ (p - 1) * φ x ^ (p - 1) * (β' * φ x)
+              = α' ^ (p - 1) * β' * (φ x ^ (p - 1) * φ x) := by ring
+          _ = α' ^ (p - 1) * β' * φ x ^ p := by rw [hφ_pow]
+      · by_cases hxB : x ∈ B
+        · simp only [Set.indicator_of_notMem hxA, Set.indicator_of_mem hxB,
+            mul_zero, zero_add, Real.zero_rpow hp0.ne'] at hψ1x hψ2x ⊢
+          rw [Real.mul_rpow hψ1x (Real.rpow_nonneg hψ2x _),
+            ← Real.rpow_mul hψ2x, one_div_mul_cancel hp1_pos.ne', Real.rpow_one]
+        · simp [Set.indicator_of_notMem hxA, Set.indicator_of_notMem hxB,
+            Real.zero_rpow hp1_pos.ne', Real.zero_rpow hp0.ne']
+    have hint1 : Integrable (fun x ↦ (α' ^ (p - 1) * β') * A.indicator φ x ^ p) μ := by
+      have h1 := hφ.integrable_norm_rpow (ENNReal.ofReal_pos.2 hp0).ne' ENNReal.ofReal_ne_top
+      rw [ENNReal.toReal_ofReal hp0.le] at h1
+      exact (h1.congr (hφ_nn.mono fun x hx ↦ by
+        dsimp only; rw [Real.norm_of_nonneg hx])).const_mul _
+    have hint2 : Integrable (fun x ↦ B.indicator ψ₁ x ^ (p - 1) * B.indicator ψ₂ x) μ :=
+      integrable_rpow_sub_one_mul hp1 hψ₁ hψ₂ hψ₁_nn
+    have hint_eq : ∫ x, h x ^ (p - 1) ∂μ = α' ^ (p - 1) * β' * X + s₁ := by
+      rw [integral_congr_ae hae, integral_add hint1 hint2, integral_const_mul]
+    calc
+      lpNorm h (ENNReal.ofReal (p - 1)) μ
+          = (lpNorm h (ENNReal.ofReal (p - 1)) μ ^ (p - 1)) ^ (1 / (p - 1)) := by
+            rw [← Real.rpow_mul lpNorm_nonneg, mul_one_div_cancel hp1_pos.ne', Real.rpow_one]
+      _ = (∫ x, h x ^ (p - 1) ∂μ) ^ (1 / (p - 1)) := by
+            rw [lpNorm_rpow_eq_integral_of_nonneg hp1_pos hh_nn hh_mem]
+      _ = (α' ^ (p - 1) * β' * X + s₁) ^ (1 / (p - 1)) := by rw [hint_eq]
+  have h_den_eq : lpNorm (fun x ↦ g x ^ (p / (p - 1))) (ENNReal.ofReal (p - 1)) μ =
+      (β' ^ p * X + s₂) ^ (1 / (p - 1)) := by
+    rw [lpNorm_rpow_conj_sub_one hp1 hg_nn hg_mem.aestronglyMeasurable]
+    calc
+      lpNorm g (ENNReal.ofReal p) μ ^ (p / (p - 1))
+          = ((lpNorm g (ENNReal.ofReal p) μ ^ p) ^ (1 / p)) ^ (p / (p - 1)) := by
+            rw [← Real.rpow_mul lpNorm_nonneg, mul_one_div_cancel hp0.ne', Real.rpow_one]
+      _ = (β' ^ p * X + s₂) ^ (1 / (p - 1)) := by
+            rw [hg_pow, ← Real.rpow_mul (by positivity),
+              show 1 / p * (p / (p - 1)) = 1 / (p - 1) by field_simp [hp0.ne', hp1_pos.ne']]
+  have h_ratio_eq : upperJRatio p μ f g =
+      (α' ^ (p - 1) * β' * X + s₁) ^ (1 / (p - 1)) / (β' ^ p * X + s₂) ^ (1 / (p - 1)) := by
+    rw [upperJRatio_def, h_num_eq, h_den_eq]
+  have h_T_pow : (lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ) ^ p =
+      (α' ^ p * X + Y) / (β' ^ p * X + s₂) := by
+    rw [Real.div_rpow lpNorm_nonneg lpNorm_nonneg, hf_pow, hg_pow]
+  have h_j_eq : upperJ p μ f g *
+      (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) =
+      exJFun p α' β' X Y (s₁, s₂, s₃) := by
+    dsimp only [exJFun]
+    rw [upperJ_def, h_ratio_eq, h_T_pow, hf_pow, hg_pow]
+  have h_half_pow : lpNorm (fun x ↦ f x * g x) (ENNReal.ofReal (p / 2)) μ ^ (p / 2) =
+      (α' * β') ^ (p / 2) * X + s₃ := by
+    have hprod_mem : MemLp (fun x ↦ f x * g x) (ENNReal.ofReal (p / 2)) μ :=
+      memLp_mul_half hp0 hf_mem hg_mem
+    have hprod_nn : ∀ᵐ x ∂μ, 0 ≤ f x * g x := by
+      filter_upwards [hf_nn, hg_nn] with x hfx hgx; exact mul_nonneg hfx hgx
+    have hae : (fun x ↦ (f x * g x) ^ (p / 2)) =ᵐ[μ] fun x ↦
+        (α' * β') ^ (p / 2) * A.indicator φ x ^ p +
+          (B.indicator ψ₁ x * B.indicator ψ₂ x) ^ (p / 2) := by
+      filter_upwards [hφ_nn, hψ₁_nn, hψ₂_nn] with x hφx hψ1x hψ2x
+      dsimp only [f, g, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      by_cases hxA : x ∈ A
+      · have hxB : x ∉ B := Set.disjoint_left.1 hdisj hxA
+        simp only [Set.indicator_of_mem hxA, Set.indicator_of_notMem hxB,
+          add_zero, zero_mul, Real.zero_rpow hp2_pos.ne'] at hφx ⊢
+        have h1 : α' * φ x * (β' * φ x) = (α' * β') * φ x ^ 2 := by ring
+        rw [h1, Real.mul_rpow (by positivity) (sq_nonneg _), ← Real.rpow_two,
+          ← Real.rpow_mul hφx, show (2 : ℝ) * (p / 2) = p by ring]
+      · by_cases hxB : x ∈ B
+        · simp only [Set.indicator_of_notMem hxA, Set.indicator_of_mem hxB,
+            mul_zero, zero_add, Real.zero_rpow hp0.ne']
+        · simp [Set.indicator_of_notMem hxA, Set.indicator_of_notMem hxB,
+            Real.zero_rpow hp2_pos.ne', Real.zero_rpow hp0.ne']
+    have hint1 : Integrable (fun x ↦ (α' * β') ^ (p / 2) * A.indicator φ x ^ p) μ := by
+      have h1 := hφ.integrable_norm_rpow (ENNReal.ofReal_pos.2 hp0).ne' ENNReal.ofReal_ne_top
+      rw [ENNReal.toReal_ofReal hp0.le] at h1
+      exact (h1.congr (hφ_nn.mono fun x hx ↦ by
+        dsimp only; rw [Real.norm_of_nonneg hx])).const_mul _
+    have hint2 : Integrable (fun x ↦ (B.indicator ψ₁ x * B.indicator ψ₂ x) ^ (p / 2)) μ := by
+      have h1 := (memLp_mul_half hp0 hψ₁ hψ₂).integrable_norm_rpow
+        (ENNReal.ofReal_pos.2 hp2_pos).ne' ENNReal.ofReal_ne_top
+      rw [ENNReal.toReal_ofReal hp2_pos.le] at h1
+      exact h1.congr (by
+        filter_upwards [hψ₁_nn, hψ₂_nn] with x h1 h2
+        rw [Real.norm_of_nonneg (mul_nonneg h1 h2)])
+    rw [lpNorm_rpow_eq_integral_of_nonneg hp2_pos hprod_nn hprod_mem,
+      integral_congr_ae hae, integral_add hint1 hint2, integral_const_mul]
+  have h_mooney_eq : mooneyBound p μ f g = exMFun p α' β' X Y (s₁, s₂, s₃) := by
+    dsimp only [exMFun]
+    rw [mooneyBound_def, mooneyGamma_def, hf_pow, hg_pow, h_half_pow]
+  exact ⟨hs₁_nn, hs₁_le, hs₂_nn, hs₃_nn, hs₃_le, hf_pow, hg_pow, hg_ne, h_j_eq, h_mooney_eq⟩
+
+private lemma example_continuity_setup {p α' β' X Y : ℝ} (hp1 : 1 < p)
+    (hα : 0 < α') (hβ : 0 < β') (hX_pos : 0 < X) (hY_pos : 0 < Y) :
+    ContinuousAt (exJFun p α' β' X Y) 0 ∧ ContinuousAt (exMFun p α' β' X Y) 0 ∧
+      exJFun p α' β' X Y 0 = (α' + β') ^ p * X + Y ∧
+      exMFun p α' β' X Y 0 =
+        mooneyScalarRHS p ((α' ^ p + β' ^ p) * X + Y) ((α' * β') ^ (p / 2) * X) := by
+  have hp0 : 0 < p := zero_lt_one.trans hp1
+  have hp1_pos : 0 < p - 1 := sub_pos.2 hp1
+  have hden0_pos : 0 < β' ^ p * X := by positivity
+  have hsum0_pos : 0 < (α' ^ p * X + Y) + β' ^ p * X := by positivity
+  have hnum0_pos : 0 < α' ^ (p - 1) * β' * X := by positivity
+  have hcont_t1 : ContinuousAt (fun t : ℝ × ℝ × ℝ ↦ t.1) 0 := continuous_fst.continuousAt
+  have hcont_t2 : ContinuousAt (fun t : ℝ × ℝ × ℝ ↦ t.2.1) 0 :=
+    (continuous_fst.comp continuous_snd).continuousAt
+  have hcont_t3 : ContinuousAt (fun t : ℝ × ℝ × ℝ ↦ t.2.2) 0 :=
+    (continuous_snd.comp continuous_snd).continuousAt
+  have hcont_ratio : ContinuousAt
+      (fun t : ℝ × ℝ × ℝ ↦
+        (α' ^ (p - 1) * β' * X + t.1) ^ (1 / (p - 1)) /
+          (β' ^ p * X + t.2.1) ^ (1 / (p - 1))) 0 := by
+    refine ContinuousAt.div ?_ ?_ (by simpa using (Real.rpow_pos_of_pos hden0_pos _).ne')
+    · exact (continuousAt_const.add hcont_t1).rpow_const (Or.inl (by simpa using hnum0_pos.ne'))
+    · exact (continuousAt_const.add hcont_t2).rpow_const (Or.inl (by simpa using hden0_pos.ne'))
+  have hcont_j : ContinuousAt (exJFun p α' β' X Y) 0 := by
+    unfold exJFun
+    have hT : ContinuousAt
+        (fun t : ℝ × ℝ × ℝ ↦ 1 + (α' ^ p * X + Y) / (β' ^ p * X + t.2.1)) 0 :=
+      continuousAt_const.add
+        (continuousAt_const.div (continuousAt_const.add hcont_t2) (by simpa using hden0_pos.ne'))
+    have hT0_pos : 0 < 1 + (α' ^ p * X + Y) / (β' ^ p * X + (0 : ℝ × ℝ × ℝ).2.1) := by
+      simp only [Prod.fst_zero, Prod.snd_zero, add_zero]
+      positivity
+    have hnum_cont : ContinuousAt
+        (fun t : ℝ × ℝ × ℝ ↦
+          (1 + (α' ^ (p - 1) * β' * X + t.1) ^ (1 / (p - 1)) /
+            (β' ^ p * X + t.2.1) ^ (1 / (p - 1))) ^ p - 1 -
+          ((α' ^ (p - 1) * β' * X + t.1) ^ (1 / (p - 1)) /
+            (β' ^ p * X + t.2.1) ^ (1 / (p - 1))) ^ p) 0 :=
+      (((continuousAt_const.add hcont_ratio).rpow_const (Or.inr hp0.le)).sub
+        continuousAt_const).sub (hcont_ratio.rpow_const (Or.inr hp0.le))
+    refine (continuousAt_const.add (hnum_cont.div hT hT0_pos.ne')).mul
+      (continuousAt_const.add (continuousAt_const.add hcont_t2))
+  have hcont_m : ContinuousAt (exMFun p α' β' X Y) 0 := by
+    unfold exMFun
+    have hgamma_cont : ContinuousAt
+        (fun t : ℝ × ℝ × ℝ ↦
+          (2 * ((α' * β') ^ (p / 2) * X + t.2.2)) /
+            ((α' ^ p * X + Y) + (β' ^ p * X + t.2.1))) 0 :=
+      (continuousAt_const.mul (continuousAt_const.add hcont_t3)).div
+        (continuousAt_const.add (continuousAt_const.add hcont_t2)) (by simpa using hsum0_pos.ne')
+    have hsqrt_cont : ContinuousAt
+        (fun t : ℝ × ℝ × ℝ ↦
+          √(1 - ((2 * ((α' * β') ^ (p / 2) * X + t.2.2)) /
+            ((α' ^ p * X + Y) + (β' ^ p * X + t.2.1))) ^ 2)) 0 :=
+      (continuousAt_const.sub (hgamma_cont.pow 2)).sqrt
+    have hc1 : ContinuousAt
+        (fun t : ℝ × ℝ × ℝ ↦
+          ((1 + √(1 - ((2 * ((α' * β') ^ (p / 2) * X + t.2.2)) /
+            ((α' ^ p * X + Y) + (β' ^ p * X + t.2.1))) ^ 2)) / 2) ^ (1 / p)) 0 :=
+      ((continuousAt_const.add hsqrt_cont).div_const 2).rpow_const
+        (Or.inr (one_div_nonneg.2 hp0.le))
+    have hc2 : ContinuousAt
+        (fun t : ℝ × ℝ × ℝ ↦
+          ((1 - √(1 - ((2 * ((α' * β') ^ (p / 2) * X + t.2.2)) /
+            ((α' ^ p * X + Y) + (β' ^ p * X + t.2.1))) ^ 2)) / 2) ^ (1 / p)) 0 :=
+      ((continuousAt_const.sub hsqrt_cont).div_const 2).rpow_const
+        (Or.inr (one_div_nonneg.2 hp0.le))
+    exact ((hc1.add hc2).rpow_const (Or.inr hp0.le)).mul
+      (continuousAt_const.add (continuousAt_const.add hcont_t2))
+  have hj0 : exJFun p α' β' X Y 0 = (α' + β') ^ p * X + Y := by
+    dsimp only [exJFun]
+    simp only [Prod.fst_zero, Prod.snd_zero, add_zero]
+    have hratio0 : (α' ^ (p - 1) * β' * X) ^ (1 / (p - 1)) / (β' ^ p * X) ^ (1 / (p - 1)) =
+        α' / β' := by
+      rw [← Real.div_rpow hnum0_pos.le hden0_pos.le]
+      have hdiv : α' ^ (p - 1) * β' * X / (β' ^ p * X) = (α' / β') ^ (p - 1) := by
+        have hbp : β' ^ p = β' ^ (p - 1) * β' := by
+          conv_rhs => rhs; rw [← Real.rpow_one β']
+          rw [← Real.rpow_add hβ]
+          ring_nf
+        rw [hbp, Real.div_rpow hα.le hβ.le]
+        field_simp [hX_pos.ne', hβ.ne']
+      rw [hdiv, ← Real.rpow_mul (div_nonneg hα.le hβ.le),
+        mul_one_div_cancel hp1_pos.ne', Real.rpow_one]
+    rw [hratio0]
+    have h1ab : (1 + α' / β') ^ p = (α' + β') ^ p / β' ^ p := by
+      rw [← Real.div_rpow (by positivity) hβ.le]
+      congr 1; field_simp [hβ.ne']; ring
+    have hab_rpow : (α' / β') ^ p = α' ^ p / β' ^ p := Real.div_rpow hα.le hβ.le p
+    rw [h1ab, hab_rpow]
+    have hden_ne : (α' ^ p * X + Y) + β' ^ p * X ≠ 0 := hsum0_pos.ne'
+    have hT_ne : 1 + (α' ^ p * X + Y) / (β' ^ p * X) ≠ 0 := by positivity
+    field_simp [hβ.ne', hX_pos.ne', hden_ne, hT_ne]
+    ring
+  have hm0 : exMFun p α' β' X Y 0 =
+      mooneyScalarRHS p ((α' ^ p + β' ^ p) * X + Y) ((α' * β') ^ (p / 2) * X) := by
+    dsimp only [exMFun]
+    simp only [Prod.fst_zero, Prod.snd_zero, add_zero]
+    rw [mooneyScalarRHS_def, mooneyScalarCoeff_def]
+    have hsum : (α' ^ p * X + Y) + β' ^ p * X = (α' ^ p + β' ^ p) * X + Y := by ring
+    rw [hsum]
+  exact ⟨hcont_j, hcont_m, hj0, hm0⟩
+
+private lemma delta_from_eta {p Y η : ℝ} (hp0 : 0 < p) (hη : 0 < η)
+    (hY_nn : 0 ≤ Y) :
+    ∃ δ > 0, ∀ r : ℝ, 0 ≤ r → r < δ →
+      r * Y ^ ((p - 1) / p) < η ∧ r ^ p < η ∧ (Y ^ (1 / 2 : ℝ) * r ^ (p / 2)) < η := by
+  let c₁ : ℝ := Y ^ ((p - 1) / p) + 1
+  let c₃ : ℝ := Y ^ (1 / 2 : ℝ) + 1
+  have hc₁_pos : 0 < c₁ := by dsimp [c₁]; linarith [Real.rpow_nonneg hY_nn ((p - 1) / p)]
+  have hc₃_pos : 0 < c₃ := by dsimp [c₃]; linarith [Real.rpow_nonneg hY_nn (1 / 2 : ℝ)]
+  let d₁ : ℝ := η / c₁
+  let d₂ : ℝ := (η / 2) ^ (1 / p)
+  let d₃ : ℝ := (η / c₃) ^ (2 / p)
+  have hd₁_pos : 0 < d₁ := div_pos hη hc₁_pos
+  have hd₂_pos : 0 < d₂ := Real.rpow_pos_of_pos (by linarith) _
+  have hd₃_pos : 0 < d₃ := Real.rpow_pos_of_pos (div_pos hη hc₃_pos) _
+  refine ⟨min d₁ (min d₂ d₃), lt_min hd₁_pos (lt_min hd₂_pos hd₃_pos), fun r hr0 hrδ ↦ ?_⟩
+  have hr1 : r < d₁ := hrδ.trans_le (min_le_left _ _)
+  have hr2 : r < d₂ := hrδ.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+  have hr3 : r < d₃ := hrδ.trans_le ((min_le_right _ _).trans (min_le_right _ _))
+  refine ⟨?_, ?_, ?_⟩
+  · have h1 := (lt_div_iff₀ hc₁_pos).1 hr1
+    have hle : Y ^ ((p - 1) / p) < c₁ := by dsimp [c₁]; linarith
     nlinarith
-  have h_cont_rhs : ContinuousAt (fun ε : ℝ ↦ mooneyBound p μ f (g ε)) 0 := by
-    have h_sqrt : ContinuousAt (fun ε : ℝ ↦ √(1 - mooneyGamma p μ f (g ε) ^ 2)) 0 :=
-      (continuousAt_const.sub (h_cont_gamma.pow 2)).sqrt
-    have h_c1 : ContinuousAt
-        (fun ε : ℝ ↦ ((1 + √(1 - mooneyGamma p μ f (g ε) ^ 2)) / 2) ^ (1 / p)) 0 :=
-      ((continuousAt_const.add h_sqrt).div_const 2).rpow_const (Or.inr (one_div_nonneg.2 hp0.le))
-    have h_c2 : ContinuousAt
-        (fun ε : ℝ ↦ ((1 - √(1 - mooneyGamma p μ f (g ε) ^ 2)) / 2) ^ (1 / p)) 0 :=
-      ((continuousAt_const.sub h_sqrt).div_const 2).rpow_const (Or.inr (one_div_nonneg.2 hp0.le))
-    exact ((h_c1.add h_c2).rpow_const (Or.inr hp0.le)).mul
-      (continuousAt_const.add (h_cont_gnorm.rpow_const (Or.inr hp0.le)))
-  have h_lt_at_0 : upperJ p μ f (g 0) *
-      (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm (g 0) (ENNReal.ofReal p) μ ^ p) <
-      mooneyBound p μ f (g 0) := by
-    rw [hg0_eq]; exact h_base.2.2
-  have h_ev := h_cont_lhs.eventually_lt h_cont_rhs.continuousWithinAt h_lt_at_0
-  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.mem_nhdsWithin_iff.1 h_ev
-  refine ⟨δ, hδ_pos, fun ε hε ↦ ?_⟩
-  refine ⟨?_, hδ ⟨by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hε.1]; exact hε.2,
-    mem_Ici.2 hε.1.le⟩⟩
-  rw [← smul_indicator_eq_indicator_smul, lpNorm_const_smul, coe_nnNorm,
-    Real.norm_of_nonneg hε.1.le]
-  exact mul_pos hε.1 hψ₂₀_pos
+  · have hp2_lt : r ^ p < d₂ ^ p := Real.rpow_lt_rpow hr0 hr2 hp0
+    have hd₂p : d₂ ^ p = η / 2 := by
+      dsimp [d₂]
+      rw [← Real.rpow_mul (by linarith), one_div_mul_cancel hp0.ne', Real.rpow_one]
+    linarith
+  · have hp2_pos : 0 < p / 2 := by linarith
+    have hrp2 : r ^ (p / 2) < d₃ ^ (p / 2) := Real.rpow_lt_rpow hr0 hr3 hp2_pos
+    have hd₃p : d₃ ^ (p / 2) = η / c₃ := by
+      dsimp [d₃]
+      rw [← Real.rpow_mul (div_pos hη hc₃_pos).le,
+        show (2 / p) * (p / 2) = 1 by field_simp [hp0.ne'], Real.rpow_one]
+    have h1 : r ^ (p / 2) < η / c₃ := hrp2.trans_eq hd₃p
+    have h2 : r ^ (p / 2) * c₃ < η := (lt_div_iff₀ hc₃_pos).1 h1
+    have hle : Y ^ (1 / 2 : ℝ) < c₃ := by dsimp [c₃]; linarith
+    nlinarith [Real.rpow_nonneg hr0 (p / 2)]
+
+/-- **Example 2.5 (`2 < p`, uniform strict improvement on a small `L^p(B)` ball).** Under the
+hypotheses of `example_eq_and_lt_mooneyBound_of_zero`, there exists `δ > 0` such that for EVERY
+nonnegative `ψ₂` with `ψ₂ 1_B ∈ Lᵖ(μ)` and `0 < ‖ψ₂ 1_B‖_p < δ`, setting
+`g = β • A.indicator φ + B.indicator ψ₂`, we have
+`upperJ p μ f g * (‖f‖_p^p + ‖g‖_p^p) < mooneyBound p μ f g`. -/
+theorem example_lt_mooneyBound_eventually_small {p α' β' : ℝ} (hp : 2 < p)
+    (hα : 0 < α') (hβ : 0 < β') {A B : Set α} (hdisj : Disjoint A B)
+    {φ ψ₁ : α → ℝ}
+    (hφ : MemLp (A.indicator φ) (ENNReal.ofReal p) μ)
+    (hψ₁ : MemLp (B.indicator ψ₁) (ENNReal.ofReal p) μ)
+    (hφ_nn : ∀ᵐ x ∂μ, 0 ≤ A.indicator φ x)
+    (hψ₁_nn : ∀ᵐ x ∂μ, 0 ≤ B.indicator ψ₁ x)
+    (hX_pos : 0 < ∫ x, A.indicator φ x ^ p ∂μ)
+    (hY_pos : 0 < ∫ x, B.indicator ψ₁ x ^ p ∂μ) :
+    let f : α → ℝ := α' • A.indicator φ + B.indicator ψ₁
+    ∃ δ > 0, ∀ ψ₂ : α → ℝ,
+      MemLp (B.indicator ψ₂) (ENNReal.ofReal p) μ →
+      (∀ᵐ x ∂μ, 0 ≤ B.indicator ψ₂ x) →
+      0 < lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ →
+      lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ < δ →
+      let g : α → ℝ := β' • A.indicator φ + B.indicator ψ₂
+      upperJ p μ f g *
+          (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) <
+        mooneyBound p μ f g := by
+  intro f
+  have hp0 : 0 < p := by linarith
+  have hp1 : 1 < p := by linarith
+  let X : ℝ := ∫ x, A.indicator φ x ^ p ∂μ
+  let Y : ℝ := ∫ x, B.indicator ψ₁ x ^ p ∂μ
+  obtain ⟨hcont_j, hcont_m, hj0, hm0⟩ :=
+    example_continuity_setup (X := X) (Y := Y) hp1 hα hβ hX_pos hY_pos
+  have hlt0 := lt_mooneyScalarRHS_of_two_lt hp hα hβ hX_pos hY_pos
+  rw [← hj0, ← hm0] at hlt0
+  obtain ⟨η, hη_pos, hη⟩ := Metric.mem_nhds_iff.1 (hcont_j.eventually_lt hcont_m hlt0)
+  have hY_nn' : 0 ≤ Y := integral_nonneg_of_ae (hψ₁_nn.mono fun _ hx ↦ Real.rpow_nonneg hx _)
+  obtain ⟨δ, hδ_pos, hδ⟩ := delta_from_eta (p := p) (Y := Y) hp0 hη_pos hY_nn'
+  refine ⟨δ, hδ_pos, fun ψ₂ hψ₂ hψ₂_nn hψ₂_pos hψ₂_lt ↦ ?_⟩
+  intro g
+  obtain ⟨hs₁_nn, hs₁_le, hs₂_nn, hs₃_nn, hs₃_le, _, _, _, h_j_eq, h_mooney_eq⟩ :=
+    example_perturbation_identities hp1 hα hβ hdisj hφ hψ₁ hψ₂ hφ_nn hψ₁_nn hψ₂_nn hX_pos
+  set r : ℝ := lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ
+  obtain ⟨hr1, hr2, hr3⟩ := hδ r hψ₂_pos.le hψ₂_lt
+  have hY_norm : lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ = Y ^ (1 / p) := by
+    calc
+      lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ
+          = (lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ ^ p) ^ (1 / p) := by
+            rw [← Real.rpow_mul lpNorm_nonneg, mul_one_div_cancel hp0.ne', Real.rpow_one]
+      _ = Y ^ (1 / p) := by rw [lpNorm_rpow_eq_integral_of_nonneg hp0 hψ₁_nn hψ₁]
+  have hY_pow1 : lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ ^ (p - 1) = Y ^ ((p - 1) / p) := by
+    rw [hY_norm, ← Real.rpow_mul hY_nn', one_div_mul_eq_div]
+  have hY_pow2 : lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ ^ (p / 2) = Y ^ (1 / 2 : ℝ) := by
+    rw [hY_norm, ← Real.rpow_mul hY_nn', show 1 / p * (p / 2) = 1 / 2 by field_simp [hp0.ne']]
+  have hs₁_lt : ∫ x, B.indicator ψ₁ x ^ (p - 1) * B.indicator ψ₂ x ∂μ < η := by
+    rw [hY_pow1] at hs₁_le; exact hs₁_le.trans_lt hr1
+  have hs₃_lt : ∫ x, (B.indicator ψ₁ x * B.indicator ψ₂ x) ^ (p / 2) ∂μ < η := by
+    rw [Real.mul_rpow lpNorm_nonneg hψ₂_pos.le, hY_pow2] at hs₃_le
+    exact hs₃_le.trans_lt hr3
+  have hball : (∫ x, B.indicator ψ₁ x ^ (p - 1) * B.indicator ψ₂ x ∂μ,
+      r ^ p, ∫ x, (B.indicator ψ₁ x * B.indicator ψ₂ x) ^ (p / 2) ∂μ) ∈ Metric.ball 0 η := by
+    rw [Metric.mem_ball, Prod.dist_eq, Prod.dist_eq, Real.dist_eq, Real.dist_eq, Real.dist_eq]
+    simp only [Prod.fst_zero, Prod.snd_zero, sub_zero]
+    rw [abs_of_nonneg hs₁_nn, abs_of_nonneg hs₂_nn, abs_of_nonneg hs₃_nn]
+    exact max_lt hs₁_lt (max_lt hr2 hs₃_lt)
+  rw [h_j_eq, h_mooney_eq]
+  exact hη hball
+
+/-- **Example 2.5 (`1 < p < 2`, exactness when `ψ₂ = 0` and strict improvement over Mooney's
+lower bound).** For disjoint sets `A, B`, `α, β > 0`, `1 < p < 2`, `φ 1_A ∈ Lᵖ(μ)` nonnegative
+with `0 < ∫ x, (A.indicator φ x) ^ p ∂μ`, and `ψ₁ 1_B ∈ Lᵖ(μ)` nonnegative with
+`0 < ∫ x, (B.indicator ψ₁ x) ^ p ∂μ`, setting `f = α • A.indicator φ + B.indicator ψ₁` and
+`g = β • A.indicator φ`:
+1. `lowerJ p μ f g = upperJ p μ f g`,
+2. `upperJ p μ f g * (‖f‖_p^p + ‖g‖_p^p) = ‖f + g‖_p^p`,
+3. `mooneyBound p μ f g < upperJ p μ f g * (‖f‖_p^p + ‖g‖_p^p)`. -/
+theorem example_eq_and_mooneyBound_lt_of_zero {p α' β' : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
+    (hα : 0 < α') (hβ : 0 < β') {A B : Set α} (hdisj : Disjoint A B)
+    {φ ψ₁ : α → ℝ}
+    (hφ : MemLp (A.indicator φ) (ENNReal.ofReal p) μ)
+    (hψ₁ : MemLp (B.indicator ψ₁) (ENNReal.ofReal p) μ)
+    (hφ_nn : ∀ᵐ x ∂μ, 0 ≤ A.indicator φ x)
+    (hψ₁_nn : ∀ᵐ x ∂μ, 0 ≤ B.indicator ψ₁ x)
+    (hX_pos : 0 < ∫ x, A.indicator φ x ^ p ∂μ)
+    (hY_pos : 0 < ∫ x, B.indicator ψ₁ x ^ p ∂μ) :
+    let f : α → ℝ := α' • A.indicator φ + B.indicator ψ₁
+    let g : α → ℝ := β' • A.indicator φ
+    lowerJ p μ f g = upperJ p μ f g ∧
+      upperJ p μ f g *
+          (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) =
+        lpNorm (f + g) (ENNReal.ofReal p) μ ^ p ∧
+      mooneyBound p μ f g <
+        upperJ p μ f g *
+          (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) := by
+  intro f g
+  have hp0 : 0 < p := zero_lt_one.trans hp1
+  let X : ℝ := ∫ x, A.indicator φ x ^ p ∂μ
+  let Y : ℝ := ∫ x, B.indicator ψ₁ x ^ p ∂μ
+  have hg_eq : g = β' • A.indicator φ + B.indicator (0 : α → ℝ) := by ext x; simp [g]
+  have h0_mem : MemLp (B.indicator (0 : α → ℝ)) (ENNReal.ofReal p) μ := by
+    rw [Set.indicator_zero']; exact MemLp.zero
+  have h0_nn : ∀ᵐ x ∂μ, 0 ≤ B.indicator (0 : α → ℝ) x := ae_of_all _ fun _ ↦ by simp
+  have hf_mem : MemLp f (ENNReal.ofReal p) μ := (hφ.const_smul α').add hψ₁
+  have hg_mem : MemLp g (ENNReal.ofReal p) μ := hφ.const_smul β'
+  have hf_nn : ∀ᵐ x ∂μ, 0 ≤ f x := by
+    filter_upwards [hφ_nn, hψ₁_nn] with x h1 h2
+    dsimp only [f, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; positivity
+  have hg_nn : ∀ᵐ x ∂μ, 0 ≤ g x := by
+    filter_upwards [hφ_nn] with x h1
+    dsimp only [g, Pi.smul_apply, smul_eq_mul]; positivity
+  have hprop : ∀ᵐ x ∂μ, g x ≠ 0 → β' * f x = α' * g x := by
+    refine ae_of_all _ fun x hgx_ne ↦ ?_
+    dsimp only [f, g, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hgx_ne ⊢
+    have hxA : x ∈ A := by
+      by_contra hxA; exact hgx_ne (by simp [Set.indicator_of_notMem hxA])
+    have hxB : x ∉ B := Set.disjoint_left.1 hdisj hxA
+    simp [Set.indicator_of_mem hxA, Set.indicator_of_notMem hxB]; ring
+  obtain ⟨_, _, _, _, _, _, _, hg_ne, hj_eq, hm_eq⟩ :=
+    example_perturbation_identities hp1 hα hβ hdisj hφ hψ₁ h0_mem hφ_nn hψ₁_nn h0_nn hX_pos
+  have hJ_eq : upperJ p μ f g = lowerJ p μ f g :=
+    (upperJ_eq_lowerJ_iff_disjoint_or_proportional hp1 hp2.ne hf_mem hg_mem
+      hf_nn hg_nn (by simpa [← hg_eq] using hg_ne)).2 (Or.inr ⟨β', hβ, α', hα, hprop⟩)
+  obtain ⟨_, _, hj0, hm0⟩ := example_continuity_setup (X := X) (Y := Y) hp1 hα hβ hX_pos hY_pos
+  have hzero : (∫ x, B.indicator ψ₁ x ^ (p - 1) * B.indicator (0 : α → ℝ) x ∂μ,
+      lpNorm (B.indicator (0 : α → ℝ)) (ENNReal.ofReal p) μ ^ p,
+      ∫ x, (B.indicator ψ₁ x * B.indicator (0 : α → ℝ) x) ^ (p / 2) ∂μ) = (0 : ℝ × ℝ × ℝ) := by
+    ext <;> simp [Real.zero_rpow hp0.ne', Real.zero_rpow (by linarith : p / 2 ≠ 0)]
+  rw [← hg_eq] at hj_eq hm_eq
+  rw [hzero] at hj_eq hm_eq
+  have hj_prod : upperJ p μ f g *
+      (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) =
+      (α' + β') ^ p * X + Y :=
+    hj_eq.trans hj0
+  have hfg_pow : lpNorm (f + g) (ENNReal.ofReal p) μ ^ p = (α' + β') ^ p * X + Y := by
+    have h_fg_eq : f + g = A.indicator ((α' + β') • φ) + B.indicator ψ₁ := by
+      ext x
+      dsimp only [f, g, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      by_cases hxA : x ∈ A
+      · have hxB : x ∉ B := Set.disjoint_left.1 hdisj hxA
+        simp [Set.indicator_of_mem hxA, Set.indicator_of_notMem hxB]; ring
+      · simp [Set.indicator_of_notMem hxA]
+    have hαβ_nn : 0 ≤ α' + β' := by positivity
+    have h_ind_mem : MemLp (A.indicator ((α' + β') • φ)) (ENNReal.ofReal p) μ := by
+      rw [← smul_indicator_eq_indicator_smul]; exact hφ.const_smul (α' + β')
+    have h_ind_nn : ∀ᵐ x ∂μ, 0 ≤ A.indicator ((α' + β') • φ) x := by
+      rw [← smul_indicator_eq_indicator_smul]
+      exact hφ_nn.mono fun _ h ↦ mul_nonneg hαβ_nn h
+    rw [h_fg_eq, disjoint_indicator_rpow_integral hp0 hdisj h_ind_mem hψ₁ h_ind_nn hψ₁_nn]
+    have h3 : (fun x ↦ A.indicator ((α' + β') • φ) x ^ p) =ᵐ[μ]
+        fun x ↦ (α' + β') ^ p * A.indicator φ x ^ p := by
+      rw [← smul_indicator_eq_indicator_smul]
+      exact hφ_nn.mono fun _ hx ↦ Real.mul_rpow hαβ_nn hx
+    rw [integral_congr_ae h3, integral_const_mul]
+  have hm_eval : mooneyBound p μ f g =
+      mooneyScalarRHS p ((α' ^ p + β' ^ p) * X + Y) ((α' * β') ^ (p / 2) * X) :=
+    hm_eq.trans hm0
+  refine ⟨hJ_eq.symm, hj_prod.trans hfg_pow.symm, ?_⟩
+  rw [hj_prod, hm_eval]
+  exact mooneyScalarRHS_lt_of_lt_two hp1 hp2 hα hβ hX_pos hY_pos
+
+/-- **Example 2.5 (`1 < p < 2`, uniform strict improvement on a small `L^p(B)` ball).** Under the
+hypotheses of `example_eq_and_mooneyBound_lt_of_zero`, there exists `δ > 0` such that for EVERY
+nonnegative `ψ₂` with `ψ₂ 1_B ∈ Lᵖ(μ)` and `0 < ‖ψ₂ 1_B‖_p < δ`, setting
+`g = β • A.indicator φ + B.indicator ψ₂`, we have
+`mooneyBound p μ f g < upperJ p μ f g * (‖f‖_p^p + ‖g‖_p^p)` and
+`mooneyBound p μ f g < lowerJ p μ f g * (‖f‖_p^p + ‖g‖_p^p)`. -/
+theorem example_mooneyBound_lt_eventually_small {p α' β' : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
+    (hα : 0 < α') (hβ : 0 < β') {A B : Set α} (hdisj : Disjoint A B)
+    {φ ψ₁ : α → ℝ}
+    (hφ : MemLp (A.indicator φ) (ENNReal.ofReal p) μ)
+    (hψ₁ : MemLp (B.indicator ψ₁) (ENNReal.ofReal p) μ)
+    (hφ_nn : ∀ᵐ x ∂μ, 0 ≤ A.indicator φ x)
+    (hψ₁_nn : ∀ᵐ x ∂μ, 0 ≤ B.indicator ψ₁ x)
+    (hX_pos : 0 < ∫ x, A.indicator φ x ^ p ∂μ)
+    (hY_pos : 0 < ∫ x, B.indicator ψ₁ x ^ p ∂μ) :
+    let f : α → ℝ := α' • A.indicator φ + B.indicator ψ₁
+    ∃ δ > 0, ∀ ψ₂ : α → ℝ,
+      MemLp (B.indicator ψ₂) (ENNReal.ofReal p) μ →
+      (∀ᵐ x ∂μ, 0 ≤ B.indicator ψ₂ x) →
+      0 < lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ →
+      lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ < δ →
+      let g : α → ℝ := β' • A.indicator φ + B.indicator ψ₂
+      mooneyBound p μ f g <
+          upperJ p μ f g *
+            (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) ∧
+        mooneyBound p μ f g <
+          lowerJ p μ f g *
+            (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) := by
+  intro f
+  have hp0 : 0 < p := zero_lt_one.trans hp1
+  let X : ℝ := ∫ x, A.indicator φ x ^ p ∂μ
+  let Y : ℝ := ∫ x, B.indicator ψ₁ x ^ p ∂μ
+  obtain ⟨hcont_j, hcont_m, hj0, hm0⟩ :=
+    example_continuity_setup (X := X) (Y := Y) hp1 hα hβ hX_pos hY_pos
+  have hlt0 := mooneyScalarRHS_lt_of_lt_two hp1 hp2 hα hβ hX_pos hY_pos
+  rw [← hj0, ← hm0] at hlt0
+  obtain ⟨η, hη_pos, hη⟩ := Metric.mem_nhds_iff.1 (hcont_m.eventually_lt hcont_j hlt0)
+  have hY_nn : 0 ≤ Y := integral_nonneg_of_ae (hψ₁_nn.mono fun _ hx ↦ Real.rpow_nonneg hx _)
+  obtain ⟨δ, hδ_pos, hδ⟩ := delta_from_eta (p := p) (Y := Y) hp0 hη_pos hY_nn
+  refine ⟨δ, hδ_pos, fun ψ₂ hψ₂ hψ₂_nn hψ₂_pos hψ₂_lt ↦ ?_⟩
+  intro g
+  obtain ⟨hs₁_nn, hs₁_le, hs₂_nn, hs₃_nn, hs₃_le, _, _, hg_ne, h_j_eq, h_mooney_eq⟩ :=
+    example_perturbation_identities hp1 hα hβ hdisj hφ hψ₁ hψ₂ hφ_nn hψ₁_nn hψ₂_nn hX_pos
+  set r : ℝ := lpNorm (B.indicator ψ₂) (ENNReal.ofReal p) μ
+  obtain ⟨hr1, hr2, hr3⟩ := hδ r hψ₂_pos.le hψ₂_lt
+  have hY_norm : lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ = Y ^ (1 / p) := by
+    calc
+      lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ
+          = (lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ ^ p) ^ (1 / p) := by
+            rw [← Real.rpow_mul lpNorm_nonneg, mul_one_div_cancel hp0.ne', Real.rpow_one]
+      _ = Y ^ (1 / p) := by rw [lpNorm_rpow_eq_integral_of_nonneg hp0 hψ₁_nn hψ₁]
+  have hY_pow1 : lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ ^ (p - 1) = Y ^ ((p - 1) / p) := by
+    rw [hY_norm, ← Real.rpow_mul hY_nn, one_div_mul_eq_div]
+  have hY_pow2 : lpNorm (B.indicator ψ₁) (ENNReal.ofReal p) μ ^ (p / 2) = Y ^ (1 / 2 : ℝ) := by
+    rw [hY_norm, ← Real.rpow_mul hY_nn, show 1 / p * (p / 2) = 1 / 2 by field_simp [hp0.ne']]
+  have hs₁_lt : ∫ x, B.indicator ψ₁ x ^ (p - 1) * B.indicator ψ₂ x ∂μ < η := by
+    rw [hY_pow1] at hs₁_le; exact hs₁_le.trans_lt hr1
+  have hs₃_lt : ∫ x, (B.indicator ψ₁ x * B.indicator ψ₂ x) ^ (p / 2) ∂μ < η := by
+    rw [Real.mul_rpow lpNorm_nonneg hψ₂_pos.le, hY_pow2] at hs₃_le
+    exact hs₃_le.trans_lt hr3
+  have hball : (∫ x, B.indicator ψ₁ x ^ (p - 1) * B.indicator ψ₂ x ∂μ,
+      r ^ p, ∫ x, (B.indicator ψ₁ x * B.indicator ψ₂ x) ^ (p / 2) ∂μ) ∈ Metric.ball 0 η := by
+    rw [Metric.mem_ball, Prod.dist_eq, Prod.dist_eq, Real.dist_eq, Real.dist_eq, Real.dist_eq]
+    simp only [Prod.fst_zero, Prod.snd_zero, sub_zero]
+    rw [abs_of_nonneg hs₁_nn, abs_of_nonneg hs₂_nn, abs_of_nonneg hs₃_nn]
+    exact max_lt hs₁_lt (max_lt hr2 hs₃_lt)
+  have hm_lt_u : mooneyBound p μ f g <
+      upperJ p μ f g *
+        (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) := by
+    rw [h_j_eq, h_mooney_eq]
+    exact hη hball
+  have hf_mem : MemLp f (ENNReal.ofReal p) μ := (hφ.const_smul α').add hψ₁
+  have hg_mem : MemLp g (ENNReal.ofReal p) μ := (hφ.const_smul β').add hψ₂
+  have hf_nn : ∀ᵐ x ∂μ, 0 ≤ f x := by
+    filter_upwards [hφ_nn, hψ₁_nn] with x h1 h2
+    dsimp only [f, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; positivity
+  have hg_nn : ∀ᵐ x ∂μ, 0 ≤ g x := by
+    filter_upwards [hφ_nn, hψ₂_nn] with x h1 h2
+    dsimp only [g, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; positivity
+  have hu_le_l : upperJ p μ f g ≤ lowerJ p μ f g :=
+    (upperJRatio_le_lowerJRatio_of_le_two hp1 hp2.le hf_mem hg_mem hf_nn hg_nn hg_ne).2
+  have hsum_nn : 0 ≤ lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p :=
+    add_nonneg (Real.rpow_nonneg lpNorm_nonneg _) (Real.rpow_nonneg lpNorm_nonneg _)
+  exact ⟨hm_lt_u, hm_lt_u.trans_le (mul_le_mul_of_nonneg_right hu_le_l hsum_nn)⟩
 
 end Example25
 

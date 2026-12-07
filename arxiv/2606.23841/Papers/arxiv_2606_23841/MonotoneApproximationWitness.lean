@@ -31,7 +31,7 @@ and Corollary 1.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`):
-- `\label{counterexample}`, `\label{sec:fitquality}`:
+- Example 1 (`main.tex:261-263`) and Section 7.3 (`main.tex:817-838`):
   `infDerivIcc_counterexampleX`, `bezierCurvatureBound_counterexample`,
   `bezierPdfLipschitzRatio_counterexample`, `counterexample_bernsteinSampleCoords_rate`,
   `counterexample_mse_gap_witness`.
@@ -41,7 +41,7 @@ Anchored to `main.tex` (`arXiv:2606.23841v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 

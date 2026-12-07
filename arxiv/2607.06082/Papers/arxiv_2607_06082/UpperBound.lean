@@ -10,9 +10,10 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2607_06082.ExtremalBounds
+public import Papers.arxiv_2607_06082.Defs
 
 import Papers.arxiv_2607_06082.ConnectedSubgraphs
+import Papers.arxiv_2607_06082.ExtremalBounds
 import Papers.arxiv_2607_06082.RandomColoring
 
 /-!
@@ -45,22 +46,22 @@ $$\chi_{\mathcal{F}}^r(d) \le
 
 ## Source correspondence
 
-- `\label{thm:general_uppbnd}` (`submission_arxiv2026.tex`, Sec. 1):
+- Theorem 1 (`submission_arxiv2026.tex:103-108`, Sec. 1):
   `generalUpperBound`, `familyChromaticNumber_le_generalUpperBound`,
   `maxFamilyChromaticNumber_le_generalUpperBound`,
   `maxFamilyChromaticNumber_le_of_isGreatest_isLeast`.
-- Section 3.1 (`\label{eq:y_m_requirement}`–`\label{eq:y_P-upper-bound}`):
+- Section 3.1, Eq. (3)–(8) (`submission_arxiv2026.tex:249-285`):
   `isKFamilyColorable_generalUpperBound`.
 
 ## Formalization Notes
 
-- Theorem `\label{thm:general_uppbnd}` requires `1 ≤ d` and `∀ F ∈ ℱ, F.IsUniform r` (see
-  `HypothesisCounterexamples.lean`).
+- Theorem 1 (`submission_arxiv2026.tex:103-108`) requires `1 ≤ d` and `∀ F ∈ ℱ, F.IsUniform r`
+  (see `HypothesisCounterexamples.lean`).
 - In Section 3.1 (lines 216–222), the count $i \Delta (r \Delta)^{i - 1}$ bounds linear edge walks
   rather than arbitrary branching connected $i$-edge subhypergraphs; using the Catalan spanning-walk
   bound $2 \Delta (4 r \Delta)^{m - 1}$ (`ConnectedSubgraphs.lean`) for $m < 2(a - 2)$ and a
-  distance-`2` coloring bound for $2(a - 2) \le m$ establishes the exact formula of
-  `\label{thm:general_uppbnd}` for all $r \ge 2$ and $d \ge 1$.
+  distance-`2` coloring bound for $2(a - 2) \le m$ establishes the exact formula of Theorem 1 for
+  all $r \ge 2$ and $d \ge 1$.
 -/
 
 public section

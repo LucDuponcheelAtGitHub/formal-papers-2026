@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,25 +24,25 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 /-!
 # Analytic Preparation for the Mean Square of `Q_x(t)` (§4.3)
 
-Supporting analytic lemmas for `Proposition \ref{prop:moment-formula}` (`(4.10)`) in Section 4.3
-(`\label{subsec:main-terms}`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs
-of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`):
+Supporting analytic lemmas for `Proposition 4.2` (`(4.9)`) in Section 4.3 of SeungJu Lee,
+*The Hardy--Littlewood asymptotic for prime pairs
+of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`):
 
-- `Papers.«arxiv-2610.32672».summable_vonMangoldt_sq_div_one_add`,
-  `Papers.«arxiv-2610.32672».norm_vonMangoldtSqDirichletSeries_le_const`,
-  `Papers.«arxiv-2610.32672».continuousOn_vonMangoldtSqDirichletSeries`:
+- `Papers.arxiv_2610_32672.summable_vonMangoldt_sq_div_one_add`,
+  `Papers.arxiv_2610_32672.norm_vonMangoldtSqDirichletSeries_le_const`,
+  `Papers.arxiv_2610_32672.continuousOn_vonMangoldtSqDirichletSeries`:
   convergence and continuity of `D(z)` on `Re z ≥ 2η`.
-- `Papers.«arxiv-2610.32672».differentiableOn_primePairEulerProduct_halfplane`,
-  `Papers.«arxiv-2610.32672».continuousOn_ratiosConstantFactor`: analyticity of `A(z)` on
+- `Papers.arxiv_2610_32672.differentiableOn_primePairEulerProduct_halfplane`,
+  `Papers.arxiv_2610_32672.continuousOn_ratiosConstantFactor`: analyticity of `A(z)` on
   `Re z > 1/16` and continuity of `C(z)` on `Re z = 2η`.
-- `Papers.«arxiv-2610.32672».weightMellinG_continuousOn_strip`,
-  `Papers.«arxiv-2610.32672».mellin_G_prod_integrable`: strip continuity of `G` and
+- `Papers.arxiv_2610_32672.weightMellinG_continuousOn_strip`,
+  `Papers.arxiv_2610_32672.mellin_G_prod_integrable`: strip continuity of `G` and
   integrability of `\widetilde{W^2}(z) C(z) G(1 - z)` on `Re z = 2η`.
-- `Papers.«arxiv-2610.32672».main_term_one_eval`, `Papers.«arxiv-2610.32672».main_term_two_eval`:
-  Mellin-inversion evaluation of the two main terms in `(4.10)`.
-- `Papers.«arxiv-2610.32672».continuous_contourRemainderQ`,
-  `Papers.«arxiv-2610.32672».continuous_contourRemainderQTrunc`,
-  `Papers.«arxiv-2610.32672».norm_dbl_tail_le`: continuity of `Q_x`, `Q_x^{≤K}` and double
+- `Papers.arxiv_2610_32672.main_term_one_eval`, `Papers.arxiv_2610_32672.main_term_two_eval`:
+  Mellin-inversion evaluation of the two main terms in `(4.9)`.
+- `Papers.arxiv_2610_32672.continuous_contourRemainderQ`,
+  `Papers.arxiv_2610_32672.continuous_contourRemainderQTrunc`,
+  `Papers.arxiv_2610_32672.norm_dbl_tail_le`: continuity of `Q_x`, `Q_x^{≤K}` and double
   vertical-tail estimate.
 
 ## Formalization notes
@@ -50,7 +50,7 @@ of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.326
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval ComplexConjugate

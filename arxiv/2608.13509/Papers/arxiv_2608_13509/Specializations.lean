@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jack Heimrath,
    Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya, "The distribution of $k$-free
-   ideals in ray class groups", arXiv:2608.13509, https://arxiv.org/abs/2608.13509. Original
+   ideals in ray class groups", arXiv:2608.13509v2, https://arxiv.org/abs/2608.13509v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2608_13509.MainTheorem
 This module derives the specialized asymptotic formulas for $k$-free ideals ($r = 1$) in ray
 classes modulo an arbitrary modulus $\mathfrak{m}$, in arithmetic progressions and positive
 integers over $\mathbb{Q}$, in ordinary and narrow ideal class groups of number fields of degree
-$d \ge 2$, and for unrestricted $k$-free integral ideals of number fields (`arXiv:2608.13509`).
+$d \ge 2$, and for unrestricted $k$-free integral ideals of number fields (`arXiv:2608.13509v2`).
 
 To preserve exact axiom hygiene:
 * The general-modulus ray-class asymptotics (`thm_kFree_rayClass_deg_two_sq`,
@@ -64,16 +64,15 @@ To preserve exact axiom hygiene:
 
 ## Source correspondence
 
-* `ideals-in-ray-classes.tex` (`arXiv:2608.13509`):
-  * Section 1.2, Theorem 1.4 (`\label{thm:k-free-ideals-in-ray-classes}`,
-    `\label{eqn:k-free-ideals-ray-class-asymptotic}`, lines 496--557) & Section 3.2.1
+* `ideals-in-ray-classes.tex` (`arXiv:2608.13509v2`):
+  * Section 1.2, Theorem 1.4 (Equation (1.10), lines 496--557) & Section 3.2.1
     (lines 2253--2307): `tupleMainTermCoeff_one`, `thm_kFree_rayClass_deg_two_sq`,
     `thm_kFree_rayClass_deg_two_ge_three`, `thm_kFree_rayClass_deg_ge_three`,
     `thm_kFree_rayClass_deg_one`, `thm_kFree_rayClass_rat`.
-  * Section 1.2, Corollary 1.5 (`\label{cor:gegenbauer-cohen-robinson}`, lines 572--593) &
-    Section 3.2.2 (lines 2309--2358): `cor_gegenbauer`, `cor_cohen_robinson`.
-  * Section 1.2, Theorem 1.6 (`\label{thm:k-free-ideals-class-and-narrow-class-groups}`,
-    lines 603--692) & Section 3.2.3 (lines 2360--2445): `classGroupErrorRate`,
+  * Section 1.2, Corollary 1.5 (lines 572--593) & Section 3.2.2 (lines 2309--2358):
+    `cor_gegenbauer`, `cor_cohen_robinson`.
+  * Section 1.2, Theorem 1.6 (lines 603--692) & Section 3.2.3 (lines 2360--2445):
+    `classGroupErrorRate`,
     `thm_kFree_classGroup`, `thm_kFree_classGroup_deg_two_sq`,
     `thm_kFree_classGroup_deg_two_cube`, `thm_kFree_classGroup_deg_two_ge_four`,
     `thm_kFree_classGroup_deg_three_sq`, `thm_kFree_classGroup_deg_three_ge_three`,
@@ -81,8 +80,8 @@ To preserve exact axiom hygiene:
     `thm_kFree_narrowClassGroup_deg_two_sq`, `thm_kFree_narrowClassGroup_deg_two_cube`,
     `thm_kFree_narrowClassGroup_deg_two_ge_four`, `thm_kFree_narrowClassGroup_deg_three_sq`,
     `thm_kFree_narrowClassGroup_deg_three_ge_three`, `thm_kFree_narrowClassGroup_deg_ge_four`.
-  * Section 1.2, Corollary 1.7 (`\label{cor:gegenbauer-number-field}`, lines 700--735) &
-    Section 3.2.4 (lines 2446--2463): `cor_gegenbauer_numberField`,
+  * Section 1.2, Corollary 1.7 (lines 700--735) & Section 3.2.4 (lines 2446--2463):
+    `cor_gegenbauer_numberField`,
     `cor_gegenbauer_numberField_deg_two_sq`, `cor_gegenbauer_numberField_deg_two_cube`,
     `cor_gegenbauer_numberField_deg_two_ge_four`, `cor_gegenbauer_numberField_deg_three_sq`,
     `cor_gegenbauer_numberField_deg_three_ge_three`, `cor_gegenbauer_numberField_deg_ge_four`.

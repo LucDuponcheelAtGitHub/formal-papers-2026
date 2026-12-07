@@ -1,11 +1,13 @@
 # Global Convergence of Multiplicative Updates for the Matrix Mechanism
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Global Convergence of Multiplicative Updates for the Matrix Mechanism: A Collaborative Proof with Gemini 3*
 - **Author(s)**: Keith Rush
 - **Copyright**: Copyright © 2026 Keith Rush (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.19465 (`arXiv:2603.19465v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2603.19465 (`arXiv:2603.19465v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ None.
 
 ## Scope & Mathematical Summary
 
-This directory formalizes all formal mathematical statements of Keith Rush (*"Global Convergence of Multiplicative Updates for the Matrix Mechanism: A Collaborative Proof with Gemini 3"*, `arXiv:2603.19465v1`) inside `namespace Papers.arxiv_2603_19465` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s or additional axioms.
+This directory formalizes all formal mathematical statements of Keith Rush (*"Global Convergence of Multiplicative Updates for the Matrix Mechanism: A Collaborative Proof with Gemini 3"*, `arXiv:2603.19465v2`) inside `namespace Papers.arxiv_2603_19465` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s or additional axioms.
 
 For a symmetric positive definite matrix $M \in \mathbb{R}^{\iota \times \iota}$ ($M \succ 0$) on a finite index set $\iota$, consider the regularized nuclear-norm potential on the positive orthant $\mathbb{R}_{++}^\iota = \{v \in \mathbb{R}^\iota \mid \forall i,\, v_i > 0\}$:
 $$J(v) = 2 \operatorname{Tr}\!\left(\left(D_v^{1/2} M D_v^{1/2}\right)^{1/2}\right) - \sum_{i \in \iota} v_i,$$

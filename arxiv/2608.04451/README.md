@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.04451`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A Counterexample to Fourier Alignment in Single-Neuron Modular Addition* ([`arXiv:2608.04451`](https://arxiv.org/abs/2608.04451)), proving negative solutions to the single-neuron modular-addition Fourier alignment problem (`intro:: the problem`) under measurable Clarke trajectory assignments, universal Clarke dynamics, `ReLU'(0) = 0`, `C^∞` dead-zone smoothings, and fixed-step full-batch gradient descent.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *A Counterexample to Fourier Alignment in Single-Neuron 
 - **Title**: *A Counterexample to Fourier Alignment in Single-Neuron Modular Addition*
 - **Author / Creator**: Gautam Neelakantan Memana (Appendix A adapted from a note drafted by GPT-5.6 Sol in conversation with Gautam Neelakantan Memana, reviewed and edited by the author)
 - **Copyright**: Copyright © 2026 Gautam Neelakantan Memana (retained under CC BY 4.0)
-- **Source**: [`https://arxiv.org/abs/2608.04451v1`](https://arxiv.org/abs/2608.04451v1) (`arXiv:2608.04451v1`, submitted 2026-08-06)
+- **Source**: [`https://arxiv.org/abs/2608.04451v2`](https://arxiv.org/abs/2608.04451v2) (`arXiv:2608.04451v2`, submitted 2026-08-06)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/) (legal code: [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)); provided without warranties (CC BY 4.0 Section 5).
 - **Adaptation & Non-Endorsement Notice**: This directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from the `arXiv:2608.04451` preprint (statements, definitions, and proofs translated and formalized in Lean 4). No endorsement by the original author is implied.
 

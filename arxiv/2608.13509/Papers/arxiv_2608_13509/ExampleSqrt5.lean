@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jack Heimrath,
    Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya, "The distribution of $k$-free
-   ideals in ray class groups", arXiv:2608.13509, https://arxiv.org/abs/2608.13509. Original
+   ideals in ray class groups", arXiv:2608.13509v2, https://arxiv.org/abs/2608.13509v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.RingTheory.Ideal.Norm.AbsNorm
 # Worked Ray Class Example and Galois Symmetry over $\mathbb{Q}(\sqrt{5})$
 
 Worked ray class computation and Galois counting symmetry over $K = \mathbb{Q}(\sqrt{5})$ for
-$\mathfrak{m} = \langle 4 \rangle \infty_1 \infty_2$ (`arXiv:2608.13509`), proved under standard
+$\mathfrak{m} = \langle 4 \rangle \infty_1 \infty_2$ (`arXiv:2608.13509v2`), proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -51,7 +51,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `ideals-in-ray-classes.tex` (`arXiv:2608.13509`), Section 1.3,
+* `ideals-in-ray-classes.tex` (`arXiv:2608.13509v2`), Section 1.3,
   Example 1.9 (lines 866--1051) and Remark 1.10 (lines 1142--1154).
 
 ## Formalization notes

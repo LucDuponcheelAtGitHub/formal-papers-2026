@@ -1,10 +1,12 @@
 # Single-Frequency Asymptotics for the Maxwell--Bloch Equations: Mixed States
 
-Complete Lean 4 formalization of A. I. Komech and E. A. Kopylova, *On single-frequency asymptotics for the Maxwell--Bloch equations: mixed states*, `arXiv:2603.18772v1` (2026).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of A. I. Komech and E. A. Kopylova, *On single-frequency asymptotics for the Maxwell--Bloch equations: mixed states*, `arXiv:2603.18772v5` (2026).
 
 ## Formalization Notes
 
-All references below refer to the compiled LaTeX source `KKlas-denma-45-f-revised-arX.tex` of A. I. Komech and E. A. Kopylova, *On single-frequency asymptotics for the Maxwell--Bloch equations: mixed states* (`arXiv:2603.18772v1`). Each item records a minor mathematical discrepancy in the source text together with its formal repair and a machine-checked counterexample witness in `Papers.arxiv_2603_18772`.
+All references below refer to the compiled LaTeX source `KKlas-denma-45-f-revised-arX.tex` of A. I. Komech and E. A. Kopylova, *On single-frequency asymptotics for the Maxwell--Bloch equations: mixed states* (`arXiv:2603.18772v5`). Each item records a minor mathematical discrepancy in the source text together with its formal repair and a machine-checked counterexample witness in `Papers.arxiv_2603_18772`.
 
 ### 1. Non-Anti-Resonance Hypothesis in Quasiperiodic Pumping Time-Average (§1 & §4, `\eqref{qpp}`, lines 520–524; `\eqref{trip}`, lines 714–720; `\eqref{Apav}`, lines 1037–1043)
 
@@ -65,7 +67,7 @@ All references below refer to the compiled LaTeX source `KKlas-denma-45-f-revise
 - **Title**: *On single-frequency asymptotics for the Maxwell--Bloch equations: mixed states*
 - **Author(s)**: A. I. Komech, E. A. Kopylova
 - **Copyright**: Copyright © 2026 A. I. Komech, E. A. Kopylova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.18772 (`arXiv:2603.18772v1`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2603.18772 (`arXiv:2603.18772v5`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -73,7 +75,7 @@ All references below refer to the compiled LaTeX source `KKlas-denma-45-f-revise
 ## Mathematical Scope
 
 - **Axioms**: Every theorem, lemma, and counterexample in `Papers.arxiv_2603_18772` (as well as the supporting ODE averaging module `PaperLib.Analysis.ODE.AveragingExt`) is verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
-- **Scope**: Formalizes the full analytical argument of `arXiv:2603.18772v1` (`KKlas-denma-45-f-revised-arX.tex`, Sections 1–8 and Appendices A–C):
+- **Scope**: Formalizes the full analytical argument of `arXiv:2603.18772v5` (`KKlas-denma-45-f-revised-arX.tex`, Sections 1–8 and Appendices A–C):
   1. **Maxwell--Bloch equations & density-matrix/Bloch equivalence** (`Equations.lean`): Complex--Bloch and real Maxwell--Bloch systems (`\eqref{HMB2}`, `\eqref{Max}`, `\eqref{HMB2M}`), von Neumann equation (`\eqref{vN}`), Bloch-vector correspondence (`\eqref{roS}`, `\eqref{rhob}`–`\eqref{BS}`), conservation of trace (lines 525–532), Hermiticity, and Bloch-norm $|\mathbf{S}|^2$ (`\eqref{Sc}`), and exact trajectory equivalence between density-matrix and Complex--Bloch solutions.
   2. **Global a priori bounds, forward well-posedness & pure-state ensembles** (`WellPosedness.lean`): Quadratic Lyapunov energy estimates (`\eqref{apri}`, `\eqref{aprL}`–`\eqref{apr2}`), global forward existence and uniqueness on $[0, \infty)$ for both Complex--Bloch and density-matrix systems, pure-state Maxwell--Bloch reduction (Appendix B, `\eqref{HMB}`, `\eqref{HMB21}`), and convex ensembles of pure states (Appendices A–B).
   3. **Short-time asymptotics & interaction picture** (`Interaction.lean`): Short-time Maxwell asymptotics (`\eqref{intriad0}`), the rotation group $e^{V_\omega t}$ (`\eqref{enu2}`), interaction-picture transformation (`\eqref{intr}`), and equivalence with the slow non-autonomous system (`\eqref{perN}`, `\eqref{fg}`).

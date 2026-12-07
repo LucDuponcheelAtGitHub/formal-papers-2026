@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ This module constructs an explicit non-degenerate circle-network neighborhood in
 jointly inhabiting `HasKnownExposureMapping`, `HasExposureOutcomes`, `IsNetInterferenceDesign`,
 `IsNetRegularBases`, bounded potential outcomes, and all asymptotic hypotheses of Theorem 3
 (`tendsto_netPlugInCV_consistency`, `tendsto_netPlugInCV_variance_sub`,
-`tendstoInDistribution_netPlugInCV_studentized`) in `arXiv:2608.15333v1` under standard Lean axioms.
+`tendstoInDistribution_netPlugInCV_studentized`) in `arXiv:2608.15333v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -448,7 +448,7 @@ private lemma circleNetwork_alt_oracle_var_ge {n : ℕ} (hn : 12 ≤ n) :
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
   obtain ⟨hp1, hp0, hblocks, _⟩ := circleNetwork_bernoulliHalf_properties hn5
   have hout : HasExposureOutcomes (circleExposure hn5) Yfull (circleAllTreated hn5)
-      (circleAllControl hn5) Y₁ Y₀ := ⟨fun i w hw ↦ by
+      (circleAllControl hn5) Y₁ Y₀ := (hasExposureOutcomes_iff _ _ _ _ _ _).mpr ⟨fun i w hw ↦ by
     simp only [Yfull, hw, circleAllTreated_def, ↓reduceIte, Finset.sum_const, Finset.card_univ,
       Fintype.card_coe, card_circleAdj hn5 i, nsmul_eq_mul, mul_one]; ring,
     fun i w hw ↦ by
@@ -690,10 +690,8 @@ private lemma circleNetwork_witness_step {n : ℕ} (hn : 12 ≤ n) :
     rcases fin_two_mul_cases k with ⟨i, rfl⟩ | ⟨i, rfl⟩
     · simp only [netD_netFirstIdx, boolIndicator_apply, netExpBool_apply, bernoulliCoord_apply,
         hd1_eq i]
-      rfl
     · simp only [netD_netSecondIdx, boolIndicator_apply, netExpBool_apply, bernoulliCoord_apply,
         hd0_eq i]
-      rfl
   have hOm_eq : netOmega P bernoulliCoord f d₁ d₀ =
       netOmega P bernoulliCoord (circleExposure hn5) (circleAllTreated hn5)
         (circleAllControl hn5) := by
@@ -706,9 +704,10 @@ private lemma circleNetwork_witness_step {n : ℕ} (hn : 12 ≤ n) :
     · simp [netPiMatrix_def, hkl]
   have hYf_eq : Yfull = fun i w ↦
       Y₁ i * ((∑ j : circleAdj hn5 i, if circleExposure hn5 i w j then (1 : ℝ) else 0) / 3) := by
-    ext i w; simp only [Yfull, f, circleExposure_def, Finset.coe_mem, ↓reduceIte]; rfl
+    ext i w; simp only [Yfull, f, circleExposure_def, Finset.coe_mem, ↓reduceIte]
   obtain ⟨_, _, _, hcdes⟩ := circleNetwork_bernoulliHalf_properties hn5
-  refine ⟨fun i w w' hw ↦ by simp only [Yfull, hw], ⟨fun i w hw ↦ ?_, fun i w hw ↦ ?_⟩,
+  refine ⟨(hasKnownExposureMapping_iff _ _).mpr fun i w w' hw ↦ by simp only [Yfull, hw],
+    (hasExposureOutcomes_iff _ _ _ _ _ _).mpr ⟨fun i w hw ↦ ?_, fun i w hw ↦ ?_⟩,
     ?_, ?_, ?_⟩
   · dsimp only [Yfull]; rw [hw]
     simp only [d₁, decide_eq_true_eq, ↓reduceIte, Finset.coe_mem, Finset.sum_const,
@@ -737,7 +736,6 @@ private lemma circleNetwork_witness_step {n : ℕ} (hn : 12 ≤ n) :
       simp only [netCV_apply, netHT_apply, netBasisCV₁_apply, netBasisCV₀_apply,
         boolIndicator_apply, netExpBool_apply, bernoulliCoord_apply,
         hd1_eq, hd0_eq, hp1_eq, hp0_eq, hgam, ← hYf_eq]
-      rfl
     rw [hcv]
     exact circleNetwork_alt_oracle_var_ge hn
 

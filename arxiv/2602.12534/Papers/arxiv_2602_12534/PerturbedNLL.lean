@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.L1Space.Integrable
 Formalization of the perturbed negative log-likelihood objective $\widetilde{\mathcal{L}}_S$, its
 first and second Fréchet derivatives under the observed covariate measure
 $\mathcal{D}_{\mathrm{obs}}$, and global convexity from Section 3 and Appendix E of *Linear
-Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), under standard
+Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), under standard
 Lean axioms:
 
 1. **Perturbed negative log-likelihood and local derivatives**:

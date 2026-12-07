@@ -1,5 +1,7 @@
 # Efficient Error Estimators for Generalized Nyström (`arXiv:2601.11493v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Efficient error estimators for Generalized Nyström* by Lorenzo Lazzarino, Katherine J. Pearce, and Nathaniel Pritchard ([`arXiv:2601.11493v1`](https://arxiv.org/abs/2601.11493)), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
 
 ## Formalization Notes

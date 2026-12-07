@@ -204,7 +204,6 @@ theorem MemC1_def (X : Ω → ℝ) (μ : Measure Ω) :
       0 < μ.real {ω | X ω = 1}) := by
   rfl
 
-@[simp]
 theorem memC1_iff {X : Ω → ℝ} :
     MemC1 X μ ↔ Integrable X μ ∧ ∫ ω, X ω ∂μ = 0 ∧
       (∀ᵐ ω ∂μ, ∃ k : ℤ, X ω = (k : ℝ)) ∧
@@ -275,7 +274,6 @@ theorem MemF1_def (M : ℕ → Ω → ℝ) (ℱ : Filtration ℕ m0) (μ : Measu
       (∀ n : ℕ, ∀ᵐ ω ∂μ, M (n + 1) ω - M n ω ≤ 1)) := by
   rfl
 
-@[simp]
 theorem memF1_iff {M : ℕ → Ω → ℝ} {ℱ : Filtration ℕ m0} :
     MemF1 M ℱ μ ↔ Martingale M ℱ μ ∧ ∫ ω, M 0 ω ∂μ = 0 ∧
       (∀ n : ℕ, ∀ᵐ ω ∂μ, ∃ k : ℤ, M n ω = (k : ℝ)) ∧
@@ -382,7 +380,6 @@ theorem MemC2_def (p : ℝ) (X : Ω → ℝ) (μ : Measure Ω) :
         ∀ k : ℕ, 1 ≤ k → μ.real {ω | X ω = (k : ℝ)} = c * (1 - p) * p ^ k) := by
   rfl
 
-@[simp]
 theorem memC2_iff {p : ℝ} {X : Ω → ℝ} :
     MemC2 p X μ ↔ 0 < p ∧ p < 1 ∧ Integrable X μ ∧ ∫ ω, X ω ∂μ = 0 ∧
       (∀ᵐ ω ∂μ, ∃ k : ℤ, X ω = (k : ℝ)) ∧
@@ -886,7 +883,6 @@ theorem MemC3_def (a : ℝ) (X : Ω → ℝ) (μ : Measure Ω) :
         ∀ y : ℝ, 0 < y → μ.real {ω | y < X ω} = c * Real.exp (-a * y)) := by
   rfl
 
-@[simp]
 theorem memC3_iff {a : ℝ} {X : Ω → ℝ} :
     MemC3 a X μ ↔ 0 < a ∧ Integrable X μ ∧ ∫ ω, X ω ∂μ = 0 ∧
       ∃ c : ℝ, 0 < c ∧ c < 1 ∧

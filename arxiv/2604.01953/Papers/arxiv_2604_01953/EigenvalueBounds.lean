@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jiaqi Liao, Guiying Yan, "An Erdős-Ko-Rado result for some principal series representations",
-arXiv:2604.01953 (v1), https://arxiv.org/abs/2604.01953. Original paper copyright (c) 2026 the
+arXiv:2604.01953 (v2), https://arxiv.org/abs/2604.01953. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -35,7 +35,7 @@ including both the 14 nonzero-case rows and the complementary zero-eigenvalue re
 
 ## Source correspondence
 
-- `EPS260402.tex` (`arXiv:2604.01953v1`):
+- `EPS260402.tex` (`arXiv:2604.01953v2`):
   - Section 4.3, Lemma `\label{eigenvalue}` (lines 677–724).
   - Section 4.3, Remark (lines 726–730): odd-numbered rows equal $-(\ell - 1)$ times the next row.
 -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,14 +15,14 @@ public import Papers.arxiv_2605_19896.FiniteElementModel
 public import Papers.arxiv_2605_19896.StoredEnergy
 
 /-!
-# Spatial Galerkin Finite-Element Assembly into FOMData (`arXiv:2605.19896v1`)
+# Spatial Galerkin Finite-Element Assembly into FOMData (`arXiv:2605.19896v2`)
 
 Formalization of the Section 3.1 spatial Galerkin and temporal `\zeta`-grid discretization
 assembly from the continuous elastic inverse problem (`StateV cfg`, `PivotH cfg`, `ObsC`) into
 `FOMData` (`galerkinFOMData`), together with proved `IsWellPosedFOM`, inherited stiffness coercivity
 `IsAdmissibleFOMSet`, and discrete Bessel–Gram observation boundedness (`galerkin_C_mat_bound`)
 from *Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic Materials*
-(`arXiv:2605.19896v1`) under standard Lean axioms.
+(`arXiv:2605.19896v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ from *Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in E
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2605.19896v1`), Section 3.1
+Corresponds to `main.tex` (`arXiv:2605.19896v2`), Section 3.1
 Galerkin finite-element operator assembly (`main.tex:628-706`).
 
 ## Formalization Notes

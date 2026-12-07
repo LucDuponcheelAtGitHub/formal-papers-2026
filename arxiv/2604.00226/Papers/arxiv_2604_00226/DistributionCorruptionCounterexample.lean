@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -35,7 +35,7 @@ import TauCeti.Analysis.Normed.Lp.Reflexive
 # Section 5.2 Counterexample: Bounded `Z_ad` Without Lower Bound on `g ∘ s`
 
 This module constructs a genuine `L²` / `ℓ²` counterexample showing that in Section 5.2 Theorem 5.1
-of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`, `Preprint.tex`, lines 1766,
+of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v2`, `Preprint.tex`, lines 1766,
 1783–1788), boundedness of `Z_ad` and the linear growth condition `GrowthAssump g s` together with
 integrability `id ∈ L²(μ)` do not guarantee existence of a minimizer for
 `smoothedDistCorruptedRockafellian` when `g ∘ s` is unbounded below and `H_T` has sublinear
@@ -98,7 +98,7 @@ and a coercive direct-sum penalty `H_T` satisfying `PenaltyAssump` (with subline
 `√(directSumNorm)` growth permitted by `Preprint.tex`, line 1766),
 `smoothedDistCorruptedRockafellian` still fails to admit a minimizer when `g ∘ s` is unbounded
 below. -/
-theorem not_exists_minimizer_dist_bounded_Z_unbounded_g :
+theorem not_exists_minimizer_dist_bounded_Z_unbounded_g : (
     ∃ (μ : Measure ℝ) (S_set : Set ℝ) (hS : MeasurableSet S_set),
       μ S_set < ⊤ ∧ MemLp (id : ℝ → ℝ) 2 μ ∧
       ∃ (ρ_ε : Lp ℝ 2 μ)
@@ -127,7 +127,7 @@ theorem not_exists_minimizer_dist_bounded_Z_unbounded_g :
             smoothedDistCorruptedRockafellian μ 2 S_set chenMangasarianKernel 1 2 1
               f₀ g s ρ_ε H_T D_t ((zStar, γStar), tStar) ≤
             smoothedDistCorruptedRockafellian μ 2 S_set chenMangasarianKernel 1 2 1
-              f₀ g s ρ_ε H_T D_t ((z, γ), t) := by
+              f₀ g s ρ_ε H_T D_t ((z, γ), t)) := by
   let w_enn : ℕ → ℝ≥0∞ := fun k ↦ 8 * (9⁻¹ : ℝ≥0∞) ^ (k + 1)
   let μ : Measure ℝ := Measure.sum fun k : ℕ ↦ w_enn k • Measure.dirac ((2 : ℝ) ^ k)
   let S_set : Set ℝ := univ

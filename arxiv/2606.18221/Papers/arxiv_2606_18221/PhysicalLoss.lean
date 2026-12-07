@@ -18,7 +18,7 @@ public import Papers.arxiv_2606_18221.ConservativeFlow
 
 Mathematical formalization of the physical-space supervised one-step prediction loss in Section 3.4
 (`\eqref{eq:phys_loss}`) of Hao Wang, Chi-Wang Shu, and Qi Tang,
-*LGNO: A Local--Global Neural Operator for Hyperbolic Conservation Laws* (`arXiv:2606.18221v1`),
+*LGNO: A Local--Global Neural Operator for Hyperbolic Conservation Laws* (`arXiv:2606.18221v2`),
 verified under standard Lean axioms:
 
 1. **Componentwise discrete grid $L^1$ norm (`gridCompL1`)**: non-negativity, exact-zero and

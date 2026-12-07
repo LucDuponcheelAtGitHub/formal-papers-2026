@@ -1,5 +1,7 @@
 # Spectral partitioning for $k$-block averaging kernels of finite Markov chains
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`Papers.arxiv_2608_21466`) of the theoretical results in Sections 2–6 of
 *Spectral partitioning for $k$-block averaging kernels of finite Markov chains* (`arXiv:2608.21466v1`).
 

@@ -481,6 +481,61 @@ theorem lemma_4_1_ii {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n)
   exact ⟨hpGrad, hw2p, kHessian_radial_comparison hn hk1 hkn hp hα hβ hf_cont hf_mono hf_pos hsol
     hblow hu.1 hu.2.1 hu.2.2.2.2⟩
 
+/-- Any `C^1(0, R)` function blowing up to `+∞` as `r → R⁻` cannot belong to `W^{2, δ}(0, R)`
+for `δ ≥ 1` (`MemW2pIoo R δ hδ v`), because `v' ∈ L^δ(0, R) ⊆ L^1(0, R)` forces `v` to remain
+bounded near `R`. In particular, the literal `W^{2, δ}(0, R)` hypothesis in Lemma 4.1(ii)
+(`JTX-Cauchy-2026.01.04.tex:907`) is mutually incompatible with blow-up at `R`, so `lemma_4_1_ii`
+establishes `∀ R' ∈ Ioo 0 R, MemW2pIoo R' δ hδ1.le v` instead. -/
+theorem not_memW2pIoo_of_tendsto_atTop {R δ : ℝ} (hR : 0 < R) (hδ : 1 ≤ δ) {v : ℝ → ℝ}
+    (hv1 : ContDiffOn ℝ 1 v (Ioo 0 R)) (hblow : Tendsto v (𝓝[<] R) atTop) :
+    ¬ MemW2pIoo R δ hδ v := by
+  rw [memW2pIoo_def]; dsimp only
+  rintro ⟨u, hu⟩
+  have h1_le : (1 : ENNReal) ≤ ENNReal.ofReal δ := by simpa using ENNReal.ofReal_le_ofReal hδ
+  have : Fact ((1 : ENNReal) ≤ ENNReal.ofReal δ) := ⟨h1_le⟩
+  have hu1 : (TauCeti.W1p.value (TauCeti.Wkp.firstOrder 1 u) : ℝ → ℝ) =ᵐ[
+      volume.restrict (Ioo 0 R)] v := by
+    rw [TauCeti.Wkp.value_firstOrder]; exact hu
+  have hfderiv_memLp : MemLp (fderiv ℝ v) (ENNReal.ofReal δ) (volume.restrict (Ioo 0 R)) :=
+    TauCeti.W1p.memLp_fderiv_of_contDiffOn (TauCeti.Wkp.firstOrder 1 u) hv1 hu1
+  have : IsFiniteMeasure (volume.restrict (Ioo 0 R)) := ⟨by simp [Real.volume_Ioo]⟩
+  have hfderiv_int : IntegrableOn (fderiv ℝ v) (Ioo 0 R) volume :=
+    hfderiv_memLp.integrable h1_le
+  have hderiv_int : IntegrableOn (deriv v) (Ioo 0 R) volume := by
+    refine hfderiv_int.norm.mono' ?_ (Filter.Eventually.of_forall fun x ↦ ?_)
+    · exact ((ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).continuous.comp_aestronglyMeasurable
+        hfderiv_int.aestronglyMeasurable).congr (Filter.Eventually.of_forall fun _ ↦ rfl)
+    · change ‖fderiv ℝ v x 1‖ ≤ ‖fderiv ℝ v x‖
+      simpa using ContinuousLinearMap.le_opNorm (fderiv ℝ v x) (1 : ℝ)
+  have hbound : ∀ r ∈ Ico (R / 2) R, v r ≤ v (R / 2) + ∫ s in Ioo 0 R, ‖deriv v s‖ := fun r hr ↦ by
+    have hsub : Icc (R / 2) r ⊆ Ioo 0 R := fun s hs ↦
+      ⟨lt_of_lt_of_le (half_pos hR) hs.1, lt_of_le_of_lt hs.2 hr.2⟩
+    have hdiff : ∀ s ∈ uIcc (R / 2) r, HasDerivAt v (deriv v s) s := fun s hs ↦ by
+      rw [uIcc_of_le hr.1] at hs
+      exact ((hv1.contDiffAt (isOpen_Ioo.mem_nhds (hsub hs))).differentiableAt
+        (by norm_num)).hasDerivAt
+    have hint_iv : IntervalIntegrable (deriv v) volume (R / 2) r :=
+      (intervalIntegrable_iff_integrableOn_Ioc_of_le hr.1).mpr
+        (hderiv_int.mono_set (Ioc_subset_Icc_self.trans hsub))
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hdiff hint_iv
+    have hle1 : ∫ s in (R / 2)..r, deriv v s ≤ ∫ s in Ioc (R / 2) r, ‖deriv v s‖ := by
+      rw [intervalIntegral.integral_of_le hr.1]
+      exact (le_abs_self _).trans (by
+        simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm (deriv v))
+    have hle2 : ∫ s in Ioc (R / 2) r, ‖deriv v s‖ ≤ ∫ s in Ioo 0 R, ‖deriv v s‖ :=
+      setIntegral_mono_set hderiv_int.norm
+        (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
+        (Filter.Eventually.of_forall (Ioc_subset_Icc_self.trans hsub))
+    linarith
+  have hev_gt : ∀ᶠ r in 𝓝[<] R, v (R / 2) + ∫ s in Ioo 0 R, ‖deriv v s‖ < v r :=
+    hblow.eventually (eventually_gt_atTop _)
+  have hev_mem : ∀ᶠ r in 𝓝[<] R, r ∈ Ico (R / 2) R := by
+    have hnhds : Ioi (R / 2) ∈ 𝓝 R := isOpen_Ioi.mem_nhds (half_lt_self hR)
+    filter_upwards [nhdsWithin_le_nhds hnhds, self_mem_nhdsWithin] with r hr1 hr2
+    exact ⟨le_of_lt hr1, hr2⟩
+  obtain ⟨r, hr_gt, hr_mem⟩ := (hev_gt.and hev_mem).exists
+  exact not_le_of_gt hr_gt (hbound r hr_mem)
+
 /-! ### 4. Lemma 4.2 (Equivalence with Entire Solutions of Cauchy Problem (4.20)) -/
 
 /-- Lemma 4.2 (i): when `p ≤ α + β + 2`, equation (1.5) admits an entire nontrivial `C^2(ℝⁿ)`

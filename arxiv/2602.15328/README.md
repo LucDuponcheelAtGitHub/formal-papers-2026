@@ -1,14 +1,16 @@
-# Non-Stationary Covariance Functions for Spatial Data on Linear Networks (`arXiv:2602.15328v1`)
+# Non-Stationary Covariance Functions for Spatial Data on Linear Networks (`arXiv:2602.15328v2`)
 
-Lean 4 formalization of Alfredo Alegría, *"Non-Stationary Covariance Functions for Spatial Data on Linear Networks"* (`arXiv:2602.15328v1`, `main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alfredo Alegría, *"Non-Stationary Covariance Functions for Spatial Data on Linear Networks"* (`arXiv:2602.15328v2`, `main.tex`).
 
 All definitions and theorems reside inside `namespace Papers.arxiv_2602_15328` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-### Formalization Errata for `arXiv:2602.15328v1`
+### Formalization Errata for `arXiv:2602.15328v2`
 
-This note documents three minor statement discrepancies encountered when formalizing Alfredo Alegría, *"Non-Stationary Covariance Functions for Spatial Data on Linear Networks"* (`arXiv:2602.15328v1`, `main.tex`). All counterexamples below are verified in [`ErrataCounterexamples.lean`](Papers/arxiv_2602_15328/ErrataCounterexamples.lean) under standard Lean axioms on genuine planar `LinearNetwork` carriers satisfying all standing assumptions of the paper.
+This note documents three minor statement discrepancies encountered when formalizing Alfredo Alegría, *"Non-Stationary Covariance Functions for Spatial Data on Linear Networks"* (`arXiv:2602.15328v2`, `main.tex`). All counterexamples below are verified in [`ErrataCounterexamples.lean`](Papers/arxiv_2602_15328/ErrataCounterexamples.lean) under standard Lean axioms on genuine planar `LinearNetwork` carriers satisfying all standing assumptions of the paper.
 
 ### 1. Omitted $\mathrm{d}_R(s, t)$ factor inside the leading square root of Example 3.2
 
@@ -42,14 +44,14 @@ This note documents three minor statement discrepancies encountered when formali
 - **Title**: *Non-Stationary Covariance Functions for Spatial Data on Linear Networks*
 - **Author(s)**: Alfredo Alegría
 - **Copyright**: Copyright © 2026 Alfredo Alegría (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.15328 (`arXiv:2602.15328v1`); arXiv math.ST (2026)
+- **Source**: https://arxiv.org/abs/2602.15328 (`arXiv:2602.15328v2`); arXiv math.ST (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-The formalization covers every mathematical definition, theorem, proposition, example, and proof in Sections 1–5 and Appendices A–C of `arXiv:2602.15328v1`:
+The formalization covers every mathematical definition, theorem, proposition, example, and proof in Sections 1–5 and Appendices A–C of `arXiv:2602.15328v2`:
 
 - **Linear network geometry & resistance metric (Sections 1–2):** Finite connected planar linear networks in $\mathbb{R}^2$, modified graph Laplacian $\Delta(v^*)$, the canonical auxiliary Gaussian random field $A(s) = A_0(s) + \sum_{i=1}^m A_i(s)$, $v^*$-invariance, subdivision invariance, metric-space structure of $\mathrm{d}_R$, tree coincidence with the geodesic distance, positive definiteness of completely monotone resistance kernels, strict positive definiteness for nonconstant completely monotone functions, and a 3-path geodesic exponential counterexample on the $\theta$-network.
 - **Scalar non-stationary covariance functions (Section 3, Appendix A):** Theorem 3.1 proved via Gaussian convolution and Fubini's theorem under standard Lean axioms, local isotropy as $(s, t) \to s_0$, order-$1/2$ generalized Stieltjes representations, closed-form Dirac/Cauchy, Exponential/`erfc`, and scaled Beta-prime/`₂F₁` examples (with repairs documented in `## Formalization Notes`), and Section 3.3 exponential range/variance functions, local correlation curves, and LGCP random intensity.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yihan Zhang, "Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order",
-   arXiv:2604.26819 (v1), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
+   arXiv:2604.26819 (v2), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
    Section 5). Modifications: AI-generated Lean 4 formalization adapted from the source preprint;
@@ -19,7 +19,7 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 This module formalizes the explicit two-dimensional martingale coupling and sharpness proof for the
 planar regular-simplex sub-Gaussian law from Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian
-Comparison in Convex Order* (`arXiv:2604.26819v1`):
+Comparison in Convex Order* (`arXiv:2604.26819v2`):
 
 1. **Planar equilateral-triangle vertices and regular simplex frame**: defining the centered unit
    triangle vertices $v_j = (\cos(2\pi j / 3), \sin(2\pi j / 3)) \in \mathbb{R}^2$
@@ -77,7 +77,7 @@ Comparison in Convex Order* (`arXiv:2604.26819v1`):
 
 ## Source correspondence
 
-- `cx_mgf.tex` (`arXiv:2604.26819v1`):
+- `cx_mgf.tex` (`arXiv:2604.26819v2`):
   - `\label{rk:2d}` (lines 194–202): `Papers.arxiv_2604_26819.isLeast_planar_simplex_comparison`,
     `Papers.arxiv_2604_26819.sInf_planar_simplex_comparison`,
     `Papers.arxiv_2604_26819.integral_simplexMaxFun_eq_planar_comparison`.

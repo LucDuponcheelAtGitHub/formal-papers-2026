@@ -1,7 +1,9 @@
 # Tighter Relaxations for MAP-MRF Optimization via Singleton Arc Consistency
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results in *Tighter relaxations for MAP-MRF optimization
-via Singleton Arc Consistency* (`arXiv:2605.13392`) by Asaf Lev-Ran, Pavel Arkhipov, and Vladimir
+via Singleton Arc Consistency* (`arXiv:2605.13392v1`) by Asaf Lev-Ran, Pavel Arkhipov, and Vladimir
 Kolmogorov.
 
 All definitions, propositions, theorems, corollaries, and the abstract `FindTriplets` algorithm in
@@ -16,15 +18,15 @@ theorems and are outside the scope of formalization.
 - **Title**: *Tighter relaxations for MAP-MRF optimization via Singleton Arc Consistency*
 - **Author(s)**: Asaf Lev-Ran, Pavel Arkhipov, Vladimir Kolmogorov
 - **Copyright**: Copyright © 2026 Asaf Lev-Ran, Pavel Arkhipov, Vladimir Kolmogorov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.13392 (`arXiv:2605.13392`)
+- **Source**: https://arxiv.org/abs/2605.13392 (`arXiv:2605.13392v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2605_13392` and are exported by the root module
-`Papers/arxiv_2605_13392.lean`:
+All declarations live in `namespace Papers.arxiv_2605_13392` across the modules in
+`Papers/arxiv_2605_13392/`:
 
 - `Papers/arxiv_2605_13392/Defs.lean`: MAP-MRF objectives (`objective`), Hasse factor DAGs
   (`FactorDAG`, `hasseDAG`, `graphDAG`), local polytope (`LocalPolytope`, `lpObjective`),
@@ -70,17 +72,17 @@ All declarations live in `namespace Papers.arxiv_2605_13392` and are exported by
 | Proposition 2(a): satisfiable `CSP_0(θ)` implies `Φ(θ) = min f[θ]` (Sec. 2.3, `main.tex:344-346`) | `prop_cspZero_satisfiable`, `prop_cspZero_dualBound_eq_min` | Exact match |
 | Proposition 2(b): `J`-consistent `CSP_0(θ)` iff local max of block-coordinate ascent (Sec. 2.3, `main.tex:347-349`) | `BlockAscentStep`, `EdgeAscentStep`, `prop_cspZero_jConsistent_iff_localMax`, `prop_cspZero_jConsistent_iff_edgeLocalMax` | Both star-block and single-edge ascent |
 | 2-CSPs, AC closure, and SAC (Sec. 2.4, `main.tex:351-381`) | `IsKCSP`, `cspEpsLeTwo`, `IsArcConsistent`, `acClosure`, `fixLabel`, `IsSingletonArcConsistent`, `nonempty_acDeletionSeq_iff` | Exact match |
-| Theorem 3: strict tightening via SAC triplets (Sec. 3 & App. A, `main.tex:394-397`) | `ACDeletionSeq`, `sacTriplets`, `extendedDAG`, `th_strict_tightening_exact`, `th_strict_tightening` | Unconditional (exact `2^{-(K-2)} ε` bound + strict form) |
+| Theorem 3: strict tightening via SAC triplets (Sec. 3 & App. A, `main.tex:394-397`) | `ACDeletionSeq`, `sacTriplets`, `extendedDAG`, `th_strict_tightening_exact`, `th_strict_tightening` | Unconditional (exact `2^{-(K-1)} ε` bound + strict form) |
 | Deletion digraph `𝒢`, contraction DAG `𝒢'`, branching factor `B` (Sec. 3, `main.tex:406-412`) | `deletionDigraph`, `ContractionStep`, `ValidContractionSeq`, `ContractionGraph`, `branchingFactor`, `maxBranchingFactor` | Exact recursive definition on acyclic contractions |
 | Theorem 4: competitive bound `ε / max_A B(A)` (Sec. 3 & App. A, `main.tex:413-416`) | `th_tightening_group_branching`, `th_tightening_group_branching_of_unary_active`, `th_tightening_group_branching_counterexample` | Clarified hypothesis; see Formalization Notes |
 | Corollary 5: cycle deletion bound `ε` (Sec. 3 & App. A, `main.tex:419-422`) | `cor_cycle` | Proved unconditionally |
-| Algorithm 1 (`FindTriplets`), Footnote 1, & per-node tightening (Sec. 4, `main.tex:430-465`) | `sacActiveLabels`, `sacAllActive`, `sacNodeTriplets`, `sacNodeTouchedPairs`, `IsValidSACOrder`, `exists_isValidSACOrder`, `findTriplets`, `sac_node_tightening`, `sac_strict_bound_increase` | Includes Footnote 1 pruning |
+| Algorithm 1 (`FindTriplets`), Footnote 1, & per-node tightening (Sec. 4, `main.tex:430-465`) | `sacActiveLabels`, `sacAllActive`, `sacNodeTriplets`, `sacNodeTouchedPairs`, `IsValidSACOrder`, `exists_isValidSACOrder`, `findTriplets`, `sac_node_tightening`, `sac_strict_bound_increase` | Filters to 3-element triplets + Footnote 1 edge pruning |
 | Theorem 6: frustrated cycle implies SAC strict bound increase (Sec. 5 & App. B, `main.tex:506-508`) | `frustratedCycle_acClosure_empty`, `th_frustrated_cycle_sac`, `th_frustrated_cycle_sac_with_ac` | Both raw `CSP_ε^{≤ 2}(θ)` and after Line-2 AC preprocessing |
 | Remark: converse of Theorem 6 fails (Sec. 5, `main.tex:509-510`) | `th_frustrated_cycle_converse_counterexample` | Concrete 3-vertex binary witness |
 
 ## Formalization Notes
 
-### Clarified hypothesis for Theorem 4 (`main.tex:413-416`, `arXiv:2605.13392`)
+### Clarified hypothesis for Theorem 4 (`main.tex:413-416`, `arXiv:2605.13392v1`)
 
 As stated in Section 3 (`main.tex:387-416`), Theorem 4 asserts that for any AC deletion sequence
 `{a_i}_{i=1}^K` triggered by fixing `(r, s)` in `CSP_ε^{≤ 2}(θ)` and any valid contraction DAG
@@ -114,7 +116,8 @@ outgoing branches of `u`.
      splitting unary cost across outgoing branches, and the exact bound
      `θ̄_r(s) ≥ θ_r(s) + ε / max_{A ∈ 𝒱'} B(A)` holds.
   2. `Papers.arxiv_2605_13392.th_tightening_group_branching_of_unary_active`: proves the same
-     exact bound under the weaker condition that all labels are initially unary-active
+     exact bound under an alternative hypothesis (incomparable to initial arc consistency),
+     namely that all labels are initially unary-active
      (`∀ v a, a ∈ unaryDomain (cspEps (graphFactors G) θ ε) v`).
 - **Unaffected results**: Theorem 3 (`th_strict_tightening_exact`, `th_strict_tightening`) and
   Corollary 5 (`cor_cycle`) hold unconditionally without assuming initial arc consistency or unary

@@ -1,5 +1,7 @@
 # Unifying Semantic Path Order and Weighted Path Order (`arXiv:2605.29393`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Teppei Saito and Nao Hirokawa, *Unifying Semantic Path Order
 and Weighted Path Order* (`arXiv:2605.29393`), verified unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,7 +11,7 @@ and Weighted Path Order* (`arXiv:2605.29393`), verified unconditionally under st
 - **Title**: *Unifying Semantic Path Order and Weighted Path Order*
 - **Author(s)**: Teppei Saito, Nao Hirokawa
 - **Copyright**: \Copyright{Teppei Saito and Nao Hirokawa}
-- **Source**: https://arxiv.org/abs/2605.29393 (`arXiv:2605.29393`)
+- **Source**: https://arxiv.org/abs/2605.29393 (`arXiv:2605.29393v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

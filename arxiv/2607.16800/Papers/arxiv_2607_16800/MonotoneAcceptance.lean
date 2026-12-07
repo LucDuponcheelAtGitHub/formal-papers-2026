@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ produced single-entangler (SE) circuit energies across single and multi-stage pr
 training, the shot-noisy confidence-margin acceptance rule, and high-probability single-stage and
 $K$-stage trajectory monotonicity guarantees from Section 4.2.1, Appendix A.4, and Appendix B.4 of
 Hadjidimoulas, Patel, and Kyrillidis, *Identity-Paired Progressive Depth Training: When Trainability
-Persists Beyond Expressibility* (`arXiv:2607.16800v1`).
+Persists Beyond Expressibility* (`arXiv:2607.16800v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Persists Beyond Expressibility* (`arXiv:2607.16800v1`).
 
 ## Source correspondence
 
-Read against `IP-PDT_new.tex` (`arXiv:2607.16800v1`):
+Read against `IP-PDT_new.tex` (`arXiv:2607.16800v2`):
 * Section 4.2.1 Theorem 4.9 & Appendix B.4: `acceptStep`,
   `acceptStep_eq_cand`, `acceptStep_eq_fallback`, `seEnergy_acceptStep_eq_of_le`,
   `seEnergy_acceptStep_eq_of_gt`, `seEnergy_acceptStep_eq_min`, `seEnergy_acceptStep_le`,

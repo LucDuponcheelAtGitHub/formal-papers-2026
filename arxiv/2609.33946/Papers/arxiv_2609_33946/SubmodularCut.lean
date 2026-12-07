@@ -19,14 +19,15 @@ Formalizes Section 4.2.3 of Soumya Ranjan Pathy and Hamed Rahimian, *An Intersec
 Plane Algorithm for Chance-Constrained Programs with Finite Support* (`arXiv:2609.33946v1`),
 covering:
 
-- **Unboxed $S$-free half-space ( repaired)**: `submodularHalfspace`,
+- **Unboxed $S$-free half-space (repaired Lemma 4.1)**: `submodularHalfspace`,
   `isClosed_submodularHalfspace`, `convex_submodularHalfspace`,
   `mem_interior_submodularHalfspace_iff`, and `isClosedConvexSFree_submodularHalfspace`.
-- **Erratum 2 counterexamples for the boxed half-space**: `submodularBoxedHalfspace`,
+- **Boxed half-space (literal Lemma 4.1) and discrepancy counterexamples**:
+  `submodularBoxedHalfspace`, `isClosedConvexSFree_submodularBoxedHalfspace`,
   `exists_notMem_interior_submodularBoxedHalfspace`, and
   `exists_stepLength_ne_formula_submodularBoxedHalfspace`.
-- **Closed-form exit distances and Submodular Intersection Cut (,
-  `\eqref{eq:eta_sa}`, , `\eqref{eq:ic_sa}`)**:
+- **Closed-form exit distances and Submodular Intersection Cut (Lemma 4.2, Eq. (12),
+  Theorem 4.1, Eq. (13))**:
   `stepLength_submodularHalfspace_of_nonpos`, `stepLength_submodularHalfspace_of_pos`,
   `invStepLength_submodularHalfspace`,
   `submodularIntersectionCut_mixingKnapsack_valid_and_violated`,
@@ -36,6 +37,7 @@ covering:
 ## Main declarations (in `namespace Papers.arxiv_2609_33946`)
 
 - `submodularHalfspace`, `isClosedConvexSFree_submodularHalfspace`, `submodularBoxedHalfspace`,
+  `isClosedConvexSFree_submodularBoxedHalfspace`,
   `exists_notMem_interior_submodularBoxedHalfspace`,
   `exists_stepLength_ne_formula_submodularBoxedHalfspace`.
 - `stepLength_submodularHalfspace_of_nonpos`, `stepLength_submodularHalfspace_of_pos`,
@@ -46,13 +48,16 @@ covering:
 
 ## Formalization Notes
 
-Documents and resolves Erratum 2 in `main_R0.tex` (`arXiv:2609.33946v1`): dropping the redundant
-$[0, 1]^N$ box constraint in $\mathcal{H}_\pi$ (, line 471, and
-), substantiated by `exists_notMem_interior_submodularBoxedHalfspace` and
+Documents and resolves Discrepancy 2 in `main_R0.tex` (`arXiv:2609.33946v1`): while
+`submodularBoxedHalfspace π` is closed, convex, and $S$-free
+(`isClosedConvexSFree_submodularBoxedHalfspace`), dropping the redundant $[0, 1]^N$ box
+constraint in $\mathcal{H}_\pi$ repairs the interiority claim (`main_R0.tex:471`) and
+Lemma 4.2 (`main_R0.tex:476-486`), substantiated by
+`exists_notMem_interior_submodularBoxedHalfspace` and
 `exists_stepLength_ne_formula_submodularBoxedHalfspace`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix ENNReal
 
@@ -79,16 +84,19 @@ private lemma submodularHalfspaceCLM_apply (π : Ω → ℝ) (q : ℝ × (Ω →
     submodularHalfspaceCLM π q = q.1 - π ⬝ᵥ q.2 := by
   simp [submodularHalfspaceCLM, dotCLM_apply]
 
-/-- Unboxed closed half-space `{(y, z) ∈ ℝ × ℝ^Ω | y ≤ π ⬝ᵥ z}` repairing . -/
+/-- Unboxed closed half-space `{(y, z) ∈ ℝ × ℝ^Ω | y ≤ π ⬝ᵥ z}` repairing Lemma 4.1
+(`main_R0.tex:466`). -/
 def submodularHalfspace (π : Ω → ℝ) : Set (ℝ × (Ω → ℝ)) :=
   {q | q.1 ≤ π ⬝ᵥ q.2}
 
 lemma submodularHalfspace_def (π : Ω → ℝ) :
-    submodularHalfspace π = {q | q.1 ≤ π ⬝ᵥ q.2} := rfl
+    submodularHalfspace π = {q | q.1 ≤ π ⬝ᵥ q.2} := by
+  rw [submodularHalfspace]
 
 @[simp, grind =]
 lemma mem_submodularHalfspace_iff {π : Ω → ℝ} {q : ℝ × (Ω → ℝ)} :
-    q ∈ submodularHalfspace π ↔ q.1 ≤ π ⬝ᵥ q.2 := Iff.rfl
+    q ∈ submodularHalfspace π ↔ q.1 ≤ π ⬝ᵥ q.2 := by
+  rw [submodularHalfspace_def]; rfl
 
 private lemma submodularHalfspace_eq_clm (π : Ω → ℝ) :
     submodularHalfspace π = {q | submodularHalfspaceCLM π q ≤ 0} := by
@@ -139,27 +147,57 @@ theorem mem_interior_submodularHalfspace_iff {π : Ω → ℝ} {q : ℝ × (Ω �
 `submodularHalfspace π` is closed, convex, and S-free with respect to `submodularHypercubeEpi h`. -/
 theorem isClosedConvexSFree_submodularHalfspace {h π : Ω → ℝ} (hπ : π ∈ epmSet h) :
     IsClosedConvexSFree (submodularHypercubeEpi h) (submodularHalfspace π) := by
+  rw [isClosedConvexSFree_iff]
   refine ⟨isClosed_submodularHalfspace π, convex_submodularHalfspace π, ?_⟩
   rw [Optimization.LatticeFree.isLatticeFreeOn_iff, Set.disjoint_left]
   rintro ⟨y, z⟩ hy_int hy_epi
   rw [mem_interior_submodularHalfspace_iff] at hy_int
   rw [mem_submodularHypercubeEpi_iff] at hy_epi
-  have hdot := hπ z hy_epi.1
+  have hdot := (mem_epmSet_iff_hypercube.mp hπ) z hy_epi.1
   linarith [hy_epi.2]
 
 /-- The original boxed half-space `{(y, z) ∈ ℝ × [0, 1]^Ω | y ≤ π ⬝ᵥ z}` from the source text,
-retained explicitly to exhibit the two Erratum 2 counterexamples. -/
+retained explicitly to exhibit the two Discrepancy 2 counterexamples. -/
 def submodularBoxedHalfspace (π : Ω → ℝ) : Set (ℝ × (Ω → ℝ)) :=
   {q | (∀ ω, 0 ≤ q.2 ω ∧ q.2 ω ≤ 1) ∧ q.1 ≤ π ⬝ᵥ q.2}
 
 lemma submodularBoxedHalfspace_def (π : Ω → ℝ) :
-    submodularBoxedHalfspace π = {q | (∀ ω, 0 ≤ q.2 ω ∧ q.2 ω ≤ 1) ∧ q.1 ≤ π ⬝ᵥ q.2} := rfl
+    submodularBoxedHalfspace π = {q | (∀ ω, 0 ≤ q.2 ω ∧ q.2 ω ≤ 1) ∧ q.1 ≤ π ⬝ᵥ q.2} := by
+  rw [submodularBoxedHalfspace]
 
 @[simp, grind =]
 lemma mem_submodularBoxedHalfspace_iff {π : Ω → ℝ} {q : ℝ × (Ω → ℝ)} :
-    q ∈ submodularBoxedHalfspace π ↔ (∀ ω, 0 ≤ q.2 ω ∧ q.2 ω ≤ 1) ∧ q.1 ≤ π ⬝ᵥ q.2 := Iff.rfl
+    q ∈ submodularBoxedHalfspace π ↔ (∀ ω, 0 ≤ q.2 ω ∧ q.2 ω ≤ 1) ∧ q.1 ≤ π ⬝ᵥ q.2 := by
+  rw [submodularBoxedHalfspace_def]; rfl
 
-/-- **Erratum 2 (interiority failure for the boxed half-space)**: at a fractional LP point
+/-- **Boxed half-space $S$-freeness (literal Lemma 4.1)**: for every `π ∈ epmSet h`,
+`submodularBoxedHalfspace π` is closed, convex, and $S$-free with respect to
+`submodularHypercubeEpi h`, though its interiority and ray-exit claims fail as shown below. -/
+theorem isClosedConvexSFree_submodularBoxedHalfspace {h π : Ω → ℝ} (hπ : π ∈ epmSet h) :
+    IsClosedConvexSFree (submodularHypercubeEpi h) (submodularBoxedHalfspace π) := by
+  have hbox_eq : submodularBoxedHalfspace π =
+      submodularHalfspace π ∩ ⋂ ω : Ω, (fun q : ℝ × (Ω → ℝ) ↦ q.2 ω) ⁻¹' Set.Icc 0 1 := by
+    ext q
+    simp [submodularBoxedHalfspace, submodularHalfspace, and_comm]
+  rw [isClosedConvexSFree_iff]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hbox_eq]
+    exact (isClosed_submodularHalfspace π).inter
+      (isClosed_iInter fun ω ↦ isClosed_Icc.preimage (by fun_prop))
+  · rw [hbox_eq]
+    exact (convex_submodularHalfspace π).inter
+      (convex_iInter fun ω ↦ (convex_Icc (0 : ℝ) 1).linear_preimage
+        ((LinearMap.proj ω).comp (LinearMap.snd ℝ ℝ (Ω → ℝ))))
+  · rw [Optimization.LatticeFree.isLatticeFreeOn_iff, Set.disjoint_left]
+    rintro ⟨y, z⟩ hy_int hy_epi
+    have hy_int' : (y, z) ∈ interior (submodularHalfspace π) :=
+      interior_mono (fun _ hq ↦ (mem_submodularBoxedHalfspace_iff.mp hq).2) hy_int
+    rw [mem_interior_submodularHalfspace_iff] at hy_int'
+    rw [mem_submodularHypercubeEpi_iff] at hy_epi
+    have hdot := (mem_epmSet_iff_hypercube.mp hπ) z hy_epi.1
+    linarith [hy_epi.2]
+
+/-- **Discrepancy 2 (interiority failure for the boxed half-space)**: at a fractional LP point
 `q = (0, ![1, 1/2])` with `h = ![1, 1]` and `π = greedyVec ...`, we have `q.1 < extendedEnvFn h q.2`
 and `extendedEnvFn h q.2 = π ⬝ᵥ q.2`, yet `q ∉ interior (submodularBoxedHalfspace π)` since
 `q.2 0 = 1` lies on the unit-cube boundary. -/
@@ -173,10 +211,11 @@ theorem exists_notMem_interior_submodularBoxedHalfspace :
   let q : ℝ × (Fin 2 → ℝ) := (0, ![(1 : ℝ), 1 / 2])
   have hh : ∀ ω, 0 ≤ h ω := fun ω ↦ by fin_cases ω <;> norm_num [h]
   have hπ : π ∈ epmSet h := by
+    rw [mem_epmSet_iff_hypercube]
     intro z hz
     rcases hz 0 with h0 | h1
     · have hdot : π ⬝ᵥ z = 0 := by simp [π, dotProduct, Fin.sum_univ_two, h0]
-      rw [hdot]
+      rw [hdot, submodularReqHyperFn_def]
       exact submodularReqFn_nonneg hh _
     · have hmem : (0 : Fin 2) ∈ (Finset.univ : Finset (Fin 2)).filter fun ω ↦ z ω = 1 :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ 0, h1⟩
@@ -236,8 +275,8 @@ theorem exists_notMem_interior_submodularBoxedHalfspace :
     linarith
   exact ⟨h, π, q, hh, hπ, hbox, henv, hlt, hnot_int⟩
 
-/-- **Erratum 2 (step-length failure for the boxed half-space)**: even at the strict interior point
-`qbar = (0, ![1/2, 1/2])` with `h = ![1, 1]` and `π = ![0, 1]`, the boxed half-space
+/-- **Discrepancy 2 (step-length failure for the boxed half-space)**: even at the strict interior
+point `qbar = (0, ![1/2, 1/2])` with `h = ![1, 1]` and `π = ![0, 1]`, the boxed half-space
 `submodularBoxedHalfspace π` violates the ray-exit distance formula along both `r₁ = (1, ![10, 0])`
 (giving `1/20 ≠ 1/2`) and `r₂ = (0, ![1, 0])` (giving `1/2 ≠ ⊤`). -/
 theorem exists_stepLength_ne_formula_submodularBoxedHalfspace :
@@ -256,10 +295,11 @@ theorem exists_stepLength_ne_formula_submodularBoxedHalfspace :
   let r₂ : ℝ × (Fin 2 → ℝ) := (0, ![(1 : ℝ), 0])
   have hh : ∀ ω, 0 ≤ h ω := fun ω ↦ by fin_cases ω <;> norm_num [h]
   have hπ : π ∈ epmSet h := by
+    rw [mem_epmSet_iff_hypercube]
     intro z hz
     rcases hz 1 with h0 | h1
     · have hdot : π ⬝ᵥ z = 0 := by simp [π, dotProduct, Fin.sum_univ_two, h0]
-      rw [hdot]
+      rw [hdot, submodularReqHyperFn_def]
       exact submodularReqFn_nonneg hh _
     · have hmem : (1 : Fin 2) ∈ (Finset.univ : Finset (Fin 2)).filter fun ω ↦ z ω = 1 :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ 1, h1⟩
@@ -363,7 +403,7 @@ theorem stepLength_submodularHalfspace_of_nonpos {π : Ω → ℝ} {ybar : ℝ} 
     (by rw [submodularHalfspaceCLM_apply]; exact sub_nonpos.mpr hy)
     (by rw [submodularHalfspaceCLM_apply]; exact hr)
 
-/-- Finite step length formula (`\eqref{eq:eta_sa}`) for `submodularHalfspace π` when
+/-- Finite step length formula (Eq. (12)) for `submodularHalfspace π` when
 `0 < ry - π ⬝ᵥ rz`. -/
 theorem stepLength_submodularHalfspace_of_pos {π : Ω → ℝ} {ybar : ℝ} {zbar : Ω → ℝ}
     (hy : ybar ≤ π ⬝ᵥ zbar) {ry : ℝ} {rz : Ω → ℝ} (hr : 0 < ry - π ⬝ᵥ rz) :
@@ -513,6 +553,7 @@ theorem submodularIntersectionCut_valid_and_violated {m n : Type*} [Fintype n]
   refine ⟨fun q hqP hfeas ↦ ?_, by simp [hqbar0]⟩
   have hT_epi : T q ∈ submodularHypercubeEpi h :=
     isDetEquivFeasible_nonRecourse_mem_submodularHypercubeEpi hb hsum hε hfeas
+  rw [isClosedConvexSFree_iff] at hB
   have hvalid := Optimization.LatticeFree.intersectionCut_valid_of_conic hB.1 hB.2.1 hB.2.2
     hqbar_int (r := r') (hnn q hqP) (by simpa only [← hT_congr q hqP] using hT_epi)
   have hcoef : ∀ j,

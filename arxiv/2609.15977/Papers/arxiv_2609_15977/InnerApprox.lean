@@ -25,7 +25,7 @@ import TauCeti.Analysis.Complex.Conformal.PseudoHyperbolic
 This module formalizes Section 2.2 (*Inner Approximation and Power Convergence*, Proposition 2.3,
 Eqs. (34)–(37)) of Jun Su, Yang Xu, and
 Guangyue Han, *"A Hardy-Space Proof of the Filter-Only Gaussian Feedback-Capacity Formula"*
-(`arXiv:2609.15977v1`).
+(`arXiv:2609.15977v2`).
 
 ## Main definitions and results
 

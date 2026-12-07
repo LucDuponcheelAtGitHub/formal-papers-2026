@@ -1,5 +1,7 @@
 # Stability of the Shape for Circular Vortex Filaments under Non-Symmetric Perturbations
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Masashi Aiki and Mitsuo Higaki, *"Stability of the Shape for Circular Vortex Filaments under Non-Symmetric Perturbations"* (`arXiv:2602.18155v3`).
 
 ## Formalization Notes
@@ -58,7 +60,7 @@ All declarations in `Papers/arxiv_2602_18155/`—including the full global orbit
 | Source Reference (`arXiv:2602.18155v3`) | Lean Declaration(s) |
 |:--- |:--- |
 | Section 1, symmetry manifold $\Sigma$ and orbital distance | `circularOrbitManifold`, `orbitalDist`, `exists_orbitalDist_eq` |
-| Theorem 1.1, estimates (1.1) and (1.2) | `orbitalStability_of_isPeriodicBinormalSolution`, `orbitalStability_circularFilament` |
+| Theorem 1.1, estimates (1.3) and (1.4) | `orbitalStability_of_isPeriodicBinormalSolution`, `orbitalStability_circularFilament` |
 | Section 2, perturbation PDE and mode splitting | `perturbation`, `zeroModePerturb`, `pm1ModePerturb`, `highModePerturb`, `hasDerivAt_perturbation_h2` |
 | Lemma 2.1 (i)–(iii), conservation laws | `solution_arclength_preserved`, `solution_fluidImpulse_conserved`, `solution_relativeEnergy_conserved`, `conservation_laws` |
 | Section 2, orbital distance decomposition | `orbitalDist_sq_eq_pm1OrbitalDistH2_sq_add_highMode`, `orbitalDist_le_pm1OrbitalDistH2_add_highMode` |

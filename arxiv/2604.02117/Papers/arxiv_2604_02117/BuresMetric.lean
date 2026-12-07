@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham,
 Nicole Wu, Adam M. Yassine, "The Bures metric and the quantum metric on the density space of a
-C*-algebra: the non-unital case", arXiv:2604.02117 (v1), https://arxiv.org/abs/2604.02117.
+C*-algebra: the non-unital case", arXiv:2604.02117 (v2), https://arxiv.org/abs/2604.02117.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # The Bures Metric and Heine–Borel Theorem on Density Spaces of C*-Algebras
 
-This module formalizes Sections 3 and 3.1 of `arXiv:2604.02117v1`: the Bures metric, trace
+This module formalizes Sections 3 and 3.1 of `arXiv:2604.02117v2`: the Bures metric, trace
 $L^1$-norm, Fuchs–van de Graaf inequalities, topological comparisons, and the Heine–Borel
 compactness characterization for density spaces of general (unital or non-unital) C*-algebras
 equipped with a faithful trace.
@@ -58,7 +58,7 @@ lemmas for `A → A⁺¹`.
 
 ## Source correspondence
 
-Cites `main2.tex` (`arXiv:2604.02117v1`):
+Cites `main2.tex` (`arXiv:2604.02117v2`):
 * Lemma `\label{l:bures-unitization}`: `fidelity_unitize_inr`, `buresDist_unitize_inr`,
   `l1Norm_unitize_inr`.
 * Theorem `\label{t:bures-metric-non-unital}`: `fidelity_comm`, `fidelity_self`, `fidelity_le_one`,
@@ -77,7 +77,7 @@ Cites `main2.tex` (`arXiv:2604.02117v1`):
 
 ## Formalization Notes
 
-In `arXiv:2604.02117v1`, the proof of Theorem `\label{t:l1-homeo}` (`main2.tex` lines 589–591)
+In `arXiv:2604.02117v2`, the proof of Theorem `\label{t:l1-homeo}` (`main2.tex` lines 589–591)
 writes $d_1^\tau(x_n, x) \le 2\sqrt{1 - F_\tau(x_n, x)}$ (omitting the exponent $2$ on
 $F_\tau(x_n, x)$ from line 562); both $2\sqrt{1 - F_\tau(x_n, x)^2}$ and
 $2\sqrt{2}\sqrt{1 - F_\tau(x_n, x)}$ tend to $0$ as $F_\tau(x_n, x) \to 1$, and Theorem

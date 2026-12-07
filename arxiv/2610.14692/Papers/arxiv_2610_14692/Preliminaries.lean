@@ -631,12 +631,14 @@ theorem exists_quatUnitary_skewHermitian_blockDiag {n : ℕ}
     ∃ (U : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ])) (r : ℕ) (k : Fin r → ℕ)
       (rVal : Fin r → ℝ) (e : (Σ i : Fin r, Fin (k i)) ≃ Fin n),
       (∀ i, 0 < k i) ∧ (∑ i, k i = n) ∧ (∀ i, 0 ≤ rVal i) ∧ StrictMono rVal ∧
-        U.1 * A * U.1ᴴ = Matrix.diagImI (fun m ↦ rVal (e.symm m).1) := by
+      (∀ p q : Σ i : Fin r, Fin (k i),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
+      U.1 * A * U.1ᴴ = Matrix.diagImI (fun m ↦ rVal (e.symm m).1) := by
   obtain ⟨U, d, hd_mono, hd_nonneg, hdiag⟩ :=
     Matrix.exists_quatUnitary_mul_mul_conjTranspose_eq_diagImI_monotone hA
-  obtain ⟨r, k, rVal, hk_pos, hk_sum, hr_strict, e, _, he_val⟩ :=
+  obtain ⟨r, k, rVal, hk_pos, hk_sum, hr_strict, e, he_ord, he_val⟩ :=
     Fin.exists_monotone_blockPartition hd_mono
-  refine ⟨U, r, k, rVal, e, hk_pos, hk_sum, fun i ↦ ?_, hr_strict, ?_⟩
+  refine ⟨U, r, k, rVal, e, hk_pos, hk_sum, fun i ↦ ?_, hr_strict, he_ord, ?_⟩
   · have h0 := hd_nonneg (e ⟨i, ⟨0, hk_pos i⟩⟩)
     rwa [he_val] at h0
   · rw [hdiag]

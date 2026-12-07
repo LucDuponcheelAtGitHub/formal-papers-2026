@@ -26,7 +26,7 @@ Proves the charged Word-RAM execution theorem `ProcessWeight.exec` for the inner
 of **Theorem 1** (`thm:exact`, `main.tex:445-478`), using the subroutines from `ProcessWeightSub`.
 
 Total charged Word-RAM time for weight class `r < d` (`f = freq[r]`) is at most
-`4 * (n / f) * mm.time f + 100 * n * f + 145 * n`, while preserving all memory `< yBufBase`.
+`4 * (n / f) * mm.time f + 104 * n * f + 145 * n`, while preserving all memory `< yBufBase`.
 -/
 
 public section
@@ -42,7 +42,7 @@ private structure LoopState {r : ℕ}
     (n adjBase wtBase S d permBase uniqWBase freqBase startBase yBufBase zBufBase matBase
       rIdx wVal fVal xBase : ℕ)
     (G : SimpleGraph (Fin n)) (wt' : Fin n → ℕ)
-    (xMem : ℕ → ℕ) (xOut : ℕ)
+    (xMem : ℕ → ℕ) (xOut xWX xWZ : ℕ) (prov : Bool)
     (wg : WeightGroups n d wt' permBase uniqWBase freqBase startBase xMem)
     (i : ℕ) (u : Data (totalRegs r)) : Type where
   hFix : FixedRegs n adjBase wtBase S d permBase uniqWBase freqBase startBase
@@ -51,6 +51,9 @@ private structure LoopState {r : ℕ}
   hOutLe : u.regs rOut ≤ 1
   hOutMono : xOut = 1 → u.regs rOut = 1
   hOutSound : u.regs rOut = 1 → xOut = 1 ∨ HasTargetTriangle G wt' S
+  hWit : prov = true → u.regs rOut = 1 →
+    (xOut = 1 ∧ u.regs rWitX = xWX ∧ u.regs rWitZ = xWZ) ∨
+    IsValidTargetXZ G wt' S (u.regs rWitX) (u.regs rWitZ)
   hjP1_le : u.regs rJP1 ≤ d
   hPtr : ∀ (j : ℕ) (hj : j < d), u.regs rJP1 ≤ j →
     ∀ (i' : ℕ) (hi' : i' < d), i ≤ i' →
@@ -87,13 +90,13 @@ private structure LoopState {r : ℕ}
 
 private abbrev LoopState.castIdx {r n adjBase wtBase S d permBase uniqWBase freqBase startBase
     yBufBase zBufBase matBase rIdx wVal fVal xBase : ℕ}
-    {G : SimpleGraph (Fin n)} {wt' : Fin n → ℕ} {xMem : ℕ → ℕ} {xOut : ℕ}
+    {G : SimpleGraph (Fin n)} {wt' : Fin n → ℕ} {xMem : ℕ → ℕ} {xOut xWX xWZ : ℕ} {prov : Bool}
     {wg : WeightGroups n d wt' permBase uniqWBase freqBase startBase xMem}
     {i j : ℕ} {u : Data (totalRegs r)} (h : i = j)
     (hs : LoopState n adjBase wtBase S d permBase uniqWBase freqBase startBase
-      yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut wg i u) :
+      yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut xWX xWZ prov wg i u) :
     LoopState n adjBase wtBase S d permBase uniqWBase freqBase startBase
-      yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut wg j u :=
+      yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut xWX xWZ prov wg j u :=
   { hs with
     hPtr := h ▸ hs.hPtr
     hBatchLe := h ▸ hs.hBatchLe
@@ -102,11 +105,11 @@ private abbrev LoopState.castIdx {r n adjBase wtBase S d permBase uniqWBase freq
     hYTotal := h ▸ hs.hYTotal }
 
 private theorem time_step_combine (t1 t2 a1 a2 b1 b2 c1 c2 d1 d2 e1 e2 f2 M : ℕ)
-    (h1 : t1 ≤ 51 + 7 * a1 + 7 * b1 + 10 * c1 + 43 * d1 + 2 * e1 * M)
-    (h2 : t2 ≤ 53 * f2 + 7 * a2 + 7 * b2 + 10 * c2 + 43 * d2 + 2 * e2 * M + 2) :
+    (h1 : t1 ≤ 51 + 7 * a1 + 7 * b1 + 10 * c1 + 47 * d1 + 2 * e1 * M)
+    (h2 : t2 ≤ 53 * f2 + 7 * a2 + 7 * b2 + 10 * c2 + 47 * d2 + 2 * e2 * M + 2) :
     t1 + t2 + 2 ≤
       53 * (f2 + 1) + 7 * (a1 + a2) + 7 * (b1 + b2) + 10 * (c1 + c2) +
-        43 * (d1 + d2) + 2 * (e1 + e2) * M + 2 := by
+        47 * (d1 + d2) + 2 * (e1 + e2) * M + 2 := by
   have hmul : 2 * e1 * M + 2 * e2 * M = 2 * (e1 + e2) * M := by ring
   omega
 
@@ -115,7 +118,7 @@ bound. -/
 private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
     yBufBase zBufBase matBase rIdx wVal fVal xBase maxW : ℕ}
     (mm : FilteredBlockCallee r) (G : SimpleGraph (Fin n)) (wt' : Fin n → ℕ)
-    (xMem : ℕ → ℕ) (xOut : ℕ)
+    (xMem : ℕ → ℕ) (xOut xWX xWZ : ℕ)
     (wg : WeightGroups n d wt' permBase uniqWBase freqBase startBase xMem)
     (hr_lt : rIdx < d) (hwVal : wVal = wg.uniqW[rIdx]'(by rw [wg.uniqW_len]; exact hr_lt))
     (hfVal : fVal = wg.freq[rIdx]'(by rw [wg.freq_len]; exact hr_lt))
@@ -133,11 +136,13 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
     (hmWt : ∀ v : Fin n, xMem (wtBase + v.val) = wt' v)
     (u : Data (totalRegs r))
     (hs : LoopState n adjBase wtBase S d permBase uniqWBase freqBase startBase
-      yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut wg (u.regs rI) u)
+      yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut xWX xWZ
+      mm.providesWitness wg (u.regs rI) u)
     (hi_lt : u.regs rI < d) :
     ∃ (v : Data (totalRegs r)) (t : ℕ)
       (hs' : LoopState n adjBase wtBase S d permBase uniqWBase freqBase startBase
-        yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut wg (u.regs rI + 1) v),
+        yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut xWX xWZ
+        mm.providesWitness wg (u.regs rI + 1) v),
       Exec w (iBody mm) u v t ∧
       v.regs rI = u.regs rI + 1 ∧
       v.regs rJP1 ≤ u.regs rJP1 ∧
@@ -148,9 +153,9 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
       t ≤ 51 + 7 * ((hs'.flushedY + v.regs rYLen) - (hs.flushedY + u.regs rYLen)) +
           7 * ((hs'.flushedZ + v.regs rZLen) - (hs.flushedZ + u.regs rZLen)) +
           10 * (u.regs rJP1 - v.regs rJP1) +
-          43 * (hs'.midFlushes - hs.midFlushes) +
+          47 * (hs'.midFlushes - hs.midFlushes) +
           2 * (hs'.flushedZBlocks - hs.flushedZBlocks) *
-            (mm.time fVal + 25 * (fVal * fVal)) := by
+            (mm.time fVal + 26 * (fVal * fVal)) := by
   let iVal := u.regs rI
   have huI : u.regs rI = iVal := rfl
   have hf_pos : 0 < fVal := hfVal ▸ wg.freq_pos rIdx hr_lt
@@ -216,15 +221,22 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
       hvEq _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
     have hvOut : v.regs rOut = u.regs rOut :=
       hvEq _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+    have hvWX : v.regs rWitX = u.regs rWitX :=
+      hvEq _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+    have hvWZ : v.regs rWitZ = u.regs rWitZ :=
+      hvEq _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
     have hpos_le : posAt wg iVal ≤ posAt wg (iVal + 1) := posAt_le_succ wg iVal
     let hs' : LoopState n adjBase wtBase S d permBase uniqWBase freqBase startBase
-        yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut wg (iVal + 1) v :=
+        yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut xWX xWZ
+        mm.providesWitness wg (iVal + 1) v :=
       { hFix := hs.hFix.of_agree fun k hk => hvEq k (by intro h; subst h; simp at hk)
           (by intro h; subst h; simp at hk) (by intro h; subst h; simp at hk)
         hMemPres := fun a ha => by rw [hvMem]; exact hs.hMemPres a ha
         hOutLe := hvOut ▸ hs.hOutLe
         hOutMono := fun h => hvOut ▸ hs.hOutMono h
         hOutSound := fun h => hs.hOutSound (hvOut ▸ h)
+        hWit := fun hprov h => by
+          rw [hvOut] at h; rw [hvWX, hvWZ]; exact hs.hWit hprov h
         hjP1_le := hvJP ▸ hs.hjP1_le
         hPtr := fun j hj hlo i' hi' hge => hs.hPtr j hj (hvJP ▸ hlo) i' hi' (by omega)
         hyLen_cap := hvYL ▸ hs.hyLen_cap
@@ -281,6 +293,10 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
       h1Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
     have hOut1 : u1.regs rOut = u.regs rOut :=
       h1Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+    have hWX1 : u1.regs rWitX = u.regs rWitX :=
+      h1Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+    have hWZ1 : u1.regs rWitZ = u.regs rWitZ :=
+      h1Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
     have hpos_i_le : posAt wg (u.regs rI) ≤ n := posAt_le_n wg _
     have hyl_le_n : u.regs rYLen ≤ n := by have := hs.hYTotal; omega
     have hzl_le_n : u.regs rZLen ≤ n := by have := hs.hZTotal; omega
@@ -291,7 +307,7 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
         flY' + u2.regs rYLen = hs.flushedY + u.regs rYLen ∧
         flZ' + u2.regs rZLen = hs.flushedZ + u.regs rZLen ∧
         ExecWithin w (flushIfFull mm) u1 u2
-          (4 + 43 * dFl + 2 * dZB * (mm.time fVal + 25 * (fVal * fVal))) ∧
+          (4 + 47 * dFl + 2 * dZB * (mm.time fVal + 26 * (fVal * fVal))) ∧
         FixedRegs n adjBase wtBase S d permBase uniqWBase freqBase startBase
           yBufBase zBufBase matBase rIdx wVal fVal xBase u2 ∧
         u2.regs rI = iVal ∧ u2.regs rJP1 = u.regs rJP1 ∧ u2.regs rCnt = fi ∧
@@ -299,6 +315,9 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
         (∀ a < yBufBase, u2.mem a = xMem a) ∧
         u2.regs rOut ≤ 1 ∧ (xOut = 1 → u2.regs rOut = 1) ∧
         (u2.regs rOut = 1 → xOut = 1 ∨ HasTargetTriangle G wt' S) ∧
+        (mm.providesWitness = true → u2.regs rOut = 1 →
+          (xOut = 1 ∧ u2.regs rWitX = xWX ∧ u2.regs rWitZ = xWZ) ∨
+          IsValidTargetXZ G wt' S (u2.regs rWitX) (u2.regs rWitZ)) ∧
         (∀ t < u2.regs rYLen, u2.mem (yBufBase + t) < n) ∧
         (∀ t < u2.regs rZLen, u2.mem (zBufBase + t) < n) ∧
         bStart' ≤ iVal ∧
@@ -337,10 +356,10 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
           ⟨u.mem (yBufBase + j.val), hs.hYValid j.val j.isLt⟩
         let Zvec : Fin (u.regs rZLen) → Fin n := fun k =>
           ⟨u.mem (zBufBase + k.val), hs.hZValid k.val k.isLt⟩
-        obtain ⟨q1, eq1, h1Frame, h1OutLe, h1OutIff, h1MemPres⟩ :=
+        obtain ⟨q1, eq1, h1Frame, h1OutLe, h1OutIff, h1Wit, h1MemPres⟩ :=
           exec_callOWF mm q0 G wt' Xvec Yvec Zvec hf_pos hs.hyLen_cap (by omega) (by omega)
             (by rw [hxBase]; have := wg.start_add_le rIdx hr_lt; omega) (by omega) (by omega)
-            hwt_le hwVal_le hfit_mat hfit_wt hw_mm h0Fix
+            hwt_le hwVal_le (fun _ => hX_wt) hfit_mat hfit_wt hw_mm h0Fix
             (by rw [h0Reg _ (by simp [Fin.ext_iff]),
               hyLen1]) (by rw [h0Reg _ (by simp [Fin.ext_iff]), hzLen1])
             (by rw [h0Reg _ (by simp [Fin.ext_iff]), hOut1]; exact hs.hOutLe)
@@ -365,12 +384,18 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
             simp only [Data.set_regs, Function.update_of_ne h1, Function.update_of_ne h2]⟩
         obtain ⟨u2, eu2, h2YL, h2ZL, h2Mem, h2Reg⟩ := hreset
         have hbr : ExecWithin w (flushIfFull mm) u1 u2
-            (4 + 43 * 1 +
-              2 * ceilDiv (u.regs rZLen) fVal * (mm.time fVal + 25 * (fVal * fVal))) := by
+            (4 + 47 * 1 +
+              2 * ceilDiv (u.regs rZLen) fVal * (mm.time fVal + 26 * (fVal * fVal))) := by
           rw [flushIfFull_eq]
           exact (eq0.seq (ExecWithin.branch_pos hcondF (eq1.seq eu2))).mono (by omega)
         have hq0Out : q0.regs rOut = u.regs rOut := by rw [h0Reg _ (by simp [Fin.ext_iff]), hOut1]
+        have hq0WX : q0.regs rWitX = u.regs rWitX := by rw [h0Reg _ (by simp [Fin.ext_iff]), hWX1]
+        have hq0WZ : q0.regs rWitZ = u.regs rWitZ := by rw [h0Reg _ (by simp [Fin.ext_iff]), hWZ1]
         have hu2Out : u2.regs rOut = q1.regs rOut :=
+          h2Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        have hu2WX : u2.regs rWitX = q1.regs rWitX :=
+          h2Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        have hu2WZ : u2.regs rWitZ = q1.regs rWitZ :=
           h2Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
         have hzb_le : hs.flushedZBlocks + ceilDiv (u.regs rZLen) fVal ≤
             (hs.flushedZ + u.regs rZLen) / fVal + (hs.midFlushes + 1) := by
@@ -392,21 +417,23 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
           le_rfl, rfl, rfl, by omega, by omega, hbr,
           h0Fix.of_agree fun k hk => by
             rw [h2Reg k (by intro h; subst h; simp at hk) (by intro h; subst h; simp at hk),
-              h1Frame k (by rw [callerRegs_eq]; omega) (by intro h; subst h; simp at hk)],
+              h1Frame k (by rw [callerRegs_eq]; omega) (by intro h; subst h; simp at hk)
+                (by intro h; subst h; simp at hk) (by intro h; subst h; simp at hk)],
           by rw [h2Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]),
-            h1Frame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]),
-            h0Reg _ (by simp [Fin.ext_iff]), h1I],
+            h1Frame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+              (by simp [Fin.ext_iff]), h0Reg _ (by simp [Fin.ext_iff]), h1I],
           by rw [h2Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]),
-            h1Frame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]),
-            h0Reg _ (by simp [Fin.ext_iff]), hjP1_1],
+            h1Frame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+              (by simp [Fin.ext_iff]), h0Reg _ (by simp [Fin.ext_iff]), hjP1_1],
           by rw [h2Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]),
-            h1Frame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]),
-            h0Reg _ (by simp [Fin.ext_iff]), h1Cnt],
+            h1Frame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+              (by simp [Fin.ext_iff]), h0Reg _ (by simp [Fin.ext_iff]), h1Cnt],
           by omega,
           fun a ha => by rw [h2Mem, h1MemPres a (by omega), h0Mem]; exact hs.hMemPres a ha,
           hu2Out ▸ h1OutLe,
           fun h => by rw [hu2Out, h1OutIff, hq0Out]; exact Or.inl (hs.hOutMono h),
           fun h => ?_,
+          fun hprov h => ?_,
           fun t ht => by omega, fun t ht => by omega, le_rfl,
           fun i' hi' hlt hfle hex => ?_,
           fun _ _ hlo hhi => by omega, fun _ _ hlo hhi => by omega,
@@ -415,6 +442,13 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
           rcases h with h | ⟨a, b, c, h1, h2, h3, h4⟩
           · exact hs.hOutSound h
           · exact Or.inr ⟨Xvec a, Yvec b, Zvec c, h1, h2, h3, by rw [hX_wt a]; exact h4⟩
+        · rw [hu2Out] at h; rw [hu2WX, hu2WZ]
+          rcases h1Wit hprov h with ⟨h0, h1, h2⟩ | hxz
+          · rw [hq0Out] at h0; rw [hq0WX] at h1; rw [hq0WZ] at h2
+            rcases hs.hWit hprov h0 with ⟨ha, hb, hc⟩ | hxz'
+            · exact Or.inl ⟨ha, h1.trans hb, h2.trans hc⟩
+            · rw [h1, h2]; exact Or.inr hxz'
+          · exact Or.inr hxz
         · by_cases hpre : i' < hs.batchStart
           · rw [hu2Out, h1OutIff, hq0Out]; exact Or.inl (hs.hFlushedComp i' hi' hpre hfle hex)
           · obtain ⟨x, y, z, h1, h2, h3, hwx, hwy, hsum⟩ := hex
@@ -460,6 +494,10 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
           rw [h2Eq _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), hzLen1]
         have h2Out : u2.regs rOut = u.regs rOut := by
           rw [h2Eq _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), hOut1]
+        have h2WX : u2.regs rWitX = u.regs rWitX := by
+          rw [h2Eq _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), hWX1]
+        have h2WZ : u2.regs rWitZ = u.regs rWitZ := by
+          rw [h2Eq _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), hWZ1]
         refine ⟨u2, 0, 0, hs.batchStart, hs.flushedY, hs.flushedZ, hs.midFlushes, hs.flushedZBlocks,
           Nat.zero_le 1, rfl, rfl, by omega, by omega, by simpa using hbr,
           h0Fix.of_agree fun k hk => h2Reg k (by intro h; subst h; simp at hk),
@@ -469,6 +507,7 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
           by omega,
           fun a ha => by rw [h2Mem]; exact hs.hMemPres a ha,
           h2Out ▸ hs.hOutLe, fun h => h2Out ▸ hs.hOutMono h, fun h => hs.hOutSound (h2Out ▸ h),
+          fun hprov h => by rw [h2Out] at h; rw [h2WX, h2WZ]; exact hs.hWit hprov h,
           fun t ht => by rw [h2Mem]; exact hs.hYValid t (h2YL ▸ ht),
           fun t ht => by rw [h2Mem]; exact hs.hZValid t (h2ZL ▸ ht),
           hs.hBatchLe,
@@ -481,7 +520,8 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
           hs.hFlushPair.imp id (fun h => by omega), hs.hZBlocks⟩
     obtain ⟨u2, dFl, dZB, bStart', flY', flZ', mFl', flZB', hdFl, hmFl', hflZB',
       hflY_eq, hflZ_eq, eu2, h2Fix, h2I, h2JP, h2Cnt, h2YCap, h2MemPres, h2OutLe, h2OutMono,
-      h2OutSound, h2YVal, h2ZVal, h2BLe, h2FlComp, h2BY, h2BZ, h2FlY, h2FlPair, h2ZBlk⟩ := hflush
+      h2OutSound, h2Wit, h2YVal, h2ZVal, h2BLe, h2FlComp, h2BY, h2BZ, h2FlY, h2FlPair, h2ZBlk⟩ :=
+      hflush
     -- Substep B: `copyYPrep` + `copySlice` + `copyYAndWi`
     set yLen2 := u2.regs rYLen
     set zLen2 := u2.regs rZLen
@@ -651,14 +691,14 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
       exact ⟨by wram_simp, rfl, fun k hk => by simp [Data.set_regs, hk]⟩
     obtain ⟨v, ev, hvI, hvMem, hvReg⟩ := hinc
     have hpack_exec : ExecWithin w (packAndMatch mm) u1 u7
-        (4 + 43 * dFl + 2 * dZB * (mm.time fVal + 25 * (fVal * fVal)) +
+        (4 + 47 * dFl + 2 * dZB * (mm.time fVal + 26 * (fVal * fVal)) +
           (4 + ((7 * fi + 3) + (4 + ((10 * (u.regs rJP1 - jMid) + 13) +
             (7 * addedZ + 18)))))) := by
       rw [packAndMatch_eq]
       exact (eu2.seq (eu3.seq (eu4.seq (eu5.seq (eu6.seq eu7))))).mono (by rw [h5JP])
     have hiBody_exec : ExecWithin w (iBody mm) u v
-        (51 + 7 * fi + 7 * addedZ + 10 * (u.regs rJP1 - jNew) + 43 * dFl +
-          2 * dZB * (mm.time fVal + 25 * (fVal * fVal))) := by
+        (51 + 7 * fi + 7 * addedZ + 10 * (u.regs rJP1 - jNew) + 47 * dFl +
+          2 * dZB * (mm.time fVal + 26 * (fVal * fVal))) := by
       rw [iBody_eq]
       exact (eu1.seq ((ExecWithin.branch_neg hcond hpack_exec).seq ev)).mono (by omega)
     obtain ⟨t, ht, hEx⟩ := hiBody_exec
@@ -669,6 +709,22 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
           (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), h5YL]
     have hvZL : v.regs rZLen = zLen2 + addedZ := by rw [hvReg _ (by simp [Fin.ext_iff]), h7ZL]
     have hvOut : v.regs rOut = u2.regs rOut := by
+      rw [hvReg _ (by simp [Fin.ext_iff]), h7Reg _ (Or.inl (by simp)),
+        h6Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]),
+        h5Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]),
+        h4Eq2 _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])]
+    have hvWX : v.regs rWitX = u2.regs rWitX := by
+      rw [hvReg _ (by simp [Fin.ext_iff]), h7Reg _ (Or.inl (by simp)),
+        h6Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]),
+        h5Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]),
+        h4Eq2 _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])]
+    have hvWZ : v.regs rWitZ = u2.regs rWitZ := by
       rw [hvReg _ (by simp [Fin.ext_iff]), h7Reg _ (Or.inl (by simp)),
         h6Reg _ (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
           (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]),
@@ -698,12 +754,15 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
           dsimp only [hwg6] at hge'
           omega
     let hs' : LoopState n adjBase wtBase S d permBase uniqWBase freqBase startBase
-        yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut wg (iVal + 1) v :=
+        yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' xMem xOut xWX xWZ
+        mm.providesWitness wg (iVal + 1) v :=
       { hFix := h7Fix.of_agree fun k hk => hvReg k (by intro h; subst h; simp at hk)
         hMemPres := hvMemPres
         hOutLe := hvOut ▸ h2OutLe
         hOutMono := fun h => hvOut ▸ h2OutMono h
         hOutSound := fun h => h2OutSound (hvOut ▸ h)
+        hWit := fun hprov h => by
+          rw [hvOut] at h; rw [hvWX, hvWZ]; exact h2Wit hprov h
         hjP1_le := by rw [hvJP]; have := hs.hjP1_le; omega
         hPtr := by rw [hvJP]; exact hvPtr
         hyLen_cap := by rw [hvYL]; exact h2YCap
@@ -801,8 +860,9 @@ private theorem exec_iBody {r w n adjBase wtBase S d permBase uniqWBase freqBase
 
 /-- Main certified execution theorem for `ProcessWeight.code mm`: processes weight class `rIdx < d`
 (`wVal = uniqW[rIdx]`, `fVal = freq[rIdx]`) in
-`≤ 4 * (n / fVal) * mm.time fVal + 100 * n * fVal + 145 * n` charged instructions, preserving all
-memory `< yBufBase` and all protocol registers `rN .. rR`. -/
+`≤ 4 * (n / fVal) * mm.time fVal + 104 * n * fVal + 145 * n` charged instructions, preserving all
+memory `< yBufBase` and all protocol registers `rN .. rR` (and threading witness endpoints `rWitX,
+rWitZ` when `mm.providesWitness = true`). -/
 theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
     yBufBase zBufBase matBase rIdx maxW : ℕ}
     (mm : FilteredBlockCallee r) (x : Data (totalRegs r))
@@ -830,7 +890,7 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
     let fVal := wg.freq[rIdx]'(by rw [wg.freq_len]; exact hr_lt)
     ∃ y : Data (totalRegs r),
       ExecWithin w (code mm) x y
-        (4 * (n / fVal) * mm.time fVal + 100 * n * fVal + 145 * n) ∧
+        (4 * (n / fVal) * mm.time fVal + 104 * n * fVal + 145 * n) ∧
       y.regs rN = n ∧ y.regs rAdj = adjBase ∧ y.regs rWt = wtBase ∧
       y.regs rTarget = S ∧ y.regs rD = d ∧ y.regs rPerm = permBase ∧
       y.regs rUniqW = uniqWBase ∧ y.regs rFreq = freqBase ∧ y.regs rStart = startBase ∧
@@ -839,6 +899,9 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
       (x.regs rOut = 1 → y.regs rOut = 1) ∧
       (y.regs rOut = 1 → x.regs rOut = 1 ∨ HasTargetTriangle G wt' S) ∧
       (HasTargetAtWeight G wt' S wVal fVal → y.regs rOut = 1) ∧
+      (mm.providesWitness = true → y.regs rOut = 1 →
+        (x.regs rOut = 1 ∧ y.regs rWitX = x.regs rWitX ∧ y.regs rWitZ = x.regs rWitZ) ∨
+        IsValidTargetXZ G wt' S (y.regs rWitX) (y.regs rWitZ)) ∧
       ∀ a < yBufBase, y.mem a = x.mem a := by
   intro wVal fVal
   have hf_pos : 0 < fVal := wg.freq_pos rIdx hr_lt
@@ -865,7 +928,8 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
   have hsetup : ∃ u0, ExecWithin w setup x u0 14 ∧
       FixedRegs n adjBase wtBase S d permBase uniqWBase freqBase startBase
         yBufBase zBufBase matBase rIdx wVal fVal xBase u0 ∧
-      u0.regs rOut = x.regs rOut ∧ u0.mem = x.mem ∧
+      u0.regs rOut = x.regs rOut ∧ u0.regs rWitX = x.regs rWitX ∧ u0.regs rWitZ = x.regs rWitZ ∧
+      u0.mem = x.mem ∧
       u0.regs rI = 0 ∧ u0.regs rJP1 = d ∧ u0.regs rYLen = 0 ∧ u0.regs rZLen = 0 := by
     refine WP.exists_execWithin ?_
     rw [setup_eq]
@@ -876,15 +940,18 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
       by wram_simp [hrFr], by wram_simp [hrSt], by wram_simp [hrYB], by wram_simp [hrZB],
       by wram_simp [hrMat], by wram_simp [hrR], by wram_simp, by wram_simp, by wram_simp,
       by wram_simp, by wram_simp, by wram_simp [xBase]⟩,
-      by wram_simp, rfl, by wram_simp, by wram_simp [hrD], by wram_simp, by wram_simp⟩
-  obtain ⟨u0, eu0, h0Fix, h0Out, h0Mem, h0I, h0JP, h0YL, h0ZL⟩ := hsetup
+      by wram_simp, by wram_simp, by wram_simp, rfl, by wram_simp, by wram_simp [hrD],
+      by wram_simp, by wram_simp⟩
+  obtain ⟨u0, eu0, h0Fix, h0Out, h0WX, h0WZ, h0Mem, h0I, h0JP, h0YL, h0ZL⟩ := hsetup
   let hs0 : LoopState n adjBase wtBase S d permBase uniqWBase freqBase startBase
-      yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' x.mem (x.regs rOut) wg 0 u0 :=
+      yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' x.mem (x.regs rOut) (x.regs rWitX)
+      (x.regs rWitZ) mm.providesWitness wg 0 u0 :=
     { hFix := h0Fix
       hMemPres := fun _ _ => congrFun h0Mem _
       hOutLe := h0Out ▸ hrOut
       hOutMono := fun h => h0Out.trans h
       hOutSound := fun h => Or.inl (h0Out.symm.trans h)
+      hWit := fun _ h => Or.inl ⟨h0Out.symm.trans h, h0WX, h0WZ⟩
       hjP1_le := by rw [h0JP]
       hPtr := fun _ hj hlo => by rw [h0JP] at hlo; omega
       hyLen_cap := by rw [h0YL]; omega
@@ -908,11 +975,12 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
   have hloop : ∀ (rem : ℕ) (u : Data (totalRegs r)),
       d - u.regs rI = rem → u.regs rI ≤ d →
       (hs : LoopState n adjBase wtBase S d permBase uniqWBase freqBase startBase
-        yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' x.mem (x.regs rOut) wg
-        (u.regs rI) u) →
+        yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' x.mem (x.regs rOut) (x.regs rWitX)
+        (x.regs rWitZ) mm.providesWitness wg (u.regs rI) u) →
       ∃ (uEnd : Data (totalRegs r)) (t : ℕ)
         (hsEnd : LoopState n adjBase wtBase S d permBase uniqWBase freqBase startBase
-          yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' x.mem (x.regs rOut) wg d uEnd),
+          yBufBase zBufBase matBase rIdx wVal fVal xBase G wt' x.mem (x.regs rOut) (x.regs rWitX)
+          (x.regs rWitZ) mm.providesWitness wg d uEnd),
         Exec w (.loop (.lt rI rD) (iBody mm)) u uEnd t ∧
         uEnd.regs rI = d ∧
         uEnd.regs rJP1 ≤ u.regs rJP1 ∧
@@ -924,9 +992,9 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
             7 * ((hsEnd.flushedY + uEnd.regs rYLen) - (hs.flushedY + u.regs rYLen)) +
             7 * ((hsEnd.flushedZ + uEnd.regs rZLen) - (hs.flushedZ + u.regs rZLen)) +
             10 * (u.regs rJP1 - uEnd.regs rJP1) +
-            43 * (hsEnd.midFlushes - hs.midFlushes) +
+            47 * (hsEnd.midFlushes - hs.midFlushes) +
             2 * (hsEnd.flushedZBlocks - hs.flushedZBlocks) *
-              (mm.time fVal + 25 * (fVal * fVal)) + 2 := by
+              (mm.time fVal + 26 * (fVal * fVal)) + 2 := by
     intro rem
     induction rem with
     | zero =>
@@ -940,7 +1008,7 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
       have hi_lt : u.regs rI < d := by omega
       have hcond : (Cond.lt rI rD).Holds u := by simp [Cond.holds_lt, hs.hFix.hrD, hi_lt]
       obtain ⟨v, t1, hs1, hEx1, hvI, hvJP_le, hvY_le, hvZ_le, hvFl_le, hvZB_le, ht1⟩ :=
-        exec_iBody mm G wt' x.mem (x.regs rOut) wg hr_lt rfl rfl rfl
+        exec_iBody mm G wt' x.mem (x.regs rOut) (x.regs rWitX) (x.regs rWitZ) wg hr_lt rfl rfl rfl
           hadj_lt hwt_lt hperm_lt hUW_lt hFr_lt hSt_lt hyz hzm hwt_le hfit_f hfit_wt hw_mm_f
           hmAdj hmWt u hs hi_lt
       obtain ⟨uEnd, t2, hsEnd, hEx2, hEndI, hEndJP, hEndY, hEndZ, hEndFl, hEndZB, ht2⟩ :=
@@ -954,7 +1022,7 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
         (u.regs rJP1 - v.regs rJP1) (v.regs rJP1 - uEnd.regs rJP1)
         (hs1.midFlushes - hs.midFlushes) (hsEnd.midFlushes - hs1.midFlushes)
         (hs1.flushedZBlocks - hs.flushedZBlocks) (hsEnd.flushedZBlocks - hs1.flushedZBlocks)
-        rem' (mm.time fVal + 25 * (fVal * fVal)) ht1 ht2
+        rem' (mm.time fVal + 26 * (fVal * fVal)) ht1 ht2
       have hsub1 : ((hs1.flushedY + v.regs rYLen) - (hs.flushedY + u.regs rYLen)) +
           ((hsEnd.flushedY + uEnd.regs rYLen) - (hs1.flushedY + v.regs rYLen)) =
           (hsEnd.flushedY + uEnd.regs rYLen) - (hs.flushedY + u.regs rYLen) := by omega
@@ -991,7 +1059,7 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
       dFl ≤ 1 ∧ hsEnd.midFlushes + dFl ≤ n / fVal ∧
       hsEnd.flushedZBlocks + dZB ≤ 2 * (n / fVal) ∧
       ExecWithin w (finalFlush mm) uEnd y
-        (3 + 41 * dFl + 2 * dZB * (mm.time fVal + 25 * (fVal * fVal))) ∧
+        (3 + 45 * dFl + 2 * dZB * (mm.time fVal + 26 * (fVal * fVal))) ∧
       y.regs rN = n ∧ y.regs rAdj = adjBase ∧ y.regs rWt = wtBase ∧
       y.regs rTarget = S ∧ y.regs rD = d ∧ y.regs rPerm = permBase ∧
       y.regs rUniqW = uniqWBase ∧ y.regs rFreq = freqBase ∧ y.regs rStart = startBase ∧
@@ -1000,6 +1068,9 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
       (x.regs rOut = 1 → y.regs rOut = 1) ∧
       (y.regs rOut = 1 → x.regs rOut = 1 ∨ HasTargetTriangle G wt' S) ∧
       (HasTargetAtWeight G wt' S wVal fVal → y.regs rOut = 1) ∧
+      (mm.providesWitness = true → y.regs rOut = 1 →
+        (x.regs rOut = 1 ∧ y.regs rWitX = x.regs rWitX ∧ y.regs rWitZ = x.regs rWitZ) ∨
+        IsValidTargetXZ G wt' S (y.regs rWitX) (y.regs rWitZ)) ∧
       ∀ a < yBufBase, y.mem a = x.mem a := by
     by_cases hYpos : 0 < uEnd.regs rYLen
     · have hcond : (Cond.lt rZero rYLen).Holds uEnd := by
@@ -1026,10 +1097,10 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
         ⟨uEnd.mem (yBufBase + j.val), hsEnd.hYValid j.val j.isLt⟩
       let Zvec : Fin (uEnd.regs rZLen) → Fin n := fun k =>
         ⟨uEnd.mem (zBufBase + k.val), hsEnd.hZValid k.val k.isLt⟩
-      obtain ⟨y, ey, hyFrame, hyOutLe, hyOutIff, hyMem⟩ :=
+      obtain ⟨y, ey, hyFrame, hyOutLe, hyOutIff, hyWit, hyMem⟩ :=
         exec_callOWF mm uEnd G wt' Xvec Yvec Zvec hf_pos hsEnd.hyLen_cap (by omega) (by omega)
           (by dsimp [xBase]; have := wg.start_add_le rIdx hr_lt; omega) (by omega) (by omega)
-          hwt_le hwVal_le hfit_f hfit_wt hw_mm_f hsEnd.hFix rfl rfl hsEnd.hOutLe
+          hwt_le hwVal_le (fun _ => hX_wt) hfit_f hfit_wt hw_mm_f hsEnd.hFix rfl rfl hsEnd.hOutLe
           (fun a b => by
             have h1 : (a.val + 1) * n ≤ n * n := Nat.mul_le_mul_right n a.isLt
             rw [Nat.add_mul, Nat.one_mul] at h1
@@ -1055,28 +1126,42 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
         have h4 := hsEnd.hZBlocks
         omega
       have hbr : ExecWithin w (finalFlush mm) uEnd y
-          (3 + 41 * 1 +
-            2 * ceilDiv (uEnd.regs rZLen) fVal * (mm.time fVal + 25 * (fVal * fVal))) := by
+          (3 + 45 * 1 +
+            2 * ceilDiv (uEnd.regs rZLen) fVal * (mm.time fVal + 26 * (fVal * fVal))) := by
         rw [finalFlush_eq]
         exact (ExecWithin.branch_pos hcond ey).mono (by omega)
       refine ⟨y, 1, ceilDiv (uEnd.regs rZLen) fVal, le_rfl, hmFl_bound, hzb_bound, hbr,
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrN],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrAdj],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrWt],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrT],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrD],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrPerm],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrUW],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrFr],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrSt],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrYB],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrZB],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrMat],
-        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]), hsEnd.hFix.hrR],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrN],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrAdj],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrWt],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrT],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrD],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrPerm],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrUW],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrFr],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrSt],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrYB],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrZB],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrMat],
+        by rw [hyFrame _ (by simp [callerRegs_eq]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+          (by simp [Fin.ext_iff]), hsEnd.hFix.hrR],
         hyOutLe,
         fun h => hyOutIff.mpr (Or.inl (hsEnd.hOutMono h)),
         fun h => ?_,
         fun hHas => ?_,
+        fun hprov h => ?_,
         fun a ha => by rw [hyMem a (by omega)]; exact hsEnd.hMemPres a ha⟩
       · rcases hyOutIff.mp h with h1 | ⟨a, b, c, h1, h2, h3, h4⟩
         · exact hsEnd.hOutSound h1
@@ -1109,6 +1194,11 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
           · rwa [hy_eq, hz_eq]
           · rwa [hx_eq, hz_eq]
           · rw [hy_eq, hz_eq, ← hwx]; exact hsum
+      · rcases hyWit hprov h with ⟨h1, h2, h3⟩ | hxz
+        · rcases hsEnd.hWit hprov h1 with ⟨ha, hb, hc⟩ | hxz'
+          · exact Or.inl ⟨ha, h2.trans hb, h3.trans hc⟩
+          · rw [h2, h3]; exact Or.inr hxz'
+        · exact Or.inr hxz
     · have hY0 : uEnd.regs rYLen = 0 := by omega
       have hcond : ¬(Cond.lt rZero rYLen).Holds uEnd := by
         simp [Cond.holds_lt, hsEnd.hFix.hr0, hY0]
@@ -1148,6 +1238,9 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
         fun h => by rw [hyReg _ (by simp [Fin.ext_iff])]; exact hsEnd.hOutMono h,
         fun h => hsEnd.hOutSound (by rw [← hyReg rOut (by simp [Fin.ext_iff])]; exact h),
         fun hHas => ?_,
+        fun hprov h => by
+          rw [hyReg _ (by simp [Fin.ext_iff]), hyReg _ (by simp [Fin.ext_iff])]
+          exact hsEnd.hWit hprov (by rw [← hyReg rOut (by simp [Fin.ext_iff])]; exact h),
         fun a ha => by rw [hyMem]; exact hsEnd.hMemPres a ha⟩
       · obtain ⟨vx, vy, vz, h1, h2, h3, hwx, hfy, _, hsum⟩ := hHas
         obtain ⟨iy, hiy, _, _, _, hwty⟩ := wg.exists_pos_of_vertex vy
@@ -1159,33 +1252,34 @@ theorem exec {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
         · obtain ⟨t, ht, _⟩ := hsEnd.hBatchY iy hiy (by omega) hiy hfreq_iy vy hwty
           omega
   obtain ⟨y, dFl, dZB, hdFl, hmFl_le, hzb_le, ey, hyN, hyAdj, hyWt, hyT, hyD, hyPerm, hyUW, hyFr,
-    hySt, hyYB, hyZB, hyMat, hyR, hyOutLe, hyOutMono, hyOutSound, hyOutComp, hyMem⟩ := hfinal
+    hySt, hyYB, hyZB, hyMat, hyR, hyOutLe, hyOutMono, hyOutSound, hyOutComp, hyWit, hyMem⟩ :=
+    hfinal
   have htotal_time : 14 + (tLoop +
-      (3 + 41 * dFl + 2 * dZB * (mm.time fVal + 25 * (fVal * fVal)))) ≤
-      4 * (n / fVal) * mm.time fVal + 100 * n * fVal + 145 * n := by
+      (3 + 45 * dFl + 2 * dZB * (mm.time fVal + 26 * (fVal * fVal)))) ≤
+      4 * (n / fVal) * mm.time fVal + 104 * n * fVal + 145 * n := by
     have hd_le : d ≤ n := wg.d_le
     have hdiv_le : n / fVal ≤ n := Nat.div_le_self n fVal
     have hdiv_mul : n / fVal * fVal ≤ n := Nat.div_mul_le_self n fVal
     have hdiv_ff : n / fVal * (fVal * fVal) ≤ n * fVal := by
       calc n / fVal * (fVal * fVal) = (n / fVal * fVal) * fVal := by ring
         _ ≤ n * fVal := Nat.mul_le_mul_right fVal hdiv_mul
-    have h100 : 100 * (n / fVal * (fVal * fVal)) ≤ 100 * n * fVal := by
-      rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left 100 hdiv_ff
-    have hzb_mul : 2 * (hsEnd.flushedZBlocks + dZB) * (mm.time fVal + 25 * (fVal * fVal)) ≤
-        4 * (n / fVal) * mm.time fVal + 100 * (n / fVal * (fVal * fVal)) := by
-      calc 2 * (hsEnd.flushedZBlocks + dZB) * (mm.time fVal + 25 * (fVal * fVal))
-        _ ≤ 2 * (2 * (n / fVal)) * (mm.time fVal + 25 * (fVal * fVal)) :=
+    have h104 : 104 * (n / fVal * (fVal * fVal)) ≤ 104 * n * fVal := by
+      rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left 104 hdiv_ff
+    have hzb_mul : 2 * (hsEnd.flushedZBlocks + dZB) * (mm.time fVal + 26 * (fVal * fVal)) ≤
+        4 * (n / fVal) * mm.time fVal + 104 * (n / fVal * (fVal * fVal)) := by
+      calc 2 * (hsEnd.flushedZBlocks + dZB) * (mm.time fVal + 26 * (fVal * fVal))
+        _ ≤ 2 * (2 * (n / fVal)) * (mm.time fVal + 26 * (fVal * fVal)) :=
             Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 hzb_le)
-        _ = 4 * (n / fVal) * mm.time fVal + 100 * (n / fVal * (fVal * fVal)) := by ring
-    have hsum_zb : 2 * hsEnd.flushedZBlocks * (mm.time fVal + 25 * (fVal * fVal)) +
-        2 * dZB * (mm.time fVal + 25 * (fVal * fVal)) =
-        2 * (hsEnd.flushedZBlocks + dZB) * (mm.time fVal + 25 * (fVal * fVal)) := by ring
+        _ = 4 * (n / fVal) * mm.time fVal + 104 * (n / fVal * (fVal * fVal)) := by ring
+    have hsum_zb : 2 * hsEnd.flushedZBlocks * (mm.time fVal + 26 * (fVal * fVal)) +
+        2 * dZB * (mm.time fVal + 26 * (fVal * fVal)) =
+        2 * (hsEnd.flushedZBlocks + dZB) * (mm.time fVal + 26 * (fVal * fVal)) := by ring
     simp only [h0JP, h0YL, h0ZL, Nat.zero_add, Nat.sub_zero] at htLoop
     omega
   rw [code_eq]
   exact ⟨y, (eu0.seq (hExLoop.within.seq ey)).mono htotal_time,
     hyN, hyAdj, hyWt, hyT, hyD, hyPerm, hyUW, hyFr, hySt, hyYB, hyZB, hyMat, hyR,
-    hyOutLe, hyOutMono, hyOutSound, hyOutComp, hyMem⟩
+    hyOutLe, hyOutMono, hyOutSound, hyOutComp, hyWit, hyMem⟩
 
 end ProcessWeight
 

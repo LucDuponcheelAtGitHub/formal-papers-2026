@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham,
 Nicole Wu, Adam M. Yassine, "The Bures metric and the quantum metric on the density space of a
-C*-algebra: the non-unital case", arXiv:2604.02117 (v1), https://arxiv.org/abs/2604.02117.
+C*-algebra: the non-unital case", arXiv:2604.02117 (v2), https://arxiv.org/abs/2604.02117.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 /-!
 # Quantized Interval: Amplified Conditional Expectations, Non-Uniformity, and Non-Compactness
 
-Formalizes the remainder of Section 4.1 of `arXiv:2604.02117v1`
+Formalizes the remainder of Section 4.1 of `arXiv:2604.02117v2`
 (`main2.tex`, lines 1202–1399):
 
 1. Entrywise compatibility of the amplified conditional expectations `quantizedCondExp N (m + 1)`
@@ -65,7 +65,7 @@ corresponds to `m : ℕ` with dyadic weight `2⁻¹ ^ (m + 1)`.
 
 ## Source correspondence
 
-Cites `main2.tex` (`arXiv:2604.02117v1`):
+Cites `main2.tex` (`arXiv:2604.02117v2`):
 * Proposition `\label{p:amplified-cond-exp}` (`main2.tex` lines 1202–1244):
   `quantizedMatrixEntry_quantizedCondExp_succ`, `quantizedScalarAmbientLipSeminorm_entry_le`,
   `quantizedScalarLipSeminorm_inr_entry_le`.
@@ -88,7 +88,7 @@ Cites `main2.tex` (`arXiv:2604.02117v1`):
 
 ## Formalization Notes
 
-In `arXiv:2604.02117v1`, Proposition `\label{p:amplified-cond-exp}` (`main2.tex` lines 1202–1206)
+In `arXiv:2604.02117v2`, Proposition `\label{p:amplified-cond-exp}` (`main2.tex` lines 1202–1206)
 states $E_n^N(f) = (E_n(f_{j,k}))_{j,k}$ for all $n \in \mathbb{N}_0$; at $n = 0$ and $N \ge 2$,
 $E_0^N(f) = \omega^N(f) I_N$ is scalar-valued whereas $(E_0(f_{j,k}))_{j,k}$ need not be
 (`not_quantizedCondExp_zero_entry_eq_of_two_le`). The entrywise formula holds for all $n \ge 1$

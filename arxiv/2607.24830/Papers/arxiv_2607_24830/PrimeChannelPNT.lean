@@ -12,10 +12,11 @@ module
    authors is implied. See README.md.
 -/
 
-
-public import Papers.arxiv_2607_24830.WeilForm
 public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ClassicalPNT
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 
+import Papers.arxiv_2607_24830.WeilForm
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.NumberTheory.AbelSummation
 import TauCeti.NumberTheory.ArithmeticFunction.VonMangoldt
@@ -46,7 +47,7 @@ and Kim (`arXiv:2607.24830v3`, Section 3.4, Result R3).
   `tendsto_primeChannelStrength_div_cube`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_24830
 
@@ -66,13 +67,13 @@ noncomputable def primeChannelStrength (a : ℝ) : ℝ :=
 /-- Definitional unfolding of `primeChannelStrength`. -/
 theorem primeChannelStrength_def (a : ℝ) : primeChannelStrength a =
     ∑ n ∈ Finset.Icc 2 ⌊Real.exp (2 * a)⌋₊,
-      (ArithmeticFunction.vonMangoldt n ^ 2 / n) * (2 * a - Real.log n) := rfl
+      (ArithmeticFunction.vonMangoldt n ^ 2 / n) * (2 * a - Real.log n) := by rfl
 
 /-- Pointwise evaluation of `primeChannelStrength`. -/
 @[simp, grind =]
 theorem primeChannelStrength_apply (a : ℝ) : primeChannelStrength a =
     ∑ n ∈ Finset.Icc 2 ⌊Real.exp (2 * a)⌋₊,
-      (ArithmeticFunction.vonMangoldt n ^ 2 / n) * (2 * a - Real.log n) := rfl
+      (ArithmeticFunction.vonMangoldt n ^ 2 / n) * (2 * a - Real.log n) := by rfl
 
 /-- In the prime-free window `2 * a < Real.log 2`, `primeChannelStrength a = 0`. -/
 theorem primeChannelStrength_eq_zero_of_two_mul_lt_log_two {a : ℝ} (ha : 2 * a < Real.log 2) :

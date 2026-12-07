@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 
 Maximal spherical-cap normal approximation, exponential random-threshold representation,
 Poisson–binomial and Gaussian-smoothed normal converse bounds, and channel-uniform semi-asymptotic
-converse for `arXiv:2609.38725v1` under standard Lean axioms:
+converse for `arXiv:2609.38725v2` under standard Lean axioms:
 
 1. **Maximal-cap local quadratic expansion and Kolmogorov normal approximation**: beta-integral
    factorization of `maximalSourceCap`, uniform bounds on `capCorrection k (δ / υ)`, uniform
@@ -86,7 +86,7 @@ converse for `arXiv:2609.38725v1` under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section IV, Theorem 4 (`\label{thm_semiasympconverse}`, L1347–1369), and
 - Appendix F (`\label{thm_semiasympconverse_proof}`, L3227–3432).
 

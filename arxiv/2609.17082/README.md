@@ -1,5 +1,7 @@
 # Tight Lower Bounds for Algebraic Communication and Applications (`arXiv:2609.17082`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Tight Lower Bounds for Algebraic Communication and Applications* by
 Manon Blanc, Prateek Dwivedi, Magnus Rahbek Dalgaard Hansen, Nutan Limaye, and Meena Mahajan
 (`arXiv:2609.17082`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

@@ -62,12 +62,10 @@ compiling errata disproofs and an intended-domain witness.
 ## Source correspondence
 
 Source paper: `Manuscript.tex`.
-- Section 2.1 (`\eqref{eqn: HK-model}`, `\eqref{Eqn: bounded confidence kernel}`):
+- Section 2.1 (Eq. (1), Eq. (2)):
   `boundedConfidenceKernel`, `hkDrift`, `IsHKSol`, `hk_mem_Icc_of_initial_mem_Icc`,
   `hk_existsUnique_global`, `hk_consensus_of_pos`.
-- Section 2.2 (`\eqref{Eqn: directly affect dynamics}`, ,
-  `\eqref{Eqn: directly affect cost functional}`, Remark,
-  `\eqref{eqn: fokker-planck-direct-affect}`, `\eqref{Eqn: common interaction drift}`, sparse
+- Section 2.2 (Eq. (9), Eq. (10), Remark 1, Eq. (12), Eq. (13), sparse
   cost): `directControlDrift`, `IsDirectControlSol`, `prop_direct_controllability`,
   `directControlCost`, `directControlSparseCost`, `meanFieldInteractionDrift`,
   `meanFieldDirectControlDrift`, `meanFieldControlCost`, `IsWeakDirectControlFokkerPlanckSol`.
@@ -87,7 +85,7 @@ Source paper: `Manuscript.tex`.
    (`appendixA_gradient_counterexample_non_even`). Proposition 1 is proved without symmetry or
    Lipschitz assumptions via Cauchy--Peano existence and Dini trapping.
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2601_07619
 open Filter MeasureTheory Metric Set Topology
 open scoped NNReal
@@ -98,9 +96,9 @@ section BoundedConfidence
 /-- The bounded confidence kernel $\phi_R(r) = \mathbf{1}_{|r| < R}$ with confidence radius `R`. -/
 noncomputable def boundedConfidenceKernel (R r : ℝ) : ℝ := if |r| < R then (1 : ℝ) else 0
 theorem boundedConfidenceKernel_def (R r : ℝ) :
-    boundedConfidenceKernel R r = if |r| < R then (1 : ℝ) else 0 := rfl
+    boundedConfidenceKernel R r = if |r| < R then (1 : ℝ) else 0 := by rfl
 @[simp, grind =] theorem boundedConfidenceKernel_apply (R r : ℝ) :
-    boundedConfidenceKernel R r = if |r| < R then (1 : ℝ) else 0 := rfl
+    boundedConfidenceKernel R r = if |r| < R then (1 : ℝ) else 0 := by rfl
 theorem boundedConfidenceKernel_of_abs_lt {R r : ℝ} (h : |r| < R) :
     boundedConfidenceKernel R r = 1 := by
   rw [boundedConfidenceKernel_apply, ite_eq_left_iff]; exact fun hn ↦ (hn h).elim
@@ -131,9 +129,9 @@ $(N^{-1} \sum_{j=1}^N \phi(x_j - x_i)(x_j - x_i))_{i=1}^N$ on `Fin N → ℝ`. -
 noncomputable def hkDrift (N : ℕ) (φ : ℝ → ℝ) (x : Fin N → ℝ) (i : Fin N) : ℝ :=
   (N : ℝ)⁻¹ * ∑ j : Fin N, φ (x j - x i) * (x j - x i)
 theorem hkDrift_def (N : ℕ) (φ : ℝ → ℝ) (x : Fin N → ℝ) (i : Fin N) :
-    hkDrift N φ x i = (N : ℝ)⁻¹ * ∑ j : Fin N, φ (x j - x i) * (x j - x i) := rfl
+    hkDrift N φ x i = (N : ℝ)⁻¹ * ∑ j : Fin N, φ (x j - x i) * (x j - x i) := by rfl
 @[simp, grind =] theorem hkDrift_apply (N : ℕ) (φ : ℝ → ℝ) (x : Fin N → ℝ) (i : Fin N) :
-    hkDrift N φ x i = (N : ℝ)⁻¹ * ∑ j : Fin N, φ (x j - x i) * (x j - x i) := rfl
+    hkDrift N φ x i = (N : ℝ)⁻¹ * ∑ j : Fin N, φ (x j - x i) * (x j - x i) := by rfl
 theorem hkDrift_const (N : ℕ) (φ : ℝ → ℝ) (c : ℝ) (i : Fin N) :
     hkDrift N φ (fun _ ↦ c) i = 0 := by simp [hkDrift_apply]
 
@@ -174,7 +172,7 @@ def IsHKSol (N : ℕ) (φ : ℝ → ℝ) (x₀ : Fin N → ℝ) (x : ℝ → Fin
 
 theorem isHKSol_def (N : ℕ) (φ : ℝ → ℝ) (x₀ : Fin N → ℝ) (x : ℝ → Fin N → ℝ) :
     IsHKSol N φ x₀ x = (ContinuousOn x (Set.Ici 0) ∧ x 0 = x₀ ∧
-      ∀ t ≥ 0, HasDerivWithinAt x (hkDrift N φ (x t)) (Set.Ici 0) t) := rfl
+      ∀ t ≥ 0, HasDerivWithinAt x (hkDrift N φ (x t)) (Set.Ici 0) t) := by rfl
 @[grind =] theorem isHKSol_iff {N : ℕ} {φ : ℝ → ℝ} {x₀ : Fin N → ℝ} {x : ℝ → Fin N → ℝ} :
     IsHKSol N φ x₀ x ↔ ContinuousOn x (Set.Ici 0) ∧ x 0 = x₀ ∧
       ∀ t ≥ 0, HasDerivWithinAt x (hkDrift N φ (x t)) (Set.Ici 0) t := Iff.rfl
@@ -188,9 +186,9 @@ theorem isHKSol_iff_isGlobalODESolutionIci {N : ℕ} {φ : ℝ → ℝ} {x₀ : 
 noncomputable def clampKernel (φ : Set.Icc (-2 : ℝ) 2 → Set.Icc (0 : ℝ) 1) (r : ℝ) : ℝ :=
   (φ (Set.projIcc (-2) 2 (by norm_num) r) : ℝ)
 theorem clampKernel_def (φ : Set.Icc (-2 : ℝ) 2 → Set.Icc (0 : ℝ) 1) (r : ℝ) :
-    clampKernel φ r = (φ (Set.projIcc (-2) 2 (by norm_num) r) : ℝ) := rfl
+    clampKernel φ r = (φ (Set.projIcc (-2) 2 (by norm_num) r) : ℝ) := by rfl
 @[simp, grind =] theorem clampKernel_apply (φ : Set.Icc (-2 : ℝ) 2 → Set.Icc (0 : ℝ) 1) (r : ℝ) :
-    clampKernel φ r = (φ (Set.projIcc (-2) 2 (by norm_num) r) : ℝ) := rfl
+    clampKernel φ r = (φ (Set.projIcc (-2) 2 (by norm_num) r) : ℝ) := by rfl
 theorem clampKernel_eq_of_mem_Icc (φ : Set.Icc (-2 : ℝ) 2 → Set.Icc (0 : ℝ) 1)
     {r : ℝ} (hr : r ∈ Set.Icc (-2 : ℝ) 2) : clampKernel φ r = (φ ⟨r, hr⟩ : ℝ) := by
   rw [clampKernel_apply, Set.projIcc_of_mem (by norm_num) hr]
@@ -591,10 +589,10 @@ noncomputable def directControlDrift (N : ℕ) (φ : ℝ → ℝ) (u : ℝ → F
     (x : Fin N → ℝ) (t : ℝ) (i : Fin N) : ℝ := hkDrift N φ x i + u t i
 theorem directControlDrift_def (N : ℕ) (φ : ℝ → ℝ) (u : ℝ → Fin N → ℝ)
     (x : Fin N → ℝ) (t : ℝ) (i : Fin N) :
-    directControlDrift N φ u x t i = hkDrift N φ x i + u t i := rfl
+    directControlDrift N φ u x t i = hkDrift N φ x i + u t i := by rfl
 @[simp, grind =] theorem directControlDrift_apply (N : ℕ) (φ : ℝ → ℝ) (u : ℝ → Fin N → ℝ)
     (x : Fin N → ℝ) (t : ℝ) (i : Fin N) :
-    directControlDrift N φ u x t i = hkDrift N φ x i + u t i := rfl
+    directControlDrift N φ u x t i = hkDrift N φ x i + u t i := by rfl
 @[simp] theorem directControlDrift_zero (N : ℕ) (φ : ℝ → ℝ) (x : Fin N → ℝ) (t : ℝ) :
     directControlDrift N φ 0 x t = hkDrift N φ x := by ext i; simp
 
@@ -606,7 +604,7 @@ def IsDirectControlSol (N : ℕ) (φ : ℝ → ℝ) (u : ℝ → Fin N → ℝ)
 theorem isDirectControlSol_def (N : ℕ) (φ : ℝ → ℝ) (u : ℝ → Fin N → ℝ)
     (x₀ : Fin N → ℝ) (x : ℝ → Fin N → ℝ) :
     IsDirectControlSol N φ u x₀ x = (ContinuousOn x (Set.Ici 0) ∧ x 0 = x₀ ∧
-      ∀ t ≥ 0, HasDerivWithinAt x (directControlDrift N φ u (x t) t) (Set.Ici 0) t) := rfl
+      ∀ t ≥ 0, HasDerivWithinAt x (directControlDrift N φ u (x t) t) (Set.Ici 0) t) := by rfl
 @[grind =] theorem isDirectControlSol_iff {N : ℕ} {φ : ℝ → ℝ} {u : ℝ → Fin N → ℝ}
     {x₀ : Fin N → ℝ} {x : ℝ → Fin N → ℝ} :
     IsDirectControlSol N φ u x₀ x ↔ ContinuousOn x (Set.Ici 0) ∧ x 0 = x₀ ∧
@@ -627,10 +625,10 @@ noncomputable def directControlCost (N : ℕ) (x_d ν T : ℝ) (x u : ℝ → Fi
     ((∑ i : Fin N, (1 / 2 : ℝ) * (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, (u t i) ^ 2)
 theorem directControlCost_def (N : ℕ) (x_d ν T : ℝ) (x u : ℝ → Fin N → ℝ) :
     directControlCost N x_d ν T x u = ∫ t in (0 : ℝ)..T, ((∑ i : Fin N, (1 / 2 : ℝ) *
-      (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, (u t i) ^ 2) := rfl
+      (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, (u t i) ^ 2) := by rfl
 @[simp, grind =] theorem directControlCost_apply (N : ℕ) (x_d ν T : ℝ) (x u : ℝ → Fin N → ℝ) :
     directControlCost N x_d ν T x u = ∫ t in (0 : ℝ)..T, ((∑ i : Fin N, (1 / 2 : ℝ) *
-      (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, (u t i) ^ 2) := rfl
+      (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, (u t i) ^ 2) := by rfl
 /-- Nonnegativity of `Papers.arxiv_2601_07619.directControlCost` when `0 ≤ ν` and `0 ≤ T`. -/
 theorem directControlCost_nonneg {N : ℕ} {x_d ν T : ℝ} {x u : ℝ → Fin N → ℝ}
     (hν : 0 ≤ ν) (hT : 0 ≤ T) : 0 ≤ directControlCost N x_d ν T x u := by
@@ -648,11 +646,11 @@ noncomputable def directControlSparseCost (N : ℕ) (x_d ν T : ℝ) (x u : ℝ 
     ((∑ i : Fin N, (1 / 2 : ℝ) * (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, |u t i|)
 theorem directControlSparseCost_def (N : ℕ) (x_d ν T : ℝ) (x u : ℝ → Fin N → ℝ) :
     directControlSparseCost N x_d ν T x u = ∫ t in (0 : ℝ)..T, ((∑ i : Fin N, (1 / 2 : ℝ) *
-      (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, |u t i|) := rfl
+      (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, |u t i|) := by rfl
 @[simp, grind =] theorem directControlSparseCost_apply (N : ℕ) (x_d ν T : ℝ)
     (x u : ℝ → Fin N → ℝ) :
     directControlSparseCost N x_d ν T x u = ∫ t in (0 : ℝ)..T, ((∑ i : Fin N, (1 / 2 : ℝ) *
-      (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, |u t i|) := rfl
+      (x t i - x_d) ^ 2) + (ν / 2) * ∑ i : Fin N, |u t i|) := by rfl
 /-- Nonnegativity of `Papers.arxiv_2601_07619.directControlSparseCost` when `0 ≤ ν` and
 `0 ≤ T`. -/
 theorem directControlSparseCost_nonneg {N : ℕ} {x_d ν T : ℝ} {x u : ℝ → Fin N → ℝ}
@@ -667,9 +665,9 @@ $\mathcal{P}[\mu](x) = \int_{-1}^1 \phi(y - x)(y - x)\mu(y, t)\, dy$. -/
 noncomputable def meanFieldInteractionDrift (φ : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   ∫ y in (-1 : ℝ)..1, φ (y - x) * (y - x) * μ y t
 theorem meanFieldInteractionDrift_def (φ : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (t x : ℝ) :
-    meanFieldInteractionDrift φ μ t x = ∫ y in (-1 : ℝ)..1, φ (y - x) * (y - x) * μ y t := rfl
+    meanFieldInteractionDrift φ μ t x = ∫ y in (-1 : ℝ)..1, φ (y - x) * (y - x) * μ y t := by rfl
 @[simp, grind =] theorem meanFieldInteractionDrift_apply (φ : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (t x : ℝ) :
-    meanFieldInteractionDrift φ μ t x = ∫ y in (-1 : ℝ)..1, φ (y - x) * (y - x) * μ y t := rfl
+    meanFieldInteractionDrift φ μ t x = ∫ y in (-1 : ℝ)..1, φ (y - x) * (y - x) * μ y t := by rfl
 
 /-- For an even kernel `φ (-r) = φ r` and continuous `μ (·, t)` on `[-1, 1]`,
 $\int_{-1}^1 \mathcal{P}[\mu](x)\,\mu(x, t)\, dx = 0$. -/
@@ -703,9 +701,9 @@ theorem integral_meanFieldInteractionDrift_eq_zero_of_even {φ : ℝ → ℝ}
 /-- Mean-field direct-control drift $\mathcal{H}[\mu](x) = \kappa^{-1}(x_d - x)$. -/
 noncomputable def meanFieldDirectControlDrift (κ x_d x : ℝ) : ℝ := κ⁻¹ * (x_d - x)
 theorem meanFieldDirectControlDrift_def (κ x_d x : ℝ) :
-    meanFieldDirectControlDrift κ x_d x = κ⁻¹ * (x_d - x) := rfl
+    meanFieldDirectControlDrift κ x_d x = κ⁻¹ * (x_d - x) := by rfl
 @[simp, grind =] theorem meanFieldDirectControlDrift_apply (κ x_d x : ℝ) :
-    meanFieldDirectControlDrift κ x_d x = κ⁻¹ * (x_d - x) := rfl
+    meanFieldDirectControlDrift κ x_d x = κ⁻¹ * (x_d - x) := by rfl
 theorem meanFieldDirectControlDrift_eq_zero_iff {κ : ℝ} (hκ : κ ≠ 0) (x_d x : ℝ) :
     meanFieldDirectControlDrift κ x_d x = 0 ↔ x = x_d := by
   rw [meanFieldDirectControlDrift_apply, mul_eq_zero, inv_eq_zero, or_iff_right hκ,
@@ -718,11 +716,11 @@ noncomputable def meanFieldControlCost (x_d ν T : ℝ) (μ f : ℝ → ℝ → 
 theorem meanFieldControlCost_def (x_d ν T : ℝ) (μ f : ℝ → ℝ → ℝ) :
     meanFieldControlCost x_d ν T μ f = ∫ t in (0 : ℝ)..T, ((1 / 2 : ℝ) *
       (∫ x in (-1 : ℝ)..1, (x - x_d) ^ 2 * μ x t) +
-      (ν / 2) * (∫ x in (-1 : ℝ)..1, (f x t) ^ 2 * μ x t)) := rfl
+      (ν / 2) * (∫ x in (-1 : ℝ)..1, (f x t) ^ 2 * μ x t)) := by rfl
 @[simp, grind =] theorem meanFieldControlCost_apply (x_d ν T : ℝ) (μ f : ℝ → ℝ → ℝ) :
     meanFieldControlCost x_d ν T μ f = ∫ t in (0 : ℝ)..T, ((1 / 2 : ℝ) *
       (∫ x in (-1 : ℝ)..1, (x - x_d) ^ 2 * μ x t) +
-      (ν / 2) * (∫ x in (-1 : ℝ)..1, (f x t) ^ 2 * μ x t)) := rfl
+      (ν / 2) * (∫ x in (-1 : ℝ)..1, (f x t) ^ 2 * μ x t)) := by rfl
 
 /-- Nonnegativity of `meanFieldControlCost` for nonnegative `μ`, `0 ≤ ν`, `0 ≤ T`. -/
 theorem meanFieldControlCost_nonneg {x_d ν T : ℝ} {μ f : ℝ → ℝ → ℝ} (hν : 0 ≤ ν) (hT : 0 ≤ T)
@@ -753,7 +751,7 @@ theorem isWeakDirectControlFokkerPlanckSol_def (φ : ℝ → ℝ) (κ x_d sigmaS
                 (meanFieldInteractionDrift φ μ t x + meanFieldDirectControlDrift κ x_d x) *
                 μ x t) +
               (sigmaSq / 2) * ∫ x in (-1 : ℝ)..1, deriv (deriv ψ) x * (D x) ^ 2 * μ x t)
-            (Set.Ici 0) t) := rfl
+            (Set.Ici 0) t) := by rfl
 @[grind =] theorem isWeakDirectControlFokkerPlanckSol_iff {φ : ℝ → ℝ} {κ x_d sigmaSq : ℝ}
     {D : ℝ → ℝ} {μ : ℝ → ℝ → ℝ} : IsWeakDirectControlFokkerPlanckSol φ κ x_d sigmaSq D μ ↔
       (∀ t ≥ 0, (∀ x ∈ Set.Icc (-1 : ℝ) 1, 0 ≤ μ x t) ∧ (∫ x in (-1 : ℝ)..1, μ x t) = 1) ∧
@@ -1125,9 +1123,9 @@ section LyapunovGradient
 
 /-- Interaction potential antiderivative $\Phi(r) = \int_0^r \phi(s) s\, ds$. -/
 noncomputable def appPhi (φ : ℝ → ℝ) (r : ℝ) : ℝ := ∫ s in (0 : ℝ)..r, φ s * s
-theorem appPhi_def (φ : ℝ → ℝ) (r : ℝ) : appPhi φ r = ∫ s in (0 : ℝ)..r, φ s * s := rfl
+theorem appPhi_def (φ : ℝ → ℝ) (r : ℝ) : appPhi φ r = ∫ s in (0 : ℝ)..r, φ s * s := by rfl
 @[simp, grind =] theorem appPhi_apply (φ : ℝ → ℝ) (r : ℝ) :
-    appPhi φ r = ∫ s in (0 : ℝ)..r, φ s * s := rfl
+    appPhi φ r = ∫ s in (0 : ℝ)..r, φ s * s := by rfl
 theorem appPhi_zero (φ : ℝ → ℝ) : appPhi φ 0 = 0 := by simp [appPhi_apply]
 /-- Derivative of `Papers.arxiv_2601_07619.appPhi φ` when `φ` is continuous:
 $\Phi'(r) = \phi(r) r$. -/
@@ -1151,10 +1149,10 @@ noncomputable def appLyapunov (N : ℕ) (φ : ℝ → ℝ) (x_d : ℝ) (x : Fin 
     (1 / 2 : ℝ) * ∑ i : Fin N, (x_d - x i) ^ 2
 theorem appLyapunov_def (N : ℕ) (φ : ℝ → ℝ) (x_d : ℝ) (x : Fin N → ℝ) :
     appLyapunov N φ x_d x = (2 * N : ℝ)⁻¹ * ∑ i : Fin N, ∑ j : Fin N, appPhi φ (x j - x i) +
-      (1 / 2 : ℝ) * ∑ i : Fin N, (x_d - x i) ^ 2 := rfl
+      (1 / 2 : ℝ) * ∑ i : Fin N, (x_d - x i) ^ 2 := by rfl
 @[simp, grind =] theorem appLyapunov_apply (N : ℕ) (φ : ℝ → ℝ) (x_d : ℝ) (x : Fin N → ℝ) :
     appLyapunov N φ x_d x = (2 * N : ℝ)⁻¹ * ∑ i : Fin N, ∑ j : Fin N, appPhi φ (x j - x i) +
-      (1 / 2 : ℝ) * ∑ i : Fin N, (x_d - x i) ^ 2 := rfl
+      (1 / 2 : ℝ) * ∑ i : Fin N, (x_d - x i) ^ 2 := by rfl
 theorem appLyapunov_const_target (N : ℕ) (φ : ℝ → ℝ) (x_d : ℝ) :
     appLyapunov N φ x_d (fun _ ↦ x_d) = 0 := by simp [appLyapunov_apply]
 /-- Nonnegativity of `Papers.arxiv_2601_07619.appLyapunov` when `φ ≥ 0`. -/

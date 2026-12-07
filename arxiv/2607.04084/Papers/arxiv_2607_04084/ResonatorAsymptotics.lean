@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Xinghua Cui, Zhifeng Peng, Yutong Song, and Shengbo Zhao, "Extreme values of derivatives of
-Dirichlet L-functions", arXiv:2607.04084v2 (2026-07-07), https://arxiv.org/abs/2607.04084. Original
+Dirichlet L-functions", arXiv:2607.04084v1 (2026-07-07), https://arxiv.org/abs/2607.04084. Original
 paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ShortIntervalPrimes
 
 This module formalizes the analytic resonator asymptotics from Section 3 of Xinghua Cui, Zhifeng
 Peng, Yutong Song, and Shengbo Zhao, *Extreme values of derivatives of Dirichlet $L$-functions*
-(`arXiv:2607.04084v2`, 2026-07-07):
+(`arXiv:2607.04084v1`, 2026-07-07):
 
 - **Logarithmic upper bound and $q^{-\sigma/2} F(\sigma/4) \to 0$**: for $Y \ge 0$ and
   $0 < \tau < 1$, $\log F(\tau) \le (1 - \tau)^{-1} Y^{1 - \tau}$

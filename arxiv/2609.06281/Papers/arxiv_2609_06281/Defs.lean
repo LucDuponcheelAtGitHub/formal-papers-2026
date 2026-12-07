@@ -21,7 +21,7 @@ public import TauCeti.Order.Partition.Finpartition
 
 This module formalizes Section 1 ("The Bell polynomials") and Section 2 ("The Cramér large
 deviation property") of Sophia Li and Shannon Starr, *About the Cramér Large Deviation Property
-for Bell Polynomials* (`arXiv:2609.06281v1`).
+for Bell Polynomials* (`arXiv:2609.06281v2`).
 
 ## Main declarations
 

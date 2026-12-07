@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamed Ghaemi-Dizicheh, Shahram Dehdashti,
-   Janis Nötzel, "Transport in spinful non-Hermitian gauge lattices", arXiv:2610.40317 (v1),
+   Janis Nötzel, "Transport in spinful non-Hermitian gauge lattices", arXiv:2610.40317 (v2),
    https://arxiv.org/abs/2610.40317. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Module
 # Non-Abelian Spinful Spectra and Transfer-Matrix Reduction
 
 Formalizes Section III.A.2 (*Non-Abelian limit: PBC and OBC spectra from the transfer matrix*) of
-Ghaemi-Dizicheh, Dehdashti, and Nötzel (`arXiv:2610.40317v1`), using standard Lean axioms.
+Ghaemi-Dizicheh, Dehdashti, and Nötzel (`arXiv:2610.40317v2`), using standard Lean axioms.
 
 ## Main definitions and results
 * `nonBlochH`, `nonBlochH0`, `nonBlochHVec`, `nonBlochBranch`, `nonBlochPBCBranch`:

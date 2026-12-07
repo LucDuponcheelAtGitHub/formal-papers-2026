@@ -1,5 +1,7 @@
 # Exact Solution of the (2+1)-Dimensional Damping Forcing Coupled Burgers Equation (`arXiv:2601.13634v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Prasanta Chatterjee, Nanda Kanan Pal, Dipan Saha, and Santanu Raut, *"Exact solution of the (2+1)-dimensional damping forcing coupled Burgers equation by using Darboux transformation"* (`arXiv:2601.13634v1`, arXiv `math.AP`, 2026), proved under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`).
 
 ## Scope

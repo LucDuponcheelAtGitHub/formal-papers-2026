@@ -28,7 +28,7 @@ counterexamples refuting the literal bound `s` (omitting `+ 1`):
 1. **Centroid bag existence**: every finite tree decomposition `(T, X)` of `G` has a bag `t*`
    whose removal leaves every connected component of `G - X t*` with at most `|V| / 2` vertices,
    yielding a `(2/3)`-separator of size at most `G.treewidth + 1`.
-2. **Case-1 refutations of literal `thm:tw-separator`**: `not_tw_separator_literal_zero` (`K_1`,
+2. **Refutations of literal `thm:tw-separator`**: `not_tw_separator_literal_zero` (`K_1`,
    treewidth `0`) and `not_tw_separator_literal` (the 28-vertex 3-tree `twSeparatorCounterexample`
    of hereditary treewidth `≤ 3`, admitting no `(2/3)`-separator of size `≤ 3`), paired with the
    sharp repaired bound `n ↦ s n + 1`.
@@ -48,7 +48,8 @@ counterexamples refuting the literal bound `s` (omitting `+ 1`):
 * `Papers.arxiv_2608_04583.not_tw_separator_literal_zero`,
   `Papers.arxiv_2608_04583.twSeparatorCounterexample_treewidth_le`,
   `Papers.arxiv_2608_04583.twSeparatorCounterexample_hereditary_treewidth`,
-  `Papers.arxiv_2608_04583.not_tw_separator_literal`: Case-1 refutations of the literal bound.
+  `Papers.arxiv_2608_04583.not_tw_separator_literal`: counterexample refutations of the
+  literal bound.
 -/
 
 public section
@@ -448,9 +449,9 @@ theorem isClassAlphaBalancedSeparable_treewidth {𝒞 : ∀ {X : Type}, SimpleGr
     fun G ⟨_, hG⟩ ↦
       exists_alphaSeparator_of_hasTreewidthLe (SimpleGraph.treewidth_le_iff.mp (htw _ G hG))
 
-/-! #### Case-1 Refutations of the Literal Bound `s` in `thm:tw-separator` (`main.tex:667-670`) -/
+/-! #### Refutations of the Literal Bound `s` in `thm:tw-separator` (`main.tex:667-670`) -/
 
-/-- **Case-1 refutation (`k = 0`) of literal `thm:tw-separator` (`main.tex:667-670`)**: the
+/-- **Counterexample refutation (`k = 0`) of literal `thm:tw-separator` (`main.tex:667-670`)**: the
 `1`-vertex graph `⊥ : SimpleGraph (Fin 1)` has treewidth `0` (and every induced subgraph has
 treewidth `0`), yet it is NOT `(2/3, fun _ ↦ 0)`-balanced-separable. -/
 theorem not_tw_separator_literal_zero :
@@ -606,11 +607,11 @@ theorem twSeparatorCounterexample_hereditary_treewidth (U : Set TwCounterV) :
   (SimpleGraph.IsMinor.of_injective_of_adj Subtype.val_injective (fun _ _ h ↦ h)).treewidth_le.trans
     twSeparatorCounterexample_treewidth_le
 
-/-- **Case-1 refutation (`k = 3`, nontrivial `28`-vertex `3`-tree) of literal `thm:tw-separator`
-(`main.tex:667-670`)**: `twSeparatorCounterexample` has hereditary treewidth `≤ 3`, yet admits NO
-`(2/3)`-separator of size `≤ 3`, so it is NOT `(2/3, fun _ ↦ 3)`-balanced-separable and the
-hereditary class of finite graphs of treewidth `≤ 3` is NOT `(2/3, fun _ ↦ 3)`-balanced-separable.
--/
+/-- **Counterexample refutation (`k = 3`, nontrivial `28`-vertex `3`-tree) of literal
+`thm:tw-separator` (`main.tex:667-670`)**: `twSeparatorCounterexample` has hereditary
+treewidth `≤ 3`, yet admits NO `(2/3)`-separator of size `≤ 3`, so it is NOT
+`(2/3, fun _ ↦ 3)`-balanced-separable and the hereditary class of finite graphs of treewidth `≤ 3`
+is NOT `(2/3, fun _ ↦ 3)`-balanced-separable. -/
 theorem not_tw_separator_literal :
     ¬ (∃ S : Set TwCounterV, IsAlphaSeparator twSeparatorCounterexample (2 / 3) S ∧ S.ncard ≤ 3) ∧
       ¬ IsAlphaBalancedSeparable twSeparatorCounterexample (2 / 3) (fun _ ↦ 3) ∧

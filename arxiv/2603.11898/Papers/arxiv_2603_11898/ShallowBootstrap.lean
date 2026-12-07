@@ -521,72 +521,76 @@ public theorem lemma_shallow_data_structure {φ : ℕ} (hφ : 1 ≤ φ)
 
 /-! ### 3D Tradeoff Oracle Instantiation and Corollary `col:shallow_datastruct_specific_case` -/
 
-/-- Branching factor `s_3(m) = max 2 ⌈m^{ε / 4}⌉₊` used in the 3D tradeoff oracle for a given
-`ε ∈ (0, 1]`. -/
+/-- Branching factor `s_3(m) = max 2 ⌈m^{min ε 1 / 4}⌉₊` used in the 3D tradeoff oracle for a
+given `ε > 0`. -/
 private noncomputable def oracleBranch (ε : ℝ) (m : ℕ) : ℕ :=
-  max 2 ⌈(m : ℝ) ^ (ε / 4)⌉₊
+  max 2 ⌈(m : ℝ) ^ (min ε 1 / 4)⌉₊
 
-/-- Constant depth cap `K_ε = ⌈4 / ε⌉₊` bounding `Nat.clog (oracleBranch ε m) m` uniformly for
-all `m : ℕ`. -/
+/-- Constant depth cap `K_ε = ⌈4 / min ε 1⌉₊` bounding `Nat.clog (oracleBranch ε m) m` uniformly
+for all `m : ℕ`. -/
 private noncomputable def oracleDepthCap (ε : ℝ) : ℕ :=
-  ⌈4 / ε⌉₊
+  ⌈4 / min ε 1⌉₊
 
 private lemma oracleBranch_mono {ε : ℝ} (hε0 : 0 < ε) : Monotone (oracleBranch ε) := by
+  have hε'0 : 0 < min ε 1 := lt_min hε0 zero_lt_one
   intro a b hab
   dsimp only [oracleBranch]
   apply max_le_max_left
   apply Nat.ceil_mono
   exact Real.rpow_le_rpow (Nat.cast_nonneg a) (Nat.cast_le.mpr hab) (by linarith)
 
-private lemma oracleBranch_le_add_two {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) (m : ℕ) :
+private lemma oracleBranch_le_add_two {ε : ℝ} (hε0 : 0 < ε) (m : ℕ) :
     oracleBranch ε m ≤ m + 2 := by
+  have hε'0 : 0 < min ε 1 := lt_min hε0 zero_lt_one
+  have hε'1 : min ε 1 ≤ 1 := min_le_right ε 1
   dsimp only [oracleBranch]
   apply max_le (by omega)
   by_cases hm : m = 0
   · subst hm
-    have h0 : ((0 : ℕ) : ℝ) ^ (ε / 4) = 0 := by
-      simp [Real.zero_rpow (by linarith : ε / 4 ≠ 0)]
+    have h0 : ((0 : ℕ) : ℝ) ^ (min ε 1 / 4) = 0 := by
+      simp [Real.zero_rpow (by linarith : min ε 1 / 4 ≠ 0)]
     rw [h0]; simp
   · have hm1 : (1 : ℝ) ≤ (m : ℝ) := Nat.one_le_cast.mpr (Nat.pos_of_ne_zero hm)
-    have hle : (m : ℝ) ^ (ε / 4) ≤ (m : ℝ) := by
-      calc (m : ℝ) ^ (ε / 4) ≤ (m : ℝ) ^ (1 : ℝ) :=
+    have hle : (m : ℝ) ^ (min ε 1 / 4) ≤ (m : ℝ) := by
+      calc (m : ℝ) ^ (min ε 1 / 4) ≤ (m : ℝ) ^ (1 : ℝ) :=
             Real.rpow_le_rpow_of_exponent_le hm1 (by linarith)
         _ = (m : ℝ) := Real.rpow_one _
-    have hceil : ⌈(m : ℝ) ^ (ε / 4)⌉₊ ≤ m := Nat.ceil_le.mpr hle
+    have hceil : ⌈(m : ℝ) ^ (min ε 1 / 4)⌉₊ ≤ m := Nat.ceil_le.mpr hle
     omega
 
 private lemma clog_oracleBranch_le {ε : ℝ} (hε0 : 0 < ε) (m : ℕ) :
     Nat.clog (oracleBranch ε m) m ≤ oracleDepthCap ε := by
+  have hε'0 : 0 < min ε 1 := lt_min hε0 zero_lt_one
   have hs2 : 2 ≤ oracleBranch ε m := le_max_left _ _
   by_cases hm : m ≤ 1
   · rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hm with rfl | rfl <;> simp
   · push Not at hm
     have hm1 : (1 : ℝ) ≤ (m : ℝ) := Nat.one_le_cast.mpr (by omega)
     have hpowR : (m : ℝ) ≤ ((oracleBranch ε m : ℕ) : ℝ) ^ oracleDepthCap ε := by
-      have hbase : (m : ℝ) ^ (ε / 4) ≤ (oracleBranch ε m : ℝ) := by
-        have h1 : (m : ℝ) ^ (ε / 4) ≤ (⌈(m : ℝ) ^ (ε / 4)⌉₊ : ℝ) := Nat.le_ceil _
-        have h2 : (⌈(m : ℝ) ^ (ε / 4)⌉₊ : ℝ) ≤ (oracleBranch ε m : ℝ) :=
+      have hbase : (m : ℝ) ^ (min ε 1 / 4) ≤ (oracleBranch ε m : ℝ) := by
+        have h1 : (m : ℝ) ^ (min ε 1 / 4) ≤ (⌈(m : ℝ) ^ (min ε 1 / 4)⌉₊ : ℝ) := Nat.le_ceil _
+        have h2 : (⌈(m : ℝ) ^ (min ε 1 / 4)⌉₊ : ℝ) ≤ (oracleBranch ε m : ℝ) :=
           Nat.cast_le.mpr (le_max_right _ _)
         exact le_trans h1 h2
-      have hexp : (1 : ℝ) ≤ (ε / 4) * (oracleDepthCap ε : ℝ) := by
-        have hK : 4 / ε ≤ (oracleDepthCap ε : ℝ) := Nat.le_ceil _
-        have hmul := mul_le_mul_of_nonneg_left hK (show 0 ≤ ε / 4 by linarith)
-        have hEq : (ε / 4) * (4 / ε) = 1 := by field_simp
+      have hexp : (1 : ℝ) ≤ (min ε 1 / 4) * (oracleDepthCap ε : ℝ) := by
+        have hK : 4 / min ε 1 ≤ (oracleDepthCap ε : ℝ) := Nat.le_ceil _
+        have hmul := mul_le_mul_of_nonneg_left hK (show 0 ≤ min ε 1 / 4 by linarith)
+        have hEq : (min ε 1 / 4) * (4 / min ε 1) = 1 := by field_simp
         linarith
       calc (m : ℝ)
           = (m : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
-        _ ≤ (m : ℝ) ^ ((ε / 4) * (oracleDepthCap ε : ℝ)) :=
+        _ ≤ (m : ℝ) ^ ((min ε 1 / 4) * (oracleDepthCap ε : ℝ)) :=
             Real.rpow_le_rpow_of_exponent_le hm1 hexp
-        _ = ((m : ℝ) ^ (ε / 4)) ^ (oracleDepthCap ε : ℝ) :=
+        _ = ((m : ℝ) ^ (min ε 1 / 4)) ^ (oracleDepthCap ε : ℝ) :=
             Real.rpow_mul (by linarith) _ _
-        _ = ((m : ℝ) ^ (ε / 4)) ^ oracleDepthCap ε := Real.rpow_natCast _ _
+        _ = ((m : ℝ) ^ (min ε 1 / 4)) ^ oracleDepthCap ε := Real.rpow_natCast _ _
         _ ≤ (oracleBranch ε m : ℝ) ^ oracleDepthCap ε :=
             pow_le_pow_left₀ (by positivity) hbase _
     have hpowN : m ≤ (oracleBranch ε m) ^ oracleDepthCap ε := by
       exact_mod_cast hpowR
     exact (Nat.clog_le_iff_le_pow (by omega : 1 < oracleBranch ε m)).mpr hpowN
 
-/-- Monotone space bound `S_ε(m)` for the 3D `DominanceDS 1` oracle at parameter `ε ∈ (0, 1]`. -/
+/-- Monotone space bound `S_ε(m)` for the 3D `DominanceDS 1` oracle at parameter `ε > 0`. -/
 public noncomputable def tradeoffOracleS (ε : ℝ) (m : ℕ) : ℕ :=
   216 * (oracleDepthCap ε + 1) ^ 2 * (oracleBranch ε m) ^ 2 * max 1 m
 
@@ -628,9 +632,9 @@ private lemma tradeoffOracleQ_mono (ε : ℝ) : Monotone (tradeoffOracleQ ε) :=
   exact Nat.add_le_add_right (Nat.mul_le_mul_left _ (by omega)) 1
 
 /-- 3D weighted dominance oracle instantiated from `DominanceDS 1` (`TradeoffStructure.lean`) with
-`s_3 = max 2 ⌈m^{ε/4}⌉₊`, giving `O_ε(m^{1 + ε/2})` space and `O_ε(log m + k)` query time
-(`main.tex:894-897`). -/
-public noncomputable def tradeoffDom3DOracle (φ : ℕ) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+`s_3 = max 2 ⌈m^{min ε 1 / 4}⌉₊`, giving `O_ε(m^{1 + min ε 1 / 2})` space and `O_ε(log m + k)`
+query time (`main.tex:894-897`). -/
+public noncomputable def tradeoffDom3DOracle (φ : ℕ) {ε : ℝ} (hε0 : 0 < ε) :
     WeightedDom3DOracle LiftCoord φ (tradeoffOracleS ε) (tradeoffOracleQ ε) (tradeoffOracleCk ε)
     where
   Carrier := DominanceDS 1 φ LiftCoord ℕ
@@ -674,7 +678,7 @@ public noncomputable def tradeoffDom3DOracle (φ : ℕ) {ε : ℝ} (hε0 : 0 < �
       by_cases h0 : P.length = 0
       · rw [h0]; simp
       · rwa [max_eq_right (Nat.pos_of_ne_zero h0)]
-    have hs3_le : s3 ≤ P.length + 2 := oracleBranch_le_add_two hε0 hε1 P.length
+    have hs3_le : s3 ≤ P.length + 2 := oracleBranch_le_add_two hε0 P.length
     have hq1_le : domQ1 s3 P.length 1 ≤ tradeoffOracleCk ε := by
       rw [domQ1_one]; simp only [tradeoffOracleCk]
       exact Nat.add_le_add_right
@@ -705,39 +709,40 @@ public noncomputable def tradeoffDom3DOracle (φ : ℕ) {ε : ℝ} (hε0 : 0 < �
 
 private lemma tradeoffOracleS_real_le {ε : ℝ} (hε0 : 0 < ε) {m : ℕ} (hm : 1 ≤ m) :
     (tradeoffOracleS ε m : ℝ) ≤
-      (1944 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2) * (m : ℝ) ^ (1 + ε) := by
+      (1944 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2) * (m : ℝ) ^ (1 + min ε 1) := by
+  have hε'0 : 0 < min ε 1 := lt_min hε0 zero_lt_one
   have hmR : (1 : ℝ) ≤ (m : ℝ) := Nat.one_le_cast.mpr hm
   have hm_pos : (0 : ℝ) < (m : ℝ) := by linarith
   have hmax : max 1 m = m := max_eq_right hm
-  have hbr : (oracleBranch ε m : ℝ) ≤ 3 * (m : ℝ) ^ (ε / 4) := by
-    have hpow_ge1 : (1 : ℝ) ≤ (m : ℝ) ^ (ε / 4) := Real.one_le_rpow hmR (by linarith)
+  have hbr : (oracleBranch ε m : ℝ) ≤ 3 * (m : ℝ) ^ (min ε 1 / 4) := by
+    have hpow_ge1 : (1 : ℝ) ≤ (m : ℝ) ^ (min ε 1 / 4) := Real.one_le_rpow hmR (by linarith)
     dsimp only [oracleBranch]
     push_cast
     apply max_le (by linarith)
-    have hlt := Nat.ceil_lt_add_one (show 0 ≤ (m : ℝ) ^ (ε / 4) by positivity)
+    have hlt := Nat.ceil_lt_add_one (show 0 ≤ (m : ℝ) ^ (min ε 1 / 4) by positivity)
     linarith
-  have hbr2 : ((oracleBranch ε m : ℝ)) ^ 2 ≤ 9 * (m : ℝ) ^ (ε / 2) := by
+  have hbr2 : ((oracleBranch ε m : ℝ)) ^ 2 ≤ 9 * (m : ℝ) ^ (min ε 1 / 2) := by
     calc (oracleBranch ε m : ℝ) ^ 2
-        ≤ (3 * (m : ℝ) ^ (ε / 4)) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hbr 2
-      _ = 9 * ((m : ℝ) ^ (ε / 4)) ^ (2 : ℕ) := by ring
-      _ = 9 * (m : ℝ) ^ (ε / 4 * (2 : ℝ)) := by
+        ≤ (3 * (m : ℝ) ^ (min ε 1 / 4)) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hbr 2
+      _ = 9 * ((m : ℝ) ^ (min ε 1 / 4)) ^ (2 : ℕ) := by ring
+      _ = 9 * (m : ℝ) ^ (min ε 1 / 4 * (2 : ℝ)) := by
           rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hm_pos)]; norm_num
-      _ = 9 * (m : ℝ) ^ (ε / 2) := by congr 2; ring
-  have hpow_le : (m : ℝ) ^ (ε / 2) * (m : ℝ) ≤ (m : ℝ) ^ (1 + ε) := by
-    calc (m : ℝ) ^ (ε / 2) * (m : ℝ)
-        = (m : ℝ) ^ (ε / 2) * (m : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
-      _ = (m : ℝ) ^ (ε / 2 + 1) := (Real.rpow_add hm_pos _ _).symm
-      _ ≤ (m : ℝ) ^ (1 + ε) := Real.rpow_le_rpow_of_exponent_le hmR (by linarith)
+      _ = 9 * (m : ℝ) ^ (min ε 1 / 2) := by congr 2; ring
+  have hpow_le : (m : ℝ) ^ (min ε 1 / 2) * (m : ℝ) ≤ (m : ℝ) ^ (1 + min ε 1) := by
+    calc (m : ℝ) ^ (min ε 1 / 2) * (m : ℝ)
+        = (m : ℝ) ^ (min ε 1 / 2) * (m : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = (m : ℝ) ^ (min ε 1 / 2 + 1) := (Real.rpow_add hm_pos _ _).symm
+      _ ≤ (m : ℝ) ^ (1 + min ε 1) := Real.rpow_le_rpow_of_exponent_le hmR (by linarith)
   have hcast : (tradeoffOracleS ε m : ℝ) =
       216 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2 * (oracleBranch ε m : ℝ) ^ 2 * (m : ℝ) := by
     simp only [tradeoffOracleS, hmax]; push_cast; ring
   rw [hcast]
   calc 216 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2 * (oracleBranch ε m : ℝ) ^ 2 * (m : ℝ)
-      ≤ 216 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2 * (9 * (m : ℝ) ^ (ε / 2)) * (m : ℝ) := by
+      ≤ 216 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2 * (9 * (m : ℝ) ^ (min ε 1 / 2)) * (m : ℝ) := by
         have hnn : 0 ≤ 216 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2 := by positivity
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hbr2 hnn) (le_of_lt hm_pos)
-    _ = 1944 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2 * ((m : ℝ) ^ (ε / 2) * (m : ℝ)) := by ring
-    _ ≤ 1944 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2 * (m : ℝ) ^ (1 + ε) :=
+    _ = 1944 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2 * ((m : ℝ) ^ (min ε 1 / 2) * (m : ℝ)) := by ring
+    _ ≤ 1944 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2 * (m : ℝ) ^ (1 + min ε 1) :=
         mul_le_mul_of_nonneg_left hpow_le (by positivity)
 
 private lemma tradeoffOracleQ_real_le {ε : ℝ} {m : ℕ} (hm : 2 ≤ m) :
@@ -816,7 +821,7 @@ private lemma tradeoffOracleQ_real_le {ε : ℝ} {m : ℕ} (hm : 2 ≤ m) :
     push_cast; nlinarith
   nlinarith
 
-private lemma shallow_tradeoff_eps_size {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)
+private lemma shallow_tradeoff_eps_size {ε : ℝ} (hε0 : 0 < ε)
     {φ n s sz : ℕ} (hφ : 1 ≤ φ) (hs : 2 ≤ s) (hsn : s ≤ n)
     (hds_small : n ≤ 4 * (2 * s * φ) → sz ≤ tradeoffOracleS ε n + 4)
     (hds_gen : sz ≤
@@ -827,6 +832,10 @@ private lemma shallow_tradeoff_eps_size {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε �
     let A_S : ℝ := 1944 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2
     (sz : ℝ) ≤ ((10 ^ 17 : ℝ) * (A_S + 100)) *
       (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) * logBase s n := by
+  let ε' : ℝ := min ε 1
+  have hε'0 : 0 < ε' := lt_min hε0 zero_lt_one
+  have hε'1 : ε' ≤ 1 := min_le_right ε 1
+  have hε'le : ε' ≤ ε := min_le_left ε 1
   let A_S : ℝ := 1944 * ((oracleDepthCap ε + 1 : ℕ) : ℝ) ^ 2
   let C_S : ℝ := (10 ^ 17 : ℝ) * (A_S + 100)
   have hAS_nn : 0 ≤ A_S := by positivity
@@ -835,68 +844,79 @@ private lemma shallow_tradeoff_eps_size {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε �
   have hsf_ge2 : 2 ≤ s * φ := by nlinarith
   have h4r_ge2 : 2 ≤ 4 * r := by dsimp only [r]; nlinarith
   obtain ⟨hlog_s_ge1, hclog_s_le⟩ := nat_clog_le_two_mul_logBase hs hsn
+  have hsf_pow_mono : (((s * φ : ℕ) : ℝ) ^ ε') ≤ (((s * φ : ℕ) : ℝ) ^ ε) :=
+    Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (by omega)) hε'le
+  have hlift :
+      C_S * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') * logBase s n ≤
+        C_S * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) * logBase s n := by
+    have h1 : 0 ≤ C_S * (n : ℝ) := by positivity
+    have h2 : 0 ≤ logBase s n := by linarith
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hsf_pow_mono h1) h2
+  refine le_trans ?_ hlift
   have hS_4r' : (tradeoffOracleS ε (4 * r) : ℝ) ≤
-      (32 * A_S) * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε)) := by
+      (32 * A_S) * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε')) := by
     have h1 := tradeoffOracleS_real_le hε0 (m := 4 * r) (by omega)
     have h8 : (4 * (r : ℝ)) = 8 * ((s * φ : ℕ) : ℝ) := by dsimp only [r]; push_cast; ring
     have h4r_cast : ((4 * r : ℕ) : ℝ) = 4 * (r : ℝ) := by push_cast; ring
-    have hpow8 : (8 * ((s * φ : ℕ) : ℝ)) ^ ε ≤ 8 * (((s * φ : ℕ) : ℝ) ^ ε) := by
+    have hpow8 : (8 * ((s * φ : ℕ) : ℝ)) ^ ε' ≤ 8 * (((s * φ : ℕ) : ℝ) ^ ε') := by
       rw [Real.mul_rpow (by norm_num) (Nat.cast_nonneg _)]
-      have h8e : (8 : ℝ) ^ ε ≤ 8 := by
-        calc (8 : ℝ) ^ ε ≤ (8 : ℝ) ^ (1 : ℝ) :=
-              Real.rpow_le_rpow_of_exponent_le (by norm_num) hε1
+      have h8e : (8 : ℝ) ^ ε' ≤ 8 := by
+        calc (8 : ℝ) ^ ε' ≤ (8 : ℝ) ^ (1 : ℝ) :=
+              Real.rpow_le_rpow_of_exponent_le (by norm_num) hε'1
           _ = 8 := Real.rpow_one 8
       exact mul_le_mul_of_nonneg_right h8e (by positivity)
-    have hpow4r : ((4 * r : ℕ) : ℝ) ^ (1 + ε) =
-        (4 * (r : ℝ)) * ((8 * ((s * φ : ℕ) : ℝ)) ^ ε) := by
+    have hpow4r : ((4 * r : ℕ) : ℝ) ^ (1 + ε') =
+        (4 * (r : ℝ)) * ((8 * ((s * φ : ℕ) : ℝ)) ^ ε') := by
       rw [h4r_cast, Real.rpow_add (by positivity), Real.rpow_one]
       congr 1; rw [h8]
-    rw [hpow4r] at h1
+    rw [show min ε 1 = ε' from rfl, hpow4r] at h1
     calc (tradeoffOracleS ε (4 * r) : ℝ)
-        ≤ A_S * (4 * (r : ℝ) * (8 * ((s * φ : ℕ) : ℝ)) ^ ε) := by
+        ≤ A_S * (4 * (r : ℝ) * (8 * ((s * φ : ℕ) : ℝ)) ^ ε') := by
             simpa only [A_S] using h1
-      _ ≤ A_S * (4 * (r : ℝ) * (8 * (((s * φ : ℕ) : ℝ) ^ ε))) :=
+      _ ≤ A_S * (4 * (r : ℝ) * (8 * (((s * φ : ℕ) : ℝ) ^ ε'))) :=
           mul_le_mul_of_nonneg_left
             (mul_le_mul_of_nonneg_left hpow8 (by positivity)) hAS_nn
-      _ = 32 * A_S * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε)) := by ring
-  have hsf_pow_ge1 : (1 : ℝ) ≤ ((s * φ : ℕ) : ℝ) ^ ε :=
-    Real.one_le_rpow (Nat.one_le_cast.mpr (by omega)) (le_of_lt hε0)
+      _ = 32 * A_S * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε')) := by ring
+  have hsf_pow_ge1 : (1 : ℝ) ≤ ((s * φ : ℕ) : ℝ) ^ ε' :=
+    Real.one_le_rpow (Nat.one_le_cast.mpr (by omega)) (le_of_lt hε'0)
   by_cases hsm : n ≤ 4 * r
   · have h1 := hds_small hsm
     have hS_n := tradeoffOracleS_real_le hε0 (m := n) (by omega)
-    have hn_pow : (n : ℝ) ^ (1 + ε) ≤ 8 * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) := by
+    rw [show min ε 1 = ε' from rfl] at hS_n
+    have hn_pow : (n : ℝ) ^ (1 + ε') ≤ 8 * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') := by
       have hn_le_8sf : (n : ℝ) ≤ 8 * ((s * φ : ℕ) : ℝ) := by
         have : n ≤ 8 * (s * φ) := by dsimp only [r] at hsm; nlinarith
         exact_mod_cast this
-      have hne : (n : ℝ) ^ ε ≤ (8 * ((s * φ : ℕ) : ℝ)) ^ ε :=
-        Real.rpow_le_rpow (Nat.cast_nonneg n) hn_le_8sf (le_of_lt hε0)
-      have h8e : (8 * ((s * φ : ℕ) : ℝ)) ^ ε ≤ 8 * (((s * φ : ℕ) : ℝ) ^ ε) := by
+      have hne : (n : ℝ) ^ ε' ≤ (8 * ((s * φ : ℕ) : ℝ)) ^ ε' :=
+        Real.rpow_le_rpow (Nat.cast_nonneg n) hn_le_8sf (le_of_lt hε'0)
+      have h8e : (8 * ((s * φ : ℕ) : ℝ)) ^ ε' ≤ 8 * (((s * φ : ℕ) : ℝ) ^ ε') := by
         rw [Real.mul_rpow (by norm_num) (Nat.cast_nonneg _)]
-        have h81 : (8 : ℝ) ^ ε ≤ 8 := by
-          calc (8 : ℝ) ^ ε ≤ (8 : ℝ) ^ (1 : ℝ) :=
-                Real.rpow_le_rpow_of_exponent_le (by norm_num) hε1
+        have h81 : (8 : ℝ) ^ ε' ≤ 8 := by
+          calc (8 : ℝ) ^ ε' ≤ (8 : ℝ) ^ (1 : ℝ) :=
+                Real.rpow_le_rpow_of_exponent_le (by norm_num) hε'1
             _ = 8 := Real.rpow_one 8
         exact mul_le_mul_of_nonneg_right h81 (by positivity)
-      have hadd : (n : ℝ) ^ (1 + ε) = (n : ℝ) * (n : ℝ) ^ ε := by
+      have hadd : (n : ℝ) ^ (1 + ε') = (n : ℝ) * (n : ℝ) ^ ε' := by
         rw [Real.rpow_add (by positivity), Real.rpow_one]
       rw [hadd]
       have := mul_le_mul_of_nonneg_left (le_trans hne h8e) (Nat.cast_nonneg n)
       linarith
     have h1R : (sz : ℝ) ≤ (tradeoffOracleS ε n : ℝ) + 4 := by exact_mod_cast h1
-    have h4_le : (4 : ℝ) ≤ 4 * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) := by
+    have h4_le : (4 : ℝ) ≤ 4 * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') := by
       have hn1 : (1 : ℝ) ≤ (n : ℝ) := Nat.one_le_cast.mpr (by omega)
       nlinarith [one_le_mul_of_one_le_of_one_le hn1 hsf_pow_ge1]
-    have hpre : (sz : ℝ) ≤ (8 * A_S + 4) * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) := by
+    have hpre : (sz : ℝ) ≤ (8 * A_S + 4) * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') := by
       have := mul_le_mul_of_nonneg_left hn_pow hAS_nn
-      have hS_n' : (tradeoffOracleS ε n : ℝ) ≤ A_S * (n : ℝ) ^ (1 + ε) := by
+      have hS_n' : (tradeoffOracleS ε n : ℝ) ≤ A_S * (n : ℝ) ^ (1 + ε') := by
         simpa only [A_S] using hS_n
       linarith
     have hmul_log := le_mul_of_one_le_right
-      (show 0 ≤ (8 * A_S + 4) * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) by positivity) hlog_s_ge1
+      (show 0 ≤ (8 * A_S + 4) * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') by positivity) hlog_s_ge1
     have hC : (8 * A_S + 4) ≤ C_S := by dsimp only [C_S]; linarith
     have := mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC (Nat.cast_nonneg n))
-        (by positivity : 0 ≤ ((s * φ : ℕ) : ℝ) ^ ε))
+        (by positivity : 0 ≤ ((s * φ : ℕ) : ℝ) ^ ε'))
       (by linarith : 0 ≤ logBase s n)
     linarith
   · push Not at hsm
@@ -913,8 +933,8 @@ private lemma shallow_tradeoff_eps_size {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε �
       exact_mod_cast le_trans (Nat.mul_le_mul_right r h3) (le_trans h4 h5)
     have hr_ge1 : (1 : ℝ) ≤ (r : ℝ) := Nat.one_le_cast.mpr (by dsimp only [r]; nlinarith)
     have hS10 : (tradeoffOracleS ε (4 * r) : ℝ) + 10 ≤
-        (32 * A_S + 10) * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε)) := by
-      have h10 : (10 : ℝ) ≤ 10 * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε)) := by
+        (32 * A_S + 10) * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε')) := by
+      have h10 : (10 : ℝ) ≤ 10 * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε')) := by
         nlinarith [one_le_mul_of_one_le_of_one_le hr_ge1 hsf_pow_ge1]
       linarith
     have hgenR : (sz : ℝ) ≤
@@ -926,45 +946,45 @@ private lemma shallow_tradeoff_eps_size {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε �
     have ht1 : (Nat.clog s n : ℝ) * (2 * 10 ^ 14 + 1) * ((n / r : ℕ) : ℝ) *
           ((tradeoffOracleS ε (4 * r) : ℝ) + 10) ≤
         (2 * (2 * 10 ^ 14 + 1) * (32 * A_S + 10)) *
-          (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) * logBase s n := by
+          (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') * logBase s n := by
       have ha : ((n / r : ℕ) : ℝ) * ((tradeoffOracleS ε (4 * r) : ℝ) + 10) ≤
-          (32 * A_S + 10) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε)) := by
+          (32 * A_S + 10) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε')) := by
         calc ((n / r : ℕ) : ℝ) * ((tradeoffOracleS ε (4 * r) : ℝ) + 10)
-            ≤ ((n / r : ℕ) : ℝ) * ((32 * A_S + 10) * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε))) :=
+            ≤ ((n / r : ℕ) : ℝ) * ((32 * A_S + 10) * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε'))) :=
               mul_le_mul_of_nonneg_left hS10 (Nat.cast_nonneg _)
-          _ = (32 * A_S + 10) * ((((n / r : ℕ) : ℝ) * (r : ℝ)) * (((s * φ : ℕ) : ℝ) ^ ε)) := by
+          _ = (32 * A_S + 10) * ((((n / r : ℕ) : ℝ) * (r : ℝ)) * (((s * φ : ℕ) : ℝ) ^ ε')) := by
               ring
-          _ ≤ (32 * A_S + 10) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε)) :=
+          _ ≤ (32 * A_S + 10) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε')) :=
               mul_le_mul_of_nonneg_left
                 (mul_le_mul_of_nonneg_right hdiv_r (by positivity)) (by positivity)
       have hb := mul_le_mul hclog_s_le ha (by positivity) (by positivity)
       have hc := mul_le_mul_of_nonneg_left hb (show (0 : ℝ) ≤ 2 * 10 ^ 14 + 1 by norm_num)
       linarith
     have ht2 : ((Nat.clog s n : ℝ) + 2) * 12 * (n : ℝ) ≤
-        48 * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) * logBase s n := by
+        48 * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') * logBase s n := by
       have h1 : (Nat.clog s n : ℝ) + 2 ≤ 4 * logBase s n := by linarith
-      have h2 : (n : ℝ) ≤ (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) :=
+      have h2 : (n : ℝ) ≤ (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') :=
         le_mul_of_one_le_right (Nat.cast_nonneg n) hsf_pow_ge1
       have h3 := mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg n)
       nlinarith [mul_le_mul_of_nonneg_right h2 (show 0 ≤ logBase s n by linarith)]
     have ht3 : ((2 * (n / (4 * r)) + 1 : ℕ) : ℝ) * (tradeoffOracleS ε (4 * r) : ℝ) ≤
-        (32 * A_S) * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) * logBase s n := by
+        (32 * A_S) * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') * logBase s n := by
       have ha : ((2 * (n / (4 * r)) + 1 : ℕ) : ℝ) * (tradeoffOracleS ε (4 * r) : ℝ) ≤
-          (32 * A_S) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε)) := by
+          (32 * A_S) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε')) := by
         calc ((2 * (n / (4 * r)) + 1 : ℕ) : ℝ) * (tradeoffOracleS ε (4 * r) : ℝ)
             ≤ ((2 * (n / (4 * r)) + 1 : ℕ) : ℝ) *
-                ((32 * A_S) * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε))) :=
+                ((32 * A_S) * ((r : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε'))) :=
               mul_le_mul_of_nonneg_left hS_4r' (Nat.cast_nonneg _)
           _ = (32 * A_S) *
-                ((((2 * (n / (4 * r)) + 1 : ℕ) : ℝ) * (r : ℝ)) * (((s * φ : ℕ) : ℝ) ^ ε)) := by
+                ((((2 * (n / (4 * r)) + 1 : ℕ) : ℝ) * (r : ℝ)) * (((s * φ : ℕ) : ℝ) ^ ε')) := by
               ring
-          _ ≤ (32 * A_S) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε)) :=
+          _ ≤ (32 * A_S) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε')) :=
               mul_le_mul_of_nonneg_left
                 (mul_le_mul_of_nonneg_right hdiv_4r (by positivity)) (by positivity)
       have hb := le_mul_of_one_le_right
-        (show 0 ≤ (32 * A_S) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε)) by positivity) hlog_s_ge1
+        (show 0 ≤ (32 * A_S) * ((n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε')) by positivity) hlog_s_ge1
       linarith
-    have ht4 : (4 : ℝ) ≤ 4 * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) * logBase s n := by
+    have ht4 : (4 : ℝ) ≤ 4 * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε') * logBase s n := by
       have hn1 : (1 : ℝ) ≤ (n : ℝ) := Nat.one_le_cast.mpr (by omega)
       have h1 := one_le_mul_of_one_le_of_one_le
         (one_le_mul_of_one_le_of_one_le hn1 hsf_pow_ge1) hlog_s_ge1
@@ -973,7 +993,7 @@ private lemma shallow_tradeoff_eps_size {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε �
       dsimp only [C_S]; linarith
     have htot := mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC_ge (Nat.cast_nonneg n))
-        (by positivity : 0 ≤ ((s * φ : ℕ) : ℝ) ^ ε))
+        (by positivity : 0 ≤ ((s * φ : ℕ) : ℝ) ^ ε'))
       (by linarith : 0 ≤ logBase s n)
     linarith
 
@@ -1078,17 +1098,17 @@ private lemma shallow_tradeoff_eps_query {ε : ℝ} {φ n s k steps : ℕ}
   linarith
 
 /-- **Bootstrap Tradeoff with 3D `DominanceDS 1`** (`main.tex:894-899`):
-For every `ε ∈ (0, 1]`, there exist constants `C_S, C_Q > 0` depending only on `ε` such that for
+For every `ε > 0`, there exist constants `C_S, C_Q > 0` depending only on `ε` such that for
 every `φ ≥ 1`, point set `P` of size `n` in `ℝ²`, and branching parameter `2 ≤ s ≤ n`, there exists
 a `ShallowDom2DDS` with:
 - Space `≤ C_S * n * (s * φ)^ε * logBase s n`,
 - Query time `≤ C_Q * logBase s n * (logBase 2 n + k)` for every dominance query `q`. -/
-public theorem lemma_shallow_tradeoff_eps (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+public theorem lemma_shallow_tradeoff_eps (ε : ℝ) (hε0 : 0 < ε) :
     ∃ (C_S C_Q : ℝ), 0 < C_S ∧ 0 < C_Q ∧
       ∀ {φ : ℕ} (_hφ : 1 ≤ φ) (P : PointSet 2 φ ℝ ℕ) (s : ℕ) (_hs : 2 ≤ s) (_hsn : s ≤ P.length),
         let n := P.length
         ∃ ds : ShallowDom2DDS φ (tradeoffOracleS ε) (tradeoffOracleQ ε) (tradeoffOracleCk ε)
-            (tradeoffDom3DOracle φ hε0 hε1),
+            (tradeoffDom3DOracle φ hε0),
           (ds.size : ℝ) ≤ C_S * (n : ℝ) * (((s * φ : ℕ) : ℝ) ^ ε) * logBase s n ∧
           ∀ q : DominanceQuery 2 ℝ,
             let res := ds.query q
@@ -1107,25 +1127,25 @@ public theorem lemma_shallow_tradeoff_eps (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε 
   intro φ hφ P s hs hsn
   obtain ⟨ds, hds_small, hds_gen, hds_q⟩ :=
     lemma_shallow_data_structure hφ P s hs hsn (tradeoffOracleS_mono hε0)
-      (tradeoffOracleQ_mono ε) (tradeoffDom3DOracle φ hε0 hε1)
+      (tradeoffOracleQ_mono ε) (tradeoffDom3DOracle φ hε0)
   refine ⟨ds,
-    shallow_tradeoff_eps_size hε0 hε1 hφ hs hsn hds_small hds_gen,
+    shallow_tradeoff_eps_size hε0 hφ hs hsn hds_small hds_gen,
     fun q ↦ ⟨(hds_q q).1, shallow_tradeoff_eps_query hφ hs hsn (hds_q q).2⟩⟩
 
 /-- **Corollary `col:shallow_datastruct_specific_case`** (`main.tex:904-907`):
-For every `ε ∈ (0, 1]` and color-budget constant `C_φ > 0`, there exist constants `C_S, C_Q > 0`
+For every `ε > 0` and color-budget constant `C_φ > 0`, there exist constants `C_S, C_Q > 0`
 such that for every point set `P` of `n ≥ 16` colored points in `ℝ²` with `φ ≥ 1` colors
 satisfying `φ ≤ C_φ * log_2 n`, choosing `s = ⌊log_2 n⌋₊` yields a 2D dominance color frequency
 data structure of space `≤ C_S * n * (log_2 n)^{2ε} * (log_2 n / log_2 (log_2 n))` answering
 every dominance query in `≤ C_Q * ((log_2 n)^2 / log_2 (log_2 n))` time. -/
 public theorem col_shallow_datastruct_specific_case (ε C_φ : ℝ)
-    (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hCφ : 0 < C_φ) :
+    (hε0 : 0 < ε) (hCφ : 0 < C_φ) :
     ∃ (C_S C_Q : ℝ), 0 < C_S ∧ 0 < C_Q ∧
       ∀ {φ : ℕ} (_hφ : 1 ≤ φ) (P : PointSet 2 φ ℝ ℕ) (_hn : 16 ≤ P.length),
         (φ : ℝ) ≤ C_φ * logBase 2 P.length →
         let n := P.length
         ∃ ds : ShallowDom2DDS φ (tradeoffOracleS ε) (tradeoffOracleQ ε) (tradeoffOracleCk ε)
-            (tradeoffDom3DOracle φ hε0 hε1),
+            (tradeoffDom3DOracle φ hε0),
           (ds.size : ℝ) ≤
             C_S * (n : ℝ) * (logBase 2 n) ^ (2 * ε) *
               (logBase 2 n / logBase 2 (logBase 2 n)) ∧
@@ -1134,7 +1154,7 @@ public theorem col_shallow_datastruct_specific_case (ε C_φ : ℝ)
             CorrectReport P q.contains res.val ∧
             (res.steps : ℝ) ≤
               C_Q * ((logBase 2 n) ^ 2 / logBase 2 (logBase 2 n)) := by
-  obtain ⟨C_S0, C_Q0, hCS0, hCQ0, htrade⟩ := lemma_shallow_tradeoff_eps ε hε0 hε1
+  obtain ⟨C_S0, C_Q0, hCS0, hCQ0, htrade⟩ := lemma_shallow_tradeoff_eps ε hε0
   let C_S : ℝ := 2 * C_S0 * C_φ ^ ε
   let C_Q : ℝ := 2 * C_Q0 * (1 + C_φ)
   refine ⟨C_S, C_Q, by positivity, by positivity, ?_⟩

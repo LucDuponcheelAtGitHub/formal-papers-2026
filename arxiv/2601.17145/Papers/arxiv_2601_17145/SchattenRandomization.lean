@@ -38,7 +38,7 @@ Formalizes Section 4.2 (Randomization) and Appendix J.1 of `arXiv:2601.17145v3`:
 None in this module (`arXiv:2601.17145v3`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -680,7 +680,7 @@ theorem bernoulliDesign_unique_minimizer [Nonempty ι] {Ω : Type*} [MeasurableS
     schattenNorm_eq_one_iff_of_diag_one hq hX hdiag⟩
 
 /-- Product Bernoulli PMF on `ι → Bool` with treatment probability `p ∈ [0, 1]`. -/
-def bernoulliDesignPMF (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) : PMF (ι → Bool) :=
+@[expose] def bernoulliDesignPMF (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) : PMF (ι → Bool) :=
   PMF.ofFintype (fun ω ↦ ∏ i : ι, ENNReal.ofReal (cond (ω i) p (1 - p))) <| by
     rw [← Fintype.prod_sum fun _ (b : Bool) ↦ ENNReal.ofReal (cond b p (1 - p))]
     refine Finset.prod_eq_one fun _ _ ↦ ?_
@@ -688,11 +688,11 @@ def bernoulliDesignPMF (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) : PMF (ι → 
     rw [← ENNReal.ofReal_add hp.1 (sub_nonneg.mpr hp.2), add_sub_cancel, ENNReal.ofReal_one]
 
 /-- Product Bernoulli randomization probability measure on `ι → Bool` for `p ∈ [0, 1]`. -/
-def bernoulliDesignMeasure (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) : Measure (ι → Bool) :=
+@[expose] def bernoulliDesignMeasure (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) : Measure (ι → Bool) :=
   (bernoulliDesignPMF p hp).toMeasure
 
 /-- Canonical Rademacher assignment `ω ↦ (if ω i then 1 else -1)` on `ι → Bool`. -/
-def bernoulliDesignRademacher (ω : ι → Bool) : ι → ℝ := fun i ↦ if ω i then 1 else -1
+@[expose] def bernoulliDesignRademacher (ω : ι → Bool) : ι → ℝ := fun i ↦ if ω i then 1 else -1
 
 /-- `bernoulliDesignMeasure p hp` is a probability measure. -/
 theorem isProbabilityMeasure_bernoulliDesignMeasure (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) :
@@ -769,12 +769,12 @@ section CompleteMinimization
 
 /-- Covariance matrix of balanced complete randomization:
 `X* = (n / (n - 1)) I - (1 / (n - 1)) 1 1ᵀ`. -/
-def completeCovMatrix (ι : Type*) [Fintype ι] [DecidableEq ι] : Matrix ι ι ℝ :=
+@[expose] def completeCovMatrix (ι : Type*) [Fintype ι] [DecidableEq ι] : Matrix ι ι ℝ :=
   ((Fintype.card ι : ℝ) / ((Fintype.card ι : ℝ) - 1)) • (1 : Matrix ι ι ℝ) -
     (1 / ((Fintype.card ι : ℝ) - 1)) • onesMatrix ι
 
 /-- Finset of balanced Boolean assignments with exactly `card ι / 2` treated (`true`) units. -/
-def balancedBoolFinset (ι : Type*) [Fintype ι] [DecidableEq ι] : Finset (ι → Bool) :=
+@[expose] def balancedBoolFinset (ι : Type*) [Fintype ι] [DecidableEq ι] : Finset (ι → Bool) :=
   Finset.univ.filter fun ω ↦ (Finset.univ.filter fun i ↦ ω i = true).card = Fintype.card ι / 2
 
 /-- `balancedBoolFinset ι` is always nonempty. -/
@@ -786,7 +786,7 @@ theorem balancedBoolFinset_nonempty {ι : Type*} [Fintype ι] [DecidableEq ι] :
   rw [show (Finset.univ.filter fun i : ι ↦ decide (i ∈ S) = true) = S by ext i; simp, hScard]
 
 /-- Uniform PMF on the subtype of balanced Boolean assignments `balancedBoolFinset ι`. -/
-def completeRandomizationPMF (ι : Type*) [Fintype ι] [DecidableEq ι] :
+@[expose] def completeRandomizationPMF (ι : Type*) [Fintype ι] [DecidableEq ι] :
     PMF {ω : ι → Bool // ω ∈ balancedBoolFinset ι} :=
   PMF.ofFintype (fun _ ↦ ((balancedBoolFinset ι).card : ℝ≥0∞)⁻¹) <| by
     have hpos : 0 < (balancedBoolFinset ι).card := balancedBoolFinset_nonempty.card_pos
@@ -794,7 +794,7 @@ def completeRandomizationPMF (ι : Type*) [Fintype ι] [DecidableEq ι] :
       ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr hpos.ne') (ENNReal.natCast_ne_top _)]
 
 /-- Uniform balanced complete randomization probability measure on balanced assignments. -/
-def completeRandomizationMeasure (ι : Type*) [Fintype ι] [DecidableEq ι] :
+@[expose] def completeRandomizationMeasure (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Measure {ω : ι → Bool // ω ∈ balancedBoolFinset ι} :=
   (completeRandomizationPMF ι).toMeasure
 
@@ -1066,6 +1066,7 @@ theorem completeRandomization_unique_minimizer (hn : 2 ≤ Fintype.card ι)
     schattenNorm_eq_completeCovMatrix_iff hn hq hX hX1 hdiag⟩
 
 /-- Balanced Rademacher vector on `{ω : ι → Bool // ω ∈ balancedBoolFinset ι}`. -/
+@[expose]
 def completeRandomizationRademacher (ω : {ω : ι → Bool // ω ∈ balancedBoolFinset ι}) : ι → ℝ :=
   bernoulliDesignRademacher ω.1
 

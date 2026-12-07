@@ -1,10 +1,12 @@
 # A Single Loop Method for Quadratic Minmax Optimization (`arXiv:2608.17830`)
 
-Lean 4 formalization of the theoretical results in Stefano Cipolla, Oliver Stein, and Alain Zemkoho, *A single loop method for quadratic minmax optimization* (`arXiv:2608.17830v1`, submitted 2026-08-27).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the theoretical results in Stefano Cipolla, Oliver Stein, and Alain Zemkoho, *A single loop method for quadratic minmax optimization* (`arXiv:2608.17830v2`, submitted 2026-08-27).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies encountered between the compiled LaTeX source (`MinMax.tex`, `arXiv:2608.17830v1`, submitted 2026-08-27) and the Lean 4 formalization in `Papers/arxiv_2608_17830/`. Every counterexample below satisfies all standing assumptions of the paper and is machine-checked without `sorry` under standard Lean axioms.
+The notes below record mathematical discrepancies encountered between the compiled LaTeX source (`MinMax.tex`, `arXiv:2608.17830v2`, submitted 2026-08-27) and the Lean 4 formalization in `Papers/arxiv_2608_17830/`. Every counterexample below satisfies all standing assumptions of the paper and is machine-checked without `sorry` under standard Lean axioms.
 
 ### 1. Missing Multiplier Sign Condition in `cor:ndcrit` (`MinMax.tex:899-901`)
 
@@ -55,7 +57,7 @@ The notes below record mathematical discrepancies encountered between the compil
 - **Title**: *A single loop method for quadratic minmax optimization*
 - **Author(s)**: Stefano Cipolla, Oliver Stein, Alain Zemkoho
 - **Copyright**: Copyright © 2026 Stefano Cipolla, Oliver Stein, Alain Zemkoho (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.17830v1 (`arXiv:2608.17830v1`, submitted 2026-08-27, updated 2026-08-28); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2608.17830v2 (`arXiv:2608.17830v2`, submitted 2026-08-27, updated 2026-08-28); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -63,7 +65,7 @@ The notes below record mathematical discrepancies encountered between the compil
 ## Scope
 
 - **Axioms**: Every theorem and counterexample in `Papers/arxiv_2608_17830/` is proved without `sorry` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) only, with all declarations confined to `namespace Papers.arxiv_2608_17830`.
-- **Theoretical coverage**: Covers all mathematical definitions, lemmas, propositions, theorems, corollaries, concrete running examples, and diagram implications (`fig:implications`) across Sections 1–3, Section 4.4, and Appendices A–E of `MinMax.tex` (`arXiv:2608.17830v1`, submitted 2026-08-27).
+- **Theoretical coverage**: Covers all mathematical definitions, lemmas, propositions, theorems, corollaries, concrete running examples, and diagram implications (`fig:implications`) across Sections 1–3, Section 4.4, and Appendices A–E of `MinMax.tex` (`arXiv:2608.17830v2`, submitted 2026-08-27).
 - **Amended hypotheses and generalizations**: Six source statement discrepancies are documented in `## Formalization Notes` with compiling Lean counterexamples and amended theorem statements:
   1. `cor:ndcrit` adds multiplier nonnegativity `s_O, s_I ≥ 0`.
   2. Section 2.4 linear index `LI` counts `0 < σ_k` under the `eq:Psi` sign convention `σ = (-s_O, s_I)` rather than `σ_k < 0`.

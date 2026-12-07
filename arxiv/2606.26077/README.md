@@ -1,5 +1,7 @@
 # Formalization of *Toward a Systematic Understanding and Interactive Search of Lyapunov-Style Proofs in Optimization* (`arXiv:2606.26077`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the PEP-to-Lyapunov conversion theory, all twelve recovered and newly discovered analytic Lyapunov convergence analyses, and the arbitrary-dimension tightness construction from TaeHo Yoon, Jaewook J. Suh, Edward Duc Hien Nguyen, Bicheng Ying, and Shiqian Ma (`arXiv:2606.26077`).
 
 ## Formalization Notes
@@ -34,7 +36,7 @@ Formalization notes for the staged LaTeX source in the source archive (`arXiv:26
 - **Title**: *Toward a Systematic Understanding and Interactive Search of Lyapunov-Style Proofs in Optimization*
 - **Author(s)**: TaeHo Yoon, Jaewook J. Suh, Edward Duc Hien Nguyen, Bicheng Ying, Shiqian Ma
 - **Copyright**: Copyright © 2026 TaeHo Yoon, Jaewook J. Suh, Edward Duc Hien Nguyen, Bicheng Ying, Shiqian Ma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.26077 (`arXiv:2606.26077`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2606.26077 (`arXiv:2606.26077v1`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # Distributed Multichannel Wiener Filtering for Wireless Acoustic Sensor Networks (`arXiv:2603.09735v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Unshared speech cross-term in Appendix A (`pd_dmwf2025.tex`, line 970 and `\label{eq:hWk_GamCMk}` at lines 976–984)**

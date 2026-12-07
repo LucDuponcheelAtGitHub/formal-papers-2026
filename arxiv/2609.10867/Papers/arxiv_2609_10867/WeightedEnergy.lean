@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Adarsh Ganeshram, Valentin Duruisseaux, and
 Anima Anandkumar, "Self-Similar Singularity of the Euler Equations on R^3",
-arXiv:2609.10867 (v1), https://arxiv.org/abs/2609.10867v1. Original paper copyright (c) 2026 the
+arXiv:2609.10867 (v2), https://arxiv.org/abs/2609.10867v2. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -51,7 +51,7 @@ energy decay from linear differential energy inequalities.
 ## Source correspondence
 
 * Source: Adarsh Ganeshram, Valentin Duruisseaux, and Anima Anandkumar, *Self-Similar Singularity
-  of the Euler Equations on $\mathbb{R}^3$*, `arXiv:2609.10867v1` (`main_short_version.tex`
+  of the Euler Equations on $\mathbb{R}^3$*, `arXiv:2609.10867v2` (`main_short_version.tex`
   lines 810–907; `main_supplemental.tex` Sections 3.3, 3.4.1, 3.6, and 3.7.2).
 * `eq:low-order-weight-functions-main`, `eq:Phi-vector`, `eq:ns-weighted-inner`,
   `eq:Phi-vector-norm`, `eq:Phi-vector-inner` — `halfPlaneMeasure`, `weightedInner`,

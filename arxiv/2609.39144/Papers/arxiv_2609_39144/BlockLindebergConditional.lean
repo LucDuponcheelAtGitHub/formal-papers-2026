@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junghoon Seo, "Sharp Stationary Gaussian
-   Approximation for Constant-Stepsize SGD", arXiv:2609.39144 (v1),
-   https://arxiv.org/abs/2609.39144v1. Original paper copyright (c) 2026 the author(s), licensed
+   Approximation for Constant-Stepsize SGD", arXiv:2609.39144 (v2),
+   https://arxiv.org/abs/2609.39144v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import TauCeti.Probability.Process.MarkovChain
 
 Conditional centering and second-moment Markov identities in Appendices D.4--D.5
 (`main.tex` L952--1005) of Junghoon Seo, *Sharp Stationary Gaussian Approximation for
-Constant-Stepsize SGD* (`arXiv:2609.39144v1`):
+Constant-Stepsize SGD* (`arXiv:2609.39144v2`):
 
 - `integral_fderiv_gaussianSmoothTarget_martingaleDiff_eq_zero`: `𝔼[Dψ(U_r)(B_r D_r)] = 0`.
 - `integral_sndFDeriv_gaussianSmoothTarget_martingaleDiff_eq`:

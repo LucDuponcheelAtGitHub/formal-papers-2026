@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Authors: Jinglong Zhao
 Title: "Optimal Control Variates for Survey Sampling and Causal Inference"
-Source: arXiv:2608.15333 (v1), https://arxiv.org/abs/2608.15333v1
+Source: arXiv:2608.15333 (v2), https://arxiv.org/abs/2608.15333v2
 Copyright: Copyright (c) 2026 Jinglong Zhao. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/
@@ -33,7 +33,7 @@ import Mathlib.Probability.Moments.Covariance
 
 Unified asymptotic engine for plug-in indicator control variate estimators with `p` control variates
 over finite dependency-neighborhood designs, plus a counterexample showing singleton complement
-independence alone does not imply asymptotic normality (`arXiv:2608.15333v1`), under standard Lean
+independence alone does not imply asymptotic normality (`arXiv:2608.15333v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -53,19 +53,18 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
-* Theorem 1 (`\label{thm:AsymptoticBehavior}`, line 516), Theorem 3
-  (`\label{thm:AsymptoticInterference}`, line 1104), and Theorem EC.1
-  (`\label{thm:AsymptoticCI}`, line 1873):
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
+* Theorem 1 (`main.tex:516`), Theorem 3 (`main.tex:1104`), and Theorem EC.1
+  (`main.tex:1873`):
   `tendsto_plugInControlVariate_consistency`,
   `tendsto_plugInControlVariate_variance_sub`,
   `tendstoInDistribution_plugInControlVariate_studentized`.
 
 ## Formalization notes
 
-* Definition 1 (`\label{defn:DependencyNeighborhood}`, line 310) states singleton neighborhood
+* Definition 1 (`main.tex:310`) states singleton neighborhood
   independence `W_i ⊥ {W_j}_{j ∉ N_i}` alone, whereas Lemma EC.2
-  (`\label{lem:DependencyNeighborhoodCLT}`, line 2201) and Claim 3 of Theorems 1, 3, and EC.1
+  (`main.tex:2201`) and Claim 3 of Theorems 1, 3, and EC.1
   require pairwise neighborhood independence `(W_i, W_j) ⊥ {W_k}_{k ∉ N_i ∪ N_j}`; see
   `exists_singletonIndep_not_clt_counterexample` and
   `Papers/arxiv_2608_15333/README.md` (`## Formalization Notes`).

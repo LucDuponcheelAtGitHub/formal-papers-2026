@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. M. Escobar-Ruiz, R. Azuaje, "Nonlinear
-   Lissajous orbits and particular superintegrability", arXiv:2606.25145 (v1),
+   Lissajous orbits and particular superintegrability", arXiv:2606.25145 (v2),
    https://arxiv.org/abs/2606.25145. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Tactic.LinearCombination
 # Case N = 2: 2D Quartic Anisotropic Anharmonic Oscillator
 
 Formalization of Section 3 (`N = 2`, 2D quartic anisotropic anharmonic oscillator) of
-`arXiv:2606.25145v1` under standard Lean axioms.
+`arXiv:2606.25145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Formalization of Section 3 (`N = 2`, 2D quartic anisotropic anharmonic oscillato
 
 ## Source correspondence & errata
 
-From `arXiv:2606.25145v1` (`main.tex`, Section 3):
+From `arXiv:2606.25145v2` (`main.tex`, Section 3):
 `\label{eq:Hquartic}`–`\label{eq:turningpoints}` (EOM & turning points),
 `\label{eq:x_quartic_sol}`–`\label{eq:nonlinear_ratio}` (elliptic solutions),
 `\label{subsec:particular}`–`\label{eq:resonance_condition_quartic}` (`J^{(p,q)}`), and

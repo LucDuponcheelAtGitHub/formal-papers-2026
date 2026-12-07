@@ -18,7 +18,7 @@ module
 Source paper attribution (adapted work):
   Authors: Caiman Moreno-Earle, Seung-Yeon Ryoo, Grace To
   Title: Relaxation dynamics of the Inertial Winfree model
-  Source: arXiv:2605.01695 (v2), https://arxiv.org/abs/2605.01695
+  Source: arXiv:2605.01695 (v1), https://arxiv.org/abs/2605.01695
   Copyright: Copyright © 2026 Caiman Moreno-Earle, Seung-Yeon Ryoo, Grace To (CC BY 4.0)
   License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
     legalcode: https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -35,7 +35,7 @@ import Papers.arxiv_2605_01695.Duhamel
 # Volumetric Obstructions, Phase Cylinder Invariance, and Open Conjectures
 
 This file formalizes Sections 6 and 7 of Moreno-Earle, Ryoo, and To,
-*Relaxation dynamics of the Inertial Winfree model* (`arXiv:2605.01695v2`):
+*Relaxation dynamics of the Inertial Winfree model* (`arXiv:2605.01695v1`):
 
 - First-order Winfree divergence formula and lower bound $\mathrm{div} X(\Theta) \ge
   \kappa N R(\Theta)(1 - R(\Theta))$ (Section 6.1).

@@ -27,8 +27,8 @@ free surface flow simulations* (`arXiv:2607.28872`):
   velocity gradient tensor, symmetric strain-rate tensor $\mathbf{S}$, variable-viscosity stress
   diffusion term $\nu \nabla^2 \mathbf{v} + (\nabla \otimes \mathbf{v} + (\nabla \otimes
   \mathbf{v})^T)\nabla \nu$, and momentum residual.
-- **ISPH projection scheme & VCT equivalence (Section 3.3,
-  `\label{eq:VCT_predictor}`–`\label{eq:VCT_update}`)**: Chorin/stabilized ISPH predictor-corrector
+- **ISPH projection scheme & VCT equivalence (Section 3.3, Eqs. (37)–(40))**:
+  Chorin/stabilized ISPH predictor-corrector
   splitting, discrete divergence-free projection identity, Monaghan's symmetric summation pressure
   gradient with exact pairwise momentum conservation, VCT-transformed predictor/corrector/PPE
   equations, and exact equivalence with physical-space ISPH under `vctMap`.
@@ -46,16 +46,16 @@ free surface flow simulations* (`arXiv:2607.28872`):
 
 ## Source correspondence
 
-* `\label{sec3-2:Governing_equations}` (`main.tex`, lines 508–519):
+* Section 3.2 (`main.tex`, lines 508–519):
   `velGradMatrix`, `strainRateTensor`, `variableViscosityDiffusion`, `nsMomentumRhs`.
-* `\label{sec3-3:projection_scheme}` (`main.tex`, lines 523–562): `isphPredictor`, `isphCorrector`,
+* Section 3.3 (`main.tex`, lines 523–562): `isphPredictor`, `isphCorrector`,
   `isphPosUpdate`, `sphPressureGradSum`, `vctIsphPredictor`, `vctIsphCorrector`,
   `vctIsphPpeLhs`, `vctIsphPpeRhs`, and physical-vs-VCT equivalence theorems.
-* `\label{sec3-4:Smagorinsky}` (`main.tex`, lines 566–580): `strainRateContraction`,
+* Section 3.4 (`main.tex`, lines 566–580): `strainRateContraction`,
   `wallDampingFunction`, `smagorinskyEddyViscosity`.
-* `\label{sec3-5:Boundary_conditions}` (`main.tex`, lines 585–622): `freeSlipWallVelocity`,
+* Section 3.5 (`main.tex`, lines 585–622): `freeSlipWallVelocity`,
   `rotX`, `rotY`, `vctWallNormal`, `bottomOutwardNormal`, `wallPressureNeumann`.
-* `\label{sec4:VandV}` (`main.tex`, lines 713–788, 987–992, 1195–1202):
+* Section 4 (`main.tex`, lines 713–788, 987–992, 1195–1202):
   `hydrostaticPressure`, `cosineBottom2D`, `slopedCosineBottom3D`, `relativeL2Error`.
 
 ## Formalization Notes
@@ -332,7 +332,7 @@ v̂) + (J ∇̂⊗v̂ + (J ∇̂⊗v̂)ᵀ) (J ∇̂ ν̂)`. -/
     (g r : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   vHatN (vctMap α β r) + dt • (vctVariableViscosityDiffusion α β vHatN νHatN r + g)
 
-/-- VCT-transformed ISPH corrector step (`\label{eq:VCT_predictor}`, Eq. 552). -/
+/-- VCT-transformed ISPH corrector step (Eq. (38), `main.tex` line 552). -/
 @[expose] def vctIsphCorrector (dt ρ : ℝ) (α β : EuclideanSpace ℝ (Fin 2) → ℝ)
     (vStar : EuclideanSpace ℝ (Fin 3))
     (pHatNext : EuclideanSpace ℝ (Fin 3) → ℝ)
@@ -599,7 +599,7 @@ theorem vctWallNormal_x_slope_discrepancy :
   · simp only [bottomOutwardNormal, PiLp.smul_apply, Matrix.cons_val_zero, smul_eq_mul]
     norm_num
 
-/-- Wall particle pressure Neumann boundary extrapolation (`\label{eq:PNC}`, Eq. 620):
+/-- Wall particle pressure Neumann boundary extrapolation (Eq. (56), `main.tex` line 620):
 `p_j^{N+1} = p_i^{N+1} + ρ r_{ij} · (ν ∇²v^N + (∇⊗v^N + (∇⊗v^N)ᵀ)∇ν^N + g)`. -/
 @[expose] def wallPressureNeumann (p_i ρ : ℝ)
     (r_ij diff_i g : EuclideanSpace ℝ (Fin 3)) : ℝ :=

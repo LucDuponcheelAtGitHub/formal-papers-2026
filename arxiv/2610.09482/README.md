@@ -1,22 +1,24 @@
-# Typical Expansive Measures for Infinite-Dimensional Maps (`arXiv:2610.09482v2`)
+# Typical Expansive Measures for Infinite-Dimensional Maps (`arXiv:2610.09482v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Gabriel Lacerda**, *"Typical expansive measures for infinite-dimensional
-maps"*, `arXiv:2610.09482v2` (2026).
+maps"*, `arXiv:2610.09482v1` (2026).
 
 ## Formalization Notes
 
 **Paper:** Gabriel Lacerda, *Typical expansive measures for infinite-dimensional maps*,
-`arXiv:2610.09482v2` (https://arxiv.org/abs/2610.09482).
+`arXiv:2610.09482v1` (https://arxiv.org/abs/2610.09482).
 
 All numbered theorems, propositions, lemmas, and corollaries in the compiled manuscript
-(`main_v2.tex`, `arXiv:2610.09482v2`) hold as stated without modification. Below we record one
+(`main_v2.tex`, `arXiv:2610.09482v1`) hold as stated without modification. Below we record one
 minor boundary-ball formalization note in Remark 2.1.
 
 ---
 
 ### 1. Open vs. Closed Coordinate Balls on the Right-Hand Side of Section 2, Remark 2.1
 
-- **Source location:** `arXiv:2610.09482v2`, Section 2, Remark 2.1 (`main_v2.tex`, lines 193–199).
+- **Source location:** `arXiv:2610.09482v1`, Section 2, Remark 2.1 (`main_v2.tex`, lines 193–199).
 - **Statement in source:** For a compact metric space $(X, d)$, $\varepsilon > 0$, and
   $\hat{x} = (x_i)_{i \in \mathbb{Z}} \in X^{\mathbb{Z}}$ under the dyadically weighted shift
   metric $\rho(\hat{x}, \hat{y}) = \sum_{i \in \mathbb{Z}} d(x_i, y_i) / 2^{|i|}$, Remark 2.1
@@ -58,7 +60,7 @@ minor boundary-ball formalization note in Remark 2.1.
 - **Author:** Gabriel Lacerda (Universidade Federal do Rio de Janeiro)
 - **Copyright:** Copyright © 2026 Gabriel Lacerda, retained under the Creative Commons Attribution
   4.0 International license.
-- **Source:** https://arxiv.org/abs/2610.09482 (formalized version: `arXiv:2610.09482v2`,
+- **Source:** https://arxiv.org/abs/2610.09482 (formalized version: `arXiv:2610.09482v1`,
   `arXiv math.DS`, submitted 2026-10-07, updated 2026-10-08)
 - **Source Paper License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`,
   https://creativecommons.org/licenses/by/4.0/; full legal code:
@@ -69,7 +71,7 @@ minor boundary-ball formalization note in Remark 2.1.
 - **Modifications / Adaptation Notice:** The Lean 4 modules under `Papers/arxiv-2610.09482/` (and
   umbrella `Papers/arxiv-2610.09482.lean`) together with this `README.md` are an
   AI-generated formal mathematical adaptation translating the definitions, statements, and proofs
-  of `arXiv:2610.09482v2` into Lean 4. No endorsement by, or affiliation with, the original author
+  of `arXiv:2610.09482v1` into Lean 4. No endorsement by, or affiliation with, the original author
   or copyright holder is implied.
 
 ---
@@ -77,7 +79,7 @@ minor boundary-ball formalization note in Remark 2.1.
 ## Scope and Verification Summary
 
 - **Axiomatic foundation:** Every definition, lemma, proposition, theorem, corollary, and
-  mathematical remark in the compiled manuscript `arXiv:2610.09482v2` (Sections 1, 2, 2.1, and 2.2)
+  mathematical remark in the compiled manuscript `arXiv:2610.09482v1` (Sections 1, 2, 2.1, and 2.2)
   is proved unconditionally in **standard Lean axioms** (`propext`, `Classical.choice`,
   `Quot.sound`), with zero `sorry` declarations and zero external `megatheorem` axioms.
 - **Canonical carriers:**
@@ -103,7 +105,7 @@ minor boundary-ball formalization note in Remark 2.1.
 
 ## Section-to-Module Mapping
 
-| Paper Section / Result (`arXiv:2610.09482v2`) | Module | Principal Lean Declarations |
+| Paper Section / Result (`arXiv:2610.09482v1`) | Module | Principal Lean Declarations |
 |:--- |:--- |:--- |
 | **Section 1 & Section 2** — Hilbert cube $\mathbf{Q} = [0, 1]^{\mathbb{Z}}$, metric $\rho$ (`eq:metric_hilbert_cube`), shift $\sigma$, product Lebesgue measure $\mathfrak{L}$, Oxtoby–Ulam good measures $\nu$ & products $\mathfrak{N}$, shift invariance, full support, infinite covering dimension | `Papers/arxiv-2610.09482/Defs.lean` | `Papers.arxiv_2610_09482.hilbertCubeMetricSpace`, `Papers.arxiv_2610_09482.hilbertCubeShift`, `Papers.arxiv_2610_09482.hilbertCubeLebesgue`, `Papers.arxiv_2610_09482.IsGoodIntervalMeasure`, `Papers.arxiv_2610_09482.hilbertCubeProductMeasure`, `Papers.arxiv_2610_09482.measurePreserving_hilbertCubeShift_lebesgue`, `Papers.arxiv_2610_09482.support_hilbertCubeLebesgue`, `Papers.arxiv_2610_09482.not_hasFiniteCoveringDim_hilbertCube`, `Papers.arxiv_2610_09482.coveringDim_hilbertCube` |
 | **Lemma 2.1** (`lemma:caracterization-epsilon-close-orbit`) & **Remark 2.1** — Coordinate-box sandwiching of $\Gamma_\varepsilon(\xi)$ on $\mathbf{Q}$ and general compact shifts $X^{\mathbb{Z}}$ | `Papers/arxiv-2610.09482/ShiftExpansiveness.lean` | `Papers.arxiv_2610_09482.hilbertCube_pi_Icc_div_three_subset_twoSidedBowenClosedBall`, `Papers.arxiv_2610_09482.hilbertCube_twoSidedBowenClosedBall_subset_pi_Icc`, `Papers.arxiv_2610_09482.hilbertCube_twoSidedBowenClosedBall_sandwiched`, `Papers.arxiv_2610_09482.shiftWeighted_pi_ball_div_three_subset_twoSidedBowenClosedBall`, `Papers.arxiv_2610_09482.shiftWeighted_twoSidedBowenClosedBall_subset_pi_closedBall` |

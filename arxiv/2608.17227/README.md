@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.17227v1` (`arXiv:2608.17227v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Roozbeh Pournader**, *"Completing the Boundary Case of the Mahmoodian–Mirzakhani Conjecture and 117 New Computational 5-Cycle Decompositions of Complete Tripartite Graphs"*, `arXiv:2608.17227v1` (`arXiv:2608.17227v1`, https://arxiv.org/abs/2608.17227), inside `namespace Papers.arxiv_2608_17227`.
 
 ## Formalization Notes

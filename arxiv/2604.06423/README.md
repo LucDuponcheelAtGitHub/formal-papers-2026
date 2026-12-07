@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2604.06423v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization (under standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`) of Manu Upadhyaya's paper establishing weak sequential convergence of the Chambolle--Pock (primal-dual hybrid gradient) method in real Hilbert spaces for $0 < \theta \le 1/2$ (and, following Section 2 of the paper, throughout the full relaxation range $0 < \theta \le 1$), together with bonus ergodic $\mathcal{O}(1/k)$ duality-gap convergence results retained from `arXiv:2604.06423v1`.
 
 ## Formalization Notes

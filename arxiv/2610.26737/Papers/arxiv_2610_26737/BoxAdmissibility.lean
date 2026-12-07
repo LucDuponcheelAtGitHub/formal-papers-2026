@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harrison Lemley and David Chew,
 "The sum-product conjecture holds for fixed-field lattice product constructions",
-arXiv:2610.26737 (v1), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
+arXiv:2610.26737 (v2), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -89,13 +89,13 @@ regime:
 
 ## Source correspondence
 
-Anchored to `arXiv:2610.26737v1` (`main.tex`):
+Anchored to `arXiv:2610.26737v2` (`main.tex`):
 * Section 1.2 (lines 280–307) & Section 5.1 (lines 1649–1657): `Papers.arxiv_2610_26737.bsszAddBox`,
   `Papers.arxiv_2610_26737.unitSubgroup`, `Papers.arxiv_2610_26737.unitSubgroupEquiv`,
   `Papers.arxiv_2610_26737.bsszUnitGroupBox`, `Papers.arxiv_2610_26737.bsszUnitBox`,
   `Papers.arxiv_2610_26737.bsszCoeffSet`, `Papers.arxiv_2610_26737.bsszSet`,
   `Papers.arxiv_2610_26737.bsszSet_eq_mulLatticeProd`.
-* Section 5.1, Lemma 5.1 (`\label{lem:box-admissibility}`, lines 1649–1755):
+* Section 5.1, Lemma 5.1 (lines 1649–1755):
   `Papers.arxiv_2610_26737.units_rank_eq_of_isTotallyReal`,
   `Papers.arxiv_2610_26737.one_le_units_rank_of_isTotallyReal`,
   `Papers.arxiv_2610_26737.unitSubgroupModTorsionEquiv`,

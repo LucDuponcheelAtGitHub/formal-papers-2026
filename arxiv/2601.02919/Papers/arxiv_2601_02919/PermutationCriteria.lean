@@ -30,7 +30,7 @@ import TauCeti.FieldTheory.Finite.Four
 # Permutation Polynomial Criteria for the Six Classes in `arxiv-2601.02919`
 
 This module proves, under standard Lean axioms, all six necessary and sufficient permutation
-polynomial criteria in Section 1 of Singh, Kumar, and Prakash (`arXiv:2601.02919v1`), over a
+polynomial criteria in Section 1 of Singh, Kumar, and Prakash (`arXiv:2601.02919v2`), over a
 quadratic extension $L / K$ of finite fields with $|K| = q = 2^m$ and $\dim_K L = 2$:
 
 1. **Trace-fiber reduction criterion**: `bijective_add_mul_algebraMap_trace_iff` reduces the
@@ -56,7 +56,7 @@ quadratic extension $L / K$ of finite fields with $|K| = q = 2^m$ and $\dim_K L 
 
 ## Source correspondence
 
-* `inverse.tex` (`arXiv:2601.02919v1`):
+* `inverse.tex` (`arXiv:2601.02919v2`):
   * First four criteria (`inverse.tex:80-118`): `isPermutation_permF1_iff`..`permF4_iff`.
   * Fifth and sixth criteria (`inverse.tex:120-127`): `isPermutation_permF6_iff_of_odd_of_one_lt`,
     `isPermutation_permF6_iff_of_odd`, `isPermutation_permF5_iff_of_odd_of_one_lt`,

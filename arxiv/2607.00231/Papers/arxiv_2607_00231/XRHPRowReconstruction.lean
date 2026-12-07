@@ -155,11 +155,11 @@ private lemma exists_nonzero_mulVec_of_not_isUnit' {n : ℕ} (A : Matrix (Fin n)
 
 end Helpers
 
-/-! ### Lemma `\ref{lemma:X row reconstruction}` -/
+/-! ### Lemma 14 -/
 
 section RowReconstruction
 
-/-- Row-reconstruction predicate (item 2 of Lemma `\ref{lemma:X row reconstruction}`):
+/-- Row-reconstruction predicate (item 2 of Lemma 14):
 `L` transforms the first column of `X` into `(q0, z * q1, z ^ 2 * q2)^T` with `deg q_n ≤ n` and
 `q_n(0) = 1`, and yields third-column decay `(O(z^{-4m-2}), O(z^{-4m}), O(z^{-4m+2}))^T`. -/
 def IsRowReconstructionMatrix (X : ℂ → Matrix (Fin 3) (Fin 3) ℂ) (m : ℕ)
@@ -535,7 +535,7 @@ private lemma isRowReconstructionMatrix_iff_row_eqns {w : ℂ → ℂ} {m : ℕ}
       rw [← mul_assoc, ← zpow_add₀ hz0, show -4 * (m : ℤ) + 2 + (4 * (m : ℤ) - 2) = 0 by ring,
         zpow_zero, one_mul]
 
-/-- Equivalence `1 ↔ 2` of Lemma `\ref{lemma:X row reconstruction}`: the three rank-3
+/-- Equivalence `1 ↔ 2` of Lemma 14: the three rank-3
 nondegeneracy conditions hold iff there exists a unique constant matrix `L` satisfying
 `IsRowReconstructionMatrix X m L`. -/
 theorem xRowReconstruction_iff {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
@@ -659,7 +659,7 @@ theorem xRowReconstruction_iff {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
     exact ⟨hr0, hr1, hr2⟩
 
 /-- Row-vector linear characterizations and invertibility `IsUnit L.det` in Lemma
-`\ref{lemma:X row reconstruction}`. -/
+14. -/
 theorem xRowReconstruction_char_and_isUnit {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
     {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hX : IsXRHPSolutionCore w m s X) {φ : Fin 3 → ℂ}
     (hφ : ∀ i : Fin 3,

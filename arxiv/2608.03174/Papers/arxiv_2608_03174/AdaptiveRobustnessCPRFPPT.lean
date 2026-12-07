@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import CslibFrontier.Tactic.SuppCases
 /-!
 # Adaptive Robustness — Step C1 Oracle-PPT Reduction Adversary
 
-Formalizes Step C1 of Lemma 15 (`lemma:adaptive-robustness`, `main.tex:821`): switching the
+Formalizes Step C1 of Lemma 16 (`lemma:adaptive-robustness`, `main.tex:821`): switching the
 guessed `j`-th distinct unauthorized target attribute `x̃`'s CPRF value from `CPRF.Eval(msk, x̃)`
 (`targetGuessGame`, `G₁`) to a fresh uniform `r̃ ∈ {0, 1}^{outLen κ}` (`targetRandCPRFGame`, `G₁'`)
 is computationally indistinguishable under adaptive CPRF security
@@ -113,7 +113,7 @@ attributes to `CPRFOp.eval`. -/
       let out ← ProbOracleComp.sample (K.model.run κ req.2 c)
       return (encList encSym out, (((x :: seen, target), tVal), tlog))
 
-/-- Adaptive CPRF distinguisher used in Step C1 of Lemma 15 (`AdaptiveRobustnessCPRF.lean`):
+/-- Adaptive CPRF distinguisher used in Step C1 of Lemma 16 (`AdaptiveRobustnessCPRF.lean`):
 samples a guessed unauthorized-attribute index `j`, obtains `dk_f` via `CPRFOp.constrain`, simulates
 `adv` via `robCPRFStepHandler`, and checks the target-attribute robustness win predicate. -/
 @[expose] noncomputable def robCPRFAdv (K : ConstructionComponents encSym)

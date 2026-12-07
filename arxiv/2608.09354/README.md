@@ -1,8 +1,10 @@
-# A new example of crystalline-type measure with unit masses and an application to tiling of the real line by translates of a function (`arXiv:2608.09354v5`)
+# A new example of crystalline-type measure with unit masses and an application to tiling of the real line by translates of a function (`arXiv:2608.09354v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a `sorry`-free Lean 4 formalization of Anton Tselishchev's paper
 *A new example of crystalline-type measure with unit masses and an application to tiling of the
-real line by translates of a function* (`arXiv:2608.09354v5`, 2026-08-10), verified under standard
+real line by translates of a function* (`arXiv:2608.09354v1`, 2026-08-10), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *A new example of crystalline-type measure with unit masses and an application to tiling of the real line by translates of a function*
 - **Author(s)**: Anton Tselishchev (St. Petersburg Department of Steklov Mathematical Institute)
 - **Copyright**: Copyright © 2026 Anton Tselishchev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.09354 (`arXiv:2608.09354v5`); arXiv math.CA (2026); source file `cryst_and_tiling_v5.tex`
+- **Source**: https://arxiv.org/abs/2608.09354 (`arXiv:2608.09354v1`); arXiv math.CA (2026); source file `cryst_and_tiling_v5.tex`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,7 +23,7 @@ Set $\omega_1 = 1$, $\omega_2 = \sqrt{2}$, $\omega_3 = \sqrt{3}$,
 $a = (\omega_1 + \omega_2 + \omega_3) / 2$, $P = \omega_1 \omega_2 \omega_3 = \sqrt{6}$, and
 $Q = \omega_1^2 + \omega_2^2 + \omega_3^2 = 6$. Define
 $$\Lambda_1 = \{a + n_1 \omega_1 + n_2 \omega_2 + n_3 \omega_3 : n_1, n_2, n_3 \in \mathbb{Z}_+\}, \qquad \Lambda = \Lambda_1 \cup (-\Lambda_1).$$
-The formalization establishes all results of `arXiv:2608.09354v5` on canonical Mathlib tempered
+The formalization establishes all results of `arXiv:2608.09354v1` on canonical Mathlib tempered
 distributions `𝓢'(ℝ, ℂ)` (`TemperedDistribution ℝ ℂ`) and Schwartz functions `𝓢(ℝ, ℂ)`
 (`SchwartzMap ℝ ℂ`) under standard Lean axioms:
 

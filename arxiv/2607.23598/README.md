@@ -1,5 +1,7 @@
 # Nonexistence of Universal Fourier Summation Formulas for the Degree Below the Hölder Threshold $\alpha = 1/3$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michał Cieszyński, *"Nonexistence of universal Fourier summation formulas for the degree below the Hölder threshold $\alpha = 1/3$"* (`arXiv:2607.23598`, staged version `arXiv:2607.23598v1`, `main.tex`).
 
 ## Scope

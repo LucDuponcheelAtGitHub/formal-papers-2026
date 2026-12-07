@@ -74,14 +74,14 @@ Bernoulli shift $F(2^{\mathbb{Z}^n})$:
 
 ## Source correspondence
 
-- Source paper: `SMLAG.tex` (arXiv:2606.15627)
-- `\label{lem:basicmarker-intro}`: `Descriptive.exists_clopen_marker_bool_intVec` (imported from
+- Source paper: `SMLAG.tex` (`arXiv:2606.15627`)
+- Lemma 1.1 (`SMLAG.tex:111-121`): `Descriptive.exists_clopen_marker_bool_intVec` (imported from
   `PaperLib.SetTheory.Descriptive.ClopenMarker`), `exists_clopen_marker_euclid_bool_intVec`.
-- `\label{sec:prelim}`: `intToEuclid`, `euclidNorm`, `euclidDist`, `setEuclidDist`,
+- Section 2 (`SMLAG.tex:206-378`): `intToEuclid`, `euclidNorm`, `euclidDist`, `setEuclidDist`,
   `intVecSupNorm_le_euclidNorm`, `euclidNorm_le_sqrt_mul_intVecSupNorm`, `orbitEuclidDist`,
   `rectUpperFace`, `rectLowerFace`, `rectHull`, `rectUpperFaceHull`, `rectLowerFaceHull`.
-- `\label{lem:markerregions}`: `exists_clopen_markerRegions_bool_intVec`.
-- `\label{lem:basicmarker}`: `exists_clopen_marker_euclid_bool_intVec`.
+- Lemma 2.1 (`SMLAG.tex:363-367`): `exists_clopen_markerRegions_bool_intVec`.
+- Lemma 2.2 (`SMLAG.tex:369-378`): `exists_clopen_marker_euclid_bool_intVec`.
 
 ## Formalization Notes
 

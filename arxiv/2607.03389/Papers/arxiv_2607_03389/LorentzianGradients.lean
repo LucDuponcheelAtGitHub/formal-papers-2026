@@ -41,26 +41,25 @@ $\mathbf{f}^{\mathsf R}$ and damping factors $\boldsymbol{\kappa}$.
   `gradKappa_userSINR_spec`, `gradKappa_userSINRTot_eq`, `gradKappa_radarSNRTot_eq`, and
   `gradKappa_barrier_eq`: exact Fréchet derivative identities (`fderiv ℝ`) verifying Theorems 1–2.
 - `gradFR_radarSNRTot_eq30_counterexample`: concrete $N^{\mathsf d} = 1, N^{\mathsf e} = 2$
-  counterexample showing why $(\mathbf{B}_m \otimes \mathbf{I}_{N^{\mathsf e}})$ in `\eqref{eq30}`
+  counterexample showing why $(\mathbf{B}_m \otimes \mathbf{I}_{N^{\mathsf e}})$ in Eq. (17)
   must be $(\mathbf{B}_m^T \otimes \mathbf{J}_{N^{\mathsf e}})$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.03389v1`), Section III-A Theorem 1
-  (`\eqref{eq29}`–`\eqref{eq31}`), Appendix A (`\label{AppendixA}`, `\eqref{eqA1}`–`\eqref{eqA3}`),
-  Theorem 2 (`\eqref{eq32}`–`\eqref{eq34}`), and Appendix B (`\label{AppendixB}`,
-  `\eqref{eqB1}`–`\eqref{eqB3}`).
+- `main.tex` (`arXiv:2607.03389v1`), Section III-A Theorem 1 (Eqs. (16)–(18)),
+  Appendix A (Eqs. (34)–(37)), Theorem 2 (Eqs. (20)–(22)), and Appendix B
+  (Eqs. (38)–(40)).
 
 ## Formalization Notes
 
-- Equations `\eqref{eq30}` and `\eqref{eq33}` (`main.tex:311, 347`, and `\eqref{XXXX}` at
-  `main.tex:728`) inherit the Kronecker kernel
-  $(\mathbf{B}_m \otimes \mathbf{I}_{N^{\mathsf e}}) \odot \mathbf{E}_m$ from `\eqref{eq28}`
-  instead of $(\mathbf{B}_m^T \otimes \mathbf{J}_{N^{\mathsf e}}) \odot \mathbf{E}_m$. See
+- Equations (17) and (21) (`main.tex:311, 347`, and Eq. (36) at `main.tex:728`) inherit the
+  Kronecker kernel $(\mathbf{B}_m \otimes \mathbf{I}_{N^{\mathsf e}}) \odot \mathbf{E}_m$
+  from Eq. (33) instead of
+  $(\mathbf{B}_m^T \otimes \mathbf{J}_{N^{\mathsf e}}) \odot \mathbf{E}_m$. See
   `gradFR_radarSNRTot_eq30_counterexample` and `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_03389
 
@@ -76,7 +75,8 @@ noncomputable def bVec {Nd Ne : ℕ} (F : Fin Nd → Fin Ne → ℝ) (fm : ℝ)
 @[simp]
 lemma bVec_apply {Nd Ne : ℕ} (F : Fin Nd → Fin Ne → ℝ) (fm : ℝ)
     (fR κ : Fin Nd → Fin Ne → ℝ) (p : Fin Nd × Fin Ne) :
-    bVec F fm fR κ p = lorentzDerivFR (F p.1 p.2) fm (fR p.1 p.2) (κ p.1 p.2) := rfl
+    bVec F fm fR κ p = lorentzDerivFR (F p.1 p.2) fm (fR p.1 p.2) (κ p.1 p.2) := by
+  simp only [bVec]
 
 /-- Elementwise Lorentzian derivative vector
 $\mathbf{p}_m = [p_{m,1,1}, \dots, p_{m,N^{\mathsf d}, N^{\mathsf e}}]^T \in \mathbb{C}^N$
@@ -88,7 +88,8 @@ noncomputable def pVec {Nd Ne : ℕ} (F : Fin Nd → Fin Ne → ℝ) (fm : ℝ)
 @[simp]
 lemma pVec_apply {Nd Ne : ℕ} (F : Fin Nd → Fin Ne → ℝ) (fm : ℝ)
     (fR κ : Fin Nd → Fin Ne → ℝ) (p : Fin Nd × Fin Ne) :
-    pVec F fm fR κ p = lorentzDerivKappa (F p.1 p.2) fm (fR p.1 p.2) (κ p.1 p.2) := rfl
+    pVec F fm fR κ p = lorentzDerivKappa (F p.1 p.2) fm (fR p.1 p.2) (κ p.1 p.2) := by
+  simp only [pVec]
 
 /-- Full desired-signal gradient vector
 $\mathbf{u}_{m,k} = (\mathbf{z}_{m,k,k}^{\mathsf u})^H \mathbf{z}_{m,k,k}^{\mathsf u} \mathbf{q}_m
@@ -107,7 +108,8 @@ lemma uFull_apply {Nd Ne K : ℕ} (gu : Fin Nd × Fin Ne → ℂ)
     (α : Fin Nd × (Fin Nd × Fin Ne)) :
     uFull gu H F fm fR κ Wu k α = star (kroneckerRowChannel (fun n ↦ Wu n k) gu H α) *
       ∑ β, kroneckerRowChannel (fun n ↦ Wu n k) gu H β *
-        vecMatrix (dmaWeightMatrix F fm fR κ) β := rfl
+        vecMatrix (dmaWeightMatrix F fm fR κ) β := by
+  simp only [uFull]
 
 /-- Reduced desired-signal gradient vector
 $\hat{\mathbf{u}}_{m,k} =
@@ -126,7 +128,8 @@ lemma uHat_apply {Nd Ne K : ℕ} (gu : Fin Nd × Fin Ne → ℂ)
     (fR κ : Fin Nd → Fin Ne → ℝ) (Wu : Matrix (Fin Nd) (Fin K) ℂ) (k : Fin K)
     (p : Fin Nd × Fin Ne) :
     uHat gu H F fm fR κ Wu k p = star (reducedChannelVec (fun n ↦ Wu n k) gu H p) *
-      ∑ p', reducedChannelVec (fun n ↦ Wu n k) gu H p' * qHat F fm fR κ p' := rfl
+      ∑ p', reducedChannelVec (fun n ↦ Wu n k) gu H p' * qHat F fm fR κ p' := by
+  simp only [uHat]
 
 /-- Restriction of $\mathbf{u}_{m,k}$ to the active support indices
 $\mathcal{I}_m = \{ (i, (i, l)) \}$ equals $\hat{\mathbf{u}}_{m,k}$ (`Theorem 1`). -/
@@ -171,7 +174,8 @@ lemma tFull_apply {Nd Ne K : ℕ} (gu : Fin Nd × Fin Ne → ℂ)
           vecMatrix (dmaWeightMatrix F fm fR κ) β) +
       (∑ j : Fin Nd, star (kroneckerRowChannel (fun n ↦ Wr n j) gu H α) *
         ∑ β, kroneckerRowChannel (fun n ↦ Wr n j) gu H β *
-          vecMatrix (dmaWeightMatrix F fm fR κ) β) := rfl
+          vecMatrix (dmaWeightMatrix F fm fR κ) β) := by
+  simp only [tFull]
 
 /-- Reduced interference-gradient vector $\hat{\mathbf{t}}_{m,k} \in \mathbb{C}^N$ obtained by
 restricting $\mathbf{t}_{m,k}$ to the active support indices $\mathcal{I}_m$ (`Theorem 1`). -/
@@ -195,7 +199,8 @@ lemma tHat_apply {Nd Ne K : ℕ} (gu : Fin Nd × Fin Ne → ℂ)
       (∑ i ∈ Finset.univ.erase k, star (reducedChannelVec (fun n ↦ Wu n i) gu H p) *
         ∑ p', reducedChannelVec (fun n ↦ Wu n i) gu H p' * qHat F fm fR κ p') +
       (∑ j : Fin Nd, star (reducedChannelVec (fun n ↦ Wr n j) gu H p) *
-        ∑ p', reducedChannelVec (fun n ↦ Wr n j) gu H p' * qHat F fm fR κ p') := rfl
+        ∑ p', reducedChannelVec (fun n ↦ Wr n j) gu H p' * qHat F fm fR κ p') := by
+  simp only [tHat]
 
 /-- Restriction of $\mathbf{t}_{m,k}$ to the active support indices
 $\mathcal{I}_m = \{ (i, (i, l)) \}$ equals $\hat{\mathbf{t}}_{m,k}$ (`Theorem 1`). -/
@@ -232,7 +237,8 @@ lemma desiredNumD_def {Nd Ne K : ℕ} (gu : Fin Nd × Fin Ne → ℂ)
     (H : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ) (F : Fin Nd → Fin Ne → ℝ) (fm : ℝ)
     (fR κ : Fin Nd → Fin Ne → ℝ) (Wu : Matrix (Fin Nd) (Fin K) ℂ) (k : Fin K) :
     desiredNumD gu H F fm fR κ Wu k = Complex.normSq
-      (∑ p : Fin Nd × Fin Ne, reducedChannelVec (fun n ↦ Wu n k) gu H p * qHat F fm fR κ p) := rfl
+      (∑ p : Fin Nd × Fin Ne, reducedChannelVec (fun n ↦ Wu n k) gu H p * qHat F fm fR κ p) := by
+  simp only [desiredNumD]
 
 /-- Closed-form gradient $\nabla_{\mathbf{f}^{\mathsf R}} \gamma_{m,k}^{\mathsf u}$ of user $k$'s
 SINR at subcarrier $m$ with respect to the resonance frequencies $\mathbf{f}^{\mathsf R}$
@@ -266,7 +272,8 @@ lemma gradFRUserSINR_apply {Nd Ne K M : ℕ}
         (desiredNumD (gu m k) (H m) F (fm m) fR κ (wuBlock (W m)) k : ℂ) *
           tHat (gu m k) (H m) F (fm m) fR κ (wuBlock (W m)) (wrBlock (W m)) k p) /
         (userSINRDenom (effUserChannel (gu m k) (H m) (dmaWeightMatrix F (fm m) fR κ))
-          (wuBlock (W m)) (wrBlock (W m)) (σuSq m k) k : ℂ) ^ 2)).re := rfl
+          (wuBlock (W m)) (wrBlock (W m)) (σuSq m k) k : ℂ) ^ 2)).re := by
+  simp only [gradFRUserSINR]
 
 /-- Closed-form gradient $\nabla_{\mathbf{f}^{\mathsf R}} \gamma^{\mathsf u,\mathsf{tot}}$ of the
 aggregate user SINR with respect to the resonance frequencies $\mathbf{f}^{\mathsf R}$
@@ -287,7 +294,8 @@ lemma gradFRUserSINRTot_apply {Nd Ne K M : ℕ}
     (W : Fin M → Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ)
     (σuSq : Fin M → Fin K → ℝ) (p : Fin Nd × Fin Ne) :
     gradFRUserSINRTot gu H F fm fR κ W σuSq p =
-      ∑ m : Fin M, ∑ k : Fin K, gradFRUserSINR gu H F fm fR κ W σuSq m k p := rfl
+      ∑ m : Fin M, ∑ k : Fin K, gradFRUserSINR gu H F fm fR κ W σuSq m k p := by
+  simp only [gradFRUserSINRTot]
 
 /-- Closed-form gradient $\nabla_{\mathbf{f}^{\mathsf R}} \gamma^{\mathsf r,\mathsf{tot}}$ of the
 aggregate radar target SNR with respect to the resonance frequencies $\mathbf{f}^{\mathsf R}$,
@@ -311,7 +319,8 @@ lemma gradFRRadarSNRTot_apply {Nd Ne K M : ℕ} (σrSq : Fin M → ℝ)
     gradFRRadarSNRTot σrSq Gr H F fm fR κ W p = ∑ m : Fin M,
       ((2 / (((Nd * Ne : ℕ) : ℝ) * σrSq m) : ℂ) * (bVec F (fm m) fR κ p * star (∑ p',
         ((Matrix.kronecker (precodingGramB (W m))ᵀ (allOnesMatrix Ne)) ⊙
-          radarMatE (Gr m) (H m)) p p' * qHat F (fm m) fR κ p'))).re := rfl
+          radarMatE (Gr m) (H m)) p p' * qHat F (fm m) fR κ p'))).re := by
+  simp only [gradFRRadarSNRTot]
 
 /-- Closed-form gradient $\nabla_{\mathbf{f}^{\mathsf R}} \Lambda$ of the logarithmic QoS barrier
 with respect to the resonance frequencies $\mathbf{f}^{\mathsf R}$ (`Theorem 1`, `eq31`, `eqA3`). -/
@@ -334,7 +343,8 @@ lemma gradFRBarrier_apply {Nd Ne K M : ℕ}
     (σuSq : Fin M → Fin K → ℝ) (Γmin : Fin K → ℝ) (p : Fin Nd × Fin Ne) :
     gradFRBarrier gu H F fm fR κ W σuSq Γmin p = ∑ m : Fin M, ∑ k : Fin K,
       (1 / ((∑ ℓ : Fin M, systemUserSINR gu H F fm fR κ W σuSq ℓ k) - Γmin k)) *
-        gradFRUserSINR gu H F fm fR κ W σuSq m k p := rfl
+        gradFRUserSINR gu H F fm fR κ W σuSq m k p := by
+  simp only [gradFRBarrier]
 
 /-- Equivalence between `eq31` and the user-grouped form in `eqA3` for
 $\nabla_{\mathbf{f}^{\mathsf R}} \Lambda$. -/
@@ -392,7 +402,8 @@ lemma gradKappaUserSINR_apply {Nd Ne K M : ℕ}
         (desiredNumD (gu m k) (H m) F (fm m) fR κ (wuBlock (W m)) k : ℂ) *
           tHat (gu m k) (H m) F (fm m) fR κ (wuBlock (W m)) (wrBlock (W m)) k p) /
         (userSINRDenom (effUserChannel (gu m k) (H m) (dmaWeightMatrix F (fm m) fR κ))
-          (wuBlock (W m)) (wrBlock (W m)) (σuSq m k) k : ℂ) ^ 2)).re := rfl
+          (wuBlock (W m)) (wrBlock (W m)) (σuSq m k) k : ℂ) ^ 2)).re := by
+  simp only [gradKappaUserSINR]
 
 /-- Closed-form gradient $\nabla_{\boldsymbol{\kappa}} \gamma^{\mathsf u,\mathsf{tot}}$ of the
 aggregate user SINR with respect to the damping factors $\boldsymbol{\kappa}$
@@ -413,7 +424,8 @@ lemma gradKappaUserSINRTot_apply {Nd Ne K M : ℕ}
     (W : Fin M → Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ)
     (σuSq : Fin M → Fin K → ℝ) (p : Fin Nd × Fin Ne) :
     gradKappaUserSINRTot gu H F fm fR κ W σuSq p =
-      ∑ m : Fin M, ∑ k : Fin K, gradKappaUserSINR gu H F fm fR κ W σuSq m k p := rfl
+      ∑ m : Fin M, ∑ k : Fin K, gradKappaUserSINR gu H F fm fR κ W σuSq m k p := by
+  simp only [gradKappaUserSINRTot]
 
 /-- Closed-form gradient $\nabla_{\boldsymbol{\kappa}} \gamma^{\mathsf r,\mathsf{tot}}$ of the
 aggregate radar target SNR with respect to the damping factors $\boldsymbol{\kappa}$, using the
@@ -437,7 +449,8 @@ lemma gradKappaRadarSNRTot_apply {Nd Ne K M : ℕ} (σrSq : Fin M → ℝ)
     gradKappaRadarSNRTot σrSq Gr H F fm fR κ W p = ∑ m : Fin M,
       ((2 / (((Nd * Ne : ℕ) : ℝ) * σrSq m) : ℂ) * (pVec F (fm m) fR κ p * star (∑ p',
         ((Matrix.kronecker (precodingGramB (W m))ᵀ (allOnesMatrix Ne)) ⊙
-          radarMatE (Gr m) (H m)) p p' * qHat F (fm m) fR κ p'))).re := rfl
+          radarMatE (Gr m) (H m)) p p' * qHat F (fm m) fR κ p'))).re := by
+  simp only [gradKappaRadarSNRTot]
 
 /-- Closed-form gradient $\nabla_{\boldsymbol{\kappa}} \Lambda$ of the logarithmic QoS barrier
 with respect to the damping factors $\boldsymbol{\kappa}$ (`Theorem 2`, `eq34`, `eqB3`). -/
@@ -460,7 +473,8 @@ lemma gradKappaBarrier_apply {Nd Ne K M : ℕ}
     (σuSq : Fin M → Fin K → ℝ) (Γmin : Fin K → ℝ) (p : Fin Nd × Fin Ne) :
     gradKappaBarrier gu H F fm fR κ W σuSq Γmin p = ∑ m : Fin M, ∑ k : Fin K,
       (1 / ((∑ ℓ : Fin M, systemUserSINR gu H F fm fR κ W σuSq ℓ k) - Γmin k)) *
-        gradKappaUserSINR gu H F fm fR κ W σuSq m k p := rfl
+        gradKappaUserSINR gu H F fm fR κ W σuSq m k p := by
+  simp only [gradKappaBarrier]
 
 /-- Equivalence between `eq34` and the user-grouped form in `eqB3` for
 $\nabla_{\boldsymbol{\kappa}} \Lambda$. -/
@@ -545,6 +559,13 @@ private lemma hasFDerivAt_qHat_fR {Nd Ne : ℕ} (F : Fin Nd → Fin Ne → ℝ) 
       (ContinuousLinearMap.proj p) (Function.uncurry fR) :=
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ ↦ ℝ) p).hasFDerivAt
   have hcomp := hd.hasFDerivAt.comp (Function.uncurry fR) hproj
+  have heq :
+      ((fun x ↦ lorentzResponse (F p.1 p.2) fm x (κ p.1 p.2)) ∘
+        fun x : Fin Nd × Fin Ne → ℝ ↦ x p) =
+      fun x : Fin Nd × Fin Ne → ℝ ↦ qHat F fm (Function.curry x) κ p := by
+    ext x
+    simp [qHat_apply]
+  rw [heq] at hcomp
   refine hcomp.congr_fderiv ?_
   ext v
   simp [mul_comm]
@@ -562,6 +583,13 @@ private lemma hasFDerivAt_qHat_kappa {Nd Ne : ℕ} (F : Fin Nd → Fin Ne → �
       (ContinuousLinearMap.proj p) (Function.uncurry κ) :=
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ ↦ ℝ) p).hasFDerivAt
   have hcomp := hd.hasFDerivAt.comp (Function.uncurry κ) hproj
+  have heq :
+      ((fun y ↦ lorentzResponse (F p.1 p.2) fm (fR p.1 p.2) y) ∘
+        fun x : Fin Nd × Fin Ne → ℝ ↦ x p) =
+      fun x : Fin Nd × Fin Ne → ℝ ↦ qHat F fm fR (Function.curry x) p := by
+    ext x
+    simp [qHat_apply]
+  rw [heq] at hcomp
   refine hcomp.congr_fderiv ?_
   ext v
   simp [mul_comm]
@@ -1185,9 +1213,9 @@ theorem gradKappa_barrier_eq {Nd Ne K M : ℕ}
     (fun m k δ' ↦ (gradKappa_userSINR_spec gu H F hfm fR κ hκ W hσ m k).2 δ')
     Γmin hbar' δ
 
-/-! ### Counterexample to Un-Repaired `\eqref{eq30}` -/
+/-! ### Counterexample to Un-Repaired Eq. (17) -/
 
-/-- Counterexample to un-repaired `\eqref{eq30}` (`main.tex:311`) for $N^{\mathsf d} = 1$,
+/-- Counterexample to un-repaired Eq. (17) (`main.tex:311`) for $N^{\mathsf d} = 1$,
 $N^{\mathsf e} = 2$, $K = 1$, $M = 1$: with $\mathbf{H}_0 = \mathbf{I}_2$,
 $\mathbf{G}_0^{\mathsf r} = \mathbf{1}\mathbf{1}^T$, $\mathbf{W}_0 = [1\ 0]$,
 $\tilde{\sigma}_0^2 = 1$, $f_0 = 1$, $\kappa_{0,0} = \kappa_{0,1} = 1$,

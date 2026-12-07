@@ -47,14 +47,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Two minor numerical/algebraic typos in Examples 3.8 and 3.9 are documented in README.md (Formalization Notes)."
+  divergences: "Two minor numerical/algebraic typos in Examples 3.8 and 3.9, and the standing nonnegative-integer-complex assumption G.HasNatComplexes from Definition 2.3(b) (with a sharpness counterexample), are documented in README.md (Formalization Notes)."
 
 review:
   status: "agent-reviewed"

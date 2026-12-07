@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ This module formalizes the concluding conjectures on the exact glove numbers of 
 `K_n` (together with the `n = 2` exception for `K_{n,n}` and small-`n` values for `K_n`) and the
 asymptotic extremal parameter `Mgl(d)` for `d`-regular graphs (`1/2 ≤ Mgl(d) ≤ 1 - 1/(d + 2)`,
 `Mgl(1) = 1/2`, and `1/2 ≤ Mgl(3) ≤ 4/5`) from Byrne, Sherwood, and Wilmarth (*Clean handshake
-sequences*, `arXiv:2610.17602v1`), under standard Lean axioms.
+sequences*, `arXiv:2610.17602v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ sequences*, `arXiv:2610.17602v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `revised.tex` (`arXiv:2610.17602v1`, Section 1.2 lines 257, 264 and Section 4 lines 536–566):
+- `revised.tex` (`arXiv:2610.17602v2`, Section 1.2 lines 257, 264 and Section 4 lines 536–566):
   `BalancedBipartiteGloveConjecture`, `CompleteGraphGloveConjecture`, `mglNat`, `mgl`,
   `half_le_mgl`, `mgl_le_one`, `mgl_one`, `moc_mul_le_of_isRegularOfDegree`,
   `mgl_le_one_sub_inv`, `mgl_three_bounds`.

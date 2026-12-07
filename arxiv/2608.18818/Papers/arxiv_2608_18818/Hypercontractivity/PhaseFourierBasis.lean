@@ -43,7 +43,7 @@ $H_s$ and orthogonal projections $P_s$.
 
 ## Source correspondence
 
-* `Lonely_Runners_Function_Fields_Xiyu_Hu_v6.tex` (`arXiv:2608.18818v6`), Section 4:
+* `Lonely_Runners_Function_Fields_Xiyu_Hu_v6.tex` (`arXiv:2608.18818v2`), Section 4:
   - Eq. : `hammingNorm` (`Mathlib.InformationTheory.Hamming`).
   - Eq. : `dotProd`, `phaseChar`, `phaseFourier`.
   - Subsection 4.2: `hammingLevelSubspace`, `hammingLevelProj`, and `uniformLpNorm`.

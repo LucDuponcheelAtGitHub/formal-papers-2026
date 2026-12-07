@@ -1,5 +1,7 @@
 # Solving QBF by Clause Selection (`arXiv:2608.14274`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Mikoláš Janota and Joao Marques-Silva, *"Solving QBF by Clause Selection"* (`arXiv:2608.14274v1`), proving termination, soundness, and completeness of both the two-level selection solver (Algorithm 1) and the arbitrary-prefix **Qesto** solver (Algorithms 2–5), together with the game-theoretic characterization of closed PQCNF formulas, the MUS–MCS hitting-set duality and its 2QBF correspondence, trailing universal reduction, and all worked examples from Sections 2–4 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

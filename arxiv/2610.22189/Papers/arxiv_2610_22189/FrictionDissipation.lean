@@ -34,7 +34,7 @@ Romano and Ole Morten Aamo, `arXiv:2610.22189v3`, together with the exponential 
 ISS bound for `ε > 0`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2610_22189
 open Set Real Matrix MeasureTheory
@@ -47,7 +47,7 @@ variable {n₁ n₂ : ℕ} (R : KelvinVoigtRheology n₁ n₂)
 
 /-- Symmetric positive-definite dissipation matrix `Q(z)` of Lemma 3.1 (Eqs. (44a)–(44e),
 lines 643–649). -/
-def QMatrix (z : ℝ) : Matrix (FrBDIdx n₁ n₂) (FrBDIdx n₁ n₂) ℝ :=
+@[expose] def QMatrix (z : ℝ) : Matrix (FrBDIdx n₁ n₂) (FrBDIdx n₁ n₂) ℝ :=
   Matrix.of fun r c ↦ match r, c with
     | .inl (), .inl () =>
         R.k₀ z + (∑ i : Fin n₁, R.k₀ z / R.c₁ i z) + (∑ j : Fin n₂, R.k₀ z / R.c₂ j z)
@@ -77,7 +77,7 @@ theorem isHermitian_QMatrix (z : ℝ) : (R.QMatrix z).IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr (R.isSymm_QMatrix z)
 
 /-- Lyapunov storage function `V(X, z)` (, Eq. (119), line 1620). -/
-def lyapunovV (X : FrBDIdx n₁ n₂ → ℝ) (z : ℝ) : ℝ :=
+@[expose] def lyapunovV (X : FrBDIdx n₁ n₂ → ℝ) (z : ℝ) : ℝ :=
   1 / 2 * (X (.inl ()) ^ 2 / R.k₀ z +
     (∑ i : Fin n₁, R.c₁ i z / R.τ₁ i z * X (.inr (.inl i)) ^ 2) +
     (∑ j : Fin n₂, R.c₂ j z / R.τ₂ j z * X (.inr (.inr j)) ^ 2))
@@ -88,9 +88,9 @@ theorem lyapunovV_def (X : FrBDIdx n₁ n₂ → ℝ) (z : ℝ) : R.lyapunovV X 
       (∑ j : Fin n₂, R.c₂ j z / R.τ₂ j z * X (.inr (.inr j)) ^ 2)) := rfl
 
 /-- Square-root Lyapunov function `W(X, z) = √(V(X, z))` (Appendix A.3.1, line 1641). -/
-def lyapunovW (X : FrBDIdx n₁ n₂ → ℝ) (z : ℝ) : ℝ := √(R.lyapunovV X z)
+@[expose] def lyapunovW (X : FrBDIdx n₁ n₂ → ℝ) (z : ℝ) : ℝ := √(R.lyapunovV X z)
 /-- Weighted state coordinate `y(X, z)` satisfying `2 V(X, z) = y ⬝ᵥ y`. -/
-def normedStateY (X : FrBDIdx n₁ n₂ → ℝ) (z : ℝ) : FrBDIdx n₁ n₂ → ℝ
+@[expose] def normedStateY (X : FrBDIdx n₁ n₂ → ℝ) (z : ℝ) : FrBDIdx n₁ n₂ → ℝ
   | .inl () => X (.inl ()) / √(R.k₀ z)
   | .inr (.inl i) => √(R.c₁ i z / R.τ₁ i z) * X (.inr (.inl i))
   | .inr (.inr j) => √(R.c₂ j z / R.τ₂ j z) * X (.inr (.inr j))
@@ -209,14 +209,14 @@ theorem posDef_QMatrix {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) : (R.QMatrix z).Po
 /-! ### 2. Minimum eigenvalue, spectral dissipation rate `q_f(z)`, and continuity on `[0, 1]` -/
 
 /-- Smallest eigenvalue `λ_{min}(Q(z))` of `Q(z)`. -/
-def minEigenvalueQ (z : ℝ) : ℝ :=
+@[expose] def minEigenvalueQ (z : ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (R.isHermitian_QMatrix z).eigenvalues
 
 theorem minEigenvalueQ_def (z : ℝ) : R.minEigenvalueQ z =
     Finset.univ.inf' Finset.univ_nonempty (R.isHermitian_QMatrix z).eigenvalues := rfl
 
 /-- Spectral dissipation rate `q_f(z) = 2 λ_{min}(Q(z))` (Lemma 3.1, line 640). -/
-def qfRate (z : ℝ) : ℝ := 2 * R.minEigenvalueQ z
+@[expose] def qfRate (z : ℝ) : ℝ := 2 * R.minEigenvalueQ z
 
 theorem qfRate_def (z : ℝ) : R.qfRate z = 2 * R.minEigenvalueQ z := rfl
 
@@ -295,7 +295,7 @@ theorem continuousOn_qfRate : ContinuousOn R.qfRate (Icc 0 1) := by
 /-! ### 3. Time-derivative dissipation inequality and singularity-free comparison bound -/
 
 /-- Exact Lyapunov dissipation balance `dV(X, v, z)` along the fibre ODE (Appendix A.3.1). -/
-def lyapunovVDeriv (X : FrBDIdx n₁ n₂ → ℝ) (v z : ℝ) : ℝ :=
+@[expose] def lyapunovVDeriv (X : FrBDIdx n₁ n₂ → ℝ) (v z : ℝ) : ℝ :=
   -X (.inl ()) * v - R.gRate v z * X (.inl ()) ^ 2 -
     (∑ i : Fin n₁, R.c₁ i z * (-X (.inr (.inl i)) / R.τ₁ i z + X (.inl ()) / R.c₁ i z) ^ 2) -
     (∑ j : Fin n₂, R.c₂ j z * (-X (.inr (.inr j)) / R.τ₂ j z - X (.inl ()) / R.c₂ j z) ^ 2)
@@ -496,14 +496,14 @@ theorem abs_friction_le_max_of_ode (X : ℝ → FrBDIdx n₁ n₂ → ℝ) (v : 
 /-! ### 4. Explicit constants and Lemma 3.1 -/
 
 /-- Explicit constant `C_{W1}(X₀)` of Eq. (130a), line 1682. -/
-def constCW1 (μ₁ μ₂ : ℝ → ℝ) (X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ) : ℝ :=
+@[expose] def constCW1 (μ₁ μ₂ : ℝ → ℝ) (X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ) : ℝ :=
   sSup ((fun z ↦ max (R.lyapunovW (X₀ z) z)
     (√(2 * R.k₀ z) / R.qfRate z * (μ₁ z + max (μ₂ z) 1 * √R.ε))) '' Icc 0 1)
 /-- Explicit constant `C_{W2}` of Eq. (130b), line 1683. -/
-def constCW2 (μ₂ : ℝ → ℝ) : ℝ :=
+@[expose] def constCW2 (μ₂ : ℝ → ℝ) : ℝ :=
   sSup ((fun z ↦ √(2 * R.k₀ z) / R.qfRate z * max (μ₂ z) 1) '' Icc 0 1)
 /-- Explicit constant `C_{f1}(X₀)` of Eq. (130c), line 1684. -/
-def constCf1 (μ₁ μ₂ : ℝ → ℝ) (X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ) : ℝ :=
+@[expose] def constCf1 (μ₁ μ₂ : ℝ → ℝ) (X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ) : ℝ :=
   sSup ((fun z ↦ max (√(2 * R.k₀ z * R.lyapunovV (X₀ z) z))
     (2 * R.k₀ z / R.qfRate z * (μ₁ z + max (μ₂ z) 1 * √R.ε))) '' Icc 0 1)
 
@@ -512,20 +512,20 @@ theorem constCf1_def (μ₁ μ₂ : ℝ → ℝ) (X₀ : ℝ → FrBDIdx n₁ n�
       (2 * R.k₀ z / R.qfRate z * (μ₁ z + max (μ₂ z) 1 * √R.ε))) '' Icc 0 1) := rfl
 
 /-- Explicit constant `C_{f2}` of Eqs. (43) and (130d), lines 638 and 1685. -/
-def constCf2 (μ₂ : ℝ → ℝ) : ℝ :=
+@[expose] def constCf2 (μ₂ : ℝ → ℝ) : ℝ :=
   sSup ((fun z ↦ 2 * R.k₀ z / R.qfRate z * max (μ₂ z) 1) '' Icc 0 1)
 
 theorem constCf2_def (μ₂ : ℝ → ℝ) : R.constCf2 μ₂ =
     sSup ((fun z ↦ 2 * R.k₀ z / R.qfRate z * max (μ₂ z) 1) '' Icc 0 1) := rfl
 /-- Spatial norm-equivalence factor `α_X(z)` bounding `‖X‖_{ℓ^1} ≤ α_X(z) W(X, z)` on `[0, 1]`. -/
-def stateNormFactor (z : ℝ) : ℝ :=
+@[expose] def stateNormFactor (z : ℝ) : ℝ :=
   √(2 * R.k₀ z) + (∑ i : Fin n₁, √(2 * R.τ₁ i z / R.c₁ i z)) +
     (∑ j : Fin n₂, √(2 * R.τ₂ j z / R.c₂ j z))
 /-- Explicit constant `C_{X1}(X₀)` for the full state `ℓ^1` bound Eq. (42b), line 632. -/
-def constCX1 (μ₁ μ₂ : ℝ → ℝ) (X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ) : ℝ :=
+@[expose] def constCX1 (μ₁ μ₂ : ℝ → ℝ) (X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ) : ℝ :=
   sSup (R.stateNormFactor '' Icc 0 1) * R.constCW1 μ₁ μ₂ X₀
 /-- Explicit constant `C_{X2}` for the full state `ℓ^1` bound Eq. (42b), line 632. -/
-def constCX2 (μ₂ : ℝ → ℝ) : ℝ := sSup (R.stateNormFactor '' Icc 0 1) * R.constCW2 μ₂
+@[expose] def constCX2 (μ₂ : ℝ → ℝ) : ℝ := sSup (R.stateNormFactor '' Icc 0 1) * R.constCW2 μ₂
 
 /-- Norm-equivalence bound `∑ k, |X k| ≤ stateNormFactor z * W(X, z)` for `z ∈ [0, 1]`. -/
 theorem sum_abs_le_stateNormFactor_mul_lyapunovW (X : FrBDIdx n₁ n₂ → ℝ) {z : ℝ}

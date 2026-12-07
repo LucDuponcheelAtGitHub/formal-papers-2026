@@ -117,7 +117,7 @@ private lemma isPi_one_mono_oracle {A B : Set ℕ} {p : ℕ → Prop}
   obtain ⟨b, hb, hbp⟩ := hp
   exact ⟨b, hb.mono_oracle hAB, hbp⟩
 
-/-! ### Lachlan's Maximal Minimal-Pair Lemmas (`\label{LachlanA}` and `\label{L1966a}`) -/
+/-! ### Lachlan's Maximal Minimal-Pair Lemmas (Lemma 5 and Lemma 6) -/
 
 /-- **Lachlan's Maximal Minimal-Pair Lemma**: there exist maximal c.e. sets `M, N : Set ℕ`
 forming a minimal pair (`PaperLib.Set.IsMinimalPair M N`). -/

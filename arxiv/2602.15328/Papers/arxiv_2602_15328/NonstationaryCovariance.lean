@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfredo Alegría, "Non-Stationary
    Covariance Functions for Spatial Data on Linear Networks", arXiv:2602.15328,
-   https://arxiv.org/abs/2602.15328v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2602.15328v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -37,7 +37,7 @@ range/variance illustration and log-Gaussian Cox process intensity.
 Section 3 (`\label{teo1}`, `\eqref{cova}`, `\eqref{cauchy}`, `\eqref{eq:aa}`, `\eqref{eq:bb}`,
 lines 304–457) and Appendix A (`\label{app1}`, `\eqref{eq_aux}`, `\eqref{eq4}`, lines 674–720) of
 Alfredo Alegría, *Non-Stationary Covariance Functions for Spatial Data on Linear Networks*
-(`arXiv:2602.15328v1`, `main.tex`).
+(`arXiv:2602.15328v2`, `main.tex`).
 
 ## Formalization Notes
 

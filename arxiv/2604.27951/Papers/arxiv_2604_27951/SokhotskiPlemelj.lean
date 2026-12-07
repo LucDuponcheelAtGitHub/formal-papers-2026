@@ -26,15 +26,15 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
 # Sokhotski--Plemelj Boundary Formulas
 
-This module formalizes Proposition `prop:SP` and Equation `eq:jump_cond` of Jules Flin,
+This module formalizes Proposition 3.2 and Equation (14) of Jules Flin,
 *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections*
-(`arXiv:2604.27951`), defining the sectionally analytic Cauchy transform and Cauchy principal value
-for $f \in \breve{H}^\mu$, proving the jump and principal-value boundary limits from above and
-below along $\mathbb{R}$, sectional analyticity on $\mathbb{C} \setminus \mathbb{R}$, and uniform
-boundedness at infinity.
+(`arXiv:2604.27951v2`), defining the sectionally analytic Cauchy transform and Cauchy principal
+value for $f \in \breve{H}^\mu$, proving the jump and principal-value boundary limits from above
+and below along $\mathbb{R}$, sectional analyticity on $\mathbb{C} \setminus \mathbb{R}$, and
+uniform boundedness at infinity.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -44,11 +44,11 @@ open scoped Real
 namespace Papers.arxiv_2604_27951
 
 /-! ### 2. Cauchy Transform, Principal Value, and Sokhotski--Plemelj Formulas
-(Proposition `prop:SP`) -/
+(Proposition 3.2) -/
 
 section SokhotskiPlemelj
 
-/-- Sectionally analytic Cauchy-type integral (`Proposition prop:SP`):
+/-- Sectionally analytic Cauchy-type integral (Proposition 3.2):
 $$F(z) = \frac{1}{2\pi i}\int_{\mathbb{R}} \frac{f(\tau) - f_\infty}{\tau - z}\,d\tau
 \pm \frac{1}{2} f_\infty \quad (\pm \mathrm{Im}(z) > 0),$$
 which equals $\lim_{R\to+\infty}\frac{1}{2\pi i}\int_{-R}^R \frac{f(\tau)}{\tau - z}\,d\tau$. -/
@@ -58,7 +58,7 @@ def cauchyTransform (f : ℝ → ℂ) (fInf : ℂ) (z : ℂ) : ℂ :=
     else if z.im < 0 then -(1 / 2 : ℂ) * fInf
     else 0
 
-/-- Cauchy principal value integral (`Proposition prop:SP`, line 374):
+/-- Cauchy principal value integral (Proposition 3.2, line 374):
 $$\mathrm{p.v.}\int_{\mathbb{R}}\frac{f(\tau)}{\tau - t}\,d\tau
 = \int_{t-1}^{t+1} \frac{f(\tau) - f(t)}{\tau - t}\,d\tau
 + \int_{\mathbb{R}\setminus(t-1,t+1)} \frac{f(\tau) - f_\infty}{\tau - t}\,d\tau.$$ -/
@@ -69,12 +69,13 @@ def cauchyPrincipalValue (f : ℝ → ℂ) (fInf : ℂ) (t : ℝ) : ℂ :=
 lemma cauchyTransform_def (f : ℝ → ℂ) (fInf : ℂ) (z : ℂ) :
     cauchyTransform f fInf z = (2 * Real.pi * Complex.I)⁻¹ *
       (∫ τ : ℝ, (f τ - fInf) / ((τ : ℂ) - z)) +
-      if 0 < z.im then (1 / 2 : ℂ) * fInf else if z.im < 0 then -(1 / 2 : ℂ) * fInf else 0 := rfl
+      if 0 < z.im then (1 / 2 : ℂ) * fInf else if z.im < 0 then -(1 / 2 : ℂ) * fInf else 0 :=
+  by rfl
 
 lemma cauchyPrincipalValue_def (f : ℝ → ℂ) (fInf : ℂ) (t : ℝ) :
     cauchyPrincipalValue f fInf t =
       (∫ τ in Ioo (t - 1) (t + 1), (f τ - f t) / ((τ : ℂ) - (t : ℂ))) +
-        (∫ τ in (Ioo (t - 1) (t + 1))ᶜ, (f τ - fInf) / ((τ : ℂ) - (t : ℂ))) := rfl
+        (∫ τ in (Ioo (t - 1) (t + 1))ᶜ, (f τ - fInf) / ((τ : ℂ) - (t : ℂ))) := by rfl
 
 private lemma aestronglyMeasurable_div_ofReal_sub (g : ℝ → ℂ) (hg : Continuous g) (z : ℂ) :
     AEStronglyMeasurable (fun τ : ℝ ↦ g τ / ((τ : ℂ) - z)) := by
@@ -401,7 +402,7 @@ private lemma integrableOn_outer_diff {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ
     _ = 2 * (‖f τ - fInf‖ / ‖(τ : ℂ) - ((t : ℂ) + Complex.I)‖) := by ring
 
 /-- Upper non-tangential limit of the Cauchy transform along $t + i\varepsilon$ as
-$\varepsilon \to 0^+$ (`Proposition prop:SP`):
+$\varepsilon \to 0^+$ (Proposition 3.2):
 $$F_+(t) = \lim_{\varepsilon \to 0^+} F(t + i\varepsilon)
 = \frac{1}{2} f(t) + \frac{1}{2\pi i}\,\mathrm{p.v.}
 \int_{\mathbb{R}} \frac{f(\tau)}{\tau - t}\,d\tau.$$ -/
@@ -568,7 +569,7 @@ theorem tendsto_cauchyTransform_above {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ
   ring
 
 /-- Lower non-tangential limit of the Cauchy transform along $t - i\varepsilon$ as
-$\varepsilon \to 0^+$ (`Proposition prop:SP`):
+$\varepsilon \to 0^+$ (Proposition 3.2):
 $$F_-(t) = \lim_{\varepsilon \to 0^+} F(t - i\varepsilon)
 = -\frac{1}{2} f(t) + \frac{1}{2\pi i}\,\mathrm{p.v.}
 \int_{\mathbb{R}} \frac{f(\tau)}{\tau - t}\,d\tau.$$ -/
@@ -736,7 +737,7 @@ theorem tendsto_cauchyTransform_below {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ
   rw [hden_eq, div_eq_mul_inv, div_eq_mul_inv]
   ring
 
-/-- Proposition `prop:SP`, Equation `eq:jump_cond` (1): Sokhotski--Plemelj jump formula
+/-- Proposition 3.2, Equation (14) (1): Sokhotski--Plemelj jump formula
 $F_+(t) - F_-(t) = f(t)$ for all $t \in \mathbb{R}$. -/
 theorem sokhotski_plemelj_jump {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ)
     (hf : IsBreveHolder μ f) {fInf : ℂ} (hfInf : Tendsto f atTop (𝓝 fInf)) (t : ℝ) :
@@ -749,7 +750,7 @@ theorem sokhotski_plemelj_jump {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ)
   convert h using 2
   ring
 
-/-- Proposition `prop:SP`, Equation `eq:jump_cond` (2): Sokhotski--Plemelj principal-value
+/-- Proposition 3.2, Equation (14) (2): Sokhotski--Plemelj principal-value
 sum formula
 $$F_+(t) + F_-(t) = \frac{1}{\pi i}\,\mathrm{p.v.}\int_{\mathbb{R}}\frac{f(\tau)}{\tau - t}\,d\tau$$
 for all $t \in \mathbb{R}$. -/
@@ -766,7 +767,7 @@ theorem sokhotski_plemelj_pv {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ)
   field_simp [hpi, Complex.I_ne_zero]
   ring
 
-/-- Proposition `prop:SP`: `cauchyPrincipalValue` equals the symmetric Cauchy principal value
+/-- Proposition 3.2: `cauchyPrincipalValue` equals the symmetric Cauchy principal value
 limit $\lim_{\varepsilon \to 0^+, R \to +\infty}\left(
 \int_{t-R}^{t-\varepsilon} \frac{f(\tau)}{\tau - t}\,d\tau
 + \int_{t+\varepsilon}^{t+R} \frac{f(\tau)}{\tau - t}\,d\tau\right)$. -/
@@ -1064,7 +1065,7 @@ theorem cauchyPrincipalValue_eq_tendsto {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < 
   rw [← hadj1, ← hadj2]
   ring
 
-/-- Proposition `prop:SP`: sectional analyticity of `cauchyTransform` on
+/-- Proposition 3.2: sectional analyticity of `cauchyTransform` on
 $\mathbb{C} \setminus \mathbb{R}$. -/
 theorem differentiableOn_cauchyTransform {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ)
     (hf : IsBreveHolder μ f) {fInf : ℂ} (hfInf : Tendsto f atTop (𝓝 fInf)) :
@@ -1195,7 +1196,7 @@ private lemma integrableOn_abs_rpow_compl_Ioo {μ r : ℝ} (hμ : 0 < μ) (hr : 
     (hp.congr_fun (fun ω (hω : r < ω) ↦ by simp [abs_of_pos (by linarith : 0 < ω)])
       measurableSet_Ioi)
 
-/-- Proposition `prop:SP`: uniform boundedness of `cauchyTransform` on
+/-- Proposition 3.2: uniform boundedness of `cauchyTransform` on
 $\mathbb{C} \setminus \mathbb{R}$ (and in particular at infinity). -/
 theorem cauchyTransform_bounded {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ)
     (hf : IsBreveHolder μ f) {fInf : ℂ} (hfInf : Tendsto f atTop (𝓝 fInf)) :
@@ -1494,5 +1495,4 @@ theorem cauchyTransform_bounded {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ)
     (if 0 < z.im then (1 / 2 : ℂ) * fInf else if z.im < 0 then -(1 / 2 : ℂ) * fInf else 0)]
 
 end SokhotskiPlemelj
-
 end Papers.arxiv_2604_27951

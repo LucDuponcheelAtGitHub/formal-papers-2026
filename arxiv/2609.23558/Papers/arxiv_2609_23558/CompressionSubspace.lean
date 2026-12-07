@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Witold Bednorz, Rafał Martynek, Rafał
    Meller, "Operator-norm Sudakov minoration for Gaussian chaos of order two",
-   arXiv:2609.23558 (v1), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
+   arXiv:2609.23558 (v2), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Gaussian Product Bound, Subspace Embedding, and Block Compression Setup
 
 This module formalizes the foundational Gaussian product, subspace-embedding, and
-generalized-inverse estimates for Section 5 of `arXiv:2609.23558v1`:
+generalized-inverse estimates for Section 5 of `arXiv:2609.23558v2`:
 
 1. **Gaussian product operator-norm bound (`\label{eq:gaussian-product-norm}`, eq. `(5.1)`)**:
    `integral_opNorm_gaussian_mul_le` with exact constant `1` (derived from the Gordon–Chevet

@@ -48,7 +48,7 @@ In `Papers.arxiv_2602_16191`:
 
 ## Source correspondence
 
-Corresponds to `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`):
+Corresponds to `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v1`):
 - Section 2 (lines 140–186): subspace gap, Osborn subspace gap theorem (`th1`), and
   Osborn–Kulkarni eigenvalue mean bound (`th2`).
 - Section 3.3 (lines 374–420): modified projection operator (`Eq: 0015`) and standard/modified

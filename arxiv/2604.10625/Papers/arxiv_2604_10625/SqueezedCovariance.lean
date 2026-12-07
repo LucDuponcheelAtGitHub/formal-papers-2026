@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 This module formalizes Sections 3 and 4.2 (Wick--Isserlis Gaussian moments) of Stephen Wiggins,
 "Symplectic Constraints in Quantum Reaction Dynamics: Squeezed-State Suppression and Candidate
-Width Scales" (`arXiv:2604.10625v1`).
+Width Scales" (`arXiv:2604.10625v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Width Scales" (`arXiv:2604.10625v1`).
 ## Source correspondence
 
 Compiled source: `QM_symplectic_camel_Arxiv_resubmission.tex`
-(`arXiv:2604.10625v1`):
+(`arXiv:2604.10625v2`):
 * `\label{eq:ccand_two_dof}` (L254--L260): `candidateWidthTwoDof`, `candidateWidthMultiDof`.
 * `\label{eq:covariance}` (L272--L283, L311--L315): `squeezedCovMatrix`, `squeezingMatrix`,
   `squeezingMatrix_mem_symplecticGroup`, `symplecticEigenvalues_squeezedCovMatrix`,

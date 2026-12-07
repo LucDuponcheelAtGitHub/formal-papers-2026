@@ -34,7 +34,7 @@ Bernstein polynomial basis from Section 2 of Leiva, Medaglia, and Zuluaga (`arXi
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 2):
-- `\label{sec:cdf}`, `\label{eq:pdf}`: `bezierPoly`, `bezierCoord`,
+- Section 2 (`main.tex:170-209`, Eqs. (1)–(3)): `bezierPoly`, `bezierCoord`,
   `bezierCurve`, `controlDiff`, `deriv_bezierCoord`, `bezierParametricPdf`,
   `bezierParametricPdf_eq_div_sum`, `linearIndependent_bernsteinPolynomial_real`,
   `bezierPoly_injective`.
@@ -44,7 +44,7 @@ Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 2):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 
@@ -56,7 +56,7 @@ section BezierCurve
 
 /-- The degree-$n$ Bézier coordinate polynomial $\sum_{i=0}^n x_i B_{n, i}(X) \in \mathbb{R}[X]$
 associated with control coordinates $x : \mathrm{Fin}(n + 1) \to \mathbb{R}$. -/
-noncomputable def bezierPoly (n : ℕ) (x : Fin (n + 1) → ℝ) : ℝ[X] :=
+@[expose] noncomputable def bezierPoly (n : ℕ) (x : Fin (n + 1) → ℝ) : ℝ[X] :=
   ∑ i : Fin (n + 1), Polynomial.C (x i) * bernsteinPolynomial ℝ n i
 
 /-- Definitional unfolding of `bezierPoly`. -/
@@ -65,6 +65,7 @@ lemma bezierPoly_def (n : ℕ) (x : Fin (n + 1) → ℝ) :
 
 /-- Evaluation of the degree-$n$ Bézier coordinate curve $P_x(t; n, \mathbf{x})$ at
 $t \in \mathbb{R}$. -/
+@[expose]
 noncomputable def bezierCoord (n : ℕ) (x : Fin (n + 1) → ℝ) (t : ℝ) : ℝ :=
   (bezierPoly n x).eval t
 
@@ -121,6 +122,7 @@ theorem differentiable_bezierCoord {n : ℕ} {x : Fin (n + 1) → ℝ} :
 
 /-- Planar degree-$n$ Bézier curve
 $\mathbf{P}(t) = (P_x(t; n, \mathbf{x}), P_z(t; n, \mathbf{z}))$. -/
+@[expose]
 noncomputable def bezierCurve (n : ℕ) (x z : Fin (n + 1) → ℝ) (t : ℝ) : ℝ × ℝ :=
   (bezierCoord n x t, bezierCoord n z t)
 
@@ -147,6 +149,7 @@ theorem norm_bezierCurve_sub (n m : ℕ) (x z : Fin (n + 1) → ℝ) (x' z' : Fi
 
 /-- First forward difference $\Delta x_i = x_{i+1} - x_i$ of control coordinates for
 $i \in \mathrm{Fin}\, n$. -/
+@[expose]
 def controlDiff {n : ℕ} (x : Fin (n + 1) → ℝ) (i : Fin n) : ℝ :=
   x i.succ - x i.castSucc
 
@@ -227,6 +230,7 @@ theorem continuous_deriv_bezierCoord (n : ℕ) (x : Fin (n + 1) → ℝ) :
 
 /-- Parametric Bézier probability density function
 $f_X(t; n, \mathbf{x}, \mathbf{z}) = P_z'(t) / P_x'(t)$. -/
+@[expose]
 noncomputable def bezierParametricPdf (n : ℕ) (x z : Fin (n + 1) → ℝ) (t : ℝ) : ℝ :=
   deriv (bezierCoord n z) t / deriv (bezierCoord n x) t
 

@@ -35,7 +35,7 @@ import TauCeti.MeasureTheory.Function.Lp.UniformConvex
 
 This module formalizes Section 5.2 of Markjoe O. Uba's *Perturbation-resilient inertial
 Krasnosel'skii-type hybrid retractions for generalized nonexpansive mappings*
-(`arXiv:2606.00528v2`), establishing the Banach-space geometry of $\ell^r_d = (\mathbb{R}^d,
+(`arXiv:2606.00528v3`), establishing the Banach-space geometry of $\ell^r_d = (\mathbb{R}^d,
 \|\cdot\|_r)$ for $1 < r < \infty$ and proving that the power-type potential
 $f_r(x) = \frac{1}{r} \sum_{j=1}^d |x_j|^r$ is an admissible Bregman generator.
 
@@ -63,7 +63,7 @@ $f_r(x) = \frac{1}{r} \sum_{j=1}^d |x_j|^r$ is an admissible Bregman generator.
 
 ## Source correspondence
 
-- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v2`),
+- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v3`),
   Section 5.2.
 
 ## Formalization Notes

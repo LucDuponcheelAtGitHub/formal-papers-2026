@@ -24,9 +24,9 @@ import Mathlib.Order.Filter.ENNReal
 /-!
 # Refractor Measure Semicontinuity, Finite Borel Measure Realization, and Energy Balance
 
-This module formalizes Theorem 4.1(d) (`\label{4.15}`, `\label{thm4.1}`), its open-set `liminf`
-counterpart, and Section 5 (*Definition of the weak solution*: `\label{def5.1}`, `\label{rem5.1}`,
-`\label{def5.2}`, `\label{rem5.2}`) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem
+This module formalizes Theorem 4.1(d) (`(4.15)`, `Theorem 4.1`), its open-set `liminf`
+counterpart, and Section 5 (*Definition of the weak solution*: `Definition 5.1`, `Remark 5.1`,
+`Definition 5.2`, `Remark 5.2`) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem
 With Loss of Energy in Negative Refractive Index Material*, `arXiv:2603.10483v1`, across both
 regimes $\kappa < -1$ and $-1 < \kappa < 0$, under standard Lean axioms.
 
@@ -36,14 +36,14 @@ regimes $\kappa < -1$ and $-1 < \kappa < 0$, under standard Lean axioms.
   `Papers.arxiv_2603_10483.refractorMeasureValLtNegOne_le_liminf`,
   `Papers.arxiv_2603_10483.limsup_refractorMeasureValGtNegOne_le`,
   `Papers.arxiv_2603_10483.refractorMeasureValGtNegOne_le_liminf`: compact-set upper
-  semicontinuity (`\label{4.15}`) and relative-open-set lower semicontinuity of $G_{\mathcal{R}_k}$.
+  semicontinuity (`(4.15)`) and relative-open-set lower semicontinuity of $G_{\mathcal{R}_k}$.
 * `Papers.arxiv_2603_10483.refractorMeasureLtNegOne`,
   `Papers.arxiv_2603_10483.refractorMeasureGtNegOne`,
   `Papers.arxiv_2603_10483.isFiniteMeasure_refractorMeasureLtNegOne`,
   `Papers.arxiv_2603_10483.isFiniteMeasure_refractorMeasureGtNegOne`,
   `Papers.arxiv_2603_10483.refractorMeasureLtNegOne_toReal_eq`,
   `Papers.arxiv_2603_10483.refractorMeasureGtNegOne_toReal_eq`: finite Borel measure realization
-  of $G_{\mathcal{R}}$ (`\label{rem5.1}`).
+  of $G_{\mathcal{R}}$ (`Remark 5.1`).
 * `Papers.arxiv_2603_10483.refractorMeasureValLtNegOne_nonneg`,
   `Papers.arxiv_2603_10483.refractorMeasureValLtNegOne_mono`,
   `Papers.arxiv_2603_10483.refractorMeasureValLtNegOne_congr_ae`,
@@ -55,14 +55,14 @@ regimes $\kappa < -1$ and $-1 < \kappa < 0$, under standard Lean axioms.
   `Papers.arxiv_2603_10483.weakSolution_total_energy_bounds_lt_neg_one`,
   `Papers.arxiv_2603_10483.weakSolution_total_energy_bounds_gt_neg_one`: nonnegativity,
   monotonicity, `=ᵐ`-invariance, finite disjoint additivity, and weak-solution energy balance
-  (`\label{rem5.2}`).
+  (`Remark 5.2`).
 
 ## Source correspondence
 
-* `\label{4.15}`, `\label{thm4.1}`: `limsup_refractorMeasureValLtNegOne_le`,
+* `(4.15)`, `Theorem 4.1`: `limsup_refractorMeasureValLtNegOne_le`,
   `refractorMeasureValLtNegOne_le_liminf`, `limsup_refractorMeasureValGtNegOne_le`,
   `refractorMeasureValGtNegOne_le_liminf`.
-* `\label{def5.1}`, `\label{rem5.1}`, `\label{def5.2}`, `\label{rem5.2}`:
+* `Definition 5.1`, `Remark 5.1`, `Definition 5.2`, `Remark 5.2`:
   `refractorMeasureLtNegOne`, `refractorMeasureGtNegOne`,
   `isFiniteMeasure_refractorMeasureLtNegOne`, `isFiniteMeasure_refractorMeasureGtNegOne`,
   `refractorMeasureLtNegOne_toReal_eq`, `refractorMeasureGtNegOne_toReal_eq`,
@@ -350,7 +350,7 @@ private lemma setIntegral_transmission_le_liminf {n : ℕ}
     exact (lintegral_mono_ae hpt).trans (lintegral_liminf_le' hφ_aem)
   exact le_liminf_real_of_ennreal (fun k ↦ (hu_k k).1) (fun k ↦ (hu_k k).2.1) h_enn
 
-/-! ### Section 2: Integral semicontinuity (`\label{4.15}`, `\label{thm4.1}`) -/
+/-! ### Section 2: Integral semicontinuity (`(4.15)`, `Theorem 4.1`) -/
 
 private lemma refractorTransmission_ae_bounds_lt_neg_one {n : ℕ} {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -438,7 +438,7 @@ private lemma refractorTransmission_ae_tendsto_gt_neg_one {n : ℕ}
   exact (tendsto_refractorTransmission_of_gt_neg_one hadm hρ hC₂_pos hρ_lb hlim hz₁ hz₂
     ⟨hx₁, hx₂⟩).2.2
 
-/-- Theorem 4.1(d) (`\label{4.15}`, `\label{thm4.1}`) for $\kappa < -1$: upper semicontinuity
+/-- Theorem 4.1(d) (`(4.15)`, `Theorem 4.1`) for $\kappa < -1$: upper semicontinuity
 $\limsup_{k \to \infty} G_{\mathcal{R}_k}(K) \le G_{\mathcal{R}_0}(K)$ on any compact set
 $K \subseteq \overline{D}$. -/
 theorem limsup_refractorMeasureValLtNegOne_le {n : ℕ}
@@ -523,7 +523,7 @@ theorem refractorMeasureValLtNegOne_le_liminf {n : ℕ}
     (fun k ↦ hnm_trace (ρ k) (hρ k)) (hnm_trace ρ₀ hρ₀)
     (refractorTransmission_ae_tendsto_lt_neg_one hadm hρ hρ₀ hC₁_pos hρ_lb hlim hz₁ hz₂) hli_ae
 
-/-- Theorem 4.1(d) (`\label{4.15}`, `\label{thm4.1}`) for $-1 < \kappa < 0$: upper semicontinuity
+/-- Theorem 4.1(d) (`(4.15)`, `Theorem 4.1`) for $-1 < \kappa < 0$: upper semicontinuity
 $\limsup_{k \to \infty} G_{\mathcal{R}_k}(K) \le G_{\mathcal{R}_0}(K)$ on any compact set
 $K \subseteq \overline{D}$. -/
 theorem limsup_refractorMeasureValGtNegOne_le {n : ℕ}
@@ -608,8 +608,8 @@ theorem refractorMeasureValGtNegOne_le_liminf {n : ℕ}
     (fun k ↦ hnm_trace (ρ k) (hρ k)) (hnm_trace ρ₀ hρ₀)
     (refractorTransmission_ae_tendsto_gt_neg_one hadm hρ hρ₀ hC₂_pos hρ_lb hlim hz₁ hz₂) hli_ae
 
-/-! ### Section 3: Finite Borel refractor measure (`\label{rem5.1}`) and weak-solution energy
-balance (`\label{rem5.2}`) -/
+/-! ### Section 3: Finite Borel refractor measure (`Remark 5.1`) and weak-solution energy
+balance (`Remark 5.2`) -/
 
 private def tracePullbackMeasure {n : ℕ}
     (w : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ≥0∞)
@@ -632,7 +632,7 @@ private def tracePullbackMeasure {n : ℕ}
       intro i j hij
       exact hac (hT_disj (F i) (F j) (hdisj hij)))
 
-/-- Remark 5.1 (`\label{rem5.1}`) for $\kappa < -1$: genuine Borel `Measure` on $\mathbb{R}^n$
+/-- Remark 5.1 for $\kappa < -1$: genuine Borel `Measure` on $\mathbb{R}^n$
 realizing the refractor measure $G_{\mathcal{R}}$ via `Measure.ofMeasurable`. -/
 def refractorMeasureLtNegOne {n : ℕ} {κ τ r₀ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -651,7 +651,7 @@ def refractorMeasureLtNegOne {n : ℕ} {κ τ r₀ : ℝ}
     (fun _ hF ↦ nullMeasurableSet_traceMapLtNegOne_of_measurableSet hadm hρ hF)
     (fun _ _ hd ↦ measure_traceMapLtNegOne_inter_eq_zero_of_disjoint hadm hρ hd)
 
-/-- Remark 5.1 (`\label{rem5.1}`) for $-1 < \kappa < 0$: genuine Borel `Measure` on $\mathbb{R}^n$
+/-- Remark 5.1 for $-1 < \kappa < 0$: genuine Borel `Measure` on $\mathbb{R}^n$
 realizing the refractor measure $G_{\mathcal{R}}$. -/
 def refractorMeasureGtNegOne {n : ℕ} {κ τ r₀ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -670,7 +670,7 @@ def refractorMeasureGtNegOne {n : ℕ} {κ τ r₀ : ℝ}
     (fun _ hF ↦ nullMeasurableSet_traceMapGtNegOne_of_measurableSet hadm hρ hF)
     (fun _ _ hd ↦ measure_traceMapGtNegOne_inter_eq_zero_of_disjoint hadm hρ hd)
 
-/-- Remark 5.1 (`\label{rem5.1}`) for $\kappa < -1$: `refractorMeasureLtNegOne` is a finite Borel
+/-- Remark 5.1 for $\kappa < -1$: `refractorMeasureLtNegOne` is a finite Borel
 measure concentrated on $\overline{D}$. -/
 theorem isFiniteMeasure_refractorMeasureLtNegOne {n : ℕ} {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -817,7 +817,7 @@ theorem refractorMeasureValLtNegOne_biUnion_finset {ι : Type*} {n : ℕ}
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   exact refractorMeasureLtNegOne_toReal_eq hadm hρ hz₁ hz₂ hA hf_int hf_nn (hF i hi)
 
-/-- Remark 5.1 (`\label{rem5.1}`) for $-1 < \kappa < 0$: `refractorMeasureGtNegOne` is a finite
+/-- Remark 5.1 for $-1 < \kappa < 0$: `refractorMeasureGtNegOne` is a finite
 Borel measure concentrated on $\overline{D}$. -/
 theorem isFiniteMeasure_refractorMeasureGtNegOne {n : ℕ} {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -964,7 +964,7 @@ theorem refractorMeasureValGtNegOne_biUnion_finset {ι : Type*} {n : ℕ}
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   exact refractorMeasureGtNegOne_toReal_eq hadm hρ hz₁ hz₂ hA hf_int hf_nn (hF i hi)
 
-/-- Total mass identity and Remark 5.2 (`\label{rem5.2}`) energy-loss bounds for weak solutions in
+/-- Total mass identity and Remark 5.2 energy-loss bounds for weak solutions in
 the regime $\kappa < -1$: $G_{\mathcal{R}}(\overline{D}) = \int_{\overline{\Omega}} f(x)
 t_{\mathcal{R}}(x) \, dx$, and any weak solution satisfies
 $\mu(\overline{D}) \le G_{\mathcal{R}}(\overline{D}) \le \int_{\overline{\Omega}} f(x) \, dx$. -/
@@ -1000,7 +1000,7 @@ theorem weakSolution_total_energy_bounds_lt_neg_one {n : ℕ} {κ τ r₀ z₁ z
   exact ⟨hcl_eq, ENNReal.toReal_le_of_le_ofReal (hnn.trans_eq hcl_eq.symm) hcl_le, hcl_eq ▸ hub,
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top hcl_le⟩
 
-/-- Total mass identity and Remark 5.2 (`\label{rem5.2}`) energy-loss bounds for weak solutions in
+/-- Total mass identity and Remark 5.2 energy-loss bounds for weak solutions in
 the regime $-1 < \kappa < 0$. -/
 theorem weakSolution_total_energy_bounds_gt_neg_one {n : ℕ} {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}

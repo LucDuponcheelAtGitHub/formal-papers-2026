@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zhibo Cheng, Yuchao He, Sunan Wang, Yonghui Xia, "Finite inverse nodal problems for singular
 weighted Sturm--Liouville equations: variational selection and spectral matching",
-arXiv:2609.16481 (v1), https://arxiv.org/abs/2609.16481. Original paper copyright (c) 2026
+arXiv:2609.16481 (v2), https://arxiv.org/abs/2609.16481. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ continuous embedding $L^p_w(0, R) \hookrightarrow L^p(B_R)$ onto the closed radi
 $\mathcal{R} L^p(B_R)$, the unitary identification $\mathcal{U} : L^2_w(0, R) \to L^2(B_R)$, and
 infinite-dimensionality of $L^p_w(0, R)$, from Zhibo Cheng, Yuchao He, Sunan Wang, and Yonghui Xia,
 *Finite inverse nodal problems for singular weighted Sturm--Liouville equations: variational
-selection and spectral matching* (`arXiv:2609.16481v1`).
+selection and spectral matching* (`arXiv:2609.16481v2`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ selection and spectral matching* (`arXiv:2609.16481v1`).
 
 ## Source correspondence
 
-Corresponds to `radial_inverse_nodal260916.tex` (arXiv:2609.16481v1):
+Corresponds to `radial_inverse_nodal260916.tex` (arXiv:2609.16481v2):
 - Section 1 (lines 176--386): `radialBall`, `radialWeight`, `radialMeasure`, `sphereArea`,
   `eLpNorm_comp_norm_ball_eq`, `radialLpEmbed`, `radialUnitaryL2`, `radialLpSubspace`,
   `radialLpEquiv`.

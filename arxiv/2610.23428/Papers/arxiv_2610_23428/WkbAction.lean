@@ -56,12 +56,12 @@ the WKB action along solutions of the scalar spectral propagation differential e
 ## Source correspondence
 
 * `main.tex`:
-  - `\eqref{eqn:homotopy}` and boundary nonvanishing of $q_t$ on $\partial D$: `lowerSqrt`,
+  - Eq. (5) and boundary nonvanishing of $q_t$ on $\partial D$: `lowerSqrt`,
     `homotopyProfile`, `homotopyProfile_tendsto_of_tendsto`, `homotopyProfile_limit_pos`,
     `isAdmissibleMedium1D_homotopyProfile_boundary_limits`,
     `homotopyProfile_radial_boundary_pos`.
-  - Shared radial WKB momentum and action conservation (`\eqref{eqn:use0}`, `\eqref{eqn:use1}`,
-    `\eqref{eqn:use2}`): `radialWkbArg`, `radialWkbMom`,
+  - Shared radial WKB momentum and action conservation (Eq. (9), Eq. (11),
+    Eq. (13)): `radialWkbArg`, `radialWkbMom`,
     `radialWkbAction_deriv_zero_and_eq_zero`.
 
 ## Formalization Notes
@@ -69,7 +69,7 @@ the WKB action along solutions of the scalar spectral propagation differential e
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,7 +84,7 @@ namespace Papers.arxiv_2610_23428
 defined by $w \mapsto e^{-i\pi/4} (i w)^{1/2}$. This branch agrees with the principal square root on
 the open lower half-plane and nonnegative real axis while remaining continuous and holomorphic
 across the negative real axis $(-\infty, 0)$. -/
-def lowerSqrt (w : ℂ) : ℂ :=
+@[expose] def lowerSqrt (w : ℂ) : ℂ :=
   Complex.exp (-Complex.I * (Real.pi : ℂ) / 4) * (Complex.I * w) ^ (1 / 2 : ℂ)
 
 /-- Definitional unfolding of `lowerSqrt`. -/
@@ -372,7 +372,7 @@ theorem hasDerivAt_lowerSqrt_of_im_nonpos {w : ℂ} (hw : w ≠ 0) (him : w.im �
 
 /-- Linear contrast homotopy $q_t(x) = (1 - t) q_0 + t q_{\mathrm{rad}}(x)$ between a constant
 reference contrast $q_0$ and a radial contrast profile $q_{\mathrm{rad}}$. -/
-def homotopyProfile (q₀ : ℝ) (qRad : ℝ → ℝ) (t x : ℝ) : ℝ :=
+@[expose] def homotopyProfile (q₀ : ℝ) (qRad : ℝ → ℝ) (t x : ℝ) : ℝ :=
   (1 - t) * q₀ + t * qRad x
 
 /-- Definitional unfolding of `homotopyProfile`. -/
@@ -480,11 +480,11 @@ theorem homotopyProfile_radial_boundary_pos {R q₀ t : ℝ} {qRad : ℝ → ℝ
 /-! ### Shared Radial WKB Momentum Engine (Parametrized by Centrifugal Constant `cAng`) -/
 
 /-- Radial WKB square-root argument $1 + q_t(r)/z - c_{\mathrm{ang}}/r^2$. -/
-def radialWkbArg (cAng q₀ : ℝ) (qRad : ℝ → ℝ) (t r : ℝ) (z : ℂ) : ℂ :=
+@[expose] def radialWkbArg (cAng q₀ : ℝ) (qRad : ℝ → ℝ) (t r : ℝ) (z : ℂ) : ℂ :=
   1 + (homotopyProfile q₀ qRad t r : ℂ) / z - ((cAng / r ^ 2 : ℝ) : ℂ)
 
 /-- Radial WKB momentum $(1 + q_t(r)/z - c_{\mathrm{ang}}/r^2)^{1/2}$ using `lowerSqrt`. -/
-def radialWkbMom (cAng q₀ : ℝ) (qRad : ℝ → ℝ) (t r : ℝ) (z : ℂ) : ℂ :=
+@[expose] def radialWkbMom (cAng q₀ : ℝ) (qRad : ℝ → ℝ) (t r : ℝ) (z : ℂ) : ℂ :=
   lowerSqrt (radialWkbArg cAng q₀ qRad t r z)
 
 private lemma im_ofReal_div_of_im_pos {a : ℝ} {z : ℂ} (ha : 0 ≤ a) (hz : 0 < z.im) :

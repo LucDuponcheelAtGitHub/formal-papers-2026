@@ -15,10 +15,11 @@ public import Papers.arxiv_2601_12027.Defs
 # Interactive Quantile Fano Inequality and Expected-Risk Corollary
 
 This module formalizes the foundational data-processing, Bernoulli monotonicity, and interactive
-quantile Fano results: randomized-kernel and randomized-pushforward $f$-divergence data
-processing (`randomized_kernel_fDiv_le`, `randomized_map_fDiv_le`), Bernoulli $f$-divergence
-monotonicity and antitonicity (`bernoulli_fDiv_monotoneOn`, `bernoulli_fDiv_antitoneOn`), the
-pointwise and supremum interactive quantile Fano lower bounds (`interactive_quantile_fano`,
+quantile Fano results under the Polyanskiy–Wu Csiszár $f$-divergence `csiszarFDiv`:
+randomized-kernel and randomized-pushforward $f$-divergence data processing
+(`randomized_kernel_fDiv_le`, `randomized_map_fDiv_le`), Bernoulli $f$-divergence monotonicity and
+antitonicity (`bernoulli_fDiv_monotoneOn`, `bernoulli_fDiv_antitoneOn`), the pointwise and
+supremum interactive quantile Fano lower bounds (`interactive_quantile_fano`,
 `interactive_quantile_fano_kernel`), and the Markov-inequality expected-risk lower bound
 (`expected_risk_lower_of_interactive_quantile_fano`).
 
@@ -29,7 +30,7 @@ pointwise and supremum interactive quantile Fano lower bounds (`interactive_quan
   kernels and randomized pushforwards.
 * `Papers.arxiv_2601_12027.bernoulli_fDiv_monotoneOn`,
   `Papers.arxiv_2601_12027.bernoulli_fDiv_antitoneOn`: monotonicity of
-  `x ↦ binaryFDiv f x y` on `[y, 1]` and antitonicity on `[0, y]`.
+  `x ↦ csiszarBinaryFDiv f x y` on `[y, 1]` and antitonicity on `[0, y]`.
 * `Papers.arxiv_2601_12027.interactive_quantile_fano_pointwise`,
   `Papers.arxiv_2601_12027.interactive_quantile_fano_kernel_pointwise`,
   `Papers.arxiv_2601_12027.interactive_quantile_fano`,
@@ -42,8 +43,7 @@ pointwise and supremum interactive quantile Fano lower bounds (`interactive_quan
 ## Source correspondence
 
 * `bare_jrnl.tex` (`arXiv:2601.12027v1`, Section 5,
-  , , , and Remark
-  "From tail to expectation").
+  Lemma 1, Lemma 2, Theorem 1, and Remark 2 "From tail to expectation").
 
 ## Formalization Notes
 
@@ -61,41 +61,42 @@ section DataProcessingAndBernoulli
 
 /-- **Data-processing inequality for randomized kernels**: pushing probability measures `P, Q`
 through the Markov kernel `Kernel.randomized ν Φ hΦ` induced by an independent auxiliary
-probability measure `ν` and measurable map `Φ : 𝒳 × 𝒰 → 𝒴` cannot increase `fDiv f`. -/
+probability measure `ν` and measurable map `Φ : 𝒳 × 𝒰 → 𝒴` cannot increase `csiszarFDiv f`. -/
 theorem randomized_kernel_fDiv_le {𝒳 𝒰 𝒴 : Type*}
     [MeasurableSpace 𝒳] [MeasurableSpace 𝒰] [MeasurableSpace 𝒴]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (P Q : Measure 𝒳) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (ν : Measure 𝒰) [IsProbabilityMeasure ν]
     {Φ : 𝒳 × 𝒰 → 𝒴} (hΦ : Measurable Φ) :
-    fDiv f (Kernel.randomized ν Φ hΦ ∘ₘ P) (Kernel.randomized ν Φ hΦ ∘ₘ Q) ≤ fDiv f P Q :=
-  fDiv_randomized_comp_le hf hf1 P Q ν hΦ
+    csiszarFDiv f (Kernel.randomized ν Φ hΦ ∘ₘ P) (Kernel.randomized ν Φ hΦ ∘ₘ Q) ≤
+      csiszarFDiv f P Q :=
+  csiszarFDiv_comp_right_le hf hf1 P Q (Kernel.randomized ν Φ hΦ)
 
 /-- **Data-processing inequality for randomized maps**: pushing product probability measures
 `P.prod ν` and `Q.prod ν` forward along a measurable map `Φ : 𝒳 × 𝒰 → 𝒴` cannot increase
-`fDiv f`. -/
+`csiszarFDiv f`. -/
 theorem randomized_map_fDiv_le {𝒳 𝒰 𝒴 : Type*}
     [MeasurableSpace 𝒳] [MeasurableSpace 𝒰] [MeasurableSpace 𝒴]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (P Q : Measure 𝒳) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (ν : Measure 𝒰) [IsProbabilityMeasure ν]
     {Φ : 𝒳 × 𝒰 → 𝒴} (hΦ : Measurable Φ) :
-    fDiv f ((P.prod ν).map Φ) ((Q.prod ν).map Φ) ≤ fDiv f P Q :=
-  fDiv_map_prod_le hf hf1 P Q ν hΦ
+    csiszarFDiv f ((P.prod ν).map Φ) ((Q.prod ν).map Φ) ≤ csiszarFDiv f P Q :=
+  (csiszarFDiv_map_le hf hf1 _ _ hΦ).trans_eq (csiszarFDiv_prod_right hf P Q ν)
 
-/-- **Bernoulli monotonicity**: for fixed `y : unitInterval`, `x ↦ binaryFDiv f x y` is
+/-- **Bernoulli monotonicity**: for fixed `y : unitInterval`, `x ↦ csiszarBinaryFDiv f x y` is
 nondecreasing on `[y, 1]` whenever `f` is convex on `(0, ∞)` with `f 1 = 0`. -/
 theorem bernoulli_fDiv_monotoneOn {f : ℝ → ℝ}
     (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) (y : unitInterval) :
-    MonotoneOn (fun x ↦ binaryFDiv f x y) (Set.Ici y) :=
-  monotoneOn_binaryFDiv_Ici hf hf1 y
+    MonotoneOn (fun x ↦ csiszarBinaryFDiv f x y) (Set.Ici y) :=
+  monotoneOn_csiszarBinaryFDiv_Ici hf hf1 y
 
-/-- **Bernoulli antitonicity**: for fixed `y : unitInterval`, `x ↦ binaryFDiv f x y` is
+/-- **Bernoulli antitonicity**: for fixed `y : unitInterval`, `x ↦ csiszarBinaryFDiv f x y` is
 nonincreasing on `[0, y]` whenever `f` is convex on `(0, ∞)` with `f 1 = 0`. -/
 theorem bernoulli_fDiv_antitoneOn {f : ℝ → ℝ}
     (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) (y : unitInterval) :
-    AntitoneOn (fun x ↦ binaryFDiv f x y) (Set.Iic y) :=
-  antitoneOn_binaryFDiv_Iic hf hf1 y
+    AntitoneOn (fun x ↦ csiszarBinaryFDiv f x y) (Set.Iic y) :=
+  antitoneOn_csiszarBinaryFDiv_Iic hf hf1 y
 
 end DataProcessingAndBernoulli
 
@@ -146,9 +147,9 @@ private lemma mul_meas_ge_le_integral_nonneg {Ω : Type*} [MeasurableSpace Ω]
         integral_mono ((integrable_const c).indicator hs) hg_int hle
 
 /-- **Pointwise interactive quantile Fano inequality**: if the joint divergence
-`fDiv f (μ ⊗ₘ κ) (μ.prod Q)` is strictly below
-`thresholdFDiv f (1 - δ) (quantileSuccessProb μ Q L Δ)`, then the prior-predictive tail probability
-`(μ ⊗ₘ κ).real {p | Δ ≤ L p}` strictly exceeds `δ`. -/
+`csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)` is strictly below
+`csiszarThresholdFDiv f (1 - δ) (quantileSuccessProb μ Q L Δ)`, then the prior-predictive tail
+probability `(μ ⊗ₘ κ).real {p | Δ ≤ L p}` strictly exceeds `δ`. -/
 theorem interactive_quantile_fano_pointwise {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -156,8 +157,8 @@ theorem interactive_quantile_fano_pointwise {ℳ 𝒳 : Type*}
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L) (Δ : ℝ) (δ : unitInterval)
-    (hlt : fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-      thresholdFDiv f (unitInterval.symm δ) (quantileSuccessProb μ Q L Δ)) :
+    (hlt : csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+      csiszarThresholdFDiv f (unitInterval.symm δ) (quantileSuccessProb μ Q L Δ)) :
     (δ : ℝ) < (μ ⊗ₘ κ).real {p | Δ ≤ L p} := by
   classical
   let s : Set (ℳ × 𝒳) := {p | L p < Δ}
@@ -168,22 +169,23 @@ theorem interactive_quantile_fano_pointwise {ℳ 𝒳 : Type*}
     (measureReal_mono (Set.subset_univ _) (measure_ne_top (μ ⊗ₘ κ) Set.univ)).trans_eq
       probReal_univ⟩⟩
   let q₀ : unitInterval := quantileSuccessProb μ Q L Δ
-  have hdp : binaryFDiv f p₀ q₀ ≤ fDiv f (μ ⊗ₘ κ) (μ.prod Q) := by
-    rw [binaryFDiv_def, ← map_eventIndicator_eq_bernoulli (μ ⊗ₘ κ) hs]
+  have hdp : csiszarBinaryFDiv f p₀ q₀ ≤ csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) := by
+    rw [csiszarBinaryFDiv_def, ← map_eventIndicator_eq_bernoulli (μ ⊗ₘ κ) hs]
     have hmapQ : (μ.prod Q).map S = bernoulliMeasure true false q₀ := by
       rw [map_eventIndicator_eq_bernoulli (μ.prod Q) hs]
       congr 1
       ext
       simp [q₀, s]
     rw [← hmapQ]
-    exact fDiv_map_le hf hf1 (μ ⊗ₘ κ) (μ.prod Q) hS
-  have hpos : 0 < thresholdFDiv f (unitInterval.symm δ) q₀ := bot_le.trans_lt hlt
+    exact csiszarFDiv_map_le hf hf1 (μ ⊗ₘ κ) (μ.prod Q) hS
+  have hpos : 0 < csiszarThresholdFDiv f (unitInterval.symm δ) q₀ := bot_le.trans_lt hlt
   have hqδ : q₀ ≤ unitInterval.symm δ := by
     by_contra hnot
-    rw [thresholdFDiv_of_gt f (lt_of_not_ge hnot)] at hpos
+    rw [csiszarThresholdFDiv_of_gt f (lt_of_not_ge hnot)] at hpos
     exact lt_irrefl 0 hpos
-  have hlt_bin : binaryFDiv f p₀ q₀ < binaryFDiv f (unitInterval.symm δ) q₀ := by
-    rw [thresholdFDiv_of_le f hqδ] at hlt
+  have hlt_bin :
+      csiszarBinaryFDiv f p₀ q₀ < csiszarBinaryFDiv f (unitInterval.symm δ) q₀ := by
+    rw [csiszarThresholdFDiv_of_le f hqδ] at hlt
     exact hdp.trans_lt hlt
   have hp₀_lt : p₀ < unitInterval.symm δ := by
     by_contra hnot
@@ -198,28 +200,29 @@ theorem interactive_quantile_fano_pointwise {ℳ 𝒳 : Type*}
   have hlt_real : (p₀ : ℝ) < (unitInterval.symm δ : ℝ) := hp₀_lt
   linarith
 
-/-- **Pointwise interactive quantile Fano inequality (kernel-integral form)**: under
-`CountableOrCountablyGenerated ℳ 𝒳`, if
-`(∫⁻ m, fDiv f (κ m) Q ∂μ) < thresholdFDiv f (1 - δ) (quantileSuccessProb μ Q L Δ)`, then
+/-- **Pointwise interactive quantile Fano inequality (kernel-integral form)**: on arbitrary
+measurable spaces, if
+`(∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+  csiszarThresholdFDiv f (1 - δ) (quantileSuccessProb μ Q L Δ)`, then
 `(δ : ℝ) < (μ ⊗ₘ κ).real {p | Δ ≤ L p}`. -/
 theorem interactive_quantile_fano_kernel_pointwise {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L) (Δ : ℝ) (δ : unitInterval)
-    (hlt : (∫⁻ m, fDiv f (κ m) Q ∂μ) <
-      thresholdFDiv f (unitInterval.symm δ) (quantileSuccessProb μ Q L Δ)) :
-    (δ : ℝ) < (μ ⊗ₘ κ).real {p | Δ ≤ L p} := by
-  rw [← fDiv_compProd_prod_const hf hf1 μ κ Q] at hlt
-  exact interactive_quantile_fano_pointwise hf hf1 μ κ Q L hL Δ δ hlt
+    (hlt : (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+      csiszarThresholdFDiv f (unitInterval.symm δ) (quantileSuccessProb μ Q L Δ)) :
+    (δ : ℝ) < (μ ⊗ₘ κ).real {p | Δ ≤ L p} :=
+  interactive_quantile_fano_pointwise hf hf1 μ κ Q L hL Δ δ
+    (lt_of_le_of_lt (csiszarFDiv_compProd_prod_le hf hf1 μ κ Q) hlt)
 
 /-- **Interactive quantile Fano inequality**: the prior-predictive tail probability
 `(μ ⊗ₘ κ).real {p | Δ ≤ L p}` bounds from above the supremum of all `δ ∈ [0, 1]` for which
 some reference probability measure `Q` satisfies
-`fDiv f (μ ⊗ₘ κ) (μ.prod Q) < thresholdFDiv f (1 - δ) (quantileSuccessProb μ Q L Δ)`. -/
+`csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) < csiszarThresholdFDiv f (1 - δ) (quantileSuccessProb ...)`.
+-/
 theorem interactive_quantile_fano {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -228,13 +231,14 @@ theorem interactive_quantile_fano {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L) (Δ : ℝ) :
     sSup {d : ℝ | ∃ hd : d ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-            thresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)} ≤
+          csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+            csiszarThresholdFDiv f (unitInterval.symm ⟨d, hd⟩)
+              (quantileSuccessProb μ Q L Δ)} ≤
       (μ ⊗ₘ κ).real {p | Δ ≤ L p} := by
   set S : Set ℝ := {d : ℝ | ∃ hd : d ∈ Set.Icc (0 : ℝ) 1,
     ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-      fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-        thresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)}
+      csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+        csiszarThresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)}
   rcases S.eq_empty_or_nonempty with hS | hSne
   · rw [hS, Real.sSup_empty]
     exact measureReal_nonneg
@@ -242,27 +246,27 @@ theorem interactive_quantile_fano {ℳ 𝒳 : Type*}
     rintro d ⟨hd, Q, _, hlt⟩
     exact (interactive_quantile_fano_pointwise hf hf1 μ κ Q L hL Δ ⟨d, hd⟩ hlt).le
 
-/-- **Interactive quantile Fano inequality (kernel-integral form)**: under
-`CountableOrCountablyGenerated ℳ 𝒳`, the prior-predictive tail probability
-`(μ ⊗ₘ κ).real {p | Δ ≤ L p}` bounds from above the supremum of all `δ ∈ [0, 1]` for which
-some reference probability measure `Q` satisfies
-`(∫⁻ m, fDiv f (κ m) Q ∂μ) < thresholdFDiv f (1 - δ) (quantileSuccessProb μ Q L Δ)`. -/
+/-- **Interactive quantile Fano inequality (kernel-integral form)**: on arbitrary measurable
+spaces, the prior-predictive tail probability `(μ ⊗ₘ κ).real {p | Δ ≤ L p}` bounds from above
+the supremum of all `δ ∈ [0, 1]` for which some reference probability measure `Q` satisfies
+`(∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+  csiszarThresholdFDiv f (1 - δ) (quantileSuccessProb μ Q L Δ)`. -/
 theorem interactive_quantile_fano_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L) (Δ : ℝ) :
     sSup {d : ℝ | ∃ hd : d ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          (∫⁻ m, fDiv f (κ m) Q ∂μ) <
-            thresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)} ≤
+          (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+            csiszarThresholdFDiv f (unitInterval.symm ⟨d, hd⟩)
+              (quantileSuccessProb μ Q L Δ)} ≤
       (μ ⊗ₘ κ).real {p | Δ ≤ L p} := by
   set S : Set ℝ := {d : ℝ | ∃ hd : d ∈ Set.Icc (0 : ℝ) 1,
     ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-      (∫⁻ m, fDiv f (κ m) Q ∂μ) <
-        thresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)}
+      (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+        csiszarThresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)}
   rcases S.eq_empty_or_nonempty with hS | hSne
   · rw [hS, Real.sSup_empty]
     exact measureReal_nonneg
@@ -282,8 +286,9 @@ theorem expected_risk_lower_of_interactive_quantile_fano {ℳ 𝒳 : Type*}
     (hL_int : Integrable L (μ ⊗ₘ κ)) {Δ : ℝ} (hΔ : 0 ≤ Δ) :
     Δ * sSup {d : ℝ | ∃ hd : d ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-            thresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)} ≤
+          csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+            csiszarThresholdFDiv f (unitInterval.symm ⟨d, hd⟩)
+              (quantileSuccessProb μ Q L Δ)} ≤
       ∫ p, L p ∂(μ ⊗ₘ κ) := by
   calc Δ * sSup _
       ≤ Δ * (μ ⊗ₘ κ).real {p | Δ ≤ L p} :=
@@ -291,13 +296,11 @@ theorem expected_risk_lower_of_interactive_quantile_fano {ℳ 𝒳 : Type*}
     _ ≤ ∫ p, L p ∂(μ ⊗ₘ κ) :=
         mul_meas_ge_le_integral_nonneg (μ ⊗ₘ κ) hL hL_nn hL_int Δ
 
-/-- **From tail to expectation (kernel-integral form)**: under
-`CountableOrCountablyGenerated ℳ 𝒳`, for any nonnegative integrable loss `L : ℳ × 𝒳 → ℝ` and
-`Δ ≥ 0`, Markov's inequality and `interactive_quantile_fano_kernel` yield an expected-risk lower
-bound. -/
+/-- **From tail to expectation (kernel-integral form)**: on arbitrary measurable spaces, for any
+nonnegative integrable loss `L : ℳ × 𝒳 → ℝ` and `Δ ≥ 0`, Markov's inequality and
+`interactive_quantile_fano_kernel` yield an expected-risk lower bound. -/
 theorem expected_risk_lower_of_interactive_quantile_fano_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
@@ -305,8 +308,9 @@ theorem expected_risk_lower_of_interactive_quantile_fano_kernel {ℳ 𝒳 : Type
     (hL_int : Integrable L (μ ⊗ₘ κ)) {Δ : ℝ} (hΔ : 0 ≤ Δ) :
     Δ * sSup {d : ℝ | ∃ hd : d ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          (∫⁻ m, fDiv f (κ m) Q ∂μ) <
-            thresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)} ≤
+          (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+            csiszarThresholdFDiv f (unitInterval.symm ⟨d, hd⟩)
+              (quantileSuccessProb μ Q L Δ)} ≤
       ∫ p, L p ∂(μ ⊗ₘ κ) := by
   calc Δ * sSup _
       ≤ Δ * (μ ⊗ₘ κ).real {p | Δ ≤ L p} :=

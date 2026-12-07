@@ -18,46 +18,42 @@ import Mathlib.InformationTheory.KullbackLeibler.KLFun
 /-!
 # Regularised KL Divergence and Closed-Form Inverse-Prior Teacher Update
 
-Formalizes Section 4 (`\label{rem}`) of Kittler, Atito, and Awais (`arXiv:2605.11870v1`),
-establishing the cluster prior distribution and its Shannon entropy upper bound (`\label{it11}`),
-the entropy-regularised and simplex-penalised Kullback-Leibler objectives (`\label{rem1}`,
-`\label{rem11}`), equivalence of student optimization to cross-entropy minimization
-(`\label{rem21}`), exact partial derivatives and stationarity conditions (`\label{it6}`,
-`\label{it70}`), and the closed-form inverse-prior teacher assignment update (`\label{it73}`,
-`\label{it9a}`, `\label{it9b}`).
+Formalizes Section 4 of Kittler, Atito, and Awais (`arXiv:2605.11870v1`),
+establishing the cluster prior distribution and its Shannon entropy upper bound (Eq. (8)),
+the entropy-regularised and simplex-penalised Kullback-Leibler objectives (Eqs. (9)–(10)),
+equivalence of student optimization to cross-entropy minimization (Eq. (11)),
+exact partial derivatives and stationarity conditions (Eqs. (12)–(13)), and the closed-form
+inverse-prior teacher assignment update (Eqs. (14)–(16)).
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.11870».clusterPrior`: empirical cluster prior
-  $Q(y) = \frac{1}{N} \sum_{j=1}^N Q(y \mid z_j)$ (`\label{it11}`).
-- `Papers.«arxiv-2605.11870».clusterPriorEntropy`: Shannon entropy of `clusterPrior`, bounded by
+- `Papers.arxiv_2605_11870.clusterPrior`: empirical cluster prior
+  $Q(y) = \frac{1}{N} \sum_{j=1}^N Q(y \mid z_j)$ (Eq. (8)).
+- `Papers.arxiv_2605_11870.clusterPriorEntropy`: Shannon entropy of `clusterPrior`, bounded by
   $\log K$ with equality if and only if $Q(y) = 1/K$ for all $y$.
-- `Papers.«arxiv-2605.11870».regularisedKLUnconstrained` and
-  `Papers.«arxiv-2605.11870».regularisedKL`: entropy-regularised KL objectives (`\label{rem1}`,
-  `\label{rem11}`).
-- `Papers.«arxiv-2605.11870».studentCrossEntropy`: student cross-entropy objective
-  (`\label{rem21}`).
-- `Papers.«arxiv-2605.11870».hasDerivAt_regularisedKL_entry` and
-  `Papers.«arxiv-2605.11870».normalized_inversePrior_of_proportional`: exact coordinate derivative
-  of `\label{rem11}` and normalized inverse-prior stationarity solution (`\label{it70}`,
-  `\label{it73}`).
-- `Papers.«arxiv-2605.11870».teacherRawPosterior` and
-  `Papers.«arxiv-2605.11870».teacherNormPosterior`: raw and simplex-normalized inverse-prior
-  teacher updates (`\label{it9a}`, `\label{it9b}`).
+- `Papers.arxiv_2605_11870.regularisedKLUnconstrained` and
+  `Papers.arxiv_2605_11870.regularisedKL`: entropy-regularised KL objectives (Eqs. (9)–(10)).
+- `Papers.arxiv_2605_11870.studentCrossEntropy`: student cross-entropy objective (Eq. (11)).
+- `Papers.arxiv_2605_11870.hasDerivAt_regularisedKL_entry` and
+  `Papers.arxiv_2605_11870.normalized_inversePrior_of_proportional`: exact coordinate derivative
+  of Eq. (10) and normalized inverse-prior stationarity solution (Eqs. (13)–(14)).
+- `Papers.arxiv_2605_11870.teacherRawPosterior` and
+  `Papers.arxiv_2605_11870.teacherNormPosterior`: raw and simplex-normalized inverse-prior
+  teacher updates (Eqs. (15)–(16)).
 
 ## Source correspondence
 
-- `sec/regularisedEM.tex:10-16` (`\label{it11}`): `clusterPrior`, `clusterPriorEntropy`,
+- `sec/regularisedEM.tex:10-16` (Eq. (8)): `clusterPrior`, `clusterPriorEntropy`,
   `clusterPriorEntropy_le_log_card`, `clusterPriorEntropy_eq_log_card_iff`
-- `sec/regularisedEM.tex:19-26` (`\label{rem1}`): `regularisedKLUnconstrained`,
+- `sec/regularisedEM.tex:19-26` (Eq. (9)): `regularisedKLUnconstrained`,
   `regularisedKLUnconstrained_eq_datasetKLDiv_sub_entropy`
-- `sec/regularisedEM.tex:29-36` (`\label{rem11}`): `regularisedKL`
-- `sec/regularisedEM.tex:40-43` (`\label{rem21}`): `studentCrossEntropy`,
+- `sec/regularisedEM.tex:29-36` (Eq. (10)): `regularisedKL`
+- `sec/regularisedEM.tex:40-43` (Eq. (11)): `studentCrossEntropy`,
   `regularisedKL_sub_studentCrossEntropy_eq`
-- `sec/regularisedEM.tex:54-80` (`\label{it6}`, `\label{it70}`, `\label{it73}`):
+- `sec/regularisedEM.tex:54-80` (Eqs. (12)–(14)):
   `hasDerivAt_regularisedKL_entry`, `stationary_regularisedKL_iff`,
   `normalized_inversePrior_of_proportional`
-- `sec/regularisedEM.tex:94-105` (`\label{it9a}`, `\label{it9b}`): `teacherRawPosterior`,
+- `sec/regularisedEM.tex:94-105` (Eqs. (15)–(16)): `teacherRawPosterior`,
   `teacherNormPosterior`, `mean_teacherRawPosterior_eq_one`,
   `teacherNormPosterior_eq_self_of_uniform_prior`
 
@@ -66,7 +62,7 @@ the entropy-regularised and simplex-penalised Kullback-Leibler objectives (`\lab
 Equation (12) (`sec/regularisedEM.tex:56-58`) omits the additive constant $\log N$ from
 $\frac{\partial}{\partial Q(y \mid z_m)}\sum_{y'} S_{y'}\log S_{y'}$ and writes the dataset-averaged
 sum $\sum_{y'=1}^K \frac{1}{N}\sum_{j=1}^N Q(y' \mid z_j)$ in place of the point simplex sum
-$\sum_{y'=1}^K Q(y' \mid z_m) - 1$. Both expressions depend only on $m$ and $N$ (not on $y$) and
+$\sum_{y'=1}^K Q(y' \mid z_m)$. Both expressions depend only on $m$ and $N$ (not on $y$) and
 therefore yield the exact same normalized inverse-prior assignment in Eq. (14). See
 `README.md#formalization-notes` and `Papers/arxiv_2605_11870/Errata.lean`.
 -/
@@ -487,8 +483,8 @@ theorem stationary_regularisedKL_iff [Nonempty ι] {Q P : ι → κ → ℝ} (m 
   rw [hlhs_exp, Real.exp_zero, div_eq_one_iff_eq hrhs_pos.ne']
 
 /-- Closed-form inverse-prior teacher assignment: whenever `Q m y * prior y = C * P m y` for some
-cluster-independent scalar `C > 0` and `∑ y, Q m y = 1`, normalizing across clusters yields
-`Q m y = (P m y / prior y) / ∑ y', (P m y' / prior y')`. -/
+cluster-independent scalar `C` (necessarily positive) and `∑ y, Q m y = 1`, normalizing across
+clusters yields `Q m y = (P m y / prior y) / ∑ y', (P m y' / prior y')`. -/
 theorem normalized_inversePrior_of_proportional [Nonempty κ] {q p prior : κ → ℝ} {C : ℝ}
     (hprior : ∀ y, 0 < prior y) (hp : ∀ y, 0 < p y)
     (hq_sum : ∑ y : κ, q y = 1) (hprop : ∀ y : κ, q y * prior y = C * p y) (y : κ) :
@@ -513,7 +509,7 @@ theorem normalized_inversePrior_of_proportional [Nonempty κ] {q p prior : κ �
         ((C * ∑ x, p x / prior x) * p y) / prior y := by ring
     _ = p y / prior y := by rw [hC_sum, one_mul]
 
-/-- Raw inverse-prior teacher assignment `P(y | z_i) / Q(y)` (`\label{it9b}`). -/
+/-- Raw inverse-prior teacher assignment `P(y | z_i) / Q(y)` (Eq. (16)). -/
 noncomputable def teacherRawPosterior (P : ι → κ → ℝ) (i : ι) (y : κ) : ℝ :=
   P i y / clusterPrior P y
 

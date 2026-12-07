@@ -44,7 +44,7 @@ A.3.3 (Relaxation to Multiple Spurious Correlations) (`appendix/sec_a.tex`) of F
   Gaussian initialization `(gaussianReal 0 1).prod ((gaussianReal 0 1).prod (gaussianReal 0 1))`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped BigOperators Gradient InnerProductSpace Matrix NNReal RealInnerProductSpace Topology
@@ -56,23 +56,44 @@ namespace Papers.arxiv_2606_02830
 section ToyModel
 
 /-- 2D feature vector `x = [βc * y, βs * a]` in `EuclideanSpace ℝ (Fin 2)` (Section A.3.2). -/
-noncomputable def toyFeature (βc βs y a : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def toyFeature (βc βs y a : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![βc * y, βs * a]
 
+/-- Unfolding lemma for `toyFeature`. -/
+lemma toyFeature_def (βc βs y a : ℝ) :
+    toyFeature βc βs y a = WithLp.toLp 2 ![βc * y, βs * a] := by rfl
+
 /-- Linear logit `ŷ = w_c * (βc * y) + w_s * (βs * a)` on `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def toyLinearLogit (w : EuclideanSpace ℝ (Fin 2)) (βc βs y a : ℝ) : ℝ :=
+@[expose] noncomputable def toyLinearLogit (w : EuclideanSpace ℝ (Fin 2)) (βc βs y a : ℝ) : ℝ :=
   ⟪toyFeature βc βs y a, w⟫_ℝ
 
+/-- Unfolding lemma for `toyLinearLogit`. -/
+lemma toyLinearLogit_def (w : EuclideanSpace ℝ (Fin 2)) (βc βs y a : ℝ) :
+    toyLinearLogit w βc βs y a = ⟪toyFeature βc βs y a, w⟫_ℝ := by rfl
+
 /-- Core linear subnetwork `h_c(x^c; w_c) = w_c * x^c`. -/
-def toyCoreLogit (xc wc : ℝ) : ℝ := wc * xc
+@[expose] def toyCoreLogit (xc wc : ℝ) : ℝ := wc * xc
+
+/-- Unfolding lemma for `toyCoreLogit`. -/
+lemma toyCoreLogit_def (xc wc : ℝ) : toyCoreLogit xc wc = wc * xc := by rfl
 
 /-- Spurious linear subnetwork `h_s(x^s; w_s) = w_s * x^s`. -/
-def toySpurLogit (xs ws : ℝ) : ℝ := ws * xs
+@[expose] def toySpurLogit (xs ws : ℝ) : ℝ := ws * xs
+
+/-- Unfolding lemma for `toySpurLogit`. -/
+lemma toySpurLogit_def (xs ws : ℝ) : toySpurLogit xs ws = ws * xs := by rfl
 
 /-- Decomposed 2D linear model over `WithLp 2 (ℝ × ℝ)` for dataset `(y, a)`. -/
-def toyDecomposedLogit {n : ℕ} (βc βs : ℝ) (y a : Fin n → ℝ) (j : Fin n)
+@[expose] def toyDecomposedLogit {n : ℕ} (βc βs : ℝ) (y a : Fin n → ℝ) (j : Fin n)
     (w : WithLp 2 (ℝ × ℝ)) : ℝ :=
   decomposedLogit (fun i ↦ βc * y i) (fun i ↦ βs * a i) toyCoreLogit toySpurLogit j w
+
+/-- Unfolding lemma for `toyDecomposedLogit`. -/
+lemma toyDecomposedLogit_def {n : ℕ} (βc βs : ℝ) (y a : Fin n → ℝ) (j : Fin n)
+    (w : WithLp 2 (ℝ × ℝ)) :
+    toyDecomposedLogit βc βs y a j w =
+      decomposedLogit (fun i ↦ βc * y i) (fun i ↦ βs * a i) toyCoreLogit toySpurLogit j w := by
+  rfl
 
 /-- Equivalence between `toyLinearLogit` on `EuclideanSpace ℝ (Fin 2)` and `toyDecomposedLogit`
 on `WithLp 2 (ℝ × ℝ)`. -/
@@ -243,7 +264,8 @@ def IsMultiSpuriousDataset (n M : ℕ) (y : Fin n → ℝ) (a : Fin n → Fin M 
 lemma isMultiSpuriousDataset_def (n M : ℕ) (y : Fin n → ℝ) (a : Fin n → Fin M → ℝ)
     (α : Fin M → ℝ) :
     IsMultiSpuriousDataset n M y a α =
-      (0 < n ∧ IsBinarySign y ∧ ∀ m : Fin M, IsSpuriousDataset n y (fun i ↦ a i m) (α m)) := rfl
+      (0 < n ∧ IsBinarySign y ∧ ∀ m : Fin M, IsSpuriousDataset n y (fun i ↦ a i m) (α m)) := by
+  rfl
 
 /-- Multi-spurious homogeneous rank-1 spiked NTK decomposition (Section A.3.3 Assumption):
 `K_c(j, i) = βc * y_j * y_i` and `K_{s,m}(j, i) = βs m * a_{j,m} * a_{i,m}` with `βc, βs m > 0`. -/
@@ -259,7 +281,7 @@ lemma isMultiHomoSpikedKernel_def {n M : ℕ} (Kc : Fin n → Fin n → ℝ)
     (βs : Fin M → ℝ) :
     IsMultiHomoSpikedKernel Kc Ks y a βc βs =
       (0 < βc ∧ (∀ m, 0 < βs m) ∧ (∀ j i, Kc j i = βc * y j * y i) ∧
-        (∀ m j i, Ks m j i = βs m * a j m * a i m)) := rfl
+        (∀ m j i, Ks m j i = βs m * a j m * a i m)) := by rfl
 
 /-- Under gradient flow of `multiDecomposedLogit` over `WithLp 2 (E × PiLp 2 F)`, the core
 subnetwork and each `m`-th spurious subnetwork obey separate NTK ODEs driven by total-logit loss
@@ -462,14 +484,36 @@ theorem hasDerivAt_expected_multi_sublogits {Ω : Type*} [MeasurableSpace Ω] (P
   exact ⟨hdc, hds, hdtot⟩
 
 /-- Aligned spurious indices `M_align(j) = {m | y_j * a_{j,m} = 1}` (Section A.3.3). -/
-noncomputable def alignedSpuriousSet {n M : ℕ} (y : Fin n → ℝ) (a : Fin n → Fin M → ℝ)
-    (j : Fin n) : Finset (Fin M) :=
+@[expose] noncomputable def alignedSpuriousSet {n M : ℕ} (y : Fin n → ℝ)
+    (a : Fin n → Fin M → ℝ) (j : Fin n) : Finset (Fin M) :=
   Finset.univ.filter fun m ↦ y j * a j m = 1
 
+/-- Unfolding lemma for `alignedSpuriousSet`. -/
+lemma alignedSpuriousSet_def {n M : ℕ} (y : Fin n → ℝ) (a : Fin n → Fin M → ℝ) (j : Fin n) :
+    alignedSpuriousSet y a j = Finset.univ.filter fun m ↦ y j * a j m = 1 := by rfl
+
+/-- Membership characterization for `alignedSpuriousSet`. -/
+@[simp, grind =]
+lemma mem_alignedSpuriousSet_iff {n M : ℕ} (y : Fin n → ℝ) (a : Fin n → Fin M → ℝ)
+    (j : Fin n) (m : Fin M) :
+    m ∈ alignedSpuriousSet y a j ↔ y j * a j m = 1 := by
+  simp [alignedSpuriousSet_def]
+
 /-- Conflicting spurious indices `M_conflict(j) = {m | y_j * a_{j,m} = -1}` (Section A.3.3). -/
-noncomputable def conflictingSpuriousSet {n M : ℕ} (y : Fin n → ℝ) (a : Fin n → Fin M → ℝ)
-    (j : Fin n) : Finset (Fin M) :=
+@[expose] noncomputable def conflictingSpuriousSet {n M : ℕ} (y : Fin n → ℝ)
+    (a : Fin n → Fin M → ℝ) (j : Fin n) : Finset (Fin M) :=
   Finset.univ.filter fun m ↦ y j * a j m = -1
+
+/-- Unfolding lemma for `conflictingSpuriousSet`. -/
+lemma conflictingSpuriousSet_def {n M : ℕ} (y : Fin n → ℝ) (a : Fin n → Fin M → ℝ) (j : Fin n) :
+    conflictingSpuriousSet y a j = Finset.univ.filter fun m ↦ y j * a j m = -1 := by rfl
+
+/-- Membership characterization for `conflictingSpuriousSet`. -/
+@[simp, grind =]
+lemma mem_conflictingSpuriousSet_iff {n M : ℕ} (y : Fin n → ℝ) (a : Fin n → Fin M → ℝ)
+    (j : Fin n) (m : Fin M) :
+    m ∈ conflictingSpuriousSet y a j ↔ y j * a j m = -1 := by
+  simp [conflictingSpuriousSet_def]
 
 lemma alignedSpuriousSet_disjoint {n M : ℕ} (y : Fin n → ℝ) (a : Fin n → Fin M → ℝ)
     (j : Fin n) : Disjoint (alignedSpuriousSet y a j) (conflictingSpuriousSet y a j) := by
@@ -578,7 +622,11 @@ theorem hasDerivAt_expected_multi_marginLoss {Ω : Type*} [MeasurableSpace Ω] (
       (-(1 / 2) * (βc / 2 + ∑ m ∈ alignedSpuriousSet y a j, βs m * (2 * α m - 1) / 2 -
         ∑ m ∈ conflictingSpuriousSet y a j, βs m * (2 * α m - 1) / 2)) 0 := by
   let h : Fin n → Ω → ℝ → ℝ := fun i ω s ↦ hc i ω s + ∑ m : Fin M, hs m i ω s
-  have hm0 : expectedMargin P h y j 0 = 0 := expectedMargin_zero_eq_zero P h y j (hsym j)
+  have hm0 : expectedMargin P h y j 0 = 0 :=
+    expectedMargin_zero_eq_zero P h y j (hsym j) ((h_intc j).add (by
+      induction (Finset.univ : Finset (Fin M)) using Finset.induction_on with
+      | empty => simp only [Finset.sum_empty]; exact integrable_zero _ _ P
+      | @insert m s hm ih => simp only [Finset.sum_insert hm]; exact (h_ints m j).add ih))
   have hmd := hasDerivAt_expected_multi_margin P hc hs Kc Ks y a α βs hr hdata hkern hsym
     h_measc h_meass h_intc h_ints h_odec h_odes j
   have hloss : HasDerivAt marginLoss (-(1 / 2)) (expectedMargin P h y j 0) := by
@@ -640,7 +688,11 @@ theorem exists_time_multi_loss_increase_of_bias {Ω : Type*} [MeasurableSpace Ω
       Real.log 2 <
         marginLoss (expectedMargin P (fun i ω s ↦ hc i ω s + ∑ m : Fin M, hs m i ω s) y j t) := by
   let h : Fin n → Ω → ℝ → ℝ := fun i ω s ↦ hc i ω s + ∑ m : Fin M, hs m i ω s
-  have hm0 : expectedMargin P h y j 0 = 0 := expectedMargin_zero_eq_zero P h y j (hsym j)
+  have hm0 : expectedMargin P h y j 0 = 0 :=
+    expectedMargin_zero_eq_zero P h y j (hsym j) ((h_intc j).add (by
+      induction (Finset.univ : Finset (Fin M)) using Finset.induction_on with
+      | empty => simp only [Finset.sum_empty]; exact integrable_zero _ _ P
+      | @insert m s hm ih => simp only [Finset.sum_insert hm]; exact (h_ints m j).add ih))
   have hmd := hasDerivAt_expected_multi_margin P hc hs Kc Ks y a α βs hr hdata hkern hsym
     h_measc h_meass h_intc h_ints h_odec h_odes j
   have hd_neg := (multi_simplicity_bias_iff y a α βs βc j).mpr hbias

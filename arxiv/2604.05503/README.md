@@ -1,5 +1,7 @@
 # Exact Solution of Three-Point Functions in Critical Loop Models (`arXiv:2604.05503v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the exact three-point structure constant formula, combinatorial map classification, lattice transfer-matrix framework, four-point conformal bootstrap structure, and $\mathrm{CLE}_\kappa$ / Liouville quantum gravity (LQG) conformal welding equations from:
 
 > Morris Ang, Gefei Cai, Jesper Lykke Jacobsen, Rongvoram Nivesvivat, Paul Roux, Xin Sun, and Baojun Wu,

@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Authors: Jinglong Zhao
 Title: "Optimal Control Variates for Survey Sampling and Causal Inference"
-Source: arXiv:2608.15333 (v1), https://arxiv.org/abs/2608.15333v1
+Source: arXiv:2608.15333 (v2), https://arxiv.org/abs/2608.15333v2
 Copyright: Copyright (c) 2026 Jinglong Zhao. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/
@@ -26,7 +26,7 @@ public import PaperLib.Statistics.Whitening.PCAOptimality
 
 This module formalizes the matrix-analytic definitions and preliminary lemmas from the
 e-companion of Jinglong Zhao, *"Optimal Control Variates for Survey Sampling and Causal
-Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
+Inference"* (`arXiv:2608.15333v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,23 +54,23 @@ Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section EC.2 (`\label{sec:AdditionalDefn}`, lines 2123–2167 of `main.tex`):
+- Section EC.2 (`main.tex:2123–2167`):
   `psdSqrt`, `psdPinv`, `psdInvSqrt`, `psdRangeProj`, and their spectral and algebraic identities.
-- Lemma EC.3 (`\label{lem:RayleighQuotient}`, line 2213 of `main.tex`):
+- Lemma EC.3 (`main.tex:2213`):
   `rayleighQuotient_le_sortedEigenvalue_zero`,
   `rayleighQuotient_le_sortedEigenvalue_zero_of_norm_eq_one`,
   `rayleighQuotient_sortedEigenvector_zero`.
-- Lemma EC.4 (`\label{lem:FanPrinciple}`, line 2227 of `main.tex`):
+- Lemma EC.4 (`main.tex:2227`):
   `fanPrinciple_trace_le`, `fanPrinciple_trace_eq`,
   `trace_psdPinv_quadratic_le_sum_sortedEigenvalue`.
-- Lemma EC.6 (`\label{lem:ColumnSpace}`, line 2716 of `main.tex`) and
-  Lemma EC.9 (`\label{lem:ColumnSpaceCI}`, line 4771 of `main.tex`):
+- Lemma EC.6 (`main.tex:2716`) and
+  Lemma EC.9 (`main.tex:4771`):
   `sortedEigenvector_mem_range_of_pos`, `psdRangeProj_mulVec_sortedEigenvector_of_pos`,
   `dotProduct_psdInvSqrt_sortedEigenvector_self_of_pos`,
   `dotProduct_psdInvSqrt_sortedEigenvector_of_ne_of_pos`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix MatrixOrder
 
@@ -88,7 +88,7 @@ noncomputable def psdSqrt (E : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Matrix.covSqrt E
 
 /-- Definitional unfolding of `psdSqrt`. -/
-theorem psdSqrt_def (E : Matrix ι ι ℝ) : psdSqrt E = Matrix.covSqrt E :=
+theorem psdSqrt_def (E : Matrix ι ι ℝ) : psdSqrt E = Matrix.covSqrt E := by
   rfl
 
 /-- The Moore–Penrose pseudoinverse $E^{-1}$ of a real square matrix $E$. -/
@@ -96,7 +96,7 @@ noncomputable def psdPinv (E : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   E.pinv
 
 /-- Definitional unfolding of `psdPinv`. -/
-theorem psdPinv_def (E : Matrix ι ι ℝ) : psdPinv E = E.pinv :=
+theorem psdPinv_def (E : Matrix ι ι ℝ) : psdPinv E = E.pinv := by
   rfl
 
 /-- The Moore–Penrose pseudoinverse square root $E^{-1/2} = (E^{1/2})^+$ of a real square
@@ -105,12 +105,12 @@ noncomputable def psdInvSqrt (E : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   (Matrix.covSqrt E).pinv
 
 /-- Definitional unfolding of `psdInvSqrt`. -/
-theorem psdInvSqrt_def (E : Matrix ι ι ℝ) : psdInvSqrt E = (Matrix.covSqrt E).pinv :=
+theorem psdInvSqrt_def (E : Matrix ι ι ℝ) : psdInvSqrt E = (Matrix.covSqrt E).pinv := by
   rfl
 
 /-- `psdInvSqrt E` is the Moore–Penrose pseudoinverse of `psdSqrt E`. -/
 theorem psdInvSqrt_eq_psdPinv_psdSqrt (E : Matrix ι ι ℝ) :
-    psdInvSqrt E = psdPinv (psdSqrt E) :=
+    psdInvSqrt E = psdPinv (psdSqrt E) := by
   rfl
 
 /-- The range projection matrix $P_E = E^{-1/2} E E^{-1/2}$ of a real square matrix $E$. -/
@@ -119,16 +119,16 @@ noncomputable def psdRangeProj (E : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
 
 /-- Definitional unfolding of `psdRangeProj`. -/
 theorem psdRangeProj_def (E : Matrix ι ι ℝ) :
-    psdRangeProj E = psdInvSqrt E * E * psdInvSqrt E :=
+    psdRangeProj E = psdInvSqrt E * E * psdInvSqrt E := by
   rfl
 
 /-- The matrix square root `psdSqrt E` is always positive semidefinite. -/
-theorem posSemidef_psdSqrt (E : Matrix ι ι ℝ) : (psdSqrt E).PosSemidef :=
-  Matrix.posSemidef_covSqrt E
+theorem posSemidef_psdSqrt (E : Matrix ι ι ℝ) : (psdSqrt E).PosSemidef := by
+  exact Matrix.posSemidef_covSqrt E
 
 /-- The matrix square root `psdSqrt E` is always symmetric. -/
-theorem isSymm_psdSqrt (E : Matrix ι ι ℝ) : (psdSqrt E).IsSymm :=
-  Matrix.isSymm_covSqrt E
+theorem isSymm_psdSqrt (E : Matrix ι ι ℝ) : (psdSqrt E).IsSymm := by
+  exact Matrix.isSymm_covSqrt E
 
 /-- For a symmetric real matrix `E`, its Moore–Penrose pseudoinverse `psdPinv E` is symmetric. -/
 theorem isSymm_psdPinv {E : Matrix ι ι ℝ} (hE : E.IsSymm) : (psdPinv E).IsSymm := by
@@ -144,8 +144,8 @@ private lemma isSymm_of_posSemidef {E : Matrix ι ι ℝ} (hE : E.PosSemidef) : 
     hE.isHermitian
 
 /-- The pseudoinverse square root `psdInvSqrt E` is always symmetric. -/
-theorem isSymm_psdInvSqrt (E : Matrix ι ι ℝ) : (psdInvSqrt E).IsSymm :=
-  isSymm_psdPinv (isSymm_psdSqrt E)
+theorem isSymm_psdInvSqrt (E : Matrix ι ι ℝ) : (psdInvSqrt E).IsSymm := by
+  exact isSymm_psdPinv (isSymm_psdSqrt E)
 
 /-- For a symmetric real matrix `E`, the range projection `psdRangeProj E` is symmetric. -/
 theorem isSymm_psdRangeProj {E : Matrix ι ι ℝ} (hE : E.IsSymm) : (psdRangeProj E).IsSymm := by
@@ -155,20 +155,20 @@ theorem isSymm_psdRangeProj {E : Matrix ι ι ℝ} (hE : E.IsSymm) : (psdRangePr
 /-- For positive-semidefinite `E`, `psdSqrt E * psdSqrt E = E`. -/
 @[simp, grind =]
 theorem psdSqrt_mul_self {E : Matrix ι ι ℝ} (hE : E.PosSemidef) :
-    psdSqrt E * psdSqrt E = E :=
-  hE.covSqrt_mul_self
+    psdSqrt E * psdSqrt E = E := by
+  exact hE.covSqrt_mul_self
 
 /-- First Penrose identity for `psdSqrt E` and `psdInvSqrt E`. -/
 @[simp, grind =]
 theorem psdSqrt_mul_psdInvSqrt_mul_psdSqrt (E : Matrix ι ι ℝ) :
-    psdSqrt E * psdInvSqrt E * psdSqrt E = psdSqrt E :=
-  Matrix.mul_pinv_mul_self (psdSqrt E)
+    psdSqrt E * psdInvSqrt E * psdSqrt E = psdSqrt E := by
+  exact Matrix.mul_pinv_mul_self (psdSqrt E)
 
 /-- Second Penrose identity for `psdSqrt E` and `psdInvSqrt E`. -/
 @[simp, grind =]
 theorem psdInvSqrt_mul_psdSqrt_mul_psdInvSqrt (E : Matrix ι ι ℝ) :
-    psdInvSqrt E * psdSqrt E * psdInvSqrt E = psdInvSqrt E :=
-  Matrix.pinv_mul_self_mul_pinv (psdSqrt E)
+    psdInvSqrt E * psdSqrt E * psdInvSqrt E = psdInvSqrt E := by
+  exact Matrix.pinv_mul_self_mul_pinv (psdSqrt E)
 
 /-- For any symmetric real matrix `E`, `E` and `psdPinv E` commute. -/
 theorem mul_psdPinv_comm {E : Matrix ι ι ℝ} (hE : E.IsSymm) :
@@ -184,8 +184,8 @@ theorem mul_psdPinv_comm {E : Matrix ι ι ℝ} (hE : E.IsSymm) :
 
 /-- `psdSqrt E` and `psdInvSqrt E` always commute. -/
 theorem psdSqrt_mul_psdInvSqrt_comm (E : Matrix ι ι ℝ) :
-    psdSqrt E * psdInvSqrt E = psdInvSqrt E * psdSqrt E :=
-  mul_psdPinv_comm (isSymm_psdSqrt E)
+    psdSqrt E * psdInvSqrt E = psdInvSqrt E * psdSqrt E := by
+  exact mul_psdPinv_comm (isSymm_psdSqrt E)
 
 /-- The pseudoinverse square root `psdInvSqrt E` is always positive semidefinite. -/
 theorem posSemidef_psdInvSqrt (E : Matrix ι ι ℝ) : (psdInvSqrt E).PosSemidef := by
@@ -340,15 +340,15 @@ theorem self_mul_psdPinv {E : Matrix ι ι ℝ} (hE : E.PosSemidef) :
 /-- For positive-definite `E`, the Moore–Penrose pseudoinverse `psdPinv E` coincides with the
 nonsingular inverse `E⁻¹`. -/
 theorem psdPinv_eq_inv_of_posDef [DecidableEq ι] {E : Matrix ι ι ℝ} (hE : E.PosDef) :
-    psdPinv E = E⁻¹ :=
-  Matrix.IsUnit.pinv_eq_inv hE.isUnit
+    psdPinv E = E⁻¹ := by
+  exact Matrix.IsUnit.pinv_eq_inv hE.isUnit
 
 /-- For positive-definite `E`, the pseudoinverse square root `psdInvSqrt E` coincides with
 `Matrix.posDefInvSqrt E = (psdSqrt E)⁻¹`. -/
 theorem psdInvSqrt_eq_posDefInvSqrt_of_posDef [DecidableEq ι] {E : Matrix ι ι ℝ}
     (hE : E.PosDef) :
-    psdInvSqrt E = Matrix.posDefInvSqrt E :=
-  Matrix.IsUnit.pinv_eq_inv hE.posDef_covSqrt.isUnit
+    psdInvSqrt E = Matrix.posDefInvSqrt E := by
+  exact Matrix.IsUnit.pinv_eq_inv hE.posDef_covSqrt.isUnit
 
 /-- For positive-definite `E`, the range projection `psdRangeProj E` is the identity matrix `1`. -/
 theorem psdRangeProj_eq_one_of_posDef [DecidableEq ι] {E : Matrix ι ι ℝ} (hE : E.PosDef) :
@@ -585,7 +585,7 @@ noncomputable def sortedEigenvalue (M : Matrix (Fin n) (Fin n) ℝ) : Fin n → 
 /-- Definitional unfolding of `sortedEigenvalue`. -/
 theorem sortedEigenvalue_def (M : Matrix (Fin n) (Fin n) ℝ) :
     sortedEigenvalue M =
-      if hM : M.IsSymm then (Matrix.IsHermitian.exists_isSortedEigenDecomp hM).choose else 0 :=
+      if hM : M.IsSymm then (Matrix.IsHermitian.exists_isSortedEigenDecomp hM).choose else 0 := by
   rfl
 
 /-- An associated orthogonal matrix of eigenvectors $U = [u_1(M), \dots, u_n(M)]$ satisfying
@@ -601,7 +601,7 @@ theorem sortedEigenmatrix_def (M : Matrix (Fin n) (Fin n) ℝ) :
     sortedEigenmatrix M =
       if hM : M.IsSymm then
         (Matrix.IsHermitian.exists_isSortedEigenDecomp hM).choose_spec.choose
-      else 1 :=
+      else 1 := by
   rfl
 
 /-- The $l$-th canonical unit eigenvector $u_l(M)$ (the $l$-th column of `sortedEigenmatrix M`). -/
@@ -610,12 +610,12 @@ noncomputable def sortedEigenvector (M : Matrix (Fin n) (Fin n) ℝ) (l : Fin n)
 
 /-- Definitional unfolding of `sortedEigenvector`. -/
 theorem sortedEigenvector_def (M : Matrix (Fin n) (Fin n) ℝ) (l : Fin n) :
-    sortedEigenvector M l = fun i ↦ sortedEigenmatrix M i l :=
+    sortedEigenvector M l = fun i ↦ sortedEigenmatrix M i l := by
   rfl
 
 @[simp, grind =]
 theorem sortedEigenvector_apply (M : Matrix (Fin n) (Fin n) ℝ) (l i : Fin n) :
-    sortedEigenvector M l i = sortedEigenmatrix M i l :=
+    sortedEigenvector M l i = sortedEigenmatrix M i l := by
   rfl
 
 /-- For any symmetric matrix `M : Matrix (Fin n) (Fin n) ℝ`, `(sortedEigenvalue M,
@@ -639,21 +639,21 @@ theorem sortedEigenvalue_eq_of_isSortedEigenDecomp {M U : Matrix (Fin n) (Fin n)
 
 /-- The sorted eigenvalues `sortedEigenvalue M` of a symmetric matrix `M` are antitone. -/
 theorem sortedEigenvalue_antitone {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm) :
-    Antitone (sortedEigenvalue M) :=
-  (isSortedEigenDecomp_sortedEigenmatrix hM).2.1
+    Antitone (sortedEigenvalue M) := by
+  exact (isSortedEigenDecomp_sortedEigenmatrix hM).2.1
 
 /-- The eigenmatrix `sortedEigenmatrix M` of a symmetric matrix `M` belongs to the orthogonal
 group. -/
 theorem sortedEigenmatrix_mem_orthogonalGroup {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm) :
-    sortedEigenmatrix M ∈ Matrix.orthogonalGroup (Fin n) ℝ :=
-  (isSortedEigenDecomp_sortedEigenmatrix hM).1
+    sortedEigenmatrix M ∈ Matrix.orthogonalGroup (Fin n) ℝ := by
+  exact (isSortedEigenDecomp_sortedEigenmatrix hM).1
 
 /-- Spectral reconstruction `sortedEigenmatrix M * diag(sortedEigenvalue M) *
 (sortedEigenmatrix M)ᵀ = M`. -/
 theorem sortedEigenmatrix_mul_diagonal_mul_transpose {M : Matrix (Fin n) (Fin n) ℝ}
     (hM : M.IsSymm) :
-    sortedEigenmatrix M * Matrix.diagonal (sortedEigenvalue M) * (sortedEigenmatrix M)ᵀ = M :=
-  (isSortedEigenDecomp_sortedEigenmatrix hM).2.2.symm
+    sortedEigenmatrix M * Matrix.diagonal (sortedEigenvalue M) * (sortedEigenmatrix M)ᵀ = M := by
+  exact (isSortedEigenDecomp_sortedEigenmatrix hM).2.2.symm
 
 /-- Diagonalization `(sortedEigenmatrix M)ᵀ * M * sortedEigenmatrix M =
 diag(sortedEigenvalue M)`. -/
@@ -730,8 +730,8 @@ theorem dotProduct_sortedEigenvector_of_ne {M : Matrix (Fin n) (Fin n) ℝ} (hM 
 /-- Every sorted eigenvalue of a positive-semidefinite matrix `M` is nonnegative. -/
 theorem sortedEigenvalue_nonneg_of_posSemidef {M : Matrix (Fin n) (Fin n) ℝ}
     (hM : M.PosSemidef) (l : Fin n) :
-    0 ≤ sortedEigenvalue M l :=
-  eigenvalues_nonneg_of_posSemidef hM
+    0 ≤ sortedEigenvalue M l := by
+  exact eigenvalues_nonneg_of_posSemidef hM
     (isSortedEigenDecomp_sortedEigenmatrix (isSymm_of_posSemidef hM)) l
 
 /-- The trace of a symmetric matrix `M` equals the sum of its sorted eigenvalues. -/
@@ -927,31 +927,31 @@ theorem forall_le_sortedEigenvalue_of_le_one {M : Matrix (Fin 2) (Fin 2) ℝ}
 definite. -/
 theorem posDef_of_le_sortedEigenvalue_one {M : Matrix (Fin 2) (Fin 2) ℝ}
     (hM : M.IsSymm) {c : ℝ} (hcpos : 0 < c) (hc : c ≤ sortedEigenvalue M 1) :
-    M.PosDef :=
-  posDef_of_forall_le_sortedEigenvalue hM hcpos (forall_le_sortedEigenvalue_of_le_one hM hc)
+    M.PosDef := by
+  exact posDef_of_forall_le_sortedEigenvalue hM hcpos (forall_le_sortedEigenvalue_of_le_one hM hc)
 
 /-- For a `2 × 2` symmetric matrix `M` with `c ≤ sortedEigenvalue M 1`,
 `c * (v ⬝ᵥ v) ≤ v ⬝ᵥ (M *ᵥ v)` for all `v : Fin 2 → ℝ`. -/
 theorem le_dotProduct_mulVec_of_le_sortedEigenvalue_one {M : Matrix (Fin 2) (Fin 2) ℝ}
     (hM : M.IsSymm) {c : ℝ} (hc : c ≤ sortedEigenvalue M 1) (v : Fin 2 → ℝ) :
-    c * dotProduct v v ≤ dotProduct v (M.mulVec v) :=
-  le_dotProduct_mulVec_of_forall_le_sortedEigenvalue hM
+    c * dotProduct v v ≤ dotProduct v (M.mulVec v) := by
+  exact le_dotProduct_mulVec_of_forall_le_sortedEigenvalue hM
     (forall_le_sortedEigenvalue_of_le_one hM hc) v
 
 /-- For a `2 × 2` symmetric matrix `M` with `0 < c ≤ sortedEigenvalue M 1`,
 `v ⬝ᵥ (M⁻¹ *ᵥ v) ≤ c⁻¹ * (v ⬝ᵥ v)` for all `v : Fin 2 → ℝ`. -/
 theorem dotProduct_inv_mulVec_le_of_le_sortedEigenvalue_one {M : Matrix (Fin 2) (Fin 2) ℝ}
     (hM : M.IsSymm) {c : ℝ} (hcpos : 0 < c) (hc : c ≤ sortedEigenvalue M 1) (v : Fin 2 → ℝ) :
-    dotProduct v (M⁻¹.mulVec v) ≤ c⁻¹ * dotProduct v v :=
-  dotProduct_inv_mulVec_le_of_forall_le_sortedEigenvalue hM hcpos
+    dotProduct v (M⁻¹.mulVec v) ≤ c⁻¹ * dotProduct v v := by
+  exact dotProduct_inv_mulVec_le_of_forall_le_sortedEigenvalue hM hcpos
     (forall_le_sortedEigenvalue_of_le_one hM hc) v
 
 /-- For a `2 × 2` symmetric matrix `M` with `0 < c ≤ sortedEigenvalue M 1`, every entry of `M⁻¹`
 is bounded in absolute value by `c⁻¹`. -/
 theorem abs_inv_apply_le_of_le_sortedEigenvalue_one {M : Matrix (Fin 2) (Fin 2) ℝ}
     (hM : M.IsSymm) {c : ℝ} (hcpos : 0 < c) (hc : c ≤ sortedEigenvalue M 1) (i j : Fin 2) :
-    |M⁻¹ i j| ≤ c⁻¹ :=
-  abs_inv_apply_le_of_forall_le_sortedEigenvalue hM hcpos
+    |M⁻¹ i j| ≤ c⁻¹ := by
+  exact abs_inv_apply_le_of_forall_le_sortedEigenvalue hM hcpos
     (forall_le_sortedEigenvalue_of_le_one hM hc) i j
 
 end SortedEigen
@@ -1009,8 +1009,8 @@ theorem psdRangeProj_mulVec_sortedEigenvector_of_pos {S E : Matrix (Fin n) (Fin 
     (hS : S.PosSemidef) (hE : E.IsSymm) {l : Fin n}
     (hl : 0 < sortedEigenvalue (psdSqrt S * E * psdSqrt S) l) :
     (psdRangeProj S).mulVec (sortedEigenvector (psdSqrt S * E * psdSqrt S) l) =
-      sortedEigenvector (psdSqrt S * E * psdSqrt S) l :=
-  psdRangeProj_mulVec_of_mem_range hS (sortedEigenvector_mem_range_of_pos hS hE hl)
+      sortedEigenvector (psdSqrt S * E * psdSqrt S) l := by
+  exact psdRangeProj_mulVec_of_mem_range hS (sortedEigenvector_mem_range_of_pos hS hE hl)
 
 /-- For positive-semidefinite `S` and symmetric `E` with
 $\lambda_l(S^{1/2} E S^{1/2}) > 0$, the transformed basis vector

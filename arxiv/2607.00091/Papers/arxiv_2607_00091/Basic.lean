@@ -49,13 +49,13 @@ scalar formulations of affine IPE.
 
 Corresponds to `main_34_.tex`:
 
-- `\label{eq:ipe_definition_2}`: `affineRegressor`, `gramTimeAverage`,
+- Eq. (1): `affineRegressor`, `gramTimeAverage`,
   `IsAffinelyIntegrallyExciting`.
-- `\label{lem:scalar_ipe_equivalence_2}`, `\label{secA1}`:
+- Lemma 1 (Eq. (2)), Appendix A:
   `IsScalarAffinelyIntegrallyExciting`, `scalar_ipe_equivalence`.
-- `\label{eq:polynomial_system_2}`, `\label{ass:main_2}`: `polyVecFieldEval`,
+- Eq. (3), Assumption 2: `polyVecFieldEval`,
   `observabilityMatrix`, `observabilityDet`, `ConservativePolyODESystem`.
-- `\label{eq:main_nonsticking_2}`, `\label{app:technical_lemmas_2}`: `singularSet`,
+- Theorem 4 (Eq. (5)), Appendix C: `singularSet`,
   `singularSublevel`, `affineHyperplane`, `hyperplaneNbhd`.
 
 ## Formalization Notes
@@ -63,7 +63,7 @@ Corresponds to `main_34_.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal Matrix Topology
@@ -76,6 +76,7 @@ variable {n : ℕ}
 
 /-- Augmented affine regressor $\phi_z(t) = (z(t), 1) \in \mathbb{R}^{n+1}$ associated with a
 trajectory $z : \mathbb{R} \to \mathbb{R}^n$. -/
+@[expose]
 def affineRegressor (z : ℝ → Fin n → ℝ) (t : ℝ) : Fin (n + 1) → ℝ :=
   Fin.snoc (z t) 1
 
@@ -93,6 +94,7 @@ lemma affineRegressor_last (z : ℝ → Fin n → ℝ) (t : ℝ) :
   Fin.snoc_last _ _
 
 /-- Outer-product matrix $\phi_z(t)\phi_z(t)^\top \in \mathbb{R}^{(n+1)\times(n+1)}$. -/
+@[expose]
 def regressorOuterProd (z : ℝ → Fin n → ℝ) (t : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.vecMulVec (affineRegressor z t) (affineRegressor z t)
 
@@ -106,6 +108,7 @@ lemma regressorOuterProd_apply (z : ℝ → Fin n → ℝ) (t : ℝ) (i j : Fin 
 /-- Finite-horizon Gram matrix average
 $G_T = \frac{1}{T}\int_0^T \phi_z(t)\phi_z(t)^\top\,\mathrm{d}t$, defined entrywise via the
 Bochner interval integral. -/
+@[expose]
 noncomputable def gramTimeAverage (z : ℝ → Fin n → ℝ) (T : ℝ) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.of fun i j ↦ T⁻¹ * ∫ t in (0 : ℝ)..T, regressorOuterProd z t i j
@@ -121,6 +124,7 @@ lemma gramTimeAverage_apply (z : ℝ → Fin n → ℝ) (T : ℝ) (i j : Fin (n 
 /-- **Affine integral persistent excitation** (`eq:ipe_definition_2`): there exists $\alpha > 0$
 such that $\liminf_{T \to \infty} u^\top G_T u > \alpha$ for every unit vector
 $u = (a, b) \in \mathbb{R}^{n+1}$ with $\|a\|^2 + b^2 = 1$. -/
+@[expose]
 def IsAffinelyIntegrallyExciting (z : ℝ → Fin n → ℝ) : Prop :=
   ∃ α > 0, ∀ (a : Fin n → ℝ) (b : ℝ), (∑ i : Fin n, a i ^ 2) + b ^ 2 = 1 →
     α < Filter.liminf
@@ -137,6 +141,7 @@ lemma isAffinelyIntegrallyExciting_def (z : ℝ → Fin n → ℝ) :
 $\alpha > 0$ such that for every normalized affine functional $x \mapsto a \cdot x + b$ with
 $\|a\|^2 + b^2 = 1$, $\liminf_{T \to \infty} \frac{1}{T}\int_0^T |a \cdot z(t) + b|^2\,\mathrm{d}t
 > \alpha$. -/
+@[expose]
 def IsScalarAffinelyIntegrallyExciting (z : ℝ → Fin n → ℝ) : Prop :=
   ∃ α > 0, ∀ (a : Fin n → ℝ) (b : ℝ), (∑ i : Fin n, a i ^ 2) + b ^ 2 = 1 →
     α < Filter.liminf
@@ -284,6 +289,7 @@ variable {n : ℕ}
 
 /-- Evaluation of a polynomial vector field
 $P : \mathrm{Fin} n \to \mathbb{R}[X_0,\dots,X_{n-1}]$ at $x \in \mathbb{R}^n$. -/
+@[expose]
 noncomputable def polyVecFieldEval (P : Fin n → MvPolynomial (Fin n) ℝ) (x : Fin n → ℝ) :
     Fin n → ℝ :=
   fun i ↦ MvPolynomial.eval x (P i)
@@ -298,6 +304,7 @@ lemma polyVecFieldEval_apply (P : Fin n → MvPolynomial (Fin n) ℝ) (x : Fin n
 /-- Observability / Lie-derivative matrix
 $M(x) = [f(x) \mid L_f f(x) \mid \dots \mid L_f^{n-1} f(x)] \in \mathbb{R}^{n \times n}$,
 whose $k$-th column ($0 \le k < n$) is `ODE.autonomousJet (polyVecFieldEval P) (k + 1) x`. -/
+@[expose]
 noncomputable def observabilityMatrix (P : Fin n → MvPolynomial (Fin n) ℝ) (x : Fin n → ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i k ↦ ODE.autonomousJet (polyVecFieldEval P) (k.1 + 1) x i
@@ -312,6 +319,7 @@ lemma observabilityMatrix_apply (P : Fin n → MvPolynomial (Fin n) ℝ) (x : Fi
     observabilityMatrix P x i k = ODE.autonomousJet (polyVecFieldEval P) (k.1 + 1) x i := rfl
 
 /-- Nondegeneracy determinant $Q(x) = \det M(x)$. -/
+@[expose]
 noncomputable def observabilityDet (P : Fin n → MvPolynomial (Fin n) ℝ) (x : Fin n → ℝ) : ℝ :=
   (observabilityMatrix P x).det
 
@@ -319,6 +327,7 @@ lemma observabilityDet_def (P : Fin n → MvPolynomial (Fin n) ℝ) (x : Fin n �
     observabilityDet P x = (observabilityMatrix P x).det := rfl
 
 /-- Singular locus $Z = \{x \in K : Q(x) = 0\}$ inside $K$. -/
+@[expose]
 def singularSet (P : Fin n → MvPolynomial (Fin n) ℝ) (K : Set (Fin n → ℝ)) :
     Set (Fin n → ℝ) :=
   {x ∈ K | observabilityDet P x = 0}
@@ -332,6 +341,7 @@ lemma mem_singularSet_iff (P : Fin n → MvPolynomial (Fin n) ℝ) (K : Set (Fin
     x ∈ singularSet P K ↔ x ∈ K ∧ observabilityDet P x = 0 := Iff.rfl
 
 /-- Sublevel neighborhood $W_\delta = \{x \in K : |Q(x)| < \delta\}$ of the singular set. -/
+@[expose]
 def singularSublevel (P : Fin n → MvPolynomial (Fin n) ℝ) (K : Set (Fin n → ℝ)) (δ : ℝ) :
     Set (Fin n → ℝ) :=
   {x ∈ K | |observabilityDet P x| < δ}
@@ -345,6 +355,7 @@ lemma mem_singularSublevel_iff (P : Fin n → MvPolynomial (Fin n) ℝ) (K : Set
     x ∈ singularSublevel P K δ ↔ x ∈ K ∧ |observabilityDet P x| < δ := Iff.rfl
 
 /-- Affine hyperplane $H(a, b) = \{y \in \mathbb{R}^n : a \cdot y + b = 0\}$. -/
+@[expose]
 def affineHyperplane (a : Fin n → ℝ) (b : ℝ) : Set (Fin n → ℝ) :=
   {y : Fin n → ℝ | dotProduct a y + b = 0}
 
@@ -358,6 +369,7 @@ lemma mem_affineHyperplane_iff (a : Fin n → ℝ) (b : ℝ) (y : Fin n → ℝ)
 /-- Euclidean $\varepsilon$-neighborhood $U_\varepsilon(H) = \{y \in K : |a \cdot y + b| <
 \varepsilon\}$ of a unit-normal affine hyperplane $H(a, b)$ inside $K$ (for unit normal
 $\sum_i a_i^2 = 1$, $\mathrm{dist}_2(y, H) = |a \cdot y + b|$). -/
+@[expose]
 def hyperplaneNbhd (K : Set (Fin n → ℝ)) (a : Fin n → ℝ) (b ε : ℝ) : Set (Fin n → ℝ) :=
   {y ∈ K | |dotProduct a y + b| < ε}
 

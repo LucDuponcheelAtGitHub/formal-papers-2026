@@ -1,11 +1,13 @@
 # RUNNs: Ritz–Uzawa Neural Networks for Solving Variational Problems
 
-Lean 4 formalization of the mathematical framework, spectral initialization, hybrid least-squares/Adam analysis, stochastic quadrature variance bounds, and one-dimensional weak and ultra-weak variational boundary value problems from *RUNNs: Ritz–Uzawa Neural Networks for Solving Variational Problems* (`arXiv:2603.12982v1`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical framework, spectral initialization, hybrid least-squares/Adam analysis, stochastic quadrature variance bounds, and one-dimensional weak and ultra-weak variational boundary value problems from *RUNNs: Ritz–Uzawa Neural Networks for Solving Variational Problems* (`arXiv:2603.12982v2`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 1. **Sign of the bilinear coupling term in the ultra-weak Uzawa step functional (Section 5.2, `main.tex`, line 884)**:
-   - **Compiled statement**: In `arXiv:2603.12982v1`, Section 5.2 specifies the ultra-weak problem $-u'' = \delta'$ on $\Omega = (-1, 1)$ with trial space $\mathbb{U} = L^2(\Omega)$, test space $\mathbb{V} = H^1_0(\Omega) \cap H^2(\Omega)$, test-to-trial operator $B' v = -v''$ (`main.tex`, line 878), and duality pairing $\langle \delta', \phi \rangle := -\phi'(0)$ (`main.tex`, line 886). The ultra-weak Uzawa correction step functional (`main.tex`, line 884) is written as
+   - **Compiled statement**: In `arXiv:2603.12982v2`, Section 5.2 specifies the ultra-weak problem $-u'' = \delta'$ on $\Omega = (-1, 1)$ with trial space $\mathbb{U} = L^2(\Omega)$, test space $\mathbb{V} = H^1_0(\Omega) \cap H^2(\Omega)$, test-to-trial operator $B' v = -v''$ (`main.tex`, line 878), and duality pairing $\langle \delta', \phi \rangle := -\phi'(0)$ (`main.tex`, line 886). The ultra-weak Uzawa correction step functional (`main.tex`, line 884) is written as
      $$r^k = \arg\min_{r_\theta} \int_\Omega \left[ \frac{1}{2} (r_\theta''(x))^2 + u^k(x) r_\theta''(x) \right] dx + r_\theta'(0).$$
    - **Note**: Under $B' r = -r''$ and $b(u^k, r) = (u^k, B' r)_{L^2(\Omega)} = -\int_\Omega u^k(x) r''(x)\,dx$, the general ultra-weak Approach 1 (U1) functional $\frac{1}{2}\|B' r\|_{L^2(\Omega)}^2 + b(u^k, r) - \ell(r)$ from Section 2.5.3 (Equation (23), `main.tex`, line 374) evaluates to
      $$\int_\Omega \left[ \frac{1}{2} (r''(x))^2 - u^k(x) r''(x) \right] dx + r'(0),$$
@@ -22,7 +24,7 @@ Lean 4 formalization of the mathematical framework, spectral initialization, hyb
 - **Title**: *RUNNs: Ritz–Uzawa Neural Networks for Solving Variational Problems*
 - **Author(s)**: Pablo Herrera, Jamie M. Taylor, Carlos Uriarte, Ignacio Muga, David Pardo, Kristoffer G. van der Zee
 - **Copyright**: Copyright © 2026 Pablo Herrera, Jamie M. Taylor, Carlos Uriarte, Ignacio Muga, David Pardo, Kristoffer G. van der Zee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.12982 (`arXiv:2603.12982v1`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2603.12982 (`arXiv:2603.12982v2`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,7 +32,7 @@ Lean 4 formalization of the mathematical framework, spectral initialization, hyb
 ## Scope & Verification
 
 - **Axioms**: Every declaration in `Papers.arxiv_2603_12982` and its supporting `PaperLib` modules is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- **Scope**: All analytical propositions, theorems, variational formulations, spectral and condition-number bounds, stochastic quadrature variance estimates, and continuous PDE benchmarks in Sections 2–5 and Appendix A of `arXiv:2603.12982v1` are formalized. Empirical training curves and floating-point optimizer trajectories in Section 5 are represented via their underlying continuous boundary value problems, manufactured eigenmodes, and energy/residual functionals.
+- **Scope**: All analytical propositions, theorems, variational formulations, spectral and condition-number bounds, stochastic quadrature variance estimates, and continuous PDE benchmarks in Sections 2–5 and Appendix A of `arXiv:2603.12982v2` are formalized. Empirical training curves and floating-point optimizer trajectories in Section 5 are represented via their underlying continuous boundary value problems, manufactured eigenmodes, and energy/residual functionals.
 - **Source Note**: The ultra-weak Uzawa correction step functional in Section 5.2 (`main.tex`, line 884) contains a sign discrepancy (`+ u^k(x) r_\theta''(x)` instead of `- u^k(x) r_\theta''(x)`). Both the printed functional (with divergence counterexamples at the exact solution) and the corrected functional (with single-step exact error recovery) are formalized; see `## Formalization Notes`.
 
 ## Module Overview

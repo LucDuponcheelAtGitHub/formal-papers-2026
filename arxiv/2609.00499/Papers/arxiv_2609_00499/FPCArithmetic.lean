@@ -12,12 +12,6 @@ module
 
 public import Papers.arxiv_2609_00499.FPCSifp
 
-import all Papers.arxiv_2609_00499.FPCSifp
-import all Papers.arxiv_2609_00499.FPCSubst
-import all Papers.arxiv_2609_00499.FPC
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.Logics
-
 /-!
 # Numerical Tuple Arithmetic and Group-Order Membership
 
@@ -1434,5 +1428,25 @@ theorem evalFormula_memClosureOrdF {sig : TypedRelSig.{v}} (A : Type u) [Fintype
       ⟨fun σ₁ σ₂ ↦ Equiv.ext fun x ↦ by
         ext i; exact @Subsingleton.elim _ (sortVal_subsingleton_of_isEmpty hE (wt[i])) _ _⟩
     rw [@Subsingleton.elim _ hsub σ 1]; exact one_mem _
+
+/-- At `|A| = 1` and `wt = [.numb, .numb, .numb]`, `|Sym(A^wt)| = 8! = 40320` has bit `15` set,
+whereas the literal base-`|A|` index sum `∑ i : Fin 6, 1 ^ (5 - i) * μ_i` (`prelim.tex:96`) is
+bounded above by `6 < 15`. Using base-`(|A| + 1)` `tupleVal` (`prelim.tex:29`) yields range
+`0 .. 63` while remaining `FPC`-interdefinable with base-`|A|` for `|A| ≥ 2`. -/
+lemma ord_base_card_one_insufficient :
+    Nat.testBit (Nat.card (Equiv.Perm (Tuple (Fin 1) [.numb, .numb, .numb]))) 15 = true ∧
+    ∀ μ : Fin (2 * 3) → Fin (Fintype.card (Fin 1) + 1),
+      (∑ i : Fin (2 * 3), (Fintype.card (Fin 1)) ^ (2 * 3 - 1 - i.val) * (μ i).val) < 15 := by
+  refine ⟨?_, fun μ ↦ ?_⟩
+  · have hcard : Nat.card (Equiv.Perm (Tuple (Fin 1) [.numb, .numb, .numb])) = 40320 := by
+      change Nat.card (Equiv.Perm (Tuple (Fin 1) (List.replicate 3 .numb))) = 40320
+      rw [Nat.card_eq_fintype_card, Fintype.card_perm, card_tuple_replicate_numb]
+      decide
+    rw [hcard]; decide
+  · have hle : ∀ i : Fin 6, (Fintype.card (Fin 1)) ^ (5 - i.val) * (μ i).val ≤ 1 := fun i ↦ by
+      have h1 : (μ i).val ≤ 1 := by have := (μ i).isLt; simp at this; omega
+      simpa using h1
+    have hsum := Finset.sum_le_sum fun (i : Fin 6) (_ : i ∈ Finset.univ) ↦ hle i
+    simp at hsum ⊢; omega
 
 end Papers.arxiv_2609_00499

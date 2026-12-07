@@ -59,13 +59,13 @@ function of the last insertion depth `bstLastInsertionDepth n`, proved under sta
 
 ## Source correspondence
 
-* `main.tex` (`\label{sec:youngage}`):
-  * `\label{eq:bst-mean}`: `Papers.«arxiv-2610.00614».integral_bstInternalPathLength`.
-  * `\label{eq:bst-var}`: `Papers.«arxiv-2610.00614».variance_bstInternalPathLength`,
-    `Papers.«arxiv-2610.00614».tendsto_variance_bstInternalPathLength_div_sq`,
-    `Papers.«arxiv-2610.00614».variance_bstInternalPathLength_isEquivalent`.
-  * `\label{cor:bst}` (random BST benchmark inputs and insertion-depth marginal law):
-    `Papers.«arxiv-2610.00614».integral_zpow_bstLastInsertionDepth`.
+* Section 8 (`Section 8.1`, "Same mean as a random BST, different fluctuations"):
+  * Eq. (48): `Papers.arxiv_2610_00614.integral_bstInternalPathLength`.
+  * Eq. (49): `Papers.arxiv_2610_00614.variance_bstInternalPathLength`,
+    `Papers.arxiv_2610_00614.tendsto_variance_bstInternalPathLength_div_sq`,
+    `Papers.arxiv_2610_00614.variance_bstInternalPathLength_isEquivalent`.
+  * Corollary 8.3 (random BST benchmark inputs and insertion-depth marginal law):
+    `Papers.arxiv_2610_00614.integral_zpow_bstLastInsertionDepth`.
 -/
 
 public section
@@ -390,11 +390,12 @@ end BinarySearchTree
 
 /-! ### 2. Uniform Random BST Probability Space on `Equiv.Perm (Fin n)` -/
 
-/-- Discrete sigma-algebra on permutations `Equiv.Perm (Fin n)`. -/
-instance instMeasurableSpacePermFin (n : ℕ) : MeasurableSpace (Equiv.Perm (Fin n)) := ⊤
+/-- Discrete sigma-algebra on permutations `Equiv.Perm (Fin n)`, scoped to this paper's namespace.
+-/
+scoped instance instMeasurableSpacePermFin (n : ℕ) : MeasurableSpace (Equiv.Perm (Fin n)) := ⊤
 
-/-- Singleton sets are measurable in `Equiv.Perm (Fin n)`. -/
-instance instMeasurableSingletonClassPermFin (n : ℕ) :
+/-- Singleton sets are measurable in `Equiv.Perm (Fin n)`, scoped to this paper's namespace. -/
+scoped instance instMeasurableSingletonClassPermFin (n : ℕ) :
     MeasurableSingletonClass (Equiv.Perm (Fin n)) := ⟨fun _ ↦ trivial⟩
 
 private noncomputable def uniformPermPMF (n : ℕ) : PMF (Equiv.Perm (Fin n)) :=

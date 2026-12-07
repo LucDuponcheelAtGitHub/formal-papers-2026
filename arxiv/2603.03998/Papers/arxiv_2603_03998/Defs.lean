@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnan Suresh, "Spectrally Corrected
-   Polynomial Approximation for Quantum Singular Value Transformation", arXiv:2603.03998 (v1),
+   Polynomial Approximation for Quantum Singular Value Transformation", arXiv:2603.03998 (v2),
    https://arxiv.org/abs/2603.03998. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Definitions for Spectrally Corrected QSVT Polynomial Approximation
 
-Core definitions and definitional/`@[simp]` API lemmas for arXiv:2603.03998v1, stated on
+Core definitions and definitional/`@[simp]` API lemmas for arXiv:2603.03998v2, stated on
 canonical `PaperLib` and `Mathlib` carriers inside `Papers.arxiv_2603_03998`.
 
 ## Main declarations
@@ -44,7 +44,7 @@ canonical `PaperLib` and `Mathlib` carriers inside `Papers.arxiv_2603_03998`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2603.03998v1`):
+- `main.tex` (`arXiv:2603.03998v2`):
   - `sec:block_enc`: `QSVTBlockEncoding`.
   - `sec:polyapprox`, `sec:mang` (`eq:tauDefinition`, `eq:psucc`, `eq:approx_goal`,
     `eq:chebApproximation`, `eq:mang_ls`): `IsQSVTPolyBounded`, `IsQSVTPolyAccurate`,

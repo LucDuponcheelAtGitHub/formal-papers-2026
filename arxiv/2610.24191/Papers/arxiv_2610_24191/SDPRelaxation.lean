@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dustin G. Mixon, Tom Needham, Nathan
-   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v1),
+   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v2),
    https://arxiv.org/abs/2610.24191. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Convex.Combination
 This file formalizes the Fréchet mean semidefinite program (SDP), SDP tightness, the minimax
 group-block dual program, and explicit weak duality from Section 4.2 (`Relaxations.tex`) and
 Appendix A (`Appendix.tex`) of Mixon, Needham, and Willey,
-*Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v1`), under standard Lean
+*Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v2`), under standard Lean
 axioms:
 
 * The primal Fréchet mean SDP (`IsFrechetSDPFeasible`), upper-triangular equivalence

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Pham, Hoang Ta, "A Fast Hierarchical
-   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v1),
+   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v2),
    https://arxiv.org/abs/2605.09970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Level-Wise Expectation and Variance Analysis (Lemmas 3 and 4)
 
 This module formalizes Appendix C (`\label{section:analysis_of_level_hypergraph}`) of Pham and Ta
-(arXiv:2605.09970v1), establishing the conditional expectation bound (Lemma 3,
+(arXiv:2605.09970v2), establishing the conditional expectation bound (Lemma 3,
 `\label{lem:expectation}`) and conditional variance bound (Lemma 4, `\label{lem:variance}`) for the
 number of unidentified non-defective candidate triples at level `ℓ`:
 

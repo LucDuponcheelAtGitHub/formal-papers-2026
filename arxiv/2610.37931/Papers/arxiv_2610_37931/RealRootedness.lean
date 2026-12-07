@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 4 and Theorem
 `\label{thm.xhat.realrooted}` of Bishal Deb, *Generalised hyperbolic polynomials: combinatorial
-interpretation and real-rootedness* (`arXiv:2610.37931v2`):
+interpretation and real-rootedness* (`arXiv:2610.37931v1`):
 
 * The specialization map `evalOneUnivariate` sending a bivariate polynomial $f(x, y)$ to
   $f(x, 1) \in R[X]$, together with the Euler-type identity
@@ -61,7 +61,7 @@ interpretation and real-rootedness* (`arXiv:2610.37931v2`):
 
 ## Source correspondence
 
-From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v2`):
+From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v1`):
 * Section 4, `\label{lem.homogeneous.dy}` and `\label{eq.homogeneous.dy}`:
   `Papers.arxiv_2610_37931.evalOneUnivariate_pderiv_one_of_isHomogeneous`.
 * Section 4, `\label{thm.xhat.realrooted}` (also stated in Section 1):

@@ -75,29 +75,29 @@ Adds No Distinctions Beyond the First") of `arXiv:2609.27120v1`:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2609.27120v1`, Section `\label{sec:scope}`):
+In `main.tex` (`arXiv:2609.27120v1`, Section 8):
 - Setup (`P = \mathcal{C}[\pfwd]`): `dbciOperator_normalizeWeight_left`,
   `support_normalizeWeight_eq`, `sum_mul_normalizeWeight_pos_iff`.
-- Definition `\label{def:effective-boundary}` and Bayes-space discussion:
+- Definition 22 and Bayes-space discussion:
   `SupportProportional`, `supportPropSetoid`, `EffectiveBoundary`, `effectiveOfWeight`,
   `dbciOfEffective`, `effectiveOfOutput`, `TotalEffectiveBoundary`, `effectiveBoundary`,
   `totalDBCI`, `IsForwardDetermined`, `supportPattern`, `mulEffective`, `invEffective`,
   `supportProportional_mul_cancel_left`.
-- Proposition `\label{prop:reducibility}`: `dbci_determined_iff_isForwardDetermined`,
+- Proposition 23: `dbci_determined_iff_isForwardDetermined`,
   `reducibility_criterion_tfae`, `exists_factor_dbci_iff_isForwardDetermined`,
   `dbci_determined_of_raw_iff`.
-- Remark `\label{rem:effective-necessary}`: `isForwardDetermined_of_raw_determined`,
+- Remark 24: `isForwardDetermined_of_raw_determined`,
   `exists_isForwardDetermined_raw_not_determined`.
-- Remark `\label{rem:boundary-classification}`: `isForwardDetermined_of_forward_derived`,
+- Remark 27: `isForwardDetermined_of_forward_derived`,
   `isForwardDetermined_of_model_fixed`, `isForwardDetermined_of_model_fixed_up_to_scale`,
   `exists_model_fixed_reweights_without_distinguishing_fibers`, `not_isForwardDetermined_iff`.
-- Remark `\label{rem:separating}`: `isForwardDetermined_of_injective`,
+- Remark 28: `isForwardDetermined_of_injective`,
   `exists_grouped_summary_breaks_reducibility`.
-- Remark `\label{rem:impossibility}`: `induced_factor_mem_ruleClass`,
+- Remark 29: `induced_factor_mem_ruleClass`,
   `exists_linear_rules_not_closed_under_dbci`.
-- Remark `\label{rem:scope-limit}`: `reducibility_at_time`,
+- Remark 30: `reducibility_at_time`,
   `exists_history_const_within_vs_across`.
-- Remark `\label{rem:criterion-purpose}`: `isForwardDetermined_of_deterministic_terminal`,
+- Remark 31: `isForwardDetermined_of_deterministic_terminal`,
   `exists_abl_not_forwardDetermined`.
 
 ## Formalization Notes
@@ -105,7 +105,7 @@ In `main.tex` (`arXiv:2609.27120v1`, Section `\label{sec:scope}`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -162,6 +162,7 @@ variable {X : Type*}
 
 /-- Equivalence relation `b ~_p b'` of positive proportionality restricted to `Function.support p`:
 `∃ c > 0, ∀ x ∈ Function.support p, b x = c * b' x`. -/
+@[expose]
 def SupportProportional (p b b' : X → ℝ) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ x ∈ Function.support p, b x = c * b' x
 
@@ -196,15 +197,18 @@ lemma equivalence_supportProportional (p : X → ℝ) : Equivalence (SupportProp
     fun h₁ h₂ ↦ supportProportional_trans h₁ h₂⟩
 
 /-- Setoid of backward weights on `X` modulo `SupportProportional p`. -/
+@[expose]
 def supportPropSetoid (p : X → ℝ) : Setoid (X → ℝ) where
   r := SupportProportional p
   iseqv := equivalence_supportProportional p
 
 /-- Quotient of backward weights modulo positive scalar rescaling on `Function.support p`. -/
+@[expose]
 def EffectiveBoundary (p : X → ℝ) : Type _ :=
   Quotient (supportPropSetoid p)
 
 /-- Effective backward boundary class $\bar{b}$ of a weight `b` relative to `p`. -/
+@[expose]
 def effectiveOfWeight (p b : X → ℝ) : EffectiveBoundary p :=
   Quotient.mk (supportPropSetoid p) b
 
@@ -233,11 +237,13 @@ lemma effectiveOfWeight_eq_of_eqOn {p b b' : X → ℝ} (h : Set.EqOn b b' (Func
 
 /-- Total fiber space $\Sigma_{p : X \to \mathbb{R}} \mathcal{E}_p$ of forward boundaries paired
 with their effective backward boundary class. -/
-abbrev TotalEffectiveBoundary (X : Type*) : Type _ :=
+@[expose]
+def TotalEffectiveBoundary (X : Type*) : Type _ :=
   Σ p : X → ℝ, EffectiveBoundary p
 
 /-- Effective backward boundary map $\omega \mapsto (P(\omega), \bar{B}(\omega))$ on a case
 family `Ω`. -/
+@[expose]
 def effectiveBoundary {Ω : Type*} (P B : Ω → X → ℝ) (ω : Ω) : TotalEffectiveBoundary X :=
   ⟨P ω, effectiveOfWeight (P ω) (B ω)⟩
 
@@ -260,7 +266,6 @@ private lemma sigma_effective_eq_iff {p₁ p₂ : X → ℝ} {b₁ b₂ : X → 
 
 /-- Equality of `effectiveBoundary P B` at two cases characterizes equality of forward boundaries
 and support proportionality of backward weights. -/
-@[simp]
 theorem effectiveBoundary_eq_iff {Ω : Type*} (P B : Ω → X → ℝ) (ω₁ ω₂ : Ω) :
     effectiveBoundary P B ω₁ = effectiveBoundary P B ω₂ ↔
       P ω₁ = P ω₂ ∧ SupportProportional (P ω₁) (B ω₁) (B ω₂) := by
@@ -270,6 +275,7 @@ theorem effectiveBoundary_eq_iff {Ω : Type*} (P B : Ω → X → ℝ) (ω₁ ω
 
 /-- A backward boundary family `B` is *forward-determined* relative to `P` on `Ω` if cases sharing
 the same forward boundary carry support-proportional backward weights. -/
+@[expose]
 def IsForwardDetermined {Ω : Type*} (P B : Ω → X → ℝ) : Prop :=
   ∀ ω₁ ω₂ : Ω, P ω₁ = P ω₂ → SupportProportional (P ω₁) (B ω₁) (B ω₂)
 
@@ -311,6 +317,7 @@ section BayesStratification
 
 /-- Support pattern `Function.support p ∩ Function.support b` descended to `EffectiveBoundary p`,
 indexing the Bayes-space strata of weights sharing the same active support. -/
+@[expose]
 def supportPattern (p : X → ℝ) : EffectiveBoundary p → Set X :=
   Quotient.lift (fun b ↦ Function.support p ∩ Function.support b) fun b b' ⟨c, hc, hprop⟩ ↦ by
     ext x
@@ -331,6 +338,7 @@ lemma supportPattern_effectiveOfWeight (p b : X → ℝ) :
   rfl
 
 /-- Pointwise Bayes-space perturbation product on `EffectiveBoundary p`. -/
+@[expose]
 def mulEffective (p : X → ℝ) :
     EffectiveBoundary p → EffectiveBoundary p → EffectiveBoundary p :=
   Quotient.lift₂ (fun b₁ b₂ ↦ effectiveOfWeight p (fun x ↦ b₁ x * b₂ x))
@@ -367,6 +375,7 @@ lemma mulEffective_assoc (p : X → ℝ) (q₁ q₂ q₃ : EffectiveBoundary p) 
   simp only [mul_assoc]
 
 /-- Neutral class $x \mapsto 1$ in `EffectiveBoundary p`. -/
+@[expose]
 def unitEffective (p : X → ℝ) : EffectiveBoundary p :=
   effectiveOfWeight p (fun _ ↦ 1)
 
@@ -379,6 +388,7 @@ lemma unitEffective_mul (p : X → ℝ) (q : EffectiveBoundary p) :
   simp only [one_mul]
 
 /-- Pointwise reciprocal class $b \mapsto (x \mapsto b(x)^{-1})$ on `EffectiveBoundary p`. -/
+@[expose]
 def invEffective (p : X → ℝ) : EffectiveBoundary p → EffectiveBoundary p :=
   Quotient.lift (fun b ↦ effectiveOfWeight p (fun x ↦ (b x)⁻¹)) fun b b' ⟨c, hc, hprop⟩ ↦ by
     rw [effectiveOfWeight_eq_iff]
@@ -429,6 +439,7 @@ section FiniteOutcomeOperators
 
 /-- Recovering the effective backward boundary from a DBCI output via $b(x) \propto d(x) / p(x)$ on
 `Function.support p`. -/
+@[expose]
 def effectiveOfOutput (p d : X → ℝ) : EffectiveBoundary p :=
   effectiveOfWeight p (fun x ↦ d x / p x)
 
@@ -454,6 +465,7 @@ lemma dbciOperator_eq_of_supportProportional {p b b' : X → ℝ}
     ← dbciOperator_eq_normalizeWeight]
 
 /-- DBCI operator descended to the effective backward boundary quotient `EffectiveBoundary p`. -/
+@[expose]
 def dbciOfEffective (p : X → ℝ) : EffectiveBoundary p → (X → ℝ) :=
   Quotient.lift (dbciOperator p) fun _ _ h ↦ dbciOperator_eq_of_supportProportional h
 
@@ -464,6 +476,7 @@ theorem dbciOfEffective_effectiveOfWeight (p b : X → ℝ) :
   rfl
 
 /-- Evaluation of `dbciOfEffective` on a pair `q : TotalEffectiveBoundary X`. -/
+@[expose]
 def totalDBCI (q : TotalEffectiveBoundary X) : X → ℝ :=
   dbciOfEffective q.1 q.2
 
@@ -520,6 +533,7 @@ theorem dbciOfEffective_effectiveOfOutput_of_support_subset {p d : X → ℝ}
 
 /-- Canonical normalization of `b` supported on `Function.support p`:
 $x \mapsto b(x) / \sum_{y \in \mathrm{supp}(p)} b(y)$ on `Function.support p`, and $0$ off it. -/
+@[expose]
 def normOnSupport (p b : X → ℝ) (x : X) : ℝ :=
   if p x = 0 then 0 else b x / ∑ y : X, if p y = 0 then 0 else b y
 
@@ -1061,11 +1075,10 @@ theorem isForwardDetermined_of_deterministic_terminal {X H Ω : Type*} [Fintype 
     IsForwardDetermined P (fun ω ↦ bornProbBasis b (U (ψ ω))) :=
   isForwardDetermined_of_raw_determined fun ω₁ ω₂ hP ↦ by rw [hinit ω₁ ω₂ hP]
 
-/-- **Post-selected quantum ABL family is not forward-determined**
-(Remark `\label{rem:criterion-purpose}`): even for a fixed completely specified normalized pure
-initial state $\psi$ on $\mathbb{C}^2$ (so the forward Born distribution $P$ is constant), varying
-the post-selected normalized pure state $\phi(\omega)$ produces positive overlap and distinct
-rank-one ABL outcomes, violating `IsForwardDetermined`. -/
+/-- **Post-selected quantum ABL family is not forward-determined** (Remark 31): even for a fixed
+completely specified normalized pure initial state $\psi$ on $\mathbb{C}^2$ (so the forward Born
+distribution $P$ is constant), varying the post-selected normalized pure state $\phi(\omega)$
+produces positive overlap and distinct rank-one ABL outcomes, violating `IsForwardDetermined`. -/
 theorem exists_abl_not_forwardDetermined :
     let b := EuclideanSpace.basisFun (Fin 2) ℂ
     ∃ (ψ : EuclideanSpace ℂ (Fin 2)) (φ : Bool → EuclideanSpace ℂ (Fin 2)),

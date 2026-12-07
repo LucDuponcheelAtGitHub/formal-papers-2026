@@ -22,19 +22,20 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Section 5 Refutations: $3n - 6$ Converse and $C_{5,2}^{\mathrm{ind}}$ Conjectures
+# Section 1 and Section 5 Refutations: $3n - 6$ Converse and $C_{5,2}^{\mathrm{ind}}$ Conjectures
 
 Formalizes under strictly standard Lean axioms (`[propext, Classical.choice, Quot.sound]`)
-the refutations of both false Section 5 conjectures from `arXiv:2604.25829`
-(`main.tex:257, 1245`) and joint non-vacuity witnesses:
+the refutations of both false prose conjectures from `arXiv:2604.25829`
+(Section 1 `main.tex:257` and Section 5 `main.tex:1245`) and joint non-vacuity witnesses:
 
-1. **`SimpleGraph.InducedPlanarTuranThreeMulSubSixConjecture`**: $K_3 \sqcup K_1$
+1. **`Papers.arxiv_2604_25829.InducedPlanarTuranThreeMulSubSixConjecture`**: $K_3 \sqcup K_1$
    (`k3UnionK1Graph`) is $K_4$-free, chordal, claw-free, and $2K_3$-free, yet $K_2 + P_{n-2}$
    avoids induced $K_3 \sqcup K_1$, so `inducedPlanarExtremalNumber n k3UnionK1Graph = 3 * n - 6`
    for `3 ≤ n`.
-2. **`SimpleGraph.TriangulatedPentagonPlanarTuranConjecture`**: the conjectured bound fails at
-   `n = 5` ($K_5 - e$, `9` edges), `n = 6` (octahedron $\overline{K}_2 + C_4$, `12` edges), and
-   `n = 8` (two copies of $K_5 - e$ glued along a degree-`4` edge, `twoK5SubEdgeGraph`, `17` edges).
+2. **`Papers.arxiv_2604_25829.TriangulatedPentagonPlanarTuranConjecture`**: the conjectured bound
+   fails at `n = 5` ($K_5 - e$, `9` edges), `n = 6` (octahedron $\overline{K}_2 + C_4$, `12` edges),
+   and `n = 8` (two copies of $K_5 - e$ glued along a degree-`4` edge, `twoK5SubEdgeGraph`,
+   `17` edges).
 
 ## Main declarations
 
@@ -182,7 +183,7 @@ theorem inducedPlanarExtremalNumber_k3UnionK1Graph {n : ℕ} (hn : 3 ≤ n) :
   rw [hn2] at h; exact h.ge
 
 /-- Direct refutation of the converse direction of
-`SimpleGraph.InducedPlanarTuranThreeMulSubSixConjecture` (`main.tex:257, 1245`), witnessed by
+`InducedPlanarTuranThreeMulSubSixConjecture` (`main.tex:257`), witnessed by
 `k3UnionK1Graph`. -/
 theorem not_threeMulSubSixConjecture_converse :
     ¬ (∀ (m : ℕ) (F : SimpleGraph (Fin m)),
@@ -197,15 +198,14 @@ theorem not_threeMulSubSixConjecture_converse :
   · exact hncf k3UnionK1Graph_isClawFree
   · exact not_twoTriangles_ind_k3UnionK1Graph h2k3
 
-/-- Refutation of `SimpleGraph.InducedPlanarTuranThreeMulSubSixConjecture`
-(`main.tex:257, 1245`). -/
+/-- Refutation of `InducedPlanarTuranThreeMulSubSixConjecture` (`main.tex:257`). -/
 theorem not_inducedPlanarTuranThreeMulSubSixConjecture :
     ¬ InducedPlanarTuranThreeMulSubSixConjecture := by
   intro h
   rw [inducedPlanarTuranThreeMulSubSixConjecture_iff] at h
   exact not_threeMulSubSixConjecture_converse fun m F hF ↦ (h m F).mp hF
 
-/-- Joint non-vacuity witness for `SimpleGraph.InducedPlanarTuranThreeMulSubSixConjecture`:
+/-- Joint non-vacuity witness for `InducedPlanarTuranThreeMulSubSixConjecture`:
 $K_4$ (`Nontrivial`) satisfies the forward hypothesis and attains `3 * n - 6` for `6 ≤ n`,
 whereas `k3UnionK1Graph` (`Nontrivial`) also attains `3 * n - 6` for `6 ≤ n` while violating all
 four sufficient conditions. -/
@@ -510,8 +510,7 @@ theorem not_triangulatedPentagon_bound_eight :
       twoK5SubEdgeGraph_ncard_edgeSet.ge
   omega
 
-/-- Refutation of `SimpleGraph.TriangulatedPentagonPlanarTuranConjecture`
-(`main.tex:1245`). -/
+/-- Refutation of `TriangulatedPentagonPlanarTuranConjecture` (`main.tex:1245`). -/
 theorem not_triangulatedPentagonPlanarTuranConjecture :
     ¬ TriangulatedPentagonPlanarTuranConjecture := by
   intro h; rw [triangulatedPentagonPlanarTuranConjecture_iff] at h

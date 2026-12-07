@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandru F. Radu, "Uniqueness in Lorentz
-   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v2, https://arxiv.org/abs/2603.02354.
+   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v1, https://arxiv.org/abs/2603.02354.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,46 +35,46 @@ short-time `L² → L∞` smoothing estimate (`exists_eLpNormEssSup_heatSemigrou
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.02354».integral_periodize2D`:
+* `Papers.arxiv_2603_02354.integral_periodize2D`:
   Bochner tiling identity `∫ x : Torus2, periodize2D h x ∂μT2 = ∫ z : Vec2, h z`.
-* `Papers.«arxiv-2603.02354».convolution_periodize2D_of_bound`:
+* `Papers.arxiv_2603_02354.convolution_periodize2D_of_bound`:
   commutativity of `periodize2D` with spatial convolution on `ℝ²` and `𝕋²`.
-* `Papers.«arxiv-2603.02354».exists_periodicHeatKernel_bound`,
-  `Papers.«arxiv-2603.02354».memLp_top_periodicHeatKernel`:
+* `Papers.arxiv_2603_02354.exists_periodicHeatKernel_bound`,
+  `Papers.arxiv_2603_02354.memLp_top_periodicHeatKernel`:
   uniform `ℤ²`-summability and `L∞(𝕋²)` membership of `periodicHeatKernel r` for `r > 0`.
-* `Papers.«arxiv-2603.02354».convT2`, `Papers.«arxiv-2603.02354».convT2_apply`,
-  `Papers.«arxiv-2603.02354».convT2_of_not_integrable`, `Papers.«arxiv-2603.02354».norm_convT2_le`,
-  `Papers.«arxiv-2603.02354».coeFn_convT2`, `Papers.«arxiv-2603.02354».convT2_convolution`,
-  `Papers.«arxiv-2603.02354».compLpL_comp_convT2`:
+* `Papers.arxiv_2603_02354.convT2`, `Papers.arxiv_2603_02354.convT2_apply`,
+  `Papers.arxiv_2603_02354.convT2_of_not_integrable`, `Papers.arxiv_2603_02354.norm_convT2_le`,
+  `Papers.arxiv_2603_02354.coeFn_convT2`, `Papers.arxiv_2603_02354.convT2_convolution`,
+  `Papers.arxiv_2603_02354.compLpL_comp_convT2`:
   `L²(𝕋²)` convolution with an `L¹(𝕋²)` kernel, Young's bound, pointwise representative,
   associativity, and CLM intertwining.
-* `Papers.«arxiv-2603.02354».convL1ToL2T2`, `Papers.«arxiv-2603.02354».convL1ToL2T2_of_not_memLp`,
-  `Papers.«arxiv-2603.02354».norm_convL1ToL2T2_le`,
-  `Papers.«arxiv-2603.02354».coeFn_convL1ToL2T2`, `Papers.«arxiv-2603.02354».convL1ToL2T2_const`,
-  `Papers.«arxiv-2603.02354».compLpL_comp_convL1ToL2T2`,
-  `Papers.«arxiv-2603.02354».convL1ToL2T2_toL1_eq_convT2`,
-  `Papers.«arxiv-2603.02354».memLp_top_convolution`,
-  `Papers.«arxiv-2603.02354».convT2_comp_convL1ToL2T2`:
+* `Papers.arxiv_2603_02354.convL1ToL2T2`, `Papers.arxiv_2603_02354.convL1ToL2T2_of_not_memLp`,
+  `Papers.arxiv_2603_02354.norm_convL1ToL2T2_le`,
+  `Papers.arxiv_2603_02354.coeFn_convL1ToL2T2`, `Papers.arxiv_2603_02354.convL1ToL2T2_const`,
+  `Papers.arxiv_2603_02354.compLpL_comp_convL1ToL2T2`,
+  `Papers.arxiv_2603_02354.convL1ToL2T2_toL1_eq_convT2`,
+  `Papers.arxiv_2603_02354.memLp_top_convolution`,
+  `Papers.arxiv_2603_02354.convT2_comp_convL1ToL2T2`:
   `L¹(𝕋²) → L²(𝕋²)` convolution with an `L∞(𝕋²)` kernel and compatibility with `convT2`.
-* `Papers.«arxiv-2603.02354».heatSemigroupT2`,
-  `Papers.«arxiv-2603.02354».heatSemigroupT2_zero`,
-  `Papers.«arxiv-2603.02354».heatSemigroupT2_of_pos`,
-  `Papers.«arxiv-2603.02354».norm_heatSemigroupT2_le`,
-  `Papers.«arxiv-2603.02354».norm_heatSemigroupT2_apply_le`,
-  `Papers.«arxiv-2603.02354».periodicHeatKernel_convolution`,
-  `Papers.«arxiv-2603.02354».heatSemigroupT2_add`,
-  `Papers.«arxiv-2603.02354».heatSemigroupT2_const`,
-  `Papers.«arxiv-2603.02354».exists_eLpNormEssSup_heatSemigroupT2_le`:
+* `Papers.arxiv_2603_02354.heatSemigroupT2`,
+  `Papers.arxiv_2603_02354.heatSemigroupT2_zero`,
+  `Papers.arxiv_2603_02354.heatSemigroupT2_of_pos`,
+  `Papers.arxiv_2603_02354.norm_heatSemigroupT2_le`,
+  `Papers.arxiv_2603_02354.norm_heatSemigroupT2_apply_le`,
+  `Papers.arxiv_2603_02354.periodicHeatKernel_convolution`,
+  `Papers.arxiv_2603_02354.heatSemigroupT2_add`,
+  `Papers.arxiv_2603_02354.heatSemigroupT2_const`,
+  `Papers.arxiv_2603_02354.exists_eLpNormEssSup_heatSemigroupT2_le`:
   the periodic heat semigroup on `L²(𝕋²; ℝ²)`, `L²` contractivity, semigroup law, constant
-  invariance, and short-time `L² → L∞` smoothing estimate (`\label{eq:heat-L2-Linfty}`).
+  invariance, and short-time `L² → L∞` smoothing estimate (`Eq. (6)` / `eq:heat-L2-Linfty`).
 
 ## Source correspondence
 
 * `Uniqueness_in_Lorentz_Spaces_of_the_2d_NSE_tex_file.tex`
-  (`arXiv:2603.02354v2`, Section 2.2):
+  (`arXiv:2603.02354v1`, Section 2.2):
   * Heat semigroup `(e^{tΔ})_{t ≥ 0}`, `L²` contractivity, semigroup identity
-    `e^{tΔ} = e^{(t-T₀)Δ} e^{T₀Δ}` for `\label{eq:mild-restart-prelim}`, constant invariance,
-    and `L² → L∞` estimate `\label{eq:heat-L2-Linfty}`:
+    `e^{tΔ} = e^{(t-T₀)Δ} e^{T₀Δ}` for `Eq. (9)` (`eq:mild-restart-prelim`), constant invariance,
+    and `L² → L∞` estimate `Eq. (6)` (`eq:heat-L2-Linfty`):
     `heatSemigroupT2`, `norm_heatSemigroupT2_apply_le`, `heatSemigroupT2_add`,
     `heatSemigroupT2_const`, `exists_eLpNormEssSup_heatSemigroupT2_le`.
 
@@ -752,6 +752,7 @@ private lemma integrable_smul_translateLpT2 {F : Type*} [NormedAddCommGroup F] [
 
 /-- Convolution with a real kernel `k` on `𝕋²` as a bounded linear operator on `L²(𝕋²; F)`
 (`0` when `k` is not integrable). -/
+@[nolint defsWithUnderscore]
 def convT2 {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : Torus2 → ℝ) :
     Lp F 2 μT2 →L[ℝ] Lp F 2 μT2 := by
   classical
@@ -847,6 +848,7 @@ theorem compLpL_comp_convT2 {F G : Type*} [NormedAddCommGroup F] [NormedSpace �
 
 /-- The periodic heat semigroup `(e^{tΔ})_{t ≥ 0}` acting on `L²(𝕋²; ℝ²)` via spatial convolution
 with `periodicHeatKernel t` for `t > 0` and the identity operator at `t = 0`. -/
+@[nolint defsWithUnderscore]
 def heatSemigroupT2 (t : ℝ) : Lp Vec2 2 μT2 →L[ℝ] Lp Vec2 2 μT2 :=
   if 0 < t then
     convT2 (periodicHeatKernel t)
@@ -1057,6 +1059,7 @@ private lemma norm_toLp_convL1ToL2T2_le {F : Type*} [NormedAddCommGroup F] [Norm
 
 /-- Convolution with a real kernel `k` on `𝕋²` as a bounded linear operator
 `L¹(𝕋²; F) →L[ℝ] L²(𝕋²; F)` (`0` when `k ∉ L∞(𝕋²)`). -/
+@[nolint defsWithUnderscore]
 def convL1ToL2T2 {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (k : Torus2 → ℝ) : Lp F 1 μT2 →L[ℝ] Lp F 2 μT2 := by
   classical
@@ -1392,7 +1395,7 @@ private lemma integral_sq_periodicHeatKernel_sub_le {t : ℝ} (ht0 : 0 < t) (ht1
     _ = (C_ker * t⁻¹) * ∫ y : Torus2, periodicHeatKernel t y ∂μT2 := integral_const_mul _ _
     _ = C_ker * t⁻¹ := by rw [integral_periodicHeatKernel ht0, mul_one]
 
-/-- Short-time `L²(𝕋²) → L∞(𝕋²)` smoothing estimate (`\label{eq:heat-L2-Linfty}`):
+/-- Short-time `L²(𝕋²) → L∞(𝕋²)` smoothing estimate (`Eq. (6)` / `eq:heat-L2-Linfty`):
 there exists `C > 0` such that `‖e^{tΔ} f‖_{L∞(𝕋²)} ≤ C t⁻¹/² ‖f‖_{L²(𝕋²)}` for `0 < t ≤ 1`. -/
 theorem exists_eLpNormEssSup_heatSemigroupT2_le :
     ∃ C > 0, ∀ {t : ℝ}, 0 < t → t ≤ 1 → ∀ f : Lp Vec2 2 μT2,

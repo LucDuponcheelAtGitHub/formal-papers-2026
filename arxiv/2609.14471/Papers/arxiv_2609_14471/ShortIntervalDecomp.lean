@@ -27,9 +27,9 @@ import Papers.arxiv_2609_14471.CoprimeHarmonic
 /-!
 # Short-Interval Main-Term Bounds
 
-This module completes the proof of Proposition 5.3 of Qijun Gu and
+This module completes the proof of Proposition 5.1 of Qijun Gu and
 Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted primes
-(`arXiv:2609.14471v4`, `conditional_paper_v4.tex`, lines 775–784 and 1405–1434) under standard Lean
+(`arXiv:2609.14471v2`, `conditional_paper_v4.tex`, lines 775–784 and 1405–1434) under standard Lean
 axioms.
 
 ## Main declarations
@@ -46,22 +46,22 @@ axioms.
 - `Papers.arxiv_2609_14471.shortIntervalMainH_eq_HOne_add_HTwo`,
   `Papers.arxiv_2609_14471.norm_shortIntervalMainH_sub_mainHZero_le`,
   `Papers.arxiv_2609_14471.norm_shortIntervalMainH_sub_mainHZero_le_of_le`:
-  Proposition 5.3, giving
+  Proposition 5.1, giving
   $\|H(q, a) - H_0(q, a)\| \ll_{\theta,\varepsilon} N^\varepsilon (Q^{-\theta} + T^{-\theta})$.
 
 ## Source correspondence
 
 - `conditional_paper_v4.tex`, Section 5 (lines 775–784) and
-  Section 6C (lines 1405–1434): Proposition 5.3.
+  Section 6 (lines 1405–1434): Proposition 5.1.
 
 ## Formalization Notes
 
-- On line 1430 of `conditional_paper_v4.tex`, the proof of Proposition 5.3 uses the missing-constant
+- On line 1430 of `conditional_paper_v4.tex`, the proof of Proposition 5.1 uses the missing-constant
   bound $\Theta_\ell(p) \le \ell^2$, which fails at $\ell = 1, p = 2$ ($\Theta_1(2) = 7$). Using
   $\Theta_\ell(p) \le 7 \ell^2$ (`localFactorTheta_le`) preserves the bound
   $H_0(q, a) \ll_\varepsilon q^{-1 + \varepsilon}$ (`shortIntervalMainHZero_le_rpow`).
 - The bound in `norm_shortIntervalMainH_sub_mainHZero_le` relies on the repaired $q^\varepsilon$
-  form of Proposition 6.11 (`abs_coeffSErrTwo_le_of_le`, `abs_coeffSErrTwoTwo_le_of_le`).
+  form of Proposition 6.4 (`abs_coeffSErrTwo_le_of_le`, `abs_coeffSErrTwoTwo_le_of_le`).
 -/
 
 public section
@@ -297,7 +297,7 @@ private lemma shortIntervalMainHOneZero_lower {q : ℕ} (hq : 1 ≤ q) (a : ℤ)
   exact hC_lo.trans (hprod1_ge.trans (le_mul_of_one_le_right
     (mul_nonneg (div_nonneg (eulerConstC_pos q).le hq_pos.le) (by linarith)) hprod2))
 
-/-- Exact factor formula for $H_0(q, a)$ when $\gcd(a, q) = 1$ (Proposition 5.3 proof, lines
+/-- Exact factor formula for $H_0(q, a)$ when $\gcd(a, q) = 1$ (Proposition 5.1 proof, lines
 1411–1417): $H_0(q, a) = c_q H_0^{(1)}(q, a)$ where $c_q = \frac{15}{14}$ for $\nu_2(q) = 0$,
 $\frac{15}{16}$ for $\nu_2(q) = 1$, and $1$ for $\nu_2(q) \ge 2$. -/
 theorem shortIntervalMainHZero_eq_mul_of_coprime {q : ℕ} {a : ℤ}
@@ -932,7 +932,7 @@ private lemma norm_mainHTwo_sub_mainHTwoZero_le {θ ε C₀ : ℝ}
           rw [norm_mul, CircleMethod.norm_stdExp, CircleMethod.norm_stdExp, mul_one])).trans ?_
       gcongr
 
-/-- General error bound in Proposition 5.3 with explicit logarithmic
+/-- General error bound in Proposition 5.1 with explicit logarithmic
 factors in $R$ and $Q$: for any $0 < \theta < 1$, $\varepsilon > 0$, $C_0 > 0$, there exist $K$ and
 $C > 0$ such that for $R, Q \ge 1$ with $Q \le C_0 R$, $T \ge 1$, $q \ge 1$, and $a \in \mathbb{Z}$,
 $\|H(q, a) - H_0(q, a)\| \le C q^\varepsilon \left(Q^{-\theta} +
@@ -980,7 +980,7 @@ theorem norm_shortIntervalMainH_sub_mainHZero_le {θ ε C₀ : ℝ}
         (Q ^ (-θ) + (1 + Real.log R) ^ max K₁ K₂ * (1 + Real.log Q) ^ max K₁ K₂ * T ^ (-θ)))
   exact htri.trans ((add_le_add hb1 hb2).trans_eq (by ring))
 
-/-- Scale-specialized error bound in Proposition 5.3:
+/-- Scale-specialized error bound in Proposition 5.1:
 for any $0 < \theta < 1$, $\varepsilon > 0$, $C_0 > 0$, there exists $C > 0$ such that
 whenever $1 \le R, Q, q \le N$ with $Q \le C_0 R$, $1 \le T$, and $a \in \mathbb{Z}$,
 $\|H(q, a) - H_0(q, a)\| \le C N^\varepsilon (Q^{-\theta} + T^{-\theta})$. -/

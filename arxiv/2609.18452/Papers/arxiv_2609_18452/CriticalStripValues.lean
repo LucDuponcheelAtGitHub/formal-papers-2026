@@ -22,15 +22,14 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 /-!
 # Extreme Values and Large-Value Proportions in the Critical Strip (Section 5)
 
-Completes Section 5 (Section 6 in v2) of Hossain (`arXiv:2609.18452v3`, `New_version.tex`),
-establishing Theorem 1.2 (numbered Theorem 1.3 in v2, hence the Lean names `theorem_1_3_part1`
-and `theorem_1_3_part2`) verbatim together with the following remark on `b → 1⁻`:
+Completes Section 5 of Hossain (`arXiv:2609.18452v3`, `New_version.tex`), establishing
+Theorem 1.2 verbatim together with Remark 3 on `b → 1⁻`:
 
 1. Uniform Weil RH prime-sum bridge (`abs_log_quadLFunctionReal_sub_primeLogApprox_le`) to
-   `Real.log (quadLFunctionReal P σ)` (Eq. (6.2)).
-2. Theorem 1.3 Part 1 (`theorem_1_3_part1`): extreme value lower bound for `ln L(σ, χ_P)`.
-3. Theorem 1.3 Part 2 (`theorem_1_3_part2`): proportion lower bound for `Φ_N(σ, ξ)`.
-4. Remark 1.6 (`betaQSigma_tendsto_atTop_one`, `lumleyBeta_lt_betaQSigma_limit`): limit as
+   `Real.log (quadLFunctionReal P σ)` (Eq. (5.2)).
+2. Theorem 1.2 Part 1 (`theorem_1_2_part1`): extreme value lower bound for `ln L(σ, χ_P)`.
+3. Theorem 1.2 Part 2 (`theorem_1_2_part2`): proportion lower bound for `Φ_N(σ, ξ)`.
+4. Remark 3 (`betaQSigma_tendsto_atTop_one`, `lumleyBeta_lt_betaQSigma_limit`): limit as
    `b → 1⁻` and strict improvement over Lumley's constant `β'_q(σ)`.
 
 ## Main declarations
@@ -38,7 +37,7 @@ and `theorem_1_3_part2`) verbatim together with the following remark on `b → 1
 * `critTau`, `critTau_def`, `critTau_nonneg`, `critTau_pos`.
 * `critProportion`, `critProportion_def`, `lumleyBeta`, `lumleyBeta_def`.
 * `abs_log_quadLFunctionReal_sub_primeLogApprox_le`.
-* `theorem_1_3_part1`, `theorem_1_3_part2`.
+* `theorem_1_2_part1`, `theorem_1_2_part2`.
 * `betaQSigma_tendsto_atTop_one`, `lumleyBeta_lt_betaQSigma_limit`, `critValues_zmod_three_witness`.
 -/
 
@@ -48,10 +47,10 @@ open Polynomial
 
 public section
 
-/-! ### 1. Threshold, Proportion, and Remark 1.6 Constants -/
+/-! ### 1. Threshold, Proportion, and Remark 3 Constants -/
 
 /-- Threshold $\tau_{\xi,\mathbf{N}} = \beta_q(\sigma,b)(1 - \xi \alpha_q(b))^{1-\sigma}
-\mathbf{N}^{1-\sigma} (\log_q \mathbf{N})^{-\sigma}$ from Theorem 1.3. -/
+\mathbf{N}^{1-\sigma} (\log_q \mathbf{N})^{-\sigma}$ from Theorem 1.2. -/
 @[expose] noncomputable def critTau (F : Type*) (σ b ξ : ℝ) (N : ℕ) : ℝ :=
   betaQSigma F σ b * (1 - ξ * alphaQ F b) ^ (1 - σ) * (N : ℝ) ^ (1 - σ) *
     (Real.logb (Nat.card F) N) ^ (-σ)
@@ -82,7 +81,7 @@ theorem critProportion_def (F : Type*) [Field F] [Finite F] (σ b ξ : ℝ) (N :
   rw [Finset.filter_congr_decidable]
 
 /-- Lumley's 2021 critical-strip constant $\beta'_q(\sigma) = \zeta_q(2-\sigma) /
-(10 q \zeta_q(2))^{1-\sigma}$ from Eq. (1.2) and Remark 1.6. -/
+(10 q \zeta_q(2))^{1-\sigma}$ from Eq. (1.2) and Remark 3. -/
 @[expose] noncomputable def lumleyBeta (F : Type*) (σ : ℝ) : ℝ :=
   polyZeta F (2 - σ) / (10 * (Nat.card F : ℝ) * polyZeta F 2) ^ (1 - σ)
 
@@ -1011,9 +1010,9 @@ private lemma critS2_div_critS1_lower (F : Type*) [Field F] [Finite F] (h2 : (2 
       _ ≤ critS2 F N σ Y0 Y b / critS1 F N Y b := hdiv_sub
   exact ⟨hY_le_Y0, hY0_lt_N, hPi', hs1_lo, hcomb⟩
 
-/-! ### 4. Uniform Weil RH Logarithm Bridge (Eq. (6.2)) -/
+/-! ### 4. Uniform Weil RH Logarithm Bridge (Eq. (5.2)) -/
 
-/-- **Uniform Weil RH Logarithm Bridge (Eq. (6.2))**: for `(2 : F) ≠ 0`, `σ > 1 / 2`, and
+/-- **Uniform Weil RH Logarithm Bridge (Eq. (5.2))**: for `(2 : F) ≠ 0`, `σ > 1 / 2`, and
 `N ≥ 1`, with `Y₀ = ⌈(2 / (σ - 1 / 2)) log_q N⌉`, every `P ∈ P_N` satisfies
 `|ln L(σ, χ_P) - S_P(σ, Y₀)| ≤ (1 + q ^ (-(2σ - 1))) / (1 - q ^ (-(σ - 1/2)))`. -/
 theorem abs_log_quadLFunctionReal_sub_primeLogApprox_le (F : Type*) [Field F] [Finite F]
@@ -1082,13 +1081,13 @@ private lemma logb_polyNorm_eq_natDegree (F : Type*) [Field F] [Finite F]
   obtain ⟨hPm, _, hdeg⟩ := mem_monicIrreduciblesFinset.mp hP
   rw [hPm.polyNorm, hdeg, Nat.cast_pow, ← Real.rpow_natCast, Real.logb_rpow (by linarith) hq.ne']
 
-/-! ### 5. Theorem 1.3 (`\label{thm inside critical strip}`) -/
+/-! ### 5. Theorem 1.2 (Section 5) -/
 
-/-- **Theorem 1.2 Part 1 (`arXiv:2609.18452v3`, `New_version.tex`; numbered Theorem 1.3 in v2)**:
+/-- **Theorem 1.2, Part 1 (`arXiv:2609.18452v3`, Section 1 & Section 5)**:
 for every finite field `F` with `(2 : F) ≠ 0`, `1 / 2 < σ < 1`, `0 < b < 1`, and `δ > 0`,
 for all sufficiently large `N` there exists `P ∈ P_N` satisfying
 `ln L(σ, χ_P) ≥ (β_q(σ, b) - δ) (log_q |P|)^{1 - σ} / (log_q log_q |P|)^σ`. -/
-theorem theorem_1_3_part1 (F : Type*) [Field F] [Finite F] (h2 : (2 : F) ≠ 0)
+theorem theorem_1_2_part1 (F : Type*) [Field F] [Finite F] (h2 : (2 : F) ≠ 0)
     {σ b δ : ℝ} (hσ0 : 1 / 2 < σ) (hσ1 : σ < 1) (hb0 : 0 < b) (hb1 : b < 1)
     (hδ : 0 < δ) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀,
@@ -1271,11 +1270,11 @@ private lemma part2_s2_div_s1_ge_tau (F : Type*) [Field F] [Finite F] (h2 : (2 :
       _ ≤ _ := hs2_div
   exact ⟨by exact_mod_cast hN3_r, hL1, hlogb1, ha_hi, hPi_le, hs1_lo, htau_le⟩
 
-/-- **Theorem 1.2 Part 2 (`arXiv:2609.18452v3`, `New_version.tex`; numbered Theorem 1.3 in v2)**:
+/-- **Theorem 1.2, Part 2 (`arXiv:2609.18452v3`, Section 1 & Section 5)**:
 for every finite field `F` with `(2 : F) ≠ 0`, `1 / 2 < σ < 1`, `0 < b < 1`, `0 < ξ < 1 / α_q(b)`,
 and `δ > 0`, for all sufficiently large `N`,
 `Φ_N(σ, ξ) ≥ (q ^ N) ^ (-1/2 * (1 - ξ α_q(b)) - δ)`. -/
-theorem theorem_1_3_part2 (F : Type*) [Field F] [Finite F] (h2 : (2 : F) ≠ 0)
+theorem theorem_1_2_part2 (F : Type*) [Field F] [Finite F] (h2 : (2 : F) ≠ 0)
     {σ b ξ δ : ℝ} (hσ0 : 1 / 2 < σ) (hσ1 : σ < 1) (hb0 : 0 < b) (hb1 : b < 1)
     (hξ0 : 0 < ξ) (hξ1 : ξ < 1 / alphaQ F b) (hδ : 0 < δ) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀,
@@ -1396,10 +1395,10 @@ theorem theorem_1_3_part2 (F : Type*) [Field F] [Finite F] (h2 : (2 : F) ≠ 0)
   rw [hfinal_exp]
   exact ((Real.exp_le_exp.mpr hexp_bound).trans_eq hrhs_exp.symm).trans hprop_ge
 
-/-! ### 6. Remark 1.6 (`b → 1⁻` Limit and Strict Improvement Over Lumley 2021) -/
+/-! ### 6. Remark 3 (`b → 1⁻` Limit and Strict Improvement Over Lumley 2021) -/
 
-/-- **Remark after Theorem 1.2 (`arXiv:2609.18452v3`, `New_version.tex`; Remark 1.6 in v2,
-Part 1)**: as `b → 1⁻`, `betaQSigma F σ b → ζ_q(2 - σ) * (ln q / (2 ζ_q(2) q ln 2)) ^ (1 - σ)`. -/
+/-- **Remark 3 (`arXiv:2609.18452v3`, Section 1, Part 1)**:
+as `b → 1⁻`, `betaQSigma F σ b → ζ_q(2 - σ) * (ln q / (2 ζ_q(2) q ln 2)) ^ (1 - σ)`. -/
 theorem betaQSigma_tendsto_atTop_one (F : Type*) [Finite F] [Nontrivial F] (σ : ℝ) :
     Filter.Tendsto (fun b ↦ betaQSigma F σ b) (nhdsWithin 1 (Set.Iio 1))
       (nhds (polyZeta F (2 - σ) *
@@ -1437,8 +1436,8 @@ theorem betaQSigma_tendsto_atTop_one (F : Type*) [Finite F] [Nontrivial F] (σ :
         dsimp only [L_beta]; rw [inv_div]]
   exact (hlim_eq ▸ hlim_full).mono_left nhdsWithin_le_nhds
 
-/-- **Remark after Theorem 1.2 (`arXiv:2609.18452v3`, `New_version.tex`; Remark 1.6 in v2,
-Part 2)**: for every finite field `F` and `σ < 1`, the `b → 1⁻` limit of `betaQSigma F σ b`
+/-- **Remark 3 (`arXiv:2609.18452v3`, Section 1, Part 2)**:
+for every finite field `F` and `σ < 1`, the `b → 1⁻` limit of `betaQSigma F σ b`
 strictly exceeds Lumley's 2021 constant `lumleyBeta F σ`. -/
 theorem lumleyBeta_lt_betaQSigma_limit (F : Type*) [Finite F] [Nontrivial F] {σ : ℝ}
     (hσ : σ < 1) :

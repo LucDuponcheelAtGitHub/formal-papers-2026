@@ -251,6 +251,49 @@ def IndependentYearsLOFeasible {H D Y : ℕ}
   ((∀ k, 0 ≤ V.K k) ∧ (∀ i y t, y ∈ selectedYears → 0 ≤ V.x i (globalTime t y)) ∧
     (∀ j y t, y ∈ selectedYears → 0 ≤ V.w j (globalTime t y)))
 
+lemma IndependentYearsLOFeasible_def {H D Y : ℕ}
+    (P : StrategicParams H D Y) (selectedYears : Finset (Fin Y)) (V : StrategicVars H D Y) :
+    IndependentYearsLOFeasible P selectedYears V ↔
+      (∀ y ∈ selectedYears, ∀ t : Fin (H * D),
+        ∑ i ∈ outflowSet, V.x i (globalTime t y) ≤
+          P.vDotSolar (globalTime t y) * V.K .solar + P.vDotWind (globalTime t y) * V.K .wind) ∧
+      (∀ y ∈ selectedYears, ∀ t : Fin (H * D), t.val = 0 →
+        V.x .bStore (globalTime t y) = P.sBInit * V.K .battery ∧
+        V.w .h2Store (globalTime t y) = P.sH2Init * V.K .h2) ∧
+      (∀ y ∈ selectedYears, ∀ (t : Fin (H * D)) (ht : 0 < t.val),
+        V.x .bStore (globalTime t y) ≤ V.x .bStore (globalTime (intraYearPred t ht) y) +
+          Real.sqrt P.etaRTE * V.x .bIn (globalTime t y) -
+          (1 / Real.sqrt P.etaRTE) * V.x .bOut (globalTime t y) ∧
+        V.w .h2Store (globalTime t y) ≤ V.w .h2Store (globalTime (intraYearPred t ht) y) +
+          V.w .h2In (globalTime t y) - V.w .h2Out (globalTime t y)) ∧
+      (∀ y ∈ selectedYears, ∀ t : Fin (H * D),
+        let τ := globalTime t y
+        V.x .bOutE τ + V.x .bOutHB τ + V.x .bOutD τ + V.x .bOutA τ + V.x .bOutH2Comp τ ≤
+          P.etaHeat * V.x .bOut τ ∧
+        V.x .bStore τ ≤ P.deltaB ^ y.val * P.sBMax * V.K .battery ∧
+        V.w .h2Store τ ≤ P.sH2Max * V.K .h2 ∧
+        V.x .bOut τ ≤ P.deltaB ^ y.val * P.lambdaB * V.K .battery ∧
+        V.w .h2In τ ≤ P.lambdaH2 ∧ V.w .h2Out τ ≤ P.lambdaH2 ∧
+        V.w .hbH2 τ ≤ V.w .h2 τ + V.w .h2Out τ - V.w .h2In τ ∧
+        V.w .h2Out τ ≤ P.phiEH2Comp * (V.x .h2Comp τ + V.x .bOutH2Comp τ) ∧
+        V.w .h2 τ ≤ P.phiEH2 * (V.x .e τ + V.x .bOutE τ) ∧
+        V.w .h2 τ ≤ P.phiMH2H2O * V.w .h2o τ ∧
+        V.w .n2 τ ≤ P.phiEN2 * (V.x .a τ + V.x .bOutA τ) ∧
+        V.w .h2o τ ≤ P.phiEH2O * (V.x .d τ + V.x .bOutD τ) ∧
+        V.w .nh3 τ ≤ P.phiENH3 * (V.x .hb τ + V.x .bOutHB τ) ∧
+        V.w .nh3 τ ≤ P.phiMNH3N2 * V.w .n2 τ ∧
+        V.w .nh3 τ ≤ P.phiMNH3H2 * V.w .hbH2 τ ∧
+        V.x .e τ + V.x .bOutE τ ≤ P.deltaE ^ y.val * V.K .electrolyzer ∧
+        V.w .h2o τ ≤ V.K .desalination / hoursPerYear H D ∧
+        V.w .nh3 τ ≤ V.K .hb / hoursPerYear H D ∧
+        P.lambdaHBMin * V.K .hb / hoursPerYear H D ≤ V.w .nh3 τ ∧
+        P.lambdaHBMin * V.K .hb / (hoursPerYear H D * P.phiENH3) + P.lambdaHBE * V.K .hb ≤
+          V.x .hb τ + V.x .bOutHB τ) ∧
+      (∀ y ∈ selectedYears, P.kappa y ≤ ∑ t : Fin (H * D), V.w .nh3 (globalTime t y)) ∧
+      ((∀ k, 0 ≤ V.K k) ∧ (∀ i y t, y ∈ selectedYears → 0 ≤ V.x i (globalTime t y)) ∧
+        (∀ j y t, y ∈ selectedYears → 0 ≤ V.w j (globalTime t y))) :=
+  (Iff.rfl : IndependentYearsLOFeasible P selectedYears V ↔ _)
+
 /-! ### CLT and one-sided budget uncertainty sets -/
 
 /-- Index set `Fin H × \mathcal{D}_c` for perturbations within cluster `c`. -/
@@ -277,7 +320,7 @@ lemma cltUncertaintySet_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (
            (∀ (h : Fin H) (hh : 0 < h.val) dy,
              |u (h, dy) - u (⟨h.val - 1, by omega⟩, dy)| ≤ Δ * σDelta h)} := (rfl)
 
-@[simp, grind =]
+@[grind =]
 lemma mem_cltUncertaintySet_iff {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c : Fin k)
     (vBar σ σDelta : Fin H → ℝ) (ρ Γ Δ : ℝ) (u : ClusterPerturbIdx H D Y k assign c → ℝ) :
     u ∈ cltUncertaintySet assign c vBar σ σDelta ρ Γ Δ ↔
@@ -299,7 +342,7 @@ lemma budgetUncertaintySet_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k
     budgetUncertaintySet assign c vBar σ σDelta ρ Γ Δ =
       cltUncertaintySet assign c vBar σ σDelta ρ Γ Δ ∩ {u | ∀ idx, u idx ≤ 0} := (rfl)
 
-@[simp, grind =]
+@[grind =]
 lemma mem_budgetUncertaintySet_iff {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c : Fin k)
     (vBar σ σDelta : Fin H → ℝ) (ρ Γ Δ : ℝ) (u : ClusterPerturbIdx H D Y k assign c → ℝ) :
     u ∈ budgetUncertaintySet assign c vBar σ σDelta ρ Γ Δ ↔
@@ -507,6 +550,78 @@ def ConservativeAggFeasible {H D Y k : ℕ} (assign : ClusterAssignment D Y k)
       ∑ h : Fin H, (σSolar c h * V.K .solar + σWind c h * V.K .wind) ≥
     ∑ h : Fin H, ∑ dy : {dy : Fin D × Fin Y // dy ∈ clusterDays assign c},
       ∑ i ∈ outflowSet, V.x i (globalTime (intraYearTime h dy.1.1) dy.1.2)
+
+lemma FullRobustFeasible_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k)
+    (vBarSolar vBarWind : Fin k → Fin H → ℝ)
+    (uSetSolar uSetWind : ∀ c : Fin k, Set (ClusterPerturbIdx H D Y k assign c → ℝ))
+    (V : StrategicVars H D Y) :
+    FullRobustFeasible assign vBarSolar vBarWind uSetSolar uSetWind V ↔
+      ∀ (h : Fin H) (d : Fin D) (y : Fin Y),
+        let dy : {p : Fin D × Fin Y // p ∈ clusterDays assign (assign (d, y))} :=
+          ⟨(d, y), (mem_clusterDays_iff assign (assign (d, y)) (d, y)).mpr rfl⟩
+        ∀ uS ∈ uSetSolar (assign (d, y)), ∀ uW ∈ uSetWind (assign (d, y)),
+          (vBarSolar (assign (d, y)) h + uS (h, dy)) * V.K .solar +
+            (vBarWind (assign (d, y)) h + uW (h, dy)) * V.K .wind ≥
+          ∑ i ∈ outflowSet, V.x i (globalTime (intraYearTime h d) y) :=
+  (Iff.rfl : FullRobustFeasible assign vBarSolar vBarWind uSetSolar uSetWind V ↔ _)
+
+lemma NominalHourlyFeasible_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k)
+    (vBarSolar vBarWind : Fin k → Fin H → ℝ) (V : StrategicVars H D Y) :
+    NominalHourlyFeasible assign vBarSolar vBarWind V ↔
+      ∀ (h : Fin H) (d : Fin D) (y : Fin Y),
+        vBarSolar (assign (d, y)) h * V.K .solar + vBarWind (assign (d, y)) h * V.K .wind ≥
+          ∑ i ∈ outflowSet, V.x i (globalTime (intraYearTime h d) y) :=
+  (Iff.rfl : NominalHourlyFeasible assign vBarSolar vBarWind V ↔ _)
+
+lemma AggregatedWorstCaseFeasible_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k)
+    (vBarSolar vBarWind : Fin k → Fin H → ℝ)
+    (uSetSolar uSetWind : ∀ c : Fin k, Set (ClusterPerturbIdx H D Y k assign c → ℝ))
+    (V : StrategicVars H D Y) :
+    AggregatedWorstCaseFeasible assign vBarSolar vBarWind uSetSolar uSetWind V ↔
+      NominalHourlyFeasible assign vBarSolar vBarWind V ∧
+      ∀ c : Fin k,
+        ((clusterDays assign c).card : ℝ) *
+          ∑ h : Fin H, (vBarSolar c h * V.K .solar + vBarWind c h * V.K .wind) +
+        (⨅ uS : uSetSolar c, ∑ h : Fin H, ∑ dy, uS.1 (h, dy) * V.K .solar) +
+        (⨅ uW : uSetWind c, ∑ h : Fin H, ∑ dy, uW.1 (h, dy) * V.K .wind) ≥
+        ∑ h : Fin H, ∑ dy : {dy : Fin D × Fin Y // dy ∈ clusterDays assign c},
+          ∑ i ∈ outflowSet, V.x i (globalTime (intraYearTime h dy.1.1) dy.1.2) :=
+  (Iff.rfl : AggregatedWorstCaseFeasible assign vBarSolar vBarWind uSetSolar uSetWind V ↔ _)
+
+lemma IsClusterPerturbMinimizer_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c : Fin k)
+    (U : Set (ClusterPerturbIdx H D Y k assign c → ℝ))
+    (uHat : ClusterPerturbIdx H D Y k assign c → ℝ) :
+    IsClusterPerturbMinimizer assign c U uHat ↔
+      uHat ∈ U ∧ IsMinOn (fun u ↦ ∑ h : Fin H, ∑ dy, u (h, dy)) U uHat :=
+  (Iff.rfl : IsClusterPerturbMinimizer assign c U uHat ↔ _)
+
+lemma AggregatedRCFeasible_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k)
+    (vBarSolar vBarWind : Fin k → Fin H → ℝ)
+    (uHatSolar uHatWind : ∀ c : Fin k, ClusterPerturbIdx H D Y k assign c → ℝ)
+    (V : StrategicVars H D Y) :
+    AggregatedRCFeasible assign vBarSolar vBarWind uHatSolar uHatWind V ↔
+      NominalHourlyFeasible assign vBarSolar vBarWind V ∧
+      ∀ c : Fin k,
+        ((clusterDays assign c).card : ℝ) *
+          ∑ h : Fin H, (vBarSolar c h * V.K .solar + vBarWind c h * V.K .wind) +
+        ∑ h : Fin H, ∑ dy, (uHatSolar c (h, dy) * V.K .solar + uHatWind c (h, dy) * V.K .wind) ≥
+        ∑ h : Fin H, ∑ dy : {dy : Fin D × Fin Y // dy ∈ clusterDays assign c},
+          ∑ i ∈ outflowSet, V.x i (globalTime (intraYearTime h dy.1.1) dy.1.2) :=
+  (Iff.rfl : AggregatedRCFeasible assign vBarSolar vBarWind uHatSolar uHatWind V ↔ _)
+
+lemma ConservativeAggFeasible_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k)
+    (vBarSolar vBarWind σSolar σWind : Fin k → Fin H → ℝ) (Γ : ℝ)
+    (V : StrategicVars H D Y) :
+    ConservativeAggFeasible assign vBarSolar vBarWind σSolar σWind Γ V ↔
+      NominalHourlyFeasible assign vBarSolar vBarWind V ∧
+      ∀ c : Fin k,
+        ((clusterDays assign c).card : ℝ) *
+          ∑ h : Fin H, (vBarSolar c h * V.K .solar + vBarWind c h * V.K .wind) -
+        Γ * Real.sqrt ((clusterDays assign c).card : ℝ) *
+          ∑ h : Fin H, (σSolar c h * V.K .solar + σWind c h * V.K .wind) ≥
+        ∑ h : Fin H, ∑ dy : {dy : Fin D × Fin Y // dy ∈ clusterDays assign c},
+          ∑ i ∈ outflowSet, V.x i (globalTime (intraYearTime h dy.1.1) dy.1.2) :=
+  (Iff.rfl : ConservativeAggFeasible assign vBarSolar vBarWind σSolar σWind Γ V ↔ _)
 
 /-- Whenever a compact uncertainty set `U` is nonempty, an adversarial perturbation minimizer
 `\hat{\boldsymbol{u}}^c` exists. -/
@@ -720,6 +835,19 @@ def OneWorstCaseFeasible {H D Y k : ℕ} (assign : ClusterAssignment D Y k)
       (vBarWind (assign (d, y)) h + uHatWind (assign (d, y)) (h, dy)) * V.K .wind ≥
     ∑ i ∈ outflowSet, V.x i (globalTime (intraYearTime h d) y)
 
+lemma OneWorstCaseFeasible_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k)
+    (vBarSolar vBarWind : Fin k → Fin H → ℝ)
+    (uHatSolar uHatWind : ∀ c : Fin k, ClusterPerturbIdx H D Y k assign c → ℝ)
+    (V : StrategicVars H D Y) :
+    OneWorstCaseFeasible assign vBarSolar vBarWind uHatSolar uHatWind V ↔
+      ∀ (h : Fin H) (d : Fin D) (y : Fin Y),
+        let dy : {p : Fin D × Fin Y // p ∈ clusterDays assign (assign (d, y))} :=
+          ⟨(d, y), (mem_clusterDays_iff assign (assign (d, y)) (d, y)).mpr rfl⟩
+        (vBarSolar (assign (d, y)) h + uHatSolar (assign (d, y)) (h, dy)) * V.K .solar +
+          (vBarWind (assign (d, y)) h + uHatWind (assign (d, y)) (h, dy)) * V.K .wind ≥
+        ∑ i ∈ outflowSet, V.x i (globalTime (intraYearTime h d) y) :=
+  (Iff.rfl : OneWorstCaseFeasible assign vBarSolar vBarWind uHatSolar uHatWind V ↔ _)
+
 /-- Robustness hierarchy: under the one-sided budget uncertainty set,
 `\mathcal{F}_{\mathrm{full}} \subseteq \mathcal{F}_{\mathrm{one}} \subseteq
 \mathcal{F}_{\mathrm{agg}}` for any `K_s, K_w \ge 0`. -/
@@ -932,10 +1060,26 @@ def optimalTrajectorySlice {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c
     Set (ClusterPerturbIdx H D Y k assign c → ℝ) :=
   U ∩ {u | ∑ h : Fin H, ∑ dy, u (h, dy) = zetaStar}
 
+lemma optimalTrajectorySlice_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c : Fin k)
+    (U : Set (ClusterPerturbIdx H D Y k assign c → ℝ)) (zetaStar : ℝ) :
+    optimalTrajectorySlice assign c U zetaStar =
+      U ∩ {u | ∑ h : Fin H, ∑ dy, u (h, dy) = zetaStar} := (rfl)
+
+lemma mem_optimalTrajectorySlice_iff {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c : Fin k)
+    (U : Set (ClusterPerturbIdx H D Y k assign c → ℝ)) (zetaStar : ℝ)
+    (u : ClusterPerturbIdx H D Y k assign c → ℝ) :
+    u ∈ optimalTrajectorySlice assign c U zetaStar ↔
+      u ∈ U ∧ ∑ h : Fin H, ∑ dy, u (h, dy) = zetaStar := Iff.rfl
+
 /-- Squared Euclidean distance `\lVert u - \mu \rVert_2^2` between cluster perturbations. -/
 def perturbSqDist {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c : Fin k)
     (μ u : ClusterPerturbIdx H D Y k assign c → ℝ) : ℝ :=
   ∑ h : Fin H, ∑ dy, (u (h, dy) - μ (h, dy)) ^ 2
+
+lemma perturbSqDist_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c : Fin k)
+    (μ u : ClusterPerturbIdx H D Y k assign c → ℝ) :
+    perturbSqDist assign c μ u = ∑ h : Fin H, ∑ dy, (u (h, dy) - μ (h, dy)) ^ 2 := by
+  exact (by rw [perturbSqDist] : perturbSqDist assign c μ u = _)
 
 /-- Predicate stating that `uStar` is a quadratic-projection diversified trajectory for `μ`. -/
 def IsDiversifiedTrajectory {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c : Fin k)
@@ -943,6 +1087,14 @@ def IsDiversifiedTrajectory {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (
     (μ uStar : ClusterPerturbIdx H D Y k assign c → ℝ) : Prop :=
   uStar ∈ optimalTrajectorySlice assign c U zetaStar ∧
     IsMinOn (perturbSqDist assign c μ) (optimalTrajectorySlice assign c U zetaStar) uStar
+
+lemma IsDiversifiedTrajectory_def {H D Y k : ℕ} (assign : ClusterAssignment D Y k) (c : Fin k)
+    (U : Set (ClusterPerturbIdx H D Y k assign c → ℝ)) (zetaStar : ℝ)
+    (μ uStar : ClusterPerturbIdx H D Y k assign c → ℝ) :
+    IsDiversifiedTrajectory assign c U zetaStar μ uStar ↔
+      uStar ∈ optimalTrajectorySlice assign c U zetaStar ∧
+        IsMinOn (perturbSqDist assign c μ) (optimalTrajectorySlice assign c U zetaStar) uStar :=
+  (Iff.rfl : IsDiversifiedTrajectory assign c U zetaStar μ uStar ↔ _)
 
 private lemma perturbSqDist_parallelogram {H D Y k : ℕ} (assign : ClusterAssignment D Y k)
     (c : Fin k) (μ u₁ u₂ : ClusterPerturbIdx H D Y k assign c → ℝ) :

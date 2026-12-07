@@ -1,5 +1,7 @@
 # Isomorphisms of Abelian Cayley Graphs with Their Natural Edge-Colouring
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Shirin Alimirzaei and Dave Witte Morris,
 *Isomorphisms of abelian Cayley graphs with their natural edge-colouring*
 ([arXiv:2609.09563](https://arxiv.org/abs/2609.09563v1), staged source

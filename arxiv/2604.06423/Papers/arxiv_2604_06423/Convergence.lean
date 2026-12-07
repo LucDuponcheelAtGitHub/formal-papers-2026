@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manu Upadhyaya, "The Chambolle--Pock method
    also converges weakly with $0 < \theta \le 1$ and $\tau\sigma\|L\|^{2} < 4\theta(2-\theta)/(1
-   - 2\theta + 9\theta^{2} - 4\theta^{3})$", arXiv:2604.06423v1,
+   - 2\theta + 9\theta^{2} - 4\theta^{3})$", arXiv:2604.06423v2,
    https://arxiv.org/abs/2604.06423. Original paper copyright (c) 2026 Manu Upadhyaya, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.Bounded
 # Ergodic Duality Gap Rate and Weak Sequential Convergence of Chambolle--Pock
 
 Convergence theorems for the primal-first Chambolle--Pock method over `0 < θ ≤ 1`
-(`arXiv:2604.06423v1`):
+(`arXiv:2604.06423v2`):
 
 - **Ergodic `O(1 / k)` duality gap convergence**: under
   `ParamCond L τ σ θ`, the ergodic average `ergodicAvg` satisfies

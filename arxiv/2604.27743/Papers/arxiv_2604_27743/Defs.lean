@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Domb,
-   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v1),
+   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v2),
    https://arxiv.org/abs/2604.27743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.InformationTheory.Entropy.Shannon
 # Information Bottleneck Foundations and Canonical Carriers
 
 Foundational definitions of the Information Bottleneck (IB) and Kullback-Leibler (KL)
-rate-distortion framework from Sections 2 and 3.1--3.2 of arXiv:2604.27743v1, built on canonical
+rate-distortion framework from Sections 2 and 3.1--3.2 of arXiv:2604.27743v2, built on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Convexity.StdSimplex`,
 `ProbabilityTheory.IsProbDist`, `InformationTheory.discreteKLDiv`, `InformationTheory.klDiv`,
 and `InformationTheory.pmfShannonEntropyReal`) under standard Lean axioms.

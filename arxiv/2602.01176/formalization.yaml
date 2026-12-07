@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2602.01176"
     source_category: "arxiv"
     arxiv: "2602.01176"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     venue: "arXiv cs.LG (2026)"
     note: "source_tarball_sha256=0200f9a8ae4b3094a9a1c25312a1f87de6ab0fc95f90b61bb227205fa4201e13"
 

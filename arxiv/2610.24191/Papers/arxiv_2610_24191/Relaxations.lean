@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dustin G. Mixon, Tom Needham, Nathan
-   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v1),
+   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v2),
    https://arxiv.org/abs/2610.24191. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 This file formalizes the general spectral relaxation and Procrustes rounding, the sign-invariant
 spectral and semidefinite relaxations, and $k$-Fréchet mean clustering from Sections 4.1 and 4.3
 (`Relaxations.tex`) and Section 6.5 (`Numerics.tex`) of Mixon, Needham, and Willey,
-*Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v1`), under standard Lean
+*Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v2`), under standard Lean
 axioms (the cyclic-action relaxations from Section 4.4 are in `CyclicRelaxations.lean`):
 
 * **Section 4.1 (General Spectral Relaxation & Algorithm 1)**: `tupleTopBlock`, orthogonal

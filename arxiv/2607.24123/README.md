@@ -1,5 +1,7 @@
 # Optimal bounds for the ratio of differences of quadratic, arithmetic, and harmonic means (`arXiv:2607.24123`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two minor formula discrepancies identified in the compiled LaTeX source `sn-article.tex` (`arXiv:2607.24123v1`, submitted 27 July 2026) during formalization, together with compiling Lean counterexamples and amended statements in `Papers.arxiv_2607_24123`. Neither discrepancy affects the truth of the main results (Theorem 1.1 and Lemmas 2.1–2.3).

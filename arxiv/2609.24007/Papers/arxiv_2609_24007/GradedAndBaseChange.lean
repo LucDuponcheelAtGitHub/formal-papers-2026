@@ -26,8 +26,8 @@ import Mathlib.RingTheory.Flat.Basic
 /-!
 # Graded Homological Decomposition and Scalar Extension of `Ext`
 
-This module formalizes Section 2.2 (`lem:graded-facts`, `eq:Ext-decomp`, `lem:base-change`, and
-`eq:base-Ext`, lines 187--256) of Weiheng Xia, *"The Auslander--Reiten conjecture for quantum
+This module formalizes Section 2.2 (Lemma 2.2, Equation (2.2), Lemma 2.3, and
+Equation (2.3)) of Weiheng Xia, *"The Auslander--Reiten conjecture for quantum
 complete intersections"*, `arXiv:2609.24007v1`, under standard Lean axioms.
 
 ## Main declarations
@@ -37,30 +37,30 @@ complete intersections"*, `arXiv:2609.24007v1`, under standard Lean axioms.
   endofunctor.
 * `Papers.arxiv_2609_24007.homPaperShiftDirectSumEquiv`: `k`-linear decomposition of ungraded
   `B`-linear maps into homogeneous maps `⨁ d : ℤ, (U ⟶ paperShift V d) ≃ₗ[k] (U →ₗ[B] V)`
-  (`lem:graded-facts`(1)).
+  (Lemma 2.2(1)).
 * `Papers.arxiv_2609_24007.enoughProjectives_graded`,
   `Papers.arxiv_2609_24007.projective_iff_underlying`,
   `Papers.arxiv_2609_24007.exists_finiteDimensional_gradedProjectiveResolution`:
   enough projectives in `GradedModuleCat 𝒜`, equivalence with underlying projectivity, and
   existence of graded projective resolutions with finite-dimensional graded terms and degree-zero
-  differentials (`lem:graded-facts`(2)).
+  differentials (Lemma 2.2(2)).
 * `Papers.arxiv_2609_24007.extPaperShiftDirectSumEquiv`: graded decomposition of ordinary `Ext`
-  groups `Ext_B^n(U, V) ≃ₗ[k] ⨁ d : ℤ, Ext_{gmod B}^n(U, paperShift V d)` (`lem:graded-facts`(3),
-  `eq:Ext-decomp`).
+  groups `Ext_B^n(U, V) ≃ₗ[k] ⨁ d : ℤ, Ext_{gmod B}^n(U, paperShift V d)` (Lemma 2.2(3),
+  Equation (2.2)).
 * `Papers.arxiv_2609_24007.scalarExtFunctor`: exact `k`-linear scalar-extension functor
   `K ⊗[k] - : ModuleCat A ⥤ ModuleCat (K ⊗[k] A)` along a field extension `K / k`.
 * `Papers.arxiv_2609_24007.extBaseChangeEquiv`,
   `Papers.arxiv_2609_24007.projective_scalarExt_iff`: scalar-extension `K`-linear isomorphism
-  `K ⊗[k] Ext_A^n(M, N) ≃ₗ[K] Ext_{A_K}^n(M_K, N_K)` (`eq:base-Ext`) and projectivity ascent and
-  descent along `K / k` (`lem:base-change`).
+  `K ⊗[k] Ext_A^n(M, N) ≃ₗ[K] Ext_{A_K}^n(M_K, N_K)` (Equation (2.3)) and projectivity ascent and
+  descent along `K / k` (Lemma 2.3).
 
 ## Source correspondence
 
-* Section 2.2 (`\label{lem:graded-facts}`, `\label{eq:Ext-decomp}`, L187--223): `paperShift`,
+* Section 2.2, Lemma 2.2 and Equation (2.2): `paperShift`,
   `mem_paperShift_piece_iff`, `homPaperShiftDirectSumEquiv`, `enoughProjectives_graded`,
   `projective_iff_underlying`, `exists_finiteDimensional_gradedProjectiveResolution`,
   `extPaperShiftDirectSumEquiv`.
-* Section 2.2 (`\label{lem:base-change}`, `\label{eq:base-Ext}`, L225--256): `scalarExtFunctor`,
+* Section 2.2, Lemma 2.3 and Equation (2.3): `scalarExtFunctor`,
   `extBaseChangeEquiv`, `subsingleton_ext_scalarExt_iff`, `projective_scalarExt_iff`.
 
 ## Formalization notes
@@ -77,7 +77,7 @@ open scoped DirectSum TensorProduct ModuleCat
 
 universe u
 
-/-! ### 1. Paper Shift Convention and Graded Homological Facts (`lem:graded-facts`) -/
+/-! ### 1. Paper Shift Convention and Graded Homological Facts (Lemma 2.2) -/
 
 section GradedFacts
 
@@ -381,7 +381,7 @@ end HomAndExtDecomp
 
 end GradedFacts
 
-/-! ### 2. Scalar Extension along a Field Extension (`lem:base-change`) -/
+/-! ### 2. Scalar Extension along a Field Extension (Lemma 2.3) -/
 
 section BaseChange
 

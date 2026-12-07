@@ -57,13 +57,13 @@ optimality results compile under standard Lean axioms.
 ## Source correspondence
 
 - Source manuscript: `v3_arXiv_Manuscript.tex` (`arXiv:2602.18155v3`):
-  - Section 1, Theorem 1.1 (lines 274--304): global orbital stability bound (1.1) and
-    linear-in-time drift bound (1.2) in terms of $d_1 = |\mathbf{P}[\mathbf{x}_0] -
+  - Section 1, Theorem 1.1 (lines 274--304): global orbital stability bound (1.3) and
+    linear-in-time drift bound (1.4) in terms of $d_1 = |\mathbf{P}[\mathbf{x}_0] -
     \pi R^2 \mathbf{e}_3|$ and $d_2 = \|\boldsymbol{\varphi}_{0ss}\|^2 -
     R^{-2}\|\boldsymbol{\varphi}_{0s}\|^2$, without any smallness assumption.
-  - Subsection 2.4 (lines 893--1008): assembly of (1.1) and (1.2), tilted circular vortex
+  - Subsection 2.4 (lines 893--1008): assembly of (1.3) and (1.4), tilted circular vortex
     filament $\mathbf{x}^\alpha = Q^\alpha_y \mathbf{x}^R$, explicit perturbation formula,
-    $L^\infty$ norm identity, and optimality of (1.2).
+    $L^\infty$ norm identity, and optimality of (1.4).
 
 ## Formalization notes
 
@@ -599,7 +599,7 @@ theorem norm_zeroModeVec_tiltedCircularEvolution_sub (R α : ℝ) [Fact (0 < 2 *
   rw [hz, norm_smul, Real.norm_of_nonneg (div_nonneg ht hR.le), norm_sin_e0_add_cos_sub_one_e2]
   ring
 
-/-- **Joint non-vacuity and optimality of the linear drift estimate (1.2)**: for any radius
+/-- **Joint non-vacuity and optimality of the linear drift estimate (1.4)**: for any radius
 $R > 0$ and any $0 < \varepsilon \le 2\pi R^2$, choosing tilt angle
 $\alpha = 2 \arcsin(\varepsilon / (2\pi R^2)) > 0$ yields a non-circular unit-speed initial
 curve $\mathbf{x}_0 = \mathbf{x}^\alpha_0 \ne \mathbf{x}^R_0$ with arbitrarily small initial
@@ -667,7 +667,7 @@ theorem tiltedCircular_joint_nonvacuity_and_optimality (R : ℝ) [Fact (0 < 2 * 
     dsimp [q]
     field_simp [Real.pi_ne_zero, hR.ne']
 
-/-- Optimality of the constant in the linear-in-time drift bound (1.2): any constant $C$
+/-- Optimality of the constant in the linear-in-time drift bound (1.4): any constant $C$
 satisfying $|\mathcal{P}_0(\mathbf{x}(t) - \mathbf{x}^R(t) - \mathbf{x}_0)| \le
 C (d_1 + d_2) t$ for all unit-speed solutions of the periodic Localized Induction Equation
 must satisfy $C \ge \frac{1}{\pi R^3}$. -/
@@ -693,8 +693,8 @@ theorem orbitalStability_constant_ge_inv_pi_mul_cube (R C : ℝ) [Fact (0 < 2 * 
   rw [hdrift zero_le_one, hP, hE, add_zero, mul_one, mul_one] at hup
   exact le_of_mul_le_mul_right hup hε_pos
 
-/-- Optimality of the constant in the linear-in-time drift bound (1.2) for Tani--Nishiyama
-solutions: any constant $C$ satisfying (1.2) on `taniNishiyamaSolution` satisfies
+/-- Optimality of the constant in the linear-in-time drift bound (1.4) for Tani--Nishiyama
+solutions: any constant $C$ satisfying (1.4) on `taniNishiyamaSolution` satisfies
 $C \ge \frac{1}{\pi R^3}$. -/
 theorem orbitalStability_circularFilament_constant_ge (R C : ℝ) [Fact (0 < 2 * π * R)]
     (hstab : ∀ (x₀ : CircleSobolev 4 E₃) (hreal : IsRealPeriodic x₀)

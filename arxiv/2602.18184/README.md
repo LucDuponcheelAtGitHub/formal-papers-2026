@@ -1,12 +1,14 @@
-# Formalization of Doumas & Spektor (`arXiv:2602.18184v1`)
+# Formalization of Doumas & Spektor (`arXiv:2602.18184v2`)
 
-Lean 4 formalization of *Kolmogorov-Type Maximal Inequalities for Independent and Dependent Negative Binomial Random Variables: Sharp Bounds, Sub-Exponential Refinements, and Applications to Overdispersed Count Data* (`arXiv:2602.18184v1`, compiled source `paper_corrected_final_version.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Kolmogorov-Type Maximal Inequalities for Independent and Dependent Negative Binomial Random Variables: Sharp Bounds, Sub-Exponential Refinements, and Applications to Overdispersed Count Data* (`arXiv:2602.18184v2`, compiled source `paper_corrected_final_version.tex`).
 
 ## Formalization Notes
 
-### Statement and Formalization notes: `arXiv:2602.18184v1`
+### Statement and Formalization notes: `arXiv:2602.18184v2`
 
-This note documents discrepancies and boundary clarifications identified during Lean 4 formalization of Aristides V. Doumas and S. Spektor, *Kolmogorov-Type Maximal Inequalities for Independent and Dependent Negative Binomial Random Variables: Sharp Bounds, Sub-Exponential Refinements, and Applications to Overdispersed Count Data* (`arXiv:2602.18184v1`, compiled source `paper_corrected_final_version.tex`). All counterexamples, refutations, and adjusted formulations below are formally proved in `namespace Papers.arxiv_2602_18184` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This note documents discrepancies and boundary clarifications identified during Lean 4 formalization of Aristides V. Doumas and S. Spektor, *Kolmogorov-Type Maximal Inequalities for Independent and Dependent Negative Binomial Random Variables: Sharp Bounds, Sub-Exponential Refinements, and Applications to Overdispersed Count Data* (`arXiv:2602.18184v2`, compiled source `paper_corrected_final_version.tex`). All counterexamples, refutations, and adjusted formulations below are formally proved in `namespace Papers.arxiv_2602_18184` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Importantly, **all headline inequalities of the paper hold unconditionally** once the intermediate proof steps and boundary hypotheses are corrected as detailed below; in particular, Theorem 4.3 (`thm:bernstein_dep`) is proved unconditionally in `PoissonGammaBernstein.lean` (`bernstein_poisson_gamma_dep`).
 
@@ -80,7 +82,7 @@ Importantly, **all headline inequalities of the paper hold unconditionally** onc
 - **Title**: *Kolmogorov-Type Maximal Inequalities for Independent and Dependent Negative Binomial Random Variables: Sharp Bounds, Sub-Exponential Refinements, and Applications to Overdispersed Count Data*
 - **Author(s)**: Aristides V. Doumas, S. Spektor
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2602.18184 (`arXiv:2602.18184v1`); arXiv math.ST (2026)
+- **Source**: https://arxiv.org/abs/2602.18184 (`arXiv:2602.18184v2`); arXiv math.ST (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,28 +25,28 @@ import Mathlib.Analysis.SpecialFunctions.Log.Summable
 # Main Prime-Pair Asymptotics, RH Improvement, and Nyman--Beurling Consequences
 
 This module assembles the headline results of SeungJu Lee, *The Hardy--Littlewood asymptotic for
-prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`):
+prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`):
 
 - Positivity of the twin-prime constant `C_2 > 0` and singular series `𝔖(h) > 0` (`§1`), plus
   non-vacuity witnesses for the standing parameter range and smooth compact weights.
-- `Theorem \ref{thm:smoothed}` (`(1.5)`--`(1.7)`): quantitative smoothed correlation asymptotics
+- `Theorem 1.2` (`(1.5)`--`(1.7)`): quantitative smoothed correlation asymptotics
   for both `Λ(n) Λ(n + h)` and `log p log(p + h)`, with error `O_{h, W, ε}(x^{-Δ(ϑ) + ε})` under
-  `Hypothesis \ref{hyp:ratios}` and `O_{h, W, ε}(x^{ϑ - 7/8 + ε})` when RH is also assumed (given
+  `Hypothesis 2.1` and `O_{h, W, ε}(x^{ϑ - 7/8 + ε})` when RH is also assumed (given
   both in zero-axiom `*_of_RH` form taking `(hRH : RiemannHypothesis)` explicitly and in headline
   form instantiating the registered RH megatheorem `PaperLib.RiemannZeta.riemannHypothesis`).
-- `Theorem \ref{thm:main}` (`(1.3)`--`(1.4)`): Hardy--Littlewood asymptotics for
+- `Theorem 1.1` (`(1.3)`--`(1.4)`): Hardy--Littlewood asymptotics for
   `∑_{n ≤ x} Λ(n) Λ(n + h)`, `A_h(x)`, and `π_h(x)`.
-- `Corollary \ref{cor:series}` (`(1.9)`): logarithmic asymptotic and eventual linear-in-log lower
+- `Corollary 1.3` (`(1.9)`): logarithmic asymptotic and eventual linear-in-log lower
   bound for `B_h(x)`.
-- `Proposition \ref{prop:energy}` (`(8.9)`): conditional asymptotic and eventual linear lower bound
+- `Proposition 8.2` (`(8.8)`): conditional asymptotic and eventual linear lower bound
   for the second difference `F_x(h + 1) - 2 F_x(h) + F_x(h - 1)` of the Chebyshev increment energy.
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 1
-  (`\label{thm:main}`, `\label{thm:smoothed}`, `\label{cor:series}`), Section 6.3
-  (`\label{prop:localized-RH}`), Section 7 (`\label{sec:unsmoothing}`), and Section 8
-  (`\label{prop:energy}`).
+  (`Theorem 1.1`, `Theorem 1.2`, `Corollary 1.3`), Section 6.3
+  (`Proposition 6.3`), Section 7, and Section 8
+  (`Proposition 8.2`).
 
 ## Formalization notes
 
@@ -227,10 +227,10 @@ theorem standing_parameters_nonvacuous :
     by norm_num, le_rfl, by norm_num, ?_, by norm_num, hW, hW_pos⟩
   rw [delta_one_half.1]; norm_num
 
-/-! ### `Theorem \ref{thm:smoothed}` (`(1.5)`--`(1.7)`) and `Proposition \ref{prop:localized-RH}` -/
+/-! ### `Theorem 1.2` (`(1.5)`--`(1.7)`) and `Proposition 6.3` -/
 
-/-- **`Theorem \ref{thm:smoothed}` (`(1.5)`, von Mangoldt sum)**: under
-`Hypothesis \ref{hyp:ratios}`, for every `h ≥ 1`, real `W ∈ C_c^∞((1, κ_h))`, and
+/-- **`Theorem 1.2` (`(1.5)`, von Mangoldt sum)**: under
+`Hypothesis 2.1`, for every `h ≥ 1`, real `W ∈ C_c^∞((1, κ_h))`, and
 `0 < ε < Δ(ϑ)`,
 `∑_{n ≥ 1} (Λ(n) Λ(n + h) / n) W(n / x)^2 = 𝔖(h) ∫_0^∞ W(u)^2 du / u + O_{h, W, ε}(x^{-Δ(ϑ)+ε})`. -/
 theorem theorem_smoothed_vonMangoldt {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
@@ -244,8 +244,8 @@ theorem theorem_smoothed_vonMangoldt {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
         C * x ^ (-delta ϑ + ε) :=
   localized_vonMangoldt_correlation_asymptotic hϑ_lo hϑ_hi hν_lo hν_hi hrat hh hW hε_lo hε_hi
 
-/-- **`Theorem \ref{thm:smoothed}` (`(1.5)` + `(1.7)`, prime-pair sum)**: under
-`Hypothesis \ref{hyp:ratios}`, removing proper prime powers preserves the error
+/-- **`Theorem 1.2` (`(1.5)` + `(1.7)`, prime-pair sum)**: under
+`Hypothesis 2.1`, removing proper prime powers preserves the error
 `O_{h, W, ε}(x^{-Δ(ϑ) + ε})` for `∑_{p, p + h prime} (log p log(p + h) / p) W(p / x)^2`. -/
 theorem theorem_smoothed_primePair {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -269,8 +269,8 @@ theorem theorem_smoothed_primePair {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   simpa [neg_sub, sub_eq_add_neg, add_comm] using
     smoothed_primePair_asymptotic_of_localized hh hW hγ hloc'
 
-/-- **`Theorem \ref{thm:smoothed}` (`(1.6)`, von Mangoldt sum, explicit-RH zero-axiom form)**:
-assuming `Hypothesis \ref{hyp:ratios}` and `(hRH : RiemannHypothesis)`, for every
+/-- **`Theorem 1.2` (`(1.6)`, von Mangoldt sum, explicit-RH zero-axiom form)**:
+assuming `Hypothesis 2.1` and `(hRH : RiemannHypothesis)`, for every
 `0 < ε < 7/8 - ϑ`, the error improves to `O_{h, W, ε}(x^{ϑ - 7/8 + ε})`. -/
 theorem theorem_smoothed_vonMangoldt_of_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -284,8 +284,8 @@ theorem theorem_smoothed_vonMangoldt_of_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   localized_vonMangoldt_correlation_asymptotic_of_RH hϑ_lo hϑ_hi hν_lo hν_hi hrat hRH hh hW
     hε_lo hε_hi
 
-/-- **`Theorem \ref{thm:smoothed}` (`(1.6)` + `(1.7)`, prime-pair sum, explicit-RH zero-axiom
-form)**: assuming `Hypothesis \ref{hyp:ratios}` and `(hRH : RiemannHypothesis)`, removing proper
+/-- **`Theorem 1.2` (`(1.6)` + `(1.7)`, prime-pair sum, explicit-RH zero-axiom
+form)**: assuming `Hypothesis 2.1` and `(hRH : RiemannHypothesis)`, removing proper
 prime powers preserves the improved error `O_{h, W, ε}(x^{ϑ - 7/8 + ε})`. -/
 theorem theorem_smoothed_primePair_of_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -309,7 +309,7 @@ theorem theorem_smoothed_primePair_of_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   have hexp : -(7 / 8 - ϑ - ε) = ϑ - 7 / 8 + ε := by ring
   simpa only [hexp] using hres
 
-/-- **`Proposition \ref{prop:localized-RH}` (`(6.7)`, headline RH-megatheorem form)**: instantiating
+/-- **`Proposition 6.3` (`(6.7)`, headline RH-megatheorem form)**: instantiating
 the registered Riemann Hypothesis megatheorem `PaperLib.RiemannZeta.riemannHypothesis` in
 `localized_vonMangoldt_correlation_asymptotic_of_RH`. -/
 theorem proposition_localized_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
@@ -324,7 +324,7 @@ theorem proposition_localized_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   localized_vonMangoldt_correlation_asymptotic_of_RH hϑ_lo hϑ_hi hν_lo hν_hi hrat
     PaperLib.RiemannZeta.riemannHypothesis hh hV hε_lo hε_hi
 
-/-- **`Theorem \ref{thm:smoothed}` (`(1.6)`, von Mangoldt sum, headline RH-megatheorem form)**:
+/-- **`Theorem 1.2` (`(1.6)`, von Mangoldt sum, headline RH-megatheorem form)**:
 instantiating the registered Riemann Hypothesis megatheorem
 `PaperLib.RiemannZeta.riemannHypothesis` in `theorem_smoothed_vonMangoldt_of_RH`. -/
 theorem theorem_smoothed_vonMangoldt_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
@@ -339,7 +339,7 @@ theorem theorem_smoothed_vonMangoldt_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   theorem_smoothed_vonMangoldt_of_RH hϑ_lo hϑ_hi hν_lo hν_hi hrat
     PaperLib.RiemannZeta.riemannHypothesis hh hW hε_lo hε_hi
 
-/-- **`Theorem \ref{thm:smoothed}` (`(1.6)` + `(1.7)`, prime-pair sum, headline RH-megatheorem
+/-- **`Theorem 1.2` (`(1.6)` + `(1.7)`, prime-pair sum, headline RH-megatheorem
 form)**: instantiating the registered Riemann Hypothesis megatheorem
 `PaperLib.RiemannZeta.riemannHypothesis` in `theorem_smoothed_primePair_of_RH`. -/
 theorem theorem_smoothed_primePair_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
@@ -354,7 +354,7 @@ theorem theorem_smoothed_primePair_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   theorem_smoothed_primePair_of_RH hϑ_lo hϑ_hi hν_lo hν_hi hrat
     PaperLib.RiemannZeta.riemannHypothesis hh hW hε_lo hε_hi
 
-/-! ### `Theorem \ref{thm:main}` (`(1.3)`--`(1.4)`) and `Corollary \ref{cor:series}` (`(1.9)`) -/
+/-! ### `Theorem 1.1` (`(1.3)`--`(1.4)`) and `Corollary 1.3` (`(1.9)`) -/
 
 private lemma tendsto_zero_of_neg_rpow_bound {f : ℝ → ℝ} {γ : ℝ} (hγ : 0 < γ)
     (hbound : ∃ C x₀ : ℝ, 0 < C ∧ 2 ≤ x₀ ∧ ∀ x : ℝ, x₀ ≤ x → |f x| ≤ C * x ^ (-γ)) :
@@ -368,8 +368,8 @@ private lemma tendsto_zero_of_neg_rpow_bound {f : ℝ → ℝ} {γ : ℝ} (hγ :
   filter_upwards [eventually_ge_atTop x₀] with x hx
   simpa only [Real.norm_eq_abs] using hb x hx
 
-/-- **`Theorem \ref{thm:main}` (`(1.3)`, von Mangoldt correlation sum)**: under
-`Hypothesis \ref{hyp:ratios}`, `∑_{n ≤ x} Λ(n) Λ(n + h) = 𝔖(h) x + o(x)` as `x → ∞`. -/
+/-- **`Theorem 1.1` (`(1.3)`, von Mangoldt correlation sum)**: under
+`Hypothesis 2.1`, `∑_{n ≤ x} Λ(n) Λ(n + h) = 𝔖(h) x + o(x)` as `x → ∞`. -/
 theorem theorem_main_vonMangoldt {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
     (hrat : ZetaRatiosHypothesis ϑ ν) {h : ℕ} (hh : 1 ≤ h) :
@@ -397,7 +397,7 @@ private lemma smoothed_primePair_tendsto_zero {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ 
   have hexp : -(delta ϑ / 2) = -delta ϑ + delta ϑ / 2 := by ring
   simpa only [hexp] using hbound
 
-/-- **`Theorem \ref{thm:main}` (`(1.4)`, `A_h(x)`)**: under `Hypothesis \ref{hyp:ratios}`,
+/-- **`Theorem 1.1` (`(1.4)`, `A_h(x)`)**: under `Hypothesis 2.1`,
 `A_h(x) = ∑_{p ≤ x, p + h prime} log p log(p + h) = 𝔖(h) x + o(x)` as `x → ∞`. -/
 theorem theorem_main_logSum {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -407,7 +407,7 @@ theorem theorem_main_logSum {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   primePairLogSum_asymptotic_of_localized hh fun _ hW ↦
     smoothed_primePair_tendsto_zero hϑ_lo hϑ_hi hν_lo hν_hi hrat hh hW
 
-/-- **`Theorem \ref{thm:main}` (`(1.4)`, `π_h(x)`)**: under `Hypothesis \ref{hyp:ratios}`,
+/-- **`Theorem 1.1` (`(1.4)`, `π_h(x)`)**: under `Hypothesis 2.1`,
 `π_h(x) (log x)^2 / x → 𝔖(h)` as `x → ∞`. -/
 theorem theorem_main_primePairCount {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -417,8 +417,8 @@ theorem theorem_main_primePairCount {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   primePairCount_asymptotic_of_localized hh fun _ hW ↦
     smoothed_primePair_tendsto_zero hϑ_lo hϑ_hi hν_lo hν_hi hrat hh hW
 
-/-- **`Theorem \ref{thm:main}` (`(1.4)`, asymptotic equivalence `π_h(x) ~ 𝔖(h) x / (log x)^2`)**:
-for every positive even integer `h`, under `Hypothesis \ref{hyp:ratios}`,
+/-- **`Theorem 1.1` (`(1.4)`, asymptotic equivalence `π_h(x) ~ 𝔖(h) x / (log x)^2`)**:
+for every positive even integer `h`, under `Hypothesis 2.1`,
 `(π_h(x) : ℝ) ~[atTop] (𝔖(h) x / (log x)^2)`. -/
 theorem theorem_main_primePairCount_isEquivalent {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -445,7 +445,7 @@ theorem theorem_main_primePairCount_isEquivalent {ϑ ν : ℝ} (hϑ_lo : 1 / 2 �
     have hval_pos : 0 < singularSeries h * x / (Real.log x) ^ 2 := by positivity
     exact hval_pos.ne' hzero
 
-/-- **`Corollary \ref{cor:series}` (`(1.9)`)**: under `Hypothesis \ref{hyp:ratios}`,
+/-- **`Corollary 1.3` (`(1.9)`)**: under `Hypothesis 2.1`,
 `B_h(x) = 𝔖(h) log x + o(log x)` as `x → ∞`. -/
 theorem corollary_series_asymptotic {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -456,7 +456,7 @@ theorem corollary_series_asymptotic {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   primePairWeightedSeries_asymptotic_of_localized hh fun _ hW ↦
     smoothed_primePair_tendsto_zero hϑ_lo hϑ_hi hν_lo hν_hi hrat hh hW
 
-/-- **`Corollary \ref{cor:series}` (eventual lower bound)**: under `Hypothesis \ref{hyp:ratios}`,
+/-- **`Corollary 1.3` (eventual lower bound)**: under `Hypothesis 2.1`,
 for every `c < 𝔖(h)` (in particular `0 < c < 𝔖(h)`), there exists `x_c` such that
 `B_h(x) ≥ c log x` for every real `x ≥ x_c`. -/
 theorem corollary_series_eventually_ge {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
@@ -468,9 +468,9 @@ theorem corollary_series_eventually_ge {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     primePairWeightedSeries_eventually_ge_of_localized hh
       (fun _ hW ↦ smoothed_primePair_tendsto_zero hϑ_lo hϑ_hi hν_lo hν_hi hrat hh hW) hc
 
-/-! ### `Proposition \ref{prop:energy}` (`(8.9)`) under `Hypothesis \ref{hyp:ratios}` -/
+/-! ### `Proposition 8.2` (`(8.8)`) under `Hypothesis 2.1` -/
 
-/-- **`Proposition \ref{prop:energy}` (`(8.9)`)**: under `Hypothesis \ref{hyp:ratios}`,
+/-- **Proposition 8.2 (`(8.8)`)**: under `Hypothesis 2.1`,
 `F_x(h + 1) - 2 F_x(h) + F_x(h - 1) = 2 𝔖(h) x + o(x)` as `x → ∞`. -/
 theorem proposition_energy_asymptotic {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -483,8 +483,8 @@ theorem proposition_energy_asymptotic {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
   chebyshevIncrementEnergy_second_diff_asymptotic hh
     (theorem_main_vonMangoldt hϑ_lo hϑ_hi hν_lo hν_hi hrat hh)
 
-/-- **`Proposition \ref{prop:energy}` (eventual linear lower bound)**: under
-`Hypothesis \ref{hyp:ratios}`, for every `c < 2 𝔖(h)` (in particular `0 < c < 2 𝔖(h)`), there
+/-- **`Proposition 8.2` (eventual linear lower bound)**: under
+`Hypothesis 2.1`, for every `c < 2 𝔖(h)` (in particular `0 < c < 2 𝔖(h)`), there
 exists `x_c` such that `F_x(h + 1) - 2 F_x(h) + F_x(h - 1) ≥ c x` for every real `x ≥ x_c`. -/
 theorem proposition_energy_eventually_ge {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)

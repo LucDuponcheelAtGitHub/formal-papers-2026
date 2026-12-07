@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness or
-   uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright (c)
+   uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,10 +29,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Definable Curve Criterion for Conservative Set-Valued Fields
 
 Formalizes the o-minimal `C¹` definable curve test for conservative set-valued fields
-(`[Pauwels 2023, Theorem 2 & Lemma 6]`, cited in `\label{theo:main}`): a locally bounded,
-graph-closed, nonempty-valued definable set-valued map `D` is a conservative field for a locally
-Lipschitz definable function `f` whenever the chain rule holds almost everywhere along every `C¹`
-definable curve for `arXiv:2603.26503` (2026-04-22 snapshot) under standard Lean axioms.
+(`[Pauwels 2023, Theorem 2 & Lemma 6]`, cited in Theorem 4.9, `paper.tex:865`): a locally
+bounded, graph-closed, nonempty-valued definable set-valued map `D` is a conservative field for a
+locally Lipschitz definable function `f` whenever the chain rule holds almost everywhere along
+every `C¹` definable curve for `arXiv:2603.26503` (2026-04-22 snapshot) under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ definable curve for `arXiv:2603.26503` (2026-04-22 snapshot) under standard Lean
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - Proof of `\label{theo:main}` invoking `[Pauwels 2023, Theorem 2 and Lemma 6]`.
+  - Proof of Theorem 4.9 (`paper.tex:852–922`) invoking `[Pauwels 2023, Theorem 2 and Lemma 6]`.
 -/
 
 public section
@@ -418,7 +418,7 @@ private lemma definable_selection_ae_chainRule {E : Type*} [NormedAddCommGroup E
   rw [hdfg_eq, hid_cell (β t) hy₀_mem w, ← hdγ_eq, hΨ_pt, real_inner_comm]
 
 /-- O-minimal `C¹` definable curve criterion for conservative set-valued fields
-(`Pauwels 2023, Theorem 2 & Lemma 6`, cited in `\label{theo:main}`): a locally bounded,
+(`Pauwels 2023, Theorem 2 & Lemma 6`, cited in Theorem 4.9, `paper.tex:865`): a locally bounded,
 graph-closed, nonempty-valued definable set-valued map `D` is a conservative field for a locally
 Lipschitz definable function `f` whenever the chain rule holds almost everywhere along every `C¹`
 definable curve. -/

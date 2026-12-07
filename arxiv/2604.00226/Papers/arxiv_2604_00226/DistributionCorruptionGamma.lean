@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -13,10 +13,8 @@ formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
 public import PaperLib.Analysis.Variational.DirectMethod
-public import PaperLib.Analysis.Variational.MoscoConvergence
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Papers.arxiv_2604_00226.ConstrainedRockafellians
 public import Papers.arxiv_2604_00226.CorruptedFormulation
 public import Papers.arxiv_2604_00226.DistributionCorruption
 public import Papers.arxiv_2604_00226.PerturbationSpaces
@@ -24,10 +22,12 @@ public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
 public import Papers.arxiv_2604_00226.UncorruptedObjectives
 
+import PaperLib.Analysis.Variational.MoscoConvergence
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Papers.arxiv_2604_00226.ConstrainedRockafellians
 import Papers.arxiv_2604_00226.CorruptedPullback
 import Papers.arxiv_2604_00226.SmoothingStability
 import TauCeti.Analysis.Normed.Module.WeakSpace.Bounded
@@ -35,7 +35,7 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.Bounded
 /-!
 # Section 5.2 (Theorem 5.3): Weak-Strong `Γ`-Convergence for Distribution Corruption
 
-This module formalizes Theorem 5.3 of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`,
+This module formalizes Theorem 5.3 of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v2`,
 `Preprint.tex`, lines 1832–1841): weak-strong `Γ`-convergence of the distribution-corrupted
 Rockafellian functionals `Φ_ε^δ` (`smoothedDistCorruptedRockafellianOn`) to `Φ^δ`
 (`smoothedDistRockafellianOn`) under `WeakSolutionMapAssump μ s` (Assumption 5.1) and
@@ -55,8 +55,8 @@ preservation, and non-degenerate joint-hypothesis witness.
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{subsec:corruption to distribution}` (lines 1832–1841): Theorem 5.3.
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Section 5.2 (lines 1832–1841): Theorem 5.3.
 -/
 
 public section

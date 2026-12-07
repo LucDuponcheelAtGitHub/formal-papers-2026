@@ -50,16 +50,14 @@ axioms.
 
 ## Source correspondence
 
-- `\label{sec:manifold}`,
-  `\label{alg:manifold}` (Section IV-E, lines 2709–2767); `\label{sec:numerics}` (Section V-A,
-  lines 2800–2856).
+- Section IV-E / Algorithm 4 (lines 2709–2767); Section V-A (lines 2800–2856).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -101,9 +99,9 @@ private theorem norm_add_ofReal_mul_sq (z₀ z₁ : ℂ) (t : ℝ) :
 def constantModulusTangentSpace (w : Fin M → ℂ) : Set (Fin M → ℂ) :=
   {g | ∀ m, (g m * star (w m)).re = 0}
 theorem constantModulusTangentSpace_def (w : Fin M → ℂ) :
-    constantModulusTangentSpace w = {g | ∀ m, (g m * star (w m)).re = 0} := rfl
+    constantModulusTangentSpace w = {g | ∀ m, (g m * star (w m)).re = 0} := by rfl
 @[simp, grind =] theorem mem_constantModulusTangentSpace_iff {w g : Fin M → ℂ} :
-    g ∈ constantModulusTangentSpace w ↔ ∀ m, (g m * star (w m)).re = 0 := Iff.rfl
+    g ∈ constantModulusTangentSpace w ↔ ∀ m, (g m * star (w m)).re = 0 := by rfl
 
 /-- Euclidean / Wirtinger gradient
 $\nabla_{w^*} f(w) = \frac{a_t^H w}{\mathrm{Re}(w^H R_g w)} a_t -
@@ -117,7 +115,7 @@ theorem wirtingerGradMeanSIR_def (a_t : Fin M → ℂ)
     (Rg : Matrix (Fin M) (Fin M) ℂ) (w : Fin M → ℂ) :
     wirtingerGradMeanSIR a_t Rg w =
       (((star w ⬝ᵥ (Rg *ᵥ w)).re : ℂ)⁻¹ * (star a_t ⬝ᵥ w)) • a_t -
-        (((‖star a_t ⬝ᵥ w‖ ^ 2 / ((star w ⬝ᵥ (Rg *ᵥ w)).re) ^ 2) : ℝ) : ℂ) • (Rg *ᵥ w) := rfl
+        (((‖star a_t ⬝ᵥ w‖ ^ 2 / ((star w ⬝ᵥ (Rg *ᵥ w)).re) ^ 2) : ℝ) : ℂ) • (Rg *ᵥ w) := by rfl
 
 /-- Radial orthogonality of the Wirtinger gradient of `meanSIR`:
 $\mathrm{Re}(w^H \nabla_{w^*} f(w)) = 0$ whenever $\mathrm{Re}(w^H R_g w) > 0$. -/
@@ -198,10 +196,10 @@ noncomputable def riemannianProjectCM (w g : Fin M → ℂ) : Fin M → ℂ :=
   fun m ↦ g m - (((g m * star (w m)).re / ‖w m‖ ^ 2 : ℝ) : ℂ) * w m
 theorem riemannianProjectCM_def (w g : Fin M → ℂ) :
     riemannianProjectCM w g =
-      fun m ↦ g m - (((g m * star (w m)).re / ‖w m‖ ^ 2 : ℝ) : ℂ) * w m := rfl
+      fun m ↦ g m - (((g m * star (w m)).re / ‖w m‖ ^ 2 : ℝ) : ℂ) * w m := by rfl
 @[simp, grind =] theorem riemannianProjectCM_apply (w g : Fin M → ℂ) (m : Fin M) :
     riemannianProjectCM w g m =
-      g m - (((g m * star (w m)).re / ‖w m‖ ^ 2 : ℝ) : ℂ) * w m := rfl
+      g m - (((g m * star (w m)).re / ‖w m‖ ^ 2 : ℝ) : ℂ) * w m := by rfl
 
 /-- `riemannianProjectCM w g` lies in `constantModulusTangentSpace w` whenever all components of
 $w$ are non-zero. -/
@@ -268,7 +266,7 @@ noncomputable def riemannianGradMeanSIR (a_t : Fin M → ℂ) (Rg : Matrix (Fin 
     (w : Fin M → ℂ) : Fin M → ℂ := riemannianProjectCM w (wirtingerGradMeanSIR a_t Rg w)
 theorem riemannianGradMeanSIR_def (a_t : Fin M → ℂ) (Rg : Matrix (Fin M) (Fin M) ℂ)
     (w : Fin M → ℂ) :
-    riemannianGradMeanSIR a_t Rg w = riemannianProjectCM w (wirtingerGradMeanSIR a_t Rg w) := rfl
+    riemannianGradMeanSIR a_t Rg w = riemannianProjectCM w (wirtingerGradMeanSIR a_t Rg w) := by rfl
 
 /-- `riemannianGradMeanSIR a_t Rg w` lies in `constantModulusTangentSpace w` whenever all
 components of $w$ are non-zero. -/
@@ -314,9 +312,9 @@ $\mathrm{Retr}_w(v)_m = \sqrt{P_m}\, (w_m + v_m) / |w_m + v_m|$ onto $\mathcal{M
 noncomputable def constantModulusRetr (P_m : ℝ) (w v : Fin M → ℂ) : Fin M → ℂ :=
   fun m ↦ (Real.sqrt P_m / ‖w m + v m‖ : ℂ) * (w m + v m)
 theorem constantModulusRetr_def (P_m : ℝ) (w v : Fin M → ℂ) :
-    constantModulusRetr P_m w v = fun m ↦ (Real.sqrt P_m / ‖w m + v m‖ : ℂ) * (w m + v m) := rfl
+    constantModulusRetr P_m w v = fun m ↦ (Real.sqrt P_m / ‖w m + v m‖ : ℂ) * (w m + v m) := by rfl
 @[simp, grind =] theorem constantModulusRetr_apply (P_m : ℝ) (w v : Fin M → ℂ) (m : Fin M) :
-    constantModulusRetr P_m w v m = (Real.sqrt P_m / ‖w m + v m‖ : ℂ) * (w m + v m) := rfl
+    constantModulusRetr P_m w v m = (Real.sqrt P_m / ‖w m + v m‖ : ℂ) * (w m + v m) := by rfl
 
 private theorem norm_sqrt_div_norm_mul {P_m : ℝ} (hP : 0 ≤ P_m) {z : ℂ} (hz : z ≠ 0) :
     ‖(Real.sqrt P_m / ‖z‖ : ℂ) * z‖ = Real.sqrt P_m := by
@@ -395,9 +393,9 @@ $w_0^{\mathrm{MRT}} = \sqrt{P_m}\, a_t \oslash |a_t|$. -/
 noncomputable def mrtInitWeight (P_m : ℝ) (a_t : Fin M → ℂ) : Fin M → ℂ :=
   fun m ↦ (Real.sqrt P_m / ‖a_t m‖ : ℂ) * a_t m
 theorem mrtInitWeight_def (P_m : ℝ) (a_t : Fin M → ℂ) :
-    mrtInitWeight P_m a_t = fun m ↦ (Real.sqrt P_m / ‖a_t m‖ : ℂ) * a_t m := rfl
+    mrtInitWeight P_m a_t = fun m ↦ (Real.sqrt P_m / ‖a_t m‖ : ℂ) * a_t m := by rfl
 @[simp, grind =] theorem mrtInitWeight_apply (P_m : ℝ) (a_t : Fin M → ℂ) (m : Fin M) :
-    mrtInitWeight P_m a_t m = (Real.sqrt P_m / ‖a_t m‖ : ℂ) * a_t m := rfl
+    mrtInitWeight P_m a_t m = (Real.sqrt P_m / ‖a_t m‖ : ℂ) * a_t m := by rfl
 
 /-- `mrtInitWeight P_m a_t` lies on `constantModulusManifold (fun _ ↦ P_m)` whenever $P_m \ge 0$
 and all components of $a_t$ are non-zero. -/
@@ -453,10 +451,10 @@ noncomputable def mvdrProjectedInitWeight (P_m : ℝ) (Rg : Matrix (Fin M) (Fin 
   fun m ↦ (Real.sqrt P_m / ‖mvdrWeight Rg a_t m‖ : ℂ) * mvdrWeight Rg a_t m
 theorem mvdrProjectedInitWeight_def (P_m : ℝ) (Rg : Matrix (Fin M) (Fin M) ℂ) (a_t : Fin M → ℂ) :
     mvdrProjectedInitWeight P_m Rg a_t =
-      fun m ↦ (Real.sqrt P_m / ‖mvdrWeight Rg a_t m‖ : ℂ) * mvdrWeight Rg a_t m := rfl
+      fun m ↦ (Real.sqrt P_m / ‖mvdrWeight Rg a_t m‖ : ℂ) * mvdrWeight Rg a_t m := by rfl
 @[simp, grind =] theorem mvdrProjectedInitWeight_apply (P_m : ℝ) (Rg : Matrix (Fin M) (Fin M) ℂ)
     (a_t : Fin M → ℂ) (m : Fin M) : mvdrProjectedInitWeight P_m Rg a_t m =
-      (Real.sqrt P_m / ‖mvdrWeight Rg a_t m‖ : ℂ) * mvdrWeight Rg a_t m := rfl
+      (Real.sqrt P_m / ‖mvdrWeight Rg a_t m‖ : ℂ) * mvdrWeight Rg a_t m := by rfl
 
 /-- `mvdrProjectedInitWeight P_m Rg a_t` lies on `constantModulusManifold (fun _ ↦ P_m)` whenever
 $P_m \ge 0$ and every component of `mvdrWeight Rg a_t` is non-zero. -/
@@ -475,12 +473,12 @@ noncomputable def riemannianBeamformerIter (P_m η : ℝ) (a_t : Fin M → ℂ)
       ((η : ℂ) • riemannianGradMeanSIR a_t Rg (riemannianBeamformerIter P_m η a_t Rg k))
 @[simp, grind =] theorem riemannianBeamformerIter_zero (P_m η : ℝ) (a_t : Fin M → ℂ)
     (Rg : Matrix (Fin M) (Fin M) ℂ) :
-    riemannianBeamformerIter P_m η a_t Rg 0 = mvdrProjectedInitWeight P_m Rg a_t := rfl
+    riemannianBeamformerIter P_m η a_t Rg 0 = mvdrProjectedInitWeight P_m Rg a_t := by rfl
 @[simp, grind =] theorem riemannianBeamformerIter_succ (P_m η : ℝ) (a_t : Fin M → ℂ)
     (Rg : Matrix (Fin M) (Fin M) ℂ) (k : ℕ) :
     riemannianBeamformerIter P_m η a_t Rg (k + 1) =
       constantModulusRetr P_m (riemannianBeamformerIter P_m η a_t Rg k)
-        ((η : ℂ) • riemannianGradMeanSIR a_t Rg (riemannianBeamformerIter P_m η a_t Rg k)) := rfl
+        ((η : ℂ) • riemannianGradMeanSIR a_t Rg (riemannianBeamformerIter P_m η a_t Rg k)) := by rfl
 
 end ManifoldOptimization
 
@@ -491,11 +489,16 @@ section LEOFormation
 /-- Two-satellite 3D LEO formation positions $p_0 = (-150, 0, 600)$ and $p_1 = (150, 0, 600)$. -/
 noncomputable def leoFormationPos : Fin 2 → EuclideanSpace ℝ (Fin 3) :=
   fun m ↦ WithLp.toLp 2 (if m = 0 then ![-150, 0, 600] else ![150, 0, 600])
+theorem leoFormationPos_def : leoFormationPos =
+    fun m ↦ WithLp.toLp 2 (if m = 0 then ![-150, 0, 600] else ![150, 0, 600]) := by rfl
 /-- Airborne target position $q^\star = (0, 0, 10) \in \mathbb{R}^3$. -/
 noncomputable def leoFormationTarget : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 10]
+theorem leoFormationTarget_def : leoFormationTarget = WithLp.toLp 2 ![0, 0, 10] := by rfl
 /-- Compact 3D protection region $\mathcal{G} = \overline{B}(0, 20) \subset \mathbb{R}^3$. -/
 noncomputable def leoFormationProtectionRegion : Set (EuclideanSpace ℝ (Fin 3)) :=
   Metric.closedBall 0 20
+theorem leoFormationProtectionRegion_def :
+    leoFormationProtectionRegion = Metric.closedBall 0 20 := by rfl
 
 private noncomputable def leoReflectX :
     EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3) :=

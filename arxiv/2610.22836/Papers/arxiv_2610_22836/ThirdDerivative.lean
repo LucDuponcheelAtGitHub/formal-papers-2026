@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo Tan, Zhen Zhang, Qing-Long Zhou, "Metric
-   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v1),
+   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v2),
    https://arxiv.org/abs/2610.22836. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2610_22836.SecondDerivative
 This module formalizes Subsection 3.3 ("The integer frequency sum", Lemma 3.3 and the initial
 dyadic logarithmic partial-sum bound in the proof of Lemma 3.4) of Bo Tan, Zhen Zhang, and
 Qing-Long Zhou, *Metric Poissonian Pair Correlation Property Part 1: The Case $n + \log n$*
-(`arXiv:2610.22836v1`).
+(`arXiv:2610.22836v2`).
 
 Combining Weyl--van der Corput differencing (`CircleMethod.norm_sum_Ioc_nat_sq_le_weylVanDerCorput`)
 with `Papers.arxiv_2610_22836.norm_sum_stdExp_second_deriv_Ioo_le`, we prove:

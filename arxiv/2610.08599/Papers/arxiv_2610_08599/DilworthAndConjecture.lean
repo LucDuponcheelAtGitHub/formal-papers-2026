@@ -18,8 +18,8 @@ public import Mathlib.Order.Antisymmetrization
 public import Papers.arxiv_2610_08599.CGraph
 public import Papers.arxiv_2610_08599.DiameterAndMaster
 public import Papers.arxiv_2610_08599.DistanceSignlessLaplacian
-public import Papers.arxiv_2610_08599.LaplacianSpectrum
 
+import Papers.arxiv_2610_08599.LaplacianSpectrum
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Data.Matrix.Block
 import Mathlib.Tactic.FinCases
@@ -30,9 +30,9 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Section 5 of `arXiv:2610.08599`:
 1. Vicinal preorder & Dilworth number (`vicinalLE`, `VicinalPoset`, `dilworthNumber`, sum/join).
-2. Lou--Lin Theorem (`thm:LouLin`) via `cographDistApprox`, twin-pair inertia, and `IsCotree`.
-3. Trivial sets (`distLapTrivialSet`, `distSignlessLapTrivialSet`) and `thm:DLsimple`.
-4. Worked counterexample (`ex:DQquotientrepeat`) on `C(1, 3, 1, 2)` and `conj:DQdilworth`.
+2. Lou--Lin Theorem (`Theorem 5.2`) via `cographDistApprox`, twin-pair inertia, and `IsCotree`.
+3. Trivial sets (`distLapTrivialSet`, `distSignlessLapTrivialSet`) and `Theorem 5.3`.
+4. Worked counterexample (`Example 5.4`) on `C(1, 3, 1, 2)` and `Conjecture 5.5`.
 
 ## Main declarations
 
@@ -40,10 +40,10 @@ This module formalizes Section 5 of `arXiv:2610.08599`:
   `toVicinalPoset`, `dilworthNumber`, `dilworthNumber_eq_minChainCover`, `dilworthNumber_compl`,
   `one_le_dilworthNumber`, `dilworthNumber_bot`, `dilworthNumber_top`, `dilworthNumber_induce_le`,
   `Embedding.dilworthNumber_le`, `Iso.dilworthNumber_eq`, `dilworthNumber_{sum,join}_of_*`
-- Lou--Lin (`thm:LouLin`): `cographDistApprox`, `distanceMatrix_eq_cographDistApprox`,
+- Lou--Lin (`Theorem 5.2`): `cographDistApprox`, `distanceMatrix_eq_cographDistApprox`,
   `no_dist_eigenvalue_Ioo_neg_two_neg_one`, `mult_cographDistApprox_add_le_dilworthNumber`,
   `mult_dist_eigenvalue_le_dilworthNumber`, `louLin_distanceMatrix`
-- Trivial sets, `thm:DLsimple`, example & conjecture: `distLapTrivialSet`,
+- Trivial sets, `Theorem 5.3`, example & conjecture: `distLapTrivialSet`,
   `distSignlessLapTrivialSet`, `distLap_nonTrivial_multiplicity_eq_one`, `ex_1_3_1_2_*`,
   `ConjDQDilworth`, `conjDQDilworth_def`, `ex_1_3_1_2_attains_conjDQDilworth`
 
@@ -52,7 +52,7 @@ This module formalizes Section 5 of `arXiv:2610.08599`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08599
 
@@ -63,6 +63,7 @@ section VicinalPreorderAndDilworth
 open SimpleGraph
 
 /-- The vicinal preorder `u ≼ v` on a simple graph `G`: `N_G(u) ⊆ N_G[v]`. -/
+@[expose]
 def vicinalLE {V : Type*} (G : SimpleGraph V) (u v : V) : Prop := G.NeighborDominates v u
 /-- Definitional unfolding of `vicinalLE`. -/
 theorem vicinalLE_def {V : Type*} (G : SimpleGraph V) (u v : V) :
@@ -125,6 +126,7 @@ noncomputable instance instFintypeVicinalPoset {V : Type*} [Fintype V] (G : Simp
     Fintype (VicinalPoset G) := @Fintype.ofFinite _ (Finite.of_surjective
   (toAntisymmetrization (α := VicinalVertex G) (· ≤ ·)) Quotient.mk_surjective)
 /-- Canonical projection from `V` onto `VicinalPoset G`. -/
+@[expose]
 def toVicinalPoset {V : Type*} (G : SimpleGraph V) (v : V) : VicinalPoset G :=
   toAntisymmetrization (· ≤ ·) ⟨v⟩
 /-- Order characterization of `toVicinalPoset`. -/
@@ -139,6 +141,7 @@ theorem toVicinalPoset_surjective {V : Type*} (G : SimpleGraph V) :
   fun q ↦ let ⟨x, hx⟩ := Quotient.exists_rep q; ⟨x.val, hx⟩
 
 /-- The **Dilworth number** `∇(G)` of a finite simple graph `G`. -/
+@[expose]
 noncomputable def dilworthNumber {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
   Order.antichainWidth (VicinalPoset G)
 /-- Definitional unfolding of `dilworthNumber`. -/
@@ -356,6 +359,7 @@ section LouLinTheorem
 open SimpleGraph
 
 /-- The cograph distance surrogate `B(G) = 2(J - I) - A(G)`. -/
+@[expose]
 def cographDistApprox {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     Matrix V V ℝ :=
   (2 : ℝ) • (Matrix.of (fun _ _ ↦ (1 : ℝ)) - 1) - G.adjMatrix ℝ
@@ -696,8 +700,9 @@ private lemma eigCount_add_deficit_eq {V : Type*} [Fintype V] [DecidableEq V]
   let σ : LinearMap.ker (M.mulVecLin - θ • 1) →ₗ[ℝ] ℝ :=
     ⟨⟨fun x ↦ ∑ v : V, x.1 v, fun _ _ ↦ Finset.sum_add_distrib⟩, fun _ _ ↦ by simp [Finset.mul_sum]⟩
   have hker_eq : LinearMap.ker σ ≃ₗ[ℝ] ↥(eigZeroSumSubspace M θ) :=
-    ⟨⟨⟨fun ⟨⟨x, hx⟩, hs⟩ ↦ ⟨x, hx, hs⟩, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
-      fun ⟨x, hx, hs⟩ ↦ ⟨⟨x, hx⟩, hs⟩, fun ⟨⟨_, _⟩, _⟩ ↦ rfl, fun ⟨_, _, _⟩ ↦ rfl⟩
+    ⟨⟨⟨fun ⟨⟨x, hx⟩, hs⟩ ↦ ⟨x, hx, mem_zeroSumSubspace_iff.mpr hs⟩, fun _ _ ↦ rfl⟩,
+      fun _ _ ↦ rfl⟩, fun ⟨x, hx, hs⟩ ↦ ⟨⟨x, hx⟩, mem_zeroSumSubspace_iff.mp hs⟩,
+      fun ⟨⟨_, _⟩, _⟩ ↦ rfl, fun ⟨_, _, _⟩ ↦ rfl⟩
   rw [count_roots_charpoly_eq_finrank_ker hM θ, ← LinearMap.finrank_range_add_finrank_ker σ,
     hker_eq.finrank_eq]
   by_cases hex : ∃ x : V → ℝ, M *ᵥ x = θ • x ∧ ∑ v : V, x v ≠ 0
@@ -943,6 +948,7 @@ section TrivialSetsAndDLSimple
 
 /-- The distance-Laplacian trivial set `𝒯^L(cGraph α)`: `Tr_i + 1` on clique blocks (`Even i.1`,
 `2 ≤ α i`) and `Tr_i + 2` on independent blocks (`Odd i.1`, `2 ≤ α i`). -/
+@[expose]
 def distLapTrivialSet {m : ℕ} (α : Fin m → ℕ) : Set ℝ :=
   {θ | ∃ i : Fin m, 2 ≤ α i ∧
     ((Even i.1 ∧ θ = (blockTransmission α i : ℝ) + 1) ∨
@@ -959,6 +965,7 @@ theorem distLapTrivialSet_def {m : ℕ} (α : Fin m → ℕ) :
        (Odd i.1 ∧ θ = (blockTransmission α i : ℝ) + 2)) := Iff.rfl
 /-- The distance signless Laplacian trivial set `𝒯^Q(cGraph α)`: `Tr_i - 1` on clique blocks
 (`Even i.1`, `2 ≤ α i`) and `Tr_i - 2` on independent blocks (`Odd i.1`, `2 ≤ α i`). -/
+@[expose]
 def distSignlessLapTrivialSet {m : ℕ} (α : Fin m → ℕ) : Set ℝ :=
   {θ | ∃ i : Fin m, 2 ≤ α i ∧
     ((Even i.1 ∧ θ = (blockTransmission α i : ℝ) - 1) ∨
@@ -1207,6 +1214,7 @@ section ConjectureDQDilworth
 /-- **Conjecture (`conj:DQdilworth`)**: for every connected $\mathcal{C}$-graph `cGraph α`
 (`2 ≤ m`, `Even m`, `∀ i, 1 ≤ α i`), every eigenvalue `θ ∉ distSignlessLapTrivialSet α` of
 `(cGraph α).distSignlessLapMatrix ℝ` satisfies `mult(θ) ≤ dilworthNumber (cGraph α)`. -/
+@[expose]
 def ConjDQDilworth : Prop :=
   ∀ {m : ℕ}, 2 ≤ m → Even m → ∀ {α : Fin m → ℕ}, (∀ i, 1 ≤ α i) → ∀ {θ : ℝ},
     θ ∈ ((cGraph α).distSignlessLapMatrix ℝ).charpoly.roots →

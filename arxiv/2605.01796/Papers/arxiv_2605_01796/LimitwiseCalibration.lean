@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Martin-Maroto, Nabil Abderrahaman,
    Gonzalo G. de Polavieja, "Beyond ECE: Calibrated Size Ratio, Risk Assessment, and
-   Confidence-Weighted Metrics", arXiv:2605.01796 (v1), https://arxiv.org/abs/2605.01796v1.
+   Confidence-Weighted Metrics", arXiv:2605.01796 (v2), https://arxiv.org/abs/2605.01796v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.StrongLaw
 # Limitwise Calibration: Unbiasedness, Variance, and Consistency of CSR
 
 Probabilistic theory of the Calibrated Size Ratio under perfect limitwise calibration
-(`arXiv:2605.01796v1`): measurability, discrete-atom conditional calibration, automatic
+(`arXiv:2605.01796v2`): measurability, discrete-atom conditional calibration, automatic
 integrability of $Z_i = (1 - \mathbf{1}[\hat{Y}_i = Y_i]) / (1 - \mathrm{Conf}_i)$ for
 $\mathrm{Conf}_i < 1$, conditional and finite-sample unbiasedness $\mathbb{E}_P[\mathrm{CSR}] = 1$,
 strong-law convergence $\mathrm{CSR}_N \to 1$, extended-real and $L^2$ variance identities via

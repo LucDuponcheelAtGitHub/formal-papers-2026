@@ -34,23 +34,22 @@ Wang (2026), *Finite-sample Valid Permutation Inference under Multi-way Clusteri
   observed block `(I, J)` of side `s` to Procedure 1 on the `s × s` dyadic array.
 * `thm5_power_miss_lt_one`, `thm5_power_miss_eq_one`, `thm5_power_miss_cond_lt_one`,
   `thm5_power_miss_cond_eq_one`: Theorem 5 for general
-  $\rho_n \in (0, 1)$ with diverging biclique rate $s_n$, both in joint product probability and
-  conditional on `(X, D)`.
-* `thm5_power_miss_const_lt_one`, `thm5_power_miss_const_eq_one`: Constant missingness
-  $\rho \in (0, 1)$ specializations (Scenario (i), $\log n$ biclique rate).
+  $\rho_n \in (0, 1)$, both in joint product probability and conditional on `(X, D)`.
+* `thm5_power_miss_const_lt_one`, `thm5_power_miss_const_eq_one`:
+  Constant missingness $\rho \in (0, 1)$ (Scenario (i)) specializations.
 * `nonvacuity_thm5_power_miss_rademacher`: Joint non-vacuity witness for Theorem 5 on Rademacher
   random effects with $\rho = 1/2$, $t = 0$, $p = 1$, $K = 1$, $\beta = 1$.
 
 ## Source correspondence
 
-* Appendix A.2 (`\label{sec:power_CRP}`, lines 907–970): Theorem 5,
-  Scenario (i) constant missingness probability.
-* Appendix I.2 (`\label{sec:proof_CIPT_power}`, lines 1611–1630): Conditioning argument on the
+* Appendix A.2 (lines 907–970): Theorem 5,
+  Scenario (i) constant missingness probability and Scenarios (ii)–(iii) diminishing missingness.
+* Appendix I.2 (lines 1611–1630): Conditioning argument on the
   largest biclique event $\mathcal{E} = \{s_1 \ge s\}$ and reduction to Theorem 2.
 
 ## Formalization Notes
 
-* Assumption 4 (`\label{asmp:err}`, lines 397–407) vs Theorem 5:
+* Assumption 4 (lines 397–407) vs Theorem 5:
   the proof uses `IsErrorMomentFinite` directly (implied by `IsErrorMomentAssumption`) without
   invoking simultaneous variance normalization.
 * Theorem 5 assumes `s` is divisible by `K + 1`; as in
@@ -812,9 +811,37 @@ private lemma tendsto_cond_singleBlock_zero_of_prod {K : ℕ} [NeZero K]
         (randomEffectsMeasure (n := n) μ_η μ_ξ μ_ζ))
       hA_meas hprod hδ
 
-/-- Theorem 5 (`\label{thm:power_miss}`, $t \in [0, 1)$): under `IsRandomEffectsErrorModel`,
+private lemma tendsto_biclique_lt_max_prop1_zero (ρ : ℕ → unitInterval)
+    (hρ : ∀ n, 0 < (ρ n : ℝ) ∧ (ρ n : ℝ) < 1)
+    (hs1 : ∀ᶠ n in atTop, 1 ≤ prop1BicliqueSize n (ρ n : ℝ)) (M : ℕ) :
+    Tendsto (fun n : ℕ ↦ (setBer((Set.univ : Set (Fin n × Fin n)), ρ n)).real
+      {G | maxBalancedBicliqueSize G < max M (prop1BicliqueSize n (ρ n : ℝ))}) atTop (𝓝 0) := by
+  have hM0 : Tendsto (fun n : ℕ ↦ (setBer((Set.univ : Set (Fin n × Fin n)), ρ n)).real
+      {G | maxBalancedBicliqueSize G < M}) atTop (𝓝 0) := by
+    have h1 := tendsto_maxBalancedBicliqueSize_ge_const_one ρ hρ hs1 M
+    have hcomp : ∀ n : ℕ, (setBer((Set.univ : Set (Fin n × Fin n)), ρ n)).real
+        {G | maxBalancedBicliqueSize G < M} =
+        1 - (setBer((Set.univ : Set (Fin n × Fin n)), ρ n)).real
+          {G | M ≤ maxBalancedBicliqueSize G} := fun n ↦ by
+      have hm : MeasurableSet {G : Set (Fin n × Fin n) | M ≤ maxBalancedBicliqueSize G} :=
+        measurableSet_le measurable_const measurable_maxBalancedBicliqueSize
+      have hset : {G : Set (Fin n × Fin n) | maxBalancedBicliqueSize G < M} =
+          {G : Set (Fin n × Fin n) | M ≤ maxBalancedBicliqueSize G}ᶜ := by ext G; simp
+      rw [hset, probReal_compl_eq_one_sub hm]
+    simp_rw [hcomp]
+    simpa only [sub_self] using (tendsto_const_nhds (x := (1 : ℝ))).sub h1
+  have hs0 := tendsto_biclique_lt_prop1_zero ρ hρ
+  refine squeeze_zero (fun _ ↦ measureReal_nonneg) (fun n ↦ ?_) (by simpa using hM0.add hs0)
+  have hsub : {G : Set (Fin n × Fin n) |
+      maxBalancedBicliqueSize G < max M (prop1BicliqueSize n (ρ n : ℝ))} ⊆
+      {G | maxBalancedBicliqueSize G < M} ∪
+      {G | maxBalancedBicliqueSize G < prop1BicliqueSize n (ρ n : ℝ)} := by
+    intro G hG; exact lt_max_iff.mp (Set.mem_ofPred_eq.mp hG)
+  exact (measureReal_mono hsub).trans (measureReal_union_le _ _)
+
+/-- Theorem 5 ($t \in [0, 1)$): under `IsRandomEffectsErrorModel`,
 `IsErrorMomentAssumption`, MCAR missingness `setBer(Set.univ, ρ n)` with biclique lower-bound
-sequence `s n = prop1BicliqueSize n (ρ n : ℝ) → ∞`, `s n > (max (2 / κ) 2 + m_gap) * p n`,
+`s n = prop1BicliqueSize n (ρ n : ℝ)`, `s n > (max (2 / κ) 2 + m_gap) * p n`,
 and $|\beta_n| = \Omega(s_n^{-t / (1 + t)})$, the type-II error of single-block Procedure 2 on the
 largest balanced biclique converges to $0$ in joint probability over `(G, ω_e, ω_ε)`. -/
 theorem thm5_power_miss_lt_one {K : ℕ} [NeZero K]
@@ -822,7 +849,6 @@ theorem thm5_power_miss_lt_one {K : ℕ} [NeZero K]
     (hMod : IsRandomEffectsErrorModel μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe)
     (hMom : IsErrorMomentAssumption μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe t κ) (ht1 : t < 1)
     (ρ : ℕ → unitInterval) (hρ : ∀ n, 0 < (ρ n : ℝ) ∧ (ρ n : ℝ) < 1)
-    (hs_top : Tendsto (fun n ↦ prop1BicliqueSize n (ρ n : ℝ)) atTop atTop)
     {p : ℕ → ℕ}
     (hp : ∀ᶠ n : ℕ in atTop,
       (max (2 / κ) 2 + m_gap) * (p n : ℝ) < (prop1BicliqueSize n (ρ n : ℝ) : ℝ))
@@ -846,18 +872,22 @@ theorem thm5_power_miss_lt_one {K : ℕ} [NeZero K]
         singleBlockCiptPValue (x n) (β_D n) (γ n) (b n) π₀ σ₀ (V_sel n)
           q.1 q.2.1 q.2.2}) atTop (𝓝 0) := by
   obtain ⟨hη, hξ, hζ, hηe, hξe, hζe⟩ := isProbabilityMeasure_of_isRandomEffectsErrorModel hMod
+  have hs1 : ∀ᶠ n in atTop, 1 ≤ prop1BicliqueSize n (ρ n : ℝ) := by
+    filter_upwards [hp] with n hpn
+    have hcoeff : 0 < max (2 / κ) 2 + m_gap := by linarith [le_max_right (2 / κ) 2]
+    have hpos : (0 : ℝ) < (prop1BicliqueSize n (ρ n : ℝ) : ℝ) :=
+      lt_of_le_of_lt (mul_nonneg hcoeff.le (Nat.cast_nonneg _)) hpn
+    exact Nat.succ_le_of_lt (Nat.cast_pos.mp hpos)
   rw [Metric.tendsto_nhds]; intro ε hε
   have hε2 : 0 < ε / 2 := half_pos hε
   have ht0 : 0 ≤ t := ((isErrorMomentAssumption_iff _ _ _ _ _ _ _ _).mp hMom).1.1
   have ht_nn : 0 ≤ t / (1 + t) := div_nonneg ht0 (by linarith)
   have hev_m := eventually_thm2_typeII_lt_of_lt_one (K := K) hm hc_β hε2 hMod hMom.toFinite ht1
   obtain ⟨M₀, hM₀⟩ := eventually_atTop.mp hev_m
-  filter_upwards [hp, hb, hV, hs_top.eventually (eventually_ge_atTop (max M₀ 1)),
-    (tendsto_biclique_lt_prop1_zero ρ hρ).eventually (gt_mem_nhds hε2)]
-    with n hpn hbn hVn hsn hGn
-  have hs_pos : 0 < prop1BicliqueSize n (ρ n : ℝ) :=
-    lt_of_lt_of_le Nat.zero_lt_one ((le_max_right M₀ 1).trans hsn)
-  have h_unif : ∀ m : ℕ, prop1BicliqueSize n (ρ n : ℝ) ≤ m →
+  filter_upwards [hs1, hp, hb, hV,
+    (tendsto_biclique_lt_max_prop1_zero ρ hρ hs1 M₀).eventually (gt_mem_nhds hε2)]
+    with n hs1n hpn hbn hVn hGn
+  have h_unif : ∀ m : ℕ, max M₀ (prop1BicliqueSize n (ρ n : ℝ)) ≤ m →
       ∀ (X_m : Matrix (Fin (m ^ 2)) (Fin (p n)) ℝ) (π_m σ_m : Equiv.Perm (Fin m)),
       ((randomEffectsMeasure (n := m) μ_ηe μ_ξe μ_ζe).prod
         (randomEffectsMeasure (n := m) μ_η μ_ξ μ_ζ)).real
@@ -867,30 +897,30 @@ theorem thm5_power_miss_lt_one {K : ℕ} [NeZero K]
             (fun k ↦ dyadicPermMat (algConstructPerm K π_m k.succ)
               (algConstructPerm K σ_m k.succ))
             (dyadicOutcomeVec X_m (dyadicTreatmentMat X_m (β_D n) (randomEffectsVec m q.1)) (γ n)
-              (fun _ ↦ b n) (randomEffectsVec m q.2))} ≤ ε / 2 := fun m hm_s X_m π_m σ_m ↦ by
-    have hm_M₀ : M₀ ≤ m := ((le_max_left M₀ 1).trans hsn).trans hm_s
+              (fun _ ↦ b n) (randomEffectsVec m q.2))} ≤ ε / 2 := fun m hm_max X_m π_m σ_m ↦ by
+    have hm_M₀ : M₀ ≤ m := (le_max_left M₀ _).trans hm_max
+    have hm_s : prop1BicliqueSize n (ρ n : ℝ) ≤ m := (le_max_right M₀ _).trans hm_max
     have hpm : (max (2 / κ) 2 + m_gap) * (p n : ℝ) < (m : ℝ) :=
       hpn.trans_le (Nat.cast_le.mpr hm_s)
     have hbm : c_β * (m : ℝ) ^ (-(t / (1 + t))) ≤ |b n| :=
-      (mul_le_mul_of_nonneg_left (rpow_neg_le_of_le hs_pos hm_s ht_nn) hc_β.le).trans hbn
+      (mul_le_mul_of_nonneg_left (rpow_neg_le_of_le hs1n hm_s ht_nn) hc_β.le).trans hbn
     exact hM₀ m hm_M₀ (p n) hpm X_m (β_D n) (γ n) hbm π_m σ_m (V_sel n m X_m π_m σ_m)
       (hVn m hm_s X_m π_m σ_m)
-  have hle := missingPower_singleBlock_prob_le (ρ n) μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe (x n) (β_D n)
-    (γ n) (b n) π₀ σ₀ (V_sel n) hε2.le h_unif
+  have hle := missingPower_singleBlock_prob_le (s := max M₀ (prop1BicliqueSize n (ρ n : ℝ)))
+    (ρ n) μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe (x n) (β_D n) (γ n) (b n) π₀ σ₀ (V_sel n) hε2.le h_unif
   rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg]
   linarith
 
-/-- Theorem 5 (`\label{thm:power_miss}`, $t = 1$): under `IsRandomEffectsErrorModel`,
-`IsErrorMomentAssumption`, MCAR missingness `setBer(Set.univ, ρ n)` with `s n → ∞`,
-`s n > (max (2 / κ) 2 + m_gap) * p n`, and $|\beta_n| = \omega(s_n^{-1 / 2})$, the type-II error
-of single-block Procedure 2 on the largest balanced biclique converges to $0$ in joint probability
-over `(G, ω_e, ω_ε)`. -/
+/-- Theorem 5 ($t = 1$): under `IsRandomEffectsErrorModel`,
+`IsErrorMomentAssumption`, MCAR missingness `setBer(Set.univ, ρ n)` with biclique lower-bound
+`s n = prop1BicliqueSize n (ρ n : ℝ)`, `s n > (max (2 / κ) 2 + m_gap) * p n`,
+and $|\beta_n| = \omega(s_n^{-1 / 2})$, the type-II error of single-block Procedure 2 on the
+largest balanced biclique converges to $0$ in joint probability over `(G, ω_e, ω_ε)`. -/
 theorem thm5_power_miss_eq_one {K : ℕ} [NeZero K]
     {μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ} {κ m_gap : ℝ} (hm : 0 < m_gap)
     (hMod : IsRandomEffectsErrorModel μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe)
     (hMom : IsErrorMomentAssumption μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe 1 κ)
     (ρ : ℕ → unitInterval) (hρ : ∀ n, 0 < (ρ n : ℝ) ∧ (ρ n : ℝ) < 1)
-    (hs_top : Tendsto (fun n ↦ prop1BicliqueSize n (ρ n : ℝ)) atTop atTop)
     {p : ℕ → ℕ}
     (hp : ∀ᶠ n : ℕ in atTop,
       (max (2 / κ) 2 + m_gap) * (p n : ℝ) < (prop1BicliqueSize n (ρ n : ℝ) : ℝ))
@@ -914,17 +944,21 @@ theorem thm5_power_miss_eq_one {K : ℕ} [NeZero K]
         singleBlockCiptPValue (x n) (β_D n) (γ n) (b n) π₀ σ₀ (V_sel n)
           q.1 q.2.1 q.2.2}) atTop (𝓝 0) := by
   obtain ⟨hη, hξ, hζ, hηe, hξe, hζe⟩ := isProbabilityMeasure_of_isRandomEffectsErrorModel hMod
+  have hs1 : ∀ᶠ n in atTop, 1 ≤ prop1BicliqueSize n (ρ n : ℝ) := by
+    filter_upwards [hp] with n hpn
+    have hcoeff : 0 < max (2 / κ) 2 + m_gap := by linarith [le_max_right (2 / κ) 2]
+    have hpos : (0 : ℝ) < (prop1BicliqueSize n (ρ n : ℝ) : ℝ) :=
+      lt_of_le_of_lt (mul_nonneg hcoeff.le (Nat.cast_nonneg _)) hpn
+    exact Nat.succ_le_of_lt (Nat.cast_pos.mp hpos)
   rw [Metric.tendsto_nhds]; intro ε hε
   have hε2 : 0 < ε / 2 := half_pos hε
   obtain ⟨M_β, hM_β, hev_m⟩ :=
     eventually_thm2_typeII_lt_of_eq_one (K := K) hm hε2 hMod hMom.toFinite
   obtain ⟨M₀, hM₀⟩ := eventually_atTop.mp hev_m
-  filter_upwards [hp, hb M_β hM_β, hV, hs_top.eventually (eventually_ge_atTop (max M₀ 1)),
-    (tendsto_biclique_lt_prop1_zero ρ hρ).eventually (gt_mem_nhds hε2)]
-    with n hpn hbn hVn hsn hGn
-  have hs_pos : 0 < prop1BicliqueSize n (ρ n : ℝ) :=
-    lt_of_lt_of_le Nat.zero_lt_one ((le_max_right M₀ 1).trans hsn)
-  have h_unif : ∀ m : ℕ, prop1BicliqueSize n (ρ n : ℝ) ≤ m →
+  filter_upwards [hs1, hp, hb M_β hM_β, hV,
+    (tendsto_biclique_lt_max_prop1_zero ρ hρ hs1 M₀).eventually (gt_mem_nhds hε2)]
+    with n hs1n hpn hbn hVn hGn
+  have h_unif : ∀ m : ℕ, max M₀ (prop1BicliqueSize n (ρ n : ℝ)) ≤ m →
       ∀ (X_m : Matrix (Fin (m ^ 2)) (Fin (p n)) ℝ) (π_m σ_m : Equiv.Perm (Fin m)),
       ((randomEffectsMeasure (n := m) μ_ηe μ_ξe μ_ζe).prod
         (randomEffectsMeasure (n := m) μ_η μ_ξ μ_ζ)).real
@@ -934,21 +968,22 @@ theorem thm5_power_miss_eq_one {K : ℕ} [NeZero K]
             (fun k ↦ dyadicPermMat (algConstructPerm K π_m k.succ)
               (algConstructPerm K σ_m k.succ))
             (dyadicOutcomeVec X_m (dyadicTreatmentMat X_m (β_D n) (randomEffectsVec m q.1)) (γ n)
-              (fun _ ↦ b n) (randomEffectsVec m q.2))} ≤ ε / 2 := fun m hm_s X_m π_m σ_m ↦ by
-    have hm_M₀ : M₀ ≤ m := ((le_max_left M₀ 1).trans hsn).trans hm_s
+              (fun _ ↦ b n) (randomEffectsVec m q.2))} ≤ ε / 2 := fun m hm_max X_m π_m σ_m ↦ by
+    have hm_M₀ : M₀ ≤ m := (le_max_left M₀ _).trans hm_max
+    have hm_s : prop1BicliqueSize n (ρ n : ℝ) ≤ m := (le_max_right M₀ _).trans hm_max
     have hpm : (max (2 / κ) 2 + m_gap) * (p n : ℝ) < (m : ℝ) :=
       hpn.trans_le (Nat.cast_le.mpr hm_s)
     have hbm : M_β * (m : ℝ) ^ (-(1 / 2 : ℝ)) ≤ |b n| :=
       (mul_le_mul_of_nonneg_left
-        (rpow_neg_le_of_le hs_pos hm_s (by norm_num : (0 : ℝ) ≤ 1 / 2)) hM_β.le).trans hbn
+        (rpow_neg_le_of_le hs1n hm_s (by norm_num : (0 : ℝ) ≤ 1 / 2)) hM_β.le).trans hbn
     exact hM₀ m hm_M₀ (p n) hpm X_m (β_D n) (γ n) hbm π_m σ_m (V_sel n m X_m π_m σ_m)
       (hVn m hm_s X_m π_m σ_m)
-  have hle := missingPower_singleBlock_prob_le (ρ n) μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe (x n) (β_D n)
-    (γ n) (b n) π₀ σ₀ (V_sel n) hε2.le h_unif
+  have hle := missingPower_singleBlock_prob_le (s := max M₀ (prop1BicliqueSize n (ρ n : ℝ)))
+    (ρ n) μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe (x n) (β_D n) (γ n) (b n) π₀ σ₀ (V_sel n) hε2.le h_unif
   rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg]
   linarith
 
-/-- Conditional-in-probability form of Theorem 5 (`\label{thm:power_miss}`, $t \in [0, 1)$): given
+/-- Conditional-in-probability form of Theorem 5 ($t \in [0, 1)$): given
 $(\mathbf{X}, \mathbf{D})$, $\mathbb{P}(\mathrm{pval} > \frac{1}{K+1} \mid \mathbf{X}, \mathbf{D})
 \to_p 0$ as $n \to \infty$, matching lines 932 and 1619–1629 of `arxiv_v2.tex`. -/
 theorem thm5_power_miss_cond_lt_one {K : ℕ} [NeZero K]
@@ -956,7 +991,6 @@ theorem thm5_power_miss_cond_lt_one {K : ℕ} [NeZero K]
     (hMod : IsRandomEffectsErrorModel μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe)
     (hMom : IsErrorMomentAssumption μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe t κ) (ht1 : t < 1)
     (ρ : ℕ → unitInterval) (hρ : ∀ n, 0 < (ρ n : ℝ) ∧ (ρ n : ℝ) < 1)
-    (hs_top : Tendsto (fun n ↦ prop1BicliqueSize n (ρ n : ℝ)) atTop atTop)
     {p : ℕ → ℕ}
     (hp : ∀ᶠ n : ℕ in atTop,
       (max (2 / κ) 2 + m_gap) * (p n : ℝ) < (prop1BicliqueSize n (ρ n : ℝ) : ℝ))
@@ -981,9 +1015,9 @@ theorem thm5_power_miss_cond_lt_one {K : ℕ} [NeZero K]
           singleBlockCiptPValue (x n) (β_D n) (γ n) (b n) π₀ σ₀ (V_sel n)
             q.1 ω_e q.2}}) atTop (𝓝 0) :=
   tendsto_cond_singleBlock_zero_of_prod hMod ρ x β_D γ b π₀ σ₀ V_sel
-    (thm5_power_miss_lt_one hm hMod hMom ht1 ρ hρ hs_top hp x β_D γ hc_β hb π₀ σ₀ V_sel hV) hδ
+    (thm5_power_miss_lt_one hm hMod hMom ht1 ρ hρ hp x β_D γ hc_β hb π₀ σ₀ V_sel hV) hδ
 
-/-- Conditional-in-probability form of Theorem 5 (`\label{thm:power_miss}`, $t = 1$): given
+/-- Conditional-in-probability form of Theorem 5 ($t = 1$): given
 $(\mathbf{X}, \mathbf{D})$, $\mathbb{P}(\mathrm{pval} > \frac{1}{K+1} \mid \mathbf{X}, \mathbf{D})
 \to_p 0$ as $n \to \infty$. -/
 theorem thm5_power_miss_cond_eq_one {K : ℕ} [NeZero K]
@@ -991,7 +1025,6 @@ theorem thm5_power_miss_cond_eq_one {K : ℕ} [NeZero K]
     (hMod : IsRandomEffectsErrorModel μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe)
     (hMom : IsErrorMomentAssumption μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe 1 κ)
     (ρ : ℕ → unitInterval) (hρ : ∀ n, 0 < (ρ n : ℝ) ∧ (ρ n : ℝ) < 1)
-    (hs_top : Tendsto (fun n ↦ prop1BicliqueSize n (ρ n : ℝ)) atTop atTop)
     {p : ℕ → ℕ}
     (hp : ∀ᶠ n : ℕ in atTop,
       (max (2 / κ) 2 + m_gap) * (p n : ℝ) < (prop1BicliqueSize n (ρ n : ℝ) : ℝ))
@@ -1016,9 +1049,9 @@ theorem thm5_power_miss_cond_eq_one {K : ℕ} [NeZero K]
           singleBlockCiptPValue (x n) (β_D n) (γ n) (b n) π₀ σ₀ (V_sel n)
             q.1 ω_e q.2}}) atTop (𝓝 0) :=
   tendsto_cond_singleBlock_zero_of_prod hMod ρ x β_D γ b π₀ σ₀ V_sel
-    (thm5_power_miss_eq_one hm hMod hMom ρ hρ hs_top hp x β_D γ hb π₀ σ₀ V_sel hV) hδ
+    (thm5_power_miss_eq_one hm hMod hMom ρ hρ hp x β_D γ hb π₀ σ₀ V_sel hV) hδ
 
-/-- Scenario (i) (Appendix A.2 `\label{sec:power_CRP}`, lines 941–946): for constant MCAR
+/-- Scenario (i) (Appendix A.2, lines 941–946): for constant MCAR
 observation probability $\rho \in (0, 1)$, `prop1BicliqueSize n ρ` diverges logarithmically to
 $\infty$. -/
 theorem tendsto_prop1BicliqueSize_const_atTop {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ < 1) :
@@ -1062,7 +1095,7 @@ theorem thm5_power_miss_const_lt_one {K : ℕ} [NeZero K]
         singleBlockCiptPValue (x n) (β_D n) (γ n) (b n) π₀ σ₀ (V_sel n)
           q.1 q.2.1 q.2.2}) atTop (𝓝 0) :=
   thm5_power_miss_lt_one hm hMod hMom ht1 (fun _ ↦ ρ) (fun _ ↦ hρ)
-    (tendsto_prop1BicliqueSize_const_atTop hρ.1 hρ.2) hp x β_D γ hc_β hb π₀ σ₀ V_sel hV
+    hp x β_D γ hc_β hb π₀ σ₀ V_sel hV
 
 /-- Theorem 5 specialization to constant missingness probability $\rho \in (0, 1)$ (Scenario (i))
 with $t = 1$. -/
@@ -1094,11 +1127,11 @@ theorem thm5_power_miss_const_eq_one {K : ℕ} [NeZero K]
         singleBlockCiptPValue (x n) (β_D n) (γ n) (b n) π₀ σ₀ (V_sel n)
           q.1 q.2.1 q.2.2}) atTop (𝓝 0) :=
   thm5_power_miss_eq_one hm hMod hMom (fun _ ↦ ρ) (fun _ ↦ hρ)
-    (tendsto_prop1BicliqueSize_const_atTop hρ.1 hρ.2) hp x β_D γ hb π₀ σ₀ V_sel hV
+    hp x β_D γ hb π₀ σ₀ V_sel hV
 
 /-! ### 4. Rademacher Non-Vacuity Witness for Theorem 5 -/
 
-/-- Joint non-vacuity witness for Theorem 5 (`\label{thm:power_miss}`, $\rho = 1 / 2$, $t = 0$,
+/-- Joint non-vacuity witness for Theorem 5 ($\rho = 1 / 2$, $t = 0$,
 $p = 1$, $K = 1$, $\kappa = 1 / 2$, $m_{\mathrm{gap}} = 1$, $\beta = 1$): on six i.i.d. Rademacher
 random-effects laws and MCAR missingness `setBer(Set.univ, 1/2)`, all hypotheses hold jointly for
 arbitrary design arrays `x n`. -/

@@ -38,7 +38,7 @@ for `System.HasFormula`, and fresh free-variable generation (`freshVar`).
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 2.1, Remark 2.4,
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 2.1, Remark 2.4,
   Definitions 2.5--2.7; Section 2.2, Lemma 2.10; Section 2.3, Definition 2.11).
 
 ## Formalization Notes

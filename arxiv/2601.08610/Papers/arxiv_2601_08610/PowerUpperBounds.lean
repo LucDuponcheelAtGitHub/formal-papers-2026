@@ -47,21 +47,21 @@ general random-effects model and the i.i.d. specialization from Guo, Toulis, and
 
 ## Source correspondence
 
-* Section 4 (`\label{sec:power}`, lines 388–407): Assumption 3 and
+* Section 4 (lines 388–407): Assumption 3 and
   Assumption 4.
-* Appendix G.1 (`\label{sec:proof_IPT_power}`, lines 1270–1358): Step 1, Step 2, and Lemma 1.
-* Appendix G.2 (`\label{sec:proof_IPT_power}`, lines 1506–1514): Lemma 3.
+* Appendix G.1 (lines 1270–1358): Step 1, Step 2, and Lemma 1.
+* Appendix G.2 (lines 1506–1514): Lemma 3.
 
 ## Formalization Notes
 
-* Assumption 4 (`\label{asmp:err}`, lines 397–407) requires $0 < \mathbb{E}|\eta_1|^{1+t}$ and
+* Assumption 4 (lines 397–407) requires $0 < \mathbb{E}|\eta_1|^{1+t}$ and
   $0 < \mathbb{E}|\xi_1|^{1+t}$ for $t \in [0, 1]$, whereas Theorem 3
   and Lemma 3 assume Assumption 4 jointly with $\eta = \xi = 0$ a.s.
   Since $1 + t \ge 1 > 0$, $\mu_\eta = \delta_0$ gives $\mathbb{E}|\eta_1|^{1+t} = 0$, making the
   literal conjunction vacuous (`not_isErrorMomentAssumption_of_dirac_zero`,
   `exists_iid_model_not_isErrorMomentAssumption`). Lemma 1 only uses `IsErrorMomentFinite`, and
   Lemma 3 holds under `IsIidErrorMomentAssumption` with $\mu_\eta = \mu_\xi = \delta_0$.
-* Appendix G (`\label{eq:e_moments}`, lines 1265–1267) invokes variance normalization bounds on
+* Appendix G (Eq. (20), lines 1265–1267) invokes variance normalization bounds on
   $\eta^e, \xi^e, \zeta^e$; all bounds here are proved directly without variance normalization.
 -/
 
@@ -81,7 +81,7 @@ def IsZeroMeanLaw (ν : Measure ℝ) : Prop :=
 theorem isZeroMeanLaw_def (ν : Measure ℝ) :
     IsZeroMeanLaw ν = (IsProbabilityMeasure ν ∧ Integrable id ν ∧ ∫ x : ℝ, x ∂ν = 0) := by rfl
 
-@[simp, grind =] theorem isZeroMeanLaw_iff (ν : Measure ℝ) :
+@[grind =] theorem isZeroMeanLaw_iff (ν : Measure ℝ) :
     IsZeroMeanLaw ν ↔ IsProbabilityMeasure ν ∧ Integrable id ν ∧ ∫ x : ℝ, x ∂ν = 0 := Iff.rfl
 
 /-- Extract the `IsProbabilityMeasure` witness from `IsZeroMeanLaw`. -/
@@ -101,7 +101,7 @@ def IsRandomEffectsErrorModel (μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure 
   IsZeroMeanLaw μ_η ∧ IsZeroMeanLaw μ_ξ ∧ IsZeroMeanLaw μ_ζ ∧
     IsZeroMeanLaw μ_ηe ∧ IsZeroMeanLaw μ_ξe ∧ IsZeroMeanLaw μ_ζe
 
-@[simp, grind =] theorem isRandomEffectsErrorModel_iff (μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ) :
+@[grind =] theorem isRandomEffectsErrorModel_iff (μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ) :
     IsRandomEffectsErrorModel μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe ↔
       IsZeroMeanLaw μ_η ∧ IsZeroMeanLaw μ_ξ ∧ IsZeroMeanLaw μ_ζ ∧
         IsZeroMeanLaw μ_ηe ∧ IsZeroMeanLaw μ_ξe ∧ IsZeroMeanLaw μ_ζe := Iff.rfl
@@ -132,7 +132,7 @@ theorem randomEffectsVec_eq_cluster_sum (n : ℕ) (ω : RandomEffectsSpace n) :
 def HasPosFiniteMoment (ν : Measure ℝ) (p : ℝ) : Prop :=
   Integrable (fun x : ℝ ↦ |x| ^ p) ν ∧ 0 < ∫ x : ℝ, |x| ^ p ∂ν
 
-@[simp, grind =] theorem hasPosFiniteMoment_iff (ν : Measure ℝ) (p : ℝ) :
+@[grind =] theorem hasPosFiniteMoment_iff (ν : Measure ℝ) (p : ℝ) :
     HasPosFiniteMoment ν p ↔
       Integrable (fun x : ℝ ↦ |x| ^ p) ν ∧ 0 < ∫ x : ℝ, |x| ^ p ∂ν := Iff.rfl
 
@@ -157,7 +157,7 @@ def IsCovariateErrorMoment (μ_ηe μ_ξe μ_ζe : Measure ℝ) (κ : ℝ) : Pro
     Integrable (fun x : ℝ ↦ x ^ 2) μ_ζe ∧ 0 < (∫ x : ℝ, x ^ 2 ∂μ_ζe) ∧
     κ * ((∫ x : ℝ, x ^ 2 ∂μ_ηe) + ∫ x : ℝ, x ^ 2 ∂μ_ξe) ≤ ∫ x : ℝ, x ^ 2 ∂μ_ζe
 
-@[simp, grind =] theorem isCovariateErrorMoment_iff (μ_ηe μ_ξe μ_ζe : Measure ℝ) (κ : ℝ) :
+@[grind =] theorem isCovariateErrorMoment_iff (μ_ηe μ_ξe μ_ζe : Measure ℝ) (κ : ℝ) :
     IsCovariateErrorMoment μ_ηe μ_ξe μ_ζe κ ↔
       0 < κ ∧ Integrable (fun x : ℝ ↦ x ^ 2) μ_ηe ∧ 0 < (∫ x : ℝ, x ^ 2 ∂μ_ηe) ∧
         Integrable (fun x : ℝ ↦ x ^ 2) μ_ξe ∧ 0 < (∫ x : ℝ, x ^ 2 ∂μ_ξe) ∧
@@ -170,7 +170,7 @@ def IsErrorMomentAssumption (μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure �
   t ∈ Set.Icc (0 : ℝ) 1 ∧ HasPosFiniteMoment μ_η (1 + t) ∧ HasPosFiniteMoment μ_ξ (1 + t) ∧
     HasPosFiniteMoment μ_ζ (1 + t) ∧ IsCovariateErrorMoment μ_ηe μ_ξe μ_ζe κ
 
-@[simp, grind =] theorem isErrorMomentAssumption_iff (μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ)
+@[grind =] theorem isErrorMomentAssumption_iff (μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ)
     (t κ : ℝ) : IsErrorMomentAssumption μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe t κ ↔
       t ∈ Set.Icc (0 : ℝ) 1 ∧ HasPosFiniteMoment μ_η (1 + t) ∧ HasPosFiniteMoment μ_ξ (1 + t) ∧
         HasPosFiniteMoment μ_ζ (1 + t) ∧ IsCovariateErrorMoment μ_ηe μ_ξe μ_ζe κ := Iff.rfl
@@ -181,7 +181,7 @@ def IsErrorMomentFinite (μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ) (
   t ∈ Set.Icc (0 : ℝ) 1 ∧ HasFiniteMoment μ_η (1 + t) ∧ HasFiniteMoment μ_ξ (1 + t) ∧
     HasFiniteMoment μ_ζ (1 + t) ∧ IsCovariateErrorMoment μ_ηe μ_ξe μ_ζe κ
 
-@[simp, grind =] theorem isErrorMomentFinite_iff (μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ)
+@[grind =] theorem isErrorMomentFinite_iff (μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ)
     (t κ : ℝ) : IsErrorMomentFinite μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe t κ ↔
       t ∈ Set.Icc (0 : ℝ) 1 ∧ HasFiniteMoment μ_η (1 + t) ∧ HasFiniteMoment μ_ξ (1 + t) ∧
         HasFiniteMoment μ_ζ (1 + t) ∧ IsCovariateErrorMoment μ_ηe μ_ξe μ_ζe κ := Iff.rfl
@@ -196,7 +196,7 @@ theorem IsErrorMomentAssumption.toFinite {μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe
 def IsIidErrorMomentAssumption (μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ) (t κ : ℝ) : Prop :=
   t ∈ Set.Icc (0 : ℝ) 1 ∧ HasPosFiniteMoment μ_ζ (1 + t) ∧ IsCovariateErrorMoment μ_ηe μ_ξe μ_ζe κ
 
-@[simp, grind =] theorem isIidErrorMomentAssumption_iff (μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ) (t κ : ℝ) :
+@[grind =] theorem isIidErrorMomentAssumption_iff (μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ) (t κ : ℝ) :
     IsIidErrorMomentAssumption μ_ζ μ_ηe μ_ξe μ_ζe t κ ↔
       t ∈ Set.Icc (0 : ℝ) 1 ∧ HasPosFiniteMoment μ_ζ (1 + t) ∧
         IsCovariateErrorMoment μ_ηe μ_ξe μ_ζe κ := Iff.rfl

@@ -1,12 +1,14 @@
 # Normalized Solutions to Critical and Supercritical Schrödinger Equations in a Ball
 
-Lean 4 formalization of `arXiv:2610.04935v1` (`arXiv:2610.04935v1`), verified under standard Lean
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2610.04935v2` (`arXiv:2610.04935v2`), verified under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or unproved
 hypotheses.
 
 ## Formalization Notes
 
-- **Paper**: Jun Wang and Zhaoyang Yin, *Normalized solutions to critical and supercritical Schrödinger equations in a ball*, `arXiv:2610.04935v1` (`arXiv:2610.04935v1`, `https://arxiv.org/abs/2610.04935`).
+- **Paper**: Jun Wang and Zhaoyang Yin, *Normalized solutions to critical and supercritical Schrödinger equations in a ball*, `arXiv:2610.04935v2` (`arXiv:2610.04935v2`, `https://arxiv.org/abs/2610.04935`).
 
 None. Every compiled definition, remark, lemma, proposition, and theorem in `nlsballradopen20261003.tex` holds as stated under the paper's standing assumptions and is formalized under standard Lean axioms.
 
@@ -15,7 +17,7 @@ None. Every compiled definition, remark, lemma, proposition, and theorem in `nls
 - **Title**: *Normalized solutions to critical and supercritical Schrödinger equations in a ball*
 - **Author(s)**: Jun Wang, Zhaoyang Yin
 - **Copyright**: Copyright © 2026 Jun Wang, Zhaoyang Yin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.04935 (`arXiv:2610.04935v1` / `arXiv:2610.04935v1`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2610.04935 (`arXiv:2610.04935v2` / `arXiv:2610.04935v2`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

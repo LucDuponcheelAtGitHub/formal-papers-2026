@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,12 +20,11 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Recursive Regularization with Biased SGE (Algorithm 4 and Theorem 2)
 
-Formalization of Algorithm 4 (`\label{alg:rr-sge}`), Theorem 2 (`\label{thm:rr-sge-subroutine}`,
-`\eqref{eq:cert-bias-condition}`, `\eqref{eq:cert-constant-prob}`,
-`\eqref{eq:cert-candidate-complexity}`), the admissibility compatibility observation
-(`\eqref{relationship_admissiblity}`), and the instantiation of Definition 2
+Formalization of Algorithm 4, Theorem 2 (`Eq. (5.16)`, `Eq. (5.17)`,
+`Eq. (5.18)`), the admissibility compatibility observation
+(`Eq. (5.19)`), and the instantiation of Definition 2
 (`IsPGReductionSubroutine`) from Swati Gupta and Tianjiao Li, *When is a better LLM worth paying
-for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
+for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139v1`
 (`main_arXiv.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -77,7 +76,7 @@ theorem sqrt_rrTargetConst : Real.sqrt rrTargetConst = Real.sqrt 2 / 96 := by
   rw [rrTargetConst_def, show (1 / 4608 : ℝ) = 2 / 96 ^ 2 by norm_num,
     Real.sqrt_div (by norm_num), Real.sqrt_sq (by norm_num)]
 
-/-- Universal bias-admissibility constant `c₀ = 1 / 2500` in `\eqref{eq:cert-bias-condition}`. -/
+/-- Universal bias-admissibility constant `c₀ = 1 / 2500` in `Eq. (5.16)`. -/
 noncomputable def rrBiasConst : ℝ := 1 / 2500
 
 /-- Definitional unfolding of `rrBiasConst`. -/
@@ -86,7 +85,7 @@ theorem rrBiasConst_def : rrBiasConst = 1 / 2500 := by rfl
 /-- Positivity of `rrBiasConst`. -/
 theorem rrBiasConst_pos : 0 < rrBiasConst := by rw [rrBiasConst_def]; norm_num
 
-/-- Compatibility inequality `rrBiasConst ≤ √3 / 72` (`\eqref{relationship_admissiblity}`). -/
+/-- Compatibility inequality `rrBiasConst ≤ √3 / 72` (`Eq. (5.19)`). -/
 theorem rrBiasConst_le_sgeConst : rrBiasConst ≤ Real.sqrt 3 / 72 := by
   rw [rrBiasConst_def]
   have hsq : (1 / 2500 : ℝ) ^ 2 ≤ (Real.sqrt 3 / 72) ^ 2 := by
@@ -97,7 +96,7 @@ theorem rrBiasConst_le_sgeConst : rrBiasConst ≤ Real.sqrt 3 / 72 := by
 theorem rrBiasConst_sq_absorb : 216 * rrBiasConst ^ 2 ≤ rrTargetConst / 6 := by
   rw [rrBiasConst_def, rrTargetConst_def]; norm_num
 
-/-- Target suboptimality gap `δ_j = a μ² R² / (S² ρ_j)` (`\eqref{eq:cert-delta-choice}`). -/
+/-- Target suboptimality gap `δ_j = a μ² R² / (S² ρ_j)` (`Eq. (5.22)`). -/
 noncomputable def rrTargetGap (μ L R : ℝ) (j : ℕ) : ℝ :=
   rrTargetConst * μ ^ 2 * R ^ 2 / ((rrLevelCount μ L : ℝ) ^ 2 * rrRho μ j)
 
@@ -141,7 +140,8 @@ private lemma sum_half_pow_Icc (m : ℕ) :
       rw [hsub, Finset.sum_insert (by simp only [Finset.mem_Icc]; omega), ih,
         Nat.add_sub_cancel, pow_succ]; ring
 
-/-- Geometric sum bound `∑_{i=1}^m δ_i ≤ 2 a μ R² / S²` (`\eqref{eq:cert-effective-variance}`). -/
+/-- Geometric sum bound `∑_{i=1}^m δ_i ≤ 2 a μ R² / S²`
+(Section 5.2, effective residual variance bound). -/
 theorem sum_rrTargetGap_le {μ L R : ℝ} (hμ : 0 < μ) (m : ℕ) :
     ∑ i ∈ Finset.Icc 1 m, rrTargetGap μ L R i ≤
       2 * rrTargetConst * μ * R ^ 2 / (rrLevelCount μ L : ℝ) ^ 2 := by
@@ -159,7 +159,7 @@ theorem sum_rrTargetGap_le {μ L R : ℝ} (hμ : 0 < μ) (m : ℕ) :
     linarith
   exact (mul_le_mul_of_nonneg_left h1 hfac).trans_eq (by ring)
 
-/-- Bias-admissibility condition `Adm_PG^{RR+SGE}(R, B)` (`\eqref{eq:cert-bias-condition}`):
+/-- Bias-admissibility condition `Adm_PG^{RR+SGE}(R, B)` (`Eq. (5.16)`):
 `B ≤ rrBiasConst * μ * R / rrLevelCount μ L`. -/
 def rrSgeBiasAdm (μ L R B : ℝ) : Prop :=
   B ≤ rrBiasConst * μ * R / (rrLevelCount μ L : ℝ)
@@ -169,7 +169,7 @@ def rrSgeBiasAdm (μ L R B : ℝ) : Prop :=
 theorem rrSgeBiasAdm_iff {μ L R B : ℝ} :
     rrSgeBiasAdm μ L R B ↔ B ≤ rrBiasConst * μ * R / (rrLevelCount μ L : ℝ) := Iff.rfl
 
-/-- Admissibility compatibility (`\eqref{relationship_admissiblity}`):
+/-- Admissibility compatibility (`Eq. (5.19)`):
 `rrSgeBiasAdm μ L R B → sgeBiasAdm μ R B` for `0 < μ` and `0 ≤ R`. -/
 theorem rrSgeBiasAdm_imp_sgeBiasAdm {μ L R B : ℝ} (hμ : 0 < μ) (hR : 0 ≤ R)
     (h : rrSgeBiasAdm μ L R B) : sgeBiasAdm μ R B := by
@@ -189,7 +189,7 @@ theorem rrSgeBiasAdm_mono {μ L R₁ R₂ B : ℝ} (hμ : 0 < μ) (hR : R₁ ≤
     (mul_le_mul_of_nonneg_left hR (mul_nonneg rrBiasConst_pos.le hμ.le)) hS.le)
 
 /-- Terminal RR+SGE PG-admissibility at `t - 1` implies full homogeneous-block admissibility
-for the SGE contraction / RR+SGE PG-reduction pair (`\eqref{relationship_admissiblity}`). -/
+for the SGE contraction / RR+SGE PG-reduction pair (`Eq. (5.19)`). -/
 theorem isBlockAdmissible_of_terminal_rrSgeBiasAdm {μ L R₀ : ℝ} (hμ : 0 < μ) (hR₀ : 0 < R₀)
     {s t : ℕ} {b : ℝ} (hterm : rrSgeBiasAdm μ L (stageRadius R₀ (t - 1)) b) :
     IsBlockAdmissible (sgeBiasAdm μ) (rrSgeBiasAdm μ L) R₀ s t b :=
@@ -207,7 +207,7 @@ end ConstantsAndAdmissibility
 
 section ComplexityAndRates
 
-/-- First-level (`j = 1`) deterministic SGE iteration count (`\eqref{eq:cert-first-budget}`). -/
+/-- First-level (`j = 1`) deterministic SGE iteration count (`Eq. (5.23)`). -/
 noncomputable def rrSgeIter1 (μ L cL sigmaSq R : ℝ) : ℕ :=
   max 1 (Nat.ceil (3350 * (rrLevelCount μ L : ℝ) * (Real.sqrt (L / μ) + cL / μ) +
     4423680 * (rrLevelCount μ L : ℝ) ^ 2 * sigmaSq / (μ ^ 2 * R ^ 2)))
@@ -223,7 +223,7 @@ theorem one_le_rrSgeIter1 (μ L cL sigmaSq R : ℝ) : 1 ≤ rrSgeIter1 μ L cL s
   rrSgeIter1_def μ L cL sigmaSq R ▸ le_max_left _ _
 
 /-- Subsequent-level (`j ≥ 2`) deterministic SGE iteration count
-(`\eqref{eq:cert-j-th-budget}`). -/
+(`Eq. (5.25)`). -/
 noncomputable def rrSgeIterStep (μ L cL sigmaSq R : ℝ) : ℕ :=
   max 2 (Nat.ceil (72 * Real.sqrt (L / μ) + 4608 * (cL / μ) +
     10616832 * (rrLevelCount μ L : ℝ) ^ 2 * sigmaSq / (μ ^ 2 * R ^ 2)))
@@ -265,7 +265,7 @@ theorem one_le_rrSgeLevelIter (μ L cL sigmaSq R : ℝ) (j : ℕ) :
   · exact le_trans (by decide : 1 ≤ 2) (two_le_rrSgeIterStep μ L cL sigmaSq R)
 
 /-- Total stochastic-gradient evaluations across all `S = rrLevelCount μ L` levels of
-Algorithm 4 (`\eqref{eq:cert-candidate-complexity}`). -/
+Algorithm 4 (`Eq. (5.18)`). -/
 noncomputable def rrSgeTotalEvals (μ L cL sigmaSq R : ℝ) : ℕ :=
   rrSgeIter1 μ L cL sigmaSq R + (rrLevelCount μ L - 1) * rrSgeIterStep μ L cL sigmaSq R
 
@@ -325,7 +325,7 @@ private lemma rrSgeTotalEvals_sharp_le {μ L cL sigmaSq R : ℝ} (hμ : 0 < μ) 
     mul_nonneg hv0 (sq_nonneg S)]
 
 /-- Total oracle-evaluation complexity bound for Algorithm 4
-(`\eqref{eq:cert-candidate-complexity}`). -/
+(`Eq. (5.18)`). -/
 theorem rrSgeTotalEvals_le_complexity {μ L cL sigmaSq R : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
     (hcL : 0 ≤ cL) (hσ : 0 ≤ sigmaSq) (hR : 0 < R) :
     (rrSgeTotalEvals μ L cL sigmaSq R : ℝ) ≤
@@ -578,7 +578,7 @@ section Algorithm4Trajectory
 variable {d : ℕ} {Ξ : Type*} (X : Set (EuclideanSpace ℝ (Fin d)))
   (hXne : X.Nonempty) (hXclosed : IsClosed X) (hXconv : Convex ℝ X) (μ L : ℝ)
 
-/-- Structurally recursive iterate history of Algorithm 4 (`\label{alg:rr-sge}`) on
+/-- Structurally recursive iterate history of Algorithm 4 on
 `ℕ → (ℕ → Ξ)`. Level `j + 1` runs single-oracle biased SGE (`m = 1`) on the shifted oracle
 `rrOracle` for `rrSgeLevelIter ... (j + 1)` iterations using seed stream `ω j`, without depending
 on the unknown minimizer `x^*`. -/
@@ -612,7 +612,7 @@ theorem rrSgeHistory_succ (so : StochasticOracle d Ξ) (R : ℝ)
           (rrSgeLevelIter μ L so.stateModulus so.residualVarSq R (j + 1)) (ω j)
       else rrSgeHistory X hXne hXclosed hXconv μ L so R x₀ ω j i := by rfl
 
-/-- Level-`j` iterate `x̂_j` of Algorithm 4 (`\label{alg:rr-sge}`). -/
+/-- Level-`j` iterate `x̂_j` of Algorithm 4. -/
 noncomputable def rrSgeIterate (so : StochasticOracle d Ξ) (R : ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) (ω : ℕ → (ℕ → Ξ)) (j : ℕ) :
     EuclideanSpace ℝ (Fin d) :=
@@ -651,7 +651,7 @@ theorem rrSgeHistory_eq_of_le (so : StochasticOracle d Ξ) (R : ℝ)
   | succ k ih =>
       rcases eq_or_lt_of_le hij with rfl | hlt
       · rfl
-      · rw [rrSgeHistory_succ, ite_eq_right_iff.mpr fun h ↦ by omega]
+      · rw [rrSgeHistory_succ (so := so), ite_eq_right_iff.mpr fun h ↦ by omega]
         exact ih (Nat.le_of_lt_succ hlt)
 
 /-- Causal dependence of `rrSgeHistory`: level `j` depends only on `ω i` for `i < j`. -/
@@ -1330,7 +1330,7 @@ private lemma norm_projGradMapCanonical_le (hf : IsSmoothStronglyConvex μ L f)
         mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     _ = 5 * L * ‖x - xStar‖ := by rw [← mul_assoc, hcoef]
 
-/-- Theorem 2 (`\label{thm:rr-sge-subroutine}`, `\eqref{eq:cert-constant-prob}`): under
+/-- Theorem 2 (`Eq. (5.17)`): under
 `rrSgeBiasAdm μ L R so.bias` and `E‖Y - x^*‖² ≤ R²`, Algorithm 4 outputs `x̂_S ∈ X` with
 `E‖PG_X(x̂_S)‖ ≤ √2 * μ * R / 16` and `P(‖PG_X(x̂_S)‖ ≤ √2 * μ * R / 4) ≥ 3 / 4`. -/
 theorem rrSge_pg_reduction {Ω₀ : Type*} [MeasurableSpace Ω₀] {P₀ : Measure Ω₀}
@@ -1422,10 +1422,10 @@ theorem rrSge_pg_reduction {Ω₀ : Type*} [MeasurableSpace Ω₀] {P₀ : Measu
       measure_add_measure_compl hA_meas, measure_univ, ENNReal.toReal_one]
   change 3 / 4 ≤ P.real A; linarith
 
-/-- Theorem 2 instantiation of Definition 2 (`\label{def:pg-reduction-routine}`):
+/-- Theorem 2 instantiation of Definition 2:
 `rrSgeSubroutine` is a valid projected-gradient reduction subroutine with bias admissibility
-`rrSgeBiasAdm μ L` (`\eqref{eq:cert-bias-condition}`) and total oracle complexity
-`rrSgeTotalEvals` (`\eqref{eq:cert-candidate-complexity}`). -/
+`rrSgeBiasAdm μ L` (`Eq. (5.16)`) and total oracle complexity
+`rrSgeTotalEvals` (`Eq. (5.18)`). -/
 theorem rrSge_isPGReductionSubroutine {ι : Type*}
     (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X) (hmin : IsMinOn f X xStar)
     (hgrad : gradient f xStar = 0) (so : ι → StochasticOracle d Ξ)

@@ -39,7 +39,7 @@ Method 3.3 (`meth_3_3`) of *Version-Robust Methods for Identifying Minimal Suffi
 
 ## Source correspondence
 
-Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v1`).
+Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v2`).
 
 - Method 3.1 (`\label{meth:3.1}`): `meth_3_1`.
 - Method 3.2 (`\label{meth:3.2}`): `meth_3_2`.

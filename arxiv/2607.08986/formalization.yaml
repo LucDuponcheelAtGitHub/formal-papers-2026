@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2607.08986"
     source_category: "arxiv"
     arxiv: "2607.08986"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-07-20"
     updated_date: "2026-07-21"
     venue: "arXiv cs.AI (2026)"

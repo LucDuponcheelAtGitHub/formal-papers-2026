@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Luke S. Baker, Sungil Kwon, Kwame Jyamfi,
 Quinten Cole, Isaac Roybal, AJ Garcia, Phil Torrez, and Lawrence Castellano,
 "Extended State Observer for Localized Fault Awareness in RF Accelerating Structures",
-arXiv:2604.00340 (v1), https://arxiv.org/abs/2604.00340.
+arXiv:2604.00340 (v3), https://arxiv.org/abs/2604.00340.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Matrix.Symmetric
 Formalization of the observer-based feedforward and one-step linear-quadratic regulation (LQR)
 feedback control architecture from Section IV and the LANSCE 805 MHz LQR weight parameters from
 Table I of Luke S. Baker et al., *Extended State Observer for Localized Fault Awareness in RF
-Accelerating Structures*, `arXiv:2604.00340v1`:
+Accelerating Structures*, `arXiv:2604.00340v3`:
 
 1. **One-step deadbeat feedforward control (`feedforwardCommand`, `nominalFeedforwardCommand`)**:
    model-inversion feedforward command `Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xhat - dhat)`, exact

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Alexandrov, "Duck hunting with
-   quantum mechanics", arXiv:2608.00579 (v1), https://arxiv.org/abs/2608.00579v1. Original paper
+   quantum mechanics", arXiv:2608.00579 (v3), https://arxiv.org/abs/2608.00579v3. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.SpecialFunctions.EllipticIntegral.Legendre
 # Negative-`A` Floquet Symmetry, DDP Specializations, Errata Counterexamples & Non-Vacuity
 
 This module completes the formalization of `main.tex`
-(`arXiv:2608.00579v1`) inside `namespace Papers.arxiv_2608_00579`:
+(`arXiv:2608.00579v3`) inside `namespace Papers.arxiv_2608_00579`:
 
 1. **Negative-`A` Floquet symmetry** (`main.tex:445`): shifting `τ ↦ τ + π` under `A ↦ -A`
    gives `rsjLinearMatrix (-A) B ω τ = rsjLinearMatrix A B ω (π + τ)`, so

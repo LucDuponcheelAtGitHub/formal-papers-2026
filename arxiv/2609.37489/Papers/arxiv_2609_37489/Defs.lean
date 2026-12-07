@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahbod Abtahi, Hamed Rahimian, Amin
    Khademi, "A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning",
-   arXiv:2609.37489, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
+   arXiv:2609.37489v1, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 Core definitions and canonical carriers for Abtahi, Rahimian, and Khademi,
 *A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning*
-(`arXiv:2609.37489`):
+(`arXiv:2609.37489v1`):
 
 1. **Standard normal loss and feasible sets**: `normalLoss` (`Ψ`), `facilitySet` (`X`), and
    `learningBox` (`N = [0, b]^k`).
@@ -88,7 +88,7 @@ Core definitions and canonical carriers for Abtahi, Rahimian, and Khademi,
 None in definitions (see `README.md#formalization-notes` for compiled statement discrepancies).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped Topology NNReal
@@ -99,7 +99,7 @@ namespace Papers.arxiv_2609_37489
 
 /-- The standard normal linear-loss function `Ψ(z) = z Φ(z) + φ(z)`, where `Φ` and `φ` are
 the standard Gaussian cumulative distribution function and density. -/
-noncomputable def normalLoss (z : ℝ) : ℝ :=
+@[expose] noncomputable def normalLoss (z : ℝ) : ℝ :=
   z * cdf (gaussianReal 0 1) z + gaussianPDFReal 0 1 z
 
 /-- Definitional unfolding of `normalLoss`. -/
@@ -301,7 +301,7 @@ theorem normalLoss_nonneg (z : ℝ) : 0 ≤ normalLoss z :=
 
 /-- Binary cardinality-constrained facility location feasible set
 `X = {x ∈ {0, 1}^m | ∑ i, x i ≤ p}` in `EuclideanSpace ℝ (Fin m)`. -/
-def facilitySet (m p : ℕ) : Set (EuclideanSpace ℝ (Fin m)) :=
+@[expose] def facilitySet (m p : ℕ) : Set (EuclideanSpace ℝ (Fin m)) :=
   {x | (∀ i, x i = 0 ∨ x i = 1) ∧ ∑ i, x i ≤ (p : ℝ)}
 
 /-- Definitional unfolding of `facilitySet`. -/
@@ -351,7 +351,7 @@ theorem facilitySet_nonneg {m p : ℕ} {x : EuclideanSpace ℝ (Fin m)}
 
 /-- Box constraint `N = [0, b]^k` for continuous learning efforts in
 `EuclideanSpace ℝ (Fin k)`. -/
-def learningBox (k : ℕ) (b : ℝ) : Set (EuclideanSpace ℝ (Fin k)) :=
+@[expose] def learningBox (k : ℕ) (b : ℝ) : Set (EuclideanSpace ℝ (Fin k)) :=
   {n | ∀ j, n j ∈ Set.Icc 0 b}
 
 /-- Definitional unfolding of `learningBox`. -/
@@ -421,7 +421,7 @@ theorem isCompact_learningBox (k : ℕ) (b : ℝ) : IsCompact (learningBox k b) 
 
 /-- Feasible set for the single-customer second-stage recourse linear program
 (with allocation `y : Fin m → ℝ` and unmet demand `s : ℝ`). -/
-def recourseFeasible (m : ℕ) (D : Fin m → ℝ) (x : EuclideanSpace ℝ (Fin m)) (ξ : ℝ) :
+@[expose] def recourseFeasible (m : ℕ) (D : Fin m → ℝ) (x : EuclideanSpace ℝ (Fin m)) (ξ : ℝ) :
     Set ((Fin m → ℝ) × ℝ) :=
   {ys | (∀ i, 0 ≤ ys.1 i ∧ ys.1 i ≤ D i * x i) ∧ 0 ≤ ys.2 ∧ ∑ i, ys.1 i + ys.2 = ξ}
 
@@ -439,7 +439,7 @@ theorem mem_recourseFeasible_iff {m : ℕ} {D : Fin m → ℝ} {x : EuclideanSpa
 
 /-- Real-valued optimal cost of the single-customer second-stage recourse LP (returning `0` on
 infeasible inputs; see `recourseCostTop` for the extended-real guard). -/
-noncomputable def recourseCost (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m → ℝ)
+@[expose] noncomputable def recourseCost (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (ξ : ℝ) : ℝ :=
   sInf {v | ∃ ys ∈ recourseFeasible m D x ξ, v = ∑ i, c i * ys.1 i + c0 * ys.2}
 
@@ -451,7 +451,7 @@ theorem recourseCost_def (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m →
 
 /-- Extended-real optimal cost of the single-customer second-stage recourse LP, taking `⊤` when
 the feasible region is empty (e.g., when `ξ < 0`). -/
-noncomputable def recourseCostTop (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m → ℝ)
+@[expose] noncomputable def recourseCostTop (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (ξ : ℝ) : EReal :=
   ⨅ ys ∈ recourseFeasible m D x ξ, ((∑ i, c i * ys.1 i + c0 * ys.2 : ℝ) : EReal)
 
@@ -462,7 +462,7 @@ theorem recourseCostTop_def (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m 
       ⨅ ys ∈ recourseFeasible m D x ξ, ((∑ i, c i * ys.1 i + c0 * ys.2 : ℝ) : EReal) := rfl
 
 /-- Total second-stage recourse cost summed across all customers `j : Fin k`. -/
-noncomputable def totalRecourseCost (m k : ℕ) (c : Fin m → Fin k → ℝ) (c0 : Fin k → ℝ)
+@[expose] noncomputable def totalRecourseCost (m k : ℕ) (c : Fin m → Fin k → ℝ) (c0 : Fin k → ℝ)
     (D : Fin m → Fin k → ℝ) (x : EuclideanSpace ℝ (Fin m)) (ξ : Fin k → ℝ) : ℝ :=
   ∑ j : Fin k, recourseCost m (fun i ↦ c i j) (c0 j) (fun i ↦ D i j) x (ξ j)
 
@@ -474,7 +474,7 @@ theorem totalRecourseCost_def (m k : ℕ) (c : Fin m → Fin k → ℝ) (c0 : Fi
 
 /-- Dual feasible set `{ (α, β) | β ≤ c0 ∧ ∀ i, α i ≤ 0 ∧ β + α i ≤ c i }` for the
 single-customer recourse LP. -/
-def recourseDualFeasible (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) : Set ((Fin m → ℝ) × ℝ) :=
+@[expose] def recourseDualFeasible (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) : Set ((Fin m → ℝ) × ℝ) :=
   {αβ | αβ.2 ≤ c0 ∧ ∀ i, αβ.1 i ≤ 0 ∧ αβ.2 + αβ.1 i ≤ c i}
 
 /-- Definitional unfolding of `recourseDualFeasible`. -/
@@ -490,7 +490,7 @@ theorem mem_recourseDualFeasible_iff {m : ℕ} {c : Fin m → ℝ} {c0 : ℝ}
       αβ.2 ≤ c0 ∧ ∀ i, αβ.1 i ≤ 0 ∧ αβ.2 + αβ.1 i ≤ c i := Iff.rfl
 
 /-- Prepends `c0` at index `0` to the facility cost vector `c : Fin m → ℝ`. -/
-def cExt {m : ℕ} (c0 : ℝ) (c : Fin m → ℝ) : Fin (m + 1) → ℝ :=
+@[expose] def cExt {m : ℕ} (c0 : ℝ) (c : Fin m → ℝ) : Fin (m + 1) → ℝ :=
   Fin.cons c0 c
 
 /-- At `0`, `cExt c0 c 0 = c0`. -/
@@ -503,7 +503,7 @@ theorem cExt_succ {m : ℕ} (c0 : ℝ) (c : Fin m → ℝ) (i : Fin m) : cExt c0
 
 /-- Intercept `a_k(x) = ∑_{i ≥ k} D_i (c_i - c_k) x_i` for `k : Fin (m + 1)` (with `a_m(x) = 0`).
 -/
-def recourseIntercept (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m → ℝ)
+@[expose] def recourseIntercept (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (k : Fin (m + 1)) : ℝ :=
   ∑ i : Fin m, if k.1 ≤ i.1 then D i * (c i - cExt c0 c k) * x i else 0
 
@@ -523,7 +523,7 @@ theorem recourseIntercept_last (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin
 
 /-- Breakpoint threshold `ξ̂_k(x) = ∑_{i ≥ k} D_i x_i` for `k : Fin (m + 1)` (zero at
 `Fin.last m`). -/
-def recourseThreshold (m : ℕ) (D : Fin m → ℝ) (x : EuclideanSpace ℝ (Fin m))
+@[expose] def recourseThreshold (m : ℕ) (D : Fin m → ℝ) (x : EuclideanSpace ℝ (Fin m))
     (k : Fin (m + 1)) : ℝ :=
   ∑ i : Fin m, if k.1 ≤ i.1 then D i * x i else 0
 
@@ -541,7 +541,7 @@ theorem recourseThreshold_last (m : ℕ) (D : Fin m → ℝ) (x : EuclideanSpace
 
 /-- Closed-form max-affine recourse function `max_{k=0}^m (a_k(x) + c_k ξ)`, agreeing with
 `recourseCost` on `ξ ≥ 0` and extending linearly for `ξ < 0`. -/
-def recourseMaxAffine (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m → ℝ)
+@[expose] def recourseMaxAffine (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin m → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (ξ : ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun k : Fin (m + 1) ↦
     recourseIntercept m c c0 D x k + cExt c0 c k * ξ
@@ -558,7 +558,7 @@ theorem recourseMaxAffine_def (m : ℕ) (c : Fin m → ℝ) (c0 : ℝ) (D : Fin 
 /-- Structural properties of a customer standard deviation function `h(n; σ)` (Assumption 1):
 positive, strictly convex, decreasing, and `C¹` in `n ≥ 0` for each `σ > 0`, with
 `∂h/∂σ > 0` and `∂²h/(∂n ∂σ) < 0` on `[0, ∞) × (0, ∞)`. -/
-def IsLearningStdDev (h : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsLearningStdDev (h : ℝ → ℝ → ℝ) : Prop :=
   (∀ σ > 0, ∀ n ≥ 0, 0 < h n σ) ∧
     (∀ σ > 0, StrictConvexOn ℝ (Set.Ici 0) (fun n ↦ h n σ)) ∧
     (∀ σ > 0, AntitoneOn (fun n ↦ h n σ) (Set.Ici 0)) ∧
@@ -579,7 +579,7 @@ theorem isLearningStdDev_def (h : ℝ → ℝ → ℝ) :
         deriv (fun t ↦ deriv (fun s ↦ h t s) σ) n < 0) := Iff.rfl
 
 /-- Canonical benchmark standard deviation function `h(n; σ) = σ / √(1 + ω n)` for `ω > 0`. -/
-noncomputable def benchmarkStdDev (ω n σ : ℝ) : ℝ :=
+@[expose] noncomputable def benchmarkStdDev (ω n σ : ℝ) : ℝ :=
   σ / Real.sqrt (1 + ω * n)
 
 /-- Definitional unfolding of `benchmarkStdDev`. -/
@@ -675,7 +675,7 @@ theorem isLearningStdDev_benchmarkStdDev {ω : ℝ} (hω : 0 < ω) :
 
 /-- Single-customer nonlinear expected-recourse term
 `f_j(x, n_j) = h(n_j; σ) * ∑ i, q_i * Ψ(g_i(x) / h(n_j; σ))`. -/
-noncomputable def abstractNonlinearTerm {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ)
+@[expose] noncomputable def abstractNonlinearTerm {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ)
     (g : Fin m → EuclideanSpace ℝ (Fin m) → ℝ) (σ : ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (n : ℝ) : ℝ :=
   h n σ * ∑ i : Fin m, q i * normalLoss (g i x / h n σ)
@@ -688,7 +688,7 @@ theorem abstractNonlinearTerm_def {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m
       h n σ * ∑ i : Fin m, q i * normalLoss (g i x / h n σ) := rfl
 
 /-- Full nonlinear expected-recourse sum `f(x, n) = ∑ j, f_j(x, n_j)` across customers. -/
-noncomputable def abstractNonlinearObj {m k : ℕ} (h : Fin k → ℝ → ℝ → ℝ)
+@[expose] noncomputable def abstractNonlinearObj {m k : ℕ} (h : Fin k → ℝ → ℝ → ℝ)
     (q : Fin k → Fin m → ℝ) (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ)
     (σ : Fin k → ℝ) (x : EuclideanSpace ℝ (Fin m)) (n : EuclideanSpace ℝ (Fin k)) : ℝ :=
   ∑ j : Fin k, abstractNonlinearTerm (h j) (q j) (g j) (σ j) x (n j)
@@ -701,7 +701,7 @@ theorem abstractNonlinearObj_def {m k : ℕ} (h : Fin k → ℝ → ℝ → ℝ)
       ∑ j : Fin k, abstractNonlinearTerm (h j) (q j) (g j) (σ j) x (n j) := rfl
 
 /-- Abstract nonconvex MIP objective `F(x, n) = e + dᵀ n + rᵀ x + f(x, n)`. -/
-noncomputable def abstractObj {m k : ℕ} (e : ℝ) (d : Fin k → ℝ)
+@[expose] noncomputable def abstractObj {m k : ℕ} (e : ℝ) (d : Fin k → ℝ)
     (r : EuclideanSpace ℝ (Fin m)) (h : Fin k → ℝ → ℝ → ℝ) (q : Fin k → Fin m → ℝ)
     (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ) (σ : Fin k → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (n : EuclideanSpace ℝ (Fin k)) : ℝ :=
@@ -718,7 +718,7 @@ theorem abstractObj_def {m k : ℕ} (e : ℝ) (d : Fin k → ℝ)
 /-- Two-stage stochastic FLP objective with endogenous demand learning `N(μ_j, h_j(n_j; σ_j)^2)`,
 written directly in terms of the installation costs `u`, sampling costs `d`, and expected
 second-stage recourse `∫ R(x, ξ) dN(μ, Σ_n)`. -/
-noncomputable def facilityLocationLearningObj {m k : ℕ}
+@[expose] noncomputable def facilityLocationLearningObj {m k : ℕ}
     (u : EuclideanSpace ℝ (Fin m)) (d : Fin k → ℝ)
     (c : Fin m → Fin k → ℝ) (c0 : Fin k → ℝ) (D : Fin m → Fin k → ℝ)
     (μ : Fin k → ℝ) (h : Fin k → ℝ → ℝ → ℝ) (σ : Fin k → ℝ)
@@ -739,7 +739,7 @@ theorem facilityLocationLearningObj_def {m k : ℕ}
           ∂gaussianReal (μ j) ⟨(h j (n j) (σ j)) ^ 2, sq_nonneg _⟩ := rfl
 
 /-- Univariate customer subproblem objective `φ_j(n_j; d_j, σ_j) = d_j n_j + f_j(x, n_j)`. -/
-noncomputable def customerSubproblemObj {m : ℕ} (d : ℝ) (h : ℝ → ℝ → ℝ)
+@[expose] noncomputable def customerSubproblemObj {m : ℕ} (d : ℝ) (h : ℝ → ℝ → ℝ)
     (q : Fin m → ℝ) (g : Fin m → ℝ) (σ n : ℝ) : ℝ :=
   d * n + h n σ * ∑ i : Fin m, q i * normalLoss (g i / h n σ)
 
@@ -763,7 +763,7 @@ theorem abstractObj_eq_sum_customerSubproblemObj {m k : ℕ} (e : ℝ) (d : Fin 
 
 /-- Quadratic growth of `φ : E → EReal` at `x₀ ∈ S` on `S`: there exist `ε > 0` and `c > 0`
 such that `φ(y) ≥ φ(x₀) + (c / 2) ‖y - x₀‖²` for all `y ∈ S ∩ ball(x₀, ε)`. -/
-def HasQuadraticGrowthAt {E : Type*} [SeminormedAddCommGroup E]
+@[expose] def HasQuadraticGrowthAt {E : Type*} [SeminormedAddCommGroup E]
     (φ : E → EReal) (S : Set E) (x₀ : E) : Prop :=
   x₀ ∈ S ∧ φ x₀ ≠ ⊥ ∧ φ x₀ ≠ ⊤ ∧
     ∃ ε > (0 : ℝ), ∃ c > (0 : ℝ), ∀ y ∈ S ∩ Metric.ball x₀ ε,
@@ -779,7 +779,7 @@ theorem hasQuadraticGrowthAt_def {E : Type*} [SeminormedAddCommGroup E]
 
 /-- Blockwise local minimum (Definition 3): `x₀ ∈ argmin_{x ∈ X} F(x, n₀)` and `n₀` is a
 local minimizer of `F(x₀, ·)` on `N`. -/
-def IsBlockwiseLocalMin {m k : ℕ}
+@[expose] def IsBlockwiseLocalMin {m k : ℕ}
     (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k) → ℝ)
     (X : Set (EuclideanSpace ℝ (Fin m))) (N : Set (EuclideanSpace ℝ (Fin k)))
     (x₀ : EuclideanSpace ℝ (Fin m)) (n₀ : EuclideanSpace ℝ (Fin k)) : Prop :=
@@ -797,7 +797,7 @@ theorem isBlockwiseLocalMin_def {m k : ℕ}
 
 /-- Set of blockwise stationary points
 `{(x, n) ∈ X × N | 0 ∈ ∂_n (F(x, ·) + i_N)(n) ∧ x ∈ argmin_{z ∈ X} F(z, n)}`. -/
-def blockStationarySet {m k : ℕ}
+@[expose] def blockStationarySet {m k : ℕ}
     (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k) → ℝ)
     (X : Set (EuclideanSpace ℝ (Fin m))) (N : Set (EuclideanSpace ℝ (Fin k))) :
     Set (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin k)) :=
@@ -823,7 +823,7 @@ theorem mem_blockStationarySet_iff {m k : ℕ}
 /-- Local regularity condition (Assumption 2): on an open neighborhood `T` of `θ₀`, a
 parametrized family `F(θ)` admits blockwise local minima `(x*(θ), n*(θ))` with fixed discrete
 decision `x*(θ) = x₀` and interior continuous learning decision `n*(θ)_j ∈ (0, b)`. -/
-def IsLocalRegularAt {m k : ℕ}
+@[expose] def IsLocalRegularAt {m k : ℕ}
     (F : ℝ → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k) → ℝ)
     (X : Set (EuclideanSpace ℝ (Fin m))) (b : ℝ) (T : Set ℝ) (θ₀ : ℝ)
     (x₀ : EuclideanSpace ℝ (Fin m)) (nStar : ℝ → EuclideanSpace ℝ (Fin k)) : Prop :=
@@ -843,7 +843,7 @@ theorem isLocalRegularAt_def {m k : ℕ}
 
 /-- Local stability condition for the discrete update (Assumption 3): along any sequence `n_k → n̄`,
 the discrete iterates stabilize at a constant `x̄ ∈ argmin_{z ∈ X} P(z, n_k)` for `k > K`. -/
-def IsLocalStableAt {m k : ℕ}
+@[expose] def IsLocalStableAt {m k : ℕ}
     (P : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k) → ℝ)
     (X : Set (EuclideanSpace ℝ (Fin m)))
     (x : ℕ → EuclideanSpace ℝ (Fin m)) (n : ℕ → EuclideanSpace ℝ (Fin k))
@@ -864,7 +864,7 @@ theorem isLocalStableAt_def {m k : ℕ}
 
 /-- Proximal block coordinate descent sequence (Algorithm 1) alternating between
 exact global `X`-minimization of `P` and proximal `N`-minimization of `Q`. -/
-def IsProximalBCDSeq {m k : ℕ}
+@[expose] def IsProximalBCDSeq {m k : ℕ}
     (P Q : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k) → ℝ)
     (X : Set (EuclideanSpace ℝ (Fin m))) (N : Set (EuclideanSpace ℝ (Fin k)))
     (lam : ℕ → ℝ) (x : ℕ → EuclideanSpace ℝ (Fin m)) (n : ℕ → EuclideanSpace ℝ (Fin k)) :
@@ -891,9 +891,10 @@ theorem isProximalBCDSeq_def {m k : ℕ}
 
 /-- Sample-average approximation of the nonlinear expected recourse term using `M` realizations
 `ζ 0, ..., ζ (M - 1)`. -/
-noncomputable def saaNonlinearObj {m k : ℕ} (h : Fin k → ℝ → ℝ → ℝ) (q : Fin k → Fin m → ℝ)
-    (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ) (σ : Fin k → ℝ)
-    (ζ : ℕ → ℝ) (M : ℕ) (x : EuclideanSpace ℝ (Fin m)) (n : EuclideanSpace ℝ (Fin k)) : ℝ :=
+@[expose] noncomputable def saaNonlinearObj {m k : ℕ} (h : Fin k → ℝ → ℝ → ℝ)
+    (q : Fin k → Fin m → ℝ) (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ)
+    (σ : Fin k → ℝ) (ζ : ℕ → ℝ) (M : ℕ) (x : EuclideanSpace ℝ (Fin m))
+    (n : EuclideanSpace ℝ (Fin k)) : ℝ :=
   ((M : ℝ)⁻¹) * ∑ t ∈ Finset.range M,
     ∑ j : Fin k, h j (n j) (σ j) * ∑ i : Fin m, q j i * max 0 (ζ t + g j i x / h j (n j) (σ j))
 
@@ -907,7 +908,7 @@ theorem saaNonlinearObj_def {m k : ℕ} (h : Fin k → ℝ → ℝ → ℝ) (q :
           ∑ i : Fin m, q j i * max 0 (ζ t + g j i x / h j (n j) (σ j)) := rfl
 
 /-- Full SAA objective `F_M(x, n) = e + dᵀ n + rᵀ x + f_M(x, n)`. -/
-noncomputable def saaObj {m k : ℕ} (e : ℝ) (d : Fin k → ℝ) (r : EuclideanSpace ℝ (Fin m))
+@[expose] noncomputable def saaObj {m k : ℕ} (e : ℝ) (d : Fin k → ℝ) (r : EuclideanSpace ℝ (Fin m))
     (h : Fin k → ℝ → ℝ → ℝ) (q : Fin k → Fin m → ℝ)
     (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ) (σ : Fin k → ℝ)
     (ζ : ℕ → ℝ) (M : ℕ) (x : EuclideanSpace ℝ (Fin m)) (n : EuclideanSpace ℝ (Fin k)) : ℝ :=
@@ -923,7 +924,7 @@ theorem saaObj_def {m k : ℕ} (e : ℝ) (d : Fin k → ℝ) (r : EuclideanSpace
 
 /-- Continuous piecewise-linear interpolation of `f : ℝ → ℝ` on sorted breakpoints
 `bp 0 < bp 1 < ... < bp M`. -/
-noncomputable def pwlInterp (bp : ℕ → ℝ) : ℕ → (ℝ → ℝ) → ℝ → ℝ
+@[expose] noncomputable def pwlInterp (bp : ℕ → ℝ) : ℕ → (ℝ → ℝ) → ℝ → ℝ
   | 0, f, _ => f (bp 0)
   | t + 1, f, z =>
     if z ≤ bp t then pwlInterp bp t f z
@@ -942,7 +943,7 @@ theorem pwlInterp_succ (bp : ℕ → ℝ) (t : ℕ) (f : ℝ → ℝ) (z : ℝ) 
   rfl
 
 /-- Piecewise-linear approximation objective `S_M(x, n)` built from `pwlInterp bp M normalLoss`. -/
-noncomputable def pwlObj {m k : ℕ} (e : ℝ) (d : Fin k → ℝ) (r : EuclideanSpace ℝ (Fin m))
+@[expose] noncomputable def pwlObj {m k : ℕ} (e : ℝ) (d : Fin k → ℝ) (r : EuclideanSpace ℝ (Fin m))
     (h : Fin k → ℝ → ℝ → ℝ) (q : Fin k → Fin m → ℝ)
     (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ) (σ : Fin k → ℝ)
     (bp : ℕ → ℝ) (M : ℕ) (x : EuclideanSpace ℝ (Fin m)) (n : EuclideanSpace ℝ (Fin k)) : ℝ :=
@@ -962,7 +963,7 @@ theorem pwlObj_def {m k : ℕ} (e : ℝ) (d : Fin k → ℝ) (r : EuclideanSpace
 
 /-- Hybrid PWLA stationary set: `n`-stationarity with respect to `F(x, ·)` and `x`-optimality
 with respect to `S_M(·, n)`. -/
-def pwlBlockStationarySet {m k : ℕ}
+@[expose] def pwlBlockStationarySet {m k : ℕ}
     (F S : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k) → ℝ)
     (X : Set (EuclideanSpace ℝ (Fin m))) (N : Set (EuclideanSpace ℝ (Fin k))) :
     Set (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin k)) :=
@@ -986,7 +987,7 @@ theorem mem_pwlBlockStationarySet_iff {m k : ℕ}
       ∀ z ∈ X, S p.1 p.2 ≤ S z p.2 := Iff.rfl
 
 /-- Value of learning (VoL) in percentage, `((objNoLearn - objLearn) / objNoLearn) * 100`. -/
-noncomputable def valueOfLearning (objNoLearn objLearn : ℝ) : ℝ :=
+@[expose] noncomputable def valueOfLearning (objNoLearn objLearn : ℝ) : ℝ :=
   (objNoLearn - objLearn) / objNoLearn * 100
 
 /-- Definitional unfolding of `valueOfLearning`. -/
@@ -995,7 +996,7 @@ theorem valueOfLearning_def (objNoLearn objLearn : ℝ) :
 
 /-- Relative optimality gap of an algorithm's objective value against a reference objective
 value. -/
-noncomputable def algGap (objAlg objRef : ℝ) : ℝ :=
+@[expose] noncomputable def algGap (objAlg objRef : ℝ) : ℝ :=
   (objAlg - objRef) / objRef * 100
 
 /-- Definitional unfolding of `algGap`. -/

@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Authors: Jinglong Zhao
 Title: "Optimal Control Variates for Survey Sampling and Causal Inference"
-Source: arXiv:2608.15333 (v1), https://arxiv.org/abs/2608.15333v1
+Source: arXiv:2608.15333 (v2), https://arxiv.org/abs/2608.15333v2
 Copyright: Copyright (c) 2026 Jinglong Zhao. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/
@@ -34,7 +34,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 This module formalizes dependency neighborhoods for collections of random variables,
 combinatorial multilinear moment bounds (bilinear, quadratic, trilinear, and fourth-order product
 expectations) under dependency-neighborhood sparsity, and the `1`-Wasserstein central limit theorem
-for dependency neighborhoods via Charles Stein's normal equation (`arXiv:2608.15333v1`) under
+for dependency neighborhoods via Charles Stein's normal equation (`arXiv:2608.15333v2`) under
 standard Lean axioms.
 
 ## Main declarations
@@ -62,10 +62,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
-* Definition 1 (`\label{defn:DependencyNeighborhood}`, line 310):
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
+* Definition 1 (`main.tex:310`):
   `Papers.arxiv_2608_15333.HasDependencyNeighborhoods`.
-* Lemma EC.2 (`\label{lem:DependencyNeighborhoodCLT}`, line 2201):
+* Lemma EC.2 (`main.tex:2201`):
   `Papers.arxiv_2608_15333.wassersteinEDist_dependencyNeighborhood_clt`,
   `Papers.arxiv_2608_15333.tendstoInDistribution_of_wassersteinEDist_one_le`.
 * Combinatorial moment bounds used in Theorems 1, 3, and EC.1:
@@ -78,7 +78,7 @@ Corresponds to `main.tex` (`arXiv:2608.15333v1`):
 ## Formalization notes
 
 * Definition 1 states singleton neighborhood independence
-  `W_i ⊥ {W_j}_{j ∉ N_i}` alone, whereas Lemma `\label{lem:DependencyNeighborhoodCLT}` (citing
+  `W_i ⊥ {W_j}_{j ∉ N_i}` alone, whereas Lemma EC.2 (`main.tex:2201`, citing
   Ross 2011) and the asymptotic normality claims of Theorems 1, 3, and EC.1 also require reflexive
   symmetric neighborhoods and pairwise neighborhood independence
   `(W_i, W_j) ⊥ {W_k}_{k ∉ N_i ∪ N_j}` (`indep_pair_compl`); see

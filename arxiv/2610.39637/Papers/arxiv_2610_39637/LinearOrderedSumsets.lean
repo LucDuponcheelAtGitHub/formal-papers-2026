@@ -81,15 +81,15 @@ and Yong Su, *Solutions to several problems on infinite sumset configurations*
 
 ## Source correspondence
 
-* `sections/integers_A2.tex` (`\label{IA:sec:u33e}`, lines 200–268):
+* `sections/integers_A2.tex` (Subsection 8.2, lines 200–268):
   * Question 3.13 (lines 201–209): `orderedSqSumConfig`, `Question313`,
     `ackelsberg_exists_avoiding_orderedSqSumConfig`, `not_question313`.
-  * Question `\label{IA:q:318}` (lines 211–214, 239–242): `orderedProdSumConfig`, `Question318`,
+  * Question 3.18 (lines 211–214, 239–242): `orderedProdSumConfig`, `Question318`,
     `ackelsberg_exists_avoiding_orderedProdSumConfig`, `not_question318`.
-  * Question `\label{IA:q:u33e}` `(F1)` and `(F2)` (lines 216–230): `orderedProdBaseConfig`,
+  * Question §3.3(e) `(F1)` and `(F2)` (lines 216–230): `orderedProdBaseConfig`,
     `orderedBivariatePolyConfig`, `orderedBivariatePolyFamilyConfig`, `Question33eF1`,
     `Question33eF2`.
-  * Proposition `\label{IA:prop:u33e}` (lines 231–244): `prop_u33e`, `not_question33eF1`,
+  * Proposition 8.7 (lines 231–244): `prop_u33e`, `not_question33eF1`,
     `not_question33eF2`.
   * Odd-index thinning and `p₁(x, y) = x^2` remark (lines 250–266):
     `exists_odd_index_thinning`, `prop_u33e_F2_sq`, `not_question33eF2_via_sq`.
@@ -99,7 +99,7 @@ and Yong Su, *Solutions to several problems on infinite sumset configurations*
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter Set
 open scoped Pointwise Topology
@@ -112,6 +112,7 @@ section Configurations
 
 /-- The ordered square-plus-linear configuration
 `{c^2 + c' : c, c' ∈ C, c < c'} ⊆ ℤ` associated to a subset `C ⊆ ℕ`. -/
+@[expose]
 def orderedSqSumConfig (C : Set ℕ) : Set ℤ :=
   {w : ℤ | ∃ c ∈ C, ∃ c' ∈ C, c < c' ∧ w = (c : ℤ) ^ 2 + (c' : ℤ)}
 
@@ -128,6 +129,7 @@ lemma mem_orderedSqSumConfig_iff {C : Set ℕ} {w : ℤ} :
 
 /-- The ordered product-plus-linear configuration
 `{b₁ * b₂ + b₃ : b₁, b₂, b₃ ∈ B, b₁ < b₂ < b₃} ⊆ ℤ` associated to a subset `B ⊆ ℕ`. -/
+@[expose]
 def orderedProdSumConfig (B : Set ℕ) : Set ℤ :=
   {w : ℤ | ∃ b₁ ∈ B, ∃ b₂ ∈ B, ∃ b₃ ∈ B,
     b₁ < b₂ ∧ b₂ < b₃ ∧ w = (b₁ : ℤ) * (b₂ : ℤ) + (b₃ : ℤ)}
@@ -147,6 +149,7 @@ lemma mem_orderedProdSumConfig_iff {B : Set ℕ} {w : ℤ} :
 
 /-- The base-point ordered product-plus-linear configuration
 `{b₃, b₁ * b₂ + b₃ : b₁, b₂, b₃ ∈ B, b₁ < b₂ < b₃} ⊆ ℤ` associated to a subset `B ⊆ ℕ`. -/
+@[expose]
 def orderedProdBaseConfig (B : Set ℕ) : Set ℤ :=
   {w : ℤ | ∃ b₁ ∈ B, ∃ b₂ ∈ B, ∃ b₃ ∈ B,
     b₁ < b₂ ∧ b₂ < b₃ ∧ (w = (b₃ : ℤ) ∨ w = (b₁ : ℤ) * (b₂ : ℤ) + (b₃ : ℤ))}
@@ -167,6 +170,7 @@ lemma mem_orderedProdBaseConfig_iff {B : Set ℕ} {w : ℤ} :
 /-- The ordered bivariate-polynomial configuration
 `{p(b₁, b₂) + b₃ : b₁, b₂, b₃ ∈ B, b₁ < b₂ < b₃} ⊆ ℤ` for a bivariate integer polynomial
 `p ∈ ℤ[x, y]` and a subset `B ⊆ ℕ`. -/
+@[expose]
 def orderedBivariatePolyConfig (p : MvPolynomial (Fin 2) ℤ) (B : Set ℕ) : Set ℤ :=
   {w : ℤ | ∃ b₁ ∈ B, ∃ b₂ ∈ B, ∃ b₃ ∈ B,
     b₁ < b₂ ∧ b₂ < b₃ ∧ w = MvPolynomial.eval ![(b₁ : ℤ), (b₂ : ℤ)] p + (b₃ : ℤ)}
@@ -187,6 +191,7 @@ lemma mem_orderedBivariatePolyConfig_iff {p : MvPolynomial (Fin 2) ℤ} {B : Set
 /-- The joint ordered bivariate-polynomial configuration
 `{p_ℓ(b₁, b₂) + b₃ : 1 ≤ ℓ ≤ r, b₁, b₂, b₃ ∈ B, b₁ < b₂ < b₃} ⊆ ℤ` for a finite family
 `p : Fin r → MvPolynomial (Fin 2) ℤ` and a subset `B ⊆ ℕ`. -/
+@[expose]
 def orderedBivariatePolyFamilyConfig {r : ℕ} (p : Fin r → MvPolynomial (Fin 2) ℤ)
     (B : Set ℕ) : Set ℤ :=
   ⋃ ℓ : Fin r, orderedBivariatePolyConfig (p ℓ) B
@@ -255,6 +260,7 @@ section Questions
 
 /-- Whether every subset `A ⊆ ℕ_{≥ 1}` of positive upper Banach density contains a nonnegative
 translate `{c^2 + c' : c, c' ∈ C, c < c'} + t` for some infinite `C ⊆ ℕ_{≥ 1}` and `t ≥ 0`. -/
+@[expose]
 def Question313 : Prop :=
   ∀ A : Set ℕ, A ⊆ posNatSet → 0 < Dynamics.upperBanachDensityNat A →
     ∃ C : Set ℕ, C ⊆ posNatSet ∧ C.Infinite ∧
@@ -277,6 +283,7 @@ lemma question313_iff :
 
 /-- Whether every subset `A ⊆ ℕ_{≥ 1}` of positive upper Banach density satisfies
 `{b_i * b_j + b_k : i < j < k} ⊆ A - t` for some infinite `B ⊆ ℕ_{≥ 1}` and `t ≥ 0`. -/
+@[expose]
 def Question318 : Prop :=
   ∀ A : Set ℕ, A ⊆ posNatSet → 0 < Dynamics.upperBanachDensityNat A →
     ∃ B : Set ℕ, B ⊆ posNatSet ∧ B.Infinite ∧
@@ -300,6 +307,7 @@ lemma question318_iff :
 /-- Base-point generalisation `(F1)`: whether every subset `A ⊆ ℕ_{≥ 1}` of positive upper Banach
 density contains `{b_k, b_i * b_j + b_k : i < j < k} + t` for some infinite `B ⊆ ℕ_{≥ 1}` and
 `t ≥ 0`. -/
+@[expose]
 def Question33eF1 : Prop :=
   ∀ A : Set ℕ, A ⊆ posNatSet → 0 < Dynamics.upperBanachDensityNat A →
     ∃ B : Set ℕ, B ⊆ posNatSet ∧ B.Infinite ∧
@@ -324,6 +332,7 @@ lemma question33eF1_iff :
 `p₁, ..., p_r ∈ ℤ[x, y]` with `p_ℓ(0, 0) = 0`, every subset `A ⊆ ℕ_{≥ 1}` of positive upper
 Banach density contains `{p_ℓ(b_i, b_j) + b_k : 1 ≤ ℓ ≤ r, i < j < k} + t` for some infinite
 `B ⊆ ℕ_{≥ 1}` and `t ≥ 0`. -/
+@[expose]
 def Question33eF2 : Prop :=
   ∀ (r : ℕ), 1 ≤ r → ∀ (p : Fin r → MvPolynomial (Fin 2) ℤ),
     (∀ ℓ : Fin r, MvPolynomial.eval 0 (p ℓ) = 0) →

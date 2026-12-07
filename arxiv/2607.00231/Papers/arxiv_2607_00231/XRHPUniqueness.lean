@@ -35,20 +35,20 @@ standard Lean axioms.
 ## Main declarations
 
 * `isXRHPSolutionCore_det_eq_one`, `isXRHPSolutionCore_unique`, `isXRHPSolution_det_eq_one`,
-  `isXRHPSolution_unique`: Lemma `\ref{lemma:X uniqueness}`.
+  `isXRHPSolution_unique`: Lemma 3.
 * `jumpMatrixX_intertwine`, `isXRHPSolutionCore_intertwine`,
   `isXRHPSolutionCore_eq_neg_mul_matrixL`, `isXRHPSolutionCore_col_one_even`,
   `isXRHPSolutionCore_col_one_eq`, `isXRHPSolutionCore_col_two_even`:
-  Lemma `\ref{lemma:X column symmetry}`.
+  Lemma 4.
 * `eqOn_circleCauchyTransform_of_slantedRS_jump`, `circleSlantedPairingRS_of_jump_decay`,
-  `large_z_gives_S_orthogonality`: Lemma `\ref{lemma:X large z gives S orthogonality}`.
+  `large_z_gives_S_orthogonality`: Lemma 15.
 * `hS0Gen`, `assocHGen`, `assocHGenPlus`, `assocHGenMinus`, `assocHGen_isBigO_cobounded`:
   generalized Cauchy transforms and large-$z$ asymptotics for arbitrary orthogonal kernels.
 
 ## Source correspondence
 
-* Section 1 `\ref{lemma:X uniqueness}`, `\ref{lemma:X column symmetry}`;
-  Section 7.2 `\ref{lemma:X large z gives S orthogonality}`.
+* Section 1 Lemmas 3 and 4;
+  Section 7.2 Lemma 15.
 
 ## Formalization notes
 
@@ -262,7 +262,7 @@ private lemma matrix_mul_continuousOn {M N : ℂ → Matrix (Fin 3) (Fin 3) ℂ}
 
 end Helpers
 
-/-! ### Lemma `\ref{lemma:X uniqueness}`: Determinant One and Uniqueness -/
+/-! ### Lemma 3: Determinant One and Uniqueness -/
 
 section XUniqueness
 
@@ -322,7 +322,7 @@ private lemma isXRHPSolutionCore_det_eq_one_full {w : ℂ → ℂ} {m : ℕ} {s 
       dsimp only at hf; rw [hf]
       exact (hE_off (by simp [hgt.ne'])).symm.trans (hE1 z)
 
-/-- Lemma `\ref{lemma:X uniqueness}` (part 1): any solution to `IsXRHPSolutionCore` has
+/-- Lemma 3 (part 1): any solution to `IsXRHPSolutionCore` has
 determinant identically equal to `1` on `(Metric.sphere 0 1)ᶜ`. -/
 theorem isXRHPSolutionCore_det_eq_one {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
     {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hX : IsXRHPSolutionCore w m s X) :
@@ -337,7 +337,7 @@ theorem isXRHPSolution_det_eq_one {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
     ∀ z ∉ sphere (0 : ℂ) 1, (X z).det = 1 :=
   isXRHPSolutionCore_det_eq_one hX.toCore
 
-/-- Lemma `\ref{lemma:X uniqueness}` (part 2): solutions to `IsXRHPSolutionCore` are unique on
+/-- Lemma 3 (part 2): solutions to `IsXRHPSolutionCore` are unique on
 `(Metric.sphere 0 1)ᶜ`. -/
 theorem isXRHPSolutionCore_unique {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
     {X₁ X₂ : ℂ → Matrix (Fin 3) (Fin 3) ℂ}
@@ -450,7 +450,7 @@ theorem isXRHPSolution_unique {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
 
 end XUniqueness
 
-/-! ### Lemma `\ref{lemma:X column symmetry}`: Column Symmetry via `matrixL` -/
+/-! ### Lemma 4: Column Symmetry via `matrixL` -/
 
 section XColumnSymmetry
 
@@ -612,14 +612,14 @@ theorem isXRHPSolutionCore_intertwine {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
       rw [hconj, hXneg, add_mul, hid, add_sub_cancel_right]
     rw [hdiff_eq, Matrix.mul_apply]
 
-/-- Lemma `\ref{lemma:X column symmetry}` (`\eqref{X z minus z symmetry}`): any solution `X` of
+/-- Lemma 4 (Eq. (45)): any solution `X` of
 `IsXRHPSolutionCore` satisfies `X z = X (-z) * matrixL z` for all `z ∉ Metric.sphere 0 1`. -/
 theorem isXRHPSolutionCore_eq_neg_mul_matrixL {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
     {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hX : IsXRHPSolutionCore w m s X) :
     ∀ z ∉ sphere (0 : ℂ) 1, X z = X (-z) * matrixL z :=
   fun _ hz ↦ isXRHPSolutionCore_unique hX (isXRHPSolutionCore_intertwine hX) hz
 
-/-- Lemma `\ref{lemma:X column symmetry}` (column 2 evenness): `X z j 1 = X (-z) j 1` for all
+/-- Lemma 4 (column 2 evenness): `X z j 1 = X (-z) j 1` for all
 `z ∉ Metric.sphere 0 1` and `j : Fin 3`. -/
 theorem isXRHPSolutionCore_col_one_even {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
     {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hX : IsXRHPSolutionCore w m s X) :
@@ -628,7 +628,7 @@ theorem isXRHPSolutionCore_col_one_even {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
   have h := congrFun (congrFun (isXRHPSolutionCore_eq_neg_mul_matrixL hX z hz) j) 1
   simpa [Matrix.mul_apply, Fin.sum_univ_three] using h
 
-/-- Lemma `\ref{lemma:X column symmetry}` (`\eqref{X second column from first column}`):
+/-- Lemma 4 (Eq. (46)):
 `X z j 1 = (X z j 0 - X (-z) j 0) / (2 * z)` for all `z ∉ Metric.sphere 0 1`, `z ≠ 0`, `j : Fin 3`.
 -/
 theorem isXRHPSolutionCore_col_one_eq {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
@@ -643,7 +643,7 @@ theorem isXRHPSolutionCore_col_one_eq {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
   rw [← hev] at h0
   exact eq_div_of_mul_eq (mul_ne_zero two_ne_zero hz0) (by linear_combination -h0)
 
-/-- Lemma `\ref{lemma:X column symmetry}` (column 3 evenness): `X z j 2 = X (-z) j 2` for all
+/-- Lemma 4 (column 3 evenness): `X z j 2 = X (-z) j 2` for all
 `z ∉ Metric.sphere 0 1` and `j : Fin 3`. -/
 theorem isXRHPSolutionCore_col_two_even {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
     {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hX : IsXRHPSolutionCore w m s X) :
@@ -654,7 +654,7 @@ theorem isXRHPSolutionCore_col_two_even {w : ℂ → ℂ} {m : ℕ} {s : ℤ}
 
 end XColumnSymmetry
 
-/-! ### Lemma `\ref{lemma:X large z gives S orthogonality}` -/
+/-! ### Lemma 15 -/
 
 section LargeZSOrthogonality
 
@@ -691,7 +691,7 @@ private lemma holderOn_sphere_slantedRSJump {w : ℂ → ℂ} {α H : ℝ} (hα 
   obtain ⟨HΔ, hHΔ⟩ := Complex.holderOn_sphere_mul hα hHz hsum
   exact ⟨HΔ, fun ζ hζ η hη ↦ by simpa [mul_assoc] using hHΔ ζ hζ η hη⟩
 
-/-- Lemma `\ref{lemma:X large z gives S orthogonality}` (part 1): Cauchy-transform identification
+/-- Lemma 15 (part 1): Cauchy-transform identification
 for `H` on `(Metric.sphere 0 1)ᶜ`. -/
 theorem eqOn_circleCauchyTransform_of_slantedRS_jump {w : ℂ → ℂ} {α H : ℝ} (hα : 0 < α)
     (hα1 : α < 1)
@@ -711,7 +711,7 @@ theorem eqOn_circleCauchyTransform_of_slantedRS_jump {w : ℂ → ℂ} {α H : �
     tendsto_zero_of_isBigO_zpow (by omega) hdecay
   exact Complex.eqOn_circleCauchyTransform_of_jump hα hα1 hΔ hH hHp_c hHp_e hHm_c hHm_e hjump hinf
 
-/-- Lemma `\ref{lemma:X large z gives S orthogonality}` (part 2): vanishing of the slanted
+/-- Lemma 15 (part 2): vanishing of the slanted
 orthogonal pairings `circleSlantedPairingRS w s (Polynomial.X ^ k) (recipPoly (2 * m - t) q)`
 for `k < 2 * m - t`. -/
 theorem circleSlantedPairingRS_of_jump_decay {w : ℂ → ℂ} {α H : ℝ} (hα : 0 < α)
@@ -936,7 +936,7 @@ theorem circleSlantedPairingRS_of_jump_decay {w : ℂ → ℂ} {α H : ℝ} (hα
   rw [hℓ, hcm_eq, hpair_eq] at hcm1
   exact (mul_eq_zero.mp hcm1.symm).resolve_left two_ne_zero
 
-/-- Combined statement of Lemma `\ref{lemma:X large z gives S orthogonality}`: `S := recipPoly n q`
+/-- Combined statement of Lemma 15: `S := recipPoly n q`
 is monic of degree `n = 2 * m - t` and satisfies `circleSlantedPairingRS w s (X ^ k) S = 0`
 for all `k < n`. -/
 theorem large_z_gives_S_orthogonality {w : ℂ → ℂ} {α H : ℝ} (hα : 0 < α) (hα1 : α < 1)

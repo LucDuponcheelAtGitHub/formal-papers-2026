@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,9 +28,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Three-Pile Alternating Containment: Finite Boundary Cases and Complete Theorem
 
-This module completes Section 8 (`\label{prop:finite-three-pile-reduction}`, and
-`\label{cor:alternating-three-piles}`) of Benjamin Marsh, *Cyclic Shuffle Groups: Universal
-Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
+This module completes Section 8 (Proposition 8.5 through
+Corollary 8.8) of Benjamin Marsh, *Cyclic Shuffle Groups: Universal
+Two-Transitivity and Complete Classification* (`arXiv:2608.12526v1`):
 
 1. **Proposition 8.5**:
    - `three_piles_power_two_finite_reduction` and `three_piles_power_two_finite_reduction_of_eq`:
@@ -71,14 +71,14 @@ Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.12526`), Section 8 (`L976–1151`):
-  - Proposition 8.5 (`\label{prop:finite-three-pile-reduction}`, `L978–1071`):
+- `main.tex` (`arXiv:2608.12526v1`), Section 8 (`L976–1151`):
+  - Proposition 8.5 (`L978–1071`):
     `three_piles_power_two_finite_reduction`, `three_piles_power_two_finite_reduction_of_eq`.
-  - Lemma 8.6 (`\label{lem:cycle-isolation-boundary}`, `L1073–1089`):
+  - Lemma 8.6 (`L1073–1089`):
     `isCycle_pow_factorial_sub_of_orbit`.
-  - Proposition 8.7 (`\label{prop:explicit-power-two-boundary}`, `L1091–1138`):
+  - Proposition 8.7 (`L1091–1138`):
     `boundaryWord`, `alternatingGroup_le_three_piles_boundary`.
-  - Corollary 8.8 (`\label{cor:alternating-three-piles}`, `L1140–1151`):
+  - Corollary 8.8 (`L1140–1151`):
     `alternatingGroup_le_three_piles`.
 
 ## Formalization Notes

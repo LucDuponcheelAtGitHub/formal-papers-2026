@@ -21,7 +21,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 Formalization of the positive-only set learning algorithms (`alg:piu` and `alg:unions`) and
 repaired PAC learning guarantees (`thm:piu` and `thm:unionsOfIntervalsPAC`) from Section 3.1
 (`subsec:PACLearningUnions`) and Appendix E.1 (`subsubsec:setLearningCorrectness`) of
-*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), under
+*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), under
 standard Lean axioms.
 
 ## Main declarations

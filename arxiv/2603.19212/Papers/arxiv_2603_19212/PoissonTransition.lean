@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2603_19212.PoissonRegimes
 
 Assembly of Proposition 1.5 and the supercritical Stirling conversion in the proof of Theorem 1.2
 of Jeremy Schlitt, *Multiplication tables for integers with restricted prime factors*
-(`arXiv:2603.19212v1`), combining the five asymptotic regimes `(i)`–`(v)` proved in
+(`arXiv:2603.19212v2`), combining the five asymptotic regimes `(i)`–`(v)` proved in
 `PoissonRegimes.lean`.
 
 ## Main declarations
@@ -33,7 +33,7 @@ of Jeremy Schlitt, *Multiplication tables for integers with restricted prime fac
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`):
 - Section 1: `poissonWeightedSum_asymp`,
   `poisson_supercritical_term_asymp`, `poissonWeightedSum_transition_asymp`
 

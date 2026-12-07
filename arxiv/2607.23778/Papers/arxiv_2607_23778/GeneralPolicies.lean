@@ -14,6 +14,7 @@ public import Papers.arxiv_2607_23778.Reassignment
 import CslibFrontier.Probability.PMF.ToMeasure
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2607_23778.Foster
 
 /-!
 # General Policies, Equivalence of Criteria, and Theorem 4.1 / 5.1 (Sections 4 & 5)

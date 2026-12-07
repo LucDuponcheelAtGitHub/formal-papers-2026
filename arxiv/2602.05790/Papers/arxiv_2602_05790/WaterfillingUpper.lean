@@ -21,7 +21,7 @@ This module formalizes the oracle waterfilling upper bound and its single-shot G
 random-coding proof (Appendix F
 `\label{sec:ub_wf}`, `\label{eq:uwf_1}`–`\label{eq:uwf_3}`) from Alina Harbuzova, Or Ordentlich,
 and Yury Polyanskiy, *"Price of metric universality in vector quantization is at most 0.11 bit"*,
-`arXiv:2602.05790v1`, under standard Lean axioms.
+`arXiv:2602.05790v2`, under standard Lean axioms.
 
 ## Main declarations
 

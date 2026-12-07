@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irshadullah Khan, Bilal Khan, "A
    Quadratic-Form Representation of the Scalar Casimir Trace from Codimension-Three Riesz
-   Reduction", arXiv:2605.06693 (v1), https://arxiv.org/abs/2605.06693. Original paper copyright
+   Reduction", arXiv:2605.06693 (v2), https://arxiv.org/abs/2605.06693. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Mixed Neumann–Dirichlet Cell Spectrum and Extremal Lateral Spectral Scale
 
 Formalization of Sections 8.1–8.2 (`sec:plate-compatible-cells`, `sec:extremal-lateral-scale`)
-of `arXiv:2605.06693v1` (*A Quadratic-Form Representation of the Scalar Casimir Trace from
+of `arXiv:2605.06693v2` (*A Quadratic-Form Representation of the Scalar Casimir Trace from
 Codimension-Three Riesz Reduction*):
 - Mixed Neumann–Dirichlet Laplacian eigenvalues `mixedCellEigenvalue`
   ($\lambda_{m,n,r}^{\mathrm{cell}}$) and normalized separated eigenfunctions
@@ -45,7 +45,7 @@ Codimension-Three Riesz Reduction*):
 
 ## Source correspondence
 
-Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
+Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v2`):
 - Section 8.1: `lem:mixed-cell-spectrum`
   (mixed Neumann–Dirichlet cell eigenvalues and separated eigenmodes).
 - Section 8.2: `def:plate-scale-saturation`,

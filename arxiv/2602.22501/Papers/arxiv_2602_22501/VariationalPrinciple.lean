@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omar E. Ortiz, Javier Peraza, "Periodic
-   Analogs of Multiple Black Holes Solutions", arXiv:2602.22501 (v1),
-   https://arxiv.org/abs/2602.22501v1. Original paper copyright (c) 2026 the author(s), licensed
+   Analogs of Multiple Black Holes Solutions", arXiv:2602.22501 (v2),
+   https://arxiv.org/abs/2602.22501v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalizes the variational characterization of the reduced axisymmetric stationary vacuum Einstein
 equations (`double_periodic_Kerr.tex:520-526`, `Eq. (40)`) of Ortiz and Peraza
-(`arXiv:2602.22501v1`):
+(`arXiv:2602.22501v2`):
 
 * Exact first variations `hasDerivAt_komarMassFunctional_sigma` and
   `hasDerivAt_komarMassFunctional_omega` of `komarMassFunctional` with respect to $\sigma$ and

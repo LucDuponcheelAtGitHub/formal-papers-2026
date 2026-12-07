@@ -11,11 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.SpecialFunctions.ErfcAsymptotics
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Basic.Real.Basic
 public import Papers.arxiv_2609_30515.Defs
 
+import PaperLib.Analysis.SpecialFunctions.ErfcAsymptotics
 import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -60,9 +60,8 @@ continuity, strict monotonicity, boundary limits, unique solvability of
 
 ## Source correspondence
 
-Corresponds to `arxiv-submission-01.tex` (§2.4 and Appendix B, `eq:script-K-H-def`,
-`eq:small-m-asymptotics`, `eq:small-m-nonlinear-eq`, lines 444–457 and 760–795,
-`arXiv:2609.30515v1`).
+Corresponds to `arxiv-submission-01.tex` (§2.4 and Appendix B, Eqs. (26), (27a)–(27b),
+lines 444–457 and 760–795, `arXiv:2609.30515v1`).
 -/
 
 namespace Papers.arxiv_2609_30515
@@ -791,7 +790,7 @@ theorem existsUnique_smallMNonlinearEq {K : ℝ → ℝ} (hK : IsNormalizedKerne
   rintro ζ' ⟨hζ'_pos, hζ'_eq⟩
   exact (strictMonoOn_mul_smallMFuncK hK).injOn hζ'_pos (hIcc hζ_mem) (hζ'_eq.trans hζ_eq.symm)
 
-/-! ### Leading-Order Small-`m` System (`eq:small-m-asymptotics`) -/
+/-! ### Leading-Order Small-`m` System (Eq. (27a)) -/
 
 /-- Leading-order small-`m` traveling pulse speed `c_asy = 2 * ε * √(R₀ - 1)`. -/
 noncomputable def smallMC (ε R₀ : ℝ) : ℝ :=
@@ -901,7 +900,7 @@ theorem solvesSmallMLeadingSystem_iff {K K' : ℝ → ℝ} (hK : IsNormalizedKer
     field_simp [hden_ne]; ring
 
 /-- Existence and uniqueness of `(I_asy, σ_asy²)` solving the leading-order small-`m` system
-`(eq:small-m-nonlinear-eq)` and `(792)`. -/
+Eq. (27b) and `arxiv-submission-01.tex:792`. -/
 theorem existsUnique_smallMLeadingSystem {K K' : ℝ → ℝ} (hK : IsNormalizedKernel K)
     (hK_top : Tendsto K atTop (𝓝 1)) (hK' : ∀ z > 0, HasDerivAt K (K' z) z)
     {ε R₀ w : ℝ} (hε : 0 < ε) (hR₀ : 1 < R₀) (hw : w < 1) :

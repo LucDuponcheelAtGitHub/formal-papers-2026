@@ -43,14 +43,14 @@ Polynomial Minors* (`arXiv:2610.19459v1`).
 ## Source correspondence
 
 * `Minors-Code-latest.tex` (`arXiv:2610.19459v1`), Section II:
-  `\label{eq:transpose}`, `\label{eq:shifttranspose}`.
+  Eqs. (3) and (4).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Matrix Finset
 open scoped BigOperators
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2610_19459
 /-! ### 1. The quotient ring `R_N = 𝔽₂[X] / ⟨X^N + 1⟩` and canonical representatives -/
 
 /-- The polynomial modulus `X ^ N + 1` over `ZMod 2`. -/
-noncomputable def polyModulus (N : ℕ) : (ZMod 2)[X] :=
+@[expose] noncomputable def polyModulus (N : ℕ) : (ZMod 2)[X] :=
   X ^ N + 1
 
 /-- Defining equation for `polyModulus`. -/
@@ -92,7 +92,7 @@ abbrev PolyQuotRing (N : ℕ) : Type :=
   (ZMod 2)[X] ⧸ Ideal.span ({polyModulus N} : Set (ZMod 2)[X])
 
 /-- Canonical quotient homomorphism `(ZMod 2)[X] →+* PolyQuotRing N`. -/
-noncomputable def polyQuotMk (N : ℕ) : (ZMod 2)[X] →+* PolyQuotRing N :=
+@[expose] noncomputable def polyQuotMk (N : ℕ) : (ZMod 2)[X] →+* PolyQuotRing N :=
   Ideal.Quotient.mk (Ideal.span ({polyModulus N} : Set (ZMod 2)[X]))
 
 /-- Defining equation for `polyQuotMk`. -/
@@ -118,7 +118,7 @@ theorem polyQuotMk_X_pow_mod (N : ℕ) (k : ℕ) :
 
 /-- The canonical polynomial representative in `(ZMod 2)[X]` of degree `< N` for
 `a : PolyQuotRing N`, defined as the remainder modulo `X ^ N + 1`. -/
-noncomputable def polyRep (N : ℕ) [NeZero N] : PolyQuotRing N → (ZMod 2)[X] :=
+@[expose] noncomputable def polyRep (N : ℕ) [NeZero N] : PolyQuotRing N → (ZMod 2)[X] :=
   Quotient.lift (fun p : (ZMod 2)[X] ↦ p %ₘ polyModulus N) fun p q hpq ↦ by
     have hdvd : polyModulus N ∣ p - q :=
       Ideal.mem_span_singleton.mp ((Submodule.quotientRel_def _).mp hpq)
@@ -217,7 +217,7 @@ theorem polyRep_eq_zero_iff (N : ℕ) [NeZero N] {a : PolyQuotRing N} :
 
 /-- `(ZMod 2)`-linear isomorphism between `PolyQuotRing N` and length-`N` binary words
 `Fin N → ZMod 2`. -/
-noncomputable def polyQuotEquivCodeword (N : ℕ) [NeZero N] :
+@[expose] noncomputable def polyQuotEquivCodeword (N : ℕ) [NeZero N] :
     PolyQuotRing N ≃ₗ[ZMod 2] (Fin N → ZMod 2) where
   toFun a := TauCeti.polyToCodeword N (polyRep N a)
   invFun v := polyQuotMk N (TauCeti.codewordToPoly v)
@@ -242,7 +242,7 @@ theorem finrank_polyQuotRing (N : ℕ) [NeZero N] :
 /-- The `N × N` binary circulant matrix associated to `a ∈ R_N`, whose first row is
 `(a₀, a₁, …, a_{N-1})` and whose subsequent rows are right cyclic shifts:
 entry `(i, j)` is `a_{(j - i) mod N}`. -/
-noncomputable def polyCirculant (N : ℕ) [NeZero N] (a : PolyQuotRing N) :
+@[expose] noncomputable def polyCirculant (N : ℕ) [NeZero N] (a : PolyQuotRing N) :
     Matrix (Fin N) (Fin N) (ZMod 2) :=
   Matrix.of fun i j : Fin N ↦ (polyRep N a).coeff ((j - i : Fin N) : ℕ)
 
@@ -437,7 +437,7 @@ private lemma polyCirculant_C_mul (N : ℕ) [NeZero N] (c : ZMod 2) (a : PolyQuo
   rw [hC, polyCirculant_smul]
 
 /-- Ring homomorphism sending `a ∈ R_N` to its `N × N` binary circulant matrix. -/
-noncomputable def polyCirculantHom (N : ℕ) [NeZero N] :
+@[expose] noncomputable def polyCirculantHom (N : ℕ) [NeZero N] :
     PolyQuotRing N →+* Matrix (Fin N) (Fin N) (ZMod 2) where
   toFun := polyCirculant N
   map_one' := polyCirculant_one N
@@ -667,7 +667,7 @@ theorem polyCirculant_submatrix_neg (N : ℕ) [NeZero N] (a : PolyQuotRing N) :
 /-! ### 4. Block circulant expansion of polynomial matrices -/
 
 /-- The `JN × LN` binary circulant expansion of a `J × L` matrix `H` over `R_N`. -/
-noncomputable def blockCirculant (N : ℕ) [NeZero N] {J L : Type*}
+@[expose] noncomputable def blockCirculant (N : ℕ) [NeZero N] {J L : Type*}
     (H : Matrix J L (PolyQuotRing N)) :
     Matrix (J × Fin N) (L × Fin N) (ZMod 2) :=
   Matrix.of fun r c ↦ polyCirculant N (H r.1 c.1) r.2 c.2
@@ -679,7 +679,7 @@ theorem blockCirculant_apply (N : ℕ) [NeZero N] {J L : Type*}
     blockCirculant N H r c = polyCirculant N (H r.1 c.1) r.2 c.2 := rfl
 
 /-- Polynomial matrix conjugate-transpose `(Hᵀ)_{l, j} = (H_{j, l})ᵀ` over `R_N`. -/
-noncomputable def polyMatrixTranspose (N : ℕ) {J L : Type*}
+@[expose] noncomputable def polyMatrixTranspose (N : ℕ) {J L : Type*}
     (H : Matrix J L (PolyQuotRing N)) :
     Matrix L J (PolyQuotRing N) :=
   Matrix.of fun l j ↦ polyTranspose N (H j l)

@@ -58,7 +58,7 @@ Formalizes the deterministic communication protocol from `main/`:
 
 - Forcing sets, tight sets, communication-tree rectangle decomposition, and Rules 1–4 of the
   generalized Yannakakis protocol (`main/extended_formulations_small_rhs.tex`, lines 12–63,
-  `\label{lem:small-rhs}`): `forcingSet`, `forcingCard`, `IsTightSet`,
+  Lemma 11): `forcingSet`, `forcingCard`, `IsTightSet`,
   `commTree_reachLabel_eq_sum_leafRegions`, `yannakakisProtocol`, and its step lemmas.
 
 -/

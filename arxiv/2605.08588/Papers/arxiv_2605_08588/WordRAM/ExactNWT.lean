@@ -91,12 +91,13 @@ theorem hasTargetTriangle_iff_exists_hasTargetAtWeight {n d : ℕ} (G : SimpleGr
 
 namespace UnsignedNWT
 
-/-- Number of caller registers (protocol `0..5` plus scratch `6..15`). -/
-abbrev callerRegs : ℕ := 16
+/-- Number of caller registers (protocol `0..7`: inputs `0..4`, output `rOut = 5`,
+witness `rWitX = 6`, `rWitZ = 7`, plus scratch `8..17`). -/
+abbrev callerRegs : ℕ := 18
 /-- Total register count `callerRegs + ProcessWeight.totalRegs r`. -/
 abbrev totalRegs (r : ℕ) : ℕ := callerRegs + ProcessWeight.totalRegs r
 
-theorem callerRegs_eq : callerRegs = 16 := rfl
+theorem callerRegs_eq : callerRegs = 18 := rfl
 
 theorem totalRegs_eq (r : ℕ) : totalRegs r = callerRegs + ProcessWeight.totalRegs r := rfl
 
@@ -112,17 +113,21 @@ abbrev rTarget {r : ℕ} : Fin (totalRegs r) := ⟨3, by unfold totalRegs caller
 abbrev rWork {r : ℕ} : Fin (totalRegs r) := ⟨4, by unfold totalRegs callerRegs; omega⟩
 /-- Protocol register `5`: Boolean output flag `rOut`. -/
 abbrev rOut {r : ℕ} : Fin (totalRegs r) := ⟨5, by unfold totalRegs callerRegs; omega⟩
+/-- Protocol register `6`: witness endpoint `x` when `blk.providesWitness = true`. -/
+abbrev rWitX {r : ℕ} : Fin (totalRegs r) := ⟨6, by unfold totalRegs callerRegs; omega⟩
+/-- Protocol register `7`: witness endpoint `z` when `blk.providesWitness = true`. -/
+abbrev rWitZ {r : ℕ} : Fin (totalRegs r) := ⟨7, by unfold totalRegs callerRegs; omega⟩
 
-private abbrev rZero {r : ℕ} : Fin (totalRegs r) := ⟨6, by unfold totalRegs callerRegs; omega⟩
-private abbrev rOne {r : ℕ} : Fin (totalRegs r) := ⟨7, by unfold totalRegs callerRegs; omega⟩
-private abbrev rD {r : ℕ} : Fin (totalRegs r) := ⟨8, by unfold totalRegs callerRegs; omega⟩
-private abbrev rUniqW {r : ℕ} : Fin (totalRegs r) := ⟨9, by unfold totalRegs callerRegs; omega⟩
-private abbrev rFreq {r : ℕ} : Fin (totalRegs r) := ⟨10, by unfold totalRegs callerRegs; omega⟩
-private abbrev rStart {r : ℕ} : Fin (totalRegs r) := ⟨11, by unfold totalRegs callerRegs; omega⟩
-private abbrev rYBuf {r : ℕ} : Fin (totalRegs r) := ⟨12, by unfold totalRegs callerRegs; omega⟩
-private abbrev rZBuf {r : ℕ} : Fin (totalRegs r) := ⟨13, by unfold totalRegs callerRegs; omega⟩
-private abbrev rMat {r : ℕ} : Fin (totalRegs r) := ⟨14, by unfold totalRegs callerRegs; omega⟩
-private abbrev rR {r : ℕ} : Fin (totalRegs r) := ⟨15, by unfold totalRegs callerRegs; omega⟩
+private abbrev rZero {r : ℕ} : Fin (totalRegs r) := ⟨8, by unfold totalRegs callerRegs; omega⟩
+private abbrev rOne {r : ℕ} : Fin (totalRegs r) := ⟨9, by unfold totalRegs callerRegs; omega⟩
+private abbrev rD {r : ℕ} : Fin (totalRegs r) := ⟨10, by unfold totalRegs callerRegs; omega⟩
+private abbrev rUniqW {r : ℕ} : Fin (totalRegs r) := ⟨11, by unfold totalRegs callerRegs; omega⟩
+private abbrev rFreq {r : ℕ} : Fin (totalRegs r) := ⟨12, by unfold totalRegs callerRegs; omega⟩
+private abbrev rStart {r : ℕ} : Fin (totalRegs r) := ⟨13, by unfold totalRegs callerRegs; omega⟩
+private abbrev rYBuf {r : ℕ} : Fin (totalRegs r) := ⟨14, by unfold totalRegs callerRegs; omega⟩
+private abbrev rZBuf {r : ℕ} : Fin (totalRegs r) := ⟨15, by unfold totalRegs callerRegs; omega⟩
+private abbrev rMat {r : ℕ} : Fin (totalRegs r) := ⟨16, by unfold totalRegs callerRegs; omega⟩
+private abbrev rR {r : ℕ} : Fin (totalRegs r) := ⟨17, by unfold totalRegs callerRegs; omega⟩
 
 /-- Disjoint register bank for `SortAndGroup.code` (`Fin 22`). -/
 abbrev sgBank {r : ℕ} (k : Fin 22) : Fin (totalRegs r) :=
@@ -196,10 +201,14 @@ private def prepPW {r : ℕ} : Code .standard (totalRegs r) := ram[
   ⟪.op (.copy (pwBank ProcessWeight.rZBuf) rZBuf)⟫;
   ⟪.op (.copy (pwBank ProcessWeight.rMat) rMat)⟫;
   ⟪.op (.copy (pwBank ProcessWeight.rR) rR)⟫;
-  ⟪.op (.copy (pwBank ProcessWeight.rOut) rOut)⟫ ]
+  ⟪.op (.copy (pwBank ProcessWeight.rOut) rOut)⟫;
+  ⟪.op (.copy (pwBank ProcessWeight.rWitX) rWitX)⟫;
+  ⟪.op (.copy (pwBank ProcessWeight.rWitZ) rWitZ)⟫ ]
 
 private def finPW {r : ℕ} : Code .standard (totalRegs r) := ram[
   ⟪.op (.copy rOut (pwBank ProcessWeight.rOut))⟫;
+  ⟪.op (.copy rWitX (pwBank ProcessWeight.rWitX))⟫;
+  ⟪.op (.copy rWitZ (pwBank ProcessWeight.rWitZ))⟫;
   rR ← rR + rOne ]
 
 private def rBody {r : ℕ} (blk : FilteredBlockCallee r) : Code .standard (totalRegs r) := ram[
@@ -300,7 +309,7 @@ private theorem exec_prepPW {r w n adjBase wtBase S d workBase rIdx : ℕ}
     (huSt : u.regs rStart = workBase + 4 * n) (huYB : u.regs rYBuf = workBase + 5 * n)
     (huZB : u.regs rZBuf = workBase + 6 * n) (huMat : u.regs rMat = workBase + 7 * n)
     (huR : u.regs rR = rIdx) :
-    ∃ q, ExecWithin w prepPW u q 14 ∧
+    ∃ q, ExecWithin w prepPW u q 16 ∧
       (∀ k : Fin (totalRegs r), k.val < callerRegs → q.regs k = u.regs k) ∧
       q.regs (pwBank ProcessWeight.rN) = n ∧ q.regs (pwBank ProcessWeight.rAdj) = adjBase ∧
       q.regs (pwBank ProcessWeight.rWt) = wtBase ∧ q.regs (pwBank ProcessWeight.rTarget) = S ∧
@@ -312,7 +321,9 @@ private theorem exec_prepPW {r w n adjBase wtBase S d workBase rIdx : ℕ}
       q.regs (pwBank ProcessWeight.rZBuf) = workBase + 6 * n ∧
       q.regs (pwBank ProcessWeight.rMat) = workBase + 7 * n ∧
       q.regs (pwBank ProcessWeight.rR) = rIdx ∧
-      q.regs (pwBank ProcessWeight.rOut) = u.regs rOut ∧ q.mem = u.mem := by
+      q.regs (pwBank ProcessWeight.rOut) = u.regs rOut ∧
+      q.regs (pwBank ProcessWeight.rWitX) = u.regs rWitX ∧
+      q.regs (pwBank ProcessWeight.rWitZ) = u.regs rWitZ ∧ q.mem = u.mem := by
   have hne : ∀ (a : Fin (totalRegs r)), a.val < callerRegs →
       ∀ k : Fin (ProcessWeight.totalRegs r), a ≠ pwBank k :=
     fun a ha k h => caller_ne_pwBank a ha k h.symm
@@ -338,7 +349,7 @@ private theorem exec_prepPW {r w n adjBase wtBase S d workBase rIdx : ℕ}
   unfold prepPW
   wram_exec []
   refine ⟨fun k hk => by simp only [Data.set_regs, Function.update_of_ne (hne k hk _)],
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
   · simp [callerRegs, hpw_ne1, hpw01, huN']
   · simp [callerRegs, hpw_ne1, hpw1_ne, huAdj']
   · simp [callerRegs, hpw_ne1, huWt]
@@ -352,6 +363,8 @@ private theorem exec_prepPW {r w n adjBase wtBase S d workBase rIdx : ℕ}
   · simp [callerRegs, hpw_ne1, huZB]
   · simp [callerRegs, hpw_ne1, huMat]
   · simp [callerRegs, hpw_ne1, huR]
+  · simp [callerRegs, hpw_ne1]
+  · simp [callerRegs, hpw_ne1]
   · simp [callerRegs, hpw_ne1]
 
 private abbrev weightGroups_reframe {n d workBase : ℕ} {wt' : Fin n → ℕ} {m0 m1 : ℕ → ℕ}
@@ -484,6 +497,8 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
       y.regs rN = n ∧ y.regs rAdj = adjBase ∧ y.regs rWt = wtBase ∧
       y.regs rTarget = S ∧ y.regs rWork = workBase ∧
       y.regs rOut ≤ 1 ∧ (y.regs rOut = 1 ↔ HasTargetTriangle G wt' S) ∧
+      (blk.providesWitness = true → y.regs rOut = 1 →
+        IsValidTargetXZ G wt' S (y.regs rWitX) (y.regs rWitZ)) ∧
       ∀ a < workBase, y.mem a = x.mem a := by
   have hinit : ∃ u0, ExecWithin w initZero x u0 2 ∧
       u0.regs rN = n ∧ u0.regs rAdj = adjBase ∧ u0.regs rWt = wtBase ∧
@@ -514,11 +529,13 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
     (∀ (k : ℕ) (hk : k < d), k < rIdx →
       HasTargetAtWeight G wt' S (wg0.uniqW[k]'(by rw [wg0.uniqW_len]; exact hk))
         (wg0.freq[k]'(by rw [wg0.freq_len]; exact hk)) → u.regs rOut = 1) ∧
+    (blk.providesWitness = true → u.regs rOut = 1 →
+      IsValidTargetXZ G wt' S (u.regs rWitX) (u.regs rWitZ)) ∧
     (∀ a < workBase + 5 * n, u.mem a = u3.mem a)
   let rCost (k : ℕ) : ℕ :=
     if hk : k < d then
       let f := wg0.freq[k]'(by rw [wg0.freq_len]; exact hk)
-      4 * (n / f) * blk.time f + 100 * n * f + 145 * n + 18
+      4 * (n / f) * blk.time f + 104 * n * f + 145 * n + 22
     else 0
   have hpw_b1 : adjBase + n * n ≤ workBase + 5 * n := by linarith
   have hpw_b2 : wtBase + n ≤ workBase + 5 * n := by linarith
@@ -531,11 +548,11 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
   have hstep : ∀ (rIdx : ℕ) (hr : rIdx < d) (u : Data (totalRegs r)), RInv rIdx u →
       ∃ v, ExecWithin w (rBody blk) u v (rCost rIdx) ∧ RInv (rIdx + 1) v := by
     intro rIdx hr u ⟨huN, huAdj, huWt, huT, huWork, hu1, huD, huUW, huFr, huSt, huYB, huZB,
-      huMat, huR, huOutLe, huOutS, huOutC, huMem⟩
+      huMat, huR, huOutLe, huOutS, huOutC, huWit, huMem⟩
     have hfR1 : Fits w (rIdx + 1) := hfit_mem.of_le (by
       have := wg0.d_le; linarith [Nat.zero_le workBase, Nat.zero_le (n * n)])
-    obtain ⟨q, eq, hqFrame, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, hqMem⟩ :=
-      exec_prepPW u huN huAdj huWt huT huD huWork huUW huFr huSt huYB huZB huMat huR
+    obtain ⟨q, eq, hqFrame, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
+        hqMem⟩ := exec_prepPW u huN huAdj huWt huT huD huWork huUW huFr huSt huYB huZB huMat huR
     have hq_eq_u3 : ∀ a < workBase + 5 * n, (q.comap pwBank).mem a = u3.mem a := fun a ha => by
       change q.mem a = u3.mem a; rw [hqMem, huMem a ha]
     let hwg_q := weightGroups_reframe wg0 hq_eq_u3
@@ -559,7 +576,7 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
         h3MemPres_x _ hlt_work]
       exact hmWt v
     obtain ⟨q2, eq2, ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, hq2OutLe, hq2Mono, hq2Sound, hq2Comp,
-        hq2Mem⟩, hq2Frame⟩ :=
+        hq2Wit, hq2Mem⟩, hq2Frame⟩ :=
       ExecWithin.rename_post pwBank_injective
         (ProcessWeight.exec blk (q.comap pwBank) G wt' hwg_q hr
           hpw_b1 hpw_b2 hpw_b3 hpw_b4 hpw_b5 hpw_b6 hpw_b7 hpw_b8
@@ -570,45 +587,65 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
     have hq2Eq : ∀ k : Fin (totalRegs r), k.val < callerRegs → q2.regs k = u.regs k :=
       fun k hk => by
       rw [hq2Frame k (caller_ne_pwBank k hk), hqFrame k hk]
-    have hfin : ∃ v, ExecWithin w finPW q2 v 2 ∧
-        v.regs rOut = q2.regs (pwBank ProcessWeight.rOut) ∧ v.regs rR = rIdx + 1 ∧
-        v.mem = q2.mem ∧ (∀ k : Fin (totalRegs r), k ≠ rOut → k ≠ rR → v.regs k = q2.regs k) := by
+    have hfin : ∃ v, ExecWithin w finPW q2 v 4 ∧
+        v.regs rOut = q2.regs (pwBank ProcessWeight.rOut) ∧
+        v.regs rWitX = q2.regs (pwBank ProcessWeight.rWitX) ∧
+        v.regs rWitZ = q2.regs (pwBank ProcessWeight.rWitZ) ∧
+        v.regs rR = rIdx + 1 ∧ v.mem = q2.mem ∧
+        (∀ k : Fin (totalRegs r), k ≠ rOut → k ≠ rWitX → k ≠ rWitZ → k ≠ rR →
+          v.regs k = q2.regs k) := by
       refine WP.exists_execWithin ?_
       unfold finPW
       have hq2R : q2.regs rR = rIdx := by rw [hq2Eq _ (by simp [callerRegs]), huR]
       have hq2One : q2.regs rOne = 1 := by rw [hq2Eq _ (by simp [callerRegs]), hu1]
       wram_exec [hq2R, hq2One, hfR1]
-      exact ⟨by wram_simp, by wram_simp, rfl, fun k h1 h2 => by
-        simp only [Data.set_regs, Function.update_of_ne h1, Function.update_of_ne h2]⟩
-    obtain ⟨v, ev, hvOut, hvR, hvMem, hvReg⟩ := hfin
-    have hvEq : ∀ k : Fin (totalRegs r), k.val < callerRegs → k ≠ rOut → k ≠ rR →
-        v.regs k = u.regs k := fun k hk h1 h2 => by rw [hvReg k h1 h2, hq2Eq k hk]
-    have ht_step : 14 + ((4 * (n / wg0.freq[rIdx]'(by rw [wg0.freq_len]; exact hr)) *
+      exact ⟨by wram_simp, by wram_simp, by wram_simp, by wram_simp, rfl,
+        fun k h1 h2 h3 h4 => by
+          simp only [Data.set_regs, Function.update_of_ne h1, Function.update_of_ne h2,
+            Function.update_of_ne h3, Function.update_of_ne h4]⟩
+    obtain ⟨v, ev, hvOut, hvWX, hvWZ, hvR, hvMem, hvReg⟩ := hfin
+    have hvEq : ∀ k : Fin (totalRegs r), k.val < callerRegs →
+        k ≠ rOut → k ≠ rWitX → k ≠ rWitZ → k ≠ rR → v.regs k = u.regs k :=
+      fun k hk h1 h2 h3 h4 => by rw [hvReg k h1 h2 h3 h4, hq2Eq k hk]
+    have ht_step : 16 + ((4 * (n / wg0.freq[rIdx]'(by rw [wg0.freq_len]; exact hr)) *
         blk.time (wg0.freq[rIdx]'(by rw [wg0.freq_len]; exact hr)) +
-        100 * n * wg0.freq[rIdx]'(by rw [wg0.freq_len]; exact hr) + 145 * n) + 2) ≤ rCost rIdx := by
+        104 * n * wg0.freq[rIdx]'(by rw [wg0.freq_len]; exact hr) + 145 * n) + 4) ≤ rCost rIdx := by
       dsimp only [rCost]
       simp only [hr, ↓reduceDIte]
       have h := Nat.add_comm (4 * (n / wg0.freq[rIdx]'(by rw [wg0.freq_len]; exact hr)) *
         blk.time (wg0.freq[rIdx]'(by rw [wg0.freq_len]; exact hr)) +
-        100 * n * wg0.freq[rIdx]'(by rw [wg0.freq_len]; exact hr) + 145 * n) 18
+        104 * n * wg0.freq[rIdx]'(by rw [wg0.freq_len]; exact hr) + 145 * n) 22
       linarith
     unfold rBody
     refine ⟨v, (eq.seq (eq2.seq ev)).mono
         (by dsimp only [hwg_q, weightGroups_reframe]; exact ht_step),
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huN],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huAdj],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huWt],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huT],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huWork],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), hu1],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huD],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huUW],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huFr],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huSt],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huYB],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huZB],
-      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huMat],
-      hvR, hvOut ▸ hq2OutLe, ?_, ?_, ?_⟩
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huN],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huAdj],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huWt],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huT],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huWork],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), hu1],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huD],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huUW],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huFr],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huSt],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huYB],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huZB],
+      by rw [hvEq _ (by simp [callerRegs]) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+        (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]), huMat],
+      hvR, hvOut ▸ hq2OutLe, ?_, ?_, ?_, ?_⟩
     · intro h
       rw [hvOut] at h
       rcases hq2Sound h with h1 | h2
@@ -622,6 +659,13 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
           change q.regs (pwBank ProcessWeight.rOut) = 1
           rw [h13]
           exact huOutC k hk (Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hlt) hkeq) hHas)
+    · intro hprov h
+      rw [hvOut] at h; rw [hvWX, hvWZ]
+      rcases hq2Wit hprov h with ⟨h0', h1', h2'⟩ | hxz
+      · have hx : q2.regs (pwBank ProcessWeight.rWitX) = u.regs rWitX := h1'.trans h14
+        have hz : q2.regs (pwBank ProcessWeight.rWitZ) = u.regs rWitZ := h2'.trans h15
+        rw [hx, hz]; exact huWit hprov (h13 ▸ h0')
+      · exact hxz
     · intro a ha
       rw [hvMem]
       have h1 : q2.mem a = q.mem a := hq2Mem a ha
@@ -662,10 +706,10 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
     rw [Nat.sub_self]
     exact ⟨h3N, h3Adj, h3Wt, h3T, h3Work, h3One, h3D, h3UW, h3Fr, h3St, h3YB, h3ZB, h3Mat,
       h3R, by omega, fun h => by omega, fun _ _ h => absurd h (Nat.not_lt_zero _),
-      fun _ _ => rfl⟩
+      fun _ h => by omega, fun _ _ => rfl⟩
   obtain ⟨y, ey, hy⟩ := hloop d le_rfl u3 hu3_inv
   obtain ⟨hyN, hyAdj, hyWt, hyT, hyWork, _, _, _, _, _, _, _, _, _, hyOutLe, hyOutS, hyOutC,
-    hyMem⟩ := hy
+    hyWit, hyMem⟩ := hy
   let hwg_y := weightGroups_reframe (m1 := y.mem) wg0 (fun a ha => hyMem a ha)
   have hsum_bound :
       (Finset.range d).sum (fun j => rCost (d - d + j) + 2) ≤
@@ -673,15 +717,15 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
           if hi : i < d then
             let f := wg0.freq[i]'(by rw [wg0.freq_len]; exact hi)
             (n / f) * blk.time f
-          else 0) + 265 * (n * n) := by
+          else 0) + 273 * (n * n) := by
     simp only [Nat.sub_self, Nat.zero_add]
     have hsplit : (Finset.range d).sum (fun i => rCost i + 2) =
         4 * ((Finset.range d).sum fun i =>
           if hi : i < d then (n / wg0.freq[i]'(by rw [wg0.freq_len]; exact hi)) *
             blk.time (wg0.freq[i]'(by rw [wg0.freq_len]; exact hi)) else 0) +
-        100 * n * ((Finset.range d).sum fun i =>
+        104 * n * ((Finset.range d).sum fun i =>
           if hi : i < d then wg0.freq[i]'(by rw [wg0.freq_len]; exact hi) else 0) +
-        (Finset.range d).sum (fun _ => 145 * n + 20) := by
+        (Finset.range d).sum (fun _ => 145 * n + 24) := by
       rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun i hi => ?_
       have hid : i < d := Finset.mem_range.mp hi
@@ -689,12 +733,12 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
       ring
     rw [hsplit, wg0.sum_freq, Finset.sum_const, Finset.card_range, smul_eq_mul]
     have hd_le : d ≤ n := wg0.d_le
-    have h1 : d * (145 * n + 20) ≤ n * (145 * n + 20) := Nat.mul_le_mul_right _ hd_le
-    have h2 : n * 20 ≤ 20 * (n * n) := by
-      calc n * 20 = 20 * n := by ring
-        _ ≤ 20 * (n * n) := Nat.mul_le_mul_left 20 (Nat.le_mul_self n)
-    have h3 : n * (145 * n + 20) = 145 * (n * n) + n * 20 := by ring
-    have h4 : 100 * n * n = 100 * (n * n) := by ring
+    have h1 : d * (145 * n + 24) ≤ n * (145 * n + 24) := Nat.mul_le_mul_right _ hd_le
+    have h2 : n * 24 ≤ 24 * (n * n) := by
+      calc n * 24 = 24 * n := by ring
+        _ ≤ 24 * (n * n) := Nat.mul_le_mul_left 24 (Nat.le_mul_self n)
+    have h3 : n * (145 * n + 24) = 145 * (n * n) + n * 24 := by ring
+    have h4 : 104 * n * n = 104 * (n * n) := by ring
     linarith
   have hclog : 52 * n * Nat.clog 2 n ≤ 52 * (n * n) := by
     calc 52 * n * Nat.clog 2 n = 52 * (n * Nat.clog 2 n) := by ring
@@ -723,7 +767,7 @@ theorem exec_unconditional_block {r w n adjBase wtBase S workBase maxW : ℕ}
         else 0) + 400 * (n * n)) := by
     unfold codeBlock
     exact (eu0.seq (ExecWithin.branch_pos hcond_pos hpos_exec)).mono htot
-  refine ⟨y, d, hwg_y, hfull_exec, hyN, hyAdj, hyWt, hyT, hyWork, hyOutLe, ?_,
+  refine ⟨y, d, hwg_y, hfull_exec, hyN, hyAdj, hyWt, hyT, hyWork, hyOutLe, ?_, hyWit,
     fun a ha => by
       rw [hyMem a (Nat.lt_of_lt_of_le ha (Nat.le_add_right _ _))]
       exact h3MemPres_x a ha⟩
@@ -761,11 +805,13 @@ theorem exec_unconditional {r w n adjBase wtBase S workBase maxW : ℕ}
       y.regs rN = n ∧ y.regs rAdj = adjBase ∧ y.regs rWt = wtBase ∧
       y.regs rTarget = S ∧ y.regs rWork = workBase ∧
       y.regs rOut ≤ 1 ∧ (y.regs rOut = 1 ↔ HasTargetTriangle G wt' S) ∧
+      (y.regs rOut = 1 → IsValidTargetXZ G wt' S (y.regs rWitX) (y.regs rWitZ)) ∧
       ∀ a < workBase, y.mem a = x.mem a := by
-  obtain ⟨y, d, wg, ey, hy⟩ := exec_unconditional_block (OneBlock.toFilteredBlockCallee mm)
-    x G wt' hn hadj_lt hwt_lt hwt_le hfit_mem hfit_wt
-    (by rw [OneBlock.toFilteredBlockCallee_widthCoeff]; exact hw_mm)
-    hrN hrAdj hrWt hrT hrWork hmAdj hmWt
+  obtain ⟨y, d, wg, ey, hyN, hyAdj, hyWt, hyT, hyWork, hyOutLe, hyOutIff, hyWit, hyMem⟩ :=
+    exec_unconditional_block (OneBlock.toFilteredBlockCallee mm)
+      x G wt' hn hadj_lt hwt_lt hwt_le hfit_mem hfit_wt
+      (by rw [OneBlock.toFilteredBlockCallee_widthCoeff]; exact hw_mm)
+      hrN hrAdj hrWt hrT hrWork hmAdj hmWt
   have hsplit : (Finset.range d).sum (fun i =>
       if hi : i < d then
         let f := wg.freq[i]'(by rw [wg.freq_len]; exact hi)
@@ -787,11 +833,14 @@ theorem exec_unconditional {r w n adjBase wtBase S workBase maxW : ℕ}
     simp only [hid, ↓reduceDIte, OneBlock.toFilteredBlockCallee_time]; ring
   have hsq_sum := sum_range_div_mul_sq_le wg
   unfold code
-  exact ⟨y, d, wg, ey.mono (by rw [hsplit]; dsimp only at hsq_sum ⊢; omega), hy⟩
+  exact ⟨y, d, wg, ey.mono (by rw [hsplit]; dsimp only at hsq_sum ⊢; omega),
+    hyN, hyAdj, hyWt, hyT, hyWork, hyOutLe, hyOutIff,
+    hyWit (OneBlock.toFilteredBlockCallee_providesWitness mm), hyMem⟩
 
 /-- Execution theorem for `UnsignedNWT.code mm` under Assumption 2 (`IsMMMonotone mm.time`):
 decides `HasTargetTriangle G wt' S` in `≤ 854 * mm.time n` charged instructions (for `1 ≤ n`),
-or `≤ 8` instructions for `n = 0`, preserving all memory `< workBase`. -/
+or `≤ 8` instructions for `n = 0`, preserving all memory `< workBase` and producing valid witness
+endpoints `rWitX, rWitZ` whenever `rOut = 1`. -/
 theorem exec {r w n adjBase wtBase S workBase maxW : ℕ}
     (mm : SquareMMCallee r) (hMM : IsMMMonotone mm.time) (x : Data (totalRegs (r + 16)))
     (G : SimpleGraph (Fin n)) (wt' : Fin n → ℕ)
@@ -810,6 +859,7 @@ theorem exec {r w n adjBase wtBase S workBase maxW : ℕ}
       y.regs rN = n ∧ y.regs rAdj = adjBase ∧ y.regs rWt = wtBase ∧
       y.regs rTarget = S ∧ y.regs rWork = workBase ∧
       y.regs rOut ≤ 1 ∧ (y.regs rOut = 1 ↔ HasTargetTriangle G wt' S) ∧
+      (y.regs rOut = 1 → IsValidTargetXZ G wt' S (y.regs rWitX) (y.regs rWitZ)) ∧
       ∀ a < workBase, y.mem a = x.mem a := by
   by_cases hn0 : n = 0
   · subst hn0
@@ -818,12 +868,12 @@ theorem exec {r w n adjBase wtBase S workBase maxW : ℕ}
     unfold code codeBlock initZero
     wram_exec [hrN]
     refine ⟨by wram_simp [hrN], by wram_simp [hrAdj], by wram_simp [hrWt], by wram_simp [hrT],
-      by wram_simp [hrWork], by wram_simp, ?_, fun _ _ => rfl⟩
+      by wram_simp [hrWork], by wram_simp, ?_, fun h => by wram_simp at h, fun _ _ => rfl⟩
     wram_simp
     exact ⟨False.elim, fun ⟨v, _⟩ => Fin.elim0 v⟩
   · simp only [hn0, ↓reduceIte]
     have hn1 : 1 ≤ n := by omega
-    obtain ⟨y, d, wg, ey, hyN, hyAdj, hyWt, hyT, hyWork, hyOutLe, hyOutIff, hyMem⟩ :=
+    obtain ⟨y, d, wg, ey, hyN, hyAdj, hyWt, hyT, hyWork, hyOutLe, hyOutIff, hyWit, hyMem⟩ :=
       exec_unconditional mm x G wt' hn1 hadj_lt hwt_lt hwt_le hfit_mem hfit_wt hw_mm
         hrN hrAdj hrWt hrT hrWork hmAdj hmWt
     have hsum_le : (Finset.range d).sum (fun i =>
@@ -833,7 +883,7 @@ theorem exec {r w n adjBase wtBase S workBase maxW : ℕ}
         else 0) ≤ mm.time n := sum_range_mm_monotone wg hMM hn1
     have hsq_le : n * n ≤ mm.time n := by
       simpa only [sq] using mm.sq_le_time hMM hn1
-    exact ⟨y, ey.mono (by omega), hyN, hyAdj, hyWt, hyT, hyWork, hyOutLe, hyOutIff, hyMem⟩
+    exact ⟨y, ey.mono (by omega), hyN, hyAdj, hyWt, hyT, hyWork, hyOutLe, hyOutIff, hyWit, hyMem⟩
 
 end UnsignedNWT
 
@@ -1123,7 +1173,7 @@ theorem exec_block_unconditional {r : ℕ} (blk : FilteredBlockCallee r)
   have hwt_le_work : 2 + n + n * n + n ≤ 2 + n + n * n + n := le_rfl
   obtain ⟨x3, B, ex123, hBW, hBall, hfit_mem', hfit_3_2W, hw_blk', h3N, h3Adj, h3Wt, h3T, h3Work,
     h3AdjMem, h3WtMem⟩ := exec_prefix (r := r) blk.widthCoeff G wt hW hw
-  obtain ⟨yU, d, wg, eyU, _, _, _, _, _, hyUOutLe, hyUOutIff, _⟩ :=
+  obtain ⟨yU, d, wg, eyU, _, _, _, _, _, hyUOutLe, hyUOutIff, _, _⟩ :=
     UnsignedNWT.exec_unconditional_block blk (x3.comap unwtBank) G (shiftedWeight wt B) hn
       hadj_le hwt_le_work
       (fun v => (shiftedWeight_le hBall v).trans (Nat.mul_le_mul_left 2 hBW))
@@ -1188,7 +1238,7 @@ theorem theorem_exact_wordRAM {r : ℕ} (mm : SquareMMCallee r) (hMM : IsMMMonot
   have hwt_le_work : 2 + n + n * n + n ≤ 2 + n + n * n + n := le_rfl
   obtain ⟨x3, B, ex123, hBW, hBall, hfit_mem', hfit_3_2W, hw_mm', h3N, h3Adj, h3Wt, h3T, h3Work,
     h3AdjMem, h3WtMem⟩ := ExactNWT.exec_prefix (r := r + 16) mm.widthCoeff G wt hW hw
-  obtain ⟨x4, ex4, ⟨_, _, _, _, _, h4OutLe, h4OutIff, _⟩, _⟩ :=
+  obtain ⟨x4, ex4, ⟨_, _, _, _, _, h4OutLe, h4OutIff, _, _⟩, _⟩ :=
     ExecWithin.rename_post ExactNWT.unwtBank_injective
       (UnsignedNWT.exec mm hMM (x3.comap ExactNWT.unwtBank) G (shiftedWeight wt B)
         hadj_le hwt_le_work
@@ -1242,7 +1292,7 @@ theorem theorem_exact_unconditional_wordRAM {r : ℕ} (mm : SquareMMCallee r)
   have hwt_le_work : 2 + n + n * n + n ≤ 2 + n + n * n + n := le_rfl
   obtain ⟨x3, B, ex123, hBW, hBall, hfit_mem', hfit_3_2W, hw_mm', h3N, h3Adj, h3Wt, h3T, h3Work,
     h3AdjMem, h3WtMem⟩ := ExactNWT.exec_prefix (r := r + 16) mm.widthCoeff G wt hW hw
-  obtain ⟨yU, d, wg, eyU, _, _, _, _, _, hyUOutLe, hyUOutIff, _⟩ :=
+  obtain ⟨yU, d, wg, eyU, _, _, _, _, _, hyUOutLe, hyUOutIff, _, _⟩ :=
     UnsignedNWT.exec_unconditional mm (x3.comap ExactNWT.unwtBank) G (shiftedWeight wt B) hn
       hadj_le hwt_le_work
       (fun v => (shiftedWeight_le hBall v).trans (Nat.mul_le_mul_left 2 hBW))

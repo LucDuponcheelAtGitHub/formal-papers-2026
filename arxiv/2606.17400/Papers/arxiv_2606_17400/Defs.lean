@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takara Sakai, Riki Kawase, "Coarse
    Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency",
-   arXiv:2606.17400, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
+   arXiv:2606.17400v1, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -44,8 +44,8 @@ regularity) and the preferred arrival time density under binding capacity.
   window and piecewise-$C^2$ uniform curvature bounds `0 < ddotMin ≤ f'' ≤ ddotMax`.
 - `ScheduleCostBase.isSubmodular_cost`: submodularity on `ℝ × ℝ` via `TauCeti.IsSubmodular`.
 - `ScheduleDelayCost.profileDeriv_sub_bounds` and `ScheduleDelayCost.profile_taylor_bounds`:
-  global strong-monotonicity, derivative-Lipschitz, and quadratic Taylor bounds across finite
-  curvature kinks.
+  strong-monotonicity, derivative-Lipschitz, and quadratic Taylor bounds on `[-T, T]` across
+  finite curvature kinks.
 - `DemandDensity`: preferred arrival time density $\nu$ supported on $[\theta^-, \theta^+]
   \subseteq [0, T]$, Lipschitz on its support, with binding capacity $\int \nu = \mu T$.
 - `DemandDensity.peakRate` and `DemandDensity.cumArrivalOffset`: peak arrival rate and
@@ -54,7 +54,7 @@ regularity) and the preferred arrival time density under binding capacity.
 
 ## Source correspondence
 
-- `arXiv:2606.17400`, Section 2 (`asm:demand_density`, `asm:schedule_cost`, `eq:nu_peak_def`,
+- `arXiv:2606.17400v1`, Section 2 (`asm:demand_density`, `asm:schedule_cost`, `eq:nu_peak_def`,
   `eq:submodular`).
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2606_17400
 
 open Set MeasureTheory Filter
 
-@[expose] public section
+public section
 
 /-- Basic schedule delay cost function $c(\theta, t) = f(\theta - t)$ satisfying shift
 invariance, $C^1$ regularity, nonnegativity with $f(0) = 0$, and convexity in the arrival
@@ -85,7 +85,7 @@ structure ScheduleCostBase where
 
 /-- Full schedule delay cost function on assignment window $[0, T]$, adding Lipschitz continuity
 on deviations in $[-T, T]$ and piecewise-$C^2$ uniform strict convexity bounds off finitely many
-partition boundaries. -/
+partition boundaries in $[-T, T]$. -/
 structure ScheduleDelayCost (T : ℝ) extends ScheduleCostBase where
   /-- Lipschitz bound $\dot{c}_{\max}$ on the derivative of the profile over $[-T, T]$. -/
   cDotMax : ℝ
@@ -101,9 +101,10 @@ structure ScheduleDelayCost (T : ℝ) extends ScheduleCostBase where
   ddotMin_pos : 0 < ddotMin
   /-- Finite set of partition boundaries where the second derivative may have jumps. -/
   kinks : Finset ℝ
-  /-- Piecewise-$C^2$ regularity and uniform curvature bounds off the finite kink set. -/
+  /-- Piecewise-$C^2$ regularity and uniform curvature bounds on $[-T, T]$ off the finite kink
+  set. -/
   piecewise_c2 :
-    ∀ z ∉ kinks, ContDiffAt ℝ 2 profile z ∧
+    ∀ z ∈ Icc (-T) T, z ∉ kinks → ContDiffAt ℝ 2 profile z ∧
       ddotMin ≤ iteratedDeriv 2 profile z ∧ iteratedDeriv 2 profile z ≤ ddotMax
 
 /-- Preferred arrival time arrival-rate density $\nu$ on support $[\theta^-, \theta^+] \subseteq
@@ -145,7 +146,7 @@ namespace ScheduleCostBase
 
 /-- Schedule delay cost $c(\theta, t) = f(\theta - t)$ incurred by a vehicle with preferred
 arrival time $\theta$ arriving at time $t$. -/
-def cost (c : ScheduleCostBase) (θ t : ℝ) : ℝ := c.profile (θ - t)
+@[expose] def cost (c : ScheduleCostBase) (θ t : ℝ) : ℝ := c.profile (θ - t)
 
 theorem cost_def (c : ScheduleCostBase) (θ t : ℝ) : c.cost θ t = c.profile (θ - t) := rfl
 
@@ -157,7 +158,7 @@ theorem cost_nonneg (c : ScheduleCostBase) (θ t : ℝ) : 0 ≤ c.cost θ t :=
   c.profile_nonneg (θ - t)
 
 /-- First derivative $f'$ of the univariate schedule delay profile. -/
-noncomputable def profileDeriv (c : ScheduleCostBase) (z : ℝ) : ℝ := deriv c.profile z
+@[expose] noncomputable def profileDeriv (c : ScheduleCostBase) (z : ℝ) : ℝ := deriv c.profile z
 
 theorem profileDeriv_def (c : ScheduleCostBase) (z : ℝ) :
     c.profileDeriv z = deriv c.profile z := rfl
@@ -249,10 +250,11 @@ theorem isSubmodular_cost (c : ScheduleCostBase) :
     linarith
   · simp [max_eq_left hθ, max_eq_left ht, min_eq_right hθ, min_eq_right ht]
 
-/-- Strict submodularity of $c(\theta, t)$ when the profile is strictly convex. -/
-theorem cost_strictSubmodular_of_strictConvex (c : ScheduleCostBase)
-    (hstrict : StrictConvexOn ℝ Set.univ c.profile) {θ θ' t t' : ℝ}
-    (hθ : θ < θ') (ht : t < t') :
+/-- Strict submodularity of $c(\theta, t)$ when the profile is strictly convex on a set $s$
+containing the cross-deviations $\theta - t'$ and $\theta' - t$. -/
+theorem cost_strictSubmodular_of_strictConvexOn (c : ScheduleCostBase) {s : Set ℝ}
+    (hstrict : StrictConvexOn ℝ s c.profile) {θ θ' t t' : ℝ}
+    (h1 : θ - t' ∈ s) (h2 : θ' - t ∈ s) (hθ : θ < θ') (ht : t < t') :
     c.cost θ t + c.cost θ' t' < c.cost θ t' + c.cost θ' t := by
   have hd : 0 < (θ' - t) - (θ - t') := by linarith
   have hne : θ - t' ≠ θ' - t := by linarith
@@ -263,23 +265,59 @@ theorem cost_strictSubmodular_of_strictConvex (c : ScheduleCostBase)
     linarith
   have hadd : lam + (1 - lam) = 1 := by ring
   have hadd' : (1 - lam) + lam = 1 := by ring
-  have h1 : lam * (θ - t') + (1 - lam) * (θ' - t) = θ - t := by
+  have h1' : lam * (θ - t') + (1 - lam) * (θ' - t) = θ - t := by
     dsimp [lam]; field_simp [ne_of_gt hd]; ring
-  have h2 : (1 - lam) * (θ - t') + lam * (θ' - t) = θ' - t' := by
+  have h2' : (1 - lam) * (θ - t') + lam * (θ' - t) = θ' - t' := by
     dsimp [lam]; field_simp [ne_of_gt hd]; ring
-  have hconv1 := hstrict.2 (mem_univ (θ - t')) (mem_univ (θ' - t)) hne hlam0 hlam1 hadd
-  have hconv2 := hstrict.2 (mem_univ (θ - t')) (mem_univ (θ' - t)) hne hlam1 hlam0 hadd'
+  have hconv1 := hstrict.2 h1 h2 hne hlam0 hlam1 hadd
+  have hconv2 := hstrict.2 h1 h2 hne hlam1 hlam0 hadd'
   simp only [smul_eq_mul] at hconv1 hconv2
-  rw [h1] at hconv1
-  rw [h2] at hconv2
-  simp only [cost]
+  rw [h1'] at hconv1
+  rw [h2'] at hconv2
+  simp only [c.cost_def]
   linarith
+
+/-- Strict submodularity of $c(\theta, t)$ when the profile is strictly convex everywhere. -/
+theorem cost_strictSubmodular_of_strictConvex (c : ScheduleCostBase)
+    (hstrict : StrictConvexOn ℝ Set.univ c.profile) {θ θ' t t' : ℝ}
+    (hθ : θ < θ') (ht : t < t') :
+    c.cost θ t + c.cost θ' t' < c.cost θ t' + c.cost θ' t :=
+  c.cost_strictSubmodular_of_strictConvexOn hstrict (mem_univ _) (mem_univ _) hθ ht
+
+/-- Local Lipschitz bound for any `ScheduleCostBase` profile on a compact interval $[a, b]$. -/
+theorem exists_lipschitz_on_Icc (c : ScheduleCostBase) (a b : ℝ) :
+    ∃ L > 0, ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, |c.profile x - c.profile y| ≤ L * |x - y| := by
+  by_cases hab : a ≤ b
+  · obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
+      (s := Icc a b) c.continuous_profileDeriv.continuousOn
+    refine ⟨max C 0 + 1, by positivity, fun x hx y hy ↦ ?_⟩
+    have hint : IntervalIntegrable c.profileDeriv volume y x :=
+      c.continuous_profileDeriv.intervalIntegrable y x
+    have hftc : c.profile x - c.profile y = ∫ u in y..x, c.profileDeriv u :=
+      (intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ c.hasDerivAt_profile u) hint).symm
+    rw [hftc]
+    have hbound : ∀ u ∈ uIoc y x, ‖c.profileDeriv u‖ ≤ max C 0 + 1 := fun u hu ↦ by
+      rw [Real.norm_eq_abs]
+      have huIcc : u ∈ Icc a b := by
+        have hu' := uIoc_subset_uIcc hu
+        rcases le_total y x with hle | hle
+        · rw [uIcc_of_le hle] at hu'
+          exact ⟨le_trans hy.1 hu'.1, le_trans hu'.2 hx.2⟩
+        · rw [uIcc_of_ge hle] at hu'
+          exact ⟨le_trans hx.1 hu'.1, le_trans hu'.2 hy.2⟩
+      have hCu := hC u huIcc
+      rw [Real.norm_eq_abs] at hCu
+      exact le_trans hCu (by linarith [le_max_left C 0])
+    simpa [Real.norm_eq_abs, abs_sub_comm] using
+      intervalIntegral.norm_integral_le_of_norm_le_const hbound
+  · refine ⟨1, zero_lt_one, fun x hx ↦ False.elim (hab (le_trans hx.1 hx.2))⟩
 
 end ScheduleCostBase
 
 namespace ScheduleDelayCost
 
-private lemma deriv_bounds_of_no_kinks {T : ℝ} (c : ScheduleDelayCost T) {a b : ℝ} (hab : a ≤ b)
+private lemma deriv_bounds_of_no_kinks {T : ℝ} (c : ScheduleDelayCost T) {a b : ℝ}
+    (ha : -T ≤ a) (hb : b ≤ T) (hab : a ≤ b)
     (hno : ∀ z ∈ Ioo a b, z ∉ c.kinks) :
     c.ddotMin * (b - a) ≤ c.profileDeriv b - c.profileDeriv a ∧
       c.profileDeriv b - c.profileDeriv a ≤ c.ddotMax * (b - a) := by
@@ -288,7 +326,8 @@ private lemma deriv_bounds_of_no_kinks {T : ℝ} (c : ScheduleDelayCost T) {a b 
   have hcont : ContinuousOn c.profileDeriv (Icc a b) := c.continuous_profileDeriv.continuousOn
   have hdiff : ∀ z ∈ Ioo a b, HasDerivAt c.profileDeriv (iteratedDeriv 2 c.profile z) z := by
     intro z hz
-    have hc2 := (c.piecewise_c2 z (hno z hz)).1
+    have hzIcc : z ∈ Icc (-T) T := ⟨le_trans ha (le_of_lt hz.1), le_trans (le_of_lt hz.2) hb⟩
+    have hc2 := (c.piecewise_c2 z hzIcc (hno z hz)).1
     have hcd1 : ContDiffAt ℝ 1 (deriv c.profile) z := hc2.derivWithin (by norm_num)
     have hd : HasDerivAt (deriv c.profile) (deriv (deriv c.profile) z) z :=
       (hcd1.differentiableAt one_ne_zero).hasDerivAt
@@ -296,7 +335,8 @@ private lemma deriv_bounds_of_no_kinks {T : ℝ} (c : ScheduleDelayCost T) {a b 
     exact hd
   obtain ⟨ξ, hξ, hslope⟩ :=
     exists_hasDerivAt_eq_slope c.profileDeriv (iteratedDeriv 2 c.profile) hlt hcont hdiff
-  have hbounds := (c.piecewise_c2 ξ (hno ξ hξ)).2
+  have hξIcc : ξ ∈ Icc (-T) T := ⟨le_trans ha (le_of_lt hξ.1), le_trans (le_of_lt hξ.2) hb⟩
+  have hbounds := (c.piecewise_c2 ξ hξIcc (hno ξ hξ)).2
   have hba : 0 < b - a := sub_pos.2 hlt
   have heq : c.profileDeriv b - c.profileDeriv a = iteratedDeriv 2 c.profile ξ * (b - a) := by
     rw [hslope]; field_simp [ne_of_gt hba]
@@ -304,21 +344,22 @@ private lemma deriv_bounds_of_no_kinks {T : ℝ} (c : ScheduleDelayCost T) {a b 
   exact ⟨mul_le_mul_of_nonneg_right hbounds.1 (le_of_lt hba),
     mul_le_mul_of_nonneg_right hbounds.2 (le_of_lt hba)⟩
 
-/-- Global strong-monotonicity and Lipschitz slope bounds for `profileDeriv` across finitely many
-curvature partition boundaries. -/
-theorem profileDeriv_sub_bounds {T : ℝ} (c : ScheduleDelayCost T) {x y : ℝ} (hxy : x ≤ y) :
+/-- Strong monotonicity and Lipschitz slope bounds for `profileDeriv` on $[-T, T]$ across finitely
+many curvature partition boundaries. -/
+theorem profileDeriv_sub_bounds {T : ℝ} (c : ScheduleDelayCost T) {x y : ℝ}
+    (hx : x ∈ Icc (-T) T) (hy : y ∈ Icc (-T) T) (hxy : x ≤ y) :
     c.ddotMin * (y - x) ≤ c.profileDeriv y - c.profileDeriv x ∧
       c.profileDeriv y - c.profileDeriv x ≤ c.ddotMax * (y - x) := by
   classical
-  have key : ∀ n : ℕ, ∀ a b : ℝ, a ≤ b →
+  have key : ∀ n : ℕ, ∀ a b : ℝ, -T ≤ a → b ≤ T → a ≤ b →
       (c.kinks.filter (fun p ↦ a < p ∧ p < b)).card ≤ n →
       c.ddotMin * (b - a) ≤ c.profileDeriv b - c.profileDeriv a ∧
         c.profileDeriv b - c.profileDeriv a ≤ c.ddotMax * (b - a) := by
     intro n
     induction n with
     | zero =>
-      intro a b hab hcard
-      apply deriv_bounds_of_no_kinks c hab
+      intro a b ha hb hab _
+      apply deriv_bounds_of_no_kinks c ha hb hab
       intro z hz hzk
       have hmem : z ∈ c.kinks.filter (fun p ↦ a < p ∧ p < b) :=
         Finset.mem_filter.2 ⟨hzk, hz.1, hz.2⟩
@@ -326,17 +367,18 @@ theorem profileDeriv_sub_bounds {T : ℝ} (c : ScheduleDelayCost T) {x y : ℝ} 
         Finset.card_pos.2 ⟨z, hmem⟩
       omega
     | succ n ih =>
-      intro a b hab hcard
+      intro a b ha hb hab _
       set S := c.kinks.filter (fun p ↦ a < p ∧ p < b)
       by_cases hne : S.Nonempty
       · set p := S.min' hne
         have hp_mem : p ∈ S := Finset.min'_mem S hne
         have hp_bounds : a < p ∧ p < b := (Finset.mem_filter.1 hp_mem).2
-        have hleft := deriv_bounds_of_no_kinks c (le_of_lt hp_bounds.1) (by
-          intro z hz hzk
-          have hzS : z ∈ S := Finset.mem_filter.2 ⟨hzk, hz.1, lt_trans hz.2 hp_bounds.2⟩
-          have hple : p ≤ z := Finset.min'_le S z hzS
-          linarith [hz.2])
+        have hleft := deriv_bounds_of_no_kinks c ha (le_trans (le_of_lt hp_bounds.2) hb)
+          (le_of_lt hp_bounds.1) (by
+            intro z hz hzk
+            have hzS : z ∈ S := Finset.mem_filter.2 ⟨hzk, hz.1, lt_trans hz.2 hp_bounds.2⟩
+            have hple : p ≤ z := Finset.min'_le S z hzS
+            linarith [hz.2])
         have hsub : c.kinks.filter (fun q ↦ p < q ∧ q < b) ⊂ S := by
           rw [Finset.ssubset_iff_subset_ne]
           refine ⟨fun q hq ↦ ?_, fun heq ↦ ?_⟩
@@ -347,48 +389,86 @@ theorem profileDeriv_sub_bounds {T : ℝ} (c : ScheduleDelayCost T) {x y : ℝ} 
         have hcard' : (c.kinks.filter (fun q ↦ p < q ∧ q < b)).card ≤ n := by
           have := Finset.card_lt_card hsub
           omega
-        have hright := ih p b (le_of_lt hp_bounds.2) hcard'
+        have hright := ih p b (le_trans ha (le_of_lt hp_bounds.1)) hb (le_of_lt hp_bounds.2) hcard'
         constructor <;> linarith
       · rw [Finset.not_nonempty_iff_eq_empty] at hne
-        exact ih a b hab (by simp [S, hne])
-  exact key (c.kinks.filter (fun p ↦ x < p ∧ p < y)).card x y hxy le_rfl
+        exact ih a b ha hb hab (by simp [S, hne])
+  exact key (c.kinks.filter (fun p ↦ x < p ∧ p < y)).card x y hx.1 hy.2 hxy le_rfl
 
-theorem ddotMin_le_ddotMax {T : ℝ} (c : ScheduleDelayCost T) : c.ddotMin ≤ c.ddotMax := by
-  have h := c.profileDeriv_sub_bounds (x := 0) (y := 1) (by norm_num)
-  linarith
+theorem ddotMin_le_ddotMax {T : ℝ} (c : ScheduleDelayCost T) (hT : 0 < T) :
+    c.ddotMin ≤ c.ddotMax := by
+  have h := c.profileDeriv_sub_bounds ⟨by linarith, le_of_lt hT⟩ ⟨by linarith, le_rfl⟩
+    (le_of_lt hT)
+  nlinarith [h.1, h.2]
 
-theorem ddotMax_pos {T : ℝ} (c : ScheduleDelayCost T) : 0 < c.ddotMax :=
-  lt_of_lt_of_le c.ddotMin_pos c.ddotMin_le_ddotMax
+theorem ddotMax_pos {T : ℝ} (c : ScheduleDelayCost T) (hT : 0 < T) : 0 < c.ddotMax :=
+  lt_of_lt_of_le c.ddotMin_pos (c.ddotMin_le_ddotMax hT)
 
-theorem abs_profileDeriv_sub_le {T : ℝ} (c : ScheduleDelayCost T) (x y : ℝ) :
+theorem abs_profileDeriv_sub_le {T : ℝ} (c : ScheduleDelayCost T) {x y : ℝ}
+    (hx : x ∈ Icc (-T) T) (hy : y ∈ Icc (-T) T) :
     |c.profileDeriv y - c.profileDeriv x| ≤ c.ddotMax * |y - x| := by
   rcases le_total x y with hxy | hyx
-  · have hb := c.profileDeriv_sub_bounds hxy
+  · have hb := c.profileDeriv_sub_bounds hx hy hxy
     have h0 : 0 ≤ c.profileDeriv y - c.profileDeriv x := by
       have := mul_nonneg (le_of_lt c.ddotMin_pos) (sub_nonneg.2 hxy)
       linarith
     rw [abs_of_nonneg h0, abs_of_nonneg (sub_nonneg.2 hxy)]
     exact hb.2
-  · have hb := c.profileDeriv_sub_bounds hyx
+  · have hb := c.profileDeriv_sub_bounds hy hx hyx
     have h0 : 0 ≤ c.profileDeriv x - c.profileDeriv y := by
       have := mul_nonneg (le_of_lt c.ddotMin_pos) (sub_nonneg.2 hyx)
       linarith
     rw [abs_sub_comm, abs_sub_comm y x, abs_of_nonneg h0, abs_of_nonneg (sub_nonneg.2 hyx)]
     exact hb.2
 
-theorem abs_profileDeriv_le_ddotMax {T : ℝ} (c : ScheduleDelayCost T) (z : ℝ) :
+theorem abs_profileDeriv_le_ddotMax {T : ℝ} (c : ScheduleDelayCost T) (hT : 0 ≤ T) {z : ℝ}
+    (hz : z ∈ Icc (-T) T) :
     |c.profileDeriv z| ≤ c.ddotMax * |z| := by
-  simpa [c.profileDeriv_zero] using c.abs_profileDeriv_sub_le 0 z
+  simpa [c.profileDeriv_zero] using c.abs_profileDeriv_sub_le ⟨by linarith, hT⟩ hz
 
-theorem strictMono_profileDeriv {T : ℝ} (c : ScheduleDelayCost T) : StrictMono c.profileDeriv := by
-  intro x y hxy
-  have hb := (c.profileDeriv_sub_bounds (le_of_lt hxy)).1
+theorem strictMonoOn_profileDeriv {T : ℝ} (c : ScheduleDelayCost T) :
+    StrictMonoOn c.profileDeriv (Icc (-T) T) := by
+  intro x hx y hy hxy
+  have hb := (c.profileDeriv_sub_bounds hx hy (le_of_lt hxy)).1
   have hpos : 0 < c.ddotMin * (y - x) := mul_pos c.ddotMin_pos (sub_pos.2 hxy)
   linarith
 
-/-- Quadratic Taylor sandwich for the schedule delay profile, valid globally including across
+/-- Global strict monotonicity of `profileDeriv` under global strict convexity of `c.profile`. -/
+theorem strictMono_profileDeriv {T : ℝ} (c : ScheduleDelayCost T)
+    (hstrict : StrictConvexOn ℝ Set.univ c.profile) : StrictMono c.profileDeriv := by
+  intro x y hxy
+  exact hstrict.strictMonoOn_deriv (fun z _ ↦ c.differentiable_profile z)
+    (mem_univ x) (mem_univ y) hxy
+
+theorem profileDeriv_pos_of_pos {T : ℝ} (c : ScheduleDelayCost T) (hT : 0 < T) {z : ℝ}
+    (hz : 0 < z) : 0 < c.profileDeriv z := by
+  have h0 : (0 : ℝ) ∈ Icc (-T) T := ⟨by linarith, le_of_lt hT⟩
+  rcases le_total z T with hzT | hTz
+  · have h := (c.profileDeriv_sub_bounds h0 ⟨by linarith, hzT⟩ (le_of_lt hz)).1
+    rw [c.profileDeriv_zero, sub_zero, sub_zero] at h
+    exact lt_of_lt_of_le (mul_pos c.ddotMin_pos hz) h
+  · have h := (c.profileDeriv_sub_bounds h0 ⟨by linarith, le_rfl⟩ (le_of_lt hT)).1
+    rw [c.profileDeriv_zero, sub_zero, sub_zero] at h
+    exact lt_of_lt_of_le (mul_pos c.ddotMin_pos hT) (le_trans h (c.monotone_profileDeriv hTz))
+
+theorem profileDeriv_neg_of_neg {T : ℝ} (c : ScheduleDelayCost T) (hT : 0 < T) {z : ℝ}
+    (hz : z < 0) : c.profileDeriv z < 0 := by
+  have h0 : (0 : ℝ) ∈ Icc (-T) T := ⟨by linarith, le_of_lt hT⟩
+  rcases le_total (-T) z with hTz | hzT
+  · have h := (c.profileDeriv_sub_bounds ⟨hTz, by linarith⟩ h0 (le_of_lt hz)).1
+    rw [c.profileDeriv_zero, zero_sub, zero_sub] at h
+    have hpos : 0 < c.ddotMin * (-z) := mul_pos c.ddotMin_pos (neg_pos.mpr hz)
+    linarith
+  · have h := (c.profileDeriv_sub_bounds ⟨le_rfl, by linarith⟩ h0 (neg_lt_zero.mpr hT).le).1
+    rw [c.profileDeriv_zero, zero_sub, zero_sub] at h
+    have hpos : 0 < c.ddotMin * T := mul_pos c.ddotMin_pos hT
+    have hmono := c.monotone_profileDeriv hzT
+    linarith
+
+/-- Quadratic Taylor sandwich for the schedule delay profile on $[-T, T]$, including across
 curvature partition boundaries. -/
-theorem profile_taylor_bounds {T : ℝ} (c : ScheduleDelayCost T) (x y : ℝ) :
+theorem profile_taylor_bounds {T : ℝ} (c : ScheduleDelayCost T) {x y : ℝ}
+    (hx : x ∈ Icc (-T) T) (hy : y ∈ Icc (-T) T) :
     c.ddotMin / 2 * (y - x) ^ 2 ≤
         c.profile y - c.profile x - c.profileDeriv x * (y - x) ∧
       c.profile y - c.profile x - c.profileDeriv x * (y - x) ≤
@@ -407,9 +487,11 @@ theorem profile_taylor_bounds {T : ℝ} (c : ScheduleDelayCost T) (x y : ℝ) :
   rw [← hftc]
   rcases le_total x y with hxy | hyx
   · have hlow : ∀ u ∈ Icc x y, c.ddotMin * (u - x) ≤ c.profileDeriv u - c.profileDeriv x :=
-      fun u hu ↦ (c.profileDeriv_sub_bounds hu.1).1
+      fun u hu ↦
+        (c.profileDeriv_sub_bounds hx ⟨le_trans hx.1 hu.1, le_trans hu.2 hy.2⟩ hu.1).1
     have hhigh : ∀ u ∈ Icc x y, c.profileDeriv u - c.profileDeriv x ≤ c.ddotMax * (u - x) :=
-      fun u hu ↦ (c.profileDeriv_sub_bounds hu.1).2
+      fun u hu ↦
+        (c.profileDeriv_sub_bounds hx ⟨le_trans hx.1 hu.1, le_trans hu.2 hy.2⟩ hu.1).2
     have hlin : (∫ u in x..y, (u - x)) = (y - x) ^ 2 / 2 := by
       have hd : ∀ u ∈ uIcc x y, HasDerivAt (fun t ↦ (t - x) ^ 2 / 2) (u - x) u := by
         intro u _
@@ -445,9 +527,11 @@ theorem profile_taylor_bounds {T : ℝ} (c : ScheduleDelayCost T) (x y : ℝ) :
       congr 1; ext u; ring
     rw [hneg]
     have hlow : ∀ u ∈ Icc y x, c.ddotMin * (x - u) ≤ c.profileDeriv x - c.profileDeriv u :=
-      fun u hu ↦ (c.profileDeriv_sub_bounds hu.2).1
+      fun u hu ↦
+        (c.profileDeriv_sub_bounds ⟨le_trans hy.1 hu.1, le_trans hu.2 hx.2⟩ hx hu.2).1
     have hhigh : ∀ u ∈ Icc y x, c.profileDeriv x - c.profileDeriv u ≤ c.ddotMax * (x - u) :=
-      fun u hu ↦ (c.profileDeriv_sub_bounds hu.2).2
+      fun u hu ↦
+        (c.profileDeriv_sub_bounds ⟨le_trans hy.1 hu.1, le_trans hu.2 hx.2⟩ hx hu.2).2
     have hlin : (∫ u in y..x, (x - u)) = (y - x) ^ 2 / 2 := by
       have hd : ∀ u ∈ uIcc y x, HasDerivAt (fun t ↦ -((x - t) ^ 2 / 2)) (x - u) u := by
         intro u _
@@ -480,19 +564,22 @@ theorem profile_taylor_bounds {T : ℝ} (c : ScheduleDelayCost T) (x y : ℝ) :
         _ = c.ddotMax / 2 * (y - x) ^ 2 := by
             rw [intervalIntegral.integral_const_mul, hlin]; ring
 
-theorem profile_lower_quad {T : ℝ} (c : ScheduleDelayCost T) (z : ℝ) :
+theorem profile_lower_quad {T : ℝ} (c : ScheduleDelayCost T) (hT : 0 ≤ T) {z : ℝ}
+    (hz : z ∈ Icc (-T) T) :
     c.ddotMin / 2 * z ^ 2 ≤ c.profile z := by
-  have h := (c.profile_taylor_bounds 0 z).1
+  have h := (c.profile_taylor_bounds ⟨by linarith, hT⟩ hz).1
   simpa [c.profile_zero, c.profileDeriv_zero] using h
 
-theorem profile_upper_quad {T : ℝ} (c : ScheduleDelayCost T) (z : ℝ) :
+theorem profile_upper_quad {T : ℝ} (c : ScheduleDelayCost T) (hT : 0 ≤ T) {z : ℝ}
+    (hz : z ∈ Icc (-T) T) :
     c.profile z ≤ c.ddotMax / 2 * z ^ 2 := by
-  have h := (c.profile_taylor_bounds 0 z).2
+  have h := (c.profile_taylor_bounds ⟨by linarith, hT⟩ hz).2
   simpa [c.profile_zero, c.profileDeriv_zero] using h
 
-/-- Uniform strong convexity of the schedule delay profile with modulus $\ddot{c}_{\min}$. -/
+/-- Uniform strong convexity of the schedule delay profile on $[-T, T]$ with modulus
+$\ddot{c}_{\min}$. -/
 theorem strongConvexOn_profile {T : ℝ} (c : ScheduleDelayCost T) :
-    StrongConvexOn Set.univ c.ddotMin c.profile := by
+    StrongConvexOn (Icc (-T) T) c.ddotMin c.profile := by
   rw [strongConvexOn_iff_convex]
   have hsq : (fun z : ℝ ↦ c.profile z - c.ddotMin / 2 * ‖z‖ ^ 2) =
       fun z : ℝ ↦ c.profile z - c.ddotMin / 2 * z ^ 2 := by
@@ -507,28 +594,35 @@ theorem strongConvexOn_profile {T : ℝ} (c : ScheduleDelayCost T) :
       convert hp.const_mul (c.ddotMin / 2) using 1
       ring
     exact (c.hasDerivAt_profile x).sub h2
-  have hmono : MonotoneOn (deriv fun z ↦ c.profile z - c.ddotMin / 2 * z ^ 2) (interior univ) := by
-    intro x _ y _ hxy
+  have hmono : MonotoneOn (deriv fun z ↦ c.profile z - c.ddotMin / 2 * z ^ 2)
+      (interior (Icc (-T) T)) := by
+    rw [interior_Icc]
+    intro x hx y hy hxy
     rw [(hderiv x).deriv, (hderiv y).deriv]
-    have hb := (c.profileDeriv_sub_bounds hxy).1
+    have hb := (c.profileDeriv_sub_bounds (Ioo_subset_Icc_self hx)
+      (Ioo_subset_Icc_self hy) hxy).1
     linarith
-  exact hmono.convexOn_of_deriv convex_univ
+  exact hmono.convexOn_of_deriv (convex_Icc (-T) T)
     (c.continuous_profile.sub (continuous_const.mul (continuous_pow 2))).continuousOn
     (fun x _ ↦ (hderiv x).differentiableAt.differentiableWithinAt)
 
-/-- Strict convexity of the schedule delay profile implied by $\ddot{c}_{\min} > 0$. -/
+/-- Strict convexity of the schedule delay profile on $[-T, T]$ implied by
+$\ddot{c}_{\min} > 0$. -/
 theorem strictConvexOn_profile {T : ℝ} (c : ScheduleDelayCost T) :
-    StrictConvexOn ℝ Set.univ c.profile :=
+    StrictConvexOn ℝ (Icc (-T) T) c.profile :=
   c.strongConvexOn_profile.strictConvexOn c.ddotMin_pos
 
-theorem cost_strictSubmodular {T : ℝ} (c : ScheduleDelayCost T) {θ θ' t t' : ℝ}
-    (hθ : θ < θ') (ht : t < t') :
+theorem cost_strictSubmodular {T : ℝ} (c : ScheduleDelayCost T)
+    {θ θ' t t' : ℝ} (hθ₁ : θ ∈ Icc 0 T) (hθ₂ : θ' ∈ Icc 0 T)
+    (ht₁ : t ∈ Icc 0 T) (ht₂ : t' ∈ Icc 0 T) (hθ : θ < θ') (ht : t < t') :
     c.cost θ t + c.cost θ' t' < c.cost θ t' + c.cost θ' t :=
-  c.toScheduleCostBase.cost_strictSubmodular_of_strictConvex c.strictConvexOn_profile hθ ht
+  c.toScheduleCostBase.cost_strictSubmodular_of_strictConvexOn c.strictConvexOn_profile
+    ⟨by linarith [hθ₁.1, ht₂.2], by linarith [hθ₁.2, ht₂.1]⟩
+    ⟨by linarith [hθ₂.1, ht₁.2], by linarith [hθ₂.2, ht₁.1]⟩ hθ ht
 
 theorem ddotMin_mul_T_le_cDotMax {T : ℝ} (c : ScheduleDelayCost T) (hT : 0 ≤ T) :
     c.ddotMin * T ≤ c.cDotMax := by
-  have h1 := (c.profileDeriv_sub_bounds hT).1
+  have h1 := (c.profileDeriv_sub_bounds ⟨by linarith, hT⟩ ⟨by linarith, le_rfl⟩ hT).1
   rw [c.profileDeriv_zero, sub_zero, sub_zero] at h1
   have hTmem : T ∈ Icc (-T) T := ⟨by linarith, le_rfl⟩
   have h2 := c.profileDeriv_bound T hTmem
@@ -573,10 +667,10 @@ theorem cost_lipschitz_snd {T : ℝ} (c : ScheduleDelayCost T) {θ t₁ t₂ : �
   have h := c.profile_lipschitz_window hx hy
   simpa [ScheduleCostBase.cost, abs_sub_comm] using h
 
-/-- Local Lipschitz bound for the schedule delay profile on any symmetric interval $[-R, R]$
-from the global upper curvature bound. -/
-theorem profile_lipschitz_on_ball {T : ℝ} (c : ScheduleDelayCost T) {R x y : ℝ}
-    (hx : |x| ≤ R) (hy : |y| ≤ R) :
+/-- Local Lipschitz bound for the schedule delay profile on any symmetric interval $[-R, R]
+\subseteq [-T, T]$ from the upper curvature bound. -/
+theorem profile_lipschitz_on_ball {T : ℝ} (c : ScheduleDelayCost T) (hT : 0 < T) {R x y : ℝ}
+    (hRT : R ≤ T) (hx : |x| ≤ R) (hy : |y| ≤ R) :
     |c.profile x - c.profile y| ≤ (c.ddotMax * R) * |x - y| := by
   have hint : IntervalIntegrable c.profileDeriv volume y x :=
     c.continuous_profileDeriv.intervalIntegrable y x
@@ -594,8 +688,11 @@ theorem profile_lipschitz_on_ball {T : ℝ} (c : ScheduleDelayCost T) {R x y : �
         exact ⟨le_trans hy.1 huIcc.1, le_trans huIcc.2 hx.2⟩
       · rw [uIcc_of_ge hle] at huIcc
         exact ⟨le_trans hx.1 huIcc.1, le_trans huIcc.2 hy.2⟩
-    exact le_trans (c.abs_profileDeriv_le_ddotMax u)
-      (mul_le_mul_of_nonneg_left huR (le_of_lt c.ddotMax_pos))
+    have huT : u ∈ Icc (-T) T := by
+      have := abs_le.mp (le_trans huR hRT)
+      exact ⟨this.1, this.2⟩
+    exact le_trans (c.abs_profileDeriv_le_ddotMax (le_of_lt hT) huT)
+      (mul_le_mul_of_nonneg_left huR (le_of_lt (c.ddotMax_pos hT)))
   have h := intervalIntegral.norm_integral_le_of_norm_le_const hbound
   simpa [Real.norm_eq_abs, abs_sub_comm] using h
 
@@ -607,7 +704,7 @@ theorem T_pos {T : ℝ} (d : DemandDensity T) : 0 < T :=
   lt_of_le_of_lt d.thetaMin_nonneg (lt_of_lt_of_le d.thetaMin_lt_thetaMax d.thetaMax_le_T)
 
 /-- Support width $S = \theta^+ - \theta^-$. -/
-def supportWidth {T : ℝ} (d : DemandDensity T) : ℝ := d.thetaMax - d.thetaMin
+@[expose] def supportWidth {T : ℝ} (d : DemandDensity T) : ℝ := d.thetaMax - d.thetaMin
 
 theorem supportWidth_def {T : ℝ} (d : DemandDensity T) :
     d.supportWidth = d.thetaMax - d.thetaMin := rfl
@@ -616,7 +713,7 @@ theorem supportWidth_pos {T : ℝ} (d : DemandDensity T) : 0 < d.supportWidth :=
   sub_pos.2 d.thetaMin_lt_thetaMax
 
 /-- Total demand mass $N = \int_{\theta^-}^{\theta^+} \nu(\theta)\,\mathrm{d}\theta$. -/
-noncomputable def totalMass {T : ℝ} (d : DemandDensity T) : ℝ :=
+@[expose] noncomputable def totalMass {T : ℝ} (d : DemandDensity T) : ℝ :=
   ∫ θ in d.thetaMin..d.thetaMax, d.nu θ
 
 theorem totalMass_def {T : ℝ} (d : DemandDensity T) :
@@ -658,7 +755,7 @@ theorem intervalIntegrable_nu {T : ℝ} (d : DemandDensity T) (a b : ℝ) :
   d.integrable_nu.intervalIntegrable
 
 /-- Peak arrival rate $\nu^{\mathrm{peak}} = \max_{\theta \in \mathcal{S}} \nu(\theta)$. -/
-noncomputable def peakRate {T : ℝ} (d : DemandDensity T) : ℝ :=
+@[expose] noncomputable def peakRate {T : ℝ} (d : DemandDensity T) : ℝ :=
   sSup (d.nu '' Icc d.thetaMin d.thetaMax)
 
 theorem peakRate_def {T : ℝ} (d : DemandDensity T) :
@@ -700,7 +797,7 @@ theorem peakRate_pos {T : ℝ} (d : DemandDensity T) : 0 < d.peakRate := by
 
 /-- Cumulative arrival-time offset $F(\theta) = \frac{1}{\mu}\int_{\theta^-}^{\theta}
 \nu(u)\,\mathrm{d}u$ mapping preferred arrival times into $[0, T]$. -/
-noncomputable def cumArrivalOffset {T : ℝ} (d : DemandDensity T) (θ : ℝ) : ℝ :=
+@[expose] noncomputable def cumArrivalOffset {T : ℝ} (d : DemandDensity T) (θ : ℝ) : ℝ :=
   (1 / d.mu) * ∫ u in d.thetaMin..θ, d.nu u
 
 theorem cumArrivalOffset_def {T : ℝ} (d : DemandDensity T) (θ : ℝ) :

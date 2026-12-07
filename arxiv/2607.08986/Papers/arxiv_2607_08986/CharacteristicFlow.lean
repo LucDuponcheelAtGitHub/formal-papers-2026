@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph K. Miller, "A Formalization of the
-   Mean-Field Derivation of the Vlasov Equation", arXiv:2607.08986 (v1),
+   Mean-Field Derivation of the Vlasov Equation", arXiv:2607.08986 (v2),
    https://arxiv.org/abs/2607.08986. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Analysis.ODE.Gronwall
 
 This module constructs the global characteristic flow `charFlow` (`charX`, `charV`) of the
 Vlasov vector field from Joseph K. Miller, *A Formalization of the Mean-Field Derivation of the
-Vlasov Equation* (`arXiv:2607.08986v1`), proves exponential Lipschitz continuity, uniform linear
+Vlasov Equation* (`arXiv:2607.08986v2`), proves exponential Lipschitz continuity, uniform linear
 growth, and first-moment preservation along characteristic flows, shows that pushforwards along
 characteristic flows solve the weak Vlasov equation via dominated differentiation under the
 integral sign, and deduces that the $N$-particle empirical measure curve is a global Lagrangian

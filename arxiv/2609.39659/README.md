@@ -1,7 +1,9 @@
 # A Grassmann Formula for the Spectral Order of Matrices (`arXiv:2609.39659`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohamed Amine Aouichaoui and Eun-Young Lee, *"A Grassmann formula for the
-spectral order of matrices"*, `arXiv:2609.39659v2` (2026). All results in the paper are formalized
+spectral order of matrices"*, `arXiv:2609.39659v1` (2026). All results in the paper are formalized
 and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside
 `namespace Papers.arxiv_2609_39659`.
 
@@ -10,7 +12,7 @@ and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.so
 - **Title**: *A Grassmann formula for the spectral order of matrices*
 - **Author(s)**: Mohamed Amine Aouichaoui, Eun-Young Lee
 - **Copyright**: Copyright © 2026 Mohamed Amine Aouichaoui, Eun-Young Lee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.39659 (`arXiv:2609.39659v2`); arXiv math.FA (2026)
+- **Source**: https://arxiv.org/abs/2609.39659 (`arXiv:2609.39659v1`); arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.so
 ## Scope
 
 Every definition, construction, theorem, proposition, corollary, and concrete example in
-`spectral_order_MAA-EY-V2.tex` (`arXiv:2609.39659v2`) is formalized in
+`spectral_order_MAA-EY-V2.tex` (`arXiv:2609.39659v1`) is formalized in
 `namespace Papers.arxiv_2609_39659` over `[RCLike 𝕜]` (specializing to `𝕜 = ℂ` for $d \times d$
 complex matrices $\mathbb{M}_d$ and $\mathbb{M}_d^{\mathrm{h}}$) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorem
@@ -60,7 +62,7 @@ pillars.
 
 - **Authors**: Mohamed Amine Aouichaoui, Eun-Young Lee
 - **Title**: *A Grassmann formula for the spectral order of matrices*
-- **Source Version**: `arXiv:2609.39659v2` (`spectral_order_MAA-EY-V2.tex`)
+- **Source Version**: `arXiv:2609.39659v1` (`spectral_order_MAA-EY-V2.tex`)
 
 No mathematical errors or gaps were found in the source preprint. The formalization adopts the
 following minor generalizations and indexing conventions:

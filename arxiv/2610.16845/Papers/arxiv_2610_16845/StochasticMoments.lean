@@ -268,7 +268,7 @@ lemma le_deterministicOracleRisk (A : FeatureScaling) (q σSq s r : ℝ) (M : �
 
 lemma deterministicStableOracleRisk_le (A : FeatureScaling) {q σSq s r : ℝ}
     (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hσ : 0 ≤ σSq) (hs : 0 ≤ s) (hr : 0 ≤ r)
-    {M k : ℕ} {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (hk : k ≤ M) :
+    {M k : ℕ} {α : ℝ} (hα : α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 A q)) (hk : k ≤ M) :
     deterministicStableOracleRisk A q σSq s r M ≤ deterministicRareRisk A q σSq s r α k := by
   rw [deterministicStableOracleRisk_def]
   refine csInf_le ⟨0, ?_⟩ ⟨α, hα, k, hk, rfl⟩
@@ -279,10 +279,11 @@ lemma deterministicStableOracleRisk_le (A : FeatureScaling) {q σSq s r : ℝ}
   linarith [hm.1, mul_nonneg hw hm.2]
 
 lemma le_deterministicStableOracleRisk (A : FeatureScaling) (q σSq s r : ℝ) (M : ℕ) {c : ℝ}
-    (hc : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ k ≤ M, c ≤ deterministicRareRisk A q σSq s r α k) :
+    (hc : ∀ α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 A q), ∀ k ≤ M,
+      c ≤ deterministicRareRisk A q σSq s r α k) :
     c ≤ deterministicStableOracleRisk A q σSq s r M := by
   rw [deterministicStableOracleRisk_def]
-  exact le_csInf ⟨_, 0, ⟨le_rfl, zero_le_one⟩, 0, Nat.zero_le M, rfl⟩
+  exact le_csInf ⟨_, 0, ⟨le_rfl, commonBlockStabRate_pos_uncond 1 A q⟩, 0, Nat.zero_le M, rfl⟩
     (by rintro _ ⟨α, hα, k, hk, rfl⟩; exact hc α hα k hk)
 
 lemma momentPair_mono (A : FeatureScaling) {q σSq s₁ s₂ r₁ r₂ : ℝ}
@@ -634,7 +635,7 @@ theorem stableOracleRareRisk_eq_σSq_mul
   have heq := sInf_deterministicRareRisk_mul_eq (s := (βStar 0) ^ 2 / σSq)
     (r := (βStar 1) ^ 2 / σSq) A h.hq_pos.le (by linarith [h.hq_lt]) zero_le_one
     (div_nonneg (sq_nonneg _) hσ.le) (div_nonneg (sq_nonneg _) hσ.le) hσ.le M
-    (Set.Icc 0 1) ⟨le_rfl, zero_le_one⟩
+    (Set.Ico 0 (commonBlockStabRate 1 A q)) ⟨le_rfl, commonBlockStabRate_pos_uncond 1 A q⟩
   simpa [mul_one, mul_div_cancel₀ _ hσ.ne'] using heq
 
 end ExactMomentsAndProperties

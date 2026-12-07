@@ -69,11 +69,9 @@ Interpretability*), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carr
 ## Source correspondence
 
 * `main.tex`:
-  - Section 3 (lines 206–330): standing assumptions, Definitions `\label{def:general_weights}`,
-    `\label{def:coherent}`.
-  - Appendix C (`\label{app:prel}`, lines 1176–1245): filtered simplicial complexes,
-    Vietoris--Rips filtrations, Euclidean realization,
-    `\label{contiguous}`.
+  - Section 3 (lines 206–330): standing assumptions, Definition 3.1, Definition 3.11.
+  - Appendix C (lines 1176–1245): filtered simplicial complexes, Vietoris--Rips filtrations,
+    Euclidean realization, Definition C.7 (contiguous simplicial maps).
 -/
 
 public section
@@ -141,23 +139,23 @@ theorem inclusion_def [DecidableEq V] (F : FilteredSimplicialComplex I V) {s t :
 @[simp]
 theorem coe_inclusion [DecidableEq V] (F : FilteredSimplicialComplex I V) {s t : I} (hst : s ≤ t) :
     ⇑(F.inclusion hst) = _root_.id := by
-  rw [inclusion, PreAbstractSimplicialComplex.SimplicialMap.coe_inclusion]
+  rw [F.inclusion_def hst, PreAbstractSimplicialComplex.SimplicialMap.coe_inclusion]
 
 @[simp]
 theorem inclusion_apply [DecidableEq V] (F : FilteredSimplicialComplex I V) {s t : I}
     (hst : s ≤ t) (v : V) : F.inclusion hst v = v := by
-  rw [inclusion, PreAbstractSimplicialComplex.SimplicialMap.inclusion_apply]
+  rw [F.inclusion_def hst, PreAbstractSimplicialComplex.SimplicialMap.inclusion_apply]
 
 @[simp]
 theorem inclusion_refl [DecidableEq V] (F : FilteredSimplicialComplex I V) (s : I) :
     F.inclusion (le_refl s) = PreAbstractSimplicialComplex.SimplicialMap.id (F.complex s) :=
-  DFunLike.ext _ _ fun _ ↦ by simp
+  DFunLike.ext _ _ fun _ ↦ by simp [F.inclusion_def]
 
 @[simp]
 theorem inclusion_comp [DecidableEq V] (F : FilteredSimplicialComplex I V) {r s t : I}
     (hrs : r ≤ s) (hst : s ≤ t) :
     (F.inclusion hst).comp (F.inclusion hrs) = F.inclusion (hrs.trans hst) :=
-  DFunLike.ext _ _ fun _ ↦ by simp
+  DFunLike.ext _ _ fun _ ↦ by simp [F.inclusion_def]
 
 end FilteredSimplicialComplex
 

@@ -29,24 +29,24 @@ segment-unit parametrisation $t = i \cdot 2^{-k}$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2607.05446».fwdDiff`, `Papers.«arxiv-2607.05446».sndDiff`: first and second
+* `Papers.arxiv_2607_05446.fwdDiff`, `Papers.arxiv_2607_05446.sndDiff`: first and second
   forward differences on $\mathbb{Z} \to \mathbb{R}$.
-* `Papers.«arxiv-2607.05446».fourPointOp`: the linear four-point subdivision operator $L_4(\omega)$
+* `Papers.arxiv_2607_05446.fourPointOp`: the linear four-point subdivision operator $L_4(\omega)$
   with tension parameter $\omega \in \mathbb{R}$.
-* `Papers.«arxiv-2607.05446».diff1Op`, `Papers.«arxiv-2607.05446».scaledDerivOp`,
-  `Papers.«arxiv-2607.05446».diff2Op`: the derived difference schemes satisfying
+* `Papers.arxiv_2607_05446.diff1Op`, `Papers.arxiv_2607_05446.scaledDerivOp`,
+  `Papers.arxiv_2607_05446.diff2Op`: the derived difference schemes satisfying
   $\Delta \circ L_4 = D_1 \circ \Delta$, $S = 2 D_1$, and $\Delta \circ S = D_2 \circ \Delta$.
-* `Papers.«arxiv-2607.05446».dyadicInterp`: dyadic piecewise-linear interpolation at level
+* `Papers.arxiv_2607_05446.dyadicInterp`: dyadic piecewise-linear interpolation at level
   $k \in \mathbb{N}$ on nodes $i \cdot 2^{-k}$.
 
 ## Source correspondence
 
-* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`,
-  `\label{sec:background}`): `\label{eq:fourpoint}`, `\label{eq:firstdiff}`,
-  `\label{eq:scaledderiv}`, `\label{eq:seconddiff}`.
+* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`, Section 2):
+  Eq. (2) (`fourPointOp`), Eq. (3) (`diff1Op`), Eq. (4) (`scaledDerivOp`),
+  and Eq. (5) (`diff2Op`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_05446
 
@@ -61,11 +61,11 @@ def fwdDiff (u : ℤ → ℝ) (i : ℤ) : ℝ :=
   u (i + 1) - u i
 
 /-- Pointwise evaluation of `fwdDiff`. -/
-@[simp, grind =]
-theorem fwdDiff_apply (u : ℤ → ℝ) (i : ℤ) : fwdDiff u i = u (i + 1) - u i := rfl
+@[grind =]
+theorem fwdDiff_apply (u : ℤ → ℝ) (i : ℤ) : fwdDiff u i = u (i + 1) - u i := by rfl
 
 /-- Forward first difference of the zero sequence vanishes. -/
-theorem fwdDiff_zero (i : ℤ) : fwdDiff (fun _ ↦ 0) i = 0 := by simp
+theorem fwdDiff_zero (i : ℤ) : fwdDiff (fun _ ↦ 0) i = 0 := by simp [fwdDiff_apply]
 
 /-- Forward first difference is additive. -/
 theorem fwdDiff_add (u v : ℤ → ℝ) (i : ℤ) :
@@ -82,8 +82,9 @@ def sndDiff (u : ℤ → ℝ) (i : ℤ) : ℝ :=
   u (i + 2) - 2 * u (i + 1) + u i
 
 /-- Pointwise evaluation of `sndDiff`. -/
-@[simp, grind =]
-theorem sndDiff_apply (u : ℤ → ℝ) (i : ℤ) : sndDiff u i = u (i + 2) - 2 * u (i + 1) + u i := rfl
+@[grind =]
+theorem sndDiff_apply (u : ℤ → ℝ) (i : ℤ) : sndDiff u i = u (i + 2) - 2 * u (i + 1) + u i := by
+  rfl
 
 /-- The second difference equals the first difference of the first difference. -/
 theorem sndDiff_eq_fwdDiff_fwdDiff (u : ℤ → ℝ) (i : ℤ) :
@@ -238,7 +239,7 @@ def scaledDerivOp (ω : ℝ) : (ℤ → ℝ) →ₗ[ℝ] (ℤ → ℝ) :=
 
 /-- Pointwise evaluation of `scaledDerivOp`. -/
 theorem scaledDerivOp_apply (ω : ℝ) (e : ℤ → ℝ) (n : ℤ) :
-    scaledDerivOp ω e n = 2 * diff1Op ω e n := rfl
+    scaledDerivOp ω e n = 2 * diff1Op ω e n := by rfl
 
 /-- Even-index formula for $S(\omega)$. -/
 @[simp]

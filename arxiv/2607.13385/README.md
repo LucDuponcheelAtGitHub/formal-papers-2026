@@ -1,5 +1,7 @@
 # Further Thoughts on Dimensions of Posets (`arXiv:2607.13385v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of George M. Bergman's paper *"Further thoughts on dimensions of posets"* (`arXiv:2607.13385v1`, 2026-07-15).
 
 ## Formalization Notes

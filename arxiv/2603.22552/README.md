@@ -1,5 +1,7 @@
 # On Coprime-Preserving Transformations and Dynamic Coprime Labeling (`arXiv:2603.22552v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Anushka Tonapi and Dana Paquin, *On Coprime-Preserving Transformations and
 Dynamic Coprime Labeling* (manuscript title in `.tex`: *Dynamic Coprime Labeling: A Novel Framework
 for Time-Sensitive Networks*), `arXiv:2603.22552v1`.

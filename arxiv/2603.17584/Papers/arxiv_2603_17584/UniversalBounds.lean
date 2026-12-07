@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. N. Mooij, M. Baudena, A. S. von der
    Heydt, L. Miele, I. Kryven, "A dynamic mechanism for prevalence of triangles in competitive
-   networks", arXiv:2603.17584 (v1), https://arxiv.org/abs/2603.17584. Original paper copyright
+   networks", arXiv:2603.17584 (v2), https://arxiv.org/abs/2603.17584. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Fin.VecNotation
 # Universal Bounds and Extremal Graphs for Critical Coupling
 
 This module formalizes the universal lower and upper bounds on the critical coupling `τ_c(G)` and
-their extremal graph characterizations from Section 2.1 of `arXiv:2603.17584v1`.
+their extremal graph characterizations from Section 2.1 of `arXiv:2603.17584v2`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Formalizes Section 2.1 (`\label{sec:analytic}`), including Theorem 1 (`\label{th
 Lemma 1 (`\label{lem:critical_coupling_lower}`), Lemma 2 (`\label{lem:dmax}`), Corollary 1,
 Remark 1 (`\label{fig:double_star}`), and Lemma 3 (`\label{lem:critical_coupling_upper}`) of
 M. N. Mooij, M. Baudena, A. S. von der Heydt, L. Miele, and I. Kryven, "A dynamic mechanism for
-prevalence of triangles in competitive networks", `arXiv:2603.17584v1`.
+prevalence of triangles in competitive networks", `arXiv:2603.17584v2`.
 -/
 
 @[expose] public section

@@ -1,5 +1,7 @@
 # The Complex Property of the Boundary Operator on Simplicial Complexes (`arXiv:2605.21069v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Non-pure $d$-dimensional complexes with isolated $(d-2)$-simplices in Theorem 5.5(a)** (`Recurrence_26_05_19.tex`, Section 5.3, lines 432–443, `arXiv:2605.21069v1`):

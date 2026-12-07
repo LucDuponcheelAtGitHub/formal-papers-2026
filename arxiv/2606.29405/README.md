@@ -1,5 +1,7 @@
 # Finite-State Transducers in the Wheeler Setting (`arXiv:2606.29405`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Finite-State Transducers in the Wheeler Setting* by Giovanna D'Agostino and Andrea Paradiso (`arXiv:2606.29405`). All compiled definitions, lemmas, corollaries, theorems, remarks, worked examples, and separation counterexamples in `main.tex` are formalized unconditionally under standard Lean axioms in `namespace Papers.arxiv_2606_29405`.
 
 ## Source & Attribution

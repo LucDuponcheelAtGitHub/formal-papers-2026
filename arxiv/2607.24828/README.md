@@ -1,16 +1,18 @@
-# Extremal Problem of Area Approximation (`arXiv:2607.24828v1`)
+# Extremal Problem of Area Approximation (`arXiv:2607.24828v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Extremal problem of area approximation* by O. O. Pokutnyi, R. R. Salimov,
-and M. V. Stefanchuk (`arXiv:2607.24828v1`).
+and M. V. Stefanchuk (`arXiv:2607.24828v2`).
 
 ## Formalization Notes
 
 All proposition, lemma, theorem, corollary, and remark **statements** in O. O. Pokutnyi,
-R. R. Salimov, and M. V. Stefanchuk, *Extremal problem of area approximation* (`arXiv:2607.24828v1`,
+R. R. Salimov, and M. V. Stefanchuk, *Extremal problem of area approximation* (`arXiv:2607.24828v2`,
 compiled from `arxivPSS.tex`) hold mathematically as stated without modification. We record one
 minor proof-step observation encountered when formalizing Section 4:
 
-### 1. Proof of Theorem 4.1 (Section 4, `arxivPSS.tex`, line 647, `arXiv:2607.24828v1`)
+### 1. Proof of Theorem 4.1 (Section 4, `arxivPSS.tex`, line 647, `arXiv:2607.24828v2`)
 
 - **Source passage**: After proving that `(x₁*, x₂*)` is the unique critical point of
   `S(x₁, x₂) = (1 / 2) (x₁³ x₂ - x₂³ x₁ + x₂³ b - b³ x₂) + (1 / 4) b⁴` on the open two-node
@@ -42,7 +44,7 @@ minor proof-step observation encountered when formalizing Section 4:
 
 - **Title**: *Extremal problem of area approximation*
 - **Authors**: O. O. Pokutnyi, R. R. Salimov, M. V. Stefanchuk
-- **Source**: https://arxiv.org/abs/2607.24828v1 (`arXiv:2607.24828v1`; submitted 2026-07-30, updated 2026-07-31)
+- **Source**: https://arxiv.org/abs/2607.24828v2 (`arXiv:2607.24828v2`; submitted 2026-07-30, updated 2026-07-31)
 - **Copyright**: Copyright © 2026 O. O. Pokutnyi, R. R. Salimov, M. V. Stefanchuk (retained under
   CC BY 4.0).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`,
@@ -52,14 +54,14 @@ minor proof-step observation encountered when formalizing Section 4:
   pursuant to Section 5 (Disclaimer of Warranties and Limitation of Liability) of CC BY 4.0.
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2607_24828/` and
   `Papers/arxiv_2607_24828.lean`, together with `README.md`, constitute an
-  AI-generated formalization adapted from the `arXiv:2607.24828v1` preprint.
+  AI-generated formalization adapted from the `arXiv:2607.24828v2` preprint.
 - **Non-Endorsement**: Nothing in this formalization implies endorsement by the original authors or
   licensors.
 
 ## Mathematical Scope
 
 Every proposition, lemma, theorem, corollary, and quantitative mathematical remark in
-`arXiv:2607.24828v1` (Sections 1–5; Section 6 consists solely of concluding prose) is formalized
+`arXiv:2607.24828v2` (Sections 1–5; Section 6 consists solely of concluding prose) is formalized
 and proved using only **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with
 no `sorry` and no custom axioms:
 
@@ -79,7 +81,7 @@ no `sorry` and no custom axioms:
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2607.24828v1`) | Source Items | Lean Module | Main Declarations |
+| Paper Section (`arXiv:2607.24828v2`) | Source Items | Lean Module | Main Declarations |
 |:--- |:--- |:--- |:--- |
 | **§1 Introduction** (`arxivPSS.tex:96–120`) | Proposition 1.1, standing partition/secant/polyline/area definitions | `Papers/arxiv_2607_24828/Preliminaries.lean` | `Papers.arxiv_2607_24828.EuclideanSpace.partialDeriv`, `Papers.arxiv_2607_24828.EuclideanSpace.hessianMatrix`, `Papers.arxiv_2607_24828.EuclideanSpace.strictConvexOn_of_posDef_hessianMatrix`, `Papers.arxiv_2607_24828.EuclideanSpace.isUniqueGlobalMinOn_of_gradient_eq_zero_of_posDef_hessianMatrix`, `Papers.arxiv_2607_24828.PiecewiseLinear.secantLine`, `Papers.arxiv_2607_24828.PiecewiseLinear.polygonalInterpolant`, `Papers.arxiv_2607_24828.PiecewiseLinear.enclosedArea`, `Papers.arxiv_2607_24828.PiecewiseLinear.polygonalArea`, `Papers.arxiv_2607_24828.PiecewiseLinear.interiorPolygonalArea` |
 | **§2 The case of a quadratic parabola** (`arxivPSS.tex:122–392`) | Lemmas 2.1–2.5, Theorem 2.1 | `Papers/arxiv_2607_24828/QuadraticParabola.lean` | `Papers.arxiv_2607_24828.PiecewiseLinear.secantLine_quadParabola`, `Papers.arxiv_2607_24828.PiecewiseLinear.secantArea_quadParabola`, `Papers.arxiv_2607_24828.PiecewiseLinear.polygonalArea_quadParabola`, `Papers.arxiv_2607_24828.PiecewiseLinear.hessianMatrix_quadCubicSum`, `Papers.arxiv_2607_24828.PiecewiseLinear.hessianMatrix_interiorPolygonalArea_quadParabola`, `Papers.arxiv_2607_24828.PiecewiseLinear.posDef_quadTridiagMatrix`, `Papers.arxiv_2607_24828.PiecewiseLinear.isUniqueGlobalMinOn_interiorPolygonalArea_quadParabola`, `Papers.arxiv_2607_24828.PiecewiseLinear.polygonalArea_quadParabola_eq_quadMinArea_iff` |

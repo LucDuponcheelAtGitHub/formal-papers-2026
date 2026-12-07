@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,9 +24,9 @@ import CslibFrontier.Tactic.PolyTime
 # Logged Environment Hybrids (Hop 3: PRC Pseudorandomness, `Env → Env₃`)
 
 Completes the computational part (`Env₂ → Env₃`, hence `Env → Env₃`) of the hybrid argument of
-Lemma 16 (`lemma:undetectability`, `main.tex:862–909`) of Huang–Lee–Raffel–Tang
-(`arXiv:2608.03174`) in the general logged-adversary setting so it serves both Lemma 16
-(`Undetectability.lean`) and the `E_flip` bound in Lemma 15 (`AdaptiveRobustness.lean`).
+Lemma 17 (`lemma:undetectability`, `main.tex:862–909`) of Huang–Lee–Raffel–Tang
+(`arXiv:2608.03174v1`) in the general logged-adversary setting so it serves both Lemma 17
+(`Undetectability.lean`) and the `E_flip` bound in Lemma 16 (`AdaptiveRobustness.lean`).
 
 ## Main results
 
@@ -779,7 +779,7 @@ theorem env2_to_env3_logged (K : ConstructionComponents encSym)
 /-- **Combined Hops 1–3 (`Env → Env₃`)**: the real logged Construction 1 watermarking environment
 is computationally indistinguishable from `Env₃` (where unauthorized generations draw fresh
 unwatermarked model samples) for every oracle-PPT adversary `adv` and polynomial-time post-check
-`post`. Reused in Lemma 16 (`Undetectability.lean`) and Lemma 15 (`AdaptiveRobustness.lean`). -/
+`post`. Reused in Lemma 17 (`Undetectability.lean`) and Lemma 16 (`AdaptiveRobustness.lean`). -/
 theorem env0_to_env3_logged_indistinguishable (K : ConstructionComponents encSym)
     (hAdapt : K.cprf.IsAdaptiveSecure)
     (hPRG : PRG K.prg K.prgLen)

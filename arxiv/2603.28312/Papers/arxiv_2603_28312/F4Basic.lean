@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhui Shen, Zhiyang Tan, "Coxeter Graphs
    for Super Weyl Groups of Exceptional Classical Lie Superalgebras", arXiv:2603.28312,
-   https://arxiv.org/abs/2603.28312v1. Public domain dedication under CC0 1.0
+   https://arxiv.org/abs/2603.28312v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.Tactic.LinearCombination
 # Weight Space, Root System, and Fundamental Systems of $F(4)$
 
 First part of the formalization of Section 3 of Yuhui Shen and Zhiyang Tan, *Coxeter Graphs for
-Super Weyl Groups of Exceptional Classical Lie Superalgebras* (`arXiv:2603.28312v1`), defining
+Super Weyl Groups of Exceptional Classical Lie Superalgebras* (`arXiv:2603.28312v2`), defining
 the $F(4)$ weight space, invariant symmetric bilinear form, 36-element root system
 $\Phi = \Phi_{\bar{0}} \cup \Phi_{\bar{1}}$, and the 576 fundamental systems partitioned into
 6 parametric families.
@@ -43,7 +43,7 @@ $\Phi = \Phi_{\bar{0}} \cup \Phi_{\bar{1}}$, and the 576 fundamental systems par
   counterexample for the index typo in Case 4 of Section 3.2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_28312
 
@@ -54,16 +54,16 @@ section WeightSpace
 variable (K : Type*) [Field K]
 
 /-- First basis vector $\varepsilon_1$ of the $F(4)$ weight space `Fin 4 → K`. -/
-def ε₁F4 : Fin 4 → K := ![1, 0, 0, 0]
+@[expose] def ε₁F4 : Fin 4 → K := ![1, 0, 0, 0]
 
 /-- Second basis vector $\varepsilon_2$ of the $F(4)$ weight space `Fin 4 → K`. -/
-def ε₂F4 : Fin 4 → K := ![0, 1, 0, 0]
+@[expose] def ε₂F4 : Fin 4 → K := ![0, 1, 0, 0]
 
 /-- Third basis vector $\varepsilon_3$ of the $F(4)$ weight space `Fin 4 → K`. -/
-def ε₃F4 : Fin 4 → K := ![0, 0, 1, 0]
+@[expose] def ε₃F4 : Fin 4 → K := ![0, 0, 1, 0]
 
 /-- Fourth basis vector $\delta$ of the $F(4)$ weight space `Fin 4 → K`. -/
-def δF4 : Fin 4 → K := ![0, 0, 0, 1]
+@[expose] def δF4 : Fin 4 → K := ![0, 0, 0, 1]
 
 @[simp] theorem ε₁F4_zero : ε₁F4 K 0 = 1 := rfl
 @[simp] theorem ε₁F4_one : ε₁F4 K 1 = 0 := rfl
@@ -163,7 +163,7 @@ variable (K : Type*) [Field K]
 
 /-- Indexed family of the three orthogonal unit basis vectors $\varepsilon_1, \varepsilon_2,
 \varepsilon_3$. -/
-def εVecF4 (i : Fin 3) : Fin 4 → K := ![ε₁F4 K, ε₂F4 K, ε₃F4 K] i
+@[expose] def εVecF4 (i : Fin 3) : Fin 4 → K := ![ε₁F4 K, ε₂F4 K, ε₃F4 K] i
 
 @[simp] theorem εVecF4_zero : εVecF4 K 0 = ε₁F4 K := rfl
 @[simp] theorem εVecF4_one : εVecF4 K 1 = ε₂F4 K := rfl
@@ -171,7 +171,7 @@ def εVecF4 (i : Fin 3) : Fin 4 → K := ![ε₁F4 K, ε₂F4 K, ε₃F4 K] i
 
 /-- Odd root $\frac{1}{2}(t_1\varepsilon_1 + t_2\varepsilon_2 + t_3\varepsilon_3 + s\delta)$
 determined by signs $s, t_1, t_2, t_3 \in \{1, -1\}$. -/
-def oddRootOfSigns (s t₁ t₂ t₃ : K) : Fin 4 → K :=
+@[expose] def oddRootOfSigns (s t₁ t₂ t₃ : K) : Fin 4 → K :=
   ((1 / 2 : K)) • (t₁ • ε₁F4 K + t₂ • ε₂F4 K + t₃ • ε₃F4 K + s • δF4 K)
 
 theorem oddRootOfSigns_def (s t₁ t₂ t₃ : K) :
@@ -414,7 +414,7 @@ variable (K : Type*) [Field K]
 
 /-- The isotropic odd simple root $\gamma = \frac{1}{2}(\delta + \varepsilon_1 + \varepsilon_2 +
 \varepsilon_3)$ in the standard fundamental system of $F(4)$. -/
-def γF4 : Fin 4 → K := oddRootOfSigns K 1 1 1 1
+@[expose] def γF4 : Fin 4 → K := oddRootOfSigns K 1 1 1 1
 
 theorem γF4_def : γF4 K = oddRootOfSigns K 1 1 1 1 := rfl
 
@@ -434,9 +434,9 @@ theorem bilinFormF4_γ_γ : bilinFormF4 K (γF4 K) (γF4 K) = 0 := by
   ring
 
 /-- The 5 reflection roots indexing the vertices $r_1, r_2, r_3, r_4, r_5$ of the $F(4)$ Coxeter
-graph in Theorem `thm: excep f`:
+graph in Theorem 3.1:
 `0 ↦ ε₁ - ε₂`, `1 ↦ ε₃ - ε₁`, `2 ↦ ε₃`, `3 ↦ γ`, `4 ↦ -δ`. -/
-def extStdPiF4 : Fin 5 → (Fin 4 → K) :=
+@[expose] def extStdPiF4 : Fin 5 → (Fin 4 → K) :=
   ![ε₁F4 K - ε₂F4 K, ε₃F4 K - ε₁F4 K, ε₃F4 K, γF4 K, -δF4 K]
 
 @[simp] theorem extStdPiF4_zero : extStdPiF4 K 0 = ε₁F4 K - ε₂F4 K := rfl
@@ -446,7 +446,7 @@ def extStdPiF4 : Fin 5 → (Fin 4 → K) :=
 @[simp] theorem extStdPiF4_four : extStdPiF4 K 4 = -δF4 K := rfl
 
 /-- Signed permuted basis vector $t_{\sigma(r)} \varepsilon_{\sigma(r)}$ for $r \in \{0, 1, 2\}$. -/
-def signedEpsF4 (t₁ t₂ t₃ : K) (σ : Equiv.Perm (Fin 3)) (r : Fin 3) : Fin 4 → K :=
+@[expose] def signedEpsF4 (t₁ t₂ t₃ : K) (σ : Equiv.Perm (Fin 3)) (r : Fin 3) : Fin 4 → K :=
   ![t₁, t₂, t₃] (σ r) • εVecF4 K (σ r)
 
 theorem signedEpsF4_def (t₁ t₂ t₃ : K) (σ : Equiv.Perm (Fin 3)) (r : Fin 3) :
@@ -499,7 +499,7 @@ $\varepsilon$-basis vectors $(e_1, e_2, e_3)$.
 In Case 4 (`c = 3`), the unique even root is $e_2 - e_3 = t_j\varepsilon_j - t_k\varepsilon_k$
 (correcting the index typo $t_i\varepsilon_i - t_j\varepsilon_j$ at line 550 of
 `Exceptional.tex`). -/
-def caseSetF4 (c : Fin 6) (d e₁ e₂ e₃ : Fin 4 → K) : Finset (Fin 4 → K) :=
+@[expose] def caseSetF4 (c : Fin 6) (d e₁ e₂ e₃ : Fin 4 → K) : Finset (Fin 4 → K) :=
   match c with
   | 0 => {((1 / 2 : K)) • (d + e₁ + e₂ + e₃), -e₁, e₁ - e₂, e₂ - e₃}
   | 1 => {((1 / 2 : K)) • (d - e₁ - e₂ + e₃), ((1 / 2 : K)) • (-d + e₁ + e₂ + e₃),
@@ -567,7 +567,7 @@ def fundamentalSystemCase6F4 (s t₁ t₂ t₃ : K) (σ : Equiv.Perm (Fin 3)) : 
 abbrev FundSysParamF4 := Fin 6 × (Bool × Bool × Bool × Bool × Equiv.Perm (Fin 3))
 
 /-- Sign scalar $\pm 1 \in K$ corresponding to a Boolean parameter. -/
-def boolSignF4 (b : Bool) : K := if b then 1 else -1
+@[expose] def boolSignF4 (b : Bool) : K := if b then 1 else -1
 
 omit [DecidableEq K] in
 @[simp] theorem boolSignF4_true : boolSignF4 K true = 1 := rfl
@@ -580,7 +580,7 @@ theorem boolSignF4_mem (b : Bool) : boolSignF4 K b ∈ signSetF4 K := by
   cases b <;> simp [boolSignF4, signSetF4]
 
 /-- Map from the 576-element parameter space to fundamental systems of $F(4)$. -/
-def paramToFundSysF4 (p : FundSysParamF4) : Finset (Fin 4 → K) :=
+@[expose] def paramToFundSysF4 (p : FundSysParamF4) : Finset (Fin 4 → K) :=
   let s := boolSignF4 K p.2.1
   let t₁ := boolSignF4 K p.2.2.1
   let t₂ := boolSignF4 K p.2.2.2.1
@@ -599,7 +599,7 @@ def paramToFundSysF4 (p : FundSysParamF4) : Finset (Fin 4 → K) :=
         (signedEpsF4 K (boolSignF4 K u₁) (boolSignF4 K u₂) (boolSignF4 K u₃) τ 2) := rfl
 
 /-- The finite set of all 576 fundamental systems of $F(4)$ across the 6 parametric families. -/
-def fundamentalSystemsF4 : Finset (Finset (Fin 4 → K)) :=
+@[expose] def fundamentalSystemsF4 : Finset (Finset (Fin 4 → K)) :=
   Finset.univ.image (paramToFundSysF4 K)
 
 /-- Every parameterized fundamental system `paramToFundSysF4 K p` belongs to
@@ -832,7 +832,7 @@ private lemma signedEpsF4_inj [CharZero K] {b₁ b₂ b₃ b'₁ b'₂ b'₃ : B
   exact ⟨hb_at 0, hb_at 1, hb_at 2, rfl⟩
 
 /-- Linear combination $a_0 d + a_1 e_1 + a_2 e_2 + a_3 e_3$ in the $F(4)$ weight space. -/
-def linCombF4 (d e₁ e₂ e₃ : Fin 4 → K) (a₀ a₁ a₂ a₃ : K) : Fin 4 → K :=
+@[expose] def linCombF4 (d e₁ e₂ e₃ : Fin 4 → K) (a₀ a₁ a₂ a₃ : K) : Fin 4 → K :=
   a₀ • d + a₁ • e₁ + a₂ • e₂ + a₃ • e₃
 
 theorem linCombF4_def (d e₁ e₂ e₃ : Fin 4 → K) (a₀ a₁ a₂ a₃ : K) :

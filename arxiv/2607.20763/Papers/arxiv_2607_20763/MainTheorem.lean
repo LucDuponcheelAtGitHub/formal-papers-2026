@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep
    Demirkol Ozkaya, Ilker Inam, "On a Diophantine Equation with Jacobsthal and Fibonacci
-   Numbers", arXiv:2607.20763, https://arxiv.org/abs/2607.20763, DOI:
+   Numbers", arXiv:2607.20763v1, https://arxiv.org/abs/2607.20763, DOI:
    https://doi.org/10.15672/hujms.1823402. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.NumberTheory.Height.Rat
 
 This module combines the Dujella–Pethő index reduction (`reduced_m_le_of_le`) and the bounded
 kernel search (`unique_strict_of_le_236`, `isFibProdJacobsthal_iff_of_ordered_le_236`) to prove
-Theorem 2.1 of `arXiv:2607.20763` and the complete positive-integer solution classification of
+Theorem 2.1 of `arXiv:2607.20763v1` and the complete positive-integer solution classification of
 $F_k F_l F_m = J_n$, together with explicit Sections 3–4 errata counterexamples under standard
 Lean axioms.
 
@@ -49,7 +49,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `Hjms-arxiv.tex` (`\label{t:main}`, Section 2):
+- `Hjms-arxiv.tex` (Theorem 2.1, Section 2):
   `main_theorem`, `existsUnique_main_theorem`, `fib_mul_fib_mul_fib_eq_jacobsthal_iff`,
   `isFibProdJacobsthal_5_7_8_12`, `fib_five_mul_fib_seven_mul_fib_eight_eq_jacobsthal_twelve`.
 - `Hjms-arxiv.tex` (Section 2 and Section 4):

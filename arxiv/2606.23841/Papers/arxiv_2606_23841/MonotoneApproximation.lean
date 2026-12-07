@@ -69,21 +69,21 @@ Sections 3 and 3.1 (and Appendix B) of Leiva, Medaglia, and Zuluaga (`arXiv:2606
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 3.1):
-- `\label{sec:fitting}`, `\label{eq:nonlinear}`: `bezierMseFeasibleSet`,
+- Section 3 (`main.tex:210-233`, Eqs. (4a)–(4d)): `bezierMseFeasibleSet`,
   `mem_Icc_and_eq_bezierParamInv_of_mem_bezierMseFeasibleSet`,
   `bezierParamInv_mem_bezierMseFeasibleSet`.
-- `\label{sec:subset}`, `\label{eq:restricted}`: `bezierRestrictedMseFeasibleSet`,
+- Section 3.1 (`main.tex:234-334`, Eqs. (9a)–(9d)): `bezierRestrictedMseFeasibleSet`,
   `bezierRestrictedMseFeasibleSet_subset_bezierMseFeasibleSet`,
   `bezierParamInv_mem_bezierRestrictedMseFeasibleSet`.
-- `\label{eq:bernstein-cp}`: `bernsteinSampleCoords`, `bezierPoly_bernsteinSampleCoords`,
+- Eq. (6) (`main.tex:270-276`): `bernsteinSampleCoords`, `bezierPoly_bernsteinSampleCoords`,
   `bezierCoord_bernsteinSampleCoords`.
-- `\label{theorem}`, `\label{eq:final_bound}`:
+- Theorem 1 (`main.tex:267-285`, Eq. (7) and Eq. (18) at `main.tex:986-988`):
   `sum_eval_bernsteinPolynomial`, `sum_sub_mul_eval_bernsteinPolynomial`,
   `sum_sq_sub_mul_eval_bernsteinPolynomial`, `bezierCurvatureBound`,
   `bernsteinSampleCoords_mem_bezierMonotoneSet`,
   `norm_bezierCurve_bernsteinSampleCoords_sub_le_quadratic`,
   `bernsteinSampleCoords_mem_and_sSup_norm_sub_le`.
-- `\label{corollary}`, `\label{eq:bound_cor}`: `infDerivIcc`, `bezierPdfLipschitzRatio`,
+- Corollary 1 (`main.tex:292-307`, Eq. (8)): `infDerivIcc`, `bezierPdfLipschitzRatio`,
   `abs_bezierMseObj_sub_le`, `abs_bezierMseObj_sub_le_bezierParamInv`,
   `sInf_bezierRestrictedMseFeasibleSet_le_bezierMseObj_add`.
 
@@ -92,7 +92,7 @@ Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 3.1):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 
@@ -105,6 +105,7 @@ section BernsteinSamplingAndMoments
 
 /-- Resampled degree-$n$ control coordinates $x_i = P_x(i / n; \tilde{n}, \tilde{\mathbf{x}})$ for
 $i \in \mathrm{Fin}(n + 1)$, embedded in `EuclideanSpace ℝ (Fin (n + 1))`. -/
+@[expose]
 noncomputable def bernsteinSampleCoords (nTilde n : ℕ) (xTilde : Fin (nTilde + 1) → ℝ) :
     EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 (fun i : Fin (n + 1) ↦ bezierCoord nTilde xTilde ((i : ℝ) / (n : ℝ)))
@@ -218,6 +219,7 @@ private lemma bddBelow_image_Icc {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Icc
   (isCompact_Icc.image_of_continuousOn hg).bddBelow
 
 /-- Supremum norm $\|g\|_\infty = \sup_{t \in [0, 1]} |g(t)|$ on the unit interval `[0, 1]`. -/
+@[expose]
 noncomputable def supNormIcc (g : ℝ → ℝ) : ℝ :=
   sSup ((fun t ↦ |g t|) '' Set.Icc (0 : ℝ) 1)
 
@@ -252,6 +254,7 @@ theorem exists_mem_Icc_abs_eq_supNormIcc {g : ℝ → ℝ} (hg : ContinuousOn g 
     ((supNormIcc_le_iff hg).mpr fun _ hs ↦ hmax hs)⟩
 
 /-- Infimum of the derivative $\inf_{t \in [0, 1]} g'(t)$ on the unit interval `[0, 1]`. -/
+@[expose]
 noncomputable def infDerivIcc (g : ℝ → ℝ) : ℝ :=
   sInf ((deriv g) '' Set.Icc (0 : ℝ) 1)
 
@@ -302,6 +305,7 @@ theorem continuous_iteratedDeriv_two_bezierCoord (n : ℕ) (x : Fin (n + 1) → 
 
 /-- Curvature bound $\kappa = \max(\|P_x''(\cdot; \tilde{n}, \tilde{\mathbf{x}})\|_\infty,
 \|P_z''(\cdot; \tilde{n}, \tilde{\mathbf{z}})\|_\infty)$ on `[0, 1]`. -/
+@[expose]
 noncomputable def bezierCurvatureBound (nTilde : ℕ) (xTilde zTilde : Fin (nTilde + 1) → ℝ) : ℝ :=
   max (supNormIcc (iteratedDeriv 2 (bezierCoord nTilde xTilde)))
     (supNormIcc (iteratedDeriv 2 (bezierCoord nTilde zTilde)))
@@ -321,6 +325,7 @@ theorem bezierCurvatureBound_nonneg (nTilde : ℕ) (xTilde zTilde : Fin (nTilde 
 /-- Parametric PDF Lipschitz ratio
 $\rho = \|P_z'(\cdot; \tilde{n}, \tilde{\mathbf{z}})\|_\infty / \tilde{\delta}$, where
 $\tilde{\delta} = \min_{t \in [0, 1]} P_x'(t; \tilde{n}, \tilde{\mathbf{x}})$. -/
+@[expose]
 noncomputable def bezierPdfLipschitzRatio (nTilde : ℕ)
     (xTilde zTilde : Fin (nTilde + 1) → ℝ) : ℝ :=
   supNormIcc (deriv (bezierCoord nTilde zTilde)) / infDerivIcc (bezierCoord nTilde xTilde)
@@ -546,6 +551,7 @@ section FittingProblemsAndMseBound
 
 /-- Feasible control-point and parameter triples `(p, t)` for the unconstrained degree-$n$ MSE
 fitting problem on sample `X : Fin m → ℝ` and support `[a, b]`. -/
+@[expose]
 def bezierMseFeasibleSet (m n : ℕ) (X : Fin m → ℝ) (a b : ℝ) :
     Set ((EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))) × (Fin m → ℝ)) :=
   {q | q.1 ∈ bezierValidSet n a b ∧
@@ -568,6 +574,7 @@ theorem mem_bezierMseFeasibleSet_iff {m n : ℕ} {X : Fin m → ℝ} {a b : ℝ}
 
 /-- Feasible control-point and parameter triples `(p, t)` for the monotone-restricted degree-$n$
 MSE fitting problem on sample `X : Fin m → ℝ` and support `[a, b]`. -/
+@[expose]
 def bezierRestrictedMseFeasibleSet (m n : ℕ) (X : Fin m → ℝ) (a b : ℝ) :
     Set ((EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))) × (Fin m → ℝ)) :=
   {q | q.1 ∈ bezierMonotoneSet n a b ∧

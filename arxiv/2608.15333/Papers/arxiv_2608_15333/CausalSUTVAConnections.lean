@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,13 +18,13 @@ Formalizes inverse-probability-weighted bases for noiseless potential outcomes (
 naive arm-wise control-variate variance-gap benchmarks (Examples EC.3–EC.4), the Bernoulli IPW
 zero-gap characterization and `n = 3` counterexample, and first-order Taylor equivalence with the
 SUTVA Hajek estimator from Sections EC.1.4–EC.1.5 of Jinglong Zhao, *"Optimal Control Variates for
-Survey Sampling and Causal Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
+Survey Sampling and Causal Inference"* (`arXiv:2608.15333v2`), under standard Lean axioms.
 
 ## Formalization notes
 
-- Example `\label{exa:NaiveBenchmarkOrthonormalBases}` (line 2059) relies on Proposition
-  `\label{prop:OrthonormalOptA}`, and hence requires $\lambda_2(M) > 0$ or $\Sigma \succ 0$.
-- Example `\label{exa:NaiveBenchmarkIPWBases}` (lines 2073–2090) implicitly uses an independent
+- Example EC.3 (`main.tex:2059`) relies on Proposition
+  EC.1 (`main.tex:2010`), and hence requires $\lambda_2(M) > 0$ or $\Sigma \succ 0$.
+- Example EC.4 (`main.tex:2073–2090`) implicitly uses an independent
   Bernoulli design (`bernoulliDesignMeasure π`) and characterizes zero variance gap by constant
   $\pi_i$ or constant $(Y_i(1), Y_i(0))$. For $n \ge 3$, the gap vanishes iff $\pi_i$ is constant
   or $\Theta(1) = \Theta(0) = 0$, which admits nonconstant $\pi_i$ and nonconstant outcomes on
@@ -33,7 +33,7 @@ Survey Sampling and Causal Inference"* (`arXiv:2608.15333v1`), under standard Le
   `Papers/arxiv_2608_15333/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_15333
 
@@ -158,8 +158,9 @@ theorem variance_sutvaCV_sutvaOptGamma_le_sutvaNaiveGamma {P : Measure Ω} [IsPr
     {W : Fin n → Ω → Bool} (hn : 0 < n) (hW : ∀ i, Measurable (W i))
     (hpi : ∀ i, 0 < sutvaPi P W i ∧ sutvaPi P W i < 1) (Y₁ Y₀ a₁ a₀ : Fin n → ℝ) :
     variance (sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaOptGamma P W Y₁ Y₀ a₁ a₀)) P ≤
-      variance (sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaNaiveGamma P W Y₁ Y₀ a₁ a₀)) P :=
-  variance_sutvaCV_sutvaOptGamma_le hn hW hpi Y₁ Y₀ a₁ a₀ (sutvaNaiveGamma P W Y₁ Y₀ a₁ a₀)
+      variance (sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaNaiveGamma P W Y₁ Y₀ a₁ a₀)) P := by
+  exact variance_sutvaCV_sutvaOptGamma_le hn hW hpi Y₁ Y₀ a₁ a₀
+    (sutvaNaiveGamma P W Y₁ Y₀ a₁ a₀)
 
 /-- Orthonormal-basis naive-vs-optimal variance gap LHS in Example EC.3 (`2 ≤ n`). -/
 noncomputable def sutvaOrthonormalNaiveGapLHS (P : Measure Ω) (W : Fin n → Ω → Bool)
@@ -174,7 +175,8 @@ theorem sutvaOrthonormalNaiveGapLHS_def (P : Measure Ω) (W : Fin n → Ω → B
       let a₁ := sutvaOrthonormalBasis₁ P W μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ hn
       let a₀ := sutvaOrthonormalBasis₀ P W μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ hn
       variance (sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaNaiveGamma P W Y₁ Y₀ a₁ a₀)) P -
-        variance (sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaOptGamma P W Y₁ Y₀ a₁ a₀)) P := rfl
+        variance (sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaOptGamma P W Y₁ Y₀ a₁ a₀)) P := by
+  rfl
 
 /-- Orthonormal-basis naive-vs-optimal variance gap RHS in Example EC.3 (`2 ≤ n`). -/
 noncomputable def sutvaOrthonormalNaiveGap (P : Measure Ω) (W : Fin n → Ω → Bool)
@@ -193,7 +195,8 @@ theorem sutvaOrthonormalNaiveGap_def (P : Measure Ω) (W : Fin n → Ω → Bool
         ((dotProduct ((sutvaPi₀ P W)⁻¹.mulVec Y₀)
           ((psdSqrt (sutvaCovMatrix P W)).mulVec (sortedEigenvector M ⟨0, by omega⟩))) ^ 2 +
         (dotProduct ((sutvaPi₁ P W)⁻¹.mulVec Y₁)
-          ((psdSqrt (sutvaCovMatrix P W)).mulVec (sortedEigenvector M ⟨1, by omega⟩))) ^ 2) := rfl
+          ((psdSqrt (sutvaCovMatrix P W)).mulVec (sortedEigenvector M ⟨1, by omega⟩))) ^ 2) := by
+  rfl
 
 private lemma exa_naiveBenchmark_orthonormalBases_core {P : Measure Ω} [IsProbabilityMeasure P]
     {W : Fin n → Ω → Bool} (hn : 2 ≤ n) (hW : ∀ i, Measurable (W i))
@@ -370,15 +373,25 @@ theorem exists_sutvaOrthonormalBasis_posDef_witness :
   have hCov : (sutvaCovMatrix P W).PosDef := by
     rw [hcov_eq]; exact Matrix.PosDef.diagonal fun _ ↦ by norm_num
   have hindY : iIndepFun Y PY := by
-    have hind01 : IndepFun (Y 0) (Y 1) PY :=
-      ((iIndepFun_bernoulliCoord (fun _ : Fin 4 ↦ pHalf)).indepFun_finset {0, 1} {2, 3}
-        (by decide) measurable_bernoulliCoord).comp
-        (Measurable.of_discrete (f := fun v : ∀ _ : ({0, 1} : Finset (Fin 4)), Bool ↦
+    have hind01 : IndepFun (Y 0) (Y 1) PY := by
+      have hY0 : Y 0 = (fun v : ∀ _ : ({0, 1} : Finset (Fin 4)), Bool ↦
           (2 * (if v ⟨0, by decide⟩ then (1 : ℝ) else 0) - 1,
-           2 * (if v ⟨1, by decide⟩ then (1 : ℝ) else 0) - 1)))
-        (Measurable.of_discrete (f := fun v : ∀ _ : ({2, 3} : Finset (Fin 4)), Bool ↦
+           2 * (if v ⟨1, by decide⟩ then (1 : ℝ) else 0) - 1)) ∘
+          fun a (i : ({0, 1} : Finset (Fin 4))) ↦ bernoulliCoord i.1 a := by
+        ext ωY <;>
+          simp only [Function.comp_apply, Y, rad, boolIndicator_apply, bernoulliCoord_apply] <;>
+          rfl
+      have hY1 : Y 1 = (fun v : ∀ _ : ({2, 3} : Finset (Fin 4)), Bool ↦
           (2 * (if v ⟨2, by decide⟩ then (1 : ℝ) else 0) - 1,
-           2 * (if v ⟨3, by decide⟩ then (1 : ℝ) else 0) - 1)))
+           2 * (if v ⟨3, by decide⟩ then (1 : ℝ) else 0) - 1)) ∘
+          fun a (i : ({2, 3} : Finset (Fin 4))) ↦ bernoulliCoord i.1 a := by
+        ext ωY <;>
+          simp only [Function.comp_apply, Y, rad, boolIndicator_apply, bernoulliCoord_apply] <;>
+          rfl
+      rw [hY0, hY1]
+      exact ((iIndepFun_bernoulliCoord (fun _ : Fin 4 ↦ pHalf)).indepFun_finset {0, 1} {2, 3}
+        (by decide) measurable_bernoulliCoord).comp
+        Measurable.of_discrete Measurable.of_discrete
     rw [iIndepFun_iff_measure_inter_preimage_eq_mul]; intro s sets hmeas; fin_cases s
     · simp
     · change PY (⋂ i ∈ ({0} : Finset (Fin 2)), Y i ⁻¹' sets i) =
@@ -423,9 +436,16 @@ theorem exists_sutvaOrthonormalBasis_posDef_witness :
   have hrad_cov01 : covariance (fun ωY ↦ rad ωY 0) (fun ωY ↦ rad ωY 1) PY = 0 := by
     have hind := (iIndepFun_bernoulliCoord (fun _ : Fin 4 ↦ pHalf)).indepFun
       (by decide : (0 : Fin 4) ≠ 1)
-    have hind_rad : IndepFun (fun ωY ↦ rad ωY 0) (fun ωY ↦ rad ωY 1) PY :=
-      hind.comp (Measurable.of_discrete (f := fun b : Bool ↦ 2 * (if b then (1 : ℝ) else 0) - 1))
-        (Measurable.of_discrete (f := fun b : Bool ↦ 2 * (if b then (1 : ℝ) else 0) - 1))
+    have hind_rad : IndepFun (fun ωY ↦ rad ωY 0) (fun ωY ↦ rad ωY 1) PY := by
+      rw [show (fun ωY ↦ rad ωY 0) =
+            (fun b : Bool ↦ 2 * (if b then (1 : ℝ) else 0) - 1) ∘ bernoulliCoord 0 from
+          funext fun ωY ↦ by
+            simp only [Function.comp_apply, rad, boolIndicator_apply, bernoulliCoord_apply],
+        show (fun ωY ↦ rad ωY 1) =
+            (fun b : Bool ↦ 2 * (if b then (1 : ℝ) else 0) - 1) ∘ bernoulliCoord 1 from
+          funext fun ωY ↦ by
+            simp only [Function.comp_apply, rad, boolIndicator_apply, bernoulliCoord_apply]]
+      exact hind.comp Measurable.of_discrete Measurable.of_discrete
     exact hind_rad.covariance_eq_zero
       (MemLp.of_bound Measurable.of_discrete.aestronglyMeasurable 1
         (Eventually.of_forall fun ωY ↦ by
@@ -444,6 +464,7 @@ theorem exists_sutvaOrthonormalBasis_posDef_witness :
       change |rad ωY 1| ≤ 1; dsimp only [rad]; rw [boolIndicator_apply, bernoulliCoord_apply]
       cases ωY 1 <;> norm_num)
   have hmom : sutvaOutcomeMoments PY (by decide) Y = (0, 0, 1, 1, 0) := by
+    rw [sutvaOutcomeMoments_def]
     change (∫ ωY, rad ωY 0 ∂PY, ∫ ωY, rad ωY 1 ∂PY,
       variance (fun ωY ↦ rad ωY 0) PY, variance (fun ωY ↦ rad ωY 1) PY,
       covariance (fun ωY ↦ rad ωY 0) (fun ωY ↦ rad ωY 1) PY) = (0, 0, 1, 1, 0)
@@ -455,7 +476,7 @@ theorem exists_sutvaOrthonormalBasis_posDef_witness :
         Matrix.PosSemidef.diagonal fun _ ↦ by norm_num
       have h2 : (Matrix.diagonal (fun _ : Fin 2 ↦ (1 / 2 : ℝ))).PosSemidef :=
         Matrix.PosSemidef.diagonal fun _ ↦ by norm_num
-      rw [hcov_eq]; refine ((h1.eq_covSqrt_iff h2).mpr ?_).symm
+      rw [hcov_eq, psdSqrt_def]; refine ((h1.eq_covSqrt_iff h2).mpr ?_).symm
       rw [Matrix.diagonal_mul_diagonal]; ext i j; by_cases hij : i = j <;> simp [hij]; norm_num
     have hp1 : (sutvaPi₁ P W)⁻¹ = Matrix.diagonal (fun _ : Fin 2 ↦ (2 : ℝ)) := by
       rw [inv_sutvaPi₁ fun i ↦ (hpi i).1]; ext i j
@@ -726,7 +747,8 @@ theorem sutvaIPWNaiveGap_def {n : ℕ} (π : Fin n → unitInterval) (Y₁ Y₀ 
       variance (sutvaCV P bernoulliCoord Y₁ Y₀ a₁ a₀
           (sutvaNaiveGamma P bernoulliCoord Y₁ Y₀ a₁ a₀)) P -
         variance (sutvaCV P bernoulliCoord Y₁ Y₀ a₁ a₀
-          (sutvaOptGamma P bernoulliCoord Y₁ Y₀ a₁ a₀)) P := rfl
+          (sutvaOptGamma P bernoulliCoord Y₁ Y₀ a₁ a₀)) P := by
+  rfl
 
 /-- Example EC.4 (nonconstant propensities): when `∃ i j, π i ≠ π j`, the IPW Gram determinant is
 strictly positive and the naive-vs-optimal variance gap satisfies the exact closed-form identity. -/
@@ -874,9 +896,11 @@ theorem exa_naiveBenchmark_ipwBases_of_const_pi (hn : 0 < n) (π : Fin n → uni
     have hX : ∀ r : Fin 2, MemLp (if r = 0 then sutvaBasisCV₁ bernoulliCoord a₁
         else sutvaBasisCV₀ bernoulliCoord a₀) 2 P := fun r ↦ by
       fin_cases r
-      · exact (memLp_finsetSum Finset.univ fun i _ ↦
+      · rw [sutvaBasisCV₁_def]
+        exact (memLp_finsetSum Finset.univ fun i _ ↦
           (memLp_two_boolIndicator measurable_bernoulliCoord i).const_mul _).const_mul _
-      · exact (memLp_finsetSum Finset.univ fun i _ ↦
+      · rw [sutvaBasisCV₀_def]
+        exact (memLp_finsetSum Finset.univ fun i _ ↦
           (memLp_two_boolNegIndicator measurable_bernoulliCoord i).const_mul _).const_mul _
     have hθ : MemLp (sutvaHT P bernoulliCoord Y₁ Y₀) 2 P := by
       simp_rw [sutvaHT_def, sutvaHT₁_eq, sutvaHT₀_eq, ← div_mul_eq_mul_div]

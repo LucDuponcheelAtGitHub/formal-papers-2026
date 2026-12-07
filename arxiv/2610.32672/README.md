@@ -1,13 +1,15 @@
-# The Hardy--Littlewood Asymptotic for Prime Pairs of Fixed Even Difference from a Uniform Zeta-Ratios Conjecture (`arXiv:2610.32672`)
+# The Hardy--Littlewood Asymptotic for Prime Pairs of Fixed Even Difference from a Uniform Zeta-Ratios Conjecture (`arXiv:2610.32672v2`)
 
-Lean 4 formalization of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 
 ## Source & Attribution
 
 - **Title**: *The Hardy-Littlewood asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture*
 - **Author(s)**: SeungJu Lee
 - **Copyright**: Copyright © 2026 SeungJu Lee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.32672 (`arXiv:2610.32672`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2610.32672v2 (`arXiv:2610.32672v2`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -77,7 +79,7 @@ All paper declarations live in `namespace Papers.arxiv_2610_32672` under `Papers
 
 ## Formalization Notes
 
-- **Convergence threshold in `Lemma 4.1`, `(4.8)` (`norm_zeroResidueZ_le`)**: The source paper states `(4.8)` for every fixed `M > 0`, whereas the real-valued infinite sum over crossed zeros `∑_{β > σ_0} x^{β - 1/2} (1 + |t - γ|)^{-M}` can diverge for `0 < M ≤ 1`. Lean formalizes `norm_zeroResidueZ_le` over the sharp real convergence range `1 < M` (all downstream applications take `M = 8`).
+- **Convergence threshold in `Lemma 4.1`, `(4.7)` (`norm_zeroResidueZ_le`)**: The source paper states `(4.7)` for every fixed `M > 0`, whereas the real-valued infinite sum over crossed zeros `∑_{β > σ_0} x^{β - 1/2} (1 + |t - γ|)^{-M}` can diverge for `0 < M ≤ 1`. Lean formalizes `norm_zeroResidueZ_le` over the sharp real convergence range `1 < M` (all downstream applications take `M = 8`).
 
 ## Conditional Hypotheses
 

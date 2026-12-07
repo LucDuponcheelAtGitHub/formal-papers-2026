@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank, Paata Ivanisvili, "A
-   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 # Residual Estimate for $e_0$ and Sharp Operator Norm Bound $\|T_{\mathrm{even}}\| \le 0.64$
 
 This module completes Section 3 (`\label{sec:normbound}`) of Rupert L. Frank and Paata Ivanisvili,
-*A counterexample to the Kato conjecture for positive commutators* (`arXiv:2608.07805v4`):
+*A counterexample to the Kato conjecture for positive commutators* (`arXiv:2608.07805v1`):
 
 1. Exact evaluation of the cosine-hyperbolic moments
    $\int_I e_n(\theta) \cos\theta \cosh(r\theta)\,d\theta = (-1)^n \sqrt{2/\pi}\,
@@ -56,7 +56,7 @@ This module completes Section 3 (`\label{sec:normbound}`) of Rupert L. Frank and
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`):
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`):
 * Section 1 (`\label{prop:normbound}`): `norm_katoTeven_le`.
 * Section 3.2 (`\label{lem:e0-residual}`, `\label{eq:rho-explicit-bound}`, `\label{eq:e0-residual}`,
   `\label{eq:An-formula}`, `\label{eq:dn-def}`, `\label{eq:T-matrix-e0}`,

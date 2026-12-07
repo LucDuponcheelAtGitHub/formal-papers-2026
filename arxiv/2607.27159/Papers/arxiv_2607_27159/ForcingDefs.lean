@@ -73,13 +73,15 @@ def finsetOfPalette (k : ℕ) (bs : List Bool) : Finset (Fin k) :=
 /-- Length of `profileCountsList p` is `k`. -/
 @[simp] theorem length_profileCountsList {k n : ℕ} (p : Profile k n) :
     (profileCountsList p).length = k := by
+  rcases p with ⟨counts, _⟩
   simp [profileCountsList]
 
 /-- Entry access for `profileCountsList p`. -/
 theorem getD_profileCountsList {k n : ℕ} (p : Profile k n) (i : Fin k) :
     (profileCountsList p).getD i.val 0 = p.counts i := by
-  rw [profileCountsList, List.getD_eq_getElem _ 0 (by simp [i.isLt]), List.getElem_map,
-    List.getElem_range]
+  rcases p with ⟨counts, _⟩
+  rw [profileCountsList, List.getD_eq_getElem _ 0 (by simp [i.isLt]),
+    List.getElem_map, List.getElem_range]
   simp [i.isLt]
 
 /-- Length of `paletteBits k R` is `k`. -/

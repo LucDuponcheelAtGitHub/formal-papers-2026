@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 Joint measurability of state/gradient data along `(u_star, x_star)`, truncated Carath'eodory
 needle systems, and uniform `L^∞` and `W^{1,1}` state perturbation bounds for Theorem 3.1
-(`main.tex:507-549`), proved under standard Lean axioms.
+(`arXiv:2603.13587v1`, `main.tex:507-549`), proved under standard Lean axioms.
 
 ## Main declarations
 

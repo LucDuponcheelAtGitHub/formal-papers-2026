@@ -866,7 +866,7 @@ theorem exists_blowUp_lambdaN_damped {N : ℕ} (hN : 0 < N)
       exact abs_le.mpr ⟨by linarith, by linarith⟩
     set C_b : ℝ := Mneg + γ * M_b
     refine ⟨r, hr, (closedBall_subset_closedBall (by linarith)).trans hcb4,
-      supersolLipConst p C_b (3 * r / 2) M_b, supersolLipConst_pos p C_b (3 * r / 2) M_b,
+      supersolLipConst p C_b (3 * r / 2) M_b, supersolLipConst_pos p C_b (by positivity) M_b,
       fun n x hx y hy ↦ ?_⟩
     have hsup_b : Viscosity.IsSupersolutionOn (ball x₀ (4 * r))
         (eigOp iN p 0 (fun _ ↦ -C_b)) (u n) := fun z hz φ hφ ht ↦ by

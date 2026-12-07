@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2601_00621.PlanarSpanning
 # Extremal $C_\ell$-Free Planar Graphs (Theorem 1.4)
 
 This module completes the formalization of Theorem 1.4 (`\label{cycle-planar}`) of Wenqian Zhang's
-*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v1`) under
+*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v3`) under
 standard Lean axioms:
 
 - `Papers.«arxiv-2601.00621».exists_mem_spex_cycleFreePlanarFamily`: for `2 ≤ |V|` and `5 ≤ ℓ`,
@@ -55,7 +55,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Section 1 (lines 138–144) and Section 4 (lines 627–672, `\label{cycle-planar}`) of
-`Lemmas_on_spectral_radius.tex` (`arXiv:2601.00621v1`).
+`Lemmas_on_spectral_radius.tex` (`arXiv:2601.00621v3`).
 
 ## Formalization notes
 

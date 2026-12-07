@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.30039v2`: *The Grothendieck Constant is Strictly Larger than Davie–Reeds' Bound*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Chris Jones, Giulio Malavolta
 * **Preprint**: `arXiv:2603.30039v2` (<https://arxiv.org/abs/2603.30039>, submitted 2026-10-06, updated 2026-10-07)
 * **Lean Namespace**: `Papers.arxiv_2603_30039`

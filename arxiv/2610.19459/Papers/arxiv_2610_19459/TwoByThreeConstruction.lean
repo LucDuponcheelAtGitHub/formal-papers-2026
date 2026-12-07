@@ -35,7 +35,7 @@ Smarandache, and Mitchell, *Quantum LDPC Codes from Polynomial Minors* (`arXiv:2
    w_a w_b + w_a w_c + w_b w_c` (Section III-A).
 4. Exact CSS code dimension `K = \deg g + \deg h + \deg g_1` and its odd-`N` simplification `K =
 \deg g + 2 \deg g_1 = 3 \deg g + 2 \deg f`
-   (`\label{eq:factorK}`, Section III-B).
+   (Eq. (13), Section III-B).
 
 ## Main declarations
 
@@ -60,16 +60,16 @@ Smarandache, and Mitchell, *Quantum LDPC Codes from Polynomial Minors* (`arXiv:2
 ## Source correspondence
 
 * `Minors-Code-latest.tex` (`arXiv:2610.19459v1`), Section III:
-  `\label{eq:generalC2}`,
+  Eq. (9),
   Section III-A, Section III-B,
-  `\label{eq:introdim}`.
+  Eq. (1).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Matrix Finset
 open scoped BigOperators
@@ -80,7 +80,7 @@ namespace Papers.arxiv_2610_19459
 
 /-- The general `2 × 3` X-check polynomial matrix over `R_N` with rows `[aᵀ, bᵀ, cᵀ]` and
 `[dᵀ, eᵀ, fᵀ]`. -/
-noncomputable def twoByThreeCheckX {N : ℕ}
+@[expose] noncomputable def twoByThreeCheckX {N : ℕ}
     (a b c d e f : PolyQuotRing N) : Matrix (Fin 2) (Fin 3) (PolyQuotRing N) :=
   Matrix.of fun i j ↦
     if i = 0 then
@@ -101,7 +101,7 @@ theorem twoByThreeCheckX_apply {N : ℕ} (a b c d e f : PolyQuotRing N)
 
 /-- The `1 × 3` Z-check polynomial matrix `[b f + c e, a f + c d, a e + b d]` over `R_N` formed
 from the `2 × 2` minors of `twoByThreeCheckX`. -/
-noncomputable def twoByThreeCheckZ {N : ℕ}
+@[expose] noncomputable def twoByThreeCheckZ {N : ℕ}
     (a b c d e f : PolyQuotRing N) : Matrix (Fin 1) (Fin 3) (PolyQuotRing N) :=
   Matrix.of fun _ j ↦
     if j = 0 then b * f + c * e
@@ -279,7 +279,7 @@ theorem twoByThreeCheck_cyclicCode_orthogonal {N : ℕ} [NeZero N] {g : (ZMod 2)
 /-- The shifted `2 × 3` X-check polynomial matrix over `R_N` obtained by specializing
 `d = x^t c`, `e = a`, `f = b`, with rows `[aᵀ, bᵀ, cᵀ]` and
 `[(x^t c)ᵀ, aᵀ, bᵀ]`. -/
-noncomputable def shiftedTwoByThreeCheckX (N : ℕ) (t : ℕ)
+@[expose] noncomputable def shiftedTwoByThreeCheckX (N : ℕ) (t : ℕ)
     (a b c : PolyQuotRing N) : Matrix (Fin 2) (Fin 3) (PolyQuotRing N) :=
   twoByThreeCheckX a b c (polyQuotMk N (X ^ t) * c) a b
 
@@ -324,7 +324,7 @@ theorem shiftedTwoByThreeCheckX_apply_one_zero_sub_one (N : ℕ) [NeZero N]
 
 /-- The shifted `1 × 3` Z-check polynomial matrix `[b² + a c, a b + x^t c², a² + x^t b c]`
 over `R_N`. -/
-noncomputable def shiftedTwoByThreeCheckZ (N : ℕ) (t : ℕ)
+@[expose] noncomputable def shiftedTwoByThreeCheckZ (N : ℕ) (t : ℕ)
     (a b c : PolyQuotRing N) : Matrix (Fin 1) (Fin 3) (PolyQuotRing N) :=
   Matrix.of fun _ j ↦
     if j = 0 then b ^ 2 + a * c

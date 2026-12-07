@@ -1,5 +1,7 @@
 # Structure Preserving Approximation of Semiconcave Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Karl Kunisch and Donato Vásquez-Varas, *Structure Preserving Approximation of Semiconcave Functions* (`arXiv:2602.07770v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms. Every compiled definition and mathematical claim in Sections 2–5 (`main.tex`, `v2`) is formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers inside `namespace Papers.arxiv_2602_07770`, including compiling counterexamples and sharp repairs for minor literal source discrepancies documented in `## Formalization Notes`.
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Optimizing Proof-Search via Linearization for Gödel-Löb Logic with Tree-Hypersequents (`arXiv:2606.03484`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tim S. Lyon and Omar Y. A. A. Taher's paper introducing a linearized,
 $\mathsf{PSPACE}$-optimal depth-first proof-search procedure for Gödel–Löb provability logic
 $\mathsf{GL}$ in the labeled tree-sequent calculus $\mathsf{CSGL}$, complete with proof and
@@ -10,7 +12,7 @@ counter-model extraction and linear nested sequent calculus correspondence.
 - **Title**: *Optimizing Proof-Search via Linearization for Gödel-Löb Logic with Tree-Hypersequents*
 - **Author(s)**: Tim S. Lyon, Omar Y. A. A. Taher
 - **Copyright**: Copyright © 2026 Tim S. Lyon, Omar Y. A. A. Taher (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.03484 (`arXiv:2606.03484`); DOI: https://doi.org/10.4204/EPTCS.454.11; EPTCS 454, 2026, pp. 148–164
+- **Source**: https://arxiv.org/abs/2606.03484 (`arXiv:2606.03484v3`); DOI: https://doi.org/10.4204/EPTCS.454.11; EPTCS 454, 2026, pp. 148–164
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

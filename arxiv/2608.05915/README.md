@@ -1,5 +1,7 @@
 # Sharp Hankel and Hermitian--Toeplitz Determinants Involving Logarithmic and Inverse Logarithmic Coefficients for the Class $\mathcal{S}_{car}^*$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors:** Nabadwip Sarkar, Pradip Das
 - **Source:** `arXiv:2608.05915` (`https://arxiv.org/abs/2608.05915`), submitted 2026-08-06 (`NS_PD.tex`)
 - **Lean root module:** `Papers.arxiv_2608_05915` (`Papers/arxiv_2608_05915.lean`)
@@ -102,7 +104,7 @@ Coefficients for the class $\mathcal{S}_{car}^*$* (`arXiv:2608.05915`).
 - **Title**: *Sharp Hankel and Hermitian--Toeplitz Determinants Involving Logarithmic and Inverse Logarithmic Coefficients for the class \(\mathcal{S}_{car}^*\)*
 - **Author(s)**: Nabadwip Sarkar, Pradip Das
 - **Copyright**: Copyright © 2026 Nabadwip Sarkar, Pradip Das (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.05915 (`arXiv:2608.05915`); arXiv math.CV (2026)
+- **Source**: https://arxiv.org/abs/2608.05915 (`arXiv:2608.05915v1`); arXiv math.CV (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`NS_PD.tex`), translating the definitions, lemmas, theorems, and proofs into machine-checked Lean 4 and documenting the arithmetic and witness discrepancies in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.

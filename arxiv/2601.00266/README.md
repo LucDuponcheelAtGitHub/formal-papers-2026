@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2601.00266v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Wai-Keong Mok, Tobias Haug, Wen Wei Ho, and John Preskill,
 *"Nature is stingy: Universality of Scrooge ensembles in quantum many-body systems"*,
 `arXiv:2601.00266v3` (`main_v8.tex`, updated `2026-10-07`; Phys. Rev. X 16, 041003 (2026),

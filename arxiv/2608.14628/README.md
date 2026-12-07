@@ -1,5 +1,7 @@
 # A Formal Framework for Higher-Order Spin Models via Hypergraphs, Polymatroids, and the Tutte Polynomial
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Khallil Berrekkal, Joanna A. Ellis-Monaghan, Merijn Moody, and Clélia de Mulatier,

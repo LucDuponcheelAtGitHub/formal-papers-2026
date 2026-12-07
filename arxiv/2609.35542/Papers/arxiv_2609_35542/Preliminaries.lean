@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Damele, "Classification of finite
-   left-simple skew braces", arXiv:2609.35542, https://arxiv.org/abs/2609.35542. Public domain
+   left-simple skew braces", arXiv:2609.35542v1, https://arxiv.org/abs/2609.35542v1. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,8 +19,9 @@ import Mathlib.NumberTheory.Padics.PadicVal.Basic
 /-!
 # Preliminaries for the Classification of Finite Left-Simple Skew Braces
 
-This module formalizes the foundational definitions from Section 1 and all preliminary lemmas from
-Section 2 of Marco Damele, *Classification of finite left-simple skew braces* (`arXiv:2609.35542`).
+This module formalizes the foundational definitions from Section 1 and all preliminary lemmas
+from Section 2 of Marco Damele, *Classification of finite left-simple skew braces*
+(`arXiv:2609.35542v1`).
 
 In Damele's notation, a skew brace is written multiplicatively as $(A, \cdot, \circ)$ with additive
 group $(A, \cdot)$ and circle group $(A, \circ)$ satisfying
@@ -98,22 +99,22 @@ Groups pillars `Group.three_mul_card_outAut_le_two_mul_minimalProperIndex` and
   `lambda_range_sup_addConj_range_eq_rho_range_sup_addConj_range`,
   `lambda_range_mul_addConj_range_eq_rho_range_mul_addConj_range`,
   `tsangFirstLeftIdeal`, `tsangSecondLeftIdeal`.
-- Lemma 2.1 (`\label{lem:TsangSetup}`, `mainA.tex`, lines 122–195):
+- Lemma 2.1 (`mainA.tex`, lines 122–195):
   `lambdaMulAutHom_range_inf_innerAut_eq_bot`, `rhoMulAutHom_injective_and_card_eq`,
   `lambdaMulAutHom_range_sup_innerAut_eq_rhoMulAutHom_range_sup_innerAut`,
   `lambdaMulAutHom_range_mul_innerAut_eq_rhoMulAutHom_range_mul_innerAut`,
   `map_coordPermHom_lambdaMulAutHom_eq_and_isPretransitive`, `tsang_setup`.
-- Lemma 2.2 (`\label{lem:out-bounds}`, `mainA.tex`, lines 204–210):
+- Lemma 2.2 (`mainA.tex`, lines 204–210):
   `outAut_card_lt_minimalProperIndex_and_cubed_lt_card`,
   `not_two_mul_minimalProperIndex_gt_three_mul_card_outAut_alternating_six`.
-- Lemma 2.3 (`\label{lem:Scott}`, `mainA.tex`, lines 218–227):
+- Lemma 2.3 (`mainA.tex`, lines 218–227):
   `IsFullDiagonalOn`, `scott_subdirect_diagonal_decomposition`.
-- Lemma 2.4 (`\label{lem:vp-bound}`, `mainA.tex`, lines 236–264):
+- Lemma 2.4 (`mainA.tex`, lines 236–264):
   `padicValNat_factorial_lt_div`, `padicValNat_factorial_lt`.
 
 ## Formalization notes
 
-- Lemma 2.2 (`\label{lem:out-bounds}`, `mainA.tex`, line 209): The statement of Lemma 2.2
+- Lemma 2.2 (`mainA.tex`, line 209): The statement of Lemma 2.2
   ($|\mathrm{Out}(S)| < m(S)$ and $|\mathrm{Out}(S)|^3 < |S|$) holds as stated for every finite
   non-abelian simple group $S$. In the proof on line 209, the intermediate inequality from Holt and
   Tracey (2026, Lemma 8) is quoted with a strict inequality $2 P(S) > 3 |\mathrm{Out}(S)|$, whereas
@@ -125,7 +126,7 @@ Groups pillars `Group.three_mul_card_outAut_le_two_mul_minimalProperIndex` and
   the strict inequality $|\mathrm{Out}(S)| < m(S)$ of Lemma 2.2 without change.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -139,6 +140,7 @@ section BasicDefinitions
 
 /-- A skew left brace $A$ is **left-simple** if it is nontrivial and its only left ideals are
 $\bot$ and $\top$. -/
+@[expose]
 def IsLeftSimple (A : Type*) [SkewLeftBrace A] : Prop :=
   Nontrivial A ∧ ∀ I : SkewLeftBrace.Subbrace A, I.IsLeftIdeal → I = ⊥ ∨ I = ⊤
 
@@ -222,6 +224,7 @@ theorem isCharacteristicallySimple_multiplicative_of_isLeftSimple {A : Type*} [S
     exact AddSubgroup.toSubgroup.symm.injective (hLtop.trans (map_top _).symm)
 
 /-- A skew left brace $A$ is **almost trivial** if $a \cdot b = b + a$ for all $a, b \in A$. -/
+@[expose]
 def IsAlmostTrivial (A : Type*) [SkewLeftBrace A] : Prop := ∀ a b : A, a * b = b + a
 
 /-- Definitional unfolding of `IsAlmostTrivial`. -/
@@ -278,6 +281,7 @@ theorem ext {x y : AlmostTrivialSkewLeftBrace G} (h : x.toMul = y.toMul) : x = y
 
 variable (G) in
 /-- Underlying bijection between `AlmostTrivialSkewLeftBrace G` and $G$. -/
+@[expose]
 def equiv : AlmostTrivialSkewLeftBrace G ≃ G := ⟨toMul, ofMul, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 variable (G) in
@@ -362,6 +366,7 @@ scoped instance instFinite [Finite G] : Finite (AlmostTrivialSkewLeftBrace G) :=
 variable (G) in
 /-- Canonical group isomorphism identifying the additive group
 `Multiplicative (AlmostTrivialSkewLeftBrace G)` with $G$. -/
+@[expose]
 def toAddGroupMulEquiv [Group G] : Multiplicative (AlmostTrivialSkewLeftBrace G) ≃* G where
   toFun x := x.toAdd.toMul
   invFun g := Multiplicative.ofAdd (ofMul g)
@@ -380,6 +385,7 @@ theorem toAddGroupMulEquiv_symm_apply [Group G] (g : G) :
 variable (G) in
 /-- Canonical group isomorphism identifying the circle group `AlmostTrivialSkewLeftBrace G` with
 $G$ via inversion $x \mapsto x.toMul^{-1}$. -/
+@[expose]
 def toMulGroupMulEquiv [Group G] : AlmostTrivialSkewLeftBrace G ≃* G where
   toFun x := x.toMul⁻¹
   invFun g := ofMul g⁻¹
@@ -397,6 +403,7 @@ theorem toMulGroupMulEquiv_symm_apply [Group G] (g : G) :
 
 /-- Functorial skew left brace isomorphism induced on `AlmostTrivialSkewLeftBrace` by a group
 isomorphism $G_1 \simeq^* G_2$. -/
+@[expose]
 def congr {G₁ G₂ : Type*} [Group G₁] [Group G₂] (e : G₁ ≃* G₂) :
     SkewLeftBraceEquiv (AlmostTrivialSkewLeftBrace G₁) (AlmostTrivialSkewLeftBrace G₂) where
   toFun x := ofMul (e x.toMul)
@@ -475,6 +482,7 @@ open scoped AlmostTrivialSkewLeftBrace
 /-- Any almost trivial skew left brace $A$ is canonically isomorphic to
 `AlmostTrivialSkewLeftBrace (Multiplicative A)` via $a \mapsto \mathrm{ofMul}(\mathrm{ofAdd}(a))$.
 -/
+@[expose]
 def equivAlmostTrivialAddOfIsAlmostTrivial {A : Type*} [SkewLeftBrace A] (h : IsAlmostTrivial A) :
     SkewLeftBraceEquiv A (AlmostTrivialSkewLeftBrace (Multiplicative A)) where
   toFun a := AlmostTrivialSkewLeftBrace.ofMul (Multiplicative.ofAdd a)
@@ -493,6 +501,7 @@ theorem equivAlmostTrivialAddOfIsAlmostTrivial_apply {A : Type*} [SkewLeftBrace 
 /-- Any almost trivial skew left brace $A$ is canonically isomorphic to
 `AlmostTrivialSkewLeftBrace A` (built on the circle group $(A, \cdot)$) via
 $a \mapsto \mathrm{ofMul}(a^{-1})$. -/
+@[expose]
 def equivAlmostTrivialMulOfIsAlmostTrivial {A : Type*} [SkewLeftBrace A] (h : IsAlmostTrivial A) :
     SkewLeftBraceEquiv A (AlmostTrivialSkewLeftBrace A) where
   toFun a := AlmostTrivialSkewLeftBrace.ofMul a⁻¹
@@ -544,6 +553,7 @@ end BasicDefinitions
 section CanonicalActionsAndLeftIdeals
 
 /-- Additive conjugation automorphism $x \mapsto a + x - a$ of $(A, +)$. -/
+@[expose]
 def addConjAddAut {A : Type*} [AddGroup A] (a : A) : AddAut A where
   toFun x := a + x - a
   invFun x := -a + x + a
@@ -558,6 +568,7 @@ def addConjAddAut {A : Type*} [AddGroup A] (a : A) : AddAut A where
 
 /-- Group homomorphism `Multiplicative A →* Multiplicative (AddAut A)` sending $a$ to additive
 conjugation $x \mapsto a + x - a$. -/
+@[expose]
 def addConj {A : Type*} [AddGroup A] : Multiplicative A →* Multiplicative (AddAut A) where
   toFun g := Multiplicative.ofAdd (addConjAddAut g.toAdd)
   map_one' := by apply Multiplicative.toAdd.injective; ext x; simp [toAdd_one]
@@ -588,6 +599,7 @@ scoped instance instNormalRangeAddConj {A : Type*} [AddGroup A] :
 
 /-- For an element $a$ of a skew left brace $A$, `rhoAddAut a` is the additive automorphism
 $x \mapsto a \cdot x - a$ of $(A, +)$ with inverse $x \mapsto a^{-1} \cdot x - a^{-1}$. -/
+@[expose]
 def rhoAddAut {A : Type*} [SkewLeftBrace A] (a : A) : AddAut A where
   toFun x := a * x - a
   invFun x := a⁻¹ * x - a⁻¹
@@ -608,6 +620,7 @@ def rhoAddAut {A : Type*} [SkewLeftBrace A] (a : A) : AddAut A where
 
 /-- Canonical right-translation action homomorphism $\rho : (A, \cdot) \to \mathrm{Aut}(A, +)$
 sending $a \in A$ to $x \mapsto a \cdot x - a$. -/
+@[expose]
 def rho {A : Type*} [SkewLeftBrace A] : A →* Multiplicative (AddAut A) where
   toFun a := Multiplicative.ofAdd (rhoAddAut a)
   map_one' := by
@@ -677,6 +690,7 @@ private lemma lambdaFun_mem_preimage_addConj_lambda_range {A : Type*} [SkewLeftB
 
 /-- Tsang's first canonical left ideal $J_1 = \mathrm{conj}^{-1}(\mathrm{Im}(\lambda))$ of a skew
 left brace $A$. -/
+@[expose]
 def tsangFirstLeftIdeal (A : Type*) [SkewLeftBrace A] : SkewLeftBrace.Subbrace A :=
   SkewLeftBrace.Subbrace.ofLambdaInvariant
     (AddSubgroup.toSubgroup.symm ((SkewLeftBrace.lambda (A := A)).range.comap addConj))
@@ -727,6 +741,7 @@ private lemma rho_lambdaFun_eq_one_of_rho_eq_one {A : Type*} [SkewLeftBrace A] (
   rw [hlam_eq, map_inv, hg, inv_one]
 
 /-- Tsang's second canonical left ideal $J_2 = \ker(\rho)$ of a skew left brace $A$. -/
+@[expose]
 def tsangSecondLeftIdeal (A : Type*) [SkewLeftBrace A] : SkewLeftBrace.Subbrace A where
   carrier := {x : A | rho x = 1}
   zero_mem' := by change rho (0 : A) = 1; rw [← SkewLeftBrace.one_eq_zero, map_one]
@@ -783,6 +798,7 @@ variable {A G : Type*} [SkewLeftBrace A] [Group G]
 
 /-- Automorphism group isomorphism `Multiplicative (AddAut A) ≃* MulAut G` induced by a group
 isomorphism `e : Multiplicative A ≃* G`. -/
+@[expose]
 def autMulEquiv (e : Multiplicative A ≃* G) : Multiplicative (AddAut A) ≃* MulAut G where
   toFun φ :=
     { toFun := fun g ↦ e (Multiplicative.ofAdd (φ.toAdd (e.symm g).toAdd))
@@ -824,6 +840,7 @@ theorem map_autMulEquiv_addConj_range (e : Multiplicative A ≃* G) :
     by rintro ⟨g, rfl⟩; exact ⟨addConj (e.symm g), ⟨e.symm g, rfl⟩, by simp⟩⟩
 
 /-- Transported $\lambda$-homomorphism $A \to \mathrm{Aut}(G)$ along `e : Multiplicative A ≃* G`. -/
+@[expose]
 def lambdaMulAutHom (e : Multiplicative A ≃* G) : A →* MulAut G :=
   (autMulEquiv e).toMonoidHom.comp SkewLeftBrace.lambda
 
@@ -838,6 +855,7 @@ theorem lambdaMulAutHom_apply_ofAdd (e : Multiplicative A ≃* G) (a x : A) :
       e (Multiplicative.ofAdd (SkewLeftBrace.lambdaFun a x)) := by simp
 
 /-- Transported $\rho$-homomorphism $A \to \mathrm{Aut}(G)$ along `e : Multiplicative A ≃* G`. -/
+@[expose]
 def rhoMulAutHom (e : Multiplicative A ≃* G) : A →* MulAut G :=
   (autMulEquiv e).toMonoidHom.comp rho
 
@@ -1165,6 +1183,7 @@ section ScottSubdirectDecomposition
 /-- A subgroup $D \le \prod_{i : \mathrm{Fin}\, n} S$ is a **full diagonal subgroup** supported on
 $\Omega \subseteq \mathrm{Fin}\, n$ if every element of $D$ is trivial outside $\Omega$ and, for
 every $i \in \Omega$, evaluation at coordinate $i$ is a bijection $D \to S$. -/
+@[expose]
 def IsFullDiagonalOn {S : Type*} [Group S] {n : ℕ} (Ω : Finset (Fin n))
     (D : Subgroup (Fin n → S)) : Prop :=
   (∀ d ∈ D, ∀ i : Fin n, i ∉ Ω → d i = 1) ∧ ∀ i ∈ Ω, Function.Bijective (fun d : D ↦ d.1 i)
@@ -1185,6 +1204,7 @@ theorem isFullDiagonalOn_iff {S : Type*} [Group S] {n : ℕ} {Ω : Finset (Fin n
 
 /-- Group isomorphism $D \simeq^* S$ induced by coordinate evaluation at $i \in \Omega$ on a full
 diagonal subgroup $D$. -/
+@[expose]
 noncomputable def IsFullDiagonalOn.evalMulEquiv {S : Type*} [Group S] {n : ℕ}
     {Ω : Finset (Fin n)} {D : Subgroup (Fin n → S)} (hD : IsFullDiagonalOn Ω D) {i : Fin n}
     (hi : i ∈ Ω) : D ≃* S :=
@@ -1197,6 +1217,7 @@ theorem IsFullDiagonalOn.evalMulEquiv_apply {S : Type*} [Group S] {n : ℕ}
 
 /-- The **coordinate support** of a subgroup $K \le \prod_{i : \mathrm{Fin}\, n} S$ is the set of
 indices $i$ at which some element of $K$ has non-identity $i$-th coordinate. -/
+@[expose]
 def coordSupport {S : Type*} [Group S] {n : ℕ} (K : Subgroup (Fin n → S)) : Set (Fin n) :=
   {i : Fin n | ∃ x ∈ K, x i ≠ 1}
 
@@ -1339,11 +1360,6 @@ theorem scott_subdirect_diagonal_decomposition {S : Type*} [Group S] [Group.IsNo
         (eQ.symm (Quotient.mk s i))) = u
       rw [hij, Pi.mulSingle_eq_same, MulEquiv.apply_symm_apply]
   · rintro _ ⟨y, _, rfl⟩; exact y.2
-
-/-- Cardinality of a group isomorphic to `Fin r → S` for finite $S$. -/
-theorem natCard_of_mulEquiv_finPi {S L : Type*} [Group S] [Group L] {r : ℕ}
-    (eL : (Fin r → S) ≃* L) : Nat.card L = Nat.card S ^ r := by
-  rw [← Nat.card_congr eL.toEquiv, Nat.card_pi]; simp [Finset.prod_const]
 
 /-- In a Scott direct-product decomposition `eL : (Fin r → S) ≃* L` with
 `D j = ((MonoidHom.mulSingle _ j).range.map eL).map L.subtype`, each `(D j).subgroupOf L` is a

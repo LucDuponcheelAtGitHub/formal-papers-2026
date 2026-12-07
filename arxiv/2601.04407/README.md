@@ -1,25 +1,27 @@
 # Exact Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued Fractions
 
-Lean 4 formalization (`v4.36.0`, module system) of Mustafa Bakr and Robin Wopalenski, *Exact Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued Fractions*, [`arXiv:2601.04407v1`](https://arxiv.org/abs/2601.04407), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization (`v4.36.0`, module system) of Mustafa Bakr and Robin Wopalenski, *Exact Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued Fractions*, [`arXiv:2601.04407v3`](https://arxiv.org/abs/2601.04407), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Exact Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued Fractions*
 - **Author(s)**: Mustafa Bakr, Robin Wopalenski
 - **Copyright**: Copyright © 2026 Mustafa Bakr, Robin Wopalenski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.04407 (`arXiv:2601.04407v1`); arXiv quant-ph (2026)
+- **Source**: https://arxiv.org/abs/2601.04407 (`arXiv:2601.04407v3`); arXiv quant-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all mathematical definitions, propositions, lemmas, theorems, corollaries, and exact analytical derivations of `arXiv:2601.04407v1` in namespace `Papers.arxiv_2601_04407` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`TauCeti.hermiteFunction`, `TauCeti.hermiteHilbertBasis`, `TauCeti.pauli`, `Polynomial.jacobiMatrix`, `ProbabilityTheory.laguerrePoly`, `Matrix.Interlaces.submatrix`, `Matrix.IsHermitian.eigenvaluesInc_congr`).
-- **Boundaries & Discrepancies**: Empirical device comparisons, numerical solver tables/benchmarks, and qualitative design discussions in Sections VIII–XII are empirical/numerical comparisons and qualitative discussions rather than mathematical theorem claims; mathematical discrepancies discovered in `arXiv:2601.04407v1` are repaired in the main theorems and documented with compiling genuine-carrier counterexamples in [Formalization Notes](#formalization-notes) and [`Papers/arxiv_2601_04407/Errata.lean`](Papers/arxiv_2601_04407/Errata.lean).
+- **Scope**: Formalizes all mathematical definitions, propositions, lemmas, theorems, corollaries, and exact analytical derivations of `arXiv:2601.04407v3` in namespace `Papers.arxiv_2601_04407` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`TauCeti.hermiteFunction`, `TauCeti.hermiteHilbertBasis`, `TauCeti.pauli`, `Polynomial.jacobiMatrix`, `ProbabilityTheory.laguerrePoly`, `Matrix.Interlaces.submatrix`, `Matrix.IsHermitian.eigenvaluesInc_congr`).
+- **Boundaries & Discrepancies**: Empirical device comparisons, numerical solver tables/benchmarks, and qualitative design discussions in Sections VIII–XII are empirical/numerical comparisons and qualitative discussions rather than mathematical theorem claims; mathematical discrepancies discovered in `arXiv:2601.04407v3` are repaired in the main theorems and documented with compiling genuine-carrier counterexamples in [Formalization Notes](#formalization-notes) and [`Papers/arxiv_2601_04407/Errata.lean`](Papers/arxiv_2601_04407/Errata.lean).
 
 ## Module Map
 
-| Module | Source Coverage (`arXiv:2601.04407v1`) | Key Formalized Results |
+| Module | Source Coverage (`arXiv:2601.04407v3`) | Key Formalized Results |
 | :--- | :--- | :--- |
 | [`Papers/arxiv_2601_04407/PositiveReal.lean`](Papers/arxiv_2601_04407/PositiveReal.lean) | Sec. III.A, Sec. IV.A–IV.E (Definition III.1, Proposition IV.1, Theorem IV.2, Theorem IV.3) | Open-RHP positive-real scalar/matrix admittances, Schur complement elimination and passivity preservation, boundary condition spectral equivalence, quarter-wave two-port, spatial transmission-line BVP |
 | [`Papers/arxiv_2601_04407/CauerExpansion.lean`](Papers/arxiv_2601_04407/CauerExpansion.lean) | Sec. III.A, Sec. V.B (Theorem III.2, Eqs. (20)–(21)) | Lossless Foster admittance positive-realness, root interlacing, existence and uniqueness of Cauer Type I and Type II continued fractions |
@@ -35,11 +37,11 @@ Lean 4 formalization (`v4.36.0`, module system) of Mustafa Bakr and Robin Wopale
 | [`Papers/arxiv_2601_04407/TransmonMathieu.lean`](Papers/arxiv_2601_04407/TransmonMathieu.lean) | Sec. V.D–V.E, Remark VI.2, Sec. VI.G, Sec. VIII.A, Sec. VIII.C, Sec. VIII.F, Sec. IX.F | Brune shunt conductance extraction, perturbative complex-pole linewidth, $S^1$ Fourier charge basis, offset-charge transmon Jacobi matrix and Mathieu ODE equivalence, quartic `TauCeti.hermiteFunction` spectrum (`ω₀₁`, `-E_C`, `√2` charge ratio), Bloch–Siegert shift and QRM virtual photon weight |
 | [`Papers/arxiv_2601_04407/UltravioletConvergence.lean`](Papers/arxiv_2601_04407/UltravioletConvergence.lean) | Sec. VII.A–VII.F (Theorem VII.4, lumped participation and Debye–Waller bounds) | Foster capacitance/inverse-inductance matrices, GEP participation sum rules, repaired lumped participation and Debye–Waller bounds, Herglotz cumulative sum rule and unconditional Theorem VII.4(iv) summability, pointwise finite-inductance Theorem VII.4(i)–(iv) |
 | [`Papers/arxiv_2601_04407/DistributedTransmissionLine.lean`](Papers/arxiv_2601_04407/DistributedTransmissionLine.lean) | Sec. VII.G (distributed shorted transmission-line boundary condition, wave-vector and participation asymptotics) | Distributed shorted transmission-line admittance, cotangent boundary condition, unique branch roots, `k_n` and `(ϕ_n^J)^2` asymptotics, distributed UV suppression and summability |
-| [`Papers/arxiv_2601_04407/Errata.lean`](Papers/arxiv_2601_04407/Errata.lean) | Discrepancies across `arXiv:2601.04407v1` | Compiling genuine-carrier counterexamples and sharpness witnesses for every item in [Formalization Notes](#formalization-notes) |
+| [`Papers/arxiv_2601_04407/Errata.lean`](Papers/arxiv_2601_04407/Errata.lean) | Discrepancies across `arXiv:2601.04407v3` | Compiling genuine-carrier counterexamples and sharpness witnesses for every item in [Formalization Notes](#formalization-notes) |
 
 ## Formalization Notes
 
-This section records mathematical discrepancies identified during formalization of Mustafa Bakr and Robin Wopalenski, *Exact Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued Fractions* (`arXiv:2601.04407v1`), together with the repaired formalizations proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and concrete genuine-carrier counterexamples verified in [`Papers/arxiv_2601_04407/Errata.lean`](Papers/arxiv_2601_04407/Errata.lean).
+This section records mathematical discrepancies identified during formalization of Mustafa Bakr and Robin Wopalenski, *Exact Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued Fractions* (`arXiv:2601.04407v3`), together with the repaired formalizations proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and concrete genuine-carrier counterexamples verified in [`Papers/arxiv_2601_04407/Errata.lean`](Papers/arxiv_2601_04407/Errata.lean).
 
 1. **QRM parity-sector basis (Proposition III.6)**:
    - *Printed text*: Pairs $|\pm, n\rangle$ (with $|\pm\rangle = (|g\rangle \pm |e\rangle)/\sqrt{2}$, eigenstates of $\hat{\sigma}_x$) as eigenstates of $\hat{\Pi} = e^{i\pi \hat{a}^\dagger \hat{a}} \hat{\sigma}_z$ and derives Eq. (34) in that basis.

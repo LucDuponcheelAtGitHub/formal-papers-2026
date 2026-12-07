@@ -60,12 +60,14 @@ evaluation, and exact penalty equivalence and threshold theorems from Kashif Ras
   `Papers.arxiv_2609_10145.MultiStageProgram.compositeObj_eq_signedObj_iff_isFeasible`,
   `Papers.arxiv_2609_10145.MultiStageProgram.evalSampleObj_eq_compositeObj_of_isGraphPathFeasible`
   (conditional-to-composite objective identity),
+  `Papers.arxiv_2609_10145.MultiStageProgram.evalSampleObj_eq_structural_of_infeasible`,
   `Papers.arxiv_2609_10145.MultiStageProgram.exists_min_compositeObj`,
   `Papers.arxiv_2609_10145.MultiStageProgram.isFeasible_of_compositeObj_le`,
   `Papers.arxiv_2609_10145.MultiStageProgram.evalSampleObj_lt_of_structural_infeasible`.
 - **Six-stage benchmark program and witnesses**:
   `Papers.arxiv_2609_10145.sixStageSampleProgram`,
-  `Papers.arxiv_2609_10145.sixStageSampleProgram_witness`.
+  `Papers.arxiv_2609_10145.sixStageSampleProgram_witness`,
+  `Papers.arxiv_2609_10145.sixStageSampleProgram_evalSampleObj_skip_witness`.
 
 ## Source correspondence
 
@@ -82,20 +84,22 @@ Corresponds to `Multistage_framework_v2.tex`:
   $\mathbb{B}^n$ of size $s_{\mathrm{leng}}$ (`exists_min_compositeObj`,
   `isFeasible_of_compositeObj_le`).
 - Section *Algorithm Details — Evaluate Sample* (lines 679–702): conditional objective evaluation
-  evaluating $F(Z)$ only when $P_1(Z) = 0 \land P_2(Z) = 0$ and applying maximization sign
-  inversion $f_{\max}$ (`signedObj`, `evalSampleObj`,
-  `evalSampleObj_eq_compositeObj_of_isGraphPathFeasible`,
-  `evalSampleObj_lt_of_structural_infeasible`).
-- Figures 1–2 (, , lines 199–216): non-degenerate
+  evaluating `evaluate myfunc` (objective plus local/global constraint penalties under sign
+  `f_max`) only when $P_1(Z) = 0 \land P_2(Z) = 0$, and returning $P_1(Z) + P_2(Z)$ otherwise
+  (`signedObj`, `evalSampleObj`, `evalSampleObj_eq_compositeObj_of_isGraphPathFeasible`,
+  `evalSampleObj_eq_structural_of_infeasible`, `evalSampleObj_lt_of_structural_infeasible`).
+- Figures 1–2 (`Multistage_framework_v2.tex`, lines 199–216): synthetic illustrative
   instantiation on `sixStagePartialGraph` (`sixStageSampleProgram`,
-  `sixStageSampleProgram_witness`).
+  `sixStageSampleProgram_witness`, `sixStageSampleProgram_evalSampleObj_skip_witness`).
 
 ## Formalization Notes
 
-None.
+Because `Multistage_framework_v2.tex` omits the underlying node and edge data tables of
+Figures 1–2, `sixStageSampleProgram` is a synthetic non-vacuity witness matching the reported
+`[4, 3, 3, 4, 2, 3]` stage dimensions.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_10145
 
@@ -146,6 +150,7 @@ variable {N : ℕ}
 
 /-- Active component indicator `y_{jk}(Z) ∈ {0, 1}`, equal to `1` when the decoded choice at
 stage `j` equals `k` and `0` otherwise. -/
+@[expose]
 noncomputable def activeIndicator (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) (j : Fin N)
     (k : Fin (P.graph.choices j)) : ℝ :=
@@ -174,7 +179,7 @@ theorem isBinaryVec_activeIndicator (P : MultiStageProgram N)
     UnitCommitment.IsBinaryVec (P.activeIndicator Z j) := by
   rw [UnitCommitment.isBinaryVec_iff]
   intro k
-  rw [activeIndicator_apply]
+  rw [P.activeIndicator_apply Z j k]
   split_ifs <;> [exact Or.inr rfl; exact Or.inl rfl]
 
 /-- Every entry of `P.activeIndicator Z j` is nonnegative. -/
@@ -189,7 +194,7 @@ theorem activeIndicator_eq_one_iff (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) (j : Fin N)
     (k : Fin (P.graph.choices j)) :
     P.activeIndicator Z j k = 1 ↔ decodeStageChoice P.bitWidth P.cLeng Z j = k.1 := by
-  rw [activeIndicator_apply]
+  rw [P.activeIndicator_apply Z j k]
   split_ifs with h <;> simp [h]
 
 /-- `P.activeIndicator Z j k = 0` if and only if stage `j` of `Z` does not decode to `k.1`. -/
@@ -197,7 +202,7 @@ theorem activeIndicator_eq_zero_iff (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) (j : Fin N)
     (k : Fin (P.graph.choices j)) :
     P.activeIndicator Z j k = 0 ↔ decodeStageChoice P.bitWidth P.cLeng Z j ≠ k.1 := by
-  rw [activeIndicator_apply]
+  rw [P.activeIndicator_apply Z j k]
   split_ifs with h <;> simp [h]
 
 private lemma sum_activeIndicator_eq_ite (P : MultiStageProgram N)
@@ -230,7 +235,7 @@ private lemma sum_activeIndicator_eq_ite (P : MultiStageProgram N)
 theorem sum_activeIndicator_le_one (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) (j : Fin N) :
     ∑ k : Fin (P.graph.choices j), P.activeIndicator Z j k ≤ 1 := by
-  rw [sum_activeIndicator_eq_ite]
+  rw [P.sum_activeIndicator_eq_ite Z j]
   split_ifs <;> norm_num
 
 /-- The stage-`j` component indicators sum to `1` if and only if the decoded stage choice lies in
@@ -239,7 +244,7 @@ theorem sum_activeIndicator_eq_one_iff (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) (j : Fin N) :
     ∑ k : Fin (P.graph.choices j), P.activeIndicator Z j k = 1 ↔
       decodeStageChoice P.bitWidth P.cLeng Z j < P.graph.choices j := by
-  rw [sum_activeIndicator_eq_ite]
+  rw [P.sum_activeIndicator_eq_ite Z j]
   split_ifs with h <;> simp [h]
 
 end ActiveIndicator
@@ -252,6 +257,7 @@ variable {N : ℕ}
 
 /-- Component-selection penalty `P₁(Z)` summing `compPenaltyCost` over the decoded choice at
 every stage `j`. -/
+@[expose]
 noncomputable def compPenalty (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) : ℝ :=
   ∑ j : Fin N, P.compPenaltyCost j ⟨decodeStageChoice P.bitWidth P.cLeng Z j,
@@ -275,6 +281,7 @@ lemma compPenalty_apply (P : MultiStageProgram N)
 
 /-- Path-connectivity penalty `P₂(Z)` summing `edgePenaltyCost` across all adjacent stage pairs
 `(j, j + 1)` whose decoded choices both lie in valid component range. -/
+@[expose]
 noncomputable def pathPenalty (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) : ℝ :=
   ∑ j : Fin N,
@@ -317,6 +324,7 @@ lemma pathPenalty_apply (P : MultiStageProgram N)
 
 /-- Exactness condition for component costs: valid component indices `< P.graph.choices j` carry
 zero cost while dummy indices `≥ P.graph.choices j` carry strictly positive cost. -/
+@[expose]
 def HasExactCompPenalty (P : MultiStageProgram N) : Prop :=
   ∀ (j : Fin N) (y : Fin (2 ^ P.bitWidth j)),
     (y.1 < P.graph.choices j → P.compPenaltyCost j y = 0) ∧
@@ -330,15 +338,16 @@ lemma hasExactCompPenalty_def (P : MultiStageProgram N) :
   rfl
 
 /-- Characterization of `MultiStageProgram.HasExactCompPenalty`. -/
-@[simp, grind =]
+@[grind =]
 lemma hasExactCompPenalty_iff (P : MultiStageProgram N) :
     P.HasExactCompPenalty ↔ ∀ (j : Fin N) (y : Fin (2 ^ P.bitWidth j)),
       (y.1 < P.graph.choices j → P.compPenaltyCost j y = 0) ∧
-        (P.graph.choices j ≤ y.1 → 0 < P.compPenaltyCost j y) :=
-  Iff.rfl
+        (P.graph.choices j ≤ y.1 → 0 < P.compPenaltyCost j y) := by
+  rw [P.hasExactCompPenalty_def]
 
 /-- Exactness condition for edge costs: active links (`true`) carry zero cost while deactivated
 links (`false`) carry strictly positive cost. -/
+@[expose]
 def HasExactPathPenalty (P : MultiStageProgram N) : Prop :=
   ∀ (j : Fin N) (hj : j.1 + 1 < N) (i : Fin (P.graph.choices j))
     (k : Fin (P.graph.choices ⟨j.1 + 1, hj⟩)),
@@ -354,16 +363,17 @@ lemma hasExactPathPenalty_def (P : MultiStageProgram N) :
   rfl
 
 /-- Characterization of `MultiStageProgram.HasExactPathPenalty`. -/
-@[simp, grind =]
+@[grind =]
 lemma hasExactPathPenalty_iff (P : MultiStageProgram N) :
     P.HasExactPathPenalty ↔ ∀ (j : Fin N) (hj : j.1 + 1 < N) (i : Fin (P.graph.choices j))
       (k : Fin (P.graph.choices ⟨j.1 + 1, hj⟩)),
       (P.graph.link j hj i k = true → P.edgePenaltyCost j hj i k = 0) ∧
-        (P.graph.link j hj i k = false → 0 < P.edgePenaltyCost j hj i k) :=
-  Iff.rfl
+        (P.graph.link j hj i k = false → 0 < P.edgePenaltyCost j hj i k) := by
+  rw [P.hasExactPathPenalty_def]
 
 /-- Graph-path feasibility of `Z`: every stage decodes to a valid component index and adjacent
 decoded components form a feasible path in `P.graph`. -/
+@[expose]
 def IsGraphPathFeasible (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) : Prop :=
   ∃ h : InStageRange P.graph P.bitWidth P.cLeng Z,
@@ -377,12 +387,12 @@ lemma isGraphPathFeasible_def (P : MultiStageProgram N)
   rfl
 
 /-- Characterization of `MultiStageProgram.IsGraphPathFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma isGraphPathFeasible_iff (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) :
     P.IsGraphPathFeasible Z ↔ ∃ h : InStageRange P.graph P.bitWidth P.cLeng Z,
-      P.graph.IsFeasiblePath (fun j ↦ ⟨decodeStageChoice P.bitWidth P.cLeng Z j, h j⟩) :=
-  Iff.rfl
+      P.graph.IsFeasiblePath (fun j ↦ ⟨decodeStageChoice P.bitWidth P.cLeng Z j, h j⟩) := by
+  rw [P.isGraphPathFeasible_def Z]
 
 private lemma compPenaltyCost_nonneg {P : MultiStageProgram N} (hP : P.HasExactCompPenalty)
     (j : Fin N) (y : Fin (2 ^ P.bitWidth j)) : 0 ≤ P.compPenaltyCost j y := by
@@ -495,6 +505,7 @@ section ConstraintPenalties
 variable {N : ℕ}
 
 /-- Local constraint penalty `P_L(Z) = ∑_{j, k, i} γ y_{jk}(Z) max(0, g_{jk}^i(Z))^2`. -/
+@[expose]
 noncomputable def localPenalty (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) : ℝ :=
   ∑ j : Fin N, ∑ k : Fin (P.graph.choices j), ∑ i : Fin (P.localCount j k),
@@ -517,6 +528,7 @@ lemma localPenalty_apply (P : MultiStageProgram N)
   rfl
 
 /-- Global constraint penalty `P_G(Z) = ∑_i γ max(0, G^i(Z))^2`. -/
+@[expose]
 noncomputable def globalPenalty (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) : ℝ :=
   ∑ i : Fin P.globalCount, P.gamma * (max 0 (P.globalCon i Z)) ^ 2
@@ -631,6 +643,7 @@ variable {N : ℕ}
 
 /-- Sign-adjusted objective function: `-P.obj Z` when `P.isMax = true`, and `P.obj Z`
 otherwise. -/
+@[expose]
 noncomputable def signedObj (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) : ℝ :=
   if P.isMax then -P.obj Z else P.obj Z
@@ -648,6 +661,7 @@ lemma signedObj_apply (P : MultiStageProgram N)
   rfl
 
 /-- Composite penalized objective `V(Z) = F_signed(Z) + P₁(Z) + P₂(Z) + P_L(Z) + P_G(Z)`. -/
+@[expose]
 noncomputable def compositeObj (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) : ℝ :=
   P.signedObj Z + P.compPenalty Z + P.pathPenalty Z + P.localPenalty Z + P.globalPenalty Z
@@ -666,19 +680,28 @@ lemma compositeObj_apply (P : MultiStageProgram N)
       P.signedObj Z + P.compPenalty Z + P.pathPenalty Z + P.localPenalty Z + P.globalPenalty Z :=
   rfl
 
-/-- Conditional `Evaluate Sample` objective: evaluates `P.signedObj Z` only when `P₁(Z) = 0` and
-`P₂(Z) = 0`, returning `0` for the raw objective term on structurally invalid samples. -/
+/-- Conditional `Evaluate Sample` objective: evaluates `P.signedObj Z + P.localPenalty Z +
+P.globalPenalty Z` (`evaluate myfunc` under sign `f_max`) only when `P₁(Z) = 0` and `P₂(Z) = 0`,
+returning `P₁(Z) + P₂(Z)` on structurally invalid samples. -/
+@[expose]
 noncomputable def evalSampleObj (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) : ℝ :=
-  (by classical exact if P.compPenalty Z = 0 ∧ P.pathPenalty Z = 0 then P.signedObj Z else 0) +
-    P.compPenalty Z + P.pathPenalty Z + P.localPenalty Z + P.globalPenalty Z
+  (by
+    classical
+    exact if P.compPenalty Z = 0 ∧ P.pathPenalty Z = 0 then
+      P.signedObj Z + P.localPenalty Z + P.globalPenalty Z
+    else 0) +
+    P.compPenalty Z + P.pathPenalty Z
 
 /-- Definitional unfolding of `MultiStageProgram.evalSampleObj`. -/
 lemma evalSampleObj_def (P : MultiStageProgram N) :
     P.evalSampleObj = fun Z ↦
-      (by classical exact
-        if P.compPenalty Z = 0 ∧ P.pathPenalty Z = 0 then P.signedObj Z else 0) +
-        P.compPenalty Z + P.pathPenalty Z + P.localPenalty Z + P.globalPenalty Z :=
+      (by
+        classical
+        exact if P.compPenalty Z = 0 ∧ P.pathPenalty Z = 0 then
+          P.signedObj Z + P.localPenalty Z + P.globalPenalty Z
+        else 0) +
+        P.compPenalty Z + P.pathPenalty Z :=
   rfl
 
 /-- Evaluation of `MultiStageProgram.evalSampleObj` at `Z`. -/
@@ -686,13 +709,17 @@ lemma evalSampleObj_def (P : MultiStageProgram N) :
 lemma evalSampleObj_apply (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) :
     P.evalSampleObj Z =
-      (by classical exact
-        if P.compPenalty Z = 0 ∧ P.pathPenalty Z = 0 then P.signedObj Z else 0) +
-        P.compPenalty Z + P.pathPenalty Z + P.localPenalty Z + P.globalPenalty Z :=
+      (by
+        classical
+        exact if P.compPenalty Z = 0 ∧ P.pathPenalty Z = 0 then
+          P.signedObj Z + P.localPenalty Z + P.globalPenalty Z
+        else 0) +
+        P.compPenalty Z + P.pathPenalty Z :=
   rfl
 
 /-- Full program feasibility of a binary vector `Z`: valid feasible graph path together with
 satisfaction of all active local constraints and all global constraints. -/
+@[expose]
 def IsFeasible (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) : Prop :=
   P.IsGraphPathFeasible Z ∧
@@ -710,14 +737,14 @@ lemma isFeasible_def (P : MultiStageProgram N)
   rfl
 
 /-- Characterization of `MultiStageProgram.IsFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma isFeasible_iff (P : MultiStageProgram N)
     (Z : Fin (sLeng P.bitWidth P.cLeng) → Bool) :
     P.IsFeasible Z ↔ P.IsGraphPathFeasible Z ∧
       (∀ (j : Fin N) (k : Fin (P.graph.choices j)) (i : Fin (P.localCount j k)),
         P.activeIndicator Z j k = 1 → P.localCon j k i Z ≤ 0) ∧
-      (∀ i : Fin P.globalCount, P.globalCon i Z ≤ 0) :=
-  Iff.rfl
+      (∀ i : Fin P.globalCount, P.globalCon i Z ≤ 0) := by
+  rw [P.isFeasible_def Z]
 
 /-- Under exact structural penalties and nonnegative `gamma`, the composite penalty function
 `V(Z)` minorizes the sign-adjusted objective `P.signedObj Z`. -/
@@ -773,6 +800,22 @@ theorem evalSampleObj_eq_compositeObj_of_isGraphPathFeasible {P : MultiStageProg
   have hcp := (isGraphPathFeasible_iff_comp_path_zero hcomp hpath Z).mp hZ
   classical
   simp only [evalSampleObj_apply, compositeObj_apply, hcp, and_self, ↓reduceIte]
+  ring
+
+/-- On any structurally infeasible binary vector `Z` (`P₁(Z) ≠ 0 ∨ P₂(Z) ≠ 0`),
+`Evaluate Sample` skips `evaluate myfunc` (both the objective and constraint penalties) and
+returns `P₁(Z) + P₂(Z)`. -/
+theorem evalSampleObj_eq_structural_of_infeasible {P : MultiStageProgram N}
+    {Z : Fin (sLeng P.bitWidth P.cLeng) → Bool}
+    (hinfeas : P.compPenalty Z ≠ 0 ∨ P.pathPenalty Z ≠ 0) :
+    P.evalSampleObj Z = P.compPenalty Z + P.pathPenalty Z := by
+  have hnot : ¬ (P.compPenalty Z = 0 ∧ P.pathPenalty Z = 0) := by
+    rintro ⟨hc, hp⟩
+    rcases hinfeas with hc' | hp'
+    · exact hc' hc
+    · exact hp' hp
+  classical
+  simp only [evalSampleObj_apply, hnot, ↓reduceIte, zero_add]
 
 /-- Existence of a global minimizer of the composite penalty objective `V(Z)` over the finite
 binary hypercube `Fin (sLeng P.bitWidth P.cLeng) → Bool`. -/
@@ -813,7 +856,7 @@ theorem isFeasible_of_compositeObj_le {P : MultiStageProgram N}
 feasibility (`P₁(Z) ≠ 0 ∨ P₂(Z) ≠ 0`) and `P.signedObj ZStar < P₁(Z) + P₂(Z)` for a feasible
 reference `ZStar`, `Evaluate Sample` strictly prefers `ZStar` over `Z`. -/
 theorem evalSampleObj_lt_of_structural_infeasible {P : MultiStageProgram N}
-    (hcomp : P.HasExactCompPenalty) (hpath : P.HasExactPathPenalty) (hγ : 0 ≤ P.gamma)
+    (hcomp : P.HasExactCompPenalty) (hpath : P.HasExactPathPenalty)
     {ZStar Z : Fin (sLeng P.bitWidth P.cLeng) → Bool}
     (hStar : P.IsFeasible ZStar)
     (hinfeas : P.compPenalty Z ≠ 0 ∨ P.pathPenalty Z ≠ 0)
@@ -823,17 +866,7 @@ theorem evalSampleObj_lt_of_structural_infeasible {P : MultiStageProgram N}
     rw [evalSampleObj_eq_compositeObj_of_isGraphPathFeasible hcomp hpath
         ((isFeasible_iff P ZStar).mp hStar).1,
       compositeObj_eq_signedObj_of_isFeasible hcomp hpath hStar]
-  have hnot : ¬ (P.compPenalty Z = 0 ∧ P.pathPenalty Z = 0) := by
-    rintro ⟨hc, hp⟩
-    rcases hinfeas with hc' | hp'
-    · exact hc' hc
-    · exact hp' hp
-  have hZ_eval : P.evalSampleObj Z =
-      P.compPenalty Z + P.pathPenalty Z + P.localPenalty Z + P.globalPenalty Z := by
-    classical
-    simp only [evalSampleObj_apply, hnot, ↓reduceIte, zero_add]
-  have hl := localPenalty_nonneg hγ Z
-  have hg := globalPenalty_nonneg hγ Z
+  have hZ_eval := evalSampleObj_eq_structural_of_infeasible hinfeas
   linarith
 
 end CompositeObjective
@@ -892,9 +925,12 @@ private lemma sixStagePartialGraph_link_eq (j : Fin 6) (hj : j.1 + 1 < 6)
     exact h2.trans (MultiStageGraph.full_link sixStageChoices sixStageChoices_pos j hj
       ⟨i.1, hi_raw⟩ ⟨k.1, hk_raw⟩)
 
-/-- Concrete non-degenerate `MultiStageProgram 6` instantiated on `sixStagePartialGraph` with
-component penalty `10` on dummy indices, edge penalty `10` on deactivated links, an active
-stage-0 coupling constraint at component `2`, and a global choice-sum capacity constraint. -/
+/-- Synthetic non-degenerate `MultiStageProgram 6` instantiated on `sixStagePartialGraph`
+(matching the `[4, 3, 3, 4, 2, 3]` dimensions of Figures 1–2 where the manuscript omits data
+tables) with component penalty `10` on dummy indices, edge penalty `10` on deactivated links, an
+active stage-0 coupling constraint at component `2`, and a global choice-sum capacity
+constraint. -/
+@[expose]
 noncomputable def sixStageSampleProgram : MultiStageProgram 6 where
   graph := sixStagePartialGraph
   bitWidth := fun j ↦ minBitWidth (sixStageChoices j)
@@ -1164,7 +1200,7 @@ theorem sixStageSampleProgram_witness :
     fun hf ↦ hZbadLink_not_graph ((MultiStageProgram.isFeasible_iff _ _).mp hf).1
   have hZbadLink_eval_lt :
       sixStageSampleProgram.evalSampleObj Zfeas < sixStageSampleProgram.evalSampleObj ZbadLink := by
-    refine MultiStageProgram.evalSampleObj_lt_of_structural_infeasible hcomp hpath hγ.le
+    refine MultiStageProgram.evalSampleObj_lt_of_structural_infeasible hcomp hpath
       hZfeas_feas (Or.inr (by linarith)) ?_
     linarith
   have hZbadComp_val : sixStageSampleProgram.compPenalty ZbadComp = 10 := by
@@ -1189,7 +1225,7 @@ theorem sixStageSampleProgram_witness :
     fun hf ↦ hZbadComp_not_graph ((MultiStageProgram.isFeasible_iff _ _).mp hf).1
   have hZbadComp_eval_lt :
       sixStageSampleProgram.evalSampleObj Zfeas < sixStageSampleProgram.evalSampleObj ZbadComp := by
-    refine MultiStageProgram.evalSampleObj_lt_of_structural_infeasible hcomp hpath hγ.le
+    refine MultiStageProgram.evalSampleObj_lt_of_structural_infeasible hcomp hpath
       hZfeas_feas (Or.inl (by linarith)) ?_
     have hpath0 := MultiStageProgram.pathPenalty_nonneg hpath ZbadComp
     linarith
@@ -1324,6 +1360,85 @@ theorem sixStageSampleProgram_witness :
     ⟨hZbadComp_not_graph, hZbadComp_not_feas, hZbadComp_val, hZbadComp_eval_lt⟩,
     ⟨hZbadLocal_graph, hZbadLocal_not_feas, hZbadLocal_pen, hZbadLocal_lt⟩,
     ⟨hZbadGlobal_graph, hZbadGlobal_not_feas, hZbadGlobal_pen, hZbadGlobal_lt⟩⟩
+
+/-- On a sample `![0, 0, 2, 2, 1, 2]` violating both link connectivity (`P₂ = 10`) and the global
+constraint (`P_G = 18 > 0`), `evalSampleObj` skips `evaluate myfunc` (`signedObj + P_L + P_G`) and
+returns `P₁ + P₂ = 10`, strictly differing from `compositeObj`. -/
+theorem sixStageSampleProgram_evalSampleObj_skip_witness :
+    let Zbad := encodeStageChoices sixStageSampleProgram.bitWidth sixStageSampleProgram.cLeng
+      ![0, 0, 2, 2, 1, 2]
+    sixStageSampleProgram.compPenalty Zbad = 0 ∧
+      sixStageSampleProgram.pathPenalty Zbad = 10 ∧
+      0 < sixStageSampleProgram.globalPenalty Zbad ∧
+      sixStageSampleProgram.evalSampleObj Zbad = 10 ∧
+      sixStageSampleProgram.evalSampleObj Zbad ≠ sixStageSampleProgram.compositeObj Zbad := by
+  dsimp only
+  let y : Fin 6 → ℕ := ![0, 0, 2, 2, 1, 2]
+  have hy_lt : ∀ j, y j < ![4, 3, 3, 4, 2, 3] j := fun j ↦ by fin_cases j <;> decide
+  have hy_bw : ∀ j, y j < ![4, 4, 4, 4, 2, 4] j := fun j ↦ by fin_cases j <;> decide
+  let Zbad := encodeStageChoices sixStageSampleProgram.bitWidth sixStageSampleProgram.cLeng y
+  have hdec : ∀ j, decodeStageChoice sixStageSampleProgram.bitWidth
+      sixStageSampleProgram.cLeng Zbad j = y j :=
+    sixStage_decode_encode y hy_bw
+  have hcomp0 : sixStageSampleProgram.compPenalty Zbad = 0 :=
+    (MultiStageProgram.compPenalty_eq_zero_iff_inStageRange sixStage_hasExactCompPenalty Zbad).mpr
+      (sixStage_inStageRange_of_lt y hy_lt)
+  have hpath10 : sixStageSampleProgram.pathPenalty Zbad = 10 := by
+    rw [MultiStageProgram.pathPenalty_apply, Finset.sum_eq_single (0 : Fin 6)]
+    · have h0 : (0 : Fin 6).1 + 1 < 6 := by decide
+      have h0a : decodeStageChoice sixStageSampleProgram.bitWidth
+          sixStageSampleProgram.cLeng Zbad 0 < sixStageSampleProgram.graph.choices 0 := by
+        rw [hdec, sixStage_choices_val]; norm_num [y]
+      have h0b : decodeStageChoice sixStageSampleProgram.bitWidth
+          sixStageSampleProgram.cLeng Zbad ⟨(0 : Fin 6).1 + 1, h0⟩ <
+            sixStageSampleProgram.graph.choices ⟨(0 : Fin 6).1 + 1, h0⟩ := by
+        rw [hdec, sixStage_choices_val]; norm_num [y]
+      simp only [h0, h0a, h0b, ↓reduceDIte]
+      change (if sixStageSampleProgram.graph.link 0 h0 _ _ = true then (0 : ℝ) else 10) = 10
+      rw [sixStage_link_eq]
+      have h00 : decodeStageChoice sixStageSampleProgram.bitWidth
+          sixStageSampleProgram.cLeng Zbad 0 = 0 := by rw [hdec]; rfl
+      have h10 : decodeStageChoice sixStageSampleProgram.bitWidth
+          sixStageSampleProgram.cLeng Zbad 1 = 0 := by rw [hdec]; rfl
+      simp [h00, h10]
+    · intro j _ hjne
+      split_ifs with hj' h1' h2'
+      · change (if sixStageSampleProgram.graph.link j hj' _ _ = true then (0 : ℝ) else 10) = 0
+        rw [sixStage_link_eq]
+        simp [hjne]
+      · rfl
+      · rfl
+      · rfl
+    · intro hmem
+      exact absurd (Finset.mem_univ (0 : Fin 6)) hmem
+  have hglobal : 0 < sixStageSampleProgram.globalPenalty Zbad := by
+    rw [MultiStageProgram.globalPenalty_apply]
+    change 0 < ∑ i : Fin 1,
+      sixStageSampleProgram.gamma * (max 0 (sixStageSampleProgram.globalCon i Zbad)) ^ 2
+    rw [Fin.sum_univ_one]
+    have hcon : sixStageSampleProgram.globalCon (0 : Fin 1) Zbad = 3 := by
+      change (∑ j : Fin 6, (decodeStageChoice sixStageSampleProgram.bitWidth
+        sixStageSampleProgram.cLeng Zbad j : ℝ)) - 4 = 3
+      simp only [Fin.sum_univ_six, hdec, y, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val]
+      norm_num
+    rw [hcon]
+    change (0 : ℝ) < 2 * (max 0 3) ^ 2
+    norm_num
+  have heval : sixStageSampleProgram.evalSampleObj Zbad = 10 := by
+    rw [MultiStageProgram.evalSampleObj_eq_structural_of_infeasible (Or.inr (by linarith)),
+      hcomp0, hpath10, zero_add]
+  have hobj : sixStageSampleProgram.signedObj Zbad = 7 := by
+    rw [sixStage_signedObj_encode y hy_bw]
+    simp [y]
+    norm_num
+  have hloc : 0 ≤ sixStageSampleProgram.localPenalty Zbad :=
+    MultiStageProgram.localPenalty_nonneg (by change (0 : ℝ) ≤ 2; norm_num) Zbad
+  have hcomp_ne : sixStageSampleProgram.evalSampleObj Zbad ≠
+      sixStageSampleProgram.compositeObj Zbad := by
+    rw [MultiStageProgram.compositeObj_apply, hcomp0, hpath10, hobj, heval]
+    linarith
+  exact ⟨hcomp0, hpath10, hglobal, heval, hcomp_ne⟩
 
 end SixStageSampleProgram
 

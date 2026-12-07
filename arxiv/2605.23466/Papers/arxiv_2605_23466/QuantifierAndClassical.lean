@@ -14,6 +14,7 @@ public import PaperLib.ModelTheory.Algebra.AnscombeFehm
 public import PaperLib.RingTheory.Perfectoid.PadicCyclotomic
 public import Papers.arxiv_2605_23466.MainTheorem
 
+import Papers.arxiv_2605_23466.NonDivisible
 import Mathlib.Data.Nat.Prime.Infinite
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.FieldTheory.Separable
@@ -22,17 +23,17 @@ import Mathlib.FieldTheory.Separable
 # Quantifier Complexity and the Classical Case (`arXiv:2605.23466v1`, §§5–6)
 
 This module formalizes Sections 5 and 6 of `arXiv:2605.23466v1`, together with the boundary
-counterexample and sharp repair for `Example \ref{nottilt}` (`wine.tex:1029-1038`):
+counterexample and sharp repair for Example 5.4 (`wine.tex:1029-1038`):
 
-1. **Anscombe–Fehm characterizations** (`\label{embres}` & `\label{AF}`, `wine.tex:974-1012`):
+1. **Anscombe–Fehm characterizations** (Definition 5.1 & Fact 5.2, `wine.tex:974-1012`):
    three-way equivalences $(0^\exists) \leftrightarrow (1^\exists) \leftrightarrow (2^\exists)$ and
    $(0^\forall) \leftrightarrow (1^\forall) \leftrightarrow (2^\forall)$ characterizing
    $\exists$-$\emptyset$-definability via absence of embedded residue and
    $\forall$-$\emptyset$-definability via failure of $\mathbb{Z}$-largeness.
 2. **Untilting of $\exists$-$\emptyset$- and $\forall$-$\emptyset$-definability**
-   (`\label{untilt}`, `wine.tex:1016-1024`).
+   (Corollary 5.3, `wine.tex:1016-1024`).
 3. **Failure of tilting for $\forall$-$\emptyset$-definability on
-   $\widehat{\mathbb{Q}_p(\mu_\infty)}$** (`\label{nottilt}`, `wine.tex:1029-1038`):
+   $\widehat{\mathbb{Q}_p(\mu_\infty)}$** (Example 5.4, `wine.tex:1029-1038`):
    - `counterexample_example_5_4_raw`: proved under standard Lean axioms (`0` megatheorems),
      exhibiting $p = 3, q = 2$ ($q \neq p$) where $v_3(3)$ *is* $2$-divisible in
      $\widehat{\mathbb{Q}_3(\mu_\infty)}$ because $2 \mid 3 - 1$.
@@ -41,16 +42,16 @@ counterexample and sharp repair for `Example \ref{nottilt}` (`wine.tex:1029-1038
      `(valuationSubring (PadicCyclotomic p)).IsUniversalZeroDefinable` while
      `¬ (valuationSubring (Tilt p (PadicCyclotomic p))).IsUniversalZeroDefinable`.
 4. **The classical case ($Kv / \mathbb{F}_p$ algebraic, §6)**:
-   - `isTHenselian_tfae_of_isAlgebraic_zmod` (`\label{alg-Fp+t-hens->alg-closed}`,
+   - `isTHenselian_tfae_of_isAlgebraic_zmod` (Lemma 6.1,
      `wine.tex:1072-1093`), proved entirely under standard Lean axioms (`0` megatheorems).
    - `isZeroDefinable_of_perfectoid_isAlgebraic_zmod_not_isAlgClosed` and full biconditional
      `isRingDefinable_perfectoid_iff_not_isAlgClosed_of_isAlgebraic_zmod`
-     (`\label{prop:classical}`, `wine.tex:1097-1110`), plus non-definability on $\mathbb{C}_p$.
+     (Proposition 6.2, `wine.tex:1097-1110`), plus non-definability on $\mathbb{C}_p$.
    - `isExistentialZeroDefinable_of_isAlgebraic_zmod_not_isAlgClosed`
-     (`\label{fact:classical}`, `wine.tex:1114-1117`).
-   - `rankOneHahn_zInvP_not_universal_and_untilt_universal` (`wine.tex:1122-1130`) together with the
-     concrete dyadic subfield witness `dyadicFpSubfield p` inside `AlgebraicClosure (ZMod p)`
-     (`exists_infinite_not_isAlgClosed_algebraic_zmod_not_tilt`).
+     (Fact 6.3, `wine.tex:1114-1117`).
+   - `rankOneHahn_zInvP_not_universal_and_untilt_universal` (Example 6.4, `wine.tex:1122-1130`)
+     together with the concrete dyadic subfield witness `dyadicFpSubfield p` inside
+     `AlgebraicClosure (ZMod p)` (`exists_infinite_not_isAlgClosed_algebraic_zmod_not_tilt`).
 
 ## Main declarations
 
@@ -69,33 +70,33 @@ counterexample and sharp repair for `Example \ref{nottilt}` (`wine.tex:1029-1038
 ## Source correspondence
 
 - `wine.tex` (`arXiv:2605.23466v1`):
-  - Definition 5.1 (`\label{embres}`, `wine.tex:974-983`): `hasEmbeddedResidue_iff`, `isZLarge_iff`.
-  - Fact 5.2 (`\label{AF}`, `wine.tex:991-1012`): `anscombe_fehm_existential_tfae`,
+  - Definition 5.1 (`wine.tex:974-983`): `hasEmbeddedResidue_iff`, `isZLarge_iff`.
+  - Fact 5.2 (`wine.tex:991-1012`): `anscombe_fehm_existential_tfae`,
     `anscombe_fehm_universal_tfae`.
-  - Corollary 5.3 (`\label{untilt}`, `wine.tex:1016-1024`): `isExistentialZeroDefinable_of_tilt`,
+  - Corollary 5.3 (`wine.tex:1016-1024`): `isExistentialZeroDefinable_of_tilt`,
     `isUniversalZeroDefinable_of_tilt`.
-  - Example 5.4 (`\label{nottilt}`, `wine.tex:1029-1038`): `counterexample_example_5_4_raw`,
+  - Example 5.4 (`wine.tex:1029-1038`): `counterexample_example_5_4_raw`,
     `padicCyclotomic_universalZeroDefinable_and_not_tilt`,
     `exists_perfectoid_universalZeroDefinable_not_tilt`.
-  - Lemma 6.1 (`\label{alg-Fp+t-hens->alg-closed}`, `wine.tex:1072-1093`):
+  - Lemma 6.1 (`wine.tex:1072-1093`):
     `isTHenselian_tfae_of_isAlgebraic_zmod`.
-  - Proposition 6.2 (`\label{prop:classical}`, `wine.tex:1097-1110`):
+  - Proposition 6.2 (`wine.tex:1097-1110`):
     `isZeroDefinable_of_perfectoid_isAlgebraic_zmod_not_isAlgClosed`,
     `isRingDefinable_perfectoid_iff_not_isAlgClosed_of_isAlgebraic_zmod`,
     `not_isRingDefinable_padicComplex`.
-  - Fact 6.3 (`\label{fact:classical}`, `wine.tex:1114-1117`):
+  - Fact 6.3 (`wine.tex:1114-1117`):
     `isExistentialZeroDefinable_of_isAlgebraic_zmod_not_isAlgClosed`.
   - Example 6.4 (`wine.tex:1122-1130`): `rankOneHahn_zInvP_not_universal_and_untilt_universal`,
     `dyadicFpSubfield`, `exists_infinite_not_isAlgClosed_algebraic_zmod_not_tilt`.
 
 ## Formalization Notes
 
-In `Example \ref{nottilt}` (`wine.tex:1030-1031`), the proof writes *"Let $q \neq p$ be a prime. As
+In Example 5.4 (`wine.tex:1030-1031`), the proof writes *"Let $q \neq p$ be a prime. As
 $q \nmid v_p(p)$..."*; for $q \mid p - 1$ (e.g. $p = 3, q = 2$), the element
 $\zeta_p - 1 \in \mathbb{Q}_p(\mu_\infty)$ has $v_p(\zeta_p - 1) = v_p(p) / (p - 1)$, so $v_p(p)$
 *is* $q$-divisible in $\widehat{\mathbb{Q}_p(\mu_\infty)}$ (`counterexample_example_5_4_raw`).
 Restricting to any prime $q \neq p$ with $q \nmid p - 1$ (for instance any prime $q > p$) restores
-$q \nmid v_p(p)$ for every prime $p$ and leaves the conclusion of `Example \ref{nottilt}` intact
+$q \nmid v_p(p)$ for every prime $p$ and leaves the conclusion of Example 5.4 intact
 (`padicCyclotomic_universalZeroDefinable_and_not_tilt`). See `README.md#formalization-notes`.
 -/
 

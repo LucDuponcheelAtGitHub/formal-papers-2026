@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Esteban G. Tabak, "Constrained
-   Density Estimation via Optimal Transport", arXiv:2601.06830 (v1),
+   Density Estimation via Optimal Transport", arXiv:2601.06830 (v2),
    https://arxiv.org/abs/2601.06830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Pratelli
 # Constrained Optimal Transport Formulations, Monotonicity, and KL Comparison
 
 This module formalizes the mathematical problem formulations from Section 2 and Section 3 of
-*Constrained Density Estimation via Optimal Transport* (`arXiv:2601.06830v1`) on canonical
+*Constrained Density Estimation via Optimal Transport* (`arXiv:2601.06830v2`) on canonical
 `Mathlib` and `TauCeti` optimal transport carriers, proved under standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ This module formalizes the mathematical problem formulations from Section 2 and 
 
 ## Source correspondence
 
-* `Paper_Yinan.tex` (`arXiv:2601.06830v1`):
+* `Paper_Yinan.tex` (`arXiv:2601.06830v2`):
   * Section 2, `eq:expectation_constraint` (lines 151–157): `ExpectationConstrained`.
   * Section 2, Definition 1 (`opt:constrained_ot_monge`, lines 165–174): `constrainedMongeCost`,
     `IsConstrainedMongeMinimizer`.

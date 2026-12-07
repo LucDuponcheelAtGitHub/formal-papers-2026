@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-Eddine Fahssi, "The limits of Schur
-   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v1,
+   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v2,
    https://arxiv.org/abs/2605.24349v1. Original paper copyright (c) 2026 Nour-Eddine Fahssi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Logic.Equiv.Fintype
 /-!
 # General Impossibility and the $q = 1$ Counterexample
 
-Formalizes Section 2, Theorem 2.1 (`\label{thm:impossibility}`) of `arXiv:2605.24349v1`, including
+Formalizes Section 2, Theorem 2.1 (`\label{thm:impossibility}`) of `arXiv:2605.24349v2`, including
 the $q = 1$ counterexample to the literal statement and the complete proof of the repaired
 impossibility theorem under standard Lean axioms.
 

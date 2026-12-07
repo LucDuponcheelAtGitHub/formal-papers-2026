@@ -19,7 +19,7 @@ public import Papers.arxiv_2606_18221.Defs
 Mathematical formalization of the learned ghost-cell boundary padding operator
 $\mathrm{Pad}_{\mathrm{out}}$ and the stride-1 unpadded valid 2D local convolution in Section 3.3
 of Hao Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global Neural Operator for Hyperbolic
-Conservation Laws* (`arXiv:2606.18221v1`), verified under standard Lean axioms:
+Conservation Laws* (`arXiv:2606.18221v2`), verified under standard Lean axioms:
 
 1. **Boundary-adjacent interior strips and three-block concatenations**: horizontal and vertical
    context-strip extractors (`leftStrip`, `rightStrip`, `topStrip`, `bottomStrip`) with endpoint

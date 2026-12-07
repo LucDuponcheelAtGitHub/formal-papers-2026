@@ -37,7 +37,7 @@ Correlation Matrices"* (`arXiv:2608.27209`):
   `J_n = χ²_J(X_n, R̄) = (a_n / 2) g^Q_{R̄}(R₁ - R₂, R₁ - R₂)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -115,7 +115,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Jennrich's quadratic form (Jennrich 1970, eq. (3.9); paper eq. (2)):
 `χ²_J(Y, C) = (1 / 2) tr(C⁻¹ Y C⁻¹ Y) - q_C(Y)ᵀ T(C)⁻¹ q_C(Y)`. -/
-def jennrichStat (C : PosDefMatrix n) (Y : Matrix n n ℝ) : ℝ :=
+@[expose] def jennrichStat (C : PosDefMatrix n) (Y : Matrix n n ℝ) : ℝ :=
   (1 / 2 : ℝ) * ((C : Matrix n n ℝ)⁻¹ * Y * (C : Matrix n n ℝ)⁻¹ * Y).trace -
     dotProduct (C.diagInvMul Y) ((C.scaleInfoMatrix)⁻¹.mulVec (C.diagInvMul Y))
 
@@ -136,7 +136,7 @@ theorem jennrichStat_eq_half_quotientAffineMetric (C : PosDefCorrMatrix n)
 /-- The Gaussian Fisher information metric on positive definite covariance matrices
 (Jennrich 1970, eq. (3.2); paper eq. (3)):
 `I_S(A, B) = (1 / 2) tr(S⁻¹ A S⁻¹ B) = (1 / 2) G_S(A, B)`. -/
-def gaussianFisherMetric (S : PosDefMatrix n) (A B : Matrix n n ℝ) : ℝ :=
+@[expose] def gaussianFisherMetric (S : PosDefMatrix n) (A B : Matrix n n ℝ) : ℝ :=
   (1 / 2 : ℝ) * PosDefMatrix.traceMetric S A B
 
 theorem gaussianFisherMetric_def (S : PosDefMatrix n) (A B : Matrix n n ℝ) :
@@ -161,7 +161,7 @@ theorem gaussianFisherMetric_verticalScaleDir_right (C : PosDefMatrix n) (k : n)
 /-- Efficient (profiled / horizontal) Fisher information obtained by taking the Schur complement
 of the vertical log-scale directions `η_k = log σ_k` (Jennrich 1970, eq. (3.4); paper eq. (5)):
 `I_eff(Y₁, Y₂) = I_C(Y₁, Y₂) - q_C(Y₁)ᵀ T(C)⁻¹ q_C(Y₂)`. -/
-def efficientFisherInfo (C : PosDefMatrix n) (Y₁ Y₂ : Matrix n n ℝ) : ℝ :=
+@[expose] def efficientFisherInfo (C : PosDefMatrix n) (Y₁ Y₂ : Matrix n n ℝ) : ℝ :=
   gaussianFisherMetric C Y₁ Y₂ -
     dotProduct (C.diagInvMul Y₁) ((C.scaleInfoMatrix)⁻¹.mulVec (C.diagInvMul Y₂))
 
@@ -202,7 +202,7 @@ end JennrichAndFisher
 section TwoSample
 
 /-- Two-sample harmonic rate `a_n = n₁ n₂ / (n₁ + n₂)` (Section 4). -/
-def twoSampleRate (n₁ n₂ : ℝ) : ℝ :=
+@[expose] def twoSampleRate (n₁ n₂ : ℝ) : ℝ :=
   (n₁ * n₂) / (n₁ + n₂)
 
 theorem twoSampleRate_def (n₁ n₂ : ℝ) :
@@ -214,7 +214,7 @@ theorem twoSampleRate_pos {n₁ n₂ : ℝ} (hn₁ : 0 < n₁) (hn₂ : 0 < n₂
   positivity
 
 /-- Effective sample size `n_eff = 2 a_n = 2 n₁ n₂ / (n₁ + n₂)` (Section 4). -/
-def effectiveSampleSize (n₁ n₂ : ℝ) : ℝ :=
+@[expose] def effectiveSampleSize (n₁ n₂ : ℝ) : ℝ :=
   2 * twoSampleRate n₁ n₂
 
 theorem effectiveSampleSize_def (n₁ n₂ : ℝ) :
@@ -228,7 +228,7 @@ theorem effectiveSampleSize_eq_self {n₀ : ℝ} (hn₀ : n₀ ≠ 0) :
 
 /-- Sample-size-weighted pooled correlation matrix `R̄ = (n₁ R₁ + n₂ R₂) / (n₁ + n₂)`
 (Section 4), which lies in `Cor_+(p)` whenever `n₁, n₂ > 0` and `R₁, R₂ ∈ Cor_+(p)`. -/
-def pooledCorrMatrix {n : Type*} (n₁ n₂ : ℝ) (hn₁ : 0 < n₁) (hn₂ : 0 < n₂)
+@[expose] def pooledCorrMatrix {n : Type*} (n₁ n₂ : ℝ) (hn₁ : 0 < n₁) (hn₂ : 0 < n₂)
     (R₁ R₂ : PosDefCorrMatrix n) : PosDefCorrMatrix n where
   val :=
     ⟨(n₁ + n₂)⁻¹ • (n₁ • (R₁ : Matrix n n ℝ) + n₂ • (R₂ : Matrix n n ℝ)), by
@@ -250,7 +250,8 @@ theorem coe_pooledCorrMatrix {n : Type*} (n₁ n₂ : ℝ) (hn₁ : 0 < n₁) (h
 
 /-- Scaled two-sample correlation difference `X_n = √a_n (R₁ - R₂)` (Section 4),
 which belongs to the tangent space `T_{R̄} Cor_+(p)`. -/
-def twoSampleContrast {n : Type*} (n₁ n₂ : ℝ) (R₁ R₂ : PosDefCorrMatrix n) : Matrix n n ℝ :=
+@[expose] def twoSampleContrast {n : Type*} (n₁ n₂ : ℝ) (R₁ R₂ : PosDefCorrMatrix n) :
+    Matrix n n ℝ :=
   Real.sqrt (twoSampleRate n₁ n₂) • ((R₁ : Matrix n n ℝ) - (R₂ : Matrix n n ℝ))
 
 theorem twoSampleContrast_def {n : Type*} (n₁ n₂ : ℝ) (R₁ R₂ : PosDefCorrMatrix n) :

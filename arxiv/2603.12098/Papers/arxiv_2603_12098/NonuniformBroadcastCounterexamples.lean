@@ -27,7 +27,7 @@ Constructs concrete counterexamples on the canonical hypergraph, simplex, and te
 of `Defs.lean` witnessing zero-weight non-uniqueness (`2a`), failure of a shared arity-independent
 scaling vector `v` across mixed arities (`2b`), multiplicative gauge non-uniqueness of Sinkhorn
 fixed points (accommodated in `v2` Proposition 3, `main.tex:439-441`), and Slater-feasible failure
-of one-step marginal exactness at `k = 3` on `completeOneTail3_4` (`3a`, `v2` `main.tex:433`,
+of one-step marginal exactness at `k = 3` on `completeOneTail3x4` (`3a`, `v2` `main.tex:433`,
 `456-463`). All theorems use standard Lean axioms only.
 -/
 
@@ -48,18 +48,18 @@ private lemma mkOneTail3Edge_injective : Function.Injective mkOneTail3Edge := by
   intro a b hab
   fin_cases a <;> fin_cases b <;> simp_all [mkOneTail3Edge, DirectedHyperedge.ext_iff]
 
-private def completeOneTail3_3Edges : Finset (DirectedHyperedge (Fin 3)) :=
+private def completeOneTail3x3Edges : Finset (DirectedHyperedge (Fin 3)) :=
   (Finset.univ : Finset (Fin 3)).map ⟨mkOneTail3Edge, mkOneTail3Edge_injective⟩
 
 /-- Complete `3`-uniform one-tail directed hypergraph on `Fin 3` (`3` hyperedges). -/
-def completeOneTail3_3 : DirectedHypergraph (Fin 3) where
-  edges := (completeOneTail3_3Edges : Set (DirectedHyperedge (Fin 3)))
+def completeOneTail3x3 : DirectedHypergraph (Fin 3) where
+  edges := (completeOneTail3x3Edges : Set (DirectedHyperedge (Fin 3)))
 
 /-- Mixed-arity target distribution `(3/10, 3/10, 2/5)` on `Fin 3`. -/
 noncomputable def mixedProb3 : Fin 3 → ℝ := ![3 / 10, 3 / 10, 2 / 5]
 
 /-- Exact global minimizer of `nonuniformPivotBroadcastKL` on `(completeDigraph3,
-completeOneTail3_3)` with `lam = (1/2, 1/2)` and `mixedProb3`. -/
+completeOneTail3x3)` with `lam = (1/2, 1/2)` and `mixedProb3`. -/
 noncomputable def mixedOptimalKernel : LayeredTensor 3
   | 2 => fun j ↦ match j 0, j 1 with
     | 0, 1 => 2 / 9 | 0, 2 => 8 / 9 | 1, 0 => 2 / 9
@@ -68,25 +68,25 @@ noncomputable def mixedOptimalKernel : LayeredTensor 3
     else 0
   | _ => 0
 
-/-- Explicit entrywise formula for `broadcastAdjTensor 3 3 completeOneTail3_3`. -/
+/-- Explicit entrywise formula for `broadcastAdjTensor 3 3 completeOneTail3x3`. -/
 theorem broadcastAdjTensor_3_3_apply (j : Fin 3 → Fin 3) :
-    broadcastAdjTensor 3 3 completeOneTail3_3 j =
+    broadcastAdjTensor 3 3 completeOneTail3x3 j =
       if j 0 ≠ j 1 ∧ j 0 ≠ j 2 ∧ j 1 ≠ j 2 then 1 / 2 else 0 := by
   classical
-  have hdeg (v : Fin 3) : directedOutDegree completeOneTail3_3 v = 1 := by
-    rw [completeOneTail3_3, directedOutDegree_apply, ncard_filter_coe_finset,
-      completeOneTail3_3Edges, Finset.filter_map, Finset.card_map]
+  have hdeg (v : Fin 3) : directedOutDegree completeOneTail3x3 v = 1 := by
+    rw [completeOneTail3x3, directedOutDegree_apply, ncard_filter_coe_finset,
+      completeOneTail3x3Edges, Finset.filter_map, Finset.card_map]
     revert v
     decide
   have hrec (a b c : Fin 3) : receiverFinset ![a, b, c] = {b, c} := by
     have hf : (Finset.univ.filter fun i : Fin 3 ↦ 0 < i.val) = {1, 2} := by decide
     rw [receiverFinset_apply, hf, Finset.image_insert, Finset.image_singleton]; rfl
   have hex (a : Fin 3) (S : Finset (Fin 3)) :
-      (∃ e ∈ completeOneTail3_3.edges, e.tail = {a} ∧ e.head = S) ↔
+      (∃ e ∈ completeOneTail3x3.edges, e.tail = {a} ∧ e.head = S) ↔
       ∃ i : Fin 3, (mkOneTail3Edge i).tail = {a} ∧ (mkOneTail3Edge i).head = S := by
     constructor
     · rintro ⟨e, he, het, heh⟩
-      rw [completeOneTail3_3, Finset.mem_coe, completeOneTail3_3Edges, Finset.mem_map] at he
+      rw [completeOneTail3x3, Finset.mem_coe, completeOneTail3x3Edges, Finset.mem_map] at he
       rcases he with ⟨i, _, rfl⟩
       exact ⟨i, het, heh⟩
     · rintro ⟨i, hit, hih⟩
@@ -98,17 +98,17 @@ theorem broadcastAdjTensor_3_3_apply (j : Fin 3 → Fin 3) :
       x ≠ y ∧ x ≠ z ∧ y ≠ z := by
     decide
   have hmem (a b c : Fin 3) : (#(receiverFinset ![a, b, c]) = 2 ∧
-      ∃ e ∈ completeOneTail3_3.edges, e.tail = {a} ∧ e.head = receiverFinset ![a, b, c]) ↔
+      ∃ e ∈ completeOneTail3x3.edges, e.tail = {a} ∧ e.head = receiverFinset ![a, b, c]) ↔
       a ≠ b ∧ a ≠ c ∧ b ≠ c := by
     rw [hrec, hex, hdec]
-  rw [← fin3_eta j, congr_fun (broadcastAdjTensor_def 3 3 completeOneTail3_3) ![j 0, j 1, j 2]]
+  rw [← fin3_eta j, congr_fun (broadcastAdjTensor_def 3 3 completeOneTail3x3) ![j 0, j 1, j 2]]
   simp only [Nat.zero_lt_succ, ↓reduceDIte, Nat.reduceSub, Nat.factorial_two, Nat.cast_ofNat]
-  have hdeg0 : directedOutDegree completeOneTail3_3 (![j 0, j 1, j 2] ⟨0, Nat.zero_lt_succ 2⟩) =
+  have hdeg0 : directedOutDegree completeOneTail3x3 (![j 0, j 1, j 2] ⟨0, Nat.zero_lt_succ 2⟩) =
       1 := hdeg _
   have hm' := hmem (j 0) (j 1) (j 2)
-  change (if #(receiverFinset ![j 0, j 1, j 2]) = 2 ∧ ∃ e ∈ completeOneTail3_3.edges,
+  change (if #(receiverFinset ![j 0, j 1, j 2]) = 2 ∧ ∃ e ∈ completeOneTail3x3.edges,
       e.tail = {j 0} ∧ e.head = receiverFinset ![j 0, j 1, j 2] then
-        (1 : ℝ) / ((directedOutDegree completeOneTail3_3
+        (1 : ℝ) / ((directedOutDegree completeOneTail3x3
           (![j 0, j 1, j 2] ⟨0, Nat.zero_lt_succ 2⟩) : ℝ) * 2)
       else 0) = _
   rw [hdeg0, Nat.cast_one, one_mul]
@@ -126,7 +126,7 @@ theorem nonuniform_broadcast_zero_weight_nonunique :
     let lam : ℕ → ℝ := fun k ↦ if k = 2 then 1 else 0
     let A : LayeredTensor 4 := fun k ↦
       if h2 : k = 2 then h2 ▸ broadcastAdjTensor 2 4 bridgeHypergraph
-      else if h3 : k = 3 then h3 ▸ broadcastAdjTensor 3 4 completeOneTailHypergraph3_4
+      else if h3 : k = 3 then h3 ▸ broadcastAdjTensor 3 4 completeOneTailHypergraph3x4
       else 0
     (∀ k ∈ Finset.Icc 2 3, 0 ≤ lam k) ∧ (∑ k ∈ Finset.Icc 2 3, lam k = 1) ∧
       ∃ B₁ ∈ NonuniformBroadcastFeasible 3 4 lam uniformProb4 A,
@@ -146,7 +146,7 @@ theorem nonuniform_broadcast_zero_weight_nonunique :
   have h34 := completeOneTailHypergraph3_4_sanity
   let B₁ : LayeredTensor 4 := fun k ↦ if h2 : k = 2 then h2 ▸ bridgeOptimalKernel else 0
   let B₂ : LayeredTensor 4 := fun k ↦ if h2 : k = 2 then h2 ▸ bridgeOptimalKernel
-    else if h3 : k = 3 then h3 ▸ broadcastAdjTensor 3 4 completeOneTailHypergraph3_4 else 0
+    else if h3 : k = 3 then h3 ▸ broadcastAdjTensor 3 4 completeOneTailHypergraph3x4 else 0
   rcases mem_broadcastFeasible_iff.mp h1a.2.2.2.1 with ⟨hAdm2, hSupp2⟩
   rcases mem_broadcastAdmissible_iff.mp hAdm2 with ⟨hnn2, hfs2, hrow2, hst2⟩
   rcases mem_broadcastAdmissible_iff.mp h34.2.2 with ⟨hnn3, hfs3, _, _⟩
@@ -224,8 +224,8 @@ theorem nonuniform_broadcast_no_shared_v :
     let lam : ℕ → ℝ := fun k ↦ if k = 2 ∨ k = 3 then 1 / 2 else 0
     let A : LayeredTensor 3 := fun k ↦
       if h2 : k = 2 then h2 ▸ broadcastAdjTensor 2 3 completeDigraph3
-      else if h3 : k = 3 then h3 ▸ broadcastAdjTensor 3 3 completeOneTail3_3 else 0
-    IsOneTailUniform 2 completeDigraph3 ∧ IsOneTailUniform 3 completeOneTail3_3 ∧
+      else if h3 : k = 3 then h3 ▸ broadcastAdjTensor 3 3 completeOneTail3x3 else 0
+    IsOneTailUniform 2 completeDigraph3 ∧ IsOneTailUniform 3 completeOneTail3x3 ∧
       (∀ k ∈ Finset.Icc 2 3, 0 < lam k) ∧ (∑ k ∈ Finset.Icc 2 3, lam k = 1) ∧
       mixedProb3 ∈ PosProbSimplex 3 ∧
       mixedOptimalKernel ∈ NonuniformBroadcastFeasible 3 3 lam mixedProb3 A ∧
@@ -550,7 +550,7 @@ theorem nonuniform_broadcast_no_shared_v :
         first | exact absurd rfl hk.1 | exact absurd rfl hk.2 | rfl
   refine ⟨broadcast_nonuniform_p_no_outer_scaling.1,
     isOneTailUniform_iff.mpr ⟨by omega, fun e he ↦ by
-      rw [completeOneTail3_3, Finset.mem_coe, completeOneTail3_3Edges, Finset.mem_map] at he
+      rw [completeOneTail3x3, Finset.mem_coe, completeOneTail3x3Edges, Finset.mem_map] at he
       rcases he with ⟨i, _, rfl⟩
       fin_cases i <;> decide⟩,
     fun k hk ↦ by rw [hIcc] at hk; fin_cases hk <;> norm_num [lam],
@@ -612,14 +612,14 @@ theorem sinkhornBroadcast_gauge_nonunique :
   refine ⟨hp_mem, hfix, fun h ↦ ?_⟩
   have h0 := congr_fun (congr_arg Prod.fst h) 0; norm_num [uv] at h0
 
-private def oneTail3_4Cond (x : Fin 4 × Fin 4 × Fin 4) : Bool :=
+private def oneTail3x4Cond (x : Fin 4 × Fin 4 × Fin 4) : Bool :=
   decide (x.1 ≠ x.2.1 ∧ x.1 ≠ x.2.2 ∧ x.2.1 < x.2.2)
 
-private def mkOneTail3_4Edge (x : {y : Fin 4 × Fin 4 × Fin 4 // oneTail3_4Cond y = true}) :
+private def mkOneTail3x4Edge (x : {y : Fin 4 × Fin 4 × Fin 4 // oneTail3x4Cond y = true}) :
     DirectedHyperedge (Fin 4) :=
   have hx : x.1.1 ≠ x.1.2.1 ∧ x.1.1 ≠ x.1.2.2 ∧ x.1.2.1 < x.1.2.2 := by
     have hf := x.2
-    rw [oneTail3_4Cond] at hf
+    rw [oneTail3x4Cond] at hf
     exact of_decide_eq_true hf
   ⟨{x.1.1}, {x.1.2.1, x.1.2.2}, Finset.singleton_nonempty _,
     ⟨x.1.2.1, Finset.mem_insert_self _ _⟩,
@@ -627,15 +627,15 @@ private def mkOneTail3_4Edge (x : {y : Fin 4 × Fin 4 × Fin 4 // oneTail3_4Cond
       rw [Finset.mem_insert, Finset.mem_singleton] at hmem
       rcases hmem with h | h <;> [exact hx.1 h; exact hx.2.1 h]⟩
 
-private lemma mkOneTail3_4Edge_injective : Function.Injective mkOneTail3_4Edge := by
+private lemma mkOneTail3x4Edge_injective : Function.Injective mkOneTail3x4Edge := by
   rintro ⟨⟨a₁, b₁, c₁⟩, h₁⟩ ⟨⟨a₂, b₂, c₂⟩, h₂⟩ heq
   have ha : a₁ = a₂ := Finset.singleton_injective (congrArg DirectedHyperedge.tail heq)
   have hh : ({b₁, c₁} : Finset (Fin 4)) = {b₂, c₂} := congrArg DirectedHyperedge.head heq
   have hx₁ : a₁ ≠ b₁ ∧ a₁ ≠ c₁ ∧ b₁ < c₁ := by
-    rw [oneTail3_4Cond] at h₁
+    rw [oneTail3x4Cond] at h₁
     exact of_decide_eq_true h₁
   have hx₂ : a₂ ≠ b₂ ∧ a₂ ≠ c₂ ∧ b₂ < c₂ := by
-    rw [oneTail3_4Cond] at h₂
+    rw [oneTail3x4Cond] at h₂
     exact of_decide_eq_true h₂
   have hx₁lt : b₁.val < c₁.val := Fin.lt_def.mp hx₁.2.2
   have hx₂lt : b₂.val < c₂.val := Fin.lt_def.mp hx₂.2.2
@@ -658,30 +658,30 @@ private lemma mkOneTail3_4Edge_injective : Function.Injective mkOneTail3_4Edge :
     · rfl
   exact Subtype.ext (Prod.ext ha (Prod.ext hb hc))
 
-private def completeOneTail3_4Edges : Finset (DirectedHyperedge (Fin 4)) :=
+private def completeOneTail3x4Edges : Finset (DirectedHyperedge (Fin 4)) :=
   ((Finset.univ : Finset (Fin 4 × Fin 4 × Fin 4)).filter
-      (fun x ↦ oneTail3_4Cond x = true)).attach.map
-    ⟨fun x ↦ mkOneTail3_4Edge ⟨x.1, by have h := (Finset.mem_filter.mp x.2).2; exact h⟩, by
+      (fun x ↦ oneTail3x4Cond x = true)).attach.map
+    ⟨fun x ↦ mkOneTail3x4Edge ⟨x.1, by have h := (Finset.mem_filter.mp x.2).2; exact h⟩, by
       intro x₁ x₂ heq
-      have h := mkOneTail3_4Edge_injective heq
-      exact Subtype.ext (congrArg (fun z : {y // oneTail3_4Cond y = true} ↦ z.1) h)⟩
+      have h := mkOneTail3x4Edge_injective heq
+      exact Subtype.ext (congrArg (fun z : {y // oneTail3x4Cond y = true} ↦ z.1) h)⟩
 
 /-- Complete `3`-uniform one-tail directed hypergraph on `Fin 4` (`12` hyperedges). -/
-def completeOneTail3_4 : DirectedHypergraph (Fin 4) where
-  edges := (completeOneTail3_4Edges : Set (DirectedHyperedge (Fin 4)))
+def completeOneTail3x4 : DirectedHypergraph (Fin 4) where
+  edges := (completeOneTail3x4Edges : Set (DirectedHyperedge (Fin 4)))
 
-private def oneTail3_4At (v : Fin 4) (x : Fin 4 × Fin 4 × Fin 4) : Bool :=
+private def oneTail3x4At (v : Fin 4) (x : Fin 4 × Fin 4 × Fin 4) : Bool :=
   decide (x.1 = v ∧ x.1 ≠ x.2.1 ∧ x.1 ≠ x.2.2 ∧ x.2.1 < x.2.2)
 
-private def oneTail3_4SetAt (v : Fin 4) : Finset (Fin 4 × Fin 4 × Fin 4) :=
-  (Finset.univ : Finset (Fin 4 × Fin 4 × Fin 4)).filter fun x ↦ oneTail3_4At v x = true
+private def oneTail3x4SetAt (v : Fin 4) : Finset (Fin 4 × Fin 4 × Fin 4) :=
+  (Finset.univ : Finset (Fin 4 × Fin 4 × Fin 4)).filter fun x ↦ oneTail3x4At v x = true
 
-private lemma oneTail3_4SetAt_card (v : Fin 4) : #(oneTail3_4SetAt v) = 3 := by
+private lemma oneTail3x4SetAt_card (v : Fin 4) : #(oneTail3x4SetAt v) = 3 := by
   fin_cases v <;> decide
 
-private lemma mem_oneTail3_4SetAt_iff (v : Fin 4) (x : Fin 4 × Fin 4 × Fin 4) :
-    x ∈ oneTail3_4SetAt v ↔ x.1 = v ∧ oneTail3_4Cond x = true := by
-  rw [oneTail3_4SetAt, Finset.mem_filter, oneTail3_4At, oneTail3_4Cond]
+private lemma mem_oneTail3x4SetAt_iff (v : Fin 4) (x : Fin 4 × Fin 4 × Fin 4) :
+    x ∈ oneTail3x4SetAt v ↔ x.1 = v ∧ oneTail3x4Cond x = true := by
+  rw [oneTail3x4SetAt, Finset.mem_filter, oneTail3x4At, oneTail3x4Cond]
   constructor
   · intro h
     have h1 := of_decide_eq_true h.2
@@ -689,34 +689,34 @@ private lemma mem_oneTail3_4SetAt_iff (v : Fin 4) (x : Fin 4 × Fin 4 × Fin 4) 
   · rintro ⟨h1, h2⟩
     exact ⟨Finset.mem_univ x, decide_eq_true ⟨h1, of_decide_eq_true h2⟩⟩
 
-private lemma directedOutDegree_completeOneTail3_4 (v : Fin 4) :
-    directedOutDegree completeOneTail3_4 v = 3 := by
+private lemma directedOutDegree_completeOneTail3x4 (v : Fin 4) :
+    directedOutDegree completeOneTail3x4 v = 3 := by
   classical
-  rw [completeOneTail3_4, directedOutDegree_apply, ncard_filter_coe_finset]
-  have hbij : #(oneTail3_4SetAt v) = #(completeOneTail3_4Edges.filter fun e ↦ e.tail = {v}) :=
+  rw [completeOneTail3x4, directedOutDegree_apply, ncard_filter_coe_finset]
+  have hbij : #(oneTail3x4SetAt v) = #(completeOneTail3x4Edges.filter fun e ↦ e.tail = {v}) :=
     Finset.card_bij
-      (fun x hx ↦ mkOneTail3_4Edge ⟨x, ((mem_oneTail3_4SetAt_iff v x).mp hx).2⟩)
+      (fun x hx ↦ mkOneTail3x4Edge ⟨x, ((mem_oneTail3x4SetAt_iff v x).mp hx).2⟩)
       (fun x hx ↦ Finset.mem_filter.mpr ⟨by
-        rw [completeOneTail3_4Edges, Finset.mem_map]
+        rw [completeOneTail3x4Edges, Finset.mem_map]
         refine ⟨⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ x,
-          ((mem_oneTail3_4SetAt_iff v x).mp hx).2⟩⟩, Finset.mem_attach _ _, rfl⟩,
+          ((mem_oneTail3x4SetAt_iff v x).mp hx).2⟩⟩, Finset.mem_attach _ _, rfl⟩,
         by
           change ({x.1} : Finset (Fin 4)) = {v}
-          rw [((mem_oneTail3_4SetAt_iff v x).mp hx).1]⟩)
-      (fun _ _ _ _ heq ↦ congrArg Subtype.val (mkOneTail3_4Edge_injective heq))
+          rw [((mem_oneTail3x4SetAt_iff v x).mp hx).1]⟩)
+      (fun _ _ _ _ heq ↦ congrArg Subtype.val (mkOneTail3x4Edge_injective heq))
       (fun e he ↦ by
         have he1 := (Finset.mem_filter.mp he).1
         have he2 := (Finset.mem_filter.mp he).2
-        rw [completeOneTail3_4Edges, Finset.mem_map] at he1
+        rw [completeOneTail3x4Edges, Finset.mem_map] at he1
         rcases he1 with ⟨⟨x, hx⟩, _, rfl⟩
         have hx1 : x.1 = v := Finset.singleton_injective he2
-        exact ⟨x, (mem_oneTail3_4SetAt_iff v x).mpr ⟨hx1, (Finset.mem_filter.mp hx).2⟩, rfl⟩)
+        exact ⟨x, (mem_oneTail3x4SetAt_iff v x).mpr ⟨hx1, (Finset.mem_filter.mp hx).2⟩, rfl⟩)
   rw [← hbij]
-  exact oneTail3_4SetAt_card v
+  exact oneTail3x4SetAt_card v
 
-/-- Explicit entrywise formula for `broadcastAdjTensor 3 4 completeOneTail3_4`. -/
+/-- Explicit entrywise formula for `broadcastAdjTensor 3 4 completeOneTail3x4`. -/
 theorem broadcastAdjTensor_3_4_apply (j : Fin 3 → Fin 4) :
-    broadcastAdjTensor 3 4 completeOneTail3_4 j =
+    broadcastAdjTensor 3 4 completeOneTail3x4 j =
       if j 0 ≠ j 1 ∧ j 0 ≠ j 2 ∧ j 1 ≠ j 2 then 1 / 6 else 0 := by
   classical
   have hrec (a b c : Fin 4) : receiverFinset ![a, b, c] = {b, c} := by
@@ -724,7 +724,7 @@ theorem broadcastAdjTensor_3_4_apply (j : Fin 3 → Fin 4) :
     rw [receiverFinset_apply, hf, Finset.image_insert, Finset.image_singleton]; rfl
   have hex (a b c : Fin 4) :
       (#({b, c} : Finset (Fin 4)) = 2 ∧
-        ∃ e ∈ completeOneTail3_4.edges, e.tail = {a} ∧ e.head = {b, c}) ↔
+        ∃ e ∈ completeOneTail3x4.edges, e.tail = {a} ∧ e.head = {b, c}) ↔
       a ≠ b ∧ a ≠ c ∧ b ≠ c := by
     constructor
     · rintro ⟨hcard, e, _, het, heh⟩
@@ -736,41 +736,41 @@ theorem broadcastAdjTensor_3_4_apply (j : Fin 3 → Fin 4) :
     · rintro ⟨hab, hac, hbc⟩
       refine ⟨Finset.card_pair hbc, ?_⟩
       by_cases hlt : b < c
-      · have hcond : oneTail3_4Cond (a, b, c) = true := by
-          rw [oneTail3_4Cond]; exact decide_eq_true ⟨hab, hac, hlt⟩
-        refine ⟨mkOneTail3_4Edge ⟨(a, b, c), hcond⟩, ?_, rfl, rfl⟩
-        rw [completeOneTail3_4, Finset.mem_coe, completeOneTail3_4Edges, Finset.mem_map]
+      · have hcond : oneTail3x4Cond (a, b, c) = true := by
+          rw [oneTail3x4Cond]; exact decide_eq_true ⟨hab, hac, hlt⟩
+        refine ⟨mkOneTail3x4Edge ⟨(a, b, c), hcond⟩, ?_, rfl, rfl⟩
+        rw [completeOneTail3x4, Finset.mem_coe, completeOneTail3x4Edges, Finset.mem_map]
         exact ⟨⟨(a, b, c), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hcond⟩⟩,
           Finset.mem_attach _ _, rfl⟩
       · have hgt : c < b := Fin.lt_def.mpr (by
           have hne : b.val ≠ c.val := fun h ↦ hbc (Fin.ext h)
           have hnl : ¬ b.val < c.val := fun h ↦ hlt (Fin.lt_def.mpr h)
           omega)
-        have hcond : oneTail3_4Cond (a, c, b) = true := by
-          rw [oneTail3_4Cond]; exact decide_eq_true ⟨hac, hab, hgt⟩
-        refine ⟨mkOneTail3_4Edge ⟨(a, c, b), hcond⟩, ?_, rfl, ?_⟩
-        · rw [completeOneTail3_4, Finset.mem_coe, completeOneTail3_4Edges, Finset.mem_map]
+        have hcond : oneTail3x4Cond (a, c, b) = true := by
+          rw [oneTail3x4Cond]; exact decide_eq_true ⟨hac, hab, hgt⟩
+        refine ⟨mkOneTail3x4Edge ⟨(a, c, b), hcond⟩, ?_, rfl, ?_⟩
+        · rw [completeOneTail3x4, Finset.mem_coe, completeOneTail3x4Edges, Finset.mem_map]
           exact ⟨⟨(a, c, b), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hcond⟩⟩,
             Finset.mem_attach _ _, rfl⟩
-        · dsimp only [mkOneTail3_4Edge]
+        · dsimp only [mkOneTail3x4Edge]
           exact Finset.pair_comm c b
-  rw [← fin3_eta j, congr_fun (broadcastAdjTensor_def 3 4 completeOneTail3_4) ![j 0, j 1, j 2]]
+  rw [← fin3_eta j, congr_fun (broadcastAdjTensor_def 3 4 completeOneTail3x4) ![j 0, j 1, j 2]]
   simp only [Nat.zero_lt_succ, ↓reduceDIte, Nat.reduceSub, Nat.factorial_two, Nat.cast_ofNat]
-  have hdeg0 : directedOutDegree completeOneTail3_4 (![j 0, j 1, j 2] ⟨0, Nat.zero_lt_succ 2⟩) =
-      3 := directedOutDegree_completeOneTail3_4 _
+  have hdeg0 : directedOutDegree completeOneTail3x4 (![j 0, j 1, j 2] ⟨0, Nat.zero_lt_succ 2⟩) =
+      3 := directedOutDegree_completeOneTail3x4 _
   have hval : (1 : ℝ) / ((3 : ℝ) * 2) = 1 / 6 := by norm_num
   have hm' := hex (j 0) (j 1) (j 2)
   rw [← hrec (j 0) (j 1) (j 2)] at hm'
-  change (if #(receiverFinset ![j 0, j 1, j 2]) = 2 ∧ ∃ e ∈ completeOneTail3_4.edges,
+  change (if #(receiverFinset ![j 0, j 1, j 2]) = 2 ∧ ∃ e ∈ completeOneTail3x4.edges,
       e.tail = {j 0} ∧ e.head = receiverFinset ![j 0, j 1, j 2] then
-        (1 : ℝ) / ((directedOutDegree completeOneTail3_4
+        (1 : ℝ) / ((directedOutDegree completeOneTail3x4
           (![j 0, j 1, j 2] ⟨0, Nat.zero_lt_succ 2⟩) : ℝ) * 2)
       else 0) = _
   rw [hdeg0, Nat.cast_ofNat, hval]
   exact if_congr hm' rfl rfl
 
 /-- For `k = 3`, one step of `sinkhornBroadcastStep` from `(1, 1)` does not enforce
-`η(u⁺, v⁺) = p` even on a genuinely Slater-feasible instance (`completeOneTail3_4` with
+`η(u⁺, v⁺) = p` even on a genuinely Slater-feasible instance (`completeOneTail3x4` with
 `p = (2/9, 5/18, 2/9, 5/18)`), showing that Algorithm 1's un-damped `v`-update is not an exact
 dual block maximization (`v2` `main.tex:433, 456-463`) because receiver scaling enters
 quadratically in `broadcastScale` yet uses exponent `1` on `p ⊘ η`. -/
@@ -778,30 +778,30 @@ theorem sinkhornBroadcast_one_step_eta_ne_p :
     let lam : ℕ → ℝ := fun k ↦ if k = 3 then 1 else 0
     let p : Fin 4 → ℝ := ![2 / 9, 5 / 18, 2 / 9, 5 / 18]
     let A : LayeredTensor 4 := fun k ↦
-      if hk : k = 3 then hk ▸ broadcastAdjTensor 3 4 completeOneTail3_4 else 0
+      if hk : k = 3 then hk ▸ broadcastAdjTensor 3 4 completeOneTail3x4 else 0
     let uv₁ := sinkhornBroadcastStep 3 4 lam p A (fun _ ↦ 1, fun _ ↦ 1)
-    IsOneTailUniform 3 completeOneTail3_4 ∧
-      (∀ v : Fin 4, 0 < directedOutDegree completeOneTail3_4 v) ∧
+    IsOneTailUniform 3 completeOneTail3x4 ∧
+      (∀ v : Fin 4, 0 < directedOutDegree completeOneTail3x4 v) ∧
       p ∈ PosProbSimplex 4 ∧
       (IsNonnegTensor (A 3) ∧ IsFrontSymmetric (A 3)) ∧
       (∃ B₀ ∈ BroadcastFeasible 3 4 p (A 3), HasSameSupport B₀ (A 3)) ∧
       broadcastEta 3 4 lam p A uv₁.1 uv₁.2 ≠ p := by
   intro lam p A uv₁
   have hIcc : (Finset.Icc 2 3 : Finset ℕ) = {2, 3} := by decide
-  have hUnif : IsOneTailUniform 3 completeOneTail3_4 := by
+  have hUnif : IsOneTailUniform 3 completeOneTail3x4 := by
     refine isOneTailUniform_iff.mpr ⟨by omega, fun e he ↦ ?_⟩
-    rw [completeOneTail3_4, Finset.mem_coe, completeOneTail3_4Edges, Finset.mem_map] at he
+    rw [completeOneTail3x4, Finset.mem_coe, completeOneTail3x4Edges, Finset.mem_map] at he
     rcases he with ⟨⟨x, hx⟩, _, rfl⟩
     have hf := (Finset.mem_filter.mp hx).2
-    rw [oneTail3_4Cond] at hf
+    rw [oneTail3x4Cond] at hf
     exact ⟨Finset.card_singleton x.1, Finset.card_pair (of_decide_eq_true hf).2.2.ne⟩
-  have hDegPos (v : Fin 4) : 0 < directedOutDegree completeOneTail3_4 v := by
-    rw [directedOutDegree_completeOneTail3_4 v]; omega
+  have hDegPos (v : Fin 4) : 0 < directedOutDegree completeOneTail3x4 v := by
+    rw [directedOutDegree_completeOneTail3x4 v]; omega
   have hp_mem : p ∈ PosProbSimplex 4 := mem_posProbSimplex_iff.mpr
     ⟨⟨fun i ↦ by fin_cases i <;> norm_num [p],
       by rw [Fin.sum_univ_four]; norm_num [p]⟩,
       fun i ↦ by fin_cases i <;> norm_num [p]⟩
-  have hA3_eq : A 3 = broadcastAdjTensor 3 4 completeOneTail3_4 := by
+  have hA3_eq : A 3 = broadcastAdjTensor 3 4 completeOneTail3x4 := by
     simp only [A, ↓reduceDIte]
   have hA3_nn : IsNonnegTensor (A 3) := by
     rw [hA3_eq]; exact isNonnegTensor_broadcastAdjTensor 3 4 _

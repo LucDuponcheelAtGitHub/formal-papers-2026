@@ -19,34 +19,31 @@ import Mathlib.LinearAlgebra.FreeModule.Basic
 /-!
 # Explicit Four-Generator Zhang Twist Calculation
 
-This module formalizes Section 4.2 (`subsec:four`, *"A four-generator calculation"*,
-lines 646--766) of Weiheng Xia, *"The Auslander--Reiten conjecture for quantum complete
-intersections"*, `arXiv:2609.24007v1`, indexing the four generators by `0, 1, 2, 3 : Fin 4`
+This module formalizes Section 4.2 (*"A four-generator calculation"*) of Weiheng Xia,
+*"The Auslander--Reiten conjecture for quantum complete intersections"*, `arXiv:2609.24007v1`,
+indexing the four generators by `0, 1, 2, 3 : Fin 4`
 (corresponding to `1, 2, 3, 4` in the source text):
 
-1. **Intermediate algebras and parameter table** (lines 648--664): explicit four-generator stage
+1. **Intermediate algebras and parameter table**: explicit four-generator stage
    algebras `FourGenB4`, `FourGenB3`, `FourGenB2`, `FourGenB1`, verification of the six
    commutation parameters `(01, 02, 03, 12, 13, 23)` at every stage, and diagonal scaling tuples
    for `fourGenSigma4`, `fourGenSigma3`, `fourGenSigma2`.
-2. **First step `B_4` to `B_3`** (lines 669--698): action of `fourGenSigma4` on the four
+2. **First step `B_4` to `B_3`**: action of `fourGenSigma4` on the four
    generators, twisted commutation with `x_3`, the graded algebra isomorphism `fourGenPhi4` with
    three-factor ordered monomial scalar `q_{03}^{-α_0 α_3} q_{13}^{-α_1 α_3} q_{23}^{-α_2 α_3}`,
    and the four homogeneous generator action formulas on `M_3`.
-3. **Second step `B_3` to `B_2`** (lines 700--733): action of `fourGenSigma3`, centrality of
+3. **Second step `B_3` to `B_2`**: action of `fourGenSigma3`, centrality of
    `x_3`, twisted commutation with `x_2`, the graded algebra isomorphism `fourGenPhi3` with
    two-factor ordered monomial scalar `q_{02}^{-α_0 α_2} q_{12}^{-α_1 α_2}`, and the four
    homogeneous generator action formulas on `M_2`.
-4. **Third step `B_2` to `B_1`, three-step projectivity chain, and field descent**
-   (lines 735--766): action of `fourGenSigma2`, centrality of `x_2` and `x_3`, identification of
+4. **Third step `B_2` to `B_1`, three-step projectivity chain, and field descent**:
+   action of `fourGenSigma2`, centrality of `x_2` and `x_3`, identification of
    `B_1` with `TruncPoly k a`, the graded algebra isomorphism `fourGenPhi2` with single-factor
    ordered monomial scalar `q_{01}^{-α_0 α_1}`, the four homogeneous generator action formulas on
    `M_1`, freeness of `M_1` and the three-step projectivity chain over an algebraically closed
    field, and descent from `AlgebraicClosure k` to an arbitrary base field `k`.
 
-All declarations are proved under standard Lean axioms together with the allowlisted
-Avramov--Buchweitz pillar
-`IsLocalRing.avramovBuchweitz_projectiveDimension_ne_top_of_ext_even_zero` used via
-`free_of_ext_two_zero_truncPoly`.
+All proofs rely strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -65,16 +62,16 @@ Avramov--Buchweitz pillar
 
 ## Source correspondence
 
-* Parameter and automorphism table (L648--664): `FourGenB4`, `FourGenB3`, `FourGenB2`,
+* Section 4.2, parameter and automorphism table: `FourGenB4`, `FourGenB3`, `FourGenB2`,
   `FourGenB1`, `fourGen_param_B4`, `fourGen_param_B3`, `fourGen_param_B2`, `fourGen_param_B1`,
   `fourGen_diagParam_B4`, `fourGen_diagParam_B3`, `fourGen_diagParam_B2`
-* First step `B_4 → B_3` (L669--698): `fourGenSigma4_gen_zero`..`three`,
+* Section 4.2, first step `B_4 → B_3`: `fourGenSigma4_gen_zero`..`three`,
   `fourGenB4_twist_comm_three`, `fourGenPhi4`, `fourGenPhi4_monomial`,
   `fourGenMod3_gen_zero_smul`..`three_smul`
-* Second step `B_3 → B_2` (L700--733): `fourGenSigma3_gen_zero`..`three`,
+* Section 4.2, second step `B_3 → B_2`: `fourGenSigma3_gen_zero`..`three`,
   `fourGenB3_gen_three_central`, `fourGenB3_twist_comm_two`, `fourGenB3_twist_comm_two_three`,
   `fourGenPhi3`, `fourGenPhi3_monomial`, `fourGenMod2_gen_zero_smul`..`three_smul`
-* Third step `B_2 → B_1` & chain (L735--766): `fourGenSigma2_gen_zero`..`three`,
+* Section 4.2, third step `B_2 → B_1` & chain: `fourGenSigma2_gen_zero`..`three`,
   `fourGenB2_gen_two_central`, `fourGenB2_gen_three_central`, `fourGenB2_twist_comm_zero_one`,
   `fourGenB1EquivTruncPoly`, `fourGenPhi2`, `fourGenPhi2_monomial`,
   `fourGenMod1_gen_zero_smul`..`three_smul`, `fourGenB1_free_of_ext_two_zero`,
@@ -95,7 +92,7 @@ open CategoryTheory CategoryTheory.Abelian
 
 universe u
 
-/-! ### 1. Intermediate Four-Generator Algebras and Parameter Table (L648--664) -/
+/-! ### 1. Intermediate Four-Generator Algebras and Parameter Table -/
 
 section TableAndAlgebras
 
@@ -263,7 +260,7 @@ theorem fourGen_diagParam_B2 {k : Type u} [Field k] (q : Fin 4 → Fin 4 → kˣ
 
 end TableAndAlgebras
 
-/-! ### 2. First Step: `B_4` to `B_3` (L669--698) -/
+/-! ### 2. First Step: `B_4` to `B_3` -/
 
 section FirstStep
 
@@ -502,7 +499,7 @@ theorem fourGenMod3_gen_three_smul (k : Type u) [Field k] (a : Fin 4 → ℕ)
 
 end FirstStep
 
-/-! ### 3. Second Step: `B_3` to `B_2` (L700--733) -/
+/-! ### 3. Second Step: `B_3` to `B_2` -/
 
 section SecondStep
 
@@ -759,7 +756,7 @@ theorem fourGenMod2_gen_three_smul (k : Type u) [Field k] (a : Fin 4 → ℕ)
 
 end SecondStep
 
-/-! ### 4. Third Step (`B_2` to `B_1`), Three-Step Chain, and Field Descent (L735--766) -/
+/-! ### 4. Third Step (`B_2` to `B_1`), Three-Step Chain, and Field Descent -/
 
 section ThirdStepAndChain
 

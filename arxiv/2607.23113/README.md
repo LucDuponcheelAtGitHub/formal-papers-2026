@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2607.23113` — *Linear relations modulo meager sets*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Marek Balcerzak and Paolo Leonetti, *Linear relations modulo meager sets* (`arXiv:2607.23113`). Every compiled definition, lemma, proposition, theorem, corollary, remark, and example in `main8.tex` is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `megatheorem` axioms and zero open-conjecture assumptions.
 
 ## Formalization Notes
@@ -40,7 +42,7 @@ All main theorems, propositions, lemmas, and corollaries of the paper hold as st
 
 - **Title**: *Linear relations modulo meager sets*
 - **Authors**: Marek Balcerzak and Paolo Leonetti
-- **Source**: [https://arxiv.org/abs/2607.23113](https://arxiv.org/abs/2607.23113) (`arXiv:2607.23113`, `arXiv math.GN`, dated 2026-07-25; no explicit version suffix `vN` is recorded in `SOURCE_LICENSE.txt`)
+- **Source**: [https://arxiv.org/abs/2607.23113](https://arxiv.org/abs/2607.23113) (`arXiv:2607.23113v1`, `arXiv math.GN`, dated 2026-07-25; no explicit version suffix `vN` is recorded in `SOURCE_LICENSE.txt`)
 - **Copyright / Public-Domain Dedication**: Dedicated to the public domain by the authors under the CC0 1.0 Universal Public Domain Dedication (`SOURCE_LICENSE.txt`; no separate copyright reservation line appears in `main8.tex`).
 - **Source Paper License**: CC0 1.0 Universal (`CC0 1.0`) Public Domain Dedication — [https://creativecommons.org/publicdomain/zero/1.0/](https://creativecommons.org/publicdomain/zero/1.0/) (full text: [https://creativecommons.org/publicdomain/zero/1.0/legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode)).
 - **Disclaimer of Warranties**: The source work is provided "as-is", without warranties or representations of any kind, as set forth in Section 4(b) of the CC0 1.0 legal code ([https://creativecommons.org/publicdomain/zero/1.0/legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode)).

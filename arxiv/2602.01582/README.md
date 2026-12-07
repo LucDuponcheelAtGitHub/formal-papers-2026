@@ -1,5 +1,7 @@
 # Formalization of *On the Fragility of AI-Based Channel Decoders under Small Channel Perturbations* (`arXiv:2602.01582v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record compiled-source mathematical discrepancies identified while formalizing Haoyu Lei, Mohammad Jalali, Chin Wa Lau, and Farzan Farnia, *On the Fragility of AI-Based Channel Decoders under Small Channel Perturbations* (`arXiv:2602.01582v1`, `main.tex`). All main statements in the paper (Proposition 4.1, Proposition 4.2, and Theorem 4.3) hold as stated; the single item below concerns an intermediate deterministic inequality in the proof of Theorem 4.3 in Appendix A.3.3.

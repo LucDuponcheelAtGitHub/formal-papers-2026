@@ -14,14 +14,15 @@ module
 public import Papers.arxiv_2609_17713.Defs
 public import Papers.arxiv_2609_17713.Structure
 public import Mathlib.Algebra.Module.Pi
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Span.Basic
-public import Mathlib.Topology.Algebra.Order.Field
 public import Mathlib.Topology.Constructions
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Algebra.Ring.Real
 
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finrank
@@ -48,7 +49,7 @@ solution exists.
 
 ## Source correspondence
 
-- `\label{eq:lp}` (`manuscript.tex`, lines 421–426): `ColoredKnapsack.IsLPFeasible`,
+- Eq. (3.1) (`manuscript.tex`, lines 421–426): `ColoredKnapsack.IsLPFeasible`,
   `ColoredKnapsack.lpObj`, `ColoredKnapsack.lpRelaxationOpt`,
   `ColoredKnapsack.opt_le_lpRelaxationOpt`.
 - Basic feasible solution fractionality bound and existence (`manuscript.tex`, lines 427–428):
@@ -61,7 +62,7 @@ solution exists.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17713
 
@@ -74,21 +75,23 @@ variable {n m : ℕ} (I : ColoredKnapsack n m)
 /-! ### LP Relaxation $\mathrm{LP_{Col}}$ -/
 
 /-- Fractional weight $\sum_{i \in \mathcal{I}} w_i x_i$ of a vector $x \in \mathbb{R}^n$. -/
-def lpWeight (x : Fin n → ℝ) : ℝ :=
+@[expose] def lpWeight (x : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, (I.weight i : ℝ) * x i
 
 theorem lpWeight_def (x : Fin n → ℝ) :
-    I.lpWeight x = ∑ i : Fin n, (I.weight i : ℝ) * x i := rfl
+    I.lpWeight x = ∑ i : Fin n, (I.weight i : ℝ) * x i := by
+  unfold lpWeight; rfl
 
 /-- Left-hand side $\sum_{i \in \mathcal{I}_c} x_i -
 \sum_{i \in \mathcal{I} \setminus \mathcal{I}_c} x_i$ of the color constraint for color
 $c \in \mathcal{C}$. -/
-def lpColorSlack (x : Fin n → ℝ) (c : Fin m) : ℝ :=
+@[expose] def lpColorSlack (x : Fin n → ℝ) (c : Fin m) : ℝ :=
   (∑ i ∈ I.colorClass c, x i) - (∑ i ∈ Finset.univ \ I.colorClass c, x i)
 
 theorem lpColorSlack_def (x : Fin n → ℝ) (c : Fin m) :
     I.lpColorSlack x c =
-      (∑ i ∈ I.colorClass c, x i) - (∑ i ∈ Finset.univ \ I.colorClass c, x i) := rfl
+      (∑ i ∈ I.colorClass c, x i) - (∑ i ∈ Finset.univ \ I.colorClass c, x i) := by
+  unfold lpColorSlack; rfl
 
 theorem lpColorSlack_eq_sum_ite (x : Fin n → ℝ) (c : Fin m) :
     I.lpColorSlack x c = ∑ i : Fin n, (if I.color i = c then (1 : ℝ) else -1) * x i := by
@@ -118,17 +121,18 @@ theorem lpColorSlack_eq_sum_ite (x : Fin n → ℝ) (c : Fin m) :
   linarith
 
 /-- Linear programming objective $\sum_{i \in \mathcal{I}} p_i x_i$. -/
-def lpObj (x : Fin n → ℝ) : ℝ :=
+@[expose] def lpObj (x : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, (I.profit i : ℝ) * x i
 
 theorem lpObj_def (x : Fin n → ℝ) :
-    I.lpObj x = ∑ i : Fin n, (I.profit i : ℝ) * x i := rfl
+    I.lpObj x = ∑ i : Fin n, (I.profit i : ℝ) * x i := by
+  unfold lpObj; rfl
 
 /-- Feasibility of $x \in \mathbb{R}^n$ for the LP relaxation $\mathrm{LP_{Col}}$:
 $x_i \in [0, 1]$ for all $i$, $\sum_{i \in \mathcal{I}} w_i x_i \le b$, and
 $\sum_{i \in \mathcal{I}_c} x_i - \sum_{i \in \mathcal{I} \setminus \mathcal{I}_c} x_i \le 1$
 for all $c \in \mathcal{C}$. -/
-def IsLPFeasible (x : Fin n → ℝ) : Prop :=
+@[expose] def IsLPFeasible (x : Fin n → ℝ) : Prop :=
   (∀ i : Fin n, 0 ≤ x i ∧ x i ≤ 1) ∧
     I.lpWeight x ≤ (I.capacity : ℝ) ∧
     ∀ c : Fin m, I.lpColorSlack x c ≤ 1
@@ -140,8 +144,10 @@ theorem isLPFeasible_iff {x : Fin n → ℝ} :
       ∀ c : Fin m, I.lpColorSlack x c ≤ 1 := Iff.rfl
 
 /-- The polytope of feasible solutions to $\mathrm{LP_{Col}}$. -/
-def lpFeasibleSet : Set (Fin n → ℝ) :=
+@[expose] def lpFeasibleSet : Set (Fin n → ℝ) :=
   {x | I.IsLPFeasible x}
+
+theorem lpFeasibleSet_def : I.lpFeasibleSet = {x | I.IsLPFeasible x} := rfl
 
 theorem zero_isLPFeasible : I.IsLPFeasible 0 := by
   refine ⟨fun _ ↦ ⟨le_rfl, zero_le_one⟩, ?_, ?_⟩
@@ -153,11 +159,15 @@ theorem lpFeasibleSet_nonempty : I.lpFeasibleSet.Nonempty :=
   ⟨0, I.zero_isLPFeasible⟩
 
 /-- Characteristic vector $\mathbf{1}_S \in \{0, 1\}^n$ of a subset $S \subseteq \mathcal{I}$. -/
-def indicatorVec (S : Finset (Fin n)) : Fin n → ℝ :=
+@[expose] def indicatorVec (S : Finset (Fin n)) : Fin n → ℝ :=
   fun i ↦ if i ∈ S then 1 else 0
 
+theorem indicatorVec_def (S : Finset (Fin n)) :
+    indicatorVec S = fun i ↦ if i ∈ S then 1 else 0 := rfl
+
 theorem indicatorVec_apply (S : Finset (Fin n)) (i : Fin n) :
-    indicatorVec S i = if i ∈ S then 1 else 0 := rfl
+    indicatorVec S i = if i ∈ S then 1 else 0 := by
+  unfold indicatorVec; rfl
 
 theorem lpWeight_indicatorVec (S : Finset (Fin n)) :
     I.lpWeight (indicatorVec S) = (I.totalWeight S : ℝ) := by
@@ -239,7 +249,7 @@ theorem isCompact_lpFeasibleSet : IsCompact I.lpFeasibleSet := by
 
 /-- A vector $x^\ast \in \mathbb{R}^n$ is an optimal solution to $\mathrm{LP_{Col}}$ if it is
 LP-feasible and maximizes $\sum_{i \in \mathcal{I}} p_i x_i$ over all LP-feasible vectors. -/
-def IsOptimalLPSolution (x : Fin n → ℝ) : Prop :=
+@[expose] def IsOptimalLPSolution (x : Fin n → ℝ) : Prop :=
   I.IsLPFeasible x ∧ ∀ y : Fin n → ℝ, I.IsLPFeasible y → I.lpObj y ≤ I.lpObj x
 
 theorem isOptimalLPSolution_iff {x : Fin n → ℝ} :
@@ -254,8 +264,11 @@ theorem exists_isOptimalLPSolution : ∃ x : Fin n → ℝ, I.IsOptimalLPSolutio
 
 /-- Optimal value $z_{\mathrm{LP}} = \max \{ \sum_{i \in \mathcal{I}} p_i x_i : x \text{ feasible
 for } \mathrm{LP_{Col}} \}$ of the linear programming relaxation. -/
-noncomputable def lpRelaxationOpt : ℝ :=
+@[expose] noncomputable def lpRelaxationOpt : ℝ :=
   sSup (I.lpObj '' I.lpFeasibleSet)
+
+theorem lpRelaxationOpt_def :
+    I.lpRelaxationOpt = sSup (I.lpObj '' I.lpFeasibleSet) := rfl
 
 theorem IsOptimalLPSolution.lpObj_eq_lpRelaxationOpt {x : Fin n → ℝ}
     (hx : I.IsOptimalLPSolution x) : I.lpObj x = I.lpRelaxationOpt := by
@@ -288,7 +301,7 @@ theorem opt_le_lpRelaxationOpt : (I.opt : ℝ) ≤ I.lpRelaxationOpt := by
 coordinate unit vectors $e_i$ for tight bounds $x_i \in \{0, 1\}$, the weight vector $w$ when
 $\sum_i w_i x_i = b$, and color incidence vectors $\mathbf{1}_{\mathcal{I}_c} -
 \mathbf{1}_{\mathcal{I} \setminus \mathcal{I}_c}$ for tight color constraints. -/
-def activeNormalSet (x : Fin n → ℝ) : Set (Fin n → ℝ) :=
+@[expose] def activeNormalSet (x : Fin n → ℝ) : Set (Fin n → ℝ) :=
   {v | (∃ i : Fin n, (x i = 0 ∨ x i = 1) ∧ v = Pi.single i 1) ∨
        (I.lpWeight x = (I.capacity : ℝ) ∧ v = fun i ↦ (I.weight i : ℝ)) ∨
        (∃ c : Fin m, I.lpColorSlack x c = 1 ∧
@@ -297,7 +310,7 @@ def activeNormalSet (x : Fin n → ℝ) : Set (Fin n → ℝ) :=
 /-- A point $x \in \mathbb{R}^n$ is a *basic feasible solution* (extreme point) of
 $\mathrm{LP_{Col}}$ if it is LP-feasible and its active constraint normal vectors span
 $\mathbb{R}^n$ (equivalently, contain $n$ linearly independent active constraints). -/
-def IsBasicLPFeasible (x : Fin n → ℝ) : Prop :=
+@[expose] def IsBasicLPFeasible (x : Fin n → ℝ) : Prop :=
   I.IsLPFeasible x ∧ Submodule.span ℝ (I.activeNormalSet x) = ⊤
 
 theorem isBasicLPFeasible_iff {x : Fin n → ℝ} :

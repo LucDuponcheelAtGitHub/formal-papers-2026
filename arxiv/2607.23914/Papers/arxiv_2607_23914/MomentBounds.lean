@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Apratim Dey, "The Phase Transition in
-   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v1),
+   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v2),
    https://arxiv.org/abs/2607.23914. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Probability.Independence.Integration
 Uniform second-, fourth-, and third-moment bounds for the overlap sequence $\rho_k$ (both for
 $\alpha > 0$ and repaired uniformly in $k$ for $\alpha < 0$) for ordinary and spherical Oja's
 algorithm in Apratim Dey, *The Phase Transition in Online PCA Depends on $n/d\log(d)$, not $n/d$*
-(`arXiv:2607.23914v1`).
+(`arXiv:2607.23914v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ algorithm in Apratim Dey, *The Phase Transition in Online PCA Depends on $n/d\lo
 
 ## Formalization Notes
 
-In `arXiv:2607.23914v1` (`sections/proofs.tex`, `lemma:uniform_bounds_rho`), the bound
+In `arXiv:2607.23914v2` (`sections/proofs.tex`, `lemma:uniform_bounds_rho`), the bound
 $\mathbb{E}|\rho_k|^3 \le C \exp(3\alpha k / d) / d^{3/2}$ fails for $\alpha < 0$ uniformly in $k$
 due to persistent $O(1/d)$ noise (counterexample in `Counterexamples.lean`). Here
 `lemma_uniform_bounds_rho_pos_alpha` proves the exponential bound for $\alpha > 0$, while

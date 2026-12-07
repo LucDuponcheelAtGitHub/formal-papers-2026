@@ -1362,7 +1362,9 @@ theorem zamir_induction (k Δ M : ℕ) (hM : 1 ≤ M) :
         (C : ℝ) * ((encListColorInstance inst).length + 1 : ℝ) ^ e +
         (C : ℝ) * (2 - μ) ^ inst.G.n) := by
   induction Δ generalizing M with
-  | zero => exact zamir_base k M hM
+  | zero =>
+    obtain ⟨μ, alg, T, S, C, e, h⟩ := zamir_base k M hM
+    exact ⟨μ, alg, T, S, C, e, h⟩
   | succ Δ ih => exact zamir_step k Δ M hM ih
 
 /-- Promise problem for `k`-list coloring on `(α, Δ)`-bounded `n`-vertex adjacency graphs. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 
 Threshold-uniform $O(k^{-1/2})$ normal approximation for extended-real-valued functions of the
 normalized chi-squared energy $\Upsilon \stackrel{d}{=} \chi_k^2 / k$ admitting a local quadratic
-expansion near $1$, for `arXiv:2609.38725v1` under standard Lean axioms:
+expansion near $1$, for `arXiv:2609.38725v2` under standard Lean axioms:
 
 1. **Normalized chi-squared law, Chernoff concentration, and Berry–Esseen**:
    `normalizedChiSquaredMeasure`, `hasLaw_normalizedSourceEnergy`,
@@ -46,7 +46,7 @@ expansion near $1$, for `arXiv:2609.38725v1` under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section II, Proposition 1 (`\label{prop:normal-approximation}`, L736–755) and the sufficient $C^2$
   Taylor condition (L786–790),
 - Appendix proof of Proposition 1 (`\label{prop:normal-approximation_proof}`, L1931–2060).

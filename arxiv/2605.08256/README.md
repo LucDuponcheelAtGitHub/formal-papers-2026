@@ -1,10 +1,12 @@
 # Formalization of `arXiv:2605.08256`
 
-Lean 4 formalization of Alexander R. Povolotsky's preprint *"Frequency Ordered Ratio Families Arising from the Factorization of $p_{m-1}+1$"* (compiled PDF/TeX title: *"The Frequency-Ordered Ratio Sequence Derived from Prime Successors and OEIS A223881"*; `arXiv:2605.08256v1`, submitted 2026-05-26, updated 2026-05-28), constructed under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alexander R. Povolotsky's preprint *"Frequency Ordered Ratio Families Arising from the Factorization of $p_{m-1}+1$"* (compiled PDF/TeX title: *"The Frequency-Ordered Ratio Sequence Derived from Prime Successors and OEIS A223881"*; `arXiv:2605.08256v2`, submitted 2026-05-26, updated 2026-05-28), constructed under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Two statements in `arXiv:2605.08256v1` (*Frequency Ordered Ratio Families Arising from the Factorization of $p_{m-1}+1$*, compiled TeX title *The Frequency-Ordered Ratio Sequence Derived from Prime Successors and OEIS A223881*, submitted 2026-05-26, updated 2026-05-28) differ from their literal phrasing unless either the A223881 filter $L_m > m$ is restored or a reported finite count is corrected. Both items below are accompanied by compiling proofs and counterexamples in [AnalyticBounds.lean](Papers/arxiv_2605_08256/AnalyticBounds.lean).
+Two statements in `arXiv:2605.08256v2` (*Frequency Ordered Ratio Families Arising from the Factorization of $p_{m-1}+1$*, compiled TeX title *The Frequency-Ordered Ratio Sequence Derived from Prime Successors and OEIS A223881*, submitted 2026-05-26, updated 2026-05-28) differ from their literal phrasing unless either the A223881 filter $L_m > m$ is restored or a reported finite count is corrected. Both items below are accompanied by compiling proofs and counterexamples in [AnalyticBounds.lean](Papers/arxiv_2605_08256/AnalyticBounds.lean).
 
 ### 1. Section 6, Theorem 2 (lines 130–135): Missing A223881 filter $L_m > m$
 
@@ -29,14 +31,14 @@ Two statements in `arXiv:2605.08256v1` (*Frequency Ordered Ratio Families Arisin
 - **Title**: *Frequency Ordered Ratio Families Arising from the Factorization of $p_{m-1}+1$* (compiled PDF/TeX title: *The Frequency-Ordered Ratio Sequence Derived from Prime Successors and OEIS A223881*)
 - **Author(s)**: Alexander R. Povolotsky
 - **Copyright**: Copyright © 2026 Alexander R. Povolotsky (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.08256 (`arXiv:2605.08256v1`, submitted 2026-05-26, updated 2026-05-28); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2605.08256 (`arXiv:2605.08256v2`, submitted 2026-05-26, updated 2026-05-28); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-The formalization covers all definitions, proved theorems, Conjecture 1, linear-family claims, and Section 11 Problem 2 predicates in `arXiv:2605.08256v1` (compiled TeX sections 2, 4, 5, 6, 7, 8, 9, 10, and 11), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2605_08256`. The following computational and open-ended items are scoped or not formalized verbatim:
+The formalization covers all definitions, proved theorems, Conjecture 1, linear-family claims, and Section 11 Problem 2 predicates in `arXiv:2605.08256v2` (compiled TeX sections 2, 4, 5, 6, 7, 8, 9, 10, and 11), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2605_08256`. The following computational and open-ended items are scoped or not formalized verbatim:
 - The large finite enumerations reported in Sections 2, 3, and 9 (`N = 50000` and `N = 2000000`, including the remaining Table 1 counts and the `N = 2000000` ordering `2, 6, 4, 8, 10, 12, 14, 16`) are not executed verbatim up to `2000000` in Lean; instead, we prove exact small-scale evaluations (`ratioMultiset 13 = {2}`, `frequencyOrderedRatios 13 = [2]`, and explicit witnesses at `m = 6, 13, 39`) together with an explicit Lean refutation of Table 1's reported count for $R_m = 14$ at $N = 2000000$ (`table1_count_14_counterexample`).
 - Section 11 Open Problem 1 asks an open-ended question—to characterize the distribution of the gaps between successive even values in the sequence as $N \to \infty$—without stating a conjectural distribution law, so its gap-distribution characterization is not formalized; we define only the preliminary eventual-occurrence predicate `AllEvenRatiosOccur`.
 

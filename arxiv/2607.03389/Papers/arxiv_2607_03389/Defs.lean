@@ -51,17 +51,16 @@ the frequency-selective Lorentzian element response model.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.03389v1`), Section II
-  (`\label{system model}`, equations `\eqref{eq5}`–`\eqref{eq7}`, `\eqref{eq1}`–`\eqref{eq3}`,
-  `\eqref{eq8}`–`\eqref{eq13}`, `\eqref{eq15}`, `\eqref{eq16}`).
+- `main.tex` (`arXiv:2607.03389v1`), Section II (Eqs. (1)–(3), (4)–(6), (7)–(12),
+  Problems (13)–(14)).
 
 ## Formalization Notes
 
 - None in this module; see `README.md#formalization-notes` and `Reformulations.lean` for the
-  Kronecker-factor discrepancy in `\eqref{eq28}`, `\eqref{eq30}`, and `\eqref{eq33}`.
+  Kronecker-factor discrepancy in Eqs. (33), (17), and (21).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_03389
 
@@ -76,7 +75,8 @@ noncomputable def subcarrierFreq (fc B : ℝ) (M : ℕ) (m : Fin M) : ℝ :=
 @[simp]
 lemma subcarrierFreq_apply (fc B : ℝ) (M : ℕ) (m : Fin M) :
     subcarrierFreq fc B M m =
-      fc + B * (2 * ((m.1 : ℝ) + 1) - 1 - (M : ℝ)) / (2 * (M : ℝ)) := rfl
+      fc + B * (2 * ((m.1 : ℝ) + 1) - 1 - (M : ℝ)) / (2 * (M : ℝ)) := by
+  simp only [subcarrierFreq]
 
 /-- Complex microstrip waveguide propagation coefficient
 $h_{m,i,l} = \exp(-\rho_{i,l}(\alpha_m + j\beta_m))$ at subcarrier $m$ and element $(i, l)$,
@@ -92,7 +92,8 @@ lemma microstripCoeff_apply {Nd Ne M : ℕ}
     (ρ : Fin Nd → Fin Ne → ℝ) (α β : Fin M → ℝ)
     (m : Fin M) (i : Fin Nd) (l : Fin Ne) :
     microstripCoeff ρ α β m i l =
-      Complex.exp (-(ρ i l : ℂ) * ((α m : ℂ) + Complex.I * (β m : ℂ))) := rfl
+      Complex.exp (-(ρ i l : ℂ) * ((α m : ℂ) + Complex.I * (β m : ℂ))) := by
+  simp only [microstripCoeff]
 
 /-- Diagonal DMA microstrip propagation matrix $\mathbf{H}_m \in \mathbb{C}^{N \times N}$
 (indexed by `Fin Nd × Fin Ne`, canonically equivalent to `Fin (Nd * Ne)`) with diagonal entries
@@ -135,7 +136,8 @@ noncomputable def lorentzResponse (F fm fR κ : ℝ) : ℂ :=
 lemma lorentzResponse_def (F fm fR κ : ℝ) :
     lorentzResponse F fm fR κ =
       (F : ℂ) * (fm : ℂ) ^ 2 /
-        (((fR : ℂ) ^ 2 - (fm : ℂ) ^ 2) - Complex.I * (κ : ℂ) * (fm : ℂ)) := rfl
+        (((fR : ℂ) ^ 2 - (fm : ℂ) ^ 2) - Complex.I * (κ : ℂ) * (fm : ℂ)) := by
+  simp only [lorentzResponse]
 
 /-- The Lorentzian denominator $(f^{\mathsf R})^2 - f_m^2 - j \kappa f_m$ is nonzero whenever
 $f_m > 0$ and $\kappa > 0$, because its imaginary part is $-\kappa f_m < 0$. -/
@@ -163,7 +165,8 @@ noncomputable def qHat {Nd Ne : ℕ}
 lemma qHat_apply {Nd Ne : ℕ}
     (F : Fin Nd → Fin Ne → ℝ) (fm : ℝ)
     (fR κ : Fin Nd → Fin Ne → ℝ) (p : Fin Nd × Fin Ne) :
-    qHat F fm fR κ p = lorentzResponse (F p.1 p.2) fm (fR p.1 p.2) (κ p.1 p.2) := rfl
+    qHat F fm fR κ p = lorentzResponse (F p.1 p.2) fm (fR p.1 p.2) (κ p.1 p.2) := by
+  simp only [qHat]
 
 /-- Configurable DMA weight matrix $\mathbf{Q}_m \in \mathbb{C}^{N \times N^{\mathsf d}}$ at
 subcarrier $m$, whose $((i, l), n)$ entry equals $q_m(f_{i,l}^{\mathsf R}, \kappa_{i,l})$ if
@@ -178,10 +181,12 @@ lemma dmaWeightMatrix_apply {Nd Ne : ℕ}
     (F : Fin Nd → Fin Ne → ℝ) (fm : ℝ)
     (fR κ : Fin Nd → Fin Ne → ℝ) (p : Fin Nd × Fin Ne) (n : Fin Nd) :
     dmaWeightMatrix F fm fR κ p n =
-      if p.1 = n then lorentzResponse (F p.1 p.2) fm (fR p.1 p.2) (κ p.1 p.2) else 0 := rfl
+      if p.1 = n then lorentzResponse (F p.1 p.2) fm (fR p.1 p.2) (κ p.1 p.2) else 0 := by
+  simp only [dmaWeightMatrix]
 
 /-- Feasible set $\mathcal{Q}_{m,i,l}$ of achievable Lorentzian frequency responses for positive
 resonance frequency $f_{i,l}^{\mathsf R} > 0$ and damping factor $\kappa_{i,l} > 0$ (`eq15c`). -/
+@[expose]
 def lorentzFeasibleSet (F fm : ℝ) : Set ℂ :=
   { z : ℂ | ∃ (fR κ : ℝ), 0 < fR ∧ 0 < κ ∧ z = lorentzResponse F fm fR κ }
 
@@ -197,6 +202,7 @@ lemma lorentzResponse_mem_lorentzFeasibleSet (F fm : ℝ) {fR κ : ℝ}
 
 /-- Narrowband frequency-flat Lorentzian approximation set
 $\{ \frac{j + e^{j\phi}}{2} \mid \phi \in [0, 2\pi] \}$ (`Section II-A2`). -/
+@[expose]
 noncomputable def freqFlatSet : Set ℂ :=
   { z : ℂ | ∃ φ : ℝ, 0 ≤ φ ∧ φ ≤ 2 * Real.pi ∧
     z = (Complex.I + Complex.exp (Complex.I * (φ : ℂ))) / 2 }
@@ -214,7 +220,8 @@ noncomputable def rayleighDistance (D lamc : ℝ) : ℝ :=
   2 * D ^ 2 / lamc
 
 lemma rayleighDistance_def (D lamc : ℝ) :
-    rayleighDistance D lamc = 2 * D ^ 2 / lamc := rfl
+    rayleighDistance D lamc = 2 * D ^ 2 / lamc := by
+  simp only [rayleighDistance]
 
 /-- Element radiation pattern $T(\Theta)$ with boresight gain parameter $b$ ($b = 2$ for dipole
 elements): $2(b + 1)\cos^b(\theta)$ for $\theta \in [0, \pi/2]$ and $0$ otherwise (`eq3`). -/
@@ -223,7 +230,8 @@ noncomputable def radiationPattern (b θ : ℝ) : ℝ :=
 
 lemma radiationPattern_def (b θ : ℝ) :
     radiationPattern b θ =
-      if 0 ≤ θ ∧ θ ≤ Real.pi / 2 then 2 * (b + 1) * Real.cos θ ^ b else 0 := rfl
+      if 0 ≤ θ ∧ θ ≤ Real.pi / 2 then 2 * (b + 1) * Real.cos θ ^ b else 0 := by
+  simp only [radiationPattern]
 
 /-- Nonnegativity of the element radiation pattern whenever $b \ge -1$. -/
 lemma radiationPattern_nonneg {b : ℝ} (hb : -1 ≤ b) (θ : ℝ) :
@@ -245,7 +253,8 @@ noncomputable def nearFieldGain (b c fm θ : ℝ)
 
 lemma nearFieldGain_def (b c fm θ : ℝ) (pt pu : EuclideanSpace ℝ (Fin 3)) :
     nearFieldGain b c fm θ pt pu =
-      Real.sqrt (radiationPattern b θ) * (c / (4 * Real.pi * fm * dist pu pt)) := rfl
+      Real.sqrt (radiationPattern b θ) * (c / (4 * Real.pi * fm * dist pu pt)) := by
+  simp only [nearFieldGain]
 
 /-- Nonnegativity of the near-field channel gain for $c \ge 0$ and $f_m > 0$. -/
 lemma nearFieldGain_nonneg (b : ℝ) {c fm : ℝ} (hc : 0 ≤ c) (hfm : 0 < fm)
@@ -271,7 +280,8 @@ lemma nearFieldChannel_apply {Nd Ne : ℕ} (b c fm : ℝ)
     (pu : EuclideanSpace ℝ (Fin 3)) (p : Fin Nd × Fin Ne) :
     nearFieldChannel b c fm θ pt pu p =
       (nearFieldGain b c fm (θ p.1 p.2) (pt p.1 p.2) pu : ℂ) *
-        Complex.exp (-Complex.I * ((2 * Real.pi * fm / c * dist pu (pt p.1 p.2) : ℝ) : ℂ)) := rfl
+        Complex.exp (-Complex.I * ((2 * Real.pi * fm / c * dist pu (pt p.1 p.2) : ℝ) : ℂ)) := by
+  simp only [nearFieldChannel]
 
 /-- End-to-end two-way radar target channel matrix
 $\mathbf{G}_m^{\mathsf r} =
@@ -284,7 +294,8 @@ def radarChannelMatrix {Nd Ne : ℕ} (ζr : ℂ)
 @[simp]
 lemma radarChannelMatrix_apply {Nd Ne : ℕ} (ζr : ℂ)
     (gr : Fin Nd × Fin Ne → ℂ) (p₁ p₂ : Fin Nd × Fin Ne) :
-    radarChannelMatrix ζr gr p₁ p₂ = ζr * gr p₁ * star (gr p₂) := rfl
+    radarChannelMatrix ζr gr p₁ p₂ = ζr * gr p₁ * star (gr p₂) := by
+  simp only [radarChannelMatrix, Matrix.of_apply]
 
 /-- Joint digital precoding matrix
 $\mathbf{W}_m = [\mathbf{W}_m^{\mathsf r}\ \mathbf{W}_m^{\mathsf u}] \in
@@ -298,19 +309,22 @@ def jointPrecodingMatrix {Nd K : ℕ}
 lemma jointPrecodingMatrix_def {Nd K : ℕ}
     (Wr : Matrix (Fin Nd) (Fin Nd) ℂ)
     (Wu : Matrix (Fin Nd) (Fin K) ℂ) :
-    jointPrecodingMatrix Wr Wu = fun n ↦ Sum.elim (Wr n) (Wu n) := rfl
+    jointPrecodingMatrix Wr Wu = fun n ↦ Sum.elim (Wr n) (Wu n) := by
+  unfold jointPrecodingMatrix; rfl
 
 @[simp]
 lemma jointPrecodingMatrix_inl {Nd K : ℕ}
     (Wr : Matrix (Fin Nd) (Fin Nd) ℂ) (Wu : Matrix (Fin Nd) (Fin K) ℂ)
     (n j : Fin Nd) :
-    jointPrecodingMatrix Wr Wu n (Sum.inl j) = Wr n j := rfl
+    jointPrecodingMatrix Wr Wu n (Sum.inl j) = Wr n j := by
+  simp only [jointPrecodingMatrix]; rfl
 
 @[simp]
 lemma jointPrecodingMatrix_inr {Nd K : ℕ}
     (Wr : Matrix (Fin Nd) (Fin Nd) ℂ) (Wu : Matrix (Fin Nd) (Fin K) ℂ)
     (n : Fin Nd) (k : Fin K) :
-    jointPrecodingMatrix Wr Wu n (Sum.inr k) = Wu n k := rfl
+    jointPrecodingMatrix Wr Wu n (Sum.inr k) = Wu n k := by
+  simp only [jointPrecodingMatrix]; rfl
 
 /-- Radar-sensing block
 $\mathbf{W}_m^{\mathsf r} \in \mathbb{C}^{N^{\mathsf d} \times N^{\mathsf d}}$
@@ -321,12 +335,15 @@ def wrBlock {Nd K : ℕ} (W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) :
 
 @[simp]
 lemma wrBlock_apply {Nd K : ℕ} (W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) (n j : Fin Nd) :
-    wrBlock W n j = W n (Sum.inl j) := rfl
+    wrBlock W n j = W n (Sum.inl j) := by
+  simp only [wrBlock]
 
 @[simp]
 lemma wrBlock_jointPrecodingMatrix {Nd K : ℕ}
     (Wr : Matrix (Fin Nd) (Fin Nd) ℂ) (Wu : Matrix (Fin Nd) (Fin K) ℂ) :
-    wrBlock (jointPrecodingMatrix Wr Wu) = Wr := rfl
+    wrBlock (jointPrecodingMatrix Wr Wu) = Wr := by
+  ext n j
+  simp [wrBlock, jointPrecodingMatrix]
 
 /-- Communication-beamforming block
 $\mathbf{W}_m^{\mathsf u} \in \mathbb{C}^{N^{\mathsf d} \times K}$
@@ -337,19 +354,22 @@ def wuBlock {Nd K : ℕ} (W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) :
 
 @[simp]
 lemma wuBlock_apply {Nd K : ℕ} (W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) (n : Fin Nd) (k : Fin K) :
-    wuBlock W n k = W n (Sum.inr k) := rfl
+    wuBlock W n k = W n (Sum.inr k) := by
+  simp only [wuBlock]
 
 @[simp]
 lemma wuBlock_jointPrecodingMatrix {Nd K : ℕ}
     (Wr : Matrix (Fin Nd) (Fin Nd) ℂ) (Wu : Matrix (Fin Nd) (Fin K) ℂ) :
-    wuBlock (jointPrecodingMatrix Wr Wu) = Wu := rfl
+    wuBlock (jointPrecodingMatrix Wr Wu) = Wu := by
+  ext n k
+  simp [wuBlock, jointPrecodingMatrix]
 
 @[simp]
 lemma jointPrecodingMatrix_wrBlock_wuBlock {Nd K : ℕ}
     (W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) :
     jointPrecodingMatrix (wrBlock W) (wuBlock W) = W := by
   ext n c
-  cases c <;> rfl
+  cases c <;> simp [jointPrecodingMatrix, wrBlock, wuBlock]
 
 /-- Effective transmit covariance matrix
 $\mathbf{R}_m = \mathbf{H}_m \mathbf{Q}_m \mathbf{W}_m \mathbf{W}_m^H \mathbf{Q}_m^H \mathbf{H}_m^H$
@@ -365,7 +385,8 @@ lemma transmitCovMatrix_def {Nd Ne K : ℕ}
     (H : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ)
     (Q : Matrix (Fin Nd × Fin Ne) (Fin Nd) ℂ)
     (W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) :
-    transmitCovMatrix H Q W = H * Q * W * Wᴴ * Qᴴ * Hᴴ := rfl
+    transmitCovMatrix H Q W = H * Q * W * Wᴴ * Qᴴ * Hᴴ := by
+  simp only [transmitCovMatrix]
 
 /-- Squared Frobenius norm
 $\Vert \mathbf{A} \Vert_{\mathcal{F}}^2 = \sum_{p,c} \vert A_{p,c} \vert^2$
@@ -374,7 +395,8 @@ noncomputable def frobNormSq {α β : Type*} [Fintype α] [Fintype β] (A : Matr
   ∑ p : α, ∑ c : β, Complex.normSq (A p c)
 
 lemma frobNormSq_def {α β : Type*} [Fintype α] [Fintype β] (A : Matrix α β ℂ) :
-    frobNormSq A = ∑ p : α, ∑ c : β, Complex.normSq (A p c) := rfl
+    frobNormSq A = ∑ p : α, ∑ c : β, Complex.normSq (A p c) := by
+  simp only [frobNormSq]
 
 lemma frobNormSq_nonneg {α β : Type*} [Fintype α] [Fintype β] (A : Matrix α β ℂ) :
     0 ≤ frobNormSq A :=
@@ -409,7 +431,8 @@ lemma radarSNR_def {Nd Ne K : ℕ} (σtildeSq : ℝ)
     (W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) :
     radarSNR σtildeSq Gr H Q W =
       (1 / (((Nd * Ne : ℕ) : ℝ) * σtildeSq)) *
-        Complex.re (Matrix.trace (Gr * transmitCovMatrix H Q W * Grᴴ)) := rfl
+        Complex.re (Matrix.trace (Gr * transmitCovMatrix H Q W * Grᴴ)) := by
+  simp only [radarSNR]
 
 /-- The radar trace
 $\mathrm{tr}(\mathbf{G}_m^{\mathsf r} \mathbf{R}_m (\mathbf{G}_m^{\mathsf r})^H)$
@@ -455,7 +478,8 @@ lemma effUserChannel_apply {Nd Ne : ℕ}
     (gu : Fin Nd × Fin Ne → ℂ)
     (H : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ)
     (Q : Matrix (Fin Nd × Fin Ne) (Fin Nd) ℂ) (n : Fin Nd) :
-    effUserChannel gu H Q n = ∑ p : Fin Nd × Fin Ne, star (gu p) * (H * Q) p n := rfl
+    effUserChannel gu H Q n = ∑ p : Fin Nd × Fin Ne, star (gu p) * (H * Q) p n := by
+  simp only [effUserChannel]
 
 /-- Interference-plus-noise denominator $A_{m,k}$ for user $k$ at subcarrier $m$:
 $\sum_{i \neq k} \vert \mathbf{v}_{m,k} \mathbf{w}_{m,i}^{\mathsf u} \vert^2 +
@@ -476,7 +500,8 @@ lemma userSINRDenom_def {Nd K : ℕ}
     (σSq : ℝ) (k : Fin K) :
     userSINRDenom v Wu Wr σSq k =
       (∑ i ∈ Finset.univ.erase k, Complex.normSq (∑ n : Fin Nd, v n * Wu n i)) +
-        (∑ j : Fin Nd, Complex.normSq (∑ n : Fin Nd, v n * Wr n j)) + σSq := rfl
+        (∑ j : Fin Nd, Complex.normSq (∑ n : Fin Nd, v n * Wr n j)) + σSq := by
+  simp only [userSINRDenom]
 
 lemma userSINRDenom_pos {Nd K : ℕ}
     (v : Fin Nd → ℂ)
@@ -506,7 +531,8 @@ lemma userSINR_def {Nd K : ℕ}
     (Wr : Matrix (Fin Nd) (Fin Nd) ℂ)
     (σSq : ℝ) (k : Fin K) :
     userSINR v Wu Wr σSq k =
-      Complex.normSq (∑ n : Fin Nd, v n * Wu n k) / userSINRDenom v Wu Wr σSq k := rfl
+      Complex.normSq (∑ n : Fin Nd, v n * Wu n k) / userSINRDenom v Wu Wr σSq k := by
+  simp only [userSINR]
 
 lemma userSINR_nonneg {Nd K : ℕ}
     (v : Fin Nd → ℂ)
@@ -538,7 +564,8 @@ lemma systemUserSINR_def {Nd Ne K M : ℕ}
     (σuSq : Fin M → Fin K → ℝ) (m : Fin M) (k : Fin K) :
     systemUserSINR gu H F fm fR κ W σuSq m k =
       userSINR (effUserChannel (gu m k) (H m) (dmaWeightMatrix F (fm m) fR κ))
-        (wuBlock (W m)) (wrBlock (W m)) (σuSq m k) k := rfl
+        (wuBlock (W m)) (wrBlock (W m)) (σuSq m k) k := by
+  simp only [systemUserSINR]
 
 /-- System-level radar SNR $\gamma_m^{\mathsf r}$ evaluated at the DMA Lorentzian parameters
 $(\mathbf{f}^{\mathsf R}, \boldsymbol{\kappa})$ and joint precoder $\mathbf{W}_m$ (`eq11`). -/
@@ -557,7 +584,8 @@ lemma systemRadarSNR_def {Nd Ne K M : ℕ}
     (fR κ : Fin Nd → Fin Ne → ℝ)
     (W : Fin M → Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) (m : Fin M) :
     systemRadarSNR σrSq Gr H F fm fR κ W m =
-      radarSNR (σrSq m) (Gr m) (H m) (dmaWeightMatrix F (fm m) fR κ) (W m) := rfl
+      radarSNR (σrSq m) (Gr m) (H m) (dmaWeightMatrix F (fm m) fR κ) (W m) := by
+  simp only [systemRadarSNR]
 
 /-- Total transmit power consumption
 $P = \sum_{m=1}^M \Vert \mathbf{H}_m \mathbf{Q}_m \mathbf{W}_m \Vert_{\mathcal{F}}^2$
@@ -572,7 +600,8 @@ lemma systemPower_def {Nd Ne K M : ℕ}
     (H : Fin M → Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ)
     (Q : Fin M → Matrix (Fin Nd × Fin Ne) (Fin Nd) ℂ)
     (W : Fin M → Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) :
-    systemPower H Q W = ∑ m : Fin M, frobNormSq (H m * Q m * W m) := rfl
+    systemPower H Q W = ∑ m : Fin M, frobNormSq (H m * Q m * W m) := by
+  simp only [systemPower]
 
 lemma systemPower_nonneg {Nd Ne K M : ℕ}
     (H : Fin M → Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ)
@@ -590,7 +619,8 @@ noncomputable def qosBarrier {K M : ℕ}
 
 lemma qosBarrier_def {K M : ℕ}
     (γu : Fin M → Fin K → ℝ) (Γmin : Fin K → ℝ) :
-    qosBarrier γu Γmin = ∑ k : Fin K, Real.log ((∑ m : Fin M, γu m k) - Γmin k) := rfl
+    qosBarrier γu Γmin = ∑ k : Fin K, Real.log ((∑ m : Fin M, γu m k) - Γmin k) := by
+  simp only [qosBarrier]
 
 /-- Weighted ISAC objective
 $\xi \sum_{m=1}^M \sum_{k=1}^K \gamma_{m,k}^{\mathsf u} +
@@ -602,7 +632,8 @@ noncomputable def objective15 {K M : ℕ} (ξ : ℝ)
 lemma objective15_def {K M : ℕ} (ξ : ℝ)
     (γu : Fin M → Fin K → ℝ) (γr : Fin M → ℝ) :
     objective15 ξ γu γr =
-      ξ * (∑ m : Fin M, ∑ k : Fin K, γu m k) + (1 - ξ) * (∑ m : Fin M, γr m) := rfl
+      ξ * (∑ m : Fin M, ∑ k : Fin K, γu m k) + (1 - ξ) * (∑ m : Fin M, γr m) := by
+  simp only [objective15]
 
 /-- Penalized ISAC objective
 $f(\mathbf{f}^{\mathsf R}, \boldsymbol{\kappa}, \mathbf{W}) =
@@ -614,7 +645,8 @@ noncomputable def objective16 {K M : ℕ} (ξ ω : ℝ)
 
 lemma objective16_def {K M : ℕ} (ξ ω : ℝ)
     (γu : Fin M → Fin K → ℝ) (γr : Fin M → ℝ) (Γmin : Fin K → ℝ) :
-    objective16 ξ ω γu γr Γmin = objective15 ξ γu γr + ω * qosBarrier γu Γmin := rfl
+    objective16 ξ ω γu γr Γmin = objective15 ξ γu γr + ω * qosBarrier γu Γmin := by
+  simp only [objective16]
 
 /-- Full system penalized objective $f(\mathbf{f}^{\mathsf R}, \boldsymbol{\kappa}, \mathbf{W})$
 evaluated directly on the DMA system parameters (`eq16a`). -/
@@ -637,10 +669,12 @@ lemma systemObjective16_def {Nd Ne K M : ℕ} (ξ ω : ℝ)
     (σuSq : Fin M → Fin K → ℝ) (σrSq : Fin M → ℝ) (Γmin : Fin K → ℝ) :
     systemObjective16 ξ ω gu Gr H F fm fR κ W σuSq σrSq Γmin =
       objective16 ξ ω (systemUserSINR gu H F fm fR κ W σuSq)
-        (systemRadarSNR σrSq Gr H F fm fR κ W) Γmin := rfl
+        (systemRadarSNR σrSq Gr H F fm fR κ W) Γmin := by
+  simp only [systemObjective16]
 
 /-- Feasibility predicate for the constrained wideband ISAC beamforming problem
 (`eq15b`–`eq15d`), evaluating user SINRs directly via `systemUserSINR`. -/
+@[expose]
 def IsFeasible15 {Nd Ne K M : ℕ}
     (gu : Fin M → Fin K → Fin Nd × Fin Ne → ℂ)
     (H : Fin M → Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ)
@@ -674,6 +708,7 @@ lemma isFeasible15_iff {Nd Ne K M : ℕ}
 /-- Strict interior domain for the logarithmic QoS penalty $\Lambda$ (`eq16`), ensuring each
 barrier argument $\sum_{m=1}^M \gamma_{m,k}^{\mathsf u} - \Gamma_k^{\mathsf{min}}$ is strictly
 positive so `Real.log` is smooth. -/
+@[expose]
 def IsBarrierDomain {K M : ℕ} (γu : Fin M → Fin K → ℝ) (Γmin : Fin K → ℝ) : Prop :=
   ∀ k : Fin K, Γmin k < ∑ m : Fin M, γu m k
 

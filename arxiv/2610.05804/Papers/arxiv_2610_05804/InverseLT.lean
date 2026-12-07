@@ -11,10 +11,10 @@ endorsement by the original author is implied. See README.md. -/
 
 public import Papers.arxiv_2610_05804.BoundaryProfiles
 public import Papers.arxiv_2610_05804.PerturbativeLT
-public import Papers.arxiv_2610_05804.SpecialIntegrals
 
-import PaperLib.Analysis.SpecialFunctions.UpperIncompleteGamma
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+import PaperLib.Analysis.SpecialFunctions.UpperIncompleteGamma
+import Papers.arxiv_2610_05804.SpecialIntegrals
 
 /-!
 # Inversion of the Single-Ancestor Laplace Transform
@@ -53,15 +53,19 @@ small mutation rates* (`arXiv:2610.05804`), under standard Lean axioms.
   $\bm{\phi}$-variables, and unit total-mass normalization.
 * `inverseZeta_finTwoAsymmGenerator_witness`:
   concrete intended-domain non-vacuity instantiation on `finTwoAsymmGenerator`.
+* `not_integrableOn_surfaceProfile_of_id`:
+  counterexample showing that mere positivity and real analyticity of $\lambda_{ij}$ on
+  $(0, \infty)$ do not suffice for integrability of `surfaceProfile`.
 
 ## Source correspondence
 
 `Multitype_branching_paper_ArXiv.tex`:
-* Section 4.2 (`\label{thm:InverseZeta}`,
+* Section 4.2 (Theorem 1,
   lines 435–462): `isBigO_oneAncestorUBoundaryIntegral_sub_firstOrder`,
   `isBigO_oneAncestorZBoundaryIntegral_sub_zetaOneAncestorExact`,
-  `isBigO_oneAncestorZBoundaryIntegral_const_one_sub_one`.
-* Appendix C (`\label{appendix:invZeta}`, lines 873–1053): `laplace_T1_eq_tildeT1`,
+  `isBigO_oneAncestorZBoundaryIntegral_const_one_sub_one`,
+  `not_integrableOn_surfaceProfile_of_id`.
+* Appendix C (lines 873–1053): `laplace_T1_eq_tildeT1`,
   `laplace_T2_eq_tildeT2`,
   `isBigO_laplace_T3Part1`, `isBigO_laplace_T3_sub_tildeT3`,
   `appendixC_origin_delta_cancel`, `appendixC_orderZero_assembly`,
@@ -71,10 +75,17 @@ small mutation rates* (`arXiv:2610.05804`), under standard Lean axioms.
 
 ## Formalization Notes
 
-None.
+In `arXiv:2610.05804` Section 4.2 (Theorem 1, line 461), the undetermined off-diagonal exponents
+$\lambda_{ij}(u_i) > 0$ are described informally as finite, analytic functions on $\mathbb{R}_{>0}$.
+Because $\lambda_{ij}(u_i) = e^{-2u_i}$ causes `ancestralZeroProfile` to diverge on $(0, \infty)$
+(`not_integrableOn_ancestralZero_exp_neg_two` in `BoundaryProfiles.lean`) and
+$\lambda_{ij}(u_i) = u_i$ causes `surfaceProfile` to diverge on $(0, \infty)$
+(`not_integrableOn_surface_rpow_of_id`, `not_integrableOn_surfaceProfile_of_id`), the inversion
+theorems explicitly require `IsUniformPosBounded lam i` ($0 < c_1 \le \lambda_{ij}(u_i) \le c_2$
+and measurability on $(0, \infty)$).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal Matrix Topology
@@ -820,7 +831,7 @@ theorem boundaryFirstOrderLT_def {d : ℕ} (α t : ℝ) (Q : Matrix (Fin d) (Fin
                     (Real.expIntegralE1 (Real.exp (α * t) * uj) * Real.exp (a * uj)) *
                       Real.exp (-s j * uj)) +
                 (s i) ^ 2 *
-                  (∫ uj in Set.Ioi (0 : ℝ), Real.expIntegralE1 uj * Real.exp (-s j * uj))) := rfl
+                  (∫ uj in Set.Ioi (0 : ℝ), Real.expIntegralE1 uj * Real.exp (-s j * uj))) := by rfl
 
 /-- First-order small-mutation expansion of the rescaled boundary Laplace transform in terms of
 `boundaryFirstOrderLT` on the entire domain $\{ \mathbf{s} \mid \forall k, -1 < s_k \}$. -/
@@ -1409,10 +1420,78 @@ theorem inverseZeta_finTwoAsymmGenerator_witness :
         zetaOneAncestorExact 1 (mutationRateMatrix θ finTwoAsymmGenerator) (0 : Fin 2) 1
           (WithLp.toLp 2 ![(1 : ℝ), 2])) =O[𝓝[>] 0] (fun θ ↦ θ ^ 2) := by
   refine isBigO_oneAncestorZBoundaryIntegral_sub_zetaOneAncestorExact one_ne_zero zero_lt_one
-    finTwoAsymmGenerator_witness.1.1 (isUniformPosBounded_const (0 : Fin 2) zero_lt_one)
-    fun k ↦ ?_
+    (isNormalizedMutationGenerator_iff.mp finTwoAsymmGenerator_witness.1).1
+    (isUniformPosBounded_const (0 : Fin 2) zero_lt_one) fun k ↦ ?_
   fin_cases k <;> norm_num
 
+/-- Counterexample showing that mere positivity and real analyticity of $\lambda_{ij}$ on
+`(0, ∞)` without an upper bound do not guarantee iterated integrability of `surfaceProfile`:
+for `lam _ _ u = u`, `finTwoAsymmGenerator`, `α ≠ 0`, `0 < t`, and `0 < θ`, the function
+`ui ↦ ∫ uj in Set.Ioi 0, surfaceProfile α t θ finTwoAsymmGenerator lam 0 1 ui uj` is not
+integrable on `(0, ∞)`. -/
+theorem not_integrableOn_surfaceProfile_of_id {α t θ : ℝ} (hα : α ≠ 0) (ht : 0 < t)
+    (hθ : 0 < θ) :
+    let lam : Fin 2 → Fin 2 → ℝ → ℝ := fun _ _ u ↦ u
+    (∀ i j u, 0 < u → 0 < lam i j u) ∧
+      (∀ i j, AnalyticOnNhd ℝ (lam i j) (Set.Ioi 0)) ∧
+      ¬ IntegrableOn (fun ui : ℝ ↦
+          ∫ uj in Set.Ioi (0 : ℝ),
+            surfaceProfile α t θ finTwoAsymmGenerator lam 0 1 ui uj)
+        (Set.Ioi 0) := by
+  intro lam
+  refine ⟨fun _ _ _ hu ↦ hu, fun _ _ _ _ ↦ analyticAt_id, fun hint ↦ ?_⟩
+  let E_shift : ℝ := ∫ uj in Set.Ioi (0 : ℝ),
+    Real.expIntegralE1 (uj * Real.exp (α * t)) * Real.exp ((Real.exp (α * t) - 1) * uj)
+  let E_base : ℝ := ∫ uj in Set.Ioi (0 : ℝ), Real.expIntegralE1 uj
+  have hE_shift_int : IntegrableOn (fun uj : ℝ ↦
+      Real.expIntegralE1 (uj * Real.exp (α * t)) * Real.exp ((Real.exp (α * t) - 1) * uj))
+      (Set.Ioi 0) :=
+    (integrableOn_expIntegralE1_mul_exp_Ioi (Real.exp_pos (α * t))
+      (by norm_num : (-1 : ℝ) < 0)).congr_fun
+      (fun uj _ ↦ by simp [mul_comm uj]) measurableSet_Ioi
+  have hE_base_int : IntegrableOn Real.expIntegralE1 (Set.Ioi 0) :=
+    (integrableOn_expIntegralE1_mul_exp_neg_Ioi (by norm_num : (-1 : ℝ) < 0)).congr_fun
+      (fun _ _ ↦ by simp) measurableSet_Ioi
+  have hsurf_eq : ∀ ui : ℝ, 0 < ui →
+      (∫ uj in Set.Ioi (0 : ℝ), surfaceProfile α t θ finTwoAsymmGenerator lam 0 1 ui uj) =
+        (1 / (2 * α)) * (1 / 3 : ℝ) *
+          ((Real.exp (α * t) - 1) * (ui * Real.exp (-ui)) *
+              (∫ uj in Set.Ioi (0 : ℝ), uj ^ (ui * θ - 1) * Real.exp (-uj)) -
+           Real.exp (α * t) * ((ui * Real.exp (α * t) - 2) * Real.exp (-ui)) * E_shift +
+           ((ui - 2) * Real.exp (-ui)) * E_base) := fun ui hui ↦ by
+    have hrpow : IntegrableOn (fun uj : ℝ ↦ uj ^ (ui * θ - 1) * Real.exp (-uj)) (Set.Ioi 0) :=
+      (integrableOn_rpow_sub_one_exp_neg_mul_exp_neg (mul_pos hui hθ)
+        (by norm_num : (-1 : ℝ) < 0)).congr_fun (fun _ _ ↦ by simp) measurableSet_Ioi
+    let c1 := (Real.exp (α * t) - 1) * (ui * Real.exp (-ui))
+    let c2 := Real.exp (α * t) * ((ui * Real.exp (α * t) - 2) * Real.exp (-ui))
+    let c3 := (ui - 2) * Real.exp (-ui)
+    have h1 := hrpow.const_mul c1
+    have h2 := hE_shift_int.const_mul c2
+    have h3 := hE_base_int.const_mul c3
+    have hfun : (fun uj : ℝ ↦ surfaceProfile α t θ finTwoAsymmGenerator lam 0 1 ui uj) =
+        fun uj ↦ (1 / (2 * α)) * (1 / 3 : ℝ) *
+          ((c1 * (uj ^ (ui * θ - 1) * Real.exp (-uj)) -
+            c2 * (Real.expIntegralE1 (uj * Real.exp (α * t)) *
+              Real.exp ((Real.exp (α * t) - 1) * uj))) +
+           c3 * Real.expIntegralE1 uj) := by
+      ext uj; rw [surfaceProfile_apply]
+      simp only [lam, c1, c2, c3, finTwoAsymmGenerator_apply]; norm_num; ring
+    rw [hfun, integral_const_mul]; erw [integral_add (h1.sub h2) h3, integral_sub h1 h2]
+    rw [integral_const_mul, integral_const_mul, integral_const_mul]
+  have haff2 : IntegrableOn (fun ui : ℝ ↦
+      Real.exp (α * t) * ((ui * Real.exp (α * t) - 2) * Real.exp (-ui)) * E_shift) (Set.Ioi 0) :=
+    (((integrableOn_affine_exp_neg_one_add_Ioi (-2) (Real.exp (α * t))
+      (by norm_num : (-1 : ℝ) < 0)).congr_fun (fun ui _ ↦ by simp; ring)
+      measurableSet_Ioi).const_mul (Real.exp (α * t))).mul_const E_shift
+  have haff3 : IntegrableOn (fun ui : ℝ ↦ ((ui - 2) * Real.exp (-ui)) * E_base) (Set.Ioi 0) :=
+    ((integrableOn_affine_exp_neg_one_add_Ioi (-2) 1
+      (by norm_num : (-1 : ℝ) < 0)).congr_fun (fun ui _ ↦ by simp; ring)
+      measurableSet_Ioi).mul_const E_base
+  refine (not_integrableOn_surface_rpow_of_id hθ).2.2 (IntegrableOn.congr_fun
+    ((((hint.const_mul ((1 / (2 * α)) * (1 / 3 : ℝ))⁻¹).add haff2).sub haff3).const_mul
+      (Real.exp (α * t) - 1)⁻¹) (fun ui (hui : 0 < ui) ↦ ?_) measurableSet_Ioi)
+  have hpre_ne : (1 / (2 * α)) * (1 / 3 : ℝ) ≠ 0 := by simp [hα]
+  dsimp only [Pi.sub_apply, Pi.add_apply]; rw [hsurf_eq ui hui]
+  field_simp [hpre_ne, exp_sub_one_ne_zero hα ht]; ring
 end MainInversionTheorems
-
 end Papers.arxiv_2610_05804

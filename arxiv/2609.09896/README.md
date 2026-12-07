@@ -1,6 +1,8 @@
 # Metric Bases of Barycentric and Matching Subdivisions of Zero-Divisor Graphs
 
-A Lean 4 (`v4.36.0`) formalization of **arXiv:2609.09896v3** (source file
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+A Lean 4 (`v4.36.0`) formalization of **arXiv:2609.09896v1** (source file
 `zero_divisor_subdivision_metric_dimension_v3.tex`), *Metric Bases of Barycentric and Matching
 Subdivisions of Zero-Divisor Graphs* by Vidya S, Prasanna Poojary, Bilal Ahmad Rather, and
 Vadiraja Bhatta G R.
@@ -9,7 +11,7 @@ Vadiraja Bhatta G R.
 
 All line and label references below are to the compiled source file
 `zero_divisor_subdivision_metric_dimension_v3.tex`
-(`arXiv:2609.09896v3`). Commented bibliography material (`\bibitem{edge mixed}`) is excluded.
+(`arXiv:2609.09896v1`). Commented bibliography material (`\bibitem{edge mixed}`) is excluded.
 
 **Index convention.** The paper indexes $S_q = \{q_1, \dots, q_{p-1}\}$,
 $S_p = \{p_1, \dots, p_{q-1}\}$, and edge partitions $M_1, \dots, M_{p-1}$ from $1$, whereas the
@@ -18,7 +20,7 @@ Lean formalization uses $0$-based `Fin (p - 1)` and `Fin (q - 1)` indices
 
 ### 1. Good-Row Distinguishing Bound in Section 3 (`lemma-3.4` and `coro-3.2`, L440–459)
 
-- **Compiled source claims (`arXiv:2609.09896v3`, L440–459)**:
+- **Compiled source claims (`arXiv:2609.09896v1`, L440–459)**:
   - `lemma-3.4` (L440–442): *"Let $S_1$ be as in Lemma \ref{lemma-3.2}. Each good set
     $V_i = M_i \cup \{q_i\}$ can distinguish at most one vertex of $S_1$. A unique set
     $V_j = M_j \cup \{q_j\}$ can distinguish a vertex of $S_1$ only if $q_j \in W_m$."*
@@ -63,7 +65,7 @@ Lean formalization uses $0$-based `Fin (p - 1)` and `Fin (q - 1)` indices
 
 ### 2. Boundary Case in the Proof Witness of `thm-general-matching` (Section 3, L556–564)
 
-- **Compiled source proof witness (`arXiv:2609.09896v3`, L556–564)**:
+- **Compiled source proof witness (`arXiv:2609.09896v1`, L556–564)**:
   In the proof of `thm-general-matching` ($\dim(G_r) = p + q - r - 4$ for $0 \le r \le p - 2$),
   the upper bound uses the candidate set
   $$W = \{q_1, q_2, \dots, q_{a-1}\} \cup \{p_{r+1}, p_{r+2}, \dots, p_{b-1}\}$$
@@ -93,7 +95,7 @@ Lean formalization uses $0$-based `Fin (p - 1)` and `Fin (q - 1)` indices
 - **Title**: *Metric Bases of Barycentric and Matching Subdivisions of Zero-Divisor Graphs*
 - **Author(s)**: Vidya S, Prasanna Poojary, Bilal Ahmad Rather, Vadiraja Bhatta G R
 - **Copyright**: Copyright © 2026 Vidya S, Prasanna Poojary, Bilal Ahmad Rather, Vadiraja Bhatta G R (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.09896 (`arXiv:2609.09896v3`, source file `zero_divisor_subdivision_metric_dimension_v3.tex`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.09896 (`arXiv:2609.09896v1`, source file `zero_divisor_subdivision_metric_dimension_v3.tex`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

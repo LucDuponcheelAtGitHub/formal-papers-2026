@@ -32,7 +32,7 @@ definitional / nonnegativity APIs for `arXiv:2602.00791v1`.
 
 ## Source correspondence
 
-Corresponds to `appendix.tex` (`\label{app:supp:table}`, `Table 3`)
+Corresponds to `appendix.tex` (`Appendix A.2`, `Table 3`)
 and `MainLemmas` (`Eqs. (13), (34)–(38)`).
 
 ## Formalization Notes
@@ -41,7 +41,7 @@ Includes both literal `Table 3` definitions (used in `ErrataCounterexamples`) an
 counterparts (used in `MainLemmas` and `Convergence`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory
 open scoped Matrix Topology
@@ -56,11 +56,13 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P) {M : Mixi
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (S : SpodGTProcess P M μ)
 
 /-- Maximum client learning rate `max_i η_i^(k)`. -/
+@[expose]
 def maxEta (k : ℕ) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   Matrix.maxVecEntry (S.η k)
 
 /-- Maximum weighted client learning rate `max_i (φ̂_i η_i^(k))`. -/
+@[expose]
 def maxPhiEta (k : ℕ) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   Matrix.maxVecEntry fun i ↦ phiHat S i * S.η k i
@@ -104,28 +106,34 @@ lemma maxPhiEta_le (k : ℕ) :
 variable (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B)
 
 /-- `ψ_{11}^(k)` (`Table 3` and `Lemma C.1`). -/
+@[expose]
 def psi11 (k : ℕ) : ℝ :=
   (1 + rhoTildeA S R_A) / 2 +
     (m : ℝ) * kappa1 S * kappa6 S R_A * kappa3 S * maxEta S k ^ 2
 
 /-- `ψ_{12}^(k)` (`Table 3` and `Lemma C.1`). -/
+@[expose]
 def psi12 (k : ℕ) : ℝ := kappa6 S R_A * kappa3 S * maxEta S k ^ 2
 
 /-- `γ₁^(k)` (`Table 3` and `Lemma C.1`). -/
+@[expose]
 def gamma1 (k : ℕ) : ℝ :=
   (m : ℝ) ^ 2 * kappa2 G S * kappa6 S R_A * kappa3 S * maxEta S k ^ 2
 
 /-- `ω₁^(k)` (`Table 3` and `Lemma C.1`). -/
+@[expose]
 def omega1 (k : ℕ) : ℝ :=
   (m : ℝ) ^ 2 * (avgSigma0Sq S + 3 * avgDelta0Sq G S) * kappa6 S R_A * kappa3 S * maxEta S k ^ 2
 
 /-- Verbatim `ψ_{21}^(k)` (`Table 3`). -/
+@[expose]
 def psi21 (k : ℕ) : ℝ :=
   kappa7 S R_B * kappa4 S * (1 + psi11 S R_A k) +
     kappa7 S R_B * kappa5 G S * kappa3 S * kappa1 S * maxEta S k ^ 2 +
     (m : ℝ) * kappa7 S R_B * kappa5 G S * rho0A S
 
 /-- Repaired `ψ_{21}'^(k)` incorporating `κ₄'`, `κ₅'`, `κ₇'`, and `c_{B0} m κ₁`. -/
+@[expose]
 def psi21Sharp (k : ℕ) : ℝ :=
   kappa7Sharp S R_B * kappa4Sharp S * (1 + psi11 S R_A k) +
     kappa7Sharp S R_B * kappa5Sharp S * kappa3 S * kappa1 S * maxEta S k ^ 2 +
@@ -133,16 +141,19 @@ def psi21Sharp (k : ℕ) : ℝ :=
     cB0 S R_B * (m : ℝ) * kappa1 S
 
 /-- Verbatim `ψ_{22}^(k)` (`Table 3`). -/
+@[expose]
 def psi22 (k : ℕ) : ℝ :=
   (1 + rhoTildeB S R_B) / 2 + kappa7 S R_B * kappa4 S * psi12 S R_A k +
     (m : ℝ) * kappa7 S R_B * kappa5 G S * kappa3 S * maxEta S k ^ 2
 
 /-- Repaired `ψ_{22}'^(k)` incorporating `κ₄'`, `κ₅'`, and `κ₇'`. -/
+@[expose]
 def psi22Sharp (k : ℕ) : ℝ :=
   (1 + rhoTildeB S R_B) / 2 + kappa7Sharp S R_B * kappa4Sharp S * psi12 S R_A k +
     (m : ℝ) * kappa7Sharp S R_B * kappa5Sharp S * kappa3 S * maxEta S k ^ 2
 
 /-- Verbatim `γ₂^(k)` (`Table 3`). -/
+@[expose]
 def gamma2 (k : ℕ) : ℝ :=
   kappa7 S R_B * kappa4 S * gamma1 G S R_A k +
     3 * (m : ℝ) * kappa7 S R_B * avgMixed1 G S +
@@ -150,6 +161,7 @@ def gamma2 (k : ℕ) : ℝ :=
 
 /-- Repaired `γ₂'^(k)` incorporating `κ₄'`, `κ₅'`, `κ₇'`, `4 m κ₇' avgMixed1`, and `c_{B0} m^2 κ₂`.
 -/
+@[expose]
 def gamma2Sharp (k : ℕ) : ℝ :=
   kappa7Sharp S R_B * kappa4Sharp S * gamma1 G S R_A k +
     4 * (m : ℝ) * kappa7Sharp S R_B * avgMixed1 G S +
@@ -157,6 +169,7 @@ def gamma2Sharp (k : ℕ) : ℝ :=
     cB0 S R_B * (m : ℝ) ^ 2 * kappa2 G S
 
 /-- Verbatim `ω₂^(k)` (`Table 3`). -/
+@[expose]
 def omega2 (k : ℕ) : ℝ :=
   kappa7 S R_B * kappa4 S * omega1 G S R_A k +
     2 * (m : ℝ) * kappa7 S R_B * avgMixed0 G S +
@@ -164,6 +177,7 @@ def omega2 (k : ℕ) : ℝ :=
       kappa7 S R_B * kappa5 G S * kappa3 S * maxEta S k ^ 2
 
 /-- Repaired `ω₂'^(k)` incorporating `κ₄'`, `κ₅'`, `κ₇'`, `4 m κ₇' avgMixed0`, and `c_{B0}`. -/
+@[expose]
 def omega2Sharp (k : ℕ) : ℝ :=
   kappa7Sharp S R_B * kappa4Sharp S * omega1 G S R_A k +
     4 * (m : ℝ) * kappa7Sharp S R_B * avgMixed0 G S +
@@ -172,14 +186,17 @@ def omega2Sharp (k : ℕ) : ℝ :=
     cB0 S R_B * (m : ℝ) ^ 2 * (avgSigma0Sq S + 3 * avgDelta0Sq G S)
 
 /-- Verbatim `ψ_{01}^(k)` (`Table 3`). -/
+@[expose]
 def psi01 (k : ℕ) : ℝ := (1 + 3 * rho0B S) / 2 * kappa8 S * maxEta S k
 
 /-- Verbatim `ψ_{02}^(k)` (`Table 3`). -/
+@[expose]
 def psi02 (k : ℕ) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   3 * Matrix.maxVecEntry (phiHat S) * rhoTildeB S R_B / (2 * m) * maxEta S k
 
 /-- Verbatim `γ₀^(k)` (`Table 3`). -/
+@[expose]
 def gamma0 (k : ℕ) : ℝ :=
   (m : ℝ) / 2 * avgFin fun i ↦
     phiHat S i * S.η k i *
@@ -188,6 +205,7 @@ def gamma0 (k : ℕ) : ℝ :=
         3 * (1 - S.p i) * G.δ₁ i ^ 2 - 3 * rho0B S * kappa2 G S)
 
 /-- Verbatim `ω₀^(k)` (`Table 3`). -/
+@[expose]
 def omega0 (k : ℕ) : ℝ :=
   (m : ℝ) / 2 * (1 + 3 * rho0B S) * avgFin fun i ↦
     phiHat S i * S.η k i *
@@ -196,52 +214,64 @@ def omega0 (k : ℕ) : ℝ :=
 
 /-- Repaired `ψ_{01}'^(k)` (`Lemma C.3`) restoring `max_i(φ̂_i η_i) κ₁` and `(L̄/2)`
 term `(iii)`. -/
+@[expose]
 def psi01Sharp (k : ℕ) : ℝ :=
   (1 + 3 * rho0B S) / 2 * kappa1 S * maxPhiEta S k +
     (globalLip P / 2) * (rho0A S + (m : ℝ) * kappa1 S * kappa3 S * maxEta S k ^ 2)
 
 /-- Repaired `ψ_{02}'^(k)` (`Lemma C.3`) including `(L̄/2)` term `(iii)`. -/
+@[expose]
 def psi02Sharp (k : ℕ) : ℝ :=
   3 * maxPhiEta S k * rhoTildeB S R_B / (2 * m) + (globalLip P / 2) * kappa3 S * maxEta S k ^ 2
 
 /-- Repaired `γ₀'^(k)` (`Lemma C.3`) restoring `max_i(φ̂_i η_i)` and `(L̄/2)` term `(iii)`. -/
+@[expose]
 def gamma0Sharp (k : ℕ) : ℝ :=
   (m : ℝ) / 2 * ((m : ℝ) * avgFin (fun i ↦ phiHat S i * piHat S i * S.η k i) -
     maxPhiEta S k * (2 * avgSigma1Sq S + 3 * avgDelta1Sq G S + 3 * rho0B S * kappa2 G S)) -
     (globalLip P / 2) * (m : ℝ) ^ 2 * kappa2 G S * kappa3 S * maxEta S k ^ 2
 
 /-- Repaired `ω₀'^(k)` (`Lemma C.3`) restoring `max_i(φ̂_i η_i)` and `(L̄/2)` term `(iii)`. -/
+@[expose]
 def omega0Sharp (k : ℕ) : ℝ :=
   (m : ℝ) / 2 * (1 + 3 * rho0B S) * maxPhiEta S k * (avgSigma0Sq S + 3 * avgDelta0Sq G S) +
     (globalLip P / 2) * (m : ℝ) ^ 2 * kappa3 S * maxEta S k ^ 2 *
       (avgSigma0Sq S + 3 * avgDelta0Sq G S)
 
 /-- Verbatim `2 × 2` gain matrix `Ψ^(k)` (`Eq. (13)`). -/
+@[expose]
 def psiMat (k : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![psi11 S R_A k, psi12 S R_A k], ![psi21 G S R_A R_B k, psi22 G S R_A R_B k]]
 
 /-- Repaired `2 × 2` gain matrix `Ψ'^(k)`. -/
+@[expose]
 def psiMatSharp (k : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of
     ![![psi11 S R_A k, psi12 S R_A k],
       ![psi21Sharp S R_A R_B k, psi22Sharp S R_A R_B k]]
 
 /-- Verbatim `γ^(k)` (`Eq. (13)`). -/
+@[expose]
 def gammaVec (k : ℕ) : Fin 2 → ℝ := ![gamma1 G S R_A k, gamma2 G S R_A R_B k]
 
 /-- Repaired `γ'^(k)`. -/
+@[expose]
 def gammaVecSharp (k : ℕ) : Fin 2 → ℝ := ![gamma1 G S R_A k, gamma2Sharp G S R_A R_B k]
 
 /-- Verbatim `ω^(k)` (`Eq. (13)`). -/
+@[expose]
 def omegaVec (k : ℕ) : Fin 2 → ℝ := ![omega1 G S R_A k, omega2 G S R_A R_B k]
 
 /-- Repaired `ω'^(k)`. -/
+@[expose]
 def omegaVecSharp (k : ℕ) : Fin 2 → ℝ := ![omega1 G S R_A k, omega2Sharp G S R_A R_B k]
 
 /-- Verbatim `ψ₀^(k)` (`Eq. (38)`). -/
+@[expose]
 def psi0Vec (k : ℕ) : Fin 2 → ℝ := ![psi01 S k, psi02 S R_B k]
 
 /-- Repaired `ψ₀'^(k)`. -/
+@[expose]
 def psi0VecSharp (k : ℕ) : Fin 2 → ℝ := ![psi01Sharp S k, psi02Sharp S R_B k]
 
 end Table2Scalars
@@ -384,6 +414,7 @@ end Table2DefsAndSigns
 section MixingAndNonnegLemmas
 
 /-- Map a directed walk along a graph-edge morphism. -/
+@[expose]
 def mapWalk {V : Type*} {Q₁ Q₂ : V → V → Type*} (f : ∀ {a b}, Q₁ a b → Q₂ a b)
     {s : V} : ∀ {t : V}, TauCeti.ArrowWalk Q₁ s t → TauCeti.ArrowWalk Q₂ s t
   | _, @Quiver.Path.nil _ .(_) _ => .nil _
@@ -415,6 +446,7 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (S : SpodGTProcess P M μ)
 
 /-- Routing on `expectedRowMatrix M S.pHat` lifted from `R_A : DirectedRouting M.A`. -/
+@[expose]
 def expectedRowRouting (R_A : Matrix.DirectedRouting M.A) :
     Matrix.DirectedRouting (expectedRowMatrix M S.pHat) where
   path u v := mapWalk (fun {a b} e ↦ by
@@ -430,6 +462,7 @@ def expectedRowRouting (R_A : Matrix.DirectedRouting M.A) :
     exact (TauCeti.ArrowWalk.isPath_def (R_A.path u v)).mp (R_A.path_isPath u v)
 
 /-- Routing on `expectedColMatrix M S.pHat` lifted from `R_B : DirectedRouting M.B`. -/
+@[expose]
 def expectedColRouting (R_B : Matrix.DirectedRouting M.B) :
     Matrix.DirectedRouting (expectedColMatrix M S.pHat) where
   path u v := mapWalk (fun {a b} e ↦ by

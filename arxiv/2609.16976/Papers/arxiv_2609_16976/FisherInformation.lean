@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 # Fisher Information Matrix and Cramér–Rao Analysis
 
 DQM, exact diagonal Fisher information matrix of `(θ, α²)`, Cramér–Rao attainment for `θ̂`, and
-strict Cramér–Rao non-attainment for `α²` (`Proposition \ref{pr:fisher}`, `Remark \ref{re:half}`)
+strict Cramér–Rao non-attainment for `α²` (Proposition 3.10, Remark 2.2)
 for `arXiv:2609.16976`, formalized under standard Lean axioms.
 -/
 
@@ -615,7 +615,7 @@ private lemma rnDeriv_modelLawVec_eq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < 
   rw [multivariateGaussian_eq_withDensity hsΓ, ← hP] at hrn
   filter_upwards [hrn] with z hz; rw [hz, multivariateGaussianPDF_def]
 
-/-- **Proposition `pr:fisher` (DQM)**: `(θ, s) ↦ modelLaw h H N θ √s` is differentiable in
+/-- **Proposition 3.10 (DQM)**: `(θ, s) ↦ modelLaw h H N θ √s` is differentiable in
 quadratic mean at every `(θ₀, s₀) ∈ ℝ × (0, ∞)` with linear score operator `mmfbmScoreOp`. -/
 theorem hasLinearScoreOpAt_modelLawVec {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ₀ : ℝ) {s₀ : ℝ}
@@ -819,7 +819,7 @@ private lemma integral_sq_sub_chiSquared {k : ℝ} (hk : 0 < k) :
   rw [variance_id_chiSquaredMeasure hk.le, integral_id_chiSquaredMeasure hk.le] at hvar
   exact hvar.symm
 
-/-- **Proposition `pr:fisher` (`eq:fisher`, general `s₀ > 0`)**: the Fisher information matrix of
+/-- **Proposition 3.10 (Eq. (3.9), general `s₀ > 0`)**: the Fisher information matrix of
 `mmfbmScoreOp` at `(θ₀, s₀)` is `diag(d_N / s₀, N / (2 s₀²))`. -/
 theorem fisherMatrix_mmfbmScoreOp_of_pos {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ₀ : ℝ) {s₀ : ℝ}
@@ -892,7 +892,7 @@ theorem fisherMatrix_mmfbmScoreOp_of_pos {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 
       integral_const_mul, integral_sq_sub_chiSquared hNpos]
     field_simp [hs₀.ne']
 
-/-- **Proposition `pr:fisher` (`eq:fisher`, `(θ, α)` parameterization)**:
+/-- **Proposition 3.10 (Eq. (3.9), `(θ, α)` parameterization)**:
 `I_N(θ₀, α₀²) = diag(d_N / α₀², N / (2 α₀⁴))`. -/
 theorem fisherMatrix_mmfbmScoreOp {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ₀ : ℝ) {α₀ : ℝ}
@@ -900,7 +900,7 @@ theorem fisherMatrix_mmfbmScoreOp {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
       !![infoScalar h H N / α₀ ^ 2, (0 : ℝ); 0, (N : ℝ) / (2 * α₀ ^ 4)] := by
   rw [fisherMatrix_mmfbmScoreOp_of_pos hh hm hH hN θ₀ (sq_pos_of_pos hα₀)]; congr 2; ring_nf
 
-/-- **Proposition `pr:fisher` (part i)**: `θ` and `α²` are orthogonal parameters (`I_{12} = 0`). -/
+/-- **Proposition 3.10 (part i)**: `θ` and `α²` are orthogonal parameters (`I_{12} = 0`). -/
 theorem fisherMatrix_offDiag_eq_zero {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ₀ : ℝ) {s₀ : ℝ}
     (hs₀ : 0 < s₀) : fisherMatrix (mmfbmScoreOp hh hm hH hN θ₀ hs₀) 0 1 = 0 ∧
@@ -991,7 +991,7 @@ private lemma continuousAt_integral_sq_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ}
   dsimp [dom]
   exact (mul_le_mul_of_nonneg_left hp_le (sq_nonneg _)).trans_eq (by ring)
 
-/-- **Proposition `pr:fisher` (part ii)**: `(I_N(θ₀, α₀²)⁻¹)_{11} = α₀² / d_N = Var(θ̂)`,
+/-- **Proposition 3.10 (part ii)**: `(I_N(θ₀, α₀²)⁻¹)_{11} = α₀² / d_N = Var(θ̂)`,
 and `θ̂` attains the finite-sample Cramér–Rao lower bound for every `N ≥ 1`. -/
 theorem thetaHat_attains_cramerRao_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ₀ : ℝ) {α₀ : ℝ}
@@ -1044,7 +1044,7 @@ theorem thetaHat_attains_cramerRao_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm
     (continuousAt_integral_sq_modelLaw hh hm hH hN θ₀ hα₀ hδ_meas hmem)
     (Filter.Eventually.of_forall hunb)
 
-/-- **Proposition `pr:fisher` (part iii)**: `(I_N(θ₀, α₀²)⁻¹)_{22} = 2 α₀⁴ / N <
+/-- **Proposition 3.10 (part iii)**: `(I_N(θ₀, α₀²)⁻¹)_{22} = 2 α₀⁴ / N <
 2 α₀⁴ / (N - 1) = Var(α̃²)`; `Var(α̃²) / (I_N⁻¹)_{22} = N / (N - 1) → 1`, and no unbiased
 estimator of `α²` attains the Cramér–Rao bound. -/
 theorem alphaSqTilde_cramerRao_comparison {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)

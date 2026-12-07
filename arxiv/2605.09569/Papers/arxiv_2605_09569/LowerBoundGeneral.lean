@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # General-Sparsity Lower Bound, Max-Test Simplification, and Upper-Bound Rate Bridge
 
-Completes the lower bound on the minimax detection risk (`arXiv:2605.09569v1` Appendix A.1,
+Completes the lower bound on the minimax detection risk (`arXiv:2605.09569v2` Appendix A.1,
 Theorem 1 Part 1) together with the remaining Appendix A.3.1 rate simplifications
 (`lem_simplification_rate_max_test` and `lem_simplified_rate_for_UB`).
 

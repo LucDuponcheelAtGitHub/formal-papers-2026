@@ -1,6 +1,8 @@
 # Self-Similar Singularity of the Euler Equations on $\mathbb{R}^3$
 
-Lean 4 formalization of the analytic and symbolic framework of `arXiv:2609.10867v1` in namespace
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the analytic and symbolic framework of `arXiv:2609.10867v2` in namespace
 `Papers.arxiv_2609_10867`, verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
@@ -8,7 +10,7 @@ Lean 4 formalization of the analytic and symbolic framework of `arXiv:2609.10867
 
 - **Title**: *Self-Similar Singularity of the Euler Equations on $\mathbb{R}^3$*
 - **Author(s)**: Adarsh Ganeshram, Valentin Duruisseaux, Anima Anandkumar
-- **Source**: https://arxiv.org/abs/2609.10867 (`arXiv:2609.10867v1`, 2026-09-24)
+- **Source**: https://arxiv.org/abs/2609.10867 (`arXiv:2609.10867v2`, 2026-09-24)
 
 None.
 
@@ -17,7 +19,7 @@ None.
 - **Title**: *Self-Similar Singularity of the Euler Equations on $\mathbb{R}^3$*
 - **Author(s)**: Adarsh Ganeshram, Valentin Duruisseaux, Anima Anandkumar
 - **Copyright**: Copyright © 2026 Adarsh Ganeshram, Valentin Duruisseaux, Anima Anandkumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.10867 (`arXiv:2609.10867v1`, submitted 2026-09-24); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2609.10867 (`arXiv:2609.10867v2`, submitted 2026-09-24); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -28,7 +30,7 @@ All formalized definitions, operator decompositions, differential and integral i
 theorems in `Papers/arxiv_2609_10867/` are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with no custom axioms or external megatheorems.
 
-In fidelity to `arXiv:2609.10867v1`, the scope reflects the exact division between symbolic/analytic
+In fidelity to `arXiv:2609.10867v2`, the scope reflects the exact division between symbolic/analytic
 reductions proved in the preprint and quantitative numerical tasks deferred by the authors:
 
 - **Conditional nonlinear stability framework**: `euler_stability_ode`, `single_radius_stability`,
@@ -59,7 +61,7 @@ reductions proved in the preprint and quantitative numerical tasks deferred by t
 
 ## Module Mapping
 
-| Module | Source sections (`arXiv:2609.10867v1`) | Principal formalized content |
+| Module | Source sections (`arXiv:2609.10867v2`) | Principal formalized content |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2609_10867/AxisymmetricScaling.lean` | Short Sec. 1.1; Supp. Secs. 1.1, 3.2.2, 5.1, 10, 14 | Hou–Luo axisymmetric variables, 3D cylindrical curl on and off the symmetry axis, axis-regular elliptic operator $\mathcal{E} = \partial_r^2 + \frac{3}{r}\partial_r + \partial_z^2$, convection-varied and Euler equations, and $(\eta, \alpha)$ scaling symmetries showing equal scaling of $\omega$ and $\nabla_{r,z} u$ |
 | `Papers/arxiv_2609_10867/WeightedEnergy.lean` | Short Secs. 3.3–3.4; Supp. Secs. 3.3, 3.4.1, 3.6, 3.7.2 | Meridional half-plane weighted $L^2$ inner products and norms, Cauchy–Schwarz bounds, iterated bivariate derivatives, origin-compensated weights $\Phi_{i,k} = 1 + (r^2 + z^2)^k \Phi_i$, energies $\mathfrak{E}_0, \mathfrak{H}_k, \mathfrak{E}_k$, two-radii containment, polar-coordinate local integrability of singular weights $\rho^{-p}$ ($p < 1$), residual pairing bounds, and exponential differential energy decay |

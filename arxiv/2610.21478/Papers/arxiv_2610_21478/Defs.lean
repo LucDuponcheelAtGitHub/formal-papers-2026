@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiki Fukusumi, Shuma Nakashiba,
    "Difference between pair creation and anomaly matching: Nontrivial aspects of invertible
-   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v1),
+   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v2),
    https://arxiv.org/abs/2610.21478. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ for the $\mathbb{Z}_N$ simple currents of level-$K$ $SU(N)$ Wess--Zumino--Witten
 
 ## Source correspondence
 
-- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v1`):
+- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v2`):
   - `\label{definition_charge}`: `suNCharge`, `suNAGQD`.
   - `\label{eq:conformal_dim_ZNcurrent}`: `suNConformalDim`, `suNConformalDim_nat`.
   - `\label{general_pairing}`, `\label{general_structure_preservation}`: `IsChiralPairing`,

@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Applied parametric elliptic BVP from Rubén Aylwin and José Pinto, *A Multilevel Interacting
 Particle System Method for the estimation of Failure Probabilities* (`arXiv:2608.27275v1`,
-Section 5.2, lines 1065--1089, ), instantiating Section 2.1 (`ParametricQoI`) on
+Section 5.2, lines 1065--1089, Eq. (27)), instantiating Section 2.1 (`ParametricQoI`) on
 canonical Sobolev spaces (`TauCeti.W1p`, `TauCeti.W1p0`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 - **Parameter cube & L-shaped domain**: `HypercubeParam`, `hypercubeMeasure`, `lShapedSet`,
@@ -37,9 +37,9 @@ canonical Sobolev spaces (`TauCeti.W1p`, `TauCeti.W1p0`) under standard Lean axi
   `norm_operatorSolutionMap_appliedElliptic_le`, `norm_operatorSolutionMap_appliedElliptic_sub_le`,
   `continuous_operatorSolutionMap_appliedElliptic`, `lShapedIntegralQoI`,
   `memLp_appliedElliptic_solution_and_qoI`, `memLp_appliedElliptic_three_quarter`.
-- **Erratum (lines 1075--1088)**: at $m = 8, \kappa = 1/4$, $y = (-1, \dots, -1)$ and
-  $x_0 = (1/2, 1/6) \in \Omega$ give $d(y; x_0) < 0$; $0 \le \kappa$ and $2\kappa H_m < 1$
-  ($m \le 3$ at $\kappa = 1/4$) restores uniform ellipticity.
+- **Diffusion positivity discrepancy (lines 1075--1088)**: at $m = 8, \kappa = 1/4$,
+  $y = (-1, \dots, -1)$ and $x_0 = (1/2, 1/6) \in \Omega$ give $d(y; x_0) < 0$; $0 \le \kappa$ and
+  $2\kappa H_m < 1$ ($m \le 3$ at $\kappa = 1/4$) restores uniform ellipticity.
 -/
 
 public section
@@ -478,9 +478,10 @@ private lemma existsUnique_isWeakSolutionDirichlet_scaledDiffusionMatrix {m : �
 /-- Unique solvability of `appliedEllipticOperatorEq` across all parameters $y \in [-1, 1]^m$. -/
 theorem isUniquelySolvable_appliedEllipticOperatorEq {m : ℕ} {κ : ℝ}
     (hκ0 : 0 ≤ κ) (hκ1 : 2 * κ * harmonicSum m < 1) :
-    IsUniquelySolvableOperatorEq (appliedEllipticOperatorEq m κ hκ0 hκ1) := fun y ↦
-  (existsUnique_congr (appliedEllipticOperatorEq_eq_zero_iff m κ hκ0 hκ1 y)).mpr
-    (existsUnique_isWeakSolutionDirichlet_scaledDiffusionMatrix hκ0 hκ1 y)
+    IsUniquelySolvableOperatorEq (appliedEllipticOperatorEq m κ hκ0 hκ1) :=
+  isUniquelySolvableOperatorEq_iff.mpr fun y ↦
+    (existsUnique_congr (appliedEllipticOperatorEq_eq_zero_iff m κ hκ0 hκ1 y)).mpr
+      (existsUnique_isWeakSolutionDirichlet_scaledDiffusionMatrix hκ0 hκ1 y)
 
 private lemma coercivity_lower_bound_scaledDiffusionMatrix {m : ℕ} {κ : ℝ}
     (hκ0 : 0 ≤ κ) (hκ1 : 2 * κ * harmonicSum m < 1)

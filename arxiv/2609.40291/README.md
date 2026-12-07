@@ -1,5 +1,7 @@
 # The Classical Limit of the Magnus Expansion
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every mathematical definition, construction, theorem, worked computation, and proof in Sections 2–5 and Appendices A–G of *The classical limit of the Magnus expansion* (`arXiv:2609.40291v1`), placed inside `namespace Papers.arxiv_2609_40291`.
 
 ## Formalization Notes

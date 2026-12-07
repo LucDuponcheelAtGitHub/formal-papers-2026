@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Garreth Kemp, Sanjaye Ramgoolam,
-   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v1),
-   https://arxiv.org/abs/2603.05259v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v2),
+   https://arxiv.org/abs/2603.05259v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import TauCeti.Algebra.Algebra.Pi
 
 Proves Determinant Conjectures 1 and 2 and the
 general-`L` Monomial Basis Conjecture of Garreth Kemp and Sanjaye Ramgoolam,
-*Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v1`), and
+*Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v2`), and
 formalizes Appendix A Examples 1--3 together with a 3-layer
 `CassGeneratorTower` witness realizing `D = [2, 4, 7]` over `AlgebraicClosure ℚ`.
 -/
@@ -807,7 +807,7 @@ private lemma thresholdSet_ones_eq_univ {n : ℕ} (G : DegeneracyGraphData n) (i
     rw [G.mem_thresholdSet_castSucc, ih, Finset.inter_univ, G.card_block]
     exact G.partSize_pos j a
 
-/-- Source erratum counterexample (`PaperV6.tex`, `arXiv:2603.05259v1`, Section 2.3, lines
+/-- Source erratum counterexample (`PaperV6.tex`, `arXiv:2603.05259v2`, Section 2.3, lines
 526--527): on the genuine 3-layer `CassGeneratorTower` `appEx2WitnessTower` with
 `D₁ = 2 < D₂ = 4 < D₃ = 7` over `AlgebraicClosure ℚ`, the canonical trace pairing
 `⟨C^{0}, C^{0}⟩ = ⟨1, 1⟩ = D₃ = 7` does not equal the printed `D₂`-term sum
@@ -905,7 +905,7 @@ theorem trace_pairing_printed_D2_counterexample :
   rw [hdimL, hdim1] at hEq
   norm_num at hEq
 
-/-- Source erratum counterexample (`PaperV6.tex`, `arXiv:2603.05259v1`, Section 2.3, line 531):
+/-- Source erratum counterexample (`PaperV6.tex`, `arXiv:2603.05259v2`, Section 2.3, line 531):
 on the genuine 3-layer `CassGeneratorTower` `appEx2WitnessTower` (with `D₁ = 2 < D₂ = 4 < D₃ = 7`
 over `AlgebraicClosure ℚ`), for any column bijection `e : Fin D₃ ≃ G.monomialExponents`, the
 printed single-monomial formula `1 = (∑_I M⁻¹_{m, I}) • C^m` (missing the outer `∑_m`) fails:

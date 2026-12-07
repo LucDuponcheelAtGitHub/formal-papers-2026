@@ -1,5 +1,7 @@
 # The Proportion of Polynomials over $\mathbb{F}_2$ with Positive Orthogonal Multiplicity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Entrypoint**: `Papers/arxiv-2610.02352.lean` (`namespace Papers.arxiv_2610_02352`)
 - **Formalized Version**: `arXiv:2610.02352v1` (submitted `2026-10-01`, updated `2026-10-05`)
 

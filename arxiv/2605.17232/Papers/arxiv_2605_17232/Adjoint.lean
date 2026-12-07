@@ -51,7 +51,7 @@ axioms.
 
 ## References
 
-* `main.tex` (`arXiv:2605.17232v5`): `\label{eq:reverse}`, `\label{eq:ineq_eval_1}`.
+* `main.tex` (`arXiv:2605.17232v5`): `Eq. (4)` (`main.tex:196`), `Eq. (43)` (`main.tex:905`).
 -/
 
 public section
@@ -418,7 +418,8 @@ theorem ae_hasDerivAt_errorMarginal_uniform {S : Type*} [Fintype S] [DecidableEq
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
-/-- Adjoint evolution `\phi_t` on `[t₀, T]` solving `\label{eq:KBE}` from `\phi_{t₀} = \psi`. -/
+/-- Adjoint evolution `\phi_t` on `[t₀, T]` solving `Eq. (13)` (`main.tex:256`) from
+`\phi_{t₀} = \psi`. -/
 noncomputable def adjointBackwardSolIcc (Q : ℝ → Matrix Ω Ω ℝ) (sTil : ℝ → Ω → Ω → ℝ)
     (t₀ T : ℝ) (ψ : Ω → ℝ) (t : ℝ) : Ω → ℝ :=
   Matrix.markovEvolution (fun r ↦ regularizeGeneratorIcc (approxRevGen Q sTil) t₀ T (T - r))
@@ -438,7 +439,8 @@ theorem adjointBackwardSolIcc_initial (Q : ℝ → Matrix Ω Ω ℝ) (sTil : ℝ
     (t₀ T : ℝ) (ψ : Ω → ℝ) : adjointBackwardSolIcc Q sTil t₀ T ψ t₀ = ψ := by
   rw [adjointBackwardSolIcc_def, Matrix.markovEvolution_self, Matrix.one_mulVec]
 
-/-- Adjoint evolution `\phi_t` on `[0, T]` solving `\label{eq:KBE}` with `\phi_0 = \psi`. -/
+/-- Adjoint evolution `\phi_t` on `[0, T]` solving `Eq. (13)` (`main.tex:256`) with
+`\phi_0 = \psi`. -/
 noncomputable def adjointBackwardSol (Q : ℝ → Matrix Ω Ω ℝ) (sTil : ℝ → Ω → Ω → ℝ) (T : ℝ)
     (ψ : Ω → ℝ) (t : ℝ) : Ω → ℝ := adjointBackwardSolIcc Q sTil 0 T ψ t
 theorem adjointBackwardSol_def (Q : ℝ → Matrix Ω Ω ℝ) (sTil : ℝ → Ω → Ω → ℝ) (T : ℝ)
@@ -619,7 +621,7 @@ theorem ae_hasDerivAt_adjointBackwardSol {Q : ℝ → Matrix Ω Ω ℝ} {sTil : 
       ((approxRevGen Q sTil t *ᵥ adjointBackwardSol Q sTil T ψ t) x) t := by
   exact ae_hasDerivAt_adjointBackwardSolIcc hT hQ hsTil hint ψ x
 
-/-- Uniqueness of coordinatewise AC solutions to `\label{eq:KBE}` on `[0, T]`. -/
+/-- Uniqueness of coordinatewise AC solutions to `Eq. (13)` (`main.tex:256`) on `[0, T]`. -/
 theorem eqOn_adjointBackwardSol_of_ac {Q : ℝ → Matrix Ω Ω ℝ} {sTil : ℝ → Ω → Ω → ℝ}
     {T : ℝ} (hT : 0 ≤ T) (hQ : ∀ t ∈ Icc 0 T, ∀ x y, x ≠ y → 0 ≤ Q t y x)
     (hsTil : ∀ t ∈ Icc 0 T, ∀ x y, x ≠ y → 0 ≤ sTil t x y)

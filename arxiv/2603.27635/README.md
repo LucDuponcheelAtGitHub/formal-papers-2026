@@ -1,5 +1,7 @@
 # Sharp Hausdorff Dimension Bounds for Sets with Bounded and Growing Digits in $N$-expansions (`arXiv:2603.27635`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement and proof discrepancies observed in the compiled LaTeX source `Chitu_Sebe_Lascu_2025_v2.tex` (`arXiv:2603.27635v1`), together with compiling Lean counterexamples and repaired arguments inside `Papers.arxiv_2603_27635`.

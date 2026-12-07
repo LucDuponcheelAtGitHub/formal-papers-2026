@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_00690.CoGemFreeAlgorithm
@@ -17,7 +18,7 @@ public import Papers.arxiv_2602_00690.Hardness
 import Papers.arxiv_2602_00690.CanonicalOptPlan
 
 /-!
-# Non-Vacuity Witnesses (`arXiv:2602.00690`)
+# Non-Vacuity Witnesses (`arXiv:2602.00690v1`)
 
 This module supplies concrete, non-degenerate joint-hypothesis witnesses confirming that every
 major graph-class predicate, structural hypothesis, equivalence theorem, polynomial-time algorithm,
@@ -549,8 +550,7 @@ theorem nonVacuity_decision_grid :
   refine ⟨⟨inst, 3⟩, by dsimp [inst]; rw [hdv]; decide, ?_⟩
   rw [mem_miniaturePaintingLang_iff]
   refine ⟨⟨?_, atMostThreeColors_four_0120 G rfl⟩, ?_⟩
-  · rw [isGridGraph_iff]
-    refine ⟨2, 2, ⟨⟨{
+  · refine isGridGraph_of_iso_gridGraph (m := 2) (n := 2) ⟨{
       toFun := fun v ↦
         (⟨v.1 / 2, by
             have h : v.1 = 0 ∨ v.1 = 1 ∨ v.1 = 2 ∨ v.1 = 3 := by simpa [inst, G] using v.2
@@ -559,7 +559,7 @@ theorem nonVacuity_decision_grid :
       invFun := fun p ↦ ⟨2 * p.1.1 + p.2.1, by fin_cases p <;> simp [inst, G]⟩
       left_inv := fun v ↦ Subtype.ext (by dsimp; omega)
       right_inv := fun p ↦ Prod.ext (Fin.ext (by dsimp; omega)) (Fin.ext (by dsimp; omega))
-    }, ?_⟩⟩⟩
+    }, ?_⟩
     intro u v
     change (gridGraph 2 2).Adj _ _ ↔ G.toSimpleGraph.Adj u.1 v.1
     rw [gridGraph_adj, ← G.adjBool_eq_true_iff u.1 v.1]

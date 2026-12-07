@@ -1,5 +1,7 @@
 # On the Revolving Structure of the Lévy Dragon and Its Linear Transforms (`arXiv:2606.05565`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 Miguel Gonzalez-Carriedo, Kiko Kawamura, Jonathan Leung, and R. Dániel Prokaj,
 *On the revolving structure of the Lévy dragon and its linear transforms*, `arXiv:2606.05565v1`

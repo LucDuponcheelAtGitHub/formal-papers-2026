@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2603.16375`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Monoidal categories graded by partial commutative monoids* (`arXiv:2603.16375v1`) by Matthew Earnshaw, Chad Nester, and Mario Román, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms. Every compiled definition, lemma, proposition, theorem, corollary, and example in `arxivmain.tex` is formalized faithfully in `namespace Papers.arxiv_2603_16375`, with two source discrepancies documented and repaired under `## Formalization Notes` below.
 
 ## Source & Attribution

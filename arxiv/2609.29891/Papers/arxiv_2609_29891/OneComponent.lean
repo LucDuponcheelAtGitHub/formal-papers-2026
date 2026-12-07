@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Data.Nat.Choose.Sum
 
 Formalizes Section 3.3 (`MainTheorem.tex` lines 71–83, `theorems/longtimeSlemrod.tex`,
 `Introduction.tex` lines 30–36) of Jens Scholten, *Long Time Behaviour of the Two-Component
-Becker--Döring System* (`arXiv:2609.29891v1`), establishing long-time convergence to equilibrium
+Becker--Döring System* (`arXiv:2609.29891v2`), establishing long-time convergence to equilibrium
 for the one-component Becker--Döring system under the decoupled energy-ratio and dyadic-block
 condition `HasImprovedOcCond`, via the binomial coloring reduction, under standard Lean axioms:
 
@@ -52,7 +52,7 @@ condition `HasImprovedOcCond`, via the binomial coloring reduction, under standa
 Source discrepancies: None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal
 open Filter Topology Set
@@ -632,7 +632,7 @@ theorem longtime_ocBD_new {A B Q1 x0 : ℕ → ℝ} {zs : ℝ}
 
 /-- Uniqueness transfer for `longtime_ocBD_new` (matching `theorems/longtimeSlemrod.tex`): if $x$
 is the unique global mild solution with initial datum $x^0$, then $x$ itself satisfies
-\eqref{ocLongTime} and relative-entropy decay. -/
+Equation `(1.4)` and relative-entropy decay. -/
 theorem longtime_ocBD_new_of_unique {A B Q1 x0 : ℕ → ℝ} {x : ℝ → ℕ → ℝ} {zs : ℝ}
     (hA_pos : ∀ r ≥ 1, 0 < A r) (hA_sub : ∃ C : ℝ, ∀ r ≥ 1, A r ≤ C * (r : ℝ))
     (hDB : OcSatisfiesDetailedBalance A B Q1) (hzs : 0 < zs)
@@ -657,6 +657,7 @@ theorem longtime_ocBD_new_of_unique {A B Q1 x0 : ℕ → ℝ} {x : ℝ → ℕ �
 /-! ### Parity-Oscillating Coagulation Counterexample and Concrete Non-Vacuity -/
 
 /-- Pure-monomer one-component initial cluster profile concentrating mass $\rho$ at $r = 1$. -/
+@[expose]
 def ocMonomerInit (ρ : ℝ) (r : ℕ) : ℝ := if r = 1 then ρ else 0
 
 lemma ocMonomerInit_def (ρ : ℝ) (r : ℕ) : ocMonomerInit ρ r = if r = 1 then ρ else 0 := rfl

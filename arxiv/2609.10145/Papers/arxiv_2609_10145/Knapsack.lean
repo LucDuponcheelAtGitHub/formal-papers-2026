@@ -58,7 +58,9 @@ for Multi-stage Decisions* (`arXiv:2609.10145`,
     `Papers.arxiv_2609_10145.knapsack50Utilities`,
     `Papers.arxiv_2609_10145.knapsack50OptimalSel`,
     `Papers.arxiv_2609_10145.knapsack50OverCapSel`,
-    `Papers.arxiv_2609_10145.knapsack50Witness_properties`.
+    `Papers.arxiv_2609_10145.knapsack50Witness_properties`,
+    `Papers.arxiv_2609_10145.knapsack50OptimalSel_isOptimal`,
+    `Papers.arxiv_2609_10145.knapsack50OptimalSel_evalMyFunc_le`.
 
 ## Source correspondence
 
@@ -66,19 +68,22 @@ Corresponds to `Multistage_framework_v2.tex`:
 
 - Section *Multi-stage Decision Framework* (line 140) and Subsection *Test Case 1* (lines
   297–317): $N$-stage binary decision formulation ($M = 2$ choices per stage, $2^N$ combinations;
-  for $N = 50$, $2^{50} \in (1.1258 \times 10^{15}, 1.1259 \times 10^{15})$ as in Figure 3
-  ), capacity limit $850$, optimal utility $\hat{F} = 7534$, and minimization
-  lower bound $-7534$ (Figure 6 ).
+  for $N = 50$, $2^{50} \in (1.1258 \times 10^{15}, 1.1259 \times 10^{15})$ as in Figure 3),
+  capacity limit $850$, optimal utility $\hat{F} = 7534$, and minimization lower bound $-7534$
+  (Figure 6).
 - Section *Algorithm Details — Evaluate MyFunc* (lines 731–744): utility sum $u = B \cdot U$,
   weight sum $w = B \cdot W$, constraint violation $g = \max(0, w - C)$, and penalized objective
   $f = u - \gamma g^2$ maximized under $f_{\max} = \mathrm{true}$.
 
 ## Formalization Notes
 
-None.
+Because `Multistage_framework_v2.tex` omits the 50-item weight and utility data table of Test
+Case 1, `knapsack50Weights` and `knapsack50Utilities` form a synthetic witness matching the
+reported dimensions ($N = 50$, $C = 850$, $\hat{F} = 7534$), and `knapsack50OptimalSel_isOptimal`
+verifies global optimality of `knapsack50OptimalSel` on this synthetic instance.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_10145
 
@@ -88,6 +93,7 @@ section KnapsackGraph
 
 /-- Fully connected `N`-stage decision graph with `M = 2` choices (`0` = omit, `1` = select)
 per stage. -/
+@[expose]
 def knapsackGraph (N : ℕ) : MultiStageGraph N :=
   MultiStageGraph.full (fun _ ↦ 2) (fun _ ↦ by norm_num)
 
@@ -109,6 +115,7 @@ theorem totalChoices_knapsackGraph (N : ℕ) : (knapsackGraph N).totalChoices = 
   simp
 
 /-- Uniform 1-bit stage bit-width profile `fun _ ↦ 1` across `N` stages. -/
+@[expose]
 def knapsackBitWidth (N : ℕ) : Fin N → ℕ := fun _ ↦ 1
 
 /-- Definitional unfolding of `knapsackBitWidth`. -/
@@ -142,6 +149,7 @@ theorem inStageRange_knapsackGraph (N : ℕ)
   omega
 
 /-- Canonical bit index in `Fin (sLeng (knapsackBitWidth N) 0)` corresponding to stage `j`. -/
+@[expose]
 def knapsackStageIdx (N : ℕ) (j : Fin N) : Fin (sLeng (knapsackBitWidth N) 0) :=
   ⟨j.1, by rw [sLeng_zero, bLeng_knapsackBitWidth]; exact j.2⟩
 
@@ -184,6 +192,7 @@ end KnapsackGraph
 section KnapsackObjective
 
 /-- Total utility `u = B · U` of binary selection `B : Fin N → Bool`. -/
+@[expose]
 noncomputable def knapsackUtility {N : ℕ} (U : Fin N → ℝ) (B : Fin N → Bool) : ℝ :=
   ∑ j : Fin N, if B j then U j else 0
 
@@ -192,6 +201,7 @@ lemma knapsackUtility_def {N : ℕ} (U : Fin N → ℝ) (B : Fin N → Bool) :
     knapsackUtility U B = ∑ j : Fin N, if B j then U j else 0 := rfl
 
 /-- Total weight `w = B · W` of binary selection `B : Fin N → Bool`. -/
+@[expose]
 noncomputable def knapsackWeight {N : ℕ} (W : Fin N → ℝ) (B : Fin N → Bool) : ℝ :=
   ∑ j : Fin N, if B j then W j else 0
 
@@ -200,6 +210,7 @@ lemma knapsackWeight_def {N : ℕ} (W : Fin N → ℝ) (B : Fin N → Bool) :
     knapsackWeight W B = ∑ j : Fin N, if B j then W j else 0 := rfl
 
 /-- Capacity violation `g = max(0, w - C)` of binary selection `B`. -/
+@[expose]
 noncomputable def knapsackViolation {N : ℕ} (W : Fin N → ℝ) (C : ℝ) (B : Fin N → Bool) : ℝ :=
   max 0 (knapsackWeight W B - C)
 
@@ -208,6 +219,7 @@ lemma knapsackViolation_def {N : ℕ} (W : Fin N → ℝ) (C : ℝ) (B : Fin N �
     knapsackViolation W C B = max 0 (knapsackWeight W B - C) := rfl
 
 /-- Penalized knapsack objective `f = u - γ g^2` from `Evaluate MyFunc` (to be maximized). -/
+@[expose]
 noncomputable def knapsackEvalMyFunc {N : ℕ} (U W : Fin N → ℝ) (C γ : ℝ)
     (B : Fin N → Bool) : ℝ :=
   knapsackUtility U B - γ * (knapsackViolation W C B) ^ 2
@@ -255,6 +267,7 @@ section KnapsackProgramEquiv
 
 /-- `MultiStageProgram N` formulation of the 0–1 knapsack problem with `isMax = true` and a
 single global capacity constraint `knapsackWeight W B - C ≤ 0`. -/
+@[expose]
 noncomputable def knapsackProgram {N : ℕ} (U W : Fin N → ℝ) (C γ : ℝ) :
     MultiStageProgram N where
   graph := knapsackGraph N
@@ -438,29 +451,36 @@ theorem two_pow_fifty_decimal_bounds :
     (1.1258e15 : ℝ) < (2 : ℝ) ^ 50 ∧ (2 : ℝ) ^ 50 < 1.1259e15 := by
   norm_num
 
-/-- Concrete 50-item weights for Test Case 1 (items `0..24` have weight `34`, items `25..49` have
-weight `40`). -/
+/-- Synthetic 50-item weights matching Test Case 1 dimensions (`N = 50`, capacity `850`; the
+manuscript omits the item table): items `0..24` have weight `34`, items `25..49` have weight
+`40`. -/
+@[expose]
 def knapsack50Weights (j : Fin 50) : ℝ :=
   if j.1 < 25 then 34 else 40
 
-/-- Concrete 50-item utilities for Test Case 1 (item `0` has utility `310`, items `1..24` have
-utility `301`, and items `25..49` have utility `300`). -/
+/-- Synthetic 50-item utilities matching Test Case 1 dimensions and optimal value `7534` (the
+manuscript omits the item table): item `0` has utility `310`, items `1..24` have utility `301`,
+and items `25..49` have utility `300`. -/
+@[expose]
 def knapsack50Utilities (j : Fin 50) : ℝ :=
   if j.1 = 0 then 310 else if j.1 < 25 then 301 else 300
 
-/-- Feasible 25-item selection (`j < 25`) for Test Case 1 achieving capacity `850` and utility
-`7534`. -/
+/-- Feasible 25-item selection (`j < 25`) for the synthetic 50-item knapsack witness achieving
+capacity `850` and global maximum utility `7534`. -/
+@[expose]
 def knapsack50OptimalSel (j : Fin 50) : Bool :=
   decide (j.1 < 25)
 
 /-- Over-capacity 26-item selection (`j < 26`) violating the capacity limit `850`. -/
+@[expose]
 def knapsack50OverCapSel (j : Fin 50) : Bool :=
   decide (j.1 < 26)
 
-/-- Concrete verification of Test Case 1 (`N = 50`, `M = 2`, capacity `850`, penalty `γ = 10`):
-`(knapsackGraph 50).totalChoices = 2 ^ 50`, `knapsack50OptimalSel` uses exact weight `850 ≤ 850`
-with utility `7534` and composite minimization objective `-7534`, whereas `knapsack50OverCapSel`
-exceeds capacity (`890 > 850`) and incurs strictly worse penalized objective. -/
+/-- Concrete verification of the synthetic 50-item Test Case 1 witness (`N = 50`, `M = 2`,
+capacity `850`, penalty `γ = 10`): `(knapsackGraph 50).totalChoices = 2 ^ 50`,
+`knapsack50OptimalSel` uses exact weight `850 ≤ 850` with utility `7534` and composite minimization
+objective `-7534`, whereas `knapsack50OverCapSel` exceeds capacity (`890 > 850`) and incurs
+strictly worse penalized objective. -/
 theorem knapsack50Witness_properties :
     (knapsackGraph 50).totalChoices = 2 ^ 50 ∧
       knapsackWeight knapsack50Weights knapsack50OptimalSel = 850 ∧
@@ -538,6 +558,97 @@ theorem knapsack50Witness_properties :
   refine ⟨totalChoices_knapsackGraph 50, hw_opt, hu_opt, heval_opt, hcomp_opt, hw_over, ?_⟩
   rw [heval_opt, knapsackEvalMyFunc_def, knapsackViolation_def, hw_over, hu_over]
   norm_num
+
+private lemma knapsack50_nat_bound (B : Fin 50 → Bool) :
+    34 * (∑ j : Fin 50, if B j then
+        (if j.1 = 0 then 310 else if j.1 < 25 then 301 else 300 : ℕ) else 0) ≤
+      301 * (∑ j : Fin 50, if B j then (if j.1 < 25 then 34 else 40 : ℕ) else 0) + 306 := by
+  rw [Finset.mul_sum, Finset.mul_sum]
+  have h0 : 306 = ∑ j : Fin 50, if j.1 = 0 then 306 else 0 := by
+    rw [Finset.sum_eq_single (0 : Fin 50)]
+    · simp
+    · intro j _ hjne
+      have hj1 : j.1 ≠ 0 := fun h ↦ hjne (Fin.ext h)
+      simp [hj1]
+    · intro hmem
+      exact absurd (Finset.mem_univ (0 : Fin 50)) hmem
+  rw [h0, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun j _ ↦ ?_
+  cases B j
+  · simp
+  · simp only [↓reduceIte]
+    by_cases hj0 : j.1 = 0
+    · simp [hj0]
+    · by_cases hj25 : j.1 < 25
+      · simp [hj0, hj25]
+      · simp only [hj0, ↓reduceIte, hj25, add_zero]
+        norm_num
+
+private lemma knapsack50_weight_even (B : Fin 50 → Bool) :
+    ∃ k : ℕ, knapsackWeight knapsack50Weights B = (2 * k : ℝ) := by
+  refine ⟨∑ j : Fin 50, if B j then (if j.1 < 25 then 17 else 20 : ℕ) else 0, ?_⟩
+  rw [knapsackWeight_def, Nat.cast_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  cases B j <;> simp [knapsack50Weights]
+  split_ifs <;> norm_num
+
+private lemma knapsack50_bound_real (B : Fin 50 → Bool) :
+    34 * knapsackUtility knapsack50Utilities B ≤
+      301 * knapsackWeight knapsack50Weights B + 306 := by
+  have hnat := knapsack50_nat_bound B
+  have hcast : ((34 * (∑ j : Fin 50, if B j then
+      (if j.1 = 0 then 310 else if j.1 < 25 then 301 else 300 : ℕ) else 0) : ℕ) : ℝ) ≤
+      ((301 * (∑ j : Fin 50, if B j then (if j.1 < 25 then 34 else 40 : ℕ) else 0) +
+        306 : ℕ) : ℝ) := by
+    exact_mod_cast hnat
+  have hu : knapsackUtility knapsack50Utilities B =
+      ((∑ j : Fin 50, if B j then
+        (if j.1 = 0 then 310 else if j.1 < 25 then 301 else 300 : ℕ) else 0 : ℕ) : ℝ) := by
+    rw [knapsackUtility_def, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    cases B j <;> simp [knapsack50Utilities]
+  have hw : knapsackWeight knapsack50Weights B =
+      ((∑ j : Fin 50, if B j then (if j.1 < 25 then 34 else 40 : ℕ) else 0 : ℕ) : ℝ) := by
+    rw [knapsackWeight_def, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    cases B j <;> simp [knapsack50Weights]
+  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcast
+  rw [← hu, ← hw] at hcast
+  exact hcast
+
+/-- Global optimality of `knapsack50OptimalSel` for the synthetic 50-item knapsack instance: every
+selection `B` with total weight `≤ 850` has utility at most `7534`. -/
+theorem knapsack50OptimalSel_isOptimal (B : Fin 50 → Bool)
+    (hw : knapsackWeight knapsack50Weights B ≤ 850) :
+    knapsackUtility knapsack50Utilities B ≤ 7534 := by
+  have hb := knapsack50_bound_real B
+  linarith
+
+/-- Unconditional global optimality of `knapsack50OptimalSel` for `Evaluate MyFunc` on the
+synthetic 50-item knapsack instance with capacity `850` and penalty multiplier `γ = 10`: every
+selection `B : Fin 50 → Bool` satisfies `knapsackEvalMyFunc ... B ≤ 7534`. -/
+theorem knapsack50OptimalSel_evalMyFunc_le (B : Fin 50 → Bool) :
+    knapsackEvalMyFunc knapsack50Utilities knapsack50Weights 850 10 B ≤ 7534 := by
+  by_cases hw : knapsackWeight knapsack50Weights B ≤ 850
+  · rw [knapsackEvalMyFunc_eq_utility_of_weight_le _ _ _ _ hw]
+    exact knapsack50OptimalSel_isOptimal B hw
+  · have hgt : 850 < knapsackWeight knapsack50Weights B := lt_of_not_ge hw
+    obtain ⟨k, hk⟩ := knapsack50_weight_even B
+    have hk_gt : 425 < k := by
+      by_contra hle
+      have hk_le : k ≤ 425 := Nat.le_of_not_lt hle
+      have hcast : (2 * k : ℝ) ≤ 850 := by exact_mod_cast (by omega : 2 * k ≤ 850)
+      linarith
+    have hk_ge : 426 ≤ k := hk_gt
+    have hge2 : (2 : ℝ) ≤ knapsackWeight knapsack50Weights B - 850 := by
+      have hcast : (852 : ℝ) ≤ (2 * k : ℝ) := by exact_mod_cast (by omega : 852 ≤ 2 * k)
+      linarith
+    have hviol : knapsackViolation knapsack50Weights 850 B =
+        knapsackWeight knapsack50Weights B - 850 := by
+      rw [knapsackViolation_def, max_eq_right (by linarith)]
+    have hb := knapsack50_bound_real B
+    rw [knapsackEvalMyFunc_def, hviol]
+    nlinarith
 
 end TestCaseOne
 

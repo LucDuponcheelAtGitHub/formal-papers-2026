@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2601.12609"
     source_category: "arxiv"
     arxiv: "2601.12609"
+    arxiv_version: "v1"
     submitted_date: "2026-01-18"
     updated_date: "2026-01-21"
     venue: "Lect. Mat. 38 (2017), no. 2, 49-63"

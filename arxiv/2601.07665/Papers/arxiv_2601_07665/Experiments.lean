@@ -19,7 +19,7 @@ public import Papers.arxiv_2601_07665.Splitting
 
 This module formalizes Section 4 (Experiments) of Andrea Martin and Giuseppe Belgioioso,
 *Learning to accelerate Krasnosel'skii–Mann fixed-point iterations with guarantees*
-(`arXiv:2601.07665v1`, `main.tex:317–391`):
+(`arXiv:2601.07665v2`, `main.tex:317–391`):
 
 - **Best-approximation projection onto $\mathcal{C}_1 \cap \mathcal{C}_2$**:
   the operator $A_p(x) = \mathrm{N}_{\mathcal{C}_1}(x) + (x - p)$ (`baOperatorA`), its maximal

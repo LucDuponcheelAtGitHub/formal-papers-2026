@@ -1,8 +1,10 @@
 # Event-Triggered Discrete-Time Multivariable Extremum Seeking Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the discrete-time multivariable extremum seeking architecture, event-triggered closed-loop dynamics, average-system Lyapunov stability and dwell-time analysis, fixed-period discrete-time averaging, and verified counterexamples and formal disproofs from `arXiv:2607.25223v1` (`TAC2026ROKA_v1.tex`).
 
-> **Refuted Key Results Notice**: Several verbatim claims in `arXiv:2607.25223v1` (`TAC2026ROKA_v1.tex`)—namely Appendix A's linear $O(\varepsilon)$ non-periodic averaging theorems (Theorem 2 (`corpuschristi2`), Theorem 3 (`corpuschristi3`)), Appendix B's fixed-period and step-size Lipschitz frozen-field claims (Lemma 1 (`lem:A(i)`), Lemma 1 (`lem:A(ii)`) `(A2)`), Appendix B's infinite-horizon switching approximation (Lemma 3 (`lem:C`), Theorem 4 (`thm:mainB`)), and the global non-average dwell-time claim $k_{l+1} - k_l \ge 2$ in Theorem 1 (`thm:NETESC_2`, Eq. (100) `eq:kstar_final`)—are false under all standing and local assumptions of the paper and are formally refuted under standard Lean axioms in `Errata.lean`, `RefutedLemmaA.lean`, and `RefutedResults.lean`. Strictly dependent downstream results are omitted; see [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+> **Formalization Notice**: Several verbatim claims in `arXiv:2607.25223v1` (`TAC2026ROKA_v1.tex`)—namely Appendix A's linear $O(\varepsilon)$ non-periodic averaging theorems (Theorem 2 (`corpuschristi2`), Theorem 3 (`corpuschristi3`)), Appendix B's fixed-period and step-size Lipschitz frozen-field claims (Lemma 1 (`lem:A(i)`), Lemma 1 (`lem:A(ii)`) `(A2)`), Appendix B's infinite-horizon switching approximation (Lemma 3 (`lem:C`), Theorem 4 (`thm:mainB`)), and the global non-average dwell-time claim $k_{l+1} - k_l \ge 2$ in Theorem 1 (`thm:NETESC_2`, Eq. (100) `eq:kstar_final`)—are false under all standing and local assumptions of the paper and are formally refuted under standard Lean axioms in `Errata.lean`, `RefutedLemmaA.lean`, and `RefutedResults.lean`. Strictly dependent downstream results are omitted; see [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -13,21 +15,6 @@ Lean 4 formalization of the discrete-time multivariable extremum seeking archite
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-All disproof theorems below are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), satisfying all standing and local hypotheses of `TAC2026ROKA_v1.tex` (`arXiv:2607.25223v1`); full mathematical details and sharp repairs are documented in [Formalization Notes](#formalization-notes):
-
-- **Non-periodic $O(\varepsilon)$ basic averaging (Theorem 2 (`corpuschristi2`), `TAC2026ROKA_v1.tex:996`, `arXiv:2607.25223v1`)**: formally refuted by `Papers.arxiv_2607_25223.corpuschristi2_not_linear_bound` and `Papers.arxiv_2607_25223.erratum5_nonperiodic_not_linear_bound` (built on `Dynamics.invSqrtStepField_satisfies_averaging` and `Dynamics.not_linear_bound_invSqrtStep` in `PaperLib/Dynamics/Flow/DiscreteAveraging.lean`; see [Formalization Notes](#formalization-notes)).
-- **Non-periodic infinite-horizon residual-set averaging (Theorem 3 (`corpuschristi3`), `TAC2026ROKA_v1.tex:1008`, `arXiv:2607.25223v1`)**: formally refuted by `Papers.arxiv_2607_25223.corpuschristi3_not_linear_bound` (see [Formalization Notes](#formalization-notes)).
-- **Fixed-period frozen vector field (Lemma 1 (`lem:A(i)`), `TAC2026ROKA_v1.tex:1030, 1038, 1050`, `arXiv:2607.25223v1`)**: formally refuted both at $h = 0.1$ (`Papers.arxiv_2607_25223.lemA_i_frozenField_not_periodic`) and for arbitrarily small $h > 0$ (`Papers.arxiv_2607_25223.lemA_i_frozenField_not_periodic_smallStep` in `RefutedLemmaA.lean`), together with `Papers.arxiv_2607_25223.erratum6a_dither_not_fixed_period` (see [Formalization Notes](#formalization-notes)).
-- **Step-size Lipschitz condition `(A2)` on the frozen vector field (Lemma 1 (`lem:A(ii)`), `TAC2026ROKA_v1.tex:982, 1039`, `arXiv:2607.25223v1`)**: while uniform $x$-Lipschitzness `(A1)` holds on every closed ball (`Papers.arxiv_2607_25223.lemA_ii_frozenField_lipschitz_x`), step-size Lipschitzness `(A2)` is formally refuted—both literally ($\le l_2 |h_1 - h_2| \|x\|$) and with affine relaxation ($\le l_2 |h_1 - h_2| (1 + \|x\|)$)—for arbitrarily small $h_1, h_2 > 0$ by `Papers.arxiv_2607_25223.lemA_ii_not_lipschitz_h` in `RefutedLemmaA.lean` (see [Formalization Notes](#formalization-notes)).
-- **Switching approximation induction and infinite-horizon transfer (Lemma 3 (`lem:C`) at `TAC2026ROKA_v1.tex:1082, 1091, 1098`, Theorem 4 (`thm:mainB`) at `TAC2026ROKA_v1.tex:1110, 1114`, `arXiv:2607.25223v1`)**: formally refuted by `Papers.arxiv_2607_25223.lemC_and_thmMainB_false_at_zero` (both concretely on Section V and asymptotically for all $r_0, h_1, C > 0$) together with `Papers.arxiv_2607_25223.erratum6b_nonExpansive_false` (see [Formalization Notes](#formalization-notes)).
-- **Global non-average inter-event dwell time $2 \le k^* \le k_{l+1} - k_l$ (Theorem 1 (`thm:NETESC_2`) at `TAC2026ROKA_v1.tex:420–432`, Eq. (100) (`eq:kstar_final`) at `TAC2026ROKA_v1.tex:698`, `arXiv:2607.25223v1`)**: formally refuted at $\tilde{\theta}[0] = 0$ ($k_1 = 1$) by `Papers.arxiv_2607_25223.thm_NETESC2_dwellTime_false`, `Papers.arxiv_2607_25223.erratum6c_first_trigger_at_one`, and `Papers.arxiv_2607_25223.erratum6c_first_trigger_at_one_with_schur` (see [Formalization Notes](#formalization-notes)).
-
-Standing-hypothesis non-vacuity witnesses: `Papers.arxiv_2607_25223.erratum1_repaired_witness`, `Papers.arxiv_2607_25223.erratum4_both_schurStable`, `Papers.arxiv_2607_25223.sectionV_lyapunov_witness`, and `Papers.arxiv_2607_25223.sectionV_joint_nonvacuity`.
-
-Downstream results not formalized (depend on refuted Theorem 2 (`corpuschristi2`), Theorem 3 (`corpuschristi3`), Lemma 1 (`lem:A(i)`), Lemma 1 (`lem:A(ii)`) `(A2)`, Lemma 3 (`lem:C`), and Theorem 4 (`thm:mainB`)): Lemma 1 (`lem:A(iii)`), `eq:combined_AB`, Eq. (53) (`eq:normTheta_thm1`), Eq. (54) (`eq:normY_thm1`), and non-average Eq. (100) (`eq:kstar_final`) / $k_{l+1} - k_l \ge 2$.
 
 ## Scope
 
@@ -57,6 +44,8 @@ All formalized definitions, positive theorems, sharp repairs, and disproof theor
 ## Formalization Notes
 
 The following statement discrepancies and refuted verbatim claims were identified in `TAC2026ROKA_v1.tex` (`arXiv:2607.25223v1`) while formalizing the paper in Lean 4. Every counterexample and disproof theorem below satisfies all standing and local assumptions of the paper on canonical `Matrix (Fin n) (Fin n) ℝ` / `EuclideanSpace ℝ (Fin n)` / `ℝ` carriers and is mechanically verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2607_25223/Errata.lean`, `RefutedLemmaA.lean`, `RefutedResults.lean`, `GradientSystem.lean`, `Stability.lean`, and `PeriodicAveraging.lean`.
+
+Downstream results not formalized (depend on refuted Theorem 2 (`corpuschristi2`), Theorem 3 (`corpuschristi3`), Lemma 1 (`lem:A(i)`), Lemma 1 (`lem:A(ii)`) `(A2)`, Lemma 3 (`lem:C`), and Theorem 4 (`thm:mainB`)): Lemma 1 (`lem:A(iii)`), `eq:combined_AB`, Eq. (53) (`eq:normTheta_thm1`), Eq. (54) (`eq:normY_thm1`), and non-average Eq. (100) (`eq:kstar_final`) / $k_{l+1} - k_l \ge 2$.
 
 ### 1. Assumption 1 Non-Resonance Index Quantifiers (`assumption_w`, Eq. (7) `eq:omega_iNotIn`)
 

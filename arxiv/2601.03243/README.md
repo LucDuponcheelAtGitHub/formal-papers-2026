@@ -1,5 +1,7 @@
 # $\mathsf{QAC}^0$ Contains $\mathsf{TC}^0$ (with Many Copies of the Input)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A `sorry`-free Lean 4 (`v4.36.0`) formalization of all 30 compiled theorems, lemmas,
 propositions, corollaries, facts, and claims in Daniel Grier, Jackson Morris, and Kewen Wu,
 *"$\mathsf{QAC}^0$ Contains $\mathsf{TC}^0$ (with Many Copies of the Input)"* (`arXiv:2601.03243`),
@@ -11,7 +13,7 @@ proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`
 - **Title**: *$\mathsf{QAC}^0$ Contains $\mathsf{TC}^0$ (with Many Copies of the Input)*
 - **Author(s)**: Daniel Grier, Jackson Morris, Kewen Wu
 - **Copyright**: Copyright © 2026 Daniel Grier, Jackson Morris, Kewen Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.03243 (`arXiv:2601.03243`)
+- **Source**: https://arxiv.org/abs/2601.03243 (`arXiv:2601.03243v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

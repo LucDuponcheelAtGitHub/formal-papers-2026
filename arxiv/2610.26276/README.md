@@ -1,5 +1,7 @@
 # Singular Stability Estimates for Passive Gamma Emission Tomography of Spent Nuclear Fuel
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2610.26276v1` in `namespace Papers.arxiv_2610_26276`, exported via
 `Papers/arxiv_2610_26276.lean` (with package metadata in `Papers/arxiv_2610_26276/formalization.yaml`).
 

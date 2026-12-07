@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ This module formalizes the local $\ell_2$-ball shrinkage (interpolation) upper b
 Section III-A (equations (10)–(14), Theorem III.1 lines 135–164) and its
 proof in Section VI-A (equations (27)–(30) and
 lines 321–350) of Haricharan Balasundaram and Andrew
-Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v1`), stated
+Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v2`), stated
 directly on canonical carriers:
 
 * Closed and open local $\ell_2$-balls `probSimplex (Fin d) ∩ Metric.closedBall π₀ Δ` and

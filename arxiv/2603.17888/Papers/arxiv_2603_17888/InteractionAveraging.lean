@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: A. I. Komech, E. A. Kopylova, "On single-frequency asymptotics
    for the Maxwell-Bloch equations: pure states", arXiv:2603.17888 (2026-03-30),
-   https://arxiv.org/abs/2603.17888v1. Copyright (c) 2026 A. I. Komech and
+   https://arxiv.org/abs/2603.17888v5. Copyright (c) 2026 A. I. Komech and
    E. A. Kopylova, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/, legal code:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of Sections 3 (`\ref{fga}`), 4.3, and 6.1 (`\ref{KBM}`, `\ref{KBM2}`) of
 A. I. Komech and E. A. Kopylova, *On single-frequency asymptotics for the Maxwell--Bloch equations:
-pure states* (`arXiv:2603.17888v1`, 2026-03-30):
+pure states* (`arXiv:2603.17888v5`, 2026-03-30):
 
 1. **Trigonometric decompositions & Cesàro limits (`\ref{fga}`, `\ref{avrnr2}`)**:
    explicit decomposition of `northIntField - avgResField`, `southIntField - avgSouthField`,

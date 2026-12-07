@@ -21,9 +21,9 @@ constant-parameter natural-weight update, the adaptive momentum variant (ABNKAm)
 safeguarded adaptive momentum variant, linearization-projection identities, computability
 nonvanishing, and orthogonal-kernel subspace preservation. In `abnkamHybridStep`, momentum
 activation uses the conjunctive test $|\Delta_k| \ge \varepsilon$ and
-$\beta_k \in (0, \beta_{\max})$ matching `\eqref{eq:abnkam2}`; in `abnkamIdealSeq` and
-`abnkamHybridSeq`, step `k = 0` uses the 1D initialization `abnkStep F θ x₀` matching
-`\eqref{eq:simple approx sol}`.
+$\beta_k \in (0, \beta_{\max})$ matching `Eq. (2.16)` (`ex_article.tex:383`); in `abnkamIdealSeq`
+and `abnkamHybridSeq`, step `k = 0` uses the 1D initialization `abnkStep F θ x₀` matching
+`Eq. (2.7)` (`ex_article.tex:251`).
 
 ## Main declarations
 
@@ -62,13 +62,11 @@ $\beta_k \in (0, \beta_{\max})$ matching `\eqref{eq:abnkam2}`; in `abnkamIdealSe
 ## Source correspondence
 
 - `ex_article.tex` (`arXiv:2603.26381v1`):
-  - Section 2.1 (`\label{eq:abnkm0}`, `\label{Remark2}`): `NonlinearKaczmarz.avgBlockDir`,
-    `NonlinearKaczmarz.abnkmWeightedStep`, `NonlinearKaczmarz.abnkmWeightedStep_zero_beta`.
-  - Section 2.2 (`\label{eq:optimal goal}`, `\label{eq:cond}`, `\label{eq:origin sol}`,
-    `\label{eq:simple approx sol}`, `\label{eq:Reduced inner product}`, `\label{eq: actual sol}`,
-    `\label{alg:ABNKAm}`, `\label{beta tru}`, `\label{eq:cond sol}`, `\label{eq cond sol sol}`,
-    `\label{alg:ABNKAm2}`, `\label{eq:weights}`, `\label{eq:abnkmc}`, `\label{eq:abnkam1}`,
-    `\label{eq:abnkam2}`): `NonlinearKaczmarz.weightedBlockResidualTerm`,
+  - Section 2.1 (`Eq. (2.1)`, `Remark 2`, `ex_article.tex:184–207`):
+    `NonlinearKaczmarz.avgBlockDir`, `NonlinearKaczmarz.abnkmWeightedStep`,
+    `NonlinearKaczmarz.abnkmWeightedStep_zero_beta`.
+  - Section 2.2 (`Eqs. (2.3)–(2.5), (2.7)–(2.16)`, `Algorithms 2.1–2.2`,
+    `ex_article.tex:217–392`): `NonlinearKaczmarz.weightedBlockResidualTerm`,
     `NonlinearKaczmarz.weightedBlockResidualTerm_nonneg`,
     `NonlinearKaczmarz.inner_avgBlockDir_eq_weightedBlockResidualTerm_of_linearized`,
     `NonlinearKaczmarz.weightedAdaptiveAlpha`, `NonlinearKaczmarz.weightedAdaptiveBeta`,
@@ -84,7 +82,7 @@ $\beta_k \in (0, \beta_{\max})$ matching `\eqref{eq:abnkam2}`; in `abnkamIdealSe
     `NonlinearKaczmarz.abnkamHybridStep`, `NonlinearKaczmarz.abnkamIdealSeq`,
     `NonlinearKaczmarz.abnkamHybridSeq`, `NonlinearKaczmarz.abnkam_linearized_eq_optStep`,
     `NonlinearKaczmarz.abnk_linearized_eq_optStepOne`.
-  - Section 3 (Computability corollary following `\label{le:mvs}`):
+  - Section 3 (`Corollary 3.6`, `ex_article.tex:510–512`):
     `NonlinearKaczmarz.abnkamHybridStep_computable`.
 -/
 

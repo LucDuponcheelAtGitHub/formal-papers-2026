@@ -1,22 +1,14 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted from S. Shahsavand, M. Abolghasemi (https://arxiv.org/abs/2609.28803); copyright (c)
-   2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: S. Shahsavand and M. Abolghasemi,
-"New Generalized Dual Banach Frames", arXiv:2609.28803,
-https://arxiv.org/abs/2609.28803.
-Original paper copyright (c) 2026 S. Shahsavand and M. Abolghasemi, licensed under
-CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
-Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: S. Shahsavand and M. Abolghasemi,
+   "New Generalized Dual Banach Frames", arXiv:2609.28803 (v1),
+   https://arxiv.org/abs/2609.28803.
+   Original paper copyright (c) 2026 S. Shahsavand and M. Abolghasemi, licensed under
+   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.Dual
@@ -29,8 +21,8 @@ import Mathlib.Analysis.PSeries
 # Concrete Sequence-Space and Hilbert-Space Examples
 
 This module formalizes the concrete examples and boundary counterexamples from Sections 1–3 of
-S. Shahsavand and M. Abolghasemi, *New Generalized Dual Banach Frames* (`arXiv:2609.28803`), using
-0-indexed natural numbers `ℕ`:
+S. Shahsavand and M. Abolghasemi, *New Generalized Dual Banach Frames* (`arXiv:2609.28803v1`),
+using 0-indexed natural numbers `ℕ`:
 
 * **Example 1.2**: The damped reconstruction operator `S_l : ℓ^∞ →L[𝕜] ℓ^1` sending
   `c ↦ (i ↦ c i / (i + 1)^2)` is bounded with `‖S_l c‖ ≤ (∑' i, 1 / (i + 1 : ℝ)^2) * ‖c‖`,
@@ -160,7 +152,7 @@ private theorem example1_2_memℓp (c : lp (fun _ : ℕ ↦ 𝕜) ∞) :
 
 /-- The damped reconstruction operator `S_l : ℓ^∞ →L[𝕜] ℓ^1` from Example 1.2 of
 `arXiv:2609.28803`, defined by `S_l c i = c i / (i + 1)^2` (0-indexed). -/
-noncomputable def example1_2_reconstructCLM :
+noncomputable def example12ReconstructCLM :
     lp (fun _ : ℕ ↦ 𝕜) ∞ →L[𝕜] lp (fun _ : ℕ ↦ 𝕜) 1 :=
   LinearMap.mkContinuous
     { toFun c := ⟨fun i ↦ c i / ((i + 1 : 𝕜) ^ 2), example1_2_memℓp 𝕜 c⟩
@@ -182,14 +174,14 @@ noncomputable def example1_2_reconstructCLM :
         (summable_one_div_succ_sq.mul_right ‖c‖)).trans_eq
         (summable_one_div_succ_sq.tsum_mul_right ‖c‖)
 
-/-- Coordinate evaluation of `example1_2_reconstructCLM`. -/
+/-- Coordinate evaluation of `example12ReconstructCLM`. -/
 @[simp] theorem example1_2_reconstructCLM_apply (c : lp (fun _ : ℕ ↦ 𝕜) ∞) (i : ℕ) :
-    example1_2_reconstructCLM 𝕜 c i = c i / ((i + 1 : 𝕜) ^ 2) := (rfl)
+    example12ReconstructCLM 𝕜 c i = c i / ((i + 1 : 𝕜) ^ 2) := (rfl)
 
 /-- Norm bound `‖S_l c‖ ≤ (∑' i, 1 / (i + 1)^2) * ‖c‖` for Example 1.2. -/
 theorem example1_2_norm_reconstructCLM_le (c : lp (fun _ : ℕ ↦ 𝕜) ∞) :
-    ‖example1_2_reconstructCLM 𝕜 c‖ ≤ (∑' i : ℕ, 1 / ((i + 1 : ℝ) ^ 2)) * ‖c‖ :=
-  ((example1_2_reconstructCLM 𝕜).le_opNorm c).trans
+    ‖example12ReconstructCLM 𝕜 c‖ ≤ (∑' i : ℕ, 1 / ((i + 1 : ℝ) ^ 2)) * ‖c‖ :=
+  ((example12ReconstructCLM 𝕜).le_opNorm c).trans
     (mul_le_mul_of_nonneg_right
       (LinearMap.mkContinuous_norm_le _ tsum_one_div_succ_sq_pos.le _) (norm_nonneg c))
 
@@ -205,8 +197,8 @@ theorem example1_2_isAnalysisBessel :
 theorem example1_2_damping_and_scaled_reconstruct (x : lp (fun _ : ℕ ↦ 𝕜) 1) :
     let U := analysisCLM (example1_2_isAnalysisBessel 𝕜)
     let C := ∑' i : ℕ, 1 / ((i + 1 : ℝ) ^ 2)
-    (∀ i : ℕ, example1_2_reconstructCLM 𝕜 (U x) i = x i / ((i + 1 : 𝕜) ^ 2)) ∧
-      (1 / C) * ‖example1_2_reconstructCLM 𝕜 (U x)‖ ≤ ‖U x‖ ∧ ‖U x‖ ≤ 1 * ‖x‖ := by
+    (∀ i : ℕ, example12ReconstructCLM 𝕜 (U x) i = x i / ((i + 1 : 𝕜) ^ 2)) ∧
+      (1 / C) * ‖example12ReconstructCLM 𝕜 (U x)‖ ≤ ‖U x‖ ∧ ‖U x‖ ≤ 1 * ‖x‖ := by
   have hU : analysisCLM (example1_2_isAnalysisBessel 𝕜) = lpOneToLpInfty 𝕜 :=
     analysisCLM_eq_of_apply (isBKSpace_lp_infty 𝕜) (example1_2_isAnalysisBessel 𝕜)
       fun _ ↦ by ext i; simp [lpOneToLpInfty_apply]
@@ -224,7 +216,7 @@ theorem example1_2_damping_and_scaled_reconstruct (x : lp (fun _ : ℕ ↦ 𝕜)
 not a Banach frame in the sense of Definition 1.1. -/
 theorem erratum_example1_2_not_exact_reconstruct :
     ¬ IsBanachFrame (lpToSeqLM 𝕜 ∞) (fun i ↦ lp.evalCLM 𝕜 (fun _ : ℕ ↦ 𝕜) 1 i)
-        (example1_2_reconstructCLM 𝕜) := by
+        (example12ReconstructCLM 𝕜) := by
   intro h
   rw [isBanachFrame_def] at h
   let x : lp (fun _ : ℕ ↦ 𝕜) 1 := lp.single (E := fun _ : ℕ ↦ 𝕜) 1 1 1
@@ -313,13 +305,13 @@ theorem erratum_example1_4_no_lower_bound_lp_infty :
 
 /-- The dual reconstruction operator `S_r : ℓ^1 →L[𝕜] StrongDual 𝕜 C₀(ℕ, 𝕜)` for `c₀*`, given by
 `ZeroAtInftyContinuousMap.dualEquiv 𝕜 ℕ`. -/
-noncomputable def example1_4_reconstructCLM :
+noncomputable def example14ReconstructCLM :
     lp (fun _ : ℕ ↦ 𝕜) 1 →L[𝕜] StrongDual 𝕜 C₀(ℕ, 𝕜) :=
   (ZeroAtInftyContinuousMap.dualEquiv 𝕜 ℕ).toContinuousLinearEquiv.toContinuousLinearMap
 
-/-- Series expansion `S_r c = ∑' i, c i • evalCLM 𝕜 i` for `example1_4_reconstructCLM`. -/
+/-- Series expansion `S_r c = ∑' i, c i • evalCLM 𝕜 i` for `example14ReconstructCLM`. -/
 theorem example1_4_reconstructCLM_eq_tsum (c : lp (fun _ : ℕ ↦ 𝕜) 1) :
-    example1_4_reconstructCLM 𝕜 c = ∑' i : ℕ, c i • ZeroAtInftyContinuousMap.evalCLM 𝕜 i := by
+    example14ReconstructCLM 𝕜 c = ∑' i : ℕ, c i • ZeroAtInftyContinuousMap.evalCLM 𝕜 i := by
   have heval_le (i : ℕ) : ‖ZeroAtInftyContinuousMap.evalCLM (α := ℕ) 𝕜 i‖ ≤ 1 :=
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun (g : C₀(ℕ, 𝕜)) ↦ by
       rw [one_mul, ZeroAtInftyContinuousMap.evalCLM_apply]
@@ -336,16 +328,16 @@ theorem example1_4_reconstructCLM_eq_tsum (c : lp (fun _ : ℕ ↦ 𝕜) 1) :
     simpa [smul_apply, ZeroAtInftyContinuousMap.evalCLM_apply, smul_eq_mul] using
       (hsum.hasSum.map (ContinuousLinearMap.apply 𝕜 𝕜 f)
         (ContinuousLinearMap.continuous _)).tsum_eq.symm
-  simp only [example1_4_reconstructCLM, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+  simp only [example14ReconstructCLM, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
     ContinuousLinearEquiv.coe_coe, ZeroAtInftyContinuousMap.dualEquiv_apply, happly]
 
 /-- **Positive Repaired Example 1.4**: Taking `X_a = ℓ^1` instead of `ℓ^∞`, the canonical unit
-vectors `x_i = single i 1` in `C₀(ℕ, 𝕜)` together with `example1_4_reconstructCLM` form a Banach
+vectors `x_i = single i 1` in `C₀(ℕ, 𝕜)` together with `example14ReconstructCLM` form a Banach
 frame for `StrongDual 𝕜 C₀(ℕ, 𝕜)` with optimal frame bounds `A = 1` and `B = 1`. -/
 theorem example1_4_dualSpaceBanachFrame_lp_one :
     IsDualSpaceBanachFrame (lpToSeqLM 𝕜 1)
       (fun i : ℕ ↦ ZeroAtInftyContinuousMap.single i (1 : 𝕜))
-      (example1_4_reconstructCLM 𝕜) := by
+      (example14ReconstructCLM 𝕜) := by
   rw [isDualSpaceBanachFrame_def]
   refine ⟨fun φ ↦ ⟨(ZeroAtInftyContinuousMap.dualEquiv 𝕜 ℕ).symm φ, ?_⟩,
     ⟨1, zero_lt_one, 1, zero_lt_one, fun φ c hc ↦ ?_⟩, fun φ c hc ↦ ?_⟩
@@ -498,50 +490,50 @@ noncomputable def smulCLE {𝕜 H : Type*} [NontriviallyNormedField 𝕜]
 variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
 
 /-- Duplicated orthonormal basis sequence `x_{2k} = x_{2k+1} = b_k` from Examples 2.4 and 2.5. -/
-noncomputable def example2_4_vec (b : HilbertBasis ℕ 𝕜 H) (i : ℕ) : H :=
+noncomputable def example24Vec (b : HilbertBasis ℕ 𝕜 H) (i : ℕ) : H :=
   b (i / 2)
 
 omit [CompleteSpace H] in
 @[simp] theorem example2_4_vec_two_mul (b : HilbertBasis ℕ 𝕜 H) (k : ℕ) :
-    example2_4_vec b (2 * k) = b k := by
-  simp [example2_4_vec]
+    example24Vec b (2 * k) = b k := by
+  simp [example24Vec]
 
 omit [CompleteSpace H] in
 @[simp] theorem example2_4_vec_two_mul_add_one (b : HilbertBasis ℕ 𝕜 H) (k : ℕ) :
-    example2_4_vec b (2 * k + 1) = b k := by
+    example24Vec b (2 * k + 1) = b k := by
   have hk : (2 * k + 1) / 2 = k := by omega
-  simp [example2_4_vec, hk]
+  simp [example24Vec, hk]
 
 /-- Functional sequence `f_1` from Example 2.4:
 `f_1 (2 k) = ⟪b_k + b_{k+1}, ·⟫` and `f_1 (2 k + 1) = ⟪-b_{k+1}, ·⟫`. -/
-noncomputable def example2_4_func (b : HilbertBasis ℕ 𝕜 H) (i : ℕ) : StrongDual 𝕜 H :=
+noncomputable def example24Func (b : HilbertBasis ℕ 𝕜 H) (i : ℕ) : StrongDual 𝕜 H :=
   if i % 2 = 0 then
     (InnerProductSpace.toDual 𝕜 H) (b (i / 2) + b (i / 2 + 1))
   else
     (InnerProductSpace.toDual 𝕜 H) (-b (i / 2 + 1))
 
 @[simp] theorem example2_4_func_two_mul (b : HilbertBasis ℕ 𝕜 H) (k : ℕ) :
-    example2_4_func b (2 * k) = (InnerProductSpace.toDual 𝕜 H) (b k + b (k + 1)) := by
-  simp [example2_4_func]
+    example24Func b (2 * k) = (InnerProductSpace.toDual 𝕜 H) (b k + b (k + 1)) := by
+  simp [example24Func]
 
 @[simp] theorem example2_4_func_two_mul_add_one (b : HilbertBasis ℕ 𝕜 H) (k : ℕ) :
-    example2_4_func b (2 * k + 1) = (InnerProductSpace.toDual 𝕜 H) (-b (k + 1)) := by
+    example24Func b (2 * k + 1) = (InnerProductSpace.toDual 𝕜 H) (-b (k + 1)) := by
   have hk : (2 * k + 1) / 2 = k := by omega
-  simp [example2_4_func, hk]
+  simp [example24Func, hk]
 
 /-- Functional sequence `f_2` from Example 2.5:
 `f_2 (2 k) = f_2 (2 k + 1) = ⟪(1 / 2) • b_k, ·⟫`. -/
-noncomputable def example2_5_func (b : HilbertBasis ℕ 𝕜 H) (i : ℕ) : StrongDual 𝕜 H :=
+noncomputable def example25Func (b : HilbertBasis ℕ 𝕜 H) (i : ℕ) : StrongDual 𝕜 H :=
   (InnerProductSpace.toDual 𝕜 H) ((1 / 2 : 𝕜) • b (i / 2))
 
 @[simp] theorem example2_5_func_two_mul (b : HilbertBasis ℕ 𝕜 H) (k : ℕ) :
-    example2_5_func b (2 * k) = (InnerProductSpace.toDual 𝕜 H) ((1 / 2 : 𝕜) • b k) := by
-  simp [example2_5_func]
+    example25Func b (2 * k) = (InnerProductSpace.toDual 𝕜 H) ((1 / 2 : 𝕜) • b k) := by
+  simp [example25Func]
 
 @[simp] theorem example2_5_func_two_mul_add_one (b : HilbertBasis ℕ 𝕜 H) (k : ℕ) :
-    example2_5_func b (2 * k + 1) = (InnerProductSpace.toDual 𝕜 H) ((1 / 2 : 𝕜) • b k) := by
+    example25Func b (2 * k + 1) = (InnerProductSpace.toDual 𝕜 H) ((1 / 2 : 𝕜) • b k) := by
   have hk : (2 * k + 1) / 2 = k := by omega
-  simp [example2_5_func, hk]
+  simp [example25Func, hk]
 
 private theorem sum_range_two_mul {M : Type*} [AddCommMonoid M] (g : ℕ → M) (m : ℕ) :
     ∑ i ∈ Finset.range (2 * m), g i = ∑ k ∈ Finset.range m, (g (2 * k) + g (2 * k + 1)) := by
@@ -612,7 +604,7 @@ private theorem tendsto_even_odd_nat {X : Type*} [TopologicalSpace X] {u : ℕ �
 
 omit [CompleteSpace H] in
 private theorem example2_4_vec_isSynthesisBessel (b : HilbertBasis ℕ 𝕜 H) :
-    IsSynthesisBessel (lpToSeqLM 𝕜 2) (example2_4_vec b) := by
+    IsSynthesisBessel (lpToSeqLM 𝕜 2) (example24Vec b) := by
   rw [isSynthesisBessel_iff_forall_tendsto (isBKSpace_lp 𝕜 2)]
   intro c
   obtain ⟨heven, hodd⟩ := summable_even_odd_of_summable (summable_norm_sq_lp_two c)
@@ -649,14 +641,14 @@ private theorem example2_4_vec_isSynthesisBessel (b : HilbertBasis ℕ 𝕜 H) :
     · simp
 
 private theorem example2_4_func_isAnalysisBessel (b : HilbertBasis ℕ 𝕜 H) :
-    IsAnalysisBessel (lpToSeqLM 𝕜 2) (example2_4_func b) := by
+    IsAnalysisBessel (lpToSeqLM 𝕜 2) (example24Func b) := by
   rw [isAnalysisBessel_iff_exists_bound (isBKSpace_lp 𝕜 2)]
   refine ⟨3, by norm_num, fun v ↦ ?_⟩
   have hv2 : Summable fun k : ℕ ↦ ‖b.repr v k‖ ^ 2 := summable_norm_sq_lp_two (b.repr v)
   have hv2_shift : Summable fun k : ℕ ↦ ‖b.repr v (k + 1)‖ ^ 2 :=
     (summable_nat_add_iff 1).2 hv2
   have hterm (k : ℕ) :
-      ‖example2_4_func b (2 * k) v‖ ^ 2 + ‖example2_4_func b (2 * k + 1) v‖ ^ 2 ≤
+      ‖example24Func b (2 * k) v‖ ^ 2 + ‖example24Func b (2 * k + 1) v‖ ^ 2 ≤
         2 * ‖b.repr v k‖ ^ 2 + 3 * ‖b.repr v (k + 1)‖ ^ 2 := by
     simp only [example2_4_func_two_mul, example2_4_func_two_mul_add_one,
       InnerProductSpace.toDual_apply_apply, inner_add_left, inner_neg_left, norm_neg,
@@ -664,21 +656,21 @@ private theorem example2_4_func_isAnalysisBessel (b : HilbertBasis ℕ 𝕜 H) :
     have hsq := norm_add_sq_le (b.repr v k) (b.repr v (k + 1))
     linarith
   have hpair : Summable fun k : ℕ ↦
-      ‖example2_4_func b (2 * k) v‖ ^ 2 + ‖example2_4_func b (2 * k + 1) v‖ ^ 2 :=
+      ‖example24Func b (2 * k) v‖ ^ 2 + ‖example24Func b (2 * k + 1) v‖ ^ 2 :=
     Summable.of_nonneg_of_le (fun _ ↦ by positivity) hterm
       ((hv2.mul_left 2).add (hv2_shift.mul_left 3))
   obtain ⟨hev_all, hodd_all, hall⟩ :=
-    summable_even_odd_of_pair (f := fun i : ℕ ↦ ‖example2_4_func b i v‖ ^ 2)
+    summable_even_odd_of_pair (f := fun i : ℕ ↦ ‖example24Func b i v‖ ^ 2)
       (fun _ ↦ sq_nonneg _) hpair
-  let c : lp (fun _ : ℕ ↦ 𝕜) 2 := ⟨fun i ↦ example2_4_func b i v, memℓp_gen (by
+  let c : lp (fun _ : ℕ ↦ 𝕜) 2 := ⟨fun i ↦ example24Func b i v, memℓp_gen (by
     simpa [ENNReal.toReal_ofNat] using hall)⟩
   refine ⟨c, by ext i; simp [c], ?_⟩
   have hcsq : ‖c‖ ^ 2 ≤ 9 * ‖v‖ ^ 2 := by
     rw [lp_two_norm_sq]
     have htsum_split :
-        (∑' i : ℕ, ‖example2_4_func b i v‖ ^ 2) =
-          (∑' k : ℕ, ‖example2_4_func b (2 * k) v‖ ^ 2) +
-            ∑' k : ℕ, ‖example2_4_func b (2 * k + 1) v‖ ^ 2 :=
+        (∑' i : ℕ, ‖example24Func b i v‖ ^ 2) =
+          (∑' k : ℕ, ‖example24Func b (2 * k) v‖ ^ 2) +
+            ∑' k : ℕ, ‖example24Func b (2 * k + 1) v‖ ^ 2 :=
       tsum_eq_tsum_even_add_odd hall hev_all hodd_all
     have hv_norm : (∑' k : ℕ, ‖b.repr v k‖ ^ 2) = ‖v‖ ^ 2 := by
       rw [← lp_two_norm_sq, b.repr.norm_map]
@@ -688,9 +680,9 @@ private theorem example2_4_func_isAnalysisBessel (b : HilbertBasis ℕ 𝕜 H) :
       have h0 : 0 ≤ ∑ i ∈ Finset.range 1, ‖b.repr v i‖ ^ 2 :=
         Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
       linarith
-    calc ∑' i : ℕ, ‖example2_4_func b i v‖ ^ 2
-        = ∑' k : ℕ, (‖example2_4_func b (2 * k) v‖ ^ 2 +
-            ‖example2_4_func b (2 * k + 1) v‖ ^ 2) := by
+    calc ∑' i : ℕ, ‖example24Func b i v‖ ^ 2
+        = ∑' k : ℕ, (‖example24Func b (2 * k) v‖ ^ 2 +
+            ‖example24Func b (2 * k + 1) v‖ ^ 2) := by
           rw [htsum_split, hev_all.tsum_add hodd_all]
       _ ≤ ∑' k : ℕ, (2 * ‖b.repr v k‖ ^ 2 + 3 * ‖b.repr v (k + 1)‖ ^ 2) :=
           Summable.tsum_le_tsum hterm hpair ((hv2.mul_left 2).add (hv2_shift.mul_left 3))
@@ -702,12 +694,12 @@ private theorem example2_4_func_isAnalysisBessel (b : HilbertBasis ℕ 𝕜 H) :
   nlinarith [norm_nonneg c, norm_nonneg v]
 
 private theorem example2_5_func_isAnalysisBessel (b : HilbertBasis ℕ 𝕜 H) :
-    IsAnalysisBessel (lpToSeqLM 𝕜 2) (example2_5_func b) := by
+    IsAnalysisBessel (lpToSeqLM 𝕜 2) (example25Func b) := by
   rw [isAnalysisBessel_iff_exists_bound (isBKSpace_lp 𝕜 2)]
   refine ⟨1, zero_lt_one, fun v ↦ ?_⟩
   have hv2 : Summable fun k : ℕ ↦ ‖b.repr v k‖ ^ 2 := summable_norm_sq_lp_two (b.repr v)
   have hterm (k : ℕ) :
-      ‖example2_5_func b (2 * k) v‖ ^ 2 + ‖example2_5_func b (2 * k + 1) v‖ ^ 2 =
+      ‖example25Func b (2 * k) v‖ ^ 2 + ‖example25Func b (2 * k + 1) v‖ ^ 2 =
         (1 / 2 : ℝ) * ‖b.repr v k‖ ^ 2 := by
     simp only [example2_5_func_two_mul, example2_5_func_two_mul_add_one,
       InnerProductSpace.toDual_apply_apply, inner_smul_left, ← b.repr_apply_apply, norm_mul,
@@ -716,12 +708,12 @@ private theorem example2_5_func_isAnalysisBessel (b : HilbertBasis ℕ 𝕜 H) :
     rw [hhalf]
     ring
   have hpair : Summable fun k : ℕ ↦
-      ‖example2_5_func b (2 * k) v‖ ^ 2 + ‖example2_5_func b (2 * k + 1) v‖ ^ 2 := by
+      ‖example25Func b (2 * k) v‖ ^ 2 + ‖example25Func b (2 * k + 1) v‖ ^ 2 := by
     simpa only [hterm] using hv2.mul_left (1 / 2 : ℝ)
   obtain ⟨hev_all, hodd_all, hall⟩ :=
-    summable_even_odd_of_pair (f := fun i : ℕ ↦ ‖example2_5_func b i v‖ ^ 2)
+    summable_even_odd_of_pair (f := fun i : ℕ ↦ ‖example25Func b i v‖ ^ 2)
       (fun _ ↦ sq_nonneg _) hpair
-  let c : lp (fun _ : ℕ ↦ 𝕜) 2 := ⟨fun i ↦ example2_5_func b i v, memℓp_gen (by
+  let c : lp (fun _ : ℕ ↦ 𝕜) 2 := ⟨fun i ↦ example25Func b i v, memℓp_gen (by
     simpa [ENNReal.toReal_ofNat] using hall)⟩
   refine ⟨c, by ext i; simp [c], ?_⟩
   rw [one_mul]
@@ -730,8 +722,8 @@ private theorem example2_5_func_isAnalysisBessel (b : HilbertBasis ℕ 𝕜 H) :
     have hv_norm : (∑' k : ℕ, ‖b.repr v k‖ ^ 2) = ‖v‖ ^ 2 := by
       rw [← lp_two_norm_sq, b.repr.norm_map]
     have hpair_sum :
-        (∑' k : ℕ, ‖example2_5_func b (2 * k) v‖ ^ 2) +
-          ∑' k : ℕ, ‖example2_5_func b (2 * k + 1) v‖ ^ 2 =
+        (∑' k : ℕ, ‖example25Func b (2 * k) v‖ ^ 2) +
+          ∑' k : ℕ, ‖example25Func b (2 * k + 1) v‖ ^ 2 =
         ∑' k : ℕ, (1 / 2 : ℝ) * ‖b.repr v k‖ ^ 2 := by
       rw [← hev_all.tsum_add hodd_all]
       exact tsum_congr hterm
@@ -739,21 +731,21 @@ private theorem example2_5_func_isAnalysisBessel (b : HilbertBasis ℕ 𝕜 H) :
     nlinarith [sq_nonneg ‖v‖]
   nlinarith [norm_nonneg c, norm_nonneg v]
 
-/-- **Example 2.4 (Dual Banach frame)**: `(example2_4_func b, example2_4_vec b)` is a dual
+/-- **Example 2.4 (Dual Banach frame)**: `(example24Func b, example24Vec b)` is a dual
 Banach frame in `H` with respect to `ℓ^2`. -/
 theorem example2_4_isDualBanachFrame (b : HilbertBasis ℕ 𝕜 H) :
-    IsDualBanachFrame (lpToSeqLM 𝕜 2) (example2_4_func b) (example2_4_vec b) := by
+    IsDualBanachFrame (lpToSeqLM 𝕜 2) (example24Func b) (example24Vec b) := by
   rw [isDualBanachFrame_def]
   refine ⟨example2_4_func_isAnalysisBessel b, example2_4_vec_isSynthesisBessel b, fun v ↦ ?_⟩
   have hmain : Tendsto (fun m : ℕ ↦ ∑ k ∈ Finset.range m, b.repr v k • b k) atTop (𝓝 v) :=
     (b.hasSum_repr v).tendsto_sum_nat
-  have hterm0 : Tendsto (fun m : ℕ ↦ example2_4_func b (2 * m) v • b m) atTop (𝓝 0) := by
+  have hterm0 : Tendsto (fun m : ℕ ↦ example24Func b (2 * m) v • b m) atTop (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]
     have hv0 := tendsto_norm_lp_two_zero (b.repr v)
     have hsum0 : Tendsto (fun m : ℕ ↦ ‖b.repr v m‖ + ‖b.repr v (m + 1)‖) atTop (𝓝 (0 + 0)) :=
       hv0.add (hv0.comp (tendsto_add_atTop_nat 1))
     rw [add_zero] at hsum0
-    have hcoeff0 : Tendsto (fun m : ℕ ↦ ‖example2_4_func b (2 * m) v‖) atTop (𝓝 0) := by
+    have hcoeff0 : Tendsto (fun m : ℕ ↦ ‖example24Func b (2 * m) v‖) atTop (𝓝 0) := by
       refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun m ↦ ?_) hsum0
       simp only [example2_4_func_two_mul, InnerProductSpace.toDual_apply_apply, inner_add_left,
         ← b.repr_apply_apply]
@@ -761,8 +753,8 @@ theorem example2_4_isDualBanachFrame (b : HilbertBasis ℕ 𝕜 H) :
     refine hcoeff0.congr fun m ↦ ?_
     rw [norm_smul, b.orthonormal.1 m, mul_one]
   have hpair_eq (k : ℕ) :
-      example2_4_func b (2 * k) v • example2_4_vec b (2 * k) +
-        example2_4_func b (2 * k + 1) v • example2_4_vec b (2 * k + 1) =
+      example24Func b (2 * k) v • example24Vec b (2 * k) +
+        example24Func b (2 * k + 1) v • example24Vec b (2 * k + 1) =
       b.repr v k • b k := by
     simp only [example2_4_vec_two_mul, example2_4_vec_two_mul_add_one,
       example2_4_func_two_mul, example2_4_func_two_mul_add_one,
@@ -775,7 +767,7 @@ theorem example2_4_isDualBanachFrame (b : HilbertBasis ℕ 𝕜 H) :
     exact Finset.sum_congr rfl fun k _ ↦ (hpair_eq k).symm
   · have hodd_lim :
         Tendsto (fun m : ℕ ↦
-          (∑ k ∈ Finset.range m, b.repr v k • b k) + example2_4_func b (2 * m) v • b m)
+          (∑ k ∈ Finset.range m, b.repr v k • b k) + example24Func b (2 * m) v • b m)
           atTop (𝓝 (v + 0)) := hmain.add hterm0
     rw [add_zero] at hodd_lim
     refine hodd_lim.congr fun m ↦ ?_
@@ -784,11 +776,11 @@ theorem example2_4_isDualBanachFrame (b : HilbertBasis ℕ 𝕜 H) :
     · exact Finset.sum_congr rfl fun k _ ↦ (hpair_eq k).symm
     · simp
 
-/-- **Example 2.4 (`g`-dual Banach frame)**: `(4 • example2_4_func b, example2_4_vec b)` is a
+/-- **Example 2.4 (`g`-dual Banach frame)**: `(4 • example24Func b, example24Vec b)` is a
 `g`-dual Banach frame in `H` associated with `A = (1 / 4) • id_H`. -/
 theorem example2_4_isGDualBanachFrameWith (b : HilbertBasis ℕ 𝕜 H) :
     IsGDualBanachFrameWith (lpToSeqLM 𝕜 2)
-      (fun i ↦ (4 : 𝕜) • example2_4_func b i) (example2_4_vec b)
+      (fun i ↦ (4 : 𝕜) • example24Func b i) (example24Vec b)
       (smulCLE (1 / 4 : 𝕜) (by norm_num)) := by
   have hdual := example2_4_isDualBanachFrame b
   rw [isDualBanachFrame_def] at hdual
@@ -798,25 +790,25 @@ theorem example2_4_isGDualBanachFrameWith (b : HilbertBasis ℕ 𝕜 H) :
   simp only [smulCLE_apply, smul_apply, map_smul, smul_eq_mul]
   ring_nf
 
-/-- **Example 2.5 (Dual Banach frame)**: `(example2_5_func b, example2_4_vec b)` is a dual
+/-- **Example 2.5 (Dual Banach frame)**: `(example25Func b, example24Vec b)` is a dual
 Banach frame in `H` with respect to `ℓ^2`. -/
 theorem example2_5_isDualBanachFrame (b : HilbertBasis ℕ 𝕜 H) :
-    IsDualBanachFrame (lpToSeqLM 𝕜 2) (example2_5_func b) (example2_4_vec b) := by
+    IsDualBanachFrame (lpToSeqLM 𝕜 2) (example25Func b) (example24Vec b) := by
   rw [isDualBanachFrame_def]
   refine ⟨example2_5_func_isAnalysisBessel b, example2_4_vec_isSynthesisBessel b, fun v ↦ ?_⟩
   have hmain : Tendsto (fun m : ℕ ↦ ∑ k ∈ Finset.range m, b.repr v k • b k) atTop (𝓝 v) :=
     (b.hasSum_repr v).tendsto_sum_nat
-  have hterm0 : Tendsto (fun m : ℕ ↦ example2_5_func b (2 * m) v • b m) atTop (𝓝 0) := by
+  have hterm0 : Tendsto (fun m : ℕ ↦ example25Func b (2 * m) v • b m) atTop (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]
-    have hcoeff0 : Tendsto (fun m : ℕ ↦ ‖example2_5_func b (2 * m) v‖) atTop (𝓝 0) := by
+    have hcoeff0 : Tendsto (fun m : ℕ ↦ ‖example25Func b (2 * m) v‖) atTop (𝓝 0) := by
       simpa [example2_5_func_two_mul, InnerProductSpace.toDual_apply_apply, inner_smul_left,
         ← b.repr_apply_apply, norm_mul, RCLike.norm_conj] using
         (tendsto_norm_lp_two_zero (b.repr v)).const_mul ‖(1 / 2 : 𝕜)‖
     refine hcoeff0.congr fun m ↦ ?_
     rw [norm_smul, b.orthonormal.1 m, mul_one]
   have hpair_eq (k : ℕ) :
-      example2_5_func b (2 * k) v • example2_4_vec b (2 * k) +
-        example2_5_func b (2 * k + 1) v • example2_4_vec b (2 * k + 1) =
+      example25Func b (2 * k) v • example24Vec b (2 * k) +
+        example25Func b (2 * k + 1) v • example24Vec b (2 * k + 1) =
       b.repr v k • b k := by
     simp only [example2_4_vec_two_mul, example2_4_vec_two_mul_add_one,
       example2_5_func_two_mul, example2_5_func_two_mul_add_one,
@@ -830,7 +822,7 @@ theorem example2_5_isDualBanachFrame (b : HilbertBasis ℕ 𝕜 H) :
     exact Finset.sum_congr rfl fun k _ ↦ (hpair_eq k).symm
   · have hodd_lim :
         Tendsto (fun m : ℕ ↦
-          (∑ k ∈ Finset.range m, b.repr v k • b k) + example2_5_func b (2 * m) v • b m)
+          (∑ k ∈ Finset.range m, b.repr v k • b k) + example25Func b (2 * m) v • b m)
           atTop (𝓝 (v + 0)) := hmain.add hterm0
     rw [add_zero] at hodd_lim
     refine hodd_lim.congr fun m ↦ ?_
@@ -839,11 +831,11 @@ theorem example2_5_isDualBanachFrame (b : HilbertBasis ℕ 𝕜 H) :
     · exact Finset.sum_congr rfl fun k _ ↦ (hpair_eq k).symm
     · simp
 
-/-- **Example 2.5 (`g`-dual Banach frame)**: `(4 • example2_5_func b, example2_4_vec b)` is a
+/-- **Example 2.5 (`g`-dual Banach frame)**: `(4 • example25Func b, example24Vec b)` is a
 `g`-dual Banach frame in `H` associated with `A = (1 / 4) • id_H`. -/
 theorem example2_5_isGDualBanachFrameWith (b : HilbertBasis ℕ 𝕜 H) :
     IsGDualBanachFrameWith (lpToSeqLM 𝕜 2)
-      (fun i ↦ (4 : 𝕜) • example2_5_func b i) (example2_4_vec b)
+      (fun i ↦ (4 : 𝕜) • example25Func b i) (example24Vec b)
       (smulCLE (1 / 4 : 𝕜) (by norm_num)) := by
   have hdual := example2_5_isDualBanachFrame b
   rw [isDualBanachFrame_def] at hdual
@@ -870,7 +862,7 @@ private theorem example2_14_memℓp_mul {α : ℕ → 𝕜} {c₂ : ℝ}
   exact mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ (norm_nonneg _) (hhi i) 2) (sq_nonneg _)
 
-private noncomputable def example2_14_diagCLM {α : ℕ → 𝕜} {c₂ : ℝ} (hc₂ : 0 ≤ c₂)
+private noncomputable def example214DiagCLM {α : ℕ → 𝕜} {c₂ : ℝ} (hc₂ : 0 ≤ c₂)
     (hhi : ∀ i : ℕ, ‖α i‖ ≤ c₂) :
     lp (fun _ : ℕ ↦ 𝕜) 2 →L[𝕜] lp (fun _ : ℕ ↦ 𝕜) 2 :=
   LinearMap.mkContinuous
@@ -906,7 +898,7 @@ private noncomputable def example2_14_diagCLM {α : ℕ → 𝕜} {c₂ : ℝ} (
 
 /-- Invertible diagonal operator `A(x)_i = α_i x_i` on `ℓ^2` (`0 < c₁ ≤ ‖α_i‖ ≤ c₂`) from
 Example 2.14. -/
-noncomputable def example2_14_diagCLE {α : ℕ → 𝕜} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁)
+noncomputable def example214DiagCLE {α : ℕ → 𝕜} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁)
     (hlo : ∀ i : ℕ, c₁ ≤ ‖α i‖) (hhi : ∀ i : ℕ, ‖α i‖ ≤ c₂) :
     lp (fun _ : ℕ ↦ 𝕜) 2 ≃L[𝕜] lp (fun _ : ℕ ↦ 𝕜) 2 :=
   have hc₂ : 0 ≤ c₂ := hc₁.le.trans ((hlo 0).trans (hhi 0))
@@ -915,26 +907,26 @@ noncomputable def example2_14_diagCLE {α : ℕ → 𝕜} {c₁ c₂ : ℝ} (hc�
     exact inv_anti₀ hc₁ (hlo i)
   have hne (i : ℕ) : α i ≠ 0 := norm_pos_iff.1 (hc₁.trans_le (hlo i))
   ContinuousLinearEquiv.equivOfInverse
-    (example2_14_diagCLM hc₂ hhi)
-    (example2_14_diagCLM (inv_nonneg.2 hc₁.le) hinv_hi)
+    (example214DiagCLM hc₂ hhi)
+    (example214DiagCLM (inv_nonneg.2 hc₁.le) hinv_hi)
     (fun x ↦ by ext i; exact inv_mul_cancel_left₀ (hne i) (x i))
     (fun y ↦ by ext i; exact mul_inv_cancel_left₀ (hne i) (y i))
 
 @[simp] theorem example2_14_diagCLE_apply {α : ℕ → 𝕜} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁)
     (hlo : ∀ i : ℕ, c₁ ≤ ‖α i‖) (hhi : ∀ i : ℕ, ‖α i‖ ≤ c₂)
     (x : lp (fun _ : ℕ ↦ 𝕜) 2) (i : ℕ) :
-    example2_14_diagCLE hc₁ hlo hhi x i = α i * x i := (rfl)
+    example214DiagCLE hc₁ hlo hhi x i = α i * x i := (rfl)
 
 @[simp] theorem example2_14_diagCLE_symm_apply {α : ℕ → 𝕜} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁)
     (hlo : ∀ i : ℕ, c₁ ≤ ‖α i‖) (hhi : ∀ i : ℕ, ‖α i‖ ≤ c₂)
     (y : lp (fun _ : ℕ ↦ 𝕜) 2) (i : ℕ) :
-    (example2_14_diagCLE hc₁ hlo hhi).symm y i = (α i)⁻¹ * y i := (rfl)
+    (example214DiagCLE hc₁ hlo hhi).symm y i = (α i)⁻¹ * y i := (rfl)
 
 /-- **Example 2.14**: On `X = X_a = ℓ^2`, the coordinate functionals `f_i(x) = x_i` form a
 `g`-dual Banach frame for `x_i = A⁻¹ e_i` associated with the diagonal operator `A`. -/
 theorem example2_14_isGDualBanachFrameWith {α : ℕ → 𝕜} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁)
     (hlo : ∀ i : ℕ, c₁ ≤ ‖α i‖) (hhi : ∀ i : ℕ, ‖α i‖ ≤ c₂) :
-    let A := example2_14_diagCLE hc₁ hlo hhi
+    let A := example214DiagCLE hc₁ hlo hhi
     IsGDualBanachFrameWith (lpToSeqLM 𝕜 2)
       (fun i ↦ lp.evalCLM 𝕜 (fun _ : ℕ ↦ 𝕜) 2 i)
       (fun i ↦ A.symm (lp.single (E := fun _ : ℕ ↦ 𝕜) 2 i 1)) A := by
@@ -1105,48 +1097,48 @@ end Examples3_2And3_3
 
 section Example3_6
 
-private noncomputable def example3_6_weight : lp (fun _ : ℕ ↦ ℝ) 2 :=
+private noncomputable def example36Weight : lp (fun _ : ℕ ↦ ℝ) 2 :=
   ⟨fun i : ℕ ↦ 1 / (i + 1 : ℝ), memℓp_gen (by
     simpa [ENNReal.toReal_ofNat, Real.rpow_two, one_div, inv_pow] using summable_one_div_succ_sq)⟩
 
 /-- Bounded linear functional `φ(x) = ∑' i, (1 / (i + 1)) * x i` on `ℓ^2(ℕ, ℝ)` from
 Example 3.6. -/
-noncomputable def example3_6_func : StrongDual ℝ (lp (fun _ : ℕ ↦ ℝ) 2) :=
-  (InnerProductSpace.toDual ℝ (lp (fun _ : ℕ ↦ ℝ) 2)) example3_6_weight
+noncomputable def example36Func : StrongDual ℝ (lp (fun _ : ℕ ↦ ℝ) 2) :=
+  (InnerProductSpace.toDual ℝ (lp (fun _ : ℕ ↦ ℝ) 2)) example36Weight
 
 theorem example3_6_func_apply (x : lp (fun _ : ℕ ↦ ℝ) 2) :
-    example3_6_func x = ∑' i : ℕ, (1 / (i + 1 : ℝ)) * x i := by
-  rw [example3_6_func, InnerProductSpace.toDual_apply_apply, lp.inner_eq_tsum]
-  simp [example3_6_weight, mul_comm]
+    example36Func x = ∑' i : ℕ, (1 / (i + 1 : ℝ)) * x i := by
+  rw [example36Func, InnerProductSpace.toDual_apply_apply, lp.inner_eq_tsum]
+  simp [example36Weight, mul_comm]
 
 @[simp] theorem example3_6_func_single_zero :
-    example3_6_func (lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1) = 1 := by
-  rw [example3_6_func, InnerProductSpace.toDual_apply_apply, lp.inner_single_right]
-  simp [example3_6_weight]
+    example36Func (lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1) = 1 := by
+  rw [example36Func, InnerProductSpace.toDual_apply_apply, lp.inner_single_right]
+  simp [example36Weight]
 
 /-- Rank-one projection `R x = φ(x) • e_0` (`R^2 = R`) on `ℓ^2(ℕ, ℝ)` from Example 3.6. -/
-noncomputable def example3_6_projCLM :
+noncomputable def example36ProjCLM :
     lp (fun _ : ℕ ↦ ℝ) 2 →L[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 :=
-  example3_6_func.smulRight (lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1)
+  example36Func.smulRight (lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1)
 
 @[simp] theorem example3_6_projCLM_apply (x : lp (fun _ : ℕ ↦ ℝ) 2) :
-    example3_6_projCLM x = example3_6_func x • lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1 := (rfl)
+    example36ProjCLM x = example36Func x • lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1 := (rfl)
 
 theorem example3_6_projCLM_single_zero :
-    example3_6_projCLM (lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1) =
+    example36ProjCLM (lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1) =
       lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1 := by
   simp
 
 theorem example3_6_projCLM_comp_self :
-    example3_6_projCLM.comp example3_6_projCLM = example3_6_projCLM := by
+    example36ProjCLM.comp example36ProjCLM = example36ProjCLM := by
   ext x i
   simp
 
 /-- Involutive reflection `A = id - 2 R` (`A⁻¹ = id - 2 R`) on `ℓ^2(ℕ, ℝ)` from Example 3.6. -/
-noncomputable def example3_6_opCLE :
+noncomputable def example36OpCLE :
     lp (fun _ : ℕ ↦ ℝ) 2 ≃L[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 :=
   let A_map : lp (fun _ : ℕ ↦ ℝ) 2 →L[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 :=
-    ContinuousLinearMap.id ℝ _ - (2 : ℝ) • example3_6_projCLM
+    ContinuousLinearMap.id ℝ _ - (2 : ℝ) • example36ProjCLM
   have hinv (x : lp (fun _ : ℕ ↦ ℝ) 2) : A_map (A_map x) = x := by
     have hcomp : A_map.comp A_map = ContinuousLinearMap.id ℝ _ := by
       ext y i
@@ -1159,10 +1151,10 @@ noncomputable def example3_6_opCLE :
   ContinuousLinearEquiv.equivOfInverse A_map A_map hinv hinv
 
 @[simp] theorem example3_6_opCLE_apply (x : lp (fun _ : ℕ ↦ ℝ) 2) :
-    example3_6_opCLE x = x - (2 : ℝ) • example3_6_projCLM x := (rfl)
+    example36OpCLE x = x - (2 : ℝ) • example36ProjCLM x := (rfl)
 
 @[simp] theorem example3_6_opCLE_symm :
-    example3_6_opCLE.symm = example3_6_opCLE := (rfl)
+    example36OpCLE.symm = example36OpCLE := (rfl)
 
 /-- **Example 3.6 (`g`-duality without approximate duality)**: On `ℓ^2(ℕ, ℝ)`, `(e_i^*, A⁻¹ e_i)`
 with `A = id - 2 R` is a `g`-dual Banach frame that is NOT an approximately dual Banach frame
@@ -1171,8 +1163,8 @@ theorem example3_6_gDual_and_not_approxDual :
     let f : ℕ → StrongDual ℝ (lp (fun _ : ℕ ↦ ℝ) 2) :=
       fun i ↦ lp.evalCLM ℝ (fun _ : ℕ ↦ ℝ) 2 i
     let x : ℕ → lp (fun _ : ℕ ↦ ℝ) 2 :=
-      fun i ↦ example3_6_opCLE.symm (lp.single (E := fun _ : ℕ ↦ ℝ) 2 i 1)
-    IsGDualBanachFrameWith (lpToSeqLM ℝ 2) f x example3_6_opCLE ∧
+      fun i ↦ example36OpCLE.symm (lp.single (E := fun _ : ℕ ↦ ℝ) 2 i 1)
+    IsGDualBanachFrameWith (lpToSeqLM ℝ 2) f x example36OpCLE ∧
       ¬ IsApproxDualBanachFrame (lpToSeqLM ℝ 2) f x := by
   dsimp only
   have h2 : (2 : ℝ≥0∞) ≠ ⊤ := by simp
@@ -1183,8 +1175,8 @@ theorem example3_6_gDual_and_not_approxDual :
     have h1 := congrFun (hAK.apply_unitVec i) j
     simpa [lp.single_apply, Pi.single_apply, unitSeq_apply] using h1
   have hx_eq :
-      (fun i ↦ example3_6_opCLE.symm (lp.single (E := fun _ : ℕ ↦ ℝ) 2 i 1)) =
-        fun i ↦ example3_6_opCLE.symm.toContinuousLinearMap (hAK.unitVec i) :=
+      (fun i ↦ example36OpCLE.symm (lp.single (E := fun _ : ℕ ↦ ℝ) 2 i 1)) =
+        fun i ↦ example36OpCLE.symm.toContinuousLinearMap (hAK.unitVec i) :=
     funext fun i ↦ by rw [hunit i]; rfl
   have hf_eq :
       (fun i ↦ ((isBKSpace_lp ℝ 2).coordCLM i).comp
@@ -1194,30 +1186,30 @@ theorem example3_6_gDual_and_not_approxDual :
   have hf : IsAnalysisBessel (lpToSeqLM ℝ 2) (fun i ↦ lp.evalCLM ℝ (fun _ : ℕ ↦ ℝ) 2 i) :=
     hf_eq ▸ isAnalysisBessel_of_isBKSpace_map (isBKSpace_lp ℝ 2) (ContinuousLinearMap.id ℝ _)
   have hx : IsSynthesisBessel (lpToSeqLM ℝ 2)
-      (fun i ↦ example3_6_opCLE.symm (lp.single (E := fun _ : ℕ ↦ ℝ) 2 i 1)) :=
-    hx_eq ▸ isSynthesisBessel_of_isAKSpace_map hAK example3_6_opCLE.symm.toContinuousLinearMap
+      (fun i ↦ example36OpCLE.symm (lp.single (E := fun _ : ℕ ↦ ℝ) 2 i 1)) :=
+    hx_eq ▸ isSynthesisBessel_of_isAKSpace_map hAK example36OpCLE.symm.toContinuousLinearMap
   refine ⟨?_, ?_⟩
   · rw [isGDualBanachFrameWith_def]
     refine ⟨hf, hx, fun v ↦ ?_⟩
-    have hbasis := (lp.hasSum_single h2 (example3_6_opCLE v)).tendsto_sum_nat
-    have hmap := (example3_6_opCLE.symm.continuous.tendsto (example3_6_opCLE v)).comp hbasis
-    rw [example3_6_opCLE.symm_apply_apply] at hmap
+    have hbasis := (lp.hasSum_single h2 (example36OpCLE v)).tendsto_sum_nat
+    have hmap := (example36OpCLE.symm.continuous.tendsto (example36OpCLE v)).comp hbasis
+    rw [example36OpCLE.symm_apply_apply] at hmap
     refine hmap.congr fun n ↦ ?_
     simp only [Function.comp_apply, map_sum, lp.evalCLM_apply]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have hsmul : lp.single (E := fun _ : ℕ ↦ ℝ) 2 i ((example3_6_opCLE v) i) =
-        (example3_6_opCLE v) i • lp.single (E := fun _ : ℕ ↦ ℝ) 2 i 1 := by
-      simpa using lp.single_smul (E := fun _ : ℕ ↦ ℝ) 2 i ((example3_6_opCLE v) i) (1 : ℝ)
+    have hsmul : lp.single (E := fun _ : ℕ ↦ ℝ) 2 i ((example36OpCLE v) i) =
+        (example36OpCLE v) i • lp.single (E := fun _ : ℕ ↦ ℝ) 2 i 1 := by
+      simpa using lp.single_smul (E := fun _ : ℕ ↦ ℝ) 2 i ((example36OpCLE v) i) (1 : ℝ)
     rw [hsmul, map_smul]
   · intro happrox
     rw [isApproxDualBanachFrame_def] at happrox
     obtain ⟨hf', hx', hlt⟩ := happrox
     have hU : analysisCLM hf' = ContinuousLinearMap.id ℝ (lp (fun _ : ℕ ↦ ℝ) 2) :=
       analysisCLM_eq_of_apply (isBKSpace_lp ℝ 2) hf' fun _ ↦ by ext i; simp
-    have hV : synthesisCLM hx' = example3_6_opCLE.symm.toContinuousLinearMap := by
+    have hV : synthesisCLM hx' = example36OpCLE.symm.toContinuousLinearMap := by
       refine synthesisCLM_eq_of_tendsto hx' fun c ↦ ?_
       have hbasis := (lp.hasSum_single h2 c).tendsto_sum_nat
-      have hmap := (example3_6_opCLE.symm.continuous.tendsto c).comp hbasis
+      have hmap := (example36OpCLE.symm.continuous.tendsto c).comp hbasis
       refine hmap.congr fun n ↦ ?_
       simp only [Function.comp_apply, map_sum, lpToSeqLM_apply]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -1250,8 +1242,8 @@ theorem example3_6_gDual_and_not_approxDual :
 /-- **Source Erratum (Example 3.6)**: For `R^2 = R` and `A = id - 2 R`, the inverse is
 `A⁻¹ = id - 2 R` rather than `id + R`: `(id - 2 R) ∘ (id + R) ≠ id`. -/
 theorem erratum_example3_6_inverse_formula :
-    (ContinuousLinearMap.id ℝ (lp (fun _ : ℕ ↦ ℝ) 2) - (2 : ℝ) • example3_6_projCLM).comp
-      (ContinuousLinearMap.id ℝ (lp (fun _ : ℕ ↦ ℝ) 2) + example3_6_projCLM) ≠
+    (ContinuousLinearMap.id ℝ (lp (fun _ : ℕ ↦ ℝ) 2) - (2 : ℝ) • example36ProjCLM).comp
+      (ContinuousLinearMap.id ℝ (lp (fun _ : ℕ ↦ ℝ) 2) + example36ProjCLM) ≠
       ContinuousLinearMap.id ℝ (lp (fun _ : ℕ ↦ ℝ) 2) := by
   intro h
   let e0 : lp (fun _ : ℕ ↦ ℝ) 2 := lp.single (E := fun _ : ℕ ↦ ℝ) 2 0 1
@@ -1300,70 +1292,83 @@ theorem erratum_sec1_opNorm_bound :
   · rw [norm_smul, ContinuousLinearMap.norm_id, mul_one, Real.norm_of_nonneg (by norm_num)]
     norm_num
 
-/-- **Source Erratum (Theorem 2.15)**: On `X = X_a = ℝ`, taking `f_0 = id`, `x_0 = 1`, `A = id`,
-`S_Γ = (1 / 2) • id`, and `α = 0, β = 1` (`α + β = 1`), the sequence
-`g_i = α f_i + β (A⁻¹)* S_Γ⁻¹(x_i)` has `g_0 = 2 • id` and fails to be a `g`-dual Banach frame
-for `{x_i}` with respect to `A = id`. -/
+/-- **Source Erratum (Theorem 2.15)**: On `X = X_a = ℝ` with the canonical normalized duality
+map `φ_Xa r = r • id` (`J : ℝ ≃L[ℝ] ℝ*`) and `A = id`, `f_0 = 2 • id` and `x_0 = 1 / 2` form a
+`g`-dual Banach frame with analysis operator `U = 2 • id` and genuine associated `X_a`-frame
+operator `S_Γ = U* ∘ φ_Xa ∘ U = J ∘ (4 • id)` (so `S_Γ⁻¹(x_0) = (1 / 8) • id`). Taking
+`α = -1 / 15` and `β = 16 / 15` (`α + β = 1`), the affine combination
+`g_i = α f_i + β (A⁻¹)* S_Γ⁻¹(x_i)` vanishes identically (`g = 0`), refuting
+`IsGDualBanachFrame realSeqLM g x` for every invertible operator `A'`. -/
 theorem erratum_thm2_15_arbitrary_invertible_fails :
-    let f : ℕ → StrongDual ℝ ℝ := fun i ↦ if i = 0 then ContinuousLinearMap.id ℝ ℝ else 0
-    let x : ℕ → ℝ := fun i ↦ if i = 0 then 1 else 0
+    let f : ℕ → StrongDual ℝ ℝ :=
+      fun i ↦ if i = 0 then (2 : ℝ) • ContinuousLinearMap.id ℝ ℝ else 0
+    let x : ℕ → ℝ := fun i ↦ if i = 0 then (1 / 2 : ℝ) else 0
     let A : ℝ ≃L[ℝ] ℝ := ContinuousLinearEquiv.refl ℝ ℝ
-    let S_Γ_inv : ℝ ≃L[ℝ] StrongDual ℝ ℝ :=
-      { toFun r := (2 * r) • ContinuousLinearMap.id ℝ ℝ
-        invFun φ := φ 1 / 2
-        left_inv r := by simp
-        right_inv φ := by
-          refine ContinuousLinearMap.ext fun t ↦ ?_
-          simp only [smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul]
-          have hφ : φ t = t * φ 1 := by
-            have := φ.map_smul t 1
-            simpa [smul_eq_mul, mul_comm] using this
-          rw [hφ]
-          ring
-        map_add' r s := by
-          ext
-          simp only [smul_apply, ContinuousLinearMap.id_apply, add_apply, smul_eq_mul]
-          ring
-        map_smul' a r := by
-          ext
-          simp only [RingHom.id_apply, smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul]
-          ring
-        continuous_toFun := ((continuous_const.mul continuous_id).smul continuous_const)
-        continuous_invFun := (continuous_eval_const 1).div_const 2 }
+    let J : ℝ ≃L[ℝ] StrongDual ℝ ℝ :=
+      ContinuousLinearEquiv.equivOfInverse
+        ((ContinuousLinearMap.id ℝ ℝ).smulRight (ContinuousLinearMap.id ℝ ℝ))
+        (ContinuousLinearMap.apply ℝ ℝ 1)
+        (fun r ↦ by simp)
+        (fun ψ ↦ by ext; simp)
+    let U : ℝ →L[ℝ] ℝ := (2 : ℝ) • ContinuousLinearMap.id ℝ ℝ
+    let S_Γ_op : ℝ ≃L[ℝ] ℝ := smulCLE (4 : ℝ) (by norm_num)
+    let S_Γ_inv : ℝ →L[ℝ] StrongDual ℝ ℝ :=
+      J.toContinuousLinearMap.comp S_Γ_op.symm.toContinuousLinearMap
+    let α : ℝ := -1 / 15
+    let β : ℝ := 16 / 15
     let g : ℕ → StrongDual ℝ ℝ :=
-      fun i ↦ (0 : ℝ) • f i + (1 : ℝ) • dualMap A.symm (S_Γ_inv (x i))
-    IsGDualBanachFrameWith realSeqLM f x A ∧ ¬ IsGDualBanachFrameWith realSeqLM g x A := by
-  intro f x A S_Γ_inv g
-  refine ⟨?_, ?_⟩
+      fun i ↦ α • f i + β • dualMap A.symm (S_Γ_inv (x i))
+    IsNormalizedDualityMap (fun r : ℝ ↦ J r) ∧
+      (∀ r : ℝ, realSeqLM (U r) = fun i ↦ f i r) ∧
+      xaFrameOperator U J.toContinuousLinearMap =
+        J.toContinuousLinearMap.comp S_Γ_op.toContinuousLinearMap ∧
+      α + β = 1 ∧
+      IsGDualBanachFrameWith realSeqLM f x A ∧
+      ¬ IsGDualBanachFrame realSeqLM g x := by
+  intro f x A J U S_Γ_op S_Γ_inv α β g
+  have hJ (r t : ℝ) : J r t = r * t := by simp [J]
+  refine ⟨?_, ?_, ?_, by norm_num, ?_, ?_⟩
+  · rw [isNormalizedDualityMap_def]
+    intro r
+    refine ⟨?_, ?_⟩
+    · have hJr : J r = r • ContinuousLinearMap.id ℝ ℝ := by ext; simp [hJ]
+      rw [hJr, norm_smul, ContinuousLinearMap.norm_id, mul_one, Real.norm_eq_abs]
+    · simp [hJ, sq]
+  · intro r; ext i; by_cases hi : i = 0 <;> simp [U, f, hi]
+  · ext; simp [xaFrameOperator_apply, hJ, U, S_Γ_op]; ring
   · rw [isGDualBanachFrameWith_def, isAnalysisBessel_def, isSynthesisBessel_def]
-    refine ⟨⟨ContinuousLinearMap.id ℝ ℝ, fun v ↦ ?_⟩,
-      ⟨ContinuousLinearMap.id ℝ ℝ, fun c ↦ ?_⟩, fun v ↦ ?_⟩
-    · ext i; by_cases hi : i = 0 <;> simp [f, hi]
+    refine ⟨⟨U, fun r ↦ by ext i; by_cases hi : i = 0 <;> simp [U, f, hi]⟩,
+      ⟨(1 / 2 : ℝ) • ContinuousLinearMap.id ℝ ℝ, fun c ↦ ?_⟩, fun v ↦ ?_⟩
     · refine tendsto_const_nhds.congr' ?_
       filter_upwards [eventually_gt_atTop 0] with n hn
       rw [Finset.sum_eq_single 0]
-      · simp [x]
+      · simp [x, mul_comm]
       · intro i _ hi; simp [x, hi]
       · intro h0; exact (h0 (Finset.mem_range.2 hn)).elim
     · refine tendsto_const_nhds.congr' ?_
       filter_upwards [eventually_gt_atTop 0] with n hn
       rw [Finset.sum_eq_single 0]
-      · simp [f, x, A]
+      · simp [f, x, A]; ring
       · intro i _ hi; simp [f, x, hi]
       · intro h0; exact (h0 (Finset.mem_range.2 hn)).elim
-  · intro hg
-    rw [isGDualBanachFrameWith_def] at hg
-    have ht1 := hg.2.2 1
-    have ht2 : Tendsto (fun n : ℕ ↦ ∑ i ∈ Finset.range n, g i (A 1) • x i)
-        atTop (𝓝 (2 : ℝ)) := by
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_gt_atTop 0] with n hn
-      rw [Finset.sum_eq_single 0]
-      · simp [g, f, x, A, S_Γ_inv]
-      · intro i _ hi; simp [g, f, x, hi]
-      · intro h0; exact (h0 (Finset.mem_range.2 hn)).elim
-    have h12 : (1 : ℝ) = 2 := tendsto_nhds_unique ht1 ht2
-    norm_num at h12
+  · rw [isGDualBanachFrame_def]
+    rintro ⟨A', hA'⟩
+    have hg_zero (i : ℕ) : g i = 0 := by
+      ext
+      by_cases hi : i = 0
+      · subst hi
+        have hS : S_Γ_inv (1 / 2) 1 = 1 / 8 := by
+          simp [S_Γ_inv, hJ, S_Γ_op, smulCLE]
+          norm_num
+        simp only [g, α, β, f, x, A, dualMap_apply, ContinuousLinearEquiv.refl_symm,
+          ContinuousLinearEquiv.refl_apply, ↓reduceIte, add_apply, smul_apply,
+          ContinuousLinearMap.id_apply, smul_eq_mul, hS, zero_apply]
+        norm_num
+      · simp [g, f, x, hi]
+    have ht0 : Tendsto (fun n : ℕ ↦ ∑ i ∈ Finset.range n, g i (A' 1) • x i) atTop (𝓝 (0 : ℝ)) := by
+      simp_rw [hg_zero, zero_apply, zero_smul, Finset.sum_const_zero]
+      exact tendsto_const_nhds
+    exact one_ne_zero (tendsto_nhds_unique (hA'.tendsto_sum 1) ht0)
 
 /-- **Source Erratum (Theorem 2.18)**: With `g_i = ψ^* f_i` and `y_i = ψ(x_i)` for `ψ = 2 • id`
 on `ℝ` (`A = id`), the conjugated operator `ψ A ψ⁻¹ = id` fails (`∑ g_i(ψ A ψ⁻¹ 1) y_i = 4 ≠ 1`),
@@ -1372,36 +1377,26 @@ theorem erratum_thm2_18_conj_operator :
     let f : ℕ → StrongDual ℝ ℝ := fun i ↦ if i = 0 then ContinuousLinearMap.id ℝ ℝ else 0
     let x : ℕ → ℝ := fun i ↦ if i = 0 then 1 else 0
     let A : ℝ ≃L[ℝ] ℝ := ContinuousLinearEquiv.refl ℝ ℝ
-    let ψ : ℝ ≃L[ℝ] ℝ :=
-      { toFun r := 2 * r
-        invFun r := r / 2
-        left_inv r := by ring
-        right_inv r := by ring
-        map_add' r s := by ring
-        map_smul' a r := by simp; ring
-        continuous_toFun := continuous_const.mul continuous_id
-        continuous_invFun := continuous_id.div_const 2 }
+    let ψ : ℝ ≃L[ℝ] ℝ := smulCLE (2 : ℝ) (by norm_num)
     let g : ℕ → StrongDual ℝ ℝ := fun i ↦ dualMap ψ (f i)
     let y : ℕ → ℝ := fun i ↦ ψ (x i)
-    ¬ IsGDualBanachFrameWith realSeqLM g y (ψ.trans (A.trans ψ.symm)) ∧
+    ¬ IsGDualBanachFrameWith realSeqLM g y (ψ.symm.trans (A.trans ψ)) ∧
       IsGDualBanachFrameWith realSeqLM g y (ψ.symm.trans (A.trans ψ.symm)) := by
   intro f x A ψ g y
   have hψ_apply (r : ℝ) : ψ r = 2 * r := rfl
-  have hψ_symm (r : ℝ) : ψ.symm r = r / 2 := rfl
+  have hψ_symm (r : ℝ) : ψ.symm r = (2 : ℝ)⁻¹ * r := rfl
   refine ⟨?_, ?_⟩
   · intro hbad
     rw [isGDualBanachFrameWith_def] at hbad
-    have ht1 := hbad.2.2 1
     have ht4 : Tendsto (fun n : ℕ ↦ ∑ i ∈ Finset.range n,
-        g i ((ψ.trans (A.trans ψ.symm)) 1) • y i) atTop (𝓝 (4 : ℝ)) := by
+        g i ((ψ.symm.trans (A.trans ψ)) 1) • y i) atTop (𝓝 (4 : ℝ)) := by
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [eventually_gt_atTop 0] with n hn
       rw [Finset.sum_eq_single 0]
-      · simp [g, f, y, x, A, hψ_apply, hψ_symm]
-        norm_num
+      · simp [g, f, y, x, A, hψ_apply, hψ_symm]; norm_num
       · intro i _ hi; simp [g, f, y, x, hi]
       · intro h0; exact (h0 (Finset.mem_range.2 hn)).elim
-    have h14 : (1 : ℝ) = 4 := tendsto_nhds_unique ht1 ht4
+    have h14 : (1 : ℝ) = 4 := tendsto_nhds_unique (hbad.2.2 1) ht4
     norm_num at h14
   · rw [isGDualBanachFrameWith_def, isAnalysisBessel_def, isSynthesisBessel_def]
     refine ⟨⟨(2 : ℝ) • ContinuousLinearMap.id ℝ ℝ, fun v ↦ ?_⟩,

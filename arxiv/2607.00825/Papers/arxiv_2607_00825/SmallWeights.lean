@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Akihiro Munemasa and Guillermo Núñez Ponasso,
-"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v1),
+"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v2),
 https://arxiv.org/abs/2607.00825. Original paper copyright (c) 2026 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,7 +14,7 @@ public import Papers.arxiv_2607_00825.FifthRootCoupling
 # Small-Weight Verification and Sharp Asymptotic Threshold for Fifth-Root Sums
 
 Kernel-verified finite base cases and sharp asymptotic interval splitting for minimal non-vanishing
-sums of fifth roots of unity (`arXiv:2607.00825v1`):
+sums of fifth roots of unity (`arXiv:2607.00825v2`):
 1. **Exact `ℤ[φ]` norm-squared arithmetic**: proves `norm_sq_reducedFifthSum_eq_zphi`, expressing
    `‖a₁ ζ + a₂ ζ² + a₃ ζ³ + a₄ ζ⁴‖²` as `A + B φ` in `ℤ[φ]`, together with decidable order and
    equality bridges between `ℤ × ℤ` and `ℝ`.
@@ -47,16 +47,16 @@ sums of fifth roots of unity (`arXiv:2607.00825v1`):
 
 ## Source correspondence
 
-* `arXiv:2607.00825v1`, Section 3: computational verification of
+* `arXiv:2607.00825v2`, Section 3: computational verification of
   `σ_5^0(n) ≥ 1 / φ^{κ(n)}` and minimal-sum characterization on small Lucas and doubled-Lucas
   intervals (`1 ≤ n < 58`, `¬ 5 ∣ n`), together with the asymptotic interval split.
-* `arXiv:2607.00825v1`, Section 4: computational verification of
+* `arXiv:2607.00825v2`, Section 4: computational verification of
   `σ_5^0(5 k)² ≥ √5 / φ^{2 ν(k) - 1}` and minimal-sum characterization for `1 ≤ k < 13`
   (`5 ≤ 5 k < 65`).
 
 ## Formalization Notes
 
-* Formalization note (`arXiv:2607.00825v1`, Section 3, proof of ): the proof
+* Formalization note (`arXiv:2607.00825v2`, Section 3, proof of ): the proof
   verifies `n ≤ max {L_7, 2 L_6} = 36` computationally and asserts that every `n ≥ 36` not
   divisible by `5` belongs either to `[L_m, 2 L_{m + 1})` (`n ≡ L_m (mod 5)`) with `m ≥ 7` or to
   `[2 L_m, L_{m + 3})` (`n ≡ 2 L_m (mod 5)`) with `m ≥ 6`. Because `[L_6, 2 L_7) = [18, 58)`

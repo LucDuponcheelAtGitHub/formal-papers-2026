@@ -31,7 +31,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 Formalizes the six explicit entire admissible subsolution examples of Section 6 of
 `arXiv:2601.05550` on `IsEntirePiKHessianSubsolC2` and `IsEntirePiKHessianSubsolW2`, together
-with Case-1 counterexamples and sharp repairs for the exponent/constant slips in the fourth and
+with counterexamples and sharp repairs for the exponent/constant slips in the fourth and
 fifth examples.
 -/
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Peter Harremoës,
 "An Information Theoretic Proof of the Radon-Nikodym Theorem",
-arXiv:2601.09308 (v1), https://arxiv.org/abs/2601.09308.
+arXiv:2601.09308 (v2), https://arxiv.org/abs/2601.09308.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ public import Papers.arxiv_2601_09308.MeasureLatticeKLDiv
 Formalization of sub-$\sigma$-algebra and sublattice information projections, setwise convergence,
 and finite-measure $L^1$ convergence in Section III ("Information divergences", `RadonArXiv.tex`
 lines 506–582) of Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem*
-(`arXiv:2601.09308v1`).
+(`arXiv:2601.09308v2`).
 
 We formalize:
 1. **Scalar KL divergence convergence and unnormalized finite-measure $L^1$ Pinsker**:
@@ -73,7 +73,7 @@ We formalize:
 
 ## Source correspondence
 
-* `RadonArXiv.tex` (`arXiv:2601.09308v1`, Section III,
+* `RadonArXiv.tex` (`arXiv:2601.09308v2`, Section III,
   lines 506–582):
   - Lines 506–532: `infoProjMeasure`, `klDiv_infoProj_eq`, `klDiv_eq_add_klDiv_infoProj`,
     `klDiv_infoProj_le`, `sublatticeDensity`, `sublatticeInfoProj`,

@@ -40,8 +40,8 @@ rectangular grids with $m, n \ge 4$:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:degrees}`,
-  Theorem `\label{thm:deg5count}`): the three edge--edge sub-cases of the $k = 3$ cone-pair sum.
+- `main.tex` (`arXiv:2606.22614v2`, Section 3,
+  Theorem 3.12): the three edge--edge sub-cases of the $k = 3$ cone-pair sum.
 -/
 
 public section

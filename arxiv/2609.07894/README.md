@@ -1,5 +1,7 @@
 # Quantum Hilbert Transform Steganography (`arXiv:2609.07894v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Nitin Jha and Abhishek Parakh, *A Novel Steganography Scheme Using Quantum Hilbert Transform* (`arXiv:2609.07894v1`), based on the compiled source `main.tex` (excluding the redundant `QHT_ARXIV/` tree marked `"ignore"` in `00README.json`).
 
 All declarations live in `namespace Papers.arxiv_2609_07894` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero `sorry`s. Every analytical definition, proposition, operator identity, Helstrom optimality theorem, error-correction recovery/threshold result, Hoeffding concentration bound, fidelity-loss expansion, trace-distance covertness scaling, and depolarizing-channel contraction claim in Sections 1–4 and Appendices A–B is formalized; Figures 2–5 in Section 4.2 are empirical simulation plots validating the proved analytical scaling laws, and Figure 1 (`results/microgrid_stego.png`) is a schematic illustrating the microgrid covert-channel application in Section 3.4.

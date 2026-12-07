@@ -15,8 +15,8 @@ public import Papers.arxiv_2606_10458.Defs
 /-!
 # MMSE Decomposition and Quantizer-to-Partition Problem Conversion
 
-This module formalizes Section II and Section III.A (`\label{eq:mmse_decomp}` and
-`\label{lm:convert_f_S}`) of Aolin Xu, *Minimum Distortion Quantization with Specified Output
+This module formalizes Section II and Section III.A (Eq. (4) `eq:mmse_decomp` and
+Lemma 1 `lm:convert_f_S`) of Aolin Xu, *Minimum Distortion Quantization with Specified Output
 Distribution* (`arXiv:2606.10458v1`), under standard Lean axioms:
 
 1. **Alphabet-bijection invariance of MMSE (`mmse_comp_equiv`)**: relabeling discrete quantizer

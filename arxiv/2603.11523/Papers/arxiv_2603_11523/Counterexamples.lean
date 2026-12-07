@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Papers.arxiv_2603_11523.ConstantSupportOptimality
 import Papers.arxiv_2603_11523.SimplexLAN
 
 /-!
-# Explicit Counterexamples for Source Discrepancies (`arXiv:2603.11523v1`)
+# Explicit Counterexamples for Source Discrepancies (`arXiv:2603.11523v2`)
 
 Genuine-carrier counterexamples proving falsity of every discrepancy recorded in `README.md`
 (`## Formalization Notes`) under the paper's standing assumptions:
@@ -67,7 +67,7 @@ Genuine-carrier counterexamples proving falsity of every discrepancy recorded in
 ## Source correspondence
 - `usenix.tex` lines 87–99, 439–441, 458, 465, 504, 507–509,
   535–537, 560–578, 607, 615, 628–633, 643, 697–698, 709, 717, 1057, 1061, 1074, 1200, and
-  1222–1226 (`arXiv:2603.11523v1`).
+  1222–1226 (`arXiv:2603.11523v2`).
 -/
 
 public section

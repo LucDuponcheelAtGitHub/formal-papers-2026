@@ -1,5 +1,7 @@
 # On Two Families of Period Integrals Related to Catalan's Constant
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Payman Eskandari
 - **Source**: `arXiv:2609.26308v1` (2026), *On two families of period integrals related to Catalan's constant*
 - **Umbrella module**: `Papers.arxiv_2609_26308` (`Papers/arxiv_2609_26308.lean`)

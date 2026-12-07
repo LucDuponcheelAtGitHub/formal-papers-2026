@@ -51,7 +51,7 @@ Reconstruction of Convex Apartness Scenes* (`arXiv:2606.18486v1`) under standard
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.18486v1`), Section 5 (`sec:distortion`),
-  Equations `\label{eq:weights}` and `\label{eq:dsep}`.
+  Eq. (7) (`main.tex:380`) and Eq. (8) (`main.tex:389`).
 
 ## Formalization Notes
 
@@ -333,8 +333,7 @@ end Defs
 theorem hammingDistortion_def {E : Type*} [Fintype E] [DecidableEq E] :
     (hammingDistortion : ApartnessTable E → ApartnessTable E → ℕ) =
       fun tbl₁ tbl₂ ↦
-        ((disjointPairs E).filter fun p ↦ tbl₁.bit p.1 p.2 ≠ tbl₂.bit p.1 p.2).card := by
-  rfl
+        ((disjointPairs E).filter fun p ↦ tbl₁.bit p.1 p.2 ≠ tbl₂.bit p.1 p.2).card := by rfl
 
 theorem hammingDistortion_apply {E : Type*} [Fintype E] [DecidableEq E]
     (tbl₁ tbl₂ : ApartnessTable E) :
@@ -348,8 +347,7 @@ theorem certificateDistortion_def {E : Type*} [Fintype E] [DecidableEq E] :
         (∑ p ∈ maximalSeparations tbl₁,
           if tbl₂.bit p.1 p.2 ≠ true then downWeight p.1 p.2 else 0) +
         (∑ p ∈ minimalRadonPartitions tbl₁,
-          if tbl₂.bit p.1 p.2 ≠ false then upWeight E p.1 p.2 else 0) := by
-  rfl
+          if tbl₂.bit p.1 p.2 ≠ false then upWeight E p.1 p.2 else 0) := by rfl
 
 theorem certificateDistortion_apply {E : Type*} [Fintype E] [DecidableEq E]
     (tbl₁ tbl₂ : ApartnessTable E) :

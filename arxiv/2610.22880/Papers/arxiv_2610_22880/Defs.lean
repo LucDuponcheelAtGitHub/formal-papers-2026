@@ -27,13 +27,13 @@ simultaneous diagonalization via congruence* (`arXiv:2610.22880`).
 
 - `Papers.arxiv_2610_22880.IsTrlsConstrainedFeasible`,
   `Papers.arxiv_2610_22880.trlsConstrainedObj`: constrained total least squares with Tikhonov
-  regularization (`\eqref{TLS}`, Section 1).
+  regularization (Eq. (1), Section 1).
 - `Papers.arxiv_2610_22880.trlsFractionalObj`: unconstrained fractional Tikhonov-regularized
-  total least squares objective (`\eqref{Pro}`).
+  total least squares objective (Eq. (2)).
 - `Papers.arxiv_2610_22880.genTrlsObj`: generalized fractional-plus-quadratic objective `(P)`.
 - `Papers.arxiv_2610_22880.format1Obj`, `Papers.arxiv_2610_22880.format3Obj`,
   `Papers.arxiv_2610_22880.format2Obj`: the three canonical simultaneous-congruence reduced
-  objectives (`\eqref{dang1}`, `\eqref{dang3}`, `\eqref{dang2}`).
+  objectives (Eq. (20), Eq. (21), Eq. (22)).
 - `Papers.arxiv_2610_22880.format2ZeroSlice`, `Papers.arxiv_2610_22880.hbarMat`,
   `Papers.arxiv_2610_22880.mbarMat`, `Papers.arxiv_2610_22880.hhatMat`,
   `Papers.arxiv_2610_22880.mhatMat`: zero-slice fractional quotient and bordered matrix pencils
@@ -44,15 +44,14 @@ simultaneous diagonalization via congruence* (`arXiv:2610.22880`).
 ## Source correspondence
 
 Corresponds to `13-03-26.tex`:
-- Section 1: constrained `(TRTLS)`, `\eqref{Pro}`, and general problem `(P)`.
-- Section 2: reduced problems `\eqref{dang1}`, `\eqref{dang3}`, and
-  `\eqref{dang2}`.
+- Section 1: constrained `(TRTLS)`, Eq. (2), and general problem `(P)`.
+- Section 2: reduced problems Eq. (20), Eq. (21), and Eq. (22).
 - Section 3: bordered pencils $(\bar{H}, \bar{M})$ and $(\hat{H}, \hat{M})$.
 
 ## Formalization Notes
 
 None in this module; see `README.md#formalization-notes` for Section 3 notes on
-`\label{B2}` and `\label{main}`.
+Lemma 4 (`13-03-26.tex:585`) and Theorem 4 (`13-03-26.tex:619`).
 -/
 
 public section
@@ -120,7 +119,7 @@ theorem genTrlsObj_def {n : Type*} [Fintype n] (W B : Matrix n n ℝ) (a : n →
       (x ⬝ᵥ W *ᵥ x - 2 * (a ⬝ᵥ x) + α) / (x ⬝ᵥ x + 1) + x ⬝ᵥ B *ᵥ x := by
   unfold genTrlsObj; rfl
 
-/-- First reduced objective format `\eqref{dang1}` where `v ∈ ℝ^r` is absent from the
+/-- First reduced objective format Eq. (20) where `v ∈ ℝ^r` is absent from the
 numerator. -/
 def format1Obj {k r : ℕ} (A₁ D₁ : Matrix (Fin k) (Fin k) ℝ) (p : Fin k → ℝ) (α : ℝ)
     (M : Matrix (Fin k ⊕ Fin r) (Fin k ⊕ Fin r) ℝ) (u : Fin k → ℝ) (v : Fin r → ℝ) : ℝ :=
@@ -135,7 +134,7 @@ theorem format1Obj_def {k r : ℕ} (A₁ D₁ : Matrix (Fin k) (Fin k) ℝ) (p :
         u ⬝ᵥ D₁ *ᵥ u := by
   unfold format1Obj; rfl
 
-/-- Second reduced objective format `\eqref{dang3}` with three coordinate blocks
+/-- Second reduced objective format Eq. (21) with three coordinate blocks
 `u ∈ ℝ^k`, `v ∈ ℝ^s`, and `ω ∈ ℝ^r` (`r = n - k - s > 0`). -/
 def format3Obj {k s r : ℕ} (A₁ D₁ : Matrix (Fin k) (Fin k) ℝ) (W₃ : Matrix (Fin s) (Fin s) ℝ)
     (p : Fin k → ℝ) (q : Fin s → ℝ) (α : ℝ)
@@ -156,7 +155,7 @@ theorem format3Obj_def {k s r : ℕ} (A₁ D₁ : Matrix (Fin k) (Fin k) ℝ)
         u ⬝ᵥ D₁ *ᵥ u := by
   unfold format3Obj; rfl
 
-/-- Third reduced objective format `\eqref{dang2}` with two blocks `u ∈ ℝ^k` and `v ∈ ℝ^s`
+/-- Third reduced objective format Eq. (22) with two blocks `u ∈ ℝ^k` and `v ∈ ℝ^s`
 (`s = n - k > 0`). -/
 def format2Obj {k s : ℕ} (A₁ D₁ : Matrix (Fin k) (Fin k) ℝ) (W₃ : Matrix (Fin s) (Fin s) ℝ)
     (p : Fin k → ℝ) (q : Fin s → ℝ) (α : ℝ)
@@ -175,7 +174,7 @@ theorem format2Obj_def {k s : ℕ} (A₁ D₁ : Matrix (Fin k) (Fin k) ℝ) (W�
         u ⬝ᵥ D₁ *ᵥ u := by
   unfold format2Obj; rfl
 
-/-- Zero-`u` fractional slice `(vᵀ W₃ v - 2 qᵀ v + α) / (vᵀ M₃ v + 1)` of `\eqref{dang2}`. -/
+/-- Zero-`u` fractional slice `(vᵀ W₃ v - 2 qᵀ v + α) / (vᵀ M₃ v + 1)` of Eq. (22). -/
 def format2ZeroSlice {s : ℕ} (W₃ : Matrix (Fin s) (Fin s) ℝ) (q : Fin s → ℝ) (α : ℝ)
     (M₃ : Matrix (Fin s) (Fin s) ℝ) (v : Fin s → ℝ) : ℝ :=
   (v ⬝ᵥ W₃ *ᵥ v - 2 * (q ⬝ᵥ v) + α) / (v ⬝ᵥ M₃ *ᵥ v + 1)

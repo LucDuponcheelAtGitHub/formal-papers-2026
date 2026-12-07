@@ -21,17 +21,17 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 /-!
 # Origin Radial Behavior and Laplace Scaling
 
-This module formalizes Section 4.1 (`\label{thm:asymp}`, Remark 4.2, and Example 4.3) of Jules
+This module formalizes Section 4.1 (Theorem 4.1, Remark 4.2, and Example 4.3) of Jules
 Flin, *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections*
-(`arXiv:2604.27951`):
+(`arXiv:2604.27951v2`):
 
 1. **Laplace transform scaling**:
    * Two-sided power-law bounds $C_1 \lambda^{\alpha - 1} \le \|\phi_\pm(\lambda x)\| \le
      C_2 \lambda^{\alpha - 1}$ as $\lambda \to +\infty$ for $\mp\mathrm{Re}(x) > 0$,
-     derived from Theorem `thm:laplace` (a).
+     derived from Theorem 3.6 (a).
    * Bivariate scaling $\|\phi(\lambda it, \lambda y)\| \le C \lambda^{\alpha - 2}$ along rays
      $t \ne 0, y < -|t|$, derived from the kernel functional equation and
-     Theorem `thm:laplace` (b).
+     Theorem 3.6 (b).
 2. **ADN system and polar oblique-Laplace profile**:
    * Polar-coordinate identities reducing $\Delta(c(\theta) r^{-\alpha}) = 0$ and
      $(\partial_v - r_\pm \partial_u)(c(\theta) r^{-\alpha}) = 0$ on $\pm u > 0$ to the angular
@@ -41,10 +41,10 @@ Flin, *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sid
      $c(\theta) \propto \sin(\delta_+ - \alpha\theta)$ on $[0, \pi]$, integrability of
      $r^{-\alpha}$ near $0$, equivalence with Varadhan--Williams' driftless angular profile
      $\cos(\alpha\theta - \theta_1)$, and verification on the explicit symmetric density
-     (`Proposition prop:ex`).
+     (Proposition 3.7).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,7 +64,7 @@ private lemma norm_cpow_ofReal_of_ne_zero {z : ℂ} (hz : z ≠ 0) (r : ℝ) :
     Real.rpow_def_of_pos (norm_pos_iff.mpr hz)]
 
 /-- Scaling behavior of $\phi_+(\lambda x)$ as $\lambda \to +\infty$ for fixed $\mathrm{Re}(x)
-< 0$ (`\label{eq:phi_asymp_inf}`, lines 515--525): there exist constants $0 < C_1 \le C_2$ such
+< 0$ (`main.tex`, lines 521--523): there exist constants $0 < C_1 \le C_2$ such
 that $C_1 \lambda^{\alpha - 1} \le \|\phi_+(\lambda x)\| \le C_2 \lambda^{\alpha - 1}$ for all
 sufficiently large $\lambda$. -/
 theorem laplace_pos_asymptotic_scaling {rPos rNeg mu1 mu2 : ℝ}
@@ -85,7 +85,7 @@ theorem laplace_pos_asymptotic_scaling {rPos rNeg mu1 mu2 : ℝ}
   obtain ⟨_, halpha_lt⟩ := hrec.vwAlpha_mem_Ioo
   have h1malpha : 0 < 1 - vwAlpha rPos rNeg := sub_pos.mpr halpha_lt
   have hc_ne : c ≠ 0 := by
-    rw [hc_val]
+    rw [hc_val, canonicalBvpSolutionPos_def]
     refine div_ne_zero (mul_ne_zero ?_ ?_) (Complex.exp_ne_zero _)
     · exact Complex.cpow_ne_zero_iff.mpr (Or.inl Complex.I_ne_zero)
     · have hmass : 0 < (mu1 - mu2 * rNeg) / (rNeg - rPos) :=
@@ -190,7 +190,7 @@ theorem laplace_pos_asymptotic_scaling {rPos rNeg mu1 mu2 : ℝ}
             lam ^ (vwAlpha rPos rNeg - 1) := by ring
 
 /-- Symmetric scaling behavior of $\phi_-(\lambda x)$ as $\lambda \to +\infty$ for fixed
-$\mathrm{Re}(x) > 0$ (`\label{eq:phi_asymp_inf}`, line 524). -/
+$\mathrm{Re}(x) > 0$ (`main.tex`, line 524). -/
 theorem laplace_neg_asymptotic_scaling {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2)
     {πMeasure : Measure (ℝ × ℝ)} [IsProbabilityMeasure πMeasure]
@@ -209,7 +209,7 @@ theorem laplace_neg_asymptotic_scaling {rPos rNeg mu1 mu2 : ℝ}
   obtain ⟨_, halpha_lt⟩ := hrec.vwAlpha_mem_Ioo
   have h1malpha : 0 < 1 - vwAlpha rPos rNeg := sub_pos.mpr halpha_lt
   have hc_ne : c ≠ 0 := by
-    rw [hc_val]
+    rw [hc_val, canonicalBvpSolutionPos_def]
     refine div_ne_zero (mul_ne_zero ?_ ?_) (Complex.exp_ne_zero _)
     · exact Complex.cpow_ne_zero_iff.mpr (Or.inl Complex.I_ne_zero)
     · have hmass : 0 < (mu1 - mu2 * rNeg) / (rNeg - rPos) :=
@@ -326,7 +326,7 @@ theorem laplace_neg_asymptotic_scaling {rPos rNeg mu1 mu2 : ℝ}
 
 /-- Scaling behavior $\phi(\lambda it, \lambda y) = O(\lambda^{\alpha - 2})$ as $\lambda \to
 +\infty$ along rays $t \ne 0$, $y < -|t|$ (`main.tex`, line 527), deduced from the kernel
-functional equation and Theorem `thm:laplace` (b). -/
+functional equation and Theorem 3.6 (b). -/
 theorem bivariate_laplace_asymptotic_scaling {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2)
     {πMeasure : Measure (ℝ × ℝ)} [IsProbabilityMeasure πMeasure]
@@ -602,42 +602,49 @@ theorem bivariate_laplace_asymptotic_scaling {rPos rNeg mu1 mu2 : ℝ}
 
 end OriginLaplaceScaling
 
-/-! ### 2. ADN Elliptic System and Polar Oblique-Laplace Profile (Theorem `thm:asymp`) -/
+/-! ### 2. ADN Elliptic System and Polar Oblique-Laplace Profile (Theorem 4.1) -/
 
 section PolarObliqueLaplace
 
 /-- Agmon--Douglis--Nirenberg (ADN) elliptic boundary value system satisfied by the stationary
-density $\pi(u, v)$ (`\label{rem:ADN}`, lines 167--172):
+density $\pi(u, v)$ (Remark 2.2, lines 167--172): $\pi$ is $C^2$ on
+$\mathbb{H}_+ \setminus \{(0, 0)\}$ and satisfies
 $$\mathcal{L}^* \pi = \frac{1}{2}\Delta \pi - \mu \cdot \nabla \pi = 0 \quad \text{on }
 \overset{\circ}{\mathbb{H}}_+, \qquad
-\left(\frac{\partial}{\partial v} - r_\pm \frac{\partial}{\partial u} - 2\mu_2\right)
-\pi(u, 0) = 0 \quad \text{for } \pm u > 0.$$ -/
-def SatisfiesAdnEllipticSystem (rPos rNeg mu1 mu2 : ℝ) (πFn : ℝ × ℝ → ℝ) : Prop :=
+\left(\frac{\partial^+}{\partial v} - r_\pm \frac{\partial}{\partial u} - 2\mu_2\right)
+\pi(u, 0) = 0 \quad \text{for } \pm u > 0,$$
+where $\frac{\partial^+}{\partial v}$ denotes the inward normal derivative from $\{v \ge 0\}$. -/
+@[expose] def SatisfiesAdnEllipticSystem (rPos rNeg mu1 mu2 : ℝ) (πFn : ℝ × ℝ → ℝ) : Prop :=
+  ContDiffOn ℝ 2 πFn (upperHalfPlane2D \ {(0, 0)}) ∧
   (∀ u v : ℝ, 0 < v →
     (1 / 2 : ℝ) * (deriv (fun s : ℝ ↦ deriv (fun r : ℝ ↦ πFn (r, v)) s) u +
       deriv (fun s : ℝ ↦ deriv (fun r : ℝ ↦ πFn (u, r)) s) v) -
     (mu1 * deriv (fun r : ℝ ↦ πFn (r, v)) u + mu2 * deriv (fun r : ℝ ↦ πFn (u, r)) v) = 0) ∧
   (∀ u : ℝ, 0 < u →
-    deriv (fun r : ℝ ↦ πFn (u, r)) 0 - rPos * deriv (fun r : ℝ ↦ πFn (r, 0)) u -
-      2 * mu2 * πFn (u, 0) = 0) ∧
+    derivWithin (fun r : ℝ ↦ πFn (u, r)) (Ici 0) 0 -
+      rPos * deriv (fun r : ℝ ↦ πFn (r, 0)) u - 2 * mu2 * πFn (u, 0) = 0) ∧
   (∀ u : ℝ, u < 0 →
-    deriv (fun r : ℝ ↦ πFn (u, r)) 0 - rNeg * deriv (fun r : ℝ ↦ πFn (r, 0)) u -
-      2 * mu2 * πFn (u, 0) = 0)
+    derivWithin (fun r : ℝ ↦ πFn (u, r)) (Ici 0) 0 -
+      rNeg * deriv (fun r : ℝ ↦ πFn (r, 0)) u - 2 * mu2 * πFn (u, 0) = 0)
 
 /-- Leading-order homogeneous oblique-Laplace boundary value system satisfied by the principal
 radial asymptote $\pi_0(r\cos\theta, r\sin\theta) = c(\theta) r^{-\alpha}$ near the origin
-(`\label{eq:EBVP_system_alt}`, lines 531--536):
+(`main.tex`, lines 531--536): $\pi_0$ is $C^2$ on $\mathbb{H}_+ \setminus \{(0, 0)\}$ and satisfies
 $$\Delta \pi_0 = 0 \quad \text{on } \overset{\circ}{\mathbb{H}}_+, \qquad
-\left(\frac{\partial}{\partial v} - r_\pm \frac{\partial}{\partial u}\right)\pi_0(u, 0) = 0
-\quad \text{for } \pm u > 0.$$ -/
-def SatisfiesLeadingObliqueLaplaceSystem (rPos rNeg : ℝ) (π₀ : ℝ × ℝ → ℝ) : Prop :=
+\left(\frac{\partial^+}{\partial v} - r_\pm \frac{\partial}{\partial u}\right)\pi_0(u, 0) = 0
+\quad \text{for } \pm u > 0,$$
+where $\frac{\partial^+}{\partial v}$ denotes the inward normal derivative from $\{v \ge 0\}$. -/
+@[expose] def SatisfiesLeadingObliqueLaplaceSystem (rPos rNeg : ℝ) (π₀ : ℝ × ℝ → ℝ) : Prop :=
+  ContDiffOn ℝ 2 π₀ (upperHalfPlane2D \ {(0, 0)}) ∧
   (∀ u v : ℝ, 0 < v →
     deriv (fun s : ℝ ↦ deriv (fun r : ℝ ↦ π₀ (r, v)) s) u +
     deriv (fun s : ℝ ↦ deriv (fun r : ℝ ↦ π₀ (u, r)) s) v = 0) ∧
   (∀ u : ℝ, 0 < u →
-    deriv (fun r : ℝ ↦ π₀ (u, r)) 0 - rPos * deriv (fun r : ℝ ↦ π₀ (r, 0)) u = 0) ∧
+    derivWithin (fun r : ℝ ↦ π₀ (u, r)) (Ici 0) 0 -
+      rPos * deriv (fun r : ℝ ↦ π₀ (r, 0)) u = 0) ∧
   (∀ u : ℝ, u < 0 →
-    deriv (fun r : ℝ ↦ π₀ (u, r)) 0 - rNeg * deriv (fun r : ℝ ↦ π₀ (r, 0)) u = 0)
+    derivWithin (fun r : ℝ ↦ π₀ (u, r)) (Ici 0) 0 -
+      rNeg * deriv (fun r : ℝ ↦ π₀ (r, 0)) u = 0)
 
 /-- Polar Laplacian identity (`main.tex`, line 538): for any twice-differentiable angular function
 $c : \mathbb{R} \to \mathbb{R}$ and $r > 0$,
@@ -745,7 +752,7 @@ private lemma eq_of_deriv_eq_zero {f : ℝ → ℝ} (hf : ∀ x : ℝ, Different
     · linarith
 
 /-- Characterization of the leading angular profile
-$c(\theta) \propto \sin(\delta_+ - \alpha\theta)$ in Theorem `thm:asymp` (`main.tex`,
+$c(\theta) \propto \sin(\delta_+ - \alpha\theta)$ in Theorem 4.1 (`main.tex`,
 lines 538--543):
 1. **(Uniqueness)** Any $C^2$ solution $c : \mathbb{R} \to \mathbb{R}$ of
    $c''(\theta) + \alpha^2 c(\theta) = 0$ satisfying the right oblique condition
@@ -961,7 +968,7 @@ theorem origin_angular_profile_characterization {rPos rNeg : ℝ} (hlt : rPos < 
   · obtain ⟨_, hd2, hbc0, hbcPi, hpos⟩ := hmodel_props C
     exact ⟨hd2, hbc0, hbcPi, hpos⟩
 
-/-- Remark after Theorem `thm:asymp` (`main.tex`, lines 511--512):
+/-- Remark 4.2 after Theorem 4.1 (`main.tex`, lines 511--512):
 1. Since $\alpha \in (0, 1)$, the radial singularity $r^{-\alpha}$ is integrable at the origin:
    $\int_0^1 r^{-\alpha}\,dr = \frac{1}{1 - \alpha}$.
 2. Setting Varadhan--Williams' angle $\theta_1 := \delta_+ - \frac{\pi}{2}$ recovers the driftless
@@ -982,7 +989,7 @@ theorem origin_radial_integrable_and_williams_angle {rPos rNeg : ℝ} (hlt : rPo
         Real.pi / 2 - (α * θ - (deltaPos rPos - Real.pi / 2)) by ring,
       Real.sin_pi_div_two_sub]
 
-/-- Example after Theorem `thm:asymp` (`main.tex`, lines 546--548): in the symmetric case
+/-- Example 4.3 after Theorem 4.1 (`main.tex`, lines 546--548): in the symmetric case
 $(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$ ($\alpha = \frac{1}{2}$, $\delta_+ = \frac{3\pi}{4}$),
 the ratio
 $\pi(r\cos\theta, r\sin\theta) / \bigl(\sin(\delta_+ - \alpha\theta)\sqrt{2/(\pi r)}\bigr)$

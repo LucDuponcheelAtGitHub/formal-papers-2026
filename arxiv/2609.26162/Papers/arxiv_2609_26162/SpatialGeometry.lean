@@ -52,11 +52,8 @@ Spatial probability, planar grid tilings, and edge-cost tail/moment bounds on $[
 
 ## Source correspondence
 
-`mst_cmb_pap16.tex` (`arXiv:2609.26162`), Sections 2, 6, 7, 10, 11:
-`\label{f_eq}`, `\label{cst_def_mast_spat}`, `\label{cst_def_mst_spat}`, `\label{s_n_est}`,
-`\label{ec_dst_est}`, `\label{ec_dst_est_2}`, `\label{fct_scale}`, `\label{dim_dim}`,
-`\label{aazhi}`, `\label{dom_cond}`, `\label{timmf_2}`, `\label{mc_sims_ax}`,
-`\label{sandwich_cond}`, `\label{tell_tale}`.
+- `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`), Sections 2, 6, 7, 10, 11: unit-square density bounds,
+  Euclidean grid tilings, and spatial MAST/MST cost-factor tail and CDF domination estimates.
 
 ## Formalization notes
 
@@ -79,7 +76,7 @@ def unitSquare : Set (EuclideanSpace ℝ (Fin 2)) :=
 theorem unitSquare_def :
     unitSquare = {x : EuclideanSpace ℝ (Fin 2) | x 0 ∈ Set.Icc 0 1 ∧ x 1 ∈ Set.Icc 0 1} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_unitSquare_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ unitSquare ↔ x 0 ∈ Set.Icc 0 1 ∧ x 1 ∈ Set.Icc 0 1 := by rfl
 
@@ -121,7 +118,7 @@ def HasBoundedUnitSquareDensity (μ : Measure (EuclideanSpace ℝ (Fin 2)))
   0 < ε₁ ∧ ε₁ ≤ ε₂ ∧ Measurable f ∧ (∀ x ∈ unitSquare, ε₁ ≤ f x ∧ f x ≤ ε₂) ∧
     μ = (volume.restrict unitSquare).withDensity (fun x ↦ ENNReal.ofReal (f x))
 
-@[simp, grind =]
+@[grind =]
 theorem hasBoundedUnitSquareDensity_iff (μ : Measure (EuclideanSpace ℝ (Fin 2)))
     (f : EuclideanSpace ℝ (Fin 2) → ℝ) (ε₁ ε₂ : ℝ) :
     HasBoundedUnitSquareDensity μ f ε₁ ε₂ ↔

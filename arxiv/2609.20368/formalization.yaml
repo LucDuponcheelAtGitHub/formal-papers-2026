@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2609.20368"
     source_category: "arxiv"
     arxiv: "2609.20368"
+    arxiv_version: "v1"
     venue: "arXiv math.OC"
 
 related_formalizations:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,23 +23,23 @@ import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
 /-!
 # Cost of the Response Tilt: Exact Decomposition and Chi-Squared Divergence
 
-This module formalizes Section 3.1–3.2 (`\label{sec-tilt-setup}`–`\label{sec-decomposition}`)
+This module formalizes Sections 3.1–3.2
 of Michael Bücker's "The price of a weak shadow variable: inference under nonignorable missingness
-as relevance vanishes" (`arXiv:2610.14695v1`):
+as relevance vanishes" (`arXiv:2610.14695v3`):
 
-- **Overlap and moments** (`\label{def-overlap}`, `\label{def-mgf}`): `propensityOverlap`,
+- **Overlap and moments** (Condition 3.1, Condition 3.2): `propensityOverlap`,
   `propensityMoments`, interior response rates `0 < E[π₀] < 1`, `popESS`, `piZeroWeightedLaw`.
-- **Intercept** (`\label{lem-intercept}`): `intercept_eq_iff`, `intercept_eq_iff_response`,
+- **Intercept** (Lemma 3.1): `intercept_eq_iff`, `intercept_eq_iff_response`,
   `intercept_eq_iff_of_condExp`.
-- **Second-moment decomposition** (`\label{thm-decomposition}`, `\label{eq-decomposition}`):
+- **Second-moment decomposition** (Theorem 3.1, eq. (7)):
   `integral_div_sq_propensity_eq`, `integral_div_sq_propensity_eq_of_condExp`.
-- **Chi-squared divergence** (`\label{eq-chisq}`): `tiltFunctional_eq_one_add_chiSqDiv`,
+- **Chi-squared divergence** (eq. (8)): `tiltFunctional_eq_one_add_chiSqDiv`,
   `inv_responseRate_le_tiltFunctional`, `tiltFunctional_eq_inv_responseRate_iff`.
 
-Effective sample size results appear in `Papers.«arxiv-2610.14695».EffectiveSampleSize`.
+Effective sample size results appear in `Papers.arxiv_2610_14695.EffectiveSampleSize`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14695
 
@@ -50,8 +50,9 @@ open scoped ENNReal NNReal Topology ProbabilityTheory
 
 section SetupAndLaw
 
-/-- Overlap condition (`\label{def-overlap}`): $0 < \pi_0(\omega) < 1$ almost surely under `P`. -/
-def propensityOverlap {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (π₀ : Ω → ℝ) : Prop :=
+/-- Overlap condition (Condition 3.1): $0 < \pi_0(\omega) < 1$ almost surely under `P`. -/
+@[expose] def propensityOverlap {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (π₀ : Ω → ℝ) : Prop :=
   ∀ᵐ ω ∂P, 0 < π₀ ω ∧ π₀ ω < 1
 
 /-- Definitional expansion of `propensityOverlap`. -/
@@ -63,9 +64,10 @@ theorem propensityOverlap_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 theorem propensityOverlap_iff {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (π₀ : Ω → ℝ) :
     propensityOverlap P π₀ ↔ ∀ᵐ ω ∂P, 0 < π₀ ω ∧ π₀ ω < 1 := Iff.rfl
 
-/-- Moment condition (`\label{def-mgf}`): $\pi_0 e^{-w}$ and $\pi_0 e^{-2w}$ are
+/-- Moment condition (Condition 3.2): $\pi_0 e^{-w}$ and $\pi_0 e^{-2w}$ are
 `P`-integrable. -/
-def propensityMoments {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (π₀ w : Ω → ℝ) : Prop :=
+@[expose] def propensityMoments {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (π₀ w : Ω → ℝ) : Prop :=
   Integrable (fun ω ↦ π₀ ω * exp (-w ω)) P ∧
     Integrable (fun ω ↦ π₀ ω * exp (-2 * w ω)) P
 
@@ -83,8 +85,8 @@ theorem propensityMoments_iff {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
         Integrable (fun ω ↦ π₀ ω * exp (-2 * w ω)) P := Iff.rfl
 
 /-- Tilt functional $\Lambda(\gamma) = E(\pi_0 e^{-2w}) / \{E(\pi_0 e^{-w})\}^2$
-(`\label{eq-decomposition}`). -/
-noncomputable def tiltFunctional {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+(eq. (7)). -/
+@[expose] noncomputable def tiltFunctional {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (π₀ w : Ω → ℝ) : ℝ :=
   (∫ ω, π₀ ω * exp (-2 * w ω) ∂P) / (∫ ω, π₀ ω * exp (-w ω) ∂P) ^ 2
 
@@ -99,9 +101,9 @@ theorem tiltFunctional_apply {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) 
     tiltFunctional P π₀ w =
       (∫ ω, π₀ ω * exp (-2 * w ω) ∂P) / (∫ ω, π₀ ω * exp (-w ω) ∂P) ^ 2 := rfl
 
-/-- Population effective sample size (`\label{eq-ess}`):
+/-- Population effective sample size (eq. (9)):
 $\mathrm{ESS}(\gamma) = n / \{E(\pi_0) + 2(1 - E(\pi_0)) + (1 - E(\pi_0))^2 \Lambda(\gamma)\}$. -/
-noncomputable def popESS (n : ℕ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] noncomputable def popESS (n : ℕ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (π₀ w : Ω → ℝ) : ℝ :=
   (n : ℝ) / (∫ ω, π₀ ω ∂P + 2 * (1 - ∫ ω, π₀ ω ∂P) +
     (1 - ∫ ω, π₀ ω ∂P) ^ 2 * tiltFunctional P π₀ w)
@@ -119,7 +121,7 @@ theorem popESS_apply (n : ℕ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω
         (1 - ∫ ω, π₀ ω ∂P) ^ 2 * tiltFunctional P π₀ w) := rfl
 
 /-- The $\pi_0$-weighted probability measure $Q$ with density $dQ/dP = \pi_0 / E(\pi_0)$. -/
-noncomputable def piZeroWeightedLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] noncomputable def piZeroWeightedLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (π₀ : Ω → ℝ) : Measure Ω :=
   P.withDensity (fun ω ↦ ENNReal.ofReal (π₀ ω / ∫ ω', π₀ ω' ∂P))
 
@@ -475,7 +477,7 @@ theorem integral_div_expit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     integral_add (integrable_of_propensityOverlap hπ_meas hπ_ov) (hmom.1.const_mul _),
     integral_const_mul]
 
-/-- **Closed form for the intercept** (`\label{lem-intercept}`): under `propensityOverlap` and
+/-- **Closed form for the intercept** (Lemma 3.1): under `propensityOverlap` and
 `propensityMoments`, `E[π₀ / expit (γ₀ + w)] = 1` iff
 `γ₀ = log E[π₀ e^{-w}] - log(1 - E[π₀])`. -/
 theorem intercept_eq_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -496,7 +498,7 @@ theorem intercept_eq_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     rw [hγ₀, neg_sub, Real.exp_sub, Real.exp_log hq_pos, Real.exp_log hA_pos,
       div_mul_cancel₀ _ hA_pos.ne']; ring
 
-/-- **Closed form for the intercept in response-indicator form** (`\label{lem-intercept}`): given
+/-- **Closed form for the intercept in response-indicator form** (Lemma 3.1): given
 `{0, 1}`-valued `R` matching `π₀` on `1` and `1 / expit (γ₀ + w)`,
 `E[R / expit (γ₀ + w)] = 1 ↔ γ₀ = log E[π₀ e^{-w}] - log P(R = 0)`. -/
 theorem intercept_eq_iff_response {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -528,7 +530,7 @@ private lemma div_of_condExp_eq {Ω : Type*} {m m₀ : MeasurableSpace Ω} (hm :
     (Filter.Eventually.of_forall fun ω ↦ (inv_pos.mpr (hf_pos ω)).le) hf_meas
     (by simpa only [div_eq_mul_inv] using hπf_int)
 
-/-- Conditional-expectation form of `intercept_eq_iff_response` (`\label{lem-intercept}`):
+/-- Conditional-expectation form of `intercept_eq_iff_response` (Lemma 3.1):
 deriving `E[R / expit (γ₀ + w)] = E[π₀ / expit (γ₀ + w)]` from `P[R | m] =ᵐ[P] π₀` and
 `AEStronglyMeasurable[m] w P`. -/
 theorem intercept_eq_iff_of_condExp {Ω : Type*} {m m₀ : MeasurableSpace Ω} (hm : m ≤ m₀)
@@ -559,7 +561,7 @@ theorem integrable_div_sq_expit {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     (hmom.1.const_mul _)).add (hmom.2.const_mul _)
 
 /-- Pure-propensity form of the exact second-moment decomposition
-(`\label{thm-decomposition}`, `\label{eq-decomposition}`). -/
+(Theorem 3.1, eq. (7)). -/
 theorem integral_piZero_div_sq_propensity_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {π₀ w : Ω → ℝ} (hπ_meas : AEStronglyMeasurable π₀ P)
     (hπ_ov : propensityOverlap P π₀) (hmom : propensityMoments P π₀ w) {γ₀ : ℝ}
@@ -582,7 +584,7 @@ theorem integral_piZero_div_sq_propensity_eq {Ω : Type*} [MeasurableSpace Ω] {
   rw [he1, he2, tiltFunctional_apply]; field_simp [hA_pos.ne']
 
 /-- **Exact decomposition of the inverse-weight second moment**
-(`\label{thm-decomposition}`, `\label{eq-decomposition}`). -/
+(Theorem 3.1, eq. (7)). -/
 theorem integral_div_sq_propensity_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {R π₀ w : Ω → ℝ} (hπ_meas : AEStronglyMeasurable π₀ P)
     (hπ_ov : propensityOverlap P π₀) (hmom : propensityMoments P π₀ w) {γ₀ : ℝ}
@@ -595,7 +597,7 @@ theorem integral_div_sq_propensity_eq {Ω : Type*} [MeasurableSpace Ω] {P : Mea
   h_eq.trans (integral_piZero_div_sq_propensity_eq hπ_meas hπ_ov hmom hγ₀)
 
 /-- Conditional-expectation form of `integral_div_sq_propensity_eq`
-(`\label{thm-decomposition}`, `\label{eq-decomposition}`), deriving `P`-integrability and equality
+(Theorem 3.1, eq. (7)), deriving `P`-integrability and equality
 of `E[R / π_γ²]` and `E[π₀ / π_γ²]` from `P[R | m] =ᵐ[P] π₀` and `AEStronglyMeasurable[m] w P`. -/
 theorem integral_div_sq_propensity_eq_of_condExp {Ω : Type*} {m m₀ : MeasurableSpace Ω}
     (hm : m ≤ m₀) {P : Measure[m₀] Ω} [IsProbabilityMeasure P] {R π₀ w : Ω → ℝ}
@@ -675,7 +677,7 @@ theorem chiSqDiv_tilted_piZeroWeightedLaw_ne_top {Ω : Type*} [MeasurableSpace �
     ← ofReal_integral_eq_lintegral_ofReal hsq_int (ae_of_all _ fun _ ↦ sq_nonneg _)]
   exact ENNReal.ofReal_ne_top
 
-/-- **Chi-squared divergence identity** (`\label{eq-chisq}`): for `Q = piZeroWeightedLaw P π₀`,
+/-- **Chi-squared divergence identity** (eq. (8)): for `Q = piZeroWeightedLaw P π₀`,
 `tiltFunctional P π₀ w = (1 + (chiSqDiv (Q.tilted (-w)) Q).toReal) / ∫ ω, π₀ ω ∂P`. -/
 theorem tiltFunctional_eq_one_add_chiSqDiv {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {π₀ w : Ω → ℝ} (hπ_meas : AEStronglyMeasurable π₀ P)
@@ -701,7 +703,7 @@ theorem tiltFunctional_eq_one_add_chiSqDiv {Ω : Type*} [MeasurableSpace Ω] {P 
   rw [tiltFunctional_apply, add_comm 1 _, ← hmoment]
   dsimp [Z]; field_simp [(integral_mul_exp_neg_pos hπ_ov hmom).ne', hp_pos.ne']
 
-/-- Lower bound `1 / E[π₀] ≤ Λ(γ)` (`\label{eq-chisq}`). -/
+/-- Lower bound `1 / E[π₀] ≤ Λ(γ)` (eq. (8)). -/
 theorem inv_responseRate_le_tiltFunctional {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {π₀ w : Ω → ℝ} (hπ_meas : AEStronglyMeasurable π₀ P)
     (hπ_ov : propensityOverlap P π₀) (hmom : propensityMoments P π₀ w) :
@@ -711,7 +713,7 @@ theorem inv_responseRate_le_tiltFunctional {Ω : Type*} [MeasurableSpace Ω] {P 
   exact div_le_div_of_nonneg_right (le_add_of_nonneg_right ENNReal.toReal_nonneg) hp_pos.le
 
 /-- Equality `Λ(γ) = 1 / E[π₀]` holds if and only if `w` is `P`-a.s. constant
-(`\label{eq-chisq}`). -/
+(eq. (8)). -/
 theorem tiltFunctional_eq_inv_responseRate_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {π₀ w : Ω → ℝ} (hπ_meas : AEStronglyMeasurable π₀ P)
     (hπ_ov : propensityOverlap P π₀) (hmom : propensityMoments P π₀ w) :

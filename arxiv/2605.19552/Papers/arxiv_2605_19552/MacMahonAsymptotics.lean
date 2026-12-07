@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergei Alexandrov, Albrecht Klemm, Boris
    Pioline, "Large Order Enumerative Geometry, Black Holes and Black Rings", arXiv:2605.19552
-   (v1), https://arxiv.org/abs/2605.19552, DOI: https://doi.org/10.21468/SciPostPhys.21.5.118.
+   (v3), https://arxiv.org/abs/2605.19552, DOI: https://doi.org/10.21468/SciPostPhys.21.5.118.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Cauchy Integral, Unconditional Growth, and Saddle-Point Asymptotics of MacMahon Powers
 
 Formalizes the second half of Appendix D (`\label{ap-McMahon}`, `DTgrowthpap_v1.tex:3708–3768`) of
-`arXiv:2605.19552v1` (*Large Order Enumerative Geometry, Black Holes and Black Rings*):
+`arXiv:2605.19552v3` (*Large Order Enumerative Geometry, Black Holes and Black Rings*):
 
 1. **Cauchy Fourier Coefficient Integral (`\eqref{3711}`)**:
    - `macMahonCircleSeries`, `macMahonCircleSeries_ofReal`,
@@ -48,7 +48,7 @@ Formalizes the second half of Appendix D (`\label{ap-McMahon}`, `DTgrowthpap_v1.
 
 ## Source correspondence
 
-- `DTgrowthpap_v1.tex` (`arXiv:2605.19552v1`), Appendix D: `\eqref{3711}`–`\eqref{assMcMneg}`.
+- `DTgrowthpap_v1.tex` (`arXiv:2605.19552v3`), Appendix D: `\eqref{3711}`–`\eqref{assMcMneg}`.
 -/
 
 public section

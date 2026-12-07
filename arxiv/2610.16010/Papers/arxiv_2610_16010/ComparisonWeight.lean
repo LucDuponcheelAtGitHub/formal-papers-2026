@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,21 +17,20 @@ import TauCeti.NumberTheory.ArithmeticDirichletSeries.EulerProduct.Logarithm.Ded
 /-!
 # Comparison Weight and Shifted Stechkin Identities
 
-Formalizes §3.0–§3.4 and the combined comparison-weight identity (`\label{Identity:5}`) of §4 in
+Formalizes §3.0–§3.4 and the combined comparison-weight identity (eq. (31)) of §4 in
 Trudgian and Zuniga-Alterman (`arXiv:2610.16010v2`) under standard Lean axioms.
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`).
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`).
 
-* §3.0–§3.1 (`\label{delta_K}`, `\label{F1:def}`, Lemma 3.1 `\label{Identity:1}`): `deltaK`,
+* §3.0–§3.1 (eqs. (14)–(15), Lemma 3.1): `deltaK`,
   `tildeF1`, `calF1`, `identity_one`.
-* §3.2 (`\label{Hadamard2}`, `\label{F2:def}`, `\label{Identity:2:2}`, Lemma 3.2
-  `\label{Identity:2}`): `paperXi_ofReal_eq`, `tildeF2`, `calF2`, `identity_two_unshifted`,
-  `identity_two`.
-* §3.3 (`\label{eq:F3def}`, Lemma 3.3 `\label{Identity:3}`): `tildeF3`, `calF3`, `identity_three`.
-* §3.4 (`\label{IDD:1}`, `\label{IDD:2}`): `identity_idd_one`, `identity_idd_two`.
-* §4 (`\label{Identity:5}`): `combinedF`, `summable_upper_phiWeight`, `identity_five`.
+* §3.2 (eqs. (17)–(18), eq. (20), Lemma 3.2): `paperXi_ofReal_eq`, `tildeF2`, `calF2`,
+  `identity_two_unshifted`, `identity_two`.
+* §3.3 (eq. (21), Lemma 3.3): `tildeF3`, `calF3`, `identity_three`.
+* §3.4 (eqs. (22)–(23)): `identity_idd_one`, `identity_idd_two`.
+* §4 (eq. (31)): `combinedF`, `summable_upper_phiWeight`, `identity_five`.
 
 ## Formalization notes
 
@@ -62,7 +61,7 @@ private lemma tsum_add_mul_eq {α : Type*} {f g h : α → ℝ} (c : ℝ)
 
 section FirstIdentity
 
-/-- The discriminant scale $\delta_K = |d_K| / (2^{2 r_2} \pi^{n_K})$ (`\label{delta_K}`). -/
+/-- The discriminant scale $\delta_K = |d_K| / (2^{2 r_2} \pi^{n_K})$ (eq. (14)). -/
 def deltaK (K : Type*) [Field K] [NumberField K] : ℝ :=
   ((discr K).natAbs : ℝ) / ((2 : ℝ) ^ (2 * nrComplexPlaces K) * Real.pi ^ (finrank ℚ K))
 
@@ -106,7 +105,7 @@ theorem tildeF1_def (K : Type*) [Field K] [NumberField K] (σ : ℝ) :
         1 / σ - 1 / (σ - 1) - (logDeriv (dedekindZeta K) σ).re := by
   rfl
 
-/-- The shifted Stechkin functional $\mathcal{F}_1(\sigma_0; h, \eta)$ (`\label{F1:def}`). -/
+/-- The shifted Stechkin functional $\mathcal{F}_1(\sigma_0; h, \eta)$ (eq. (15)). -/
 def calF1 (K : Type*) [Field K] [NumberField K] (σ₀ h η : ℝ) : ℝ :=
   tildeF1 K σ₀ - η * tildeF1 K (σ₀ + h)
 
@@ -115,7 +114,7 @@ theorem calF1_def (K : Type*) [Field K] [NumberField K] (σ₀ h η : ℝ) :
     calF1 K σ₀ h η = tildeF1 K σ₀ - η * tildeF1 K (σ₀ + h) := by
   rfl
 
-/-- **Lemma 3.1 (`\label{Identity:1}`)**: shifted Landau–Stark–Stechkin identity for
+/-- **Lemma 3.1**: shifted Landau–Stark–Stechkin identity for
 $\sigma_0 > 1$ and $h \ge 0$. -/
 theorem identity_one {K : Type*} [Field K] [NumberField K] {σ₀ h η : ℝ}
     (hσ₀ : 1 < σ₀) (hh : 0 ≤ h) :
@@ -152,7 +151,7 @@ private lemma dedekindZeta_ofReal_pos_and_im {K : Type*} [Field K] [NumberField 
   exact ⟨Real.exp_pos _, rfl⟩
 
 /-- Explicit real-valued archimedean factorization of $\xi_K(\sigma) = \sigma(\sigma - 1)
-\Lambda_K(\sigma)$ for real $\sigma > 1$ (`\label{Hadamard2}`). -/
+\Lambda_K(\sigma)$ for real $\sigma > 1$ (eq. (17)). -/
 theorem paperXi_ofReal_eq {K : Type*} [Field K] [NumberField K] {σ : ℝ} (hσ : 1 < σ) :
     paperXi K (σ : ℂ) =
       ((deltaK K ^ (σ / 2) * Real.Gamma (σ / 2) ^ nrRealPlaces K *
@@ -225,7 +224,7 @@ theorem tildeF2_def (K : Type*) [Field K] [NumberField K] (σ₀ σ₁ : ℝ) :
   rfl
 
 /-- The shifted Stechkin functional $\mathcal{F}_2(\sigma_0, \sigma_1; h, \eta)$
-(`\label{F2:def}`). -/
+(eq. (18)). -/
 def calF2 (K : Type*) [Field K] [NumberField K] (σ₀ σ₁ h η : ℝ) : ℝ :=
   tildeF2 K σ₀ σ₁ - η * tildeF2 K (σ₀ + h) (σ₁ + h)
 
@@ -333,7 +332,7 @@ private lemma hadamard_pair_ofReal (σ : ℝ) (ρ : ℂ) (hρ : ρ ≠ 0) :
       Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re, Complex.conj_im] <;>
     ring
 
-/-- **Unshifted Second Identity (`\label{Identity:2:2}`)**: comparison of $\xi_K(\sigma_1)$ and
+/-- **Unshifted Second Identity (eq. (20))**: comparison of $\xi_K(\sigma_1)$ and
 $\xi_K(\sigma_0)$ for $1 < \sigma_0 < \sigma_1$. -/
 theorem identity_two_unshifted {K : Type*} [Field K] [NumberField K]
     {σ₀ σ₁ : ℝ} (hσ₀ : 1 < σ₀) (hσ₀₁ : σ₀ < σ₁) :
@@ -442,7 +441,7 @@ theorem identity_two_unshifted {K : Type*} [Field K] [NumberField K]
     exact Complex.ofReal_injective hXi_div
   rw [hre_div, Real.log_exp]
 
-/-- **Lemma 3.2 (`\label{Identity:2}`)**: shifted Stechkin deformation of the Hadamard ratio
+/-- **Lemma 3.2**: shifted Stechkin deformation of the Hadamard ratio
 identity for $1 < \sigma_0 < \sigma_1$ and $h \ge 0$. -/
 theorem identity_two {K : Type*} [Field K] [NumberField K] {σ₀ σ₁ h η : ℝ}
     (hσ₀ : 1 < σ₀) (hσ₀₁ : σ₀ < σ₁) (hh : 0 ≤ h) :
@@ -492,7 +491,7 @@ theorem tildeF3_def (K : Type*) [Field K] [NumberField K] (σ : ℝ) :
         1 / σ ^ 2 + 1 / (σ - 1) ^ 2 - (deriv (logDeriv (dedekindZeta K)) σ).re := by
   rfl
 
-/-- The shifted Stechkin functional $\mathcal{F}_3(\sigma_2; h, \eta)$ (`\label{eq:F3def}`). -/
+/-- The shifted Stechkin functional $\mathcal{F}_3(\sigma_2; h, \eta)$ (eq. (21)). -/
 def calF3 (K : Type*) [Field K] [NumberField K] (σ₂ h η : ℝ) : ℝ :=
   tildeF3 K σ₂ - η * tildeF3 K (σ₂ + h)
 
@@ -501,7 +500,7 @@ theorem calF3_def (K : Type*) [Field K] [NumberField K] (σ₂ h η : ℝ) :
     calF3 K σ₂ h η = tildeF3 K σ₂ - η * tildeF3 K (σ₂ + h) := by
   rfl
 
-/-- **Lemma 3.3 (`\label{Identity:3}`)**: differentiated shifted Landau–Stark–Stechkin identity
+/-- **Lemma 3.3**: differentiated shifted Landau–Stark–Stechkin identity
 for $\sigma_2 > 1$ and $h \ge 0$. -/
 theorem identity_three {K : Type*} [Field K] [NumberField K] {σ₂ h η : ℝ}
     (hσ₂ : 1 < σ₂) (hh : 0 ≤ h) :
@@ -610,7 +609,7 @@ private lemma abs_deriv_single_sub_le (a γ : ℝ) (hγ : 0 < γ) :
   have hnonneg : 0 ≤ 10 * a ^ 4 * γ ^ 4 + 6 * a ^ 6 * γ ^ 2 := by positivity
   linarith
 
-/-- Explicit pointwise form of `\label{IDD:1}` for $\beta \in [0, 1]$, $\gamma > 0$, $\sigma_2 > 1$,
+/-- Explicit pointwise form of eq. (22) for $\beta \in [0, 1]$, $\gamma > 0$, $\sigma_2 > 1$,
 and $h \ge 0$. -/
 theorem identity_idd_one_pointwise {σ₂ β γ h η : ℝ}
     (hσ₂ : 1 < σ₂) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hh : 0 ≤ h) (hγ : 0 < γ) :
@@ -642,7 +641,7 @@ theorem identity_idd_one_pointwise {σ₂ β γ h η : ℝ}
     _ ≤ 6 * σ₂ ^ 2 / γ ^ 4 + |η| * (6 * (σ₂ + h) ^ 2 / γ ^ 4) := add_le_add h1 h2
     _ = (6 * σ₂ ^ 2 + 6 * |η| * (σ₂ + h) ^ 2) / γ ^ 4 := by ring
 
-/-- **Equation `\label{IDD:1}`**: asymptotic decomposition of the complex-zero sum in Lemma 3.3
+/-- **Equation (22)**: asymptotic decomposition of the complex-zero sum in Lemma 3.3
 into $-2(1 - \eta) / \gamma^2 + O_{\sigma_2, h, \eta}(1 / \gamma^4)$, with both parts summable. -/
 theorem identity_idd_one {K : Type*} [Field K] [NumberField K] {σ₂ h η : ℝ}
     (hσ₂ : 1 < σ₂) (hh : 0 ≤ h) :
@@ -674,7 +673,7 @@ theorem identity_idd_one {K : Type*} [Field K] [NumberField K] {σ₂ h η : ℝ
   have hnt := mem_nontrivialZeros_iff.mp hup.1
   exact identity_idd_one_pointwise hσ₂ hnt.1.le hnt.2.1.le hh hup.2
 
-/-- **Equation `\label{IDD:2}`**: eliminating $\log \delta_K$ between Lemma 3.1 and Lemma 3.2. -/
+/-- **Equation (23)**: eliminating $\log \delta_K$ between Lemma 3.1 and Lemma 3.2. -/
 theorem identity_idd_two {K : Type*} [Field K] [NumberField K] {σ₀ σ₁ h η : ℝ}
     (hσ₀ : 1 < σ₀) (hσ₀₁ : σ₀ < σ₁) (hh : 0 ≤ h) :
     (σ₁ - σ₀) * calF1 K σ₀ h η + calF2 K σ₀ σ₁ h η =
@@ -713,7 +712,7 @@ section SymmetrisedIdentities
 $(\sigma_1 - \sigma_0) \mathcal{F}_1(\sigma_0; h, \eta) +
 \mathcal{F}_2(\sigma_0, \sigma_1; h, \eta) +
 \tfrac{1}{2} (\sigma_1 - \sigma_0)^2 \mathcal{F}_3(\sigma_2; h, \eta)$
-of `\label{Identity:5}`. -/
+of eq. (31). -/
 def combinedF (K : Type*) [Field K] [NumberField K] (σ : ℝ × ℝ × ℝ) (h η : ℝ) : ℝ :=
   (σ.2.1 - σ.1) * calF1 K σ.1 h η + calF2 K σ.1 σ.2.1 h η +
     (1 / 2) * (σ.2.1 - σ.1) ^ 2 * calF3 K σ.2.2 h η
@@ -737,7 +736,7 @@ theorem summable_upper_phiWeight {K : Type*} [Field K] [NumberField K]
     ((summable_upper_inv_sq_shifted (K := K) (η := η) h2 hh).mul_left
       ((1 / 2 : ℝ) * (σ.2.1 - σ.1) ^ 2))).congr fun _ ↦ by rw [phiWeight_eq_grouped_terms]; ring
 
-/-- **Comparison-weight identity (`\label{Identity:5}`)**:
+/-- **Comparison-weight identity (eq. (31))**:
 $\sum_{\gamma > 0} \Phi_{\boldsymbol{\sigma}}(\beta, \gamma; h, \eta) +
 \tfrac{1}{2} \sum_{\rho = \beta} \Phi_{\boldsymbol{\sigma}}(\beta, 0; h, \eta) =
 (\sigma_1 - \sigma_0) \mathcal{F}_1 + \mathcal{F}_2 +

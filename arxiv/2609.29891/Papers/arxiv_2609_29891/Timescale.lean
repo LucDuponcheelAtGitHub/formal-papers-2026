@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -51,7 +51,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal Interval
 
@@ -124,6 +124,7 @@ theorem IsMildSolution.aemeasurable_dissipation_Icc {a aDot b bDot : ℕ × ℕ 
 /-- Tail coagulation rate supremum
 $\sup_{(r,s) \in \Omega,\, r+s+1 \ge N} \max\bigl(\frac{a_{r,s}}{r+s},
 \frac{\dot{a}_{r,s}}{r+s}\bigr)$. -/
+@[expose]
 noncomputable def tailCoagSup (a aDot : ℕ × ℕ → ℝ) (N : ℕ) : ℝ :=
   sSup ((fun p : {p : ℕ × ℕ // p ∈ Omega ∧ N ≤ p.1 + p.2 + 1} ↦
     max (a p.1 / ((p.1.1 + p.1.2 : ℕ) : ℝ))

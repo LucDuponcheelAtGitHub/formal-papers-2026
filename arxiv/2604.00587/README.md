@@ -1,5 +1,7 @@
 # Hausdorff Dimension of Growth Rate Level Sets in $\theta$-expansions (`arXiv:2604.00587v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, lemmas, propositions, and theorems of Andreas Rusu and Gabriela Ileana Sebe, *"Hausdorff Dimension of Growth Rate Level Sets in $\theta$-expansions"* (`arXiv:2604.00587v1`, `Rusu_Sebe_DCDS-S_v4.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

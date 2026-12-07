@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ public import Papers.arxiv_2609_14471.CoprimeHarmonic
 public import Papers.arxiv_2609_14471.Defs
 
 /-!
-# Short-Interval Exponential Sums and Coefficient Untangling for `arXiv:2609.14471v4`
+# Short-Interval Exponential Sums and Coefficient Untangling for `arXiv:2609.14471v2`
 
 This module formalizes the exponential-sum decomposition of the short-interval main terms
 $H^{(1)}(q, a)$ and $H^{(2)}(q, a)$, their reduction to squarefree-powerful divisor factorizations
@@ -30,7 +30,7 @@ $q = q_{\mathrm{free}} q_{\mathrm{full}}$ using canonical `PaperLib.Nat.squarefr
 `PaperLib.Nat.powerfulPart`, and the Möbius-untangled representations of the coefficients
 $S^{(1)}(q_1, q_2, q_3)$ and $S^{(2)}(q_1, q_2, q_3)$ from Section 6 of Qijun Gu and Minh Quang
 Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted primes
-(`arXiv:2609.14471v4`, `conditional_paper_v4.tex`).
+(`arXiv:2609.14471v2`, `conditional_paper_v4.tex`).
 
 ## Main declarations
 
@@ -72,11 +72,8 @@ Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted pri
 
 - `conditional_paper_v4.tex`, Section 6 (lines 846–960):
   Definitions of $\mathcal{G}_1$, $\mathcal{G}_2$, $\mathcal{G}_2'$, $H^{(1)}(q, a)$,
-  $H^{(2)}(q, a)$, `\label{lem:H as a sum of exponentials}` (\eqref{eq:H1 exponential sum},
-  \eqref{eq:H2 exponential sum q odd}, \eqref{eq:H2 exponential sum q even}), $q_{\mathrm{full}}$
-  and $q_{\mathrm{free}}$ (\eqref{eq:notation for q' and q''}), and reduced sums
-  (\eqref{eq:H1 as a sum of exponentials with coeffs S},
-  \eqref{eq:H2 as a sum of exponentials with coeffs S}).
+  $H^{(2)}(q, a)$, Lemma 6.1 (equations (6.1), (6.2), (6.3)), $q_{\mathrm{full}}$
+  and $q_{\mathrm{free}}$ (equation (6.4)), and reduced sums (equations (6.5) and (6.6)).
 - `conditional_paper_v4.tex`, Section 6 (lines 1073–1115):
   Proposition 6.2 alternative form for $S^{(i)}(q_1, q_2, q_3)$.
 
@@ -85,7 +82,7 @@ Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted pri
 None in the declarations of this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_14471
 
@@ -95,7 +92,7 @@ open scoped BigOperators
 
 /-- The pairwise-coprime subset $\mathcal{G}_1 = \{(d_1, d_2, d_3) \in \mathcal{G} :
 \gcd(d_1, d_2) = 1\}$. -/
-noncomputable def crtTripleSetOne (R Q T : ℝ) : Finset (ℕ × ℕ × ℕ) :=
+@[expose] noncomputable def crtTripleSetOne (R Q T : ℝ) : Finset (ℕ × ℕ × ℕ) :=
   (crtTripleSet R Q T).filter (fun d ↦ Nat.gcd d.1 d.2.1 = 1)
 
 /-- Definitional expansion of `crtTripleSetOne`. -/
@@ -118,7 +115,7 @@ theorem mem_crtTripleSetOne_iff {R Q T : ℝ} {d₁ d₂ d₃ : ℕ} :
 
 /-- The even-gcd subset $\mathcal{G}_2 = \{(d_1, d_2, d_3) \in \mathcal{G} :
 \gcd(d_1, d_2) = 2\}$. -/
-noncomputable def crtTripleSetTwo (R Q T : ℝ) : Finset (ℕ × ℕ × ℕ) :=
+@[expose] noncomputable def crtTripleSetTwo (R Q T : ℝ) : Finset (ℕ × ℕ × ℕ) :=
   (crtTripleSet R Q T).filter (fun d ↦ Nat.gcd d.1 d.2.1 = 2)
 
 /-- Definitional expansion of `crtTripleSetTwo`. -/
@@ -167,7 +164,7 @@ theorem crtTripleSet_eq_union (R Q T : ℝ) :
 /-- The halved coprime-triple set
 $\mathcal{G}_2' = \{(d_1, d_2, d_3) \in [\lfloor R/2 \rfloor] \times [\lfloor Q/2 \rfloor] \times
 [\lfloor 8T^3 \rfloor] : (d_1, d_2) = (d_2, d_3) = (d_3, d_1) = (d_3, 2) = 1\}$. -/
-noncomputable def crtTripleSetTwoPrime (R Q T : ℝ) : Finset (ℕ × ℕ × ℕ) :=
+@[expose] noncomputable def crtTripleSetTwoPrime (R Q T : ℝ) : Finset (ℕ × ℕ × ℕ) :=
   (Finset.Icc 1 ⌊R / 2⌋₊ ×ˢ (Finset.Icc 1 ⌊Q / 2⌋₊ ×ˢ Finset.Icc 1 ⌊8 * T ^ 3⌋₊)).filter
     (fun d ↦ d.1.Coprime d.2.1 ∧ d.2.1.Coprime d.2.2 ∧ d.2.2.Coprime d.1 ∧ d.2.2.Coprime 2)
 
@@ -243,7 +240,7 @@ theorem crtTripleSetTwo_eq_image_crtTripleSetTwoPrime (R Q T : ℝ) :
     rw [Nat.gcd_mul_left, h12, mul_one]
 
 /-- The first short-interval exponential sum $H^{(1)}(q, a)$ restricted to $\mathcal{G}_1$. -/
-noncomputable def shortIntervalMainHOne (R Q T : ℝ) (q : ℕ) (a : ℤ) : ℂ :=
+@[expose] noncomputable def shortIntervalMainHOne (R Q T : ℝ) (q : ℕ) (a : ℤ) : ℂ :=
   ∑ d ∈ (crtTripleSetOne R Q T).filter (fun d ↦ q ∣ Nat.lcm d.1 (Nat.lcm d.2.1 d.2.2)),
     ((sieveLambda R d.1 * sieveLambda Q d.2.1 * (tripleDivisorRho T d.2.2 : ℝ) /
       (Nat.lcm d.1 (Nat.lcm d.2.1 d.2.2) : ℝ) : ℝ) : ℂ) *
@@ -259,7 +256,7 @@ theorem shortIntervalMainHOne_def (R Q T : ℝ) (q : ℕ) (a : ℤ) :
   rfl
 
 /-- The second short-interval exponential sum $H^{(2)}(q, a)$ restricted to $\mathcal{G}_2$. -/
-noncomputable def shortIntervalMainHTwo (R Q T : ℝ) (q : ℕ) (a : ℤ) : ℂ :=
+@[expose] noncomputable def shortIntervalMainHTwo (R Q T : ℝ) (q : ℕ) (a : ℤ) : ℂ :=
   ∑ d ∈ (crtTripleSetTwo R Q T).filter (fun d ↦ q ∣ Nat.lcm d.1 (Nat.lcm d.2.1 d.2.2)),
     ((sieveLambda R d.1 * sieveLambda Q d.2.1 * (tripleDivisorRho T d.2.2 : ℝ) /
       (Nat.lcm d.1 (Nat.lcm d.2.1 d.2.2) : ℝ) : ℝ) : ℂ) *
@@ -293,7 +290,7 @@ private lemma int_mul_modInvNat_modEq_one {s l : ℕ} (hcop : s.Coprime l) :
   Int.natCast_modEq_iff.mpr (Nat.mul_modInvNat_modEq_one hcop)
 
 /-- The finset of ordered divisor triples $(q_1, q_2, q_3)$ satisfying $q_1 q_2 q_3 = q$. -/
-def natTripleMulSet (q : ℕ) : Finset (ℕ × ℕ × ℕ) :=
+@[expose] def natTripleMulSet (q : ℕ) : Finset (ℕ × ℕ × ℕ) :=
   (q.divisors ×ˢ (q.divisors ×ˢ q.divisors)).filter (fun t ↦ t.1 * t.2.1 * t.2.2 = q)
 
 /-- Definitional expansion of `natTripleMulSet`. -/
@@ -329,7 +326,7 @@ theorem pos_of_mem_natTripleMulSet {q : ℕ} (hq : 1 ≤ q) {t : ℕ × ℕ × �
 /-- The first untangled coefficient
 $S^{(1)}(q_1, q_2, q_3) = \sum_{(d_1, d_2, d_3) \in \mathcal{G}_1,\, q_i \mid d_i}
 \frac{\lambda_R(d_1) \lambda_Q(d_2) \rho_T(d_3)}{d_1 d_2 d_3}$. -/
-noncomputable def coeffSOne (R Q T : ℝ) (q₁ q₂ q₃ : ℕ) : ℝ :=
+@[expose] noncomputable def coeffSOne (R Q T : ℝ) (q₁ q₂ q₃ : ℕ) : ℝ :=
   ∑ d ∈ (crtTripleSetOne R Q T).filter (fun d ↦ q₁ ∣ d.1 ∧ q₂ ∣ d.2.1 ∧ q₃ ∣ d.2.2),
     sieveLambda R d.1 * sieveLambda Q d.2.1 * (tripleDivisorRho T d.2.2 : ℝ) /
       ((d.1 : ℝ) * d.2.1 * d.2.2)
@@ -345,7 +342,7 @@ theorem coeffSOne_def (R Q T : ℝ) (q₁ q₂ q₃ : ℕ) :
 /-- The second untangled coefficient
 $S^{(2)}(q_1, q_2, q_3) = \sum_{(d_1, d_2, d_3) \in \mathcal{G}_2',\, q_i \mid d_i}
 \frac{\lambda_R(2 d_1) \lambda_Q(2 d_2) \rho_T(d_3)}{2 d_1 d_2 d_3}$. -/
-noncomputable def coeffSTwo (R Q T : ℝ) (q₁ q₂ q₃ : ℕ) : ℝ :=
+@[expose] noncomputable def coeffSTwo (R Q T : ℝ) (q₁ q₂ q₃ : ℕ) : ℝ :=
   ∑ d ∈ (crtTripleSetTwoPrime R Q T).filter (fun d ↦ q₁ ∣ d.1 ∧ q₂ ∣ d.2.1 ∧ q₃ ∣ d.2.2),
     sieveLambda R (2 * d.1) * sieveLambda Q (2 * d.2.1) * (tripleDivisorRho T d.2.2 : ℝ) /
       (2 * (d.1 : ℝ) * d.2.1 * d.2.2)
@@ -814,7 +811,7 @@ theorem powerfulPart_two_mul_of_odd {m : ℕ} (hm : Odd m) :
 /-- The support-reduced triple factorization set
 $\{(q_1, q_2, q_3) : q_1 q_2 q_3 = q,\; q_{\mathrm{full}} \mid q_3,\;
 q_1, q_2, q_3 \text{ pairwise coprime}\}$. -/
-def natReducedTripleSet (q : ℕ) : Finset (ℕ × ℕ × ℕ) :=
+@[expose] def natReducedTripleSet (q : ℕ) : Finset (ℕ × ℕ × ℕ) :=
   (natTripleMulSet q).filter
     (fun t ↦ PaperLib.Nat.powerfulPart q ∣ t.2.2 ∧
       t.1.Coprime t.2.1 ∧ t.2.1.Coprime t.2.2 ∧ t.1.Coprime t.2.2)
@@ -1003,7 +1000,7 @@ theorem shortIntervalMainHTwo_eq_reduced_sum_of_two_mul_odd (R Q T : ℝ) {m : �
 
 /-- Three-argument natural least common multiple $[a, b, c] = \mathrm{lcm}(a, \mathrm{lcm}(b, c))$.
 -/
-def natLcm3 (a b c : ℕ) : ℕ :=
+@[expose] def natLcm3 (a b c : ℕ) : ℕ :=
   Nat.lcm a (Nat.lcm b c)
 
 /-- Definitional expansion of `natLcm3`. -/

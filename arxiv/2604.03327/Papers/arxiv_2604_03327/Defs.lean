@@ -48,7 +48,7 @@ Roman Le Lan, *Series for $1/\pi$ arising from Cauchy product* (`arXiv:2604.0332
 
 ## Source correspondence
 
-Source: `arXiv:2604.03327v1`:
+Source: `arXiv:2604.03327v2`:
 * Eq. (3.1) (Section 3): `Papers.arxiv_2604_03327.innerBinomCoeff`,
   `Papers.arxiv_2604_03327.generatingSeriesP`.
 * Lemma 1, Eq. (2.1) (Section 2): `Papers.arxiv_2604_03327.diagonalBinomCoeff`.

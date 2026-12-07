@@ -14,7 +14,7 @@ public import Papers.arxiv_2603_07439.Defs
 /-!
 # T-Switches, F-Switches, and the Forest Transition Theorem
 
-This module formalizes Sections 2 and 3 of `arXiv:2603.07439v1` (*2-switch: transition and
+This module formalizes Sections 2 and 3 of `arXiv:2603.07439v3` (*2-switch: transition and
 stability on forests and pseudoforests* by Victor N. Schvöllner, Adrián Pastine, and
 Daniel A. Jaume), proving path characterizations of t-switches and f-switches, component-count
 invariance on $\mathcal{F}(d)$, leaf-trimming lifting (`tauiL`), trimmable-leaf creation

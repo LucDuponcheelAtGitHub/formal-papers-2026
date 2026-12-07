@@ -1,14 +1,16 @@
-# On growth rates of infinite and finite sumsets (`arXiv:2606.07310v2`)
+# On growth rates of infinite and finite sumsets (`arXiv:2606.07310v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Felipe Hernández** and **Luke Hetzel**, *On growth rates of infinite and
-finite sumsets* (`arXiv:2606.07310v2`, `main.tex`), verified under standard
+finite sumsets* (`arXiv:2606.07310v1`, `main.tex`), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 ### 1. Strict density relaxation in Theorem B (and Theorem 4.1)
 
-- **Source location**: `main.tex` (`arXiv:2606.07310v2`),
+- **Source location**: `main.tex` (`arXiv:2606.07310v1`),
   Section 1 (Theorem B, lines 300–303) and Section 4.1
   (restatement as Theorem 4.1 and proof, lines 552–586).
 - **Note**: The 1-dimensional finitistic intersectivity lemma is stated with the
@@ -37,7 +39,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Continuous convex threshold in the binomial extension `Ψ`
 
-- **Source location**: `main.tex` (`arXiv:2606.07310v2`),
+- **Source location**: `main.tex` (`arXiv:2606.07310v1`),
   Section 4.1 (lines 570–576) and Section 4.2 (lines 658–665).
 - **Note**: The manuscript defines the piecewise extension `Ψ(x)` as `0` for `x < y` and
   `binom(x, y)` for `x ≥ y`. For integers `y ≥ 2`, this formula has a jump discontinuity at `x = y`
@@ -68,7 +70,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *On growth rates of infinite and finite sumsets*
 - **Author(s)**: Felipe Hernández, Luke Hetzel
 - **Copyright**: Copyright © 2026 Felipe Hernández, Luke Hetzel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.07310 (`arXiv:2606.07310v2`)
+- **Source**: https://arxiv.org/abs/2606.07310 (`arXiv:2606.07310v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

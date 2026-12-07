@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harrison Lemley and David Chew,
 "The sum-product conjecture holds for fixed-field lattice product constructions",
-arXiv:2610.26737 (v1), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
+arXiv:2610.26737 (v2), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -46,10 +46,10 @@ $|A + A| / |A|^2 = 1 / 2 + O\bigl((\log Y)^{3\rho + 4} / Y\bigr)$.
 
 ## Source correspondence
 
-Anchored to `arXiv:2610.26737v1` (`main.tex`):
-* Section 3.4, Proposition 3.8 (`\label{prop:collision-bound}`):
+Anchored to `arXiv:2610.26737v2` (`main.tex`):
+* Section 3.4, Proposition 3.8:
   `Papers.arxiv_2610_26737.exists_unorderedCollisionExcess_mulLatticeProd_le`.
-* Section 3, Theorem 3.1 (`\label{thm:maximal}`) and Section 3.5:
+* Section 3, Theorem 3.1 and Section 3.5:
   `Papers.arxiv_2610_26737.exists_maximal_sumset_of_low_ratioHeight_explicit`,
   `Papers.arxiv_2610_26737.exists_maximal_sumset_of_low_ratioHeight`.
 

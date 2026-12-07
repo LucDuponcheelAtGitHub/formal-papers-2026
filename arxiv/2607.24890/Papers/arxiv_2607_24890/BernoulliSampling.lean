@@ -26,7 +26,7 @@ import Mathlib.RingTheory.Polynomial.Bernstein
 
 Formalization in Lean with standard axioms of Sections 4.3 (`\label{subsec:example2}`,
 `\eqref{eq:bernoulli-score}`) and 5.4 (`\label{subsec:odds}`, `\eqref{eq:odds-boundary}`) of
-Paul W. Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v1`).
+Paul W. Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v2`).
 
 ## Main declarations
 - Section 4.3: `bernoulliPlanLikelihood`, `bernoulliPlanScore`,

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.26435v1`: One-Step Generative Surrogate Models via Block-Triangular Joint Drifting
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Nicholas Geissler, Shreya Jha, Ricardo Baptista, Benjamin Peherstorfer, *One-Step Generative Surrogate Models via Block-Triangular Joint Drifting*, `arXiv:2609.26435v1` (`maintext.tex`).

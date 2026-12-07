@@ -1,5 +1,7 @@
 # A Note on Lowness for $\Pi^0_1$-Immunity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of David J. Webb, *"A Note on Lowness for $\Pi^0_1$-Immunity"*,
 `arXiv:2609.13297v1` (2026).
 

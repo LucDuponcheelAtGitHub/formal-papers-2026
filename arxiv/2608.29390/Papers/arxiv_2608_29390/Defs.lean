@@ -44,10 +44,9 @@ penalties $d_i$, and tag budget $m$.
 
 ## Source correspondence
 
-Formalizes Sections 1–2 (`\label{sec: INT}`, lines 98–215) of
-`arXiv:2608.29390v1`: Lemma 1 (`\label{lemma: cond indep}`, `\eqref{eq: cond on T}`),
-Proposition 1 (`\label{Prop1}`, `\eqref{eq: psg}`–`\eqref{snk}`), site and optimal rewards
-(`\eqref{Ri}`, `\eqref{eq: expected reward}`), Algorithm 1, and Theorem 1.
+Formalizes Sections 1–2 (lines 98–215) of `arXiv:2608.29390v1`: Lemma 1 (Eq. (1)),
+Proposition 1 (Eqs. (2)–(7)), site and optimal rewards (Eqs. (8)–(9)),
+Algorithm 1, and Theorem 1.
 
 ## Formalization Notes
 
@@ -537,7 +536,7 @@ noncomputable def tfMeasure : Measure (TFAllocation n k × TFSignal n) :=
 theorem tfMeasure_def : tfMeasure a b ha hb π = (tfJointPMF a b ha hb π).toMeasure := by rfl
 
 /-- `tfMeasure` is a probability measure on `TFAllocation n k × TFSignal n`. -/
-instance instIsProbabilityMeasureTfMeasure : IsProbabilityMeasure (tfMeasure a b ha hb π) :=
+scoped instance instIsProbabilityMeasureTfMeasure : IsProbabilityMeasure (tfMeasure a b ha hb π) :=
   PMF.toMeasure.isProbabilityMeasure _
 
 /-- Real measure of an event `E` under `tfMeasure` as a finite indicator sum of `tfJointProb`. -/

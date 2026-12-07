@@ -19,22 +19,22 @@ import TauCeti.Probability.Distributions.Beta.Basic
 # Perturbation Polynomial Density and Radial Order Reductions
 
 This module formalizes the polynomial radial density, dimension-reduction factorization, and
-radial order reduction results of Section 2.3 (`\label{sec:radial-polynomial}`) of Olivier Guéant,
+radial order reduction results of Section 2.3 of Olivier Guéant,
 *Convex Order Beyond Dimension One: Projection Tests, Counterexamples and Gaussian Mixtures*
 (`arXiv:2610.07404`), building on `Papers.«arxiv-2610.07404».SphereUniform`:
 
 1. **Perturbation polynomials $Q$ and $P$**: `perturbationPolyQ` and `perturbationPolyP`,
    expanded form $P(s) = \frac{3}{14} s^2 - \frac{17}{14} s^4 + 2 s^6 - s^8$, boundary values
    $P(0) = P(1) = 0$, and derivative formulas.
-2. **Radial probability density (Lemma 4, `\label{lem:radial-polynomial-density}`)**: bound
+2. **Radial probability density (Lemma 4)**: bound
    $|P'(s)| \le 13/14$ on $[0, 1]$, positivity on $(0, 1)$, and induced probability measure
    `radialPolynomialRadiusMeasure` with density $f_S(s) = (1 - P'(s))\mathbf{1}_{(0,1)}(s)$.
-3. **Dimension-reduction lemma for $|V_d|$ (Lemma 5, `\label{lem:radial-angular-factor}`)**:
+3. **Dimension-reduction lemma for $|V_d|$ (Lemma 5)**:
    multiplicative factorization $|V_d| \stackrel{\mathcal{D}}{=} B_d |V_2|$ for $d > 2$ with
    $B_d \ge 0$ independent of $V_2$ and $B_d^2 \sim \mathrm{Beta}(1, (d-2)/2)$, and preservation
    of increasing convex order $R|V_2| \lesssim_{\mathrm{icx}} S|V_2| \implies
    R|V_d| \lesssim_{\mathrm{icx}} S|V_d|$.
-4. **Radial order reductions (`\label{prop:radial-cx}`, `\label{prop:radial-projections}`)**:
+4. **Radial order reductions (Propositions 3 and 4)**:
    $R U_d \lesssim_{\mathrm{cx}} S U_d' \implies R \lesssim_{\mathrm{icx}} S$ for $d \ge 1$ and
    $R|V_d| \lesssim_{\mathrm{icx}} S|V_d| \implies R U_d \lesssim_{\mathrm{1d-proj-cx}} S U_d'$
    for $d \ge 2$.
@@ -55,17 +55,17 @@ radial order reduction results of Section 2.3 (`\label{sec:radial-polynomial}`) 
   `projectedConvexOrderRV_smul_sphere_of_increasingConvexOrderRV_abs_firstCoord`:
   necessity for convex order and sufficiency for 1-dimensional projected convex order of radial
   spherical mixtures.
+* `ae_prod_fst`, `ae_prod_snd`: product-measure almost-everywhere pullback helpers.
 
 ## Source correspondence
 
 * Section 2.3.3, definitions of $Q$ and $P$: `perturbationPolyQ`, `perturbationPolyP`,
   `perturbationPolyP_eq_expanded`.
-* Section 2.3.3, Lemma 4 (`\label{lem:radial-polynomial-density}`):
-  `abs_deriv_perturbationPolyP_le`, `radialPolynomialDensity`, `radialPolynomialRadiusMeasure`,
-  `isProbabilityMeasure_radialPolynomialRadiusMeasure`, `radial_polynomial_density`.
-* Section 2.3, Lemma 5 (`\label{lem:radial-angular-factor}`): `radial_angular_factor_law`,
-  `radial_angular_factor_reduction`.
-* Section 2.3.1, Propositions `\label{prop:radial-cx}` and `\label{prop:radial-projections}`:
+* Section 2.3.3, Lemma 4: `abs_deriv_perturbationPolyP_le`, `radialPolynomialDensity`,
+  `radialPolynomialRadiusMeasure`, `isProbabilityMeasure_radialPolynomialRadiusMeasure`,
+  `radial_polynomial_density`.
+* Section 2.3.3, Lemma 5: `radial_angular_factor_law`, `radial_angular_factor_reduction`.
+* Section 2.3.1, Propositions 3 and 4:
   `increasingConvexOrderRV_of_convexOrderRV_smul_sphere`,
   `projectedConvexOrderRV_smul_sphere_of_increasingConvexOrderRV_abs_firstCoord`.
 
@@ -200,7 +200,7 @@ lemma radialPolynomialDensity_apply (s : ℝ) :
       if 0 < s ∧ s < 1 then 1 - deriv perturbationPolyP s else 0 := by
   rfl
 
-/-- **Lemma 4 (`lem:radial-polynomial-density`), derivative bound**:
+/-- **Lemma 4, derivative bound**:
 $|P'(s)| \le 13/14$ for all $s \in [0, 1]$. -/
 theorem abs_deriv_perturbationPolyP_le {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :
     |deriv perturbationPolyP s| ≤ 13 / 14 := by
@@ -364,7 +364,7 @@ theorem ae_mem_Ioo_radialPolynomialRadiusMeasure :
   rw [setLIntegral_congr_fun measurableSet_Ioo.compl hzero]
   simp
 
-/-- **Lemma 4 (`lem:radial-polynomial-density`)**: $|P'(s)| \le 13/14$ on $[0, 1]$, and
+/-- **Lemma 4**: $|P'(s)| \le 13/14$ on $[0, 1]$, and
 $s \mapsto (1 - P'(s))\mathbf{1}_{(0,1)}(s)$ is a probability density positive on $(0, 1)$. -/
 theorem radial_polynomial_density :
     (∀ s ∈ Set.Icc (0 : ℝ) 1, |deriv perturbationPolyP s| ≤ 13 / 14) ∧
@@ -556,7 +556,7 @@ end MeasureHelpers
 
 section RadialAngularReduction
 
-/-- **Lemma 5 (`lem:radial-angular-factor`), distributional identity**: for every dimension `d > 2`,
+/-- **Lemma 5, distributional identity**: for every dimension `d > 2`,
 $|V_d| \stackrel{\mathcal{D}}{=} B_d |V_2|$ where $B_d \ge 0$ is independent of $V_2$ and
 $B_d^2 \sim \mathrm{Beta}(1, (d-2)/2)$. -/
 theorem radial_angular_factor_law {d : ℕ} (hd : 2 < d) :
@@ -573,7 +573,8 @@ private lemma integrable_prod_mul_fst {Ω : Type*} [MeasurableSpace Ω]
     Integrable (fun p : ℝ × Ω ↦ p.1 * Z p.2) (μ_B.prod P) := by
   refine (hZ.norm.comp_snd μ_B).mono'
     (measurable_fst.aestronglyMeasurable.mul hZ.aestronglyMeasurable.comp_snd) ?_
-  filter_upwards [ae_prod_fst hB_nn, ae_prod_fst hB_le] with p hb0 hb1
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae hB_nn,
+    Measure.quasiMeasurePreserving_fst.ae hB_le] with p hb0 hb1
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hb0]
   exact mul_le_of_le_one_left (abs_nonneg _) hb1
 
@@ -590,9 +591,11 @@ private lemma increasingConvexOrderRV_prod_mul_left {Ω₁ Ω₂ : Type*}
   have hBX_int := integrable_prod_mul_fst hB_nn hB_le hicx.integrable_left
   have hBY_int := integrable_prod_mul_fst hB_nn hB_le hicx.integrable_right
   have hBX_nn : ∀ᵐ p ∂(μ_B.prod P₁), 0 ≤ p.1 * X p.2 :=
-    (ae_prod_fst hB_nn).and (ae_prod_snd hX_nn) |>.mono fun _ h ↦ mul_nonneg h.1 h.2
+    (Measure.quasiMeasurePreserving_fst.ae hB_nn).and
+      (Measure.quasiMeasurePreserving_snd.ae hX_nn) |>.mono fun _ h ↦ mul_nonneg h.1 h.2
   have hBY_nn : ∀ᵐ p ∂(μ_B.prod P₂), 0 ≤ p.1 * Y p.2 :=
-    (ae_prod_fst hB_nn).and (ae_prod_snd hY_nn) |>.mono fun _ h ↦ mul_nonneg h.1 h.2
+    (Measure.quasiMeasurePreserving_fst.ae hB_nn).and
+      (Measure.quasiMeasurePreserving_snd.ae hY_nn) |>.mono fun _ h ↦ mul_nonneg h.1 h.2
   rw [increasingConvexOrderRV_iff_stopLoss_nonneg hBX_int hBY_int hBX_nn hBY_nn]
   intro t ht
   have hslX : Integrable (fun p : ℝ × Ω₁ ↦ max (p.1 * X p.2 - t) 0) (μ_B.prod P₁) :=
@@ -737,7 +740,7 @@ private lemma identDistrib_mul_abs_firstCoord {d : ℕ} (hd : 2 < d)
       Measure.map_id, hfactor_d]
   rw [h_lhs, h_rhs]
 
-/-- **Lemma 5 (`lem:radial-angular-factor`), order-preservation consequence**: for all `d > 2`
+/-- **Lemma 5, order-preservation consequence**: for all `d > 2`
 and nonnegative `L¹` random variables `R, S` independent of `V₂, V_d`,
 $R|V_2| \lesssim_{\mathrm{icx}} S|V_2| \implies R|V_d| \lesssim_{\mathrm{icx}} S|V_d|$. -/
 theorem radial_angular_factor_reduction {d : ℕ} (hd : 2 < d)
@@ -787,11 +790,11 @@ theorem radial_angular_factor_reduction {d : ℕ} (hd : 2 < d)
 
 end RadialAngularReduction
 
-/-! ### 5. Radial order reductions (`\label{prop:radial-cx}`, `\label{prop:radial-projections}`) -/
+/-! ### 5. Radial order reductions (Propositions 3 and 4) -/
 
 section RadialOrderReductions
 
-/-- **Proposition (`\label{prop:radial-cx}`), necessity direction**: if $R, S \ge 0$ a.s. and
+/-- **Proposition 3, necessity direction**: if $R, S \ge 0$ a.s. and
 $U_d, U_d' \sim \mathrm{Unif}(\mathbb{S}^{d-1})$ for $d \ge 1$, then
 $R U_d \lesssim_{\mathrm{cx}} S U_d' \implies R \lesssim_{\mathrm{icx}} S$. -/
 theorem increasingConvexOrderRV_of_convexOrderRV_smul_sphere {d : ℕ} (hd : 1 ≤ d)
@@ -871,7 +874,8 @@ private lemma integrable_prod_mul_firstCoord {d : ℕ} (hd : 2 ≤ d) (hd1 : 1 �
     (integrable_map_measure aestronglyMeasurable_id hZ.aemeasurable).mpr hZ
   refine (hZ_map.norm.comp_fst (firstCoordSphereLaw d hd1)).mono'
     (measurable_fst.aestronglyMeasurable.mul measurable_snd.aestronglyMeasurable) ?_
-  filter_upwards [ae_prod_snd (ae_abs_lt_one_firstCoordSphereLaw hd)] with p hp
+  filter_upwards [Measure.quasiMeasurePreserving_snd.ae
+    (ae_abs_lt_one_firstCoordSphereLaw hd)] with p hp
   rw [Real.norm_eq_abs, abs_mul]
   exact mul_le_of_le_one_right (abs_nonneg _) hp.le
 
@@ -907,7 +911,7 @@ private lemma identDistrib_inner_smul_sphere {d : ℕ} (hd1 : 1 ≤ d)
       (hZU.comp measurable_id hξ_meas),
     hξU_law]
 
-/-- **Proposition (`\label{prop:radial-projections}`), sufficiency direction**: for $d \ge 2$ and
+/-- **Proposition 4, sufficiency direction**: for $d \ge 2$ and
 nonnegative `L¹` radii $R, S$ independent of $U_d, U_d' \sim \mathrm{Unif}(\mathbb{S}^{d-1})$,
 $R |V_d| \lesssim_{\mathrm{icx}} S |V_d| \implies R U_d \lesssim_{\mathrm{1d-proj-cx}} S U_d'$. -/
 theorem projectedConvexOrderRV_smul_sphere_of_increasingConvexOrderRV_abs_firstCoord
@@ -992,12 +996,14 @@ theorem projectedConvexOrderRV_smul_sphere_of_increasingConvexOrderRV_abs_firstC
         fun p : ℝ × ℝ ↦ p.1 * |p.2| := by
       have hR_map_nn : ∀ᵐ r ∂(P₁.map R), 0 ≤ r := by
         rw [ae_map_iff hR_int.aemeasurable measurableSet_Ici]; exact hR_nn
-      filter_upwards [ae_prod_fst hR_map_nn] with p hp; rw [abs_mul, abs_of_nonneg hp]
+      filter_upwards [Measure.quasiMeasurePreserving_fst.ae hR_map_nn] with p hp
+      rw [abs_mul, abs_of_nonneg hp]
     have hae_S : (fun p : ℝ × ℝ ↦ |p.1 * p.2|) =ᵐ[(P₂.map S).prod (firstCoordSphereLaw d hd1)]
         fun p : ℝ × ℝ ↦ p.1 * |p.2| := by
       have hS_map_nn : ∀ᵐ s ∂(P₂.map S), 0 ≤ s := by
         rw [ae_map_iff hS_int.aemeasurable measurableSet_Ici]; exact hS_nn
-      filter_upwards [ae_prod_fst hS_map_nn] with p hp; rw [abs_mul, abs_of_nonneg hp]
+      filter_upwards [Measure.quasiMeasurePreserving_fst.ae hS_map_nn] with p hp
+      rw [abs_mul, abs_of_nonneg hp]
     rw [increasingConvexOrderRV_iff] at hicx ⊢
     rcases hicx with ⟨h1, h2, h3⟩
     refine ⟨(integrable_congr hae_R).mpr h1, (integrable_congr hae_S).mpr h2,

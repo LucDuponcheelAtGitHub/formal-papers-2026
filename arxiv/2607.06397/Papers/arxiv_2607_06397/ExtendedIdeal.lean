@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Demin and Fabrice Rouillier,
-   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v1),
+   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v2),
    https://arxiv.org/abs/2607.06397. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Sections 2.2, 2.3, 3 (line 208), and 4.1 (lines 224–227) of Demin and
 Rouillier, *Fast Rational Univariate Representation via Gaussian Elimination*
-(`arXiv:2607.06397v1`), under standard Lean axioms. All declarations live in
+(`arXiv:2607.06397v2`), under standard Lean axioms. All declarations live in
 `Papers.arxiv_2607_06397`.
 
 1. **Extended ideal $I_T = I + \langle T - t \rangle$ (Section 2.2, lines 118–128)**:
@@ -194,7 +194,7 @@ theorem contractExtended_includeVars [CommSemiring k] (a : σ → k) (p : MvPoly
   AlgHom.congr_fun (contractExtended_comp_includeVars a) p
 
 /-- The extended ideal $I_T := I + \langle T - t \rangle \subseteq k[T, x_1, \dots, x_n]$
-(`arXiv:2607.06397v1`, Section 2.2, lines 122–126), where $T$ is `X (⊤ : WithTop σ)` and
+(`arXiv:2607.06397v2`, Section 2.2, lines 122–126), where $T$ is `X (⊤ : WithTop σ)` and
 $t = \sum_{i \in \sigma} a_i x_i$ is `includeVars (linearFormPoly a)`. -/
 noncomputable def extendedIdeal [CommRing k] (I : Ideal (MvPolynomial σ k)) (a : σ → k) :
     Ideal (MvPolynomial (WithTop σ) k) :=
@@ -350,7 +350,7 @@ theorem mem_zeroLocus_extendedIdeal_iff [Field k] [Field K] [Algebra k K]
 
 variable (K) in
 /-- Explicit bijection between `zeroLocus K (extendedIdeal I a)` and `zeroLocus K I`
-(`arXiv:2607.06397v1`, Section 2.2, line 128), projecting `y ↦ fun i ↦ y (WithTop.some i)` with
+(`arXiv:2607.06397v2`, Section 2.2, line 128), projecting `y ↦ fun i ↦ y (WithTop.some i)` with
 inverse `x ↦ extendPoint K a x`. -/
 def zeroLocusExtendedIdealEquiv [Field k] [Field K] [Algebra k K]
     (I : Ideal (MvPolynomial σ k)) (a : σ → k) :
@@ -376,7 +376,7 @@ theorem coe_zeroLocusExtendedIdealEquiv_symm_apply [Field k] [Field K] [Algebra 
     ((zeroLocusExtendedIdealEquiv K I a).symm x : WithTop σ → K) = extendPoint K a x.1 := by
   rfl
 
-/-- **RUR transfer from the extended ideal** (`arXiv:2607.06397v1`, Section 2.2, line 128):
+/-- **RUR transfer from the extended ideal** (`arXiv:2607.06397v2`, Section 2.2, line 128):
 any Rational Univariate Representation of `extendedIdeal I a` (or its radical) with respect to the
 coordinate linear form $T$ (`Pi.single ⊤ 1`) restricts along `WithTop.some` to a Rational
 Univariate Representation of `I` with linear form `a`. -/
@@ -431,7 +431,7 @@ variable (K) in
 /-- If `(extendedIdeal I a).radical` is in shape position with respect to `⊤ : WithTop σ` with
 `(g, g_coord)` and `f ∣ g` has the same roots in `K` as `g` with all roots simple, then
 `(a, f, fun i ↦ shapeRurCoord f g_coord (WithTop.some i))` is an RUR of `I` over `K`
-(`arXiv:2607.06397v1`, Section 2.2, lines 127–128). -/
+(`arXiv:2607.06397v2`, Section 2.2, lines 127–128). -/
 theorem isRationalUnivariateRepr_of_isInShapePosition_radical_extendedIdeal
     [LinearOrder σ] [WellFoundedGT σ] [Field k] [Field K] [Algebra k K]
     {I : Ideal (MvPolynomial σ k)} {a : σ → k} {g f : Polynomial k}
@@ -447,7 +447,7 @@ theorem isRationalUnivariateRepr_of_isInShapePosition_radical_extendedIdeal
   rw [isRationalUnivariateRepr_radical_iff] at hrad
   exact IsRationalUnivariateRepr.of_extendedIdeal hrad
 
-/-- **Section 2.3 Equivalence (`arXiv:2607.06397v1`, line 132)**: for a proper zero-dimensional
+/-- **Section 2.3 Equivalence (`arXiv:2607.06397v2`, line 132)**: for a proper zero-dimensional
 ideal `I` over a perfect field `k` and an algebraically closed extension `K / k`, a linear form
 `t = ∑ i, a i * x_i` is injective on `V(I)` if and only if the radical of the extended ideal
 `I_T = I + ⟨T - t⟩` is in shape position with respect to `T` (`⊤ : WithTop σ`). -/
@@ -490,7 +490,7 @@ theorem injOn_linearFormEval_iff_exists_isInShapePosition_radical_extendedIdeal
     exact congrFun heq (WithTop.some i)
 
 /-- **Existence of a separating extended ideal in shape position over an infinite field**
-(`arXiv:2607.06397v1`, Section 2.2, line 127): if `k` is an infinite perfect field and `I` is a
+(`arXiv:2607.06397v2`, Section 2.2, line 127): if `k` is an infinite perfect field and `I` is a
 proper zero-dimensional ideal in `MvPolynomial σ k`, then there exist `a : σ → k`,
 `g : Polynomial k`, and `g_coord : WithTop σ → Polynomial k` such that `(extendedIdeal I a).radical`
 is in shape position with respect to `⊤ : WithTop σ`. -/
@@ -508,7 +508,7 @@ theorem exists_isInShapePosition_radical_extendedIdeal_of_infinite
 /-- Over an infinite perfect field `k`, every proper zero-dimensional ideal `I` admits a separating
 linear form `a` such that `(extendedIdeal I a).radical` is in shape position and yields a
 Rational Univariate Representation of `I` over every field extension `K / k`
-(`arXiv:2607.06397v1`, Section 2.2, lines 127–128). -/
+(`arXiv:2607.06397v2`, Section 2.2, lines 127–128). -/
 theorem exists_rur_via_extendedIdeal_of_infinite
     [LinearOrder σ] [Field k] [PerfectField k] [Infinite k]
     (I : Ideal (MvPolynomial σ k)) [FiniteDimensional k (MvPolynomial σ k ⧸ I)]
@@ -581,7 +581,7 @@ theorem bivarInclude_shapeCoordGen_zero [CommRing k]
   simp [shapeCoordGen_def]
 
 /-- The $i$-th bivariate elimination ideal $J \cap k[T, x_i]$, defined as the contraction
-`J.comap (bivarInclude i)` in `MvPolynomial (Fin 2) k` (`arXiv:2607.06397v1`, Section 2.3). -/
+`J.comap (bivarInclude i)` in `MvPolynomial (Fin 2) k` (`arXiv:2607.06397v2`, Section 2.3). -/
 noncomputable def bivarElimIdeal [CommSemiring k] (J : Ideal (MvPolynomial (WithTop σ) k))
     (i : σ) : Ideal (MvPolynomial (Fin 2) k) :=
   J.comap (bivarInclude i).toRingHom
@@ -602,7 +602,7 @@ theorem univarToMv_one_mem_bivarElimIdeal_iff [CommSemiring k]
     univarToMv (1 : Fin 2) p ∈ bivarElimIdeal J i ↔ univarToMv (⊤ : WithTop σ) p ∈ J := by
   rw [mem_bivarElimIdeal_iff, bivarInclude_univarToMv_one]
 
-/-- **Lemma 1 (explicit form)** (`arXiv:2607.06397v1`, Section 2.3, lines 134–141): for a
+/-- **Lemma 1 (explicit form)** (`arXiv:2607.06397v2`, Section 2.3, lines 134–141): for a
 nonempty variable index type `σ`, an ideal `J : Ideal (MvPolynomial (WithTop σ) k)` is in shape
 position with respect to `⊤ : WithTop σ` ($T$) with polynomials `(g, g_coord)` (where
 `g_coord ⊤ = Polynomial.X`) if and only if for every `i : σ`, the bivariate elimination ideal
@@ -705,7 +705,7 @@ private theorem eq_of_monic_of_dvd_of_dvd {R : Type*} [CommRing R] [Nontrivial R
   rw [hu_eq, hu_one, map_one, mul_one] at hqu
   exact hqu.symm
 
-/-- **Lemma 1 (existential form)** (`arXiv:2607.06397v1`, Section 2.3, lines 134–141): an ideal
+/-- **Lemma 1 (existential form)** (`arXiv:2607.06397v2`, Section 2.3, lines 134–141): an ideal
 `J : Ideal (MvPolynomial (WithTop σ) k)` (for nonempty `σ`) is in shape position with respect to
 `⊤ : WithTop σ` ($T$) if and only if every bivariate elimination ideal `bivarElimIdeal J i`
 ($J \cap k[T, x_i]$) is in shape position with respect to `(1 : Fin 2)` ($T$). -/
@@ -1035,7 +1035,7 @@ theorem standardMonomials_extendedIdeal_eq [Field k] [Fintype σ]
     rwa [comapDomain_mapDomain_some]
 
 /-- Canonical bijection between the standard monomial basis $\mathcal{B}$ of `k[x_\sigma]/I` and
-the standard monomial basis of `k[T, x_\sigma]/I_T` (`arXiv:2607.06397v1`, lines 208, 224–227). -/
+the standard monomial basis of `k[T, x_\sigma]/I_T` (`arXiv:2607.06397v2`, lines 208, 224–227). -/
 noncomputable def standardMonomialsEquivExtended [Field k] [Fintype σ]
     (m : MonomialOrder σ) (I : Ideal (MvPolynomial σ k)) (a : σ → k) :
     m.standardMonomials I ≃

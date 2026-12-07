@@ -33,7 +33,7 @@ This module formalizes stochastic operator lifting (`liftSampleOp`, `liftOpBound
 straight-through estimator derivatives (`steForward`, `steBackwardSurrogate`), synchronized shadow
 evaluation (`shadowStep`), and the two-layer ReLU MLP computational-graph instantiation
 (`twoLayerMlpGraph`) for Xinye Chen, *Automated Numerical Stability Analysis of Deep Learning
-Operators* (`arXiv:2607.25494v1`).
+Operators* (`arXiv:2607.25494v4`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Operators* (`arXiv:2607.25494v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25494v1`): Section 3.1
+- `main.tex` (`arXiv:2607.25494v4`): Section 3.1
   (`\label{eq:stochastic_representation}`–`\label{eq:significant_digit}`), Section 3.2 (STE),
   Section 3.3 and Section 3.5 (`shadowStep`), and Section 3.4 (`twoLayerMlpGraph`).
 

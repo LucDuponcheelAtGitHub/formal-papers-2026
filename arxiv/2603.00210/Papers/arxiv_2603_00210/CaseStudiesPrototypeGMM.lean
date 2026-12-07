@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angshul Majumdar, "Universal NP-Hardness of
-   Clustering under General Utilities", arXiv:2603.00210, https://arxiv.org/abs/2603.00210.
+   Clustering under General Utilities", arXiv:2603.00210 (v1), https://arxiv.org/abs/2603.00210.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,12 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.EqualityPr
 import CslibFrontier.Foundations.Analysis.SpecialFunctions.LogTwoPow
 import CslibFrontier.Foundations.Data.List.GetD
 import CslibFrontier.Foundations.Data.Rat.ClearDenom
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2603_00210.PolyTimeLogApprox
 
 /-!
 # Case Studies in Clustering Paradigms: `k`-Means and Spherical Gaussian Mixture Models
@@ -36,16 +38,17 @@ import Mathlib.Tactic.Ring
 This module formalizes Sections 4.1 and 4.2 of Angshul Majumdar, *"Universal NP-Hardness of
 Clustering under General Utilities"* (`arXiv:2603.00210`), under standard Lean axioms:
 
-- **Section 4.1 — `k`-Means Clustering** (`kmeansCenterCost`, `uKMeans`,
-  `exists_centers_kmeansCenterCost_le_kmeansCost`,
+- **Section 4.1 — `k`-Means Clustering** (`kmeansCenterCost`, `uKMeans`, `uKMeansSqDist`,
+  `uKMeans_eq_uKMeansSqDist`, `polyTimeVerifiable_uKMeansSqDist`,
+  `mem_euclideanKMeans_iff_le_optUCP`, `exists_centers_kmeansCenterCost_le_kmeansCost`,
   `exists_kPartition_kmeansCost_le_kmeansCenterCost`, `kmeans_ucp_specialization` for
   `prop:kmeans_ucp_final` at `main.tex:616`, and `kmeans_npHard` for `prop:kmeans_nphard_final` at
   `main.tex:627`).
 - **Section 4.2 — Spherical Gaussian Mixture Models (GMMs) and EM** (`SphericalGMMParams`,
   `gmmLogLikelihood`, `gmmLogLikelihood_eq_const_add_kernelLogLikelihood`, `gmmMAPFinpartition`,
   `gmm_mapPartition_emptyCell_counterexample` + sharp repair `gmm_ucp_equivalence` for
-  `prop:gmm_ucp_final` at `main.tex:684`, and `SphericalTwoGMMMLE_npHard` for
-  `prop:gmm_nphard_final` at `main.tex:695`).
+  `prop:gmm_ucp_final` at `main.tex:684`, and `SphericalTwoGMMMLE_npHard` +
+  `SphericalTwoGMMMLEFull_npHard` for `prop:gmm_nphard_final` at `main.tex:695`).
 -/
 
 public section
@@ -83,6 +86,24 @@ theorem exists_centers_kmeansCenterCost_le_kmeansCost {n d k : ℕ} (points : Li
     ∑ r ∈ Finset.range d, (pointCoord points i.1 r - μ a r) ^ 2) hmem
   simpa [μ] using hle
 
+private def bestFinpartition {n k : ℕ} (best : Fin n → Fin k) :
+    Finpartition (univ : Finset (Fin n)) :=
+  Finpartition.ofErase (univ.image fun a : Fin k ↦ univ.filter fun i : Fin n ↦ best i = a)
+    (by
+      apply Set.PairwiseDisjoint.supIndep
+      intro A hA B hB hAB
+      simp only [coe_image, coe_univ, Set.image_univ, Set.mem_range] at hA hB
+      rcases hA with ⟨a₁, rfl⟩
+      rcases hB with ⟨a₂, rfl⟩
+      refine Finset.disjoint_left.mpr fun i hi1 hi2 ↦ hAB ?_
+      simp only [id_eq, mem_filter, mem_univ, true_and] at hi1 hi2
+      rw [← hi1, hi2])
+    (by
+      ext i
+      simp only [sup_image, id_eq, Function.comp_def, sup_eq_biUnion, mem_biUnion, mem_univ,
+        true_and, mem_filter, iff_true]
+      exact ⟨best i, rfl⟩)
+
 /-- Conversely, for any `1 ≤ k ≤ n` and any centers `μ : Fin k → ℕ → ℚ`, there exists a
 `k`-partition `P ∈ kPartitions (Fin n) k` with
 `kmeansCost n d points P ≤ kmeansCenterCost n d points hk μ` (`main.tex:603`). -/
@@ -98,31 +119,13 @@ theorem exists_kPartition_kmeansCost_le_kmeansCenterCost {n d k : ℕ} (points :
   let best (i : Fin n) : Fin k := Classical.choose (hbest i)
   have hbest_eq : ∀ i : Fin n, univ.inf' hne (f i) = f i (best i) :=
     fun i ↦ (Classical.choose_spec (hbest i)).2
-  let Q : Finpartition (univ : Finset (Fin n)) :=
-    Finpartition.ofErase (univ.image fun a : Fin k ↦ univ.filter fun i : Fin n ↦ best i = a)
-      (by
-        apply Set.PairwiseDisjoint.supIndep
-        intro A hA B hB hAB
-        simp only [coe_image, coe_univ, Set.image_univ, Set.mem_range] at hA hB
-        rcases hA with ⟨a₁, rfl⟩
-        rcases hB with ⟨a₂, rfl⟩
-        refine Finset.disjoint_left.mpr fun i hi1 hi2 ↦ hAB ?_
-        simp only [id_eq, mem_filter, mem_univ, true_and] at hi1 hi2
-        rw [← hi1, hi2])
-      (by
-        ext i
-        simp only [sup_image, id_eq, Function.comp_def, sup_eq_biUnion, mem_biUnion, mem_univ,
-          true_and, mem_filter, iff_true]
-        exact ⟨best i, rfl⟩)
-  have hQcard : Q.parts.card ≤ k := by
-    calc
-      Q.parts.card ≤ (univ.image fun a : Fin k ↦ univ.filter fun i : Fin n ↦ best i = a).card :=
-        card_erase_le
-      _ ≤ (univ : Finset (Fin k)).card := card_image_le
-      _ = k := by simp
+  let Q := bestFinpartition best
+  have hQcard : Q.parts.card ≤ k :=
+    card_erase_le.trans (card_image_le.trans_eq (by simp))
   have hQprop : ∀ D ∈ Q.parts, ∃ a : Fin k, ∀ i ∈ D, best i = a := by
     intro D hD
-    simp only [Q, Finpartition.ofErase_parts, mem_erase, mem_image, mem_univ, true_and] at hD
+    simp only [Q, bestFinpartition, Finpartition.ofErase_parts, mem_erase, mem_image, mem_univ,
+      true_and] at hD
     rcases hD with ⟨_, a, rfl⟩
     exact ⟨a, fun i hi ↦ (mem_filter.mp hi).2⟩
   obtain ⟨P, hPk, hPprop⟩ :=
@@ -184,6 +187,204 @@ theorem kmeans_npHard :
     NPComplete encEuclideanKMeans EuclideanKMeans ∧
     NPComplete encEuclideanKMeans TwoMeans :=
   ⟨EuclideanKMeans_npHard, TwoMeans_npHard, EuclideanKMeans_npComplete, TwoMeans_npComplete⟩
+
+/-- Exact `optUCP` threshold equivalence for `EuclideanKMeans` (`main.tex:610–623`). -/
+theorem mem_euclideanKMeans_iff_le_optUCP (x : EuclideanKMeansInstance)
+    (hk1 : 1 ≤ x.k) (hkle : x.k ≤ x.n) (dist : Fin x.n → Fin x.n → ℚ) :
+    x ∈ EuclideanKMeans ↔
+      - x.bound ≤ optUCP dist x.k (uKMeans x.n x.d x.points) hk1
+        (by simpa [Fintype.card_fin] using hkle) := by
+  rw [(kmeans_ucp_specialization x.points dist hk1
+    (by simpa [Fintype.card_fin] using hkle)).2 x.bound, mem_euclideanKMeans_iff]
+  constructor
+  · rintro ⟨P, hPcard, hcost⟩
+    exact ⟨P, mem_kPartitions_iff.mpr hPcard, hcost⟩
+  · rintro ⟨P, hPk, hcost⟩
+    exact ⟨P, mem_kPartitions_iff.mp hPk, hcost⟩
+
+/-- Metric-only squared-distance `k`-means partition utility
+`U_km^{(d)}(Π; d) = - ∑_{C ∈ Π} (1 / (2 |C|)) ∑_{i, j ∈ C} d(i, j)²` (`main.tex:582, 599, 610`). -/
+@[expose]
+def uKMeansSqDist : PartitionUtilityFamily :=
+  fun P dist ↦ - ∑ C ∈ P.parts, (∑ i ∈ C, ∑ j ∈ C, (dist i j) ^ 2) / (2 * (C.card : ℚ))
+
+/-- When `dist` agrees with the Euclidean distances induced by `points`
+(`d(i, j)² = ‖x_i - x_j‖₂²`), `uKMeans` coincides identically with the metric-only utility
+`uKMeansSqDist`. -/
+theorem uKMeans_eq_uKMeansSqDist {n d : ℕ} (points : List (List ℚ))
+    (P : Finpartition (univ : Finset (Fin n))) (dist : Fin n → Fin n → ℚ)
+    (hdist : ∀ i j : Fin n, (dist i j) ^ 2 =
+      ∑ r ∈ Finset.range d, (pointCoord points i.1 r - pointCoord points j.1 r) ^ 2) :
+    uKMeans n d points P dist = uKMeansSqDist P dist := by
+  unfold uKMeans uKMeansSqDist
+  rw [kmeansCost_eq_sum_parts]
+  congr 1
+  refine sum_congr rfl fun C hCP ↦ ?_
+  rw [kmeansClusterCost_eq_half_pairwise d points (P.nonempty_of_mem_parts hCP)]
+  congr 1
+  exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ (hdist i j).symm
+
+private def uKMeansSqDistClusterCode (q : (UCPInput × List ℕ) × ℕ) : ℚ :=
+  let n := q.1.1.n
+  let dist := q.1.1.dist
+  let assign := q.1.2
+  let a := q.2
+  let cnt : ℚ :=
+    ((List.range n).map fun i ↦ if decide (assign.getD i 0 = a) then (1 : ℚ) else 0).sum
+  let pairSum : ℚ :=
+    ((List.range n).map fun i ↦
+      ((List.range n).map fun j ↦
+        if decide (assign.getD i 0 = a) && decide (assign.getD j 0 = a) then
+          distEntry dist i j * distEntry dist i j
+        else 0).sum).sum
+  if decide (cnt = 0) then 0 else pairSum / (2 * cnt)
+
+private def uKMeansSqDistEvalCode (p : UCPInput × List ℕ) : ℚ :=
+  - (((List.range p.1.n).filter fun a ↦ decide (a < p.1.k)).map fun a ↦
+      uKMeansSqDistClusterCode (p, a)).sum
+
+private lemma sum_map_range_rat_gmm (n : ℕ) (f : ℕ → ℚ) :
+    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
+    simp
+
+/-- `uKMeansSqDist` satisfies Assumption 3.2 (`PolyTimeVerifiable`). -/
+theorem polyTimeVerifiable_uKMeansSqDist : PolyTimeVerifiable uKMeansSqDist := by
+  refine ⟨uKMeansSqDistEvalCode, ?_, fun x assign h ↦ ?_⟩
+  · let E := encPair encUCPInput (encList encNat)
+    let E₁ := encPair E encUnary
+    have hq : ComputableInPolyTime (fun p : UCPInput × List ℕ ↦ p.1) E encUCPInput := fst _ _
+    have hn : ComputableInPolyTime (fun p : UCPInput × List ℕ ↦ p.1.n) E encUnary :=
+      encUCPInput_n_polyTime hq
+    have hk : ComputableInPolyTime (fun p : UCPInput × List ℕ ↦ p.1.k) E encNat :=
+      encUCPInput_k_polyTime hq
+    have hcl : ComputableInPolyTime uKMeansSqDistClusterCode E₁ encRat := by
+      have hn₁ : ComputableInPolyTime (fun q : (UCPInput × List ℕ) × ℕ ↦ q.1.1.n) E₁ encUnary :=
+        hn.comp (fst _ _)
+      have hcnt : ComputableInPolyTime
+          (fun q : (UCPInput × List ℕ) × ℕ ↦
+            ((List.range q.1.1.n).map fun i ↦
+              if decide (q.1.2.getD i 0 = q.2) then (1 : ℚ) else 0).sum)
+          E₁ encRat := by
+        refine computableInPolyTime_rat_listSum'
+          (mapWithInput (ComputableInPolyTime.range.comp hn₁) ?_)
+        let E₂ := encPair E₁ encUnary
+        have hq₂ : ComputableInPolyTime (fun r : ((UCPInput × List ℕ) × ℕ) × ℕ ↦ r.1.1)
+            E₂ E := (fst E encUnary).comp (fst E₁ encUnary)
+        have hassign : ComputableInPolyTime (fun p : UCPInput × List ℕ ↦ p.2)
+            E (encList encNat) := snd encUCPInput (encList encNat)
+        have hasg := listGetDWithInput (hassign.comp hq₂) (snd E₁ encUnary) 0
+        have ha := unary_to_binary.comp ((snd E encUnary).comp (fst E₁ encUnary))
+        exact ite' (decide_eq' hasg ha) (const 1) (const 0)
+      have hpair : ComputableInPolyTime
+          (fun q : (UCPInput × List ℕ) × ℕ ↦
+            ((List.range q.1.1.n).map fun i ↦
+              ((List.range q.1.1.n).map fun j ↦
+                if decide (q.1.2.getD i 0 = q.2) && decide (q.1.2.getD j 0 = q.2) then
+                  distEntry q.1.1.dist i j * distEntry q.1.1.dist i j
+                else 0).sum).sum)
+          E₁ encRat := by
+        refine computableInPolyTime_rat_listSum'
+          (mapWithInput (ComputableInPolyTime.range.comp hn₁) ?_)
+        refine computableInPolyTime_rat_listSum'
+          (mapWithInput (ComputableInPolyTime.range.comp (hn₁.comp (fst _ _))) ?_)
+        let E₃ := encPair (encPair E₁ encUnary) encUnary
+        have hq₃ : ComputableInPolyTime (fun u : (((UCPInput × List ℕ) × ℕ) × ℕ) × ℕ ↦ u.1.1)
+            E₃ E₁ := (fst _ _).comp (fst _ _)
+        have hqE : ComputableInPolyTime (fun u : (((UCPInput × List ℕ) × ℕ) × ℕ) × ℕ ↦ u.1.1.1)
+            E₃ E := (fst E encUnary).comp hq₃
+        have hdist := encUCPInput_dist_polyTime ((fst encUCPInput (encList encNat)).comp hqE)
+        have hi := (snd E₁ encUnary).comp (fst (encPair E₁ encUnary) encUnary)
+        have hj := snd (encPair E₁ encUnary) encUnary
+        have ha := unary_to_binary.comp ((snd E encUnary).comp hq₃)
+        have hasg_i := listGetDWithInput
+          ((snd encUCPInput (encList encNat)).comp hqE) hi 0
+        have hasg_j := listGetDWithInput
+          ((snd encUCPInput (encList encNat)).comp hqE) hj 0
+        have hdij : ComputableInPolyTime
+            (fun u : (((UCPInput × List ℕ) × ℕ) × ℕ) × ℕ ↦ distEntry u.1.1.1.1.dist u.1.2 u.2)
+            E₃ encRat :=
+          computableInPolyTime_distEntry_unary hdist hi hj
+        exact ite' (bool_and' (decide_eq' hasg_i ha) (decide_eq' hasg_j ha))
+          (rat_mul' hdij hdij) (const 0)
+      unfold uKMeansSqDistClusterCode
+      exact ite' (rat_isZero' hcnt) (const 0) (rat_div' hpair (rat_mul' (const 2) hcnt))
+    have hfilt : ComputableInPolyTime
+        (fun p : UCPInput × List ℕ ↦ (List.range p.1.n).filter fun a ↦ decide (a < p.1.k))
+        E (encList encUnary) :=
+      filterWithInput (ComputableInPolyTime.range.comp hn)
+        (binary_lt' (unary_to_binary.comp (snd _ _)) (hk.comp (fst _ _)))
+    unfold uKMeansSqDistEvalCode
+    exact rat_neg' (computableInPolyTime_rat_listSum' (mapWithInput hfilt hcl))
+  · let clOf (a : ℕ) : Finset (Fin x.n) := univ.filter fun i : Fin x.n ↦ assign.getD i.1 0 = a
+    have hcl_eval : ∀ a : ℕ, uKMeansSqDistClusterCode ((x, assign), a) =
+        (∑ i ∈ clOf a, ∑ j ∈ clOf a, (ucpDist x i j) ^ 2) / (2 * ((clOf a).card : ℚ)) := by
+      intro a
+      unfold uKMeansSqDistClusterCode
+      dsimp only
+      have hcnt_eq :
+          ((List.range x.n).map fun i ↦ if decide (assign.getD i 0 = a) then (1 : ℚ) else 0).sum =
+            ((clOf a).card : ℚ) := by
+        rw [sum_map_range_rat_gmm, ← Fin.sum_univ_eq_sum_range, Finset.card_eq_sum_ones,
+          Nat.cast_sum, sum_filter]
+        exact sum_congr rfl fun i _ ↦ by simp
+      have hpair_eq :
+          ((List.range x.n).map fun i ↦
+            ((List.range x.n).map fun j ↦
+              if decide (assign.getD i 0 = a) && decide (assign.getD j 0 = a) then
+                distEntry x.dist i j * distEntry x.dist i j
+              else 0).sum).sum =
+            ∑ i ∈ clOf a, ∑ j ∈ clOf a, (ucpDist x i j) ^ 2 := by
+        rw [sum_map_range_rat_gmm, ← Fin.sum_univ_eq_sum_range]
+        simp_rw [sum_map_range_rat_gmm, ← Fin.sum_univ_eq_sum_range, ucpDist_eq_distEntry,
+          ← sq]
+        rw [sum_filter]
+        refine sum_congr rfl fun i _ ↦ ?_
+        by_cases hi : assign.getD i.1 0 = a
+        · simp only [hi, decide_true, Bool.true_and, ↓reduceIte]
+          dsimp only [clOf]
+          rw [sum_filter]
+          refine sum_congr rfl fun j _ ↦ ?_
+          by_cases hj : assign.getD j.1 0 = a
+          · simp only [hj, decide_true, ↓reduceIte]
+          · simp only [hj, decide_false, Bool.false_eq_true, ↓reduceIte]
+        · simp only [hi, decide_false, Bool.false_and, Bool.false_eq_true, ↓reduceIte,
+            sum_const_zero]
+      rw [hcnt_eq, hpair_eq]
+      by_cases h0 : ((clOf a).card : ℚ) = 0
+      · simp [h0]
+      · simp [h0]
+    have hparts_bij :
+        ((List.range x.n).filter fun a ↦ decide (a < x.k)) =
+          (List.range x.k).map id := by
+      have hkle : x.k ≤ x.n := h.2.1
+      clear hcl_eval
+      have hsub : x.n = x.k + (x.n - x.k) := (Nat.add_sub_of_le hkle).symm
+      rw [hsub, List.range_add, List.filter_append]
+      have h1 : (List.range x.k).filter (fun a ↦ decide (a < x.k)) = List.range x.k :=
+        List.filter_eq_self.mpr fun a ha ↦ decide_eq_true (List.mem_range.mp ha)
+      have h2 : ((List.range (x.n - x.k)).map (x.k + ·)).filter
+          (fun a ↦ decide (a < x.k)) = [] := by
+        rw [List.filter_eq_nil_iff]
+        intro a ha
+        simp only [List.mem_map, List.mem_range] at ha
+        rcases ha with ⟨b, _, rfl⟩
+        simp
+      rw [h1, h2, List.append_nil, List.map_id]
+    unfold uKMeansSqDistEvalCode uKMeansSqDist
+    rw [hparts_bij, List.map_id, sum_map_range_rat_gmm]
+    congr 1
+    have hinj : Set.InjOn clOf (Finset.range x.k : Finset ℕ) := by
+      intro a₁ ha₁ a₂ ha₂ heq
+      obtain ⟨i, hi, heqi⟩ := h.2.2.2.2 a₁ (mem_range.mp ha₁)
+      have hmem : (⟨i, hi⟩ : Fin x.n) ∈ clOf a₁ := mem_filter.mpr ⟨mem_univ _, heqi⟩
+      rw [heq] at hmem
+      exact heqi.symm.trans (mem_filter.mp hmem).2
+    rw [partitionOfAssign_parts, sum_image (fun a₁ ha₁ a₂ ha₂ heq ↦ hinj ha₁ ha₂ heq)]
+    exact sum_congr rfl fun a _ ↦ hcl_eval a
 
 /-! ### 2. Section 4.2: Spherical Gaussian Mixture Models and EM (`main.tex:639–705`) -/
 
@@ -501,6 +702,20 @@ def SphericalTwoGMMMLE : Set SphericalGMMMLEInstance :=
           (fun (i : Fin x.n) (r : Fin x.p) ↦ (pointCoord x.points i.1 r.1 : ℝ))
           (x.sigmaSq : ℝ) π μ}
 
+/-- **Full-Log-Likelihood 2-Component Spherical GMM MLE Decision Problem**:
+given rational points `x_1, ..., x_n ∈ ℚ^p`, shared variance `σ² > 0`, and rational threshold `T`,
+decide whether there exist `π ∈ Δ^1` and centers `μ_1, μ_2 ∈ ℝ^p` attaining full Gaussian mixture
+log-likelihood `gmmLogLikelihood pts ⟨π, μ, √σ²⟩ ≥ T` (`eq:gmm_ll`, `main.tex:656, 695`). -/
+@[expose]
+def SphericalTwoGMMMLEFull : Set SphericalGMMMLEInstance :=
+  {x | 0 < x.sigmaSq ∧
+    ∃ (π : Fin 2 → ℝ) (μ : Fin 2 → Fin x.p → ℝ),
+      (∀ a : Fin 2, 0 ≤ π a) ∧ ∑ a : Fin 2, π a = 1 ∧
+      (x.threshold : ℝ) ≤
+        gmmLogLikelihood
+          (fun (i : Fin x.n) (r : Fin x.p) ↦ (pointCoord x.points i.1 r.1 : ℝ))
+          ⟨π, μ, Real.sqrt (x.sigmaSq : ℝ)⟩}
+
 private def rowDenomProd (row : List ℚ) : ℕ :=
   (row.map Rat.den).prod
 
@@ -700,27 +915,13 @@ private lemma exists_twoPartition_realKMeansCost_le_centers {n d : ℕ} (points 
     by_cases hle : euclidSqDist (pts i) (μ 0) ≤ euclidSqDist (pts i) (μ 1)
     · simp [hle]
     · simp [hle, le_of_not_ge hle]
-  let Q : Finpartition (univ : Finset (Fin n)) :=
-    Finpartition.ofErase (univ.image fun a : Fin 2 ↦ univ.filter fun i : Fin n ↦ best i = a)
-      (by
-        apply Set.PairwiseDisjoint.supIndep
-        intro A hA B hB hAB
-        simp only [coe_image, coe_univ, Set.image_univ, Set.mem_range] at hA hB
-        rcases hA with ⟨a₁, rfl⟩
-        rcases hB with ⟨a₂, rfl⟩
-        refine Finset.disjoint_left.mpr fun i hi1 hi2 ↦ hAB ?_
-        simp only [id_eq, mem_filter, mem_univ, true_and] at hi1 hi2
-        rw [← hi1, hi2])
-      (by
-        ext i
-        simp only [sup_image, id_eq, Function.comp_def, sup_eq_biUnion, mem_biUnion, mem_univ,
-          true_and, mem_filter, iff_true]
-        exact ⟨best i, rfl⟩)
+  let Q := bestFinpartition best
   have hQcard : Q.parts.card ≤ 2 :=
     card_erase_le.trans (card_image_le.trans_eq (by simp))
   have hQprop : ∀ D ∈ Q.parts, ∃ a : Fin 2, ∀ i ∈ D, best i = a := by
     intro D hD
-    simp only [Q, Finpartition.ofErase_parts, mem_erase, mem_image, mem_univ, true_and] at hD
+    simp only [Q, bestFinpartition, Finpartition.ofErase_parts, mem_erase, mem_image, mem_univ,
+      true_and] at hD
     rcases hD with ⟨_, a, rfl⟩
     exact ⟨a, fun i hi ↦ (mem_filter.mp hi).2⟩
   obtain ⟨P, hPk, hPprop⟩ :=
@@ -789,17 +990,12 @@ def fromTwoMeansToGMM (x : EuclideanKMeansInstance) : SphericalGMMMLEInstance :=
 
 theorem computableInPolyTime_fromTwoMeansToGMM :
     ComputableInPolyTime fromTwoMeansToGMM encEuclideanKMeans encSphericalGMMMLE := by
-  have hn : ComputableInPolyTime EuclideanKMeansInstance.n encEuclideanKMeans encUnary :=
-    by fun_prop
+  have hn := encEuclideanKMeans_n_polyTime id'
   have hn_bin := unary_to_binary.comp hn
-  have hd : ComputableInPolyTime EuclideanKMeansInstance.d encEuclideanKMeans encUnary :=
-    by fun_prop
-  have hpts : ComputableInPolyTime EuclideanKMeansInstance.points
-      encEuclideanKMeans (encList (encList encRat)) := by fun_prop
-  have hk : ComputableInPolyTime EuclideanKMeansInstance.k encEuclideanKMeans encNat :=
-    by fun_prop
-  have hB : ComputableInPolyTime EuclideanKMeansInstance.bound encEuclideanKMeans encRat :=
-    by fun_prop
+  have hd := encEuclideanKMeans_d_polyTime id'
+  have hpts := encEuclideanKMeans_points_polyTime id'
+  have hk := encEuclideanKMeans_k_polyTime id'
+  have hB := encEuclideanKMeans_bound_polyTime id'
   have hbden : ComputableInPolyTime (fun x : EuclideanKMeansInstance ↦ x.bound.den)
       encEuclideanKMeans encNat := by fun_prop
   have hD : ComputableInPolyTime (fun x : EuclideanKMeansInstance ↦ pointsDenomProd x.points)
@@ -826,6 +1022,201 @@ theorem computableInPolyTime_fromTwoMeansToGMM :
     (encSphericalGMMMLE_mk_polyTime hn hd hpts hsig hthr)
     (const noSphericalGMM)
 
+private lemma twoMeans_yes_kernel_bound (x : EuclideanKMeansInstance) (hcond : x.k = 2 ∧ 2 ≤ x.n)
+    (hx : x ∈ TwoMeans) :
+    let D := pointsDenomProd x.points
+    let M := x.bound.den * x.n * x.n * (D * D)
+    let sigmaSq : ℚ := (1 : ℚ) / (4 * (x.n : ℚ) * (M : ℚ))
+    let pts : Fin x.n → Fin x.d → ℝ := fun i r ↦ (pointCoord x.points i.1 r.1 : ℝ)
+    ∃ (π : Fin 2 → ℝ) (μ : Fin 2 → Fin x.d → ℝ),
+      (∀ a : Fin 2, 0 ≤ π a) ∧ ∑ a : Fin 2, π a = 1 ∧
+      - (x.n : ℝ) * Real.log 2 - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) ≤
+        gmmKernelLogLikelihood pts (sigmaSq : ℝ) π μ := by
+  intro D M sigmaSq pts
+  have hM_pos : 0 < M :=
+    Nat.mul_pos
+      (Nat.mul_pos (Nat.mul_pos x.bound.pos (by omega)) (by omega))
+      (Nat.mul_pos (pointsDenomProd_pos x.points) (pointsDenomProd_pos x.points))
+  have hsig_pos_r : (0 : ℝ) < (sigmaSq : ℝ) := by
+    have hn_pos : (0 : ℚ) < x.n := Nat.cast_pos.mpr (by omega)
+    have hM_pos_q : (0 : ℚ) < M := Nat.cast_pos.mpr hM_pos
+    exact_mod_cast (by dsimp [sigmaSq]; positivity : 0 < sigmaSq)
+  rcases hx with ⟨_, P, hPcard, hcost⟩
+  rw [hcond.1] at hPcard
+  let e : P.parts ≃ Fin 2 := P.parts.equivFin.trans (finCongr hPcard)
+  let π : Fin 2 → ℝ := fun _ ↦ 1 / 2
+  let μ : Fin 2 → Fin x.d → ℝ := fun a r ↦ (centroidCoord x.points (e.symm a).1 r.1 : ℝ)
+  refine ⟨π, μ, fun _ ↦ by norm_num [π], by rw [Fin.sum_univ_two]; norm_num [π], ?_⟩
+  unfold gmmKernelLogLikelihood
+  rw [sum_parts P]
+  have hblock : ∀ C (hC : C ∈ P.parts),
+      ∑ i ∈ C, (- Real.log 2 - euclidSqDist (pts i) (μ (e ⟨C, hC⟩)) / (2 * (sigmaSq : ℝ))) ≤
+        ∑ i ∈ C, Real.log (∑ a : Fin 2,
+          π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))) := by
+    intro C hC
+    refine sum_le_sum fun i _ ↦ ?_
+    set a₀ := e ⟨C, hC⟩
+    let g (a : Fin 2) : ℝ :=
+      π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))
+    have hterm_pos : 0 < g a₀ := mul_pos (by norm_num [π]) (Real.exp_pos _)
+    have hle_sum : g a₀ ≤ ∑ a : Fin 2, g a :=
+      single_le_sum (f := g) (fun a _ ↦ mul_nonneg (by norm_num [π]) (Real.exp_pos _).le)
+        (mem_univ a₀)
+    have hlog := Real.log_le_log hterm_pos hle_sum
+    have hlog_eq : Real.log (g a₀) =
+        - Real.log 2 - euclidSqDist (pts i) (μ a₀) / (2 * (sigmaSq : ℝ)) := by
+      dsimp [g, π]
+      rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp, one_div, Real.log_inv]
+      ring
+    linarith
+  have hsum_low :
+      ∑ C ∈ P.parts.attach,
+        ∑ i ∈ C.1, (- Real.log 2 - euclidSqDist (pts i) (μ (e C)) / (2 * (sigmaSq : ℝ))) ≤
+      ∑ C ∈ P.parts,
+        ∑ i ∈ C, Real.log (∑ a : Fin 2,
+          π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))) := by
+    rw [← sum_attach P.parts]
+    exact sum_le_sum fun C _ ↦ hblock C.1 C.2
+  have hlhs_eq :
+      ∑ C ∈ P.parts.attach,
+        ∑ i ∈ C.1, (- Real.log 2 - euclidSqDist (pts i) (μ (e C)) / (2 * (sigmaSq : ℝ))) =
+      - (x.n : ℝ) * Real.log 2 - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) := by
+    have hC_eq : ∀ C : P.parts,
+        ∑ i ∈ C.1, euclidSqDist (pts i) (μ (e C)) =
+          (kmeansClusterCost x.d x.points C.1 : ℝ) := by
+      intro C
+      have hsymm : (e.symm (e C)).1 = C.1 := by simp
+      rw [kmeansClusterCost_eq_sum_sq_centroid]
+      unfold euclidSqDist
+      push_cast
+      refine sum_congr rfl fun i _ ↦ ?_
+      rw [← Fin.sum_univ_eq_sum_range]
+      exact sum_congr rfl fun r _ ↦ by dsimp [pts, μ]; rw [hsymm]
+    have h1 : ∀ C : P.parts,
+        ∑ i ∈ C.1, (- Real.log 2 - euclidSqDist (pts i) (μ (e C)) / (2 * (sigmaSq : ℝ))) =
+          - (C.1.card : ℝ) * Real.log 2 -
+            (kmeansClusterCost x.d x.points C.1 : ℝ) / (2 * (sigmaSq : ℝ)) := by
+      intro C
+      rw [sum_sub_distrib, sum_const, nsmul_eq_mul, ← sum_div, hC_eq C]
+      ring
+    rw [sum_congr rfl fun C _ ↦ h1 C, sum_sub_distrib, ← sum_div]
+    have hcard_sum : ∑ x_1 ∈ P.parts.attach, (- (x_1.1.card : ℝ) * Real.log 2) =
+        - (x.n : ℝ) * Real.log 2 := by
+      simp_rw [neg_mul, sum_neg_distrib, ← sum_mul]
+      rw [sum_attach P.parts (fun C : Finset (Fin x.n) ↦ (C.card : ℝ)), ← Nat.cast_sum,
+        sum_card_parts P, Fintype.card_fin]
+    have hkm_sum : ∑ x_1 ∈ P.parts.attach, (kmeansClusterCost x.d x.points x_1.1 : ℝ) =
+        (kmeansCost x.n x.d x.points P : ℝ) := by
+      rw [sum_attach P.parts (fun C : Finset (Fin x.n) ↦
+        (kmeansClusterCost x.d x.points C : ℝ)), kmeansCost_eq_sum_parts]
+      push_cast
+      rfl
+    rw [hcard_sum, hkm_sum]
+  have hcost_r : (kmeansCost x.n x.d x.points P : ℝ) ≤ (x.bound : ℝ) := by exact_mod_cast hcost
+  have hdiv_le :
+      (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) ≤
+        (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) :=
+    div_le_div_of_nonneg_right hcost_r (by linarith)
+  linarith
+
+private lemma twoMeans_no_kernel_bound (x : EuclideanKMeansInstance) (hcond : x.k = 2 ∧ 2 ≤ x.n)
+    (hnot : x ∉ TwoMeans) {π : Fin 2 → ℝ} {μ : Fin 2 → Fin x.d → ℝ}
+    (hπ_nn : ∀ a : Fin 2, 0 ≤ π a) (hπ_sum : ∑ a : Fin 2, π a = 1) :
+    let D := pointsDenomProd x.points
+    let M := x.bound.den * x.n * x.n * (D * D)
+    let sigmaSq : ℚ := (1 : ℚ) / (4 * (x.n : ℚ) * (M : ℚ))
+    let pts : Fin x.n → Fin x.d → ℝ := fun i r ↦ (pointCoord x.points i.1 r.1 : ℝ)
+    gmmKernelLogLikelihood pts (sigmaSq : ℝ) π μ ≤
+      - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) - 2 * (x.n : ℝ) := by
+  intro D M sigmaSq pts
+  have hM_pos : 0 < M :=
+    Nat.mul_pos
+      (Nat.mul_pos (Nat.mul_pos x.bound.pos (by omega)) (by omega))
+      (Nat.mul_pos (pointsDenomProd_pos x.points) (pointsDenomProd_pos x.points))
+  have hsig_pos_r : (0 : ℝ) < (sigmaSq : ℝ) := by
+    have hn_pos : (0 : ℚ) < x.n := Nat.cast_pos.mpr (by omega)
+    have hM_pos_q : (0 : ℚ) < M := Nat.cast_pos.mpr hM_pos
+    exact_mod_cast (by dsimp [sigmaSq]; positivity : 0 < sigmaSq)
+  obtain ⟨P, hPcard, hP_le_min⟩ :=
+    exists_twoPartition_realKMeansCost_le_centers x.points hcond.2 μ
+  have hgt_bound : x.bound < kmeansCost x.n x.d x.points P := by
+    by_contra hle
+    push Not at hle
+    exact hnot ⟨hcond.1, P, hcond.1.symm ▸ hPcard, hle⟩
+  have hgap := one_div_le_kmeansCost_sub_bound x hPcard hgt_bound
+  have hgap_r : (x.bound : ℝ) + (1 : ℝ) / (M : ℝ) ≤ (kmeansCost x.n x.d x.points P : ℝ) := by
+    have hq : x.bound + (1 : ℚ) / (M : ℚ) ≤ kmeansCost x.n x.d x.points P := by linarith
+    have hq_r : ((x.bound + (1 : ℚ) / (M : ℚ) : ℚ) : ℝ) ≤ (kmeansCost x.n x.d x.points P : ℝ) :=
+      Rat.cast_le.mpr hq
+    push_cast at hq_r
+    exact hq_r
+  obtain ⟨a₀, ha₀⟩ : ∃ a₀ : Fin 2, 0 < π a₀ := by
+    by_contra hall
+    push Not at hall
+    have := sum_nonpos fun a (_ : a ∈ (univ : Finset (Fin 2))) ↦ hall a
+    linarith
+  have hupper_each : ∀ i : Fin x.n,
+      Real.log (∑ a : Fin 2,
+        π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))) ≤
+      - min (euclidSqDist (pts i) (μ 0)) (euclidSqDist (pts i) (μ 1)) / (2 * (sigmaSq : ℝ)) := by
+    intro i
+    set m_i := min (euclidSqDist (pts i) (μ 0)) (euclidSqDist (pts i) (μ 1))
+    let g (a : Fin 2) : ℝ := π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))
+    have hpos : 0 < ∑ a : Fin 2, g a :=
+      lt_of_lt_of_le (mul_pos ha₀ (Real.exp_pos _))
+        (single_le_sum (f := g) (fun a _ ↦ mul_nonneg (hπ_nn a) (Real.exp_pos _).le) (mem_univ a₀))
+    have hle_exp : ∑ a : Fin 2, g a ≤ Real.exp (- m_i / (2 * (sigmaSq : ℝ))) := by
+      calc
+        ∑ a : Fin 2, g a ≤ ∑ a : Fin 2, π a * Real.exp (- m_i / (2 * (sigmaSq : ℝ))) := by
+          refine sum_le_sum fun a _ ↦ mul_le_mul_of_nonneg_left ?_ (hπ_nn a)
+          rw [Real.exp_le_exp]
+          have hm_le : m_i ≤ euclidSqDist (pts i) (μ a) := by
+            fin_cases a
+            · exact min_le_left _ _
+            · exact min_le_right _ _
+          exact div_le_div_of_nonneg_right (neg_le_neg hm_le) (by linarith)
+        _ = Real.exp (- m_i / (2 * (sigmaSq : ℝ))) := by rw [← sum_mul, hπ_sum, one_mul]
+    simpa [g, Real.log_exp] using Real.log_le_log hpos hle_exp
+  have hupper_sum :
+      gmmKernelLogLikelihood pts (sigmaSq : ℝ) π μ ≤
+        - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) := by
+    calc
+      gmmKernelLogLikelihood pts (sigmaSq : ℝ) π μ ≤
+          ∑ i : Fin x.n,
+            (- min (euclidSqDist (pts i) (μ 0)) (euclidSqDist (pts i) (μ 1)) /
+              (2 * (sigmaSq : ℝ))) :=
+        sum_le_sum fun i _ ↦ hupper_each i
+      _ = - (∑ i : Fin x.n, min (euclidSqDist (pts i) (μ 0)) (euclidSqDist (pts i) (μ 1))) /
+          (2 * (sigmaSq : ℝ)) := by rw [← sum_div, sum_neg_distrib, neg_div]
+      _ ≤ - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) :=
+        div_le_div_of_nonneg_right (neg_le_neg hP_le_min) (by linarith)
+  have hgap_term : (1 / (M : ℝ)) / (2 * (sigmaSq : ℝ)) = 2 * (x.n : ℝ) := by
+    have hsig_r : (sigmaSq : ℝ) = 1 / (4 * (x.n : ℝ) * (M : ℝ)) := by
+      dsimp [sigmaSq]; push_cast; rfl
+    have hn_ne : (x.n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hM_ne : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hM_pos.ne'
+    rw [hsig_r]
+    field_simp [hn_ne, hM_ne]
+    ring
+  have hstrict :
+      - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) ≤
+        - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) - 2 * (x.n : ℝ) := by
+    have h1 : - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) ≤
+        - ((x.bound : ℝ) + 1 / (M : ℝ)) / (2 * (sigmaSq : ℝ)) :=
+      div_le_div_of_nonneg_right (neg_le_neg hgap_r) (by linarith)
+    have h2 : - ((x.bound : ℝ) + 1 / (M : ℝ)) / (2 * (sigmaSq : ℝ)) =
+        - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) - (1 / (M : ℝ)) / (2 * (sigmaSq : ℝ)) := by ring
+    linarith
+  linarith
+
+private lemma twoMeans_notMem_of_not_cond {x : EuclideanKMeansInstance}
+    (hcond : ¬(x.k = 2 ∧ 2 ≤ x.n)) : x ∉ TwoMeans := by
+  rintro ⟨hk2, P, hPcard, _⟩
+  rw [hk2] at hPcard
+  have hle := le_card_of_mem_kPartitions (mem_kPartitions_iff.mpr hPcard)
+  rw [Fintype.card_fin] at hle
+  exact hcond ⟨hk2, hle⟩
+
 /-- `TwoMeans` reduces in polynomial time to `SphericalTwoGMMMLE`. -/
 theorem polyTimeReducible_TwoMeans_SphericalTwoGMMMLE :
     PolyTimeReducible encEuclideanKMeans encSphericalGMMMLE TwoMeans SphericalTwoGMMMLE := by
@@ -835,213 +1226,257 @@ theorem polyTimeReducible_TwoMeans_SphericalTwoGMMMLE :
   · simp only [decide_eq_true hcond.1, decide_eq_true hcond.2, Bool.and_self, ↓reduceIte]
     set D := pointsDenomProd x.points
     set M := x.bound.den * x.n * x.n * (D * D)
-    have hM_pos : 0 < M :=
-      Nat.mul_pos
-        (Nat.mul_pos (Nat.mul_pos x.bound.pos (by omega)) (by omega))
-        (Nat.mul_pos (pointsDenomProd_pos x.points) (pointsDenomProd_pos x.points))
     set sigmaSq : ℚ := (1 : ℚ) / (4 * (x.n : ℚ) * (M : ℚ))
+    have hM_pos : 0 < M :=
+      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos x.bound.pos (by omega)) (by omega))
+        (Nat.mul_pos (pointsDenomProd_pos x.points) (pointsDenomProd_pos x.points))
     have hsig_pos : 0 < sigmaSq := by
-      dsimp [sigmaSq]
       have hn_pos : (0 : ℚ) < x.n := Nat.cast_pos.mpr (by omega)
       have hM_pos_q : (0 : ℚ) < M := Nat.cast_pos.mpr hM_pos
-      positivity
-    have hsig_pos_r : (0 : ℝ) < (sigmaSq : ℝ) := by exact_mod_cast hsig_pos
-    let pts (i : Fin x.n) (r : Fin x.d) : ℝ := (pointCoord x.points i.1 r.1 : ℝ)
+      dsimp [sigmaSq]; positivity
     constructor
-    · rintro ⟨_, P, hPcard, hcost⟩
-      rw [hcond.1] at hPcard
-      let e : P.parts ≃ Fin 2 := P.parts.equivFin.trans (finCongr hPcard)
-      let π : Fin 2 → ℝ := fun _ ↦ 1 / 2
-      let μ : Fin 2 → Fin x.d → ℝ := fun a r ↦ (centroidCoord x.points (e.symm a).1 r.1 : ℝ)
-      unfold SphericalTwoGMMMLE
-      dsimp only [Set.mem_ofPred_eq]
-      refine ⟨hsig_pos, π, μ, fun _ ↦ by norm_num [π], by rw [Fin.sum_univ_two]; norm_num [π], ?_⟩
-      change ((- x.bound / (2 * sigmaSq) - (x.n : ℚ) : ℚ) : ℝ) ≤
-        gmmKernelLogLikelihood pts (sigmaSq : ℝ) π μ
-      unfold gmmKernelLogLikelihood
-      rw [sum_parts P]
-      have hblock : ∀ C (hC : C ∈ P.parts),
-          ∑ i ∈ C, (-1 - euclidSqDist (pts i) (μ (e ⟨C, hC⟩)) / (2 * (sigmaSq : ℝ))) ≤
-            ∑ i ∈ C, Real.log (∑ a : Fin 2,
-              π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))) := by
-        intro C hC
-        refine sum_le_sum fun i _ ↦ ?_
-        set a₀ := e ⟨C, hC⟩
-        let g (a : Fin 2) : ℝ :=
-          π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))
-        have hterm_pos : 0 < g a₀ := mul_pos (by norm_num [π]) (Real.exp_pos _)
-        have hle_sum : g a₀ ≤ ∑ a : Fin 2, g a :=
-          single_le_sum (f := g) (fun a _ ↦ mul_nonneg (by norm_num [π]) (Real.exp_pos _).le)
-            (mem_univ a₀)
-        have hlog := Real.log_le_log hterm_pos hle_sum
-        have hlog_eq : Real.log (g a₀) =
-            - Real.log 2 - euclidSqDist (pts i) (μ a₀) / (2 * (sigmaSq : ℝ)) := by
-          dsimp [g, π]
-          rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp, one_div, Real.log_inv]
-          ring
-        have hlt2 : Real.log 2 < 1 := Real.log_two_lt_one
-        linarith
-      have hsum_low :
-          ∑ C ∈ P.parts.attach,
-            ∑ i ∈ C.1, (-1 - euclidSqDist (pts i) (μ (e C)) / (2 * (sigmaSq : ℝ))) ≤
-          ∑ C ∈ P.parts,
-            ∑ i ∈ C, Real.log (∑ a : Fin 2,
-              π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))) := by
-        rw [← sum_attach P.parts]
-        exact sum_le_sum fun C _ ↦ hblock C.1 C.2
-      have hlhs_eq :
-          ∑ C ∈ P.parts.attach,
-            ∑ i ∈ C.1, (-1 - euclidSqDist (pts i) (μ (e C)) / (2 * (sigmaSq : ℝ))) =
-          - (x.n : ℝ) - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) := by
-        have hC_eq : ∀ C : P.parts,
-            ∑ i ∈ C.1, euclidSqDist (pts i) (μ (e C)) =
-              (kmeansClusterCost x.d x.points C.1 : ℝ) := by
-          intro C
-          have hsymm : (e.symm (e C)).1 = C.1 := by simp
-          rw [kmeansClusterCost_eq_sum_sq_centroid]
-          unfold euclidSqDist
-          push_cast
-          refine sum_congr rfl fun i _ ↦ ?_
-          rw [← Fin.sum_univ_eq_sum_range]
-          exact sum_congr rfl fun r _ ↦ by dsimp [pts, μ]; rw [hsymm]
-        have h1 : ∀ C : P.parts,
-            ∑ i ∈ C.1, (-1 - euclidSqDist (pts i) (μ (e C)) / (2 * (sigmaSq : ℝ))) =
-              - (C.1.card : ℝ) -
-                (kmeansClusterCost x.d x.points C.1 : ℝ) / (2 * (sigmaSq : ℝ)) := by
-          intro C
-          rw [sum_sub_distrib, sum_const, nsmul_eq_mul, ← sum_div, hC_eq C]
-          ring
-        rw [sum_congr rfl fun C _ ↦ h1 C, sum_sub_distrib, sum_neg_distrib, ← sum_div]
-        have hcard_sum : ∑ x_1 ∈ P.parts.attach, (x_1.1.card : ℝ) = (x.n : ℝ) := by
-          rw [sum_attach P.parts (fun C : Finset (Fin x.n) ↦ (C.card : ℝ)), ← Nat.cast_sum,
-            sum_card_parts P, Fintype.card_fin]
-        have hkm_sum : ∑ x_1 ∈ P.parts.attach, (kmeansClusterCost x.d x.points x_1.1 : ℝ) =
-            (kmeansCost x.n x.d x.points P : ℝ) := by
-          rw [sum_attach P.parts (fun C : Finset (Fin x.n) ↦
-            (kmeansClusterCost x.d x.points C : ℝ)), kmeansCost_eq_sum_parts]
-          push_cast
-          rfl
-        rw [hcard_sum, hkm_sum]
-      have hcost_r : (kmeansCost x.n x.d x.points P : ℝ) ≤ (x.bound : ℝ) := by
-        exact_mod_cast hcost
-      have hdiv_le :
-          (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) ≤
-            (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) :=
-        div_le_div_of_nonneg_right hcost_r (by linarith)
-      calc
-        ((- x.bound / (2 * sigmaSq) - (x.n : ℚ) : ℚ) : ℝ)
-            = - (x.n : ℝ) - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) := by push_cast; ring
-        _ ≤ - (x.n : ℝ) - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) := by linarith
-        _ = ∑ C ∈ P.parts.attach,
-              ∑ i ∈ C.1, (-1 - euclidSqDist (pts i) (μ (e C)) / (2 * (sigmaSq : ℝ))) :=
-          hlhs_eq.symm
-        _ ≤ ∑ C ∈ P.parts,
-              ∑ i ∈ C, Real.log (∑ a : Fin 2,
-                π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))) := hsum_low
+    · intro hx
+      obtain ⟨π, μ, hπ_nn, hπ_sum, hbound⟩ := twoMeans_yes_kernel_bound x hcond hx
+      refine ⟨hsig_pos, π, μ, hπ_nn, hπ_sum, ?_⟩
+      have hbound' : - ((x.n : ℝ) * Real.log 2) - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) ≤
+          gmmKernelLogLikelihood (fun (i : Fin x.n) (r : Fin x.d) ↦
+            (pointCoord x.points i.1 r.1 : ℝ)) (sigmaSq : ℝ) π μ := by
+        rw [← neg_mul]
+        dsimp only [sigmaSq, M, D]
+        exact hbound
+      change ((- x.bound / (2 * sigmaSq) - (x.n : ℚ) : ℚ) : ℝ) ≤ _
+      push_cast
+      have hlt2 : Real.log 2 < 1 := Real.log_two_lt_one
+      have hn_nn : (0 : ℝ) ≤ (x.n : ℝ) := Nat.cast_nonneg _
+      have hlog_le : (x.n : ℝ) * Real.log 2 ≤ (x.n : ℝ) :=
+        mul_le_of_le_one_right hn_nn hlt2.le
+      rw [neg_div]
+      linarith
     · intro hmem
-      unfold SphericalTwoGMMMLE at hmem
-      dsimp only [Set.mem_ofPred_eq] at hmem
+      unfold SphericalTwoGMMMLE at hmem; dsimp only [Set.mem_ofPred_eq] at hmem
       rcases hmem with ⟨_, π, μ, hπ_nn, hπ_sum, hge⟩
       by_contra hnot
-      obtain ⟨P, hPcard, hP_le_min⟩ :=
-        exists_twoPartition_realKMeansCost_le_centers x.points hcond.2 μ
-      have hgt_bound : x.bound < kmeansCost x.n x.d x.points P := by
-        by_contra hle
-        push Not at hle
-        exact hnot ⟨hcond.1, P, hcond.1.symm ▸ hPcard, hle⟩
-      have hgap := one_div_le_kmeansCost_sub_bound x hPcard hgt_bound
-      have hgap_r : (x.bound : ℝ) + (1 : ℝ) / (M : ℝ) ≤ (kmeansCost x.n x.d x.points P : ℝ) := by
-        have hq : x.bound + (1 : ℚ) / (M : ℚ) ≤ kmeansCost x.n x.d x.points P := by
-          linarith
-        have hqr : ((x.bound + (1 : ℚ) / (M : ℚ) : ℚ) : ℝ) ≤
-            (kmeansCost x.n x.d x.points P : ℝ) :=
-          Rat.cast_le.mpr hq
-        simpa using hqr
-      have hex_pos : ∃ a₀ : Fin 2, 0 < π a₀ := by
-        by_contra hall
-        push Not at hall
-        have := sum_nonpos fun a (_ : a ∈ (univ : Finset (Fin 2))) ↦ hall a
-        linarith
-      obtain ⟨a₀, ha₀⟩ := hex_pos
-      have hupper_each : ∀ i : Fin x.n,
-          Real.log (∑ a : Fin 2,
-            π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))) ≤
-          - min (euclidSqDist (pts i) (μ 0)) (euclidSqDist (pts i) (μ 1)) /
-            (2 * (sigmaSq : ℝ)) := by
-        intro i
-        set m_i := min (euclidSqDist (pts i) (μ 0)) (euclidSqDist (pts i) (μ 1))
-        let g (a : Fin 2) : ℝ :=
-          π a * Real.exp (- euclidSqDist (pts i) (μ a) / (2 * (sigmaSq : ℝ)))
-        have hpos : 0 < ∑ a : Fin 2, g a :=
-          lt_of_lt_of_le (mul_pos ha₀ (Real.exp_pos _))
-            (single_le_sum (f := g) (fun a _ ↦ mul_nonneg (hπ_nn a) (Real.exp_pos _).le)
-              (mem_univ a₀))
-        have hle_exp : ∑ a : Fin 2, g a ≤ Real.exp (- m_i / (2 * (sigmaSq : ℝ))) := by
-          calc
-            ∑ a : Fin 2, g a ≤ ∑ a : Fin 2, π a * Real.exp (- m_i / (2 * (sigmaSq : ℝ))) := by
-              refine sum_le_sum fun a _ ↦ mul_le_mul_of_nonneg_left ?_ (hπ_nn a)
-              rw [Real.exp_le_exp]
-              have hm_le : m_i ≤ euclidSqDist (pts i) (μ a) := by
-                fin_cases a
-                · exact min_le_left _ _
-                · exact min_le_right _ _
-              exact div_le_div_of_nonneg_right (neg_le_neg hm_le) (by linarith)
-            _ = Real.exp (- m_i / (2 * (sigmaSq : ℝ))) := by
-              rw [← sum_mul, hπ_sum, one_mul]
-        simpa [g, Real.log_exp] using Real.log_le_log hpos hle_exp
-      have hupper_sum :
-          gmmKernelLogLikelihood pts (sigmaSq : ℝ) π μ ≤
-            - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) := by
-        calc
-          gmmKernelLogLikelihood pts (sigmaSq : ℝ) π μ ≤
-              ∑ i : Fin x.n,
-                (- min (euclidSqDist (pts i) (μ 0)) (euclidSqDist (pts i) (μ 1)) /
-                  (2 * (sigmaSq : ℝ))) :=
-            sum_le_sum fun i _ ↦ hupper_each i
-          _ = - (∑ i : Fin x.n,
-                min (euclidSqDist (pts i) (μ 0)) (euclidSqDist (pts i) (μ 1))) /
-              (2 * (sigmaSq : ℝ)) := by
-            rw [← sum_div, sum_neg_distrib, neg_div]
-          _ ≤ - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) :=
-            div_le_div_of_nonneg_right (neg_le_neg hP_le_min) (by linarith)
-      have hgap_term :
-          (1 / (M : ℝ)) / (2 * (sigmaSq : ℝ)) = 2 * (x.n : ℝ) := by
-        have hsig_r : (sigmaSq : ℝ) = 1 / (4 * (x.n : ℝ) * (M : ℝ)) := by
-          dsimp [sigmaSq]
-          push_cast
-          rfl
-        have hn_ne : (x.n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-        have hM_ne : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hM_pos.ne'
-        rw [hsig_r]
-        field_simp [hn_ne, hM_ne]
-        ring
-      have hstrict :
-          - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) ≤
-            - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) - 2 * (x.n : ℝ) := by
-        have h1 : - (kmeansCost x.n x.d x.points P : ℝ) / (2 * (sigmaSq : ℝ)) ≤
-            - ((x.bound : ℝ) + 1 / (M : ℝ)) / (2 * (sigmaSq : ℝ)) :=
-          div_le_div_of_nonneg_right (neg_le_neg hgap_r) (by linarith)
-        have h2 : - ((x.bound : ℝ) + 1 / (M : ℝ)) / (2 * (sigmaSq : ℝ)) =
-            - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) - (1 / (M : ℝ)) / (2 * (sigmaSq : ℝ)) := by
-          ring
-        linarith
+      have hup := twoMeans_no_kernel_bound x hcond hnot (μ := μ) hπ_nn hπ_sum
+      have hup' : gmmKernelLogLikelihood
+          (fun (i : Fin x.n) (r : Fin x.d) ↦ (pointCoord x.points i.1 r.1 : ℝ))
+          (sigmaSq : ℝ) π μ ≤ - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) - 2 * (x.n : ℝ) := by
+        dsimp only [sigmaSq, M, D]
+        exact hup
       have hn_pos_r : (0 : ℝ) < (x.n : ℝ) := Nat.cast_pos.mpr (by omega)
-      push_cast at hge
-      linarith
-  · have hcond_f : (decide (x.k = 2) && decide (2 ≤ x.n)) = false := by
-      rw [Bool.eq_false_iff]; intro ht
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at ht
-      exact hcond ht
+      push_cast at hge; linarith
+  · have hcond_f : (decide (x.k = 2) && decide (2 ≤ x.n)) = false :=
+      Bool.eq_false_iff.mpr fun ht ↦ hcond (by simpa [Bool.and_eq_true] using ht)
     simp only [hcond_f, Bool.false_eq_true, ↓reduceIte]
-    refine ⟨fun ⟨hk2, P, hPcard, _⟩ ↦ ?_, fun h ↦ (noSphericalGMM_notMem h).elim⟩
-    rw [hk2] at hPcard
-    have hle := le_card_of_mem_kPartitions (mem_kPartitions_iff.mpr hPcard)
-    rw [Fintype.card_fin] at hle
-    exact (hcond ⟨hk2, hle⟩).elim
+    exact ⟨fun h ↦ (twoMeans_notMem_of_not_cond hcond h).elim,
+      fun h ↦ (noSphericalGMM_notMem h).elim⟩
 
 /-- **Proposition 4.4 (`prop:gmm_nphard_final`, `main.tex:695`) — NP-Hardness of `k = 2` Spherical
 GMM Maximum Likelihood Estimation**: `SphericalTwoGMMMLE` is `NP`-hard. -/
 theorem SphericalTwoGMMMLE_npHard : NPHard encSphericalGMMMLE SphericalTwoGMMMLE :=
   TwoMeans_npHard.trans polyTimeReducible_TwoMeans_SphericalTwoGMMMLE
+
+private def noSphericalGMMFull : SphericalGMMMLEInstance :=
+  ⟨2, 0, [[0], [0]], 1, 1⟩
+
+private lemma noSphericalGMMFull_notMem : noSphericalGMMFull ∉ SphericalTwoGMMMLEFull := by
+  intro ⟨_, π, μ, hπ_nn, hπ_sum, hge⟩
+  have hsig1 : (noSphericalGMMFull.sigmaSq : ℝ) = 1 := by simp [noSphericalGMMFull]
+  have hthr1 : (noSphericalGMMFull.threshold : ℝ) = 1 := by simp [noSphericalGMMFull]
+  have heq := gmmLogLikelihood_eq_const_add_kernelLogLikelihood
+    (fun (i : Fin noSphericalGMMFull.n) (r : Fin noSphericalGMMFull.p) ↦
+      (pointCoord noSphericalGMMFull.points i.1 r.1 : ℝ))
+    (θ := ⟨π, μ, Real.sqrt (noSphericalGMMFull.sigmaSq : ℝ)⟩)
+    ⟨Real.sqrt_pos.mpr (by rw [hsig1]; exact zero_lt_one), hπ_nn, hπ_sum⟩
+  rw [heq] at hge
+  dsimp only at hge; have hp0 : noSphericalGMMFull.p = 0 := rfl
+  have hsum0 : ∀ a : Fin 2, ∀ i : Fin noSphericalGMMFull.n,
+      ∑ r : Fin noSphericalGMMFull.p,
+        ((pointCoord noSphericalGMMFull.points i.1 r.1 : ℝ) - μ a r) ^ 2 = 0 :=
+    fun _ _ ↦ Finset.sum_eq_zero fun r _ ↦ Fin.elim0 (hp0 ▸ r)
+  have hzero : gmmKernelLogLikelihood
+      (fun (i : Fin noSphericalGMMFull.n) (r : Fin noSphericalGMMFull.p) ↦
+        (pointCoord noSphericalGMMFull.points i.1 r.1 : ℝ))
+      ((Real.sqrt (noSphericalGMMFull.sigmaSq : ℝ)) ^ 2) π μ = 0 := by
+    unfold gmmKernelLogLikelihood euclidSqDist; simp [hsum0, hπ_sum]
+  rw [hzero, hp0, hthr1] at hge
+  simp only [pow_zero, Real.log_one, mul_zero, add_zero] at hge
+  norm_num at hge
+
+/-- Polynomial-time Tosh–Dasgupta reduction from `TwoMeans` to `SphericalTwoGMMMLEFull` (full
+normalized Gaussian log-likelihood `gmmLogLikelihood` against a rational threshold). -/
+def fromTwoMeansToGMMFull (x : EuclideanKMeansInstance) : SphericalGMMMLEInstance :=
+  if decide (x.k = 2) && decide (2 ≤ x.n) then
+    let D := pointsDenomProd x.points
+    let M := x.bound.den * x.n * x.n * (D * D)
+    let N := 4 * x.n * M
+    let sigmaSq : ℚ := (1 : ℚ) / (N : ℚ)
+    let cHat : ℚ := (((x.n * x.d : ℕ) : ℚ) / 2) * approxNegLogTwoPiSigmaSq N (x.d + 10)
+    ⟨x.n, x.d, x.points, sigmaSq, cHat - x.bound / (2 * sigmaSq) - (x.n : ℚ)⟩
+  else noSphericalGMMFull
+
+theorem computableInPolyTime_fromTwoMeansToGMMFull :
+    ComputableInPolyTime fromTwoMeansToGMMFull encEuclideanKMeans encSphericalGMMMLE := by
+  have hn := encEuclideanKMeans_n_polyTime id'
+  have hn_bin := unary_to_binary.comp hn
+  have hd := encEuclideanKMeans_d_polyTime id'
+  have hpts := encEuclideanKMeans_points_polyTime id'
+  have hk := encEuclideanKMeans_k_polyTime id'
+  have hB := encEuclideanKMeans_bound_polyTime id'
+  have hbden : ComputableInPolyTime (fun x : EuclideanKMeansInstance ↦ x.bound.den)
+      encEuclideanKMeans encNat := by fun_prop
+  have hD : ComputableInPolyTime (fun x : EuclideanKMeansInstance ↦ pointsDenomProd x.points)
+      encEuclideanKMeans encNat := computableInPolyTime_pointsDenomProd.comp hpts
+  have hN : ComputableInPolyTime
+      (fun x : EuclideanKMeansInstance ↦
+        4 * x.n * (x.bound.den * x.n * x.n * (pointsDenomProd x.points * pointsDenomProd x.points)))
+      encEuclideanKMeans encNat :=
+    binary_mul' (binary_mul' (const 4) hn_bin)
+      (binary_mul' (binary_mul' (binary_mul' hbden hn_bin) hn_bin) (binary_mul' hD hD))
+  have hsig := rat_div' (const 1) (rat_natCast.comp hN)
+  have hL := unary_add' hd (const 10)
+  have happrox := computableInPolyTime_approxNegLogTwoPiSigmaSq.comp (hN.prod hL)
+  have hnd : ComputableInPolyTime (fun x : EuclideanKMeansInstance ↦ x.n * x.d)
+      encEuclideanKMeans encUnary := unary_mul' hn hd
+  have hcHat := rat_mul'
+    (rat_div' (rat_natCast.comp (unary_to_binary.comp hnd)) (const 2)) happrox
+  have hthr := rat_sub'
+    (rat_sub' hcHat (rat_div' hB (rat_mul' (const 2) hsig)))
+    (rat_natCast.comp hn_bin)
+  unfold fromTwoMeansToGMMFull
+  dsimp only
+  exact ite' (bool_and' (decide_eq' hk (const 2)) (binary_le' (const 2) hn_bin))
+    (encSphericalGMMMLE_mk_polyTime hn hd hpts hsig hthr)
+    (const noSphericalGMMFull)
+
+private lemma nat_add_one_le_four_pow (d : ℕ) : (d + 1 : ℝ) ≤ (4 : ℝ) ^ d := by
+  induction d with
+  | zero => norm_num
+  | succ d ih =>
+    push_cast
+    have h1 : (1 : ℝ) ≤ (4 : ℝ) ^ d := by exact_mod_cast Nat.one_le_pow d 4 (by norm_num)
+    rw [pow_succ]; linarith
+
+/-- `TwoMeans` reduces in polynomial time to `SphericalTwoGMMMLEFull` (full Gaussian mixture
+log-likelihood `gmmLogLikelihood` with rational threshold). -/
+theorem polyTimeReducible_TwoMeans_SphericalTwoGMMMLEFull :
+    PolyTimeReducible encEuclideanKMeans encSphericalGMMMLE TwoMeans SphericalTwoGMMMLEFull := by
+  refine ⟨fromTwoMeansToGMMFull, computableInPolyTime_fromTwoMeansToGMMFull, fun x ↦ ?_⟩
+  unfold fromTwoMeansToGMMFull
+  by_cases hcond : x.k = 2 ∧ 2 ≤ x.n
+  · simp only [decide_eq_true hcond.1, decide_eq_true hcond.2, Bool.and_self, ↓reduceIte]
+    set D := pointsDenomProd x.points
+    set M := x.bound.den * x.n * x.n * (D * D)
+    set N := 4 * x.n * M
+    set sigmaSq : ℚ := (1 : ℚ) / (N : ℚ)
+    set cHat : ℚ := (((x.n * x.d : ℕ) : ℚ) / 2) * approxNegLogTwoPiSigmaSq N (x.d + 10)
+    have hM_pos : 0 < M :=
+      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos x.bound.pos (by omega)) (by omega))
+        (Nat.mul_pos (pointsDenomProd_pos x.points) (pointsDenomProd_pos x.points))
+    have hN_pos : 1 ≤ N := by dsimp [N]; nlinarith
+    have hsig_pos : 0 < sigmaSq := by
+      have hN_q : (0 : ℚ) < N := Nat.cast_pos.mpr hN_pos
+      dsimp [sigmaSq]; positivity
+    have hsig_pos_r : (0 : ℝ) < (sigmaSq : ℝ) := by exact_mod_cast hsig_pos
+    have hsig_eq' : sigmaSq = (1 : ℚ) / (4 * (x.n : ℚ) *
+        ((x.bound.den * x.n * x.n *
+          (pointsDenomProd x.points * pointsDenomProd x.points) : ℕ) : ℚ)) := by
+      dsimp only [sigmaSq, N, M, D]; push_cast; ring
+    let pts : Fin x.n → Fin x.d → ℝ := fun i r ↦ (pointCoord x.points i.1 r.1 : ℝ)
+    have hconst_eq :
+        - (x.n : ℝ) * Real.log ((Real.sqrt (2 * Real.pi * (Real.sqrt (sigmaSq : ℝ)) ^ 2)) ^ x.d) =
+          (((x.n * x.d : ℕ) : ℝ) / 2) * (Real.log (N : ℝ) - Real.log (2 * Real.pi)) := by
+      rw [Real.sq_sqrt hsig_pos_r.le, Real.log_pow,
+        Real.log_sqrt (mul_pos (by positivity) hsig_pos_r).le]
+      have hsig_r : (sigmaSq : ℝ) = (N : ℝ)⁻¹ := by dsimp [sigmaSq]; push_cast; simp
+      rw [hsig_r, ← div_eq_mul_inv, Real.log_div (by positivity) (by positivity)]
+      push_cast; ring
+    have herr := abs_approxNegLogTwoPiSigmaSq_sub_le (N := N) (L := x.d + 10) hN_pos (by omega)
+    have herr_c :
+        |((cHat : ℚ) : ℝ) -
+          (((x.n * x.d : ℕ) : ℝ) / 2) * (Real.log (N : ℝ) - Real.log (2 * Real.pi))| ≤
+          (x.n : ℝ) / 8 := by
+      have hpow_bound : 8 * (1 / 2 : ℝ) ^ (2 * (x.d + 10)) ≤ 1 / (4 * ((x.d : ℝ) + 1)) := by
+        have h1 : (1 / 2 : ℝ) ^ (2 * (x.d + 10)) =
+            (1 / 1048576 : ℝ) * ((1 / 4 : ℝ) ^ x.d) := by
+          have hexp : 2 * (x.d + 10) = 20 + 2 * x.d := by ring
+          rw [hexp, pow_add, pow_mul]; norm_num
+        have h2 : (1 / 4 : ℝ) ^ x.d ≤ 1 / ((x.d : ℝ) + 1) := by
+          have h4 := nat_add_one_le_four_pow x.d
+          rw [one_div, one_div, inv_pow]; exact inv_anti₀ (by positivity) h4
+        rw [h1]
+        calc
+          8 * ((1 / 1048576 : ℝ) * ((1 / 4 : ℝ) ^ x.d)) ≤
+              8 * ((1 / 1048576 : ℝ) * (1 / ((x.d : ℝ) + 1))) := by gcongr
+          _ ≤ 1 / (4 * ((x.d : ℝ) + 1)) := by
+            rw [← mul_assoc, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+            linarith [(Nat.cast_nonneg x.d : (0 : ℝ) ≤ (x.d : ℝ))]
+      have hmul : (((x.n * x.d : ℕ) : ℝ) / 2) *
+          |((approxNegLogTwoPiSigmaSq N (x.d + 10) : ℚ) : ℝ) -
+            (Real.log (N : ℝ) - Real.log (2 * Real.pi))| ≤ (x.n : ℝ) / 8 := by
+        have hle1 : (((x.n * x.d : ℕ) : ℝ) / 2) *
+            |((approxNegLogTwoPiSigmaSq N (x.d + 10) : ℚ) : ℝ) -
+              (Real.log (N : ℝ) - Real.log (2 * Real.pi))| ≤
+            (((x.n * x.d : ℕ) : ℝ) / 2) * (1 / (4 * ((x.d : ℝ) + 1))) := by
+          gcongr; exact herr.trans hpow_bound
+        have hle2 : (((x.n * x.d : ℕ) : ℝ) / 2) * (1 / (4 * ((x.d : ℝ) + 1))) ≤
+            (x.n : ℝ) / 8 := by
+          push_cast
+          have hd_pos : (0 : ℝ) < (x.d : ℝ) + 1 := by positivity
+          rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+          nlinarith [(Nat.cast_nonneg x.n : (0 : ℝ) ≤ (x.n : ℝ)),
+            (Nat.cast_nonneg x.d : (0 : ℝ) ≤ (x.d : ℝ))]
+        exact hle1.trans hle2
+      have hdiff : ((cHat : ℚ) : ℝ) -
+          (((x.n * x.d : ℕ) : ℝ) / 2) * (Real.log (N : ℝ) - Real.log (2 * Real.pi)) =
+          (((x.n * x.d : ℕ) : ℝ) / 2) *
+            (((approxNegLogTwoPiSigmaSq N (x.d + 10) : ℚ) : ℝ) -
+              (Real.log (N : ℝ) - Real.log (2 * Real.pi))) := by
+        dsimp [cHat]; push_cast; ring
+      rw [hdiff, abs_mul, abs_of_nonneg (by positivity)]; exact hmul
+    have hconst_r :
+        - (x.n : ℝ) * Real.log ((Real.sqrt (2 * Real.pi * (sigmaSq : ℝ))) ^ x.d) =
+          (((x.n * x.d : ℕ) : ℝ) / 2) * (Real.log (N : ℝ) - Real.log (2 * Real.pi)) := by
+      simpa [Real.sq_sqrt hsig_pos_r.le] using hconst_eq
+    constructor
+    · intro hx
+      obtain ⟨π, μ, hπ_nn, hπ_sum, hbound⟩ := twoMeans_yes_kernel_bound x hcond hx
+      refine ⟨hsig_pos, π, μ, hπ_nn, hπ_sum, ?_⟩
+      have hfull := gmmLogLikelihood_eq_const_add_kernelLogLikelihood pts
+        (θ := ⟨π, μ, Real.sqrt (sigmaSq : ℝ)⟩) ⟨Real.sqrt_pos.mpr hsig_pos_r, hπ_nn, hπ_sum⟩
+      rw [hfull, Real.sq_sqrt hsig_pos_r.le, hconst_r]
+      rw [abs_sub_le_iff] at herr_c
+      have hlog2 : Real.log 2 < 0.6931471808 := Real.log_two_lt_d9
+      have hlog_le : (x.n : ℝ) * Real.log 2 ≤ (x.n : ℝ) * 0.6931471808 :=
+        mul_le_mul_of_nonneg_left hlog2.le (Nat.cast_nonneg x.n)
+      have hbound' : - ((x.n : ℝ) * Real.log 2) - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) ≤
+          gmmKernelLogLikelihood pts (sigmaSq : ℝ) π μ := by
+        rw [← neg_mul, hsig_eq']; exact hbound
+      have hn_nn : (0 : ℝ) ≤ (x.n : ℝ) := Nat.cast_nonneg x.n
+      change ((cHat - x.bound / (2 * sigmaSq) - (x.n : ℚ) : ℚ) : ℝ) ≤ _
+      push_cast; push_cast at herr_c; linarith
+    · intro hmem
+      unfold SphericalTwoGMMMLEFull at hmem; dsimp only [Set.mem_ofPred_eq] at hmem
+      rcases hmem with ⟨_, π, μ, hπ_nn, hπ_sum, hge⟩
+      by_contra hnot
+      have hup := twoMeans_no_kernel_bound x hcond hnot (μ := μ) hπ_nn hπ_sum
+      have hup' : gmmKernelLogLikelihood pts (sigmaSq : ℝ) π μ ≤
+          - (x.bound : ℝ) / (2 * (sigmaSq : ℝ)) - 2 * (x.n : ℝ) := by
+        rw [hsig_eq']; exact hup
+      have hfull := gmmLogLikelihood_eq_const_add_kernelLogLikelihood pts
+        (θ := ⟨π, μ, Real.sqrt (sigmaSq : ℝ)⟩) ⟨Real.sqrt_pos.mpr hsig_pos_r, hπ_nn, hπ_sum⟩
+      rw [hfull, Real.sq_sqrt hsig_pos_r.le, hconst_r] at hge
+      rw [abs_sub_le_iff] at herr_c
+      have hn_pos_r : (0 : ℝ) < (x.n : ℝ) := Nat.cast_pos.mpr (by omega)
+      push_cast at herr_c hge; rw [neg_div] at hup'; linarith
+  · have hcond_f : (decide (x.k = 2) && decide (2 ≤ x.n)) = false :=
+      Bool.eq_false_iff.mpr fun ht ↦ hcond (by simpa [Bool.and_eq_true] using ht)
+    simp only [hcond_f, Bool.false_eq_true, ↓reduceIte]
+    exact ⟨fun h ↦ (twoMeans_notMem_of_not_cond hcond h).elim,
+      fun h ↦ (noSphericalGMMFull_notMem h).elim⟩
+
+/-- Full normalized-log-likelihood `SphericalTwoGMMMLEFull` is `NP`-hard (`prop:gmm_nphard_final`,
+`main.tex:695`). -/
+theorem SphericalTwoGMMMLEFull_npHard : NPHard encSphericalGMMMLE SphericalTwoGMMMLEFull :=
+  TwoMeans_npHard.trans polyTimeReducible_TwoMeans_SphericalTwoGMMMLEFull
 
 end Papers.arxiv_2603_00210

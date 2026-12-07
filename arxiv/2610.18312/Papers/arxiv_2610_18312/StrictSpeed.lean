@@ -81,16 +81,16 @@ percolation model, formalized in Lean with standard axioms:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2610.18312`):
-- `\label{sec:strict}` (lines 419–425): `envForceGood`, `envForceBad`, `lineEdgeDiff`,
+- Section 3 (lines 419–425): `envForceGood`, `envForceBad`, `lineEdgeDiff`,
   `integrable_lineEdgeDiff`, `ae_lineEdgeDiff_nonneg`.
-- `\label{lem:line}`, `\label{eq:pivot}` (lines 426–470): `sub_le_couplingMeasure_real_pivot`,
+- Lemma 3.4, Equation (7) (lines 426–470): `sub_le_couplingMeasure_real_pivot`,
   `two_mul_sub_le_integral_lineEdgeDiff`, `two_mul_sub_crit_le_integral_lineEdgeDiff`.
-- `\label{prop:strict}`, `\label{eq:strict}` (lines 332–340, 472–518): `goodDensityPolyEdge`,
+- Proposition 3.1, Equation (6) (lines 332–340, 472–518): `goodDensityPolyEdge`,
   `goodDensityPolynomial`, `hasDerivAt_goodDensityPolyEdge`, `expectedRightEdge_crit_hom_nonneg`,
   `two_mul_sub_mul_one_sub_mul_le_critExpectedRightEdge`, `critEdgeSpeedEReal_ne_bot`,
   `two_mul_sub_mul_one_sub_le_critEdgeSpeed`, `critEdgeSpeed_pos`.
 - Remark 3.5 (lines 520–523): `two_mul_sub_orientedSiteCritProb_le_one`.
-- `\label{rem:why-critical}` (lines 525–548): `expectedRightEdge_add_two_mul_le`,
+- Remark 3.6 (lines 525–548): `expectedRightEdge_add_two_mul_le`,
   `edgeSpeedEReal_add_two_mul_le`.
 
 ## Formalization notes
@@ -98,7 +98,7 @@ Corresponds to `main.tex` (`arXiv:2610.18312`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_18312
 
@@ -114,7 +114,7 @@ def envForceGood (ξ : EnvConfig) (m : ℕ) : EnvConfig := Function.update ξ m 
 
 /-- Definitional expansion of `envForceGood`. -/
 theorem envForceGood_def (ξ : EnvConfig) (m : ℕ) :
-    envForceGood ξ m = Function.update ξ m false := rfl
+    envForceGood ξ m = Function.update ξ m false := by rfl
 
 /-- Evaluating `envForceGood ξ m` at `m` gives `false` (good line). -/
 @[simp, grind =] theorem envForceGood_same (ξ : EnvConfig) (m : ℕ) : envForceGood ξ m m = false :=
@@ -129,7 +129,7 @@ def envForceBad (ξ : EnvConfig) (m : ℕ) : EnvConfig := Function.update ξ m t
 
 /-- Definitional expansion of `envForceBad`. -/
 theorem envForceBad_def (ξ : EnvConfig) (m : ℕ) :
-    envForceBad ξ m = Function.update ξ m true := rfl
+    envForceBad ξ m = Function.update ξ m true := by rfl
 
 /-- Evaluating `envForceBad ξ m` at `m` gives `true` (bad line). -/
 @[simp, grind =] theorem envForceBad_same (ξ : EnvConfig) (m : ℕ) : envForceBad ξ m m = true :=
@@ -173,7 +173,7 @@ noncomputable def lineEdgeDiff (pG pB : unitInterval) (m n : ℕ) (ω : Coupling
 theorem lineEdgeDiff_def (pG pB : unitInterval) (m n : ℕ) (ω : CouplingSpace) :
     lineEdgeDiff pG pB m n ω =
       rightEdgeInt (coupledConfig pG pB (envForceGood ω.1 m) ω.2.1) n -
-        rightEdgeInt (coupledConfig pG pB (envForceBad ω.1 m) ω.2.1) n := rfl
+        rightEdgeInt (coupledConfig pG pB (envForceBad ω.1 m) ω.2.1) n := by rfl
 
 private lemma measurable_coupled_envMap (pG pB : unitInterval) {Φ : EnvConfig → EnvConfig}
     (hΦ : Measurable Φ) :
@@ -770,20 +770,20 @@ noncomputable def wordQuenchedEdge (pG pB : unitInterval) (n : ℕ) (w : Fin n �
 /-- Definitional expansion of `wordQuenchedEdge`. -/
 theorem wordQuenchedEdge_def (pG pB : unitInterval) (n : ℕ) (w : Fin n → Bool) :
     wordQuenchedEdge pG pB n w =
-      ∫ η, (rightEdgeInt η n : ℝ) ∂quenchedMeasure pG pB (wordToEnv w) := rfl
+      ∫ η, (rightEdgeInt η n : ℝ) ∂quenchedMeasure pG pB (wordToEnv w) := by rfl
 
 /-- Single-line weight $\mu_q(b)$ at good-line density $q \in \mathbb{R}$, assigning $q$ to
 `false` (good) and $1 - q$ to `true` (bad). -/
 def lineWeight (q : ℝ) (b : Bool) : ℝ := if b then 1 - q else q
 
 /-- Definitional expansion of `lineWeight`. -/
-theorem lineWeight_def (q : ℝ) (b : Bool) : lineWeight q b = if b then 1 - q else q := rfl
+theorem lineWeight_def (q : ℝ) (b : Bool) : lineWeight q b = if b then 1 - q else q := by rfl
 
 /-- Evaluating `lineWeight q false` gives $q$. -/
-@[simp, grind =] theorem lineWeight_false (q : ℝ) : lineWeight q false = q := rfl
+@[simp, grind =] theorem lineWeight_false (q : ℝ) : lineWeight q false = q := by rfl
 
 /-- Evaluating `lineWeight q true` gives $1 - q$. -/
-@[simp, grind =] theorem lineWeight_true (q : ℝ) : lineWeight q true = 1 - q := rfl
+@[simp, grind =] theorem lineWeight_true (q : ℝ) : lineWeight q true = 1 - q := by rfl
 
 /-- Finite multilinear polynomial function $q \mapsto \sum_{w \in \{0, 1\}^n}
 (\prod_{j = 1}^n \mu_q(w_j))\,\mathbb{E}^w[r_n]$ expressing $a_n$ in the good-line density
@@ -794,7 +794,7 @@ noncomputable def goodDensityPolyEdge (pG pB : unitInterval) (n : ℕ) (q : ℝ)
 /-- Definitional expansion of `goodDensityPolyEdge`. -/
 theorem goodDensityPolyEdge_def (pG pB : unitInterval) (n : ℕ) (q : ℝ) :
     goodDensityPolyEdge pG pB n q =
-      ∑ w : Fin n → Bool, (∏ j : Fin n, lineWeight q (w j)) * wordQuenchedEdge pG pB n w := rfl
+      ∑ w : Fin n → Bool, (∏ j : Fin n, lineWeight q (w j)) * wordQuenchedEdge pG pB n w := by rfl
 
 /-- Explicit `Polynomial ℝ` witness whose evaluation at $q$ equals
 `goodDensityPolyEdge pG pB n q`. -/
@@ -806,7 +806,7 @@ noncomputable def goodDensityPolynomial (pG pB : unitInterval) (n : ℕ) : Polyn
 theorem goodDensityPolynomial_def (pG pB : unitInterval) (n : ℕ) :
     goodDensityPolynomial pG pB n = ∑ w : Fin n → Bool,
       (∏ j : Fin n, if w j then 1 - Polynomial.X else Polynomial.X) *
-        Polynomial.C (wordQuenchedEdge pG pB n w) := rfl
+        Polynomial.C (wordQuenchedEdge pG pB n w) := by rfl
 
 /-- Evaluating `goodDensityPolynomial pG pB n` at any $q \in \mathbb{R}$ recovers
 `goodDensityPolyEdge pG pB n q`. -/
@@ -934,7 +934,7 @@ private lemma integral_lineEdgeDiff_eq_sum_word {pG pB : unitInterval} (hpB : 0 
   rw [heq_fn, integral_sub
     (integrable_rightEdgeInt_comp_envMap hpB hle δ (measurable_envForceGood m) n)
     (integrable_rightEdgeInt_comp_envMap hpB hle δ (measurable_envForceBad m) n)]
-  dsimp only [envForceGood_def, envForceBad_def]; rw [hfub false, hfub true]
+  simp only [envForceGood_def, envForceBad_def]; rw [hfub false, hfub true]
   let cG : (Fin n → Bool) → ℝ := fun w ↦ wordQuenchedEdge pG pB n (Function.update w k false)
   let cB : (Fin n → Bool) → ℝ := fun w ↦ wordQuenchedEdge pG pB n (Function.update w k true)
   change (∫ ξ, cG (envToWord n ξ) ∂envMeasure δ) - (∫ ξ, cB (envToWord n ξ) ∂envMeasure δ) = _

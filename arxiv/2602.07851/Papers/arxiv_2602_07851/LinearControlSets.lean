@@ -2,17 +2,19 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.ODE.Wronskian
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Papers.arxiv_2602_07851.SobolevSpaces
 
+import PaperLib.Analysis.ODE.Caratheodory
+import PaperLib.Analysis.ODE.Wronskian
 import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 import TauCeti.MeasureTheory.Function.L2Space
 
@@ -20,43 +22,42 @@ import TauCeti.MeasureTheory.Function.L2Space
 # Linear Control Dynamics, Propagator Representation, and Closedness of Constraint Sets
 
 Constraint sets $\mathcal{A}$ (`controlAffineSet`) and $\mathcal{B}$ (`controlBoxSet`) for general
-time-varying linear control systems (`\eqref{ODE}`--`\eqref{eq:A closed}`) from Section 2.1
-(`\label{sec:review}`, lines 193–239) of Burachik--Caldwell--Kaya--Moursi
+time-varying linear control systems (eqs. (2)–(7)) from Section 2.1
+(lines 193–239) of Burachik--Caldwell--Kaya--Moursi
 (*Best Approximation Optimal Control for Infeasible Double Integrator and Douglas--Rachford
-Algorithm*, `arXiv:2602.07851`):
+Algorithm*, `arXiv:2602.07851v2`):
 
 1. State transition propagator `statePropagator`, zero-initial-state forced response
    `forcedResponseAt`, unique Carathéodory--Sobolev state solution `controlStateSol`, and
    adjoint terminal forced map `adjoint_terminalForcedMap_apply`.
 2. Affine boundary-value characterization `mem_controlAffineSet_iff_exists_init`, convexity
-   `convex_controlAffineSet`, and closedness `isClosed_controlAffineSet` (`\eqref{eq:A closed}`).
+   `convex_controlAffineSet`, and closedness `isClosed_controlAffineSet` (eq. (7)).
 3. Convexity, closedness, boundedness, and nonemptiness of the time-varying control box
    `controlBoxSet`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».matrixCLM`, `Papers.«arxiv-2602.07851».matrixColVec`
-* `Papers.«arxiv-2602.07851».controlAffineSet`, `Papers.«arxiv-2602.07851».controlBoxSet`
-* `Papers.«arxiv-2602.07851».statePropagator`, `Papers.«arxiv-2602.07851».forcedResponseAt`,
-  `Papers.«arxiv-2602.07851».controlStateSol`,
-  `Papers.«arxiv-2602.07851».eq_controlStateSol_of_ae_ode`,
-  `Papers.«arxiv-2602.07851».terminalForcedMap`,
-  `Papers.«arxiv-2602.07851».adjoint_terminalForcedMap_apply`
-* `Papers.«arxiv-2602.07851».convex_controlAffineSet`,
-  `Papers.«arxiv-2602.07851».isClosed_controlAffineSet`,
-  `Papers.«arxiv-2602.07851».convex_controlBoxSet`,
-  `Papers.«arxiv-2602.07851».isClosed_controlBoxSet`,
-  `Papers.«arxiv-2602.07851».isBounded_controlBoxSet`,
-  `Papers.«arxiv-2602.07851».nonempty_controlBoxSet`
+* `Papers.arxiv_2602_07851.matrixCLM`, `Papers.arxiv_2602_07851.matrixColVec`
+* `Papers.arxiv_2602_07851.controlAffineSet`, `Papers.arxiv_2602_07851.controlBoxSet`
+* `Papers.arxiv_2602_07851.statePropagator`, `Papers.arxiv_2602_07851.forcedResponseAt`,
+  `Papers.arxiv_2602_07851.controlStateSol`,
+  `Papers.arxiv_2602_07851.eq_controlStateSol_of_ae_ode`,
+  `Papers.arxiv_2602_07851.terminalForcedMap`,
+  `Papers.arxiv_2602_07851.adjoint_terminalForcedMap_apply`
+* `Papers.arxiv_2602_07851.convex_controlAffineSet`,
+  `Papers.arxiv_2602_07851.isClosed_controlAffineSet`,
+  `Papers.arxiv_2602_07851.convex_controlBoxSet`,
+  `Papers.arxiv_2602_07851.isClosed_controlBoxSet`,
+  `Papers.arxiv_2602_07851.isBounded_controlBoxSet`,
+  `Papers.arxiv_2602_07851.nonempty_controlBoxSet`
 
 ## Source correspondence
 
-* `infeasible_DI.tex`, Section `\label{sec:review}` (lines 193–239):
-  `\eqref{ODE}`, `\eqref{BC}`, `\eqref{bounds}`, `\eqref{A}`, `\eqref{B}`, and
-  `\eqref{eq:A closed}`.
+* `infeasible_DI.tex`, Section 2.1 (lines 193–239):
+  eqs. (2)–(7).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal InnerProductSpace Matrix
@@ -71,7 +72,8 @@ noncomputable def matrixCLM {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) :
   M.toEuclideanLin.toContinuousLinearMap
 
 lemma matrixCLM_apply {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) (v : EuclideanSpace ℝ (Fin q)) :
-    matrixCLM M v = M.toEuclideanLin v := rfl
+    matrixCLM M v = M.toEuclideanLin v := by
+  unfold matrixCLM; rfl
 
 lemma continuous_matrixCLM {p q : ℕ} :
     Continuous (matrixCLM (p := p) (q := q)) := by
@@ -96,11 +98,13 @@ def matrixColVec {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ) (i : Fin m) :
   WithLp.toLp 2 fun j ↦ B j i
 
 lemma matrixColVec_def {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ) (i : Fin m) :
-    matrixColVec B i = WithLp.toLp 2 fun j ↦ B j i := rfl
+    matrixColVec B i = WithLp.toLp 2 fun j ↦ B j i := by
+  unfold matrixColVec; rfl
 
 @[simp, grind =]
 lemma matrixColVec_apply {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ) (i : Fin m) (j : Fin n) :
-    matrixColVec B i j = B j i := rfl
+    matrixColVec B i j = B j i := by
+  unfold matrixColVec; rfl
 
 lemma toEuclideanLin_apply_eq_sum_smul_matrixColVec {n m : ℕ}
     (B : Matrix (Fin n) (Fin m) ℝ) (u : EuclideanSpace ℝ (Fin m)) :
@@ -114,7 +118,7 @@ lemma inner_matrixColVec_eq {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ) (i : Fi
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   simp [dotProduct, Matrix.toEuclideanLin, Matrix.mulVec, mul_comm]
 
-/-- The affine constraint set $\mathcal{A}$ (`\eqref{A}`): controls `u ∈ L²([0, 1]; ℝ^m)`
+/-- The affine constraint set $\mathcal{A}$ (eq. (5)): controls `u ∈ L²([0, 1]; ℝ^m)`
 admitting a Sobolev state trajectory `x ∈ W^{1,2}([0, 1]; ℝ^n)` solving `x' = A(t) x + B(t) u`
 a.e. on `[0, 1]` and `φ(x(0), x(1)) = 0`. -/
 def controlAffineSet {n m r : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
@@ -134,9 +138,10 @@ lemma controlAffineSet_def {n m r : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ
       {u | ∃ x : SobolevW12 n,
         (∀ᵐ t ∂unitIntervalMeasure,
           x.derivLp t = (A t).toEuclideanLin (x t) + (B t).toEuclideanLin (u t)) ∧
-        φ (x 0, x 1) = 0} := rfl
+        φ (x 0, x 1) = 0} := by
+  unfold controlAffineSet; rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_controlAffineSet_iff {n m r : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
     {B : ℝ → Matrix (Fin n) (Fin m) ℝ}
     {φ : (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) →ᵃ[ℝ]
@@ -145,21 +150,24 @@ lemma mem_controlAffineSet_iff {n m r : ℕ} {A : ℝ → Matrix (Fin n) (Fin n)
       ∃ x : SobolevW12 n,
         (∀ᵐ t ∂unitIntervalMeasure,
           x.derivLp t = (A t).toEuclideanLin (x t) + (B t).toEuclideanLin (u t)) ∧
-        φ (x 0, x 1) = 0 := Iff.rfl
+        φ (x 0, x 1) = 0 := by
+  unfold controlAffineSet; rfl
 
-/-- The box constraint set $\mathcal{B}$ (`\eqref{B}`): controls `u ∈ L²([0, 1]; ℝ^m)` satisfying
+/-- The box constraint set $\mathcal{B}$ (eq. (6)): controls `u ∈ L²([0, 1]; ℝ^m)` satisfying
 `aLo(t)_i ≤ u(t)_i ≤ aHi(t)_i` for a.e. `t ∈ [0, 1]` and every `i : Fin m`. -/
 def controlBoxSet {m : ℕ} (aLo aHi : ℝ → EuclideanSpace ℝ (Fin m)) : Set (L2Control m) :=
   {u | ∀ᵐ t ∂unitIntervalMeasure, ∀ i : Fin m, aLo t i ≤ u t i ∧ u t i ≤ aHi t i}
 
 lemma controlBoxSet_def {m : ℕ} (aLo aHi : ℝ → EuclideanSpace ℝ (Fin m)) :
     controlBoxSet aLo aHi =
-      {u | ∀ᵐ t ∂unitIntervalMeasure, ∀ i : Fin m, aLo t i ≤ u t i ∧ u t i ≤ aHi t i} := rfl
+      {u | ∀ᵐ t ∂unitIntervalMeasure, ∀ i : Fin m, aLo t i ≤ u t i ∧ u t i ≤ aHi t i} := by
+  unfold controlBoxSet; rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_controlBoxSet_iff {m : ℕ} {aLo aHi : ℝ → EuclideanSpace ℝ (Fin m)} {u : L2Control m} :
     u ∈ controlBoxSet aLo aHi ↔
-      ∀ᵐ t ∂unitIntervalMeasure, ∀ i : Fin m, aLo t i ≤ u t i ∧ u t i ≤ aHi t i := Iff.rfl
+      ∀ᵐ t ∂unitIntervalMeasure, ∀ i : Fin m, aLo t i ≤ u t i ∧ u t i ≤ aHi t i := by
+  unfold controlBoxSet; rfl
 
 /-- Continuous extension of a matrix curve on `[0, 1]` to `ℝ` as a continuous linear map family. -/
 noncomputable def projMatrixOp {p q : ℕ} (M : ℝ → Matrix (Fin p) (Fin q) ℝ) (t : ℝ) :
@@ -197,6 +205,12 @@ lemma continuous_statePropagator {n : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) �
     (hA : ContinuousOn A (Icc 0 1)) :
     Continuous (fun q : ℝ × ℝ ↦ statePropagator A q.1 q.2) :=
   TauCeti.continuous_linearPropagator (continuous_projMatrixOp hA)
+
+lemma hasDerivAt_statePropagator_right {n : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
+    (hA : ContinuousOn A (Icc 0 1)) (t s : ℝ) :
+    HasDerivAt (fun σ ↦ statePropagator A t σ)
+      (-(statePropagator A t s ∘L projMatrixOp A s)) s :=
+  TauCeti.hasDerivAt_linearPropagator_right (continuous_projMatrixOp hA) t s
 
 private lemma aestronglyMeasurable_clm_apply {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {μ : Measure ℝ}
@@ -561,7 +575,8 @@ noncomputable def terminalForcedMap {n m : ℕ} {A : ℝ → Matrix (Fin n) (Fin
 lemma terminalForcedMap_apply {n m : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
     {B : ℝ → Matrix (Fin n) (Fin m) ℝ} (hA : ContinuousOn A (Icc 0 1))
     (hB : ContinuousOn B (Icc 0 1)) (u : L2Control m) :
-    terminalForcedMap hA hB u = forcedResponseAt A B 1 u := rfl
+    terminalForcedMap hA hB u = forcedResponseAt A B 1 u := by
+  unfold terminalForcedMap; rfl
 
 lemma adjoint_terminalForcedMap_apply {n m : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
     {B : ℝ → Matrix (Fin n) (Fin m) ℝ} (hA : ContinuousOn A (Icc 0 1))
@@ -624,7 +639,7 @@ theorem mem_controlAffineSet_iff_exists_init {n m r : ℕ} {A : ℝ → Matrix (
       controlStateSol_apply hA hB x₀ u (right_mem_Icc.mpr zero_le_one)]
 
 /-- Linear boundary operators `(M, φ₁, φ₂)` associated with the affine boundary condition `φ`. -/
-noncomputable def affineBoundaryMaps {n m r : ℕ}
+@[expose] noncomputable def affineBoundaryMaps {n m r : ℕ}
     {A : ℝ → Matrix (Fin n) (Fin n) ℝ} {B : ℝ → Matrix (Fin n) (Fin m) ℝ}
     (_hA : ContinuousOn A (Icc 0 1)) (_hB : ContinuousOn B (Icc 0 1))
     (φ : (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) →ᵃ[ℝ]

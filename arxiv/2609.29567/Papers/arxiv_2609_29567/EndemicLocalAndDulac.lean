@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manh Tuan Hoang, "A Mathematical Study of
    an SIS Epidemic Model: Global Asymptotic Stability Analysis and Construction of Nonstandard
-   Numerical Schemes", arXiv:2609.29567, https://arxiv.org/abs/2609.29567. Original paper
+   Numerical Schemes", arXiv:2609.29567v1, https://arxiv.org/abs/2609.29567v1. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ compact boxes $[0, R]^2$.
 ## Source correspondence
 
 - Compiled source: `Hoang_BookChapter_August2026.tex`
-  (`arXiv:2609.29567`), Section 2 (Theorem 2.2, lines 290–321).
+  (`arXiv:2609.29567v1`), Section 2 (Theorem 2.2, lines 290–321).
 -/
 
 public section

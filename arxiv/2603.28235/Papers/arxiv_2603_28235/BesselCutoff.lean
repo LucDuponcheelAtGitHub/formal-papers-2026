@@ -32,10 +32,10 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 /-!
 # Two-Dimensional Mixed Bessel Cutoff Regularization and Step 1 of Lemma 1
 
-Formalizes the two-dimensional setup and Step 1 of Lemma 1 from Section 4.3 (`\label{sec:35:3}`,
-`35-eng.tex` lines 640–756, equations `\label{35-31}`, `\label{35-32}`, `\label{35-f-9}`,
-`\label{35-e-1}`, `\label{35-n-1}`, `\label{35-f-4}`, `\label{35-f-5}`, `\label{35-f-1}`,
-`\label{35-f-3}`, `\label{35-f-2}`, `\label{35-f-10}`) of A. V. Ivanov and I. V. Korenev,
+Formalizes the two-dimensional setup and Step 1 of Lemma 1 from Section 4.3 (
+`35-eng.tex` lines 640–756, Eqs. (43), (44), Eq. (45),
+Eq. (46), Eq. (47), Eq. (48), Eq. (49), Eq. (50),
+Eq. (51), Eq. (52), Eq. (53)) of A. V. Ivanov and I. V. Korenev,
 *Quasi-local probability averaging in the context of cutoff regularization*
 (`arXiv:2603.28235v1`), under standard Lean axioms.
 
@@ -52,7 +52,7 @@ Formalizes the two-dimensional setup and Step 1 of Lemma 1 from Section 4.3 (`\l
 * `siTail`, `abs_cosineIntegral_le_two_div`, `exists_besselJ_asymptotic_zero_one`,
   `tendsto_integral_besselJ_zero_mul_one`, `tendsto_integral_besselJ_zero_mul_one_tail`,
   `lemma_1_step1`: Hankel asymptotic for `J_0, J_1`, Weber–Schafheitlin integral via the 1D
-  Hankel transform Plancherel isometry, and Step 1 bounds (`35-f-4`, `35-f-5`).
+  Hankel transform Plancherel isometry, and Step 1 bounds (Eq. (48), Eq. (49)).
 -/
 
 public section
@@ -99,7 +99,7 @@ theorem integral_inv_sqrt_mul_one_sub_eq_two_arcsin {a : ℝ} (ha0 : 0 ≤ a) (h
     ((hcont.continuousAt (x := a)).tendsto.mono_left nhdsWithin_le_nhds)
   simpa only [sub_zero] using hsub
 
-/-- Two-dimensional remainder kernel formula (eqs. `35-31`, `35-32`):
+/-- Two-dimensional remainder kernel formula (Eqs. (43), (44)):
 `g_2(r, s, t) = π⁻² ∫_r^{t+s} u⁻¹ arcsin(√((u² - (t - s)²) / (4 t s))) du`. -/
 theorem sphereKernelGap_two_eq_arcsin {r s t : ℝ} (hs : 0 < s) (ht : 0 < t)
     (hr1 : |t - s| ≤ r) (hr2 : r ≤ t + s) :
@@ -215,7 +215,7 @@ theorem abs_besselJ_zero_sub_one_le (x : ℝ) : |Real.besselJ 0 x - 1| ≤ |x| :
     convex_univ (mem_univ 0) (mem_univ x)
   simpa [Real.besselJ_zero_zero, Real.norm_eq_abs] using hm
 
-/-- Two-dimensional Fourier transform of the unit ball (eq. `35-e-1`): for `x ≠ 0`,
+/-- Two-dimensional Fourier transform of the unit ball (Eq. (46)): for `x ≠ 0`,
 `(2π)⁻¹ ∫_{B_1} exp(i ⟨k, x⟩) dk = J_1(‖x‖) / ‖x‖`. -/
 theorem fourier_ball_2D {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
     (2 * (Real.pi : ℂ))⁻¹ *
@@ -261,7 +261,7 @@ theorem fourier_ball_2D {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
 
 /-! ### 3. Mixed-cutoff 2D kernel and `θ_j^α` functionals -/
 
-/-- Normalization factor `κ_α = 1 - J_0(α / 2)` for the 2D mixed cutoff kernel (eq. `35-n-1`). -/
+/-- Normalization factor `κ_α = 1 - J_0(α / 2)` for the 2D mixed cutoff kernel (Eq. (47)). -/
 def kappa2D (α : ℝ) : ℝ := 1 - Real.besselJ 0 (α / 2)
 
 /-- Defining equation for `kappa2D`. -/
@@ -302,7 +302,7 @@ theorem kappa2D_le_two (α : ℝ) : kappa2D α ≤ 2 := by
   rw [kappa2D_def]; linarith [(abs_le.mp (abs_besselJ_zero_le_one (α / 2))).1]
 
 /-- Mixed-cutoff 2D averaging kernel `ω_α(s) = (α / (2π κ_α)) (J_1(α s) / s) χ_{(0, 1/2)}(s)`
-(eq. `35-n-1`). -/
+(Eq. (47)). -/
 def mixedKernel2D (α s : ℝ) : ℝ :=
   radialDomain.indicator
     (fun u ↦ (α / (2 * Real.pi * kappa2D α)) * (Real.besselJ 1 (α * u) / u)) s
@@ -669,7 +669,7 @@ theorem integrableOn_theta2D_integrand {j : ℕ} (hj : 1 ≤ j) {α : ℝ} (hα 
   rw [← Ioc_union_Ioi_eq_Ioi zero_le_one]
   exact hint_01.union hint_1inf
 
-/-- Two-dimensional to one-dimensional scaling identity for `θ_j^α` (eq. `35-f-9`). -/
+/-- Two-dimensional to one-dimensional scaling identity for `θ_j^α` (Eq. (45)). -/
 theorem integral_upsilon2D_eq_theta2D {j : ℕ} (hj : 1 ≤ j) {α : ℝ} (hα : 0 < α) :
     ∫ k : EuclideanSpace ℝ (Fin 2),
         (‖k‖ ^ 2)⁻¹ * ((upsilon2D α k).re ^ (2 * j + 2) - (upsilon2D α k).re ^ (2 * j)) =
@@ -717,7 +717,7 @@ theorem theta2D_eq_add {j : ℕ} (hj : 1 ≤ j) {α : ℝ} (hα : 0 < α) :
     intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   ring
 
-/-! ### 4. Sine-integral tail, Hankel asymptotic (35-f-3), and Weber–Schafheitlin integral -/
+/-! ### 4. Sine-integral tail, Hankel asymptotic (Eq. (51)), and Weber–Schafheitlin integral -/
 
 /-- Shifted sine integral `si(x) = Si(x) - π / 2` (Gradshteyn–Ryzhik convention). -/
 def siTail (x : ℝ) : ℝ :=
@@ -798,7 +798,7 @@ private lemma exists_besselJ_hankel_one_order {ν : ℝ} (hν : -1 / 2 < ν) :
   have hC0 : C₀ * r ^ (-(2 + 1 / 2 : ℝ)) ≤ C₀ * r ^ (-(3 / 2 : ℝ)) := by gcongr
   dsimp only [C]; nlinarith
 
-/-- Large-argument Hankel asymptotic expansion for `J_0` and `J_1` (eq. `35-f-3`), together with
+/-- Large-argument Hankel asymptotic expansion for `J_0` and `J_1` (Eq. (51)), together with
 `|J_0(r)| ≤ r^(-1/2)` for `r > N₁`. -/
 theorem exists_besselJ_asymptotic_zero_one :
     ∃ N₁ > (1 : ℝ), ∃ C₁ > (0 : ℝ), ∀ r > N₁,
@@ -1412,7 +1412,7 @@ theorem tendsto_integral_besselJ_zero_mul_one {t : ℝ} (ht : 0 ≤ t) :
         (fun ξ (h : 1 < ξ.val) ↦ by simp [φ, S1, not_lt.mpr h.le]) hgt
   rw [← hLt_eq]; exact hL_lim t ht_pos
 
-/-- Tail integral representation (eq. `35-f-1`): for `0 ≤ t` and `0 < α`,
+/-- Tail integral representation (Eq. (50)): for `0 ≤ t` and `0 < α`,
 `lim_{R → ∞} ∫_{α/2}^R J_0(s t) J_1(s) ds = υ̂(+∞, t) - κ_α υ̂(α, t)`. -/
 theorem tendsto_integral_besselJ_zero_mul_one_tail {t α : ℝ} (ht : 0 ≤ t) (hα : 0 < α) :
     Tendsto (fun R : ℝ ↦ ∫ s in (α / 2)..R, Real.besselJ 0 (s * t) * Real.besselJ 1 s)
@@ -1425,9 +1425,9 @@ theorem tendsto_integral_besselJ_zero_mul_one_tail {t α : ℝ} (ht : 0 ≤ t) (
 
 /-! ### 5. Step 1 of Lemma 1 -/
 
-/-- **Step 1 of Lemma 1** (eqs. `35-f-4`, `35-f-5`): for sufficiently large `α > N` and all
-`t ≥ 1 / 2`, `|υ̂(+∞, t) - κ_α υ̂(α, t)|` satisfies both the oscillatory tail bound (`35-f-4`) and
-the uniform bound `V₁` (`35-f-5`). -/
+/-- **Step 1 of Lemma 1** (Eqs. (48), (49)): for sufficiently large `α > N` and all
+`t ≥ 1 / 2`, `|υ̂(+∞, t) - κ_α υ̂(α, t)|` satisfies both the oscillatory tail bound (Eq. (48)) and
+the uniform bound `V₁` (Eq. (49)). -/
 theorem lemma_1_step1 :
     ∃ N > (1 : ℝ), ∃ C > (0 : ℝ), ∃ V₁ > (0 : ℝ),
       ∀ α > N, ∀ t ≥ (1 / 2 : ℝ),

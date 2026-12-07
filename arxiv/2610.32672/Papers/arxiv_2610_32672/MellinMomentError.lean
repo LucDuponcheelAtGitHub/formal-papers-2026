@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,27 +20,27 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Ratios Error Integration (`§4.2`, `(4.12)`--`(4.15)`)
+# Ratios Error Integration (`§4.2`, `(4.12)`--`(4.14)`)
 
-Formalization of Section 4.2 (`\label{subsec:ratios-error}`, `(4.12)`--`(4.15)`) of SeungJu Lee,
+Formalization of Section 4.2 (`(4.12)`--`(4.14)`) of SeungJu Lee,
 *The Hardy--Littlewood asymptotic for prime pairs of fixed even difference from a uniform
-zeta-ratios conjecture* (`arXiv:2610.32672`).
+zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2610.32672».admissible_timeWeight_integral_log_pow_le`: uniform bound
+- `Papers.arxiv_2610_32672.admissible_timeWeight_integral_log_pow_le`: uniform bound
   `∫_0^∞ |g(t / T)| (log(2 + t))^4 dt ≤ C T (log(2 + T))^4` for `T ≥ 2`.
-- `Papers.«arxiv-2610.32672».ibp_shift_time_integral`: integration by parts identity `(4.12)`
+- `Papers.arxiv_2610_32672.ibp_shift_time_integral`: integration by parts identity `(4.12)`
   for `∫_0^∞ g(t / T) (f(t) - M'(t)) dt = - (1 / T) ∫_0^∞ g'(U / T) E_{a,b}(U) dU`.
-- `Papers.«arxiv-2610.32672».norm_ibp_error_le`: combined large-time (`(4.13)`) and small-time
-  (`(4.14)`) uniform bound on the integrated-by-parts remainder in `(4.15)`.
+- `Papers.arxiv_2610_32672.norm_ibp_error_le`: combined large-time and small-time
+  (`(4.13)`) uniform bound on the integrated-by-parts remainder in `(4.14)`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval ComplexConjugate
@@ -1037,7 +1037,7 @@ private lemma norm_ibp_error_small_time_le {ϑ ν ε : ℝ} (hϑ_lo : 1 / 2 ≤ 
               mul_le_mul_of_nonneg_left hT_ge1' (by positivity)
           _ = _ := by ring
 
-/-- Combined large-time (`(4.13)`) and small-time (`(4.14)`) uniform bound `(4.15)` on the
+/-- Combined large-time and small-time (`(4.13)`) uniform bound `(4.14)` on the
 integrated-by-parts ratios remainder. -/
 theorem norm_ibp_error_le {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ) (hϑ_hi : ϑ < thetaStar)
     (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4) (hrat : ZetaRatiosHypothesis ϑ ν)

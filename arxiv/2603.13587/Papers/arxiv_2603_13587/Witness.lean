@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Explicit non-degenerate instantiation (`nontrivialSSMProblem`) jointly satisfying all clauses of
 `SSMMainAssumption` (`main.tex:269-305`) on nontrivial dimensions (`2 ≤ n`, `n ≤ d'`), compact
-convex `Ω_set` with open bounded `Ω_tilde`, compact convex `U`, time/input/control-dependent `A, B`,
+convex `ΩSet` with open bounded `ΩTilde`, compact convex `U`, time/input/control-dependent `A, B`,
 and full-column-rank readout `C`, proved under standard Lean axioms.
 
 ## Source correspondence
@@ -253,11 +253,11 @@ private noncomputable def witnessX0 (ω : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ 
     EuclideanSpace ℝ (Fin 2) := witnessIntegralAt 1 ω • witnessE0 + witnessE1
 
 /-- Concrete non-degenerate `SSMProblem 2 1 1 2` (`T = 1`, `α = 1`, `β = 2`,
-`U = closedBall 0 1`, compact convex `Ω_set`, open bounded `Ω_tilde = ball 0 2`, time-, input-,
+`U = closedBall 0 1`, compact convex `ΩSet`, open bounded `ΩTilde = ball 0 2`, time-, input-,
 and control-dependent `A, B`, and full-rank `C = 1`). -/
 noncomputable def nontrivialSSMProblem : SSMProblem 2 1 1 2 where
   T := 1; hT := zero_lt_one; α := 1; hα := zero_lt_one; β := 2; hβ := two_pos
-  Ω_tilde := Metric.ball 0 2; Ω_set := witnessOmegaSet
+  ΩTilde := Metric.ball 0 2; ΩSet := witnessOmegaSet
   hΩ_sub := by
     rintro ω ⟨c, hc, rfl⟩; rw [Metric.mem_ball, dist_zero_right]
     have hnorm : ‖witnessConstPath c‖ ≤ |c| := by
@@ -265,7 +265,7 @@ noncomputable def nontrivialSSMProblem : SSMProblem 2 1 1 2 where
         (mul_le_of_le_one_left (norm_nonneg c) (LinearMap.mkContinuous_norm_le _ zero_le_one _))
     linarith [abs_le.mpr ⟨hc.1, hc.2⟩]
   μ := witnessProbMeasure; isProb := isProbabilityMeasure_witnessProbMeasure
-  Ω_out := witnessOutCurve '' Icc (-2 : ℝ) 2; F_target := witnessTargetCLM
+  ΩOut := witnessOutCurve '' Icc (-2 : ℝ) 2; FTarget := witnessTargetCLM
   hF_maps := fun ω hω ↦ ⟨witnessIntegralAt 1 ω, abs_le.mp (abs_witnessIntegralAt_le_two hω),
     by ext τ i; rfl⟩
   x₀ := witnessX0
@@ -567,13 +567,13 @@ theorem nontrivialSSMProblem_mainAssumption : SSMMainAssumption nontrivialSSMPro
 
 /-- **Non-vacuity theorem for `SSMMainAssumption`**: `nontrivialSSMProblem` jointly satisfies
 `SSMMainAssumption` (`M_out = 4, M_A = 4, M_B = 5`) with non-degenerate dimensions (`2 ≤ n`,
-`n ≤ d'`), nontrivial `U`, and distinct ensemble trajectories in `Ω_set`. -/
+`n ≤ d'`), nontrivial `U`, and distinct ensemble trajectories in `ΩSet`. -/
 theorem exists_nondegenerate_ssmMainAssumption :
     ∃ (n m d d' : ℕ) (S : SSMProblem n m d d') (M_out M_A M_B : ℝ),
       2 ≤ n ∧ n ≤ d' ∧ SSMMainAssumption S M_out M_A M_B ∧
       (∃ u₁ u₂, u₁ ∈ S.U ∧ u₂ ∈ S.U ∧ u₁ ≠ u₂) ∧
-      (∃ ω₁ ω₂, ω₁ ∈ S.Ω_set ∧ ω₂ ∈ S.Ω_set ∧ ω₁ ≠ ω₂ ∧
-        S.F_target ω₁ ≠ S.F_target ω₂) := by
+      (∃ ω₁ ω₂, ω₁ ∈ S.ΩSet ∧ ω₂ ∈ S.ΩSet ∧ ω₁ ≠ ω₂ ∧
+        S.FTarget ω₁ ≠ S.FTarget ω₂) := by
   let u₁ : EuclideanSpace ℝ (Fin 1) := 0
   let u₂ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 1
   let ω₁ : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) := witnessConstPath 0
@@ -584,13 +584,13 @@ theorem exists_nondegenerate_ssmMainAssumption :
     change dist u₂ 0 ≤ 1; rw [dist_zero_right]; simp [u₂, PiLp.norm_single]
   have hune : u₁ ≠ u₂ := fun h ↦ by
     have := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp 0) h; simp [u₁, u₂] at this
-  have hω₁ : ω₁ ∈ nontrivialSSMProblem.Ω_set := ⟨0, by norm_num, rfl⟩
-  have hω₂ : ω₂ ∈ nontrivialSSMProblem.Ω_set := ⟨1, by norm_num, rfl⟩
+  have hω₁ : ω₁ ∈ nontrivialSSMProblem.ΩSet := ⟨0, by norm_num, rfl⟩
+  have hω₂ : ω₂ ∈ nontrivialSSMProblem.ΩSet := ⟨1, by norm_num, rfl⟩
   have hωne : ω₁ ≠ ω₂ := fun h ↦ by
     have := congrArg (fun w : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) ↦
       (w ⟨0, left_mem_Icc.mpr zero_le_one⟩).ofLp 0) h
     simp [ω₁, ω₂, witnessConstPath] at this
-  have hFne : nontrivialSSMProblem.F_target ω₁ ≠ nontrivialSSMProblem.F_target ω₂ := fun h ↦ by
+  have hFne : nontrivialSSMProblem.FTarget ω₁ ≠ nontrivialSSMProblem.FTarget ω₂ := fun h ↦ by
     have := congrArg (fun w : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 2)) ↦
       (w ⟨0, left_mem_Icc.mpr zero_le_one⟩).ofLp 0) h
     change witnessIntegralAt 1 ω₁ = witnessIntegralAt 1 ω₂ at this

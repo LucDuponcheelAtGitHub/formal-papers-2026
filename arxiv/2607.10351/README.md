@@ -1,24 +1,31 @@
 # Matrix Generators for the Unit Groups of $L_K(1,d)$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Matrix generators for the unit groups of $L_K(1,d)$*
 - **Author(s)**: Huynh Viet Khanh, Vo Hoang Thanh
 - **Copyright**: Copyright © 2026 Huynh Viet Khanh, Vo Hoang Thanh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.10351 (`arXiv:2607.10351`); arXiv math.RA (2026)
+- **Source**: https://arxiv.org/abs/2607.10351v1 (`arXiv:2607.10351v1`); arXiv math.RA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a Lean 4 formalization of `arXiv:2607.10351` on the canonical
+This directory contains a Lean 4 formalization of `arXiv:2607.10351v1` on the canonical
 Leavitt path algebra carrier `TauCeti.leavittAlgebra K d` ($L_K(R_d) \cong L_K(1, d)$) and its
 unit group `(TauCeti.leavittAlgebra K d)ˣ`. All 29 numbered definitions, lemmas, propositions,
 theorems, and corollaries in Sections 2–8 of the paper (together with the simple-expansion
 characterization and cardinality formula $1 + r(d - 1)$ for $d$-ary leaf sets, Freeland's
 single-leaf-set subgroup identification, and the diagonal subalgebra isomorphism
-$\mathcal{D} \cong C_{\mathrm{lc}}(\{0,1\}^{\mathbb{N}}, K)$) are formalized with zero `sorry`.
+$\mathcal{D} \cong C_{\mathrm{lc}}(\{0,1\}^{\mathbb{N}}, K)$) are formalized with zero `sorry`,
+using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) plus one external
+`PaperLib` megatheorem axiom `PaperLib.Algebra.KTheory.ara_brustenga_cortinas_exact_seq_k1_k2`
+(the Ara–Brustenga–Cortiñas exact sequence computing $K_1(L_K(1, d))$ and $K_2(L_K(1, d))$,
+used in `FullUnitGroup.lean` and `FinitePresentability.lean` and recorded under `status.axioms`
+in `formalization.yaml`).
 In Section 8 (`FinitePresentability.lean`), all genuinely unconditional implications and
 equivalences—including the finite-presentability equivalences among $L_K(1, d)^\times$,
 $L_K(1, d)^\times / K^\times$, $E_n(L_K(1, d))$ across all admissible ranks, and finite normal
@@ -158,7 +165,7 @@ corresponding two-rank / existence centrality hypotheses); see
 
 ## Formalization Notes: Explicit Centrality Hypothesis (Section 8)
 
-In Section 8 of `arXiv:2607.10351` (`FinitePresentability.lean`), the proof of Theorem 8.2 cites
+In Section 8 of `arXiv:2607.10351v1` (`FinitePresentability.lean`), the proof of Theorem 8.2 cites
 Weibel (2013, *The $K$-book*, Chapter III, Proposition 5.5.1) for the assertion that the unstable
 Steinberg epimorphism $\phi_n \colon \mathrm{St}_n(L_K(1, d)) \to E_n(L_K(1, d))$ is the universal
 central extension of $E_n(L_K(1, d))$ for $n \ge 5$. In fact, van der Kallen (1977, *Another

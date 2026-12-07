@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Manuilov, "On ideals in the
-   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v2,
-   https://arxiv.org/abs/2606.27816v2. Original paper copyright (c) 2026 the author(s), licensed
+   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v1,
+   https://arxiv.org/abs/2606.27816v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.CStarAlgebra.Spectrum
 Formalization of Section 5 ("Uniform Roe algebras for ideals",
 `corona-metrics.tex`, lines 440–482) and the exact Section 1
 (line 136) / Section 5 (line 479) counterexamples of Vladimir Manuilov, *On ideals in the
-semilattice of coarse equivalence classes of metrics* (`arXiv:2606.27816v2`), in Lean with standard
+semilattice of coarse equivalence classes of metrics* (`arXiv:2606.27816v1`), in Lean with standard
 axioms:
 
 1. **Generalized uniform Roe $C^*$-algebra `idealUniformRoe`**: $C^*_u(X, F)$ defined as the
@@ -89,7 +89,7 @@ axioms:
 
 ## Formalization notes
 
-- In `corona-metrics.tex` (Section 5, lines 465–476, and Section 1, line 136, `arXiv:2606.27816v2`),
+- In `corona-metrics.tex` (Section 5, lines 465–476, and Section 1, line 136, `arXiv:2606.27816v1`),
   Proposition 5.2 states $C^*_u(X, F) = C^*_u(X, \Phi(F))$ for every ideal $F \in I(M(X))$,
   writing $\Phi(F) = \bigcup_{\alpha \in F} \mathcal{E}_\alpha$ in its proof. For the empty ideal
   $F = \perp$ on any nontrivial type `X`, `idealUniformRoe X ⊥ = ⊥` (scalar multiples of the
@@ -97,7 +97,7 @@ axioms:
   diagonal operators (`idealUniformRoe_bot_ne_uniformRoe_coarseSpaceOfIdeal_bot`). Requiring `F` to
   be nonempty repairs both Proposition 5.2 (`idealUniformRoe_eq_uniformRoe_coarseSpaceOfIdeal`) and
   the forward implication of line 136 (`idealUniformRoe_eq_of_coarseSpaceOfIdeal_eq`).
-- In `corona-metrics.tex` (Section 1, line 136, and Section 5, line 479, `arXiv:2606.27816v2`),
+- In `corona-metrics.tex` (Section 1, line 136, and Section 5, line 479, `arXiv:2606.27816v1`),
   line 136 asserts that $C^*_u(X, F_1) = C^*_u(X, F_2)$ implies $\Phi(F_1) = \Phi(F_2)$, and
   line 479 asserts that for non-metrizable $\mathcal{E}$, $C^*_u(X, \mathcal{E})$ does not equal
   $C^*_u(X, d)$ for any metric $d \in \mathcal{M}(X)$. On `ℕ`, the nonempty ideal `properIdeal ℕ`

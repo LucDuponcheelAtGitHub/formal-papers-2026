@@ -15,7 +15,7 @@ public import Papers.arxiv_2601_16311.NonAutonomousImplosion
 /-!
 # Skew-Product Parabolic Bifurcation Examples
 
-Section 6 formalization for `arXiv:2601.16311v3` (*A Non-Autonomous Model for Parabolic
+Section 6 formalization for `arXiv:2601.16311v1` (*A Non-Autonomous Model for Parabolic
 Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas), proved under
 standard Lean axioms.
 
@@ -35,7 +35,7 @@ bifurcation examples of Section 6 (`L1039–1162`):
 
 ## Source correspondence
 
-`arXiv:2601.16311v3`, Section 6:
+`arXiv:2601.16311v1`, Section 6:
 
 * `parabolicSkewStep`, `parabolicSkewStep_iterate`: general skew-product step and `N`-step
   fiber-base orbit formula (`L1007–1037`).

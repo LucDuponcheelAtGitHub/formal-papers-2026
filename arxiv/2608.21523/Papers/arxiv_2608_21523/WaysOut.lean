@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas R. Harvey, "What Neural Network
-   Field Theory Can and Cannot Realise on a Computer", arXiv:2608.21523 (v1),
+   Field Theory Can and Cannot Realise on a Computer", arXiv:2608.21523 (v2),
    https://arxiv.org/abs/2608.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Two Ways Forward: Relaxing Pointwise Variance or Rotation Invariance
 
 This module formalizes Section 5 (`\label{sec:Ways out}`) of Thomas R. Harvey,
-*What Neural Network Field Theory Can and Cannot Realise on a Computer* (`arXiv:2608.21523v1`),
+*What Neural Network Field Theory Can and Cannot Realise on a Computer* (`arXiv:2608.21523v2`),
 under standard Lean axioms:
 
 * **Section 5.1 (Escape one — giving up finite variance at a point):**

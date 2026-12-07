@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ travelling-front solution of $u_t = (u^n u_x)_x + u(1 - u^n)$, Theorem 1 (`thm:1
 between $\varepsilon = 0$ and $\varepsilon > 0$), and Remark 4 (exact leading-edge center-manifold
 decay $U' = -U/c + \mathcal{O}(U^{n+1})$ and $\lim_{\eta \to +\infty} U'(\eta) = 0$) from
 Zak Sattar, *Geometric desingularisation of the sharp-to-smooth travelling wave transition*
-(`arXiv:2608.23489v1`, Sections 1–2).
+(`arXiv:2608.23489v2`, Sections 1–2).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Zak Sattar, *Geometric desingularisation of the sharp-to-smooth travelling wave 
 
 ## Formalization Notes
 
-Statement note on Theorem 1 (`arXiv:2608.23489v1`, line 133): see `SharpFront.lean` and
+Statement note on Theorem 1 (`arXiv:2608.23489v2`, line 133): see `SharpFront.lean` and
 `README.md#formalization-notes`. Theorem `thm1_sharp_to_smooth_transition` pairs the smooth
 monotone PDE fronts for $\varepsilon \in (0, \varepsilon_0)$ with the sharp-front disproof and
 regularity dichotomy at $\varepsilon = 0$ ($c = c_{\min}$).

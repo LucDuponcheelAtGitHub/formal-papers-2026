@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Danil Akhtiamov, Reza Ghane, Omead
    Pooladzandi, Babak Hassibi, "Implicit Bias and Convergence of Matrix Stochastic Mirror
-   Descent", arXiv:2602.18997 (v1), https://arxiv.org/abs/2602.18997. Original paper copyright
+   Descent", arXiv:2602.18997 (v2), https://arxiv.org/abs/2602.18997. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 
 KKT characterization, dual-span invariance, and asymptotic convergence
 `W_t → W_*` (Theorem 1 Part 1) for
-*Implicit Bias and Convergence of Matrix Stochastic Mirror Descent* (`arXiv:2602.18997v1`).
+*Implicit Bias and Convergence of Matrix Stochastic Mirror Descent* (`arXiv:2602.18997v2`).
 
 ## Main declarations
 

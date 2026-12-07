@@ -1,5 +1,7 @@
 # Improved Bound on Symmetric Differences of Intersecting Families (`arXiv:2606.20043`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all definitions, claims, lemmas, and theorems in Lihua Feng, Zejun Huang,
 Qifan Wang, and Yongjiang Wu, *Improved bound on symmetric differences of intersecting families*
 (`arXiv:2606.20043`), proved under standard Lean axioms (`propext`, `Classical.choice`,
@@ -117,7 +119,7 @@ $|\mathcal{F}'(A, F')| \ge 0$ (in fact $|\mathcal{F}'(A, F')| = 0$ in this bound
 - **Title**: *Improved bound on symmetric differences of intersecting families*
 - **Author(s)**: Lihua Feng, Zejun Huang, Qifan Wang, Yongjiang Wu
 - **Copyright**: Copyright © 2026 Lihua Feng, Zejun Huang, Qifan Wang, Yongjiang Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.20043 (`arXiv:2606.20043`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2606.20043 (`arXiv:2606.20043v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

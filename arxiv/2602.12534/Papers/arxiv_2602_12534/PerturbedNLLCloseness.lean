@@ -23,7 +23,7 @@ Gradient norm bound of $\nabla \widetilde{\mathcal{L}}_S(w^\star)$ at $w^\star$ 
 `lem:gradientNormBound`), 1D sharpness counterexample to pure $\Lambda^2$ scaling when
 $\Lambda \ll 1$, existence and uniqueness of the constrained minimizer $w_{\min}$ on the
 projection ball, and distance bound $\|w^\star - w_{\min}\|$ (`lem:closeness`) from *Linear
-Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), under
+Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), under
 standard Lean axioms.
 
 ## Main declarations

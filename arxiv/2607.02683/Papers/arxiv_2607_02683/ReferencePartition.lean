@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonino Favano, Mohammadamin Baniasadi,
    Ian Zieder, Luca Barletta, Alex Dytso, "The Binomial Channel: On Capacity, Optimal Inputs,
-   and Beta-Binomial Approximation", arXiv:2607.02683 (v1), https://arxiv.org/abs/2607.02683v1.
+   and Beta-Binomial Approximation", arXiv:2607.02683 (v2), https://arxiv.org/abs/2607.02683v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ capacity-achieving mass bound (Proposition `\label{prop:bounds_on_Sets}`, Eqs. (
 Rooij–Grünwald sine-squared binary KL local quadratic bound (Eq. `\label{eq:rooij_cell_bound}`),
 and the uniform arcsine-partition cell mass bound (Lemma `\label{lem:reference_partition}`,
 Eq. `\label{eq:uniform_cell_mass_bound}`) for Favano, Baniasadi, Zieder, Barletta, and Dytso
-(`arXiv:2607.02683v1`, Section VI-H), formalized under standard Lean axioms.
+(`arXiv:2607.02683v2`, Section VI-H), formalized under standard Lean axioms.
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Is Zero-Shot Super-Resolution Possible in Operator Learning? (`arXiv:2606.00296v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Standalone Lean 4 formalization of the mathematical results from Unique Subedi and Ambuj Tewari,
 *"Is Zero-Shot Super-Resolution Possible in Operator Learning?"* (`arXiv:2606.00296v1`).
 

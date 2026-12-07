@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Domb,
-   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v1),
+   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v2),
    https://arxiv.org/abs/2604.27743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Effective Dimension, Covering Numbers, and Scalar Gaussian Hellinger Bounds (`arXiv:2604.27743`)
 
 Formalization of Appendix A (Proposition 4 and Example 4) of Yuval Domb,
-*Why Self-Supervised Encoders Want to Be Normal* (`arXiv:2604.27743v1`), verified under standard
+*Why Self-Supervised Encoders Want to Be Normal* (`arXiv:2604.27743v2`), verified under standard
 Lean axioms on canonical `Mathlib` and `PaperLib` carriers.
 
 ## Main declarations

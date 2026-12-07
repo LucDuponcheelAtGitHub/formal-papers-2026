@@ -28,7 +28,7 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Interval
 
 Existence of weak solutions and pointwise energy inequalities for the fractional semilinear wave
 equation $\ddot{u} + (-\Delta)^s u + \nabla W(u) = f$ on non-cylindrical expanding domains
-$\mathcal{O} = \bigcup_{t \in (0, T)} \{t\} \times \Omega_t$ (`arXiv:2601.18355v1`, Section 4),
+$\mathcal{O} = \bigcup_{t \in (0, T)} \{t\} \times \Omega_t$ (`arXiv:2601.18355v3`, Section 4),
 constructed via piecewise-cylindrical time discretization on $[0, 2T]$ and proved under standard
 Lean axioms.
 
@@ -40,7 +40,7 @@ Lean axioms.
 
 ## Source correspondence
 
-`BoLeMo_22_01_2026.tex` (`arXiv:2601.18355v1`):
+`BoLeMo_22_01_2026.tex` (`arXiv:2601.18355v3`):
 
 * `\label{sec: time discr}`, `\label{eq for u^n_k}`, `\label{eq:uknproperties}`,
   `\label{eq: def u^n}`, `\label{eq: weak u^n}`, `\label{ineq: en bal u^n 2}`,

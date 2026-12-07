@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harrison Lemley and David Chew,
 "The sum-product conjecture holds for fixed-field lattice product constructions",
-arXiv:2610.26737 (v1), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
+arXiv:2610.26737 (v2), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -121,11 +121,11 @@ and `Papers.arxiv_2610_26737.absLogHeight₁_add_le_add_log_two`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2610.26737v1`):
-  * `\label{def:coefficients}`, `\label{eq:coefficient-hypothesis}`:
+* `main.tex` (`arXiv:2610.26737v2`):
+  * Section 1.2, Definition 1.1 and equation (1.1):
     `Papers.arxiv_2610_26737.IsAdmissibleCoeffSet`,
     `Papers.arxiv_2610_26737.IsAdmissibleCoeffFamily`.
-  * `\label{def:lattice}`, `\label{eq:lattice-hypothesis}`:
+  * Section 1.2, Definition 1.2 and equation (1.2):
     `Papers.arxiv_2610_26737.finite_torsion_subgroup`, `Papers.arxiv_2610_26737.latticeExp`,
     `Papers.arxiv_2610_26737.latticeBasisGen`, `Papers.arxiv_2610_26737.latticeTorsionPart`,
     `Papers.arxiv_2610_26737.eq_latticeTorsionPart_mul_prod_zpow`,
@@ -134,18 +134,17 @@ and `Papers.arxiv_2610_26737.absLogHeight₁_add_le_add_log_two`.
     `Papers.arxiv_2610_26737.ncard_le_of_isMulLatticeSetAt`,
     `Papers.arxiv_2610_26737.IsFullDimMulLatticeFamily`, `Papers.arxiv_2610_26737.mulLatticeSet`,
     `Papers.arxiv_2610_26737.mulLatticeProd`, `Papers.arxiv_2610_26737.ncard_ge_of_mem_sdiff_zero`.
-  * `\label{subsec:height}`: `Papers.arxiv_2610_26737.placeWeight`,
+  * Section 2.1: `Papers.arxiv_2610_26737.placeWeight`,
     `Papers.arxiv_2610_26737.placeAbsVal`, `Papers.arxiv_2610_26737.placeLog`,
     `Papers.arxiv_2610_26737.placeAbsVal_inl_add_le_max`,
     `Papers.arxiv_2610_26737.forall_placeAbsVal_inl_le_one_iff`,
     `Papers.arxiv_2610_26737.placeAbsVal_inl_eq_rpow_padicOrder`,
     `Papers.arxiv_2610_26737.placeLog_inl_eq_neg_div_mul_padicOrder`,
     `Papers.arxiv_2610_26737.hasFiniteSupport_placeLog`.
-  * `\label{eq:product-formula}`: `Papers.arxiv_2610_26737.finsum_placeWeight_mul_placeLog_eq_zero`.
-  * `\label{def:height}`, `\label{eq:height-definition}`:
+  * Section 2.1, equation (2.1): `Papers.arxiv_2610_26737.finsum_placeWeight_mul_placeLog_eq_zero`.
+  * Section 2.1, Definition 2.1 and equation (2.2):
     `Papers.arxiv_2610_26737.absLogHeight₁_eq_finsum_placeWeight_mul_log_max`.
-  * `\label{lem:height-identities}`, `\label{eq:local-height-bound}`,
-    `\label{eq:height-absolute-sum}`, `\label{eq:integral-height}`:
+  * Section 2.1, Lemma 2.2 and equations (2.3), (2.4), and (2.5):
     `Papers.arxiv_2610_26737.absLogHeight₁_zpow`,
     `Papers.arxiv_2610_26737.absLogHeight₁_mul_le_add`,
     `Papers.arxiv_2610_26737.absLogHeight₁_div_le`,
@@ -157,8 +156,8 @@ and `Papers.arxiv_2610_26737.absLogHeight₁_add_le_add_log_two`.
     `Papers.arxiv_2610_26737.absLogHeight₁_eq_sum_complexEmbedding_of_isIntegral`,
     `Papers.arxiv_2610_26737.absLogHeight₁_le_log_of_isIntegral_of_norm_le`,
     `Papers.arxiv_2610_26737.absLogHeight₁_eq_zero_iff_isOfFinOrder`.
-  * `\label{eq:complex-log-height}`: `Papers.arxiv_2610_26737.norm_complexLog_embedding_le`.
-  * `\label{lem:coefficient-height}`: `Papers.arxiv_2610_26737.ratioHeight`,
+  * Section 2.1, Lemma 2.2, equation (2.6): `Papers.arxiv_2610_26737.norm_complexLog_embedding_le`.
+  * Section 2.1, Lemma 2.3: `Papers.arxiv_2610_26737.ratioHeight`,
     `Papers.arxiv_2610_26737.ratioHeight_smul_units`,
     `Papers.arxiv_2610_26737.ratioHeight_le_of_isAdmissibleCoeffSet`,
     `Papers.arxiv_2610_26737.exists_ratioHeight_le_mul_log_of_isAdmissibleCoeffFamily`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Nikandish,
-   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v1),
+   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v2),
    https://arxiv.org/abs/2609.22769. Original paper copyright (c) 2026 R. Nikandish,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -62,7 +62,7 @@ under standard Lean axioms).
 
 ## Source correspondence
 
-- `counter_example.tex` (`arXiv:2609.22769v1`):
+- `counter_example.tex` (`arXiv:2609.22769v2`):
   - Equation  (`lines 289–296`) and `N_n` (`lines 804–807`):
     `natCard_submodule_f2`, `natCard_nonzero_submodule_f2`, `natCard_nonzero_le_f2`.
   - Section 2 definition of $\mathcal{O}_n$ and $\mathcal{O}_n^*$ (`lines 300–316`) and universal

@@ -1,5 +1,7 @@
 # Generalized Stochastic Gradient Descent with Momentum Methods for Smooth Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results of Zimeng Wang and Alp Yurtsever, *"Generalized Stochastic Gradient Descent with Momentum Methods for Smooth Optimization"* (`arXiv:2602.23444v1`, `math.OC`, 2026). All declarations live inside `namespace Papers.arxiv_2602_23444` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

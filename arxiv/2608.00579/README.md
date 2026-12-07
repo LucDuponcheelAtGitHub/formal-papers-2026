@@ -1,10 +1,12 @@
-# Formalization of *Duck hunting with quantum mechanics* (`arXiv:2608.00579v1`)
+# Formalization of *Duck hunting with quantum mechanics* (`arXiv:2608.00579v3`)
 
-This directory contains a Lean 4 formalization of Artem Alexandrov, *"Duck hunting with quantum mechanics"* (`arXiv:2608.00579v1`, compiled source `main.tex`), built under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or `sorry` placeholders.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of Artem Alexandrov, *"Duck hunting with quantum mechanics"* (`arXiv:2608.00579v3`, compiled source `main.tex`), built under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or `sorry` placeholders.
 
 ## Formalization Notes
 
-All line and label references below refer to the compiled source `main.tex` (`arXiv:2608.00579v1`). Each mathematical discrepancy is backed by a compiling counterexample or witness in [`ErrataAndWitnesses.lean`](Papers/arxiv_2608_00579/ErrataAndWitnesses.lean).
+All line and label references below refer to the compiled source `main.tex` (`arXiv:2608.00579v3`). Each mathematical discrepancy is backed by a compiling counterexample or witness in [`ErrataAndWitnesses.lean`](Papers/arxiv_2608_00579/ErrataAndWitnesses.lean).
 
 ### 1. Complex Fold Points in the Central Diamond (`NFP-c`) (`main.tex:374`)
 
@@ -60,7 +62,7 @@ All line and label references below refer to the compiled source `main.tex` (`ar
 - **Title**: *Duck hunting with quantum mechanics*
 - **Author(s)**: Artem Alexandrov
 - **Copyright**: Copyright © 2026 Artem Alexandrov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.00579 (`arXiv:2608.00579v1`); arXiv nlin.PS (2026)
+- **Source**: https://arxiv.org/abs/2608.00579 (`arXiv:2608.00579v3`); arXiv nlin.PS (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

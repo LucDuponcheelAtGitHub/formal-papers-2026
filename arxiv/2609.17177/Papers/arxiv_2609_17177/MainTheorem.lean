@@ -26,7 +26,7 @@ This module formalizes Sections 1 and 7 of Ruijun Wang,
 *Finite Borel asymptotic dimension of bounded-to-one commutative monoid actions*
 (`arXiv:2609.17177`):
 
-1. **Main Theorem** (`thm_main`, `thm_main_forall_finset`, Theorem 1.1, Equation `(eq:main-bound)`):
+1. **Main Theorem** (`thm_main`, `thm_main_forall_finset`, Theorem 1.1, Eq. (1)):
    for every finitely generated commutative monoid $M$ of rank $r = \mathrm{rank}(M)$ and
    every bounded-to-one action $M \curvearrowright X$, the Schreier extended metric space satisfies
    $\mathrm{asdim}(M \curvearrowright X) \le N_r = \sum_{j=1}^r 3^j = (3^{r+1} - 3)/2$.
@@ -57,7 +57,7 @@ This module formalizes Sections 1 and 7 of Ruijun Wang,
    $(\mathbb{Z}^2 \oplus \mathbb{Z}^2)$ with colliding and free components.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17177
 
@@ -233,7 +233,7 @@ end InductionHelpers
 
 section MainTheorem
 
-/-- **Main theorem** (`thm:main`, Equation `(eq:main-bound)`): for every finitely generated
+/-- **Main theorem** (Theorem 1.1, Eq. (1)): for every finitely generated
 commutative monoid $M$ of rank $r = \mathrm{rank}(M)$ and every bounded-to-one action
 $M \curvearrowright X$, the Schreier extended metric space satisfies
 $\mathrm{asdim}(M \curvearrowright X) \le N_r = \sum_{j=1}^r 3^j$. -/
@@ -525,7 +525,7 @@ theorem thm_main {M : Type v} {X : Type u} [AddCommMonoid M] [AddAction M X]
     (hqi₀ S_M S_P₀ hS_M hS_P₀)
     (rankBound (AddCommMonoid.grothendieckRank P₀))).mpr hasdim_Y₀
 
-/-- **Main theorem for arbitrary finite generating sets** (`thm:main`): for any finite
+/-- **Main theorem for arbitrary finite generating sets** (Theorem 1.1): for any finite
 generating set `S` of a finitely generated commutative monoid `M` and any bounded-to-one
 action `M ↷ X`, the Schreier extended metric space of `S` has asymptotic dimension at most
 `rankBound (AddCommMonoid.grothendieckRank M)`. -/
@@ -544,7 +544,7 @@ end MainTheorem
 
 section BorelApplications
 
-/-- **Borel asymptotic dimension bound** (`cor:borel`): assuming `ShinkoWeilacherYuAsdimEqProp`
+/-- **Borel asymptotic dimension bound** (Corollary 1.2): assuming `ShinkoWeilacherYuAsdimEqProp`
 (`arXiv:2608.18439`, Corollary 5.16), every bounded-to-one Borel action of a finitely generated
 commutative monoid $M$ of rank $r$ has Borel asymptotic dimension at most
 $N_r = (3^{r+1} - 3)/2$. -/
@@ -747,6 +747,7 @@ theorem cor_commuting_funs_borel_asdim (hSWY : ShinkoWeilacherYuAsdimEqProp.{0, 
 
 /-- The **nonfree part** of the $\mathbb{N}^d$-action induced by $d$ commuting self-maps
 `T : Fin d → X → X`, consisting of points $x \in X$ where $n \mapsto T^n(x)$ is not injective. -/
+@[expose]
 def commutingFunsNonfreePart {X : Type*} {d : ℕ} (T : Fin d → X → X) : Set X :=
   {x : X | ∃ m n : Fin d → ℕ, m ≠ n ∧ commutingFunsIter T m x = commutingFunsIter T n x}
 
@@ -909,7 +910,7 @@ theorem cor_commuting_funs_nonfreePart_borel_asdim (hSWY : ShinkoWeilacherYuAsdi
   exact cor_commuting_funs_borel_asdim hSWY T_sub hcomm_sub hbdd_sub hmeas_sub
 
 /-- **Hyperfiniteness of bounded-to-one finitely generated commutative monoid actions**
-(`cor:countable-hyperfinite`, finitely generated case): assuming `ShinkoWeilacherYuAsdimEqProp`
+(Corollary 1.3, finitely generated case): assuming `ShinkoWeilacherYuAsdimEqProp`
 (`arXiv:2608.18439`, Corollary 5.16), every bounded-to-one Borel action of a finitely generated
 commutative monoid $M$ on a standard Borel space $X$ has hyperfinite Borel orbit equivalence
 relation $E_M^X$. This relies only on `cor_borel` and the Conley–Jackson–Marks–Seward–Tucker-Drob
@@ -995,7 +996,7 @@ theorem cor_fg_hyperfinite
   exact SimpleGraph.cjmst_isHyperfiniteBorel_reachableSetoid hG_lf_borel ⟨_, hasdim⟩
 
 /-- **Monotone hyperfinite exhaustion for countable commutative monoid actions**
-(`cor:countable-hyperfinite`, exhaustion theorem without open conjectures): assuming only
+(Corollary 1.3, exhaustion theorem without open conjectures): assuming only
 `ShinkoWeilacherYuAsdimEqProp` (`arXiv:2608.18439`, Corollary 5.16), for every bounded-to-one
 Borel action of a countable commutative monoid $M$ on a standard Borel space $X$, there exist a
 monotone increasing sequence of finitely generated submonoids $M_0 \le M_1 \le \cdots$ exhausting

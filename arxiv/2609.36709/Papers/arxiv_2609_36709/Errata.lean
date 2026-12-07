@@ -19,21 +19,21 @@ import Mathlib.Analysis.Normed.Module.Completion
 
 Provides a self-contained Lean 4 counterexample on genuine canonical carriers satisfying all
 standing and local paper hypotheses (including `ExtrapCondMonotone`, `UnitHoloBall b ε ℝ`, and
-`IsAdmissibleRho b ε ρ`) refuting the intermediate Legendre coefficient bound `Eq. Leg-coeffics-bd`
+`IsAdmissibleRho b ε ρ`) refuting the intermediate Legendre coefficient bound Eq. (SM1.18)
 (`arXiv_supplement_renamed.tex:408`), together with verification
 that the repaired bound (`norm_legCoeff_le_of_mem_UnitHoloBall`) holds on the same witness.
 
 ## Main declarations
 
 - `counterexample_legCoeff_bound`: explicit `UnitHoloBall` witness where
-  `‖legCoeff f n‖ = 1 / (17 * √3) > 2 / 225`, refuting `Eq. Leg-coeffics-bd`.
+  `‖legCoeff f n‖ = 1 / (17 * √3) > 2 / 225`, refuting Eq. (SM1.18).
 - `repaired_legCoeff_bound_on_witness`: verifies `norm_legCoeff_le_of_mem_UnitHoloBall` on the
   same witness (`1 / (17 * √3) ≤ 2 / 15`).
 
 ## Source correspondence
 
-Corresponds to `arXiv_supplement_renamed.tex` (`§A.2`, Eq.
-`Leg-coeffics-bd` at line 408) in `arXiv:2609.36709v2`.
+Corresponds to `arXiv_supplement_renamed.tex` (Section SM1.2, proof of Theorem SM1.2,
+Eq. (SM1.18) at line 408) in `arXiv:2609.36709v2`.
 -/
 
 open scoped BigOperators ENNReal NNReal Topology
@@ -41,7 +41,7 @@ open Filter MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2609_36709
 
-@[expose] public section
+public section
 
 private lemma joukowsky_norm_le_semiMajor {r : ℝ} (hr : 1 < r) {z : ℂ}
     (hz1 : r⁻¹ < ‖z‖) (hz2 : ‖z‖ < r) :
@@ -200,7 +200,7 @@ private lemma errata_legCoeff_val :
   rw [hfun, legCoeff_sum_tensorLegPoly {n0} (fun _ ↦ 1 / (17 * Real.sqrt 3)) n0]
   simp
 
-/-- **Counterexample to `Eq. Leg-coeffics-bd`** (`arXiv_supplement_renamed.tex:408`,
+/-- **Counterexample to Eq. (SM1.18)** (`arXiv_supplement_renamed.tex:408`,
 `arXiv:2609.36709v2`): there exist `b, ω, ε, p` satisfying `ExtrapCondMonotone b ω ε p`,
 `f ∈ UnitHoloBall b ε ℝ`, `n ≠ 0`, and `IsAdmissibleRho b ε ρ` with `∀ k ∈ n.support, 1 < ρ k`,
 such that `‖legCoeff f n‖` strictly exceeds

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ Formalizes the block-tree decomposition, block-mark probability bounds, conditio
 laws $S^+$, $S^-$, and $Z = S^+ + S^-$, exponential and $L^p$ moments
 (`prop:moments-block-random-variable`), and block-tree message recursion (`blockDecay`,
 `blockCostScale`, `blockIsBad`, `blockTreeMsgCut`, `blockTreeMsgX`, `blockTreeMsgY`) from
-`appendix/Poisson-estimation.tex` (`arXiv:2610.25391v1`, lines
+`appendix/Poisson-estimation.tex` (`arXiv:2610.25391v2`, lines
 153–276). All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 ## Formalization Notes
@@ -1046,7 +1046,7 @@ theorem blockVarLaw_log_moment_le {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) {d 
     dsimp only [b_p]; rw [Real.log_mul (by positivity) (by positivity)]; nlinarith
   exact hdiv.trans <| (mul_le_mul_of_nonneg_left hlog_bp (by positivity)).trans_eq (by ring)
 
-/-- **Moments of the block offspring variable** (`arXiv:2610.25391v1`,
+/-- **Moments of the block offspring variable** (`arXiv:2610.25391v2`,
 `prop:moments-block-random-variable`). -/
 theorem moments_block_random_variable {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) :
     ∃ C_η > 0, ∀ (d : ℝ) (hd : 60 / η ≤ d) (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (rad : ℕ),

@@ -58,7 +58,7 @@ Anchored to `Manuscript.tex` (`arXiv:2610.02963`):
 This module contains the compiling counterexamples accompanying `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MonotoneOperator
 open scoped Topology

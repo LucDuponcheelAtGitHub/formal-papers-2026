@@ -32,18 +32,15 @@ Projection Tests, Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`), b
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.07404».radial_convexOrderRV_iff`: Proposition 3 (`\label{prop:radial-cx}`).
-* `Papers.«arxiv-2610.07404».symmetric_real_convexOrderRV_iff`: Lemma 3
-  (`\label{lem:symmetric-cx}`).
-* `Papers.«arxiv-2610.07404».radial_projectedConvexOrderRV_iff`: Proposition 4
-  (`\label{prop:radial-projections}`).
+* `Papers.«arxiv-2610.07404».radial_convexOrderRV_iff`: Proposition 3.
+* `Papers.«arxiv-2610.07404».symmetric_real_convexOrderRV_iff`: Lemma 3.
+* `Papers.«arxiv-2610.07404».radial_projectedConvexOrderRV_iff`: Proposition 4.
 
 ## Source correspondence
 
-* Section 2.3.1, Proposition 3 (`\label{prop:radial-cx}`): `radial_convexOrderRV_iff`.
-* Section 2.3.1, Lemma 3 (`\label{lem:symmetric-cx}`): `symmetric_real_convexOrderRV_iff`.
-* Section 2.3.1, Proposition 4 (`\label{prop:radial-projections}`):
-  `radial_projectedConvexOrderRV_iff`.
+* Section 2.3.1, Proposition 3: `radial_convexOrderRV_iff`.
+* Section 2.3.1, Lemma 3: `symmetric_real_convexOrderRV_iff`.
+* Section 2.3.1, Proposition 4: `radial_projectedConvexOrderRV_iff`.
 -/
 
 public section
@@ -171,7 +168,7 @@ private lemma integrable_comp_lipschitz_real {Ω : Type*} [MeasurableSpace Ω]
     _ ≤ ‖g 0‖ + ‖g (Z ω) - g 0‖ := norm_add_le _ _
     _ ≤ ‖g 0‖ + (K : ℝ) * ‖Z ω‖ := add_le_add_right hd_le _
 
-/-- **Proposition 3 (`\label{prop:radial-cx}`)**: for `d ≥ 2`, `U₁, U₂` uniformly distributed on
+/-- **Proposition 3**: for `d ≥ 2`, `U₁, U₂` uniformly distributed on
 $\mathbb{S}^{d-1}$, nonnegative `L¹` radii `R, S` independent of `U₁, U₂`, and random vectors
 `X 𝒟= R • U₁`, `Y 𝒟= S • U₂`, multivariate convex order `X ≲_cx Y` holds if and only if
 increasing convex order `R ≲_icx S` holds for the radii. -/
@@ -326,7 +323,7 @@ end RadialConvexOrder
 
 section RadialProjectedOrder
 
-/-- **Lemma 3 (`\label{lem:symmetric-cx}`)**: for real-valued `L¹` random variables `Ξ` and `Υ`
+/-- **Lemma 3**: for real-valued `L¹` random variables `Ξ` and `Υ`
 with symmetric distributions, `Ξ ≲_cx Υ` holds if and only if `|Ξ| ≲_icx |Υ|`. -/
 theorem symmetric_real_convexOrderRV_iff {Ω₁ Ω₂ : Type*}
     [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
@@ -434,7 +431,7 @@ private lemma identDistrib_abs_mul_firstCoord_sphere {Ω : Type*} [MeasurableSpa
   filter_upwards [hRnn] with ω hω
   rw [abs_mul, abs_of_nonneg hω]
 
-/-- **Proposition 4 (`\label{prop:radial-projections}`)**: for `d ≥ 2`, `U₁, U₂` uniformly
+/-- **Proposition 4**: for `d ≥ 2`, `U₁, U₂` uniformly
 distributed on $\mathbb{S}^{d-1}$, nonnegative `L¹` radii `R, S` independent of `U₁, U₂`, and
 random vectors `X 𝒟= R • U₁`, `Y 𝒟= S • U₂`, writing $V_d = e_1' U_d$, the following are
 equivalent:

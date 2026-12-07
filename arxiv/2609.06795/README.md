@@ -1,5 +1,7 @@
 # Generalized Zeckendorf Expansions of the 2nd Order
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Sungkon Chang's paper *"Generalized Zeckendorf
 expansions of the 2nd order"* (`arXiv:2609.06795`, `v1`). All definitions, lemmas, propositions,
 theorems, corollaries, worked examples, and Appendix Table 1 classifications in the compiled LaTeX
@@ -126,7 +128,7 @@ witnessing the literal statements under standard Lean axioms.
 - **Title**: *Generalized Zeckendorf expansions of the 2nd order*
 - **Author(s)**: Sungkon Chang
 - **Copyright**: Copyright © 2026 Sungkon Chang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.06795 (`arXiv:2609.06795`, `v1`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2609.06795 (`arXiv:2609.06795v1`, `v1`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

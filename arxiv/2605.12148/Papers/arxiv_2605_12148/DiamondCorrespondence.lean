@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, Denis Krotov, Minjia Shi,
    Wenhao Song, "Closed Expressions for the Weight Distributions of Codes Associated with
-   Perfect Codes", arXiv:2605.12148, https://arxiv.org/abs/2605.12148. Original paper copyright
+   Perfect Codes", arXiv:2605.12148v1, https://arxiv.org/abs/2605.12148v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ diamond codes and ENP1CCs under standard Lean axioms.
 * `Papers.arxiv_2605_12148.midwordSet_codeTranslate`,
   `Papers.arxiv_2605_12148.isDiamondCode_union_midwordSet_of_isENP1CC`,
   `Papers.arxiv_2605_12148.disjoint_midwordSet_of_isENP1CC`,
-  `Papers.arxiv_2605_12148.prop_OTO_ENP_CR`.
+  `Papers.arxiv_2605_12148.propOTOENPCR`.
 * `Papers.arxiv_2605_12148.allOnesWord_mem_of_isDiamondCode_zeroed`,
   `Papers.arxiv_2605_12148.codeComplement_eq_self_of_isDiamondCode`,
   `Papers.arxiv_2605_12148.lem_Mid_comp`.
@@ -47,26 +47,26 @@ diamond codes and ENP1CCs under standard Lean axioms.
 
 ## Source correspondence
 
-* `WD_PC_AR.tex` (`arXiv:2605.12148`):
-  * `\label{prop:OTO_ENP_CR}` (lines 352–375): `isDiamondCode_union_midwordSet_of_isENP1CC`,
-    `prop_OTO_ENP_CR`.
-  * `\label{lem:Mid_comp}` (lines 414–432): `allOnesWord_mem_of_isDiamondCode_zeroed`,
+* `WD_PC_AR.tex` (`arXiv:2605.12148v1`):
+  * Proposition 1 (`WD_PC_AR.tex:352–375`): `isDiamondCode_union_midwordSet_of_isENP1CC`,
+    `propOTOENPCR`.
+  * Lemma 6 (`WD_PC_AR.tex:414–432`): `allOnesWord_mem_of_isDiamondCode_zeroed`,
     `codeComplement_eq_self_of_isDiamondCode`, `lem_Mid_comp`.
-  * `\label{cor:CReqENP}` (lines 438–461): `cor_CReqENP_bullet1`–`cor_CReqENP_bullet6`,
+  * Corollary 2 (`WD_PC_AR.tex:438–461`): `cor_CReqENP_bullet1`–`cor_CReqENP_bullet6`,
     `cor_CReqENP`.
-  * `\label{thm:WD_CR_E}` (lines 475–504): `thm_WD_CR_E_zeroed_ENP1CC`,
+  * Theorem 3 (`WD_PC_AR.tex:475–504`): `thm_WD_CR_E_zeroed_ENP1CC`,
     `thm_WD_CR_E_nonzeroed_ENP1CC_cases`, `thm_WD_CR_E`.
 
 ## Formalization Notes
 
-* In `\label{cor:CReqENP}` bullet 1 (`WD_PC_AR.tex:443`), the inline display formula omits
-  `\cC^* \cup` before `\{ \bar{\bldc} : \bldc \in \cC^* \}`, whereas the surrounding prose ("by
-  adding the complements of $\cC^*$") denotes `\cC^* \cup \mathrm{codeComplement}(\cC^*)`;
-  `cor_CReqENP_bullet1_codeComplement` formalizes the intended union.
-* In `\label{cor:CReqENP}` bullet 3 (`WD_PC_AR.tex:452`), the first mention writes "$(n+1, M)$
+* In Corollary 2, bullet 1 (`WD_PC_AR.tex:443`), the inline display formula omits
+  `C* ∪` before `{c̄ : c ∈ C*}`, whereas the surrounding prose ("by adding the complements of
+  `C*`") denotes `C_star ∪ codeComplement C_star`; `cor_CReqENP_bullet1_codeComplement` formalizes
+  the intended union.
+* In Corollary 2, bullet 3 (`WD_PC_AR.tex:452`), the first mention writes "$(n+1, M)$
   diamond code $\hat{\cC}$" before the end of the same sentence correctly writes "$(n+1, 2M)$
   diamond"; `cor_CReqENP_bullet3` formalizes the intended `(2 ^ r + 1, 2M)` diamond code.
-* All results involving `prop_OTO_ENP_CR`, `lem_Mid_comp`, `cor_CReqENP`, and `thm_WD_CR_E` assume
+* All results involving `propOTOENPCR`, `lem_Mid_comp`, `cor_CReqENP`, and `thm_WD_CR_E` assume
   the standing parameter range `2 ≤ r` (`4 ≤ 2 ^ r`), as noted in `DiamondStructure.lean`.
 -/
 
@@ -598,7 +598,7 @@ theorem isZeroedCode_evenSlice_iff {ι : Type*} [Fintype ι] (C : Set (ι → ZM
 /-- Proposition 1: for `2 ≤ r`, there is a canonical bijection between
 zeroed `(2 ^ r + 1, 2 ^ (2 ^ r - r))` ENP1CCs and zeroed `(2 ^ r + 1, 2 ^ (2 ^ r + 1 - r))`
 diamond codes. -/
-noncomputable def prop_OTO_ENP_CR {r : ℕ} (hr : 2 ≤ r) :
+noncomputable def propOTOENPCR {r : ℕ} (hr : 2 ≤ r) :
     {C_star : Set (Fin (2 ^ r + 1) → ZMod 2) // IsENP1CC r C_star ∧ IsZeroedCode C_star} ≃
       {C_hat : Set (Fin (2 ^ r + 1) → ZMod 2) // IsDiamondCode C_hat ∧ IsZeroedCode C_hat} where
   toFun C_star :=
@@ -617,12 +617,12 @@ noncomputable def prop_OTO_ENP_CR {r : ℕ} (hr : 2 ≤ r) :
 @[simp]
 theorem prop_OTO_ENP_CR_apply {r : ℕ} (hr : 2 ≤ r)
     (C_star : {C : Set (Fin (2 ^ r + 1) → ZMod 2) // IsENP1CC r C ∧ IsZeroedCode C}) :
-    (prop_OTO_ENP_CR hr C_star).1 = C_star.1 ∪ midwordSet C_star.1 := by rfl
+    (propOTOENPCR hr C_star).1 = C_star.1 ∪ midwordSet C_star.1 := by rfl
 
 @[simp]
 theorem prop_OTO_ENP_CR_symm_apply {r : ℕ} (hr : 2 ≤ r)
     (C_hat : {C : Set (Fin (2 ^ r + 1) → ZMod 2) // IsDiamondCode C ∧ IsZeroedCode C}) :
-    ((prop_OTO_ENP_CR hr).symm C_hat).1 = {c ∈ C_hat.1 | Even (hammingNorm c)} := by rfl
+    ((propOTOENPCR hr).symm C_hat).1 = {c ∈ C_hat.1 | Even (hammingNorm c)} := by rfl
 
 /-! ### 2. Self-Complementarity of Diamond Codes and Lemma 6 -/
 

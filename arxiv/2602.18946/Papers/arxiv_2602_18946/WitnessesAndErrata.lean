@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sacchit Kale, Piyushi Manupriya, Pierre
    Marion, Francis Bach, Anant Raj, "Exponential Convergence of (Stochastic) Gradient Descent
-   for Separable Logistic Regression", arXiv:2602.18946 (v1), https://arxiv.org/abs/2602.18946v1.
+   for Separable Logistic Regression", arXiv:2602.18946 (v2), https://arxiv.org/abs/2602.18946v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ Concrete intended-domain witnesses demonstrating joint satisfiability of all hyp
 the deterministic GD, Adaptive SGD, and Block Adaptive SGD theorems on a non-degenerate `n = 2`,
 `d = 2` linearly separable dataset and an infinite i.i.d. uniform product probability space,
 together with formal counterexamples on genuine carriers for the source statement discrepancies
-in `arXiv:2602.18946v1`.
+in `arXiv:2602.18946v2`.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ in `arXiv:2602.18946v1`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2602.18946v1`):
+From `main.tex` (`arXiv:2602.18946v2`):
 * Assumption 3.1 (`main.tex:302-310`): `witness_isLinearlySeparableWith`,
   `witness_isSeparableMargin`.
 * Theorem 3.3 (`main.tex:381-397`), Theorem 3.4 (`main.tex:491-506`),

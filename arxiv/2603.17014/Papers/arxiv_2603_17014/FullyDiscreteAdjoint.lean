@@ -27,7 +27,7 @@ Formalization of Section 3.2.2 (Lemmas 3 and 4, space-time Lagrangian, fully dis
 system, adjoint energy, and Theorem 11), Appendix A (time multiblock formulation, Eqs. (59)–(60)),
 and Appendix C (discrete boundary misfit functional, initial displacement gradient Eq. (62), and
 Algorithm 1 reparameterization) of Wiratama–Duru–Kim, *A space-time dual-pairing summation-by-parts
-framework for forward and adjoint wave equations* (`arXiv:2603.17014v1`), proved under standard Lean
+framework for forward and adjoint wave equations* (`arXiv:2603.17014v2`), proved under standard Lean
 axioms, together with counterexamples for the semi-discrete and discrete errata.
 
 ## Main declarations

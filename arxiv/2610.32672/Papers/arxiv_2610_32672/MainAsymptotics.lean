@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,35 +18,35 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Deduction of Prime-Pair Asymptotics from Localized Correlation Estimates (§1 and §7)
 
-This module formalizes the deduction of `Theorem \ref{thm:main}` (`(1.1)`--`(1.2)`) and
-`Corollary \ref{cor:series}` (`(1.9)`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for
-prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`)
-from the localized correlation asymptotic of `Theorem \ref{thm:smoothed}` and
-`Lemma \ref{lem:unsmooth}`.
+This module formalizes the deduction of `Theorem 1.1` (`(1.3)`--`(1.4)`) and
+`Corollary 1.3` (`(1.9)`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for
+prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`)
+from the localized correlation asymptotic of `Theorem 1.2` and
+`Lemma 7.1`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2610.32672».primePairVonMangoldtSum_asymptotic_of_localized`,
-  `Papers.«arxiv-2610.32672».primePairLogSum_asymptotic_of_localized`,
-  `Papers.«arxiv-2610.32672».primePairCount_asymptotic_of_localized`: `Theorem \ref{thm:main}`
-  (`(1.1)`--`(1.2)`).
-- `Papers.«arxiv-2610.32672».primePairWeightedSeries_asymptotic_of_localized`,
-  `Papers.«arxiv-2610.32672».primePairWeightedSeries_eventually_ge_of_localized`:
-  `Corollary \ref{cor:series}` (`(1.9)`).
+- `Papers.arxiv_2610_32672.primePairVonMangoldtSum_asymptotic_of_localized`,
+  `Papers.arxiv_2610_32672.primePairLogSum_asymptotic_of_localized`,
+  `Papers.arxiv_2610_32672.primePairCount_asymptotic_of_localized`: `Theorem 1.1`
+  (`(1.3)`--`(1.4)`).
+- `Papers.arxiv_2610_32672.primePairWeightedSeries_asymptotic_of_localized`,
+  `Papers.arxiv_2610_32672.primePairWeightedSeries_eventually_ge_of_localized`:
+  `Corollary 1.3` (`(1.9)`).
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 1
-  (`\label{sec:main}`, `Theorem \ref{thm:main}`, `Corollary \ref{cor:series}`) and
-  Section 7 (`\label{sec:unsmoothing}`, proofs of `Theorem \ref{thm:main}` and
-  `Corollary \ref{cor:series}`).
+  (`Theorem 1.1`, `Corollary 1.3`) and
+  Section 7 (proofs of `Theorem 1.1` and
+  `Corollary 1.3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval
@@ -76,7 +76,7 @@ private lemma intervalIntegral_sum_finset {ι : Type*} (s : Finset ι)
         (intervalIntegrable_sum_finset t f a b fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
-/-! ### `Theorem \ref{thm:main}` (`(1.1)`--`(1.2)`) and `Corollary \ref{cor:series}` (`(1.9)`) -/
+/-! ### `Theorem 1.1` (`(1.3)`--`(1.4)`) and `Corollary 1.3` (`(1.9)`) -/
 
 private lemma singularSeries_nonneg (k : ℕ) : 0 ≤ singularSeries k := by
   rw [singularSeries_def]
@@ -102,7 +102,7 @@ private lemma sum_Icc_one_eq_Icc_two {N : ℕ} (hN : 1 ≤ N) (g : ℕ → ℝ) 
   rw [← Finset.add_sum_erase _ _ (Finset.mem_Icc.mpr ⟨le_rfl, hN⟩), hg1, zero_add]
   congr 1; ext n; simp only [Finset.mem_erase, Finset.mem_Icc]; omega
 
-/-- **Theorem 1.1 (`(1.1)`)**: if `∑_{n ≥ 1} (Λ(n) Λ(n + h) / n) W(n / x)^2` converges to
+/-- **Theorem 1.1 (`(1.3)`)**: if `∑_{n ≥ 1} (Λ(n) Λ(n + h) / n) W(n / x)^2` converges to
 `𝔖(h) ∫ W^2 du / u` for every real `W ∈ C_c^∞((1, κ_h))`, then
 `∑_{n ≤ x} Λ(n) Λ(n + h) = 𝔖(h) x + o(x)`. -/
 theorem primePairVonMangoldtSum_asymptotic_of_localized {h : ℕ} (hh : 1 ≤ h)
@@ -128,8 +128,8 @@ theorem primePairVonMangoldtSum_asymptotic_of_localized {h : ℕ} (hh : 1 ≤ h)
   rw [primePairVonMangoldtSum_def,
     sum_Icc_one_eq_Icc_two (Nat.le_floor (by exact_mod_cast hx.le)) _ (by simp)]
 
-/-- **Theorem 1.1 (`(1.2)`, `A_h(x)`)**: under the localized asymptotic of
-`Theorem \ref{thm:smoothed}`, `A_h(x) = ∑_{p ≤ x, p + h prime} log p log(p + h) = 𝔖(h) x + o(x)`. -/
+/-- **Theorem 1.1 (`(1.4)`, `A_h(x)`)**: under the localized asymptotic of
+`Theorem 1.2`, `A_h(x) = ∑_{p ≤ x, p + h prime} log p log(p + h) = 𝔖(h) x + o(x)`. -/
 theorem primePairLogSum_asymptotic_of_localized {h : ℕ} (hh : 1 ≤ h)
     (hsmooth : ∀ W : ℝ → ℝ, IsSmoothCompactWeight h W →
       Tendsto (fun x : ℝ ↦
@@ -378,7 +378,7 @@ private lemma primePairCount_eventually_upper {h : ℕ} {S ε : ℝ} (hS_nn : 0 
     linarith
   linarith
 
-/-- **Theorem 1.1 (`(1.2)`, `π_h(x)`)**: `π_h(x) ~ 𝔖(h) x / (log x)^2`, formalized as
+/-- **Theorem 1.1 (`(1.4)`, `π_h(x)`)**: `π_h(x) ~ 𝔖(h) x / (log x)^2`, formalized as
 `π_h(x) (log x)^2 / x → 𝔖(h)` as `x → ∞`. -/
 theorem primePairCount_asymptotic_of_localized {h : ℕ} (hh : 1 ≤ h)
     (hsmooth : ∀ W : ℝ → ℝ, IsSmoothCompactWeight h W →
@@ -399,7 +399,7 @@ theorem primePairCount_asymptotic_of_localized {h : ℕ} (hh : 1 ≤ h)
   rw [Real.dist_eq, abs_lt]
   exact ⟨by linarith, by linarith⟩
 
-/-! ### `Corollary \ref{cor:series}` (`(1.9)`) -/
+/-! ### `Corollary 1.3` (`(1.9)`) -/
 
 private lemma primePairWeightedSeries_eq_integral_shifted {h : ℕ} {x : ℝ} (hx : 2 ≤ x) :
     primePairWeightedSeries h x =

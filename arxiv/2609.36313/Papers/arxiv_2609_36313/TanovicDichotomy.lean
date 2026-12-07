@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grzegorz Jagiella,
-   "On canonicity of almost linear minimal orders", arXiv:2609.36313 (v1),
-   https://arxiv.org/abs/2609.36313v1. Original paper copyright (c) 2026 the author(s),
+   "On canonicity of almost linear minimal orders", arXiv:2609.36313 (v2),
+   https://arxiv.org/abs/2609.36313v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -24,7 +24,7 @@ import Mathlib.Data.Set.Finite.Powerset
 # Tanović's L–U–I Partition, Chain Dichotomy, and Countability in Minimal Orders
 
 This module formalizes Section 2 (lines 166–188) of Grzegorz Jagiella, *On canonicity of almost
-linear minimal orders* (`arXiv:2609.36313v1`), presenting Predrag Tanović's foundational structure
+linear minimal orders* (`arXiv:2609.36313v2`), presenting Predrag Tanović's foundational structure
 theorems from `[Tan05]` for definable strict partial orders `R` on an infinite minimal
 first-order structure `(M, L)` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).

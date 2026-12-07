@@ -31,15 +31,15 @@ notes in the compiled source `Number_field_extension_of_Ramanujan_id._Bansal.tex
 (`arXiv:2610.21800v2`), documented in `Papers/arxiv_2610_21800/README.md`
 (`## Formalization Notes`):
 
-1. **Eq. `\eqref{zeta around 1}` vs. eq. `\eqref{Laurent series for Omega at s=1}`**: eq.
-   `\eqref{zeta around 1}` omits the factor $H_{\mathbb{F}}$ before $\gamma_{\mathbb{F}}$ relative
-   to Ihara's standard Euler–Kronecker constant used in eq.
-   `\eqref{Laurent series for Omega at s=1}`; on $K = \mathbb{Q}(i) \cong \mathbb{Q}(\zeta_4)$,
+1. **Eq. (3.8) vs. Eq. (3.12)**
+   (`Number_field_extension_of_Ramanujan_id._Bansal.tex:489–493, 504–509`): Eq. (3.8) omits the
+   factor $H_{\mathbb{F}}$ before $\gamma_{\mathbb{F}}$ relative to Ihara's standard
+   Euler–Kronecker constant used in Eq. (3.12); on $K = \mathbb{Q}(i) \cong \mathbb{Q}(\zeta_4)$,
    $H_{\mathbb{Q}(i)} = \pi / 4 < 1$ and $c_0(\mathbb{Q}(i)) > 0$, so
    $c_0(\mathbb{Q}(i)) \neq \gamma_{\mathbb{Q}(i)}$.
-2. **Lemma 3.2**: the literal hypothesis $0 < \mathrm{Re}(y) < 1$
-   omits $|y| < 1$; at $K = \mathbb{Q}$ and $y = \frac{1}{2} + i$, the residue series
-   $\sum_{k=1}^\infty R_{-k}^{(1)}(y)$ diverges.
+2. **Lemma 3.2** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:415–427`): the literal
+   hypothesis $0 < \mathrm{Re}(y) < 1$ omits $|y| < 1$; at $K = \mathbb{Q}$ and
+   $y = \frac{1}{2} + i$, the residue series $\sum_{k=1}^\infty R_{-k}^{(1)}(y)$ diverges.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ open scoped BigOperators NumberField Real
 
 namespace Papers.arxiv_2610_21800
 
-/-! ### 1. Eq. `\eqref{zeta around 1}` vs. `\eqref{Laurent series for Omega at s=1}` -/
+/-! ### 1. Eq. (3.8) vs. Eq. (3.12) -/
 
 private lemma finrank_cyclotomicField_four :
     Module.finrank ℚ (CyclotomicField 4 ℚ) = 2 := by
@@ -250,9 +250,9 @@ private lemma deriv_dirichletBeta_one_re_nonneg :
   have ht0 : (0 : ℝ) < t := ht
   exact div_nonneg (sub_nonneg.mpr (dirichletBeta_one_le_of_one_le (by linarith))) ht0.le
 
-/-- Counterexample to eq. `\eqref{zeta around 1}` relative to Ihara's Euler–Kronecker constant
-normalization used in eq. `\eqref{Laurent series for Omega at s=1}`: for
-$K = \mathbb{Q}(\zeta_4) \cong \mathbb{Q}(i)$, the constant term
+/-- Counterexample to Eq. (3.8) (`Number_field_extension_of_Ramanujan_id._Bansal.tex:490`)
+relative to Ihara's Euler–Kronecker constant normalization used in Eq. (3.12) (`...:504–509`):
+for $K = \mathbb{Q}(\zeta_4) \cong \mathbb{Q}(i)$, the constant term
 $c_0(K) = \frac{d}{ds}\big|_{s=1} ((s - 1)\zeta_K(s))$ is strictly positive while
 $H_K = \pi / 4 < 1$, so $c_0(K) \neq \gamma_K = c_0(K) / H_K$. -/
 theorem zeta_around_one_omits_residue_factor :

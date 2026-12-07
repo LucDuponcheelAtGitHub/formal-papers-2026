@@ -58,11 +58,10 @@ FTLE, and matrix symmetrization.
 
 ## Source correspondence
 
-- `moment_based_eulerian_vftle.tex`, Section 2.1
-  (`\label{sec:background}`, `\label{eq:det_ode}`, lines 163–180).
+- `moment_based_eulerian_vftle.tex`, Section 2.1 (Eq. (2.1), lines 163–180).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Set Topology
 open scoped ComplexOrder ContDiff ENNReal InnerProductSpace Interval Matrix NNReal
@@ -76,6 +75,7 @@ section JacMatrix
 variable {d : ℕ}
 
 /-- Jacobian matrix `(Matrix.toEuclideanCLM).symm (fderiv ℝ f x)` of `f` at `x`. -/
+@[expose]
 noncomputable def jacMatrix (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ)).symm (fderiv ℝ f x)
@@ -162,6 +162,7 @@ private lemma continuousOn_swap_u
   hu.comp continuous_swap.continuousOn fun _ hp ↦ ⟨mem_univ _, hp.1⟩
 
 /-- Deterministic flow map solving `dx/dt = u(x(t), t)` on `[a, b]` with `x(t₀) = x₀`. -/
+@[expose]
 noncomputable def detFlow (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (a b t₀ : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (t : ℝ) : EuclideanSpace ℝ (Fin d) :=
   ODE.nonautFlow (fun τ x ↦ u x τ) a b t₀ x₀ t
@@ -243,6 +244,7 @@ theorem contDiff_detFlow {n : ℕ∞} {u : EuclideanSpace ℝ (Fin d) → ℝ �
   ODE.contDiff_nonautFlow ht₀ ht hu_smooth hu_iter hu_lip
 
 /-- Eulerian backward Liouville labeling function `Ψ(y, t) = Φ_t^{t₀}(y)`. -/
+@[expose]
 noncomputable def backwardLabel (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (a b t₀ t : ℝ) (y : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   detFlow u a b t y t₀
@@ -285,6 +287,7 @@ open scoped Matrix.Norms.Operator
 variable {d : ℕ}
 
 /-- Clamped velocity Jacobian generator `A(τ) = ∇_x u(Φ_{t₀}^{τ}(x₀), τ)`. -/
+@[expose]
 noncomputable def variationalGen (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (a b : ℝ) (hab : a ≤ b) (t₀ : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (τ : ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
@@ -305,6 +308,7 @@ theorem variationalGen_of_mem (u : EuclideanSpace ℝ (Fin d) → ℝ → Euclid
   simp only [variationalGen_def, Set.projIcc_of_mem hab hτ]
 
 /-- Two-parameter variational fundamental matrix solving `∂_t F = A(t) F`, `F(s, s) = 1`. -/
+@[expose]
 noncomputable def variationalMat (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (a b : ℝ) (hab : a ≤ b) (t₀ : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (t s : ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
@@ -587,6 +591,7 @@ section CauchyGreenAndFTLE
 variable {d : ℕ}
 
 /-- Right Cauchy–Green deformation tensor `Δ = Fᵀ * F`. -/
+@[expose]
 def cauchyGreenTensor (F : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ := Fᵀ * F
 
 /-- Unfolded definition of `cauchyGreenTensor`. -/
@@ -630,6 +635,7 @@ theorem eigenvalues₀_cauchyGreenTensor_pos {F : Matrix (Fin d) (Fin d) ℝ}
   exact hpd.eigenvalues_pos (e k)
 
 /-- Deterministic FTLE `σ_{t₀}^{t₁}(x₀) = |t₁ - t₀|⁻¹ * log √(λ_max(Δ_{t₀}^{t₁}(x₀)))`. -/
+@[expose]
 noncomputable def detFTLE [NeZero d]
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (a b t₀ t₁ : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -682,6 +688,7 @@ theorem detFTLE_eq_variationalMat_ftle [NeZero d]
 end OpNorm
 
 /-- Symmetrization `(1 / 2) • (S + Sᵀ)` of a square real matrix. -/
+@[expose]
 noncomputable def symPart (S : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   (1 / 2 : ℝ) • (S + Sᵀ)
 

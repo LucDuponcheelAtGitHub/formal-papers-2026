@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2605.19991v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marat V. Burnashev's preprint *On the exact decoding error probability exponent of the random coding on BSC* (`arXiv:2605.19991v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes
@@ -37,7 +39,12 @@ All citations below refer to compiled locations in `RandomCod5e.tex` (`arXiv:260
 ### 4. Maximal vs. Average ML Error Probability (Eq. (2) vs. Eq. (15))
 
 - **Source location**: Section I, Eq. (2) (lines 69–76), Eq. (3) (lines 90–96), and Section II.B, Eq. (15) (line 287).
-- **Note**: Line 73 defines $P_{\mathrm{e}}(\mathcal{C}_n, p, R) = \max_{\boldsymbol{x}_i \in \mathcal{C}_n} \mathbf{P}\{\hat{\boldsymbol{x}} \neq \boldsymbol{x}_i \mid \boldsymbol{x}_i\}$ (maximal error over codewords), whereas Eq. (15) analyzes the per-message error probability averaged over uniformly chosen $\boldsymbol{x}_m$ (`expectedAvgMlErrProb`). Because i.i.d. uniform random coding produces two colliding codewords ($\boldsymbol{x}_j = \boldsymbol{x}_k$ for some $j \neq k$) with birthday probability $1 - \frac{(2^n)!/(2^n - M)!}{2^{nM}} \geq 1 - \exp(-M(M - 1)/(2 \cdot 2^n))$ (`errata_max_error_collision_lower_bound`), and any non-injective codebook has maximal ML error probability $1$ on its colliding message, at $p = 1/100$ and $R = 2/5 \in (0, C(1/100))$ (where $2R > \ln 2$) we have $\mathbf{E}_{\mathcal{C}_n}[P_{\mathrm{e}}(\mathcal{C}_n, p)] \to 1$ and $-\frac{1}{n}\ln \mathbf{E}_{\mathcal{C}_n}[P_{\mathrm{e}}(\mathcal{C}_n, p)] \to 0 < E_r(p, R)$ (`errata_max_error_not_tendsto_randomCodingExponent` in [`Errata.lean`](Papers/arxiv_2605_19991/Errata.lean)), while at $R = 9/40 < R_{\mathrm{cr}}(1/100)$ the pairwise collision exponent $\ln 2 - 2R$ is already strictly below $E_r(1/100, 9/40)$ (`errata_max_vs_avg_exponent_gap`). Thus Theorem 1 holds for the ensemble-averaged *average* ML decoding error probability $P_r(n, M_n, p) = \mathbf{E}_{\mathcal{C}_n}[\mathrm{avgMlErrProb}]$ (`tendsto_neg_log_expectedAvgMlErrProb_div_nat` in [`RandomCoding.lean`](Papers/arxiv_2605_19991/RandomCoding.lean)).
+- **Note**: Line 73 defines $P_{\mathrm{e}}(\mathcal{C}_n, p, R) = \max_{\boldsymbol{x}_i \in \mathcal{C}_n} \mathbf{P}\{\hat{\boldsymbol{x}} \neq \boldsymbol{x}_i \mid \boldsymbol{x}_i\}$ (maximal error over codewords), whereas Eq. (15) analyzes the per-message error probability averaged over uniformly chosen $\boldsymbol{x}_m$ (`expectedAvgMlErrProb`). Because i.i.d. uniform random coding produces two colliding codewords ($\boldsymbol{x}_j = \boldsymbol{x}_k$ for some $j \neq k$) with birthday probability $1 - \frac{(2^n)!/(2^n - M)!}{2^{nM}} \geq 1 - \exp(-M(M - 1)/(2 \cdot 2^n))$ (`errata_max_error_collision_lower_bound`), and any non-injective codebook has maximal ML error probability $1$ on its colliding message, at $p = 1/100$ and $R = 2/5 \in (0, C(1/100))$ (where $2R > \ln 2$) we have $\mathbf{E}_{\mathcal{C}_n}[P_{\mathrm{e}}(\mathcal{C}_n, p)] \to 1$ and $-\frac{1}{n}\ln \mathbf{E}_{\mathcal{C}_n}[P_{\mathrm{e}}(\mathcal{C}_n, p)] \to 0 < E_r(p, R)$ (`errata_max_error_not_tendsto_randomCodingExponent` in [`Errata.lean`](Papers/arxiv_2605_19991/Errata.lean)), while at $R = 9/40 < R_{\mathrm{cr}}(1/100)$ the pairwise collision exponent $\ln 2 - 2R$ is already strictly below $E_r(1/100, 9/40)$ (`errata_max_vs_avg_exponent_gap`). Thus Theorem 1 holds for the ensemble-averaged *average* ML decoding error probability $P_r(n, M_n, p) = \mathbf{E}_{\mathcal{C}_n}[\mathrm{avgMlErrProb}]$ (`tendsto_neg_log_expectedAvgMlErrProb_div_nat` in [`RandomCoding.lean`](Papers/arxiv_2605_19991/RandomCoding.lean)). Note also that Eq. (20) (line 337) replaces $\mathbf{P}\{T(z, M, n) > z^{d_m} \mid d_m\}$ by $I_{\{d_m > r n\}} + O(n^{-M})$, which fails on the upper tail $d_m \leq r n$ for $M \geq 3$ (whenever $\min_{i \neq m} d_i \leq d_m$, one already has $T(z, M, n) > z^{d_m}$); our formalization bypasses Eq. (20) by deriving the exact combinatorial sum `expectedAvgMlErrProb_eq_sum` directly.
+
+### 5. Non-Degenerate Channel Domain ($0 < p < 1/2$)
+
+- **Source location**: Section I (line 47: $0 \leq p \leq 1/2$; Eq. (6), line 116: $0 < p < 1/2$) and Section II, Eq. (11) (line 205: $z = p/q$).
+- **Note**: Theorem 1 (`tendsto_neg_log_expectedAvgMlErrProb_div_nat` and `tendsto_neg_log_expectedAvgMlErrProb_codebookSizeOfRate`) is formalized on the open interval $0 < p < 1/2$ matching Eq. (6) and the Section II parameterization $z = p/(1 - p) \in (0, 1)$ where $\ln z < 0$ is well-defined and nonzero (excluding the noiseless endpoint $p = 0$ and useless-channel endpoint $p = 1/2$).
 
 ## Source & Attribution
 
@@ -47,7 +54,7 @@ All citations below refer to compiled locations in `RandomCod5e.tex` (`arXiv:260
 - **Source**: https://arxiv.org/abs/2605.19991 (`arXiv:2605.19991v1`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Main Results
 
@@ -61,16 +68,15 @@ All declarations live in `namespace Papers.arxiv_2605_19991` and build directly 
 - **Non-Asymptotic Binomial & Concentration Bounds** ([`BinomialTail.lean`](Papers/arxiv_2605_19991/BinomialTail.lean), [`RandomSum.lean`](Papers/arxiv_2605_19991/RandomSum.lean)):
   - Proves non-asymptotic binomial entropy bounds, symmetric tail bounds for `halfBinomTail`, collision bounds $\frac{1}{2}\min(1, mx) \leq 1 - (1 - x)^m \leq \min(1, mx)$, exact $M = 1$ Theorem 2 concentration (`theorem2_exact_one`), the general-$M$ union-bound concentration inequality (`theorem2_union_bound`), and doubly-exponential lower-tail concentration for $S(z, M, n)$ when $0 < z \leq 1$ (`randomWeightSum_lower_tail_le`).
 - **Source Discrepancies** ([`Errata.lean`](Papers/arxiv_2605_19991/Errata.lean), `## Formalization Notes`):
-  - Documents and gives compiling counterexamples for the sign typo in the first branch of Eq. (9), the $M$-independent $(n + 1)^{-M}$ exponent in Theorem 2 (Eq. (14)), the reversed inequalities in Eq. (6) and Eq. (33), and maximal vs. average ML decoding error probability in Eq. (2) vs. Eq. (15).
+  - Documents and gives compiling counterexamples for the sign typo in the first branch of Eq. (9), the false $(n + 1)^{-M}$ tail bound in Theorem 2 (Eq. (14)), the reversed inequalities in Eq. (6) and Eq. (33), and maximal vs. average ML decoding error probability in Eq. (2) vs. Eq. (15).
 
 ## Module Map
 
 | Module | Summary |
 |:--- |:--- |
-| [`Papers/arxiv_2605_19991.lean`](Papers/arxiv_2605_19991/) | Top-level module re-exporting all submodules |
 | [`Defs.lean`](Papers/arxiv_2605_19991/Defs.lean) | BSC channel, capacity, critical rates, $\delta_R$, exponents, random codebooks, ML error probabilities |
 | [`Analytic.lean`](Papers/arxiv_2605_19991/Analytic.lean) | Critical-rate orderings, $\delta_R \leq r_0$, $f_1$/$f_2$ identities, continuity, variational optimization |
 | [`BinomialTail.lean`](Papers/arxiv_2605_19991/BinomialTail.lean) | Binomial coefficient entropy bounds, `halfBinomTail`, multi-codeword collision inequalities |
 | [`RandomSum.lean`](Papers/arxiv_2605_19991/RandomSum.lean) | Hamming-weight MGFs, $M = 1$ Theorem 2, general-$M$ union bound, lower-tail concentration |
 | [`RandomCoding.lean`](Papers/arxiv_2605_19991/RandomCoding.lean) | Exact ensemble average identity `expectedAvgMlErrProb_eq_sum` and Main Theorem 1 limit |
-| [`Errata.lean`](Papers/arxiv_2605_19991/Errata.lean) | Compiling counterexamples for the four source discrepancies in `arXiv:2605.19991v1` |
+| [`Errata.lean`](Papers/arxiv_2605_19991/Errata.lean) | Compiling counterexamples for the source discrepancies in `arXiv:2605.19991v1` |

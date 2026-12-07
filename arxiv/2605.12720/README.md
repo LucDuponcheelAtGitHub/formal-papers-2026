@@ -1,5 +1,7 @@
 # Optimal Sequential Tests Yield Log-Optimal E-Processes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ashwin Ram and Aaditya Ramdas, *"Optimal sequential tests yield log-optimal e-processes"* (`arXiv:2605.12720v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

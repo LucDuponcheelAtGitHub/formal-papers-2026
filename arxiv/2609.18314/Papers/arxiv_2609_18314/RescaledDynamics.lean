@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 Formalization of the momentum elimination, rescaled recurrence, nonzero fixed-point stability
 ratio bound (`S_* < log 2 / 6 < 1`), sharp Jury stability equivalence (`b < 1`), and unit-circle
 conjugate bifurcation (`b = 1`) in Appendix `proof:right-boundary` of *Beyond Quadratic Loss: The
-Stability Phase Diagram of Adam* (`arXiv:2609.18314v1`).
+Stability Phase Diagram of Adam* (`arXiv:2609.18314v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Stability Phase Diagram of Adam* (`arXiv:2609.18314v1`).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{proof:right-boundary}` (momentum elimination, rescaled recurrence, fixed points `y_*`,
   universal bound `S_* < log 2 / 6 < 1`, Jury stability equivalence `b < 1`, and unit-circle
   bifurcation `b = 1`).

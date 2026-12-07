@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmüller, Daniel Kirchner,
    "First-Order Modal Logic in HOL: Deep and Shallow Embeddings with Automated Faithfulness
-   (Extended Preprint)", arXiv:2607.10880 (v1), https://arxiv.org/abs/2607.10880. Original paper
+   (Extended Preprint)", arXiv:2607.10880 (v2), https://arxiv.org/abs/2607.10880. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Data.Set.Countable
 # Countable Downward Löwenheim–Skolem Theorem for First-Order Modal Logic
 
 Mechanizes the countable downward Löwenheim–Skolem theorem for minimal first-order modal logic
-under constant-domain Kripke semantics (`arXiv:2607.10880v1`, §8 and Appendix):
+under constant-domain Kripke semantics (`arXiv:2607.10880v2`, §8 and Appendix):
 
 - $n$-step accessibility relation equivalence `accEquivN` and modal-depth locality (`L4`);
 - countable partial assignments `restrictedAssigns` supported on finite free-variable sets;

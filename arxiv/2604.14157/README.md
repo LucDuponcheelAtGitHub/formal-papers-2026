@@ -1,5 +1,7 @@
 # Derivative Type Mapping Theorem for the Interpolative Berinde Weak Contraction in Metric Spaces with Application (`arXiv:2604.14157v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Scope and Refutation Notice:** All sound definitions, structural results, repairs, and formal refutations below are proved in Lean 4 (`v4.36.0`) strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The central fixed-point theorem of the source paper (**Theorem 2.3**) is **irreparably false** (existence, uniqueness, and universal Picard convergence all fail under all standing and local hypotheses), and the supporting **Example 2.4** fails Definition 2.1 for all parameter pairs `(λ, α) ∈ [0, 1) × (0, 1)`; consequently, the paper's proof of **Theorem 3.1** via Theorem 2.3 also fails because `C([0, 1], ℝ)` is not `d`-bounded (though the literal statement of Theorem 3.1 holds for a degenerate reason documented below). See `## Formalization Notes` below for mathematical details.
 
 ## Source & Attribution
@@ -11,15 +13,6 @@
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-The following compiled claims in `Interpolative_Berind_Weak_of_the_Derivative_Type.tex` (`arXiv:2604.14157v1`) are formally disproved under all standing and local hypotheses (standard Lean axioms only):
-
-- **Theorem 2.3 fixed-point existence** (`Interpolative_Berind_Weak_of_the_Derivative_Type.tex:135-136`, `arXiv:2604.14157v1`): refuted by `Papers.arxiv_2604_14157.not_thm_2_3_existence` (with standing completeness and nonemptiness) and `Papers.arxiv_2604_14157.not_thm_2_3_literal` (literal binder list) via the complete, nonempty, `d`-bounded metric space `ShiftNat`, the everywhere-differentiable derivative kernel `oscKernel`, and the fixed-point-free map `shiftSucc`.
-- **Theorem 2.3 uniqueness and universal Picard convergence** (`Interpolative_Berind_Weak_of_the_Derivative_Type.tex:135-136`, `arXiv:2604.14157v1`): refuted by `Papers.arxiv_2604_14157.not_thm_2_3_uniqueness` and `Papers.arxiv_2604_14157.not_thm_2_3_convergence` on the compact unit interval `[0, 1]` with `φ(t) = t^2 / 2` and `T(x) = min x (1/2)`, even assuming `φ'` continuous on `[0, ∞)` and `φ'(0) = 0`. Joint standing-hypothesis non-vacuity (with a non-constant operator) is verified by `Papers.arxiv_2604_14157.thm_2_3_standing_hypotheses_nonvacuous`.
-- **Example 2.4 contractive claim** (`Interpolative_Berind_Weak_of_the_Derivative_Type.tex:172-179`, `PQ.jpg`, `arXiv:2604.14157v1`): refuted at the plotted parameters `λ = α = 1/2` by `Papers.arxiv_2604_14157.not_isInterpolativeBerindeDerivativeWith_ex24Map_half_half` and for all `(λ, α) ∈ [0, 1) × (0, 1)` by `Papers.arxiv_2604_14157.not_isInterpolativeBerindeDerivative_ex24Map` and `Papers.arxiv_2604_14157.not_ex24_contractive_ineq` (`LHS → 1/3` while `RHS → 0` as `x → 0+`, `y = 1`); fixed-point uniqueness (`x = 0`) is proved in `Papers.arxiv_2604_14157.existsUnique_fixedPt_ex24Map`.
-- **Downstream results (Theorem 3.1)**: Every downstream theorem is proved — the only downstream theorem in the paper is **Theorem 3.1** (`Interpolative_Berind_Weak_of_the_Derivative_Type.tex:192-199`), whose proof via Theorem 2.3 is refuted (`Papers.arxiv_2604_14157.not_boundedSpace_continuousMap_Icc`), while its literal statement and joint-hypothesis non-vacuity are formally proved directly in `Papers.arxiv_2604_14157.thm_3_1_fredholm_unique` and `Papers.arxiv_2604_14157.thm_3_1_hypotheses_nonvacuous`.
 
 ## Formalization Notes
 

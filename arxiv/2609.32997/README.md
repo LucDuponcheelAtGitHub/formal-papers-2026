@@ -1,5 +1,7 @@
 # A Riemannian Inertial Adaptive Gradient Method with Momentum Restart
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the optimization theory from *A Riemannian Inertial Adaptive Gradient Method with Momentum Restart* (`arXiv:2609.32997`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the optimization theory from *A Riemannian Inertial Adap
 * **Title**: A Riemannian Inertial Adaptive Gradient Method with Momentum Restart
 * **Authors**: Lateef O. Jolaoso, Professer V. Ndlovu, Maggie Aphane
 * **Copyright**: Copyright © 2026 Lateef O. Jolaoso, Professer V. Ndlovu, and Maggie Aphane (retained under CC BY 4.0)
-* **Source**: [arXiv:2609.32997](https://arxiv.org/abs/2609.32997) (staged `RIAG-R_Main_paper.tex`)
+* **Source**: [arXiv:2609.32997v1](https://arxiv.org/abs/2609.32997) (staged `RIAG-R_Main_paper.tex`)
 * **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal text at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 * **Disclaimer of Warranties**: The source work and this adaptation are provided on an "as-is" basis without warranties or representations of any kind (see Section 5 of CC BY 4.0).
 * **Modifications / Adaptation Notice**: This directory and the companion reusable Riemannian gradient modules constitute an AI-generated Lean 4 formalization adapted from the definitions, lemmas, propositions, and theorems of the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

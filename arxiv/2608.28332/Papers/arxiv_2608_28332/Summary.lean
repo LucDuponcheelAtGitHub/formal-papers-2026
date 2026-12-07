@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yotam Svoray, "The Algebraicity Problem for
-   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v6,
+   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v2,
    https://arxiv.org/abs/2608.28332. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.NumberTheory.Height.FiniteOrder
 
 Combines the archimedean Weil-height bounds, tame `p`-adic local comparison theorems, exceptional
 set structure, radical degree formulas, and prime-ideal local rigidity into the main synthesis
-theorems of `arXiv:2608.28332v6`, together with local-comparison cross-proofs and concrete
+theorems of `arXiv:2608.28332v2`, together with local-comparison cross-proofs and concrete
 intended-domain witnesses, verified under standard Lean axioms.
 
 ## Main declarations

@@ -41,7 +41,7 @@ This module formalizes Section 5 of Maryam Bajalan, Peter Boyvalenkov, and Ferru
   `F`-linear mixed orthogonal arrays of strength `t` via block-column independence and via
   basis-free dual-functional independence, plus the single-extension specialization (`n i = 1`) and
   a concrete counterexample to the literal columnwise statement when block degrees exceed `1`.
-* `isLinearMOA_equiv_code`, `le_piMinDist_euclideanDual_of_isLinearMOA`,
+* `isLinearMOAEquivCode`, `le_piMinDist_euclideanDual_of_isLinearMOA`,
   `piMinDist_euclideanDual_eq_of_isLinearMOA_not_succ`: if `C` is an `F`-linear MOA of strength
   `t ≤ s`, then `C ≃ₗ[F] C.map (rho b).toLinearMap`, `t + 1 ≤ piMinDist n (ρ(C))⊥` whenever
   `(ρ(C))⊥ ≠ ⊥`, and `piMinDist n (ρ(C))⊥ = t + 1` when `t + 1 ≤ s` and `C` does not have
@@ -52,22 +52,22 @@ This module formalizes Section 5 of Maryam Bajalan, Peter Boyvalenkov, and Ferru
 
 ## Source correspondence
 
-* Lemma `\ref{surjective}`: `blockSubspaceProj`, `euclideanDual_ne_bot_of_not_surjective`,
+* Lemma 5.1: `blockSubspaceProj`, `euclideanDual_ne_bot_of_not_surjective`,
   `piMinDist_euclideanDual_le_of_not_surjective`.
-* Lemma `\ref{coset}`: `card_fiber_eq_card_ker_of_surjective`,
+* Lemma 5.2: `card_fiber_eq_card_ker_of_surjective`,
   `finset_card_fiber_eq_card_ker_of_surjective`.
-* Theorem `\ref{ma20}` (and Equation `\eqref{First11}`): `counterexample_ma20_literal`,
+* Theorem 5.3 (and Eq. (16)): `counterexample_ma20_literal`,
   `isLinearMOA_of_linearIndependent_blockCols`, `linearIndependent_blockCols_of_isLinearMOA`,
   `isLinearMOA_iff_linearIndependent_blockCols`, `isLinearMOA_iff_dualFunctional_indep`,
   `isLinearMOA_of_linearIndependent_cols`, `card_ker_blockColsProj_eq_div`.
-* Theorem `\ref{necessary-condition}`: `isLinearMOA_equiv_code`,
+* Theorem 5.4: `isLinearMOAEquivCode`,
   `le_piMinDist_euclideanDual_of_isLinearMOA`,
   `piMinDist_euclideanDual_eq_of_isLinearMOA_not_succ`.
-* Theorem `\ref{th:so}`: `isLinearMOA_rho_symm_map`, `natCard_rho_symm_map`.
+* Theorem 5.5: `isLinearMOA_rho_symm_map`, `natCard_rho_symm_map`.
 
 ## Formalization Notes
 
-* Theorem `\ref{ma20}` (`arXiv:2603.18568v1`, line 652) literally states that if every set of `t`
+* Theorem 5.3 (`arXiv:2603.18568v1`, line 652) literally states that if every set of `t`
   columns of an `𝔽_q`-linear array `C` is `𝔽_q`-linearly independent, then `C` is an
   `𝔽_q`-linear MOA of strength `t`. When block degrees exceed `1` (`n_i > 1`), `𝔽_q`-linear
   independence of `t` columns in `∏ F_{q^{n_i}}` is strictly weaker than `𝔽_q`-linear
@@ -585,7 +585,7 @@ private lemma zmod2_pair_eq_zero {E : Type*} [Field E] [Algebra (ZMod 2) E]
         _ = 1 := by rw [h, zero_add]
     exact hα1 hα_eq
 
-/-- **Case-1 counterexample to the literal statement of Theorem `\ref{ma20}`**: when block
+/-- **Counterexample to the literal statement of Theorem 5.3**: when block
 degrees exceed `1`, `𝔽_q`-linear independence of every `t` columns of `C` in `∏ E_i` does not
 imply that `C` is an `𝔽_q`-linear MOA of strength `t`. Over `F = 𝔽_2`, for any `4`-element
 extension field `E` (such as `𝔽_4`), the `1`-dimensional `𝔽_2`-subspace spanned by `(α, 1)`
@@ -715,7 +715,7 @@ theorem exists_counterexample_ma20_literal :
   exact ⟨GaloisField 2 2, inferInstance, inferInstance, inferInstance, hcard4,
     counterexample_ma20_literal hcard4⟩
 
-/-- Equation `\eqref{First11}`: for any `t`-column selection `cols` in an `F`-linear MOA `C` of
+/-- Equation (16): for any `t`-column selection `cols` in an `F`-linear MOA `C` of
 strength `t`, the kernel of the `t`-column projection has cardinality
 `Nat.card C / ∏ k : Fin t, Fintype.card (E (cols k))`. -/
 theorem card_ker_blockColsProj_eq_div {F : Type*} [Field F] {s : ℕ} {E : Fin s → Type*}
@@ -810,7 +810,7 @@ theorem isLinearMOA_of_linearIndependent_cols {F : Type*} [Field F] {s : ℕ}
 
 /-- **Theorem `necessary-condition` (part 1)**: `rho b` restricts to an `F`-linear isomorphism
 between an `F`-linear subspace `C` and the linear error-block code `C.map (rho b).toLinearMap`. -/
-@[expose] noncomputable def isLinearMOA_equiv_code {F : Type*} [Field F] {s : ℕ} {n : Fin s → ℕ}
+@[expose] noncomputable def isLinearMOAEquivCode {F : Type*} [Field F] {s : ℕ} {n : Fin s → ℕ}
     {E : Fin s → Type*} [∀ i, Field (E i)] [∀ i, Algebra F (E i)]
     (b : ∀ i : Fin s, Module.Basis (Fin (n i)) F (E i))
     (C : Submodule F (∀ i : Fin s, E i)) :

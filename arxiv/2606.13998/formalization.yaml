@@ -13,16 +13,17 @@ sources:
   - title: "Analytic First Derivatives of SIDER Interpolation"
     authors:
       - "Shingyu Leung"
-    id: "https://arxiv.org/abs/2606.13998v2"
+    id: "https://arxiv.org/abs/2606.13998v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2606.13998v2"
+    url: "https://arxiv.org/abs/2606.13998v1"
     source_category: "arxiv"
-    arxiv: "2606.13998v2"
+    arxiv: "2606.13998"
+    arxiv_version: "v1"
     submitted_date: "2026-06-12"
     updated_date: "2026-06-15"
 

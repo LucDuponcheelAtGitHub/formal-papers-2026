@@ -1,7 +1,9 @@
 # Annihilating-Ideal Graphs and Orthogonality Graphs over $\mathbb{F}_2$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of R. Nikandish, *"Annihilating-Ideal Graphs and Orthogonality Graphs over
-$\mathbb{F}_2$"* (`arXiv:2609.22769v1`), with all declarations placed in
+$\mathbb{F}_2$"* (`arXiv:2609.22769v2`), with all declarations placed in
 `namespace Papers.arxiv_2609_22769` and proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -10,7 +12,7 @@ $\mathbb{F}_2$"* (`arXiv:2609.22769v1`), with all declarations placed in
 - **Title**: *Annihilating-Ideal Graphs and Orthogonality Graphs over $\mathbb{F}_2$*
 - **Author**: R. Nikandish
 - **Copyright**: Copyright © 2026 R. Nikandish (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2609.22769 (`arXiv:2609.22769v1`, `arXiv math.CO`, September 26, 2026)
+- **Source**: https://arxiv.org/abs/2609.22769 (`arXiv:2609.22769v2`, `arXiv math.CO`, September 26, 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -19,14 +21,14 @@ $\mathbb{F}_2$"* (`arXiv:2609.22769v1`), with all declarations placed in
   (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2609_22769/`
   (re-exported by `Papers/arxiv_2609_22769.lean`), together with `README.md`,
-  constitute an AI-generated Lean 4 formalization adapted from `arXiv:2609.22769v1` by translating
+  constitute an AI-generated Lean 4 formalization adapted from `arXiv:2609.22769v2` by translating
   and formalizing its mathematical definitions, statements, computational tables, and proofs in
   Lean 4. No endorsement by or affiliation with the original author is implied.
 
 ## Mathematical Scope
 
 This formalization covers all mathematical definitions, equations, lemmas, propositions, theorems,
-and computational tables across Sections 1–4 of `arXiv:2609.22769v1` under standard Lean axioms
+and computational tables across Sections 1–4 of `arXiv:2609.22769v2` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 1 (Introduction & Weak Perfection)**: The Behboodi–Rakeei annihilating-ideal graph
@@ -91,7 +93,7 @@ and computational tables across Sections 1–4 of `arXiv:2609.22769v1` under sta
 
 All Lean declarations below live in `namespace Papers.arxiv_2609_22769`:
 
-| Paper Item (`arXiv:2609.22769v1`) | Lean Declaration(s) | Module |
+| Paper Item (`arXiv:2609.22769v2`) | Lean Declaration(s) | Module |
 |:--- |:--- |:--- |
 | Section 1: $\mathbb{AG}(R)$ and domain emptiness | `annihilatingIdealGraph`, `ringEquivAnnihilatingIdealGraphIso`, `isEmpty_annihilatingIdeal_of_isDomain` | `AnnihilatingIdealGraph.lean` |
 | Section 1: Weakly perfect graphs, $\mathbb{AG}(F_1 \times F_2)$, and $\mathbb{AG}(\prod_i F_i)$ | `IsWeaklyPerfect`, `isWeaklyPerfect_iff_eq_cliqueNum`, `isWeaklyPerfect_of_isPerfect`, `isWeaklyPerfect_annihilatingIdealGraph_prod_field`, `isWeaklyPerfect_annihilatingIdealGraph_pi_field`, `isWeaklyPerfect_annihilatingIdealGraph_nat_arrow_zmod2` | `AnnihilatingIdealGraph.lean` |

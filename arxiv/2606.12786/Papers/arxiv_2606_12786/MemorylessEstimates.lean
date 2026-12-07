@@ -14,21 +14,23 @@ module
 public import Papers.arxiv_2606_12786.MemorylessCoreEstimates
 public import Papers.arxiv_2606_12786.MemorylessOp
 
+import Papers.arxiv_2606_12786.MemorylessSpectrum
+
 /-!
 # Imaginary-Axis Resolvent Estimates for $\mathcal{A}_1$
 
 This module establishes the imaginary-axis resolvent a priori estimates for the memoryless
 thermoelastic suspension bridge operator $\mathcal{A}_1$ (`arXiv:2606.12786`, Section 2.2,
-Lemmas `\label{lemma-v,q}` through `\label{lemma-Phi}`), instantiating the shared core
+`Lemma 2.9` through `Lemma 2.14`), instantiating the shared core
 component-equation estimates from `MemorylessCoreEstimates` (which are also re-exported via
 `public import` for the viscoelastic operator $\mathcal{A}_2$ in Section 3.2):
 
 1. **Dissipation bounds**: `memoryless_estimate_v`, `memoryless_estimate_q`.
-2. **Cable slope estimate**: `memoryless_estimate_ux_1`,
+2. **Cable slope estimate**: `memoryless_estimate_ux_1` (valid for all `lam : ℝ`),
    `memoryless_estimate_ux_2`.
 3. **Temperature estimate**: `memoryless_estimate_theta_1`,
    `memoryless_estimate_theta_2` (valid for all `lam : ℝ`).
-4. **Shear strain estimate (`\label{lemma-varphix}`, repaired)**: `memoryless_estimate_varphix_1`
+4. **Shear strain estimate (`Lemma 2.12`, repaired)**: `memoryless_estimate_varphix_1`
    (with `|lam|⁻¹` for `lam ≠ 0`), `memoryless_estimate_varphix_eps_UF`,
    `memoryless_estimate_varphix_2`.
 5. **Relative displacement estimate**:
@@ -40,18 +42,18 @@ component-equation estimates from `MemorylessCoreEstimates` (which are also re-e
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{lemma-v,q}` (L504–521): `memoryless_estimate_v`, `memoryless_estimate_q`.
-  - `\label{lemma-ux}` (L522–563): `memoryless_estimate_ux_1`, `memoryless_estimate_ux_2`.
-  - `\label{lemma-theta}` (L564–628): `memoryless_estimate_theta_1`, `memoryless_estimate_theta_2`.
-  - `\label{lemma-varphix}` (L629–685): `memoryless_estimate_varphix_1` (repaired),
+  - `Lemma 2.9` (L504–521): `memoryless_estimate_v`, `memoryless_estimate_q`.
+  - `Lemma 2.10` (L522–563): `memoryless_estimate_ux_1`, `memoryless_estimate_ux_2`.
+  - `Lemma 2.11` (L564–628): `memoryless_estimate_theta_1`, `memoryless_estimate_theta_2`.
+  - `Lemma 2.12` (L629–685): `memoryless_estimate_varphix_1` (repaired),
     `memoryless_estimate_varphix_eps_UF`, `memoryless_estimate_varphix_2`.
-  - `\label{lemma-varphi-u}` (L686–718): `memoryless_estimate_varphi_sub_u_1`,
+  - `Lemma 2.13` (L686–718): `memoryless_estimate_varphi_sub_u_1`,
     `memoryless_estimate_varphi_sub_u_2`.
-  - `\label{lemma-Phi}` (L719–741): `memoryless_estimate_Phi_1`, `memoryless_estimate_Phi_2`.
+  - `Lemma 2.14` (L719–741): `memoryless_estimate_Phi_1`, `memoryless_estimate_Phi_2`.
 
 ## Formalization notes
 
-* Equation `\eqref{estimate-varphix-1}` in Lemma `\label{lemma-varphix}` (L631) writes `1 / λ`
+* `eq. (69)` in `Lemma 2.12` (L631) writes `1 / λ`
   instead of `1 / |λ|`, which becomes negative for `λ < 0` (counterexample at `λ = -1` in
   `ErrataCounterexamples.lean`). `memoryless_estimate_varphix_1` states and proves the sharp
   repaired inequality with `|lam|⁻¹` for all `lam ≠ 0`.
@@ -190,7 +192,7 @@ private lemma memoryless_q_diss_bound (p : BridgeParameters) (lam : ℝ)
   linarith only [hd,
     mul_nonneg p.hγ.le (sq_nonneg ‖((U : MemorylessPhaseSpace p).v : L2Interval p.L)‖)]
 
-/-- Cable-velocity dissipation estimate (`\label{lemma-v,q}`, eq. `\eqref{estimate-v}`):
+/-- Cable-velocity dissipation estimate (`Lemma 2.9`, `eq. (55)`):
 `‖v‖² ≤ γ⁻¹ ‖U‖_{H₁} ‖F‖_{H₁}` for every `lam : ℝ`. -/
 theorem memoryless_estimate_v (p : BridgeParameters) (lam : ℝ)
     (U : (memorylessOp p).domain) (F : MemorylessPhaseSpace p)
@@ -202,7 +204,7 @@ theorem memoryless_estimate_v (p : BridgeParameters) (lam : ℝ)
   have h2 := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr p.hγ.le)
   rwa [← mul_assoc, inv_mul_cancel₀ p.hγ.ne', one_mul] at h2
 
-/-- Heat-flux dissipation estimate (`\label{lemma-v,q}`, eq. `\eqref{estimate-q}`):
+/-- Heat-flux dissipation estimate (`Lemma 2.9`, `eq. (56)`):
 `‖q‖² ≤ σ⁻¹ ‖U‖_{H₁} ‖F‖_{H₁}` for every `lam : ℝ`. -/
 theorem memoryless_estimate_q (p : BridgeParameters) (lam : ℝ)
     (U : (memorylessOp p).domain) (F : MemorylessPhaseSpace p)
@@ -214,28 +216,87 @@ theorem memoryless_estimate_q (p : BridgeParameters) (lam : ℝ)
   have h2 := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr p.hσ.le)
   rwa [← mul_assoc, inv_mul_cancel₀ p.hσ.ne', one_mul] at h2
 
-/-- First cable-slope estimate (`\label{lemma-ux}`, eq. `\eqref{estimate-ux-1}`):
-`‖u_x‖² ≤ C (‖U‖_{H₁} ‖F‖_{H₁} + ‖v‖ ‖φ‖)` for `1 ≤ |lam|`. -/
+/-- First cable-slope estimate (`Lemma 2.10`, `eq. (57)`):
+`‖u_x‖² ≤ C (‖U‖_{H₁} ‖F‖_{H₁} + ‖v‖ ‖φ‖)` for every `lam : ℝ`. -/
 theorem memoryless_estimate_ux_1 (p : BridgeParameters) :
     ∃ C > 0,
-      ∀ (lam : ℝ), 1 ≤ |lam| →
-      ∀ (U : (memorylessOp p).domain) (F : MemorylessPhaseSpace p),
+      ∀ (lam : ℝ) (U : (memorylessOp p).domain) (F : MemorylessPhaseSpace p),
         ((lam : ℂ) * Complex.I) • (U : MemorylessPhaseSpace p) - memorylessOp p U = F →
         ‖(U : MemorylessPhaseSpace p).u.deriv‖ ^ 2 ≤
           C * (‖(U : MemorylessPhaseSpace p)‖ * ‖F‖ +
             ‖((U : MemorylessPhaseSpace p).v : L2Interval p.L)‖ *
               ‖(U : MemorylessPhaseSpace p).φ.val‖) := by
-  obtain ⟨C, hC, hux⟩ := shared_estimate_ux_1 p (compBound_pos p)
-  refine ⟨C, hC, fun lam hlam U F hres ↦ ?_⟩
-  rcases (resolvent_imag_eq_iff p lam U F).mp hres with ⟨h1, h2, -, -, -, -, -, -⟩
-  rw [← domVH1_val U] at h2 ⊢
-  exact hux lam hlam ‖(U : MemorylessPhaseSpace p)‖ ‖F‖ (norm_nonneg _) (norm_nonneg _)
-    (U : MemorylessPhaseSpace p).u (U : MemorylessPhaseSpace p).φ (domVH1 U) (domUxH1 U)
-    F.u (F.v : L2Interval p.L) (domUxH1_val U) h1 h2
-    (by rw [domVH1_val]; exact norm_v_le_comp _) (norm_u_val_le_comp _) (norm_φ_val_le_comp _)
-    (norm_u_val_le_comp F) (norm_v_le_comp F) (memoryless_v_diss_bound p lam U F hres)
+  obtain ⟨C₁, hC₁, hux⟩ := shared_estimate_ux_1 p (compBound_pos p)
+  have hcont : Continuous
+      (fun ω : ℝ ↦ ‖(memorylessOp p).resolvent ((ω : ℂ) * Complex.I)‖) :=
+    continuous_norm.comp <| continuous_iff_continuousAt.mpr fun ω ↦
+      ContinuousAt.comp (f := fun t : ℝ ↦ (t : ℂ) * Complex.I)
+        (LinearPMap.analyticOnNhd_resolvent (memorylessOp p) _
+          (imag_mem_resolventSet_memorylessOp p ω)).continuousAt
+        (Complex.continuous_ofReal.mul continuous_const).continuousAt
+  obtain ⟨K₀, hK₀⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (s := Set.Icc (-1 : ℝ) 1) hcont.continuousOn
+  have hK₀_nn : 0 ≤ K₀ := by
+    have h0 := hK₀ 0 ⟨by norm_num, by norm_num⟩
+    rw [Real.norm_of_nonneg (norm_nonneg _)] at h0
+    exact (norm_nonneg _).trans h0
+  refine ⟨max C₁ (p.α⁻¹ * K₀), lt_of_lt_of_le hC₁ (le_max_left _ _), fun lam U F hres ↦ ?_⟩
+  by_cases hlam : 1 ≤ |lam|
+  · rcases (resolvent_imag_eq_iff p lam U F).mp hres with ⟨h1, h2, -, -, -, -, -, -⟩
+    rw [← domVH1_val U] at h2
+    have hle := hux lam hlam ‖(U : MemorylessPhaseSpace p)‖ ‖F‖
+      (norm_nonneg _) (norm_nonneg _)
+      (U : MemorylessPhaseSpace p).u (U : MemorylessPhaseSpace p).φ (domVH1 U) (domUxH1 U)
+      F.u (F.v : L2Interval p.L) (domUxH1_val U) h1 h2
+      (by rw [domVH1_val]; exact norm_v_le_comp _) (norm_u_val_le_comp _) (norm_φ_val_le_comp _)
+      (norm_u_val_le_comp F) (norm_v_le_comp F) (memoryless_v_diss_bound p lam U F hres)
+    rw [← domVH1_val U]
+    exact hle.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+      (add_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+        (mul_nonneg (norm_nonneg _) (norm_nonneg _))))
+  · have hmem : lam ∈ Set.Icc (-1 : ℝ) 1 := abs_le.mp (not_le.mp hlam).le
+    have hR : ‖(memorylessOp p).resolvent ((lam : ℂ) * Complex.I)‖ ≤ K₀ := by
+      have h1 := hK₀ lam hmem
+      rwa [Real.norm_of_nonneg (norm_nonneg _)] at h1
+    have hUeq : (U : MemorylessPhaseSpace p) =
+        (memorylessOp p).resolvent ((lam : ℂ) * Complex.I) F := by
+      rw [← hres]
+      exact (LinearPMap.resolvent_smul_sub_apply (imag_mem_resolventSet_memorylessOp p lam) U).symm
+    have hU_bd : ‖(U : MemorylessPhaseSpace p)‖ ≤ K₀ * ‖F‖ := by
+      rw [hUeq]
+      exact ((memorylessOp p).resolvent ((lam : ℂ) * Complex.I)).le_opNorm F |>.trans
+        (mul_le_mul_of_nonneg_right hR (norm_nonneg _))
+    have hα_sq : ‖(U : MemorylessPhaseSpace p).u.deriv‖ ^ 2 ≤
+        p.α⁻¹ * ‖(U : MemorylessPhaseSpace p)‖ ^ 2 := by
+      have h1 := MemorylessPhaseSpace.norm_u_deriv_sq_le (U : MemorylessPhaseSpace p)
+      have h2 := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr p.hα.le)
+      rwa [← mul_assoc, inv_mul_cancel₀ p.hα.ne', one_mul] at h2
+    have hbd : ‖(U : MemorylessPhaseSpace p).u.deriv‖ ^ 2 ≤
+        (p.α⁻¹ * K₀) * (‖(U : MemorylessPhaseSpace p)‖ * ‖F‖) := by
+      calc ‖(U : MemorylessPhaseSpace p).u.deriv‖ ^ 2
+          ≤ p.α⁻¹ * ‖(U : MemorylessPhaseSpace p)‖ ^ 2 := hα_sq
+        _ = p.α⁻¹ * (‖(U : MemorylessPhaseSpace p)‖ * ‖(U : MemorylessPhaseSpace p)‖) := by ring
+        _ ≤ p.α⁻¹ * (‖(U : MemorylessPhaseSpace p)‖ * (K₀ * ‖F‖)) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left hU_bd (norm_nonneg _)) (inv_nonneg.mpr p.hα.le)
+        _ = (p.α⁻¹ * K₀) * (‖(U : MemorylessPhaseSpace p)‖ * ‖F‖) := by ring
+    have hnonneg : 0 ≤ ‖((U : MemorylessPhaseSpace p).v : L2Interval p.L)‖ *
+        ‖(U : MemorylessPhaseSpace p).φ.val‖ :=
+      mul_nonneg (norm_nonneg _) (norm_nonneg _)
+    calc ‖(U : MemorylessPhaseSpace p).u.deriv‖ ^ 2
+        ≤ (p.α⁻¹ * K₀) * (‖(U : MemorylessPhaseSpace p)‖ * ‖F‖) := hbd
+      _ ≤ (p.α⁻¹ * K₀) * (‖(U : MemorylessPhaseSpace p)‖ * ‖F‖ +
+            ‖((U : MemorylessPhaseSpace p).v : L2Interval p.L)‖ *
+              ‖(U : MemorylessPhaseSpace p).φ.val‖) :=
+          mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hnonneg)
+            (mul_nonneg (inv_nonneg.mpr p.hα.le) hK₀_nn)
+      _ ≤ max C₁ (p.α⁻¹ * K₀) * (‖(U : MemorylessPhaseSpace p)‖ * ‖F‖ +
+            ‖((U : MemorylessPhaseSpace p).v : L2Interval p.L)‖ *
+              ‖(U : MemorylessPhaseSpace p).φ.val‖) :=
+          mul_le_mul_of_nonneg_right (le_max_right _ _)
+            (add_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)) hnonneg)
 
-/-- First temperature estimate (`\label{lemma-theta}`, eq. `\eqref{estimate-thete-1}`):
+/-- First temperature estimate (`Lemma 2.11`, `eq. (62)`):
 `‖θ‖² ≤ C (‖U‖_{H₁} ‖F‖_{H₁} + ‖q‖ ‖Ψ‖ + ‖q‖ ‖Φ‖)` for every `lam : ℝ`. -/
 theorem memoryless_estimate_theta_1 (p : BridgeParameters) :
     ∃ C > 0,
@@ -257,7 +318,7 @@ theorem memoryless_estimate_theta_1 (p : BridgeParameters) :
     (by rw [domθH1_val]; exact norm_θ_le_comp _) (by rw [domQW12_value]; exact norm_q_le_comp _)
     (norm_θ_le_comp F) (norm_q_le_comp F) (memoryless_q_diss_bound p lam U F hres)
 
-/-- Second temperature estimate (`\label{lemma-theta}`, eq. `\eqref{estimate-theta-2}`):
+/-- Second temperature estimate (`Lemma 2.11`, `eq. (63)`):
 for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`) such that
 `‖θ‖² ≤ ε ‖U‖_{H₁}² + C ‖F‖_{H₁}²` for every `lam : ℝ`. -/
 theorem memoryless_estimate_theta_2 (p : BridgeParameters) {ε : ℝ} (hε : 0 < ε) :
@@ -278,7 +339,7 @@ theorem memoryless_estimate_theta_2 (p : BridgeParameters) {ε : ℝ} (hε : 0 <
     (by rw [domΨH1_val]; exact norm_Ψ_le_comp _) (by rw [domΦH1_val]; exact norm_Φ_le_comp _)
     (norm_θ_le_comp F) (norm_q_le_comp F) (memoryless_q_diss_bound p lam U F hres)
 
-/-- First shear-strain estimate (`\label{lemma-varphix}`, repaired `\eqref{estimate-varphix-1}`
+/-- First shear-strain estimate (`Lemma 2.12`, repaired `eq. (69)`
 with `|lam|⁻¹`): valid for every `lam ≠ 0`. -/
 theorem memoryless_estimate_varphix_1 (p : BridgeParameters) :
     ∃ C > 0,
@@ -337,8 +398,8 @@ theorem memoryless_estimate_varphix_eps_UF (p : BridgeParameters) :
     (norm_φ_deriv_le_comp F) (norm_Φ_le_comp F) (norm_ψ_val_le_comp F)
     (norm_θ_le_comp F) (norm_q_le_comp F) (memoryless_q_diss_bound p lam U F hres)
 
-/-- First relative-displacement estimate (`\label{lemma-varphi-u}`, eq.
-`\eqref{estimate-varphi-u-1}`): valid for every `lam : ℝ`. -/
+/-- First relative-displacement estimate (`Lemma 2.13`,
+`eq. (76)`): valid for every `lam : ℝ`. -/
 theorem memoryless_estimate_varphi_sub_u_1 (p : BridgeParameters) :
     ∃ C > 0,
       ∀ (lam : ℝ) (U : (memorylessOp p).domain) (F : MemorylessPhaseSpace p),
@@ -362,7 +423,7 @@ theorem memoryless_estimate_varphi_sub_u_1 (p : BridgeParameters) :
     (norm_u_val_le_comp F) (norm_v_le_comp F) (norm_φ_val_le_comp F)
     (memoryless_v_diss_bound p lam U F hres)
 
-/-- First deck-velocity estimate (`\label{lemma-Phi}`, eq. `\eqref{estimate-Phi-1}`):
+/-- First deck-velocity estimate (`Lemma 2.14`, `eq. (79)`):
 valid for every `lam : ℝ`. -/
 theorem memoryless_estimate_Phi_1 (p : BridgeParameters) :
     ∃ C > 0,
@@ -426,7 +487,7 @@ theorem memoryless_five_resolvent_estimates (p : BridgeParameters) {ε : ℝ} (h
     (norm_Φ_le_comp F) (norm_ψ_val_le_comp F) (norm_θ_le_comp F) (norm_q_le_comp F)
     (memoryless_v_diss_bound p lam U F hres) (memoryless_q_diss_bound p lam U F hres)
 
-/-- Second cable-slope estimate (`\label{lemma-ux}`, eq. `\eqref{estimate-ux-2}`):
+/-- Second cable-slope estimate (`Lemma 2.10`, `eq. (58)`):
 for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`) such that
 `‖u_x‖² ≤ ε ‖U‖_{H₁}² + C ‖F‖_{H₁}²` for `1 ≤ |lam|`. -/
 theorem memoryless_estimate_ux_2 (p : BridgeParameters) {ε : ℝ} (hε : 0 < ε) :
@@ -439,7 +500,7 @@ theorem memoryless_estimate_ux_2 (p : BridgeParameters) {ε : ℝ} (hε : 0 < ε
   obtain ⟨C, hC, h5⟩ := memoryless_five_resolvent_estimates p hε
   exact ⟨C, hC, fun lam hlam U F hres ↦ (h5 lam hlam U F hres).1⟩
 
-/-- Second shear-strain estimate (`\label{lemma-varphix}`, eq. `\eqref{estimate-varphix-2}`):
+/-- Second shear-strain estimate (`Lemma 2.12`, `eq. (70)`):
 for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`) such that
 `‖φ_x + ψ‖² ≤ ε ‖U‖_{H₁}² + C ‖F‖_{H₁}²` for `1 ≤ |lam|`. -/
 theorem memoryless_estimate_varphix_2 (p : BridgeParameters) {ε : ℝ} (hε : 0 < ε) :
@@ -452,8 +513,8 @@ theorem memoryless_estimate_varphix_2 (p : BridgeParameters) {ε : ℝ} (hε : 0
   obtain ⟨C, hC, h5⟩ := memoryless_five_resolvent_estimates p hε
   exact ⟨C, hC, fun lam hlam U F hres ↦ (h5 lam hlam U F hres).2.2.1⟩
 
-/-- Second relative-displacement estimate (`\label{lemma-varphi-u}`, eq.
-`\eqref{estimate-varphi-u-2}`): for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`)
+/-- Second relative-displacement estimate (`Lemma 2.13`,
+`eq. (77)`): for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`)
 such that `‖φ - u‖² ≤ ε ‖U‖_{H₁}² + C ‖F‖_{H₁}²` for `1 ≤ |lam|`. -/
 theorem memoryless_estimate_varphi_sub_u_2 (p : BridgeParameters) {ε : ℝ} (hε : 0 < ε) :
     ∃ C > 0,
@@ -465,7 +526,7 @@ theorem memoryless_estimate_varphi_sub_u_2 (p : BridgeParameters) {ε : ℝ} (h�
   obtain ⟨C, hC, h5⟩ := memoryless_five_resolvent_estimates p hε
   exact ⟨C, hC, fun lam hlam U F hres ↦ (h5 lam hlam U F hres).2.2.2.1⟩
 
-/-- Second deck-velocity estimate (`\label{lemma-Phi}`, eq. `\eqref{estimate-Phi-2}`):
+/-- Second deck-velocity estimate (`Lemma 2.14`, `eq. (80)`):
 for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`) such that
 `‖Φ‖² ≤ ε ‖U‖_{H₁}² + C ‖F‖_{H₁}²` for `1 ≤ |lam|`. -/
 theorem memoryless_estimate_Phi_2 (p : BridgeParameters) {ε : ℝ} (hε : 0 < ε) :

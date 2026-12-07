@@ -26,7 +26,7 @@ import Mathlib.Probability.Distributions.Uniform
 
 This module constructs symmetric Rademacher perturbations (`±1`) on `ℕ → Bool` refuting the
 literal concentration proposition `\label{prop:randombigO}` and almost-sure random implosion
-theorem `\label{thm:random}` in Section 7 of `arXiv:2601.16311v3` for every `0 < δ ≤ 1 / 2`.
+theorem `\label{thm:random}` in Section 7 of `arXiv:2601.16311v1` for every `0 < δ ≤ 1 / 2`.
 Repaired positive results for `δ > 1 / 2` live in `Papers.arxiv_2601_16311.RandomImplosion`.
 
 ## Main declarations

@@ -1,7 +1,9 @@
 # Random Frame Decompositions from Weighted Residual Flows (`arXiv:2601.00349`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Random Frame Decompositions from Weighted Residual Flows* by James Tian
-(`arXiv:2601.00349`, dated 2026-01-01).
+(`arXiv:2601.00349v1`, dated 2026-01-01).
 
 ## Formalization Notes
 

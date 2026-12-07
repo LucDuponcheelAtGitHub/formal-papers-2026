@@ -50,14 +50,12 @@ from Section 2 of Hori and Sekitani (`arXiv:2605.05860v1`):
 
 ## Source correspondence
 
-- Section 2 (`\label{sec:prelim}`):
-  - Facet presentation (`\label{P}`): `exists_facetPresentation_polyhedralPPS`, `polyhedralFacets`,
+- Section 2 (Preliminaries):
+  - Facet presentation (eq. `(3)`): `exists_facetPresentation_polyhedralPPS`, `polyhedralFacets`,
     `vrsTradeOffPPS_eq_facet_inter`.
-  - Normal positivity (`\label{lem:positive.vandu}`):
-    `strongEffFrontier_eq_weakEffFrontier_iff_normals_pos`.
-  - Frontier hyperplanes (`\label{lem:hyperplane}`, `\label{hyper.a}`, `\label{hyper.b}`):
-    `mem_strongEffFrontier_vrsTradeOffPPS_iff`, `strongEffFrontier_vrsTradeOffPPS_eq_inter`,
-    `mem_weakEffFrontier_sdiff_strongEffFrontier_iff`.
+  - Normal positivity (Lemma 2.1): `strongEffFrontier_eq_weakEffFrontier_iff_normals_pos`.
+  - Frontier hyperplanes (Lemma 2.2(a)–(b)): `mem_strongEffFrontier_vrsTradeOffPPS_iff`,
+    `strongEffFrontier_vrsTradeOffPPS_eq_inter`, `mem_weakEffFrontier_sdiff_strongEffFrontier_iff`.
 -/
 
 public section

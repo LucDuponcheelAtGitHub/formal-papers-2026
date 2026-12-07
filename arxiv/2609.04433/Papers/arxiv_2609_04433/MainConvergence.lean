@@ -44,21 +44,24 @@ contraction, and convergence of the CTM matrix inversion iteration to `A⁻¹` f
 
 ## Source correspondence
 
-- Section 1: `ctmResidual_newtonSchulzStep`,
+- Section 1 (`ex_article.tex:61-74`): `ctmResidual_newtonSchulzStep`,
   `ctmResidual_hyperpowerStep`, `ctmResidual_hyperpowerSeq`.
-- Equation `(5)`: `ctmPredictorResidual_eq_sq`.
-- Equation `(8)`: `ctmResidual_ctmStep_factor`, `ctmResidual_ctmStep_eq`.
-- Equation `(9)`: `norm_ctmResidual_ctmStep_le`,
+- Eq. `(2.1)` (`ex_article.tex:114-116`): `ctmPredictorResidual_eq_sq`.
+- Eq. `(2.3)`–`(2.4)` (`ex_article.tex:130-136`): `ctmResidual_ctmStep_factor`,
+  `ctmResidual_ctmStep_eq`.
+- Eq. `(2.5)` (`ex_article.tex:138-142`): `norm_ctmResidual_ctmStep_le`,
   `norm_ctmResidual_ctmStep_le_three`.
-- Theorem 1 (`\label{thm:bigthm}`, convergence part): `norm_ctmResidual_ctmSeq_le`,
+- Theorem 2.1 (`ex_article.tex:108-175`, convergence part): `norm_ctmResidual_ctmSeq_le`,
   `tendsto_algebraNorm_ctmResidual_zero`, `tendsto_ctmResidual_zero`,
   `tendsto_mul_ctmSeq_one`, `tendsto_ctmSeq_inv`.
 
 ## Formalization Notes
 
-Theorem 1 states `‖I - A X₀‖ ≤ σ < 1` in its statement, while its proof
-requires the sharper threshold `3 σ³ < 1` (`σ < (1 / 3)^(1 / 3)`) so that `M = 3 σ³ < 1` gives
-geometric contraction; `tendsto_ctmSeq_inv` records this exact threshold `3 * σ ^ 3 < 1`.
+Theorem 2.1 (`ex_article.tex:108-110`) states `‖I - A X₀‖ ≤ σ < 1` in its statement, while its
+proof (`ex_article.tex:144-152`) requires the sharper threshold `3 σ³ < 1` (`σ < (1 / 3)^(1 / 3)`)
+so that `M = 3 σ³ < 1` gives geometric contraction; `tendsto_ctmSeq_inv` records this exact
+threshold `3 * σ ^ 3 < 1` (see `OrderAndErrata.lean` for a counterexample showing convergence
+can fail when `σ < 1` without `3 σ³ < 1`).
 -/
 
 public section
@@ -388,9 +391,9 @@ theorem tendsto_mul_ctmSeq_one (N : AlgebraNorm ℂ (Matrix n n ℂ))
   refine hsub.congr fun k ↦ ?_
   rw [ctmResidual_def, sub_sub_cancel]
 
-/-- Main convergence theorem (`\label{thm:bigthm}`, convergence part): if `A ∈ ℂ^{n × n}` is
-nonsingular (`hu : IsUnit A`) and `N(I - A X₀) ≤ σ` with `3 σ³ < 1` (`σ < (1 / 3)^(1 / 3)`),
-then the CTM iterates `X_k` converge to `A⁻¹` as `k → ∞`. -/
+/-- Main convergence theorem (Theorem 2.1, `ex_article.tex:108-110`, convergence part): if
+`A ∈ ℂ^{n × n}` is nonsingular (`hu : IsUnit A`) and `N(I - A X₀) ≤ σ` with `3 σ³ < 1`
+(`σ < (1 / 3)^(1 / 3)`), then the CTM iterates `X_k` converge to `A⁻¹` as `k → ∞`. -/
 theorem tendsto_ctmSeq_inv (N : AlgebraNorm ℂ (Matrix n n ℂ))
     (A : Matrix n n ℂ) (hu : IsUnit A) (X₀ : Matrix n n ℂ) {σ : ℝ}
     (hR₀ : N (ctmResidual A X₀) ≤ σ) (hσ : 3 * σ ^ 3 < 1) :

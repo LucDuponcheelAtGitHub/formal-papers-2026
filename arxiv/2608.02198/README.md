@@ -1,20 +1,22 @@
-# Balance between Degenerate Elliptic Operators and Coercive Hamiltonians (`arXiv:2608.02198`)
+# Balance between Degenerate Elliptic Operators and Coercive Hamiltonians (`arXiv:2608.02198v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Balance between degenerate elliptic operators and coercive Hamiltonians*
-by Isabeau Birindelli, Giulio Galise, and Hitoshi Ishii (`arXiv:2608.02198`).
+by Isabeau Birindelli, Giulio Galise, and Hitoshi Ishii (`arXiv:2608.02198v2`).
 
 ## Formalization Notes
 
 Source: Isabeau Birindelli, Giulio Galise, and Hitoshi Ishii,
 *Balance between degenerate elliptic operators and coercive Hamiltonians*
-(`arXiv:2608.02198`, compiled source `BirGalIsh2026v14.tex`).
+(`arXiv:2608.02198v2`, compiled source `BirGalIsh2026v14.tex`).
 
 All three items below are minor, repairable discrepancies; all downstream results in the paper
 remain unaffected and are proved in full.
 
 ### 1. Missing $N \ge 2$ hypothesis in Example 2.6
 
-- **Location**: Example 2.6 (`BirGalIsh2026v14.tex:643-649`, `arXiv:2608.02198`).
+- **Location**: Example 2.6 (`BirGalIsh2026v14.tex:643-649`, `arXiv:2608.02198v2`).
 - **Note**: The example asserts that $u(x) = (\log |x|)^{-1}$ (with $u(0) = 0$) is
   superharmonic in $B_1 \subseteq \mathbb{R}^N$, citing
   $$-\Delta u(x) = \frac{1}{r^2 \log^2 r}\left(N - 2 - \frac{2}{\log r}\right) > 0 \quad (x \in B_1 \setminus \{0\}).$$
@@ -29,7 +31,7 @@ remain unaffected and are proved in full.
 
 ### 2. Boundary $C^2(\overline{B_R})$ regularity at $r = R$ in Proposition 3.4
 
-- **Location**: Proposition 3.4 (`BirGalIsh2026v14.tex:1913-1929`, `arXiv:2608.02198`).
+- **Location**: Proposition 3.4 (`BirGalIsh2026v14.tex:1913-1929`, `arXiv:2608.02198v2`).
 - **Note**: The lower-bound hypothesis in Proposition 3.4 assumes
   $$-\frac{p - 1}{(p r)^{p/(p-1)}} < f(r) \quad \text{for } r \in (0, R),$$
   on the open interval $(0, R)$, while the conclusion asserts a radial solution
@@ -54,11 +56,12 @@ remain unaffected and are proved in full.
 
 ### 3. Typographical condition `a_1 = 0` in Remark 3.6(b')
 
-- **Location**: Remark 3.6(b') (`BirGalIsh2026v14.tex:2048-2049`, `arXiv:2608.02198`).
+- **Location**: Remark 3.6(b') (`BirGalIsh2026v14.tex:2048-2049`, `arXiv:2608.02198v2`).
 - **Note**: Item `(a')` treats $a_1 = 0$, and item `(b')` prints `if $a_1=0$` a second time
   where `if $a_1>0$` is intended (matching parts (a) and (b)–(c) of Proposition 3.4).
-- **Formalization**: Formalized with the intended $a_1 > 0$ (and closed-endpoint strict inequality as in
-  Note 2) in `Papers.arxiv_2608_02198.exists_radial_C2_closed_weightedSubTop`
+- **Formalization**: Formalized for all nonnegative $a_1 \ge 0$ (covering the intended $a_1 > 0$,
+  with closed-endpoint strict inequality as in Note 2) in
+  `Papers.arxiv_2608_02198.exists_radial_C2_closed_weightedSubTop`
   (`Papers/arxiv_2608_02198/RadialTopExistence.lean`).
 
 ## Source & Attribution
@@ -66,7 +69,7 @@ remain unaffected and are proved in full.
 - **Title**: *Balance between degenerate elliptic operators and coercive Hamiltonians*
 - **Author(s)**: Isabeau Birindelli, Giulio Galise, Hitoshi Ishii
 - **Copyright**: Copyright © 2026 Isabeau Birindelli, Giulio Galise, Hitoshi Ishii (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.02198 (`arXiv:2608.02198`); arXiv math.AP (2026), compiled source `BirGalIsh2026v14.tex`
+- **Source**: https://arxiv.org/abs/2608.02198 (`arXiv:2608.02198v2`); arXiv math.AP (2026), compiled source `BirGalIsh2026v14.tex`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -86,7 +89,6 @@ counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map
 
-- `Papers/arxiv_2608_02198.lean`: Top-level entry point re-exporting all 15 submodules.
 - `Papers/arxiv_2608_02198/Defs.lean`: Core operators (`eigVal`, `eigOp`, `scaledEigOp`,
   `generalOp`, `weightedSubTopOp`), admissibility conditions `(F0)–(F2)`, Dirichlet and boundary
   blow-up formulations, interior sphere condition, radial constants (`radialGammaMin`,

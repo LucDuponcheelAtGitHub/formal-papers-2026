@@ -53,30 +53,32 @@ adaptive momentum for nonlinear systems of equations*, `arXiv:2603.26381v1`.
 
 ## Source correspondence
 
-- `\eqref{eq:greed}`: `NonlinearKaczmarz.greedyBlock`, `NonlinearKaczmarz.greedyBlock_sum_sq_ge`.
-- `\label{as:asc}`: `NonlinearKaczmarz.LocalTangentialCone`, `NonlinearKaczmarz.HasNearZero`,
+- `Eq. (2.2)` (`ex_article.tex:188–191`):
+  `NonlinearKaczmarz.greedyBlock`, `NonlinearKaczmarz.greedyBlock_sum_sq_ge`.
+- `Hypothesis 3.1` (`ex_article.tex:415–445`):
+  `NonlinearKaczmarz.LocalTangentialCone`, `NonlinearKaczmarz.HasNearZero`,
   `NonlinearKaczmarz.HasNonzeroRowGrad`, `NonlinearKaczmarz.StandingAssumptions`.
-- `\label{le:cy}`: `NonlinearKaczmarz.tangentialCone_block_sandwich`,
+- `Lemma 3.1` (`ex_article.tex:457–464`): `NonlinearKaczmarz.tangentialCone_block_sandwich`,
   `NonlinearKaczmarz.tangentialCone_block_residual_sq_le`,
   `NonlinearKaczmarz.tangentialCone_block_sq_lower_repaired`,
   `NonlinearKaczmarz.counterexample_lemma_cy_third_ineq`.
-- `\label{le:min sol}`: `NonlinearKaczmarz.sub_mem_ker_and_ker_eq_of_eq`,
+- `Lemma 3.2` (`ex_article.tex:466–475`): `NonlinearKaczmarz.sub_mem_ker_and_ker_eq_of_eq`,
   `NonlinearKaczmarz.existsUnique_minNorm_sol`.
-- `\label{le:as odd}`: `NonlinearKaczmarz.exists_compGrad_eq_zero_iff_const`,
+- `Lemma 3.3` (`ex_article.tex:486–488`): `NonlinearKaczmarz.exists_compGrad_eq_zero_iff_const`,
   `NonlinearKaczmarz.exists_compGrad_eq_zero_iff_zero_of_hasNearZero`,
   `NonlinearKaczmarz.counterexample_lemma_as_odd`,
   `NonlinearKaczmarz.compGrad_ne_zero_of_standingAssumptions`.
-- Computability lemma and corollary (Section 3, following `\label{le:mvs}`):
+- `Lemma 3.5` (`ex_article.tex:504–508`) and `Corollary 3.6` (`ex_article.tex:510–512`):
   `NonlinearKaczmarz.blockGrad_ne_zero_of_ne_zero`.
 
 ## Formalization notes
 
-- In `\label{le:cy}` (`arXiv:2603.26381v1`), the third displayed inequality writes
+- In `Lemma 3.1` (`ex_article.tex:462`), the third displayed inequality writes
   $\frac{1}{1 + \eta^2}$ instead of $\frac{1}{(1 + \eta)^2}$; refuted under `StandingAssumptions`
   by `NonlinearKaczmarz.counterexample_lemma_cy_third_ineq` and repaired in
   `NonlinearKaczmarz.tangentialCone_block_sq_lower_repaired`.
-- In `\label{le:as odd}` (`arXiv:2603.26381v1`), the statement assumes only conditions (ii)–(iii)
-  of `\label{as:asc}`, under which a vanishing component gradient characterizes constancy of $F_i$
+- In `Lemma 3.3` (`ex_article.tex:486–488`), the statement assumes only conditions (ii)–(iii)
+  of `Hypothesis 3.1`, under which a vanishing component gradient characterizes constancy of $F_i$
   rather than $F_i \equiv 0$; refuted under `LocalTangentialCone` alone by
   `NonlinearKaczmarz.counterexample_lemma_as_odd`, repaired to constancy in
   `NonlinearKaczmarz.exists_compGrad_eq_zero_iff_const`, and proved with `HasNearZero` in

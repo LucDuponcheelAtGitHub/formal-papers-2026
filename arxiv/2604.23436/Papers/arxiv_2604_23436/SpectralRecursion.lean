@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoxuan Wang, Xinchen Du, Sen Na,
    "Inference of Online Newton Methods with Nesterov's Accelerated Sketching", arXiv:2604.23436
-   (v1), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Spectral Recursion, Contraction of $K_t$, and Block Perturbation Bounds
 
 This module formalizes the spectral analysis of the accelerated sketching transition operator
-$M_t$ and marginal operator $K_t$ from `arXiv:2604.23436v1`, proved under standard Lean axioms:
+$M_t$ and marginal operator $K_t$ from `arXiv:2604.23436v2`, proved under standard Lean axioms:
 
 1. **Eigendirection $2 \times 2$ matrix and polynomial** (`eigendirectionMat`, `spectralPoly`):
    $G_t(z)$, $p_{t,\tau}(z) = e_1^\top G_t(z)^\tau \mathbf{1}$, and exact trace/determinant

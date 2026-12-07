@@ -12,13 +12,13 @@ module
 -/
 
 public import Papers.arxiv_2606_02841.Defs
+public import PaperLib.AlgebraicTopology.SimplicialComplex.Dowker
 
 /-!
 # Preliminaries: Vietoris--Rips Interleavings, Contiguity, and Dowker Complexes
 
 This module formalizes under standard Lean axioms the topological preliminaries and relational
-complexes from `arXiv:2606.02841v1` (Section 2, Appendix C `\label{app:prel}`, and Appendix F
-`\label{app:tda}`):
+complexes from `arXiv:2606.02841v1` (Section 2, Appendix C, and Appendix F):
 
 1. **Euclidean Geometric Realization of Vietoris--Rips Complexes**: monotonicity and explicit
    barycentric-combination characterization of `euclideanVietorisRipsRealization P t`.
@@ -34,7 +34,7 @@ complexes from `arXiv:2606.02841v1` (Section 2, Appendix C `\label{app:prel}`, a
    extension for `K ≥ 1`.
 5. **Dowker Row and Column Complexes**: relational Dowker complexes `dowkerRowComplex A`,
    `dowkerColComplex A`, witness subcomplexes `dowkerColWitnessSubcomplex A i`, transpose duality,
-   witness-cover decomposition, and nerve characterizations (Appendix F `\label{app:tda}`).
+   witness-cover decomposition, and nerve characterizations (Appendix F).
 
 ## Main declarations
 
@@ -64,11 +64,11 @@ complexes from `arXiv:2606.02841v1` (Section 2, Appendix C `\label{app:prel}`, a
 
 ## Source correspondence
 
-- `main.tex`, Appendix C (`\label{app:prel}`, lines 1191–1265):
+- `main.tex`, Appendix C (lines 1191–1265):
   `euclideanVietorisRipsRealization_mono`, `mem_euclideanVietorisRipsRealization_iff_sum`,
   `contiguous_realizationMap_homotopic`, `ContiguousInterleavingData.toInterleavingData`,
   `metricAreInterleaved`, `finsetMetricAreInterleaved`.
-- `main.tex`, Appendix F (`\label{app:tda}`, lines 1372–1395):
+- `main.tex`, Appendix F (lines 1372–1395):
   `dowkerRowComplex`, `dowkerColComplex`, `dowkerColWitnessSubcomplex`,
   `dowkerRowWitnessSubcomplex`, `iSup_dowkerColWitnessSubcomplex_eq`,
   `mem_dowkerRowComplex_iff_nonempty_inter`.
@@ -663,37 +663,35 @@ theorem finsetMetricAreAffineInterleaved {X Y : Type*}
 
 /-- The Dowker row complex `D_R(A)` of a relation `A : Set (I × J)`, whose faces are the nonempty
 finite subsets `σ : Finset I` admitting a common column witness `j : J` such that `(i, j) ∈ A` for
-all `i ∈ σ`. -/
-def dowkerRowComplex {I J : Type*} (A : Set (I × J)) :
-    PreAbstractSimplicialComplex I where
-  faces := {σ : Finset I | σ.Nonempty ∧ ∃ j : J, ∀ i ∈ σ, (i, j) ∈ A}
-  isRelLowerSet_faces := fun {_} hσ ↦
-    ⟨hσ.1, fun _ hτσ hτ ↦ ⟨hτ, let ⟨j, hj⟩ := hσ.2; ⟨j, fun i hi ↦ hj i (hτσ hi)⟩⟩⟩
+all `i ∈ σ`. Delegates to `PaperLib`'s `PreAbstractSimplicialComplex.dowkerSink`. -/
+@[expose] def dowkerRowComplex {I J : Type*} (A : Set (I × J)) :
+    PreAbstractSimplicialComplex I :=
+  PreAbstractSimplicialComplex.dowkerSink (fun i j ↦ (i, j) ∈ A)
 
 theorem dowkerRowComplex_def {I J : Type*} (A : Set (I × J)) :
-    (dowkerRowComplex A).faces = {σ : Finset I | σ.Nonempty ∧ ∃ j : J, ∀ i ∈ σ, (i, j) ∈ A} := by
-  rfl
+    (dowkerRowComplex A).faces = {σ : Finset I | σ.Nonempty ∧ ∃ j : J, ∀ i ∈ σ, (i, j) ∈ A} :=
+  PreAbstractSimplicialComplex.dowkerComplex_def _
 
 @[simp, grind =]
 theorem mem_dowkerRowComplex_iff {I J : Type*} {A : Set (I × J)} {σ : Finset I} :
-    σ ∈ dowkerRowComplex A ↔ σ.Nonempty ∧ ∃ j : J, ∀ i ∈ σ, (i, j) ∈ A := by rfl
+    σ ∈ dowkerRowComplex A ↔ σ.Nonempty ∧ ∃ j : J, ∀ i ∈ σ, (i, j) ∈ A :=
+  PreAbstractSimplicialComplex.mem_dowkerSink_iff
 
 /-- The Dowker column complex `D_C(A)` of a relation `A : Set (I × J)`, whose faces are the
 nonempty finite subsets `τ : Finset J` admitting a common row witness `i : I` such that `(i, j) ∈ A`
-for all `j ∈ τ`. -/
-def dowkerColComplex {I J : Type*} (A : Set (I × J)) :
-    PreAbstractSimplicialComplex J where
-  faces := {τ : Finset J | τ.Nonempty ∧ ∃ i : I, ∀ j ∈ τ, (i, j) ∈ A}
-  isRelLowerSet_faces := fun {_} hτ ↦
-    ⟨hτ.1, fun _ hρτ hρ ↦ ⟨hρ, let ⟨i, hi⟩ := hτ.2; ⟨i, fun j hj ↦ hi j (hρτ hj)⟩⟩⟩
+for all `j ∈ τ`. Delegates to `PaperLib`'s `PreAbstractSimplicialComplex.dowkerSource`. -/
+@[expose] def dowkerColComplex {I J : Type*} (A : Set (I × J)) :
+    PreAbstractSimplicialComplex J :=
+  PreAbstractSimplicialComplex.dowkerSource (fun i j ↦ (i, j) ∈ A)
 
 theorem dowkerColComplex_def {I J : Type*} (A : Set (I × J)) :
-    (dowkerColComplex A).faces = {τ : Finset J | τ.Nonempty ∧ ∃ i : I, ∀ j ∈ τ, (i, j) ∈ A} := by
-  rfl
+    (dowkerColComplex A).faces = {τ : Finset J | τ.Nonempty ∧ ∃ i : I, ∀ j ∈ τ, (i, j) ∈ A} :=
+  PreAbstractSimplicialComplex.dowkerComplex_def _
 
 @[simp, grind =]
 theorem mem_dowkerColComplex_iff {I J : Type*} {A : Set (I × J)} {τ : Finset J} :
-    τ ∈ dowkerColComplex A ↔ τ.Nonempty ∧ ∃ i : I, ∀ j ∈ τ, (i, j) ∈ A := by rfl
+    τ ∈ dowkerColComplex A ↔ τ.Nonempty ∧ ∃ i : I, ∀ j ∈ τ, (i, j) ∈ A :=
+  PreAbstractSimplicialComplex.mem_dowkerSource_iff
 
 /-- The Dowker column witness subcomplex `U_i ⊆ D_C(A)` for a fixed row `i : I`, consisting of all
 nonempty finite subsets `τ : Finset J` with `{i} × τ ⊆ A`. -/
@@ -730,12 +728,14 @@ theorem mem_dowkerRowWitnessSubcomplex_iff {I J : Type*} {A : Set (I × J)} {j :
 /-- Transpose duality between the Dowker row and column complexes. -/
 @[simp]
 theorem dowkerRowComplex_swap_eq_dowkerColComplex {I J : Type*} (A : Set (I × J)) :
-    dowkerRowComplex (Prod.swap ⁻¹' A) = dowkerColComplex A := by rfl
+    dowkerRowComplex (Prod.swap ⁻¹' A) = dowkerColComplex A :=
+  PreAbstractSimplicialComplex.dowkerSink_eq_dowkerSource_flip _
 
 /-- Transpose duality between the Dowker column and row complexes. -/
 @[simp]
 theorem dowkerColComplex_swap_eq_dowkerRowComplex {I J : Type*} (A : Set (I × J)) :
-    dowkerColComplex (Prod.swap ⁻¹' A) = dowkerRowComplex A := by rfl
+    dowkerColComplex (Prod.swap ⁻¹' A) = dowkerRowComplex A :=
+  (PreAbstractSimplicialComplex.dowkerSink_eq_dowkerSource_flip _).symm
 
 /-- Each row-indexed witness complex `U_i = dowkerColWitnessSubcomplex A i` is a subcomplex of the
 Dowker column complex `D_C(A)`. -/

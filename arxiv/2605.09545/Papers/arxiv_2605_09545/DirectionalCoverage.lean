@@ -63,9 +63,13 @@ separation predicates `angleSep` and `chordSep`, multi-resolution coverage ratio
   `Papers.arxiv_2605_09545.directionalCoverage_le_of_mem`,
   `Papers.arxiv_2605_09545.le_directionalCoverage_iff`
 * `Papers.arxiv_2605_09545.displacementList`,
+  `Papers.arxiv_2605_09545.nonzeroDisplacementList`,
   `Papers.arxiv_2605_09545.greedyDirectionalCount`,
+  `Papers.arxiv_2605_09545.greedyDirectionalCount_const_eq_zero`,
+  `Papers.arxiv_2605_09545.greedyDirectionalCount_leading_zero_witness`,
   `Papers.arxiv_2605_09545.trajectoryDirectionalCoverage`,
   `Papers.arxiv_2605_09545.trajectoryDirectionalCoverage_nonneg`,
+  `Papers.arxiv_2605_09545.trajectoryDirectionalCoverage_le_maxSeparatedCount_nonzero_div`,
   `Papers.arxiv_2605_09545.trajectoryDirectionalCoverage_le_maxSeparatedCount_div`
 
 ## Source correspondence
@@ -307,6 +311,16 @@ theorem exists_isSeparatedSet_card_eq_maxSeparatedCount {α : Type*} (sep : α �
   rw [maxSeparatedCount_def]
   exact hSmax.symm
 
+/-- Monotonicity of `maxSeparatedCount` in the candidate direction set. -/
+theorem maxSeparatedCount_mono {α : Type*} (sep : α → α → Prop) {dirs₁ dirs₂ : Finset α}
+    (hsub : dirs₁ ⊆ dirs₂) : maxSeparatedCount sep dirs₁ ≤ maxSeparatedCount sep dirs₂ := by
+  classical
+  rw [maxSeparatedCount_def, maxSeparatedCount_def]
+  refine Finset.sup_le fun S hS ↦ ?_
+  rw [Finset.mem_filter, Finset.mem_powerset] at hS
+  exact Finset.le_sup (f := Finset.card)
+    (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (hS.1.trans hsub), hS.2⟩)
+
 /-- The length of `greedySeparatedList sep xs` is bounded above by
 `maxSeparatedCount sep xs.toFinset`. -/
 theorem greedySeparatedList_length_le_maxSeparatedCount {α : Type*} [DecidableEq α]
@@ -423,18 +437,65 @@ lemma displacementList_def {N nx : ℕ} (eps : ℝ)
     displacementList eps x =
       List.ofFn fun k : Fin N ↦ unitDisplacement eps (x k.castSucc) (x k.succ) := by rfl
 
-/-- Greedy `δ`-angularly separated direction count on normalized trajectory displacements. -/
+/-- Nonzero normalized displacements along a finite trajectory
+`x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx)`. -/
+def nonzeroDisplacementList {N nx : ℕ} (eps : ℝ)
+    (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx)) : List (EuclideanSpace ℝ (Fin nx)) :=
+  let _ : DecidablePred (fun d : EuclideanSpace ℝ (Fin nx) ↦ d ≠ 0) := Classical.decPred _
+  (displacementList eps x).filter (fun d ↦ decide (d ≠ 0))
+
+/-- Definitional unfolding of `nonzeroDisplacementList`. -/
+lemma nonzeroDisplacementList_def {N nx : ℕ} (eps : ℝ)
+    (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx)) :
+    nonzeroDisplacementList eps x =
+      let _ : DecidablePred (fun d : EuclideanSpace ℝ (Fin nx) ↦ d ≠ 0) := Classical.decPred _
+      (displacementList eps x).filter (fun d ↦ decide (d ≠ 0)) := by rfl
+
+/-- Membership characterization for `nonzeroDisplacementList`. -/
+lemma mem_nonzeroDisplacementList_iff {N nx : ℕ} (eps : ℝ)
+    (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx)) (d : EuclideanSpace ℝ (Fin nx)) :
+    d ∈ nonzeroDisplacementList eps x ↔ d ∈ displacementList eps x ∧ d ≠ 0 := by
+  classical
+  simp [nonzeroDisplacementList_def]
+
+/-- `nonzeroDisplacementList` elements form a subset of `(displacementList eps x).toFinset`. -/
+lemma nonzeroDisplacementList_toFinset_subset {N nx : ℕ} [DecidableEq (EuclideanSpace ℝ (Fin nx))]
+    (eps : ℝ) (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx)) :
+    (nonzeroDisplacementList eps x).toFinset ⊆ (displacementList eps x).toFinset := by
+  intro d hd
+  rw [List.mem_toFinset, mem_nonzeroDisplacementList_iff] at hd
+  exact List.mem_toFinset.mpr hd.1
+
+/-- Greedy `δ`-angularly separated direction count on nonzero normalized trajectory
+displacements. -/
 def greedyDirectionalCount {N nx : ℕ} (eps δ : ℝ)
     (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx)) : ℕ :=
   let _ : DecidableRel (angleSep (nx := nx) δ) := Classical.decRel _
-  (greedySeparatedList (angleSep δ) (displacementList eps x)).length
+  (greedySeparatedList (angleSep δ) (nonzeroDisplacementList eps x)).length
 
 /-- Definitional unfolding of `greedyDirectionalCount`. -/
 lemma greedyDirectionalCount_def {N nx : ℕ} (eps δ : ℝ)
     (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx)) :
     greedyDirectionalCount eps δ x =
       let _ : DecidableRel (angleSep (nx := nx) δ) := Classical.decRel _
-      (greedySeparatedList (angleSep δ) (displacementList eps x)).length := by rfl
+      (greedySeparatedList (angleSep δ) (nonzeroDisplacementList eps x)).length := by rfl
+
+/-- On a stationary trajectory (`∀ k, x k.castSucc = x k.succ`), every displacement vanishes and
+`greedyDirectionalCount` equals `0`. -/
+theorem greedyDirectionalCount_const_eq_zero {N nx : ℕ} (eps δ : ℝ)
+    (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
+    (hconst : ∀ k : Fin N, x k.castSucc = x k.succ) :
+    greedyDirectionalCount eps δ x = 0 := by
+  classical
+  have hnil : nonzeroDisplacementList eps x = [] := by
+    rw [List.eq_nil_iff_forall_not_mem]
+    intro d hd
+    rw [mem_nonzeroDisplacementList_iff, displacementList_def, List.mem_ofFn] at hd
+    rcases hd with ⟨⟨k, rfl⟩, hne⟩
+    exact hne (unitDisplacement_eq_zero_of_eq eps (hconst k))
+  rw [greedyDirectionalCount_def, hnil]
+  dsimp only
+  rw [greedySeparatedList_nil, List.length_nil]
 
 /-- Trajectory-level directional coverage certificate `C_dir` computed from greedy separated
 displacement counts at angular resolutions `delta l` against reference targets `mTarget l`. -/
@@ -459,6 +520,27 @@ theorem trajectoryDirectionalCoverage_nonneg {N nx : ℕ} {ι : Type*} {R : Fins
   exact directionalCoverage_nonneg hR (fun _ _ ↦ Nat.cast_nonneg _) ht
 
 /-- `trajectoryDirectionalCoverage` is bounded above at every resolution `l ∈ R` by the
+corresponding maximum separated count ratio over nonzero normalized displacements. -/
+theorem trajectoryDirectionalCoverage_le_maxSeparatedCount_nonzero_div {N nx : ℕ} {ι : Type*}
+    {R : Finset ι} (hR : R.Nonempty) (eps : ℝ) (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
+    (delta : ι → ℝ) {mTarget : ι → ℝ} {l : ι} (hl : l ∈ R) (ht : 0 < mTarget l) :
+    trajectoryDirectionalCoverage R hR eps x delta mTarget ≤
+      (maxSeparatedCount (angleSep (delta l)) (nonzeroDisplacementList eps x).toFinset : ℝ) /
+        mTarget l := by
+  classical
+  rw [trajectoryDirectionalCoverage_def]
+  have h1 := directionalCoverage_le_of_mem hR
+    (fun k ↦ (greedyDirectionalCount eps (delta k) x : ℝ)) mTarget hl
+  have h2 : greedyDirectionalCount eps (delta l) x ≤
+      maxSeparatedCount (angleSep (delta l)) (nonzeroDisplacementList eps x).toFinset := by
+    rw [greedyDirectionalCount_def]
+    exact greedySeparatedList_length_le_maxSeparatedCount _ _
+  have h2r : (greedyDirectionalCount eps (delta l) x : ℝ) ≤
+      maxSeparatedCount (angleSep (delta l)) (nonzeroDisplacementList eps x).toFinset :=
+    Nat.cast_le.mpr h2
+  exact h1.trans (div_le_div_of_nonneg_right h2r ht.le)
+
+/-- `trajectoryDirectionalCoverage` is bounded above at every resolution `l ∈ R` by the
 corresponding maximum separated count ratio. -/
 theorem trajectoryDirectionalCoverage_le_maxSeparatedCount_div {N nx : ℕ} {ι : Type*}
     {R : Finset ι} (hR : R.Nonempty) (eps : ℝ) (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
@@ -467,17 +549,75 @@ theorem trajectoryDirectionalCoverage_le_maxSeparatedCount_div {N nx : ℕ} {ι 
       (maxSeparatedCount (angleSep (delta l)) (displacementList eps x).toFinset : ℝ) /
         mTarget l := by
   classical
-  rw [trajectoryDirectionalCoverage_def]
-  have h1 := directionalCoverage_le_of_mem hR
-    (fun k ↦ (greedyDirectionalCount eps (delta k) x : ℝ)) mTarget hl
-  have h2 : greedyDirectionalCount eps (delta l) x ≤
-      maxSeparatedCount (angleSep (delta l)) (displacementList eps x).toFinset := by
-    rw [greedyDirectionalCount_def]
-    exact greedySeparatedList_length_le_maxSeparatedCount _ _
-  have h2r : (greedyDirectionalCount eps (delta l) x : ℝ) ≤
-      maxSeparatedCount (angleSep (delta l)) (displacementList eps x).toFinset :=
-    Nat.cast_le.mpr h2
-  exact h1.trans (div_le_div_of_nonneg_right h2r ht.le)
+  refine (trajectoryDirectionalCoverage_le_maxSeparatedCount_nonzero_div
+    hR eps x delta hl ht).trans ?_
+  exact div_le_div_of_nonneg_right
+    (Nat.cast_le.mpr (maxSeparatedCount_mono _ (nonzeroDisplacementList_toFinset_subset eps x)))
+    ht.le
+
+/-- Leading-zero non-poisoning witness: on `![0, 0, e₀, e₀ + e₁]` with `eps = 1` and
+`δ = Real.pi / 4`, the initial zero displacement is filtered out so both orthogonal steps are
+counted (`greedyDirectionalCount = 2`). -/
+theorem greedyDirectionalCount_leading_zero_witness :
+    let e0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+    let e1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
+    let x : Fin 4 → EuclideanSpace ℝ (Fin 2) := ![0, 0, e0, e0 + e1]
+    greedyDirectionalCount 1 (Real.pi / 4) x = 2 := by
+  classical
+  intro e0 e1 x
+  let d1 : EuclideanSpace ℝ (Fin 2) := unitDisplacement 1 0 e0
+  let d2 : EuclideanSpace ℝ (Fin 2) := unitDisplacement 1 e0 (e0 + e1)
+  have he0_norm : ‖e0‖ = 1 := by
+    have hsq : ‖e0‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+      norm_num [e0]
+    nlinarith [norm_nonneg e0]
+  have he1_norm : ‖e1‖ = 1 := by
+    have hsq : ‖e1‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+      norm_num [e1]
+    nlinarith [norm_nonneg e1]
+  have hd1_eq : d1 = (1 / 2 : ℝ) • e0 := by
+    simp [d1, unitDisplacement_def, he0_norm]
+    norm_num
+  have hd2_eq : d2 = (1 / 2 : ℝ) • e1 := by
+    simp [d2, unitDisplacement_def, add_sub_cancel_left, he1_norm]
+    norm_num
+  have hd1_ne : d1 ≠ 0 := by
+    intro h
+    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h
+    simp [hd1_eq, e0] at h0
+  have hd2_ne : d2 ≠ 0 := by
+    intro h
+    have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h
+    simp [hd2_eq, e1] at h1
+  have hdisp : displacementList 1 x = [0, d1, d2] := by
+    simp [displacementList_def, List.ofFn_succ, x, d1, d2]
+  have hnz : nonzeroDisplacementList 1 x = [d1, d2] := by
+    simp [nonzeroDisplacementList_def, hdisp, hd1_ne, hd2_ne]
+  have hinner : @inner ℝ _ _ d1 d2 = 0 := by
+    rw [hd1_eq, hd2_eq, real_inner_smul_left, real_inner_smul_right,
+      EuclideanSpace.inner_eq_star_dotProduct]
+    simp [dotProduct, Fin.sum_univ_two, e0, e1]
+  have hangle : InnerProductGeometry.angle d1 d2 = Real.pi / 2 :=
+    (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two d1 d2).mp hinner
+  have hsep12 : angleSep (Real.pi / 4) d1 d2 := by
+    refine ⟨hd1_ne, hd2_ne, ?_⟩
+    rw [hangle]
+    linarith [Real.pi_pos]
+  have hsep21 : angleSep (Real.pi / 4) d2 d1 := hsep12.symm
+  have hne12 : d1 ≠ d2 := by
+    intro h
+    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h
+    simp [hd1_eq, hd2_eq, e0, e1] at h0
+  rw [greedyDirectionalCount_def, hnz]
+  dsimp only
+  rw [greedySeparatedList_def]
+  simp only [List.foldl_cons, List.foldl_nil, List.not_mem_nil, false_implies, implies_true,
+    ↓reduceIte, List.nil_append, List.mem_singleton, forall_eq]
+  split_ifs with h
+  · simp
+  · exact False.elim (h ⟨hsep12, hsep21, hne12⟩)
 
 end DirectionalCoverage
 

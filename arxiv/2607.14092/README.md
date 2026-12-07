@@ -1,5 +1,7 @@
 # Path Averaged Polynomial Contractions (`arXiv:2607.14092v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all definitions, remarks, propositions, theorems, and examples in
 *Path Averaged Polynomial Contractions: A New Generalization of Polynomial Contractions,
 Path-Averaged Contractions, and Banach Contractions* by Clement Boateng Ampadu and Nicola Fabiano

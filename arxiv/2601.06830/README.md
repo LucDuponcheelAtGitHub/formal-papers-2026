@@ -1,18 +1,20 @@
-# Constrained Density Estimation via Optimal Transport (`arXiv:2601.06830v1`)
+# Constrained Density Estimation via Optimal Transport (`arXiv:2601.06830v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Constrained Density Estimation using Optimal Transport*
 - **Author(s)**: Yinan Hu, Esteban G. Tabak
 - **Copyright**: Copyright © 2026 Yinan Hu, Esteban G. Tabak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.06830 (`arXiv:2601.06830v1`); arXiv stat.ML (2026)
+- **Source**: https://arxiv.org/abs/2601.06830 (`arXiv:2601.06830v2`); arXiv stat.ML (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers the analytical definitions, lemmas, propositions, claims, algorithmic descent guarantees, and option-pricing identities in *Constrained Density Estimation via Optimal Transport* (compiled TeX title: *Constrained Density Estimation using Optimal Transport*, `arXiv:2601.06830v1`, `Paper_Yinan.tex`). Uncompiled draft files (`Theorems/*.tex`, `SUPPLEMENTARY_MATERIAL/supp1.tex`) and `\begin{comment}` blocks are excluded from the compiled source.
+This formalization covers the analytical definitions, lemmas, propositions, claims, algorithmic descent guarantees, and option-pricing identities in *Constrained Density Estimation via Optimal Transport* (compiled TeX title: *Constrained Density Estimation using Optimal Transport*, `arXiv:2601.06830v2`, `Paper_Yinan.tex`). Uncompiled draft files (`Theorems/*.tex`, `SUPPLEMENTARY_MATERIAL/supp1.tex`) and `\begin{comment}` blocks are excluded from the compiled source.
 
 - **Analytical scope**: All theoretical claims (Sections 2–4, Appendices A–C), the empirical objective, Heaviside gradient stalling and `tanh` mollification, Monte-Carlo density change-of-measure identities, kernel density barriers, and Armijo line-search descent guarantee (Section 5), and the static option-replication identities, model-free arbitrage bounds, and log-normal KL non-normalizability (Section 6) are formalized. Numerical simulation trajectories, illustrative plots (Figures 1–5), and empirical price/error tables (Tables 2–3) lie outside the analytical theorem scope.
 - **Discrepancies & repairs**: Six mathematical discrepancies found in the compiled source are documented with compiling Lean counterexamples and sharp repaired theorems in [Formalization Notes](#formalization-notes).
@@ -33,7 +35,7 @@ This formalization covers the analytical definitions, lemmas, propositions, clai
 
 ## Formalization Notes
 
-All items below refer to the compiled source `Paper_Yinan.tex` (`arXiv:2601.06830v1`, *Constrained Density Estimation via Optimal Transport* / compiled title *Constrained Density Estimation using Optimal Transport*, Yinan Hu and Esteban G. Tabak). Each discrepancy is witnessed by a compiling Lean 4 counterexample on canonical carriers in [Counterexamples.lean](Papers/arxiv_2601_06830/Counterexamples.lean) and paired with the corresponding sharp theorem in the formalization.
+All items below refer to the compiled source `Paper_Yinan.tex` (`arXiv:2601.06830v2`, *Constrained Density Estimation via Optimal Transport* / compiled title *Constrained Density Estimation using Optimal Transport*, Yinan Hu and Esteban G. Tabak). Each discrepancy is witnessed by a compiling Lean 4 counterexample on canonical carriers in [Counterexamples.lean](Papers/arxiv_2601_06830/Counterexamples.lean) and paired with the corresponding sharp theorem in the formalization.
 
 ### 1. Marginal orientation and omitted infimum in Definition 2 (`Paper_Yinan.tex`, lines 179, 183, 194)
 

@@ -1,5 +1,7 @@
 # On the Computation Rate of All-Reduce (`arXiv:2602.22482v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three statement-level discrepancies identified while formalizing Yufeng Zhou and Hua Sun, *On the Computation Rate of All-Reduce* (`arXiv:2602.22482v1`, `main.tex`), together with the compiling counterexamples and amended formulations in `Papers/arxiv_2602_22482/`.

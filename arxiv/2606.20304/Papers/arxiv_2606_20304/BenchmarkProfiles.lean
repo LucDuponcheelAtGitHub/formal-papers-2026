@@ -36,7 +36,7 @@ built on `Optimization.dataProfile` and `MonotoneEquation.perfProfile`.
   `initialShiftVec_apply`, `initialShiftVec_two_zero`, `initialShiftVec_two_one`,
   `initialShiftVec_ne_zero`, `norm_sq_initialShiftVec_two`, `shiftedEvalInit`,
   `shiftedEvalIter`, `shiftedEvalIter_zero_eq`, `shiftedFromZeroEvalIter`,
-  `initialPoint_shift_discrepancy_fin2`.
+  `initialPoint_shift_discrepancy_fin2`, `initialPoint_shift_discrepancy_fin2_witness`.
 - **Data & performance profiles**: `dmadfoCostRatio`, `dmadfoCostRatio_def`,
   `dmadfoDataProfile`, `dmadfoDataProfile_def`, `dmadfoDataProfile_nonneg`,
   `dmadfoDataProfile_le_one`, `dmadfoDataProfile_mono`, `dmadfoDataProfile_le_solvedFraction`,
@@ -52,20 +52,20 @@ built on `Optimization.dataProfile` and `MonotoneEquation.perfProfile`.
 
 ## Source correspondence
 
-Anchored to `DMADFO.tex`, Section 4 (`\label{Numerical}`,
-lines 1070–1337):
-- Stopping criteria (`\eqref{e.qs}`, lines 1103–1123): `qualityRatio`, `IsSolved`, `benchSecMax`,
+Anchored to `DMADFO.tex`, Section 4 (lines 1070–1337):
+- Stopping criteria (Eq. (4.1), lines 1103–1123): `qualityRatio`, `IsSolved`, `benchSecMax`,
   `benchNfMax`, `benchTol`.
 - Noisy test functions & experimental counts (lines 1125–1155, 1205–1225, 1273–1312):
   `benchNoiseLevels`, `dmadfo_paper_instance_counts`.
 - Initial points (lines 1157–1180): `initialShiftVec`, `shiftedEvalInit`, `shiftedEvalIter`,
-  `shiftedFromZeroEvalIter`, `initialPoint_shift_discrepancy_fin2`.
-- Data and performance profiles (`\eqref{e.datap}`, `\eqref{e.perp}`, lines 1182–1193):
+  `shiftedFromZeroEvalIter`, `initialPoint_shift_discrepancy_fin2`,
+  `initialPoint_shift_discrepancy_fin2_witness`.
+- Data and performance profiles (Eq. (4.2), Eq. (4.3), lines 1182–1193):
   `dmadfoCostRatio`, `dmadfoDataProfile`, `dmadfoPerfRatio`, `dmadfoPerfProfile`,
   `dmadfoPerfProfile_one_eq`, `dmadfoPerfProfile_at_maxSolvedPerfRatio_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_20304
 
@@ -76,7 +76,7 @@ open Optimization
 section StoppingCriteria
 
 /-- Benchmarking quality ratio `q_s := (f_s - f_opt) / (f_0 - f_opt)`. -/
-noncomputable def qualityRatio (fOpt f0 fs : ℝ) : ℝ := (fs - fOpt) / (f0 - fOpt)
+@[expose] noncomputable def qualityRatio (fOpt f0 fs : ℝ) : ℝ := (fs - fOpt) / (f0 - fOpt)
 
 /-- Definitional equation for `qualityRatio`. -/
 theorem qualityRatio_def (fOpt f0 fs : ℝ) :
@@ -113,7 +113,7 @@ theorem qualityRatio_le_one {fOpt f0 fs : ℝ} (hgap : fOpt < f0) (hle : fs ≤ 
 
 /-- Stopping criterion declaring a problem solved when `q_s ≤ eps` and neither the evaluation
 budget `nfmax` nor the CPU time budget `secmax` is reached (`evals < nfmax` and `time < secmax`). -/
-def IsSolved (eps nfmax secmax fOpt f0 fs evals time : ℝ) : Prop :=
+@[expose] def IsSolved (eps nfmax secmax fOpt f0 fs evals time : ℝ) : Prop :=
   qualityRatio fOpt f0 fs ≤ eps ∧ evals < nfmax ∧ time < secmax
 
 /-- Characterization of `IsSolved`. -/
@@ -168,7 +168,7 @@ theorem not_isSolved_of_eps_lt {eps nfmax secmax fOpt f0 fs evals time : ℝ}
   exact not_le_of_gt hq hle
 
 /-- Maximum allowed CPU time (`secmax = 600`) in the numerical experiments. -/
-def benchSecMax : ℝ := 600
+@[expose] def benchSecMax : ℝ := 600
 
 /-- Definitional equation for `benchSecMax`. -/
 theorem benchSecMax_def : benchSecMax = 600 := rfl
@@ -177,7 +177,7 @@ theorem benchSecMax_def : benchSecMax = 600 := rfl
 theorem benchSecMax_pos : 0 < benchSecMax := by rw [benchSecMax_def]; norm_num
 
 /-- Maximum allowed number of function evaluations (`nfmax = 10000`). -/
-def benchNfMax : ℝ := 10000
+@[expose] def benchNfMax : ℝ := 10000
 
 /-- Definitional equation for `benchNfMax`. -/
 theorem benchNfMax_def : benchNfMax = 10000 := rfl
@@ -186,7 +186,7 @@ theorem benchNfMax_def : benchNfMax = 10000 := rfl
 theorem benchNfMax_pos : 0 < benchNfMax := by rw [benchNfMax_def]; norm_num
 
 /-- Stopping quality tolerance `ε = 10⁻⁴` in the numerical experiments. -/
-noncomputable def benchTol : ℝ := (10 : ℝ) ^ (-4 : ℤ)
+@[expose] noncomputable def benchTol : ℝ := (10 : ℝ) ^ (-4 : ℤ)
 
 /-- Definitional equation for `benchTol`. -/
 theorem benchTol_def : benchTol = (10 : ℝ) ^ (-4 : ℤ) := rfl
@@ -195,7 +195,7 @@ theorem benchTol_def : benchTol = (10 : ℝ) ^ (-4 : ℤ) := rfl
 theorem benchTol_pos : 0 < benchTol := by rw [benchTol_def]; positivity
 
 /-- Six tested noise levels `ω ∈ {10⁻³, 10⁻², 10⁻¹, 1, 10, 100}`. -/
-noncomputable def benchNoiseLevels : Fin 6 → ℝ :=
+@[expose] noncomputable def benchNoiseLevels : Fin 6 → ℝ :=
   ![(10 : ℝ) ^ (-3 : ℤ), (10 : ℝ) ^ (-2 : ℤ), (10 : ℝ) ^ (-1 : ℤ), 1, 10, 100]
 
 /-- Definitional equation for `benchNoiseLevels`. -/
@@ -234,7 +234,7 @@ section InitialPoints
 
 /-- Initial-point shift vector `ξ ∈ ℝⁿ` with 0-indexed coordinates
 `ξ_i = (-1)^i * 2 / (2 + (i + 1))` (matching 1-indexed `(-1)^(j-1) * 2 / (2 + j)`). -/
-noncomputable def initialShiftVec (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def initialShiftVec (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i : Fin n ↦ (-1 : ℝ) ^ (i : ℕ) * (2 : ℝ) / (2 + ((i : ℝ) + 1))
 
 /-- Definitional equation for `initialShiftVec`. -/
@@ -270,7 +270,7 @@ theorem norm_sq_initialShiftVec_two : ‖initialShiftVec 2‖ ^ 2 = 25 / 36 := b
   norm_num
 
 /-- Initial function value `f(y^0)` with `y^0 := ξ`. -/
-noncomputable def shiftedEvalInit {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
+@[expose] noncomputable def shiftedEvalInit {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   f (initialShiftVec n)
 
 /-- Definitional equation for `shiftedEvalInit`. -/
@@ -278,7 +278,7 @@ theorem shiftedEvalInit_def {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     shiftedEvalInit f = f (initialShiftVec n) := rfl
 
 /-- Iteration function value `f(y^ℓ + ξ)`. -/
-noncomputable def shiftedEvalIter {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def shiftedEvalIter {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (y : ℕ → EuclideanSpace ℝ (Fin n)) (ℓ : ℕ) : ℝ :=
   f (y ℓ + initialShiftVec n)
 
@@ -301,7 +301,7 @@ theorem shiftedEvalIter_zero_of_eq_zero {n : ℕ} (f : EuclideanSpace ℝ (Fin n
 
 /-- Offset-invariant shifted evaluation `f((y^ℓ - y^0) + ξ)`, aligning with `shiftedEvalInit`
 at `ℓ = 0` regardless of whether `y^0 = 0` or `y^0 = ξ`. -/
-noncomputable def shiftedFromZeroEvalIter {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def shiftedFromZeroEvalIter {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (y : ℕ → EuclideanSpace ℝ (Fin n)) (ℓ : ℕ) : ℝ :=
   f (y ℓ - y 0 + initialShiftVec n)
 
@@ -353,6 +353,33 @@ theorem initialPoint_shift_discrepancy_fin2
   rw [hinit, hiter]
   norm_num
 
+/-- Unconditional concrete `Fin 2` witness instantiating both the literal double-shift
+discrepancy (`25 / 36 ≠ 25 / 9`) and the offset-invariant repair `shiftedFromZeroEvalIter` on a
+nontrivial two-step sequence starting at `y 0 = initialShiftVec 2`. -/
+theorem initialPoint_shift_discrepancy_fin2_witness :
+    let f : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ ‖x‖ ^ 2
+    let y : ℕ → EuclideanSpace ℝ (Fin 2) := fun ℓ ↦
+      if ℓ = 0 then initialShiftVec 2 else WithLp.toLp 2 ![1 / 3, -1 / 4]
+    shiftedEvalInit f = 25 / 36 ∧
+    shiftedEvalIter f y 0 = 25 / 9 ∧
+    shiftedEvalInit f ≠ shiftedEvalIter f y 0 ∧
+    shiftedFromZeroEvalIter f y 0 = shiftedEvalInit f ∧
+    shiftedFromZeroEvalIter f y 1 = 25 / 144 := by
+  intro f y
+  have hy0 : y 0 = initialShiftVec 2 := rfl
+  obtain ⟨h1, h2, h3⟩ := initialPoint_shift_discrepancy_fin2 y hy0
+  have h4 : shiftedFromZeroEvalIter f y 0 = shiftedEvalInit f :=
+    shiftedFromZeroEvalIter_zero_eq f y
+  have h5 : shiftedFromZeroEvalIter f y 1 = 25 / 144 := by
+    rw [shiftedFromZeroEvalIter_eq_of_eq_init f hy0 1]
+    have hy1 : y 1 = WithLp.toLp 2 ![1 / 3, -1 / 4] := rfl
+    rw [hy1]
+    change ‖WithLp.toLp 2 (![1 / 3, -1 / 4] : Fin 2 → ℝ)‖ ^ 2 = 25 / 144
+    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, Real.norm_eq_abs,
+      sq_abs, sq_abs]
+    norm_num
+  exact ⟨h1, h2, h3, h4, h5⟩
+
 end InitialPoints
 
 /-! ### Section 3: Moré–Wild Data Profile and Dolan–Moré Performance Profile -/
@@ -364,7 +391,7 @@ variable {σ ι : Type*}
 
 /-- Cost ratio `cr_{p,s} = c_{p,s} / (n_p + 1)` in `WithTop ℝ` (`⊤` when unsolved), delegating
 to `Optimization.dataRatio`. -/
-noncomputable def dmadfoCostRatio (solves : σ → ι → Prop) (evals : σ → ι → ℝ)
+@[expose] noncomputable def dmadfoCostRatio (solves : σ → ι → Prop) (evals : σ → ι → ℝ)
     (dim : ι → ℕ) (s : σ) (p : ι) : WithTop ℝ :=
   dataRatio solves evals dim s p
 
@@ -406,7 +433,7 @@ theorem dmadfoCostRatio_le_coe_iff (solves : σ → ι → Prop) (evals : σ →
 
 /-- Moré–Wild data profile `δ_s(κ)` over problem set `P`, delegating to
 `Optimization.dataProfile`. -/
-noncomputable def dmadfoDataProfile (P : Finset ι) (solves : σ → ι → Prop)
+@[expose] noncomputable def dmadfoDataProfile (P : Finset ι) (solves : σ → ι → Prop)
     (evals : σ → ι → ℝ) (dim : ι → ℕ) (s : σ) (κ : ℝ) : ℝ :=
   dataProfile P solves evals dim s κ
 
@@ -502,7 +529,7 @@ variable {σ ι : Type*}
 
 /-- Dolan–Moré performance ratio `pr_{p,s} = c_{p,s} / min { c_{p,s'} | s' ∈ S }` in
 `WithTop ℝ`, delegating to `MonotoneEquation.perfRatio`. -/
-noncomputable def dmadfoPerfRatio (S : Finset σ) (solves : σ → ι → Prop)
+@[expose] noncomputable def dmadfoPerfRatio (S : Finset σ) (solves : σ → ι → Prop)
     (cost : σ → ι → ℝ) (s : σ) (p : ι) : WithTop ℝ :=
   MonotoneEquation.perfRatio S solves cost s p
 
@@ -542,7 +569,7 @@ theorem dmadfoPerfRatio_eq_one_iff (S : Finset σ) (solves : σ → ι → Prop)
 
 /-- Dolan–Moré performance profile `ρ_s(τ)` over problem set `P`, delegating to
 `MonotoneEquation.perfProfile`. -/
-noncomputable def dmadfoPerfProfile (S : Finset σ) (P : Finset ι) (solves : σ → ι → Prop)
+@[expose] noncomputable def dmadfoPerfProfile (S : Finset σ) (P : Finset ι) (solves : σ → ι → Prop)
     (cost : σ → ι → ℝ) (s : σ) (τ : ℝ) : ℝ :=
   MonotoneEquation.perfProfile S P solves cost s τ
 
@@ -663,28 +690,28 @@ end Profiles
 section ConcreteBenchmark
 
 /-- Problem dimensions on a two-problem benchmark: `n₀ = 3` and `n₁ = 9`. -/
-def dmadfoWitnessDim (p : Fin 2) : ℕ := if p = 0 then 3 else 9
+@[expose] def dmadfoWitnessDim (p : Fin 2) : ℕ := if p = 0 then 3 else 9
 
 /-- Best known objective values `f_opt` on the two test problems. -/
-def dmadfoWitnessFOpt (p : Fin 2) : ℝ := if p = 0 then 1 else 2
+@[expose] def dmadfoWitnessFOpt (p : Fin 2) : ℝ := if p = 0 then 1 else 2
 
 /-- Initial objective values `f_0` on the two test problems (`f_0 - f_opt = 10000`). -/
-def dmadfoWitnessF0 (p : Fin 2) : ℝ := if p = 0 then 10001 else 10002
+@[expose] def dmadfoWitnessF0 (p : Fin 2) : ℝ := if p = 0 then 10001 else 10002
 
 /-- Best objective values `f_s` obtained by solvers `0, 1` on problems `0, 1`. -/
-noncomputable def dmadfoWitnessFs (s p : Fin 2) : ℝ :=
+@[expose] noncomputable def dmadfoWitnessFs (s p : Fin 2) : ℝ :=
   if p = 0 then (if s = 0 then 2 else 3 / 2) else (if s = 0 then 5 / 2 else 2)
 
 /-- Function evaluation counts `c_{p,s}`: solver `1` reaches `benchNfMax` on problem `1`. -/
-def dmadfoWitnessEvals (s p : Fin 2) : ℝ :=
+@[expose] def dmadfoWitnessEvals (s p : Fin 2) : ℝ :=
   if p = 0 then (if s = 0 then 8 else 4) else (if s = 0 then 10 else benchNfMax)
 
 /-- CPU time (seconds) on each solver-problem pair, strictly below `benchSecMax = 600`. -/
-noncomputable def dmadfoWitnessTime (s p : Fin 2) : ℝ :=
+@[expose] noncomputable def dmadfoWitnessTime (s p : Fin 2) : ℝ :=
   if p = 0 then (if s = 0 then 1 else 1 / 2) else (if s = 0 then 2 else 3)
 
 /-- Exact `IsSolved` predicate instantiated with `benchTol`, `benchNfMax`, and `benchSecMax`. -/
-def dmadfoWitnessSolves (s p : Fin 2) : Prop :=
+@[expose] def dmadfoWitnessSolves (s p : Fin 2) : Prop :=
   IsSolved benchTol benchNfMax benchSecMax
     (dmadfoWitnessFOpt p) (dmadfoWitnessF0 p) (dmadfoWitnessFs s p)
     (dmadfoWitnessEvals s p) (dmadfoWitnessTime s p)

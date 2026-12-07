@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.FinCases
 This module develops handshake sequences for finite simple graphs, the glove number `gl(H)`,
 monotonicity, isomorphism invariance, the lower bound `⌈|V|/2⌉ ≤ gl(H)` for graphs without
 isolated vertices, and the explicit `K_{2,2}` and `K_{1,3}` clean handshake sequences from Byrne,
-Sherwood, and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v1`), under standard Lean
+Sherwood, and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ axioms.
 
 ## Source correspondence
 
-- `revised.tex` (`arXiv:2610.17602v1`, `\label{glove number}`): `usedGloves`, `cost`,
+- `revised.tex` (`arXiv:2610.17602v2`, `\label{glove number}`): `usedGloves`, `cost`,
   `IsHandshakeSeq`, `gloveNumber`.
 - `revised.tex` (Example & Figure `\label{Figure}`, lines 135–140, 198–212): `k22Witness`,
   `k22Witness_trace`, `gloveNumber_completeBipartite_two_two`.

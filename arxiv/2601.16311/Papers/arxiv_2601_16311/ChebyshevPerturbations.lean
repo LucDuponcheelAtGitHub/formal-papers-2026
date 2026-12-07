@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Title: A Non-Autonomous Model for Parabolic Implosion
 Authors: Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
-Source: arXiv:2601.16311 (v3), https://arxiv.org/abs/2601.16311
+Source: arXiv:2601.16311 (v1), https://arxiv.org/abs/2601.16311
 Copyright: Copyright (c) 2026 Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License URL: https://creativecommons.org/licenses/by/4.0/
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Orthogonal Polynomials and Perturbation Bounds for Parabolic Implosion
 
-Section 3 core bounds for `arXiv:2601.16311v3` (*A Non-Autonomous Model for Parabolic
+Section 3 core bounds for `arXiv:2601.16311v1` (*A Non-Autonomous Model for Parabolic
 Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas).
 
 ## Main declarations
@@ -48,7 +48,7 @@ Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas).
 
 ## Source correspondence
 
-`arXiv:2601.16311v3`, Section 3 (`sec:orthogonalpolynomials`):
+`arXiv:2601.16311v1`, Section 3 (`sec:orthogonalpolynomials`):
 
 * `exmp_basic_parabolicCompMap`: `\label{exmp: basic}`.
 * `pertRec_sub_unpertT_eq_sum`: `\label{lem:relationship}`.

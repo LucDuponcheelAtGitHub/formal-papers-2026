@@ -43,12 +43,12 @@ framework from Sections 2, 3, and 5 of Anatole Dahan, *Subgroup Accessibility in
 
 - `prelim.tex:3-50`: typed signatures, numerical domain `oA`, `f*`, isomorphisms.
 - `prelim.tex:65-87`: permutation graphs, generating sets `⟨φ⟩_{p.s.t}(A)`.
-- `limits.tex:12-24` (`\label[lemma]{lem:canonical_generating_set}`):
+- `limits.tex:12-24` (`lem:canonical_generating_set`):
   `lem_canonical_generating_set` (note `limits.tex:17` writes strict `<`; the sharp bound is
   `|S| ≤ |A|^k`, with counterexample proved in `Limits.lean`).
-- `SubgroupComputation.tex:14-19` (`\label[definition]{def:ordered_generating_set}`):
+- `SubgroupComputation.tex:14-19` (`def:ordered_generating_set`):
   `DefinesOrderedGenSet`.
-- `ColouredAut.tex:134-142` (`\label[lemma]{lem:ordered_centralises}`):
+- `ColouredAut.tex:134-142` (`lem:ordered_centralises`):
   `lem_ordered_centralises`.
 -/
 
@@ -73,11 +73,11 @@ inductive VarSort : Type
   | .numb => ULift.{u} (Fin (Fintype.card A + 1))
 
 /-- Embed a canonical numerical value `k : Fin (|A| + 1)` into `SortVal A .numb`. -/
-def mkNumb {A : Type u} [Fintype A] (k : Fin (Fintype.card A + 1)) : SortVal A .numb :=
+@[expose] def mkNumb {A : Type u} [Fintype A] (k : Fin (Fintype.card A + 1)) : SortVal A .numb :=
   ULift.up k
 
 /-- Extract the canonical `Fin (|A| + 1)` value from `SortVal A .numb`. -/
-def numbFin {A : Type u} [Fintype A] (x : SortVal A .numb) : Fin (Fintype.card A + 1) :=
+@[expose] def numbFin {A : Type u} [Fintype A] (x : SortVal A .numb) : Fin (Fintype.card A + 1) :=
   ULift.down x
 
 lemma mkNumb_def {A : Type u} [Fintype A] (k : Fin (Fintype.card A + 1)) :
@@ -112,7 +112,7 @@ instance instDecidableEqSortVal (A : Type u) [Fintype A] [DecidableEq A] (s : Va
 
 /-- Equivalence between `SortVal A s` and `SortVal B s` induced by a domain bijection `f : A ≃ B`
 (denoted `f^*` coordinatewise in `prelim.tex:47-50`), fixing numerical indices. -/
-def mapSortVal {A : Type u} {B : Type u'} [Fintype A] [Fintype B] (f : A ≃ B) :
+@[expose] def mapSortVal {A : Type u} {B : Type u'} [Fintype A] [Fintype B] (f : A ≃ B) :
     ∀ s : VarSort, SortVal A s ≃ SortVal B s
   | .elem => f
   | .numb =>
@@ -149,7 +149,7 @@ instance instDecidableEqTuple (A : Type u) [Fintype A] [DecidableEq A] (w : List
   inferInstanceAs (DecidableEq (∀ i : Fin w.length, SortVal A (w[i])))
 
 /-- The unique empty tuple of type `[]`. -/
-def nilTuple {A : Type u} [Fintype A] : Tuple A [] := fun i ↦ i.elim0
+@[expose] def nilTuple {A : Type u} [Fintype A] : Tuple A [] := fun i ↦ i.elim0
 
 lemma tuple_nil_subsingleton {A : Type u} [Fintype A] (x y : Tuple A []) : x = y := by
   ext i; exact i.elim0
@@ -168,7 +168,7 @@ private lemma cast_tuple_congr {A : Type u} [Fintype A] {w : List VarSort} {β :
 
 /-- Equivalence between pure-element tuples `Tuple A (List.replicate k .elem)` and
 `Fin k → A`. -/
-def tupleReplicateElemEquiv (A : Type u) [Fintype A] (k : ℕ) :
+@[expose] def tupleReplicateElemEquiv (A : Type u) [Fintype A] (k : ℕ) :
     Tuple A (List.replicate k .elem) ≃ (Fin k → A) where
   toFun t i :=
     have hlt : i.val < (List.replicate k VarSort.elem).length := by simp
@@ -188,7 +188,7 @@ def tupleReplicateElemEquiv (A : Type u) [Fintype A] (k : ℕ) :
 
 /-- Equivalence between pure-numerical tuples `Tuple A (List.replicate k .numb)` and
 `Fin k → Fin (|A| + 1)`. -/
-def tupleReplicateNumbEquiv (A : Type u) [Fintype A] (k : ℕ) :
+@[expose] def tupleReplicateNumbEquiv (A : Type u) [Fintype A] (k : ℕ) :
     Tuple A (List.replicate k .numb) ≃ (Fin k → Fin (Fintype.card A + 1)) where
   toFun t i :=
     have hlt : i.val < (List.replicate k VarSort.numb).length := by simp
@@ -214,7 +214,7 @@ lemma tupleReplicateNumbEquiv_apply (A : Type u) [Fintype A] (k : ℕ)
         (t ⟨i.val, by simp⟩)) := by rfl
 
 /-- Concatenate two tuples of typewords `w₁` and `w₂` into `Tuple A (w₁ ++ w₂)`. -/
-def appendTuple {A : Type u} [Fintype A] {w₁ w₂ : List VarSort}
+@[expose] def appendTuple {A : Type u} [Fintype A] {w₁ w₂ : List VarSort}
     (x₁ : Tuple A w₁) (x₂ : Tuple A w₂) : Tuple A (w₁ ++ w₂) :=
   fun i ↦
     if h : i.val < w₁.length then
@@ -227,14 +227,14 @@ def appendTuple {A : Type u} [Fintype A] {w₁ w₂ : List VarSort}
         (x₂ ⟨i.val - w₁.length, hlt⟩)
 
 /-- Project the prefix `Tuple A w₁` from `Tuple A (w₁ ++ w₂)`. -/
-def splitTupleLeft {A : Type u} [Fintype A] {w₁ w₂ : List VarSort}
+@[expose] def splitTupleLeft {A : Type u} [Fintype A] {w₁ w₂ : List VarSort}
     (x : Tuple A (w₁ ++ w₂)) : Tuple A w₁ :=
   fun i ↦
     have hlt : i.val < (w₁ ++ w₂).length := by rw [List.length_append]; omega
     cast (congrArg (SortVal A) (List.getElem_append_left i.isLt)) (x ⟨i.val, hlt⟩)
 
 /-- Project the suffix `Tuple A w₂` from `Tuple A (w₁ ++ w₂)`. -/
-def splitTupleRight {A : Type u} [Fintype A] {w₁ w₂ : List VarSort}
+@[expose] def splitTupleRight {A : Type u} [Fintype A] {w₁ w₂ : List VarSort}
     (x : Tuple A (w₁ ++ w₂)) : Tuple A w₂ :=
   fun i ↦
     have hlt : w₁.length + i.val < (w₁ ++ w₂).length := by rw [List.length_append]; omega
@@ -268,7 +268,7 @@ def splitTupleRight {A : Type u} [Fintype A] {w₁ w₂ : List VarSort}
   · exact cast_tuple_congr x (Nat.add_sub_of_le (Nat.le_of_not_lt h))
 
 /-- Canonical equivalence `Tuple A (w₁ ++ w₂) ≃ Tuple A w₁ × Tuple A w₂`. -/
-def tupleAppendEquiv (A : Type u) [Fintype A] (w₁ w₂ : List VarSort) :
+@[expose] def tupleAppendEquiv (A : Type u) [Fintype A] (w₁ w₂ : List VarSort) :
     Tuple A (w₁ ++ w₂) ≃ Tuple A w₁ × Tuple A w₂ where
   toFun x := (splitTupleLeft x, splitTupleRight x)
   invFun p := appendTuple p.1 p.2
@@ -284,7 +284,7 @@ lemma card_tuple_replicate_numb (A : Type u) [Fintype A] (k : ℕ) :
   simp [Fintype.card_congr (tupleReplicateNumbEquiv A k)]
 
 /-- Action `f^*` of a bijection `f : A ≃ B` on typed tuples `Tuple A w ≃ Tuple B w`. -/
-def mapTuple {A : Type u} {B : Type u'} [Fintype A] [Fintype B] {w : List VarSort}
+@[expose] def mapTuple {A : Type u} {B : Type u'} [Fintype A] [Fintype B] {w : List VarSort}
     (f : A ≃ B) : Tuple A w ≃ Tuple B w where
   toFun x i := mapSortVal f (w[i]) (x i)
   invFun y i := (mapSortVal f (w[i])).symm (y i)
@@ -353,7 +353,7 @@ lemma mapTuple_replicate_numb_self {A : Type u} [Fintype A] {k : ℕ}
 
 /-- Group homomorphism `τ ↦ τ^*` sending a permutation of `A` to the induced permutation of
 `Tuple A w` (`ColouredAut.tex:133`). -/
-def mapTupleHom (w : List VarSort) (A : Type u) [Fintype A] :
+@[expose] def mapTupleHom (w : List VarSort) (A : Type u) [Fintype A] :
     Equiv.Perm A →* Equiv.Perm (Tuple A w) where
   toFun τ := mapTuple τ
   map_one' := Equiv.ext fun x ↦ mapTuple_refl x
@@ -405,13 +405,14 @@ structure TypedEquiv (sig : TypedRelSig.{v}) (A : Type u) (B : Type u')
     TypedStructure.interp R (mapTuple toEquiv xs) ↔ TypedStructure.interp R xs
 
 /-- Identity isomorphism on a typed structure. -/
-def TypedEquiv.refl (sig : TypedRelSig.{v}) (A : Type u) [Fintype A] [TypedStructure sig A] :
+@[expose] def TypedEquiv.refl (sig : TypedRelSig.{v}) (A : Type u)
+    [Fintype A] [TypedStructure sig A] :
     TypedEquiv sig A A where
   toEquiv := Equiv.refl A
   map_rel _ _ := by rw [mapTuple_refl]
 
 /-- Inverse of a typed-structure isomorphism. -/
-def TypedEquiv.symm {sig : TypedRelSig.{v}} {A : Type u} {B : Type u'}
+@[expose] def TypedEquiv.symm {sig : TypedRelSig.{v}} {A : Type u} {B : Type u'}
     [Fintype A] [Fintype B] [TypedStructure sig A] [TypedStructure sig B]
     (e : TypedEquiv sig A B) : TypedEquiv sig B A where
   toEquiv := e.toEquiv.symm
@@ -422,7 +423,8 @@ def TypedEquiv.symm {sig : TypedRelSig.{v}} {A : Type u} {B : Type u'}
     simpa [heq] using h
 
 /-- Automorphism group `Aut(A) ≤ Sym(A)` of a finite `sig`-structure `A`. -/
-def autSubgroup (sig : TypedRelSig.{v}) (A : Type u) [Fintype A] [TypedStructure sig A] :
+def autSubgroup (sig : TypedRelSig.{v}) (A : Type u)
+    [Fintype A] [TypedStructure sig A] :
     Subgroup (Equiv.Perm A) where
   carrier := {τ | ∀ {w : List VarSort} (R : sig.Rel w) (xs : Tuple A w),
     TypedStructure.interp R (mapTuple τ xs) ↔ TypedStructure.interp R xs}
@@ -448,7 +450,9 @@ lemma mem_autSubgroup_iff {sig : TypedRelSig.{v}} {A : Type u} [Fintype A]
   rfl
 
 /-- View an automorphism `τ ∈ autSubgroup sig A` as a `TypedEquiv sig A A`. -/
-def autToTypedEquiv {sig : TypedRelSig.{v}} {A : Type u} [Fintype A] [TypedStructure sig A]
+@[expose]
+def autToTypedEquiv {sig : TypedRelSig.{v}} {A : Type u}
+    [Fintype A] [TypedStructure sig A]
     (τ : autSubgroup sig A) : TypedEquiv sig A A where
   toEquiv := τ.1
   map_rel R xs := (mem_autSubgroup_iff.mp τ.2) R xs
@@ -563,7 +567,7 @@ structure TypedLogic.{v₁, u₁, s₁} where
 
 /-- Predicate stating that a binary relation `R` on `Tuple A wt` equals `graph(σ)`
 (`prelim.tex:78-81`). -/
-def IsPermGraph {A : Type u} [Fintype A] {wt : List VarSort}
+@[expose] def IsPermGraph {A : Type u} [Fintype A] {wt : List VarSort}
     (R : Tuple A (wt ++ wt) → Prop) (σ : Equiv.Perm (Tuple A wt)) : Prop :=
   ∀ s t : Tuple A wt, R (appendTuple s t) ↔ σ s = t
 
@@ -604,7 +608,7 @@ lemma isPermGraph_conj {A : Type u} [Fintype A] {wt : List VarSort}
 
 /-- The set of permutations `S ⊆ Sym(A^wt)` defined by evaluating relation `R(p, s, t)` over
 parameter tuples `p : Tuple A wp` (`prelim.tex:83-87`). -/
-def definedPermSet {A : Type u} [Fintype A] {wp wt : List VarSort}
+@[expose] def definedPermSet {A : Type u} [Fintype A] {wp wt : List VarSort}
     (R : Tuple A (wp ++ (wt ++ wt)) → Prop) : Set (Equiv.Perm (Tuple A wt)) :=
   {σ | ∃ p : Tuple A wp, IsPermGraph (fun st ↦ R (appendTuple p st)) σ}
 
@@ -619,7 +623,7 @@ lemma definedPermSet_def {A : Type u} [Fintype A] {wp wt : List VarSort}
   Iff.rfl
 
 /-- Subgroup `⟨φ⟩_{p.s.t}(A) ≤ Sym(A^wt)` generated by `definedPermSet R`. -/
-def groupSpan {A : Type u} [Fintype A] {wp wt : List VarSort}
+@[expose] def groupSpan {A : Type u} [Fintype A] {wp wt : List VarSort}
     (R : Tuple A (wp ++ (wt ++ wt)) → Prop) : Subgroup (Equiv.Perm (Tuple A wt)) :=
   Subgroup.closure (definedPermSet R)
 
@@ -630,7 +634,7 @@ lemma groupSpan_def {A : Type u} [Fintype A] {wp wt : List VarSort}
 /-- Logic `ℒ` defines an ordered generating set for `G` on class `K` if there is an
 `ℒ`-formula `φ` whose parameter variables are purely numerical
 (`SubgroupComputation.tex:14-19`). -/
-def DefinesOrderedGenSet (ℒ : TypedLogic.{v, u, s}) {sig : TypedRelSig.{v}}
+@[expose] def DefinesOrderedGenSet (ℒ : TypedLogic.{v, u, s}) {sig : TypedRelSig.{v}}
     (K : ∀ (A : Type u) [Fintype A] [TypedStructure sig A], Prop)
     (wt : List VarSort)
     (G : ∀ (A : Type u) [Fintype A] [TypedStructure sig A], Subgroup (Equiv.Perm (Tuple A wt))) :

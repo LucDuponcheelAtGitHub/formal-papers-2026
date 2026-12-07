@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jiaqi Liao, Guiying Yan, "An Erdős-Ko-Rado result for some principal series representations",
-arXiv:2604.01953 (v1), https://arxiv.org/abs/2604.01953. Original paper copyright (c) 2026 the
+arXiv:2604.01953 (v2), https://arxiv.org/abs/2604.01953. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -46,7 +46,7 @@ $c_4(z)$ of $\mathrm{GL}_2(\mathbb{F}_q)$ over a finite field of odd cardinality
 
 ## Source correspondence
 
-- `EPS260402.tex` (`arXiv:2604.01953v1`):
+- `EPS260402.tex` (`arXiv:2604.01953v2`):
   - Section 4.2, Lemma `\label{conjugacy_class}` (lines 311–332): class sizes and numbers of
     conjugacy classes in the four families $c_1, c_2, c_3, c_4$.
   - Section 4.2, Remark (lines 334–338): $c_3(x, y) \sim c_3(y, x)$ and $c_4(z) \sim c_4(z^q)$.

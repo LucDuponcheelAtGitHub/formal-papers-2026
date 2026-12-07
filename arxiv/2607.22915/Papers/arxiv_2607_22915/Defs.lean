@@ -10,11 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Digraph.Basic
-public import PaperLib.Combinatorics.Digraph.Tournament
-public import PaperLib.Combinatorics.SimpleGraph.Degeneracy
+public import PaperLib.Combinatorics.Digraph.ComprehensiveDigraph
+public import PaperLib.Combinatorics.Digraph.OrientedColoring
+public import PaperLib.Combinatorics.Digraph.RobustExpander
 public import PaperLib.Combinatorics.SimpleGraph.MaxAverageDegree
-public import Mathlib.Analysis.Real.Sqrt
 
 import Mathlib.Order.Lattice.Nat
 import Mathlib.Tactic.FinCases
@@ -23,14 +22,18 @@ import Mathlib.Tactic.FinCases
 # Oriented Chromatic Number, Comprehensive Targets, and Degeneracy Preliminaries
 
 This module formalizes the foundational definitions and preliminary lemmas from Sections 1–3 of
-Alexander Clow, *MAD Phase Transitions in the Oriented Chromatic Number* (`arXiv:2607.22915`):
+Alexander Clow, *MAD Phase Transitions in the Oriented Chromatic Number* (`arXiv:2607.22915`),
+building on `Digraph.totalDegree`, `Digraph.OrientedColorable`, `Digraph.orientedChromaticNumber`,
+and `Digraph.IsComprehensive` from `PaperLib`:
 
-1. **Oriented colorings and chromatic number**: `OrientedColorable`,
+1. **Oriented colorings and chromatic number**: `digraphTotalDegree`,
+   `digraphTotalDegree_eq_degree`, `Iso.digraphTotalDegree_eq`, `OrientedColorable`,
    `digraphOrientedChromaticNumber`, `simpleOrientedChromaticNumber`, oriented cliques
    (`DigraphIsOrientedClique`, `SimpleIsOrientedClique`), and the `3`-coloring bound for
    `1`-degenerate graphs (`simpleOrientedChromaticNumber_le_three_of_isSubgraphDegenerate_one`).
 2. **Signature vectors and `(k, t)`-comprehensive oriented graphs**: `SignVec`,
-   `HasSignature`, `IsComprehensive`, `IsRealComprehensive`, parameter reduction
+   `HasSignature`, `IsComprehensive`, `IsRealComprehensive`, equivalence with
+   `Digraph.IsComprehensive` (`isComprehensive_iff_digraphIsComprehensive`), parameter reduction
    (`comp_step`, `comp_step_iterate`, corresponding to `Lemma: comp->`), and the lower bound
    `k + t * 2 ^ k ≤ Fintype.card W` (`IsComprehensive.card_ge`).
 3. **Maximum average degree of `d`-degenerate graphs**: `mad_lt_two_mul_of_isDegenerate`
@@ -40,10 +43,11 @@ Alexander Clow, *MAD Phase Transitions in the Oriented Chromatic Number* (`arXiv
 
 ## Main declarations
 
-- `OrientedColorable`, `digraphOrientedChromaticNumber`, `simpleOrientedChromaticNumber`
+- `digraphTotalDegree`, `OrientedColorable`, `digraphOrientedChromaticNumber`,
+  `simpleOrientedChromaticNumber`
 - `simpleOrientedChromaticNumber_le_three_of_isSubgraphDegenerate_one`
-- `SignVec`, `HasSignature`, `IsComprehensive`, `IsRealComprehensive`, `comp_step`,
-  `comp_step_iterate`
+- `SignVec`, `HasSignature`, `IsComprehensive`, `isComprehensive_iff_digraphIsComprehensive`,
+  `IsRealComprehensive`, `comp_step`, `comp_step_iterate`
 - `mad_lt_two_mul_of_isDegenerate`
 - `oneSubdivisionCliqueGraph`, `oneSubdivisionCliqueDigraph`,
   `le_simpleOrientedChromaticNumber_oneSubdivisionCliqueGraph`
@@ -70,7 +74,7 @@ Alexander Clow, *MAD Phase Transitions in the Oriented Chromatic Number* (`arXiv
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -83,18 +87,19 @@ section OrientedColoring
 variable {V W : Type*}
 
 /-- Total degree `d⁺(v) + d⁻(v)` of a vertex `v` in a finite digraph `D`. -/
-noncomputable def digraphTotalDegree [Fintype V] (D : Digraph V) (v : V) : ℕ :=
-  D.outDegree v + D.inDegree v
+@[expose] noncomputable def digraphTotalDegree [Fintype V] (D : Digraph V) (v : V) : ℕ :=
+  D.totalDegree v
 
 /-- Definitional unfolding of `digraphTotalDegree`. -/
 lemma digraphTotalDegree_def [Fintype V] (D : Digraph V) (v : V) :
-    digraphTotalDegree D v = D.outDegree v + D.inDegree v := rfl
+    digraphTotalDegree D v = D.outDegree v + D.inDegree v :=
+  Digraph.totalDegree_def D v
 
 /-- In an orientation `D` of `G`, `digraphTotalDegree D v` equals `G.degree v`. -/
 theorem digraphTotalDegree_eq_degree [Fintype V] {D : Digraph V} {G : SimpleGraph V}
     [DecidableRel G.Adj] (h : D.IsOrientationOf G) (v : V) :
-    digraphTotalDegree D v = G.degree v :=
-  h.outDegree_add_inDegree v
+    digraphTotalDegree D v = G.degree v := by
+  rw [digraphTotalDegree_def, h.outDegree_add_inDegree v]
 
 /-- Digraph isomorphisms preserve `digraphTotalDegree`. -/
 theorem Iso.digraphTotalDegree_eq [Fintype V] [Fintype W] {D : Digraph V} {E : Digraph W}
@@ -103,41 +108,29 @@ theorem Iso.digraphTotalDegree_eq [Fintype V] [Fintype W] {D : Digraph V} {E : D
 
 /-- An oriented digraph `D` is *oriented `k`-colorable* if it admits a digraph homomorphism into
 some oriented digraph `T` on `Fin k`. -/
-def OrientedColorable (D : Digraph V) (k : ℕ) : Prop :=
-  ∃ T : Digraph (Fin k), T.IsOriented ∧ Nonempty (D.Hom T)
+@[expose] def OrientedColorable (D : Digraph V) (k : ℕ) : Prop :=
+  D.OrientedColorable k
 
 /-- Definitional unfolding of `OrientedColorable`. -/
 lemma orientedColorable_def (D : Digraph V) (k : ℕ) :
-    OrientedColorable D k = ∃ T : Digraph (Fin k), T.IsOriented ∧ Nonempty (D.Hom T) := rfl
+    OrientedColorable D k = ∃ T : Digraph (Fin k), T.IsOriented ∧ Nonempty (D.Hom T) :=
+  propext Digraph.orientedColorable_iff_exists_isOriented_hom
 
 /-- Monotonicity of `OrientedColorable` in the number of colors `k`. -/
 theorem OrientedColorable.mono {D : Digraph V} {k m : ℕ} (h : OrientedColorable D k)
-    (hkm : k ≤ m) : OrientedColorable D m := by
-  obtain ⟨T, hT, ⟨φ⟩⟩ := h
-  let emb : Fin k ↪ Fin m := Fin.castLEEmb hkm
-  let T' : Digraph (Fin m) :=
-    { Adj := fun a b ↦ ∃ x y : Fin k, emb x = a ∧ emb y = b ∧ T.Adj x y }
-  refine ⟨T', fun a b ⟨x₁, y₁, hx₁, hy₁, h1⟩ ⟨x₂, y₂, hx₂, hy₂, h2⟩ ↦ ?_,
-    ⟨⟨fun v ↦ emb (φ v), fun huv ↦ ⟨φ _, φ _, rfl, rfl, φ.map_rel huv⟩⟩⟩⟩
-  have hx : x₁ = y₂ := emb.injective (hx₁.trans hy₂.symm)
-  have hy : y₁ = x₂ := emb.injective (hy₁.trans hx₂.symm)
-  subst hx; subst hy
-  exact hT.not_adj_symm h1 h2
+    (hkm : k ≤ m) : OrientedColorable D m :=
+  Digraph.OrientedColorable.mono h hkm
 
 /-- A digraph homomorphism pulls back oriented `k`-colorability. -/
 theorem OrientedColorable.of_hom {D : Digraph V} {E : Digraph W} (φ : D.Hom E) {k : ℕ}
-    (hE : OrientedColorable E k) : OrientedColorable D k := by
-  obtain ⟨T, hT, ⟨ψ⟩⟩ := hE
-  exact ⟨T, hT, ⟨⟨fun v ↦ ψ (φ v), fun huv ↦ ψ.map_rel (φ.map_rel huv)⟩⟩⟩
+    (hE : OrientedColorable E k) : OrientedColorable D k :=
+  Digraph.OrientedColorable.of_hom φ hE
 
 /-- Every finite oriented digraph `D` on `V` is oriented `|V|`-colorable. -/
 theorem orientedColorable_card [Fintype V] {D : Digraph V} (hD : D.IsOriented) :
     OrientedColorable D (Fintype.card V) := by
-  let e : V ≃ Fin (Fintype.card V) := Fintype.equivFin V
-  let T : Digraph (Fin (Fintype.card V)) :=
-    { Adj := fun a b ↦ D.Adj (e.symm a) (e.symm b) }
-  refine ⟨T, fun a b hab hba ↦ hD.not_adj_symm hab hba,
-    ⟨⟨fun v ↦ e v, fun huv ↦ by simpa [T] using huv⟩⟩⟩
+  rw [OrientedColorable, ← Nat.card_eq_fintype_card]
+  exact Digraph.orientedColorable_of_finite hD
 
 /-- If `D` is oriented and `D.Hom T` holds for an oriented `T : Digraph W` with `[Fintype W]`,
 then `D` is oriented `|W|`-colorable. -/
@@ -149,25 +142,34 @@ theorem orientedColorable_of_hom_oriented [Fintype W] {D : Digraph V} {T : Digra
 `k`-colorable. -/
 theorem orientedColorable_of_hom_fin {D : Digraph V} {k : ℕ} {T : Digraph (Fin k)}
     (hT : T.IsOriented) (φ : D.Hom T) : OrientedColorable D k :=
-  ⟨T, hT, ⟨φ⟩⟩
+  Digraph.orientedColorable_iff_exists_isOriented_hom.mpr ⟨T, hT, ⟨φ⟩⟩
 
 /-- The *oriented chromatic number* `χ_o(D)` of a digraph `D`, defined as the infimum of all `k`
 for which `D` is oriented `k`-colorable. -/
-noncomputable def digraphOrientedChromaticNumber (D : Digraph V) : ℕ :=
-  sInf {k : ℕ | OrientedColorable D k}
+@[expose] noncomputable def digraphOrientedChromaticNumber (D : Digraph V) : ℕ :=
+  D.orientedChromaticNumber
 
 /-- Definitional unfolding of `digraphOrientedChromaticNumber`. -/
 lemma digraphOrientedChromaticNumber_def (D : Digraph V) :
-    digraphOrientedChromaticNumber D = sInf {k : ℕ | OrientedColorable D k} := rfl
+    digraphOrientedChromaticNumber D = sInf {k : ℕ | OrientedColorable D k} := by
+  change D.orientedChromaticNumber = sInf {k : ℕ | D.OrientedColorable k}
+  by_cases hne : ∃ n : ℕ, D.OrientedColorable n
+  · obtain ⟨n, hn⟩ := hne
+    rw [Digraph.orientedChromaticNumber_def, hn.orientedEchromaticNumber_eq_sInf,
+      ENat.toNat_natCast]
+  · push Not at hne
+    have htop : D.orientedEchromaticNumber = ⊤ := by
+      by_contra hntop
+      obtain ⟨n, hn⟩ := Digraph.orientedEchromaticNumber_ne_top_iff.mp hntop
+      exact hne n hn
+    have hset : {k : ℕ | D.OrientedColorable k} = ∅ := by
+      ext k; simp [hne k]
+    rw [Digraph.orientedChromaticNumber_def, htop, ENat.toNat_top, hset, Nat.sInf_empty]
 
 /-- Threshold characterization of `digraphOrientedChromaticNumber` on finite oriented digraphs. -/
 theorem digraphOrientedChromaticNumber_le_iff [Finite V] {D : Digraph V} (hD : D.IsOriented)
-    (k : ℕ) : digraphOrientedChromaticNumber D ≤ k ↔ OrientedColorable D k := by
-  cases nonempty_fintype V
-  refine ⟨fun hle ↦ ?_, fun hk ↦ Nat.sInf_le hk⟩
-  have hne : {m : ℕ | OrientedColorable D m}.Nonempty :=
-    ⟨Fintype.card V, orientedColorable_card hD⟩
-  exact (Nat.sInf_mem hne).mono hle
+    (k : ℕ) : digraphOrientedChromaticNumber D ≤ k ↔ OrientedColorable D k :=
+  hD.orientedChromaticNumber_le_iff_orientedColorable
 
 /-- On a finite oriented digraph `D`, `χ_o(D) ≤ |V|`. -/
 theorem digraphOrientedChromaticNumber_le_card [Fintype V] {D : Digraph V} (hD : D.IsOriented) :
@@ -182,60 +184,67 @@ theorem digraphOrientedChromaticNumber_le_card_of_hom [Finite V] [Fintype W] {D 
   (digraphOrientedChromaticNumber_le_iff hD _).mpr (orientedColorable_of_hom_oriented hT φ)
 
 /-- The *oriented chromatic number* `χ_o(G)` of a simple graph `G`, defined as the maximum
-of `χ_o(D)` over all orientations `D` of `G`. -/
-noncomputable def simpleOrientedChromaticNumber (G : SimpleGraph V) : ℕ :=
-  sSup {k : ℕ | ∃ D : Digraph V, D.IsOrientationOf G ∧ digraphOrientedChromaticNumber D = k}
+of `D.orientedChromaticNumber` over all orientations `D` of `G`. -/
+@[expose] noncomputable def simpleOrientedChromaticNumber (G : SimpleGraph V) : ℕ :=
+  sSup {k : ℕ | ∃ D : Digraph V, D.IsOrientationOf G ∧ D.orientedChromaticNumber = k}
 
 /-- Definitional unfolding of `simpleOrientedChromaticNumber`. -/
 lemma simpleOrientedChromaticNumber_def (G : SimpleGraph V) :
     simpleOrientedChromaticNumber G =
-      sSup {k : ℕ | ∃ D : Digraph V, D.IsOrientationOf G ∧ digraphOrientedChromaticNumber D = k} :=
+      sSup {k : ℕ | ∃ D : Digraph V, D.IsOrientationOf G ∧ D.orientedChromaticNumber = k} :=
   rfl
 
 private lemma orientedSet_nonempty (G : SimpleGraph V) :
     {k : ℕ | ∃ D : Digraph V, D.IsOrientationOf G ∧
-      digraphOrientedChromaticNumber D = k}.Nonempty := by
+      D.orientedChromaticNumber = k}.Nonempty := by
   obtain ⟨D, hD⟩ := G.exists_isOrientationOf
-  exact ⟨digraphOrientedChromaticNumber D, D, hD, rfl⟩
+  exact ⟨D.orientedChromaticNumber, D, hD, rfl⟩
 
 private lemma orientedSet_bddAbove [Finite V] (G : SimpleGraph V) :
     BddAbove
-      {k : ℕ | ∃ D : Digraph V, D.IsOrientationOf G ∧ digraphOrientedChromaticNumber D = k} := by
-  cases nonempty_fintype V
-  refine ⟨Fintype.card V, ?_⟩
+      {k : ℕ | ∃ D : Digraph V, D.IsOrientationOf G ∧ D.orientedChromaticNumber = k} := by
+  refine ⟨Nat.card V, ?_⟩
   rintro k ⟨D, hD, rfl⟩
-  exact digraphOrientedChromaticNumber_le_card hD.isOriented
+  exact hD.isOriented.orientedChromaticNumber_le_card
+
+/-- For any orientation `D` of `G`, `D.orientedChromaticNumber ≤ χ_o(G)`. -/
+theorem orientedChromaticNumber_le_simple [Finite V] {G : SimpleGraph V} {D : Digraph V}
+    (hD : D.IsOrientationOf G) :
+    D.orientedChromaticNumber ≤ simpleOrientedChromaticNumber G :=
+  le_csSup (orientedSet_bddAbove G) ⟨D, hD, rfl⟩
 
 /-- For any orientation `D` of `G`, `χ_o(D) ≤ χ_o(G)`. -/
 theorem digraphOrientedChromaticNumber_le_simple [Finite V] {G : SimpleGraph V} {D : Digraph V}
     (hD : D.IsOrientationOf G) :
     digraphOrientedChromaticNumber D ≤ simpleOrientedChromaticNumber G :=
-  le_csSup (orientedSet_bddAbove G) ⟨D, hD, rfl⟩
+  orientedChromaticNumber_le_simple hD
 
 /-- Upper bound `χ_o(G) ≤ m` iff every orientation of `G` is oriented `m`-colorable. -/
 theorem simpleOrientedChromaticNumber_le_iff [Finite V] (G : SimpleGraph V) (m : ℕ) :
     simpleOrientedChromaticNumber G ≤ m ↔
-      ∀ D : Digraph V, D.IsOrientationOf G → OrientedColorable D m := by
+      ∀ D : Digraph V, D.IsOrientationOf G → D.OrientedColorable m := by
   constructor
   · intro hle D hD
-    exact (digraphOrientedChromaticNumber_le_iff hD.isOriented m).mp
-      ((digraphOrientedChromaticNumber_le_simple hD).trans hle)
+    exact (hD.isOriented.orientedChromaticNumber_le_iff_orientedColorable).mp
+      ((orientedChromaticNumber_le_simple hD).trans hle)
   · intro hall
     refine csSup_le (orientedSet_nonempty G) ?_
     rintro k ⟨D, hD, rfl⟩
-    exact (digraphOrientedChromaticNumber_le_iff hD.isOriented m).mpr (hall D hD)
+    exact (hD.isOriented.orientedChromaticNumber_le_iff_orientedColorable).mpr (hall D hD)
 
 /-- For any finite simple graph `G`, `χ_o(G) ≤ |V|`. -/
 theorem simpleOrientedChromaticNumber_le_card [Fintype V] (G : SimpleGraph V) :
     simpleOrientedChromaticNumber G ≤ Fintype.card V :=
-  (simpleOrientedChromaticNumber_le_iff G _).mpr fun _ hD ↦ orientedColorable_card hD.isOriented
+  (simpleOrientedChromaticNumber_le_iff G _).mpr fun _ hD ↦ by
+    rw [← Nat.card_eq_fintype_card]
+    exact Digraph.orientedColorable_of_finite hD.isOriented
 
 /-- A finite oriented digraph `D` is an *oriented clique* if `χ_o(D) = |V|`. -/
-def DigraphIsOrientedClique [Fintype V] (D : Digraph V) : Prop :=
-  D.IsOriented ∧ digraphOrientedChromaticNumber D = Fintype.card V
+@[expose] def DigraphIsOrientedClique [Fintype V] (D : Digraph V) : Prop :=
+  D.IsOriented ∧ D.orientedChromaticNumber = Fintype.card V
 
 /-- A finite simple graph `G` is an *oriented clique* if `χ_o(G) = |V|`. -/
-def SimpleIsOrientedClique [Fintype V] (G : SimpleGraph V) : Prop :=
+@[expose] def SimpleIsOrientedClique [Fintype V] (G : SimpleGraph V) : Prop :=
   simpleOrientedChromaticNumber G = Fintype.card V
 
 /-- Every `1`-degenerate finite simple graph `G` satisfies `χ_o(G) ≤ 3` (via a greedy orientation
@@ -321,7 +330,8 @@ theorem simpleOrientedChromaticNumber_le_three_of_isSubgraphDegenerate_one [Fini
           simp only [Fin.snoc_castSucc]
           exact hc a' b' hab
   obtain ⟨c, hc⟩ := hex (Nat.card V) le_rfl
-  refine ⟨T, hT, ⟨⟨fun v ↦ c (ord.symm v), fun {u v} huv ↦ ?_⟩⟩⟩
+  refine Digraph.orientedColorable_iff_exists_isOriented_hom.mpr
+    ⟨T, hT, ⟨⟨fun v ↦ c (ord.symm v), fun {u v} huv ↦ ?_⟩⟩⟩
   have h1 : ord ⟨(ord.symm u).1, (ord.symm u).2⟩ = u := by simp
   have h2 : ord ⟨(ord.symm v).1, (ord.symm v).2⟩ = v := by simp
   exact hc (ord.symm u) (ord.symm v) (by simpa [h1, h2] using huv)
@@ -340,7 +350,7 @@ abbrev SignVec (k : ℕ) := Fin k → Bool
 /-- A vertex `z` in `T` realizes signature `a : SignVec k` relative to an ordered `k`-tuple
 `u : Fin k ↪ W` if `z ∉ range u` and for every `i`, `T.Adj z (u i)` when `a i = true` and
 `T.Adj (u i) z` when `a i = false`. -/
-def HasSignature (T : Digraph W) {k : ℕ} (u : Fin k ↪ W) (z : W) (a : SignVec k) : Prop :=
+@[expose] def HasSignature (T : Digraph W) {k : ℕ} (u : Fin k ↪ W) (z : W) (a : SignVec k) : Prop :=
   z ∉ Set.range u ∧ ∀ i : Fin k, cond (a i) (T.Adj z (u i)) (T.Adj (u i) z)
 
 /-- Definitional unfolding of `HasSignature`. -/
@@ -351,7 +361,7 @@ lemma hasSignature_def (T : Digraph W) {k : ℕ} (u : Fin k ↪ W) (z : W) (a : 
 /-- An oriented graph `T` is `(k, t)`-comprehensive if `W` contains at least `k` vertices and for
 every ordered `k`-tuple `u : Fin k ↪ W` and every sign vector `a : SignVec k`, there are at least
 `t` vertices `z` with `HasSignature T u z a`. -/
-def IsComprehensive (T : Digraph W) (k t : ℕ) : Prop :=
+@[expose] def IsComprehensive (T : Digraph W) (k t : ℕ) : Prop :=
   Nonempty (Fin k ↪ W) ∧
     ∀ (u : Fin k ↪ W) (a : SignVec k), t ≤ ({z : W | HasSignature T u z a} : Set W).ncard
 
@@ -364,7 +374,7 @@ lemma isComprehensive_def (T : Digraph W) (k t : ℕ) :
 
 /-- Real-valued threshold convenience: `T` is `(k, r)`-comprehensive iff `T` is
 `(k, ⌈r⌉₊)`-comprehensive. -/
-def IsRealComprehensive (T : Digraph W) (k : ℕ) (r : ℝ) : Prop :=
+@[expose] def IsRealComprehensive (T : Digraph W) (k : ℕ) (r : ℝ) : Prop :=
   IsComprehensive T k ⌈r⌉₊
 
 /-- Definitional unfolding of `IsRealComprehensive`. -/
@@ -588,6 +598,69 @@ theorem IsComprehensive.card_ge [Fintype W] {T : Digraph W} (hTor : T.IsOriented
   have hle : #(Finset.univ.biUnion fiber) ≤ #(Finset.univ \ U) := Finset.card_le_card hsub_compl
   omega
 
+/-- Equivalence between the ordered `Fin k ↪ W` formulation `IsComprehensive` and `PaperLib`'s
+subset-based `Digraph.IsComprehensive` on finite loopless digraphs. -/
+theorem isComprehensive_iff_digraphIsComprehensive [Finite W] {T : Digraph W}
+    (hT : T.IsLoopless) {k t : ℕ} :
+    IsComprehensive T k t ↔ k ≤ Nat.card W ∧ T.IsComprehensive k t := by
+  classical
+  cases nonempty_fintype W
+  rw [Nat.card_eq_fintype_card, Digraph.isComprehensive_iff_ncard]
+  constructor
+  · rintro ⟨⟨u₀⟩, hcomp⟩
+    refine ⟨?_, fun U hU b ↦ ?_⟩
+    · simpa [Fintype.card_fin] using Fintype.card_le_of_injective u₀ u₀.injective
+    · let e : Fin k ≃ U := (Finset.equivFinOfCardEq hU).symm
+      let u : Fin k ↪ W := e.toEmbedding.trans (Function.Embedding.subtype _)
+      let a : SignVec k := fun i ↦ b (u i)
+      have hset : {z : W | HasSignature T u z a} = {z : W | T.MatchesPattern U z b} := by
+        ext z
+        simp only [Set.mem_ofPred_eq, hasSignature_def, Digraph.matchesPattern_def]
+        constructor
+        · rintro ⟨_, hsig⟩ w hw
+          obtain ⟨i, hi⟩ := e.surjective ⟨w, hw⟩
+          have hui : u i = w := by simp [u, hi]
+          have h := hsig i
+          rw [hui] at h
+          cases hbw : b w <;> simpa [a, hui, hbw] using h
+        · intro hm
+          refine ⟨?_, fun i ↦ ?_⟩
+          · rintro ⟨i, rfl⟩
+            exact Digraph.MatchesPattern.notMem_of_isLoopless hT hm (e i).2
+          · have h := hm (u i) (e i).2
+            cases hbu : b (u i) <;> simpa [a, hbu] using h
+      rw [← hset]
+      exact hcomp u a
+  · rintro ⟨hk, hcomp⟩
+    refine ⟨⟨(Fin.castLEEmb hk).trans (Fintype.equivFin W).symm.toEmbedding⟩, fun u a ↦ ?_⟩
+    let U : Finset W := Finset.univ.image u
+    have hU : #U = k := by
+      rw [Finset.card_image_of_injective _ u.injective, Finset.card_fin]
+    let b : W → Bool := fun w ↦ if h : ∃ i, u i = w then a h.choose else false
+    have hbu : ∀ i : Fin k, b (u i) = a i := fun i ↦ by
+      have hex : ∃ j, u j = u i := ⟨i, rfl⟩
+      simp only [b, hex, ↓reduceDIte]
+      exact congrArg a (u.injective hex.choose_spec)
+    have hset : {z : W | T.MatchesPattern U z b} = {z : W | HasSignature T u z a} := by
+      ext z
+      simp only [Set.mem_ofPred_eq, hasSignature_def, Digraph.matchesPattern_def]
+      constructor
+      · intro hm
+        refine ⟨?_, fun i ↦ ?_⟩
+        · rintro ⟨i, rfl⟩
+          exact Digraph.MatchesPattern.notMem_of_isLoopless hT hm
+            (Finset.mem_image_of_mem u (Finset.mem_univ i))
+        · have h := hm (u i) (Finset.mem_image_of_mem u (Finset.mem_univ i))
+          rw [hbu i] at h
+          cases hai : a i <;> simpa [hai] using h
+      · rintro ⟨_, hsig⟩ w hw
+        obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hw
+        have h := hsig i
+        rw [hbu i]
+        cases hai : a i <;> simpa [hai] using h
+    rw [← hset]
+    exact hcomp U hU b
+
 end Comprehensive
 
 /-! ### 3. Maximum Average Degree of `d`-Degenerate Graphs (`Lemma: MAD`) -/
@@ -614,7 +687,7 @@ together with `t.choose 2` edge-subdivision vertices (`Sum.inr e`). -/
 abbrev SubdivVert (t : ℕ) := Fin t ⊕ {p : Fin t × Fin t // p.1 < p.2}
 
 /-- The `1`-subdivision of the complete graph `K_t`. -/
-def oneSubdivisionCliqueGraph (t : ℕ) : SimpleGraph (SubdivVert t) where
+@[expose] def oneSubdivisionCliqueGraph (t : ℕ) : SimpleGraph (SubdivVert t) where
   Adj u v :=
     match u, v with
     | Sum.inl i, Sum.inr e => i = e.1.1 ∨ i = e.1.2
@@ -625,7 +698,7 @@ def oneSubdivisionCliqueGraph (t : ℕ) : SimpleGraph (SubdivVert t) where
 
 /-- Canonical orientation of `oneSubdivisionCliqueGraph t` orienting every subdivided edge
 `i < j` as the `2`-dipath `i → e_{ij} → j`. -/
-def oneSubdivisionCliqueDigraph (t : ℕ) : Digraph (SubdivVert t) where
+@[expose] def oneSubdivisionCliqueDigraph (t : ℕ) : Digraph (SubdivVert t) where
   Adj u v :=
     match u, v with
     | Sum.inl i, Sum.inr e => i = e.1.1
@@ -740,15 +813,15 @@ theorem maxAverageDegree_oneSubdivisionCliqueGraph_lt_four (t : ℕ) :
 theorem le_simpleOrientedChromaticNumber_oneSubdivisionCliqueGraph (t : ℕ) :
     t ≤ simpleOrientedChromaticNumber (oneSubdivisionCliqueGraph t) := by
   have hle :=
-    digraphOrientedChromaticNumber_le_simple (isOrientationOf_oneSubdivisionCliqueDigraph t)
+    orientedChromaticNumber_le_simple (isOrientationOf_oneSubdivisionCliqueDigraph t)
   refine le_trans ?_ hle
   by_contra hlt
   push Not at hlt
-  set k := digraphOrientedChromaticNumber (oneSubdivisionCliqueDigraph t)
-  have hk_col : OrientedColorable (oneSubdivisionCliqueDigraph t) k :=
-    (digraphOrientedChromaticNumber_le_iff
-      (isOrientationOf_oneSubdivisionCliqueDigraph t).isOriented k).mp le_rfl
-  obtain ⟨T, hT, ⟨φ⟩⟩ := hk_col
+  set k := (oneSubdivisionCliqueDigraph t).orientedChromaticNumber
+  have hOr := (isOrientationOf_oneSubdivisionCliqueDigraph t).isOriented
+  have hk_col : (oneSubdivisionCliqueDigraph t).OrientedColorable k :=
+    hOr.orientedChromaticNumber_le_iff_orientedColorable.mp le_rfl
+  obtain ⟨T, hT, ⟨φ⟩⟩ := Digraph.orientedColorable_iff_exists_isOriented_hom.mp hk_col
   have hinj : Function.Injective (fun i : Fin t ↦ φ (Sum.inl i)) := by
     intro i j hij
     dsimp only at hij

@@ -1,6 +1,8 @@
 # `arxiv-2603.23424`
 
-Lean 4 formalization of Oleg Alekseev, *"Spectral Structure of the Mixed Hessian of the Dispersionless Toda $\tau$-Function"*, `arXiv:2603.23424v1` (`math-ph` / `math.MP` / `nlin.SI`, submitted 2026-04-16, updated 2026-04-20).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Oleg Alekseev, *"Spectral Structure of the Mixed Hessian of the Dispersionless Toda $\tau$-Function"*, `arXiv:2603.23424v2` (`math-ph` / `math.MP` / `nlin.SI`, submitted 2026-04-16, updated 2026-04-20).
 
 All declarations live in `namespace Papers.arxiv_2603_23424` and are proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
@@ -20,20 +22,20 @@ All declarations live in `namespace Papers.arxiv_2603_23424` and are proved comp
 ## Formalization Notes
 
 * **Confirmed Formalization notes:**
-  Two source statements in `arXiv:2603.23424v1` fail as written and are formally disproved and amended without affecting any downstream theorem:
+  Two source statements in `arXiv:2603.23424v2` fail as written and are formally disproved and amended without affecting any downstream theorem:
   1. Lemma A.3 (`appendices/app-raney-asymptotics.tex:135-146`) and the tail error bound in Lemma B.3 (`appendices/app-rankone.tex:185-234`): the claimed uniform $O(1/m)$ relative error bound on $p \le \theta m$ fails along $p = k, m = 2k$ at $s = 2$ (`raneyCoeff_uniform_expansion_erratum_counterexample`). The sharp uniform bound $O(p^2/m)$ (`raneyCoeff_uniform_expansion_repaired`) combined with a tail cutoff at $\max(2p_{j_2}, p_{j_2}^2)$ (`EntrywiseLogTail.lean`) rescues Lemma B.3 (`gtildeEntry_entrywise_log`).
   2. Definition 5.12 (eq. (5.10)) and Theorem 5.13 (eq. (5.11), `sections/regime-ii.tex:516-599, 631-632`): the literal prefactor $-\frac{1}{2\pi i}\,\mathrm{Disc}\,\sigma_p^{\mathrm{cont}}(u)$ together with the principal branch of `Complex.log` yields negative edge limit $+(2s^2/p)B(\zeta_c^2) < 0$ (`rho_edge_erratum_counterexample`, e.g., $-4/\pi$ at $s = 2, p = 1$). Under the standard resolvent sign `rhoDiscontinuity s p u = (1 / π) Im σ_p^{cont}(u + i0) = +(1 / (2πi)) Disc σ_p^{cont}(u)`, `thm_edge_density` holds with positive limit $-(2s^2/p)B(\zeta_c^2) > 0$, matching (5.11), the Stieltjes–Perron formula (Theorem 5.22), and Figure 3.
 * **Figures:** The four PDF figures in `fig/` (`fig_eigenvalue_trajectories.pdf`, `fig_soft_spectrum.pdf`, `fig_soft_structure.pdf`, `fig_gp_rho.pdf`) are illustrative numerical plots; `fig_gp_rho.pdf` visually confirms the positive edge density sign convention formalized in `thm_edge_density`.
 
-Source: Oleg Alekseev, *"Spectral Structure of the Mixed Hessian of the Dispersionless Toda $\tau$-Function"*, `arXiv:2603.23424v1` (`math-ph`).
+Source: Oleg Alekseev, *"Spectral Structure of the Mixed Hessian of the Dispersionless Toda $\tau$-Function"*, `arXiv:2603.23424v2` (`math-ph`).
 
 Every source issue documented below has been verified by explicit Lean 4 counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and repaired sharply while proving all downstream results in the paper.
 
 ### 1. Uniform Raney Expansion Error Bound (Lemma A.3, Tail Error Bound in Lemma B.3)
 
 * **Location:**
-  * `appendices/app-raney-asymptotics.tex:135-146` (Lemma A.3), `arXiv:2603.23424v1`.
-  * Downstream invocation in `appendices/app-rankone.tex:185-234` (tail error bound inside Lemma B.3), `arXiv:2603.23424v1`.
+  * `appendices/app-raney-asymptotics.tex:135-146` (Lemma A.3), `arXiv:2603.23424v2`.
+  * Downstream invocation in `appendices/app-rankone.tex:185-234` (tail error bound inside Lemma B.3), `arXiv:2603.23424v2`.
 * **Literal claim:** Fix `s ≥ 2` and `0 < θ < 1`. There exists `C_{s,θ} > 0` such that for all integers `p ≥ 1` and `m ≥ 1` satisfying `p ≤ θ m`,
   $$R_{s,p}(m) = A_{s,p}\,\zeta_c^{-m}\,m^{-3/2}\bigl(1 + \varepsilon_{s,p}(m)\bigr), \qquad |\varepsilon_{s,p}(m)| \le \frac{C_{s,\theta}}{m}.$$
 * **Why it does not hold as stated:** Setting `t := p / m`, the Stirling expansion of $\log R_{s,p}(m)$ contains the linear-in-$m$ convex rate term $-m\,\Phi_s(t)$, where $\Phi_s(0) = \Phi_s'(0) = 0$ and $\Phi_s''(0) = \frac{1}{s(s-1)} > 0$. Along any fixed positive ray $t = \theta > 0$ (e.g., `s = 2`, `θ = 1/2`, `p = k`, `m = 2k`), $\Phi_2(1/2) = \frac{1}{2}\log(3456/3125) > 0$, so the ratio $R_{2,k}(2k) / (A_{2,k}\,\zeta_c^{-2k}\,(2k)^{-3/2})$ decays exponentially like $(3125/3456)^k \to 0$ and $|\varepsilon_{2,k}(2k)| \to 1 \not\le C / (2k)$.
@@ -45,7 +47,7 @@ Every source issue documented below has been verified by explicit Lean 4 counter
 ### 2. Sign Convention for the Discontinuity Density (Definition 5.12, Theorem 5.13)
 
 * **Location:**
-  * `sections/regime-ii.tex:516-599, 631-632` (Definition 5.12, (5.10), Theorem 5.13, (5.11), (5.12)), `arXiv:2603.23424v1`.
+  * `sections/regime-ii.tex:516-599, 631-632` (Definition 5.12, (5.10), Theorem 5.13, (5.11), (5.12)), `arXiv:2603.23424v2`.
 * **Literal claim:** Definition 5.12 ((5.10)) defines
   $$\rho_p(u) := -\frac{1}{2\pi i}\,\mathrm{Disc}\,\sigma_p^{\mathrm{cont}}(u) = -\frac{1}{2\pi i}\bigl(\sigma_p^{\mathrm{cont}}(u+i0) - \sigma_p^{\mathrm{cont}}(u-i0)\bigr),$$
   while line 558 evaluates the principal-branch logarithm jump across the cut $u > \zeta_c^2$ ($w := 1 - u/\zeta_c^2 < 0$) as $\mathrm{Disc}\,\log w = +2\pi i$, concluding in Theorem 5.13 ((5.11)) that $\lim_{u \downarrow \zeta_c^2} \rho_p(u) = -\frac{2s^2}{p}\,B(\zeta_c^2) > 0$.
@@ -85,7 +87,7 @@ Every source issue documented below has been verified by explicit Lean 4 counter
 * **Title:** *Spectral Structure of the Mixed Hessian of the Dispersionless Toda $τ$-Function*
 * **Author / Creator:** Oleg Alekseev
 * **Copyright:** Copyright © 2026 Oleg Alekseev (retained under CC BY 4.0).
-* **Source:** [`arXiv:2603.23424v1`](https://arxiv.org/abs/2603.23424) (`arXiv` math-ph / math.MP / nlin.SI, 2026).
+* **Source:** [`arXiv:2603.23424v2`](https://arxiv.org/abs/2603.23424) (`arXiv` math-ph / math.MP / nlin.SI, 2026).
 * **License:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 * **Warranty Disclaimer (CC BY 4.0 §5):** The original work is provided as-is without warranties or representations of any kind, express or implied, as set forth in Section 5 of the CC BY 4.0 legal code.
 * **Adaptation & Non-Endorsement Notice:** This directory contains an adapted (AI-generated Lean 4) formalization and documentation derived from the preprint above, translating definitions, mathematical statements, and proofs into Lean 4 and documenting sharp repairs for two source statements in `## Formalization Notes`. No endorsement by the original author is implied.

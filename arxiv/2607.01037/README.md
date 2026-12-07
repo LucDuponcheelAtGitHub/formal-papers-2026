@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2607.01037v1`
+# Formalization of `arXiv:2607.01037v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory in *Quantum-Informed Portfolio Selection: An
-End-to-End Pipeline Validated on Trapped-Ion Hardware with Real Market Data* (`arXiv:2607.01037v1`).
+End-to-End Pipeline Validated on Trapped-Ion Hardware with Real Market Data* (`arXiv:2607.01037v2`).
 
 All theorems and counterexamples are proved without `sorry` strictly under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external megatheorems
@@ -81,7 +83,7 @@ are empirical or narrative and carry no additional formal theorem obligations.
 - **Title**: *Quantum-Informed Portfolio Selection: An End-to-End Pipeline Validated on Trapped-Ion Hardware with Real Market Data*
 - **Author(s)**: Romina Yalovetzky, Martin J. A. Schuetz, Zichang He, Jiayu Shen, Yue Sun, Rudy Raymond, Shauna Sahay, Kishore Perla, Ruben S. Andrist, Grant Salton, Helmut G. Katzgraber, Roger Bongiovanni, Niraj Kumar, Rob Otter
 - **Copyright**: Copyright © 2026 Romina Yalovetzky, Martin J. A. Schuetz, Zichang He, Jiayu Shen, Yue Sun, Rudy Raymond, Shauna Sahay, Kishore Perla, Ruben S. Andrist, Grant Salton, Helmut G. Katzgraber, Roger Bongiovanni, Niraj Kumar, Rob Otter (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.01037 (`arXiv:2607.01037v1`); arXiv quant-ph (2026)
+- **Source**: https://arxiv.org/abs/2607.01037 (`arXiv:2607.01037v2`); arXiv quant-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -91,7 +93,7 @@ are empirical or narrative and carry no additional formal theorem obligations.
 Source: Romina Yalovetzky, Martin J. A. Schuetz, Zichang He, Jiayu Shen, Yue Sun, Rudy Raymond,
 Shauna Sahay, Kishore Perla, Ruben S. Andrist, Grant Salton, Helmut G. Katzgraber, Roger
 Bongiovanni, Niraj Kumar, and Rob Otter, *Quantum-Informed Portfolio Selection: An End-to-End
-Pipeline Validated on Trapped-Ion Hardware with Real Market Data*, `arXiv:2607.01037v1`
+Pipeline Validated on Trapped-Ion Hardware with Real Market Data*, `arXiv:2607.01037v2`
 (`paper.tex`).
 
 ### 1. Overcounting of extendable $\mathrm{MIS}-1$ independent sets in Theorem 2 (`theo:prob_frozen`)

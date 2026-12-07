@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -32,7 +32,7 @@ pointwise spectral radius `0` and covariance radius `1`.
 
 ## Source correspondence
 
-`arXiv:2609.06275v1`, Section 2 (lines 191–213 of `Riccati_final.tex`):
+`arXiv:2609.06275v2`, Section 2 (lines 191–213 of `Riccati_final.tex`):
 - `\label{lem:word}` (lines 193–212): `wordChainVec`,
   `sum_mul_rankOneCov_conjTranspose_wordChainVec`, `spectralRadius_prod_rpow_le_covRadius`,
   `spectralRadius_list_prod_rpow_le_covRadius`, `spectralRadius_le_covRadius`,

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.15580v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, constrained least-squares misfit hierarchy,
 derivative-free Gauss–Newton regression theory, trust-region subproblems, and analytical
 dynamical-systems calibration testbed in Leticia Becher's PhD thesis on marine biogeochemical

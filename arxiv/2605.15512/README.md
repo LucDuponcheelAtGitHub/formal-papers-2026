@@ -1,21 +1,23 @@
-# Auto-Conditioned Frank-Wolfe Algorithms (`arXiv:2605.15512v1`)
+# Auto-Conditioned Frank-Wolfe Algorithms (`arXiv:2605.15512v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Auto-Conditioned Frank-Wolfe Algorithms* by Khanh-Hung Giang-Tran,
-Soroosh Shafiee, and Nam Ho-Nguyen (`arXiv:2605.15512v1`).
+Soroosh Shafiee, and Nam Ho-Nguyen (`arXiv:2605.15512v2`).
 
 ## Source & Attribution
 
 - **Title**: *Auto-Conditioned Frank-Wolfe Algorithms*
 - **Author(s)**: Khanh-Hung Giang-Tran, Soroosh Shafiee, Nam Ho-Nguyen
 - **Copyright**: Copyright © 2026 Khanh-Hung Giang-Tran, Soroosh Shafiee, Nam Ho-Nguyen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.15512 (`arXiv:2605.15512v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2605.15512 (`arXiv:2605.15512v2`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All theoretical sections of `unified.tex` (`arXiv:2605.15512v1`,
+All theoretical sections of `unified.tex` (`arXiv:2605.15512v2`,
 Sections 1–4, covering Algorithms 1–5, Assumptions 1–8, Conditions 1–2, Definitions 1–3,
 Lemmas 1–11, Theorems 1–4, and Corollaries 1–2, together with full-sequence specializations across
 all four subroutines) are formalized and proved under standard Lean axioms (`propext`,
@@ -25,7 +27,7 @@ of empirical benchmark experiments and plots and contains no mathematical theore
 
 ## Formalization Notes
 
-- **Corollary 1 (Section 3.1, `unified.tex:860-865`, `arXiv:2605.15512v1`):**
+- **Corollary 1 (Section 3.1, `unified.tex:860-865`, `arXiv:2605.15512v2`):**
   The literal statement of Corollary 1 assumes Assumptions 1–2 (dictionary representation and
   Lipschitz gradient) and Conditions 1–2 (damping schedule and subroutine admissibility),
   where Condition 2 (`unified.tex:309-318`) requires only that the good-iteration

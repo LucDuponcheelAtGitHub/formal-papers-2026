@@ -19,15 +19,15 @@ import Papers.arxiv_2611_11397.RigidityThm
 
 This module formalizes Sections 4.5--4.7 of Ruyong Feng's
 *Inverse problem in difference Galois theory*:
-- **§4.5** (`\label{sub_original_9_1}`): Omitting the arithmetic singularity condition or the poles
+- **§4.5**: Omitting the arithmetic singularity condition or the poles
   of $A^{-1}$: $a(x) = 1 - x^{-2}$, $y(x) = x/(x - 1)$, trivial PV group vs $T_A = \mathbb{G}_m$,
   $\mathcal{P}(A) = \{0, 1, -1\}$, and explicit degree identity $d + \sum_s k_s s = 0$ in
   $\rho(s) = \mathrm{diag}(s, 1)$.
-- **§4.6** (`\label{sub_original_9_2}`): Omitting semisimplicity of $A(\infty)$:
+- **§4.6**: Omitting semisimplicity of $A(\infty)$:
   $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, $Z = \begin{pmatrix} 1 & x \\ 0 & 1
   \end{pmatrix}$, trivial PV group vs $T_A \simeq \mathbb{G}_a$, and failure of rigidity on
   $v = (x, 1)^{\mathsf{T}}$.
-- **§4.7** (`\label{sub_original_9_3}`): Allowing a first-order term at infinity:
+- **§4.7**: Allowing a first-order term at infinity:
   $A(x) = \begin{pmatrix} 1 + x^{-1} + x^{-2} & -x^{-1} \\ x^{-2} & 1 - x^{-1} \end{pmatrix}$,
   $\det A = 1$, $\mathcal{P}(A) = \{0\}$, $A(\infty) = I$, $\sigma(v) = A v$ for $v = (x, 1)^T$,
   and the general two-coefficient resonance identity
@@ -151,7 +151,7 @@ private lemma self_pv_and_trivial_gal {C : Type*} [Field C] {n : ℕ}
   ext r
   exact (τ₁.toAlgEquiv.commutes r).trans (τ₂.toAlgEquiv.commutes r).symm
 
-/-! ### §4.5: Omitting Singularity Condition or Poles of $A^{-1}$ (`\label{sub_original_9_1}`) -/
+/-! ### §4.5: Omitting Singularity Condition or Poles of $A^{-1}$ -/
 
 /-- The $1 \times 1$ system $A(x) = (1 - x^{-2}) \in \mathrm{GL}_1(C(x))$ of §4.5. -/
 noncomputable def counterexA (C : Type*) [Field C] :
@@ -190,7 +190,7 @@ theorem counterex_shift_eq (C : Type*) [Field C] :
   field_simp [ratFunc_X_ne_zero C, ratFunc_X_sub_one_ne_zero C]
   ring
 
-/-- **§4.5** (`\label{sub_original_9_1}`): $(K, \sigma, Y)$ is a difference Picard--Vessiot ring
+/-- **§4.5**: $(K, \sigma, Y)$ is a difference Picard--Vessiot ring
 for $\sigma(Y) = A Y$ with trivial difference Galois group. -/
 theorem counterex_isPV_and_trivial_gal (C : Type*) [Field C] :
     (shiftHom C).IsDifferencePicardVessiotRingFor (shiftHom C)
@@ -198,7 +198,7 @@ theorem counterex_isPV_and_trivial_gal (C : Type*) [Field C] :
       Subsingleton (RingHom.DifferenceGal (shiftHom C) (shiftHom C)) :=
   self_pv_and_trivial_gal (counterexA C) (counterexY C) (counterex_shift_eq C)
 
-/-- **§4.5** (`\label{sub_original_9_1}`): `counterexA` has limit $1$ and zero $x^{-1}$-jet at
+/-- **§4.5**: `counterexA` has limit $1$ and zero $x^{-1}$-jet at
 $\infty$. -/
 theorem counterexA_hasZeroFirstJetAtInfty (C : Type*) [Field C] :
     HasZeroFirstJetAtInfty (counterexA C : Matrix (Fin 1) (Fin 1) (RatFunc C)) 1 := by
@@ -243,7 +243,7 @@ private lemma orderAt_counterexA_entry {C : Type*} [Field C] (s : C) :
     pow_ne_zero 2 (by simpa using ratFunc_X_ne_zero C)
   rw [hfac, orderAt_div s _ _ hnum hden, orderAt_mul, pow_two, orderAt_mul, two_nsmul]
 
-/-- **§4.5** (`\label{sub_original_9_1}`): $\mathcal{P}(a) = \{0, 1, -1\}$ (accounting for both
+/-- **§4.5**: $\mathcal{P}(a) = \{0, 1, -1\}$ (accounting for both
 $a$ and $a^{-1}$, whereas $a$ alone has a pole only at $0$). -/
 theorem counterexA_poleSet_iff (C : Type*) [Field C] (s : C) :
     s ∈ poleSet (counterexA C) ↔ s = 0 ∨ s = 1 ∨ s = -1 := by
@@ -316,7 +316,7 @@ theorem counterexA_poleSet_iff (C : Type*) [Field C] (s : C) :
         change ¬ ((0 : ℤ) : WithTop ℤ) ≤ ((-1 : ℤ) : WithTop ℤ)
         rw [WithTop.coe_le_coe]; omega
 
-/-- **§4.5** (`\label{sub_original_9_1}`): `counterexA` violates
+/-- **§4.5**: `counterexA` violates
 $1 \notin \mathrm{span}_{\mathbb{Q}} \mathcal{P}(A)$, while $a$ alone has a pole only at $0$. -/
 theorem counterexA_one_mem_span_poleSet_and_pole_of_a (C : Type*) [Field C] [CharZero C] :
     (1 : C) ∈ Submodule.span ℚ (poleSet (counterexA C) : Set C) ∧
@@ -338,7 +338,7 @@ theorem counterexA_one_mem_span_poleSet_and_pole_of_a (C : Type*) [Field C] [Cha
     simp only [h01, h0m1, ↓reduceIte, add_zero] at h0
     exact absurd h0 (by decide)
 
-/-- **§4.5** (`\label{sub_original_9_1}`): In characteristic zero, the coefficient group of
+/-- **§4.5**: In characteristic zero, the coefficient group of
 `counterexA` is all of $\mathbb{G}_m = \mathrm{GL}_1$. -/
 theorem counterexA_coeffGroup_eq_bot {C : Type u} [Field C] [CharZero C] :
     coeffGroupHopfIdeal (counterexA C) =
@@ -456,7 +456,7 @@ theorem counterexA_coeffGroup_eq_bot {C : Type u} [Field C] [CharZero C] :
     · rw [← GroupLike.val_mul, inv_mul_cancel, GroupLike.val_one]
   exact (hunit.pow m).mul_left_eq_zero.mp hx_eq
 
-/-- **§4.5** (`\label{sub_original_9_1}`): Explicit verification of the degree identity
+/-- **§4.5**: Explicit verification of the degree identity
 $d + \sum_s k_s s = 0$ for `counterexA` in $\rho(s) = \mathrm{diag}(s, 1)$ on
 $v = (x, x - 1)^{\mathsf{T}}$ with multiplier $x / (x - 1)$ ($d = 1$, $k_0 = 1$, $k_1 = -1$). -/
 theorem counterex_rho_degree_identity (C : Type*) [Field C] :
@@ -504,7 +504,7 @@ theorem counterex_rho_degree_identity (C : Type*) [Field C] :
       show (RatFunc.X : RatFunc C) = RatFunc.X - RatFunc.C 0 by simp, orderAt_X_sub]
     simp [hs0, hs1]
 
-/-! ### §4.6: Omitting Semisimplicity (`\label{sub_original_9_2}`) -/
+/-! ### §4.6: Omitting Semisimplicity -/
 
 /-- The unipotent matrix $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} \in \mathrm{GL}_2(C(x))$
 of §4.6. -/
@@ -526,7 +526,7 @@ theorem nonSemisimple_shift_eq (C : Type*) [Field C] :
   fin_cases i <;> fin_cases j <;>
     simp [nonSemisimpleZ, nonSemisimpleA, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
 
-/-- **§4.6** (`\label{sub_original_9_2}`): $(K, \sigma, Z)$ is a difference Picard--Vessiot ring
+/-- **§4.6**: $(K, \sigma, Z)$ is a difference Picard--Vessiot ring
 for $\sigma(Y) = A Y$ with trivial difference Galois group. -/
 theorem nonSemisimple_isPV_and_trivial_gal (C : Type*) [Field C] :
     (shiftHom C).IsDifferencePicardVessiotRingFor (shiftHom C)
@@ -644,7 +644,7 @@ noncomputable def uPlusHopfIdeal (C : Type u) [Field C] :
         rw [hid]
         exact I.sub_mem h00 hd1)
 
-/-- **§4.6** (`\label{sub_original_9_2}`): For `nonSemisimpleA`, the singularity set is empty,
+/-- **§4.6**: For `nonSemisimpleA`, the singularity set is empty,
 the limit at infinity is `nonSemisimpleA` itself (not semisimple), $T_A = \mathbb{G}_a$
 (`uPlusHopfIdeal C`), and `v = ![x, 1]` satisfies $\sigma(v) = A v$ without any constant
 generator. -/
@@ -916,7 +916,7 @@ theorem nonSemisimpleA_coeffGroup_and_counterexample {C : Type u} [Field C] [Cha
     rw [← hval] at hc_le
     exact absurd hc_le (not_le_of_gt (by decide))
 
-/-! ### §4.7: Allowing a First-Order Term at Infinity (`\label{sub_original_9_3}`) -/
+/-! ### §4.7: Allowing a First-Order Term at Infinity -/
 
 /-- The matrix $A(x) = \begin{pmatrix} 1 + x^{-1} + x^{-2} & -x^{-1} \\ x^{-2} & 1 - x^{-1}
 \end{pmatrix} \in \mathrm{GL}_2(C(x))$ of §4.7. -/
@@ -931,7 +931,7 @@ noncomputable def firstOrderA (C : Type*) [Field C] :
     by
       ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring⟩
 
-/-- **§4.7** (`\label{sub_original_9_3}`): `firstOrderA` has determinant $1$, finite poles only at
+/-- **§4.7**: `firstOrderA` has determinant $1$, finite poles only at
 $0$, limit $I$ at $\infty$ (which is semisimple), fails the zero-first-jet condition at $\infty$,
 satisfies $\sigma(v) = A v$ for $v = (x, 1)^{\mathsf{T}}$, and $K v$ has no nonzero constant
 generator. -/
@@ -1250,7 +1250,7 @@ private lemma ce_shiftEquiv_coeffs {C : Type*} [Field C] (p : Polynomial C)
   rw [hlt, zero_add, Polynomial.coeff_C_mul, hmid, mul_one, Polynomial.coeff_C_mul, htop,
     mul_comm (p.coeff d) (d : C), add_comm]
 
-/-- **§4.7** (`\label{sub_original_9_3}`): General two-coefficient resonance identity at $\infty$:
+/-- **§4.7**: General two-coefficient resonance identity at $\infty$:
 if $B = H + B_1 x^{-1} + O(x^{-2})$, $c = \gamma(1 - q x^{-1} + O(x^{-2}))$, and
 $\sigma(v) = c B v$ for a polynomial vector $v$ of degree $\le d$, then for $M = \gamma H$,
 $M v_d = v_d$ and $(d + q) v_d = (M - I) v_{d-1} + \gamma B_1 v_d$; moreover any projection

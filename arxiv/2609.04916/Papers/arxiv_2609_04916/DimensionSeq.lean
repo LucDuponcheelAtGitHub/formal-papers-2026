@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muskan Khaneja, Prasant Singh, "Minimum
-   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v1),
-   https://arxiv.org/abs/2609.04916v1. Public domain dedication under CC0 1.0
+   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v2),
+   https://arxiv.org/abs/2609.04916v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ public import Mathlib.Data.Finset.Max
 
 This module defines the combinatorial index set $I(\ell, m)$ of strictly increasing dimension
 sequences used in Sections 2–4 of Muskan Khaneja and Prasant Singh, *Minimum Schubert Codewords and
-Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v1`):
+Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v2`):
 
 1. `DimensionSeq ℓ m`: strictly increasing sequences $1 \le \alpha_1 < \dots < \alpha_\ell \le m$.
 2. Bruhat order (`≤`), dimension invariant `DimensionSeq.delta` ($\delta(\alpha)$), and the top
@@ -45,7 +45,11 @@ Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v1`):
 
 ## Formalization Notes
 
-None.
+- Section 2 (`main.tex`, lines 164–180): line 164 defines the terminal block endpoint $p_{u+1} =
+  \ell$, whereas lines 166 and 178 write $i = 1, \dots, u$ (omitting $p_{u+1} = \ell$). Following
+  line 164, Ghorpade–Singh [Def. 2.1], and the proof usage at `main.tex:449`, `IsBlockEndpoint`
+  includes both interior jumps ($\alpha_{i+1} - \alpha_i \ge 2$) and the terminal endpoint
+  $i + 1 = \ell$.
 -/
 
 public section

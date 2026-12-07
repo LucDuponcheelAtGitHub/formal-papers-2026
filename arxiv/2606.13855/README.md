@@ -1,20 +1,22 @@
 # From Phase Semantics to Base-extension Semantics (and back)
 
-Lean 4 formalization of Ekaterina Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)* (`arXiv:2606.13855v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2606_13855`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Ekaterina Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)* (`arXiv:2606.13855v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2606_13855`.
 
 ## Formalization Notes
 
-The notes below record discrepancies identified while formalizing Ekaterina Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)* (`arXiv:2606.13855v1`, `arxiv_main.tex`), together with compiling Lean counterexamples and the amended definitions used in the formalization.
+The notes below record discrepancies identified while formalizing Ekaterina Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)* (`arXiv:2606.13855v2`, `arxiv_main.tex`), together with compiling Lean counterexamples and the amended definitions used in the formalization.
 
 ### 1. Structural-Atom Preservation in Base Extensions
 
-#### Source Location (`arXiv:2606.13855v1`)
+#### Source Location (`arXiv:2606.13855v2`)
 
 - `arxiv_main.tex`, Section 2.3, Definition 2.11 (Extensions, lines 347–349):
   `C ⊇ B` is defined by `At_C = At_B`, `Rule_C ⊇ Rule_B`, and `♭_C = ♭_B`, without requiring that `C` preserve the set of structural atoms of `B`.
 - `arxiv_main.tex`, Section 2.3, Definition 2.14 (Support, clauses `(!)` and `(?)`, lines 423–425):
   both exponential clauses quantify over multisets `S` that are structural in the outer base `B`.
-- Affected statements in `arXiv:2606.13855v1`:
+- Affected statements in `arXiv:2606.13855v2`:
   - Appendix A, Lemma A.1 (Monotonicity, lines 933–935);
   - Appendix A, Lemma A.2 (`notbang`, lines 937–945);
   - Appendix A, Theorem A.10 (Soundness, lines 994–1028);
@@ -32,7 +34,7 @@ The notes below record discrepancies identified while formalizing Ekaterina Piot
 
 #### Compiling Counterexamples (`Papers/arxiv_2606_13855/ErrataCounterexamples.lean`)
 
-All counterexamples are formalized on genuine `Base` and `PhaseModel` carriers satisfying every standing assumption of `arXiv:2606.13855v1`:
+All counterexamples are formalized on genuine `Base` and `PhaseModel` carriers satisfying every standing assumption of `arXiv:2606.13855v2`:
 
 - `Papers.arxiv_2606_13855.raw_monotonicity_counterexample`: refutes Lemma A.1 (Monotonicity) under the literal extension and support definitions.
 - `Papers.arxiv_2606_13855.raw_notbang_counterexample`: refutes Lemma A.2 under the literal definitions.
@@ -51,7 +53,7 @@ Equivalently, extensions of a base `B` may add new atomic rules as long as they 
 
 ### 2. Context-Inclusion Side Condition on Atomic Rules
 
-#### Source Location (`arXiv:2606.13855v1`)
+#### Source Location (`arXiv:2606.13855v2`)
 
 - `arxiv_main.tex`, Section 2.3, line 271: defines a rule `{L_i; K_i ⊢ p_i}_{i=1..n} ∪ {L_{n+1} ⊢ p_{n+1}}` with the side condition `L_{n+1} ⊆ ⊎_{i=1}^n L_i`.
 - Contradicted in the manuscript itself by:
@@ -65,7 +67,7 @@ In `Papers/arxiv_2606_13855/BaseExtension.lean`, `Rule` omits the contradictory 
 
 ### 3. Exponential De Morgan Duality in Natural Deduction
 
-#### Source Location (`arXiv:2606.13855v1`)
+#### Source Location (`arXiv:2606.13855v2`)
 
 - `arxiv_main.tex`, Section 2.1 (lines 152–161): linear negation `φ^\bot` is a primitive connective in the formula grammar rather than a defined De Morgan involution.
 - `arxiv_main.tex`, Appendix A, Theorem A.10 (Soundness, lines 994–1028) and Definition A.11 (Simulation base, lines 1030–1091): the simulation base treats `(?β)^\bot` (`¬?β`) as a structural formula equipped with `Wk` and `Ctr` alongside `!β`.
@@ -79,16 +81,16 @@ In `Papers/arxiv_2606_13855/Soundness.lean`, `LLProvable` includes `perpQuestToB
 - **Title**: *From Phase Semantics to Base-extension Semantics (and back)*
 - **Author(s)**: Ekaterina Piotrovskaya
 - **Copyright**: `\Copyright{Ekaterina Piotrovskaya}`
-- **Source**: https://arxiv.org/abs/2606.13855 (`arXiv:2606.13855v1`); arXiv cs.LO (2026)
+- **Source**: https://arxiv.org/abs/2606.13855 (`arXiv:2606.13855v2`); arXiv cs.LO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-This formalization covers all compiled definitions, propositions, lemmas, theorems, corollaries, concrete examples, and technical remarks of Sections 2–3 and Appendices A–B of `arXiv:2606.13855v1` under standard Lean axioms (zero `sorry`s, zero additional axioms, zero imported megatheorems).
+This formalization covers all compiled definitions, propositions, lemmas, theorems, corollaries, concrete examples, and technical remarks of Sections 2–3 and Appendices A–B of `arXiv:2606.13855v2` under standard Lean axioms (zero `sorry`s, zero additional axioms, zero imported megatheorems).
 
-Three minor adjustments relative to the literal text of `arXiv:2606.13855v1` are documented and formally justified in `## Formalization Notes` and `ErrataCounterexamples.lean`: (1) `Base.IsExtension` requires base extensions to preserve the set of structural atoms (`∀ p, C.IsStructural p ↔ B.IsStructural p`); (2) `Rule` omits the side condition `L_{n+1} ⊆ ⊎_{i=1}^n L_i`, which is contradicted by `Ax`, Example 2.13, and `⊤I`/`0E` in the simulation base; and (3) `LLProvable` includes the primitive-negation exponential De Morgan rule `perpQuestToBangPerp : {(?φ)^\bot} ⊢ !(φ^\bot)`, matching Classical Linear Logic and the paper's simulation base.
+Three minor adjustments relative to the literal text of `arXiv:2606.13855v2` are documented and formally justified in `## Formalization Notes` and `ErrataCounterexamples.lean`: (1) `Base.IsExtension` requires base extensions to preserve the set of structural atoms (`∀ p, C.IsStructural p ↔ B.IsStructural p`); (2) `Rule` omits the side condition `L_{n+1} ⊆ ⊎_{i=1}^n L_i`, which is contradicted by `Ax`, Example 2.13, and `⊤I`/`0E` in the simulation base; and (3) `LLProvable` includes the primitive-negation exponential De Morgan rule `perpQuestToBangPerp : {(?φ)^\bot} ⊢ !(φ^\bot)`, matching Classical Linear Logic and the paper's simulation base.
 
 Classical phase spaces (`PhaseSpace`) are also connected directly to `LinearLogic.setLolli` and `LinearLogic.IntuitionisticPhaseSpace` from `PaperLib.Logic.LinearLogic.PhaseSpace` via `PhaseSpace.orth_eq_setLolli` and `PhaseSpace.toIntuitionisticPhaseSpace`.
 

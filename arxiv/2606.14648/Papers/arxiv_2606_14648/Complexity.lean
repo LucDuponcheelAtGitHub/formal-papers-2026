@@ -24,21 +24,21 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Complexity and Greedy Optimality of Directional Coverage Design (`arXiv:2606.14648v1`)
 
-Lean 4 formalization of Section 4.3 and Appendices C.6, C.7, and C.9 of Pedro Chumpitaz-Flores, My
+Lean 4 formalization of Section 4.3 and Appendices D.6, D.7, and D.9 of Pedro Chumpitaz-Flores, My
 Duong, Juan S. Borrero, and Kaixun Hua, *Which Directions Matter? Sparse Design for Affine Robust
 Optimization* (`arXiv:2606.14648v1`, <https://arxiv.org/abs/2606.14648v1>).
 
-The $\mathrm{NP}$-hardness reduction (`binaryDirCoverageDecisionLanguage_isNPHard`), the
-polynomial-time greedy scheme (`binaryGreedyCoverageSet`,
+The $\mathrm{NP}$-hardness reduction (`binaryDirCoverageDecisionLanguage_isNPHard`, Theorem 4.3),
+the polynomial-time greedy scheme (`binaryGreedyCoverageSet`,
 `computableInPolyTime_binaryGreedyCoverageSet`), its $(1 - e^{-1})$ guarantee
-(`isApprox_binaryGreedyCoverageSet`), and the non-vacuity witness
+(`isApprox_binaryGreedyCoverageSet`, Theorem 4.5), and the non-vacuity witness
 (`triangleBinaryDirCoverage_witness`) are proved under standard Lean axioms; the Feige
 inapproximability threshold theorems (`binaryDirCoverage_pEqNP_of_polyTime_approx`,
 `binaryDirCoverage_hardness_of_approx`, and the hardness half of
-`greedy_approximation_optimal_corollary`) additionally depend on the allowlisted `PaperLib`
-pillar megatheorem `PaperLib.Computability.Complexity.MaxKCover.feige_maxKCover_inapproximability`
-(with `SimpleGraph.schaeferSedgwickStefankovic_inNP` also imported transitively via
-`PaperLib.Computability.Complexity.MaxKCover.NPCompleteness`).
+`greedy_approximation_optimal_corollary`, corresponding to Theorem 4.4 and Corollary 4.6)
+additionally depend on the single external `PaperLib` theorem axiom
+`PaperLib.Computability.dinurSteurer_threeSAT_to_setCover` (via
+`PaperLib.Computability.Complexity.MaxKCover.feige_maxKCover_inapproximability`).
 
 ## Main declarations
 
@@ -64,15 +64,15 @@ pillar megatheorem `PaperLib.Computability.Complexity.MaxKCover.feige_maxKCover_
 
 ## Source correspondence
 
-`arXiv:2606.14648v1`: Section 4.1 (`content/1_Method.tex`, `\eqref{eq:F}`, `\eqref{eq:cov-design}`),
-Section 4.3, and Appendices C.6, C.7, C.9 (`content/0_appendix_theo_1.tex`).
+`arXiv:2606.14648v1`: Section 4.1 (`content/1_Method.tex`, Equations (9)–(10)), Section 4.3
+(Theorems 4.3–4.5, Corollary 4.6), and Appendices D.6, D.7, D.9 (`content/0_appendix_theo_1.tex`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 open Computability (ComputableInPolyTime encodeProdList unaryUnit encodeBool)
@@ -195,17 +195,17 @@ def maxKCoverToBinaryDirCoverage (I : MaxKCoverInstance) :
   budget := I.k
 
 @[simp] lemma maxKCoverToBinaryDirCoverage_p (I : MaxKCoverInstance) :
-    (maxKCoverToBinaryDirCoverage I).p = I.n := rfl
+    (maxKCoverToBinaryDirCoverage I).p = I.n := by rfl
 @[simp] lemma maxKCoverToBinaryDirCoverage_N (I : MaxKCoverInstance) :
-    (maxKCoverToBinaryDirCoverage I).N = I.m := rfl
+    (maxKCoverToBinaryDirCoverage I).N = I.m := by rfl
 @[simp] lemma maxKCoverToBinaryDirCoverage_m (I : MaxKCoverInstance) :
-    (maxKCoverToBinaryDirCoverage I).m = I.n := rfl
+    (maxKCoverToBinaryDirCoverage I).m = I.n := by rfl
 @[simp] lemma maxKCoverToBinaryDirCoverage_budget (I : MaxKCoverInstance) :
-    (maxKCoverToBinaryDirCoverage I).budget = I.k := rfl
+    (maxKCoverToBinaryDirCoverage I).budget = I.k := by rfl
 
 lemma isFeasibleSubset_maxKCoverToBinaryDirCoverage_iff (I : MaxKCoverInstance)
     (J : Finset ℕ) :
-    (maxKCoverToBinaryDirCoverage I).IsFeasibleSubset J ↔ I.IsFeasible J := Iff.rfl
+    (maxKCoverToBinaryDirCoverage I).IsFeasibleSubset J ↔ I.IsFeasible J := by rfl
 
 private lemma overlapCount_maxKCoverToBinaryDirCoverage (I : MaxKCoverInstance)
     (i : Fin (maxKCoverToBinaryDirCoverage I).N) (r : Fin (maxKCoverToBinaryDirCoverage I).m) :
@@ -879,7 +879,7 @@ def binaryGreedyCoverageSet (inst : BinaryDirCoverageInstance) : Finset ℕ :=
 
 lemma binaryGreedyCoverageSet_def (inst : BinaryDirCoverageInstance) :
     binaryGreedyCoverageSet inst =
-      greedyMaxKCover (binaryDirCoverageToMaxKCover inst) := rfl
+      greedyMaxKCover (binaryDirCoverageToMaxKCover inst) := by rfl
 
 /-- `binaryGreedyCoverageSet` runs in deterministic polynomial time. -/
 theorem computableInPolyTime_binaryGreedyCoverageSet :

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2608_18048.KikuchiMatrices
-public import Papers.arxiv_2608_18048.ReadKChernoff
+import Papers.arxiv_2608_18048.ReadKChernoff
 import Mathlib.Probability.Independence.Integration
 
 /-!
@@ -19,35 +19,36 @@ import Mathlib.Probability.Independence.Integration
 
 This module proves the Rademacher closed-walk expected-trace bounds and Markov operator-norm
 inequalities used to establish all three spectral-certificate existence results of
-`arXiv:2608.18048` under standard Lean axioms:
+`arXiv:2608.18048v1` under standard Lean axioms:
 
 1. **Rademacher product expectation** (`integral_prod_rademacher_eq_ite`): for mutually
    independent Rademacher variables `b : E → Ω → ℝ`, the expectation of `∏ i, b (f i)` is `1` if
    every fiber cardinality is even and `0` otherwise.
-2. **Single-clause ($2$-XOR) closed-walk trace bound** (`expected_trace_bound_single`): bounds
+2. **Single-clause ($2$-XOR) closed-walk trace bound** (`expected_trace_bound_single`,
+   `expected_trace_bound_single_half`): bounds
    $\mathbb{E}[\mathrm{tr}(W^\ell)] \le |V| \cdot (2 C)^\ell$ for matrices whose entries are
-   weighted sums of single Rademacher signs (used in Lemma 4.10).
+   weighted sums of single Rademacher signs (used in Lemma 4.12).
 3. **Pair-clause (Kikuchi) 3-class closed-walk trace bound** (`expected_trace_bound_pair`):
    classifies each step into 0, 1, or 2 fresh clauses, proves $m_2 \le m_0$ for every closed walk
    with even clause multiplicities, and bounds
    $\mathbb{E}[\mathrm{tr}(W^\ell)] \le |V| \cdot (3 C)^\ell$ (used unconditionally in both
-   Lemma 4.7 and Fact A.1).
+   Lemma 4.8 and Fact A.1).
 4. **Markov operator-norm tail bound** (`measureReal_norm_ge_le_of_expected_trace`): combines
    `norm_pow_two_mul_le_trace_pow` with Markov's inequality.
 
 ## Main declarations
 
 - `integral_prod_rademacher_eq_ite`.
-- `singleStepMatrix`, `expected_trace_bound_single`.
+- `singleStepMatrix`, `expected_trace_bound_single_half`, `expected_trace_bound_single`.
 - `pairStepMatrix`, `expected_trace_bound_pair`.
 - `measureReal_norm_ge_le_of_expected_trace`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
-  - Section 4.3, proof of Lemma 4.7 (`\label{lem:crossspecnorm}`, lines 657–670).
-  - Section 4.3, proof of Lemma 4.10 (`\label{lem:inducedspecnorm}`, lines 675–685).
-  - Appendix A, Fact A.1 (`\label{fact:randomspecnorm}`, lines 699–701, `[AOW15, Lemma A.5]`).
+- `main.tex` (`arXiv:2608.18048v1`):
+  - Section 4.3, proof of Lemma 4.8 (lines 657–670).
+  - Section 4.3, proof of Lemma 4.12 (lines 675–685).
+  - Appendix A, Fact A.1 (lines 699–701, `[AOW15, Lemma A.5]`).
 -/
 
 public section
@@ -221,6 +222,20 @@ private lemma walkVertex_succ {V A : Type*} (next : V → A → V) (u₀ : V) {�
       next (walkVertex next u₀ a j.castSucc) (a j)
     rw [walkVertex_castSucc]
 
+private lemma walkVertex_eq_of_lt {V A : Type*} (next : V → A → V) (u₀ : V) {ℓ : ℕ}
+    (f₁ f₂ : Fin ℓ → A) : ∀ (m : ℕ) (hm : m ≤ ℓ),
+    (∀ r : Fin ℓ, r.1 < m → f₁ r = f₂ r) →
+    walkVertex next u₀ f₁ ⟨m, by omega⟩ = walkVertex next u₀ f₂ ⟨m, by omega⟩
+  | 0, _, _ => by simp [walkVertex_zero]
+  | m + 1, hm, hagree => by
+    have h1 := walkVertex_succ next u₀ f₁ ⟨m, by omega⟩
+    have h2 := walkVertex_succ next u₀ f₂ ⟨m, by omega⟩
+    change walkVertex next u₀ f₁ (⟨m, by omega⟩ : Fin ℓ).succ =
+      walkVertex next u₀ f₂ (⟨m, by omega⟩ : Fin ℓ).succ
+    rw [h1, h2, hagree ⟨m, by omega⟩ (Nat.lt_succ_self m)]
+    congr 1
+    exact walkVertex_eq_of_lt next u₀ f₁ f₂ m (by omega) fun r hr ↦ hagree r (Nat.lt_succ_of_lt hr)
+
 private lemma matrix_pow_apply_eq_sum_walks {V A : Type*} [Fintype V] [DecidableEq V] [Fintype A]
     (next : V → A → V) (f : V → A → ℝ) :
     ∀ (ℓ : ℕ) (u₀ v : V),
@@ -322,12 +337,12 @@ lemma singleStepMatrix_apply {Ω V E A : Type*} [Fintype A] [DecidableEq V]
       ∑ a : A with next u a = v, w u a * b (clause u a) ω := by
   unfold singleStepMatrix; rfl
 
-/-- Single-clause ($2$-XOR) Rademacher closed-walk expected-trace bound:
+/-- Sharper single-clause ($2$-XOR) Rademacher closed-walk expected-trace bound:
 $\mathbb{E}[\mathrm{tr}(W^\ell)] \le |V| \cdot (2 C)^\ell$ whenever every vertex has total step
 weight $\le B_{\mathrm{fresh}}$, every reused clause has total step weight $\le B_{\mathrm{reuse}}$,
-$B_{\mathrm{fresh}} \cdot (\ell B_{\mathrm{reuse}}) \le C^2$, and
-$\ell B_{\mathrm{reuse}} \le C$. -/
-theorem expected_trace_bound_single {Ω V E A : Type*} [MeasurableSpace Ω] [Fintype V]
+$B_{\mathrm{fresh}} \cdot ((\ell / 2) B_{\mathrm{reuse}}) \le C^2$, and
+$(\ell / 2) B_{\mathrm{reuse}} \le C$. -/
+theorem expected_trace_bound_single_half {Ω V E A : Type*} [MeasurableSpace Ω] [Fintype V]
     [DecidableEq V] [Finite E] [DecidableEq E] [Fintype A] {P : Measure Ω}
     {b : E → Ω → ℝ} (hIndep : iIndepFun b P)
     (hLaw : ∀ e : E, HasLaw (b e) rademacherMeasure P)
@@ -337,8 +352,8 @@ theorem expected_trace_bound_single {Ω V E A : Type*} [MeasurableSpace Ω] [Fin
     (hfresh : ∀ u : V, (∑ a : A, w u a) ≤ B_fresh)
     (hreuse : ∀ (u : V) (e₀ : E), (∑ a : A with clause u a = e₀, w u a) ≤ B_reuse)
     {ℓ : ℕ}
-    (hpair : B_fresh * ((ℓ : ℝ) * B_reuse) ≤ C ^ 2)
-    (hsingle : (ℓ : ℝ) * B_reuse ≤ C) :
+    (hpair : B_fresh * (((ℓ : ℝ) / 2) * B_reuse) ≤ C ^ 2)
+    (hsingle : ((ℓ : ℝ) / 2) * B_reuse ≤ C) :
     ∫ ω, Matrix.trace (singleStepMatrix next w clause b ω ^ ℓ) ∂P ≤
       (Fintype.card V : ℝ) * (2 * C) ^ ℓ := by
   classical
@@ -398,136 +413,148 @@ theorem expected_trace_bound_single {Ω V E A : Type*} [MeasurableSpace Ω] [Fin
         ≤ ∑ _u₀ : V, (2 * C) ^ ℓ := Finset.sum_le_sum fun u₀ _ ↦ hper_u u₀
       _ = (Fintype.card V : ℝ) * (2 * C) ^ ℓ := by simp [Finset.sum_const, nsmul_eq_mul]
   intro u₀
-  let prevSet : (Fin ℓ → A) → Fin ℓ → Finset E := fun a j ↦
-    (Finset.univ.filter (· < j)).image fun i ↦ clause (walkVertex next u₀ a i.castSucc) (a i)
-  let prof : (Fin ℓ → A) → (Fin ℓ → Bool) := fun a j ↦
-    decide (clause (walkVertex next u₀ a j.castSucc) (a j) ∈ prevSet a j)
-  -- For any even-multiplicity walk `a`, `#(fresh) ≤ #(reused)` (i.e., `m_false ≤ m_true`).
-  have hprof_count : ∀ a : Fin ℓ → A,
-      (∀ e : E, Even (Finset.univ.filter fun j : Fin ℓ ↦
-          clause (walkVertex next u₀ a j.castSucc) (a j) = e).card) →
-      (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = false).card ≤
-        (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = true).card := fun a heven ↦ by
-    let cl : Fin ℓ → E := fun j ↦ clause (walkVertex next u₀ a j.castSucc) (a j)
-    let U : Finset E := Finset.univ.image cl
-    have hfresh_eq : (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = false).card = U.card := by
-      -- Map each `e ∈ U` to its minimum index `j : Fin ℓ` with `cl j = e`.
-      have hbij : ∀ e ∈ U, ∃ j : Fin ℓ, cl j = e ∧
-          ∀ i : Fin ℓ, i < j → cl i ≠ e := fun e he ↦ by
-        let s := Finset.univ.filter fun j : Fin ℓ ↦ cl j = e
-        have hs : s.Nonempty := by
+  by_cases hA_ne : Nonempty A
+  · obtain ⟨a_def⟩ := hA_ne
+    let prevSet : (Fin ℓ → A) → Fin ℓ → Finset E := fun a j ↦
+      (Finset.univ.filter (· < j)).image fun i ↦ clause (walkVertex next u₀ a i.castSucc) (a i)
+    let prof : (Fin ℓ → A) → (Fin ℓ → Bool) := fun a j ↦
+      decide (clause (walkVertex next u₀ a j.castSucc) (a j) ∈ prevSet a j)
+    -- For any even-multiplicity walk `a`, `#(fresh) ≤ #(reused)` (i.e., `m_false ≤ m_true`).
+    have hprof_count : ∀ a : Fin ℓ → A,
+        (∀ e : E, Even (Finset.univ.filter fun j : Fin ℓ ↦
+            clause (walkVertex next u₀ a j.castSucc) (a j) = e).card) →
+        (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = false).card ≤
+          (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = true).card := fun a heven ↦ by
+      let cl : Fin ℓ → E := fun j ↦ clause (walkVertex next u₀ a j.castSucc) (a j)
+      let U : Finset E := Finset.univ.image cl
+      have hfresh_eq : (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = false).card = U.card := by
+        have hbij : ∀ e ∈ U, ∃ j : Fin ℓ, cl j = e ∧
+            ∀ i : Fin ℓ, i < j → cl i ≠ e := fun e he ↦ by
+          let s := Finset.univ.filter fun j : Fin ℓ ↦ cl j = e
+          have hs : s.Nonempty := by
+            obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp he
+            exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, rfl⟩⟩
+          refine ⟨s.min' hs, (Finset.mem_filter.mp (Finset.min'_mem s hs)).2, fun i hi hci ↦ ?_⟩
+          exact not_le.mpr hi (Finset.min'_le s i (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hci⟩))
+        refine Finset.card_bij (fun j _ ↦ cl j) ?_ ?_ ?_
+        · intro j _; exact Finset.mem_image_of_mem cl (Finset.mem_univ j)
+        · intro j₁ hj₁ j₂ hj₂ heq
+          have h1 : cl j₁ ∉ prevSet a j₁ := by
+            simpa [prof, prevSet, cl] using (Finset.mem_filter.mp hj₁).2
+          have h2 : cl j₂ ∉ prevSet a j₂ := by
+            simpa [prof, prevSet, cl] using (Finset.mem_filter.mp hj₂).2
+          by_contra hne
+          rcases lt_or_gt_of_ne hne with hlt | hgt
+          · exact h2 (Finset.mem_image.mpr ⟨j₁, Finset.mem_filter.mpr ⟨Finset.mem_univ j₁, hlt⟩,
+              heq⟩)
+          · exact h1 (Finset.mem_image.mpr ⟨j₂, Finset.mem_filter.mpr ⟨Finset.mem_univ j₂, hgt⟩,
+              heq.symm⟩)
+        · intro e he
+          obtain ⟨j, hcj, hmin⟩ := hbij e he
+          refine ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, ?_⟩, hcj⟩
+          simp only [prof, decide_eq_false_iff_not, prevSet, Finset.mem_image, Finset.mem_filter,
+            Finset.mem_univ, true_and, not_exists, not_and]
+          intro i hi
+          change cl i ≠ cl j
+          rw [hcj]; exact hmin i hi
+      have h2U : 2 * U.card ≤ ℓ := by
+        have hsum_fib : (∑ e ∈ U, (Finset.univ.filter fun j : Fin ℓ ↦ cl j = e).card) = ℓ := by
+          simpa [U, Fintype.card_fin] using
+            (Finset.card_eq_sum_card_fiberwise (f := cl)
+              (s := (Finset.univ : Finset (Fin ℓ))) (t := U)
+              (fun j _ ↦ Finset.mem_image_of_mem cl (Finset.mem_univ j))).symm
+        have hge2 : ∀ e ∈ U, 2 ≤ (Finset.univ.filter fun j : Fin ℓ ↦ cl j = e).card :=
+            fun e he ↦ by
           obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp he
-          exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, rfl⟩⟩
-        refine ⟨s.min' hs, (Finset.mem_filter.mp (Finset.min'_mem s hs)).2, fun i hi hci ↦ ?_⟩
-        exact not_le.mpr hi (Finset.min'_le s i (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hci⟩))
-      refine Finset.card_bij (fun j _ ↦ cl j) ?_ ?_ ?_
-      · intro j _; exact Finset.mem_image_of_mem cl (Finset.mem_univ j)
-      · intro j₁ hj₁ j₂ hj₂ heq
-        have h1 : cl j₁ ∉ prevSet a j₁ := by
-          simpa [prof, prevSet, cl] using (Finset.mem_filter.mp hj₁).2
-        have h2 : cl j₂ ∉ prevSet a j₂ := by
-          simpa [prof, prevSet, cl] using (Finset.mem_filter.mp hj₂).2
-        by_contra hne
-        rcases lt_or_gt_of_ne hne with hlt | hgt
-        · exact h2 (Finset.mem_image.mpr ⟨j₁, Finset.mem_filter.mpr ⟨Finset.mem_univ j₁, hlt⟩, heq⟩)
-        · exact h1 (Finset.mem_image.mpr ⟨j₂, Finset.mem_filter.mpr ⟨Finset.mem_univ j₂, hgt⟩,
-          heq.symm⟩)
-      · intro e he
-        obtain ⟨j, hcj, hmin⟩ := hbij e he
-        refine ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, ?_⟩, hcj⟩
-        simp only [prof, decide_eq_false_iff_not, prevSet, Finset.mem_image, Finset.mem_filter,
-          Finset.mem_univ, true_and, not_exists, not_and]
-        intro i hi
-        change cl i ≠ cl j
-        rw [hcj]; exact hmin i hi
-    have h2U : 2 * U.card ≤ ℓ := by
-      have hsum_fib : (∑ e ∈ U, (Finset.univ.filter fun j : Fin ℓ ↦ cl j = e).card) = ℓ := by
-        simpa [U, Fintype.card_fin] using
-          (Finset.card_eq_sum_card_fiberwise (f := cl)
-            (s := (Finset.univ : Finset (Fin ℓ))) (t := U)
-            (fun j _ ↦ Finset.mem_image_of_mem cl (Finset.mem_univ j))).symm
-      have hge2 : ∀ e ∈ U, 2 ≤ (Finset.univ.filter fun j : Fin ℓ ↦ cl j = e).card := fun e he ↦ by
-        obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp he
-        have hpos : 0 < (Finset.univ.filter fun i : Fin ℓ ↦ cl i = cl j).card :=
-          Finset.card_pos.mpr ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, rfl⟩⟩
-        obtain ⟨m, hm⟩ := heven (cl j)
-        dsimp only [cl] at hm hpos ⊢
-        omega
-      calc 2 * U.card = ∑ _e ∈ U, 2 := by simp [Finset.sum_const, mul_comm]
-        _ ≤ ∑ e ∈ U, (Finset.univ.filter fun j : Fin ℓ ↦ cl j = e).card :=
-            Finset.sum_le_sum hge2
-        _ = ℓ := hsum_fib
-    have hsum_tf : (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = false).card +
-        (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = true).card = ℓ := by
-      have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin ℓ)))
-        (p := fun j : Fin ℓ ↦ prof a j = false)
-      simpa [Bool.not_eq_false] using h
-    omega
-  -- Partition walks by their profile `τ : Fin ℓ → Bool` (only `m_false ≤ m_true` survive).
-  let goodProfs : Finset (Fin ℓ → Bool) := Finset.univ.filter fun τ ↦
-    (Finset.univ.filter fun j : Fin ℓ ↦ τ j = false).card ≤
-      (Finset.univ.filter fun j : Fin ℓ ↦ τ j = true).card
-  -- Suffix weight bound by backward induction on `k` (number of steps remaining from `m` to `ℓ`).
-  have hprefix_bound : ∀ (τ : Fin ℓ → Bool) (k : ℕ) (hk : k ≤ ℓ)
-      (a₀ : Fin (ℓ - k) → A),
-      let wStep : Bool → ℝ := fun b ↦ if b then (ℓ : ℝ) * B_reuse else B_fresh
-      (∑ a₁ : Fin k → A with
-          ∀ i : Fin k,
+          have hpos : 0 < (Finset.univ.filter fun i : Fin ℓ ↦ cl i = cl j).card :=
+            Finset.card_pos.mpr ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, rfl⟩⟩
+          obtain ⟨m, hm⟩ := heven (cl j)
+          dsimp only [cl] at hm hpos ⊢
+          omega
+        calc 2 * U.card = ∑ _e ∈ U, 2 := by simp [Finset.sum_const, mul_comm]
+          _ ≤ ∑ e ∈ U, (Finset.univ.filter fun j : Fin ℓ ↦ cl j = e).card :=
+              Finset.sum_le_sum hge2
+          _ = ℓ := hsum_fib
+      have hsum_tf : (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = false).card +
+          (Finset.univ.filter fun j : Fin ℓ ↦ prof a j = true).card = ℓ := by
+        have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin ℓ)))
+          (p := fun j : Fin ℓ ↦ prof a j = false)
+        simpa [Bool.not_eq_false] using h
+      omega
+    -- Partition walks by their profile `τ : Fin ℓ → Bool` (only `m_false ≤ m_true` survive).
+    let goodProfs : Finset (Fin ℓ → Bool) := Finset.univ.filter fun τ ↦
+      (Finset.univ.filter fun j : Fin ℓ ↦ τ j = false).card ≤
+        (Finset.univ.filter fun j : Fin ℓ ↦ τ j = true).card
+    have hprof_eq_prefix : ∀ (f₁ f₂ : Fin ℓ → A) (m : ℕ) (hm : m < ℓ),
+        (∀ r : Fin ℓ, r.1 ≤ m → f₁ r = f₂ r) → prof f₁ ⟨m, hm⟩ = prof f₂ ⟨m, hm⟩ := by
+      intro f₁ f₂ m hm hagree
+      have hwalk_m : walkVertex next u₀ f₁ (⟨m, hm⟩ : Fin ℓ).castSucc =
+          walkVertex next u₀ f₂ (⟨m, hm⟩ : Fin ℓ).castSucc :=
+        walkVertex_eq_of_lt next u₀ f₁ f₂ m (by omega) fun r hr ↦ hagree r (by omega)
+      have hprev_m : prevSet f₁ ⟨m, hm⟩ = prevSet f₂ ⟨m, hm⟩ := by
+        refine Finset.image_congr fun i hi ↦ ?_
+        have hlt : i.1 < m := (Finset.mem_filter.mp hi).2
+        rw [hagree i (by omega), show i.castSucc = ⟨i.1, by omega⟩ from rfl,
+          walkVertex_eq_of_lt next u₀ f₁ f₂ i.1 (by omega) fun r hr ↦ hagree r (by omega)]
+      simp only [prof, hwalk_m, hagree ⟨m, hm⟩ le_rfl, hprev_m]
+    -- Suffix weight bound by backward induction on `k` with `S_prev.card ≤ ℓ / 2` via `ha₀`.
+    have hprefix_bound : ∀ (τ : Fin ℓ → Bool),
+        (Finset.univ.filter fun j : Fin ℓ ↦ τ j = false).card ≤ ℓ / 2 →
+        ∀ (k : ℕ) (hk : k ≤ ℓ) (a₀ : Fin (ℓ - k) → A),
+        (∀ i : Fin (ℓ - k),
+          prof (fun r ↦ if hr : r.1 < ℓ - k then a₀ ⟨r.1, hr⟩ else a_def) ⟨i.1, by omega⟩ =
+            τ ⟨i.1, by omega⟩) →
+        let wStep : Bool → ℝ := fun b ↦ if b then ((ℓ : ℝ) / 2) * B_reuse else B_fresh
+        (∑ a₁ : Fin k → A with ∀ i : Fin k,
+            prof (fun r ↦ if hr : r.1 < ℓ - k then a₀ ⟨r.1, hr⟩ else a₁ ⟨r.1 - (ℓ - k), by omega⟩)
+              ⟨ℓ - k + i.1, by omega⟩ = τ ⟨ℓ - k + i.1, by omega⟩,
+          ∏ i : Fin k,
             let j : Fin ℓ := ⟨ℓ - k + i.1, by omega⟩
             let full : Fin ℓ → A := fun r ↦
               if hr : r.1 < ℓ - k then a₀ ⟨r.1, hr⟩ else a₁ ⟨r.1 - (ℓ - k), by omega⟩
-            prof full j = τ j,
-        ∏ i : Fin k,
-          let j : Fin ℓ := ⟨ℓ - k + i.1, by omega⟩
-          let full : Fin ℓ → A := fun r ↦
-            if hr : r.1 < ℓ - k then a₀ ⟨r.1, hr⟩ else a₁ ⟨r.1 - (ℓ - k), by omega⟩
-          w (walkVertex next u₀ full j.castSucc) (full j)) ≤
-      ∏ i : Fin k, wStep (τ ⟨ℓ - k + i.1, by omega⟩) := by
-    intro τ k
-    induction k with
-    | zero =>
-      intro _ _
-      simp
-    | succ k ih =>
-      intro hk a₀
-      dsimp only
-      let j₀ : Fin ℓ := ⟨ℓ - (k + 1), by omega⟩
-      -- Use equivalence `(Fin (k + 1) → A) ≃ A × (Fin k → A)` via `Fin.cons`!
-      let econs : (Fin (k + 1) → A) ≃ A × (Fin k → A) :=
-        { toFun := fun a₁ ↦ (a₁ 0, fun i ↦ a₁ i.succ)
-          invFun := fun p ↦ Fin.cons (α := fun _ ↦ A) p.1 p.2
-          left_inv := fun a₁ ↦ by ext i; cases i using Fin.cases <;> simp
-          right_inv := fun p ↦ by ext <;> simp }
-      -- Simplify by noting `walkVertex` and `prevSet` at step `j₀` depend ONLY on `a₀`!
-      have hwalk_eq : ∀ (f₁ f₂ : Fin ℓ → A) (m : ℕ) (hm : m ≤ ℓ),
-          (∀ r : Fin ℓ, r.1 < m → f₁ r = f₂ r) →
-          walkVertex next u₀ f₁ ⟨m, by omega⟩ = walkVertex next u₀ f₂ ⟨m, by omega⟩ := by
-        intro f₁ f₂ m
-        induction m with
-        | zero => intro _ _; simp [walkVertex_zero]
-        | succ m ihm =>
-          intro hm hagree
-          have h1 := walkVertex_succ next u₀ f₁ ⟨m, by omega⟩
-          have h2 := walkVertex_succ next u₀ f₂ ⟨m, by omega⟩
-          change walkVertex next u₀ f₁ (⟨m, by omega⟩ : Fin ℓ).succ =
-            walkVertex next u₀ f₂ (⟨m, by omega⟩ : Fin ℓ).succ
-          rw [h1, h2, hagree ⟨m, by omega⟩ (Nat.lt_succ_self m)]
-          congr 1
-          exact ihm (by omega) fun r hr ↦ hagree r (Nat.lt_succ_of_lt hr)
-      -- Handle `A` empty directly (`Fin (k+1) → A` empty ⇒ sum is 0)!
-      by_cases hA_ne : Nonempty A
-      · obtain ⟨a_def⟩ := hA_ne
+            w (walkVertex next u₀ full j.castSucc) (full j)) ≤
+        ∏ i : Fin k, wStep (τ ⟨ℓ - k + i.1, by omega⟩) := by
+      intro τ hτ_half k
+      induction k with
+      | zero => intro _ _ _; simp
+      | succ k ih =>
+        intro hk a₀ ha₀
+        dsimp only
+        let j₀ : Fin ℓ := ⟨ℓ - (k + 1), by omega⟩
+        let econs : (Fin (k + 1) → A) ≃ A × (Fin k → A) :=
+          { toFun := fun a₁ ↦ (a₁ 0, fun i ↦ a₁ i.succ)
+            invFun := fun p ↦ Fin.cons (α := fun _ ↦ A) p.1 p.2
+            left_inv := fun a₁ ↦ by ext i; cases i using Fin.cases <;> simp
+            right_inv := fun p ↦ by ext <;> simp }
         let full0 : Fin ℓ → A := fun r ↦
           if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩ else a_def
         let u_j : V := walkVertex next u₀ full0 j₀.castSucc
         let S_prev : Finset E := prevSet full0 j₀
-        have hS_card : S_prev.card ≤ ℓ := by
-          calc S_prev.card ≤ (Finset.univ.filter (· < j₀)).card := Finset.card_image_le
-            _ ≤ (Finset.univ : Finset (Fin ℓ)).card := Finset.card_le_univ _
-            _ = ℓ := Fintype.card_fin ℓ
+        have hS_card : S_prev.card ≤ ℓ / 2 := by
+          let cl0 : Fin ℓ → E := fun i ↦ clause (walkVertex next u₀ full0 i.castSucc) (full0 i)
+          have hsub : S_prev ⊆ (Finset.univ.filter fun j : Fin ℓ ↦ τ j = false).image cl0 := by
+            intro e he; obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp he
+            let s := (Finset.univ.filter (· < j₀)).filter fun q ↦ cl0 q = cl0 i
+            have hs : s.Nonempty := ⟨i, Finset.mem_filter.mpr ⟨hi, rfl⟩⟩
+            let i₀ := s.min' hs
+            have hi₀ := Finset.min'_mem s hs
+            have hlt_j0 : i₀ < j₀ := (Finset.mem_filter.mp (Finset.mem_filter.mp hi₀).1).2
+            have hcl_eq : cl0 i₀ = cl0 i := (Finset.mem_filter.mp hi₀).2
+            have hnot_prev : cl0 i₀ ∉ prevSet full0 i₀ := by
+              intro hmem; obtain ⟨r, hr_lt, hr_cl⟩ := Finset.mem_image.mp hmem
+              have hr_lt' : r < i₀ := (Finset.mem_filter.mp hr_lt).2
+              exact not_le.mpr hr_lt' (Finset.min'_le s r (Finset.mem_filter.mpr
+                ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ r, hr_lt'.trans hlt_j0⟩,
+                  hr_cl.trans hcl_eq⟩))
+            have hprof_false : prof full0 i₀ = false := by
+              simpa [prof, cl0, decide_eq_false_iff_not] using hnot_prev
+            have hτ_eq : τ i₀ = false := by
+              simpa [full0, Fin.ext_iff] using (ha₀ ⟨i₀.1, hlt_j0⟩).symm.trans hprof_false
+            exact Finset.mem_image.mpr
+              ⟨i₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hτ_eq⟩, hcl_eq⟩
+          exact (Finset.card_le_card hsub).trans (Finset.card_image_le.trans hτ_half)
         let extA : A → Fin (ℓ - k) → A := fun b₀ r ↦
           if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩ else b₀
-        -- Rewrite the sum over `a₁ : Fin (k+1) → A` as sum over `b₀ : A` then `a_tail : Fin k → A`:
         let fFull : A → (Fin k → A) → (Fin ℓ → A) := fun b₀ a_tail r ↦
           if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
           else (Fin.cons (α := fun _ ↦ A) b₀ a_tail)
@@ -536,14 +563,14 @@ theorem expected_trace_bound_single {Ω V E A : Type*} [MeasurableSpace Ω] [Fin
             fFull b₀ a_tail r = full0 r := fun b₀ a_tail r hr ↦ by simp [fFull, full0, hr]
         have hfFull_u : ∀ b₀ a_tail,
             walkVertex next u₀ (fFull b₀ a_tail) j₀.castSucc = u_j := fun b₀ a_tail ↦
-          hwalk_eq (fFull b₀ a_tail) full0 (ℓ - (k + 1)) (by omega) (hfFull_prefix b₀ a_tail)
+          walkVertex_eq_of_lt next u₀ (fFull b₀ a_tail) full0 (ℓ - (k + 1)) (by omega)
+            (hfFull_prefix b₀ a_tail)
         have hfFull_prev : ∀ b₀ a_tail, prevSet (fFull b₀ a_tail) j₀ = S_prev := fun b₀ a_tail ↦ by
           refine Finset.image_congr fun i hi ↦ ?_
           have hlt : i.1 < ℓ - (k + 1) := (Finset.mem_filter.mp hi).2
-          have hi_eq : i.castSucc = ⟨i.1, by omega⟩ := rfl
-          rw [hfFull_prefix b₀ a_tail i hlt, hi_eq,
-            hwalk_eq (fFull b₀ a_tail) full0 i.1 (by omega)
-              (fun r hr ↦ hfFull_prefix b₀ a_tail r (hr.trans hlt))]
+          rw [hfFull_prefix b₀ a_tail i hlt, show i.castSucc = ⟨i.1, by omega⟩ from rfl,
+            walkVertex_eq_of_lt next u₀ (fFull b₀ a_tail) full0 i.1 (by omega)
+              fun r hr ↦ hfFull_prefix b₀ a_tail r (hr.trans hlt)]
         have hfFull_j0 : ∀ b₀ a_tail, fFull b₀ a_tail j₀ = b₀ := fun b₀ a_tail ↦ by
           simp [fFull, j₀]
         have hfFull_ext : ∀ b₀ a_tail (r : Fin ℓ),
@@ -551,24 +578,18 @@ theorem expected_trace_bound_single {Ω V E A : Type*} [MeasurableSpace Ω] [Fin
               if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
               else a_tail ⟨r.1 - (ℓ - k), by omega⟩ := fun b₀ a_tail r ↦ by
           by_cases h1 : r.1 < ℓ - (k + 1)
-          · have h2 : r.1 < ℓ - k := by omega
-            simp [fFull, extA, h1, h2]
+          · simp [fFull, extA, h1, show r.1 < ℓ - k by omega]
           · by_cases h2 : r.1 < ℓ - k
-            · have heq : r.1 - (ℓ - (k + 1)) = 0 := by omega
-              simp [fFull, extA, h1, h2, heq]
+            · simp [fFull, extA, h1, h2, show r.1 - (ℓ - (k + 1)) = 0 by omega]
             · have heq : r.1 - (ℓ - (k + 1)) = (r.1 - (ℓ - k)) + 1 := by omega
-              have hrlt : r.1 - (ℓ - k) < k := by have := r.isLt; omega
               simp only [fFull, h1, h2, ↓reduceDIte, heq]
-              exact Fin.cons_succ (α := fun _ ↦ A) b₀ a_tail ⟨r.1 - (ℓ - k), hrlt⟩
-        -- Apply `econs.symm` to reindex the sum into `b₀ : A` and `a_tail : Fin k → A`:
+              exact Fin.cons_succ (α := fun _ ↦ A) b₀ a_tail
+                ⟨r.1 - (ℓ - k), by have := r.isLt; omega⟩
         have hreindex :
-            (∑ a₁ : Fin (k + 1) → A with
-                ∀ i : Fin (k + 1),
-                  let j : Fin ℓ := ⟨ℓ - (k + 1) + i.1, by omega⟩
-                  let full : Fin ℓ → A := fun r ↦
-                    if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
-                    else a₁ ⟨r.1 - (ℓ - (k + 1)), by omega⟩
-                  prof full j = τ j,
+            (∑ a₁ : Fin (k + 1) → A with ∀ i : Fin (k + 1),
+                prof (fun r ↦ if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
+                    else a₁ ⟨r.1 - (ℓ - (k + 1)), by omega⟩)
+                  ⟨ℓ - (k + 1) + i.1, by omega⟩ = τ ⟨ℓ - (k + 1) + i.1, by omega⟩,
               ∏ i : Fin (k + 1),
                 let j : Fin ℓ := ⟨ℓ - (k + 1) + i.1, by omega⟩
                 let full : Fin ℓ → A := fun r ↦
@@ -577,13 +598,10 @@ theorem expected_trace_bound_single {Ω V E A : Type*} [MeasurableSpace Ω] [Fin
                 w (walkVertex next u₀ full j.castSucc) (full j)) =
             ∑ b₀ : A with decide (clause u_j b₀ ∈ S_prev) = τ j₀,
               w u_j b₀ *
-                ∑ a_tail : Fin k → A with
-                    ∀ i : Fin k,
-                      let j : Fin ℓ := ⟨ℓ - k + i.1, by omega⟩
-                      let full : Fin ℓ → A := fun r ↦
-                        if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
-                        else a_tail ⟨r.1 - (ℓ - k), by omega⟩
-                      prof full j = τ j,
+                ∑ a_tail : Fin k → A with ∀ i : Fin k,
+                    prof (fun r ↦ if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
+                        else a_tail ⟨r.1 - (ℓ - k), by omega⟩)
+                      ⟨ℓ - k + i.1, by omega⟩ = τ ⟨ℓ - k + i.1, by omega⟩,
                   ∏ i : Fin k,
                     let j : Fin ℓ := ⟨ℓ - k + i.1, by omega⟩
                     let full : Fin ℓ → A := fun r ↦
@@ -605,76 +623,58 @@ theorem expected_trace_bound_single {Ω V E A : Type*} [MeasurableSpace Ω] [Fin
             rw [Fin.forall_fin_succ]
             refine and_congr ?_ (forall_congr' fun i ↦ ?_)
             · simp only [prof, hfFull_u, hfFull_prev, hfFull_j0, j₀, Fin.val_zero, add_zero]
-            · have hfun : fFull b₀ a_tail = fun r ↦
-                  if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
-                  else a_tail ⟨r.1 - (ℓ - k), by omega⟩ := funext (hfFull_ext b₀ a_tail)
-              have hidx : (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) =
-                  ⟨ℓ - k + i.1, by omega⟩ := Fin.ext (by simp; omega)
-              rw [hfun, hidx]
+            · rw [funext (hfFull_ext b₀ a_tail),
+                show (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) = ⟨ℓ - k + i.1, by omega⟩ from
+                  Fin.ext (by simp; omega)]
           by_cases h1 : decide (clause u_j b₀ ∈ S_prev) = τ j₀
-          · simp only [h1, ↓reduceIte]
-            rw [Finset.mul_sum]
+          · simp only [h1, ↓reduceIte, Finset.mul_sum]
             refine Finset.sum_congr rfl fun a_tail _ ↦ ?_
-            have hfeq : (fun r : Fin ℓ ↦
-                if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
+            have hfeq : (fun r : Fin ℓ ↦ if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
                 else econs.symm (b₀, a_tail) ⟨r.1 - (ℓ - (k + 1)), by omega⟩) =
                 fFull b₀ a_tail := rfl
             by_cases h2 : ∀ i : Fin k,
                 prof (fun r ↦ if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
                   else a_tail ⟨r.1 - (ℓ - k), by omega⟩) ⟨ℓ - k + i.1, by omega⟩ =
                   τ ⟨ℓ - k + i.1, by omega⟩
-            · have hall : ∀ i : Fin (k + 1),
-                  prof (fFull b₀ a_tail) ⟨ℓ - (k + 1) + i.1, by omega⟩ =
-                    τ ⟨ℓ - (k + 1) + i.1, by omega⟩ := (hcond_eq a_tail).mpr ⟨h1, h2⟩
-              have hfun : fFull b₀ a_tail = fun r ↦
-                  if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
-                  else a_tail ⟨r.1 - (ℓ - k), by omega⟩ := funext (hfFull_ext b₀ a_tail)
-              simp only [hfeq, hall, h2, implies_true, ↓reduceIte]
-              rw [Fin.prod_univ_succ]
-              congr 1
-              · congr 1
-                · have hj0 : (⟨ℓ - (k + 1) + (0 : Fin (k + 1)).1, by omega⟩ : Fin ℓ) = j₀ :=
-                    Fin.ext (by simp [j₀])
-                  rw [hj0, hfFull_u]
-                · have hnotlt : ¬ ℓ - (k + 1) + (0 : Fin (k + 1)).1 < ℓ - (k + 1) := by simp
-                  simp only [hnotlt, ↓reduceDIte, econs, Equiv.coe_fn_symm_mk]
-                  have hz : (⟨ℓ - (k + 1) + (0 : Fin (k + 1)).1 - (ℓ - (k + 1)), by omega⟩ :
-                      Fin (k + 1)) = 0 := Fin.ext (by simp)
-                  rw [hz, Fin.cons_zero]
+            · simp only [hfeq, (hcond_eq a_tail).mpr ⟨h1, h2⟩, h2, implies_true, ↓reduceIte]
+              rw [Fin.prod_univ_succ]; congr 1
+              · simp only [show (⟨ℓ - (k + 1) + (0 : Fin (k + 1)).1, by omega⟩ : Fin ℓ) = j₀ from
+                  Fin.ext (by simp [j₀]), hfFull_u, show ¬ ℓ - (k + 1) + (0 : Fin (k + 1)).1 <
+                  ℓ - (k + 1) by simp, ↓reduceDIte, econs, Equiv.coe_fn_symm_mk,
+                  show (⟨ℓ - (k + 1) + (0 : Fin (k + 1)).1 - (ℓ - (k + 1)), by omega⟩ :
+                    Fin (k + 1)) = 0 from Fin.ext (by simp), Fin.cons_zero]
               · refine Finset.prod_congr rfl fun i _ ↦ ?_
-                congr 1
-                · have hidx : (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) =
-                      ⟨ℓ - k + i.1, by omega⟩ := Fin.ext (by simp; omega)
-                  rw [hfun, hidx]
-                · have hnotlt : ¬ ℓ - (k + 1) + i.succ.1 < ℓ - (k + 1) := by omega
-                  have hnotlt2 : ¬ ℓ - k + i.1 < ℓ - k := by omega
-                  simp only [hnotlt, hnotlt2, ↓reduceDIte, econs, Equiv.coe_fn_symm_mk]
-                  have hs : (⟨ℓ - (k + 1) + i.succ.1 - (ℓ - (k + 1)), by omega⟩ : Fin (k + 1)) =
-                      i.succ := Fin.ext (by simp)
-                  have hs2 : (⟨ℓ - k + i.1 - (ℓ - k), by omega⟩ : Fin k) = i :=
-                    Fin.ext (Nat.add_sub_cancel_left (ℓ - k) i.1)
-                  rw [hs, hs2, Fin.cons_succ]
-            · have hnot : ¬ ∀ i : Fin (k + 1),
-                  prof (fFull b₀ a_tail) ⟨ℓ - (k + 1) + i.1, by omega⟩ =
-                    τ ⟨ℓ - (k + 1) + i.1, by omega⟩ := fun h ↦ h2 ((hcond_eq a_tail).mp h).2
-              simp only [hfeq, h2, hnot, ↓reduceIte, mul_zero]
+                simp only [funext (hfFull_ext b₀ a_tail),
+                  show (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) = ⟨ℓ - k + i.1, by omega⟩ from
+                    Fin.ext (by simp; omega),
+                  show ¬ ℓ - (k + 1) + i.succ.1 < ℓ - (k + 1) by omega,
+                  show ¬ ℓ - k + i.1 < ℓ - k by omega, ↓reduceDIte, econs, Equiv.coe_fn_symm_mk,
+                  show (⟨ℓ - (k + 1) + i.succ.1 - (ℓ - (k + 1)), by omega⟩ : Fin (k + 1)) =
+                    i.succ from Fin.ext (by simp),
+                  show (⟨ℓ - k + i.1 - (ℓ - k), by omega⟩ : Fin k) = i from
+                    Fin.ext (Nat.add_sub_cancel_left (ℓ - k) i.1), Fin.cons_succ]
+            · simp only [hfeq, h2, show ¬ ∀ i : Fin (k + 1), prof (fFull b₀ a_tail)
+                ⟨ℓ - (k + 1) + i.1, by omega⟩ = τ ⟨ℓ - (k + 1) + i.1, by omega⟩ from
+                fun h ↦ h2 ((hcond_eq a_tail).mp h).2, ↓reduceIte, mul_zero]
           · simp only [h1, ↓reduceIte]
             refine Finset.sum_eq_zero fun a_tail _ ↦ ?_
-            have hfeq : (fun r : Fin ℓ ↦
-                if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
+            simp only [show (fun r : Fin ℓ ↦ if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
                 else econs.symm (b₀, a_tail) ⟨r.1 - (ℓ - (k + 1)), by omega⟩) =
-                fFull b₀ a_tail := rfl
-            have hnot : ¬ ∀ i : Fin (k + 1),
-                prof (fFull b₀ a_tail) ⟨ℓ - (k + 1) + i.1, by omega⟩ =
-                  τ ⟨ℓ - (k + 1) + i.1, by omega⟩ := fun h ↦ h1 ((hcond_eq a_tail).mp h).1
-            simp only [hfeq, hnot, ↓reduceIte]
+                fFull b₀ a_tail from rfl,
+              show ¬ ∀ i : Fin (k + 1), prof (fFull b₀ a_tail) ⟨ℓ - (k + 1) + i.1, by omega⟩ =
+                τ ⟨ℓ - (k + 1) + i.1, by omega⟩ from fun h ↦ h1 ((hcond_eq a_tail).mp h).1,
+              ↓reduceIte]
         rw [hreindex]
         have hstep_le :
             (∑ b₀ : A with decide (clause u_j b₀ ∈ S_prev) = τ j₀, w u_j b₀) ≤
-              if τ j₀ then (ℓ : ℝ) * B_reuse else B_fresh := by
+              if τ j₀ then ((ℓ : ℝ) / 2) * B_reuse else B_fresh := by
           cases hτ : τ j₀
           · refine (Finset.sum_le_univ_sum_of_nonneg fun b₀ ↦ hw u_j b₀).trans (hfresh u_j)
           · simp only [decide_eq_true_eq, ↓reduceIte]
+            have hS_real : (S_prev.card : ℝ) ≤ (ℓ : ℝ) / 2 := by
+              have : (2 : ℝ) * (S_prev.card : ℝ) ≤ (ℓ : ℝ) := by
+                exact_mod_cast (by omega : 2 * S_prev.card ≤ ℓ)
+              linarith
             calc (∑ b₀ : A with clause u_j b₀ ∈ S_prev, w u_j b₀)
                 = ∑ e₀ ∈ S_prev, ∑ b₀ : A with clause u_j b₀ = e₀, w u_j b₀ := by
                   rw [← Finset.sum_fiberwise_of_maps_to (g := fun b₀ ↦ clause u_j b₀)
@@ -684,119 +684,184 @@ theorem expected_trace_bound_single {Ω V E A : Type*} [MeasurableSpace Ω] [Fin
                   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.symm ▸ ‹_›, h⟩⟩
               _ ≤ ∑ _e₀ ∈ S_prev, B_reuse := Finset.sum_le_sum fun e₀ _ ↦ hreuse u_j e₀
               _ = (S_prev.card : ℝ) * B_reuse := by simp [Finset.sum_const, nsmul_eq_mul]
-              _ ≤ (ℓ : ℝ) * B_reuse :=
-                  mul_le_mul_of_nonneg_right (by exact_mod_cast hS_card) hBr
-        calc (∑ b₀ : A with decide (clause u_j b₀ ∈ S_prev) = τ j₀,
-                w u_j b₀ * _)
+              _ ≤ ((ℓ : ℝ) / 2) * B_reuse := mul_le_mul_of_nonneg_right hS_real hBr
+        have ha₀_ext : ∀ b₀, decide (clause u_j b₀ ∈ S_prev) = τ j₀ →
+            ∀ i : Fin (ℓ - k),
+              prof (fun r ↦ if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩ else a_def)
+                ⟨i.1, by omega⟩ = τ ⟨i.1, by omega⟩ := by
+          intro b₀ hb₀ i
+          let full_k : Fin ℓ → A := fun r ↦
+            if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩ else a_def
+          by_cases hlt : i.1 < ℓ - (k + 1)
+          · rw [hprof_eq_prefix full_k full0 i.1 (by omega) fun r hr ↦ by
+              simp [full_k, full0, extA, lt_of_le_of_lt hr hlt, show r.1 < ℓ - k by omega]]
+            exact ha₀ ⟨i.1, hlt⟩
+          · have hidx : (⟨i.1, by omega⟩ : Fin ℓ) = j₀ :=
+              Fin.ext (by simp [j₀, show i.1 = ℓ - (k + 1) by have := i.isLt; omega])
+            rw [hidx]
+            have hagree : ∀ r : Fin ℓ, r.1 < ℓ - (k + 1) → full_k r = full0 r := fun r hr ↦ by
+              simp [full_k, full0, extA, hr, show r.1 < ℓ - k by omega]
+            have hwalk_j0 : walkVertex next u₀ full_k j₀.castSucc = u_j :=
+              walkVertex_eq_of_lt next u₀ full_k full0 (ℓ - (k + 1)) (by omega) hagree
+            have hprev_j0 : prevSet full_k j₀ = S_prev := by
+              refine Finset.image_congr fun r hr ↦ ?_
+              have hr_lt : r.1 < ℓ - (k + 1) := (Finset.mem_filter.mp hr).2
+              rw [hagree r hr_lt, show r.castSucc = ⟨r.1, by omega⟩ from rfl,
+                walkVertex_eq_of_lt next u₀ full_k full0 r.1 (by omega)
+                  fun q hq ↦ hagree q (hq.trans hr_lt)]
+            have hval_j0 : full_k j₀ = b₀ := by
+              simp [full_k, extA, show ¬ j₀.1 < ℓ - (k + 1) by simp [j₀],
+                show j₀.1 < ℓ - k by simp [j₀]; omega]
+            change decide (clause (walkVertex next u₀ full_k j₀.castSucc) (full_k j₀) ∈
+              prevSet full_k j₀) = τ j₀
+            rw [hwalk_j0, hprev_j0, hval_j0]
+            exact hb₀
+        calc (∑ b₀ : A with decide (clause u_j b₀ ∈ S_prev) = τ j₀, w u_j b₀ * _)
             ≤ ∑ b₀ : A with decide (clause u_j b₀ ∈ S_prev) = τ j₀,
                 w u_j b₀ * ∏ i : Fin k,
-                  (if τ ⟨ℓ - k + i.1, by omega⟩ then (ℓ : ℝ) * B_reuse else B_fresh) :=
-              Finset.sum_le_sum fun b₀ _ ↦
-                mul_le_mul_of_nonneg_left (ih (by omega) (extA b₀)) (hw u_j b₀)
+                  (if τ ⟨ℓ - k + i.1, by omega⟩ then ((ℓ : ℝ) / 2) * B_reuse else B_fresh) := by
+              refine Finset.sum_le_sum fun b₀ hb₀ ↦ ?_
+              exact mul_le_mul_of_nonneg_left
+                (ih (by omega) (extA b₀) (ha₀_ext b₀ (Finset.mem_filter.mp hb₀).2)) (hw u_j b₀)
           _ = (∑ b₀ : A with decide (clause u_j b₀ ∈ S_prev) = τ j₀, w u_j b₀) *
                 ∏ i : Fin k,
-                  (if τ ⟨ℓ - k + i.1, by omega⟩ then (ℓ : ℝ) * B_reuse else B_fresh) :=
+                  (if τ ⟨ℓ - k + i.1, by omega⟩ then ((ℓ : ℝ) / 2) * B_reuse else B_fresh) :=
               (Finset.sum_mul _ _ _).symm
-          _ ≤ (if τ j₀ then (ℓ : ℝ) * B_reuse else B_fresh) *
+          _ ≤ (if τ j₀ then ((ℓ : ℝ) / 2) * B_reuse else B_fresh) *
                 ∏ i : Fin k,
-                  (if τ ⟨ℓ - k + i.1, by omega⟩ then (ℓ : ℝ) * B_reuse else B_fresh) := by
-              refine mul_le_mul_of_nonneg_right hstep_le (Finset.prod_nonneg fun i _ ↦ ?_)
-              split_ifs <;> positivity
+                  (if τ ⟨ℓ - k + i.1, by omega⟩ then ((ℓ : ℝ) / 2) * B_reuse else B_fresh) :=
+              mul_le_mul_of_nonneg_right hstep_le
+                (Finset.prod_nonneg fun i _ ↦ by split_ifs <;> positivity)
           _ = ∏ i : Fin (k + 1),
-                (if τ ⟨ℓ - (k + 1) + i.1, by omega⟩ then (ℓ : ℝ) * B_reuse else B_fresh) := by
+                (if τ ⟨ℓ - (k + 1) + i.1, by omega⟩ then ((ℓ : ℝ) / 2) * B_reuse else B_fresh) := by
               rw [Fin.prod_univ_succ]
               congr 1
               refine Finset.prod_congr rfl fun i _ ↦ ?_
-              have hidx : (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) =
-                  ⟨ℓ - k + i.1, by omega⟩ := Fin.ext (by simp; omega)
-              rw [hidx]
-      · have : IsEmpty (Fin (k + 1) → A) :=
-          ⟨fun f ↦ hA_ne ⟨f 0⟩⟩
-        rw [Finset.sum_eq_zero (fun x _ ↦ IsEmpty.false x |>.elim)]
-        refine Finset.prod_nonneg fun i _ ↦ ?_
-        split_ifs <;> positivity
-  -- Combine over all `τ ∈ goodProfs`:
-  have hprod_le_C : ∀ τ ∈ goodProfs,
-      (∏ j : Fin ℓ, (if τ j then (ℓ : ℝ) * B_reuse else B_fresh)) ≤ C ^ ℓ := fun τ hτ ↦ by
-    have hcnt : (Finset.univ.filter fun j : Fin ℓ ↦ τ j = false).card ≤
-        (Finset.univ.filter fun j : Fin ℓ ↦ τ j = true).card := (Finset.mem_filter.mp hτ).2
-    let mf := (Finset.univ.filter fun j : Fin ℓ ↦ τ j = false).card
-    let mt := (Finset.univ.filter fun j : Fin ℓ ↦ τ j = true).card
-    have hsum_card : mf + mt = ℓ := by
-      have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin ℓ)))
-        (p := fun j : Fin ℓ ↦ τ j = false)
-      simpa [mf, mt, Bool.not_eq_false] using h
-    have hprod_eq : (∏ j : Fin ℓ, (if τ j then (ℓ : ℝ) * B_reuse else B_fresh)) =
-        B_fresh ^ mf * ((ℓ : ℝ) * B_reuse) ^ mt := by
-      rw [← Finset.prod_filter_mul_prod_filter_not (s := Finset.univ)
-        (p := fun j : Fin ℓ ↦ τ j = false)]
-      congr 1
-      · calc (∏ j ∈ Finset.univ.filter (fun j : Fin ℓ ↦ τ j = false),
-              if τ j then (ℓ : ℝ) * B_reuse else B_fresh)
-            = ∏ _j ∈ Finset.univ.filter (fun j : Fin ℓ ↦ τ j = false), B_fresh :=
-              Finset.prod_congr rfl fun j hj ↦ by simp [(Finset.mem_filter.mp hj).2]
-          _ = B_fresh ^ mf := Finset.prod_const _
-      · calc (∏ j ∈ Finset.univ.filter (fun j : Fin ℓ ↦ ¬ τ j = false),
-              if τ j then (ℓ : ℝ) * B_reuse else B_fresh)
-            = ∏ _j ∈ Finset.univ.filter (fun j : Fin ℓ ↦ τ j = true), ((ℓ : ℝ) * B_reuse) := by
-              refine Finset.prod_congr ?_ fun j hj ↦ by simp [(Finset.mem_filter.mp hj).2]
-              ext j; simp
-          _ = ((ℓ : ℝ) * B_reuse) ^ mt := Finset.prod_const _
-    rw [hprod_eq, show mt = mf + (mt - mf) by omega, pow_add, ← mul_assoc, ← mul_pow]
-    calc (B_fresh * ((ℓ : ℝ) * B_reuse)) ^ mf * ((ℓ : ℝ) * B_reuse) ^ (mt - mf)
-        ≤ (C ^ 2) ^ mf * C ^ (mt - mf) :=
-          mul_le_mul (pow_le_pow_left₀ (by positivity) hpair mf)
-            (pow_le_pow_left₀ (by positivity) hsingle (mt - mf)) (by positivity) (by positivity)
-      _ = C ^ (2 * mf + (mt - mf)) := by rw [← pow_mul, ← pow_add]
-      _ = C ^ ℓ := by congr 1; omega
-  have hsum_walks :
-      (∑ a : Fin ℓ → A with walkVertex next u₀ a (Fin.last ℓ) = u₀,
-        (∏ j : Fin ℓ, w (walkVertex next u₀ a j.castSucc) (a j)) *
-          if ∀ e : E, Even (Finset.univ.filter fun j : Fin ℓ ↦
-              clause (walkVertex next u₀ a j.castSucc) (a j) = e).card then 1 else 0) ≤
-      ∑ τ ∈ goodProfs, ∑ a : Fin ℓ → A with prof a = τ,
-        ∏ j : Fin ℓ, w (walkVertex next u₀ a j.castSucc) (a j) := by
-    rw [← Finset.sum_fiberwise_of_maps_to (g := prof) (s := Finset.univ.filter _)
-      (t := (Finset.univ : Finset (Fin ℓ → Bool))) (fun _ _ ↦ Finset.mem_univ _)]
-    rw [← Finset.sum_subset (Finset.subset_univ goodProfs)]
-    · refine Finset.sum_le_sum fun τ _ ↦ ?_
-      refine (Finset.sum_le_sum fun a _ ↦ ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
-        (fun a ha ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ a, (Finset.mem_filter.mp ha).2⟩)
-        (fun a _ _ ↦ Finset.prod_nonneg fun j _ ↦ hw _ _))
-      split_ifs
-      · rw [mul_one]
-      · rw [mul_zero]
-        exact Finset.prod_nonneg fun j _ ↦ hw _ _
-    · intro τ _ hτ_not
-      refine Finset.sum_eq_zero fun a ha ↦ ?_
-      have hprof_eq : prof a = τ := (Finset.mem_filter.mp ha).2
-      have hnot_even : ¬ ∀ e : E, Even (Finset.univ.filter fun j : Fin ℓ ↦
-          clause (walkVertex next u₀ a j.castSucc) (a j) = e).card := fun heven ↦
-        hτ_not (Finset.mem_filter.mpr ⟨Finset.mem_univ τ, hprof_eq ▸ hprof_count a heven⟩)
-      simp [hnot_even]
-  refine hsum_walks.trans ?_
-  calc (∑ τ ∈ goodProfs, ∑ a : Fin ℓ → A with prof a = τ,
-          ∏ j : Fin ℓ, w (walkVertex next u₀ a j.castSucc) (a j))
-      ≤ ∑ τ ∈ goodProfs, ∏ j : Fin ℓ, (if τ j then (ℓ : ℝ) * B_reuse else B_fresh) := by
-        refine Finset.sum_le_sum fun τ _ ↦ ?_
-        have h := hprefix_bound τ ℓ le_rfl (fun i ↦ Fin.elim0 (Nat.sub_self ℓ ▸ i))
-        convert h using 2
-        · ext a
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Nat.sub_self, zero_add]
-          constructor
-          · intro h i
-            simp [h]
-          · intro h; ext i; simpa [Nat.sub_self] using h i
-        · simp
-        · simp
-    _ ≤ ∑ _τ ∈ goodProfs, C ^ ℓ := Finset.sum_le_sum hprod_le_C
-    _ = (goodProfs.card : ℝ) * C ^ ℓ := by simp [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ (2 ^ ℓ : ℝ) * C ^ ℓ := by
-        refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hC ℓ)
-        have hle : goodProfs.card ≤ Fintype.card (Fin ℓ → Bool) := Finset.card_le_univ _
-        rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] at hle
-        exact_mod_cast hle
-    _ = (2 * C) ^ ℓ := by rw [mul_pow]
+              rw [show (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) = ⟨ℓ - k + i.1, by omega⟩ from
+                Fin.ext (by simp; omega)]
+    -- Combine over all `τ ∈ goodProfs`:
+    have hprod_le_C : ∀ τ ∈ goodProfs,
+        (∏ j : Fin ℓ, (if τ j then ((ℓ : ℝ) / 2) * B_reuse else B_fresh)) ≤ C ^ ℓ :=
+        fun τ hτ ↦ by
+      have hcnt : (Finset.univ.filter fun j : Fin ℓ ↦ τ j = false).card ≤
+          (Finset.univ.filter fun j : Fin ℓ ↦ τ j = true).card := (Finset.mem_filter.mp hτ).2
+      let mf := (Finset.univ.filter fun j : Fin ℓ ↦ τ j = false).card
+      let mt := (Finset.univ.filter fun j : Fin ℓ ↦ τ j = true).card
+      have hsum_card : mf + mt = ℓ := by
+        have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin ℓ)))
+          (p := fun j : Fin ℓ ↦ τ j = false)
+        simpa [mf, mt, Bool.not_eq_false] using h
+      have hprod_eq : (∏ j : Fin ℓ, (if τ j then ((ℓ : ℝ) / 2) * B_reuse else B_fresh)) =
+          B_fresh ^ mf * (((ℓ : ℝ) / 2) * B_reuse) ^ mt := by
+        rw [← Finset.prod_filter_mul_prod_filter_not (s := Finset.univ)
+          (p := fun j : Fin ℓ ↦ τ j = false)]
+        congr 1
+        · calc (∏ j ∈ Finset.univ.filter (fun j : Fin ℓ ↦ τ j = false),
+                if τ j then ((ℓ : ℝ) / 2) * B_reuse else B_fresh)
+              = ∏ _j ∈ Finset.univ.filter (fun j : Fin ℓ ↦ τ j = false), B_fresh :=
+                Finset.prod_congr rfl fun j hj ↦ by simp [(Finset.mem_filter.mp hj).2]
+            _ = B_fresh ^ mf := Finset.prod_const _
+        · calc (∏ j ∈ Finset.univ.filter (fun j : Fin ℓ ↦ ¬ τ j = false),
+                if τ j then ((ℓ : ℝ) / 2) * B_reuse else B_fresh)
+              = ∏ _j ∈ Finset.univ.filter (fun j : Fin ℓ ↦ τ j = true),
+                  (((ℓ : ℝ) / 2) * B_reuse) := by
+                refine Finset.prod_congr ?_ fun j hj ↦ by simp [(Finset.mem_filter.mp hj).2]
+                ext j; simp
+            _ = (((ℓ : ℝ) / 2) * B_reuse) ^ mt := Finset.prod_const _
+      rw [hprod_eq, show mt = mf + (mt - mf) by omega, pow_add, ← mul_assoc, ← mul_pow]
+      calc (B_fresh * (((ℓ : ℝ) / 2) * B_reuse)) ^ mf * (((ℓ : ℝ) / 2) * B_reuse) ^ (mt - mf)
+          ≤ (C ^ 2) ^ mf * C ^ (mt - mf) :=
+            mul_le_mul (pow_le_pow_left₀ (by positivity) hpair mf)
+              (pow_le_pow_left₀ (by positivity) hsingle (mt - mf)) (by positivity) (by positivity)
+        _ = C ^ (2 * mf + (mt - mf)) := by rw [← pow_mul, ← pow_add]
+        _ = C ^ ℓ := by congr 1; omega
+    have hsum_walks :
+        (∑ a : Fin ℓ → A with walkVertex next u₀ a (Fin.last ℓ) = u₀,
+          (∏ j : Fin ℓ, w (walkVertex next u₀ a j.castSucc) (a j)) *
+            if ∀ e : E, Even (Finset.univ.filter fun j : Fin ℓ ↦
+                clause (walkVertex next u₀ a j.castSucc) (a j) = e).card then 1 else 0) ≤
+        ∑ τ ∈ goodProfs, ∑ a : Fin ℓ → A with prof a = τ,
+          ∏ j : Fin ℓ, w (walkVertex next u₀ a j.castSucc) (a j) := by
+      rw [← Finset.sum_fiberwise_of_maps_to (g := prof) (s := Finset.univ.filter _)
+        (t := (Finset.univ : Finset (Fin ℓ → Bool))) (fun _ _ ↦ Finset.mem_univ _)]
+      rw [← Finset.sum_subset (Finset.subset_univ goodProfs)]
+      · refine Finset.sum_le_sum fun τ _ ↦ ?_
+        refine (Finset.sum_le_sum fun a _ ↦ ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
+          (fun a ha ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ a, (Finset.mem_filter.mp ha).2⟩)
+          (fun a _ _ ↦ Finset.prod_nonneg fun j _ ↦ hw _ _))
+        split_ifs
+        · rw [mul_one]
+        · rw [mul_zero]; exact Finset.prod_nonneg fun j _ ↦ hw _ _
+      · intro τ _ hτ_not
+        refine Finset.sum_eq_zero fun a ha ↦ ?_
+        have hprof_eq : prof a = τ := (Finset.mem_filter.mp ha).2
+        have hnot_even : ¬ ∀ e : E, Even (Finset.univ.filter fun j : Fin ℓ ↦
+            clause (walkVertex next u₀ a j.castSucc) (a j) = e).card := fun heven ↦
+          hτ_not (Finset.mem_filter.mpr ⟨Finset.mem_univ τ, hprof_eq ▸ hprof_count a heven⟩)
+        simp [hnot_even]
+    refine hsum_walks.trans ?_
+    calc (∑ τ ∈ goodProfs, ∑ a : Fin ℓ → A with prof a = τ,
+            ∏ j : Fin ℓ, w (walkVertex next u₀ a j.castSucc) (a j))
+        ≤ ∑ τ ∈ goodProfs, ∏ j : Fin ℓ, (if τ j then ((ℓ : ℝ) / 2) * B_reuse else B_fresh) := by
+          refine Finset.sum_le_sum fun τ hτ ↦ ?_
+          have hτ_half : (Finset.univ.filter fun j : Fin ℓ ↦ τ j = false).card ≤ ℓ / 2 := by
+            have hcnt := (Finset.mem_filter.mp hτ).2
+            have hsum_tf := Finset.card_filter_add_card_filter_not
+              (s := (Finset.univ : Finset (Fin ℓ))) (p := fun j : Fin ℓ ↦ τ j = false)
+            rw [Finset.card_univ, Fintype.card_fin] at hsum_tf
+            simp only [Bool.not_eq_false] at hsum_tf
+            omega
+          have h := hprefix_bound τ hτ_half ℓ le_rfl (fun i ↦ Fin.elim0 (Nat.sub_self ℓ ▸ i))
+            (fun i ↦ Fin.elim0 (Nat.sub_self ℓ ▸ i))
+          convert h using 2
+          · ext a
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and, Nat.sub_self, zero_add]
+            exact ⟨fun h i ↦ by simp [h], fun h ↦ by ext i; simpa [Nat.sub_self] using h i⟩
+          · simp
+          · simp
+      _ ≤ ∑ _τ ∈ goodProfs, C ^ ℓ := Finset.sum_le_sum hprod_le_C
+      _ = (goodProfs.card : ℝ) * C ^ ℓ := by simp [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (2 ^ ℓ : ℝ) * C ^ ℓ := by
+          refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hC ℓ)
+          have hle : goodProfs.card ≤ Fintype.card (Fin ℓ → Bool) := Finset.card_le_univ _
+          rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] at hle
+          exact_mod_cast hle
+      _ = (2 * C) ^ ℓ := by rw [mul_pow]
+  · cases ℓ with
+    | zero =>
+      simp only [pow_zero]
+      have hcard : (Finset.univ.filter fun a : Fin 0 → A ↦
+          walkVertex next u₀ a (Fin.last 0) = u₀).card ≤ 1 :=
+        (Finset.card_le_univ _).trans_eq (by simp)
+      simpa using (show ((Finset.univ.filter fun a : Fin 0 → A ↦
+          walkVertex next u₀ a (Fin.last 0) = u₀).card : ℝ) ≤ 1 by exact_mod_cast hcard)
+    | succ ℓ' =>
+      have : IsEmpty (Fin (ℓ' + 1) → A) := ⟨fun f ↦ hA_ne ⟨f 0⟩⟩
+      rw [Finset.sum_eq_zero (fun x _ ↦ IsEmpty.false x |>.elim)]
+      exact pow_nonneg (by positivity) _
+
+/-- Single-clause ($2$-XOR) Rademacher closed-walk expected-trace bound:
+$\mathbb{E}[\mathrm{tr}(W^\ell)] \le |V| \cdot (2 C)^\ell$ whenever every vertex has total step
+weight $\le B_{\mathrm{fresh}}$, every reused clause has total step weight $\le B_{\mathrm{reuse}}$,
+$B_{\mathrm{fresh}} \cdot (\ell B_{\mathrm{reuse}}) \le C^2$, and
+$\ell B_{\mathrm{reuse}} \le C$. -/
+theorem expected_trace_bound_single {Ω V E A : Type*} [MeasurableSpace Ω] [Fintype V]
+    [DecidableEq V] [Finite E] [DecidableEq E] [Fintype A] {P : Measure Ω}
+    {b : E → Ω → ℝ} (hIndep : iIndepFun b P)
+    (hLaw : ∀ e : E, HasLaw (b e) rademacherMeasure P)
+    (next : V → A → V) (w : V → A → ℝ) (clause : V → A → E)
+    (hw : ∀ u a, 0 ≤ w u a)
+    {B_fresh B_reuse C : ℝ} (hBf : 0 ≤ B_fresh) (hBr : 0 ≤ B_reuse) (hC : 0 ≤ C)
+    (hfresh : ∀ u : V, (∑ a : A, w u a) ≤ B_fresh)
+    (hreuse : ∀ (u : V) (e₀ : E), (∑ a : A with clause u a = e₀, w u a) ≤ B_reuse)
+    {ℓ : ℕ}
+    (hpair : B_fresh * ((ℓ : ℝ) * B_reuse) ≤ C ^ 2)
+    (hsingle : (ℓ : ℝ) * B_reuse ≤ C) :
+    ∫ ω, Matrix.trace (singleStepMatrix next w clause b ω ^ ℓ) ∂P ≤
+      (Fintype.card V : ℝ) * (2 * C) ^ ℓ :=
+  expected_trace_bound_single_half hIndep hLaw next w clause hw hBf hBr hC hfresh hreuse
+    ((mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (by linarith) hBr) hBf).trans hpair)
+    ((mul_le_mul_of_nonneg_right (by linarith) hBr).trans hsingle)
 
 /-! ### 4. Pair-Clause (Kikuchi) 3-Class Closed-Walk Trace Bound -/
 
@@ -942,21 +1007,6 @@ private lemma pair_prefix_bound {V E A : Type*} [DecidableEq E] [Fintype A]
   | zero => simp
   | succ k ih =>
     let j₀ : Fin ℓ := ⟨ℓ - (k + 1), by omega⟩
-    have hwalk_eq : ∀ (f₁ f₂ : Fin ℓ → A) (m : ℕ) (hm : m ≤ ℓ),
-        (∀ r : Fin ℓ, r.1 < m → f₁ r = f₂ r) →
-        walkVertex next u₀ f₁ ⟨m, by omega⟩ = walkVertex next u₀ f₂ ⟨m, by omega⟩ := by
-      intro f₁ f₂ m
-      induction m with
-      | zero => intro _ _; simp [walkVertex_zero]
-      | succ m ihm =>
-        intro hm hagree
-        have h1 := walkVertex_succ next u₀ f₁ ⟨m, by omega⟩
-        have h2 := walkVertex_succ next u₀ f₂ ⟨m, by omega⟩
-        change walkVertex next u₀ f₁ (⟨m, by omega⟩ : Fin ℓ).succ =
-          walkVertex next u₀ f₂ (⟨m, by omega⟩ : Fin ℓ).succ
-        rw [h1, h2, hagree ⟨m, by omega⟩ (Nat.lt_succ_self m)]
-        congr 1
-        exact ihm (by omega) fun r hr ↦ hagree r (Nat.lt_succ_of_lt hr)
     by_cases hA_ne : Nonempty A
     · obtain ⟨a_def⟩ := hA_ne
       let full0 : Fin ℓ → A := fun r ↦
@@ -965,15 +1015,11 @@ private lemma pair_prefix_bound {V E A : Type*} [DecidableEq E] [Fintype A]
       let S_prev : Finset E := pairPrevSet next c₁ c₂ u₀ full0 j₀
       have hS_card : S_prev.card ≤ 2 * ℓ := by
         calc S_prev.card
-            ≤ ∑ _i ∈ Finset.univ.filter (· < j₀),
-                ({c₁ (walkVertex next u₀ full0 _i.castSucc) (full0 _i),
-                  c₂ (walkVertex next u₀ full0 _i.castSucc) (full0 _i)} : Finset E).card :=
-              Finset.card_biUnion_le
-          _ ≤ ∑ _i ∈ Finset.univ.filter (· < j₀), 2 :=
-              Finset.sum_le_sum fun _ _ ↦ Finset.card_le_two
-          _ = (Finset.univ.filter (· < j₀)).card * 2 := by simp [Finset.sum_const, smul_eq_mul]
-          _ ≤ ℓ * 2 := Nat.mul_le_mul_right 2
-              ((Finset.card_le_univ _).trans_eq (Fintype.card_fin ℓ))
+            ≤ ∑ _i ∈ Finset.univ.filter (· < j₀), 2 :=
+              Finset.card_biUnion_le.trans (Finset.sum_le_sum fun _ _ ↦ Finset.card_le_two)
+          _ ≤ ℓ * 2 := by
+              simpa [Finset.sum_const, smul_eq_mul] using
+                Nat.mul_le_mul_right 2 ((Finset.card_le_univ _).trans_eq (Fintype.card_fin ℓ))
           _ = 2 * ℓ := mul_comm ℓ 2
       let extA : A → Fin (ℓ - k) → A := fun b₀ r ↦
         if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩ else b₀
@@ -990,14 +1036,14 @@ private lemma pair_prefix_bound {V E A : Type*} [DecidableEq E] [Fintype A]
           fFull b₀ a_tail r = full0 r := fun b₀ a_tail r hr ↦ by simp [fFull, full0, hr]
       have hfFull_u : ∀ b₀ a_tail,
           walkVertex next u₀ (fFull b₀ a_tail) j₀.castSucc = u_j := fun b₀ a_tail ↦
-        hwalk_eq (fFull b₀ a_tail) full0 (ℓ - (k + 1)) (by omega) (hfFull_prefix b₀ a_tail)
+        walkVertex_eq_of_lt next u₀ (fFull b₀ a_tail) full0 (ℓ - (k + 1)) (by omega)
+          (hfFull_prefix b₀ a_tail)
       have hfFull_prev : ∀ b₀ a_tail,
           pairPrevSet next c₁ c₂ u₀ (fFull b₀ a_tail) j₀ = S_prev := fun b₀ a_tail ↦ by
         refine Finset.biUnion_congr rfl fun i hi ↦ ?_
         have hlt : i.1 < ℓ - (k + 1) := (Finset.mem_filter.mp hi).2
-        have hi_eq : i.castSucc = ⟨i.1, by omega⟩ := rfl
-        rw [hfFull_prefix b₀ a_tail i hlt, hi_eq,
-          hwalk_eq (fFull b₀ a_tail) full0 i.1 (by omega)
+        rw [hfFull_prefix b₀ a_tail i hlt, show i.castSucc = ⟨i.1, by omega⟩ from rfl,
+          walkVertex_eq_of_lt next u₀ (fFull b₀ a_tail) full0 i.1 (by omega)
             (fun r hr ↦ hfFull_prefix b₀ a_tail r (hr.trans hlt))]
       have hfFull_j0 : ∀ b₀ a_tail, fFull b₀ a_tail j₀ = b₀ := fun b₀ a_tail ↦ by
         simp [fFull, j₀]
@@ -1006,15 +1052,12 @@ private lemma pair_prefix_bound {V E A : Type*} [DecidableEq E] [Fintype A]
             if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
             else a_tail ⟨r.1 - (ℓ - k), by omega⟩ := fun b₀ a_tail r ↦ by
         by_cases h1 : r.1 < ℓ - (k + 1)
-        · have h2 : r.1 < ℓ - k := by omega
-          simp [fFull, extA, h1, h2]
+        · simp [fFull, extA, h1, show r.1 < ℓ - k by omega]
         · by_cases h2 : r.1 < ℓ - k
-          · have heq : r.1 - (ℓ - (k + 1)) = 0 := by omega
-            simp [fFull, extA, h1, h2, heq]
+          · simp [fFull, extA, h1, h2, show r.1 - (ℓ - (k + 1)) = 0 by omega]
           · have heq : r.1 - (ℓ - (k + 1)) = (r.1 - (ℓ - k)) + 1 := by omega
-            have hrlt : r.1 - (ℓ - k) < k := by have := r.isLt; omega
             simp only [fFull, h1, h2, ↓reduceDIte, heq]
-            exact Fin.cons_succ (α := fun _ ↦ A) b₀ a_tail ⟨r.1 - (ℓ - k), hrlt⟩
+            exact Fin.cons_succ (α := fun _ ↦ A) b₀ a_tail ⟨r.1 - (ℓ - k), by have := r.isLt; omega⟩
       have hreindex :
           (∑ a₁ : Fin (k + 1) → A with
               ∀ i : Fin (k + 1),
@@ -1059,71 +1102,47 @@ private lemma pair_prefix_bound {V E A : Type*} [DecidableEq E] [Fintype A]
           rw [Fin.forall_fin_succ]
           refine and_congr ?_ (forall_congr' fun i ↦ ?_)
           · simp only [pairProf, hfFull_u, hfFull_prev, hfFull_j0, j₀, Fin.val_zero, add_zero]
-          · have hfun : fFull b₀ a_tail = fun r : Fin ℓ ↦
-                if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
-                else a_tail ⟨r.1 - (ℓ - k), by have := r.isLt; omega⟩ :=
-              funext (hfFull_ext b₀ a_tail)
-            have hidx : (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) =
-                ⟨ℓ - k + i.1, by omega⟩ := Fin.ext (by simp; omega)
-            rw [hfun, hidx]
+          · rw [funext (hfFull_ext b₀ a_tail),
+              show (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) = ⟨ℓ - k + i.1, by omega⟩ from
+                Fin.ext (by simp; omega)]
         by_cases h1t : pairStepTy S_prev (c₁ u_j b₀) (c₂ u_j b₀) = τ j₀
-        · simp only [h1t, ↓reduceIte]
-          rw [Finset.mul_sum]
+        · simp only [h1t, ↓reduceIte, Finset.mul_sum]
           refine Finset.sum_congr rfl fun a_tail _ ↦ ?_
-          have hfeq : (fun r : Fin ℓ ↦
-              if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
+          have hfeq : (fun r : Fin ℓ ↦ if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
               else econs.symm (b₀, a_tail) ⟨r.1 - (ℓ - (k + 1)), by omega⟩) =
               fFull b₀ a_tail := rfl
           by_cases h2t : ∀ i : Fin k,
               pairProf next c₁ c₂ u₀ (fun r : Fin ℓ ↦ if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
                 else a_tail ⟨r.1 - (ℓ - k), by have := r.isLt; omega⟩) ⟨ℓ - k + i.1, by omega⟩ =
                 τ ⟨ℓ - k + i.1, by omega⟩
-          · have hall : ∀ i : Fin (k + 1),
-                pairProf next c₁ c₂ u₀ (fFull b₀ a_tail) ⟨ℓ - (k + 1) + i.1, by omega⟩ =
-                  τ ⟨ℓ - (k + 1) + i.1, by omega⟩ := (hcond_eq a_tail).mpr ⟨h1t, h2t⟩
-            have hfun : fFull b₀ a_tail = fun r : Fin ℓ ↦
-                if hr : r.1 < ℓ - k then extA b₀ ⟨r.1, hr⟩
-                else a_tail ⟨r.1 - (ℓ - k), by have := r.isLt; omega⟩ :=
-              funext (hfFull_ext b₀ a_tail)
-            simp only [hfeq, hall, h2t, implies_true, ↓reduceIte]
-            rw [Fin.prod_univ_succ]
-            congr 1
-            · congr 1
-              · have hj0 : (⟨ℓ - (k + 1) + (0 : Fin (k + 1)).1, by omega⟩ : Fin ℓ) = j₀ :=
-                  Fin.ext (by simp [j₀])
-                rw [hj0, hfFull_u]
-              · have hnotlt : ¬ ℓ - (k + 1) + (0 : Fin (k + 1)).1 < ℓ - (k + 1) := by simp
-                simp only [hnotlt, ↓reduceDIte, econs, Equiv.coe_fn_symm_mk]
-                have hz : (⟨ℓ - (k + 1) + (0 : Fin (k + 1)).1 - (ℓ - (k + 1)), by omega⟩ :
-                    Fin (k + 1)) = 0 := Fin.ext (by simp)
-                rw [hz, Fin.cons_zero]
+          · simp only [hfeq, (hcond_eq a_tail).mpr ⟨h1t, h2t⟩, h2t, implies_true, ↓reduceIte]
+            rw [Fin.prod_univ_succ]; congr 1
+            · simp only [show (⟨ℓ - (k + 1) + (0 : Fin (k + 1)).1, by omega⟩ : Fin ℓ) = j₀ from
+                Fin.ext (by simp [j₀]), hfFull_u, show ¬ ℓ - (k + 1) + (0 : Fin (k + 1)).1 <
+                ℓ - (k + 1) by simp, ↓reduceDIte, econs, Equiv.coe_fn_symm_mk,
+                show (⟨ℓ - (k + 1) + (0 : Fin (k + 1)).1 - (ℓ - (k + 1)), by omega⟩ :
+                  Fin (k + 1)) = 0 from Fin.ext (by simp), Fin.cons_zero]
             · refine Finset.prod_congr rfl fun i _ ↦ ?_
-              congr 1
-              · have hidx : (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) =
-                    ⟨ℓ - k + i.1, by omega⟩ := Fin.ext (by simp; omega)
-                rw [hfun, hidx]
-              · have hnotlt : ¬ ℓ - (k + 1) + i.succ.1 < ℓ - (k + 1) := by omega
-                have hnotlt2 : ¬ ℓ - k + i.1 < ℓ - k := by omega
-                simp only [hnotlt, hnotlt2, ↓reduceDIte, econs, Equiv.coe_fn_symm_mk]
-                have hs : (⟨ℓ - (k + 1) + i.succ.1 - (ℓ - (k + 1)), by omega⟩ : Fin (k + 1)) =
-                    i.succ := Fin.ext (by simp)
-                have hs2 : (⟨ℓ - k + i.1 - (ℓ - k), by omega⟩ : Fin k) = i :=
-                  Fin.ext (Nat.add_sub_cancel_left (ℓ - k) i.1)
-                rw [hs, hs2, Fin.cons_succ]
-          · have hnot : ¬ ∀ i : Fin (k + 1),
-                pairProf next c₁ c₂ u₀ (fFull b₀ a_tail) ⟨ℓ - (k + 1) + i.1, by omega⟩ =
-                  τ ⟨ℓ - (k + 1) + i.1, by omega⟩ := fun h ↦ h2t ((hcond_eq a_tail).mp h).2
-            simp only [hfeq, h2t, hnot, ↓reduceIte, mul_zero]
+              simp only [funext (hfFull_ext b₀ a_tail),
+                show (⟨ℓ - (k + 1) + i.succ.1, by omega⟩ : Fin ℓ) = ⟨ℓ - k + i.1, by omega⟩ from
+                  Fin.ext (by simp; omega),
+                show ¬ ℓ - (k + 1) + i.succ.1 < ℓ - (k + 1) by omega,
+                show ¬ ℓ - k + i.1 < ℓ - k by omega, ↓reduceDIte, econs, Equiv.coe_fn_symm_mk,
+                show (⟨ℓ - (k + 1) + i.succ.1 - (ℓ - (k + 1)), by omega⟩ : Fin (k + 1)) =
+                  i.succ from Fin.ext (by simp),
+                show (⟨ℓ - k + i.1 - (ℓ - k), by omega⟩ : Fin k) = i from
+                  Fin.ext (Nat.add_sub_cancel_left (ℓ - k) i.1), Fin.cons_succ]
+          · simp only [hfeq, h2t, show ¬ ∀ i : Fin (k + 1), pairProf next c₁ c₂ u₀
+              (fFull b₀ a_tail) ⟨ℓ - (k + 1) + i.1, by omega⟩ = τ ⟨ℓ - (k + 1) + i.1, by omega⟩
+              from fun h ↦ h2t ((hcond_eq a_tail).mp h).2, ↓reduceIte, mul_zero]
         · simp only [h1t, ↓reduceIte]
           refine Finset.sum_eq_zero fun a_tail _ ↦ ?_
-          have hfeq : (fun r : Fin ℓ ↦
-              if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
+          simp only [show (fun r : Fin ℓ ↦ if hr : r.1 < ℓ - (k + 1) then a₀ ⟨r.1, hr⟩
               else econs.symm (b₀, a_tail) ⟨r.1 - (ℓ - (k + 1)), by omega⟩) =
-              fFull b₀ a_tail := rfl
-          have hnot : ¬ ∀ i : Fin (k + 1),
-              pairProf next c₁ c₂ u₀ (fFull b₀ a_tail) ⟨ℓ - (k + 1) + i.1, by omega⟩ =
-                τ ⟨ℓ - (k + 1) + i.1, by omega⟩ := fun h ↦ h1t ((hcond_eq a_tail).mp h).1
-          simp only [hfeq, hnot, ↓reduceIte]
+              fFull b₀ a_tail from rfl,
+            show ¬ ∀ i : Fin (k + 1), pairProf next c₁ c₂ u₀ (fFull b₀ a_tail)
+              ⟨ℓ - (k + 1) + i.1, by omega⟩ = τ ⟨ℓ - (k + 1) + i.1, by omega⟩ from
+              fun h ↦ h1t ((hcond_eq a_tail).mp h).1, ↓reduceIte]
       rw [hreindex]
       have hstep_le :
           (∑ b₀ : A with pairStepTy S_prev (c₁ u_j b₀) (c₂ u_j b₀) = τ j₀, w u_j b₀) ≤
@@ -1279,30 +1298,22 @@ theorem expected_trace_bound_pair {Ω V E A : Type*} [MeasurableSpace Ω] [Finty
       by_cases ha0 : cl (j, 0) ∈ prevSet a j <;> by_cases ha1 : cl (j, 1) ∈ prevSet a j
       · simp [ha0, ha1, Finset.sdiff_eq_empty_iff_subset, Finset.insert_subset_iff]
       · simp only [ha0, ha1, and_false, ↓reduceIte]
-        have hsd : ({cl (j, 0), cl (j, 1)} : Finset E) \ prevSet a j = {cl (j, 1)} := by
+        rw [show ({cl (j, 0), cl (j, 1)} : Finset E) \ prevSet a j = {cl (j, 1)} from by
           ext e; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-          constructor
-          · rintro ⟨rfl | rfl, hnot⟩
-            · exact (hnot ha0).elim
-            · rfl
-          · rintro rfl; exact ⟨Or.inr rfl, ha1⟩
-        simp [hsd]
+          exact ⟨by rintro ⟨rfl | rfl, hn⟩; exacts [(hn ha0).elim, rfl],
+            by rintro rfl; exact ⟨Or.inr rfl, ha1⟩⟩]
+        simp
       · simp only [ha0, ha1]
-        have hsd : ({cl (j, 0), cl (j, 1)} : Finset E) \ prevSet a j = {cl (j, 0)} := by
+        rw [show ({cl (j, 0), cl (j, 1)} : Finset E) \ prevSet a j = {cl (j, 0)} from by
           ext e; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-          constructor
-          · rintro ⟨rfl | rfl, hnot⟩
-            · rfl
-            · exact (hnot ha1).elim
-          · rintro rfl; exact ⟨Or.inl rfl, ha0⟩
-        simp [hsd]
+          exact ⟨by rintro ⟨rfl | rfl, hn⟩; exacts [rfl, (hn ha1).elim],
+            by rintro rfl; exact ⟨Or.inl rfl, ha0⟩⟩]
+        simp
       · simp only [ha0, ha1, and_false, or_false, ↓reduceIte]
-        have hsd : ({cl (j, 0), cl (j, 1)} : Finset E) \ prevSet a j = {cl (j, 0), cl (j, 1)} := by
+        rw [show ({cl (j, 0), cl (j, 1)} : Finset E) \ prevSet a j = {cl (j, 0), cl (j, 1)} from by
           ext e; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-          constructor
-          · exact fun h ↦ h.1
-          · rintro (rfl | rfl) <;> [exact ⟨Or.inl rfl, ha0⟩; exact ⟨Or.inr rfl, ha1⟩]
-        rw [hsd, Finset.card_pair hne_j]
+          exact ⟨fun h ↦ h.1, by rintro (rfl | rfl) <;> [exact ⟨Or.inl rfl, ha0⟩;
+            exact ⟨Or.inr rfl, ha1⟩]⟩, Finset.card_pair hne_j]
     have hnew_disj : (Set.univ : Set (Fin ℓ)).PairwiseDisjoint newAt := fun j₁ _ j₂ _ hne_j ↦ by
       refine Finset.disjoint_left.mpr fun e he₁ he₂ ↦ ?_
       have h1 := Finset.mem_sdiff.mp he₁

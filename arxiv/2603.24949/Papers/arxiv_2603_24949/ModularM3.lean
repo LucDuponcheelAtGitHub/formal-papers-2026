@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Sinclair, "An operator-theory
-   construction on geometric lattices", arXiv:2603.24949 (v1), https://arxiv.org/abs/2603.24949.
+   construction on geometric lattices", arXiv:2603.24949 (v2), https://arxiv.org/abs/2603.24949.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 This module formalizes Section 5.1 ("The modular lattice $M_3$") and the non-invariance part of
 Remark 4.8 of Thomas Sinclair, "An operator-theory construction on geometric lattices"
-(`arXiv:2603.24949v1`) under standard Lean axioms:
+(`arXiv:2603.24949v2`) under standard Lean axioms:
 
 1. **Rank, layer, and atom-count data on $M_3 = \mathrm{ModularM}\,(\mathrm{Fin}\,3)$**:
    rank values (`rk_modularM3_bot`, `rk_modularM3_atom`, `rk_modularM3_top`,
@@ -70,7 +70,7 @@ Remark 4.8 of Thomas Sinclair, "An operator-theory construction on geometric lat
 
 ## Formalization Notes
 
-- **Section 5.1 resolvent formula (`jacobi-v1.tex`, `arXiv:2603.24949v1`, lines 560–566)**:
+- **Section 5.1 resolvent formula (`jacobi-v1.tex`, `arXiv:2603.24949v2`, lines 560–566)**:
   The source writes
   $G_{M_3}(t) = \langle \rho_0, (I - t J_{M_3})^{-1} \rho_0 \rangle = D_1(t)/D_2(t)$
   $= (1 - \frac{3}{4}t^2)/(1 - \frac{15}{4}t^2)$,

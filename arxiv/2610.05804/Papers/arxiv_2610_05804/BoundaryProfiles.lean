@@ -12,6 +12,8 @@ endorsement by the original author is implied. See README.md. -/
 public import PaperLib.Analysis.SpecialFunctions.ExpLogIntegral.Basic
 public import Papers.arxiv_2610_05804.Defs
 
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+
 /-!
 # Boundary Line and Surface Profiles and Single-Ancestor Integral Operators
 
@@ -58,25 +60,29 @@ scaling identities for Conrad J. Burden, *Multi-type branching diffusions with s
   multi-index monomials $\mathbf{u}^{\mathbf{n}}$, total degree $|n|$, boundary evaluation lemmas,
   and single-ancestor $\mathbf{X}(t)$, $\mathbf{Z}(t)$, and $\mathbf{U}(t)$ moment scaling
   identities.
-* `IsUniformPosBounded`, `isUniformPosBounded_const`,
-  `isUniformPosBounded_const_analyticOnNhd`:
+* `IsUniformPosBounded`, `isUniformPosBounded_of_bounds`, `isUniformPosBounded_const`,
+  `isUniformPosBounded_const_analyticOnNhd`, `not_integrableOn_ancestralZero_exp_neg_two`:
   uniform positive lower/upper bounds and measurability for the off-diagonal boundary exponents
-  $\lambda_{ij}(u_i)$ together with non-vacuity on positive analytic constants.
+  $\lambda_{ij}(u_i)$, non-vacuity on positive analytic constants, and a counterexample showing why
+  mere positivity and real analyticity on $(0, \infty)$ do not guarantee integrability of
+  `ancestralZeroProfile`.
 
 ## Source correspondence
 
 `Multitype_branching_paper_ArXiv.tex`:
-* Section 4.2 (`\label{thm:InverseZeta}`,
-  lines 440–462) & Appendix C (`\label{f1aInAppendix}`, lines 896–898):
+* Section 4.2 (Theorem 1,
+  lines 440–462) & Appendix C (Eq. (41), lines 896–898):
   `coordAxisMeasure`, `coordPlaneMeasure`,
   `ancestralZeroProfile`, `lineParProfile`,
   `linePerpProfile`, `surfaceProfile`,
   `oneAncestorUBoundaryIntegral`,
   `oneAncestorZBoundaryIntegral`,
   `oneAncestorZBoundaryIntegral_exp_neg_sum`,
-  `IsUniformPosBounded`, `isUniformPosBounded_const`,
-  `isUniformPosBounded_const_analyticOnNhd`.
-* Section 5 (`\label{sec:XMoments}`, lines 492–512):
+  `IsUniformPosBounded`, `isUniformPosBounded_of_bounds`,
+  `isUniformPosBounded_const`,
+  `isUniformPosBounded_const_analyticOnNhd`,
+  `not_integrableOn_ancestralZero_exp_neg_two`.
+* Section 5 (lines 492–512):
   `monomialProd`, `multiIndexDeg`,
   `oneAncestorXBoundaryMoment`,
   `oneAncestorZBoundaryIntegral_const_one`,
@@ -85,10 +91,19 @@ scaling identities for Conrad J. Burden, *Multi-type branching diffusions with s
 
 ## Formalization Notes
 
-None.
+In `arXiv:2610.05804` Section 4.2 (Theorem 1, line 461), the undetermined boundary exponents
+$\lambda_{ij}(u_i) > 0$ are described informally as finite, analytic functions on
+$\mathbb{R}_{>0}$. Mere pointwise positivity and real analyticity on $(0, \infty)$ are insufficient
+for convergence of the integrals in $F_0(u_i)$ and $F_j^{\mathrm{surface}}(u_i, u_j)$: e.g.
+$\lambda_{ij}(u_i) = e^{-2 u_i}$ makes `ancestralZeroProfile` non-integrable on $(0, \infty)$
+(`not_integrableOn_ancestralZero_exp_neg_two`), while $\lambda_{ij}(u_i) = u_i$ makes the
+surface-profile integral diverge (see `InverseLT.lean`). Consequently, the main inversion and
+moment theorems explicitly assume `IsUniformPosBounded lam i` (uniform positive lower and upper
+bounds $0 < c_1 \le \lambda_{ij}(u_i) \le c_2$ and measurability on $(0, \infty)$), which is
+satisfied by all positive analytic constants (`isUniformPosBounded_const_analyticOnNhd`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal Matrix Topology
@@ -110,7 +125,7 @@ noncomputable def coordAxisMeasure {d : ℕ} (i : Fin d) : Measure (Fin d → �
 /-- Definitional expansion of `coordAxisMeasure`. -/
 theorem coordAxisMeasure_def {d : ℕ} (i : Fin d) :
     coordAxisMeasure i =
-      (Measure.restrict volume (Set.Ioi (0 : ℝ))).map (fun u : ℝ ↦ Pi.single i u) := rfl
+      (Measure.restrict volume (Set.Ioi (0 : ℝ))).map (fun u : ℝ ↦ Pi.single i u) := by rfl
 
 /-- Pushforward of product Lebesgue measure on `(0, ∞) × (0, ∞)` along
 `(u_i, u_j) ↦ Pi.single i u_i + Pi.single j u_j`, representing the boundary coordinate-quadrant
@@ -126,7 +141,7 @@ theorem coordPlaneMeasure_def {d : ℕ} (i j : Fin d) :
     coordPlaneMeasure i j =
       ((Measure.restrict volume (Set.Ioi (0 : ℝ))).prod
         (Measure.restrict volume (Set.Ioi (0 : ℝ)))).map
-        (fun p : ℝ × ℝ ↦ Pi.single i p.1 + Pi.single j p.2) := rfl
+        (fun p : ℝ × ℝ ↦ Pi.single i p.1 + Pi.single j p.2) := by rfl
 
 /-- First active coordinate of `Pi.single i ui + Pi.single j uj` when `j ≠ i`. -/
 theorem piSingle_add_apply_left {d : ℕ} {i j : Fin d} (hij : j ≠ i) (ui uj : ℝ) :
@@ -327,14 +342,14 @@ theorem ancestralZeroProfile_def {d : ℕ} (α t : ℝ) (Q : Matrix (Fin d) (Fin
     ancestralZeroProfile α t Q lam i = fun ui ↦
       Real.exp (-ui) -
         fellerBeta α t * ui * Real.exp (-ui) *
-          ∑ j ∈ Finset.univ.erase i, Q i j / lam i j ui := rfl
+          ∑ j ∈ Finset.univ.erase i, Q i j / lam i j ui := by rfl
 
 @[simp, grind =] theorem ancestralZeroProfile_apply {d : ℕ} (α t : ℝ)
     (Q : Matrix (Fin d) (Fin d) ℝ) (lam : Fin d → Fin d → ℝ → ℝ) (i : Fin d) (ui : ℝ) :
     ancestralZeroProfile α t Q lam i ui =
       Real.exp (-ui) -
         fellerBeta α t * ui * Real.exp (-ui) *
-          ∑ j ∈ Finset.univ.erase i, Q i j / lam i j ui := rfl
+          ∑ j ∈ Finset.univ.erase i, Q i j / lam i j ui := by rfl
 
 /-- Parallel ancestral coordinate-axis line profile
 $F^{\mathrm{line\text{-}par}}(u_i) = \frac{1}{2\alpha} Q_{ii}
@@ -353,7 +368,7 @@ theorem lineParProfile_def {d : ℕ} (α t : ℝ) (Q : Matrix (Fin d) (Fin d) �
       (1 / (2 * α)) * Q i i *
         (α * t * (1 - ui * Real.exp (α * t)) +
           (1 - Real.exp (α * t)) * Real.eulerMascheroniConstant * ui) *
-        Real.exp (-ui) := rfl
+        Real.exp (-ui) := by rfl
 
 @[simp, grind =] theorem lineParProfile_apply {d : ℕ} (α t : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ)
     (i : Fin d) (ui : ℝ) :
@@ -361,7 +376,7 @@ theorem lineParProfile_def {d : ℕ} (α t : ℝ) (Q : Matrix (Fin d) (Fin d) �
       (1 / (2 * α)) * Q i i *
         (α * t * (1 - ui * Real.exp (α * t)) +
           (1 - Real.exp (α * t)) * Real.eulerMascheroniConstant * ui) *
-        Real.exp (-ui) := rfl
+        Real.exp (-ui) := by rfl
 
 /-- Perpendicular mutant coordinate-axis line profile
 $F_j^{\mathrm{line\text{-}perp}}(u_j) = \frac{1}{2\alpha} Q_{ij}
@@ -378,7 +393,7 @@ theorem linePerpProfile_def {d : ℕ} (α t : ℝ) (Q : Matrix (Fin d) (Fin d) �
       (1 / (2 * α)) * Q i j *
         (Real.expIntegralE1 uj -
           Real.expIntegralE1 (uj * Real.exp (α * t)) *
-            Real.exp ((Real.exp (α * t) - 1) * uj)) := rfl
+            Real.exp ((Real.exp (α * t) - 1) * uj)) := by rfl
 
 @[simp, grind =] theorem linePerpProfile_apply {d : ℕ} (α t : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ)
     (i j : Fin d) (uj : ℝ) :
@@ -386,7 +401,7 @@ theorem linePerpProfile_def {d : ℕ} (α t : ℝ) (Q : Matrix (Fin d) (Fin d) �
       (1 / (2 * α)) * Q i j *
         (Real.expIntegralE1 uj -
           Real.expIntegralE1 (uj * Real.exp (α * t)) *
-            Real.exp ((Real.exp (α * t) - 1) * uj)) := rfl
+            Real.exp ((Real.exp (α * t) - 1) * uj)) := by rfl
 
 /-- Two-allele segregating quadrant surface profile $F_j^{\mathrm{surface}}(u_i, u_j)$. -/
 noncomputable def surfaceProfile {d : ℕ} (α t θ : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ)
@@ -408,7 +423,7 @@ theorem surfaceProfile_def {d : ℕ} (α t θ : ℝ) (Q : Matrix (Fin d) (Fin d)
             Real.expIntegralE1 (uj * Real.exp (α * t)) *
               Real.exp ((Real.exp (α * t) - 1) * uj) +
           (ui - 2) * Real.expIntegralE1 uj) *
-        Real.exp (-ui) := rfl
+        Real.exp (-ui) := by rfl
 
 @[simp, grind =] theorem surfaceProfile_apply {d : ℕ} (α t θ : ℝ)
     (Q : Matrix (Fin d) (Fin d) ℝ) (lam : Fin d → Fin d → ℝ → ℝ) (i j : Fin d) (ui uj : ℝ) :
@@ -419,7 +434,7 @@ theorem surfaceProfile_def {d : ℕ} (α t θ : ℝ) (Q : Matrix (Fin d) (Fin d)
             Real.expIntegralE1 (uj * Real.exp (α * t)) *
               Real.exp ((Real.exp (α * t) - 1) * uj) +
           (ui - 2) * Real.expIntegralE1 uj) *
-        Real.exp (-ui) := rfl
+        Real.exp (-ui) := by rfl
 
 end DensityProfiles
 
@@ -448,7 +463,7 @@ theorem oneAncestorUBoundaryIntegral_def {d : ℕ} (α t θ : ℝ) (Q : Matrix (
             (∫ u, g u * linePerpProfile α t Q i j (u j) ∂(coordAxisMeasure j)) +
           ∑ j ∈ Finset.univ.erase i,
             (∫ u, g u * surfaceProfile α t θ Q lam i j (u i) (u j)
-              ∂(coordPlaneMeasure i j))) := rfl
+              ∂(coordPlaneMeasure i j))) := by rfl
 
 /-- Reduction of `oneAncestorUBoundaryIntegral` to 1D and iterated 2D Lebesgue
 integrals over `(0, ∞)` when each off-diagonal surface integrand is product-integrable. -/
@@ -503,7 +518,7 @@ noncomputable def oneAncestorZBoundaryIntegral {d : ℕ} (α t θ : ℝ) (Q : Ma
 theorem oneAncestorZBoundaryIntegral_def {d : ℕ} (α t θ : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ)
     (lam : Fin d → Fin d → ℝ → ℝ) (i : Fin d) (h : (Fin d → ℝ) → ℝ) :
     oneAncestorZBoundaryIntegral α t θ Q lam i h =
-      oneAncestorUBoundaryIntegral α t θ Q lam i (fun u ↦ h ((fellerMu α t)⁻¹ • u)) := rfl
+      oneAncestorUBoundaryIntegral α t θ Q lam i (fun u ↦ h ((fellerMu α t)⁻¹ • u)) := by rfl
 
 /-- Scalar homogeneity of `oneAncestorZBoundaryIntegral`. -/
 theorem oneAncestorZBoundaryIntegral_const_mul {d : ℕ} (α t θ : ℝ)
@@ -518,7 +533,7 @@ theorem oneAncestorZBoundaryIntegral_const_mul {d : ℕ} (α t θ : ℝ)
 theorem oneAncestorZBoundaryIntegral_const_one {d : ℕ} (α t θ : ℝ)
     (Q : Matrix (Fin d) (Fin d) ℝ) (lam : Fin d → Fin d → ℝ → ℝ) (i : Fin d) :
     oneAncestorZBoundaryIntegral α t θ Q lam i (fun _ ↦ 1) =
-      oneAncestorUBoundaryIntegral α t θ Q lam i (fun _ ↦ 1) := rfl
+      oneAncestorUBoundaryIntegral α t θ Q lam i (fun _ ↦ 1) := by rfl
 
 /-- Laplace transform rescaling between $\mathbf{Z}(t)$ and $\mathbf{U}(t) = \mu(t)\mathbf{Z}(t)$
 (`s_k = φ_k / \mu(t)`). -/
@@ -540,7 +555,7 @@ def monomialProd {d : ℕ} (n : Fin d → ℕ) (u : Fin d → ℝ) : ℝ :=
 
 /-- Definitional expansion of `monomialProd`. -/
 theorem monomialProd_def {d : ℕ} (n : Fin d → ℕ) (u : Fin d → ℝ) :
-    monomialProd n u = ∏ l : Fin d, (u l) ^ (n l) := rfl
+    monomialProd n u = ∏ l : Fin d, (u l) ^ (n l) := by rfl
 
 @[simp, grind =] theorem monomialProd_zero {d : ℕ} (u : Fin d → ℝ) :
     monomialProd 0 u = 1 := by
@@ -552,7 +567,7 @@ def multiIndexDeg {d : ℕ} (n : Fin d → ℕ) : ℕ :=
 
 /-- Definitional expansion of `multiIndexDeg`. -/
 theorem multiIndexDeg_def {d : ℕ} (n : Fin d → ℕ) :
-    multiIndexDeg n = ∑ l : Fin d, n l := rfl
+    multiIndexDeg n = ∑ l : Fin d, n l := by rfl
 
 @[simp, grind =] theorem multiIndexDeg_zero {d : ℕ} :
     multiIndexDeg (0 : Fin d → ℕ) = 0 := by
@@ -613,7 +628,7 @@ theorem oneAncestorXBoundaryMoment_def {d : ℕ} (α t θ : ℝ) (Q : Matrix (Fi
     (lam : Fin d → Fin d → ℝ → ℝ) (i : Fin d) (n : Fin d → ℕ) :
     oneAncestorXBoundaryMoment α t θ Q lam i n =
       oneAncestorZBoundaryIntegral α t θ Q lam i
-        (fun z ↦ monomialProd n (Real.exp (α * t) • z)) := rfl
+        (fun z ↦ monomialProd n (Real.exp (α * t) • z)) := by rfl
 
 /-- Exponential drift scaling between single-ancestor $\mathbf{X}(t)$-moments and
 $\mathbf{Z}(t)$-moments via $e^{|n| \alpha t}$. -/
@@ -658,11 +673,20 @@ theorem isUniformPosBounded_def {d : ℕ} (lam : Fin d → Fin d → ℝ → ℝ
       ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ c₁ ≤ c₂ ∧
         ∀ j ≠ i, Measurable (lam i j) ∧ ∀ u > 0, lam i j u ∈ Set.Icc c₁ c₂ := Iff.rfl
 
-@[simp, grind =] theorem isUniformPosBounded_iff {d : ℕ} {lam : Fin d → Fin d → ℝ → ℝ}
+@[grind =] theorem isUniformPosBounded_iff {d : ℕ} {lam : Fin d → Fin d → ℝ → ℝ}
     {i : Fin d} :
     IsUniformPosBounded lam i ↔
       ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ c₁ ≤ c₂ ∧
         ∀ j ≠ i, Measurable (lam i j) ∧ ∀ u > 0, lam i j u ∈ Set.Icc c₁ c₂ := Iff.rfl
+
+/-- Any measurable family of off-diagonal exponents `u ↦ lam i j u` (`j ≠ i`) uniformly bounded
+in `[c₁, c₂]` with `0 < c₁ ≤ c₂` on `(0, ∞)` satisfies `IsUniformPosBounded lam i`. -/
+theorem isUniformPosBounded_of_bounds {d : ℕ} (lam : Fin d → Fin d → ℝ → ℝ) (i : Fin d)
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc : c₁ ≤ c₂)
+    (hmeas : ∀ j ≠ i, Measurable (lam i j))
+    (hbound : ∀ j ≠ i, ∀ u > 0, lam i j u ∈ Set.Icc c₁ c₂) :
+    IsUniformPosBounded lam i :=
+  ⟨c₁, c₂, hc₁, hc, fun j hj ↦ ⟨hmeas j hj, hbound j hj⟩⟩
 
 /-- Any positive constant `c > 0` defines a family of off-diagonal exponents satisfying
 `IsUniformPosBounded`. -/
@@ -675,6 +699,54 @@ analyticity `AnalyticOnNhd ℝ (fun _ : ℝ ↦ c) (Set.Ioi 0)` on `(0, ∞)`. -
 theorem isUniformPosBounded_const_analyticOnNhd {d : ℕ} (i : Fin d) {c : ℝ} (hc : 0 < c) :
     IsUniformPosBounded (fun _ _ _ ↦ c) i ∧ AnalyticOnNhd ℝ (fun _ : ℝ ↦ c) (Set.Ioi 0) :=
   ⟨isUniformPosBounded_const i hc, analyticOnNhd_const⟩
+
+/-- Counterexample showing that pointwise positivity and real analyticity on `(0, ∞)` do not
+imply integrability of `ancestralZeroProfile`: for `lam _ _ u = Real.exp (-2 * u)` (strictly
+positive and real analytic on `(0, ∞)`), `finTwoAsymmGenerator`, any `α : ℝ`, and `0 < t`, the
+ancestral profile `ui ↦ ancestralZeroProfile α t finTwoAsymmGenerator lam 0 ui` fails to be
+integrable on `(0, ∞)`. -/
+theorem not_integrableOn_ancestralZero_exp_neg_two (α : ℝ) {t : ℝ} (ht : 0 < t) :
+    let lam : Fin 2 → Fin 2 → ℝ → ℝ := fun _ _ u ↦ Real.exp (-2 * u)
+    (∀ i j u, 0 < u → 0 < lam i j u) ∧
+      (∀ i j, AnalyticOnNhd ℝ (lam i j) (Set.Ioi 0)) ∧
+      ¬ IntegrableOn (fun ui : ℝ ↦ ancestralZeroProfile α t finTwoAsymmGenerator lam 0 ui)
+        (Set.Ioi 0) := by
+  intro lam
+  refine ⟨fun _ _ _ _ ↦ Real.exp_pos _, fun _ _ u _ ↦ ?_, fun hint ↦ ?_⟩
+  · simp_rw [lam, Real.exp_eq_exp_ℝ]
+    exact (NormedSpace.exp_analytic (-2 * u)).comp (analyticAt_const.mul analyticAt_id)
+  · have hexp : IntegrableOn (fun ui : ℝ ↦ Real.exp (-ui)) (Set.Ioi 0) :=
+      (integrableOn_exp_mul_Ioi (by norm_num : (-1 : ℝ) < 0) 0).congr_fun
+        (fun u _ ↦ by simp) measurableSet_Ioi
+    have herase : (Finset.univ.erase (0 : Fin 2) : Finset (Fin 2)) = {1} := by decide
+    have hbeta_pos : 0 < fellerBeta α t := fellerBeta_pos α ht
+    have hdiff_eq : ∀ ui : ℝ,
+        ((fellerBeta α t / 3)⁻¹) *
+            (Real.exp (-ui) - ancestralZeroProfile α t finTwoAsymmGenerator lam 0 ui) =
+          ui * Real.exp ui := fun ui ↦ by
+      rw [ancestralZeroProfile_apply, herase, Finset.sum_singleton]
+      have hQ01 : finTwoAsymmGenerator 0 1 = 1 / 3 := by simp [finTwoAsymmGenerator_apply]
+      rw [hQ01]
+      have hexp_ratio : Real.exp (-ui) / Real.exp (-2 * ui) = Real.exp ui := by
+        rw [← Real.exp_sub]; congr 1; ring
+      dsimp only [lam]
+      rw [sub_sub_cancel, show fellerBeta α t * ui * Real.exp (-ui) * (1 / 3 / Real.exp (-2 * ui)) =
+        (fellerBeta α t / 3) * (ui * (Real.exp (-ui) / Real.exp (-2 * ui))) by ring, hexp_ratio,
+        ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
+    have hint_growth : IntegrableOn (fun ui : ℝ ↦ ui * Real.exp ui) (Set.Ioi 0) :=
+      IntegrableOn.congr_fun ((hexp.sub hint).const_mul ((fellerBeta α t / 3)⁻¹))
+        (fun ui _ ↦ hdiff_eq ui) measurableSet_Ioi
+    have hint_Ici : IntegrableOn (fun ui : ℝ ↦ ui * Real.exp ui) (Set.Ici 1) :=
+      hint_growth.mono_set (fun _ hx ↦ lt_of_lt_of_le zero_lt_one hx)
+    have hconst_int : IntegrableOn (fun _ : ℝ ↦ (1 : ℝ)) (Set.Ici 1) := by
+      refine hint_Ici.mono' aestronglyMeasurable_const ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ici] with ui (hui : 1 ≤ ui)
+      have hexp_ge : 1 ≤ Real.exp ui := Real.one_le_exp (by linarith)
+      rw [norm_one]
+      nlinarith
+    have hmeas_lt : volume (Set.Ici (1 : ℝ)) < ⊤ :=
+      ((integrableOn_const_iff (C := (1 : ℝ))).mp hconst_int).resolve_left (by simp)
+    simp [Real.volume_Ici] at hmeas_lt
 
 end BoundaryOperatorsAndMoments
 

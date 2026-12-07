@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.GroupTheory.Commutator
 # Finite Presentability and Unstable $K_2$ for $L_K(1, d)^\times$
 
 This module formalizes Section 8 (`sec:finite-presentability`) of Huynh Viet Khanh and Vo Hoang
-Thanh, *Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351`):
+Thanh, *Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351v1`):
 
 1. **Scalar central subgroup $K^\times \le L_K(1, d)^\times$ and normal finite-index elementary
    subgroup $E_n(L_K(1, d)) \trianglelefteq \mathrm{GL}_n(L_K(1, d))$**:
@@ -84,7 +84,7 @@ all of Corollary 8.4 part 2 and Corollary 8.5 part 3.
 ## References
 
 * Huynh Viet Khanh and Vo Hoang Thanh, *Matrix generators for the unit groups of $L_K(1,d)$*,
-  `arXiv:2607.10351`, Section 8 (`sec:finite-presentability`:
+  `arXiv:2607.10351v1`, Section 8 (`sec:finite-presentability`:
   `thm:finite-presentation-reduction`, `prop:stable-Ktwo-Leavitt`,
   `cor:stabilization-obstruction`, `cor:Ftwo-finite-presentation`).
 -/

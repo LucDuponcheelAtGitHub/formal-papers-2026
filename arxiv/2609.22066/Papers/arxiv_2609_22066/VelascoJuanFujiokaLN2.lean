@@ -30,12 +30,12 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # Hamiltonian Formalism of the LN2 Equation
 
-Formalizes Section 5 (`\label{LN2 formalism}`, lines 478–555) of Pazarci, Ghazanfari, and
+Formalizes Section 5 (lines 478–555) of Pazarci, Ghazanfari, and
 Gahramanov (`arXiv:2609.22066v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-Section 5 (`\label{LN2 formalism}`, lines 478–555) of
+Section 5 (lines 478–555) of
 `article_arxiv.tex` (`arXiv:2609.22066v1`).
 
 ## Formalization Notes
@@ -111,11 +111,11 @@ theorem ln2ComplexPDE_def (u : ℝ → ℝ → ℂ) (x t : ℝ) : ln2ComplexPDE 
     Complex.I * deriv (fun s ↦ u x s) t - iteratedDeriv 2 (fun y ↦ u y t) x -
       (((‖u x t‖ ^ 2 + ‖u (-x) t‖ ^ 2 : ℝ) : ℂ) * u x t) := (rfl)
 
-/-- First coupled real LN2 equation `\label{EL1-LN2}`. -/
+/-- First coupled real LN2 equation (Eq. (80)). -/
 def ln2Eom1 (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) : ℝ := timeDeriv u 1 x t +
   spaceIterDeriv 2 u 0 x t + u x t 0 * (u x t 0 ^ 2 + u x t 1 ^ 2) +
   u x t 0 * (u (-x) t 0 ^ 2 + u (-x) t 1 ^ 2)
-/-- Second coupled real LN2 equation `\label{EL2-LN2}`. -/
+/-- Second coupled real LN2 equation (Eq. (81)). -/
 def ln2Eom2 (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) : ℝ := timeDeriv u 0 x t -
   spaceIterDeriv 2 u 1 x t - u x t 1 * (u x t 0 ^ 2 + u x t 1 ^ 2) -
   u x t 1 * (u (-x) t 0 ^ 2 + u (-x) t 1 ^ 2)
@@ -126,7 +126,7 @@ theorem ln2Eom2_def (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) : ln2Eom2 u 
     spaceIterDeriv 2 u 1 x t - u x t 1 * (u x t 0 ^ 2 + u x t 1 ^ 2) -
     u x t 1 * (u (-x) t 0 ^ 2 + u (-x) t 1 ^ 2) := (rfl)
 
-/-- Equivalence between `ln2ComplexPDE u x t = 0` and `\eqref{EL1-LN2}`–`\eqref{EL2-LN2}`. -/
+/-- Equivalence between `ln2ComplexPDE u x t = 0` and Eqs. (80)–(81). -/
 theorem ln2ComplexPDE_eq_zero_iff {u : ℝ → ℝ → ℂ} {x t : ℝ}
     (ht : DifferentiableAt ℝ (fun s ↦ u x s) t) (hx : ContDiff ℝ 2 (fun y ↦ u y t)) :
     ln2ComplexPDE u x t = 0 ↔
@@ -272,16 +272,33 @@ theorem generalizedEulerLagrange_ln2RealLag_eq_zero_iff {u : ℝ → ℝ → Fin
 
 /-! ### Section 5.3: Velocity Hessian, Momenta, Constraints, and Dirac–Bergmann Consistency -/
 
-/-- The velocity Hessian matrix of `ln2RealLag` vanishes identically. -/
-@[simp] theorem velocityHessian_ln2RealLag_eq_zero (p : FieldJet 2 1 × FieldJet 2 1)
-    (i j : Fin 2) : velocityHessian ln2RealLag p i j = 0 := by
-  refine velocityHessian_eq_zero_of_affineVel
-    (A := fun s₁ s₂ ↦ s₁ 0 1 ^ 2 + s₁ 1 1 ^ 2 - (1 / 2 : ℝ) * (s₁ 0 0 ^ 2 + s₁ 1 0 ^ 2) ^ 2 -
-      (1 / 2 : ℝ) * (s₁ 0 0 ^ 2 + s₁ 1 0 ^ 2) * (s₂ 0 0 ^ 2 + s₂ 1 0 ^ 2))
-    (B₁ := fun α s₁ _ ↦ if α = 0 then s₁ 1 0 else -s₁ 0 0) (B₂ := fun _ _ _ ↦ 0)
-    (fun _ _ _ _ ↦ ?_) p i j
+private lemma ln2RealLag_affineVel (v₁ v₂ : Fin 2 → ℝ) (s₁ s₂ : SpatialJet 2 1) :
+    ln2RealLag ((v₁, s₁), (v₂, s₂)) =
+      (s₁ 0 1 ^ 2 + s₁ 1 1 ^ 2 - (1 / 2 : ℝ) * (s₁ 0 0 ^ 2 + s₁ 1 0 ^ 2) ^ 2 -
+        (1 / 2 : ℝ) * (s₁ 0 0 ^ 2 + s₁ 1 0 ^ 2) * (s₂ 0 0 ^ 2 + s₂ 1 0 ^ 2)) +
+      (∑ α : Fin 2, (if α = 0 then s₁ 1 0 else -s₁ 0 0) * v₁ α) +
+      (∑ α : Fin 2, (0 : ℝ) * v₂ α) := by
   simp only [ln2RealLag_def, Fin.sum_univ_two, ↓reduceIte, Fin.one_eq_zero_iff,
     Nat.succ_ne_self, zero_mul, add_zero]; ring
+
+/-- The local velocity Hessian matrix of `ln2RealLag` vanishes identically. -/
+@[simp] theorem velocityHessian_ln2RealLag_eq_zero (p : FieldJet 2 1 × FieldJet 2 1)
+    (i j : Fin 2) : velocityHessian ln2RealLag p i j = 0 :=
+  velocityHessian_eq_zero_of_affineVel ln2RealLag_affineVel p i j
+
+/-- All four local, cross, and reflected blocks of `genVelocityHessian` vanish for `ln2RealLag`
+(line 502). -/
+@[simp] theorem genVelocityHessian_ln2RealLag_eq_zero (p : FieldJet 2 1 × FieldJet 2 1)
+    (a b i j : Fin 2) : genVelocityHessian ln2RealLag p a b i j = 0 :=
+  genVelocityHessian_eq_zero_of_affineVel ln2RealLag_affineVel p a b i j
+
+@[simp] theorem genVelocityHessianDiag_ln2RealLag_eq_zero (u : ℝ → ℝ → Fin 2 → ℝ)
+    (x t : ℝ) (i j : Fin 2) : genVelocityHessianDiag ln2RealLag u x t i j = 0 :=
+  genVelocityHessianDiag_eq_zero_of_affineVel ln2RealLag_affineVel u x t i j
+
+@[simp] theorem genVelocityHessianRefl_ln2RealLag_eq_zero (u : ℝ → ℝ → Fin 2 → ℝ)
+    (x t : ℝ) (i j : Fin 2) : genVelocityHessianRefl ln2RealLag u x t i j = 0 :=
+  genVelocityHessianRefl_eq_zero_of_affineVel ln2RealLag_affineVel u x t i j
 
 @[simp] theorem genVelocityMomentum_ln2RealLag_zero (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) :
     genVelocityMomentum ln2RealLag u x t 0 = u x t 1 := by
@@ -724,7 +741,7 @@ theorem ln2Ham_eq_vel_one (u π : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) :
   rw [genFuncDerivPi_ln2HamWithMomenta_one, ln2Eom1_def, spaceIterDeriv_def]; ring
 
 /-- First momentum Hamilton equation on the constraint surface reduces to the unreflected
-`\eqref{EL1-LN2}` at `(x, t)` (rather than `(-x, t)`). -/
+Eq. (80) at `(x, t)` (rather than `(-x, t)`). -/
 theorem ln2Ham_eq_mom_zero_onConstraintSurface {u π : ℝ → ℝ → Fin 2 → ℝ}
     (hc : ∀ s : ℝ, OnConstraintSurface ln2Constraints (fun y ↦ u y s) (fun y ↦ π y s))
     (x t : ℝ) : timeDeriv π 0 x t -
@@ -786,6 +803,28 @@ theorem ln2_forall_eom_iff_refl (u : ℝ → ℝ → Fin 2 → ℝ) (t : ℝ) :
       (∀ x : ℝ, ln2Eom1 u (-x) t = 0 ∧ ln2Eom2 u (-x) t = 0) :=
   ⟨fun h x ↦ h (-x), fun h x ↦ by simpa only [neg_neg] using h (-x)⟩
 
+/-- On the primary constraint surface, all four real Hamilton equations for `ln2HamWithMomenta`
+at `(x, t)` are equivalent to the unreflected generalized Euler–Lagrange equations at `(x, t)`. -/
+theorem hamilton_eqs_ln2HamWithMomenta_iff {u π : ℝ → ℝ → Fin 2 → ℝ}
+    (hc : ∀ s : ℝ, OnConstraintSurface ln2Constraints (fun y ↦ u y s) (fun y ↦ π y s))
+    (x t : ℝ) :
+    (timeDeriv u 0 x t =
+        genFuncDerivPi ln2HamWithMomenta (fun y ↦ u y t) (fun y ↦ π y t) x 0 ∧
+      timeDeriv u 1 x t =
+        genFuncDerivPi ln2HamWithMomenta (fun y ↦ u y t) (fun y ↦ π y t) x 1 ∧
+      timeDeriv π 0 x t =
+        -genFuncDerivPhi ln2HamWithMomenta (fun y ↦ u y t) (fun y ↦ π y t) x 0 ∧
+      timeDeriv π 1 x t =
+        -genFuncDerivPhi ln2HamWithMomenta (fun y ↦ u y t) (fun y ↦ π y t) x 1) ↔
+      ln2Eom1 u x t = 0 ∧ ln2Eom2 u x t = 0 := by
+  have hv0 := ln2Ham_eq_vel_zero u π x t
+  have hv1 := ln2Ham_eq_vel_one u π x t
+  have hm0 := ln2Ham_eq_mom_zero_onConstraintSurface hc x t
+  have hm1 := ln2Ham_eq_mom_one_onConstraintSurface hc x t
+  constructor
+  · rintro ⟨_, h1, h2, _⟩; exact ⟨by linarith, by linarith⟩
+  · rintro ⟨he1, he2⟩; exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+
 /-- Scalar rate `k₁` calibrating `ln2CounterField` at `(x, t) = (1, 0)`. -/
 def ln2CounterK1 : ℝ := -(iteratedDeriv 2 asymSchwartz 1 +
     asymSchwartz 1 * (asymSchwartz 1 ^ 2 + asymSchwartz (-1) ^ 2)) / asymSchwartz 1
@@ -797,6 +836,10 @@ reduction claim. -/
 def ln2CounterField (x t : ℝ) : Fin 2 → ℝ := ![asymSchwartz x, t * ln2CounterK1 * asymSchwartz x]
 /-- Conjugate momenta `![ψ, -φ]` on `OnConstraintSurface ln2Constraints` for `ln2CounterField`. -/
 def ln2CounterMomenta (x t : ℝ) : Fin 2 → ℝ := ![ln2CounterField x t 1, -ln2CounterField x t 0]
+theorem ln2CounterField_def (x t : ℝ) :
+    ln2CounterField x t = ![asymSchwartz x, t * ln2CounterK1 * asymSchwartz x] := (rfl)
+theorem ln2CounterMomenta_def (x t : ℝ) :
+    ln2CounterMomenta x t = ![ln2CounterField x t 1, -ln2CounterField x t 0] := (rfl)
 @[simp] theorem ln2CounterField_zero (x t : ℝ) :
     ln2CounterField x t 0 = asymSchwartz x := by simp [ln2CounterField]
 @[simp] theorem ln2CounterField_one (x t : ℝ) :
@@ -877,7 +920,7 @@ private lemma iteratedDeriv_two_asymSchwartz (x : ℝ) :
     show deriv asymSchwartz = _ from funext fun y ↦ (hd1 y).deriv]
   convert ((hpoly.fun_mul (hexp x)).div_const c).deriv using 1; congr 1; ring
 
-/-- Yet the spatially reflected equation `\eqref{EL1-LN2}` at `(-1, 0)` is strictly positive,
+/-- Yet the spatially reflected equation Eq. (80) at `(-1, 0)` is strictly positive,
 refuting the pointwise reflected momentum reduction claim. -/
 theorem ln2Counter_eom1_at_neg_one_pos : 0 < ln2Eom1 ln2CounterField (-1) 0 := by
   let c : ℝ := Real.exp (-((1 : ℝ) ^ 2 / 2)) / Real.sqrt (Real.sqrt Real.pi)
@@ -899,6 +942,41 @@ theorem ln2Counter_eom1_at_neg_one_pos : 0 < ln2Eom1 ln2CounterField (-1) 0 := b
   dsimp only [c]; field_simp; ring
 theorem ln2Counter_eom1_at_neg_one_ne_zero : ln2Eom1 ln2CounterField (-1) 0 ≠ 0 :=
   ln2Counter_eom1_at_neg_one_pos.ne'
+
+/-- The momentum Hamilton equation residual at `(1, 0)` vanishes while `ln2Eom1` at `(-1, 0)` is
+strictly positive. -/
+theorem ln2Counter_mom_zero_ne_eom1_refl :
+    timeDeriv ln2CounterMomenta 0 1 0 -
+        (-genFuncDerivPhi ln2HamWithMomenta (fun y ↦ ln2CounterField y 0)
+          (fun y ↦ ln2CounterMomenta y 0) 1 0) ≠
+      ln2Eom1 ln2CounterField (-1) 0 := by
+  rw [sub_eq_zero.mpr ln2Counter_ham_eqs.1]
+  exact ln2Counter_eom1_at_neg_one_ne_zero.symm
+
+/-- Formal refutation of the Section 5 line 543 prose claim: even for smooth, Schwartz-in-`x`
+fields on the LN2 constraint surface satisfying all four Hamilton equations at `(x, t)`, the
+spatially reflected generalized Euler–Lagrange equation at `(-x, t)` need not hold. -/
+theorem not_ln2_pointwise_reflected_mom_reduction :
+    ¬ ∀ (u π : ℝ → ℝ → Fin 2 → ℝ),
+      ContDiff ℝ ∞ (Function.uncurry u) →
+      (∀ t : ℝ, ∃ f : 𝓢(ℝ, Fin 2 → ℝ), ∀ x : ℝ, u x t = f x) →
+      (∀ s : ℝ, OnConstraintSurface ln2Constraints (fun y ↦ u y s) (fun y ↦ π y s)) →
+      ∀ x t : ℝ,
+        (timeDeriv u 0 x t =
+            genFuncDerivPi ln2HamWithMomenta (fun y ↦ u y t) (fun y ↦ π y t) x 0 ∧
+          timeDeriv u 1 x t =
+            genFuncDerivPi ln2HamWithMomenta (fun y ↦ u y t) (fun y ↦ π y t) x 1 ∧
+          timeDeriv π 0 x t =
+            -genFuncDerivPhi ln2HamWithMomenta (fun y ↦ u y t) (fun y ↦ π y t) x 0 ∧
+          timeDeriv π 1 x t =
+            -genFuncDerivPhi ln2HamWithMomenta (fun y ↦ u y t) (fun y ↦ π y t) x 1) →
+        ln2Eom1 u (-x) t = 0 ∧ ln2Eom2 u (-x) t = 0 := by
+  intro h
+  have hres := h ln2CounterField ln2CounterMomenta contDiff_ln2CounterField
+    (fun t ↦ ⟨ln2CounterFieldSchwartz t, fun _ ↦ rfl⟩) onConstraintSurface_ln2Counter 1 0
+    ⟨ln2Counter_ham_eqs.2.2.1, ln2Counter_ham_eqs.2.2.2,
+      ln2Counter_ham_eqs.1, ln2Counter_ham_eqs.2.1⟩
+  exact ln2Counter_eom1_at_neg_one_ne_zero hres.1
 
 /-! ### Section 5.5: Reduced Hamiltonians and `sechSoliton` Witness -/
 

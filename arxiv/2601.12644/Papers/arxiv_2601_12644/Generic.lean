@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pedro Fernando Fernández Espinosa, Maritza Liliana Arciniegas Torres, and Camilo Andrés Acevedo
 Cadena, "On Some Properties of Matrices with Entries Defined by Products of k-Fibonacci and
-k-Lucas Numbers", arXiv:2601.12644 (v1), https://arxiv.org/abs/2601.12644. Original paper
+k-Lucas Numbers", arXiv:2601.12644 (v2), https://arxiv.org/abs/2601.12644. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2601_12644.General
 /-!
 # Generic Case: Fibonacci--Lucas Matrices of Michel Bataille
 
-This file formalizes Section 3 of `arXiv:2601.12644v1`, studying Michel
+This file formalizes Section 3 of `arXiv:2601.12644v2`, studying Michel
 Bataille's `n × n` matrix family `A_n` (Problem B1360) whose diagonal entries are
 `F_{2i - 1} * L_{2i}` and whose off-diagonal entries are `F_{2j} * L_{2j - 1}`, together with its
 row-reduced form `Ā_n`, associated directed multigraph `G_{A_n}`, determinant, trace,
@@ -68,7 +68,7 @@ characteristic polynomial, eigenvalues, spectral radius, energy, powers, and inv
 ## Source correspondence
 
 Formalizes Section 3 of `main.tex`
-(`arXiv:2601.12644v1`):
+(`arXiv:2601.12644v2`):
 * Definition of `A_n` (lines 405–413): `batailleMatrixNat`, `batailleMatrix`.
 * Row-reduced matrix `Ā_n` and determinant (Section 3.1, lines 416–559):
   `batailleReducedMatrix`, `batailleReducedMatrix_det_eq`,

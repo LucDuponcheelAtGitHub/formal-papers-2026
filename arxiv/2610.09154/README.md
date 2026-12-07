@@ -1,5 +1,7 @@
 # Double-Partition Coloring Problem (`arXiv:2610.09154v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, reductions, preprocessing rules, greedy
 heuristics, integer and linear programming formulations, pricing NP-completeness, branching scheme,
 and extended-formulation equivalences of Mauro Lucci, Graciela Nasini, Paola Tolomei, and Luis

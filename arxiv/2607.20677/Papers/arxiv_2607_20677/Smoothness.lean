@@ -47,11 +47,10 @@ D. Russell Luke, Titus Pinta, and Qinyu Yan), formalized under standard Lean axi
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- `\label{pr: C^1 implies diff}`, `\label{eq: df(z)}` (lines 523–544):
+- Proposition 3.3, Eq. (21) (lines 523–544):
   `IsGeodesicallyC1Along.hasRadialDirDerivAt`, `IsGeodesicallyC1Along.deriv_uniqueGeodesic_eq`,
   `prop33_c1_implies_radialDirDeriv`.
-- `\label{lm: bg bound}`,
-  `\label{eq: dir grad inv dir}` (lines 563–595):
+- Lemma 3.4, Eq. (25) (lines 563–595):
   `IsGeodesicallyC1On.normDirDeriv_geodesic_reversal`,
   `HasLocalUniformLipschitzGradOn.abs_sub_dirDeriv_le`,
   `HasLocalUniformLipschitzGradOn.basic_growth_bound`,
@@ -220,7 +219,7 @@ theorem IsGeodesicallyC1Along.suffix {f : G → ℝ} {x y : G}
   simp only [Function.comp_apply, φ, CenteredGeodesic.ofEndpoint_apply,
     uniqueGeodesic_suffix x y ht₀ ht]
 
-/-- First identity of `\eqref{eq: df(z)}`: for `t₀ ∈ (0, 1)` and `z = uniqueGeodesic x y t₀`,
+/-- First identity of Eq. (21): for `t₀ ∈ (0, 1)` and `z = uniqueGeodesic x y t₀`,
 `deriv (fun t ↦ f (uniqueGeodesic x y t)) t₀ = dirDeriv (ofRealFn f) z γ_{[z,y]} / (1 - t₀)`. -/
 theorem IsGeodesicallyC1Along.deriv_uniqueGeodesic_eq {f : G → ℝ} {x y : G}
     (hf : IsGeodesicallyC1Along f (CenteredGeodesic.ofEndpoint x y)) {t₀ : ℝ}
@@ -249,7 +248,7 @@ theorem IsGeodesicallyC1Along.deriv_uniqueGeodesic_eq {f : G → ℝ} {x y : G}
     (hasRadialDirDerivAt_of_hasDerivWithinAt_Ioi (hasDerivWithinAt_Ioi_of_Icc hcomp_within)).2
   exact eq_div_of_mul_eq (sub_pos.2 ht₀.2).ne' heq.symm
 
-/-- Second identity of `\eqref{eq: df(z)}`: for `t₀ ∈ (0, 1)` and `z = uniqueGeodesic x y t₀`,
+/-- Second identity of Eq. (21): for `t₀ ∈ (0, 1)` and `z = uniqueGeodesic x y t₀`,
 `dirDeriv (ofRealFn f) z γ_{[z,y]} / (1 - t₀) = normDirDeriv (ofRealFn f) z γ_{[z,y]} * dist x y`.
 -/
 theorem dirDeriv_div_one_sub_eq_normDirDeriv_mul_dist (f : G → ℝ) (x y : G) {t₀ : ℝ}
@@ -267,12 +266,12 @@ theorem dirDeriv_div_one_sub_eq_normDirDeriv_mul_dist (f : G → ℝ) (x y : G) 
       CenteredGeodesic.endpoint_ofEndpoint, dist_uniqueGeodesic_right x y ht₀_cc]
     field_simp
 
-/-- **Proposition 3.3** (`\label{pr: C^1 implies diff}` and `\eqref{eq: df(z)}`): if
+/-- **Proposition 3.3** (Eq. (21)): if
 `γ = CenteredGeodesic.ofEndpoint x y` is nontrivial (`x ≠ y`) and `f` is geodesically $C^1$ along
 `γ`, then `ofRealFn f` is radially directionally differentiable at `x` along `γ` with `dirDeriv`
 equal to the right-hand derivative of `f ∘ γ` at `0`, and at every `t₀ ∈ (0, 1)` the suffix
 geodesic from `z := uniqueGeodesic x y t₀` to `y` is nontrivial, $C^1$ for `f`, radially
-directionally differentiable, and satisfies `\eqref{eq: df(z)}`. -/
+directionally differentiable, and satisfies Eq. (21). -/
 theorem prop33_c1_implies_radialDirDeriv {f : G → ℝ} {x y : G} (hxy : x ≠ y)
     (hf : IsGeodesicallyC1Along f (CenteredGeodesic.ofEndpoint x y)) :
     HasRadialDirDerivAt (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) ∧
@@ -409,7 +408,7 @@ section UniquelyGeodesic
 
 variable [IsUniquelyGeodesicSpace G]
 
-/-- Geodesic reversal of normalized directional derivatives (`\eqref{eq: dir grad inv dir}`):
+/-- Geodesic reversal of normalized directional derivatives (Eq. (25)):
 along any nontrivial geodesic between `x, y ∈ U` under `IsGeodesicallyC1On U f`, at
 `z = γ_{[x,y]}(t₀)` (`t₀ ∈ (0, 1)`), `Df(z)[γ_{[z,x]}] = -Df(z)[γ_{[z,y]}]`. -/
 theorem IsGeodesicallyC1On.normDirDeriv_geodesic_reversal {U : Set G} {f : G → ℝ}
@@ -473,8 +472,8 @@ theorem IsGeodesicallyC1On.exists_normDirDeriv_neg_of_mem_geodesicInterior {U : 
   obtain ⟨z, hzU, t₀, ht₀, hzx, hzy, hxt⟩ := exists_extension_of_mem_geodesicInterior hx hy hyx
   exact ⟨z, hzU, hzx, hxt ▸ hf.normDirDeriv_geodesic_reversal hzU hy hzy ht₀⟩
 
-/-- Two-sided basic growth bound along geodesics (`\label{lm: bg bound}`, `\eqref{e:strong upper
-gradient}`): under `HasLocalUniformLipschitzGradOn U L f`, for all `x, y ∈ U` and `t ∈ [0, 1]`,
+/-- Two-sided basic growth bound along geodesics (Lemma 3.4, Eq. (26)):
+under `HasLocalUniformLipschitzGradOn U L f`, for all `x, y ∈ U` and `t ∈ [0, 1]`,
 `|f(γ_{[x,y]}(t)) - f(x) - t df(x)[γ_{[x,y]}]| ≤ (L / 2) t² d(x, y)²`. -/
 theorem HasLocalUniformLipschitzGradOn.abs_sub_dirDeriv_le {U : Set G} {L : ℝ} {f : G → ℝ}
     (hf : HasLocalUniformLipschitzGradOn U L f) {x y : G} (hx : x ∈ U) (hy : y ∈ U)
@@ -548,7 +547,7 @@ theorem HasLocalUniformLipschitzGradOn.abs_sub_dirDeriv_le {U : Set G} {L : ℝ}
     mul_zero, add_zero, show g 0 = f x by simp [g]] at hle_pos hge_neg
   exact abs_le.2 ⟨by dsimp [g, d₀] at hge_neg; linarith, by dsimp [g, d₀] at hle_pos; linarith⟩
 
-/-- **Lemma 3.4** (`\label{lm: bg bound}`, `\eqref{eq: bg bound}`): upper basic growth bound along
+/-- **Lemma 3.4** (Eq. (23)): upper basic growth bound along
 geodesics under `HasLocalUniformLipschitzGradOn U L f`. -/
 theorem HasLocalUniformLipschitzGradOn.basic_growth_bound {U : Set G} {L : ℝ} {f : G → ℝ}
     (hf : HasLocalUniformLipschitzGradOn U L f) {x y : G} (hx : x ∈ U) (hy : y ∈ U)
@@ -558,7 +557,7 @@ theorem HasLocalUniformLipschitzGradOn.basic_growth_bound {U : Set G} {L : ℝ} 
         L / 2 * t ^ 2 * dist x y ^ 2 := by
   linarith [(abs_le.1 (hf.abs_sub_dirDeriv_le hx hy ht)).2]
 
-/-- Local $L$-smoothness (`\eqref{eq: L-smooth}`) from `HasLocalUniformLipschitzGradOn U L f` at
+/-- Local $L$-smoothness (Eq. (24)) from `HasLocalUniformLipschitzGradOn U L f` at
 `t = 1` in Lemma 3.4. -/
 theorem HasLocalUniformLipschitzGradOn.isLocallyLSmoothOn {U : Set G} {L : ℝ} {f : G → ℝ}
     (hf : HasLocalUniformLipschitzGradOn U L f) : IsLocallyLSmoothOn U L f := by

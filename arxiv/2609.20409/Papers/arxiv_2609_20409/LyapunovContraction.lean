@@ -28,10 +28,9 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 This module formalizes the continuous-time Lyapunov matrix equations, Lyapunov-weighted vector
 and operator norms, condition numbers, and perturbed discrete-time contraction lemmas from
-Section 3 (Notation) and Appendix D (`\label{lemma: Lyapunov's fast contraction}` and
-`\label{lemma: Lyapunov's slow contraction}`) of Djamel Rassem Lamouri, Dorian Baudry, and
-Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant
-Step-Sizes"* (`arXiv:2609.20409v1`):
+Section 3 (Notation) and Appendix E (Lemmas 5 and 6, `lemmas.tex:451, 524`) of Djamel Rassem
+Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic
+Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
 
 - **Continuous Lyapunov solver (`Jᵀ L + L J = I`)**:
   `Papers.arxiv_2609_20409.lyapunovSolution`, proving symmetry, positive definiteness,
@@ -57,16 +56,16 @@ Step-Sizes"* (`arXiv:2609.20409v1`):
 
 - Section 3 (`\kappa(L) = \lambda_{\max}(L)/\lambda_{\min}(L)`): `condNumber`,
   `condNumber_eq_eigenvalues₀_div`.
-- Appendix D, Equations `\eqref{eq:lyapunov-equation-fast}` & `\eqref{eq:Lyapunov-equation-slow}`:
+- Appendix D (`Sections/Appendix_Sections/proof_thm_bias.tex:767, 1163`):
   `lyapunovSolution`, `transpose_mul_lyapunovSolution_add_mul`, `posDef_lyapunovSolution`,
   `eq_lyapunovSolution_of_transpose_mul_add_mul`.
-- Appendix D, Lemma 5: `fastAlphaStar`, `fastEps5`,
+- Appendix E, Lemma 5 (`Sections/Appendix_Sections/lemmas.tex:451`): `fastAlphaStar`, `fastEps5`,
   `lyapunov_fast_contraction`.
-- Appendix D, Lemma 6: `slowBetaStar`,
+- Appendix E, Lemma 6 (`Sections/Appendix_Sections/lemmas.tex:524`): `slowBetaStar`,
   `lyapunov_slow_contraction`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +87,8 @@ def lyapunovSolution (J : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.lyapunovSolution`. -/
 theorem lyapunovSolution_def (J : Matrix ι ι ℝ) :
-    lyapunovSolution J = Matrix.infiniteControllabilityGramian (-Jᵀ) (1 : Matrix ι ι ℝ) := rfl
+    lyapunovSolution J = Matrix.infiniteControllabilityGramian (-Jᵀ) (1 : Matrix ι ι ℝ) := by
+  rfl
 
 /-- `lyapunovSolution J` is symmetric. -/
 theorem isSymm_lyapunovSolution (J : Matrix ι ι ℝ) : (lyapunovSolution J).IsSymm :=
@@ -247,7 +247,7 @@ def lyapunovMatrixNorm (L M : Matrix ι ι ℝ) : ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.lyapunovMatrixNorm`. -/
 theorem lyapunovMatrixNorm_def (L M : Matrix ι ι ℝ) :
-    lyapunovMatrixNorm L M = Matrix.singleMetricStretching (Matrix.posSemidefRpow (1 / 2) L) M :=
+    lyapunovMatrixNorm L M = Matrix.singleMetricStretching (Matrix.posSemidefRpow (1 / 2) L) M := by
   rfl
 
 private lemma posSemidefRpow_half_mul_self {L : Matrix ι ι ℝ} (hL : L.PosDef) :
@@ -542,7 +542,7 @@ open scoped Matrix.Norms.L2Operator
 
 variable {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
 
-/-- Step-size threshold `\alpha^*(R_U)` in Lemma 5 (`\eqref{eq: alpha condition fast Lyapunov}`),
+/-- Step-size threshold `\alpha^*(R_U)` in Lemma 5 (`lemmas.tex:458`),
 using `‖J_{yx}‖^2` in the `ℓ²` operator norm. -/
 def fastAlphaStar (L J_xx : Matrix ι_x ι_x ℝ) (J_yx : Matrix ι_y ι_x ℝ)
     (R_U : ℝ) (U₀ : Matrix ι_x ι_y ℝ) (eps4 : ℝ) : ℝ :=
@@ -555,10 +555,9 @@ theorem fastAlphaStar_def (L J_xx : Matrix ι_x ι_x ℝ) (J_yx : Matrix ι_y ι
     fastAlphaStar L J_xx J_yx R_U U₀ eps4 =
       1 / (4 * ‖L‖ *
         (lyapunovMatrixNorm L J_xx ^ 2 +
-          eps4 ^ 2 * condNumber L * (R_U + ‖U₀‖) ^ 2 * ‖J_yx‖ ^ 2)) := rfl
+          eps4 ^ 2 * condNumber L * (R_U + ‖U₀‖) ^ 2 * ‖J_yx‖ ^ 2)) := by rfl
 
-/-- Step-size ratio threshold `\varepsilon_5^*` in Lemma 5
-(`\eqref{eq: eps condition for fast lyapunov contraction}`). -/
+/-- Step-size ratio threshold `\varepsilon_5^*` in Lemma 5 (`lemmas.tex:511`). -/
 def fastEps5 (L J_xx : Matrix ι_x ι_x ℝ) (J_yx : Matrix ι_y ι_x ℝ)
     (R_U : ℝ) (U₀ : Matrix ι_x ι_y ℝ) (M_J alphaStar : ℝ) : ℝ :=
   1 / (2 * ‖L‖ * (R_U + ‖U₀‖) *
@@ -569,7 +568,7 @@ theorem fastEps5_def (L J_xx : Matrix ι_x ι_x ℝ) (J_yx : Matrix ι_y ι_x �
     (R_U : ℝ) (U₀ : Matrix ι_x ι_y ℝ) (M_J alphaStar : ℝ) :
     fastEps5 L J_xx J_yx R_U U₀ M_J alphaStar =
       1 / (2 * ‖L‖ * (R_U + ‖U₀‖) *
-        (2 * alphaStar * condNumber L * ‖J_yx‖ * ‖J_xx‖ + 2 * Real.sqrt (condNumber L) * M_J)) :=
+        (2 * alphaStar * condNumber L * ‖J_yx‖ * ‖J_xx‖ + 2 * Real.sqrt (condNumber L) * M_J)) := by
   rfl
 
 /-- Strict positivity of `fastAlphaStar` on a nonempty fast index type. -/
@@ -854,7 +853,7 @@ theorem lyapunov_fast_contraction {L J_xx : Matrix ι_x ι_x ℝ} (hL : L.PosDef
     have hz : z = 0 := Subsingleton.elim z 0
     simp [hz]
 
-/-- Step-size threshold `\beta^*(R_U)` in Lemma 6 (`\eqref{eq: condition beta contraction}`). -/
+/-- Step-size threshold `\beta^*(R_U)` in Lemma 6 (`lemmas.tex:531`). -/
 def slowBetaStar (G Delta : Matrix ι_y ι_y ℝ) (M_J R_U : ℝ) : ℝ :=
   1 / (4 * ‖G‖ *
     (2 * condNumber G * ‖Delta‖ * M_J * R_U + lyapunovMatrixNorm G Delta ^ 2 +
@@ -865,7 +864,7 @@ theorem slowBetaStar_def (G Delta : Matrix ι_y ι_y ℝ) (M_J R_U : ℝ) :
     slowBetaStar G Delta M_J R_U =
       1 / (4 * ‖G‖ *
         (2 * condNumber G * ‖Delta‖ * M_J * R_U + lyapunovMatrixNorm G Delta ^ 2 +
-          condNumber G * M_J ^ 2 * R_U ^ 2)) := rfl
+          condNumber G * M_J ^ 2 * R_U ^ 2)) := by rfl
 
 /-- Strict positivity of `slowBetaStar` on a nonempty slow index type. -/
 theorem slowBetaStar_pos [Nonempty ι_y] {G Delta : Matrix ι_y ι_y ℝ} (hG : G.PosDef)

@@ -20,7 +20,7 @@ public import Mathlib.Data.Set.Basic
 Formalization of finite-set-branching atomic trees (`AtomicTree`), atomic arenas (`AtomicArena`),
 descending tree paths (`ValidPath`), and arena nodes (`ArenaNode`) with Proponent/Opponent polarity,
 following Section 3 of Waddington, Gheorghiu, and Pym (*Inferentialist
-Game Semantics*, `arXiv:2607.13855v1`).
+Game Semantics*, `arXiv:2607.13855v2`).
 
 All results are proved under standard Lean axioms over an arbitrary universe-polymorphic atom
 carrier `At : Type u`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irshadullah Khan, Bilal Khan, "A
    Quadratic-Form Representation of the Scalar Casimir Trace from Codimension-Three Riesz
-   Reduction", arXiv:2605.06693 (v1), https://arxiv.org/abs/2605.06693. Original paper copyright
+   Reduction", arXiv:2605.06693 (v2), https://arxiv.org/abs/2605.06693. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 # Codimension-Three Riesz Reduction and Dimensional Reduction Identities
 
-Formalization of Sections 3 and 4 of `arXiv:2605.06693v1` (*A Quadratic-Form Representation of
+Formalization of Sections 3 and 4 of `arXiv:2605.06693v2` (*A Quadratic-Form Representation of
 the Scalar Casimir Trace from Codimension-Three Riesz Reduction*):
 - Schwinger proper-time representation `schwinger_rpow_identity` and Euclidean Gaussian integral
   `gaussian_euclidean_integral`.
@@ -64,7 +64,7 @@ the Scalar Casimir Trace from Codimension-Three Riesz Reduction*):
 
 ## Source correspondence
 
-Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
+Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v2`):
 - Section 2: `braneRestrictedMediator_inner_eq` (brane-restriction quadratic form).
 - Section 3: `transverse_momentum_integral` (Lemma 3.1), `brane_restriction_codim_three`
   (Theorem 3.2, $g = \kappa / (6\pi^2)$, $V_{B,5/2} = g L_B^{-1}$),

@@ -11,35 +11,30 @@ module
 -/
 public import PaperLib.Optimization.VariationalAnalysis.LegendreCoercivity
 public import PaperLib.Optimization.VariationalAnalysis.ProximalAverage
-public import Mathlib.Analysis.Asymptotics.Defs
 public import Papers.arxiv_2608_27106.Defs
+public import Papers.arxiv_2608_27106.ReflexiveBanachDefs
 public import TauCeti.Analysis.Normed.Module.Dual.Reflexive.Basic
 import PaperLib.Analysis.Convex.DirectionalDerivative
 import PaperLib.Analysis.Convex.FenchelRockafellar
 import PaperLib.Analysis.Variational.DirectMethod
-import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.MeanInequalitiesPow
-import Mathlib.Topology.Baire.CompleteMetrizable
 import TauCeti.Analysis.Convex.Differentiability
 import TauCeti.Analysis.Convex.EffectiveDomain
 import TauCeti.Analysis.Convex.FenchelMoreau
 /-!
 # Section 6.1: The Condat–Vũ Algorithm in Reflexive Banach Spaces
-Formalization of Section `\ref{sect:Condat-Vu-general}` (Subsection "Reflexive Banach spaces") of
-`arXiv:2608.27106` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
-- Baire-category continuity & interior subdifferentiability for proper convex lsc functionals;
-- Banach dual optimality `\eqref{OC1-gen-n-Banach}`, `(A6)`, `(A7')`, `(A10)`/`(A11)`, `(A5)`, and
-  formal impossibility disproofs showing conjugate `(A10)`/`(A11)` fails for `p ≠ 2` and `(A4)`
-  forces affine `G` for `p > 2`;
-- Metric potential `B` (`\eqref{def-B-gen}`), coercivity `\eqref{inq}`/`\eqref{ineq4}`, and Lemma
-  `\ref{lem-str-conv}` in the satisfiable regime `p = q = 2`;
-- Well-definedness & uniqueness of Algorithm `\ref{Condat-Vu-alg}` via Tonelli's direct method and
-  `\eqref{fpi-gen-Banach}` (`2 ≤ p`, `2 ≤ q`);
-- Generalized Faulhaber bound (`1 < p`), Theorem `\ref{main-th-gen}` (`\eqref{estim:non-acc-gen}`,
-  `p = q = 2`), exact `O(1 / n)` corollary, and `(A5)` variant (see `ReflexiveBanachWitness`).
+Formalization of Section 6.1 (lines 1297–1802 of the compiled manuscript) of
+`arXiv:2608.27106v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+- Metric potential `B` (Eq. (53), L1398), coercivity Eq. (68)/Eq. (62), and Lemma 6.1 (L1600)
+  on `dom φ × dom ψ` in the satisfiable regime `p = q = 2` (see `ReflexiveBanachDefs` for `(A10)`,
+  `(A11)`, `(A7')`, and the `p ≠ 2` impossibility disproofs);
+- Well-definedness & uniqueness of Algorithm 5 (L1416) via Tonelli's direct method and
+  Eq. (54) (L1406) (`2 ≤ p`, `2 ≤ q`);
+- Generalized Faulhaber bound (`1 < p`), Theorem 6.2 (L1665, Eq. (63), `p = q = 2`), exact
+  `O(1 / n)` corollary, and `(A5)` variant (see `ReflexiveBanachWitness`).
 -/
-@[expose] public section
+public section
 open Filter Finset Function Metric Set Topology
 open scoped Pointwise
 open ContinuousLinearMap (precomp)
@@ -53,459 +48,7 @@ local notation "SD(" Z ")" => StrongDual ℝ Z
 local notation "Φ(" Z ")" => inclusionInDoubleDual ℝ Z
 local notation "Conj(" Z ")" => fenchelConjugate (LinearMap.flip (topDualPairing ℝ Z))
 local notation "Sub(" Z ")" => subdifferential (LinearMap.flip (topDualPairing ℝ Z))
-/-! ### Banach-space convex continuity and interior subdifferentiability bridge -/
-section BanachConvexBridge
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-private lemma inGamma0_exists_ball_le_of_mem_interior [CompleteSpace E] {φ : E → EReal}
-    (hφ : InGamma0 φ) (hne : (interior {x : E | φ x ≠ ⊤}).Nonempty) :
-    ∃ y₁ ∈ interior {x : E | φ x ≠ ⊤}, ∃ r > 0, ∃ M : ℝ, ∀ x ∈ ball y₁ r, φ x ≤ (M : EReal) := by
-  let U : Set E := interior {x : E | φ x ≠ ⊤}; obtain ⟨x₀, hx₀⟩ := hne
-  obtain ⟨δ, hδ, hcl⟩ := nhds_basis_closedBall.mem_iff.mp (isOpen_interior.mem_nhds hx₀)
-  let F : ℕ → Set E := fun n ↦ {x : E | φ x ≤ (n : EReal)}
-  have hF : ∀ n, IsClosed (F n) := fun n ↦
-    (lowerSemicontinuous_iff_isClosed_preimage.mp hφ.lowerSemicontinuous) (n : EReal)
-  have hcov : U ⊆ ⋃ n : ℕ, F n := fun x hx ↦ by
-    obtain ⟨n, hn⟩ := exists_nat_ge (φ x).toReal; refine mem_iUnion.mpr ⟨n, ?_⟩
-    change φ x ≤ (n : EReal)
-    rw [← EReal.coe_toReal (interior_subset hx) (hφ.ne_bot x)]; exact_mod_cast hn
-  have hex : ∃ n : ℕ, (interior (F n) ∩ U).Nonempty := by
-    by_contra hnone; push Not at hnone
-    have hd := dense_iInter_of_isOpen_nat
-      (fun n ↦ (hF n).isOpen_compl.union isClosed_closedBall.isOpen_compl) fun n ↦
-      dense_iff_inter_open.mpr fun V hV ⟨z₀, hz₀⟩ ↦ by
-        by_cases hsub : V ⊆ closedBall x₀ δ
-        · obtain ⟨z, hzV, hzF⟩ := Set.not_subset.mp fun hVF ↦
-            (hnone n).subset ⟨mem_interior.mpr ⟨V, hVF, hV, hz₀⟩, hcl (hsub hz₀)⟩
-          exact ⟨z, hzV, Or.inl hzF⟩
-        · obtain ⟨z, hzV, hzc⟩ := Set.not_subset.mp hsub; exact ⟨z, hzV, Or.inr hzc⟩
-    obtain ⟨y, hyb, hyi⟩ := dense_iff_inter_open.mp hd (ball x₀ δ) isOpen_ball
-      ⟨x₀, mem_ball_self hδ⟩
-    obtain ⟨n, hn⟩ := mem_iUnion.mp (hcov (hcl (ball_subset_closedBall hyb)))
-    exact (mem_iInter.mp hyi n).elim (· hn) (· (ball_subset_closedBall hyb))
-  obtain ⟨n, y₁, hy₁, hy₁U⟩ := hex; obtain ⟨r, hr, hb⟩ :=
-    Metric.isOpen_iff.mp (isOpen_interior.inter isOpen_interior) y₁ ⟨hy₁, hy₁U⟩
-  exact ⟨y₁, hy₁U, r, hr, (n : ℝ), fun x hx ↦ interior_subset (hb hx).1⟩
-/-- On a real Banach space, `x ↦ (φ x).toReal` of a proper convex lsc functional `φ` is
-continuous on the interior of its effective domain. -/
-theorem inGamma0_continuousOn_toReal_interior [CompleteSpace E] {φ : E → EReal}
-    (hφ : InGamma0 φ) : ContinuousOn (fun x ↦ (φ x).toReal) (interior {x : E | φ x ≠ ⊤}) := by
-  by_cases hne : (interior {x : E | φ x ≠ ⊤}).Nonempty
-  · obtain ⟨y₁, hy₁U, r, hr, M, hM⟩ := inGamma0_exists_ball_le_of_mem_interior hφ hne
-    have hconv := (TauCeti.convexOn_toReal hφ.convex_epigraph hφ.ne_bot).subset interior_subset
-      (TauCeti.convex_setOf_ne_top hφ.convex_epigraph).interior
-    refine ((hconv.continuousOn_tfae isOpen_interior hne).out 4 2).mp ?_
-    refine ⟨y₁, hy₁U, M, ?_⟩; rw [Filter.eventually_map]
-    filter_upwards [Metric.ball_mem_nhds y₁ hr, isOpen_interior.mem_nhds hy₁U] with x hx hxu
-    have hle := hM x hx
-    rwa [← EReal.coe_toReal (interior_subset hxu) (hφ.ne_bot x), EReal.coe_le_coe_iff] at hle
-  · rw [Set.not_nonempty_iff_eq_empty.mp hne]; exact continuousOn_empty _
-/-- On a real Banach space, every point in the interior of the effective domain of a proper
-convex lsc functional admits a continuous linear subgradient. -/
-theorem inGamma0_interior_effDom_subset_dom_subdifferential [CompleteSpace E] {φ : E → EReal}
-    (hφ : InGamma0 φ) : interior {x : E | φ x ≠ ⊤} ⊆ {x : E | (Sub(E) φ x).Nonempty} := by
-  intro x₀ hx₀; classical
-  have hconv := (TauCeti.convexOn_toReal hφ.convex_epigraph hφ.ne_bot).subset interior_subset
-    (TauCeti.convex_setOf_ne_top hφ.convex_epigraph).interior
-  obtain ⟨ℓ, hℓ⟩ := TauCeti.nonempty_subdifferential_ite hconv (by simpa using hx₀)
-    ((inGamma0_continuousOn_toReal_interior hφ).continuousAt (isOpen_interior.mem_nhds hx₀))
-  refine ⟨ℓ, (TauCeti.mem_subdifferential_iff_forall_toReal_add_le DP(E)
-    hφ.ne_bot (interior_subset hx₀)).mpr fun x' hx' ↦ ?_⟩
-  let z : E := x' + (1 / 2 : ℝ) • (x₀ - x')
-  have hite := (TauCeti.mem_subdifferential_ite_iff DP(E) hx₀).mp hℓ z
-    ((TauCeti.convex_setOf_ne_top hφ.convex_epigraph).add_smul_sub_mem_interior hx' hx₀
-      ⟨by norm_num, by norm_num⟩)
-  rw [LinearMap.flip_apply, topDualPairing_apply,
-    show z - x₀ = (1 / 2 : ℝ) • (x' - x₀) by dsimp [z]; rw [smul_sub]; module,
-    map_smul, smul_eq_mul] at hite
-  have hc := (TauCeti.convexOn_toReal hφ.convex_epigraph hφ.ne_bot).2 hx' (interior_subset hx₀)
-    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
-  rw [show (1 / 2 : ℝ) • x' + (1 / 2 : ℝ) • x₀ = z by dsimp [z]; rw [smul_sub]; module] at hc
-  simp only [smul_eq_mul] at hc; rw [LinearMap.flip_apply, topDualPairing_apply]; linarith
-/-- Canonical subgradient selector returning an element of `∂φ(x)` when nonempty and `0` else. -/
-noncomputable def banachSubgrad (φ : E → EReal) (x : E) : SD(E) := by
-  classical exact if h : (Sub(E) φ x).Nonempty then Classical.choose h else 0
-theorem banachSubgrad_def (φ : E → EReal) (x : E) : banachSubgrad φ x =
-    @dite (SD(E)) (Sub(E) φ x).Nonempty (Classical.propDecidable _)
-      (fun h ↦ Classical.choose h) (fun _ ↦ 0) := by classical rfl
-/-- When `∂φ(x)` is nonempty, `banachSubgrad φ x` lies in `∂φ(x)`. -/
-theorem banachSubgrad_mem_subdifferential_of_nonempty {φ : E → EReal} {x : E}
-    (hne : (Sub(E) φ x).Nonempty) : banachSubgrad φ x ∈ Sub(E) φ x := by classical
-  rw [banachSubgrad_def, dite_eq_left_of_eq_true (eq_true hne)]; exact Classical.choose_spec hne
-/-- At any interior effective-domain point on a Banach space, `banachSubgrad φ x ∈ ∂φ(x)`. -/
-theorem banachSubgrad_mem_subdifferential [CompleteSpace E] {φ : E → EReal} (hφ : InGamma0 φ)
-    {x : E} (hx : x ∈ interior {z : E | φ z ≠ ⊤}) : banachSubgrad φ x ∈ Sub(E) φ x :=
-  banachSubgrad_mem_subdifferential_of_nonempty
-    (inGamma0_interior_effDom_subset_dom_subdifferential hφ hx)
-/-- When `∂φ(x)` is a subsingleton, `banachSubgrad φ x` equals any member `ξ ∈ ∂φ(x)`. -/
-theorem banachSubgrad_eq_of_mem {φ : E → EReal} {x : E} (hsub : Set.Subsingleton (Sub(E) φ x))
-    {ξ : SD(E)} (hξ : ξ ∈ Sub(E) φ x) : banachSubgrad φ x = ξ :=
-  hsub (banachSubgrad_mem_subdifferential_of_nonempty ⟨ξ, hξ⟩) hξ
-/-- The Fenchel conjugate of any proper convex lsc functional on a real normed space belongs to
-`Γ₀(StrongDual ℝ E)`. -/
-theorem inGamma0_fenchelConjugate_banach {H : E → EReal} (hH : InGamma0 H) :
-    InGamma0 (Conj(E) H) := by
-  obtain ⟨y₀, hy₀⟩ := hH.exists_ne_top
-  obtain ⟨ℓ, c, haff, -⟩ := TauCeti.exists_affine_le_of_lt hH.convex_epigraph
-    hH.lowerSemicontinuous hH.ne_bot (x₀ := y₀) (t := (H y₀).toReal - 1)
-    ((EReal.coe_lt_coe_iff.mpr (sub_one_lt _)).trans_eq (EReal.coe_toReal hy₀ (hH.ne_bot y₀)))
-  refine ⟨⟨fun v ↦ TauCeti.fenchelConjugate_ne_bot DP(E) hy₀ v, ℓ,
-    ne_top_of_le_ne_top (EReal.coe_ne_top (-c)) (TauCeti.fenchelConjugate_le DP(E) fun y ↦ ?_)⟩,
-    TauCeti.lowerSemicontinuous_fenchelConjugate DP(E)
-      (fun y ↦ (ContinuousLinearMap.apply ℝ ℝ y).continuous) H,
-    TauCeti.convex_epigraph_fenchelConjugate DP(E) H⟩
-  rw [LinearMap.flip_apply, topDualPairing_apply]; rcases eq_or_ne (H y) ⊤ with htop | hfin
-  · rw [htop, EReal.sub_top]; exact bot_le
-  · have hle := haff y; rw [← EReal.coe_toReal hfin (hH.ne_bot y), EReal.coe_le_coe_iff] at hle
-    rw [← EReal.coe_toReal hfin (hH.ne_bot y), ← EReal.coe_sub, EReal.coe_le_coe_iff]; linarith
-/-- For globally Fréchet differentiable convex `G : E → ℝ`, `∂G(u) = {fderiv ℝ G u}`. -/
-theorem subdifferential_coe_eq_singleton_fderiv {G : E → ℝ} (hG_diff : Differentiable ℝ G)
-    (hG_conv : ConvexOn ℝ Set.univ G) (u : E) :
-    Sub(E) (fun z ↦ (G z : EReal)) u = {fderiv ℝ G u} := by
-  ext ξ; rw [Set.mem_singleton_iff]
-  exact ⟨fun hξ ↦ ContinuousLinearMap.ext fun v ↦
-      ((TauCeti.fderiv_apply_eq_of_mem_subdifferential DP(E) hξ
-        (Eventually.of_forall fun _ ↦ EReal.coe_ne_top _) (hG_diff u) v).symm).trans rfl,
-    fun h ↦ h ▸ TauCeti.mem_subdifferential_of_hasFDerivAt DP(E)
-      (by simpa using hG_conv.convex_epigraph) (fun _ ↦ EReal.coe_ne_bot _)
-      (EReal.coe_ne_top _) (hG_diff u).hasFDerivAt fun _ ↦ rfl⟩
-end BanachConvexBridge
-/-! ### Banach dual optimality, source condition, reference functions, and noise bounds -/
-section BanachAssumptions
-section SingleSpaceDefs
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-/-- Essential smoothness of `φ : E → EReal` in a real normed space. -/
-def IsBanachEssentiallySmooth (φ : E → EReal) : Prop :=
-  (interior {x : E | φ x ≠ ⊤}).Nonempty ∧ ∀ x : E, Set.Subsingleton (Sub(E) φ x)
-theorem isBanachEssentiallySmooth_def (φ : E → EReal) : IsBanachEssentiallySmooth φ =
-    ((interior {x : E | φ x ≠ ⊤}).Nonempty ∧ ∀ x : E, Set.Subsingleton (Sub(E) φ x)) := rfl
-@[simp, grind =] theorem isBanachEssentiallySmooth_iff {φ : E → EReal} :
-    IsBanachEssentiallySmooth φ ↔
-      (interior {x : E | φ x ≠ ⊤}).Nonempty ∧ ∀ x : E, Set.Subsingleton (Sub(E) φ x) := Iff.rfl
-/-- Essential strict convexity of `φ : E → EReal` via essential smoothness of its conjugate. -/
-def IsBanachEssentiallyStrictlyConvex (φ : E → EReal) : Prop :=
-  (interior {y : SD(E) | Conj(E) φ y ≠ ⊤}).Nonempty ∧
-    ∀ y : SD(E), Set.Subsingleton (Sub(SD(E)) (Conj(E) φ) y)
-theorem isBanachEssentiallyStrictlyConvex_def (φ : E → EReal) :
-    IsBanachEssentiallyStrictlyConvex φ = ((interior {y : SD(E) | Conj(E) φ y ≠ ⊤}).Nonempty ∧
-      ∀ y : SD(E), Set.Subsingleton (Sub(SD(E)) (Conj(E) φ) y)) := rfl
-@[simp, grind =] theorem isBanachEssentiallyStrictlyConvex_iff {φ : E → EReal} :
-    IsBanachEssentiallyStrictlyConvex φ ↔ (interior {y : SD(E) | Conj(E) φ y ≠ ⊤}).Nonempty ∧
-      ∀ y : SD(E), Set.Subsingleton (Sub(SD(E)) (Conj(E) φ) y) := Iff.rfl
-/-- `(p, μ)`-uniform convexity of `φ : E → EReal` via its Bregman divergence. -/
-def IsUniformlyConvexSubgrad (φ : E → EReal) (p μ : ℝ) : Prop :=
-  0 < μ ∧ ∀ u₁ u₂ : E, φ u₁ ≠ ⊤ → ∀ ξ ∈ Sub(E) φ u₂,
-    μ / p * ‖u₁ - u₂‖ ^ p ≤ bregmanDiv DP(E) φ ξ u₁ u₂
-theorem isUniformlyConvexSubgrad_def (φ : E → EReal) (p μ : ℝ) : IsUniformlyConvexSubgrad φ p μ =
-    (0 < μ ∧ ∀ u₁ u₂ : E, φ u₁ ≠ ⊤ → ∀ ξ ∈ Sub(E) φ u₂,
-      μ / p * ‖u₁ - u₂‖ ^ p ≤ bregmanDiv DP(E) φ ξ u₁ u₂) := rfl
-@[simp, grind =] theorem isUniformlyConvexSubgrad_iff {φ : E → EReal} {p μ : ℝ} :
-    IsUniformlyConvexSubgrad φ p μ ↔ 0 < μ ∧ ∀ u₁ u₂ : E, φ u₁ ≠ ⊤ → ∀ ξ ∈ Sub(E) φ u₂,
-      μ / p * ‖u₁ - u₂‖ ^ p ≤ bregmanDiv DP(E) φ ξ u₁ u₂ := Iff.rfl
-/-- Symmetric Bregman lower bound `2 * μ / p * ‖u₁ - u₂‖ ^ p ≤ D_φ^s(u₁, u₂)`. -/
-theorem IsUniformlyConvexSubgrad.symmBregmanDiv_ge {φ : E → EReal} {p μ : ℝ}
-    (hφ : IsUniformlyConvexSubgrad φ p μ) {u₁ u₂ : E} {ξ₁ ξ₂ : SD(E)} (hξ₁ : ξ₁ ∈ Sub(E) φ u₁)
-    (hξ₂ : ξ₂ ∈ Sub(E) φ u₂) :
-    2 * μ / p * ‖u₁ - u₂‖ ^ p ≤ symmBregmanDiv DP(E) φ ξ₁ ξ₂ u₁ u₂ := by
-  have h1 := hφ.2 u₁ u₂ (TauCeti.ne_top_of_mem_subdifferential _ hξ₁) ξ₂ hξ₂
-  have h2 := hφ.2 u₂ u₁ (TauCeti.ne_top_of_mem_subdifferential _ hξ₂) ξ₁ hξ₁
-  rw [norm_sub_rev] at h2; rw [symmBregmanDiv_def]; ring_nf at h1 h2 ⊢; linarith
-end SingleSpaceDefs
-variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-  [NormedAddCommGroup Y] [NormedSpace ℝ Y]
-/-- Dual subgradient reciprocity in Banach spaces: `v ∈ ∂Hf(y)` iff `Φ(y) ∈ ∂Hf^*(v)`. -/
-theorem banachDualInclusion_iff {Hf : Y → EReal} (hHf : InGamma0 Hf) (y : Y) (v : SD(Y)) :
-    v ∈ Sub(Y) Hf y ↔ Φ(Y) y ∈ Sub(SD(Y)) (Conj(Y) Hf) v := by
-  have hbiconj : fenchelConjugate (topDualPairing ℝ Y) (Conj(Y) Hf) y = Hf y :=
-    congrFun (TauCeti.fenchelConjugate_flip_fenchelConjugate_eq (B := DP(Y))
-      (fun ℓ ↦ ⟨ℓ, fun _ ↦ rfl⟩) hHf.convex_epigraph hHf.lowerSemicontinuous hHf.ne_bot) y
-  refine (TauCeti.mem_subdifferential_fenchelConjugate_iff (B := DP(Y)) (y := v)
-    (by simpa only [LinearMap.flip_flip] using hbiconj)).symm.trans ?_
-  simp only [mem_subdifferential_iff, LinearMap.flip_apply, topDualPairing_apply]; rfl
-/-- Dual optimality inclusion in Banach spaces: `Φ(K u†) ∈ ∂Hf^*(v†)`. -/
-theorem banachDualInclusion (K : X →L[ℝ] Y) {Hf : Y → EReal} (hHf : InGamma0 Hf) {uDag : X}
-    {vDag : SD(Y)} (hvDag : vDag ∈ Sub(Y) Hf (K uDag)) :
-    Φ(Y) (K uDag) ∈ Sub(SD(Y)) (Conj(Y) Hf) vDag :=
-  (banachDualInclusion_iff hHf (K uDag) vDag).mp hvDag
-/-- Dual optimality inclusion specialized to `exactDataFidelity f` when `K u† = f`. -/
-theorem banachDualInclusion_exactDataFidelity (K : X →L[ℝ] Y) {f : Y} {uDag : X}
-    (hKu : K uDag = f) (vDag : SD(Y)) :
-    Φ(Y) (K uDag) ∈ Sub(SD(Y)) (Conj(Y) (exactDataFidelity f)) vDag := by
-  refine banachDualInclusion K (VariationalAnalysis.inGamma0_charIndicator_iff.mpr
-    ⟨⟨f, Set.mem_singleton f⟩, isClosed_singleton, convex_singleton f⟩) ?_
-  rw [VariationalAnalysis.mem_subdifferential_charIndicator_iff]
-  exact ⟨hKu, fun z hz ↦ by rw [Set.mem_singleton_iff.mp hz, hKu, sub_self, map_zero]; rfl⟩
-/-- Primal–dual source condition in Banach spaces: `-K^* v† ∈ ∂(R + G)(u†)`. -/
-def SourceConditionBanach (K : X →L[ℝ] Y) (R : X → EReal) (G : X → ℝ) (uDag : X) (vDag : SD(Y)) :
-    Prop := -(precomp ℝ K vDag) ∈ Sub(X) (fun u ↦ R u + (G u : EReal)) uDag
-theorem sourceConditionBanach_def (K : X →L[ℝ] Y) (R : X → EReal) (G : X → ℝ) (uDag : X)
-    (vDag : SD(Y)) : SourceConditionBanach K R G uDag vDag =
-      (-(precomp ℝ K vDag) ∈ Sub(X) (fun u ↦ R u + (G u : EReal)) uDag) := rfl
-@[simp, grind =] theorem sourceConditionBanach_iff {K : X →L[ℝ] Y} {R : X → EReal} {G : X → ℝ}
-    {uDag : X} {vDag : SD(Y)} : SourceConditionBanach K R G uDag vDag ↔
-      -(precomp ℝ K vDag) ∈ Sub(X) (fun u ↦ R u + (G u : EReal)) uDag := Iff.rfl
-/-- Subgradient decomposition of `SourceConditionBanach`: `-(K^* v† + G'(u†)) ∈ ∂R(u†)`. -/
-theorem sourceConditionBanach_decomp {K : X →L[ℝ] Y} {R : X → EReal} {G : X → ℝ}
-    (hR : InGamma0 R) (hG_diff : Differentiable ℝ G) (hG_conv : ConvexOn ℝ Set.univ G)
-    {uDag : X} {vDag : SD(Y)} (hSC : SourceConditionBanach K R G uDag vDag) :
-    -(precomp ℝ K vDag + fderiv ℝ G uDag) ∈ Sub(X) R uDag := by
-  obtain ⟨x₀, hx₀⟩ := hR.exists_ne_top
-  have hmem := (TauCeti.subdifferential_add_coe_of_continuousAt hR.convex_epigraph hR.ne_bot hx₀
-    hG_conv hG_diff.continuous.continuousAt uDag) ▸ sourceConditionBanach_iff.mp hSC
-  obtain ⟨ξ, hξ, η, hη, heq⟩ := Set.mem_add.mp hmem
-  rw [subdifferential_coe_eq_singleton_fderiv hG_diff hG_conv uDag, Set.mem_singleton_iff] at hη
-  subst hη; rwa [show ξ = -(precomp ℝ K vDag + fderiv ℝ G uDag) by
-    rw [eq_neg_iff_add_eq_zero, add_left_comm, heq, add_neg_cancel]] at hξ
-/-- Primal reference-function assumptions on `φ : X → EReal` relative to `R : X → EReal`. -/
-def PrimalReferenceA10 (R φ : X → EReal) (p μ₁ : ℝ) : Prop :=
-  InGamma0 φ ∧ IsBanachEssentiallySmooth φ ∧ IsBanachEssentiallyStrictlyConvex φ ∧
-    {x : X | (Sub(X) R x).Nonempty} ⊆ interior {x : X | φ x ≠ ⊤} ∧
-    (IsSupercoercive R ∨ IsSupercoercive φ) ∧ IsUniformlyConvexSubgrad φ p μ₁
-theorem primalReferenceA10_def (R φ : X → EReal) (p μ₁ : ℝ) : PrimalReferenceA10 R φ p μ₁ =
-    (InGamma0 φ ∧ IsBanachEssentiallySmooth φ ∧ IsBanachEssentiallyStrictlyConvex φ ∧
-      {x : X | (Sub(X) R x).Nonempty} ⊆ interior {x : X | φ x ≠ ⊤} ∧
-      (IsSupercoercive R ∨ IsSupercoercive φ) ∧ IsUniformlyConvexSubgrad φ p μ₁) := rfl
-@[simp, grind =] theorem primalReferenceA10_iff {R φ : X → EReal} {p μ₁ : ℝ} :
-    PrimalReferenceA10 R φ p μ₁ ↔ InGamma0 φ ∧ IsBanachEssentiallySmooth φ ∧
-      IsBanachEssentiallyStrictlyConvex φ ∧ {x : X | (Sub(X) R x).Nonempty} ⊆
-      interior {x : X | φ x ≠ ⊤} ∧ (IsSupercoercive R ∨ IsSupercoercive φ) ∧
-      IsUniformlyConvexSubgrad φ p μ₁ := Iff.rfl
-/-- Dual reference-function assumptions on `ψ : StrongDual ℝ Y → EReal` relative to `Hfs_conj`. -/
-def DualReferenceA11 (Hfs_conj ψ : SD(Y) → EReal) (q μ₂ : ℝ) : Prop :=
-  InGamma0 ψ ∧ IsBanachEssentiallySmooth ψ ∧ IsBanachEssentiallyStrictlyConvex ψ ∧
-    {v : SD(Y) | (Sub(SD(Y)) Hfs_conj v).Nonempty} ⊆ interior {v : SD(Y) | ψ v ≠ ⊤} ∧
-    (IsSupercoercive Hfs_conj ∨ IsSupercoercive ψ) ∧ IsUniformlyConvexSubgrad ψ q μ₂
-theorem dualReferenceA11_def (Hfs_conj ψ : SD(Y) → EReal) (q μ₂ : ℝ) :
-    DualReferenceA11 Hfs_conj ψ q μ₂ = (InGamma0 ψ ∧ IsBanachEssentiallySmooth ψ ∧
-      IsBanachEssentiallyStrictlyConvex ψ ∧
-      {v : SD(Y) | (Sub(SD(Y)) Hfs_conj v).Nonempty} ⊆ interior {v : SD(Y) | ψ v ≠ ⊤} ∧
-      (IsSupercoercive Hfs_conj ∨ IsSupercoercive ψ) ∧ IsUniformlyConvexSubgrad ψ q μ₂) := rfl
-@[simp, grind =] theorem dualReferenceA11_iff {Hfs_conj ψ : SD(Y) → EReal} {q μ₂ : ℝ} :
-    DualReferenceA11 Hfs_conj ψ q μ₂ ↔ InGamma0 ψ ∧ IsBanachEssentiallySmooth ψ ∧
-      IsBanachEssentiallyStrictlyConvex ψ ∧
-      {v : SD(Y) | (Sub(SD(Y)) Hfs_conj v).Nonempty} ⊆ interior {v : SD(Y) | ψ v ≠ ⊤} ∧
-      (IsSupercoercive Hfs_conj ∨ IsSupercoercive ψ) ∧ IsUniformlyConvexSubgrad ψ q μ₂ := Iff.rfl
-/-- Unanchored dual subgradient noise bound in Banach spaces along a dual sequence `v`. -/
-def SubdiffNoiseBoundBanach (Hf Hfs : Y → EReal) (vDag : SD(Y)) (v : ℕ → SD(Y)) (C δ : ℝ) :
-    Prop := 0 < C ∧ ∃ ζd ∈ Sub(SD(Y)) (Conj(Y) Hfs) vDag,
-      ∃ ζ ∈ Sub(SD(Y)) (Conj(Y) Hf) vDag, ∀ k : ℕ, (ζd - ζ) (vDag - v k) ≤ C * δ * ‖vDag - v k‖
-theorem subdiffNoiseBoundBanach_def (Hf Hfs : Y → EReal) (vDag : SD(Y)) (v : ℕ → SD(Y))
-    (C δ : ℝ) : SubdiffNoiseBoundBanach Hf Hfs vDag v C δ = (0 < C ∧
-      ∃ ζd ∈ Sub(SD(Y)) (Conj(Y) Hfs) vDag, ∃ ζ ∈ Sub(SD(Y)) (Conj(Y) Hf) vDag,
-        ∀ k : ℕ, (ζd - ζ) (vDag - v k) ≤ C * δ * ‖vDag - v k‖) := rfl
-@[simp, grind =] theorem subdiffNoiseBoundBanach_iff {Hf Hfs : Y → EReal} {vDag : SD(Y)}
-    {v : ℕ → SD(Y)} {C δ : ℝ} : SubdiffNoiseBoundBanach Hf Hfs vDag v C δ ↔ 0 < C ∧
-      ∃ ζd ∈ Sub(SD(Y)) (Conj(Y) Hfs) vDag, ∃ ζ ∈ Sub(SD(Y)) (Conj(Y) Hf) vDag,
-        ∀ k : ℕ, (ζd - ζ) (vDag - v k) ≤ C * δ * ‖vDag - v k‖ := Iff.rfl
-/-- Anchored dual subgradient noise bound in Banach spaces pairing `Φ(K u†) ∈ ∂Hf^*(v†)` with
-the noise bound at `ζ = Φ(K u†)`. -/
-def AnchoredSubdiffNoiseBoundBanach (K : X →L[ℝ] Y) (Hf Hfs : Y → EReal) (uDag : X)
-    (vDag : SD(Y)) (v : ℕ → SD(Y)) (C δ : ℝ) : Prop :=
-  0 < C ∧ Φ(Y) (K uDag) ∈ Sub(SD(Y)) (Conj(Y) Hf) vDag ∧ ∃ ζd ∈ Sub(SD(Y)) (Conj(Y) Hfs) vDag,
-    ∀ k : ℕ, (ζd - Φ(Y) (K uDag)) (vDag - v k) ≤ C * δ * ‖vDag - v k‖
-theorem anchoredSubdiffNoiseBoundBanach_def (K : X →L[ℝ] Y) (Hf Hfs : Y → EReal) (uDag : X)
-    (vDag : SD(Y)) (v : ℕ → SD(Y)) (C δ : ℝ) :
-    AnchoredSubdiffNoiseBoundBanach K Hf Hfs uDag vDag v C δ = (0 < C ∧
-      Φ(Y) (K uDag) ∈ Sub(SD(Y)) (Conj(Y) Hf) vDag ∧ ∃ ζd ∈ Sub(SD(Y)) (Conj(Y) Hfs) vDag,
-        ∀ k : ℕ, (ζd - Φ(Y) (K uDag)) (vDag - v k) ≤ C * δ * ‖vDag - v k‖) := rfl
-@[simp, grind =] theorem anchoredSubdiffNoiseBoundBanach_iff {K : X →L[ℝ] Y} {Hf Hfs : Y → EReal}
-    {uDag : X} {vDag : SD(Y)} {v : ℕ → SD(Y)} {C δ : ℝ} :
-    AnchoredSubdiffNoiseBoundBanach K Hf Hfs uDag vDag v C δ ↔ 0 < C ∧
-      Φ(Y) (K uDag) ∈ Sub(SD(Y)) (Conj(Y) Hf) vDag ∧ ∃ ζd ∈ Sub(SD(Y)) (Conj(Y) Hfs) vDag,
-        ∀ k : ℕ, (ζd - Φ(Y) (K uDag)) (vDag - v k) ≤ C * δ * ‖vDag - v k‖ := Iff.rfl
-/-- An anchored Banach dual subgradient noise bound implies the unanchored bound. -/
-theorem AnchoredSubdiffNoiseBoundBanach.toSubdiffNoiseBoundBanach {K : X →L[ℝ] Y}
-    {Hf Hfs : Y → EReal} {uDag : X} {vDag : SD(Y)} {v : ℕ → SD(Y)} {C δ : ℝ}
-    (h : AnchoredSubdiffNoiseBoundBanach K Hf Hfs uDag vDag v C δ) :
-    SubdiffNoiseBoundBanach Hf Hfs vDag v C δ :=
-  ⟨h.1, let ⟨ζd, hζd, hb⟩ := h.2.2; ⟨ζd, hζd, Φ(Y) (K uDag), h.2.1, hb⟩⟩
-/-- Derivation of `SourceConditionBanach` and the dual optimality inclusion from Rockafellar's
-qualification condition and first-order optimality at `u†`. -/
-theorem sourceConditionBanach_of_A5 {K : X →L[ℝ] Y} {Hf : Y → EReal} {R : X → EReal} {G : X → ℝ}
-    {p L : ℝ} (hHf : InGamma0 Hf) (hR : InGamma0 R) (hG : IsExpSmooth G p L)
-    (hA5 : ∃ uBar : X, Hf (K uBar) ≠ ⊤ ∧ R uBar ≠ ⊤ ∧
-      ∃ M : ℝ, ∀ᶠ u in 𝓝 uBar, R u + (G u : EReal) ≤ (M : EReal))
-    (hHf_cont : ∃ x₀ : X, Hf (K x₀) ≠ ⊤ ∧ ∃ M : ℝ, ∀ᶠ y in 𝓝 (K x₀), Hf y ≤ (M : EReal))
-    {uDag : X} (hopt : (0 : SD(X)) ∈ Sub(X) (fun u ↦ Hf (K u) + (R u + (G u : EReal))) uDag) :
-    ∃ vDag : SD(Y), SourceConditionBanach K R G uDag vDag ∧
-      Φ(Y) (K uDag) ∈ Sub(SD(Y)) (Conj(Y) Hf) vDag := by
-  have hRG_in := hR.add_of_exists_ne_top hG.inGamma0
-    (let ⟨x₀, hx₀⟩ := hR.exists_ne_top; ⟨x₀, hx₀, EReal.coe_ne_top _⟩)
-  obtain ⟨uBar, hHK, hR_u, M, hM⟩ := hA5; have hopt' := (TauCeti.subdifferential_add_eq
-    (hHf.convex_epigraph.linear_preimage (K.toLinearMap.prodMap (LinearMap.id : ℝ →ₗ[ℝ] ℝ)))
-    hRG_in.convex_epigraph (fun z ↦ hHf.ne_bot (K z)) hRG_in.ne_bot
-    ⟨uBar, hHK, EReal.add_ne_top hR_u (EReal.coe_ne_top _), M, hM⟩ uDag) ▸ hopt
-  obtain ⟨ξ, hξ, η, hη, hzero⟩ := Set.mem_add.mp hopt'
-  have hneg : -ξ ∈ Sub(X) (fun u ↦ R u + (G u : EReal)) uDag := by
-    rwa [show -ξ = η from (eq_neg_of_add_eq_zero_right hzero).symm]
-  obtain ⟨x₀, hx₀_top, M', hM'⟩ := hHf_cont
-  have h0_in : InGamma0 (fun _ : X ↦ (0 : EReal)) := VariationalAnalysis.inGamma0_const_zero
-  have hξ_sum : ξ ∈ Sub(X) (fun z ↦ (0 : EReal) + Hf (K z)) uDag := by
-    simpa only [zero_add] using hξ
-  rw [TauCeti.subdifferential_add_comp_eq K h0_in.convex_epigraph hHf.convex_epigraph h0_in.ne_bot
-    hHf.ne_bot ⟨x₀, EReal.coe_ne_top _, hx₀_top, M', hM'⟩ uDag, Set.mem_add] at hξ_sum
-  obtain ⟨η₀, hη₀, _, ⟨vDag, hvDag, rfl⟩, hadd⟩ := hξ_sum
-  have hη0_zero : η₀ = 0 := ContinuousLinearMap.ext fun v ↦ by
-    have h1 := (mem_subdifferential_coe_iff DP(X) (fun _ : X ↦ (0 : ℝ))).mp hη₀ (uDag + v)
-    have h2 := (mem_subdifferential_coe_iff DP(X) (fun _ : X ↦ (0 : ℝ))).mp hη₀ (uDag - v)
-    simp only [add_sub_cancel_left, sub_sub_cancel_left, map_neg, LinearMap.neg_apply,
-      LinearMap.flip_apply, topDualPairing_apply, add_le_iff_nonpos_right] at h1 h2
-    rw [zero_apply]; linarith
-  rw [hη0_zero, zero_add] at hadd; subst hadd
-  exact ⟨vDag, by rwa [sourceConditionBanach_iff, show precomp ℝ K vDag = vDag.comp K from rfl],
-    banachDualInclusion K hHf hvDag⟩
-end BanachAssumptions
-section ConjugateImpossibility
-private lemma exists_nat_gt_mul_rpow_pos {A C α : ℝ} (hA : 0 < A) (hα : 0 < α) :
-    ∃ M : ℕ, 1 ≤ M ∧ C < A * (M : ℝ) ^ α := by
-  obtain ⟨M, hM⟩ := exists_nat_gt ((max 1 ((C + 1) / A)) ^ (1 / α))
-  have hM1 : (1 : ℝ) < M := (Real.one_le_rpow (le_max_left _ _) (div_pos one_pos hα).le).trans_lt hM
-  have hr := Real.rpow_lt_rpow (Real.rpow_nonneg (by positivity) _) hM hα
-  rw [← Real.rpow_mul (by positivity), one_div_mul_cancel hα.ne', Real.rpow_one] at hr
-  have h2 := mul_lt_mul_of_pos_left ((le_max_right 1 ((C + 1) / A)).trans_lt hr) hA
-  rw [mul_div_cancel₀ _ hA.ne'] at h2
-  exact ⟨M, by exact_mod_cast hM1.le, by linarith⟩
-private lemma cast_mul_inv_rpow {M : ℕ} (hM : (0 : ℝ) < M) (r : ℝ) :
-    (M : ℝ) * (M : ℝ)⁻¹ ^ r = (M : ℝ) ^ (1 - r) := by
-  rw [Real.rpow_sub hM 1 r, Real.rpow_one, Real.inv_rpow hM.le, div_eq_mul_inv]
-/-- No proper convex lsc functional with nonempty domain interior on a nontrivial Banach space
-can be `(r, μ)`-uniformly convex for `0 < r < 2`. -/
-theorem isUniformlyConvexSubgrad_lt_two_impossible {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] [Nontrivial E] {χ : E → EReal} {r μ : ℝ}
-    (hχ : InGamma0 χ) (hdom : (interior {x : E | χ x ≠ ⊤}).Nonempty)
-    (hr0 : 0 < r) (hr2 : r < 2) : ¬ IsUniformlyConvexSubgrad χ r μ := by
-  intro huc; have hμ : 0 < μ := huc.1; obtain ⟨x₀, hx₀⟩ := hdom
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp isOpen_interior x₀ hx₀
-  obtain ⟨w, hw⟩ := exists_ne (0 : E); have hw_pos : 0 < ‖w‖ := norm_pos_iff.mpr hw
-  let v : E := (ε / (2 * ‖w‖)) • w
-  have hv_norm : ‖v‖ = ε / 2 := by
-    rw [norm_smul, Real.norm_of_nonneg (by positivity)]; field_simp [hw_pos.ne']
-  have hv_pos : 0 < ‖v‖ := by linarith
-  let A : ℝ := 2 * μ * ‖v‖ ^ r / r; have hA_pos : 0 < A := by positivity
-  let C₀ : ℝ := (banachSubgrad χ (x₀ + v) - banachSubgrad χ x₀) v
-  obtain ⟨M, hM_nat, hM_lt⟩ := exists_nat_gt_mul_rpow_pos (C := C₀) hA_pos (sub_pos.mpr hr2)
-  have hM_pos : (0 : ℝ) < M := Nat.cast_pos.mpr hM_nat
-  let x : ℕ → E := fun i ↦ x₀ + ((i : ℝ) / (M : ℝ)) • v
-  have hx_mem : ∀ i ≤ M, x i ∈ interior {x : E | χ x ≠ ⊤} := fun i hi ↦ hball <| by
-    rw [mem_ball_iff_norm, add_sub_cancel_left, norm_smul,
-      Real.norm_of_nonneg (div_nonneg i.cast_nonneg hM_pos.le), hv_norm]
-    nlinarith [(div_le_one hM_pos).mpr (Nat.cast_le.mpr hi)]
-  have hsum := Finset.sum_le_sum fun i (hi : i ∈ Finset.range M) ↦ by
-    have hξ := huc.symmBregmanDiv_ge
-      (banachSubgrad_mem_subdifferential hχ (hx_mem (i + 1) (Finset.mem_range.mp hi)))
-      (banachSubgrad_mem_subdifferential hχ (hx_mem i (Finset.mem_range.mp hi).le))
-    have hstep : x (i + 1) - x i = (M : ℝ)⁻¹ • v := by
-      dsimp only [x]; push_cast; rw [add_sub_add_left_eq_sub, ← sub_smul]; congr 1; ring
-    rw [symmBregmanDiv_eq_pairing DP(E), LinearMap.flip_apply, topDualPairing_apply, hstep,
-      map_smul, smul_eq_mul, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hM_pos.le),
-      Real.mul_rpow (inv_nonneg.mpr hM_pos.le) (norm_nonneg v)] at hξ
-    have hmul := mul_le_mul_of_nonneg_left hξ hM_pos.le
-    rw [mul_inv_cancel_left₀ hM_pos.ne'] at hmul
-    exact (le_of_eq_of_le (by rw [← cast_mul_inv_rpow hM_pos r]; ring) hmul :
-      2 * μ / r * ‖v‖ ^ r * (M : ℝ) ^ (1 - r) ≤ _)
-  simp only [sub_apply] at hsum
-  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul,
-    Finset.sum_range_sub (fun i ↦ banachSubgrad χ (x i) v), show x 0 = x₀ by simp [x],
-    show x M = x₀ + v by simp [x, div_self hM_pos.ne']] at hsum
-  have hsum_eq : A * (M : ℝ) ^ (2 - r) = (M : ℝ) * (2 * μ / r * ‖v‖ ^ r * (M : ℝ) ^ (1 - r)) := by
-    rw [show (2 : ℝ) - r = 1 + (1 - r) by ring, Real.rpow_add hM_pos, Real.rpow_one]
-    dsimp only [A]; ring
-  dsimp only [C₀] at hM_lt; simp only [sub_apply] at hM_lt; linarith
-/-- On a nontrivial complete normed space, `PrimalReferenceA10` cannot hold for `0 < p < 2`. -/
-theorem primalReferenceA10_impossible_of_lt_two {X : Type*} [NormedAddCommGroup X]
-    [NormedSpace ℝ X] [CompleteSpace X] [Nontrivial X] {R φ : X → EReal} {p μ₁ : ℝ}
-    (hp0 : 0 < p) (hp2 : p < 2) : ¬ PrimalReferenceA10 R φ p μ₁ := fun h ↦
-  isUniformlyConvexSubgrad_lt_two_impossible h.1 h.2.1.1 hp0 hp2 h.2.2.2.2.2
-/-- On the strong dual of a nontrivial normed space, `DualReferenceA11` cannot hold for
-`0 < q < 2`. -/
-theorem dualReferenceA11_impossible_of_lt_two {Y : Type*} [NormedAddCommGroup Y]
-    [NormedSpace ℝ Y] [Nontrivial Y] {Hfs_conj ψ : SD(Y) → EReal}
-    {q μ₂ : ℝ} (hq0 : 0 < q) (hq2 : q < 2) : ¬ DualReferenceA11 Hfs_conj ψ q μ₂ := by
-  obtain ⟨y, hy⟩ := exists_ne (0 : Y)
-  obtain ⟨ℓ, _, hℓ⟩ := exists_dual_vector ℝ y (norm_ne_zero_iff.mpr hy)
-  have : Nontrivial (SD(Y)) :=
-    ⟨⟨ℓ, 0, fun h ↦ norm_ne_zero_iff.mpr hy (by simpa [h] using hℓ.symm)⟩⟩
-  exact fun h ↦ isUniformlyConvexSubgrad_lt_two_impossible h.1 h.2.1.1 hq0 hq2 h.2.2.2.2.2
-/-- Joint `PrimalReferenceA10` and `DualReferenceA11` with conjugate exponents `1 / p + 1 / q = 1`
-is impossible for every `p ≠ 2` on nontrivial reflexive Banach spaces. -/
-theorem primalReferenceA10_dualReferenceA11_impossible_of_ne_two {X Y : Type*}
-    [NormedAddCommGroup X] [NormedSpace ℝ X] [Nontrivial X]
-    [NormedAddCommGroup Y] [NormedSpace ℝ Y] [Nontrivial Y]
-    (hX_refl : Surjective Φ(X)) (_hY_refl : Surjective Φ(Y))
-    {R φ : X → EReal} {Hfs_conj ψ : SD(Y) → EReal} {p q μ₁ μ₂ : ℝ}
-    (hp : 1 < p) (hq : 1 < q) (hpq : 1 / p + 1 / q = 1) (hne : p ≠ 2)
-    (hA10 : PrimalReferenceA10 R φ p μ₁) (hA11 : DualReferenceA11 Hfs_conj ψ q μ₂) : False := by
-  have := TauCeti.completeSpace_of_surjective_inclusionInDoubleDual hX_refl
-  rcases lt_or_gt_of_ne hne with hp2 | hp2
-  · exact primalReferenceA10_impossible_of_lt_two (zero_lt_one.trans hp) hp2 hA10
-  · have hq2 : q < 2 := (one_div_lt_one_div two_pos (zero_lt_one.trans hq)).mp <| by
-      have : 1 / p < 1 / 2 := one_div_lt_one_div_of_lt two_pos hp2; linarith
-    exact dualReferenceA11_impossible_of_lt_two (zero_lt_one.trans hq) hq2 hA11
-/-- Any `(p, L)`-exponent-smooth convex functional with `2 < p` has constant Fréchet
-derivative (i.e., is affine). -/
-theorem isExpSmooth_gt_two_fderiv_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {G : E → ℝ} {p L : ℝ} (hp : 2 < p) (hG : IsExpSmooth G p L) (u₁ u₂ : E) :
-    fderiv ℝ G u₁ = fderiv ℝ G u₂ := by
-  have hp2 : 0 < p - 2 := sub_pos.mpr hp; have hp1 : 0 < p - 1 := by linarith
-  have hL : 0 ≤ L := hG.1; let v : E := u₁ - u₂
-  have h_dir : (fderiv ℝ G u₁ - fderiv ℝ G u₂) v ≤ 0 := by
-    by_contra hpos; push Not at hpos; set D : ℝ := (fderiv ℝ G u₁ - fderiv ℝ G u₂) v
-    let B : ℝ := 2 * L / p * ‖v‖ ^ p
-    obtain ⟨M, hM_nat, hM_lt⟩ := exists_nat_gt_mul_rpow_pos (C := B) hpos hp2
-    have hM_pos : (0 : ℝ) < M := Nat.cast_pos.mpr hM_nat
-    let x : ℕ → E := fun i ↦ u₂ + ((i : ℝ) / (M : ℝ)) • v
-    have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.range M) ↦ by
-      have hbd := hG.symmBregmanDiv_fderiv_le (x (i + 1)) (x i)
-      have hstep : x (i + 1) - x i = (M : ℝ)⁻¹ • v := by
-        dsimp only [x]; push_cast; rw [add_sub_add_left_eq_sub, ← sub_smul]; congr 1; ring
-      rw [hstep, map_smul, smul_eq_mul, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hM_pos.le),
-        Real.mul_rpow (inv_nonneg.mpr hM_pos.le) (norm_nonneg v)] at hbd
-      have hmul := mul_le_mul_of_nonneg_left hbd hM_pos.le
-      rw [mul_inv_cancel_left₀ hM_pos.ne'] at hmul
-      exact (hmul.trans_eq (by rw [← cast_mul_inv_rpow hM_pos p]; dsimp only [B]; ring) :
-        _ ≤ B * (M : ℝ) ^ (1 - p))
-    simp only [sub_apply] at hsum
-    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul,
-      Finset.sum_range_sub (fun i ↦ fderiv ℝ G (x i) v), show x 0 = u₂ by simp [x],
-      show x M = u₁ by simp [x, div_self hM_pos.ne', v]] at hsum
-    have hsum_eq : (M : ℝ) * (B * (M : ℝ) ^ (1 - p)) = B * (M : ℝ) ^ (2 - p) := by
-      rw [show (2 : ℝ) - p = 1 + (1 - p) by ring, Real.rpow_add hM_pos, Real.rpow_one]; ring
-    have hmul_p := mul_le_mul_of_nonneg_right (hsum.trans_eq hsum_eq)
-      (Real.rpow_nonneg hM_pos.le (p - 2))
-    rw [mul_assoc, ← Real.rpow_add hM_pos, show (2 - p) + (p - 2) = 0 by ring, Real.rpow_zero,
-      mul_one] at hmul_p; dsimp only [D] at hM_lt; simp only [sub_apply] at hM_lt; linarith
-  have hD_nn : ∀ a b : E, 0 ≤ bregmanDivergence G a b := fun a b ↦ by
-    have hb := bregmanDiv_nonneg_of_mem_subdifferential DP(E) (hG.fderiv_mem_subdifferential b)
-      (EReal.coe_ne_top (G a))
-    rwa [bregmanDiv_topDualPairing_eq_bregmanDivergence] at hb
-  have h_breg_zero : bregmanDivergence G u₁ u₂ = 0 := by
-    have hsum := symmBregmanDiv_fderiv_eq G u₁ u₂; linarith [hD_nn u₁ u₂, hD_nn u₂ u₁]
-  have h_any : ∀ w : E, (fderiv ℝ G u₁ - fderiv ℝ G u₂) w ≤ 0 := fun w ↦ by
-    by_contra hpos; push Not at hpos; set d := (fderiv ℝ G u₁ - fderiv ℝ G u₂) w
-    let K₀ : ℝ := L / p * ‖w‖ ^ p
-    obtain ⟨M, hM_nat, hM_lt⟩ := exists_nat_gt_mul_rpow_pos (C := K₀) hpos hp1
-    have hM_pos : (0 : ℝ) < M := Nat.cast_pos.mpr hM_nat; let t : ℝ := (M : ℝ)⁻¹
-    have ht_pos : 0 < t := inv_pos.mpr hM_pos
-    have hid : bregmanDivergence G (u₁ - t • w) u₂ =
-        bregmanDivergence G u₁ u₂ + bregmanDivergence G (u₁ - t • w) u₁ - t * d := by
-      simp only [bregmanDivergence_def, d, sub_apply,
-        show u₁ - t • w - u₂ = (u₁ - u₂) - t • w by abel,
-        show u₁ - t • w - u₁ = -(t • w) by abel, map_sub, map_neg, map_smul, smul_eq_mul]; ring
-    have hbd := hG.bregmanDivergence_le (u₁ - t • w) u₁
-    rw [show u₁ - t • w - u₁ = -(t • w) by abel, norm_neg, norm_smul,
-      Real.norm_of_nonneg ht_pos.le, Real.mul_rpow ht_pos.le (norm_nonneg w)] at hbd
-    have h_td : t * d ≤ K₀ * t ^ p := by linarith [hD_nn (u₁ - t • w) u₂]
-    have h_d_le : d * (M : ℝ) ^ (p - 1) ≤ K₀ := by
-      have hmul := mul_le_mul_of_nonneg_left h_td hM_pos.le
-      rw [mul_inv_cancel_left₀ hM_pos.ne'] at hmul
-      refine (mul_le_mul_of_nonneg_right hmul (Real.rpow_nonneg hM_pos.le _)).trans_eq ?_
-      dsimp only [t]; rw [show (M : ℝ) * (K₀ * (M : ℝ)⁻¹ ^ p) * (M : ℝ) ^ (p - 1) =
-          K₀ * (((M : ℝ) * (M : ℝ)⁻¹ ^ p) * (M : ℝ) ^ (p - 1)) by ring,
-        cast_mul_inv_rpow hM_pos p, ← Real.rpow_add hM_pos, show (1 - p) + (p - 1) = 0 by ring,
-        Real.rpow_zero, mul_one]
-    linarith
-  ext w; have h1 := h_any w; have h2 := h_any (-w)
-  rw [map_neg] at h2; simp only [sub_apply] at h1 h2; linarith
-end ConjugateImpossibility
+
 /-! ### Metric potential `B`, coercivity, and strict convexity -/
 section BanachMetricPotential
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -513,6 +56,7 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 section MetricPotentialDefs
 variable (K : X →L[ℝ] Y) (G : X → ℝ) (φ : X → EReal) (ψ : SD(Y) → EReal) (τ σ : ℝ)
 /-- Banach-space metric potential `B(u, v) = τ⁻¹ φ(u) + σ⁻¹ ψ(v) - ⟨v, K u⟩ - G(u)`. -/
+@[expose]
 noncomputable def condatVuBanachB (w : X × SD(Y)) : EReal :=
   ((τ⁻¹ : ℝ) : EReal) * φ w.1 + ((σ⁻¹ : ℝ) : EReal) * ψ w.2 - ((w.2 (K w.1) + G w.1 : ℝ) : EReal)
 theorem condatVuBanachB_def (w : X × SD(Y)) : condatVuBanachB K G φ ψ τ σ w =
@@ -522,6 +66,7 @@ theorem condatVuBanachB_def (w : X × SD(Y)) : condatVuBanachB K G φ ψ τ σ w
     condatVuBanachB K G φ ψ τ σ (u, v) =
       ((τ⁻¹ : ℝ) : EReal) * φ u + ((σ⁻¹ : ℝ) : EReal) * ψ v - ((v (K u) + G u : ℝ) : EReal) := rfl
 /-- Explicit continuous dual subgradient functional of `condatVuBanachB K G φ ψ τ σ`. -/
+@[expose]
 noncomputable def condatVuBanachGrad (ξφ : SD(X)) (ξψ : SD(SD(Y))) (u : X) (v : SD(Y)) :
     SD(X × SD(Y)) :=
   (τ⁻¹ • ξφ - precomp ℝ K v - fderiv ℝ G u).comp (ContinuousLinearMap.fst ℝ X SD(Y)) +
@@ -535,11 +80,13 @@ theorem condatVuBanachGrad_def (ξφ : SD(X)) (ξψ : SD(SD(Y))) (u : X) (v : SD
       (τ⁻¹ * ξφ dw.1 - v (K dw.1) - fderiv ℝ G u dw.1) + (σ⁻¹ * ξψ dw.2 - dw.2 (K u)) := by
   simp [condatVuBanachGrad_def]
 /-- Canonical subgradient selector of `condatVuBanachB` on `X × StrongDual ℝ Y`. -/
+@[expose]
 noncomputable def condatVuBanachSubgrad (w : X × SD(Y)) : SD(X × SD(Y)) :=
   condatVuBanachGrad K G τ σ (banachSubgrad φ w.1) (banachSubgrad ψ w.2) w.1 w.2
 theorem condatVuBanachSubgrad_def (w : X × SD(Y)) : condatVuBanachSubgrad K G φ ψ τ σ w =
     condatVuBanachGrad K G τ σ (banachSubgrad φ w.1) (banachSubgrad ψ w.2) w.1 w.2 := rfl
 /-- Canonical Bregman divergence associated with `condatVuBanachB`. -/
+@[expose]
 noncomputable def condatVuBanachDiv (w₁ w₂ : X × SD(Y)) : ℝ :=
   bregmanDiv DP(X × SD(Y)) (condatVuBanachB K G φ ψ τ σ)
     (condatVuBanachSubgrad K G φ ψ τ σ w₂) w₁ w₂
@@ -712,6 +259,38 @@ theorem condatVuBanachGrad_mem_subdifferential {w : X × SD(Y)} {ξφ : SD(X)} {
       sub_eq_add_neg, ← EReal.coe_neg, EReal.top_add_of_ne_bot (EReal.coe_ne_bot _)]
   have hpos := le_trans (by positivity) (hle h1 h2 hξφ hξψ); rw [bregmanDiv_def] at hpos; linarith
 end MetricPotentialCoercivity
+private lemma inGamma0_tendsto_combo_interior {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {φ : E → EReal} (hφ : InGamma0 φ) {u x₀ : E} (hu : φ u ≠ ⊤)
+    (hx₀ : x₀ ∈ interior {x : E | φ x ≠ ⊤}) :
+    Tendsto (fun s : ℝ ↦ (φ ((1 - s) • u + s • x₀)).toReal) (𝓝[>] (0 : ℝ))
+      (𝓝 (φ u).toReal) := by
+  have hconv := TauCeti.convexOn_toReal hφ.convex_epigraph hφ.ne_bot
+  have hdom := TauCeti.convex_setOf_ne_top hφ.convex_epigraph
+  rw [Metric.tendsto_nhds]; intro ε hε
+  have hopen : IsOpen {x : E | (((φ u).toReal - ε : ℝ) : EReal) < φ x} := by
+    convert ((lowerSemicontinuous_iff_isClosed_preimage.mp
+      hφ.lowerSemicontinuous) (((φ u).toReal - ε : ℝ) : EReal)).isOpen_compl using 1
+    ext x; simp
+  have hev_lt : ∀ᶠ s in 𝓝[>] (0 : ℝ),
+      (((φ u).toReal - ε : ℝ) : EReal) < φ ((1 - s) • u + s • x₀) :=
+    nhdsWithin_le_nhds <| (hopen.preimage
+      (by fun_prop : Continuous fun s : ℝ ↦ (1 - s) • u + s • x₀)).mem_nhds <| by
+        simp only [Set.mem_preimage, Set.mem_ofPred_eq, sub_zero, one_smul, zero_smul, add_zero]
+        exact (EReal.coe_lt_coe_iff.mpr (sub_lt_self _ hε)).trans_eq
+          (EReal.coe_toReal hu (hφ.ne_bot u))
+  have hev_lin : ∀ᶠ s in 𝓝[>] (0 : ℝ),
+      (1 - s) * (φ u).toReal + s * (φ x₀).toReal < (φ u).toReal + ε :=
+    nhdsWithin_le_nhds <| (by fun_prop : Continuous fun s : ℝ ↦
+      (1 - s) * (φ u).toReal + s * (φ x₀).toReal).continuousAt.eventually
+      (isOpen_Iio.mem_nhds (by simp [hε] : (1 - (0 : ℝ)) * (φ u).toReal + (0 : ℝ) * (φ x₀).toReal <
+        (φ u).toReal + ε))
+  filter_upwards [hev_lt, hev_lin, Ioo_mem_nhdsGT zero_lt_one] with s hs_lt hs_lin ⟨hs0, hs1⟩
+  have hmem := hdom hu (interior_subset hx₀) (sub_nonneg.mpr hs1.le) hs0.le (by ring)
+  have hupp := hconv.2 hu (interior_subset hx₀) (sub_nonneg.mpr hs1.le) hs0.le (by ring)
+  simp only [smul_eq_mul] at hupp
+  have hlow : (φ u).toReal - ε < (φ ((1 - s) • u + s • x₀)).toReal := by
+    rwa [← EReal.coe_toReal hmem (hφ.ne_bot _), EReal.coe_lt_coe_iff] at hs_lt
+  rw [Real.dist_eq, abs_lt]; exact ⟨by linarith, by linarith⟩
 section StrictConvexityB
 variable (hX_refl : Surjective Φ(X)) (hY_refl : Surjective Φ(Y)) (K : X →L[ℝ] Y)
   {G : X → ℝ} {φ : X → EReal} {ψ : SD(Y) → EReal} {L μ₁ μ₂ τ σ : ℝ}
@@ -719,83 +298,229 @@ variable (hX_refl : Surjective Φ(X)) (hY_refl : Surjective Φ(Y)) (K : X →L[�
   {Hfs_conj : SD(Y) → EReal} (hA10 : PrimalReferenceA10 R φ 2 μ₁)
   (hA11 : DualReferenceA11 Hfs_conj ψ 2 μ₂) (hstep : τ * (σ * ‖K‖ ^ 2 + μ₂ * L) < μ₁ * μ₂)
 include hX_refl hY_refl hτ hσ hG hA10 hA11 hstep
-private lemma strictConvex_combo_condatVuBanachB {w₀ w₁ : X × SD(Y)}
-    (hw₀ : φ w₀.1 ≠ ⊤ ∧ ψ w₀.2 ≠ ⊤) (hw₁ : φ w₁.1 ≠ ⊤ ∧ ψ w₁.2 ≠ ⊤) (hne : w₀ ≠ w₁)
+omit hτ hσ hG hstep in
+private lemma strictConvex_combo_quant_condatVuBanachB {μ_eff ν : ℝ}
+    (hle : ∀ {w₁ w₂ : X × SD(Y)}, φ w₁.1 ≠ ⊤ → ψ w₁.2 ≠ ⊤ →
+      ∀ {ξφ : SD(X)} {ξψ : SD(SD(Y))}, ξφ ∈ Sub(X) φ w₂.1 → ξψ ∈ Sub(SD(Y)) ψ w₂.2 →
+        μ_eff / 2 * ‖w₁.1 - w₂.1‖ ^ 2 + ν / 2 * ‖w₁.2 - w₂.2‖ ^ 2 ≤ bregmanDiv DP(X × SD(Y))
+          (condatVuBanachB K G φ ψ τ σ) (condatVuBanachGrad K G τ σ ξφ ξψ w₂.1 w₂.2) w₁ w₂)
+    {w₀ w₁ : X × SD(Y)} (hw₀ : φ w₀.1 ≠ ⊤ ∧ ψ w₀.2 ≠ ⊤) (hw₁ : φ w₁.1 ≠ ⊤ ∧ ψ w₁.2 ≠ ⊤)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
     (hm_int : a • w₀ + b • w₁ ∈ interior {u : X | φ u ≠ ⊤} ×ˢ interior {v : SD(Y) | ψ v ≠ ⊤}) :
-    (condatVuBanachB K G φ ψ τ σ (a • w₀ + b • w₁)).toReal <
+    (a * b / 2) * (μ_eff * ‖w₀.1 - w₁.1‖ ^ 2 + ν * ‖w₀.2 - w₁.2‖ ^ 2) ≤
       a * (condatVuBanachB K G φ ψ τ σ w₀).toReal +
-        b * (condatVuBanachB K G φ ψ τ σ w₁).toReal := by
+        b * (condatVuBanachB K G φ ψ τ σ w₁).toReal -
+        (condatVuBanachB K G φ ψ τ σ (a • w₀ + b • w₁)).toReal := by
+  have := TauCeti.completeSpace_of_surjective_inclusionInDoubleDual hX_refl
+  have := TauCeti.completeSpace_of_surjective_inclusionInDoubleDual
+    (TauCeti.surjective_inclusionInDoubleDual_strongDual hY_refl)
+  set w₂ := a • w₀ + b • w₁
+  obtain ⟨ξφ, hξφ⟩ := inGamma0_interior_effDom_subset_dom_subdifferential hA10.1 hm_int.1
+  obtain ⟨ξψ, hξψ⟩ := inGamma0_interior_effDom_subset_dom_subdifferential hA11.1 hm_int.2
+  have hw₀₂ : w₀ - w₂ = b • (w₀ - w₁) := by
+    calc w₀ - w₂ = (a + b) • w₀ - (a • w₀ + b • w₁) := by rw [hab, one_smul]
+      _ = b • (w₀ - w₁) := by module
+  have hw₁₂ : w₁ - w₂ = (-a) • (w₀ - w₁) := by
+    calc w₁ - w₂ = (a + b) • w₁ - (a • w₀ + b • w₁) := by rw [hab, one_smul]
+      _ = (-a) • (w₀ - w₁) := by module
+  have hlin : a * (condatVuBanachGrad K G τ σ ξφ ξψ w₂.1 w₂.2) (w₀ - w₂) +
+      b * (condatVuBanachGrad K G τ σ ξφ ξψ w₂.1 w₂.2) (w₁ - w₂) = 0 := by
+    rw [← smul_eq_mul, ← smul_eq_mul, ← map_smul, ← map_smul, ← map_add,
+      show a • (w₀ - w₂) + b • (w₁ - w₂) = 0 by rw [hw₀₂, hw₁₂]; module, map_zero]
+  have hb0 := hle hw₀.1 hw₀.2 hξφ hξψ; have hb1 := hle hw₁.1 hw₁.2 hξφ hξψ
+  simp only [bregmanDiv_def, LinearMap.flip_apply, topDualPairing_apply] at hb0 hb1
+  have hcomb : a * (μ_eff / 2 * ‖w₀.1 - w₂.1‖ ^ 2 + ν / 2 * ‖w₀.2 - w₂.2‖ ^ 2) +
+      b * (μ_eff / 2 * ‖w₁.1 - w₂.1‖ ^ 2 + ν / 2 * ‖w₁.2 - w₂.2‖ ^ 2) ≤
+      a * (condatVuBanachB K G φ ψ τ σ w₀).toReal +
+        b * (condatVuBanachB K G φ ψ τ σ w₁).toReal -
+        (condatVuBanachB K G φ ψ τ σ w₂).toReal := by
+    linarith [add_le_add (mul_le_mul_of_nonneg_left hb0 ha.le)
+        (mul_le_mul_of_nonneg_left hb1 hb.le),
+      show a * (condatVuBanachB K G φ ψ τ σ w₂).toReal +
+        b * (condatVuBanachB K G φ ψ τ σ w₂).toReal = (condatVuBanachB K G φ ψ τ σ w₂).toReal by
+          rw [← add_mul, hab, one_mul]]
+  have h1 : ‖w₀.1 - w₂.1‖ = b * ‖w₀.1 - w₁.1‖ := by
+    rw [show w₀.1 - w₂.1 = (w₀ - w₂).1 from rfl, hw₀₂, Prod.smul_fst, norm_smul,
+      Real.norm_of_nonneg hb.le]; rfl
+  have h2 : ‖w₀.2 - w₂.2‖ = b * ‖w₀.2 - w₁.2‖ := by
+    rw [show w₀.2 - w₂.2 = (w₀ - w₂).2 from rfl, hw₀₂, Prod.smul_snd, norm_smul,
+      Real.norm_of_nonneg hb.le]; rfl
+  have h3 : ‖w₁.1 - w₂.1‖ = a * ‖w₀.1 - w₁.1‖ := by
+    rw [show w₁.1 - w₂.1 = (w₁ - w₂).1 from rfl, hw₁₂, Prod.smul_fst, norm_smul,
+      Real.norm_of_nonpos (neg_nonpos.mpr ha.le), neg_neg]; rfl
+  have h4 : ‖w₁.2 - w₂.2‖ = a * ‖w₀.2 - w₁.2‖ := by
+    rw [show w₁.2 - w₂.2 = (w₁ - w₂).2 from rfl, hw₁₂, Prod.smul_snd, norm_smul,
+      Real.norm_of_nonpos (neg_nonpos.mpr ha.le), neg_neg]; rfl
+  rw [h1, h2, h3, h4] at hcomb
+  calc (a * b / 2) * (μ_eff * ‖w₀.1 - w₁.1‖ ^ 2 + ν * ‖w₀.2 - w₁.2‖ ^ 2)
+      = (a * b / 2) * (a + b) * (μ_eff * ‖w₀.1 - w₁.1‖ ^ 2 + ν * ‖w₀.2 - w₁.2‖ ^ 2) := by
+          rw [hab, mul_one]
+    _ = a * (μ_eff / 2 * (b * ‖w₀.1 - w₁.1‖) ^ 2 + ν / 2 * (b * ‖w₀.2 - w₁.2‖) ^ 2) +
+          b * (μ_eff / 2 * (a * ‖w₀.1 - w₁.1‖) ^ 2 + ν / 2 * (a * ‖w₀.2 - w₁.2‖) ^ 2) := by ring
+    _ ≤ _ := hcomb
+omit hX_refl hY_refl hτ hσ hstep in
+private lemma tendsto_toReal_condatVuBanachB_combo {w z₀ : X × SD(Y)}
+    (hw : φ w.1 ≠ ⊤ ∧ ψ w.2 ≠ ⊤)
+    (hz₀ : z₀ ∈ interior {u : X | φ u ≠ ⊤} ×ˢ interior {v : SD(Y) | ψ v ≠ ⊤}) :
+    Tendsto (fun s : ℝ ↦ (condatVuBanachB K G φ ψ τ σ ((1 - s) • w + s • z₀)).toReal)
+      (𝓝[>] (0 : ℝ)) (𝓝 (condatVuBanachB K G φ ψ τ σ w).toReal) := by
+  have hdom1 := TauCeti.convex_setOf_ne_top hA10.1.convex_epigraph
+  have hdom2 := TauCeti.convex_setOf_ne_top hA11.1.convex_epigraph
+  have hcont_line : Continuous (fun s : ℝ ↦ ((1 - s) • w + s • z₀).2
+      (K ((1 - s) • w + s • z₀).1) + G ((1 - s) • w + s • z₀).1) :=
+    ((continuous_snd.clm_apply (K.continuous.comp continuous_fst)).add
+      (hG.2.1.continuous.comp continuous_fst)).comp <| by fun_prop
+  have h0 : ((1 - (0 : ℝ)) • w + (0 : ℝ) • z₀).2 (K ((1 - (0 : ℝ)) • w + (0 : ℝ) • z₀).1) +
+      G ((1 - (0 : ℝ)) • w + (0 : ℝ) • z₀).1 = w.2 (K w.1) + G w.1 := by simp
+  have ht := (((inGamma0_tendsto_combo_interior hA10.1 hw.1 hz₀.1).const_mul τ⁻¹).add
+    ((inGamma0_tendsto_combo_interior hA11.1 hw.2 hz₀.2).const_mul σ⁻¹)).sub
+    ((hcont_line.tendsto 0).mono_left nhdsWithin_le_nhds |>.mono_right (le_of_eq (congrArg 𝓝 h0)))
+  rw [← toReal_condatVuBanachB K G hA10.1.ne_bot hA11.1.ne_bot hw.1 hw.2] at ht
+  refine ht.congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with s ⟨hs0, hs1⟩
+  exact (toReal_condatVuBanachB K G hA10.1.ne_bot hA11.1.ne_bot (w := (1 - s) • w + s • z₀)
+    (hdom1 hw.1 (interior_subset hz₀.1) (sub_nonneg.mpr hs1.le) hs0.le (by ring))
+    (hdom2 hw.2 (interior_subset hz₀.2) (sub_nonneg.mpr hs1.le) hs0.le (by ring))).symm
+/-- **Lemma 6.1** (Sec 6.1, L1600–1609): strict convexity of the Banach metric potential `B` on
+its full effective domain `dom φ ×ˢ dom ψ` under the step-size condition (`p = q = 2`). -/
+theorem strictConvexOn_condatVuBanachB :
+    StrictConvexOn ℝ ({u : X | φ u ≠ ⊤} ×ˢ {v : SD(Y) | ψ v ≠ ⊤})
+      (fun w ↦ (condatVuBanachB K G φ ψ τ σ w).toReal) := by
+  have hdom1 := TauCeti.convex_setOf_ne_top hA10.1.convex_epigraph
+  have hdom2 := TauCeti.convex_setOf_ne_top hA11.1.convex_epigraph
+  refine ⟨hdom1.prod hdom2, fun w₀ hw₀ w₁ hw₁ hne a b ha hb hab ↦ ?_⟩
+  obtain ⟨x₀, hx₀⟩ := hA10.2.1.1; obtain ⟨y₀, hy₀⟩ := hA11.2.1.1
+  let z₀ : X × SD(Y) := (x₀, y₀); let w₂ : X × SD(Y) := a • w₀ + b • w₁
+  have hz₀ : z₀ ∈ interior {u : X | φ u ≠ ⊤} ×ˢ interior {v : SD(Y) | ψ v ≠ ⊤} := ⟨hx₀, hy₀⟩
+  have hw₂ : φ w₂.1 ≠ ⊤ ∧ ψ w₂.2 ≠ ⊤ := (hdom1.prod hdom2) hw₀ hw₁ ha.le hb.le hab
   have := TauCeti.completeSpace_of_surjective_inclusionInDoubleDual hX_refl
   have := TauCeti.completeSpace_of_surjective_inclusionInDoubleDual
     (TauCeti.surjective_inclusionInDoubleDual_strongDual hY_refl)
   obtain ⟨μ_eff, hμ_eff, ν, hν, -, hle⟩ := exists_coercive_pair_condatVuBanachB K
     hτ hσ hA10.1.ne_bot hA11.1.ne_bot hG hA10.2.2.2.2.2 hA11.2.2.2.2.2 hstep
-  set w₂ := a • w₀ + b • w₁
-  obtain ⟨ξφ, hξφ⟩ := inGamma0_interior_effDom_subset_dom_subdifferential hA10.1 hm_int.1
-  obtain ⟨ξψ, hξψ⟩ := inGamma0_interior_effDom_subset_dom_subdifferential hA11.1 hm_int.2
-  set g := condatVuBanachGrad K G τ σ ξφ ξψ w₂.1 w₂.2
-  have hlin : a * g (w₀ - w₂) + b * g (w₁ - w₂) = 0 := by
-    rw [← smul_eq_mul, ← smul_eq_mul, ← map_smul, ← map_smul, ← map_add,
-      show a • (w₀ - w₂) + b • (w₁ - w₂) = 0 by
-        calc _ = (a • w₀ + b • w₁) - (a + b) • w₂ := by module
-          _ = 0 := by rw [hab, one_smul, sub_self], map_zero]
-  have hw₀₂ : w₀ ≠ w₂ := fun heq ↦ hne <| by
-    have hdiff : w₀ - w₂ = b • (w₀ - w₁) := by
-      calc _ = (a + b) • w₀ - (a • w₀ + b • w₁) := by rw [hab, one_smul]
-        _ = b • (w₀ - w₁) := by module
-    rw [← heq, sub_self] at hdiff
-    exact sub_eq_zero.mp ((smul_eq_zero.mp hdiff.symm).resolve_left hb.ne')
-  have hpos0 : 0 < μ_eff / 2 * ‖w₀.1 - w₂.1‖ ^ 2 + ν / 2 * ‖w₀.2 - w₂.2‖ ^ 2 := by
-    by_cases hu : w₀.1 = w₂.1
-    · have := norm_sub_pos_iff.mpr fun hv ↦ hw₀₂ (Prod.ext hu hv); positivity
+  have hq_s : ∀ᶠ s in 𝓝[>] (0 : ℝ),
+      (a * b / 2) * (1 - s) ^ 2 * (μ_eff * ‖w₀.1 - w₁.1‖ ^ 2 + ν * ‖w₀.2 - w₁.2‖ ^ 2) ≤
+        a * (condatVuBanachB K G φ ψ τ σ ((1 - s) • w₀ + s • z₀)).toReal +
+          b * (condatVuBanachB K G φ ψ τ σ ((1 - s) • w₁ + s • z₀)).toReal -
+          (condatVuBanachB K G φ ψ τ σ ((1 - s) • w₂ + s • z₀)).toReal := by
+    filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with s ⟨hs0, hs1⟩
+    set w₀s := (1 - s) • w₀ + s • z₀; set w₁s := (1 - s) • w₁ + s • z₀
+    have hw₀s : φ w₀s.1 ≠ ⊤ ∧ ψ w₀s.2 ≠ ⊤ :=
+      ⟨hdom1 hw₀.1 (interior_subset hx₀) (sub_nonneg.mpr hs1.le) hs0.le (by ring),
+        hdom2 hw₀.2 (interior_subset hy₀) (sub_nonneg.mpr hs1.le) hs0.le (by ring)⟩
+    have hw₁s : φ w₁s.1 ≠ ⊤ ∧ ψ w₁s.2 ≠ ⊤ :=
+      ⟨hdom1 hw₁.1 (interior_subset hx₀) (sub_nonneg.mpr hs1.le) hs0.le (by ring),
+        hdom2 hw₁.2 (interior_subset hy₀) (sub_nonneg.mpr hs1.le) hs0.le (by ring)⟩
+    have hw₂s_eq : a • w₀s + b • w₁s = (1 - s) • w₂ + s • z₀ := by
+      dsimp only [w₀s, w₁s, w₂]
+      calc a • ((1 - s) • w₀ + s • z₀) + b • ((1 - s) • w₁ + s • z₀)
+          = (1 - s) • (a • w₀ + b • w₁) + (a + b) • (s • z₀) := by module
+        _ = (1 - s) • (a • w₀ + b • w₁) + s • z₀ := by rw [hab, one_smul]
+    have hm_int : a • w₀s + b • w₁s ∈
+        interior {u : X | φ u ≠ ⊤} ×ˢ interior {v : SD(Y) | ψ v ≠ ⊤} := by
+      rw [hw₂s_eq]
+      exact ⟨hdom1.combo_self_interior_mem_interior hw₂.1 hx₀ (sub_nonneg.mpr hs1.le) hs0 (by ring),
+        hdom2.combo_self_interior_mem_interior hw₂.2 hy₀ (sub_nonneg.mpr hs1.le) hs0 (by ring)⟩
+    have hq := strictConvex_combo_quant_condatVuBanachB hX_refl hY_refl K hA10 hA11
+      hle hw₀s hw₁s ha hb hab hm_int
+    have hdiff : w₀s - w₁s = (1 - s) • (w₀ - w₁) := by dsimp [w₀s, w₁s]; module
+    have hn1 : ‖w₀s.1 - w₁s.1‖ = (1 - s) * ‖w₀.1 - w₁.1‖ := by
+      rw [show w₀s.1 - w₁s.1 = (w₀s - w₁s).1 from rfl, hdiff, Prod.smul_fst, norm_smul,
+        Real.norm_of_nonneg (sub_nonneg.mpr hs1.le)]; rfl
+    have hn2 : ‖w₀s.2 - w₁s.2‖ = (1 - s) * ‖w₀.2 - w₁.2‖ := by
+      rw [show w₀s.2 - w₁s.2 = (w₀s - w₁s).2 from rfl, hdiff, Prod.smul_snd, norm_smul,
+        Real.norm_of_nonneg (sub_nonneg.mpr hs1.le)]; rfl
+    rw [hw₂s_eq, hn1, hn2] at hq
+    refine hq.trans_eq' ?_; ring
+  have ht_lhs : Tendsto (fun s : ℝ ↦ (a * b / 2) * (1 - s) ^ 2 *
+        (μ_eff * ‖w₀.1 - w₁.1‖ ^ 2 + ν * ‖w₀.2 - w₁.2‖ ^ 2)) (𝓝[>] (0 : ℝ))
+      (𝓝 ((a * b / 2) * (μ_eff * ‖w₀.1 - w₁.1‖ ^ 2 + ν * ‖w₀.2 - w₁.2‖ ^ 2))) :=
+    ((continuous_const.mul ((continuous_const.sub continuous_id).pow 2)).mul
+      continuous_const).continuousWithinAt.tendsto.trans_eq (by simp)
+  have ht_rhs : Tendsto (fun s : ℝ ↦
+      a * (condatVuBanachB K G φ ψ τ σ ((1 - s) • w₀ + s • z₀)).toReal +
+        b * (condatVuBanachB K G φ ψ τ σ ((1 - s) • w₁ + s • z₀)).toReal -
+        (condatVuBanachB K G φ ψ τ σ ((1 - s) • w₂ + s • z₀)).toReal) (𝓝[>] (0 : ℝ))
+      (𝓝 (a * (condatVuBanachB K G φ ψ τ σ w₀).toReal +
+        b * (condatVuBanachB K G φ ψ τ σ w₁).toReal -
+        (condatVuBanachB K G φ ψ τ σ w₂).toReal)) :=
+    (((tendsto_toReal_condatVuBanachB_combo K hG hA10 hA11 hw₀ hz₀).const_mul
+        a).add ((tendsto_toReal_condatVuBanachB_combo K hG hA10 hA11 hw₁
+        hz₀).const_mul b)).sub
+      (tendsto_toReal_condatVuBanachB_combo K hG hA10 hA11 hw₂ hz₀)
+  have hlim := le_of_tendsto_of_tendsto ht_lhs ht_rhs hq_s
+  have hpos : 0 < μ_eff * ‖w₀.1 - w₁.1‖ ^ 2 + ν * ‖w₀.2 - w₁.2‖ ^ 2 := by
+    by_cases hu : w₀.1 = w₁.1
+    · have := norm_sub_pos_iff.mpr fun hv ↦ hne (Prod.ext hu hv); positivity
     · have := norm_sub_pos_iff.mpr hu; positivity
-  have hb0 := lt_of_lt_of_le hpos0 (hle hw₀.1 hw₀.2 hξφ hξψ)
-  have hb1 := le_trans (by positivity) (hle hw₁.1 hw₁.2 hξφ hξψ)
-  simp only [bregmanDiv_def, LinearMap.flip_apply, topDualPairing_apply] at hb0 hb1
-  linarith [add_pos_of_pos_of_nonneg (mul_pos ha hb0) (mul_nonneg hb.le hb1),
-    show a * (condatVuBanachB K G φ ψ τ σ w₂).toReal +
-      b * (condatVuBanachB K G φ ψ τ σ w₂).toReal = (condatVuBanachB K G φ ψ τ σ w₂).toReal by
-        rw [← add_mul, hab, one_mul]]
-/-- Strict convexity of the Banach metric potential `B` on `interior (dom φ) ×ˢ interior (dom ψ)`
-under the step-size condition (`p = q = 2`). -/
-theorem strictConvexOn_condatVuBanachB :
-    StrictConvexOn ℝ (interior {u : X | φ u ≠ ⊤} ×ˢ interior {v : SD(Y) | ψ v ≠ ⊤})
-      (fun w ↦ (condatVuBanachB K G φ ψ τ σ w).toReal) := by
-  have hS := (TauCeti.convex_setOf_ne_top hA10.1.convex_epigraph).interior.prod
-    (TauCeti.convex_setOf_ne_top hA11.1.convex_epigraph).interior
-  exact ⟨hS, fun w₀ hw₀ w₁ hw₁ hne a b ha hb hab ↦
-    strictConvex_combo_condatVuBanachB hX_refl hY_refl K hτ hσ hG hA10 hA11 hstep
-      ⟨interior_subset hw₀.1, interior_subset hw₀.2⟩
-      ⟨interior_subset hw₁.1, interior_subset hw₁.2⟩ hne ha hb hab (hS hw₀ hw₁ ha.le hb.le hab)⟩
-/-- Convexity of the Banach metric potential `B` on `interior (dom φ) ×ˢ interior (dom ψ)`. -/
+  dsimp only; simp only [smul_eq_mul]
+  linarith [mul_pos (by positivity : 0 < a * b / 2) hpos]
+/-- Convexity of `condatVuBanachB` on its full effective domain `dom φ ×ˢ dom ψ`. -/
 theorem convexOn_condatVuBanachB :
-    ConvexOn ℝ (interior {u : X | φ u ≠ ⊤} ×ˢ interior {v : SD(Y) | ψ v ≠ ⊤})
+    ConvexOn ℝ ({u : X | φ u ≠ ⊤} ×ˢ {v : SD(Y) | ψ v ≠ ⊤})
       (fun w ↦ (condatVuBanachB K G φ ψ τ σ w).toReal) :=
   (strictConvexOn_condatVuBanachB hX_refl hY_refl K hτ hσ hG hA10 hA11 hstep).convexOn
+/-- Epigraph convexity of `condatVuBanachB` over `(X × SD(Y)) × ℝ`. -/
+theorem convex_epigraph_condatVuBanachB :
+    Convex ℝ {p : (X × SD(Y)) × ℝ | condatVuBanachB K G φ ψ τ σ p.1 ≤ (p.2 : EReal)} := by
+  have hconv := convexOn_condatVuBanachB hX_refl hY_refl K hτ hσ hG hA10 hA11 hstep
+  have hne_top : ∀ {w : X × SD(Y)}, condatVuBanachB K G φ ψ τ σ w ≠ ⊤ →
+      φ w.1 ≠ ⊤ ∧ ψ w.2 ≠ ⊤ := fun {w} hw ↦
+    ⟨fun ht ↦ hw <| by
+      rw [condatVuBanachB_def, ht, EReal.coe_mul_top_of_pos (inv_pos.mpr hτ),
+        EReal.top_add_of_ne_bot (coe_mul_ne_bot_of_pos (inv_pos.mpr hσ) (hA11.1.ne_bot w.2)),
+        sub_eq_add_neg, ← EReal.coe_neg, EReal.top_add_of_ne_bot (EReal.coe_ne_bot _)],
+    fun ht ↦ hw <| by
+      rw [condatVuBanachB_def, ht, EReal.coe_mul_top_of_pos (inv_pos.mpr hσ),
+        EReal.add_top_of_ne_bot (coe_mul_ne_bot_of_pos (inv_pos.mpr hτ) (hA10.1.ne_bot w.1)),
+        sub_eq_add_neg, ← EReal.coe_neg, EReal.top_add_of_ne_bot (EReal.coe_ne_bot _)]⟩
+  intro p₁ hp₁ p₂ hp₂ a b ha hb hab
+  have hp₁t : condatVuBanachB K G φ ψ τ σ p₁.1 ≠ ⊤ := (lt_of_le_of_lt hp₁ (EReal.coe_lt_top _)).ne
+  have hp₂t : condatVuBanachB K G φ ψ τ σ p₂.1 ≠ ⊤ := (lt_of_le_of_lt hp₂ (EReal.coe_lt_top _)).ne
+  have hdom₁ := hne_top hp₁t; have hdom₂ := hne_top hp₂t
+  have hdom_ab := hconv.1 hdom₁ hdom₂ ha hb hab
+  have hbot := condatVuBanachB_ne_bot K G hτ hσ hA10.1.ne_bot hA11.1.ne_bot
+  have hfin_ab := condatVuBanachB_ne_top K G (τ := τ) (σ := σ) hA10.1.ne_bot hA11.1.ne_bot
+    hdom_ab.1 hdom_ab.2
+  change condatVuBanachB K G φ ψ τ σ (a • p₁.1 + b • p₂.1) ≤ ((a * p₁.2 + b * p₂.2 : ℝ) : EReal)
+  rw [← EReal.coe_toReal hfin_ab (hbot _), EReal.coe_le_coe_iff]
+  have h1 : (condatVuBanachB K G φ ψ τ σ p₁.1).toReal ≤ p₁.2 := by
+    change condatVuBanachB K G φ ψ τ σ p₁.1 ≤ (p₁.2 : EReal) at hp₁
+    rwa [← EReal.coe_toReal hp₁t (hbot _), EReal.coe_le_coe_iff] at hp₁
+  have h2 : (condatVuBanachB K G φ ψ τ σ p₂.1).toReal ≤ p₂.2 := by
+    change condatVuBanachB K G φ ψ τ σ p₂.1 ≤ (p₂.2 : EReal) at hp₂
+    rwa [← EReal.coe_toReal hp₂t (hbot _), EReal.coe_le_coe_iff] at hp₂
+  have hcomb : (condatVuBanachB K G φ ψ τ σ (a • p₁.1 + b • p₂.1)).toReal ≤
+      a * (condatVuBanachB K G φ ψ τ σ p₁.1).toReal +
+        b * (condatVuBanachB K G φ ψ τ σ p₂.1).toReal := by
+    simpa only [smul_eq_mul] using hconv.2 hdom₁ hdom₂ ha hb hab
+  exact hcomb.trans (by nlinarith)
+/-- Strict convexity of `condatVuBanachB` on `interior (dom φ) ×ˢ interior (dom ψ)`. -/
+theorem strictConvexOn_interior_condatVuBanachB :
+    StrictConvexOn ℝ (interior {u : X | φ u ≠ ⊤} ×ˢ interior {v : SD(Y) | ψ v ≠ ⊤})
+      (fun w ↦ (condatVuBanachB K G φ ψ τ σ w).toReal) :=
+  ⟨(TauCeti.convex_setOf_ne_top hA10.1.convex_epigraph).interior.prod
+    (TauCeti.convex_setOf_ne_top hA11.1.convex_epigraph).interior,
+   fun _ hw₀ _ hw₁ hne _ _ ha hb hab ↦
+    (strictConvexOn_condatVuBanachB hX_refl hY_refl K hτ hσ hG hA10 hA11 hstep).2
+      ⟨interior_subset hw₀.1, interior_subset hw₀.2⟩
+      ⟨interior_subset hw₁.1, interior_subset hw₁.2⟩ hne ha hb hab⟩
 /-- Global strict convexity of `B` on `Set.univ` when `dom φ = univ` and `dom ψ = univ`. -/
 theorem strictConvexOn_univ_condatVuBanachB (hφ_full : ∀ u, φ u ≠ ⊤) (hψ_full : ∀ v, ψ v ≠ ⊤) :
     StrictConvexOn ℝ Set.univ (fun w ↦ (condatVuBanachB K G φ ψ τ σ w).toReal) := by
-  have huniv : interior {u : X | φ u ≠ ⊤} ×ˢ interior {v : SD(Y) | ψ v ≠ ⊤} = Set.univ := by
+  have huniv : ({u : X | φ u ≠ ⊤} ×ˢ {v : SD(Y) | ψ v ≠ ⊤}) = Set.univ := by
     rw [Set.eq_univ_of_forall (s := {u : X | φ u ≠ ⊤}) hφ_full,
-      Set.eq_univ_of_forall (s := {v : SD(Y) | ψ v ≠ ⊤}) hψ_full,
-      interior_univ, interior_univ, Set.univ_prod_univ]
+      Set.eq_univ_of_forall (s := {v : SD(Y) | ψ v ≠ ⊤}) hψ_full, Set.univ_prod_univ]
   simpa only [huniv] using
     strictConvexOn_condatVuBanachB hX_refl hY_refl K hτ hσ hG hA10 hA11 hstep
-/-- Strict midpoint convexity of `B` whenever `w₀ ∈ dom φ × dom ψ` and
-`w₁ ∈ interior (dom φ) × interior (dom ψ)`. -/
+/-- Strict midpoint convexity of `B` whenever `w₀, w₁ ∈ dom φ ×ˢ dom ψ` are distinct. -/
 theorem strict_midpoint_condatVuBanachB {w₀ w₁ : X × SD(Y)} (hw₀ : φ w₀.1 ≠ ⊤ ∧ ψ w₀.2 ≠ ⊤)
-    (hw₁ : w₁ ∈ interior {u : X | φ u ≠ ⊤} ×ˢ interior {v : SD(Y) | ψ v ≠ ⊤}) (hne : w₀ ≠ w₁) :
+    (hw₁ : φ w₁.1 ≠ ⊤ ∧ ψ w₁.2 ≠ ⊤) (hne : w₀ ≠ w₁) :
     (condatVuBanachB K G φ ψ τ σ ((1 / 2 : ℝ) • w₀ + (1 / 2 : ℝ) • w₁)).toReal <
       (1 / 2 : ℝ) * (condatVuBanachB K G φ ψ τ σ w₀).toReal +
         (1 / 2 : ℝ) * (condatVuBanachB K G φ ψ τ σ w₁).toReal :=
-  strictConvex_combo_condatVuBanachB hX_refl hY_refl K hτ hσ hG hA10 hA11 hstep
-    hw₀ ⟨interior_subset hw₁.1, interior_subset hw₁.2⟩ hne (by norm_num) (by norm_num)
-    (by norm_num)
-    ⟨(TauCeti.convex_setOf_ne_top hA10.1.convex_epigraph).combo_self_interior_mem_interior
-        hw₀.1 hw₁.1 (by norm_num) (by norm_num) (by norm_num),
-      (TauCeti.convex_setOf_ne_top hA11.1.convex_epigraph).combo_self_interior_mem_interior
-        hw₀.2 hw₁.2 (by norm_num) (by norm_num) (by norm_num)⟩
+  (strictConvexOn_condatVuBanachB hX_refl hY_refl K hτ hσ hG hA10 hA11 hstep).2
+    hw₀ hw₁ hne (by norm_num) (by norm_num) (by norm_num)
 end StrictConvexityB
 end BanachMetricPotential
 /-! ### Condat–Vũ algorithm in reflexive Banach spaces, well-definedness, and inclusions -/
@@ -807,6 +532,7 @@ variable (K : X →L[ℝ] Y) (R : X → EReal) (Hfs_conj : SD(Y) → EReal) (G :
   (φ : X → EReal) (ψ : SD(Y) → EReal) (τ σ : ℝ)
 
 /-- Primal subproblem objective in the Banach-space Condat–Vũ iteration at `(u, v)`. -/
+@[expose]
 noncomputable def banachPrimalObj (u : X) (v : SD(Y)) (u' : X) : EReal :=
   ((G u + fderiv ℝ G u (u' - u) + v (K u') : ℝ) : EReal) + R u' + ((τ⁻¹ : ℝ) : EReal) *
     (φ u' - (((φ u).toReal : ℝ) : EReal) - ((banachSubgrad φ u (u' - u) : ℝ) : EReal))
@@ -814,6 +540,7 @@ theorem banachPrimalObj_def (u : X) (v : SD(Y)) (u' : X) : banachPrimalObj K R G
     ((G u + fderiv ℝ G u (u' - u) + v (K u') : ℝ) : EReal) + R u' + ((τ⁻¹ : ℝ) : EReal) *
       (φ u' - (((φ u).toReal : ℝ) : EReal) - ((banachSubgrad φ u (u' - u) : ℝ) : EReal)) := rfl
 /-- Dual subproblem objective in the Banach-space Condat–Vũ iteration at `(u, uNext, v)`. -/
+@[expose]
 noncomputable def banachDualObj (u uNext : X) (v v' : SD(Y)) : EReal :=
   Hfs_conj v' - ((v' (K ((2 : ℝ) • uNext - u)) : ℝ) : EReal) + ((σ⁻¹ : ℝ) : EReal) *
     (ψ v' - (((ψ v).toReal : ℝ) : EReal) - ((banachSubgrad ψ v (v' - v) : ℝ) : EReal))
@@ -822,6 +549,7 @@ theorem banachDualObj_def (u uNext : X) (v v' : SD(Y)) :
       Hfs_conj v' - ((v' (K ((2 : ℝ) • uNext - u)) : ℝ) : EReal) + ((σ⁻¹ : ℝ) : EReal) *
         (ψ v' - (((ψ v).toReal : ℝ) : EReal) - ((banachSubgrad ψ v (v' - v) : ℝ) : EReal)) := rfl
 /-- Primal update relation characterizing `uNext ∈ argmin banachPrimalObj`. -/
+@[expose]
 def IsBanachPrimalStep (u : X) (v : SD(Y)) (uNext : X) : Prop :=
   IsMinOn (banachPrimalObj K R G φ τ u v) Set.univ uNext
 theorem isBanachPrimalStep_def (u : X) (v : SD(Y)) (uNext : X) :
@@ -831,6 +559,7 @@ theorem isBanachPrimalStep_def (u : X) (v : SD(Y)) (uNext : X) :
     IsBanachPrimalStep K R G φ τ u v uNext ↔
       IsMinOn (banachPrimalObj K R G φ τ u v) Set.univ uNext := Iff.rfl
 /-- Dual update relation characterizing `vNext ∈ argmin banachDualObj`. -/
+@[expose]
 def IsBanachDualStep (u uNext : X) (v vNext : SD(Y)) : Prop :=
   IsMinOn (banachDualObj K Hfs_conj ψ σ u uNext v) Set.univ vNext
 theorem isBanachDualStep_def (u uNext : X) (v vNext : SD(Y)) :
@@ -840,6 +569,7 @@ theorem isBanachDualStep_def (u uNext : X) (v vNext : SD(Y)) :
     IsBanachDualStep K Hfs_conj ψ σ u uNext v vNext ↔
       IsMinOn (banachDualObj K Hfs_conj ψ σ u uNext v) Set.univ vNext := Iff.rfl
 /-- Primal update map selecting the unique minimizer of `banachPrimalObj` when it exists. -/
+@[expose]
 noncomputable def banachPrimalStep (u : X) (v : SD(Y)) : X := by
   classical exact if h : ∃! uNext : X, IsBanachPrimalStep K R G φ τ u v uNext
     then Classical.choose h.exists else u
@@ -847,6 +577,7 @@ theorem banachPrimalStep_def (u : X) (v : SD(Y)) : banachPrimalStep K R G φ τ 
     @dite X (∃! uNext : X, IsBanachPrimalStep K R G φ τ u v uNext) (Classical.propDecidable _)
       (fun h ↦ Classical.choose h.exists) (fun _ ↦ u) := by classical rfl
 /-- Dual update map selecting the unique minimizer of `banachDualObj` when it exists. -/
+@[expose]
 noncomputable def banachDualStep (u uNext : X) (v : SD(Y)) : SD(Y) := by classical
   exact if h : ∃! vNext : SD(Y), IsBanachDualStep K Hfs_conj ψ σ u uNext v vNext
     then Classical.choose h.exists else v
@@ -855,6 +586,7 @@ theorem banachDualStep_def (u uNext : X) (v : SD(Y)) : banachDualStep K Hfs_conj
       (Classical.propDecidable _) (fun h ↦ Classical.choose h.exists) (fun _ ↦ v) := by
   classical rfl
 /-- One full iteration `(u, v) ↦ (uNext, vNext)` of the Banach-space Condat–Vũ algorithm. -/
+@[expose]
 noncomputable def condatVuBanachStep (w : X × SD(Y)) : X × SD(Y) :=
   (banachPrimalStep K R G φ τ w.1 w.2,
     banachDualStep K Hfs_conj ψ σ w.1 (banachPrimalStep K R G φ τ w.1 w.2) w.2)
@@ -862,6 +594,7 @@ theorem condatVuBanachStep_def (w : X × SD(Y)) : condatVuBanachStep K R Hfs_con
     (banachPrimalStep K R G φ τ w.1 w.2,
       banachDualStep K Hfs_conj ψ σ w.1 (banachPrimalStep K R G φ τ w.1 w.2) w.2) := rfl
 /-- Sequence of iterates generated by the Banach-space Condat–Vũ algorithm. -/
+@[expose]
 noncomputable def condatVuBanachSeq (u₀ : X) (v₀ : SD(Y)) : ℕ → X × SD(Y)
   | 0 => (u₀, v₀)
   | k + 1 => condatVuBanachStep K R Hfs_conj G φ ψ τ σ (condatVuBanachSeq u₀ v₀ k)
@@ -996,7 +729,7 @@ private lemma existsUnique_banach_bregman_prox {E : Type*} [NormedAddCommGroup E
     have hξφ_mem : α • ξsc ∈ Sub(E) φ x₀ := by
       simpa [inv_inv] using (mem_subdifferential_smul_pos_iff (inv_pos.mpr hα)).mp hξsc
     have hξsc_eq : ξsc = α⁻¹ • banachSubgrad φ x₀ := by
-      rw [banachSubgrad_eq_of_mem (hsm.2 x₀) hξφ_mem, inv_smul_smul₀ hα.ne']
+      rw [banachSubgrad_eq_of_mem (hsm.2.1 x₀) hξφ_mem, inv_smul_smul₀ hα.ne']
     exact ⟨ξf, hξf, hdom ⟨ξf, hξf⟩, by rw [← hξsc_eq, hadd, neg_add_cancel]⟩
   obtain ⟨x₀, -, hx₀_min, -⟩ := TauCeti.exists_isMinOn_of_convex_epigraph hE_refl ⟨u, mem_univ u⟩
     isClosed_univ convex_univ hF_in.convex_epigraph hF_in.lowerSemicontinuous (Or.inr hF_coerc)
@@ -1413,8 +1146,9 @@ private lemma ergodic_error_bound_core (hSC : SourceConditionBanach K R G uDag v
         (2 * C ^ 2 / ν) * δ ^ 2 * (n : ℝ) + C * A * δ := by field_simp [hn_pos.ne']
   rw [Finset.sum_add_distrib, mul_add] at havg; linarith [hjensen_RG, hjensen_H, hfin_eq]
 include hX_refl hY_refl hτ hσ hδ hHfs hR hG hA10 hA11 hstep hu₀ hv₀ in
-/-- **Theorem `\ref{main-th-gen}`** (`p = q = 2`): ergodic Bregman error estimate for the
-Condat–Vũ algorithm in reflexive Banach spaces with fixed subgradient `ζd ∈ ∂H_{f^δ}^*(v†)`. -/
+/-- **Theorem 6.2** (Sec 6.1, L1665–1677, Eq. (63), `p = q = 2`): ergodic Bregman error estimate
+for the Condat–Vũ algorithm in reflexive Banach spaces with fixed subgradient
+`ζd ∈ ∂H_{f^δ}^*(v†)`. -/
 theorem condatVuBanachSeq_ergodic_error_bound (hSC : SourceConditionBanach K R G uDag vDag)
     (hA7 : AnchoredSubdiffNoiseBoundBanach K Hf Hfs uDag vDag
       (fun k ↦ (condatVuBanachSeq K R (Conj(Y) Hfs) G φ ψ τ σ u₀ v₀ k).2) C δ) :
@@ -1433,7 +1167,26 @@ theorem condatVuBanachSeq_ergodic_error_bound (hSC : SourceConditionBanach K R G
   obtain ⟨ν, hν, hbd⟩ := ergodic_error_bound_core hX_refl hY_refl K hτ hσ hδ hHfs hR hG
     hA10 hA11 hstep hu₀ hv₀ hSC hC hζd hvDag_f hnoise
   exact ⟨ν, hν, C, hC, ζd, hζd, fun {n} hn ↦ hbd hn⟩
-include hX_refl hY_refl hτ hσ hHfs hR hG hA10 hA11 hstep hu₀ hv₀ in
+include hX_refl hY_refl hτ hσ hδ hHfs hR hG hA10 hA11 hstep hu₀ hv₀ in
+/-- **Theorem 6.2** (literal `(A7)` for `H_f = i_{\{f\}}`, `K u† = f`): Remark 1 reduces literal
+`(A7)` (`SubdiffNoiseBoundBanach`) to anchored `(A7')`. -/
+theorem condatVuBanachSeq_ergodic_error_bound_exactData {f : Y} (hKu : K uDag = f)
+    (hSC : SourceConditionBanach K R G uDag vDag)
+    (hA7 : SubdiffNoiseBoundBanach (exactDataFidelity f) Hfs vDag
+      (fun k ↦ (condatVuBanachSeq K R (Conj(Y) Hfs) G φ ψ τ σ u₀ v₀ k).2) C δ) :
+    let Hfs_conj := Conj(Y) Hfs; let w := condatVuBanachSeq K R Hfs_conj G φ ψ τ σ u₀ v₀
+    let wDag : X × SD(Y) := (uDag, vDag)
+    ∃ ν > 0, ∃ Cbar > 0, ∃ ζd ∈ Sub(SD(Y)) Hfs_conj vDag, ∀ ⦃n : ℕ⦄, 1 ≤ n →
+      let uBar : X := (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, (w k).1
+      let vBar : SD(Y) := (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, (w k).2
+      R uBar ≠ ⊤ ∧ Hfs_conj vBar ≠ ⊤ ∧ bregmanDiv DP(X) (fun u ↦ R u + (G u : EReal))
+          (-(precomp ℝ K vDag)) uBar uDag + bregmanDiv DP(SD(Y)) Hfs_conj ζd vBar vDag ≤
+        (n : ℝ)⁻¹ * condatVuBanachDiv K G φ ψ τ σ wDag (w 0) + (2 * Cbar ^ 2 / ν) * δ ^ 2 *
+          (n : ℝ) + C * Real.sqrt (4 / ν * condatVuBanachDiv K G φ ψ τ σ wDag (w 0)) * δ :=
+  condatVuBanachSeq_ergodic_error_bound hX_refl hY_refl K hτ hσ hδ hHfs hR hG hA10 hA11
+    hstep hu₀ hv₀ hSC ((remark_particularCases_banach_A7 K Hfs hKu vDag _ C δ).mp hA7)
+include hX_refl hY_refl hτ hσ hδ hHfs hR hG hA10 hA11 hstep hu₀ hv₀ in
+omit hδ in
 /-- Exact-data (`δ = 0`) ergodic `O(1 / n)` Bregman convergence rate (`p = q = 2`). -/
 theorem condatVuBanachSeq_ergodic_exact_bound (hSC : SourceConditionBanach K R G uDag vDag)
     (hvDag : Φ(Y) (K uDag) ∈ Sub(SD(Y)) (Conj(Y) Hfs) vDag) :

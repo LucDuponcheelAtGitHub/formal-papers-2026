@@ -1,5 +1,7 @@
 # Calibrated Probability Forecast Sequences and Measure-Valued Martingales
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Thomas S. Wilkinson and Christopher A. T. Ferro,
 *"Calibrated Probability Forecast Sequences and Measure-Valued Martingales"* (`arXiv:2606.31621v1`,
 `math.ST`, 2026). All declarations live in `namespace Papers.arxiv_2606_31621`, exported via

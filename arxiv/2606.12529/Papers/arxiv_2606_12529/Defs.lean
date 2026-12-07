@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 This module defines the shared mathematical objects used across the formalization of
 *Analytic approaches to perturbations of strongly coupled Yang-Mills plasma*
-(`arXiv:2606.12529v1`):
+(`arXiv:2606.12529v2`):
 
 - The scalar-channel AdS5 black-brane potentials `scalarV0`, `scalarV2`, and `scalarPotential`,
   together with the second-order ODE predicate `IsScalarQNMSolution`.
@@ -43,7 +43,7 @@ This module defines the shared mathematical objects used across the formalizatio
 
 ## Source correspondence
 
-- `article.tex` (`arXiv:2606.12529v1`):
+- `article.tex` (`arXiv:2606.12529v2`):
   `\label{HeunforWKB}`, `\label{polynomial}`.
 
 ## Formalization notes

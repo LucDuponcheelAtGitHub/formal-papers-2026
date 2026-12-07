@@ -50,10 +50,10 @@ arbitrary (possibly singular) positive semidefinite matrices $\Sigma, \Sigma_1, 
 
 ## Source correspondence
 
-* `\label{prop:matrix-construction}` (Proposition 10, lines 2128–2209):
+* Proposition 10 (Section 3.2, lines 2128–2209):
   `exists_orthogonal_cholesky_diagonal`, `exists_orthogonal_tauCetiCholesky_diagonal`.
-* `\label{rem:two-component-matrix-condition}` and `\eqref{eq:sufficient}` (Remark 8,
-  lines 2263–2294): `exists_orthogonal_sqrt_factorization_of_directional_le`,
+* Remark 11 and Eq. (5) (Section 3.2, lines 2263–2294):
+  `exists_orthogonal_sqrt_factorization_of_directional_le`,
   `exists_block_posSemidef_of_directional_sqrt_le`,
   `directional_sqrt_le_of_block_posSemidef`,
   `directional_sqrt_le_iff_exists_block_posSemidef`.

@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Generalized Estimator Information $\Lambda$, Optimality, Efficiency, and Marginal Scores
 
 Formalization in Lean with standard axioms of Section 4.2 of Paul W.
-Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v1`).
+Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v2`).
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Mean Value Estimates for a Real-Exponent Analogue of Waring's Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ataleshvara Bhargava, *Mean Value Estimates for a Real-Exponent Analogue of Waring's Problem* (`arXiv:2608.18356v1`).
 
 ## Formalization Notes

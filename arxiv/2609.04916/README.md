@@ -1,6 +1,8 @@
 # Minimum Schubert Codewords and Second-Minimum Grassmann Codewords
 
-Lean 4 formalization of `arXiv:2609.04916v1` under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2609.04916v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
 
 ## Source & Attribution
@@ -8,7 +10,7 @@ Lean 4 formalization of `arXiv:2609.04916v1` under standard Lean axioms (`propex
 - **Title**: *Minimum Schubert Codewords and Second-Minimum Grassmann Codewords*
 - **Author(s)**: Muskan Khaneja, Prasant Singh
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2609.04916 (`arXiv:2609.04916v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2609.04916 (`arXiv:2609.04916v2`); arXiv cs.IT (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of `arXiv:2609.04916v1` under standard Lean axioms (`propex
 ## Overview & Scope
 
 This formalization covers all definitions, constructions, intermediate lemmas, remarks, theorems,
-and proofs of Sections 2–4 of `arXiv:2609.04916v1` inside `namespace Papers.arxiv_2609_04916`
+and proofs of Sections 2–4 of `arXiv:2609.04916v2` inside `namespace Papers.arxiv_2609_04916`
 under standard Lean axioms:
 
 - **Section 2 (Preliminaries, Grassmann & Schubert codes)**: dimension sequences `I(ℓ, m)`, Bruhat
@@ -57,9 +59,9 @@ under standard Lean axioms:
 | [Decomposability.lean](Papers/arxiv_2609_04916/Decomposability.lean) | `wedgeVec`, `annihilatorSubspace` (`V_f`), `IsDecomposable`, `dim V_f ≤ k` iff decomposable |
 | [DecomposableSums.lean](Papers/arxiv_2609_04916/DecomposableSums.lean) | Ghorpade–Patil–Pillai Lemma 3 for non-decomposability of sums `ω_1 + ω_2` |
 | [BivectorRank.lean](Papers/arxiv_2609_04916/BivectorRank.lean) | Bivector contraction, `bivectorSupport`, `bivectorRank`, Darboux normal form, `N(n, 2)`, `N(n, 4)` |
-| [SchubertVarieties.lean](Papers/arxiv_2609_04916/SchubertVarieties.lean) | `PartialFlag`, `schubertVariety` (`Ω_α(ℓ, m)`), block-endpoint equivalence, `IsSchubertDecomposable` (Def 2.1) |
+| [SchubertVarieties.lean](Papers/arxiv_2609_04916/SchubertVarieties.lean) | `PartialFlag`, `schubertVariety` (`Ω_α(ℓ, m)`), block-endpoint equivalence, `IsSchubertDecomposable` (Def 2.1), Section 2 counterexamples |
 | [EvaluationCodes.lean](Papers/arxiv_2609_04916/EvaluationCodes.lean) | `pluckerRep`, `evalOnBasis`, `grassmannEval`, `grassmannCode`, `schubertEval`, `schubertCode`, `schubertKernelSubspace` (`E`) |
-| [SchubertDecomposableWeight.lean](Papers/arxiv_2609_04916/SchubertDecomposableWeight.lean) | Weight `q^{δ(α)}` of Schubert decomposable codewords |
+| [SchubertDecomposableWeight.lean](Papers/arxiv_2609_04916/SchubertDecomposableWeight.lean) | Weight `q^{δ(α)}` of Schubert decomposable codewords and Def 2.1 counterexample |
 | [WeightInequality.lean](Papers/arxiv_2609_04916/WeightInequality.lean) | Xiang Lemma 2.2, Ghorpade–Singh Lemma 2.3 (fiber counting) & Lemma 2.4 (weight inequality) |
 | [MinimumDistance.lean](Papers/arxiv_2609_04916/MinimumDistance.lean) | Theorem 2.5 (`d(C_α(ℓ, m)) = q^{δ(α)}` and inductive properties) & Remark 2.6 |
 | [SchubertMinConverse.lean](Papers/arxiv_2609_04916/SchubertMinConverse.lean) | Ghorpade–Singh Thm. 5.5, Case 1 (`t = 1`), Lemma 3.1 (`a`), Remark 3.2 (`b`), Lemma 3.3 (`c`) |
@@ -75,8 +77,8 @@ under standard Lean axioms:
 | Compiled Source (`main.tex`) | Lean Declaration(s) (`Papers.arxiv_2609_04916`) |
 | :--- | :--- |
 | Sec. 2 (`eq:defGC`, `eq:parametersGC`, lines 104–118) | `grassmannEval`, `grassmannCode`, `natCard_grassmannian`, `finrank_grassmannCode`, `hammingNorm_grassmannEval_of_isDecomposable` |
-| Sec. 2 (`I(ℓ, m)`, Bruhat order, `δ`, endpoints, lines 120–167) | `DimensionSeq`, `DimensionSeq.delta`, `DimensionSeq.IsBlockEndpoint`, `schubertVariety`, `mem_schubertVariety_iff_isBlockEndpoint` |
-| Sec. 2 (`V_f`, lines 169–173; Def 2.1, lines 175–180) | `annihilatorSubspace`, `finrank_annihilatorSubspace_eq_iff_isDecomposable`, `IsSchubertDecomposable`, `hammingNorm_schubertEval_of_isSchubertDecomposable` |
+| Sec. 2 (`I(ℓ, m)`, Bruhat order, `δ`, endpoints, lines 120–167) | `DimensionSeq`, `DimensionSeq.delta`, `DimensionSeq.IsBlockEndpoint`, `schubertVariety`, `mem_schubertVariety_iff_isBlockEndpoint`, `counterexample_blockEndpoint_schubertVariety_omits_last`, `counterexample_blockEndpoint_schubertVariety_blockIndex` |
+| Sec. 2 (`V_f`, lines 169–173; Def 2.1, lines 175–180) | `annihilatorSubspace`, `finrank_annihilatorSubspace_eq_iff_isDecomposable`, `IsSchubertDecomposable`, `hammingNorm_schubertEval_of_isSchubertDecomposable`, `counterexample_isSchubertDecomposable_omits_last`, `counterexample_def21_omits_last_zero_codeword` |
 | Sec. 2 (`conj:1`, lines 182–185) | `minimum_weight_schubertEval_iff_exists_isSchubertDecomposable`, `minimum_weight_schubertCode_iff` |
 | Sec. 2 (Lemma 2.2 `a_lminust_in_e`, lines 193–195) | `flagSubspaceOrBot_le_schubertKernelSubspace` |
 | Sec. 2 (Lemma 2.3 `counting_fibres`, lines 199–210) | `schubertIncidenceProj_surjective`, `card_fiber_schubertIncidenceProj_of_not_le`, `card_fiber_schubertIncidenceProj_le_of_le` |
@@ -105,17 +107,17 @@ lake exe axioms --module 'Papers.arxiv_2609_04916'
 ## Formalization Notes
 
 Preprint: Muskan Khaneja and Prasant Singh, *Minimum Schubert Codewords and Second-Minimum
-Grassmann Codewords*, `arXiv:2609.04916v1`.
+Grassmann Codewords*, `arXiv:2609.04916v2`.
 
 ### 1. Omitted Transversality Hypothesis in Theorem 4.3 (`2b`), Abstract, and Introduction
 
-### Source Locations (`main.tex`)
+#### Source Locations (`main.tex`)
 
 - Abstract, line 58.
 - Section 1 (Introduction), lines 90–96.
 - Section 4, Theorem 4.3, lines 649–658.
 
-### Discrepancy
+#### Discrepancy
 
 Under the standing assumptions of Section 4 ($2 \le \ell \le m - 2$, finite field $\mathbb{F}_q$
 of cardinality $q$, $\dim V = m$), Theorem 4.3 (`2b`) asserts that whenever $v_1, \dots,
@@ -137,7 +139,7 @@ Without this transversality hypothesis, $f$ can become completely decomposable (
 minimum-weight codeword) or zero, even when $v_1, \dots, v_{m-\ell-2}$ are linearly independent
 and $\mathrm{rank}(\xi) = 4$.
 
-### Formalized Counterexamples
+#### Formalized Counterexamples
 
 Both failure modes are proved in `Papers/arxiv_2609_04916/GrassmannSecondMinWedge.lean` over any
 finite field $\mathbb{F}_q$ (with arbitrary basis `b` of $V$):
@@ -154,7 +156,7 @@ finite field $\mathbb{F}_q$ (with arbitrary basis `b` of $V$):
    $\xi = b_0 \wedge b_1 + b_2 \wedge b_3$ (rank $4$), we obtain $f = v_1 \wedge v_2 \wedge \xi = 0$,
    whose codeword has Hamming weight $0 \ne q^6(q^2 + 1)$.
 
-### Resolution in the Formalization
+#### Resolution in the Formalization
 
 - The direct theorem (`Papers.arxiv_2609_04916.exists_wedge_bivectorRank_four_of_second_min` in
   `GrassmannSecondMinWedge.lean`) explicitly produces `v` and `ξ` satisfying
@@ -166,3 +168,62 @@ finite field $\mathbb{F}_q$ (with arbitrary basis `b` of $V$):
   `Papers.arxiv_2609_04916.hammingNorm_grassmannEval_eq_second_min_iff` and
   `Papers.arxiv_2609_04916.second_minimum_weight_grassmannCode_iff` in
   `GrassmannSecondWeight.lean`.
+
+### 2. Terminal Block Endpoint $p_{u+1} = \ell$ and Index $p_i$ in Section 2 and Definition 2.1
+
+#### Source Locations (`main.tex`)
+
+- Section 2 (block-endpoint convention and $\Omega_\alpha(\ell, m)$), lines 164–167.
+- Section 2, Definition 2.1, lines 175–180 (and proof usage in Theorem 3.4, line 449).
+
+#### Discrepancy
+
+In Section 2 (`main.tex`, line 164), the maximal blocks of consecutive integers in $\alpha \in
+I(\ell, m)$ are partitioned with $p_0 = 0$ and terminal endpoint $p_{u+1} = \ell$. However:
+
+1. Line 166 writes $\Omega_\alpha(\ell, m) = \{L \in G(\ell, V) : \dim(L \cap A_{p_i}) \ge i
+   \text{ for } i = 1, 2, \dots, u\}$, omitting the terminal endpoint $p_{u+1} = \ell$ and writing
+   the block index $i$ in place of $p_i$ (compare line 135: $\dim(L \cap A_i) \ge i$ for
+   $1 \le i \le \ell$).
+2. Definition 2.1 (`main.tex`, line 178) writes $\dim(V_f \cap A_{p_i}) = \alpha_{p_i} - p_i$
+   for $i = 1, \dots, u$, omitting $i = u + 1$ (i.e. $p_{u+1} = \ell$), whereas Ghorpade–Singh
+   [Def. 2.1] includes $i = 1, \dots, u + 1$ and the proof of Theorem 3.4 (`main.tex`, line 449)
+   invokes Schubert decomposability at the terminal endpoint $\ell - 1$ of $\alpha'$ to obtain
+   $\dim(V_g \cap A_{\ell-1}) = \alpha_{\ell-1} - (\ell - 1)$.
+
+Without the terminal endpoint $p_{u+1} = \ell$ (or with $i$ in place of $p_i$), the block-endpoint
+characterization admits points $L \notin \Omega_\alpha(\ell, m)$, and the truncated Definition 2.1
+admits completely decomposable forms $f$ whose Schubert codeword is $c_f = 0$ (weight
+$0 \ne q^{\delta(\alpha)}$).
+
+#### Formalized Counterexamples
+
+- **Omitted terminal endpoint in $\Omega_\alpha(\ell, m)$**
+  (`Papers.arxiv_2609_04916.counterexample_blockEndpoint_schubertVariety_omits_last` in
+  `SchubertVarieties.lean`): for $\ell = 2, m = 4$, $\alpha = (1, 3)$ ($u = 1$, $p_1 = 1$,
+  $p_2 = 2$), and the coordinate flag $A$, $L = \langle b_0, b_3 \rangle \in G(2, V)$ satisfies
+  $\dim(L \cap A_p) \ge p$ at the unique interior endpoint $p_1 = 1$, yet
+  $L \notin \Omega_\alpha(2, 4)$.
+- **Block index $i$ instead of $p_i$ in $\Omega_\alpha(\ell, m)$**
+  (`Papers.arxiv_2609_04916.counterexample_blockEndpoint_schubertVariety_blockIndex` in
+  `SchubertVarieties.lean`): for $\ell = 3, m = 5$, $\alpha = (1, 2, 4)$ ($u = 1$, $p_1 = 2$,
+  $p_2 = 3$), and the coordinate flag $A$, $L = \langle b_0, b_2, b_3 \rangle \in G(3, V)$
+  satisfies $\dim(L \cap A_{p_1}) = 1 \ge 1$ and $\dim(L \cap A_{p_2}) = 3 \ge 2$, yet
+  $L \notin \Omega_\alpha(3, 5)$.
+- **Omitted terminal endpoint in Definition 2.1 and weight $q^{\delta(\alpha)}$**
+  (`Papers.arxiv_2609_04916.counterexample_isSchubertDecomposable_omits_last` in
+  `SchubertVarieties.lean` and
+  `Papers.arxiv_2609_04916.counterexample_def21_omits_last_zero_codeword` in
+  `SchubertDecomposableWeight.lean`): for $\ell = 2, m = 4$, $\alpha = (1, 3)$ ($u = 1$,
+  $p_1 = 1$, $p_2 = 2$), and the coordinate flag $A$, $f = b_1 \wedge b_2 \in \bigwedge^2 V$ is
+  completely decomposable and satisfies $\dim(V_f \cap A_{p_1}) = 0 = \alpha_1 - 1$, yet fails
+  at $p_2 = 2$ and evaluates to $c_f = 0 \in C_\alpha(2, 4)$ of weight $0 \ne q^{\delta(\alpha)}$.
+
+#### Resolution in the Formalization
+
+- `Papers.arxiv_2609_04916.DimensionSeq.IsBlockEndpoint` (`DimensionSeq.lean`) includes both
+  interior jumps ($\alpha_{i+1} - \alpha_i \ge 2$) and the terminal endpoint $i + 1 = \ell$.
+- `Papers.arxiv_2609_04916.mem_schubertVariety_iff_isBlockEndpoint` and
+  `Papers.arxiv_2609_04916.IsSchubertDecomposable` (`SchubertVarieties.lean`) quantify over all
+  `p : Fin ℓ` with `α.IsBlockEndpoint p` and use `p.1 + 1` ($p_i$), matching Ghorpade–Singh
+  [Def. 2.1] and `main.tex:164, 449`.

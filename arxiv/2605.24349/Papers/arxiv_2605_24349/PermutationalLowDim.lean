@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-Eddine Fahssi, "The limits of Schur
-   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v1,
+   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v2,
    https://arxiv.org/abs/2605.24349v1. Original paper copyright (c) 2026 Nour-Eddine Fahssi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.NumberTheory.Real.Irrational
 /-!
 # Low-Dimensional Permutational Converters, Unit-Circle Cosets, and Modular Lattices
 
-Continuation of Section 5 of `arXiv:2605.24349v1` (`q-permanent.tex`, L747--879) inside
+Continuation of Section 5 of `arXiv:2605.24349v2` (`q-permanent.tex`, L747--879) inside
 `namespace Papers.arxiv_2605_24349`: Theorem 5.2(1) for `n ∈ {2, 3}`, Theorem 5.2(3) real `1/θ`
 unit-circle cosets and integer-exponent modular affine lattices, Table 1 (`L750--793`), Remark 5.4
 (`L870--878`), and low-dimensional / unit-circle counterexamples and repairs.

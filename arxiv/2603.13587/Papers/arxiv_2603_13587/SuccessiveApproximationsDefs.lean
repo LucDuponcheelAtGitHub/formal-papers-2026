@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,13 +25,12 @@ import TauCeti.Analysis.Convex.Strong
 # Method of Successive Approximations: Hamiltonian Concavity and Algorithm 1 (Section 4)
 
 Well-posedness of the method of successive approximations (Algorithm 1)
-and Step 1 of Theorem 4.2, proved under standard Lean axioms.
+and Step 1 of Theorem 4.1, proved under standard Lean axioms.
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2603.13587v1`):
-Algorithm 1 (`\label{alg:iter_alg}`, `main.tex:628-663`) and Theorem 4.2 Step 1
-(`\label{thm:conv_max_prin}`, `main.tex:671-709`).
+Algorithm 1 (`main.tex:628-663`) and Theorem 4.1 Step 1 (`main.tex:671-709`).
 
 ## Formalization Notes
 
@@ -62,46 +61,46 @@ noncomputable def constLambda (M_out M_A M_B : ℝ) : ℝ :=
 theorem constLambda_def (M_out M_A M_B : ℝ) : constLambda S M_out M_A M_B =
     2 * S.β - constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) := by rfl
 
-/-- Pointwise integrand of `ssmHamiltonian S x_t p_t u t` at `ω : ↥S.Ω_set`. -/
-noncomputable def ssmHamIntegrand (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
-    (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) (ω : ↥S.Ω_set) : ℝ :=
+/-- Pointwise integrand of `ssmHamiltonian S x_t p_t u t` at `ω : ↥S.ΩSet`. -/
+noncomputable def ssmHamIntegrand (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
+    (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) (ω : ↥S.ΩSet) : ℝ :=
   ⟪p_t ω, matVec (S.A t ω.1 u) (x_t ω) + S.B t ω.1 u⟫_ℝ -
     S.α * ‖matVec S.C (x_t ω) - ssmTargetAt S ω.1 t‖ ^ 2 - S.β * ‖u‖ ^ 2
 
-@[simp] theorem ssmHamIntegrand_apply (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
-    (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) (ω : ↥S.Ω_set) : ssmHamIntegrand S x_t p_t u t ω =
+@[simp] theorem ssmHamIntegrand_apply (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
+    (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) (ω : ↥S.ΩSet) : ssmHamIntegrand S x_t p_t u t ω =
       ⟪p_t ω, matVec (S.A t ω.1 u) (x_t ω) + S.B t ω.1 u⟫_ℝ -
         S.α * ‖matVec S.C (x_t ω) - ssmTargetAt S ω.1 t‖ ^ 2 - S.β * ‖u‖ ^ 2 := by rfl
 
 theorem ssmHamiltonian_eq_integral_ssmHamIntegrand
-    (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) :
-    ssmHamiltonian S x_t p_t u t = ∫ ω : ↥S.Ω_set, ssmHamIntegrand S x_t p_t u t ω ∂S.μ := by
+    (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) :
+    ssmHamiltonian S x_t p_t u t = ∫ ω : ↥S.ΩSet, ssmHamIntegrand S x_t p_t u t ω ∂S.μ := by
   rw [ssmHamiltonian_apply]; rfl
 
-/-- Pointwise `u`-gradient integrand of `ssmHamiltonian` at `ω : ↥S.Ω_set`. -/
-noncomputable def ssmHamGradIntegrand (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
-    (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) (ω : ↥S.Ω_set) : EuclideanSpace ℝ (Fin m) :=
+/-- Pointwise `u`-gradient integrand of `ssmHamiltonian` at `ω : ↥S.ΩSet`. -/
+noncomputable def ssmHamGradIntegrand (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
+    (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) (ω : ↥S.ΩSet) : EuclideanSpace ℝ (Fin m) :=
   (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin m))).symm ((innerSL ℝ (p_t ω)).comp
     ((matVecApplyCLM (x_t ω)).comp (fderiv ℝ (fun v ↦ S.A t ω.1 v) u) +
       fderiv ℝ (fun v ↦ S.B t ω.1 v) u)) - (2 * S.β) • u
 
-theorem ssmHamGradIntegrand_def (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
-    (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) (ω : ↥S.Ω_set) : ssmHamGradIntegrand S x_t p_t u t ω =
+theorem ssmHamGradIntegrand_def (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
+    (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) (ω : ↥S.ΩSet) : ssmHamGradIntegrand S x_t p_t u t ω =
       (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin m))).symm ((innerSL ℝ (p_t ω)).comp
         ((matVecApplyCLM (x_t ω)).comp (fderiv ℝ (fun v ↦ S.A t ω.1 v) u) +
           fderiv ℝ (fun v ↦ S.B t ω.1 v) u)) - (2 * S.β) • u := by rfl
 
 /-- Expectation gradient $\nabla_u H(x_t, p_t, u, t)$ of `ssmHamiltonian` wrt `u`. -/
-noncomputable def gradUHamiltonian (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
+noncomputable def gradUHamiltonian (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
     (t : ℝ) (u : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
-  ∫ ω : ↥S.Ω_set, ssmHamGradIntegrand S x_t p_t u t ω ∂S.μ
+  ∫ ω : ↥S.ΩSet, ssmHamGradIntegrand S x_t p_t u t ω ∂S.μ
 
-theorem gradUHamiltonian_def (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) (t : ℝ)
+theorem gradUHamiltonian_def (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) (t : ℝ)
     (u : EuclideanSpace ℝ (Fin m)) : gradUHamiltonian S x_t p_t t u =
-      ∫ ω : ↥S.Ω_set, ssmHamGradIntegrand S x_t p_t u t ω ∂S.μ := by rfl
+      ∫ ω : ↥S.ΩSet, ssmHamGradIntegrand S x_t p_t u t ω ∂S.μ := by rfl
 
-private lemma innerSL_ssmHamGradIntegrand {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
-    {u : EuclideanSpace ℝ (Fin m)} {t : ℝ} {ω : ↥S.Ω_set} :
+private lemma innerSL_ssmHamGradIntegrand {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
+    {u : EuclideanSpace ℝ (Fin m)} {t : ℝ} {ω : ↥S.ΩSet} :
     innerSL ℝ (ssmHamGradIntegrand S x_t p_t u t ω) =
       (innerSL ℝ (p_t ω)).comp ((matVecApplyCLM (x_t ω)).comp
         (fderiv ℝ (fun v ↦ S.A t ω.1 v) u) + fderiv ℝ (fun v ↦ S.B t ω.1 v) u) -
@@ -127,9 +126,9 @@ private lemma hasFDerivAt_fderiv_clm_comp {E F G : Type*} [NormedAddCommGroup E]
 
 /-- `u ↦ ssmHamIntegrand S x_t p_t u t ω` is `C^2` on `V_U` when `A, B` are `C^2` on `V_U`. -/
 theorem contDiffOn_ssmHamIntegrand {V_U : Set (EuclideanSpace ℝ (Fin m))}
-    (t : ℝ) (ω : ↥S.Ω_set) (hA : ContDiffOn ℝ 2 (fun u ↦ S.A t ω.1 u) V_U)
+    (t : ℝ) (ω : ↥S.ΩSet) (hA : ContDiffOn ℝ 2 (fun u ↦ S.A t ω.1 u) V_U)
     (hB : ContDiffOn ℝ 2 (fun u ↦ S.B t ω.1 u) V_U)
-    (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) :
+    (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) :
     ContDiffOn ℝ 2 (fun u ↦ ssmHamIntegrand S x_t p_t u t ω) V_U := by
   have h1 := (innerSL ℝ (p_t ω)).contDiff.comp_contDiffOn
     (((matVecApplyCLM (x_t ω)).contDiff.comp_contDiffOn hA).add hB)
@@ -148,9 +147,9 @@ private lemma hasFDerivAt_beta_norm_sq (c : ℝ) (u : EuclideanSpace ℝ (Fin m)
 
 /-- Exact first Fr\'echet derivative of `ssmHamIntegrand` wrt `u` on `V_U`. -/
 theorem hasFDerivAt_ssmHamIntegrand {V_U : Set (EuclideanSpace ℝ (Fin m))} (hV : IsOpen V_U)
-    (t : ℝ) (ω : ↥S.Ω_set) (hA : ContDiffOn ℝ 2 (fun u ↦ S.A t ω.1 u) V_U)
+    (t : ℝ) (ω : ↥S.ΩSet) (hA : ContDiffOn ℝ 2 (fun u ↦ S.A t ω.1 u) V_U)
     (hB : ContDiffOn ℝ 2 (fun u ↦ S.B t ω.1 u) V_U)
-    (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) {u : EuclideanSpace ℝ (Fin m)}
+    (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) {u : EuclideanSpace ℝ (Fin m)}
     (hu : u ∈ V_U) : HasFDerivAt (fun v ↦ ssmHamIntegrand S x_t p_t v t ω)
       (innerSL ℝ (ssmHamGradIntegrand S x_t p_t u t ω)) u := by
   have h1 := (innerSL ℝ (p_t ω)).hasFDerivAt.comp u (((matVecApplyCLM (x_t ω)).hasFDerivAt.comp u
@@ -165,9 +164,9 @@ theorem hasFDerivAt_ssmHamIntegrand {V_U : Set (EuclideanSpace ℝ (Fin m))} (hV
 
 /-- Second Fr\'echet derivative of `-ssmHamIntegrand` wrt `u` on `V_U` at `(v, w)`. -/
 theorem fderiv_fderiv_neg_ssmHamIntegrand {V_U : Set (EuclideanSpace ℝ (Fin m))} (hV : IsOpen V_U)
-    (t : ℝ) (ω : ↥S.Ω_set) (hA : ContDiffOn ℝ 2 (fun u ↦ S.A t ω.1 u) V_U)
+    (t : ℝ) (ω : ↥S.ΩSet) (hA : ContDiffOn ℝ 2 (fun u ↦ S.A t ω.1 u) V_U)
     (hB : ContDiffOn ℝ 2 (fun u ↦ S.B t ω.1 u) V_U)
-    (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) {u : EuclideanSpace ℝ (Fin m)}
+    (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) {u : EuclideanSpace ℝ (Fin m)}
     (hu : u ∈ V_U) (v w : EuclideanSpace ℝ (Fin m)) :
     fderiv ℝ (fderiv ℝ (fun z ↦ -ssmHamIntegrand S x_t p_t z t ω)) u v w =
       2 * S.β * ⟪v, w⟫_ℝ - ⟪p_t ω,
@@ -213,9 +212,9 @@ private lemma norm_fderiv_fderiv_apply_apply_le {E F : Type*} [NormedAddCommGrou
   exact ((iteratedFDeriv ℝ 2 g z).le_opNorm ![v, w]).trans_eq
     (by simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, mul_assoc])
 
-private lemma abs_inner_hessian_ssmHam_le (h : SSMMainAssumption S M_out M_A M_B)
-    {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.Ω_set)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+private lemma abs_inner_hessian_ssmHam_le (h : SSMRepairedAssumption S M_out M_A M_B)
+    {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.ΩSet)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_bd : ∀ η, ‖x_t η‖ ≤ constMX S M_A M_B) (hp_bd : ∀ η, ‖p_t η‖ ≤ constMP S M_out M_A M_B)
     {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) (v w : EuclideanSpace ℝ (Fin m)) :
     |⟪p_t ω, matVec (fderiv ℝ (fderiv ℝ (fun z ↦ S.A t ω.1 z)) u v w) (x_t ω) +
@@ -234,11 +233,11 @@ private lemma abs_inner_hessian_ssmHam_le (h : SSMMainAssumption S M_out M_A M_B
 
 /-- Pointwise Hessian coercivity of `-ssmHamIntegrand` on `S.U`. -/
 theorem constLambda_mul_norm_sq_le_fderiv_fderiv_neg_ssmHamIntegrand
-    (h : SSMMainAssumption S M_out M_A M_B) {V_U : Set (EuclideanSpace ℝ (Fin m))}
-    (hV : IsOpen V_U) (hUV : S.U ⊆ V_U) {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.Ω_set)
+    (h : SSMRepairedAssumption S M_out M_A M_B) {V_U : Set (EuclideanSpace ℝ (Fin m))}
+    (hV : IsOpen V_U) (hUV : S.U ⊆ V_U) {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.ΩSet)
     (hA : ContDiffOn ℝ 2 (fun u ↦ S.A t ω.1 u) V_U)
     (hB : ContDiffOn ℝ 2 (fun u ↦ S.B t ω.1 u) V_U)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_bd : ∀ η, ‖x_t η‖ ≤ constMX S M_A M_B) (hp_bd : ∀ η, ‖p_t η‖ ≤ constMP S M_out M_A M_B)
     {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) (v : EuclideanSpace ℝ (Fin m)) :
     constLambda S M_out M_A M_B * ‖v‖ ^ 2 ≤
@@ -248,11 +247,11 @@ theorem constLambda_mul_norm_sq_le_fderiv_fderiv_neg_ssmHamIntegrand
   linarith [(abs_le.1 (abs_inner_hessian_ssmHam_le S h ht ω hx_bd hp_bd hu v v)).2]
 
 private lemma norm_fderiv_fderiv_ssmHamIntegrand_le
-    (h : SSMMainAssumption S M_out M_A M_B) {V_U : Set (EuclideanSpace ℝ (Fin m))}
-    (hV : IsOpen V_U) (hUV : S.U ⊆ V_U) {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.Ω_set)
+    (h : SSMRepairedAssumption S M_out M_A M_B) {V_U : Set (EuclideanSpace ℝ (Fin m))}
+    (hV : IsOpen V_U) (hUV : S.U ⊆ V_U) {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.ΩSet)
     (hA : ContDiffOn ℝ 2 (fun u ↦ S.A t ω.1 u) V_U)
     (hB : ContDiffOn ℝ 2 (fun u ↦ S.B t ω.1 u) V_U)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_bd : ∀ η, ‖x_t η‖ ≤ constMX S M_A M_B) (hp_bd : ∀ η, ‖p_t η‖ ≤ constMP S M_out M_A M_B)
     {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
     ‖fderiv ℝ (fderiv ℝ (fun z ↦ ssmHamIntegrand S x_t p_t z t ω)) u‖ ≤
@@ -274,26 +273,26 @@ private lemma norm_fderiv_fderiv_ssmHamIntegrand_le
   exact (abs_sub _ _).trans ((add_le_add hvw
     (abs_inner_hessian_ssmHam_le S h ht ω hx_bd hp_bd hu v w)).trans_eq (by ring))
 
-/-- Any continuous function on compact `↥S.Ω_set` is `AEStronglyMeasurable` wrt `S.μ`. -/
-lemma aesm_of_continuous_omega (h : SSMMainAssumption S M_out M_A M_B)
-    {E : Type*} [NormedAddCommGroup E] {g : ↥S.Ω_set → E} (hg : Continuous g) :
+/-- Any continuous function on compact `↥S.ΩSet` is `AEStronglyMeasurable` wrt `S.μ`. -/
+lemma aesm_of_continuous_omega (h : SSMRepairedAssumption S M_out M_A M_B)
+    {E : Type*} [NormedAddCommGroup E] {g : ↥S.ΩSet → E} (hg : Continuous g) :
     AEStronglyMeasurable g S.μ := by
   let _ : MeasurableSpace E := borel E; have _ : BorelSpace E := ⟨rfl⟩
-  have : CompactSpace ↥S.Ω_set := isCompact_iff_compactSpace.mp h.isCompact_omega
+  have : CompactSpace ↥S.ΩSet := isCompact_iff_compactSpace.mp h.isCompact_omega
   exact aestronglyMeasurable_iff_aemeasurable_separable.mpr
     ⟨hg.measurable.aemeasurable, range g, image_univ ▸ (isCompact_univ.image hg).isSeparable,
       Eventually.of_forall fun ω ↦ mem_range_self ω⟩
 
-lemma integrable_ssmHamIntegrand (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+lemma integrable_ssmHamIntegrand (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_m : AEStronglyMeasurable x_t S.μ) (hp_m : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
-    Integrable (fun ω : ↥S.Ω_set ↦ ssmHamIntegrand S x_t p_t u t ω) S.μ := by
+    Integrable (fun ω : ↥S.ΩSet ↦ ssmHamIntegrand S x_t p_t u t ω) S.μ := by
   have : IsProbabilityMeasure S.μ := S.isProb
-  have hp_c : Continuous fun ω : ↥S.Ω_set ↦ (t, ω.1, u) :=
+  have hp_c : Continuous fun ω : ↥S.ΩSet ↦ (t, ω.1, u) :=
     continuous_const.prodMk (continuous_subtype_val.prodMk continuous_const)
-  have hCx : AEStronglyMeasurable (fun ω : ↥S.Ω_set ↦ matVec S.C (x_t ω)) S.μ := by
+  have hCx : AEStronglyMeasurable (fun ω : ↥S.ΩSet ↦ matVec S.C (x_t ω)) S.μ := by
     simp_rw [matVec_def]; exact (matVecLI S.C).continuous.comp_aestronglyMeasurable hx_m
   have hAm := aesm_of_continuous_omega S h (h.continuous_A.comp_continuous hp_c
     fun ω ↦ ⟨ht, S.hΩ_sub ω.prop, hu⟩)
@@ -311,8 +310,8 @@ lemma integrable_ssmHamIntegrand (h : SSMMainAssumption S M_out M_A M_B)
   have hω := S.hΩ_sub ω.prop
   have hF : ‖ssmTargetAt S ω.1 t‖ ≤ M_out := by
     rw [ssmTargetAt_of_mem S ω.1 ht]
-    exact (ContinuousMap.norm_coe_le_norm (S.F_target ω.1) ⟨t, ht⟩).trans
-      (h.bound_out (S.F_target ω.1) (S.hF_maps hω))
+    exact (ContinuousMap.norm_coe_le_norm (S.FTarget ω.1) ⟨t, ht⟩).trans
+      (h.bound_out (S.FTarget ω.1) (S.hF_maps hω))
   have h1 := (abs_real_inner_le_norm _ _).trans (mul_le_mul (hp_bd ω) ((norm_add_le _ _).trans
     (add_le_add ((norm_matVec_le _ _).trans (mul_le_mul (h.bound_A t ht ω.1 hω u hu) (hx_bd ω)
       (norm_nonneg _) h.hM_A_pos.le)) (h.bound_B t ht ω.1 hω u hu)))
@@ -326,11 +325,11 @@ lemma integrable_ssmHamIntegrand (h : SSMMainAssumption S M_out M_A M_B)
   exact (abs_sub _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add h1 h2))
     (le_of_eq (abs_of_nonneg (mul_nonneg S.hβ.le (sq_nonneg _)))))
 
-theorem norm_ssmHamGradIntegrand_le (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem norm_ssmHamGradIntegrand_le (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U)
-    (ω : ↥S.Ω_set) : ‖ssmHamGradIntegrand S x_t p_t u t ω‖ ≤
+    (ω : ↥S.ΩSet) : ‖ssmHamGradIntegrand S x_t p_t u t ω‖ ≤
       constMP S M_out M_A M_B * (constMX S M_A M_B * constGA S + constGB S) + 2 * S.β * ‖u‖ := by
   have hω := S.hΩ_sub ω.prop
   have hp_sl : ‖innerSL ℝ (p_t ω)‖ ≤ constMP S M_out M_A M_B :=
@@ -349,14 +348,14 @@ theorem norm_ssmHamGradIntegrand_le (h : SSMMainAssumption S M_out M_A M_B)
   rw [ssmHamGradIntegrand_def]; exact (norm_sub_le _ _).trans (add_le_add hdual
     (le_of_eq (by rw [norm_smul, Real.norm_of_nonneg (by linarith [S.hβ])])))
 
-lemma integrable_ssmHamGradIntegrand (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+lemma integrable_ssmHamGradIntegrand (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_m : AEStronglyMeasurable x_t S.μ) (hp_m : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
-    Integrable (fun ω : ↥S.Ω_set ↦ ssmHamGradIntegrand S x_t p_t u t ω) S.μ := by
+    Integrable (fun ω : ↥S.ΩSet ↦ ssmHamGradIntegrand S x_t p_t u t ω) S.μ := by
   have : IsProbabilityMeasure S.μ := S.isProb
-  have hp_c : Continuous fun ω : ↥S.Ω_set ↦ (t, ω.1, u) :=
+  have hp_c : Continuous fun ω : ↥S.ΩSet ↦ (t, ω.1, u) :=
     continuous_const.prodMk (continuous_subtype_val.prodMk continuous_const)
   let cL₁ := ContinuousLinearMap.compL ℝ (EuclideanSpace ℝ (Fin m))
     (Matrix (Fin n) (Fin n) ℝ) (EuclideanSpace ℝ (Fin n))
@@ -377,8 +376,8 @@ lemma integrable_ssmHamGradIntegrand (h : SSMMainAssumption S M_out M_A M_B)
     (Eventually.of_forall fun ω ↦ norm_ssmHamGradIntegrand_le S h hx_bd hp_bd ht hu ω)
 
 /-- Domain-restricted Fr\'echet derivative `HasFDerivWithinAt` of `ssmHamiltonian` on `S.U`. -/
-theorem hasFDerivWithinAt_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem hasFDerivWithinAt_ssmHamiltonian (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_m : AEStronglyMeasurable x_t S.μ) (hp_m : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
@@ -399,7 +398,7 @@ theorem hasFDerivWithinAt_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M_B)
       simpa only [innerSL_apply_apply, real_inner_comm (v - u)] using
         (innerSL ℝ (v - u)).integrable_comp hg_i
     have hinner_eq : innerSL ℝ (gradUHamiltonian S x_t p_t t u) (v - u) =
-        ∫ ω : ↥S.Ω_set, ⟪ssmHamGradIntegrand S x_t p_t u t ω, v - u⟫_ℝ ∂S.μ := by
+        ∫ ω : ↥S.ΩSet, ⟪ssmHamGradIntegrand S x_t p_t u t ω, v - u⟫_ℝ ∂S.μ := by
       simpa only [gradUHamiltonian_def, innerSL_apply_apply, real_inner_comm] using
         ((innerSL ℝ (v - u)).integral_comp_comm hg_i).symm
     have hsub_i : Integrable (fun ω ↦ ssmHamIntegrand S x_t p_t v t ω -
@@ -428,16 +427,16 @@ theorem hasFDerivWithinAt_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M_B)
     _ ≤ c * ‖v - u‖ := mul_le_mul_of_nonneg_right h1 (norm_nonneg _)
 
 /-- Continuity of `u ↦ ssmHamiltonian S x_t p_t u t` on `S.U`. -/
-theorem continuousOn_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem continuousOn_ssmHamiltonian (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_m : AEStronglyMeasurable x_t S.μ) (hp_m : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) : ContinuousOn (fun v ↦ ssmHamiltonian S x_t p_t v t) S.U :=
   fun _ hu ↦ (hasFDerivWithinAt_ssmHamiltonian S h hx_m hp_m hx_bd hp_bd ht hu).continuousWithinAt
 
 /-- Strong convexity of `-ssmHamiltonian S x_t p_t · t` on `S.U` with parameter `constLambda`. -/
-theorem strongConvexOn_neg_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem strongConvexOn_neg_ssmHamiltonian (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_m : AEStronglyMeasurable x_t S.μ) (hp_m : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) : StrongConvexOn S.U (constLambda S M_out M_A M_B)
@@ -449,7 +448,7 @@ theorem strongConvexOn_neg_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M_B
   have hxz : x - z = b • (x - y) := by dsimp only [z]; rw [show a = 1 - b by linarith]; module
   have hyz : y - z = (-a) • (x - y) := by dsimp only [z]; rw [show b = 1 - a by linarith]; module
   let c := a * b * (constLambda S M_out M_A M_B / 2 * ‖x - y‖ ^ 2)
-  have hpt : ∀ ω : ↥S.Ω_set, -ssmHamIntegrand S x_t p_t z t ω ≤
+  have hpt : ∀ ω : ↥S.ΩSet, -ssmHamIntegrand S x_t p_t z t ω ≤
       a * -ssmHamIntegrand S x_t p_t x t ω + b * -ssmHamIntegrand S x_t p_t y t ω - c := fun ω ↦ by
     obtain ⟨hA, hB⟩ := hC2 t ht ω.1 (S.hΩ_sub ω.prop)
     let η : EuclideanSpace ℝ (Fin m) → ℝ := fun u ↦ -ssmHamIntegrand S x_t p_t u t ω
@@ -483,8 +482,8 @@ theorem strongConvexOn_neg_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M_B
     ← ssmHamiltonian_eq_integral_ssmHamIntegrand]
 
 /-- Strong concavity of `ssmHamiltonian S x_t p_t · t` on `S.U` with parameter `constLambda`. -/
-theorem strongConcaveOn_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem strongConcaveOn_ssmHamiltonian (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_meas : AEStronglyMeasurable x_t S.μ) (hp_meas : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) :
@@ -564,8 +563,8 @@ theorem norm_sub_le_of_isMaxOn_within {E : Type*} [NormedAddCommGroup E] [InnerP
       (norm_pos_iff.2 (sub_ne_zero.2 heq))
 
 /-- Existence and uniqueness of the maximizer of `ssmHamiltonian` over `S.U`. -/
-theorem existsUnique_isMaxOn_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem existsUnique_isMaxOn_ssmHamiltonian (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_meas : AEStronglyMeasurable x_t S.μ) (hp_meas : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) (hlam : 0 < constLambda S M_out M_A M_B) :
@@ -575,16 +574,16 @@ theorem existsUnique_isMaxOn_ssmHamiltonian (h : SSMMainAssumption S M_out M_A M
     (strongConcaveOn_ssmHamiltonian S h hx_meas hp_meas hx_bd hp_bd ht) hlam
 
 /-- Unique maximizer $\arg\max_{u \in U} H(x_t, p_t, u, t)$ via `Classical.epsilon`. -/
-noncomputable def ssmHamiltonianArgmax (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) (t : ℝ) :
+noncomputable def ssmHamiltonianArgmax (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) (t : ℝ) :
     EuclideanSpace ℝ (Fin m) :=
   Classical.epsilon (fun u ↦ u ∈ S.U ∧ IsMaxOn (fun v ↦ ssmHamiltonian S x_t p_t v t) S.U u)
 
-theorem ssmHamiltonianArgmax_def (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) (t : ℝ) :
+theorem ssmHamiltonianArgmax_def (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) (t : ℝ) :
     ssmHamiltonianArgmax S x_t p_t t = Classical.epsilon
       (fun u ↦ u ∈ S.U ∧ IsMaxOn (fun v ↦ ssmHamiltonian S x_t p_t v t) S.U u) := by rfl
 
-theorem ssmHamiltonianArgmax_mem (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem ssmHamiltonianArgmax_mem (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_m : AEStronglyMeasurable x_t S.μ) (hp_m : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) (hlam : 0 < constLambda S M_out M_A M_B) :
@@ -592,8 +591,8 @@ theorem ssmHamiltonianArgmax_mem (h : SSMMainAssumption S M_out M_A M_B)
   (Classical.epsilon_spec (existsUnique_isMaxOn_ssmHamiltonian S h hx_m hp_m hx_bd hp_bd ht
     hlam).exists).1
 
-theorem isMaxOn_ssmHamiltonianArgmax (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem isMaxOn_ssmHamiltonianArgmax (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_m : AEStronglyMeasurable x_t S.μ) (hp_m : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) (hlam : 0 < constLambda S M_out M_A M_B) :
@@ -601,8 +600,8 @@ theorem isMaxOn_ssmHamiltonianArgmax (h : SSMMainAssumption S M_out M_A M_B)
   (Classical.epsilon_spec (existsUnique_isMaxOn_ssmHamiltonian S h hx_m hp_m hx_bd hp_bd ht
     hlam).exists).2
 
-theorem ssmHamiltonianArgmax_eq_of_isMaxOn (h : SSMMainAssumption S M_out M_A M_B)
-    {x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem ssmHamiltonianArgmax_eq_of_isMaxOn (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_m : AEStronglyMeasurable x_t S.μ) (hp_m : AEStronglyMeasurable p_t S.μ)
     (hx_bd : ∀ ω, ‖x_t ω‖ ≤ constMX S M_A M_B) (hp_bd : ∀ ω, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) (hlam : 0 < constLambda S M_out M_A M_B)
@@ -614,8 +613,8 @@ theorem ssmHamiltonianArgmax_eq_of_isMaxOn (h : SSMMainAssumption S M_out M_A M_
       isMaxOn_ssmHamiltonianArgmax S h hx_m hp_m hx_bd hp_bd ht hlam⟩
 
 /-- Continuity of `t ↦ ssmHamiltonianArgmax S (x t) (p t) t` on `[0, T]`. -/
-theorem continuousOn_ssmHamiltonianArgmax (h : SSMMainAssumption S M_out M_A M_B)
-    {x p : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+theorem continuousOn_ssmHamiltonianArgmax (h : SSMRepairedAssumption S M_out M_A M_B)
+    {x p : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_m : ∀ t ∈ Icc 0 S.T, AEStronglyMeasurable (x t) S.μ)
     (hp_m : ∀ t ∈ Icc 0 S.T, AEStronglyMeasurable (p t) S.μ)
     (hx_bd : ∀ t ∈ Icc 0 S.T, ∀ ω, ‖x t ω‖ ≤ constMX S M_A M_B)
@@ -679,30 +678,30 @@ section Algorithm1
 
 variable {n m d d' : ℕ} (S : SSMProblem n m d d') {M_out M_A M_B : ℝ}
 
-/-- `ssmForwardSol` is continuous in `ω ∈ ↥S.Ω_set` and hence `AEStronglyMeasurable` wrt `S.μ`. -/
-lemma aesm_ssmForwardSol (h : SSMMainAssumption S M_out M_A M_B)
+/-- `ssmForwardSol` is continuous in `ω ∈ ↥S.ΩSet` and hence `AEStronglyMeasurable` wrt `S.μ`. -/
+lemma aesm_ssmForwardSol (h : SSMRepairedAssumption S M_out M_A M_B)
     {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu : IsAdmissibleControl S.toEnsembleProblem u)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) :
-    AEStronglyMeasurable (fun ω : ↥S.Ω_set ↦ ssmForwardSol S h u hu ω.val t) S.μ :=
+    AEStronglyMeasurable (fun ω : ↥S.ΩSet ↦ ssmForwardSol S h u hu ω.val t) S.μ :=
   aesm_of_continuous_omega S h ((continuousOn_ssmForwardSol_prod S h hu).comp_continuous
     (continuous_const.prodMk continuous_subtype_val) fun ω ↦ ⟨ht, S.hΩ_sub ω.prop⟩)
 
-/-- `ssmAdjointSol` is continuous in `ω ∈ ↥S.Ω_set` and hence `AEStronglyMeasurable` wrt `S.μ`. -/
-lemma aesm_ssmAdjointSol (h : SSMMainAssumption S M_out M_A M_B)
+/-- `ssmAdjointSol` is continuous in `ω ∈ ↥S.ΩSet` and hence `AEStronglyMeasurable` wrt `S.μ`. -/
+lemma aesm_ssmAdjointSol (h : SSMRepairedAssumption S M_out M_A M_B)
     {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu : IsAdmissibleControl S.toEnsembleProblem u)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) :
-    AEStronglyMeasurable (fun ω : ↥S.Ω_set ↦ ssmAdjointSol S h u hu ω.val t) S.μ :=
+    AEStronglyMeasurable (fun ω : ↥S.ΩSet ↦ ssmAdjointSol S h u hu ω.val t) S.μ :=
   aesm_of_continuous_omega S h ((continuousOn_ssmAdjointSol_prod S h hu).comp_continuous
     (continuous_const.prodMk continuous_subtype_val) fun ω ↦ ⟨ht, S.hΩ_sub ω.prop⟩)
 
 private abbrev AdmCtrl (S : SSMProblem n m d d') := { u : ℝ → EuclideanSpace ℝ (Fin m) //
   ContinuousOn u (Icc 0 S.T) ∧ ∀ t ∈ Icc 0 S.T, u t ∈ S.U }
 
-private noncomputable def ssmIterStep (h : SSMMainAssumption S M_out M_A M_B)
+private noncomputable def ssmIterStep (h : SSMRepairedAssumption S M_out M_A M_B)
     (hlam : 0 < constLambda S M_out M_A M_B) (c : AdmCtrl S) : AdmCtrl S :=
   let hu := isAdmissibleControl_of_continuousOn c.2.1 c.2.2
-  let x : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) := fun t ω ↦ ssmForwardSol S h c.1 hu ω.val t
-  let p : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) := fun t ω ↦ ssmAdjointSol S h c.1 hu ω.val t
+  let x : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) := fun t ω ↦ ssmForwardSol S h c.1 hu ω.val t
+  let p : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) := fun t ω ↦ ssmAdjointSol S h c.1 hu ω.val t
   let q := Set.projIcc 0 S.T S.hT.le
   ⟨fun t ↦ ssmHamiltonianArgmax S (x (q t : ℝ)) (p (q t : ℝ)) (q t : ℝ),
     ((continuousOn_ssmHamiltonianArgmax S h (fun _ ↦ aesm_ssmForwardSol S h hu)
@@ -717,7 +716,7 @@ private noncomputable def ssmIterStep (h : SSMMainAssumption S M_out M_A M_B)
       (fun ω ↦ norm_ssmForwardSol_le_constMX S h hu ω.prop _ (q t).prop)
       (fun ω ↦ norm_ssmAdjointSol_le_constMP S h hu ω.prop _ (q t).prop) (q t).prop hlam⟩
 
-variable (h : SSMMainAssumption S M_out M_A M_B) (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
+variable (h : SSMRepairedAssumption S M_out M_A M_B) (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
   (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
   (hlam : 0 < constLambda S M_out M_A M_B)
 
@@ -745,21 +744,21 @@ theorem isAdmissibleControl_ssmIterControl (k : ℕ) :
     (mem_U_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k)
 
 /-- State trajectory ensemble `{x^{(k)}}` corresponding to `u^{(k)}` in Algorithm 1. -/
-noncomputable def ssmIterState (k : ℕ) : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) := fun t ω ↦
+noncomputable def ssmIterState (k : ℕ) : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) := fun t ω ↦
   ssmForwardSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k)
     (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ω.val t
 
-@[simp] theorem ssmIterState_apply (k : ℕ) (t : ℝ) (ω : ↥S.Ω_set) :
+@[simp] theorem ssmIterState_apply (k : ℕ) (t : ℝ) (ω : ↥S.ΩSet) :
     ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t ω =
       ssmForwardSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k)
         (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ω.val t := by rfl
 
 /-- Adjoint trajectory ensemble `{p^{(k)}}` for `(u^{(k)}, x^{(k)})` in Algorithm 1. -/
-noncomputable def ssmIterAdjoint (k : ℕ) : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) := fun t ω ↦
+noncomputable def ssmIterAdjoint (k : ℕ) : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) := fun t ω ↦
   ssmAdjointSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k)
     (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ω.val t
 
-@[simp] theorem ssmIterAdjoint_apply (k : ℕ) (t : ℝ) (ω : ↥S.Ω_set) :
+@[simp] theorem ssmIterAdjoint_apply (k : ℕ) (t : ℝ) (ω : ↥S.ΩSet) :
     ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k t ω =
       ssmAdjointSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k)
         (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ω.val t := by rfl
@@ -786,12 +785,12 @@ theorem isMaxOn_ssmIterControl_succ (k : ℕ) {t : ℝ} (ht : t ∈ Icc 0 S.T) :
     (aesm_ssmAdjointSol S h hu ht) (fun ω ↦ norm_ssmForwardSol_le_constMX S h hu ω.prop t ht)
     (fun ω ↦ norm_ssmAdjointSol_le_constMP S h hu ω.prop t ht) ht hlam
 
-theorem norm_ssmIterState_le_constMX (k : ℕ) {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.Ω_set) :
+theorem norm_ssmIterState_le_constMX (k : ℕ) {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.ΩSet) :
     ‖ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t ω‖ ≤ constMX S M_A M_B :=
   norm_ssmForwardSol_le_constMX S h
     (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ω.prop t ht
 
-theorem norm_ssmIterAdjoint_le_constMP (k : ℕ) {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.Ω_set) :
+theorem norm_ssmIterAdjoint_le_constMP (k : ℕ) {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.ΩSet) :
     ‖ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k t ω‖ ≤ constMP S M_out M_A M_B :=
   norm_ssmAdjointSol_le_constMP S h
     (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ω.prop t ht

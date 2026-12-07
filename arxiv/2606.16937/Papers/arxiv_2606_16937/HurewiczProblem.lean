@@ -12,7 +12,8 @@ module
 
 public import PaperLib.SetTheory.Descriptive.GeneralizedBaire.Characterizations
 public import Papers.arxiv_2606_16937.GalvinMiller
-public import Papers.arxiv_2606_16937.JumpingSets
+
+import Papers.arxiv_2606_16937.JumpingSets
 
 /-!
 # Solution of the $\kappa$-Hurewicz Problem and Refutation of the $\kappa$-Menger Conjecture
@@ -67,20 +68,20 @@ on `Topology.KappaPowerset κ` for weakly compact cardinals `κ : Cardinal.{u}`:
 
 - `HBS_v1.tex` (`arXiv:2606.16937v1`):
   - Section 4:
-    - `\label{prp:M_char}`:
+    - Proposition 4.2 (L576–580):
       `Papers.arxiv_2606_16937.isKappaMenger_iff_isKappaLindelof_and_not_dominating`.
-    - Corollary following `\label{prp:M_char}` (L582–584):
+    - Corollary 4.3 (L582–584):
       `Papers.arxiv_2606_16937.nonKappaProp_isKappaMenger_eq_kappaDominatingNumber`.
-    - `\label{lem:mu_unbounded_and_concetrated}`:
+    - Lemma 4.15 (L914–929):
       `Papers.arxiv_2606_16937.isLambdaConcentratedOn_of_isLambdaUnboundedLarge`.
-    - `\label{clm:fdkap_concentrated_is_Menger}`:
+    - Corollary 4.16 (L931–934):
       `Papers.arxiv_2606_16937.isKappaMenger_of_isLambdaConcentratedOn`,
-      `Papers.arxiv_2606_16937.isLambdaConcentratedOn_and_isKappaMenger_of_isLambdaUnboundedLarge`
-    - `\label{thm:men}` (statement L589–592, proof L936–959):
+      `Papers.arxiv_2606_16937.isLambdaConcentratedOn_and_isKappaMenger_of_isLambdaUnboundedLarge`.
+    - Theorem 4.4 (statement L589–592, proof L936–959):
       `Papers.arxiv_2606_16937.exists_splitSubsets_isLambdaUnboundedLarge_compl_unbounded`,
       `Papers.arxiv_2606_16937.exists_isKappaMenger_and_not_isKappaHurewicz`.
-  - Section 5 (`\label{sec:MC}`, L961–984):
-    - $\kappa$-Menger Conjecture (L975–978):
+  - Section 5 (L961–984):
+    - Conjecture 5.1 ($\kappa$-Menger Conjecture, L975–978):
       `Papers.arxiv_2606_16937.KappaMengerConjecture`,
       `Papers.arxiv_2606_16937.kappaMengerConjecture_def`,
       `Papers.arxiv_2606_16937.kappaMengerConjecture_iff`.

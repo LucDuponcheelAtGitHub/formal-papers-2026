@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talitha Nauta, Richard Pates, "Computing
-   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v1),
+   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v2),
    https://arxiv.org/abs/2603.05239, DOI: https://doi.org/10.1109/LCSYS.2026.3700680. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import PaperLib.Optimization.Conic.SProcedure
 
 This module proves the Fréchet–von Neumann–Jordan quadratic form representation and the
 finite-horizon and infinite-horizon available-storage discrete-time Kalman–Yakubovich–Popov (KYP)
-/ Bounded Real Lemma theorems for `StateSpaceSystem n m` (`arXiv:2603.05239v1`, Section II).
+/ Bounded Real Lemma theorems for `StateSpaceSystem n m` (`arXiv:2603.05239v2`, Section II).
 
 ## Main declarations
 
@@ -33,16 +33,16 @@ finite-horizon and infinite-horizon available-storage discrete-time Kalman–Yak
 
 ## Source correspondence
 
-Supports the proof of Theorem `\ref{thm:LMIs}` in Section II of
+Supports the proof of Theorem 1 (`sections/results.tex:59-170`) in Section II of
 Talitha Nauta and Richard Pates, *Computing Scaled Relative Graphs of Discrete-time LTI Systems
-from Data*, `arXiv:2603.05239v1`.
+from Data*, `arXiv:2603.05239v2`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Metric Set Submodule Topology
 open scoped BigOperators MatrixOrder NNReal Real
@@ -378,9 +378,13 @@ private lemma continuous_dotProduct_mulVec {n : ℕ} (P : Matrix (Fin n) (Fin n)
 theorem continuous_storageℂ (P : Matrix (Fin n) (Fin n) ℝ) :
     Continuous (storageℂ P : (Fin n → ℂ) → ℝ) := by
   have hre : Continuous (complexVecToRe : (Fin n → ℂ) → (Fin n → ℝ)) :=
-    continuous_pi fun i ↦ Complex.reCLM.continuous.comp (continuous_apply i)
+    continuous_pi fun i ↦ by
+      simp_rw [complexVecToRe_apply]
+      exact Complex.continuous_re.comp (continuous_apply i)
   have him : Continuous (complexVecToIm : (Fin n → ℂ) → (Fin n → ℝ)) :=
-    continuous_pi fun i ↦ Complex.imCLM.continuous.comp (continuous_apply i)
+    continuous_pi fun i ↦ by
+      simp_rw [complexVecToIm_apply]
+      exact Complex.continuous_im.comp (continuous_apply i)
   exact ((continuous_dotProduct_mulVec P).comp hre).add
     ((continuous_dotProduct_mulVec P).comp him)
 

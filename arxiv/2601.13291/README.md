@@ -1,5 +1,7 @@
 # Second order periodic boundary value problems with reflection and piecewise constant arguments
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alberto Cabada and Paula Cambeses-Franco, *Second order periodic boundary value problems with reflection and piecewise constant arguments* (`arXiv:2601.13291v1`).
 
 ## Source & Attribution

@@ -64,6 +64,10 @@ Formalizes the analysis of Theorem 2 (`thm:cdif`, `main.tex:388-407`) of Panth a
   under a uniformly random `κ`-bit hash, a full-vector checksum (and the paper's `σ_S` for
   `D = 1`) detects any deviation from `L*_j` at honest `C_{j+1}` with exact probability
   `1 - 2^(-κ)`
+- `Papers.arxiv_2601_00418.cdif_repaired_scalar_protocol_abort` and
+  `Papers.arxiv_2601_00418.cdif_repaired_scalar_protocol_iff`:
+  full `runProtocol` atomic-abort and repaired biconditional guarantees in the scalar `D = 1`
+  case with `f = 1` non-last corrupted client (`j + 1 < N`) and injective `H`
 -/
 
 public section
@@ -593,6 +597,7 @@ theorem cdif_standing_hypotheses_nonvacuity :
       OverflowCondition data keys ∧
       ConsensusKeysInvertible θ kc ∧
       (∀ d : Fin 2, initialAggregate (obfuscateAll keys data) d ≠ 0) ∧
+      (actions 1 = .honest ∧ actions 2 = .honest) ∧
       (let L₀ := initialAggregate (obfuscateAll keys data)
        ∃ Lbad : Fin 2 → ZMod 7,
          Lbad ≠ L₀ ∧
@@ -644,7 +649,9 @@ theorem cdif_standing_hypotheses_nonvacuity :
       simp only [obfuscateAll_apply, obfuscate_apply, keys, data, u2, u3, u5,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
       decide
-  refine ⟨H, keys, data, θ, kc, actions, hH, hov, hinv, hnz, ?_⟩
+  have hhonest : actions 1 = .honest ∧ actions 2 = .honest := by
+    constructor <;> simp [actions]
+  refine ⟨H, keys, data, θ, kc, actions, hH, hov, hinv, hnz, hhonest, ?_⟩
   have haddsub : ∀ m : Fin 3, (0 : Fin 3).val < m.val → θ m = .add ∨ θ m = .sub := by
     intro m hm
     fin_cases m
@@ -823,5 +830,179 @@ theorem cdif_scalar_random_oracle_detection {N p κ : ℕ} [Fact p.Prime]
     rw [coordStepChecksums_apply, stepChecksum_eq, stepChecksum_eq, coordSum_apply, coordSum_apply]
   rw [hdetEq]
   simpa [card_bitVec] using hprob
+
+private theorem cdif_encryptState_layer_cancel {N p D : ℕ} [Fact p.Prime]
+    (L₀ : Fin D → ZMod p) (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (hinv : ConsensusKeysInvertible θ kc) (idx : Fin N) :
+    applyOpVec (θ idx) (encryptState L₀ θ kc idx.castSucc) (kc idx) =
+      encryptState L₀ θ kc idx.succ := by
+  rw [encryptState_castSucc]
+  exact applyOpVec_applyInvOpVec (hinv.layer idx) _
+
+private theorem cdif_prefix_before_single_deviator {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    [DecidableEq α] (H : ZMod p → α) (L₀ : Fin D → ZMod p)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (hinv : ConsensusKeysInvertible θ kc) (τ : ℕ) (j : Fin N)
+    (strat : (Fin D → ZMod p) → Option (Fin D → ZMod p)) :
+    let actions : Fin N → ClientAction p D := fun m =>
+      if m = j then .deviate strat else .honest
+    ∀ (k : ℕ) (hk : k ≤ j.val),
+      runProtocolPrefix H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+        (consensusLockedVec L₀ θ kc) k (le_trans hk (Nat.le_of_lt j.isLt)) =
+        .ok (encryptState L₀ θ kc ⟨k, by omega⟩) := by
+  intro actions k hk
+  induction k with
+  | zero =>
+    rw [runProtocolPrefix_zero, consensusLockedVec_eq]
+    rfl
+  | succ k ih =>
+    rw [runProtocolPrefix_succ, ih (Nat.le_of_succ_le hk)]
+    set idx : Fin N := ⟨k, lt_of_lt_of_le hk (Nat.le_of_lt j.isLt)⟩
+    have hne : idx ≠ j := by
+      intro h
+      have hv : k = j.val := congrArg Fin.val h
+      omega
+    have hact : actions idx = .honest := by simp [actions, hne]
+    have hcast : (⟨k, by omega⟩ : Fin (N + 1)) = idx.castSucc := rfl
+    have hsucc : (⟨k + 1, by omega⟩ : Fin (N + 1)) = idx.succ := rfl
+    simp only [hact, validateWithRetries_const, hcast,
+      cdif_encryptState_layer_cancel L₀ θ kc hinv idx, coordStepChecksums_apply, hsucc, ↓reduceIte]
+
+private theorem cdif_prefix_after_faithful_step {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    [DecidableEq α] (H : ZMod p → α) (L₀ : Fin D → ZMod p)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (hinv : ConsensusKeysInvertible θ kc) (τ : ℕ) (j : Fin N)
+    (strat : (Fin D → ZMod p) → Option (Fin D → ZMod p))
+    (hfaith : strat (encryptState L₀ θ kc j.castSucc) = some (encryptState L₀ θ kc j.succ)) :
+    let actions : Fin N → ClientAction p D := fun m =>
+      if m = j then .deviate strat else .honest
+    ∀ (k : ℕ) (hk : k ≤ N), j.val + 1 ≤ k →
+      runProtocolPrefix H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+        (consensusLockedVec L₀ θ kc) k hk =
+        .ok (encryptState L₀ θ kc ⟨k, Nat.lt_succ_of_le hk⟩) := by
+  intro actions k hk hge
+  induction k with
+  | zero => omega
+  | succ k ih =>
+    by_cases hbase : k = j.val
+    · subst hbase
+      have hpre := cdif_prefix_before_single_deviator H L₀ θ kc hinv τ j strat j.val le_rfl
+      rw [runProtocolPrefix_succ, hpre]
+      have hidx : (⟨j.val, hk⟩ : Fin N) = j := Fin.eta j _
+      have hcast : (⟨j.val, by omega⟩ : Fin (N + 1)) = j.castSucc := rfl
+      have hsucc : (⟨j.val + 1, Nat.lt_succ_of_le hk⟩ : Fin (N + 1)) = j.succ := rfl
+      simp only [hidx, actions, ↓reduceIte, hcast, hfaith, hsucc]
+    · have hk_ge : j.val + 1 ≤ k := by omega
+      rw [runProtocolPrefix_succ, ih (Nat.le_of_succ_le hk) hk_ge]
+      set idx : Fin N := ⟨k, hk⟩
+      have hne : idx ≠ j := by
+        intro h
+        have hv : k = j.val := congrArg Fin.val h
+        omega
+      have hact : actions idx = .honest := by simp [actions, hne]
+      have hcast : (⟨k, Nat.lt_succ_of_le (Nat.le_of_succ_le hk)⟩ : Fin (N + 1)) =
+          idx.castSucc := rfl
+      have hsucc : (⟨k + 1, Nat.lt_succ_of_le hk⟩ : Fin (N + 1)) = idx.succ := rfl
+      simp only [hact, validateWithRetries_const, hcast,
+        cdif_encryptState_layer_cancel L₀ θ kc hinv idx, coordStepChecksums_apply, hsucc,
+        ↓reduceIte]
+
+/-- Repaired full-protocol CDIF abort theorem (scalar `D = 1` case, `f = 1` non-last
+corrupted client `j + 1 < N`, injective hash `H`, `ConsensusKeysInvertible`): if the corrupted
+client `C_j` deviates (either withholds or sends `L' ≠ L*_j`), then `runProtocol` aborts
+deterministically at `C_j` or `C_{j+1}` and releases no aggregate. -/
+theorem cdif_repaired_scalar_protocol_abort {N p : ℕ} [Fact p.Prime] {α : Type*} [DecidableEq α]
+    (H : ZMod p → α) (hH : Function.Injective H) (L₀ : Fin 1 → ZMod p)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin 1 → ZMod p)
+    (hinv : ConsensusKeysInvertible θ kc) (τ : ℕ) (j : Fin N) (hj : j.val + 1 < N)
+    (strat : (Fin 1 → ZMod p) → Option (Fin 1 → ZMod p))
+    (hdev : strat (encryptState L₀ θ kc j.castSucc) ≠ some (encryptState L₀ θ kc j.succ)) :
+    let actions : Fin N → ClientAction p 1 := fun m =>
+      if m = j then .deviate strat else .honest
+    let jNext : Fin N := ⟨j.val + 1, hj⟩
+    runProtocol H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+      (consensusLockedVec L₀ θ kc) = .aborted j ∨
+    runProtocol H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+      (consensusLockedVec L₀ θ kc) = .aborted jNext := by
+  intro actions jNext
+  have hpre := cdif_prefix_before_single_deviator H L₀ θ kc hinv τ j strat j.val le_rfl
+  cases hst : strat (encryptState L₀ θ kc j.castSucc) with
+  | none =>
+    left
+    have hj1 : j.val + 1 ≤ N := Nat.le_of_lt hj
+    have hstep : runProtocolPrefix H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+        (consensusLockedVec L₀ θ kc) (j.val + 1) hj1 = .aborted j := by
+      rw [runProtocolPrefix_succ, hpre]
+      have hidx : (⟨j.val, hj1⟩ : Fin N) = j := Fin.eta j _
+      have hcast : (⟨j.val, by omega⟩ : Fin (N + 1)) = j.castSucc := rfl
+      simp only [hidx, actions, ↓reduceIte, hcast, hst]
+    exact cdif_atomic_abort_propagation H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+      (consensusLockedVec L₀ θ kc) hj1 hstep
+  | some L' =>
+    right
+    have hneL : L' ≠ encryptState L₀ θ kc j.succ := fun heq => hdev (by rw [hst, heq])
+    have hstep : runProtocolPrefix H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+        (consensusLockedVec L₀ θ kc) (j.val + 1) (Nat.le_of_lt hj) = .ok L' := by
+      rw [runProtocolPrefix_succ, hpre]
+      have hidx : (⟨j.val, Nat.le_of_lt hj⟩ : Fin N) = j := Fin.eta j _
+      have hcast : (⟨j.val, by omega⟩ : Fin (N + 1)) = j.castSucc := rfl
+      simp only [hidx, actions, ↓reduceIte, hcast, hst]
+    have hneNext := next_step_deviates L₀ θ kc hinv j hj hneL
+    have hsum_ne : coordSum (applyOpVec (θ jNext) L' (kc jNext)) ≠
+        coordSum (encryptState L₀ θ kc jNext.succ) := by
+      intro hsum
+      apply hneNext
+      funext d
+      fin_cases d
+      simpa [jNext, coordSum_apply] using hsum
+    have hmis : stepChecksum H (applyOpVec (θ jNext) L' (kc jNext)) ≠
+        coordStepChecksums H L₀ θ kc jNext := by
+      rw [coordStepChecksums_apply, stepChecksum_eq, stepChecksum_eq,
+        ← coordSum_apply, ← coordSum_apply]
+      exact fun heq => hsum_ne (hH heq)
+    have hne_next : jNext ≠ j := by
+      intro h
+      have hv : j.val + 1 = j.val := congrArg Fin.val h
+      omega
+    have hhon : actions jNext = .honest := by simp [actions, hne_next]
+    exact cdif_honest_step_aborts_on_mismatch H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+      (consensusLockedVec L₀ θ kc) jNext L' hstep hhon hmis
+
+/-- Repaired CDIF biconditional (`D = 1`, `f = 1` non-last corrupted client `j + 1 < N`, injective
+`H`, `ConsensusKeysInvertible`): `runProtocol` succeeds with `.ok out` if and only if client `C_j`
+emits the exact honest state `L*_j` and `out = L₀`. -/
+theorem cdif_repaired_scalar_protocol_iff {N p : ℕ} [Fact p.Prime] {α : Type*} [DecidableEq α]
+    (H : ZMod p → α) (hH : Function.Injective H) (L₀ : Fin 1 → ZMod p)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin 1 → ZMod p)
+    (hinv : ConsensusKeysInvertible θ kc) (τ : ℕ) (j : Fin N) (hj : j.val + 1 < N)
+    (strat : (Fin 1 → ZMod p) → Option (Fin 1 → ZMod p))
+    (out : Fin 1 → ZMod p) :
+    let actions : Fin N → ClientAction p 1 := fun m =>
+      if m = j then .deviate strat else .honest
+    runProtocol H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+      (consensusLockedVec L₀ θ kc) = .ok out ↔
+      (strat (encryptState L₀ θ kc j.castSucc) = some (encryptState L₀ θ kc j.succ) ∧
+        out = L₀) := by
+  intro actions
+  constructor
+  · intro hok
+    by_cases hfaith : strat (encryptState L₀ θ kc j.castSucc) = some (encryptState L₀ θ kc j.succ)
+    · have hrun : runProtocol H θ kc (coordStepChecksums H L₀ θ kc) τ actions
+          (consensusLockedVec L₀ θ kc) = .ok L₀ := by
+        rw [runProtocol_eq_prefix,
+          cdif_prefix_after_faithful_step H L₀ θ kc hinv τ j strat hfaith N le_rfl (by omega)]
+        have hlast : (⟨N, Nat.lt_succ_self N⟩ : Fin (N + 1)) = Fin.last N := rfl
+        rw [hlast, encryptState_last]
+      rw [hrun] at hok
+      injection hok with heq
+      exact ⟨hfaith, heq.symm⟩
+    · exfalso
+      have hab := cdif_repaired_scalar_protocol_abort H hH L₀ θ kc hinv τ j hj strat hfaith
+      rcases hab with hab | hab <;> rw [hab] at hok <;> cases hok
+  · rintro ⟨hfaith, hout⟩
+    rw [hout, runProtocol_eq_prefix,
+      cdif_prefix_after_faithful_step H L₀ θ kc hinv τ j strat hfaith N le_rfl (by omega)]
+    have hlast : (⟨N, Nat.lt_succ_self N⟩ : Fin (N + 1)) = Fin.last N := rfl
+    rw [hlast, encryptState_last]
 
 end Papers.arxiv_2601_00418

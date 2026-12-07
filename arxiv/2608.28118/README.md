@@ -1,5 +1,7 @@
 # Enumeration of Certain Permutation Group Polynomials (`arXiv:2608.28118`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record verified mathematical statement and proof discrepancies encountered while formalizing Sartaj Ul Hasan, Ramandeep Kaur, and Hridesh Kumar, *Enumeration of certain permutation group polynomials* (`arXiv:2608.28118`, `LPP.tex`).
@@ -38,7 +40,7 @@ The notes below record verified mathematical statement and proof discrepancies e
 - **Title**: *Enumeration of certain permutation group polynomials*
 - **Author(s)**: Sartaj Ul Hasan, Ramandeep Kaur, Hridesh Kumar
 - **Copyright**: Copyright © 2026 Sartaj Ul Hasan, Ramandeep Kaur, Hridesh Kumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.28118v2 (`arXiv:2608.28118v2`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2608.28118v1 (`arXiv:2608.28118v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

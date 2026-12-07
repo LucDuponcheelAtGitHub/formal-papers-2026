@@ -10,10 +10,11 @@ module
    implied. See README.md.
 -/
 
+public import PaperLib.Analysis.ODE.Observability
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.MetricSpace.Contracting
-public import Papers.arxiv_2609_20409.LyapunovContraction
 
+import Papers.arxiv_2609_20409.LyapunovContraction
 import PaperLib.Analysis.ODE.RouthHurwitz
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.L2OpNorm
@@ -23,10 +24,10 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 This module formalizes the singular-perturbation Riccati and Sylvester equations, uniform
 existence and ball-containment bounds, and two-stage block-triangular / block-diagonal similarity
-transformations from Appendix C (`\section{Proof of Theorem \ref{thm : bias}}`) and Appendix D
-of Djamel
-Rassem Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic
-Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
+transformations from Appendix D (Proof of Theorem 3, `proof_thm_bias.tex`) and Appendix E
+(Supporting Lemmas, `lemmas.tex`) of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast,
+*"The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
+(`arXiv:2609.20409v1`):
 
 - **Lemma 3**:
   `Papers.arxiv_2609_20409.uniform_bound_riccati`, establishing existence, uniqueness in the
@@ -38,7 +39,8 @@ Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
   closed ball `B(0, ε R_X)` with `R_X = 2 ‖J_{yx}‖ ‖J_{xx}^{-1}‖`, and norm bound `‖X‖ ≤ ε R_X`
   for the coupled Sylvester equation `X (J_{xx} + ε U J_{yx}) - ε (J_{yy} - J_{yx} U) X = -ε J_{yx}`
   when `0 ≤ ε < min {ε_2^*, ε_3^*}` (using the sharp threshold `ε_2^* = (2 A)^{-1}`).
-- **Two-stage similarity transformations `T`, `S` and block diagonalization**:
+- **Hurwitz invertibility and two-stage similarity transformations `T`, `S`**:
+  `Papers.arxiv_2609_20409.isUnit_of_neg_isHurwitzStable`,
   `Papers.arxiv_2609_20409.riccatiTransformMatrix`,
   `Papers.arxiv_2609_20409.sylvesterTransformMatrix`,
   `Papers.arxiv_2609_20409.riccati_triangularization` (`T H T⁻¹ = Π`),
@@ -48,22 +50,18 @@ Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
 
 ## Source correspondence
 
-- Appendix D, Lemma 3 (`\label{lemma: Uniform Bound Riccati}`,
-  `\eqref{eq: Riccati eps for the ball}`, `\eqref{eq: Riccati eps for the contraction}`,
-  `\eqref{eq: general riccati equation}`): `riccatiInit`, `riccatiEps0`, `riccatiEps1`,
-  `IsRiccatiSolution`, `uniform_bound_riccati`.
-- Appendix D, Lemma 4 (`\label{lemma: Uniform Bound Sylvester}`,
-  `\eqref{eq: eps condition sylvester ball}`, `\eqref{eq: eps condition sylvester contraction}`):
+- Lemma 3 (`Sections/Appendix_Sections/lemmas.tex:322-336`):
+  `riccatiInit`, `riccatiEps0`, `riccatiEps1`, `IsRiccatiSolution`, `uniform_bound_riccati`.
+- Lemma 4 (`Sections/Appendix_Sections/lemmas.tex:399-409`):
   `sylvesterRadius`, `sylvesterEps2`, `sylvesterEps3`, `IsSylvesterSolution`,
   `uniform_bound_sylvester`.
-- Appendix C (`\eqref{eq:riccati-transformation}`, `\eqref{eq:sylvester-transformation}`,
-  `\eqref{eq:compact-transformed-bias-recursion}`): `blockVec`, `linearizedBiasMatrix`,
-  `riccatiTransformMatrix`, `sylvesterTransformMatrix`, `riccatiTriangularMatrix`,
-  `sylvesterDiagonalMatrix`, `riccati_triangularization`, `sylvester_diagonalization`,
-  `sylvester_conjugation_linearizedBias`.
+- Appendix D (`Sections/Appendix_Sections/proof_thm_bias.tex:132,175,313,425,454,609`):
+  `blockVec`, `linearizedBiasMatrix`, `riccatiTransformMatrix`, `sylvesterTransformMatrix`,
+  `riccatiTriangularMatrix`, `sylvesterDiagonalMatrix`, `riccati_triangularization`,
+  `sylvester_diagonalization`, `sylvester_conjugation_linearizedBias`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,10 +86,10 @@ def riccatiInit [Fintype ι_x] [DecidableEq ι_x]
 /-- Definitional expansion of `Papers.arxiv_2609_20409.riccatiInit`. -/
 theorem riccatiInit_def [Fintype ι_x] [DecidableEq ι_x]
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ) :
-    riccatiInit J_xx J_xy = J_xx⁻¹ * J_xy := rfl
+    riccatiInit J_xx J_xy = J_xx⁻¹ * J_xy := by rfl
 
-/-- Step-size ratio threshold `\varepsilon_0^*` (`\eqref{eq: Riccati eps for the ball}`) ensuring
-the Riccati fixed-point map leaves `B(U_0, R_U)` invariant. -/
+/-- Step-size ratio threshold `\varepsilon_0^*` (`lemmas.tex:325`) ensuring the Riccati fixed-point
+map leaves `B(U_0, R_U)` invariant. -/
 def riccatiEps0 [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ) (J_yx : Matrix ι_y ι_x ℝ)
     (J_yy : Matrix ι_y ι_y ℝ) (R_U : ℝ) : ℝ :=
@@ -106,10 +104,10 @@ theorem riccatiEps0_def [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [Decida
     riccatiEps0 J_xx J_xy J_yx J_yy R_U =
       R_U /
         (‖J_xx⁻¹‖ * (R_U + ‖riccatiInit J_xx J_xy‖) *
-          (‖J_yy‖ + (R_U + ‖riccatiInit J_xx J_xy‖) * ‖J_yx‖)) := rfl
+          (‖J_yy‖ + (R_U + ‖riccatiInit J_xx J_xy‖) * ‖J_yx‖)) := by rfl
 
-/-- Step-size ratio threshold `\varepsilon_1^*` (`\eqref{eq: Riccati eps for the contraction}`)
-ensuring the Riccati fixed-point map is a contraction on `B(U_0, R_U)`. -/
+/-- Step-size ratio threshold `\varepsilon_1^*` (`lemmas.tex:326`) ensuring the Riccati fixed-point
+map is a contraction on `B(U_0, R_U)`. -/
 def riccatiEps1 [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ) (J_yx : Matrix ι_y ι_x ℝ)
     (J_yy : Matrix ι_y ι_y ℝ) (R_U : ℝ) : ℝ :=
@@ -120,7 +118,7 @@ theorem riccatiEps1_def [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [Decida
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (R_U : ℝ) :
     riccatiEps1 J_xx J_xy J_yx J_yy R_U =
-      1 / (‖J_xx⁻¹‖ * (‖J_yy‖ + 2 * ‖J_yx‖ * (R_U + ‖riccatiInit J_xx J_xy‖))) := rfl
+      1 / (‖J_xx⁻¹‖ * (‖J_yy‖ + 2 * ‖J_yx‖ * (R_U + ‖riccatiInit J_xx J_xy‖))) := by rfl
 
 /-- For any invertible matrix `A` on a nonempty finite index type, `0 < ‖A⁻¹‖`. -/
 theorem l2_opNorm_inv_pos_of_isUnit {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
@@ -194,7 +192,8 @@ theorem riccatiEps1_pos [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [Decida
 
 /-- Nonsymmetric algebraic Riccati equation
 `\varepsilon U J_{yx} U + J_{xx} U - \varepsilon U J_{yy} = J_{xy}`
-(`\eqref{eq: general riccati equation}` and `\eqref{eq:riccati-equation}`). -/
+(`lemmas.tex:334` and `proof_thm_bias.tex:228`). -/
+@[expose]
 def IsRiccatiSolution [Fintype ι_x] [Fintype ι_y] (ε : ℝ)
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (U : Matrix ι_x ι_y ℝ) : Prop :=
@@ -222,7 +221,7 @@ theorem riccatiMap_def [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] (ε : �
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (U : Matrix ι_x ι_y ℝ) :
     riccatiMap ε J_xx J_xy J_yx J_yy U =
-      riccatiInit J_xx J_xy + ε • (J_xx⁻¹ * U * J_yy - J_xx⁻¹ * U * J_yx * U) := rfl
+      riccatiInit J_xx J_xy + ε • (J_xx⁻¹ * U * J_yy - J_xx⁻¹ * U * J_yx * U) := by rfl
 
 /-- When `J_xx` is invertible, solutions of the Riccati equation are precisely fixed points of
 `riccatiMap`. -/
@@ -481,7 +480,7 @@ def sylvesterRadius [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y]
 /-- Definitional expansion of `Papers.arxiv_2609_20409.sylvesterRadius`. -/
 theorem sylvesterRadius_def [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y]
     (J_xx : Matrix ι_x ι_x ℝ) (J_yx : Matrix ι_y ι_x ℝ) :
-    sylvesterRadius J_xx J_yx = 2 * ‖J_yx‖ * ‖J_xx⁻¹‖ := rfl
+    sylvesterRadius J_xx J_yx = 2 * ‖J_yx‖ * ‖J_xx⁻¹‖ := by rfl
 
 /-- Nonnegativity of `Papers.arxiv_2609_20409.sylvesterRadius`. -/
 theorem sylvesterRadius_nonneg [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y]
@@ -489,9 +488,9 @@ theorem sylvesterRadius_nonneg [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y]
     0 ≤ sylvesterRadius J_xx J_yx := by
   rw [sylvesterRadius_def]; positivity
 
-/-- Sharp step-size ratio threshold `\varepsilon_2^*` (`\eqref{eq: eps condition sylvester ball}`,
-repaired with the factor `2` in the denominator) ensuring the Sylvester fixed-point map leaves
-`B(0, \varepsilon R_X)` invariant. -/
+/-- Sharp step-size ratio threshold `\varepsilon_2^*` (`lemmas.tex:402`, repaired with the factor
+`2` in the denominator) ensuring the Sylvester fixed-point map leaves `B(0, \varepsilon R_X)`
+invariant. -/
 def sylvesterEps2 [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ) (J_yx : Matrix ι_y ι_x ℝ)
     (J_yy : Matrix ι_y ι_y ℝ) (R_U : ℝ) : ℝ :=
@@ -502,11 +501,11 @@ theorem sylvesterEps2_def [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [Deci
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (R_U : ℝ) :
     sylvesterEps2 J_xx J_xy J_yx J_yy R_U =
-      1 / (2 * (‖J_xx⁻¹‖ * (‖J_yy‖ + 2 * ‖J_yx‖ * (R_U + ‖riccatiInit J_xx J_xy‖)))) := rfl
+      1 / (2 * (‖J_xx⁻¹‖ * (‖J_yy‖ + 2 * ‖J_yx‖ * (R_U + ‖riccatiInit J_xx J_xy‖)))) := by rfl
 
 /-- Un-halved expression
 `1 / (‖J_{yy}‖ ‖J_{xx}^{-1}‖ + 2 (R_U + ‖U_0‖) ‖J_{yx}‖ ‖J_{xx}^{-1}‖)` printed in
-`\eqref{eq: eps condition sylvester ball}` (retained for the Erratum 1 counterexample). -/
+`lemmas.tex:402` (retained for the Erratum 1 counterexample). -/
 def sylvesterEps2Paper [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (R_U : ℝ) : ℝ :=
@@ -517,10 +516,10 @@ theorem sylvesterEps2Paper_def [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] 
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (R_U : ℝ) :
     sylvesterEps2Paper J_xx J_xy J_yx J_yy R_U =
-      1 / (‖J_xx⁻¹‖ * (‖J_yy‖ + 2 * ‖J_yx‖ * (R_U + ‖riccatiInit J_xx J_xy‖))) := rfl
+      1 / (‖J_xx⁻¹‖ * (‖J_yy‖ + 2 * ‖J_yx‖ * (R_U + ‖riccatiInit J_xx J_xy‖))) := by rfl
 
-/-- Step-size ratio threshold `\varepsilon_3^*` (`\eqref{eq: eps condition sylvester contraction}`)
-ensuring the Sylvester fixed-point map is a contraction on `B(0, \varepsilon R_X)`. -/
+/-- Step-size ratio threshold `\varepsilon_3^*` (`lemmas.tex:403`) ensuring the Sylvester
+fixed-point map is a contraction on `B(0, \varepsilon R_X)`. -/
 def sylvesterEps3 [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ) (J_yx : Matrix ι_y ι_x ℝ)
     (J_yy : Matrix ι_y ι_y ℝ) (R_U : ℝ) : ℝ :=
@@ -531,7 +530,7 @@ theorem sylvesterEps3_def [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [Deci
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (R_U : ℝ) :
     sylvesterEps3 J_xx J_xy J_yx J_yy R_U =
-      1 / (‖J_xx⁻¹‖ * (‖J_yy‖ + 2 * ‖J_yx‖ * (R_U + ‖riccatiInit J_xx J_xy‖))) := rfl
+      1 / (‖J_xx⁻¹‖ * (‖J_yy‖ + 2 * ‖J_yx‖ * (R_U + ‖riccatiInit J_xx J_xy‖))) := by rfl
 
 /-- Strict positivity of `sylvesterEps2` when `J_xx` is invertible, `0 < R_U`, and
 `J_yy ≠ 0 ∨ J_yx ≠ 0`. -/
@@ -557,7 +556,8 @@ theorem sylvesterEps3_pos [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [Deci
 
 /-- Coupled Sylvester equation
 `X (J_{xx} + \varepsilon U J_{yx}) - \varepsilon (J_{yy} - J_{yx} U) X = -\varepsilon J_{yx}`
-(`lemmas.tex:407` and `\eqref{eq:sylvester-equation-X}`). -/
+(`lemmas.tex:407` and `proof_thm_bias.tex:454`). -/
+@[expose]
 def IsSylvesterSolution [Fintype ι_x] [Fintype ι_y] (ε : ℝ) (J_xx : Matrix ι_x ι_x ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (U : Matrix ι_x ι_y ℝ)
     (X : Matrix ι_y ι_x ℝ) : Prop :=
@@ -587,7 +587,7 @@ theorem sylvesterMap_def [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] (ε : 
     (J_yy : Matrix ι_y ι_y ℝ) (U : Matrix ι_x ι_y ℝ) (X : Matrix ι_y ι_x ℝ) :
     sylvesterMap ε J_xx J_yx J_yy U X =
       ε • (J_yy * X * J_xx⁻¹ - X * U * J_yx * J_xx⁻¹ -
-        J_yx * U * X * J_xx⁻¹ - J_yx * J_xx⁻¹) := rfl
+        J_yx * U * X * J_xx⁻¹ - J_yx * J_xx⁻¹) := by rfl
 
 /-- When `J_xx` is invertible, solutions of the Sylvester equation are precisely fixed points of
 `sylvesterMap`. -/
@@ -822,7 +822,7 @@ theorem sylvesterMap_contractingWith [Fintype ι_x] [DecidableEq ι_x]
           ‖a.1 - b.1‖ * B * ‖J_yx‖ * ‖J_xx⁻¹‖ := by gcongr
     _ = A * ‖a.1 - b.1‖ := by dsimp only [A]; ring
 
-/-- **Lemma 4** (`\label{lemma: Uniform Bound Sylvester}`, with the sharp threshold
+/-- **Lemma 4** (`Sections/Appendix_Sections/lemmas.tex:399-409`, with the sharp threshold
 `sylvesterEps2 = (2 A)^{-1}`): if `J_{xx}` is invertible, `‖U‖ ≤ R_U + ‖U_0‖`, and
 `0 ≤ \varepsilon < \min \{\varepsilon_2^*, \varepsilon_3^*\}`, then there exists a unique solution
 `X` in the closed ball `B(0, \varepsilon R_X)` (`R_X = 2 ‖J_{yx}‖ ‖J_{xx}^{-1}‖`) to the
@@ -882,17 +882,17 @@ def blockVec (v_x : EuclideanSpace ℝ ι_x) (v_y : EuclideanSpace ℝ ι_y) :
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.blockVec`. -/
 theorem blockVec_def (v_x : EuclideanSpace ℝ ι_x) (v_y : EuclideanSpace ℝ ι_y) :
-    blockVec v_x v_y = WithLp.toLp 2 (Sum.elim v_x.ofLp v_y.ofLp) := rfl
+    blockVec v_x v_y = WithLp.toLp 2 (Sum.elim v_x.ofLp v_y.ofLp) := by rfl
 
 /-- Left-block coordinate evaluation of `blockVec`. -/
 @[simp, grind =]
 theorem blockVec_inl (v_x : EuclideanSpace ℝ ι_x) (v_y : EuclideanSpace ℝ ι_y) (i : ι_x) :
-    blockVec v_x v_y (Sum.inl i) = v_x i := rfl
+    blockVec v_x v_y (Sum.inl i) = v_x i := by rfl
 
 /-- Right-block coordinate evaluation of `blockVec`. -/
 @[simp, grind =]
 theorem blockVec_inr (v_x : EuclideanSpace ℝ ι_x) (v_y : EuclideanSpace ℝ ι_y) (j : ι_y) :
-    blockVec v_x v_y (Sum.inr j) = v_y j := rfl
+    blockVec v_x v_y (Sum.inr j) = v_y j := by rfl
 
 /-- Addition compatibility of `blockVec`. -/
 @[simp]
@@ -961,8 +961,7 @@ theorem fromBlocks_toEuclideanLin_blockVec [Fintype ι_x] [DecidableEq ι_x]
   · simp [blockVec_def, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.fromBlocks_mulVec]
   · simp [blockVec_def, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.fromBlocks_mulVec]
 
-/-- Linearized joint bias transition matrix `H_{\alpha, \beta}`
-(`\eqref{eq:concatenated-bias-recursion}`):
+/-- Linearized joint bias transition matrix `H_{\alpha, \beta}` (`proof_thm_bias.tex:132`):
 `[[I - α J_{xx}, -α J_{xy}], [-β J_{yx}, I - β J_{yy}]]`. -/
 def linearizedBiasMatrix [DecidableEq ι_x] [DecidableEq ι_y] (α β : ℝ)
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
@@ -975,10 +974,9 @@ theorem linearizedBiasMatrix_def [DecidableEq ι_x] [DecidableEq ι_y] (α β : 
     (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) :
     linearizedBiasMatrix α β J_xx J_xy J_yx J_yy =
-      Matrix.fromBlocks (1 - α • J_xx) (-α • J_xy) (-β • J_yx) (1 - β • J_yy) := rfl
+      Matrix.fromBlocks (1 - α • J_xx) (-α • J_xy) (-β • J_yx) (1 - β • J_yy) := by rfl
 
-/-- Riccati upper-triangular similarity matrix `T = [[I, U], [0, I]]`
-(`\eqref{eq:riccati-transformation}`). -/
+/-- Riccati upper-triangular similarity matrix `T = [[I, U], [0, I]]` (`proof_thm_bias.tex:175`). -/
 def riccatiTransformMatrix [DecidableEq ι_x] [DecidableEq ι_y]
     (U : Matrix ι_x ι_y ℝ) : Matrix (ι_x ⊕ ι_y) (ι_x ⊕ ι_y) ℝ :=
   Matrix.fromBlocks 1 U 0 1
@@ -986,10 +984,9 @@ def riccatiTransformMatrix [DecidableEq ι_x] [DecidableEq ι_y]
 /-- Definitional expansion of `Papers.arxiv_2609_20409.riccatiTransformMatrix`. -/
 theorem riccatiTransformMatrix_def [DecidableEq ι_x] [DecidableEq ι_y]
     (U : Matrix ι_x ι_y ℝ) :
-    riccatiTransformMatrix U = Matrix.fromBlocks 1 U 0 1 := rfl
+    riccatiTransformMatrix U = Matrix.fromBlocks 1 U 0 1 := by rfl
 
-/-- Inverse Riccati upper-triangular matrix `[[I, -U], [0, I]]`
-(`\eqref{eq:riccati-transformation}`). -/
+/-- Inverse Riccati upper-triangular matrix `[[I, -U], [0, I]]` (`proof_thm_bias.tex:175`). -/
 def riccatiTransformInvMatrix [DecidableEq ι_x] [DecidableEq ι_y]
     (U : Matrix ι_x ι_y ℝ) : Matrix (ι_x ⊕ ι_y) (ι_x ⊕ ι_y) ℝ :=
   Matrix.fromBlocks 1 (-U) 0 1
@@ -997,7 +994,7 @@ def riccatiTransformInvMatrix [DecidableEq ι_x] [DecidableEq ι_y]
 /-- Definitional expansion of `Papers.arxiv_2609_20409.riccatiTransformInvMatrix`. -/
 theorem riccatiTransformInvMatrix_def [DecidableEq ι_x] [DecidableEq ι_y]
     (U : Matrix ι_x ι_y ℝ) :
-    riccatiTransformInvMatrix U = Matrix.fromBlocks 1 (-U) 0 1 := rfl
+    riccatiTransformInvMatrix U = Matrix.fromBlocks 1 (-U) 0 1 := by rfl
 
 /-- Right inverse identity `T * T⁻¹ = 1` for `riccatiTransformMatrix`. -/
 @[simp]
@@ -1030,7 +1027,7 @@ theorem riccatiTransformMatrix_inv [Fintype ι_x] [DecidableEq ι_x]
   Matrix.inv_eq_right_inv (riccatiTransformMatrix_mul_inv U)
 
 /-- Sylvester lower-triangular similarity matrix `S = [[I, 0], [X, I]]`
-(`\eqref{eq:sylvester-transformation}`). -/
+(`proof_thm_bias.tex:425`). -/
 def sylvesterTransformMatrix [DecidableEq ι_x] [DecidableEq ι_y]
     (X : Matrix ι_y ι_x ℝ) : Matrix (ι_x ⊕ ι_y) (ι_x ⊕ ι_y) ℝ :=
   Matrix.fromBlocks 1 0 X 1
@@ -1038,10 +1035,9 @@ def sylvesterTransformMatrix [DecidableEq ι_x] [DecidableEq ι_y]
 /-- Definitional expansion of `Papers.arxiv_2609_20409.sylvesterTransformMatrix`. -/
 theorem sylvesterTransformMatrix_def [DecidableEq ι_x] [DecidableEq ι_y]
     (X : Matrix ι_y ι_x ℝ) :
-    sylvesterTransformMatrix X = Matrix.fromBlocks 1 0 X 1 := rfl
+    sylvesterTransformMatrix X = Matrix.fromBlocks 1 0 X 1 := by rfl
 
-/-- Inverse Sylvester lower-triangular matrix `[[I, 0], [-X, I]]`
-(`\eqref{eq:sylvester-transformation}`). -/
+/-- Inverse Sylvester lower-triangular matrix `[[I, 0], [-X, I]]` (`proof_thm_bias.tex:425`). -/
 def sylvesterTransformInvMatrix [DecidableEq ι_x] [DecidableEq ι_y]
     (X : Matrix ι_y ι_x ℝ) : Matrix (ι_x ⊕ ι_y) (ι_x ⊕ ι_y) ℝ :=
   Matrix.fromBlocks 1 0 (-X) 1
@@ -1049,7 +1045,7 @@ def sylvesterTransformInvMatrix [DecidableEq ι_x] [DecidableEq ι_y]
 /-- Definitional expansion of `Papers.arxiv_2609_20409.sylvesterTransformInvMatrix`. -/
 theorem sylvesterTransformInvMatrix_def [DecidableEq ι_x] [DecidableEq ι_y]
     (X : Matrix ι_y ι_x ℝ) :
-    sylvesterTransformInvMatrix X = Matrix.fromBlocks 1 0 (-X) 1 := rfl
+    sylvesterTransformInvMatrix X = Matrix.fromBlocks 1 0 (-X) 1 := by rfl
 
 /-- Right inverse identity `S * S⁻¹ = 1` for `sylvesterTransformMatrix`. -/
 @[simp]
@@ -1081,7 +1077,7 @@ theorem sylvesterTransformMatrix_inv [Fintype ι_x] [DecidableEq ι_x]
     (sylvesterTransformMatrix X)⁻¹ = sylvesterTransformInvMatrix X :=
   Matrix.inv_eq_right_inv (sylvesterTransformMatrix_mul_inv X)
 
-/-- Block lower-triangular matrix `\Pi` (`\eqref{eq:riccati-transformed-recursion}`):
+/-- Block lower-triangular matrix `\Pi` (`proof_thm_bias.tex:313`):
 `[[I - α J_{xx} - β U J_{yx}, 0], [-β J_{yx}, I - β (J_{yy} - J_{yx} U)]]`. -/
 def riccatiTriangularMatrix [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
     (α β : ℝ) (J_xx : Matrix ι_x ι_x ℝ) (J_yx : Matrix ι_y ι_x ℝ)
@@ -1096,7 +1092,7 @@ theorem riccatiTriangularMatrix_def [Fintype ι_x] [DecidableEq ι_x] [Fintype �
     (J_yy : Matrix ι_y ι_y ℝ) (U : Matrix ι_x ι_y ℝ) :
     riccatiTriangularMatrix α β J_xx J_yx J_yy U =
       Matrix.fromBlocks (1 - α • J_xx - β • (U * J_yx)) 0 (-β • J_yx)
-        (1 - β • (J_yy - J_yx * U)) := rfl
+        (1 - β • (J_yy - J_yx * U)) := by rfl
 
 /-- Block-triangularization identity `T H T⁻¹ = \Pi` when `α ≠ 0` and `U` solves the Riccati
 equation at ratio `β / α`. -/
@@ -1130,7 +1126,7 @@ theorem riccati_triangularization [Fintype ι_x] [DecidableEq ι_x]
       Matrix.neg_mul, Matrix.smul_mul, Matrix.mul_smul, neg_smul, neg_neg, smul_sub, smul_zero]
     abel
 
-/-- Block-diagonal matrix `\Lambda` (`\eqref{eq:compact-transformed-bias-recursion}`):
+/-- Block-diagonal matrix `\Lambda` (`proof_thm_bias.tex:609`):
 `[[I - α J_{xx} - β U J_{yx}, 0], [0, I - β (J_{yy} - J_{yx} U)]]`. -/
 def sylvesterDiagonalMatrix [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
     (α β : ℝ) (J_xx : Matrix ι_x ι_x ℝ) (J_yx : Matrix ι_y ι_x ℝ)
@@ -1143,7 +1139,7 @@ theorem sylvesterDiagonalMatrix_def [Fintype ι_x] [DecidableEq ι_x] [Fintype �
     (α β : ℝ) (J_xx : Matrix ι_x ι_x ℝ) (J_yx : Matrix ι_y ι_x ℝ)
     (J_yy : Matrix ι_y ι_y ℝ) (U : Matrix ι_x ι_y ℝ) :
     sylvesterDiagonalMatrix α β J_xx J_yx J_yy U =
-      Matrix.fromBlocks (1 - α • J_xx - β • (U * J_yx)) 0 0 (1 - β • (J_yy - J_yx * U)) := rfl
+      Matrix.fromBlocks (1 - α • J_xx - β • (U * J_yx)) 0 0 (1 - β • (J_yy - J_yx * U)) := by rfl
 
 /-- Power formula `\Lambda^k` for the block-diagonal transformed matrix. -/
 theorem sylvesterDiagonalMatrix_pow [Fintype ι_x] [DecidableEq ι_x]
@@ -1353,8 +1349,7 @@ private lemma l2_opNorm_fin1 (M : Matrix (Fin 1) (Fin 1) ℝ) : ‖M‖ = |M 0 0
     rwa [he, mul_one, hMe] at h
 
 /-- **Erratum 1 Counterexample**: under all hypotheses of Lemma 4 with the un-halved threshold
-`sylvesterEps2Paper`
-printed in `\eqref{eq: eps condition sylvester ball}` (`1 × 1` matrices `J_{xx} = 1`, `J_{xy} = 0`,
+`sylvesterEps2Paper` printed in `lemmas.tex:402` (`1 × 1` matrices `J_{xx} = 1`, `J_{xy} = 0`,
 `J_{yx} = 1`, `J_{yy} = 2`, `R_U = 1/2`, `U = 0`, `\varepsilon = 3/10`), `-J_{xx}` and
 `-(J_{yy} - J_{yx} J_{xx}^{-1} J_{xy})` are Hurwitz stable and `\varepsilon` is strictly below
 `riccatiEps0`, `riccatiEps1`, `sylvesterEps2Paper`, and `sylvesterEps3`, yet the unique Sylvester

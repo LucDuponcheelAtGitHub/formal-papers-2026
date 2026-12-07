@@ -53,7 +53,7 @@ $$m = c + h.$$
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_25451
 
@@ -86,7 +86,9 @@ private lemma holes_subset_holeCells {D H : Finset (ℤ × ℤ)} (hH : H ∈ hol
   have hv_mem : v ∈ ProbabilityTheory.primalComp (boundingBox D \ D) u := by
     rw [← heq]; exact mem_primalComp_self hv.1
   obtain ⟨_, w, hw⟩ := ProbabilityTheory.mem_primalComp_iff.mp hv_mem
+  rw [outerCompl_def] at hu_out
   obtain ⟨_, w₀, hw₀⟩ := ProbabilityTheory.mem_primalComp_iff.mp hu_out
+  rw [outerCompl_def]
   refine ProbabilityTheory.mem_primalComp_iff.mpr ⟨hv.1, w₀.append w, fun q hq ↦ ?_⟩
   rw [SimpleGraph.Walk.support_append] at hq
   rcases List.mem_append.mp hq with h1 | h2
@@ -147,6 +149,7 @@ private lemma bdryEdges_fillHoles_spec_of_strict {D S : Finset (ℤ × ℤ)}
       by_cases hR_box : ProbabilityTheory.hexRight e ∈ boundingBox D
       · have hR_out : ProbabilityTheory.hexRight e ∈ outerCompl D S := by
           by_contra hR_nout; exact hR_nfill ⟨hR_box, hR_nout⟩
+        rw [outerCompl_def] at hL_nout hR_out
         exact hL_nout ((primalComp_adj_iff hR_out
           (ProbabilityTheory.hexLeft_adj_hexRight e).symm).mpr hL_bs)
       · exact hL_nout (perimeter_mem_outerCompl hS (adj_perimeter_of_mem_not_mem_box
@@ -222,6 +225,7 @@ private lemma bdryEdges_fillHoles_hole_rev_subset {D H : Finset (ℤ × ℤ)}
 private lemma outerCompl_anti {D S₁ S₂ : Finset (ℤ × ℤ)} (hsub : S₁ ⊆ S₂) :
     outerCompl D S₂ ⊆ outerCompl D S₁ := by
   intro v hv
+  rw [outerCompl_def] at hv
   obtain ⟨hv_bs, w, hw⟩ := ProbabilityTheory.mem_primalComp_iff.mp hv
   rw [outerCompl_def, ProbabilityTheory.mem_primalComp_iff]
   refine ⟨Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hv_bs).1,
@@ -330,6 +334,7 @@ private lemma hole_outer_component {D H : Finset (ℤ × ℤ)} (hH : H ∈ holes
     (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp (holes_subset_holeCells hH hvH)).1).1
   rw [fillHoles_def, Finset.mem_sdiff]
   refine ⟨hv_box, fun hv_outC ↦ ?_⟩
+  rw [outerCompl_def] at hv_outC
   obtain ⟨_, w, hw⟩ := ProbabilityTheory.mem_primalComp_iff.mp hv_outC
   have hv_fillH : v ∈ fillHoles D H := subset_fillHoles (holes_strictlyInsideBox hH) hvH
   have hanc_nfillH : farAnchor D ∉ fillHoles D H := by
@@ -354,6 +359,7 @@ private lemma bdryEdges_partition_hole_outer_C_eq {D : Finset (ℤ × ℤ)}
     (hC_eq : ProbabilityTheory.primalComp D (ProbabilityTheory.hexLeft e) = C_out) :
     ProbabilityTheory.hexLeft e ∉ fillHoles D H₀ := by
   intro hL_in
+  rw [fillHoles_def, Finset.mem_sdiff] at hL_in
   have he' := ProbabilityTheory.mem_bdryEdges_iff.mp he
   have hL_Cout : ProbabilityTheory.hexLeft e ∈ C_out :=
     hC_eq ▸ mem_primalComp_self he'.1
@@ -361,12 +367,13 @@ private lemma bdryEdges_partition_hole_outer_C_eq {D : Finset (ℤ × ℤ)}
     ProbabilityTheory.bdryEdges_nonempty (isHexJordanDomain_hole hH₀).nonempty
   obtain ⟨_, hR₀_outH₀⟩ := (bdryEdges_fillHoles_hole_spec hH₀).mp he₀
   obtain ⟨w, hw⟩ := selectedComponents_connected hC_out _ (hall_out e₀ he₀) _ hL_Cout
+  rw [outerCompl_def] at hR₀_outH₀
   obtain ⟨_, wOut, hwOut⟩ := ProbabilityTheory.mem_primalComp_iff.mp hR₀_outH₀
   have hD_not_H₀ : ∀ q ∈ D, q ∉ H₀ := fun q hqD hqH ↦
     (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp (holes_subset_holeCells hH₀ hqH)).1).2 hqD
   have hL_outH₀ : ProbabilityTheory.hexLeft e ∈ outerCompl D H₀ := by
     rw [outerCompl_def, ProbabilityTheory.mem_primalComp_iff]
-    refine ⟨Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hL_in).1, hD_not_H₀ _ he'.1⟩,
+    refine ⟨Finset.mem_sdiff.mpr ⟨hL_in.1, hD_not_H₀ _ he'.1⟩,
       wOut.append w, fun q hq ↦ ?_⟩
     rw [SimpleGraph.Walk.support_append] at hq
     rcases List.mem_append.mp hq with h1 | h2'
@@ -374,14 +381,16 @@ private lemma bdryEdges_partition_hole_outer_C_eq {D : Finset (ℤ × ℤ)}
     · have hqD := selectedComponents_subset hC_out (hw q (List.mem_of_mem_tail h2'))
       exact Finset.mem_sdiff.mpr ⟨mem_boundingBox_of_strict (by
         have := strictlyInsideBox_of_mem_D hqD; omega), hD_not_H₀ q hqD⟩
-  exact (Finset.mem_sdiff.mp hL_in).2 hL_outH₀
+  exact hL_in.2 hL_outH₀
 
 private lemma bdryEdges_partition_hole_outer_C_ne_mem {D H₀ C₀ : Finset (ℤ × ℤ)}
     (hH₀ : H₀ ∈ holes D) (hC₀ : C₀ ∈ selectedComponents D)
     (hC₀_sub_fill : C₀ ⊆ fillHoles D H₀) (q : ℤ × ℤ) :
     (q ∈ outerCompl D H₀ ∨ q ∈ H₀) → q ∈ boundingBox D \ C₀ := by
   rintro (hq_out | hq_H₀)
-  · exact Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp (primalComp_subset _ hq_out)).1,
+  · rw [fillHoles_def] at hC₀_sub_fill
+    exact Finset.mem_sdiff.mpr
+      ⟨(Finset.mem_sdiff.mp (primalComp_subset _ (outerCompl_def D H₀ ▸ hq_out))).1,
       fun hqC₀ ↦ (Finset.mem_sdiff.mp (hC₀_sub_fill hqC₀)).2 hq_out⟩
   · have hq_bs := (Finset.mem_sdiff.mp (holes_subset_holeCells hH₀ hq_H₀)).1
     exact Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hq_bs).1,
@@ -417,7 +426,8 @@ private lemma bdryEdges_partition_hole_outer_C_ne {D : Finset (ℤ × ℤ)}
     ProbabilityTheory.bdryEdges_nonempty (isHexJordanDomain_hole hH₀).nonempty
   obtain ⟨hL₀_H₀, hR₀_outH₀⟩ := (bdryEdges_fillHoles_hole_spec hH₀).mp he₀
   obtain ⟨wH₀, hwH₀⟩ := holes_connected hH₀ _ hR_H₀ _ hL₀_H₀
-  obtain ⟨_, wOut, hwOut⟩ := ProbabilityTheory.mem_primalComp_iff.mp hR₀_outH₀
+  obtain ⟨_, wOut, hwOut⟩ :=
+    ProbabilityTheory.mem_primalComp_iff.mp (outerCompl_def D H₀ ▸ hR₀_outH₀)
   have hmem := bdryEdges_partition_hole_outer_C_ne_mem hH₀ hC₀ hC₀_sub_fill
   have hadj₀ := ProbabilityTheory.hexLeft_adj_hexRight e₀
   have hR_outC₀ : ProbabilityTheory.hexRight e ∈ outerCompl D C₀ := by
@@ -427,8 +437,9 @@ private lemma bdryEdges_partition_hole_outer_C_ne {D : Finset (ℤ × ℤ)}
       fun q hq ↦ ?_⟩
     rw [SimpleGraph.Walk.support_append] at hq
     rcases List.mem_append.mp hq with h1 | h2'
-    · have hq_out : q ∈ outerCompl D H₀ :=
-        ProbabilityTheory.mem_primalComp_iff.mpr ⟨hwOut q h1, wOut.takeUntil q h1,
+    · have hq_out : q ∈ outerCompl D H₀ := by
+        rw [outerCompl_def, ProbabilityTheory.mem_primalComp_iff]
+        exact ⟨hwOut q h1, wOut.takeUntil q h1,
           fun z hz ↦ hwOut z (SimpleGraph.Walk.support_takeUntil_subset_support wOut h1 hz)⟩
       exact hmem q (Or.inl hq_out)
     · rw [SimpleGraph.Walk.support_append] at h2'
@@ -561,12 +572,12 @@ private lemma bdryNext_fillHoles_component_eq {D C : Finset (ℤ × ℤ)}
   have hz_iff : z ∈ fillHoles D C ↔ z ∈ D := by
     constructor
     · intro hz_fill
+      rw [fillHoles_def, Finset.mem_sdiff] at hz_fill
       by_contra hz_nD
       have hz_nC : z ∉ C := fun hm ↦ hz_nD (selectedComponents_subset hC hm)
-      have hz_bs : z ∈ boundingBox D \ C :=
-        Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hz_fill).1, hz_nC⟩
-      have hz_out := (primalComp_adj_iff hR_outC hadjR).mpr hz_bs
-      exact (Finset.mem_sdiff.mp hz_fill).2 hz_out
+      have hz_bs : z ∈ boundingBox D \ C := Finset.mem_sdiff.mpr ⟨hz_fill.1, hz_nC⟩
+      have hz_out := (primalComp_adj_iff (outerCompl_def D C ▸ hR_outC) hadjR).mpr hz_bs
+      exact hz_fill.2 (outerCompl_def D C ▸ hz_out)
     · intro hz_D
       exact subset_fillHoles hC_strict ((selectedComponents_adj_iff hC hL_C hadjL).mpr hz_D)
   by_cases hz : z ∈ D
@@ -609,12 +620,12 @@ private lemma bdryNext_hexRev_hole_eq {D H : Finset (ℤ × ℤ)} (hH : H ∈ ho
   have hz_iff : z ∈ fillHoles D H ↔ z ∉ D := by
     constructor
     · intro hz_fill hz_D
+      rw [fillHoles_def, Finset.mem_sdiff] at hz_fill
       have hz_nH : z ∉ H := fun hm ↦
         (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp (holes_subset_holeCells hH hm)).1).2 hz_D
-      have hz_bs : z ∈ boundingBox D \ H :=
-        Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hz_fill).1, hz_nH⟩
-      have hz_out := (primalComp_adj_iff hR_outH hadjR).mpr hz_bs
-      exact (Finset.mem_sdiff.mp hz_fill).2 hz_out
+      have hz_bs : z ∈ boundingBox D \ H := Finset.mem_sdiff.mpr ⟨hz_fill.1, hz_nH⟩
+      have hz_out := (primalComp_adj_iff (outerCompl_def D H ▸ hR_outH) hadjR).mpr hz_bs
+      exact hz_fill.2 (outerCompl_def D H ▸ hz_out)
     · intro hz_nD
       have hz_box : z ∈ boundingBox D \ D := by
         have h1 := holes_strictlyInsideBox hH _ hL_H
@@ -905,7 +916,7 @@ theorem boundaryCycleCount_eq_components_add_holes (R : Finset (ℤ × ℤ)) :
       (bdryOrbitReps (R.image staggeredToTri)).toFinset.card := by
     rw [boundaryCycleDecomposition_def, List.length_map, List.length_attach,
       List.toFinset_card_of_nodup (bdryOrbitReps_nodup (R.image staggeredToTri))]
-  rw [hlen, bdryOrbitReps_card_eq_components_add_holes]
+  rw [hlen, bdryOrbitReps_card_eq_components_add_holes, selectedComponentCount_def]
   rfl
 
 end HolesAndCycleCountFormula
@@ -955,7 +966,7 @@ def holeVoronoiRegion (D H : Finset (ℤ × ℤ)) : Set ℂ :=
   voronoiUnion H \ voronoiUnion D
 
 theorem holeVoronoiRegion_def (D H : Finset (ℤ × ℤ)) :
-    holeVoronoiRegion D H = voronoiUnion H \ voronoiUnion D := rfl
+    holeVoronoiRegion D H = voronoiUnion H \ voronoiUnion D := by rfl
 
 theorem holeVoronoiRegion_subset_compl (D H : Finset (ℤ × ℤ)) :
     holeVoronoiRegion D H ⊆ (voronoiUnion D)ᶜ :=
@@ -1007,7 +1018,7 @@ theorem isOpen_holeVoronoiRegion {D H : Finset (ℤ × ℤ)} (hH : H ∈ holes D
         by_contra hw_nD
         obtain ⟨v₀, _, rfl⟩ := mem_holes_iff.mp hH
         exact hw_nH ((primalComp_adj_iff hvH hadj).mpr (Finset.mem_sdiff.mpr ⟨hw_box, hw_nD⟩))
-      exact hz_nD (Set.mem_biUnion hwD hzw)
+      exact hz_nD (voronoiUnion_def D ▸ Set.mem_biUnion hwD hzw)
   refine ⟨Kᶜ ∩ (voronoiUnion D)ᶜ ∩ Metric.ball z 1, ?_,
     (hK_closed.isOpen_compl.inter (isClosed_voronoiUnion D).isOpen_compl).inter
       Metric.isOpen_ball, ⟨⟨hz_nK, hz_nD⟩, Metric.mem_ball_self zero_lt_one⟩⟩
@@ -1018,7 +1029,7 @@ theorem isOpen_holeVoronoiRegion {D H : Finset (ℤ × ℤ)} (hH : H ∈ holes D
   have hwH : w ∈ H := by
     by_contra hw_nH
     exact hy_nK (Set.mem_biUnion (Finset.mem_filter.mpr ⟨hw_fin, hw_nH⟩) hyw)
-  exact ⟨Set.mem_biUnion hwH hyw, hy_nD⟩
+  exact ⟨voronoiUnion_def H ▸ Set.mem_biUnion hwH hyw, hy_nD⟩
 
 theorem isConnected_holeVoronoiRegion {D H : Finset (ℤ × ℤ)} (hH : H ∈ holes D) :
     IsConnected (holeVoronoiRegion D H) := by
@@ -1033,7 +1044,8 @@ theorem isConnected_holeVoronoiRegion {D H : Finset (ℤ × ℤ)} (hH : H ∈ ho
       (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp (holes_subset_holeCells hH hv)).1).2
     have hsub : segment ℝ p (ProbabilityTheory.triangularEmbed v) ⊆ holeVoronoiRegion D H := by
       intro q hq
-      refine ⟨Set.mem_biUnion hv ?_, segment_to_center_disjoint_voronoiUnion hv_nD hpV hp_nD hq⟩
+      refine ⟨voronoiUnion_def H ▸ Set.mem_biUnion hv ?_,
+        segment_to_center_disjoint_voronoiUnion hv_nD hpV hp_nD hq⟩
       exact (ProbabilityTheory.convex_triangularVoronoiCell 1 v).segment_subset hpV (hself v) hq
     exact (((convex_segment p (ProbabilityTheory.triangularEmbed v)).isPathConnected
       ⟨p, left_mem_segment ℝ _ _⟩).joinedIn _ (left_mem_segment ℝ _ _) _
@@ -1098,8 +1110,8 @@ theorem holeVoronoiRegion_disjoint {D H₁ H₂ : Finset (ℤ × ℤ)}
     Disjoint (holeVoronoiRegion D H₁) (holeVoronoiRegion D H₂) := by
   rw [Set.disjoint_left]
   intro z hz₁ hz₂
-  obtain ⟨u, hu₁, hzu⟩ := Set.mem_iUnion₂.mp hz₁.1
-  obtain ⟨v, hv₂, hzv⟩ := Set.mem_iUnion₂.mp hz₂.1
+  obtain ⟨u, hu₁, hzu⟩ := Set.mem_iUnion₂.mp (voronoiUnion_def H₁ ▸ hz₁.1)
+  obtain ⟨v, hv₂, hzv⟩ := Set.mem_iUnion₂.mp (voronoiUnion_def H₂ ▸ hz₂.1)
   rcases (ProbabilityTheory.voronoiCell_inter_nonempty_iff zero_lt_one u v).mp ⟨z, hzu, hzv⟩ with
     rfl | hadj
   · exact Finset.disjoint_left.mp (holes_pairwise_disjoint hH₁ hH₂ hne) hu₁ hv₂
@@ -1122,6 +1134,7 @@ private lemma fillHoles_contains_D_and_holes {D : Finset (ℤ × ℤ)} :
   refine ⟨subset_fillHoles (D_strictInsideBox D), fun H hH v hvH ↦ ?_⟩
   have hhc := holes_subset_holeCells hH hvH
   rw [holeCells, Finset.mem_sdiff, Finset.mem_sdiff] at hhc
+  rw [fillHoles_def]
   exact Finset.mem_sdiff.mpr ⟨hhc.1.1, hhc.2⟩
 
 private lemma not_mem_voronoiUnion_fillHoles_imp {D : Finset (ℤ × ℤ)} {q : ℂ}
@@ -1192,14 +1205,14 @@ theorem isConnected_unboundedComplVoronoiRegion (D : Finset (ℤ × ℤ)) :
     intro hu_fill
     rw [Finset.mem_coe] at hu_fill
     by_cases huD : u ∈ D
-    · exact hz.1 (Set.mem_biUnion huD hzu)
+    · exact hz.1 (voronoiUnion_def D ▸ Set.mem_biUnion huD hzu)
     · have hu_hc : u ∈ holeCells D := by
         rw [fillHoles_def, Finset.mem_sdiff] at hu_fill
         exact Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hu_fill.1, huD⟩, hu_fill.2⟩
       set H := ProbabilityTheory.primalComp (boundingBox D \ D) u
       have hH : H ∈ holes D := mem_holes_iff.mpr ⟨u, hu_hc, rfl⟩
       have huH : u ∈ H := mem_primalComp_self (Finset.mem_sdiff.mp hu_hc).1
-      exact hz.2 (Set.mem_biUnion hH ⟨Set.mem_biUnion huH hzu, hz.1⟩)
+      exact hz.2 (Set.mem_biUnion hH ⟨voronoiUnion_def H ▸ Set.mem_biUnion huH hzu, hz.1⟩)
   have hseg_z : segment ℝ z (ProbabilityTheory.triangularEmbed u) ⊆
       unboundedComplVoronoiRegion D := by
     rintro q ⟨a, b, ha, hb, hab, rfl⟩

@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 # Collocation and Modified Collocation Convergence Rates for Green's Kernels
 
 Formalizes Section 4.2 (Lemma 4.7, Lemma 4.8, Theorem 4.9, and Theorem 4.10, lines 817--953)
-of `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`), building on `CollocationBounds.lean`
+of `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v1`), building on `CollocationBounds.lean`
 (Proposition 4.6), `CollocationR0Deriv.lean`, and `ModifiedCollocationR0.lean`:
 
 * Operator-norm bounds on `R(E_0)` for collocation `Q_n K` (`collocation_opNorm_bounds`,

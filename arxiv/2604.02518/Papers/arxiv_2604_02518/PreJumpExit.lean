@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Platon Promyslov, "Viscosity solutions of the integro-differential equation for the
-Cramér--Lundberg model with annuity payments and investments", arXiv:2604.02518 (v1),
+Cramér--Lundberg model with annuity payments and investments", arXiv:2604.02518 (v2),
 https://arxiv.org/abs/2604.02518. Original paper copyright (c) 2026 Platon Promyslov, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and

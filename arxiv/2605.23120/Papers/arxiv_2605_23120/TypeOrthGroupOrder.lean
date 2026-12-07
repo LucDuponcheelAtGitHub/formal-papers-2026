@@ -36,7 +36,7 @@ Reductions via Generalized Inner Products"* (`arXiv:2605.23120v2`), under standa
 
 ## Source correspondence
 
-* Appendix B (`\label{app:type_epsilon}`, Weyl's orthogonal group order formulas):
+* Appendix B.4 (Weyl's orthogonal group order formulas):
   `natCard_typeOrthGroup`, `natCard_typeOrthGroup_two_mul`,
   `natCard_typeOrthGroup_two_mul_add_one`.
 

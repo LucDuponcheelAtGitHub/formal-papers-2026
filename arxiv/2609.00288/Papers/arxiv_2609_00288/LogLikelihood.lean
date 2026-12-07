@@ -74,15 +74,15 @@ Models* (`arXiv:2609.00288v1`):
 
 Corresponds to `main.tex` (`arXiv:2609.00288v1`):
 - Section 1 (`lines 55–99`)
-- Section `\label{sec:CovCor}` (`lines 103–127`)
-- Section `\label{sec:PrePC}` (`lines 128–149`)
-- Section `\label{sec:VRF}` (`lines 162–169`)
+- Section 2 (`lines 103–127`)
+- Section 3 (`lines 128–149`)
+- Section 4 (`lines 162–169`)
 
 ## Formalization Notes
 
-None for the identities and distributional results formalized here (sign restriction `b_i > 0`
-versus `b_i ≠ 0` for `cov2cor` and `\Delta` invariance is handled in `Parameterisations.lean` and
-`SingularAndErrata.lean`).
+None for the identities and distributional results formalized here (uniform-sign condition
+`0 < b_i * b_j` versus `b_i ≠ 0` for `cov2cor` and `\Delta` invariance is handled in
+`Parameterisations.lean` and `SingularAndErrata.lean`).
 -/
 
 public section
@@ -203,7 +203,7 @@ theorem covLogLik_def (sigmaMat S : Matrix ι ι ℝ) :
   (rfl)
 
 /-- Precision log-likelihood `l(\Theta \mid S) := \log \det \Theta - \tr(S \Theta)`
-(equation `\ref{eq:PrecisionLikelihood}`). -/
+(Eq. (1), `main.tex:131–133`). -/
 def precLogLik (Θ S : Matrix ι ι ℝ) : ℝ :=
   Real.log Θ.det - (S * Θ).trace
 
@@ -236,7 +236,7 @@ theorem varPartCorrLogLik_def (σSq : ι → ℝ) (Δ S : Matrix ι ι ℝ) :
         (S * varPartCorrToPrec σSq Δ).trace :=
   (rfl)
 
-/-- `(\sigma^2, K)` log-likelihood (equation `\ref{eq:loglikeK}`):
+/-- `(\sigma^2, K)` log-likelihood (Eq. (2), `main.tex:165–167`):
 `-\sum_i \log \sigma_i^2 + \log \det K - \tr(S \sigma^{-1} K \sigma^{-1})`. -/
 def varInvCorrLogLik (σSq : ι → ℝ) (K S : Matrix ι ι ℝ) : ℝ :=
   -(∑ i, Real.log (σSq i)) + Real.log K.det -

@@ -64,7 +64,7 @@ Anchored to `sections/preliminaries.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open scoped Matrix
@@ -108,11 +108,13 @@ structure PwlProblem (n J m : ℕ) where
   hMono : ∀ j : Fin J, StrictMono (breakpoints j)
   /-- Nonemptiness of the variable box `lx i ≤ ux i` for every `i`. -/
   hBox : ∀ i : Fin n, lx i ≤ ux i
-  /-- Left breakpoint endpoint match `breakpoints j 0 = lx j`. -/
-  hEndLeft : ∀ j : Fin J, breakpoints j 0 = lx (Fin.castLE hJn j)
-  /-- Right breakpoint endpoint match `breakpoints j (segCount j) = ux j`. -/
+  /-- Left breakpoint bound `breakpoints j 0 ≤ lx j`, ensuring the variable box lies inside the
+  PWL breakpoint span `[breakpoints j 0, breakpoints j (segCount j)]`. -/
+  hEndLeft : ∀ j : Fin J, breakpoints j 0 ≤ lx (Fin.castLE hJn j)
+  /-- Right breakpoint bound `ux j ≤ breakpoints j (segCount j)`, ensuring the variable box lies
+  inside the PWL breakpoint span `[breakpoints j 0, breakpoints j (segCount j)]`. -/
   hEndRight : ∀ j : Fin J,
-    breakpoints j ⟨segCount j, Nat.lt_succ_self _⟩ = ux (Fin.castLE hJn j)
+    ux (Fin.castLE hJn j) ≤ breakpoints j ⟨segCount j, Nat.lt_succ_self _⟩
 
 /-- Primal variable triple `(x, z, λ)` for a piecewise-linear optimization problem `P`. -/
 @[ext]
@@ -125,7 +127,7 @@ structure PwlSolution {n J m : ℕ} (P : PwlProblem n J m) where
   lam : ∀ j : Fin J, Fin (P.segCount j + 1) → ℝ
 
 /-- Objective value $c^\top x + e^\top z$ of `P` at `sol`. -/
-def PwlProblem.objective {n J m : ℕ} (P : PwlProblem n J m) (sol : PwlSolution P) : ℝ :=
+@[expose] def PwlProblem.objective {n J m : ℕ} (P : PwlProblem n J m) (sol : PwlSolution P) : ℝ :=
   dotProduct P.c sol.x + dotProduct P.e sol.z
 
 /-- Definitional equality for `PwlProblem.objective`. -/
@@ -140,7 +142,7 @@ lemma PwlProblem.objective_apply {n J m : ℕ} (P : PwlProblem n J m) (sol : Pwl
   rfl
 
 /-- Nodal function value $f_j(d_{j,i})$ at breakpoint `i` of PWL component `j`. -/
-def PwlProblem.nodeVal {n J m : ℕ} (P : PwlProblem n J m) (j : Fin J)
+@[expose] def PwlProblem.nodeVal {n J m : ℕ} (P : PwlProblem n J m) (j : Fin J)
     (i : Fin (P.segCount j + 1)) : ℝ :=
   P.funcVal j (P.breakpoints j i)
 
@@ -158,8 +160,8 @@ lemma PwlProblem.nodeVal_apply {n J m : ℕ} (P : PwlProblem n J m) (j : Fin J)
   rfl
 
 /-- Linear inequality and variable box constraints $Ax + Gz \le b$ and $\ell \le x \le u$. -/
-def PwlProblem.IsLinearBoxFeasible {n J m : ℕ} (P : PwlProblem n J m) (sol : PwlSolution P) :
-    Prop :=
+@[expose] def PwlProblem.IsLinearBoxFeasible {n J m : ℕ} (P : PwlProblem n J m)
+    (sol : PwlSolution P) : Prop :=
   (∀ r : Fin m, (P.A *ᵥ sol.x) r + (P.G *ᵥ sol.z) r ≤ P.b r) ∧
     (∀ i : Fin n, P.lx i ≤ sol.x i ∧ sol.x i ≤ P.ux i)
 
@@ -172,18 +174,18 @@ lemma PwlProblem.isLinearBoxFeasible_def {n J m : ℕ} (P : PwlProblem n J m)
   rfl
 
 /-- Unfolding equivalence for `PwlProblem.IsLinearBoxFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma PwlProblem.isLinearBoxFeasible_iff {n J m : ℕ} (P : PwlProblem n J m)
     (sol : PwlSolution P) :
     P.IsLinearBoxFeasible sol ↔
       (∀ r : Fin m, (P.A *ᵥ sol.x) r + (P.G *ᵥ sol.z) r ≤ P.b r) ∧
         (∀ i : Fin n, P.lx i ≤ sol.x i ∧ sol.x i ≤ P.ux i) :=
-  Iff.rfl
+  by rfl
 
 /-- Nonnegativity, partition of unity, and breakpoint convex-combination linking constraints for
 every PWL component `j`. -/
-def PwlProblem.IsConvexLinkFeasible {n J m : ℕ} (P : PwlProblem n J m) (sol : PwlSolution P) :
-    Prop :=
+@[expose] def PwlProblem.IsConvexLinkFeasible {n J m : ℕ} (P : PwlProblem n J m)
+    (sol : PwlSolution P) : Prop :=
   ∀ j : Fin J,
     (∀ i, 0 ≤ sol.lam j i) ∧
     (∑ i, sol.lam j i = 1) ∧
@@ -202,7 +204,7 @@ lemma PwlProblem.isConvexLinkFeasible_def {n J m : ℕ} (P : PwlProblem n J m)
   rfl
 
 /-- Unfolding equivalence for `PwlProblem.IsConvexLinkFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma PwlProblem.isConvexLinkFeasible_iff {n J m : ℕ} (P : PwlProblem n J m)
     (sol : PwlSolution P) :
     P.IsConvexLinkFeasible sol ↔
@@ -211,10 +213,11 @@ lemma PwlProblem.isConvexLinkFeasible_iff {n J m : ℕ} (P : PwlProblem n J m)
         (∑ i, sol.lam j i = 1) ∧
         Optimization.pwlEval (P.breakpoints j) (P.nodeVal j) (sol.lam j) =
           (sol.x (Fin.castLE P.hJn j), sol.z j) :=
-  Iff.rfl
+  by rfl
 
 /-- Global SOS2-constrained piecewise-linear feasibility of `sol` for `P`. -/
-def PwlProblem.IsSos2Feasible {n J m : ℕ} (P : PwlProblem n J m) (sol : PwlSolution P) : Prop :=
+@[expose] def PwlProblem.IsSos2Feasible {n J m : ℕ} (P : PwlProblem n J m)
+    (sol : PwlSolution P) : Prop :=
   P.IsLinearBoxFeasible sol ∧ P.IsConvexLinkFeasible sol ∧
     ∀ j : Fin J, Optimization.IsSos2 (sol.lam j)
 
@@ -226,12 +229,12 @@ lemma PwlProblem.isSos2Feasible_def {n J m : ℕ} (P : PwlProblem n J m) (sol : 
   rfl
 
 /-- Unfolding equivalence for `PwlProblem.IsSos2Feasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma PwlProblem.isSos2Feasible_iff {n J m : ℕ} (P : PwlProblem n J m) (sol : PwlSolution P) :
     P.IsSos2Feasible sol ↔
       P.IsLinearBoxFeasible sol ∧ P.IsConvexLinkFeasible sol ∧
         ∀ j : Fin J, Optimization.IsSos2 (sol.lam j) :=
-  Iff.rfl
+  by rfl
 
 /-- Exact equivalence between existential SOS2 convex-combination feasibility and membership of
 each `(x_j, z_j)` in the planar piecewise-linear breakpoint graph of `f_j`. -/
@@ -300,7 +303,7 @@ structure BabNode {n J m : ℕ} (P : PwlProblem n J m) where
   upper_le_segCount : ∀ j : Fin J, upper j ≤ P.segCount j
 
 /-- Root branch-and-bound node admitting all breakpoints `[0, P.segCount j]` for every `j`. -/
-def BabNode.root {n J m : ℕ} (P : PwlProblem n J m) : BabNode P where
+@[expose] def BabNode.root {n J m : ℕ} (P : PwlProblem n J m) : BabNode P where
   lower := 0
   upper := P.segCount
   lower_le_upper := fun j ↦ Nat.zero_le (P.segCount j)
@@ -320,7 +323,7 @@ lemma BabNode.root_upper {n J m : ℕ} (P : PwlProblem n J m) (j : Fin J) :
 
 /-- Node interval support restriction requiring `sol.lam j i = 0` outside
 `[node.lower j, node.upper j]` for every PWL component `j`. -/
-def BabNode.IsIntervalFeasible {n J m : ℕ} {P : PwlProblem n J m}
+@[expose] def BabNode.IsIntervalFeasible {n J m : ℕ} {P : PwlProblem n J m}
     (node : BabNode P) (sol : PwlSolution P) : Prop :=
   ∀ j : Fin J, Optimization.IsSupportedInInterval (node.lower j) (node.upper j) (sol.lam j)
 
@@ -332,15 +335,16 @@ lemma BabNode.isIntervalFeasible_def {n J m : ℕ} {P : PwlProblem n J m}
   rfl
 
 /-- Unfolding equivalence for `BabNode.IsIntervalFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma BabNode.isIntervalFeasible_iff {n J m : ℕ} {P : PwlProblem n J m}
     (node : BabNode P) (sol : PwlSolution P) :
     node.IsIntervalFeasible sol ↔
-      ∀ j : Fin J, Optimization.IsSupportedInInterval (node.lower j) (node.upper j) (sol.lam j) :=
-  Iff.rfl
+      ∀ j : Fin J,
+        Optimization.IsSupportedInInterval (node.lower j) (node.upper j) (sol.lam j) :=
+  by rfl
 
 /-- Node subproblem feasibility combining global SOS2 feasibility with node interval support. -/
-def BabNode.IsSubproblemFeasible {n J m : ℕ} {P : PwlProblem n J m}
+@[expose] def BabNode.IsSubproblemFeasible {n J m : ℕ} {P : PwlProblem n J m}
     (node : BabNode P) (sol : PwlSolution P) : Prop :=
   P.IsSos2Feasible sol ∧ node.IsIntervalFeasible sol
 
@@ -351,15 +355,15 @@ lemma BabNode.isSubproblemFeasible_def {n J m : ℕ} {P : PwlProblem n J m}
   rfl
 
 /-- Unfolding equivalence for `BabNode.IsSubproblemFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma BabNode.isSubproblemFeasible_iff {n J m : ℕ} {P : PwlProblem n J m}
     (node : BabNode P) (sol : PwlSolution P) :
     node.IsSubproblemFeasible sol ↔ P.IsSos2Feasible sol ∧ node.IsIntervalFeasible sol :=
-  Iff.rfl
+  by rfl
 
 /-- Node LP-relaxation feasibility obtained by dropping the SOS2 constraints while retaining the
 linear, box, convex-linking, and node interval restrictions. -/
-def BabNode.IsLpRelaxFeasible {n J m : ℕ} {P : PwlProblem n J m}
+@[expose] def BabNode.IsLpRelaxFeasible {n J m : ℕ} {P : PwlProblem n J m}
     (node : BabNode P) (sol : PwlSolution P) : Prop :=
   P.IsLinearBoxFeasible sol ∧ P.IsConvexLinkFeasible sol ∧ node.IsIntervalFeasible sol
 
@@ -371,12 +375,12 @@ lemma BabNode.isLpRelaxFeasible_def {n J m : ℕ} {P : PwlProblem n J m}
   rfl
 
 /-- Unfolding equivalence for `BabNode.IsLpRelaxFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma BabNode.isLpRelaxFeasible_iff {n J m : ℕ} {P : PwlProblem n J m}
     (node : BabNode P) (sol : PwlSolution P) :
     node.IsLpRelaxFeasible sol ↔
       P.IsLinearBoxFeasible sol ∧ P.IsConvexLinkFeasible sol ∧ node.IsIntervalFeasible sol :=
-  Iff.rfl
+  by rfl
 
 /-- Root node subproblem feasibility coincides with global SOS2 feasibility. -/
 theorem BabNode.isSubproblemFeasible_root_iff {n J m : ℕ} (P : PwlProblem n J m)
@@ -395,7 +399,7 @@ theorem BabNode.isLpRelaxFeasible_of_isSubproblemFeasible {n J m : ℕ} {P : Pwl
 theorem BabNode.isSos2Feasible_of_isSubproblemFeasible {n J m : ℕ} {P : PwlProblem n J m}
     (node : BabNode P) {sol : PwlSolution P} (h : node.IsSubproblemFeasible sol) :
     P.IsSos2Feasible sol :=
-  h.1
+  ((BabNode.isSubproblemFeasible_iff node sol).mp h).1
 
 /-- Every LP-relaxation feasible solution at `node` is feasible for the root LP relaxation. -/
 theorem BabNode.isLpRelaxFeasible_root_of_isLpRelaxFeasible {n J m : ℕ} {P : PwlProblem n J m}
@@ -457,7 +461,7 @@ theorem BabNode.subproblem_optimal_and_global_feasible_of_lp_sos2 {n J m : ℕ}
 
 /-- Left child branch obtained by restricting component `j₀` to `[node.lower j₀, mid]` and
 keeping all other component intervals unchanged. -/
-def BabNode.branchLeft {n J m : ℕ} {P : PwlProblem n J m} (node : BabNode P)
+@[expose] def BabNode.branchLeft {n J m : ℕ} {P : PwlProblem n J m} (node : BabNode P)
     (j₀ : Fin J) (mid : ℕ) (hlo : node.lower j₀ ≤ mid) (hhi : mid ≤ node.upper j₀) :
     BabNode P where
   lower := node.lower
@@ -473,7 +477,7 @@ def BabNode.branchLeft {n J m : ℕ} {P : PwlProblem n J m} (node : BabNode P)
 
 /-- Right child branch obtained by restricting component `j₀` to `[mid, node.upper j₀]` and
 keeping all other component intervals unchanged. -/
-def BabNode.branchRight {n J m : ℕ} {P : PwlProblem n J m} (node : BabNode P)
+@[expose] def BabNode.branchRight {n J m : ℕ} {P : PwlProblem n J m} (node : BabNode P)
     (j₀ : Fin J) (mid : ℕ) (hhi : mid ≤ node.upper j₀) :
     BabNode P where
   lower := fun j ↦ if j = j₀ then mid else node.lower j
@@ -559,6 +563,7 @@ theorem BabNode.branch_width_lt {n J m : ℕ} {P : PwlProblem n J m} (node : Bab
     (j₀ : Fin J) (mid : ℕ) (hlo : node.lower j₀ < mid) (hhi : mid < node.upper j₀) :
     mid - node.lower j₀ < node.upper j₀ - node.lower j₀ ∧
       node.upper j₀ - mid < node.upper j₀ - node.lower j₀ := by
+  have hlu := node.lower_le_upper j₀
   omega
 
 /-- Leaf nodes (where every active interval has width at most one,
@@ -580,6 +585,7 @@ section Witnesses
 /-- Concrete intended-domain PWL optimization problem (`n = 1, J = 1, m = 2`) minimizing $z_0$
 subject to $x_0 = 1$, $x_0 \in [0, 2]$, and $z_0 = f_0(x_0)$ for the nonconvex tent function
 $f_0(x) = 1 - |x - 1|$ over breakpoints $[0, 1, 2]$. -/
+@[expose]
 def witnessTentProblem : PwlProblem 1 1 2 where
   hJn := le_rfl
   c := ![0]
@@ -595,8 +601,8 @@ def witnessTentProblem : PwlProblem 1 1 2 where
   hSeg := fun _ ↦ by decide
   hMono := fun _ i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all
   hBox := fun i ↦ by fin_cases i; norm_num
-  hEndLeft := fun j ↦ by fin_cases j; rfl
-  hEndRight := fun j ↦ by fin_cases j; rfl
+  hEndLeft := fun j ↦ by fin_cases j; exact le_rfl
+  hEndRight := fun j ↦ by fin_cases j; exact le_rfl
 
 private lemma witnessTentProblem_c : witnessTentProblem.c = ![0] := rfl
 private lemma witnessTentProblem_e : witnessTentProblem.e = ![1] := rfl

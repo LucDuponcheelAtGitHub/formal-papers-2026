@@ -681,7 +681,7 @@ theorem card_subspaces_finrank_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) 
   rw [Submodule.card_finrank_eq, ZMod.card, hV]
 
 /-- `Nat.card` form of `card_subspaces_finrank_eq` without requiring `[Fintype V]`. -/
-theorem natCard_subspaces_finrank_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+private theorem natCard_subspaces_finrank_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {h : ℕ} (hV : Module.finrank (ZMod 2) V = h) (u : ℕ) :
     Nat.card {U : Submodule (ZMod 2) V // Module.finrank (ZMod 2) U = u} =
       qBinom (2 : ℕ) h u := by

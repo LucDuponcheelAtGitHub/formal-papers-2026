@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabin-Viorel Anton, Bernardo Sousa Alves,
    Christian Siemes, Jose van den IJssel, Pieter N. A. M. Visser, "An extended scattering kernel
-   formalism for multi-scale gas-surface dynamics", arXiv:2605.31109 (v1),
+   formalism for multi-scale gas-surface dynamics", arXiv:2605.31109 (v2),
    https://arxiv.org/abs/2605.31109. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,7 +61,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `sn-article.tex` (`arXiv:2605.31109v1`, lines 1752–3011):
+- `sn-article.tex` (`arXiv:2605.31109v2`, lines 1752–3011):
   `\label{def:multi_reflection_scattering_kernel}`,
   `\label{lemma:reciprocity_multi_refl}` (`n = 1` term & `\label{eq:shadowing_condition_1}`),
   `\label{lemma:nonnegativity_multi_refl}`.

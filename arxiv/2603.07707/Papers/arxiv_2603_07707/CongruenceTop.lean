@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor A. Byzov and Igor A. Pushkarev, "On an infinite sequence of strongly regular digraphs with
-parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$", arXiv:2603.07707 (v1),
-https://arxiv.org/abs/2603.07707v1. Original paper copyright (c) 2026 Viktor A. Byzov and Igor A.
+parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$", arXiv:2603.07707 (v2),
+https://arxiv.org/abs/2603.07707v2. Original paper copyright (c) 2026 Viktor A. Byzov and Igor A.
 Pushkarev, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ This module defines the quadratic matrix $W_n(x) = A_n(x)^2 + 3 A_n(x)$ over
 $\mathbb{Z}[X]/(X^{2n+3} - 1)$ (`byzovPushkarevMatrixW`) and verifies the four independent
 top-row entries $W_n(x)[0, 0]$, $W_n(x)[0, 1]$, $W_n(x)[0, 5]$, and $W_n(x)[0, 6]$ (`1`-indexed
 columns `1, 2, 6, 7`) in the proof of `\label{th:main}` of Viktor A. Byzov and Igor A. Pushkarev,
-`arXiv:2603.07707v1`.
+`arXiv:2603.07707v2`.
 
 ## Main declarations
 

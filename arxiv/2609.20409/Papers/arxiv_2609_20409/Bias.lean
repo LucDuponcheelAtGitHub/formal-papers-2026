@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_20409.BiasBounds
+public import Papers.arxiv_2609_20409.BiasConstants
+public import Papers.arxiv_2609_20409.BiasRecursion
 
+import Papers.arxiv_2609_20409.BiasBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Order.LiminfLimsup
 import TauCeti.Analysis.Matrix.L2OpNorm
@@ -19,11 +21,11 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Non-Asymptotic Two-Time-Scale Bias Bound and Timescale-Separation Corollary
 
-This module formalizes the non-asymptotic bias bounds (`\label{thm : bias}`,
-`\eqref{eq:bias bound}`) and timescale-separation corollary (`Sections/bias.tex:291`) from
-Section 5 and Appendix C of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast,
-*"The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
-(`arXiv:2609.20409v1`), under standard Lean axioms.
+This module formalizes the non-asymptotic bias bounds (Theorem 3, Eq. (7),
+`Sections/bias.tex:21-39`)
+and timescale-separation corollary (`Sections/bias.tex:291`) from Section 5 and Appendix D of Djamel
+Rassem Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic
+Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,8 +37,8 @@ Section 5 and Appendix C of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Ga
 
 ## Source correspondence
 
-- Section 5 (`Sections/bias.tex:21-39`, `\eqref{eq:bias bound}`) and
-  Appendix C (`Sections/Appendix_Sections/proof_thm_bias.tex:880-1419`):
+- Section 5 (`Sections/bias.tex:21-39`, Eq. (7)) and
+  Appendix D (`Sections/Appendix_Sections/proof_thm_bias.tex:880-1419`):
   `thm_bias_of_solutions`, `thm_bias`, `thm_bias_original_coords`.
 - Section 5 (`Sections/bias.tex:291`): `corollary_bias_timescale_sep`.
 -/
@@ -124,7 +126,7 @@ private lemma norm_sylvesterBiasSlow_zero_le {ι_x ι_y Ω : Type*}
   have hXU1 := norm_mul_add_one_le X U hRX_nn hX_norm hU_norm
   exact norm_add_toEuclideanLin_le X (X * U + 1) _ _ hX_norm hXU1
 
-/-- **Theorem 3 (Transformed-Coordinate Form)** (`\label{thm : bias}`, `\eqref{eq:bias bound}`):
+/-- **Theorem 3 (Transformed-Coordinate Form)** (Eq. (7), `Sections/bias.tex:21-39`):
 given Riccati and Sylvester solutions `U` and `X` in the calibrated balls at step-size ratio
 `β / α`, bounds both the original-coordinate bias `max ‖Bias^x_k‖ ‖Bias^y_k‖` and the transformed
 bias sum `‖s^x_k‖ + ‖s^y_k‖` for all `k : ℕ`, with the repaired slow transient decay rate
@@ -377,7 +379,7 @@ theorem thm_bias_of_solutions {ι_x ι_y Ξ Ω : Type*}
       rw [hcast_sub]
       exact combine_bias_succ_sum hfast hslow htrans hF1_sum hF2_sum hRem_sum
 
-/-- **Theorem 3** (`\label{thm : bias}`, `\eqref{eq:bias bound}`): under assumptions `A.1`--`A.4`
+/-- **Theorem 3** (Eq. (7), `Sections/bias.tex:21-39`): under assumptions `A.1`--`A.4`
 and `B.1`, for `0 < α < α^*`, `0 < β < β^*`, and `β / α < ω^*`, there exist Riccati and Sylvester
 matrices `U` and `X` in the calibrated balls such that the non-asymptotic bias bound holds for all
 `k : ℕ` (with the repaired slow transient decay rate `exp (-β * c_hat * (k - 1))` on `MSE^x_0`,

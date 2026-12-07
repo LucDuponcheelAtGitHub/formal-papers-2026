@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 
 Formalization of the `n`-th root test and Shanks sequence acceleration (Appendix K, Section 4.2,
 and Figures 18, 20, 28, 29) of Dušan Božić, Anubhav Dwivedi, and Mihailo R. Jovanović
-(`arXiv:2602.09137v1`), under standard Lean axioms. For second- and fourth-order `(0, 0)` mean-flow
+(`arXiv:2602.09137v3`), under standard Lean axioms. For second- and fourth-order `(0, 0)` mean-flow
 forcing averaging (`app.mean-higher-order`, `\label{eq.o4mean}`), see `SpatialBoxAverage.lean` and
 `MeanFlowForcing.lean`.
 
@@ -38,7 +38,7 @@ forcing averaging (`app.mean-higher-order`, `\label{eq.o4mean}`), see `SpatialBo
 ## Source correspondence
 
 * Section 4.2 and Appendix K (`\label{app.nth-root-test}`, `\label{eq.nthroot}`) of
-  `arXiv:2602.09137v1`.
+  `arXiv:2602.09137v3`.
 -/
 
 @[expose] public section

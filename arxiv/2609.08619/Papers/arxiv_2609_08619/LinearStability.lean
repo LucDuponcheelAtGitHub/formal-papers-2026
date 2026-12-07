@@ -140,7 +140,7 @@ Corresponds to `ChaosPaperPhaseDelays.tex`:
    $k > 0$ (`Papers.arxiv_2609_08619.erratum2_rowSum_signed_weights_unstable`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_08619
 
@@ -206,7 +206,7 @@ def modeRowProd {ι : Type*} [Fintype ι] (k : ι → ℝ) (γ z : ℂ) : ℂ :=
   ∏ i : ι, (z - γ + (k i : ℂ))
 
 theorem modeRowProd_def {ι : Type*} [Fintype ι] (k : ι → ℝ) (γ z : ℂ) :
-    modeRowProd k γ z = ∏ i : ι, (z - γ + (k i : ℂ)) := rfl
+    modeRowProd k γ z = ∏ i : ι, (z - γ + (k i : ℂ)) := by rfl
 
 /-- Determinantal identity for the mode characteristic product:
 $\det[(z - \gamma) I_N + \mathrm{diag}(k_1, \ldots, k_N)] = \prod_i (z - \gamma + k_i)$. -/
@@ -481,21 +481,21 @@ section TwoNode
 symmetrically coupled two-oscillator network without self-coupling. -/
 def twoNodeWeight : Fin 2 → Fin 2 → ℝ := fun i j ↦ if i = j then 0 else 1
 
-theorem twoNodeWeight_def (i j : Fin 2) : twoNodeWeight i j = if i = j then 0 else 1 := rfl
+theorem twoNodeWeight_def (i j : Fin 2) : twoNodeWeight i j = if i = j then 0 else 1 := by rfl
 
 @[simp]
-theorem twoNodeWeight_apply (i j : Fin 2) : twoNodeWeight i j = if i = j then 0 else 1 := rfl
+theorem twoNodeWeight_apply (i j : Fin 2) : twoNodeWeight i j = if i = j then 0 else 1 := by rfl
 
 /-- Delay matrix $\tau_{12} = \tau_{21} = \tau$ (and $0$ on the diagonal) of a symmetric
 two-oscillator network with interaction delay $\tau$. -/
 def twoNodeDelay (τ : ℝ) : Fin 2 → Fin 2 → ℝ := fun i j ↦ if i = j then 0 else τ
 
 theorem twoNodeDelay_def (τ : ℝ) (i j : Fin 2) :
-    twoNodeDelay τ i j = if i = j then 0 else τ := rfl
+    twoNodeDelay τ i j = if i = j then 0 else τ := by rfl
 
 @[simp]
 theorem twoNodeDelay_apply (τ : ℝ) (i j : Fin 2) :
-    twoNodeDelay τ i j = if i = j then 0 else τ := rfl
+    twoNodeDelay τ i j = if i = j then 0 else τ := by rfl
 
 /-- Phase-locked state predicate for a symmetric two-oscillator network with emergent frequency
 $\Omega$ and phase difference $\psi = \phi_2 - \phi_1$:
@@ -506,7 +506,7 @@ def IsTwoNodePhaseLocked (ω σ τ : ℝ) (H : ℝ → ℝ) (Ω ψ : ℝ) : Prop
 
 theorem isTwoNodePhaseLocked_def (ω σ τ : ℝ) (H : ℝ → ℝ) (Ω ψ : ℝ) :
     IsTwoNodePhaseLocked ω σ τ H Ω ψ =
-      (Ω = ω + σ * H (ψ - Ω * τ) ∧ Ω = ω + σ * H (-ψ - Ω * τ)) := rfl
+      (Ω = ω + σ * H (ψ - Ω * τ) ∧ Ω = ω + σ * H (-ψ - Ω * τ)) := by rfl
 
 @[simp]
 theorem isTwoNodePhaseLocked_iff (ω σ τ : ℝ) (H : ℝ → ℝ) (Ω ψ : ℝ) :
@@ -563,7 +563,7 @@ synchronous ($\psi = 0$) and anti-synchronous ($\psi = \pi$) two-oscillator stat
 noncomputable def twoNodeBeta (σ : ℝ) (H : ℝ → ℝ) (Ω τ ψ : ℝ) : ℝ := σ * deriv H (ψ - Ω * τ)
 
 theorem twoNodeBeta_def (σ : ℝ) (H : ℝ → ℝ) (Ω τ ψ : ℝ) :
-    twoNodeBeta σ H Ω τ ψ = σ * deriv H (ψ - Ω * τ) := rfl
+    twoNodeBeta σ H Ω τ ψ = σ * deriv H (ψ - Ω * τ) := by rfl
 
 /-- Symmetric mode characteristic function
 $\mathcal{E}_+(z) = z + \beta (1 + \mathrm{e}^{-z\tau})$ of a two-oscillator network. -/
@@ -571,7 +571,7 @@ noncomputable def twoNodeCharPlus (β τ : ℝ) (z : ℂ) : ℂ :=
   z + (β : ℂ) * (1 + Complex.exp (-z * (τ : ℂ)))
 
 theorem twoNodeCharPlus_def (β τ : ℝ) (z : ℂ) :
-    twoNodeCharPlus β τ z = z + (β : ℂ) * (1 + Complex.exp (-z * (τ : ℂ))) := rfl
+    twoNodeCharPlus β τ z = z + (β : ℂ) * (1 + Complex.exp (-z * (τ : ℂ))) := by rfl
 
 /-- Antisymmetric (phase-shift) mode characteristic function
 $\mathcal{E}_-(z) = z + \beta (1 - \mathrm{e}^{-z\tau})$ of a two-oscillator network. -/
@@ -579,7 +579,7 @@ noncomputable def twoNodeCharMinus (β τ : ℝ) (z : ℂ) : ℂ :=
   z + (β : ℂ) * (1 - Complex.exp (-z * (τ : ℂ)))
 
 theorem twoNodeCharMinus_def (β τ : ℝ) (z : ℂ) :
-    twoNodeCharMinus β τ z = z + (β : ℂ) * (1 - Complex.exp (-z * (τ : ℂ))) := rfl
+    twoNodeCharMinus β τ z = z + (β : ℂ) * (1 - Complex.exp (-z * (τ : ℂ))) := by rfl
 
 /-- Exact $2 \times 2$ characteristic determinant factorization for synchronous ($\psi = 0$) and
 anti-synchronous ($\psi = \pi$) two-oscillator states with $2\pi$-periodic $H$:
@@ -1053,7 +1053,7 @@ symmetric two-oscillator network with scaled delay parameter $\eta = \Omega \tau
 def twoNodeParamFreq (ω σ : ℝ) (H : ℝ → ℝ) (η ψ : ℝ) : ℝ := ω + σ * H (ψ - η)
 
 theorem twoNodeParamFreq_def (ω σ : ℝ) (H : ℝ → ℝ) (η ψ : ℝ) :
-    twoNodeParamFreq ω σ H η ψ = ω + σ * H (ψ - η) := rfl
+    twoNodeParamFreq ω σ H η ψ = ω + σ * H (ψ - η) := by rfl
 
 /-- Parametric delay $\tau(\eta) = \eta / \Omega(\eta)$ for the symmetric two-oscillator
 network. -/
@@ -1061,7 +1061,7 @@ noncomputable def twoNodeParamDelay (ω σ : ℝ) (H : ℝ → ℝ) (η ψ : ℝ
   η / twoNodeParamFreq ω σ H η ψ
 
 theorem twoNodeParamDelay_def (ω σ : ℝ) (H : ℝ → ℝ) (η ψ : ℝ) :
-    twoNodeParamDelay ω σ H η ψ = η / twoNodeParamFreq ω σ H η ψ := rfl
+    twoNodeParamDelay ω σ H η ψ = η / twoNodeParamFreq ω σ H η ψ := by rfl
 
 /-- Parametric plotting equivalence for the symmetric two-oscillator network: for $\sigma \neq 0$
 and $\Omega \neq 0$, `Papers.arxiv_2609_08619.IsTwoNodePhaseLocked ω σ τ H Ω ψ` holds if and
@@ -1102,7 +1102,7 @@ def HasConstRowSum {ι : Type*} [Fintype ι] (W : ι → ι → ℝ) (Γ : ℝ) 
   ∀ i : ι, ∑ j : ι, W i j = Γ
 
 theorem hasConstRowSum_def {ι : Type*} [Fintype ι] (W : ι → ι → ℝ) (Γ : ℝ) :
-    HasConstRowSum W Γ = (∀ i : ι, ∑ j : ι, W i j = Γ) := rfl
+    HasConstRowSum W Γ = (∀ i : ι, ∑ j : ι, W i j = Γ) := by rfl
 
 @[simp]
 theorem hasConstRowSum_iff {ι : Type*} [Fintype ι] (W : ι → ι → ℝ) (Γ : ℝ) :
@@ -1138,7 +1138,7 @@ noncomputable def rowSumCouplingSlope (σ Γ : ℝ) (H : ℝ → ℝ) (Ω τ : �
   σ * Γ * deriv H (-Ω * τ)
 
 theorem rowSumCouplingSlope_def (σ Γ : ℝ) (H : ℝ → ℝ) (Ω τ : ℝ) :
-    rowSumCouplingSlope σ Γ H Ω τ = σ * Γ * deriv H (-Ω * τ) := rfl
+    rowSumCouplingSlope σ Γ H Ω τ = σ * Γ * deriv H (-Ω * τ) := by rfl
 
 /-- Under `Papers.arxiv_2609_08619.HasConstRowSum W Γ` and uniform delay $\tau$, the
 zero-frequency row
@@ -1161,7 +1161,7 @@ noncomputable def rowSumModeChar (k Γ : ℝ) (wμ : ℂ) (τ : ℝ) (z : ℂ) :
 
 theorem rowSumModeChar_def (k Γ : ℝ) (wμ : ℂ) (τ : ℝ) (z : ℂ) :
     rowSumModeChar k Γ wμ τ z =
-      z + (k : ℂ) * (1 - (wμ / (Γ : ℂ)) * Complex.exp (-z * (τ : ℂ))) := rfl
+      z + (k : ℂ) * (1 - (wμ / (Γ : ℂ)) * Complex.exp (-z * (τ : ℂ))) := by rfl
 
 /-- At the all-ones eigenvalue $w_\mu = \Gamma$ ($\Gamma \neq 0$), $z = 0$ is always a zero of
 `Papers.arxiv_2609_08619.rowSumModeChar`. -/

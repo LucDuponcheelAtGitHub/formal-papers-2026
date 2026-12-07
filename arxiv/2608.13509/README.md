@@ -1,10 +1,12 @@
-# The Distribution of $k$-Free Ideals in Ray Class Groups (`arXiv:2608.13509`)
+# The Distribution of $k$-Free Ideals in Ray Class Groups (`arXiv:2608.13509v2`)
 
-Lean 4 formalization of *The distribution of $k$-free ideals in ray class groups* by Adrian Barquero-Sanchez, Jack Heimrath, Bernd Sing, Nicolás Sirolli, Caylee Spivey, and Michael Wijaya (`arXiv:2608.13509`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *The distribution of $k$-free ideals in ray class groups* by Adrian Barquero-Sanchez, Jack Heimrath, Bernd Sing, Nicolás Sirolli, Caylee Spivey, and Michael Wijaya (`arXiv:2608.13509v2`).
 
 ## Formalization Notes
 
-- **Paper**: Adrian Barquero-Sanchez, Jack Heimrath, Bernd Sing, Nicolás Sirolli, Caylee Spivey, and Michael Wijaya, *"The distribution of $k$-free ideals in ray class groups"*, `arXiv:2608.13509` (2026).
+- **Paper**: Adrian Barquero-Sanchez, Jack Heimrath, Bernd Sing, Nicolás Sirolli, Caylee Spivey, and Michael Wijaya, *"The distribution of $k$-free ideals in ray class groups"*, `arXiv:2608.13509v2` (2026).
 
 None.
 
@@ -13,7 +15,7 @@ None.
 - **Title**: *The distribution of $k$-free ideals in ray class groups*
 - **Author(s)**: Adrian Barquero-Sanchez, Jack Heimrath, Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya
 - **Copyright**: Copyright © 2026 Adrian Barquero-Sanchez, Jack Heimrath, Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.13509 (`arXiv:2608.13509`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2608.13509v2 (`arXiv:2608.13509v2`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

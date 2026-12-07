@@ -1,5 +1,7 @@
 # Wigner Picture of Partially Coherent Accelerating Beams (`arXiv:2601.11416v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three local sign and prefactor typographical discrepancies identified during the Lean 4 formalization of S. A. Ponomarenko and M. Hajati, *Wigner picture of partially coherent accelerating beams* (`Wigner_picture_of_partially_coherent_accelerating_beams.tex`, `arXiv:2601.11416v1`). Each discrepancy is locally repaired so that all equations and downstream results hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and each literal printed identity is shown not to hold as stated by a formal counterexample theorem.

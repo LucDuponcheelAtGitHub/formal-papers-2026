@@ -858,9 +858,10 @@ theorem continuousOn_hessianMatrix {U : Set (EuclideanSpace ℝ (Fin d))}
 
 theorem isHermitian_hessianMatrix {U : Set (EuclideanSpace ℝ (Fin d))}
     {F : EuclideanSpace ℝ (Fin d) → ℝ} (hU : IsOpen U) (hFd : DifferentiableOn ℝ F U)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U) :
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U)
+    (hg : DifferentiableAt ℝ (gradient F) x) :
     (hessianMatrix F x).IsHermitian := by
-  have hsym := isSymmetric_hessianOp hU hFd hx
+  have hsym := isSymmetric_hessianOp hU hFd hx hg
   have hadj : ContinuousLinearMap.adjoint (hessianOp F x) = hessianOp F x := by
     refine ContinuousLinearMap.ext fun v ↦ ext_inner_right ℝ fun w ↦ ?_
     rw [ContinuousLinearMap.adjoint_inner_left]
@@ -880,11 +881,12 @@ private lemma dotProduct_mulVec_eq_inner_toEuclideanLin (S : Matrix (Fin d) (Fin
 
 theorem posSemidef_hessianMatrix_of_convexOn {U : Set (EuclideanSpace ℝ (Fin d))}
     {F : EuclideanSpace ℝ (Fin d) → ℝ} (hFconv : ConvexOn ℝ U F) (hU : IsOpen U)
-    (hFd : DifferentiableOn ℝ F U) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U) :
+    (hFd : DifferentiableOn ℝ F U) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U)
+    (hg : DifferentiableAt ℝ (gradient F) x) :
     (hessianMatrix F x).PosSemidef := by
-  have hpos := isPositive_hessianOp_of_convexOn hFconv hU hFd hx
+  have hpos := isPositive_hessianOp_of_convexOn hFconv hU hFd hx hg
   rw [Matrix.posSemidef_iff_dotProduct_mulVec]
-  refine ⟨isHermitian_hessianMatrix hU hFd hx, fun w ↦ ?_⟩
+  refine ⟨isHermitian_hessianMatrix hU hFd hx hg, fun w ↦ ?_⟩
   let v : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 w
   have hvw : v.ofLp = w := rfl
   rw [← hvw, dotProduct_mulVec_eq_inner_toEuclideanLin, inner_toEuclideanLin_hessianMatrix,
@@ -893,11 +895,12 @@ theorem posSemidef_hessianMatrix_of_convexOn {U : Set (EuclideanSpace ℝ (Fin d
 
 theorem posDef_hessianMatrix_iff {U : Set (EuclideanSpace ℝ (Fin d))}
     {F : EuclideanSpace ℝ (Fin d) → ℝ} (hU : IsOpen U) (hFd : DifferentiableOn ℝ F U)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U) :
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U)
+    (hg : DifferentiableAt ℝ (gradient F) x) :
     (hessianMatrix F x).PosDef ↔ ∀ v ≠ 0, 0 < ⟪hessianOp F x v, v⟫_ℝ := by
   rw [Matrix.posDef_iff_dotProduct_mulVec]
   refine ⟨fun ⟨_, hpos⟩ v hv ↦ ?_,
-    fun hpos ↦ ⟨isHermitian_hessianMatrix hU hFd hx, fun {w} hw ↦ ?_⟩⟩
+    fun hpos ↦ ⟨isHermitian_hessianMatrix hU hFd hx hg, fun {w} hw ↦ ?_⟩⟩
   · have hvw : v.ofLp ≠ 0 := fun h ↦ hv ((WithLp.ofLp_injective 2) h)
     have hd := hpos hvw
     rw [dotProduct_mulVec_eq_inner_toEuclideanLin, inner_toEuclideanLin_hessianMatrix,
@@ -928,8 +931,9 @@ theorem strictConvexOn_of_hessianMatrix_posDef {U : Set (EuclideanSpace ℝ (Fin
       have hlin : x + u • (ξ - x) = (1 - u) • x + u • ξ := by module
       rw [hlin]
       exact hUconv hx hξ (sub_nonneg.mpr hu.2) hu.1 (sub_add_cancel 1 u)
-    have hPosOp : ∀ y ∈ K, ∀ v ≠ 0, 0 < ⟪hessianOp F y v, v⟫_ℝ :=
-      fun y hy ↦ (posDef_hessianMatrix_iff hU hFd (hKU hy)).mp (hPos y (hKU hy))
+    have hPosOp : ∀ y ∈ K, ∀ v ≠ 0, 0 < ⟪hessianOp F y v, v⟫_ℝ := fun y hy ↦
+      (posDef_hessianMatrix_iff hU hFd (hKU hy)
+        (differentiableAt_gradient_of_contDiffOn hU hF (hKU hy))).mp (hPos y (hKU hy))
     obtain ⟨c₀, _, hc₀, _, hc₀_le, _⟩ :=
       exists_uniform_hessian_bounds hU hF hKcomp hKU hPosOp
     rw [bregmanDiv_eq_integral_one_sub hU hUconv hF hξ hx]

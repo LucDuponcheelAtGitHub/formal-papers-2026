@@ -14,7 +14,7 @@ module
 public import Papers.arxiv_2610_22880.FormatTwoCritical
 
 /-!
-# Format 2 (`\eqref{dang2}`) Example, Counterexamples, and Non-Vacuity Witness
+# Format 2 (Eq. (22)) Example, Counterexamples, and Non-Vacuity Witness
 
 Formalizes Example 1 (`13-03-26.tex:677`) together with compiling counterexamples on genuine
 matrix carriers (under all standing hypotheses) for the two Format 2 statement refinements in
@@ -183,15 +183,15 @@ theorem example1_format2_not_attained :
       linarith
   exact ⟨hhat_eig, hbar_eig, hW₃_eig, hstrict, hval, hnot_att⟩
 
-/-- **Counterexample 1 (omitted nondegeneracy in Lemma 4 `\label{B2}`, Theorem 4 `\label{main}`,
+/-- **Counterexample 1 (omitted nondegeneracy in Lemma 4, Theorem 4,
 and Corollary 1)**: with `k = 1, s = 1`, `A₁ = D₁ = W₃ = M = 1`, `p = q = 0`, and `α = 1`, all
 standing hypotheses hold and `\lambda_{\min}(\hat{H}, \hat{M}) = \lambda_{\min}(\bar{H}, \bar{M}) =
 \lambda_{\min}(W_3, M_3) = 1`, yet:
 1. `format2ZeroSlice W₃ q α M₃` is identically `1` and attains its minimum at `v = 0` (refuting
-   the unqualified non-attainment claim of Lemma 4 `\label{B2}`); and
+   the unqualified non-attainment claim of Lemma 4, `13-03-26.tex:585`); and
 2. `format2Obj A₁ D₁ W₃ p q α M` is attained at `(u^*, v^*) = (0, 0)` with `u^* = 0` and
    `\lambda^* = 1 = \lambda_{\min}(\bar{H}, \bar{M}) = \lambda_{\min}(\hat{H}, \hat{M})`
-   (refuting the unqualified conclusions of Theorem 4 `\label{main}` and Corollary 1). -/
+   (refuting the unqualified conclusions of Theorem 4, `13-03-26.tex:619`, and Corollary 1). -/
 theorem counterexample_lemma4_and_theorem4_unrepaired :
     let A₁ : Matrix (Fin 1) (Fin 1) ℝ := 1
     let D₁ : Matrix (Fin 1) (Fin 1) ℝ := 1
@@ -310,13 +310,14 @@ theorem counterexample_lemma4_and_theorem4_unrepaired :
   exact ⟨Matrix.PosSemidef.one, Matrix.PosDef.one, Matrix.PosDef.one, Matrix.PosDef.one,
     hnum, hhat_eig, by rw [hbar_eig, hW₃_eig], hslice_min, hobj_min, by rw [hopt, hbar_eig]⟩
 
-/-- **Counterexample 2 (non-strict upper bound in Theorem 4 `\label{main}`)**: with `k = 1, s = 1`,
-`A₁ = diag(7/4)`, `D₁ = diag(1/4)`, `W₃ = diag(1)`, `M = diag(4, 1)`, `p = q = 0`, and `α = 2`,
+/-- **Counterexample 2 (non-strict upper bound in Theorem 4, `13-03-26.tex:619`)**: with
+`k = 1, s = 1`, `A₁ = diag(7/4)`, `D₁ = diag(1/4)`, `W₃ = diag(1)`, `M = diag(4, 1)`, `p = q = 0`,
+and `α = 2`,
 all standing hypotheses hold, `\lambda_{\min}(\bar{H}, \bar{M}) = \lambda_{\min}(W_3, M_3) = 1`,
-`IsZeroSliceStrictlyAboveMin` holds, and `\eqref{dang2}` is attained at `(u^*, v^*) = (1, 0)` with
+`IsZeroSliceStrictlyAboveMin` holds, and Eq. (22) is attained at `(u^*, v^*) = (1, 0)` with
 `u^* \ne 0`, yet `\lambda^* = 1 = \lambda_{\min}(\bar{H}, \bar{M})` (while
 `\lambda_{\min}(\hat{H}, \hat{M}) = 7/16`), refuting the strict upper inequality
-`\lambda^* < \lambda_{\min}(\bar{H}, \bar{M})` in Theorem 4 `\label{main}`. -/
+`\lambda^* < \lambda_{\min}(\bar{H}, \bar{M})` in Theorem 4 (`13-03-26.tex:623`). -/
 theorem counterexample_theorem4_strict_upper_bound :
     let A₁ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.diagonal ![7 / 4]
     let D₁ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.diagonal ![1 / 4]
@@ -460,7 +461,7 @@ theorem counterexample_theorem4_strict_upper_bound :
 /-- **Joint non-vacuity witness for Theorem 3**: for `k = 1, s = 1`,
 `A₁ = diag(2)`, `D₁ = diag(1)`, `W₃ = diag(2)`, non-diagonal `M = [[2, 1], [1, 2]]`,
 `p = ![1]`, `q = ![2]`, and `α = 3`, all standing hypotheses and
-`\lambda_{\min}(\bar{H}, \bar{M}) < \lambda_{\min}(W_3, M_3)` hold jointly, and `\eqref{dang2}`
+`\lambda_{\min}(\bar{H}, \bar{M}) < \lambda_{\min}(W_3, M_3)` hold jointly, and Eq. (22)
 is attained with `\lambda^* \le \lambda_{\min}(\bar{H}, \bar{M})`. -/
 theorem witness_theorem3_joint_nonvacuity :
     let A₁ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.diagonal ![2]
@@ -534,16 +535,18 @@ theorem witness_theorem3_joint_nonvacuity :
     simp
   have hbar_le : Matrix.pencilMinEigenvalue (hbarMat W₃ q α)
       (mbarMat (M.submatrix Sum.inr Sum.inr)) ≤ 1 / 3 := by
-    let vbar : Fin 1 ⊕ Unit → ℝ := Sum.elim ![1] (fun _ ↦ 1)
     have hH_symm : (hbarMat W₃ q α).IsSymm := hbarMat_isSymm hW₃_pd.isHermitian.isSymm q α
     have hM_pd_bar : (mbarMat (M.submatrix Sum.inr Sum.inr)).PosDef :=
       mbarMat_posDef (hM_pd.submatrix Sum.inr_injective)
-    have hray := hM_pd_bar.pencilMinEigenvalue_mul_le hH_symm vbar
-    have hnum_vbar : vbar ⬝ᵥ (hbarMat W₃ q α) *ᵥ vbar = 1 := by
+    have hray := hM_pd_bar.pencilMinEigenvalue_mul_le hH_symm (Sum.elim ![1] (fun _ ↦ 1))
+    have hnum_vbar :
+        Sum.elim ![1] (fun _ ↦ 1) ⬝ᵥ (hbarMat W₃ q α) *ᵥ Sum.elim ![1] (fun _ ↦ 1) = 1 := by
       rw [hbarMat_def, Matrix.dotProduct_blockBorder_mulVec]
       simp [W₃, q, α, dotProduct, Matrix.mulVec_diagonal]
       norm_num
-    have hden_vbar : vbar ⬝ᵥ (mbarMat (M.submatrix Sum.inr Sum.inr)) *ᵥ vbar = 3 := by
+    have hden_vbar :
+        Sum.elim ![1] (fun _ ↦ 1) ⬝ᵥ
+          (mbarMat (M.submatrix Sum.inr Sum.inr)) *ᵥ Sum.elim ![1] (fun _ ↦ 1) = 3 := by
       rw [mbarMat_def, Matrix.dotProduct_blockBorder_mulVec, hM₃_eq]
       simp [dotProduct, Matrix.mulVec_diagonal]
       norm_num

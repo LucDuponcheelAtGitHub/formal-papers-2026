@@ -19,7 +19,7 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.BoltzmannCollision
 
 Core differential operators, kinetic velocity distributions, Bhatnagar–Gross–Krook (BGK)
 collision operators, and macroscopic hydrodynamic and thermodynamic velocity moments for
-`arXiv:2602.21384v1` (Sections 2 and 3, and Appendix A streaming operators).
+`arXiv:2602.21384v2` (Sections 2 and 3, and Appendix A streaming operators).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ collision operators, and macroscopic hydrodynamic and thermodynamic velocity mom
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2602.21384v1`), Section 2, Section 3, Section 4, Section 5, Section 6, and
+- `paper.tex` (`arXiv:2602.21384v2`), Section 2, Section 3, Section 4, Section 5, Section 6, and
   Appendix A (`paper.tex:1241`).
 
 ## Formalization Notes

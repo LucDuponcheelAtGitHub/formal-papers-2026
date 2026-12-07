@@ -23,7 +23,7 @@ guarded anytime solution publication stream, Burke–Bykov late-acceptance hill 
 singleton-donor fleet-credit equivalence, two-rung all-or-nothing fleet descent, and
 penalty-tolerant zero-warp squeeze banking for Florian Rascoussier, Romain Billot, Lina Fahed,
 and Christine Solnon, *KAYROS: An Anytime and Exact Solver for the Time-Dependent Vehicle Routing
-Problem with Time Windows - Extended Version* (`arXiv:2609.29597v2`).
+Problem with Time Windows - Extended Version* (`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Problem with Time Windows - Extended Version* (`arXiv:2609.29597v2`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`): `subsec:kayros-anytime`,
+- `main.tex` (`arXiv:2609.29597v3`): `subsec:kayros-anytime`,
   `algo:ils`, `app:solver-anytime`, `subsec:kayros-fleet`, and `app:solver-fleet`.
 
 ## Formalization Notes

@@ -60,7 +60,8 @@ and right-constant path regularity, and multi-time finite-dimensional Markov cyl
 
 ## References
 
-* `main.tex` (`arXiv:2605.17232v5`): `\label{eq:Q_entries}`, `\label{remark:joint_const}`.
+* `main.tex` (`arXiv:2605.17232v5`): `Eq. (80)` (`main.tex:1664`),
+  `Remark F.3` (`main.tex:1737-1746`).
 -/
 
 public section

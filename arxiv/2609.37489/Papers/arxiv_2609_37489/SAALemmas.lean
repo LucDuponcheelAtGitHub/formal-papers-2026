@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahbod Abtahi, Hamed Rahimian, Amin
    Khademi, "A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning",
-   arXiv:2609.37489, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
+   arXiv:2609.37489v1, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Probability.StrongLaw
 # Sample Average Approximation Uniform Convergence and Subdifferential Consistency
 
 Formalization of Lemma 11 (`lem:uniform_convergence`) and Lemma 12 (`lem:saa_subdiff_consistency`)
-from Appendix EC.2.3 of Abtahi, Rahimian, and Khademi (`arXiv:2609.37489`):
+from Appendix EC.2.3 of Abtahi, Rahimian, and Khademi (`arXiv:2609.37489v1`):
 1. `saaObj_uniform_convergence_ae` / `saaObj_uniform_convergence_finite_ae`: a.s. uniform
    convergence of `saaObj ... ζ M x n` to `abstractObj ... x n` over `n ∈ learningBox k b`.
 2. `saaObj_subdiff_consistency_subseq_ae` / `saaObj_subdiff_consistency_ae`: single probability-one
@@ -49,7 +49,7 @@ from Appendix EC.2.3 of Abtahi, Rahimian, and Khademi (`arXiv:2609.37489`):
 None. (`saaObj_subdiff_consistency_ae` holds on one probability-one event without `q_{ij} > 0`.)
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped Topology NNReal

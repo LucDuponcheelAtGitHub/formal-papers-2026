@@ -1,12 +1,14 @@
 # Asymptotics of the d'Arcais Numbers at Small $k$
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All main theorems, corollaries, and lemmas in Shannon Starr, *"Asymptotics of the d'Arcais Numbers at Small $k$"* (`arXiv:2601.18599` / `arXiv:2601.18599v1`, `dArcaisSmall.tex`) hold as stated. During formalization we noted two minor sign typos in intermediate displayed equations, neither of which affects the paper's main conclusions:
+All main theorems, corollaries, and lemmas in Shannon Starr, *"Asymptotics of the d'Arcais Numbers at Small $k$"* (`arXiv:2601.18599` / `arXiv:2601.18599v4`, `dArcaisSmall.tex`) hold as stated. During formalization we noted two minor sign typos in intermediate displayed equations, neither of which affects the paper's main conclusions:
 
 ### 1. Logarithmic Sign in the Modular Relation for $F(t)$ (Section 3, p. 5, lines 436–438)
 
-- **Source location**: `dArcaisSmall.tex`, Section 3 (*Heuristics from the circle method*), lines 436–438 (`arXiv:2601.18599` / `arXiv:2601.18599v1`).
+- **Source location**: `dArcaisSmall.tex`, Section 3 (*Heuristics from the circle method*), lines 436–438 (`arXiv:2601.18599` / `arXiv:2601.18599v4`).
 - **Note**: For $t > 0$ and $F(t) = -\ln((e^{-t}; e^{-t})_\infty)$, line 438 displays
   $$F(t) = \frac{\zeta(2)}{t} - \frac{\ln(t)}{2} + \frac{\ln(2\pi)}{2} - \frac{t}{24} + F\!\left(\frac{4\pi^2}{t}\right)$$
   (preceded on line 436 by $\eta(\tau) = e^{\pi i\tau/2}\exp(-F(-2\pi i\tau))$ in place of $e^{\pi i\tau/12}\exp(-F(-2\pi i\tau))$ from line 226). From Dedekind's modular inversion $\eta(-1/\tau) = \sqrt{-i\tau}\,\eta(\tau)$ at $\tau = it/(2\pi)$, one has $(e^{-t}; e^{-t})_\infty^{-1} = \sqrt{t/(2\pi)}\,e^{\pi^2/(6t) - t/24}(e^{-4\pi^2/t}; e^{-4\pi^2/t})_\infty^{-1}$, so taking logarithms gives $+\frac{\ln(t)}{2} - \frac{\ln(2\pi)}{2}$ rather than $-\frac{\ln(t)}{2} + \frac{\ln(2\pi)}{2}$. Because $\zeta(2)/t$ dominates $|\ln t|$ as $t \to 0^+$, the leading-order asymptotics used in Section 3 are unaffected.
@@ -16,7 +18,7 @@ All main theorems, corollaries, and lemmas in Shannon Starr, *"Asymptotics of th
 
 ### 2. Exponent Sign in the Intermediate Zeta Bound (Appendix C, p. 9, lines 836–838)
 
-- **Source location**: `dArcaisSmall.tex`, Appendix C (*A calculus formula*), lines 836–838 (`arXiv:2601.18599` / `arXiv:2601.18599v1`).
+- **Source location**: `dArcaisSmall.tex`, Appendix C (*A calculus formula*), lines 836–838 (`arXiv:2601.18599` / `arXiv:2601.18599v4`).
 - **Note**: For integers $k \ge 3$, lines 836–838 write
   $$\ln\!\left(\frac{\zeta(2k+2)\zeta(2k-2)}{(\zeta(2k))^2} \cdot \frac{(\zeta(2k-1))^2}{\zeta(2k-3)\zeta(2k+1)}\right) \ge -\sum_p \sum_{r=1}^\infty \frac{p^{-(2k-3)r}}{r} = -\ln\!\big(\zeta(2k+3)\big),$$
   with $2k + 3$ in place of $2k - 3$ inside $\zeta(\cdot)$ on the right-hand side. Since $\sum_p \sum_{r=1}^\infty p^{-sr}/r = \ln\zeta(s)$ for $s > 1$, the double sum equals $-\ln(\zeta(2k - 3))$, which is the expression immediately bounded on line 842 and inverted on line 846.
@@ -28,14 +30,14 @@ All main theorems, corollaries, and lemmas in Shannon Starr, *"Asymptotics of th
 - **Title**: *Asymptotics of the d'Arcais Numbers at Small $k$*
 - **Author(s)**: Shannon Starr
 - **Copyright**: Copyright © 2026 Shannon Starr (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.18599 (`arXiv:2601.18599`, `arXiv:2601.18599v1`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2601.18599 (`arXiv:2601.18599`, `arXiv:2601.18599v4`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) the mathematical definitions, lemmas, theorems, corollaries, and exact analytic identities of Shannon Starr's preprint *"Asymptotics of the d'Arcais Numbers at Small $k$"* (`arXiv:2601.18599` / `arXiv:2601.18599v1`). No external megatheorems or unproved conjecture hypotheses are used.
+This directory formalizes under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) the mathematical definitions, lemmas, theorems, corollaries, and exact analytic identities of Shannon Starr's preprint *"Asymptotics of the d'Arcais Numbers at Small $k$"* (`arXiv:2601.18599` / `arXiv:2601.18599v4`). No external megatheorems or unproved conjecture hypotheses are used.
 
 - **Combinatorial definitions and Bell-transform structure**: The generalized numbers $A(\ell, n, k)$ (`dArcaisGen`) and two-dimensional d'Arcais numbers $A(2, n, k)$ (`dArcais`) are defined directly as cardinalities of commuting permutation tuples in $\mathrm{Perm}(\mathrm{Fin}\,n)$ partitioning $\mathrm{Fin}\,n$ into $k$ joint orbits. The single-orbit formula $A(2, n, 1) = (n - 1)!\,\sigma_1(n)$, the Bell-transform expansion of $A(2, n, k)$ and $\alpha(n, k) = k!\,A(2, n, k)/n!$, and the additive convolution recurrence for $\alpha(n, k)$ are proved from first principles.
 - **Generating functions and circle-method identities**: The infinite $q$-Pochhammer generating series for $\alpha(n, 1)$ and the two-variable exponential generating function $\sum_{n=0}^\infty \sum_{k=0}^n \frac{A(2, n, k)}{n!} x^k z^n = ((z; z)_\infty)^{-x}$ ($|z| < 1$) are formalized alongside every exact analytic identity in Section 3's circle-method discussion (Cauchy integral representation, Dedekind-eta modular transformation of $F(t)$, major-arc Fourier–Laplace integral, and Ramanujan's trigonometric-sum Dirichlet series). As in the source preprint, the heuristic major-arc ansatz of Section 3 serves only as informal motivation for the formulas proved rigorously in Section 4 and Appendices A–C.

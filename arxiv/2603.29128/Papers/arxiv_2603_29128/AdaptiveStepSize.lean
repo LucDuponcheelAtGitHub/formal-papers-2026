@@ -14,9 +14,9 @@ public import Papers.arxiv_2603_29128.DelayedCyclicOp
 /-!
 # Complete, Simplified, and Online Adaptive Step-Size Rules
 
-Formalization of the complete step-size conditions `(3.6)`, the known-`μ` and parameter-free
-simplified step-size conditions `(3.7)`–`(3.8)` and Lemma 3.1 (proved in Appendix A), the concrete
-numerical rule `(3.9)`, and the fully online adaptive `ADUCA` recurrence `(5.1)`
+Formalization of the complete step-size conditions `(3.7)`, the known-`μ` and parameter-free
+simplified step-size conditions `(3.8)`–`(3.9)` and Lemma 3.1 (proved in Appendix A), the concrete
+numerical rule `(3.10)`, and the fully online adaptive `ADUCA` recurrence `(5.1)`
 (`arXiv:2603.29128v1`, Section 3.2, Section 5, and Appendix A).
 
 ## Main declarations
@@ -31,7 +31,7 @@ numerical rule `(3.9)`, and the fully online adaptive `ADUCA` recurrence `(5.1)`
   sizes imply complete step-size conditions).
 - `Papers.arxiv_2603_29128.aducaFullySpecStepRule`,
   `Papers.arxiv_2603_29128.completeStepSizeCond_of_fullySpecStepRule`: fully specified numerical
-  step-size rule `(3.9)` for $(\beta, \gamma, \rho) = (4/5, 1/5, 6/5)$.
+  step-size rule `(3.10)` for $(\beta, \gamma, \rho) = (4/5, 1/5, 6/5)$.
 - `Papers.arxiv_2603_29128.aducaGlobalStepRule`, `Papers.arxiv_2603_29128.aducaOnlineA`,
   `Papers.arxiv_2603_29128.aducaOnlineU`, `Papers.arxiv_2603_29128.aducaOnlineV`: global
   step-size rule `(5.1)` and fully online `ADUCA` iterate sequences.
@@ -40,15 +40,14 @@ numerical rule `(3.9)`, and the fully online adaptive `ADUCA` recurrence `(5.1)`
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{eq:complete-step-size-conditions}` (`main.tex:840-852`): `minDivInf`,
+- `Eq. (3.7)` (`main.tex:840-852`): `minDivInf`,
   `CompleteStepSizeCond`, `completeStepSizeCond_iff_minDivInf`.
-- `\label{lemma:simplified-steps}`,
-  `\label{eq:simple-step-size-conditions-unknown-mu}` (`main.tex:858-864, 1455-1480`):
+- Lemma 3.1 and `Eq. (3.8)`–`(3.9)` (`main.tex:858-864, 1455-1480`):
   `SimpleKnownMuStepCond`, `SimpleUnknownMuStepCond`, `completeStepSizeCond_of_simpleKnownMu`,
   `simpleKnownMu_of_simpleUnknownMu`, `completeStepSizeCond_of_simpleUnknownMu`.
-- `\label{eq:fully-spec-step-size-exp}` (`main.tex:866-869`): `aducaFullySpecStepRule`,
+- `Eq. (3.10)` (`main.tex:866-869`): `aducaFullySpecStepRule`,
   `aducaFullySpecStepRule_le_globalStepRule`, `completeStepSizeCond_of_fullySpecStepRule`.
-- `\label{eq:step-size-global}` (`main.tex:1150-1158`): `aducaGlobalStepRule`, `aducaOnlineA`,
+- `Eq. (5.1)` (`main.tex:1150-1158`): `aducaGlobalStepRule`, `aducaOnlineA`,
   `aducaOnlineU`, `aducaOnlineV`, `completeStepSizeCond_aducaOnlineA`.
 
 ## Formalization Notes
@@ -101,8 +100,7 @@ theorem minDivInf_mono {b₁ b₂ n₁ n₂ d₁ d₂ : ℝ} (hb : b₁ ≤ b₂
   · exact le_trans (mul_le_mul_of_nonneg_left hd hpos) (le_trans hs.2 hn)
   · exact le_trans (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hpos) hd0) hn2
 
-/-- Complete adaptive step-size conditions (`\label{eq:complete-step-size-conditions}`,
-`main.tex:840-852`). -/
+/-- Complete adaptive step-size conditions (`Eq. (3.7)`, `main.tex:840-852`). -/
 structure CompleteStepSizeCond (β γ ρ τ μ aPrev : ℝ) (L hatL a : ℕ → ℝ) : Prop where
   /-- Positivity $\tau > 0$ of the balancing parameter. -/
   tau_pos : 0 < τ
@@ -230,8 +228,7 @@ theorem completeStepSizeCond_iff_minDivInf {β γ ρ τ μ aPrev : ℝ} {L hatL 
       have := (ha (k - 1)).le; have := (ha (k - 2)).le
       exact ((le_minDivInf_iff (hhatL (k - 2) (by omega)) (by positivity)).mp (hk3 k hk)).2
 
-/-- Simplified step-size condition for known $\mu \ge 0$
-(`\label{eq:simple-step-size-conditions-known-mu}`, `main.tex:861`). -/
+/-- Simplified step-size condition for known $\mu \ge 0$ (`Eq. (3.8)`, `main.tex:861`). -/
 structure SimpleKnownMuStepCond (β γ ρ μ aPrev : ℝ) (L hatL a : ℕ → ℝ) : Prop where
   /-- Positivity $a_{-1} > 0$ of the initial prior step size. -/
   aPrev_pos : 0 < aPrev
@@ -294,7 +291,7 @@ theorem simpleKnownMuStepCond_iff_minDivInf {β γ ρ μ aPrev : ℝ} {L hatL a 
       fun k hk ↦ ((hexp haPrev ha k hk).mp (hb k hk)).2⟩⟩
 
 /-- Parameter-free simplified step-size condition independent of $\mu$
-(`\label{eq:simple-step-size-conditions-unknown-mu}`, `main.tex:862`). -/
+(`Eq. (3.9)`, `main.tex:862`). -/
 structure SimpleUnknownMuStepCond (β γ ρ aPrev : ℝ) (L hatL a : ℕ → ℝ) : Prop where
   /-- Positivity $a_{-1} > 0$ of the initial prior step size. -/
   aPrev_pos : 0 < aPrev
@@ -349,8 +346,8 @@ private lemma aducaTau_balance_eq {β γ ρ : ℝ} (hp : ValidHyperparams β γ 
       = (2 * aducaRhoZero β γ ρ ^ 2 * (ρ * β) ^ 2 * (3 * (1 + ρ * β))) / D := by ring
     _ = 3 * aducaRhoZero β γ ρ ^ 2 * (1 + ρ * β) / D * (ρ * β) ^ 2 * 2 := by ring
 
-/-- Sufficiency of the known-$\mu$ simplified step-size rule (`\label{lemma:simplified-steps}`,
-`main.tex:858-864, 1455-1480`): `(3.7)` implies `(3.6)` with $\tau = \mathrm{aducaTau}(\beta,
+/-- Sufficiency of the known-$\mu$ simplified step-size rule (Lemma 3.1,
+`main.tex:858-864, 1455-1480`): `(3.8)` implies `(3.7)` with $\tau = \mathrm{aducaTau}(\beta,
 \gamma, \rho)$. -/
 theorem completeStepSizeCond_of_simpleKnownMu {β γ ρ μ aPrev : ℝ} {L hatL a : ℕ → ℝ}
     (hp : ValidHyperparams β γ ρ) (hμ : 0 ≤ μ) (hhatL : ∀ k, 1 ≤ k → 0 ≤ hatL k)
@@ -465,8 +462,8 @@ private lemma sqrt_ratio_div_sqrt_beta_le_aducaPhi {β μ aPrev : ℝ} {a : ℕ 
   have := hβ.le; have := hs.le
   linarith [show 0 ≤ a (k - 1) * (β * μ * stepAt aPrev a ((k : ℤ) - 2)) by positivity]
 
-/-- Sufficiency of the $\mu$-free simplified step-size rule (`\label{lemma:simplified-steps}`,
-`main.tex:862, 1479`): `(3.8)` implies `(3.7)` for every $\mu \ge 0$. -/
+/-- Sufficiency of the $\mu$-free simplified step-size rule (Lemma 3.1,
+`main.tex:862, 1479`): `(3.9)` implies `(3.8)` for every $\mu \ge 0$. -/
 theorem simpleKnownMu_of_simpleUnknownMu {β γ ρ μ aPrev : ℝ} {L hatL a : ℕ → ℝ}
     (hp : ValidHyperparams β γ ρ) (hμ : 0 ≤ μ)
     (h : SimpleUnknownMuStepCond β γ ρ aPrev L hatL a) :
@@ -519,8 +516,8 @@ theorem simpleKnownMu_of_simpleUnknownMu {β γ ρ μ aPrev : ℝ} {L hatL a : �
             (Real.sqrt ((1 - aducaTau β γ ρ) * aducaOmega ρ β μ (a (k - 1))) / Real.sqrt 2) *
             aducaPhi β μ aPrev a (k - 1) := by ring
 
-/-- Combined simplified step-size implication (`\label{lemma:simplified-steps}`,
-`main.tex:858-864`): `(3.8)` implies `(3.6)` for every $\mu \ge 0$. -/
+/-- Combined simplified step-size implication (Lemma 3.1,
+`main.tex:858-864`): `(3.9)` implies `(3.7)` for every $\mu \ge 0$. -/
 theorem completeStepSizeCond_of_simpleUnknownMu {β γ ρ μ aPrev : ℝ} {L hatL a : ℕ → ℝ}
     (hp : ValidHyperparams β γ ρ) (hμ : 0 ≤ μ) (hhatL : ∀ k, 1 ≤ k → 0 ≤ hatL k)
     (h : SimpleUnknownMuStepCond β γ ρ aPrev L hatL a) :
@@ -529,7 +526,7 @@ theorem completeStepSizeCond_of_simpleUnknownMu {β γ ρ μ aPrev : ℝ} {L hat
 
 /-! ### Global Step-Size Rule `(5.1)` and Fully Online ADUCA Sequence -/
 
-/-- Parameter-free online adaptive step-size recurrence (`\label{eq:step-size-global}`,
+/-- Parameter-free online adaptive step-size recurrence (`Eq. (5.1)`,
 `main.tex:1151`). -/
 def aducaGlobalStepRule (β γ ρ aPrev aPrev2 Lk hatLk : ℝ) : ℝ :=
   minDivInf
@@ -694,7 +691,7 @@ private def aducaOnlineCore :
         aNext, o.2.1)
 
 /-- Fully online adaptive step-size sequence $a_k$ generated by `ADUCA` under rule `(5.1)`
-(`\label{eq:step-size-global}`, `main.tex:772-795, 1151`). -/
+(Algorithm 1, `main.tex:772-795, 1151`). -/
 def aducaOnlineA (k : ℕ) : ℝ := (aducaOnlineCore lam F gBlock β γ ρ μ u₀ a₀ k).2.1
 
 /-- Primary iterate sequence $\mathbf{u}_k$ of fully online `ADUCA` under rule `(5.1)`. -/
@@ -802,9 +799,9 @@ theorem completeStepSizeCond_aducaOnlineA {m : ℕ} {d : Fin m → ℕ}
     (simpleUnknownMuStepCond_aducaOnlineA lam F gBlock hp μ u₀ ha₀)
 
 
-/-! ### Fully Specified Numerical Step-Size Rule `(3.9)` -/
+/-! ### Fully Specified Numerical Step-Size Rule `(3.10)` -/
 
-/-- Concrete parameter-free numerical step-size rule (`\label{eq:fully-spec-step-size-exp}`,
+/-- Concrete parameter-free numerical step-size rule (`Eq. (3.10)`,
 `main.tex:868`): $a_k = \min\{1.15 a_{k-1}, \min\{0.093 / L_k, 0.079 / \widehat{L}_k\}
 \sqrt{a_{k-1} / a_{k-2}}\}$ obtained from $(\beta, \gamma, \rho) = (4/5, 1/5, 6/5)$. -/
 def aducaFullySpecStepRule (aPrev aPrev2 Lk hatLk : ℝ) : ℝ :=
@@ -820,7 +817,7 @@ theorem aducaFullySpecStepRule_def (aPrev aPrev2 Lk hatLk : ℝ) :
           ((93 / 1000 : ℝ) * Real.sqrt (aPrev / aPrev2)) Lk)
         ((79 / 1000 : ℝ) * Real.sqrt (aPrev / aPrev2)) hatLk := by rfl
 
-/-- Pointwise dominance of `(3.9)` by `aducaGlobalStepRule (4/5) (1/5) (6/5)` (`main.tex:866-869`).
+/-- Pointwise dominance of `(3.10)` by `aducaGlobalStepRule (4/5) (1/5) (6/5)` (`main.tex:866-869`).
 -/
 theorem aducaFullySpecStepRule_le_globalStepRule {aPrev aPrev2 Lk hatLk : ℝ}
     (haPrev : 0 ≤ aPrev) (hLk : 0 ≤ Lk) (hhatLk : 0 ≤ hatLk) :
@@ -859,8 +856,8 @@ theorem aducaFullySpecStepRule_le_globalStepRule {aPrev aPrev2 Lk hatLk : ℝ}
       (mul_le_mul_of_nonneg_right hC hr) hLk le_rfl)
     (by positivity) (mul_le_mul_of_nonneg_right hChat hr) hhatLk le_rfl
 
-/-- Any step-size sequence generated by the numerical rule `(3.9)` (`main.tex:868`) satisfies the
-complete step-size conditions `(3.6)` for $(\beta, \gamma, \rho) = (4/5, 1/5, 6/5)$ and every
+/-- Any step-size sequence generated by the numerical rule `(3.10)` (`main.tex:868`) satisfies the
+complete step-size conditions `(3.7)` for $(\beta, \gamma, \rho) = (4/5, 1/5, 6/5)$ and every
 $\mu \ge 0$. -/
 theorem completeStepSizeCond_of_fullySpecStepRule {μ aPrev : ℝ} {L hatL a : ℕ → ℝ}
     (hμ : 0 ≤ μ) (haPrev : 0 < aPrev) (ha0 : a 0 = aPrev)

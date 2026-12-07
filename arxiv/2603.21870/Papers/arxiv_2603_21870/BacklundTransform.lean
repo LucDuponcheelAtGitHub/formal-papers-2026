@@ -24,9 +24,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Bäcklund Transformations of Polynomial Conserved Quantities
 
-Formalizes Equation (2.2), Definition 2.6, and single-point orthogonality propagation from
-Section 2.1.2 of Cho, Pember, and Rossman (`arXiv:2603.21870`): pole cancellation
-(`dividedDiffPoly`, `pHatRaw`, `backlundTransformEval`, `backlundTransform_ortho_of_poly`),
+Formalizes Equation (2.1) (`discPrinciple-new.tex:422`), Definition 2.6, and single-point
+orthogonality propagation from Section 2.1.2 of Cho, Pember, and Rossman (`arXiv:2603.21870`):
+pole cancellation (`dividedDiffPoly`, `pHatRaw`, `backlundTransformEval`,
+`backlundTransform_ortho_of_poly`),
 explicit smooth polynomial construction (`backlundCoeff`, `backlundPoly`, `backlundPoly_nonzero`,
 `backlundPoly_top_ne_zero`), Bäcklund transformations (`IsBacklundTransformWith`,
 `IsBacklundTransform`, `IsBacklundTransform.isSpecialIsothermic`), and single-point propagation
@@ -119,9 +120,9 @@ theorem sub_smul_dividedDiffPoly {eta : SmoothForm I M (V →L[ℝ] V) 1} {d : �
   simp only [dividedDiffPoly, PolynomialConservedQuantity.eval_apply, Finset.smul_sum,
     ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun ι _ ↦ ?_
-  rw [← smul_assoc, smul_eq_mul, sub_mul_geom_sum, sub_smul]
+  rw [← smul_assoc, smul_eq_mul, sub_mul_geom_sum, sub_smul (t ^ ι.1) (μ ^ ι.1) (p.coeff ι x)]
 
-/-- **Equation (2.2)**: the transformed section
+/-- **Equation (2.1)** (`discPrinciple-new.tex:422`): the transformed section
 `pHatRaw(t) = Γ_f^{f̂}(1 - t / μ) p(t)` for `t ≠ μ`. -/
 @[expose] def pHatRaw (B : LinearMap.BilinForm ℝ V)
     (S SHat : SmoothIsothermicSurface B I M) (μ : ℝ)
@@ -200,9 +201,9 @@ theorem pHatRaw_parallel {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
       B (S.f x).rep (SHat.f x).rep)) • (SHat.f x).rep
 
 omit [FiniteDimensional ℝ V] in
-/-- **Pole cancellation in Equation (2.2)**: if `μ ≠ 0`, `(f(x), fHat(x)) ≠ 0`, and
-`p(μ)(x) ⊥ fHat(x)`, then `backlundTransformEval B S SHat μ p t x = pHatRaw B S SHat μ p t x`
-for every `t ≠ μ`. -/
+/-- **Pole cancellation in Equation (2.1)** (`discPrinciple-new.tex:422`): if `μ ≠ 0`,
+`(f(x), fHat(x)) ≠ 0`, and `p(μ)(x) ⊥ fHat(x)`, then
+`backlundTransformEval B S SHat μ p t x = pHatRaw B S SHat μ p t x` for every `t ≠ μ`. -/
 theorem backlundTransformEval_eq_pHatRaw {B : LinearMap.BilinForm ℝ V}
     (S SHat : SmoothIsothermicSurface B I M) {μ : ℝ} (hμ : μ ≠ 0)
     (hno : ∀ x : M, B.NotOrthoLines (S.f x) (SHat.f x))
@@ -313,7 +314,7 @@ omit [FiniteDimensional ℝ V] in
 theorem backlundCoeff_zero (B : LinearMap.BilinForm ℝ V)
     (S SHat : SmoothIsothermicSurface B I M) (μ : ℝ)
     {d : ℕ} (p : PolynomialConservedQuantity I M S.eta d) (x : M) :
-    backlundCoeff B S SHat μ p 0 x = p.coeff 0 x := by simp [backlundCoeff]
+    backlundCoeff B S SHat μ p 0 x = p.coeff 0 x := by rfl
 
 omit [FiniteDimensional ℝ V] in
 /-- Evaluation of `backlundCoeff` as a degree-`d` polynomial in `t` recovers `pHatRaw` for every
@@ -499,8 +500,7 @@ theorem backlundPoly_coeff {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
     {S SHat : SmoothIsothermicSurface B I M} {μ : ℝ} (hD : IsDarbouxPair hB S SHat μ)
     {d : ℕ} (p : PolynomialConservedQuantity I M S.eta d)
     (hortho : ∀ x : M, B (p.eval μ x) (SHat.f x).rep = 0) (k : Fin (d + 1)) (x : M) :
-    (backlundPoly hB hD p hortho).coeff k x = backlundCoeff B S SHat μ p k x := by
-  simp [backlundPoly]
+    (backlundPoly hB hD p hortho).coeff k x = backlundCoeff B S SHat μ p k x := by rfl
 
 /-- The constant term of `backlundPoly` agrees with `p^{(0)}`. -/
 @[simp]
@@ -508,8 +508,7 @@ theorem backlundPoly_coeff_zero {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
     {S SHat : SmoothIsothermicSurface B I M} {μ : ℝ} (hD : IsDarbouxPair hB S SHat μ)
     {d : ℕ} (p : PolynomialConservedQuantity I M S.eta d)
     (hortho : ∀ x : M, B (p.eval μ x) (SHat.f x).rep = 0) (x : M) :
-    (backlundPoly hB hD p hortho).coeff 0 x = p.coeff 0 x := by
-  rw [backlundPoly_coeff, backlundCoeff_zero]
+    (backlundPoly hB hD p hortho).coeff 0 x = p.coeff 0 x := by rfl
 
 /-- For every `t ≠ μ`, `(backlundPoly hB hD p hortho).eval t x` equals
 `Γ_f^{f̂}(1 - t / μ) p(t)(x)`. -/

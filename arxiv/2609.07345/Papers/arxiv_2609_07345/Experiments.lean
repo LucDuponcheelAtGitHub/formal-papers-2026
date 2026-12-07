@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmueller, Daniel Kirchner,
    "Monadic Second-Order Logic in HOL: Deep and Shallow with Automated Faithfulness (Extended
-   Preprint)", arXiv:2609.07345 (v1), https://arxiv.org/abs/2609.07345. Original paper copyright
+   Preprint)", arXiv:2609.07345 (v3), https://arxiv.org/abs/2609.07345. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2609_07345.LowenheimSkolem
 # Experimental Validities, Locale Transfer, and Countermodels
 
 This module formalizes Section 8.1 (`sec:exp`) and the theory files `MSOinHOL_experiments.thy`
-and `MSOinHOL_experiments_locale.thy` of `arXiv:2609.07345v1`:
+and `MSOinHOL_experiments_locale.thy` of `arXiv:2609.07345v3`:
 1. Propositional tautologies ($\varphi \supset \varphi$, $\neg\neg\varphi \supset \varphi$,
    $\varphi \vee \neg\varphi$), the first-order tautology $(\forall x.\,P(x, x)) \supset
    (\exists x.\,P(x, x))$, and the predication tautology $\forall x.\,(X(x) \supset X(x))$ in all

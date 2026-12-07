@@ -90,7 +90,7 @@ Two statement discrepancies in Section 5.1 (`BRFRecycleFeasibility_arXiv2.tex`,
    `erratum_table1_row6_worst_case_witness`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_27237
 
@@ -358,7 +358,7 @@ noncomputable def paperLiteralSlippageIntermediate (p h θ : ℝ) (H : ℕ) : �
 
 theorem paperLiteralSlippageIntermediate_def (p h θ : ℝ) (H : ℕ) :
     paperLiteralSlippageIntermediate p h θ H =
-      ((H : ℝ) / (p - h)) * (2 * ((1 - θ ^ H) / (1 - θ ^ (2 * H))) - 1) := rfl
+      ((H : ℝ) / (p - h)) * (2 * ((1 - θ ^ H) / (1 - θ ^ (2 * H))) - 1) := by rfl
 
 /-- Throughout the unacceptable slippage configuration (`0 < h < p < 1`, `1 < θ`, `0 < H`,
 `(p * (1 - h)) / ((1 - p) * h) = θ`), `paperLiteralSlippageIntermediate p h θ H` is the exact
@@ -437,11 +437,12 @@ theorem erratum_table1_row7_stopping_witness :
   have hU_indep : iIndepFun U P :=
     iIndepFun.precomp (g := fun n : ℕ ↦ (n, true))
       (fun _ _ h ↦ (Prod.mk.inj h).1) hcoord_indep
-  have hY_indep : iIndepFun Y P :=
-    (iIndepFun.precomp (g := fun n : ℕ ↦ (n, false))
+  have hY_indep : iIndepFun Y P := by
+    convert (iIndepFun.precomp (g := fun n : ℕ ↦ (n, false))
       (fun _ _ h ↦ (Prod.mk.inj h).1) hcoord_indep).comp
       (fun _ x ↦ dummyBernoulli id (p : ℝ) x)
-      fun _ ↦ measurable_dummyBernoulli measurable_id (p : ℝ)
+      fun _ ↦ measurable_dummyBernoulli measurable_id (p : ℝ) using 2 with n
+    ext ω; simp [Y, dummyBernoulli_def]; rfl
   have hYU_indep : IndepFun (fun ω n ↦ Y n ω) (fun ω n ↦ U n ω) P := by
     let Φ : Bool → (ℕ × Bool → ℝ) → (ℕ → ℝ) := fun b ω n ↦ ω (n, b)
     have hΦ_indep : iIndepFun Φ P := by
@@ -458,10 +459,12 @@ theorem erratum_table1_row7_stopping_witness :
       congr 1; ext b : 1
       exact (Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ℕ × Bool ↦ μ₀)
         (f := fun n : ℕ ↦ (n, b)) fun _ _ heq ↦ (Prod.mk.inj heq).1).symm
-    exact (hΦ_indep.indepFun Bool.false_ne_true).comp
+    convert (hΦ_indep.indepFun Bool.false_ne_true).comp
       (measurable_pi_iff.mpr fun n ↦
         measurable_dummyBernoulli (measurable_pi_apply n) (p : ℝ))
-      measurable_id
+      measurable_id using 1
+    · ext ω n; simp [Y, Φ, dummyBernoulli_def]; rfl
+    · rfl
   have hh_val : h = 2 / 5 := by
     dsimp only [h, p, θ]; rw [slippageLowerThreshold_def]; norm_num
   have hH_val : H = 8 := berfBarrierHeight_three_halves_one_twentieth
@@ -560,11 +563,12 @@ theorem erratum_table1_row6_worst_case_witness :
   have hU_indep : iIndepFun U P :=
     iIndepFun.precomp (g := fun n : ℕ ↦ (n, true))
       (fun _ _ heq ↦ (Prod.mk.inj heq).1) hcoord_indep
-  have hY_indep : iIndepFun Y P :=
-    (iIndepFun.precomp (g := fun n : ℕ ↦ (n, false))
+  have hY_indep : iIndepFun Y P := by
+    convert (iIndepFun.precomp (g := fun n : ℕ ↦ (n, false))
       (fun _ _ heq ↦ (Prod.mk.inj heq).1) hcoord_indep).comp
       (fun _ x ↦ dummyBernoulli id (p : ℝ) x)
-      fun _ ↦ measurable_dummyBernoulli measurable_id (p : ℝ)
+      fun _ ↦ measurable_dummyBernoulli measurable_id (p : ℝ) using 2 with n
+    ext ω; simp [Y, dummyBernoulli_def]; rfl
   have hYU_indep : IndepFun (fun ω n ↦ Y n ω) (fun ω n ↦ U n ω) P := by
     let Φ : Bool → (ℕ × Bool → ℝ) → (ℕ → ℝ) := fun b ω n ↦ ω (n, b)
     have hΦ_indep : iIndepFun Φ P := by
@@ -581,10 +585,12 @@ theorem erratum_table1_row6_worst_case_witness :
       congr 1; ext b : 1
       exact (Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ℕ × Bool ↦ μ₀)
         (f := fun n : ℕ ↦ (n, b)) fun _ _ heq ↦ (Prod.mk.inj heq).1).symm
-    exact (hΦ_indep.indepFun Bool.false_ne_true).comp
+    convert (hΦ_indep.indepFun Bool.false_ne_true).comp
       (measurable_pi_iff.mpr fun n ↦
         measurable_dummyBernoulli (measurable_pi_apply n) (p : ℝ))
-      measurable_id
+      measurable_id using 1
+    · ext ω n; simp [Y, Φ, dummyBernoulli_def]; rfl
+    · rfl
   have hH_val : H = 8 := berfBarrierHeight_three_halves_one_twentieth
   have hp0 : 0 < (p : ℝ) := by dsimp only [p]; norm_num
   have hp1 : (p : ℝ) < 1 := by dsimp only [p]; norm_num

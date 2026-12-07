@@ -45,7 +45,7 @@ jump `σ` and backward jump `ρ` together with their `sInf`/`sSup` characterizat
 Corresponds to `Equilibrium-DashGap.tex`:
 - Section 1 (`ℙ_{α, β}` and forward jump operator `σ`): `timeScale`, `stepIndex`, `stepOffset`,
   `mem_timeScale_iff`, `isClosed_timeScale`, `forwardJump`, `forwardJump_eq_sInf`.
-- Section 2, Remark 2.4 & Section 4 (`ρ(s)` in `\label{phieqform}`): `backwardJump`,
+- Section 2, Remark 2.4 & Section 4 (`ρ(s)` in Eq. (4.5)): `backwardJump`,
   `backwardJump_eq_sSup`.
 
 ## Formalization Notes

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yotam Svoray, "The Algebraicity Problem for
-   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v6,
+   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v2,
    https://arxiv.org/abs/2608.28332. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.NumberTheory.Height.FiniteOrder
 Mahler-measure Liouville lower bounds, exact Weil heights of normalized discrete-torus roots
 `γ_n = a_d(n)^{1 / n^d}`, Northcott unboundedness across dimensions, quantitative Archimedean gap
 and degree-growth bounds for algebraic hard-core entropy constants `κ_d`, and resulting
-transcendence criteria (`arXiv:2608.28332v6`), verified under standard Lean axioms.
+transcendence criteria (`arXiv:2608.28332v2`), verified under standard Lean axioms.
 
 ## Main declarations
 

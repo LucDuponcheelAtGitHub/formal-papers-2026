@@ -29,17 +29,17 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes the second half of Section 6 of Belli–López (`arXiv:2605.17097`):
 
-* **Extrinsic `F₃`-soliton phase systems `\eqref{fase2}` and `\eqref{fase3}`**:
+* **Extrinsic `F₃`-soliton phase systems Eqs. (29) and (30)**:
   equivalence (`extrinsic_f3_iff_fase2`), desingularization (`fase3_reparam_of_fase2`),
   equilibria `P₁ = (0, π/2)`, `P₂ = (0, -π/2)` (`fase3Field_eq_zero_iff`), Jacobian matrix
   `fase3Jacobian` (`hasFDerivAt_fase3Field`, `fase3Jacobian_P1`, `fase3Jacobian_P2`).
-* **Intrinsic `F₃`-soliton phase systems `\eqref{fase4}` and `\eqref{fase5}`**:
+* **Intrinsic `F₃`-soliton phase systems Eqs. (31) and (32)**:
   equivalence (`thm_f1_inv_f3_intrinsic_iff_fase4`), equilibria `Q₁ = (1, π/2)`,
   `Q₂ = (-1, -π/2)` (`fase5Field_eq_zero_iff`), Jacobian matrix `fase5Jacobian`
   (`hasFDerivAt_fase5Field`, `fase5Jacobian_Q1`, `fase5Jacobian_Q2`), non-geometricity of
   `Q₁, Q₂` (`fase5_equilibria_not_geometric`), and vertical-tangency identity
   (`intrinsic_f3_vertical_tangency_u_eq`).
-* **Theorem 6.5**: global ODE existence for `\eqref{fase5}` (`exists_global_solution_fase5`),
+* **Theorem 6.5**: global ODE existence for Eq. (32) (`exists_global_solution_fase5`),
   no horizontal plane solutions (`thm_f1_inv_f3_intrinsic_no_horizontal_plane`), existence of
   generating curves reaching a non-extendable vertical tangency in finite arc length
   (`thm_f1_inv_f3_intrinsic_finite_vertical_tangency`), existence of entire graph solutions
@@ -161,9 +161,9 @@ private theorem surjective_of_deriv_ge_pos {f f' : ℝ → ℝ} {c : ℝ} (hc : 
   obtain ⟨τ, _, hτ⟩ := intermediate_value_Icc (by linarith : -M ≤ M) hcont.continuousOn ⟨h1, h2⟩
   exact ⟨τ, hτ⟩
 
-/-! ### Part A: Extrinsic `F₃`-soliton dynamical systems `\eqref{fase2}` and `\eqref{fase3}` -/
+/-! ### Part A: Extrinsic `F₃`-soliton dynamical systems Eqs. (29) and (30) -/
 
-/-- The autonomous planar vector field of `\eqref{fase2}` for extrinsic `F₁`-invariant
+/-- The autonomous planar vector field of Eq. (29) for extrinsic `F₁`-invariant
 `F₃`-solitons: `(u', θ') = (cos θ - u sin θ, u tan θ - 1 - cos θ)`. -/
 def fase2Field (p : ℝ × ℝ) : ℝ × ℝ :=
   (cos p.2 - p.1 * sin p.2, p.1 * tan p.2 - 1 - cos p.2)
@@ -174,7 +174,7 @@ theorem fase2Field_def :
 @[simp] theorem fase2Field_apply (u θ : ℝ) :
     fase2Field (u, θ) = (cos θ - u * sin θ, u * tan θ - 1 - cos θ) := by rfl
 
-/-- The desingularized planar vector field of `\eqref{fase3}` obtained from `\eqref{fase2}`
+/-- The desingularized planar vector field of Eq. (30) obtained from Eq. (29)
 via `dτ = ds / cos θ`. -/
 def fase3Field (p : ℝ × ℝ) : ℝ × ℝ :=
   (cos p.2 ^ 2 - p.1 * sin p.2 * cos p.2, p.1 * sin p.2 - cos p.2 - cos p.2 ^ 2)
@@ -187,7 +187,7 @@ theorem fase3Field_def :
     fase3Field (u, θ) = (cos θ ^ 2 - u * sin θ * cos θ, u * sin θ - cos θ - cos θ ^ 2) := by rfl
 
 /-- Away from vertical tangencies (`cos (θ s) ≠ 0`), an `F₁`-invariant surface is an extrinsic
-`F₃`-soliton iff `(u, θ)` with `u(s) = y(s) e^{-z(s)}` solves `\eqref{fase2}`. -/
+`F₃`-soliton iff `(u, θ)` with `u(s) = y(s) e^{-z(s)}` solves Eq. (29). -/
 theorem extrinsic_f3_iff_fase2 {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) (hcos : ∀ s ∈ I, cos (θ s) ≠ 0) :
     IsExtrinsicSoliton (psiF1 y z) F₃ (I ×ˢ univ) ↔
@@ -214,9 +214,9 @@ theorem extrinsic_f3_iff_fase2 {I : Set ℝ} {y z θ : ℝ → ℝ}
     rw [h2]
     field_simp [hc]
 
-/-- Desingularization of `\eqref{fase2}` by `\eqref{fase3}`: if `τ ↦ (u τ, θ τ)` solves
-`\eqref{fase3}` on `J` and `s'(τ) = cos (θ τ) ≠ 0`, then reparametrizing by a local inverse
-`τinv : I → J` of `s` yields a solution of `\eqref{fase2}` on `I`. -/
+/-- Desingularization of Eq. (29) by Eq. (30): if `τ ↦ (u τ, θ τ)` solves
+Eq. (30) on `J` and `s'(τ) = cos (θ τ) ≠ 0`, then reparametrizing by a local inverse
+`τinv : I → J` of `s` yields a solution of Eq. (29) on `I`. -/
 theorem fase3_reparam_of_fase2 {J I : Set ℝ} {u θ s τinv : ℝ → ℝ}
     (hI_open : IsOpen I)
     (hu : ∀ τ ∈ J, HasDerivAt u (fase3Field (u τ, θ τ)).1 τ)
@@ -249,7 +249,7 @@ theorem fase3_reparam_of_fase2 {J I : Set ℝ} {u θ s τinv : ℝ → ℝ}
     convert hcomp using 1
     field_simp [hc]
 
-/-- The equilibrium points of `\eqref{fase3}` are precisely `(0, θ)` with `cos θ = 0`
+/-- The equilibrium points of Eq. (30) are precisely `(0, θ)` with `cos θ = 0`
 (i.e. `P₁ = (0, π/2)`, `P₂ = (0, -π/2)`, and their `2π`-shifts in `θ`). -/
 theorem fase3Field_eq_zero_iff (u θ : ℝ) :
     fase3Field (u, θ) = (0, 0) ↔ u = 0 ∧ cos θ = 0 := by
@@ -267,7 +267,7 @@ theorem fase3Field_eq_zero_iff (u θ : ℝ) :
   · rintro ⟨rfl, hc⟩
     simp [hc]
 
-/-- Jacobian matrix of `\eqref{fase3}` at `(u, θ)`. -/
+/-- Jacobian matrix of Eq. (30) at `(u, θ)`. -/
 def fase3Jacobian (u θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![-sin θ * cos θ, -2 * sin θ * cos θ - u * (cos θ ^ 2 - sin θ ^ 2);
      sin θ, u * cos θ + sin θ + 2 * cos θ * sin θ]
@@ -316,7 +316,7 @@ theorem hasFDerivAt_fase3Field (u θ : ℝ) :
     exact ContinuousLinearMap.ext fun ⟨du, dθ⟩ ↦ by simp [fase3Jacobian_def]; ring
   simpa [fase3Field_def] using hc1.prodMk hc2
 
-/-- Jacobian of `\eqref{fase3}` at `P₁ = (0, π/2)`: `!![0, 0; 1, 1]`, with trace `1`,
+/-- Jacobian of Eq. (30) at `P₁ = (0, π/2)`: `!![0, 0; 1, 1]`, with trace `1`,
 determinant `0`, and eigenvalues `0` and `1`. -/
 theorem fase3Jacobian_P1 :
     fase3Jacobian 0 (Real.pi / 2) = !![0, 0; 1, 1] ∧
@@ -332,7 +332,7 @@ theorem fase3Jacobian_P1 :
   · rw [hM]; ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct]
   · rw [hM]; ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct]
 
-/-- Jacobian of `\eqref{fase3}` at `P₂ = (0, -π/2)`: `!![0, 0; -1, -1]`, with trace `-1`,
+/-- Jacobian of Eq. (30) at `P₂ = (0, -π/2)`: `!![0, 0; -1, -1]`, with trace `-1`,
 determinant `0`, and eigenvalues `0` and `-1`. -/
 theorem fase3Jacobian_P2 :
     fase3Jacobian 0 (-(Real.pi / 2)) = !![0, 0; -1, -1] ∧
@@ -348,9 +348,9 @@ theorem fase3Jacobian_P2 :
   · rw [hM]; ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct]
   · rw [hM]; ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct]
 
-/-! ### Part B: Intrinsic `F₃`-soliton dynamical systems `\eqref{fase4}` and `\eqref{fase5}` -/
+/-! ### Part B: Intrinsic `F₃`-soliton dynamical systems Eqs. (31) and (32) -/
 
-/-- The autonomous planar vector field of `\eqref{fase4}` for intrinsic `F₁`-invariant
+/-- The autonomous planar vector field of Eq. (31) for intrinsic `F₁`-invariant
 `F₃`-solitons: `(u', θ') = (cos θ - u sin θ, u tan θ - 1 - sin θ tan θ)`. -/
 def fase4Field (p : ℝ × ℝ) : ℝ × ℝ :=
   (cos p.2 - p.1 * sin p.2, p.1 * tan p.2 - 1 - sin p.2 * tan p.2)
@@ -361,7 +361,7 @@ theorem fase4Field_def :
 @[simp] theorem fase4Field_apply (u θ : ℝ) :
     fase4Field (u, θ) = (cos θ - u * sin θ, u * tan θ - 1 - sin θ * tan θ) := by rfl
 
-/-- The desingularized planar vector field of `\eqref{fase5}` obtained from `\eqref{fase4}`
+/-- The desingularized planar vector field of Eq. (32) obtained from Eq. (31)
 via `dτ = ds / cos θ`. -/
 def fase5Field (p : ℝ × ℝ) : ℝ × ℝ :=
   (cos p.2 ^ 2 - p.1 * sin p.2 * cos p.2, p.1 * sin p.2 - cos p.2 - sin p.2 ^ 2)
@@ -375,7 +375,7 @@ theorem fase5Field_def :
 
 /-- **Theorem 6.5 (system equivalence)**: Away from vertical tangencies (`cos (θ s) ≠ 0`), an
 `F₁`-invariant surface is an intrinsic `F₃`-soliton iff `(u, θ)` with `u(s) = y(s) e^{-z(s)}`
-solves `\eqref{fase4}`. -/
+solves Eq. (31). -/
 theorem thm_f1_inv_f3_intrinsic_iff_fase4 {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) (hcos : ∀ s ∈ I, cos (θ s) ≠ 0) :
     IsIntrinsicSoliton (psiF1 y z) F₃ (I ×ˢ univ) ↔
@@ -402,7 +402,7 @@ theorem thm_f1_inv_f3_intrinsic_iff_fase4 {I : Set ℝ} {y z θ : ℝ → ℝ}
     rw [h2]
     field_simp [hc]
 
-/-- The equilibrium points of `\eqref{fase5}` are precisely `(sin θ, θ)` with `cos θ = 0`
+/-- The equilibrium points of Eq. (32) are precisely `(sin θ, θ)` with `cos θ = 0`
 (i.e. `Q₁ = (1, π/2)`, `Q₂ = (-1, -π/2)`, and their `2π`-shifts in `θ`). -/
 theorem fase5Field_eq_zero_iff (u θ : ℝ) :
     fase5Field (u, θ) = (0, 0) ↔ cos θ = 0 ∧ u = sin θ := by
@@ -423,7 +423,7 @@ theorem fase5Field_eq_zero_iff (u θ : ℝ) :
   · rintro ⟨hc, rfl⟩
     simp [hc, sq]
 
-/-- Jacobian matrix of `\eqref{fase5}` at `(u, θ)`. -/
+/-- Jacobian matrix of Eq. (32) at `(u, θ)`. -/
 def fase5Jacobian (u θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![-sin θ * cos θ, -2 * sin θ * cos θ - u * (cos θ ^ 2 - sin θ ^ 2);
      sin θ, u * cos θ + sin θ - 2 * sin θ * cos θ]
@@ -472,7 +472,7 @@ theorem hasFDerivAt_fase5Field (u θ : ℝ) :
     exact ContinuousLinearMap.ext fun ⟨du, dθ⟩ ↦ by simp [fase5Jacobian_def]; ring
   simpa [fase5Field_def] using hc1.prodMk hc2
 
-/-- Jacobian of `\eqref{fase5}` at `Q₁ = (1, π/2)`: `!![0, 1; 1, 1]`, with determinant `-1 < 0`
+/-- Jacobian of Eq. (32) at `Q₁ = (1, π/2)`: `!![0, 1; 1, 1]`, with determinant `-1 < 0`
 and real eigenvalues `(1 ± √5) / 2` of opposite signs (hyperbolic saddle point). -/
 theorem fase5Jacobian_Q1 :
     fase5Jacobian 1 (Real.pi / 2) = !![0, 1; 1, 1] ∧
@@ -495,7 +495,7 @@ theorem fase5Jacobian_Q1 :
     · simp [Matrix.mulVec, dotProduct]
     · simp [Matrix.mulVec, dotProduct]; nlinarith
 
-/-- Jacobian of `\eqref{fase5}` at `Q₂ = (-1, -π/2)`: `!![0, -1; -1, -1]`, with determinant
+/-- Jacobian of Eq. (32) at `Q₂ = (-1, -π/2)`: `!![0, -1; -1, -1]`, with determinant
 `-1 < 0` and real eigenvalues `(-1 ± √5) / 2` of opposite signs (hyperbolic saddle point). -/
 theorem fase5Jacobian_Q2 :
     fase5Jacobian (-1) (-(Real.pi / 2)) = !![0, -1; -1, -1] ∧
@@ -544,7 +544,7 @@ private theorem fase5_equilibrium_not_geometric_aux {I : Set ℝ} {y z θ : ℝ 
     exact hd.congr_of_eventuallyEq hev.symm
   exact (exp_pos (z s₀)).ne' (h2.unique h1)
 
-/-- Neither equilibrium `Q₁ = (1, π/2)` nor `Q₂ = (-1, -π/2)` of `\eqref{fase5}` corresponds
+/-- Neither equilibrium `Q₁ = (1, π/2)` nor `Q₂ = (-1, -π/2)` of Eq. (32) corresponds
 to an exact geometric `F₁`-invariant curve: `y' = 0` contradicts `(±e^z)' = e^z ≠ 0`. -/
 theorem fase5_equilibria_not_geometric {I : Set ℝ} {y z θ : ℝ → ℝ}
     (hI_ne : I.Nonempty) (h : IsF1ArcLengthOn I y z θ) :
@@ -557,7 +557,7 @@ theorem fase5_equilibria_not_geometric {I : Set ℝ} {y z θ : ℝ → ℝ}
       (fun s hs ↦ by simpa [sin_neg, sin_pi_div_two] using hQ s hs)⟩
 
 /-- At any vertical tangency (`cos (θ s) = 0`) of an `F₁`-invariant intrinsic `F₃`-soliton,
-equation `\eqref{132}` forces `y(s) e^{-z(s)} = sin (θ s)` (hence `±1`). -/
+Eq. (28) forces `y(s) e^{-z(s)} = sin (θ s)` (hence `±1`). -/
 theorem intrinsic_f3_vertical_tangency_u_eq {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ)
     (hsol : IsIntrinsicSoliton (psiF1 y z) F₃ (I ×ˢ univ))
@@ -570,7 +570,7 @@ theorem intrinsic_f3_vertical_tangency_u_eq {I : Set ℝ} {y z θ : ℝ → ℝ}
   linarith [(mul_eq_zero.mp (by linarith :
     (y s * exp (-z s) - sin (θ s)) * sin (θ s) = 0)).resolve_right hsin]
 
-/-! ### Part C: Theorem 6.5 (1), global existence for `\eqref{fase5}`, (2), and (3) -/
+/-! ### Part C: Theorem 6.5 (1), global existence for Eq. (32), (2), and (3) -/
 
 /-- **Theorem 6.5 (1)**: An `F₁`-invariant intrinsic `F₃`-soliton on a convex nonempty open
 interval `I` cannot be a horizontal plane `z(s) = z₀`. -/
@@ -598,7 +598,7 @@ theorem thm_f1_inv_f3_intrinsic_no_horizontal_plane {I : Set ℝ} {y z θ : ℝ 
   exact thm_f1_inv_f3_soliton_const_angle_intrinsic ⟨s₀, hs₀⟩ h
     (fun s hs ↦ eq_const_of_hasDerivAt_zero'' hopen hI_conv hθ0 hs hs₀) hsol
 
-/-! #### Global existence and uniqueness for `\eqref{fase5}` -/
+/-! #### Global existence and uniqueness for Eq. (32) -/
 
 private theorem fase5Field_norm_le {R : ℝ} (hR : 0 ≤ R) {p : ℝ × ℝ} (hp : |p.1| ≤ R) :
     ‖fase5Field p‖ ≤ R + 2 := by
@@ -971,7 +971,7 @@ private theorem fase5_solution_unique {p₁ p₂ : ℝ → ℝ × ℝ} {t₀ : �
     ⟨min_le_right _ _, le_max_right _ _⟩
 
 /-- Global existence of smooth solutions for the desingularized intrinsic `F₃`-soliton system
-`\eqref{fase5}`: for every initial state `(u₀, θ₀) ∈ ℝ²`, there is a global solution on all
+Eq. (32): for every initial state `(u₀, θ₀) ∈ ℝ²`, there is a global solution on all
 of `ℝ`. -/
 theorem exists_global_solution_fase5 (u₀ θ₀ : ℝ) :
     ∃ (u θ : ℝ → ℝ), u 0 = u₀ ∧ θ 0 = θ₀ ∧
@@ -1003,7 +1003,7 @@ theorem exists_global_solution_fase5 (u₀ θ₀ : ℝ) :
     (hpN N τ (Ioo_subset_Icc_self hτ_mem)).hasDerivAt (Icc_mem_nhds hτ_mem.1 hτ_mem.2)
   simpa [hev.self_of_nhds] using hderivN.congr_of_eventuallyEq hev
 
-/-! #### Integrating factor & reparametrization helpers for `\eqref{fase5}` -/
+/-! #### Integrating factor & reparametrization helpers for Eq. (32) -/
 
 private theorem fase5_u_nonneg_of_zero {u θ : ℝ → ℝ} (hu0 : u 0 = 0)
     (hsol : ∀ τ : ℝ, HasDerivAt (fun r ↦ (u r, θ r)) (fase5Field (u τ, θ τ)) τ) :
@@ -1405,7 +1405,7 @@ theorem thm_f1_inv_f3_intrinsic_entire_graph :
 
 /-- **Theorem 6.5** (combined classification of `F₁`-invariant intrinsic `F₃`-solitons):
 1. Away from vertical tangencies, an `F₁`-invariant surface is an intrinsic `F₃`-soliton iff
-   `(u, θ)` solves `\eqref{fase4}`.
+   `(u, θ)` solves Eq. (31).
 2. No `F₁`-invariant intrinsic `F₃`-soliton is a horizontal plane.
 3. There exist generating curves reaching a non-extendable vertical tangency in finite arc length.
 4. There exist entire graph solutions over the `y`-axis. -/

@@ -1,27 +1,29 @@
 # The Class Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two
 
-Lean 4 formalization of Sergey Ivanov, *"The Class Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two"*, `arXiv:2609.02389v2` (2026), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `megatheorem` axioms and zero open-conjecture hypotheses.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sergey Ivanov, *"The Class Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two"*, `arXiv:2609.02389v1` (2026), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `megatheorem` axioms and zero open-conjecture hypotheses.
 
 ## Source & Attribution
 
 - **Title**: *The Class Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two*
 - **Author(s)**: Sergey Ivanov
 - **Copyright**: Copyright © 2026 Sergey Ivanov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.02389 (`arXiv:2609.02389v2`, `maximal_planar_edge_reconstruction_v2.tex`); arXiv `math.CO` (2026)
+- **Source**: https://arxiv.org/abs/2609.02389 (`arXiv:2609.02389v1`, `maximal_planar_edge_reconstruction_v2.tex`); arXiv `math.CO` (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every formalizable mathematical definition, lemma, proposition, theorem, and corollary in `arXiv:2609.02389v2` is formalized in `namespace Papers.arxiv_2609_02389` on canonical `SimpleGraph` (`SimpleGraph.IsMaximalPlanarGraph`, `SimpleGraph.RotationMap`, `SimpleGraph.PlanarMap`, `SimpleGraph.triangularDipyramidGraph`, `SimpleGraph.octahedronGraph`) and `Multiset` / `Finsupp` carriers, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every formalizable mathematical definition, lemma, proposition, theorem, and corollary in `arXiv:2609.02389v1` is formalized in `namespace Papers.arxiv_2609_02389` on canonical `SimpleGraph` (`SimpleGraph.IsMaximalPlanarGraph`, `SimpleGraph.RotationMap`, `SimpleGraph.PlanarMap`, `SimpleGraph.triangularDipyramidGraph`, `SimpleGraph.octahedronGraph`) and `Multiset` / `Finsupp` carriers, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Excluded non-proof section**: Appendix F (, *"Independent computational audit"*) reports an external `plantri` / `nauty` / `NetworkX` check up to `13` vertices which the author explicitly designates as corroborative only and not used in any proof.
 - **Multiset convention**: Directly encoded by defining `edgeDeck G : Multiset UnlabeledGraph` and subdeck selection via multiset containment `S ≤ edgeDeck G`.
 
 ## Module & Statement Correspondence
 
-| Module | Contents & Source Labels (`arXiv:2609.02389v2`) |
+| Module | Contents & Source Labels (`arXiv:2609.02389v1`) |
 |:--- |:--- |
 | `Papers/arxiv_2609_02389/Basic.lean` | `UnlabeledGraph`, `unlabeledClass`, `edgeDeck`, `IdentifiesWithinM`, `cernM`, `IsMaximalPlanarParent`; One-card test  (`one_card_test`); Small orders $n \in \{3,4,5\}$  (`small_orders_unique_and_cernM_one`, `cernM_eq_one_of_card_le_five`); Five-vertex triangulation $K_5 - e$  (`cernM_triangularDipyramidGraph`). |
 | `Papers/arxiv_2609_02389/DegreeBookkeeping.lean` | Decidability-free vertex degree `vdeg`, degree-count vector `degCountVec`, endpoint-degree vector `endpointDegVec`, injective degree-shift operator `shiftOp`; Deletion identity  (`degCountVec_deleteEdges_singleton`, `shiftOp_injective`); Residual identity & mass trichotomy  /  (`residual_eq_of_iso`, `residual_posPart_negPart_mass`, `residual_dichotomy`, `residual_dichotomy_degree`). |

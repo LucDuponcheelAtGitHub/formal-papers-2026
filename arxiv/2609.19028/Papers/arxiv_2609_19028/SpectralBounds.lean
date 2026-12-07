@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Archakov, Peter Reinhard Hansen, "Fast
    inversion of the generalized Fisher transformation of correlation matrices", arXiv:2609.19028
-   (v1), https://arxiv.org/abs/2609.19028v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.19028v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -43,13 +43,13 @@ $H(x) = \int_0^1 e^{s A[x; z]} \circ e^{(1-s) A[x; z]} \, ds$.
 
 ## Source correspondence
 
-- `arXiv:2609.19028v1`, Section 3 (`\label{sec:spectral}`, lines 141–252):
+- `arXiv:2609.19028v2`, Section 3 (lines 141–252):
   - Theorem 2: `hessianMat_mulVec_one` (part (i)),
     `hessianMat_dotProduct_mulVec_bounds` and `hessianMat_loewner_bounds` (part (ii)),
     `scaledHessian_le_one`, `scaledHessian_mulVec_sqrt_diag`, `symmMaxEig_scaledHessian_eq_one`,
     `symmCond_hessianMat_le`, and `symmCond_scaledHessian_le` (part (iii)), and
     `hessianMat_at_solution_spec` (solution specialization).
-  - Equation `\eqref{eq:rate}` (lines 223–226): `fixedPointJacobian_at_solution_bound`.
+  - Equation (5) (lines 223–226): `fixedPointJacobian_at_solution_bound`.
 
 ## Formalization Notes
 

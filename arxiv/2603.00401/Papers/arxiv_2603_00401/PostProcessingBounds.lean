@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liam P. McGuinness, "Genuine certifiable
-   randomness from a black-box", arXiv:2603.00401 (v1), https://arxiv.org/abs/2603.00401.
+   randomness from a black-box", arXiv:2603.00401 (v3), https://arxiv.org/abs/2603.00401.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2603_00401.PhaseHarmonics
 # High-Fidelity Measurement and No Cherry-Picking for Antipodal Estimation
 
 This module formalizes the classical post-processing optimality propositions for antipodal phase
-estimation from `arXiv:2603.00401v1` under standard Lean axioms:
+estimation from `arXiv:2603.00401v3` under standard Lean axioms:
 
 1. **High-fidelity measurement**:
    - Convex mixture `disjointOutcomeMix α μ_X μ_Y` of probability measures on a disjoint measurable
@@ -70,7 +70,7 @@ estimation from `arXiv:2603.00401v1` under standard Lean axioms:
 ## Source correspondence
 
 - Proposition 1 (`\label{prop:fidelity}`, Appendix lines 541–557 and Footnote 11 of
-  `arXiv:2603.00401v1`): `disjointOutcomeMix`, `isProbabilityMeasure_disjointOutcomeMix`,
+  `arXiv:2603.00401v3`): `disjointOutcomeMix`, `isProbabilityMeasure_disjointOutcomeMix`,
   `high_fidelity_disjointOutcomeMix_emse_measure`,
   `high_fidelity_disjointOutcomeMix_strict_increase_measure`,
   `high_fidelity_disjointOutcomeMix_emse_phaseCircle`, `high_fidelity_mixed_emse_discrete`,
@@ -78,7 +78,7 @@ estimation from `arXiv:2603.00401v1` under standard Lean axioms:
   `high_fidelity_strict_increase_continuous`, `high_fidelity_mixed_emse_general`,
   `high_fidelity_strict_increase_general`.
 - Proposition 2 (`\label{prop:cherry}`, Appendix lines 560–586 and Footnote 12 of
-  `arXiv:2603.00401v1`): `cherry_antipodal_pair_sum_discrete`,
+  `arXiv:2603.00401v3`): `cherry_antipodal_pair_sum_discrete`,
   `cherry_antipodal_pair_sum_continuous`, `cherry_antipodal_pair_sum_general`,
   `exists_no_cherry_picking_estimator_discrete`, `exists_no_cherry_picking_estimator_continuous`,
   `cherryOptPhase`, `cherryOptDiscrete`, `cherryOptContinuous`, `cherryOptDiscrete_le_any`,
@@ -90,7 +90,7 @@ estimation from `arXiv:2603.00401v1` under standard Lean axioms:
 ## Formalization notes
 
 - Regarding the concluding remark of Proposition 2 (`Certifiable_randomness_10.tex:586` in
-  `arXiv:2603.00401v1`), `cherryOptContinuous_emse_lt_half_of_firstHarmonic` proves strict `< 1 / 2`
+  `arXiv:2603.00401v3`), `cherryOptContinuous_emse_lt_half_of_firstHarmonic` proves strict `< 1 / 2`
   expected mean squared error whenever at least one outcome carries a nonzero first circular
   harmonic, while `secondHarmonicOnly_no_subhalf_emse` proves that mere `θ`-dependence is not
   sufficient: the purely second-harmonic two-outcome distribution

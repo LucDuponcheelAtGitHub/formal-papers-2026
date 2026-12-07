@@ -21,11 +21,11 @@ import TauCeti.Geometry.Manifold.Riemannian.Hessian.ChainRule
 # Distance Cutoff Function and Second-Order Support Estimates
 
 Upper-support gradient bounds, radial distance cutoffs, and second-order elliptic operator estimates
-on geodesic balls for `arXiv:2610.24745v1` (*Interior gradient estimates for mean curvature
+on geodesic balls for `arXiv:2610.24745v2` (*Interior gradient estimates for mean curvature
 equations on Riemannian manifolds*, by Weiyang Li and Fanheng Xu), formalized under standard Lean
 axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` Riemannian carriers.
 
-## Main declarations and source correspondence (`arXiv:2610.24745v1`)
+## Main declarations and source correspondence (`arXiv:2610.24745v2`)
 
 All declarations live in `Papers.«arxiv-2610.24745»`:
 - `\label{rem1}`: `norm_mgradient_upperSupport_le_one`, `inner_mgradient_upperSupport_sq_le`,

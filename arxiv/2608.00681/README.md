@@ -1,5 +1,7 @@
 # Ermakov–Painlevé II Symmetry Reduction of a Class of Moving Boundary Problems for a Reciprocal Extended mKdV Equation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Omitted source-term contribution in Equation `(2.8)` (`Colin-San-22ago.tex`, lines 98–100)**:
@@ -28,14 +30,14 @@
 - **Title**: *Ermakov-Painleve' II Symmetry Reduction of a Class of Moving Boundary Problems for a Reciprocal Extended mKdV Equation*
 - **Author(s)**: Colin Rogers, Sandra Carillo
 - **Copyright**: Copyright © 2026 Colin Rogers, Sandra Carillo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.00681 (`arXiv:2608.00681v1`); arXiv nlin.SI (2026)
+- **Source**: https://arxiv.org/abs/2608.00681 (`arXiv:2608.00681v2`); arXiv nlin.SI (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2608.00681v1` (`Colin-San-22ago.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations live inside `namespace Papers.arxiv_2608_00681` and build directly on `Mathlib` and `PaperLib.Analysis.ODE.Ermakov`.
+This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2608.00681v2` (`Colin-San-22ago.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations live inside `namespace Papers.arxiv_2608_00681` and build directly on `Mathlib` and `PaperLib.Analysis.ODE.Ermakov`.
 
 ## Module Map
 
@@ -43,7 +45,7 @@ This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:
 - [`Reciprocal.lean`](Papers/arxiv_2608_00681/Reciprocal.lean): The reciprocal transformation `(2.3)`–`(2.5)` (`IsReciprocalPotentialOn`, `reciprocalDensity`) and bidirectional equivalence theorems (`forward_reciprocal_extended_mkdv`, `converse_reciprocal_extended_mkdv`) between classical solutions of `(2.1)` and `(2.6)`.
 - [`SymmetryReduction.lean`](Papers/arxiv_2608_00681/SymmetryReduction.lean): Similarity reduction `(2.7)` (`similarityVar`, `similarityAnsatz`), general reduction identity `(2.8)` including the missing source contribution when `λ ≠ 0` (`general_similarity_reduction_identity`, `third_order_similarity_ode`), first integral to the Ermakov–Painlevé II ODE `(2.9)` (`similarityAnsatz_solves_specialized_mkdv_of_ermakovPainleveII`, `ermakovPainleveIIProfile_of_similarityAnsatz_sol`), scaling equivalence `(2.10)` (`isErmakovPainleveIIProfileOn_zero_iff_canonicalWave`), counterexample `eq2_8_printed_form_counterexample` and general refutation `ermakovPainleveII_disproves_printed_eq2_8`, and induced reciprocal similarity profile `(3.4)`–`(3.5)` (`reciprocalSimilarityProfile_solves_pde`).
 - [`MovingBoundary.lean`](Papers/arxiv_2608_00681/MovingBoundary.lean): Stefan-type moving boundary problems `(3.1)` and `(3.2)`–`(3.3)` (`movingBoundaryCurve`, `IsExtendedMKdVMovingBoundarySol`, `IsReciprocalMovingBoundarySol`), reciprocal transformation of the boundary conditions (`reciprocalStefanOperator_eq_stefanBoundaryOperator`), exact Ermakov–Painlevé II moving boundary solutions `(3.6)`–`(3.9)` (`ermakovPainleveII_solves_extendedMKdVMovingBoundary`, `ermakovPainleveII_solves_reciprocalMovingBoundary`, `ermakovPainleveII_solves_reciprocalMovingBoundary_of_deriv_pos`), exponent/parameter uniqueness (`movingBoundary_exponents_and_params_unique`, `movingBoundary_flux_exponent_unique`), algebraic witness (`movingBoundary_consistent_parameter_witness`), and full ODE-level non-vacuity via Picard–Lindelöf (`ermakovPainleveII_movingBoundary_nonvacuous`).
-- `## Formalization Notes`: Documentation of the omitted source-term contribution in Equation `(2.8)` and Section 3 exponent/orientation clarifications for `arXiv:2608.00681v1`.
+- `## Formalization Notes`: Documentation of the omitted source-term contribution in Equation `(2.8)` and Section 3 exponent/orientation clarifications for `arXiv:2608.00681v2`.
 
 ## Correspondence with Compiled Source (`Colin-San-22ago.tex`)
 

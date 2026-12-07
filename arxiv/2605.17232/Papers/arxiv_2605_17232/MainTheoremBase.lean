@@ -28,12 +28,13 @@ standard Lean axioms.
 
 ## Main results
 
-* `\label{ass:rate}`: `isIntegrableRateMatrix_maskedRateMatrix_of_intervalIntegrable`,
+* `Assumption 1` (`main.tex:266-270`):
+  `isIntegrableRateMatrix_maskedRateMatrix_of_intervalIntegrable`,
   `isIntegrableRateMatrix_maskedRateMatrix_iff`,
   `isIntegrableRateMatrix_uniformRateMatrix_of_intervalIntegrable`,
   `isIntegrableRateMatrix_uniformRateMatrix_iff`,
   `integrableOn_approxRevGen_of_isIntegrableRateMatrix`.
-* `\label{lem:IPM}`, `\label{subsec:proofIPM}`:
+* `Lemma 3.2` (`main.tex:366-388`), `Appendix D.1` (`main.tex:762`):
   `abs_expectation_sub_le_of_osc`, `abs_expectation_sub_masked_tv_le`,
   `abs_expectation_sub_masked_le`, `abs_expectation_sub_masked_early_stopped_le`,
   `abs_expectation_sub_masked_centered_le`, `abs_expectation_sub_uniform_tv_le`.

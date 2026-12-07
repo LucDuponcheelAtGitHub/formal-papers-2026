@@ -24,7 +24,7 @@ import Mathlib.Probability.Independence.InfinitePi
 
 This module formalizes the interleaved random construction on the torus
 $\mathbb{T} = \mathrm{UnitAddCircle}$ and the almost-sure grid discrepancy estimate from
-Section 2 (Lemma 2.2, `\label{discrepancy}`) of Tang and Zhou (`arXiv:2607.10773v1`), proved
+Section 2 (Lemma 2.2, `\label{discrepancy}`) of Tang and Zhou (`arXiv:2607.10773v2`), proved
 under standard Lean axioms:
 
 - **Interleaved construction**: defines `interleavedSeq γ y` by $x_{2k-1} = y_k$ and

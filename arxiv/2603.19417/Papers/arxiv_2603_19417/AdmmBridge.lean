@@ -37,19 +37,21 @@ Kaizhao Sun, Baihao Wu, Kun Yuan, and Wotao Yin, *Automating Reformulation for P
   `Papers.«arxiv-2603.19417».bipartitePiLpTwoBlock`,
   `Papers.«arxiv-2603.19417».bipartitePiLpTwoBlock_isFeasible_iff`,
   `Papers.«arxiv-2603.19417».bipartiteLeftCLM_adjoint_ofLp`,
-  `Papers.«arxiv-2603.19417».bipartiteRightCLM_adjoint_ofLp`: `PiLp 2` continuous linear
-  coupling operators, exact feasibility correspondence with `bipartiteToTwoBlockProblem`, and
-  nodal adjoint formulas.
+  `Papers.«arxiv-2603.19417».bipartiteRightCLM_adjoint_ofLp`,
+  `Papers.«arxiv-2603.19417».isOptimal_of_isAdmmSaddlePoint_bipartiteGraphProblem`: `PiLp 2`
+  continuous linear coupling operators, exact feasibility correspondence with
+  `bipartiteToTwoBlockProblem`, nodal adjoint formulas, and general extended-real ADMM saddle-point
+  optimality for `GraphProblem`.
 
 ## Source correspondence
 
-- `main.tex` `\label{eq: two_block_problem}`, `\label{eq: admm}` (lines 245--267):
+- `main.tex` Eqs. (2) and (4) (lines 245--267):
   `admmAugLagrangian_twoBlockProblem_eq`, `isADMMStep_iff_admm`,
   `isMinOn_univ_iff_isAdmmXMin`, `isOptimal_of_isAdmmSaddlePoint_twoBlock`.
-- `main.tex` `\label{eq: bipartite_formulation}` (lines 598--621):
+- `main.tex` Eq. (12) (lines 598--621):
   `bipartiteLeftCLM`, `bipartiteRightCLM`, `bipartitePiLpTwoBlock`,
   `bipartitePiLpTwoBlock_isFeasible_iff`, `bipartiteLeftCLM_adjoint_ofLp`,
-  `bipartiteRightCLM_adjoint_ofLp`.
+  `bipartiteRightCLM_adjoint_ofLp`, `isOptimal_of_isAdmmSaddlePoint_bipartiteGraphProblem`.
 -/
 
 public section
@@ -503,7 +505,6 @@ theorem bipartitePiLpTwoBlock_b_ofLp (hLR : H.IsFullBipartition L R)
     (bipartitePiLpTwoBlock hLR f Q b domX).b.ofLp e = b e := by
   rfl
 
-@[simp]
 theorem mem_bipartitePiLpTwoBlock_X_iff (hLR : H.IsFullBipartition L R)
     (f : ∀ w, X w → ℝ) (Q : ∀ (e : H.edgeSet) (w : W), X w →L[ℝ] Ye e)
     (b : ∀ e : H.edgeSet, Ye e) (domX : ∀ w, Set (X w))
@@ -511,7 +512,6 @@ theorem mem_bipartitePiLpTwoBlock_X_iff (hLR : H.IsFullBipartition L R)
     x ∈ (bipartitePiLpTwoBlock hLR f Q b domX).X ↔ ∀ i : L, x.ofLp i ∈ domX i.1 := by
   rfl
 
-@[simp]
 theorem mem_bipartitePiLpTwoBlock_Z_iff (hLR : H.IsFullBipartition L R)
     (f : ∀ w, X w → ℝ) (Q : ∀ (e : H.edgeSet) (w : W), X w →L[ℝ] Ye e)
     (b : ∀ e : H.edgeSet, Ye e) (domX : ∀ w, Set (X w))
@@ -544,7 +544,107 @@ theorem bipartitePiLpTwoBlock_isFeasible_iff (hLR : H.IsFullBipartition L R)
     funext e
     simp [gp]
   rw [hLHS, hRHS]
-  exact and_congr Iff.rfl (by simp)
+  exact and_congr Iff.rfl (by
+    simp only [mem_bipartitePiLpTwoBlock_X_iff, mem_bipartitePiLpTwoBlock_Z_iff,
+      mem_bipartiteToTwoBlockProblem_X_iff, mem_bipartiteToTwoBlockProblem_Z_iff])
+
+private lemma admmBridge_sum_ne_bot {α : Type*} (s : Finset α) (φ : α → EReal)
+    (hφ : ∀ a ∈ s, φ a ≠ ⊥) : (∑ a ∈ s, φ a) ≠ ⊥ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a t ha ih =>
+    rw [Finset.sum_insert ha]
+    exact EReal.add_ne_bot_iff.mpr ⟨hφ a (Finset.mem_insert_self a t),
+      ih (fun b hb ↦ hφ b (Finset.mem_insert_of_mem hb))⟩
+
+private lemma admmBridge_sum_ne_top {α : Type*} (s : Finset α) (φ : α → EReal)
+    (hφ : ∀ a ∈ s, φ a ≠ ⊤) : (∑ a ∈ s, φ a) ≠ ⊤ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a t ha ih =>
+    rw [Finset.sum_insert ha]
+    exact EReal.add_ne_top (hφ a (Finset.mem_insert_self a t))
+      (ih (fun b hb ↦ hφ b (Finset.mem_insert_of_mem hb)))
+
+/-- Direct `ADMM.IsAdmmSaddlePoint` optimality bridge for any bipartite `GraphProblem` with
+arbitrary extended-real nodal nonsmooth terms `g : ∀ w, X w → EReal` (without specializing `g` to
+`VariationalAnalysis.charIndicator`), matching Eq. (12). -/
+theorem isOptimal_of_isAdmmSaddlePoint_bipartiteGraphProblem [Fintype W]
+    (hLR : H.IsFullBipartition L R) (f : ∀ w, X w → ℝ) (g : ∀ w, X w → EReal)
+    (Q : ∀ (e : H.edgeSet) (w : W), X w →L[ℝ] Ye e) (b : ∀ e : H.edgeSet, Ye e)
+    (hg_bot : ∀ w v, g w v ≠ ⊥)
+    {x₀ : PiLp 2 (fun i : L ↦ X i.1)} {z₀ : PiLp 2 (fun j : R ↦ X j.1)}
+    (hx₀ : ∀ i : L, g i.1 (x₀.ofLp i) ≠ ⊤) (hz₀ : ∀ j : R, g j.1 (z₀.ofLp j) ≠ ⊤)
+    {xStar : PiLp 2 (fun i : L ↦ X i.1)} {zStar : PiLp 2 (fun j : R ↦ X j.1)}
+    {lamStar : PiLp 2 Ye}
+    (hsad :
+      let gp : GraphProblem W H X Ye := ⟨f, g, fun e w ↦ (Q e w).toLinearMap, b⟩
+      ADMM.IsAdmmSaddlePoint
+        (fun x ↦ bipartiteLeftErealObj gp x.ofLp)
+        (fun z ↦ bipartiteRightErealObj gp z.ofLp)
+        (bipartiteLeftCLM hLR Q) (bipartiteRightCLM hLR Q)
+        (WithLp.toLp 2 b) xStar zStar lamStar) :
+    let gp : GraphProblem W H X Ye := ⟨f, g, fun e w ↦ (Q e w).toLinearMap, b⟩
+    gp.IsOptimal (bipartiteCombine hLR xStar.ofLp zStar.ofLp) ∧ ∀ ρ, 0 ≤ ρ →
+      (∀ lam, ADMM.admmAugLagrangian
+          (fun x ↦ bipartiteLeftErealObj gp x.ofLp)
+          (fun z ↦ bipartiteRightErealObj gp z.ofLp)
+          (bipartiteLeftCLM hLR Q) (bipartiteRightCLM hLR Q) (WithLp.toLp 2 b) ρ
+          xStar zStar lam ≤
+        ADMM.admmAugLagrangian
+          (fun x ↦ bipartiteLeftErealObj gp x.ofLp)
+          (fun z ↦ bipartiteRightErealObj gp z.ofLp)
+          (bipartiteLeftCLM hLR Q) (bipartiteRightCLM hLR Q) (WithLp.toLp 2 b) ρ
+          xStar zStar lamStar) ∧
+      (∀ x z, ADMM.admmAugLagrangian
+          (fun x ↦ bipartiteLeftErealObj gp x.ofLp)
+          (fun z ↦ bipartiteRightErealObj gp z.ofLp)
+          (bipartiteLeftCLM hLR Q) (bipartiteRightCLM hLR Q) (WithLp.toLp 2 b) ρ
+          xStar zStar lamStar ≤
+        ADMM.admmAugLagrangian
+          (fun x ↦ bipartiteLeftErealObj gp x.ofLp)
+          (fun z ↦ bipartiteRightErealObj gp z.ofLp)
+          (bipartiteLeftCLM hLR Q) (bipartiteRightCLM hLR Q) (WithLp.toLp 2 b) ρ x z lamStar) := by
+  classical
+  intro gp
+  have hL_bot : ∀ x : PiLp 2 (fun i : L ↦ X i.1), bipartiteLeftErealObj gp x.ofLp ≠ ⊥ := by
+    intro x; rw [bipartiteLeftErealObj_def]
+    exact admmBridge_sum_ne_bot Finset.univ _ fun (i : L) _ ↦
+      EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hg_bot i.1 (x.ofLp i)⟩
+  have hR_bot : ∀ z : PiLp 2 (fun j : R ↦ X j.1), bipartiteRightErealObj gp z.ofLp ≠ ⊥ := by
+    intro z; rw [bipartiteRightErealObj_def]
+    exact admmBridge_sum_ne_bot Finset.univ _ fun (j : R) _ ↦
+      EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hg_bot j.1 (z.ofLp j)⟩
+  have hdom : ∃ (x : PiLp 2 (fun i : L ↦ X i.1)) (z : PiLp 2 (fun j : R ↦ X j.1)),
+      bipartiteLeftErealObj gp x.ofLp ≠ ⊤ ∧ bipartiteRightErealObj gp z.ofLp ≠ ⊤ :=
+    ⟨x₀, z₀,
+      by rw [bipartiteLeftErealObj_def]
+         exact admmBridge_sum_ne_top Finset.univ _
+           (fun (i : L) _ ↦ EReal.add_ne_top (EReal.coe_ne_top _) (hx₀ i)),
+      by rw [bipartiteRightErealObj_def]
+         exact admmBridge_sum_ne_top Finset.univ _
+           (fun (j : R) _ ↦ EReal.add_ne_top (EReal.coe_ne_top _) (hz₀ j))⟩
+  have hpf := hsad.primal_feasible hL_bot hR_bot hdom
+  let p := bipartiteToTwoBlockProblem hLR gp (fun _ ↦ Set.univ)
+  have hcon_eq : ∀ (x : ∀ i : L, X i.1) (z : ∀ j : R, X j.1),
+      (bipartiteLeftCLM hLR Q) (WithLp.toLp 2 x) +
+          (bipartiteRightCLM hLR Q) (WithLp.toLp 2 z) = WithLp.toLp 2 b ↔
+        p.A x + p.B z = p.b := by
+    intro x z
+    have hA : (bipartiteLeftCLM hLR Q) (WithLp.toLp 2 x) = p.A x := by
+      apply WithLp.ofLp_injective 2; funext e; simp [p, gp]
+    have hB : (bipartiteRightCLM hLR Q) (WithLp.toLp 2 z) = p.B z := by
+      apply WithLp.ofLp_injective 2; funext e; simp [p, gp]
+    have hb : WithLp.toLp 2 b = p.b := by
+      apply WithLp.ofLp_injective 2; funext e; simp [p, gp]
+    rw [hA, hB, hb]
+  refine ⟨(bipartiteEreal_isOptimal_iff hLR gp xStar.ofLp zStar.ofLp).mp ⟨?_, fun x' z' hcon' ↦ ?_⟩,
+    fun ρ hρ ↦ hsad.augLagrangian_saddle hL_bot hR_bot hdom hρ⟩
+  · exact (hcon_eq xStar.ofLp zStar.ofLp).mp hpf.2.2.2.2
+  · have hcon'' := (hcon_eq x' z').mpr hcon'
+    exact hsad.primal_optimal hL_bot hR_bot hdom hcon''
 
 end PiLpProblem
 

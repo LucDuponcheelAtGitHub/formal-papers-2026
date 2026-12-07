@@ -1,24 +1,26 @@
-# Formalization of *A counterexample to the Etzion--Silberstein conjecture* (`arXiv:2608.08478v1`)
+# Formalization of *A counterexample to the Etzion--Silberstein conjecture* (`arXiv:2608.08478v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 See `## Formalization Notes` (`None.`).
 
-- **Paper**: Jitendra Prajapati, *A counterexample to the Etzion--Silberstein conjecture*, `arXiv:2608.08478v1` (2026).
+- **Paper**: Jitendra Prajapati, *A counterexample to the Etzion--Silberstein conjecture*, `arXiv:2608.08478v2` (2026).
 
 ## Source & Attribution
 
 - **Title**: *A counterexample to the Etzion-Silberstein conjecture*
 - **Author(s)**: Jitendra Prajapati
 - **Copyright**: Copyright © 2026 Jitendra Prajapati (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.08478 (`arXiv:2608.08478v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2608.08478 (`arXiv:2608.08478v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This formalization establishes every compiled definition, lemma, proposition, theorem, corollary, and remark in Jitendra Prajapati's *A counterexample to the Etzion--Silberstein conjecture* (`arXiv:2608.08478v1`), culminating in a direct refutation of the canonical conjecture statement `RankMetric.EtzionSilbersteinConjecture` (`Papers.arxiv_2608_08478.not_etzionSilbersteinConjecture`).
+This formalization establishes every compiled definition, lemma, proposition, theorem, corollary, and remark in Jitendra Prajapati's *A counterexample to the Etzion--Silberstein conjecture* (`arXiv:2608.08478v2`), culminating in a direct refutation of the canonical conjecture statement `RankMetric.EtzionSilbersteinConjecture` (`Papers.arxiv_2608_08478.not_etzionSilbersteinConjecture`).
 
 All declarations live strictly in `namespace Papers.arxiv_2608_08478` and are proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorems, zero `sorry`, and zero external SAT-oracle trust assumptions:
 - The classification of binary `[4 × 4, 4, 4]` spread codes into three left--right equivalence classes (cited in Section 4 from de la Cruz--Kiermaier--Wassermann--Willems 2016, Example 1(b)) is proved unconditionally from first principles in Lean (`SpreadData.lean`, `SpreadClassification.lean`).
@@ -53,7 +55,7 @@ All declarations live strictly in `namespace Papers.arxiv_2608_08478` and are pr
 | `Papers/arxiv_2608_08478/KernelFilterField.lean` | Proof of `not_hasKernelLift_mrdField` |
 | `Papers/arxiv_2608_08478/Main.lean` | Theorem 1, Corollary 6 (`not_etzionSilbersteinConjecture`), Remark 7, Corollary 10, Corollary 11 |
 
-## Theorem Correspondence (`main.tex`, `arXiv:2608.08478v1`)
+## Theorem Correspondence (`main.tex`, `arXiv:2608.08478v2`)
 
 | Paper Item | Source Location | Lean Declaration (`Papers.arxiv_2608_08478.*`) |
 |---|---|---|

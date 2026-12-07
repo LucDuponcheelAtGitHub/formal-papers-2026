@@ -16,7 +16,6 @@ public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Basic.Real.Basic
 public import Papers.arxiv_2609_30515.Defs
 public import Papers.arxiv_2609_30515.SmallMRegime
-public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -29,20 +28,21 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Papers.arxiv_2609_30515.ExponentialKernel
+import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 
 /-!
-# Small-`m` Composite Profile, Peak Lag Branches, and Case-1 Errata (`arXiv:2609.30515v1`)
+# Small-`m` Composite Profile, Peak Lag Branches, and Appendix B Repairs (`arXiv:2609.30515v1`)
 
 Formalizes the remaining small-`m` (`ε² ≪ m ≪ ε`) results from Appendix B of Gomez and Plotkin:
-1. the matched composite asymptotic profile `smallMRComp` (`eq:m-small-asy-r-comp`) and outer
-   exponential component `smallMOuterR`, together with its exact derivative and peak condition
+1. the matched composite asymptotic profile `smallMRComp` (Eq. (35)) and outer exponential
+   component `smallMOuterR`, together with its exact derivative and peak condition
    (`arxiv-submission-01.tex:753–799`);
-2. existence and uniqueness of the approximate peak root `eq:m-small-peak-eq` (`L802`), the two
+2. existence and uniqueness of the approximate peak root Eq. (36) (`L802`), the two
    distinguished scaling branches (`log` for `ε^{3/2} √|log ε| ≪ m ≪ ε` and `Real.lambertW`
    for `ε² ≪ m ≪ ε^{3/2} √|log ε|`, noting the `ε² √|log ε|` misprint at `L816, 819`),
    negativity, strict `m`-monotonicity (`L458–459`), and `O(√(ε |log ε|))` scaling (`L823`);
-3. Case-1 errata proofs, counterexamples, and repairs at `arxiv-submission-01.tex:770, 788`
-   (see `KernelErrata.lean` for the Case-1 kernel-assumption counterexamples at
+3. Appendix B discrepancy proofs, counterexamples, and repairs at `arxiv-submission-01.tex:770`,
+   `788`, `816`, and `819` (see `KernelErrata.lean` for the kernel-assumption counterexamples at
    `L150, 282, 299, 305, 775, 780`).
 
 ## Main declarations
@@ -60,22 +60,22 @@ Formalizes the remaining small-`m` (`ε² ≪ m ≪ ε`) results from Appendix B
   `tendsto_smallMPeakSepLambertW_div`, `tendsto_smallMPeakSepLambertW_div_sqrt_eps_log`,
   `isBigO_smallMPeakSepLambertW_sqrt_eps_log`, `isBigO_smallMPeakSepLambertW_leading`,
   `isBigO_smallMPeakSepLog_sqrt_eps_log`, `tendsto_smallMPeakSepLog_div_sqrt_eps_log`,
-  `isBigO_smallMPeakSepLog_leading`:
-  Lambert-W and logarithmic branch peak-separation asymptotics (`O(√(ε |log ε|))`).
+  `isBigO_smallMPeakSepLog_leading`, `lambertW_crossover_threshold_verified`:
+  Lambert-W and logarithmic branch peak-separation asymptotics (`O(√(ε |log ε|))`) and crossover.
 * `Papers.arxiv_2609_30515.erratum_L770_exact_expansion`, `erratum_L770_counterexample`,
   `erratum_L770_downstream_sound`, `erratum_L788_outer_integral_eq`,
   `erratum_L788_downstream_consistency`, `erratum_L788_expKernel_counterexample`,
   `erratum_L788_asymptotic_divergence`, `erratum_L788_composite_integral_tendsto`:
-  Appendix B Case-1 errata verifications and repairs at `L770` and `L788`.
+  Appendix B discrepancy verifications and repairs at `L770` and `L788`.
 
 ## Source correspondence
 
-Corresponds to `arxiv-submission-01.tex` (§2.4 and Appendix B, `eq:m-small-asy-r-comp`,
-`eq:m-small-peak-eq`, `eq:m-small-peak-sep`, lines 458–459 and 751–824, `arXiv:2609.30515v1`).
+Corresponds to `arxiv-submission-01.tex` (§2.4 and Appendix B, Eqs. (35)–(37), lines 458–459
+and 751–824, `arXiv:2609.30515v1`).
 
 ## Formalization Notes
 
-Verifies and repairs Case-1 display errors in Appendix B (`arXiv:2609.30515v1`):
+Verifies and repairs local display discrepancies in Appendix B (`arXiv:2609.30515v1`):
 * `arxiv-submission-01.tex:770`: printed `-m / (R₀ c_asy)` and `+I_asy σ_asy² / (4 R₀)` instead
   of `+m / (R₀ c_asy)` and `+R₀ I_asy σ_asy² / 4`.
 * `arxiv-submission-01.tex:788`: omitted factor `I_asy` in the leading-order RHS.
@@ -114,7 +114,7 @@ theorem smallMOuterR_apply (K : ℝ → ℝ) (R₀ m w c_asy I_asy u : ℝ) :
   rfl
 
 /-- Matched composite asymptotic recovered distribution `r_comp(u)` in the `ε² ≪ m ≪ ε`
-regime (`eq:m-small-asy-r-comp`). -/
+regime (Eq. (35)). -/
 noncomputable def smallMRComp (K : ℝ → ℝ) (R₀ m w c_asy I_asy σ_asy u : ℝ) : ℝ :=
   (1 - m - w) / c_asy * I_asy *
     (Real.exp (m / c_asy * u - R₀ * I_asy / c_asy * ∫ z in (0 : ℝ)..(-u), K z) +
@@ -205,52 +205,23 @@ theorem smallMRComp_deriv_eq_zero_iff {K : ℝ → ℝ} (hK_cont : Continuous K)
       Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) *
         Real.exp (m / c_asy * u - R₀ * I_asy / c_asy * ∫ z in (0 : ℝ)..(-u), K z) := by
     rw [← Real.exp_add]; congr 1; ring
-  have hcancel : Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) * Real.exp (-u ^ 2 / (2 * σ_asy ^ 2)) = 1 := by
-    rw [← Real.exp_add, show u ^ 2 / (2 * σ_asy ^ 2) + -u ^ 2 / (2 * σ_asy ^ 2) = 0 by ring,
-      Real.exp_zero]
-  rw [mul_eq_zero, or_iff_right hpre, hprod_eq]
-  constructor
-  · intro h
-    have hmul := congrArg (fun t ↦ Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) * t) h
-    simp only [mul_zero] at hmul
-    calc (m / c_asy + R₀ * I_asy / c_asy * K (-u)) *
-            (Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) *
-              Real.exp (m / c_asy * u - R₀ * I_asy / c_asy * ∫ z in (0 : ℝ)..(-u), K z)) -
-          1 / (σ_asy * Real.sqrt (2 * Real.pi))
-        = Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) *
-            ((m / c_asy + R₀ * I_asy / c_asy * K (-u)) *
-                Real.exp (m / c_asy * u - R₀ * I_asy / c_asy * ∫ z in (0 : ℝ)..(-u), K z) -
-              1 / (σ_asy * Real.sqrt (2 * Real.pi)) * Real.exp (-u ^ 2 / (2 * σ_asy ^ 2))) := by
-          calc _ = (m / c_asy + R₀ * I_asy / c_asy * K (-u)) *
-                  (Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) *
-                    Real.exp (m / c_asy * u - R₀ * I_asy / c_asy * ∫ z in (0 : ℝ)..(-u), K z)) -
-                1 / (σ_asy * Real.sqrt (2 * Real.pi)) *
-                  (Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) * Real.exp (-u ^ 2 / (2 * σ_asy ^ 2))) := by
-                rw [hcancel, mul_one]
-            _ = _ := by ring
-      _ = 0 := hmul
-  · intro h
-    have hmul := congrArg (fun t ↦ Real.exp (-u ^ 2 / (2 * σ_asy ^ 2)) * t) h
-    simp only [mul_zero] at hmul
-    calc (m / c_asy + R₀ * I_asy / c_asy * K (-u)) *
+  have hE_ne : Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) ≠ 0 := (Real.exp_pos _).ne'
+  have hid :
+      (m / c_asy + R₀ * I_asy / c_asy * K (-u)) *
+          (Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) *
+            Real.exp (m / c_asy * u - R₀ * I_asy / c_asy * ∫ z in (0 : ℝ)..(-u), K z)) -
+        1 / (σ_asy * Real.sqrt (2 * Real.pi)) =
+      Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) *
+        ((m / c_asy + R₀ * I_asy / c_asy * K (-u)) *
             Real.exp (m / c_asy * u - R₀ * I_asy / c_asy * ∫ z in (0 : ℝ)..(-u), K z) -
-          1 / (σ_asy * Real.sqrt (2 * Real.pi)) * Real.exp (-u ^ 2 / (2 * σ_asy ^ 2))
-        = Real.exp (-u ^ 2 / (2 * σ_asy ^ 2)) *
-            ((m / c_asy + R₀ * I_asy / c_asy * K (-u)) *
-                (Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) *
-                  Real.exp (m / c_asy * u - R₀ * I_asy / c_asy * ∫ z in (0 : ℝ)..(-u), K z)) -
-              1 / (σ_asy * Real.sqrt (2 * Real.pi))) := by
-          calc _ = (m / c_asy + R₀ * I_asy / c_asy * K (-u)) *
-                  ((Real.exp (u ^ 2 / (2 * σ_asy ^ 2)) * Real.exp (-u ^ 2 / (2 * σ_asy ^ 2))) *
-                    Real.exp (m / c_asy * u - R₀ * I_asy / c_asy * ∫ z in (0 : ℝ)..(-u), K z)) -
-                1 / (σ_asy * Real.sqrt (2 * Real.pi)) * Real.exp (-u ^ 2 / (2 * σ_asy ^ 2)) := by
-                rw [hcancel, one_mul]
-            _ = _ := by ring
-      _ = 0 := hmul
+          1 / (σ_asy * Real.sqrt (2 * Real.pi)) * Real.exp (-u ^ 2 / (2 * σ_asy ^ 2))) := by
+    rw [show -u ^ 2 / (2 * σ_asy ^ 2) = -(u ^ 2 / (2 * σ_asy ^ 2)) by ring, Real.exp_neg]
+    field_simp [hE_ne]
+  rw [mul_eq_zero, or_iff_right hpre, hprod_eq, hid, mul_eq_zero, or_iff_right hE_ne]
 
 /-! ### Approximate Peak Equation and Logarithmic / Lambert-W Branches -/
 
-/-- Approximate peak equation residual (`eq:m-small-peak-eq`) in rescaled coordinate
+/-- Approximate peak equation residual (Eq. (36)) in rescaled coordinate
 `u = -σ_asy √2 z`. -/
 noncomputable def smallMPeakResidual (R₀ m c_asy I_asy σ_asy z : ℝ) : ℝ :=
   (m / c_asy + Real.sqrt 2 * R₀ * I_asy * σ_asy / c_asy * z) * Real.exp (z ^ 2) -
@@ -269,7 +240,7 @@ theorem smallMPeakResidual_apply (R₀ m c_asy I_asy σ_asy z : ℝ) :
       (m / c_asy + Real.sqrt 2 * R₀ * I_asy * σ_asy / c_asy * z) * Real.exp (z ^ 2) -
         1 / (σ_asy * Real.sqrt (2 * Real.pi)) := by rfl
 
-/-- Existence and uniqueness of a positive root `z > 0` to `eq:m-small-peak-eq` when
+/-- Existence and uniqueness of a positive root `z > 0` to Eq. (36) when
 `m / c_asy < 1 / (σ_asy * √(2π))`. -/
 theorem existsUnique_smallMPeak_root {R₀ m c_asy I_asy σ_asy : ℝ}
     (hR₀ : 0 < R₀) (hm : 0 < m) (hc : 0 < c_asy) (hI : 0 < I_asy) (hσ : 0 < σ_asy)
@@ -334,7 +305,7 @@ theorem smallMPeakLog_apply (m c_asy σ_asy : ℝ) :
       Real.sqrt (Real.log (c_asy / (m * σ_asy * Real.sqrt (2 * Real.pi)))) := by rfl
 
 /-- Peak separation `u_bar` in the logarithmic branch `ε^{3/2} √|log ε| ≪ m ≪ ε`
-(`eq:m-small-peak-sep`, second case). -/
+(Eq. (37), second case). -/
 noncomputable def smallMPeakSepLog (m c_asy σ_asy : ℝ) : ℝ :=
   -σ_asy * Real.sqrt (2 * Real.log (c_asy / (m * σ_asy * Real.sqrt (2 * Real.pi))))
 
@@ -356,7 +327,7 @@ theorem smallMPeakSepLog_eq (m c_asy σ_asy : ℝ) :
     -σ_asy * Real.sqrt 2 * smallMPeakLog m c_asy σ_asy = smallMPeakSepLog m c_asy σ_asy := by
   rw [smallMPeakLog_apply, smallMPeakSepLog_apply, mul_assoc, ← Real.sqrt_mul zero_le_two]
 
-/-- Characterization of the logarithmic branch of `(eq:m-small-peak-eq)` (`L806`). -/
+/-- Characterization of the logarithmic branch of Eq. (36) (`L806`). -/
 theorem smallMPeak_log_eq_iff {m c_asy σ_asy z : ℝ} (hm : 0 < m) (hc : 0 < c_asy)
     (hσ : 0 < σ_asy) (hle : m * σ_asy * Real.sqrt (2 * Real.pi) ≤ c_asy) (hz : 0 ≤ z) :
     (m / c_asy) * Real.exp (z ^ 2) = 1 / (σ_asy * Real.sqrt (2 * Real.pi)) ↔
@@ -399,7 +370,8 @@ theorem smallMPeakLambertWArg_apply (R₀ c_asy I_asy σ_asy : ℝ) :
     smallMPeakLambertWArg R₀ c_asy I_asy σ_asy =
       c_asy ^ 2 / (2 * Real.pi * R₀ ^ 2 * I_asy ^ 2 * σ_asy ^ 4) := by rfl
 
-/-- Rescaled Lambert-W peak position `z` in the regime `ε² ≪ m ≪ ε² √|log ε|` (`L814`). -/
+/-- Rescaled Lambert-W peak position `z` in the regime `ε² ≪ m ≪ ε^{3/2} √|log ε|`
+(`L814`; correcting the printed `ε² √|log ε|` bound at `L816`). -/
 noncomputable def smallMPeakLambertW (R₀ c_asy I_asy σ_asy : ℝ) : ℝ :=
   Real.sqrt (1 / 2 * Real.lambertW (smallMPeakLambertWArg R₀ c_asy I_asy σ_asy))
 
@@ -414,8 +386,8 @@ theorem smallMPeakLambertW_apply (R₀ c_asy I_asy σ_asy : ℝ) :
     smallMPeakLambertW R₀ c_asy I_asy σ_asy =
       Real.sqrt (1 / 2 * Real.lambertW (smallMPeakLambertWArg R₀ c_asy I_asy σ_asy)) := by rfl
 
-/-- Peak separation `u_bar` in the Lambert-W branch `ε² ≪ m ≪ ε² √|log ε|`
-(`eq:m-small-peak-sep`, first case). -/
+/-- Peak separation `u_bar` in the Lambert-W branch `ε² ≪ m ≪ ε^{3/2} √|log ε|`
+(Eq. (37), first case; correcting the printed `ε² √|log ε|` bound at `L819`). -/
 noncomputable def smallMPeakSepLambertW (R₀ c_asy I_asy σ_asy : ℝ) : ℝ :=
   -σ_asy * Real.sqrt (Real.lambertW (smallMPeakLambertWArg R₀ c_asy I_asy σ_asy))
 
@@ -437,7 +409,7 @@ theorem smallMPeakSepLambertW_eq (R₀ c_asy I_asy σ_asy : ℝ) :
   rw [smallMPeakLambertW_apply, smallMPeakSepLambertW_apply, mul_assoc, ← Real.sqrt_mul zero_le_two]
   congr 2; ring
 
-/-- Exact Lambert-W solution of the second branch of `(eq:m-small-peak-eq)` (`L808–814`). -/
+/-- Exact Lambert-W solution of the second branch of Eq. (36) (`L808–814`). -/
 theorem smallMPeak_lambertW_eq_iff {R₀ c_asy I_asy σ_asy z : ℝ}
     (hR₀ : 0 < R₀) (hc : 0 < c_asy) (hI : 0 < I_asy) (hσ : 0 < σ_asy) (hz : 0 ≤ z) :
     (Real.sqrt 2 * R₀ * I_asy * σ_asy / c_asy * z) * Real.exp (z ^ 2) =
@@ -544,7 +516,7 @@ theorem tendsto_smallMPeakLambertW_div_sqrt_two_log_inv {C : ℝ → ℝ} {C₀ 
   rw [← Real.sqrt_div hW_nn]
   congr 1; ring
 
-/-- Peak separation asymptotic in the Lambert-W branch (`eq:m-small-peak-sep`, `L819`):
+/-- Peak separation asymptotic in the Lambert-W branch (Eq. (37), `L819`):
 when `σ(ε) → 0⁺` and `c(ε) / I(ε) → L > 0`, `smallMPeakSepLambertW` is asymptotic to
 `-σ(ε) * √(4 log(1 / σ(ε)))`. -/
 theorem tendsto_smallMPeakSepLambertW_div {R₀ L : ℝ} (hR₀ : 0 < R₀) (hL : 0 < L)
@@ -695,7 +667,7 @@ theorem strictMonoOn_smallMPeakSepLog_m {c_asy σ_asy : ℝ} (hc : 0 < c_asy) (h
   exact mul_lt_mul_of_neg_left (strictAntiOn_smallMPeakLog_m hc hσ hm₁ hm₂ hm)
     (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hσ) (Real.sqrt_pos.mpr zero_lt_two))
 
-/-- Monotonicity of the exact approximate peak root `z(m)` (`eq:m-small-peak-eq`): larger `m`
+/-- Monotonicity of the exact approximate peak root `z(m)` (Eq. (36)): larger `m`
 yields strictly smaller `z` and strictly smaller lag `σ_asy √2 z` (`L458–459`). -/
 theorem smallMPeak_root_lt_of_lt_m {R₀ m₁ m₂ c_asy I_asy σ_asy z₁ z₂ : ℝ}
     (hR₀ : 0 < R₀) (hc : 0 < c_asy) (hI : 0 < I_asy) (hσ : 0 < σ_asy)
@@ -816,7 +788,7 @@ theorem isBigO_smallMPeakSepLambertW_sqrt_eps_log {R₀ L S₀ : ℝ}
     Real.sqrt_ne_zero'.mpr (mul_pos hε (abs_pos.mpr (Real.log_neg hε hε1).ne))
   exact (hne hzero).elim
 
-/-- Concrete `(2.19)` `O(√(ε |log ε|))` peak separation scaling in the Lambert-W branch using
+/-- Concrete Eq. (27a) `O(√(ε |log ε|))` peak separation scaling in the Lambert-W branch using
 `smallMC`, `smallMI`, and `√(smallMSigmaSq)` (`L823`). -/
 theorem isBigO_smallMPeakSepLambertW_leading {K K' : ℝ → ℝ} (hK : IsNormalizedKernel K)
     (hK' : ∀ z > 0, HasDerivAt K (K' z) z) {R₀ w ζ_star : ℝ}
@@ -1003,7 +975,7 @@ theorem tendsto_smallMPeakSepLog_div_sqrt_eps_log {S₀ C₀ p : ℝ}
   rw [smallMPeakSepLog_apply, Real.sqrt_mul hε.le]
   field_simp [hrt_abs, hrt_eps]
 
-/-- Concrete `(2.19)` `O(√(ε |log ε|))` peak separation scaling in the logarithmic branch using
+/-- Concrete Eq. (27a) `O(√(ε |log ε|))` peak separation scaling in the logarithmic branch using
 `smallMC`, `√(smallMSigmaSq)`, and `m ε = c_m * ε ^ p` for `1 / 2 < p` (`L820, L823`). -/
 theorem isBigO_smallMPeakSepLog_leading {K K' : ℝ → ℝ} (hK : IsNormalizedKernel K)
     (hK' : ∀ z > 0, HasDerivAt K (K' z) z) {R₀ w ζ_star c_m p : ℝ}
@@ -1058,9 +1030,9 @@ theorem isBigO_smallMPeakSepLog_leading {K K' : ℝ → ℝ} (hK : IsNormalizedK
       _ ≤ C₀ * ε := mul_le_mul_of_nonneg_right hleε.le hε.le
       _ = 2 * ε * Real.sqrt (R₀ - 1) := by dsimp [C₀]; ring
 
-/-! ### Case-1 Errata Verification, Counterexamples, and Repairs (`L770` and `L788`) -/
+/-! ### Appendix B Discrepancies, Counterexamples, and Repairs (`L770`, `L788`, `L816`) -/
 
-/-- Exact outer composite residual on the LHS of `eq:nonlin_sys_0_1` (`L762–766`). -/
+/-- Exact outer composite residual on the LHS of Eq. (20a) (`L762–766`). -/
 noncomputable def smallMCompositeOuterResidual (K : ℝ → ℝ) (R₀ m w c_asy I_asy σ_asy : ℝ) :
     ℝ :=
   (1 - m - w) / c_asy * I_asy *
@@ -1068,12 +1040,46 @@ noncomputable def smallMCompositeOuterResidual (K : ℝ → ℝ) (R₀ m w c_asy
         σ_asy ^ 2 / 4) +
     (m + w * I_asy) / (m + R₀ * I_asy) - 1 / R₀
 
+/-- Unfolding formula for `smallMCompositeOuterResidual`. -/
+theorem smallMCompositeOuterResidual_def :
+    smallMCompositeOuterResidual = fun K R₀ m w c_asy I_asy σ_asy ↦
+      (1 - m - w) / c_asy * I_asy *
+          (c_asy / (R₀ * I_asy) - m / (R₀ * I_asy) * smallMFuncK K (R₀ * I_asy / c_asy) -
+            σ_asy ^ 2 / 4) +
+        (m + w * I_asy) / (m + R₀ * I_asy) - 1 / R₀ := by rfl
+
+/-- Pointwise evaluation formula for `smallMCompositeOuterResidual`. -/
+@[simp]
+theorem smallMCompositeOuterResidual_apply (K : ℝ → ℝ) (R₀ m w c_asy I_asy σ_asy : ℝ) :
+    smallMCompositeOuterResidual K R₀ m w c_asy I_asy σ_asy =
+      (1 - m - w) / c_asy * I_asy *
+          (c_asy / (R₀ * I_asy) - m / (R₀ * I_asy) * smallMFuncK K (R₀ * I_asy / c_asy) -
+            σ_asy ^ 2 / 4) +
+        (m + w * I_asy) / (m + R₀ * I_asy) - 1 / R₀ := by rfl
+
 /-- Literally printed truncated expression at `arxiv-submission-01.tex:770`. -/
 noncomputable def printedL770Expr (K : ℝ → ℝ) (R₀ m w c_asy I_asy σ_asy : ℝ) : ℝ :=
   -(m / (R₀ * c_asy)) *
       (c_asy / (R₀ * I_asy) * (R₀ - w) - (1 - w) * smallMFuncK K (R₀ * I_asy / c_asy) -
         c_asy + I_asy * σ_asy ^ 2 / (4 * R₀)) -
     (1 - w) * (I_asy * σ_asy ^ 2 / (4 * c_asy))
+
+/-- Unfolding formula for `printedL770Expr`. -/
+theorem printedL770Expr_def :
+    printedL770Expr = fun K R₀ m w c_asy I_asy σ_asy ↦
+      -(m / (R₀ * c_asy)) *
+          (c_asy / (R₀ * I_asy) * (R₀ - w) - (1 - w) * smallMFuncK K (R₀ * I_asy / c_asy) -
+            c_asy + I_asy * σ_asy ^ 2 / (4 * R₀)) -
+        (1 - w) * (I_asy * σ_asy ^ 2 / (4 * c_asy)) := by rfl
+
+/-- Pointwise evaluation formula for `printedL770Expr`. -/
+@[simp]
+theorem printedL770Expr_apply (K : ℝ → ℝ) (R₀ m w c_asy I_asy σ_asy : ℝ) :
+    printedL770Expr K R₀ m w c_asy I_asy σ_asy =
+      -(m / (R₀ * c_asy)) *
+          (c_asy / (R₀ * I_asy) * (R₀ - w) - (1 - w) * smallMFuncK K (R₀ * I_asy / c_asy) -
+            c_asy + I_asy * σ_asy ^ 2 / (4 * R₀)) -
+        (1 - w) * (I_asy * σ_asy ^ 2 / (4 * c_asy)) := by rfl
 
 /-- Repaired truncated expression at `arxiv-submission-01.tex:770` with prefactor `+m / (R₀ c_asy)`
 and fourth term `+R₀ I_asy σ_asy² / 4`. -/
@@ -1083,8 +1089,25 @@ noncomputable def repairedL770Expr (K : ℝ → ℝ) (R₀ m w c_asy I_asy σ_as
         c_asy + R₀ * I_asy * σ_asy ^ 2 / 4) -
     (1 - w) * (I_asy * σ_asy ^ 2 / (4 * c_asy))
 
-/-- Case-1 erratum repair (`arxiv-submission-01.tex:770`): exact algebraic expansion of the
-small-`m` composite outer residual showing the true prefactor `+m / (R₀ c_asy)` and fourth term
+/-- Unfolding formula for `repairedL770Expr`. -/
+theorem repairedL770Expr_def :
+    repairedL770Expr = fun K R₀ m w c_asy I_asy σ_asy ↦
+      (m / (R₀ * c_asy)) *
+          (c_asy / (R₀ * I_asy) * (R₀ - w) - (1 - w) * smallMFuncK K (R₀ * I_asy / c_asy) -
+            c_asy + R₀ * I_asy * σ_asy ^ 2 / 4) -
+        (1 - w) * (I_asy * σ_asy ^ 2 / (4 * c_asy)) := by rfl
+
+/-- Pointwise evaluation formula for `repairedL770Expr`. -/
+@[simp]
+theorem repairedL770Expr_apply (K : ℝ → ℝ) (R₀ m w c_asy I_asy σ_asy : ℝ) :
+    repairedL770Expr K R₀ m w c_asy I_asy σ_asy =
+      (m / (R₀ * c_asy)) *
+          (c_asy / (R₀ * I_asy) * (R₀ - w) - (1 - w) * smallMFuncK K (R₀ * I_asy / c_asy) -
+            c_asy + R₀ * I_asy * σ_asy ^ 2 / 4) -
+        (1 - w) * (I_asy * σ_asy ^ 2 / (4 * c_asy)) := by rfl
+
+/-- Local repair (`arxiv-submission-01.tex:770`): exact algebraic expansion of the small-`m`
+composite outer residual showing the true prefactor `+m / (R₀ c_asy)` and fourth term
 `+R₀ I_asy σ_asy² / 4`, plus exact `O(m²)` remainder. -/
 theorem erratum_L770_exact_expansion (K : ℝ → ℝ) {R₀ m w c_asy I_asy σ_asy : ℝ}
     (hR₀ : R₀ ≠ 0) (hc : c_asy ≠ 0) (hI : I_asy ≠ 0) (hmR : m + R₀ * I_asy ≠ 0) :
@@ -1112,7 +1135,7 @@ theorem erratum_L770_exact_expansion (K : ℝ → ℝ) {R₀ m w c_asy I_asy σ_
   field_simp [hR₀, hc, hI]
   ring
 
-/-- Downstream soundness of `eq:small-m-nonlinear-eq` (`L774`) under the repaired `L770` expansion:
+/-- Downstream soundness of Eq. (27b) (`L774`) under the repaired `L770` expansion:
 the leading `O(m / (R₀ c_asy))` coefficient `c_asy / (R₀ I_asy) * (R₀ - w) - (1 - w) * K(ζ)`
 vanishes iff `ζ * K(ζ) - (R₀ - w) / (1 - w) = 0`. -/
 theorem erratum_L770_downstream_sound (K : ℝ → ℝ) {R₀ w c_asy I_asy : ℝ}
@@ -1128,7 +1151,7 @@ theorem erratum_L770_downstream_sound (K : ℝ → ℝ) {R₀ w c_asy I_asy : �
     dsimp [ζ]; field_simp [hR₀.ne', hc.ne', hI.ne', h1w]; ring
   rw [hid, mul_eq_zero, or_iff_right (neg_ne_zero.mpr (div_ne_zero h1w hζ))]
 
-/-- Concrete Case-1 counterexample at `arxiv-submission-01.tex:770` showing `printedL770Expr`
+/-- Counterexample at `arxiv-submission-01.tex:770` showing `printedL770Expr`
 disagrees strictly with both `repairedL770Expr` and `smallMCompositeOuterResidual` for valid
 normalized kernel `expKernel` and parameters `(R₀, m, w, c_asy, I_asy, σ_asy) =
 (4, 1/1000, 0, 1/10, 1/40, 1/10)`. -/
@@ -1153,8 +1176,7 @@ theorem erratum_L770_counterexample :
         simpa using (ContinuousOn.intervalIntegrable (a := 0) (b := 1) (by fun_prop))
       rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
       simp [Real.exp_zero]; ring
-    rw [hg, Real.rpow_one, div_one, mul_sub, mul_one, ← Real.exp_add]
-    simp
+    rw [hg, Real.rpow_one, div_one, mul_sub, mul_one, ← Real.exp_add]; simp
   have hexp_lo : (2 : ℝ) < Real.exp 1 := by
     linarith [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
   have hexp_hi : Real.exp 1 < 4 := by
@@ -1163,50 +1185,62 @@ theorem erratum_L770_counterexample :
     have hhalf : Real.exp (1 / 2) < 2 := by
       rw [show (1 / 2 : ℝ) = -(-1 / 2) by ring, Real.exp_neg]
       exact inv_lt_of_inv_lt₀ (by norm_num) (by linarith)
-    have hsq : Real.exp 1 = Real.exp (1 / 2) ^ 2 := by
-      rw [← Real.exp_nat_mul]; ring_nf
-    rw [hsq]; nlinarith [Real.exp_pos (1 / 2 : ℝ)]
+    rw [show Real.exp 1 = Real.exp (1 / 2) ^ 2 by rw [← Real.exp_nat_mul]; ring_nf]
+    nlinarith [Real.exp_pos (1 / 2 : ℝ)]
   have harg : (4 : ℝ) * (1 / 40) / (1 / 10) = 1 := by norm_num
   have hdiff1 :
       repairedL770Expr expKernel 4 (1 / 1000) 0 (1 / 10) (1 / 40) (1 / 10) -
         printedL770Expr expKernel 4 (1 / 1000) 0 (1 / 10) (1 / 40) (1 / 10) =
       (1 / 400) * (2 * (4 - smallMFuncK expKernel 1 - 1 / 10) +
         (4 + 1 / 4) * ((1 / 40) * (1 / 10) ^ 2 / 4)) := by
-    dsimp only [repairedL770Expr, printedL770Expr]
-    rw [harg]; norm_num; ring
+    dsimp only [repairedL770Expr, printedL770Expr]; rw [harg]; norm_num; ring
   have hlow1 : (1 / 1000 : ℝ) <
       repairedL770Expr expKernel 4 (1 / 1000) 0 (1 / 10) (1 / 40) (1 / 10) -
         printedL770Expr expKernel 4 (1 / 1000) 0 (1 / 10) (1 / 40) (1 / 10) := by
     rw [hdiff1, hK_eq]; linarith
-  have hpos1 : (0 : ℝ) <
-      repairedL770Expr expKernel 4 (1 / 1000) 0 (1 / 10) (1 / 40) (1 / 10) -
-        printedL770Expr expKernel 4 (1 / 1000) 0 (1 / 10) (1 / 40) (1 / 10) := by
-    linarith
   have hexp_res := erratum_L770_exact_expansion expKernel
     (R₀ := 4) (m := 1 / 1000) (w := 0) (c_asy := 1 / 10) (I_asy := 1 / 40) (σ_asy := 1 / 10)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hpos2 : (0 : ℝ) <
       smallMCompositeOuterResidual expKernel 4 (1 / 1000) 0 (1 / 10) (1 / 40) (1 / 10) -
         printedL770Expr expKernel 4 (1 / 1000) 0 (1 / 10) (1 / 40) (1 / 10) := by
-    rw [hexp_res]
-    have hrem_eq :
-        (1 / 1000 : ℝ) ^ 2 / (4 * (1 / 10)) * smallMFuncK expKernel (4 * (1 / 40) / (1 / 10)) -
-          (1 / 1000) ^ 2 * (4 - 0) / (4 ^ 2 * (1 / 40) * (1 / 1000 + 4 * (1 / 40))) =
-        (1 / 400000) * smallMFuncK expKernel 1 - 1 / 10100 := by
-      rw [harg]; norm_num
+    rw [hexp_res, harg]
     have hrem_gt : (-1 / 1000 : ℝ) <
-        (1 / 400000) * smallMFuncK expKernel 1 - 1 / 10100 := by
+        (1 / 1000 : ℝ) ^ 2 / (4 * (1 / 10)) * smallMFuncK expKernel 1 -
+          (1 / 1000) ^ 2 * (4 - 0) / (4 ^ 2 * (1 / 40) * (1 / 1000 + 4 * (1 / 40))) := by
       rw [hK_eq]; linarith
     linarith
-  exact ⟨ne_of_lt (sub_pos.mp hpos1), ne_of_lt (sub_pos.mp hpos2)⟩
+  exact ⟨ne_of_lt (sub_pos.mp (by linarith)), ne_of_lt (sub_pos.mp hpos2)⟩
 
 /-- Literally printed leading-order RHS at `arxiv-submission-01.tex:788` (omitting `I_asy`). -/
 noncomputable def printedL788Expr (K' K : ℝ → ℝ) (w c_asy I_asy R₀ : ℝ) : ℝ :=
   (1 - w) / c_asy * smallMFuncH K' K (R₀ * I_asy / c_asy)
 
+/-- Unfolding formula for `printedL788Expr`. -/
+theorem printedL788Expr_def :
+    printedL788Expr = fun K' K w c_asy I_asy R₀ ↦
+      (1 - w) / c_asy * smallMFuncH K' K (R₀ * I_asy / c_asy) := by rfl
+
+/-- Pointwise evaluation formula for `printedL788Expr`. -/
+@[simp]
+theorem printedL788Expr_apply (K' K : ℝ → ℝ) (w c_asy I_asy R₀ : ℝ) :
+    printedL788Expr K' K w c_asy I_asy R₀ =
+      (1 - w) / c_asy * smallMFuncH K' K (R₀ * I_asy / c_asy) := by rfl
+
 /-- Repaired leading-order RHS at `arxiv-submission-01.tex:788` (restoring `I_asy`). -/
 noncomputable def repairedL788Expr (K' K : ℝ → ℝ) (w c_asy I_asy R₀ : ℝ) : ℝ :=
   (1 - w) / c_asy * I_asy * smallMFuncH K' K (R₀ * I_asy / c_asy)
+
+/-- Unfolding formula for `repairedL788Expr`. -/
+theorem repairedL788Expr_def :
+    repairedL788Expr = fun K' K w c_asy I_asy R₀ ↦
+      (1 - w) / c_asy * I_asy * smallMFuncH K' K (R₀ * I_asy / c_asy) := by rfl
+
+/-- Pointwise evaluation formula for `repairedL788Expr`. -/
+@[simp]
+theorem repairedL788Expr_apply (K' K : ℝ → ℝ) (w c_asy I_asy R₀ : ℝ) :
+    repairedL788Expr K' K w c_asy I_asy R₀ =
+      (1 - w) / c_asy * I_asy * smallMFuncH K' K (R₀ * I_asy / c_asy) := by rfl
 
 /-- Exact outer derivative integral (`L788`), equaling `repairedL788Expr` at `m = 0`. -/
 theorem erratum_L788_outer_integral_eq (K K' : ℝ → ℝ) (R₀ w c_asy I_asy : ℝ) :
@@ -1232,9 +1266,8 @@ theorem erratum_L788_downstream_consistency (K' K : ℝ → ℝ) (w c_asy I_asy 
   dsimp only [repairedL788Expr, printedL788Expr]
   constructor <;> field_simp [hc]
 
-/-- Concrete Case-1 counterexample at `arxiv-submission-01.tex:788` for `expKernel`:
-`printedL788Expr` is 20 times too large compared to the exact outer integral (`repairedL788Expr`).
--/
+/-- Concrete `expKernel` counterexample at `arxiv-submission-01.tex:788`: `printedL788Expr`
+is 20 times too large compared to the exact outer integral (`repairedL788Expr`). -/
 theorem erratum_L788_expKernel_counterexample :
     ∫ u in Set.Ioi (0 : ℝ),
         Real.exp (-u) * smallMOuterR expKernel 2 0 0 (1 / 10) (1 / 20) (-u) =
@@ -1316,38 +1349,31 @@ theorem erratum_L788_composite_integral_tendsto {K K' : ℝ → ℝ} (hK : IsNor
     refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence (F := F)
       (fun u ↦ 2 * K' u) ?_ ?_ (hint_K'.const_mul 2) ?_
     · filter_upwards [hσ_pos] with ε _
-      have hK'_meas : AEStronglyMeasurable K' (volume.restrict (Set.Ioi 0)) :=
-        hint_K'.aestronglyMeasurable
-      have hcont : Continuous fun u : ℝ ↦
-          Real.exp (-(m ε / smallMC ε R₀) * u - ζ_star * ∫ z in (0 : ℝ)..u, K z) +
-            1 / 2 * TauCeti.Real.erfc (-u / (σ ε * Real.sqrt 2)) - 1 := by
-        have hI := continuous_kernel_integral hK
-        have hE := TauCeti.Real.continuous_erfc
-        fun_prop
-      exact hK'_meas.mul hcont.aestronglyMeasurable
+      have hI := continuous_kernel_integral hK
+      have hE := TauCeti.Real.continuous_erfc
+      exact hint_K'.aestronglyMeasurable.mul (by fun_prop : Continuous fun u : ℝ ↦
+        Real.exp (-(m ε / smallMC ε R₀) * u - ζ_star * ∫ z in (0 : ℝ)..u, K z) +
+          1 / 2 * TauCeti.Real.erfc (-u / (σ ε * Real.sqrt 2)) - 1).aestronglyMeasurable
     · filter_upwards [self_mem_nhdsWithin, hm_nn, hσ_pos] with ε (hε : (0 : ℝ) < ε) hmε _
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with u (hu : (0 : ℝ) < u)
       have hc_pos : 0 < smallMC ε R₀ := smallMC_pos hε hR₀
       have hΦ_nn : 0 ≤ ∫ z in (0 : ℝ)..u, K z :=
         intervalIntegral.integral_nonneg hu.le fun z _ ↦ hK.nonneg z
-      have hexp_le : Real.exp (-(m ε / smallMC ε R₀) * u - ζ_star * ∫ z in (0 : ℝ)..u, K z) ≤
-          1 :=
+      have hexp_le : Real.exp (-(m ε / smallMC ε R₀) * u - ζ_star * ∫ z in (0 : ℝ)..u, K z) ≤ 1 :=
         Real.exp_le_one_iff.mpr (by
           have h1 : 0 ≤ (m ε / smallMC ε R₀) * u := mul_nonneg (div_nonneg hmε hc_pos.le) hu.le
           have h2 : 0 ≤ ζ_star * ∫ z in (0 : ℝ)..u, K z := mul_nonneg hζ.le hΦ_nn
           linarith)
-      have herfc_nn : 0 ≤ TauCeti.Real.erfc (-u / (σ ε * Real.sqrt 2)) :=
-        (TauCeti.Real.erfc_pos _).le
       have herfc_le : TauCeti.Real.erfc (-u / (σ ε * Real.sqrt 2)) ≤ 2 := by
         rw [show -u / (σ ε * Real.sqrt 2) = -(u / (σ ε * Real.sqrt 2)) by ring,
           TauCeti.Real.erfc_neg]
         linarith [TauCeti.Real.erfc_pos (u / (σ ε * Real.sqrt 2))]
       have hbr_bd :
           |Real.exp (-(m ε / smallMC ε R₀) * u - ζ_star * ∫ z in (0 : ℝ)..u, K z) +
-              1 / 2 * TauCeti.Real.erfc (-u / (σ ε * Real.sqrt 2)) - 1| ≤ 2 := by
-        refine abs_le.mpr ⟨?_, ?_⟩
-        · linarith [Real.exp_pos (-(m ε / smallMC ε R₀) * u - ζ_star * ∫ z in (0 : ℝ)..u, K z)]
-        · linarith
+              1 / 2 * TauCeti.Real.erfc (-u / (σ ε * Real.sqrt 2)) - 1| ≤ 2 :=
+        abs_le.mpr ⟨by linarith [Real.exp_pos (-(m ε / smallMC ε R₀) * u -
+          ζ_star * ∫ z in (0 : ℝ)..u, K z), TauCeti.Real.erfc_pos (-u / (σ ε * Real.sqrt 2))],
+          by linarith⟩
       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hK'_nn u hu)]
       nlinarith [hK'_nn u hu]
     · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u (hu : (0 : ℝ) < u)
@@ -1362,21 +1388,19 @@ theorem erratum_L788_composite_integral_tendsto {K K' : ℝ → ℝ} (hK : IsNor
           Real.exp (-(m ε / smallMC ε R₀) * u - ζ_star * ∫ z in (0 : ℝ)..u, K z))
           (𝓝[>] 0) (𝓝 (Real.exp (-ζ_star * ∫ z in (0 : ℝ)..u, K z))) :=
         Real.continuous_exp.continuousAt.tendsto.comp harg1
-      have hσ_gt : Tendsto σ (𝓝[>] 0) (𝓝[>] 0) :=
-        tendsto_nhdsWithin_iff.mpr ⟨hσ_lim, hσ_pos⟩
-      have hinv : Tendsto (fun ε ↦ u / (σ ε * Real.sqrt 2)) (𝓝[>] 0) atTop := by
-        have h1 := (tendsto_inv_nhdsGT_zero.comp hσ_gt).const_mul_atTop
-          (div_pos hu (Real.sqrt_pos.mpr zero_lt_two))
-        exact h1.congr (fun ε ↦ by rw [Function.comp_apply]; ring)
+      have hσ_gt : Tendsto σ (𝓝[>] 0) (𝓝[>] 0) := tendsto_nhdsWithin_iff.mpr ⟨hσ_lim, hσ_pos⟩
+      have hinv : Tendsto (fun ε ↦ u / (σ ε * Real.sqrt 2)) (𝓝[>] 0) atTop :=
+        ((tendsto_inv_nhdsGT_zero.comp hσ_gt).const_mul_atTop
+          (div_pos hu (Real.sqrt_pos.mpr zero_lt_two))).congr
+          (fun ε ↦ by rw [Function.comp_apply]; ring)
       have herfc_lim : Tendsto (fun ε ↦ TauCeti.Real.erfc (-u / (σ ε * Real.sqrt 2)))
           (𝓝[>] 0) (𝓝 2) := by
         have ht := (TauCeti.Real.tendsto_erfc_atTop.comp hinv).const_sub (2 : ℝ)
         rw [sub_zero] at ht
-        refine ht.congr' (Eventually.of_forall fun ε ↦ ?_)
-        rw [Function.comp_apply]
-        dsimp only
-        rw [show -u / (σ ε * Real.sqrt 2) = -(u / (σ ε * Real.sqrt 2)) by ring,
-          TauCeti.Real.erfc_neg]
+        exact ht.congr' (Eventually.of_forall fun ε ↦ by
+          dsimp only [Function.comp_apply]
+          rw [show -u / (σ ε * Real.sqrt 2) = -(u / (σ ε * Real.sqrt 2)) by ring,
+            TauCeti.Real.erfc_neg])
       have hbr_lim : Tendsto (fun ε ↦
           Real.exp (-(m ε / smallMC ε R₀) * u - ζ_star * ∫ z in (0 : ℝ)..u, K z) +
             1 / 2 * TauCeti.Real.erfc (-u / (σ ε * Real.sqrt 2)) - 1)
@@ -1386,26 +1410,86 @@ theorem erratum_L788_composite_integral_tendsto {K K' : ℝ → ℝ} (hK : IsNor
           Real.exp (-ζ_star * ∫ z in (0 : ℝ)..u, K z) by ring] at h0
         exact h0.congr (fun ε ↦ by ring)
       exact hbr_lim.const_mul (K' u)
+  have hR₀_pos : 0 < R₀ := by linarith
+  have hsq : Real.sqrt (R₀ - 1) ≠ 0 := Real.sqrt_ne_zero'.mpr (sub_pos.mpr hR₀)
   have hpre_lim : Tendsto (fun ε : ℝ ↦ (1 - m ε - w) / smallMC ε R₀ * smallMI ε R₀ ζ_star)
       (𝓝[>] 0) (𝓝 ((1 - w) * ζ_star / R₀)) := by
-    have hR₀_pos : 0 < R₀ := by linarith
-    have hsq : Real.sqrt (R₀ - 1) ≠ 0 := Real.sqrt_ne_zero'.mpr (sub_pos.mpr hR₀)
     have h1mw := (((tendsto_const_nhds (x := (1 : ℝ))).sub hm_lim).sub
       (tendsto_const_nhds (x := w))).mul_const (ζ_star / R₀)
     rw [sub_zero, ← mul_div_assoc] at h1mw
-    refine h1mw.congr' (eventually_of_mem self_mem_nhdsWithin fun ε (hε : (0 : ℝ) < ε) ↦ ?_)
-    dsimp only
-    rw [smallMI_apply, smallMC_apply]; field_simp [hε.ne', hR₀_pos.ne', hsq]
-  have hprod := hpre_lim.mul hF_dom_lim
-  refine hprod.congr' (eventually_of_mem self_mem_nhdsWithin fun ε (hε : (0 : ℝ) < ε) ↦ ?_)
-  have hR₀_pos : 0 < R₀ := by linarith
-  have hsq : Real.sqrt (R₀ - 1) ≠ 0 := Real.sqrt_ne_zero'.mpr (sub_pos.mpr hR₀)
+    exact h1mw.congr' (eventually_of_mem self_mem_nhdsWithin fun ε (hε : (0 : ℝ) < ε) ↦ by
+      dsimp only; rw [smallMI_apply, smallMC_apply]; field_simp [hε.ne', hR₀_pos.ne', hsq])
+  refine (hpre_lim.mul hF_dom_lim).congr'
+    (eventually_of_mem self_mem_nhdsWithin fun ε (hε : (0 : ℝ) < ε) ↦ ?_)
   have hratio : R₀ * smallMI ε R₀ ζ_star / smallMC ε R₀ = ζ_star := by
     rw [smallMI_apply, smallMC_apply]; field_simp [hε.ne', hR₀_pos.ne', hsq]
   rw [← integral_const_mul]
   refine setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ ?_
   dsimp only [F]
-  rw [smallMRComp_apply, neg_neg, hratio, mul_neg]
+  rw [smallMRComp_apply, neg_neg, hratio,
+    show m ε / smallMC ε R₀ * -u = -(m ε / smallMC ε R₀) * u by ring]
+  ring
+
+/-- Verification of the Lambert-W crossover upper threshold (`arxiv-submission-01.tex:808, 816,
+819`): under `c(ε) / ε → C₀ > 0`, `σ(ε)² / ε → S₀ > 0`, and `c(ε) / I(ε) → L > 0`, the dominance
+threshold `c(ε) * σ(ε) * z(ε)` in `m / c_asy ≪ σ_asy z` scales as `ε^(3/2) √|log ε|` (positive
+limit `C₀ √S₀`), whereas the misprinted `ε² √|log ε|` threshold is strictly negligible compared to
+`c(ε) * σ(ε) * z(ε)` as `ε → 0⁺`. -/
+theorem lambertW_crossover_threshold_verified {R₀ C₀ L S₀ : ℝ}
+    (hR₀ : 0 < R₀) (hC₀ : 0 < C₀) (hL : 0 < L) (hS₀ : 0 < S₀) {c I σ : ℝ → ℝ}
+    (hc_lim : Tendsto (fun ε ↦ c ε / ε) (𝓝[>] 0) (𝓝 C₀))
+    (hσ_pos : ∀ᶠ ε in 𝓝[>] 0, 0 < σ ε)
+    (hσ_lim : Tendsto (fun ε ↦ σ ε ^ 2 / ε) (𝓝[>] 0) (𝓝 S₀))
+    (hcI_lim : Tendsto (fun ε ↦ c ε / I ε) (𝓝[>] 0) (𝓝 L)) :
+    Tendsto (fun ε : ℝ ↦
+        (c ε * σ ε * smallMPeakLambertW R₀ (c ε) (I ε) (σ ε)) /
+          (ε ^ (3 / 2 : ℝ) * Real.sqrt |Real.log ε|))
+      (𝓝[>] 0) (𝓝 (C₀ * Real.sqrt S₀)) ∧
+    Tendsto (fun ε : ℝ ↦
+        (ε ^ 2 * Real.sqrt |Real.log ε|) /
+          (c ε * σ ε * smallMPeakLambertW R₀ (c ε) (I ε) (σ ε)))
+      (𝓝[>] 0) (𝓝 0) := by
+  have hsep := tendsto_smallMPeakSepLambertW_div_sqrt_eps_log hR₀ hL hS₀ hσ_pos hσ_lim hcI_lim
+  have h1 : Tendsto (fun ε : ℝ ↦
+        (c ε * σ ε * smallMPeakLambertW R₀ (c ε) (I ε) (σ ε)) /
+          (ε ^ (3 / 2 : ℝ) * Real.sqrt |Real.log ε|))
+      (𝓝[>] 0) (𝓝 (C₀ * Real.sqrt S₀)) := by
+    have hprod := (hc_lim.neg.mul hsep).div_const (Real.sqrt 2)
+    have hlim : -C₀ * -Real.sqrt (2 * S₀) / Real.sqrt 2 = C₀ * Real.sqrt S₀ := by
+      rw [neg_mul_neg, Real.sqrt_mul zero_le_two S₀]
+      field_simp [(Real.sqrt_pos.mpr zero_lt_two).ne']
+    rw [hlim] at hprod
+    refine hprod.congr' ?_
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds zero_lt_one)]
+      with ε (hε : (0 : ℝ) < ε) hε1
+    have hlog_pos : 0 < |Real.log ε| := abs_pos.mpr (Real.log_neg hε hε1).ne
+    have hrt2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr zero_lt_two).ne'
+    have hrt_eps : Real.sqrt ε ≠ 0 := (Real.sqrt_pos.mpr hε).ne'
+    have hrt_log : Real.sqrt |Real.log ε| ≠ 0 := (Real.sqrt_pos.mpr hlog_pos).ne'
+    have hrpow : ε ^ (3 / 2 : ℝ) = ε * Real.sqrt ε := by
+      rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hε, Real.rpow_one,
+        Real.sqrt_eq_rpow]
+    rw [(smallMPeakSepLambertW_eq R₀ (c ε) (I ε) (σ ε)).symm, Real.sqrt_mul hε.le, hrpow]
+    field_simp [hε.ne', hrt2, hrt_eps, hrt_log]
+  refine ⟨h1, ?_⟩
+  have hsqrt_lim : Tendsto Real.sqrt (𝓝[>] 0) (𝓝 0) := by
+    have h0 := (Real.continuous_sqrt.continuousAt (x := (0 : ℝ))).tendsto.mono_left
+      (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+    rwa [Real.sqrt_zero] at h0
+  have hratio_lim : Tendsto (fun ε : ℝ ↦
+      Real.sqrt ε / ((c ε * σ ε * smallMPeakLambertW R₀ (c ε) (I ε) (σ ε)) /
+        (ε ^ (3 / 2 : ℝ) * Real.sqrt |Real.log ε|)))
+      (𝓝[>] 0) (𝓝 (0 / (C₀ * Real.sqrt S₀))) :=
+    hsqrt_lim.div h1 (mul_pos hC₀ (Real.sqrt_pos.mpr hS₀)).ne'
+  rw [zero_div] at hratio_lim
+  refine hratio_lim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε (hε : (0 : ℝ) < ε)
+  have hrpow : ε ^ (3 / 2 : ℝ) = ε * Real.sqrt ε := by
+    rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hε, Real.rpow_one,
+      Real.sqrt_eq_rpow]
+  rw [hrpow, div_div_eq_mul_div]
+  congr 1
+  rw [show ε ^ 2 = ε * (Real.sqrt ε * Real.sqrt ε) by rw [Real.mul_self_sqrt hε.le]; ring]
   ring
 
 end

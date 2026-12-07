@@ -1,5 +1,7 @@
 # Stabilized Dual-SAV Parametric Finite Elements for Constrained Planar Geometric Flows (`arXiv:2605.11721v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, continuous and discrete modified-energy dissipation
 theorems, periodic $P^1$ parametric finite element operators, nonlocal $H^{-1}$ pseudoinverse and
 rank-one regularization, $(K + 1)$-dimensional algebraic block reduction, reduced-system Fréchet

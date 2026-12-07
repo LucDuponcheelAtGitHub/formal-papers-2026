@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, "Covering Sequences and
-   Covering-Sequences Codes", arXiv:2607.14840 (v1), https://arxiv.org/abs/2607.14840. Original
+   Covering-Sequences Codes", arXiv:2607.14840 (v2), https://arxiv.org/abs/2607.14840. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,23 +21,23 @@ import Mathlib.LinearAlgebra.Projectivization.Cardinality
 /-!
 # Binary Covering-Sequences Codes from Cyclic Hamming Codes and Self-Dual Sequences
 
-Formalization of Section 3 (`\label{sec:binary}`) of Tuvi Etzion, *"Covering Sequences and
-Covering-Sequences Codes"* (`arXiv:2607.14840v1`):
+Formalization of Section 3 (`CoverCyclic.tex:392-458`) of Tuvi Etzion, *"Covering Sequences and
+Covering-Sequences Codes"* (`arXiv:2607.14840v2`):
 
-1. **Binary cyclic Hamming codes (`\label{sec:Hamming}`)**: `binaryCyclicHammingCode r α`,
-   cyclicity (`binaryCyclicHammingCode_isCyclicCode`), coordinate reindexing identification with
-   `TauCeti.projectiveHammingCode (ZMod 2) K`, dimension `2 ^ r - 1 - r`, `1`-perfection, and
-   covering radius `1`.
-2. **Degenerated words in the binary Hamming code (`\label{lem:BnoFull}`)**:
+1. **Binary cyclic Hamming codes (Section 3.1, `CoverCyclic.tex:402-417`)**:
+   `binaryCyclicHammingCode r α`, cyclicity (`binaryCyclicHammingCode_isCyclicCode`), coordinate
+   reindexing identification with `TauCeti.projectiveHammingCode (ZMod 2) K`, dimension
+   `2 ^ r - 1 - r`, `1`-perfection, and covering radius `1`.
+2. **Degenerated words in the binary Hamming code (Lemma 2, `CoverCyclic.tex:419-436`)**:
    `mem_binaryCyclicHammingCode_of_isDegenerated` via Etzion's geometric-series telescoping
    identity, cyclic-orbit CSC realization (`isCoveringSequenceCode_binaryCyclicHammingCode_orbits`),
    orbit-count and extended-length bounds (`card_fullPeriod_orbits_mul_le`,
    `card_degenerated_orbits_lt`, `sum_extendedLength_binaryCyclicHammingCode_lt`), and a concrete
    `r = 2` realization over `GaloisField 2 2`.
-3. **Self-dual sequences (`\label{sec:self-dual}`)**: `bitComplement`, `IsSelfDualSequence`,
-   structural characterization `isSelfDualSequence_iff_exists_half_complement` (`S = X ++ X̄`),
-   positive/negative witnesses (`[0, 1]`, `[0, 0, 1, 1]`, `¬ [0, 1, 0, 1]`), and the `< 5 / 4`
-   asymptotic length bound (`selfDual_csc_extended_length_lt`).
+3. **Self-dual sequences (Section 3.2, `CoverCyclic.tex:439-456`)**: `bitComplement`,
+   `IsSelfDualSequence`, structural characterization `isSelfDualSequence_iff_exists_half_complement`
+   (`S = X ++ X̄`), positive/negative witnesses (`[0, 1]`, `[0, 0, 1, 1]`, `¬ [0, 1, 0, 1]`), and
+   the `< 5 / 4` asymptotic length bound (`selfDual_csc_extended_length_lt`).
 
 ## Verification
 
@@ -328,7 +328,7 @@ private lemma listAt_eq_getElem {S : List (ZMod 2)} {i : ℕ} (hi : i < S.length
     listAt S i = S[i]'hi := by
   simp [listAt, hi]
 
-/-- **Lemma 2 (`\label{lem:BnoFull}`, `CoverCyclic.tex:420-436`)**: every degenerated binary word of
+/-- **Lemma 2 (`CoverCyclic.tex:419-436`)**: every degenerated binary word of
 length `2 ^ r - 1` is a codeword in `binaryCyclicHammingCode r α`, proved via Etzion's
 geometric-series telescoping identity `(∑_{j=0}^{n/π - 1} α^{jπ}) * α^π = ∑_{j=0}^{n/π - 1} α^{jπ}`.
 -/

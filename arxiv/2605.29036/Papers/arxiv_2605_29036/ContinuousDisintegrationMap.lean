@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the foundational definitions and properties of Section 6.5
 (`\label{def_strong_markov}`, `\label{lem_d'}` injectivity and compact-valued uniform continuity
 repair, and
 `\label{lem_iota*}`) and Sections 1.3.6–1.3.8 of Jules Pitcho, *On the existence of Markovian
-measures on continuous paths* (`arXiv:2605.29036v4`), proved under standard Lean axioms.
+measures on continuous paths* (`arXiv:2605.29036v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ measures on continuous paths* (`arXiv:2605.29036v4`), proved under standard Lean
 
 ## Source correspondence
 
-Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`),
+Source: `markov_measure_v4.tex` (`arXiv:2605.29036v2`),
 Sections 1.3.6–1.3.8 (lines 363–376) and Section 6.5 (lines 2061–2170).
 
 - Space `𝒴_μ` and map `δ'` (lines 2062–2077): `HasContinuousDisintegration`,
@@ -68,7 +68,7 @@ Sections 1.3.6–1.3.8 (lines 363–376) and Section 6.5 (lines 2061–2170).
 
 ## Formalization Notes
 
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`, Lemma `\label{lem_d'}`, lines 2092–2103),
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`, Lemma `\label{lem_d'}`, lines 2092–2103),
   `δ' : 𝒴_μ → C_c(ℝ; 𝒳_μ)` is stated to be uniformly continuous by writing `δ' = δ ∘ ι` for
   `ι : 𝒴_μ ↪ ℳ_μ(Γ)`. Because `δ : ℳ_μ(Γ) → C_c(ℝ; 𝒵_μ)` takes values in the coarse
   test-integral uniformity `𝒵_μ` (`ι* ∘ δ' = δ|_{𝒴_μ}`, Lemma `\label{lem_iota*}`), injectivity of
@@ -76,11 +76,11 @@ Sections 1.3.6–1.3.8 (lines 363–376) and Section 6.5 (lines 2061–2170).
   general `𝒴_μ` (`DisintegrationContinuity.lean`) and holds uniformly on families taking values in
   compact subsets of `𝒳_μ` on compact time intervals
   (`uniformContinuousOn_continuousDisintegrationMap_of_compact_valued`).
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`, Definition `\label{def_markov_regular}`,
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`, Definition `\label{def_markov_regular}`,
   lines 2104–2106), the quantifier `t ∈ I` from Section 1.3.8 (line 375) is omitted in the
   displayed condition `(M_F(η))_t ∈ K`; `IsMarkovRegular` records the intended `∀ t ∈ I` condition
   used in Lemma `\label{lem_compact_valued}` and proved in Theorem `\label{them_main_transl_inv}`.
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`, line 2126 and Definition
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`, line 2126 and Definition
   `\label{def_markov_D-hull}`, lines 2146–2152), a subset ordering `(D_N)` of `D` ("orderings of
   the set `D`") is defined via singleton increments `D_{N+1} \ D_N` without explicitly writing
   `⋃_N D_N = D`; `IsSubsetOrdering` includes exhaustion `⋃ n, (Dseq n : Set ℝ) = D`, which is used

@@ -1,5 +1,7 @@
 # Additive Preservers of Mutual Strong Birkhoff–James Orthogonality on Finite-Dimensional $C^*$-Algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Additive preservers of mutual strong Birkhoff-James orthogonality on finite-dimensional $C^\ast$-algebras*

@@ -1,8 +1,10 @@
-# Dynamic Level Sets (`arXiv:2602.22530v1`)
+# Dynamic Level Sets (`arXiv:2602.22530v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, constructions, and theorems in:
 
-> Michael Stephen Fiske, *Dynamic Level Sets*, `arXiv:2602.22530v1` (2026) (original paper in English).
+> Michael Stephen Fiske, *Dynamic Level Sets*, `arXiv:2602.22530v2` (2026) (original paper in English).
 
 All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside the `Papers.arxiv_2602_22530` namespace, reusing canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`PaperLib.Geometry.Euclidean.SignedDistance.Basic`, `PaperLib.Analysis.Viscosity.HamiltonJacobi`, `PaperLib.Dynamics.DifferenceEquation.NonautonomousStability`, `PaperLib.Computability.TuringMachine.ProbabilisticComputability`, and `PaperLib.InformationTheory.Entropy.PerfectSecrecy`).
 
@@ -11,14 +13,14 @@ All declarations are proved under standard Lean axioms (`propext`, `Classical.ch
 - **Title**: *Dynamic Level Sets*
 - **Author(s)**: Michael Stephen Fiske
 - **Copyright**: Copyright © 2026 Michael Stephen Fiske (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.22530 (`arXiv:2602.22530v1`); arXiv cs.CC (2026)
+- **Source**: https://arxiv.org/abs/2602.22530 (`arXiv:2602.22530v2`); arXiv cs.CC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, remarks, constructions, and lemmas across Sections 1–8 of `arXiv:2602.22530v1`:
+This formalization covers all definitions, remarks, constructions, and lemmas across Sections 1–8 of `arXiv:2602.22530v2`:
 
 1. **Classical Level Sets, Sublevel Sets, and Osher–Sethian Moving Interfaces (Section 1, Remark 1.1)**:
    - Classical level sets $f^{-1}(c)$ (`levelSet`, aliasing `EuclideanGeometry.levelSet`) and sublevel sets $f^{-1}((-\infty, c])$ (`sublevelSet`).

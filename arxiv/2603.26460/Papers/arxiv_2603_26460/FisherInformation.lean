@@ -38,31 +38,32 @@ equivalence map `gamma` in `arXiv:2603.26460`.
   `det_fisherMix2`, `det_fisherMix3`).
 - **Observational equivalence pullback**:
   `gammaJac`, `det_gammaJac`, `fisherObs1_eq_pullback_fisherObs2`,
-  `det_fisherObs1_eq_det_fisherObs2_gamma`, `det_fisherObs2_gamma_rpow_div`, and the source-erratum
-  counterexample `det_fisherMix3_ne_one_sub_eta_formula`.
+  `det_fisherObs1_eq_det_fisherObs2_gamma`, `det_fisherObs2_gamma_rpow_div`, and the
+  formalization-note counterexample `det_fisherMix3_ne_one_sub_eta_formula`.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2603.26460`:
-- Appendix B (`\label{appendix:proof_thm1_nonident}`, lines 763–781): `fisherObs1`, `fisherObs2`,
+- Appendix B (`uai2026-template.tex:763–781`): `fisherObs1`, `fisherObs2`,
   `fisherObs3`, `fisherObs1_eq_pullback_fisherObs2`, `det_fisherObs1_eq_det_fisherObs2_gamma`,
   `det_fisherObs2_gamma_rpow_div`.
-- Appendix F (lines 1060–1089, `\eqref{eq:det_calc1}`–`\eqref{eq:det_calc3}`): `fisherInt1`,
+- Appendix F (Eqs. (55)–(57), `uai2026-template.tex:1060–1089`): `fisherInt1`,
   `fisherInt2`, `fisherInt3`, `fisherMix1`, `fisherMix2`, `fisherMix3`, `det_fisherMix1`,
   `det_fisherMix2`, `det_fisherMix3`.
 
 ## Formalization Notes
 
-- In Appendix F (`\eqref{eq:det_calc3}`, line 1088), the determinant of
+- In Appendix F (Eq. (57), `uai2026-template.tex:1088`), the determinant of
   $\eta I_3^X(\theta^*) + (1 - \eta) I_3^Y(\theta^*)$ is printed as
   $(1 - \eta) / (4 \tau_2^{*4} \tau_1^{*4})$, whereas the $(2, 2)$ entry of $I_3^Y$ is $0$ so the
   exact determinant is $\eta / (4 \tau_2^{*4} \tau_1^{*4})$ (`det_fisherMix3`, with counterexample
   `det_fisherMix3_ne_one_sub_eta_formula` for $\eta \neq 1/2$).
-- In Appendix B (line 770) and Appendix F (line 1067), the displayed diagonal entries of $I_2^X$
-  and $I_2^Y$ swap the positions of $\tau_1^2$ and $\tau_2^2$ relative to the parameter ordering
-  $\theta = (w, \tau_1^2, \tau_2^2)$; `fisherObs2` and `fisherInt2` use the coordinate-aligned
-  parameter ordering so that $J_\gamma(\theta)^\top I_2(\gamma(\theta)) J_\gamma(\theta) =
-  I_1(\theta)$ holds literally (`fisherObs1_eq_pullback_fisherObs2`).
+- In Appendix B (`uai2026-template.tex:770`) and Appendix F (`uai2026-template.tex:1067`), the
+  displayed diagonal entries of $I_2^X$ and $I_2^Y$ swap the positions of $\tau_1^2$ and $\tau_2^2$
+  relative to the parameter ordering $\theta = (w, \tau_1^2, \tau_2^2)$; `fisherObs2` and
+  `fisherInt2` use the coordinate-aligned parameter ordering so that
+  $J_\gamma(\theta)^\top I_2(\gamma(\theta)) J_\gamma(\theta) = I_1(\theta)$ holds literally
+  (`fisherObs1_eq_pullback_fisherObs2`).
 -/
 
 public section
@@ -219,7 +220,7 @@ theorem det_fisherObs2 {θ : ℝ × ℝ × ℝ} (h₁ : 0 < θ.2.1) (h₂ : 0 < 
 theorem det_fisherObs3 (θ : ℝ × ℝ) : (fisherObs3 θ).det = 1 / (4 * θ.1 ^ 2 * θ.2 ^ 2) := by
   rw [fisherObs3_def, Matrix.det_diagonal, Fin.prod_univ_two]; dsimp; ring
 
-/-- Exact determinant of `fisherMix1 η y θ` (`\eqref{eq:det_calc1}`). -/
+/-- Exact determinant of `fisherMix1 η y θ` (Appendix F, Eq. (55), `uai2026-template.tex:1076`). -/
 theorem det_fisherMix1 (η y : ℝ) (θ : ℝ × ℝ × ℝ) :
     (fisherMix1 η y θ).det = η * (η * θ.2.2 + (1 - η) * y ^ 2) / (4 * θ.2.1 ^ 3 * θ.2.2 ^ 2) := by
   rw [fisherMix1_eq_diagonal, Matrix.det_diagonal, Fin.prod_univ_three]; dsimp; ring
@@ -229,7 +230,7 @@ theorem det_hessianMix2Lim (α η : ℝ) (θ : ℝ × ℝ × ℝ) :
     (hessianMix2Lim α η θ).det = α * η / (4 * θ.2.1 ^ 2 * θ.2.2 ^ 3) := by
   rw [hessianMix2Lim_def, Matrix.det_diagonal, Fin.prod_univ_three]; dsimp; ring
 
-/-- Exact determinant of `fisherMix2 η θ` (`\eqref{eq:det_calc2}`). -/
+/-- Exact determinant of `fisherMix2 η θ` (Appendix F, Eq. (56), `uai2026-template.tex:1082`). -/
 theorem det_fisherMix2 (η : ℝ) (θ : ℝ × ℝ × ℝ) :
     (fisherMix2 η θ).det = η ^ 2 / (4 * θ.2.1 * θ.2.2 ^ 3) := by
   rw [fisherMix2_eq_hessianMix2Lim, det_hessianMix2Lim]
@@ -237,14 +238,14 @@ theorem det_fisherMix2 (η : ℝ) (θ : ℝ × ℝ × ℝ) :
   · simp [h]
   · field_simp [h]
 
-/-- Exact determinant of `fisherMix3 η θ` (repaired `\eqref{eq:det_calc3}`, with numerator `η`). -/
+/-- Exact determinant of `fisherMix3 η θ` (repaired Appendix F Eq. (57), with numerator `η`). -/
 theorem det_fisherMix3 (η : ℝ) (θ : ℝ × ℝ) :
     (fisherMix3 η θ).det = η / (4 * θ.1 ^ 2 * θ.2 ^ 2) := by
   rw [fisherMix3_eq_diagonal, Matrix.det_diagonal, Fin.prod_univ_two]; dsimp; ring
 
-/-- **Source erratum counterexample** for `\eqref{eq:det_calc3}`: whenever $\eta \neq 1/2$ and
-$\tau_1^2, \tau_2^2 > 0$, $\det(\eta I_3^X(\theta) + (1 - \eta) I_3^Y(\theta))$ differs strictly
-from $(1 - \eta) / (4 \tau_2^4 \tau_1^4)$. -/
+/-- **Formalization-note counterexample** for Eq. (57) (`uai2026-template.tex:1088`): whenever
+$\eta \neq 1/2$ and $\tau_1^2, \tau_2^2 > 0$, $\det(\eta I_3^X(\theta) + (1 - \eta) I_3^Y(\theta))$
+differs strictly from $(1 - \eta) / (4 \tau_2^4 \tau_1^4)$. -/
 theorem det_fisherMix3_ne_one_sub_eta_formula {η : ℝ} (hη : η ≠ 1 / 2) {θ : ℝ × ℝ}
     (h₁ : 0 < θ.1) (h₂ : 0 < θ.2) :
     (fisherMix3 η θ).det ≠ (1 - η) / (4 * θ.2 ^ 2 * θ.1 ^ 2) := by

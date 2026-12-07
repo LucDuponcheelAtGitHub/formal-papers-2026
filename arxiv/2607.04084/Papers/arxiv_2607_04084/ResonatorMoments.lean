@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Xinghua Cui, Zhifeng Peng, Yutong Song, and Shengbo Zhao, "Extreme values of derivatives of
-Dirichlet L-functions", arXiv:2607.04084v2 (2026-07-07), https://arxiv.org/abs/2607.04084. Original
+Dirichlet L-functions", arXiv:2607.04084v1 (2026-07-07), https://arxiv.org/abs/2607.04084. Original
 paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 This module formalizes the first part of Section 3 (`\label{sec-prove}`) of Xinghua Cui, Zhifeng
 Peng, Yutong Song, and Shengbo Zhao, *Extreme values of derivatives of Dirichlet $L$-functions*
-(`arXiv:2607.04084v2`, 2026-07-07), establishing the resonator moment sums $S_1$, $S_2$, $S_1^*$,
+(`arXiv:2607.04084v1`, 2026-07-07), establishing the resonator moment sums $S_1$, $S_2$, $S_1^*$,
 $S_2^*$, character orthogonality identities, principal-character negligible bounds, and the moment
 ratio lower bound in terms of $Q_\ell(q)$:
 

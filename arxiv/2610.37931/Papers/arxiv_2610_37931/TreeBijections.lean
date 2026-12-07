@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes the structural tree bijections from Section 2.1 of Bishal Deb,
 *Generalised hyperbolic polynomials: combinatorial interpretation and real-rootedness*
-(`arXiv:2610.37931v2`), together with the combinatorial formula for the reduced hyperbolic
+(`arXiv:2610.37931v1`), together with the combinatorial formula for the reduced hyperbolic
 polynomials from Corollary `\label{cor.reduced.combinter}` in Section 3:
 
 * The root-removal and label-shift bijection
@@ -58,7 +58,7 @@ polynomials from Corollary `\label{cor.reduced.combinter}` in Section 3:
 
 ## Source correspondence
 
-From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v2`):
+From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v1`):
 * Section 2.1, `\label{eq.p2q2id}`: `GenHyperbolic.arityParityTreeTwoShiftEquiv`,
   `GenHyperbolic.weight_arityParityTreeTwoShiftEquiv`.
 * Section 2.1, final proposition (bijection $\mathcal{I}_n^{(k)} \simeq

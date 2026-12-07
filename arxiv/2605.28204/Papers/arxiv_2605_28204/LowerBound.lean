@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Khamzin, Mikhail Lifshits,
-   "Estimates of $mm$-entropy of a stable Lévy process", arXiv:2605.28204,
+   "Estimates of $mm$-entropy of a stable Lévy process", arXiv:2605.28204v1,
    https://arxiv.org/abs/2605.28204. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,9 +43,10 @@ on $\mathcal{D}[0, 1]$ with the Skorokhod $J_1$-metric, derived under standard L
 ## Source correspondence
 
 In `mm_stable_J0C_260626.tex`, Section 2:
-- `\label{lowerbound: remark1}`: `remark_jumpCount_sandwich`.
-- `\label{lemma1}`: `lemma_ball_inter_jumpCount_le`, `lemma_ball_inter_jumpCount_real_le`.
-- Section 2: `lower_bound_mmEntropy`.
+- Remark 2.1, Eq. (3) (`mm_stable_J0C_260626.tex:227-232`): `remark_jumpCount_sandwich`.
+- Lemma 2.2 (`mm_stable_J0C_260626.tex:240-248`): `lemma_ball_inter_jumpCount_le`,
+  `lemma_ball_inter_jumpCount_real_le`.
+- Section 2 (`mm_stable_J0C_260626.tex:413-418`): `lower_bound_mmEntropy`.
 
 ## Formalization Notes
 

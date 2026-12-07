@@ -23,15 +23,15 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 /-!
 # Transverse Screen Rotations, Equipartition of Null Mean Curvature, and Umbilic Obstructions
 
-Section 3.1 (`The Equipartition Condition`) of Menon & Adhikari (`arXiv:2603.14046v1`), proved under
-standard Lean axioms, plus genuine 4D Lorentzian counterexamples for Eq. (5) and Theorem 3:
+Section 3.1 (`The Equipartition Condition`) of Menon & Adhikari (`arXiv:2603.14046v1`), proved
+under standard Lean axioms, plus genuine 4D Lorentzian counterexamples for Eq. (7) and Theorem 3:
 * Transverse rotations (`rotatedS_cov_diag_eq`, `rotatedAlpha_cov_diag_eq`,
   `rotated_equipartition_iff`, `rotated_equipartition_iff_tan_eq`,
-  `rotated_equipartition_pi_div_four_of_cross_eq_zero`) and Eq. (5) sign witness
-  `errata_rotangle_sign_counterexample` (`\label{rotangle}`, `Arxiv_macro.tex` lines 319--356).
+  `rotated_equipartition_pi_div_four_of_cross_eq_zero`) and Eq. (7) sign witness
+  `errata_rotangle_sign_counterexample` (`Arxiv_macro.tex` lines 319--356).
 * Pointwise and smooth local Theorem 3 (`exists_equipartition_angle`, `theorem3_equigen_pointwise`,
   `exists_smooth_equipartition_tetrad`, `theorem3_equigen_smooth_local`) and topological winding
-  obstruction `errata_theorem3_umbilic_no_smooth_frame` (`\label{equigen}`, lines 308--357).
+  obstruction `errata_theorem3_umbilic_no_smooth_frame` (`Arxiv_macro.tex` lines 308--357).
 -/
 
 public section

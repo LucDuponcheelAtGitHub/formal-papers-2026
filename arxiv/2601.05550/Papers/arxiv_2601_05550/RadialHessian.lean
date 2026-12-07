@@ -734,43 +734,32 @@ theorem pHessian_radial_scale {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) {p μ 
   have hgrad_norm : ‖gradient wμ x‖ = μ * ‖gradient w (μ • x)‖ := by
     rw [hgwμ, hgw, norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs,
       mul_div_assoc, abs_mul, abs_of_pos hμ]; ring
-  have hpGrad_eq : ∀ y : Euc n, pGrad p wμ y = μ ^ (p - 1) • pGrad p w (μ • y) := fun y ↦ by
-    have hwy : gradient wμ y = μ • gradient w (μ • y) := by
-      have hwμ_eq : wμ = fun z ↦ w (μ • z) :=
-        funext fun z ↦ by simp only [w, wμ, norm_smul, Real.norm_eq_abs, abs_of_pos hμ]
-      have hfd : fderiv ℝ wμ y = μ • fderiv ℝ w (μ • y) := by
-        rw [hwμ_eq]
-        by_cases hdy : DifferentiableAt ℝ w (μ • y)
-        · have hc : HasFDerivAt (fun z ↦ w (μ • z))
-              ((fderiv ℝ w (μ • y)).comp (μ • ContinuousLinearMap.id ℝ (Euc n))) y :=
-            hdy.hasFDerivAt.comp y (μ • ContinuousLinearMap.id ℝ (Euc n)).hasFDerivAt
-          rw [hc.fderiv]; ext z; simp
-        · have hnd : ¬ DifferentiableAt ℝ (fun z ↦ w (μ • z)) y := fun hd ↦ by
-            have hinv_eq : (μ⁻¹ • ContinuousLinearMap.id ℝ (Euc n)) (μ • y) = y := by
-              simp [smul_smul, mul_inv_cancel₀ hμ.ne']
-            have hinv := (hinv_eq ▸ hd).comp (μ • y)
-              (μ⁻¹ • ContinuousLinearMap.id ℝ (Euc n)).differentiableAt
-            have heq : ((fun z : Euc n ↦ w (μ • z)) ∘ (μ⁻¹ • id)) = w :=
-              funext fun z ↦ by simp [smul_smul, mul_inv_cancel₀ hμ.ne']
-            exact hdy (heq ▸ hinv)
-          rw [fderiv_zero_of_not_differentiableAt hnd,
-            fderiv_zero_of_not_differentiableAt hdy, smul_zero]
-      change (InnerProductSpace.toDual ℝ _).symm (fderiv ℝ wμ y) =
-        μ • (InnerProductSpace.toDual ℝ _).symm (fderiv ℝ w (μ • y))
-      rw [hfd, map_smul]
-    by_cases hg0 : gradient w (μ • y) = 0
-    · have hgμ0 : gradient wμ y = 0 := by rw [hwy, hg0, smul_zero]
-      simp [pGrad_def, hg0, hgμ0]
-    · have hgμ_ne : gradient wμ y ≠ 0 := by rw [hwy]; exact smul_ne_zero hμ.ne' hg0
-      rw [pGrad_def, pGrad_def]; simp only [hgμ_ne, hg0, ↓reduceIte]
-      rw [hwy, norm_smul, Real.norm_eq_abs, abs_of_pos hμ,
-        Real.mul_rpow hμ.le (norm_nonneg _), smul_smul, smul_smul]
-      congr 1
-      calc μ ^ (p - 2) * ‖gradient w (μ • y)‖ ^ (p - 2) * μ
-          = (μ ^ (p - 2) * μ) * ‖gradient w (μ • y)‖ ^ (p - 2) := by ring
-        _ = μ ^ (p - 1) * ‖gradient w (μ • y)‖ ^ (p - 2) := by rw [rpow_sub_two_mul hμ]
+  have hdv_c1_x : ContDiffAt ℝ 1 (deriv v) (μ * ‖x‖) := contDiffAt_deriv_one hv
+  have hpGrad_ev : pGrad p wμ =ᶠ[𝓝 x] fun y ↦ μ ^ (p - 1) • pGrad p w (μ • y) := by
+    have hcont : ContinuousAt (fun y : Euc n ↦ μ * ‖y‖) x :=
+      continuousAt_const.mul continuous_norm.continuousAt
+    filter_upwards [eventually_ne_nhds hx,
+      hcont.eventually (hdv_c1_x.continuousAt.eventually (lt_mem_nhds hv')),
+      hcont.eventually ((hv.eventually (by norm_num)).mono
+        fun t ht ↦ ht.differentiableAt (by norm_num))] with y hy hpos hdiff
+    have hμy_ne : μ • y ≠ 0 := smul_ne_zero hμ.ne' hy
+    have hnorm_μy : ‖μ • y‖ = μ * ‖y‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos hμ]
+    have hpw : pGrad p w (μ • y) =
+        ((deriv v (μ * ‖y‖)) ^ (p - 1) / (μ * ‖y‖)) • (μ • y) := by
+      simpa only [hnorm_μy] using pGrad_radial_of_pos hμy_ne
+        (hnorm_μy.symm ▸ hdiff) (hnorm_μy.symm ▸ hpos)
+    have hdvμ : HasDerivAt (fun r ↦ v (μ * r)) (deriv v (μ * ‖y‖) * μ) ‖y‖ :=
+      hdiff.hasDerivAt.comp ‖y‖ (by simpa using (hasDerivAt_id ‖y‖).const_mul μ)
+    have hpwμ : pGrad p wμ y = ((deriv v (μ * ‖y‖) * μ) ^ (p - 1) / ‖y‖) • y := by
+      have h1 := pGrad_radial_of_pos (p := p) (v := fun r ↦ v (μ * r)) hy
+        hdvμ.differentiableAt (hdvμ.deriv ▸ mul_pos hpos hμ)
+      rw [hdvμ.deriv] at h1; exact h1
+    rw [hpwμ, hpw, Real.mul_rpow hpos.le hμ.le, smul_smul, smul_smul]
+    congr 1
+    have hny : ‖y‖ ≠ 0 := norm_ne_zero_iff.mpr hy
+    field_simp [hμ.ne', hny]
   have hpGrad_diff : DifferentiableAt ℝ (pGrad p w) (μ • x) := by
-    have hdv_c1 : ContDiffAt ℝ 1 (deriv v) ‖μ • x‖ := contDiffAt_deriv_one (hnorm_μx.symm ▸ hv)
+    have hdv_c1 : ContDiffAt ℝ 1 (deriv v) ‖μ • x‖ := hnorm_μx.symm ▸ hdv_c1_x
     have hψ_diff : DifferentiableAt ℝ (fun t ↦ (deriv v t) ^ (p - 1)) ‖μ • x‖ :=
       ((Real.hasDerivAt_rpow_const (Or.inl (hnorm_μx.symm ▸ hv').ne')).comp ‖μ • x‖
         (hdv_c1.differentiableAt (by norm_num)).hasDerivAt).differentiableAt
@@ -786,12 +775,12 @@ theorem pHessian_radial_scale {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) {p μ 
       hψ_diff.hasDerivAt).differentiableAt.congr_of_eventuallyEq hev
   have hmat : pHessianMatrix p wμ x = μ ^ p • pHessianMatrix p w (μ • x) := by
     have hfd_wμ : fderiv ℝ (pGrad p wμ) x = μ ^ p • fderiv ℝ (pGrad p w) (μ • x) := by
-      rw [show pGrad p wμ = fun y ↦ μ ^ (p - 1) • pGrad p w (μ • y) from funext hpGrad_eq]
-      have h2 : HasFDerivAt (fun y ↦ μ ^ (p - 1) • pGrad p w (μ • y))
+      have h2 : HasFDerivAt (pGrad p wμ)
           (μ ^ (p - 1) • ((fderiv ℝ (pGrad p w) (μ • x)).comp
             (μ • ContinuousLinearMap.id ℝ (Euc n)))) x :=
-        (hpGrad_diff.hasFDerivAt.comp x
-          (μ • ContinuousLinearMap.id ℝ (Euc n)).hasFDerivAt).const_smul (μ ^ (p - 1))
+        ((hpGrad_diff.hasFDerivAt.comp x
+          (μ • ContinuousLinearMap.id ℝ (Euc n)).hasFDerivAt).const_smul
+            (μ ^ (p - 1))).congr_of_eventuallyEq hpGrad_ev
       rw [h2.fderiv]; ext z i
       simp only [smul_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
         map_smul, smul_smul, PiLp.smul_apply, smul_eq_mul]

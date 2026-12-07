@@ -26,7 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2602.10696"
     source_category: "arxiv"
     arxiv: "2602.10696"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     venue: "arXiv stat.ML (2026)"
     note: "source_tarball_sha256=be01be2f132144088a76da6fc2a7f4a34f63a78fd8b25d755227d6d8fa382b8d"
 

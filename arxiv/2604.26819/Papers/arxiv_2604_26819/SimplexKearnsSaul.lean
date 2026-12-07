@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yihan Zhang, "Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order",
-   arXiv:2604.26819 (v1), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
+   arXiv:2604.26819 (v2), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
    Section 5). Modifications: AI-generated Lean 4 formalization adapted from the source preprint;
@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Artanh
 
 This module formalizes the geometric, extremal, and moment-generating-function ingredients for the
 high-dimensional regular-simplex sub-Gaussian construction in Appendix B of Yihan Zhang, *Sharp
-One-Dimensional Sub-Gaussian Comparison in Convex Order* (`arXiv:2604.26819v1`):
+One-Dimensional Sub-Gaussian Comparison in Convex Order* (`arXiv:2604.26819v2`):
 
 1. **Regular simplex frames (`IsRegularSimplexFrame`)**: characterization of $(d + 1)$-tuples
    $u_1, \dots, u_{d + 1} \in \mathbb{R}^d$ with $\|u_i\|^2 = d$ and $\langle u_i, u_j \rangle = -1$
@@ -59,7 +59,7 @@ One-Dimensional Sub-Gaussian Comparison in Convex Order* (`arXiv:2604.26819v1`):
 
 ## Source correspondence
 
-- `cx_mgf.tex` (`arXiv:2604.26819v1`):
+- `cx_mgf.tex` (`arXiv:2604.26819v2`):
   - `\label{eqn:sigmad}` (line 179): `Papers.arxiv_2604_26819.simplexSigma`,
     `Papers.arxiv_2604_26819.simplexSigma_pos`, `Papers.arxiv_2604_26819.simplexSigma_sq`,
     `Papers.arxiv_2604_26819.simplexSigma_two`.

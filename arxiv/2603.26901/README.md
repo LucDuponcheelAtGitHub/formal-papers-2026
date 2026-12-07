@@ -1,5 +1,7 @@
 # Biased Mean Quadrangle and Applications (`arXiv:2603.26901v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, theorems, propositions, corollaries, examples, and optimization reformulations from *Biased Mean Quadrangle and Applications* (`arXiv:2603.26901v1`). All declarations live inside `namespace Papers.arxiv_2603_26901` and are proved `sorry`-free under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

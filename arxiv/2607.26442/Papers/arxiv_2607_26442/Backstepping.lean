@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Velimir Todorovski, Kwang Hak Kim,
    Alessandro Astolfi, Miroslav Krstic, "Global Exponential Stabilization of the Kinematic
-   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v1),
+   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v2),
    https://arxiv.org/abs/2607.26442. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 
 Formalizes the definitions, algebraic identities, smoothness properties, and feedback laws of
 Section 3 of *Global Exponential Stabilization of the Kinematic Bicycle Model of a Car in Polar
-Coordinates* (`arXiv:2607.26442v1`): the smooth bounded trigonometric functions $\psi_1, \psi_2$,
+Coordinates* (`arXiv:2607.26442v2`): the smooth bounded trigonometric functions $\psi_1, \psi_2$,
 the normalization factor $N(s) = \sqrt{1 + s^2}$, the strict-feedback reformulations, the
 backstepping and range-normalized coordinate transformations, and the smooth feedback laws.
 
@@ -51,7 +51,7 @@ backstepping and range-normalized coordinate transformations, and the smooth fee
 
 ## Source correspondence
 
-- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v1`),
+- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v2`),
   Section 3 & Section 4.1:
   - ,  `(5)`–`(6)`: `psi1`, `psi2`.
   -  `(7)`: `polarBicycleField_eq_backstep1`.

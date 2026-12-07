@@ -1,5 +1,7 @@
 # When Can a Posterior Predictive Check Identify the Learning Rate? (`arXiv:2606.07169v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of Nam Anh Le's paper
 *When can a posterior predictive check identify the learning rate? Exact degeneracy in Gaussian
 models and implications for Generalised Bayesian Inference* (`arXiv:2606.07169v1`, 2026-06-05),

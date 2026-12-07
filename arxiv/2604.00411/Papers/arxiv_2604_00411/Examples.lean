@@ -11,16 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2604_00411.Corollaries
 public import Papers.arxiv_2604_00411.MBitScheme
-public import Mathlib.Analysis.SpecificLimits.Normed
 
+import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Concrete itDPF Instantiations, Joint Non-Vacuity, and Errata Counterexamples
+# Concrete itDPF Instantiations, Joint Non-Vacuity, and Discrepancy Counterexamples
 
 This module provides concrete, axiom-free instantiations of the `ringEDPIR` and `mBitRingEDPIR`
 frameworks from `arXiv:2604.00411v1` together with compiling counterexamples for the documented
@@ -31,18 +32,22 @@ statement discrepancies:
    servers `0, ..., ℓ - 2` and setting server `ℓ - 1`'s key to `f - ∑ j, k_j` yields a
    correct (`additiveSharingDPF_isCorrect`) and perfectly `(ℓ - 1)`-private
    (`additiveSharingDPF_isPerfectPrivate`) `ℓ`-server itDPF scheme.
-2. **Joint non-vacuity on genuine prime-power rings (`τ ≥ 2`)**:
+2. **Joint non-vacuity on prime-power rings (`τ ≥ 2`) and Corollary 4 (`d = 1, t ∈ {2, 3}`)**:
    - `ringEDPIR_zmod8_nonvacuity`: `ringEDPIR (additiveSharingDPF 4 5 (ZMod (2 ^ 3)))` (`p = 2,
      τ = 3, ℓ = 4, t = 3, n = 5`) simultaneously satisfies `IsCorrect`, `IsPerfectPrivate 3`,
      `IsVerifiable 3 (4⁻¹)`, and `commComplexity lam = 4 * (5 * 3 + 3)`.
    - `ringEDPIR_zmod9_nonvacuity`: `ringEDPIR (additiveSharingDPF 4 5 (ZMod (3 ^ 2)))` (`p = 3,
      τ = 2, ℓ = 4, t = 3, n = 5`) simultaneously satisfies `IsCorrect`, `IsPerfectPrivate 3`,
      and `IsVerifiable 3 (6⁻¹)`.
+   - `corollary4_d1_unconditional`: instantiates `corollary4` unconditionally at `d = 1` and
+     `t ∈ {2, 3}` (`3`-server `2`-private and `4`-server `3`-private over `ZMod p`) via
+     `additiveSharingDPF`.
 3. **Statistical-privacy verifiability slack counterexample (`biasedTwoServerDPF`)**:
    - `biasedTwoServerDPF` is a `2`-server, `1`-bit itDPF over `ZMod 3` with key space
      `Fin 2 × ZMod 3` that leaks the secret payload `f 0 = 1` vs `f 0 = 2` with statistical
      distance `ε` (`0 < ε ≤ 1 / 3`) to server `0`.
-   - `statisticalPrivacy_verifiability_slack_counterexample` proves that
+   - `statisticalPrivacy_verifiability_slack_counterexample` and
+     `statisticalPrivacy_verifiability_slack_negligible_counterexample` prove that
      `¬ (ringEDPIR (biasedTwoServerDPF ε)).IsVerifiable 1 (1 / 2)`, showing that the statistical
      distance slack `+ δ(λ)` in `ringEDPIR_isVerifiable_of_statisticallyPrivateWith` cannot be
      dropped under statistical `t`-privacy alone.
@@ -60,35 +65,37 @@ statement discrepancies:
 - `Papers.arxiv_2604_00411.additiveSharingDPF_isPerfectPrivate`
 - `Papers.arxiv_2604_00411.ringEDPIR_zmod8_nonvacuity`
 - `Papers.arxiv_2604_00411.ringEDPIR_zmod9_nonvacuity`
+- `Papers.arxiv_2604_00411.corollary4_d1_unconditional`
 - `Papers.arxiv_2604_00411.biasedTwoServerDPF`
 - `Papers.arxiv_2604_00411.biasedTwoServerDPF_isCorrect`
 - `Papers.arxiv_2604_00411.biasedTwoServerDPF_isStatisticallyPrivateWith`
 - `Papers.arxiv_2604_00411.biasedTwoServerDPF_isStatisticallyPrivate`
 - `Papers.arxiv_2604_00411.statisticalPrivacy_verifiability_slack_counterexample`
+- `Papers.arxiv_2604_00411.statisticalPrivacy_verifiability_slack_negligible_counterexample`
 - `Papers.arxiv_2604_00411.zmod4_unit_linear_two_solutions`
 - `Papers.arxiv_2604_00411.mBitRingEDPIR_not_isCorrect_of_gt`
 
 ## Source correspondence
 
-- `arxiv_ver.tex` (Section 3 `\label{sec:pirrv}`,
-  Theorem 1 `\label{thm:correctness}`, Theorem 2 `\label{thm:privacy}`,
-  Theorem 3 `\label{thm:verifiable}`, Theorem 4, and Appendix A `\label{sec:mbit}`).
+- `arxiv_ver.tex` (Section 3, Theorem 1, Theorem 2, Theorem 3, Theorem 4, Corollary 4,
+  and Appendix A).
 
 ## Formalization Notes
 
-- In `\label{thm:verifiable}` (Section 3.2) and `\label{thm:verifiable2}` (Appendix A), the paper
-  claims `(t, |R*|⁻¹)`-verifiability (resp. `(t, (2^m - 1) / |R*|)`-verifiability) under
+- In Theorem 3 (Section 3.2) and Theorem 7 (Appendix A), the paper claims
+  `(t, |R*|⁻¹)`-verifiability (resp. `(t, (2^m - 1) / |R*|)`-verifiability) under
   `t`-privacy without distinguishing perfect from statistical `t`-privacy.
-  `statisticalPrivacy_verifiability_slack_counterexample` refutes `(1, |R*|⁻¹)`-verifiability
-  under statistical `1`-privacy alone.
-- In `\label{Lemma:verifiability2}` (Appendix A), the proof asserts at most `1` unit solution to
+  `statisticalPrivacy_verifiability_slack_counterexample` and
+  `statisticalPrivacy_verifiability_slack_negligible_counterexample` refute
+  `(1, |R*|⁻¹)`-verifiability under statistical `1`-privacy alone.
+- In Lemma 2 (Appendix A), the proof asserts at most `1` unit solution to
   `Δ = β · (x̂_α - x_α)` for each `x̂_α ≠ x_α`; `zmod4_unit_linear_two_solutions` gives `2` unit
   solutions over `ZMod (2 ^ 2)`.
-- In `\label{thm:correctness2}` (Appendix A), correctness is stated for arbitrary `m ≥ 1` without
+- In Theorem 5 (Appendix A), correctness is stated for arbitrary `m ≥ 1` without
   `2 ^ m ≤ p ^ τ`; `mBitRingEDPIR_not_isCorrect_of_gt` refutes correctness at `m = 2, p = 2, τ = 1`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal BigOperators
 
@@ -100,7 +107,7 @@ section AdditiveSharing
 
 /-- Expand `ℓ`-server additive sharing from `ℓ - 1` uniform random functions `k₀, ..., k_{ℓ-2}`
 by setting the last server's key (`ℓ - 1`) to `f - ∑ j : Fin (ℓ - 1), r j`. -/
-def expandAdditiveShare {ℓ n : ℕ} {G : Type*} [AddCommGroup G]
+@[expose] def expandAdditiveShare {ℓ n : ℕ} {G : Type*} [AddCommGroup G]
     (f : Fin n → G) (r : Fin (ℓ - 1) → (Fin n → G)) : Fin ℓ → (Fin n → G) :=
   fun j ↦ if h : j.1 < ℓ - 1 then r ⟨j.1, h⟩ else f - ∑ m : Fin (ℓ - 1), r m
 
@@ -193,14 +200,95 @@ private lemma expandAdditiveShare_shiftSharesForMissing {ℓ n : ℕ} {G : Type*
       simp [shiftSharesForMissing, hj₀]
     rw [hshift, expandAdditiveShare_lt f₁ r hjt, expandAdditiveShare_lt f₀ r hjt]
 
+/-- Canonical fixed-width bit-string encoding of an element of a finite type `G` into
+`Nat.clog 2 (Fintype.card G)` bits. -/
+@[expose] noncomputable def encodeFintypeElem {G : Type*} [Fintype G] (x : G) : List Bool :=
+  let i : ℕ := (Fintype.equivFin G x).1
+  List.ofFn (fun b : Fin (Nat.clog 2 (Fintype.card G)) ↦ i.testBit b.1)
+
+/-- Length of `encodeFintypeElem x` is `Nat.clog 2 (Fintype.card G)`. -/
+@[simp]
+theorem encodeFintypeElem_length {G : Type*} [Fintype G] (x : G) :
+    (encodeFintypeElem x).length = Nat.clog 2 (Fintype.card G) := by
+  simp [encodeFintypeElem]
+
+/-- `encodeFintypeElem` is injective on any `Fintype G`. -/
+theorem encodeFintypeElem_injective {G : Type*} [Fintype G] :
+    Function.Injective (encodeFintypeElem (G := G)) := by
+  intro x y h
+  have hx_lt : (Fintype.equivFin G x).1 < 2 ^ Nat.clog 2 (Fintype.card G) :=
+    lt_of_lt_of_le (Fintype.equivFin G x).2 (Nat.le_pow_clog (by norm_num) (Fintype.card G))
+  have hy_lt : (Fintype.equivFin G y).1 < 2 ^ Nat.clog 2 (Fintype.card G) :=
+    lt_of_lt_of_le (Fintype.equivFin G y).2 (Nat.le_pow_clog (by norm_num) (Fintype.card G))
+  have hbit : ∀ b : ℕ, b < Nat.clog 2 (Fintype.card G) →
+      (Fintype.equivFin G x).1.testBit b = (Fintype.equivFin G y).1.testBit b := by
+    intro b hb
+    have hget : (encodeFintypeElem x)[b]'(by rw [encodeFintypeElem_length]; exact hb) =
+        (encodeFintypeElem y)[b]'(by rw [encodeFintypeElem_length]; exact hb) := by
+      simp only [h]
+    simpa [encodeFintypeElem] using hget
+  have hval : (Fintype.equivFin G x).1 = (Fintype.equivFin G y).1 := by
+    apply Nat.eq_of_testBit_eq
+    intro b
+    by_cases hb : b < Nat.clog 2 (Fintype.card G)
+    · exact hbit b hb
+    · have hb' : Nat.clog 2 (Fintype.card G) ≤ b := Nat.le_of_not_lt hb
+      have hpow : 2 ^ Nat.clog 2 (Fintype.card G) ≤ 2 ^ b :=
+        Nat.pow_le_pow_right (by norm_num) hb'
+      rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hx_lt hpow),
+        Nat.testBit_lt_two_pow (lt_of_lt_of_le hy_lt hpow)]
+  exact (Fintype.equivFin G).injective (Fin.ext hval)
+
+/-- Canonical fixed-width bit-string encoding of a key `k : Fin n → G` by concatenating the
+`Nat.clog 2 (Fintype.card G)`-bit encodings of each coordinate `k i`. -/
+@[expose] noncomputable def encodeFinFun {n : ℕ} {G : Type*} [Fintype G]
+    (k : Fin n → G) : List Bool :=
+  (List.ofFn fun i : Fin n ↦ encodeFintypeElem (k i)).flatten
+
+/-- Length of `encodeFinFun k` is `n * Nat.clog 2 (Fintype.card G)`. -/
+@[simp]
+theorem encodeFinFun_length {n : ℕ} {G : Type*} [Fintype G] (k : Fin n → G) :
+    (encodeFinFun k).length = n * Nat.clog 2 (Fintype.card G) := by
+  induction n with
+  | zero => simp [encodeFinFun]
+  | succ n ih =>
+    simp only [encodeFinFun, List.ofFn_succ, List.flatten_cons, List.length_append,
+      encodeFintypeElem_length] at ih ⊢
+    rw [ih (fun i : Fin n ↦ k i.succ), Nat.succ_mul, add_comm]
+
+/-- `encodeFinFun` is injective on `Fin n → G`. -/
+theorem encodeFinFun_injective {n : ℕ} {G : Type*} [Fintype G] :
+    Function.Injective (encodeFinFun (n := n) (G := G)) := by
+  induction n with
+  | zero =>
+    intro k₁ k₂ _
+    exact Subsingleton.elim k₁ k₂
+  | succ n ih =>
+    intro k₁ k₂ h
+    simp only [encodeFinFun, List.ofFn_succ, List.flatten_cons] at h
+    have hlen : (encodeFintypeElem (k₁ 0)).length = (encodeFintypeElem (k₂ 0)).length := by
+      simp [encodeFintypeElem_length]
+    have hsplit := List.append_inj h hlen
+    have h0 : k₁ 0 = k₂ 0 := encodeFintypeElem_injective hsplit.1
+    have htail : (fun i : Fin n ↦ k₁ i.succ) = fun i : Fin n ↦ k₂ i.succ := ih hsplit.2
+    ext i
+    cases i using Fin.cases with
+    | zero => exact h0
+    | succ j => exact congrFun htail j
+
 /-- `ℓ`-server additive-sharing itDPF scheme for `1 ≤ ℓ`, database size `n`, and finite additive
 commutative group `G`: `gen` samples `ℓ - 1` independent uniform functions `Fin n → G` and sets the
 last server's key to `f - ∑_{j < ℓ - 1} k_j`. -/
-noncomputable def additiveSharingDPF (ℓ n : ℕ) (G : Type*) [AddCommGroup G] [Fintype G]
+@[expose] noncomputable def additiveSharingDPF (ℓ n : ℕ) (G : Type*) [AddCommGroup G] [Fintype G]
     (_hℓ : 1 ≤ ℓ) : ItDPFScheme ℓ n G (Fin n → G) where
   gen _ f := (PMF.uniformFintype (Fin (ℓ - 1) → (Fin n → G))).map (expandAdditiveShare f)
   eval _ k i := k i
-  keyBitLen _ := n * Nat.clog 2 (Fintype.card G)
+  encodeKey := encodeFinFun
+  encodeKey_injective := encodeFinFun_injective
+  keyBitLen_bdd _ := by
+    refine ⟨n * Nat.clog 2 (Fintype.card G), ?_⟩
+    rintro m ⟨_, k, j, _, rfl⟩
+    simp [encodeFinFun_length]
 
 /-- Definitional unfolding of `(additiveSharingDPF ℓ n G hℓ).gen`. -/
 @[simp]
@@ -215,11 +303,20 @@ theorem additiveSharingDPF_eval (ℓ n : ℕ) (G : Type*) [AddCommGroup G] [Fint
     (j : Fin ℓ) (k : Fin n → G) (i : Fin n) :
     (additiveSharingDPF ℓ n G hℓ).eval j k i = k i := rfl
 
-/-- Definitional unfolding of `(additiveSharingDPF ℓ n G hℓ).keyBitLen`. -/
+/-- Definitional unfolding of `(additiveSharingDPF ℓ n G hℓ).encodeKey`. -/
+@[simp]
+theorem additiveSharingDPF_encodeKey (ℓ n : ℕ) (G : Type*) [AddCommGroup G] [Fintype G]
+    (hℓ : 1 ≤ ℓ) (k : Fin n → G) :
+    (additiveSharingDPF ℓ n G hℓ).encodeKey k = encodeFinFun k := rfl
+
+/-- Derived worst-case key bit-length of `(additiveSharingDPF ℓ n G hℓ)` when `0 < n`. -/
 @[simp]
 theorem additiveSharingDPF_keyBitLen (ℓ n : ℕ) (G : Type*) [AddCommGroup G] [Fintype G]
-    (hℓ : 1 ≤ ℓ) (lam : ℕ) :
-    (additiveSharingDPF ℓ n G hℓ).keyBitLen lam = n * Nat.clog 2 (Fintype.card G) := rfl
+    (hℓ : 1 ≤ ℓ) (hn : 0 < n) (lam : ℕ) :
+    (additiveSharingDPF ℓ n G hℓ).keyBitLen lam = n * Nat.clog 2 (Fintype.card G) := by
+  refine ItDPFScheme.keyBitLen_eq_of_const (additiveSharingDPF ℓ n G hℓ) hn hℓ lam _ ?_
+  intro _ _ k j _
+  exact encodeFinFun_length (k j)
 
 /-- The additive-sharing itDPF `additiveSharingDPF ℓ n G hℓ` is correct. -/
 theorem additiveSharingDPF_isCorrect (ℓ n : ℕ) (G : Type*) [AddCommGroup G] [Fintype G]
@@ -292,7 +389,14 @@ theorem ringEDPIR_zmod8_nonvacuity (lam : ℕ) :
   · have hver := ringEDPIR_isVerifiable_of_perfectPrivate (p := 2) (τ := 3) (by omega) hcorr hpriv
     have hval : (((2 ^ 3 - 2 ^ (3 - 1) : ℕ) : ℝ)⁻¹) = (4 : ℝ)⁻¹ := by norm_num
     exact hval ▸ hver
-  · rw [ringEDPIR_commComplexity (p := 2) (τ := 3) dpf (by omega) lam, additiveSharingDPF_keyBitLen,
+  · have hconst : ∀ (α : Fin 5) (β : ZMod (2 ^ 3)) (k : Fin 4 → Fin 5 → ZMod (2 ^ 3))
+        (j : Fin 4), k ∈ (dpf.gen lam (pointFunction 5 α β)).support →
+          (dpf.encodeKey (k j)).length = dpf.keyBitLen lam := by
+      intro _ _ k j _
+      rw [additiveSharingDPF_keyBitLen 4 5 (ZMod (2 ^ 3)) (by omega) (by omega)]
+      exact encodeFinFun_length (k j)
+    rw [ringEDPIR_commComplexity (p := 2) (τ := 3) dpf (by omega) lam hconst,
+      additiveSharingDPF_keyBitLen 4 5 (ZMod (2 ^ 3)) (by omega) (by omega),
       ZMod.card, Nat.clog_pow 2 3 (by norm_num)]
 
 /-- Joint non-vacuity check on `ZMod (3 ^ 2)` (`p = 3, τ = 2, ℓ = 4, t = 3, n = 5`): `ZMod 9`
@@ -314,6 +418,103 @@ theorem ringEDPIR_zmod9_nonvacuity :
   have hval : (((3 ^ 2 - 3 ^ (2 - 1) : ℕ) : ℝ)⁻¹) = (6 : ℝ)⁻¹ := by norm_num
   exact hval ▸ hver
 
+private lemma example_one_le_logb_two {p : ℕ} (hp : 2 ≤ p) :
+    (1 : ℝ) ≤ Real.logb 2 (p : ℝ) := by
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hle : Real.log 2 ≤ Real.log (p : ℝ) :=
+    Real.log_le_log (by norm_num) (by exact_mod_cast hp)
+  rw [Real.logb, one_le_div hlog2_pos]
+  exact hle
+
+private lemma example_clog_two_le_two_mul_logb_two {p : ℕ} (hp : 2 ≤ p) :
+    (Nat.clog 2 p : ℝ) ≤ 2 * Real.logb 2 (p : ℝ) := by
+  have h1 : (1 : ℝ) ≤ Real.logb 2 (p : ℝ) := example_one_le_logb_two hp
+  by_cases hclog : Nat.clog 2 p ≤ 1
+  · have hcast : (Nat.clog 2 p : ℝ) ≤ 1 := by exact_mod_cast hclog
+    linarith
+  · have hclog_gt1 : 1 < Nat.clog 2 p := Nat.lt_of_not_le hclog
+    have hpow_lt : 2 ^ (Nat.clog 2 p - 1) < p := by
+      by_contra hle
+      have hclog_le := (Nat.clog_le_iff_le_pow (by norm_num)).mpr (Nat.le_of_not_lt hle)
+      omega
+    have hpow_lt_real : (2 : ℝ) ^ (Nat.clog 2 p - 1) < (p : ℝ) := by
+      exact_mod_cast hpow_lt
+    have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hlog_lt : ((Nat.clog 2 p - 1 : ℕ) : ℝ) * Real.log 2 < Real.log (p : ℝ) := by
+      rw [← Real.log_pow]
+      exact Real.log_lt_log (by positivity) hpow_lt_real
+    have hlogb_lt : ((Nat.clog 2 p - 1 : ℕ) : ℝ) < Real.logb 2 (p : ℝ) := by
+      rw [Real.logb, lt_div_iff₀ hlog2_pos]
+      exact hlog_lt
+    have hsub : ((Nat.clog 2 p - 1 : ℕ) : ℝ) = (Nat.clog 2 p : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega), Nat.cast_one]
+    linarith
+
+/-- **Unconditional non-vacuity witness for `corollary4` (`d = 1`, `t ∈ {2, 3}`)**:
+instantiating `ringEDPIR` with `additiveSharingDPF (1 * (t + 1)) n (ZMod (p ^ 1))` unconditionally
+satisfies all hypotheses and conclusions of `corollary4` at `d = 1, t ∈ {2, 3}` (where
+`⌊(2 * 1 + 1) / t⌋ = 1` gives linear communication `O(log₂ p · n)`). -/
+theorem corollary4_d1_unconditional (t : ℕ) (ht2 : 2 ≤ t) (ht3 : t ≤ 3) :
+    let dpf : ∀ (p : {p : ℕ // p.Prime}) (n : ℕ),
+        ItDPFScheme (1 * (t + 1)) n (ZMod (p.1 ^ 1)) (Fin n → ZMod (p.1 ^ 1)) :=
+      fun p n ↦
+        have : Fact p.1.Prime := ⟨p.2⟩
+        additiveSharingDPF (1 * (t + 1)) n (ZMod (p.1 ^ 1)) (by omega)
+    (∀ (p : {p : ℕ // p.Prime}) (n : ℕ),
+      have : Fact p.1.Prime := ⟨p.2⟩
+      (ringEDPIR (dpf p n)).IsCorrect) ∧
+    (∀ (p : {p : ℕ // p.Prime}) (n : ℕ),
+      have : Fact p.1.Prime := ⟨p.2⟩
+      (ringEDPIR (dpf p n)).IsPerfectPrivate t) ∧
+    (∀ (p : {p : ℕ // p.Prime}) (n : ℕ),
+      have : Fact p.1.Prime := ⟨p.2⟩
+      (ringEDPIR (dpf p n)).IsVerifiable t (((p.1 - 1 : ℕ) : ℝ)⁻¹)) ∧
+    ((fun x : ℕ × {p : ℕ // p.Prime} × ℕ ↦
+        have : Fact x.2.1.1.Prime := ⟨x.2.1.2⟩
+        ((ringEDPIR (dpf x.2.1 x.1)).commComplexity x.2.2 : ℝ))
+      =O[Filter.atTop ×ˢ (⊤ : Filter {p : ℕ // p.Prime}) ×ˢ (⊤ : Filter ℕ)]
+      (fun x ↦ Real.logb 2 x.2.1.1 *
+        (x.1 : ℝ) ^ ((1 : ℝ) / (((2 * 1 + 1) / t : ℕ) : ℝ)))) := by
+  intro dpf
+  have hcorr : ∀ p n, (dpf p n).IsCorrect := fun p n ↦ by
+    have : Fact p.1.Prime := ⟨p.2⟩
+    exact additiveSharingDPF_isCorrect (1 * (t + 1)) n (ZMod (p.1 ^ 1)) (by omega)
+  have hpriv : ∀ p n, (dpf p n).IsPerfectPrivate t := fun p n ↦ by
+    have : Fact p.1.Prime := ⟨p.2⟩
+    have h := additiveSharingDPF_isPerfectPrivate (1 * (t + 1)) n (ZMod (p.1 ^ 1)) (by omega)
+    simpa [Nat.one_mul, Nat.add_sub_cancel] using h
+  have hkey :
+      (fun x : ℕ × {p : ℕ // p.Prime} × ℕ ↦ ((dpf x.2.1 x.1).keyBitLen x.2.2 : ℝ))
+        =O[Filter.atTop ×ˢ (⊤ : Filter {p : ℕ // p.Prime}) ×ˢ (⊤ : Filter ℕ)]
+      (fun x ↦ Real.logb 2 x.2.1.1 * (x.1 : ℝ) ^ ((1 : ℝ) / (((2 * 1 + 1) / t : ℕ) : ℝ))) := by
+    refine Asymptotics.IsBigO.of_bound 2 (Filter.Eventually.of_forall fun ⟨n, p, lam⟩ ↦ ?_)
+    have hdiv : (2 * 1 + 1) / t = 1 := by
+      have : t = 2 ∨ t = 3 := by omega
+      rcases this with rfl | rfl <;> decide
+    have hlen_le : (dpf p n).keyBitLen lam ≤ n * Nat.clog 2 p.1 := by
+      have : Fact p.1.Prime := ⟨p.2⟩
+      refine ItDPFScheme.keyBitLen_le _ _ _ fun _ _ k j _ ↦ ?_
+      change (encodeFinFun (k j)).length ≤ n * Nat.clog 2 p.1
+      rw [encodeFinFun_length, ZMod.card, pow_one]
+    have hclog := example_clog_two_le_two_mul_logb_two p.2.two_le
+    have hlog_nonneg : 0 ≤ Real.logb 2 (p.1 : ℝ) :=
+      le_trans zero_le_one (example_one_le_logb_two p.2.two_le)
+    have hlen_real : ((dpf p n).keyBitLen lam : ℝ) ≤
+        2 * (Real.logb 2 (p.1 : ℝ) * (n : ℝ)) := by
+      have hcast : ((dpf p n).keyBitLen lam : ℝ) ≤ (n : ℝ) * (Nat.clog 2 p.1 : ℝ) := by
+        exact_mod_cast hlen_le
+      calc ((dpf p n).keyBitLen lam : ℝ)
+          ≤ (n : ℝ) * (Nat.clog 2 p.1 : ℝ) := hcast
+        _ ≤ (n : ℝ) * (2 * Real.logb 2 (p.1 : ℝ)) := by gcongr
+        _ = 2 * (Real.logb 2 (p.1 : ℝ) * (n : ℝ)) := by ring
+    have hrhs_nonneg : 0 ≤ Real.logb 2 (p.1 : ℝ) * (n : ℝ) :=
+      mul_nonneg hlog_nonneg (Nat.cast_nonneg n)
+    rw [hdiv]
+    simp only [Nat.cast_one, div_one, Real.rpow_one]
+    rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hrhs_nonneg]
+    exact hlen_real
+  exact corollary4 (by omega) (by omega) (by omega) (Or.inr ht2) dpf hcorr hpriv hkey
+
 end NonVacuity
 
 /-! ### Counterexample for Statistical-Privacy Verifiability Slack -/
@@ -330,7 +531,7 @@ private lemma three_mul_ofReal_div_three (x : ℝ) (_hx : 0 ≤ x) :
 pair `(tag, s₀) : Fin 2 × ZMod 3` and server `1`'s key is `(0, f 0 - s₀)` (so the tag is unused
 by server `1`, while server `0` sees `tag = 1` with probability `ε` when `f 0 = 1` and `0`
 otherwise). -/
-noncomputable def biasedKeyPMF (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
+@[expose] noncomputable def biasedKeyPMF (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
     (b : ZMod 3) : PMF (Fin 2 × ZMod 3) :=
   PMF.ofFintype
     (fun k : Fin 2 × ZMod 3 ↦
@@ -368,17 +569,32 @@ private lemma biasedKeyPMF_apply (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
 
 /-- Two-server additive key pair expanding server `0`'s key `k` with server `1`'s share
 `(0, b - k.2)` so that the evaluation outputs sum to `b`. -/
-def biasedPair (b : ZMod 3) (k : Fin 2 × ZMod 3) : Fin 2 → Fin 2 × ZMod 3
+@[expose] def biasedPair (b : ZMod 3) (k : Fin 2 × ZMod 3) : Fin 2 → Fin 2 × ZMod 3
   | 0 => k
   | 1 => (0, b - k.2)
 
 /-- Explicit `2`-server, `1`-bit itDPF scheme over `ZMod 3` whose server-`0` marginal leaks
 `f 0 = 1` versus `f 0 ≠ 1` with statistical distance `ε lam`. -/
-noncomputable def biasedTwoServerDPF (ε : ℕ → ℝ) (hε0 : ∀ lam, 0 ≤ ε lam)
+@[expose] noncomputable def biasedTwoServerDPF (ε : ℕ → ℝ) (hε0 : ∀ lam, 0 ≤ ε lam)
     (hε1 : ∀ lam, ε lam ≤ 1) : ItDPFScheme 2 1 (ZMod 3) (Fin 2 × ZMod 3) where
   gen lam f := (biasedKeyPMF (ε lam) (hε0 lam) (hε1 lam) (f 0)).map (biasedPair (f 0))
   eval _ k _ := k.2
-  keyBitLen _ := 3
+  encodeKey k := [decide (k.1 = 1)] ++ zmodEncode 3 k.2
+  encodeKey_injective := by
+    intro k₁ k₂ h
+    have hsplit := List.append_inj h (by simp)
+    have htag : k₁.1 = k₂.1 := by
+      have ht := List.cons.inj hsplit.1 |>.1
+      rcases k₁ with ⟨t₁, _⟩
+      rcases k₂ with ⟨t₂, _⟩
+      fin_cases t₁ <;> fin_cases t₂ <;> simp at ht ⊢
+    have hs : k₁.2 = k₂.2 := zmodEncode_injective 3 hsplit.2
+    exact Prod.ext htag hs
+  keyBitLen_bdd _ := by
+    refine ⟨3, ?_⟩
+    rintro m ⟨_, k, j, _, rfl⟩
+    have hclog : Nat.clog 2 3 = 2 := by decide
+    simp [zmodEncode_length, hclog]
 
 @[simp]
 theorem biasedTwoServerDPF_gen (ε : ℕ → ℝ) (hε0 : ∀ lam, 0 ≤ ε lam) (hε1 : ∀ lam, ε lam ≤ 1)
@@ -525,17 +741,17 @@ theorem biasedTwoServerDPF_isStatisticallyPrivateWith (ε : ℕ → ℝ) (hε0 :
         rw [huniv, Finset.sum_singleton] at hsum
         exact hsum
       rw [huniq, huniq]
-    rw [heq, Computability.statisticalDistance_self]
+    rw [heq, pmfStatDist_self]
     exact hε0 lam
   · have hcard1 : T.card = 1 := by
       have hpos : 0 < T.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hT0)
       omega
     obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp hcard1
     fin_cases j
-    · change Computability.statisticalDistance
+    · change pmfStatDist
           ((biasedTwoServerDPF ε hε0 hε1).genMarginal {0} lam (fun _ ↦ β₀))
           ((biasedTwoServerDPF ε hε0 hε1).genMarginal {0} lam (fun _ ↦ β₁)) ≤ ε lam
-      rw [Computability.statisticalDistance_def]
+      rw [pmfStatDist_eq_statisticalDistance, Computability.statisticalDistance_def]
       let e : (({(0 : Fin 2)} : Finset (Fin 2)) → Fin 2 × ZMod 3) ≃ Fin 2 × ZMod 3 :=
         { toFun := fun q ↦ q ⟨0, Finset.mem_singleton_self 0⟩
           invFun := fun k _ ↦ k
@@ -607,14 +823,14 @@ theorem biasedTwoServerDPF_isStatisticallyPrivateWith (ε : ℕ → ℝ) (hε0 :
               Finset.sum_le_sum fun s _ ↦ hterm1 s
           _ = ε lam := by simp [ZMod.card]; ring
       linarith
-    · change Computability.statisticalDistance
+    · change pmfStatDist
           ((biasedTwoServerDPF ε hε0 hε1).genMarginal {1} lam (fun _ ↦ β₀))
           ((biasedTwoServerDPF ε hε0 hε1).genMarginal {1} lam (fun _ ↦ β₁)) ≤ ε lam
       have heq : (biasedTwoServerDPF ε hε0 hε1).genMarginal {1} lam (fun _ ↦ β₀) =
           (biasedTwoServerDPF ε hε0 hε1).genMarginal {1} lam (fun _ ↦ β₁) := by
         ext q
         rw [biasedTwoServerDPF_marginal_one, biasedTwoServerDPF_marginal_one]
-      rw [heq, Computability.statisticalDistance_self]
+      rw [heq, pmfStatDist_self]
       exact hε0 lam
 
 /-- When `ε lam = (1 / 3) * (1 / 2) ^ lam`, `biasedTwoServerDPF ε` is genuinely
@@ -642,13 +858,166 @@ theorem biasedTwoServerDPF_isStatisticallyPrivate :
       simp
   exact hbig
 
-/-- **Counterexample to dropping statistical-distance slack in `\label{thm:verifiable}`**:
+private lemma biasedTwoServerDPF_verExperiment_apply (ε : ℕ → ℝ) (hε0 : ∀ lam, 0 ≤ ε lam)
+    (hε1 : ∀ lam, ε lam ≤ 1) (lam : ℕ) :
+    let dpf : ItDPFScheme 2 1 (ZMod (3 ^ 1)) (Fin 2 × ZMod 3) := biasedTwoServerDPF ε hε0 hε1
+    let pir := ringEDPIR (p := 3) (τ := 1) dpf
+    let x : Fin 1 → Bool := fun _ ↦ false
+    let α : Fin 1 := 0
+    let V : Finset (Fin 2) := {0}
+    let adv : (V → Fin 2 × ZMod 3) → PMF (V → ZMod 3) := fun qV ↦
+      PMF.pure (fun _ ↦ if (qV ⟨0, Finset.mem_singleton_self 0⟩).1 = 1 then 1 else 2)
+    ((pir.verExperiment lam x α V adv) true).toReal = 1 / 2 + ε lam / 2 := by
+  intro dpf pir x α V adv
+  have hhonest : ∀ q j, pir.ans x q j = 0 := by
+    intro q j
+    simp [pir, ringEDPIR_ans, x]
+  have hreconstruct : ∀ (β : (ZMod (3 ^ 1))ˣ) (a0 : ZMod 3),
+      (pir.reconstruct (fun j : Fin 2 ↦ if hj : j ∈ V then a0 else 0) β ≠ some false ∧
+        pir.reconstruct (fun j : Fin 2 ↦ if hj : j ∈ V then a0 else 0) β ≠ none) ↔
+        a0 = (β : ZMod 3) := by
+    intro β a0
+    have hsum : (∑ j : Fin 2, if hj : j ∈ V then a0 else (0 : ZMod 3)) = a0 := by
+      simp [V]
+    simp only [pir, ringEDPIR_reconstruct, hsum]
+    constructor
+    · intro ⟨hne_false, hne_none⟩
+      split_ifs at hne_false hne_none with h0 h1
+      · exact absurd rfl hne_false
+      · calc a0 = (β : ZMod 3) * (((β⁻¹ : (ZMod 3)ˣ) : ZMod 3) * a0) := by
+              rw [← mul_assoc, Units.mul_inv, one_mul]
+          _ = (β : ZMod 3) * 1 := by rw [h1]
+          _ = (β : ZMod 3) := mul_one _
+      · exact absurd rfl hne_none
+    · rintro rfl
+      have hu : ((β⁻¹ : (ZMod 3)ˣ) : ZMod 3) * (β : ZMod 3) = 1 := Units.inv_mul β
+      simp [hu]
+  have hver_eq : (pir.verExperiment lam x α V adv) true =
+      ((PMF.uniformFintype (ZMod 3)ˣ).bind fun β ↦
+        (biasedKeyPMF (ε lam) (hε0 lam) (hε1 lam) (β : ZMod 3)).bind fun r ↦
+          PMF.pure (decide ((if r.1 = 1 then (1 : ZMod 3) else 2) = (β : ZMod 3)))) true := by
+    simp only [pir, ItEDPIRScheme.verExperiment_def, ringEDPIR_que, dpf, biasedTwoServerDPF_gen,
+      PMF.bind_bind, PMF.pure_bind]
+    rw [PMF.bind_apply, PMF.bind_apply]
+    refine tsum_congr fun β ↦ ?_
+    congr 1
+    have hpf : pointFunction 1 α (β : ZMod 3) 0 = (β : ZMod 3) := by
+      simp [α, pointFunction_self]
+    rw [hpf, PMF.bind_map]
+    rw [PMF.bind_apply, PMF.bind_apply]
+    refine tsum_congr fun r ↦ ?_
+    congr 1
+    simp only [Function.comp_apply, adv, PMF.pure_bind]
+    have hif : (fun j : Fin 2 ↦ if hj : j ∈ V then
+        (if (biasedPair (β : ZMod 3) r 0).1 = 1 then (1 : ZMod 3) else 2)
+        else pir.ans x (biasedPair (β : ZMod 3) r j) j) =
+        fun j : Fin 2 ↦ if hj : j ∈ V then
+          (if r.1 = 1 then (1 : ZMod 3) else 2) else 0 := by
+      ext j
+      by_cases hj : j ∈ V
+      · simp only [hj, ↓reduceDIte]
+        rfl
+      · simp only [hj, ↓reduceDIte]
+        exact hhonest (biasedPair (β : ZMod 3) r j) j
+    have hiff := hreconstruct β (if r.1 = 1 then (1 : ZMod 3) else 2)
+    have hdec_eq : decide (pir.reconstruct
+          (fun j : Fin 2 ↦ if hj : j ∈ V then
+            (if (biasedPair (β : ZMod 3) r 0).1 = 1 then (1 : ZMod 3) else 2)
+            else pir.ans x (biasedPair (β : ZMod 3) r j) j) β ≠ some (x α) ∧
+          pir.reconstruct
+          (fun j : Fin 2 ↦ if hj : j ∈ V then
+            (if (biasedPair (β : ZMod 3) r 0).1 = 1 then (1 : ZMod 3) else 2)
+            else pir.ans x (biasedPair (β : ZMod 3) r j) j) β ≠ none) =
+        decide ((if r.1 = 1 then (1 : ZMod 3) else 2) = (β : ZMod 3)) := by
+      have hfalse : x α = false := rfl
+      rw [hif, hfalse]
+      exact decide_eq_decide.mpr hiff
+    rw [hdec_eq]
+  rw [hver_eq]
+  have hcard_u : Fintype.card (ZMod 3)ˣ = 2 := by
+    simpa using card_units_zmod_prime_pow 3 1 (le_refl 1)
+  have hinner1 : ((biasedKeyPMF (ε lam) (hε0 lam) (hε1 lam) (1 : ZMod 3)).bind fun r ↦
+      PMF.pure (decide ((if r.1 = 1 then (1 : ZMod 3) else 2) = 1))) true =
+      ENNReal.ofReal (ε lam) := by
+    rw [PMF.bind_apply, tsum_fintype, Fintype.sum_prod_type, Fin.sum_univ_two]
+    have h0 : (∑ s : ZMod 3, biasedKeyPMF (ε lam) (hε0 lam) (hε1 lam) 1 (0, s) *
+        PMF.pure (decide ((if (0 : Fin 2) = 1 then (1 : ZMod 3) else 2) = 1)) true) = 0 := by
+      refine Finset.sum_eq_zero fun s _ ↦ ?_
+      have hne : (2 : ZMod 3) ≠ 1 := by decide
+      simp [hne]
+    have h1 : (∑ _s : ZMod 3, biasedKeyPMF (ε lam) (hε0 lam) (hε1 lam) 1 (1, _s) *
+        PMF.pure (decide ((if (1 : Fin 2) = 1 then (1 : ZMod 3) else 2) = 1)) true) =
+        ENNReal.ofReal (ε lam) := by
+      simp only [↓reduceIte, decide_true, PMF.pure_apply, mul_one, biasedKeyPMF_apply]
+      simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, Nat.cast_ofNat]
+      exact three_mul_ofReal_div_three (ε lam) (hε0 lam)
+    rw [h0, h1, zero_add]
+  have hinner2 : ((biasedKeyPMF (ε lam) (hε0 lam) (hε1 lam) (2 : ZMod 3)).bind fun r ↦
+      PMF.pure (decide ((if r.1 = 1 then (1 : ZMod 3) else 2) = 2))) true = 1 := by
+    rw [PMF.bind_apply, tsum_fintype, Fintype.sum_prod_type, Fin.sum_univ_two]
+    have h2ne1 : (2 : ZMod 3) ≠ 1 := by decide
+    have h1ne2 : (1 : ZMod 3) ≠ 2 := by decide
+    have h0 : (∑ _s : ZMod 3, biasedKeyPMF (ε lam) (hε0 lam) (hε1 lam) 2 (0, _s) *
+        PMF.pure (decide ((if (0 : Fin 2) = 1 then (1 : ZMod 3) else 2) = 2)) true) = 1 := by
+      simp only [zero_ne_one, ↓reduceIte, decide_true, PMF.pure_apply, mul_one,
+        biasedKeyPMF_apply, h2ne1]
+      simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, Nat.cast_ofNat]
+      rw [three_mul_ofReal_div_three 1 (by norm_num), ENNReal.ofReal_one]
+    have h1 : (∑ s : ZMod 3, biasedKeyPMF (ε lam) (hε0 lam) (hε1 lam) 2 (1, s) *
+        PMF.pure (decide ((if (1 : Fin 2) = 1 then (1 : ZMod 3) else 2) = 2)) true) = 0 := by
+      refine Finset.sum_eq_zero fun s _ ↦ ?_
+      simp [h1ne2]
+    rw [h0, h1, add_zero]
+  let u1 : (ZMod 3)ˣ := 1
+  let u2 : (ZMod 3)ˣ := -1
+  have hu12 : u1 ≠ u2 := by decide
+  have hu_univ : (Finset.univ : Finset (ZMod 3)ˣ) = {u1, u2} := by
+    ext β
+    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+    have hval : (β : ZMod 3) = 1 ∨ (β : ZMod 3) = 2 := by
+      have h0 : (β : ZMod 3) ≠ 0 := β.ne_zero
+      have hcases : ∀ z : ZMod 3, z = 0 ∨ z = 1 ∨ z = 2 := by decide
+      rcases hcases (β : ZMod 3) with h | h | h
+      · exact absurd h h0
+      · left; exact h
+      · right; exact h
+    rcases hval with h | h
+    · left; exact Units.ext h
+    · right; exact Units.ext (by
+        have h2 : (u2 : ZMod 3) = 2 := by decide
+        rw [h, h2])
+  rw [PMF.bind_apply, tsum_fintype, hu_univ, Finset.sum_pair hu12]
+  have hu1_val : (u1 : ZMod 3) = 1 := rfl
+  have hu2_val : (u2 : ZMod 3) = 2 := by decide
+  rw [PMF.uniformFintype_apply, PMF.uniformFintype_apply, hcard_u, hu1_val, hu2_val, hinner1,
+    hinner2]
+  simp only [Nat.cast_ofNat, mul_one]
+  rw [ENNReal.toReal_add (ENNReal.mul_ne_top (by simp) (by simp)) (by simp)]
+  rw [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_ofNat,
+    ENNReal.toReal_ofReal (hε0 lam)]
+  norm_num
+  ring
+
+private lemma biasedTwoServerDPF_not_isVerifiable (ε : ℕ → ℝ) (hε0 : ∀ lam, 0 ≤ ε lam)
+    (hε1 : ∀ lam, ε lam ≤ 1) (lam : ℕ) (hpos : 0 < ε lam) :
+    ¬ (ringEDPIR (p := 3) (τ := 1) (biasedTwoServerDPF ε hε0 hε1)).IsVerifiable 1 (1 / 2 : ℝ) := by
+  intro hver
+  let x : Fin 1 → Bool := fun _ ↦ false
+  let α : Fin 1 := 0
+  let V : Finset (Fin 2) := {0}
+  let adv : (V → Fin 2 × ZMod 3) → PMF (V → ZMod 3) := fun qV ↦
+    PMF.pure (fun _ ↦ if (qV ⟨0, Finset.mem_singleton_self 0⟩).1 = 1 then 1 else 2)
+  have hV : V.card ≤ 1 := by simp [V]
+  have hle := hver lam x α V adv hV
+  have hprob := biasedTwoServerDPF_verExperiment_apply ε hε0 hε1 lam
+  linarith
+
+/-- **Counterexample to dropping statistical-distance slack in Theorem 3**:
 for any `0 < ε` with `ε ≤ 1 / 3`, the `2`-server `ringEDPIR` scheme over `ZMod 3`
 (`|R*|⁻¹ = 1 / 2`) instantiated with `biasedTwoServerDPF (fun _ ↦ ε)` is correct and
-statistically `1`-private with distance `ε` (and when `ε(λ) = (1 / 3) * (1 / 2) ^ λ`,
-statistically `1`-private), yet fails `(1, 1 / 2)`-verifiability: on database `x = 0`, index
-`α = 0`, coalition `V = {0}`, and the deterministic adversary returning `1` when `q_0.1 = 1`
-and `2` otherwise, `verExperiment` succeeds with probability `1 / 2 + ε / 2 > 1 / 2`. -/
+statistically `1`-private with distance `ε`, yet fails `(1, 1 / 2)`-verifiability: on database
+`x = 0`, index `α = 0`, coalition `V = {0}`, and the deterministic adversary returning `1` when
+`q_0.1 = 1` and `2` otherwise, `verExperiment` succeeds with probability `1 / 2 + ε / 2 > 1 / 2`. -/
 theorem statisticalPrivacy_verifiability_slack_counterexample (ε : ℝ) (hε_pos : 0 < ε)
     (hε_le : ε ≤ 1 / 3) :
     have hε0 : ∀ _ : ℕ, 0 ≤ ε := fun _ ↦ le_of_lt hε_pos
@@ -664,145 +1033,33 @@ theorem statisticalPrivacy_verifiability_slack_counterexample (ε : ℝ) (hε_po
   have hpriv : dpf.IsStatisticallyPrivateWith 1 (fun _ ↦ ε) :=
     biasedTwoServerDPF_isStatisticallyPrivateWith (fun _ ↦ ε) hε0 hε1
   refine ⟨ringEDPIR_isCorrect (p := 3) (τ := 1) (by omega) hcorr,
-    ringEDPIR_isStatisticallyPrivateWith (p := 3) (τ := 1) hpriv, ?_⟩
-  intro hver
-  let x : Fin 1 → Bool := fun _ ↦ false
-  let α : Fin 1 := 0
-  let V : Finset (Fin 2) := {0}
-  let adv : (V → Fin 2 × ZMod 3) → PMF (V → ZMod 3) := fun qV ↦
-    PMF.pure (fun _ ↦ if (qV ⟨0, Finset.mem_singleton_self 0⟩).1 = 1 then 1 else 2)
-  have hV : V.card ≤ 1 := by simp [V]
-  have hle := hver 0 x α V adv hV
-  have hprob : ((pir.verExperiment 0 x α V adv) true).toReal = 1 / 2 + ε / 2 := by
-    have hhonest : ∀ q j, pir.ans x q j = 0 := by
-      intro q j
-      simp [pir, ringEDPIR_ans, x]
-    have hreconstruct : ∀ (β : (ZMod (3 ^ 1))ˣ) (a0 : ZMod 3),
-        (pir.reconstruct (fun j : Fin 2 ↦ if hj : j ∈ V then a0 else 0) β ≠ some false ∧
-          pir.reconstruct (fun j : Fin 2 ↦ if hj : j ∈ V then a0 else 0) β ≠ none) ↔
-          a0 = (β : ZMod 3) := by
-      intro β a0
-      have hsum : (∑ j : Fin 2, if hj : j ∈ V then a0 else (0 : ZMod 3)) = a0 := by
-        simp [V]
-      simp only [pir, ringEDPIR_reconstruct, hsum]
-      constructor
-      · intro ⟨hne_false, hne_none⟩
-        split_ifs at hne_false hne_none with h0 h1
-        · exact absurd rfl hne_false
-        · calc a0 = (β : ZMod 3) * (((β⁻¹ : (ZMod 3)ˣ) : ZMod 3) * a0) := by
-                rw [← mul_assoc, Units.mul_inv, one_mul]
-            _ = (β : ZMod 3) * 1 := by rw [h1]
-            _ = (β : ZMod 3) := mul_one _
-        · exact absurd rfl hne_none
-      · rintro rfl
-        have hu : ((β⁻¹ : (ZMod 3)ˣ) : ZMod 3) * (β : ZMod 3) = 1 := Units.inv_mul β
-        simp [hu]
-    have hver_eq : (pir.verExperiment 0 x α V adv) true =
-        ((PMF.uniformFintype (ZMod 3)ˣ).bind fun β ↦
-          (biasedKeyPMF ε (hε0 0) (hε1 0) (β : ZMod 3)).bind fun r ↦
-            PMF.pure (decide ((if r.1 = 1 then (1 : ZMod 3) else 2) = (β : ZMod 3)))) true := by
-      simp only [pir, ItEDPIRScheme.verExperiment_def, ringEDPIR_que, dpf, biasedTwoServerDPF_gen,
-        PMF.bind_bind, PMF.pure_bind]
-      rw [PMF.bind_apply, PMF.bind_apply]
-      refine tsum_congr fun β ↦ ?_
-      congr 1
-      have hpf : pointFunction 1 α (β : ZMod 3) 0 = (β : ZMod 3) := by
-        simp [α, pointFunction_self]
-      rw [hpf, PMF.bind_map]
-      rw [PMF.bind_apply, PMF.bind_apply]
-      refine tsum_congr fun r ↦ ?_
-      congr 1
-      simp only [Function.comp_apply, adv, PMF.pure_bind]
-      have hif : (fun j : Fin 2 ↦ if hj : j ∈ V then
-          (if (biasedPair (β : ZMod 3) r 0).1 = 1 then (1 : ZMod 3) else 2)
-          else (ringEDPIR dpf).ans x (biasedPair (β : ZMod 3) r j) j) =
-          fun j : Fin 2 ↦ if hj : j ∈ V then
-            (if r.1 = 1 then (1 : ZMod 3) else 2) else 0 := by
-        ext j
-        by_cases hj : j ∈ V
-        · simp only [hj, ↓reduceDIte]
-          rfl
-        · simp only [hj, ↓reduceDIte]
-          exact hhonest (biasedPair (β : ZMod 3) r j) j
-      have hiff := hreconstruct β (if r.1 = 1 then (1 : ZMod 3) else 2)
-      have hdec_eq : decide ((ringEDPIR dpf).reconstruct
-            (fun j : Fin 2 ↦ if hj : j ∈ V then
-              (if (biasedPair (β : ZMod 3) r 0).1 = 1 then (1 : ZMod 3) else 2)
-              else (ringEDPIR dpf).ans x (biasedPair (β : ZMod 3) r j) j) β ≠ some (x α) ∧
-            (ringEDPIR dpf).reconstruct
-            (fun j : Fin 2 ↦ if hj : j ∈ V then
-              (if (biasedPair (β : ZMod 3) r 0).1 = 1 then (1 : ZMod 3) else 2)
-              else (ringEDPIR dpf).ans x (biasedPair (β : ZMod 3) r j) j) β ≠ none) =
-          decide ((if r.1 = 1 then (1 : ZMod 3) else 2) = (β : ZMod 3)) := by
-        have hfalse : x α = false := rfl
-        rw [hif, hfalse]
-        exact decide_eq_decide.mpr hiff
-      rw [hdec_eq]
-    rw [hver_eq]
-    have hcard_u : Fintype.card (ZMod 3)ˣ = 2 := by
-      simpa using card_units_zmod_prime_pow 3 1 (le_refl 1)
-    have hinner1 : ((biasedKeyPMF ε (hε0 0) (hε1 0) (1 : ZMod 3)).bind fun r ↦
-        PMF.pure (decide ((if r.1 = 1 then (1 : ZMod 3) else 2) = 1))) true =
-        ENNReal.ofReal ε := by
-      rw [PMF.bind_apply, tsum_fintype, Fintype.sum_prod_type, Fin.sum_univ_two]
-      have h0 : (∑ s : ZMod 3, biasedKeyPMF ε (hε0 0) (hε1 0) 1 (0, s) *
-          PMF.pure (decide ((if (0 : Fin 2) = 1 then (1 : ZMod 3) else 2) = 1)) true) = 0 := by
-        refine Finset.sum_eq_zero fun s _ ↦ ?_
-        have hne : (2 : ZMod 3) ≠ 1 := by decide
-        simp [hne]
-      have h1 : (∑ _s : ZMod 3, biasedKeyPMF ε (hε0 0) (hε1 0) 1 (1, _s) *
-          PMF.pure (decide ((if (1 : Fin 2) = 1 then (1 : ZMod 3) else 2) = 1)) true) =
-          ENNReal.ofReal ε := by
-        simp only [↓reduceIte, decide_true, PMF.pure_apply, mul_one, biasedKeyPMF_apply]
-        simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, Nat.cast_ofNat]
-        exact three_mul_ofReal_div_three ε (hε0 0)
-      rw [h0, h1, zero_add]
-    have hinner2 : ((biasedKeyPMF ε (hε0 0) (hε1 0) (2 : ZMod 3)).bind fun r ↦
-        PMF.pure (decide ((if r.1 = 1 then (1 : ZMod 3) else 2) = 2))) true = 1 := by
-      rw [PMF.bind_apply, tsum_fintype, Fintype.sum_prod_type, Fin.sum_univ_two]
-      have h2ne1 : (2 : ZMod 3) ≠ 1 := by decide
-      have h1ne2 : (1 : ZMod 3) ≠ 2 := by decide
-      have h0 : (∑ _s : ZMod 3, biasedKeyPMF ε (hε0 0) (hε1 0) 2 (0, _s) *
-          PMF.pure (decide ((if (0 : Fin 2) = 1 then (1 : ZMod 3) else 2) = 2)) true) = 1 := by
-        simp only [zero_ne_one, ↓reduceIte, decide_true, PMF.pure_apply, mul_one,
-          biasedKeyPMF_apply, h2ne1]
-        simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, Nat.cast_ofNat]
-        rw [three_mul_ofReal_div_three 1 (by norm_num), ENNReal.ofReal_one]
-      have h1 : (∑ s : ZMod 3, biasedKeyPMF ε (hε0 0) (hε1 0) 2 (1, s) *
-          PMF.pure (decide ((if (1 : Fin 2) = 1 then (1 : ZMod 3) else 2) = 2)) true) = 0 := by
-        refine Finset.sum_eq_zero fun s _ ↦ ?_
-        simp [h1ne2]
-      rw [h0, h1, add_zero]
-    let u1 : (ZMod 3)ˣ := 1
-    let u2 : (ZMod 3)ˣ := -1
-    have hu12 : u1 ≠ u2 := by decide
-    have hu_univ : (Finset.univ : Finset (ZMod 3)ˣ) = {u1, u2} := by
-      ext β
-      simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-      have hval : (β : ZMod 3) = 1 ∨ (β : ZMod 3) = 2 := by
-        have h0 : (β : ZMod 3) ≠ 0 := β.ne_zero
-        have hcases : ∀ z : ZMod 3, z = 0 ∨ z = 1 ∨ z = 2 := by decide
-        rcases hcases (β : ZMod 3) with h | h | h
-        · exact absurd h h0
-        · left; exact h
-        · right; exact h
-      rcases hval with h | h
-      · left; exact Units.ext h
-      · right; exact Units.ext (by
-          have h2 : (u2 : ZMod 3) = 2 := by decide
-          rw [h, h2])
-    rw [PMF.bind_apply, tsum_fintype, hu_univ, Finset.sum_pair hu12]
-    have hu1_val : (u1 : ZMod 3) = 1 := rfl
-    have hu2_val : (u2 : ZMod 3) = 2 := by decide
-    rw [PMF.uniformFintype_apply, PMF.uniformFintype_apply, hcard_u, hu1_val, hu2_val, hinner1,
-      hinner2]
-    simp only [Nat.cast_ofNat, mul_one]
-    rw [ENNReal.toReal_add (ENNReal.mul_ne_top (by simp) (by simp)) (by simp)]
-    rw [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_ofNat,
-      ENNReal.toReal_ofReal (hε0 0)]
-    norm_num
-    ring
-  linarith
+    ringEDPIR_isStatisticallyPrivateWith (p := 3) (τ := 1) hpriv,
+    biasedTwoServerDPF_not_isVerifiable (fun _ ↦ ε) hε0 hε1 1 hε_pos⟩
+
+/-- **Stronger negligible-schedule counterexample to dropping statistical-distance slack**:
+with the exponentially decaying negligible schedule `ε(λ) = (1 / 3) * (1 / 2) ^ λ`,
+`ringEDPIR (biasedTwoServerDPF ε)` is correct and genuinely statistically `1`-private
+(`IsStatisticallyPrivate 1`), yet fails `(1, 1 / 2)`-verifiability (`verExperiment` succeeds with
+probability `1 / 2 + ε(λ) / 2 > 1 / 2` at every `λ`, in particular `7 / 12 > 1 / 2` at `λ = 1`). -/
+theorem statisticalPrivacy_verifiability_slack_negligible_counterexample :
+    let ε : ℕ → ℝ := fun lam ↦ (1 / 3 : ℝ) * (1 / 2 : ℝ) ^ lam
+    have hε0 : ∀ lam, 0 ≤ ε lam := fun lam ↦ by positivity
+    have hε1 : ∀ lam, ε lam ≤ 1 := fun lam ↦ by
+      have hp : (1 / 2 : ℝ) ^ lam ≤ 1 := pow_le_one₀ (by positivity) (by norm_num)
+      change (1 / 3 : ℝ) * (1 / 2 : ℝ) ^ lam ≤ 1
+      linarith
+    let dpf : ItDPFScheme 2 1 (ZMod (3 ^ 1)) (Fin 2 × ZMod 3) :=
+      biasedTwoServerDPF ε hε0 hε1
+    let pir := ringEDPIR (p := 3) (τ := 1) dpf
+    pir.IsCorrect ∧
+    pir.IsStatisticallyPrivate 1 ∧
+    ¬ pir.IsVerifiable 1 (1 / 2 : ℝ) := by
+  intro ε hε0 hε1 dpf pir
+  have hcorr : dpf.IsCorrect := biasedTwoServerDPF_isCorrect ε hε0 hε1
+  have hpriv : dpf.IsStatisticallyPrivate 1 := biasedTwoServerDPF_isStatisticallyPrivate
+  refine ⟨ringEDPIR_isCorrect (p := 3) (τ := 1) (by omega) hcorr,
+    ringEDPIR_isStatisticallyPrivate (p := 3) (τ := 1) hpriv,
+    biasedTwoServerDPF_not_isVerifiable ε hε0 hε1 1 (by norm_num)⟩
 
 /-- **Counterexample to single-solution claim in Lemma 2 proof**:
 over `ZMod (2 ^ 2)` (`p = 2, τ = 2, m = 2`), for `x₀ = (false, false)` (`0`),

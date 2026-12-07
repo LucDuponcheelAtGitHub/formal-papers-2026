@@ -30,17 +30,18 @@ Appendix A in `arXiv:2603.08663v1`.
   `lintegral_pathLaw_shift`, `lintegral_pathLaw_shift_const`,
   `lintegral_pathLaw_prefix_mul_shift`, `lintegral_pathLaw_prefix_mul_shift_succ`,
   `ae_inducedWealth_mem_wealthDomain`.
-* Common upper eigenvector (`\label{pr:unif_sr}` and `\label{eq:unif_ev}`):
+* Common upper eigenvector (Proposition A.1, `ifp_bayes.tex` L1038–1041):
   `SavingsModel.exists_common_upper_eigenvector_of_diag`,
+  `SavingsModel.ExpectedMonotoneAssump.exists_common_upper_eigenvector`,
   `SavingsModel.FiniteExpectationAssump.exists_common_upper_eigenvector`,
   `SavingsModel.mulVec_subjectiveKernelMat_le_of_candidate_le`.
-* Eventual contractivity (`\label{pr:ev_contr}` and `\label{eq:finite_fsum}`):
+* Eventual contractivity (Proposition A.2, Eq. (15), `ifp_bayes.tex` L1091–1100):
   `SavingsModel.discountPower_zero`, `SavingsModel.discountPower_succ`,
   `SavingsModel.discountPower_nonneg`, `SavingsModel.integrable_discountReturnProd`,
-  `SavingsModel.exists_eventual_contraction_discountPower`,
-  `SavingsModel.summable_discountPower`, `SavingsModel.exists_tsum_discountPower_le`,
-  `SavingsModel.tendsto_discountPower_zero`.
-* Finite expected discounted wealth (`\label{lm:max_path}` and `\label{eq:max_path}`):
+  `SavingsModel.exists_eventual_contraction_discountPower`, `SavingsModel.summable_discountPower`,
+  `SavingsModel.exists_tsum_discountPower_le`, `SavingsModel.tendsto_discountPower_zero` (with
+  `*_of_expected` variants under `ExpectedMonotoneAssump`).
+* Finite expected discounted wealth (Lemma A.1, Eq. (19), `ifp_bayes.tex` L1214–1230):
   `SavingsModel.maxWealthPath_eq_add`, `SavingsModel.inducedWealth_le_maxWealthPath`,
   `SavingsModel.integrable_cumDiscount_mul_maxWealthPath`,
   `SavingsModel.lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top`,
@@ -50,28 +51,12 @@ Appendix A in `arXiv:2603.08663v1`.
   `SavingsModel.lintegral_cumDiscount_mul_marginal_income_le`,
   `SavingsModel.tendsto_lintegral_cumDiscount_mul_marginal_income`.
 
-## Source correspondence
-
-Corresponds to `arXiv:2603.08663v1` (`ifp_bayes.tex`, Appendix A):
-* `\label{pr:unif_sr}`: `SavingsModel.exists_common_upper_eigenvector_of_diag`,
-  `SavingsModel.FiniteExpectationAssump.exists_common_upper_eigenvector`.
-* `\label{eq:unif_ev}`: `SavingsModel.mulVec_subjectiveKernelMat_le_of_candidate_le`.
-* `\label{pr:ev_contr}`: `SavingsModel.exists_eventual_contraction_discountPower`.
-* `\label{eq:finite_fsum}`: `SavingsModel.summable_discountPower`,
-  `SavingsModel.exists_tsum_discountPower_le`.
-* `\label{eq:max_path}` and `\label{lm:max_path}`:
-  `SavingsModel.maxWealthPath_eq_add`,
-  `SavingsModel.integrable_cumDiscount_mul_maxWealthPath`,
-  `SavingsModel.lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top`,
-  `SavingsModel.summable_integral_cumDiscount_mul_maxWealthPath`,
-  `SavingsModel.tendsto_lintegral_cumDiscount_mul_maxWealthPath`,
-  `SavingsModel.tendsto_integral_cumDiscount_mul_maxWealthPath`.
-
 ## Formalization Notes
 
-None (note that `\label{pr:unif_sr}` holds for any strictly positive monotone diagonal `D_α(z)`
-under `\label{a:unif_sr}`, without requiring aperiodicity of `P*`, by passing to the lazy operator
-`B = (1 / 2) I + (1 / (2 r)) P* D_α`).
+Proposition A.1 holds for any strictly positive monotone diagonal `D_α(z)` under
+`UniformSpectralAssump` (without requiring aperiodicity of `P*`) by passing to the lazy
+operator `B = (1 / 2) I + (1 / (2 r)) P* D_α`, and all Appendix A stability bounds require
+only `ExpectedMonotoneAssump` (implied by `FiniteExpectationAssump`, Assumption 2.2).
 -/
 
 public section
@@ -91,9 +76,10 @@ private lemma measurableSingletonClass_stdSimplex (N : ℕ) :
     (StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin N)).t1Space
   exact inferInstance
 
-private lemma measurable_on_step {Z : Type*} {N : ℕ} {E : Type*}
+private lemma measurable_on_step {Z : Type*} {N : ℕ} {E : Type*} {α : Type*}
     [Finite Z] [MeasurableSpace Z] [MeasurableSingletonClass Z] [MeasurableSpace E]
-    {f : Z → E → ℝ} (hf : ∀ z, Measurable (f z)) :
+    [AddCommMonoid α] [MeasurableSpace α] [MeasurableAdd₂ α]
+    {f : Z → E → α} (hf : ∀ z, Measurable (f z)) :
     Measurable (fun x : ExogStep Z N E ↦ f x.1 x.2.2) := by
   have _ := Fintype.ofFinite Z
   have hfun : (fun p : Z × E ↦ f p.1 p.2) = fun p : Z × E ↦
@@ -117,19 +103,16 @@ variable {Z : Type*} {N : ℕ} {E : Type*}
   (M : SavingsModel Z N E)
 
 private lemma map_prod_mk_dirac_pi (z : Z) (θ : StdSimplex ℝ (Fin N)) :
-    (Measure.dirac z).prod ((Measure.dirac θ).prod M.π) =
-      M.π.map (fun ε₀ ↦ (z, θ, ε₀)) := by
+    (Measure.dirac z).prod ((Measure.dirac θ).prod M.π) = M.π.map (fun ε₀ ↦ (z, θ, ε₀)) := by
   let _ := M.prob_π
   have hm1 : Measurable (Prod.mk z : (StdSimplex ℝ (Fin N) × E) → ExogStep Z N E) :=
     measurable_const.prodMk measurable_id
   have hm2 : Measurable (Prod.mk θ : E → StdSimplex ℝ (Fin N) × E) :=
     measurable_const.prodMk measurable_id
-  rw [Measure.dirac_prod, Measure.dirac_prod, Measure.map_map hm1 hm2]
-  rfl
+  rw [Measure.dirac_prod, Measure.dirac_prod, Measure.map_map hm1 hm2]; rfl
 
 /-- Initial marginal law of `M.pathLaw z θ` at `t = 0`. -/
-@[simp]
-theorem pathLaw_map_eval_zero (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+@[simp] theorem pathLaw_map_eval_zero (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     (M.pathLaw z θ).map (fun ω ↦ ω 0) = (Measure.dirac z).prod ((Measure.dirac θ).prod M.π) := by
   rw [pathLaw_def, markovChainLaw_map_eval_zero]
 
@@ -153,10 +136,9 @@ theorem ae_stateProc_beliefProc_zero (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     measurable_const.prodMk (measurable_const.prodMk measurable_id)
   rw [ae_iff, show {ω : TrajectorySpace Z N E | ¬(stateProc 0 ω = z ∧ beliefProc 0 ω = θ)} =
       (fun ω : TrajectorySpace Z N E ↦ ω 0) ⁻¹' {x : ExogStep Z N E | x.1 = z ∧ x.2.1 = θ}ᶜ by
-    ext ω; simp]
-  rw [← Measure.map_apply (measurable_pi_apply 0) hs.compl, M.pathLaw_map_eval_zero z θ,
-    M.map_prod_mk_dirac_pi z θ, Measure.map_apply hm hs.compl]
-  rw [show (fun ε₀ : E ↦ (z, θ, ε₀)) ⁻¹' {x : ExogStep Z N E | x.1 = z ∧ x.2.1 = θ}ᶜ =
+    ext ω; simp, ← Measure.map_apply (measurable_pi_apply 0) hs.compl,
+    M.pathLaw_map_eval_zero z θ, M.map_prod_mk_dirac_pi z θ, Measure.map_apply hm hs.compl,
+    show (fun ε₀ : E ↦ (z, θ, ε₀)) ⁻¹' {x : ExogStep Z N E | x.1 = z ∧ x.2.1 = θ}ᶜ =
       (∅ : Set E) by ext ε₀; simp, measure_empty]
 
 /-- The one-step transition kernel `M.stepKernel` depends only on `(z, θ)`, not on `ε`. -/
@@ -167,9 +149,9 @@ theorem stepKernel_congr_innov (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε₁ ε�
 /-- Unfolding the Lebesgue integral against `M.stepKernel (z, θ, ε)`. -/
 theorem lintegral_stepKernel (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E)
     {f : ExogStep Z N E → ℝ≥0∞} (hf : Measurable f) :
-    ∫⁻ y, f y ∂(M.stepKernel (z, θ, ε)) =
-      ∑ z' : Z, ENNReal.ofReal (subjectiveTransition M.P θ z z') *
-        ∫⁻ ε', f (z', bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z', ε') ∂M.π := by
+    ∫⁻ y, f y ∂(M.stepKernel (z, θ, ε)) = ∑ z' : Z, ENNReal.ofReal
+      (subjectiveTransition M.P θ z z') * ∫⁻ ε', f (z', bayesUpdate M.P
+        (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z', ε') ∂M.π := by
   rw [stepKernel_apply, lintegral_sum_measure, tsum_fintype]
   refine Finset.sum_congr rfl fun z' _ ↦ ?_
   have hm : Measurable (fun ε' : E ↦
@@ -179,10 +161,8 @@ theorem lintegral_stepKernel (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E)
 
 /-- Integrability criterion for `M.stepKernel (z, θ, ε)`. -/
 theorem integrable_stepKernel_iff (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E)
-    {f : ExogStep Z N E → ℝ} (hf : Measurable f)
-    (hint : ∀ z' : Z,
-      Integrable (fun ε' ↦
-        f (z', bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z', ε')) M.π) :
+    {f : ExogStep Z N E → ℝ} (hf : Measurable f) (hint : ∀ z' : Z, Integrable (fun ε' ↦
+      f (z', bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z', ε')) M.π) :
     Integrable f (M.stepKernel (z, θ, ε)) := by
   rw [stepKernel_apply, integrable_sum_measure_iff]
   refine ⟨fun z' ↦ Integrable.smul_measure ?_ ENNReal.ofReal_ne_top, hasSum_fintype _ |>.summable⟩
@@ -191,13 +171,10 @@ theorem integrable_stepKernel_iff (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E)
 
 /-- Unfolding the Bochner integral against `M.stepKernel (z, θ, ε)`. -/
 theorem integral_stepKernel (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E)
-    {f : ExogStep Z N E → ℝ} (hf : Measurable f)
-    (hint : ∀ z' : Z,
-      Integrable (fun ε' ↦
-        f (z', bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z', ε')) M.π) :
-    ∫ y, f y ∂(M.stepKernel (z, θ, ε)) =
-      ∑ z' : Z, subjectiveTransition M.P θ z z' *
-        ∫ ε', f (z', bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z', ε') ∂M.π := by
+    {f : ExogStep Z N E → ℝ} (hf : Measurable f) (hint : ∀ z' : Z, Integrable (fun ε' ↦
+      f (z', bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z', ε')) M.π) :
+    ∫ y, f y ∂(M.stepKernel (z, θ, ε)) = ∑ z' : Z, subjectiveTransition M.P θ z z' *
+      ∫ ε', f (z', bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z', ε') ∂M.π := by
   rw [stepKernel_apply, integral_sum_measure (M.integrable_stepKernel_iff z θ ε hf hint),
     tsum_fintype]
   have hst := isStochasticMatrix_subjectiveTransition M.P M.stochastic_P θ
@@ -208,21 +185,17 @@ theorem integral_stepKernel (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E)
   rw [integral_smul_measure, ENNReal.toReal_ofReal (hst.1 z z'), smul_eq_mul,
     integral_map hm.aemeasurable hf.aestronglyMeasurable]
 
-/-- Pushing `M.stepKernel.markovChainKernel` along `M.π` at `(z', θ')` recovers `M.pathLaw z' θ'`.
--/
+/-- Pushing `M.stepKernel.markovChainKernel` along `M.π` at `(z', θ')` recovers `M.pathLaw`. -/
 theorem markovChainKernel_bind_pi_eq_pathLaw (z' : Z) (θ' : StdSimplex ℝ (Fin N)) :
-    M.stepKernel.markovChainKernel ∘ₘ (M.π.map (fun ε' ↦ (z', θ', ε'))) =
-      M.pathLaw z' θ' := by
+    M.stepKernel.markovChainKernel ∘ₘ (M.π.map (fun ε' ↦ (z', θ', ε'))) = M.pathLaw z' θ' := by
   rw [pathLaw_def, Measure.markovChainLaw_eq_comp, M.map_prod_mk_dirac_pi z' θ']
 
-/-- Pushing `M.stepKernel.markovChainKernel` along `M.stepKernel (z, θ, ε)` yields the mixture of
-`M.pathLaw z' (bayesUpdate ... θ z z')` weighted by `subjectiveTransition M.P θ z z'`. -/
-theorem markovChainLaw_stepKernel_eq_sum_pathLaw
-    (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E) :
-    markovChainLaw (M.stepKernel (z, θ, ε)) M.stepKernel =
-      Measure.sum fun z' : Z ↦
-        ENNReal.ofReal (subjectiveTransition M.P θ z z') •
-          M.pathLaw z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z') := by
+/-- Pushing `M.stepKernel.markovChainKernel` along `M.stepKernel (z, θ, ε)` gives the subjective
+mixture of `M.pathLaw` over next-period states. -/
+theorem markovChainLaw_stepKernel_eq_sum_pathLaw (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E) :
+    markovChainLaw (M.stepKernel (z, θ, ε)) M.stepKernel = Measure.sum fun z' : Z ↦
+      ENNReal.ofReal (subjectiveTransition M.P θ z z') •
+        M.pathLaw z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z') := by
   let _ := M.instIsMarkovKernelStepKernel; ext s hs
   rw [Measure.markovChainLaw_eq_comp, Measure.bind_apply hs (Kernel.aemeasurable _),
     M.lintegral_stepKernel z θ ε (Kernel.measurable_coe _ hs), Measure.sum_apply _ hs, tsum_fintype]
@@ -233,23 +206,18 @@ theorem markovChainLaw_stepKernel_eq_sum_pathLaw
   rw [smul_apply, smul_eq_mul, ← M.markovChainKernel_bind_pi_eq_pathLaw z' θ',
     Measure.bind_apply hs (Kernel.aemeasurable _), lintegral_map (Kernel.measurable_coe _ hs) hm]
 
-/-- Shifting the chain started at `(z, θ, ε)` by one step yields the mixture of `M.pathLaw` over
-next-period states, independent of `ε`. -/
-theorem markovChainLaw_dirac_stepKernel_eq_pathLaw
-    (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E) :
+/-- Shifting the chain started at `(z, θ, ε)` by one step yields the `M.pathLaw` mixture. -/
+theorem markovChainLaw_dirac_stepKernel_eq_pathLaw (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E) :
     (markovChainLaw (Measure.dirac (z, θ, ε)) M.stepKernel).map (shift (ExogStep Z N E)) =
-      Measure.sum fun z' : Z ↦
-        ENNReal.ofReal (subjectiveTransition M.P θ z z') •
-          M.pathLaw z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z') := by
+      Measure.sum fun z' : Z ↦ ENNReal.ofReal (subjectiveTransition M.P θ z z') •
+        M.pathLaw z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z') := by
   let _ := M.instIsMarkovKernelStepKernel
-  have h1 := Measure.markovChainLaw_map_shift_iterate
-    (Measure.dirac (z, θ, ε)) M.stepKernel 1
+  have h1 := Measure.markovChainLaw_map_shift_iterate (Measure.dirac (z, θ, ε)) M.stepKernel 1
   simp only [Function.iterate_one, pow_one] at h1
   rw [h1, Measure.dirac_bind (Kernel.measurable _),
     M.markovChainLaw_stepKernel_eq_sum_pathLaw z θ ε]
 
-/-- Shifting `M.pathLaw z θ` by one step yields the same mixture of `M.pathLaw` over next-period
-states as shifting the deterministic chain started at `(z, θ, ε)`. -/
+/-- Shifting `M.pathLaw z θ` by one step yields the same mixture as shifting the Dirac chain. -/
 theorem markovChainLaw_dirac_map_shift_eq_pathLaw_map_shift
     (z : Z) (θ : StdSimplex ℝ (Fin N)) (ε : E) :
     (markovChainLaw (Measure.dirac (z, θ, ε)) M.stepKernel).map (shift (ExogStep Z N E)) =
@@ -297,23 +265,19 @@ theorem measurable_lintegral_pathLaw {G : TrajectorySpace Z N E → ℝ≥0∞} 
 
 /-- One-step Markov shift recursion for Lebesgue integrals under `M.pathLaw z θ`. -/
 theorem lintegral_pathLaw_shift (z : Z) (θ : StdSimplex ℝ (Fin N))
-    {g : ExogStep Z N E → TrajectorySpace Z N E → ℝ≥0∞}
-    (hg : Measurable (Function.uncurry g)) :
+    {g : ExogStep Z N E → TrajectorySpace Z N E → ℝ≥0∞} (hg : Measurable (Function.uncurry g)) :
     ∫⁻ ω, g (ω 0) (shift (ExogStep Z N E) ω) ∂(M.pathLaw z θ) =
-      ∫⁻ ε₀, ∑ z' : Z, ENNReal.ofReal (subjectiveTransition M.P θ z z') *
-        ∫⁻ ω', g (z, θ, ε₀) ω'
-          ∂(M.pathLaw z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z'))
-        ∂M.π := by
-  let _ := M.prob_π
-  let _ := M.instIsMarkovKernelStepKernel
+      ∫⁻ ε₀, ∑ z' : Z, ENNReal.ofReal (subjectiveTransition M.P θ z z') * ∫⁻ ω', g (z, θ, ε₀) ω'
+        ∂(M.pathLaw z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z')) ∂M.π := by
+  let _ := M.prob_π; let _ := M.instIsMarkovKernelStepKernel
   set ν := (Measure.dirac z).prod ((Measure.dirac θ).prod M.π)
   have hjoint := Measure.markovChainLaw_map_prefix_shift_iterate_eq_compProd ν M.stepKernel 0
   simp only [Function.iterate_zero, id_eq] at hjoint
   have hproj : Measurable (fun ω : TrajectorySpace Z N E ↦ (fun i : Fin 1 ↦ ω i.1)) :=
     measurable_pi_iff.mpr fun i ↦ measurable_pi_apply i.1
   let κ₀ : Kernel (Fin 1 → ExogStep Z N E) (TrajectorySpace Z N E) :=
-    M.stepKernel.markovChainKernel.comap
-      (fun w : Fin 1 → ExogStep Z N E ↦ w (Fin.last 0)) (measurable_pi_apply _)
+    M.stepKernel.markovChainKernel.comap (fun w : Fin 1 → ExogStep Z N E ↦ w (Fin.last 0))
+      (measurable_pi_apply _)
   let F : ((Fin 1 → ExogStep Z N E) × TrajectorySpace Z N E) → ℝ≥0∞ :=
     fun p ↦ Function.uncurry g (p.1 0, shift (ExogStep Z N E) p.2)
   have hF : Measurable F := hg.comp
@@ -328,9 +292,8 @@ theorem lintegral_pathLaw_shift (z : Z) (θ : StdSimplex ℝ (Fin N))
   have hφ : Measurable φ :=
     hF.lintegral_kernel_prod_right'.comp (measurable_pi_iff.mpr fun _ ↦ measurable_id)
   have heval : (fun ω : TrajectorySpace Z N E ↦ ∫⁻ b, F ((fun i : Fin 1 ↦ ω i.1), b)
-      ∂κ₀ (fun i : Fin 1 ↦ ω i.1)) = fun ω ↦ φ (ω 0) :=
-    funext fun ω ↦ by rw [show (fun i : Fin 1 ↦ ω i.1) = constVec (ω 0) from
-      funext fun i ↦ by fin_cases i; rfl]
+      ∂κ₀ (fun i : Fin 1 ↦ ω i.1)) = fun ω ↦ φ (ω 0) := funext fun ω ↦ by
+    rw [show (fun i : Fin 1 ↦ ω i.1) = constVec (ω 0) from funext fun i ↦ by fin_cases i; rfl]
   change ∫⁻ ω, (∫⁻ b, F ((fun i : Fin 1 ↦ ω i.1), b) ∂κ₀ (fun i : Fin 1 ↦ ω i.1))
       ∂(M.pathLaw z θ) = _
   rw [heval, M.lintegral_pathLaw_eval_zero z θ hφ]
@@ -340,8 +303,8 @@ theorem lintegral_pathLaw_shift (z : Z) (θ : StdSimplex ℝ (Fin N))
   have hg₀ : Measurable (g (z, θ, ε₀)) := hg.comp (measurable_const.prodMk measurable_id)
   change ∫⁻ b, g (z, θ, ε₀) (shift (ExogStep Z N E) b)
       ∂(markovChainLaw (Measure.dirac (z, θ, ε₀)) M.stepKernel) = _
-  rw [← lintegral_map hg₀ measurable_shift,
-    M.markovChainLaw_dirac_stepKernel_eq_pathLaw z θ ε₀, lintegral_sum_measure, tsum_fintype]
+  rw [← lintegral_map hg₀ measurable_shift, M.markovChainLaw_dirac_stepKernel_eq_pathLaw z θ ε₀,
+    lintegral_sum_measure, tsum_fintype]
   exact Finset.sum_congr rfl fun z' _ ↦ by rw [lintegral_smul_measure, smul_eq_mul]
 
 /-- One-step Markov shift recursion for functionals depending only on `shift ω` (independent of
@@ -349,17 +312,13 @@ theorem lintegral_pathLaw_shift (z : Z) (θ : StdSimplex ℝ (Fin N))
 theorem lintegral_pathLaw_shift_const (z : Z) (θ : StdSimplex ℝ (Fin N))
     {G : TrajectorySpace Z N E → ℝ≥0∞} (hG : Measurable G) :
     ∫⁻ ω, G (shift (ExogStep Z N E) ω) ∂(M.pathLaw z θ) =
-      ∑ z' : Z, ENNReal.ofReal (subjectiveTransition M.P θ z z') *
-        ∫⁻ ω', G ω'
-          ∂(M.pathLaw z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z')) := by
+      ∑ z' : Z, ENNReal.ofReal (subjectiveTransition M.P θ z z') * ∫⁻ ω', G ω'
+        ∂(M.pathLaw z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z')) := by
   let _ := M.prob_π
   exact (M.lintegral_pathLaw_shift z θ (g := fun _ ω' ↦ G ω') (hG.comp measurable_snd)).trans
     (by rw [lintegral_const, measure_univ, mul_one])
 
-/-- General `t`-step Markov prefix/shift factorization for `M.pathLaw z θ`: for measurable prefix
-functional `F` on `(ω 0, …, ω t)` and measurable tail functional `G`, integrating
-`F(ω_0..ω_t) * G(shift^[t] ω)` integrates `G` against `markovChainLaw (dirac (ω t)) M.stepKernel`.
--/
+/-- General `t`-step Markov prefix/shift factorization for `M.pathLaw z θ`. -/
 theorem lintegral_pathLaw_prefix_mul_shift (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ)
     {F : (Fin (t + 1) → ExogStep Z N E) → ℝ≥0∞} (hF : Measurable F)
     {G : TrajectorySpace Z N E → ℝ≥0∞} (hG : Measurable G) :
@@ -383,26 +342,20 @@ theorem lintegral_pathLaw_prefix_mul_shift (z : Z) (θ : StdSimplex ℝ (Fin N))
   dsimp only [H]; simp only [Kernel.comap_apply, Fin.val_last, Kernel.markovChainKernel_apply]
   exact lintegral_const_mul _ hG
 
-/-- `t`-step Markov prefix/shift factorization for `M.pathLaw z θ` when the tail functional depends
-on `(ω (t + 1), ω (t + 2), …) = shift (shift^[t] ω)`: because `M.stepKernel` does not depend on
-`ε_t`, the conditional tail expectation is evaluated directly under
-`M.pathLaw (stateProc t ω) (beliefProc t ω)`. -/
+/-- `t`-step Markov prefix/shift factorization for `M.pathLaw z θ` on `shift (shift^[t] ω)`. -/
 theorem lintegral_pathLaw_prefix_mul_shift_succ (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ)
     {F : (Fin (t + 1) → ExogStep Z N E) → ℝ≥0∞} (hF : Measurable F)
     {G : TrajectorySpace Z N E → ℝ≥0∞} (hG : Measurable G) :
     ∫⁻ ω, F (fun i ↦ ω i.1) * G (shift (ExogStep Z N E) ((shift (ExogStep Z N E))^[t] ω))
-        ∂(M.pathLaw z θ) =
-      ∫⁻ ω, F (fun i ↦ ω i.1) *
-        (∫⁻ ω', G (shift (ExogStep Z N E) ω') ∂(M.pathLaw (stateProc t ω) (beliefProc t ω)))
-        ∂(M.pathLaw z θ) := by
+        ∂(M.pathLaw z θ) = ∫⁻ ω, F (fun i ↦ ω i.1) * (∫⁻ ω', G (shift (ExogStep Z N E) ω')
+        ∂(M.pathLaw (stateProc t ω) (beliefProc t ω))) ∂(M.pathLaw z θ) := by
   rw [M.lintegral_pathLaw_prefix_mul_shift z θ t hF
     (G := fun b ↦ G (shift (ExogStep Z N E) b)) (hG.comp measurable_shift)]
   refine lintegral_congr fun ω ↦ congrArg (F (fun i ↦ ω i.1) * ·) ?_
   have hω : ω t = (stateProc t ω, beliefProc t ω, innovProc t ω) := rfl
   rw [hω, ← lintegral_map hG measurable_shift,
     M.markovChainLaw_dirac_map_shift_eq_pathLaw_map_shift
-      (stateProc t ω) (beliefProc t ω) (innovProc t ω),
-    lintegral_map hG measurable_shift]
+      (stateProc t ω) (beliefProc t ω) (innovProc t ω), lintegral_map hG measurable_shift]
 
 /-- Measurability of `M.discountProc t` on `TrajectorySpace Z N E`. -/
 theorem measurable_discountProc (t : ℕ) : Measurable (M.discountProc t) :=
@@ -424,10 +377,10 @@ theorem measurable_cumDiscount (t : ℕ) : Measurable (M.cumDiscount t) :=
 theorem cumDiscount_nonneg (t : ℕ) (ω : TrajectorySpace Z N E) : 0 ≤ M.cumDiscount t ω :=
   Finset.prod_nonneg fun _ _ ↦ M.nonneg_β _ _
 
-/-- Under `FiniteExpectationAssump`, `M.incomeProc (t + 1) ω > 0` almost surely under `M.pathLaw`
+/-- Under `ExpectedMonotoneAssump`, `M.incomeProc (t + 1) ω > 0` almost surely under `M.pathLaw`
 whenever `M.u.marginalAtZero = ⊤`. -/
-theorem FiniteExpectationAssump.ae_incomeProc_succ_pos {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (htop : M.u.marginalAtZero = ⊤)
+theorem ExpectedMonotoneAssump.ae_incomeProc_succ_pos {M : SavingsModel Z N E}
+    (hfin : M.ExpectedMonotoneAssump) (htop : M.u.marginalAtZero = ⊤)
     (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ) :
     ∀ᵐ ω ∂(M.pathLaw z θ), 0 < M.incomeProc (t + 1) ω := by
   let _ := M.prob_π
@@ -436,8 +389,7 @@ theorem FiniteExpectationAssump.ae_incomeProc_succ_pos {M : SavingsModel Z N E}
     measurableSet_le (measurable_on_step M.measurable_Y) measurable_const
   rw [ae_iff, show {ω : TrajectorySpace Z N E | ¬0 < M.incomeProc (t + 1) ω} =
       (fun ω : TrajectorySpace Z N E ↦ ω (t + 1)) ⁻¹' {x : ExogStep Z N E | M.Y x.1 x.2.2 ≤ 0} by
-    ext ω; simp [not_lt]]
-  rw [← Measure.map_apply (measurable_pi_apply (t + 1)) hs, pathLaw_def,
+    ext ω; simp [not_lt], ← Measure.map_apply (measurable_pi_apply (t + 1)) hs, pathLaw_def,
     markovChainLaw_map_eval_succ, Measure.bind_apply hs (Kernel.aemeasurable _)]
   have hzero : ∀ x : ExogStep Z N E,
       M.stepKernel x {y : ExogStep Z N E | M.Y y.1 y.2.2 ≤ 0} = 0 := by
@@ -447,8 +399,7 @@ theorem FiniteExpectationAssump.ae_incomeProc_succ_pos {M : SavingsModel Z N E}
       (fun _ ↦ (1 : ℝ≥0∞)) y ∂(M.stepKernel (z₀, θ₀, ε₀)) = 0
     rw [M.lintegral_stepKernel z₀ θ₀ ε₀ (measurable_const.indicator hs)]
     refine Finset.sum_eq_zero fun z' _ ↦ ?_
-    have hint0 : ∫⁻ ε', ({y : ExogStep Z N E | M.Y y.1 y.2.2 ≤ 0}).indicator
-        (fun _ ↦ (1 : ℝ≥0∞))
+    have hint0 : ∫⁻ ε', ({y : ExogStep Z N E | M.Y y.1 y.2.2 ≤ 0}).indicator (fun _ ↦ (1 : ℝ≥0∞))
         (z', bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ₀ z₀ z', ε') ∂M.π = 0 := by
       refine (lintegral_eq_zero_iff (measurable_const.indicator hs |>.comp
         (measurable_const.prodMk (measurable_const.prodMk measurable_id)))).mpr ?_
@@ -457,10 +408,14 @@ theorem FiniteExpectationAssump.ae_incomeProc_succ_pos {M : SavingsModel Z N E}
     rw [hint0, mul_zero]
   simp_rw [hzero, lintegral_zero]
 
-/-- Under `FiniteExpectationAssump` (whether `u'(0) = ∞` or `u'(0) < ∞`), for every feasible
-policy `c`, initial state `s₀`, and period `t`, `M.inducedWealth c s₀ t ω` lies in
-`M.wealthDomain` almost surely under `M.pathLaw s₀.2.1 s₀.2.2`. -/
-theorem ae_inducedWealth_mem_wealthDomain (hfin : M.FiniteExpectationAssump)
+/-- Under `FiniteExpectationAssump`, `M.incomeProc (t + 1) ω > 0` a.s. when `u'(0) = ⊤`. -/
+theorem FiniteExpectationAssump.ae_incomeProc_succ_pos {M : SavingsModel Z N E}
+    (hfin : M.FiniteExpectationAssump) (htop : M.u.marginalAtZero = ⊤) (z : Z)
+    (θ : StdSimplex ℝ (Fin N)) (t : ℕ) : ∀ᵐ ω ∂(M.pathLaw z θ), 0 < M.incomeProc (t + 1) ω :=
+  hfin.toExpectedMonotoneAssump.ae_incomeProc_succ_pos htop z θ t
+
+/-- Under `ExpectedMonotoneAssump`, `M.inducedWealth c s₀ t ω ∈ M.wealthDomain` almost surely. -/
+theorem ae_inducedWealth_mem_wealthDomain_of_expected (hfin : M.ExpectedMonotoneAssump)
     (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ) :
     ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2), M.inducedWealth c s₀ t ω ∈ M.wealthDomain := by
   rcases eq_or_lt_of_le (le_top : M.u.marginalAtZero ≤ ⊤) with htop | hlt
@@ -468,15 +423,20 @@ theorem ae_inducedWealth_mem_wealthDomain (hfin : M.FiniteExpectationAssump)
     | zero => exact ae_of_all _ fun ω ↦ by simp [s₀.1.2]
     | succ t =>
       filter_upwards [hfin.ae_incomeProc_succ_pos htop s₀.2.1 s₀.2.2 t] with ω hY
-      apply M.mem_wealthDomain_of_pos
-      rw [inducedWealth_succ]
-      have hsave : 0 ≤ M.returnProc (t + 1) ω *
-          (M.inducedWealth c s₀ t ω - M.inducedConsumption c s₀ t ω) :=
-        mul_nonneg (M.nonneg_R _ _)
-          (sub_nonneg.mpr (M.inducedConsumption_le_inducedWealth c s₀ t ω))
-      linarith
+      refine M.mem_wealthDomain_of_pos ?_
+      have hsave := mul_nonneg (M.nonneg_R (stateProc (t + 1) ω) (innovProc (t + 1) ω))
+        (sub_nonneg.mpr (M.inducedConsumption_le_inducedWealth c s₀ t ω))
+      change 0 ≤ M.returnProc (t + 1) ω *
+        (M.inducedWealth c s₀ t ω - M.inducedConsumption c s₀ t ω) at hsave
+      rw [inducedWealth_succ]; linarith
   · exact ae_of_all _ fun ω ↦
       M.mem_wealthDomain_of_nonneg_of_lt_top (M.inducedWealth_nonneg c s₀ t ω) hlt
+
+/-- Under `FiniteExpectationAssump`, `M.inducedWealth c s₀ t ω ∈ M.wealthDomain` almost surely. -/
+theorem ae_inducedWealth_mem_wealthDomain (hfin : M.FiniteExpectationAssump)
+    (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ) :
+    ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2), M.inducedWealth c s₀ t ω ∈ M.wealthDomain :=
+  M.ae_inducedWealth_mem_wealthDomain_of_expected hfin.toExpectedMonotoneAssump c s₀ t
 
 end TrajectoryIntegration
 
@@ -486,9 +446,7 @@ section CommonUpperEigenvector
 
 private lemma pow_nonneg_of_nonneg {Z : Type*} [Fintype Z] [DecidableEq Z]
     {A : Matrix Z Z ℝ} (hA : ∀ i j, 0 ≤ A i j) : ∀ (k : ℕ) (i j : Z), 0 ≤ (A ^ k) i j
-  | 0, i, j => by
-    rw [pow_zero, Matrix.one_apply]
-    split_ifs <;> norm_num
+  | 0, i, j => by rw [pow_zero, Matrix.one_apply]; split_ifs <;> norm_num
   | k + 1, i, j => by
     rw [pow_succ, Matrix.mul_apply]
     exact Finset.sum_nonneg fun m _ ↦ mul_nonneg (pow_nonneg_of_nonneg hA k i m) (hA m j)
@@ -513,10 +471,10 @@ private lemma isIrreducible_mul_diagonal {Z : Type*} [Fintype Z] [DecidableEq Z]
         by_contra! hle
         exact absurd (Finset.sum_nonpos fun m _ ↦ hle m (Finset.mem_univ m)) hpos.not_ge
       obtain ⟨m, hm_univ, hm_pos⟩ := hex
-      have hkm_nn := pow_nonneg_of_nonneg hP.nonneg k i m
-      have hmj_nn := hP.nonneg m j
-      have hkm_pos : 0 < (P ^ k) i m := lt_of_le_of_ne hkm_nn fun heq ↦ by simp [← heq] at hm_pos
-      have hmj_pos : 0 < P m j := lt_of_le_of_ne hmj_nn fun heq ↦ by simp [← heq] at hm_pos
+      have hkm_pos : 0 < (P ^ k) i m :=
+        lt_of_le_of_ne (pow_nonneg_of_nonneg hP.nonneg k i m) fun h ↦ by simp [← h] at hm_pos
+      have hmj_pos : 0 < P m j :=
+        lt_of_le_of_ne (hP.nonneg m j) fun h ↦ by simp [← h] at hm_pos
       have hterm : 0 < ((P * Matrix.diagonal d) ^ k) i m * (P * Matrix.diagonal d) m j := by
         rw [hmul]; exact mul_pos (ih i m hk_pos hkm_pos) (mul_pos hmj_pos (hd j))
       exact lt_of_lt_of_le hterm <| Finset.single_le_sum (fun m' _ ↦
@@ -533,12 +491,10 @@ private lemma isPrimitive_half_one_add_smul {Z : Type*} [Fintype Z] [DecidableEq
     obtain ⟨k, hk, hpos⟩ := (Matrix.isIrreducible_iff_exists_pow_pos hK.nonneg).mp hK i j
     refine ⟨k, hk, ?_⟩
     change 0 < (((2 * c) • K) ^ k) i j
-    rw [smul_pow, Matrix.smul_apply, smul_eq_mul]
-    exact mul_pos (pow_pos h2c k) hpos
+    rw [smul_pow, Matrix.smul_apply, smul_eq_mul]; exact mul_pos (pow_pos h2c k) hpos
   obtain ⟨hnn1, k, hk, hpos1⟩ := hsmul_irr.isPrimitive_one_add
-  have hB_eq : (1 / 2 : ℝ) • (1 : Matrix Z Z ℝ) + c • K = (1 / 2 : ℝ) • (1 + (2 * c) • K) := by
-    ext i j; simp; ring
-  rw [hB_eq]
+  rw [show (1 / 2 : ℝ) • (1 : Matrix Z Z ℝ) + c • K = (1 / 2 : ℝ) • (1 + (2 * c) • K) by
+    ext i j; simp; ring]
   refine ⟨fun i j ↦ mul_nonneg (by positivity) (hnn1 i j), k, hk, fun i j ↦ ?_⟩
   rw [smul_pow, Matrix.smul_apply, smul_eq_mul]
   exact mul_pos (pow_pos (by positivity) k) (hpos1 i j)
@@ -548,10 +504,9 @@ variable {Z : Type*} {N : ℕ} {E : Type*}
   [MeasurableSpace Z] [MeasurableSingletonClass Z] [NeZero N] [MeasurableSpace E]
   (M : SavingsModel Z N E)
 
-/-- **Common upper eigenvector**: if `M.diagEntry α` is strictly positive and
-monotone on `Z` and `M.UniformSpectralAssump` holds, there exist a strictly positive monotone
-vector `x : Z → ℝ` and `η ∈ (0, 1)` such that `(M.candidateKernelMat i α *ᵥ x) z ≤ η * x z` (and
-hence `< x z`) for all `i : Fin N` and `z : Z`. -/
+/-- **Common upper eigenvector**: if `M.diagEntry α` is strictly positive and monotone on `Z` and
+`M.UniformSpectralAssump` holds, there exist a strictly positive monotone vector `x : Z → ℝ` and
+`η ∈ (0, 1)` such that `(M.candidateKernelMat i α *ᵥ x) z ≤ η * x z` (and `< x z`). -/
 theorem exists_common_upper_eigenvector_of_diag {α : Fin 2}
     (hpos : ∀ z, 0 < M.diagEntry α z) (hmono : Monotone (M.diagEntry α))
     (hunif : M.UniformSpectralAssump) :
@@ -562,10 +517,9 @@ theorem exists_common_upper_eigenvector_of_diag {α : Fin 2}
   classical
   obtain ⟨PStar, _, hP_irr, hP_mono, hP_fosd, hP_sr⟩ := hunif
   set KStar : Matrix Z Z ℝ := PStar * M.diagMat α
-  have hK_eq : KStar = PStar * Matrix.diagonal (M.diagEntry α) := by
-    change PStar * M.diagMat α = PStar * Matrix.diagonal (M.diagEntry α)
-    rfl
-  have hK_irr : KStar.IsIrreducible := hK_eq ▸ isIrreducible_mul_diagonal hP_irr hpos
+  have hK_irr : KStar.IsIrreducible :=
+    (show KStar = PStar * Matrix.diagonal (M.diagEntry α) from rfl) ▸
+      isIrreducible_mul_diagonal hP_irr hpos
   obtain ⟨r, hr_pos, hr_eq, v, w, hv_pos, hw_pos, hKv, hKw, hwv⟩ :=
     hK_irr.exists_normalized_perron_eigenvectors
   have hr_lt : r < 1 := by
@@ -574,16 +528,15 @@ theorem exists_common_upper_eigenvector_of_diag {α : Fin 2}
     exact ENNReal.ofReal_lt_one.mp hsr
   have hK_mono : ∀ ⦃h : Z → ℝ⦄, Monotone h → (∀ z, 0 ≤ h z) → Monotone (KStar *ᵥ h) := by
     intro h hh hh_nn
-    have hdh : Monotone (M.diagMat α *ᵥ h) := fun z₁ z₂ hz ↦ by
+    rw [show KStar *ᵥ h = PStar *ᵥ (M.diagMat α *ᵥ h) from (Matrix.mulVec_mulVec _ _ _).symm]
+    exact hP_mono fun z₁ z₂ hz ↦ by
       rw [M.mulVec_diagMat, M.mulVec_diagMat]
       exact mul_le_mul (hmono hz) (hh hz) (hh_nn z₁) (hpos z₂).le
-    rw [show KStar *ᵥ h = PStar *ᵥ (M.diagMat α *ᵥ h) from (Matrix.mulVec_mulVec _ _ _).symm]
-    exact hP_mono hdh
   set B : Matrix Z Z ℝ := (1 / 2 : ℝ) • 1 + (1 / (2 * r)) • KStar
   have hB_prim : B.IsPrimitive := isPrimitive_half_one_add_smul hK_irr hr_pos
   have hBv : B *ᵥ v = (1 : ℝ) • v := by
-    rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
-      Matrix.smul_mulVec, hKv, smul_smul]
+    rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, hKv,
+      smul_smul]
     ext z; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul]
     field_simp [hr_pos.ne']; ring
   have hBw : Bᵀ *ᵥ w = (1 : ℝ) • w := by
@@ -630,16 +583,21 @@ theorem exists_common_upper_eigenvector_of_diag {α : Fin 2}
     _ = r * v z := by rw [hKv, Pi.smul_apply, smul_eq_mul]
   exact ⟨hle, hle.trans_lt (mul_lt_of_lt_one_left (hv_pos z) hr_lt)⟩
 
-/-- **Common upper eigenvector**: under Assumptions `\label{a:finite_exp}`
-and `\label{a:unif_sr}`, for each `α ∈ {0, 1}` there exist a strictly positive monotone vector
-`x : Z → ℝ` and `η ∈ (0, 1)` such that `K_i^α x ≤ η x < x` entrywise for every `i : Fin N`. -/
-theorem FiniteExpectationAssump.exists_common_upper_eigenvector {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump) (α : Fin 2) :
-    ∃ (x : Z → ℝ) (η : ℝ),
-      (∀ z, 0 < x z) ∧ Monotone x ∧ 0 < η ∧ η < 1 ∧
+/-- **Common upper eigenvector** (Proposition A.1) under `ExpectedMonotoneAssump`. -/
+theorem ExpectedMonotoneAssump.exists_common_upper_eigenvector {M : SavingsModel Z N E}
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump) (α : Fin 2) :
+    ∃ (x : Z → ℝ) (η : ℝ), (∀ z, 0 < x z) ∧ Monotone x ∧ 0 < η ∧ η < 1 ∧
       ∀ (i : Fin N) (z : Z), (M.candidateKernelMat i α *ᵥ x) z ≤ η * x z ∧
         (M.candidateKernelMat i α *ᵥ x) z < x z :=
   M.exists_common_upper_eigenvector_of_diag (hfin.diagEntry_pos α) (hfin.diagEntry_mono α) hunif
+
+/-- **Common upper eigenvector** (Proposition A.1) under `FiniteExpectationAssump`. -/
+theorem FiniteExpectationAssump.exists_common_upper_eigenvector {M : SavingsModel Z N E}
+    (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump) (α : Fin 2) :
+    ∃ (x : Z → ℝ) (η : ℝ), (∀ z, 0 < x z) ∧ Monotone x ∧ 0 < η ∧ η < 1 ∧
+      ∀ (i : Fin N) (z : Z), (M.candidateKernelMat i α *ᵥ x) z ≤ η * x z ∧
+        (M.candidateKernelMat i α *ᵥ x) z < x z :=
+  hfin.toExpectedMonotoneAssump.exists_common_upper_eigenvector hunif α
 
 /-- Subjective kernel upper-eigenvector inequality: if `K_i^α x ≤ η x` for
 all candidate models `i`, then `K_θ^α x ≤ η x` for every belief `θ ∈ Θ`. -/
@@ -727,14 +685,13 @@ theorem discountPower_nonneg (α : Fin 2) (t : ℕ) (z : Z) (θ : StdSimplex ℝ
     0 ≤ M.discountPower α t z θ :=
   integral_nonneg fun ω ↦ M.discountReturnProd_nonneg α t ω
 
-private lemma lintegral_ofReal_diagEntry_integrand (hfin : M.FiniteExpectationAssump)
+private lemma lintegral_ofReal_diagEntry_integrand (hfin : M.ExpectedMonotoneAssump)
     (α : Fin 2) (z' : Z) :
     ∫⁻ ε', ENNReal.ofReal (M.β z' ε' * (if α = 0 then 1 else M.R z' ε')) ∂M.π =
       ENNReal.ofReal (M.diagEntry α z') := by
   rw [diagEntry_def]; split_ifs with hα
-  · simp only [mul_one]
-    exact (ofReal_integral_eq_lintegral_ofReal (hfin.integrable_β z')
-      (ae_of_all _ (M.nonneg_β z'))).symm
+  · simpa only [mul_one] using (ofReal_integral_eq_lintegral_ofReal
+      (hfin.integrable_β z') (ae_of_all _ (M.nonneg_β z'))).symm
   · exact (ofReal_integral_eq_lintegral_ofReal (hfin.integrable_βR z')
       (ae_of_all _ fun ε' ↦ mul_nonneg (M.nonneg_β z' ε') (M.nonneg_R z' ε'))).symm
 
@@ -751,14 +708,11 @@ private lemma lintegral_pathLaw_eval_zero_mul_shift (z' : Z) (θ' : StdSimplex �
   rw [M.lintegral_pathLaw_shift z' θ' hg]
   have hfactor : ∀ ε' : E,
       (∑ z'' : Z, ENNReal.ofReal (subjectiveTransition M.P θ' z' z'') *
-        ∫⁻ ω'', g (z', θ', ε') ω''
-          ∂(M.pathLaw z''
-            (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ' z' z''))) =
-      g1 (z', θ', ε') *
-        (∑ z'' : Z, ENNReal.ofReal (subjectiveTransition M.P θ' z' z'') *
-          ∫⁻ ω'', H ω''
-            ∂(M.pathLaw z''
-              (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ' z' z''))) := fun ε' ↦ by
+        ∫⁻ ω'', g (z', θ', ε') ω'' ∂(M.pathLaw z''
+          (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ' z' z''))) =
+      g1 (z', θ', ε') * (∑ z'' : Z, ENNReal.ofReal (subjectiveTransition M.P θ' z' z'') *
+        ∫⁻ ω'', H ω'' ∂(M.pathLaw z''
+          (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ' z' z''))) := fun ε' ↦ by
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun z'' _ ↦ ?_
     change ENNReal.ofReal (subjectiveTransition M.P θ' z' z'') *
       ∫⁻ ω'', g1 (z', θ', ε') * H ω'' ∂_ = _
@@ -770,20 +724,19 @@ private lemma lintegral_pathLaw_eval_zero_mul_shift (z' : Z) (θ' : StdSimplex �
 
 private lemma discountReturnProd_eq_prod_shift (α : Fin 2) (t : ℕ) (ω : TrajectorySpace Z N E) :
     M.discountReturnProd α t ω =
-      ∏ k ∈ Finset.range t,
-        (M.β ((shift (ExogStep Z N E) ω k).1) ((shift (ExogStep Z N E) ω k).2.2) *
-          (if α = 0 then 1 else M.R ((shift (ExogStep Z N E) ω k).1)
-            ((shift (ExogStep Z N E) ω k).2.2))) := by
+      ∏ k ∈ Finset.range t, (M.β ((shift (ExogStep Z N E) ω k).1)
+        ((shift (ExogStep Z N E) ω k).2.2) * (if α = 0 then 1 else
+          M.R ((shift (ExogStep Z N E) ω k).1) ((shift (ExogStep Z N E) ω k).2.2))) := by
   rw [discountReturnProd_def, cumDiscount_def, ← Finset.Ico_add_one_right_eq_Icc,
     Finset.prod_Ico_eq_prod_range, Nat.add_sub_cancel]
   split_ifs with hα
-  · simp only [mul_one]
-    exact Finset.prod_congr rfl fun k _ ↦ by simp [shift_apply, add_comm 1 k]
+  · simpa only [mul_one] using Finset.prod_congr rfl fun k _ ↦ by simp [shift_apply, add_comm 1 k]
   · rw [Finset.prod_Ico_eq_prod_range, Nat.add_sub_cancel, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun k _ ↦ by simp [shift_apply, add_comm 1 k]
 
-/-- One-step Lebesgue-integral unfolding of `discountReturnProd α (t + 1)`. -/
-theorem lintegral_discountReturnProd_succ (hfin : M.FiniteExpectationAssump)
+/-- One-step Lebesgue-integral unfolding of `discountReturnProd α (t + 1)` under
+`ExpectedMonotoneAssump`. -/
+theorem lintegral_discountReturnProd_succ_of_expected (hfin : M.ExpectedMonotoneAssump)
     (α : Fin 2) (t : ℕ) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     ∫⁻ ω, ENNReal.ofReal (M.discountReturnProd α (t + 1) ω) ∂(M.pathLaw z θ) =
       ∑ z' : Z, ENNReal.ofReal (subjectiveTransition M.P θ z z') *
@@ -798,12 +751,12 @@ theorem lintegral_discountReturnProd_succ (hfin : M.FiniteExpectationAssump)
   let H : TrajectorySpace Z N E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal
     (∏ k ∈ Finset.range t, (M.β (η k).1 (η k).2.2 * (if α = 0 then 1 else M.R (η k).1 (η k).2.2)))
   have hH : Measurable H := ENNReal.continuous_ofReal.measurable.comp
-    (Finset.measurable_prod (Finset.range t) fun k _ ↦ by
-      refine ((measurable_on_step M.measurable_β).comp (measurable_pi_apply k)).mul ?_
-      split_ifs
-      · exact measurable_const
-      · exact (measurable_on_step M.measurable_R).comp (measurable_pi_apply k))
-  have hH_shift : ∀ ω' : TrajectorySpace Z N E,
+    (Finset.measurable_prod (Finset.range t) fun k _ ↦
+      ((measurable_on_step M.measurable_β).comp (measurable_pi_apply k)).mul (by
+        split_ifs
+        · exact measurable_const
+        · exact (measurable_on_step M.measurable_R).comp (measurable_pi_apply k)))
+  have hH_shift : ∀ ω',
       H (shift (ExogStep Z N E) ω') = ENNReal.ofReal (M.discountReturnProd α t ω') :=
     fun ω' ↦ by rw [M.discountReturnProd_eq_prod_shift α t ω']
   have hrew : (fun ω ↦ ENNReal.ofReal (M.discountReturnProd α (t + 1) ω)) =
@@ -822,26 +775,34 @@ theorem lintegral_discountReturnProd_succ (hfin : M.FiniteExpectationAssump)
     M.lintegral_ofReal_diagEntry_integrand hfin α z']
   congr 1; exact lintegral_congr fun ω' ↦ hH_shift ω'
 
-/-- Integrability of `M.discountReturnProd α t` under `M.pathLaw z θ`, Lebesgue-Bochner identity,
-and exact one-step recursion for `M.discountPower α (t + 1) z θ`. -/
-theorem integrable_discountReturnProd_and_succ (hfin : M.FiniteExpectationAssump)
+/-- One-step Lebesgue-integral unfolding of `discountReturnProd α (t + 1)`. -/
+theorem lintegral_discountReturnProd_succ (hfin : M.FiniteExpectationAssump)
+    (α : Fin 2) (t : ℕ) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    ∫⁻ ω, ENNReal.ofReal (M.discountReturnProd α (t + 1) ω) ∂(M.pathLaw z θ) =
+      ∑ z' : Z, ENNReal.ofReal (subjectiveTransition M.P θ z z') *
+        (ENNReal.ofReal (M.diagEntry α z') *
+          ∫⁻ ω', ENNReal.ofReal (M.discountReturnProd α t ω')
+            ∂(M.pathLaw z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z'))) :=
+  M.lintegral_discountReturnProd_succ_of_expected hfin.toExpectedMonotoneAssump α t z θ
+
+/-- Integrability of `M.discountReturnProd α t` under `ExpectedMonotoneAssump`. -/
+theorem integrable_discountReturnProd_and_succ_of_expected (hfin : M.ExpectedMonotoneAssump)
     (α : Fin 2) (t : ℕ) :
     (∀ z θ, Integrable (M.discountReturnProd α t) (M.pathLaw z θ)) ∧
     (∀ z θ, ∫⁻ ω, ENNReal.ofReal (M.discountReturnProd α t ω) ∂(M.pathLaw z θ) =
       ENNReal.ofReal (M.discountPower α t z θ)) := by
   induction t with
   | zero =>
-    refine ⟨fun z θ ↦ ?_, fun z θ ↦ ?_⟩
-    · let _ := M.instIsProbabilityMeasurePathLaw z θ
-      rw [show M.discountReturnProd α 0 = fun _ ↦ 1 from funext (M.discountReturnProd_zero α)]
-      exact integrable_const 1
-    · let _ := M.instIsProbabilityMeasurePathLaw z θ; simp
+    refine ⟨fun z θ ↦ ?_, fun z θ ↦ by let _ := M.instIsProbabilityMeasurePathLaw z θ; simp⟩
+    let _ := M.instIsProbabilityMeasurePathLaw z θ
+    rw [show M.discountReturnProd α 0 = fun _ ↦ 1 from funext (M.discountReturnProd_zero α)]
+    exact integrable_const 1
   | succ t ih =>
     have hlt_all : ∀ z θ,
         ∫⁻ ω, ENNReal.ofReal (M.discountReturnProd α (t + 1) ω) ∂(M.pathLaw z θ) < ⊤ :=
       fun z θ ↦ by
-        rw [M.lintegral_discountReturnProd_succ hfin α t z θ]
-        refine ENNReal.sum_lt_top.mpr fun z' _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+        rw [M.lintegral_discountReturnProd_succ_of_expected hfin α t z θ]
+        exact ENNReal.sum_lt_top.mpr fun z' _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top
           (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (by rw [ih.2]; exact ENNReal.ofReal_lt_top))
     have hint : ∀ z θ, Integrable (M.discountReturnProd α (t + 1)) (M.pathLaw z θ) :=
       fun z θ ↦ ⟨(M.measurable_discountReturnProd α (t + 1)).aestronglyMeasurable,
@@ -852,23 +813,35 @@ theorem integrable_discountReturnProd_and_succ (hfin : M.FiniteExpectationAssump
     exact (ofReal_integral_eq_lintegral_ofReal (hint z θ)
       (ae_of_all _ (M.discountReturnProd_nonneg α (t + 1)))).symm
 
-/-- Integrability of the `discountPower` integrand `∏_{i=1}^t β_i R_i^α` under `M.pathLaw z θ`. -/
+/-- Integrability of `M.discountReturnProd α t` and Lebesgue-Bochner identity. -/
+theorem integrable_discountReturnProd_and_succ (hfin : M.FiniteExpectationAssump)
+    (α : Fin 2) (t : ℕ) : (∀ z θ, Integrable (M.discountReturnProd α t) (M.pathLaw z θ)) ∧
+    (∀ z θ, ∫⁻ ω, ENNReal.ofReal (M.discountReturnProd α t ω) ∂(M.pathLaw z θ) =
+      ENNReal.ofReal (M.discountPower α t z θ)) :=
+  M.integrable_discountReturnProd_and_succ_of_expected hfin.toExpectedMonotoneAssump α t
+
+/-- Integrability of `M.discountReturnProd α t` under `ExpectedMonotoneAssump`. -/
+theorem integrable_discountReturnProd_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (α : Fin 2) (t : ℕ) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    Integrable (M.discountReturnProd α t) (M.pathLaw z θ) :=
+  (M.integrable_discountReturnProd_and_succ_of_expected hfin α t).1 z θ
+
+/-- Integrability of the `discountPower` integrand `∏_{i=1}^t β_i R_i^α`. -/
 theorem integrable_discountReturnProd (hfin : M.FiniteExpectationAssump)
     (α : Fin 2) (t : ℕ) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     Integrable (M.discountReturnProd α t) (M.pathLaw z θ) :=
-  (M.integrable_discountReturnProd_and_succ hfin α t).1 z θ
+  M.integrable_discountReturnProd_of_expected hfin.toExpectedMonotoneAssump α t z θ
 
-/-- Dynamic programming recursion for `M.discountPower α (t + 1) z θ`. -/
-theorem discountPower_succ (hfin : M.FiniteExpectationAssump)
+/-- Dynamic programming recursion for `M.discountPower α (t + 1) z θ` under
+`ExpectedMonotoneAssump`. -/
+theorem discountPower_succ_of_expected (hfin : M.ExpectedMonotoneAssump)
     (α : Fin 2) (t : ℕ) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
-    M.discountPower α (t + 1) z θ =
-      ∑ z' : Z, subjectiveTransition M.P θ z z' *
-        (M.diagEntry α z' *
-          M.discountPower α t z'
-            (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z')) := by
-  have hlint := (M.integrable_discountReturnProd_and_succ hfin α (t + 1)).2 z θ
-  have hrec := M.lintegral_discountReturnProd_succ hfin α t z θ
-  simp_rw [(M.integrable_discountReturnProd_and_succ hfin α t).2] at hrec
+    M.discountPower α (t + 1) z θ = ∑ z' : Z, subjectiveTransition M.P θ z z' *
+      (M.diagEntry α z' * M.discountPower α t z'
+        (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z')) := by
+  have hlint := (M.integrable_discountReturnProd_and_succ_of_expected hfin α (t + 1)).2 z θ
+  have hrec := M.lintegral_discountReturnProd_succ_of_expected hfin α t z θ
+  simp_rw [(M.integrable_discountReturnProd_and_succ_of_expected hfin α t).2] at hrec
   have hst := isStochasticMatrix_subjectiveTransition M.P M.stochastic_P θ
   have hrhs_nn : ∀ z' : Z, 0 ≤ subjectiveTransition M.P θ z z' * (M.diagEntry α z' *
       M.discountPower α t z' (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z')) :=
@@ -880,9 +853,15 @@ theorem discountPower_succ (hfin : M.FiniteExpectationAssump)
   exact Finset.sum_congr rfl fun z' _ ↦ by
     rw [ENNReal.ofReal_mul (hst.1 z z'), ENNReal.ofReal_mul (M.diagEntry_nonneg α z')]
 
-/-- Geometric upper bound on `M.discountPower α t z θ` using a common upper eigenvector `x` with
-contraction factor `η`. -/
-theorem discountPower_le_of_upper_eigenvector (hfin : M.FiniteExpectationAssump)
+/-- Dynamic programming recursion for `M.discountPower α (t + 1) z θ`. -/
+theorem discountPower_succ (hfin : M.FiniteExpectationAssump) (α : Fin 2) (t : ℕ) (z : Z)
+    (θ : StdSimplex ℝ (Fin N)) : M.discountPower α (t + 1) z θ =
+    ∑ z' : Z, subjectiveTransition M.P θ z z' * (M.diagEntry α z' * M.discountPower α t z'
+      (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z')) :=
+  M.discountPower_succ_of_expected hfin.toExpectedMonotoneAssump α t z θ
+
+/-- Geometric upper bound on `M.discountPower α t z θ` using a common upper eigenvector. -/
+theorem discountPower_le_of_upper_eigenvector_of_expected (hfin : M.ExpectedMonotoneAssump)
     {α : Fin 2} {x : Z → ℝ} {η : ℝ} (hx_pos : ∀ z, 0 < x z) (hη_nn : 0 ≤ η)
     (hK : ∀ θ z, (M.subjectiveKernelMat θ α *ᵥ x) z ≤ η * x z) :
     ∀ (t : ℕ) (z : Z) (θ : StdSimplex ℝ (Fin N)),
@@ -898,7 +877,7 @@ theorem discountPower_le_of_upper_eigenvector (hfin : M.FiniteExpectationAssump)
       _ ≤ C * x z := mul_le_mul_of_nonneg_right
           (Finset.le_sup' (fun z' : Z ↦ 1 / x z') (Finset.mem_univ z)) (hx_pos z).le
   | succ t ih =>
-    intro z θ; rw [M.discountPower_succ hfin]
+    intro z θ; rw [M.discountPower_succ_of_expected hfin]
     have hst := isStochasticMatrix_subjectiveTransition M.P M.stochastic_P θ
     calc ∑ z' : Z, subjectiveTransition M.P θ z z' * (M.diagEntry α z' * M.discountPower α t z'
             (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z'))
@@ -912,7 +891,15 @@ theorem discountPower_le_of_upper_eigenvector (hfin : M.FiniteExpectationAssump)
           mul_le_mul_of_nonneg_left (hK θ z) (mul_nonneg hC_pos.le (pow_nonneg hη_nn t))
       _ = C * η ^ (t + 1) * x z := by rw [pow_succ]; ring
 
-private lemma discountPower_le_geom_of_eigenvector (hfin : M.FiniteExpectationAssump)
+/-- Geometric upper bound on `M.discountPower α t z θ` using a common upper eigenvector. -/
+theorem discountPower_le_of_upper_eigenvector (hfin : M.FiniteExpectationAssump) {α : Fin 2}
+    {x : Z → ℝ} {η : ℝ} (hx_pos : ∀ z, 0 < x z) (hη_nn : 0 ≤ η)
+    (hK : ∀ θ z, (M.subjectiveKernelMat θ α *ᵥ x) z ≤ η * x z) : ∀ (t : ℕ) (z : Z)
+    (θ : StdSimplex ℝ (Fin N)), M.discountPower α t z θ ≤
+      (Finset.univ.sup' Finset.univ_nonempty (fun z' : Z ↦ 1 / x z')) * η ^ t * x z :=
+  M.discountPower_le_of_upper_eigenvector_of_expected hfin.toExpectedMonotoneAssump hx_pos hη_nn hK
+
+private lemma discountPower_le_geom_of_eigenvector (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) (α : Fin 2) :
     ∃ (Cα ηα : ℝ), 0 ≤ Cα ∧ 0 < ηα ∧ ηα < 1 ∧
       ∀ (t : ℕ) (z : Z) (θ : StdSimplex ℝ (Fin N)), M.discountPower α t z θ ≤ Cα * ηα ^ t := by
@@ -925,8 +912,8 @@ private lemma discountPower_le_geom_of_eigenvector (hfin : M.FiniteExpectationAs
     exact mul_nonneg (le_trans (div_nonneg zero_le_one (hx_pos hz).le)
       (Finset.le_sup' (fun z' : Z ↦ 1 / x z') (Finset.mem_univ hz)))
       (le_trans (hx_pos hz).le (Finset.le_sup' x (Finset.mem_univ hz)))
-  · have hbound := M.discountPower_le_of_upper_eigenvector hfin (α := α) hx_pos hηα_pos.le
-      (fun θ' z' ↦ M.mulVec_subjectiveKernelMat_le_of_candidate_le
+  · have hbound := M.discountPower_le_of_upper_eigenvector_of_expected hfin (α := α) hx_pos
+      hηα_pos.le (fun θ' z' ↦ M.mulVec_subjectiveKernelMat_le_of_candidate_le
         (fun i z'' ↦ (hcand i z'').1) θ' z') t z θ
     have hsup1_nn : 0 ≤ supInv := le_trans (div_nonneg zero_le_one (hx_pos z).le)
       (Finset.le_sup' (fun z' : Z ↦ 1 / x z') (Finset.mem_univ z))
@@ -936,27 +923,23 @@ private lemma discountPower_le_geom_of_eigenvector (hfin : M.FiniteExpectationAs
           (mul_le_mul_of_nonneg_left (Finset.le_sup' x (Finset.mem_univ z)) hsup1_nn)
           (pow_nonneg hηα_pos.le t)
 
-private lemma exists_uniform_discountPower_geom_bound (hfin : M.FiniteExpectationAssump)
+private lemma exists_uniform_discountPower_geom_bound (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) :
     ∃ (Cmax η : ℝ), 0 < Cmax ∧ 0 ≤ η ∧ η < 1 ∧
       ∀ (α : Fin 2) (t : ℕ) (z : Z) (θ : StdSimplex ℝ (Fin N)),
         M.discountPower α t z θ ≤ Cmax * η ^ t := by
   obtain ⟨C0, η0, _, hη0_pos, hη0_lt, h0⟩ := M.discountPower_le_geom_of_eigenvector hfin hunif 0
   obtain ⟨C1, η1, _, hη1_pos, hη1_lt, h1⟩ := M.discountPower_le_geom_of_eigenvector hfin hunif 1
-  set η := max η0 η1
-  set C := max (max C0 C1) 1
-  have hη_pos : 0 < η := lt_of_lt_of_le hη0_pos (le_max_left _ _)
-  refine ⟨C, η, lt_of_lt_of_le zero_lt_one (le_max_right _ _), hη_pos.le, max_lt hη0_lt hη1_lt,
-    fun α t z θ ↦ ?_⟩
+  refine ⟨max (max C0 C1) 1, max η0 η1, lt_of_lt_of_le zero_lt_one (le_max_right _ _),
+    (lt_of_lt_of_le hη0_pos (le_max_left _ _)).le, max_lt hη0_lt hη1_lt, fun α t z θ ↦ ?_⟩
   fin_cases α
   · exact (h0 t z θ).trans (mul_le_mul ((le_max_left _ _).trans (le_max_left _ _))
       (pow_le_pow_left₀ hη0_pos.le (le_max_left _ _) t) (pow_nonneg hη0_pos.le t) (by positivity))
   · exact (h1 t z θ).trans (mul_le_mul ((le_max_right _ _).trans (le_max_left _ _))
       (pow_le_pow_left₀ hη1_pos.le (le_max_right _ _) t) (pow_nonneg hη1_pos.le t) (by positivity))
 
-/-- **Eventual contractivity**: there exist `n > 0` and `lam ∈ (0, 1)` such
-that `M.discountPower α t z θ ≤ lam ^ t` for all `α : Fin 2`, `z : Z`, `θ ∈ Θ`, and `t ≥ n`. -/
-theorem exists_eventual_contraction_discountPower (hfin : M.FiniteExpectationAssump)
+/-- **Eventual contractivity** (Proposition A.2) under `ExpectedMonotoneAssump`. -/
+theorem exists_eventual_contraction_discountPower_of_expected (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) :
     ∃ (n : ℕ) (lam : ℝ), 0 < n ∧ 0 < lam ∧ lam < 1 ∧
       ∀ (α : Fin 2) (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ),
@@ -965,55 +948,79 @@ theorem exists_eventual_contraction_discountPower (hfin : M.FiniteExpectationAss
     M.exists_uniform_discountPower_geom_bound hfin hunif
   set lam : ℝ := (η + 1) / 2
   have hlam_pos : 0 < lam := by dsimp [lam]; linarith
-  have hlam_lt : lam < 1 := by dsimp [lam]; linarith
   have hratio_lt : η / lam < 1 := (div_lt_one hlam_pos).mpr (by dsimp [lam]; linarith)
   obtain ⟨n0, hn0⟩ := exists_pow_lt_of_lt_one (inv_pos.mpr hC_pos) hratio_lt
-  refine ⟨max n0 1, lam, lt_of_lt_of_le zero_lt_one (le_max_right _ _), hlam_pos, hlam_lt,
-    fun α z θ t ht ↦ ?_⟩
-  have hpow2 : η ^ t / lam ^ t < C⁻¹ := by
-    rw [← div_pow]
-    exact (pow_le_pow_of_le_one (div_nonneg hη_nn hlam_pos.le) hratio_lt.le
-      ((le_max_left n0 1).trans ht)).trans_lt hn0
-  have h2 : C * η ^ t < C * (C⁻¹ * lam ^ t) :=
-    mul_lt_mul_of_pos_left ((div_lt_iff₀ (pow_pos hlam_pos t)).mp hpow2) hC_pos
+  refine ⟨max n0 1, lam, lt_of_lt_of_le zero_lt_one (le_max_right _ _), hlam_pos,
+    by dsimp [lam]; linarith, fun α z θ t ht ↦ ?_⟩
+  have h2 : C * η ^ t < C * (C⁻¹ * lam ^ t) := mul_lt_mul_of_pos_left ((div_lt_iff₀
+    (pow_pos hlam_pos t)).mp <| by rw [← div_pow]; exact (pow_le_pow_of_le_one
+      (div_nonneg hη_nn hlam_pos.le) hratio_lt.le ((le_max_left n0 1).trans ht)).trans_lt hn0)
+    hC_pos
   rw [← mul_assoc, mul_inv_cancel₀ hC_pos.ne', one_mul] at h2
   exact (hbound α t z θ).trans h2.le
 
-/-- Summability of `t ↦ M.discountPower α t z θ`. -/
-theorem summable_discountPower (hfin : M.FiniteExpectationAssump)
+/-- **Eventual contractivity** (Proposition A.2). -/
+theorem exists_eventual_contraction_discountPower (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) : ∃ (n : ℕ) (lam : ℝ), 0 < n ∧ 0 < lam ∧ lam < 1 ∧
+      ∀ (α : Fin 2) (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ),
+        n ≤ t → M.discountPower α t z θ ≤ lam ^ t :=
+  M.exists_eventual_contraction_discountPower_of_expected hfin.toExpectedMonotoneAssump hunif
+
+/-- Summability of `t ↦ M.discountPower α t z θ` under `ExpectedMonotoneAssump`. -/
+theorem summable_discountPower_of_expected (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) (α : Fin 2) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     Summable (fun t : ℕ ↦ M.discountPower α t z θ) := by
   obtain ⟨n, lam, _, hlam_pos, hlam_lt, hle⟩ :=
-    M.exists_eventual_contraction_discountPower hfin hunif
+    M.exists_eventual_contraction_discountPower_of_expected hfin hunif
   rw [← summable_nat_add_iff n]
   exact Summable.of_nonneg_of_le (fun t ↦ M.discountPower_nonneg α (t + n) z θ)
     (fun t ↦ hle α z θ (t + n) (Nat.le_add_left n t))
     ((summable_geometric_of_lt_one hlam_pos.le hlam_lt).comp_injective (fun a b h ↦ by omega))
 
+/-- Summability of `t ↦ M.discountPower α t z θ`. -/
+theorem summable_discountPower (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) (α : Fin 2) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    Summable (fun t : ℕ ↦ M.discountPower α t z θ) :=
+  M.summable_discountPower_of_expected hfin.toExpectedMonotoneAssump hunif α z θ
+
+/-- Pointwise convergence `M.discountPower α t z θ → 0` under `ExpectedMonotoneAssump`. -/
+theorem tendsto_discountPower_zero_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (α : Fin 2) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    Tendsto (fun t : ℕ ↦ M.discountPower α t z θ) atTop (𝓝 0) :=
+  (M.summable_discountPower_of_expected hfin hunif α z θ).tendsto_atTop_zero
+
 /-- Pointwise convergence `M.discountPower α t z θ → 0` as `t → ∞`. -/
 theorem tendsto_discountPower_zero (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (α : Fin 2) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     Tendsto (fun t : ℕ ↦ M.discountPower α t z θ) atTop (𝓝 0) :=
-  (M.summable_discountPower hfin hunif α z θ).tendsto_atTop_zero
+  M.tendsto_discountPower_zero_of_expected hfin.toExpectedMonotoneAssump hunif α z θ
 
-/-- Uniform geometric-type upper bound on `∑' t, M.discountPower α t z θ` across all `α, z, θ`. -/
-theorem exists_tsum_discountPower_le (hfin : M.FiniteExpectationAssump)
+/-- Uniform geometric-type upper bound on `∑' t, M.discountPower α t z θ` under
+`ExpectedMonotoneAssump`. -/
+theorem exists_tsum_discountPower_le_of_expected (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) :
     ∃ C : ℝ, 0 < C ∧ ∀ (α : Fin 2) (z : Z) (θ : StdSimplex ℝ (Fin N)),
       Summable (fun t : ℕ ↦ M.discountPower α t z θ) ∧ (∑' t : ℕ, M.discountPower α t z θ) ≤ C := by
   obtain ⟨C, η, hC_pos, hη_nn, hη_lt, hle_pt⟩ :=
     M.exists_uniform_discountPower_geom_bound hfin hunif
   refine ⟨C * (1 - η)⁻¹, mul_pos hC_pos (inv_pos.mpr (sub_pos.mpr hη_lt)), fun α z θ ↦ ?_⟩
-  have hsum := M.summable_discountPower hfin hunif α z θ
+  have hsum := M.summable_discountPower_of_expected hfin hunif α z θ
   refine ⟨hsum, ?_⟩
   calc ∑' t : ℕ, M.discountPower α t z θ
       ≤ ∑' t : ℕ, C * η ^ t := Summable.tsum_le_tsum (fun t ↦ hle_pt α t z θ) hsum
           ((summable_geometric_of_lt_one hη_nn hη_lt).mul_left C)
     _ = C * (1 - η)⁻¹ := by rw [tsum_mul_left, tsum_geometric_of_lt_one hη_nn hη_lt]
 
+/-- Uniform geometric-type upper bound on `∑' t, M.discountPower α t z θ`. -/
+theorem exists_tsum_discountPower_le (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) : ∃ C : ℝ, 0 < C ∧ ∀ (α : Fin 2) (z : Z)
+    (θ : StdSimplex ℝ (Fin N)), Summable (fun t : ℕ ↦ M.discountPower α t z θ) ∧
+      (∑' t : ℕ, M.discountPower α t z θ) ≤ C :=
+  M.exists_tsum_discountPower_le_of_expected hfin.toExpectedMonotoneAssump hunif
+
 end EventualContractivity
 
-/-! ## 4. Finite Expected Discounted Wealth (Lemma A.3) -/
+/-! ## 4. Finite Expected Discounted Wealth (Lemma A.1) -/
 
 section MaximalWealthPath
 
@@ -1028,33 +1035,27 @@ theorem maxWealthPath_nonneg {w : ℝ} (hw : 0 ≤ w) (t : ℕ) (ω : Trajectory
   induction t with
   | zero => exact hw
   | succ t ih =>
-    rw [maxWealthPath_succ]
-    exact add_nonneg (mul_nonneg (M.nonneg_R _ _) ih) (M.nonneg_Y _ _)
+    rw [maxWealthPath_succ]; exact add_nonneg (mul_nonneg (M.nonneg_R _ _) ih) (M.nonneg_Y _ _)
 
 /-- Measurability of `M.maxWealthPath w t` on `TrajectorySpace Z N E`. -/
 theorem measurable_maxWealthPath (w : ℝ) (t : ℕ) : Measurable (M.maxWealthPath w t) := by
   induction t with
   | zero => exact measurable_const
   | succ t ih =>
-    change Measurable (fun ω ↦ M.returnProc (t + 1) ω * M.maxWealthPath w t ω +
-      M.incomeProc (t + 1) ω)
     exact ((M.measurable_returnProc (t + 1)).mul ih).add (M.measurable_incomeProc (t + 1))
 
-/-- Linearity of `M.maxWealthPath w t ω` in initial wealth:
-`w̃_t(w) = w * ∏_{i=1}^t R_i + w̃_t(0)`. -/
+/-- Linearity of `M.maxWealthPath w t ω` in initial wealth. -/
 theorem maxWealthPath_eq_add (w : ℝ) (t : ℕ) (ω : TrajectorySpace Z N E) :
     M.maxWealthPath w t ω =
       w * (∏ i ∈ Finset.Icc 1 t, M.returnProc i ω) + M.maxWealthPath 0 t ω := by
   induction t with
   | zero => simp
   | succ t ih =>
-    rw [maxWealthPath_succ, maxWealthPath_succ, ih, Finset.prod_Icc_succ_top (Nat.succ_pos t)]
-    ring
+    rw [maxWealthPath_succ, maxWealthPath_succ, ih, Finset.prod_Icc_succ_top (Nat.succ_pos t)]; ring
 
 /-- Domination of every feasible wealth path by the zero-consumption maximal path. -/
 theorem inducedWealth_le_maxWealthPath (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ)
-    (ω : TrajectorySpace Z N E) :
-    M.inducedWealth c s₀ t ω ≤ M.maxWealthPath s₀.1.1 t ω := by
+    (ω : TrajectorySpace Z N E) : M.inducedWealth c s₀ t ω ≤ M.maxWealthPath s₀.1.1 t ω := by
   induction t with
   | zero => simp
   | succ t ih =>
@@ -1071,16 +1072,14 @@ private lemma maxWealthPath_zero_eq_sum (t : ℕ) (ω : TrajectorySpace Z N E) :
   | succ t ih =>
     rw [maxWealthPath_succ, ih, Finset.sum_Icc_succ_top (Nat.succ_pos t)]
     have htail : (∏ i ∈ Finset.Icc (t + 2) (t + 1), M.returnProc i ω) = 1 := by simp
-    rw [show t + 1 + 1 = t + 2 by omega, htail, mul_one, Finset.mul_sum]
-    congr 1
+    rw [show t + 1 + 1 = t + 2 by omega, htail, mul_one, Finset.mul_sum]; congr 1
     refine Finset.sum_congr rfl fun j hj ↦ ?_
     rw [Finset.prod_Icc_succ_top (by have := (Finset.mem_Icc.mp hj).2; omega : j + 1 ≤ t + 1)]; ring
 
 private lemma cumDiscount_mul_maxWealthPath_zero_eq_sum (t : ℕ) (ω : TrajectorySpace Z N E) :
-    M.cumDiscount t ω * M.maxWealthPath 0 t ω =
-      ∑ j ∈ Finset.range t,
-        ((M.cumDiscount j ω * M.discountProc (j + 1) ω * M.incomeProc (j + 1) ω) *
-          M.discountReturnProd 1 (t - (j + 1)) ((shift (ExogStep Z N E))^[j + 1] ω)) := by
+    M.cumDiscount t ω * M.maxWealthPath 0 t ω = ∑ j ∈ Finset.range t,
+      ((M.cumDiscount j ω * M.discountProc (j + 1) ω * M.incomeProc (j + 1) ω) *
+        M.discountReturnProd 1 (t - (j + 1)) ((shift (ExogStep Z N E))^[j + 1] ω)) := by
   rw [M.maxWealthPath_zero_eq_sum, Finset.mul_sum, ← Finset.Ico_add_one_right_eq_Icc,
     Finset.sum_Ico_eq_sum_range]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
@@ -1094,17 +1093,17 @@ private lemma cumDiscount_mul_maxWealthPath_zero_eq_sum (t : ℕ) (ω : Trajecto
         (by omega : 1 ≤ j + 2) (by omega : j + 2 ≤ t + 1)]
     congr 1; rw [Finset.prod_Ico_eq_prod_range, Finset.prod_Ico_eq_prod_range,
       show t + 1 - (j + 2) = t - (j + 1) + 1 - 1 by omega]
-    refine Finset.prod_congr rfl fun k _ ↦ ?_
-    simp only [discountProc_apply, stateProc_apply, innovProc_apply, shift_iterate_apply]
-    rw [show 1 + k + (j + 1) = j + 2 + k by omega]
+    exact Finset.prod_congr rfl fun k _ ↦ by
+      simp only [discountProc_apply, stateProc_apply, innovProc_apply, shift_iterate_apply]
+      rw [show 1 + k + (j + 1) = j + 2 + k by omega]
   have hret_eq : (∏ i ∈ Finset.Icc (1 + j + 1) t, M.returnProc i ω) =
       ∏ i ∈ Finset.Icc 1 (t - (j + 1)), M.returnProc i ((shift (ExogStep Z N E))^[j + 1] ω) := by
     rw [← Finset.Ico_add_one_right_eq_Icc, ← Finset.Ico_add_one_right_eq_Icc,
       Finset.prod_Ico_eq_prod_range, Finset.prod_Ico_eq_prod_range,
       show t + 1 - (1 + j + 1) = t - (j + 1) + 1 - 1 by omega]
-    refine Finset.prod_congr rfl fun k _ ↦ ?_
-    simp only [returnProc_apply, stateProc_apply, innovProc_apply, shift_iterate_apply]
-    rw [show 1 + k + (j + 1) = 1 + j + 1 + k by omega]
+    exact Finset.prod_congr rfl fun k _ ↦ by
+      simp only [returnProc_apply, stateProc_apply, innovProc_apply, shift_iterate_apply]
+      rw [show 1 + k + (j + 1) = 1 + j + 1 + k by omega]
   have hprod_eq : M.discountReturnProd 1 (t - (j + 1)) ((shift (ExogStep Z N E))^[j + 1] ω) =
       M.cumDiscount (t - (j + 1)) ((shift (ExogStep Z N E))^[j + 1] ω) *
         ∏ i ∈ Finset.Icc 1 (t - (j + 1)), M.returnProc i ((shift (ExogStep Z N E))^[j + 1] ω) := by
@@ -1112,48 +1111,30 @@ private lemma cumDiscount_mul_maxWealthPath_zero_eq_sum (t : ℕ) (ω : Trajecto
   rw [hprod_eq, ← hret_eq, show 1 + j = j + 1 by omega, hdis_split]; ring
 
 private lemma lintegral_cumDiscount_mul_step_bound
-    (hfin : M.FiniteExpectationAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) (j : ℕ)
+    (hfin : M.ExpectedMonotoneAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) (j : ℕ)
     {g1 : Z → E → ℝ≥0∞} (hg1 : ∀ z', Measurable (g1 z'))
     {H : TrajectorySpace Z N E → ℝ≥0∞} (hH : Measurable H) {B : ℝ≥0∞} (hB : B ≠ ⊤)
-    (hinner : ∀ ω : TrajectorySpace Z N E,
-      (∑ z' : Z, ENNReal.ofReal (subjectiveTransition M.P (beliefProc j ω) (stateProc j ω) z') *
-        ((∫⁻ ε', g1 z' ε' ∂M.π) *
-          ∫⁻ ω', H (shift (ExogStep Z N E) ω')
-            ∂(M.pathLaw z'
-              (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b)
-                (beliefProc j ω) (stateProc j ω) z')))) ≤ B) :
-    ∫⁻ ω, ENNReal.ofReal (M.cumDiscount j ω) *
-        (g1 (stateProc (j + 1) ω) (innovProc (j + 1) ω) *
-          H (shift (ExogStep Z N E) ((shift (ExogStep Z N E))^[j + 1] ω))) ∂(M.pathLaw z θ) ≤
+    (hinner : ∀ ω : TrajectorySpace Z N E, (∑ z' : Z, ENNReal.ofReal
+      (subjectiveTransition M.P (beliefProc j ω) (stateProc j ω) z') * ((∫⁻ ε', g1 z' ε' ∂M.π) *
+        ∫⁻ ω', H (shift (ExogStep Z N E) ω') ∂(M.pathLaw z' (bayesUpdate M.P
+          (fun i a b ↦ (M.stochastic_P i).1 a b) (beliefProc j ω) (stateProc j ω) z')))) ≤ B) :
+    ∫⁻ ω, ENNReal.ofReal (M.cumDiscount j ω) * (g1 (stateProc (j + 1) ω) (innovProc (j + 1) ω) *
+      H (shift (ExogStep Z N E) ((shift (ExogStep Z N E))^[j + 1] ω))) ∂(M.pathLaw z θ) ≤
       B * ENNReal.ofReal (M.discountPower 0 j z θ) := by
   let _ := M.prob_π
-  let F : (Fin (j + 1) → ExogStep Z N E) → ℝ≥0∞ := fun p ↦
-    ENNReal.ofReal (∏ i ∈ Finset.Icc 1 j,
-      if h : i < j + 1 then M.β (p ⟨i, h⟩).1 (p ⟨i, h⟩).2.2 else 1)
+  let F : (Fin (j + 1) → ExogStep Z N E) → ℝ≥0∞ := fun p ↦ ENNReal.ofReal
+    (∏ i ∈ Finset.Icc 1 j, if h : i < j + 1 then M.β (p ⟨i, h⟩).1 (p ⟨i, h⟩).2.2 else 1)
   have hF : Measurable F := ENNReal.continuous_ofReal.measurable.comp
     (Finset.measurable_prod (Finset.Icc 1 j) fun i _ ↦ by
       split_ifs with hi
       · exact (measurable_on_step M.measurable_β).comp (measurable_pi_apply (⟨i, hi⟩ : Fin (j + 1)))
       · exact measurable_const)
-  have hF_eval : ∀ ω : TrajectorySpace Z N E,
-      F (fun i : Fin (j + 1) ↦ ω i.1) = ENNReal.ofReal (M.cumDiscount j ω) := fun ω ↦ by
-    dsimp only [F]; rw [cumDiscount_def]; congr 1
-    exact Finset.prod_congr rfl fun i hi ↦ by
-      rw [dite_eq_left (Nat.lt_succ_of_le (Finset.mem_Icc.mp hi).2)]; rfl
-  have hm_g1step : Measurable (fun x : ExogStep Z N E ↦ g1 x.1 x.2.2) := by
-    have hfun : (fun p : Z × E ↦ g1 p.1 p.2) = fun p : Z × E ↦
-        ∑ z₀ : Z, (Prod.fst ⁻¹' ({z₀} : Set Z)).indicator (fun q : Z × E ↦ g1 z₀ q.2) p := by
-      ext p; rw [Finset.sum_eq_single p.1]
-      · exact (Set.indicator_of_mem (s := Prod.fst ⁻¹' ({p.1} : Set Z))
-          (Set.mem_preimage.mpr (Set.mem_singleton p.1)) (fun q : Z × E ↦ g1 p.1 q.2)).symm
-      · intro z₀ _ hz₀
-        exact Set.indicator_of_notMem (s := Prod.fst ⁻¹' ({z₀} : Set Z))
-          (fun h ↦ hz₀ (Set.mem_singleton_iff.mp (Set.mem_preimage.mp h)).symm) _
-      · intro hp; exact absurd (Finset.mem_univ p.1) hp
-    have hm_pair : Measurable (fun p : Z × E ↦ g1 p.1 p.2) := hfun ▸
-      Finset.measurable_sum Finset.univ fun z₀ _ ↦ ((hg1 z₀).comp measurable_snd).indicator
-        ((measurableSet_singleton z₀).preimage measurable_fst)
-    exact hm_pair.comp (measurable_fst.prodMk (measurable_snd.comp measurable_snd))
+  have hF_eval : ∀ ω, F (fun i : Fin (j + 1) ↦ ω i.1) = ENNReal.ofReal (M.cumDiscount j ω) :=
+    fun ω ↦ by
+      dsimp only [F]; rw [cumDiscount_def]; congr 1
+      exact Finset.prod_congr rfl fun i hi ↦ by
+        rw [dite_eq_left (Nat.lt_succ_of_le (Finset.mem_Icc.mp hi).2)]; rfl
+  have hm_g1step : Measurable (fun x : ExogStep Z N E ↦ g1 x.1 x.2.2) := measurable_on_step hg1
   let G : TrajectorySpace Z N E → ℝ≥0∞ :=
     fun η ↦ g1 (η 0).1 (η 0).2.2 * H (shift (ExogStep Z N E) η)
   have hG : Measurable G := (hm_g1step.comp (measurable_pi_apply 0)).mul (hH.comp measurable_shift)
@@ -1172,26 +1153,25 @@ private lemma lintegral_cumDiscount_mul_step_bound
     rw [hF_eval ω, M.lintegral_pathLaw_shift_const (stateProc j ω) (beliefProc j ω) hG]
     refine mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) (hinner ω)) bot_le
     refine Finset.sum_congr rfl fun z' _ ↦ congrArg _ ?_
-    set θ' := bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b)
-      (beliefProc j ω) (stateProc j ω) z'
-    exact M.lintegral_pathLaw_eval_zero_mul_shift z' θ' hm_g1step hH
+    exact M.lintegral_pathLaw_eval_zero_mul_shift z'
+      (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) (beliefProc j ω) (stateProc j ω) z')
+      hm_g1step hH
   refine (lintegral_mono hstep_le).trans_eq ?_
   rw [lintegral_mul_const' _ _ hB]
   have hd0 : (fun ω ↦ ENNReal.ofReal (M.cumDiscount j ω)) =
       fun ω ↦ ENNReal.ofReal (M.discountReturnProd 0 j ω) :=
     funext fun ω ↦ by simp [discountReturnProd_def]
-  rw [hd0, (M.integrable_discountReturnProd_and_succ hfin 0 j).2, mul_comm]
+  rw [hd0, (M.integrable_discountReturnProd_and_succ_of_expected hfin 0 j).2, mul_comm]
 
 private lemma lintegral_cumDiscount_mul_maxWealthPath_zero_le
-    (hfin : M.FiniteExpectationAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ)
+    (hfin : M.ExpectedMonotoneAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ)
     {C3 Cmax η : ℝ}
     (hC3 : ∀ z', ENNReal.ofReal (∫ ε', M.β z' ε' * M.Y z' ε' ∂M.π) ≤ ENNReal.ofReal C3)
     (hCmax : ∀ k z' θ', M.discountPower 1 k z' θ' ≤ Cmax * η ^ k)
     (hC3_nn : 0 ≤ C3) (hCmax_nn : 0 ≤ Cmax) :
     ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath 0 t ω) ∂(M.pathLaw z θ) ≤
-      ∑ j ∈ Finset.range t,
-        ENNReal.ofReal (C3 * Cmax) * ENNReal.ofReal (η ^ (t - (j + 1))) *
-          ENNReal.ofReal (M.discountPower 0 j z θ) := by
+      ∑ j ∈ Finset.range t, ENNReal.ofReal (C3 * Cmax) * ENNReal.ofReal (η ^ (t - (j + 1))) *
+        ENNReal.ofReal (M.discountPower 0 j z θ) := by
   have hmeas_sum : ∀ j ∈ Finset.range t, Measurable (fun ω ↦
       ENNReal.ofReal (M.cumDiscount j ω * M.discountProc (j + 1) ω * M.incomeProc (j + 1) ω *
         M.discountReturnProd 1 (t - (j + 1)) ((shift (ExogStep Z N E))^[j + 1] ω))) :=
@@ -1218,16 +1198,14 @@ private lemma lintegral_cumDiscount_mul_maxWealthPath_zero_le
     (Finset.measurable_prod (Finset.range m) fun k _ ↦
       ((measurable_on_step M.measurable_β).comp (measurable_pi_apply k)).mul
         ((measurable_on_step M.measurable_R).comp (measurable_pi_apply k)))
-  have hH_shift : ∀ ω' : TrajectorySpace Z N E,
-      H (shift (ExogStep Z N E) ω') = ENNReal.ofReal (M.discountReturnProd 1 m ω') := fun ω' ↦ by
-    rw [M.discountReturnProd_eq_prod_shift 1 m ω']
-    simp only [H, ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
-  have hterm_eq : (fun ω ↦
-      ENNReal.ofReal (M.cumDiscount j ω * M.discountProc (j + 1) ω * M.incomeProc (j + 1) ω *
-        M.discountReturnProd 1 m ((shift (ExogStep Z N E))^[j + 1] ω))) =
+  have hH_shift : ∀ ω',
+      H (shift (ExogStep Z N E) ω') = ENNReal.ofReal (M.discountReturnProd 1 m ω') :=
+    fun ω' ↦ by rw [M.discountReturnProd_eq_prod_shift 1 m ω']; simp [H]
+  have hterm_eq : (fun ω ↦ ENNReal.ofReal (M.cumDiscount j ω * M.discountProc (j + 1) ω *
+      M.incomeProc (j + 1) ω * M.discountReturnProd 1 m ((shift (ExogStep Z N E))^[j + 1] ω))) =
       fun ω ↦ ENNReal.ofReal (M.cumDiscount j ω) * (g1 (stateProc (j + 1) ω) (innovProc (j + 1) ω) *
         H (shift (ExogStep Z N E) ((shift (ExogStep Z N E))^[j + 1] ω))) := funext fun ω ↦ by
-    have h1 : 0 ≤ M.cumDiscount j ω := M.cumDiscount_nonneg j ω
+    have h1 := M.cumDiscount_nonneg j ω
     have h2 : 0 ≤ M.discountProc (j + 1) ω * M.incomeProc (j + 1) ω :=
       mul_nonneg (M.nonneg_β _ _) (M.nonneg_Y _ _)
     rw [mul_assoc (M.cumDiscount j ω) (M.discountProc (j + 1) ω) (M.incomeProc (j + 1) ω),
@@ -1247,8 +1225,8 @@ private lemma lintegral_cumDiscount_mul_maxWealthPath_zero_le
       rw [← ENNReal.ofReal_sum_of_nonneg fun z' _ ↦ hst.1 _ _, hst.2, ENNReal.ofReal_one, one_mul,
         ← mul_assoc, ← ENNReal.ofReal_mul hC3_nn]
     rw [← hsum_eq, Finset.sum_mul]
-    refine Finset.sum_le_sum fun z' _ ↦ mul_le_mul_of_nonneg_left (mul_le_mul ?_ ?_ bot_le bot_le)
-      bot_le
+    refine Finset.sum_le_sum fun z' _ ↦
+      mul_le_mul_of_nonneg_left (mul_le_mul ?_ ?_ bot_le bot_le) bot_le
     · rw [← ofReal_integral_eq_lintegral_ofReal (hfin.integrable_βY z')
         (ae_of_all _ fun ε' ↦ mul_nonneg (M.nonneg_β z' ε') (M.nonneg_Y z' ε'))]
       exact hC3 z'
@@ -1257,20 +1235,20 @@ private lemma lintegral_cumDiscount_mul_maxWealthPath_zero_le
             (beliefProc j ω) (stateProc j ω) z')) = ENNReal.ofReal (M.discountPower 1 m z'
           (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b)
             (beliefProc j ω) (stateProc j ω) z')) := by
-        simp_rw [hH_shift]; exact (M.integrable_discountReturnProd_and_succ hfin 1 m).2 z' _
-      rw [hint_eq, ← ENNReal.ofReal_mul hCmax_nn]
-      exact ENNReal.ofReal_le_ofReal (hCmax m z' _)
+        simp_rw [hH_shift]
+        exact (M.integrable_discountReturnProd_and_succ_of_expected hfin 1 m).2 z' _
+      rw [hint_eq, ← ENNReal.ofReal_mul hCmax_nn]; exact ENNReal.ofReal_le_ofReal (hCmax m z' _)
   rw [hterm_eq]
   exact M.lintegral_cumDiscount_mul_step_bound hfin z θ j hg1 hH
     (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top) hinner
 
 private lemma lintegral_cumDiscount_mul_maxWealthPath_zero_geom_le
-    (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump) :
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump) :
     ∃ (A η : ℝ), 0 ≤ A ∧ 0 ≤ η ∧ η < 1 ∧
       ∀ (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ),
         ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath 0 t ω) ∂(M.pathLaw z θ) ≤
           ENNReal.ofReal (A * (t : ℝ) * η ^ t) := by
-  obtain ⟨Cmax, η, hCmax_pos, hη_nn, hη_lt, hpow⟩ :=
+  obtain ⟨Cmax, η, hCmax_pos, hη_nn, _, hpow⟩ :=
     M.exists_uniform_discountPower_geom_bound hfin hunif
   let f3 : Z → ℝ := fun z' ↦ ∫ ε', M.β z' ε' * M.Y z' ε' ∂M.π
   set C3 := max (Finset.univ.sup' Finset.univ_nonempty f3) 0
@@ -1279,11 +1257,11 @@ private lemma lintegral_cumDiscount_mul_maxWealthPath_zero_geom_le
     ENNReal.ofReal_le_ofReal ((Finset.le_sup' f3 (Finset.mem_univ z')).trans (le_max_left _ _))
   set η' : ℝ := (η + 1) / 2
   have hη'_pos : 0 < η' := by dsimp [η']; linarith
-  have hη'_lt : η' < 1 := by dsimp [η']; linarith
   have hpow' : ∀ α t z θ, M.discountPower α t z θ ≤ Cmax * η' ^ t := fun α t z θ ↦
     (hpow α t z θ).trans (mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ hη_nn (by dsimp [η']; linarith) t) hCmax_pos.le)
-  refine ⟨C3 * Cmax * Cmax / η', η', by positivity, hη'_pos.le, hη'_lt, fun z θ t ↦ ?_⟩
+  refine ⟨C3 * Cmax * Cmax / η', η', by positivity, hη'_pos.le, by dsimp [η']; linarith,
+    fun z θ t ↦ ?_⟩
   calc ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath 0 t ω) ∂(M.pathLaw z θ)
       ≤ ∑ j ∈ Finset.range t, ENNReal.ofReal (C3 * Cmax) * ENNReal.ofReal (η' ^ (t - (j + 1))) *
           ENNReal.ofReal (M.discountPower 0 j z θ) :=
@@ -1300,11 +1278,10 @@ private lemma lintegral_cumDiscount_mul_maxWealthPath_zero_geom_le
           rcases t with _ | t
           · omega
           · rw [Nat.succ_sub_one, pow_succ, mul_div_cancel_right₀ _ hη'_pos.ne']
-        have h_nn := mul_nonneg (mul_nonneg hC3_nn hCmax_pos.le)
-          (pow_nonneg hη'_pos.le (t - (j + 1)))
         calc C3 * Cmax * η' ^ (t - (j + 1)) * M.discountPower 0 j z θ
-            ≤ C3 * Cmax * η' ^ (t - (j + 1)) * (Cmax * η' ^ j) :=
-              mul_le_mul_of_nonneg_left (hpow' 0 j z θ) h_nn
+            ≤ C3 * Cmax * η' ^ (t - (j + 1)) * (Cmax * η' ^ j) := mul_le_mul_of_nonneg_left
+              (hpow' 0 j z θ) (mul_nonneg (mul_nonneg hC3_nn hCmax_pos.le)
+                (pow_nonneg hη'_pos.le _))
           _ = C3 * Cmax * Cmax * (η' ^ (t - (j + 1)) * η' ^ j) := by ring
           _ = (C3 * Cmax * Cmax / η') * η' ^ t := by rw [hpow_t]; ring
     _ = ENNReal.ofReal (C3 * Cmax * Cmax / η' * (t : ℝ) * η' ^ t) := by
@@ -1319,7 +1296,7 @@ private lemma summable_const_mul_nat_mul_pow {A η : ℝ} (hη_nn : 0 ≤ η) (h
   simpa [mul_assoc] using h1.mul_left A
 
 private lemma lintegral_cumDiscount_mul_maxWealthPath_eq_add
-    (hfin : M.FiniteExpectationAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z)
+    (hfin : M.ExpectedMonotoneAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z)
     (θ : StdSimplex ℝ (Fin N)) (t : ℕ) :
     ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath w t ω) ∂(M.pathLaw z θ) =
       ENNReal.ofReal w * ENNReal.ofReal (M.discountPower 1 t z θ) +
@@ -1340,11 +1317,10 @@ private lemma lintegral_cumDiscount_mul_maxWealthPath_eq_add
   have hm1 : Measurable (fun ω ↦ ENNReal.ofReal w * ENNReal.ofReal (M.discountReturnProd 1 t ω)) :=
     (ENNReal.continuous_ofReal.measurable.comp (M.measurable_discountReturnProd 1 t)).const_mul _
   rw [heq, lintegral_add_left hm1, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-    (M.integrable_discountReturnProd_and_succ hfin 1 t).2 z θ]
+    (M.integrable_discountReturnProd_and_succ_of_expected hfin 1 t).2 z θ]
 
-/-- **Lemma A.3 (`\label{lm:max_path}`, part 1)**: for all `w ≥ 0`, `z`, `θ`, and `t : ℕ`,
-`M.cumDiscount t * M.maxWealthPath w t` is integrable under `M.pathLaw z θ`. -/
-theorem integrable_cumDiscount_mul_maxWealthPath (hfin : M.FiniteExpectationAssump)
+/-- **Lemma A.1 (part 1)** under `ExpectedMonotoneAssump`. -/
+theorem integrable_cumDiscount_mul_maxWealthPath_of_expected (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z) (θ : StdSimplex ℝ (Fin N))
     (t : ℕ) :
     Integrable (fun ω ↦ M.cumDiscount t ω * M.maxWealthPath w t ω) (M.pathLaw z θ) := by
@@ -1357,10 +1333,17 @@ theorem integrable_cumDiscount_mul_maxWealthPath (hfin : M.FiniteExpectationAssu
   exact ENNReal.add_lt_top.mpr ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top,
     lt_of_le_of_lt (hbound0 z θ t) ENNReal.ofReal_lt_top⟩
 
-/-- **Lemma A.3 (`\label{lm:max_path}`, part 2, `ℝ≥0∞`)**:
-`∑' t, ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath w t ω) ∂(M.pathLaw z θ) < ⊤`. -/
-theorem lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top (hfin : M.FiniteExpectationAssump)
-    (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+/-- **Lemma A.1 (part 1)**: `cumDiscount t * maxWealthPath w t` is `pathLaw`-integrable. -/
+theorem integrable_cumDiscount_mul_maxWealthPath (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z) (θ : StdSimplex ℝ (Fin N))
+    (t : ℕ) : Integrable (fun ω ↦ M.cumDiscount t ω * M.maxWealthPath w t ω) (M.pathLaw z θ) :=
+  M.integrable_cumDiscount_mul_maxWealthPath_of_expected
+    hfin.toExpectedMonotoneAssump hunif hw z θ t
+
+/-- **Lemma A.1 (part 2, `ℝ≥0∞`)** under `ExpectedMonotoneAssump`. -/
+theorem lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w)
+    (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     (∑' t : ℕ, ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath w t ω)
       ∂(M.pathLaw z θ)) < ⊤ := by
   obtain ⟨A, η, _, hη_nn, hη_lt, hbound0⟩ :=
@@ -1369,8 +1352,7 @@ theorem lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top (hfin : M.FiniteExpe
     ENNReal.tsum_mul_left]
   refine ENNReal.add_lt_top.mpr ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_, ?_⟩
   · rw [← ENNReal.ofReal_tsum_of_nonneg (fun t ↦ M.discountPower_nonneg 1 t z θ)
-      (M.summable_discountPower hfin hunif 1 z θ)]
-    exact ENNReal.ofReal_lt_top
+      (M.summable_discountPower_of_expected hfin hunif 1 z θ)]; exact ENNReal.ofReal_lt_top
   · calc ∑' t : ℕ, ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath 0 t ω)
             ∂(M.pathLaw z θ)
         ≤ ∑' t : ℕ, ENNReal.ofReal (A * (t : ℝ) * η ^ t) := tsum_le_tsum fun t ↦ hbound0 z θ t
@@ -1379,47 +1361,71 @@ theorem lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top (hfin : M.FiniteExpe
             (summable_const_mul_nat_mul_pow hη_nn hη_lt)).symm
       _ < ⊤ := ENNReal.ofReal_lt_top
 
-/-- **Lemma A.3 (`\label{lm:max_path}`, part 2, `ℝ`)**:
-`Summable (fun t ↦ ∫ ω, M.cumDiscount t ω * M.maxWealthPath w t ω ∂(M.pathLaw z θ))`. -/
-theorem summable_integral_cumDiscount_mul_maxWealthPath (hfin : M.FiniteExpectationAssump)
+/-- **Lemma A.1 (part 2, `ℝ≥0∞`)**: `∑' t, ∫⁻ ω, ENNReal.ofReal (β_t w̃_t) < ⊤`. -/
+theorem lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    (∑' t : ℕ, ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath w t ω)
+      ∂(M.pathLaw z θ)) < ⊤ :=
+  M.lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top_of_expected
+    hfin.toExpectedMonotoneAssump hunif hw z θ
+
+/-- **Lemma A.1 (part 2, `ℝ`)** under `ExpectedMonotoneAssump`. -/
+theorem summable_integral_cumDiscount_mul_maxWealthPath_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w)
+    (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     Summable (fun t : ℕ ↦ ∫ ω, M.cumDiscount t ω * M.maxWealthPath w t ω ∂(M.pathLaw z θ)) := by
-  refine (ENNReal.summable_toReal
-    (M.lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top hfin hunif hw z θ).ne).congr fun t ↦ ?_
+  refine (ENNReal.summable_toReal (M.lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top_of_expected
+    hfin hunif hw z θ).ne).congr fun t ↦ ?_
   have hnn : 0 ≤ᵐ[M.pathLaw z θ] fun ω ↦ M.cumDiscount t ω * M.maxWealthPath w t ω :=
     ae_of_all _ fun ω ↦ mul_nonneg (M.cumDiscount_nonneg t ω) (M.maxWealthPath_nonneg hw t ω)
   rw [← ofReal_integral_eq_lintegral_ofReal
-      (M.integrable_cumDiscount_mul_maxWealthPath hfin hunif hw z θ t) hnn,
+      (M.integrable_cumDiscount_mul_maxWealthPath_of_expected hfin hunif hw z θ t) hnn,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn)]
 
-/-- **Lemma A.3 (`\label{lm:max_path}`, part 3, `ℝ≥0∞`)**:
-`∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath w t ω) ∂(M.pathLaw z θ) → 0`. -/
+/-- **Lemma A.1 (part 2, `ℝ`)**: `Summable (fun t ↦ ∫ ω, cumDiscount t ω * w̃_t)`. -/
+theorem summable_integral_cumDiscount_mul_maxWealthPath (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    Summable (fun t : ℕ ↦ ∫ ω, M.cumDiscount t ω * M.maxWealthPath w t ω ∂(M.pathLaw z θ)) :=
+  M.summable_integral_cumDiscount_mul_maxWealthPath_of_expected
+    hfin.toExpectedMonotoneAssump hunif hw z θ
+
+/-- **Lemma A.1 (part 3, `ℝ≥0∞`)** under `ExpectedMonotoneAssump`. -/
+theorem tendsto_lintegral_cumDiscount_mul_maxWealthPath_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w)
+    (z : Z) (θ : StdSimplex ℝ (Fin N)) : Tendsto (fun t : ℕ ↦ ∫⁻ ω,
+      ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath w t ω) ∂(M.pathLaw z θ)) atTop (𝓝 0) :=
+  ENNReal.tendsto_atTop_zero_of_tsum_ne_top
+    (M.lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top_of_expected hfin hunif hw z θ).ne
+
+/-- **Lemma A.1 (part 3, `ℝ≥0∞`)**: `∫⁻ ω, ENNReal.ofReal (cumDiscount t ω * w̃_t) → 0`. -/
 theorem tendsto_lintegral_cumDiscount_mul_maxWealthPath (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
-    Tendsto
-      (fun t : ℕ ↦ ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath w t ω)
-        ∂(M.pathLaw z θ))
-      atTop (𝓝 0) :=
-  ENNReal.tendsto_atTop_zero_of_tsum_ne_top
-    (M.lintegral_cumDiscount_mul_maxWealthPath_tsum_lt_top hfin hunif hw z θ).ne
+    Tendsto (fun t : ℕ ↦ ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath w t ω)
+      ∂(M.pathLaw z θ)) atTop (𝓝 0) :=
+  M.tendsto_lintegral_cumDiscount_mul_maxWealthPath_of_expected
+    hfin.toExpectedMonotoneAssump hunif hw z θ
 
-/-- **Lemma A.3 (`\label{lm:max_path}`, part 3, `ℝ`)**:
-`∫ ω, M.cumDiscount t ω * M.maxWealthPath w t ω ∂(M.pathLaw z θ) → 0`. -/
+/-- **Lemma A.1 (part 3, `ℝ`)** under `ExpectedMonotoneAssump`. -/
+theorem tendsto_integral_cumDiscount_mul_maxWealthPath_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    Tendsto (fun t : ℕ ↦ ∫ ω, M.cumDiscount t ω * M.maxWealthPath w t ω ∂(M.pathLaw z θ))
+      atTop (𝓝 0) :=
+  (M.summable_integral_cumDiscount_mul_maxWealthPath_of_expected
+    hfin hunif hw z θ).tendsto_atTop_zero
+
+/-- **Lemma A.1 (part 3, `ℝ`)**: `∫ ω, cumDiscount t ω * w̃_t ∂(M.pathLaw z θ) → 0`. -/
 theorem tendsto_integral_cumDiscount_mul_maxWealthPath (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) {w : ℝ} (hw : 0 ≤ w) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
-    Tendsto
-      (fun t : ℕ ↦ ∫ ω, M.cumDiscount t ω * M.maxWealthPath w t ω ∂(M.pathLaw z θ))
+    Tendsto (fun t : ℕ ↦ ∫ ω, M.cumDiscount t ω * M.maxWealthPath w t ω ∂(M.pathLaw z θ))
       atTop (𝓝 0) :=
-  (M.summable_integral_cumDiscount_mul_maxWealthPath hfin hunif hw z θ).tendsto_atTop_zero
+  M.tendsto_integral_cumDiscount_mul_maxWealthPath_of_expected
+    hfin.toExpectedMonotoneAssump hunif hw z θ
 
-/-- Uniform marginal-utility income bound for `t ≥ 1`:
-`∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) * M.u.marginal (M.incomeProc t ω) ∂(M.pathLaw z θ)`
-is bounded by `C₀ * ENNReal.ofReal (M.discountPower 0 (t - 1) z θ)` with `C₀ < ⊤`. -/
-theorem lintegral_cumDiscount_mul_marginal_income_le (hfin : M.FiniteExpectationAssump) :
-    ∃ C₀ : ℝ≥0∞, C₀ < ⊤ ∧
-      ∀ (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ), 1 ≤ t →
-        ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) * M.u.marginal (M.incomeProc t ω)
-          ∂(M.pathLaw z θ) ≤ C₀ * ENNReal.ofReal (M.discountPower 0 (t - 1) z θ) := by
+/-- Uniform marginal-utility income bound for `t ≥ 1` under `ExpectedMonotoneAssump`. -/
+theorem lintegral_cumDiscount_mul_marginal_income_le_of_expected (hfin : M.ExpectedMonotoneAssump) :
+    ∃ C₀ : ℝ≥0∞, C₀ < ⊤ ∧ ∀ (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ), 1 ≤ t →
+      ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) * M.u.marginal (M.incomeProc t ω)
+        ∂(M.pathLaw z θ) ≤ C₀ * ENNReal.ofReal (M.discountPower 0 (t - 1) z θ) := by
   let ψ : Z → ℝ≥0∞ := fun z' ↦ ∫⁻ ε', ENNReal.ofReal (M.β z' ε') * M.u.marginal (M.Y z' ε') ∂M.π
   let C₀ : ℝ≥0∞ := Finset.univ.sup' Finset.univ_nonempty ψ
   have hC₀_lt : C₀ < ⊤ := by
@@ -1430,59 +1436,61 @@ theorem lintegral_cumDiscount_mul_marginal_income_le (hfin : M.FiniteExpectation
   let g1 : Z → E → ℝ≥0∞ := fun z' ε' ↦ ENNReal.ofReal (M.β z' ε') * M.u.marginal (M.Y z' ε')
   let H : TrajectorySpace Z N E → ℝ≥0∞ := fun _ ↦ 1
   have hrew : (fun ω ↦ ENNReal.ofReal (M.cumDiscount j.succ ω) *
-        M.u.marginal (M.incomeProc j.succ ω)) =
-      fun ω ↦ ENNReal.ofReal (M.cumDiscount j ω) * (g1 (stateProc (j + 1) ω) (innovProc (j + 1) ω) *
+      M.u.marginal (M.incomeProc j.succ ω)) = fun ω ↦ ENNReal.ofReal (M.cumDiscount j ω) *
+      (g1 (stateProc (j + 1) ω) (innovProc (j + 1) ω) *
         H (shift (ExogStep Z N E) ((shift (ExogStep Z N E))^[j + 1] ω))) := funext fun ω ↦ by
     rw [Nat.succ_eq_add_one, M.cumDiscount_succ j ω, ENNReal.ofReal_mul (M.cumDiscount_nonneg j ω)]
     simp only [g1, H, mul_one, discountProc_apply, incomeProc_apply]; ring
   rw [hrew]
   refine M.lintegral_cumDiscount_mul_step_bound hfin z θ j
     (fun z' ↦ (ENNReal.continuous_ofReal.measurable.comp (M.measurable_β z')).mul
-      (M.u.marginal_antitone.measurable.comp (M.measurable_Y z')))
-    measurable_const hC₀_lt.ne fun ω ↦ ?_
+      (M.u.marginal_antitone.measurable.comp (M.measurable_Y z'))) measurable_const hC₀_lt.ne
+    fun ω ↦ ?_
   have hst := isStochasticMatrix_subjectiveTransition M.P M.stochastic_P (beliefProc j ω)
   have hprob : ∀ z' θ', ∫⁻ _ : TrajectorySpace Z N E, (1 : ℝ≥0∞) ∂(M.pathLaw z' θ') = 1 :=
     fun z' θ' ↦ by let _ := M.instIsProbabilityMeasurePathLaw z' θ'; simp
   calc ∑ z' : Z, ENNReal.ofReal (subjectiveTransition M.P (beliefProc j ω) (stateProc j ω) z') *
-          ((∫⁻ ε', g1 z' ε' ∂M.π) * ∫⁻ ω', H (shift (ExogStep Z N E) ω') ∂(M.pathLaw z'
-            (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b)
-              (beliefProc j ω) (stateProc j ω) z')))
-      = ∑ z' : Z,
-          ENNReal.ofReal (subjectiveTransition M.P (beliefProc j ω) (stateProc j ω) z') * ψ z' :=
+          ((∫⁻ ε', g1 z' ε' ∂M.π) * ∫⁻ ω', H (shift (ExogStep Z N E) ω') ∂(M.pathLaw z' _))
+      = ∑ z' : Z, ENNReal.ofReal
+          (subjectiveTransition M.P (beliefProc j ω) (stateProc j ω) z') * ψ z' :=
         Finset.sum_congr rfl fun z' _ ↦ by dsimp only [H, ψ, g1]; rw [hprob, mul_one]
-    _ ≤ ∑ z' : Z,
-          ENNReal.ofReal (subjectiveTransition M.P (beliefProc j ω) (stateProc j ω) z') * C₀ :=
+    _ ≤ ∑ z' : Z, ENNReal.ofReal
+          (subjectiveTransition M.P (beliefProc j ω) (stateProc j ω) z') * C₀ :=
         Finset.sum_le_sum fun z' _ ↦
           mul_le_mul_of_nonneg_left (Finset.le_sup' ψ (Finset.mem_univ z')) bot_le
     _ = C₀ := by
         rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun z' _ ↦ hst.1 _ _, hst.2,
           ENNReal.ofReal_one, one_mul]
 
-/-- Convergence to `0` of the expected discounted marginal utility of income
-`∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) * M.u.marginal (M.incomeProc t ω) ∂(M.pathLaw z θ)`. -/
-theorem tendsto_lintegral_cumDiscount_mul_marginal_income (hfin : M.FiniteExpectationAssump)
-    (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
-    Tendsto
-      (fun t : ℕ ↦
-        ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) * M.u.marginal (M.incomeProc t ω)
-          ∂(M.pathLaw z θ))
-      atTop (𝓝 0) := by
-  obtain ⟨C₀, hC₀_lt, hle⟩ := M.lintegral_cumDiscount_mul_marginal_income_le hfin
+/-- Uniform marginal-utility income bound for `t ≥ 1`. -/
+theorem lintegral_cumDiscount_mul_marginal_income_le (hfin : M.FiniteExpectationAssump) :
+    ∃ C₀ : ℝ≥0∞, C₀ < ⊤ ∧ ∀ (z : Z) (θ : StdSimplex ℝ (Fin N)) (t : ℕ), 1 ≤ t →
+      ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) * M.u.marginal (M.incomeProc t ω)
+        ∂(M.pathLaw z θ) ≤ C₀ * ENNReal.ofReal (M.discountPower 0 (t - 1) z θ) :=
+  M.lintegral_cumDiscount_mul_marginal_income_le_of_expected hfin.toExpectedMonotoneAssump
+
+/-- Convergence to `0` of `∫⁻ β_t u'_+(Y_t)` under `ExpectedMonotoneAssump`. -/
+theorem tendsto_lintegral_cumDiscount_mul_marginal_income_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump) (z : Z)
+    (θ : StdSimplex ℝ (Fin N)) : Tendsto (fun t : ℕ ↦ ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) *
+      M.u.marginal (M.incomeProc t ω) ∂(M.pathLaw z θ)) atTop (𝓝 0) := by
+  obtain ⟨C₀, hC₀_lt, hle⟩ := M.lintegral_cumDiscount_mul_marginal_income_le_of_expected hfin
   rw [← Filter.tendsto_add_atTop_iff_nat 1]
-  have ht1 : Tendsto (fun t : ℕ ↦ ENNReal.ofReal (M.discountPower 0 t z θ))
-      atTop (𝓝 (ENNReal.ofReal 0)) :=
-    ENNReal.continuous_ofReal.continuousAt.tendsto.comp
-      (M.tendsto_discountPower_zero hfin hunif 0 z θ)
+  have ht1 := ENNReal.continuous_ofReal.continuousAt.tendsto.comp
+    (M.tendsto_discountPower_zero_of_expected hfin hunif 0 z θ)
   rw [ENNReal.ofReal_zero] at ht1
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (by simpa [mul_zero] using ENNReal.Tendsto.const_mul ht1 (Or.inr hC₀_lt.ne))
-    (fun _ ↦ bot_le) (fun t ↦ by
-      simpa [Nat.add_sub_cancel] using hle z θ (t + 1) (Nat.le_add_left 1 t))
+    (by simpa [mul_zero] using ENNReal.Tendsto.const_mul ht1 (Or.inr hC₀_lt.ne)) (fun _ ↦ bot_le)
+    fun t ↦ by simpa [Nat.add_sub_cancel] using hle z θ (t + 1) (Nat.le_add_left 1 t)
 
+/-- Convergence to `0` of expected discounted marginal utility of income `∫⁻ β_t u'_+(Y_t)`. -/
+theorem tendsto_lintegral_cumDiscount_mul_marginal_income (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    Tendsto (fun t : ℕ ↦ ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) *
+      M.u.marginal (M.incomeProc t ω) ∂(M.pathLaw z θ)) atTop (𝓝 0) :=
+  M.tendsto_lintegral_cumDiscount_mul_marginal_income_of_expected
+    hfin.toExpectedMonotoneAssump hunif z θ
 end MaximalWealthPath
-
 end SavingsModel
-
 end Papers.arxiv_2603_08663
-
 end

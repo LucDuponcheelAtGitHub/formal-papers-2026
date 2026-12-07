@@ -55,7 +55,7 @@ open Filter MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2609_36709
 
-@[expose] public section
+public section
 
 /-! ### 1. Strict Enlargement Under `ExtrapCondMain` -/
 
@@ -528,7 +528,7 @@ theorem tensorLegPolyC_def (n : ℕ →₀ ℕ) (z : ℕ → ℂ) :
     tensorLegPolyC n z =
       ∏ j ∈ n.support,
         Real.sqrt (2 * (n j : ℝ) + 1) •
-          Polynomial.aeval (z j) (PaperLib.Polynomial.legendre (n j)) := rfl
+          Polynomial.aeval (z j) (PaperLib.Polynomial.legendre (n j)) := by rfl
 
 /-- On real sequences, `tensorLegPolyC` agrees with `tensorLegPoly`. -/
 theorem tensorLegPolyC_ofReal (n : ℕ →₀ ℕ) (x : ℕ → ℝ) :

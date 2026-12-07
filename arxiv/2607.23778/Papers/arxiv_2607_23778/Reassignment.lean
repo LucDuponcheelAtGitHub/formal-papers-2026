@@ -90,8 +90,8 @@ def ReducedState.reassignMatchFlag {M : MatchingModel V} (c : ReducedState M)
 theorem ReducedState.reassignMatchFlag_le_one {M : MatchingModel V} (c : ReducedState M)
     (t : ReassignTriple M) : c.reassignMatchFlag t ≤ 1 := by
   unfold ReducedState.reassignMatchFlag
-  split_ifs
-  · exact ReducedState.assignMatchFlag_le_one _ _
+  split_ifs with h
+  · exact ReducedState.assignMatchFlag_le_one (decrementSrc c t h.1) t.dstPair
   · exact Nat.zero_le 1
 
 /-- Exact one-step vertex-count conservation identity under an assignment step `c.assignStep p`. -/

@@ -1,5 +1,7 @@
 # Low-Complexity Soft-Aided Error-and-Erasure Decoding for Generalized Product Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, coding-theoretic constructions, decoding
 algorithms, stall-pattern combinatorics, error-floor union bounds, and post-processing guarantees of
 Sisi Miao and Laurent Schmalen, *Low-Complexity Soft-Aided Error-and-Erasure Decoding for

@@ -37,7 +37,7 @@ axioms.
   `i : A → CompleteUrysohn`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 
@@ -48,7 +48,7 @@ open Set Filter Topology Metric
 namespace MetricFun
 
 /-- Restrict an explicit metric `M : MetricFun α` to a subset `S : Set α`. -/
-def restrict {α : Type*} (M : MetricFun α) (S : Set α) : MetricFun S where
+@[expose] def restrict {α : Type*} (M : MetricFun α) (S : Set α) : MetricFun S where
   d x y := M.d x.1 y.1
   dist_self x := M.dist_self x.1
   eq_of_dist_eq_zero h := Subtype.ext (M.eq_of_dist_eq_zero h)
@@ -117,7 +117,7 @@ private lemma minPos_le {S : Finset ℝ} {x : ℝ} (hx : x ∈ S) (hpos : 0 < x)
 
 /-- Shortest-path bridge distance across a finite nonempty index set `I` between metric spaces
 `(α, M₁)` and `(β, M₂)` using bridge length `c`. -/
-noncomputable def bridgeDist {α β ι : Type*} (M₁ : MetricFun α) (M₂ : MetricFun β)
+@[expose] noncomputable def bridgeDist {α β ι : Type*} (M₁ : MetricFun α) (M₂ : MetricFun β)
     (I : Finset ι) (hIne : I.Nonempty) (f₁ : ι → α) (f₂ : ι → β) (c : ℝ)
     (u : α) (v : β) : ℝ :=
   I.inf' hIne fun k ↦ M₁.d u (f₁ k) + c + M₂.d (f₂ k) v
@@ -138,7 +138,7 @@ lemma bridgeDist_anchor {α β ι : Type*} (M₁ : MetricFun α) (M₂ : MetricF
 
 /-- Disjoint-union bridge metric `MetricFun (α ⊕ β)` extending `M₁` on `α` and `M₂` on `β` with
 `c`-bridges between `f₁ i` and `f₂ i` for `i ∈ I`. -/
-noncomputable def bridgeMetricFun {α β ι : Type*} (M₁ : MetricFun α) (M₂ : MetricFun β)
+@[expose] noncomputable def bridgeMetricFun {α β ι : Type*} (M₁ : MetricFun α) (M₂ : MetricFun β)
     (I : Finset ι) (hIne : I.Nonempty) (f₁ : ι → α) (f₂ : ι → β) {c : ℝ} (_ : 0 < c)
     (hdist : ∀ i ∈ I, ∀ j ∈ I, |M₁.d (f₁ i) (f₁ j) - M₂.d (f₂ i) (f₂ j)| ≤ 2 * c) :
     MetricFun (α ⊕ β) := by

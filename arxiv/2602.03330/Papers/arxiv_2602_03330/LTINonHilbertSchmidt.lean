@@ -701,11 +701,13 @@ def smulWSSProcess {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {d : ℕ}
 @[simp] theorem smulWSSProcess_proc {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {d : ℕ}
     (c : ℝ) (Z : WSSProcess Ω μ d) (ω : Ω) (t : ℝ) (i : Fin d) :
     (smulWSSProcess c Z).proc ω t i = c * Z.proc ω t i := by
+  rw [show Z.proc = Z.proc from rfl]
   dsimp only [smulWSSProcess]
 
 @[simp] theorem smulWSSProcess_K {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {d : ℕ}
     (c : ℝ) (Z : WSSProcess Ω μ d) (τ : ℝ) :
     (smulWSSProcess c Z).K τ = (c ^ 2 : ℝ) • Z.K τ := by
+  rw [show Z.K = Z.K from rfl]
   dsimp only [smulWSSProcess]
 
 theorem smulWSSProcess_matrixFourierTransform {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -1058,7 +1060,7 @@ private lemma costFunctional_expShot_pos :
     exact integral_mono_ae hint1 hint2 hae_le
   exact hcov_pos.trans_le hle
 
-/-- **Connected end-to-end LTI/WSS witness** (`arXiv:2602.03330v1`, Example 3.5): exhibits a
+/-- **Connected end-to-end LTI/WSS witness** (`arXiv:2602.03330v2`, Example 3.3): exhibits a
 probability space `(ℝ × Bool, expShotMeasure)`, two distinct wide-sense stationary processes
 `Z, Z'` with distinct `[0, 1]` restrictions satisfying spectral domination
 $\widehat{K}_Z(\omega) - \widehat{K}_{Z'}(\omega) \succeq 0$, causal $L^1(\mathbb{R})$ filters

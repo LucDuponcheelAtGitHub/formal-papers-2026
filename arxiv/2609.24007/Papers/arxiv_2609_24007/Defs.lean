@@ -19,8 +19,8 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # Quantum Complete Intersections: Presentation and Ordered Monomial Product
 
-This module formalizes Section 1 (`eq:QCI`) and the PBW product formula (`eq:PBWproduct` in
-Section 2.1, `lem:structure`) of Weiheng Xia, *"The Auslander--Reiten conjecture for quantum
+This module formalizes Section 1, Equation (1.1), and the PBW product formula (Equation (2.1) in
+Section 2.1, Lemma 2.1) of Weiheng Xia, *"The Auslander--Reiten conjecture for quantum
 complete intersections"*, `arXiv:2609.24007v1`:
 
 Given a field `k`, a number of generators `c : ℕ`, truncation exponents `a : Fin c → ℕ`, and
@@ -32,7 +32,7 @@ by `x_i^{a_i}` (`1 ≤ i ≤ c`) and `x_i x_j - q_{ij} x_j x_i` (`1 ≤ i < j �
 
 * `Papers.arxiv_2609_24007.qciRelSet`, `Papers.arxiv_2609_24007.qciIdeal`,
   `Papers.arxiv_2609_24007.QCIAlg`: defining relation set, two-sided ideal, and quotient
-  `k`-algebra `A(a, q)` (`eq:QCI`).
+  `k`-algebra `A(a, q)` (Equation (1.1)).
 * `Papers.arxiv_2609_24007.qciGen`, `Papers.arxiv_2609_24007.qciLift`,
   `Papers.arxiv_2609_24007.qciLift_gen`, `Papers.arxiv_2609_24007.qciAlgHom_ext`: canonical
   generators `x_i`, universal lifting property of `QCIAlg k a q`, and algebra-homomorphism
@@ -42,14 +42,14 @@ by `x_i^{a_i}` (`1 ≤ i ≤ c`) and `x_i x_j - q_{ij} x_j x_i` (`1 ≤ i < j �
   `Papers.arxiv_2609_24007.qciMonomial_mul`: bounded exponent multi-indices
   `I = {α : Fin c → ℕ // ∀ i, α i < a i}`, cardinality, structure factor
   `κ(α, β) = ∏_{u < v} q_{uv}^{-α_v β_u}`, ordered monomials `x^α = x_1^{α_1} ⋯ x_c^{α_c}`, and
-  the PBW product formula (`eq:PBWproduct`).
+  the PBW product formula (Equation (2.1)).
 
 ## Source correspondence
 
-* Section 1 (`\label{eq:QCI}`, L94--102): `qciRelSet`, `qciIdeal`, `QCIAlg`, `qciMkAlgHom`,
+* Section 1, Equation (1.1): `qciRelSet`, `qciIdeal`, `QCIAlg`, `qciMkAlgHom`,
   `qciGen`, `qciGen_pow_eq_zero`, `qciGen_mul_of_lt`, `qciGen_mul_of_gt`, `qciLift`, `qciLift_gen`,
   `qciAlgHom_ext`.
-* Section 2.1 (`\label{lem:structure}` & `\label{eq:PBWproduct}`, L140--159): `QCIExp`,
+* Section 2.1, Lemma 2.1 and Equation (2.1): `QCIExp`,
   `qciExpEquivPiFin`, `card_qciExp`, `qciKappa`, `qciKappa_cocycle`, `qciMonomial`,
   `qciMonomial_mul`.
 
@@ -64,26 +64,26 @@ namespace Papers.arxiv_2609_24007
 
 universe u
 
-/-! ### 1. Presentation of Quantum Complete Intersections (`eq:QCI`) -/
+/-! ### 1. Presentation of Quantum Complete Intersections (Equation (1.1)) -/
 
 section Presentation
 
 variable (k : Type u) [Field k] {c : ℕ} (a : Fin c → ℕ) (q : Fin c → Fin c → kˣ)
 
 /-- Defining relation set in `FreeAlgebra k (Fin c)` for the quantum complete intersection
-`A(a, q)` (`eq:QCI`): power relations `x_i^{a_i}` for all `i : Fin c` and commutation relations
-`x_i x_j - q_{ij} x_j x_i` for all `i < j`. -/
+`A(a, q)` (Equation (1.1)): power relations `x_i^{a_i}` for all `i : Fin c` and commutation
+relations `x_i x_j - q_{ij} x_j x_i` for all `i < j`. -/
 def qciRelSet : Set (FreeAlgebra k (Fin c)) :=
   (Set.range fun i : Fin c ↦ (FreeAlgebra.ι k i) ^ a i) ∪
     {r | ∃ i j : Fin c, i < j ∧
       r = FreeAlgebra.ι k i * FreeAlgebra.ι k j -
         (q i j : k) • (FreeAlgebra.ι k j * FreeAlgebra.ι k i)}
 
-/-- Defining two-sided ideal in `FreeAlgebra k (Fin c)` for `A(a, q)` (`eq:QCI`). -/
+/-- Defining two-sided ideal in `FreeAlgebra k (Fin c)` for `A(a, q)` (Equation (1.1)). -/
 def qciIdeal : TwoSidedIdeal (FreeAlgebra k (Fin c)) :=
   TwoSidedIdeal.span (qciRelSet k a q)
 
-/-- The quantum complete intersection `A(a, q)` (`eq:QCI`), defined as the quotient of
+/-- The quantum complete intersection `A(a, q)` (Equation (1.1)), defined as the quotient of
 `FreeAlgebra k (Fin c)` by `qciIdeal k a q`. -/
 abbrev QCIAlg : Type u :=
   FreeAlgebra k (Fin c) ⧸ qciIdeal k a q
@@ -278,7 +278,7 @@ theorem qciKappa_add_right {k : Type u} [Field k] {c : ℕ} (q : Fin c → Fin c
   ring
 
 /-- 2-cocycle associativity identity `κ(α, β) κ(α + β, γ) = κ(β, γ) κ(α, β + γ)` used in the proof
-of `lem:structure`. -/
+of Lemma 2.1. -/
 theorem qciKappa_cocycle {k : Type u} [Field k] {c : ℕ} (q : Fin c → Fin c → kˣ)
     (α β γ : Fin c → ℕ) :
     qciKappa q α β * qciKappa q (α + β) γ = qciKappa q β γ * qciKappa q α (β + γ) := by
@@ -541,7 +541,7 @@ theorem qciMonomial_eq_zero_of_not_isBoundedExp {γ : Fin c → ℕ} (h : ¬ IsB
   unfold qciMonomial
   exact list_prod_eq_zero_of_zero_mem (List.mem_map.mpr ⟨i, List.mem_finRange i, hpow0⟩)
 
-/-- **PBW Product Formula** (`eq:PBWproduct` in `lem:structure`): for any `α, β`,
+/-- **PBW Product Formula** (Equation (2.1) in Lemma 2.1): for any `α, β`,
 `x^α * x^β = κ(α, β) • x^{α + β}` if `α + β ∈ I`, and `0` otherwise. -/
 theorem qciMonomial_mul (α β : Fin c → ℕ) :
     qciMonomial k a q α * qciMonomial k a q β =

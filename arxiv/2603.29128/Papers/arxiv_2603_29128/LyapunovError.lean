@@ -34,7 +34,7 @@ $\mathcal{E}_k$ `(4.11)`, and Lemma 4.3 (four-step Lyapunov control of $\theta_k
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{eq:error_k-def}` and `\label{lemma:error-k}` (`main.tex:991-1080`): `aducaUAt`,
+- `Eq. (4.11)` and Lemma 4.3 (`main.tex:991-1080`): `aducaUAt`,
   `aducaFtildeAt`, `aducaFbarAt`, `aducaError`, `lemma_error_k`.
 
 ## Formalization Notes
@@ -150,7 +150,7 @@ private lemma aducaFbarAt_eq_extrap (aPrev : ℝ) (i : ℤ) :
 
 end ExtendedHistory
 
-/-- Residual error term $\mathcal{E}_k$ (`\label{eq:error_k-def}`, `main.tex:993-995`) defined for
+/-- Residual error term $\mathcal{E}_k$ (`Eq. (4.11)`, `main.tex:993-995`) defined for
 all $k \ge 0$ using `stepAt aPrev a ((k : ℤ) - 1)` and `aducaFbarAt ... ((k : ℤ) - 1)`. -/
 def aducaError {m : ℕ} {d : Fin m → ℕ} (lam : ∀ i : Fin m, Fin (d i) → ℝ)
     (F : TotalVec d → TotalVec d) (gBlock : ∀ i : Fin m, BlockVec d i → EReal)
@@ -184,7 +184,7 @@ theorem aducaError_def {m : ℕ} {d : Fin m → ℕ} (lam : ∀ i : Fin m, Fin (
               aducaU lam F gBlock β ρ μ u₀ a k) ^ 2 := by
   dsimp only [aducaError]
 
-/-- Specialization of `aducaError` for $k \ge 1$ (`\label{eq:error_k-def}`, `main.tex:993-995`).
+/-- Specialization of `aducaError` for $k \ge 1$ (`Eq. (4.11)`, `main.tex:993-995`).
 -/
 theorem aducaError_of_pos {m : ℕ} {d : Fin m → ℕ} (lam : ∀ i : Fin m, Fin (d i) → ℝ)
     (F : TotalVec d → TotalVec d) (gBlock : ∀ i : Fin m, BlockVec d i → EReal)
@@ -257,8 +257,8 @@ private lemma delayed_quad_of_lip {m : ℕ} {d : Fin m → ℕ} {lam : ∀ i : F
   exact inner_prod_quad_bound hlam hp_nn (aducaCoeffC_pos hp hμ haPrev ha (j - 1))
     hnorm_v hnorm_w (le_trans hsq hR_sq)
 
-/-- **Lemma 4.3** (`\label{lemma:error-k}`, `main.tex:999-1080`):
-for all $k \ge 0$, under the complete adaptive step-size conditions `(3.6)`, the weighted error
+/-- **Lemma 4.3** (`main.tex:999-1080`):
+for all $k \ge 0$, under the complete adaptive step-size conditions `(3.7)`, the weighted error
 $\theta_k \mathcal{E}_k$ is bounded above by a four-step telescoping combination of squared
 Mahalanobis increments with coefficients $c_k$. -/
 theorem lemma_error_k {m : ℕ} {d : Fin m → ℕ}

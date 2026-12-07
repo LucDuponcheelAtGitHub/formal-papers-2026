@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -21,11 +21,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Shifted Cauchy--Euler Operator and Chain-Rule Sign Analysis
 
-This module formalizes Subsection 5.2 (`\label{EulerX}`, Eqs. (68)–(70)) of `arXiv:2607.08343v1`,
+This module formalizes Subsection 5.2 (Eqs. (68)–(70)) of `arXiv:2607.08343v2`,
 developing the standalone shifted Cauchy--Euler differential operators in `T` and `X = T₀ - T`,
 their characteristic polynomials and roots, homogeneous, non-resonant particular, and resonant
 logarithmic solutions, and the chain-rule sign discrepancy in Eq. (68). The incompatibility of
-`\label{EulerX}` and its two-mode power-sum solutions with the Kantowski--Sachs field equations
+Eq. (68) and its two-mode power-sum solutions with the Kantowski--Sachs field equations
 is proved in `ExponentialReconstruction.lean`.
 
 ## Main declarations
@@ -46,7 +46,7 @@ is proved in `ExponentialReconstruction.lean`.
 
 ## Source correspondence
 
-* `\label{sect5}` (Section 5, Subsection 5.2, Eqs. (68)--(70)):
+* Section 5 (Subsection 5.2, Eqs. (68)--(70)):
   `shiftedPowerMode`, `hasDerivAt_shiftedPowerMode`, `deriv_shiftedPowerMode`,
   `hasDerivAt_deriv_shiftedPowerMode`, `deriv_deriv_shiftedPowerMode`, `shiftedEulerOpT`,
   `shiftedEulerOpX`, `shiftedEulerCharPolyX`, `shiftedEulerCharPolyT`,
@@ -62,7 +62,7 @@ is proved in `ExponentialReconstruction.lean`.
 
 ## Formalization Notes
 
-* **Chain-rule sign in the shifted Cauchy--Euler equation `\label{EulerX}` (Subsection 5.2)**:
+* **Chain-rule sign in the shifted Cauchy--Euler equation Eq. (68) (Subsection 5.2)**:
   The text states that in `X² F_{TT} + Γ₁ X F_T + Γ₀ F = κ ρ(X)` with `X = T₀ - T`, `F_T` and
   `F_{TT}` denote derivatives with respect to `T`, and then gives the characteristic equation
   `σ (σ - 1) + Γ₁ σ + Γ₀ = 0` and roots `μ_{1,2} = ((1 - Γ₁) ± √((Γ₁ - 1)² - 4 Γ₀)) / 2` for

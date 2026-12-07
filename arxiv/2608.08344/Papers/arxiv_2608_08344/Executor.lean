@@ -18,15 +18,15 @@ import Mathlib.Data.Finset.Max
 /-!
 # Elitist Permutation Executor and Distinct-Evaluation Cache
 
-Formalizes the elitist evolutionary permutation executor (`alg:executor`, `fig:evolutionary-loop`)
-and its distinct-evaluation cache accounting from Section 2 and Appendix A of Mambwe (2026).
+Formalizes the elitist evolutionary permutation executor (Algorithm 1, Figure 9) and its
+distinct-evaluation cache accounting from Section 3 and Appendix A of Mambwe (2026).
 
 ## Main declarations
 
 * `Papers.arxiv_2608_08344.Population`: population state `Fin m → Equiv.Perm (Fin n)`.
 * `Papers.arxiv_2608_08344.bestFitness`, `HasOptimum`, `eliteIndex`, `worstNonEliteIndex`:
   population fitness maximum, optimum containment, elite retention index, and worst non-elite
-  replacement slot (`alg:executor`).
+  replacement slot (Algorithm 1).
 * `Papers.arxiv_2608_08344.elitistReplace`, `elitistStepPMF`, and `elitistKernel`: single-step
   elitist transition operator and induced Markov kernel on `Population n m`.
 * `Papers.arxiv_2608_08344.bestFitness_le_of_pos_elitistStep`: elitist monotonicity guaranteeing
@@ -38,8 +38,8 @@ and its distinct-evaluation cache accounting from Section 2 and Appendix A of Ma
 
 ## Source correspondence
 
-* `sections/02_protocol.tex` (`alg:executor`)
-* `sections/a_theory.tex` (`fig:evolutionary-loop`, `app:theory`)
+* `sections/02_protocol.tex` (Section 3, Algorithm 1)
+* `sections/a_theory.tex` (Appendix A, Figure 9)
 
 ## Formalization Notes
 
@@ -184,6 +184,14 @@ noncomputable def elitistReplace {n m : ℕ} [NeZero m]
   else
     if F (P 0) ≤ F π' then fun _ => π' else P
 
+/-- Definitional unfolding lemma for `elitistReplace`. -/
+theorem elitistReplace_def {n m : ℕ} [NeZero m]
+    (F : Equiv.Perm (Fin n) → ℝ) (P : Population n m) (π' : Equiv.Perm (Fin n)) :
+    elitistReplace F P π' =
+      if hm : 2 ≤ m then Function.update P (worstNonEliteIndex hm F P) π'
+      else if F (P 0) ≤ F π' then fun _ => π' else P := by
+  rw [elitistReplace]
+
 /-- Elitism guarantees that `bestFitness` never decreases after `elitistReplace`. -/
 theorem bestFitness_le_elitistReplace {n m : ℕ} [NeZero m]
     (F : Equiv.Perm (Fin n) → ℝ) (P : Population n m) (π' : Equiv.Perm (Fin n)) :
@@ -240,6 +248,16 @@ noncomputable def elitistStepPMF {n m : ℕ} [NeZero m]
     (mutate : Equiv.Perm (Fin n) → PMF (Equiv.Perm (Fin n)))
     (P : Population n m) : PMF (Population n m) :=
   (sel P).bind fun i => (mutate (P i)).map fun π' => elitistReplace F P π'
+
+/-- Definitional unfolding lemma for `elitistStepPMF`. -/
+theorem elitistStepPMF_def {n m : ℕ} [NeZero m]
+    (F : Equiv.Perm (Fin n) → ℝ)
+    (sel : Population n m → PMF (Fin m))
+    (mutate : Equiv.Perm (Fin n) → PMF (Equiv.Perm (Fin n)))
+    (P : Population n m) :
+    elitistStepPMF F sel mutate P =
+      (sel P).bind fun i => (mutate (P i)).map fun π' => elitistReplace F P π' := by
+  rw [elitistStepPMF]
 
 /-- Markov kernel on `Population n m` induced by `elitistStepPMF`. -/
 noncomputable def elitistKernel {n m : ℕ} [NeZero m]

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Stephen Fiske, "Dynamic Level
-   Sets", arXiv:2602.22530 (v1), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
+   Sets", arXiv:2602.22530 (v2), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,10 +14,10 @@ public import Mathlib.Computability.PartrecCode
 public import Mathlib.Dynamics.Flow
 
 /-!
-# Core Definitions for Dynamic Level Sets (`arXiv:2602.22530v1`)
+# Core Definitions for Dynamic Level Sets (`arXiv:2602.22530v2`)
 
 This module defines the shared structures, predicates, and basic `simp` / definitional APIs
-for Sections 1–5 of Michael Stephen Fiske, *Dynamic Level Sets* (`arXiv:2602.22530v1`),
+for Sections 1–5 of Michael Stephen Fiske, *Dynamic Level Sets* (`arXiv:2602.22530v2`),
 reusing canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 - **Classical level sets and Osher–Sethian moving interfaces (Section 1)**:

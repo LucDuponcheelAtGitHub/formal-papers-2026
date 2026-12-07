@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2610.31738v1`
+# Formalization of `arXiv:2610.31738v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Strongly non-linear continuous model for wave propagation in 2D granular media: derivation and hyperbolicity analysis*
 - **Author(s)**: Sebastiano Cominelli, Régis Cottereau, Sergey Gavrilyuk, Bruno Lombard, Fabien Petitpas
 - **Copyright**: Copyright © 2026 Sebastiano Cominelli, Régis Cottereau, Sergey Gavrilyuk, Bruno Lombard, Fabien Petitpas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.31738 (`arXiv:2610.31738v1`); arXiv math-ph (2026)
+- **Source**: https://arxiv.org/abs/2610.31738 (`arXiv:2610.31738v2`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 ## Scope
 
-This formalization covers **100% of the analytical derivations, equations of motion, spectral decompositions, hyperbolicity theorems, and asymptotic scaling laws** in `arXiv:2610.31738v1` (`main_ArXiv.tex` and `main_text.tex`, Sections 2–4 and Appendices A–D). Every theorem in `Papers.arxiv_2610_31738` is proved with zero `sorry`s strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers **100% of the analytical derivations, equations of motion, spectral decompositions, hyperbolicity theorems, and asymptotic scaling laws** in `arXiv:2610.31738v2` (`main_ArXiv.tex` and `main_text.tex`, Sections 2–4 and Appendices A–D). Every theorem in `Papers.arxiv_2610_31738` is proved with zero `sorry`s strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Numerical experiments**: Section 4 and Appendix D also report empirical discrete finite-volume and DEM time-integration experiments implemented in `Matlab` (Figures 4–7 and convergence observations). Those computational benchmarks are outside the scope of deductive formal proof; the underlying continuous mathematical statements—namely the quasi-conservative PDE equivalence (`quasiConservative_pde_eq_of_piola`), the isotropic $F^{1/6}$ wave-speed scaling (`isotropicWaveSpeed_power_law`), and the mass-determinant compatibility identity (`hasDerivAt_mass_mul_det_F_eq_zero`)—are formally proved.
 - **Statement repairs and verified counterexamples**: Six minor typographical or algebraic discrepancies in local formulas and prose (Section 3.1 prose ratio, Appendix A entry $A_{3,7}$, Appendix A $v_1$-eigenvectors $\mathbf{r}_1,\mathbf{r}_2,\mathbf{r}_3$ and $\mathcal{E}$, Appendix A degenerate convention $\mathcal{F}/\mathcal{G}_j = 0$, Appendix C split-system eigenvalues/eigenvectors, and Appendix D 2D determinant rescaling $\mathbf{F} \to \frac{\rho_{0,\mathrm{hex}}}{\rho\det\mathbf{F}}\mathbf{F}$) are formally disproved by explicit counterexamples under standard Lean axioms and replaced by their exact repaired counterparts, with all downstream theorems proved in full. See `## Formalization Notes` below.
@@ -48,25 +50,25 @@ This formalization covers **100% of the analytical derivations, equations of mot
 
 ## Formalization Notes
 
-All references below are to the compiled TeX source of `arXiv:2610.31738v1` (`main_ArXiv.tex`, including `main_text.tex`). During formal verification, six minor typographical or algebraic discrepancies were identified in written formulas and auxiliary prose. None affects the paper's core homogenization derivation, leading-order Eulerian equations, Cauchy stress, characteristic eigenvalues, or hyperbolicity theorems. Each discrepancy is formally refuted by a counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2610.31738/SpectralAppendix.lean` or `Papers/arxiv-2610.31738/EulerianSystem.lean` and paired with its repaired statement and downstream proofs.
+All references below are to the compiled TeX source of `arXiv:2610.31738v2` (`main_ArXiv.tex`, including `main_text.tex`). During formal verification, six minor typographical or algebraic discrepancies were identified in written formulas and auxiliary prose. None affects the paper's core homogenization derivation, leading-order Eulerian equations, Cauchy stress, characteristic eigenvalues, or hyperbolicity theorems. Each discrepancy is formally refuted by a counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2610.31738/SpectralAppendix.lean` or `Papers/arxiv-2610.31738/EulerianSystem.lean` and paired with its repaired statement and downstream proofs.
 
 *(Indexing convention: the paper uses 1-based state indices $1,\dots,7$ for $\mathbf{U} = [\rho, \rho v_1, \rho v_2, \rho F_{11}, \rho F_{12}, \rho F_{21}, \rho F_{22}]^\top$ and contact components $(b_i^x, b_i^y)$; the Lean 4 formalization uses 0-based `Fin 7` and `Fin 2` indices.)*
 
-### 1. One-Contact Transverse Polarization Vector in Prose (`main_text.tex:658`, `arXiv:2610.31738v1`)
+### 1. One-Contact Transverse Polarization Vector in Prose (`main_text.tex:658`, `arXiv:2610.31738v2`)
 
 - **Printed statement**: Describing the columns corresponding to $\lambda_{6,7}$ when $\mathbf{v} = \mathbf{0}$ in Section 3.1, the prose writes the velocity components related to $U_2 = \rho v_1$ and $U_3 = \rho v_2$ as $v_1 \pm \sqrt{-k_\mathrm{H}\mathcal{B}_1}$ and $v_2 \mp \frac{b_1^y}{b_1^x}\sqrt{-k_\mathrm{H}\mathcal{B}_1}$, stating that they form a vector orthogonal to $\mathbf{b}_1$.
 - **Discrepancy and repair**: Using $\frac{b_1^y}{b_1^x}$ yields a vector proportional to $(1, \mp b_1^y / b_1^x)$, whose inner product with $\mathbf{b}_1 = (b_1^x, b_1^y)$ is nonzero whenever $|b_1^x| \ne |b_1^y|$. The eigenvector matrix in Eq. (3.5) (`main_text.tex:641`) already prints the correct inverted ratio $v_2 \mp \frac{b_1^x}{b_1^y}\sqrt{-k_\mathrm{H}\mathcal{B}_1}$, which is orthogonal to $\mathbf{b}_1$.
 - **Formal counterexample**: `Papers.arxiv_2610_31738.disproof_one_contact_transverse_prose_ratio` (`a = vec2 5 0`, `F = !![12 / 25, 0; 16 / 25, 1]`, `b₁ = vec2 (12 / 5) (16 / 5)`).
 - **Repaired declarations**: `Papers.arxiv_2610_31738.oneContactEigenvectorMatrix`, `one_contact_eigenvectors`, and `one_contact_polarizations` (`Papers/arxiv-2610.31738/Hyperbolicity.lean`).
 
-### 2. Denominator Power in Appendix A Entry $A_{3,7}$ (`main_text.tex:1134`, `arXiv:2610.31738v1`)
+### 2. Denominator Power in Appendix A Entry $A_{3,7}$ (`main_text.tex:1134`, `arXiv:2610.31738v2`)
 
 - **Printed formula**: $A_{3,7} = k_\mathrm{H} \sum_i \frac{a_i^y b_i^x \xi_i^{n-1}}{|\mathbf{b}_i|^2} \big((b_i^x)^2 \xi_i - n (b_i^y)^2 |\mathbf{b}_i|\big)$.
 - **Discrepancy and repair**: Differentiating $-\sigma_{yx}$ with respect to $\rho F_{22}$ yields $|\mathbf{b}_i|^3$ in the denominator, matching $A_{3,6}$ (`main_text.tex:1126`) and the remaining flux Jacobian entries $A_{2,4},\dots,A_{3,6}$. Whenever $|\mathbf{b}_i| \ne 1$, the printed $|\mathbf{b}_i|^2$ denominator fails to match the flux derivative and breaks $\mathbf{A}_{\mathrm{printed}}\mathbf{r}_j = \lambda_j \mathbf{r}_j$.
 - **Formal counterexample**: `Papers.arxiv_2610_31738.disproof_appA_A37_printed` (`a = ![vec2 3 4]`, `F = !![4 / 5, 0; 0, 4 / 5]`, `‖b‖ = 4 ≠ 1`).
 - **Repaired declarations**: `Papers.arxiv_2610_31738.jacA37` and `jacobianA` (`Papers/arxiv-2610.31738/SpectralDefs.lean`), verified against the exact flux derivative in `hasDerivAt_consFluxX_row012_jacobianA` and `nonconservative_deform_x_coeff_eq_jacobianA` (`Papers/arxiv-2610.31738/EulerianSystem.lean`).
 
-### 3. Appendix A Right Eigenvectors $\mathbf{r}_1, \mathbf{r}_2, \mathbf{r}_3$ and Scalar $\mathcal{E}$ (`main_text.tex:1140–1184`, `arXiv:2610.31738v1`)
+### 3. Appendix A Right Eigenvectors $\mathbf{r}_1, \mathbf{r}_2, \mathbf{r}_3$ and Scalar $\mathcal{E}$ (`main_text.tex:1140–1184`, `arXiv:2610.31738v2`)
 
 - **Printed formulas**: Eq. (A.2) (`main_text.tex:1140–1160`) writes $\mathbf{r}_1 = [1, v_1, v_2, 0, \mathcal{D}/\mathcal{C}, 0, \mathcal{E}/\mathcal{C}]^\top$ with $\mathcal{E} = -A_{3,5}\sum_i \mathcal{A}_i + A_{2,5}\sum_i \mathcal{A}_i b_i^y b_i^x$ (`main_text.tex:1183`), and writes $\mathbf{r}_2, \mathbf{r}_3$ as term-by-term sums over $i$ (with $|\mathbf{b}_i|^7$ in $\mathbf{r}_2$).
 - **Discrepancy and repair**: In $\mathbf{r}_1$, the fifth and seventh components require an explicit factor $k_\mathrm{H}$ ($k_\mathrm{H}\mathcal{D}/\mathcal{C}$ and $k_\mathrm{H}\mathcal{E}/\mathcal{C}$), and $\mathcal{E}$ requires $\frac{b_i^y}{b_i^x}$ in place of $b_i^y b_i^x$ (matching $\mathcal{D}$ at `main_text.tex:1180` and $A_{3,1}$ at `main_text.tex:1092`). For $\mathbf{r}_2$ and $\mathbf{r}_3$, term-by-term sums omit cross-contact minors when $m > 1$; the Cramer $2 \times 2$ determinant forms constructed from the summed Jacobian entries $A_{r,c}$,
@@ -76,14 +78,14 @@ All references below are to the compiled TeX source of `arXiv:2610.31738v1` (`ma
 - **Formal counterexample**: `Papers.arxiv_2610_31738.disproof_appA_r1_r2_r3_printed` (`m = 3`, `kH = 2`, `n = 3/2`, `F = !![4/5, 0; 0, 4/5]`, `appACcal ≠ 0`).
 - **Repaired declarations**: `Papers.arxiv_2610_31738.appAEcal`, `appAR1Repaired`, `appAR2Repaired`, `appAR3Repaired` (`SpectralDefs.lean`), and `jacobianA_mulVec_appAR1Repaired`, `jacobianA_mulVec_appAR2Repaired`, `jacobianA_mulVec_appAR3Repaired`, `linearIndependent_v1_eigenvectors`, `linearIndependent_full_eigenvectors` (`SpectralAppendix.lean`).
 
-### 4. Appendix A Convention $\mathcal{F}/\mathcal{G}_j = 0$ on the Degenerate Branch (`main_text.tex:1195`, `arXiv:2610.31738v1`)
+### 4. Appendix A Convention $\mathcal{F}/\mathcal{G}_j = 0$ on the Degenerate Branch (`main_text.tex:1195`, `arXiv:2610.31738v2`)
 
 - **Printed statement**: "Note that it may happen that $\mathcal{F} = \mathcal{G}_j = 0$; in this case, $\mathbf{r}_j$ is obtained by defining $\mathcal{F}/\mathcal{G}_j = 0$."
 - **Discrepancy and repair**: Setting $\mathcal{F}/\mathcal{G}_j = 0$ gives $[1, \lambda_j, v_2, 0, 0, F_{21}, F_{22}]^\top$, which enforces $(\lambda_j - v_1)^2 = k_\mathrm{H} K_{00}$ and fails on a decoupled transverse mode with $\mathcal{G}_j = (\lambda_j - v_1)^2 - k_\mathrm{H} K_{11} = 0$ whenever $K_{00} \ne K_{11}$. The regular transverse eigenvector is $[0, 0, \lambda_j - v_1, 0, 0, -F_{11}, -F_{12}]^\top$.
 - **Formal counterexample**: `Papers.arxiv_2610_31738.disproof_appA_Fcal_Gcal_zero_branch` (`a = ![vec2 5 0]`, `F = !![4/5, 0; 0, 4/5]`, `lam = 2i`).
 - **Repaired declarations**: `Papers.arxiv_2610_31738.appARjTransverse` (`SpectralDefs.lean`), `jacobianA_mulVec_appARjTransverse`, `linearIndependent_full_eigenvectors`, and `nonvacuity_hexagonal_3contact_state` (`SpectralAppendix.lean`).
 
-### 5. Appendix C Eigenvalues and Eigenvectors of the Split Jacobian $\mathbf{A}_{11}$ (`main_text.tex:1250–1251`, `arXiv:2610.31738v1`)
+### 5. Appendix C Eigenvalues and Eigenvectors of the Split Jacobian $\mathbf{A}_{11}$ (`main_text.tex:1250–1251`, `arXiv:2610.31738v2`)
 
 - **Printed formulas**: $(\tilde{\lambda}_1)_{2,3} = v_1 \pm \sqrt{\sum_i \mathcal{A}_i}$ and $(\tilde{\mathbf{r}}_1)_{2,3} = \big[1,\; (\tilde{\lambda}_1)_{2,3},\; \pm \frac{\sum_i \frac{b_i^y}{b_i^x} \mathcal{A}_i}{\sum_i \mathcal{A}_i}\big]^\top$.
 - **Discrepancy and repair**: Matching the upper-left $3 \times 3$ block $\mathbf{A}_{11}$ of $\mathbf{A}(\mathbf{U})$ (`main_text.tex:1089–1092`) restores the stiffness factor $k_\mathrm{H}$ inside the radical, the additive vertical velocity $v_2$, and the square root in the denominator:
@@ -91,7 +93,7 @@ All references below are to the compiled TeX source of `arXiv:2610.31738v1` (`ma
 - **Formal counterexample**: `Papers.arxiv_2610_31738.disproof_appC_split_eigs_printed` (`kH = 2 ≠ 1`, `v₂ = 1 ≠ 0`, `a = ![vec2 3 4]`, `F = !![4/5, 0; 0, 4/5]`).
 - **Repaired declarations**: `Papers.arxiv_2610_31738.appCEigvalRepaired`, `appCEigvecRepaired`, `appCYEigval`, `appCYEigvec` (`SpectralDefs.lean`), and `splitVelocityJacobian_mulVec_repaired`, `splitVelocityJacobianY_mulVec_repaired`, `linearIndependent_splitVelocityJacobianY_eigenvectors` (`SpectralAppendix.lean`).
 
-### 6. Appendix D 2D Determinant-Rescaling Factor (`main_text.tex:1323–1324`, `arXiv:2610.31738v1`)
+### 6. Appendix D 2D Determinant-Rescaling Factor (`main_text.tex:1323–1324`, `arXiv:2610.31738v2`)
 
 - **Printed formula**: To enforce consistency between the density $\rho$ and the deformation gradient determinant ($\rho \det \mathbf{F} = \rho_{0,\mathrm{hex}}$), Appendix D prescribes the rescaling $\mathbf{F} \to \frac{\rho_{0,\mathrm{hex}}}{\rho \det \mathbf{F}} \mathbf{F}$.
 - **Discrepancy and repair**: Because $\mathbf{F}$ is a $2 \times 2$ matrix, scaling by $c$ multiplies the determinant by $c^2$, giving $\rho \det\big(\frac{\rho_0}{\rho \det \mathbf{F}}\mathbf{F}\big) = \frac{\rho_0^2}{\rho \det \mathbf{F}} \ne \rho_0$ whenever $\rho \det \mathbf{F} \ne \rho_0$. The exact 2D rescaling enforcing $\rho \det \mathbf{F}' = \rho_0$ is $\mathbf{F}' = \sqrt{\frac{\rho_0}{\rho \det \mathbf{F}}}\,\mathbf{F}$.

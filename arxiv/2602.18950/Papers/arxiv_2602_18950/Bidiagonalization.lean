@@ -9,8 +9,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2602_18950.HouseholderQR
 public import Papers.arxiv_2602_18950.PhotonicQR
+
+import Papers.arxiv_2602_18950.HouseholderQR
 
 /-!
 # Householder and Photonics-Optimized Golub–Reinsch–Kahan Bidiagonalization
@@ -769,6 +770,40 @@ private lemma trailingHouseholder_eq_one_of_single {d s : ℕ} (v : Fin (d - s) 
     by_cases hi : i = ⟨0, hs⟩; · subst hi; simp
     · simp [hi, hz hs i hi]
   simp [householderPaperSub_def, hsub]
+
+/-- On any upper-bidiagonal matrix `A` with nonnegative diagonal and superdiagonal entries,
+`algGRKBidiag` acts as the identity `⟨1, A, 1⟩`. -/
+theorem algGRKBidiag_eq_self_of_isUpperBidiagonal_nonneg {m n : ℕ}
+    {A : Matrix (Fin m) (Fin n) ℝ} (hA : A.IsUpperBidiagonal)
+    (hdiag : ∀ (i : Fin m) (j : Fin n), (i : ℕ) = (j : ℕ) → 0 ≤ A i j)
+    (hsup : ∀ (i : Fin m) (j : Fin n), (i : ℕ) + 1 = (j : ℕ) → 0 ≤ A i j) :
+    algGRKBidiag A = ⟨1, A, 1⟩ := by
+  have hstate : ∀ k : ℕ, algGRKBidiagState A k = ⟨1, A, 1⟩ := by
+    intro k; induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [algGRKBidiagState.eq_2, ih]
+      dsimp only
+      by_cases hk : k < min m n
+      · have hU : trailingHouseholder m k (fun t ↦ A ⟨k + t, by omega⟩ ⟨k, by omega⟩) = 1 :=
+          trailingHouseholder_eq_one_of_single _
+            (fun _ ↦ hdiag ⟨k, by omega⟩ ⟨k, by omega⟩ rfl)
+            (fun _ i hi ↦ hA ⟨k + i, by omega⟩ ⟨k, by omega⟩
+              ⟨fun h ↦ hi (Fin.ext (by dsimp at h ⊢; omega)),
+               fun h ↦ absurd h (by dsimp; omega)⟩)
+        have hV : algGRKRowMat ((1 : Matrix (Fin m) (Fin m) ℝ) * A) k = 1 := by
+          rw [Matrix.one_mul, algGRKRowMat, dite_eq_left hk]
+          exact trailingHouseholder_eq_one_of_single _
+            (fun hs ↦ hsup ⟨k, by omega⟩ ⟨k + 1, by omega⟩ rfl)
+            (fun hs i hi ↦ hA ⟨k, by omega⟩ ⟨k + 1 + i, by omega⟩
+              ⟨fun h ↦ absurd h (by dsimp; omega),
+               fun h ↦ hi (Fin.ext (by dsimp at h ⊢; omega))⟩)
+        rw [dite_eq_left hk, hU, hV]
+        simp only [Matrix.one_mul, Matrix.mul_one]
+      · rw [dite_eq_right hk]
+        simp only [algGRKRowMat, hk, ↓reduceDIte, Matrix.one_mul, Matrix.mul_one]
+  exact hstate n
+
 /-- On an upper-triangular `2 × 2` matrix with nonnegative entries, `algGRKBidiag` acts as the
 identity `(1, A, 1)`. -/
 theorem algGRKBidiag_fin_two_of_nonneg {A : Matrix (Fin 2) (Fin 2) ℝ} (h10 : A 1 0 = 0)

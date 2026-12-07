@@ -25,7 +25,7 @@ import Papers.arxiv_2610_24745.StructuralCalculus
 
 Oscillation-dependent exponential interior gradient estimates for prescribed mean curvature
 equations under bounded vertical-derivative control and for minimal graphs on complete Riemannian
-manifolds from `arXiv:2610.24745v1` (*Interior gradient estimates for mean curvature equations on
+manifolds from `arXiv:2610.24745v2` (*Interior gradient estimates for mean curvature equations on
 Riemannian manifolds*, by Weiyang Li and Fanheng Xu), formalized under standard Lean axioms on
 canonical `Mathlib`, `TauCeti`, and `PaperLib` Riemannian carriers.
 
@@ -44,7 +44,7 @@ All declarations live in `Papers.«arxiv-2610.24745»`:
   `egradNormSq_le_part_v_minimal_of_weak`, `gradNormSq_le_part_v_of_weak`,
   `egradNormSq_le_part_v_of_weak`.
 
-## Source correspondence (`arXiv:2610.24745v1`)
+## Source correspondence (`arXiv:2610.24745v2`)
 
 - `mean_curvature_equation.tex`:
   - Theorem 1.4(iv) (`\label{thm-main}`, `\eqref{A4}`, `\eqref{eq:d-grad}`, Section 3.5

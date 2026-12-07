@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yui Asai, Taiki Yamada, "Ollivier Ricci
-   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v1),
+   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v2),
    https://arxiv.org/abs/2605.30830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2605_30830.Curvature
 # Ollivier–Ricci Curvature After Removing Edges Incident to One Vertex
 
 This module formalizes Definition 2.7, Lemma 4.4, Proposition 4.5, and Corollary 4.6 of Asai and
-Yamada (`arXiv:2605.30830v1`, Sections 2 and 4.2), determining the Ollivier–Ricci curvature of
+Yamada (`arXiv:2605.30830v2`, Sections 2 and 4.2), determining the Ollivier–Ricci curvature of
 graphs `K_n - [m e]` obtained by deleting `m` edges incident to a single center vertex `u₀` from a
 complete graph on canonical `SimpleGraph.incidenceSet`, `SimpleGraph.deleteEdges`,
 `SimpleGraph.commonNeighborCount`, and `SimpleGraph.ollivierRicci` carriers:
@@ -62,7 +62,7 @@ complete graph on canonical `SimpleGraph.incidenceSet`, `SimpleGraph.deleteEdges
 
 ## Source correspondence
 
-- `main__5_.tex` (`arXiv:2605.30830v1`, Sections 2 and 4.2):
+- `main__5_.tex` (`arXiv:2605.30830v2`, Sections 2 and 4.2):
   - Definition 2.7: `(F : Set (Sym2 V)) ⊆ (⊤ : SimpleGraph V).incidenceSet u₀` with `F.card = m`.
   - Lemma 4.4:
     `commonNeighborCount_star_full_full`,

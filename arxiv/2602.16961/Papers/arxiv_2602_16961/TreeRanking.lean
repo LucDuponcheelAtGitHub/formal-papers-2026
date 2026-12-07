@@ -73,11 +73,11 @@ monotonicity, the polymatroid greedy connection, tree-based path rankings, local
 likelihood-ratio scoring, and
 the closed-form greedy prefix marginal identity of Thomas,
 Hidary, and Pal, "Greedy Multi-Path Block Verification for Faster Decoding in Speculative
-Sampling" (`arXiv:2602.16961v1`).
+Sampling" (`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 
-* **Non-injectivity of local likelihood-ratio scores (`arXiv:2602.16961v1`, local likelihood-ratio
+* **Non-injectivity of local likelihood-ratio scores (`arXiv:2602.16961v2`, local likelihood-ratio
   scoring and `\label{eqn:compute-greedy-q}`):** Tree-based path rankings require each local
   scoring map `π_{a_{1:i}} : V → ℝ` to be injective, and the greedy algorithm sets
   `π_{a_{1:i}}(x) = p(x | a_{1:i}) / q(x | a_{1:i})` without specifying tie-breaking when two

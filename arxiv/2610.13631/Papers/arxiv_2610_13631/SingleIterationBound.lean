@@ -15,8 +15,7 @@ public import Papers.arxiv_2610_13631.DPAlgorithm
 /-!
 # Single-Iteration Bound and Pathwise Ergodic Telescoping for DP-Fed DRO
 
-Formalizes Section 6 (`\label{sec:convergence}`, Lemma `\label{lem:single_iter}` /
-`\label{eq:lemma3}`), Appendix A.4, and the deterministic
+Formalizes Section 6 (Lemma 3 / Eq. (12)), Appendix A.4, and the deterministic
 telescoping / skew-symmetric dual maximization steps of Appendix A.7 of
 `arXiv:2610.13631v1` (*"Private and Distributionally Robust Federated Multiclass Classification"*):
 
@@ -44,16 +43,15 @@ telescoping / skew-symmetric dual maximization steps of Appendix A.7 of
 
 ## Source correspondence
 
-- `main.tex`, Section `\label{sec:convergence}` (lines 514–596),
-  Appendix `\label{app:proof_lem_single_iter}` (lines 1090–1683), and Appendix
-  `\label{app:proof_thm3}` (lines 2605–3011).
+- `main.tex`, Section 6 (lines 514–596), Appendix A.4 (lines 1090–1683), and Appendix A.7
+  (lines 2605–3011).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Matrix.Norms.Frobenius RealInnerProductSpace
 
@@ -77,19 +75,22 @@ theorem localAugmentedObj_le_of_dualNormPenalty_le {K P N_g : ℕ} [NeZero K]
   rw [localAugmentedObj_def, localNonsmoothObj_def]
   linarith [bertsekasPenalty_nonpos_of_dualNormPenalty_le e hγ hτ hfeas]
 
-/-- When the dual-norm constraint `dualNormPenalty e M_star = lam_star` is active and `τ_g = 0`,
-`localAugmentedObj` equals the unpenalized constrained local DRO objective. -/
+/-- When the dual-norm constraint `dualNormPenalty e M_star = lam_star` is active, `0 < γ`, and
+`τ_g = 0`, `localAugmentedObj` equals the unpenalized constrained local DRO objective. -/
 theorem localAugmentedObj_eq_of_dualNormPenalty_eq_zero {K P N_g : ℕ} [NeZero K]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ))
-    (r_g κ γ : ℝ) (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K))
+    (r_g κ : ℝ) {γ : ℝ} (hγ : 0 < γ) (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K))
     {M_star : Matrix (Fin K) (Fin P) ℝ} {lam_star : ℝ}
     (hact : dualNormPenalty e M_star = lam_star) :
     localAugmentedObj e r_g κ γ samples 0 M_star lam_star =
       lam_star * r_g +
         (N_g : ℝ)⁻¹ * ∑ n : Fin N_g,
           localRobustLoss e κ M_star (samples n).1 (samples n).2 lam_star := by
-  rw [localAugmentedObj_def, localNonsmoothObj_def, bertsekasPenalty_def]
-  simp [hact]
+  have hpen : bertsekasPenalty e γ 0 M_star lam_star = 0 := by
+    rw [bertsekasPenalty_def, hact, sub_self, mul_zero, zero_add, max_self,
+      zero_pow two_ne_zero, sub_self, ← div_eq_inv_mul,
+      div_eq_iff (mul_ne_zero two_ne_zero hγ.ne'), zero_mul]
+  rw [localAugmentedObj_def, localNonsmoothObj_def, hpen, add_zero]
 
 private lemma two_mul_inner_sub_eq {K P : ℕ} (A B C : Matrix (Fin K) (Fin P) ℝ) :
     2 * ⟪A - B, A - C⟫ = ‖A - B‖ ^ 2 + ‖A - C‖ ^ 2 - ‖B - C‖ ^ 2 := by
@@ -154,9 +155,8 @@ private lemma mul_le_young (a b : ℝ) {ν : ℝ} (hν : 0 < ν) :
     linarith [div_nonneg hsq (by positivity : 0 ≤ 2 * ν)]
   exact hab.trans hyoung
 
-/-- Per-client single-iteration inequality (`\label{app:proof_lem_single_iter}`,
-`\label{eq:lem1_app_9}` combined with `\label{eq:lem1_app_12}`) for any client `g : Fin G` at
-round `t` along `dpFedDROTrace`. -/
+/-- Per-client single-iteration inequality (Appendix A.4, Eqs. (71) and (74)) for any client
+`g : Fin G` at round `t` along `dpFedDROTrace`. -/
 theorem single_iteration_client_bound {G K P : ℕ} [NeZero K]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (r : Fin G → ℝ) (κ : ℝ) {γ ρ : ℝ} (hγ : 0 < γ) (hρ : 0 < ρ)
@@ -168,21 +168,21 @@ theorem single_iteration_client_bound {G K P : ℕ} [NeZero K]
     let st_prev := dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t
     let st_curr := dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ (t + 1)
     let gM := subgradAugmentedObjM e κ γ (samples g) (st_prev.tau g)
-      (st_prev.M_tilde g) (st_prev.lam_tilde g)
+      (st_prev.MTilde g) (st_prev.lamTilde g)
     let glam := subgradAugmentedObjLam e (r g) κ γ (samples g) (st_prev.tau g)
-      (st_prev.M_tilde g) (st_prev.lam_tilde g)
+      (st_prev.MTilde g) (st_prev.lamTilde g)
     localAugmentedObj e (r g) κ γ (samples g) (st_prev.tau g)
-        (st_prev.M_tilde g) (st_prev.lam_tilde g) -
+        (st_prev.MTilde g) (st_prev.lamTilde g) -
       localAugmentedObj e (r g) κ γ (samples g) (st_prev.tau g) M_g lam_g +
-      ρ * ⟪st_curr.M_tilde g - M_g, st_curr.mu g⟫ +
-      ρ * ⟪mu_g - st_curr.mu g, st_curr.M_tilde g - st_curr.M⟫ ≤
+      ρ * ⟪st_curr.MTilde g - M_g, st_curr.mu g⟫ +
+      ρ * ⟪mu_g - st_curr.mu g, st_curr.MTilde g - st_curr.M⟫ ≤
     (η g / 2) * ‖gM - (ρ + (η g)⁻¹) • ξ t g‖ ^ 2 +
       (ν g / 2) * |glam - (ν g)⁻¹ * ζ t g| ^ 2 -
-      (ρ + (η g)⁻¹) * ⟪ξ t g, M_g - st_prev.M_tilde g⟫ -
-      (ν g)⁻¹ * ζ t g * (lam_g - st_prev.lam_tilde g) +
-      (2 * η g)⁻¹ * (‖M_g - st_prev.M_tilde g‖ ^ 2 - ‖M_g - st_curr.M_tilde g‖ ^ 2) +
-      (2 * ν g)⁻¹ * ((lam_g - st_prev.lam_tilde g) ^ 2 -
-        (lam_g - st_curr.lam_tilde g) ^ 2) +
+      (ρ + (η g)⁻¹) * ⟪ξ t g, M_g - st_prev.MTilde g⟫ -
+      (ν g)⁻¹ * ζ t g * (lam_g - st_prev.lamTilde g) +
+      (2 * η g)⁻¹ * (‖M_g - st_prev.MTilde g‖ ^ 2 - ‖M_g - st_curr.MTilde g‖ ^ 2) +
+      (2 * ν g)⁻¹ * ((lam_g - st_prev.lamTilde g) ^ 2 -
+        (lam_g - st_curr.lamTilde g) ^ 2) +
       (ρ / 2) * (‖M_g - st_prev.M‖ ^ 2 - ‖M_g - st_curr.M‖ ^ 2) +
       (ρ / 2) * (‖mu_g - st_prev.mu g‖ ^ 2 - ‖mu_g - st_curr.mu g‖ ^ 2) := by
   intro st_prev st_curr gM glam
@@ -190,32 +190,32 @@ theorem single_iteration_client_bound {G K P : ℕ} [NeZero K]
   have hνg : 0 < ν g := hν g
   have hconv :
       localAugmentedObj e (r g) κ γ (samples g) (st_prev.tau g)
-          (st_prev.M_tilde g) (st_prev.lam_tilde g) -
+          (st_prev.MTilde g) (st_prev.lamTilde g) -
         localAugmentedObj e (r g) κ γ (samples g) (st_prev.tau g) M_g lam_g ≤
-      ⟪gM, st_prev.M_tilde g - M_g⟫ + glam * (st_prev.lam_tilde g - lam_g) := by
+      ⟪gM, st_prev.MTilde g - M_g⟫ + glam * (st_prev.lamTilde g - lam_g) := by
     have hineq := subgradAugmentedObj_ineq e (r g) κ hγ (samples g) (st_prev.tau g)
-      (st_prev.M_tilde g) M_g (st_prev.lam_tilde g) lam_g
-    have hM_neg : M_g - st_prev.M_tilde g = -(st_prev.M_tilde g - M_g) := by abel
-    have hM_inner : ⟪gM, M_g - st_prev.M_tilde g⟫ =
-        -⟪gM, st_prev.M_tilde g - M_g⟫ := by
+      (st_prev.MTilde g) M_g (st_prev.lamTilde g) lam_g
+    have hM_neg : M_g - st_prev.MTilde g = -(st_prev.MTilde g - M_g) := by abel
+    have hM_inner : ⟪gM, M_g - st_prev.MTilde g⟫ =
+        -⟪gM, st_prev.MTilde g - M_g⟫ := by
       rw [hM_neg, inner_neg_right]
-    change ⟪gM, M_g - st_prev.M_tilde g⟫ + glam * (lam_g - st_prev.lam_tilde g) ≤ _
+    change ⟪gM, M_g - st_prev.MTilde g⟫ + glam * (lam_g - st_prev.lamTilde g) ≤ _
       at hineq
     rw [hM_inner] at hineq
     linarith
-  have hM_step : st_curr.M_tilde g =
-      dpClientUpdateM e κ γ ρ (η g) (samples g) st_prev.M (st_prev.M_tilde g)
-        (st_prev.lam_tilde g) (st_prev.mu g) (st_prev.tau g) + ξ t g := rfl
-  have hlam_step : st_curr.lam_tilde g =
+  have hM_step : st_curr.MTilde g =
+      dpClientUpdateM e κ γ ρ (η g) (samples g) st_prev.M (st_prev.MTilde g)
+        (st_prev.lamTilde g) (st_prev.mu g) (st_prev.tau g) + ξ t g := rfl
+  have hlam_step : st_curr.lamTilde g =
       dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
-        (st_prev.M_tilde g) (st_prev.lam_tilde g) (st_prev.tau g) + ζ t g := rfl
-  have hmu_step : st_curr.mu g = st_prev.mu g + st_curr.M_tilde g - st_curr.M := rfl
+        (st_prev.MTilde g) (st_prev.lamTilde g) (st_prev.tau g) + ζ t g := rfl
+  have hmu_step : st_curr.mu g = st_prev.mu g + st_curr.MTilde g - st_curr.M := rfl
   have hcM : ρ + (η g)⁻¹ ≠ 0 := by positivity
-  have hstatM : (ρ + (η g)⁻¹) • (st_curr.M_tilde g - ξ t g) =
-      -gM + ρ • (st_prev.M - st_prev.mu g) + (η g)⁻¹ • st_prev.M_tilde g := by
-    have heq : st_curr.M_tilde g - ξ t g =
-        dpClientUpdateM e κ γ ρ (η g) (samples g) st_prev.M (st_prev.M_tilde g)
-          (st_prev.lam_tilde g) (st_prev.mu g) (st_prev.tau g) := by
+  have hstatM : (ρ + (η g)⁻¹) • (st_curr.MTilde g - ξ t g) =
+      -gM + ρ • (st_prev.M - st_prev.mu g) + (η g)⁻¹ • st_prev.MTilde g := by
+    have heq : st_curr.MTilde g - ξ t g =
+        dpClientUpdateM e κ γ ρ (η g) (samples g) st_prev.M (st_prev.MTilde g)
+          (st_prev.lamTilde g) (st_prev.mu g) (st_prev.tau g) := by
       rw [hM_step, add_sub_cancel_right]
     rw [heq, dpClientUpdateM_def]
     exact smul_inv_smul₀ hcM _
@@ -223,54 +223,54 @@ theorem single_iteration_client_bound {G K P : ℕ} [NeZero K]
   let cLam : ℝ := (ν g)⁻¹
   let dM : Matrix (Fin K) (Fin P) ℝ := gM - cM • ξ t g
   let dLam : ℝ := glam - cLam * ζ t g
-  have hdM_eq : dM + ρ • (st_curr.M_tilde g - st_prev.M + st_prev.mu g) =
-      (η g)⁻¹ • (st_prev.M_tilde g - st_curr.M_tilde g) := by
+  have hdM_eq : dM + ρ • (st_curr.MTilde g - st_prev.M + st_prev.mu g) =
+      (η g)⁻¹ • (st_prev.MTilde g - st_curr.MTilde g) := by
     ext i j
     have hij := congrArg (fun A : Matrix (Fin K) (Fin P) ℝ ↦ A i j) hstatM
     simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply,
       smul_eq_mul] at hij ⊢
     change (gM i j - (ρ + (η g)⁻¹) * ξ t g i j) +
-        ρ * (st_curr.M_tilde g i j - st_prev.M i j + st_prev.mu g i j) =
-      (η g)⁻¹ * (st_prev.M_tilde g i j - st_curr.M_tilde g i j)
+        ρ * (st_curr.MTilde g i j - st_prev.M i j + st_prev.mu g i j) =
+      (η g)⁻¹ * (st_prev.MTilde g i j - st_curr.MTilde g i j)
     linarith
-  have hdLam_eq : dLam = (ν g)⁻¹ * (st_prev.lam_tilde g - st_curr.lam_tilde g) := by
-    have hlam_upd : st_curr.lam_tilde g - ζ t g = st_prev.lam_tilde g - ν g * glam := by
+  have hdLam_eq : dLam = (ν g)⁻¹ * (st_prev.lamTilde g - st_curr.lamTilde g) := by
+    have hlam_upd : st_curr.lamTilde g - ζ t g = st_prev.lamTilde g - ν g * glam := by
       rw [hlam_step, add_sub_cancel_right, dpClientUpdateLam_def]
       rfl
     dsimp [dLam, cLam]
     field_simp [hνg.ne']
     linarith
   have hM_prox :
-      ⟪dM + ρ • (st_curr.M_tilde g - st_prev.M + st_prev.mu g),
-          st_curr.M_tilde g - M_g⟫ =
-        (2 * η g)⁻¹ * (‖M_g - st_prev.M_tilde g‖ ^ 2 - ‖M_g - st_curr.M_tilde g‖ ^ 2 -
-          ‖st_curr.M_tilde g - st_prev.M_tilde g‖ ^ 2) := by
+      ⟪dM + ρ • (st_curr.MTilde g - st_prev.M + st_prev.mu g),
+          st_curr.MTilde g - M_g⟫ =
+        (2 * η g)⁻¹ * (‖M_g - st_prev.MTilde g‖ ^ 2 - ‖M_g - st_curr.MTilde g‖ ^ 2 -
+          ‖st_curr.MTilde g - st_prev.MTilde g‖ ^ 2) := by
     rw [hdM_eq, Matrix.frobenius_inner_smul_left, conj_trivial,
-      inner_sub_eq_three_point (st_curr.M_tilde g) (st_prev.M_tilde g) M_g]
+      inner_sub_eq_three_point (st_curr.MTilde g) (st_prev.MTilde g) M_g]
     ring
   have hlam_prox :
-      dLam * (st_curr.lam_tilde g - lam_g) =
-        (2 * ν g)⁻¹ * ((lam_g - st_prev.lam_tilde g) ^ 2 - (lam_g - st_curr.lam_tilde g) ^ 2 -
-          (st_curr.lam_tilde g - st_prev.lam_tilde g) ^ 2) := by
+      dLam * (st_curr.lamTilde g - lam_g) =
+        (2 * ν g)⁻¹ * ((lam_g - st_prev.lamTilde g) ^ 2 - (lam_g - st_curr.lamTilde g) ^ 2 -
+          (st_curr.lamTilde g - st_prev.lamTilde g) ^ 2) := by
     rw [hdLam_eq]
     field_simp [hνg.ne']
     ring
   have hM_drift :
-      ρ * ⟪st_curr.M_tilde g - M_g, st_prev.M - st_curr.M⟫ ≤
+      ρ * ⟪st_curr.MTilde g - M_g, st_prev.M - st_curr.M⟫ ≤
         (ρ / 2) * (‖M_g - st_prev.M‖ ^ 2 - ‖M_g - st_curr.M‖ ^ 2) +
           (ρ / 2) * ‖st_curr.mu g - st_prev.mu g‖ ^ 2 := by
-    rw [inner_diff_diff_eq (st_curr.M_tilde g) M_g st_prev.M st_curr.M]
-    have hmu_diff : st_curr.mu g - st_prev.mu g = st_curr.M_tilde g - st_curr.M := by
+    rw [inner_diff_diff_eq (st_curr.MTilde g) M_g st_prev.M st_curr.M]
+    have hmu_diff : st_curr.mu g - st_prev.mu g = st_curr.MTilde g - st_curr.M := by
       rw [hmu_step]; abel
     rw [hmu_diff]
-    have hnonneg : 0 ≤ (ρ / 2) * ‖st_curr.M_tilde g - st_prev.M‖ ^ 2 :=
+    have hnonneg : 0 ≤ (ρ / 2) * ‖st_curr.MTilde g - st_prev.M‖ ^ 2 :=
       mul_nonneg (by positivity) (sq_nonneg _)
     linarith
   have hmu_drift :
-      ρ * ⟪mu_g - st_curr.mu g, st_curr.M_tilde g - st_curr.M⟫ =
+      ρ * ⟪mu_g - st_curr.mu g, st_curr.MTilde g - st_curr.M⟫ =
         (ρ / 2) * (‖mu_g - st_prev.mu g‖ ^ 2 - ‖mu_g - st_curr.mu g‖ ^ 2 -
           ‖st_curr.mu g - st_prev.mu g‖ ^ 2) := by
-    have hmu_diff : st_curr.M_tilde g - st_curr.M = st_curr.mu g - st_prev.mu g := by
+    have hmu_diff : st_curr.MTilde g - st_curr.M = st_curr.mu g - st_prev.mu g := by
       rw [hmu_step]; abel
     have h3pt := inner_sub_eq_three_point (st_curr.mu g) (st_prev.mu g) mu_g
     have hflip : ⟪mu_g - st_curr.mu g, st_curr.mu g - st_prev.mu g⟫ =
@@ -281,69 +281,69 @@ theorem single_iteration_client_bound {G K P : ℕ} [NeZero K]
     rw [hmu_diff, hflip, h3pt]
     ring
   have hM_young :
-      ⟪dM, st_prev.M_tilde g - st_curr.M_tilde g⟫ ≤
-        (η g / 2) * ‖dM‖ ^ 2 + (2 * η g)⁻¹ * ‖st_curr.M_tilde g - st_prev.M_tilde g‖ ^ 2 := by
-    rw [norm_sub_rev (st_curr.M_tilde g) (st_prev.M_tilde g)]
-    exact inner_le_young dM (st_prev.M_tilde g - st_curr.M_tilde g) hηg
+      ⟪dM, st_prev.MTilde g - st_curr.MTilde g⟫ ≤
+        (η g / 2) * ‖dM‖ ^ 2 + (2 * η g)⁻¹ * ‖st_curr.MTilde g - st_prev.MTilde g‖ ^ 2 := by
+    rw [norm_sub_rev (st_curr.MTilde g) (st_prev.MTilde g)]
+    exact inner_le_young dM (st_prev.MTilde g - st_curr.MTilde g) hηg
   have hlam_young :
-      dLam * (st_prev.lam_tilde g - st_curr.lam_tilde g) ≤
+      dLam * (st_prev.lamTilde g - st_curr.lamTilde g) ≤
         (ν g / 2) * |dLam| ^ 2 +
-          (2 * ν g)⁻¹ * (st_curr.lam_tilde g - st_prev.lam_tilde g) ^ 2 := by
-    have hsq : (st_prev.lam_tilde g - st_curr.lam_tilde g) ^ 2 =
-        (st_curr.lam_tilde g - st_prev.lam_tilde g) ^ 2 := by ring
+          (2 * ν g)⁻¹ * (st_curr.lamTilde g - st_prev.lamTilde g) ^ 2 := by
+    have hsq : (st_prev.lamTilde g - st_curr.lamTilde g) ^ 2 =
+        (st_curr.lamTilde g - st_prev.lamTilde g) ^ 2 := by ring
     rw [← hsq]
-    exact mul_le_young dLam (st_prev.lam_tilde g - st_curr.lam_tilde g) hνg
+    exact mul_le_young dLam (st_prev.lamTilde g - st_curr.lamTilde g) hνg
   have halg :
-      ⟪gM, st_prev.M_tilde g - M_g⟫ + glam * (st_prev.lam_tilde g - lam_g) +
-        ρ * ⟪st_curr.M_tilde g - M_g, st_curr.mu g⟫ =
-      ⟪dM, st_prev.M_tilde g - st_curr.M_tilde g⟫ +
-        dLam * (st_prev.lam_tilde g - st_curr.lam_tilde g) -
-        cM * ⟪ξ t g, M_g - st_prev.M_tilde g⟫ -
-        cLam * ζ t g * (lam_g - st_prev.lam_tilde g) +
-        ⟪dM + ρ • (st_curr.M_tilde g - st_prev.M + st_prev.mu g),
-          st_curr.M_tilde g - M_g⟫ +
-        dLam * (st_curr.lam_tilde g - lam_g) +
-        ρ * ⟪st_curr.M_tilde g - M_g, st_prev.M - st_curr.M⟫ := by
-    have hgM_part : ⟪gM, st_prev.M_tilde g - M_g⟫ =
-        ⟪dM, st_prev.M_tilde g - st_curr.M_tilde g⟫ +
-          ⟪dM, st_curr.M_tilde g - M_g⟫ -
-          cM * ⟪ξ t g, M_g - st_prev.M_tilde g⟫ := by
+      ⟪gM, st_prev.MTilde g - M_g⟫ + glam * (st_prev.lamTilde g - lam_g) +
+        ρ * ⟪st_curr.MTilde g - M_g, st_curr.mu g⟫ =
+      ⟪dM, st_prev.MTilde g - st_curr.MTilde g⟫ +
+        dLam * (st_prev.lamTilde g - st_curr.lamTilde g) -
+        cM * ⟪ξ t g, M_g - st_prev.MTilde g⟫ -
+        cLam * ζ t g * (lam_g - st_prev.lamTilde g) +
+        ⟪dM + ρ • (st_curr.MTilde g - st_prev.M + st_prev.mu g),
+          st_curr.MTilde g - M_g⟫ +
+        dLam * (st_curr.lamTilde g - lam_g) +
+        ρ * ⟪st_curr.MTilde g - M_g, st_prev.M - st_curr.M⟫ := by
+    have hgM_part : ⟪gM, st_prev.MTilde g - M_g⟫ =
+        ⟪dM, st_prev.MTilde g - st_curr.MTilde g⟫ +
+          ⟪dM, st_curr.MTilde g - M_g⟫ -
+          cM * ⟪ξ t g, M_g - st_prev.MTilde g⟫ := by
       have hgM_eq : gM = dM + cM • ξ t g := by dsimp [dM]; abel
-      have hsplit : st_prev.M_tilde g - M_g =
-          (st_prev.M_tilde g - st_curr.M_tilde g) + (st_curr.M_tilde g - M_g) := by abel
-      have hneg : st_prev.M_tilde g - M_g = -(M_g - st_prev.M_tilde g) := by abel
+      have hsplit : st_prev.MTilde g - M_g =
+          (st_prev.MTilde g - st_curr.MTilde g) + (st_curr.MTilde g - M_g) := by abel
+      have hneg : st_prev.MTilde g - M_g = -(M_g - st_prev.MTilde g) := by abel
       rw [hgM_eq, inner_add_left, Matrix.frobenius_inner_smul_left, conj_trivial]
       nth_rw 1 [hsplit]
       rw [inner_add_right, hneg, inner_neg_right]
       ring
-    have hglam_part : glam * (st_prev.lam_tilde g - lam_g) =
-        dLam * (st_prev.lam_tilde g - st_curr.lam_tilde g) +
-          dLam * (st_curr.lam_tilde g - lam_g) -
-          cLam * ζ t g * (lam_g - st_prev.lam_tilde g) := by
+    have hglam_part : glam * (st_prev.lamTilde g - lam_g) =
+        dLam * (st_prev.lamTilde g - st_curr.lamTilde g) +
+          dLam * (st_curr.lamTilde g - lam_g) -
+          cLam * ζ t g * (lam_g - st_prev.lamTilde g) := by
       have hglam_eq : glam = dLam + cLam * ζ t g := by dsimp [dLam]; ring
       rw [hglam_eq]
       ring
-    have hmu_part : ρ * ⟪st_curr.M_tilde g - M_g, st_curr.mu g⟫ =
-        ρ * ⟪st_curr.M_tilde g - M_g,
-          st_curr.M_tilde g - st_prev.M + st_prev.mu g⟫ +
-          ρ * ⟪st_curr.M_tilde g - M_g, st_prev.M - st_curr.M⟫ := by
+    have hmu_part : ρ * ⟪st_curr.MTilde g - M_g, st_curr.mu g⟫ =
+        ρ * ⟪st_curr.MTilde g - M_g,
+          st_curr.MTilde g - st_prev.M + st_prev.mu g⟫ +
+          ρ * ⟪st_curr.MTilde g - M_g, st_prev.M - st_curr.M⟫ := by
       have hmu_eq : st_curr.mu g =
-          (st_curr.M_tilde g - st_prev.M + st_prev.mu g) + (st_prev.M - st_curr.M) := by
+          (st_curr.MTilde g - st_prev.M + st_prev.mu g) + (st_prev.M - st_curr.M) := by
         rw [hmu_step]; abel
       rw [hmu_eq, inner_add_right, mul_add]
-    have hcomb : ⟪dM + ρ • (st_curr.M_tilde g - st_prev.M + st_prev.mu g),
-        st_curr.M_tilde g - M_g⟫ =
-        ⟪dM, st_curr.M_tilde g - M_g⟫ +
-          ρ * ⟪st_curr.M_tilde g - M_g,
-            st_curr.M_tilde g - st_prev.M + st_prev.mu g⟫ := by
+    have hcomb : ⟪dM + ρ • (st_curr.MTilde g - st_prev.M + st_prev.mu g),
+        st_curr.MTilde g - M_g⟫ =
+        ⟪dM, st_curr.MTilde g - M_g⟫ +
+          ρ * ⟪st_curr.MTilde g - M_g,
+            st_curr.MTilde g - st_prev.M + st_prev.mu g⟫ := by
       rw [inner_add_left, Matrix.frobenius_inner_smul_left, conj_trivial,
-        real_inner_comm (st_curr.M_tilde g - st_prev.M + st_prev.mu g) (st_curr.M_tilde g - M_g)]
+        real_inner_comm (st_curr.MTilde g - st_prev.M + st_prev.mu g) (st_curr.MTilde g - M_g)]
     rw [hgM_part, hglam_part, hmu_part, hcomb]
     ring
   dsimp [cM, cLam, dM, dLam] at halg hM_prox hlam_prox hM_young hlam_young
   linarith
 
-/-- **Lemma 3 (`\label{lem:single_iter}`, Single-iteration bound)**:
+/-- **Lemma 3 (Single-iteration bound)**:
 for convex local objectives (`0 < γ`), consensus penalty `0 < ρ`, positive proximal step sizes
 `η_g, ν_g > 0`, and nonnegative client weights `α_g ≥ 0`, the iterates generated by Algorithm 2
 (`dpFedDROTrace`) satisfy the weighted single-iteration descent bound for any comparison points
@@ -361,20 +361,20 @@ theorem single_iteration_bound {G K P : ℕ} [NeZero K]
     let st_curr := dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ (t + 1)
     ∑ g : Fin G, α g * (
       localAugmentedObj e (r g) κ γ (samples g) (st_prev.tau g)
-          (st_prev.M_tilde g) (st_prev.lam_tilde g) -
+          (st_prev.MTilde g) (st_prev.lamTilde g) -
         localAugmentedObj e (r g) κ γ (samples g) (st_prev.tau g) (M_g g) (lam_g g) +
-        ρ * ⟪st_curr.M_tilde g - M_g g, st_curr.mu g⟫ +
-        ρ * ⟪mu_g g - st_curr.mu g, st_curr.M_tilde g - st_curr.M⟫) ≤
+        ρ * ⟪st_curr.MTilde g - M_g g, st_curr.mu g⟫ +
+        ρ * ⟪mu_g g - st_curr.mu g, st_curr.MTilde g - st_curr.M⟫) ≤
     ∑ g : Fin G, α g * (
       (η g / 2) * ‖subgradAugmentedObjM e κ γ (samples g) (st_prev.tau g)
-          (st_prev.M_tilde g) (st_prev.lam_tilde g) - (ρ + (η g)⁻¹) • ξ t g‖ ^ 2 +
+          (st_prev.MTilde g) (st_prev.lamTilde g) - (ρ + (η g)⁻¹) • ξ t g‖ ^ 2 +
         (ν g / 2) * |subgradAugmentedObjLam e (r g) κ γ (samples g) (st_prev.tau g)
-          (st_prev.M_tilde g) (st_prev.lam_tilde g) - (ν g)⁻¹ * ζ t g| ^ 2 -
-        (ρ + (η g)⁻¹) * ⟪ξ t g, M_g g - st_prev.M_tilde g⟫ -
-        (ν g)⁻¹ * ζ t g * (lam_g g - st_prev.lam_tilde g) +
-        (2 * η g)⁻¹ * (‖M_g g - st_prev.M_tilde g‖ ^ 2 - ‖M_g g - st_curr.M_tilde g‖ ^ 2) +
-        (2 * ν g)⁻¹ * ((lam_g g - st_prev.lam_tilde g) ^ 2 -
-          (lam_g g - st_curr.lam_tilde g) ^ 2) +
+          (st_prev.MTilde g) (st_prev.lamTilde g) - (ν g)⁻¹ * ζ t g| ^ 2 -
+        (ρ + (η g)⁻¹) * ⟪ξ t g, M_g g - st_prev.MTilde g⟫ -
+        (ν g)⁻¹ * ζ t g * (lam_g g - st_prev.lamTilde g) +
+        (2 * η g)⁻¹ * (‖M_g g - st_prev.MTilde g‖ ^ 2 - ‖M_g g - st_curr.MTilde g‖ ^ 2) +
+        (2 * ν g)⁻¹ * ((lam_g g - st_prev.lamTilde g) ^ 2 -
+          (lam_g g - st_curr.lamTilde g) ^ 2) +
         (ρ / 2) * (‖M_g g - st_prev.M‖ ^ 2 - ‖M_g g - st_curr.M‖ ^ 2) +
         (ρ / 2) * (‖mu_g g - st_prev.mu g‖ ^ 2 - ‖mu_g g - st_curr.mu g‖ ^ 2)) :=
   Finset.sum_le_sum fun g _ ↦ mul_le_mul_of_nonneg_left
@@ -383,6 +383,7 @@ theorem single_iteration_bound {G K P : ℕ} [NeZero K]
     (hα g)
 
 /-- Time-averaged local client model `(1 / T) ∑_{t=1}^T M̃_g^t` over `T` rounds. -/
+@[expose]
 noncomputable def ergodicAverageClientM {G K P : ℕ} [NeZero K]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (r : Fin G → ℝ) (κ γ ρ : ℝ) (η ν α : Fin G → ℝ) (N : Fin G → ℕ)
@@ -390,9 +391,10 @@ noncomputable def ergodicAverageClientM {G K P : ℕ} [NeZero K]
     (ξ : ℕ → Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : ℕ → Fin G → ℝ) (T : ℕ) (g : Fin G) :
     Matrix (Fin K) (Fin P) ℝ :=
   (T : ℝ)⁻¹ • ∑ t : Fin T,
-    (dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ (t.1 + 1)).M_tilde g
+    (dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ (t.1 + 1)).MTilde g
 
 /-- Time-averaged global consensus model `(1 / T) ∑_{t=1}^T M^t` over `T` rounds. -/
+@[expose]
 noncomputable def ergodicAverageGlobalM {G K P : ℕ} [NeZero K]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (r : Fin G → ℝ) (κ γ ρ : ℝ) (η ν α : Fin G → ℝ) (N : Fin G → ℕ)
@@ -405,6 +407,7 @@ noncomputable def ergodicAverageGlobalM {G K P : ℕ} [NeZero K]
 /-- Combined ergodic convergence metric evaluated on a realized noise trajectory `(ξ, ζ)`:
 `(1 / T) ∑_{t=1}^T ∑_{g=1}^G α_g (h_g^t(z̃_g^{t-1}) - h_g^t(z_g^*)) +
  β ∑_{g=1}^G α_g ‖M̃_g^{-T} - M^{-T}‖_F`. -/
+@[expose]
 noncomputable def ergodicConvergenceMetric {G K P : ℕ} [NeZero K]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (r : Fin G → ℝ) (κ γ ρ : ℝ) (η ν α : Fin G → ℝ) (N : Fin G → ℕ)
@@ -414,8 +417,8 @@ noncomputable def ergodicConvergenceMetric {G K P : ℕ} [NeZero K]
   (T : ℝ)⁻¹ * ∑ t : Fin T, ∑ g : Fin G, α g *
     (localAugmentedObj e (r g) κ γ (samples g)
         ((dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t.1).tau g)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t.1).M_tilde g)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t.1).lam_tilde g) -
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t.1).MTilde g)
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t.1).lamTilde g) -
       localAugmentedObj e (r g) κ γ (samples g)
         ((dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t.1).tau g)
         M_star (lam_star g)) +
@@ -461,14 +464,14 @@ theorem ergodic_pathwise_bound {G K P : ℕ} [NeZero K]
     ergodicConvergenceMetric e r κ γ ρ η ν α N samples ξ ζ T β M_star lam_star ≤
       (T : ℝ)⁻¹ * ∑ t : Fin T, ∑ g : Fin G, α g * ((η g / 2) *
         ‖subgradAugmentedObjM e κ γ (samples g) ((st t.1).tau g)
-          ((st t.1).M_tilde g) ((st t.1).lam_tilde g) - (ρ + (η g)⁻¹) • ξ t.1 g‖ ^ 2) +
+          ((st t.1).MTilde g) ((st t.1).lamTilde g) - (ρ + (η g)⁻¹) • ξ t.1 g‖ ^ 2) +
       (T : ℝ)⁻¹ * ∑ t : Fin T, ∑ g : Fin G, α g * ((ν g / 2) *
         |subgradAugmentedObjLam e (r g) κ γ (samples g) ((st t.1).tau g)
-          ((st t.1).M_tilde g) ((st t.1).lam_tilde g) - (ν g)⁻¹ * ζ t.1 g| ^ 2) -
+          ((st t.1).MTilde g) ((st t.1).lamTilde g) - (ν g)⁻¹ * ζ t.1 g| ^ 2) -
       (T : ℝ)⁻¹ * ∑ t : Fin T, ∑ g : Fin G, α g *
-        ((ρ + (η g)⁻¹) * ⟪ξ t.1 g, M_star - (st t.1).M_tilde g⟫) -
+        ((ρ + (η g)⁻¹) * ⟪ξ t.1 g, M_star - (st t.1).MTilde g⟫) -
       (T : ℝ)⁻¹ * ∑ t : Fin T, ∑ g : Fin G, α g *
-        ((ν g)⁻¹ * ζ t.1 g * (lam_star g - (st t.1).lam_tilde g)) +
+        ((ν g)⁻¹ * ζ t.1 g * (lam_star g - (st t.1).lamTilde g)) +
       (‖M_star‖ ^ 2 / (T : ℝ)) * ∑ g : Fin G, α g * (2 * η g)⁻¹ +
       (2 * (T : ℝ))⁻¹ * ∑ g : Fin G, α g * ((lam_star g) ^ 2 / ν g) +
       (ρ / (2 * (T : ℝ))) * ‖M_star‖ ^ 2 +
@@ -508,23 +511,23 @@ theorem ergodic_pathwise_bound {G K P : ℕ} [NeZero K]
       rw [h1, h0, inner_zero_right]
   have hcons_round : ∀ t : Fin T,
       ∑ g : Fin G, α g *
-        (ρ * ⟪(st (t.1 + 1)).M_tilde g - M_star, (st (t.1 + 1)).mu g⟫ +
+        (ρ * ⟪(st (t.1 + 1)).MTilde g - M_star, (st (t.1 + 1)).mu g⟫ +
           ρ * ⟪mu_hat g - (st (t.1 + 1)).mu g,
-            (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫) =
+            (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫) =
       ∑ g : Fin G, α g *
-        (ρ * ⟪mu_hat g, (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫) := fun t ↦ by
+        (ρ * ⟪mu_hat g, (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫) := fun t ↦ by
     have hsplit : ∀ g : Fin G,
-        ρ * ⟪(st (t.1 + 1)).M_tilde g - M_star, (st (t.1 + 1)).mu g⟫ +
+        ρ * ⟪(st (t.1 + 1)).MTilde g - M_star, (st (t.1 + 1)).mu g⟫ +
           ρ * ⟪mu_hat g - (st (t.1 + 1)).mu g,
-            (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫ =
-        ρ * ⟪mu_hat g, (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫ +
+            (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫ =
+        ρ * ⟪mu_hat g, (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫ +
           ρ * ⟪(st (t.1 + 1)).M - M_star, (st (t.1 + 1)).mu g⟫ := fun g ↦ by
-      rw [inner_sub_left ((st (t.1 + 1)).M_tilde g) M_star ((st (t.1 + 1)).mu g),
+      rw [inner_sub_left ((st (t.1 + 1)).MTilde g) M_star ((st (t.1 + 1)).mu g),
         inner_sub_left (mu_hat g) ((st (t.1 + 1)).mu g)
-          ((st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M),
-        inner_sub_right ((st (t.1 + 1)).mu g) ((st (t.1 + 1)).M_tilde g) ((st (t.1 + 1)).M),
+          ((st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M),
+        inner_sub_right ((st (t.1 + 1)).mu g) ((st (t.1 + 1)).MTilde g) ((st (t.1 + 1)).M),
         inner_sub_left ((st (t.1 + 1)).M) M_star ((st (t.1 + 1)).mu g),
-        real_inner_comm ((st (t.1 + 1)).mu g) ((st (t.1 + 1)).M_tilde g),
+        real_inner_comm ((st (t.1 + 1)).mu g) ((st (t.1 + 1)).MTilde g),
         real_inner_comm ((st (t.1 + 1)).mu g) ((st (t.1 + 1)).M)]
       ring
     simp_rw [hsplit, mul_add, Finset.sum_add_distrib]
@@ -538,17 +541,17 @@ theorem ergodic_pathwise_bound {G K P : ℕ} [NeZero K]
     linarith
   have hcons_avg :
       (T : ℝ)⁻¹ * ∑ t : Fin T, ∑ g : Fin G, α g *
-        (ρ * ⟪mu_hat g, (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫) =
+        (ρ * ⟪mu_hat g, (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫) =
       β * ∑ g : Fin G, α g * ‖d_T g‖ := by
     rw [Finset.sum_comm, Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun g _ ↦ ?_
     have hinner_avg :
         (T : ℝ)⁻¹ * ∑ t : Fin T,
-          α g * (ρ * ⟪mu_hat g, (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫) =
+          α g * (ρ * ⟪mu_hat g, (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫) =
         α g * (ρ * ⟪mu_hat g, d_T g⟫) := by
       have hd_eq : d_T g = (T : ℝ)⁻¹ •
-          ∑ t : Fin T, ((st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M) := by
-        change (T : ℝ)⁻¹ • ∑ t : Fin T, (st (t.1 + 1)).M_tilde g -
+          ∑ t : Fin T, ((st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M) := by
+        change (T : ℝ)⁻¹ • ∑ t : Fin T, (st (t.1 + 1)).MTilde g -
             (T : ℝ)⁻¹ • ∑ t : Fin T, (st (t.1 + 1)).M = _
         rw [← smul_sub, ← Finset.sum_sub_distrib]
       rw [hd_eq, real_inner_comm _ (mu_hat g), Matrix.frobenius_inner_smul_left, conj_trivial,
@@ -560,22 +563,22 @@ theorem ergodic_pathwise_bound {G K P : ℕ} [NeZero K]
   have hstep_sum :
       ∑ t : Fin T, ∑ g : Fin G, α g * (
         localAugmentedObj e (r g) κ γ (samples g) ((st t.1).tau g)
-            ((st t.1).M_tilde g) ((st t.1).lam_tilde g) -
+            ((st t.1).MTilde g) ((st t.1).lamTilde g) -
           localAugmentedObj e (r g) κ γ (samples g) ((st t.1).tau g) M_star (lam_star g) +
-          ρ * ⟪(st (t.1 + 1)).M_tilde g - M_star, (st (t.1 + 1)).mu g⟫ +
+          ρ * ⟪(st (t.1 + 1)).MTilde g - M_star, (st (t.1 + 1)).mu g⟫ +
           ρ * ⟪mu_hat g - (st (t.1 + 1)).mu g,
-            (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫) ≤
+            (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫) ≤
       ∑ t : Fin T, ∑ g : Fin G, α g * (
         (η g / 2) * ‖subgradAugmentedObjM e κ γ (samples g) ((st t.1).tau g)
-            ((st t.1).M_tilde g) ((st t.1).lam_tilde g) - (ρ + (η g)⁻¹) • ξ t.1 g‖ ^ 2 +
+            ((st t.1).MTilde g) ((st t.1).lamTilde g) - (ρ + (η g)⁻¹) • ξ t.1 g‖ ^ 2 +
           (ν g / 2) * |subgradAugmentedObjLam e (r g) κ γ (samples g) ((st t.1).tau g)
-            ((st t.1).M_tilde g) ((st t.1).lam_tilde g) - (ν g)⁻¹ * ζ t.1 g| ^ 2 -
-          (ρ + (η g)⁻¹) * ⟪ξ t.1 g, M_star - (st t.1).M_tilde g⟫ -
-          (ν g)⁻¹ * ζ t.1 g * (lam_star g - (st t.1).lam_tilde g) +
-          (2 * η g)⁻¹ * (‖M_star - (st t.1).M_tilde g‖ ^ 2 -
-            ‖M_star - (st (t.1 + 1)).M_tilde g‖ ^ 2) +
-          (2 * ν g)⁻¹ * ((lam_star g - (st t.1).lam_tilde g) ^ 2 -
-            (lam_star g - (st (t.1 + 1)).lam_tilde g) ^ 2) +
+            ((st t.1).MTilde g) ((st t.1).lamTilde g) - (ν g)⁻¹ * ζ t.1 g| ^ 2 -
+          (ρ + (η g)⁻¹) * ⟪ξ t.1 g, M_star - (st t.1).MTilde g⟫ -
+          (ν g)⁻¹ * ζ t.1 g * (lam_star g - (st t.1).lamTilde g) +
+          (2 * η g)⁻¹ * (‖M_star - (st t.1).MTilde g‖ ^ 2 -
+            ‖M_star - (st (t.1 + 1)).MTilde g‖ ^ 2) +
+          (2 * ν g)⁻¹ * ((lam_star g - (st t.1).lamTilde g) ^ 2 -
+            (lam_star g - (st (t.1 + 1)).lamTilde g) ^ 2) +
           (ρ / 2) * (‖M_star - (st t.1).M‖ ^ 2 - ‖M_star - (st (t.1 + 1)).M‖ ^ 2) +
           (ρ / 2) * (‖mu_hat g - (st t.1).mu g‖ ^ 2 - ‖mu_hat g - (st (t.1 + 1)).mu g‖ ^ 2)) :=
     Finset.sum_le_sum fun t _ ↦
@@ -584,51 +587,51 @@ theorem ergodic_pathwise_bound {G K P : ℕ} [NeZero K]
   have hlhs_eq :
       (T : ℝ)⁻¹ * ∑ t : Fin T, ∑ g : Fin G, α g * (
         localAugmentedObj e (r g) κ γ (samples g) ((st t.1).tau g)
-            ((st t.1).M_tilde g) ((st t.1).lam_tilde g) -
+            ((st t.1).MTilde g) ((st t.1).lamTilde g) -
           localAugmentedObj e (r g) κ γ (samples g) ((st t.1).tau g) M_star (lam_star g) +
-          ρ * ⟪(st (t.1 + 1)).M_tilde g - M_star, (st (t.1 + 1)).mu g⟫ +
+          ρ * ⟪(st (t.1 + 1)).MTilde g - M_star, (st (t.1 + 1)).mu g⟫ +
           ρ * ⟪mu_hat g - (st (t.1 + 1)).mu g,
-            (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫) =
+            (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫) =
       ergodicConvergenceMetric e r κ γ ρ η ν α N samples ξ ζ T β M_star lam_star := by
     have hsplit_round : ∀ t : Fin T,
         ∑ g : Fin G, α g * (
           localAugmentedObj e (r g) κ γ (samples g) ((st t.1).tau g)
-              ((st t.1).M_tilde g) ((st t.1).lam_tilde g) -
+              ((st t.1).MTilde g) ((st t.1).lamTilde g) -
             localAugmentedObj e (r g) κ γ (samples g) ((st t.1).tau g) M_star (lam_star g) +
-            ρ * ⟪(st (t.1 + 1)).M_tilde g - M_star, (st (t.1 + 1)).mu g⟫ +
+            ρ * ⟪(st (t.1 + 1)).MTilde g - M_star, (st (t.1 + 1)).mu g⟫ +
             ρ * ⟪mu_hat g - (st (t.1 + 1)).mu g,
-              (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫) =
+              (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫) =
         (∑ g : Fin G, α g * (
           localAugmentedObj e (r g) κ γ (samples g) ((st t.1).tau g)
-              ((st t.1).M_tilde g) ((st t.1).lam_tilde g) -
+              ((st t.1).MTilde g) ((st t.1).lamTilde g) -
             localAugmentedObj e (r g) κ γ (samples g) ((st t.1).tau g) M_star (lam_star g))) +
         (∑ g : Fin G, α g *
-          (ρ * ⟪mu_hat g, (st (t.1 + 1)).M_tilde g - (st (t.1 + 1)).M⟫)) := fun t ↦ by
+          (ρ * ⟪mu_hat g, (st (t.1 + 1)).MTilde g - (st (t.1 + 1)).M⟫)) := fun t ↦ by
       rw [← hcons_round t, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun g _ ↦ by ring
     simp_rw [hsplit_round, Finset.sum_add_distrib, mul_add, hcons_avg]
     rfl
   have htel1 :
       (T : ℝ)⁻¹ * ∑ t : Fin T, ∑ g : Fin G, α g *
-        ((2 * η g)⁻¹ * (‖M_star - (st t.1).M_tilde g‖ ^ 2 -
-          ‖M_star - (st (t.1 + 1)).M_tilde g‖ ^ 2)) ≤
+        ((2 * η g)⁻¹ * (‖M_star - (st t.1).MTilde g‖ ^ 2 -
+          ‖M_star - (st (t.1 + 1)).MTilde g‖ ^ 2)) ≤
       (‖M_star‖ ^ 2 / (T : ℝ)) * ∑ g : Fin G, α g * (2 * η g)⁻¹ := by
     rw [Finset.sum_comm, Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_le_sum fun g _ ↦ ?_
     have hfactor :
         (T : ℝ)⁻¹ * ∑ t : Fin T, α g *
-          ((2 * η g)⁻¹ * (‖M_star - (st t.1).M_tilde g‖ ^ 2 -
-            ‖M_star - (st (t.1 + 1)).M_tilde g‖ ^ 2)) =
+          ((2 * η g)⁻¹ * (‖M_star - (st t.1).MTilde g‖ ^ 2 -
+            ‖M_star - (st (t.1 + 1)).MTilde g‖ ^ 2)) =
         (T : ℝ)⁻¹ * (α g * (2 * η g)⁻¹) *
-          ∑ t : Fin T, (‖M_star - (st t.1).M_tilde g‖ ^ 2 -
-            ‖M_star - (st (t.1 + 1)).M_tilde g‖ ^ 2) := by
+          ∑ t : Fin T, (‖M_star - (st t.1).MTilde g‖ ^ 2 -
+            ‖M_star - (st (t.1 + 1)).MTilde g‖ ^ 2) := by
       rw [Finset.mul_sum, Finset.mul_sum]
       exact Finset.sum_congr rfl fun t _ ↦ by ring
     rw [hfactor]
     have htel := sum_fin_telescope_nonneg T
-      (fun k ↦ ‖M_star - (st k).M_tilde g‖ ^ 2) (sq_nonneg _)
-    have h0 : ‖M_star - (st 0).M_tilde g‖ ^ 2 = ‖M_star‖ ^ 2 := by
-      have hm0 : (st 0).M_tilde g = 0 := by simp [st]
+      (fun k ↦ ‖M_star - (st k).MTilde g‖ ^ 2) (sq_nonneg _)
+    have h0 : ‖M_star - (st 0).MTilde g‖ ^ 2 = ‖M_star‖ ^ 2 := by
+      have hm0 : (st 0).MTilde g = 0 := by simp [st]
       rw [hm0, sub_zero]
     rw [h0] at htel
     have hcoef : 0 ≤ (T : ℝ)⁻¹ * (α g * (2 * η g)⁻¹) :=
@@ -640,25 +643,25 @@ theorem ergodic_pathwise_bound {G K P : ℕ} [NeZero K]
       _ = (‖M_star‖ ^ 2 / (T : ℝ)) * (α g * (2 * η g)⁻¹) := by ring
   have htel2 :
       (T : ℝ)⁻¹ * ∑ t : Fin T, ∑ g : Fin G, α g *
-        ((2 * ν g)⁻¹ * ((lam_star g - (st t.1).lam_tilde g) ^ 2 -
-          (lam_star g - (st (t.1 + 1)).lam_tilde g) ^ 2)) ≤
+        ((2 * ν g)⁻¹ * ((lam_star g - (st t.1).lamTilde g) ^ 2 -
+          (lam_star g - (st (t.1 + 1)).lamTilde g) ^ 2)) ≤
       (2 * (T : ℝ))⁻¹ * ∑ g : Fin G, α g * ((lam_star g) ^ 2 / ν g) := by
     rw [Finset.sum_comm, Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_le_sum fun g _ ↦ ?_
     have hfactor :
         (T : ℝ)⁻¹ * ∑ t : Fin T, α g *
-          ((2 * ν g)⁻¹ * ((lam_star g - (st t.1).lam_tilde g) ^ 2 -
-            (lam_star g - (st (t.1 + 1)).lam_tilde g) ^ 2)) =
+          ((2 * ν g)⁻¹ * ((lam_star g - (st t.1).lamTilde g) ^ 2 -
+            (lam_star g - (st (t.1 + 1)).lamTilde g) ^ 2)) =
         (T : ℝ)⁻¹ * (α g * (2 * ν g)⁻¹) *
-          ∑ t : Fin T, ((lam_star g - (st t.1).lam_tilde g) ^ 2 -
-            (lam_star g - (st (t.1 + 1)).lam_tilde g) ^ 2) := by
+          ∑ t : Fin T, ((lam_star g - (st t.1).lamTilde g) ^ 2 -
+            (lam_star g - (st (t.1 + 1)).lamTilde g) ^ 2) := by
       rw [Finset.mul_sum, Finset.mul_sum]
       exact Finset.sum_congr rfl fun t _ ↦ by ring
     rw [hfactor]
     have htel := sum_fin_telescope_nonneg T
-      (fun k ↦ (lam_star g - (st k).lam_tilde g) ^ 2) (sq_nonneg _)
-    have h0 : (lam_star g - (st 0).lam_tilde g) ^ 2 = (lam_star g) ^ 2 := by
-      have hl0 : (st 0).lam_tilde g = 0 := by simp [st]
+      (fun k ↦ (lam_star g - (st k).lamTilde g) ^ 2) (sq_nonneg _)
+    have h0 : (lam_star g - (st 0).lamTilde g) ^ 2 = (lam_star g) ^ 2 := by
+      have hl0 : (st 0).lamTilde g = 0 := by simp [st]
       rw [hl0, sub_zero]
     rw [h0] at htel
     have hcoef : 0 ≤ (T : ℝ)⁻¹ * (α g * (2 * ν g)⁻¹) :=
@@ -742,27 +745,27 @@ theorem ergodic_pathwise_bound {G K P : ℕ} [NeZero K]
   have hrhs_decomp : ∀ t : Fin T, ∀ g : Fin G,
       α g * (
         (η g / 2) * ‖subgradAugmentedObjM e κ γ (samples g) ((st t.1).tau g)
-            ((st t.1).M_tilde g) ((st t.1).lam_tilde g) - (ρ + (η g)⁻¹) • ξ t.1 g‖ ^ 2 +
+            ((st t.1).MTilde g) ((st t.1).lamTilde g) - (ρ + (η g)⁻¹) • ξ t.1 g‖ ^ 2 +
           (ν g / 2) * |subgradAugmentedObjLam e (r g) κ γ (samples g) ((st t.1).tau g)
-            ((st t.1).M_tilde g) ((st t.1).lam_tilde g) - (ν g)⁻¹ * ζ t.1 g| ^ 2 -
-          (ρ + (η g)⁻¹) * ⟪ξ t.1 g, M_star - (st t.1).M_tilde g⟫ -
-          (ν g)⁻¹ * ζ t.1 g * (lam_star g - (st t.1).lam_tilde g) +
-          (2 * η g)⁻¹ * (‖M_star - (st t.1).M_tilde g‖ ^ 2 -
-            ‖M_star - (st (t.1 + 1)).M_tilde g‖ ^ 2) +
-          (2 * ν g)⁻¹ * ((lam_star g - (st t.1).lam_tilde g) ^ 2 -
-            (lam_star g - (st (t.1 + 1)).lam_tilde g) ^ 2) +
+            ((st t.1).MTilde g) ((st t.1).lamTilde g) - (ν g)⁻¹ * ζ t.1 g| ^ 2 -
+          (ρ + (η g)⁻¹) * ⟪ξ t.1 g, M_star - (st t.1).MTilde g⟫ -
+          (ν g)⁻¹ * ζ t.1 g * (lam_star g - (st t.1).lamTilde g) +
+          (2 * η g)⁻¹ * (‖M_star - (st t.1).MTilde g‖ ^ 2 -
+            ‖M_star - (st (t.1 + 1)).MTilde g‖ ^ 2) +
+          (2 * ν g)⁻¹ * ((lam_star g - (st t.1).lamTilde g) ^ 2 -
+            (lam_star g - (st (t.1 + 1)).lamTilde g) ^ 2) +
           (ρ / 2) * (‖M_star - (st t.1).M‖ ^ 2 - ‖M_star - (st (t.1 + 1)).M‖ ^ 2) +
           (ρ / 2) * (‖mu_hat g - (st t.1).mu g‖ ^ 2 - ‖mu_hat g - (st (t.1 + 1)).mu g‖ ^ 2)) =
       α g * ((η g / 2) * ‖subgradAugmentedObjM e κ γ (samples g) ((st t.1).tau g)
-          ((st t.1).M_tilde g) ((st t.1).lam_tilde g) - (ρ + (η g)⁻¹) • ξ t.1 g‖ ^ 2) +
+          ((st t.1).MTilde g) ((st t.1).lamTilde g) - (ρ + (η g)⁻¹) • ξ t.1 g‖ ^ 2) +
         α g * ((ν g / 2) * |subgradAugmentedObjLam e (r g) κ γ (samples g) ((st t.1).tau g)
-          ((st t.1).M_tilde g) ((st t.1).lam_tilde g) - (ν g)⁻¹ * ζ t.1 g| ^ 2) -
-        α g * ((ρ + (η g)⁻¹) * ⟪ξ t.1 g, M_star - (st t.1).M_tilde g⟫) -
-        α g * ((ν g)⁻¹ * ζ t.1 g * (lam_star g - (st t.1).lam_tilde g)) +
-        α g * ((2 * η g)⁻¹ * (‖M_star - (st t.1).M_tilde g‖ ^ 2 -
-            ‖M_star - (st (t.1 + 1)).M_tilde g‖ ^ 2)) +
-        α g * ((2 * ν g)⁻¹ * ((lam_star g - (st t.1).lam_tilde g) ^ 2 -
-            (lam_star g - (st (t.1 + 1)).lam_tilde g) ^ 2)) +
+          ((st t.1).MTilde g) ((st t.1).lamTilde g) - (ν g)⁻¹ * ζ t.1 g| ^ 2) -
+        α g * ((ρ + (η g)⁻¹) * ⟪ξ t.1 g, M_star - (st t.1).MTilde g⟫) -
+        α g * ((ν g)⁻¹ * ζ t.1 g * (lam_star g - (st t.1).lamTilde g)) +
+        α g * ((2 * η g)⁻¹ * (‖M_star - (st t.1).MTilde g‖ ^ 2 -
+            ‖M_star - (st (t.1 + 1)).MTilde g‖ ^ 2)) +
+        α g * ((2 * ν g)⁻¹ * ((lam_star g - (st t.1).lamTilde g) ^ 2 -
+            (lam_star g - (st (t.1 + 1)).lamTilde g) ^ 2)) +
         α g * ((ρ / 2) * (‖M_star - (st t.1).M‖ ^ 2 - ‖M_star - (st (t.1 + 1)).M‖ ^ 2)) +
         α g * ((ρ / 2) * (‖mu_hat g - (st t.1).mu g‖ ^ 2 -
             ‖mu_hat g - (st (t.1 + 1)).mu g‖ ^ 2)) := fun t g ↦ by ring

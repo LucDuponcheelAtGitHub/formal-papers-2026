@@ -1,6 +1,8 @@
 # Notes on Efficient Dominating Sets and Efficient Open Dominating Sets in Circulant Graphs
 
-Lean 4 formalization of `arXiv:2610.37167v3` (`V3-Efficient-dominating-sets-cayley-graph.tex`)
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2610.37167v2` (`V3-Efficient-dominating-sets-cayley-graph.tex`)
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms
 and zero `sorry`s.
 
@@ -8,30 +10,30 @@ and zero `sorry`s.
 
 The notes below record formalization choices and version-history observations for Yun-Ping Deng and Xuanlong Ma,
 *Notes on efficient dominating sets and efficient open dominating sets in circulant graphs*
-(`arXiv:2610.37167v3`, `V3-Efficient-dominating-sets-cayley-graph.tex`).
+(`arXiv:2610.37167v2`, `V3-Efficient-dominating-sets-cayley-graph.tex`).
 
 ### 1. Coprimality Hypothesis in Section 4, Theorem 4.5 (label `dl-3.11`)(i)
 
-- **Source location**: Section 4 (*Efficient open dominating sets*), Theorem 4.5 (label `dl-3.11`) of `V3-Efficient-dominating-sets-cayley-graph.tex` (`arXiv:2610.37167v3`).
-- **Context (`v2` vs `v3`)**: In `arXiv:2610.37167v3`, Theorem 4.5 (label `dl-3.11`) states:
+- **Source location**: Section 4 (*Efficient open dominating sets*), Theorem 4.5 (label `dl-3.11`) of `V3-Efficient-dominating-sets-cayley-graph.tex` (`arXiv:2610.37167v2`).
+- **Context (`v2` vs `v3`)**: In `arXiv:2610.37167v2`, Theorem 4.5 (label `dl-3.11`) states:
   > Let $S$ be an inverse-closed subset of $\mathbb{Z}_n \setminus \{0\}$ such that $|S|$ divides $n$ and $|S|$ is relatively prime to $\frac{n}{|S|}$. Suppose that $\mathrm{Cay}(\mathbb{Z}_n, S)$ admits an efficient open dominating set. Then the set $\mathbb{D}$ of all efficient open dominating sets of $\mathrm{Cay}(\mathbb{Z}_n, S)$ satisfies:
   > (i) $\{i + |S|\mathbb{Z}_n : i = 0, 1, \dots, |S|-1\} \subseteq \mathbb{D} \subseteq \{\{i + k_i \frac{n}{|S|} : i = 0, 1, \dots, \frac{n}{|S|}-1\} : \forall k_i \in \{0, 1, \dots, |S|-1\}\}$;
   > (ii) For any $D \in \mathbb{D}$, $l \in \mathbb{Z}_n$, and any integer $k$ relatively prime to $|D|$, the set $kD + l \in \mathbb{D}$.
 
-  In the earlier preprint `arXiv:2610.37167v2`, the coprimality hypothesis $\gcd(|S|, \frac{n}{|S|}) = 1$ was omitted from the statement of Theorem 4.5 (label `dl-3.11`), without which both inclusions in part (i) fail even under all standing assumptions of Section 1 ($n \ge 1$, $0 \notin S$, $-S = S$, and existence of an efficient open dominating set). In `arXiv:2610.37167v3`, the authors added the hypothesis that $|S|$ divides $n$ and is relatively prime to $\frac{n}{|S|}$.
+  In the earlier preprint `arXiv:2610.37167v2`, the coprimality hypothesis $\gcd(|S|, \frac{n}{|S|}) = 1$ was omitted from the statement of Theorem 4.5 (label `dl-3.11`), without which both inclusions in part (i) fail even under all standing assumptions of Section 1 ($n \ge 1$, $0 \notin S$, $-S = S$, and existence of an efficient open dominating set). In `arXiv:2610.37167v2`, the authors added the hypothesis that $|S|$ divides $n$ and is relatively prime to $\frac{n}{|S|}$.
 - **Formalized counterexamples demonstrating necessity of coprimality** (`Papers/arxiv_2610_37167/EfficientOpenDominating.lean`, under `namespace Papers.arxiv_2610_37167`):
   1. `counterexample_dl_3_11_c4`: Take $n = 4$ and $S = \{1, 3\} \subseteq \mathbb{Z}_4 \setminus \{0\}$ ($-S = S$, $|S| = 2$, $\gcd(2, 2) = 2$). The circulant graph $\mathrm{Cay}(\mathbb{Z}_4, S) \cong C_4$ admits the efficient open dominating set $D = \{0, 1\}$, yet the coset $0 + |S|\mathbb{Z}_4 = \{0, 2\}$ is not an efficient open dominating set of $\mathrm{Cay}(\mathbb{Z}_4, S)$, showing that the first inclusion in (i) fails without coprimality.
   2. `counterexample_dl_3_11_c8`: Take $n = 8$ and $S = \{1, 7\} \subseteq \mathbb{Z}_8 \setminus \{0\}$ ($-S = S$, $|S| = 2$, $\gcd(2, 4) = 2$). The circulant graph $\mathrm{Cay}(\mathbb{Z}_8, S) \cong C_8$ admits the efficient open dominating set $D = \{0, 1, 4, 5\}$. Here both inclusions in (i) fail without coprimality: $0 + |S|\mathbb{Z}_8 = \{0, 2, 4, 6\}$ is not an efficient open dominating set, and $D$ does not have the form $\{i + k_i \cdot 4 : i = 0, 1, 2, 3\}$ because $0 \equiv 4 \pmod 4$.
 - **Formalized statements**:
   - Part (ii) holds without the coprimality assumption (proved unconditionally in `zsmul_add_mem_isEfficientOpenDominatingSet`).
-  - Under the coprimality hypothesis `Nat.Coprime S.ncard (n / S.ncard)` (as in `arXiv:2610.37167v3`), `structure_of_isEfficientOpenDominatingSet_circulantGraph` proves both (i) and (ii) (deriving `S.ncard ∣ n` from the existence of an efficient open dominating set).
+  - Under the coprimality hypothesis `Nat.Coprime S.ncard (n / S.ncard)` (as in `arXiv:2610.37167v2`), `structure_of_isEfficientOpenDominatingSet_circulantGraph` proves both (i) and (ii) (deriving `S.ncard ∣ n` from the existence of an efficient open dominating set).
 
 ## Source & Attribution
 
 - **Title**: *Notes on efficient dominating sets and efficient open dominating sets in circulant graphs*
 - **Author(s)**: Yun-Ping Deng, Xuanlong Ma
 - **Copyright**: Copyright © 2026 Yun-Ping Deng, Xuanlong Ma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.37167 (`arXiv:2610.37167v3`, version 3); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2610.37167 (`arXiv:2610.37167v2`, version 3); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,7 +56,7 @@ The notes below record formalization choices and version-history observations fo
     the aperiodic case $m = 1$), while `witness_dl_3_5_zmod_12` verifies all hypotheses in the
     genuine periodic case $m = 2 > 1$ (`S₀.IsAddPeriodic`) on $\mathbb{Z}_{12}$.
 - **Note**: In `arXiv:2610.37167v2`, Section 4, Theorem 4.5 (label `dl-3.11`)(i) omitted the coprimality
-  condition $\gcd(|S|, n / |S|) = 1$, which is now included in `arXiv:2610.37167v3`. Part (ii) holds
+  condition $\gcd(|S|, n / |S|) = 1$, which is now included in `arXiv:2610.37167v2`. Part (ii) holds
   unconditionally, `structure_of_isEfficientOpenDominatingSet_circulantGraph` proves both (i) and (ii)
   under `Nat.Coprime S.ncard (n / S.ncard)`, and `counterexample_dl_3_11_c4` / `counterexample_dl_3_11_c8`
   verify the failure of (i) without coprimality. See `## Formalization Notes`.

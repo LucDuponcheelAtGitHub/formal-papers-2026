@@ -1,5 +1,7 @@
 # LABS: Extending the Scope of Binary Segmentation via a Look-Ahead Device (`arXiv:2608.21122v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of Look-Ahead Binary Segmentation (LABS), its grid-based extension (LABS-Grid), and strengthened Schwarz Information Criterion (sSIC) model selection from Piotr Fryzlewicz's preprint `arXiv:2608.21122v1`.
 
 ## Source & Attribution

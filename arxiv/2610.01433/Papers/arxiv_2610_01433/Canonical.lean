@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nishimura, "Closure Semantics for Weak
    Modal Logics: Completeness and Representations", arXiv:2610.01433,
-   https://arxiv.org/abs/2610.01433v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.01433v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2610_01433.Logics
 
 This module formalizes Subsection 3.2 (`main.tex:504-576`) and the opening model-condition
 equivalence of Section 4 (`main.tex:597-609`) of Yuki Nishimura, *Closure Semantics for Weak Modal
-Logics: Completeness and Representations* (`arXiv:2610.01433v1`), under standard Lean axioms.
+Logics: Completeness and Representations* (`arXiv:2610.01433v2`), under standard Lean axioms.
 
 When the principle set $\Lambda \subseteq \{\mathsf{E, G, M, C, N, K}\}$ may contain the modal
 inference rules $\mathsf{E}$ or $\mathsf{G}$, completeness is proved via the full canonical closure

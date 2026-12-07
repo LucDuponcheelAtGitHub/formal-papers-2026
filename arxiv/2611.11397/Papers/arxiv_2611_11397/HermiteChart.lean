@@ -25,10 +25,10 @@ import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Smooth.Dimension
 import TauCeti.Algebra.AlgebraicGroup.Smooth.CharZero
 
 /-!
-# Hermite Interpolation and Rational-Chart Curves (Section 5.1–5.2)
+# Hermite Interpolation and Rational-Chart Curves (Section 5)
 
 This module formalizes the Hermite interpolation basis and chart-pulled rational curve from
-Section 5 (`\label{sec_original_10}`) of Ruyong Feng's *Inverse problem in difference Galois
+Section 5 of Ruyong Feng's *Inverse problem in difference Galois
 theory*:
 - Hermite interpolants $u_i(z) = b_i^M (z - b_i) L_i(z)^2 / z^M$ ($M = 2d + 1$, $b_i = i + 1$)
   with $u_i(b_j) = 0$, $u_i'(b_j) = \delta_{ij}$, and $u_i(z) = O(z^{-2})$ (`hermiteBasisFunc`,
@@ -53,7 +53,7 @@ universe u
 
 open CategoryTheory WithConv
 
-/-! ### Section 5.1: Hermite Interpolation Basis Functions -/
+/-! ### Hermite Interpolation Basis Functions (Section 5) -/
 
 section HermiteBasis
 
@@ -468,7 +468,7 @@ theorem hermiteBasisFunc_deriv_node {C : Type*} [Field C] [CharZero C] {d : ℕ}
 
 end LocalJet
 
-/-! ### Section 5.2: Chart-Pulled Rational Curve and Subgroup Generation -/
+/-! ### Chart-Pulled Rational Curve and Subgroup Generation (Section 5) -/
 
 section ChartCurve
 

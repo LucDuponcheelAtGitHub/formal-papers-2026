@@ -31,27 +31,30 @@ order preservation, discounting, contraction, and Theorem 2.1(1),(3) (`arXiv:260
 
 * `clamp_eq_*`, `clampReal_eq_*`: Lemma B.1 clamping identities.
 * `instCompleteSpaceExtConjugateFn`, `instCompleteSpaceConjugateFn`, `fromConjugate`,
-  `toConjugateEquiv`, `instCompleteSpaceCandidatePolicy`: Lemma A.4 completeness & `H : 𝒞 ≃ᵢ ℋ`.
-* `timeIterRaw_spec`, `timeIterRaw_unique`, `timeIter`: Lemma A.5 & A.6 `T : 𝒞 → 𝒞`.
-* `extConjIter`, `conjIter*`, `fromConjugate_conjIter`: Lemma A.7 `T̃ : ℋ_ext → ℋ`, `T̃ H = H T`.
-* `extConjIter_monotone`, `conjIter_monotone`, `extConjIterStep_addConst_le`: Lemmas A.8–A.9.
+  `toConjugateEquiv`, `instCompleteSpaceCandidatePolicy`: Lemma A.2 completeness & `H : 𝒞 ≃ᵢ ℋ`.
+* `timeIterRaw_spec`, `timeIterRaw_unique`, `timeIter` (and `*_of_expected` / `*OfExpected`
+  under `ExpectedMonotoneAssump`): Lemmas A.3–A.4 `T : 𝒞 → 𝒞`.
+* `extConjIter`, `conjIter*`, `fromConjugate_conjIter`: Lemma A.5 `T̃ : ℋ_ext → ℋ`, `T̃ H = H T`.
+* `extConjIter_monotone`, `conjIter_monotone`, `extConjIterStep_addConst_le`: Lemmas A.6–A.7.
 * `optimalPolicy*`, `unique_timeIter_fixedPoint`, `tendsto_timeIter_iterate`: Theorem 2.1(1),(3).
 
 ## Source correspondence
 
-`arXiv:2603.08663v1` (`ifp_bayes.tex`): `\label{lm:basic}` (`clamp_eq_*`), `\label{lm:complete}`
-(`instCompleteSpace*`), `\label{lm:welldef_T}`/`\label{eq:tio}` (`timeIterRaw_*`),
-`\label{lm:self_map}` (`timeIter*`), `\label{lm:conjug}` (`conjIter*`),
-`\label{lm:order_preserving}` (`*conjIter_monotone`), `\label{lm:discounting}`
-(`extConjIterStep_addConst_le`), `\label{t:opt}` (1),(3) & `\label{tr:conv}` (`optimalPolicy*`,
-`unique_timeIter_fixedPoint`, `tendsto_*timeIter_iterate`).
+`arXiv:2603.08663v1` (`ifp_bayes.tex`): Lemma B.1 (`clamp_eq_*`), Lemma A.2
+(`instCompleteSpace*`), Lemma A.3 (`timeIterRaw_*`), Lemma A.4 (`timeIter*`), Lemma A.5
+(`conjIter*`, `*conjIter_toConjugate`, `fromConjugate_conjIter`), Lemma A.6
+(`*conjIter_monotone`), Lemma A.7 (`extConjIterStep_addConst_le`), Theorem 2.1(1),(3)
+(`optimalPolicy*`, `unique_timeIter_fixedPoint`, `tendsto_*timeIter_iterate`).
 
 ## Formalization Notes
 
-1. For `\label{lm:discounting}` when `u'(0) < ∞`, `h + γ ∈ ℋ_ext` (`ExtConjugateFn`), so
+1. For Lemma A.7 when `u'(0) < ∞`, `h + γ ∈ ℋ_ext` (`ExtConjugateFn`), so
    `extConjIter : ℋ_ext → ℋ ⊆ ℋ_ext` handles both `u'(0) < ∞` and `u'(0) = ∞`.
-2. For `\label{lm:self_map}` Step 1, continuity of `g_c` and `T c` is proved directly via dominated
+2. For Lemma A.4 Step 1, continuity of `g_c` and `T c` is proved directly via dominated
    convergence (bounding `P_θ(z, z') = 0` terms) and strict antitonicity, without Berge's theorem.
+3. All contraction, conjugacy, and existence theorems hold under the weaker
+   `ExpectedMonotoneAssump` (`*_of_expected` / `*OfExpected`), with `FiniteExpectationAssump`
+   versions delegating via `hfin.toExpectedMonotoneAssump`.
 -/
 
 public section
@@ -96,7 +99,7 @@ variable {Z : Type*} {N : ℕ} {E : Type*}
   [Fintype Z] [Nonempty Z] [PartialOrder Z] [TopologicalSpace Z] [DiscreteTopology Z]
   [MeasurableSpace Z] [MeasurableSingletonClass Z] [NeZero N] [MeasurableSpace E]
 
-/-! ## 2. Completeness of `(ℋ_ext, d)`, `(ℋ, d)`, and `(𝒞, ρ)` (Lemma A.4) -/
+/-! ## 2. Completeness of `(ℋ_ext, d)`, `(ℋ, d)`, and `(𝒞, ρ)` (Lemma A.2) -/
 
 section CompletenessAndConjugacy
 
@@ -251,7 +254,7 @@ theorem dist_fromConjugate (h₁ h₂ : M.ConjugateFn) :
   right_inv := M.toConjugate_fromConjugate
   isometry_toFun := Isometry.of_dist_eq M.dist_toConjugate
 
-/-- **Completeness of `(𝒞, ρ)`** (Lemma A.4). -/
+/-- **Completeness of `(𝒞, ρ)`** (Lemma A.2). -/
 instance instCompleteSpaceCandidatePolicy : CompleteSpace M.CandidatePolicy :=
   M.toConjugateEquiv.completeSpace
 
@@ -273,7 +276,7 @@ theorem tendsto_apply_of_tendsto_candidatePolicy {cSeq : ℕ → M.CandidatePoli
 
 end CompletenessAndConjugacy
 
-/-! ## 3. Well-Definedness of `T` (Lemma A.5) -/
+/-! ## 3. Well-Definedness of `T` (Lemma A.3) -/
 
 section WellDefinedness
 
@@ -389,7 +392,7 @@ private lemma mul_evalExtConjugate_le_bound (h : M.ExtConjugateFn) {B : ℝ}
       (add_le_add (M.u.marginal_antitone hy) le_rfl)) bot_le).trans_eq ?_
   rw [mul_add, ← ENNReal.ofReal_mul (mul_nonneg (M.nonneg_β z' ε') (M.nonneg_R z' ε'))]
 
-private lemma lintegral_βR_bound_lt_top (hfin : M.FiniteExpectationAssump) (C : ℝ) (hC : 0 ≤ C)
+private lemma lintegral_βR_bound_lt_top (hfin : M.ExpectedMonotoneAssump) (C : ℝ) (hC : 0 ≤ C)
     (z' : Z) :
     (∫⁻ ε', ENNReal.ofReal (M.β z' ε' * M.R z' ε') * M.u.marginal (M.Y z' ε') +
       ENNReal.ofReal (M.β z' ε' * M.R z' ε' * C) ∂M.π) < ⊤ := by
@@ -405,7 +408,7 @@ private lemma lintegral_βR_bound_lt_top (hfin : M.FiniteExpectationAssump) (C :
       (ae_of_all _ fun ε' ↦ mul_nonneg hC (mul_nonneg (M.nonneg_β z' ε') (M.nonneg_R z' ε')))]
   exact ENNReal.ofReal_lt_top
 
-theorem exists_expectedExtConj_le (hfin : M.FiniteExpectationAssump) (h : M.ExtConjugateFn) :
+theorem exists_expectedExtConj_le (hfin : M.ExpectedMonotoneAssump) (h : M.ExtConjugateFn) :
     ∃ K : ℝ≥0∞, K < ⊤ ∧
       (∀ z' θ' (w : M.wealthDomain) ξ, ξ ≤ w.1 →
         ∫⁻ ε', ENNReal.ofReal (M.β z' ε' * M.R z' ε') *
@@ -452,7 +455,7 @@ lemma expectedExtConj_mono_fn {h₁ h₂ : M.ExtConjugateFn} (hle : ∀ s, h₁ 
         exact ENNReal.ofReal_le_ofReal (hle _)
       · rw [M.evalExtConjugate_of_notMem h₁ hy, M.evalExtConjugate_of_notMem h₂ hy]) bot_le) bot_le
 
-private lemma evalExtConjugate_tendsto_of_tendsto (hfin : M.FiniteExpectationAssump)
+private lemma evalExtConjugate_tendsto_of_tendsto (hfin : M.ExpectedMonotoneAssump)
     (h : M.ExtConjugateFn) (z' : Z) {ySeq : ℕ → E → ℝ} {y : E → ℝ}
     {θSeq : ℕ → StdSimplex ℝ (Fin N)} {θ' : StdSimplex ℝ (Fin N)}
     (hy_nn : ∀ n ε', 0 ≤ ySeq n ε') (hy0_nn : ∀ ε', 0 ≤ y ε')
@@ -494,7 +497,7 @@ private lemma tendsto_finset_sum_nhds {ι β : Type*} [AddCommMonoid β] [Topolo
     simp only [Finset.sum_insert hi]
     exact (hf i (Finset.mem_insert_self i s)).add (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
 
-theorem continuousOn_expectedExtConj (hfin : M.FiniteExpectationAssump)
+theorem continuousOn_expectedExtConj (hfin : M.ExpectedMonotoneAssump)
     (h : M.ExtConjugateFn) (z : Z) :
     ContinuousOn
       (fun p : ℝ × M.wealthDomain × StdSimplex ℝ (Fin N) ↦ M.expectedExtConj h p.1 p.2.1 z p.2.2)
@@ -552,12 +555,18 @@ theorem continuousOn_expectedExtConj (hfin : M.FiniteExpectationAssump)
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hup (fun _ ↦ bot_le) fun n ↦
       mul_le_mul_of_nonneg_left (hK_int z' _ (pSeq n).1.2.1 (pSeq n).1.1 (pSeq n).2) bot_le
 
-theorem expectedNextMarginal_le_bound (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy) :
+theorem expectedNextMarginal_le_bound_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (c : M.CandidatePolicy) :
     ∃ K : ℝ≥0∞, K < ⊤ ∧ ∀ (w : M.wealthDomain) ξ z θ, ξ ≤ w.1 →
       M.expectedNextMarginal c ξ w z θ ≤ K :=
   let ⟨K, hK_lt, _, hK⟩ := M.exists_expectedExtConj_le hfin (M.toConjugate c).toExtConjugateFn
   ⟨K, hK_lt, fun w ξ z θ hξ ↦ (M.expectedNextMarginal_eq_expectedExtConj c ξ w z θ).symm ▸
     hK w ξ z θ hξ⟩
+
+theorem expectedNextMarginal_le_bound (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy) :
+    ∃ K : ℝ≥0∞, K < ⊤ ∧ ∀ (w : M.wealthDomain) ξ z θ, ξ ≤ w.1 →
+      M.expectedNextMarginal c ξ w z θ ≤ K :=
+  M.expectedNextMarginal_le_bound_of_expected hfin.toExpectedMonotoneAssump c
 
 lemma expectedNextMarginal_monotone_xi (c : M.CandidatePolicy) (w : M.wealthDomain) (z : Z)
     (θ : StdSimplex ℝ (Fin N)) {ξ₁ ξ₂ : ℝ} (hξ₂ : ξ₂ ≤ w.1) (hξ : ξ₁ ≤ ξ₂) :
@@ -592,15 +601,15 @@ lemma eulerRHS_antitone_policy {c₁ c₂ : M.CandidatePolicy} (hc : ∀ s, c₁
     (c₁.bddAbove_marginal_diff.choose_spec s).2.ne (M.u.marginal_antitone (hc s))) ξ w z θ)
     le_rfl) le_rfl
 
-theorem continuousOn_expectedNextMarginal (hfin : M.FiniteExpectationAssump)
+theorem continuousOn_expectedNextMarginal (hfin : M.ExpectedMonotoneAssump)
     (c : M.CandidatePolicy) (z : Z) :
     ContinuousOn (fun p : ℝ × M.wealthDomain × StdSimplex ℝ (Fin N) ↦
         M.expectedNextMarginal c p.1 p.2.1 z p.2.2)
       { p : ℝ × M.wealthDomain × StdSimplex ℝ (Fin N) | p.1 ≤ p.2.1.1 } :=
-  (M.continuousOn_expectedExtConj hfin (M.toConjugate c).toExtConjugateFn z).congr fun p _ ↦
-    M.expectedNextMarginal_eq_expectedExtConj c p.1 p.2.1 z p.2.2
+  (M.continuousOn_expectedExtConj hfin (M.toConjugate c).toExtConjugateFn z).congr
+    fun p _ ↦ M.expectedNextMarginal_eq_expectedExtConj c p.1 p.2.1 z p.2.2
 
-theorem continuousOn_eulerRHS (hfin : M.FiniteExpectationAssump)
+theorem continuousOn_eulerRHS (hfin : M.ExpectedMonotoneAssump)
     (c : M.CandidatePolicy) (z : Z) :
     ContinuousOn
       (fun p : ℝ × M.wealthDomain × StdSimplex ℝ (Fin N) ↦ M.eulerRHS c p.1 p.2.1 z p.2.2)
@@ -618,11 +627,11 @@ private lemma marginal_lt_of_lt {x y : ℝ} (hx : 0 ≤ x) (hxy : x < y) :
       (M.u.marginal_antitone (half_pos hxy).le)
   · exact M.u.marginal_strictAntiOn hx_pos (hx_pos.trans hxy) hxy
 
-private lemma exists_timeIterRaw_solution (hfin : M.FiniteExpectationAssump)
+private lemma exists_timeIterRaw_solution (hfin : M.ExpectedMonotoneAssump)
     (c : M.CandidatePolicy) (s : M.StateSpace) :
     ∃ ξ : ℝ, 0 ≤ ξ ∧ ξ ≤ s.1.1 ∧ M.u.marginal ξ = M.eulerRHS c ξ s.1 s.2.1 s.2.2 := by
   rcases s with ⟨w, z, θ⟩
-  obtain ⟨K, hK_lt, hK⟩ := M.expectedNextMarginal_le_bound hfin c
+  obtain ⟨K, hK_lt, hK⟩ := M.expectedNextMarginal_le_bound_of_expected hfin c
   let M₀ : ℝ≥0∞ := max K (M.u.marginal w.1)
   have hM₀_lt : M₀ < ⊤ := max_lt hK_lt (M.marginal_lt_top_of_mem_wealthDomain w.2)
   have hRHS_le : ∀ ξ ≤ w.1, M.eulerRHS c ξ w z θ ≤ M₀ := fun ξ hξ ↦
@@ -642,7 +651,8 @@ private lemma exists_timeIterRaw_solution (hfin : M.FiniteExpectationAssump)
   have hcomp : ContinuousOn (fun ξ ↦ M.eulerRHS c ξ w z θ) (Set.Icc a w.1) :=
     ContinuousOn.comp (g := fun p : ℝ × M.wealthDomain × StdSimplex ℝ (Fin N) ↦
         M.eulerRHS c p.1 p.2.1 z p.2.2) (f := fun ξ : ℝ ↦ (ξ, (w, θ)))
-      (M.continuousOn_eulerRHS hfin c z) (continuous_id.prodMk continuous_const).continuousOn
+      (M.continuousOn_eulerRHS hfin c z)
+      (continuous_id.prodMk continuous_const).continuousOn
       fun _ hξ ↦ hξ.2
   have htop_r : ∀ ξ ∈ Set.Icc a w.1, M.eulerRHS c ξ w z θ ≠ ⊤ := fun ξ hξ ↦
     ((hRHS_le ξ hξ.2).trans_lt hM₀_lt).ne
@@ -655,9 +665,9 @@ private lemma exists_timeIterRaw_solution (hfin : M.FiniteExpectationAssump)
   exact ⟨ξ, ha0.trans hm.1, hm.2, (ENNReal.toReal_eq_toReal_iff' (htop_u ξ hm)
     (htop_r ξ hm)).mp (sub_eq_zero.mp he).symm⟩
 
-/-- **Well-definedness of `T`** (Lemma A.5): `M.timeIterRaw c s` lies in
-`[0, s.1.1]` and uniquely solves the clamped Euler equation `\eqref{eq:tio}`. -/
-theorem timeIterRaw_spec (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy)
+/-- **Well-definedness of `T`** under `ExpectedMonotoneAssump` (Lemma A.3): `M.timeIterRaw c s`
+lies in `[0, s.1.1]` and uniquely solves the clamped Euler equation. -/
+theorem timeIterRaw_spec_of_expected (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy)
     (s : M.StateSpace) :
     0 ≤ M.timeIterRaw c s ∧ M.timeIterRaw c s ≤ s.1.1 ∧
       M.u.marginal (M.timeIterRaw c s) = M.eulerRHS c (M.timeIterRaw c s) s.1 s.2.1 s.2.2 := by
@@ -671,11 +681,19 @@ theorem timeIterRaw_spec (hfin : M.FiniteExpectationAssump) (c : M.CandidatePoli
           ((M.eulerRHS_monotone_xi c s.1 s.2.1 s.2.2 hξ₀_le hlt.le).trans_eq hξ₀_eq.symm)).false)
   exact hsInf ▸ ⟨hξ₀_nn, hξ₀_le, hξ₀_eq⟩
 
-theorem timeIterRaw_unique (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy)
+/-- **Well-definedness of `T`** (Lemma A.3): `M.timeIterRaw c s` lies in `[0, s.1.1]` and
+uniquely solves the clamped Euler equation. -/
+theorem timeIterRaw_spec (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy)
+    (s : M.StateSpace) :
+    0 ≤ M.timeIterRaw c s ∧ M.timeIterRaw c s ≤ s.1.1 ∧
+      M.u.marginal (M.timeIterRaw c s) = M.eulerRHS c (M.timeIterRaw c s) s.1 s.2.1 s.2.2 :=
+  M.timeIterRaw_spec_of_expected hfin.toExpectedMonotoneAssump c s
+
+theorem timeIterRaw_unique_of_expected (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy)
     (s : M.StateSpace) {ξ : ℝ} (h0 : 0 ≤ ξ) (hw : ξ ≤ s.1.1)
     (heq : M.u.marginal ξ = M.eulerRHS c ξ s.1 s.2.1 s.2.2) :
     ξ = M.timeIterRaw c s := by
-  obtain ⟨hnn, hle, hspec⟩ := M.timeIterRaw_spec hfin c s
+  obtain ⟨hnn, hle, hspec⟩ := M.timeIterRaw_spec_of_expected hfin c s
   rcases lt_trichotomy ξ (M.timeIterRaw c s) with hlt | rfl | hgt
   · have hm := M.marginal_lt_of_lt h0 hlt; rw [heq, hspec] at hm
     exact absurd (M.eulerRHS_monotone_xi c s.1 s.2.1 s.2.2 hle hlt.le) hm.not_ge
@@ -683,12 +701,18 @@ theorem timeIterRaw_unique (hfin : M.FiniteExpectationAssump) (c : M.CandidatePo
   · have hm := M.marginal_lt_of_lt hnn hgt; rw [heq, hspec] at hm
     exact absurd (M.eulerRHS_monotone_xi c s.1 s.2.1 s.2.2 hw hgt.le) hm.not_ge
 
-theorem timeIterRaw_pos_of_marginalAtZero_eq_top (hfin : M.FiniteExpectationAssump)
+theorem timeIterRaw_unique (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy)
+    (s : M.StateSpace) {ξ : ℝ} (h0 : 0 ≤ ξ) (hw : ξ ≤ s.1.1)
+    (heq : M.u.marginal ξ = M.eulerRHS c ξ s.1 s.2.1 s.2.2) :
+    ξ = M.timeIterRaw c s :=
+  M.timeIterRaw_unique_of_expected hfin.toExpectedMonotoneAssump c s h0 hw heq
+
+theorem timeIterRaw_pos_of_marginalAtZero_eq_top (hfin : M.ExpectedMonotoneAssump)
     (c : M.CandidatePolicy) (s : M.StateSpace) (htop : M.u.marginalAtZero = ⊤) :
     0 < M.timeIterRaw c s := by
-  obtain ⟨hnn, _, hspec⟩ := M.timeIterRaw_spec hfin c s
+  obtain ⟨hnn, _, hspec⟩ := M.timeIterRaw_spec_of_expected hfin c s
   refine lt_of_le_of_ne hnn fun h0 ↦ ?_
-  obtain ⟨K, hK_lt, hK⟩ := M.expectedNextMarginal_le_bound hfin c
+  obtain ⟨K, hK_lt, hK⟩ := M.expectedNextMarginal_le_bound_of_expected hfin c
   have hlt := (min_le_left _ M.u.marginalAtZero).trans_lt (max_lt ((hK s.1 0 s.2.1 s.2.2
     (M.nonneg_of_mem_wealthDomain s.1.2)).trans_lt hK_lt)
     (M.marginal_lt_top_of_mem_wealthDomain s.1.2))
@@ -732,7 +756,7 @@ lemma conjEulerRHS_antitone_wealth (h : M.ExtConjugateFn) {w₁ w₂ : M.wealthD
     (M.invMarginal_le_wealth hκ) (sub_le_sub_right (show (w₁ : ℝ) ≤ w₂ from hw) _))
     (M.u.marginal_antitone hw)) le_rfl
 
-private lemma continuousOn_conjEulerRHS_ofReal (hfin : M.FiniteExpectationAssump)
+private lemma continuousOn_conjEulerRHS_ofReal (hfin : M.ExpectedMonotoneAssump)
     (h : M.ExtConjugateFn) (z : Z) :
     ContinuousOn (fun p : ℝ × M.wealthDomain × StdSimplex ℝ (Fin N) ↦
         M.conjEulerRHS h (ENNReal.ofReal p.1) p.2.1 z p.2.2)
@@ -752,7 +776,7 @@ private lemma continuousOn_conjEulerRHS_ofReal (hfin : M.FiniteExpectationAssump
       (M.continuous_marginal.comp (continuous_subtype_val.comp
         (continuous_fst.comp continuous_snd))).continuousOn)).prodMk continuousOn_const)
 
-private lemma exists_conjIterRaw_solution (hfin : M.FiniteExpectationAssump)
+private lemma exists_conjIterRaw_solution (hfin : M.ExpectedMonotoneAssump)
     (h : M.ExtConjugateFn) (s : M.StateSpace) :
     ∃ κ : ℝ≥0∞, M.u.marginal s.1.1 ≤ κ ∧ κ ≤ M.u.marginalAtZero ∧ κ < ⊤ ∧
       κ = M.conjEulerRHS h κ s.1 s.2.1 s.2.2 := by
@@ -786,7 +810,7 @@ private lemma exists_conjIterRaw_solution (hfin : M.FiniteExpectationAssump)
     ENNReal.ofReal_le_ofReal ht_mem.2).trans (min_le_right _ _), ENNReal.ofReal_lt_top,
     by rw [← ENNReal.ofReal_toReal (htop_r t ht_mem), ← sub_eq_zero.mp ht_eq]⟩
 
-theorem conjIterRaw_spec (hfin : M.FiniteExpectationAssump) (h : M.ExtConjugateFn)
+theorem conjIterRaw_spec (hfin : M.ExpectedMonotoneAssump) (h : M.ExtConjugateFn)
     (s : M.StateSpace) :
     M.u.marginal s.1.1 ≤ ENNReal.ofReal (M.conjIterRaw h s) ∧
       ENNReal.ofReal (M.conjIterRaw h s) ≤ M.u.marginalAtZero ∧ 0 < M.conjIterRaw h s ∧
@@ -807,7 +831,7 @@ theorem conjIterRaw_spec (hfin : M.FiniteExpectationAssump) (h : M.ExtConjugateF
     exact ENNReal.toReal_pos ((M.u.marginal_pos s.1.1).trans_le hlo).ne' hlt_top.ne
   exact hraw ▸ ⟨hlo, hhi, hpos, heq⟩
 
-theorem conjIterRaw_unique (hfin : M.FiniteExpectationAssump) (h : M.ExtConjugateFn)
+theorem conjIterRaw_unique (hfin : M.ExpectedMonotoneAssump) (h : M.ExtConjugateFn)
     (s : M.StateSpace) {κ : ℝ≥0∞} (hlo : M.u.marginal s.1.1 ≤ κ)
     (hhi : κ ≤ M.u.marginalAtZero) (heq : κ = M.conjEulerRHS h κ s.1 s.2.1 s.2.2) :
     κ = ENNReal.ofReal (M.conjIterRaw h s) := by
@@ -829,7 +853,7 @@ private lemma eventually_marginal_le_ofReal {w₀ : M.wealthDomain} {t : ℝ}
   rw [← ENNReal.ofReal_toReal (M.marginal_lt_top_of_mem_wealthDomain w.2).ne]
   exact ENNReal.ofReal_le_ofReal hw.le
 
-private lemma continuousAt_conjEulerRHS_slice (hfin : M.FiniteExpectationAssump)
+private lemma continuousAt_conjEulerRHS_slice (hfin : M.ExpectedMonotoneAssump)
     (h : M.ExtConjugateFn) {w₀ : M.wealthDomain} (z₀ : Z) (θ₀ : StdSimplex ℝ (Fin N))
     {t : ℝ} (ht : M.u.marginal w₀.1 < ENNReal.ofReal t) :
     ContinuousAt (fun p : M.wealthDomain × StdSimplex ℝ (Fin N) ↦
@@ -843,7 +867,7 @@ private lemma continuousAt_conjEulerRHS_slice (hfin : M.FiniteExpectationAssump)
     ht.le).comp_of_preimage_mem_nhdsWithin
       (continuousAt_const.prodMk continuousAt_id).continuousWithinAt (by rwa [nhdsWithin_univ])
 
-lemma continuous_conjIterRaw (hfin : M.FiniteExpectationAssump)
+lemma continuous_conjIterRaw (hfin : M.ExpectedMonotoneAssump)
     (h : M.ExtConjugateFn) : Continuous (M.conjIterRaw h) := by
   let _ := firstCountableTopology_stdSimplex N
   rw [continuous_iff_continuousAt]; rintro ⟨w₀, z₀, θ₀⟩
@@ -909,13 +933,14 @@ lemma continuous_conjIterRaw (hfin : M.FiniteExpectationAssump)
   rw [Real.dist_eq, abs_lt]; exact ⟨by linarith, by linarith⟩
 
 /-- Extended conjugate operator `T̃ : ℋ_ext → ℋ` returning a conjugate function in `ℋ`. -/
-@[expose] noncomputable def extConjIter (hfin : M.FiniteExpectationAssump)
+@[expose] noncomputable def extConjIter (hfin : M.ExpectedMonotoneAssump)
     (h : M.ExtConjugateFn) : M.ConjugateFn where
   toFun := M.conjIterRaw h
   continuous_toFun := M.continuous_conjIterRaw hfin h
   antitone_wealth z θ w₁ w₂ hw := by
     by_contra! hlt
-    have h1 := M.conjIterRaw_spec hfin h (w₁, z, θ); have h2 := M.conjIterRaw_spec hfin h (w₂, z, θ)
+    have h1 := M.conjIterRaw_spec hfin h (w₁, z, θ)
+    have h2 := M.conjIterRaw_spec hfin h (w₂, z, θ)
     have hlt_enn := (ENNReal.ofReal_lt_ofReal_iff h2.2.2.1).2 hlt
     have hk := M.conjEulerRHS_antitone_kappa h w₂ z θ ((M.u.marginal_antitone hw).trans h1.1)
       hlt_enn.le
@@ -934,12 +959,21 @@ lemma continuous_conjIterRaw (hfin : M.FiniteExpectationAssump)
       ((M.u.marginal_antitone (M.nonneg_of_mem_wealthDomain s.1.2)).trans_eq M.u.marginal_zero)
   le_marginalAtZero s := (M.conjIterRaw_spec hfin h s).2.1
 
-@[simp] lemma extConjIter_apply (hfin : M.FiniteExpectationAssump) (h : M.ExtConjugateFn)
+@[simp] lemma extConjIter_apply (hfin : M.ExpectedMonotoneAssump) (h : M.ExtConjugateFn)
     (s : M.StateSpace) : M.extConjIter hfin h s = M.conjIterRaw h s := rfl
+
+/-- Conjugate time iteration operator `T̃ : ℋ → ℋ` under `ExpectedMonotoneAssump`. -/
+@[expose] noncomputable def conjIterOfExpected (hfin : M.ExpectedMonotoneAssump)
+    (h : M.ConjugateFn) : M.ConjugateFn :=
+  M.extConjIter hfin h.toExtConjugateFn
 
 /-- Conjugate time iteration operator `T̃ : ℋ → ℋ`. -/
 @[expose] noncomputable def conjIter (hfin : M.FiniteExpectationAssump)
-    (h : M.ConjugateFn) : M.ConjugateFn := M.extConjIter hfin h.toExtConjugateFn
+    (h : M.ConjugateFn) : M.ConjugateFn :=
+  M.conjIterOfExpected hfin.toExpectedMonotoneAssump h
+
+@[simp] lemma conjIterOfExpected_apply (hfin : M.ExpectedMonotoneAssump) (h : M.ConjugateFn)
+    (s : M.StateSpace) : M.conjIterOfExpected hfin h s = M.conjIterRaw h.toExtConjugateFn s := rfl
 
 @[simp] lemma conjIter_apply (hfin : M.FiniteExpectationAssump) (h : M.ConjugateFn)
     (s : M.StateSpace) : M.conjIter hfin h s = M.conjIterRaw h.toExtConjugateFn s := rfl
@@ -947,18 +981,20 @@ lemma continuous_conjIterRaw (hfin : M.FiniteExpectationAssump)
 lemma conjIter_eq_conjIterRaw (hfin : M.FiniteExpectationAssump) (h : M.ConjugateFn)
     (s : M.StateSpace) : M.conjIter hfin h s = M.conjIterRaw h.toExtConjugateFn s := rfl
 
-theorem conjIter_spec (hfin : M.FiniteExpectationAssump) (h : M.ConjugateFn)
+theorem conjIter_spec (hfin : M.ExpectedMonotoneAssump) (h : M.ConjugateFn)
     (s : M.StateSpace) :
-    M.u.marginal s.1.1 ≤ ENNReal.ofReal (M.conjIter hfin h s) ∧
-      ENNReal.ofReal (M.conjIter hfin h s) ≤ M.u.marginalAtZero ∧ 0 < M.conjIter hfin h s ∧
-      ENNReal.ofReal (M.conjIter hfin h s) =
-        M.conjEulerRHS h.toExtConjugateFn (ENNReal.ofReal (M.conjIter hfin h s)) s.1 s.2.1 s.2.2 :=
+    M.u.marginal s.1.1 ≤ ENNReal.ofReal (M.conjIterOfExpected hfin h s) ∧
+      ENNReal.ofReal (M.conjIterOfExpected hfin h s) ≤ M.u.marginalAtZero ∧
+      0 < M.conjIterOfExpected hfin h s ∧
+      ENNReal.ofReal (M.conjIterOfExpected hfin h s) =
+        M.conjEulerRHS h.toExtConjugateFn
+          (ENNReal.ofReal (M.conjIterOfExpected hfin h s)) s.1 s.2.1 s.2.2 :=
   M.conjIterRaw_spec hfin h.toExtConjugateFn s
 
-theorem conjIter_unique (hfin : M.FiniteExpectationAssump) (h : M.ConjugateFn)
+theorem conjIter_unique (hfin : M.ExpectedMonotoneAssump) (h : M.ConjugateFn)
     (s : M.StateSpace) {κ : ℝ≥0∞} (hlo : M.u.marginal s.1.1 ≤ κ) (hhi : κ ≤ M.u.marginalAtZero)
     (heq : κ = M.conjEulerRHS h.toExtConjugateFn κ s.1 s.2.1 s.2.2) :
-    κ = ENNReal.ofReal (M.conjIter hfin h s) :=
+    κ = ENNReal.ofReal (M.conjIterOfExpected hfin h s) :=
   M.conjIterRaw_unique hfin h.toExtConjugateFn s hlo hhi heq
 
 end ConjugateOperator
@@ -969,10 +1005,10 @@ section SelfMappingAndConjugacy
 
 variable (M : SavingsModel Z N E)
 
-private lemma timeIterRaw_eq_fromConjugate (hfin : M.FiniteExpectationAssump)
+private lemma timeIterRaw_eq_fromConjugate (hfin : M.ExpectedMonotoneAssump)
     (c : M.CandidatePolicy) (s : M.StateSpace) :
-    M.timeIterRaw c s = M.fromConjugate (M.conjIter hfin (M.toConjugate c)) s := by
-  have hspec := M.timeIterRaw_spec hfin c s
+    M.timeIterRaw c s = M.fromConjugate (M.conjIterOfExpected hfin (M.toConjugate c)) s := by
+  have hspec := M.timeIterRaw_spec_of_expected hfin c s
   have hinv_eq : M.u.invMarginal (M.u.marginal (M.timeIterRaw c s)) = M.timeIterRaw c s := by
     rcases eq_or_lt_of_le hspec.1 with h0 | hpos
     · rw [M.u.invMarginal_marginal_of_nonpos h0.symm.le, h0]
@@ -982,67 +1018,94 @@ private lemma timeIterRaw_eq_fromConjugate (hfin : M.FiniteExpectationAssump)
     (by rw [conjEulerRHS_eq_expectedExtConj, hinv_eq,
           ← M.expectedNextMarginal_eq_expectedExtConj]
         exact hspec.2.2)).symm
-  rw [fromConjugate_apply, conjIter_apply, hκ, hinv_eq]
+  rw [fromConjugate_apply, conjIterOfExpected_apply, hκ, hinv_eq]
 
-lemma continuous_timeIterRaw (hfin : M.FiniteExpectationAssump)
-    (c : M.CandidatePolicy) : Continuous (M.timeIterRaw c) :=
+lemma continuous_timeIterRaw (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy) :
+    Continuous (M.timeIterRaw c) :=
   (funext (M.timeIterRaw_eq_fromConjugate hfin c) :
-    M.timeIterRaw c = M.fromConjugate (M.conjIter hfin (M.toConjugate c))) ▸
-    (M.fromConjugate (M.conjIter hfin (M.toConjugate c))).continuous_toFun
+    M.timeIterRaw c = M.fromConjugate (M.conjIterOfExpected hfin (M.toConjugate c))) ▸
+    (M.fromConjugate (M.conjIterOfExpected hfin (M.toConjugate c))).continuous_toFun
 
-/-- **Time iteration operator `T : 𝒞 → 𝒞`** (Lemma A.6). -/
-@[expose] noncomputable def timeIter (hfin : M.FiniteExpectationAssump)
+/-- **Time iteration operator `T : 𝒞 → 𝒞`** under `ExpectedMonotoneAssump` (Lemma A.4). -/
+@[expose] noncomputable def timeIterOfExpected (hfin : M.ExpectedMonotoneAssump)
     (c : M.CandidatePolicy) : M.CandidatePolicy where
   toFun := M.timeIterRaw c
   continuous_toFun := M.continuous_timeIterRaw hfin c
   monotone_wealth z θ _ _ hw := by
     simpa only [M.timeIterRaw_eq_fromConjugate hfin c] using
-      (M.fromConjugate (M.conjIter hfin (M.toConjugate c))).monotone_wealth z θ hw
-  nonneg s := (M.timeIterRaw_spec hfin c s).1
-  le_wealth s := (M.timeIterRaw_spec hfin c s).2.1
+      (M.fromConjugate (M.conjIterOfExpected hfin (M.toConjugate c))).monotone_wealth z θ hw
+  nonneg s := (M.timeIterRaw_spec_of_expected hfin c s).1
+  le_wealth s := (M.timeIterRaw_spec_of_expected hfin c s).2.1
   bddAbove_marginal_diff :=
-    let ⟨B, hB⟩ := (M.fromConjugate (M.conjIter hfin (M.toConjugate c))).bddAbove_marginal_diff
+    let ⟨B, hB⟩ :=
+      (M.fromConjugate (M.conjIterOfExpected hfin (M.toConjugate c))).bddAbove_marginal_diff
     ⟨B, fun s ↦ by simpa only [M.timeIterRaw_eq_fromConjugate hfin c] using hB s⟩
+
+/-- **Time iteration operator `T : 𝒞 → 𝒞`** (Lemma A.4). -/
+@[expose] noncomputable def timeIter (hfin : M.FiniteExpectationAssump)
+    (c : M.CandidatePolicy) : M.CandidatePolicy :=
+  M.timeIterOfExpected hfin.toExpectedMonotoneAssump c
+
+@[simp] lemma timeIterOfExpected_apply (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy)
+    (s : M.StateSpace) : M.timeIterOfExpected hfin c s = M.timeIterRaw c s := rfl
 
 @[simp] lemma timeIter_apply (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy)
     (s : M.StateSpace) : M.timeIter hfin c s = M.timeIterRaw c s := rfl
 
+/-- Equational characterization of `(T c)(s)` under `ExpectedMonotoneAssump`. -/
+theorem timeIter_eq_iff_of_expected (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy)
+    (s : M.StateSpace) (ξ : ℝ) :
+    M.timeIterOfExpected hfin c s = ξ ↔
+      0 ≤ ξ ∧ ξ ≤ s.1.1 ∧ M.u.marginal ξ = M.eulerRHS c ξ s.1 s.2.1 s.2.2 :=
+  ⟨by rintro rfl; exact M.timeIterRaw_spec_of_expected hfin c s,
+   fun ⟨h0, hw, heq⟩ ↦ (M.timeIterRaw_unique_of_expected hfin c s h0 hw heq).symm⟩
+
 /-- Equational characterization of `(T c)(s)`. -/
 theorem timeIter_eq_iff (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy)
-    (s : M.StateSpace) (ξ : ℝ) :
-    M.timeIter hfin c s = ξ ↔
+    (s : M.StateSpace) (ξ : ℝ) : M.timeIter hfin c s = ξ ↔
       0 ≤ ξ ∧ ξ ≤ s.1.1 ∧ M.u.marginal ξ = M.eulerRHS c ξ s.1 s.2.1 s.2.2 :=
-  ⟨by rintro rfl; exact M.timeIterRaw_spec hfin c s,
-   fun ⟨h0, hw, heq⟩ ↦ (M.timeIterRaw_unique hfin c s h0 hw heq).symm⟩
+  M.timeIter_eq_iff_of_expected hfin.toExpectedMonotoneAssump c s ξ
 
-/-- Monotonicity of `T` in the policy (`c₁ ≤ c₂ → T c₁ ≤ T c₂`). -/
-theorem timeIter_monotone (hfin : M.FiniteExpectationAssump) {c₁ c₂ : M.CandidatePolicy}
+/-- Monotonicity of `T` in the policy (`c₁ ≤ c₂ → T c₁ ≤ T c₂`) under `ExpectedMonotoneAssump`. -/
+theorem timeIter_monotone_of_expected (hfin : M.ExpectedMonotoneAssump) {c₁ c₂ : M.CandidatePolicy}
     (hc : ∀ s, c₁ s ≤ c₂ s) (s : M.StateSpace) :
-    M.timeIter hfin c₁ s ≤ M.timeIter hfin c₂ s := by
-  by_contra! hlt
-  rw [timeIter_apply, timeIter_apply] at hlt
-  have h1 := M.timeIterRaw_spec hfin c₁ s; have h2 := M.timeIterRaw_spec hfin c₂ s
+    M.timeIterOfExpected hfin c₁ s ≤ M.timeIterOfExpected hfin c₂ s := by
+  by_contra! hlt; rw [timeIterOfExpected_apply, timeIterOfExpected_apply] at hlt
+  have h1 := M.timeIterRaw_spec_of_expected hfin c₁ s
+  have h2 := M.timeIterRaw_spec_of_expected hfin c₂ s
   have hm := M.marginal_lt_of_lt h2.1 hlt; rw [h1.2.2, h2.2.2] at hm
   exact hm.not_ge ((M.eulerRHS_antitone_policy hc _ s.1 s.2.1 s.2.2).trans
     (M.eulerRHS_monotone_xi c₁ s.1 s.2.1 s.2.2 h1.2.1 hlt.le))
 
-/-- **Topological conjugacy `T̃ H = H T`** (Lemma A.7). -/
-theorem conjIter_toConjugate (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy) :
-    M.conjIter hfin (M.toConjugate c) = M.toConjugate (M.timeIter hfin c) := by
-  rw [← M.toConjugate_fromConjugate (M.conjIter hfin (M.toConjugate c))]
+theorem timeIter_monotone (hfin : M.FiniteExpectationAssump) {c₁ c₂ : M.CandidatePolicy}
+    (hc : ∀ s, c₁ s ≤ c₂ s) (s : M.StateSpace) :
+    M.timeIter hfin c₁ s ≤ M.timeIter hfin c₂ s :=
+  M.timeIter_monotone_of_expected hfin.toExpectedMonotoneAssump hc s
+
+/-- **Topological conjugacy `T̃ H = H T`** under `ExpectedMonotoneAssump` (Lemma A.5). -/
+theorem conjIter_toConjugate_of_expected (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy) :
+    M.conjIterOfExpected hfin (M.toConjugate c) =
+      M.toConjugate (M.timeIterOfExpected hfin c) := by
+  rw [← M.toConjugate_fromConjugate (M.conjIterOfExpected hfin (M.toConjugate c))]
   exact congrArg M.toConjugate (by ext s; exact (M.timeIterRaw_eq_fromConjugate hfin c s).symm)
 
-/-- Inverse topological conjugacy `H⁻¹ T̃ = T H⁻¹` (Lemma A.7). -/
-theorem fromConjugate_conjIter (hfin : M.FiniteExpectationAssump) (h : M.ConjugateFn) :
-    M.fromConjugate (M.conjIter hfin h) = M.timeIter hfin (M.fromConjugate h) :=
+theorem conjIter_toConjugate (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy) :
+    M.conjIter hfin (M.toConjugate c) = M.toConjugate (M.timeIter hfin c) :=
+  M.conjIter_toConjugate_of_expected hfin.toExpectedMonotoneAssump c
+
+/-- Inverse topological conjugacy `H⁻¹ T̃ = T H⁻¹` (Lemma A.5). -/
+theorem fromConjugate_conjIter (hfin : M.ExpectedMonotoneAssump) (h : M.ConjugateFn) :
+    M.fromConjugate (M.conjIterOfExpected hfin h) =
+      M.timeIterOfExpected hfin (M.fromConjugate h) :=
   M.toConjugateEquiv.injective (by
-    change M.toConjugate (M.fromConjugate (M.conjIter hfin h)) =
-      M.toConjugate (M.timeIter hfin (M.fromConjugate h))
-    rw [M.toConjugate_fromConjugate, ← M.conjIter_toConjugate hfin, M.toConjugate_fromConjugate])
+    change M.toConjugate (M.fromConjugate (M.conjIterOfExpected hfin h)) =
+      M.toConjugate (M.timeIterOfExpected hfin (M.fromConjugate h))
+    rw [M.toConjugate_fromConjugate, ← M.conjIter_toConjugate_of_expected hfin,
+      M.toConjugate_fromConjugate])
 
 end SelfMappingAndConjugacy
 
-/-! ## 6. Order Preservation and Discounting -/
+/-! ## 6. Order Preservation and Discounting (Lemmas A.6–A.7) -/
 
 section OrderAndDiscounting
 
@@ -1060,13 +1123,13 @@ section OrderAndDiscounting
 
 variable (M : SavingsModel Z N E)
 
-/-- **Order preservation of `T̃`** on `ℋ_ext` (Lemma A.8). -/
-theorem extConjIter_monotone (hfin : M.FiniteExpectationAssump) {h₁ h₂ : M.ExtConjugateFn}
+/-- **Order preservation of `T̃`** on `ℋ_ext` (Lemma A.6). -/
+theorem extConjIter_monotone (hfin : M.ExpectedMonotoneAssump) {h₁ h₂ : M.ExtConjugateFn}
     (hle : ∀ s, h₁ s ≤ h₂ s) (s : M.StateSpace) :
     M.extConjIter hfin h₁ s ≤ M.extConjIter hfin h₂ s := by
-  by_contra! hlt
-  rw [extConjIter_apply, extConjIter_apply] at hlt
-  have h1 := M.conjIterRaw_spec hfin h₁ s; have h2 := M.conjIterRaw_spec hfin h₂ s
+  by_contra! hlt; rw [extConjIter_apply, extConjIter_apply] at hlt
+  have h1 := M.conjIterRaw_spec hfin h₁ s
+  have h2 := M.conjIterRaw_spec hfin h₂ s
   have hlt_enn := (ENNReal.ofReal_lt_ofReal_iff h1.2.2.1).2 hlt
   have hk := M.conjEulerRHS_antitone_kappa h₁ s.1 s.2.1 s.2.2 h2.1 hlt_enn.le
   have hfn : M.conjEulerRHS h₁ (ENNReal.ofReal (M.conjIterRaw h₂ s)) s.1 s.2.1 s.2.2 ≤
@@ -1074,55 +1137,68 @@ theorem extConjIter_monotone (hfin : M.FiniteExpectationAssump) {h₁ h₂ : M.E
     min_le_min (max_le_max (M.expectedExtConj_mono_fn hle _ s.1 s.2.1 s.2.2) le_rfl) le_rfl
   rw [← h1.2.2.2] at hk; rw [← h2.2.2.2] at hfn; exact hlt_enn.not_ge (hk.trans hfn)
 
-/-- **Order preservation of `T̃`** on `ℋ` (Lemma A.8). -/
+/-- **Order preservation of `T̃`** on `ℋ` under `ExpectedMonotoneAssump` (Lemma A.6). -/
+theorem conjIter_monotone_of_expected (hfin : M.ExpectedMonotoneAssump) {h₁ h₂ : M.ConjugateFn}
+    (hle : ∀ s, h₁ s ≤ h₂ s) (s : M.StateSpace) :
+    M.conjIterOfExpected hfin h₁ s ≤ M.conjIterOfExpected hfin h₂ s :=
+  M.extConjIter_monotone hfin hle s
+
 theorem conjIter_monotone (hfin : M.FiniteExpectationAssump) {h₁ h₂ : M.ConjugateFn}
     (hle : ∀ s, h₁ s ≤ h₂ s) (s : M.StateSpace) :
-    M.conjIter hfin h₁ s ≤ M.conjIter hfin h₂ s := M.extConjIter_monotone hfin hle s
+    M.conjIter hfin h₁ s ≤ M.conjIter hfin h₂ s :=
+  M.conjIter_monotone_of_expected hfin.toExpectedMonotoneAssump hle s
 
-/-- Endomorphism view of `T̃ : ℋ_ext → ℋ_ext` for iterating on shifted functions. -/
+/-- Endomorphism view of `T̃ : ℋ_ext → ℋ_ext` under `ExpectedMonotoneAssump`. -/
+@[expose] noncomputable def extConjIterStepOfExpected (hfin : M.ExpectedMonotoneAssump)
+    (h : M.ExtConjugateFn) : M.ExtConjugateFn :=
+  (M.extConjIter hfin h).toExtConjugateFn
+
+/-- Endomorphism view of `T̃ : ℋ_ext → ℋ_ext` under `FiniteExpectationAssump`. -/
 @[expose] noncomputable def extConjIterStep (hfin : M.FiniteExpectationAssump)
-    (h : M.ExtConjugateFn) : M.ExtConjugateFn := (M.extConjIter hfin h).toExtConjugateFn
+    (h : M.ExtConjugateFn) : M.ExtConjugateFn :=
+  M.extConjIterStepOfExpected hfin.toExpectedMonotoneAssump h
 
-private lemma extConjIterStep_iterate_mono (hfin : M.FiniteExpectationAssump)
+private lemma extConjIterStep_iterate_mono (hfin : M.ExpectedMonotoneAssump)
     {h₁ h₂ : M.ExtConjugateFn} (hle : ∀ s, h₁ s ≤ h₂ s) (k : ℕ) (s : M.StateSpace) :
-    ((M.extConjIterStep hfin)^[k] h₁) s ≤ ((M.extConjIterStep hfin)^[k] h₂) s := by
+    ((M.extConjIterStepOfExpected hfin)^[k] h₁) s ≤
+      ((M.extConjIterStepOfExpected hfin)^[k] h₂) s := by
   induction k generalizing s with
   | zero => exact hle s
   | succ k ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     exact M.extConjIter_monotone hfin ih s
 
-lemma extConjIterStep_iterate_toExtConjugateFn (hfin : M.FiniteExpectationAssump)
+lemma extConjIterStep_iterate_toExtConjugateFn (hfin : M.ExpectedMonotoneAssump)
     (h : M.ConjugateFn) (k : ℕ) :
-    ((M.conjIter hfin)^[k] h).toExtConjugateFn =
-      (M.extConjIterStep hfin)^[k] h.toExtConjugateFn := by
+    ((M.conjIterOfExpected hfin)^[k] h).toExtConjugateFn =
+      (M.extConjIterStepOfExpected hfin)^[k] h.toExtConjugateFn := by
   induction k generalizing h with
   | zero => rfl
-  | succ k ih => simp only [Function.iterate_succ_apply, ih (M.conjIter hfin h)]; rfl
+  | succ k ih => simp only [Function.iterate_succ_apply, ih (M.conjIterOfExpected hfin h)]; rfl
 
 private lemma min_max_add_le (a b c d : ℝ≥0∞) :
     min (max (a + d) b) c ≤ min (max a b) c + d := by
   rcases le_total (max a b) c with hle | hle
-  · rw [min_eq_left hle]
-    exact (min_le_left _ _).trans (max_le (add_le_add (le_max_left a b) le_rfl)
-      ((le_max_right a b).trans le_self_add))
+  · rw [min_eq_left hle]; exact (min_le_left _ _).trans (max_le (add_le_add (le_max_left a b)
+      le_rfl) ((le_max_right a b).trans le_self_add))
   · rw [min_eq_right hle]; exact (min_le_right _ _).trans le_self_add
 
-/-- **Discounting under `T̃`** (Lemma A.9):
-`T̃^k(h + γ)(w, z, θ) ≤ (T̃^k h)(w, z, θ) + γ * f_k^1(z, θ)` for all `h ∈ ℋ_ext`, `γ ≥ 0`, `k`. -/
-theorem extConjIterStep_addConst_le (hfin : M.FiniteExpectationAssump) (h : M.ExtConjugateFn)
-    {γ : ℝ} (hγ : 0 ≤ γ) (k : ℕ) (s : M.StateSpace) :
-    ((M.extConjIterStep hfin)^[k] (h.addConst γ hγ)) s ≤
-      ((M.extConjIterStep hfin)^[k] h) s + γ * M.discountPower 1 k s.2.1 s.2.2 := by
+/-- **Discounting under `T̃`** (Lemma A.7):
+`T̃^k(h + γ)(w, z, θ) ≤ (T̃^k h)(w, z, θ) + γ * f_k^1(z, θ)` for `h ∈ ℋ_ext`, `γ ≥ 0`, `k`. -/
+theorem extConjIterStep_addConst_le_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (h : M.ExtConjugateFn) {γ : ℝ} (hγ : 0 ≤ γ) (k : ℕ) (s : M.StateSpace) :
+    ((M.extConjIterStepOfExpected hfin)^[k] (h.addConst γ hγ)) s ≤
+      ((M.extConjIterStepOfExpected hfin)^[k] h) s + γ * M.discountPower 1 k s.2.1 s.2.2 := by
   induction k generalizing s with
   | zero => simp [M.discountPower_zero 1 s.2.1 s.2.2]
   | succ k ih =>
     rcases s with ⟨w, z, θ⟩
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    change M.conjIterRaw ((M.extConjIterStep hfin)^[k] (h.addConst γ hγ)) (w, z, θ) ≤
-      M.conjIterRaw ((M.extConjIterStep hfin)^[k] h) (w, z, θ) + γ * M.discountPower 1 (k + 1) z θ
-    set fk := (M.extConjIterStep hfin)^[k] h
-    set fkγ := (M.extConjIterStep hfin)^[k] (h.addConst γ hγ)
+    change M.conjIterRaw ((M.extConjIterStepOfExpected hfin)^[k] (h.addConst γ hγ)) (w, z, θ) ≤
+      M.conjIterRaw ((M.extConjIterStepOfExpected hfin)^[k] h) (w, z, θ) +
+        γ * M.discountPower 1 (k + 1) z θ
+    set fk := (M.extConjIterStepOfExpected hfin)^[k] h
+    set fkγ := (M.extConjIterStepOfExpected hfin)^[k] (h.addConst γ hγ)
     have hspec_γ := M.conjIterRaw_spec hfin fkγ (w, z, θ)
     have hspec_0 := M.conjIterRaw_spec hfin fk (w, z, θ)
     have hκ_le : ENNReal.ofReal (M.conjIterRaw fk (w, z, θ)) ≤
@@ -1169,7 +1245,7 @@ theorem extConjIterStep_addConst_le (hfin : M.FiniteExpectationAssump) (h : M.Ex
       rw [expectedExtConj_def, expectedExtConj_def]
       refine (Finset.sum_le_sum fun z' _ ↦
         (mul_le_mul_of_nonneg_left (hterm z') bot_le).trans_eq (mul_add _ _ _)).trans_eq ?_
-      rw [Finset.sum_add_distrib, M.discountPower_succ hfin 1 k z θ, Finset.mul_sum,
+      rw [Finset.sum_add_distrib, M.discountPower_succ_of_expected hfin 1 k z θ, Finset.mul_sum,
         ENNReal.ofReal_sum_of_nonneg fun z' _ ↦ mul_nonneg hγ (mul_nonneg (hst.1 z z')
           (mul_nonneg (M.diagEntry_nonneg 1 z') (M.discountPower_nonneg 1 k _ _)))]
       congr 1; exact Finset.sum_congr rfl fun z' _ ↦ by
@@ -1179,8 +1255,7 @@ theorem extConjIterStep_addConst_le (hfin : M.FiniteExpectationAssump) (h : M.Ex
       conv_lhs => rw [hspec_γ.2.2.2, conjEulerRHS_eq_expectedExtConj]
       conv_rhs => lhs; rw [conjEulerRHS_eq_expectedExtConj]
       exact (min_le_min (max_le_max hexp_le le_rfl) le_rfl).trans (min_max_add_le _ _ _ _)
-    have h2 := M.conjEulerRHS_antitone_kappa fk w z θ hspec_0.1 hκ_le
-    rw [← hspec_0.2.2.2] at h2
+    have h2 := M.conjEulerRHS_antitone_kappa fk w z θ hspec_0.1 hκ_le; rw [← hspec_0.2.2.2] at h2
     have hfd : 0 ≤ γ * M.discountPower 1 (k + 1) z θ :=
       mul_nonneg hγ (M.discountPower_nonneg 1 (k + 1) z θ)
     have hrhs : ENNReal.ofReal (M.conjIterRaw fkγ (w, z, θ)) ≤
@@ -1191,13 +1266,25 @@ theorem extConjIterStep_addConst_le (hfin : M.FiniteExpectationAssump) (h : M.Ex
       ENNReal.toReal_ofReal (add_nonneg hspec_0.2.2.1.le hfd)] using
       ENNReal.toReal_mono ENNReal.ofReal_ne_top hrhs
 
+theorem extConjIterStep_addConst_le (hfin : M.FiniteExpectationAssump) (h : M.ExtConjugateFn)
+    {γ : ℝ} (hγ : 0 ≤ γ) (k : ℕ) (s : M.StateSpace) :
+    ((M.extConjIterStep hfin)^[k] (h.addConst γ hγ)) s ≤
+      ((M.extConjIterStep hfin)^[k] h) s + γ * M.discountPower 1 k s.2.1 s.2.2 :=
+  M.extConjIterStep_addConst_le_of_expected hfin.toExpectedMonotoneAssump h hγ k s
+
+lemma conjIter_iterate_addConst_le_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (h : M.ConjugateFn) {γ : ℝ} (hγ : 0 ≤ γ) (k : ℕ) (s : M.StateSpace) :
+    ((M.extConjIterStepOfExpected hfin)^[k] (h.toExtConjugateFn.addConst γ hγ)) s ≤
+      ((M.conjIterOfExpected hfin)^[k] h) s + γ * M.discountPower 1 k s.2.1 s.2.2 :=
+  (congrArg (fun f : M.ExtConjugateFn ↦ f s)
+    (M.extConjIterStep_iterate_toExtConjugateFn hfin h k)).symm ▸
+    M.extConjIterStep_addConst_le_of_expected hfin h.toExtConjugateFn hγ k s
+
 lemma conjIter_iterate_addConst_le (hfin : M.FiniteExpectationAssump) (h : M.ConjugateFn)
     {γ : ℝ} (hγ : 0 ≤ γ) (k : ℕ) (s : M.StateSpace) :
     ((M.extConjIterStep hfin)^[k] (h.toExtConjugateFn.addConst γ hγ)) s ≤
       ((M.conjIter hfin)^[k] h) s + γ * M.discountPower 1 k s.2.1 s.2.2 :=
-  (congrArg (fun f : M.ExtConjugateFn ↦ f s)
-    (M.extConjIterStep_iterate_toExtConjugateFn hfin h k)).symm ▸
-    M.extConjIterStep_addConst_le hfin h.toExtConjugateFn hγ k s
+  M.conjIter_iterate_addConst_le_of_expected hfin.toExpectedMonotoneAssump h hγ k s
 
 end OrderAndDiscounting
 
@@ -1207,133 +1294,191 @@ section ContractionAndConvergence
 
 variable (M : SavingsModel Z N E)
 
-/-- Eventual contraction inequality on `(ℋ, d)`. -/
-theorem dist_conjIter_iterate_le (hfin : M.FiniteExpectationAssump)
+/-- Eventual contraction inequality on `(ℋ, d)` under `ExpectedMonotoneAssump`. -/
+theorem dist_conjIter_iterate_le (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) :
     ∃ (n : ℕ) (lam : ℝ), 0 < n ∧ 0 < lam ∧ lam < 1 ∧
       ∀ (k : ℕ), n ≤ k → ∀ (h₁ h₂ : M.ConjugateFn),
-        dist ((M.conjIter hfin)^[k] h₁) ((M.conjIter hfin)^[k] h₂) ≤ lam ^ k * dist h₁ h₂ := by
+        dist ((M.conjIterOfExpected hfin)^[k] h₁) ((M.conjIterOfExpected hfin)^[k] h₂) ≤
+          lam ^ k * dist h₁ h₂ := by
   obtain ⟨n, lam, hn_pos, hlam_pos, hlam_lt, hpow⟩ :=
-    M.exists_eventual_contraction_discountPower hfin hunif
+    M.exists_eventual_contraction_discountPower_of_expected hfin hunif
   refine ⟨n, lam, hn_pos, hlam_pos, hlam_lt, fun k hk h₁ h₂ ↦ ?_⟩
   have hhalf : ∀ a b : M.ConjugateFn, ∀ s : M.StateSpace,
-      ((M.conjIter hfin)^[k] a) s - ((M.conjIter hfin)^[k] b) s ≤ lam ^ k * dist a b :=
-    fun a b s ↦ by
-      have ha_le : ∀ s', a.toExtConjugateFn s' ≤
-          (b.toExtConjugateFn.addConst (dist a b) dist_nonneg) s' := fun s' ↦ by
-        have := (le_abs_self (a s' - b s')).trans
-          (M.abs_extConj_sub_le_extConjDist a.toExtConjugateFn b.toExtConjugateFn s')
-        change _ ≤ b s' + M.extConjDist a.toExtConjugateFn b.toExtConjugateFn; linarith
-      have heq_a := congrFun (congrArg (fun f : M.ExtConjugateFn ↦ (f : M.StateSpace → ℝ))
-        (M.extConjIterStep_iterate_toExtConjugateFn hfin a k)) s
-      linarith [M.extConjIterStep_iterate_mono hfin ha_le k s,
-        M.conjIter_iterate_addConst_le hfin b (dist_nonneg (x := a) (y := b)) k s,
-        mul_le_mul_of_nonneg_left (hpow 1 s.2.1 s.2.2 k hk) (dist_nonneg (x := a) (y := b)), heq_a]
+      ((M.conjIterOfExpected hfin)^[k] a) s - ((M.conjIterOfExpected hfin)^[k] b) s ≤
+        lam ^ k * dist a b := fun a b s ↦ by
+    have ha_le : ∀ s', a.toExtConjugateFn s' ≤
+        (b.toExtConjugateFn.addConst (dist a b) dist_nonneg) s' := fun s' ↦ by
+      have := (le_abs_self (a s' - b s')).trans
+        (M.abs_extConj_sub_le_extConjDist a.toExtConjugateFn b.toExtConjugateFn s')
+      change _ ≤ b s' + M.extConjDist a.toExtConjugateFn b.toExtConjugateFn; linarith
+    have heq_a := congrFun (congrArg (fun f : M.ExtConjugateFn ↦ (f : M.StateSpace → ℝ))
+      (M.extConjIterStep_iterate_toExtConjugateFn hfin a k)) s
+    linarith [M.extConjIterStep_iterate_mono hfin ha_le k s,
+      M.conjIter_iterate_addConst_le_of_expected hfin b (dist_nonneg (x := a) (y := b)) k s,
+      mul_le_mul_of_nonneg_left (hpow 1 s.2.1 s.2.2 k hk) (dist_nonneg (x := a) (y := b)), heq_a]
   exact ciSup_le fun s ↦ abs_sub_le_iff.mpr ⟨hhalf h₁ h₂ s, dist_comm h₁ h₂ ▸ hhalf h₂ h₁ s⟩
 
 /-- `T̃^n` is a contraction on `(ℋ, d)` for sufficiently large `n`. -/
-theorem contractingWith_conjIter_iterate (hfin : M.FiniteExpectationAssump)
+theorem contractingWith_conjIter_iterate (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) :
-    ∃ (n : ℕ) (K : ℝ≥0), 0 < n ∧ K < 1 ∧ ContractingWith K ((M.conjIter hfin)^[n]) := by
+    ∃ (n : ℕ) (K : ℝ≥0), 0 < n ∧ K < 1 ∧
+      ContractingWith K ((M.conjIterOfExpected hfin)^[n]) := by
   obtain ⟨n, lam, hn_pos, hlam_pos, hlam_lt, hdist⟩ := M.dist_conjIter_iterate_le hfin hunif
   let Knn : ℝ≥0 := ⟨lam ^ n, pow_nonneg hlam_pos.le n⟩
   have hK_lt : Knn < 1 := NNReal.coe_lt_one.mp (pow_lt_one₀ hlam_pos.le hlam_lt hn_pos.ne')
   refine ⟨n, Knn, hn_pos, hK_lt, hK_lt, fun h₁ h₂ ↦ ?_⟩
   rw [edist_dist, edist_dist, ENNReal.coe_nnreal_eq]
-  change ENNReal.ofReal (dist ((M.conjIter hfin)^[n] h₁) ((M.conjIter hfin)^[n] h₂)) ≤
+  change ENNReal.ofReal
+      (dist ((M.conjIterOfExpected hfin)^[n] h₁) ((M.conjIterOfExpected hfin)^[n] h₂)) ≤
     ENNReal.ofReal (lam ^ n) * ENNReal.ofReal (dist h₁ h₂)
   rw [← ENNReal.ofReal_mul (pow_nonneg hlam_pos.le n)]
   exact ENNReal.ofReal_le_ofReal (hdist n le_rfl h₁ h₂)
 
 /-- Unique fixed point `h* ∈ ℋ` of `T̃`. -/
-noncomputable def optimalConj (hfin : M.FiniteExpectationAssump)
+noncomputable def optimalConj (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) : M.ConjugateFn :=
   let _ := M.instNonemptyConjugateFn
   let h := M.contractingWith_conjIter_iterate hfin hunif
-  h.choose_spec.choose_spec.2.2.fixedPoint ((M.conjIter hfin)^[h.choose])
+  h.choose_spec.choose_spec.2.2.fixedPoint ((M.conjIterOfExpected hfin)^[h.choose])
 
-lemma optimalConj_fixedPoint (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump) :
-    M.conjIter hfin (M.optimalConj hfin hunif) = M.optimalConj hfin hunif :=
+lemma optimalConj_fixedPoint (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump) :
+    M.conjIterOfExpected hfin (M.optimalConj hfin hunif) = M.optimalConj hfin hunif :=
   let _ := M.instNonemptyConjugateFn
   (M.contractingWith_conjIter_iterate hfin hunif).choose_spec.choose_spec.2.2
     |>.isFixedPt_fixedPoint_iterate
 
-lemma unique_conjIter_fixedPoint (hfin : M.FiniteExpectationAssump)
-    (hunif : M.UniformSpectralAssump) {h : M.ConjugateFn} (hh : M.conjIter hfin h = h) :
+lemma unique_conjIter_fixedPoint (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
+    {h : M.ConjugateFn} (hh : M.conjIterOfExpected hfin h = h) :
     h = M.optimalConj hfin hunif := by
   let _ := M.instNonemptyConjugateFn
   have hcw := (M.contractingWith_conjIter_iterate hfin hunif).choose_spec.choose_spec.2.2
-  simpa [optimalConj, ((show Function.IsFixedPt (M.conjIter hfin) h from hh).iterate _).eq] using
-    hcw.dist_le_of_fixedPoint h hcw.fixedPoint_isFixedPt
+  simpa [optimalConj, ((show Function.IsFixedPt (M.conjIterOfExpected hfin) h from
+    hh).iterate _).eq] using hcw.dist_le_of_fixedPoint h hcw.fixedPoint_isFixedPt
+
+/-- **Unique optimal policy `c* ∈ 𝒞`** under `ExpectedMonotoneAssump` (Theorem 2.1(1)). -/
+@[expose] noncomputable def optimalPolicyOfExpected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) : M.CandidatePolicy :=
+  M.fromConjugate (M.optimalConj hfin hunif)
 
 /-- **Unique optimal policy `c* ∈ 𝒞`** (Theorem 2.1(1)). -/
 @[expose] noncomputable def optimalPolicy (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) : M.CandidatePolicy :=
-  M.fromConjugate (M.optimalConj hfin hunif)
+  M.optimalPolicyOfExpected hfin.toExpectedMonotoneAssump hunif
 
-/-- Fixed-point property `T c* = c*` of the optimal policy (`\label{t:opt}`(1)). -/
+/-- Fixed-point property `T c* = c*` under `ExpectedMonotoneAssump` (Theorem 2.1(1)). -/
+theorem optimalPolicy_fixedPoint_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) :
+    M.timeIterOfExpected hfin (M.optimalPolicyOfExpected hfin hunif) =
+      M.optimalPolicyOfExpected hfin hunif := by
+  rw [optimalPolicyOfExpected, ← M.fromConjugate_conjIter hfin, M.optimalConj_fixedPoint hfin hunif]
+
+/-- Fixed-point property `T c* = c*` of the optimal policy (Theorem 2.1(1)). -/
 theorem optimalPolicy_fixedPoint (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) :
-    M.timeIter hfin (M.optimalPolicy hfin hunif) = M.optimalPolicy hfin hunif := by
-  rw [optimalPolicy, ← M.fromConjugate_conjIter hfin, M.optimalConj_fixedPoint hfin hunif]
+    M.timeIter hfin (M.optimalPolicy hfin hunif) = M.optimalPolicy hfin hunif :=
+  M.optimalPolicy_fixedPoint_of_expected hfin.toExpectedMonotoneAssump hunif
+
+/-- Uniqueness of the fixed point of `T` in `𝒞` under `ExpectedMonotoneAssump` (Theorem 2.1(1)). -/
+theorem unique_timeIter_fixedPoint_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) {c : M.CandidatePolicy}
+    (hc : M.timeIterOfExpected hfin c = c) : c = M.optimalPolicyOfExpected hfin hunif := by
+  have hconj : M.conjIterOfExpected hfin (M.toConjugate c) = M.toConjugate c := by
+    rw [M.conjIter_toConjugate_of_expected hfin c, hc]
+  rw [← M.fromConjugate_toConjugate c,
+    M.unique_conjIter_fixedPoint hfin hunif hconj, optimalPolicyOfExpected]
 
 /-- Uniqueness of the fixed point of `T` in `𝒞` (Theorem 2.1(1)). -/
 theorem unique_timeIter_fixedPoint (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) {c : M.CandidatePolicy} (hc : M.timeIter hfin c = c) :
-    c = M.optimalPolicy hfin hunif := by
-  have hconj : M.conjIter hfin (M.toConjugate c) = M.toConjugate c := by
-    rw [M.conjIter_toConjugate hfin c, hc]
-  rw [← M.fromConjugate_toConjugate c, M.unique_conjIter_fixedPoint hfin hunif hconj, optimalPolicy]
+    c = M.optimalPolicy hfin hunif :=
+  M.unique_timeIter_fixedPoint_of_expected hfin.toExpectedMonotoneAssump hunif hc
 
-/-- Euler equation `M.EulerCondition c*` for the optimal policy (`\label{t:opt}`(1)). -/
-theorem optimalPolicy_euler (hfin : M.FiniteExpectationAssump)
-    (hunif : M.UniformSpectralAssump) : M.EulerCondition (M.optimalPolicy hfin hunif) := fun s ↦ by
-  have hfix : M.timeIterRaw (M.optimalPolicy hfin hunif) s = M.optimalPolicy hfin hunif s :=
-    congrArg (fun c : M.CandidatePolicy ↦ c s) (M.optimalPolicy_fixedPoint hfin hunif)
-  simpa [hfix] using (M.timeIterRaw_spec hfin (M.optimalPolicy hfin hunif) s).2.2
+/-- Euler equation `M.EulerCondition c*` under `ExpectedMonotoneAssump` (Theorem 2.1(1)). -/
+theorem optimalPolicy_euler_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) :
+    M.EulerCondition (M.optimalPolicyOfExpected hfin hunif) := fun s ↦ by
+  have hfix : M.timeIterRaw (M.optimalPolicyOfExpected hfin hunif) s =
+      M.optimalPolicyOfExpected hfin hunif s :=
+    congrArg (fun c : M.CandidatePolicy ↦ c s) (M.optimalPolicy_fixedPoint_of_expected hfin hunif)
+  simpa [hfix] using
+    (M.timeIterRaw_spec_of_expected hfin (M.optimalPolicyOfExpected hfin hunif) s).2.2
+
+/-- Euler equation `M.EulerCondition c*` for the optimal policy (Theorem 2.1(1)). -/
+theorem optimalPolicy_euler (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump) :
+    M.EulerCondition (M.optimalPolicy hfin hunif) :=
+  M.optimalPolicy_euler_of_expected hfin.toExpectedMonotoneAssump hunif
+
+/-- Every candidate policy satisfying `M.EulerCondition` equals `c*` (`ExpectedMonotoneAssump`). -/
+theorem unique_euler_candidatePolicy_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) {c : M.CandidatePolicy} (heul : M.EulerCondition c) :
+    c = M.optimalPolicyOfExpected hfin hunif :=
+  M.unique_timeIter_fixedPoint_of_expected hfin hunif (by
+    ext s; rw [M.timeIter_eq_iff_of_expected hfin c s (c s)]
+    exact ⟨c.nonneg s, c.le_wealth s, heul s⟩)
 
 /-- Every candidate policy `c ∈ 𝒞` satisfying the Euler equation equals `c*`. -/
 theorem unique_euler_candidatePolicy (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) {c : M.CandidatePolicy} (heul : M.EulerCondition c) :
     c = M.optimalPolicy hfin hunif :=
-  M.unique_timeIter_fixedPoint hfin hunif (by
-    ext s; rw [M.timeIter_eq_iff hfin c s (c s)]; exact ⟨c.nonneg s, c.le_wealth s, heul s⟩)
+  M.unique_euler_candidatePolicy_of_expected hfin.toExpectedMonotoneAssump hunif heul
 
-private lemma fromConjugate_conjIter_iterate (hfin : M.FiniteExpectationAssump)
+private lemma fromConjugate_conjIter_iterate (hfin : M.ExpectedMonotoneAssump)
     (c : M.CandidatePolicy) (k : ℕ) :
-    M.fromConjugate ((M.conjIter hfin)^[k] (M.toConjugate c)) = (M.timeIter hfin)^[k] c := by
+    M.fromConjugate ((M.conjIterOfExpected hfin)^[k] (M.toConjugate c)) =
+      (M.timeIterOfExpected hfin)^[k] c := by
   induction k with
   | zero => exact M.fromConjugate_toConjugate c
   | succ k ih => simp only [Function.iterate_succ_apply', M.fromConjugate_conjIter, ih]
 
-/-- **Metric convergence `ρ(T^k c, c*) → 0`** for `c ∈ 𝒞` (Theorem 2.1(3)). -/
-theorem tendsto_dist_timeIter_iterate (hfin : M.FiniteExpectationAssump)
+/-- **Metric convergence `ρ(T^k c, c*) → 0`** under `ExpectedMonotoneAssump` (Theorem 2.1(3)). -/
+theorem tendsto_dist_timeIter_iterate_of_expected (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) (c : M.CandidatePolicy) :
-    Tendsto (fun k : ℕ ↦ dist ((M.timeIter hfin)^[k] c) (M.optimalPolicy hfin hunif))
+    Tendsto (fun k : ℕ ↦
+        dist ((M.timeIterOfExpected hfin)^[k] c) (M.optimalPolicyOfExpected hfin hunif))
       atTop (𝓝 0) := by
   obtain ⟨n, lam, _, hlam_pos, hlam_lt, hdist⟩ := M.dist_conjIter_iterate_le hfin hunif
-  have hbound : ∀ᶠ k : ℕ in atTop, dist ((M.timeIter hfin)^[k] c) (M.optimalPolicy hfin hunif) ≤
-      lam ^ k * dist (M.toConjugate c) (M.optimalConj hfin hunif) := by
+  have hbound : ∀ᶠ k : ℕ in atTop,
+      dist ((M.timeIterOfExpected hfin)^[k] c) (M.optimalPolicyOfExpected hfin hunif) ≤
+        lam ^ k * dist (M.toConjugate c) (M.optimalConj hfin hunif) := by
     filter_upwards [eventually_ge_atTop n] with k hk
-    rw [← M.fromConjugate_conjIter_iterate hfin c k, optimalPolicy, M.dist_fromConjugate]
-    nth_rw 1 [← ((show Function.IsFixedPt (M.conjIter hfin) (M.optimalConj hfin hunif) from
-      M.optimalConj_fixedPoint hfin hunif).iterate k).eq]
+    rw [← M.fromConjugate_conjIter_iterate hfin c k, optimalPolicyOfExpected, M.dist_fromConjugate]
+    nth_rw 1 [← ((show Function.IsFixedPt (M.conjIterOfExpected hfin) (M.optimalConj hfin hunif)
+      from M.optimalConj_fixedPoint hfin hunif).iterate k).eq]
     exact hdist k hk (M.toConjugate c) (M.optimalConj hfin hunif)
   exact squeeze_zero' (Eventually.of_forall fun _ ↦ dist_nonneg) hbound (by
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hlam_pos.le hlam_lt).mul_const
       (dist (M.toConjugate c) (M.optimalConj hfin hunif)))
 
-/-- **Global convergence `T^k c → c*` in `(𝒞, ρ)`** (Theorem 2.1(3)). -/
+theorem tendsto_dist_timeIter_iterate (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) (c : M.CandidatePolicy) :
+    Tendsto (fun k : ℕ ↦ dist ((M.timeIter hfin)^[k] c) (M.optimalPolicy hfin hunif))
+      atTop (𝓝 0) :=
+  M.tendsto_dist_timeIter_iterate_of_expected hfin.toExpectedMonotoneAssump hunif c
+
+/-- **Global convergence `T^k c → c*` in `(𝒞, ρ)`** (`ExpectedMonotoneAssump`, Thm 2.1(3)). -/
+theorem tendsto_timeIter_iterate_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (c : M.CandidatePolicy) :
+    Tendsto (fun k : ℕ ↦ (M.timeIterOfExpected hfin)^[k] c) atTop
+      (𝓝 (M.optimalPolicyOfExpected hfin hunif)) :=
+  tendsto_iff_dist_tendsto_zero.mpr (M.tendsto_dist_timeIter_iterate_of_expected hfin hunif c)
+
 theorem tendsto_timeIter_iterate (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (c : M.CandidatePolicy) :
     Tendsto (fun k : ℕ ↦ (M.timeIter hfin)^[k] c) atTop (𝓝 (M.optimalPolicy hfin hunif)) :=
-  tendsto_iff_dist_tendsto_zero.mpr (M.tendsto_dist_timeIter_iterate hfin hunif c)
+  M.tendsto_timeIter_iterate_of_expected hfin.toExpectedMonotoneAssump hunif c
 
-/-- Pointwise convergence `(T^k c)(s) → c*(s)` on `S` (Theorem 2.1(3)). -/
+/-- Pointwise convergence `(T^k c)(s) → c*(s)` on `S` (`ExpectedMonotoneAssump`, Thm 2.1(3)). -/
+theorem tendsto_timeIter_iterate_apply_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (c : M.CandidatePolicy) (s : M.StateSpace) :
+    Tendsto (fun k : ℕ ↦ ((M.timeIterOfExpected hfin)^[k] c) s) atTop
+      (𝓝 (M.optimalPolicyOfExpected hfin hunif s)) :=
+  M.tendsto_apply_of_tendsto_candidatePolicy (M.tendsto_timeIter_iterate_of_expected hfin hunif c) s
+
 theorem tendsto_timeIter_iterate_apply (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (c : M.CandidatePolicy) (s : M.StateSpace) :
     Tendsto (fun k : ℕ ↦ ((M.timeIter hfin)^[k] c) s) atTop (𝓝 (M.optimalPolicy hfin hunif s)) :=
-  M.tendsto_apply_of_tendsto_candidatePolicy (M.tendsto_timeIter_iterate hfin hunif c) s
+  M.tendsto_timeIter_iterate_apply_of_expected hfin.toExpectedMonotoneAssump hunif c s
 
 end ContractionAndConvergence
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2601_00621.PlanarExtremalCandidates
 This module establishes connectedness, the $\sqrt{2n-4}$ spectral-radius lower bound, Euler
 bipartite cut bounds, the normalized Perron eigenvector with maximum entry `1`, and Claims 1–4
 from the proof of Lemma 4.1 (`\label{spanning}`) of Wenqian Zhang's *Some lemmas on spectral
-radius of graphs: including an application* (`arXiv:2601.00621v1`) under standard Lean axioms.
+radius of graphs: including an application* (`arXiv:2601.00621v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ radius of graphs: including an application* (`arXiv:2601.00621v1`) under standar
 ## Source correspondence
 
 Corresponds to Section 4 (lines 470–526) of
-`Lemmas_on_spectral_radius.tex` (`arXiv:2601.00621v1`):
+`Lemmas_on_spectral_radius.tex` (`arXiv:2601.00621v3`):
 - Lines 470–477 (`\label{spanning}`): connectivity of $G$ and $\rho(G) \ge \sqrt{2n-4}$.
 - Lines 479–509 (Claims 1–3): large-entry set $M$, degree lower bound on $M$,
   $x_{u''} \ge 997/1000$, and $x_u \le 3/100$ off $\{u', u''\}$.

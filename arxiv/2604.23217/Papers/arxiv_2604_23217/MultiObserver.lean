@@ -65,15 +65,14 @@ synchronously sampled measurements under attacks [extended version]"* (`arXiv:26
 
 ## Source correspondence
 
-- `main-v1.tex`, Section 4.1–4.3 (`\label{eq:multi-observer}`, `\label{eq:consistency-measure}`,
-  `\label{eq:selection-criterion}`, `\label{eq:interim-tildex-s}`, Theorem 1, Theorem 2).
-- Equation `\eqref{eq:consistency-measure}` writes strict inclusion `\subobsv_j \subset \supobsv_i`
+- `main-v1.tex`, Section 4.1–4.3 (Eqs. `(5)`–`(8)`, Theorem 1, Theorem 2).
+- Eq. `(6)` (`main-v1.tex:247`) writes strict inclusion `\subobsv_j \subset \supobsv_i`
   where the prose specifies `\subobsv_j \subseteq \supobsv_i`. When $N_a = 0$, both classes
   equal `{[N_c]}` and strict `\subset` is empty (`strict_subObserver_empty_when_zero_attacks`).
   The formalization uses `⊆`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix WithLp Set
 
@@ -98,7 +97,7 @@ abbrev ObserverIdx (Nc Na : ℕ) : Type :=
   SuperObserver Nc Na ⊕ SubObserver Nc Na
 
 /-- Sensor subset `S ⊆ Fin Nc` monitored by observer `o : ObserverIdx Nc Na`. -/
-def observerSensors {Nc Na : ℕ} : ObserverIdx Nc Na → Finset (Fin Nc)
+@[expose] def observerSensors {Nc Na : ℕ} : ObserverIdx Nc Na → Finset (Fin Nc)
   | Sum.inl s => s.1
   | Sum.inr s => s.1
 
@@ -164,7 +163,7 @@ end ObserverIndices
 section MultiObserverDynamics
 
 /-- Submatrix `C_S` formed by selecting rows of `C` indexed by `S : Finset (Fin Nc)`. -/
-def submatrixRows {Nc : ℕ} (M : Matrix (Fin Nc) (Fin Nc) ℝ) (S : Finset (Fin Nc)) :
+@[expose] def submatrixRows {Nc : ℕ} (M : Matrix (Fin Nc) (Fin Nc) ℝ) (S : Finset (Fin Nc)) :
     Matrix { i : Fin Nc // i ∈ S } (Fin Nc) ℝ :=
   M.submatrix Subtype.val id
 
@@ -178,7 +177,7 @@ lemma submatrixRows_apply {Nc : ℕ} (M : Matrix (Fin Nc) (Fin Nc) ℝ) (S : Fin
 
 /-- Vector restriction `v_S` selecting components `i ∈ S` from `v : EuclideanSpace ℝ (Fin Nc)`.
 -/
-def restrictSensors {Nc : ℕ} (S : Finset (Fin Nc)) (v : EuclideanSpace ℝ (Fin Nc)) :
+@[expose] def restrictSensors {Nc : ℕ} (S : Finset (Fin Nc)) (v : EuclideanSpace ℝ (Fin Nc)) :
     EuclideanSpace ℝ { i : Fin Nc // i ∈ S } :=
   toLp 2 fun i ↦ v i.1
 
@@ -215,7 +214,7 @@ lemma norm_restrictSensors_le {Nc : ℕ} (S : Finset (Fin Nc)) (v : EuclideanSpa
 
 /-- Sample-and-hold output innovation $C_S \hat{x}^S(t_k) + u_S(t_k) - y_S(t_k)$ at `s` with
 $t_k = \mathrm{sampleTime}\,t\,s$. -/
-noncomputable def observerInnovation {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
+@[expose] noncomputable def observerInnovation {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (S : Finset (Fin Nc)) (u y xhat : ℝ → EuclideanSpace ℝ (Fin Nc)) (t : ℕ → ℝ) (s : ℝ) :
     EuclideanSpace ℝ { i : Fin Nc // i ∈ S } :=
   let tk := sampleTime t s
@@ -249,7 +248,7 @@ lemma observerInnovation_eq_error {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
   linarith
 
 /-- Observer nonlinearity argument $\hat{m}^S(s)$ in equation (5). -/
-noncomputable def observerEstimatedInput {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
+@[expose] noncomputable def observerEstimatedInput {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (S : Finset (Fin Nc)) (K_S : Matrix (Fin Nc) { i : Fin Nc // i ∈ S } ℝ)
     (u y xhat : ℝ → EuclideanSpace ℝ (Fin Nc)) (t : ℕ → ℝ) (s : ℝ) :
     EuclideanSpace ℝ (Fin Nc) :=
@@ -264,7 +263,7 @@ lemma observerEstimatedInput_def {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
         Matrix.toEuclideanLin K_S (observerInnovation C S u y xhat t s) := rfl
 
 /-- Single sampled-data observer trajectory solving (5) for sensor subset `S`. -/
-def IsSingleObserverTrajectory {Nc : ℕ} (A B C : Matrix (Fin Nc) (Fin Nc) ℝ)
+@[expose] def IsSingleObserverTrajectory {Nc : ℕ} (A B C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (φ : EuclideanSpace ℝ (Fin Nc) → EuclideanSpace ℝ (Fin Nc))
     (S : Finset (Fin Nc)) (K_S L_S : Matrix (Fin Nc) { i : Fin Nc // i ∈ S } ℝ)
     (u y : ℝ → EuclideanSpace ℝ (Fin Nc)) (t : ℕ → ℝ)
@@ -277,7 +276,7 @@ def IsSingleObserverTrajectory {Nc : ℕ} (A B C : Matrix (Fin Nc) (Fin Nc) ℝ)
           Matrix.toEuclideanLin L_S (observerInnovation C S u y xhat t s))
         (Ici s) s
 
-@[simp, grind =]
+@[grind =]
 lemma isSingleObserverTrajectory_iff {Nc : ℕ} {A B C : Matrix (Fin Nc) (Fin Nc) ℝ}
     {φ : EuclideanSpace ℝ (Fin Nc) → EuclideanSpace ℝ (Fin Nc)}
     {S : Finset (Fin Nc)} {K_S L_S : Matrix (Fin Nc) { i : Fin Nc // i ∈ S } ℝ}
@@ -309,7 +308,7 @@ lemma isSingleObserverTrajectory_def {Nc : ℕ} (A B C : Matrix (Fin Nc) (Fin Nc
   rfl
 
 /-- Multi-observer trajectory family (equation (5)) indexed by `ObserverIdx Nc Na`. -/
-def IsMultiObserverTrajectory {Nc Na : ℕ} (A B C : Matrix (Fin Nc) (Fin Nc) ℝ)
+@[expose] def IsMultiObserverTrajectory {Nc Na : ℕ} (A B C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (φ : EuclideanSpace ℝ (Fin Nc) → EuclideanSpace ℝ (Fin Nc))
     (K L : ∀ o : ObserverIdx Nc Na, Matrix (Fin Nc) (observerSensorIdx o) ℝ)
     (u y : ℝ → EuclideanSpace ℝ (Fin Nc)) (t : ℕ → ℝ)
@@ -327,7 +326,7 @@ lemma isMultiObserverTrajectory_def {Nc Na : ℕ} (A B C : Matrix (Fin Nc) (Fin 
         IsSingleObserverTrajectory A B C φ (observerSensors o) (K o) (L o) u y t (xhat o)) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isMultiObserverTrajectory_iff {Nc Na : ℕ} {A B C : Matrix (Fin Nc) (Fin Nc) ℝ}
     {φ : EuclideanSpace ℝ (Fin Nc) → EuclideanSpace ℝ (Fin Nc)}
     {K L : ∀ o : ObserverIdx Nc Na, Matrix (Fin Nc) (observerSensorIdx o) ℝ}
@@ -361,7 +360,7 @@ lemma subObserversOf_nonempty {Nc Na : ℕ} (h : 2 * Na < Nc) (i : SuperObserver
 
 /-- Witness that when $N_a = 0$, every super-observer and sub-observer monitors all $N_c$ sensors,
 so the strict subset set $\{j \in \underline{\mathcal{O}} : \underline{\mathcal{O}}_j \subset
-\bar{\mathcal{O}}_i\}$ literally printed in `\eqref{eq:consistency-measure}` is empty. -/
+\bar{\mathcal{O}}_i\}$ literally printed in Eq. `(6)` (`main-v1.tex:247`) is empty. -/
 theorem strict_subObserver_empty_when_zero_attacks (Nc : ℕ)
     (i : SuperObserver Nc 0) (j : SubObserver Nc 0) :
     ¬ (j.1 ⊂ i.1) := by
@@ -373,7 +372,7 @@ theorem strict_subObserver_empty_when_zero_attacks (Nc : ℕ)
 
 /-- Consistency measure $\pi^i(s) = \max_{j \subseteq i} |\hat{\bar{x}}^i(s) -
 \hat{\underline{x}}^j(s)|$ (equation (6) using `⊆` so `N_a = 0` is well-defined). -/
-noncomputable def consistencyMeasure {Nc Na : ℕ} (h : 2 * Na < Nc)
+@[expose] noncomputable def consistencyMeasure {Nc Na : ℕ} (h : 2 * Na < Nc)
     (xhat : ObserverIdx Nc Na → ℝ → EuclideanSpace ℝ (Fin Nc))
     (i : SuperObserver Nc Na) (s : ℝ) : ℝ :=
   (subObserversOf i).sup' (subObserversOf_nonempty h i)
@@ -431,7 +430,7 @@ lemma selectedObserverIndex_le {Nc Na : ℕ} (h : 2 * Na < Nc)
 
 /-- Final secure state estimate $\hat{x}(s) = \hat{\bar{x}}^{\sigma(s)}(s) = \Phi(\hat{z}(s))$
 from equation (7). -/
-noncomputable def selectedEstimate {Nc Na : ℕ} (h : 2 * Na < Nc)
+@[expose] noncomputable def selectedEstimate {Nc Na : ℕ} (h : 2 * Na < Nc)
     (xhat : ObserverIdx Nc Na → ℝ → EuclideanSpace ℝ (Fin Nc)) (s : ℝ) :
     EuclideanSpace ℝ (Fin Nc) :=
   xhat (Sum.inl (selectedObserverIndex h xhat s)) s
@@ -542,7 +541,7 @@ end SelectionProcedure
 section StackedOperators
 
 /-- Kronecker-stacked matrix $\mathbb{I}_{N_{\mathcal{O}}} \otimes M$ on `Ω × Fin Nc`. -/
-def stackedMat {Ω : Type*} [DecidableEq Ω] {Nc : ℕ} (M : Matrix (Fin Nc) (Fin Nc) ℝ) :
+@[expose] def stackedMat {Ω : Type*} [DecidableEq Ω] {Nc : ℕ} (M : Matrix (Fin Nc) (Fin Nc) ℝ) :
     Matrix (Ω × Fin Nc) (Ω × Fin Nc) ℝ :=
   Matrix.of fun (o₁, i) (o₂, j) ↦ if o₁ = o₂ then M i j else 0
 
@@ -568,7 +567,7 @@ lemma stackedMat_submatrix {Ω : Type*} [DecidableEq Ω] {Nc : ℕ}
 
 /-- Stacked diagonal sector bound matrix $\bar{\mathbf{E}} = \mathbb{I}_{N_{\mathcal{O}}} \otimes
 \mathrm{diag}(\zeta_1, \dots, \zeta_{N_c})$. -/
-def stackedEBar (Ω : Type*) {Nc : ℕ} [DecidableEq Ω] (ζ : Fin Nc → ℝ) :
+@[expose] def stackedEBar (Ω : Type*) {Nc : ℕ} [DecidableEq Ω] (ζ : Fin Nc → ℝ) :
     Matrix (Ω × Fin Nc) (Ω × Fin Nc) ℝ :=
   diagonal (fun p : Ω × Fin Nc ↦ ζ p.2)
 
@@ -583,7 +582,7 @@ lemma stackedEBar_apply (Ω : Type*) {Nc : ℕ} [DecidableEq Ω]
 
 /-- Stacked block-diagonal measurement selection matrix
 $\mathbf{C}^* = \mathrm{diag}(C_{S_1}, \dots, C_{S_{N_{\mathcal{O}}}})$. -/
-def stackedCStar {Nc Na : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ) :
+@[expose] def stackedCStar {Nc Na : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ) :
     Matrix (Σ o : ObserverIdx Nc Na, observerSensorIdx o) (ObserverIdx Nc Na × Fin Nc) ℝ :=
   Matrix.of fun ⟨o₁, s⟩ (o₂, j) ↦ if o₁ = o₂ then C s.1 j else 0
 
@@ -610,7 +609,7 @@ lemma stackedCStar_submatrix {Nc Na : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ) (o
 /-- Stacked block-diagonal observer gain matrix
 $\mathrm{diag}(G^1, \dots, G^{N_{\mathcal{O}}})$ on `(Ω × Fin Nc) × (Σ o, observerSensorIdx o)`.
 -/
-def stackedGain {Nc Na : ℕ}
+@[expose] def stackedGain {Nc Na : ℕ}
     (G : ∀ o : ObserverIdx Nc Na, Matrix (Fin Nc) (observerSensorIdx o) ℝ) :
     Matrix (ObserverIdx Nc Na × Fin Nc) (Σ o : ObserverIdx Nc Na, observerSensorIdx o) ℝ :=
   Matrix.of fun (o₁, i) ⟨o₂, s⟩ ↦ if h : o₁ = o₂ then G o₁ i (h ▸ s) else 0
@@ -641,7 +640,7 @@ lemma stackedGain_submatrix {Nc Na : ℕ}
 
 /-- Stack a family of `EuclideanSpace ℝ (Fin Nc)` vectors indexed by `Ω` into
 `EuclideanSpace ℝ (Ω × Fin Nc)`. -/
-def stackVec {Ω : Type*} {Nc : ℕ} (v : Ω → EuclideanSpace ℝ (Fin Nc)) :
+@[expose] def stackVec {Ω : Type*} {Nc : ℕ} (v : Ω → EuclideanSpace ℝ (Fin Nc)) :
     EuclideanSpace ℝ (Ω × Fin Nc) :=
   toLp 2 fun p ↦ v p.1 p.2
 
@@ -650,7 +649,7 @@ lemma stackVec_def {Ω : Type*} {Nc : ℕ} (v : Ω → EuclideanSpace ℝ (Fin N
 
 /-- Extract the `o`-th block `EuclideanSpace ℝ (Fin Nc)` from `z : EuclideanSpace ℝ (Ω × Fin Nc)`.
 -/
-def unstackVec {Ω : Type*} {Nc : ℕ} (z : EuclideanSpace ℝ (Ω × Fin Nc)) (o : Ω) :
+@[expose] def unstackVec {Ω : Type*} {Nc : ℕ} (z : EuclideanSpace ℝ (Ω × Fin Nc)) (o : Ω) :
     EuclideanSpace ℝ (Fin Nc) :=
   toLp 2 fun i ↦ z (o, i)
 

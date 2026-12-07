@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Quantum SE Homotopy Continuation, Commutator Velocity, and Unreduced Gauge Nullspace
 
-Section 4.2 & App. B.3 (`IP-PDT_new.tex`, `arXiv:2607.16800v1`): commutator force
+Section 4.2 & App. B.3 (`IP-PDT_new.tex`, `arXiv:2607.16800v2`): commutator force
 $i[\mathbf{G},\mathbf{H}]$, Clairaut–Schwarz exchange, Thm 4.7 + 2-qubit witness, and unreduced
 $\mathbb{R}^{3nD}$ gauge-nullspace obstruction.
 
@@ -41,7 +41,7 @@ $\mathbb{R}^{3nD}$ gauge-nullspace obstruction.
   `exists_hessian_null_vector_flatSEEnergy`, `not_isNondegenerateLocalMin_flatSEEnergy`,
   `not_strongConvexOn_nhds_flatSEEnergy`, `twoQubit_unreduced_gauge_counterexample`.
 
-## Source correspondence (`IP-PDT_new.tex`, `arXiv:2607.16800v1`)
+## Source correspondence (`IP-PDT_new.tex`, `arXiv:2607.16800v2`)
 Sec. 4.2 Thm 4.7, App. B.3 Step 2, and unreduced $\mathbb{R}^{3nD}$ nullspace obstruction.
 
 ## Formalization Notes: See `README.md#formalization-notes`. -/

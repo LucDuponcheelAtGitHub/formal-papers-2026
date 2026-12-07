@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damian Siejwa, "Closure operators on
-   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v1),
+   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v2),
    https://arxiv.org/abs/2607.25674. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Topology.Spectral.SpectralMap
 
 This module formalizes Section 3 (`\label{spectral_spaces_arising_from_closures}`) of
 Damian Siejwa, *Closure operators on semilattice-ordered semigroups and spectrality of induced
-operations* (`arXiv:2607.25674v1`):
+operations* (`arXiv:2607.25674v2`):
 
 1. Quasi-compactness of subbasic opens (`quasi_compactness_of_subbasic_opens`): when `c` is
    algebraic, every subbasic open set `D_X(F)` (`F` finite) is quasi-compact in `ClosedSpace c`,
@@ -50,7 +50,7 @@ operations* (`arXiv:2607.25674v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25674v1`), Section 3
+- `main.tex` (`arXiv:2607.25674v2`), Section 3
   (`\label{spectral_spaces_arising_from_closures}`):
   - Lemma 3.1 (`main.tex:160-184`, `\label{quasi_compactness_of_subbasic_opens}`):
     `quasi_compactness_of_subbasic_opens`.

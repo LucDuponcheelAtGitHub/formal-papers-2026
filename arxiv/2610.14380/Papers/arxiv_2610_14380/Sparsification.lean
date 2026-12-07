@@ -42,13 +42,13 @@ from Local Density", arXiv:2610.14380 (2026-10-09).
 
 ## Source correspondence
 
-- `\label{lem:order-of-t}`:
+- Lemma A.1:
   `exists_pos_zsmul_mem_and_isLattice_of_finite_annoyingSet`
-- `\label{lem: short vec not in qL}`:
+- Lemma A.3:
   `two_mul_sub_one_le_openBallCount_of_mem_smul`
-- `\label{lem: equal norm not independent}`:
+- Lemma A.4:
   `le_openBallCount_of_sub_smul_mem_smul`
-- `\label{lem:sparsification-25}`:
+- Proposition 2.11:
   `sparsifiedSublattice`, `shiftedTarget`, `sparsification_shift_bounds`
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ from Local Density", arXiv:2610.14380 (2026-10-09).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -88,26 +88,30 @@ noncomputable def goodCount (p : ℝ) {m : ℕ} (L : Submodule ℤ (Fin m → �
   (goodSet p L t r).ncard
 
 theorem annoyingSet_def (p : ℝ) {m : ℕ} (L : Submodule ℤ (Fin m → ℝ)) (t : Fin m → ℝ) (r : ℝ) :
-    annoyingSet p L t r = {w | (∃ y ∈ L, ∃ k : ℤ, w = y - k • t) ∧ lpNorm p w < r} := rfl
+    annoyingSet p L t r = {w | (∃ y ∈ L, ∃ k : ℤ, w = y - k • t) ∧ lpNorm p w < r} := by
+  unfold annoyingSet; rfl
 
 theorem annoyingCount_def (p : ℝ) {m : ℕ} (L : Submodule ℤ (Fin m → ℝ)) (t : Fin m → ℝ)
-    (r : ℝ) : annoyingCount p L t r = (annoyingSet p L t r).ncard := rfl
+    (r : ℝ) : annoyingCount p L t r = (annoyingSet p L t r).ncard := by
+  unfold annoyingCount; rfl
 
 theorem goodSet_def (p : ℝ) {m : ℕ} (L : Submodule ℤ (Fin m → ℝ)) (t : Fin m → ℝ) (r : ℝ) :
-    goodSet p L t r = {v ∈ (L : Set (Fin m → ℝ)) | lpNorm p (v - t) = r} := rfl
+    goodSet p L t r = {v ∈ (L : Set (Fin m → ℝ)) | lpNorm p (v - t) = r} := by
+  unfold goodSet; rfl
 
 theorem goodCount_def (p : ℝ) {m : ℕ} (L : Submodule ℤ (Fin m → ℝ)) (t : Fin m → ℝ) (r : ℝ) :
-    goodCount p L t r = (goodSet p L t r).ncard := rfl
+    goodCount p L t r = (goodSet p L t r).ncard := by
+  unfold goodCount; rfl
 
-@[simp]
 theorem mem_annoyingSet {p : ℝ} {m : ℕ} {L : Submodule ℤ (Fin m → ℝ)} {t : Fin m → ℝ}
     {r : ℝ} {w : Fin m → ℝ} :
-    w ∈ annoyingSet p L t r ↔ (∃ y ∈ L, ∃ k : ℤ, w = y - k • t) ∧ lpNorm p w < r := Iff.rfl
+    w ∈ annoyingSet p L t r ↔ (∃ y ∈ L, ∃ k : ℤ, w = y - k • t) ∧ lpNorm p w < r := by
+  unfold annoyingSet; rfl
 
-@[simp]
 theorem mem_goodSet {p : ℝ} {m : ℕ} {L : Submodule ℤ (Fin m → ℝ)} {t : Fin m → ℝ}
     {r : ℝ} {v : Fin m → ℝ} :
-    v ∈ goodSet p L t r ↔ v ∈ L ∧ lpNorm p (v - t) = r := Iff.rfl
+    v ∈ goodSet p L t r ↔ v ∈ L ∧ lpNorm p (v - t) = r := by
+  unfold goodSet; rfl
 
 /-- The zero vector belongs to `annoyingSet p L t r` whenever `0 < p` and `0 < r`. -/
 theorem zero_mem_annoyingSet {p : ℝ} (hp : 0 < p) {m : ℕ} (L : Submodule ℤ (Fin m → ℝ))
@@ -202,7 +206,7 @@ section AppendixALemmas
 theorem isLattice_sup_zspan_of_pos_zsmul_mem {m : ℕ} {L : Submodule ℤ (Fin m → ℝ)}
     (hL : IsLattice L) {z : ℤ} (hz : 0 < z) {t : Fin m → ℝ} (hzt : z • t ∈ L) :
     IsLattice (L ⊔ Submodule.span ℤ {t}) := by
-  have hdiscL : DiscreteTopology L := hL
+  have hdiscL : DiscreteTopology L := (isLattice_def L).mp hL
   let M := L ⊔ Submodule.span ℤ {t}
   have hmem : ∀ w ∈ M, z • w ∈ L := by
     intro w hw
@@ -220,7 +224,7 @@ theorem isLattice_sup_zspan_of_pos_zsmul_mem {m : ℕ} {L : Submodule ℤ (Fin m
       simpa only [f, Subtype.mk.injEq, Int.cast_smul_eq_zsmul] using hw
     have hz0 : (z : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hz.ne'
     exact Subtype.ext (smul_right_injective (Fin m → ℝ) hz0 hval)
-  exact DiscreteTopology.of_continuous_injective hf_cont hf_inj
+  exact (isLattice_def _).mpr (DiscreteTopology.of_continuous_injective hf_cont hf_inj)
 
 /-- Order of `t` modulo `L` (`lem:order-of-t`): if `1 ≤ p`, `0 < r`, `IsLattice L`,
 `t ∈ Submodule.span ℝ (L : Set (Fin m → ℝ))`, and `annoyingSet p L t r` is finite, then there
@@ -244,7 +248,7 @@ theorem exists_pos_zsmul_mem_and_isLattice_of_finite_annoyingSet {p : ℝ} (hp :
         right_inv := fun _ ↦ rfl
         map_add' := fun _ _ ↦ rfl
         map_smul' := fun _ _ ↦ rfl }
-    have hdiscL : DiscreteTopology L := hL
+    have hdiscL : DiscreteTopology L := (isLattice_def L).mp hL
     have hdisc0 : DiscreteTopology L0 :=
       DiscreteTopology.of_continuous_injective
         ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _) eL.injective
@@ -455,7 +459,7 @@ theorem le_openBallCount_of_sub_smul_mem_smul {p : ℝ} (hp : 1 ≤ p) {m q : �
 
 end AppendixALemmas
 
-/-! ### Proposition 2.7 (`lem:sparsification-25`): Sparsification with a careful shift -/
+/-! ### Proposition 2.11: Sparsification with a careful shift -/
 
 section SparsificationProp
 
@@ -488,17 +492,17 @@ def shiftedTarget {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) (t : Fin m → �
     Fin m → ℝ :=
   t - B *ᵥ (fun j ↦ (z j : ℝ))
 
-@[simp]
 theorem shiftedTarget_def {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) (t : Fin m → ℝ)
     (z : Fin n → ℤ) :
-    shiftedTarget B t z = t - B *ᵥ (fun j ↦ (z j : ℝ)) := rfl
+    shiftedTarget B t z = t - B *ᵥ (fun j ↦ (z j : ℝ)) := by
+  unfold shiftedTarget; rfl
 
 theorem mem_sparsifiedSublattice_iff {m n q : ℕ} {B : Matrix (Fin m) (Fin n) ℝ}
     {a : Fin n → ZMod q} {v : Fin m → ℝ} :
     v ∈ sparsifiedSublattice B a ↔
       ∃ x : Fin n → ℤ,
-        B *ᵥ (fun j ↦ (x j : ℝ)) = v ∧ dotProduct (fun j ↦ (x j : ZMod q)) a = 0 :=
-  Iff.rfl
+        B *ᵥ (fun j ↦ (x j : ℝ)) = v ∧ dotProduct (fun j ↦ (x j : ZMod q)) a = 0 := by
+  unfold sparsifiedSublattice; rfl
 
 theorem sparsifiedSublattice_le_colLattice {m n q : ℕ} (B : Matrix (Fin m) (Fin n) ℝ)
     (a : Fin n → ZMod q) : sparsifiedSublattice B a ≤ colLatticeSubmodule B := by
@@ -541,7 +545,8 @@ theorem isRankLattice_sparsifiedSublattice {m n q : ℕ} (hq : 0 < q)
   have hL : IsRankLattice n (colLatticeSubmodule B) := isRankLattice_colLatticeSubmodule hB
   have hle : sparsifiedSublattice B a ≤ colLatticeSubmodule B :=
     sparsifiedSublattice_le_colLattice B a
-  have hdiscL : DiscreteTopology (colLatticeSubmodule B) := hL.isLattice
+  have hdiscL : DiscreteTopology (colLatticeSubmodule B) :=
+    (isLattice_def _).mp (IsRankLattice.isLattice hL)
   have hdisc : DiscreteTopology (sparsifiedSublattice B a) :=
     DiscreteTopology.of_continuous_injective
       (continuous_subtype_val.subtype_mk fun v ↦ hle v.2)
@@ -575,7 +580,7 @@ theorem isRankLattice_sparsifiedSublattice {m n q : ℕ} (hq : 0 < q)
   have hge_rank : n ≤ Module.finrank ℤ (sparsifiedSublattice B a) := by
     have h1 := LinearMap.finrank_le_finrank_of_injective (f := f) hq_inj
     rwa [hL.finrank_eq] at h1
-  exact ⟨hdisc, le_antisymm hle_rank hge_rank⟩
+  exact (isRankLattice_def _ _).mpr ⟨hdisc, le_antisymm hle_rank hge_rank⟩
 
 private lemma zsmul_mem_of_coprime {m : ℕ} {M : Submodule ℤ (Fin m → ℝ)} {q s : ℕ}
     (hcop : Nat.Coprime s q) {w : Fin m → ℝ} (hw : w ∈ M)
@@ -610,7 +615,7 @@ private lemma mem_zsmul_of_mem_colLattice_mod_q {m n q : ℕ} {B : Matrix (Fin m
   funext j
   simp [hx' j]
 
-/-- **Proposition 2.7 (`lem:sparsification-25`, Sparsification with a careful shift)**:
+/-- **Proposition 2.11 (`lem:sparsification-25`, Sparsification with a careful shift)**:
 given a rank-`n` lattice `L = colLatticeSubmodule B` (`B` having `ℝ`-linearly independent columns),
 `t ∈ span_ℝ(L) \ L`, `r > 0` with finite `A = annoyingCount p L t r` and `G = goodCount p L t r`,
 an odd prime `q > A`, the minimal order `s ≥ 2` with `s • t = B d`, `q ∤ s`, and `z = sStar • d`

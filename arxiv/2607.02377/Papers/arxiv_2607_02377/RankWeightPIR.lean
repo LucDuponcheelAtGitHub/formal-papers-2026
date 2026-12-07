@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianhua Zheng, Yang Xu, Yidan Chen, Haibin
    Kan, Guangyue Han, "Generalized Rank Weight and Extended Generalized Poset Weight Defined For
-   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v1),
+   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v4),
    https://arxiv.org/abs/2607.02377. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ public import Papers.arxiv_2607_02377.GaloisDuality
 import Mathlib.Tactic
 
 /-!
-# Generalized Rank Weights Over Principal Ideal Rings (`arXiv:2607.02377v1`)
+# Generalized Rank Weights Over Principal Ideal Rings (`arXiv:2607.02377v4`)
 
 Formalization of Subsection 4.1 of Jianhua Zheng, Yang Xu, Yidan Chen, Haibin Kan, and Guangyue
 Han, *Generalized Rank Weight and Extended Generalized Poset Weight Defined For Codes Over Rings:
-A Galois Connection Approach* (`arXiv:2607.02377v1`), proved under standard Lean axioms.
+A Galois Connection Approach* (`arXiv:2607.02377v4`), proved under standard Lean axioms.
 
 Given a ring $R$, a left $R$-module $M$, and an index type $\Omega$, this module defines
 elementwise and subcode rank supports (`rankSupportElem`, `rankSupport`), constant product
@@ -91,7 +91,7 @@ two-sided chain rings, and verify specialization to right $R$-modules via $R^{\m
 
 ## Formalization Notes
 
-- In Subsection 4.1 of `arXiv:2607.02377v1`, Proposition 4.6 assumes only that $R$ is a left
+- In Subsection 4.1 of `arXiv:2607.02377v4`, Proposition 4.6 assumes only that $R$ is a left
   chain ring, while its proof invokes the free-hull assertion of Lemma 2.4
   (`Submodule.exists_free_hull_of_isChainRing`). Over an infinite noncommutative left chain ring
   that is not a right chain ring (hence not quasi-Frobenius), intersection-rank-preserving free

@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import CslibFrontier.Computability.Complexity.Problems.OneInThreeSAT
@@ -94,7 +95,7 @@ theorem mem_noRepeatThreeSCSLang_iff (x : NoRepeatThreeSCSInstance) :
     x ∈ NoRepeatThreeSCSLang ↔
       (∀ w ∈ x.words, IsValidNoRepeatThreeWord w) ∧
       ∃ seq : List ℕ, seq.length ≤ x.bound ∧ (∀ c ∈ seq, c < 3) ∧
-        ∀ w ∈ x.words, w.Sublist seq := Iff.rfl
+        ∀ w ∈ x.words, w.Sublist seq := by rfl
 
 /-- Computable Boolean guard checking `IsValidNoRepeatThreeWord`. -/
 def isValidNoRepeatThreeWord (w : List ℕ) : Bool :=
@@ -149,6 +150,7 @@ theorem isValidNoRepeatThreeWord_eq_true_iff (w : List ℕ) :
 /-- Exact specification of `isValidNoRepeatThreeSCS`. -/
 theorem isValidNoRepeatThreeSCS_eq_true_iff (x : NoRepeatThreeSCSInstance) :
     isValidNoRepeatThreeSCS x = true ↔ ∀ w ∈ x.words, IsValidNoRepeatThreeWord w := by
+  cases x
   unfold isValidNoRepeatThreeSCS
   simp only [List.all_eq_true, isValidNoRepeatThreeWord_eq_true_iff]
 

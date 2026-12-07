@@ -550,8 +550,7 @@ public theorem traceFull_succ_some {α β : Type*} [LinearOrder α] (nodes : Arr
 /-- Unfolding equation for `HiveGraph.queryFromEntry`. -/
 public theorem queryFromEntry_eq {α β : Type*} [LinearOrder α] (hg : HiveGraph α β)
     (entry : Option ℕ) (q : α) (y0 : WithTop α) :
-    hg.queryFromEntry entry q y0 = hg.walkDown q y0 hg.nodes.size entry := by
-  rfl
+    hg.queryFromEntry entry q y0 = hg.walkDown q y0 hg.nodes.size entry := by rfl
 
 /-- Unfolding equation for `HiveGraph.query`. -/
 public theorem query_eq {α β : Type*} [LinearOrder α] (hg : HiveGraph α β)

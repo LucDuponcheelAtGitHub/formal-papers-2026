@@ -61,7 +61,7 @@ printed Appendix A equations (`LiteralScndDualVar`, `IsLiteralScndDualFeasible`,
 `literalScndDualObj`) are formalized here.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_04070
 
@@ -90,36 +90,36 @@ def SupplyChainArc.dst {I J K L : Type*} (a : SupplyChainArc I J K L) :
 /-- Evaluates `SupplyChainArc.src` on a supplier-to-plant arc. -/
 @[simp, grind =]
 theorem SupplyChainArc.src_inl {I J K L : Type*} (i : I) (j : J) :
-    SupplyChainArc.src (Sum.inl (i, j) : SupplyChainArc I J K L) = Sum.inl (Sum.inl i) := rfl
+    SupplyChainArc.src (Sum.inl (i, j) : SupplyChainArc I J K L) = Sum.inl (Sum.inl i) := by rfl
 
 /-- Evaluates `SupplyChainArc.src` on a plant-to-DC arc. -/
 @[simp, grind =]
 theorem SupplyChainArc.src_inr_inl {I J K L : Type*} (j : J) (k : K) :
     SupplyChainArc.src (Sum.inr (Sum.inl (j, k)) : SupplyChainArc I J K L) =
-      Sum.inl (Sum.inr j) := rfl
+      Sum.inl (Sum.inr j) := by rfl
 
 /-- Evaluates `SupplyChainArc.src` on a DC-to-customer arc. -/
 @[simp, grind =]
 theorem SupplyChainArc.src_inr_inr {I J K L : Type*} (k : K) (l : L) :
     SupplyChainArc.src (Sum.inr (Sum.inr (k, l)) : SupplyChainArc I J K L) =
-      Sum.inr (Sum.inl k) := rfl
+      Sum.inr (Sum.inl k) := by rfl
 
 /-- Evaluates `SupplyChainArc.dst` on a supplier-to-plant arc. -/
 @[simp, grind =]
 theorem SupplyChainArc.dst_inl {I J K L : Type*} (i : I) (j : J) :
-    SupplyChainArc.dst (Sum.inl (i, j) : SupplyChainArc I J K L) = Sum.inl (Sum.inr j) := rfl
+    SupplyChainArc.dst (Sum.inl (i, j) : SupplyChainArc I J K L) = Sum.inl (Sum.inr j) := by rfl
 
 /-- Evaluates `SupplyChainArc.dst` on a plant-to-DC arc. -/
 @[simp, grind =]
 theorem SupplyChainArc.dst_inr_inl {I J K L : Type*} (j : J) (k : K) :
     SupplyChainArc.dst (Sum.inr (Sum.inl (j, k)) : SupplyChainArc I J K L) =
-      Sum.inr (Sum.inl k) := rfl
+      Sum.inr (Sum.inl k) := by rfl
 
 /-- Evaluates `SupplyChainArc.dst` on a DC-to-customer arc. -/
 @[simp, grind =]
 theorem SupplyChainArc.dst_inr_inr {I J K L : Type*} (k : K) (l : L) :
     SupplyChainArc.dst (Sum.inr (Sum.inr (k, l)) : SupplyChainArc I J K L) =
-      Sum.inr (Sum.inr l) := rfl
+      Sum.inr (Sum.inr l) := by rfl
 
 /-- Every directed inter-layer arc connects vertices in distinct layers, so `a.src ≠ a.dst`. -/
 theorem SupplyChainArc.src_ne_dst {I J K L : Type*} (a : SupplyChainArc I J K L) :
@@ -130,15 +130,15 @@ theorem SupplyChainArc.src_ne_dst {I J K L : Type*} (a : SupplyChainArc I J K L)
 def boolInd (b : Bool) : ℝ := if b then 1 else 0
 
 /-- Definitional unfolding of `boolInd`. -/
-theorem boolInd_def (b : Bool) : boolInd b = if b then 1 else 0 := rfl
+theorem boolInd_def (b : Bool) : boolInd b = if b then 1 else 0 := by rfl
 
 /-- Indicator value on `true`. -/
 @[simp, grind =]
-theorem boolInd_true : boolInd true = 1 := rfl
+theorem boolInd_true : boolInd true = 1 := by rfl
 
 /-- Indicator value on `false`. -/
 @[simp, grind =]
-theorem boolInd_false : boolInd false = 0 := rfl
+theorem boolInd_false : boolInd false = 0 := by rfl
 
 /-- Nonnegativity of `boolInd`. -/
 @[simp, grind .]
@@ -210,7 +210,7 @@ theorem SupplyChainInstance.isNonneg_def {I J K L M T : Type*}
       (∀ a m, 0 ≤ S.varTransportCost a m) ∧ (∀ a m, 0 ≤ S.minVolume a m) ∧
       (∀ a m, 0 ≤ S.maxCapacity a m) ∧ (∀ i, 0 ≤ S.supplierEmission i) ∧
       (∀ j t, 0 ≤ S.facilityEmission j t) ∧ (∀ a m, 0 ≤ S.transportEmission a m) ∧
-      (∀ l, 0 ≤ S.demand l) := Iff.rfl
+      (∀ l, 0 ≤ S.demand l) := (Iff.rfl : S.IsNonneg ↔ _)
 
 /-- Simplification characterization of `SupplyChainInstance.IsNonneg`. -/
 @[simp, grind =]
@@ -223,7 +223,7 @@ theorem SupplyChainInstance.isNonneg_iff {I J K L M T : Type*}
       (∀ a m, 0 ≤ S.varTransportCost a m) ∧ (∀ a m, 0 ≤ S.minVolume a m) ∧
       (∀ a m, 0 ≤ S.maxCapacity a m) ∧ (∀ i, 0 ≤ S.supplierEmission i) ∧
       (∀ j t, 0 ≤ S.facilityEmission j t) ∧ (∀ a m, 0 ≤ S.transportEmission a m) ∧
-      (∀ l, 0 ≤ S.demand l) := Iff.rfl
+      (∀ l, 0 ≤ S.demand l) := (Iff.rfl : S.IsNonneg ↔ _)
 
 section NonnegProjections
 
@@ -312,24 +312,24 @@ def SupplyChainSchedule.zero (I J K L M T : Type*) : SupplyChainSchedule I J K L
 /-- Facility opening indicator of `SupplyChainSchedule.zero`. -/
 @[simp, grind =]
 theorem SupplyChainSchedule.zero_openFacility {I J K L M T : Type*} (j : J ⊕ K) (t : T) :
-    (SupplyChainSchedule.zero I J K L M T).openFacility j t = false := rfl
+    (SupplyChainSchedule.zero I J K L M T).openFacility j t = false := by rfl
 
 /-- Mode selection indicator of `SupplyChainSchedule.zero`. -/
 @[simp, grind =]
 theorem SupplyChainSchedule.zero_selectMode {I J K L M T : Type*}
     (a : SupplyChainArc I J K L) (m : M) :
-    (SupplyChainSchedule.zero I J K L M T).selectMode a m = false := rfl
+    (SupplyChainSchedule.zero I J K L M T).selectMode a m = false := by rfl
 
 /-- Arc flow of `SupplyChainSchedule.zero`. -/
 @[simp, grind =]
 theorem SupplyChainSchedule.zero_flow {I J K L M T : Type*}
     (a : SupplyChainArc I J K L) (m : M) :
-    (SupplyChainSchedule.zero I J K L M T).flow a m = 0 := rfl
+    (SupplyChainSchedule.zero I J K L M T).flow a m = 0 := by rfl
 
 /-- Processed facility quantity of `SupplyChainSchedule.zero`. -/
 @[simp, grind =]
 theorem SupplyChainSchedule.zero_processed {I J K L M T : Type*} (j : J ⊕ K) (t : T) :
-    (SupplyChainSchedule.zero I J K L M T).processed j t = 0 := rfl
+    (SupplyChainSchedule.zero I J K L M T).processed j t = 0 := by rfl
 
 /-! ### SCND objectives and primal feasibility -/
 
@@ -351,7 +351,7 @@ theorem scndFirstStageCost_def (S : SupplyChainInstance I J K L M T)
     scndFirstStageCost S sol =
       ∑ j : J ⊕ K, ∑ t : T, S.fixedOpenCost j t * boolInd (sol.openFacility j t) +
         ∑ a : SupplyChainArc I J K L, ∑ m : M,
-          S.fixedTransportCost a m * boolInd (sol.selectMode a m) := rfl
+          S.fixedTransportCost a m * boolInd (sol.selectMode a m) := by rfl
 
 /-- Second-stage variable supplier processing, facility processing, and transportation cost. -/
 def scndSecondStageCost (S : SupplyChainInstance I J K L M T)
@@ -366,7 +366,7 @@ theorem scndSecondStageCost_def (S : SupplyChainInstance I J K L M T)
     scndSecondStageCost S sol =
       ∑ i : I, ∑ j : J, ∑ m : M, S.supplierProcCost i * sol.flow (Sum.inl (i, j)) m +
         ∑ j : J ⊕ K, ∑ t : T, S.facilityProcCost j t * sol.processed j t +
-        ∑ a : SupplyChainArc I J K L, ∑ m : M, S.varTransportCost a m * sol.flow a m := rfl
+        ∑ a : SupplyChainArc I J K L, ∑ m : M, S.varTransportCost a m * sol.flow a m := by rfl
 
 /-- Total economic cost objective of the bi-objective SCND problem. -/
 def scndCostObj (S : SupplyChainInstance I J K L M T)
@@ -376,7 +376,7 @@ def scndCostObj (S : SupplyChainInstance I J K L M T)
 /-- Definitional unfolding of `scndCostObj`. -/
 theorem scndCostObj_def (S : SupplyChainInstance I J K L M T)
     (sol : SupplyChainSchedule I J K L M T) :
-    scndCostObj S sol = scndFirstStageCost S sol + scndSecondStageCost S sol := rfl
+    scndCostObj S sol = scndFirstStageCost S sol + scndSecondStageCost S sol := by rfl
 
 /-- Total $\mathrm{CO}_2$ emissions objective of the bi-objective SCND problem. -/
 def scndEmissionObj (S : SupplyChainInstance I J K L M T)
@@ -392,7 +392,7 @@ theorem scndEmissionObj_def (S : SupplyChainInstance I J K L M T)
       ∑ i : I, ∑ j : J, ∑ m : M, S.supplierEmission i * sol.flow (Sum.inl (i, j)) m +
         ∑ j : J ⊕ K, ∑ t : T, S.facilityEmission j t * sol.processed j t +
         ∑ a : SupplyChainArc I J K L, ∑ m : M,
-          S.transportEmission a m * sol.flow a m := rfl
+          S.transportEmission a m * sol.flow a m := by rfl
 
 /-- Weighted-sum scalarised objective $w \cdot z_1 + (1 - w) \cdot z_2$ for weight
 $w \in \mathbb{R}$. -/
@@ -403,7 +403,7 @@ def scndWeightedObj (S : SupplyChainInstance I J K L M T) (w : ℝ)
 /-- Definitional unfolding of `scndWeightedObj`. -/
 theorem scndWeightedObj_def (S : SupplyChainInstance I J K L M T) (w : ℝ)
     (sol : SupplyChainSchedule I J K L M T) :
-    scndWeightedObj S w sol = w * scndCostObj S sol + (1 - w) * scndEmissionObj S sol := rfl
+    scndWeightedObj S w sol = w * scndCostObj S sol + (1 - w) * scndEmissionObj S sol := by rfl
 
 /-- Decomposes `scndWeightedObj` into first-stage weighted cost plus second-stage weighted cost. -/
 theorem scndWeightedObj_eq_add (S : SupplyChainInstance I J K L M T) (w : ℝ)
@@ -411,7 +411,7 @@ theorem scndWeightedObj_eq_add (S : SupplyChainInstance I J K L M T) (w : ℝ)
     scndWeightedObj S w sol =
       w * scndFirstStageCost S sol +
         (w * scndSecondStageCost S sol + (1 - w) * scndEmissionObj S sol) := by
-  rw [scndWeightedObj_def, scndCostObj_def]
+  rw [scndWeightedObj_def S w sol, scndCostObj_def S sol]
   ring
 
 /-- Weighted-sum objective at weight `0` equals the $\mathrm{CO}_2$ emissions objective. -/
@@ -419,7 +419,7 @@ theorem scndWeightedObj_eq_add (S : SupplyChainInstance I J K L M T) (w : ℝ)
 theorem scndWeightedObj_zero (S : SupplyChainInstance I J K L M T)
     (sol : SupplyChainSchedule I J K L M T) :
     scndWeightedObj S 0 sol = scndEmissionObj S sol := by
-  rw [scndWeightedObj_def]
+  rw [scndWeightedObj_def S 0 sol]
   ring
 
 /-- Weighted-sum objective at weight `1` equals the economic cost objective. -/
@@ -427,14 +427,14 @@ theorem scndWeightedObj_zero (S : SupplyChainInstance I J K L M T)
 theorem scndWeightedObj_one (S : SupplyChainInstance I J K L M T)
     (sol : SupplyChainSchedule I J K L M T) :
     scndWeightedObj S 1 sol = scndCostObj S sol := by
-  rw [scndWeightedObj_def]
+  rw [scndWeightedObj_def S 1 sol]
   ring
 
 /-- Nonnegativity of `scndFirstStageCost` when all instance parameters are nonnegative. -/
 theorem scndFirstStageCost_nonneg {S : SupplyChainInstance I J K L M T} (hS : S.IsNonneg)
     (sol : SupplyChainSchedule I J K L M T) :
     0 ≤ scndFirstStageCost S sol := by
-  rw [scndFirstStageCost_def]
+  rw [scndFirstStageCost_def S sol]
   refine add_nonneg (Finset.sum_nonneg fun j _ ↦ Finset.sum_nonneg fun t _ ↦ ?_)
     (Finset.sum_nonneg fun a _ ↦ Finset.sum_nonneg fun m _ ↦ ?_)
   · exact mul_nonneg (hS.fixedOpenCost_nonneg j t) (boolInd_nonneg _)
@@ -490,7 +490,8 @@ theorem isScndFirstStageFeasible_def (S : SupplyChainInstance I J K L M T)
       (∀ j : J ⊕ K, ∑ t : T, boolInd (sol.openFacility j t) ≤ 1) ∧
       (∀ a : SupplyChainArc I J K L, ∑ m : M, boolInd (sol.selectMode a m) ≤ 1) ∧
       (∑ j : J, ∑ t : T, boolInd (sol.openFacility (Sum.inl j) t) ≤ (S.maxPlants : ℝ)) ∧
-      (∑ k : K, ∑ t : T, boolInd (sol.openFacility (Sum.inr k) t) ≤ (S.maxDCs : ℝ)) := Iff.rfl
+      (∑ k : K, ∑ t : T, boolInd (sol.openFacility (Sum.inr k) t) ≤ (S.maxDCs : ℝ)) :=
+  (Iff.rfl : IsScndFirstStageFeasible S sol ↔ _)
 
 /-- Simplification characterization of `IsScndFirstStageFeasible`. -/
 @[simp, grind =]
@@ -500,7 +501,8 @@ theorem isScndFirstStageFeasible_iff (S : SupplyChainInstance I J K L M T)
       (∀ j : J ⊕ K, ∑ t : T, boolInd (sol.openFacility j t) ≤ 1) ∧
       (∀ a : SupplyChainArc I J K L, ∑ m : M, boolInd (sol.selectMode a m) ≤ 1) ∧
       (∑ j : J, ∑ t : T, boolInd (sol.openFacility (Sum.inl j) t) ≤ (S.maxPlants : ℝ)) ∧
-      (∑ k : K, ∑ t : T, boolInd (sol.openFacility (Sum.inr k) t) ≤ (S.maxDCs : ℝ)) := Iff.rfl
+      (∑ k : K, ∑ t : T, boolInd (sol.openFacility (Sum.inr k) t) ≤ (S.maxDCs : ℝ)) :=
+  (Iff.rfl : IsScndFirstStageFeasible S sol ↔ _)
 
 /-- At most one technology is selected per facility in a first-stage feasible schedule. -/
 theorem IsScndFirstStageFeasible.openFacility_sum_le_one
@@ -529,6 +531,7 @@ theorem IsScndFirstStageFeasible.dcCount_le
 /-- The trivial schedule `SupplyChainSchedule.zero` is always first-stage feasible. -/
 theorem isScndFirstStageFeasible_zero (S : SupplyChainInstance I J K L M T) :
     IsScndFirstStageFeasible S (SupplyChainSchedule.zero I J K L M T) := by
+  rw [isScndFirstStageFeasible_iff S]
   simp [Nat.cast_nonneg]
 
 end FirstStageFeasibility
@@ -582,7 +585,8 @@ theorem isScndSecondStageFeasible_def (S : SupplyChainInstance I J K L M T)
       (∀ a : SupplyChainArc I J K L, ∀ m : M,
         S.minVolume a m * boolInd (sol.selectMode a m) ≤ sol.flow a m) ∧
       (∀ a : SupplyChainArc I J K L, ∀ m : M, 0 ≤ sol.flow a m) ∧
-      (∀ j : J ⊕ K, ∀ t : T, 0 ≤ sol.processed j t) := Iff.rfl
+      (∀ j : J ⊕ K, ∀ t : T, 0 ≤ sol.processed j t) :=
+  (Iff.rfl : IsScndSecondStageFeasible S sol ↔ _)
 
 /-- Simplification characterization of `IsScndSecondStageFeasible`. -/
 @[simp, grind =]
@@ -606,7 +610,8 @@ theorem isScndSecondStageFeasible_iff (S : SupplyChainInstance I J K L M T)
       (∀ a : SupplyChainArc I J K L, ∀ m : M,
         S.minVolume a m * boolInd (sol.selectMode a m) ≤ sol.flow a m) ∧
       (∀ a : SupplyChainArc I J K L, ∀ m : M, 0 ≤ sol.flow a m) ∧
-      (∀ j : J ⊕ K, ∀ t : T, 0 ≤ sol.processed j t) := Iff.rfl
+      (∀ j : J ⊕ K, ∀ t : T, 0 ≤ sol.processed j t) :=
+  (Iff.rfl : IsScndSecondStageFeasible S sol ↔ _)
 
 section SecondStageProjections
 
@@ -682,14 +687,16 @@ def IsScndFeasible (S : SupplyChainInstance I J K L M T)
 theorem isScndFeasible_def (S : SupplyChainInstance I J K L M T)
     (sol : SupplyChainSchedule I J K L M T) :
     IsScndFeasible S sol ↔
-      IsScndFirstStageFeasible S sol ∧ IsScndSecondStageFeasible S sol := Iff.rfl
+      IsScndFirstStageFeasible S sol ∧ IsScndSecondStageFeasible S sol :=
+  (Iff.rfl : IsScndFeasible S sol ↔ _)
 
 /-- Simplification characterization of `IsScndFeasible`. -/
 @[simp, grind =]
 theorem isScndFeasible_iff (S : SupplyChainInstance I J K L M T)
     (sol : SupplyChainSchedule I J K L M T) :
     IsScndFeasible S sol ↔
-      IsScndFirstStageFeasible S sol ∧ IsScndSecondStageFeasible S sol := Iff.rfl
+      IsScndFirstStageFeasible S sol ∧ IsScndSecondStageFeasible S sol :=
+  (Iff.rfl : IsScndFeasible S sol ↔ _)
 
 /-- Extracts first-stage feasibility from `IsScndFeasible`. -/
 theorem IsScndFeasible.firstStage {S : SupplyChainInstance I J K L M T}
@@ -742,49 +749,49 @@ def ScndDualVar.zero (I J K L M T : Type*) : ScndDualVar I J K L M T where
 /-- Plant flow dual variable of `ScndDualVar.zero`. -/
 @[simp, grind =]
 theorem ScndDualVar.zero_plantFlowDual {I J K L M T : Type*} (j : J) :
-    (ScndDualVar.zero I J K L M T).plantFlowDual j = 0 := rfl
+    (ScndDualVar.zero I J K L M T).plantFlowDual j = 0 := by rfl
 
 /-- DC flow dual variable of `ScndDualVar.zero`. -/
 @[simp, grind =]
 theorem ScndDualVar.zero_dcFlowDual {I J K L M T : Type*} (k : K) :
-    (ScndDualVar.zero I J K L M T).dcFlowDual k = 0 := rfl
+    (ScndDualVar.zero I J K L M T).dcFlowDual k = 0 := by rfl
 
 /-- Plant processing dual variable of `ScndDualVar.zero`. -/
 @[simp, grind =]
 theorem ScndDualVar.zero_plantProcDual {I J K L M T : Type*} (j : J) :
-    (ScndDualVar.zero I J K L M T).plantProcDual j = 0 := rfl
+    (ScndDualVar.zero I J K L M T).plantProcDual j = 0 := by rfl
 
 /-- DC processing dual variable of `ScndDualVar.zero`. -/
 @[simp, grind =]
 theorem ScndDualVar.zero_dcProcDual {I J K L M T : Type*} (k : K) :
-    (ScndDualVar.zero I J K L M T).dcProcDual k = 0 := rfl
+    (ScndDualVar.zero I J K L M T).dcProcDual k = 0 := by rfl
 
 /-- Customer demand dual variable of `ScndDualVar.zero`. -/
 @[simp, grind =]
 theorem ScndDualVar.zero_demandDual {I J K L M T : Type*} (l : L) :
-    (ScndDualVar.zero I J K L M T).demandDual l = 0 := rfl
+    (ScndDualVar.zero I J K L M T).demandDual l = 0 := by rfl
 
 /-- Supplier capacity dual variable of `ScndDualVar.zero`. -/
 @[simp, grind =]
 theorem ScndDualVar.zero_supplierCapDual {I J K L M T : Type*} (i : I) :
-    (ScndDualVar.zero I J K L M T).supplierCapDual i = 0 := rfl
+    (ScndDualVar.zero I J K L M T).supplierCapDual i = 0 := by rfl
 
 /-- Facility capacity dual variable of `ScndDualVar.zero`. -/
 @[simp, grind =]
 theorem ScndDualVar.zero_facilityCapDual {I J K L M T : Type*} (j : J ⊕ K) (t : T) :
-    (ScndDualVar.zero I J K L M T).facilityCapDual j t = 0 := rfl
+    (ScndDualVar.zero I J K L M T).facilityCapDual j t = 0 := by rfl
 
 /-- Arc upper capacity dual variable of `ScndDualVar.zero`. -/
 @[simp, grind =]
 theorem ScndDualVar.zero_arcUpperDual {I J K L M T : Type*}
     (a : SupplyChainArc I J K L) (m : M) :
-    (ScndDualVar.zero I J K L M T).arcUpperDual a m = 0 := rfl
+    (ScndDualVar.zero I J K L M T).arcUpperDual a m = 0 := by rfl
 
 /-- Arc lower threshold dual variable of `ScndDualVar.zero`. -/
 @[simp, grind =]
 theorem ScndDualVar.zero_arcLowerDual {I J K L M T : Type*}
     (a : SupplyChainArc I J K L) (m : M) :
-    (ScndDualVar.zero I J K L M T).arcLowerDual a m = 0 := rfl
+    (ScndDualVar.zero I J K L M T).arcLowerDual a m = 0 := by rfl
 
 /-- Literal dual variables as printed in Appendix A of `arXiv:2610.04070`, preserving the
 printed symbol indexing ($\alpha_1, \dots, \alpha_{11}$, including the separate arc and DC
@@ -879,7 +886,8 @@ theorem isScndDualFeasible_def (S : SupplyChainInstance I J K L M T) (w : ℝ)
       (∀ l : L, 0 ≤ dual.demandDual l) ∧ (∀ i : I, 0 ≤ dual.supplierCapDual i) ∧
       (∀ j : J ⊕ K, ∀ t : T, 0 ≤ dual.facilityCapDual j t) ∧
       (∀ a : SupplyChainArc I J K L, ∀ m : M, 0 ≤ dual.arcUpperDual a m) ∧
-      (∀ a : SupplyChainArc I J K L, ∀ m : M, 0 ≤ dual.arcLowerDual a m) := Iff.rfl
+      (∀ a : SupplyChainArc I J K L, ∀ m : M, 0 ≤ dual.arcLowerDual a m) :=
+  (Iff.rfl : IsScndDualFeasible S w dual ↔ _)
 
 /-- Simplification characterization of `IsScndDualFeasible`. -/
 @[simp, grind =]
@@ -910,7 +918,8 @@ theorem isScndDualFeasible_iff (S : SupplyChainInstance I J K L M T) (w : ℝ)
       (∀ l : L, 0 ≤ dual.demandDual l) ∧ (∀ i : I, 0 ≤ dual.supplierCapDual i) ∧
       (∀ j : J ⊕ K, ∀ t : T, 0 ≤ dual.facilityCapDual j t) ∧
       (∀ a : SupplyChainArc I J K L, ∀ m : M, 0 ≤ dual.arcUpperDual a m) ∧
-      (∀ a : SupplyChainArc I J K L, ∀ m : M, 0 ≤ dual.arcLowerDual a m) := Iff.rfl
+      (∀ a : SupplyChainArc I J K L, ∀ m : M, 0 ≤ dual.arcLowerDual a m) :=
+  (Iff.rfl : IsScndDualFeasible S w dual ↔ _)
 
 section ExactDualProjections
 
@@ -1051,7 +1060,8 @@ theorem isLiteralScndDualFeasible_def (S : SupplyChainInstance I J K L M T) (w :
       (∀ k : K, ∀ t : T, 0 ≤ dual.alpha8DC k t) ∧
       (∀ i : I, ∀ j : J, ∀ m : M, 0 ≤ dual.alpha9 i j m) ∧
       (∀ j : J, ∀ k : K, ∀ m : M, 0 ≤ dual.alpha10 j k m) ∧
-      (∀ k : K, ∀ l : L, ∀ m : M, 0 ≤ dual.alpha11 k l m) := Iff.rfl
+      (∀ k : K, ∀ l : L, ∀ m : M, 0 ≤ dual.alpha11 k l m) :=
+  (Iff.rfl : IsLiteralScndDualFeasible S w dual ↔ _)
 
 /-- Simplification characterization of `IsLiteralScndDualFeasible`. -/
 @[simp, grind =]
@@ -1079,7 +1089,8 @@ theorem isLiteralScndDualFeasible_iff (S : SupplyChainInstance I J K L M T) (w :
       (∀ k : K, ∀ t : T, 0 ≤ dual.alpha8DC k t) ∧
       (∀ i : I, ∀ j : J, ∀ m : M, 0 ≤ dual.alpha9 i j m) ∧
       (∀ j : J, ∀ k : K, ∀ m : M, 0 ≤ dual.alpha10 j k m) ∧
-      (∀ k : K, ∀ l : L, ∀ m : M, 0 ≤ dual.alpha11 k l m) := Iff.rfl
+      (∀ k : K, ∀ l : L, ∀ m : M, 0 ≤ dual.alpha11 k l m) :=
+  (Iff.rfl : IsLiteralScndDualFeasible S w dual ↔ _)
 
 end DualFeasibility
 
@@ -1113,14 +1124,14 @@ theorem scndDualObj_def (S : SupplyChainInstance I J K L M T)
         ∑ a : SupplyChainArc I J K L, ∑ m : M,
           boolInd (selectMode a m) *
             (S.minVolume a m * dual.arcLowerDual a m -
-              S.maxCapacity a m * dual.arcUpperDual a m) := rfl
+              S.maxCapacity a m * dual.arcUpperDual a m) := by rfl
 
 /-- Exact LP dual objective at `ScndDualVar.zero` is zero. -/
 @[simp]
 theorem scndDualObj_zero (S : SupplyChainInstance I J K L M T)
     (openFacility : J ⊕ K → T → Bool) (selectMode : SupplyChainArc I J K L → M → Bool) :
     scndDualObj S openFacility selectMode (ScndDualVar.zero I J K L M T) = 0 := by
-  simp [scndDualObj_def]
+  simp [scndDualObj_def S openFacility selectMode]
 
 /-- Literal dual objective function as printed in Appendix A of `arXiv:2610.04070`. -/
 def literalScndDualObj (S : SupplyChainInstance I J K L M T)
@@ -1142,7 +1153,7 @@ theorem literalScndDualObj_def (S : SupplyChainInstance I J K L M T)
         ∑ j : J ⊕ K, ∑ t : T, S.facilityCap j * boolInd (openFacility j t) * dual.alpha7 j t +
         ∑ a : SupplyChainArc I J K L, ∑ m : M,
           (S.minVolume a m - S.maxCapacity a m) * boolInd (selectMode a m) *
-            dual.alpha8Arc a m := rfl
+            dual.alpha8Arc a m := by rfl
 
 private lemma sum_le_of_le {α : Type*} [Fintype α] {f g : α → ℝ} (h : ∀ x, f x ≤ g x) :
     ∑ x, f x ≤ ∑ x, g x :=

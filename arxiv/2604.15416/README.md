@@ -1,5 +1,7 @@
 # StoSignSGD: Unbiased Structural Stochasticity Fixes SignSGD for Training Large Language Models (`arXiv:2604.15416v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, assumptions, algorithms, convergence bounds, lower bounds, stationarity reductions, and supporting optimizer properties from `arxiv.tex` (`arXiv:2604.15416v2`). All formal proofs rely strictly on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorems.
 
 ## Source & Attribution

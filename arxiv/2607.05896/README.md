@@ -1,5 +1,7 @@
 # On the Maximal Anti-Ramsey Problem of Burr, Erdős, Graham, and Sós for $P_4$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zixuan Yang, *On the maximal anti-Ramsey problem of Burr, Erdős, Graham, and Sós for $P_4$* (`arXiv:2607.05896v1`). Every definition, intermediate claim, lemma, and theorem in the preprint is formalized inside `namespace Papers.arxiv_2607_05896` on canonical `Mathlib` and `PaperLib` simple-graph carriers and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external megatheorems or conditional hypotheses.
 
 ## Formalization Notes

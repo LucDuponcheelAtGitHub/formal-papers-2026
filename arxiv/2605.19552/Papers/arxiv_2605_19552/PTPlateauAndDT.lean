@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergei Alexandrov, Albrecht Klemm, Boris
    Pioline, "Large Order Enumerative Geometry, Black Holes and Black Rings", arXiv:2605.19552
-   (v1), https://arxiv.org/abs/2605.19552, DOI: https://doi.org/10.21468/SciPostPhys.21.5.118.
+   (v3), https://arxiv.org/abs/2605.19552, DOI: https://doi.org/10.21468/SciPostPhys.21.5.118.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.RingTheory.PowerSeries.Substitution
 /-!
 # Plateau, Halo, and Donaldson–Thomas Regimes
 
-Formalizes Sections 4.3, 4.4, and 5 (`DTgrowthpap_v1.tex:2901–3145`) of `arXiv:2605.19552v1`
+Formalizes Sections 4.3, 4.4, and 5 (`DTgrowthpap_v1.tex:2901–3145`) of `arXiv:2605.19552v3`
 (*Large Order Enumerative Geometry, Black Holes and Black Rings*):
 
 1. **§4.3 Plateau (`\eqref{2937}`–`\eqref{genplateau2}`)**:
@@ -58,7 +58,7 @@ Formalizes Sections 4.3, 4.4, and 5 (`DTgrowthpap_v1.tex:2901–3145`) of `arXiv
 
 ## Source correspondence
 
-- `DTgrowthpap_v1.tex` (`arXiv:2605.19552v1`), §§4.3–5: `\eqref{2937}`–`\eqref{asDT}`.
+- `DTgrowthpap_v1.tex` (`arXiv:2605.19552v3`), §§4.3–5: `\eqref{2937}`–`\eqref{asDT}`.
 -/
 
 public section

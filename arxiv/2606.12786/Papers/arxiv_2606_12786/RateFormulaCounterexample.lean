@@ -20,9 +20,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Counterexample to the Exponential Decay-Rate Formula in Theorem `\label{exponential stability}`
+# Counterexample to the Exponential Decay-Rate Formula in `Theorem 3.3`
 
-This module disproves the second sentence of Theorem `\label{exponential stability}`
+This module disproves the second sentence of `Theorem 3.3`
 (`Suspension-Bridge-Cattaneo-Heat3.tex:1133`, proof `L1525`, `arXiv:2606.12786v2`), which asserts
 that the viscoelastic suspension bridge semigroup $\{e^{t\mathcal{A}_2}\}_{t \ge 0}$ satisfies a
 uniform exponential decay estimate with decay rate
@@ -53,7 +53,7 @@ All proofs are verified under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - Theorem `\label{exponential stability}`, sentence 2 (L1133, proof L1525):
+  - `Theorem 3.3`, sentence 2 (L1133, proof L1525):
     `counterexample_exponentialStability_rate_formula_unitEqualSpeeds`,
     `counterexample_exponentialStability_rate_formula`.
 -/
@@ -1290,7 +1290,7 @@ private lemma exists_eigenvalue_memoryOp_fastExpKernel (k : ℕ) (hk : 100 ≤ k
     LinearPMap.mem_approxPointSpectrum_of_apply_eq_smul (w := Ud) hU_ne heig
   exact ⟨z, hre, LinearPMap.approxPointSpectrum_subset_spectrum _ hap⟩
 
-/-- **Disproof of the exponential decay-rate formula in Theorem `\label{exponential stability}`
+/-- **Disproof of the exponential decay-rate formula in `Theorem 3.3`
 on `BridgeParameters.unitEqualSpeeds`** (`arXiv:2606.12786v2`, L1133, proof L1525): there is no
 kernel-independent constant $C > 0$ such that every strictly positive memory kernel $g$ ($b_0 > 0$)
 admits a uniform exponential decay bound
@@ -1332,8 +1332,8 @@ theorem counterexample_exponentialStability_rate_formula_unitEqualSpeeds :
   rw [memorySemigroup_complexGenerator pUnit mk] at hres
   exact (LinearPMap.mem_spectrum_iff (memoryOp pUnit mk) z).mp hz_spec hres
 
-/-- **Disproof of the universal exponential decay-rate formula in Theorem
-`\label{exponential stability}`** (`arXiv:2606.12786v2`, L1133, proof L1525): it is false that
+/-- **Disproof of the universal exponential decay-rate formula in
+`Theorem 3.3`** (`arXiv:2606.12786v2`, L1133, proof L1525): it is false that
 for every `p : BridgeParameters` there exists a kernel-independent constant $C > 0$ such that
 every strictly positive memory kernel $g$ ($b_0 > 0$) yields decay rate
 $\min\{\gamma, \sigma, \kappa_1/2\} / C$. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Mohammed Alshahrani,
 "State-Dependent Metric Projection Neural Network for Variational Inequalities",
-arXiv:2607.14519, https://arxiv.org/abs/2607.14519.
+arXiv:2607.14519 (v1), https://arxiv.org/abs/2607.14519.
 Original paper copyright (c) 2026 Mohammed Alshahrani, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -44,11 +44,11 @@ Appendix A of Mohammed Alshahrani,
 
 Anchored to `main.tex` (`arXiv:2607.14519v1`):
 
-- `\label{sec:example}`: `unitCubeSet`, `affineQuadrOp`, `quadProgramObj`,
+- Section 7 (`main.tex:1121-1168`): `unitCubeSet`, `affineQuadrOp`, `quadProgramObj`,
   `isMinOn_quadProgramObj_iff_isVariationalInequalitySol`, `diagStateMetric`,
   `isStateMetricOn_diagStateMetric`, `isUniformMetricBounded_diagStateMetric`,
   `lipschitzOn_diagStateMetric`, `exists_nondegenerate_sdspnn_instance`.
-- `\label{app:lp}`, `\label{eq:ex2_M_region}`:
+- Appendix A (`main.tex:1705-1776`) and Section 8.3, Eq. (13) (`main.tex:1380`):
   `polyhedronSet`, `regLPObj`, `regLPOp`, `regLP_sol_iff_eq_hilbertProjection`,
   `regLP_sol_eq_hilbertProjection`, `planarRot`, `rotStateMetric`,
   `planarRot_transpose_mul_self`, `posDef_rotStateMetric`, `sdMetricInner_rotStateMetric_bounds`,
@@ -59,7 +59,7 @@ Anchored to `main.tex` (`arXiv:2607.14519v1`):
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Metric Set Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -113,13 +113,12 @@ private lemma isMinOn_iff_isVariationalInequalitySol_of_quad_bounds {n : ℕ}
 section HypercubeExample
 
 /-- The unit hypercube $[0, 1]^n \subset \mathbb{R}^n$. -/
-def unitCubeSet (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def unitCubeSet (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x : EuclideanSpace ℝ (Fin n) | ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1}
 
 theorem unitCubeSet_def (n : ℕ) :
     unitCubeSet n = {x : EuclideanSpace ℝ (Fin n) | ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1} := rfl
 
-@[simp, grind =]
 theorem mem_unitCubeSet_iff {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ unitCubeSet n ↔ ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
 
@@ -130,7 +129,8 @@ theorem unitCubeSet_nonempty (n : ℕ) : (unitCubeSet n).Nonempty := ⟨0, zero_
 
 theorem isClosed_unitCubeSet (n : ℕ) : IsClosed (unitCubeSet n) := by
   have heq : unitCubeSet n =
-      ⋂ i : Fin n, {x : EuclideanSpace ℝ (Fin n) | x i ∈ Set.Icc (0 : ℝ) 1} := by ext x; simp
+      ⋂ i : Fin n, {x : EuclideanSpace ℝ (Fin n) | x i ∈ Set.Icc (0 : ℝ) 1} := by
+    ext x; simp [mem_unitCubeSet_iff]
   rw [heq]
   exact isClosed_iInter fun i ↦ isClosed_Icc.preimage (PiLp.continuous_apply 2 _ i)
 
@@ -157,7 +157,7 @@ theorem isCompact_unitCubeSet (n : ℕ) : IsCompact (unitCubeSet n) :=
   Metric.isCompact_of_isClosed_isBounded (isClosed_unitCubeSet n) (isBounded_unitCubeSet n)
 
 /-- Affine variational inequality operator $F(x) := Qx + q$ on `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def affineQuadrOp {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def affineQuadrOp {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (q x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) Q x + q
 
@@ -170,7 +170,7 @@ theorem affineQuadrOp_apply {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     affineQuadrOp Q q x = Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) Q x + q := rfl
 
 /-- Quadratic objective $f(x) := \frac{1}{2} x^\top Q x + q^\top x$. -/
-noncomputable def quadProgramObj {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def quadProgramObj {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (q x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (1 / 2 : ℝ) * sdMetricInner Q x x + ⟪q, x⟫_ℝ
 
@@ -288,7 +288,7 @@ section DiagonalMetricExample
 /-- Smoothly varying diagonal state-dependent metric
 $M(x) := \mathrm{diag}(m_1(x), \dots, m_n(x))$ with
 $m_i(x) := m_{\min} + (m_{\max} - m_{\min})(4 x_i (1 - x_i))$. -/
-noncomputable def diagStateMetric {n : ℕ} (mMin mMax : ℝ)
+@[expose] noncomputable def diagStateMetric {n : ℕ} (mMin mMax : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal (fun i ↦ mMin + (mMax - mMin) * (4 * x i * (1 - x i)))
 
@@ -481,14 +481,13 @@ end DiagonalMetricExample
 section PolyhedralLPExample
 
 /-- Polyhedral feasible set $\mathcal{P} := \{x \in \mathbb{R}^n : A x \le b\}$. -/
-def polyhedronSet {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) :
+@[expose] def polyhedronSet {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x : EuclideanSpace ℝ (Fin n) | ∀ i : Fin m, (A *ᵥ x.ofLp) i ≤ b i}
 
 theorem polyhedronSet_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) :
     polyhedronSet A b = {x : EuclideanSpace ℝ (Fin n) | ∀ i : Fin m, (A *ᵥ x.ofLp) i ≤ b i} := rfl
 
-@[simp, grind =]
 theorem mem_polyhedronSet_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {b : Fin m → ℝ}
     {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ polyhedronSet A b ↔ ∀ i : Fin m, (A *ᵥ x.ofLp) i ≤ b i := Iff.rfl
@@ -496,7 +495,8 @@ theorem mem_polyhedronSet_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {b : 
 theorem isClosed_polyhedronSet {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) :
     IsClosed (polyhedronSet A b) := by
   have heq : polyhedronSet A b =
-      ⋂ i : Fin m, {x : EuclideanSpace ℝ (Fin n) | (A *ᵥ x.ofLp) i ≤ b i} := by ext x; simp
+      ⋂ i : Fin m, {x : EuclideanSpace ℝ (Fin n) | (A *ᵥ x.ofLp) i ≤ b i} := by
+    ext x; simp [mem_polyhedronSet_iff]
   rw [heq]
   refine isClosed_iInter fun i ↦ (isClosed_Iic (a := b i)).preimage ?_
   have hrow : (fun x : EuclideanSpace ℝ (Fin n) ↦ (A *ᵥ x.ofLp) i) =
@@ -516,7 +516,7 @@ theorem convex_polyhedronSet {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : F
 
 /-- Tikhonov-regularized linear program objective
 $f_\mu(x) := \langle c, x \rangle + \frac{\mu}{2}\|x\|^2$. -/
-noncomputable def regLPObj {n : ℕ} (c : EuclideanSpace ℝ (Fin n)) (μ : ℝ)
+@[expose] noncomputable def regLPObj {n : ℕ} (c : EuclideanSpace ℝ (Fin n)) (μ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ := ⟪c, x⟫_ℝ + (μ / 2) * ‖x‖ ^ 2
 
 theorem regLPObj_def {n : ℕ} (c : EuclideanSpace ℝ (Fin n)) (μ : ℝ)
@@ -527,7 +527,7 @@ theorem regLPObj_apply {n : ℕ} (c : EuclideanSpace ℝ (Fin n)) (μ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : regLPObj c μ x = ⟪c, x⟫_ℝ + (μ / 2) * ‖x‖ ^ 2 := rfl
 
 /-- Strongly monotone affine gradient operator $F_\mu(x) := c + \mu x$ of the regularized LP. -/
-noncomputable def regLPOp {n : ℕ} (c : EuclideanSpace ℝ (Fin n)) (μ : ℝ)
+@[expose] noncomputable def regLPOp {n : ℕ} (c : EuclideanSpace ℝ (Fin n)) (μ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) := c + μ • x
 
 theorem regLPOp_def {n : ℕ} (c : EuclideanSpace ℝ (Fin n)) (μ : ℝ)
@@ -625,7 +625,7 @@ theorem regLP_sol_eq_hilbertProjection {n : ℕ}
 
 /-- Planar rotation matrix $R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\
 \sin\theta & \cos\theta \end{pmatrix}$. -/
-noncomputable def planarRot (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def planarRot (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![Real.cos θ, -Real.sin θ; Real.sin θ, Real.cos θ]
 
 theorem planarRot_def (θ : ℝ) :
@@ -633,7 +633,7 @@ theorem planarRot_def (θ : ℝ) :
 
 /-- State-dependent metric with fixed eigenvalues `d₁, d₂` and smoothly rotating eigenframe
 $M(x) := R(\theta(x))^\top \mathrm{diag}(d_1, d_2) R(\theta(x))$. -/
-noncomputable def rotStateMetric (d₁ d₂ : ℝ) (θ : EuclideanSpace ℝ (Fin 2) → ℝ)
+@[expose] noncomputable def rotStateMetric (d₁ d₂ : ℝ) (θ : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℝ :=
   (planarRot (θ x))ᵀ * Matrix.diagonal ![d₁, d₂] * planarRot (θ x)
 

@@ -20,7 +20,7 @@ import TauCeti.Analysis.Semigroups.GrowthBound
 /-!
 # Exponential Stability of the Viscoelastic Suspension Bridge System
 
-This module formalizes Section 3.2, Step 2 and Theorem `\label{exponential stability}` of
+This module formalizes Section 3.2, Step 2 and `Theorem 3.3` of
 `arXiv:2606.12786`, proving uniform boundedness of $(i\lambda I - \mathcal{A}_2)^{-1}$ along
 the imaginary axis and uniform exponential stability of the viscoelastic ($\delta = 1$)
 thermoelastic suspension bridge $C_0$-contraction semigroup $\{e^{t\mathcal{A}_2}\}_{t \ge 0}$ on
@@ -57,27 +57,27 @@ $\mathcal{H}_2$:
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{boundedness:v,q,eta}` (L1430–1447): `memory_estimate_v`, `memory_estimate_q`,
+  - `Lemma 3.13` (L1430–1447): `memory_estimate_v`, `memory_estimate_q`,
     `memory_estimate_neg_g'_eta`, `memory_estimate_g'_eta`, `memory_estimate_eta`.
-  - `\label{boundedness:ux}` (L1451–1457): `memory_five_resolvent_estimates`.
-  - `\label{boundedness:Psi}` (L1459–1500, repaired with `0 < mk.b₀`): `memory_estimate_Psi`.
-  - `\label{boundedness:psix}` (L1502–1520, repaired with `0 < mk.b₀`): `memory_estimate_psix`.
+  - `Lemma 3.14` (L1451–1457): `memory_five_resolvent_estimates`.
+  - `Lemma 3.15` (L1459–1500, repaired with `0 < mk.b₀`): `memory_estimate_Psi`.
+  - `Lemma 3.16` (L1502–1520, repaired with `0 < mk.b₀`): `memory_estimate_psix`.
   - Step 2 uniform resolvent bound (L1522): `memory_resolvent_uniform_bound`.
-  - `\label{exponential stability}` (L1128–1134, L1524–1526, sentence 1 repaired with `0 < mk.b₀`):
+  - `Theorem 3.3` (L1128–1134, L1524–1526, sentence 1 repaired with `0 < mk.b₀`):
     `exponentialStability_memory`, `exponentialStability_memory_opNorm`,
     `exponentialStability_memory_unitWitness`.
 
 ## Formalization notes
 
-* Assumption `\label{assumg}` (eq. `\eqref{g}`, L1033–1039) requires only $g \ge 0$ and
-  $b - b_0 > 0$, permitting the degenerate zero kernel $g \equiv 0$ ($b_0 = 0$). In Lemma
-  `\label{boundedness:Psi}` (eq. `\eqref{eq:Psi}`, L1473), dividing by $b_0$ requires $b_0 > 0$,
-  and Theorem `\label{exponential stability}` fails when $g \equiv 0$ (witnessed by
+* `Assumption 3.1` (L1033–1039) requires only $g \ge 0$ and
+  $b - b_0 > 0$, permitting the degenerate zero kernel $g \equiv 0$ ($b_0 = 0$). In
+  `Lemma 3.15` (L1473), dividing by $b_0$ requires $b_0 > 0$,
+  and `Theorem 3.3` fails when $g \equiv 0$ (witnessed by
   `MemoryKernel.zeroKernel` in `ErrataCounterexamples.lean`). `memory_estimate_Psi`,
   `memory_estimate_psix`, `memory_resolvent_uniform_bound`, `exponentialStability_memory`, and
   `exponentialStability_memory_opNorm` state and prove the sharp repaired results under
   `hb₀ : 0 < mk.b₀` (equivalently `0 < mk.g 0`).
-* The second sentence of Theorem `\label{exponential stability}` (L1133, L1525) additionally
+* The second sentence of `Theorem 3.3` (L1133, L1525) additionally
   claims that the decay rate can be taken as $\beta = \min\{\gamma, \sigma, \kappa_1/2\} / C$
   with $C > 0$ depending only on the structural parameters. This rate formula fails even under
   `0 < mk.b₀` (in fact on `BridgeParameters.unitEqualSpeeds` with fixed `b₀ = 3 / 4` and
@@ -249,7 +249,7 @@ private lemma memory_dissipation_sum_le {p : BridgeParameters} {mk : MemoryKerne
       _ = ‖(U : MemoryPhaseSpace p mk)‖ * ‖F‖ := mul_comm _ _
   linarith only [heq, hcs]
 
-/-- Lemma `\label{boundedness:v,q,eta}`, eq. `\eqref{v}`:
+/-- `Lemma 3.13`, `eq. (197)`:
 $\|v\|^2 \le \gamma^{-1} \|U\|_{\mathcal{H}_2} \|F\|_{\mathcal{H}_2}$. -/
 theorem memory_estimate_v {p : BridgeParameters} {mk : MemoryKernel p} {lam : ℝ}
     {U : (memoryOp p mk).domain} {F : MemoryPhaseSpace p mk}
@@ -264,7 +264,7 @@ theorem memory_estimate_v {p : BridgeParameters} {mk : MemoryKernel p} {lam : �
   rw [le_inv_mul_iff₀ p.hγ]
   linarith only [hsum, hnn1, hnn2]
 
-/-- Lemma `\label{boundedness:v,q,eta}`, eq. `\eqref{q}`:
+/-- `Lemma 3.13`, `eq. (198)`:
 $\|q\|^2 \le \sigma^{-1} \|U\|_{\mathcal{H}_2} \|F\|_{\mathcal{H}_2}$. -/
 theorem memory_estimate_q {p : BridgeParameters} {mk : MemoryKernel p} {lam : ℝ}
     {U : (memoryOp p mk).domain} {F : MemoryPhaseSpace p mk}
@@ -279,7 +279,7 @@ theorem memory_estimate_q {p : BridgeParameters} {mk : MemoryKernel p} {lam : �
   rw [le_inv_mul_iff₀ p.hσ]
   linarith only [hsum, hnn1, hnn2]
 
-/-- Lemma `\label{boundedness:v,q,eta}`, eq. `\eqref{g'}` (nonnegative sign):
+/-- `Lemma 3.13`, `eq. (199)` (nonnegative sign):
 $\int_0^\infty (-g'(s)) \|\eta_x(s)\|^2\,\mathrm{d}s \le 2 \|U\|_{\mathcal{H}_2}
 \|F\|_{\mathcal{H}_2}$. -/
 theorem memory_estimate_neg_g'_eta {p : BridgeParameters} {mk : MemoryKernel p} {lam : ℝ}
@@ -293,7 +293,7 @@ theorem memory_estimate_neg_g'_eta {p : BridgeParameters} {mk : MemoryKernel p} 
   have hnn2 : 0 ≤ p.σ * ‖(U : MemoryPhaseSpace p mk).q‖ ^ 2 := mul_nonneg p.hσ.le (sq_nonneg _)
   linarith only [hsum, hnn1, hnn2]
 
-/-- Lemma `\label{boundedness:v,q,eta}`, eq. `\eqref{g'}`:
+/-- `Lemma 3.13`, `eq. (199)`:
 $-\int_0^\infty g'(s) \|\eta_x(s)\|^2\,\mathrm{d}s \le 2 \|U\|_{\mathcal{H}_2}
 \|F\|_{\mathcal{H}_2}$. -/
 theorem memory_estimate_g'_eta {p : BridgeParameters} {mk : MemoryKernel p} {lam : ℝ}
@@ -308,7 +308,7 @@ theorem memory_estimate_g'_eta {p : BridgeParameters} {mk : MemoryKernel p} {lam
   rw [hneg]
   exact memory_estimate_neg_g'_eta hres
 
-/-- Lemma `\label{boundedness:v,q,eta}`, eq. `\eqref{g}`:
+/-- `Lemma 3.13`, `eq. (200)`:
 $\|\eta\|_{L_g^2(\mathbb{R}^+; H_0^1)}^2 \le (2 / \kappa_1) \|U\|_{\mathcal{H}_2}
 \|F\|_{\mathcal{H}_2}$. -/
 theorem memory_estimate_eta {p : BridgeParameters} {mk : MemoryKernel p} {lam : ℝ}
@@ -384,7 +384,7 @@ private lemma memoryCompBound_ge (p : BridgeParameters) (mk : MemoryKernel p) :
   refine ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith,
     by linarith, by linarith, by linarith, by linarith, by linarith⟩
 
-/-- Lemma `\label{boundedness:ux}`: for every `ε > 0` there exists `C > 0`
+/-- `Lemma 3.14`: for every `ε > 0` there exists `C > 0`
 (independent of `lam, U, F`) simultaneously bounding `‖u_x‖²`, `‖θ‖²`, `‖φ_x + ψ‖²`,
 `‖φ - u‖²`, and `‖Φ‖²` by `ε * ‖U‖² + C * ‖F‖²` whenever `1 ≤ |lam|` and
 `(i lam I - A₂) U = F`. Valid for every `mk : MemoryKernel p`. -/
@@ -474,7 +474,7 @@ end SharedFiveBounds
 
 section BendingBounds
 
-/-- Tested eq. (6) identity (`\eqref{hh}`). -/
+/-- Tested eq. (6) identity (`L1468–1471`). -/
 private lemma memory_eq_hh {p : BridgeParameters} {mk : MemoryKernel p} {lam : ℝ}
     {U : (memoryOp p mk).domain} {F : MemoryPhaseSpace p mk}
     (hres : ((lam : ℂ) * Complex.I) • (U : MemoryPhaseSpace p mk) - memoryOp p mk U = F) :
@@ -761,7 +761,7 @@ private lemma memory_bound_coupling_inner_Ψ (p : BridgeParameters) (mk : Memory
   dsimp only [C, KΨ, δ4] at h1 h2 hmul_u hCeq ⊢
   linarith only [h1, h2, hmul_u, hU2, hF2, hCeq]
 
-/-- Lemma `\label{boundedness:Psi}` (repaired with sharp hypothesis `0 < mk.b₀`):
+/-- `Lemma 3.15` (repaired with sharp hypothesis `0 < mk.b₀`):
 for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`) such that
 `‖U.Ψ‖² ≤ ε * ‖U‖² + C * ‖F‖²` whenever `1 ≤ |lam|` and `(i lam I - A₂) U = F`. -/
 theorem memory_estimate_Psi (p : BridgeParameters) (mk : MemoryKernel p) (hb₀ : 0 < mk.b₀)
@@ -923,7 +923,7 @@ theorem memory_estimate_Psi (p : BridgeParameters) (mk : MemoryKernel p) (hb₀ 
     linarith only [hnorm_rhs, ht1, ht2, ht3, ht4]
   exact le_of_mul_le_mul_left (le_of_mul_le_mul_left htot hlam_pos) hD
 
-/-- Lemma `\label{boundedness:psix}` (repaired with sharp hypothesis `0 < mk.b₀`):
+/-- `Lemma 3.16` (repaired with sharp hypothesis `0 < mk.b₀`):
 for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`) such that
 `‖U.ψ.deriv‖² ≤ ε * ‖U‖² + C * ‖F‖²` whenever `1 ≤ |lam|` and `(i lam I - A₂) U = F`. -/
 theorem memory_estimate_psix (p : BridgeParameters) (mk : MemoryKernel p) (hb₀ : 0 < mk.b₀)
@@ -1089,7 +1089,7 @@ theorem memory_estimate_psix (p : BridgeParameters) (mk : MemoryKernel p) (hb₀
 
 end BendingBounds
 
-/-! ### 5. Uniform Resolvent Bound and Theorem `\label{exponential stability}` -/
+/-! ### 5. Uniform Resolvent Bound and `Theorem 3.3` -/
 
 section MainTheorem
 
@@ -1157,7 +1157,7 @@ theorem memory_resolvent_uniform_bound (p : BridgeParameters) (mk : MemoryKernel
   exact le_of_pow_le_pow_left₀ two_ne_zero
     (mul_nonneg (Real.sqrt_nonneg Ctot) (norm_nonneg F)) hsq
 
-/-- **Theorem `\label{exponential stability}`** (repaired with sharp hypothesis `0 < mk.b₀`):
+/-- **`Theorem 3.3`** (repaired with sharp hypothesis `0 < mk.b₀`):
 for every `p : BridgeParameters` and every positive-mass exponential memory kernel
 `mk : MemoryKernel p` (`0 < mk.b₀`, equivalently `0 < mk.g 0`), the viscoelastic
 $C_0$-contraction semigroup `memorySemigroup p mk` on $\mathcal{H}_2$ is uniformly exponentially
@@ -1185,10 +1185,10 @@ theorem exponentialStability_memory (p : BridgeParameters) (mk : MemoryKernel p)
   exact (memorySemigroup p mk).isUniformlyExponentiallyStable_of_large_imag_resolvent_bound
     (memorySemigroup_isComplexLinear p mk) himag zero_le_one hC hbd
 
-/-- **Operator-norm form of Theorem `\label{exponential stability}` (sentence 1, repaired with
+/-- **Operator-norm form of `Theorem 3.3` (sentence 1, repaired with
 `0 < mk.b₀`)**: there exist constants $\alpha, \beta > 0$ independent of $t$ such that
 $\|e^{\mathcal{A}_2 t}\|_{\mathcal{L}(\mathcal{H}_2)} \le \alpha e^{-\beta t}$ for all
-$t \ge 0$. The second sentence of Theorem `\label{exponential stability}`
+$t \ge 0$. The second sentence of `Theorem 3.3`
 (`Suspension-Bridge-Cattaneo-Heat3.tex:1133`), asserting $\beta = \min\{\gamma, \sigma,
 \kappa_1/2\} / C$ with $C > 0$ depending only on the structural parameters, is false even under
 `0 < mk.b₀` and is formally disproved in `RateFormulaCounterexample.lean`

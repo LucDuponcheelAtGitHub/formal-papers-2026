@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stephen Wiggins, "From Transition-State
    Geometry to Gap Times: What Lagrangian Betweenness Measures in Chemical Reaction Dynamics",
-   arXiv:2609.14378 (v1), https://arxiv.org/abs/2609.14378. Original paper copyright (c) 2026
+   arXiv:2609.14378 (v2), https://arxiv.org/abs/2609.14378. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 Formalizes the orbit-level estimates and generator linear algebra from Section 4.1
 (`\label{sec:benchmarks}`, Eqs. 394-396, 405-409) of Stephen Wiggins, *From Transition-State
 Geometry to Gap Times: What Lagrangian Betweenness Measures in Chemical Reaction Dynamics*
-(`arXiv:2609.14378v1`), together with energy-cutoff independence of the hyperbolic flow, its
+(`arXiv:2609.14378v2`), together with energy-cutoff independence of the hyperbolic flow, its
 Fréchet derivative, and Lagrangian betweenness, under standard Lean axioms.
 
 ## Source correspondence

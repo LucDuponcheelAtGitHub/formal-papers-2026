@@ -1,5 +1,7 @@
 # Gradient Discrete Schrödinger Bridge Matching for Peptide Generation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory from *Gradient Discrete Schrödinger Bridge Matching for Peptide Generation* by Abdallah BenAbdallah and Mohsen Dlala (`arXiv:2610.31361`, version `arXiv:2610.31361v1`, submitted 2026-10-22).
 
 ## Formalization Notes

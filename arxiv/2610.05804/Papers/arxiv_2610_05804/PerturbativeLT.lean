@@ -11,6 +11,7 @@ endorsement by the original author is implied. See README.md. -/
 
 public import Papers.arxiv_2610_05804.Characteristics
 
+import PaperLib.Analysis.ODE.Compartmental
 import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
@@ -48,18 +49,18 @@ Lean axioms.
 ## Source correspondence
 
 `Multitype_branching_paper_ArXiv.tex`:
-* Section 4.1 (`\label{lemma:zetaPerturb}`, lines 373–430): `zetaZero`,
+* Section 4.1 (Lemma 1, lines 373–430): `zetaZero`,
   `xiOneClosedForm`, `isBigO_exactBranchingLT_sub_firstOrder`,
   `isBigO_exactBranchingLT_sub_xiOneClosedForm`,
   `isBigO_exactBranchingLT_single_sub_firstOrder`,
   `zetaOneAncestorExact`, `tendsto_zetaOneAncestorExact`,
   `isBigO_zetaOneAncestorExact_sub_firstOrder`.
-* Appendix B (`\label{appendix:zetaPerturb}`, lines 737–866): `driftGap`, `phiZero`,
+* Appendix B (lines 737–866): `driftGap`, `phiZero`,
   `xiZero`, `coordPartial_phiZero`, `phiOne`,
   `hasDerivAt_phiOne`, `xiOne`,
   `xiOne_eq_xiOneClosedForm`,
   `isBigO_backwardCharInit_sub_firstOrder`.
-* Appendix C (`\label{saDef}`,
+* Appendix C (Eq. (37),
   lines 876–916): `tildeFOne`, `tildeT1`,
   `tildeT2`, `tildeT3`,
   `tildeT3_eq_partialFractions`, `tildeFOne_eq_parts`.
@@ -69,7 +70,7 @@ Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter intervalIntegral MeasureTheory Set
 open scoped ENNReal Matrix NNReal Topology
@@ -88,7 +89,7 @@ noncomputable def zetaZero {d : ℕ} (α t : ℝ) (φ x₀ : EuclideanSpace ℝ 
 
 /-- Definitional expansion of `zetaZero`. -/
 theorem zetaZero_def {d : ℕ} (α t : ℝ) (φ x₀ : EuclideanSpace ℝ (Fin d)) :
-    zetaZero α t φ x₀ = ∏ j : Fin d, zetaOneAllele α (x₀ j) t (φ j) := rfl
+    zetaZero α t φ x₀ = ∏ j : Fin d, zetaOneAllele α (x₀ j) t (φ j) := by rfl
 
 /-- Bridge identifying `exactBranchingLT α 0 t φ x₀` with `zetaZero α t φ x₀`. -/
 theorem exactBranchingLT_zero_gamma_eq_zetaZero {d : ℕ} (α : ℝ) {t : ℝ} (ht : 0 < t)
@@ -103,7 +104,7 @@ noncomputable def driftGap (α τ t : ℝ) : ℝ :=
 
 /-- Definitional expansion of `driftGap`. -/
 theorem driftGap_def (α τ t : ℝ) : driftGap α τ t =
-    if α = 0 then (t - τ) / 2 else (Real.exp (-α * τ) - Real.exp (-α * t)) / (2 * α) := rfl
+    if α = 0 then (t - τ) / 2 else (Real.exp (-α * τ) - Real.exp (-α * t)) / (2 * α) := by rfl
 
 @[simp, grind =] theorem driftGap_zero_alpha (τ t : ℝ) : driftGap 0 τ t = (t - τ) / 2 := by
   simp [driftGap_def]
@@ -178,11 +179,11 @@ noncomputable def phiZero {d : ℕ} (α t : ℝ)
 
 /-- Definitional expansion of `phiZero`. -/
 theorem phiZero_def {d : ℕ} (α t : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) : phiZero α t ξ =
-    WithLp.toLp 2 fun i ↦ ξ i / (1 - ξ i * Real.exp (-α * t) * fellerBeta α t) := rfl
+    WithLp.toLp 2 fun i ↦ ξ i / (1 - ξ i * Real.exp (-α * t) * fellerBeta α t) := by rfl
 
 @[simp, grind =] theorem phiZero_apply {d : ℕ} (α t : ℝ)
     (ξ : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    phiZero α t ξ i = ξ i / (1 - ξ i * Real.exp (-α * t) * fellerBeta α t) := rfl
+    phiZero α t ξ i = ξ i / (1 - ξ i * Real.exp (-α * t) * fellerBeta α t) := by rfl
 
 @[simp] theorem phiZero_zero {d : ℕ} (α : ℝ) (ξ : EuclideanSpace ℝ (Fin d)) :
     phiZero α 0 ξ = ξ := by
@@ -202,11 +203,11 @@ noncomputable def xiZero {d : ℕ} (α t : ℝ)
 
 /-- Definitional expansion of `xiZero`. -/
 theorem xiZero_def {d : ℕ} (α t : ℝ) (φ : EuclideanSpace ℝ (Fin d)) : xiZero α t φ =
-    WithLp.toLp 2 fun i ↦ φ i / (1 + φ i * Real.exp (-α * t) * fellerBeta α t) := rfl
+    WithLp.toLp 2 fun i ↦ φ i / (1 + φ i * Real.exp (-α * t) * fellerBeta α t) := by rfl
 
 @[simp, grind =] theorem xiZero_apply {d : ℕ} (α t : ℝ)
     (φ : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    xiZero α t φ i = φ i / (1 + φ i * Real.exp (-α * t) * fellerBeta α t) := rfl
+    xiZero α t φ i = φ i / (1 + φ i * Real.exp (-α * t) * fellerBeta α t) := by rfl
 
 @[simp] theorem xiZero_zero {d : ℕ} (α : ℝ) (φ : EuclideanSpace ℝ (Fin d)) :
     xiZero α 0 φ = φ := by
@@ -279,7 +280,7 @@ theorem coordPartial_phiZero {d : ℕ} (α t : ℝ) (i j : Fin d) (ξ : Fin d �
     rw [hc]; simp [hij]
 
 /-- Forward first-order characteristic perturbation $\bm{\phi}^{(1)}(t, \bm{\xi})$
-(`\label{phi1Soln}`, lines 771–775). -/
+(Eq. (31), lines 771–775). -/
 noncomputable def phiOne {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) (t : ℝ)
     (ξ : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i ↦ -(1 / 2 : ℝ) * ∑ j : Fin d, Q i j *
@@ -293,13 +294,13 @@ theorem phiOne_def {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) (t : �
   WithLp.toLp 2 fun i ↦ -(1 / 2 : ℝ) * ∑ j : Fin d, Q i j *
     ∫ τ in (0 : ℝ)..t, phiZero α τ ξ j *
       ((1 - ξ i * Real.exp (-α * τ) * fellerBeta α τ) /
-        (1 - ξ i * Real.exp (-α * t) * fellerBeta α t)) ^ 2 := rfl
+        (1 - ξ i * Real.exp (-α * t) * fellerBeta α t)) ^ 2 := by rfl
 
 @[simp, grind =] theorem phiOne_apply {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) (t : ℝ)
     (ξ : EuclideanSpace ℝ (Fin d)) (i : Fin d) : phiOne α Q t ξ i =
   -(1 / 2 : ℝ) * ∑ j : Fin d, Q i j * ∫ τ in (0 : ℝ)..t, phiZero α τ ξ j *
     ((1 - ξ i * Real.exp (-α * τ) * fellerBeta α τ) /
-      (1 - ξ i * Real.exp (-α * t) * fellerBeta α t)) ^ 2 := rfl
+      (1 - ξ i * Real.exp (-α * t) * fellerBeta α t)) ^ 2 := by rfl
 
 @[simp] theorem phiOne_zero {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ)
     (ξ : EuclideanSpace ℝ (Fin d)) : phiOne α Q 0 ξ = 0 := by ext i; simp [phiOne_apply]
@@ -401,13 +402,13 @@ theorem xiOne_def {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) (t : ℝ
     (φ : EuclideanSpace ℝ (Fin d)) : xiOne α Q t φ =
   WithLp.toLp 2 fun i ↦ (1 / (2 * (1 + φ i * driftGap α 0 t) ^ 2)) *
     ∑ j : Fin d, Q i j * φ j *
-      ∫ τ in (0 : ℝ)..t, (1 + φ i * driftGap α τ t) ^ 2 / (1 + φ j * driftGap α τ t) := rfl
+      ∫ τ in (0 : ℝ)..t, (1 + φ i * driftGap α τ t) ^ 2 / (1 + φ j * driftGap α τ t) := by rfl
 
 @[simp, grind =] theorem xiOne_apply {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) (t : ℝ)
     (φ : EuclideanSpace ℝ (Fin d)) (i : Fin d) : xiOne α Q t φ i =
   (1 / (2 * (1 + φ i * driftGap α 0 t) ^ 2)) *
     ∑ j : Fin d, Q i j * φ j *
-      ∫ τ in (0 : ℝ)..t, (1 + φ i * driftGap α τ t) ^ 2 / (1 + φ j * driftGap α τ t) := rfl
+      ∫ τ in (0 : ℝ)..t, (1 + φ i * driftGap α τ t) ^ 2 / (1 + φ j * driftGap α τ t) := by rfl
 
 /-- Diagonal neutrality check: for any Markov generator `Q`, `xiOne α Q t` vanishes on constant
 vectors `WithLp.toLp 2 fun _ ↦ c`. -/
@@ -418,7 +419,7 @@ vectors `WithLp.toLp 2 fun _ ↦ c`. -/
       ∫ τ in (0 : ℝ)..t, (1 + c * driftGap α τ t) ^ 2 / (1 + c * driftGap α τ t)) = 0 by
     simp_rw [mul_assoc, ← Finset.sum_mul, hQ.row_sum i, zero_mul], mul_zero]
 
-/-- Closed-form rational-logarithmic formula for $\xi_i^{(1)}(t, \bm{\phi})$ (`\label{xi1Of_tphi}`,
+/-- Closed-form rational-logarithmic formula for $\xi_i^{(1)}(t, \bm{\phi})$ (Lemma 1,
 lines 393–396). -/
 noncomputable def xiOneClosedForm {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) (t : ℝ)
     (φ : EuclideanSpace ℝ (Fin d)) (i : Fin d) : ℝ :=
@@ -433,7 +434,7 @@ theorem xiOneClosedForm_def {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ
   ((φ i / (2 * α)) ^ 2 / (1 + φ i / fellerMu α t) ^ 2) *
     ∑ j : Fin d, Q i j * (1 / (2 * α / φ j - Real.exp (-α * t))) *
       ((2 * α / φ i - Real.exp (-α * t)) ^ 2 * (α * t) -
-        (2 * α / φ i - 2 * α / φ j) ^ 2 * Real.log (1 + φ j / fellerMu α t)) := rfl
+        (2 * α / φ i - 2 * α / φ j) ^ 2 * Real.log (1 + φ j / fellerMu α t)) := by rfl
 
 /-- Exact evaluation of `xiOne` to `xiOneClosedForm` when
 $\alpha \ne 0$, $t > 0$, $Q$ is a Markov generator, and $2\alpha / \phi_j \ne e^{-\alpha t}$ for
@@ -670,7 +671,8 @@ private lemma exists_norm_backwardCharInit_sub_firstOrder_le {d : ℕ} (α : ℝ
       ‖backwardCharInit α (mutationRateMatrix θ Q) t φ -
         (xiZero α t φ + θ • xiOne α Q t φ)‖ ≤ K * θ ^ 2 := by
   let ψ₀ := backwardCharCurve α 0 t φ; let η := firstOrderCharCurve α Q t φ
-  have hspec₀ := backwardCharCurve_spec α Matrix.isMarkovGenerator_zero ht.le hφ
+  have hspec₀ :=
+    isBackwardCharCurve_iff.mp (backwardCharCurve_spec α Matrix.isMarkovGenerator_zero ht.le hφ)
   have hη_deriv := hasDerivAt_firstOrderCharCurve α Q ht hφ
   have hη_cont : ContinuousOn η (Set.Icc 0 t) := fun s hs ↦
     (hη_deriv s hs).continuousAt.continuousWithinAt
@@ -700,17 +702,18 @@ private lemma exists_norm_backwardCharInit_sub_firstOrder_le {d : ℕ} (α : ℝ
       exact mul_nonneg (div_nonneg hC_nn hpos.le)
         (sub_nonneg.mpr (Real.one_le_exp (mul_nonneg hpos.le ht.le)))
   refine ⟨gronwallBound 0 L C_def t, hK_nn, fun θ hθ ↦ ?_⟩
-  have hspecθ := backwardCharCurve_spec α (isMarkovGenerator_mutationRateMatrix hθ.1 hQ) ht.le hφ
+  have hspecθ := isBackwardCharCurve_iff.mp
+    (backwardCharCurve_spec α (isMarkovGenerator_mutationRateMatrix hθ.1 hQ) ht.le hφ)
   let ψθ := backwardCharCurve α (mutationRateMatrix θ Q) t φ
   let yθ : ℝ → EuclideanSpace ℝ (Fin d) := fun s ↦ ψ₀ s + θ • η s
   let v₂ : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) := fun s _ ↦
     charVectorField α 0 s (ψ₀ s) + θ • WithLp.toLp 2 (fun i ↦
       Real.exp (-α * s) * ψ₀ s i * η s i - (1 / 2 : ℝ) * ∑ j : Fin d, Q i j * ψ₀ s j)
   have hxs : ∀ r ∈ Set.Ioo 0 t, ψθ r ∈ boxR := fun r hr i ↦ by
-    have hb := hspecθ.2.2.1 r (Ioo_subset_Icc_self hr) i
+    have hb := mem_nonnegBox.mp (hspecθ.2.2.1 r (Ioo_subset_Icc_self hr)) i
     rw [abs_of_nonneg hb.1]; linarith [hb.2, hMη_nn]
   have hys : ∀ r ∈ Set.Ioo 0 t, yθ r ∈ boxR := fun r hr i ↦ by
-    have hb0 := hspec₀.2.2.1 r (Ioo_subset_Icc_self hr) i
+    have hb0 := mem_nonnegBox.mp (hspec₀.2.2.1 r (Ioo_subset_Icc_self hr)) i
     have hηi := (norm_coord_le_euclidean' (η r) i).trans (hη_bound r (Ioo_subset_Icc_self hr))
     simp only [yθ, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     calc |ψ₀ r i + θ * η r i|
@@ -920,10 +923,10 @@ noncomputable def zetaOneAncestorExact {d : ℕ} (α : ℝ) (γ : Matrix (Fin d)
 /-- Definitional expansion of `zetaOneAncestorExact`. -/
 theorem zetaOneAncestorExact_def {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ)
     (i : Fin d) (t : ℝ) (φ : EuclideanSpace ℝ (Fin d)) :
-    zetaOneAncestorExact α γ i t φ = 1 - backwardCharInit α γ t φ i / fellerMu α t := rfl
+    zetaOneAncestorExact α γ i t φ = 1 - backwardCharInit α γ t φ i / fellerMu α t := by rfl
 
 /-- Unperturbed ($\gamma = 0$) evaluation of `zetaOneAncestorExact` to
-`(1 + φ i / fellerMu α t)⁻¹` (`\label{zeta1Ancestor}`, lines 421, 428). -/
+`(1 + φ i / fellerMu α t)⁻¹` (Section 4.1, lines 421, 428). -/
 theorem zetaOneAncestorExact_zero_gamma {d : ℕ} (α : ℝ) (i : Fin d) {t : ℝ} (ht : 0 < t)
     {φ : EuclideanSpace ℝ (Fin d)} (hφ : ∀ j, 0 ≤ φ j) :
     zetaOneAncestorExact α 0 i t φ = (1 + φ i / fellerMu α t)⁻¹ := by
@@ -933,7 +936,7 @@ theorem zetaOneAncestorExact_zero_gamma {d : ℕ} (α : ℝ) (i : Fin d) {t : �
   rw [show 1 + φ i / μ = (μ + φ i) / μ by field_simp, inv_div]; field_simp; ring
 
 /-- Exact $x_0 \to 0^+$ single-ancestor conditional survival Laplace transform limit
-(`\label{zeta1Ancestor}`, line 417). -/
+(Section 4.1, line 417). -/
 theorem tendsto_zetaOneAncestorExact {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ)
     (i : Fin d) {t : ℝ} (ht : 0 < t) (φ : EuclideanSpace ℝ (Fin d)) :
     Tendsto (fun x₀ : ℝ ↦
@@ -968,7 +971,7 @@ theorem tendsto_zetaOneAncestorExact {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (
   field_simp
 
 /-- First-order small-mutation perturbation expansion of `zetaOneAncestorExact`
-(`\label{zeta1Ancestor}`, line 421). -/
+(Section 4.1, line 421). -/
 theorem isBigO_zetaOneAncestorExact_sub_firstOrder {d : ℕ} (α : ℝ)
     {Q : Matrix (Fin d) (Fin d) ℝ} (hQ : Q.IsMarkovGenerator) (i : Fin d) {t : ℝ} (ht : 0 < t)
     {φ : EuclideanSpace ℝ (Fin d)} (hφ : ∀ j, 0 ≤ φ j) :
@@ -994,7 +997,7 @@ section RescaledTildeFOne
 
 /-- Rescaled first-order single-ancestor Laplace perturbation
 $\tilde{F}^{(1)}(\mathbf{s}) := -\xi_i^{(1)}(t, \mu(t)\mathbf{s}) / \mu(t)$
-(`\label{saDef}`, line 886). -/
+(Eq. (37), line 886). -/
 noncomputable def tildeFOne {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) (i : Fin d)
     (t : ℝ) (s : Fin d → ℝ) : ℝ :=
   -xiOne α Q t (WithLp.toLp 2 fun k ↦ fellerMu α t * s k) i / fellerMu α t
@@ -1002,9 +1005,9 @@ noncomputable def tildeFOne {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ
 /-- Definitional expansion of `tildeFOne`. -/
 theorem tildeFOne_def {d : ℕ} (α : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) (i : Fin d)
     (t : ℝ) (s : Fin d → ℝ) : tildeFOne α Q i t s =
-  -xiOne α Q t (WithLp.toLp 2 fun k ↦ fellerMu α t * s k) i / fellerMu α t := rfl
+  -xiOne α Q t (WithLp.toLp 2 fun k ↦ fellerMu α t * s k) i / fellerMu α t := by rfl
 
-/-- Closed-form sum representation of `tildeFOne` (`\label{fOfSDef}`,
+/-- Closed-form sum representation of `tildeFOne` (Eq. (39),
 lines 886–888). -/
 theorem tildeFOne_eq_sum {d : ℕ} {α : ℝ} (hα : α ≠ 0) {Q : Matrix (Fin d) (Fin d) ℝ}
     (hQ : Q.IsMarkovGenerator) (i : Fin d) {t : ℝ} (ht : 0 < t) :
@@ -1058,30 +1061,31 @@ theorem tildeFOne_eq_sum {d : ℕ} {α : ℝ} (hα : α ≠ 0) {Q : Matrix (Fin 
     mul_ne_zero (div_ne_zero hasj_ne hsj_ne) hE_ne
   rw [show (a' / s j) * E' - E' = ((a' - s j) / s j) * E' by field_simp]; field_simp
 
-/-- Diagonal Laplace-space component $\tilde{T}_1(s_i)$ (`\label{tildeFParts}`, line 907). -/
+/-- Diagonal Laplace-space component $\tilde{T}_1(s_i)$ (Eq. (42), line 907). -/
 noncomputable def tildeT1 (a t si : ℝ) : ℝ := -(t / (2 * a)) * (si * (a - si) / (1 + si) ^ 2)
 
 /-- Definitional expansion of `tildeT1`. -/
 theorem tildeT1_def (a t si : ℝ) :
-    tildeT1 a t si = -(t / (2 * a)) * (si * (a - si) / (1 + si) ^ 2) := rfl
+    tildeT1 a t si = -(t / (2 * a)) * (si * (a - si) / (1 + si) ^ 2) := by rfl
 
-/-- First off-diagonal Laplace-space component $\tilde{T}_2(s_i, s_j)$ (`\label{tildeFParts}`,
+/-- First off-diagonal Laplace-space component $\tilde{T}_2(s_i, s_j)$ (Eq. (42),
 line 910). -/
 noncomputable def tildeT2 (a t si sj : ℝ) : ℝ :=
   -(t / (2 * a)) * ((a - si) ^ 2 / (1 + si) ^ 2) * (sj / (a - sj))
 
 /-- Definitional expansion of `tildeT2`. -/
 theorem tildeT2_def (a t si sj : ℝ) :
-    tildeT2 a t si sj = -(t / (2 * a)) * ((a - si) ^ 2 / (1 + si) ^ 2) * (sj / (a - sj)) := rfl
+    tildeT2 a t si sj = -(t / (2 * a)) * ((a - si) ^ 2 / (1 + si) ^ 2) * (sj / (a - sj)) := by rfl
 
-/-- Logarithmic off-diagonal Laplace-space component $\tilde{T}_3(s_i, s_j)$ (`\label{tildeFParts}`,
+/-- Logarithmic off-diagonal Laplace-space component $\tilde{T}_3(s_i, s_j)$ (Eq. (42),
 line 914). -/
 noncomputable def tildeT3 (α a si sj : ℝ) : ℝ :=
   (a / (2 * α * (1 + si) ^ 2)) * (1 / (a - sj)) * ((sj - si) ^ 2 / sj) * Real.log (1 + sj)
 
 /-- Definitional expansion of `tildeT3`. -/
 theorem tildeT3_def (α a si sj : ℝ) : tildeT3 α a si sj =
-    (a / (2 * α * (1 + si) ^ 2)) * (1 / (a - sj)) * ((sj - si) ^ 2 / sj) * Real.log (1 + sj) := rfl
+    (a / (2 * α * (1 + si) ^ 2)) * (1 / (a - sj)) * ((sj - si) ^ 2 / sj) * Real.log (1 + sj) := by
+  rfl
 
 /-- Partial-fraction decomposition in $s_j$ of `tildeT3` (Appendix C,
 line 915). -/
@@ -1098,7 +1102,7 @@ theorem tildeT3_eq_partialFractions (α : ℝ) {a si sj : ℝ} (ha : a ≠ 0) (h
     field_simp; ring
 
 /-- Decomposition of `tildeFOne` into `tildeT1`, `tildeT2`, and `tildeT3`
-(`\label{fOfSDef}`, lines 902–916). -/
+(Eqs. (39)–(42), lines 902–916). -/
 theorem tildeFOne_eq_parts {d : ℕ} {α : ℝ} (hα : α ≠ 0) {Q : Matrix (Fin d) (Fin d) ℝ}
     (hQ : Q.IsMarkovGenerator) (i : Fin d) {t : ℝ} (ht : 0 < t) :
     let a : ℝ := Real.exp (α * t) - 1

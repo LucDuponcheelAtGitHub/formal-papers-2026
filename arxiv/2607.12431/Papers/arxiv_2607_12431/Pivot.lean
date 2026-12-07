@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dian Jin, "Local Maxima of the Entrywise
-   $\ell_4$ Norm on the Orthogonal Group", arXiv:2607.12431 (v1),
+   $\ell_4$ Norm on the Orthogonal Group", arXiv:2607.12431 (v2),
    https://arxiv.org/abs/2607.12431. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in

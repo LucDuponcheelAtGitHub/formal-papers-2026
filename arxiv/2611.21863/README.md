@@ -1,5 +1,7 @@
 # When Is Membership Graded? Identifiability and Resolution Limits of a Graded Gaussian Mixture Model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **arXiv:2611.21863v1** (`Papers.arxiv_2611_21863`).
 
 ## Formalization Notes

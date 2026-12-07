@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Moriba Kemessia Jah, "The Epistemic Support-Point Filter: Jaynesian Maximum Entropy Meets
 Popperian Falsification — A Possibilistic Minimax-Entropy Optimality Proof",
-arXiv:2603.10065 (v1, 2026), https://arxiv.org/abs/2603.10065v1.
+arXiv:2603.10065 (v1, 2026), https://arxiv.org/abs/2603.10065v2.
 Original paper copyright (c) 2026 Moriba Kemessia Jah, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalizes the sound operational regime structure, Smolyak filter-design theorems, and Epistemic
 Width Monitor (EWM) diagnostics from Sections 1.3, 4, 6, and 7 of Moriba Kemessia Jah,
 *The Epistemic Support-Point Filter: Jaynesian Maximum Entropy Meets Popperian Falsification*
-(`arXiv:2603.10065v1`), under standard Lean axioms.
+(`arXiv:2603.10065v2`), under standard Lean axioms.
 
 ## Source correspondence (`ESPF_Optimality_v5.tex`)
 

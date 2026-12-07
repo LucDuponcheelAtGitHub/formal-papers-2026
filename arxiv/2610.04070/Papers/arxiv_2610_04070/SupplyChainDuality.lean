@@ -80,7 +80,7 @@ None in this module; see `Papers/arxiv_2610_04070/SupplyChainDefs.lean` and
 `README.md#formalization-notes` for Appendix A dual subproblem notation discrepancies.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -101,7 +101,7 @@ theorem scndWeightedObj_eq_weightedObj
     scndWeightedObj S w sol =
       Multiobjective.weightedObj ![w, 1 - w]
         (fun s ↦ ![scndCostObj S s, scndEmissionObj S s]) sol := by
-  rw [scndWeightedObj_def, Multiobjective.weightedObj_fin_two]
+  rw [scndWeightedObj_def S w sol, Multiobjective.weightedObj_fin_two]
   rfl
 
 /-- Any feasible minimizer of the weighted-sum SCND objective `scndWeightedObj S w` for an
@@ -351,7 +351,7 @@ theorem scndSubMatrix_def (S : SupplyChainInstance I J K L M T) :
           (fun (a₀, m₀) ↦ match c with
             | Sum.inl (a, m) => if a = a₀ ∧ m = m₀ then 1 else 0
             | _ => 0)
-          r) := rfl
+          r) := by rfl
 
 /-- Right-hand side vector of the inequality-form second-stage SCND linear program for fixed
 first-stage decisions `openFacility` and `selectMode`. -/
@@ -378,7 +378,7 @@ theorem scndSubRhs_def (S : SupplyChainInstance I J K L M T)
         (fun i ↦ -S.supplierCap i)
         (fun (j, t) ↦ -(S.facilityCap j * boolInd (openFacility j t)))
         (fun (a, m) ↦ -(S.maxCapacity a m * boolInd (selectMode a m)))
-        (fun (a, m) ↦ S.minVolume a m * boolInd (selectMode a m)) := rfl
+        (fun (a, m) ↦ S.minVolume a m * boolInd (selectMode a m)) := by rfl
 
 /-- Scalarized objective cost vector on `ScndPrimalVar I J K L M T` for the weighted second-stage
 SCND linear program at weight `w`. -/
@@ -410,7 +410,7 @@ theorem scndSubCost_def (S : SupplyChainInstance I J K L M T) (w : ℝ) :
           w * S.varTransportCost (Sum.inr (Sum.inr (k, l))) m +
             (1 - w) * S.transportEmission (Sum.inr (Sum.inr (k, l))) m
       | Sum.inr (j, t) =>
-          w * S.facilityProcCost j t + (1 - w) * S.facilityEmission j t) := rfl
+          w * S.facilityProcCost j t + (1 - w) * S.facilityEmission j t) := by rfl
 
 /-- Evaluation of `scndSubCost` on supplier-to-plant arc flows `(Sum.inl (i, j), m)`. -/
 @[simp, grind =]
@@ -418,7 +418,7 @@ theorem scndSubCost_arcIJ (S : SupplyChainInstance I J K L M T) (w : ℝ)
     (i : I) (j : J) (m : M) :
     scndSubCost S w (Sum.inl (Sum.inl (i, j), m)) =
       w * (S.supplierProcCost i + S.varTransportCost (Sum.inl (i, j)) m) +
-        (1 - w) * (S.supplierEmission i + S.transportEmission (Sum.inl (i, j)) m) := rfl
+        (1 - w) * (S.supplierEmission i + S.transportEmission (Sum.inl (i, j)) m) := by rfl
 
 /-- Evaluation of `scndSubCost` on plant-to-DC arc flows `(Sum.inr (Sum.inl (j, k)), m)`. -/
 @[simp, grind =]
@@ -426,7 +426,7 @@ theorem scndSubCost_arcJK (S : SupplyChainInstance I J K L M T) (w : ℝ)
     (j : J) (k : K) (m : M) :
     scndSubCost S w (Sum.inl (Sum.inr (Sum.inl (j, k)), m)) =
       w * S.varTransportCost (Sum.inr (Sum.inl (j, k))) m +
-        (1 - w) * S.transportEmission (Sum.inr (Sum.inl (j, k))) m := rfl
+        (1 - w) * S.transportEmission (Sum.inr (Sum.inl (j, k))) m := by rfl
 
 /-- Evaluation of `scndSubCost` on DC-to-customer arc flows `(Sum.inr (Sum.inr (k, l)), m)`. -/
 @[simp, grind =]
@@ -434,14 +434,14 @@ theorem scndSubCost_arcKL (S : SupplyChainInstance I J K L M T) (w : ℝ)
     (k : K) (l : L) (m : M) :
     scndSubCost S w (Sum.inl (Sum.inr (Sum.inr (k, l)), m)) =
       w * S.varTransportCost (Sum.inr (Sum.inr (k, l))) m +
-        (1 - w) * S.transportEmission (Sum.inr (Sum.inr (k, l))) m := rfl
+        (1 - w) * S.transportEmission (Sum.inr (Sum.inr (k, l))) m := by rfl
 
 /-- Evaluation of `scndSubCost` on facility-technology processing variables `(j, t)`. -/
 @[simp, grind =]
 theorem scndSubCost_facility (S : SupplyChainInstance I J K L M T) (w : ℝ)
     (j : J ⊕ K) (t : T) :
     scndSubCost S w (Sum.inr (j, t)) =
-      w * S.facilityProcCost j t + (1 - w) * S.facilityEmission j t := rfl
+      w * S.facilityProcCost j t + (1 - w) * S.facilityEmission j t := by rfl
 
 private lemma forall_scndDualRow {P : ScndDualRow I J K L M T → Prop} :
     (∀ r : ScndDualRow I J K L M T, P r) ↔
@@ -493,59 +493,59 @@ theorem scndDualVarOfIneqDual_def (u : ScndDualRow I J K L M T → ℝ) :
         supplierCapDual := fun i ↦ u (ScndDualRow.supplierCap i)
         facilityCapDual := fun j t ↦ u (ScndDualRow.facilityCap (j, t))
         arcUpperDual := fun a m ↦ u (ScndDualRow.arcUpper (a, m))
-        arcLowerDual := fun a m ↦ u (ScndDualRow.arcLower (a, m)) } := rfl
+        arcLowerDual := fun a m ↦ u (ScndDualRow.arcLower (a, m)) } := by rfl
 
 /-- Plant flow dual field of `scndDualVarOfIneqDual`. -/
 @[simp, grind =]
 theorem scndDualVarOfIneqDual_plantFlowDual (u : ScndDualRow I J K L M T → ℝ) (j : J) :
     (scndDualVarOfIneqDual u).plantFlowDual j =
-      u (ScndDualRow.plantFlowPos j) - u (ScndDualRow.plantFlowNeg j) := rfl
+      u (ScndDualRow.plantFlowPos j) - u (ScndDualRow.plantFlowNeg j) := by rfl
 
 /-- DC flow dual field of `scndDualVarOfIneqDual`. -/
 @[simp, grind =]
 theorem scndDualVarOfIneqDual_dcFlowDual (u : ScndDualRow I J K L M T → ℝ) (k : K) :
     (scndDualVarOfIneqDual u).dcFlowDual k =
-      u (ScndDualRow.dcFlowPos k) - u (ScndDualRow.dcFlowNeg k) := rfl
+      u (ScndDualRow.dcFlowPos k) - u (ScndDualRow.dcFlowNeg k) := by rfl
 
 /-- Plant processing dual field of `scndDualVarOfIneqDual`. -/
 @[simp, grind =]
 theorem scndDualVarOfIneqDual_plantProcDual (u : ScndDualRow I J K L M T → ℝ) (j : J) :
     (scndDualVarOfIneqDual u).plantProcDual j =
-      u (ScndDualRow.plantProcPos j) - u (ScndDualRow.plantProcNeg j) := rfl
+      u (ScndDualRow.plantProcPos j) - u (ScndDualRow.plantProcNeg j) := by rfl
 
 /-- DC processing dual field of `scndDualVarOfIneqDual`. -/
 @[simp, grind =]
 theorem scndDualVarOfIneqDual_dcProcDual (u : ScndDualRow I J K L M T → ℝ) (k : K) :
     (scndDualVarOfIneqDual u).dcProcDual k =
-      u (ScndDualRow.dcProcPos k) - u (ScndDualRow.dcProcNeg k) := rfl
+      u (ScndDualRow.dcProcPos k) - u (ScndDualRow.dcProcNeg k) := by rfl
 
 /-- Demand dual field of `scndDualVarOfIneqDual`. -/
 @[simp, grind =]
 theorem scndDualVarOfIneqDual_demandDual (u : ScndDualRow I J K L M T → ℝ) (l : L) :
-    (scndDualVarOfIneqDual u).demandDual l = u (ScndDualRow.demand l) := rfl
+    (scndDualVarOfIneqDual u).demandDual l = u (ScndDualRow.demand l) := by rfl
 
 /-- Supplier capacity dual field of `scndDualVarOfIneqDual`. -/
 @[simp, grind =]
 theorem scndDualVarOfIneqDual_supplierCapDual (u : ScndDualRow I J K L M T → ℝ) (i : I) :
-    (scndDualVarOfIneqDual u).supplierCapDual i = u (ScndDualRow.supplierCap i) := rfl
+    (scndDualVarOfIneqDual u).supplierCapDual i = u (ScndDualRow.supplierCap i) := by rfl
 
 /-- Facility capacity dual field of `scndDualVarOfIneqDual`. -/
 @[simp, grind =]
 theorem scndDualVarOfIneqDual_facilityCapDual (u : ScndDualRow I J K L M T → ℝ)
     (j : J ⊕ K) (t : T) :
-    (scndDualVarOfIneqDual u).facilityCapDual j t = u (ScndDualRow.facilityCap (j, t)) := rfl
+    (scndDualVarOfIneqDual u).facilityCapDual j t = u (ScndDualRow.facilityCap (j, t)) := by rfl
 
 /-- Arc upper capacity dual field of `scndDualVarOfIneqDual`. -/
 @[simp, grind =]
 theorem scndDualVarOfIneqDual_arcUpperDual (u : ScndDualRow I J K L M T → ℝ)
     (a : SupplyChainArc I J K L) (m : M) :
-    (scndDualVarOfIneqDual u).arcUpperDual a m = u (ScndDualRow.arcUpper (a, m)) := rfl
+    (scndDualVarOfIneqDual u).arcUpperDual a m = u (ScndDualRow.arcUpper (a, m)) := by rfl
 
 /-- Arc lower threshold dual field of `scndDualVarOfIneqDual`. -/
 @[simp, grind =]
 theorem scndDualVarOfIneqDual_arcLowerDual (u : ScndDualRow I J K L M T → ℝ)
     (a : SupplyChainArc I J K L) (m : M) :
-    (scndDualVarOfIneqDual u).arcLowerDual a m = u (ScndDualRow.arcLower (a, m)) := rfl
+    (scndDualVarOfIneqDual u).arcLowerDual a m = u (ScndDualRow.arcLower (a, m)) := by rfl
 
 /-- Maps any exact SCND dual assignment `dual : ScndDualVar I J K L M T` to a nonnegative
 inequality-form LP dual vector on `ScndDualRow I J K L M T` by splitting free multipliers into
@@ -583,7 +583,7 @@ theorem ineqDualOfScndDualVar_def (dual : ScndDualVar I J K L M T) :
         dual.supplierCapDual
         (fun (j, t) ↦ dual.facilityCapDual j t)
         (fun (a, m) ↦ dual.arcUpperDual a m)
-        (fun (a, m) ↦ dual.arcLowerDual a m) := rfl
+        (fun (a, m) ↦ dual.arcLowerDual a m) := by rfl
 
 private lemma max_zero_sub_max_neg_zero (α : ℝ) : max α 0 - max (-α) 0 = α := by
   rcases le_total 0 α with h | h <;> simp [h]
@@ -592,8 +592,8 @@ private lemma max_zero_sub_max_neg_zero (α : ℝ) : max α 0 - max (-α) 0 = α
 @[simp]
 theorem scndDualVarOfIneqDual_ineqDualOfScndDualVar (dual : ScndDualVar I J K L M T) :
     scndDualVarOfIneqDual (ineqDualOfScndDualVar dual) = dual := by
-  ext <;> simp only [scndDualVarOfIneqDual_def, ineqDualOfScndDualVar_def, ScndDualRow.cases,
-    max_zero_sub_max_neg_zero]
+  ext <;> simp only [scndDualVarOfIneqDual_def, ineqDualOfScndDualVar_def dual,
+    ScndDualRow.cases, max_zero_sub_max_neg_zero]
 
 private lemma schedule_eta_eq {openFacility : J ⊕ K → T → Bool}
     {selectMode : SupplyChainArc I J K L → M → Bool}
@@ -891,7 +891,7 @@ theorem scndSubCost_dotProduct_eq
     (hProc : ∀ j t, sol.processed j t = z (Sum.inr (j, t))) :
     scndSubCost S w ⬝ᵥ z =
       w * scndSecondStageCost S sol + (1 - w) * scndEmissionObj S sol := by
-  rw [dotProduct, sum_scndPrimalVar, scndSecondStageCost_def, scndEmissionObj_def]
+  rw [dotProduct, sum_scndPrimalVar, scndSecondStageCost_def S sol, scndEmissionObj_def S sol]
   simp only [scndSubCost_def, ← hFlow, ← hProc, Fintype.sum_sum_type, Fintype.sum_prod_type]
   simp only [add_mul, mul_add, mul_assoc, Finset.mul_sum, Finset.sum_add_distrib]
   ring
@@ -1010,7 +1010,7 @@ theorem scndDualObj_scndDualVarOfIneqDual
     (u : ScndDualRow I J K L M T → ℝ) :
     scndDualObj S openFacility selectMode (scndDualVarOfIneqDual u) =
       scndSubRhs S openFacility selectMode ⬝ᵥ u := by
-  rw [dotProduct, sum_scndDualRow, scndDualObj_def]
+  rw [dotProduct, sum_scndDualRow, scndDualObj_def S openFacility selectMode]
   simp only [scndSubRhs_def, ScndDualRow.cases, zero_mul, Finset.sum_const_zero, zero_add,
     scndDualVarOfIneqDual_def, Fintype.sum_prod_type]
   simp only [mul_sub, neg_mul, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
@@ -1051,7 +1051,8 @@ theorem scndDualObj_ineqDualOfScndDualVar
     (dual : ScndDualVar I J K L M T) :
     scndSubRhs S openFacility selectMode ⬝ᵥ ineqDualOfScndDualVar dual =
       scndDualObj S openFacility selectMode dual := by
-  rw [← scndDualObj_scndDualVarOfIneqDual, scndDualVarOfIneqDual_ineqDualOfScndDualVar]
+  rw [← scndDualObj_scndDualVarOfIneqDual S openFacility selectMode (ineqDualOfScndDualVar dual),
+    scndDualVarOfIneqDual_ineqDualOfScndDualVar dual]
 
 /-- **Strong LP duality for the SCND second-stage subproblem (primal optimal to dual optimal)**:
 if `solStar` minimizes the weighted second-stage cost over all second-stage feasible schedules

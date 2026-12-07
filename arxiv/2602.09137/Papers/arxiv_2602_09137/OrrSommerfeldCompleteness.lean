@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.InnerProductSpace.Spectrum
 # Orr--Sommerfeld Energy Hilbert Basis, Spectral Exhaustion, and Modal Completeness
 
 This module formalizes Appendix H (`\label{app.OS-Sq-modes}`, line 2713) of Božić, Dwivedi, and
-Jovanović (`arXiv:2602.09137v1`), proving under standard Lean axioms that for every positive
+Jovanović (`arXiv:2602.09137v3`), proving under standard Lean axioms that for every positive
 spanwise wavenumber $k_z > 0$, the normalized streamwise-constant Orr--Sommerfeld eigenfunctions
 $\{\phi_m(\cdot, k_z)\}_{m \ge 1}$ form a complete orthonormal basis (`HilbertBasis`) with respect
 to the $H_0^1(-1, 1; \mathbb{C})$ energy inner product
@@ -63,7 +63,7 @@ $\langle u, v \rangle_{\mathrm{OS}} = \int_{-1}^1 (\overline{u'} v' + k_z^2 \ove
 
 ## Source correspondence
 
-From `PRF2026_channel_wnl_arxiv_final.tex` (`arXiv:2602.09137v1`):
+From `PRF2026_channel_wnl_arxiv_final.tex` (`arXiv:2602.09137v3`):
 * `\label{app.OS-Sq-modes}` (`\label{eq.os-modes}`, `\label{eq.Am}`, `\label{eq.Bm}`,
   `\label{eq.os-lam}`, line 2713): orthonormal basis property of $\{\phi_m\}_{m \ge 1}$ in the
   Orr--Sommerfeld energy inner product, justifying the modal series in `\label{eq.Galerkin}`.

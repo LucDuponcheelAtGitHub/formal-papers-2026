@@ -53,7 +53,7 @@ score identities, and spectral lower bound from Section 5.1 (lines 279–291) of
 
 ## Source correspondence
 
-* `main.tex`, Section 5.1 (`\label{sec:theory}`, lines 279–291):
+* `main.tex`, Section 5.1 (lines 279–291):
   Equations (19)–(20) (`fisherInfoMatrix`, `variance_gaussianRegScore_eq_fisherInfo`,
   `fisherInfoMatrix_lambdaMin_ge`, `fisherInfoMatrix_activeStdMatrix_edmdc_lambdaMin_ge`).
 
@@ -86,7 +86,7 @@ lemma fisherInfoMatrix_def (PhiBar : Matrix (Fin N) p ℝ) (SigmaE : Matrix q q 
     fisherInfoMatrix PhiBar SigmaE = SigmaE⁻¹ ⊗ₖ (PhiBarᵀ * PhiBar) := by rfl
 
 /-- When `SigmaE.PosDef`, `fisherInfoMatrix PhiBar SigmaE` is positive semidefinite. -/
-theorem fisherInfoMatrix_posSemidef [Finite p] (PhiBar : Matrix (Fin N) p ℝ)
+theorem fisherInfoMatrix_posSemidef (PhiBar : Matrix (Fin N) p ℝ)
     {SigmaE : Matrix q q ℝ} (hSigma : SigmaE.PosDef) :
     (fisherInfoMatrix PhiBar SigmaE).PosSemidef := by
   rw [fisherInfoMatrix_def]
@@ -96,7 +96,7 @@ theorem fisherInfoMatrix_posSemidef [Finite p] (PhiBar : Matrix (Fin N) p ℝ)
   exact hSigma.inv.posSemidef.kronecker hG
 
 /-- When `SigmaE.PosDef`, `fisherInfoMatrix PhiBar SigmaE` is symmetric. -/
-theorem fisherInfoMatrix_isSymm [Finite p] (PhiBar : Matrix (Fin N) p ℝ)
+theorem fisherInfoMatrix_isSymm (PhiBar : Matrix (Fin N) p ℝ)
     {SigmaE : Matrix q q ℝ} (hSigma : SigmaE.PosDef) :
     (fisherInfoMatrix PhiBar SigmaE).IsSymm :=
   (fisherInfoMatrix_posSemidef PhiBar hSigma).isHermitian.isSymm

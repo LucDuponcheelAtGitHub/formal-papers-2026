@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -68,23 +68,23 @@ canonical Boolean Fourier analysis carriers of `CslibFrontier.Foundations.Boolea
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
+- `main.tex` (`arXiv:2608.18048v1`):
   - Definition 1.1 (`$R$-local pseudo-distributions and pseudo-expectation`, lines 261–267):
     `pseudoExpect`, `IsLocalJunta`, `IsLocalPseudoDist`, `marginalDist`,
     `isLocalPseudoDist_iff_marginalDist_nonneg`, `pseudoDistOfMoments`,
     `isLocalPseudoDist_pseudoDistOfMoments_iff`.
-  - Equation `\label{eq:local-cs}` (line 345): `local_cauchy_schwarz`,
+  - Equation (1) (line 345): `local_cauchy_schwarz`,
     `abs_pseudoExpect_mul_le_of_isLocalJunta`.
-  - Theorem 1.3 (`\label{thm:approxcs-main}`, lines 295–300) and Theorem 2.1
-    (`\label{thm:approxcs}`, lines 321–374): `approx_cs_radicand_nonneg`,
-    `approx_cauchy_schwarz_asymmetric`, `approx_cauchy_schwarz`, `approx_cauchy_schwarz_fin`,
-    `abs_pseudoExpect_le_sqrt_approx_cs`.
-  - Remark 2.4 (lines 386–388): `linearSumPoly`, `linearSumPoly_mem_lowDegree_one`,
+  - Theorem 1.3 (lines 295–300) and Theorem 2.1 (lines 321–374):
+    `approx_cs_radicand_nonneg`, `approx_cauchy_schwarz_asymmetric`, `approx_cauchy_schwarz`,
+    `approx_cauchy_schwarz_fin`, `abs_pseudoExpect_le_sqrt_approx_cs`.
+  - Remark 2.3 (lines 386–388): `linearSumPoly`, `linearSumPoly_mem_lowDegree_one`,
     `fourierL1Norm_linearSumPoly`, `abs_pseudoExpect_linearSumPoly_le`.
-  - Monomial pushforward used in Lemma 3.6 (`\label{lemma:os19corollary}`, line 730) and Lemma 4.10
-    (`\label{lem:inducedtoorig}`, line 739): `pushforwardPseudoDist`,
-    `IsLocalPseudoDist.pushforward`, `IsLocalPseudoDist.pushforward_finsetParityMap`,
-    `IsLocalPseudoDist.pushforward_listParityMap`, `IsLocalPseudoDist.pushforward_tupleParityMap`.
+  - Monomial pushforward used in Lemma 3.9 (line 730) and Lemma 4.10 (line 739):
+    `pushforwardPseudoDist`, `IsLocalPseudoDist.pushforward`,
+    `IsLocalPseudoDist.pushforward_finsetParityMap`,
+    `IsLocalPseudoDist.pushforward_listParityMap`,
+    `IsLocalPseudoDist.pushforward_tupleParityMap`.
 -/
 
 public section

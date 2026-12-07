@@ -36,7 +36,7 @@ $\mathsf{HA}^\omega \to \mathsf{NA}^\omega$ conservativity (Corollary 2.14).
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 2.2, Lemmas 2.9 and
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 2.2, Lemmas 2.9 and
   2.10; Section 2.3, Definition 2.11, Theorem 2.12, Lemma 2.13, Corollary 2.14).
 
 ## Formalization Notes

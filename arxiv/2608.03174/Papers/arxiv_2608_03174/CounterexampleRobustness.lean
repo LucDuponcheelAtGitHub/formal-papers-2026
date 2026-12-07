@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,9 +36,10 @@ Formalizes the counterexample backing Formalization Note 2 in `README.md` (`def:
 and `lemma:adaptive-robustness`, `main.tex:546, 561–563, 805`):
 
 Under standard cryptographic primitives (an adaptively secure, correct 1-bit CPRF `F`, a PRG `G`,
-a `1/3`-adaptively robust pseudorandom sound PRC `P₀`, a PRF `F_prf`, and a length-`16m` PRG `G₁`),
+a `1/3`-adaptively robust pseudorandom sound PRC `P₀`, a PRF `F_prf`, and a PRG `G₁` with stretch
+`m ↦ if m = 0 then 1 else 16 * m`),
 there exists an instantiation `K : ConstructionComponents encBool` satisfying **every** hypothesis
-of Lemma 15 and Theorem 1 (at `δ = 1 / 16`, `2 * δ = 1 / 8`, with `η`-consistency and
+of Lemma 16 and Theorem 12 (at `δ = 1 / 16`, `2 * δ = 1 / 8`, with `η`-consistency and
 `(1 / 16, ε_adv)`-adaptive adversarial robustness of `K.classifier`) for which Construction 1
 (`abWatermarkScheme K`) **fails** literal `ABWatermarkingScheme.IsFullAdaptiveRobust`
 (`main.tex:561–563`) via a 1-query oracle-PPT adversary holding `dk_f`.
@@ -125,7 +126,8 @@ counterexample. -/
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (hP₀Rand : ∀ κ, P₀.randLen κ + (κ + 1) = prgLen (F.outLen κ))
     (F_prf : List Bool → List Bool → List Bool) (hPRF : PseudorandomFunction F_prf)
-    (G₁ : List Bool → List Bool) (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) :
+    (G₁ : List Bool → List Bool)
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)) :
     ConstructionComponents encBool where
   model := robCxModel
   randRecover := witnessRandRecover
@@ -153,7 +155,7 @@ private noncomputable def robCxAttackAdv
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) :
     ℕ → List Bool → WordOracleComp Unit (List Bool) := fun κ dk => do
   let raw ← List.take (99 * (κ + 1)) <$> ProbOracleComp.query ((), [])
@@ -172,7 +174,7 @@ private theorem isOraclePPT_robCxAttackAdv
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) :
     IsOraclePPT (encList encBool)
       (robCxAttackAdv F G P₀ F_prf G₁ hPRF hG₁ hP₀Code) := by
@@ -227,7 +229,7 @@ private noncomputable def badDecGame
     (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) (κ : ℕ) : ProbComp Bool := do
   let msk ← F.gen κ
   let P := robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code
@@ -243,7 +245,7 @@ private noncomputable def badDecCPRFAdv
     (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) :
     ℕ → List Bool → WordOracleComp CPRFOp Bool := fun κ _ => do
   let r_true ← List.take (F.outLen κ) <$> ProbOracleComp.query (CPRFOp.eval, [true])
@@ -259,7 +261,7 @@ private theorem isOraclePPT_badDecCPRFAdv
     (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) :
     IsOraclePPT encBool (badDecCPRFAdv F G P₀ F_prf G₁ hPRF hG₁ hP₀Code) := by
   let P := robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code
@@ -321,7 +323,7 @@ private noncomputable def badDecPRGAdv
     (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) : Distinguisher :=
   fun m seed =>
     match invertStrictMono F.outLen m with
@@ -339,7 +341,7 @@ private theorem isPPT_badDecPRGAdv
     (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) :
     IsPPT encBool (badDecPRGAdv F G P₀ F_prf G₁ hPRF hG₁ hP₀Code) := by
   let P := robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code
@@ -418,7 +420,8 @@ private lemma badDecGame_negligible
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (hP₀Rand : ∀ κ, P₀.randLen κ + (κ + 1) = prgLen (F.outLen κ))
     (F_prf : List Bool → List Bool → List Bool) (hPRF : PseudorandomFunction F_prf)
-    (G₁ : List Bool → List Bool) (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) :
+    (G₁ : List Bool → List Bool)
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)) :
     Negligible fun κ =>
       Game.succProbability (ProbComp.eval (badDecGame F G P₀ F_prf G₁ hPRF hG₁ hP₀Code κ)) := by
   let P := robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code
@@ -607,7 +610,8 @@ private lemma eval_fullRobustGame_robCxAttack
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (hP₀Rand : ∀ κ, P₀.randLen κ + (κ + 1) = prgLen (F.outLen κ))
     (F_prf : List Bool → List Bool → List Bool) (hPRF : PseudorandomFunction F_prf)
-    (G₁ : List Bool → List Bool) (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (G₁ : List Bool → List Bool)
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (κ : ℕ) :
     let K := robCxComponents F hIn G prgLen hPRG P₀ hP₀Code hP₀Rand F_prf hPRF G₁ hG₁
     let P := robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code
@@ -668,7 +672,7 @@ private lemma eval_fullRobustGame_robCxAttack
       have h := hPRF.length_eq (padOrTake (κ + 1) s) r (by simp [hkm, hrlen])
       simpa [hkm] using h
     have hv : (G₁ (F_prf (padOrTake (κ + 1) s) r)).length = 16 * (κ + 1) := by
-      rw [hG₁.length_eq, hw]
+      rw [hG₁.length_eq, hw]; simp
     simp only [c, List.length_append, hrlen, hv, hc₀len]; omega
   have hpad_c : padOrTake (33 * (κ + 1)) c = c := padOrTake_of_length_eq hclen
   have hlen_enc : (encList encBool c).length = 99 * (κ + 1) := by
@@ -688,7 +692,8 @@ private lemma robCxAttack_win_det
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (hP₀Rand : ∀ κ, P₀.randLen κ + (κ + 1) = prgLen (F.outLen κ))
     (F_prf : List Bool → List Bool → List Bool) (hPRF : PseudorandomFunction F_prf)
-    (G₁ : List Bool → List Bool) (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (G₁ : List Bool → List Bool)
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (κ : ℕ) (msk dk out' r c₀ : List Bool)
     (hrlen : r.length = κ + 1) (hc₀len : c₀.length = 16 * (κ + 1))
     (hnotE1 : (robCxClassifier G₁ hG₁).classify κ out' ≠ [false])
@@ -718,7 +723,7 @@ private lemma robCxAttack_win_det
   have hw0len : w₀.length = κ + 1 := by
     have h := hPRF.length_eq km r (by simp [hkmlen, hrlen])
     simpa [hkmlen] using h
-  have hvlen : (G₁ w₀).length = 16 * (κ + 1) := by rw [hG₁.length_eq, hw0len]
+  have hvlen : (G₁ w₀).length = 16 * (κ + 1) := by rw [hG₁.length_eq, hw0len]; simp
   have hpad_c : padOrTake (κ + 1) (r ++ G₁ w₀ ++ c₀) = r := by
     rw [List.append_assoc, padOrTake_append_left hrlen]
   have hdrop_c : (r ++ G₁ w₀ ++ c₀).drop (κ + 1) = G₁ w₀ ++ c₀ := by
@@ -759,12 +764,16 @@ private lemma robCxAttack_win_det
 
 /-! ### Main counterexample theorem -/
 
+private example : ∀ n : ℕ, n < (if n = 0 then 1 else 16 * n) := fun n => by
+  split_ifs <;> omega
+
 /-- **Counterexample to Literal Full Adaptive Robustness of Construction 1 (Formalization Note 2)**:
 Given standard cryptographic primitives (correct, adaptively secure 1-bit CPRF `F` with a valid
 distinguishing policy `fAuth`, PRG `G`, `1/3`-adaptively robust pseudorandom sound PRC `P₀`, PRF
-`F_prf`, and length-`16m` PRG `G₁`), `robCxComponents` satisfies **every** hypothesis of Lemma 15
-and Theorem 1 (`thm_main_theorem`) at `δ = 1 / 16` (`2 * δ = 1 / 8`), yet Construction 1 fails
-literal Definition 9 `ABWatermarkingScheme.IsFullAdaptiveRobust` (`main.tex:548–566`). -/
+`F_prf`, and PRG `G₁` with stretch `m ↦ if m = 0 then 1 else 16 * m`), `robCxComponents` satisfies
+**every** hypothesis of Lemma 16 and Theorem 12 (`thm_main_theorem`) at `δ = 1 / 16`
+(`2 * δ = 1 / 8`), yet Construction 1 fails literal Definition 9
+`ABWatermarkingScheme.IsFullAdaptiveRobust` (`main.tex:548–566`). -/
 theorem fullAdaptiveRobustness_counterexample
     (F : ConstrainedPRF)
     (hCorrect : F.IsCorrect)
@@ -784,7 +793,8 @@ theorem fullAdaptiveRobustness_counterexample
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (hP₀Rand : ∀ κ, P₀.randLen κ + (κ + 1) = prgLen (F.outLen κ))
     (F_prf : List Bool → List Bool → List Bool) (hPRF : PseudorandomFunction F_prf)
-    (G₁ : List Bool → List Bool) (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) :
+    (G₁ : List Bool → List Bool)
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)) :
     ∃ (K : ConstructionComponents encBool) (η ε_adv : ℕ → ℝ≥0),
       K.cprf = F ∧ K.prg = G ∧ K.prgLen = prgLen ∧
       K.cprf.IsCorrect ∧

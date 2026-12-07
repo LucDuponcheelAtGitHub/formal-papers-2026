@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Garreth Kemp, Sanjaye Ramgoolam,
-   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v1),
-   https://arxiv.org/abs/2603.05259v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v2),
+   https://arxiv.org/abs/2603.05259v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # Jucys–Murphy Maximal Commutative Subalgebras for `ℚ[S_3]` and `ℚ[S_4]`
 
 This module formalizes Section 8.2 of Garreth Kemp and Sanjaye Ramgoolam,
-*Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v1`), directly in
+*Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v2`), directly in
 `MonoidAlgebra ℚ (Equiv.Perm (Fin n))` and its Jucys–Murphy subalgebra `jmSubalgebra`.
 
 ## Main declarations

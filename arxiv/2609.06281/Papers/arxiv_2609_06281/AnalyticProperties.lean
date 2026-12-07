@@ -20,7 +20,7 @@ public import Papers.arxiv_2609_06281.Defs
 
 This module formalizes the first part of Section 3 ("Elementary analytic properties of
 $\mathcal{G}$", `BellPolynomialDraft06.tex:191-262`) of Sophia Li and Shannon Starr, *About the
-Cramér Large Deviation Property for Bell Polynomials* (`arXiv:2609.06281v1`).
+Cramér Large Deviation Property for Bell Polynomials* (`arXiv:2609.06281v2`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar A. Valenzuela Nuncio, "Compactness via
-   Consistency Properties", arXiv:2609.26509v1, https://arxiv.org/abs/2609.26509. Original paper
+   Consistency Properties", arXiv:2609.26509v2, https://arxiv.org/abs/2609.26509. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.SetTheory.Cardinal.HasCardinalLT
 
 Formalizes the inductive $\omega$-chain $(\sigma_n, D_n)$ and limit theory
 $\sigma^+ = \bigcup_{n < \omega} \sigma_n$ from the proof of Theorem 1 (Model Existence Theorem) in
-Section 2 of `arXiv:2609.26509v1`, together with all Henkin closure properties of $\sigma^+$ and the
+Section 2 of `arXiv:2609.26509v2`, together with all Henkin closure properties of $\sigma^+$ and the
 constant equivalence setoid `constSetoid` on $C_\infty = \bigcup_{n < \omega} D_n$.
 
 ## Main declarations
@@ -34,7 +34,7 @@ constant equivalence setoid `constSetoid` on $C_\infty = \bigcup_{n < \omega} D_
 
 ## Source correspondence
 
-- Compiled source: `main_1_.tex` (`arXiv:2609.26509v1`)
+- Compiled source: `main_1_.tex` (`arXiv:2609.26509v2`)
 - Section 2, proof of Theorem 1 (Model Existence Theorem, lines 242–269): `chain`, `limitTheory`,
   `limitTheory_card_lt`, `constSetoid`, and closure lemmas for `(c1)`–`(c9)`.
 - See `README.md#formalization-notes` for formalization notes on regularity, `κ ≤ μ`, countable

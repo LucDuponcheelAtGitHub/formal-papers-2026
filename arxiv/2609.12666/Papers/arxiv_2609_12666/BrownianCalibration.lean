@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frédéric Vrins, Damiano Brigo, "Exact
-   calibration of structural models via time-change", arXiv:2609.12666 (v1),
+   calibration of structural models via time-change", arXiv:2609.12666 (v2),
    https://arxiv.org/abs/2609.12666. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Topology.Separation.InvFunOn
 # Exact Calibration via Time-Changed Brownian Motion and Diffusion Volatility
 
 This module formalizes Section 3 and Appendix A.1 of Frédéric Vrins and Damiano Brigo, *Exact
-calibration of structural models via time-change* (`arXiv:2609.12666v1`), in Lean with standard
+calibration of structural models via time-change* (`arXiv:2609.12666v2`), in Lean with standard
 axioms:
 
 1. **Brownian running-infimum survival function**: `bmSurvival k t = 2 Φ(-k / √t) - 1` for
@@ -67,7 +67,7 @@ axioms:
 ## Source correspondence
 
 * Frédéric Vrins and Damiano Brigo, *Exact calibration of structural models via time-change*,
-  `arXiv:2609.12666v1`, Section 3 & Appendix A.1:
+  `arXiv:2609.12666v2`, Section 3 & Appendix A.1:
   * Brownian reflection survival curve (Eq. (9)): `bmSurvival`, `fptSurvival_brownian_eq`,
     `isRegularSurvival_bmSurvival`.
   * Closed-form Brownian implied clock (Theorem 1, Eq. (10)): `bmImpliedClock`,

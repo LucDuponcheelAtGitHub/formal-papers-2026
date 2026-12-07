@@ -43,7 +43,7 @@ This module sets up the core objects of Ruijun Wang,
    `shinkoWeilacherYuAsdimEqProp_iff`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17177
 
@@ -52,7 +52,7 @@ open scoped ENNReal NNReal
 section RankBound
 
 /-- The rank-dependent asymptotic dimension upper bound $N_r = \sum_{j=1}^{r} 3^j$. -/
-def rankBound (r : ℕ) : ℕ :=
+@[expose] def rankBound (r : ℕ) : ℕ :=
   ∑ j ∈ Finset.Icc 1 r, 3 ^ j
 
 /-- Definitional unfolding of `rankBound`. -/
@@ -92,6 +92,7 @@ section BoundedToOneActions
 /-- An additive action $M \curvearrowright X$ is **bounded-to-one** (`IsBoundedToOneAction M X`)
 if for every $m \in M$, there exists $k_m \in \mathbb{N}$ such that $x \mapsto m +ᵥ x$ is
 $k_m$-to-one (`Function.IsBoundedToOne k_m`). -/
+@[expose]
 def IsBoundedToOneAction (M : Type*) [AddCommMonoid M] (X : Type*) [AddAction M X] : Prop :=
   ∀ m : M, ∃ k : ℕ, Function.IsBoundedToOne k (fun x : X ↦ m +ᵥ x)
 
@@ -159,7 +160,7 @@ section WordLengthAndSchreier
 
 /-- Word length $\ell_S(p) \in \mathbb{N} \cup \{\infty\}$ of an element $p \in M$ with respect to
 a finite set $S \subseteq M$, defined as the infimum of lengths of lists over $S$ summing to $p$. -/
-noncomputable def wordLength {M : Type*} [AddCommMonoid M] (S : Finset M) (p : M) : ℕ∞ :=
+@[expose] noncomputable def wordLength {M : Type*} [AddCommMonoid M] (S : Finset M) (p : M) : ℕ∞ :=
   sInf {n : ℕ∞ | ∃ l : List M, (∀ x ∈ l, x ∈ S) ∧ l.sum = p ∧ (l.length : ℕ∞) = n}
 
 /-- Definitional unfolding of `wordLength`. -/
@@ -247,7 +248,7 @@ lemma coe_finWordLength_of_mem_closure {M : Type*} [AddCommMonoid M] {S : Finset
 /-- The undirected Schreier graph of an additive action $M \curvearrowright X$ with respect to a
 finite subset $S \subseteq M$, joining distinct $x \ne y$ when $s +ᵥ x = y$ or $s +ᵥ y = x$ for
 some $s \in S$. -/
-def schreierGraph {M : Type*} [AddMonoid M] (S : Finset M) (X : Type*) [AddAction M X] :
+@[expose] def schreierGraph {M : Type*} [AddMonoid M] (S : Finset M) (X : Type*) [AddAction M X] :
     SimpleGraph X where
   Adj x y := x ≠ y ∧ ∃ s ∈ S, s +ᵥ x = y ∨ s +ᵥ y = x
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp fun _ ⟨hs, hor⟩ ↦ ⟨hs, hor.symm⟩⟩⟩
@@ -259,7 +260,7 @@ lemma schreierGraph_adj {M X : Type*} [AddMonoid M] [AddAction M X] {S : Finset 
   Iff.rfl
 
 /-- The canonical `PseudoEMetricSpace X` induced by the path distance of `schreierGraph S X`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def schreierEMetricSpace {M : Type*} [AddMonoid M] (S : Finset M) (X : Type*)
     [AddAction M X] : PseudoEMetricSpace X where
   edist x y := ((schreierGraph S X).edist x y).toENNReal
@@ -276,7 +277,7 @@ noncomputable def schreierEMetricSpace {M : Type*} [AddMonoid M] (S : Finset M) 
 /-- An action $M \curvearrowright X$ has **Schreier asymptotic dimension at most `n`**
 (`HasSchreierAsymptoticDimLE M X n`) if there exists a finite generating set `S : Finset M` whose
 Schreier extended metric space satisfies `CoarseSpace.HasAsymptoticDimLE n X`. -/
-def HasSchreierAsymptoticDimLE (M : Type*) [AddCommMonoid M] (X : Type*) [AddAction M X]
+@[expose] def HasSchreierAsymptoticDimLE (M : Type*) [AddCommMonoid M] (X : Type*) [AddAction M X]
     (n : ℕ) : Prop :=
   ∃ S : Finset M, AddSubmonoid.closure (S : Set M) = ⊤ ∧
     @CoarseSpace.HasAsymptoticDimLE n X
@@ -288,7 +289,7 @@ section QuasiIsometry
 
 /-- A map `f : X → Y` between pseudo-extended metric spaces is an **`(a, b)`-quasi-isometric
 embedding** if `1 ≤ a` and both distortion inequalities hold for all `x, x' ∈ X`. -/
-def IsQuasiIsometricEmbedding {X Y : Type*} [PseudoEMetricSpace X] [PseudoEMetricSpace Y]
+@[expose] def IsQuasiIsometricEmbedding {X Y : Type*} [PseudoEMetricSpace X] [PseudoEMetricSpace Y]
     (a b : ℝ≥0) (f : X → Y) : Prop :=
   (1 : ℝ≥0) ≤ a ∧
     ∀ x x' : X,
@@ -307,7 +308,7 @@ lemma isQuasiIsometricEmbedding_iff {X Y : Type*} [PseudoEMetricSpace X] [Pseudo
 
 /-- A map `f : X → Y` between pseudo-extended metric spaces is an **`(a, b, R)`-quasi-isometry**
 if it is an `(a, b)`-quasi-isometric embedding and is `R`-coarsely surjective. -/
-def IsQuasiIsometry {X Y : Type*} [PseudoEMetricSpace X] [PseudoEMetricSpace Y]
+@[expose] def IsQuasiIsometry {X Y : Type*} [PseudoEMetricSpace X] [PseudoEMetricSpace Y]
     (a b R : ℝ≥0) (f : X → Y) : Prop :=
   IsQuasiIsometricEmbedding a b f ∧ ∀ y : Y, ∃ x : X, edist (f x) y ≤ (R : ℝ≥0∞)
 
@@ -321,7 +322,7 @@ lemma isQuasiIsometry_iff {X Y : Type*} [PseudoEMetricSpace X] [PseudoEMetricSpa
 /-- Two pseudo-extended metric spaces `X` and `Y` are **quasi-isometric** (`IsQuasiIsometric X Y`)
 if there exist finite constants `a ≥ 1`, `b ≥ 0`, `R ≥ 0` and an `(a, b, R)`-quasi-isometry
 `f : X → Y`. -/
-def IsQuasiIsometric (X Y : Type*) [PseudoEMetricSpace X] [PseudoEMetricSpace Y] : Prop :=
+@[expose] def IsQuasiIsometric (X Y : Type*) [PseudoEMetricSpace X] [PseudoEMetricSpace Y] : Prop :=
   ∃ (a b R : ℝ≥0) (f : X → Y), IsQuasiIsometry a b R f
 
 /-- Definitional characterization of `IsQuasiIsometric`. -/
@@ -434,7 +435,7 @@ section OrbitAndBorelHypotheses
 
 /-- The orbit equivalence relation $E_M^X$ generated by an additive monoid action
 $M \curvearrowright X$, defined as the equivalence closure of `∃ m : M, m +ᵥ x = y`. -/
-def orbitSetoid (M : Type*) [AddCommMonoid M] (X : Type*) [AddAction M X] : Setoid X :=
+@[expose] def orbitSetoid (M : Type*) [AddCommMonoid M] (X : Type*) [AddAction M X] : Setoid X :=
   ⟨Relation.EqvGen (fun x y ↦ ∃ m : M, m +ᵥ x = y), Relation.EqvGen.is_equivalence _⟩
 
 /-- **Shinko–Weilacher–Yu equivalence of Borel and classical asymptotic dimension**
@@ -443,7 +444,7 @@ monoids*, `arXiv:2608.18439`, 2026, Corollary 5.16): for every finitely generate
 $M$ with finite generating set $S$ and every bounded-to-one Borel action $M \curvearrowright X$ on a
 standard Borel space $X$, if the Schreier extended metric of $S$ has asymptotic dimension at most
 $n$, then its Schreier graph has Borel asymptotic dimension at most $n$. -/
-def ShinkoWeilacherYuAsdimEqProp.{u, v} : Prop :=
+@[expose] def ShinkoWeilacherYuAsdimEqProp.{u, v} : Prop :=
   ∀ (M : Type u) (X : Type v) [AddCommMonoid M] [AddAction M X] [MeasurableSpace X]
     [StandardBorelSpace X] (S : Finset M),
     AddSubmonoid.closure (S : Set M) = ⊤ →

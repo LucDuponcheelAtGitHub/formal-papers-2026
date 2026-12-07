@@ -36,7 +36,7 @@ supported $C^2$ bump functions, horizontal reflections, and partial-derivative /
 identities.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,7 +49,7 @@ $C_b^2(\mathbb{H}_+)$ if $f$ is twice continuously differentiable on $\mathbb{R}
 and $f$, its first Fréchet derivative $Df$, and its second Fréchet derivative $D^2 f$ are
 uniformly bounded on the closed upper half-plane $\mathbb{H}_+ = \{p \in \mathbb{R}^2 \mid
 p_2 \ge 0\}$. -/
-def IsCb2TestFun (f : ℝ × ℝ → ℂ) : Prop :=
+@[expose] def IsCb2TestFun (f : ℝ × ℝ → ℂ) : Prop :=
   ContDiff ℝ 2 f ∧
   ∃ M : ℝ, ∀ p ∈ upperHalfPlane2D,
     ‖f p‖ ≤ M ∧ ‖fderiv ℝ f p‖ ≤ M ∧ ‖fderiv ℝ (fderiv ℝ f) p‖ ≤ M

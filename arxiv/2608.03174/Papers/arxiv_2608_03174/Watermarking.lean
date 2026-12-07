@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import CslibFrontier.Languages.Probabilistic.Oracle.Run
 /-!
 # Attribute-Based Watermarking Framework and Security Definitions
 
-Formalizes Section 3 (`main.tex:494–607`) of Huang–Lee–Raffel–Tang (`arXiv:2608.03174`):
+Formalizes Section 3 (`main.tex:494–607`) of Huang–Lee–Raffel–Tang (`arXiv:2608.03174v1`):
 
 * Definition 7 (`main.tex:509–518`): Attribute-based watermarking scheme `ABWatermarkingScheme`.
 * Definition 8 (`def:consistency`, `main.tex:523–534`): Consistency
@@ -96,7 +96,11 @@ theorem eval_consistencyFailGame (W : ABWatermarkingScheme encSym) (κ : ℕ)
       (ProbComp.eval (W.setup κ)).bind fun msk =>
         (ProbComp.eval (W.issue κ msk f)).map fun dk =>
           decide (W.detect κ dk out ≠ W.masterDetect κ msk out) := by
-  simp [consistencyFailGame, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval (do
+    let msk ← W.setup κ
+    let dk ← W.issue κ msk f
+    return decide (W.detect κ dk out ≠ W.masterDetect κ msk out)) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 /-- Consistency of an attribute-based watermarking scheme (Definition 8, `def:consistency`,
 `main.tex:523–534`): for every valid policy family `f` and outcome family `out` authorized by `f`,
@@ -123,7 +127,10 @@ theorem eval_fullRobustHandler (W : ABWatermarkingScheme encSym) (κ : ℕ) (msk
     (req : Unit × List Bool) (S : List (List Sym)) :
     ProbComp.eval (W.fullRobustHandler κ msk req S) =
       (ProbComp.eval (W.generate κ msk req.2)).map fun out => (encList encSym out, out :: S) := by
-  simp [fullRobustHandler, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval (do
+    let out ← W.generate κ msk req.2
+    return (encList encSym out, out :: S)) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 /-- Literal adaptive robustness security game `G^{Robust}_{κ, f, W}(A)` recording all generated
 watermarked outputs `S` (Definition 9, `def:adaptive robustness`, `main.tex:558–564`). -/
@@ -153,7 +160,16 @@ theorem eval_fullRobustGame (W : ABWatermarkingScheme encSym)
             decide (evalPolicy κ (f κ) (C.classify κ p.1) = false ∧
               relHammingDistSet p.1 p.2 < ENNReal.ofReal (δ : ℝ) ∧
               W.masterDetect κ msk p.1 = false) := by
-  simp [fullRobustGame, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval (do
+    let msk ← W.setup κ
+    let dk ← W.issue κ msk (f κ)
+    let (outStar, S) ← (OracleComp.interpret
+      (OracleComp.sumHandler (fun j => StateT.lift (ProbComp.unifFin j))
+        (W.fullRobustHandler κ msk)) (adv κ dk)).run []
+    return decide (evalPolicy κ (f κ) (C.classify κ outStar) = false ∧
+      relHammingDistSet outStar S < ENNReal.ofReal (δ : ℝ) ∧
+      W.masterDetect κ msk outStar = false)) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 /-- Literal adaptive robustness with detection against `δ`-fraction corruptions over all recorded
 generations `S` (Definition 9, `main.tex:548–566`). -/
@@ -183,7 +199,11 @@ theorem eval_envReal (W : ABWatermarkingScheme encSym) (f : ℕ → List Bool)
       (ProbComp.eval (W.setup κ)).bind fun msk =>
         (ProbComp.eval (W.issue κ msk (f κ))).bind fun dk =>
           ProbComp.eval ((adv κ dk).run fun req => encList encSym <$> W.generate κ msk req.2) := by
-  simp [envReal, pmf_norm]
+  change ProbComp.eval (do
+    let msk ← W.setup κ
+    let dk ← W.issue κ msk (f κ)
+    (adv κ dk).run fun req => encList encSym <$> W.generate κ msk req.2) = _
+  simp [pmf_norm]
 
 /-- Ideal environment `Env'(1^κ, f)` for attribute-based undetectability (`main.tex:583–587`):
 on query `π`, sample `out ← Model(π)`; if `f(Classifier(out)) = 0` return `out`, otherwise return
@@ -214,7 +234,16 @@ theorem eval_envIdeal (W : ABWatermarkingScheme encSym)
               return encList encSym out
             else
               encList encSym <$> W.generate κ msk req.2) := by
-  simp [envIdeal, pmf_norm]
+  change ProbComp.eval (do
+    let msk ← W.setup κ
+    let dk ← W.issue κ msk (f κ)
+    (adv κ dk).run fun req => do
+      let out ← M.sample κ req.2
+      if evalPolicy κ (f κ) (C.classify κ out) = false then
+        return encList encSym out
+      else
+        encList encSym <$> W.generate κ msk req.2) = _
+  simp [pmf_norm]
 
 /-- Attribute-based undetectability (Definition 10, `def:abundetectability`, `main.tex:571–588`):
 for every valid polynomial-time policy family `f`, `Env(1^κ, f)` and `Env'(1^κ, f)` are
@@ -251,7 +280,13 @@ theorem eval_soundnessGame (W : ABWatermarkingScheme encSym)
           (ProbComp.eval (adv κ dk)).map fun outStar =>
             decide (evalPolicy κ (f κ) (C.classify κ outStar) = false ∧
               W.masterDetect κ msk outStar = true) := by
-  simp [soundnessGame, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval (do
+    let msk ← W.setup κ
+    let dk ← W.issue κ msk (f κ)
+    let outStar ← adv κ dk
+    return decide (evalPolicy κ (f κ) (C.classify κ outStar) = false ∧
+      W.masterDetect κ msk outStar = true)) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 /-- Soundness of an attribute-based watermarking scheme (Definition 11, `def:soundness`,
 `main.tex:592–607`): no PPT adversary holding `dk_f` (without generation access) can produce an

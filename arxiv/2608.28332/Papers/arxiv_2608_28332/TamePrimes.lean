@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yotam Svoray, "The Algebraicity Problem for
-   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v6,
+   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v2,
    https://arxiv.org/abs/2608.28332. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Algebra.Module.ZMod
 
 Combinatorial orbit-counting decompositions, hyperplane-to-circulant reductions, small-prime
 tameness proofs (`p = 2, 3, 5`), and two-dimensional four-step circulant formulas for discrete
-hypertori (`arXiv:2608.28332v6`), verified under standard Lean axioms.
+hypertori (`arXiv:2608.28332v2`), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Corresponds to `v6.tex` (lines 774–1012): `\label{rem:WSS}`,
 
 ## Formalization notes
 
-In `arXiv:2608.28332v6`, `\label{lem:mobius}` (`v6.tex:935`) omits `1 / p` on the rightmost
+In `arXiv:2608.28332v2`, `\label{lem:mobius}` (`v6.tex:935`) omits `1 / p` on the rightmost
 sum `2 L_p - (p - 1) + ∑_{r ∈ 𝔽_pˣ \ {±1}} i(Cay(ℤ/pℤ, {±1, ±r}))`, whereas `v6.tex:943` proves
 `p * orb_1` equals that expression. At `d = 2, p = 3`, `orb_1 = 2` while the unscaled expression
 is `6` (`not_unscaled_mobius_formula_at_three`); the `1 / p`-scaled identity is proved in

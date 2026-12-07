@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2603_15532.NewtonDiagram
 
 Formalizes Lemma 2.2 (`\label{lemma-sliding}`) of Phi-Dung Hoang and Hong-Duc Nguyen,
 *On the separation Łojasiewicz exponents of real analytic sets in the real plane*
-(`arXiv:2603.15532v1`, lines 162–175):
+(`arXiv:2603.15532v2`, lines 162–175):
 
 1. **Leading term extraction & sliding step coefficient (`pow_single_add_spec`,
    `puiseuxCoeff_substPuiseux_sliding_step`)**: for $\psi = \phi + c y^\rho + o(\rho)$ with

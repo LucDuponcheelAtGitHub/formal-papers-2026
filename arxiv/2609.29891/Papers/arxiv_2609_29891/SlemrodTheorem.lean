@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Order.Floor
 # Theorem 3.10: Slemrod's One-Component Long-Time Convergence Theorem
 
 This module proves Theorem 3.10 (`longtimeSlemrod`, `theorems/longtimeSlemrod.tex` in
-`arXiv:2609.29891v1`) for unique global mild solutions of the one-component Becker--Döring
+`arXiv:2609.29891v2`) for unique global mild solutions of the one-component Becker--Döring
 equations under standard Lean axioms:
 
 1. **Ball--Carr refined maximum-principle tail bound (`ballCarr_tail_bound`,
@@ -47,14 +47,14 @@ equations under standard Lean axioms:
 ## Source correspondence
 
 * Theorem 3.10 (`longtimeSlemrod`): `MainTheorem.tex` lines 73–74,
-  `theorems/longtimeSlemrod.tex`, and `Introduction.tex` lines 26–37 (`arXiv:2609.29891v1`).
+  `theorems/longtimeSlemrod.tex`, and `Introduction.tex` lines 26–37 (`arXiv:2609.29891v2`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal Interval
 open Filter Topology Set MeasureTheory
@@ -917,7 +917,7 @@ private lemma ocMass_eq_of_tendsto_lt_zs {a b Q c0 : ℕ → ℝ} {zs zStar : �
       mul_nonneg (Nat.cast_nonneg _) (hXz.nonneg r.2)
   linarith [show ocMass c0 - 2 * ε = (ocMass c0 + ocMass (ocEquil Q zStar)) / 2 by dsimp [ε]; ring]
 
-/-- **Theorem 3.10 (Slemrod's one-component long-time convergence theorem, `arXiv:2609.29891v1`)**:
+/-- **Theorem 3.10 (Slemrod's one-component long-time convergence theorem, `arXiv:2609.29891v2`)**:
 under positivity $a_r, b_r > 0$, sublinear growth $a_r, b_r = \mathcal{O}(r)$, detailed balance
 `OcSatisfiesDetailedBalance a b Q`, root limit $\lim_{r \to \infty} Q_r^{1/r} = 1 / z_s$ with
 $z_s > 0$, and Slemrod's monotonicity bound `HasSlemrodMonoBound a b zs`, every unique global mild

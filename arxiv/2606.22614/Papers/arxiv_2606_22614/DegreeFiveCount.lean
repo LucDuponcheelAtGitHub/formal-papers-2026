@@ -20,21 +20,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Degree-5 Vertex Count on the $m \times n$ Miura-Ori Flip Graph
 
-Formalization of the degree-$5$ split (`\label{eq:deg5split}`), the vanishing interior--interior
+Formalization of the degree-$5$ split (Equation (2)), the vanishing interior--interior
 cone-pair sum (`N_II = 0`), the total $(2, 3)$ cone-pair enumeration
 $T = \frac{1}{3}(m^3 + n^3 + 3m^2 + 3n^2 + 72mn - 190m - 190n + 384)$, and the full degree-$5$
-vertex count theorem (`\label{thm:deg5count}`) on both `Combinatorics.Grid.heightFlipGraph` and
+vertex count theorem (Theorem 3.12) on both `Combinatorics.Grid.heightFlipGraph` and
 `OrigamiFlatFold.miuraOrigamiFlipGraph` for $m, n \ge 4$.
 
 ## Main declarations
 
-- **Degree-5 split (`\label{eq:deg5split}`)**:
+- **Degree-5 split (Equation (2))**:
   `Papers.«arxiv-2606.22614».card_degree_five_split`.
 - **Interior--interior vanishing & total $(2, 3)$ count**:
   `Papers.«arxiv-2606.22614».sum_conePair3_ii`,
   `Papers.«arxiv-2606.22614».three_mul_card_twoMinKMaxSet_three`,
   `Papers.«arxiv-2606.22614».card_twoMinKMaxSet_three_eq`.
-- **Degree-5 count theorems (`\label{thm:deg5count}`)**:
+- **Degree-5 count theorems (Theorem 3.12)**:
   `Papers.«arxiv-2606.22614».three_mul_card_degree_five_heightFlipGraph`,
   `Papers.«arxiv-2606.22614».card_degree_five_heightFlipGraph`,
   `Papers.«arxiv-2606.22614».three_mul_card_degree_five_heightFlipGraph_int`,
@@ -43,8 +43,8 @@ vertex count theorem (`\label{thm:deg5count}`) on both `Combinatorics.Grid.heigh
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:degrees}`,
-  `\eqref{eq:deg5split}`, Theorem `\label{thm:deg5count}`).
+- `main.tex` (`arXiv:2606.22614v2`, Section 3,
+  Equation (2), Theorem 3.12).
 -/
 
 public section
@@ -62,7 +62,7 @@ private lemma coneKappa_eq_four_iff {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (q
   by_cases hc : IsCornerCell q <;> by_cases he : IsNonCornerEdgeCell q <;>
     simp only [hc, he, ↓reduceIte] <;> decide
 
-/-- **Degree-5 extremum split (`\label{eq:deg5split}`)**: for $m, n \ge 2$, the degree-$5$
+/-- **Degree-5 extremum split (Equation (2))**: for $m, n \ge 2$, the degree-$5$
 vertices of `Combinatorics.Grid.heightFlipGraph` $m$ $n$ partition into $(1, 4)$ interior
 anti-cones, $(4, 1)$ interior cones, $(2, 3)$ height functions, and their $(3, 2)$ negations,
 yielding `# {deg 5} = 2 * (m - 2) * (n - 2) + 2 * T`. -/
@@ -273,7 +273,7 @@ theorem three_mul_card_degree_five_heightFlipGraph {m n : ℕ} (hm : 4 ≤ m) (h
   zify [hm, hn, hge_T, hge_deg5, show 2 ≤ m by omega, show 2 ≤ n by omega]
   ring
 
-/-- **Degree-5 count on `heightFlipGraph` (`\label{thm:deg5count}`)**: for $m, n \ge 4$, the
+/-- **Degree-5 count on `heightFlipGraph` (Theorem 3.12)**: for $m, n \ge 4$, the
 number of degree-$5$ vertices in `Combinatorics.Grid.heightFlipGraph` $m$ $n$ equals
 $\frac{1}{3}(2m^3 + 2n^3 + 6m^2 + 6n^2 + 150mn - 392m - 392n + 792)$. -/
 theorem card_degree_five_heightFlipGraph {m n : ℕ} (hm : 4 ≤ m) (hn : 4 ≤ n) :
@@ -312,7 +312,7 @@ theorem three_mul_card_degree_five_miuraOrigamiFlipGraph {R : Type*} [AddCommGro
   rw [card_filter_degree_miuraOrigamiFlipGraph_eq h1 h2 (Or.inl ⟨by omega, by omega⟩) 5]
   exact three_mul_card_degree_five_heightFlipGraph hm hn
 
-/-- **Degree-5 Vertex Count (`\label{thm:deg5count}` on `miuraOrigamiFlipGraph`)**: for
+/-- **Degree-5 Vertex Count (Theorem 3.12 on `miuraOrigamiFlipGraph`)**: for
 $m, n \ge 4$ and any ordered abelian group `R` with $0 < \alpha_1 < \alpha_2$, the number of
 degree-$5$ vertices of `OrigamiFlatFold.miuraOrigamiFlipGraph` $\alpha_1$ $\alpha_2$ $m$ $n$ equals
 $\frac{1}{3}(2m^3 + 2n^3 + 6m^2 + 6n^2 + 150mn - 392m - 392n + 792)$. -/

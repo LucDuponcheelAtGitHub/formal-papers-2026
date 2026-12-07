@@ -1,5 +1,7 @@
 # Bounds and Constructions of Codes for Ordered Composite DNA Sequences
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2602.16406v1` inside `namespace Papers.arxiv_2602_16406`, verified
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional
 axioms or unproven hypotheses.

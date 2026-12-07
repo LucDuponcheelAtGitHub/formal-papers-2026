@@ -1,5 +1,7 @@
 # Probabilistic Floating-Point Round-Off Analysis via Concentration Inequalities
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yichen Tao, Hongfei Fu, Jiawei Chen, and Jean-Baptiste Jeannin,
 *"Probabilistic Floating-Point Round-Off Analysis via Concentration Inequalities"*
 (`arXiv:2605.04232v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,

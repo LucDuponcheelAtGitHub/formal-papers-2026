@@ -1,5 +1,7 @@
 # Analytic Continuation of Local Zeta Functions to a Slit Complex Plane: The One-Dimensional Case (`arXiv:2608.07972v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, valid analytic reductions, smooth-case continuations, Section 4 regularity comparisons, and machine-checked counterexamples to the continuous-case continuation claims in `arXiv:2608.07972v1` (`KMN260808.tex`).
 
 ## Formalization Notes
@@ -10,7 +12,7 @@ All counterexample and disproof theorems listed below are machine-checked in Lea
 
 ---
 
-### 1. Refuted Key Results (Section 2, Section 3, and Section 1)
+### 1. Continuous-Case Continuation Claims (Section 2, Section 3, and Section 1)
 
 ### 1.1 Lemma 2.4 (`KMN260808.tex:481-485`) and Theorem 2.2 (`KMN260808.tex:429-436`)
 
@@ -21,17 +23,18 @@ All counterexample and disproof theorems listed below are machine-checked in Lea
   Then $\psi$ is continuous on $\mathbb{R}$ (hence on $(0, \infty)$), its topological support on $(0, \infty)$ is $(0, 1/4] \subset (0, 1/2)$, and $\lim_{x \to +0} \psi(x)/x^0 = 0$ exists. For real $t > 0$, direct integration gives
   $$\mathcal{M}[\psi](t) = \frac{r^{t + 1/2 + i}}{2(t + 1/2 + i)(t + 3/2 + i)} + \frac{r^{t + 1/2 - i}}{2(t + 1/2 - i)(t + 3/2 - i)},$$
   which has simple poles at $s = -\frac{1}{2} \pm i \in \mathbb{C} \setminus (-\infty, 0]$:
-  - `Papers.arxiv_2608_07972.not_theorem_2_2` proves that `realMellin ψ` admits no holomorphic continuation to $\mathbb{C} \setminus (-\infty, 0]$.
-  - `Papers.arxiv_2608_07972.not_lemma_2_4` proves that at $s_0 = 1 + 2i \in \mathrm{rightHalfPlane}\;0$ ($|s_0| = \sqrt{5}$), since $|(-\frac{1}{2} + i) - s_0| = \frac{\sqrt{13}}{2} < \sqrt{5}$, the Taylor series `taylorPowerSeries (realMellin ψ) s₀` has radius of convergence strictly less than $|s_0 + a|$.
+  - `Papers.arxiv_2608_07972.not_theorem_2_2` proves under all Section 2 standing and local hypotheses that `realMellin ψ` admits no holomorphic continuation to $\mathbb{C} \setminus (-\infty, 0]$.
+  - `Papers.arxiv_2608_07972.not_lemma_2_4` proves under all Section 2 standing and local hypotheses that at $s_0 = 1 + 2i \in \mathrm{rightHalfPlane}\;0$ ($|s_0| = \sqrt{5}$), since $|(-\frac{1}{2} + i) - s_0| = \frac{\sqrt{13}}{2} < \sqrt{5}$, the Taylor series `taylorPowerSeries (realMellin ψ) s₀` has radius of convergence $\le \sqrt{13}/2 < \sqrt{5} = |s_0 + a|$.
 - **Valid smooth counterpart**: When $\psi(x) = x^a u(x)$ with $u \in C^\infty(\mathbb{R})$ vanishing on $[R, \infty)$, holomorphic continuation to $\mathbb{C} \setminus (-\infty, -a]$ holds and is proved in `Papers.arxiv_2608_07972.slitContinuable_realMellin_of_smooth`.
 
 ### 1.2 Theorem 3.1 (`KMN260808.tex:828-834`) and Theorem 1.2 (`KMN260808.tex:278-307`)
 
 - **Compiled statements**: Let $\delta > 0$ and let $f, \phi$ be real-valued continuous functions near $0$ with $f(0) = 0$, $f \in C^1((-\delta, \delta) \setminus \{0\})$, $f'(x) \neq 0$ for $x \neq 0$, and finite limits $\lim_{x \to \pm 0} f(x)/f'(x)$. Theorem 3.1 (`KMN260808.tex:828-834`) asserts that if $\mathrm{supp}(\phi)$ is sufficiently small, then $\mathcal{Z}(s) = \int_0^\infty |f(x)|^s \phi(x)\,dx$ admits a holomorphic continuation to $\mathbb{C} \setminus (-\infty, -c_0(f)]$, and Theorem 1.2 (`KMN260808.tex:278-307`) asserts the same for $Z_\phi(s; f) = \int_{\mathbb{R}} |f(x)|^s \phi(x)\,dx$.
 - **Origin of discrepancy (`KMN260808.tex:861-863`)**: The change-of-variables reduction $\mathcal{Z}(s) = \mathcal{M}[\tilde{\phi}](s)$ with $\tilde{\phi}(u) = u (f^{-1})'(u) \phi(f^{-1}(u))$ and $\lim_{u \to +0} \tilde{\phi}(u) = 0$ (`KMN260808.tex:838-860`) is valid and formalized in `Papers.arxiv_2608_07972.oneSidedLocalZeta_eq_realMellin_pullback`, while the two-sided splitting (`KMN260808.tex:868-872`) is formalized in `Papers.arxiv_2608_07972.localZeta_eq_oneSided_add_neg`. However, the final step invokes Theorem 2.2 on the merely continuous function $\tilde{\phi}$.
-- **Explicit counterexample (`not_theorem_3_1`, `not_theorem_1_2` in `Papers/arxiv_2608_07972/LocalZeta.lean`)**: Take $\delta = 1$ and $f(x) = x$, which satisfies all standing and local conditions (`Papers.arxiv_2608_07972.logDerivQuotientRegular_id`) and has $c_0(f) = 1$ (`Papers.arxiv_2608_07972.logCanonicalThreshold_id`). For any $r_0 > 0$, set $r = \min(r_0/2, 1/4) > 0$ and define (`localZetaBumpCounterexample`)
+- **Explicit counterexample (`not_theorem_3_1`, `not_theorem_1_2` in `Papers/arxiv_2608_07972/LocalZeta.lean`)**: Take $\delta = 1$ and $f(x) = x$, which satisfies all standing and local conditions (with standing-hypothesis non-vacuity witnessed by `Papers.arxiv_2608_07972.logDerivQuotientRegular_id` and `Papers.arxiv_2608_07972.logDerivQuotientRegular_flatModel`) and has $c_0(f) = 1$ (`Papers.arxiv_2608_07972.logCanonicalThreshold_id`). For any $r_0 > 0$, set $r = \min(r_0/2, 1/4) > 0$ and define (`localZetaBumpCounterexample`)
   $$\phi_r(x) = \max\!\left(0, 1 - \frac{|x|}{r}\right) + \psi_r(|x|).$$
-  Then $\phi_r$ is continuous on $\mathbb{R}$, nonnegative everywhere with $\phi_r(0) = 1 > 0$, and compactly supported in $[-r, r] \subset (-r_0, r_0)$. Yet both $\mathcal{Z}(s)$ and $Z_{\phi_r}(s; f) = 2\mathcal{Z}(s)$ have simple poles at $s = -\frac{3}{2} \pm i \in \mathbb{C} \setminus (-\infty, -1]$, giving a counterexample to both Theorem 3.1 (`Papers.arxiv_2608_07972.not_theorem_3_1`) and Theorem 1.2 (`Papers.arxiv_2608_07972.not_theorem_1_2`). When $\phi$ is additionally $C^\infty$-smooth, continuation for $f(x) = x$ holds and is proved in `Papers.arxiv_2608_07972.slitContinuableENN_localZeta_id_of_smooth`.
+  Then $\phi_r$ is continuous on $\mathbb{R}$, nonnegative everywhere with $\phi_r(0) = 1 > 0$, and compactly supported in $[-r, r] \subset (-r_0, r_0)$. Yet both $\mathcal{Z}(s)$ and $Z_{\phi_r}(s; f) = 2\mathcal{Z}(s)$ have simple poles at $s = -\frac{3}{2} \pm i \in \mathbb{C} \setminus (-\infty, -1]$, giving a counterexample under all Section 1 and Section 3 standing and local hypotheses to both Theorem 3.1 (`Papers.arxiv_2608_07972.not_theorem_3_1`) and Theorem 1.2 (`Papers.arxiv_2608_07972.not_theorem_1_2`). When $\phi$ is additionally $C^\infty$-smooth, continuation for $f(x) = x$ holds and is proved in `Papers.arxiv_2608_07972.slitContinuableENN_localZeta_id_of_smooth`.
+- **Downstream results**: None omitted without direct disproof — Lemma 2.4, Theorem 2.2, Theorem 3.1, and Theorem 1.2 are each directly refuted on their own full hypotheses.
 
 ---
 
@@ -70,17 +73,6 @@ Accordingly, this package formalizes:
 2. Public machine-checked disproofs under standard Lean axioms of Lemma 2.4, Theorem 2.2, Theorem 3.1, and Theorem 1.2 under all Section 1 and Section 2 standing and local hypotheses, paired with public joint non-vacuity witnesses (`Papers.arxiv_2608_07972.logDerivQuotientRegular_id` and `Papers.arxiv_2608_07972.logDerivQuotientRegular_flatModel`).
 
 Open questions posed in the text (`Question` environments at `KMN260808.tex:262`, `389`, and `1102`) are motivating research questions rather than theorem claims.
-
-## Refuted Key Results
-
-- **Lemma 2.4** (`KMN260808.tex:481-485`, `arXiv:2608.07972v1`): Refuted under all Section 2 standing and local hypotheses by `Papers.arxiv_2608_07972.not_lemma_2_4` (see `## Formalization Notes` §1.1). Using $\psi(x) = x^{1/2}\cos(\log x)(1 - 4x)\mathbf{1}_{(0, 1/4)}(x)$ ($a = 0$, $R = 1/2$) and $s_0 = 1 + 2i$, the Taylor series of $\mathcal{M}[\psi]$ at $s_0$ has radius of convergence $\le \sqrt{13}/2 < \sqrt{5} = |s_0 + a|$.
-  - Downstream results not formalized (depend on refuted Lemma 2.4): None omitted without direct refutation — Theorem 2.2, Theorem 3.1, and Theorem 1.2 are each directly refuted on their own full hypotheses below.
-- **Theorem 2.2** (`KMN260808.tex:429-436`, `arXiv:2608.07972v1`): Refuted under all Section 2 standing and local hypotheses by `Papers.arxiv_2608_07972.not_theorem_2_2` (see `## Formalization Notes` §1.1). Smooth counterpart proved in `Papers.arxiv_2608_07972.slitContinuable_realMellin_of_smooth`.
-  - Downstream results not formalized (depend on refuted Theorem 2.2): None omitted without direct refutation — Theorem 3.1 and Theorem 1.2 are directly refuted below.
-- **Theorem 3.1** (`KMN260808.tex:828-834`, `arXiv:2608.07972v1`): Refuted under all Section 1 and Section 3 standing and local hypotheses by `Papers.arxiv_2608_07972.not_theorem_3_1`, with standing-hypothesis non-vacuity witnessed by `Papers.arxiv_2608_07972.logDerivQuotientRegular_id` and `Papers.arxiv_2608_07972.logDerivQuotientRegular_flatModel` (see `## Formalization Notes` §1.2).
-  - Downstream results not formalized (depend on refuted Theorem 3.1): None omitted without direct refutation — Theorem 1.2 is directly refuted below.
-- **Theorem 1.2** (`KMN260808.tex:278-307`, `arXiv:2608.07972v1`): Refuted under all Section 1 standing and local hypotheses by `Papers.arxiv_2608_07972.not_theorem_1_2` (for $f(x) = x$ with $c_0(f) = 1$, and every $r_0 > 0$, exhibiting a nonnegative continuous $\phi$ with $\mathrm{supp}(\phi) \subset (-r_0, r_0)$ and $\phi(0) = 1$ whose local zeta function has poles at $s = -\frac{3}{2} \pm i \in \mathbb{C} \setminus (-\infty, -1]$; see `## Formalization Notes` §1.2). Smooth counterpart proved in `Papers.arxiv_2608_07972.slitContinuableENN_localZeta_id_of_smooth`.
-  - Downstream results not formalized (depend on refuted Theorem 1.2): None.
 
 ## Module Layout & TeX-to-Lean Correspondence
 

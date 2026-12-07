@@ -1,5 +1,7 @@
 # The Contact Temperature of Arbitrary Quantum States (`arXiv:2606.31969v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Alain Joye and Marco Merkli, *The contact temperature of arbitrary quantum states* (`arXiv:2606.31969v1`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized pillars and no open-conjecture hypotheses. All formalization statements reuse canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, with concrete counterexamples and sharp repairs for four source statement/display discrepancies documented under [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution

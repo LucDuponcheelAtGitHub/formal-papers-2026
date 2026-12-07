@@ -19,13 +19,13 @@ import PaperLib.Combinatorics.StructuralDecomposition.PlanarColoring
 # Edge-Contraction Operations $D_4$ and $D_5$ for $P_5^{\mathrm{ind}}$-Free Planar Graphs
 
 Formalizes the degree-$4$ and degree-$5$ vertex-elimination operations $D_4$ and $D_5$ (`main.tex`,
-lines 771–829) and Lemma `\ref{DkeepsP5ind-freeness}` (`main.tex:832-840`) under standard Lean
+lines 771–829) and Lemma 4.1 (`main.tex:832-840`) under standard Lean
 axioms:
 
 * Operations $D_4$ and $D_5$: `operationDFour`, `operationDFive`, their contraction realizations
   `operationDFourIsoContractEdge` and `operationDFiveIsoContractEdge`, planarity preservation,
   and vertex/edge count formulas.
-* Preservation of $P_5^{\mathrm{ind}}$-freeness (`\ref{DkeepsP5ind-freeness}`):
+* Preservation of $P_5^{\mathrm{ind}}$-freeness (Lemma 4.1):
   `operationDFour_isInducedSubgraphFree_pathFive` and
   `operationDFive_isInducedSubgraphFree_pathFive` (handling both symmetric subcases `xz ∈ E(P)`
   and `xw ∈ E(P)` of $D_5$).
@@ -33,11 +33,11 @@ axioms:
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829, Section 4):
-* Lines 771–829 (Figure `\ref{D4D5}`): `operationDFour`, `operationDFive`,
+* Lines 771–829 (Figure 3): `operationDFour`, `operationDFive`,
   `operationDFourIsoContractEdge`, `operationDFiveIsoContractEdge`,
   `isTopologicallyPlanar_operationDFour`, `isTopologicallyPlanar_operationDFive`,
   `operation_natCard_verts`, `operationDFour_ncard_edgeSet`, `operationDFive_ncard_edgeSet`.
-* Lines 832–840 (Lemma `\ref{DkeepsP5ind-freeness}`):
+* Lines 832–840 (Lemma 4.1):
   `operationDFour_isInducedSubgraphFree_pathFive`,
   `operationDFive_isInducedSubgraphFree_pathFive`.
 -/
@@ -343,7 +343,7 @@ theorem operationDFive_ncard_edgeSet [Finite V] {G : SimpleGraph V} {u x y z w v
 
 end OperationsDFourDFive
 
-/-! ### 2. Lemma `\ref{DkeepsP5ind-freeness}`: $D_4$ and $D_5$ Preserve $P_5^{\mathrm{ind}}$-Free -/
+/-! ### 2. Lemma 4.1: $D_4$ and $D_5$ Preserve $P_5^{\mathrm{ind}}$-Free -/
 
 section KeepsP5IndFree
 
@@ -496,7 +496,7 @@ private lemma pathGraph_five_of_replace_edge_u {G : SimpleGraph V} {u x z : V}
         · exact hpair (Or.inr ⟨Fin.ext hti, Fin.ext (hsj.trans hij)⟩)
   exact ⟨hg.comp pathGraphFiveEmbedSix⟩
 
-/-- **Lemma `\ref{DkeepsP5ind-freeness}` ($D_4$ case, `main.tex:832-837`)**: if `G` is
+/-- **Lemma 4.1 ($D_4$ case, `main.tex:832-837`)**: if `G` is
 $P_5^{\mathrm{ind}}$-free and `N_G(u) = {x, y, z, w}` forms a $4$-cycle `x - y - z - w - x`, then
 `operationDFour G u x z` is $P_5^{\mathrm{ind}}$-free. -/
 theorem operationDFour_isInducedSubgraphFree_pathFive {G : SimpleGraph V}
@@ -711,7 +711,7 @@ private lemma operationDFive_swap_eq (G : SimpleGraph V) (u x z w : V) :
   ext a b
   simp only [operationDFive_adj, or_comm]
 
-/-- **Lemma `\ref{DkeepsP5ind-freeness}` ($D_5$ case, `main.tex:832-840`)**: if `G` is
+/-- **Lemma 4.1 ($D_5$ case, `main.tex:832-840`)**: if `G` is
 $P_5^{\mathrm{ind}}$-free and `N_G(u) = {x, y, z, w, v}` forms a $5$-cycle `x - y - z - w - v - x`,
 then `operationDFive G u x z w` is $P_5^{\mathrm{ind}}$-free. Explicitly handles both symmetric
 subcases (`xz ∈ E(P)` and `xw ∈ E(P)`). -/

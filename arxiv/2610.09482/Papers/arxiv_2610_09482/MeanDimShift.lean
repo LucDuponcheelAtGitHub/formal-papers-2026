@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gabriel Lacerda, "Typical expansive measures for
-infinite-dimensional maps", arXiv:2610.09482 (v2), https://arxiv.org/abs/2610.09482. Original paper
+infinite-dimensional maps", arXiv:2610.09482 (v1), https://arxiv.org/abs/2610.09482. Original paper
 copyright (c) 2026 Gabriel Lacerda, licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import PaperLib.Dynamics.Ergodic.KolmogorovSinai.MeanDimVariational
 # Metric Mean Dimension and Failure of MMD-Expansiveness for the Hilbert Cube Shift
 
 This module formalizes Subsection 2.2 (*On a generalization of entropy-expansiveness*) of
-`arXiv:2610.09482v2` for the two-sided shift $\sigma$ on the Hilbert cube
+`arXiv:2610.09482v1` for the two-sided shift $\sigma$ on the Hilbert cube
 $\mathbf{Q} = [0, 1]^{\mathbb{Z}}$ (`ℤ → unitInterval`).
 
 Specifically, we prove:
@@ -73,7 +73,7 @@ Specifically, we prove:
 ## Source correspondence
 
 Corresponds to Gabriel Lacerda, *Typical expansive measures for infinite-dimensional maps*,
-`arXiv:2610.09482v2`:
+`arXiv:2610.09482v1`:
 
 - Subsection 2.2 (*On a generalization of entropy-expansiveness*, invariant subcubes
   $[0, \varepsilon / 3]^{\mathbb{Z}} \subseteq \Gamma_\varepsilon(\xi_*)$ and metric mean dimension

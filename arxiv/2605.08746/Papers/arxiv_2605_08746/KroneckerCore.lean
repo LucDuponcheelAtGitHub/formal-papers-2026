@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Hazelden, Laura Driscoll, Eli
    Shlizerman, Eric Shea-Brown, "The Global Empirical NTK: Self-Referential Bias and
-   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v1),
+   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v2),
    https://arxiv.org/abs/2605.08746. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the Schur-complement inversion of the lifted weight-based
 the universal Kronecker-core factorization of the Global-State Empirical Neural Tangent Kernel, the
 repaired $(1, 3)$ block propagator formula (with a concrete $2 \times 2$ counterexample to the
 literal $D_h \mathcal{F}$ term in Appendix Equation `(14)`), and the self-referential bias
-adjoint-alignment law of `arXiv:2605.08746v1` under standard Lean axioms.
+adjoint-alignment law of `arXiv:2605.08746v2` under standard Lean axioms.
 
 Building on `Papers.arxiv_2605_08746.WeightSite`, we establish:
 
@@ -75,7 +75,7 @@ Building on `Papers.arxiv_2605_08746.WeightSite`, we establish:
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v1`), Section 4,
+Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v2`), Section 4,
 Section 4.2, and Appendix A.3.2:
 - `\label{thm:core}` and `\label{proof:core}` (`main_arxiv.tex:343-399`, `983-1136`):
   `stateJacobian_augmentedConstraint_eq_blockOp`, `stateJacobian_eq_liftedSchurComplement`,

@@ -1,5 +1,7 @@
 # Formalization of *New bounds for (weak) sequenceability in $\mathbb{Z}_k$* (`arXiv:2602.19989v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Simone Costa and Stefano Della Fiore's paper improving
 sequenceability and $t$-weak sequenceability bounds in cyclic groups $\mathbb{Z}_k$ via modular
 rectification and a one-shot probabilistic rearrangement scheme.

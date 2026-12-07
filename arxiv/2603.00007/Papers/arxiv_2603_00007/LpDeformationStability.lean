@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chao Wang, "Local Stability and
    Quantitative Bounds for the Betke-Henk-Wills Conjecture", arXiv:2603.00007,
-   https://arxiv.org/abs/2603.00007v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2603.00007v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 # Asymptotic Stability for `L_p` Deformations
 
 This module formalizes Section 6 of Chao Wang's preprint *Quantitative Stability of the
-Betke-Henk-Wills Conjecture* (`arXiv:2603.00007v1`, March 2026), identifying the threshold
+Betke-Henk-Wills Conjecture* (`arXiv:2603.00007v2`, March 2026), identifying the threshold
 `p_0` above which the weighted `L_p`-ball `K_p(α)` has the exact same integer hull as the
 limit box `K_∞ = ∏_{i=1}^d [-α_i, α_i]`. All results are proved under standard Lean axioms.
 

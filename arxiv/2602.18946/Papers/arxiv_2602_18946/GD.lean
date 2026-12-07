@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sacchit Kale, Piyushi Manupriya, Pierre
    Marion, Francis Bach, Anant Raj, "Exponential Convergence of (Stochastic) Gradient Descent
-   for Separable Logistic Regression", arXiv:2602.18946 (v1), https://arxiv.org/abs/2602.18946v1.
+   for Separable Logistic Regression", arXiv:2602.18946 (v2), https://arxiv.org/abs/2602.18946v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Gradient Descent with Deterministic Increasing Step-Sizes
 
-Formalization of Section 3.2, Appendix A.1, and Appendix B of `arXiv:2602.18946v1`: step-size
+Formalization of Section 3.2, Appendix A.1, and Appendix B of `arXiv:2602.18946v2`: step-size
 schedule `gdEta`, sum `gdSum`, monotone descent, adapted stable-phase
 bound (`wuStablePhase`), recurrence bounds,
 hitting times (`gdTau1`, `gdTau2`), and `gd_exponential_convergence`.
@@ -35,7 +35,7 @@ hitting times (`gdTau1`, `gdTau2`), and `gd_exponential_convergence`.
   hitting times, initial-regime guarantee, and brackets.
 * `gd_loss_le_inv_eta`, `gd_loss_antitone`, `gd_exponential_convergence`: Theorem 3.3.
 
-## Source correspondence (`main.tex`, `arXiv:2602.18946v1`)
+## Source correspondence (`main.tex`, `arXiv:2602.18946v2`)
 
 * Eq. (6) (`main.tex:346-350`), Eq. (18) (`main.tex:863-869`): `gdIterate`, `gdEta`, `gdSum`.
 * Eq. (9) (`main.tex:365-367`), Lemma 3.2 (`main.tex:372-377`), Lemma A.1 (`main.tex:877-896`),

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,13 +28,13 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 Formalizes Lemma 3 and Auxiliary Lemma from
 Section 4.1 and Sections 7.3–7.4 of Lan V. Truong, *Asymptotic Signal Subspace Recovery in
-Softmax Attention Models* (`arXiv:2606.22406v1`). For Lemma 4, see
+Softmax Attention Models* (`arXiv:2606.22406v2`). For Lemma 4, see
 `Papers/arxiv_2606_22406/ReducedObjective.lean`, `ReducedObjectiveDeriv.lean`, and
 `ReducedObjectiveMonotonicity.lean`.
 
 ## Main declarations
 
-* Lemma 3 (, Concentration of Attention Weights):
+* Lemma 3 (`AttentionLearningv6.tex:229-234`, Concentration of Attention Weights):
   - `inner_tokenMatrix_eq`: inner product decomposition `⟨x_i, q⟩ = v_i θ ⟨q, ξ⟩ + ⟨z_i, q⟩`.
   - `informativeAttentionNormSq_le`, `noiseAttentionNormSq_le`,
     `attentionNormSq_le_partition_ratio`: deterministic partition ratio upper bounds for
@@ -65,7 +65,7 @@ Softmax Attention Models* (`arXiv:2606.22406v1`). For Lemma 4, see
 
 ## Formalization Notes
 
-None in this module (Lemma 4 cross-term errata and counterexamples are handled in
+None in this module (Lemma 4 cross-term notes and counterexamples are handled in
 `Papers/arxiv_2606_22406/{ReducedObjectiveDeriv,ReducedObjectiveMonotonicity,ErrataLemma4FiniteR,
 ErrataLemma4Asymptotic}.lean`).
 -/
@@ -468,7 +468,7 @@ lemma softmaxNormSq1D_def (L : ℕ) (β : ℝ) (v : Fin L → ℝ) (θ ρ : ℝ)
     softmaxNormSq1D L β v θ ρ g = ∑ i : Fin L, (softmaxWeight1D L β v θ ρ g i) ^ 2 := rfl
 
 /-- Expected squared Euclidean norm `F_L(ρ) = 𝔼_{g ~ 𝒩(0, I_L)}[S_L(ρ, g)]` of the softmax
-attention vector (, `AttentionLearningv6.tex:833`). -/
+attention vector (`AttentionLearningv6.tex:833`). -/
 @[expose] noncomputable def reducedAttentionNormSqMean (L : ℕ) (β : ℝ) (v : Fin L → ℝ)
     (θ ρ : ℝ) : ℝ :=
   ∫ g : Fin L → ℝ, softmaxNormSq1D L β v θ ρ g ∂(stdGaussianPi L)
@@ -976,7 +976,7 @@ private lemma prob_sum_ratio_gt_le {Ω : Type*} [MeasurableSpace Ω] {P : Measur
         exact div_le_div_of_nonneg_right (by linarith [Real.exp_pos (4 * β ^ 2)]) hR_pos.le
 
 /-- Finite-sample Chebyshev concentration bound for `‖a(q, X)‖²` on a single token array
-`z_1, …, z_L ~ 𝒩(0, I_d)` (Lemma 3, ). -/
+`z_1, …, z_L ~ 𝒩(0, I_d)` (Lemma 3, `AttentionLearningv6.tex:229-234`). -/
 theorem prob_attentionNormSq_gt_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {z : Ω → Fin L → EuclideanSpace ℝ (Fin d)} (hz : IsTokenNoise P z)
     {v : Fin L → ℝ} (hv : IsPartitionIndicator v)

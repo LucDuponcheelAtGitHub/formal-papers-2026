@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ton That Quoc Tan, "Independence
-   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v1,
+   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v2,
    https://arxiv.org/abs/2602.12169. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 /-!
-# Section 4.1: Paths and Cycles (`arXiv:2602.12169v1`)
+# Section 4.1: Paths and Cycles (`arXiv:2602.12169v2`)
 
 Formalizes Section 4.1 on paths `P_n` (`n ≥ 1`) and cycles `C_n` (`n ≥ 3`), using canonical
 `SimpleGraph.pathGraph`, `SimpleGraph.cycleGraph`, and `SimpleGraph.IsLeaf`.

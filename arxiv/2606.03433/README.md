@@ -1,5 +1,7 @@
 # First-order Schwartian derivative and some classes of univalent functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Milutin Obradović and Nikola Tuneski, *First-order Schwartian derivative
 and some classes of univalent functions* (`arXiv:2606.03433v1`, `MONT-2026-3-v1.tex`).
 

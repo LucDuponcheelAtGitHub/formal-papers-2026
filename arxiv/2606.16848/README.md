@@ -1,5 +1,7 @@
 # Exact Solution of the Glauber–Ising Model on the Finite-Length Semi-Open Chain
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Malte Henkel, *Exact solution of the Glauber-Ising model on the finite-length
 semi-open chain* (`arXiv:2606.16848v2`).
 

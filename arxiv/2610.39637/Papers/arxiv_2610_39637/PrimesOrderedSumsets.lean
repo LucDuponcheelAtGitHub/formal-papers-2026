@@ -16,7 +16,7 @@ public import Papers.arxiv_2610_39637.Defs
 /-!
 # Ordered Sumsets in the Primes with Shifted Prime Summands
 
-This module formalizes Section 11 (`sections/integers_B.tex`) of Shisheng Li
+This module formalizes Section 13 (`sections/integers_B.tex`) of Shisheng Li
 and Yong Su, *Solutions to several problems on infinite sumset configurations*
 (`arXiv:2610.39637v1`), resolving Conjecture 4.5 of Kra, Moreira, Richter, and Robertson (2024)
 together with its general integer-shift extension from the Tao–Ziegler prime-producing chain
@@ -46,9 +46,9 @@ theorem (`Nat.tao_ziegler_exists_primeProducing_chain`):
 
 ## Source correspondence
 
-* `sections/integers_B.tex` (`\label{IB:sec:c45}`, lines 1080–1156):
-  * `\label{IB:q:c45}` (lines 1084–1088): `conjecture_4_5`.
-  * `\label{IB:thm:c45}` (lines 1101–1125): `chainShift`, `primeShiftWitnessSet`,
+* `sections/integers_B.tex` (Section 13, lines 1080–1156):
+  * Conjecture 4.5 (lines 1084–1088): `conjecture_4_5`.
+  * Theorem 13.1 (lines 1101–1125): `chainShift`, `primeShiftWitnessSet`,
     `infinite_primeShiftWitnessSet`, `exists_ordered_prime_sumset_of_chain`, `thm_c45`,
     `conjecture_4_5`, `thm_c45_shifted`.
 
@@ -57,7 +57,7 @@ theorem (`Nat.tao_ziegler_exists_primeProducing_chain`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 
@@ -67,6 +67,7 @@ section ChainInterlacing
 
 /-- Translated chain entries `β_i = h_i - h_0 + t - s` associated to a sequence `h : ℕ → ℕ` and
 integer shifts `s, t : ℤ`. -/
+@[expose]
 def chainShift (h : ℕ → ℕ) (s t : ℤ) (i : ℕ) : ℤ :=
   (h i : ℤ) - (h 0 : ℤ) + t - s
 
@@ -100,6 +101,7 @@ theorem exists_nat_lt_chainShift {h : ℕ → ℕ} (hh : StrictMono h) (s t : �
 
 /-- The simultaneous prime witness pool
 `M_k = {m ∈ ℕ_{≥ 1} | m + t ∈ ℙ ∧ ∀ i ≤ k, m + s + β_i ∈ ℙ}` at stage `k`. -/
+@[expose]
 def primeShiftWitnessSet (h : ℕ → ℕ) (s t : ℤ) (k : ℕ) : Set ℕ :=
   {m : ℕ | 1 ≤ m ∧ ((m : ℤ) + t) ∈ primeIntSet ∧
     ∀ i : ℕ, i ≤ k → ((m : ℤ) + s + chainShift h s t i) ∈ primeIntSet}

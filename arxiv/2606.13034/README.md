@@ -1,5 +1,7 @@
 # A Quantum Algorithm for Random Number Generation (`arXiv:2606.13034`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Kataria, Desai, Dalvi, Korde, Pasi, Siddavatam, and Jain,
 *"A Quantum Algorithm for Random Number Generation"* (`arXiv:2606.13034v1`), verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
@@ -26,85 +28,14 @@ standing-hypothesis non-vacuity witnesses) for the paper's refuted quantum appro
 termination, and independence claims (**Theorem 2**, **Theorem 3**, **Theorem 4**, **Proposition 1**,
 **Proposition 2**, and the misattributed Fourier identity **Equation (2)**).
 
-## Refuted Key Results
-
-Each refuted compiled claim below is disproved under standard Lean axioms on the exact circuit and
-probabilistic definitions of `arXiv:2606.13034` under all standing and local hypotheses:
-
-- **Equation (2) (`eq:fourier-decay`, `main.tex:353`, `arXiv:2606.13034`)**: Disproved by
-  `Papers.arxiv_2606_13034.topToRandom_fourier_eq_refuted` (with irreducibility certification
-  `Papers.arxiv_2606_13034.stdRepS3_irreducible_char_sq`). On $S_3$, the Fourier transform of
-  the top-to-random shuffle at the 2-dimensional standard representation has trace $1/3$, whereas
-  the formula $(1/n + \frac{n-1}{n}\chi(\tau)/d) I_d$ (valid for random transpositions) has trace
-  $2/3$.
-- **Theorem 2 (`thm:qft-approx`, `main.tex:469-486`, `arXiv:2606.13034`)**: Disproved by
-  `Papers.arxiv_2606_13034.qft_circuit_approx_opNorm_ge_sqrt_two`,
-  `Papers.arxiv_2606_13034.qft_circuit_approx_opNorm_ge_one_of_real`, and
-  `Papers.arxiv_2606_13034.qft_circuit_approx_refuted` (standing-hypothesis witness:
-  `Papers.arxiv_2606_13034.qft_circuit_standing_hyps_nonvacuity`). For every $n \ge 2$, mode
-  $x = 3$ has controlled-phase angle $\phi_3 = \pi/2$ ($e^{i\phi_3} = i$), forcing
-  $\|U_{\mathrm{circuit}} - U_T\|_{\mathrm{op}} \ge \sqrt{2}$ for $\pm 1$ target phases and
-  $\ge 1$ for arbitrary real diagonal entries, ruling out $O(1/n)$.
-- **Theorem 3 (`thm:qubit-mixing`, `main.tex:730-740`, `arXiv:2606.13034`)**: Disproved by
-  `Papers.arxiv_2606_13034.qubitState_uniform_overlap_sq`,
-  `Papers.arxiv_2606_13034.qubitMixingLayer_pow_two_pow`,
-  `Papers.arxiv_2606_13034.qubitOutputPMF_dist_mul_two_pow`,
-  `Papers.arxiv_2606_13034.qubitOutputPMF_three_dist_ge_one_eighth`, and
-  `Papers.arxiv_2606_13034.qubit_mixing_time_refuted`. In the QFT basis,
-  $U_F M_n U_F^\dagger = \mathrm{diag}(1, -e^{i\phi_1}, \dots, -e^{i\phi_{2^n-1}})$ is diagonal:
-  the uniform overlap $|\langle s | \psi_k \rangle|^2 = 2^{-n}$ is invariant in $k$, $M_n^{2^n} = I$
-  for every $n \ge 1$, and at $n = 3$ ($N = 8$) we have $\|Q_k - U\|_{\mathrm{TV}} \ge 1/8$ for
-  every $k \in \mathbb{N}$ (so $e^{-c}$ is never reached for $c = 3$).
-- **Theorem 4 (`thm:qudit-mixing`, `main.tex:1227-1240`, `arXiv:2606.13034`)**: Disproved across
-  all readings by `Papers.arxiv_2606_13034.quditState_uniform_overlap_sq`,
-  `Papers.arxiv_2606_13034.quditOutputPMF_zero_phase_even`,
-  `Papers.arxiv_2606_13034.qudit_expected_tv_ge_quarter_two`,
-  `Papers.arxiv_2606_13034.qudit_expected_tv_ge_of_lambda_one`,
-  `Papers.arxiv_2606_13034.qudit_mixing_time_expected_refuted`,
-  `Papers.arxiv_2606_13034.quditAlg3_two_qudit_dist_ge`, and
-  `Papers.arxiv_2606_13034.quditAlg3_two_qudit_dist_ge_half` (standing-hypothesis witnesses:
-  `Papers.arxiv_2606_13034.qudit_standing_hyps_nonvacuity` and
-  `Papers.arxiv_2606_13034.quditAlg3_standing_hyps_nonvacuity`). Specifically:
-  (i) $|\langle u | \psi_k \rangle|^2 = N^{-1}$ is constant in $k$ for all phase sequences;
-  (ii) for deterministic zero phases, $\|Q_{2j} - U\|_{\mathrm{TV}} = 1 - N^{-1}$;
-  (iii) under i.i.d. $\mathrm{Uniform}(0, 2\pi\lambda]$ phases,
-  $\mathbb{E}[\|Q_k - U\|_{\mathrm{TV}}] \ge 1/4$ for $d = 2, m = 1$ and all $\lambda > 0, k$,
-  and $\mathbb{E}[\|Q_k - U\|_{\mathrm{TV}}] \ge (N - 1)/(2 N^2)$ for all $d \ge 2, m \ge 1$,
-  $\lambda = 1$, $k \ge 1$;
-  (iv) for Algorithm 3 (`alg:qudit-qrng-1`--`2`, $m = 2$),
-  $\|Q_k - U\|_{\mathrm{TV}} \ge (1 - 4/d^2)^2 - 1/d^2 \ge 1/2$ for every $d \ge 4$ and every $k$.
-- **Proposition 1 (`prop:termination`, `main.tex:1316-1326`, `arXiv:2606.13034`)**: Disproved by
-  `Papers.arxiv_2606_13034.termination_qubit_refuted`,
-  `Papers.arxiv_2606_13034.termination_qudit_expected_refuted`, and
-  `Papers.arxiv_2606_13034.termination_qudit_alg3_refuted`. In all three variants, there exist
-  admissible parameters and $\varepsilon > 0$ for which no finite iteration count $k$ achieves
-  total variation distance $\le \varepsilon$.
-- **Proposition 2 (`prop:independence`, `main.tex:1364-1378`, `arXiv:2606.13034`)**: Disproved by
-  `Papers.arxiv_2606_13034.independence_bound_refuted`,
-  `Papers.arxiv_2606_13034.independence_qubit_zero_layers_refuted`,
-  `Papers.arxiv_2606_13034.independence_qubit_one_layer_refuted`, and
-  `Papers.arxiv_2606_13034.independence_vonNeumann_evolving_refuted`. At $n = 2, k = 2$, the
-  circuit hits exact uniformity $Q_2 = U$ ($\varepsilon = 0$,
-  `qubitOutputPMF_two_k2_eq_uniform`), yet consecutive measurements without re-initialization
-  exhibit nonzero covariance $3/16$ (with $s = 0$ layers between draws), $3/32$ (with $s = 1$ layer
-  $M_2$ between draws, keeping both marginals exactly uniform), and $1/8$ under literal von Neumann
-  extraction on consecutive pairs separated by $s = 1$ layer $M_2$.
-
-Downstream results not formalized (depend on refuted Theorem 3, Theorem 4, and Proposition 1):
-instantiating the hypothesis $k \ge k^*(\varepsilon)$ of Theorem 5 (`thm:output-correctness`,
-`main.tex:1339`) from the mixing-time formulas of Theorem 3 or Theorem 4 is omitted because no
-such $k^*(\varepsilon)$ exists in general; Theorem 5 itself is proved unconditionally under the
-direct total-variation premise $\|Q - U\|_{\mathrm{TV}} \le \varepsilon$
-(`Papers.arxiv_2606_13034.output_event_bound`,
-`Papers.arxiv_2606_13034.output_bit_marginal_bound`).
-
 ## Formalization Notes
 
 1. **Equation (2) (`eq:fourier-decay`, `main.tex:353`, `arXiv:2606.13034`)**: The displayed
    formula $\hat{T}(\rho) = (\frac{1}{n} + \frac{n-1}{n}\frac{\chi_\rho(\tau)}{d_\rho}) I_{d_\rho}$
    is the Fourier transform of the random-transpositions walk (Diaconis--Shahshahani 1981) rather
    than the top-to-random shuffle defined in Section 1.2.1.
-   `Papers.arxiv_2606_13034.topToRandom_fourier_eq_refuted` exhibits the discrepancy on $S_3$ at
+   `Papers.arxiv_2606_13034.topToRandom_fourier_eq_refuted` (with irreducibility certification
+   `Papers.arxiv_2606_13034.stdRepS3_irreducible_char_sq`) exhibits the discrepancy on $S_3$ at
    the 2-dimensional standard representation (`stdRepS3`), where
    $\mathrm{tr}(\hat{T}(\mathrm{std})) = 1/3 \neq 2/3$. Lemma 1 (`lem:upper-bound`,
    `main.tex:340-348`) holds for every finite group $G$ and probability distribution $T$ and is
@@ -114,20 +45,23 @@ direct total-variation premise $\|Q - U\|_{\mathrm{TV}} \le \varepsilon$
    conjugating the Grover diffusion operator $D = 2|u\rangle\langle u| - I$ by $U_F$ yields the
    diagonal matrix $\mathrm{diag}(1, -1, \dots, -1)$
    (`qftMatrix_mul_groverDiffusion_mul_conjTranspose`).
-   - For Theorem 2 (`thm:qft-approx`, `main.tex:469-486`), controlled-phase mode $x = 3$ has angle
-     $\phi_3 = \pi/2$ ($e^{i\phi_3} = i$), yielding operator-norm distance $\ge \sqrt{2}$ against
-     $\pm 1$ targets (`Papers.arxiv_2606_13034.qft_circuit_approx_opNorm_ge_sqrt_two`), $\ge 1$
-     against arbitrary real diagonal targets
+   - For Theorem 2 (`thm:qft-approx`, `main.tex:469-486`), for every $n \ge 2$, controlled-phase
+     mode $x = 3$ has angle $\phi_3 = \pi/2$ ($e^{i\phi_3} = i$), yielding operator-norm distance
+     $\ge \sqrt{2}$ against $\pm 1$ targets
+     (`Papers.arxiv_2606_13034.qft_circuit_approx_opNorm_ge_sqrt_two`), $\ge 1$ against arbitrary
+     real diagonal targets
      (`Papers.arxiv_2606_13034.qft_circuit_approx_opNorm_ge_one_of_real`), and the full
-     $O(1/n)$ refutation `Papers.arxiv_2606_13034.qft_circuit_approx_refuted`.
+     $O(1/n)$ refutation `Papers.arxiv_2606_13034.qft_circuit_approx_refuted`
+     (standing-hypothesis witness: `Papers.arxiv_2606_13034.qft_circuit_standing_hyps_nonvacuity`).
    - For Theorem 3 (`thm:qubit-mixing`, `main.tex:730-740`), the full mixing layer
-     $M_n = D U_F^\dagger \Phi U_F$ is simultaneously diagonalized by $U_F$ with eigenvalue $1$ on
-     $|u\rangle$, so $|\langle u | \psi_k \rangle|^2 = 2^{-n}$ is invariant in $k$
-     (`Papers.arxiv_2606_13034.qubitState_uniform_overlap_sq`), $M_n^{2^n} = I$
+     $M_n = D U_F^\dagger \Phi U_F$ is simultaneously diagonalized by $U_F$ as
+     $U_F M_n U_F^\dagger = \mathrm{diag}(1, -e^{i\phi_1}, \dots, -e^{i\phi_{2^n-1}})$ with
+     eigenvalue $1$ on $|u\rangle$, so $|\langle s | \psi_k \rangle|^2 = 2^{-n}$ is invariant in $k$
+     (`Papers.arxiv_2606_13034.qubitState_uniform_overlap_sq`), $M_n^{2^n} = I$ for every $n \ge 1$
      (`Papers.arxiv_2606_13034.qubitMixingLayer_pow_two_pow`,
-     `Papers.arxiv_2606_13034.qubitOutputPMF_dist_mul_two_pow`), and at $n = 3$ we have
-     $\|Q_k - U\|_{\mathrm{TV}} \ge 1/8$ for all $k$
-     (`Papers.arxiv_2606_13034.qubitOutputPMF_three_dist_ge_one_eighth`,
+     `Papers.arxiv_2606_13034.qubitOutputPMF_dist_mul_two_pow`), and at $n = 3$ ($N = 8$) we have
+     $\|Q_k - U\|_{\mathrm{TV}} \ge 1/8$ for all $k \in \mathbb{N}$ (so $e^{-c}$ is never reached
+     for $c = 3$; `Papers.arxiv_2606_13034.qubitOutputPMF_three_dist_ge_one_eighth`,
      `Papers.arxiv_2606_13034.qubit_mixing_time_refuted`).
    - For Theorem 4 (`thm:qudit-mixing`, `main.tex:1227-1240`) and Algorithm 3 (`main.tex:1068-1175`),
      the same spectral structure yields constant uniform overlap
@@ -139,7 +73,9 @@ direct total-variation premise $\|Q - U\|_{\mathrm{TV}} \le \varepsilon$
      `Papers.arxiv_2606_13034.qudit_mixing_time_expected_refuted`), and uniform non-mixing of
      Algorithm 3 for all $d \ge 4$, $m = 2$
      (`Papers.arxiv_2606_13034.quditAlg3_two_qudit_dist_ge`,
-     `Papers.arxiv_2606_13034.quditAlg3_two_qudit_dist_ge_half`). Note also that
+     `Papers.arxiv_2606_13034.quditAlg3_two_qudit_dist_ge_half`; standing-hypothesis witnesses:
+     `Papers.arxiv_2606_13034.qudit_standing_hyps_nonvacuity` and
+     `Papers.arxiv_2606_13034.quditAlg3_standing_hyps_nonvacuity`). Note also that
      Equation (14) (`eq:mean-amplitude`, `main.tex:1039`) prints $N^{-1/2}$ instead of $N^{-1}$ for
      the mean amplitude $\bar{\mu}$, while Equation (10) (`eq:qudit-diffusion`, `main.tex:1020`)
      uses the standard unitary $D = 2|u\rangle\langle u| - I$ formalized in `groverDiffusionMatrix`;
@@ -164,11 +100,22 @@ direct total-variation premise $\|Q - U\|_{\mathrm{TV}} \le \varepsilon$
    (`Papers.arxiv_2606_13034.independence_bound_refuted`,
    `Papers.arxiv_2606_13034.independence_qubit_zero_layers_refuted`,
    `Papers.arxiv_2606_13034.independence_qubit_one_layer_refuted`,
-   `Papers.arxiv_2606_13034.independence_vonNeumann_evolving_refuted`). Under the
+   `Papers.arxiv_2606_13034.independence_vonNeumann_evolving_refuted`). At $n = 2, k = 2$, the
+   circuit hits exact uniformity $Q_2 = U$ ($\varepsilon = 0$,
+   `qubitOutputPMF_two_k2_eq_uniform`), yet consecutive measurements without re-initialization
+   exhibit nonzero covariance $3/16$ (with $s = 0$ layers between draws), $3/32$ (with $s = 1$ layer
+   $M_2$ between draws, keeping both marginals exactly uniform), and $1/8$ under literal von Neumann
+   extraction on consecutive pairs separated by $s = 1$ layer $M_2$. Under the
    stronger **joint** total-variation hypothesis $\|P - Q_1 \otimes Q_2\|_{\mathrm{TV}} \le \varepsilon$,
    the covariance bound holds sharply with constant $1$:
    $|P(A \times B) - P_1(A) P_2(B)| \le \varepsilon \le 2\varepsilon$ (`cov_le_joint_dist`,
    `cov_le_two_mul_joint_dist`).
+5. **Downstream results not formalized**: Instantiating the hypothesis $k \ge k^*(\varepsilon)$ of
+   Theorem 5 (`thm:output-correctness`, `main.tex:1339`) from the mixing-time formulas of
+   Theorem 3 or Theorem 4 is omitted because no such $k^*(\varepsilon)$ exists in general;
+   Theorem 5 itself is proved unconditionally under the direct total-variation premise
+   $\|Q - U\|_{\mathrm{TV}} \le \varepsilon$ (`Papers.arxiv_2606_13034.output_event_bound`,
+   `Papers.arxiv_2606_13034.output_bit_marginal_bound`).
 
 ## Modules and Main Declarations
 

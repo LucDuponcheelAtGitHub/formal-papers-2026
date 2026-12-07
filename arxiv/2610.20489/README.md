@@ -1,12 +1,14 @@
 # Uniform $L^2$-Bounds for the $n$-th Calderón Commutator on Lipschitz Graphs
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors:** Joan Hernández, Joan Mateu, Laura Prat
 * **Paper:** *Uniform $L^2$-bounds for the $n$-th Calderón commutator on Lipschitz graphs*
-* **arXiv:** [`arXiv:2610.20489v1`](https://arxiv.org/abs/2610.20489) (2026)
+* **arXiv:** [`arXiv:2610.20489v3`](https://arxiv.org/abs/2610.20489) (2026)
 
 ## Overview & Scope
 
-This repository provides a complete, `sorry`-free Lean 4 formalization of `arXiv:2610.20489v1`,
+This repository provides a complete, `sorry`-free Lean 4 formalization of `arXiv:2610.20489v3`,
 proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The main result establishes that for every real Lipschitz function $A : \mathbb{R} \to \mathbb{R}$
@@ -33,13 +35,19 @@ where $C > 0$ is an absolute constant independent of $A$ and $n$.
 | Section 6, Lemma 13 (`lem:integral`) | `Papers.arxiv_2610_20489.MainTheorem` | `exists_uniform_specialContour_integral_bound` |
 | Section 7, Remarks (`sec:remarks`) | `Papers.arxiv_2610_20489.MainTheorem` | `calderonOp_affine` |
 
+## Formalization Notes
+
+- **Manuscript revision (`arXiv:2610.20489v3`):** This package is formalized 1:1 against the `arXiv:2610.20489v3` manuscript (`calderon_commutators_uniform_def.tex`), including the six-piece keyhole-lens contour $\Gamma_\delta$ (`specialContour` in `SpecialContour.lean`, Definition 10, Lemmas 11–12) and uniform integral bound (`exists_uniform_specialContour_integral_bound` in `MainTheorem.lean`, Lemma 13) of Section 6.
+- **Operator & Lipschitz constant conventions:** $\|A'\|_\infty$ is formalized as `minLipConst A` (the infimal Lipschitz constant of $A : \mathbb{R} \to \mathbb{R}$), and $T_{A, n}$ (`calderonOp A n`) is constructed via its weak-$L^2$ bilinear representation `calderonBilinearForm` on $C_c^\infty(\mathbb{R})$ (`pairingLp_calderonOp_toLp`), together with the $\varepsilon \to 0^+$ limit of truncated commutators (`tendsto_pairing_truncatedCalderonOp_calderonOp`).
+- **Totalizations:** `secantSlope`, `calderonKernel`, and `deformedCauchyKernel` are totalized to $0$ on the diagonal $x = y$, and `calderonOp` is totalized to $0$ outside the Lipschitz / $n \ge 1$ domain.
+
 ## Source & Attribution
 
 * **Title:** Uniform $L^2$-bounds for the $n$-th Calderón commutator on Lipschitz graphs
 * **Authors / Creators:** Joan Hernández, Joan Mateu, Laura Prat
 * **Copyright:** Copyright © 2026 Joan Hernández, Joan Mateu, Laura Prat (retained under the license below)
-* **Source:** [`arXiv:2610.20489v1`](https://arxiv.org/abs/2610.20489) (`math.AP`, 2026-10-29)
+* **Source:** [`arXiv:2610.20489v3`](https://arxiv.org/abs/2610.20489) (`math.AP`, 2026-10-29)
 * **License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/>, legalcode: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 * **Disclaimer of Warranties:** Provided as-is without warranties of any kind (Section 5 of CC BY 4.0).
-* **Adaptation Notice:** The Lean 4 formalization files in `Papers/arxiv_2610_20489.lean` and `Papers/arxiv_2610_20489/` together with `README.md` are an AI-generated formalization adapted from the source preprint.
+* **Adaptation Notice:** The Lean 4 formalization files in `Papers/arxiv_2610_20489/` together with `README.md` are an AI-generated formalization adapted from the source preprint.
 * **Non-Endorsement:** No endorsement of this formalization by the original authors or by Creative Commons is implied.

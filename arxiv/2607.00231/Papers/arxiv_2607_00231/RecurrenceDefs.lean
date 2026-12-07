@@ -35,11 +35,11 @@ determinant ratio, following Gharakhloo and Witte (`arXiv:2607.00231v1`).
 
 ## Source correspondence
 
-* Section 2 `\eqref{delta}`--`\eqref{alpha}`: `recCoeffDelta`, `recCoeffEta`, `recCoeffBeta`,
+* Section 2 Eqs. (56)--(59): `recCoeffDelta`, `recCoeffEta`, `recCoeffBeta`,
   `recCoeffAlpha`.
-* Section 3 `\eqref{An0}`--`\eqref{Bn2}`, `\eqref{z2P}`--`\eqref{Dn2}`: `multCoeffA0`--`D2`.
-* Section 1 `\eqref{gg}`--`\eqref{A A A}`, `\eqref{BBB}`--`\eqref{generic weights}`, and
-  Section 6 `\eqref{h-evaluation}`: `gCoeff`, `hCoeff`, `matrixA`, `matrixB`, `genericWeightDet`.
+* Section 3 Eqs. (105)--(111), Eqs. (128)--(135): `multCoeffA0`--`D2`.
+* Section 1 Eqs. (23)--(27), Eqs. (35)--(38), and
+  Section 6 Eq. (194): `gCoeff`, `hCoeff`, `matrixA`, `matrixB`, `genericWeightDet`.
 
 ## Formalization notes
 

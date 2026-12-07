@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angshul Majumdar, "Universal NP-Hardness of
-   Clustering under General Utilities", arXiv:2603.00210, https://arxiv.org/abs/2603.00210.
+   Clustering under General Utilities", arXiv:2603.00210 (v1), https://arxiv.org/abs/2603.00210.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Clustering under General Utilities"* (`arXiv:2603.00210`), under standard Lean a
   - `graphDist_isMetricInstanceOn` (`lem:coloring_metric`, `main.tex:452`): `{0, 1, 2}` graph
     distance is a metric.
   - `uConf`, `polyTimeVerifiable_uConf` (`main.tex:467`): fixed conflict utility `U_conf` and
-    Assumption 2.1 verification.
+    Assumption 3.2 verification.
   - `coloring_correspondence` (`lem:coloring_corr`, `main.tex:471`): cluster-color correspondence.
   - `polyTimeReducible_ChromaticNumber_ucpDecision_uConf`, `ucpDecision_uConf_npHard`
     (`thm:ucp_nphard_coloring`, `main.tex:485`).
@@ -41,13 +41,15 @@ Clustering under General Utilities"* (`arXiv:2603.00210`), under standard Lean a
   - `polyTimeReducible_x3c_metricKMedian`, `metricKMedian_npHard`
     (`thm:metric_kmedian_x3c`, `main.tex:520`).
   - `uMed`, `polyTimeVerifiable_uMed` (`main.tex:530`): fixed `k`-median utility `U_med` and
-    Assumption 2.1 verification.
+    Assumption 3.2 verification.
   - `polyTimeReducible_metricKMedian_ucpDecision_uMed`, `polyTimeReducible_x3c_ucpDecision_uMed`,
     `ucpDecision_uMed_npHard` (`cor:ucp_nphard_x3c`, `main.tex:534`).
 - **Unified Hardness and Algorithmic Consequences (Section 3.5)**:
   - `ucp_universal_npComplete` (`thm:ucp_npcomplete`, `main.tex:547`).
-  - `global_optima_intractable` (`cor:global_intractable`, `main.tex:557`).
-  - `structural_necessity_of_heuristics` (`cor:heuristics`, `main.tex:562`).
+  - `global_optima_intractable_of_npHard`, `global_optima_intractable`
+    (`cor:global_intractable`, `main.tex:557`).
+  - `structural_necessity_of_heuristics`, `structural_necessity_of_heuristics_uConf_uMed`
+    (`cor:heuristics`, `main.tex:562`).
 -/
 
 public section
@@ -149,7 +151,7 @@ private lemma sum_map_range_rat (n : ℕ) (f : ℕ → ℚ) :
     rw [List.range_succ, List.map_append, List.sum_append, ih,
       Finset.sum_range_succ, List.map_singleton, List.sum_singleton]
 
-/-- **Lemma 3.6 (`lem:coloring_metric`, `main.tex:452`) — Metric Realizability**:
+/-- **Lemma 3.8 (`lem:coloring_metric`, `main.tex:452`) — Metric Realizability**:
 for every simple graph `G` on `V`, the `{0, 1, 2}` adjacency distance `graphDist G` is a metric
 instance. -/
 theorem graphDist_isMetricInstanceOn {V : Type*} [DecidableEq V] (G : SimpleGraph V)
@@ -487,7 +489,7 @@ private lemma conflictPairs_eq_ordered_sum {V : Type*} [LinearOrder V]
     simp [S_ord]
   rw [hsum_prod, sum_product]
 
-/-- `uConf` satisfies Assumption 2.1 (`PolyTimeVerifiable uConf`, `main.tex:469`). -/
+/-- `uConf` satisfies Assumption 3.2 (`PolyTimeVerifiable uConf`, `main.tex:469`). -/
 theorem polyTimeVerifiable_uConf : PolyTimeVerifiable uConf := by
   let E := encPair encUCPInput (encList encNat)
   have hx : ComputableInPolyTime (fun p : UCPInput × List ℕ ↦ p.1) E encUCPInput := fst _ _
@@ -601,7 +603,7 @@ theorem polyTimeVerifiable_uConf : PolyTimeVerifiable uConf := by
     simp only [hcond, hcond']
     norm_num
 
-/-- **Lemma 3.7 (`lem:coloring_corr`, `main.tex:471`) — Cluster–Color Correspondence**:
+/-- **Lemma 3.9 (`lem:coloring_corr`, `main.tex:471`) — Cluster–Color Correspondence**:
 for `k ≤ Fintype.card V`, a simple graph `G` is `k`-colorable if and only if there exists a
 `k`-partition `Π` of `V` with `0 ≤ conflictUtility Π (graphDist G)`. -/
 theorem coloring_correspondence {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -691,7 +693,7 @@ theorem computableInPolyTime_fromChromaticNumber :
         (encUCPInput_mk_polyTime hn (computableInPolyTime_graphMetricMatrix.comp hG) hk
           (const 0))))
 
-/-- **Theorem 3.8 (`thm:ucp_nphard_coloring`, `main.tex:485`) — Polynomial-Time Reduction from
+/-- **Theorem 3.10 (`thm:ucp_nphard_coloring`, `main.tex:485`) — Polynomial-Time Reduction from
 `κ`-COLORING to `UCPDecision uConf`**. -/
 theorem polyTimeReducible_ChromaticNumber_ucpDecision_uConf :
     PolyTimeReducible encChromaticNumber encUCPInput ChromaticNumber (UCPDecision uConf) := by
@@ -762,20 +764,20 @@ theorem polyTimeReducible_ChromaticNumber_ucpDecision_uConf :
             exact (distEntry_graphMetricMatrix G i j).symm
           rwa [hd_eq]
 
-/-- **Theorem 3.8 (`thm:ucp_nphard_coloring`, `main.tex:485`) — NP-Hardness via `κ`-COLORING**:
+/-- **Theorem 3.10 (`thm:ucp_nphard_coloring`, `main.tex:485`) — NP-Hardness via `κ`-COLORING**:
 `UCPDecision` is `NP`-hard even when the utility is fixed to `uConf`. -/
 theorem ucpDecision_uConf_npHard : NPHard encUCPInput (UCPDecision uConf) :=
   Cslib.Complexity.ChromaticNumber_npHard.trans polyTimeReducible_ChromaticNumber_ucpDecision_uConf
 
 /-! ### 3. Reduction II: X3C `≤_p` UCP via Metric `k`-Median (`main.tex:497–543`) -/
 
-/-- **Theorem 3.12 (`thm:metric_kmedian_x3c`, `main.tex:520`)**: polynomial-time reduction from
+/-- **Theorem 3.14 (`thm:metric_kmedian_x3c`, `main.tex:520`)**: polynomial-time reduction from
 Exact Cover by 3-Sets (`ThreeExactCover`) to `MetricKMedian`. -/
 public theorem polyTimeReducible_x3c_metricKMedian :
     PolyTimeReducible (encList (encList encNat)) encMetricKMedian ThreeExactCover MetricKMedian :=
   polyTimeReducible_ThreeExactCover_MetricKMedian
 
-/-- **Theorem 3.12 (`thm:metric_kmedian_x3c`, `main.tex:520`)**: `MetricKMedian` is `NP`-hard. -/
+/-- **Theorem 3.14 (`thm:metric_kmedian_x3c`, `main.tex:520`)**: `MetricKMedian` is `NP`-hard. -/
 public theorem metricKMedian_npHard : NPHard encMetricKMedian MetricKMedian :=
   MetricKMedian_npHard
 
@@ -800,7 +802,7 @@ private def uMedEvalCode (p : UCPInput × List ℕ) : ℚ :=
   - (((List.range p.1.n).filter fun a ↦ decide (a < p.1.k)).map
       (uMedClusterCost p.1.dist p.2 p.1.n)).sum
 
-/-- `uMed` satisfies Assumption 2.1 (`PolyTimeVerifiable uMed`, `main.tex:530`). -/
+/-- `uMed` satisfies Assumption 3.2 (`PolyTimeVerifiable uMed`, `main.tex:530`). -/
 theorem polyTimeVerifiable_uMed : PolyTimeVerifiable uMed := by
   let E := encPair encUCPInput (encList encNat)
   have hx : ComputableInPolyTime (fun p : UCPInput × List ℕ ↦ p.1) E encUCPInput := fst _ _
@@ -987,7 +989,7 @@ theorem computableInPolyTime_fromMetricKMedian :
         (encUCPInput_mk_polyTime hn hdist hk (rat_neg' hB))
         (const ucpNoMed)))
 
-/-- **Corollary 3.13 (`cor:ucp_nphard_x3c`, `main.tex:534`)**: `MetricKMedian` reduces in
+/-- **Corollary 3.15 (`cor:ucp_nphard_x3c`, `main.tex:534`)**: `MetricKMedian` reduces in
 polynomial time to `UCPDecision uMed`. -/
 theorem polyTimeReducible_metricKMedian_ucpDecision_uMed :
     PolyTimeReducible encMetricKMedian encUCPInput MetricKMedian (UCPDecision uMed) := by
@@ -1066,7 +1068,7 @@ theorem polyTimeReducible_x3c_ucpDecision_uMed :
     PolyTimeReducible (encList (encList encNat)) encUCPInput ThreeExactCover (UCPDecision uMed) :=
   polyTimeReducible_x3c_metricKMedian.trans polyTimeReducible_metricKMedian_ucpDecision_uMed
 
-/-- **Corollary 3.13 (`cor:ucp_nphard_x3c`, `main.tex:534`) — NP-Hardness via X3C**:
+/-- **Corollary 3.15 (`cor:ucp_nphard_x3c`, `main.tex:534`) — NP-Hardness via X3C**:
 `UCPDecision` is `NP`-hard even when the utility is fixed to `uMed`. -/
 theorem ucpDecision_uMed_npHard : NPHard encUCPInput (UCPDecision uMed) :=
   metricKMedian_npHard.trans polyTimeReducible_metricKMedian_ucpDecision_uMed
@@ -1081,8 +1083,8 @@ theorem ucpDecision_uConf_npComplete : NPComplete encUCPInput (UCPDecision uConf
 theorem ucpDecision_uMed_npComplete : NPComplete encUCPInput (UCPDecision uMed) :=
   ⟨ucpDecision_mem_NP polyTimeVerifiable_uMed, ucpDecision_uMed_npHard⟩
 
-/-- **Theorem 3.14 (`thm:ucp_npcomplete`, `main.tex:547`) — Universal NP-Hardness of Clustering**:
-under Assumption 2.1 (`PolyTimeVerifiable U`), `UCPDecision U ∈ NP`; moreover, `UCPDecision` is
+/-- **Theorem 3.16 (`thm:ucp_npcomplete`, `main.tex:547`) — Universal NP-Hardness of Clustering**:
+under Assumption 3.2 (`PolyTimeVerifiable U`), `UCPDecision U ∈ NP`; moreover, `UCPDecision` is
 `NP`-complete already when fixed to `uConf` and independently when fixed to `uMed`. -/
 theorem ucp_universal_npComplete :
     (∀ U : PartitionUtilityFamily, PolyTimeVerifiable U → UCPDecision U ∈ NP encUCPInput) ∧
@@ -1139,7 +1141,20 @@ theorem P_eq_NP_of_polyTime_solvesOptUCP {U : PartitionUtilityFamily}
           x.threshold).mp hT⟩
   exact hnpc.P_eq_NP_of_mem_P hmem_P enc
 
-/-- **Corollary 3.15 (`cor:global_intractable`, `main.tex:557`) — Intractability of Global Optima**:
+/-- General form of Corollary 3.17: unless `P = NP`, no polynomial-time algorithm computes a
+globally optimal `k`-partition on all metric instances for any `NP`-hard `PolyTimeVerifiable`
+utility `U`. -/
+theorem global_optima_intractable_of_npHard
+    (hPneNP : ¬∀ {α : Type} (enc : α ↪ List Bool), P enc = NP enc)
+    {U : PartitionUtilityFamily}
+    (hver : PolyTimeVerifiable U) (hhard : NPHard encUCPInput (UCPDecision U)) :
+    ¬∃ alg : UCPInput → List ℕ,
+      ComputableInPolyTime alg encUCPInput (encList encNat) ∧ SolvesOptUCP U alg :=
+  fun ⟨_, halg, hopt⟩ ↦
+    hPneNP fun enc ↦
+      P_eq_NP_of_polyTime_solvesOptUCP hver ⟨ucpDecision_mem_NP hver, hhard⟩ halg hopt enc
+
+/-- **Corollary 3.17 (`cor:global_intractable`, `main.tex:557`) — Intractability of Global Optima**:
 unless `P = NP`, no polynomial-time algorithm returns a globally optimal `k`-partition attaining
 `optUCP` on all metric instances for `uConf`, for `uMed`, or uniformly across all
 polynomial-time verifiable utilities. -/
@@ -1149,21 +1164,35 @@ theorem global_optima_intractable
       ComputableInPolyTime alg encUCPInput (encList encNat) ∧ SolvesOptUCP uConf alg) ∧
     (¬∃ alg : UCPInput → List ℕ,
       ComputableInPolyTime alg encUCPInput (encList encNat) ∧ SolvesOptUCP uMed alg) :=
-  ⟨fun ⟨_, halg, hopt⟩ ↦
-      hPneNP fun enc ↦
-        P_eq_NP_of_polyTime_solvesOptUCP polyTimeVerifiable_uConf ucpDecision_uConf_npComplete
-          halg hopt enc,
-    fun ⟨_, halg, hopt⟩ ↦
-      hPneNP fun enc ↦
-        P_eq_NP_of_polyTime_solvesOptUCP polyTimeVerifiable_uMed ucpDecision_uMed_npComplete
-          halg hopt enc⟩
+  ⟨global_optima_intractable_of_npHard hPneNP polyTimeVerifiable_uConf ucpDecision_uConf_npHard,
+   global_optima_intractable_of_npHard hPneNP polyTimeVerifiable_uMed ucpDecision_uMed_npHard⟩
 
-/-- **Corollary 3.16 (`cor:heuristics`, `main.tex:562`) — Structural Necessity of Heuristics**:
-unless `P = NP`, every polynomial-time clustering procedure `alg : UCPInput → List ℕ` fails on at
-least one valid metric instance (for `uConf` and independently for `uMed`) either to output a valid
-`k`-partition or to attain the global optimum `optUCP` (necessitating approximation, local search,
-or restricted model assumptions). -/
+/-- **Corollary 3.18 (`cor:heuristics`, `main.tex:562`) — Structural Necessity of Heuristics**:
+unless `P = NP`, for any `PolyTimeVerifiable` utility `U` whose `UCPDecision U` is `NP`-hard, every
+polynomial-time clustering procedure `alg : UCPInput → List ℕ` fails on at least one valid metric
+instance either to output a valid `k`-partition or to attain the global optimum `optUCP`
+(necessitating approximation, local search, or restricted model assumptions). -/
 theorem structural_necessity_of_heuristics
+    (hPneNP : ¬∀ {α : Type} (enc : α ↪ List Bool), P enc = NP enc)
+    {U : PartitionUtilityFamily}
+    (hver : PolyTimeVerifiable U) (hhard : NPHard encUCPInput (UCPDecision U))
+    (alg : UCPInput → List ℕ)
+    (halg : ComputableInPolyTime alg encUCPInput (encList encNat)) :
+    ∃ (x : UCPInput) (_ : IsMetricMatrix x.n x.dist) (hk1 : 1 ≤ x.k) (hkle : x.k ≤ x.n),
+      ∀ hval : IsValidKAssign x.n x.k (alg x),
+        U (partitionOfAssign hval) (ucpDist x) <
+          optUCP (ucpDist x) x.k U hk1 (by simpa [Fintype.card_fin] using hkle) := by
+  by_contra hall
+  push Not at hall
+  refine global_optima_intractable_of_npHard hPneNP hver hhard ⟨alg, halg, fun x hmet hk1 hkle ↦ ?_⟩
+  obtain ⟨hval, hge⟩ := hall x hmet hk1 hkle
+  refine ⟨hval, le_antisymm ?_ hge⟩
+  exact le_optUCP (ucpDist x) U hk1 (by simpa [Fintype.card_fin] using hkle)
+    (partitionOfAssign_mem_kPartitions hval)
+
+/-- Instantiation of `structural_necessity_of_heuristics` for the two universal fixed utilities
+`uConf` and `uMed`. -/
+theorem structural_necessity_of_heuristics_uConf_uMed
     (hPneNP : ¬∀ {α : Type} (enc : α ↪ List Bool), P enc = NP enc)
     (alg : UCPInput → List ℕ)
     (halg : ComputableInPolyTime alg encUCPInput (encList encNat)) :
@@ -1174,23 +1203,11 @@ theorem structural_necessity_of_heuristics
     (∃ (x : UCPInput) (_ : IsMetricMatrix x.n x.dist) (hk1 : 1 ≤ x.k) (hkle : x.k ≤ x.n),
       ∀ hval : IsValidKAssign x.n x.k (alg x),
         uMed (partitionOfAssign hval) (ucpDist x) <
-          optUCP (ucpDist x) x.k uMed hk1 (by simpa [Fintype.card_fin] using hkle)) := by
-  have ⟨hno_conf, hno_med⟩ := global_optima_intractable hPneNP
-  constructor
-  · by_contra hall
-    push Not at hall
-    refine hno_conf ⟨alg, halg, fun x hmet hk1 hkle ↦ ?_⟩
-    obtain ⟨hval, hge⟩ := hall x hmet hk1 hkle
-    refine ⟨hval, le_antisymm ?_ hge⟩
-    exact le_optUCP (ucpDist x) uConf hk1 (by simpa [Fintype.card_fin] using hkle)
-      (partitionOfAssign_mem_kPartitions hval)
-  · by_contra hall
-    push Not at hall
-    refine hno_med ⟨alg, halg, fun x hmet hk1 hkle ↦ ?_⟩
-    obtain ⟨hval, hge⟩ := hall x hmet hk1 hkle
-    refine ⟨hval, le_antisymm ?_ hge⟩
-    exact le_optUCP (ucpDist x) uMed hk1 (by simpa [Fintype.card_fin] using hkle)
-      (partitionOfAssign_mem_kPartitions hval)
+          optUCP (ucpDist x) x.k uMed hk1 (by simpa [Fintype.card_fin] using hkle)) :=
+  ⟨structural_necessity_of_heuristics hPneNP polyTimeVerifiable_uConf ucpDecision_uConf_npHard
+      alg halg,
+   structural_necessity_of_heuristics hPneNP polyTimeVerifiable_uMed ucpDecision_uMed_npHard
+      alg halg⟩
 
 /-! ### 5. Non-Degenerate `K₃` Graph-Metric Witness (`n = 3`) -/
 

@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2604_23217.LyapunovDerivative
 public import Papers.arxiv_2604_23217.LmiBlockRestriction
+public import PaperLib.Analysis.ODE.ControlBarrier
 
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Topology.Order.Compact
@@ -19,8 +20,8 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Input-to-State Stability of the Coupled Multi-Observer and Secure Selection (Theorems 1 & 2)
 
-This module completes the proof of Theorem 1 (`\label{thm:coupled-system}`, Appendix A
-`\label{ap:coupled-system-proof}`) and Theorem 2 (`\label{prop:multi-observer}`) of Gootzen and
+This module completes the proof of Theorem 1 (`main-v1.tex:337-359`, Appendix A
+`main-v1.tex:615-914`) and Theorem 2 (`main-v1.tex:416-422`) of Gootzen and
 Chong (2026), *"Secure estimator design for Lur'e-type systems with nonuniformly and synchronously
 sampled measurements under attacks [extended version]"* (`arXiv:2604.23217v1`):
 
@@ -49,22 +50,23 @@ sampled measurements under attacks [extended version]"* (`arXiv:2604.23217v1`):
 
 ## Source correspondence
 
-- `main-v1.tex`, Section 4.3 (`\label{thm:coupled-system}`, `\label{prop:multi-observer}`) and
-  Appendix A (`\label{ap:coupled-system-proof}`).
-- `thm_multi_observer` matches `\eqref{eq:prop-upper-bound}` under the standard common-initial-state
-  convention `∀ o, x̂^o(0) = x̂₀`; `thm_multi_observer_general` removes that assumption using
-  `‖\tilde{z}(0)‖`.
+- `main-v1.tex`, Section 4.3 (Theorem 1 at `main-v1.tex:337-359`, Theorem 2 at
+  `main-v1.tex:416-422`) and Appendix A (`main-v1.tex:615-914`).
+- `thm_multi_observer` matches Eq. `(13)` (`main-v1.tex:418`) under the standard
+  common-initial-state convention `∀ o, x̂^o(0) = x̂₀`; `thm_multi_observer_general` removes that
+  assumption using `‖\tilde{z}(0)‖`.
 - Statements use the jointly feasible combined LMIs `lmiCombined1` and `lmiCombined2` (since
-  `\eqref{eq:LMI-cond-1}`, `\eqref{eq:LMI-cond-2}`, and `\eqref{eq:seperate-conditions}` are
-  infeasible when `0 < Tmax` and `P₂ > 0`).
+  Eqs. `(11)`–`(12)` and Eq. `(38)` are infeasible when `0 < Tmax` and `P₂ > 0`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Set WithLp
 open scoped Matrix.Norms.L2Operator NNReal
 
 namespace Papers.arxiv_2604_23217
+
+open PaperLib
 
 /-! ### 1. Interval Sup-Norm of Piecewise-Sampled Disturbance Triples -/
 
@@ -72,7 +74,7 @@ section DisturbanceSupNorm
 
 /-- Instantaneous Euclidean norm `√(‖f₁ s‖² + ‖f₂ s‖² + ‖f₃ s‖²)` of a 3-component
 disturbance triple. -/
-noncomputable def tripleVecNorm {E₁ E₂ E₃ : Type*} [Norm E₁] [Norm E₂] [Norm E₃]
+@[expose] noncomputable def tripleVecNorm {E₁ E₂ E₃ : Type*} [Norm E₁] [Norm E₂] [Norm E₃]
     (f₁ : ℝ → E₁) (f₂ : ℝ → E₂) (f₃ : ℝ → E₃) (s : ℝ) : ℝ :=
   Real.sqrt (‖f₁ s‖ ^ 2 + ‖f₂ s‖ ^ 2 + ‖f₃ s‖ ^ 2)
 
@@ -87,7 +89,7 @@ lemma tripleVecNorm_nonneg {E₁ E₂ E₃ : Type*} [Norm E₁] [Norm E₂] [Nor
 
 /-- Interval sup-norm `‖(f₁, f₂, f₃)‖_{[0, t]} = sup_{s ∈ [0, t]} √(‖f₁ s‖² + ‖f₂ s‖² + ‖f₃ s‖²)`.
 -/
-noncomputable def disturbanceSupNorm {E₁ E₂ E₃ : Type*} [Norm E₁] [Norm E₂] [Norm E₃]
+@[expose] noncomputable def disturbanceSupNorm {E₁ E₂ E₃ : Type*} [Norm E₁] [Norm E₂] [Norm E₃]
     (f₁ : ℝ → E₁) (f₂ : ℝ → E₂) (f₃ : ℝ → E₃) (t : ℝ) : ℝ :=
   sSup (tripleVecNorm f₁ f₂ f₃ '' Icc 0 t)
 
@@ -96,12 +98,10 @@ lemma disturbanceSupNorm_def {E₁ E₂ E₃ : Type*} [Norm E₁] [Norm E₂] [N
     disturbanceSupNorm f₁ f₂ f₃ t = sSup (tripleVecNorm f₁ f₂ f₃ '' Icc 0 t) := rfl
 
 lemma disturbanceSupNorm_nonneg {E₁ E₂ E₃ : Type*} [Norm E₁] [Norm E₂] [Norm E₃]
-    (f₁ : ℝ → E₁) (f₂ : ℝ → E₂) (f₃ : ℝ → E₃) {t : ℝ} (ht : 0 ≤ t) :
-    0 ≤ disturbanceSupNorm f₁ f₂ f₃ t := by
-  by_cases hbdd : BddAbove (tripleVecNorm f₁ f₂ f₃ '' Icc 0 t)
-  · exact (tripleVecNorm_nonneg f₁ f₂ f₃ 0).trans
-      (le_csSup hbdd ⟨0, ⟨le_rfl, ht⟩, rfl⟩)
-  · simp [disturbanceSupNorm_def, Real.sSup_of_not_bddAbove hbdd]
+    (f₁ : ℝ → E₁) (f₂ : ℝ → E₂) (f₃ : ℝ → E₃) {t : ℝ}
+    (hbdd : BddAbove (tripleVecNorm f₁ f₂ f₃ '' Icc 0 t)) (ht : 0 ≤ t) :
+    0 ≤ disturbanceSupNorm f₁ f₂ f₃ t :=
+  (tripleVecNorm_nonneg f₁ f₂ f₃ 0).trans (le_csSup hbdd ⟨0, ⟨le_rfl, ht⟩, rfl⟩)
 
 lemma tripleVecNorm_le_disturbanceSupNorm {E₁ E₂ E₃ : Type*} [Norm E₁] [Norm E₂] [Norm E₃]
     {f₁ : ℝ → E₁} {f₂ : ℝ → E₂} {f₃ : ℝ → E₃} {t s : ℝ}
@@ -763,11 +763,11 @@ private lemma toEuclideanLin_stackedGain_stackSensorVec {Nc Na : ℕ}
   · intro o' _ ho'; simp [ho'.symm]
   · intro h; exact (h (Finset.mem_univ o)).elim
 
-/-- **Theorem 1** (`\label{thm:coupled-system}`): Global input-to-state stability of the coupled
-multi-observer error `\tilde{z}(s) = (x(s) - \hat{x}^o(s))_{o \in \Omega}` with respect to the
-sampling error `\delta`, process disturbance `d`, and sampled total disturbance `w(t_k)`, using the
-jointly feasible combined LMIs `lmiCombined1` and `lmiCombined2`. -/
-theorem thm_coupled_system {Nc Na : ℕ} (h2Na : 2 * Na < Nc)
+/-- **Theorem 1** (`main-v1.tex:337-359`, Theorem 1): Global input-to-state stability of the
+coupled multi-observer error `\tilde{z}(s) = (x(s) - \hat{x}^o(s))_{o \in \Omega}` with respect to
+the sampling error `\delta`, process disturbance `d`, and sampled total disturbance `w(t_k)`, using
+the jointly feasible combined LMIs `lmiCombined1` and `lmiCombined2`. -/
+theorem thm_coupled_system {Nc Na : ℕ}
     {A B C : Matrix (Fin Nc) (Fin Nc) ℝ}
     {φ : EuclideanSpace ℝ (Fin Nc) → EuclideanSpace ℝ (Fin Nc)} {ζ : Fin Nc → ℝ}
     (hφ : IsIncrementalSectorBounded φ ζ)
@@ -799,206 +799,229 @@ theorem thm_coupled_system {Nc Na : ℕ} (h2Na : 2 * Na < Nc)
           ∀ s : ℝ, 0 ≤ s →
             ‖tilde_z s‖ ≤ max (βz ‖tilde_z 0‖ s)
               (γz (disturbanceSupNorm δ d (fun r ↦ w (sampleTime t r)) s)) := by
-  have _ : Nonempty (Fin Nc) := nonempty_fin_of_lt h2Na
-  have _ : Nonempty (ObserverIdx Nc Na) := nonempty_observerIdx
-  have hlmi1' : (-lmiCombined1 (stackedMat (Ω := ObserverIdx Nc Na) A) (stackedMat B) (stackedMat C)
-      (Matrix.diagonal (fun p : ObserverIdx Nc Na × Fin Nc ↦ ζ p.2)) P1 P2 P3 (Matrix.diagonal u)
-      (stackedCStar C) (stackedGain K) (stackedGain L) N ν μd μw Tmax).PosDef := by
-    rwa [← stackedEBar_def]
-  have hlmi2' : (-lmiCombined2 (stackedMat (Ω := ObserverIdx Nc Na) A) (stackedMat B) (stackedMat C)
-      (Matrix.diagonal (fun p : ObserverIdx Nc Na × Fin Nc ↦ ζ p.2)) P1 P2 P3 (Matrix.diagonal u)
-      (stackedCStar C) (stackedGain K) (stackedGain L) N ν μd μw Tmax).PosDef := by
-    rwa [← stackedEBar_def]
-  obtain ⟨Cβ, muHalf, Cγ, hCβ, hmu, hCγ, hiss⟩ :=
-    sampled_error_iss_of_lmi hT hν hμd hμw hu (fun p ↦ hφ.zeta_pos p.2) hP1 hP2 hP3 hlmi1' hlmi2'
-  let NO : ℝ := Fintype.card (ObserverIdx Nc Na)
-  let Cbd : ℝ := ‖stackedMat (Ω := ObserverIdx Nc Na) B‖ *
-    ‖Matrix.diagonal (fun p : ObserverIdx Nc Na × Fin Nc ↦ ζ p.2)‖
-  let Cbw : ℝ := ‖stackedMat (Ω := ObserverIdx Nc Na) B‖ *
-    ‖Matrix.diagonal (fun p : ObserverIdx Nc Na × Fin Nc ↦ ζ p.2)‖ *
-      ‖stackedGain K‖ + ‖stackedGain L‖
-  let Cscale : ℝ := Real.sqrt (max 1 (NO * max (Cbd ^ 2) (Cbw ^ 2)))
-  have hCscale_pos : 0 < Cscale := Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one (le_max_left _ _))
-  refine ⟨fun r s ↦ Cβ * r * Real.exp (-muHalf * s), fun r ↦ (Cγ * Cscale) * r,
-    ODE.isClassKL_mul_exp hCβ hmu, ODE.isClassKInf_mul_left (mul_pos hCγ hCscale_pos), ?_⟩
-  intro Tmin t ht u_in d a η x xhat hu_cont hd_cont hx_traj hxhat_traj tilde_z δ w s hs_nn
-  obtain ⟨φi, hcomp, hbound⟩ := hφ
-  let φ_blk : EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) →
-      EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
-    fun v ↦ stackVec (fun o ↦ φ (unstackVec v o))
-  have hsec_blk :
-      ∃ φi_blk : ObserverIdx Nc Na × Fin Nc → ℝ → ℝ, (∀ v p, φ_blk v p = φi_blk p (v p)) ∧
-        ∀ p, 0 < ζ p.2 ∧ ∀ a₁ b₁ : ℝ, a₁ ≠ b₁ →
-          0 ≤ (φi_blk p a₁ - φi_blk p b₁) / (a₁ - b₁) ∧
-          (φi_blk p a₁ - φi_blk p b₁) / (a₁ - b₁) ≤ ζ p.2 :=
-    ⟨fun p ↦ φi p.2, fun v ⟨o, i⟩ ↦ hcomp (unstackVec v o) i, fun p ↦ hbound p.2⟩
-  let u_blk : ℝ → EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
-    fun r ↦ stackVec (fun _ ↦ u_in r)
-  let d_blk : ℝ → EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
-    fun r ↦ stackVec (fun _ ↦ d r)
-  let w_blk : ℝ → EuclideanSpace ℝ (Σ o : ObserverIdx Nc Na, observerSensorIdx o) :=
-    fun r ↦ stackSensorVec (fun o ↦ restrictSensors (observerSensors o) (w r))
-  let x_blk : ℝ → EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
-    fun r ↦ stackVec (fun _ ↦ x r)
-  let xhat_blk : ℝ → EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
-    fun r ↦ stackVec (fun o ↦ xhat o r)
-  have hx_blk_cont : ContinuousOn x_blk (Ici 0) :=
-    toLp_continuousOn fun ⟨_, i⟩ ↦
-      (ContinuousLinearMap.proj (R := ℝ) (ι := Fin Nc) i).continuous.comp_continuousOn
-        ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin Nc ↦ ℝ)).continuous.comp_continuousOn
-          hx_traj.1)
-  have hxhat_blk_cont : ContinuousOn xhat_blk (Ici 0) :=
-    toLp_continuousOn fun ⟨o, i⟩ ↦
-      (ContinuousLinearMap.proj (R := ℝ) (ι := Fin Nc) i).continuous.comp_continuousOn
-        ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin Nc ↦ ℝ)).continuous.comp_continuousOn
-          (hxhat_traj o).1)
-  have hu_blk_cont : ContinuousOn u_blk (Ici 0) :=
-    toLp_continuousOn fun ⟨_, i⟩ ↦
-      (ContinuousLinearMap.proj (R := ℝ) (ι := Fin Nc) i).continuous.comp_continuousOn
-        ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin Nc ↦ ℝ)).continuous.comp_continuousOn hu_cont)
-  have hd_blk_cont : ContinuousOn d_blk (Ici 0) :=
-    toLp_continuousOn fun ⟨_, i⟩ ↦
-      (ContinuousLinearMap.proj (R := ℝ) (ι := Fin Nc) i).continuous.comp_continuousOn
-        ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin Nc ↦ ℝ)).continuous.comp_continuousOn hd_cont)
-  have hx_blk_der : ∀ r, 0 ≤ r →
-      HasDerivWithinAt x_blk
-        (Matrix.toEuclideanLin (stackedMat A) (x_blk r) +
-          Matrix.toEuclideanLin (stackedMat B)
-            (φ_blk (Matrix.toEuclideanLin (stackedMat C) (x_blk r) + u_blk r + d_blk r)))
-        (Ici r) r := by
-    intro r hr
-    rw [hasDerivWithinAt_toLp_iff]
-    intro ⟨o, i⟩
-    have hcomp_der := hasDerivWithinAt_toLp_iff.mp (hx_traj.2 r hr) i
-    refine hcomp_der.congr_deriv ?_
-    have hC_eq : Matrix.toEuclideanLin (stackedMat C) (x_blk r) + u_blk r + d_blk r =
-        stackVec (fun _ ↦ lureMeasuredInput C u_in d x r) := by
-      rw [toEuclideanLin_stackedMat_stackVec]
-      ext ⟨o', j⟩
+  by_cases hNc : 0 < Nc
+  · have _ : Nonempty (Fin Nc) := ⟨⟨0, hNc⟩⟩
+    have _ : Nonempty (ObserverIdx Nc Na) := nonempty_observerIdx
+    have hlmi1' : (-lmiCombined1 (stackedMat (Ω := ObserverIdx Nc Na) A) (stackedMat B)
+        (stackedMat C) (Matrix.diagonal (fun p : ObserverIdx Nc Na × Fin Nc ↦ ζ p.2)) P1 P2 P3
+        (Matrix.diagonal u) (stackedCStar C) (stackedGain K) (stackedGain L)
+        N ν μd μw Tmax).PosDef := by
+      rwa [← stackedEBar_def]
+    have hlmi2' : (-lmiCombined2 (stackedMat (Ω := ObserverIdx Nc Na) A) (stackedMat B)
+        (stackedMat C) (Matrix.diagonal (fun p : ObserverIdx Nc Na × Fin Nc ↦ ζ p.2)) P1 P2 P3
+        (Matrix.diagonal u) (stackedCStar C) (stackedGain K) (stackedGain L)
+        N ν μd μw Tmax).PosDef := by
+      rwa [← stackedEBar_def]
+    obtain ⟨Cβ, muHalf, Cγ, hCβ, hmu, hCγ, hiss⟩ :=
+      sampled_error_iss_of_lmi hT hν hμd hμw hu (fun p ↦ hφ.zeta_pos p.2) hP1 hP2 hP3 hlmi1' hlmi2'
+    let NO : ℝ := Fintype.card (ObserverIdx Nc Na)
+    let Cbd : ℝ := ‖stackedMat (Ω := ObserverIdx Nc Na) B‖ *
+      ‖Matrix.diagonal (fun p : ObserverIdx Nc Na × Fin Nc ↦ ζ p.2)‖
+    let Cbw : ℝ := ‖stackedMat (Ω := ObserverIdx Nc Na) B‖ *
+      ‖Matrix.diagonal (fun p : ObserverIdx Nc Na × Fin Nc ↦ ζ p.2)‖ *
+        ‖stackedGain K‖ + ‖stackedGain L‖
+    let Cscale : ℝ := Real.sqrt (max 1 (NO * max (Cbd ^ 2) (Cbw ^ 2)))
+    have hCscale_pos : 0 < Cscale :=
+      Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one (le_max_left _ _))
+    refine ⟨fun r s ↦ Cβ * r * Real.exp (-muHalf * s), fun r ↦ (Cγ * Cscale) * r,
+      ODE.isClassKL_mul_exp hCβ hmu, ODE.isClassKInf_mul_left (mul_pos hCγ hCscale_pos), ?_⟩
+    intro Tmin t ht u_in d a η x xhat hu_cont hd_cont hx_traj hxhat_traj tilde_z δ w s hs_nn
+    obtain ⟨φi, hcomp, hbound⟩ := hφ
+    let φ_blk : EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) →
+        EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
+      fun v ↦ stackVec (fun o ↦ φ (unstackVec v o))
+    have hsec_blk :
+        ∃ φi_blk : ObserverIdx Nc Na × Fin Nc → ℝ → ℝ, (∀ v p, φ_blk v p = φi_blk p (v p)) ∧
+          ∀ p, 0 < ζ p.2 ∧ ∀ a₁ b₁ : ℝ, a₁ ≠ b₁ →
+            0 ≤ (φi_blk p a₁ - φi_blk p b₁) / (a₁ - b₁) ∧
+            (φi_blk p a₁ - φi_blk p b₁) / (a₁ - b₁) ≤ ζ p.2 :=
+      ⟨fun p ↦ φi p.2, fun v ⟨o, i⟩ ↦ hcomp (unstackVec v o) i, fun p ↦ hbound p.2⟩
+    let u_blk : ℝ → EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
+      fun r ↦ stackVec (fun _ ↦ u_in r)
+    let d_blk : ℝ → EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
+      fun r ↦ stackVec (fun _ ↦ d r)
+    let w_blk : ℝ → EuclideanSpace ℝ (Σ o : ObserverIdx Nc Na, observerSensorIdx o) :=
+      fun r ↦ stackSensorVec (fun o ↦ restrictSensors (observerSensors o) (w r))
+    let x_blk : ℝ → EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
+      fun r ↦ stackVec (fun _ ↦ x r)
+    let xhat_blk : ℝ → EuclideanSpace ℝ (ObserverIdx Nc Na × Fin Nc) :=
+      fun r ↦ stackVec (fun o ↦ xhat o r)
+    have hx_blk_cont : ContinuousOn x_blk (Ici 0) :=
+      toLp_continuousOn fun ⟨_, i⟩ ↦
+        (ContinuousLinearMap.proj (R := ℝ) (ι := Fin Nc) i).continuous.comp_continuousOn
+          ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin Nc ↦ ℝ)).continuous.comp_continuousOn
+            hx_traj.1)
+    have hxhat_blk_cont : ContinuousOn xhat_blk (Ici 0) :=
+      toLp_continuousOn fun ⟨o, i⟩ ↦
+        (ContinuousLinearMap.proj (R := ℝ) (ι := Fin Nc) i).continuous.comp_continuousOn
+          ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin Nc ↦ ℝ)).continuous.comp_continuousOn
+            (hxhat_traj o).1)
+    have hu_blk_cont : ContinuousOn u_blk (Ici 0) :=
+      toLp_continuousOn fun ⟨_, i⟩ ↦
+        (ContinuousLinearMap.proj (R := ℝ) (ι := Fin Nc) i).continuous.comp_continuousOn
+          ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin Nc ↦ ℝ)).continuous.comp_continuousOn
+            hu_cont)
+    have hd_blk_cont : ContinuousOn d_blk (Ici 0) :=
+      toLp_continuousOn fun ⟨_, i⟩ ↦
+        (ContinuousLinearMap.proj (R := ℝ) (ι := Fin Nc) i).continuous.comp_continuousOn
+          ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin Nc ↦ ℝ)).continuous.comp_continuousOn
+            hd_cont)
+    have hx_blk_der : ∀ r, 0 ≤ r →
+        HasDerivWithinAt x_blk
+          (Matrix.toEuclideanLin (stackedMat A) (x_blk r) +
+            Matrix.toEuclideanLin (stackedMat B)
+              (φ_blk (Matrix.toEuclideanLin (stackedMat C) (x_blk r) + u_blk r + d_blk r)))
+          (Ici r) r := by
+      intro r hr
+      rw [hasDerivWithinAt_toLp_iff]
+      intro ⟨o, i⟩
+      have hcomp_der := hasDerivWithinAt_toLp_iff.mp (hx_traj.2 r hr) i
+      refine hcomp_der.congr_deriv ?_
+      have hC_eq : Matrix.toEuclideanLin (stackedMat C) (x_blk r) + u_blk r + d_blk r =
+          stackVec (fun _ ↦ lureMeasuredInput C u_in d x r) := by
+        rw [toEuclideanLin_stackedMat_stackVec]
+        ext ⟨o', j⟩
+        rfl
+      rw [hC_eq]
+      have hφ_eq : φ_blk (stackVec (fun _ ↦ lureMeasuredInput C u_in d x r)) =
+          stackVec (fun _ ↦ φ (lureMeasuredInput C u_in d x r)) := by
+        ext ⟨o', j⟩
+        rfl
+      rw [hφ_eq, toEuclideanLin_stackedMat_stackVec, toEuclideanLin_stackedMat_stackVec]
       rfl
-    rw [hC_eq]
-    have hφ_eq : φ_blk (stackVec (fun _ ↦ lureMeasuredInput C u_in d x r)) =
-        stackVec (fun _ ↦ φ (lureMeasuredInput C u_in d x r)) := by
-      ext ⟨o', j⟩
+    have hxhat_blk_der : ∀ r, 0 ≤ r →
+        let innov := -(Matrix.toEuclideanLin (stackedCStar C)
+            (x_blk (sampleTime t r) - xhat_blk (sampleTime t r)) + w_blk (sampleTime t r))
+        HasDerivWithinAt xhat_blk
+          (Matrix.toEuclideanLin (stackedMat A) (xhat_blk r) +
+            Matrix.toEuclideanLin (stackedMat B)
+              (φ_blk (Matrix.toEuclideanLin (stackedMat C) (xhat_blk r) + u_blk r +
+                Matrix.toEuclideanLin (stackedGain K) innov)) +
+            Matrix.toEuclideanLin (stackedGain L) innov)
+          (Ici r) r := by
+      intro r hr innov
+      rw [hasDerivWithinAt_toLp_iff]
+      intro ⟨o, i⟩
+      have hcomp_der := hasDerivWithinAt_toLp_iff.mp ((hxhat_traj o).2 r hr) i
+      refine hcomp_der.congr_deriv ?_
+      have hinnov_eq : innov =
+          stackSensorVec (fun o' ↦
+            observerInnovation C (observerSensors o') u_in (lureOutput C u_in d a η x)
+              (xhat o') t r) := by
+        ext ⟨o', s'⟩
+        have ho'_eq := congrArg (fun v : EuclideanSpace ℝ (observerSensorIdx o') ↦ v s')
+          (observerInnovation_eq_error C (observerSensors o') u_in d a η x (xhat o') t r)
+        dsimp only [innov, w_blk, stackSensorVec, x_blk, xhat_blk]
+        simp only [PiLp.neg_apply, PiLp.add_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
+          Fintype.sum_prod_type, stackedCStar_apply]
+        rw [Finset.sum_eq_single o']
+        · simp only [↓reduceIte, stackVec_apply, PiLp.sub_apply, restrictSensors_apply]
+          simpa [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, submatrixRows_apply,
+            restrictSensors_apply, w] using ho'_eq.symm
+        · intro o₂ _ ho₂
+          refine Finset.sum_eq_zero fun j _ ↦ ?_
+          simp [ho₂.symm]
+        · intro h; exact (h (Finset.mem_univ o')).elim
+      rw [hinnov_eq, toEuclideanLin_stackedGain_stackSensorVec,
+        toEuclideanLin_stackedGain_stackSensorVec, toEuclideanLin_stackedMat_stackVec]
+      have hm_eq : Matrix.toEuclideanLin (stackedMat C) (xhat_blk r) + u_blk r +
+            stackVec (fun o' ↦ Matrix.toEuclideanLin (K o')
+              (observerInnovation C (observerSensors o') u_in (lureOutput C u_in d a η x)
+                (xhat o') t r)) =
+          stackVec (fun o' ↦
+            observerEstimatedInput C (observerSensors o') (K o') u_in (lureOutput C u_in d a η x)
+              (xhat o') t r) := by
+        ext ⟨o', j⟩
+        simp [observerEstimatedInput_def, toEuclideanLin_stackedMat_stackVec, xhat_blk, u_blk]
+      rw [hm_eq]
+      have hφ_eq : φ_blk (stackVec (fun o' ↦ observerEstimatedInput C (observerSensors o') (K o')
+            u_in (lureOutput C u_in d a η x) (xhat o') t r)) =
+          stackVec (fun o' ↦ φ (observerEstimatedInput C (observerSensors o') (K o')
+            u_in (lureOutput C u_in d a η x) (xhat o') t r)) := by
+        ext ⟨o', j⟩
+        rfl
+      rw [hφ_eq, toEuclideanLin_stackedMat_stackVec]
       rfl
-    rw [hφ_eq, toEuclideanLin_stackedMat_stackVec, toEuclideanLin_stackedMat_stackVec]
-    rfl
-  have hxhat_blk_der : ∀ r, 0 ≤ r →
-      let innov := -(Matrix.toEuclideanLin (stackedCStar C)
-          (x_blk (sampleTime t r) - xhat_blk (sampleTime t r)) + w_blk (sampleTime t r))
-      HasDerivWithinAt xhat_blk
-        (Matrix.toEuclideanLin (stackedMat A) (xhat_blk r) +
-          Matrix.toEuclideanLin (stackedMat B)
-            (φ_blk (Matrix.toEuclideanLin (stackedMat C) (xhat_blk r) + u_blk r +
-              Matrix.toEuclideanLin (stackedGain K) innov)) +
-          Matrix.toEuclideanLin (stackedGain L) innov)
-        (Ici r) r := by
-    intro r hr innov
-    rw [hasDerivWithinAt_toLp_iff]
-    intro ⟨o, i⟩
-    have hcomp_der := hasDerivWithinAt_toLp_iff.mp ((hxhat_traj o).2 r hr) i
-    refine hcomp_der.congr_deriv ?_
-    have hinnov_eq : innov =
-        stackSensorVec (fun o' ↦
-          observerInnovation C (observerSensors o') u_in (lureOutput C u_in d a η x)
-            (xhat o') t r) := by
-      ext ⟨o', s'⟩
-      have ho'_eq := congrArg (fun v : EuclideanSpace ℝ (observerSensorIdx o') ↦ v s')
-        (observerInnovation_eq_error C (observerSensors o') u_in d a η x (xhat o') t r)
-      dsimp only [innov, w_blk, stackSensorVec, x_blk, xhat_blk]
-      simp only [PiLp.neg_apply, PiLp.add_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
-        Fintype.sum_prod_type, stackedCStar_apply]
-      rw [Finset.sum_eq_single o']
-      · simp only [↓reduceIte, stackVec_apply, PiLp.sub_apply, restrictSensors_apply]
-        simpa [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, submatrixRows_apply,
-          restrictSensors_apply, w] using ho'_eq.symm
-      · intro o₂ _ ho₂
-        refine Finset.sum_eq_zero fun j _ ↦ ?_
-        simp [ho₂.symm]
-      · intro h; exact (h (Finset.mem_univ o')).elim
-    rw [hinnov_eq, toEuclideanLin_stackedGain_stackSensorVec,
-      toEuclideanLin_stackedGain_stackSensorVec, toEuclideanLin_stackedMat_stackVec]
-    have hm_eq : Matrix.toEuclideanLin (stackedMat C) (xhat_blk r) + u_blk r +
-          stackVec (fun o' ↦ Matrix.toEuclideanLin (K o')
-            (observerInnovation C (observerSensors o') u_in (lureOutput C u_in d a η x)
-              (xhat o') t r)) =
-        stackVec (fun o' ↦
-          observerEstimatedInput C (observerSensors o') (K o') u_in (lureOutput C u_in d a η x)
-            (xhat o') t r) := by
-      ext ⟨o', j⟩
-      simp [observerEstimatedInput_def, toEuclideanLin_stackedMat_stackVec, xhat_blk, u_blk]
-    rw [hm_eq]
-    have hφ_eq : φ_blk (stackVec (fun o' ↦ observerEstimatedInput C (observerSensors o') (K o')
-          u_in (lureOutput C u_in d a η x) (xhat o') t r)) =
-        stackVec (fun o' ↦ φ (observerEstimatedInput C (observerSensors o') (K o')
-          u_in (lureOutput C u_in d a η x) (xhat o') t r)) := by
-      ext ⟨o', j⟩
+    let M : ℝ := disturbanceSupNorm δ d (fun r ↦ w (sampleTime t r)) s
+    have hbdd : BddAbove (tripleVecNorm δ d (fun r ↦ w (sampleTime t r)) '' Icc 0 s) :=
+      bddAbove_tripleVecNorm_of_sampled ht w (hx_blk_cont.sub hxhat_blk_cont) hd_cont
+    have hM_nn : 0 ≤ M := disturbanceSupNorm_nonneg _ _ _ hbdd hs_nn
+    have hz_eq : (fun r ↦ x_blk r - xhat_blk r) = tilde_z := by
+      ext r ⟨o, i⟩
       rfl
-    rw [hφ_eq, toEuclideanLin_stackedMat_stackVec]
-    rfl
-  let M : ℝ := disturbanceSupNorm δ d (fun r ↦ w (sampleTime t r)) s
-  have hM_nn : 0 ≤ M := disturbanceSupNorm_nonneg _ _ _ hs_nn
-  have hbdd : BddAbove (tripleVecNorm δ d (fun r ↦ w (sampleTime t r)) '' Icc 0 s) :=
-    bddAbove_tripleVecNorm_of_sampled ht w (hx_blk_cont.sub hxhat_blk_cont) hd_cont
-  have hz_eq : (fun r ↦ x_blk r - xhat_blk r) = tilde_z := by
-    ext r ⟨o, i⟩
-    rfl
-  have hdist_le : ∀ r ∈ Ico 0 s,
-      ‖(x_blk r - xhat_blk r) - (x_blk (sampleTime t r) - xhat_blk (sampleTime t r))‖ ^ 2 +
-        Cbd ^ 2 * ‖d_blk r‖ ^ 2 + Cbw ^ 2 * ‖w_blk (sampleTime t r)‖ ^ 2 ≤ (Cscale * M) ^ 2 := by
-    intro r hr
-    have hr_icc : r ∈ Icc 0 s := Ico_subset_Icc_self hr
-    have hsup_sq := norm_sq_le_disturbanceSupNorm_sq hbdd hr_icc
-    have hd_norm : ‖d_blk r‖ ^ 2 = NO * ‖d r‖ ^ 2 := by
-      rw [show d_blk r = stackVec (fun _ ↦ d r) from rfl, norm_stackVec_const, mul_pow,
-        Real.sq_sqrt (Nat.cast_nonneg _)]
-    have hw_norm : ‖w_blk (sampleTime t r)‖ ^ 2 ≤ NO * ‖w (sampleTime t r)‖ ^ 2 := by
-      have hle := norm_stackSensorVec_le (Na := Na)
-        (fun o ↦ restrictSensors (observerSensors o) (w (sampleTime t r)))
-        (norm_nonneg _) (fun o ↦ norm_restrictSensors_le (observerSensors o) _)
-      have hsq : ‖w_blk (sampleTime t r)‖ ^ 2 ≤
-          (Real.sqrt NO * ‖w (sampleTime t r)‖) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) hle 2
-      rwa [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)] at hsq
-    have hδ_eq : (x_blk r - xhat_blk r) - (x_blk (sampleTime t r) - xhat_blk (sampleTime t r)) =
-        δ r := by
-      rw [congrFun hz_eq r, congrFun hz_eq (sampleTime t r)]
-    have hCscale_sq : Cscale ^ 2 = max 1 (NO * max (Cbd ^ 2) (Cbw ^ 2)) :=
-      Real.sq_sqrt (le_trans zero_le_one (le_max_left _ _))
-    have hNO : (0 : ℝ) ≤ NO := Nat.cast_nonneg _
-    have h1 : (1 : ℝ) ≤ Cscale ^ 2 := by rw [hCscale_sq]; exact le_max_left _ _
-    have h2 : Cbd ^ 2 * NO ≤ Cscale ^ 2 := by
-      rw [hCscale_sq, mul_comm]
-      exact (mul_le_mul_of_nonneg_left (le_max_left (Cbd ^ 2) (Cbw ^ 2)) hNO).trans
-        (le_max_right _ _)
-    have h3 : Cbw ^ 2 * NO ≤ Cscale ^ 2 := by
-      rw [hCscale_sq, mul_comm]
-      exact (mul_le_mul_of_nonneg_left (le_max_right (Cbd ^ 2) (Cbw ^ 2)) hNO).trans
-        (le_max_right _ _)
-    rw [hδ_eq, hd_norm, mul_pow Cscale M 2]
-    have ht1 : ‖δ r‖ ^ 2 ≤ Cscale ^ 2 * ‖δ r‖ ^ 2 := le_mul_of_one_le_left (sq_nonneg _) h1
-    have ht2 : (Cbd ^ 2 * NO) * ‖d r‖ ^ 2 ≤ Cscale ^ 2 * ‖d r‖ ^ 2 :=
-      mul_le_mul_of_nonneg_right h2 (sq_nonneg _)
-    have ht3 : Cbw ^ 2 * ‖w_blk (sampleTime t r)‖ ^ 2 ≤ Cscale ^ 2 * ‖w (sampleTime t r)‖ ^ 2 :=
-      calc Cbw ^ 2 * ‖w_blk (sampleTime t r)‖ ^ 2
-          ≤ Cbw ^ 2 * (NO * ‖w (sampleTime t r)‖ ^ 2) :=
-            mul_le_mul_of_nonneg_left hw_norm (sq_nonneg Cbw)
-        _ = (Cbw ^ 2 * NO) * ‖w (sampleTime t r)‖ ^ 2 := (mul_assoc _ _ _).symm
-        _ ≤ Cscale ^ 2 * ‖w (sampleTime t r)‖ ^ 2 := mul_le_mul_of_nonneg_right h3 (sq_nonneg _)
-    have hsum_le :
-        ‖δ r‖ ^ 2 + Cbd ^ 2 * (NO * ‖d r‖ ^ 2) + Cbw ^ 2 * ‖w_blk (sampleTime t r)‖ ^ 2 ≤
-          Cscale ^ 2 * (‖δ r‖ ^ 2 + ‖d r‖ ^ 2 + ‖w (sampleTime t r)‖ ^ 2) := by
-      rw [← mul_assoc (Cbd ^ 2) NO, mul_add, mul_add]
-      exact add_le_add (add_le_add ht1 ht2) ht3
-    exact hsum_le.trans (mul_le_mul_of_nonneg_left hsup_sq (sq_nonneg _))
-  have hfin := hiss hsec_blk ht hu_blk_cont hd_blk_cont hx_blk_cont hxhat_blk_cont hx_blk_der
-    hxhat_blk_der hs_nn (mul_nonneg hCscale_pos.le hM_nn) hdist_le
-  have hres : ‖tilde_z s‖ ≤ max (Cβ * ‖tilde_z 0‖ * Real.exp (-muHalf * s))
-      (Cγ * Cscale * M) := by
-    rw [hz_eq] at hfin
-    simpa only [mul_assoc] using hfin
-  dsimp only [δ, tilde_z, M] at hres ⊢
-  exact hres
+    have hdist_le : ∀ r ∈ Ico 0 s,
+        ‖(x_blk r - xhat_blk r) - (x_blk (sampleTime t r) - xhat_blk (sampleTime t r))‖ ^ 2 +
+          Cbd ^ 2 * ‖d_blk r‖ ^ 2 + Cbw ^ 2 * ‖w_blk (sampleTime t r)‖ ^ 2 ≤
+          (Cscale * M) ^ 2 := by
+      intro r hr
+      have hr_icc : r ∈ Icc 0 s := Ico_subset_Icc_self hr
+      have hsup_sq := norm_sq_le_disturbanceSupNorm_sq hbdd hr_icc
+      have hd_norm : ‖d_blk r‖ ^ 2 = NO * ‖d r‖ ^ 2 := by
+        rw [show d_blk r = stackVec (fun _ ↦ d r) from rfl, norm_stackVec_const, mul_pow,
+          Real.sq_sqrt (Nat.cast_nonneg _)]
+      have hw_norm : ‖w_blk (sampleTime t r)‖ ^ 2 ≤ NO * ‖w (sampleTime t r)‖ ^ 2 := by
+        have hle := norm_stackSensorVec_le (Na := Na)
+          (fun o ↦ restrictSensors (observerSensors o) (w (sampleTime t r)))
+          (norm_nonneg _) (fun o ↦ norm_restrictSensors_le (observerSensors o) _)
+        have hsq : ‖w_blk (sampleTime t r)‖ ^ 2 ≤
+            (Real.sqrt NO * ‖w (sampleTime t r)‖) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) hle 2
+        rwa [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)] at hsq
+      have hδ_eq : (x_blk r - xhat_blk r) - (x_blk (sampleTime t r) - xhat_blk (sampleTime t r)) =
+          δ r := by
+        rw [congrFun hz_eq r, congrFun hz_eq (sampleTime t r)]
+      have hCscale_sq : Cscale ^ 2 = max 1 (NO * max (Cbd ^ 2) (Cbw ^ 2)) :=
+        Real.sq_sqrt (le_trans zero_le_one (le_max_left _ _))
+      have hNO : (0 : ℝ) ≤ NO := Nat.cast_nonneg _
+      have h1 : (1 : ℝ) ≤ Cscale ^ 2 := by rw [hCscale_sq]; exact le_max_left _ _
+      have h2 : Cbd ^ 2 * NO ≤ Cscale ^ 2 := by
+        rw [hCscale_sq, mul_comm]
+        exact (mul_le_mul_of_nonneg_left (le_max_left (Cbd ^ 2) (Cbw ^ 2)) hNO).trans
+          (le_max_right _ _)
+      have h3 : Cbw ^ 2 * NO ≤ Cscale ^ 2 := by
+        rw [hCscale_sq, mul_comm]
+        exact (mul_le_mul_of_nonneg_left (le_max_right (Cbd ^ 2) (Cbw ^ 2)) hNO).trans
+          (le_max_right _ _)
+      rw [hδ_eq, hd_norm, mul_pow Cscale M 2]
+      have ht1 : ‖δ r‖ ^ 2 ≤ Cscale ^ 2 * ‖δ r‖ ^ 2 := le_mul_of_one_le_left (sq_nonneg _) h1
+      have ht2 : (Cbd ^ 2 * NO) * ‖d r‖ ^ 2 ≤ Cscale ^ 2 * ‖d r‖ ^ 2 :=
+        mul_le_mul_of_nonneg_right h2 (sq_nonneg _)
+      have ht3 :
+          Cbw ^ 2 * ‖w_blk (sampleTime t r)‖ ^ 2 ≤ Cscale ^ 2 * ‖w (sampleTime t r)‖ ^ 2 :=
+        calc Cbw ^ 2 * ‖w_blk (sampleTime t r)‖ ^ 2
+            ≤ Cbw ^ 2 * (NO * ‖w (sampleTime t r)‖ ^ 2) :=
+              mul_le_mul_of_nonneg_left hw_norm (sq_nonneg Cbw)
+          _ = (Cbw ^ 2 * NO) * ‖w (sampleTime t r)‖ ^ 2 := (mul_assoc _ _ _).symm
+          _ ≤ Cscale ^ 2 * ‖w (sampleTime t r)‖ ^ 2 := mul_le_mul_of_nonneg_right h3 (sq_nonneg _)
+      have hsum_le :
+          ‖δ r‖ ^ 2 + Cbd ^ 2 * (NO * ‖d r‖ ^ 2) + Cbw ^ 2 * ‖w_blk (sampleTime t r)‖ ^ 2 ≤
+            Cscale ^ 2 * (‖δ r‖ ^ 2 + ‖d r‖ ^ 2 + ‖w (sampleTime t r)‖ ^ 2) := by
+        rw [← mul_assoc (Cbd ^ 2) NO, mul_add, mul_add]
+        exact add_le_add (add_le_add ht1 ht2) ht3
+      exact hsum_le.trans (mul_le_mul_of_nonneg_left hsup_sq (sq_nonneg _))
+    have hfin := hiss hsec_blk ht hu_blk_cont hd_blk_cont hx_blk_cont hxhat_blk_cont hx_blk_der
+      hxhat_blk_der hs_nn (mul_nonneg hCscale_pos.le hM_nn) hdist_le
+    have hres : ‖tilde_z s‖ ≤ max (Cβ * ‖tilde_z 0‖ * Real.exp (-muHalf * s))
+        (Cγ * Cscale * M) := by
+      rw [hz_eq] at hfin
+      simpa only [mul_assoc] using hfin
+    dsimp only [δ, tilde_z, M] at hres ⊢
+    exact hres
+  · refine ⟨fun r s ↦ 1 * r * Real.exp (-1 * s), id,
+      ODE.isClassKL_mul_exp one_pos one_pos, ODE.isClassKInf_id, ?_⟩
+    · intro Tmin t ht u_in d a η x xhat hu_cont hd_cont hx_traj hxhat_traj tilde_z δ w s hs_nn
+      have hNc0 : Nc = 0 := Nat.eq_zero_of_not_pos hNc
+      subst hNc0
+      have htz : tilde_z s = 0 := by ext ⟨o, i⟩; exact i.elim0
+      have hbdd : BddAbove (tripleVecNorm δ d (fun r ↦ w (sampleTime t r)) '' Icc 0 s) := by
+        refine ⟨0, ?_⟩
+        rintro _ ⟨r, _, rfl⟩
+        have hδ0 : δ r = 0 := by ext ⟨o, i⟩; exact i.elim0
+        have hd0 : d r = 0 := by ext i; exact i.elim0
+        have hw0 : w (sampleTime t r) = 0 := by ext i; exact i.elim0
+        simp [tripleVecNorm_def, hδ0, hd0, hw0]
+      rw [htz, norm_zero]
+      exact le_max_of_le_right (disturbanceSupNorm_nonneg _ _ _ hbdd hs_nn)
 
 end Theorem1
 
@@ -1108,7 +1131,7 @@ private lemma single_observer_iss_uniform {Nc Na : ℕ} (h2Na : 2 * Na < Nc)
       rw [h_eq]
       exact hxhat_traj.2 r hr
     let M : ℝ := disturbanceSupNorm δ d (fun r ↦ η (sampleTime t r)) s
-    have hM_nn : 0 ≤ M := disturbanceSupNorm_nonneg _ _ _ hs_nn
+    have hM_nn : 0 ≤ M := disturbanceSupNorm_nonneg _ _ _ hbdd hs_nn
     have hdist_le : ∀ r ∈ Ico 0 s,
         ‖(x r - xhat_o r) - (x (sampleTime t r) - xhat_o (sampleTime t r))‖ ^ 2 +
           Cbd ^ 2 * ‖d r‖ ^ 2 + Cbw ^ 2 * ‖w_o (sampleTime t r)‖ ^ 2 ≤ (Cscale * M) ^ 2 := by
@@ -1201,14 +1224,14 @@ private lemma single_observer_iss_uniform {Nc Na : ℕ} (h2Na : 2 * Na < Nc)
   have hexp : Real.exp (-mu_o o * s) ≤ Real.exp (-mu_min * s) :=
     Real.exp_le_exp.mpr (by nlinarith)
   have hM_nn : 0 ≤ disturbanceSupNorm δ d (fun r ↦ η (sampleTime t r)) s :=
-    disturbanceSupNorm_nonneg _ _ _ hs_nn
+    disturbanceSupNorm_nonneg _ _ _ hbdd hs_nn
   refine hspec.trans (max_le_max ?_ (mul_le_mul_of_nonneg_right h3 hM_nn))
   calc Cβ_o o * ‖x 0 - xhat_o 0‖ * Real.exp (-mu_o o * s)
       ≤ Cβ_max * ‖x 0 - xhat_o 0‖ * Real.exp (-mu_o o * s) := by gcongr
     _ ≤ Cβ_max * ‖x 0 - xhat_o 0‖ * Real.exp (-mu_min * s) := by
         exact mul_le_mul_of_nonneg_left hexp (mul_nonneg hCβ_max.le (norm_nonneg _))
 
-/-- **Theorem 2** (general initial observer states, `\label{prop:multi-observer}`):
+/-- **Theorem 2** (general initial observer states, `main-v1.tex:416-422`):
 under the hypotheses of Theorem 1 and Assumption 2 (`IsAttackBounded Nc Na a`), the selected
 state estimate `selectedEstimate h2Na xhat s` satisfies an attack-independent ISS bound with
 uniform class-`\mathcal{KL}` and class-`\mathcal{K}_\infty` gains `(βx, γx)` depending only on
@@ -1307,7 +1330,7 @@ theorem thm_multi_observer_general {Nc Na : ℕ} (h2Na : 2 * Na < Nc)
   rw [mul_max_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 5)]
   congr 1 <;> ring
 
-/-- **Theorem 2** (exact `\eqref{eq:prop-upper-bound}` form under equal observer initial states
+/-- **Theorem 2** (exact Eq. `(13)` form at `main-v1.tex:418` under equal observer initial states
 `\hat{x}^o(0) = \hat{x}_0`): the selected estimate satisfies
 `‖x(s) - \hat{x}(s)‖ ≤ max (β_x ‖x(0) - \hat{x}(0)‖ s) (γ_x ‖(δ, d, η ∘ sampleTime t)‖_{[0, s]})`
 with `β_x ∈ \mathcal{KL}` and `γ_x ∈ \mathcal{K}_\infty` independent of `a`. -/

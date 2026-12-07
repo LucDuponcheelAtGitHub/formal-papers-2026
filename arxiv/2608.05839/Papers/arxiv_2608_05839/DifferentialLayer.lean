@@ -427,7 +427,7 @@ theorem kernelMoment_laplacianKernel : kernelMoment 3 laplacianKernel = 0 := by
     rw [kernelMoment_apply_one, centeredBoxFinset_def, centeredIndexFinset_three,
       Finset.sum_product]; simp
 
-/-- One step of the residual CNN iteration \eqref{aa_eq:residual_cnn}. -/
+/-- One step of the residual CNN iteration Eq. (18) (`aa_eq:residual_cnn`). -/
 def resCnnStep (m n : ℕ) (κ u : (ℤ × ℤ) → ℝ) (i : ℤ × ℤ) : ℝ :=
   u i + NeuralNetwork.relu (discConvZero m n κ u i)
 theorem resCnnStep_def (m n : ℕ) (κ u : (ℤ × ℤ) → ℝ) :
@@ -462,7 +462,7 @@ theorem diffAlphaLayer_eq_div_pow (α n m : ℕ) (κ u : (ℤ × ℤ) → ℝ) (
     discConvZero m n κ u i / ((1 / (n : ℝ)) ^ α) = diffAlphaLayer α n m κ u i := by
   rw [diffAlphaLayer_apply, one_div, inv_pow, div_inv_eq_mul, mul_comm]
 
-/-- One step of the explicit finite-difference ReLU scheme \eqref{aa_eq:findiffscheme}. -/
+/-- One step of the explicit finite-difference ReLU scheme Eq. (19) (`aa_eq:findiffscheme`). -/
 def finDiffReluStep (α m n : ℕ) (c dt : ℝ) (κ u : (ℤ × ℤ) → ℝ) (i : ℤ × ℤ) : ℝ :=
   u i + (c * dt) * NeuralNetwork.relu (diffAlphaLayer α n m κ u i)
 theorem finDiffReluStep_def (α m n : ℕ) (c dt : ℝ) (κ u : (ℤ × ℤ) → ℝ) :

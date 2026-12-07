@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 This module proves the exact `moc` formulas, `moc`-stability, and constructive glove-number upper
 bounds for balanced complete bipartite graphs `K_{n,n}` and complete graphs `K_n` (together with
 `gl(K_4) = 3`) from Byrne, Sherwood, and Wilmarth (*Clean handshake sequences*,
-`arXiv:2610.17602v1`), under standard Lean axioms.
+`arXiv:2610.17602v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ bounds for balanced complete bipartite graphs `K_{n,n}` and complete graphs `K_n
 
 ## Source correspondence and formalization notes
 
-- `revised.tex` (`arXiv:2610.17602v1`, lines 252–264, 405–474): `\label{o2 of knn}`,
+- `revised.tex` (`arXiv:2610.17602v2`, lines 252–264, 405–474): `\label{o2 of knn}`,
   `\label{Knn is o2 stable}`, `\label{o2 of Kn}`, `\label{Kn is o2 stable}`, and upper bounds.
 - For the `n = 1` boundary case `moc(K_1) = 0`, see `GloveOptimal.lean` and
   `Papers/arxiv-2610.17602/README.md`.

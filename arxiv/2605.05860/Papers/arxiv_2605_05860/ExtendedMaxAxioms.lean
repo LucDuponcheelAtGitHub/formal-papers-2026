@@ -43,9 +43,9 @@ $\hat{F}$ from Section 4 and its dimension-independent Section 7 rescaling in Ho
 
 ## Source correspondence
 
-- Section 4 (`\label{sec:effMeasure}`, `\label{Theorem1}`): `hasIndication_extMaxRgmScore`,
+- Section 4 (Extended Max Russell Graph Measure, Theorem 4.2): `hasIndication_extMaxRgmScore`,
   `isStronglyMonotoneEff_extMaxRgmScore`, `isWeaklyMonotoneEff_extMaxRgmScore`.
-- Section 7 (`\label{sec:conclusion}`): `rescaledRgmObjective`, `rescaledExtMaxRgmScore`,
+- Section 7 (Conclusions): `rescaledRgmObjective`, `rescaledExtMaxRgmScore`,
   `rescaledExtMaxRgmScore_pos`, `rescaledExtMaxRgmScore_le_one`,
   `hasIndication_rescaledExtMaxRgmScore`, `isStronglyMonotoneEff_rescaledExtMaxRgmScore`.
 -/

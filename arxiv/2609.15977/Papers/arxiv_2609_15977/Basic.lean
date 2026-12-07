@@ -25,7 +25,7 @@ import TauCeti.Analysis.Complex.RadialUniqueness
 This module formalizes Section 1.1 (*The Variational Problem*) and the foundational Hardy-space
 and Jensen-formula preliminaries of Section 1.2 (*Hardy-Space Preliminaries*) of Jun Su, Yang Xu,
 and Guangyue Han, *"A Hardy-Space Proof of the Filter-Only Gaussian Feedback-Capacity Formula"*
-(`arXiv:2609.15977v1`).
+(`arXiv:2609.15977v2`).
 
 ## Main definitions and results
 

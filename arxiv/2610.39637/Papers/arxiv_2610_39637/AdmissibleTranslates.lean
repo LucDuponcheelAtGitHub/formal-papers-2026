@@ -13,7 +13,7 @@ module
 public import PaperLib.Combinatorics.Additive.AbelianFolnerDensity
 public import PaperLib.Combinatorics.Additive.RestrictedSumsetTranslate
 public import Mathlib.Order.Minimal
-public import Papers.arxiv_2610_39637.Defs
+import Papers.arxiv_2610_39637.Defs
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Ring.Parity
@@ -80,28 +80,28 @@ standard Lean axioms.
 ## Source correspondence
 
 * `sections/groups.tex`:
-  * Theorem `\label{G:thm:CM}` (lines 56–61): `thm_CM`.
-  * Theorem `\label{G:thm:Ack}` (lines 67–73): `thm_Ack`.
+  * Theorem 3.1 (lines 56–61): `thm_CM`.
+  * Theorem 3.2 (lines 67–73): `thm_Ack`.
   * Definitions of $T(A)$ and sufficient shift sets (lines 82–87): `admissibleTranslates`,
     `SufficesTranslates`.
-  * Lemma `\label{G:lem:density}` (lines 90–114): `lem_density_coset`, `lem_density_ubd_coset`,
+  * Lemma 3.3 (lines 90–114): `lem_density_coset`, `lem_density_ubd_coset`,
     `lem_density_union_le`.
-  * Lemma `\label{G:lem:pigeon}` (lines 116–128): `lem_pigeon`, `lem_pigeon_mem`,
+  * Lemma 3.4 (lines 116–128): `lem_pigeon`, `lem_pigeon_mem`,
     `lem_pigeon_coset`.
-  * Lemma `\label{G:lem:move}` (lines 130–140): `lem_move_restrictedAdd`,
+  * Lemma 3.5 (lines 130–140): `lem_move_restrictedAdd`,
     `lem_move_admissibleTranslates`.
-  * Theorem `\label{G:thm:translates}` (lines 144–188):
-    * Part (a) `\label{G:it:union}`: `thm_translates_union`.
-    * Part (b) `\label{G:it:sandwich}`: `posDensityCosets_subset_admissibleTranslates`,
+  * Theorem 3.6 (lines 144–188):
+    * Part (a): `thm_translates_union`.
+    * Part (b): `posDensityCosets_subset_admissibleTranslates`,
       `admissibleTranslates_subset_add_twoSubgroup`, `posDensityCosets_nonempty`,
       `exists_coset_subset_admissibleTranslates`, `thm_translates_sandwich`.
-    * Part (c) `\label{G:it:realise}`: `thm_translates_realise`, `thm_translates_family`.
-    * Part (d) `\label{G:it:suffice}`: `thm_translates_suffice_iff`,
+    * Part (c): `thm_translates_realise`, `thm_translates_family`.
+    * Part (d): `thm_translates_suffice_iff`,
       `thm_translates_minimal_suffice_iff`, `IsTwoTransversal.ncard_eq`,
       `thm_translates_suffice`, and combined `thm_translates`.
   * Single-coset reduction remark (lines 198–202):
     `mem_admissibleTranslates_iff_exists_subset_coset`.
-  * Remark `\label{G:rem:examples}`(1) (lines 253–259): `isTwoTransversal_zero_one_int`,
+  * Remark 3.8(1) (lines 253–259): `isTwoTransversal_zero_one_int`,
     `sufficesTranslates_zero_one_int`, `zero_mem_admissibleTranslates_of_pos_twoSubgroup`.
 
 ## Formalization Notes
@@ -109,7 +109,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Pointwise Topology
@@ -163,6 +163,7 @@ variable {G : Type*} [AddCommGroup G]
 
 /-- The set $T(A) = \{t \in G : (B \oplus B) + t \subseteq A \text{ for some infinite } B\}$ of
 admissible translates for a subset $A \subseteq G$. -/
+@[expose]
 def admissibleTranslates (A : Set G) : Set G :=
   {t : G | ∃ B : Set G, B.Infinite ∧ (· + t) '' Set.restrictedAdd B B ⊆ A}
 
@@ -179,6 +180,7 @@ lemma mem_admissibleTranslates_iff {A : Set G} {t : G} :
 
 /-- The set $R(A) = \{r \in G : d^*(A \cap (r + 2G)) > 0\}$ of elements whose $2G$-coset meets $A$
 in a set of positive upper Banach density. -/
+@[expose]
 def posDensityCosets (A : Set G) : Set G :=
   {r : G |
     0 < AddCommGroup.upperBanachDensity
@@ -200,6 +202,7 @@ lemma mem_posDensityCosets_iff {A : Set G} {r : G} :
 
 /-- A set $T \subseteq G$ of translates *suffices* if $T(A) \cap T \neq \emptyset$ for every
 subset $A \subseteq G$ with positive upper Banach density. -/
+@[expose]
 def SufficesTranslates (T : Set G) : Prop :=
   ∀ A : Set G, 0 < AddCommGroup.upperBanachDensity A → (admissibleTranslates A ∩ T).Nonempty
 
@@ -217,6 +220,7 @@ lemma sufficesTranslates_iff {T : Set G} :
   Iff.rfl
 
 /-- A subset $T \subseteq G$ meets every coset $r + 2G$ of the doubling subgroup $2G$. -/
+@[expose]
 def MeetsAllTwoCosets (T : Set G) : Prop :=
   ∀ r : G, (T ∩ (r + ·) '' (AddCommGroup.twoSubgroup G : Set G)).Nonempty
 
@@ -233,6 +237,7 @@ lemma meetsAllTwoCosets_iff {T : Set G} :
 
 /-- A subset $T \subseteq G$ is a transversal of $2G$ in $G$ if it intersects every coset $r + 2G$
 in a unique element. -/
+@[expose]
 def IsTwoTransversal (T : Set G) : Prop :=
   ∀ r : G, ∃! t : G, t ∈ T ∧ t ∈ (r + ·) '' (AddCommGroup.twoSubgroup G : Set G)
 
@@ -249,6 +254,7 @@ lemma isTwoTransversal_iff {T : Set G} :
 
 /-- A subset $U \subseteq G$ is a union of cosets of $2G$ if $U = \bigcup_{r \in I} (r + 2G)$ for
 some indexing set $I \subseteq G$. -/
+@[expose]
 def IsUnionOfTwoCosets (U : Set G) : Prop :=
   ∃ I : Set G, U = ⋃ r ∈ I, (r + ·) '' (AddCommGroup.twoSubgroup G : Set G)
 

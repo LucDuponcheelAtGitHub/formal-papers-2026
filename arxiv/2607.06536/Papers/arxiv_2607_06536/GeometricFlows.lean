@@ -17,7 +17,6 @@ public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Papers.arxiv_2607_06536.ClosedCurves
 public import Papers.arxiv_2607_06536.Reconstruction
-public import Papers.arxiv_2607_06536.VariationalPhase
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.Geometry.Manifold.Riemannian.Pullback.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
@@ -25,6 +24,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.WithMetric.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 
 import PaperLib.Geometry.Riemannian.SphereLaplacian
+import Papers.arxiv_2607_06536.VariationalPhase
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
@@ -60,14 +60,19 @@ Section 6 of Beyn, Kavousanakis, and Kevrekidis (`arXiv:2607.06536v1`) under sta
   `immersionGramianDet_pos`, `chartVolumeDensity_mul_laplaceBeltrami_inducedImmersionMetric`,
   `intendedDomain_joint_nonvacuity`.
 
-## Source correspondence & errata
+## Source correspondence
 
-Section 6: curve shortening (`\eqref{cs}`, `\eqref{csal}`, lines 1648–1668); vortex filament
-(`\eqref{eq:vf}`, lines 1670–1677); mean curvature flow (`\eqref{eq:mcf}`, lines 1679–1695).
-Erratum (lines 1670–1674): for $F(u) = |u_x|^{-3}(u_x \times u_{xx})$, $(u \circ \gamma)_x \times
-(u \circ \gamma)_{xx}$ scales by $(\gamma_x)^3$ while $|(u \circ \gamma)_x|^3$ scales by
-$|\gamma_x|^3$, so $F$ transforms by $\mathrm{sgn}(\gamma_x)$: equivariant on $\mathrm{Diff}^+(M)$
-and anti-equivariant under orientation reversal (`not_isDiffeoEquivariantOn_vortexFilamentCircle`).
+Section 6: curve shortening (Eqs. (6.1)–(6.2), `diffeoequivariance_new.tex:1648-1668`); vortex
+filament (`diffeoequivariance_new.tex:1670-1677`); mean curvature flow (Eq. (6.3),
+`diffeoequivariance_new.tex:1679-1695`).
+
+## Formalization Notes
+
+Section 6 (`diffeoequivariance_new.tex:1670-1674`): for $F(u) = |u_x|^{-3}(u_x \times u_{xx})$,
+$(u \circ \gamma)_x \times (u \circ \gamma)_{xx}$ scales by $(\gamma_x)^3$ while
+$|(u \circ \gamma)_x|^3$ scales by $|\gamma_x|^3$, so $F$ transforms by $\mathrm{sgn}(\gamma_x)$:
+equivariant on $\mathrm{Diff}^+(S^1)$ and sign-reversing under orientation reversal
+(`not_isDiffeoEquivariantOn_vortexFilamentCircle`).
 -/
 
 public section
@@ -217,7 +222,7 @@ private theorem exists_realLift_comp_diffeomorph {d : ℕ} {n : ℕ∞ω} (hn : 
 def regularCurvesReal (d : ℕ) : Set (ℝ → Euc d) := {u | ContDiff ℝ 2 u ∧ ∀ x, deriv u x ≠ 0}
 theorem regularCurvesReal_def (d : ℕ) :
     regularCurvesReal d = {u | ContDiff ℝ 2 u ∧ ∀ x, deriv u x ≠ 0} := by rfl
-@[simp, grind =] theorem mem_regularCurvesReal_iff {d : ℕ} {u : ℝ → Euc d} :
+@[grind =] theorem mem_regularCurvesReal_iff {d : ℕ} {u : ℝ → Euc d} :
     u ∈ regularCurvesReal d ↔ ContDiff ℝ 2 u ∧ ∀ x, deriv u x ≠ 0 := by rfl
 /-- The $\mathrm{Diff}^n(\mathbb{R})$ action ($n \ge 2$) preserves `regularCurvesReal d`. -/
 theorem diffeoAction_mem_regularCurvesReal {d : ℕ} {n : ℕ∞ω} (hn : 2 ≤ n)
@@ -235,7 +240,7 @@ def regularCurvesCircle (d : ℕ) : Set (S¹ → Euc d) :=
   {u | ContMDiff 𝓘(ℝ) (𝐈 d) 2 u ∧ ∀ x, circleDeriv u x ≠ 0}
 theorem regularCurvesCircle_def (d : ℕ) : regularCurvesCircle d =
     {u | ContMDiff 𝓘(ℝ) (𝐈 d) 2 u ∧ ∀ x, circleDeriv u x ≠ 0} := by rfl
-@[simp, grind =] theorem mem_regularCurvesCircle_iff {d : ℕ} {u : S¹ → Euc d} :
+@[grind =] theorem mem_regularCurvesCircle_iff {d : ℕ} {u : S¹ → Euc d} :
     u ∈ regularCurvesCircle d ↔ ContMDiff 𝓘(ℝ) (𝐈 d) 2 u ∧ ∀ x, circleDeriv u x ≠ 0 := by rfl
 private theorem comp_coe_mem_regularCurvesReal {d : ℕ} {u : S¹ → Euc d}
     (hu : u ∈ regularCurvesCircle d) : u ∘ ((↑) : ℝ → S¹) ∈ regularCurvesReal d := by
@@ -359,6 +364,18 @@ theorem hasDerivAt_arclengthParam {d : ℕ} {u : ℝ → Euc d} (hu : ContDiff �
   have hcont := ((contDiff_succ_iff_deriv (n := (0 : ℕ∞ω)).mp hu).2.2.continuous).norm
   exact intervalIntegral.integral_hasDerivAt_right (hcont.intervalIntegrable 0 x)
     (hcont.stronglyMeasurableAtFilter volume (𝓝 x)) hcont.continuousAt
+/-- Nonzero evaluation witness for `arclengthParam`: the unit Hopf circle orbit has
+`arclengthParam hopfUnitCircleOrbit 1 = 1`. -/
+theorem arclengthParam_hopfUnitCircleOrbit_one : arclengthParam hopfUnitCircleOrbit 1 = 1 := by
+  rw [arclengthParam_apply]
+  have hnorm : ∀ ξ : ℝ, ‖deriv hopfUnitCircleOrbit ξ‖ = 1 := fun ξ ↦ by
+    rw [(hopfUnitCircleOrbit_properties.2.2 ξ).deriv]
+    have hsq : ‖hopfNormalForm 1 (hopfUnitCircleOrbit ξ)‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      simp [Fin.sum_univ_two, hopfNormalForm_apply_zero, hopfNormalForm_apply_one,
+        hopfUnitCircleOrbit_apply_zero, hopfUnitCircleOrbit_apply_one]
+    nlinarith [norm_nonneg (hopfNormalForm 1 (hopfUnitCircleOrbit ξ))]
+  simp [hnorm]
 private theorem contDiff_two_arclengthParam {d : ℕ} {u : ℝ → Euc d}
     (hu : u ∈ regularCurvesReal d) :
     ContDiff ℝ 2 (arclengthParam u) ∧ ∀ x, 0 < deriv (arclengthParam u) x := by
@@ -490,7 +507,7 @@ def IsOrientationPreservingCircleDiffeo {n : ℕ∞ω} (g : S¹ ≃ₘ^n⟮𝓘(
   ∀ x : S¹, 0 < cJac g x
 theorem isOrientationPreservingCircleDiffeo_def {n : ℕ∞ω} (g : S¹ ≃ₘ^n⟮𝓘(ℝ), 𝓘(ℝ)⟯ S¹) :
     IsOrientationPreservingCircleDiffeo g = ∀ x : S¹, 0 < cJac g x := by rfl
-@[simp, grind =] theorem isOrientationPreservingCircleDiffeo_iff {n : ℕ∞ω}
+@[grind =] theorem isOrientationPreservingCircleDiffeo_iff {n : ℕ∞ω}
     {g : S¹ ≃ₘ^n⟮𝓘(ℝ), 𝓘(ℝ)⟯ S¹} :
     IsOrientationPreservingCircleDiffeo g ↔ ∀ x : S¹, 0 < cJac g x := by rfl
 /-- The identity diffeomorphism on $S^1$ is orientation-preserving. -/
@@ -707,7 +724,7 @@ def smoothImmersions (d : ℕ) : Set (M → Euc d) :=
   {u | ContMDiff I (𝐈 d) ∞ u ∧ ∀ x, Function.Injective (mfderiv I (𝐈 d) u x)}
 theorem smoothImmersions_def (d : ℕ) : smoothImmersions I M d =
     {u | ContMDiff I (𝐈 d) ∞ u ∧ ∀ x, Function.Injective (mfderiv I (𝐈 d) u x)} := by rfl
-@[simp, grind =] theorem mem_smoothImmersions_iff {d : ℕ} {u : M → Euc d} :
+@[grind =] theorem mem_smoothImmersions_iff {d : ℕ} {u : M → Euc d} :
     u ∈ smoothImmersions I M d ↔
       ContMDiff I (𝐈 d) ∞ u ∧ ∀ x, Function.Injective (mfderiv I (𝐈 d) u x) := by rfl
 /-- The $\mathrm{Diff}^\infty(M)$ action preserves `smoothImmersions I M d`. -/
@@ -1049,8 +1066,11 @@ theorem intendedDomain_joint_nonvacuity :
   have hFreezing : IsFreezingSolution 𝓘(ℝ) F (fun _ ↦ unitHopfS1Map) rotCircleDiffeo (fun _ ↦ μ₀)
       unitHopfS1Map Set.univ := by
     rw [isFreezingSolution_iff]
-    exact ⟨rfl, hg0, fun t _ x ↦ ⟨((isReducedFreezingSolution_iff 𝓘(ℝ)).mp hchar.2).2 t trivial x,
-      hg_ode t x⟩⟩
+    exact ⟨rfl, hg0, fun t _ x ↦
+      ⟨((isReducedFreezingSolution_iff 𝓘(ℝ)).mp hchar.2).2 t trivial x |>.1,
+       hg_ode t x,
+       (unitHopfS1Map_contMDiff.mdifferentiable (by simp) x),
+       ((rotCircleDiffeo t).mdifferentiable (by simp) x)⟩⟩
   have hEvol : IsEvolutionSolution F (fun t ↦ diffeoAction (rotCircleDiffeo t) unitHopfS1Map)
       unitHopfS1Map Set.univ :=
     isEvolutionSolution_of_isFreezingSolution (by simp : (∞ : ℕ∞ω) ≠ 0) hF_eqv isOpen_univ

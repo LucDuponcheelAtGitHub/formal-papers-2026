@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,27 +31,27 @@ import TauCeti.NumberTheory.LSeries.RiemannZeta
 /-!
 # Zero-Free Band, Zero-Count Bound, and Differentiated Zeta-Ratios Mean (§2)
 
-Formalization of Section 2 (`\label{sec:ratios}`) of SeungJu Lee, *The Hardy--Littlewood
+Formalization of Section 2 of SeungJu Lee, *The Hardy--Littlewood
 asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture*
-(`arXiv:2610.32672`):
+(`arXiv:2610.32672v2`):
 
 1. **Euler product & main factor (`(2.1)`--`(2.2)`)**: `ratioEulerProduct_multipliable`,
    `ratioMainFactor_eq_one_of_eta`, and `ratioMainFactor_swapped_eq_zero_of_eta`.
-2. **Zero-free band (`Lemma \ref{lem:zeros}`, `(2.7)`)**: `riemannZeta_ne_zero_of_ratios` on
+2. **Zero-free band (`Lemma 2.2`, `(2.6)`)**: `riemannZeta_ne_zero_of_ratios` on
    `35/64 ≤ Re s ≤ 37/64` from `ZetaRatiosHypothesis ϑ ν`.
-3. **Log-derivative bound (`Lemma \ref{lem:zeros}`, `(2.8)`)**:
+3. **Log-derivative bound (`Lemma 2.2`, `(2.7)`)**:
    `exists_norm_logDeriv_riemannZeta_sigma0_le` (`‖(ζ'/ζ)(σ_0 + i v)‖ ≤ C (log(2 + |v|))^2`).
-4. **Zero-count bound (`Lemma \ref{lem:zeros}`, `(2.9)`)**: `exists_zeroCountAbove_sigma0_le`
+4. **Zero-count bound (`Lemma 2.2`, `(2.8)`)**: `exists_zeroCountAbove_sigma0_le`
    (`N_>(σ_0, T) ≤ C T^{ϑ + ε}`) via Cauchy's integral formula and the rectangular argument
    principle.
-5. **Differentiated two-ratio mean (`Lemma \ref{lem:logderivative}`, `(2.11)`--`(2.13)`)**:
+5. **Differentiated two-ratio mean (`Lemma 2.3`, `(2.11)`--`(2.13)`)**:
    `vonMangoldtSqDirichletSeries` `D(z)`, `primePairEulerProduct` `A(z)`,
    `ratiosConstantFactor` `C(z)`, and `exists_norm_logDeriv_mean_sub_le`.
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 2
-  (`\label{sec:ratios}`, `Lemma \ref{lem:zeros}`, `Lemma \ref{lem:logderivative}`,
+  (`Lemma 2.2`, `Lemma 2.3`,
   `(2.1)`--`(2.13)`).
 
 ## Formalization notes
@@ -245,7 +245,7 @@ private lemma continuousOn_uncurry_mul_div {U : Set ℂ} {a b : ℝ} {f₁ f₂ 
   fun p hp ↦ ((hf₁ p hp).mul (hf₂ p hp)).div
     ((hg.comp continuous_snd).continuousAt.continuousWithinAt) (hg0 p.2)
 
-/-! ### Section 2: Zero-Free Band `35/64 ≤ Re s ≤ 37/64` (`Lemma \ref{lem:zeros}`, `(2.7)`) -/
+/-! ### Section 2: Zero-Free Band `35/64 ≤ Re s ≤ 37/64` (`Lemma 2.2`, `(2.6)`) -/
 
 private lemma exists_real_shift_riemannZeta_ne_zero (γ₀ : ℝ) : ∃ a : ℝ,
     (3 / 64 : ℝ) ≤ a ∧ a ≤ 5 / 64 ∧ riemannZeta ((1 / 2 : ℂ) + a + γ₀ * I) ≠ 0 := by
@@ -346,7 +346,7 @@ private lemma not_intervalIntegrable_zetaRatioIntegrand_of_zero {a d γ₀ U : �
     exact hshift.congr_fun (fun t _ ↦ by simp [sub_eq_add_neg]) measurableSet_Ioo
   rw [intervalIntegral.integrableOn_Ioo_rpow_iff hδ_pos] at h0δ; linarith
 
-/-- **`Lemma \ref{lem:zeros}`, `(2.7)`**: `ZetaRatiosHypothesis ϑ ν` implies `riemannZeta s ≠ 0`
+/-- **Lemma 2.2, `(2.6)`**: `ZetaRatiosHypothesis ϑ ν` implies `riemannZeta s ≠ 0`
 in the vertical band `35 / 64 ≤ Re s ≤ 37 / 64`. -/
 theorem riemannZeta_ne_zero_of_ratios {ϑ ν : ℝ} (hrat : ZetaRatiosHypothesis ϑ ν) {s : ℂ}
     (hre_lo : (35 / 64 : ℝ) ≤ s.re) (hre_hi : s.re ≤ 37 / 64) : riemannZeta s ≠ 0 := by
@@ -370,9 +370,9 @@ theorem riemannZeta_ne_zero_of_ratios {ϑ ν : ℝ} (hrat : ZetaRatiosHypothesis
       (by simpa using ha_lo) (by simpa using ha_hi) hd_lo hd_hi hd_lo hd_hi
       (by simpa using hU_nn) (by simpa using hU_nn) (by simpa using hU_nn) (by simpa using hU_nn)).1
 
-/-! ### Section 3: Logarithmic-Derivative Bound on `Re s = σ_0` (`(2.8)`) -/
+/-! ### Section 3: Logarithmic-Derivative Bound on `Re s = σ_0` (`(2.7)`) -/
 
-/-- **`Lemma \ref{lem:zeros}`, `(2.8)`**: `ZetaRatiosHypothesis ϑ ν` implies
+/-- **Lemma 2.2, `(2.7)`**: `ZetaRatiosHypothesis ϑ ν` implies
 `‖logDeriv riemannZeta (σ_0 + i v)‖ ≤ C (log (2 + |v|))^2` uniformly for all `v : ℝ`. -/
 theorem exists_norm_logDeriv_riemannZeta_sigma0_le {ϑ ν : ℝ} (hrat : ZetaRatiosHypothesis ϑ ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ v : ℝ,
@@ -427,7 +427,7 @@ theorem exists_norm_logDeriv_riemannZeta_sigma0_le {ϑ ν : ℝ} (hrat : ZetaRat
     Real.log (2 + |v|) ≤ (1 / Real.log 2) * (Real.log (2 + |v|)) ^ 2)
       (by positivity)).trans_eq (by ring))
 
-/-! ### Section 4: Zero-Count Bound `N_>(σ_0, T) ≪_ε T^{ϑ + ε}` (`(2.9)`) -/
+/-! ### Section 4: Zero-Count Bound `N_>(σ_0, T) ≪_ε T^{ϑ + ε}` (`(2.8)`) -/
 
 private lemma hasDerivAt_intervalIntegral_complex {U : Set ℂ} (hU : IsOpen U) {a b : ℝ}
     {F F' : ℂ → ℝ → ℂ} (hF_cont : ContinuousOn F.uncurry (U ×ˢ uIcc a b))
@@ -745,7 +745,7 @@ private lemma zeroCountAbove_sub_le_of_good_heights {ϑ ν : ℝ}
   change ‖I_bot - I_top + I • I_rt - I • I_lt‖ = _ at h1
   nlinarith [Real.pi_pos]
 
-/-- **`Lemma \ref{lem:zeros}`, `(2.9)`**: `ZetaRatiosHypothesis ϑ ν` implies
+/-- **Lemma 2.2, `(2.8)`**: `ZetaRatiosHypothesis ϑ ν` implies
 `N_>(σ_0, T) ≤ C T^{ϑ + ε}` for all `T ≥ 2` and `ε > 0`. -/
 theorem exists_zeroCountAbove_sigma0_le {ϑ ν : ℝ} (hϑ : 0 ≤ ϑ) (hν : 0 < ν)
     (hrat : ZetaRatiosHypothesis ϑ ν) {ε : ℝ} (hε : 0 < ε) :

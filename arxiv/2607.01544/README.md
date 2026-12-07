@@ -1,5 +1,7 @@
 # Formalized $q$-series: The Rogers--Ramanujan Identities and Beyond (`arXiv:2607.01544v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `main.tex` (`arXiv:2607.01544v3`). In both items below, the authors' accompanying Lean code listings in the same paper already contain the corrected definition or hypothesis; the discrepancies appear only in the informal LaTeX display statements.

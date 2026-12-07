@@ -41,9 +41,11 @@ dimensionless QSSA oncolytic virotherapy model under standard Lean axioms.
   matrix of `vvOnlyVectorField` at any state $X$ with $\kappa_1 + y_u + y_1 \neq 0$.
 * `Papers.arxiv_2601_10405.vvOnlyX0`, `Papers.arxiv_2601_10405.vvOnlyJacobianX0`,
   `Papers.arxiv_2601_10405.hasFDerivAt_vvOnlyVectorField_vvOnlyX0`,
-  `Papers.arxiv_2601_10405.eigenvalue_one_vvOnlyJacobianX0`, and
-  `Papers.arxiv_2601_10405.not_isHurwitzStable_vvOnlyJacobianX0`: Instability of the tumor-free
-  VV equilibrium $X^1_0 = (0, 0, 0)$ via its positive eigenvalue $\lambda = 1$.
+  `Papers.arxiv_2601_10405.eigenvalue_one_vvOnlyJacobianX0`,
+  `Papers.arxiv_2601_10405.not_isHurwitzStable_vvOnlyJacobianX0`,
+  `Papers.arxiv_2601_10405.exists_trajectory_escape_vvOnlyX0`, and
+  `Papers.arxiv_2601_10405.not_lyapunovStable_vvOnlyX0`: Linearized and nonlinear Lyapunov
+  instability of the tumor-free VV equilibrium $X^1_0 = (0, 0, 0)$.
 * `Papers.arxiv_2601_10405.vvOnlyX1`, `Papers.arxiv_2601_10405.vvOnlyJacobianX1`,
   `Papers.arxiv_2601_10405.hasFDerivAt_vvOnlyVectorField_vvOnlyX1`,
   `Papers.arxiv_2601_10405.charpoly_vvOnlyJacobianX1`,
@@ -73,14 +75,13 @@ dimensionless QSSA oncolytic virotherapy model under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.2.1, Theorem `\label{thm:stability12}`, and Appendix D.2, Section
-  `\label{app:VV_only_model}`: VV monotherapy subsystem, equilibria $X^1_0, X^1_1, X^1_c$, and
-  stability theorems.
+* Section 4.2.1, Theorem 2, and Appendix D.2: VV monotherapy subsystem, equilibria
+  $X^1_0, X^1_1, X^1_c$, and stability theorems.
 
 ## Formalization Notes
 
-* In Theorem `\label{thm:stability12}`(3) (Section 4.2.1, `Main_file.tex:466`) and Appendix
-  `\label{app:VV_only_model}` (`Main_file.tex:1264-1267`) of `arXiv:2601.10405v1`, the positive VV
+* In Theorem 2(3) (Section 4.2.1, `Main_file.tex:466`) and Appendix D.2
+  (`Main_file.tex:1264-1267`) of `arXiv:2601.10405v1`, the positive VV
   monotherapy coexistence equilibrium $X^1_c = (y_u^*, y_1^*, x_1^*)$ is stated to be
   unconditionally locally asymptotically stable whenever
   $a_1 (\delta_1 + \beta_1 + \delta_1 \kappa_1) < b_1 \beta_1$. While
@@ -90,13 +91,13 @@ dimensionless QSSA oncolytic virotherapy model under standard Lean axioms.
   $\kappa_1 < 1$ and $y_u^*$ is small, $\Sigma_2(J) < 0$ and $X^1_c$ loses stability via a Hopf
   bifurcation (`exists_pos_vvOnlyEquilibrium_not_isHurwitzStable`,
   `not_forall_pos_vvOnlyEquilibrium_isHurwitzStable`).
-* In Appendix `\label{app:VV_only_model}` (`Main_file.tex:1247-1262`), the opening paragraph and
+* In Appendix D.2 (`Main_file.tex:1247-1262`), the opening paragraph and
   displayed Jacobian/characteristic polynomial contain a copy-paste of the 5D symbols
   $X^3_0, X^3_1, J(E^3_1)$ rather than the 3D VV monotherapy symbols $X^1_0, X^1_1, J(X^1_1)$
   (`vvOnlyJacobianAt_x1`, `charpoly_vvOnlyJacobianAt_x1`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open Polynomial (C aeval)
@@ -108,6 +109,7 @@ namespace Papers.arxiv_2601_10405
 /-- Constructor for a 3-dimensional monotherapy state vector $(y_u, y, x) \in \mathbb{R}^3$,
 representing uninfected tumor density $y_u$, infected tumor density $y$, and free virus density
 $x$. -/
+@[expose]
 def mkMonoState (yu y x : ℝ) : Fin 3 → ℝ := ![yu, y, x]
 
 /-- Definitional unfolding of `mkMonoState`. -/
@@ -119,6 +121,7 @@ theorem mkMonoState_def (yu y x : ℝ) : mkMonoState yu y x = ![yu, y, x] := rfl
 
 /-- Predicate asserting that $X \in \mathbb{R}^3$ is a strictly positive coexistence equilibrium of
 a 3-dimensional monotherapy vector field $F : \mathbb{R}^3 \to \mathbb{R}^3$. -/
+@[expose]
 def IsPosMonoEquilibrium (F : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (X : Fin 3 → ℝ) : Prop :=
   0 < X 0 ∧ 0 < X 1 ∧ 0 < X 2 ∧ F X = 0
 
@@ -274,6 +277,7 @@ private lemma isHurwitzStable_monoJacobianX1Aux_iff {β κ a b δ : ℝ}
 
 /-- Embedding of a 3-dimensional VV-only state $X = (y_u, y_1, x_1)$ into the 5-dimensional QSSA
 state space via $(y_u, y_1, 0, x_1, 0)$. -/
+@[expose]
 def embedVVOnly (X : Fin 3 → ℝ) : Fin 5 → ℝ := mkQssaState (X 0) (X 1) 0 (X 2) 0
 
 /-- Definitional unfolding of `embedVVOnly`. -/
@@ -288,6 +292,7 @@ theorem embedVVOnly_def (X : Fin 3 → ℝ) :
 
 /-- Right-hand side vector field of the 3-dimensional dimensionless VV monotherapy ODE subsystem
 governing $(y_u, y_1, x_1)$ in the absence of VSV ($y_2 = 0, x_2 = 0$). -/
+@[expose]
 noncomputable def vvOnlyVectorField (p : NondimParams) (X : Fin 3 → ℝ) : Fin 3 → ℝ :=
   mkMonoState
     (X 0 * (1 - X 0 - X 1) - p.β₁ * (X 0 * X 2) / (p.κ₁ + X 0 + X 1))
@@ -325,6 +330,7 @@ evaluated on `embedVVOnly X` equals `embedVVOnly (vvOnlyVectorField p X)`. -/
 
 /-- The $3 \times 3$ Jacobian matrix of `vvOnlyVectorField p` at an arbitrary state
 $X = (y_u, y_1, x_1) \in \mathbb{R}^3$. -/
+@[expose]
 noncomputable def vvOnlyJacobianAt (p : NondimParams) (X : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let D := p.κ₁ + X 0 + X 1
   let d₀ := p.β₁ * X 2 * (p.κ₁ + X 1) / D ^ 2
@@ -366,6 +372,7 @@ theorem hasFDerivAt_vvOnlyVectorField_at (p : NondimParams) (X : Fin 3 → ℝ)
     ext v; simp [vvOnlyJacobianAt, rowCLM_apply]; ring
 
 /-- Tumor-free equilibrium state $X^1_0 = (0, 0, 0)$ of the VV monotherapy model. -/
+@[expose]
 def vvOnlyX0 : Fin 3 → ℝ := 0
 
 /-- Definitional unfolding of `vvOnlyX0`. -/
@@ -378,6 +385,7 @@ theorem vvOnlyX0_def : vvOnlyX0 = (0 : Fin 3 → ℝ) := rfl
 /-- Jacobian matrix of `vvOnlyVectorField` at the tumor-free equilibrium $X^1_0 = (0, 0, 0)$,
 a lower-triangular matrix with diagonal entries $(1, -a_1, -\delta_1)$ and viral burst coupling
 $b_1$ at entry $(2, 1)$. -/
+@[expose]
 noncomputable def vvOnlyJacobianX0 (p : NondimParams) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![1, 0, 0], ![0, -p.a₁, 0], ![0, p.b₁, -p.δ₁]]
 
@@ -408,6 +416,7 @@ theorem not_isHurwitzStable_vvOnlyJacobianX0 (p : NondimParams) :
   not_isHurwitzStable_monoJacobianX0Aux p.a₁ p.b₁ p.δ₁
 
 /-- Tumor-dominant virus-free equilibrium state $X^1_1 = (1, 0, 0)$ of the VV monotherapy model. -/
+@[expose]
 def vvOnlyX1 : Fin 3 → ℝ := mkMonoState 1 0 0
 
 /-- Definitional unfolding of `vvOnlyX1`. -/
@@ -417,7 +426,148 @@ theorem vvOnlyX1_def : vvOnlyX1 = mkMonoState 1 0 0 := rfl
 @[simp, grind =] theorem vvOnlyVectorField_vvOnlyX1 (p : NondimParams) :
     vvOnlyVectorField p vvOnlyX1 = 0 := by ext i; fin_cases i <;> simp [vvOnlyX1]
 
+private noncomputable def logisticEscapeVV (u₀ t : ℝ) : ℝ :=
+  u₀ * Real.exp t / (1 - u₀ + u₀ * Real.exp t)
+
+private lemma logisticEscapeVV_pos {u₀ : ℝ} (hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1) (t : ℝ) :
+    0 < logisticEscapeVV u₀ t := by
+  have hden : 0 < 1 - u₀ + u₀ * Real.exp t := by
+    have h1 : 0 < 1 - u₀ := sub_pos.mpr hu₀.2
+    have h2 : 0 < u₀ * Real.exp t := mul_pos hu₀.1 (Real.exp_pos t)
+    linarith
+  exact div_pos (mul_pos hu₀.1 (Real.exp_pos t)) hden
+
+private lemma logisticEscapeVV_lt_one {u₀ : ℝ} (hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1) (t : ℝ) :
+    logisticEscapeVV u₀ t < 1 := by
+  have hden : 0 < 1 - u₀ + u₀ * Real.exp t := by
+    have h1 : 0 < 1 - u₀ := sub_pos.mpr hu₀.2
+    have h2 : 0 < u₀ * Real.exp t := mul_pos hu₀.1 (Real.exp_pos t)
+    linarith
+  rw [logisticEscapeVV, div_lt_one hden]
+  linarith [hu₀.2]
+
+private lemma logisticEscapeVV_zero (u₀ : ℝ) : logisticEscapeVV u₀ 0 = u₀ := by
+  simp [logisticEscapeVV, Real.exp_zero]
+
+private lemma hasDerivAt_logisticEscapeVV {u₀ : ℝ} (hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1) (t : ℝ) :
+    HasDerivAt (logisticEscapeVV u₀)
+      (logisticEscapeVV u₀ t * (1 - logisticEscapeVV u₀ t)) t := by
+  have hden : 1 - u₀ + u₀ * Real.exp t ≠ 0 := by
+    have h1 : 0 < 1 - u₀ := sub_pos.mpr hu₀.2
+    have h2 : 0 < u₀ * Real.exp t := mul_pos hu₀.1 (Real.exp_pos t)
+    linarith
+  have hnum : HasDerivAt (fun s ↦ u₀ * Real.exp s) (u₀ * Real.exp t) t :=
+    (Real.hasDerivAt_exp t).const_mul u₀
+  have hden' : HasDerivAt (fun s ↦ 1 - u₀ + u₀ * Real.exp s) (u₀ * Real.exp t) t :=
+    hnum.const_add (1 - u₀)
+  refine (hnum.div hden' hden).congr_deriv ?_
+  simp only [logisticEscapeVV]
+  field_simp [hden]
+
+private lemma tendsto_logisticEscapeVV {u₀ : ℝ} (hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1) :
+    Filter.Tendsto (logisticEscapeVV u₀) Filter.atTop (nhds 1) := by
+  have heq : logisticEscapeVV u₀ = fun t ↦ u₀ / ((1 - u₀) * Real.exp (-t) + u₀) := by
+    ext t
+    rw [logisticEscapeVV, Real.exp_neg]
+    have hexp : Real.exp t ≠ 0 := (Real.exp_pos t).ne'
+    field_simp [hexp]
+  rw [heq]
+  have hden :
+      Filter.Tendsto (fun t ↦ (1 - u₀) * Real.exp (-t) + u₀) Filter.atTop (nhds u₀) := by
+    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.const_mul (1 - u₀)).add_const u₀)
+  have hlim := (tendsto_const_nhds (x := u₀)).div hden hu₀.1.ne'
+  simpa [Pi.div_def, div_self hu₀.1.ne'] using hlim
+
+private lemma norm_mkMonoState_zero_zero (u : ℝ) : ‖mkMonoState u 0 0‖ = |u| := by
+  apply le_antisymm
+  · rw [pi_norm_le_iff_of_nonneg (abs_nonneg u)]
+    intro i; fin_cases i <;> simp
+  · simpa using norm_le_pi_norm (mkMonoState u 0 0) 0
+
+/-- Explicit nonlinear trajectory divergence from the tumor-free VV equilibrium
+$X^1_0 = (0, 0, 0)$ (Theorem 2(1), `Main_file.tex:464`): for any parameter set `p`, any
+perturbation bound `δ > 0`, and any escape radius `r ∈ (0, 1)`, there exists a global
+non-negative solution `x : ℝ → Fin 3 → ℝ` of `vvOnlyVectorField p` staying inside the bounded
+biologically feasible region (`0 ≤ x t i` and `x t 0 + x t 1 < 1`) with `0 < ‖x 0 - vvOnlyX0‖ < δ`
+that converges to $X^1_1 = (1, 0, 0)$ as $t \to \infty$ and escapes the $r$-ball around $X^1_0$
+(`∀ t ≥ T, r ≤ ‖x t - vvOnlyX0‖`). -/
+theorem exists_trajectory_escape_vvOnlyX0 (p : NondimParams) {δ r : ℝ} (hδ : 0 < δ)
+    (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
+    ∃ x : ℝ → Fin 3 → ℝ,
+      (∀ t : ℝ, HasDerivAt x (vvOnlyVectorField p (x t)) t) ∧
+      (∀ t : ℝ, (∀ i, 0 ≤ x t i) ∧ x t 0 + x t 1 < 1) ∧
+      0 < ‖x 0 - vvOnlyX0‖ ∧ ‖x 0 - vvOnlyX0‖ < δ ∧
+      Filter.Tendsto x Filter.atTop (nhds vvOnlyX1) ∧
+      ∃ T ≥ (0 : ℝ), ∀ t ≥ T, r ≤ ‖x t - vvOnlyX0‖ := by
+  let u₀ : ℝ := min (δ / 2) (1 / 2)
+  have hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1 := by
+    refine ⟨lt_min (half_pos hδ) (by norm_num), lt_of_le_of_lt (min_le_right _ _) (by norm_num)⟩
+  let x : ℝ → Fin 3 → ℝ := fun t ↦ mkMonoState (logisticEscapeVV u₀ t) 0 0
+  refine ⟨x, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro t
+    let v := mkMonoState (logisticEscapeVV u₀ t * (1 - logisticEscapeVV u₀ t)) (0 : ℝ) 0
+    have hvf : vvOnlyVectorField p (x t) = v := by
+      ext i; fin_cases i <;> simp [x, v]
+    rw [hvf, hasDerivAt_iff_hasFDerivAt]
+    have hpi : HasFDerivAt x
+        (ContinuousLinearMap.pi fun i : Fin 3 ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (v i)) t := by
+      rw [hasFDerivAt_pi]
+      intro i; fin_cases i
+      · exact (hasDerivAt_logisticEscapeVV hu₀ t).hasFDerivAt
+      · exact (hasDerivAt_const t (0 : ℝ)).hasFDerivAt
+      · exact (hasDerivAt_const t (0 : ℝ)).hasFDerivAt
+    have hclm : ContinuousLinearMap.pi (fun i : Fin 3 ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (v i)) =
+        ContinuousLinearMap.toSpanSingleton ℝ v := by
+      apply ContinuousLinearMap.ext_ring; funext i; simp
+    rw [← hclm]
+    exact hpi
+  · intro t
+    have hpos := logisticEscapeVV_pos hu₀ t
+    have hlt := logisticEscapeVV_lt_one hu₀ t
+    refine ⟨fun i ↦ ?_, by simpa [x] using hlt⟩
+    fin_cases i <;> simp [x, hpos.le]
+  · simp [x, vvOnlyX0, logisticEscapeVV_zero, norm_mkMonoState_zero_zero,
+      abs_of_pos hu₀.1, hu₀.1]
+  · simp only [x, vvOnlyX0, sub_zero, logisticEscapeVV_zero, norm_mkMonoState_zero_zero,
+      abs_of_pos hu₀.1]
+    exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ)
+  · rw [tendsto_pi_nhds]
+    intro i; fin_cases i
+    · simpa [x, vvOnlyX1] using tendsto_logisticEscapeVV hu₀
+    · simp [x, vvOnlyX1]
+    · simp [x, vvOnlyX1]
+  · obtain ⟨T₀, hT₀⟩ := Filter.eventually_atTop.mp
+      ((tendsto_logisticEscapeVV hu₀).eventually (Ioi_mem_nhds hr.2))
+    refine ⟨max T₀ 0, le_max_right _ _, fun t ht ↦ ?_⟩
+    have hpos := (logisticEscapeVV_pos hu₀ t).le
+    have hgt : r < logisticEscapeVV u₀ t := hT₀ t (le_trans (le_max_left _ _) ht)
+    simpa [x, vvOnlyX0, norm_mkMonoState_zero_zero, abs_of_nonneg hpos] using hgt.le
+
+/-- Nonlinear Lyapunov instability of the tumor-free VV equilibrium $X^1_0 = (0, 0, 0)$
+(Theorem 2(1), `Main_file.tex:464`): for every radius $r \in (0, 1)$, no $\delta > 0$ keeps all
+non-negative trajectories starting within $\delta$ of $X^1_0$ inside the $r$-ball around
+$X^1_0$ for all $t \ge 0$. -/
+theorem not_lyapunovStable_vvOnlyX0 (p : NondimParams) {r : ℝ} (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
+    ¬ ∃ δ > (0 : ℝ),
+      ∀ x : ℝ → Fin 3 → ℝ, ContinuousOn x (Set.Ici 0) →
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt x (vvOnlyVectorField p (x t)) (Set.Ici 0) t) →
+        (∀ t ∈ Set.Ici (0 : ℝ), ∀ i, 0 ≤ x t i) →
+        ‖x 0 - vvOnlyX0‖ < δ →
+        ∀ t ≥ (0 : ℝ), ‖x t - vvOnlyX0‖ < r := by
+  rintro ⟨δ, hδ, hstab⟩
+  obtain ⟨x, hderiv, hfeas, _, hx0, _, T, hT0, hT⟩ := exists_trajectory_escape_vvOnlyX0 p hδ hr
+  have hcont : ContinuousOn x (Set.Ici 0) :=
+    fun t _ ↦ (hderiv t).continuousAt.continuousWithinAt
+  have hderivWithin : ∀ t ∈ Set.Ici (0 : ℝ),
+      HasDerivWithinAt x (vvOnlyVectorField p (x t)) (Set.Ici 0) t :=
+    fun t _ ↦ (hderiv t).hasDerivWithinAt
+  have hnn : ∀ t ∈ Set.Ici (0 : ℝ), ∀ i, 0 ≤ x t i := fun t _ ↦ (hfeas t).1
+  have hlt := hstab x hcont hderivWithin hnn hx0 T hT0
+  exact absurd (hT T le_rfl) (not_le_of_gt hlt)
+
 /-- Jacobian matrix of `vvOnlyVectorField` at the tumor-dominant equilibrium $X^1_1 = (1, 0, 0)$. -/
+@[expose]
 noncomputable def vvOnlyJacobianX1 (p : NondimParams) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of
     ![![-1, -1, -p.β₁ / (p.κ₁ + 1)],
@@ -541,34 +691,41 @@ theorem isPosVVOnlyEquilibrium_iff {p : NondimParams} (hp : p.IsPositive) {X : F
 
 /-- Leading quadratic coefficient $A_1 = (b_1 - a_1) \beta_1$ for the VV coexistence tumor
 density $y_u^*$. -/
+@[expose]
 def vvQuadA (p : NondimParams) : ℝ := (p.b₁ - p.a₁) * p.β₁
 
 /-- Linear quadratic coefficient
 $B_1 = a_1 (b_1 \beta_1 - a_1 (\beta_1 + \delta_1)) - a_1 \delta_1 (\kappa_1 + 1)$ for the VV
 coexistence tumor density $y_u^*$. -/
+@[expose]
 def vvQuadB (p : NondimParams) : ℝ :=
   p.a₁ * (p.b₁ * p.β₁ - p.a₁ * (p.β₁ + p.δ₁)) - p.a₁ * p.δ₁ * (p.κ₁ + 1)
 
 /-- Constant quadratic coefficient $C_1 = -a_1^2 \delta_1 \kappa_1$ for the VV coexistence tumor
 density $y_u^*$. -/
+@[expose]
 def vvQuadC (p : NondimParams) : ℝ := -(p.a₁ ^ 2 * p.δ₁ * p.κ₁)
 
 /-- Uninfected tumor density $y_u^*$ at the positive VV coexistence equilibrium $X^1_c$. -/
+@[expose]
 noncomputable def vvCoexistenceYu (p : NondimParams) : ℝ :=
   (-vvQuadB p + Real.sqrt (vvQuadB p ^ 2 - 4 * vvQuadA p * vvQuadC p)) / (2 * vvQuadA p)
 
 /-- VV-infected tumor cell density $y_1^* = y_u^* (1 - y_u^*) / (y_u^* + a_1)$ at the positive VV
 coexistence equilibrium $X^1_c$. -/
+@[expose]
 noncomputable def vvCoexistenceY1 (p : NondimParams) : ℝ :=
   vvCoexistenceYu p * (1 - vvCoexistenceYu p) / (vvCoexistenceYu p + p.a₁)
 
 /-- Free VV concentration $x_1^* = ((b_1 - a_1) / \delta_1) y_1^*$ at the positive VV coexistence
 equilibrium $X^1_c$. -/
+@[expose]
 noncomputable def vvCoexistenceX1 (p : NondimParams) : ℝ :=
   (p.b₁ - p.a₁) / p.δ₁ * vvCoexistenceY1 p
 
 /-- Explicit positive coexistence equilibrium $X^1_c = (y_u^*, y_1^*, x_1^*)$ of the VV monotherapy
 subsystem. -/
+@[expose]
 noncomputable def vvCoexistenceState (p : NondimParams) : Fin 3 → ℝ :=
   mkMonoState (vvCoexistenceYu p) (vvCoexistenceY1 p) (vvCoexistenceX1 p)
 
@@ -959,7 +1116,7 @@ theorem exists_pos_vvOnlyEquilibrium_not_isHurwitzStable :
       simp [vvOnlyVectorField, p, X₀, u, a₁, κ₁, δ₁, β₁, y₁, D, x₁, b₁] <;> norm_num
   · rw [Matrix.isHurwitzStable_fin_three_iff]; rintro ⟨_, hm2_pos, _, _⟩; linarith
 
-/-- Universal disproof of Theorem `\label{thm:stability12}`(3) (`Main_file.tex:466`): it is
+/-- Universal disproof of Theorem 2(3) (`Main_file.tex:466`): it is
 false that every positive VV monotherapy coexistence equilibrium $X^1_c$ under
 $a_1 (\delta_1 + \beta_1 + \delta_1 \kappa_1) < b_1 \beta_1$ is Hurwitz stable. -/
 theorem not_forall_pos_vvOnlyEquilibrium_isHurwitzStable :

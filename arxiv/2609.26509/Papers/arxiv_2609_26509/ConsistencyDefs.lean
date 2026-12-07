@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar A. Valenzuela Nuncio, "Compactness via
-   Consistency Properties", arXiv:2609.26509v1, https://arxiv.org/abs/2609.26509. Original paper
+   Consistency Properties", arXiv:2609.26509v2, https://arxiv.org/abs/2609.26509. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ families of theories (`IsTheorySubsetClosed`, `smallSubsetsSet`, `IsSmallSaturat
 
 ## Source correspondence
 
-- Compiled source: `main_1_.tex` (`arXiv:2609.26509v1`)
+- Compiled source: `main_1_.tex` (`arXiv:2609.26509v2`)
 - Section 2, clauses `(c1)`–`(c9)`: `InfConsistencyProperty`.
 - Section 2, Theorem 4 (Compactness): `smallSubsetsSet`, `IsTheorySubsetClosed`,
   `IsSmallSaturated`, `withConstantsPerm`, `IsConstPermInvariant`.

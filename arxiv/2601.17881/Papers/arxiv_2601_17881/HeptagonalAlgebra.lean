@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ $\mathbb{Q}(\alpha, \mu)$ used to prove Theorems 4.3–4.9 in `HeptagonalTheorem
   extension relations and interval-positivity certificate for heptagonal Yff quantities.
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 4, heptagonal definition and Lemma 4.1: `IsHeptagonal`,
     `IsHeptagonalOrdered`, `isHeptagonalOrdered_iff_isHeptagonal_and_sides_lt`,
     `IsHeptagonalOrdered.sideA_div_sin_eq_sideB_div_sin`,

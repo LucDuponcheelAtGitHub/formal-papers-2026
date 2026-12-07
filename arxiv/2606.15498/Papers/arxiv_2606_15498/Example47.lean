@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Example 4.7 on $\mathbb{Z}_2[X, Y] / (X Y, X^2)$
+# Example 4.1 on $\mathbb{Z}_2[X, Y] / (X Y, X^2)$
 
 This module formalizes the concluding concrete example of Section 4 of `arXiv:2606.15498v1`
 (*Inclusion graph of annihilators in a commutative ring* by Hana Safari, Farzad Shaveisi, and
@@ -36,7 +36,7 @@ For $R = \mathbb{Z}_2[X, Y] / (X Y, X^2)$, we prove:
   $\mathrm{Nil}(R) = \{0, x\}$;
 * `enatCard_annihilatorIdealSet_ex47Ring`: $|\Sigma| = 2$;
 * `isPrime_setAnn_zeroDivisors_ex47Ring`: $\mathrm{ann}_R(Z(R))$ is a prime ideal;
-* `inclusionAnnGraph_ex47Ring_eq_top` and `compl_annihilatorGraph_ex47Ring_iso`: $\Gamma'(R) =
+* `inclusionAnnGraph_ex47Ring_eq_top` and `complAnnihilatorGraphEx47RingIso`: $\Gamma'(R) =
   \top$ and $\overline{AG(R)} \simeq_g \overline{K}_{|\mathrm{ann}_R(Z(R))^*|} \oplus_g
   K_{|Z(R) \setminus \mathrm{ann}_R(Z(R))|}$;
 * `setAnn_zeroDivisors_ex47Ring_eq_nilradical`, `infinite_zeroDivisors_ex47Ring`, and
@@ -44,7 +44,7 @@ For $R = \mathbb{Z}_2[X, Y] / (X Y, X^2)$, we prove:
   $R$ is non-reduced;
 * `annihilatorIdealSet_ex47Ring_eq_pointAssociatedPrimes`: $\Sigma = \mathrm{Ass}(R)$;
 * `not_nonempty_compl_annihilatorGraph_ex47Ring_iso_join`: disproof that $\overline{AG(R)}$ is
-  isomorphic to the graph join `⊥.join ⊤` (Erratum 4).
+  isomorphic to the graph join `⊥.join ⊤` (notation clarification).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ For $R = \mathbb{Z}_2[X, Y] / (X Y, X^2)$, we prove:
   `Papers.arxiv_2606_15498.enatCard_annihilatorIdealSet_ex47Ring`,
   `Papers.arxiv_2606_15498.isPrime_setAnn_zeroDivisors_ex47Ring`,
   `Papers.arxiv_2606_15498.inclusionAnnGraph_ex47Ring_eq_top`,
-  `Papers.arxiv_2606_15498.compl_annihilatorGraph_ex47Ring_iso`,
+  `Papers.arxiv_2606_15498.complAnnihilatorGraphEx47RingIso`,
   `Papers.arxiv_2606_15498.setAnn_zeroDivisors_ex47Ring_eq_nilradical`,
   `Papers.arxiv_2606_15498.infinite_zeroDivisors_ex47Ring`,
   `Papers.arxiv_2606_15498.not_isReduced_ex47Ring`,
@@ -66,13 +66,13 @@ For $R = \mathbb{Z}_2[X, Y] / (X Y, X^2)$, we prove:
 ## Source correspondence
 
 * `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`):
-  Section 4 concluding example (lines 516–528).
+  Section 4, Example 4.1 (lines 516–528).
 
 ## Formalization Notes
 
 * On line 523, `+` in $\overline{K}_{|\mathrm{ann}_R(Z(R))^*|} +
   K_{|Z(R) \setminus \mathrm{ann}_R(Z(R))|}$ denotes the disjoint union `⊕g` (matching
-  `\label{complet chain2}` line 494), not the graph join (`SimpleGraph.join`); see
+  Theorem 4.5, line 494), not the graph join (`SimpleGraph.join`); see
   `not_nonempty_compl_annihilatorGraph_ex47Ring_iso_join`.
 -/
 
@@ -84,15 +84,15 @@ section Example47
 
 open MvPolynomial
 
-/-- The defining ideal $(X Y, X^2)$ of $\mathbb{Z}_2[X, Y] / (X Y, X^2)$ in Section 4
-Example 4.7.
+/-- The defining ideal $(X Y, X^2)$ of $\mathbb{Z}_2[X, Y] / (X Y, X^2)$ in Section 4,
+Example 4.1.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
 (`arXiv:2606.15498v1`), line 519. -/
 @[expose] noncomputable def ex47Ideal : Ideal (MvPolynomial (Fin 2) (ZMod 2)) :=
   Ideal.span {MvPolynomial.X 0 * MvPolynomial.X 1, MvPolynomial.X 0 ^ 2}
 
-/-- The ring $R = \mathbb{Z}_2[X, Y] / (X Y, X^2)$ of Section 4 Example 4.7.
+/-- The ring $R = \mathbb{Z}_2[X, Y] / (X Y, X^2)$ of Section 4, Example 4.1.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
 (`arXiv:2606.15498v1`), line 519. -/
@@ -750,7 +750,7 @@ K_{|Z(R) \setminus \mathrm{ann}_R(Z(R))|}$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
 (`arXiv:2606.15498v1`), Section 4 concluding example part `(2)` (line 523). -/
-noncomputable def compl_annihilatorGraph_ex47Ring_iso :
+noncomputable def complAnnihilatorGraphEx47RingIso :
     (annihilatorGraph ex47Ring)ᶜ ≃g
       (⊥ : SimpleGraph
         {z : Ring.nonZeroZeroDivisors ex47Ring |
@@ -816,8 +816,8 @@ theorem annihilatorIdealSet_ex47Ring_eq_pointAssociatedPrimes :
       enatCard_annihilatorIdealSet_ex47Ring).out 1 4
   exact (h14.mp isPrime_setAnn_zeroDivisors_ex47Ring).2
 
-/-- **Erratum 4 disproof**: on $R = \mathbb{Z}_2[X, Y] / (X Y, X^2)$, $\overline{AG(R)}$ is not
-isomorphic to the graph join `⊥.join ⊤` of the two partition parts (the `+` notation in the
+/-- **Notation clarification**: on $R = \mathbb{Z}_2[X, Y] / (X Y, X^2)$, $\overline{AG(R)}$ is
+not isomorphic to the graph join `⊥.join ⊤` of the two partition parts (the `+` notation in the
 paper denotes disjoint union `⊕g`, not graph join).
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
@@ -844,7 +844,7 @@ theorem not_nonempty_compl_annihilatorGraph_ex47Ring_iso_join :
       (⊤ : SimpleGraph
         {z : Ring.nonZeroZeroDivisors ex47Ring |
           z.1 ∉ setAnn ex47Ring (Ring.zeroDivisors ex47Ring)})) :=
-    compl_annihilatorGraph_ex47Ring_iso.symm.trans eJoin
+    complAnnihilatorGraphEx47RingIso.symm.trans eJoin
   have hx_mem : ex47X ∈ setAnn ex47Ring (Ring.zeroDivisors ex47Ring) := by
     rw [setAnn_zeroDivisors_ex47Ring_eq_nilradical, mem_nilradical]
     refine ⟨2, ?_⟩

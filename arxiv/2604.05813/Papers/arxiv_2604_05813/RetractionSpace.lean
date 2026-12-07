@@ -57,12 +57,12 @@ Garbulińska-Węgrzyn, and Popławski (`arXiv:2604.05813v1`), under standard Lea
 
 `main.tex` (`arXiv:2604.05813v1`):
 - Section 1, Theorem 1.4 (lines 531–537).
-- Section 4, Proposition 4.2 (`\label{inter}`, lines 1405–1415).
-- Section 4, Proposition 4.3 (`\label{gd}`, lines 1418–1488).
+- Section 4, Proposition 4.2 (lines 1405–1415).
+- Section 4, Proposition 4.3 (lines 1418–1488).
 - Section 4, Theorem 4.5 (lines 1532–1537).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 
@@ -138,28 +138,28 @@ instance instCountableRatExtCompletion (idx : RatExtIndex) : Countable (RatExtCo
 
 /-- The set $B_{A,r,i',p,b,n,x} = \{U \in \mathcal{R}(\mathbb{U}) :
 d(U(i'(x)), i'(r(x))) < 5 / (n + 1)\}$ from Proposition 4.2. -/
-def retractBSet (idx : RatExtIndex) (comp : RatExtCompletion idx)
+@[expose] def retractBSet (idx : RatExtIndex) (comp : RatExtCompletion idx)
     (x : ↑(insert idx.b idx.A)) : Set LipschitzRetraction :=
   {U | dist (U (coeRat (comp.i' x))) (coeRat (comp.i' (idx.r x))) <
     5 * (1 / ((idx.n : ℝ) + 1))}
 
 /-- The set $C_{A,r,i',p,b,n,x} = \{U \in \mathcal{R}(\mathbb{U}) :
 |D_U(i'(x)) - p(x)| < 3 / (n + 1)\}$ from Proposition 4.2. -/
-def retractCSet (idx : RatExtIndex) (comp : RatExtCompletion idx)
+@[expose] def retractCSet (idx : RatExtIndex) (comp : RatExtCompletion idx)
     (x : ↑(insert idx.b idx.A)) : Set LipschitzRetraction :=
   {U | |retractDist U (coeRat (comp.i' x)) - (idx.q x : ℝ)| <
     3 * (1 / ((idx.n : ℝ) + 1))}
 
 /-- The set $E_{A,r,i,p,b,n,x} = \{U \in \mathcal{R}(\mathbb{U}) :
 d(U(i(x)), i(r(x))) < 1 / (n + 1)\}$ from Proposition 4.2. -/
-def retractESet (idx : RatExtIndex) (x : idx.A) : Set LipschitzRetraction :=
+@[expose] def retractESet (idx : RatExtIndex) (x : idx.A) : Set LipschitzRetraction :=
   {U | dist (U (coeRat (idx.i x)))
     (coeRat (idx.i ⟨(idx.r ⟨x.1, Finset.mem_insert_of_mem x.2⟩).1, idx.hA x⟩)) <
     1 / ((idx.n : ℝ) + 1)}
 
 /-- The set $F_{A,r,i,p,b,n,x} = \{U \in \mathcal{R}(\mathbb{U}) :
 |D_U(i(x)) - p(x)| < 1 / (n + 1)\}$ from Proposition 4.2. -/
-def retractFSet (idx : RatExtIndex) (x : idx.A) : Set LipschitzRetraction :=
+@[expose] def retractFSet (idx : RatExtIndex) (x : idx.A) : Set LipschitzRetraction :=
   {U | |retractDist U (coeRat (idx.i x)) -
     (idx.q ⟨x.1, Finset.mem_insert_of_mem x.2⟩ : ℝ)| < 1 / ((idx.n : ℝ) + 1)}
 
@@ -608,7 +608,7 @@ theorem isGδ_compl_retractFSet_pointwiseRetract (idx : RatExtIndex) (x : idx.A)
   isGδ_compl_abs_retractDist_lt_pointwiseRetract (coeRat (idx.i x))
     (idx.q ⟨x.1, Finset.mem_insert_of_mem x.2⟩ : ℝ) (1 / ((idx.n : ℝ) + 1))
 
-/-- **Proposition 4.3(ii) (`\label{gd}`, $\tau_{pr}$ part)**: $\mathcal{U}(\mathbb{U})$ is a
+/-- **Proposition 4.3(ii) ($\tau_{pr}$ part)**: $\mathcal{U}(\mathbb{U})$ is a
 $G_\delta$ subset of $(\mathcal{R}(\mathbb{U}), \tau_{pr})$. -/
 theorem isGδ_universalRetractionSet_pointwiseRetract :
     @IsGδ _ pointwiseRetractTopology UniversalRetractionSet := by
@@ -639,7 +639,7 @@ theorem isBoldfacePi0_two_universalRetractionSet_pointwiseRetract :
   (@isBoldfacePi0_two_iff_isGδ _ pointwiseRetractTopology _).mpr
     isGδ_universalRetractionSet_pointwiseRetract
 
-/-- **Proposition 4.3(ii) (`\label{gd}`, $\tau_u$ part)**: $\mathcal{U}(\mathbb{U})$ is a
+/-- **Proposition 4.3(ii) ($\tau_u$ part)**: $\mathcal{U}(\mathbb{U})$ is a
 $G_\delta$ subset of $(\mathcal{R}(\mathbb{U}), \tau_u)$. -/
 theorem isGδ_universalRetractionSet_uniform :
     @IsGδ _ uniformTopology UniversalRetractionSet := by
@@ -696,7 +696,7 @@ theorem preimage_retractCSet_fixedRetract_eq_empty_or_univ (F : Set CompleteUrys
     rw [R.2]
     exact h
 
-/-- **Proposition 4.3(iii) (`\label{gd}`, $\tau_{pr}$ part)**: for any retract
+/-- **Proposition 4.3(iii) ($\tau_{pr}$ part)**: for any retract
 $F \subseteq \mathbb{U}$, $\mathcal{U}(\mathbb{U}, F)$ is a $G_\delta$ subset of
 $(\mathcal{R}(\mathbb{U}, F), \tau_{pr})$. -/
 theorem isGδ_universalFixedRetractSubtypeSet_pointwiseRetract (F : Set CompleteUrysohn) :
@@ -709,7 +709,7 @@ theorem isGδ_universalFixedRetractSubtypeSet_pointwiseRetract (F : Set Complete
     continuous_induced_dom
   exact isGδ_universalRetractionSet_pointwiseRetract.preimage hcont
 
-/-- **Proposition 4.3(iii) (`\label{gd}`, $\tau_p$ part)**: for any retract
+/-- **Proposition 4.3(iii) ($\tau_p$ part)**: for any retract
 $F \subseteq \mathbb{U}$, $\mathcal{U}(\mathbb{U}, F)$ is a $G_\delta$ subset of
 $(\mathcal{R}(\mathbb{U}, F), \tau_p)$. -/
 theorem isGδ_universalFixedRetractSubtypeSet_pointwise (F : Set CompleteUrysohn) :
@@ -718,7 +718,7 @@ theorem isGδ_universalFixedRetractSubtypeSet_pointwise (F : Set CompleteUrysohn
   rw [← subspaceTopology_pointwiseRetract_eq_pointwise F]
   exact isGδ_universalFixedRetractSubtypeSet_pointwiseRetract F
 
-/-- **Proposition 4.3(iii) (`\label{gd}`, $\tau_u$ part)**: for any retract
+/-- **Proposition 4.3(iii) ($\tau_u$ part)**: for any retract
 $F \subseteq \mathbb{U}$, $\mathcal{U}(\mathbb{U}, F)$ is a $G_\delta$ subset of
 $(\mathcal{R}(\mathbb{U}, F), \tau_u)$. -/
 theorem isGδ_universalFixedRetractSubtypeSet_uniform (F : Set CompleteUrysohn) :

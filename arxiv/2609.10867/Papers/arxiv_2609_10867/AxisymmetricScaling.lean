@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Adarsh Ganeshram, Valentin Duruisseaux, and
 Anima Anandkumar, "Self-Similar Singularity of the Euler Equations on R^3",
-arXiv:2609.10867 (v1), https://arxiv.org/abs/2609.10867v1. Original paper copyright (c) 2026 the
+arXiv:2609.10867 (v2), https://arxiv.org/abs/2609.10867v2. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 Three-dimensional axisymmetric Hou–Luo velocity-vorticity-streamfunction calculus, the
 axis-regular elliptic operator $\mathcal{E} = \partial_r^2 + \frac{3}{r}\partial_r + \partial_z^2$,
 the convection-varied axisymmetric Euler equations, and two-parameter $(\eta, \alpha)$ scaling
-symmetries from `arXiv:2609.10867v1`.
+symmetries from `arXiv:2609.10867v2`.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ symmetries from `arXiv:2609.10867v1`.
 
 ## Source correspondence
 
-* Source preprint: `arXiv:2609.10867v1` (`main_short_version.tex` Section 1.1;
+* Source preprint: `arXiv:2609.10867v2` (`main_short_version.tex` Section 1.1;
   `main_supplemental.tex` Sections 1.1, 3.2.2, 5.1, 10, and 14).
 * `\label{sec: The 3D Axisymmetric Equations}`, `\eqref{eq:vector_potential}`,
   `\eqref{eq:scaled_vars}`, `\eqref{eq:stream}`, `\eqref{eq:rescaled_stream_relations}`,

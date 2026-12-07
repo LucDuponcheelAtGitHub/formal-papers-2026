@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. S. Behmanush, M. Küçükaslan, "A
-   generalization of the Lebesgue density theorem via modulus density", arXiv:2604.13626,
+   generalization of the Lebesgue density theorem via modulus density", arXiv:2604.13626v1,
    https://arxiv.org/abs/2604.13626. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,56 +16,55 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Modulus Functions, Modulus Density Points, and Condition (A)
 
-This module formalizes Section 1 (Definitions 1.1–1.3, Theorem 1.4, Proposition 1.5, Theorem 1.6,
-Definition 1.8, Theorem 1.9, and Theorem 1.10) of H. S. Behmanush and M. Küçükaslan,
-*A generalization of the Lebesgue density theorem via modulus density* (`arXiv:2604.13626`), under
-standard Lean axioms.
+This module formalizes Section 1 (Definitions 1–4, Proposition 1, and Theorems 1–4) of
+H. S. Behmanush and M. Küçükaslan, *A generalization of the Lebesgue density theorem via modulus
+density* (`arXiv:2604.13626v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.13626».IsModulus`, `Papers.«arxiv-2604.13626».ModulusFunction`: modulus
+* `Papers.arxiv_2604_13626.IsModulus`, `Papers.arxiv_2604_13626.ModulusFunction`: modulus
   functions $\gamma : [0, \infty) \to [0, \infty)$ together with basic subadditivity, monotonicity,
   and continuity lemmas and standard examples (`idModulus`, `rpowModulus`, `ratModulus`).
-* `Papers.«arxiv-2604.13626».rightModulusDensityAt`,
-  `Papers.«arxiv-2604.13626».leftModulusDensityAt`, `Papers.«arxiv-2604.13626».modulusDensityAt`,
-  `Papers.«arxiv-2604.13626».modulusDensityPoints`,
-  `Papers.«arxiv-2604.13626».rightModulusDensityPoints`,
-  `Papers.«arxiv-2604.13626».leftModulusDensityPoints`,
-  `Papers.«arxiv-2604.13626».IsModulusDispersionPoint`: one-sided and two-sided $\gamma$-densities,
+* `Papers.arxiv_2604_13626.rightModulusDensityAt`,
+  `Papers.arxiv_2604_13626.leftModulusDensityAt`, `Papers.arxiv_2604_13626.modulusDensityAt`,
+  `Papers.arxiv_2604_13626.modulusDensityPoints`,
+  `Papers.arxiv_2604_13626.rightModulusDensityPoints`,
+  `Papers.arxiv_2604_13626.leftModulusDensityPoints`,
+  `Papers.arxiv_2604_13626.IsModulusDispersionPoint`: one-sided and two-sided $\gamma$-densities,
   $\gamma$-density points, and $\gamma$-dispersion points.
-* `Papers.«arxiv-2604.13626».mem_modulusDensityPoints_iff_mem_left_and_right`: characterization of
+* `Papers.arxiv_2604_13626.mem_modulusDensityPoints_iff_mem_left_and_right`: characterization of
   $\gamma$-density points as simultaneous left and right $\gamma$-density points.
-* `Papers.«arxiv-2604.13626».modulusDensityPoints_eq_of_asymp_equiv`: invariance of
+* `Papers.arxiv_2604_13626.modulusDensityPoints_eq_of_asymp_equiv`: invariance of
   $\mathcal{D}_\gamma(A)$ under asymptotic equivalence of modulus functions near $0^+$.
-* `Papers.«arxiv-2604.13626».modulusDensityPoints_subset_lebesgueDensityPoints`: every
+* `Papers.arxiv_2604_13626.modulusDensityPoints_subset_lebesgueDensityPoints`: every
   $\gamma$-density point of a Lebesgue-measurable set is a Lebesgue density point.
-* `Papers.«arxiv-2604.13626».SatisfiesConditionA`,
-  `Papers.«arxiv-2604.13626».lebesgueDensityPoints_subset_modulusDensityPoints_of_conditionA`,
-  `Papers.«arxiv-2604.13626».modulusDensityPoints_eq_lebesgueDensityPoints_of_conditionA`,
-  `Papers.«arxiv-2604.13626».measure_symmDiff_modulusDensityPoints_eq_zero`: Condition (A) and the
+* `Papers.arxiv_2604_13626.SatisfiesConditionA`,
+  `Papers.arxiv_2604_13626.lebesgueDensityPoints_subset_modulusDensityPoints_of_conditionA`,
+  `Papers.arxiv_2604_13626.modulusDensityPoints_eq_lebesgueDensityPoints_of_conditionA`,
+  `Papers.arxiv_2604_13626.measure_symmDiff_modulusDensityPoints_eq_zero`: Condition (A) and the
   modulus Lebesgue Density Theorem.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2604.13626`, Section 1):
-  * Definition at lines 113–126: `IsModulus`, `ModulusFunction`, `ModulusFunction.sub_le_sub_left`,
+* `main.tex` (`arXiv:2604.13626v1`, Section 1):
+  * Definition 1 (lines 113–126): `IsModulus`, `ModulusFunction`, `ModulusFunction.sub_le_sub_left`,
     `idModulus`, `rpowModulus`, `ratModulus`.
-  * Definition at lines 127–138: `rightModulusDensityAt`, `leftModulusDensityAt`,
+  * Definition 2 (lines 127–138): `rightModulusDensityAt`, `leftModulusDensityAt`,
     `modulusDensityAt`, `modulusDensityPoints`, `rightModulusDensityPoints`,
     `leftModulusDensityPoints`, `modulusDensityPoints_idModulus_eq_essentialInterior`.
-  * Definition at lines 139–142: `IsModulusDispersionPoint`.
-  * Theorem at lines 144–214: `mem_modulusDensityPoints_iff_mem_left_and_right`.
-  * Proposition at lines 222–238 (`\label{pn1.5}`): `modulusDensityPoints_eq_of_asymp_equiv`.
-  * Theorem at lines 239–255 (`\label{thm6}`): `modulusDensityPoints_subset_lebesgueDensityPoints`.
-  * Definition at lines 327–334: `SatisfiesConditionA`.
-  * Theorem at lines 335–364 (`\label{thm3}`):
-    `lebesgueDensityPoints_subset_modulusDensityPoints_of_conditionA`.
-  * Theorem at lines 366–384 (`\label{m3}`):
+  * Definition 3 (lines 139–142): `IsModulusDispersionPoint`.
+  * Theorem 1 (lines 144–214): `mem_modulusDensityPoints_iff_mem_left_and_right`.
+  * Proposition 1 (lines 222–238): `modulusDensityPoints_eq_of_asymp_equiv`.
+  * Theorem 2 (lines 239–255): `modulusDensityPoints_subset_lebesgueDensityPoints`.
+  * Definition 4 (lines 327–334): `SatisfiesConditionA`.
+  * Theorem 3 (lines 335–364): `lebesgueDensityPoints_subset_modulusDensityPoints_of_conditionA`.
+  * Theorem 4 (lines 366–384):
     `modulusDensityPoints_eq_lebesgueDensityPoints_of_conditionA`,
     `measure_symmDiff_modulusDensityPoints_eq_zero`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal
@@ -77,7 +76,7 @@ namespace Papers.arxiv_2604_13626
 /-- A function `γ : ℝ → ℝ` is a **modulus function** on `[0, ∞)` if `γ(a) = 0 ↔ a = 0` on
 `[0, ∞)`, `γ` is non-negative and subadditive on `[0, ∞)`, right-continuous at `0`, and
 monotone (non-decreasing) on `[0, ∞)`. -/
-def IsModulus (γ : ℝ → ℝ) : Prop :=
+@[expose] def IsModulus (γ : ℝ → ℝ) : Prop :=
   (∀ a : ℝ, 0 ≤ a → 0 ≤ γ a) ∧
   (∀ a : ℝ, 0 ≤ a → (γ a = 0 ↔ a = 0)) ∧
   (∀ a b : ℝ, 0 ≤ a → 0 ≤ b → γ (a + b) ≤ γ a + γ b) ∧
@@ -216,7 +215,7 @@ end ModulusFunction
 /-! ### Standard examples of modulus functions -/
 
 /-- The identity modulus function `γ(t) = t` (recovering classical Lebesgue density). -/
-def idModulus : ModulusFunction where
+@[expose] def idModulus : ModulusFunction where
   toFun := id
   nonneg' _ ha := ha
   eq_zero_iff' _ _ := Iff.rfl
@@ -227,7 +226,7 @@ def idModulus : ModulusFunction where
 @[simp] theorem idModulus_apply (t : ℝ) : idModulus t = t := rfl
 
 /-- The fractional power modulus function `γ(t) = t ^ p` (`0 < p < 1`) on `[0, ∞)`. -/
-noncomputable def rpowModulus (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : ModulusFunction where
+@[expose] noncomputable def rpowModulus (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : ModulusFunction where
   toFun t := if 0 ≤ t then t ^ p else 0
   nonneg' t ht := by
     rw [ite_eq_left_iff.mpr fun h ↦ absurd ht h]
@@ -258,7 +257,7 @@ noncomputable def rpowModulus (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : ModulusFun
   ite_eq_left_iff.mpr fun h ↦ absurd ht h
 
 /-- The rational concave modulus function `γ(t) = t / (1 + t)` on `[0, ∞)`. -/
-noncomputable def ratModulus : ModulusFunction where
+@[expose] noncomputable def ratModulus : ModulusFunction where
   toFun t := if 0 ≤ t then t / (1 + t) else 0
   nonneg' t ht := by
     rw [ite_eq_left_iff.mpr fun h ↦ absurd ht h]
@@ -310,22 +309,22 @@ noncomputable def ratModulus : ModulusFunction where
 
 /-- `A` has **right `γ`-density** `d` at `x` when
 `γ(|(x, x + α) ∩ A|) / γ(α) → d` as `α → 0⁺`. -/
-def rightModulusDensityAt (γ : ModulusFunction) (A : Set ℝ) (x d : ℝ) : Prop :=
+@[expose] def rightModulusDensityAt (γ : ModulusFunction) (A : Set ℝ) (x d : ℝ) : Prop :=
   Tendsto (fun α : ℝ ↦ γ (volume.real (Ioo x (x + α) ∩ A)) / γ α) (𝓝[>] 0) (𝓝 d)
 
 /-- `A` has **left `γ`-density** `d` at `x` when
 `γ(|(x - α, x) ∩ A|) / γ(α) → d` as `α → 0⁺`. -/
-def leftModulusDensityAt (γ : ModulusFunction) (A : Set ℝ) (x d : ℝ) : Prop :=
+@[expose] def leftModulusDensityAt (γ : ModulusFunction) (A : Set ℝ) (x d : ℝ) : Prop :=
   Tendsto (fun α : ℝ ↦ γ (volume.real (Ioo (x - α) x ∩ A)) / γ α) (𝓝[>] 0) (𝓝 d)
 
 /-- `A` has **`γ`-density** `d` at `x` when
 `γ(|(x - α, x + α) ∩ A|) / γ(2α) → d` as `α → 0⁺`. -/
-def modulusDensityAt (γ : ModulusFunction) (A : Set ℝ) (x d : ℝ) : Prop :=
+@[expose] def modulusDensityAt (γ : ModulusFunction) (A : Set ℝ) (x d : ℝ) : Prop :=
   Tendsto (fun α : ℝ ↦ γ (volume.real (Ioo (x - α) (x + α) ∩ A)) / γ (2 * α)) (𝓝[>] 0) (𝓝 d)
 
 /-- The set $\mathcal{D}_\gamma(A)$ of **`γ`-density points** of `A`, i.e., points `x` at which
 `Aᶜ` has `γ`-density `0`. -/
-def modulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) : Set ℝ :=
+@[expose] def modulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) : Set ℝ :=
   {x : ℝ | modulusDensityAt γ Aᶜ x 0}
 
 /-- Definitional unfolding of `modulusDensityPoints`. -/
@@ -340,7 +339,7 @@ theorem modulusDensityPoints_def (γ : ModulusFunction) (A : Set ℝ) :
   Iff.rfl
 
 /-- The set $\mathcal{D}_\gamma^+(A)$ of **right `γ`-density points** of `A`. -/
-def rightModulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) : Set ℝ :=
+@[expose] def rightModulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) : Set ℝ :=
   {x : ℝ | rightModulusDensityAt γ Aᶜ x 0}
 
 /-- Membership characterization of `rightModulusDensityPoints`. -/
@@ -350,7 +349,7 @@ def rightModulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) : Set ℝ :=
   Iff.rfl
 
 /-- The set $\mathcal{D}_\gamma^-(A)$ of **left `γ`-density points** of `A`. -/
-def leftModulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) : Set ℝ :=
+@[expose] def leftModulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) : Set ℝ :=
   {x : ℝ | leftModulusDensityAt γ Aᶜ x 0}
 
 /-- Membership characterization of `leftModulusDensityPoints`. -/
@@ -516,9 +515,9 @@ theorem modulusDensityPoints_idModulus_eq_essentialInterior {A : Set ℝ}
   rw [TauCeti.mem_essentialInterior]
   exact mem_modulusDensityPoints_idModulus_iff_hasDensityAt_one hA
 
-/-! ### Theorem 1.4: Two-sided vs. one-sided modulus density points -/
+/-! ### Theorem 1: Two-sided vs. one-sided modulus density points -/
 
-/-- **Theorem 1.4**: For any modulus function `γ` and subset `A ⊆ ℝ`, `x` is a `γ`-density point of
+/-- **Theorem 1**: For any modulus function `γ` and subset `A ⊆ ℝ`, `x` is a `γ`-density point of
 `A` if and only if `x` is both a left and a right `γ`-density point of `A`. -/
 theorem mem_modulusDensityPoints_iff_mem_left_and_right (γ : ModulusFunction) (A : Set ℝ) (x : ℝ) :
     x ∈ modulusDensityPoints γ A ↔
@@ -596,9 +595,9 @@ theorem mem_modulusDensityPoints_iff_mem_left_and_right (γ : ModulusFunction) (
         _ = γ (volume.real (Ioo (x - α) x ∩ Aᶜ)) / γ α +
               γ (volume.real (Ioo x (x + α) ∩ Aᶜ)) / γ α := add_div _ _ _
 
-/-! ### Proposition 1.5: Equivalence of modulus density points under asymptotic ratio bounds -/
+/-! ### Proposition 1: Equivalence of modulus density points under asymptotic ratio bounds -/
 
-/-- **Proposition 1.5**: If there exist `a, b, δ > 0` such that `a ≤ γ₁(t) / γ₂(t) ≤ b` for all
+/-- **Proposition 1**: If there exist `a, b, δ > 0` such that `a ≤ γ₁(t) / γ₂(t) ≤ b` for all
 `0 < t < δ`, then `modulusDensityPoints γ₁ A = modulusDensityPoints γ₂ A` for every `A : Set ℝ`. -/
 theorem modulusDensityPoints_eq_of_asymp_equiv {γ₁ γ₂ : ModulusFunction}
     (h : ∃ a b δ : ℝ, 0 < a ∧ 0 < b ∧ 0 < δ ∧
@@ -649,9 +648,9 @@ theorem modulusDensityPoints_eq_of_asymp_equiv {γ₁ γ₂ : ModulusFunction}
       rw [div_le_iff₀ hg₁, le_inv_mul_iff₀ ha, mul_comm]
       exact ⟨(div_le_iff₀ hg₂).1 h2, (le_div_iff₀ hg₂).1 h1⟩)
 
-/-! ### Theorem 1.6: Every `γ`-density point is a Lebesgue density point -/
+/-! ### Theorem 2: Every `γ`-density point is a Lebesgue density point -/
 
-/-- **Theorem 1.6**: For any modulus function `γ` and any Lebesgue measurable set `A ⊆ ℝ`, every
+/-- **Theorem 2**: For any modulus function `γ` and any Lebesgue measurable set `A ⊆ ℝ`, every
 `γ`-density point of `A` is a Lebesgue density point of `A`. -/
 theorem modulusDensityPoints_subset_lebesgueDensityPoints (γ : ModulusFunction) {A : Set ℝ}
     (hA : NullMeasurableSet A volume) :
@@ -703,12 +702,12 @@ theorem modulusDensityPoints_subset_lebesgueDensityPoints (γ : ModulusFunction)
   rw [abs_of_nonneg (div_nonneg measureReal_nonneg h2α_pos.le)]
   exact hlt_eps
 
-/-! ### Definition 1.8 and Theorems 1.9–1.10: Condition (A) and the Modulus Density Theorem -/
+/-! ### Definition 4 and Theorems 3–4: Condition (A) and the Modulus Density Theorem -/
 
-/-- **Condition (A)** (Definition 1.8): a modulus function `γ` satisfies Condition (A) if for every
+/-- **Condition (A)** (Definition 4): a modulus function `γ` satisfies Condition (A) if for every
 `ε > 0` there exist `c ∈ (0, 1)` and `δ > 0` such that `γ(c * t) / γ(t) < ε` for all
 `0 < t < δ`. -/
-def SatisfiesConditionA (γ : ModulusFunction) : Prop :=
+@[expose] def SatisfiesConditionA (γ : ModulusFunction) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ c δ : ℝ, 0 < c ∧ c < 1 ∧ 0 < δ ∧
     ∀ t : ℝ, 0 < t → t < δ → γ (c * t) / γ t < ε
 
@@ -738,7 +737,7 @@ theorem satisfiesConditionA_rpowModulus (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) :
       rw [← Real.rpow_mul (half_pos hε).le, one_div_mul_cancel hp0.ne', Real.rpow_one]
     _ < ε := half_lt_self hε
 
-/-- **Theorem 1.9**: If `γ` satisfies Condition (A) and `A` is Lebesgue measurable, then every
+/-- **Theorem 3**: If `γ` satisfies Condition (A) and `A` is Lebesgue measurable, then every
 Lebesgue density point of `A` is a `γ`-density point of `A`. -/
 theorem lebesgueDensityPoints_subset_modulusDensityPoints_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) {A : Set ℝ} (hA : NullMeasurableSet A volume) :
@@ -777,7 +776,7 @@ theorem lebesgueDensityPoints_subset_modulusDensityPoints_of_conditionA {γ : Mo
     (div_nonneg (γ.nonneg measureReal_nonneg) (γ.nonneg h2α_pos.le))]
   exact hbound
 
-/-- **Theorem 1.10 (Part 1)**: If `γ` satisfies Condition (A) and `A` is Lebesgue measurable,
+/-- **Theorem 4 (Part 1)**: If `γ` satisfies Condition (A) and `A` is Lebesgue measurable,
 then $\mathcal{D}_\gamma(A) = \Phi(A)$. -/
 theorem modulusDensityPoints_eq_lebesgueDensityPoints_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) {A : Set ℝ} (hA : NullMeasurableSet A volume) :
@@ -785,7 +784,7 @@ theorem modulusDensityPoints_eq_lebesgueDensityPoints_of_conditionA {γ : Modulu
   Subset.antisymm (modulusDensityPoints_subset_lebesgueDensityPoints γ hA)
     (lebesgueDensityPoints_subset_modulusDensityPoints_of_conditionA hγ hA)
 
-/-- **Theorem 1.10 (Part 2 — Modulus Lebesgue Density Theorem)**: If `γ` satisfies Condition (A)
+/-- **Theorem 4 (Part 2 — Modulus Lebesgue Density Theorem)**: If `γ` satisfies Condition (A)
 and `A` is Lebesgue measurable, then $|A \Delta \mathcal{D}_\gamma(A)| = 0$. -/
 theorem measure_symmDiff_modulusDensityPoints_eq_zero {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) {A : Set ℝ} (hA : NullMeasurableSet A volume) :

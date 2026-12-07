@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Paul Hametner, Fred Tyrrell,
-"Beating product constructions for linear equations over finite fields", arXiv:2606.12194 (v1),
+"Beating product constructions for linear equations over finite fields", arXiv:2606.12194 (v2),
 https://arxiv.org/abs/2606.12194v1. Original paper copyright (c) 2026 Paul Hametner, Fred Tyrrell,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -14,10 +14,10 @@ public import PaperLib.Combinatorics.Additive.LinearEquation
 import Mathlib.Tactic.Positivity
 
 /-!
-# No Asymptotically Optimal Cap Set (`arXiv:2606.12194v1`, Sections 1.1, 2, and 4)
+# No Asymptotically Optimal Cap Set (`arXiv:2606.12194v2`, Sections 1.1, 2, and 4)
 
 This module formalizes the cap-set results of Paul Hametner and Fred Tyrrell,
-"Beating product constructions for linear equations over finite fields" (`arXiv:2606.12194v1`),
+"Beating product constructions for linear equations over finite fields" (`arXiv:2606.12194v2`),
 showing that no fixed cap set in `(ZMod 3)^n` (`n ≥ 1`) achieves an asymptotically optimal
 exponential growth rate by direct products alone:
 
@@ -71,7 +71,7 @@ explicit (at `n = 0`, `Fin 0 → ZMod 3` is a singleton, where `A = {0}` has no 
 
 ## Source correspondence
 
-Corresponds to the cap-set results of `arXiv:2606.12194v1` (`main.tex`):
+Corresponds to the cap-set results of `arXiv:2606.12194v2` (`main.tex`):
 
 * Abstract (`|B|^{1/m} > |A|^{1/n}` for cap sets): `Papers.arxiv_2606_12194.exists_capSet_rpow_gt`
 * Section 1.1, `\thlabel{capmain}`: `Papers.arxiv_2606_12194.exists_capSet_two_mul_mul`,

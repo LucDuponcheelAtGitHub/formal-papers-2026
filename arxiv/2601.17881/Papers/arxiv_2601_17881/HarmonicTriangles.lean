@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_17881.YffPoints
 # Harmonic Triangles and the Line $Y_1 Y_2$ (Section 5)
 
 Formalization of Section 5 (*Harmonic Triangles*) of Rabinowitz and García Capitán,
-*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v1`), proving under
+*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v2`), proving under
 standard Lean axioms:
 
 * `IsHarmonicTriangle`, `oppSide`, `prevSide`, `oppMidpoint`: harmonic-mean side predicate and
@@ -35,7 +35,7 @@ standard Lean axioms:
 * Theorem 5.7: `harmonic_iff_midpoint_mem_yffLine`.
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 5, Theorems 5.1–5.7 (`\label{thm:medial}` through `\label{thm:X2}` and side
     bisection).
 

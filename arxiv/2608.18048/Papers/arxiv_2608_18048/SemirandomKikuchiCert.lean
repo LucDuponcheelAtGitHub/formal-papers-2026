@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,20 +16,20 @@ public import Papers.arxiv_2608_18048.TraceMethod
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Existence of Semirandom Kikuchi Spectral Certificates (Lemma 4.7)
+# Existence of Semirandom Kikuchi Spectral Certificates (Lemma 4.8)
 
-This module formalizes Lemma 4.7 of `arXiv:2608.18048` under
+This module formalizes Lemma 4.8 of `arXiv:2608.18048v1` under
 standard Lean axioms, building on `SemirandomPruning` and the 3-class Kikuchi trace method
 `expected_trace_bound_pair` in `TraceMethod`.
 
 ## Main declarations
 
-- `exists_semirandom_spectral_certificate_whp`: Lemma 4.7.
+- `exists_semirandom_spectral_certificate_whp`: Lemma 4.8.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`), Section 4 & Section 4.3,
-  Lemma 4.7 (`\label{lem:crossspecnorm}`, lines 549–556, 649–671).
+- `main.tex` (`arXiv:2608.18048v1`), Section 4 & Section 4.3,
+  Lemma 4.8 (lines 549–556, 649–671).
 -/
 
 public section
@@ -78,7 +78,7 @@ private lemma two_pow_neg_two_mul_ceil_le_skc {n k : ℕ} (hn2 : 2 ≤ n) (hk1 :
     linarith
   linarith
 
-/-- Trace-method norm tail for the normalized pruned Kikuchi matrix `Γ` in Lemma 4.7. -/
+/-- Trace-method norm tail for the normalized pruned Kikuchi matrix `Γ` in Lemma 4.8. -/
 private lemma semirandom_kikuchi_norm_tail {Ω : Type*} [MeasurableSpace Ω]
     {P_meas : Measure Ω} {n k : ℕ} [NeZero k] (hk : Odd k) (hk3 : 3 ≤ k) (hn2 : 2 ≤ n)
     {H : Finset (Fin k → Fin n)} (P : RegularPartition H) {b : Ω → (Fin k → Fin n) → ℝ}
@@ -693,7 +693,7 @@ private lemma semirandom_kikuchi_norm_tail {Ω : Type*} [MeasurableSpace Ω]
         rw [hk_sub]; linarith
     _ = 1 / (n : ℝ) := by rw [Real.rpow_neg_one, one_div]
 
-/-- **Lemma 4.7 (`\label{lem:crossspecnorm}`, sharp $\delta / 4$ form)**: under the
+/-- **Lemma 4.8 (sharp $\delta / 4$ form)**: under the
 degree-regularity hypotheses on $\mathcal{H}$, $|\mathcal{H}| \ge n^{k/2 + \delta}$,
 $\gamma \ge \sqrt{60}\,n^{-\delta/4}$, and $8192 k^4 \log^3 n \le n^{\delta / 18}$, there exists a
 deterministic subset `keep` such that `zeroPadSubmatrix keep (partKikuchiMatrix H P (b ω))` is a
@@ -867,7 +867,7 @@ theorem exists_semirandom_spectral_certificate_whp_quarter {Ω : Type*} [Measura
     _ = 1 / (n : ℝ) ^ 2 + (n : ℝ) ^ (k - 1) * Real.exp (-(n : ℝ) ^ (δ / 2) / 24) + 1 / (n : ℝ) := by
         ring
 
-/-- **Lemma 4.7**: under the degree-regularity hypotheses on
+/-- **Lemma 4.8**: under the degree-regularity hypotheses on
 $\mathcal{H}$, $|\mathcal{H}| \ge n^{k/2 + \delta}$, $\gamma \ge \sqrt{60}\,n^{-\delta/4}$, and
 $16384 k^4 \log^3 n \le n^{\delta / 18}$, there exists a deterministic subset `keep` such that
 `zeroPadSubmatrix keep (partKikuchiMatrix H P (b ω))` is a $(\gamma, \delta / 9)$-spectral

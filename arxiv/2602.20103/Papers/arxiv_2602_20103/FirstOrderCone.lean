@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shucheng Kang, Heng Yang, "Local
    Second-Order Limit Dynamics of the Alternating Direction Method of Multipliers for
-   Semidefinite Programming", arXiv:2602.20103 (v1), https://arxiv.org/abs/2602.20103. Original
+   Semidefinite Programming", arXiv:2602.20103 (v3), https://arxiv.org/abs/2602.20103. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 # Local First-Order ADMM Dynamics and Residual Kernel Cone $\mathcal{C}$
 
 Formalizes Sections 4.2–4.3 (`sections/second_order_analysis.tex`) of Kang & Yang
-(`arXiv:2602.20103v1`) up to Proposition 2: directional derivatives of `StandardSdp.admmResidual`,
+(`arXiv:2602.20103v3`) up to Proposition 2: directional derivatives of `StandardSdp.admmResidual`,
 local first- and second-order dynamics (`def:soa:fod-sod`, `eq:soa:fod`, `eq:soa:sod`), firm
 nonexpansiveness and convergence (`lem:soa:convergent-fod`), the residual kernel cone $\mathcal{C}$
 (`eq:soa:coneC`), inner-product stability (`lem:soa:X-inrpod-S`), block-submatrix PSD helpers

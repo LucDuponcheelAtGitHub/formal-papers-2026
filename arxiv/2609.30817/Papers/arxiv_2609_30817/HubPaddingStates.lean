@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rahul Chandelkar, Samrath Singh Chadha,
-   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v1),
+   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v2),
    https://arxiv.org/abs/2609.30817. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2609_30817.HubGraph
 public import Mathlib.Data.Matrix.Block
 
 /-!
-# Zero-Padding States for Matrix Mortality Lower Bounds (`arXiv:2609.30817v1`)
+# Zero-Padding States for Matrix Mortality Lower Bounds (`arXiv:2609.30817v2`)
 
 Pads a nonnegative matrix family `B : α → Matrix Q Q ℕ` with isolated zero states `P` via
 `Matrix.fromBlocks (B a) 0 0 0`, preserving word products on `Q` (`zeroPad_word`,

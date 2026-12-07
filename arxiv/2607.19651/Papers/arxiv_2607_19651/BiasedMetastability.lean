@@ -22,18 +22,18 @@ import Mathlib.Tactic.Ring
 `Theorem 3_2`)
 
 This module formalizes the communication-biased (`0 < α < 1 / (M - 1)`) metastability results in
-Appendix `\ref{ap:part2theorem4}` of Penafiel and Laxa (`arXiv:2607.19651`) using only standard
+Appendix C of Penafiel and Laxa (`arXiv:2607.19651`) using only standard
 Lean axioms:
 - `biased_ae_explosionTime_eq_top` and `biased_hittingTime_tail_tendsto_zero`: almost-sure
   non-explosivity and finite hitting time of `\mathcal{C}_\alpha^{-o}`.
-- `theo3lemm1_2` (`Lemma \ref{theo3lemm1_2}`): uniform `2 * \beta` ladder hitting-time tail bound
+- `theo3lemm1_2` (Lemma 28): uniform `2 * \beta` ladder hitting-time tail bound
   for `\mathcal{L}_\alpha`.
-- `biasedExtendedConsensusSet` and `theo3lemm2_2` (`Lemma \ref{theo3lemm2_2}`): excursion-based
+- `biasedExtendedConsensusSet` and `theo3lemm2_2` (Lemma 29): excursion-based
   exponential survival lower bound on `\mathcal{L}_\alpha^o` and short-time exit-probability upper
   bound on `\mathcal{C}_\alpha^o`.
-- `cAlphaBeta` and `theo3coro2_2` (`Corollary \ref{theo3coro2_2}`): calibrated exit-time scale
+- `cAlphaBeta` and `theo3coro2_2` (Corollary 30): calibrated exit-time scale
   `c_{\alpha,\beta}` and its exponential lower bound.
-- `theorem_3_2` (`Theorem \ref{Theorem 3_2}`): metastability and uniform exponential exit-time
+- `theorem_3_2` (Theorem 31): metastability and uniform exponential exit-time
   convergence on `\mathcal{C}_\alpha^o` as `\beta \to +\infty`.
 -/
 
@@ -271,9 +271,9 @@ theorem biased_hittingTime_tail_tendsto_zero {N M : ℕ} [NeZero N] [NeZero M] (
     (fun v ↦ prop4_2 hM hα hβ v N) hF_mem hms_step hB_hit htot
     (biased_ae_explosionTime_eq_top hM hα β) u
 
-/-! ### Lemma `\ref{theo3lemm1_2}` -/
+/-! ### Lemma 28 -/
 
-/-- Lemma `\ref{theo3lemm1_2}`: uniform `2 * β` hitting-time tail bound for the total biased
+/-- Lemma 28: uniform `2 * β` hitting-time tail bound for the total biased
 ladder set `\mathcal{L}_\alpha` for `0 < α < 1 / (M - 1)`. -/
 theorem theo3lemm1_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {α : ℝ} (hα0 : 0 < α) (hα : α < 1 / ((M : ℝ) - 1)) :
@@ -358,10 +358,10 @@ theorem theo3lemm1_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 �
     have hreal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hle_enn
     rwa [ENNReal.toReal_ofReal (by positivity)] at hreal
 
-/-! ### Biased extended consensus set and Lemma `\ref{theo3lemm2_2}` -/
+/-! ### Biased extended consensus set and Lemma 29 -/
 
 /-- Communication-biased extended consensus set `\hat{\mathcal{C}}_\alpha^o` used in the
-excursion analysis for Lemma `\ref{theo3lemm2_2}`. -/
+excursion analysis for Lemma 29. -/
 def biasedExtendedConsensusSet (N M : ℕ) (α : ℝ) (o : Fin M) :
     Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | u ∈ biasedStateSpace N M α ∧ (∃ b : Fin N, 1 ≤ u b o) ∧
@@ -631,7 +631,7 @@ private theorem biased_basin_to_ladder_nearGreedy {N M : ℕ} [NeZero N] [NeZero
     rw [show (e.symm b).1 + 1 + (N - 1 - (e.symm b).1) = N by omega] at hb_o hb_p
     change S N b p = -gammaParam M α * S N b o; rw [hb_p p hpo, hb_o]
 
-/-- Lemma `\ref{theo3lemm2_2}`: exponential lower bound on survival out of `\mathcal{L}_\alpha^o`
+/-- Lemma 29: exponential lower bound on survival out of `\mathcal{L}_\alpha^o`
 and short-time exit probability upper bound from `\mathcal{C}_\alpha^o` for `0 < α < 1 / (M - 1)`.
 -/
 theorem theo3lemm2_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
@@ -815,8 +815,8 @@ theorem theo3lemm2_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 �
     rw [ENNReal.toReal_ofReal (by positivity)] at hreal
     exact hreal.trans_eq (by dsimp [δ, C]; ring)
 
-/-! ### Calibrated scale `c_{\alpha,\beta}`, Corollary `\ref{theo3coro2_2}`, and
-`Theorem \ref{Theorem 3_2}` -/
+/-! ### Calibrated scale `c_{\alpha,\beta}`, Corollary 30, and
+Theorem 31 -/
 
 private theorem canonBiasedLadder_calibrated_exists {N M : ℕ} [NeZero N] [NeZero M]
     (hN : 2 ≤ N) (hM : 2 ≤ M) {α β : ℝ} (hα0 : 0 < α) (hα : α < 1 / ((M : ℝ) - 1)) (hβ : 0 ≤ β) :
@@ -866,7 +866,7 @@ theorem cAlphaBeta_spec_all {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM
   rwa [Measure.real, biasedProcess_ladder_hittingTime_gt_eq hM α β hl
     (mem_biasedSet_iff.mp (canonBiasedLadder_mem_biasedLadderSet α 0))]
 
-/-- Corollary `\ref{theo3coro2_2}`: exponential lower bound on the calibrated scale
+/-- Corollary 30: exponential lower bound on the calibrated scale
 `c_{\alpha,\beta}` for `0 < α < 1 / (M - 1)` and `β ≥ 0`. -/
 theorem theo3coro2_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {α : ℝ} (hα0 : 0 < α) (hα : α < 1 / ((M : ℝ) - 1)) {β : ℝ} (hβ : 0 ≤ β) :
@@ -888,7 +888,7 @@ theorem theo3coro2_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 �
   field_simp [Nat.cast_ne_zero.mpr (by omega : N ≠ 0),
     show (M : ℝ) + 1 ≠ 0 by positivity, (Real.exp_pos _).ne']
 
-/-- `Theorem \ref{Theorem 3_2}`: metastability and uniform exponential exit-time convergence on
+/-- Theorem 31: metastability and uniform exponential exit-time convergence on
 `\mathcal{C}_\alpha^o` for the communication-biased model (`0 < α < 1 / (M - 1)`) as `β → +∞`. -/
 theorem theorem_3_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {α : ℝ} (hα0 : 0 < α) (hα : α < 1 / ((M : ℝ) - 1)) :

@@ -20,11 +20,11 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Hom-Quadri-Dendriform Algebras and Relative Averaging (`arXiv:2601.00040v1`, Section 2)
+# Hom-Quadri-Dendriform Algebras and Relative Averaging (`arXiv:2601.00040v2`, Section 2)
 
 Formalization of Section 2 of A. Hamdouni, I. Basdouri, M. Jendoubi, and A. Z. A. Damdji,
 *Splitting of operations for Hom-diassociative and Hom-triassociative Algebras*
-(`arXiv:2601.00040v1`, `Homquadri_six_dendriformVersion2.tex`):
+(`arXiv:2601.00040v2`, `Homquadri_six_dendriformVersion2.tex`):
 
 ## Main declarations
 

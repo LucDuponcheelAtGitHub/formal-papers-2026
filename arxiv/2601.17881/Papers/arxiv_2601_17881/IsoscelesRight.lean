@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_17881.YffPoints
 # Isosceles Right Triangles (Section 9)
 
 Formalization of Section 9 (*Isosceles Right Triangles*) of Rabinowitz and García Capitán,
-*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v1`), proving under
+*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v2`), proving under
 standard Lean axioms:
 
 * Theorem 9.1 (`isoscelesRight`):
@@ -31,7 +31,7 @@ standard Lean axioms:
     $A$, $\angle Y_2 X_1 C = \angle Y_2 C X_9$.
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 9, Theorem 9.1 (`isoscelesRight`):
     `isoscelesRight_existsUnique_inter_incenterSecondYff_BC`,
     `isoscelesRight_exists_inter_incenterSecondYff_BC`,

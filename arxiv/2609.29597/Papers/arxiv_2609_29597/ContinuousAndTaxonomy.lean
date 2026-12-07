@@ -23,7 +23,7 @@ Formalization under standard Lean axioms of the continuous literature recovery p
 (`subsec:taxonomy`, `app:taxonomy`), and the concrete two-customer toy-route and stepwise/non-metric
 witnesses (`fig:toy-route`) for Florian Rascoussier, Romain Billot, Lina Fahed, and Christine
 Solnon, *KAYROS: An Anytime and Exact Solver for the Time-Dependent Vehicle Routing Problem with
-Time Windows - Extended Version* (`arXiv:2609.29597v2`).
+Time Windows - Extended Version* (`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Time Windows - Extended Version* (`arXiv:2609.29597v2`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `prop:continuous` (`app:taxonomy-proofs`): Section 1 declarations above.
   - `subsec:taxonomy`, `app:taxonomy`: Section 2 declarations and
     `exists_wellPosed_nonTriangle_and_stepwise_arcATF`.

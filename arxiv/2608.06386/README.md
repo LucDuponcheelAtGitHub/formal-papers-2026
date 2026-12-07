@@ -1,5 +1,7 @@
 # Endpoint Sufficiency and Behavioral Quotients of Generative Systems (`arXiv:2608.06386`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *When Is Forgetting Provenance Lawful? Endpoint Sufficiency and Behavioral Quotients of Generative Systems* (cataloged as *Endpoint Sufficiency Behavioral Quotients*) by David Carr (`arXiv:2608.06386`). Every compiled definition, proposition, theorem, corollary, and separating example in `main.tex` (Sections 2–9) is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, built directly on `Cslib.LTS` and Mathlib's `Setoid`, `Setoid.Partitions`, and `OrderHom.gfp` libraries.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *When Is Forgetting Provenance Lawful? Endpoint Sufficie
 - **Title**: *Endpoint Sufficiency Behavioral Quotients*
 - **Author(s)**: David Carr
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2608.06386 (`arXiv:2608.06386`)
+- **Source**: https://arxiv.org/abs/2608.06386 (`arXiv:2608.06386v1`)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

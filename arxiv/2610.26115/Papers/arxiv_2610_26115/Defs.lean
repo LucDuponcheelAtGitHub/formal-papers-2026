@@ -301,6 +301,32 @@ theorem chiSqScalePDF_eq_two_mul_nu_mul_chiSquaredPDFReal {ν w : ℝ} (hν : 0 
   rw [hmul, hwpow, ← hnu1, ← hw1, h2]
   field_simp
 
+theorem dunnettReducedOneSided_def (p : ℕ) (ρ ν d' : ℝ) :
+    dunnettReducedOneSided p ρ ν d' =
+      ∫ w in Ioi (0 : ℝ),
+        (∫ u : ℝ, (stdNormalCDF ((d' * w - √ρ * u) / √(1 - ρ))) ^ p * stdNormalPDF u) *
+          chiSqScalePDF ν w := by
+  unfold dunnettReducedOneSided; rfl
+
+theorem dunnettReducedTwoSided_def (p : ℕ) (ρ ν d'' : ℝ) :
+    dunnettReducedTwoSided p ρ ν d'' =
+      ∫ w in Ioi (0 : ℝ),
+        (∫ u : ℝ,
+          (stdNormalCDF ((d'' * w + √ρ * u) / √(1 - ρ)) -
+            stdNormalCDF ((-d'' * w + √ρ * u) / √(1 - ρ))) ^ p * stdNormalPDF u) *
+          chiSqScalePDF ν w := by
+  unfold dunnettReducedTwoSided; rfl
+
+theorem nWayTukeyBlockIntegral_def (K k : ℕ) (ν dT : ℝ) :
+    nWayTukeyBlockIntegral K k ν dT =
+      ∫ w in Ioi (0 : ℝ), (pearsonHartleyIntegral k (dT * w * √2)) ^ K * chiSqScalePDF ν w := by
+  unfold nWayTukeyBlockIntegral; rfl
+
+theorem pearsonHartleyIntegral_def (k : ℕ) (q : ℝ) :
+    pearsonHartleyIntegral k q =
+      (k : ℝ) * ∫ x : ℝ, stdNormalPDF x * (stdNormalCDF (x + q) - stdNormalCDF x) ^ (k - 1) := by
+  unfold pearsonHartleyIntegral; rfl
+
 end
 
 end Papers.arxiv_2610_26115

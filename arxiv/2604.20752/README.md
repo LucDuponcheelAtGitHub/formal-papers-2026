@@ -1,5 +1,7 @@
 # Majority C-Coloring of Graphs (`arXiv:2604.20752`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line references below refer to the compiled portion (lines `1–1303`, ending at `\end{document}`) of `majority.tex` for Csilla Bujtás, Magda Dettlaff, Hanna Furmańczyk, and Aleksandra Laskowska, *"Majority C-coloring of graphs"* (`arXiv:2604.20752`).
@@ -59,7 +61,7 @@ In Section 7.2 (`\paragraph{$\mc$-edge-stabilty.}`), lines `1153–1154` state f
 - **Title**: *Majority C-coloring of graphs*
 - **Author(s)**: Csilla Bujtas, Magda Dettlaff, Hanna Furmanczyk, Aleksandra Laskowska
 - **Copyright**: Copyright © 2026 Csilla Bujtas, Magda Dettlaff, Hanna Furmanczyk, Aleksandra Laskowska (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.20752 (`arXiv:2604.20752`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2604.20752 (`arXiv:2604.20752v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

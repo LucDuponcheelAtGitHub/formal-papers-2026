@@ -1,14 +1,16 @@
-# Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation (`arXiv:2605.19083v1`)
+# Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation (`arXiv:2605.19083v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Steven J. Miller, Dimitrios Nikolakopoulos, and Anitha Srinivasan,
-*"Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation"* (`arXiv:2605.19083v1`,
+*"Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation"* (`arXiv:2605.19083v2`,
 2026-05-27 preprint release), proved under standard Lean axioms
 (`[propext, Classical.choice, Quot.sound]`) with zero `sorry` and zero custom axioms.
 
 ## Formalization Notes
 
 Formalization notes comparing the compiled source
-`FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v1`,
+`FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v2`,
 2026-05-27 preprint release) with the Lean 4 formalization under `Papers.arxiv_2605_19083`.
 
 ### 1. Converse Clause of Theorem 1.1 (Section 1, lines 156–157)
@@ -63,7 +65,7 @@ Formalization notes comparing the compiled source
 - **Title**: *Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation*
 - **Author(s)**: Steven J. Miller, Dimitrios Nikolakopoulos, Anitha Srinivasan
 - **Copyright**: Copyright © 2026 Steven J. Miller, Dimitrios Nikolakopoulos, Anitha Srinivasan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.19083 (`arXiv:2605.19083v1`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2605.19083 (`arXiv:2605.19083v2`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -72,7 +74,7 @@ Formalization notes comparing the compiled source
 
 - **Scope**: Formalizes all theorems, lemmas, propositions, examples, and open-problem definitions
   in Sections 1–4 of `FibNumbVietaJumpRatDiophEq_MNS_v10.tex`
-  (`arXiv:2605.19083v1`, 2026-05-27 preprint release), including the classification of positive
+  (`arXiv:2605.19083v2`, 2026-05-27 preprint release), including the classification of positive
   integer solutions to `(a + 1) / b + (b + 1) / a = k` (`Theorem 1.1`), the Fibonacci and Binet
   parametrizations for `k = 3` and `k = 4`, the normalized coordinate-sum theorem
   `(a + b) / gcd(a, b)^2 ∈ {1, 2, 3, 5}` (`Theorem 1.2`), the `r = 2` descent classification
@@ -83,7 +85,7 @@ Formalization notes comparing the compiled source
   sum `65` at `(7, 18, 40)` for `r = 2, k = 7`.
 - **Axioms**: Every proved theorem in this directory depends only on standard Lean axioms
   (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`. Two
-  minor statement discrepancies in `arXiv:2605.19083v1` are documented with Lean counterexamples and
+  minor statement discrepancies in `arXiv:2605.19083v2` are documented with Lean counterexamples and
   amended statements in `## Formalization Notes`.
 
 ## Module Overview

@@ -24,27 +24,26 @@ along with the general impossibility of cut-free proofs for empty-sided sequents
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».liarCycProof`,
-  `Papers.«arxiv-2609.26337».liarCycProof_isCycProof`,
-  `Papers.«arxiv-2609.26337».liarCycProof_not_isInCycleNormalForm`,
-  `Papers.«arxiv-2609.26337».liarDef_not_isTotalInContext`: Explicit $7$-node non-cycle-normal
+- `Papers.arxiv_2609_26337.liarCycProof`,
+  `Papers.arxiv_2609_26337.liarCycProof_isCycProof`,
+  `Papers.arxiv_2609_26337.liarCycProof_not_isInCycleNormalForm`,
+  `Papers.arxiv_2609_26337.liarDef_not_isTotalInContext`: Explicit $7$-node non-cycle-normal
   cyclic proof of $\{P \leftarrow \lnot P\} \vdash \emptyset$ and non-totality in every context.
-- `Papers.«arxiv-2609.26337».emptySequent_not_isCutFreeInfProvable`,
-  `Papers.«arxiv-2609.26337».emptySequent_not_exists_cutFree_cycProof`,
-  `Papers.«arxiv-2609.26337».liarSequent_provable_and_not_cutFreeProvable`: Proof that no
+- `Papers.arxiv_2609_26337.emptySequent_not_isCutFreeInfProvable`,
+  `Papers.arxiv_2609_26337.emptySequent_not_exists_cutFree_cycProof`,
+  `Papers.arxiv_2609_26337.liarSequent_provable_and_not_cutFreeProvable`: Proof that no
   empty-sided sequent $\Phi \vdash \emptyset$ admits a cut-free proof and failure of general
   cut-elimination.
-- `Papers.«arxiv-2609.26337».choiceCycProof`,
-  `Papers.«arxiv-2609.26337».choiceCycProof_isCycProof`,
-  `Papers.«arxiv-2609.26337».choiceCycProof_isInCycleNormalForm`,
-  `Papers.«arxiv-2609.26337».choiceDef_not_isTotalInContext`: Explicit $11$-node cycle-normal
+- `Papers.arxiv_2609_26337.choiceCycProof`,
+  `Papers.arxiv_2609_26337.choiceCycProof_isCycProof`,
+  `Papers.arxiv_2609_26337.choiceCycProof_isInCycleNormalForm`,
+  `Papers.arxiv_2609_26337.choiceDef_not_isTotalInContext`: Explicit $11$-node cycle-normal
   cyclic proof of $\{P \leftarrow \lnot Q, Q \leftarrow \lnot P\} \vdash \emptyset$ and
   non-totality in every context.
 
 ## Source correspondence
 
-- `cyclic-proofs.tex`: lines 39–82
-  (`\label{ex:proof-liar}`, `\label{ex:proof-choice-def}`).
+- `cyclic-proofs.tex`: lines 39–82 (Examples 4.3 and 4.4).
 - `cut-elimination.tex`: lines 13–15 (cut-free unprovability of
   empty-sided sequents $\Phi \vdash \emptyset$).
 -/

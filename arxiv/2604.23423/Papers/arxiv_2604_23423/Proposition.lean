@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Michael Kinyon, "Rings with Finitely Many Zero Divisors", arXiv:2604.23423 (v1),
-https://arxiv.org/abs/2604.23423v1. Original paper copyright (c) 2026 Michael Kinyon, licensed
+Michael Kinyon, "Rings with Finitely Many Zero Divisors", arXiv:2604.23423 (v2),
+https://arxiv.org/abs/2604.23423v2. Original paper copyright (c) 2026 Michael Kinyon, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author

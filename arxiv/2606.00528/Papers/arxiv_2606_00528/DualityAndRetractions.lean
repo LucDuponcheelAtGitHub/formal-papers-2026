@@ -22,7 +22,7 @@ import TauCeti.Analysis.Normed.Module.Dual.Reflexive.Basic
 
 This module formalizes Section 2 (`\section{Preliminaries}`) of Markjoe O. Uba's
 *Perturbation-resilient inertial Krasnosel'skii-type hybrid retractions for generalized
-nonexpansive mappings* (`arXiv:2606.00528v2`), together with the uniform continuity of the
+nonexpansive mappings* (`arXiv:2606.00528v3`), together with the uniform continuity of the
 normalized duality map on bounded subsets of uniformly smooth Banach spaces used in Section 3.
 
 ## Main declarations
@@ -52,7 +52,7 @@ normalized duality map on bounded subsets of uniformly smooth Banach spaces used
 
 ## Source correspondence
 
-- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v2`):
+- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v3`):
   Section 2 and Section 3 (bounded-ball continuity of $J$).
 
 ## Formalization Notes

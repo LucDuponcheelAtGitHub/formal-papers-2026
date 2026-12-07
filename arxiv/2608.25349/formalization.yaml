@@ -13,16 +13,17 @@ sources:
     authors:
       - "Mumtaz Hussain"
       - "David Simmons"
-    id: "https://arxiv.org/abs/2608.25349v1"
+    id: "https://arxiv.org/abs/2608.25349v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2608.25349v1"
+    url: "https://arxiv.org/abs/2608.25349v2"
     source_category: "arxiv"
-    arxiv: "2608.25349v1"
+    arxiv: "2608.25349"
+    arxiv_version: "v2"
     venue: "arXiv math.NT (2026)"
 
 related_formalizations:

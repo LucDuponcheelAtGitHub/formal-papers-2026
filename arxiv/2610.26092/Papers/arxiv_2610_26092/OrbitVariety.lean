@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Gripaios, "Millicharged particles and
-   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v1),
+   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v2),
    https://arxiv.org/abs/2610.26092. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Definition 1: The Projective Variety of Affine Orbits $X_m$
 
 This module formalizes Definition 1 (`\label{eq:pteuv}`, lines 253–264) of Ben Gripaios,
-*Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v1`),
+*Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v2`),
 under standard Lean axioms:
 
 * Homogeneous coordinates $[u_1 : \dots : u_m : v_1 : \dots : v_m]$ (`uCoord`, `vCoord`,
@@ -58,7 +58,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `millicharge.tex` (`arXiv:2610.26092v1`), Footnote 6 (line 251),
+* `millicharge.tex` (`arXiv:2610.26092v2`), Footnote 6 (line 251),
   Definition 1, `\label{eq:pteuv}` (`\label{eq:pteuva}`–`\label{eq:pteuvd}`, lines 253–264), and
   Section 2 opening (lines 281–285).
 

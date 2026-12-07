@@ -24,7 +24,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 This module formalizes the dyadic chaining construction and proves the halfplane Fisher-energy
 bound in Section 3 of Gleb Smirnov, *Optimal discrepancy for triangles* (`arXiv:2610.00375`,
-`arXiv:2610.00375v1`), proved under standard Lean axioms:
+`arXiv:2610.00375v2`), proved under standard Lean axioms:
 
 1. **Dyadic net hierarchy and parent maps** (`chainLevels`, `chainScale`, `chainNet`,
    `chainParent`, `chainAncestor`): scales `L = ⌈log₂ n⌉ + 1` and `δ_i = n 2^{-i}`, maximal
@@ -69,7 +69,7 @@ bound in Section 3 of Gleb Smirnov, *Optimal discrepancy for triangles* (`arXiv:
 ## Source correspondence
 
 Corresponds to Section 3 Part 2 (`main.tex`, lines 419–560,
-`arXiv:2610.00375v1`):
+`arXiv:2610.00375v2`):
 * Dyadic nets and parents (`main.tex:419-440`): `chainLevels`, `chainScale`, `chainNet`,
   `card_chainNet_le`, `chainNet_chainLevels`, `chainParent`, `card_symmDiff_chainParent_le`.
 * Telescoping identity (, `main.tex:442-453`): `chainAncestor`,

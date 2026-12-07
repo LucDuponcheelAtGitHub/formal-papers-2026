@@ -21,7 +21,7 @@ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 Weak-to-classical regularity on the nonvanishing-gradient locus, zero-section obstruction for
 constant solutions, prescribed log-modulus structural rigidity on the slit tangent bundle,
 elementary logarithmic inequalities, and scalar oscillation-shift profile calculus for
-`arXiv:2610.24745v1` (*Interior gradient estimates for mean curvature equations on Riemannian
+`arXiv:2610.24745v2` (*Interior gradient estimates for mean curvature equations on Riemannian
 manifolds*, by Weiyang Li and Fanheng Xu), formalized under standard Lean axioms on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` Riemannian carriers.
 
@@ -61,7 +61,7 @@ All declarations live in `Papers.«arxiv-2610.24745»`:
 
 ## Source correspondence
 
-- `mean_curvature_equation.tex` (`arXiv:2610.24745v1`):
+- `mean_curvature_equation.tex` (`arXiv:2610.24745v2`):
   - Theorem 1.4 (`\label{thm-main}`, L464–466):
     `divergence_meanCurvatureFlux_eq_of_isWeakMeanCurvatureSol`,
     `principalOp_eq_of_isWeakMeanCurvatureSol`.

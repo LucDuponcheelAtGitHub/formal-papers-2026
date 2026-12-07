@@ -26,15 +26,14 @@ König bipartite edge-coloring helpers, and product graph constructions (`skewPr
 
 ## Main declarations
 
-- **Anti-circulant Latin squares (`LatinSquare`)**: `antiCirculantEntry`,
-  `isLatinSquare_antiCirculantEntry`, `antiCirculantLatinSquare`, `antiCirculantEntry_comm`,
-  `antiCirculantEntry_succ_row`, `antiCirculantLatinSquare_transpose`,
-  `antiCirculantIsotopismAddZMod`, `antiCirculantLatinSquare_isotopic_add_zmod`,
-  `submatrixRowSet`, `submatrixColSet`, `card_submatrixRowSet`, `card_submatrixColSet`,
-  `submatrixRowSet_ne_of_ne`, `submatrixColSet_ne_of_ne`, `submatrixRowSet_castLE_ne_of_ne`,
+- **Anti-circulant Latin squares**: `antiCirculantEntry`, `isLatinSquare_antiCirculantEntry`,
+  `antiCirculantLatinSquare`, `antiCirculantEntry_comm`, `antiCirculantEntry_succ_row`,
+  `antiCirculantLatinSquare_transpose`, `antiCirculantIsotopismAddZMod`,
+  `antiCirculantLatinSquare_isotopic_add_zmod`, `submatrixRowSet`, `submatrixColSet`,
+  `card_submatrixRowSet`, `card_submatrixColSet`, `submatrixRowSet_ne_of_ne`,
+  `submatrixColSet_ne_of_ne`, `submatrixRowSet_castLE_ne_of_ne`,
   `submatrixColSet_castLE_ne_of_ne`.
-- **König & product graphs (`SimpleGraph`)**:
-  `IsBipartite.exists_isProperEdgeColoring_maxDegree`,
+- **König & product graphs**: `IsBipartite.exists_isProperEdgeColoring_maxDegree`,
   `IsBipartite.exists_isProperEdgeColoring_of_maxDegree_le`,
   `IsBipartiteWith.exists_isProperEdgeColoring_of_degree_le`,
   `maxDegree_completeBipartiteGraph_le`, `exists_isProperEdgeColoring_completeBipartite`,
@@ -49,26 +48,25 @@ König bipartite edge-coloring helpers, and product graph constructions (`skewPr
 
 ## Source correspondence
 
-`AVD_total_coloring_of_Product.tex` (`arXiv:2609.03411`):
-- `\subsection{Product Graphs}`: `SimpleGraph.skewProd`, `SimpleGraph.coverProd`,
-  `SimpleGraph.combProd`, `SimpleGraph.induBalaProd`, `SimpleGraph.maxDegree_boxProd`,
-  `SimpleGraph.maxDegree_lexProd`.
-- `\label{Lemma 2.1}`: `LatinSquare.antiCirculantEntry`, `LatinSquare.antiCirculantLatinSquare`,
-  `LatinSquare.antiCirculantEntry_comm`, `LatinSquare.antiCirculantEntry_succ_row`,
-  `LatinSquare.antiCirculantLatinSquare_transpose`,
-  `LatinSquare.antiCirculantLatinSquare_isotopic_add_zmod`.
-- `\label{Lemma 2.2}`: `LatinSquare.submatrixRowSet`, `LatinSquare.submatrixColSet`,
-  `LatinSquare.submatrixRowSet_ne_of_ne`, `LatinSquare.submatrixColSet_ne_of_ne`,
-  `LatinSquare.submatrixRowSet_castLE_ne_of_ne`, `LatinSquare.submatrixColSet_castLE_ne_of_ne`.
-- `\label{Theorem 2.3}`: `SimpleGraph.IsBipartite.exists_isProperEdgeColoring_maxDegree`,
-  `SimpleGraph.IsBipartite.exists_isProperEdgeColoring_of_maxDegree_le`,
-  `SimpleGraph.IsBipartiteWith.exists_isProperEdgeColoring_of_degree_le`,
-  `SimpleGraph.exists_isProperEdgeColoring_completeBipartite`,
-  `SimpleGraph.exists_isProperEdgeColoring_of_bipartite_edges`.
+`AVD_total_coloring_of_Product.tex` (`arXiv:2609.03411v1`):
+- Section 1.1 Product Graphs (`AVD_total_coloring_of_Product.tex:114-200`): `skewProd`,
+  `coverProd`, `combProd`, `induBalaProd`, `maxDegree_boxProd`, `maxDegree_lexProd`.
+- Lemma 2.1 (`AVD_total_coloring_of_Product.tex:236-238`): `antiCirculantEntry`,
+  `antiCirculantLatinSquare`, `antiCirculantEntry_comm`, `antiCirculantEntry_succ_row`,
+  `antiCirculantLatinSquare_transpose`, `antiCirculantLatinSquare_isotopic_add_zmod`.
+- Lemma 2.2 (`AVD_total_coloring_of_Product.tex:240-278`): `submatrixRowSet`,
+  `submatrixColSet`, `submatrixRowSet_ne_of_ne`, `submatrixColSet_ne_of_ne`,
+  `submatrixRowSet_castLE_ne_of_ne`, `submatrixColSet_castLE_ne_of_ne`.
+- Theorem 2.3 (`AVD_total_coloring_of_Product.tex:281-283`):
+  `IsBipartite.exists_isProperEdgeColoring_maxDegree`,
+  `IsBipartite.exists_isProperEdgeColoring_of_maxDegree_le`,
+  `IsBipartiteWith.exists_isProperEdgeColoring_of_degree_le`,
+  `exists_isProperEdgeColoring_completeBipartite`,
+  `exists_isProperEdgeColoring_of_bipartite_edges`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_03411
 
@@ -79,7 +77,7 @@ open LatinSquare SimpleGraph
 section AntiCirculant
 
 /-- The `(i, j)`-entry `(i + j) mod n` of the order-`n` anti-circulant Latin square on `Fin n`. -/
-def antiCirculantEntry (n : ℕ) (i j : Fin n) : Fin n :=
+@[expose] def antiCirculantEntry (n : ℕ) (i j : Fin n) : Fin n :=
   ⟨(i.val + j.val) % n, Nat.mod_lt _ i.pos⟩
 
 /-- Definitional unfolding of `LatinSquare.antiCirculantEntry`. -/
@@ -117,7 +115,7 @@ theorem isLatinSquare_antiCirculantEntry (n : ℕ) : IsLatinSquare (antiCirculan
     exact heq ▸ (LatinSquare.add (Fin (m + 1))).isLatinSquare
 
 /-- The bundled anti-circulant commutative Latin square of order `n` on `Fin n`. -/
-def antiCirculantLatinSquare (n : ℕ) : LatinSquare (Fin n) :=
+@[expose] def antiCirculantLatinSquare (n : ℕ) : LatinSquare (Fin n) :=
   ⟨antiCirculantEntry n, (isLatinSquare_antiCirculantEntry n).1,
     (isLatinSquare_antiCirculantEntry n).2⟩
 
@@ -135,7 +133,7 @@ lemma antiCirculantLatinSquare_def (n : ℕ) :
 
 /-- Explicit isotopism from `antiCirculantLatinSquare n` to `LatinSquare.add (ZMod n)` via
 `ZMod.finEquiv n`. -/
-def antiCirculantIsotopismAddZMod (n : ℕ) [NeZero n] :
+@[expose] def antiCirculantIsotopismAddZMod (n : ℕ) [NeZero n] :
     Isotopism (antiCirculantLatinSquare n) (LatinSquare.add (ZMod n)) where
   rowEquiv := (ZMod.finEquiv n).toEquiv; colEquiv := (ZMod.finEquiv n).toEquiv
   symEquiv := (ZMod.finEquiv n).toEquiv
@@ -155,7 +153,7 @@ theorem antiCirculantLatinSquare_isotopic_add_zmod (n : ℕ) [NeZero n] :
   ⟨antiCirculantIsotopismAddZMod n⟩
 
 /-- Entries in row `i` across `l` consecutive cyclic columns starting at offset `s₀`. -/
-def submatrixRowSet (n l s₀ : ℕ) (i : Fin n) : Finset (Fin n) :=
+@[expose] def submatrixRowSet (n l s₀ : ℕ) (i : Fin n) : Finset (Fin n) :=
   Finset.univ.image fun j : Fin l ↦ antiCirculantEntry n i ⟨(s₀ + j.val) % n, Nat.mod_lt _ i.pos⟩
 
 /-- Definitional unfolding of `LatinSquare.submatrixRowSet`. -/
@@ -168,7 +166,7 @@ lemma submatrixRowSet_def (n l s₀ : ℕ) (i : Fin n) :
   simp [submatrixRowSet]
 
 /-- Entries in column `j` across `k` consecutive cyclic rows starting at offset `s₀`. -/
-def submatrixColSet (n k s₀ : ℕ) (j : Fin n) : Finset (Fin n) :=
+@[expose] def submatrixColSet (n k s₀ : ℕ) (j : Fin n) : Finset (Fin n) :=
   Finset.univ.image fun i : Fin k ↦ antiCirculantEntry n ⟨(s₀ + i.val) % n, Nat.mod_lt _ j.pos⟩ j
 
 /-- Definitional unfolding of `LatinSquare.submatrixColSet`. -/
@@ -348,7 +346,7 @@ variable {V W : Type*}
 
 /-- The *skew product* `G.skewProd H` ($G \Delta H$) on `V × W`: `(g, h)` and `(g', h')` are
 adjacent iff `(g = g' ∨ G.Adj g g') ∧ H.Adj h h'`. -/
-def skewProd (G : SimpleGraph V) (H : SimpleGraph W) : SimpleGraph (V × W) where
+@[expose] def skewProd (G : SimpleGraph V) (H : SimpleGraph W) : SimpleGraph (V × W) where
   Adj x y := (x.1 = y.1 ∨ G.Adj x.1 y.1) ∧ H.Adj x.2 y.2
   symm := ⟨fun _ _ ⟨h1, h2⟩ ↦ ⟨h1.imp Eq.symm G.adj_symm, H.adj_symm h2⟩⟩
   loopless := ⟨fun x ⟨_, h2⟩ ↦ H.loopless.irrefl x.2 h2⟩
@@ -404,7 +402,7 @@ variable {V W : Type*}
 
 /-- The *cover product* `G.coverProd H vcG vcH` ($G \circledast H$) on `V ⊕ W` with vertex covers
 `vcG : Set V` and `vcH : Set W`: preserves edges inside `G` and `H` and joins `vcG` to `vcH`. -/
-def coverProd (G : SimpleGraph V) (H : SimpleGraph W) (vcG : Set V) (vcH : Set W) :
+@[expose] def coverProd (G : SimpleGraph V) (H : SimpleGraph W) (vcG : Set V) (vcH : Set W) :
     SimpleGraph (V ⊕ W) where
   Adj x y := match x, y with
     | .inl u, .inl v => G.Adj u v | .inr u, .inr v => H.Adj u v
@@ -536,7 +534,7 @@ variable {V W : Type*}
 
 /-- The *comb product* `G.combProd H o` ($G \triangleright_o H$) on `V × W` with distinguished
 vertex `o : W`: grafts a copy of `H` onto each vertex of `G` at coordinate `o`. -/
-def combProd (G : SimpleGraph V) (H : SimpleGraph W) (o : W) : SimpleGraph (V × W) where
+@[expose] def combProd (G : SimpleGraph V) (H : SimpleGraph W) (o : W) : SimpleGraph (V × W) where
   Adj x y := (G.Adj x.1 y.1 ∧ x.2 = o ∧ y.2 = o) ∨ (x.1 = y.1 ∧ H.Adj x.2 y.2)
   symm := ⟨fun _ _ h ↦ h.elim (fun ⟨h1, h2, h3⟩ ↦ Or.inl ⟨h1.symm, h3, h2⟩)
     (fun ⟨h1, h2⟩ ↦ Or.inr ⟨h1.symm, H.adj_symm h2⟩)⟩
@@ -620,7 +618,7 @@ variable {V W : Type*}
 /-- The *Indu--Bala product* `G₁.induBalaProd G₂` ($G_1 \blacktriangledown G_2$) on
 `(V ⊕ W) ⊕ (V ⊕ W)`: two disjoint copies of `G₁.join G₂` with corresponding `G₂`-vertices
 joined across copies. -/
-def induBalaProd (G₁ : SimpleGraph V) (G₂ : SimpleGraph W) :
+@[expose] def induBalaProd (G₁ : SimpleGraph V) (G₂ : SimpleGraph W) :
     SimpleGraph ((V ⊕ W) ⊕ (V ⊕ W)) where
   Adj x y := match x, y with
     | .inl a, .inl b => (G₁.join G₂).Adj a b | .inr a, .inr b => (G₁.join G₂).Adj a b

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Long-Context Attention Memory Frontier Demonstration (Section 3.1)
 
 Formalizes the continuation-block Kronecker attention frontier of Katende
-(arXiv:2609.21523v1, Section 3.1):
+(arXiv:2609.21523v2, Section 3.1):
 
 - **Exact and threshold-stable frontier (`eq:attnfrontier`)**: For continuation-block tasks
   $\widetilde{T}_u = I_{d_v} \otimes (R_u A)$, every cell $C$ has
@@ -37,7 +37,7 @@ Formalizes the continuation-block Kronecker attention frontier of Katende
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Section 3.1 (L351–375),
+- `main.tex` (arXiv:2609.21523v2): Section 3.1 (L351–375),
   eq. `eq:attnfrontier` (L356–360) and numerical table (L365–374).
 
 ## Formalization Notes

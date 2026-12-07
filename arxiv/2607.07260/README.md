@@ -1,5 +1,7 @@
 # Sparse Relaxed Broadcast Graphs (`arXiv:2607.07260`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pierre Fraigniaud and Hovhannes Harutyunyan, *Sparse Relaxed Broadcast
 Graphs* (`arXiv:2607.07260`), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s and zero megatheorem or conjecture axioms.
@@ -19,16 +21,10 @@ asymptotics of `F(s)`.
 - **Title**: *Sparse Relaxed Broadcast Graphs*
 - **Author(s)**: Pierre Fraigniaud, Hovhannes Harutyunyan
 - **Copyright**: Copyright © 2026 Pierre Fraigniaud, Hovhannes Harutyunyan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.07260 (`arXiv:2607.07260`)
+- **Source**: https://arxiv.org/abs/2607.07260 (`arXiv:2607.07260v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Lemma 2.1 (`lem:technical-asymp-1`, `main.tex:383-395`, `arXiv:2607.07260`)** — First asymptotic assertion (`F(s) = (1 ± o(1)) φ^s` as `s → +∞`): disproved under standard Lean axioms by `Papers.arxiv_2607_07260.not_tendsto_maxTruncBinom_div_goldenRatio_pow_one` and `Papers.arxiv_2607_07260.tendsto_maxTruncBinom_div_goldenRatio_pow_zero` (with the sharp rate `F(s) = Θ(φ^s / √s)` proved in `Papers.arxiv_2607_07260.maxTruncBinom_lower_bound` and `Papers.arxiv_2607_07260.maxTruncBinom_upper_bound`; the second assertion `m_s / s → β` holds and is proved in `Papers.arxiv_2607_07260.tendsto_maxTruncBinom_argmax`).
-
-Downstream results not formalized (depend on refuted Lemma 2.1): **Theorem 1.2** (`thm:upper-bound-general`, `main.tex:233-236`) and **Corollary 2.2** (`cor:min-cost`, `main.tex:464-466`). Repaired bounds yielded by the paper's Section 2 construction together with the true `F(s) = Θ(φ^s / √s)` rate are formalized in `Papers.arxiv_2607_07260.exists_sparse_relaxed_graph_repaired`, `Papers.arxiv_2607_07260.minBroadcastCost_repaired_upper_bound`, and `Papers.arxiv_2607_07260.minBroadcastCost_le_n_log_add_O_n_log_log`.
 
 ## Module Structure
 

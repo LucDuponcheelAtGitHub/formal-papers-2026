@@ -74,11 +74,11 @@ appear up to a nonnegative shift in every subset `A ⊆ ℕ_{≥ 1}` of positive
 ## Source correspondence
 
 * `sections/integers_A2.tex`:
-  * Question `\label{IA:q:u33a}` (lines 25–29) and density invariance (lines 53–56):
+  * Question §3.3(a) (lines 25–29) and density invariance (lines 53–56):
     `IsUnavoidableOrderedPolySum`, `question_3_3a_iff`, `question_3_3a_all_densities_iff`.
-  * Theorem `\label{IA:thm:u33a}` (`\label{IA:it:u33a-pos}`,
+  * Theorem 8.1 ((a),
     lines 41–51, 151–192): `thm_u33a_pos`, `thm_u33a_neg`, `thm_u33a`.
-  * Remark `\label{IA:rem:u33a-scope}`(i),(ii) (lines 68–76): `rem_u33a_scope_i`,
+  * Remark 8.3(i),(ii) (lines 68–76): `rem_u33a_scope_i`,
     `rem_u33a_scope_ii`.
 
 ## Formalization Notes
@@ -86,7 +86,7 @@ appear up to a nonnegative shift in every subset `A ⊆ ℕ_{≥ 1}` of positive
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter Polynomial Set
 open scoped Pointwise Topology
@@ -994,6 +994,7 @@ theorem thm_u33a_pos_natEval {f g : Polynomial ℚ} (hf : IsNatValuedRatPoly f)
 
 /-- Predicate expressing that `f(B) ⊕_< g(B)` occurs up to a nonnegative integer shift `t : ℕ` in
 every subset `A ⊆ posNatSet` of positive upper Banach density. -/
+@[expose]
 def IsUnavoidableOrderedPolySum (f g : Polynomial ℚ) : Prop :=
   ∀ A : Set ℕ, A ⊆ posNatSet → 0 < Dynamics.upperBanachDensityNat A →
     ∃ B : Set ℕ, B ⊆ posNatSet ∧ B.Infinite ∧

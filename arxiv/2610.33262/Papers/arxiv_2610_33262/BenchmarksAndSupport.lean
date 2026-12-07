@@ -18,7 +18,7 @@ public import PaperLib.Probability.Concentration.Serfling
 # Serfling Benchmark, Ratio Matrices, CIFAR-10N Tail Reductions, and Support Bounds
 
 This module formalizes the remaining linear-audit benchmarks, matrix reductions, and
-support-based sample-complexity lower bounds from `arXiv:2610.33262v1`:
+support-based sample-complexity lower bounds from `arXiv:2610.33262v2`:
 
 - **Serfling finite-population benchmark (`sec:linear`)**: `serflingHalfWidth`,
   `serfling_mislabel_tail_le`, and `serfling_mislabel_coverage` via

@@ -46,7 +46,7 @@ This module formalizes the probabilistic existence construction from Section 3.2
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function MeasureTheory ProbabilityTheory Real Set
 open scoped ProbabilityTheory unitInterval ENNReal NNReal

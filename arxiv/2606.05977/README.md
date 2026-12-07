@@ -1,5 +1,7 @@
 # Direct Reconstruction for Acoustic Inverse Born Scattering (`arXiv:2606.05977v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, propositions, theorems,
 regularization identities, and analytical examples in **Direct reconstruction for acoustic inverse
 Born scattering** by **Nuutti Hyvönen** and **Lisa Schätzle** (`arXiv:2606.05977v2`).

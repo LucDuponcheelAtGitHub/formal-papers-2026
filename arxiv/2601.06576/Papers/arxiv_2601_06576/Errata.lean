@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gurninder Singh Sandhu, Geetika Gudwani,
    Mohammadi El Hamdoui, "Commutativity criteria for prime rings with involution via pairs of
-   endomorphisms", arXiv:2601.06576v1 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
+   endomorphisms", arXiv:2601.06576v2 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Counterexample to the `(A₂)` Commutativity Claims
 
 Constructs an explicit counterexample showing that the `(A₂)` case of two commutativity criteria
-in `arXiv:2601.06576v1` does not hold as stated without an additional hypothesis. Specifically,
+in `arXiv:2601.06576v2` does not hold as stated without an additional hypothesis. Specifically,
 let `R = Matrix (Fin 2) (Fin 2) ℂ` equipped with conjugate transposition `star A = Aᴴ`, and take
 `g₁ = g₂ = Matrix.symplecticConjEndo` (`A ↦ J * A.map star * (-J)` for `J = [[0, 1], [-1, 0]]`).
 All results hold under standard Lean axioms.
@@ -53,7 +53,7 @@ All results hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2601.06576v1` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
+* `arXiv:2601.06576v2` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
   - Lemma 2.7 (case `(A₂)`, lines 438–523): refuted by `not_lem2_condA2_statement`,
     witnessed by `counterexample_lem2_condA2`.
   - Theorem 2.8 (lines 526–532): refuted by `not_thm4_condA2_statement`.

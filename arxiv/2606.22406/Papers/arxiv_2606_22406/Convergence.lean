@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Papers.arxiv_2606_22406.TrajectoryTracking
 
 Formalizes Definition 1 and Theorem 1 of
 Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax Attention Models*
-(`arXiv:2606.22406v1`), wiring the rotational drift-derivative identity from
+(`arXiv:2606.22406v2`), wiring the rotational drift-derivative identity from
 `Papers/arxiv_2606_22406/RotationalReduction.lean`, the asymptotic pseudotrajectory tracking from
 `Papers/arxiv_2606_22406/TrajectoryTracking.lean`, and Repaired Lemma 4 from
 `Papers/arxiv_2606_22406/ReducedObjectiveMonotonicity.lean` into Benaïm's internal chain
@@ -45,7 +45,7 @@ transitivity and set-Lyapunov invariance principle.
   `Papers.arxiv_2606_22406.ae_exists_tendsto_sgaIterate_sign_ambiguous_of_deriv_pos`:
   almost sure convergence of spherical SGA iterates to `{ξ, -ξ}` whenever `deriv Ψ_d > 0` on
   `[-1, 1]`.
-* **Theorem 1 (, repaired)** (`eventually_ae_tendsto_infDist_sgaIterate_*`,
+* **Theorem 1 (repaired)** (`eventually_ae_tendsto_infDist_sgaIterate_*`,
   `eventually_ae_exists_tendsto_sgaIterate_*`): unconditional asymptotic convergence in the
   subcritical (`β * θ < 1`), proportional (`β * θ < 1 + c exp(-β θ)`), and super-proportional
   (`R_m / N_m → ∞`) regimes.
@@ -60,7 +60,7 @@ transitivity and set-Lyapunov invariance principle.
 
 ## Formalization Notes
 
-In `arXiv:2606.22406v1`, Theorem 1 relies on Lemma 4 claiming strict
+In `arXiv:2606.22406v2`, Theorem 1 relies on Lemma 4 claiming strict
 monotonicity of `Ψ_d` on `[-1, 1]` for arbitrary `β, θ > 0` without a temperature or
 signal-to-noise ratio condition; that claim is false for `β θ` large when `R_m / N_m` stays
 bounded (see `Papers/arxiv_2606_22406/ErrataLemma4FiniteR.lean` and
@@ -290,7 +290,7 @@ private lemma interior_image_pair_eq_empty {α : Type*} (f : α → ℝ) (x y : 
   rcases hu0 with ⟨_, rfl | rfl, _⟩ <;> rcases hu1 with ⟨_, rfl | rfl, _⟩ <;>
     rcases hu2 with ⟨_, rfl | rfl, _⟩ <;> linarith
 
-/-- **Theorem 1 (, Fixed-`L` Distance Form)**: when `deriv (reducedObjective1D L
+/-- **Theorem 1 (Fixed-`L` Distance Form)**: when `deriv (reducedObjective1D L
 d β v θ) > 0` on `[-1, 1]`, the spherical SGA iterates converge almost surely to `{ξ, -ξ}`:
 `lim_{k → ∞} inf_{q* ∈ {ξ, -ξ}} ‖q_k - q*‖ = 0` `P`-almost surely. -/
 theorem ae_tendsto_infDist_sgaIterate_signalSubspace_of_deriv_pos {d L : ℕ} [NeZero L]
@@ -426,7 +426,7 @@ private lemma exists_tendsto_pair_of_tendsto_infDist {E : Type*} [NormedAddCommG
         (hinf.congr fun k ↦ min_comm _ _)
         (fun k hk ↦ by rw [min_comm]; exact hN_min k hk) hN_step hN_neg⟩
 
-/-- **Theorem 1 (, Fixed-`L` Sign-Ambiguous Trajectory Convergence)**: when
+/-- **Theorem 1 (Fixed-`L` Sign-Ambiguous Trajectory Convergence)**: when
 `deriv (reducedObjective1D L d β v θ) > 0` on `[-1, 1]`, for `P`-almost every sample path `ω`
 the discrete SGA iterate sequence `q_k(ω)` converges to a single equilibrium `q* ∈ {ξ, -ξ}`. -/
 theorem ae_exists_tendsto_sgaIterate_sign_ambiguous_of_deriv_pos {d L : ℕ} [NeZero L]
@@ -512,7 +512,7 @@ private lemma eventually_ae_exists_tendsto_sgaIterate_of_ev_deriv_pos {d : ℕ} 
   exact ae_exists_tendsto_sgaIterate_sign_ambiguous_of_deriv_pos hd β θ (hv m) hξ hz hγ hγ_ne
     hX_meas hX_ind hq₀ hderiv
 
-/-- **Theorem 1 (, Subcritical Distance Form)**: for `d ≥ 1`, `0 < β`, `0 < θ`
+/-- **Theorem 1 (Subcritical Distance Form)**: for `d ≥ 1`, `0 < β`, `0 < θ`
 with `β * θ < 1`, and partitions satisfying `R_m → ∞` and `N_m → ∞`, for all sufficiently large
 `m` the spherical SGA iterates converge `P`-almost surely in distance to `{ξ, -ξ}`. -/
 theorem eventually_ae_tendsto_infDist_sgaIterate_signalSubspace {d : ℕ} (hd : 1 ≤ d)
@@ -540,7 +540,7 @@ theorem eventually_ae_tendsto_infDist_sgaIterate_signalSubspace {d : ℕ} (hd : 
   eventually_ae_tendsto_infDist_sgaIterate_of_ev_deriv_pos hd hv hR
     (eventually_deriv_reducedObjective1D_pos_of_mul_lt_one d hβ hθ hbt hv hR hN)
 
-/-- **Theorem 1 (, Subcritical Sign-Ambiguous Form)**: for `d ≥ 1`, `0 < β`,
+/-- **Theorem 1 (Subcritical Sign-Ambiguous Form)**: for `d ≥ 1`, `0 < β`,
 `0 < θ` with `β * θ < 1`, and partitions satisfying `R_m → ∞` and `N_m → ∞`, for all sufficiently
 large `m` the discrete SGA trajectory converges almost surely to a single point `q* ∈ {ξ, -ξ}`. -/
 theorem eventually_ae_exists_tendsto_sgaIterate_sign_ambiguous {d : ℕ} (hd : 1 ≤ d)
@@ -567,7 +567,7 @@ theorem eventually_ae_exists_tendsto_sgaIterate_sign_ambiguous {d : ℕ} (hd : 1
   eventually_ae_exists_tendsto_sgaIterate_of_ev_deriv_pos hd hv hR
     (eventually_deriv_reducedObjective1D_pos_of_mul_lt_one d hβ hθ hbt hv hR hN)
 
-/-- **Theorem 1 (, Proportional Distance Form)**: for `d ≥ 1`, `0 < β`,
+/-- **Theorem 1 (Proportional Distance Form)**: for `d ≥ 1`, `0 < β`,
 `0 < θ`, `0 < c`, `R_m → ∞`, `N_m → ∞`, `R_m / N_m → c`, and `β * θ < 1 + c exp(-β θ)`,
 eventually the spherical SGA iterates converge `P`-almost surely in distance to `{ξ, -ξ}`. -/
 theorem eventually_ae_tendsto_infDist_sgaIterate_of_proportional {d : ℕ} (hd : 1 ≤ d)
@@ -598,7 +598,7 @@ theorem eventually_ae_tendsto_infDist_sgaIterate_of_proportional {d : ℕ} (hd :
   eventually_ae_tendsto_infDist_sgaIterate_of_ev_deriv_pos hd hv hR
     (eventually_deriv_reducedObjective1D_pos_proportional d hβ hθ hc hbt hv hR hN hratio)
 
-/-- **Theorem 1 (, Proportional Sign-Ambiguous Form)**: in the proportional
+/-- **Theorem 1 (Proportional Sign-Ambiguous Form)**: in the proportional
 regime `R_m / N_m → c > 0` with `β * θ < 1 + c exp(-β θ)`, eventually the discrete SGA
 trajectory converges almost surely to a single point `q* ∈ {ξ, -ξ}`. -/
 theorem eventually_ae_exists_tendsto_sgaIterate_of_proportional {d : ℕ} (hd : 1 ≤ d)
@@ -628,7 +628,7 @@ theorem eventually_ae_exists_tendsto_sgaIterate_of_proportional {d : ℕ} (hd : 
   eventually_ae_exists_tendsto_sgaIterate_of_ev_deriv_pos hd hv hR
     (eventually_deriv_reducedObjective1D_pos_proportional d hβ hθ hc hbt hv hR hN hratio)
 
-/-- **Theorem 1 (, Super-Proportional Distance Form)**: for `d ≥ 1` and
+/-- **Theorem 1 (Super-Proportional Distance Form)**: for `d ≥ 1` and
 arbitrary `0 < β`, `0 < θ` (with no `β θ < 1` restriction) when `R_m → ∞`, `N_m → ∞`, and
 `R_m / N_m → ∞`, eventually the spherical SGA iterates converge `P`-almost surely in distance to
 `{ξ, -ξ}`. -/
@@ -659,7 +659,7 @@ theorem eventually_ae_tendsto_infDist_sgaIterate_of_ratio_atTop {d : ℕ} (hd : 
   eventually_ae_tendsto_infDist_sgaIterate_of_ev_deriv_pos hd hv hR
     (eventually_deriv_reducedObjective1D_pos_of_ratio_atTop d hβ hθ hv hR hN hratio)
 
-/-- **Theorem 1 (, Super-Proportional Sign-Ambiguous Form)**: for `d ≥ 1` and
+/-- **Theorem 1 (Super-Proportional Sign-Ambiguous Form)**: for `d ≥ 1` and
 arbitrary `0 < β`, `0 < θ` when `R_m → ∞`, `N_m → ∞`, and `R_m / N_m → ∞`, eventually the discrete
 SGA trajectory converges almost surely to a single equilibrium `q* ∈ {ξ, -ξ}`. -/
 theorem eventually_ae_exists_tendsto_sgaIterate_of_ratio_atTop {d : ℕ} (hd : 1 ≤ d)

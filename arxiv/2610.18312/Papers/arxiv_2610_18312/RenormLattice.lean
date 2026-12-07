@@ -74,12 +74,12 @@ space-time lattice $\widetilde{\mathbb{Z}}^2_+$, formalized in Lean with standar
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2610.18312`):
-- `\label{lem:planar}` (lines 836–873): `IsOpenPathOn`, `IsOpenPathInOn`,
+- Lemma 7.1 (lines 836–873): `IsOpenPathOn`, `IsOpenPathInOn`,
   `IsInfiniteOpenPathFrom`, `hasOrientedSitePath_iff_exists_isOpenPathOn`,
   `hasOrientedSitePathIn_iff_exists_isOpenPathInOn`,
   `infinite_orientedSiteCluster_of_isInfiniteOpenPathFrom`, `planar_crossing_eq_and_splice`,
   `planar_crossing_eq_and_splice_in`, `planar_middle_path_meets`.
-- `\label{sec:renormlattice}`, `\label{eq:tau}`–`\label{eq:ladder}`, `\label{def:renorm}`
+- Section 7.2.1, Equations (10)–(25), Definition 7.3
   (lines 909–1260): `slabHeight`, `retainedSlab`, `discardedRun`, `colSpacing`, `colRounding`,
   `floorBottomHeight`, `floorTopHeight`, `vertexBottomMid`, `vertexTopMid`, `vertexRegion`,
   `transportBoxPos`, `transportBoxNeg`, `truncTransportBoxPos`, `truncTransportBoxNeg`,
@@ -88,7 +88,7 @@ Corresponds to `main.tex` (`arXiv:2610.18312`):
   `arrivalIntervalPos`, `arrivalIntervalNeg`, `arrivalInterval`, `corridorBox`, `ladderRail`,
   `ladderRung`, `ladderSet`, `ladderEvent`, `vertexLadder`, `vertexLadder_subset_corridorBox`,
   `renormVertexOpen`, `renormEdgeOpen`, `HasInfiniteRenormOpenPath`.
-- `\label{lem:regions}` (lines 1534–1626): `corridorRegion`, `edgeRegion`, `extEdgeRegion`,
+- Lemma 7.8 (lines 1534–1626): `corridorRegion`, `edgeRegion`, `extEdgeRegion`,
   `pairwise_disjoint_corridorRegion`, `disjoint_edgeRegion_corridorRegion_of_ne`,
   `disjoint_extEdgeRegion_of_sep`.
 
@@ -97,7 +97,7 @@ Corresponds to `main.tex` (`arXiv:2610.18312`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_18312
 
@@ -110,6 +110,7 @@ section PlanarPaths
 /-- A height-parameterized open oriented path $\gamma : \mathbb{N} \to \mathbb{Z}$ on $[h_0, h_1]$
 in configuration $\eta$: sites at heights in $[h_0, h_1]$ lie in $\widetilde{\mathbb{Z}}^2_+$,
 consecutive steps move by $\pm 1$, and every site at height in $(h_0, h_1]$ is open. -/
+@[expose]
 def IsOpenPathOn (η : EvenLatticeSite → Bool) (h₀ h₁ : ℕ) (γ : ℕ → ℤ) : Prop :=
   h₀ ≤ h₁ ∧
     (∀ h ∈ Set.Icc h₀ h₁, Even (γ h + (h : ℤ))) ∧
@@ -134,6 +135,7 @@ theorem isOpenPathOn_iff {η : EvenLatticeSite → Bool} {h₀ h₁ : ℕ} {γ :
   Iff.rfl
 
 /-- A height-parameterized open oriented path on $[h_0, h_1]$ contained in $B$. -/
+@[expose]
 def IsOpenPathInOn (η : EvenLatticeSite → Bool) (B : Set EvenLatticeSite) (h₀ h₁ : ℕ)
     (γ : ℕ → ℤ) : Prop :=
   IsOpenPathOn η h₀ h₁ γ ∧
@@ -157,6 +159,7 @@ theorem isOpenPathInOn_iff {η : EvenLatticeSite → Bool} {B : Set EvenLatticeS
   Iff.rfl
 
 /-- An infinite height-parameterized open oriented path starting at height $h_0$ in $\eta$. -/
+@[expose]
 def IsInfiniteOpenPathFrom (η : EvenLatticeSite → Bool) (h₀ : ℕ) (γ : ℕ → ℤ) : Prop :=
   (∀ h, h₀ ≤ h → Even (γ h + (h : ℤ))) ∧
     (∀ h, h₀ ≤ h → γ (h + 1) = γ h + 1 ∨ γ (h + 1) = γ h - 1) ∧
@@ -457,11 +460,12 @@ end PlanarPaths
 section RenormLatticeDefs
 
 /-- Slab height $\ell = 12L$ of each horizontal slab in the renormalization grid. -/
+@[expose]
 def slabHeight (L : ℕ) : ℕ := 12 * L
 
 /-- Definitional expansion of `slabHeight`. -/
 @[simp, grind =]
-theorem slabHeight_def (L : ℕ) : slabHeight L = 12 * L := rfl
+theorem slabHeight_def (L : ℕ) : slabHeight L = 12 * L := by rfl
 
 /-- Index $\tau_n$ of the $n$-th retained slab (`X k = true`) for a slab-selection sequence
 $X : \mathbb{N} \to \mathrm{Bool}$. -/
@@ -470,11 +474,11 @@ noncomputable def retainedSlab (X : ℕ → Bool) : ℕ → ℕ
   | n + 1 => sInf {k : ℕ | retainedSlab X n < k ∧ X k = true}
 
 /-- Definitional expansion of `retainedSlab` at `0`. -/
-theorem retainedSlab_zero (X : ℕ → Bool) : retainedSlab X 0 = sInf {k : ℕ | X k = true} := rfl
+theorem retainedSlab_zero (X : ℕ → Bool) : retainedSlab X 0 = sInf {k : ℕ | X k = true} := by rfl
 
 /-- Definitional expansion of `retainedSlab` at `n + 1`. -/
 theorem retainedSlab_succ (X : ℕ → Bool) (n : ℕ) :
-    retainedSlab X (n + 1) = sInf {k : ℕ | retainedSlab X n < k ∧ X k = true} := rfl
+    retainedSlab X (n + 1) = sInf {k : ℕ | retainedSlab X n < k ∧ X k = true} := by rfl
 
 /-- Length $\kappa_n$ of the run of discarded slabs immediately below $\tau_n$. -/
 noncomputable def discardedRun (X : ℕ → Bool) : ℕ → ℕ
@@ -483,12 +487,12 @@ noncomputable def discardedRun (X : ℕ → Bool) : ℕ → ℕ
 
 /-- Evaluation of `discardedRun` at `0`. -/
 @[simp, grind =]
-theorem discardedRun_zero (X : ℕ → Bool) : discardedRun X 0 = retainedSlab X 0 := rfl
+theorem discardedRun_zero (X : ℕ → Bool) : discardedRun X 0 = retainedSlab X 0 := by rfl
 
 /-- Evaluation of `discardedRun` at `n + 1`. -/
 @[simp, grind =]
 theorem discardedRun_succ (X : ℕ → Bool) (n : ℕ) :
-    discardedRun X (n + 1) = retainedSlab X (n + 1) - retainedSlab X n - 1 := rfl
+    discardedRun X (n + 1) = retainedSlab X (n + 1) - retainedSlab X n - 1 := by rfl
 
 /-- When `X` has infinitely many `true` entries, `X (retainedSlab X n) = true` for all $n$. -/
 theorem retainedSlab_eq_true {X : ℕ → Bool} (hX : {k : ℕ | X k = true}.Infinite) (n : ℕ) :
@@ -535,7 +539,7 @@ theorem retainedSlab_succ_eq_add_discardedRun {X : ℕ → Bool}
 noncomputable def colSpacing (β : ℝ) : ℤ := 2 * ⌊5 * β⌋
 
 /-- Definitional expansion of `colSpacing`. -/
-theorem colSpacing_def (β : ℝ) : colSpacing β = 2 * ⌊5 * β⌋ := rfl
+theorem colSpacing_def (β : ℝ) : colSpacing β = 2 * ⌊5 * β⌋ := by rfl
 
 /-- `colSpacing β` is always even. -/
 @[simp]
@@ -553,7 +557,7 @@ theorem sub_two_lt_colSpacing (β : ℝ) : 10 * β - 2 < (colSpacing β : ℝ) :
 noncomputable def colRounding (β : ℝ) : ℝ := 10 * β - (colSpacing β : ℝ)
 
 /-- Definitional expansion of `colRounding`. -/
-theorem colRounding_def (β : ℝ) : colRounding β = 10 * β - (colSpacing β : ℝ) := rfl
+theorem colRounding_def (β : ℝ) : colRounding β = 10 * β - (colSpacing β : ℝ) := by rfl
 
 /-- Nonnegativity $0 \le \Delta$. -/
 theorem colRounding_nonneg (β : ℝ) : 0 ≤ colRounding β := by
@@ -570,12 +574,12 @@ noncomputable def floorBottomHeight (L : ℕ) (X : ℕ → Bool) : ℕ → ℕ
 
 /-- Evaluation of `floorBottomHeight` at `0`. -/
 @[simp, grind =]
-theorem floorBottomHeight_zero (L : ℕ) (X : ℕ → Bool) : floorBottomHeight L X 0 = 0 := rfl
+theorem floorBottomHeight_zero (L : ℕ) (X : ℕ → Bool) : floorBottomHeight L X 0 = 0 := by rfl
 
 /-- Evaluation of `floorBottomHeight` at `n + 1`. -/
 @[simp, grind =]
 theorem floorBottomHeight_succ (L : ℕ) (X : ℕ → Bool) (n : ℕ) :
-    floorBottomHeight L X (n + 1) = (retainedSlab X n + 1) * slabHeight L := rfl
+    floorBottomHeight L X (n + 1) = (retainedSlab X n + 1) * slabHeight L := by rfl
 
 /-- Top height $\tilde h_n = \tau_n \ell$ of floor $n$. -/
 noncomputable def floorTopHeight (L : ℕ) (X : ℕ → Bool) (n : ℕ) : ℕ :=
@@ -584,7 +588,7 @@ noncomputable def floorTopHeight (L : ℕ) (X : ℕ → Bool) (n : ℕ) : ℕ :=
 /-- Definitional expansion of `floorTopHeight`. -/
 @[simp, grind =]
 theorem floorTopHeight_def (L : ℕ) (X : ℕ → Bool) (n : ℕ) :
-    floorTopHeight L X n = retainedSlab X n * slabHeight L := rfl
+    floorTopHeight L X n = retainedSlab X n * slabHeight L := by rfl
 
 /-- Order $h_n \le \tilde h_n$ for every floor $n$. -/
 theorem floorBottomHeight_le_floorTopHeight (L : ℕ) {X : ℕ → Bool}
@@ -616,13 +620,14 @@ theorem floorBottomHeight_succ_eq_floorTopHeight_add (L : ℕ) (X : ℕ → Bool
   simp [floorBottomHeight_succ, floorTopHeight_def, Nat.add_mul]
 
 /-- Bottom reference midpoint $z_{i,n} = (i g, h_n) \in \mathbb{R}^2$ of vertex $v = (i, n)$. -/
+@[expose]
 noncomputable def vertexBottomMid (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) : ℝ × ℝ :=
   (((v.1.1 * colSpacing β : ℤ) : ℝ), (floorBottomHeight L X v.1.2 : ℝ))
 
 /-- Definitional expansion of `vertexBottomMid`. -/
 theorem vertexBottomMid_def (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) :
     vertexBottomMid β L X v =
-      (((v.1.1 * colSpacing β : ℤ) : ℝ), (floorBottomHeight L X v.1.2 : ℝ)) := rfl
+      (((v.1.1 * colSpacing β : ℤ) : ℝ), (floorBottomHeight L X v.1.2 : ℝ)) := by rfl
 
 /-- First coordinate of `vertexBottomMid`. -/
 @[simp, grind =]
@@ -632,7 +637,7 @@ theorem vertexBottomMid_fst (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLat
 /-- Second coordinate of `vertexBottomMid`. -/
 @[simp, grind =]
 theorem vertexBottomMid_snd (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) :
-    (vertexBottomMid β L X v).2 = (floorBottomHeight L X v.1.2 : ℝ) := rfl
+    (vertexBottomMid β L X v).2 = (floorBottomHeight L X v.1.2 : ℝ) := by rfl
 
 /-- Top reference midpoint $\tilde z_{i,n} = (i g, \tilde h_n) \in \mathbb{R}^2$ of $v = (i, n)$. -/
 noncomputable def vertexTopMid (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) : ℝ × ℝ :=
@@ -641,7 +646,7 @@ noncomputable def vertexTopMid (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : Even
 /-- Definitional expansion of `vertexTopMid`. -/
 theorem vertexTopMid_def (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) :
     vertexTopMid β L X v =
-      (((v.1.1 * colSpacing β : ℤ) : ℝ), (floorTopHeight L X v.1.2 : ℝ)) := rfl
+      (((v.1.1 * colSpacing β : ℤ) : ℝ), (floorTopHeight L X v.1.2 : ℝ)) := by rfl
 
 /-- First coordinate of `vertexTopMid`. -/
 @[simp, grind =]
@@ -651,7 +656,7 @@ theorem vertexTopMid_fst (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLattic
 /-- Second coordinate of `vertexTopMid`. -/
 @[simp, grind =]
 theorem vertexTopMid_snd (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) :
-    (vertexTopMid β L X v).2 = (floorTopHeight L X v.1.2 : ℝ) := rfl
+    (vertexTopMid β L X v).2 = (floorTopHeight L X v.1.2 : ℝ) := by rfl
 
 /-- Vertex region $V_{i,n} = (i g - 5\beta, h_n) + R((10\beta, 0), (0, \kappa_n \ell + 1))$. -/
 noncomputable def vertexRegion (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) :
@@ -663,7 +668,7 @@ noncomputable def vertexRegion (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : Even
 theorem vertexRegion_def (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) :
     vertexRegion β L X v =
       parallelogramBox ((vertexBottomMid β L X v).1 - 5 * β, (vertexBottomMid β L X v).2)
-        (10 * β, 0) (0, ((discardedRun X v.1.2 * slabHeight L + 1 : ℕ) : ℝ)) := rfl
+        (10 * β, 0) (0, ((discardedRun X v.1.2 * slabHeight L + 1 : ℕ) : ℝ)) := by rfl
 
 /-- Rightward transport box $B^+(z) = z + (-5\beta, 0) + R((2\beta, 0), (18\beta, 18L))$. -/
 def transportBoxPos (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set EvenLatticeSite :=
@@ -672,7 +677,7 @@ def transportBoxPos (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set EvenLatticeSite 
 /-- Definitional expansion of `transportBoxPos`. -/
 theorem transportBoxPos_def (β : ℝ) (L : ℕ) (z : ℝ × ℝ) :
     transportBoxPos β L z =
-      parallelogramBox (z.1 - 5 * β, z.2) (2 * β, 0) (18 * β, ((18 * L : ℕ) : ℝ)) := rfl
+      parallelogramBox (z.1 - 5 * β, z.2) (2 * β, 0) (18 * β, ((18 * L : ℕ) : ℝ)) := by rfl
 
 /-- Leftward transport box $B^-(z) = z + (3\beta, 0) + R((2\beta, 0), (-18\beta, 18L))$. -/
 def transportBoxNeg (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set EvenLatticeSite :=
@@ -681,7 +686,7 @@ def transportBoxNeg (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set EvenLatticeSite 
 /-- Definitional expansion of `transportBoxNeg`. -/
 theorem transportBoxNeg_def (β : ℝ) (L : ℕ) (z : ℝ × ℝ) :
     transportBoxNeg β L z =
-      parallelogramBox (z.1 + 3 * β, z.2) (2 * β, 0) (-(18 * β), ((18 * L : ℕ) : ℝ)) := rfl
+      parallelogramBox (z.1 + 3 * β, z.2) (2 * β, 0) (-(18 * β), ((18 * L : ℕ) : ℝ)) := by rfl
 
 /-- Truncated rightward box $B^{+, t}(z) = z + (-5\beta, 0) + R((2\beta, 0), (6\beta, 6L))$. -/
 def truncTransportBoxPos (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set EvenLatticeSite :=
@@ -690,7 +695,7 @@ def truncTransportBoxPos (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set EvenLattice
 /-- Definitional expansion of `truncTransportBoxPos`. -/
 theorem truncTransportBoxPos_def (β : ℝ) (L : ℕ) (z : ℝ × ℝ) :
     truncTransportBoxPos β L z =
-      parallelogramBox (z.1 - 5 * β, z.2) (2 * β, 0) (6 * β, ((6 * L : ℕ) : ℝ)) := rfl
+      parallelogramBox (z.1 - 5 * β, z.2) (2 * β, 0) (6 * β, ((6 * L : ℕ) : ℝ)) := by rfl
 
 /-- Truncated leftward box $B^{-, t}(z) = z + (3\beta, 0) + R((2\beta, 0), (-6\beta, 6L))$. -/
 def truncTransportBoxNeg (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set EvenLatticeSite :=
@@ -699,7 +704,7 @@ def truncTransportBoxNeg (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set EvenLattice
 /-- Definitional expansion of `truncTransportBoxNeg`. -/
 theorem truncTransportBoxNeg_def (β : ℝ) (L : ℕ) (z : ℝ × ℝ) :
     truncTransportBoxNeg β L z =
-      parallelogramBox (z.1 + 3 * β, z.2) (2 * β, 0) (-(6 * β), ((6 * L : ℕ) : ℝ)) := rfl
+      parallelogramBox (z.1 + 3 * β, z.2) (2 * β, 0) (-(6 * β), ((6 * L : ℕ) : ℝ)) := by rfl
 
 /-- Direction-indexed transport box $B^d(z)$ (`true` for $+$, `false` for $-$). -/
 def transportBox (β : ℝ) (L : ℕ) (d : Bool) (z : ℝ × ℝ) : Set EvenLatticeSite :=
@@ -707,17 +712,17 @@ def transportBox (β : ℝ) (L : ℕ) (d : Bool) (z : ℝ × ℝ) : Set EvenLatt
 
 /-- Definitional expansion of `transportBox`. -/
 theorem transportBox_def (β : ℝ) (L : ℕ) (d : Bool) (z : ℝ × ℝ) :
-    transportBox β L d z = if d then transportBoxPos β L z else transportBoxNeg β L z := rfl
+    transportBox β L d z = if d then transportBoxPos β L z else transportBoxNeg β L z := by rfl
 
 /-- Evaluation of `transportBox` in direction `true`. -/
 @[simp, grind =]
 theorem transportBox_true (β : ℝ) (L : ℕ) (z : ℝ × ℝ) :
-    transportBox β L true z = transportBoxPos β L z := rfl
+    transportBox β L true z = transportBoxPos β L z := by rfl
 
 /-- Evaluation of `transportBox` in direction `false`. -/
 @[simp, grind =]
 theorem transportBox_false (β : ℝ) (L : ℕ) (z : ℝ × ℝ) :
-    transportBox β L false z = transportBoxNeg β L z := rfl
+    transportBox β L false z = transportBoxNeg β L z := by rfl
 
 /-- Direction-indexed truncated transport box $B^{d, t}(z)$ (`true` for $+$, `false` for $-$). -/
 def truncTransportBox (β : ℝ) (L : ℕ) (d : Bool) (z : ℝ × ℝ) : Set EvenLatticeSite :=
@@ -726,17 +731,17 @@ def truncTransportBox (β : ℝ) (L : ℕ) (d : Bool) (z : ℝ × ℝ) : Set Eve
 /-- Definitional expansion of `truncTransportBox`. -/
 theorem truncTransportBox_def (β : ℝ) (L : ℕ) (d : Bool) (z : ℝ × ℝ) :
     truncTransportBox β L d z =
-      if d then truncTransportBoxPos β L z else truncTransportBoxNeg β L z := rfl
+      if d then truncTransportBoxPos β L z else truncTransportBoxNeg β L z := by rfl
 
 /-- Evaluation of `truncTransportBox` in direction `true`. -/
 @[simp, grind =]
 theorem truncTransportBox_true (β : ℝ) (L : ℕ) (z : ℝ × ℝ) :
-    truncTransportBox β L true z = truncTransportBoxPos β L z := rfl
+    truncTransportBox β L true z = truncTransportBoxPos β L z := by rfl
 
 /-- Evaluation of `truncTransportBox` in direction `false`. -/
 @[simp, grind =]
 theorem truncTransportBox_false (β : ℝ) (L : ℕ) (z : ℝ × ℝ) :
-    truncTransportBox β L false z = truncTransportBoxNeg β L z := rfl
+    truncTransportBox β L false z = truncTransportBoxNeg β L z := by rfl
 
 /-- Vertex-indexed transport box $B^d_{i,n} = B^d(\tilde z_{i,n})$. -/
 noncomputable def vertexTransportBox (β : ℝ) (L : ℕ) (X : ℕ → Bool) (d : Bool)
@@ -746,7 +751,7 @@ noncomputable def vertexTransportBox (β : ℝ) (L : ℕ) (X : ℕ → Bool) (d 
 /-- Definitional expansion of `vertexTransportBox`. -/
 @[simp, grind =]
 theorem vertexTransportBox_def (β : ℝ) (L : ℕ) (X : ℕ → Bool) (d : Bool) (v : EvenLatticeSite) :
-    vertexTransportBox β L X d v = transportBox β L d (vertexTopMid β L X v) := rfl
+    vertexTransportBox β L X d v = transportBox β L d (vertexTopMid β L X v) := by rfl
 
 /-- Vertex-indexed truncated transport box $B^{d, t}_{i,n} = B^{d, t}(\tilde z_{i,n})$. -/
 noncomputable def vertexTruncTransportBox (β : ℝ) (L : ℕ) (X : ℕ → Bool) (d : Bool)
@@ -757,7 +762,7 @@ noncomputable def vertexTruncTransportBox (β : ℝ) (L : ℕ) (X : ℕ → Bool
 @[simp, grind =]
 theorem vertexTruncTransportBox_def (β : ℝ) (L : ℕ) (X : ℕ → Bool) (d : Bool)
     (v : EvenLatticeSite) :
-    vertexTruncTransportBox β L X d v = truncTransportBox β L d (vertexTopMid β L X v) := rfl
+    vertexTruncTransportBox β L X d v = truncTransportBox β L d (vertexTopMid β L X v) := by rfl
 
 /-- Double-transport event $C^{\upuparrows}(z) = C^\uparrow(B^+(z)) \cap C^\uparrow(B^-(z))$. -/
 def doubleTransportEvent (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set (EvenLatticeSite → Bool) :=
@@ -766,7 +771,7 @@ def doubleTransportEvent (β : ℝ) (L : ℕ) (z : ℝ × ℝ) : Set (EvenLattic
 /-- Definitional expansion of `doubleTransportEvent`. -/
 theorem doubleTransportEvent_def (β : ℝ) (L : ℕ) (z : ℝ × ℝ) :
     doubleTransportEvent β L z =
-      vertCrossEvent (transportBoxPos β L z) ∩ vertCrossEvent (transportBoxNeg β L z) := rfl
+      vertCrossEvent (transportBoxPos β L z) ∩ vertCrossEvent (transportBoxNeg β L z) := by rfl
 
 /-- Membership characterization of `doubleTransportEvent`. -/
 @[simp, grind =]
@@ -863,14 +868,14 @@ noncomputable def arrivalIntervalPos (β : ℝ) (i : ℤ) : Set ℝ :=
 theorem arrivalIntervalPos_def (β : ℝ) (i : ℤ) :
     arrivalIntervalPos β i =
       Set.Ico ((i : ℝ) * (colSpacing β : ℝ) + colRounding β - 3 * β)
-        ((i : ℝ) * (colSpacing β : ℝ) + colRounding β - β) := rfl
+        ((i : ℝ) * (colSpacing β : ℝ) + colRounding β - β) := by rfl
 
 /-- Membership characterization for `arrivalIntervalPos`. -/
 @[simp, grind =]
 theorem mem_arrivalIntervalPos_iff {β : ℝ} {i : ℤ} {x : ℝ} :
     x ∈ arrivalIntervalPos β i ↔
       (i : ℝ) * (colSpacing β : ℝ) + colRounding β - 3 * β ≤ x ∧
-        x < (i : ℝ) * (colSpacing β : ℝ) + colRounding β - β := Iff.rfl
+        x < (i : ℝ) * (colSpacing β : ℝ) + colRounding β - β := by exact Iff.rfl
 
 /-- Leftward arrival interval $S^-_{i,n} = [ig + \beta - \Delta, ig + 3\beta - \Delta)$. -/
 noncomputable def arrivalIntervalNeg (β : ℝ) (i : ℤ) : Set ℝ :=
@@ -881,14 +886,14 @@ noncomputable def arrivalIntervalNeg (β : ℝ) (i : ℤ) : Set ℝ :=
 theorem arrivalIntervalNeg_def (β : ℝ) (i : ℤ) :
     arrivalIntervalNeg β i =
       Set.Ico ((i : ℝ) * (colSpacing β : ℝ) + β - colRounding β)
-        ((i : ℝ) * (colSpacing β : ℝ) + 3 * β - colRounding β) := rfl
+        ((i : ℝ) * (colSpacing β : ℝ) + 3 * β - colRounding β) := by rfl
 
 /-- Membership characterization for `arrivalIntervalNeg`. -/
 @[simp, grind =]
 theorem mem_arrivalIntervalNeg_iff {β : ℝ} {i : ℤ} {x : ℝ} :
     x ∈ arrivalIntervalNeg β i ↔
       (i : ℝ) * (colSpacing β : ℝ) + β - colRounding β ≤ x ∧
-        x < (i : ℝ) * (colSpacing β : ℝ) + 3 * β - colRounding β := Iff.rfl
+        x < (i : ℝ) * (colSpacing β : ℝ) + 3 * β - colRounding β := by exact Iff.rfl
 
 /-- Direction-indexed arrival interval $S^d_{i,n}$ (`true` for $+$, `false` for $-$). -/
 noncomputable def arrivalInterval (β : ℝ) (d : Bool) (i : ℤ) : Set ℝ :=
@@ -896,17 +901,17 @@ noncomputable def arrivalInterval (β : ℝ) (d : Bool) (i : ℤ) : Set ℝ :=
 
 /-- Definitional expansion of `arrivalInterval`. -/
 theorem arrivalInterval_def (β : ℝ) (d : Bool) (i : ℤ) :
-    arrivalInterval β d i = if d then arrivalIntervalPos β i else arrivalIntervalNeg β i := rfl
+    arrivalInterval β d i = if d then arrivalIntervalPos β i else arrivalIntervalNeg β i := by rfl
 
 /-- Evaluation of `arrivalInterval` in direction `true`. -/
 @[simp, grind =]
 theorem arrivalInterval_true (β : ℝ) (i : ℤ) :
-    arrivalInterval β true i = arrivalIntervalPos β i := rfl
+    arrivalInterval β true i = arrivalIntervalPos β i := by rfl
 
 /-- Evaluation of `arrivalInterval` in direction `false`. -/
 @[simp, grind =]
 theorem arrivalInterval_false (β : ℝ) (i : ℤ) :
-    arrivalInterval β false i = arrivalIntervalNeg β i := rfl
+    arrivalInterval β false i = arrivalIntervalNeg β i := by rfl
 
 /-- Corridor box
 $B^0_{i,n} = z_{i,n} - (3w / 2, 0) + R((3w, 0), (0, (2\kappa_n + 1) \cdot 6L))$. -/
@@ -921,7 +926,7 @@ theorem corridorBox_def (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool) (v : E
     corridorBox β L w X v =
       parallelogramBox
         ((vertexBottomMid β L X v).1 - (3 : ℝ) / 2 * (w : ℝ), (vertexBottomMid β L X v).2)
-        (3 * (w : ℝ), 0) (0, (((2 * discardedRun X v.1.2 + 1) * (6 * L) : ℕ) : ℝ)) := rfl
+        (3 * (w : ℝ), 0) (0, (((2 * discardedRun X v.1.2 + 1) * (6 * L) : ℕ) : ℝ)) := by rfl
 
 /-- Ladder rail
 $T_j = z + (2w \cdot \mathbf{1}\{j \text{ odd}\}, 12Lj) + R((w, 0), (0, 18L))$. -/
@@ -935,7 +940,7 @@ theorem ladderRail_def (L : ℕ) (w : ℤ) (z : ℝ × ℝ) (j : ℕ) :
     ladderRail L w z j =
       parallelogramBox
         (z.1 + (if Odd j then 2 * (w : ℝ) else 0), z.2 + ((12 * L * j : ℕ) : ℝ))
-        ((w : ℝ), 0) (0, ((18 * L : ℕ) : ℝ)) := rfl
+        ((w : ℝ), 0) (0, ((18 * L : ℕ) : ℝ)) := by rfl
 
 /-- Ladder rung $W_j = z + (0, 12L(j + 1)) + R((3w, 0), (0, 6L))$. -/
 def ladderRung (L : ℕ) (w : ℤ) (z : ℝ × ℝ) (j : ℕ) : Set EvenLatticeSite :=
@@ -946,7 +951,7 @@ def ladderRung (L : ℕ) (w : ℤ) (z : ℝ × ℝ) (j : ℕ) : Set EvenLatticeS
 theorem ladderRung_def (L : ℕ) (w : ℤ) (z : ℝ × ℝ) (j : ℕ) :
     ladderRung L w z j =
       parallelogramBox
-        (z.1, z.2 + ((12 * L * (j + 1) : ℕ) : ℝ)) (3 * (w : ℝ), 0) (0, ((6 * L : ℕ) : ℝ)) := rfl
+        (z.1, z.2 + ((12 * L * (j + 1) : ℕ) : ℝ)) (3 * (w : ℝ), 0) (0, ((6 * L : ℕ) : ℝ)) := by rfl
 
 /-- Ladder subset $\Lambda_{2k + 1}(z) = \bigcup_{j < k} T_j \cup \bigcup_{j < k - 1} W_j$. -/
 def ladderSet (L : ℕ) (w : ℤ) (k : ℕ) (z : ℝ × ℝ) : Set EvenLatticeSite :=
@@ -955,7 +960,7 @@ def ladderSet (L : ℕ) (w : ℤ) (k : ℕ) (z : ℝ × ℝ) : Set EvenLatticeSi
 /-- Definitional expansion of `ladderSet`. -/
 theorem ladderSet_def (L : ℕ) (w : ℤ) (k : ℕ) (z : ℝ × ℝ) :
     ladderSet L w k z =
-      (⋃ j < k, ladderRail L w z j) ∪ (⋃ j < k - 1, ladderRung L w z j) := rfl
+      (⋃ j < k, ladderRail L w z j) ∪ (⋃ j < k - 1, ladderRung L w z j) := by rfl
 
 /-- At $k = 1$, `ladderSet L w 1 z` coincides with `parallelogramBox z (w, 0) (0, 18 * L)`. -/
 theorem ladderSet_one (L : ℕ) (w : ℤ) (z : ℝ × ℝ) :
@@ -978,7 +983,7 @@ theorem ladderEvent_def (L : ℕ) (w : ℤ) (k : ℕ) (z : ℝ × ℝ) :
     ladderEvent L w k z =
       (⋂ j < k, vertCrossEvent (ladderRail L w z j)) ∩
         (⋂ j < k - 1, if Even j then rightCrossEvent (ladderRung L w z j)
-          else leftCrossEvent (ladderRung L w z j)) := rfl
+          else leftCrossEvent (ladderRung L w z j)) := by rfl
 
 /-- Membership characterization for `ladderEvent`. -/
 @[simp]
@@ -1064,7 +1069,7 @@ noncomputable def vertexLadder (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool)
 theorem vertexLadder_def (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool) (v : EvenLatticeSite) :
     vertexLadder β L w X v =
       ladderSet L w (discardedRun X v.1.2)
-        ((vertexBottomMid β L X v).1 - (3 : ℝ) / 2 * (w : ℝ), (vertexBottomMid β L X v).2) := rfl
+        ((vertexBottomMid β L X v).1 - (3 : ℝ) / 2 * (w : ℝ), (vertexBottomMid β L X v).2) := by rfl
 
 /-- The vertex ladder $\Lambda_{i,n}$ is always contained in the corridor box $B^0_{i,n}$. -/
 theorem vertexLadder_subset_corridorBox (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool)
@@ -1085,7 +1090,7 @@ theorem renormVertexOpen_def (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool) (
     renormVertexOpen β L w X v =
       if discardedRun X v.1.2 = 0 then Set.univ
       else ladderEvent L w (discardedRun X v.1.2)
-        ((vertexBottomMid β L X v).1 - (3 : ℝ) / 2 * (w : ℝ), (vertexBottomMid β L X v).2) := rfl
+        ((vertexBottomMid β L X v).1 - (3 : ℝ) / 2 * (w : ℝ), (vertexBottomMid β L X v).2) := by rfl
 
 /-- When $\kappa_n = 0$, every configuration makes vertex $v$ open. -/
 theorem renormVertexOpen_of_discardedRun_eq_zero (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool)
@@ -1112,7 +1117,7 @@ noncomputable def renormEdgeOpen (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : Ev
 theorem renormEdgeOpen_def (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) (d : Bool) :
     renormEdgeOpen β L X v d =
       vertCrossEvent (vertexTransportBox β L X d v) ∩
-        vertCrossEvent (vertexTruncTransportBox β L X (!d) v) := rfl
+        vertCrossEvent (vertexTruncTransportBox β L X (!d) v) := by rfl
 
 /-- Membership characterization for `renormEdgeOpen`. -/
 @[simp, grind =]
@@ -1120,7 +1125,7 @@ theorem mem_renormEdgeOpen_iff {β : ℝ} {L : ℕ} {X : ℕ → Bool} {v : Even
     {η : EvenLatticeSite → Bool} :
     η ∈ renormEdgeOpen β L X v d ↔
       η ∈ vertCrossEvent (vertexTransportBox β L X d v) ∧
-        η ∈ vertCrossEvent (vertexTruncTransportBox β L X (!d) v) := Iff.rfl
+        η ∈ vertCrossEvent (vertexTruncTransportBox β L X (!d) v) := by exact Iff.rfl
 
 /-- Whenever $1 \le \beta$ and $1 \le L$, the double-transport event $C^{\upuparrows}(\tilde z_v)$
 implies that both outgoing renormalized edges from $v$ are open. -/
@@ -1135,6 +1140,7 @@ theorem doubleTransportEvent_subset_renormEdgeOpen {β : ℝ} (hβ : 1 ≤ β) {
 
 /-- Existence of an infinite open oriented path on the renormalized lattice $\mathbb{V}$ starting
 at vertex $v_0 \in \mathbb{V}$. -/
+@[expose]
 def HasInfiniteRenormOpenPath (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool)
     (η : EvenLatticeSite → Bool) (v₀ : EvenLatticeSite) : Prop :=
   ∃ γ : ℕ → EvenLatticeSite,
@@ -1150,7 +1156,7 @@ theorem hasInfiniteRenormOpenPath_def (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ �
         γ 0 = v₀ ∧
           (∀ n : ℕ, η ∈ renormVertexOpen β L w X (γ n)) ∧
           (∀ n : ℕ, ∃ d : Bool,
-            γ (n + 1) = stepTarget (γ n) d ∧ η ∈ renormEdgeOpen β L X (γ n) d) := Iff.rfl
+            γ (n + 1) = stepTarget (γ n) d ∧ η ∈ renormEdgeOpen β L X (γ n) d) := by exact Iff.rfl
 
 end RenormLatticeDefs
 
@@ -1166,7 +1172,7 @@ noncomputable def corridorRegion (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Boo
 /-- Definitional expansion of `corridorRegion`. -/
 theorem corridorRegion_def (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool) (v : EvenLatticeSite) :
     corridorRegion β L w X v =
-      if discardedRun X v.1.2 = 0 then ∅ else corridorBox β L w X v := rfl
+      if discardedRun X v.1.2 = 0 then ∅ else corridorBox β L w X v := by rfl
 
 /-- When $\kappa_n = 0$, `corridorRegion` is empty. -/
 theorem corridorRegion_of_discardedRun_eq_zero (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool)
@@ -1187,7 +1193,7 @@ noncomputable def edgeRegion (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLa
 /-- Definitional expansion of `edgeRegion`. -/
 theorem edgeRegion_def (β : ℝ) (L : ℕ) (X : ℕ → Bool) (v : EvenLatticeSite) (d : Bool) :
     edgeRegion β L X v d =
-      vertexTransportBox β L X d v ∪ vertexTruncTransportBox β L X (!d) v := rfl
+      vertexTransportBox β L X d v ∪ vertexTruncTransportBox β L X (!d) v := by rfl
 
 /-- Extended edge support region
 $\widehat{E}^d_{i,n} = E^d_{i,n} \cup D_v \cup D_{\mathrm{stepTarget}\ v\ d}$. -/
@@ -1200,7 +1206,7 @@ theorem extEdgeRegion_def (β : ℝ) (L : ℕ) (w : ℤ) (X : ℕ → Bool) (v :
     (d : Bool) :
     extEdgeRegion β L w X v d =
       edgeRegion β L X v d ∪ corridorRegion β L w X v ∪
-        corridorRegion β L w X (stepTarget v d) := rfl
+        corridorRegion β L w X (stepTarget v d) := by rfl
 
 private lemma corridorRegion_bounds {β : ℝ} {L : ℕ} {w : ℤ} {X : ℕ → Bool}
     (hL : 1 ≤ L) (hw : 2 ≤ w) (hwβ : 3 * (w : ℝ) + 4 ≤ 2 * β)

@@ -42,7 +42,7 @@ Formalization of Sections 5.2, 5.3, and 6 of Mahmud and Herrman (`arXiv:2607.115
   `sInf_postSelectProb_shiftLCU_eq_discreteMin`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11596
 
@@ -57,7 +57,7 @@ theorem fourierCoeff_stencilCLM (d N : ℕ) [NeZero N] (S : ShiftStencil d)
     (v : SystemSpace d N) (k : Fin d → ZMod N) :
     fourierCoeff d N (stencilCLM d N S v) k =
       fourierSymbol S (brillouinFreq N k) * fourierCoeff d N v k := by
-  rw [fourierCoeff_def, stencilCLM_spectral_decomp, inner_sum, Finset.sum_eq_single k]
+  rw [fourierCoeff_def, stencilCLM_spectral_decomp d N S, inner_sum, Finset.sum_eq_single k]
   · rw [inner_smul_right, inner_fourierBasisVec]; simp
   · intro k' _ hk'
     rw [inner_smul_right, inner_fourierBasisVec,
@@ -86,7 +86,7 @@ theorem postSelectProb_shiftLCU_eq_sum_fourier (d N : ℕ) [NeZero N] (S : Shift
       (1 / (subnormalization S) ^ 2) *
         ∑ k : Fin d → ZMod N,
           ‖fourierSymbol S (brillouinFreq N k)‖ ^ 2 * ‖fourierCoeff d N v k‖ ^ 2 := by
-  rw [postSelectProb_shiftLCU_eq_norm_sq, stencilCLM_norm_sq_eq_sum_fourierCoeff,
+  rw [postSelectProb_shiftLCU_eq_norm_sq d N S, stencilCLM_norm_sq_eq_sum_fourierCoeff d N S,
     one_div_mul_eq_div]
 
 end FourierClosedForm
@@ -147,6 +147,12 @@ $\theta_k = \frac{2\pi}{N} k$, wrapping coordinates in $(\pi, 2\pi)$ by subtract
 noncomputable def brillouinBoxRep {d : ℕ} (N : ℕ) (k : Fin d → ZMod N) (i : Fin d) : ℝ :=
   if brillouinFreq N k i ≤ Real.pi then brillouinFreq N k i
   else brillouinFreq N k i - 2 * Real.pi
+
+/-- Definitional formula for `brillouinBoxRep`. -/
+theorem brillouinBoxRep_def {d : ℕ} (N : ℕ) (k : Fin d → ZMod N) (i : Fin d) :
+    brillouinBoxRep N k i =
+      if brillouinFreq N k i ≤ Real.pi then brillouinFreq N k i
+      else brillouinFreq N k i - 2 * Real.pi := by rfl
 
 /-- Every wrapped Brillouin frequency `brillouinBoxRep N k` lies in $[-\pi, \pi]^d$. -/
 theorem brillouinBoxRep_mem_piBox {d : ℕ} (N : ℕ) [NeZero N] (k : Fin d → ZMod N) :
@@ -268,8 +274,8 @@ $\mathrm{dist}_2(\theta, Z) = \|\theta\|_2$ for all $\theta \in [-\pi, \pi]^d$. 
 theorem torusDistToZeroSet_eq_euclid_of_zeroSet_eq_singleton {d : ℕ} (S : ShiftStencil d)
     (hZ : symbolZeroSet S = {0}) {θ : Fin d → ℝ} (hθ : θ ∈ piBox d) :
     torusDistToZeroSet S θ = ‖WithLp.toLp 2 θ‖ := by
-  rw [torusDistToZeroSet, hZ, Set.image_singleton, csInf_singleton,
-    torusDist_zero_eq_euclid_of_mem_piBox hθ]
+  rw [show torusDistToZeroSet S θ = sInf (torusDist θ '' symbolZeroSet S) from rfl, hZ,
+    Set.image_singleton, csInf_singleton, torusDist_zero_eq_euclid_of_mem_piBox hθ]
 
 /-- Safe band $\Omega_\delta := \{\theta \in [-\pi, \pi]^d : \mathrm{dist}_2(\theta, Z) \ge
 \delta\}$ at margin $\delta$ (`def:safe-band`). -/
@@ -288,6 +294,8 @@ theorem safeBandSpectralMass_nonneg (d N : ℕ) [NeZero N] (S : ShiftStencil d)
     (δ : ℝ) (v : SystemSpace d N) :
     0 ≤ safeBandSpectralMass d N S δ v := by
   classical
+  change 0 ≤ ∑ k : Fin d → ZMod N,
+    if brillouinBoxRep N k ∈ safeBand S δ then ‖fourierCoeff d N v k‖ ^ 2 else 0
   refine Finset.sum_nonneg fun k _ ↦ ?_
   split_ifs <;> positivity
 
@@ -297,6 +305,8 @@ theorem safeBandSpectralMass_le_norm_sq (d N : ℕ) [NeZero N] (S : ShiftStencil
     (δ : ℝ) (v : SystemSpace d N) :
     safeBandSpectralMass d N S δ v ≤ ‖v‖ ^ 2 := by
   classical
+  change (∑ k : Fin d → ZMod N,
+    if brillouinBoxRep N k ∈ safeBand S δ then ‖fourierCoeff d N v k‖ ^ 2 else 0) ≤ ‖v‖ ^ 2
   rw [← sum_norm_sq_fourierCoeff d N v]
   refine Finset.sum_le_sum fun k _ ↦ ?_
   split_ifs
@@ -355,7 +365,9 @@ noncomputable def symbolRemainderConst {d : ℕ} (S : ShiftStencil d) (m : ℕ) 
 /-- `symbolRemainderConst` is always nonnegative. -/
 theorem symbolRemainderConst_nonneg {d : ℕ} (S : ShiftStencil d) (m : ℕ) :
     0 ≤ symbolRemainderConst S m := by
-  unfold symbolRemainderConst; positivity
+  change 0 ≤ (1 / ((m + 1).factorial : ℝ)) *
+    ∑ t ∈ S.offsets, ‖S.coeff t‖ * ‖WithLp.toLp 2 (fun i ↦ (t i : ℝ))‖ ^ (m + 1)
+  positivity
 
 /-- Leading-order Taylor error bound written with `symbolRemainderConst`:
 $|\widehat{H}(\theta) - (-i)^m P_m(\theta)| \le B \|\theta\|_2^{m+1}$. -/
@@ -375,7 +387,10 @@ noncomputable def safeBandRadius {d : ℕ} (S : ShiftStencil d) (m : ℕ) : ℝ 
 /-- `safeBandRadius` never exceeds $\pi$. -/
 theorem safeBandRadius_le_pi {d : ℕ} (S : ShiftStencil d) (m : ℕ) :
     safeBandRadius S m ≤ Real.pi := by
-  unfold safeBandRadius; split_ifs
+  rw [show safeBandRadius S m =
+    if symbolRemainderConst S m = 0 then Real.pi
+    else min Real.pi (ellipticityConst S m / (2 * symbolRemainderConst S m)) from rfl]
+  split_ifs
   · exact le_rfl
   · exact min_le_left _ _
 
@@ -537,6 +552,64 @@ theorem norm_fourierSymbol_ge_safeBandFloor {d m : ℕ} (S : ShiftStencil d)
       _ = outerSymbolMin S m := by ring
       _ ≤ ‖fourierSymbol S θ‖ := hpiece
 
+/-- Definitional unfolding lemma for `piBox`. -/
+theorem piBox_def (d : ℕ) :
+    piBox d = Set.pi Set.univ (fun _ : Fin d ↦ Set.Icc (-Real.pi) Real.pi) := by rfl
+
+/-- Definitional unfolding lemma for `torusDist`. -/
+theorem torusDist_def {d : ℕ} (θ ζ : Fin d → ℝ) :
+    torusDist θ ζ =
+      sInf (Set.range fun k : Fin d → ℤ ↦
+        ‖WithLp.toLp 2 (fun i ↦ θ i - ζ i + 2 * Real.pi * (k i : ℝ))‖) := by rfl
+
+/-- Definitional unfolding lemma for `symbolZeroSet`. -/
+theorem symbolZeroSet_def {d : ℕ} (S : ShiftStencil d) :
+    symbolZeroSet S = {θ ∈ piBox d | fourierSymbol S θ = 0} := by rfl
+
+/-- Definitional unfolding lemma for `torusDistToZeroSet`. -/
+theorem torusDistToZeroSet_def {d : ℕ} (S : ShiftStencil d) (θ : Fin d → ℝ) :
+    torusDistToZeroSet S θ = sInf (torusDist θ '' symbolZeroSet S) := by rfl
+
+/-- Definitional unfolding lemma for `safeBand`. -/
+theorem safeBand_def {d : ℕ} (S : ShiftStencil d) (δ : ℝ) :
+    safeBand S δ = {θ ∈ piBox d | δ ≤ torusDistToZeroSet S θ} := by rfl
+
+/-- Definitional unfolding lemma for `safeBandSpectralMass`. -/
+theorem safeBandSpectralMass_def (d N : ℕ) [NeZero N] (S : ShiftStencil d)
+    (δ : ℝ) (v : SystemSpace d N) :
+    safeBandSpectralMass d N S δ v =
+      by classical exact ∑ k : Fin d → ZMod N,
+        if brillouinBoxRep N k ∈ safeBand S δ then ‖fourierCoeff d N v k‖ ^ 2 else 0 := by rfl
+
+/-- Definitional unfolding lemma for `ellipticityConst`. -/
+theorem ellipticityConst_def {d : ℕ} (S : ShiftStencil d) (m : ℕ) :
+    ellipticityConst S m =
+      sInf (Set.range fun ξ : Metric.sphere (WithLp.toLp 2 (0 : Fin d → ℝ)) 1 ↦
+        ‖momentPoly S m ξ.1.ofLp‖) := by rfl
+
+/-- Definitional unfolding lemma for `symbolRemainderConst`. -/
+theorem symbolRemainderConst_def {d : ℕ} (S : ShiftStencil d) (m : ℕ) :
+    symbolRemainderConst S m =
+      (1 / ((m + 1).factorial : ℝ)) *
+        ∑ t ∈ S.offsets, ‖S.coeff t‖ * ‖WithLp.toLp 2 (fun i ↦ (t i : ℝ))‖ ^ (m + 1) := by rfl
+
+/-- Definitional unfolding lemma for `safeBandRadius`. -/
+theorem safeBandRadius_def {d : ℕ} (S : ShiftStencil d) (m : ℕ) :
+    safeBandRadius S m =
+      if symbolRemainderConst S m = 0 then Real.pi
+      else min Real.pi (ellipticityConst S m / (2 * symbolRemainderConst S m)) := by rfl
+
+/-- Definitional unfolding lemma for `outerSymbolMin`. -/
+theorem outerSymbolMin_def {d : ℕ} (S : ShiftStencil d) (m : ℕ) :
+    outerSymbolMin S m =
+      sInf ((fun θ : Fin d → ℝ ↦ ‖fourierSymbol S θ‖) ''
+        {θ ∈ piBox d | safeBandRadius S m ≤ ‖WithLp.toLp 2 θ‖}) := by rfl
+
+/-- Definitional unfolding lemma for `safeBandFloor`. -/
+theorem safeBandFloor_def {d : ℕ} (S : ShiftStencil d) (m : ℕ) (δ : ℝ) :
+    safeBandFloor S m δ =
+      (1 / 2) * min (ellipticityConst S m * δ ^ m) (2 * outerSymbolMin S m) := by rfl
+
 end SymbolLowerBound
 
 section SafeBandSuccessAndSharpness
@@ -607,6 +680,12 @@ noncomputable def discreteSafeBandSymbolMin (d N : ℕ) (S : ShiftStencil d)
     (δ : ℝ) : ℝ :=
   sInf ((fun k : Fin d → ZMod N ↦ ‖fourierSymbol S (brillouinFreq N k)‖) ''
     {k : Fin d → ZMod N | brillouinBoxRep N k ∈ safeBand S δ})
+
+/-- Definitional formula for `discreteSafeBandSymbolMin`. -/
+theorem discreteSafeBandSymbolMin_def (d N : ℕ) (S : ShiftStencil d) (δ : ℝ) :
+    discreteSafeBandSymbolMin d N S δ =
+      sInf ((fun k : Fin d → ZMod N ↦ ‖fourierSymbol S (brillouinFreq N k)‖) ''
+        {k : Fin d → ZMod N | brillouinBoxRep N k ∈ safeBand S δ}) := by rfl
 
 /-- `discreteSafeBandSymbolMin` is always nonnegative. -/
 theorem discreteSafeBandSymbolMin_nonneg (d N : ℕ) (S : ShiftStencil d) (δ : ℝ) :
@@ -759,7 +838,9 @@ theorem sInf_postSelectProb_shiftLCU_eq_discreteMin (d N : ℕ) [NeZero N] (S : 
   rcases exists_input_attaining_discreteMin d N S hlam hδ hZ hη0 hη1 hne with
     ⟨vstar, hv_norm, hv_mass, hv_prob⟩
   refine le_antisymm ?_ ?_
-  · refine csInf_le ⟨0, fun _ ⟨v, _, hv⟩ ↦ hv ▸ sq_nonneg _⟩ ?_
+  · refine csInf_le
+      ⟨0, fun _ ⟨v, _, hv⟩ ↦ by
+        dsimp only at hv ⊢; rw [← hv, postSelectProb_shiftLCU_eq_norm_sq]; positivity⟩ ?_
     exact ⟨vstar, ⟨hv_norm, hv_mass.ge⟩, hv_prob⟩
   · refine le_csInf ⟨_, vstar, ⟨hv_norm, hv_mass.ge⟩, rfl⟩ ?_
     rintro _ ⟨v, ⟨_, hη⟩, rfl⟩

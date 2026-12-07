@@ -33,7 +33,7 @@ deducing $\mathrm{N}(C_6, G) < R(n)$ whenever $1 \le |Q| \le \delta_0 |M|$.
 
 ## Source correspondence
 
-Corresponds to Section 3 (`\label{lem:one-defect}` through `\label{lem:absorption}`) of
+Corresponds to Section 3 (Lemmas 3.2, 3.3, and 3.4; `lem:one-defect` through `lem:absorption`) of
 `Count_C6_full_rewrite_v8.tex` (`arXiv:2607.03856`). Verified under
 the standard Lean axioms.
 
@@ -42,7 +42,7 @@ the standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_03856
 

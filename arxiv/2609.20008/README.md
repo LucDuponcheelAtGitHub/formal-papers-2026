@@ -1,28 +1,30 @@
-# Dynamic Generalized Gromov–Wasserstein Optimal Transport (`arXiv:2609.20008v1`)
+# Dynamic Generalized Gromov–Wasserstein Optimal Transport (`arXiv:2609.20008v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory in **Dynamic Generalized Gromov-Wasserstein Optimal
-Transport** (`arXiv:2609.20008v1`) by Junda Ying, Zhiwei Zeng, Peijie Zhou, and Lei Zhang.
+Transport** (`arXiv:2609.20008v2`) by Junda Ying, Zhiwei Zeng, Peijie Zhou, and Lei Zhang.
 
 ## Source & Attribution
 
 - **Title**: *Dynamic Generalized Gromov-Wasserstein Optimal Transport*
 - **Author(s)**: Junda Ying, Zhiwei Zeng, Peijie Zhou, Lei Zhang
 - **Copyright**: Copyright © 2026 Junda Ying, Zhiwei Zeng, Peijie Zhou, Lei Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.20008 (`arXiv:2609.20008v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2609.20008 (`arXiv:2609.20008v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2609.20008v1` (`preprint_version.tex`).
-- **Mathematical coverage**: Formalizes all numbered propositions, theorems, remarks, equations, and mathematical appendices of `arXiv:2609.20008v1` inside `namespace Papers.arxiv_2609_20008`, stated on shared `Mathlib`, `TauCeti`, and `PaperLib` optimal-transport and measure-theoretic carriers (`TauCeti.IsCoupling`, `TauCeti.wassersteinEDist`, `TauCeti.gromovWassersteinEDist`, `TauCeti.IsContinuityEquation`, `ProbabilityTheory.condDistrib`, and `MeasureTheory.IsDiscreteCoupling`).
+- **Formalized version**: `arXiv:2609.20008v2` (`preprint_version.tex`).
+- **Mathematical coverage**: Formalizes all numbered propositions, theorems, remarks, equations, and mathematical appendices of `arXiv:2609.20008v2` inside `namespace Papers.arxiv_2609_20008`, stated on shared `Mathlib`, `TauCeti`, and `PaperLib` optimal-transport and measure-theoretic carriers (`TauCeti.IsCoupling`, `TauCeti.wassersteinEDist`, `TauCeti.gromovWassersteinEDist`, `TauCeti.IsContinuityEquation`, `ProbabilityTheory.condDistrib`, and `MeasureTheory.IsDiscreteCoupling`).
 - **Non-mathematical sections omitted**: Empirical benchmark tables, biological dataset pre-processing descriptions, and neural network architecture/runtime logs (Section 6, Appendices B.1–B.2, B.5, C, D.4–D.9, and narrative overview prose in Sections 1–2 and 7) contain no mathematical propositions or proofs and are outside formalization scope.
-- **Source statement notes**: Two localized statement discrepancies in Appendix D.2.1 (`preprint_version.tex`, lines 1639 and 1653 of `arXiv:2609.20008v1`) are recorded with compiling counterexamples and sharp repaired characterizations in [Formalization Notes](#formalization-notes).
+- **Source statement notes**: Two localized statement discrepancies in Appendix D.2.1 (`preprint_version.tex`, lines 1639 and 1653 of `arXiv:2609.20008v2`) are recorded with compiling counterexamples and sharp repaired characterizations in [Formalization Notes](#formalization-notes).
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2609.20008v1`) | Lean Module | Key Formalized Results |
+| Source Section (`arXiv:2609.20008v2`) | Lean Module | Key Formalized Results |
 | :--- | :--- | :--- |
 | Section 3 (`sec:preliminaries`, Eqs. 1–4) | [`StaticAndDynamicOT.lean`](Papers/arxiv_2609_20008/StaticAndDynamicOT.lean) | Static OT (`staticOT`, `staticOT_edist_sq_eq_wassersteinEDist_sq`), general static QOT (`generalStaticQOT`), GW-OT specialization (`generalStaticQOT_gwECost`), additive cost splitting (`generalStaticQOT_add_split`), Benamou–Brenier dynamic OT (`dynamicOT_eq_half_wassersteinEDist_sq`, `dynamicOT_eq_staticOT`), and travelling Dirac paths (`travellingDirac`, `isLeast_travellingDirac_kineticAction`, `isContinuityEquation_travellingDirac`) |
 | Section 4.1 & Appendix A.1 (`thm:static dynamic equivalence`, Eqs. 5–11) | [`DynamicQOT.lean`](Papers/arxiv_2609_20008/DynamicQOT.lean) | Travelling pair curves and path action (`pathAction`, `realPathAction`), static QOT (`qotStatic`), dynamic QOT (`qotDynamic`), two-particle BB-form (`qotBB`), conditional-velocity Jensen reduction (`qotStatic_le_qotDynamic`, `qotBB_le_qotDynamic`), and $\mathrm{QOT}_S = \mathrm{QOT}_D \ge \mathrm{QOT}_{BB}$ (`qotStatic_eq_qotDynamic_and_ge_qotBB`) |
@@ -43,21 +45,21 @@ Transport** (`arXiv:2609.20008v1`) by Junda Ying, Zhiwei Zeng, Peijie Zhou, and 
 
 ## Formalization Notes
 
-### Statement Notes (`arXiv:2609.20008v1`)
+### Statement Notes (`arXiv:2609.20008v2`)
 
 This section documents two localized mathematical statement discrepancies identified while formalizing
 Appendix D.2.1 (*IGW-OT — The 1D case*) of Junda Ying, Zhiwei Zeng, Peijie Zhou, and Lei Zhang,
-*Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v1`,
+*Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v2`,
 `preprint_version.tex`), together with their compiling Lean 4
 counterexamples and repaired theorems in
 [`IGWAndOneDimReductions.lean`](Papers/arxiv_2609_20008/IGWAndOneDimReductions.lean).
 
 ---
 
-### 1. Attainment Criterion for 1D Inner-Product GW-OT (`preprint_version.tex`, line 1653, `arXiv:2609.20008v1`)
+### 1. Attainment Criterion for 1D Inner-Product GW-OT (`preprint_version.tex`, line 1653, `arXiv:2609.20008v2`)
 
 - **Compiled source location**: Appendix D.2.1 (*The 1D case*), `preprint_version.tex` lines
-  1644–1653 (`arXiv:2609.20008v1`), immediately following Equation (114):
+  1644–1653 (`arXiv:2609.20008v2`), immediately following Equation (114):
   > *"When $d=1$, consider $\mathcal{L}=\Big(\frac{\mathrm{d}}{\mathrm{d}t}(x_ty_t)\Big)^2$, by
   > direct calculation, one can easily check that the corresponding static cost is
   > $\mathcal{A}(x_0,x_1,y_0,y_1) = (|x_0y_0|+|x_1y_1|)^2$ if $x_0x_1<0, y_0y_1<0$, and
@@ -93,10 +95,10 @@ counterexamples and repaired theorems in
 
 ---
 
-### 2. Polarization Normalization Factor in Appendix D.2.1 (`preprint_version.tex`, line 1639, `arXiv:2609.20008v1`)
+### 2. Polarization Normalization Factor in Appendix D.2.1 (`preprint_version.tex`, line 1639, `arXiv:2609.20008v2`)
 
 - **Compiled source location**: Appendix D.2.1 (*The 1D case*), `preprint_version.tex` lines
-  1639–1640 (`arXiv:2609.20008v1`):
+  1639–1640 (`arXiv:2609.20008v2`):
   > *"Let $\bm{p}_t=\frac{\bm{x}_t+\bm{y}_t}{\sqrt{2}},
   > \bm{q}_t=\frac{\bm{x}_t-\bm{y}_t}{\sqrt{2}}$, we have
   > $\langle\bm{x}_t,\bm{y}_t\rangle=\Vert\bm{p}_t\Vert^2-\Vert\bm{q}_t\Vert^2$."*

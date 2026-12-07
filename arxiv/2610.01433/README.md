@@ -1,11 +1,13 @@
 # Closure Semantics for Weak Modal Logics: Completeness and Representations
 
-Lean 4 formalization of `arXiv:2610.01433v1` in `namespace Papers.arxiv_2610_01433`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2610.01433v2` in `namespace Papers.arxiv_2610_01433`.
 
 ## Formalization Notes
 
 No mathematical statement discrepancies were found in the compiled source of Yuki Nishimura,
-*Closure Semantics for Weak Modal Logics: Completeness and Representations* (`arXiv:2610.01433v1`,
+*Closure Semantics for Weak Modal Logics: Completeness and Representations* (`arXiv:2610.01433v2`,
 `main.tex` through `\end{document}`). Every definition, lemma,
 proposition, theorem, corollary, and counterexample holds as stated under standard Lean axioms.
 
@@ -37,7 +39,7 @@ proposition, theorem, corollary, and counterexample holds as stated under standa
 - **Title**: *Closure Semantics for Weak Modal Logics: Completeness and Representations*
 - **Author(s)**: Yuki Nishimura
 - **Copyright**: Copyright © 2026 Yuki Nishimura (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.01433 (`arXiv:2610.01433v1`); arXiv math.LO (2026)
+- **Source**: https://arxiv.org/abs/2610.01433 (`arXiv:2610.01433v2`); arXiv math.LO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -45,7 +47,7 @@ proposition, theorem, corollary, and counterexample holds as stated under standa
 ## Scope
 
 All definitions, lemmas, propositions, theorems, corollaries, and counterexamples in Sections 2–4
-of `arXiv:2610.01433v1` (Section 1 is introductory motivation and related work; Section 5 outlines
+of `arXiv:2610.01433v2` (Section 1 is introductory motivation and related work; Section 5 outlines
 open directions for future work without theorems) are formalized and proved in Lean 4 **under
 standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom
 pillars or unproven conjecture hypotheses.

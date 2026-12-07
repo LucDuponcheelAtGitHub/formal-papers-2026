@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 # Preliminaries: Bilinear Pairing, Weak Principal-Value Lemma, and Calderón Commutators
 
 This module formalizes Section 2.1 and Section 2.2 of Hernández, Mateu, and Prat
-(`arXiv:2610.20489v1`):
+(`arXiv:2610.20489v3`):
 
 * The bilinear pairing $\langle f, g \rangle = \int_{\mathbb{R}} f(x) g(x)\,dx$ without complex
   conjugation, its $L^2$ Cauchy–Schwarz bound, and operator norm characterization on
@@ -36,7 +36,7 @@ This module formalizes Section 2.1 and Section 2.2 of Hernández, Mateu, and Pra
   associated bilinear form $t_n(f, g)$ (Eq. 2.2), and scaling/zero properties.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -46,19 +46,19 @@ namespace Papers.arxiv_2610_20489
 /-! ### 1. Bilinear Pairing and Smooth Compactly Supported Test Functions -/
 
 /-- Smooth compactly supported complex-valued test functions $C_c^\infty(\mathbb{R})$. -/
-def IsTestFunction (f : ℝ → ℂ) : Prop :=
+@[expose] def IsTestFunction (f : ℝ → ℂ) : Prop :=
   ContDiff ℝ (⊤ : ℕ∞) f ∧ HasCompactSupport f
 
 /-- Bilinear pairing $\langle f, g \rangle = \int_{\mathbb{R}} f(x) g(x)\,dx$ without complex
 conjugation (Section 2.1). -/
-noncomputable def pairing (f g : ℝ → ℂ) : ℂ :=
+@[expose] noncomputable def pairing (f g : ℝ → ℂ) : ℂ :=
   ∫ x : ℝ, f x * g x
 
 theorem pairing_def (f g : ℝ → ℂ) :
     pairing f g = ∫ x : ℝ, f x * g x := rfl
 
 /-- Bilinear pairing on $L^2(\mathbb{R})$ without complex conjugation. -/
-noncomputable def pairingLp (f g : Lp ℂ 2 (volume : Measure ℝ)) : ℂ :=
+@[expose] noncomputable def pairingLp (f g : Lp ℂ 2 (volume : Measure ℝ)) : ℂ :=
   ∫ x : ℝ, (f : ℝ → ℂ) x * (g : ℝ → ℂ) x
 
 theorem pairingLp_def (f g : Lp ℂ 2 (volume : Measure ℝ)) :
@@ -416,7 +416,7 @@ theorem WeakKernelData.tendsto_truncated_bilinear {K : ℝ → ℝ → ℂ} {ρ 
 
 /-- Secant slope $q(x, y) = \frac{A(x) - A(y)}{x - y}$
 (totalized to $0$ on the diagonal $x = y$). -/
-noncomputable def secantSlope (A : ℝ → ℝ) (x y : ℝ) : ℝ :=
+@[expose] noncomputable def secantSlope (A : ℝ → ℝ) (x y : ℝ) : ℝ :=
   (A x - A y) / (x - y)
 
 theorem secantSlope_def (A : ℝ → ℝ) (x y : ℝ) :
@@ -439,7 +439,7 @@ theorem abs_secantSlope_le {A : ℝ → ℝ} {L : ℝ≥0} (hA : LipschitzWith L
 
 /-- Kernel of the $n$-th Calderón commutator (Section 2.2):
 $K_n(x, y) = \frac{q(x, y)^n}{x - y}$ (totalized to $0$ on $x = y$). -/
-noncomputable def calderonKernel (A : ℝ → ℝ) (n : ℕ) (x y : ℝ) : ℂ :=
+@[expose] noncomputable def calderonKernel (A : ℝ → ℝ) (n : ℕ) (x y : ℝ) : ℂ :=
   ((secantSlope A x y : ℂ) ^ n) / ((x - y : ℝ) : ℂ)
 
 theorem calderonKernel_def (A : ℝ → ℝ) (n : ℕ) (x y : ℝ) :
@@ -492,7 +492,7 @@ noncomputable def truncatedCalderonOp (A : ℝ → ℝ) (n : ℕ) (ε : ℝ) (f 
 
 /-- Bilinear form $t_n(f, g)$ associated with the $n$-th Calderón commutator (Eq. 2.2):
 $t_n(f, g) = \frac{1}{2} \iint_{\mathbb{R}^2} K_n(x, y) (f(y) g(x) - f(x) g(y))\,dx\,dy$. -/
-noncomputable def calderonBilinearForm (A : ℝ → ℝ) (n : ℕ) (f g : ℝ → ℂ) : ℂ :=
+@[expose] noncomputable def calderonBilinearForm (A : ℝ → ℝ) (n : ℕ) (f g : ℝ → ℂ) : ℂ :=
   (1 / 2 : ℂ) * ∫ p : ℝ × ℝ,
     calderonKernel A n p.1 p.2 * (f p.2 * g p.1 - f p.1 * g p.2) ∂(volume.prod volume)
 

@@ -13,17 +13,6 @@ module
 public import Papers.arxiv_2609_00499.ColouredCentre
 public import Papers.arxiv_2609_00499.ComplexityBounds
 
-import all Papers.arxiv_2609_00499.ColouredCentre
-import all Papers.arxiv_2609_00499.ColouredAut
-import all Papers.arxiv_2609_00499.ColouredGraphs
-import all Papers.arxiv_2609_00499.OrderedSchreierSims
-import all Papers.arxiv_2609_00499.ComplexityBounds
-import all Papers.arxiv_2609_00499.PermEncoding
-import all Papers.arxiv_2609_00499.SchreierSims
-import all Papers.arxiv_2609_00499.FPC
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.Logics
-
 /-!
 # Concrete Intended-Domain Models and Non-Vacuity Witnesses
 

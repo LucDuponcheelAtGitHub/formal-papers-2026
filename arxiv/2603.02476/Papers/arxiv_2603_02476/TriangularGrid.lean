@@ -393,11 +393,11 @@ namespace PosEdge
 
 @[simp] theorem leftVertex_step_prev (e : PosEdge) :
     e.leftVertex.step e.dir.prev = e.src :=
-  TriVertex.step_stepBack _ _
+  TriVertex.step_stepBack e.src e.dir.prev
 
 @[simp] theorem rightVertex_step_next (e : PosEdge) :
     e.rightVertex.step e.dir.next = e.src :=
-  TriVertex.step_stepBack _ _
+  TriVertex.step_stepBack e.src e.dir.next
 
 @[simp] theorem tgt_step_next (e : PosEdge) : e.tgt.step e.dir.next = e.leftVertex :=
   TriVertex.step_next_eq_stepBack_prev e.src e.dir
@@ -491,7 +491,7 @@ theorem downTriangle_eq_iff (e : PosEdge) (t : TriFace) :
 
 theorem incident_iff (e : PosEdge) (t : TriFace) :
     (e.upTriangle = t ∨ e.downTriangle = t) ↔ t.edge e.dir = e := by
-  rw [upTriangle_eq_iff, downTriangle_eq_iff]
+  rw [upTriangle_eq_iff e t, downTriangle_eq_iff e t]
   cases t.orient <;> simp
 
 theorem mem_edges_iff (e : PosEdge) (t : TriFace) :
@@ -605,8 +605,8 @@ namespace SquareFace
 @[expose] def shift (f : SquareFace) (k : ℤ) : SquareFace := ⟨f.base.shift k, f.dir⟩
 
 @[simp] theorem projEdge_shift (f : SquareFace) (k : ℤ) :
-    (f.shift k).projEdge = f.projEdge := by
-  simp [shift, projEdge]
+    (f.shift k).projEdge = f.projEdge :=
+  PosEdge.ext (Cube.proj_shift f.base k) rfl
 
 /-- **Remark `remark` (`main.tex:617-623`)**: the projection under `φ` of the square face
 separating `c + [0, 1]³` and `(c.step d) + [0, 1]³` has vertices precisely equal to the four
@@ -867,8 +867,7 @@ of all unit triangles whose three vertices lie in `φ([0, n]³)`. -/
   ⟨{t | ∀ v ∈ t.vertices, InHexagonVert n v}⟩
 
 theorem mem_hexagon_triangles_iff (n : ℕ) (t : TriFace) :
-    t ∈ (hexagon n).triangles ↔ ∀ v ∈ t.vertices, InHexagonVert n v := by
-  rfl
+    t ∈ (hexagon n).triangles ↔ ∀ v ∈ t.vertices, InHexagonVert n v := by rfl
 
 instance (n : ℕ) (t : TriFace) : Decidable (t ∈ (hexagon n).triangles) := by
   rw [mem_hexagon_triangles_iff]; infer_instance
@@ -1334,12 +1333,12 @@ theorem SquareFace.projEdge_eq_mk (f : SquareFace) :
     (f.shift k).dir = f.dir := rfl
 
 @[simp] theorem Region.mem_cubes_iff (R : Region) (c : Cube) :
-    c ∈ R.cubes ↔ c.proj ∈ R.vertices := Iff.rfl
+    c ∈ R.cubes ↔ c.proj ∈ R.vertices := by rfl
 
 theorem inHexagonVert_iff (n : ℕ) (v : TriVertex) :
     InHexagonVert n v ↔
       -(n : ℤ) ≤ v.a ∧ v.a ≤ n ∧ -(n : ℤ) ≤ v.b ∧ v.b ≤ n ∧
-      -(n : ℤ) ≤ v.a - v.b ∧ v.a - v.b ≤ n := Iff.rfl
+      -(n : ℤ) ≤ v.a - v.b ∧ v.a - v.b ≤ n := by rfl
 
 theorem mem_hexagon_boundaryEdges_iff (n : ℕ) (e : PosEdge) :
     e ∈ (hexagon n).boundaryEdges ↔

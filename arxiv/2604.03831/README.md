@@ -1,5 +1,7 @@
 # Formalization of *SVD Provably Denoises Nearest Neighbor Data* (`arXiv:2604.03831`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package contains a complete, `sorry`-free Lean 4 formalization of Ravindran Kannan, Kijun Shin, and David Woodruff, *SVD Provably Denoises Nearest Neighbor Data* (`arXiv:2604.03831`), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All algorithmic results (Algorithm 1, Theorem 1.1, Lemmas 2.1--2.7, Corollary 2.8, and the Section 2.3 $K$-nearest-neighbors guarantee), all cited analytical tools (Wedin's $\sin \Theta$ theorem, Rudelson--Vershynin Gaussian matrix spectral norm concentration via Gaussian Log-Sobolev and Sudakov--Fernique, and Laurent--Massart $\chi^2$ concentration), and all information-theoretic lower bounds (Lemmas 3.1 and 3.2) are proved in full from `Mathlib`, `TauCeti`, and `PaperLib.LinearAlgebra.Matrix.OrderedSVD`.
@@ -9,7 +11,7 @@ All algorithmic results (Algorithm 1, Theorem 1.1, Lemmas 2.1--2.7, Corollary 2.
 - **Title**: *SVD Provably Denoises Nearest Neighbor Data*
 - **Author(s)**: Ravindran Kannan, Kijun Shin, David Woodruff
 - **Copyright**: Copyright © 2026 Ravindran Kannan, Kijun Shin, David Woodruff (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.03831 (`arXiv:2604.03831`)
+- **Source**: https://arxiv.org/abs/2604.03831 (`arXiv:2604.03831v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

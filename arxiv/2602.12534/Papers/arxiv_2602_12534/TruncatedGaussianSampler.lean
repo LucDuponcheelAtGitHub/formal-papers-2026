@@ -25,7 +25,7 @@ Subset total-variation identity (`tvDist_truncatedNormalMeasure_of_subset`) and 
 one-dimensional approximate truncated-Gaussian sampler on unions of $k$ closed intervals
 (`lem:truncatedGaussianSampler`, Lemma 13 of Daskalakis–Gouleakis–Tzamos 2019) from Section 3.3
 and Appendix E of *Linear Regression with Unknown Truncation Beyond Gaussian Features*
-(`arXiv:2602.12534v1`), proved under standard Lean axioms.
+(`arXiv:2602.12534v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

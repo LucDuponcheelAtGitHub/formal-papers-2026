@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Mousavi, Morteza Kimiaei, Saman
    Babaie-Kafaki, Vyacheslav Kungurtsev, "An efficient penalty decomposition algorithm for
-   minimization over sparse symmetric sets", arXiv:2601.12383, https://arxiv.org/abs/2601.12383.
+   minimization over sparse symmetric sets", arXiv:2601.12383v1, https://arxiv.org/abs/2601.12383v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
-# Counterexamples to Outer Convergence and Finite Restarts (arXiv:2601.12383)
+# Counterexamples to Outer Convergence and Finite Restarts (arXiv:2601.12383v1)
 
 Explicit bounded-domain counterexamples on `C = [-1, 1]^2` (`n = 2`, `s = 1`, `H = I`) satisfying
 all hypotheses of `PD-QN` (`AssumptionHessian`, `AssumptionGradGrowth`, `AssumptionPenalty`)
@@ -51,7 +51,7 @@ under standard Lean axioms:
 
 Refutes `lem:finite-restarts` (`PDQN.tex:1836`), `thm:outer-model-CCAM`(iii) (`PDQN.tex:1765`),
 `thm:outer-original-CCM` (`PDQN.tex:1942`), and `cor:algo-convergence` (`PDQN.tex:2043`) of
-`arXiv:2601.12383`. See `README.md#formalization-notes`.
+`arXiv:2601.12383v1`. See `README.md#formalization-notes`.
 -/
 
 public section

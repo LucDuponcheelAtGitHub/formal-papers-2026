@@ -10,20 +10,20 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Topology.JordanCurve.WhyburnSeparation
 public import Papers.arxiv_2605_19097.Basic
+public import Mathlib.Topology.MetricSpace.Thickening
 
-import Mathlib.Topology.MetricSpace.Thickening
+import PaperLib.Topology.JordanCurve.WhyburnSeparation
 import TauCeti.AlgebraicTopology.Singular.InvarianceOfDomain
 import TauCeti.Analysis.Complex.PlaneSeparation.Inside
 
 /-!
 # Whyburn Separation, Cylinder Interior Disjointness, and Planar Attractor Topology
 
-Formalization of Lemma 1.3 (`\label{GTL}`, `main.tex` lines 288–290), Proposition 2.1
-(`main.tex` lines 301–382), and Theorem 2.1 (`\label{Main}`, `main.tex` lines 383–421; see
+Formalization of Lemma 1.4 (`main.tex` lines 288–290), Proposition 2.1
+(`main.tex` lines 301–382), and Theorem 2.1 (`main.tex` lines 383–421; see
 `README.md#formalization-notes` Item 2) of Subhash Chandra, *Some topological properties and
-bi-Lipschitz equivalence of graph-directed attractors* (`arXiv:2605.19097v1`).
+bi-Lipschitz equivalence of graph-directed attractors* (`arXiv:2605.19097v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ bi-Lipschitz equivalence of graph-directed attractors* (`arXiv:2605.19097v1`).
   jointly inhabiting all hypotheses of Proposition 2.1 and Theorem 2.1.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Dynamics Filter Function MeasureTheory Metric Set TopologicalSpace
 open scoped ENNReal NNReal Topology

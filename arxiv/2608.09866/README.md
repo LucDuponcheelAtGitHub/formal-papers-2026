@@ -1,5 +1,7 @@
 # Sharp Spectral Constants for Scaled $q$-Numerical Ranges (`arXiv:2608.09866v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2608.09866v1` (*Sharp spectral constants for scaled $q$-numerical ranges*, by Mohamed Amine Aouichaoui and Ryan O'Loughlin).
 
 Every definition, lemma, proposition, and theorem in `Papers/arxiv_2608_09866/` compiles `sorry`-free under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All results proved directly in the paper (Proposition 2.1, Kantorovich's inequality, Theorem 2.2, Corollary 2.3, Lemma 3.1, Theorem 3.2, Theorem 3.3, the general $C$-transfer principle, the unconditional Crouzeix--Palencia $(1 + \sqrt{2})$-transfer bound, and the $2 \times 2$ nilpotent sharpness lower bound) hold unconditionally; Theorem 4.1 is stated explicitly conditionally on `Matrix.CrouzeixConjecture.{u}`.

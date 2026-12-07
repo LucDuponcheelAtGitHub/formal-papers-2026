@@ -59,15 +59,15 @@ canonical `Mathlib` and `PaperLib` carriers:
 ## Source correspondence
 
 * `sections/thmK.tex`:
-  * Definition `\label{K:def:J}` & equation `\eqref{K:eq:rho}` (lines 521–546):
+  * Definition 2.12 & equation (2) (lines 521–546):
     `relativeProduct`, `graphMeasure`, `ergodicVAdd_graphMeasure`, `graphMeasure_apply_prod`,
     `graphMeasure_real_prod`.
-  * Lemma `\label{K:lem:J}` (a) (lines 550–551): `integral_relativeProduct_mul`, `lem_J_a`.
-  * Lemma `\label{K:lem:J}` (b) (lines 552–554, 562–573): `relativeProduct_map_fst`,
+  * Lemma 2.13 (a) (lines 550–551): `integral_relativeProduct_mul`, `lem_J_a`.
+  * Lemma 2.13 (b) (lines 552–554, 562–573): `relativeProduct_map_fst`,
     `relativeProduct_map_snd`, `ae_relativeProduct`, `relativeProduct_map_vadd`,
     `continuous_integral_relativeProduct_real`, `continuous_integral_relativeProduct_complex`,
     `lem_J_b`.
-  * Lemma `\label{K:lem:J}` (c) (lines 555, 574–626): `ae_ergodicVAdd_relativeProduct`,
+  * Lemma 2.13 (c) (lines 555, 574–626): `ae_ergodicVAdd_relativeProduct`,
     `lem_J_c`.
 
 ## Formalization Notes
@@ -101,7 +101,7 @@ scoped instance instAddActionAbelianKroneckerGroup {Γ : Type*} [AddCommGroup Γ
     (α : Γ →+ CountableTorus) : AddAction Γ (AbelianKroneckerGroup α) :=
   AddAction.compHom (AbelianKroneckerGroup α) (abelianKroneckerHom α)
 
-lemma vadd_abelianKroneckerGroup {Γ : Type*} [AddCommGroup Γ] {α : Γ →+ CountableTorus}
+private lemma vadd_abelianKroneckerGroup {Γ : Type*} [AddCommGroup Γ] {α : Γ →+ CountableTorus}
     (γ : Γ) (k : AbelianKroneckerGroup α) :
     γ +ᵥ k = abelianKroneckerHom α γ + k := by rfl
 
@@ -231,7 +231,7 @@ lemma tilde_indicator_eq_fiberMeasureReal {Γ Y : Type*} [AddCommGroup Γ] [Meas
     funext z; by_cases hz : z ∈ S <;> simp [hz]
   rw [tilde_def, heq, integral_complex_ofReal, integral_indicator_one hS, fiberMeasureReal_def]
 
-/-- Measurable-rectangle identity (`\eqref{K:eq:rho}`):
+/-- Measurable-rectangle identity (equation (2)):
 `graphMeasure μ κ (S ×ˢ O) = ∫⁻ z in O, dis μ κ z S ∂abelianKroneckerHaar α`. -/
 theorem graphMeasure_apply_prod {Γ Y : Type*} [AddCommGroup Γ] [MeasurableSpace Y]
     [StandardBorelSpace Y] [AddAction Γ Y] {α : Γ →+ CountableTorus} {μ : Measure Y}
@@ -245,7 +245,7 @@ theorem graphMeasure_apply_prod {Γ Y : Type*} [AddCommGroup Γ] [MeasurableSpac
   rw [hswap, h.map_prodMk_eq_compProd, Measure.map_apply measurable_swap (hS.prod hO),
     Set.preimage_swap_prod, Measure.compProd_apply_prod hO hS]
 
-/-- Real-valued measurable-rectangle identity (`\eqref{K:eq:rho}`) for `graphMeasure μ κ`. -/
+/-- Real-valued measurable-rectangle identity (equation (2)) for `graphMeasure μ κ`. -/
 theorem graphMeasure_real_prod {Γ Y : Type*} [AddCommGroup Γ] [MeasurableSpace Y]
     [StandardBorelSpace Y] [AddAction Γ Y] {α : Γ →+ CountableTorus} {μ : Measure Y}
     [IsProbabilityMeasure μ] {κ : Y → AbelianKroneckerGroup α} (h : IsRotationFactor μ α κ)
@@ -273,7 +273,7 @@ theorem graphMeasure_real_prod {Γ Y : Type*} [AddCommGroup Γ] [MeasurableSpace
 
 end RotationAndGraph
 
-/-! ### 2. Definition of relative products and Lemma `\label{K:lem:J}` (a)–(b) -/
+/-! ### 2. Definition of relative products and Lemma 2.13 (a)–(b) -/
 
 section RelativeProductDefs
 
@@ -783,7 +783,7 @@ private lemma bind_disPair {Γ Y : Type*} [AddCommGroup Γ] [MeasurableSpace Y]
     rw [Measure.bind_apply hS (dis μ κ).aemeasurable]
   rw [e A hA, e B hB]
 
-/-- Disintegration of `μ.prod μ` into `relativeProduct μ κ t` (`\eqref{K:eq:disD}` with `h = 1`):
+/-- Disintegration of `μ.prod μ` into `relativeProduct μ κ t` ((3) with `h = 1`):
 `∫ p, Φ p ∂(μ.prod μ) = ∫ t, ∫ p, Φ p ∂relativeProduct μ κ t ∂abelianKroneckerHaar α`. -/
 theorem IsRotationFactor.integral_prod_eq_integral_relativeProduct {Γ Y : Type*} [AddCommGroup Γ]
     [MeasurableSpace Y] [StandardBorelSpace Y] [AddAction Γ Y] {α : Γ →+ CountableTorus}
@@ -1319,7 +1319,7 @@ theorem ae_ergodicVAdd_relativeProduct {Γ Y : Type*} [AddCommGroup Γ] [Countab
           simp only [folnerSumAvg_def]
           rw [integral_smul, integral_finsetSum]
           · simp only [hXγ, Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
-            rw [inv_mul_cancel₀ (isFolnerSeq_card_pos hΦ N).ne', one_smul]
+            rw [inv_mul_cancel₀ (Nat.cast_pos.mpr (hΦ.nonempty N).card_pos).ne', one_smul]
           · intro γ _
             exact (((hFb o).comp (measurable_const_vadd γ)).mul hSb).integrable
         · exact (IsBoundedMeasurable.folnerSumAvg _ fun γ _ ↦

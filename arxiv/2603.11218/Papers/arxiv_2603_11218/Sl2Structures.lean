@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.LinearAlgebra.Complex.Module
 public import Papers.arxiv_2603_11218.StructureConstants
 public import TauCeti.Algebra.Lie.Sl2.Basic
 
@@ -33,18 +34,25 @@ Méndez Méndez, *Pre-Lie Structures for Semisimple Lie Algebras* (`arXiv:2603.1
   `sl2PauliBasis`, `basisProjectionOrder_sl2PauliBasis`: Pauli-type basis transformation of
   Example 5.1 with $\mathfrak{su}(2)$-type brackets `[Xᵢ, Xⱼ] = 2 ε_{ijk} X_k` and projection
   order `p = 2` (Example 5.2).
+- `suTwo`, `suTwoEquivFun`, `suTwoBasis`, `suTwoPauliX1`, `suTwoPauliX2`, `suTwoPauliX3`,
+  `suTwoPauli_brackets`, `not_mem_suTwo_sl2AfaMul_pauliX1_pauliX1`: genuine real Lie algebra
+  $\mathfrak{su}(2)$ (traceless skew-Hermitian `2 × 2` complex matrices), spanned over `ℝ` by
+  the Pauli basis `(X₁, X₂, X₃)`, together with the witness that the complex-coefficient AFA
+  product `X₁ · X₁ = i X₃` of Example 5.2 leaves real `suTwo` and hence lives on its
+  complexification `SpecialLinear.sl (Fin 2) ℂ`.
 
 ## Source correspondence
 
 - `csa1.tex` (`arXiv:2603.11218v1`):
-  - Example 5.1 `\label{sl2cex}` — `sl2AfaMul`, `sl2AfaMul_basis_products`, `sl2Grade`,
+  - Example 5.1 (`csa1.tex:768–806`) — `sl2AfaMul`, `sl2AfaMul_basis_products`, `sl2Grade`,
     `sl2AfaMul_graded`, `isAntiFlexibleStructure_sl2AfaMul`, `admitsAntiFlexibleStructure_sl2`,
     `not_lsa_and_not_rsa_sl2AfaMul`
-  - Example 5.2 (lines 809–818) — `sl2PauliX1`, `sl2PauliX2`, `sl2PauliX3`, `sl2Pauli_brackets`,
-    `sl2AfaMul_pauli_products`, `sl2PauliBasis`, `basisProjectionOrder_sl2PauliBasis`
+  - Example 5.2 (`csa1.tex:809–818`) — `sl2PauliX1`, `sl2PauliX2`, `sl2PauliX3`,
+    `sl2Pauli_brackets`, `sl2AfaMul_pauli_products`, `sl2PauliBasis`,
+    `basisProjectionOrder_sl2PauliBasis`, `suTwo`, `not_mem_suTwo_sl2AfaMul_pauliX1_pauliX1`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_11218
 
@@ -71,7 +79,7 @@ theorem isAntiFlexible_sl2AfaCoordMul : IsAntiFlexible sl2AfaCoordMul := by
   ext i
   fin_cases i <;> simp [mulAssociator_apply, sl2AfaCoordMul] <;> ring
 
-/-- Example 5.1 (`\label{sl2cex}`): explicit $\mathbb{Z}$-graded anti-flexible bilinear
+/-- Example 5.1 (`csa1.tex:768–806`): explicit $\mathbb{Z}$-graded anti-flexible bilinear
 multiplication on `LieAlgebra.SpecialLinear.sl (Fin 2) ℂ` transported along
 `TauCeti.slFinTwoEquivFun ℂ`. -/
 noncomputable def sl2AfaMul :
@@ -472,12 +480,14 @@ theorem basisProjectionOrder_sl2PauliBasis :
   have ⟨_, _, _, _, _, _, _, _, h13⟩ := sl2AfaMul_pauli_products
   have ⟨_, _, _, _, _, hEF, _, _, _⟩ := sl2AfaMul_basis_products
   constructor
-  · apply le_antisymm
+  · rw [basisProjectionOrder_def]
+    apply le_antisymm
     · exact Finset.sup_le fun p _ ↦ l0Norm_sl2PauliBasis_le_two p.1 p.2
     · have hle : l0Norm (sl2PauliBasis.repr (sl2AfaMul
             (sl2PauliBasis ((0 : Fin 3), (2 : Fin 3)).1)
             (sl2PauliBasis ((0 : Fin 3), (2 : Fin 3)).2))) ≤
-          basisProjectionOrder sl2PauliBasis sl2AfaMul :=
+          Finset.univ.sup (fun p : Fin 3 × Fin 3 ↦
+            l0Norm (sl2PauliBasis.repr (sl2AfaMul (sl2PauliBasis p.1) (sl2PauliBasis p.2)))) :=
         Finset.le_sup (f := fun p : Fin 3 × Fin 3 ↦
           l0Norm (sl2PauliBasis.repr (sl2AfaMul (sl2PauliBasis p.1) (sl2PauliBasis p.2))))
           (Finset.mem_univ ((0 : Fin 3), (2 : Fin 3)))
@@ -504,12 +514,15 @@ theorem basisProjectionOrder_sl2PauliBasis :
         rw [hcard, hsupp]
         decide
       exact le_trans (le_of_eq hval.symm) hle
-  · apply le_antisymm
+  · rw [basisProjectionOrder_def]
+    apply le_antisymm
     · exact Finset.sup_le fun p _ ↦ l0Norm_slFinTwoBasis_le_one p.1 p.2
     · have hle : l0Norm ((TauCeti.slFinTwoBasis ℂ).repr
             (sl2AfaMul (TauCeti.slFinTwoBasis ℂ ((0 : Fin 3), (1 : Fin 3)).1)
               (TauCeti.slFinTwoBasis ℂ ((0 : Fin 3), (1 : Fin 3)).2))) ≤
-          basisProjectionOrder (TauCeti.slFinTwoBasis ℂ) sl2AfaMul :=
+          Finset.univ.sup (fun p : Fin 3 × Fin 3 ↦
+            l0Norm ((TauCeti.slFinTwoBasis ℂ).repr
+              (sl2AfaMul (TauCeti.slFinTwoBasis ℂ p.1) (TauCeti.slFinTwoBasis ℂ p.2)))) :=
         Finset.le_sup (f := fun p : Fin 3 × Fin 3 ↦
           l0Norm ((TauCeti.slFinTwoBasis ℂ).repr
             (sl2AfaMul (TauCeti.slFinTwoBasis ℂ p.1) (TauCeti.slFinTwoBasis ℂ p.2))))
@@ -530,5 +543,249 @@ theorem basisProjectionOrder_sl2PauliBasis :
       exact le_trans (le_of_eq hval.symm) hle
 
 end Example52
+
+/-! ### 3. Genuine Real Lie Algebra $\mathfrak{su}(2)$ and Example 5.2 Complexification Witness -/
+
+section SuTwo
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- Predicate characterizing elements of $\mathfrak{su}(2)$ inside `Matrix (Fin 2) (Fin 2) ℂ`:
+skew-Hermitian (`A.conjTranspose = -A`) and traceless (`A.trace = 0`). -/
+@[expose] def IsSuTwoMatrix (A : Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
+  A.conjTranspose = -A ∧ A.trace = 0
+
+/-- The real special unitary Lie algebra $\mathfrak{su}(2)$ as a `LieSubalgebra ℝ` of
+`Matrix (Fin 2) (Fin 2) ℂ`: traceless skew-Hermitian `2 × 2` complex matrices. -/
+def suTwoSubalgebra : LieSubalgebra ℝ (Matrix (Fin 2) (Fin 2) ℂ) where
+  carrier := { A | IsSuTwoMatrix A }
+  zero_mem' := ⟨by simp, by simp⟩
+  add_mem' := fun {A B} hA hB ↦
+    ⟨by rw [Matrix.conjTranspose_add, hA.1, hB.1]; abel, by simp [hA.2, hB.2]⟩
+  smul_mem' := fun r {A} hA ↦
+    ⟨by rw [Matrix.conjTranspose_smul, star_trivial, hA.1, smul_neg],
+     by simp [hA.2]⟩
+  lie_mem' := fun {A B} hA hB ↦
+    ⟨by
+      rw [Ring.lie_def, Matrix.conjTranspose_sub, Matrix.conjTranspose_mul,
+        Matrix.conjTranspose_mul, hA.1, hB.1, neg_mul_neg, neg_mul_neg, neg_sub],
+     by rw [Ring.lie_def, Matrix.trace_sub, Matrix.trace_mul_comm, sub_self]⟩
+
+/-- The real special unitary Lie algebra $\mathfrak{su}(2)$: traceless skew-Hermitian
+`2 × 2` complex matrices, equipped with its canonical `LieSubalgebra` real Lie algebra structure. -/
+abbrev suTwo : Type := ↥suTwoSubalgebra
+
+@[simp] theorem suTwo_val_zero : (0 : suTwo).val = 0 := by rfl
+@[simp] theorem suTwo_val_add (A B : suTwo) : (A + B).val = A.val + B.val := by rfl
+@[simp] theorem suTwo_val_neg (A : suTwo) : (-A).val = -A.val := by rfl
+@[simp] theorem suTwo_val_sub (A B : suTwo) : (A - B).val = A.val - B.val := by rfl
+@[simp] theorem suTwo_val_smul (r : ℝ) (A : suTwo) :
+    (r • A).val = (r : ℂ) • A.val := by
+  ext i j; simp [Complex.real_smul]
+theorem suTwo_val_bracket (A B : suTwo) :
+    ⁅A, B⁆.val = A.val * B.val - B.val * A.val := by rfl
+
+private lemma sl2PauliX1_matrix :
+    (sl2PauliX1 : Matrix (Fin 2) (Fin 2) ℂ) = !![0, 1; -1, 0] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [sl2PauliX1, TauCeti.slFinTwoBasis_zero, TauCeti.slFinTwoBasis_one]
+
+private lemma sl2PauliX2_matrix :
+    (sl2PauliX2 : Matrix (Fin 2) (Fin 2) ℂ) = !![0, Complex.I; Complex.I, 0] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [sl2PauliX2, TauCeti.slFinTwoBasis_zero, TauCeti.slFinTwoBasis_one]
+
+private lemma sl2PauliX3_matrix :
+    (sl2PauliX3 : Matrix (Fin 2) (Fin 2) ℂ) = !![Complex.I, 0; 0, -Complex.I] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [sl2PauliX3, TauCeti.slFinTwoBasis_two]
+
+/-- The Pauli generator `X₁ = E - F` lies in the real Lie algebra `suTwo`. -/
+theorem sl2PauliX1_mem_suTwo : IsSuTwoMatrix (sl2PauliX1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  rw [IsSuTwoMatrix, sl2PauliX1_matrix]
+  refine ⟨?_, ?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.conjTranspose_apply]
+  · simp [Matrix.trace_fin_two]
+
+/-- The Pauli generator `X₂ = i (E + F)` lies in the real Lie algebra `suTwo`. -/
+theorem sl2PauliX2_mem_suTwo : IsSuTwoMatrix (sl2PauliX2 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  rw [IsSuTwoMatrix, sl2PauliX2_matrix]
+  refine ⟨?_, ?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.conjTranspose_apply]
+  · simp [Matrix.trace_fin_two]
+
+/-- The Pauli generator `X₃ = i H` lies in the real Lie algebra `suTwo`. -/
+theorem sl2PauliX3_mem_suTwo : IsSuTwoMatrix (sl2PauliX3 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  rw [IsSuTwoMatrix, sl2PauliX3_matrix]
+  refine ⟨?_, ?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.conjTranspose_apply]
+  · simp [Matrix.trace_fin_two]
+
+/-- First Pauli generator `X₁` viewed in `suTwo`. -/
+noncomputable def suTwoPauliX1 : suTwo :=
+  ⟨sl2PauliX1, sl2PauliX1_mem_suTwo⟩
+
+/-- Second Pauli generator `X₂` viewed in `suTwo`. -/
+noncomputable def suTwoPauliX2 : suTwo :=
+  ⟨sl2PauliX2, sl2PauliX2_mem_suTwo⟩
+
+/-- Third Pauli generator `X₃` viewed in `suTwo`. -/
+noncomputable def suTwoPauliX3 : suTwo :=
+  ⟨sl2PauliX3, sl2PauliX3_mem_suTwo⟩
+
+/-- Real linear coordinate equivalence `suTwo ≃ₗ[ℝ] (Fin 3 → ℝ)` sending
+`x • X₁ + y • X₂ + z • X₃` to `![x, y, z]`. -/
+noncomputable def suTwoEquivFun : suTwo ≃ₗ[ℝ] (Fin 3 → ℝ) where
+  toFun A := ![(A.val 0 1).re, (A.val 0 1).im, (A.val 0 0).im]
+  map_add' A B := by
+    funext i
+    match i with
+    | ⟨0, _⟩ => simp
+    | ⟨1, _⟩ => simp
+    | ⟨2, _⟩ => simp
+  map_smul' r A := by
+    funext i
+    match i with
+    | ⟨0, _⟩ => simp
+    | ⟨1, _⟩ => simp
+    | ⟨2, _⟩ => simp
+  invFun v :=
+    ⟨!![(v 2 : ℂ) * Complex.I, (v 0 : ℂ) + (v 1 : ℂ) * Complex.I;
+        -(v 0 : ℂ) + (v 1 : ℂ) * Complex.I, -(v 2 : ℂ) * Complex.I],
+      ⟨by
+        ext i j
+        fin_cases i <;> fin_cases j <;>
+          simp [Matrix.conjTranspose_apply, Complex.star_def] <;> ring,
+      by simp [Matrix.trace_fin_two]⟩⟩
+  left_inv A := by
+    apply Subtype.ext
+    ext i j
+    have hconj := A.2.1
+    have htr := A.2.2
+    have h00 := congrFun (congrFun hconj 0) 0
+    have h10 := congrFun (congrFun hconj 1) 0
+    simp only [Matrix.conjTranspose_apply, Matrix.neg_apply, Complex.star_def] at h00 h10
+    have h00_re : (A.val 0 0).re = 0 := by
+      have hre := congrArg Complex.re h00
+      simp only [Complex.conj_re, Complex.neg_re] at hre
+      linear_combination hre / 2
+    have htr' : A.val 0 0 + A.val 1 1 = 0 := by
+      simpa [Matrix.trace_fin_two] using htr
+    have h11 : A.val 1 1 = -A.val 0 0 := eq_neg_of_add_eq_zero_right htr'
+    have h10' : A.val 1 0 = -starRingEnd ℂ (A.val 0 1) := by
+      rw [← neg_eq_iff_eq_neg]; exact h10.symm
+    fin_cases i <;> fin_cases j
+    · apply Complex.ext <;> simp [h00_re]
+    · apply Complex.ext <;> simp
+    · apply Complex.ext <;> simp [h10']
+    · apply Complex.ext <;> simp [h11, h00_re]
+  right_inv v := by
+    funext i
+    match i with
+    | ⟨0, _⟩ => simp
+    | ⟨1, _⟩ => simp
+    | ⟨2, _⟩ => simp
+
+@[simp]
+theorem suTwoEquivFun_apply (A : suTwo) :
+    suTwoEquivFun A = ![(A.val 0 1).re, (A.val 0 1).im, (A.val 0 0).im] := by rfl
+
+@[simp]
+theorem suTwoEquivFun_symm_val (v : Fin 3 → ℝ) :
+    (suTwoEquivFun.symm v).val =
+      !![(v 2 : ℂ) * Complex.I, (v 0 : ℂ) + (v 1 : ℂ) * Complex.I;
+        -(v 0 : ℂ) + (v 1 : ℂ) * Complex.I, -(v 2 : ℂ) * Complex.I] := by rfl
+
+theorem suTwoEquivFun_suTwoPauliX1 : suTwoEquivFun suTwoPauliX1 = ![1, 0, 0] := by
+  funext i
+  match i with
+  | ⟨0, _⟩ => simp [suTwoPauliX1, sl2PauliX1_matrix]
+  | ⟨1, _⟩ => simp [suTwoPauliX1, sl2PauliX1_matrix]
+  | ⟨2, _⟩ => simp [suTwoPauliX1, sl2PauliX1_matrix]
+
+theorem suTwoEquivFun_suTwoPauliX2 : suTwoEquivFun suTwoPauliX2 = ![0, 1, 0] := by
+  funext i
+  match i with
+  | ⟨0, _⟩ => simp [suTwoPauliX2, sl2PauliX2_matrix]
+  | ⟨1, _⟩ => simp [suTwoPauliX2, sl2PauliX2_matrix]
+  | ⟨2, _⟩ => simp [suTwoPauliX2, sl2PauliX2_matrix]
+
+theorem suTwoEquivFun_suTwoPauliX3 : suTwoEquivFun suTwoPauliX3 = ![0, 0, 1] := by
+  funext i
+  match i with
+  | ⟨0, _⟩ => simp [suTwoPauliX3, sl2PauliX3_matrix]
+  | ⟨1, _⟩ => simp [suTwoPauliX3, sl2PauliX3_matrix]
+  | ⟨2, _⟩ => simp [suTwoPauliX3, sl2PauliX3_matrix]
+
+/-- The real Pauli basis `(X₁, X₂, X₃)` of `suTwo`. -/
+noncomputable def suTwoBasis : Module.Basis (Fin 3) ℝ suTwo :=
+  Module.Basis.ofEquivFun suTwoEquivFun
+
+@[simp]
+theorem suTwoBasis_zero : suTwoBasis 0 = suTwoPauliX1 := by
+  apply suTwoEquivFun.injective
+  rw [suTwoBasis, Module.Basis.coe_ofEquivFun]
+  dsimp only
+  rw [suTwoEquivFun.apply_symm_apply, suTwoEquivFun_suTwoPauliX1]
+  funext i
+  match i with
+  | ⟨0, _⟩ => simp
+  | ⟨1, _⟩ => simp
+  | ⟨2, _⟩ => simp
+
+@[simp]
+theorem suTwoBasis_one : suTwoBasis 1 = suTwoPauliX2 := by
+  apply suTwoEquivFun.injective
+  rw [suTwoBasis, Module.Basis.coe_ofEquivFun]
+  dsimp only
+  rw [suTwoEquivFun.apply_symm_apply, suTwoEquivFun_suTwoPauliX2]
+  funext i
+  match i with
+  | ⟨0, _⟩ => simp
+  | ⟨1, _⟩ => simp
+  | ⟨2, _⟩ => simp
+
+@[simp]
+theorem suTwoBasis_two : suTwoBasis 2 = suTwoPauliX3 := by
+  apply suTwoEquivFun.injective
+  rw [suTwoBasis, Module.Basis.coe_ofEquivFun]
+  dsimp only
+  rw [suTwoEquivFun.apply_symm_apply, suTwoEquivFun_suTwoPauliX3]
+  funext i
+  match i with
+  | ⟨0, _⟩ => simp
+  | ⟨1, _⟩ => simp
+  | ⟨2, _⟩ => simp
+
+/-- In `suTwo`, the Pauli generators satisfy `[Xᵢ, Xⱼ] = 2 ε_{ijk} X_k`. -/
+theorem suTwoPauli_brackets :
+    ⁅suTwoPauliX1, suTwoPauliX2⁆ = (2 : ℝ) • suTwoPauliX3 ∧
+      ⁅suTwoPauliX2, suTwoPauliX3⁆ = (2 : ℝ) • suTwoPauliX1 ∧
+      ⁅suTwoPauliX3, suTwoPauliX1⁆ = (2 : ℝ) • suTwoPauliX2 := by
+  refine ⟨Subtype.ext ?_, Subtype.ext ?_, Subtype.ext ?_⟩ <;>
+    (ext i j; fin_cases i <;> fin_cases j <;>
+      simp [Ring.lie_def, suTwoPauliX1, suTwoPauliX2, suTwoPauliX3, sl2PauliX1_matrix,
+        sl2PauliX2_matrix, sl2PauliX3_matrix] <;> ring)
+
+/-- Example 5.2 clarification: although the Pauli generators `(X₁, X₂, X₃)` lie in real `suTwo`,
+the complex-coefficient AFA product `sl2AfaMul sl2PauliX1 sl2PauliX1 = i X₃` is Hermitian rather
+than skew-Hermitian and hence does not stay inside real `suTwo` (it defines an AFA on the
+complexification `sl (Fin 2) ℂ = su(2) ⊗_ℝ ℂ`). -/
+theorem not_mem_suTwo_sl2AfaMul_pauliX1_pauliX1 :
+    ¬ IsSuTwoMatrix (sl2AfaMul sl2PauliX1 sl2PauliX1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  intro ⟨hconj, _⟩
+  have ⟨h11, _, _, _, _, _, _, _, _⟩ := sl2AfaMul_pauli_products
+  have h00 := congrFun (congrFun hconj 0) 0
+  rw [h11] at h00
+  simp [sl2PauliX3_matrix] at h00
+  norm_num at h00
+
+end SuTwo
 
 end Papers.arxiv_2603_11218

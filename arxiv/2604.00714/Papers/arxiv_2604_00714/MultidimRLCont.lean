@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module constructs and analyzes coordinatewise (`coordRLCont`) and multidimensional
 (`multidimRLCont`) Riemann–Liouville fractional integral operators on continuous functions
 $C([a, T], \mathbb{R})$ for *Characterizations of fractional operators via integral transforms*
-(`arXiv:2604.00714v1`) by Daniel Cao Labora and Marc Jornet, proved in Lean with standard axioms.
+(`arXiv:2604.00714v2`) by Daniel Cao Labora and Marc Jornet, proved in Lean with standard axioms.
 -/
 
 @[expose] public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Title: A Non-Autonomous Model for Parabolic Implosion
 Authors: Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
-Source: arXiv:2601.16311 (v3), https://arxiv.org/abs/2601.16311
+Source: arXiv:2601.16311 (v1), https://arxiv.org/abs/2601.16311
 Copyright: Copyright (c) 2026 Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License URL: https://creativecommons.org/licenses/by/4.0/
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 This module establishes the Chebyshev-II (`S`-polynomial) representation, additive perturbation
 recurrences (`addPertQ`, `addPertR`, `realPertQ`, `realPertR`), `[Viv20, Lemma 4]`, shifted-index
 identities (`\label{lemma:skEpsilon}` and its off-by-one counterexample), and rotation-energy
-growth bounds used for Section 5 and Section 7 of `arXiv:2601.16311v3`.
+growth bounds used for Section 5 and Section 7 of `arXiv:2601.16311v1`.
 
 ## Main declarations
 

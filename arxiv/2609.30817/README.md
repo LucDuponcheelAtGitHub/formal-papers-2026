@@ -1,5 +1,7 @@
 # Quadratic bounds for uncompletable words and matrix mortality
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 See `## Formalization Notes` (`None.`).
@@ -9,14 +11,14 @@ See `## Formalization Notes` (`None.`).
 - **Title**: *Quadratic bounds for uncompletable words and matrix mortality*
 - **Author(s)**: Rahul Chandelkar, Samrath Singh Chadha
 - **Copyright**: Copyright © 2026 Rahul Chandelkar, Samrath Singh Chadha (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.30817 (`arXiv:2609.30817v1`); arXiv cs.FL (2026)
+- **Source**: https://arxiv.org/abs/2609.30817 (`arXiv:2609.30817v2`); arXiv cs.FL (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical theorems, propositions, lemmas, corollaries, and algorithmic register-work guarantees from `code-bounds-proof.tex` (`arXiv:2609.30817v1`, Sections 1–5 and Appendices A–C) are formalized in Lean 4 inside `namespace Papers.arxiv_2609_30817` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
+All mathematical theorems, propositions, lemmas, corollaries, and algorithmic register-work guarantees from `code-bounds-proof.tex` (`arXiv:2609.30817v2`, Sections 1–5 and Appendices A–C) are formalized in Lean 4 inside `namespace Papers.arxiv_2609_30817` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
 
 - **Uncompletable words (`4k^2 - 3k` upper bound)**: Proved in full generality for finite nonempty incomplete uniquely decipherable codes over arbitrary finite alphabets (`Target.quadraticBoundForGeneralCodes`, `Target.uncompletableMinLen_le_quadratic`), via both the finite-state suffix quotient (`CodeAutomaton`) and the literal flower automaton (`FlowerAutomaton`) with explicit path-deletion bijection (`FlowerPaths.deletionInsertionEquiv`) and finite Kraft completeness proof (`CodeAutomaton.kraft_eq_one_complete`).
 - **Polynomial-time constructive solver (`4174 * (L + d + 1)^14`)**: Executable solver `CostFinal.solveW` certified against literal flower completeness/uncompletability and explicit register-work bounds (`CostFinal.fully_verified_construction`), plus exact output identity between the flower and quotient solvers (`FlowerAutomaton.solve_word_eq_suffix`). Compiler codegen and hardware wall-clock measurements (`app:pilot`, Table 1) lie outside the mathematical theorem scope and are not formalized.

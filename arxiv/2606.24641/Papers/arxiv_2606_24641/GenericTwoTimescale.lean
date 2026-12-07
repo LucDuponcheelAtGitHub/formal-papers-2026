@@ -45,7 +45,7 @@ Lyapunov decay.
 
 ## Formalization notes
 
-In `th:theorem_generic` of `arXiv:2606.24641v1`, the boundary-layer constants `b₁, b₂, b₃ > 0` are
+In `th:theorem_generic` of `arXiv:2606.24641v2`, the boundary-layer constants `b₁, b₂, b₃ > 0` are
 formally quantified uniformly over `δ ∈ (0, δ_bar₂)` (hoisted outside `∀ δ`); see
 `Papers/arxiv_2606_24641/README.md` (`## Formalization Notes`). In the proof of
 `th:theorem_generic`, the linear cross-term coefficient `k₁` from the slow increment bound is

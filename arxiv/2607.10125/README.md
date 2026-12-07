@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2607.10125v1` — *Finite Three-Colourable $(0,2)$-Graphs Are Bipartite*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Christopher Williamson's proof that every finite
 three-colourable $(0,2)$-graph is bipartite, and consequently no finite $(0,2)$-graph has chromatic
 number equal to three (`arXiv:2607.10125v1`), depending only on standard Lean axioms.

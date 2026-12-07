@@ -44,11 +44,10 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Appendix A.1.2 (lines 755–846) of `main.tex`
-  (`arXiv:2606.16926v1`):
-  * Proposition `\label{prop:gradient-kernel}` (supremum-norm suboptimality bound, lines 755–766):
-    `suboptimality_le_sq_norm_extendedRKHSRegGrad`.
-  * Proposition `\label{prop:gradient-bridging-rkhs}` (lines 788–846):
+* Appendix A.1.2 (`main.tex:734–846`) of `main.tex` (`arXiv:2606.16926v1`):
+  * Proposition 4.1 (`main.tex:430–436` and `main.tex:755–766`, supremum-norm suboptimality
+    bound): `suboptimality_le_sq_norm_extendedRKHSRegGrad`.
+  * Proposition A.2 (`main.tex:788–846`):
     `isExtendedFunctionalGradient_boundedRegLoss`, `isGradientCompatible_boundedRegLoss`,
     `descendsInBanach_boundedRegLoss`, `exists_rkhs_eq_on_data_of_posDef`,
     `sInf_rkhs_boundedRegLoss_le_of_posDef`, `sInf_rkhs_boundedRegLoss_le_of_stronglyConvex`.
@@ -357,7 +356,8 @@ theorem isGradientCompatible_boundedRegLoss {n : ℕ} (hn : 0 < n) {X_data : Fin
     (empiricalKernelMatrix_posDef_iff_minKernelEigenvalue_pos H hn X_data).mp hPD
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
   rw [isGradientCompatible_iff]
-  refine ⟨mul_pos hn_pos (inv_pos.mpr hlamPos), fun f ↦ ?_⟩
+  refine ⟨differentiable_boundedRegLoss X_data Y_data ℓ hDiff, mul_pos hn_pos (inv_pos.mpr hlamPos),
+    fun f ↦ ?_⟩
   let c : Fin n → ℝ := fun i ↦ deriv (fun u ↦ ℓ u (Y_data i)) (f (X_data i))
   have hOp : ‖fderiv ℝ (boundedRegLoss X_data Y_data ℓ) f‖ ≤
       (1 / (n : ℝ)) * ∑ i : Fin n, |c i| := by
@@ -422,7 +422,8 @@ theorem descendsInBanach_boundedRegLoss {n : ℕ} (hn : 0 < n) {X_data : Fin n �
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
   have hκ_pos : 0 < κ := kernel_bound_pos_of_posDef hn hPD hκ
   rw [descendsInBanach_iff]
-  refine ⟨div_pos hlamPos (by positivity), fun f ↦ ?_⟩
+  refine ⟨differentiable_boundedRegLoss X_data Y_data ℓ hDiff, div_pos hlamPos (by positivity),
+    fun f ↦ ?_⟩
   let g := extendedRKHSRegGrad H X_data Y_data ℓ hκ f
   let c : Fin n → ℝ := fun i ↦ deriv (fun u ↦ ℓ u (Y_data i)) (f (X_data i))
   have hNorm_g : ‖g‖ ≤ (κ / (n : ℝ)) * ∑ i : Fin n, |c i| := by
@@ -527,7 +528,7 @@ theorem sInf_rkhs_boundedRegLoss_le_of_stronglyConvex {n : ℕ} (hn : 0 < n) {X_
       boundedRegLoss X_data Y_data ℓ f :=
   sInf_rkhs_boundedRegLoss_le_of_posDef Y_data ℓ hPD hκ
     (isPolyakLojasiewicz_iff.mp
-      (isPolyakLojasiewicz_boundedRegLoss hn X_data Y_data ℓ hSC hκ)).2.1 f
+      (isPolyakLojasiewicz_boundedRegLoss hn X_data Y_data ℓ hSC hκ)).2.2.2.1 f
 
 /-- Quantitative supremum-norm Polyak–Łojasiewicz suboptimality bound
 $L_{\mathrm{REG}}(f) - L^\star \le \frac{n^2}{2 \mu \lambda_{\min}(K)^2}

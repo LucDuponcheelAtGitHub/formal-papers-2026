@@ -51,7 +51,7 @@ multi-path draft distributions.
 Formalizes the sequence spaces, autoregressive distributions, prefix antichains, parent and
 minimal sets, and independent multi-path identities from the background, multi-path linear
 program, and bipartite transport appendix of Thomas, Hidary, and Pal, "Greedy Multi-Path Block
-Verification for Faster Decoding in Speculative Sampling" (`arXiv:2602.16961v1`).
+Verification for Faster Decoding in Speculative Sampling" (`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 

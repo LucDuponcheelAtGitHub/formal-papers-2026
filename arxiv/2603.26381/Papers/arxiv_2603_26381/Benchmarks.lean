@@ -78,36 +78,38 @@ nonlinear systems of equations*, `arXiv:2603.26381v1`:
 ## Source correspondence
 
 - `ex_article.tex` (`arXiv:2603.26381v1`):
-  - Section 1 (`\eqref{eq:Kacz}`): `NonlinearKaczmarz.linearSystem`,
+  - Section 1 (`Eq. (1.2)`, `ex_article.tex:101`): `NonlinearKaczmarz.linearSystem`,
     `NonlinearKaczmarz.compGrad_linearSystem`,
     `NonlinearKaczmarz.abnkmWeightedStep_linearSystem_singleton`.
-  - Section 3 (linear specialization following `\label{le:min sol}`):
+  - Section 3 (linear specialization following `Lemma 3.2`, `ex_article.tex:484`):
     `NonlinearKaczmarz.localTangentialCone_linearSystem`,
     `NonlinearKaczmarz.linearSystem_minNorm_iff`,
     `NonlinearKaczmarz.linearSystem_strict_minNorm`.
-  - Section 4 (`\eqref{eq:su}`, residual stopping rule):
+  - Section 4 (`Eq. (4.1)`, residual stopping rule, `ex_article.tex:970–975`):
     `NonlinearKaczmarz.speedUpRatio`, `NonlinearKaczmarz.one_lt_speedUpRatio_iff`,
     `NonlinearKaczmarz.isResidualTerminated`,
     `NonlinearKaczmarz.isResidualTerminated_of_eq_zero`.
-  - Section 4 (`\label{P1}`, `\label{p1}`): `NonlinearKaczmarz.modifiedRosenbrock`,
+  - Section 4 (`Problem 4.1`, `ex_article.tex:1000–1010`): `NonlinearKaczmarz.modifiedRosenbrock`,
     `NonlinearKaczmarz.modifiedRosenbrockInit`, `NonlinearKaczmarz.modifiedRosenbrockSol`,
     `NonlinearKaczmarz.differentiable_modifiedRosenbrock`,
     `NonlinearKaczmarz.modifiedRosenbrock_sol_eq_zero`.
-  - Section 4 (`\label{P2}`): `NonlinearKaczmarz.extendedCraggLevy`,
+  - Section 4 (`Problem 4.2`, `ex_article.tex:1071–1085`): `NonlinearKaczmarz.extendedCraggLevy`,
     `NonlinearKaczmarz.extendedCraggLevyInit`, `NonlinearKaczmarz.extendedCraggLevySol`,
     `NonlinearKaczmarz.extendedCraggLevy_sol_eq_zero`,
     `NonlinearKaczmarz.differentiableAt_extendedCraggLevy_sol`,
     `NonlinearKaczmarz.ker_fderiv_extendedCraggLevy_sol_ne_bot`.
-  - Section 4 (`\label{P3}`, `\eqref{eq:dis}`): `NonlinearKaczmarz.chandrasekharIntegralEq`,
+  - Section 4 (`Problem 4.3`, `Eq. (4.3)`, `ex_article.tex:1135–1147`):
+    `NonlinearKaczmarz.chandrasekharIntegralEq`,
     `NonlinearKaczmarz.chandrasekharNode`, `NonlinearKaczmarz.discreteChandrasekhar`,
     `NonlinearKaczmarz.discreteChandrasekharInit`,
     `NonlinearKaczmarz.discreteChandrasekhar_init_apply`,
     `NonlinearKaczmarz.differentiableAt_discreteChandrasekhar_init`.
-  - Section 4 (`\label{P4}`, `\label{p:ar}`): `NonlinearKaczmarz.augmentedRosenbrock`,
+  - Section 4 (`Problem 4.4`, `ex_article.tex:1215–1228`):
+    `NonlinearKaczmarz.augmentedRosenbrock`,
     `NonlinearKaczmarz.augmentedRosenbrockInit`, `NonlinearKaczmarz.augmentedRosenbrockSol`,
     `NonlinearKaczmarz.differentiable_augmentedRosenbrock`,
     `NonlinearKaczmarz.augmentedRosenbrock_sol_eq_zero`.
-  - Section 4 (`\label{P5}`): `NonlinearKaczmarz.extendedPowell`,
+  - Section 4 (`Problem 4.5`, `ex_article.tex:1270–1282`): `NonlinearKaczmarz.extendedPowell`,
     `NonlinearKaczmarz.extendedPowellInit`, `NonlinearKaczmarz.differentiable_extendedPowell`,
     `NonlinearKaczmarz.extendedPowell_init_ne_zero`.
 -/

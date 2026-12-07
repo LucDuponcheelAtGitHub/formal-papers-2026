@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liam P. McGuinness, "Genuine certifiable
-   randomness from a black-box", arXiv:2603.00401 (v1), https://arxiv.org/abs/2603.00401.
+   randomness from a black-box", arXiv:2603.00401 (v3), https://arxiv.org/abs/2603.00401.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2603_00401.Defs
 
 This module formalizes the qubit state space, nitrogen-vacancy (NV) microwave spin control,
 projective phase measurements, arbitrary-Hilbert-space Kraus/POVM Born-probability phase
-decompositions, and sharpness counterexamples of `arXiv:2603.00401v1` under standard Lean axioms:
+decompositions, and sharpness counterexamples of `arXiv:2603.00401v3` under standard Lean axioms:
 
 1. **Qubit Hilbert space, equatorial phase states, non-separability, and two-qubit benchmarks**:
    - Two-dimensional Hilbert space `Qubit` (`EuclideanSpace ℂ (Fin 2)`), basis states `ketUp` and
@@ -87,16 +87,16 @@ decompositions, and sharpness counterexamples of `arXiv:2603.00401v1` under stan
 ## Source correspondence
 
 - `\label{eq:phase}` and Glossary Definition 8 (lines 276–279, 312–314, 452, 675–683 of
-  `arXiv:2603.00401v1`): `Qubit`, `ketUp`, `ketDown`, `phaseState`, `finrank_qubit`,
+  `arXiv:2603.00401v3`): `Qubit`, `ketUp`, `ketDown`, `phaseState`, `finrank_qubit`,
   `not_isBipartiteDecomposition_qubit`, `isNonSeparableQuantumState_phaseState`, `TwoQubit`,
   `twoQubitEquiv`, `ketUpPair`, `isSeparableQuantumState_ketUpPair`, `bellState`,
   `isNonSeparableQuantumState_bellState`, `bloch_chord_dist`.
-- `\label{eq:Ham}` and NV spin preparation/readout (lines 385–397 of `arXiv:2603.00401v1`):
+- `\label{eq:Ham}` and NV spin preparation/readout (lines 385–397 of `arXiv:2603.00401v3`):
   `pauliX`, `pauliY`, `pauliZ`, `nvHamiltonian`, `nvHamiltonian_isHermitian`, `nvRotatingFrame`,
   `nvHamiltonian_rotatingFrame`, `nvPrepPulse`, `nvPrepPulse_mulVec_ketUp`, `piHalfPulse`,
   `rotatedPhaseState`, `piHalfPulse_mulVec_phaseState`, `nvReadoutMeasurement`.
 - `\label{eq:meas_prob}`, and projective/POVM phase distributions (lines
-  265, 276, 393–396, 528–537 of `arXiv:2603.00401v1`): `expMeasProb`, `optMeasProb`, `genMeasProb`,
+  265, 276, 393–396, 528–537 of `arXiv:2603.00401v3`): `expMeasProb`, `optMeasProb`, `genMeasProb`,
   `exists_genMeasProb_of_unit_qubit`, `rankOneProj`, `zBasisMeasurement`, `phiMeasurement`,
   `krausPhaseCenter`, `krausPhaseRadius`, `krausPhaseShift`, `bornProb_comp_phaseState_eq`,
   `tsum_krausPhaseCenter_eq_one`, `sum_krausPhaseCenter_eq_one`, `pauliXMeasurement`,
@@ -106,7 +106,7 @@ decompositions, and sharpness counterexamples of `arXiv:2603.00401v1` under stan
 
 See `Papers/arxiv_2603_00401/README.md` (`## Formalization Notes`) for:
 - Non-projective Hermitian measurement counterexamples to the unprojected `(M2)` equivalence
-  (lines 265, 276 of `arXiv:2603.00401v1`): `pauliXMeasurement`, `scaledIdMeasurement`.
+  (lines 265, 276 of `arXiv:2603.00401v3`): `pauliXMeasurement`, `scaledIdMeasurement`.
 - The 3-outcome Hermitian symmetric trine POVM counterexample to Appendix line 536's remark on
   `> 2`-outcome qubit POVMs (`trineMeasurement`, `trineMeasurement_nonconstant_all_outcomes`).
 -/
@@ -1171,7 +1171,7 @@ private theorem qubitMatrixCLM_apply (A : Matrix (Fin 2) (Fin 2) ℂ) (ψ : Qubi
   rfl
 
 /-- Matrix-defined NV readout measurement `{X^φ_0, X^φ_1} = {|↓⟩⟨↓| U^{π/2}_φ, |↑⟩⟨↑| U^{π/2}_φ}`
-matching lines 393–395 of `arXiv:2603.00401v1`. -/
+matching lines 393–395 of `arXiv:2603.00401v3`. -/
 noncomputable def nvReadoutMeasurement (φ : ℝ) : QuantumMeasurement (Fin 2) Qubit :=
   QuantumMeasurement.ofFintype
     (fun x ↦ if x = 0 then (rankOneProj ketDown).comp (qubitMatrixCLM (piHalfPulse φ))
@@ -1234,7 +1234,7 @@ theorem bloch_chord_dist (θ₁ θ₂ : ℝ) :
 
 /-- Single-outcome Hermitian non-projective measurement `{σ_x}` on `Qubit`, witnessing that
 non-eigenstate condition `(M2)` alone does not imply `bornProb < 1` without
-`IsProjectiveMeasurement` (lines 265, 276 of `arXiv:2603.00401v1`). -/
+`IsProjectiveMeasurement` (lines 265, 276 of `arXiv:2603.00401v3`). -/
 noncomputable def pauliXMeasurement : QuantumMeasurement (Fin 1) Qubit :=
   QuantumMeasurement.ofFintype (fun _ ↦ qubitMatrixCLM pauliX) (fun ψ ↦ by
     rw [Fin.sum_univ_one, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two,
@@ -1266,7 +1266,7 @@ theorem pauliXMeasurement_nonEigenstate_yet_prob_one :
 
 /-- Two-outcome Hermitian non-projective measurement `{(1 / √2) I, (1 / √2) I}` on `Qubit`,
 witnessing that `∀ x, bornProb < 1` does not imply `(M2)` without `IsProjectiveMeasurement`
-(lines 265, 276 of `arXiv:2603.00401v1`). -/
+(lines 265, 276 of `arXiv:2603.00401v3`). -/
 noncomputable def scaledIdMeasurement : QuantumMeasurement (Fin 2) Qubit :=
   QuantumMeasurement.ofFintype
     (fun _ ↦ ((1 / Real.sqrt 2 : ℝ) : ℂ) • ContinuousLinearMap.id ℂ Qubit)
@@ -1382,7 +1382,7 @@ theorem bornProb_trineMeasurement_phaseState (k : Fin 3) (θ : ℝ) :
     Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2 / 3), ← bornProb_apply, ← phiMeasurement_op_zero,
     bornProb_phiMeasurement_phaseState, optMeasProb_zero]
 
-/-- Counterexample to Appendix line 536 of `arXiv:2603.00401v1`: `trineMeasurement` is a valid
+/-- Counterexample to Appendix line 536 of `arXiv:2603.00401v3`: `trineMeasurement` is a valid
 3-outcome Hermitian qubit POVM (`QuantumMeasurement (Fin 3) Qubit`) for which every single outcome
 `k ∈ Fin 3` has strictly `θ`-dependent Born probability (attaining `2 / 3` at `θ = 2k / 3` and `0`
 at `θ = 2k / 3 + 1`). -/

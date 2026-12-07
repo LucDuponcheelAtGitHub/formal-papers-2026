@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Pablo Herrera, Jamie M. Taylor, Carlos Uriarte,
 Ignacio Muga, David Pardo, and Kristoffer G. van der Zee, "RUNNs: Ritz-Uzawa Neural Networks for
-Solving Variational Problems", arXiv:2603.12982 (v1), https://arxiv.org/abs/2603.12982.
+Solving Variational Problems", arXiv:2603.12982 (v2), https://arxiv.org/abs/2603.12982.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2603_12982.UzawaFramework
 # Ritz–Uzawa Optimization Approaches, PDE Simplifications, and Inexact Convergence
 
 Formalization of Sections 2.4–2.6 and Appendix A of *RUNNs: Ritz-Uzawa Neural Networks for Solving
-Variational Problems* (`arXiv:2603.12982v1`):
+Variational Problems* (`arXiv:2603.12982v2`):
 
 - **Combining Ritz and Uzawa (Section 2.4)**: variational objectives `residualRitzObj`,
   `correctionRitzObj`, `projUpdateObj`, and `twoStepUpdateObj`, exact equivalence of Approaches 1,
@@ -52,7 +52,7 @@ Variational Problems* (`arXiv:2603.12982v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2603.12982v1`, Sections 2.4–2.6 & Appendix A,
+- `main.tex` (`arXiv:2603.12982v2`, Sections 2.4–2.6 & Appendix A,
   lines 224–466 & 967–1036):
   - Section 2.4 (`\eqref{eq:Uzawa_continuous0}`, `\eqref{eq:Ritz-Uzawa_summation}`,
     `\eqref{eq:approach2_exact}`, `\eqref{eq:Ritz-Uzawa_two_eqs}`): `residualRitzObj`,

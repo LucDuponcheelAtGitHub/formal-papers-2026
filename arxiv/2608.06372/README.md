@@ -1,5 +1,7 @@
 # Squarefree Matrix Formulas for the $CWR$ Invariant of Alternating Knots and Links
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2608.06372` (`arXiv:2608.06372v1`, submitted 2026-08-06) inside
 `namespace Papers.arxiv_2608_06372`.
 
@@ -46,11 +48,11 @@ on a single audited `PaperLib` literature megatheorem:
 
 | Module | Paper Section(s) | Main Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2608_06372/Defs.lean` | Section 2 (`sec:cwr-background`) | `IsReducedAlternatingLinkDiagram`, `AlternatingLink` quotient carrier, `cbLink`, `cwLink`, `cwr`, `cwrRat`, trailing-zero-trimmed `cwrTrimmed`, `wrp`, Theorem 2.4 (`thm:cwr-invariance`), Remark 2.6 (`rem:cr-writhe`), Equations (2.1)–(2.2), and Proposition 2.10 (`prop:cwr23`) |
-| `Papers/arxiv_2608_06372/SquarefreeDefs.lean` | Sections 2–3 (`def:sq`, `rem:vertex-order`) | `weightedAdjMatrix`, `cycleWeight`, `cycleWeightSum`, consolidated Tait-graph matrix bridges, `IsSquarefreeMonomial`, `squarefreePart`, `squarefreeExtract`, `vertexVarMatrix`, and vertex-relabelling similarity invariance |
-| `Papers/arxiv_2608_06372/CycleExtraction.lean` | Section 3 (`sec:vertex-variables`) | Lemma 3.2 (`lem:walk-expansion`), Theorem 3.4 (`thm:sq-extraction`), diagram-level Corollary 3.5 (`cor:cwrk-sq`), and Remark 3.6 (`rem:k12`, including `evenExpHalf` recovery of $CB_2(w, r)$) |
-| `Papers/arxiv_2608_06372/LogDet.lean` | Sections 3–4 (`sec:logdet`) | Link-level Corollary 3.5 (`cor:cwrk-sq`), Definition 4.1 (`logDetSeries`), Lemma 4.2 (`lem:logdet-trace`), Theorem 4.3 (`thm:logdet-main`, `cycleGeneratingPoly`), Corollary 4.5 (`cor:cwr-logdet`), Corollary 4.6 (`cor:wrp` at $t = 1$), and Remark 4.7 (`rem:role-of-x`) |
-| `Papers/arxiv_2608_06372/InclusionExclusion.lean` | Section 5 (`sec:inclusion-exclusion`) | `principalSubmatrix`, `indicatorVec`, Lemma 5.2 (`lem:restriction`), Lemma 5.3 (`lem:mobius`), Theorem 5.4 (`thm:incl-excl` double-sum, binomial-sum, and link forms), Corollary 5.5 (`cor:incl-excl-det`), and Remark 5.6 (`rem:hamiltonian`) |
-| `Papers/arxiv_2608_06372/LowOrder.lean` | Section 6 (`sec:low-order`) | Proposition 6.1 (`prop:k3`), Hadamard operators `eightPhiFour` / `phiFour` and `tenPhiFive` / `phiFive`, Theorem 6.2 (`thm:cwr4`), Remark 6.3 (`rem:cwr4-walks`), Theorem 6.5 (`thm:cwr5`), and Remark 6.6 (`rem:cwr5-unweighted`) |
-| `Papers/arxiv_2608_06372/Examples.lean` | Section 6 (`ex:k7a1-again`, `ex:k7a1-cwr5`) | Complete symbolic verifications on the $4 \times 4$ white and $5 \times 5$ black consolidated Tait matrices of the knot $K7a1$, plus concrete evaluations on trefoil, Hopf, and figure-eight links |
-| `Papers/arxiv_2608_06372/OddCycles.lean` | Section 7 (`sec:odd-cycles`) | Proposition 7.1 (`prop:cwr-bipartite` five-way `List.TFAE` including algebraic `rootMultiplicity` and geometric `eigenspace` symmetry), Corollary 7.2 (`cor:first-odd-cwr`), and Remark 7.3 (`rem:q1`) |
+| `Papers/arxiv_2608_06372/Defs.lean` | Section 2 | `IsReducedAlternatingLinkDiagram`, `AlternatingLink` quotient carrier, `cbLink`, `cwLink`, `cwr`, `cwrRat`, trailing-zero-trimmed `cwrTrimmed`, `wrp`, Theorem 2.4, Remark 2.6, Equations (2.1)–(2.2), and Proposition 2.10 |
+| `Papers/arxiv_2608_06372/SquarefreeDefs.lean` | Sections 2–3 (Definition 2.8, Remark 2.9, Definition 3.1) | `weightedAdjMatrix`, `cycleWeight`, `cycleWeightSum`, consolidated Tait-graph matrix bridges, `IsSquarefreeMonomial`, `squarefreePart`, `squarefreeExtract`, `vertexVarMatrix`, and vertex-relabelling similarity invariance |
+| `Papers/arxiv_2608_06372/CycleExtraction.lean` | Section 3 | Lemma 3.2, Remark 3.3, Theorem 3.4, diagram-level Corollary 3.5, and Remark 3.6 (including `evenExpHalf` recovery of $CB_2(w, r)$) |
+| `Papers/arxiv_2608_06372/LogDet.lean` | Sections 3–4 | Link-level Corollary 3.5, Definition 4.1 (`logDetSeries`), Lemma 4.2, Theorem 4.3 (`cycleGeneratingPoly`), Corollary 4.5, Corollary 4.6 (at $t = 1$), and Remark 4.7 |
+| `Papers/arxiv_2608_06372/InclusionExclusion.lean` | Section 5 | Definition 5.1 (`principalSubmatrix`, `indicatorVec`), Lemma 5.2, Lemma 5.3, Theorem 5.4 (double-sum, binomial-sum, and link forms), Corollary 5.5, and Remark 5.6 |
+| `Papers/arxiv_2608_06372/LowOrder.lean` | Section 6 | Proposition 6.1, Hadamard operators `eightPhiFour` / `phiFour` and `tenPhiFive` / `phiFive`, Theorem 6.2, Remark 6.3, Theorem 6.5, and Remark 6.6 |
+| `Papers/arxiv_2608_06372/Examples.lean` | Section 6 (Examples 6.4, 6.7) | Complete symbolic verifications on the $4 \times 4$ white and $5 \times 5$ black consolidated Tait matrices of the knot $K7a1$, plus concrete evaluations on trefoil, Hopf, and figure-eight links |
+| `Papers/arxiv_2608_06372/OddCycles.lean` | Section 7 | Proposition 7.1 (five-way `List.TFAE` including algebraic `rootMultiplicity` and geometric `eigenspace` symmetry), Corollary 7.2, and Remark 7.3 |

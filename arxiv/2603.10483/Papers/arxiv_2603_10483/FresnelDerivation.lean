@@ -64,18 +64,18 @@ Material*, `arXiv:2603.10483v1`.
 
 ## Source correspondence
 
-* `\label{4.2}`, `\label{4.3}`, `\label{4.4}`: `planeWave_electric_from_magnetic`,
+* `(4.2)`, `(4.3)`, `(4.4)`: `planeWave_electric_from_magnetic`,
   `planeWave_double_cross_self`, `planeWave_poynting_eq_pos`, `planeWave_poynting_norm`.
-* `\label{4.6}`, `\label{4.7}`, `\label{4.8}`: `fresnel_boundary_system_iff`,
+* `(4.6)`, `(4.7)`, `(4.8)`: `fresnel_boundary_system_iff`,
   `fresnel_amplitudes_vector_eq`.
-* `\label{4.9}`, `\label{4.10}`, `\label{rem4.1}`, `\label{rem4.2}`:
+* `(4.9)`, `(4.10)`, `Remark 4.1`, `Remark 4.2`:
   `fresnel_reflection_energy_eq`, `fresnel_energy_conservation`,
   `fresnelReflectionCoeff_snellRefractedVector_eq`,
   `continuousAt_fresnelReflectionCoeff_snellRefractedVector`.
-* `\label{Section 6.3}` (critical $\kappa = -1$ reflection remark):
+* `Section 6.3` (critical $\kappa = -1$ reflection remark):
   `fresnelReflectionCoeff_neg_one`, `fresnel_reflection_zero_of_neg_one_eq_impedance`,
   `counterexample_sec6_3_neg_one_reflection`.
-* `\label{4.11}`, `\label{prop4.1}`: `fresnelReflectionCoeff_eq_fresnelPsi`,
+* `(4.11)`, `Proposition 4.1`: `fresnelReflectionCoeff_eq_fresnelPsi`,
   `fresnelP_denom_pos_of_lt_neg_one`, `fresnelQ_denom_pos_of_lt_neg_one`,
   `fresnelP_denom_pos_of_gt_neg_one`, `fresnelQ_denom_pos_of_gt_neg_one`,
   `hasDerivAt_fresnelP`, `hasDerivAt_fresnelQ`,
@@ -85,13 +85,13 @@ Material*, `arXiv:2603.10483v1`.
 
 ## Formalization notes
 
-* In Section 4.1 (unnumbered flux ratio preceding `\label{4.9}`), under the boundary system
-  `\label{4.6}` and wave-impedance convention $z = \sqrt{\mu / \varepsilon}$ leading to
-  `\label{4.7}`–`\label{4.9}`, energy conservation `\label{4.10}` holds with the prefactor
+* In Section 4.1 (unnumbered flux ratio preceding `(4.9)`), under the boundary system
+  `(4.6)` and wave-impedance convention $z = \sqrt{\mu / \varepsilon}$ leading to
+  `(4.7)`–`(4.9)`, energy conservation `(4.10)` holds with the prefactor
   $z_2 / z_1$ (matching the admittance convention $z = \sqrt{\varepsilon / \mu}$ of Gutiérrez and
   Sabra) rather than $\sqrt{(\varepsilon_2 \mu_1) / (\varepsilon_1 \mu_2)} = z_1 / z_2$; see
   `fresnel_energy_conservation` and `counterexample_fresnel_flux_impedance_ratio`.
-* In `\label{prop4.1}`, the transmission inequalities are stated as $C_\varepsilon < t_{\mathcal{R}}
+* In `Proposition 4.1`, the transmission inequalities are stated as $C_\varepsilon < t_{\mathcal{R}}
   < 1$, whereas $t_{\mathcal{R}} = 1 - r_{\mathcal{R}}$ with $0 \le r_{\mathcal{R}} \le
   C_\varepsilon < 1$ yields the sharp bounds $1 - C_\varepsilon \le t_{\mathcal{R}} \le 1$ (near
   grazing incidence $C_\varepsilon > 1 / 2$ makes $C_\varepsilon < t_{\mathcal{R}}$ impossible, and
@@ -99,7 +99,7 @@ Material*, `arXiv:2603.10483v1`.
   single polarization component); see `counterexample_prop4_1_lower`,
   `counterexample_prop4_1_upper`, `fresnelUpperBound_lt_one_of_lt_neg_one`, and
   `fresnelUpperBound_lt_one_of_gt_neg_one`.
-* In `\label{Section 6.3}`, $R_\parallel = R_\perp = 0$ at $\kappa = -1$ holds in the
+* In `Section 6.3`, $R_\parallel = R_\perp = 0$ at $\kappa = -1$ holds in the
   impedance-matched case $z_1 = z_2$ (for general $z_1, z_2 > 0$ and $\langle x, m \rangle \ne -1$,
   the reflection coefficient equals $((z_2 - z_1) / (z_2 + z_1))^2$); see
   `fresnelReflectionCoeff_neg_one`, `fresnel_reflection_zero_of_neg_one_eq_impedance`, and
@@ -508,9 +508,9 @@ theorem fresnel_reflection_zero_of_neg_one_eq_impedance {n : ℕ}
   · rw [fresnelTransmissionCoeff_def, hr, sub_zero]
 
 /-- Concrete counterexample in $\mathbb{R}^2$ refuting the unconditioned Section 6.3 claim
-(`\label{Section 6.3}`) that $R_\parallel = R_\perp = 0$ and $r_{\mathcal{R}} = 0$ at
+(`Section 6.3`) that $R_\parallel = R_\perp = 0$ and $r_{\mathcal{R}} = 0$ at
 $\kappa = -1$ without impedance matching: for $x = m = \nu = e_0$, $z_1 = 1$, $z_2 = 2$, and
-$A_\parallel = A_\perp = 1$, both vector numerators of `\label{4.8}` are nonzero,
+$A_\parallel = A_\perp = 1$, both vector numerators of `(4.8)` are nonzero,
 $r_{\mathcal{R}} = 1 / 9 > 0$, and $t_{\mathcal{R}} = 8 / 9 < 1$. -/
 theorem counterexample_sec6_3_neg_one_reflection :
     ∃ (x m ν : EuclideanSpace ℝ (Fin 2)) (z₁ z₂ A_par A_perp : ℝ),

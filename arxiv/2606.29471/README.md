@@ -1,5 +1,7 @@
 # Structured Proper Loss Geometries for Multiclass Classification (`arXiv:2606.29471v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical formulations, curvature envelopes, proper-scoring guarantees, and conditional-target displacement bounds from Soumyadip Sarkar's preprint *"Structured Proper Loss Geometries for Multiclass Classification: Theory and Controlled Empirical Evaluation"* (`arXiv:2606.29471v1`).
 
 ## Source & Attribution

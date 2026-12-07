@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pedro Fernando Fernández Espinosa, Maritza Liliana Arciniegas Torres, and Camilo Andrés Acevedo
 Cadena, "On Some Properties of Matrices with Entries Defined by Products of k-Fibonacci and
-k-Lucas Numbers", arXiv:2601.12644 (v1), https://arxiv.org/abs/2601.12644. Original paper
+k-Lucas Numbers", arXiv:2601.12644 (v2), https://arxiv.org/abs/2601.12644. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import PaperLib.Data.Nat.Zeckendorf
 /-!
 # Preliminaries on `k`-Fibonacci and `k`-Lucas Numbers
 
-This file formalizes Section 2 of `arXiv:2601.12644v1`, introducing the
+This file formalizes Section 2 of `arXiv:2601.12644v2`, introducing the
 `k`-Fibonacci sequence `kFib` and the `k`-Lucas sequence `kLucas` as specializations of
 `LinearRecurrence.horadam`, bridging them to `LinearRecurrence.lucasU`, `LinearRecurrence.lucasV`,
 `Nat.fib`, and `Nat.lucas`. It establishes the initial polynomial tables, OEIS value checks,

@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Convex.Gauge
 public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 public import Papers.arxiv_2610_07404.ProjectedOrders
 
+import Papers.arxiv_2610_07404.PlanarAngularDistribution
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -45,7 +46,8 @@ Projection Tests, Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`), b
    `angular_representation_even_posHom`): every even, convex, positively homogeneous degree-`1`
    function `φ : ℝ² → ℝ` admits a finite nonnegative Borel measure `μ` on `[0, π)` (given by
    `(h + h'') dθ` when `φ` is `C²` away from `0`) satisfying
-   `φ(x) = (1 / 2) ∫_{[0, π)} |⟪v_θ, x⟫| dμ(θ)` for all `x : ℝ²`.
+   `φ(x) = (1 / 2) ∫_{[0, π)} |⟪v_θ, x⟫| dμ(θ)` for all `x : ℝ²`, whose `π`-periodic extension
+   `μ_per` satisfies `μ_per = h + h''` in the sense of Schwartz distributions.
 2. **Homogeneous and translated homogeneous test functions**
    (`IsSymmetricRV.integral_even_posHom_le_of_projectedConvexOrderRV`,
    `IsSymmetricRV.integral_posHom_le_of_projectedConvexOrderRV`,
@@ -58,14 +60,15 @@ Projection Tests, Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`), b
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.07404».planarDirVec` and `Papers.«arxiv-2610.07404».planarNormalVec`:
+* `Papers.arxiv_2610_07404.planarDirVec` and `Papers.arxiv_2610_07404.planarNormalVec`:
   planar unit frame `u_θ = (cos θ, sin θ)` and `v_θ = (-sin θ, cos θ)` in
   `EuclideanSpace ℝ (Fin 2)`.
-* `Papers.«arxiv-2610.07404».angular_representation_smooth`: explicit `(h + h'') dθ` angular
+* `Papers.arxiv_2610_07404.angular_representation_smooth`: explicit `(h + h'') dθ` angular
   integral representation for `C²(ℝ² \ {0})` even convex positively homogeneous degree-`1`
   functions.
-* `Papers.«arxiv-2610.07404».angular_representation_even_posHom`: general Borel measure angular
-  representation on `[0, π)` for any even convex positively homogeneous degree-`1` function on `ℝ²`.
+* `Papers.arxiv_2610_07404.angular_representation_even_posHom`: general Borel measure angular
+  representation on `[0, π)` and `π`-periodic distributional identity `μ_per = h + h''` for any
+  even convex positively homogeneous degree-`1` function on `ℝ²`.
 * `Papers.«arxiv-2610.07404».IsSymmetricRV.integral_even_posHom_le_of_projectedConvexOrderRV`:
   homogeneous test-function inequality for symmetric planar laws.
 * `Papers.«arxiv-2610.07404».IsSymmetricRV.integral_posHom_le_of_projectedConvexOrderRV` and
@@ -77,14 +80,12 @@ Projection Tests, Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`), b
 
 ## Source correspondence
 
-* Section 2.2, `\label{lem:angular-homogeneous}` (Lemma 2): `angular_representation_smooth`,
-  `angular_representation_even_posHom`.
-* Section 2.2, `\label{prop:homogeneous-planar}` (Proposition 1) and following remark:
+* Section 2.2, Lemma 2: `angular_representation_smooth`, `angular_representation_even_posHom`.
+* Section 2.2, Proposition 1 and Remark 7:
   `IsSymmetricRV.integral_even_posHom_le_of_projectedConvexOrderRV`,
   `IsSymmetricRV.integral_posHom_le_of_projectedConvexOrderRV`,
   `IsSymmetricRV.integral_gauge_le_of_projectedConvexOrderRV`.
-* Section 2.2, `\label{prop:translated-homogeneous}` (Proposition 2):
-  `projectedConvexOrderRV_iff_forall_translate_even_posHom`.
+* Section 2.2, Proposition 2: `projectedConvexOrderRV_iff_forall_translate_even_posHom`.
 -/
 
 public section
@@ -199,6 +200,36 @@ lemma contDiff_planarDirVec {n : WithTop ℕ∞} : ContDiff ℝ n planarDirVec :
     · exact Real.contDiff_cos
     · exact Real.contDiff_sin
   exact L.contDiff.comp hvec
+
+private lemma continuous_planarNormalVec : Continuous planarNormalVec := by
+  let L : (Fin 2 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+    (WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)).symm.toContinuousLinearMap
+  change Continuous fun θ ↦ L ![-Real.sin θ, Real.cos θ]
+  refine L.continuous.comp (continuous_pi_iff.mpr fun i ↦ ?_)
+  fin_cases i
+  · exact Real.continuous_sin.neg
+  · exact Real.continuous_cos
+
+private lemma hasDerivAt_deriv_of_contDiff2 {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (t : ℝ) :
+    HasDerivAt (deriv f) (iteratedDeriv 2 f t) t := by
+  have h'c1 : ContDiff ℝ 1 (deriv f) := by
+    rw [show deriv f = fun s ↦ fderiv ℝ f s 1 from
+      funext fun s ↦ by rw [fderiv_apply_one_eq_deriv]]
+    exact (hf.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
+  have hd := (h'c1.differentiable one_ne_zero t).hasDerivAt
+  rwa [← iteratedDeriv_one (f := deriv f), ← iteratedDeriv_succ' (n := 1)] at hd
+
+private lemma continuous_iteratedDeriv_two {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
+    Continuous (iteratedDeriv 2 f) := by
+  have : iteratedDeriv 2 f = deriv (deriv f) := by
+    ext t; rw [iteratedDeriv_succ, iteratedDeriv_one]
+  rw [this, show deriv f = fun t ↦ fderiv ℝ f t 1 from
+    funext fun t ↦ by rw [fderiv_apply_one_eq_deriv]]
+  have h'c1 : ContDiff ℝ 1 (fun t ↦ fderiv ℝ f t 1) :=
+    (hf.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
+  rw [show deriv (fun t ↦ fderiv ℝ f t 1) = fun t ↦ fderiv ℝ (fun t ↦ fderiv ℝ f t 1) t 1 from
+    funext fun t ↦ by rw [fderiv_apply_one_eq_deriv]]
+  exact (h'c1.continuous_fderiv one_ne_zero).clm_apply continuous_const
 
 /-- Polar representation of any point `x : ℝ²` as `‖x‖ • planarDirVec θ`. -/
 lemma exists_polar_planarDirVec (x : EuclideanSpace ℝ (Fin 2)) :
@@ -324,7 +355,7 @@ private lemma lipschitzWith_of_convex_posHom
   change -(K₀ * ‖x - y‖) ≤ φ x - φ y ∧ φ x - φ y ≤ K₀ * ‖x - y‖
   exact ⟨by linarith, by linarith⟩
 
-/-- **Smooth angular representation (`\label{lem:angular-homogeneous}`, smooth case)**:
+/-- **Smooth angular representation (Lemma 2, smooth case)**:
 let `φ : ℝ² → ℝ` be even, convex, positively homogeneous of degree `1`, and `C²` on `ℝ² \ {0}`.
 Setting `h(θ) = φ(u_θ)`, we have `h` `π`-periodic and `C²`, `0 ≤ h(θ) + h''(θ)` everywhere,
 `h(θ) = (1/2) ∫_θ^{θ+π} sin(t - θ) (h(t) + h''(t)) dt`, and
@@ -454,13 +485,8 @@ theorem angular_representation_smooth
     have hc1 : ContDiff ℝ 1 h := hc2.of_le (by norm_num)
     have h_diff : ∀ t, HasDerivAt h (deriv h t) t := fun t ↦
       (hc1.differentiable one_ne_zero t).hasDerivAt
-    have h'_diff : ∀ t, HasDerivAt (deriv h) (iteratedDeriv 2 h t) t := fun t ↦ by
-      have h'c1 : ContDiff ℝ 1 (deriv h) := by
-        rw [show deriv h = fun t ↦ fderiv ℝ h t 1 from
-          funext fun t ↦ by rw [fderiv_apply_one_eq_deriv]]
-        exact (hc2.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
-      have hd := (h'c1.differentiable one_ne_zero t).hasDerivAt
-      rwa [← iteratedDeriv_one (f := deriv h), ← iteratedDeriv_succ' (n := 1)] at hd
+    have h'_diff : ∀ t, HasDerivAt (deriv h) (iteratedDeriv 2 h t) t :=
+      hasDerivAt_deriv_of_contDiff2 hc2
     have hsin_deriv : ∀ t, HasDerivAt (fun t ↦ Real.sin (t - θ)) (Real.cos (t - θ)) t := fun t ↦ by
       have hc := (Real.hasDerivAt_sin (t - θ)).comp t ((hasDerivAt_id t).sub_const θ)
       rw [mul_one] at hc
@@ -469,16 +495,7 @@ theorem angular_representation_smooth
       have hc := (Real.hasDerivAt_cos (t - θ)).comp t ((hasDerivAt_id t).sub_const θ)
       rw [mul_one] at hc
       exact hc
-    have hcont_h'' : Continuous (iteratedDeriv 2 h) := by
-      have : iteratedDeriv 2 h = deriv (deriv h) := by
-        ext t; rw [iteratedDeriv_succ, iteratedDeriv_one]
-      rw [this, show deriv h = fun t ↦ fderiv ℝ h t 1 from
-        funext fun t ↦ by rw [fderiv_apply_one_eq_deriv]]
-      have h'c1 : ContDiff ℝ 1 (fun t ↦ fderiv ℝ h t 1) :=
-        (hc2.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
-      rw [show deriv (fun t ↦ fderiv ℝ h t 1) = fun t ↦ fderiv ℝ (fun t ↦ fderiv ℝ h t 1) t 1 from
-        funext fun t ↦ by rw [fderiv_apply_one_eq_deriv]]
-      exact (h'c1.continuous_fderiv one_ne_zero).clm_apply continuous_const
+    have hcont_h'' : Continuous (iteratedDeriv 2 h) := continuous_iteratedDeriv_two hc2
     have h_int1 : ∫ t in θ..(θ + Real.pi), Real.sin (t - θ) * iteratedDeriv 2 h t =
         2 * h θ - ∫ t in θ..(θ + Real.pi), Real.sin (t - θ) * h t := by
       have hibp1 := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
@@ -571,18 +588,35 @@ theorem angular_representation_smooth
             ∫ θ in (0 : ℝ)..Real.pi, |⟪planarNormalVec θ, x⟫| * (h θ + iteratedDeriv 2 h θ) := by
           simp_rw [hinner_abs]
 
-/-- **General angular representation (`\label{lem:angular-homogeneous}`)**: every even, convex,
-positively homogeneous degree-`1` function `φ : ℝ² → ℝ` admits a finite nonnegative Borel measure
-`μ` on `[0, π)` (stored as a Borel measure on `ℝ` supported on `Ico 0 Real.pi`) representing
-`φ(x) = (1 / 2) ∫ θ in Ico 0 Real.pi, |⟪v_θ, x⟫| ∂μ` for all `x : ℝ²`. -/
+/-- **General angular representation (Lemma 2)**: every even,
+convex, positively homogeneous degree-`1` function `φ : ℝ² → ℝ` admits a finite nonnegative Borel
+measure `μ` on `[0, π)` (stored as a Borel measure on `ℝ` supported on `Ico 0 Real.pi`)
+representing `φ(x) = (1 / 2) ∫ θ in Ico 0 Real.pi, |⟪v_θ, x⟫| ∂μ` for all `x : ℝ²`. Moreover,
+setting `h(θ) = φ(u_θ)`, `h` is continuous and `π`-periodic with `φ(r • u_θ) = r * h(θ)` for
+`r ≥ 0`, and the `π`-periodic extension `μ_per = ∑_{k ∈ ℤ} μ(· - k π)` on `ℝ` is a locally
+finite `π`-periodic measure restricting to `μ` on `[0, π)` and equal to `h + h''` in the sense
+of Schwartz distributions (and on `π`-periodic `C²` test functions on `[0, π)`). -/
 theorem angular_representation_even_posHom
     {φ : EuclideanSpace ℝ (Fin 2) → ℝ}
     (hφ_even : ∀ x, φ (-x) = φ x)
     (hφ_conv : ConvexOn ℝ Set.univ φ)
     (hφ_hom : ∀ (r : ℝ) (x : EuclideanSpace ℝ (Fin 2)), 0 ≤ r → φ (r • x) = r * φ x) :
     ∃ μ : Measure ℝ, IsFiniteMeasure μ ∧ μ (Set.Ico 0 Real.pi)ᶜ = 0 ∧
-      ∀ x : EuclideanSpace ℝ (Fin 2),
-        φ x = (1 / 2 : ℝ) * ∫ θ, |⟪planarNormalVec θ, x⟫| ∂μ := by
+      (∀ x : EuclideanSpace ℝ (Fin 2),
+        φ x = (1 / 2 : ℝ) * ∫ θ, |⟪planarNormalVec θ, x⟫| ∂μ) ∧
+      (Continuous (fun θ ↦ φ (planarDirVec θ)) ∧
+        Function.Periodic (fun θ ↦ φ (planarDirVec θ)) Real.pi ∧
+        (∀ (r : ℝ) (θ : ℝ), 0 ≤ r → φ (r • planarDirVec θ) = r * φ (planarDirVec θ))) ∧
+      (let μ_per : Measure ℝ := Measure.sum fun k : ℤ ↦ μ.map (· + (k : ℝ) * Real.pi)
+      IsLocallyFiniteMeasure μ_per ∧
+      μ_per.map (· + Real.pi) = μ_per ∧
+      μ_per.restrict (Set.Ico 0 Real.pi) = μ ∧
+      (∀ ψ : ℝ → ℝ, ContDiff ℝ 2 ψ → HasCompactSupport ψ →
+        ∫ θ, ψ θ ∂μ_per =
+          ∫ θ, φ (planarDirVec θ) * (ψ θ + iteratedDeriv 2 ψ θ)) ∧
+      (∀ ψ : ℝ → ℝ, ContDiff ℝ 2 ψ → Function.Periodic ψ Real.pi →
+        ∫ θ, ψ θ ∂μ =
+          ∫ θ in (0 : ℝ)..Real.pi, φ (planarDirVec θ) * (ψ θ + iteratedDeriv 2 ψ θ))) := by
   have hφ_cont : Continuous φ := by
     rw [← continuousOn_univ]
     exact ConvexOn.continuousOn isOpen_univ hφ_conv
@@ -840,20 +874,8 @@ theorem angular_representation_even_posHom
   let K : Set ℝ := Set.Icc 0 Real.pi
   let w : ℕ → ℝ → ℝ := fun m θ ↦ hm m θ + iteratedDeriv 2 (hm m) θ
   have hw_nn (m : ℕ) (θ : ℝ) : 0 ≤ w m θ := (hm_repr m).2.2.1 θ
-  have hw_cont (m : ℕ) : Continuous (w m) := by
-    have hc2 := (hm_repr m).2.1
-    have hc_h'' : Continuous (iteratedDeriv 2 (hm m)) := by
-      have : iteratedDeriv 2 (hm m) = deriv (deriv (hm m)) := by
-        ext t; rw [iteratedDeriv_succ, iteratedDeriv_one]
-      rw [this, show deriv (hm m) = fun t ↦ fderiv ℝ (hm m) t 1 from
-        funext fun t ↦ by rw [fderiv_apply_one_eq_deriv]]
-      have h'c1 : ContDiff ℝ 1 (fun t ↦ fderiv ℝ (hm m) t 1) :=
-        (hc2.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
-      rw [show deriv (fun t ↦ fderiv ℝ (hm m) t 1) =
-          fun t ↦ fderiv ℝ (fun t ↦ fderiv ℝ (hm m) t 1) t 1 from
-        funext fun t ↦ by rw [fderiv_apply_one_eq_deriv]]
-      exact (h'c1.continuous_fderiv one_ne_zero).clm_apply continuous_const
-    exact hc2.continuous.add hc_h''
+  have hw_cont (m : ℕ) : Continuous (w m) :=
+    (hm_repr m).2.1.continuous.add (continuous_iteratedDeriv_two (hm_repr m).2.1)
   let σ : ℕ → Measure ℝ := fun m ↦
     (volume.restrict K).withDensity fun θ ↦ ENNReal.ofReal (w m θ)
   have hσ_compl (m : ℕ) : σ m Kᶜ = 0 := by
@@ -865,25 +887,16 @@ theorem angular_representation_even_posHom
     simp
   have hw_int_eq (m : ℕ) : ∫ θ in (0 : ℝ)..Real.pi, w m θ = ∫ θ in (0 : ℝ)..Real.pi, hm m θ := by
     have hc2 := (hm_repr m).2.1
-    have hh''_cont : Continuous (iteratedDeriv 2 (hm m)) := by
-      convert (hw_cont m).sub hc2.continuous using 1
-      ext θ
-      dsimp [w]
-      ring
+    have hh''_cont : Continuous (iteratedDeriv 2 (hm m)) := continuous_iteratedDeriv_two hc2
     have hh''_int : ∫ θ in (0 : ℝ)..Real.pi, iteratedDeriv 2 (hm m) θ = 0 := by
       have hderiv_per : Function.Periodic (deriv (hm m)) Real.pi := (hm_repr m).1.deriv
       have hftc : ∫ θ in (0 : ℝ)..Real.pi, iteratedDeriv 2 (hm m) θ =
-          deriv (hm m) Real.pi - deriv (hm m) 0 := by
-        refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := deriv (hm m))
-          (fun θ _ ↦ ?_) (hh''_cont.intervalIntegrable 0 Real.pi)
-        have h'c1 : ContDiff ℝ 1 (deriv (hm m)) := by
-          rw [show deriv (hm m) = fun t ↦ fderiv ℝ (hm m) t 1 from
-            funext fun t ↦ by rw [fderiv_apply_one_eq_deriv]]
-          exact (hc2.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
-        have hd := (h'c1.differentiable one_ne_zero θ).hasDerivAt
-        rwa [← iteratedDeriv_one (f := deriv (hm m)), ← iteratedDeriv_succ' (n := 1)] at hd
-      rw [hftc, show deriv (hm m) Real.pi = deriv (hm m) (0 + Real.pi) by ring, hderiv_per 0,
-        sub_self]
+          deriv (hm m) Real.pi - deriv (hm m) 0 :=
+        intervalIntegral.integral_eq_sub_of_hasDerivAt (f := deriv (hm m))
+          (fun θ _ ↦ hasDerivAt_deriv_of_contDiff2 hc2 θ)
+          (hh''_cont.intervalIntegrable 0 Real.pi)
+      rw [hftc, show deriv (hm m) Real.pi = deriv (hm m) (0 + Real.pi) by rw [zero_add],
+        hderiv_per 0, sub_self]
     have hsplit : (fun θ ↦ w m θ) = fun θ ↦ hm m θ + iteratedDeriv 2 (hm m) θ := rfl
     rw [hsplit, intervalIntegral.integral_add (hc2.continuous.intervalIntegrable 0 Real.pi)
       (hh''_cont.intervalIntegrable 0 Real.pi), hh''_int, add_zero]
@@ -1022,84 +1035,105 @@ theorem angular_representation_even_posHom
       rw [Measure.dirac_apply' _ measurableSet_Ico.compl,
         Set.indicator_of_notMem (Set.notMem_compl_iff.mpr h0)]
     simp [μ, ha, hb]
-  refine ⟨μ, hμ_fin, hμ_supp, fun x ↦ ?_⟩
-  let gx : BoundedContinuousFunction ℝ ℝ :=
-    { toFun := fun θ ↦ |⟪planarNormalVec θ, x⟫|
-      continuous_toFun := continuous_abs.comp ((Continuous.inner
-        (by
-          let L : (Fin 2 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
-            (WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)).symm.toContinuousLinearMap
-          change Continuous fun θ ↦ L ![-Real.sin θ, Real.cos θ]
-          refine L.continuous.comp (continuous_pi_iff.mpr fun i ↦ ?_)
-          fin_cases i
-          · exact Real.continuous_sin.neg
-          · exact Real.continuous_cos)
-        continuous_const))
-      map_bounded' := ⟨2 * ‖x‖, fun θ₁ θ₂ ↦ by
-        rw [Real.dist_eq]
-        have hb (θ : ℝ) : |⟪planarNormalVec θ, x⟫| ≤ ‖x‖ := by
-          calc |⟪planarNormalVec θ, x⟫| ≤ ‖planarNormalVec θ‖ * ‖x‖ := abs_real_inner_le_norm _ _
-            _ = 1 * ‖x‖ := by rw [norm_planarNormalVec]
-            _ = ‖x‖ := one_mul _
-        have h1 := hb θ₁
-        have h2 := hb θ₂
-        have h1' : 0 ≤ |⟪planarNormalVec θ₁, x⟫| := abs_nonneg _
-        have h2' : 0 ≤ |⟪planarNormalVec θ₂, x⟫| := abs_nonneg _
-        rw [abs_le]; constructor <;> linarith⟩ }
-  have hgx_per : gx Real.pi = gx 0 := by
-    dsimp [gx]
-    rw [show Real.pi = 0 + Real.pi by ring, planarNormalVec_add_pi, inner_neg_left, abs_neg]
-  have hσ_gx (m : ℕ) : ∫ θ, gx θ ∂(σ m) = 2 * φm m x := by
-    rw [hσ_integral m gx gx.continuous]
-    have hsm := (hm_repr m).2.2.2.2 x
-    dsimp [gx, w]
-    linarith [hsm]
-  have hν₀_gx : ∫ θ, gx θ ∂ν₀ = 2 * φ x := by
-    have ht1 : Tendsto (fun k ↦ ∫ θ, gx θ ∂(σ (φs k))) atTop (𝓝 (∫ θ, gx θ ∂ν₀)) := hweak gx
-    have ht2 : Tendsto (fun k ↦ ∫ θ, gx θ ∂(σ (φs k))) atTop (𝓝 (2 * φ x)) := by
-      simp_rw [hσ_gx]
-      exact tendsto_const_nhds.mul ((hφm_tendsto x).comp hφs_mono.tendsto_atTop)
-    exact tendsto_nhds_unique ht1 ht2
-  have hμ_gx : ∫ θ, gx θ ∂μ = ∫ θ, gx θ ∂ν₀ := by
-    have hint_res : Integrable gx (ν₀.restrict (Set.Ico 0 Real.pi)) := gx.integrable _
-    have hint_dir : Integrable gx ((ν₀ {Real.pi}) • Measure.dirac (0 : ℝ)) :=
-      (gx.integrable _).smul_measure (measure_ne_top _ _)
+  have hμ_eq_ν₀ (g : BoundedContinuousFunction ℝ ℝ) (hg_per : g Real.pi = g 0) :
+      ∫ θ, g θ ∂μ = ∫ θ, g θ ∂ν₀ := by
+    have hint_res : Integrable g (ν₀.restrict (Set.Ico 0 Real.pi)) := g.integrable _
+    have hint_dir : Integrable g ((ν₀ {Real.pi}) • Measure.dirac (0 : ℝ)) :=
+      (g.integrable _).smul_measure (measure_ne_top _ _)
     rw [show μ = ν₀.restrict (Set.Ico 0 Real.pi) + (ν₀ {Real.pi}) • Measure.dirac 0 from rfl]
     rw [integral_add_measure hint_res hint_dir, integral_smul_measure, integral_dirac, smul_eq_mul]
     have hK_split : K = Set.Ico 0 Real.pi ∪ {Real.pi} := by
       ext θ
       simp only [K, Set.mem_Icc, Set.mem_Ico, Set.mem_union, Set.mem_singleton_iff]
-      constructor
-      · rintro ⟨h0, hpi⟩
-        rcases lt_or_eq_of_le hpi with hlt | rfl
-        · exact Or.inl ⟨h0, hlt⟩
-        · exact Or.inr rfl
-      · rintro (⟨h0, hlt⟩ | rfl)
-        · exact ⟨h0, hlt.le⟩
-        · exact ⟨Real.pi_pos.le, le_rfl⟩
+      exact ⟨fun ⟨h0, hpi⟩ ↦ hpi.lt_or_eq.elim (fun hlt ↦ Or.inl ⟨h0, hlt⟩) (fun h ↦ Or.inr h),
+        fun h ↦ h.elim (fun ⟨h0, hlt⟩ ↦ ⟨h0, hlt.le⟩)
+          (fun h ↦ by rw [h]; exact ⟨Real.pi_pos.le, le_rfl⟩)⟩
     have hdisj : Disjoint (Set.Ico 0 Real.pi) {Real.pi} :=
       Set.disjoint_singleton_right.mpr (fun h ↦ lt_irrefl _ h.2)
-    have hν₀_K : ∫ θ, gx θ ∂ν₀ = ∫ θ in K, gx θ ∂ν₀ := by
+    have hν₀_K : ∫ θ, g θ ∂ν₀ = ∫ θ in K, g θ ∂ν₀ := by
       have hres_eq : ν₀.restrict K = ν₀ := Measure.restrict_eq_self_of_ae_mem (ae_iff.mpr hν₀_compl)
-      calc ∫ θ, gx θ ∂ν₀ = ∫ θ, gx θ ∂(ν₀.restrict K) := by rw [hres_eq]
-        _ = ∫ θ in Set.univ, gx θ ∂(ν₀.restrict K) := setIntegral_univ.symm
-        _ = ∫ θ in K, gx θ ∂ν₀ := by
+      calc ∫ θ, g θ ∂ν₀ = ∫ θ, g θ ∂(ν₀.restrict K) := by rw [hres_eq]
+        _ = ∫ θ in Set.univ, g θ ∂(ν₀.restrict K) := setIntegral_univ.symm
+        _ = ∫ θ in K, g θ ∂ν₀ := by
               rw [Measure.restrict_restrict MeasurableSet.univ, Set.univ_inter]
     rw [hν₀_K, hK_split, setIntegral_union hdisj (measurableSet_singleton Real.pi)
-      (gx.integrable _).integrableOn (gx.integrable _).integrableOn,
-      integral_singleton, smul_eq_mul, hgx_per, Measure.real]
-  dsimp [gx] at hμ_gx hν₀_gx
-  linarith
+      (g.integrable _).integrableOn (g.integrable _).integrableOn,
+      integral_singleton, smul_eq_mul, hg_per, Measure.real]
+  refine ⟨μ, hμ_fin, hμ_supp, fun x ↦ ?_, ⟨hh_cont, hh_per, fun r θ hr ↦ hφ_hom r _ hr⟩, ?_⟩
+  · let gx : BoundedContinuousFunction ℝ ℝ :=
+      { toFun := fun θ ↦ |⟪planarNormalVec θ, x⟫|
+        continuous_toFun := continuous_abs.comp (continuous_planarNormalVec.inner continuous_const)
+        map_bounded' := ⟨2 * ‖x‖, fun θ₁ θ₂ ↦ by
+          rw [Real.dist_eq]
+          have hb (θ : ℝ) : |⟪planarNormalVec θ, x⟫| ≤ ‖x‖ := by
+            calc |⟪planarNormalVec θ, x⟫| ≤ ‖planarNormalVec θ‖ * ‖x‖ := abs_real_inner_le_norm _ _
+              _ = 1 * ‖x‖ := by rw [norm_planarNormalVec]
+              _ = ‖x‖ := one_mul _
+          rw [abs_le]
+          constructor <;> linarith [hb θ₁, hb θ₂, abs_nonneg ⟪planarNormalVec θ₁, x⟫,
+            abs_nonneg ⟪planarNormalVec θ₂, x⟫]⟩ }
+    have hgx_per : gx Real.pi = gx 0 := by
+      dsimp [gx]
+      rw [show Real.pi = 0 + Real.pi by ring, planarNormalVec_add_pi, inner_neg_left, abs_neg]
+    have hσ_gx (m : ℕ) : ∫ θ, gx θ ∂(σ m) = 2 * φm m x := by
+      rw [hσ_integral m gx gx.continuous]
+      have hsm := (hm_repr m).2.2.2.2 x
+      dsimp [gx, w]
+      linarith [hsm]
+    have hν₀_gx : ∫ θ, gx θ ∂ν₀ = 2 * φ x := by
+      have ht1 : Tendsto (fun k ↦ ∫ θ, gx θ ∂(σ (φs k))) atTop (𝓝 (∫ θ, gx θ ∂ν₀)) := hweak gx
+      have ht2 : Tendsto (fun k ↦ ∫ θ, gx θ ∂(σ (φs k))) atTop (𝓝 (2 * φ x)) := by
+        simp_rw [hσ_gx]
+        exact tendsto_const_nhds.mul ((hφm_tendsto x).comp hφs_mono.tendsto_atTop)
+      exact tendsto_nhds_unique ht1 ht2
+    have hμ_gx := hμ_eq_ν₀ gx hgx_per
+    dsimp [gx] at hμ_gx hν₀_gx
+    linarith
+  · exact periodic_sum_ibp_eq_of_weak_limit hh_cont hh_per (fun m ↦ (hm_repr m).1)
+      (fun m ↦ (hm_repr m).2.1) hhm_tendsto hσ_integral hμ_supp hμ_eq_ν₀ hφs_mono hweak
 
 end AngularRepresentation
 
 /-! ### 2. Homogeneous and translated homogeneous tests in the plane
-(`\label{prop:homogeneous-planar}`, `\label{prop:translated-homogeneous}`) -/
+(Propositions 1 and 2) -/
 
 section PlanarTests
 
-/-- **Homogeneous test functions for symmetric planar distributions
-(`\label{prop:homogeneous-planar}`)**: let `X` and `Y` be `ℝ²`-valued `L¹` random vectors with
+private lemma integrable_prod_abs_inner_sub {Ω : Type*} [MeasurableSpace Ω]
+    {ℙ : Measure Ω} [IsFiniteMeasure ℙ] {Z : Ω → EuclideanSpace ℝ (Fin 2)} (hZ : Integrable Z ℙ)
+    (μ : Measure ℝ) [IsFiniteMeasure μ] (z : EuclideanSpace ℝ (Fin 2)) :
+    Integrable (fun p : Ω × ℝ ↦ |⟪planarNormalVec p.2, Z p.1⟫ - ⟪planarNormalVec p.2, z⟫|)
+      (ℙ.prod μ) := by
+  have hZ_sub : Integrable (fun ω ↦ Z ω - z) ℙ := hZ.sub (integrable_const z)
+  have hm : AEStronglyMeasurable
+      (fun p : Ω × ℝ ↦ |⟪planarNormalVec p.2, Z p.1⟫ - ⟪planarNormalVec p.2, z⟫|) (ℙ.prod μ) := by
+    have h1 : AEStronglyMeasurable (fun p : Ω × ℝ ↦ Z p.1 - z) (ℙ.prod μ) :=
+      hZ_sub.aestronglyMeasurable.comp_fst
+    have h2 : AEStronglyMeasurable (fun p : Ω × ℝ ↦ planarNormalVec p.2) (ℙ.prod μ) :=
+      (continuous_planarNormalVec.measurable.comp measurable_snd).aestronglyMeasurable
+    simpa only [inner_sub_right] using continuous_abs.comp_aestronglyMeasurable (h2.inner h1)
+  refine (hZ_sub.norm.comp_fst μ).mono' hm (ae_of_all _ fun ⟨ω, θ⟩ ↦ ?_)
+  rw [Real.norm_eq_abs, abs_abs, ← inner_sub_right]
+  calc |⟪planarNormalVec θ, Z ω - z⟫| ≤ ‖planarNormalVec θ‖ * ‖Z ω - z‖ :=
+        abs_real_inner_le_norm _ _
+    _ = ‖Z ω - z‖ := by rw [norm_planarNormalVec, one_mul]
+
+private lemma integrable_comp_lipschitz_eucl {Ω : Type*} [MeasurableSpace Ω]
+    {ℙ : Measure Ω} [IsProbabilityMeasure ℙ] {Z : Ω → EuclideanSpace ℝ (Fin 2)}
+    (hZ : Integrable Z ℙ) {K : ℝ≥0} {g : EuclideanSpace ℝ (Fin 2) → ℝ}
+    (hg : LipschitzWith K g) :
+    Integrable (fun ω ↦ g (Z ω)) ℙ := by
+  refine ((integrable_const ‖g 0‖).add (hZ.norm.const_mul (K : ℝ))).mono'
+    (hg.continuous.measurable.comp_aemeasurable hZ.aemeasurable).aestronglyMeasurable
+    (ae_of_all _ fun ω ↦ ?_)
+  have hd := hg.dist_le_mul (Z ω) 0
+  rw [dist_eq_norm, dist_eq_norm, sub_zero] at hd
+  calc ‖g (Z ω)‖ = ‖g 0 + (g (Z ω) - g 0)‖ := by rw [add_sub_cancel]
+    _ ≤ ‖g 0‖ + ‖g (Z ω) - g 0‖ := norm_add_le _ _
+    _ ≤ ‖g 0‖ + (K : ℝ) * ‖Z ω‖ := add_le_add_right hd _
+
+/-- **Homogeneous test functions for symmetric planar distributions (Proposition 1)**:
+let `X` and `Y` be `ℝ²`-valued `L¹` random vectors with
 symmetric distributions. If `X ≲_{proj-cx} Y`, then `𝔼[φ(X)] ≤ 𝔼[φ(Y)]` for every even convex
 positively homogeneous degree-`1` function `φ : ℝ² → ℝ`. -/
 theorem IsSymmetricRV.integral_even_posHom_le_of_projectedConvexOrderRV {Ω₁ Ω₂ : Type*}
@@ -1115,64 +1149,22 @@ theorem IsSymmetricRV.integral_even_posHom_le_of_projectedConvexOrderRV {Ω₁ �
     ∫ ω, φ (X ω) ∂ℙ₁ ≤ ∫ ω, φ (Y ω) ∂ℙ₂ := by
   have _ := hX_sym
   have _ := hY_sym
-  obtain ⟨μ, hμ_fin, _, hμ_repr⟩ := angular_representation_even_posHom hφ_even hφ_conv hφ_hom
-  have hX_int : Integrable X ℙ₁ := hproj.integrable_left
-  have hY_int : Integrable Y ℙ₂ := hproj.integrable_right
-  have hcont_v : Continuous planarNormalVec := by
-    let L : (Fin 2 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
-      (WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)).symm.toContinuousLinearMap
-    change Continuous fun θ ↦ L ![-Real.sin θ, Real.cos θ]
-    refine L.continuous.comp (continuous_pi_iff.mpr fun i ↦ ?_)
-    fin_cases i
-    · exact Real.continuous_sin.neg
-    · exact Real.continuous_cos
+  obtain ⟨μ, hμ_fin, _, hμ_repr, _⟩ := angular_representation_even_posHom hφ_even hφ_conv hφ_hom
   have hprodX : Integrable (fun p : Ω₁ × ℝ ↦ |⟪planarNormalVec p.2, X p.1⟫|) (ℙ₁.prod μ) := by
-    have hm : AEStronglyMeasurable (fun p : Ω₁ × ℝ ↦ |⟪planarNormalVec p.2, X p.1⟫|)
-        (ℙ₁.prod μ) := by
-      have h1 : AEStronglyMeasurable (fun p : Ω₁ × ℝ ↦ X p.1) (ℙ₁.prod μ) :=
-        hX_int.aestronglyMeasurable.comp_fst
-      have h2 : AEStronglyMeasurable (fun p : Ω₁ × ℝ ↦ planarNormalVec p.2) (ℙ₁.prod μ) :=
-        (hcont_v.measurable.comp measurable_snd).aestronglyMeasurable
-      exact continuous_abs.comp_aestronglyMeasurable (h2.inner h1)
-    have hdom : Integrable (fun p : Ω₁ × ℝ ↦ ‖X p.1‖) (ℙ₁.prod μ) :=
-      hX_int.norm.comp_fst μ
-    refine hdom.mono' hm (ae_of_all _ fun ⟨ω, θ⟩ ↦ ?_)
-    rw [Real.norm_eq_abs, abs_abs]
-    calc |⟪planarNormalVec θ, X ω⟫| ≤ ‖planarNormalVec θ‖ * ‖X ω‖ := abs_real_inner_le_norm _ _
-      _ = 1 * ‖X ω‖ := by rw [norm_planarNormalVec]
-      _ = ‖X ω‖ := one_mul _
+    simpa [inner_zero_right, sub_zero] using
+      integrable_prod_abs_inner_sub hproj.integrable_left μ 0
   have hprodY : Integrable (fun p : Ω₂ × ℝ ↦ |⟪planarNormalVec p.2, Y p.1⟫|) (ℙ₂.prod μ) := by
-    have hm : AEStronglyMeasurable (fun p : Ω₂ × ℝ ↦ |⟪planarNormalVec p.2, Y p.1⟫|)
-        (ℙ₂.prod μ) := by
-      have h1 : AEStronglyMeasurable (fun p : Ω₂ × ℝ ↦ Y p.1) (ℙ₂.prod μ) :=
-        hY_int.aestronglyMeasurable.comp_fst
-      have h2 : AEStronglyMeasurable (fun p : Ω₂ × ℝ ↦ planarNormalVec p.2) (ℙ₂.prod μ) :=
-        (hcont_v.measurable.comp measurable_snd).aestronglyMeasurable
-      exact continuous_abs.comp_aestronglyMeasurable (h2.inner h1)
-    have hdom : Integrable (fun p : Ω₂ × ℝ ↦ ‖Y p.1‖) (ℙ₂.prod μ) :=
-      hY_int.norm.comp_fst μ
-    refine hdom.mono' hm (ae_of_all _ fun ⟨ω, θ⟩ ↦ ?_)
-    rw [Real.norm_eq_abs, abs_abs]
-    calc |⟪planarNormalVec θ, Y ω⟫| ≤ ‖planarNormalVec θ‖ * ‖Y ω‖ := abs_real_inner_le_norm _ _
-      _ = 1 * ‖Y ω‖ := by rw [norm_planarNormalVec]
-      _ = ‖Y ω‖ := one_mul _
+    simpa [inner_zero_right, sub_zero] using
+      integrable_prod_abs_inner_sub hproj.integrable_right μ 0
   have hX_fub : ∫ ω, φ (X ω) ∂ℙ₁ =
       (1 / 2 : ℝ) * ∫ θ, (∫ ω, |⟪planarNormalVec θ, X ω⟫| ∂ℙ₁) ∂μ := by
-    simp_rw [hμ_repr, integral_const_mul]
-    congr 1
-    exact integral_integral_swap hprodX
+    simp_rw [hμ_repr, integral_const_mul]; congr 1; exact integral_integral_swap hprodX
   have hY_fub : ∫ ω, φ (Y ω) ∂ℙ₂ =
       (1 / 2 : ℝ) * ∫ θ, (∫ ω, |⟪planarNormalVec θ, Y ω⟫| ∂ℙ₂) ∂μ := by
-    simp_rw [hμ_repr, integral_const_mul]
-    congr 1
-    exact integral_integral_swap hprodY
+    simp_rw [hμ_repr, integral_const_mul]; congr 1; exact integral_integral_swap hprodY
   rw [hX_fub, hY_fub]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  have hint_X_outer : Integrable (fun θ ↦ ∫ ω, |⟪planarNormalVec θ, X ω⟫| ∂ℙ₁) μ :=
-    hprodX.integral_prod_right
-  have hint_Y_outer : Integrable (fun θ ↦ ∫ ω, |⟪planarNormalVec θ, Y ω⟫| ∂ℙ₂) μ :=
-    hprodY.integral_prod_right
-  refine integral_mono hint_X_outer hint_Y_outer fun θ ↦ ?_
+  refine integral_mono hprodX.integral_prod_right hprodY.integral_prod_right fun θ ↦ ?_
   have hξ_cx := hproj.convexOrderRV_inner (planarNormalVec θ)
   have h14 := (tfae_convexOrderRV_real hξ_cx.integrable_left hξ_cx.integrable_right).out 1 4
   simpa [sub_zero] using h14.mp hξ_cx 0
@@ -1198,61 +1190,19 @@ theorem IsSymmetricRV.integral_posHom_le_of_projectedConvexOrderRV {Ω₁ Ω₂ 
     have h1 := hφ_conv.2 (mem_univ x) (mem_univ y) ha hb hab
     have h2 := hφ_conv.2 (mem_univ (-x)) (mem_univ (-y)) ha hb hab
     have hneg : -(a • x + b • y) = a • (-x) + b • (-y) := by module
-    dsimp [ψ]
-    rw [hneg]
-    simp only [smul_eq_mul] at h1 h2 ⊢
-    linarith
+    dsimp [ψ]; rw [hneg]; simp only [smul_eq_mul] at h1 h2 ⊢; linarith
   have hψ_hom : ∀ (r : ℝ) (x : EuclideanSpace ℝ (Fin 2)), 0 ≤ r → ψ (r • x) = r * ψ x := by
-    intro r x hr
-    dsimp [ψ]
-    rw [← smul_neg, hφ_hom r x hr, hφ_hom r (-x) hr]
-    ring
+    intro r x hr; dsimp [ψ]; rw [← smul_neg, hφ_hom r x hr, hφ_hom r (-x) hr]; ring
   have hψ_le := hX_sym.integral_even_posHom_le_of_projectedConvexOrderRV hY_sym hproj
     hψ_even hψ_conv hψ_hom
   obtain ⟨K, hφ_lip⟩ := lipschitzWith_of_convex_posHom hφ_conv hφ_hom
   have hφ_lip_neg : LipschitzWith K (fun x ↦ φ (-x)) :=
     LipschitzWith.of_dist_le_mul fun x y ↦ by
       simpa [dist_neg_neg] using hφ_lip.dist_le_mul (-x) (-y)
-  have hX_int : Integrable (fun ω ↦ φ (X ω)) ℙ₁ := by
-    refine ((integrable_const ‖φ 0‖).add (hproj.integrable_left.norm.const_mul (K : ℝ))).mono'
-      (hφ_lip.continuous.measurable.comp_aemeasurable
-        hproj.integrable_left.aemeasurable).aestronglyMeasurable
-      (ae_of_all _ fun ω ↦ ?_)
-    have hd := hφ_lip.dist_le_mul (X ω) 0
-    rw [dist_eq_norm, dist_eq_norm, sub_zero] at hd
-    calc ‖φ (X ω)‖ = ‖φ 0 + (φ (X ω) - φ 0)‖ := by rw [add_sub_cancel]
-      _ ≤ ‖φ 0‖ + ‖φ (X ω) - φ 0‖ := norm_add_le _ _
-      _ ≤ ‖φ 0‖ + (K : ℝ) * ‖X ω‖ := add_le_add_right hd _
-  have hX_int_neg : Integrable (fun ω ↦ φ (-X ω)) ℙ₁ := by
-    refine ((integrable_const ‖φ 0‖).add (hproj.integrable_left.norm.const_mul (K : ℝ))).mono'
-      (hφ_lip_neg.continuous.measurable.comp_aemeasurable
-        hproj.integrable_left.aemeasurable).aestronglyMeasurable
-      (ae_of_all _ fun ω ↦ ?_)
-    have hd := hφ_lip_neg.dist_le_mul (X ω) 0
-    rw [dist_eq_norm, dist_eq_norm, neg_zero, sub_zero] at hd
-    calc ‖φ (-X ω)‖ = ‖φ 0 + (φ (-X ω) - φ 0)‖ := by rw [add_sub_cancel]
-      _ ≤ ‖φ 0‖ + ‖φ (-X ω) - φ 0‖ := norm_add_le _ _
-      _ ≤ ‖φ 0‖ + (K : ℝ) * ‖X ω‖ := add_le_add_right hd _
-  have hY_int : Integrable (fun ω ↦ φ (Y ω)) ℙ₂ := by
-    refine ((integrable_const ‖φ 0‖).add (hproj.integrable_right.norm.const_mul (K : ℝ))).mono'
-      (hφ_lip.continuous.measurable.comp_aemeasurable
-        hproj.integrable_right.aemeasurable).aestronglyMeasurable
-      (ae_of_all _ fun ω ↦ ?_)
-    have hd := hφ_lip.dist_le_mul (Y ω) 0
-    rw [dist_eq_norm, dist_eq_norm, sub_zero] at hd
-    calc ‖φ (Y ω)‖ = ‖φ 0 + (φ (Y ω) - φ 0)‖ := by rw [add_sub_cancel]
-      _ ≤ ‖φ 0‖ + ‖φ (Y ω) - φ 0‖ := norm_add_le _ _
-      _ ≤ ‖φ 0‖ + (K : ℝ) * ‖Y ω‖ := add_le_add_right hd _
-  have hY_int_neg : Integrable (fun ω ↦ φ (-Y ω)) ℙ₂ := by
-    refine ((integrable_const ‖φ 0‖).add (hproj.integrable_right.norm.const_mul (K : ℝ))).mono'
-      (hφ_lip_neg.continuous.measurable.comp_aemeasurable
-        hproj.integrable_right.aemeasurable).aestronglyMeasurable
-      (ae_of_all _ fun ω ↦ ?_)
-    have hd := hφ_lip_neg.dist_le_mul (Y ω) 0
-    rw [dist_eq_norm, dist_eq_norm, neg_zero, sub_zero] at hd
-    calc ‖φ (-Y ω)‖ = ‖φ 0 + (φ (-Y ω) - φ 0)‖ := by rw [add_sub_cancel]
-      _ ≤ ‖φ 0‖ + ‖φ (-Y ω) - φ 0‖ := norm_add_le _ _
-      _ ≤ ‖φ 0‖ + (K : ℝ) * ‖Y ω‖ := add_le_add_right hd _
+  have hX_int := integrable_comp_lipschitz_eucl hproj.integrable_left hφ_lip
+  have hX_int_neg := integrable_comp_lipschitz_eucl hproj.integrable_left hφ_lip_neg
+  have hY_int := integrable_comp_lipschitz_eucl hproj.integrable_right hφ_lip
+  have hY_int_neg := integrable_comp_lipschitz_eucl hproj.integrable_right hφ_lip_neg
   have heqX : ∫ ω, ψ (X ω) ∂ℙ₁ = ∫ ω, φ (X ω) ∂ℙ₁ := by
     simp only [ψ, div_eq_mul_inv]
     rw [integral_mul_const, integral_add hX_int hX_int_neg,
@@ -1286,7 +1236,7 @@ theorem IsSymmetricRV.integral_gauge_le_of_projectedConvexOrderRV {Ω₁ Ω₂ :
       gauge C (r • x) = r * gauge C x := fun r x hr ↦ gauge_smul_of_nonneg hr x
   exact hX_sym.integral_posHom_le_of_projectedConvexOrderRV hY_sym hproj hconv hhom
 
-/-- **Translated homogeneous test functions (`\label{prop:translated-homogeneous}`)**:
+/-- **Translated homogeneous test functions (Proposition 2)**:
 for general `L¹` random vectors `X` and `Y` in `ℝ²`, `X ≲_{proj-cx} Y` holds if and only if
 `𝔼[φ(X - z)] ≤ 𝔼[φ(Y - z)]` for every `z : ℝ²` and every even convex positively homogeneous
 degree-`1` function `φ : ℝ² → ℝ`. -/
@@ -1302,49 +1252,9 @@ theorem projectedConvexOrderRV_iff_forall_translate_even_posHom {Ω₁ Ω₂ : T
         (∀ (r : ℝ) (x : EuclideanSpace ℝ (Fin 2)), 0 ≤ r → φ (r • x) = r * φ x) →
         ∫ ω, φ (X ω - z) ∂ℙ₁ ≤ ∫ ω, φ (Y ω - z) ∂ℙ₂ := by
   refine ⟨fun hproj z φ hφ_even hφ_conv hφ_hom ↦ ?_, fun htest ↦ ?_⟩
-  · obtain ⟨μ, hμ_fin, _, hμ_repr⟩ := angular_representation_even_posHom hφ_even hφ_conv hφ_hom
-    have hcont_v : Continuous planarNormalVec := by
-      let L : (Fin 2 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
-        (WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)).symm.toContinuousLinearMap
-      change Continuous fun θ ↦ L ![-Real.sin θ, Real.cos θ]
-      refine L.continuous.comp (continuous_pi_iff.mpr fun i ↦ ?_)
-      fin_cases i
-      · exact Real.continuous_sin.neg
-      · exact Real.continuous_cos
-    have hX_sub : Integrable (fun ω ↦ X ω - z) ℙ₁ := hX.sub (integrable_const z)
-    have hY_sub : Integrable (fun ω ↦ Y ω - z) ℙ₂ := hY.sub (integrable_const z)
-    have hprodX : Integrable
-        (fun p : Ω₁ × ℝ ↦ |⟪planarNormalVec p.2, X p.1⟫ - ⟪planarNormalVec p.2, z⟫|)
-        (ℙ₁.prod μ) := by
-      have hm : AEStronglyMeasurable
-          (fun p : Ω₁ × ℝ ↦ |⟪planarNormalVec p.2, X p.1⟫ - ⟪planarNormalVec p.2, z⟫|)
-          (ℙ₁.prod μ) := by
-        have h1 : AEStronglyMeasurable (fun p : Ω₁ × ℝ ↦ X p.1 - z) (ℙ₁.prod μ) :=
-          hX_sub.aestronglyMeasurable.comp_fst
-        have h2 : AEStronglyMeasurable (fun p : Ω₁ × ℝ ↦ planarNormalVec p.2) (ℙ₁.prod μ) :=
-          (hcont_v.measurable.comp measurable_snd).aestronglyMeasurable
-        simpa only [inner_sub_right] using continuous_abs.comp_aestronglyMeasurable (h2.inner h1)
-      refine (hX_sub.norm.comp_fst μ).mono' hm (ae_of_all _ fun ⟨ω, θ⟩ ↦ ?_)
-      rw [Real.norm_eq_abs, abs_abs, ← inner_sub_right]
-      calc |⟪planarNormalVec θ, X ω - z⟫| ≤ ‖planarNormalVec θ‖ * ‖X ω - z‖ :=
-            abs_real_inner_le_norm _ _
-        _ = ‖X ω - z‖ := by rw [norm_planarNormalVec, one_mul]
-    have hprodY : Integrable
-        (fun p : Ω₂ × ℝ ↦ |⟪planarNormalVec p.2, Y p.1⟫ - ⟪planarNormalVec p.2, z⟫|)
-        (ℙ₂.prod μ) := by
-      have hm : AEStronglyMeasurable
-          (fun p : Ω₂ × ℝ ↦ |⟪planarNormalVec p.2, Y p.1⟫ - ⟪planarNormalVec p.2, z⟫|)
-          (ℙ₂.prod μ) := by
-        have h1 : AEStronglyMeasurable (fun p : Ω₂ × ℝ ↦ Y p.1 - z) (ℙ₂.prod μ) :=
-          hY_sub.aestronglyMeasurable.comp_fst
-        have h2 : AEStronglyMeasurable (fun p : Ω₂ × ℝ ↦ planarNormalVec p.2) (ℙ₂.prod μ) :=
-          (hcont_v.measurable.comp measurable_snd).aestronglyMeasurable
-        simpa only [inner_sub_right] using continuous_abs.comp_aestronglyMeasurable (h2.inner h1)
-      refine (hY_sub.norm.comp_fst μ).mono' hm (ae_of_all _ fun ⟨ω, θ⟩ ↦ ?_)
-      rw [Real.norm_eq_abs, abs_abs, ← inner_sub_right]
-      calc |⟪planarNormalVec θ, Y ω - z⟫| ≤ ‖planarNormalVec θ‖ * ‖Y ω - z‖ :=
-            abs_real_inner_le_norm _ _
-        _ = ‖Y ω - z‖ := by rw [norm_planarNormalVec, one_mul]
+  · obtain ⟨μ, hμ_fin, _, hμ_repr, _⟩ := angular_representation_even_posHom hφ_even hφ_conv hφ_hom
+    have hprodX := integrable_prod_abs_inner_sub hX μ z
+    have hprodY := integrable_prod_abs_inner_sub hY μ z
     have hX_fub : ∫ ω, φ (X ω - z) ∂ℙ₁ =
         (1 / 2 : ℝ) * ∫ θ, (∫ ω, |⟪planarNormalVec θ, X ω⟫ - ⟪planarNormalVec θ, z⟫| ∂ℙ₁) ∂μ := by
       simp_rw [hμ_repr, integral_const_mul, inner_sub_right]
@@ -1357,13 +1267,7 @@ theorem projectedConvexOrderRV_iff_forall_translate_even_posHom {Ω₁ Ω₂ : T
       exact integral_integral_swap hprodY
     rw [hX_fub, hY_fub]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    have hint_X_outer : Integrable
-        (fun θ ↦ ∫ ω, |⟪planarNormalVec θ, X ω⟫ - ⟪planarNormalVec θ, z⟫| ∂ℙ₁) μ :=
-      hprodX.integral_prod_right
-    have hint_Y_outer : Integrable
-        (fun θ ↦ ∫ ω, |⟪planarNormalVec θ, Y ω⟫ - ⟪planarNormalVec θ, z⟫| ∂ℙ₂) μ :=
-      hprodY.integral_prod_right
-    refine integral_mono hint_X_outer hint_Y_outer fun θ ↦ ?_
+    refine integral_mono hprodX.integral_prod_right hprodY.integral_prod_right fun θ ↦ ?_
     have hξ_cx := hproj.convexOrderRV_inner (planarNormalVec θ)
     have h14 := (tfae_convexOrderRV_real hξ_cx.integrable_left hξ_cx.integrable_right).out 1 4
     exact h14.mp hξ_cx ⟪planarNormalVec θ, z⟫

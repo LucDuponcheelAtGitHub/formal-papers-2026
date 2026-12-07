@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Origin Nondegeneracy and Erratum 1 Counterexample for the $2j-k$ RHP
 
-Explicit counterexample to the unguarded converse Theorem `\ref{thm:Y converse P entries}`
+Explicit counterexample to the unguarded converse Theorem 4
 (`thmYConverse_counterexample`) and forward verification of the origin nondegeneracy conditions for
 `matrixY w r m` (`matrixY_origin_nondegeneracy`), following Gharakhloo and Witte
 (`arXiv:2607.00231v1`). All results are proved under standard Lean axioms.
@@ -38,11 +38,11 @@ Explicit counterexample to the unguarded converse Theorem `\ref{thm:Y converse P
 
 ## Source correspondence
 
-* Section 1 `\ref{thm:Y converse P entries}`, Section 6.2 lines 2700--3056.
+* Section 1 Theorem 4, Section 6.2 lines 2700--3056.
 
 ## Formalization notes
 
-* Section 1 `\ref{thm:Y converse P entries}` and Section 6.2: the source claim omits the origin
+* Section 1 Theorem 4 and Section 6.2: the source claim omits the origin
   nondegeneracy hypotheses $Y_{33}(0) \neq 0$ and $Y_{23}(0) (Y_{33}''(0)/2) -
   (Y_{23}''(0)/2) Y_{33}(0) \neq 0$; `thmYConverse_counterexample` refutes the unguarded claim,
   while `matrixY_origin_nondegeneracy` verifies these conditions on the forward solution.
@@ -119,7 +119,7 @@ end Helpers
 section Erratum1Counterexample
 
 /-- Explicit smooth nonvanishing unit-circle weight $w(\zeta) = 2 + \zeta^{-2}$ for the
-$m = 1$, $r = 0$ counterexample to the unguarded converse Theorem `\ref{thm:Y converse P entries}`.
+$m = 1$, $r = 0$ counterexample to the unguarded converse Theorem 4.
 -/
 noncomputable def erratum1Weight (ζ : ℂ) : ℂ := 2 + ζ ^ (-2 : ℤ)
 
@@ -312,7 +312,7 @@ theorem erratum1Y_isYRHPSolution : IsYRHPSolution erratum1Weight 1 0 erratum1Y :
       simp [Matrix.mul_apply, Fin.sum_univ_three, erratum1Ym_apply, matrixY1Inf_apply, Y2] <;>
       field_simp [hz0] <;> ring
 
-/-- **Verified Erratum 1 (`\ref{thm:Y converse P entries}`)**: there exist an explicit
+/-- **Verified Erratum 1 (Theorem 4)**: there exist an explicit
 $(1/2)$-Hölder, strictly nonvanishing unit-circle weight `w` and a $3\times 3$ matrix `Y` solving
 `IsYRHPSolution w 1 0 Y` for which `detD (circleMoment w) 0 2 = 0`. -/
 theorem thmYConverse_counterexample :
@@ -331,7 +331,7 @@ end Erratum1Counterexample
 
 section ForwardOrigin
 
-/-- Forward verification that under the hypotheses of Theorem `\ref{thm P}`, `matrixY w r m`
+/-- Forward verification that under the hypotheses of Theorem 3, `matrixY w r m`
 satisfies both origin nondegeneracy conditions required for the sharp converse theorem. -/
 theorem matrixY_origin_nondegeneracy {w : ℂ → ℂ} {r : ℤ} {m : ℕ} (hm : 1 ≤ m)
     (hw : CircleIntegrable w 0 1)

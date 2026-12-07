@@ -1,5 +1,7 @@
 # Formalization of *Inexact Versions of Several Block-Splitting Preconditioners for Indefinite Least Squares Problems* (`arXiv:2603.00419v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Umbrella module**: `Papers/arxiv-2603.00419.lean` (`Papers.arxiv_2603_00419`, with all declarations in `namespace Papers.arxiv_2603_00419`)
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # On Modal Logics of Connectedness in Metric Spaces (`arXiv:2606.31880`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of John Harding and Ilya Shapirovsky, *On Modal Logics of Connectedness in
 Metric Spaces*, proved completely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) and zero `sorry`s.
@@ -11,7 +13,7 @@ Metric Spaces*, proved completely under standard Lean axioms (`propext`, `Classi
 - **Copyright**: Copyright © 2026 John Harding and Ilya Shapirovsky (retained under the Creative
   Commons license below)
 - **Source**: [https://arxiv.org/abs/2606.31880](https://arxiv.org/abs/2606.31880)
-  (`arXiv:2606.31880`; published in *Advances in Modal Logic 2026 (AiML 2026)*, EPTCS 447, 2026,
+  (`arXiv:2606.31880v1`; published in *Advances in Modal Logic 2026 (AiML 2026)*, EPTCS 447, 2026,
   pp. 484–499, DOI: [10.4204/EPTCS.447.27](https://doi.org/10.4204/EPTCS.447.27))
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)

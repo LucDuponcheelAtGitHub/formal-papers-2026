@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Piaseczny, Md Kamran Chowdhury
    Shisher, Shiqiang Wang, Christopher G. Brinton, "Distributed Learning with Selective State
-   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v1),
-   https://arxiv.org/abs/2610.02659v1. Original paper copyright (c) 2026 the author(s), licensed
+   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v2),
+   https://arxiv.org/abs/2610.02659v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Papers.arxiv_2610_02659.MultiLayerSmoothness
 
 Common-layer envelope bounds, gradient scaling bounds, and common-layer
 smoothness and depth-dependence bounds for depth-`Q`
-selective SSMs from `arXiv:2610.02659v1` (`appendix.tex` lines 2621–2779), proved under standard
+selective SSMs from `arXiv:2610.02659v2` (`appendix.tex` lines 2621–2779), proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -51,7 +51,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Formalizes `arXiv:2610.02659v1`, `appendix.tex` lines 2621–2779:
+Formalizes `arXiv:2610.02659v2`, `appendix.tex` lines 2621–2779:
 - `\label{eq:supp_common_envelopes}`, `\label{eq:supp_common_layer_constants_start}`–
   `\label{eq:supp_common_layer_constants_end}`, `\label{eq:supp_common_second_constants_start}`–
   `\label{eq:L_Q_hat}`, `\label{cor:supp_common_smoothness}`.

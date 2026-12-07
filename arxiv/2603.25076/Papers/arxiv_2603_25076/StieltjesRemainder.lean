@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artur Kawalec, "Analytical continuation of
-   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076,
-   https://arxiv.org/abs/2603.25076. Original paper copyright (c) 2026 the author(s), licensed
+   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076v2,
+   https://arxiv.org/abs/2603.25076v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,11 +19,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.NumberTheory.AbelSummation
 
 /-!
-# Stieltjes Integration and Eq (12) Remainder Identity (`arXiv:2603.25076`)
+# Stieltjes Integration and Eq (12) Remainder Identity (`arXiv:2603.25076v2`)
 
 This module formalizes finite-interval Abel/Stieltjes summation and Eq (12) on the classical
 convergence half-plane $\mathrm{Re}(s) > 1$ from Section 2 of Artur Kawalec, *Analytical
-continuation of prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076`):
+continuation of prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076v2`):
 
 - **Finite-interval Abel summation**: `finite_interval_abel_pvLogIntegral_eq` holds for all
   $s \ne 1$ and $2 \le x \le y$ without relying on an improper integral over $(x, \infty)$.

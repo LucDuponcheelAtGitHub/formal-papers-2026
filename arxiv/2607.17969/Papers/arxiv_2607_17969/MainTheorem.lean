@@ -140,39 +140,81 @@ private lemma nemytskiiPotential_bounds
     {Omega : Opens (EuclideanSpace ℝ (Fin n))}
     [Fact (Bornology.IsBounded (Omega : Set (EuclideanSpace ℝ (Fin n))))]
     {g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} (hg : InClassA n Omega g)
-    (hg_bdd_above : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-      BddAbove (range fun t : ℝ ↦ primitive g x t))
-    (hg_bdd_below : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-      BddBelow (range fun t : ℝ ↦ primitive g x t))
-    (hg_int_sup : IntegrableOn (fun x ↦ sSup (range fun t : ℝ ↦ primitive g x t)) Omega volume)
-    (hg_int_inf : IntegrableOn (fun x ↦ sInf (range fun t : ℝ ↦ primitive g x t)) Omega volume) :
+    {epsStar : ℝ} (heps : 0 < epsStar)
+    (hg_osc :
+      (∫⁻ x in Omega, ⨆ t : ℝ, ENNReal.ofReal (primitive g x t)) +
+        (∫⁻ x in Omega, ⨆ t : ℝ, ENNReal.ofReal (-primitive g x t)) <
+        ENNReal.ofReal epsStar) :
     let φ : DirichletH10 Omega → ℝ := fun u ↦ nemytskiiPotential g u
     BddAbove (range φ) ∧ BddBelow (range φ) ∧
-      sSup (range φ) - sInf (range φ) ≤
-        (∫ x in Omega, sSup (range fun t : ℝ ↦ primitive g x t)) -
-          (∫ x in Omega, sInf (range fun t : ℝ ↦ primitive g x t)) := by
+      sSup (range φ) - sInf (range φ) < epsStar := by
   intro φ
-  let I_sup : ℝ := ∫ x in Omega, sSup (range fun t : ℝ ↦ primitive g x t)
-  let I_inf : ℝ := ∫ x in Omega, sInf (range fun t : ℝ ↦ primitive g x t)
-  have hpoint : ∀ u : DirichletH10 Omega, I_inf ≤ φ u ∧ φ u ≤ I_sup := by
+  set I_pos : ℝ≥0∞ := ∫⁻ x in Omega, ⨆ t : ℝ, ENNReal.ofReal (primitive g x t)
+  set I_neg : ℝ≥0∞ := ∫⁻ x in Omega, ⨆ t : ℝ, ENNReal.ofReal (-primitive g x t)
+  have hsum_lt_top : I_pos + I_neg < ⊤ := hg_osc.trans_le le_top
+  have hpos_ne_top : I_pos ≠ ⊤ := (lt_of_le_of_lt le_self_add hsum_lt_top).ne
+  have hneg_ne_top : I_neg ≠ ⊤ := (lt_of_le_of_lt le_add_self hsum_lt_top).ne
+  have hpos_part_le : ∀ {h : EuclideanSpace ℝ (Fin n) → ℝ}
+      (_hh : IntegrableOn h Omega volume)
+      (S : EuclideanSpace ℝ (Fin n) → ℝ≥0∞)
+      (hS : ∀ x, ENNReal.ofReal (h x) ≤ S x)
+      (hS_ne_top : (∫⁻ x in Omega, S x) ≠ ⊤),
+      (∫ x in Omega, h x) ≤ (∫⁻ x in Omega, S x).toReal := by
+    intro h hh S hS hS_ne_top
+    have hh_pos_int : IntegrableOn (fun x ↦ max (h x) 0) Omega volume :=
+      Integrable.pos_part hh
+    have hle_pos : (∫ x in Omega, h x) ≤ ∫ x in Omega, max (h x) 0 :=
+      setIntegral_mono_ae_restrict hh hh_pos_int
+        (ae_of_all _ fun x ↦ le_max_left (h x) 0)
+    have hofReal_int :
+        ENNReal.ofReal (∫ x in Omega, max (h x) 0) =
+          ∫⁻ x in Omega, ENNReal.ofReal (max (h x) 0) :=
+      ofReal_integral_eq_lintegral_ofReal hh_pos_int (ae_of_all _ fun x ↦ le_max_right _ 0)
+    have hlint_le :
+        (∫⁻ x in Omega, ENNReal.ofReal (max (h x) 0)) ≤ ∫⁻ x in Omega, S x := by
+      refine lintegral_mono fun x ↦ ?_
+      rcases le_total (h x) 0 with hx | hx
+      · rw [max_eq_right hx, ENNReal.ofReal_zero]
+        exact zero_le
+      · rw [max_eq_left hx]
+        exact hS x
+    have htoReal_le :
+        (ENNReal.ofReal (∫ x in Omega, max (h x) 0)).toReal ≤ (∫⁻ x in Omega, S x).toReal :=
+      ENNReal.toReal_mono hS_ne_top (hofReal_int.le.trans hlint_le)
+    have hint_nonneg : 0 ≤ ∫ x in Omega, max (h x) 0 :=
+      integral_nonneg fun x ↦ le_max_right _ 0
+    rw [ENNReal.toReal_ofReal hint_nonneg] at htoReal_le
+    exact hle_pos.trans htoReal_le
+  have hpoint : ∀ u : DirichletH10 Omega, -I_neg.toReal ≤ φ u ∧ φ u ≤ I_pos.toReal := by
     intro u
-    have hle_sup : nemytskiiPotential g u ≤ I_sup := by
+    have hle_sup : φ u ≤ I_pos.toReal := by
+      dsimp only [φ]
       rw [nemytskiiPotential_def]
-      refine setIntegral_mono_ae_restrict (integrableOn_primitive_valLp hg u) hg_int_sup ?_
-      filter_upwards [ae_restrict_mem Omega.isOpen.measurableSet] with x hxOm
-      exact le_csSup (hg_bdd_above x hxOm) (mem_range_self _)
-    have hge_inf : I_inf ≤ nemytskiiPotential g u := by
+      exact hpos_part_le (integrableOn_primitive_valLp hg u)
+        (fun x ↦ ⨆ t : ℝ, ENNReal.ofReal (primitive g x t))
+        (fun x ↦ le_iSup (fun t : ℝ ↦ ENNReal.ofReal (primitive g x t)) _)
+        hpos_ne_top
+    have hge_inf : -I_neg.toReal ≤ φ u := by
+      dsimp only [φ]
       rw [nemytskiiPotential_def]
-      refine setIntegral_mono_ae_restrict hg_int_inf (integrableOn_primitive_valLp hg u) ?_
-      filter_upwards [ae_restrict_mem Omega.isOpen.measurableSet] with x hxOm
-      exact csInf_le (hg_bdd_below x hxOm) (mem_range_self _)
+      have hneg_le : (∫ x in Omega, -primitive g x (DirichletH10.valLp u x)) ≤ I_neg.toReal :=
+        hpos_part_le (integrableOn_primitive_valLp hg u).neg
+          (fun x ↦ ⨆ t : ℝ, ENNReal.ofReal (-primitive g x t))
+          (fun x ↦ le_iSup (fun t : ℝ ↦ ENNReal.ofReal (-primitive g x t)) _)
+          hneg_ne_top
+      rw [integral_neg] at hneg_le
+      linarith
     exact ⟨hge_inf, hle_sup⟩
-  have hbdd_above : BddAbove (range φ) := ⟨I_sup, by rintro _ ⟨u, rfl⟩; exact (hpoint u).2⟩
-  have hbdd_below : BddBelow (range φ) := ⟨I_inf, by rintro _ ⟨u, rfl⟩; exact (hpoint u).1⟩
-  have hsup_le : sSup (range φ) ≤ I_sup :=
+  have hbdd_above : BddAbove (range φ) := ⟨I_pos.toReal, by rintro _ ⟨u, rfl⟩; exact (hpoint u).2⟩
+  have hbdd_below : BddBelow (range φ) := ⟨-I_neg.toReal, by rintro _ ⟨u, rfl⟩; exact (hpoint u).1⟩
+  have hsup_le : sSup (range φ) ≤ I_pos.toReal :=
     csSup_le (range_nonempty φ) (by rintro _ ⟨u, rfl⟩; exact (hpoint u).2)
-  have hinf_ge : I_inf ≤ sInf (range φ) :=
+  have hinf_ge : -I_neg.toReal ≤ sInf (range φ) :=
     le_csInf (range_nonempty φ) (by rintro _ ⟨u, rfl⟩; exact (hpoint u).1)
+  have hsum_lt : (I_pos + I_neg).toReal < epsStar := by
+    have hlt := ENNReal.toReal_strict_mono ENNReal.ofReal_ne_top hg_osc
+    rwa [ENNReal.toReal_ofReal heps.le] at hlt
+  rw [ENNReal.toReal_add hpos_ne_top hneg_ne_top] at hsum_lt
   exact ⟨hbdd_above, hbdd_below, by linarith⟩
 
 /-- **Theorem 1 of `arXiv:2607.17969` (`even.tex` lines 58–75 and 166–180).**
@@ -184,7 +226,7 @@ Let `\Omega \subset \mathbb{R}^n` (`n \ge 1`) be a nonempty bounded open domain,
 `\gamma(1) > 0`, satisfying (d). Then for every `\mu > \frac{1}{2 \alpha(0) \eta^*}`, there exists
 `\epsilon_\mu^* > 0` such that for every `g \in \mathcal{A}` whose primitive `G(x, t) =
 \int_0^t g(x, s)\,ds` has integrated oscillation
-`\int_\Omega (\sup_{t \in \mathbb{R}} G(x, t) - \inf_{t \in \mathbb{R}} G(x, t))\,dx <
+`\int_\Omega \sup_{t \in \mathbb{R}} G(x, t)\,dx - \int_\Omega \inf_{t \in \mathbb{R}} G(x, t)\,dx <
 \epsilon_\mu^*`, there exist a nonempty open interval `(a, b) \subseteq \mathbb{R}` and a radius
 `\rho > 0` such that for every `\lambda \in (a, b)` the nonlocal Dirichlet problem
 `-\Delta u = (\lambda + \mu \alpha(\lambda) \gamma(\int_\Omega F(x, u(x))\,dx)) f(x, u) + g(x, u)`
@@ -202,11 +244,9 @@ theorem exists_three_weakSolutions_mul_add
       ∀ t : ℝ, f x (-t) = f x t)
     (hpos_meas : 0 < (volume : Measure (EuclideanSpace ℝ (Fin n))).restrict Omega
       {x : EuclideanSpace ℝ (Fin n) | ∃ t : ℝ, f x t ≠ 0})
-    (hbdd_prim : ∀ t : ℝ, BddAbove
-      {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))), r = |primitive f x t|})
     (hsubquad : Tendsto
-      (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-        r = |primitive f x t|}) / t ^ 2)
+      (fun t : ℝ ↦ (⨆ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+        ENNReal.ofReal |primitive f x t|) / ENNReal.ofReal (t ^ 2))
       (cocompact ℝ) (𝓝 0))
     {γ : ℝ → ℝ} (hγ_cont : Continuous γ) (hγ_odd : ∀ s : ℝ, γ (-s) = -γ s)
     (hγ_zero : ∀ s : ℝ, γ s = 0 ↔ s = 0) (hγ_pos1 : 0 < γ 1)
@@ -214,14 +254,9 @@ theorem exists_three_weakSolutions_mul_add
     ∀ μ : ℝ, 1 / (2 * ENNReal.ofReal (α 0) * etaStar Omega f γ) < ENNReal.ofReal μ →
       ∃ epsStar : ℝ, 0 < epsStar ∧
         ∀ g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ, InClassA n Omega g →
-          (∀ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-            BddAbove (range fun t : ℝ ↦ primitive g x t)) →
-          (∀ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-            BddBelow (range fun t : ℝ ↦ primitive g x t)) →
-          IntegrableOn (fun x ↦ sSup (range fun t : ℝ ↦ primitive g x t)) Omega volume →
-          IntegrableOn (fun x ↦ sInf (range fun t : ℝ ↦ primitive g x t)) Omega volume →
-          (∫ x in Omega, sSup (range fun t : ℝ ↦ primitive g x t)) -
-            (∫ x in Omega, sInf (range fun t : ℝ ↦ primitive g x t)) < epsStar →
+          (∫⁻ x in Omega, ⨆ t : ℝ, ENNReal.ofReal (primitive g x t)) +
+            (∫⁻ x in Omega, ⨆ t : ℝ, ENNReal.ofReal (-primitive g x t)) <
+            ENNReal.ofReal epsStar →
           ∃ a b ρ : ℝ, a < b ∧ 0 < ρ ∧
             ∀ lam ∈ Ioo a b, ∃ u₁ u₂ u₃ : DirichletH10 Omega,
               u₁ ≠ u₂ ∧ u₁ ≠ u₃ ∧ u₂ ≠ u₃ ∧
@@ -265,33 +300,34 @@ theorem exists_three_weakSolutions_mul_add
       (⨆ lam : ℝ, ⨅ u : DirichletH10 Omega, P u lam) <
         ⨅ u : DirichletH10 Omega, ⨆ lam : ℝ, P u lam :=
     strict_minimax_auxP Omega hOmega hstrict hdiff hα_coc hα0_pos hderiv0 hsurj hf heven
-      hpos_meas hbdd_prim hsubquad hγ_cont hγ_odd hγ_zero hγ_pos1 hγ_limsup hμ_gt zero_lt_one
+      hpos_meas hsubquad hγ_cont hγ_odd hγ_zero hγ_pos1 hγ_limsup hμ_gt zero_lt_one
       hwlsc_P
   let epsStar : ℝ :=
     (⨅ u : DirichletH10 Omega, ⨆ lam : ℝ, P u lam) -
       (⨆ lam : ℝ, ⨅ u : DirichletH10 Omega, P u lam)
-  refine ⟨epsStar, sub_pos.mpr hstrict_P, ?_⟩
-  intro g hg hg_bdd_above hg_bdd_below hg_int_sup hg_int_inf hg_osc
+  have heps_pos : 0 < epsStar := sub_pos.mpr hstrict_P
+  refine ⟨epsStar, heps_pos, ?_⟩
+  intro g hg hg_osc
   let φ : DirichletH10 Omega → ℝ := fun u ↦ nemytskiiPotential g u
   obtain ⟨hφ_above, hφ_below, hφ_osc⟩ :=
-    nemytskiiPotential_bounds hg hg_bdd_above hg_bdd_below hg_int_sup hg_int_inf
+    nemytskiiPotential_bounds hg heps_pos hg_osc
   have hP_x : ∀ lam : ℝ, BddBelow (range fun u : DirichletH10 Omega ↦ P u lam) :=
-    bddBelow_range_auxP_u Omega hOmega hstrict.convexOn hdiff hα0_pos hderiv0 hf hbdd_prim
+    bddBelow_range_auxP_u Omega hOmega hstrict.convexOn hdiff hα0_pos hderiv0 hf
       hsubquad hγ_cont hγ_odd hγ_limsup hμ_pos 1
   have hP_lam : ∀ u : DirichletH10 Omega, BddAbove (range fun lam : ℝ ↦ P u lam) :=
     bddAbove_range_auxP_lam Omega hstrict hdiff hsurj f hγ_cont hγ_odd hγ_zero hγ_pos1 hμ_pos
       zero_lt_one
   have hP_inf : BddAbove (range fun lam : ℝ ↦ ⨅ u : DirichletH10 Omega, P u lam) :=
-    bddAbove_range_iInf_auxP Omega hOmega hstrict hdiff hsurj hα0_pos hderiv0 hf hbdd_prim
+    bddAbove_range_iInf_auxP Omega hOmega hstrict hdiff hsurj hα0_pos hderiv0 hf
       hsubquad hγ_cont hγ_odd hγ_zero hγ_pos1 hγ_limsup hμ_pos zero_lt_one
   have hP_sup : BddBelow (range fun u : DirichletH10 Omega ↦ ⨆ lam : ℝ, P u lam) :=
-    bddBelow_range_iSup_auxP Omega hOmega hstrict hdiff hsurj hα0_pos hderiv0 hf hbdd_prim
+    bddBelow_range_iSup_auxP Omega hOmega hstrict hdiff hsurj hα0_pos hderiv0 hf
       hsubquad hγ_cont hγ_odd hγ_zero hγ_pos1 hγ_limsup hμ_pos zero_lt_one
   have hstrict_sub :
       (⨆ lam : ℝ, ⨅ u : DirichletH10 Omega, (P u lam - φ u)) <
         ⨅ u : DirichletH10 Omega, ⨆ lam : ℝ, (P u lam - φ u) :=
     CalculusOfVariations.strict_minimax_sub_of_osc_lt hP_x hP_lam hP_inf hP_sup hφ_above hφ_below
-      (lt_of_le_of_lt hφ_osc hg_osc)
+      hφ_osc
   let h : DirichletH10 Omega → ℝ → ℝ := fun u lam ↦ P u lam - φ u
   have hconc : ∀ u : DirichletH10 Omega, ConcaveOn ℝ univ (fun lam : ℝ ↦ h u lam) := by
     intro u
@@ -337,7 +373,7 @@ theorem exists_three_weakSolutions_mul_add
       TauCeti.IsNormCoercive (fun u : DirichletH10 Omega ↦ (h u lam : EReal)) := by
     intro lam _
     have hcoerc_P := isNormCoercive_auxP Omega hOmega hstrict.convexOn hdiff hα0_pos hderiv0 hf
-      hbdd_prim hsubquad hγ_cont hγ_odd hγ_limsup hμ_pos 1 lam
+      hsubquad hγ_cont hγ_odd hγ_limsup hμ_pos 1 lam
     rw [TauCeti.isNormCoercive_iff] at hcoerc_P ⊢
     intro t
     refine (hcoerc_P (t + Mφ)).subset fun u hu ↦ ?_
@@ -498,7 +534,7 @@ private lemma omegaUnit_nonempty : (omegaUnit : Set (EuclideanSpace ℝ (Fin 1))
   norm_num
 
 /-- Boundedness of the unit open interval `(0, 1) \subset \mathbb{R}`. -/
-instance instBoundedOmegaUnit :
+local instance instBoundedOmegaUnit :
     Fact (Bornology.IsBounded (omegaUnit : Set (EuclideanSpace ℝ (Fin 1)))) := by
   refine ⟨Metric.isBounded_closedBall (x := (0 : EuclideanSpace ℝ (Fin 1))) (r := 1).subset
     fun x hx ↦ ?_⟩
@@ -647,35 +683,41 @@ theorem exists_nonlocal_three_weakSolutions_witness :
       ENNReal.div_ne_top ENNReal.one_ne_top hden_ne_zero
     rw [← ENNReal.ofReal_toReal hne_top]
     exact ENNReal.ofReal_lt_ofReal_iff hmu_pos |>.mpr (by dsimp [mu, B]; linarith [le_max_left B 0])
-  have hbdd_prim : ∀ t : ℝ, BddAbove
-      {r : ℝ | ∃ x ∈ (omegaUnit : Set (EuclideanSpace ℝ (Fin 1))),
-        r = |primitive constOneFn x t|} := fun t ↦ ⟨|t|, by
-    rintro _ ⟨_, _, rfl⟩; rw [primitive_constOneFn]⟩
   have hsubquad : Tendsto
-      (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (omegaUnit : Set (EuclideanSpace ℝ (Fin 1))),
-        r = |primitive constOneFn x t|}) / t ^ 2)
+      (fun t : ℝ ↦ (⨆ x ∈ (omegaUnit : Set (EuclideanSpace ℝ (Fin 1))),
+        ENNReal.ofReal |primitive constOneFn x t|) / ENNReal.ofReal (t ^ 2))
       (cocompact ℝ) (𝓝 0) := by
-    have heq_fn : (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (omegaUnit : Set (EuclideanSpace ℝ (Fin 1))),
-        r = |primitive constOneFn x t|}) / t ^ 2) = fun t ↦ |t| / t ^ 2 := by
-      ext t
+    have hreal : Tendsto (fun t : ℝ ↦ |t| / t ^ 2) (cocompact ℝ) (𝓝 0) := by
+      rw [cocompact_eq_atBot_atTop]
+      refine Filter.Tendsto.sup ?_ ?_
+      · refine (by simpa using (tendsto_inv_atBot_zero (𝕜 := ℝ)).neg :
+            Tendsto (fun t : ℝ ↦ -t⁻¹) atBot (𝓝 0)).congr' ?_
+        filter_upwards [Filter.eventually_lt_atBot (0 : ℝ)] with t ht
+        rw [abs_of_neg ht, sq]
+        field_simp
+      · refine tendsto_inv_atTop_zero.congr' ?_
+        filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with t ht
+        rw [abs_of_pos ht, sq]
+        field_simp
+    have hev : (fun t : ℝ ↦ (⨆ x ∈ (omegaUnit : Set (EuclideanSpace ℝ (Fin 1))),
+          ENNReal.ofReal |primitive constOneFn x t|) / ENNReal.ofReal (t ^ 2)) =ᶠ[cocompact ℝ]
+        fun t : ℝ ↦ ENNReal.ofReal (|t| / t ^ 2) := by
+      have hne0 : ∀ᶠ t : ℝ in cocompact ℝ, t ≠ 0 := by
+        rw [cocompact_eq_atBot_atTop, Filter.eventually_sup]
+        exact ⟨Filter.eventually_lt_atBot (0 : ℝ) |>.mono fun _ ht ↦ ht.ne,
+          Filter.eventually_gt_atTop (0 : ℝ) |>.mono fun _ ht ↦ ht.ne'⟩
+      filter_upwards [hne0] with t ht
       obtain ⟨x₀, hx₀⟩ := omegaUnit_nonempty
-      have hset : {r : ℝ | ∃ x ∈ (omegaUnit : Set (EuclideanSpace ℝ (Fin 1))),
-          r = |primitive constOneFn x t|} = {|t|} := by
-        ext r
-        simp only [mem_ofPred_eq, mem_singleton_iff, primitive_constOneFn]
-        exact ⟨fun ⟨_, _, hr⟩ ↦ hr, fun hr ↦ ⟨x₀, hx₀, hr⟩⟩
-      rw [hset, csSup_singleton]
-    rw [heq_fn, cocompact_eq_atBot_atTop]
-    refine Filter.Tendsto.sup ?_ ?_
-    · refine (by simpa using (tendsto_inv_atBot_zero (𝕜 := ℝ)).neg :
-          Tendsto (fun t : ℝ ↦ -t⁻¹) atBot (𝓝 0)).congr' ?_
-      filter_upwards [Filter.eventually_lt_atBot (0 : ℝ)] with t ht
-      rw [abs_of_neg ht, sq]
-      field_simp
-    · refine tendsto_inv_atTop_zero.congr' ?_
-      filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with t ht
-      rw [abs_of_pos ht, sq]
-      field_simp
+      have hsup_eq : (⨆ x ∈ (omegaUnit : Set (EuclideanSpace ℝ (Fin 1))),
+          ENNReal.ofReal |primitive constOneFn x t|) = ENNReal.ofReal |t| := by
+        refine le_antisymm (iSup₂_le fun x _ ↦ by rw [primitive_constOneFn]) ?_
+        refine le_iSup_of_le x₀ (le_iSup_of_le hx₀ ?_)
+        rw [primitive_constOneFn]
+      rw [hsup_eq, ENNReal.ofReal_div_of_pos (sq_pos_of_ne_zero ht)]
+    have hcomp : Tendsto (fun t : ℝ ↦ ENNReal.ofReal (|t| / t ^ 2)) (cocompact ℝ) (𝓝 0) := by
+      simpa only [Function.comp_def, ENNReal.ofReal_zero] using
+        (ENNReal.continuous_ofReal.tendsto 0).comp hreal
+    exact hcomp.congr' hev.symm
   obtain ⟨epsStar, heps_pos, hrest⟩ :=
     exists_three_weakSolutions_mul_add omegaUnit omegaUnit_nonempty
       alphaQuad_strictConvexOn alphaQuad_differentiable alphaQuad_cocompact
@@ -687,7 +729,7 @@ theorem exists_nonlocal_three_weakSolutions_witness :
           ext x; simp [constOneFn]
         rw [heq, Measure.restrict_apply_univ]
         exact omegaUnit.isOpen.measure_pos volume omegaUnit_nonempty)
-      hbdd_prim hsubquad gammaFrac_continuous gammaFrac_odd gammaFrac_zero_iff
+      hsubquad gammaFrac_continuous gammaFrac_odd gammaFrac_zero_iff
       (by unfold gammaFrac; norm_num) gammaFrac_limsup mu hmu_gt
   have hg0_inA : InClassA 1 omegaUnit (fun _ _ ↦ (0 : ℝ)) := by
     have hcar0 :
@@ -699,27 +741,9 @@ theorem exists_nonlocal_three_weakSolutions_witness :
   have hprim0 : ∀ (x : EuclideanSpace ℝ (Fin 1)) (t : ℝ),
       primitive (fun _ _ ↦ (0 : ℝ)) x t = 0 := fun x t ↦ by
     simp [primitive_def]
-  obtain ⟨a, b, rho, hab, hrho_pos, hsols⟩ := hrest (fun _ _ ↦ 0) hg0_inA
-    (fun _ _ ↦ ⟨0, by rintro _ ⟨t, rfl⟩; simp [hprim0]⟩)
-    (fun _ _ ↦ ⟨0, by rintro _ ⟨t, rfl⟩; simp [hprim0]⟩)
-    (by
-      have heq : (fun x : EuclideanSpace ℝ (Fin 1) ↦
-          sSup (range fun t : ℝ ↦ primitive (fun _ _ ↦ (0 : ℝ)) x t)) = 0 := by
-        ext x; simp [hprim0]
-      rw [heq]; exact integrableOn_zero)
-    (by
-      have heq : (fun x : EuclideanSpace ℝ (Fin 1) ↦
-          sInf (range fun t : ℝ ↦ primitive (fun _ _ ↦ (0 : ℝ)) x t)) = 0 := by
-        ext x; simp [hprim0]
-      rw [heq]; exact integrableOn_zero)
-    (by
-      have heq1 : (fun x : EuclideanSpace ℝ (Fin 1) ↦
-          sSup (range fun t : ℝ ↦ primitive (fun _ _ ↦ (0 : ℝ)) x t)) = 0 := by
-        ext x; simp [hprim0]
-      have heq2 : (fun x : EuclideanSpace ℝ (Fin 1) ↦
-          sInf (range fun t : ℝ ↦ primitive (fun _ _ ↦ (0 : ℝ)) x t)) = 0 := by
-        ext x; simp [hprim0]
-      rw [heq1, heq2]; simpa using heps_pos)
+  obtain ⟨a, b, rho, hab, hrho_pos, hsols⟩ := hrest (fun _ _ ↦ 0) hg0_inA (by
+    simp only [hprim0, neg_zero, ENNReal.ofReal_zero, iSup_const, lintegral_zero, add_zero]
+    exact ENNReal.ofReal_pos.mpr heps_pos)
   exact ⟨mu, epsStar, a, b, rho, hmu_pos, heps_pos, hab, hrho_pos, hsols⟩
 
 /-- **Counterexample to the literal lowercase-`g` oscillation condition (`even.tex` line 72).**

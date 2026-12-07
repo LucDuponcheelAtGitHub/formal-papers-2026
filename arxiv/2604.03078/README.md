@@ -1,5 +1,7 @@
 # The Quadratic Bin Packing Problem: Exact Formulations and Algorithm
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, continuous relaxations, column-generation
 pricing subproblems, dynamic-programming heuristics, branch-and-bound bounds, and Ryan–Foster
 branch-and-price reductions in `arXiv:2604.03078v1`.

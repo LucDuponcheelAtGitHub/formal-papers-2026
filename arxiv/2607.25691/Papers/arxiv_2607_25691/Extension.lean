@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuerong Bian, Xu Xu,
 "Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces",
-arXiv:2607.25691 (v1), https://arxiv.org/abs/2607.25691v1. Original paper copyright (c) 2026
+arXiv:2607.25691 (v2), https://arxiv.org/abs/2607.25691v2. Original paper copyright (c) 2026
 Yuerong Bian, Xu Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 Formalizes Section 2.2 (*Admissible space and extension of the flow*, lines 381–467) of
 Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*,
-`arXiv:2607.25691v1`, establishing the explicit quadratic decomposition of the hyperbolic
+`arXiv:2607.25691v2`, establishing the explicit quadratic decomposition of the hyperbolic
 single-triangle admissible space, disjointness of the three degeneration regions, contractibility
 and simply connectedness of $\Omega_{ijk}^H(d_0)$, global real-analyticity of its boundary graphs,
 continuity of the extended inner angles and generalized combinatorial curvature, and boundary
@@ -56,7 +56,7 @@ derivative blowup / non-Lipschitz behavior.
 ## Source correspondence
 
 Corresponds to Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated
-hyperbolic surfaces*, `arXiv:2607.25691v1`, Section 2.2 (*Admissible space and extension of the
+hyperbolic surfaces*, `arXiv:2607.25691v2`, Section 2.2 (*Admissible space and extension of the
 flow*):
 - Theorem 2.5: `phTriHalfSinh`, `phDegenA`, `phDegenB`,
   `phDegenDiscrim`, `phDegenSetU`, `phDegenThresh`, `phDegenSetU_eq_hyperDegenRegion`,

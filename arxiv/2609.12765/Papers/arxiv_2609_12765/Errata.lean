@@ -31,7 +31,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 Concrete counterexamples establishing why two printed statement discrepancies in Feng Zhu,
 Robert W. Heath Jr., and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates*
-(`arXiv:2609.12765v4`, `main_v4.tex`) require the proof-aligned repairs formalized in
+(`arXiv:2609.12765v1`, `main_v4.tex`) require the proof-aligned repairs formalized in
 `SgdNoise.lean` and `BatchedSgd.lean` (for the Assumption 7 pairwise-independence counterexample,
 see `Papers/arxiv_2609_12765/FederatedErrata.lean`):
 
@@ -62,7 +62,7 @@ see `Papers/arxiv_2609_12765/FederatedErrata.lean`):
 
 ## Source correspondence
 
-From `main_v4.tex` (`arXiv:2609.12765v4`):
+From `main_v4.tex` (`arXiv:2609.12765v1`):
 
 * Theorem 2 / Eq. (26) / Eq. (27) (`main_v4.tex:552–568`):
   `Optimization.batchedSgd_nonconvex_small_stepsize_counterexample`,

@@ -1,5 +1,7 @@
 # Refined Upper Bounds on Schur-Like Numbers (`arXiv:2608.03661v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Swaroop Hegde, Andrew Lott, Giorgis Petridis, and Nagendar Reddy Ponagandla**, *Refined upper bounds on Schur-like numbers* (`arXiv:2608.03661v1`).
 
 ## Source & Attribution

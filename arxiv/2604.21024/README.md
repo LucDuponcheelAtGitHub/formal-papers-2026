@@ -1,5 +1,7 @@
 # Modeling and Control for Distributed Measurements of the Earth's Energy Imbalance (`arXiv:2604.21024`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All entries below apply strictly to compiled LaTeX in `main.tex` (`arXiv:2604.21024`).
@@ -57,7 +59,7 @@ All entries below apply strictly to compiled LaTeX in `main.tex` (`arXiv:2604.21
 - **Title**: *Modeling and Control for Distributed Measurements of the Earth's Energy Imbalance*
 - **Author(s)**: Rayan Mazouz, Marco Quadrelli, Rashied Amini, Maria Hakuba, Charles Reynerson, David Wiese
 - **Copyright**: Copyright © 2026 Rayan Mazouz, Marco Quadrelli, Rashied Amini, Maria Hakuba, Charles Reynerson, David Wiese (retained under CC BY 4.0). Additional source acknowledgment in `main.tex`: Copyright © 2025 California Institute of Technology (Government sponsorship acknowledged; work carried out at the Jet Propulsion Laboratory, California Institute of Technology, under a contract with NASA).
-- **Source**: https://arxiv.org/abs/2604.21024 (`arXiv:2604.21024`); arXiv math.DS (2026-04-22; no `vN` revision tag recorded in `SOURCE_LICENSE.txt`)
+- **Source**: https://arxiv.org/abs/2604.21024 (`arXiv:2604.21024v1`); arXiv math.DS (2026-04-22; no `vN` revision tag recorded in `SOURCE_LICENSE.txt`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

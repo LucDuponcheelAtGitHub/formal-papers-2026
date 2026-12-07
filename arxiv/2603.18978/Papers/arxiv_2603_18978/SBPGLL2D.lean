@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -54,7 +54,7 @@ metric-identity sharpness counterexample using `badMetric1D`.
 
 ## Source correspondence
 
-* `6_sbp_curvilinear.tex` (`\label{sec:sbp_curvilinear}`, Theorem lines 84–87) and
+* `6_sbp_curvilinear.tex` (Section 6, Theorem 6.1, lines 84–87) and
   `7_numerical_examples.tex` (DGSEM GLL operators, lines 5–8):
   `isMultidimSBPOperator_gll2D`, `isDiscreteMetricIdentity_gll2D_iff_satisfiesMetricIdentities`,
   `sbpCurvilinear_gll2D_coupledBurgers_entropy_conservative`,
@@ -65,7 +65,7 @@ metric-identity sharpness counterexample using `badMetric1D`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -75,7 +75,7 @@ open scoped Matrix
 section GLL2DAndWitnesses
 
 /-- Flattened 2D tensor-product GLL reference nodes on `[-1, 1]²` indexed by `finProdFinEquiv`. -/
-noncomputable def gll2DNodes (P : ℕ) (i : Fin ((P + 1) * (P + 1))) : Fin 2 → ℝ :=
+@[expose] noncomputable def gll2DNodes (P : ℕ) (i : Fin ((P + 1) * (P + 1))) : Fin 2 → ℝ :=
   let p := finProdFinEquiv.symm i
   ![gllRefNodes P p.1, gllRefNodes P p.2]
 
@@ -89,7 +89,7 @@ theorem gll2DNodes_apply (P : ℕ) (i : Fin ((P + 1) * (P + 1))) :
       gllRefNodes P (finProdFinEquiv.symm i).2] := rfl
 
 /-- Flattened 2D tensor-product GLL quadrature mass weights `w_a * w_b`. -/
-noncomputable def gll2DMassWeights (P : ℕ) (i : Fin ((P + 1) * (P + 1))) : ℝ :=
+@[expose] noncomputable def gll2DMassWeights (P : ℕ) (i : Fin ((P + 1) * (P + 1))) : ℝ :=
   let p := finProdFinEquiv.symm i
   NumericalAnalysis.DiscontinuousGalerkin.gllRefWeights P p.1 *
     NumericalAnalysis.DiscontinuousGalerkin.gllRefWeights P p.2
@@ -113,7 +113,7 @@ theorem gll2DMassWeights_pos {P : ℕ} (hP : 1 ≤ P) (i : Fin ((P + 1) * (P + 1
 
 /-- Flattened 2D tensor-product GLL differentiation matrices `D_ξ = D ⊗ I` (`j = 0`) and
 `D_η = I ⊗ D` (`j = 1`). -/
-noncomputable def gll2DDiff (P : ℕ) (j : Fin 2) :
+@[expose] noncomputable def gll2DDiff (P : ℕ) (j : Fin 2) :
     Matrix (Fin ((P + 1) * (P + 1))) (Fin ((P + 1) * (P + 1))) ℝ :=
   Matrix.of fun i k ↦
     let pi := finProdFinEquiv.symm i
@@ -200,7 +200,7 @@ theorem gll2DDiff_comm (P : ℕ) : gll2DDiff P 0 * gll2DDiff P 1 = gll2DDiff P 1
 
 /-- Boundary-node-to-volume-node map for the four edges of the reference square `[-1, 1]²`:
 face `0` (`ξ = -1`), face `1` (`ξ = +1`), face `2` (`η = -1`), face `3` (`η = +1`). -/
-def gll2DBndNode (P : ℕ) (b : Fin (4 * (P + 1))) : Fin ((P + 1) * (P + 1)) :=
+@[expose] def gll2DBndNode (P : ℕ) (b : Fin (4 * (P + 1))) : Fin ((P + 1) * (P + 1)) :=
   let fb := finProdFinEquiv.symm b
   match fb.1 with
   | ⟨0, _⟩ => finProdFinEquiv (⟨0, Nat.succ_pos P⟩, fb.2)
@@ -218,7 +218,7 @@ theorem gll2DBndNode_def (P : ℕ) (b : Fin (4 * (P + 1))) :
       | ⟨3, _⟩ => finProdFinEquiv (fb.2, ⟨P, Nat.lt_succ_self P⟩) := rfl
 
 /-- Boundary quadrature weights `bW` on the four faces of `[-1, 1]²` (1D GLL weights). -/
-noncomputable def gll2DBndWeights (P : ℕ) (b : Fin (4 * (P + 1))) : ℝ :=
+@[expose] noncomputable def gll2DBndWeights (P : ℕ) (b : Fin (4 * (P + 1))) : ℝ :=
   NumericalAnalysis.DiscontinuousGalerkin.gllRefWeights P (finProdFinEquiv.symm b).2
 
 theorem gll2DBndWeights_def (P : ℕ) :
@@ -236,7 +236,7 @@ theorem gll2DBndWeights_nonneg {P : ℕ} (hP : 1 ≤ P) (b : Fin (4 * (P + 1))) 
   (NumericalAnalysis.DiscontinuousGalerkin.gllRefWeights_pos hP _).le
 
 /-- Outward reference unit normals `n^{ref}_j` on the four faces of `[-1, 1]²`. -/
-def gll2DBndNormal (P : ℕ) (j : Fin 2) (b : Fin (4 * (P + 1))) : ℝ :=
+@[expose] def gll2DBndNormal (P : ℕ) (j : Fin 2) (b : Fin (4 * (P + 1))) : ℝ :=
   let face := (finProdFinEquiv.symm b).1
   if j = 0 then
     match face with

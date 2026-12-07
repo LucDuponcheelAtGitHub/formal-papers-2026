@@ -54,11 +54,11 @@ residual-mass counterexample under standard Lean axioms.
 Formalizes single-path block verification optimality and its appendix proof, together with the
 weighted vs. unweighted background residual mass
 discrepancy, of Thomas, Hidary, and Pal, "Greedy Multi-Path Block Verification for Faster Decoding
-in Speculative Sampling" (`arXiv:2602.16961v1`).
+in Speculative Sampling" (`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 
-* **Background residual mass formula (`arXiv:2602.16961v1`, Section 2, Eq. (5)):**
+* **Background residual mass formula (`arXiv:2602.16961v2`, Section 2, Eq. (5)):**
   The background display writes the unnormalized residual mass as
   `r(a_{1:i} | c) = ∑_x max(p(x | c, a_{1:i}) - q(x | c, a_{1:i}), 0)`, omitting the weight
   factor `w(a_{1:i} | c)` that appears in the residual distribution formula Eq. (7),

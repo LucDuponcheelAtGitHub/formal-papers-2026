@@ -19,7 +19,7 @@ public import Papers.arxiv_2607_20563.Representation
 This module formalizes the worked examples, nested filtration diagram, and computational remarks
 from Sections 4 and 5 of Daraby and Haddadzadeh (`arXiv:2607.20563v1`):
 
-1. **`Example 4.1` and `Figure 1` (lines 1222--1259)**:
+1. **`Example 4.3` and `Figure 1` (lines 1222--1259)**:
    - `example41Labeling` on $V = \mathbb{R}^4$: proves the exact piecewise tail-space filtration
      $\widetilde{X}_1 = \mathrm{span}\{e_1, e_2\} \subsetneq
       \widetilde{X}_{1/2} = \mathrm{span}\{e_1, e_2, e_3\} \subsetneq
@@ -30,25 +30,28 @@ from Sections 4 and 5 of Daraby and Haddadzadeh (`arXiv:2607.20563v1`):
    - `remark51Labeling` on $\mathbb{R}^2$ given by $\mu(\alpha, (x_1, x_2)) = (\alpha x_1,
      \alpha^2 x_2)$: proves $\dim \mathrm{span}(\widetilde{x}) = 1$ for $x = (1, 0)$ while
      $\dim \mathrm{span}(\widetilde{y}) = 2$ for $y = (1, 1)$.
-3. **`Example 5.1` (lines 1546--1632)**:
+3. **`Example 5.3` (lines 1546--1632)**:
    - `example51QuadBijection` ($f_2(t) = t^2 / 0.4$ on $(0, 0.4)$) vs. identity $f_1(t) = t$:
      yields distinct fuzzy labelings $\mu_1 \ne \mu_2$ inducing the exact same Lubczonok fuzzy
-     vector space on $\mathbb{R}^2$ with $\nu(e_1) = 0.8$ and $\nu(e_2) = 0.4$.
+     vector space on $\mathbb{R}^2$ with $\nu(e_1) = 0.8$ and $\nu(e_2) = 0.4$, and
+     `example53_infinite_distinct_labelings_same_lubczonok` proves there are infinitely many
+     (`Set.Infinite`) distinct fuzzy labelings inducing `witnessLubczonokFinTwo`.
 
 ## Main declarations
 
 - `example41Labeling`, `example41_dimensionProfile_cases`, `example41_figure1_filtration`.
 - `remark51Labeling`, `remark51_finrank_span_e0`, `remark51_finrank_span_diag`.
-- `example51QuadBijection`, `example51_distinct_labelings_same_lubczonok`.
+- `example51QuadBijection`, `example51_distinct_labelings_same_lubczonok`,
+  `example53_infinite_distinct_labelings_same_lubczonok`.
 
 ## Source correspondence
 
 Corresponds to `FUZZY_VECTOR.tex`:
-- Section 4 (`Example 4.1` and `Figure 1` inline TikZ diagram, lines 1222--1259).
-- Section 5 (`Remark 5.1` lines 1385--1436, `Example 5.1` lines 1546--1632).
+- Section 4 (`Example 4.3` and `Figure 1` inline TikZ diagram, lines 1222--1259).
+- Section 5 (`Remark 5.1` lines 1385--1436, `Example 5.3` lines 1546--1632).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_20563
 
@@ -57,10 +60,10 @@ open unitInterval
 section Example41AndFigure1
 
 /-- Explicit fuzzy labeling on `span {e₁, e₂} ≤ ℝ⁴` realizing the tail-space filtration of
-`Example 4.1` and `Figure 1`:
+`Example 4.3` and `Figure 1`:
 `μ(α, x) = x` for `1/2 < α ≤ 1`, `x + x₁ e₃` for `1/4 < α ≤ 1/2`, and `x + x₁ e₄` for
 `0 < α ≤ 1/4`. -/
-noncomputable def example41Labeling : FuzzyLabeling example31Subspace where
+@[expose] noncomputable def example41Labeling : FuzzyLabeling example31Subspace where
   label α x := by
     classical
     exact if (1 / 2 : ℝ) < α.1 then x.1
@@ -72,7 +75,17 @@ noncomputable def example41Labeling : FuzzyLabeling example31Subspace where
     have hgt : (1 / 2 : ℝ) < posUnitOne.1 := by norm_num [val_posUnitOne]
     simp only [hgt, ↓reduceIte]
 
-/-- **Example 4.1 (all three piecewise regimes of tail spaces and dimension profile)**:
+/-- Pointwise evaluation formula for `example41Labeling`. -/
+lemma example41Labeling_apply (α : Set.Ioc (0 : ℝ) 1) (x : example31Subspace) :
+    example41Labeling α x =
+      if (1 / 2 : ℝ) < α.1 then x.1
+      else if (1 / 4 : ℝ) < α.1 then x.1 + (x.1.ofLp 0) • stdBasisFour 2
+      else x.1 + (x.1.ofLp 0) • stdBasisFour 3 := by
+  classical
+  unfold example41Labeling
+  dsimp only [FuzzyLabeling.coe_mk]
+
+/-- **Example 4.3 (all three piecewise regimes of tail spaces and dimension profile)**:
 - For `1/2 < α ≤ 1`: `X̃_α = span {e₁, e₂}` and `δ(α) = 2`.
 - For `1/4 < α ≤ 1/2`: `X̃_α = span {e₁, e₂, e₃}` and `δ(α) = 3`.
 - For `0 < α ≤ 1/4`: `X̃_α = ℝ⁴` and `δ(α) = 4`. -/
@@ -215,7 +228,7 @@ theorem example41_dimensionProfile_cases :
   · rw [FuzzyLabeling.dimensionProfile_def, hbot α hα, finrank_top]
     simp [EuclideanSpace]
 
-/-- **Figure 1 (nested filtration diagram of `Example 4.1`)**:
+/-- **Figure 1 (nested filtration diagram of `Example 4.3`)**:
 `X̃_1 = span {e₁, e₂} (dim 2) < X̃_{1/2} = span {e₁, e₂, e₃} (dim 3) < X̃_{1/4} = V (dim 4)`. -/
 theorem example41_figure1_filtration :
     let a1 : Set.Ioc (0 : ℝ) 1 := posUnitOne
@@ -252,13 +265,20 @@ end Example41AndFigure1
 section Remark51AndExample51
 
 /-- The polynomial labeling `μ(α, (x₁, x₂)) = (α x₁, α² x₂)` on `ℝ²` from `Remark 5.1`. -/
-noncomputable def remark51Labeling :
+@[expose] noncomputable def remark51Labeling :
     FuzzyLabeling (⊤ : Submodule ℝ (EuclideanSpace ℝ (Fin 2))) where
   label α x := ((α : ℝ) * x.1.ofLp 0) • stdBasisTwo 0 +
     ((α : ℝ) ^ 2 * x.1.ofLp 1) • stdBasisTwo 1
   label_one x := by
     ext i
     fin_cases i <;> simp [val_posUnitOne, stdBasisTwo_apply]
+
+/-- Pointwise evaluation formula for `remark51Labeling`. -/
+lemma remark51Labeling_apply (α : Set.Ioc (0 : ℝ) 1)
+    (x : (⊤ : Submodule ℝ (EuclideanSpace ℝ (Fin 2)))) :
+    remark51Labeling α x =
+      ((α : ℝ) * x.1.ofLp 0) • stdBasisTwo 0 +
+        ((α : ℝ) ^ 2 * x.1.ofLp 1) • stdBasisTwo 1 := rfl
 
 /-- **Remark 5.1 (1)**: Starting from `x = (1, 0)`, `span(x̃) = span {(1, 0)}` is
 1-dimensional. -/
@@ -333,9 +353,9 @@ theorem remark51_finrank_span_diag :
   rw [htop, finrank_top]
   simp [EuclideanSpace]
 
-/-- The quadratic bijection `f₂(t) = t² / (2 / 5)` on `(0, 2/5)` from `Example 5.1` (`0.4 = 2/5`,
+/-- The quadratic bijection `f₂(t) = t² / (2 / 5)` on `(0, 2/5)` from `Example 5.3` (`0.4 = 2/5`,
 `0.8 = 4/5`). -/
-noncomputable def example51QuadBijection :
+@[expose] noncomputable def example51QuadBijection :
     Set.Ioo (0 : ℝ) (2 / 5 : ℝ) ≃ Set.Ioo (0 : ℝ) (2 / 5 : ℝ) where
   toFun t := ⟨t.1 ^ 2 / (2 / 5),
     by have := t.2.1; positivity,
@@ -363,7 +383,15 @@ noncomputable def example51QuadBijection :
     rw [Real.sq_sqrt hnonneg]
     ring
 
-/-- **Example 5.1 (Infinitely many distinct labelings inducing the same Lubczonok space)**:
+/-- Forward evaluation formula for `example51QuadBijection`. -/
+@[simp, grind =] lemma example51QuadBijection_apply (t : Set.Ioo (0 : ℝ) (2 / 5 : ℝ)) :
+    (example51QuadBijection t : ℝ) = t.1 ^ 2 / (2 / 5) := rfl
+
+/-- Inverse evaluation formula for `example51QuadBijection`. -/
+@[simp, grind =] lemma example51QuadBijection_symm_apply (s : Set.Ioo (0 : ℝ) (2 / 5 : ℝ)) :
+    (example51QuadBijection.symm s : ℝ) = Real.sqrt ((2 / 5) * s.1) := rfl
+
+/-- **Example 5.3 (two explicit distinct labelings inducing the same Lubczonok space)**:
 On `V = ℝ²` with `ν(e₁) = 4/5` (`0.8`) and `ν(e₂) = 2/5` (`0.4`), the identity bijection
 `f₁(t) = t` and quadratic bijection `f₂(t) = t² / (2/5)` on `(0, 2/5)` are distinct (`f₁ ≠ f₂`),
 produce distinct fuzzy labelings `μ₁ ≠ μ₂`, and both induce `witnessLubczonokFinTwo`. -/
@@ -481,6 +509,51 @@ theorem example51_distinct_labelings_same_lubczonok :
     linarith [hlast_eq]
   rw [h1, h2] at hev
   exact b.ne_zero (Fin.last 1) hev.symm
+
+/-- **Example 5.3 (Infinitely many distinct fuzzy labelings)**:
+The Lubczonok fuzzy vector space `witnessLubczonokFinTwo` on `ℝ²` admits infinitely many
+distinct fuzzy labelings on `⊥ ≤ ℝ²` inducing it. -/
+theorem example53_infinite_distinct_labelings_same_lubczonok :
+    Set.Infinite
+      {μ : FuzzyLabeling (⊥ : Submodule ℝ (EuclideanSpace ℝ (Fin 2))) |
+        μ.inducedLubczonok = witnessLubczonokFinTwo.toLFuzzySet} := by
+  let b : Module.Basis (Fin 2) ℝ (EuclideanSpace ℝ (Fin 2)) :=
+    (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
+  have h0 : witnessLubczonokFinTwo 0 = 1 := witnessGradeFinTwo_zero
+  have hb_lt_one : ∀ i : Fin 2, witnessLubczonokFinTwo (b i) < 1 := by
+    intro i
+    fin_cases i
+    · have hw0 : witnessLubczonokFinTwo (b 0) = ⟨4 / 5, by norm_num, by norm_num⟩ :=
+        witnessGradeFinTwo_axis (b.ne_zero 0) (by simp [b])
+      change witnessLubczonokFinTwo (b 0) < 1
+      rw [hw0]; exact Subtype.mk_lt_mk.mpr (by norm_num)
+    · have hw1 : witnessLubczonokFinTwo (b 1) = ⟨2 / 5, by norm_num, by norm_num⟩ :=
+        witnessGradeFinTwo_off (by simp [b])
+      change witnessLubczonokFinTwo (b 1) < 1
+      rw [hw1]; exact Subtype.mk_lt_mk.mpr (by norm_num)
+  have hb_pos : ∀ i : Fin 2, 0 < witnessLubczonokFinTwo (b i) := by
+    intro i
+    fin_cases i
+    · have hw0 : witnessLubczonokFinTwo (b 0) = ⟨4 / 5, by norm_num, by norm_num⟩ :=
+        witnessGradeFinTwo_axis (b.ne_zero 0) (by simp [b])
+      change 0 < witnessLubczonokFinTwo (b 0)
+      rw [hw0]; exact Subtype.mk_lt_mk.mpr (by norm_num)
+    · have hw1 : witnessLubczonokFinTwo (b 1) = ⟨2 / 5, by norm_num, by norm_num⟩ :=
+        witnessGradeFinTwo_off (by simp [b])
+      change 0 < witnessLubczonokFinTwo (b 1)
+      rw [hw1]; exact Subtype.mk_lt_mk.mpr (by norm_num)
+  have hb_strictAnti : StrictAnti (fun i : Fin 2 ↦ witnessLubczonokFinTwo (b i)) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp at hij
+    have hw0 : witnessLubczonokFinTwo (b 0) = ⟨4 / 5, by norm_num, by norm_num⟩ :=
+      witnessGradeFinTwo_axis (b.ne_zero 0) (by simp [b])
+    have hw1 : witnessLubczonokFinTwo (b 1) = ⟨2 / 5, by norm_num, by norm_num⟩ :=
+      witnessGradeFinTwo_off (by simp [b])
+    change witnessLubczonokFinTwo (b 1) < witnessLubczonokFinTwo (b 0)
+    rw [hw0, hw1]
+    exact Subtype.mk_lt_mk.mpr (by norm_num)
+  exact infinite_reprLabelingOfBasis_inducedLubczonok_eq
+    witnessLubczonokFinTwo h0 b hb_lt_one hb_pos hb_strictAnti
 
 end Remark51AndExample51
 

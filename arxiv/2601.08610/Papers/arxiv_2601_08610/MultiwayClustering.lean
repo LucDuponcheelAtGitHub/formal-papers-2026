@@ -58,7 +58,7 @@ dyad-level versus node-level effective variance scaling from Guo, Toulis, and Wa
 * Section 5 and Section 5.1 (Scenario A): Section 1 below.
 * Section 5.2 (Scenario B panel models): Section 2 below.
 * Section 5.3 (Scenario C two-way layouts with variable cell sizes $\ell_{ij}$): Section 3 below.
-* Section 5.4 (Scenario D irregular designs, Figure 1 `\label{fig:perm_twoway}`): Section 4 below.
+* Section 5.4 (Scenario D irregular designs, Figure 1): Section 4 below.
 * Section 6.1 and Appendix E:
   Section 5 below.
 
@@ -160,7 +160,7 @@ def IsThreeWayExchangeable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) {
     (ε : Ω → Fin m → Fin n → Fin ℓ → ℝ) : Prop :=
   ∀ (π : Equiv.Perm (Fin m)) (σ : Equiv.Perm (Fin n)) (ψ : Equiv.Perm (Fin ℓ)),
     Measure.map (fun ω i j l ↦ ε ω (π i) (σ j) (ψ l)) μ = Measure.map ε μ
-@[simp, grind =] theorem isThreeWayExchangeable_iff {Ω : Type*} [MeasurableSpace Ω]
+@[grind =] theorem isThreeWayExchangeable_iff {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) {m n ℓ : ℕ} (ε : Ω → Fin m → Fin n → Fin ℓ → ℝ) : IsThreeWayExchangeable μ ε ↔
       ∀ (π : Equiv.Perm (Fin m)) (σ : Equiv.Perm (Fin n)) (ψ : Equiv.Perm (Fin ℓ)),
         Measure.map (fun ω i j l ↦ ε ω (π i) (σ j) (ψ l)) μ = Measure.map ε μ := by rfl
@@ -318,7 +318,7 @@ def IsPanelExchangeable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) {m n
     (ε : Ω → Fin m → Fin n → Fin ℓ → ℝ) : Prop :=
   ∀ (π : Equiv.Perm (Fin m)) (σ : Equiv.Perm (Fin n)),
     Measure.map (fun ω i j t ↦ ε ω (π i) (σ j) t) μ = Measure.map ε μ
-@[simp, grind =] theorem isPanelExchangeable_iff {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+@[grind =] theorem isPanelExchangeable_iff {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     {m n ℓ : ℕ} (ε : Ω → Fin m → Fin n → Fin ℓ → ℝ) : IsPanelExchangeable μ ε ↔
       ∀ (π : Equiv.Perm (Fin m)) (σ : Equiv.Perm (Fin n)),
         Measure.map (fun ω i j t ↦ ε ω (π i) (σ j) t) μ = Measure.map ε μ := by rfl
@@ -511,7 +511,7 @@ def IsWithinCellExchangeable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (ε : Ω → ∀ (i : Fin m) (j : Fin n), Fin (ℓCell i j) → ℝ) : Prop :=
   ∀ (ψ : ∀ (i : Fin m) (j : Fin n), Equiv.Perm (Fin (ℓCell i j))),
     Measure.map (fun ω i j l ↦ ε ω i j (ψ i j l)) μ = Measure.map ε μ
-@[simp, grind =] theorem isWithinCellExchangeable_iff {Ω : Type*} [MeasurableSpace Ω]
+@[grind =] theorem isWithinCellExchangeable_iff {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) {m n : ℕ} (ℓCell : Fin m → Fin n → ℕ)
     (ε : Ω → ∀ (i : Fin m) (j : Fin n), Fin (ℓCell i j) → ℝ) : IsWithinCellExchangeable μ ℓCell ε ↔
       ∀ (ψ : ∀ (i : Fin m) (j : Fin n), Equiv.Perm (Fin (ℓCell i j))),

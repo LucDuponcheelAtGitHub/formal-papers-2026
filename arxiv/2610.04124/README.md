@@ -1,16 +1,18 @@
 # Proper Hat Guessing Number Upper Bound (`arXiv:2610.04124`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Title**: *An upper bound on the proper hat guessing number of graphs*
 - **Author**: Ioannis Kakatelis
-- **Source**: `arXiv:2610.04124v1` (staged source dated `2026-10-06`; compiled `main.tex`, licensed under CC BY 4.0)
+- **Source**: `arXiv:2610.04124v2` (staged source dated `2026-10-06`; compiled `main.tex`, licensed under CC BY 4.0)
 - **Lean Modules**: `Papers.arxiv_2610_04124.AuxiliaryGraph`, `Papers.arxiv_2610_04124.MainBound`, `Papers.arxiv_2610_04124.RandomGraph`, `Papers.arxiv_2610_04124.Errata`
 - **Axiom Profile**: standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`); zero `sorry` and zero extra axioms.
 
 ## Formalization Notes
 
-Source reference: Ioannis Kakatelis, *An upper bound on the proper hat guessing number of graphs*, `arXiv:2610.04124v1` (staged source dated `2026-10-06`; compiled `main.tex`).
+Source reference: Ioannis Kakatelis, *An upper bound on the proper hat guessing number of graphs*, `arXiv:2610.04124v2` (staged source dated `2026-10-06`; compiled `main.tex`).
 
 Every statement discrepancy below is witnessed by a compiling Lean counterexample on genuine finite `SimpleGraph` carriers in `Papers.arxiv_2610_04124.Errata` (`Papers/arxiv_2610_04124/Errata.lean`), and the sharpened amended statements are proved in `Papers.arxiv_2610_04124.AuxiliaryGraph` and `Papers.arxiv_2610_04124.MainBound`.
 
@@ -52,7 +54,7 @@ Every statement discrepancy below is witnessed by a compiling Lean counterexampl
 - **Title**: *An upper bound on the proper hat guessing number of graphs*
 - **Author(s)**: Ioannis Kakatelis
 - **Copyright**: Copyright © 2026 Ioannis Kakatelis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.04124v1 (`arXiv:2610.04124v1`)
+- **Source**: https://arxiv.org/abs/2610.04124v2 (`arXiv:2610.04124v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

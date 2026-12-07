@@ -294,6 +294,8 @@ public theorem push_cat_telescope {φ : ℕ} {α W : Type*}
     (hcat : f.cat.size ≤ o + headCatSize st / 4)
     (htel : 3 * stackCatSum st + headCatSize st ≤ 4 * origSum) :
     3 * stackCatSum (f :: st) + headCatSize (f :: st) ≤ 4 * (o + origSum) := by
+  cases f
+  dsimp only at hcat
   simp only [stackCatSum, headCatSize]
   omega
 

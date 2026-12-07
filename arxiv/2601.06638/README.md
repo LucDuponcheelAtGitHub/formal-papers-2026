@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2601.06638v1`: *A Conservative Log-Size Master Equation for Fragmentation PBEs: Jump Transport, Drift--Diffusion Asymptotics, and PSD Inference*
+# Formalization of `arXiv:2601.06638v2`: *A Conservative Log-Size Master Equation for Fragmentation PBEs: Jump Transport, Drift--Diffusion Asymptotics, and PSD Inference*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A Conservative Log-Size Master Equation for Fragmentation PBEs: Jump Transport, Drift--Diffusion Asymptotics, and PSD Inference*
 - **Author(s)**: Juan J. Segura
 - **Copyright**: Copyright © 2026 Juan J. Segura (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.06638 (`arXiv:2601.06638v1`); arXiv cond-mat.stat-mech (2026)
+- **Source**: https://arxiv.org/abs/2601.06638 (`arXiv:2601.06638v2`); arXiv cond-mat.stat-mech (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Mathematical Scope
 
-This directory contains a Lean 4 formalization of the mathematical definitions, integral transforms, operator identities, asymptotic reductions, inverse reconstruction formulas, and analytical benchmark models in `arXiv:2601.06638v1`. All declarations reside in `namespace Papers.arxiv_2601_06638` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a Lean 4 formalization of the mathematical definitions, integral transforms, operator identities, asymptotic reductions, inverse reconstruction formulas, and analytical benchmark models in `arXiv:2601.06638v2`. All declarations reside in `namespace Papers.arxiv_2601_06638` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Section 4**: Number-density and mass-density fragmentation population balance equations (`\eqref{eq:PBE-number}`–`\eqref{eq:bm-def}`), total mass conservation $\mathrm{d}M/\mathrm{d}t = 0$ via differentiation under the integral sign, self-similar selection and daughter kernels (`\eqref{eq:selfsimilar}`–`\eqref{eq:B-norm}`), log-size coordinate change $\xi = \ln(x / x_0)$ (`\eqref{eq:pdef}`), the exact conservative log-size jump master equation (`\eqref{eq:master}`–`\eqref{eq:Knorm}`), and an unconditional Ziff--McGrady (1985) analytical non-vacuity witness.
 - **Section 5**: Nonlocal jump operator $L$ (`\eqref{eq:Ldef}`), formal $L^2(\mathbb{R})$ adjoint $L^\dagger$, full integral-kernel GKSL generator (`\eqref{eq:diag}`–`\eqref{eq:GKSL}`), diagonal reproduction proof (Claim, lines 247–252) including vanishing commutator for arbitrary $H_0$, finite-grid bridge to `QuantumInformation.lindbladOp`, and constrained squared-amplitude inverse parameterization preserving nonnegativity and unit normalization.
@@ -23,12 +25,12 @@ This directory contains a Lean 4 formalization of the mathematical definitions, 
 
 ## Formalization Notes
 
-1. **Detailed-Balance Drift Sign and Half-Potential Normalization (Section 7 , `A_Conservative_Log-Size_Master_Equation_for_Fragmentation_PBEs__Jump_Transport_Drift___Diffusion_Asymptotics_and_PSD_Inference.tex:289-311`, `arXiv:2601.06638v1`)**:
+1. **Detailed-Balance Drift Sign and Half-Potential Normalization (Section 7 , `A_Conservative_Log-Size_Master_Equation_for_Fragmentation_PBEs__Jump_Transport_Drift___Diffusion_Asymptotics_and_PSD_Inference.tex:289-311`, `arXiv:2601.06638v2`)**:
    - Combining Eq. `\eqref{eq:DB}` $A(\xi) = 2 D(\xi)\Phi'(\xi)$ literally with the negative-exponent similarity transform $p(\xi,t) = \mathrm{e}^{-\Phi(\xi)}\psi(\xi,t)$ (`\eqref{eq:sim}`) inside Eq. `\eqref{eq:FP}` leaves an uncancelled first-derivative term $-4 D_0 \Phi'(\xi)\partial_\xi\psi$ for constant diffusivity $D(\xi) = D_0$, and Eq. `\eqref{eq:ss-square}` writes $p_{\mathrm{ss}}(\xi) \propto \mathrm{e}^{-\Phi(\xi)} = \phi_0(\xi)^2$ rather than $\mathrm{e}^{-2\Phi(\xi)} = \phi_0(\xi)^2$ for $\phi_0(\xi) = \mathrm{e}^{-\Phi(\xi)}$.
    - `Papers.arxiv_2601_06638.literal_eq17_eq18_retains_first_deriv_counterexample` proves an explicit standard-Lean-axioms counterexample at $\xi = 0$ ($D \equiv 1$, $\Phi(\xi) = \xi$, $A \equiv 2$, $\psi(\xi) = \xi$), where $L_{\mathrm{FP}}(\mathrm{e}^{-\Phi}\psi)(0) = -4 \ne 0$ while $D(0)\psi''(0) - U_{\mathrm{eff}}(0)\psi(0) = 0$ for every potential $U_{\mathrm{eff}}$.
    - Repaired statements in `Papers/arxiv_2601_06638/DetailedBalanceSpectral.lean` formalize all three consistent conventions: (i) `Papers.arxiv_2601_06638.fokkerPlanckOp_similarityTransform_eq_imagTimeSchrodingerOp` ($A(\xi) = -2 D_0 \Phi'(\xi)$ with $p = \mathrm{e}^{-\Phi}\psi$, giving $p_{\mathrm{ss}} = \mathrm{e}^{-2\Phi} = \phi_0^2$), (ii) `Papers.arxiv_2601_06638.fokkerPlanckOp_posSimilarityTransform_eq_imagTimeSchrodingerOp` ($A(\xi) = +2 D_0 \Phi'(\xi)$ with $p = \mathrm{e}^{+\Phi}\psi$), and (iii) `Papers.arxiv_2601_06638.fokkerPlanckOp_halfPotential_similarityTransform_eq_imagTimeSchrodingerOp` (half-potential $\Psi = 2\Phi$: $A(\xi) = -D_0 \Psi'(\xi)$ with $p = \mathrm{e}^{-\Psi/2}\psi$, giving $\phi_0 = \mathrm{e}^{-\Psi/2}$ and $p_{\mathrm{ss}} = \phi_0^2 = \mathrm{e}^{-\Psi}$), together with `imagTimeSchrodingerOp_exp_neg_eq_zero`, `stationaryDensity_eq_groundState_sq`, `fokkerPlanckCurrent_groundState_sq_eq_zero`, and `detailedBalance_gaussian_witness`.
 
-2. **Variable-Diffusivity Similarity Drift Correction (Section 7 , `A_Conservative_Log-Size_Master_Equation_for_Fragmentation_PBEs__Jump_Transport_Drift___Diffusion_Asymptotics_and_PSD_Inference.tex:289-306`, `arXiv:2601.06638v1`)**:
+2. **Variable-Diffusivity Similarity Drift Correction (Section 7 , `A_Conservative_Log-Size_Master_Equation_for_Fragmentation_PBEs__Jump_Transport_Drift___Diffusion_Asymptotics_and_PSD_Inference.tex:289-306`, `arXiv:2601.06638v2`)**:
    - When $D(\xi)$ varies spatially, expanding $\partial_{\xi\xi}(D(\xi)\mathrm{e}^{-\Phi(\xi)}\psi)$ produces an additional $2 D'(\xi)\partial_\xi(\mathrm{e}^{-\Phi}\psi)$ contribution, so cancelling $\partial_\xi\psi$ in Eq. `\eqref{eq:FP}` requires $A(\xi) = 2 D'(\xi) - 2 D(\xi)\Phi'(\xi)$ rather than $-2 D(\xi)\Phi'(\xi)$ (while zero-current stationarity $J = 0$ for $p_{\mathrm{ss}} = \mathrm{e}^{-2\Phi}$ corresponds to $A(\xi) = D'(\xi) - 2 D(\xi)\Phi'(\xi)$).
    - `Papers.arxiv_2601_06638.variable_diffusivity_omit_deriv_D_counterexample` proves an explicit counterexample at $\xi = 0$ with $D(\xi) = \mathrm{e}^\xi$, $\Phi \equiv 0$, $A \equiv 0$, $\psi(\xi) = \xi$ ($L_{\mathrm{FP}}(\mathrm{e}^{-\Phi}\psi)(0) = 2 \ne 0$).
    - The general variable-$D(\xi)$ similarity reduction is proved in `Papers.arxiv_2601_06638.fokkerPlanckOp_variableD_similarityTransform_eq_imagTimeSchrodingerOp` and zero-current stationarity in `Papers.arxiv_2601_06638.fokkerPlanckCurrent_variableD_stationary_eq_zero`.

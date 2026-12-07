@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,27 +27,27 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 /-!
-# Singular-Series Mellin Evaluation (`§5`, `Proposition \ref{prop:Q-evaluation}`, `(5.6)`--`(5.7)`)
+# Singular-Series Mellin Evaluation (`§5`, `Proposition 5.3`, `(5.6)`--`(5.7)`)
 
-Formalization of `Proposition \ref{prop:Q-evaluation}` (equations `(5.6)`--`(5.7)`) in Section 5
-(`\label{sec:singular}`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of
-fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`).
+Formalization of `Proposition 5.3` (equations `(5.6)`--`(5.7)`) in Section 5 of SeungJu Lee,
+*The Hardy--Littlewood asymptotic for prime pairs of
+fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 
 ## Main definitions and theorems
 
-- `Papers.«arxiv-2610.32672».shiftWeightedIntegral`: the shifted integral
+- `Papers.arxiv_2610_32672.shiftWeightedIntegral`: the shifted integral
   `K_{W, a} = ∫_0^∞ W(u)^2 a(u) / u du` in `(5.6)`.
-- `Papers.«arxiv-2610.32672».isSmoothCompactWeight_sq`: closure of `C_c^∞((1, κ_h))` under
+- `Papers.arxiv_2610_32672.isSmoothCompactWeight_sq`: closure of `C_c^∞((1, κ_h))` under
   squaring.
-- `Papers.«arxiv-2610.32672».contourRemainder_weighted_mean_sq_evaluated`: `Proposition`
-  `\ref{prop:Q-evaluation}` evaluating the `(2 η)`-contour main term in `(4.10)` as
+- `Papers.arxiv_2610_32672.contourRemainder_weighted_mean_sq_evaluated`: `Proposition 5.3`
+  evaluating the `(2 η)`-contour main term in `(4.9)` as
   `± T 𝔖(h) K_{W, a}` via contour shifting to `Re z = 3/2`, Dirichlet series expansion,
   Mellin inversion, and Fourier gap separation.
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 5
-  (`\label{sec:singular}`, `(5.6)`--`(5.7)`, `Proposition \ref{prop:Q-evaluation}`).
+  (`(5.6)`--`(5.7)`, `Proposition 5.3`).
 
 ## Formalization notes
 
@@ -979,7 +979,7 @@ private lemma gap_separation_eval {h : ℕ} (hh : 1 ≤ h) {W : ℝ → ℝ}
         simp [hφ0]
     rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioi hzero]; simp
 
-/-! ### Main Evaluation (`Proposition \ref{prop:Q-evaluation}`, `(5.6)`--`(5.7)`) -/
+/-! ### Main Evaluation (`Proposition 5.3`, `(5.6)`--`(5.7)`) -/
 
 private lemma contourRemainder_weighted_mean_sq_signed {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -1094,7 +1094,7 @@ private lemma contourRemainder_weighted_mean_sq_signed {ϑ ν : ℝ} (hϑ_lo : 1
     Real.norm_eq_abs] at hbd_x
   exact hbd_x
 
-/-- **`Proposition \ref{prop:Q-evaluation}` (`(5.6)`--`(5.7)`)**: under `ZetaRatiosHypothesis ϑ ν`
+/-- **`Proposition 5.3` (`(5.6)`--`(5.7)`)**: under `ZetaRatiosHypothesis ϑ ν`
 with `1/2 ≤ ϑ < ϑ_*`, `0 < ν ≤ 1/4`, `h ≥ 1`, `W ∈ C_c^∞((1, κ_h))`, and
 `0 < ε < 7/8 - ϑ`, for `T = 2 π x` and all sufficiently large `x`,
 `∫_0^∞ g_±(t / T) |Q_x(t)|^2 dt = D_x ± T 𝔖(h) K_{W, a} + O_{W, ε}(x^{ϑ + 1/8 + ε})`. -/

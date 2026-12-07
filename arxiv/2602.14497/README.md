@@ -1,5 +1,7 @@
 # On Anti-Confinement Estimates for Self-Repelling Random Walks (`arXiv:2602.14497`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two minor statement discrepancies identified while formalizing the compiled source `main.tex` (`arXiv:2602.14497`) by Tobias Schmidt and Mark Sellke, together with compiling Lean 4 counterexamples in [`Errata.lean`](Papers/arxiv_2602_14497/Errata.lean) and brief formalization notes.
@@ -32,7 +34,7 @@ The notes below record two minor statement discrepancies identified while formal
 - **Title**: *On Anti-Confinement Estimates for Self-Repelling Random Walks*
 - **Author(s)**: Tobias Schmidt, Mark Sellke
 - **Copyright**: Copyright © 2026 Tobias Schmidt, Mark Sellke (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.14497 (`arXiv:2602.14497`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2602.14497 (`arXiv:2602.14497v1`); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

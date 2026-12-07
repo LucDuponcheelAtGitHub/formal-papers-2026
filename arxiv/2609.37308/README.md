@@ -1,12 +1,14 @@
 # Hybrid Joint-Selective Optimization: Reduced-Space Levenberg-Marquardt Refinement of Low-Dimensional Parameters of Interest (`arXiv:2609.37308`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, conditional descent analysis, and benchmark problem formulations in `arXiv:2609.37308`.
 
 ## Formalization Notes
 
 - **Authors**: Muhammad Luthfi Shahab, Gabriella Alfa Indahsari, Imam Mukhlash, Hadi Susanto
 - **Title**: *Hybrid Joint-Selective Optimization: Reduced-Space Levenberg-Marquardt Refinement of Low-Dimensional Parameters of Interest*
-- **Source**: `arXiv:2609.37308` (`https://arxiv.org/abs/2609.37308`)
+- **Source**: `arXiv:2609.37308v1` (`https://arxiv.org/abs/2609.37308`)
 
 None.
 

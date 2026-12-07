@@ -80,7 +80,7 @@ interference kernels, and linear exposure interference.
   left-hand side of `|⟨1, s(z) - s(1)⟩| ≤ |vᵀ (1 - z)|`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -153,7 +153,7 @@ theorem cut_minimization_eq {W : Matrix ι ι ℝ} (hSym : W.IsSymm)
   rw [hsplit, hsymSum]; ring
 
 /-- Effective resistance matrix `R_{ij} = L†_{ii} + L†_{jj} - 2 L†_{ij}`. -/
-def effectiveResistanceMatrix (L : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+@[expose] def effectiveResistanceMatrix (L : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦
     L.covariancePseudoInverse i i + L.covariancePseudoInverse j j -
       2 * L.covariancePseudoInverse i j
@@ -561,7 +561,7 @@ section NormalizedAndSpectralHomophily
 variable {ι : Type*} [Fintype ι]
 
 /-- Symmetric normalized Laplacian `L_sym = I - D^{-1/2} W D^{-1/2}` (Appendix C.1, Remark 7). -/
-def symmNormalizedLaplacian [DecidableEq ι] (W : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+@[expose] def symmNormalizedLaplacian [DecidableEq ι] (W : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   1 - Matrix.diagonal (fun i ↦ (Real.sqrt (weightedDegree W i))⁻¹) * W *
     Matrix.diagonal (fun i ↦ (Real.sqrt (weightedDegree W i))⁻¹)
 
@@ -716,7 +716,7 @@ section NeighborhoodAndLinearExposure
 variable {ι : Type*} [Fintype ι]
 
 /-- Random-walk normalized graph Laplacian `L_rw = I - D^{-1} W` (`neighborhood_interference`). -/
-def normRWLaplacian [DecidableEq ι] (W : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+@[expose] def normRWLaplacian [DecidableEq ι] (W : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   1 - Matrix.diagonal (fun i ↦ (weightedDegree W i)⁻¹) * W
 
 /-- When all vertex degrees are nonzero, `normRWLaplacian W = D^{-1} L`. -/

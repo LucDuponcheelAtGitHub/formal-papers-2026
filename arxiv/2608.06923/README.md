@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.06923`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Stability of Differential Stochastic Variational Inequalities with History-Dependent Responses and Transfer Learning* (`arXiv:2608.06923`, 2026-08-07) inside `namespace Papers.arxiv_2608_06923`.
 
 Every theorem, lemma, counterexample, and non-vacuity witness in this formalization is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external conjecture or megatheorem axioms. Four local discrepancies identified in the source preprint are documented with `sorry`-free counterexamples and sharp amended theorems in [Formalization Notes](#formalization-notes).

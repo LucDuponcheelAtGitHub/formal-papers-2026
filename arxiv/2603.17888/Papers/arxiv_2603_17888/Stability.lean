@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: A. I. Komech, E. A. Kopylova, "On single-frequency asymptotics
    for the Maxwell-Bloch equations: pure states", arXiv:2603.17888 (2026-03-30),
-   https://arxiv.org/abs/2603.17888v1. Copyright (c) 2026 A. I. Komech and
+   https://arxiv.org/abs/2603.17888v5. Copyright (c) 2026 A. I. Komech and
    E. A. Kopylova, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/, legal code:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Linearization and Spectral Stability of Harmonic States
 
 Formalization of Section 6 of A. I. Komech and E. A. Kopylova, *On
-single-frequency asymptotics for the Maxwell--Bloch equations: pure states* (`arXiv:2603.17888v1`,
+single-frequency asymptotics for the Maxwell--Bloch equations: pure states* (`arXiv:2603.17888v5`,
 2026-03-30):
 
 1. **Fréchet derivative, Jacobian, and `U(1)` coordinate rotation**:
@@ -35,7 +35,7 @@ single-frequency asymptotics for the Maxwell--Bloch equations: pure states* (`ar
    derivative `hasFDerivAt_avgResField`, raw and equilibrium Jacobian matrices `avgResRawMatrix` and
    `avgResEqMatrix`, unit-rotation equivariance `avgResFDeriv_rot_unit`, and the aligned Jacobian
    `avgResRotatedMatrix`, together with `mafo_sign_erratum_counterexample` witnessing the swapped
-   `±b₁ w` off-diagonal signs in `\label{mafo}` (lines 1608, 1612 of `arXiv:2603.17888v1`).
+   `±b₁ w` off-diagonal signs in `\label{mafo}` (lines 1608, 1612 of `arXiv:2603.17888v5`).
 2. **Zero-inversion harmonic states (`\label{mafo2}`, Lemma `\label{c0}`)**:
    exact matrix reduction `harmonicZeroMatrix`, characteristic polynomial
    `(X + C (p * γ₁ / 2)) ^ 2 * (X ^ 2 + C ((p * b₁ * w_±) ^ 2))`, pure-imaginary roots
@@ -90,11 +90,11 @@ single-frequency asymptotics for the Maxwell--Bloch equations: pure states* (`ar
 
 ## Formalization Notes
 
-- In `\label{mafo}` of `arXiv:2603.17888v1` (lines 1608, 1612), the `(2, 3)` and `(3, 2)` entries of
+- In `\label{mafo}` of `arXiv:2603.17888v5` (lines 1608, 1612), the `(2, 3)` and `(3, 2)` entries of
   the rotated Jacobian are printed as `-b₁ w` and `+b₁ w`, contradicting `\label{diff2}` and
   `\label{mafo2}`; the true signs are `+b₁ w` at `(2, 3)` and `-b₁ w` at `(3, 2)`, witnessed by
   `mafo_sign_erratum_counterexample`.
-- In `\label{lam1}` of `arXiv:2603.17888v1` (lines 1690, 1721, 1729), solving `det (2 J - λ) = 0`
+- In `\label{lam1}` of `arXiv:2603.17888v5` (lines 1690, 1721, 1729), solving `det (2 J - λ) = 0`
   yields eigenvalues of `2 J` rather than `J`, inflating `λ_{1,2}` and `p λ_{1,2}` by a factor
   of `2` (true formula `(1 / 4) * (-γ₁ ± √(γ₁ ^ 2 + 4 * b₁ * vka₁ * I(Q)))`), witnessed by
   `lam1_factor_two_erratum_counterexample`.
@@ -579,7 +579,7 @@ theorem isHurwitzStable_smul_avgResFDeriv_iff_rotated {P : MBEParams} (hres : P.
   simp only [ContinuousLinearMap.isHurwitzStable_iff, Matrix.isHurwitzStable_iff,
     charpoly_smul_avgResFDeriv_eq_rotated hres hp Ae hF hQ p]
 
-/-- Printed `\label{mafo}` Jacobian matrix (lines 1604--1613 of `arXiv:2603.17888v1`) having
+/-- Printed `\label{mafo}` Jacobian matrix (lines 1604--1613 of `arXiv:2603.17888v5`) having
 `-b₁ * w` at `(2, 3)` and `+b₁ * w` at `(3, 2)`. -/
 noncomputable def printedMafoMatrix (P : MBEParams) (s w qNorm : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   let d := qNorm ^ 2 + 1
@@ -604,7 +604,7 @@ noncomputable def printedMafoMatrix (P : MBEParams) (s w qNorm : ℝ) : Matrix (
     | 3, 3 => diagG
 
 /-- Counterexample witnessing the sign discrepancy in `\label{mafo}` (lines 1608, 1612 of
-`arXiv:2603.17888v1`): for `P = unitResonantParams`, `Ae = 2`, and the rotated zero-inversion
+`arXiv:2603.17888v5`): for `P = unitResonantParams`, `Ae = 2`, and the rotated zero-inversion
 equilibrium `(M', Q') = (u * M_+, (1, 0))` (`w = √3 > 0`), the true Jacobian matrix
 `avgResRawMatrix` has `(2, 3)` entry `√3 > 0` and `(3, 2)` entry `-√3 < 0`, whereas
 `printedMafoMatrix` has `-√3` and `+√3`. -/
@@ -1329,7 +1329,7 @@ theorem not_isUniformlyStable_smul_avgResFDeriv_nonzeroMinus {P : MBEParams} (hr
     (exists_pos_eigenvalue_smul_avgResFDeriv_nonzeroMinus hres hpP hAe hlt hp) 0 0
 
 /-- Counterexample witnessing the factor-of-`2` discrepancy in `\label{lam1}` (lines 1690, 1721,
-1729 of `arXiv:2603.17888v1`): for `P` with `Ω = ω = 1, c = γ = p = 1, hbar = 16` and `Ae = 1/2`,
+1729 of `arXiv:2603.17888v5`): for `P` with `Ω = ω = 1, c = γ = p = 1, hbar = 16` and `Ae = 1/2`,
 `(M_+, Q_+)` is a genuine nonzero-inversion harmonic state (`‖Ae‖ < P.c * P.r`) with positive
 discriminant `disc = γ₁ ^ 2 + 4 * b₁ * vka₁ * I(Q_+) > 0`; both true roots `(-γ₁ ± √disc) / 4`
 vanish on the characteristic polynomial whereas both printed expressions `(-γ₁ ± √disc) / 2`

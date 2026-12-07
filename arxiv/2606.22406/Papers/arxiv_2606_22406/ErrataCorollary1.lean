@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.Moments.Variance
 
 /-!
-# Counterexample 1: Swapped Partition Indices in Corollary 1 (`arXiv:2606.22406v1`)
+# Counterexample 1: Swapped Partition Indices in Corollary 1 (`arXiv:2606.22406v2`)
 
 Formalizes a compiling, genuine-carrier counterexample for the swapped partition index discrepancy
-in Corollary 1 (, `AttentionLearningv6.tex:504-510`) of
+in Corollary 1 (`AttentionLearningv6.tex:502-511`) of
 Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax Attention Models*
-(`arXiv:2606.22406v1`).
+(`arXiv:2606.22406v2`).
 
 ## Main declarations
 
@@ -38,12 +38,12 @@ Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax Attention Models*
 ## Source correspondence
 
 * `AttentionLearningv6.tex`:
-  - Corollary 1 (, lines 504–510):
+  - Corollary 1 (lines 502–511):
     `counterexample_corollary_attention_partition`.
 
 ## Formalization Notes
 
-The displayed equations in Corollary 1 (, lines 504–510,
+The displayed equations in Corollary 1 (`AttentionLearningv6.tex:504-510`,
 numbered (47)–(48)) swap the informative partition `ℐ` and background noise partition `𝒩_o`,
 stating that `∑_{i ∈ ℐ} a_i(q_k, X) → 0` and `∑_{j ∈ 𝒩_o} a_j(q_k, X) → 1` a.s. as `k → ∞` and
 `R / (L - R) → ∞`. At `qStar = s • ξ` (`s ∈ {±1}`), the actual almost-sure limits (and limits in
@@ -515,7 +515,7 @@ private lemma prob_noiseAttentionMass_ge_le [IsProbabilityMeasure P] {d L : ℕ}
         dsimp [μ₀]
         ring
 
-/-- **Counterexample 1** (refuting Corollary 1, ,
+/-- **Counterexample 1** (refuting Corollary 1,
 `AttentionLearningv6.tex:504-510`): for any `d : ℕ`, `β θ : ℝ` (and in particular under `d ≥ 1`,
 `β > 0`, `θ > 0`), unit signal `ξ` (`‖ξ‖ = 1`), and target equilibrium `qStar ∈ {ξ, -ξ}`:
 1. For any partition instance `(L, v)` (`L ≥ 1`) and any query trajectory `q k → qStar`, the

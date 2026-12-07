@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.29284v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shruthi C. Bhat and B. R. Srivatsa Kumar, *On new identities connecting Ramanujan-Göllnitz-Gordon continued fraction and Ramanujan's continued fraction of order four* (`arXiv:2603.29284v2`; compiled source: `Identities_on_RGGCF_and_RCF_4_ArXiv_2.tex`).
 
 ## Source & Attribution

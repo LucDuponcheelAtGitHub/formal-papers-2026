@@ -45,13 +45,13 @@ algebraic/pseudoinverse calculus of Kronecker products.
 ## Source correspondence
 
 * `Djordjevic_Dincic_Djuric-Manuscript.tex`:
-  - Section 1 (`\label{YBME}`): `ybmeSolSet`.
+  - Section 1 (Eq. (1)): `ybmeSolSet`.
   - Section 1.1 (`vec(TLS) = (S^T \otimes T) vec(L)`): `vec_mul_mul`.
-  - Theorem `\label{ThmPenrose}` (`\label{SLTW}`):
+  - Theorem 1.1 (Eq. (3)):
     `exists_mul_mul_eq_iff_exists_isInnerInverse`,
     `isInnerInverse_mul_mul_eq_iff_exists`, `exists_mul_mul_eq_iff_pinv`.
   - Section 1.1 (`J_2(0)^\dag = J_2(0)^T`): `pinv_superdiagonalShift_two`.
-  - Proposition `\label{Kron}`: `pinv_kronecker`, `kronecker_properties`.
+  - Proposition 1.1: `pinv_kronecker`, `kronecker_properties`.
   - Section 2 (`\mathcal{S}_A`, `\mathcal{S}_A(Y)`): `ybmeSolSet`, `commutatorSolSet`.
 -/
 

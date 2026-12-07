@@ -10,16 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleNumber
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 
 /-!
 # Non-Ergodic Liouville Flow on `𝕋³` (Example 2)
@@ -46,9 +49,19 @@ are outside the scope of this formalization.
 - `Papers.arxiv_2610_12425.liouvillePotentialU`,
   `Papers.arxiv_2610_12425.liouvilleDriftV`: `(2πℤ)²`-periodic functions `u(y)` `(2.6)` and
   `v(y)` `(2.7)`.
-- `Papers.arxiv_2610_12425.liouvilleVectorField`, `liouvilleFlow`, `liouvilleInvariant`:
-  the incompressible drift `b(x, y)` `(2.11)`, its flow, and its `(2πℤ)³`-periodic continuous
-  non-constant invariant `F(x, y)` `(2.13)`.
+- `Papers.arxiv_2610_12425.hasDerivAt_liouvillePotentialU_dir`,
+  `Papers.arxiv_2610_12425.hasDerivAt_liouvillePotentialU_dir_at`,
+  `Papers.arxiv_2610_12425.contDiff_liouvilleDriftV`: directional derivative of `u` along
+  `y_0 = (1, -α)` and `C^∞` smoothness of `v` `(2.10)`.
+- `Papers.arxiv_2610_12425.liouvilleVectorField`,
+  `Papers.arxiv_2610_12425.contDiff_liouvilleVectorField`, `liouvilleFlow`,
+  `liouvilleInvariant`: the smooth incompressible drift `b(x, y)` `(2.11)`, its flow, and its
+  `(2πℤ)³`-periodic continuous non-constant invariant `F(x, y)` `(2.13)`.
+- `Papers.arxiv_2610_12425.liouvilleFlow_zero`, `Papers.arxiv_2610_12425.liouvilleFlow_add`,
+  `Papers.arxiv_2610_12425.hasDerivAt_liouvilleFlow`,
+  `Papers.arxiv_2610_12425.liouvilleFlow_eq_of_hasDerivAt`,
+  `Papers.arxiv_2610_12425.liouvilleInvariant_eq_const_of_hasDerivAt`: group law, ODE generation
+  and uniqueness for `Φ_t` `(2.2)`, `(2.13)`, and invariance of `F` along every ODE trajectory.
 - `Papers.arxiv_2610_12425.hasDerivAt_exp_mul_liouvilleMode`,
   `Papers.arxiv_2610_12425.liouville_fourier_mode_vanish`,
   `Papers.arxiv_2610_12425.liouville_mode_coeff_eq_zero_of_H1`: integrating-factor identity,
@@ -58,9 +71,13 @@ are outside the scope of this formalization.
 
 - Equations `(2.2)` and `(2.4)`–`(2.13)`: `exists_liouville_approx_seq`,
   `continuous_liouvillePotentialU`, `liouvillePotentialU_not_H1`,
-  `hasDerivAt_liouvillePotentialU_dir`, `liouvilleVectorField_div_free`,
+  `hasDerivAt_liouvillePotentialU_dir`, `hasDerivAt_liouvillePotentialU_dir_at`,
+  `contDiff_liouvilleDriftV`, `contDiff_liouvilleVectorField`,
+  `liouvilleVectorField_div_free`, `liouvilleFlow_zero`, `liouvilleFlow_add`,
+  `hasDerivAt_liouvilleFlow`, `liouvilleFlow_eq_of_hasDerivAt`,
   `continuous_liouvilleInvariant`, `liouvilleInvariant_not_const`,
-  `liouvilleInvariant_flow_invariant`, `liouvilleInvariant_periodic`.
+  `liouvilleInvariant_flow_invariant`, `liouvilleInvariant_eq_const_of_hasDerivAt`,
+  `liouvilleInvariant_periodic`.
 - Equations `(2.15)`–`(2.16)`: `hasDerivAt_exp_mul_liouvilleMode`, `liouville_fourier_mode_vanish`,
   `liouville_mode_coeff_eq_zero_of_H1`.
 
@@ -69,7 +86,7 @@ are outside the scope of this formalization.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -354,9 +371,131 @@ theorem hasDerivAt_liouvillePotentialU_dir {α : ℝ} {p q : ℕ → ℕ}
   rw [hF'_eq] at htsum
   exact htsum
 
+/-- **Example 2 (`(2.9)`–`(2.10)`)**: `v` is the directional derivative of `u` along the
+line `s ↦ y + s y_0` at every `t : ℝ`. -/
+theorem hasDerivAt_liouvillePotentialU_dir_at {α : ℝ} {p q : ℕ → ℕ}
+    (happrox : ∀ n : ℕ, 1 ≤ n → 1 ≤ p n ∧ n ^ 2 ≤ q n ∧
+      |(p n : ℝ) - α * (q n : ℝ)| ≤ 1 / ((q n : ℝ) ^ (n + 1)))
+    (y : ℝ × ℝ) (t : ℝ) :
+    HasDerivAt (fun s ↦ liouvillePotentialU p q (y.1 + s, y.2 - α * s))
+      (liouvilleDriftV α p q (y.1 + t, y.2 - α * t)) t := by
+  have h0 := hasDerivAt_liouvillePotentialU_dir happrox (y.1 + t, y.2 - α * t)
+  let g : ℝ → ℝ := fun s ↦ s - t
+  have hg : HasDerivAt g 1 t := by simpa [g] using (hasDerivAt_id t).sub_const t
+  have h0' : HasDerivAt (fun s ↦ liouvillePotentialU p q (y.1 + t + s, y.2 - α * t - α * s))
+      (liouvilleDriftV α p q (y.1 + t, y.2 - α * t)) (g t) := by
+    simpa [g, sub_self] using h0
+  have hshift := h0'.comp t hg
+  have hfun : (fun s ↦ liouvillePotentialU p q (y.1 + t + (s - t), y.2 - α * t - α * (s - t))) =
+      fun s ↦ liouvillePotentialU p q (y.1 + s, y.2 - α * s) := by
+    ext s
+    congr 2 <;> ring
+  rw [← hfun]
+  simpa [Function.comp_def, g] using hshift
+
+/-- **Example 2 (`(2.10)`, smoothness of `v`)**: Under the Diophantine approximation bound
+`(2.4)`–`(2.5)`, `v` is `C^∞` on `ℝ²` (and hence on `𝕋²`). -/
+theorem contDiff_liouvilleDriftV {α : ℝ} {p q : ℕ → ℕ}
+    (happrox : ∀ n : ℕ, 1 ≤ n → 1 ≤ p n ∧ n ^ 2 ≤ q n ∧
+      |(p n : ℝ) - α * (q n : ℝ)| ≤ 1 / ((q n : ℝ) ^ (n + 1))) :
+    ContDiff ℝ (⊤ : ℕ∞) (liouvilleDriftV α p q) := by
+  let term : ℕ → ℝ × ℝ → ℝ := fun n y ↦
+    (1 / ((n + 1 : ℝ) ^ 2)) * ((p (n + 1) : ℝ) - α * (q (n + 1) : ℝ)) *
+      Real.sin ((p (n + 1) : ℝ) * y.1 + (q (n + 1) : ℝ) * y.2)
+  change ContDiff ℝ (⊤ : ℕ∞) (fun y ↦ -∑' n : ℕ, term n y)
+  refine ContDiff.neg (contDiff_tsum_of_eventually (f := term) (N := (⊤ : ℕ∞))
+    (v := fun k n ↦ (|α| + 2) ^ k / ((n + 1 : ℝ) ^ 2)) ?_ ?_ ?_)
+  · intro n
+    dsimp [term]
+    fun_prop
+  · intro k _
+    refine (summable_one_div_nat_add_one_sq.mul_left ((|α| + 2) ^ k)).congr fun n ↦ ?_
+    ring
+  · intro k _
+    rw [Nat.cofinite_eq_atTop, Filter.eventually_atTop]
+    refine ⟨k, fun n hn y ↦ ?_⟩
+    let c : ℝ := (1 / ((n + 1 : ℝ) ^ 2)) * ((p (n + 1) : ℝ) - α * (q (n + 1) : ℝ))
+    let L : (ℝ × ℝ) →L[ℝ] ℝ :=
+      (p (n + 1) : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+        (q (n + 1) : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ
+    have hcomp : term n = (fun t ↦ c * Real.sin t) ∘ L := by
+      ext z
+      simp [term, c, L]
+    have hf_smooth : ContDiff ℝ (⊤ : WithTop ℕ∞) (fun t : ℝ ↦ c * Real.sin t) := by fun_prop
+    have hle1 : ‖iteratedFDeriv ℝ k (term n) y‖ ≤
+        ‖iteratedFDeriv ℝ k (fun t : ℝ ↦ c * Real.sin t) (L y)‖ * ‖L‖ ^ k := by
+      rw [hcomp]
+      exact L.norm_iteratedFDeriv_comp_right_le hf_smooth y le_top
+    have hderiv_bound : ‖iteratedFDeriv ℝ k (fun t : ℝ ↦ c * Real.sin t) (L y)‖ ≤ |c| := by
+      rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv,
+        iteratedDeriv_const_mul_field, Real.norm_eq_abs, abs_mul]
+      exact mul_le_of_le_one_right (abs_nonneg c) (Real.abs_iteratedDeriv_sin_le_one k (L y))
+    obtain ⟨_, hq_ge, hdiff_le⟩ := happrox (n + 1) (Nat.succ_pos n)
+    have hq_ge1 : (1 : ℝ) ≤ (q (n + 1) : ℝ) := by
+      have : 1 ≤ (n + 1) ^ 2 := Nat.one_le_pow 2 (n + 1) (Nat.succ_pos n)
+      exact_mod_cast this.trans hq_ge
+    have hq_pos : (0 : ℝ) < (q (n + 1) : ℝ) := by linarith
+    have hc_le : |c| ≤ (1 / ((n + 1 : ℝ) ^ 2)) * (1 / ((q (n + 1) : ℝ) ^ (n + 2))) := by
+      dsimp [c]
+      rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / ((n + 1 : ℝ) ^ 2))]
+      exact mul_le_mul_of_nonneg_left hdiff_le (by positivity)
+    have hdiff_le1 : |(p (n + 1) : ℝ) - α * (q (n + 1) : ℝ)| ≤ 1 := by
+      refine hdiff_le.trans ?_
+      rw [div_le_one (by positivity)]
+      exact one_le_pow₀ hq_ge1
+    have hp_le : |(p (n + 1) : ℝ)| ≤ (|α| + 1) * (q (n + 1) : ℝ) := by
+      have htri : |(p (n + 1) : ℝ)| ≤
+          |(p (n + 1) : ℝ) - α * (q (n + 1) : ℝ)| + |α * (q (n + 1) : ℝ)| := by
+        simpa [sub_add_cancel] using abs_add_le ((p (n + 1) : ℝ) - α * (q (n + 1) : ℝ))
+          (α * (q (n + 1) : ℝ))
+      rw [abs_mul, abs_of_pos hq_pos] at htri
+      linarith [hq_ge1]
+    have hL_le : ‖L‖ ≤ (|α| + 2) * (q (n + 1) : ℝ) := by
+      have hfst : ‖ContinuousLinearMap.fst ℝ ℝ ℝ‖ ≤ 1 :=
+        ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by simp [Prod.norm_def]
+      have hsnd : ‖ContinuousLinearMap.snd ℝ ℝ ℝ‖ ≤ 1 :=
+        ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by simp [Prod.norm_def]
+      calc ‖L‖ ≤ ‖(p (n + 1) : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ‖ +
+            ‖(q (n + 1) : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ‖ := norm_add_le _ _
+        _ = |(p (n + 1) : ℝ)| * ‖ContinuousLinearMap.fst ℝ ℝ ℝ‖ +
+            |(q (n + 1) : ℝ)| * ‖ContinuousLinearMap.snd ℝ ℝ ℝ‖ := by
+              simp only [norm_smul, Real.norm_eq_abs]
+        _ ≤ |(p (n + 1) : ℝ)| * 1 + (q (n + 1) : ℝ) * 1 := by
+              rw [abs_of_pos hq_pos]
+              gcongr
+        _ ≤ (|α| + 1) * (q (n + 1) : ℝ) + (q (n + 1) : ℝ) := by linarith
+        _ = (|α| + 2) * (q (n + 1) : ℝ) := by ring
+    have hq_pow : (q (n + 1) : ℝ) ^ k ≤ (q (n + 1) : ℝ) ^ (n + 2) :=
+      pow_le_pow_right₀ hq_ge1 (by omega)
+    have hLk : ‖L‖ ^ k ≤ (|α| + 2) ^ k * (q (n + 1) : ℝ) ^ (n + 2) := by
+      calc ‖L‖ ^ k ≤ ((|α| + 2) * (q (n + 1) : ℝ)) ^ k :=
+            pow_le_pow_left₀ (norm_nonneg L) hL_le k
+        _ = (|α| + 2) ^ k * (q (n + 1) : ℝ) ^ k := mul_pow _ _ _
+        _ ≤ (|α| + 2) ^ k * (q (n + 1) : ℝ) ^ (n + 2) := by gcongr
+    calc ‖iteratedFDeriv ℝ k (term n) y‖
+        ≤ ‖iteratedFDeriv ℝ k (fun t : ℝ ↦ c * Real.sin t) (L y)‖ * ‖L‖ ^ k := hle1
+      _ ≤ |c| * ‖L‖ ^ k := mul_le_mul_of_nonneg_right hderiv_bound (by positivity)
+      _ ≤ ((1 / ((n + 1 : ℝ) ^ 2)) * (1 / ((q (n + 1) : ℝ) ^ (n + 2)))) *
+            ((|α| + 2) ^ k * (q (n + 1) : ℝ) ^ (n + 2)) := by
+            gcongr
+      _ = (|α| + 2) ^ k / ((n + 1 : ℝ) ^ 2) := by
+            have hq_pow_ne : (q (n + 1) : ℝ) ^ (n + 2) ≠ 0 := by positivity
+            field_simp [hq_pow_ne]
+
 /-- **Example 2 (`(2.11)`)**: The smooth vector field `b(x, y) = (v(y), 1, -α)` on `𝕋³`. -/
 def liouvilleVectorField (α : ℝ) (p q : ℕ → ℕ) (xy : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (liouvilleDriftV α p q xy.2, 1, -α)
+
+/-- **Example 2 (`(2.11)`, smoothness of `b`)**: Under the Diophantine approximation bound
+`(2.4)`–`(2.5)`, the vector field `b(x, y) = (v(y), 1, -α)` is `C^∞` on `ℝ³` (and hence on
+`𝕋³`). -/
+theorem contDiff_liouvilleVectorField {α : ℝ} {p q : ℕ → ℕ}
+    (happrox : ∀ n : ℕ, 1 ≤ n → 1 ≤ p n ∧ n ^ 2 ≤ q n ∧
+      |(p n : ℝ) - α * (q n : ℝ)| ≤ 1 / ((q n : ℝ) ^ (n + 1))) :
+    ContDiff ℝ (⊤ : ℕ∞) (liouvilleVectorField α p q) := by
+  have hv : ContDiff ℝ (⊤ : ℕ∞) (liouvilleDriftV α p q) := contDiff_liouvilleDriftV happrox
+  change ContDiff ℝ (⊤ : ℕ∞) (fun xy : ℝ × ℝ × ℝ ↦ (liouvilleDriftV α p q xy.2, (1 : ℝ), -α))
+  exact (hv.comp contDiff_snd).prodMk (contDiff_const.prodMk contDiff_const)
 
 /-- **Example 2 (`(2.12)`)**: `b(x, y) = (v(y), 1, -α)` is divergence-free (`div b = 0`), since
 `b_1` depends only on `y` and `b_2, b_3` are constant. -/
@@ -370,6 +509,82 @@ theorem liouvilleVectorField_div_free (α : ℝ) (p q : ℕ → ℕ) (xy : ℝ �
 def liouvilleFlow (α : ℝ) (p q : ℕ → ℕ) (t : ℝ) (xy : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (xy.1 + liouvillePotentialU p q (xy.2.1 + t, xy.2.2 - α * t) - liouvillePotentialU p q xy.2,
     xy.2.1 + t, xy.2.2 - α * t)
+
+/-- Identity at `t = 0` for the flow `Φ_t`. -/
+theorem liouvilleFlow_zero (α : ℝ) (p q : ℕ → ℕ) (xy : ℝ × ℝ × ℝ) :
+    liouvilleFlow α p q 0 xy = xy := by
+  simp [liouvilleFlow]
+
+/-- Group law `Φ_s ∘ Φ_t = Φ_{t + s}` for the flow `Φ_t`. -/
+theorem liouvilleFlow_add (α : ℝ) (p q : ℕ → ℕ) (s t : ℝ) (xy : ℝ × ℝ × ℝ) :
+    liouvilleFlow α p q s (liouvilleFlow α p q t xy) = liouvilleFlow α p q (t + s) xy := by
+  dsimp [liouvilleFlow]
+  ext <;> ring_nf
+
+/-- **Example 2 (`(2.2)`, `(2.13)`)**: `t ↦ Φ_t(x, y)` solves the ODE `d/dt Φ_t = b(Φ_t)`. -/
+theorem hasDerivAt_liouvilleFlow {α : ℝ} {p q : ℕ → ℕ}
+    (happrox : ∀ n : ℕ, 1 ≤ n → 1 ≤ p n ∧ n ^ 2 ≤ q n ∧
+      |(p n : ℝ) - α * (q n : ℝ)| ≤ 1 / ((q n : ℝ) ^ (n + 1)))
+    (xy : ℝ × ℝ × ℝ) (t : ℝ) :
+    HasDerivAt (fun s ↦ liouvilleFlow α p q s xy)
+      (liouvilleVectorField α p q (liouvilleFlow α p q t xy)) t := by
+  have h1 : HasDerivAt
+      (fun s ↦ xy.1 + liouvillePotentialU p q (xy.2.1 + s, xy.2.2 - α * s) -
+        liouvillePotentialU p q xy.2)
+      (liouvilleDriftV α p q (xy.2.1 + t, xy.2.2 - α * t)) t :=
+    ((hasDerivAt_liouvillePotentialU_dir_at happrox xy.2 t).const_add xy.1).sub_const _
+  have h2 : HasDerivAt (fun s ↦ xy.2.1 + s) 1 t := by
+    simpa using (hasDerivAt_id t).const_add xy.2.1
+  have h3 : HasDerivAt (fun s ↦ xy.2.2 - α * s) (-α) t := by
+    simpa using ((hasDerivAt_id t).const_mul α).const_sub xy.2.2
+  exact h1.prodMk (h2.prodMk h3)
+
+private lemma eq_of_hasDerivAt_eq {f g f' : ℝ → ℝ}
+    (hf : ∀ s, HasDerivAt f (f' s) s) (hg : ∀ s, HasDerivAt g (f' s) s)
+    (h0 : f 0 = g 0) (t : ℝ) : f t = g t := by
+  have hd : ∀ s, HasDerivAt (f - g) 0 s := fun s ↦ by
+    simpa [sub_self] using (hf s).sub (hg s)
+  have hconst := is_const_of_deriv_eq_zero
+    (fun s ↦ (hd s).differentiableAt) (fun s ↦ (hd s).deriv) t 0
+  simp only [Pi.sub_apply] at hconst
+  linarith
+
+/-- **Example 2 (`(2.2)`, `(2.13)`)**: Uniqueness of ODE trajectories for `b(x, y)`: every
+solution `γ` of `γ' = b(γ)` with `γ 0 = xy` coincides with `liouvilleFlow α p q · xy`. -/
+theorem liouvilleFlow_eq_of_hasDerivAt {α : ℝ} {p q : ℕ → ℕ}
+    (happrox : ∀ n : ℕ, 1 ≤ n → 1 ≤ p n ∧ n ^ 2 ≤ q n ∧
+      |(p n : ℝ) - α * (q n : ℝ)| ≤ 1 / ((q n : ℝ) ^ (n + 1)))
+    {xy : ℝ × ℝ × ℝ} {γ : ℝ → ℝ × ℝ × ℝ}
+    (hγ0 : γ 0 = xy)
+    (hγ : ∀ t : ℝ, HasDerivAt γ (liouvilleVectorField α p q (γ t)) t) (t : ℝ) :
+    γ t = liouvilleFlow α p q t xy := by
+  have hflow := hasDerivAt_liouvilleFlow happrox xy
+  let hfst_L := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)
+  let hsnd_L := ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)
+  let h21_L := (ContinuousLinearMap.fst ℝ ℝ ℝ).comp hsnd_L
+  let h22_L := (ContinuousLinearMap.snd ℝ ℝ ℝ).comp hsnd_L
+  have hy1 : ∀ s, (γ s).2.1 = xy.2.1 + s := fun s ↦
+    eq_of_hasDerivAt_eq (f' := fun _ ↦ (1 : ℝ))
+      (fun r ↦ h21_L.hasFDerivAt.comp_hasDerivAt r (hγ r))
+      (fun r ↦ h21_L.hasFDerivAt.comp_hasDerivAt r (hflow r))
+      (by simp [h21_L, hsnd_L, hγ0, liouvilleFlow]) s
+  have hy2 : ∀ s, (γ s).2.2 = xy.2.2 - α * s := fun s ↦
+    eq_of_hasDerivAt_eq (f' := fun _ ↦ -α)
+      (fun r ↦ h22_L.hasFDerivAt.comp_hasDerivAt r (hγ r))
+      (fun r ↦ h22_L.hasFDerivAt.comp_hasDerivAt r (hflow r))
+      (by simp [h22_L, hsnd_L, hγ0, liouvilleFlow]) s
+  have hy_eq : ∀ s, (γ s).2 = (xy.2.1 + s, xy.2.2 - α * s) := fun s ↦
+    Prod.ext (hy1 s) (hy2 s)
+  have hx : (γ t).1 = (liouvilleFlow α p q t xy).1 :=
+    eq_of_hasDerivAt_eq (f' := fun r ↦ liouvilleDriftV α p q (xy.2.1 + r, xy.2.2 - α * r))
+      (fun r ↦ by
+        have hr := hfst_L.hasFDerivAt.comp_hasDerivAt r (hγ r)
+        simpa [hfst_L, liouvilleVectorField, hy_eq r] using hr)
+      (fun r ↦ by
+        have hr := hfst_L.hasFDerivAt.comp_hasDerivAt r (hflow r)
+        simpa [hfst_L, liouvilleVectorField, liouvilleFlow] using hr)
+      (by simp [hγ0]) t
+  exact Prod.ext hx (Prod.ext (hy1 t) (by simpa [liouvilleFlow] using hy2 t))
 
 /-- **Example 2 (`(2.13)`)**: The continuous function `F(x, y) = exp(i (x - u(y)))` on `𝕋³`. -/
 def liouvilleInvariant (p q : ℕ → ℕ) (xy : ℝ × ℝ × ℝ) : ℂ :=
@@ -400,6 +615,17 @@ theorem liouvilleInvariant_flow_invariant (α : ℝ) (p q : ℕ → ℕ) (t : �
   congr 2
   push_cast
   ring
+
+/-- **Example 2 (`(2.2)` and `(2.13)`)**: `F(x, y) = exp(i (x - u(y)))` is constant along every
+trajectory solving the ODE `γ'(t) = b(γ(t))`. -/
+theorem liouvilleInvariant_eq_const_of_hasDerivAt {α : ℝ} {p q : ℕ → ℕ}
+    (happrox : ∀ n : ℕ, 1 ≤ n → 1 ≤ p n ∧ n ^ 2 ≤ q n ∧
+      |(p n : ℝ) - α * (q n : ℝ)| ≤ 1 / ((q n : ℝ) ^ (n + 1)))
+    {xy : ℝ × ℝ × ℝ} {γ : ℝ → ℝ × ℝ × ℝ}
+    (hγ0 : γ 0 = xy)
+    (hγ : ∀ t : ℝ, HasDerivAt γ (liouvilleVectorField α p q (γ t)) t) (t : ℝ) :
+    liouvilleInvariant p q (γ t) = liouvilleInvariant p q xy := by
+  rw [liouvilleFlow_eq_of_hasDerivAt happrox hγ0 hγ t, liouvilleInvariant_flow_invariant]
 
 /-- Periodicity of `u(y)` with respect to `(2πℤ)²`, so `u` descends to `𝕋²`. -/
 theorem liouvillePotentialU_periodic (p q : ℕ → ℕ) (y : ℝ × ℝ) (m₁ m₂ : ℤ) :

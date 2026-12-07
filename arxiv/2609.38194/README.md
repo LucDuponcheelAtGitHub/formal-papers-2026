@@ -1,5 +1,7 @@
 # A Moving-Horizon Approximate Branch-and-Reduce Method for Deep Classification Trees
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, algorithms, and theorems from
 `arXiv:2609.38194v1` (*Transactions on Machine Learning Research*, August 2026). All declarations
 and proofs across the paper modules and supporting decision-tree infrastructure compile strictly

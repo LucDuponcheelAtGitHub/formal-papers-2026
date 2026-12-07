@@ -11,11 +11,16 @@ module
 -/
 
 public import Mathlib.NumberTheory.Padics.PadicNumbers
-public import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.MetricSpace.Ultra.Basic
 public import Papers.arxiv_2608_05194.Defs
 
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Analysis.Normed.Field.Ultra
+import Mathlib.Analysis.Normed.Field.WithAbs
 import Mathlib.Analysis.Normed.Group.Ultra
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
 
 /-!
 # Non-Archimedean Chebyshev Arithmetic Mean Inequalities
@@ -23,7 +28,9 @@ import Mathlib.Analysis.Normed.Group.Ultra
 This module formalizes the finite, weighted finite, infinite series, and reverse non-Archimedean
 Chebyshev arithmetic mean inequalities of Section 2 of K. Mahesh Krishna's paper, together with
 concrete `2`-adic counterexamples demonstrating the necessity of unit weight normalization in the
-infinite series theorems and a non-degenerate `2`-adic witness.
+infinite series theorems, a characteristic-`2` witness showing `(n : K) = 0` can occur for
+positive `n` (so `(n : K) ≠ 0` is required when dividing by `n`), and a non-degenerate `2`-adic
+witness.
 
 All results are proved under standard Lean axioms.
 
@@ -35,34 +42,39 @@ All results are proved under standard Lean axioms.
 - `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_weighted_finite`,
   `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_weighted_finite_general`: normalized and
   general weighted finite non-Archimedean Chebyshev inequalities.
+- `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_weighted_infinite_general_of_summable`,
+  `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_weighted_infinite_of_summable`,
+  `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_reverse_weighted_infinite_general_of_summable`,
+  `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_reverse_weighted_infinite_of_summable`:
+  completeness-free infinite series weighted Chebyshev inequalities for summable sequences.
 - `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_weighted_infinite`,
   `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_weighted_infinite_general`: normalized and
-  general weighted infinite series non-Archimedean Chebyshev inequalities.
+  general weighted infinite series non-Archimedean Chebyshev inequalities over complete fields.
 - `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_reverse_weighted_infinite_general`,
   `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_reverse_weighted_infinite`: reverse weighted
-  infinite series non-Archimedean Chebyshev inequalities.
+  infinite series non-Archimedean Chebyshev inequalities over complete fields.
 - `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_reverse_finite_unscaled`,
   `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_reverse_finite`,
   `Papers.arxiv_2608_05194.nonarchimedean_chebyshev_reverse_arithmeticMean_finite`: finite
   reverse non-Archimedean Chebyshev inequalities.
 - `Papers.arxiv_2608_05194.counterexample_unnormalized_weighted_infinite`,
   `Papers.arxiv_2608_05194.counterexample_unnormalized_reverse_weighted_infinite`,
-  `Papers.arxiv_2608_05194.nonvacuity_padic_witness`: concrete `2`-adic counterexamples and
-  non-vacuity benchmarks over `ℚ_[2]`.
+  `Papers.arxiv_2608_05194.witness_positive_char_natCast_zero`,
+  `Papers.arxiv_2608_05194.nonvacuity_padic_witness`: concrete `2`-adic and characteristic-`2`
+  counterexamples and non-vacuity benchmarks.
 
 ## Source correspondence
 
 - `CHEBYSHEV.tex` (`arXiv:2608.05194v1`):
-  - Section 2 (Theorem, lines 321-358): `nonarchimedean_chebyshev_finite` and
+  - Section 2 (Theorem 2.5, lines 321-358): `nonarchimedean_chebyshev_finite` and
     `nonarchimedean_chebyshev_arithmeticMean_finite`.
-  - Section 2 (Theorem `\label{NACAMI}`, lines 359-391):
-    `nonarchimedean_chebyshev_weighted_finite`.
-  - Section 2 (Corollary, lines 392-398): `nonarchimedean_chebyshev_weighted_finite_general`.
-  - Section 2 (Theorem, lines 399-408): `nonarchimedean_chebyshev_weighted_infinite`.
-  - Section 2 (Corollary, lines 409-418): `nonarchimedean_chebyshev_weighted_infinite_general`.
-  - Section 2 (Theorem, lines 419-449): `nonarchimedean_chebyshev_reverse_weighted_infinite` and
-    `nonarchimedean_chebyshev_reverse_weighted_infinite_general`.
-  - Section 2 (Corollary, lines 450-462): `nonarchimedean_chebyshev_reverse_finite_unscaled`,
+  - Section 2 (Theorem 2.6, lines 359-391): `nonarchimedean_chebyshev_weighted_finite`.
+  - Section 2 (Corollary 2.7, lines 392-398): `nonarchimedean_chebyshev_weighted_finite_general`.
+  - Section 2 (Theorem 2.8, lines 399-408): `nonarchimedean_chebyshev_weighted_infinite`.
+  - Section 2 (Corollary 2.9, lines 409-418): `nonarchimedean_chebyshev_weighted_infinite_general`.
+  - Section 2 (Theorem 2.10, lines 419-449): `nonarchimedean_chebyshev_reverse_weighted_infinite`
+    and `nonarchimedean_chebyshev_reverse_weighted_infinite_general`.
+  - Section 2 (Corollary 2.11, lines 450-462): `nonarchimedean_chebyshev_reverse_finite_unscaled`,
     `nonarchimedean_chebyshev_reverse_finite`, and
     `nonarchimedean_chebyshev_reverse_arithmeticMean_finite`.
 -/
@@ -98,32 +110,29 @@ theorem nonarchimedean_chebyshev_finite {K : Type*} [NormedField K] [IsUltrametr
     exact norm_diff_mul_le_maxDiffPairNorm a b (mem_strictOrderPairs.mp hp)
 
 /-- **Non-Archimedean Chebyshev Arithmetic Mean Inequality (mean form)**.
-For `a b : Fin n → K` over a non-Archimedean normed field `K`,
+For `a b : Fin n → K` over a non-Archimedean normed field `K` with `(n : K) ≠ 0`,
 `‖arithmeticMean n a‖ * ‖arithmeticMean n b‖ ≤`
 `max ‖arithmeticMean n (fun j ↦ a j * b j)‖ ((1 / ‖(n : K)‖ ^ 2) * maxDiffPairNorm n a b)`. -/
 theorem nonarchimedean_chebyshev_arithmeticMean_finite {K : Type*} [NormedField K]
-    [IsUltrametricDist K] (n : ℕ) (a b : Fin n → K) :
+    [IsUltrametricDist K] (n : ℕ) (hn : (n : K) ≠ 0) (a b : Fin n → K) :
     ‖arithmeticMean n a‖ * ‖arithmeticMean n b‖ ≤
       max ‖arithmeticMean n (fun j ↦ a j * b j)‖
         ((1 / ‖(n : K)‖ ^ 2) * maxDiffPairNorm n a b) := by
-  by_cases hn : (n : K) = 0
-  · simp only [norm_arithmeticMean, hn, norm_zero, div_zero, zero_mul]
-    exact le_max_of_le_left le_rfl
-  · have hn_norm : ‖(n : K)‖ ≠ 0 := norm_ne_zero_iff.mpr hn
-    have hc_nonneg : 0 ≤ 1 / ‖(n : K)‖ ^ 2 := by positivity
-    have hmul : ‖arithmeticMean n a‖ * ‖arithmeticMean n b‖ =
-        (1 / ‖(n : K)‖ ^ 2) * (‖∑ j : Fin n, a j‖ * ‖∑ k : Fin n, b k‖) := by
-      simp only [norm_arithmeticMean]
-      field_simp [hn_norm]
-    rw [hmul]
-    refine (mul_le_mul_of_nonneg_left (nonarchimedean_chebyshev_finite n a b) hc_nonneg).trans ?_
-    rw [mul_max_of_nonneg _ _ hc_nonneg]
-    refine max_le_max ?_ le_rfl
-    rw [norm_arithmeticMean]
-    have hcancel : (1 / ‖(n : K)‖ ^ 2) * (‖(n : K)‖ * ‖∑ j : Fin n, a j * b j‖) =
-        ‖∑ j : Fin n, a j * b j‖ / ‖(n : K)‖ := by
-      field_simp [hn_norm]
-    exact hcancel.le
+  have hn_norm : ‖(n : K)‖ ≠ 0 := norm_ne_zero_iff.mpr hn
+  have hc_nonneg : 0 ≤ 1 / ‖(n : K)‖ ^ 2 := by positivity
+  have hmul : ‖arithmeticMean n a‖ * ‖arithmeticMean n b‖ =
+      (1 / ‖(n : K)‖ ^ 2) * (‖∑ j : Fin n, a j‖ * ‖∑ k : Fin n, b k‖) := by
+    simp only [norm_arithmeticMean]
+    field_simp [hn_norm]
+  rw [hmul]
+  refine (mul_le_mul_of_nonneg_left (nonarchimedean_chebyshev_finite n a b) hc_nonneg).trans ?_
+  rw [mul_max_of_nonneg _ _ hc_nonneg]
+  refine max_le_max ?_ le_rfl
+  rw [norm_arithmeticMean]
+  have hcancel : (1 / ‖(n : K)‖ ^ 2) * (‖(n : K)‖ * ‖∑ j : Fin n, a j * b j‖) =
+      ‖∑ j : Fin n, a j * b j‖ / ‖(n : K)‖ := by
+    field_simp [hn_norm]
+  exact hcancel.le
 
 /-- **General Weighted Finite Non-Archimedean Chebyshev Inequality**.
 For arbitrary weights `r : Fin n → K` and tuples `a b : Fin n → K`,
@@ -169,18 +178,68 @@ private lemma summable_of_tendsto_zero {K : Type*} [NormedField K] [IsUltrametri
   (NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero f).mpr
     (by rwa [Nat.cofinite_eq_atTop])
 
-private lemma tendsto_fin_sum_norm_of_tendsto_zero {K : Type*} [NormedField K]
-    [IsUltrametricDist K] [CompleteSpace K] {f : ℕ → K} (hf : Tendsto f atTop (𝓝 0)) :
+private lemma tendsto_fin_sum_norm_of_summable {K : Type*} [NormedField K]
+    {f : ℕ → K} (hf : Summable f) :
     Tendsto (fun n : ℕ ↦ ‖∑ j : Fin n, f j‖) atTop (𝓝 ‖∑' j : ℕ, f j‖) := by
   have hsum : Tendsto (fun n : ℕ ↦ ∑ j : Fin n, f j) atTop (𝓝 (∑' j : ℕ, f j)) := by
-    simpa only [Fin.sum_univ_eq_sum_range] using
-      (summable_of_tendsto_zero hf).hasSum.tendsto_sum_nat
+    simpa only [Fin.sum_univ_eq_sum_range] using hf.hasSum.tendsto_sum_nat
   exact hsum.norm
 
 private lemma tendsto_mul_zero_of_tendsto_zero {K : Type*} [NormedField K]
     {f g : ℕ → K} (hf : Tendsto f atTop (𝓝 0)) (hg : Tendsto g atTop (𝓝 0)) :
     Tendsto (fun j : ℕ ↦ f j * g j) atTop (𝓝 0) := by
   simpa only [mul_zero] using hf.mul hg
+
+/-- **General Weighted Infinite Series Non-Archimedean Chebyshev Inequality** (completeness-free
+form): for null sequences `a, b : ℕ → K` and weights `r : ℕ → K` in an arbitrary non-Archimedean
+normed field `K` such that `r`, `r * a`, `r * b`, and `r * a * b` are summable,
+`‖∑' j, r j * a j‖ * ‖∑' k, r k * b k‖ ≤`
+`max (‖∑' k, r k‖ * ‖∑' j, r j * a j * b j‖) (iSupWeightedDiffPairNorm r a b)`. -/
+theorem nonarchimedean_chebyshev_weighted_infinite_general_of_summable {K : Type*} [NormedField K]
+    [IsUltrametricDist K] (r a b : ℕ → K)
+    (hr_sum : Summable r) (hra_sum : Summable (fun j : ℕ ↦ r j * a j))
+    (hrb_sum : Summable (fun k : ℕ ↦ r k * b k))
+    (hrab_sum : Summable (fun j : ℕ ↦ r j * a j * b j))
+    (ha : Tendsto a atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 0)) :
+    ‖∑' j : ℕ, r j * a j‖ * ‖∑' k : ℕ, r k * b k‖ ≤
+      max (‖∑' k : ℕ, r k‖ * ‖∑' j : ℕ, r j * a j * b j‖) (iSupWeightedDiffPairNorm r a b) := by
+  have hr : Tendsto r atTop (𝓝 0) :=
+    Nat.cofinite_eq_atTop ▸ hr_sum.tendsto_cofinite_zero
+  have hlim_lhs :
+      Tendsto (fun n : ℕ ↦ ‖∑ j : Fin n, r j * a j‖ * ‖∑ k : Fin n, r k * b k‖)
+        atTop (𝓝 (‖∑' j : ℕ, r j * a j‖ * ‖∑' k : ℕ, r k * b k‖)) :=
+    (tendsto_fin_sum_norm_of_summable hra_sum).mul (tendsto_fin_sum_norm_of_summable hrb_sum)
+  have hlim_rhs :
+      Tendsto
+        (fun n : ℕ ↦
+          max (‖∑ k : Fin n, r k‖ * ‖∑ j : Fin n, r j * a j * b j‖)
+            (iSupWeightedDiffPairNorm r a b))
+        atTop
+        (𝓝 (max (‖∑' k : ℕ, r k‖ * ‖∑' j : ℕ, r j * a j * b j‖)
+          (iSupWeightedDiffPairNorm r a b))) :=
+    ((tendsto_fin_sum_norm_of_summable hr_sum).mul
+      (tendsto_fin_sum_norm_of_summable hrab_sum)).max tendsto_const_nhds
+  have hbdd := bddAbove_weightedDiffPairNorm_of_tendsto_zero hr ha hb
+  refine le_of_tendsto_of_tendsto hlim_lhs hlim_rhs (Filter.Eventually.of_forall fun n ↦ ?_)
+  exact (nonarchimedean_chebyshev_weighted_finite_general n
+    (fun j : Fin n ↦ r j) (fun j : Fin n ↦ a j) (fun j : Fin n ↦ b j)).trans
+    (max_le_max le_rfl (maxWeightedDiffPairNorm_le_iSupWeightedDiffPairNorm hbdd n))
+
+/-- **Normalized Weighted Infinite Series Non-Archimedean Chebyshev Inequality** (completeness-free
+form): when `HasSum r 1`, `r * a`, `r * b`, and `r * a * b` are summable, and `a, b → 0`,
+`‖∑' j, r j * a j‖ * ‖∑' k, r k * b k‖ ≤`
+`max ‖∑' j, r j * a j * b j‖ (iSupWeightedDiffPairNorm r a b)`. -/
+theorem nonarchimedean_chebyshev_weighted_infinite_of_summable {K : Type*} [NormedField K]
+    [IsUltrametricDist K] (r a b : ℕ → K)
+    (hr1 : HasSum r 1) (hra_sum : Summable (fun j : ℕ ↦ r j * a j))
+    (hrb_sum : Summable (fun k : ℕ ↦ r k * b k))
+    (hrab_sum : Summable (fun j : ℕ ↦ r j * a j * b j))
+    (ha : Tendsto a atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 0)) :
+    ‖∑' j : ℕ, r j * a j‖ * ‖∑' k : ℕ, r k * b k‖ ≤
+      max ‖∑' j : ℕ, r j * a j * b j‖ (iSupWeightedDiffPairNorm r a b) := by
+  have h := nonarchimedean_chebyshev_weighted_infinite_general_of_summable r a b
+    hr1.summable hra_sum hrb_sum hrab_sum ha hb
+  simpa [hr1.tsum_eq] using h
 
 /-- **General Weighted Infinite Series Non-Archimedean Chebyshev Inequality**.
 For null sequences `r, a, b : ℕ → K` in a complete non-Archimedean normed field `K`,
@@ -195,25 +254,9 @@ theorem nonarchimedean_chebyshev_weighted_infinite_general {K : Type*} [NormedFi
   have hrb : Tendsto (fun j ↦ r j * b j) atTop (𝓝 0) := tendsto_mul_zero_of_tendsto_zero hr hb
   have hrab : Tendsto (fun j ↦ r j * a j * b j) atTop (𝓝 0) :=
     tendsto_mul_zero_of_tendsto_zero hra hb
-  have hlim_lhs :
-      Tendsto (fun n : ℕ ↦ ‖∑ j : Fin n, r j * a j‖ * ‖∑ k : Fin n, r k * b k‖)
-        atTop (𝓝 (‖∑' j : ℕ, r j * a j‖ * ‖∑' k : ℕ, r k * b k‖)) :=
-    (tendsto_fin_sum_norm_of_tendsto_zero hra).mul (tendsto_fin_sum_norm_of_tendsto_zero hrb)
-  have hlim_rhs :
-      Tendsto
-        (fun n : ℕ ↦
-          max (‖∑ k : Fin n, r k‖ * ‖∑ j : Fin n, r j * a j * b j‖)
-            (iSupWeightedDiffPairNorm r a b))
-        atTop
-        (𝓝 (max (‖∑' k : ℕ, r k‖ * ‖∑' j : ℕ, r j * a j * b j‖)
-          (iSupWeightedDiffPairNorm r a b))) :=
-    ((tendsto_fin_sum_norm_of_tendsto_zero hr).mul
-      (tendsto_fin_sum_norm_of_tendsto_zero hrab)).max tendsto_const_nhds
-  have hbdd := bddAbove_weightedDiffPairNorm_of_tendsto_zero hr ha hb
-  refine le_of_tendsto_of_tendsto hlim_lhs hlim_rhs (Filter.Eventually.of_forall fun n ↦ ?_)
-  exact (nonarchimedean_chebyshev_weighted_finite_general n
-    (fun j : Fin n ↦ r j) (fun j : Fin n ↦ a j) (fun j : Fin n ↦ b j)).trans
-    (max_le_max le_rfl (maxWeightedDiffPairNorm_le_iSupWeightedDiffPairNorm hbdd n))
+  exact nonarchimedean_chebyshev_weighted_infinite_general_of_summable r a b
+    (summable_of_tendsto_zero hr) (summable_of_tendsto_zero hra)
+    (summable_of_tendsto_zero hrb) (summable_of_tendsto_zero hrab) ha hb
 
 /-- **Normalized Weighted Infinite Series Non-Archimedean Chebyshev Inequality**.
 When `HasSum r 1` and `a, b → 0`,
@@ -233,23 +276,26 @@ end InfiniteChebyshev
 
 section ReverseChebyshev
 
-/-- **General Reverse Weighted Infinite Series Non-Archimedean Chebyshev Inequality**.
-For null sequences `r, a, b : ℕ → K` in a complete non-Archimedean normed field `K`,
+/-- **General Reverse Weighted Infinite Series Non-Archimedean Chebyshev Inequality**
+(completeness-free form): for null sequences `a, b : ℕ → K` and weights `r : ℕ → K` in an
+arbitrary non-Archimedean normed field `K` such that `r`, `r * a`, `r * b`, and `r * a * b` are
+summable,
 `‖∑' k, r k‖ * ‖∑' j, r j * a j * b j‖ ≤`
 `max (‖∑' j, r j * a j‖ * ‖∑' k, r k * b k‖) (iSupWeightedDiffProdNorm r a b)`. -/
-theorem nonarchimedean_chebyshev_reverse_weighted_infinite_general {K : Type*} [NormedField K]
-    [IsUltrametricDist K] [CompleteSpace K] (r a b : ℕ → K)
-    (hr : Tendsto r atTop (𝓝 0)) (ha : Tendsto a atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 0)) :
+theorem nonarchimedean_chebyshev_reverse_weighted_infinite_general_of_summable {K : Type*}
+    [NormedField K] [IsUltrametricDist K] (r a b : ℕ → K)
+    (hr_sum : Summable r) (hra_sum : Summable (fun j : ℕ ↦ r j * a j))
+    (hrb_sum : Summable (fun k : ℕ ↦ r k * b k))
+    (hrab_sum : Summable (fun j : ℕ ↦ r j * a j * b j))
+    (ha : Tendsto a atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 0)) :
     ‖∑' k : ℕ, r k‖ * ‖∑' j : ℕ, r j * a j * b j‖ ≤
       max (‖∑' j : ℕ, r j * a j‖ * ‖∑' k : ℕ, r k * b k‖) (iSupWeightedDiffProdNorm r a b) := by
-  have hra : Tendsto (fun j ↦ r j * a j) atTop (𝓝 0) := tendsto_mul_zero_of_tendsto_zero hr ha
-  have hrb : Tendsto (fun j ↦ r j * b j) atTop (𝓝 0) := tendsto_mul_zero_of_tendsto_zero hr hb
-  have hrab : Tendsto (fun j ↦ r j * a j * b j) atTop (𝓝 0) :=
-    tendsto_mul_zero_of_tendsto_zero hra hb
+  have hr : Tendsto r atTop (𝓝 0) :=
+    Nat.cofinite_eq_atTop ▸ hr_sum.tendsto_cofinite_zero
   have hlim_lhs :
       Tendsto (fun n : ℕ ↦ ‖∑ k : Fin n, r k‖ * ‖∑ j : Fin n, r j * a j * b j‖)
         atTop (𝓝 (‖∑' k : ℕ, r k‖ * ‖∑' j : ℕ, r j * a j * b j‖)) :=
-    (tendsto_fin_sum_norm_of_tendsto_zero hr).mul (tendsto_fin_sum_norm_of_tendsto_zero hrab)
+    (tendsto_fin_sum_norm_of_summable hr_sum).mul (tendsto_fin_sum_norm_of_summable hrab_sum)
   have hlim_rhs :
       Tendsto
         (fun n : ℕ ↦
@@ -258,8 +304,8 @@ theorem nonarchimedean_chebyshev_reverse_weighted_infinite_general {K : Type*} [
         atTop
         (𝓝 (max (‖∑' j : ℕ, r j * a j‖ * ‖∑' k : ℕ, r k * b k‖)
           (iSupWeightedDiffProdNorm r a b))) :=
-    ((tendsto_fin_sum_norm_of_tendsto_zero hra).mul
-      (tendsto_fin_sum_norm_of_tendsto_zero hrb)).max tendsto_const_nhds
+    ((tendsto_fin_sum_norm_of_summable hra_sum).mul
+      (tendsto_fin_sum_norm_of_summable hrb_sum)).max tendsto_const_nhds
   have hbdd := bddAbove_weightedDiffProdNorm_of_tendsto_zero hr ha hb
   refine le_of_tendsto_of_tendsto hlim_lhs hlim_rhs (Filter.Eventually.of_forall fun n ↦ ?_)
   dsimp only
@@ -280,6 +326,40 @@ theorem nonarchimedean_chebyshev_reverse_weighted_infinite_general {K : Type*} [
     exact norm_weighted_diff_prod_le_maxWeightedDiffProdNorm
       (fun j : Fin n ↦ r j) (fun j : Fin n ↦ a j) (fun j : Fin n ↦ b j)
       (mem_strictOrderPairs.mp hp)
+
+/-- **Normalized Reverse Weighted Infinite Series Non-Archimedean Chebyshev Inequality**
+(completeness-free form): when `HasSum r 1`, `r * a`, `r * b`, and `r * a * b` are summable, and
+`a, b → 0`,
+`‖∑' j, r j * a j * b j‖ ≤`
+`max (‖∑' j, r j * a j‖ * ‖∑' k, r k * b k‖) (iSupWeightedDiffProdNorm r a b)`. -/
+theorem nonarchimedean_chebyshev_reverse_weighted_infinite_of_summable {K : Type*} [NormedField K]
+    [IsUltrametricDist K] (r a b : ℕ → K)
+    (hr1 : HasSum r 1) (hra_sum : Summable (fun j : ℕ ↦ r j * a j))
+    (hrb_sum : Summable (fun k : ℕ ↦ r k * b k))
+    (hrab_sum : Summable (fun j : ℕ ↦ r j * a j * b j))
+    (ha : Tendsto a atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 0)) :
+    ‖∑' j : ℕ, r j * a j * b j‖ ≤
+      max (‖∑' j : ℕ, r j * a j‖ * ‖∑' k : ℕ, r k * b k‖) (iSupWeightedDiffProdNorm r a b) := by
+  have h := nonarchimedean_chebyshev_reverse_weighted_infinite_general_of_summable r a b
+    hr1.summable hra_sum hrb_sum hrab_sum ha hb
+  simpa [hr1.tsum_eq] using h
+
+/-- **General Reverse Weighted Infinite Series Non-Archimedean Chebyshev Inequality**.
+For null sequences `r, a, b : ℕ → K` in a complete non-Archimedean normed field `K`,
+`‖∑' k, r k‖ * ‖∑' j, r j * a j * b j‖ ≤`
+`max (‖∑' j, r j * a j‖ * ‖∑' k, r k * b k‖) (iSupWeightedDiffProdNorm r a b)`. -/
+theorem nonarchimedean_chebyshev_reverse_weighted_infinite_general {K : Type*} [NormedField K]
+    [IsUltrametricDist K] [CompleteSpace K] (r a b : ℕ → K)
+    (hr : Tendsto r atTop (𝓝 0)) (ha : Tendsto a atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 0)) :
+    ‖∑' k : ℕ, r k‖ * ‖∑' j : ℕ, r j * a j * b j‖ ≤
+      max (‖∑' j : ℕ, r j * a j‖ * ‖∑' k : ℕ, r k * b k‖) (iSupWeightedDiffProdNorm r a b) := by
+  have hra : Tendsto (fun j ↦ r j * a j) atTop (𝓝 0) := tendsto_mul_zero_of_tendsto_zero hr ha
+  have hrb : Tendsto (fun j ↦ r j * b j) atTop (𝓝 0) := tendsto_mul_zero_of_tendsto_zero hr hb
+  have hrab : Tendsto (fun j ↦ r j * a j * b j) atTop (𝓝 0) :=
+    tendsto_mul_zero_of_tendsto_zero hra hb
+  exact nonarchimedean_chebyshev_reverse_weighted_infinite_general_of_summable r a b
+    (summable_of_tendsto_zero hr) (summable_of_tendsto_zero hra)
+    (summable_of_tendsto_zero hrb) (summable_of_tendsto_zero hrab) ha hb
 
 /-- **Normalized Reverse Weighted Infinite Series Non-Archimedean Chebyshev Inequality**.
 When `HasSum r 1` and `a, b → 0`,
@@ -333,34 +413,31 @@ theorem nonarchimedean_chebyshev_reverse_finite {K : Type*} [NormedField K]
     (nonarchimedean_chebyshev_reverse_finite_unscaled n a b) hc_nonneg
 
 /-- **Finite Reverse Non-Archimedean Chebyshev Arithmetic Mean Inequality**.
-For `a b : Fin n → K`,
+For `a b : Fin n → K` over a non-Archimedean normed field `K` with `(n : K) ≠ 0`,
 `‖arithmeticMean n (fun j ↦ a j * b j)‖ ≤`
 `max (‖arithmeticMean n a‖ * ‖arithmeticMean n b‖)`
 `((1 / ‖(n : K)‖ ^ 2) * maxDiffPairNorm n a b)`. -/
 theorem nonarchimedean_chebyshev_reverse_arithmeticMean_finite {K : Type*} [NormedField K]
-    [IsUltrametricDist K] (n : ℕ) (a b : Fin n → K) :
+    [IsUltrametricDist K] (n : ℕ) (hn : (n : K) ≠ 0) (a b : Fin n → K) :
     ‖arithmeticMean n (fun j ↦ a j * b j)‖ ≤
       max (‖arithmeticMean n a‖ * ‖arithmeticMean n b‖)
         ((1 / ‖(n : K)‖ ^ 2) * maxDiffPairNorm n a b) := by
-  by_cases hn : (n : K) = 0
-  · simp only [norm_arithmeticMean, hn, norm_zero, div_zero]
-    exact le_max_of_le_left (by simp)
-  · have hn_norm : ‖(n : K)‖ ≠ 0 := norm_ne_zero_iff.mpr hn
-    have hc_nonneg : 0 ≤ 1 / ‖(n : K)‖ ^ 2 := by positivity
-    have hmul : ‖arithmeticMean n (fun j ↦ a j * b j)‖ =
-        (1 / ‖(n : K)‖ ^ 2) * (‖(n : K)‖ * ‖∑ j : Fin n, a j * b j‖) := by
-      simp only [norm_arithmeticMean]
-      field_simp [hn_norm]
-    rw [hmul]
-    refine (mul_le_mul_of_nonneg_left
-      (nonarchimedean_chebyshev_reverse_finite_unscaled n a b) hc_nonneg).trans ?_
-    rw [mul_max_of_nonneg _ _ hc_nonneg]
-    refine max_le_max ?_ le_rfl
+  have hn_norm : ‖(n : K)‖ ≠ 0 := norm_ne_zero_iff.mpr hn
+  have hc_nonneg : 0 ≤ 1 / ‖(n : K)‖ ^ 2 := by positivity
+  have hmul : ‖arithmeticMean n (fun j ↦ a j * b j)‖ =
+      (1 / ‖(n : K)‖ ^ 2) * (‖(n : K)‖ * ‖∑ j : Fin n, a j * b j‖) := by
     simp only [norm_arithmeticMean]
-    have hcancel : (1 / ‖(n : K)‖ ^ 2) * (‖∑ j : Fin n, a j‖ * ‖∑ k : Fin n, b k‖) =
-        (‖∑ j : Fin n, a j‖ / ‖(n : K)‖) * (‖∑ k : Fin n, b k‖ / ‖(n : K)‖) := by
-      field_simp [hn_norm]
-    exact hcancel.le
+    field_simp [hn_norm]
+  rw [hmul]
+  refine (mul_le_mul_of_nonneg_left
+    (nonarchimedean_chebyshev_reverse_finite_unscaled n a b) hc_nonneg).trans ?_
+  rw [mul_max_of_nonneg _ _ hc_nonneg]
+  refine max_le_max ?_ le_rfl
+  simp only [norm_arithmeticMean]
+  have hcancel : (1 / ‖(n : K)‖ ^ 2) * (‖∑ j : Fin n, a j‖ * ‖∑ k : Fin n, b k‖) =
+      (‖∑ j : Fin n, a j‖ / ‖(n : K)‖) * (‖∑ k : Fin n, b k‖ / ‖(n : K)‖) := by
+    field_simp [hn_norm]
+  exact hcancel.le
 
 end ReverseChebyshev
 
@@ -469,6 +546,31 @@ theorem counterexample_unnormalized_reverse_weighted_infinite :
     norm_num
   rw [hra, hrab, hsup, tsum_ite_eq, h2]
   norm_num
+
+/-- **Positive-characteristic witness showing `(n : K) ≠ 0` is a genuine restriction
+(`README.md#formalization-notes`)**: over the characteristic-`2` non-Archimedean valued field
+`ZMod 2` equipped with the trivial valuation (`n = 2`), `0 < n` while `(n : K) = 0`, so `1 / |n|`
+and `arithmeticMean` are undefined for positive `n` in positive characteristic without dividing by
+`0`. -/
+theorem witness_positive_char_natCast_zero :
+    ∃ (K : Type) (_ : NormedField K) (_ : IsUltrametricDist K) (n : ℕ),
+      0 < n ∧ (n : K) = 0 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let v : AbsoluteValue (ZMod 2) ℝ := AbsoluteValue.trivial
+  let K := WithAbs v
+  have hnat_le : ∀ m : ℕ, ‖(m : K)‖ ≤ 1 := by
+    intro m
+    rw [WithAbs.norm_eq_apply_ofAbs]
+    change v (m : ZMod 2) ≤ 1
+    dsimp [v, AbsoluteValue.trivial]
+    split_ifs <;> norm_num
+  let : IsUltrametricDist K :=
+    IsUltrametricDist.isUltrametricDist_of_forall_norm_natCast_le_one hnat_le
+  have h2zero : ((2 : ℕ) : K) = 0 := by
+    change WithAbs.toAbs v ((2 : ℕ) : ZMod 2) = 0
+    rw [WithAbs.toAbs_eq_zero]
+    exact ZMod.natCast_self 2
+  exact ⟨K, inferInstance, inferInstance, 2, by decide, h2zero⟩
 
 /-- **Non-vacuity benchmark in `ℚ_[2]` (`n = 3`)**.
 Exhibits non-degenerate `2`-adic triples `a, b : Fin 3 → ℚ_[2]` with `‖(3 : ℚ_[2])‖ ≠ 0`,

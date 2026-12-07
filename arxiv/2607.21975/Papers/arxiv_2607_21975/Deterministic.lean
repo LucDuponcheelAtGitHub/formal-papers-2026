@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ru Wang, Chengchang Liu, John C. S. Lui,
-   "On the Convergence of Stochastic Low-Rank Adaptation", arXiv:2607.21975 (v1),
-   https://arxiv.org/abs/2607.21975v1. Original paper copyright (c) 2026 the author(s), licensed
+   "On the Convergence of Stochastic Low-Rank Adaptation", arXiv:2607.21975 (v2),
+   https://arxiv.org/abs/2607.21975v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Real.Sqrt
 
 Formalization of Algorithm 1 (`LoRA gradient descent`, `alg:lora-gd`) and Theorem 3.1
 (`thm:deterministic`) from Ru Wang, Chengchang Liu, and John C. S. Lui, *On the Convergence of
-Stochastic Low-Rank Adaptation* (`arXiv:2607.21975v1`), proved under standard Lean axioms.
+Stochastic Low-Rank Adaptation* (`arXiv:2607.21975v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Stochastic Low-Rank Adaptation* (`arXiv:2607.21975v1`), proved under standard Le
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2607.21975v1`):
+From `main.tex` (`arXiv:2607.21975v2`):
 
 * Section `\label{sec:deterministic}`, Algorithm `\label{alg:lora-gd}`:
   `loraGdDenom`, `loraGdStepsize`, `loraGdStep`, `loraGdIterate`.

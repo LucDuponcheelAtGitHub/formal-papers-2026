@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Junyao Pan, "A note on the horizontal class transposition group", arXiv:2604.12553,
-https://arxiv.org/abs/2604.12553. Original paper copyright (c) 2026 the author(s), licensed under
+Junyao Pan, "A note on the horizontal class transposition group", arXiv:2604.12553v1,
+https://arxiv.org/abs/2604.12553v1. Original paper copyright (c) 2026 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -13,9 +13,9 @@ public import Papers.arxiv_2604_12553.Bridges
 import Mathlib.Tactic.Linarith
 
 /-!
-# Multiple Transitivity and Six-Transitivity (`arXiv:2604.12553`)
+# Multiple Transitivity and Six-Transitivity (`arXiv:2604.12553v1`)
 
-This module formalizes Section 3 of `arXiv:2604.12553`, proving that
+This module formalizes Section 3 of `arXiv:2604.12553v1`, proving that
 `ctPrefixN n p hp.pos ⊔ ctPrefixPk n p k hk hdvd hM` acts `6`-transitively on
 `Fin (lcmUpTo n * p)` whenever `3 < n`, `p.Prime`, `1 ≤ k`, `n + 1 = p ^ k`, and
 `¬ (n + 1) ∣ lcmUpTo n` (strictly under standard Lean axioms):
@@ -90,31 +90,31 @@ This module formalizes Section 3 of `arXiv:2604.12553`, proving that
     `ctPrefixPk_fixing_evenShiftSet_eq_pkTwoStab`, `evenShiftSet_not_leftSingleBridgePier`,
     `evenShiftSet_not_rightSingleBridgePier`, `evenShiftSet_mod_lcmUpTo_inj`,
     `ctPrefixN_fixing_eq_closure_omegaN`, `ctPrefixN_fixing_delta_block_transitive`.
-  - `\label{pan2-77}`: `prop_pan2_77_left`, `prop_pan2_77_right`, `prop_pan2_77_mod`.
-  - `\label{pan2-7}`: `prop_pan2_7` (with sharpness witness `pan2_7_literal_counterexample`).
-  - `\label{pan2-8}`: `lemma_pan2_8` (with sharpness witness `pan2_8_literal_counterexample`).
-  - `\label{pan2-9}`: `lemma_pan2_9`.
+  - Proposition 3.1: `prop_pan2_77_left`, `prop_pan2_77_right`, `prop_pan2_77_mod`.
+  - Proposition 3.2: `prop_pan2_7` (with sharpness witness `pan2_7_literal_counterexample`).
+  - Lemma 3.3: `lemma_pan2_8` (with sharpness witness `pan2_8_literal_counterexample`).
+  - Lemma 3.4: `lemma_pan2_9`.
 
 ## Formalization notes
 
 - In `CT-5.tex` (Section 3, second bullet), the identity
   `(CT^{[M]}_{p^k})_\Delta = (CT^{[M]}_{p^k})_2` requires `Δ` to be nonempty; for `Δ = ∅`,
   the point stabilizer is all of `ctPrefixPk`.
-- In `\label{pan2-77}`, `\label{pan2-7}`, and `\label{pan2-8}`, excluding only nonnegative shifts
+- In Proposition 3.1, Proposition 3.2, and Lemma 3.3, excluding only nonnegative shifts
   `2 + b p^k + c N` (`c ∈ {0, ..., p - 1}`) omits negative shifts `c < 0`, i.e., congruence
   modulo `N`. At `n = 12, p = 13, k = 1, N = 27720` and `Δ = {194040}`, `194040 ∈ evenShiftSet`
   lies above the unique right single bridge pier `83160`, so no nonnegative shift hits `83160`,
   yet `194040 ≡ 83160 (mod 27720)` removes `83160` and disconnects the complement
   (`pan2_7_literal_counterexample`, `pan2_8_literal_counterexample`). Requiring
   `x.1 % lcmUpTo n ≠ r.1 % lcmUpTo n` for every right single bridge pier `r` restores both results.
-- In the proof of `\label{pan2-7}`, the non-single-log choices `1 + j p^k` and `p^k - 2 + j p^k`
+- In the proof of Proposition 3.2, the non-single-log choices `1 + j p^k` and `p^k - 2 + j p^k`
   depend on the parity of `j` (e.g. `n = 4, p = 5, k = 1, Δ = {22}, i = 3, j = 9` has
   `1 + 9 * 5 = 46 ≡ 22 (mod 12)`). Choosing the odd point in `{j p^k, j p^k + 1}` on the left
   and `(i + 1) N + 1` (or `(i + 1) N + 3` for a left single-log bridge) on the right avoids any
   parity assumption on `j`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_12553
 
@@ -137,7 +137,7 @@ theorem two_lt_lcmUpTo_mul {n p k : ℕ} (hn : 3 < n) (hp : p.Prime) (hk : 1 ≤
     (pos_div_pow_pred (pow_pred_dvd_lcmUpTo hp hk hnp)) (by have := four_lt_pow hn hnp; omega)
 
 /-- The punctured `p ^ k`-block `(R^j_{p^k})_2 = pkBlock n p k j \ {j * p ^ k + 2}`. -/
-def pkBlockMinusTwo (n p k j : ℕ) : Set (Fin (lcmUpTo n * p)) :=
+@[expose] def pkBlockMinusTwo (n p k j : ℕ) : Set (Fin (lcmUpTo n * p)) :=
   {x ∈ pkBlock n p k j | x.1 ≠ j * p ^ k + 2}
 
 /-- Definitional unfolding of `pkBlockMinusTwo`. -/
@@ -167,7 +167,7 @@ theorem mem_pkBlockMinusTwo_iff_mod {n p k j : ℕ} {x : Fin (lcmUpTo n * p)} :
       omega
 
 /-- The stabilizer `(CT^{[M]}_{p^k})_2` of `2` inside `ctPrefixPk n p k hk hdvd hM`. -/
-def pkTwoStab (n p k : ℕ) (hk : 1 ≤ k) (hdvd : p ^ (k - 1) ∣ lcmUpTo n)
+@[expose] def pkTwoStab (n p k : ℕ) (hk : 1 ≤ k) (hdvd : p ^ (k - 1) ∣ lcmUpTo n)
     (hM : 0 < lcmUpTo n / p ^ (k - 1)) (h2 : 2 < lcmUpTo n * p) :
     Subgroup (Perm (Fin (lcmUpTo n * p))) :=
   ctPrefixPk n p k hk hdvd hM ⊓
@@ -205,7 +205,7 @@ theorem omegaPk_mem_pkTwoStab {n p k : ℕ} (hk : 1 ≤ k) (hdvd : p ^ (k - 1) �
     (by simpa [hmod] using hr₂.symm)
 
 /-- The set `M_E = {a < lcmUpTo n / p ^ (k - 1) | Even a}` of even block indices. -/
-def evenIndexSet (n p k : ℕ) : Set ℕ := {a : ℕ | a < lcmUpTo n / p ^ (k - 1) ∧ Even a}
+@[expose] def evenIndexSet (n p k : ℕ) : Set ℕ := {a : ℕ | a < lcmUpTo n / p ^ (k - 1) ∧ Even a}
 
 /-- Definitional unfolding of `evenIndexSet`. -/
 theorem evenIndexSet_def (n p k : ℕ) :
@@ -217,7 +217,7 @@ theorem mem_evenIndexSet_iff {n p k a : ℕ} :
 
 /-- The even shift set `ℰ = {2 + a * p ^ k | a ∈ evenIndexSet n p k}` inside
 `Fin (lcmUpTo n * p)`. -/
-def evenShiftSet (n p k : ℕ) : Set (Fin (lcmUpTo n * p)) :=
+@[expose] def evenShiftSet (n p k : ℕ) : Set (Fin (lcmUpTo n * p)) :=
   {x | ∃ a ∈ evenIndexSet n p k, x.1 = 2 + a * p ^ k}
 
 /-- Definitional unfolding of `evenShiftSet`. -/
@@ -248,7 +248,7 @@ theorem two_mem_evenShiftSet {n p k : ℕ} (hM : 0 < lcmUpTo n / p ^ (k - 1))
   ⟨0, ⟨hM, Even.zero⟩, by simp⟩
 
 /-- The residue projection `Δ_N = {s : Fin (lcmUpTo n) | ∃ a ∈ Δ, s.1 = a.1 % lcmUpTo n}`. -/
-def deltaModN (n p : ℕ) (Δ : Set (Fin (lcmUpTo n * p))) : Set (Fin (lcmUpTo n)) :=
+@[expose] def deltaModN (n p : ℕ) (Δ : Set (Fin (lcmUpTo n * p))) : Set (Fin (lcmUpTo n)) :=
   {s | ∃ a ∈ Δ, s.1 = a.1 % lcmUpTo n}
 
 /-- Definitional unfolding of `deltaModN`. -/
@@ -261,7 +261,7 @@ theorem mem_deltaModN_iff {n p : ℕ} {Δ : Set (Fin (lcmUpTo n * p))} {s : Fin 
 
 /-- The punctured `lcmUpTo n`-block `(R^j_N)_{Δ_N}` removing residues modulo `lcmUpTo n`
 belonging to `Δ`. -/
-def nBlockMinusDelta (n p : ℕ) (Δ : Set (Fin (lcmUpTo n * p))) (j : ℕ) :
+@[expose] def nBlockMinusDelta (n p : ℕ) (Δ : Set (Fin (lcmUpTo n * p))) (j : ℕ) :
     Set (Fin (lcmUpTo n * p)) :=
   {x ∈ nBlock n p j | ∀ a ∈ Δ, x.1 % lcmUpTo n ≠ a.1 % lcmUpTo n}
 
@@ -292,7 +292,7 @@ theorem notMem_of_mem_nBlockMinusDelta {n p : ℕ} {Δ : Set (Fin (lcmUpTo n * p
   fun hxΔ ↦ (mem_nBlockMinusDelta_iff.mp hx).2 x hxΔ rfl
 
 /-- The `SubMulAction` on `Δᶜ = {x | x ∉ Δ}` for any subgroup `H ≤ fixingSubgroup (Perm α) Δ`. -/
-def complSubMulAction {α : Type*} {H : Subgroup (Perm α)} {Δ : Set α}
+@[expose] def complSubMulAction {α : Type*} {H : Subgroup (Perm α)} {Δ : Set α}
     (hfix : H ≤ fixingSubgroup (Perm α) Δ) : SubMulAction H α where
   carrier := {x : α | x ∉ Δ}
   smul_mem' g x hx hgx := by
@@ -813,7 +813,7 @@ theorem ctPrefixN_fixing_delta_block_transitive {n p j : ℕ} (hp : 0 < p)
     conv_lhs => rw [hx_eq]
     exact (omegaN_apply_left n p s₁ s₂ ⟨j, hjp⟩ _).trans (Fin.ext (congrArg Fin.val hy_eq.symm))
 
-/-! ### 3. Pier uniqueness and modular exclusion (`\label{pan2-77}`) -/
+/-! ### 3. Pier uniqueness and modular exclusion (Proposition 3.1) -/
 
 /-- Every right single bridge pier is a multiple of `lcmUpTo n` (has residue `0` modulo
 `lcmUpTo n`). -/
@@ -1022,8 +1022,7 @@ theorem pan2_8_literal_counterexample :
   have hy0 : (h x₀.1).1 = 100000 := congrArg (fun z : complSubMulAction hfix ↦ z.1.1) hxy
   omega
 
-/-! ### 5. Repaired bridge theorem (`\label{pan2-7}`) and complement transitivity (`\label{pan2-8}`)
--/
+/-! ### 5. Repaired bridge theorem (Proposition 3.2) and complement transitivity (Lemma 3.3) -/
 
 private lemma even_of_mod_mem_delta {n p k : ℕ} (hn : 3 < n)
     {Δ : Set (Fin (lcmUpTo n * p))} (hΔ : Δ ⊆ evenShiftSet n p k)
@@ -1305,7 +1304,7 @@ theorem lemma_pan2_8 {n p k : ℕ} (hn : 3 < n) (hp : p.Prime) (hk : 1 ≤ k)
   obtain ⟨h, hh, hxy⟩ := lemma_pan2_8_orbit hn hp hk hnp hndvd hΔ hΔpier x.1 x.2 y.1 y.2
   exact ⟨⟨h, hh⟩, Subtype.ext hxy⟩
 
-/-! ### 6. Six-transitivity (`\label{pan2-9}`) -/
+/-! ### 6. Six-transitivity (Lemma 3.4) -/
 
 private def evenShiftSixEmb {n p k : ℕ} (hn : 3 < n) (hp : p.Prime) (hk : 1 ≤ k)
     (hnp : n + 1 = p ^ k) : Fin 6 ↪ Fin (lcmUpTo n * p) :=

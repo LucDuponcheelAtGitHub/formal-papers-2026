@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Cellarosi, "Density of large
-   holes among power-free lattice points", arXiv:2609.25457 (v1),
-   https://arxiv.org/abs/2609.25457v1. Original paper copyright (c) 2026 the author(s), licensed
+   holes among power-free lattice points", arXiv:2609.25457 (v2),
+   https://arxiv.org/abs/2609.25457v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ $\zeta(s)^{-1}$, the asymptotic constants and profiles $K^0_{d,r,q}(R)$, $\Phi_s
 $\beta_s$, $\Psi_s$, $\mathcal{R}(x)$, $a_{d,r,q}$, $\Upsilon_{d,r,q}$, $\Lambda_{d,r,q}$,
 $\widehat{\Upsilon}_r$, $\widehat{\Lambda}_r$, and the 1D gap and run sets and densities
 $D_r^{\ge}(g)$, $D_r(g)$, $\Delta_k^{(r)}$ from Section 1 and Appendix B of Francesco Cellarosi,
-*Density of large holes among power-free lattice points* (`arXiv:2609.25457v1`,
+*Density of large holes among power-free lattice points* (`arXiv:2609.25457v2`,
 `power_free_lattice_holes_v56.tex`), under standard Lean axioms.
 
 ## Main declarations

@@ -22,8 +22,8 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 # Geometric One-Class Detectors, Gaussian KDE, and Superlevel Calibration
 
 Formalizes the constructive one-class geometric detectors and quantile-calibrated density
-superlevel sets from Section 3,
-Figure `\ref{fig:hero}`, and Appendix F of Rodrigo Mendoza-Smith,
+superlevel sets from Section 2, Section 2.2,
+Figure 1 (`fig:hero`), and Appendix G of Rodrigo Mendoza-Smith,
 *Geometric Measurements of the Axiom of Choice in Neural Proof Embeddings* (`arXiv:2606.28572v1`).
 
 ## Main declarations
@@ -54,10 +54,10 @@ Figure `\ref{fig:hero}`, and Appendix F of Rodrigo Mendoza-Smith,
 
 ## Source correspondence
 
-- Section 3 and Appendix F:
+- Section 2 and Appendix G:
   `knnAnomalyScore`, `abs_knnAnomalyScore_sub_le`, `dist_sq_eq_two_sub_two_inner_of_mem_sphere`,
   `gaussianKernelEval`, `multivariateGaussianKDE`, `integral_multivariateGaussianKDE`.
-- Section 3.2:
+- Section 2.2:
   `kdeLogDensity`, `superlevelSet`, `calibratedThreshold`, `calibratedContainment_ge`,
   `calibratedContainment_eq_of_continuous_cdf`, `empiricalThreshold`,
   `outsideRate_calibrated_depthMixture`.
@@ -67,7 +67,7 @@ Figure `\ref{fig:hero}`, and Appendix F of Rodrigo Mendoza-Smith,
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset MeasureTheory ProbabilityTheory Real
 open scoped InnerProductSpace
@@ -85,12 +85,12 @@ noncomputable def pairwiseDists {M d : ℕ} (train : Fin M → EuclideanSpace �
 
 /-- Unfolding lemma for `pairwiseDists`. -/
 lemma pairwiseDists_def {M d : ℕ} (train : Fin M → EuclideanSpace ℝ (Fin d))
-    (x : EuclideanSpace ℝ (Fin d)) : pairwiseDists train x = fun i ↦ dist x (train i) := rfl
+    (x : EuclideanSpace ℝ (Fin d)) : pairwiseDists train x = fun i ↦ dist x (train i) := by rfl
 
 @[simp, grind =]
 theorem pairwiseDists_apply {M d : ℕ} (train : Fin M → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin M) :
-    pairwiseDists train x i = dist x (train i) := rfl
+    pairwiseDists train x i = dist x (train i) := by rfl
 
 private lemma tuple_sort_mono_index {M : ℕ} (u v : Fin M → ℝ) (k : Fin M) :
     TauCeti.orderStatistic k u - TauCeti.orderStatistic k v ≤
@@ -125,7 +125,7 @@ lemma knnAnomalyScore_def {M d : ℕ} (k : ℕ) (train : Fin M → EuclideanSpac
     knnAnomalyScore k train x =
       (∑ j : Fin (min k M),
         TauCeti.orderStatistic (Fin.castLE (Nat.min_le_right k M) j) (pairwiseDists train x)) /
-          ((min k M : ℕ) : ℝ) := rfl
+          ((min k M : ℕ) : ℝ) := by rfl
 
 /-- Nonnegativity of `knnAnomalyScore`. -/
 theorem knnAnomalyScore_nonneg {M d : ℕ} (k : ℕ) (train : Fin M → EuclideanSpace ℝ (Fin d))
@@ -250,7 +250,7 @@ noncomputable def gaussianKernelEval (d : ℕ) (h : ℝ) (u : EuclideanSpace ℝ
 /-- Unfolding lemma for `gaussianKernelEval`. -/
 lemma gaussianKernelEval_def (d : ℕ) (h : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     gaussianKernelEval d h u =
-      (2 * Real.pi * h ^ 2) ^ (-(d : ℝ) / 2) * Real.exp (-‖u‖ ^ 2 / (2 * h ^ 2)) := rfl
+      (2 * Real.pi * h ^ 2) ^ (-(d : ℝ) / 2) * Real.exp (-‖u‖ ^ 2 / (2 * h ^ 2)) := by rfl
 
 /-- Strict positivity of `gaussianKernelEval` for `h > 0`. -/
 theorem gaussianKernelEval_pos {d : ℕ} {h : ℝ} (hh : 0 < h) (u : EuclideanSpace ℝ (Fin d)) :
@@ -314,7 +314,7 @@ noncomputable def multivariateGaussianKDE {N d : ℕ} (h : ℝ)
 lemma multivariateGaussianKDE_def {N d : ℕ} (h : ℝ) (train : Fin N → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
     multivariateGaussianKDE h train x =
-      (∑ i : Fin N, gaussianKernelEval d h (x - train i)) / (N : ℝ) := rfl
+      (∑ i : Fin N, gaussianKernelEval d h (x - train i)) / (N : ℝ) := by rfl
 
 /-- Nonnegativity of `multivariateGaussianKDE` for `h > 0`. -/
 theorem multivariateGaussianKDE_nonneg {N d : ℕ} {h : ℝ} (hh : 0 < h)
@@ -414,7 +414,7 @@ theorem isProbabilityMeasure_withDensity_multivariateGaussianKDE {N d : ℕ} (hN
         (ae_of_all _ (multivariateGaussianKDE_nonneg hh train)),
       integral_multivariateGaussianKDE hN hh train, ENNReal.ofReal_one]
 
-/-- Log-density score `x ↦ log \widehat{p}_{\mathrm{con}}(x)` plotted in Figure `\ref{fig:hero}`(c)
+/-- Log-density score `x ↦ log \widehat{p}_{\mathrm{con}}(x)` plotted in Figure 1(c) (`fig:hero`)
 and used as the KDE anomaly/density functional. -/
 noncomputable def kdeLogDensity {N d : ℕ} (h : ℝ)
     (train : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -423,7 +423,7 @@ noncomputable def kdeLogDensity {N d : ℕ} (h : ℝ)
 /-- Unfolding lemma for `kdeLogDensity`. -/
 lemma kdeLogDensity_def {N d : ℕ} (h : ℝ) (train : Fin N → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
-    kdeLogDensity h train x = Real.log (multivariateGaussianKDE h train x) := rfl
+    kdeLogDensity h train x = Real.log (multivariateGaussianKDE h train x) := by rfl
 
 end GaussianKDE
 
@@ -465,7 +465,7 @@ noncomputable def calibratedThreshold {X : Type*} [MeasurableSpace X] (P : Measu
 
 /-- Unfolding lemma for `calibratedThreshold`. -/
 lemma calibratedThreshold_def {X : Type*} [MeasurableSpace X] (P : Measure X) (p : X → ℝ)
-    (q : ℝ) : calibratedThreshold P p q = (P.map p).quantile (1 - q) := rfl
+    (q : ℝ) : calibratedThreshold P p q = (P.map p).quantile (1 - q) := by rfl
 
 /-- **Constructive baseline containment lower bound**: for any probability measure `P`, measurable
 density `p : X → ℝ`, and target fraction `q < 1`, the calibrated superlevel set `superlevelSet p
@@ -530,7 +530,7 @@ noncomputable def empiricalThreshold {X : Type*} {M : ℕ} (j : Fin M) (eval : F
 
 /-- Unfolding lemma for `empiricalThreshold`. -/
 lemma empiricalThreshold_def {X : Type*} {M : ℕ} (j : Fin M) (eval : Fin M → X) (p : X → ℝ) :
-    empiricalThreshold j eval p = TauCeti.orderStatistic j fun i ↦ p (eval i) := rfl
+    empiricalThreshold j eval p = TauCeti.orderStatistic j fun i ↦ p (eval i) := by rfl
 
 /-- On any finite held-out constructive set `eval : Fin M → X`, at least `M - j` samples fall in
 the superlevel set `superlevelSet p (empiricalThreshold j eval p)` and at most `j` fall outside. -/
@@ -579,9 +579,9 @@ section Witness
 
 /-- Concrete non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` combining:
 1. two orthogonal unit vectors on `Metric.sphere 0 1` whose squared distance equals `2`,
-2. non-degenerate `k = 1` nearest-neighbor anomaly separation `0` vs `√2`,
-3. exact unit total integral `1` for the isotropic Gaussian KDE at bandwidth `h = 1`, and
-4. calibrated superlevel threshold yielding baseline outside rate at most `1 / 10`. -/
+2. exact `k = 1` nearest-neighbor anomaly score `0` at training point `x₀`,
+3. strictly positive isotropic Gaussian KDE density at `x₁` with bandwidth `h = 1`, and
+4. exact unit total integral `1` for the isotropic Gaussian KDE at bandwidth `h = 1`. -/
 theorem exists_knn_and_kde_superlevel_witness :
     ∃ (train : Fin 2 → EuclideanSpace ℝ (Fin 2)) (x₀ x₁ : EuclideanSpace ℝ (Fin 2)),
       x₀ ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 ∧

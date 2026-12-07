@@ -31,7 +31,7 @@ Connects the explicit three-dimensional exponential kernel `expKernel3D α` from
 `Papers.«arxiv-2603.28235».ThreeDimExample` to the general averaged fundamental solution
 `deformedGreen 3` and its negative Laplacian `negLaplacian` (Section 4.2 of
 `35-eng.tex`, `arXiv:2603.28235v1`), establishes the closed-form
-radial identity `deformedGreenRadial 3 (expKernel3D α) r = G3_exp_closedForm α r` for `α ≠ 0`
+radial identity `deformedGreenRadial 3 (expKernel3D α) r = g3ExpClosedForm α r` for `α ≠ 0`
 and `r > 0`, collects compiling counterexamples for every source erratum documented in
 `README.md#formalization-notes`, and records joint intended-domain non-vacuity witnesses for
 Theorem 1, Theorem 2, Corollary 1, and Lemma 1.
@@ -45,12 +45,12 @@ All proofs in this module use only standard Lean axioms.
   `Papers.«arxiv-2603.28235».negLaplacian_deformedGreen_expKernel3D_middle`,
   `Papers.«arxiv-2603.28235».negLaplacian_deformedGreen_expKernel3D_outer`,
   `Papers.«arxiv-2603.28235».negLaplacian_deformedGreen_expKernel3D_zero`:
-  exact piecewise evaluation of `A_3 G_{3, ω_α}(x)` in terms of `lapR1_3D`, `lapR2_3D`, and
+  exact piecewise evaluation of `A_3 G_{3, ω_α}(x)` in terms of `lapR1ThreeD`, `lapR2ThreeD`, and
   `psi3D`.
 * `Papers.«arxiv-2603.28235».deformedGreenRadial_expKernel3D_zero`,
   `Papers.«arxiv-2603.28235».deformedGreenRadial_expKernel3D_eq`:
   exact closed-form identification `G_{3, ω_α}(0) = φ_α` and
-  `G_{3, ω_α}(r) = G3_exp_closedForm α r`.
+  `G_{3, ω_α}(r) = g3ExpClosedForm α r`.
 * `Papers.«arxiv-2603.28235».erratum_eq_35_06_counterexample`,
   `Papers.«arxiv-2603.28235».erratum_g1_counterexample`,
   `Papers.«arxiv-2603.28235».erratum_thm1_prop3_monotone_counterexample`,
@@ -378,10 +378,10 @@ private lemma intervalIntegrable_outer_expKernel3D (α : ℝ) {u v : ℝ → ℝ
   exact (hint_g a b).mul_continuousOn hcont_int.continuousOn
 
 /-- Exact inner evaluation of `A_3 G_{3, ω_α}(x)` on `0 < ‖x‖ < 1/2`:
-`negLaplacian (deformedGreen 3 (expKernel3D α)) x = (4 π)⁻¹ * lapR1_3D α ‖x‖`. -/
+`negLaplacian (deformedGreen 3 (expKernel3D α)) x = (4 π)⁻¹ * lapR1ThreeD α ‖x‖`. -/
 theorem negLaplacian_deformedGreen_expKernel3D_inner (α : ℝ)
     {x : EuclideanSpace ℝ (Fin 3)} (hx0 : 0 < ‖x‖) (hx1 : ‖x‖ < 1 / 2) :
-    negLaplacian (deformedGreen 3 (expKernel3D α)) x = (4 * Real.pi)⁻¹ * lapR1_3D α ‖x‖ := by
+    negLaplacian (deformedGreen 3 (expKernel3D α)) x = (4 * Real.pi)⁻¹ * lapR1ThreeD α ‖x‖ := by
   set r : ℝ := ‖x‖
   set g : ℝ → ℝ := fun t ↦ t * expKernel3D α t
   rw [expKernel3D_eq_fun α,
@@ -459,10 +459,10 @@ theorem negLaplacian_deformedGreen_expKernel3D_inner (α : ℝ)
   ring
 
 /-- Exact middle evaluation of `A_3 G_{3, ω_α}(x)` on `1/2 ≤ ‖x‖ ≤ 1`:
-`negLaplacian (deformedGreen 3 (expKernel3D α)) x = (4 π)⁻¹ * lapR2_3D α ‖x‖`. -/
+`negLaplacian (deformedGreen 3 (expKernel3D α)) x = (4 π)⁻¹ * lapR2ThreeD α ‖x‖`. -/
 theorem negLaplacian_deformedGreen_expKernel3D_middle (α : ℝ)
     {x : EuclideanSpace ℝ (Fin 3)} (hx1 : 1 / 2 ≤ ‖x‖) (hx2 : ‖x‖ ≤ 1) :
-    negLaplacian (deformedGreen 3 (expKernel3D α)) x = (4 * Real.pi)⁻¹ * lapR2_3D α ‖x‖ := by
+    negLaplacian (deformedGreen 3 (expKernel3D α)) x = (4 * Real.pi)⁻¹ * lapR2ThreeD α ‖x‖ := by
   set r : ℝ := ‖x‖
   have hr0 : 0 < r := by linarith
   set g : ℝ → ℝ := fun t ↦ t * expKernel3D α t
@@ -536,8 +536,8 @@ private lemma eq_of_hasDerivAt_zero_on_Ioo {F : ℝ → ℝ} {a b : ℝ} (hab : 
     have hnum := (div_eq_zero_iff.mp hslope.symm).resolve_right (sub_ne_zero.mpr hlt.ne')
     linarith
 
-private lemma contDiffOn_R1_3D (α : ℝ) : ContDiffOn ℝ 2 (R1_3D α) (Ioi 0) := by
-  have hfun : R1_3D α = fun r ↦ 1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
+private lemma contDiffOn_R1_3D (α : ℝ) : ContDiffOn ℝ 2 (r1ThreeD α) (Ioi 0) := by
+  have hfun : r1ThreeD α = fun r ↦ 1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
       (Real.exp α / 2 * (1 - r)
         + Real.exp α / α ^ 2 * (2 - 2 * Real.exp (-α / 2) - (1 - Real.exp (-α * r)) / r)
         - 2 / α ^ 2 * (2 - 2 * Real.exp (α / 2) - (1 - Real.exp (α * r)) / r)
@@ -550,8 +550,8 @@ private lemma contDiffOn_R1_3D (α : ℝ) : ContDiffOn ℝ 2 (R1_3D α) (Ioi 0) 
   have hr : ∀ r ∈ Ioi (0 : ℝ), r ≠ 0 := fun _ h ↦ (mem_Ioi.mp h).ne'
   fun_prop (disch := assumption)
 
-private lemma contDiffOn_R2_3D (α : ℝ) : ContDiffOn ℝ 2 (R2_3D α) (Ioi 0) := by
-  have hfun : R2_3D α = fun r ↦ 1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
+private lemma contDiffOn_R2_3D (α : ℝ) : ContDiffOn ℝ 2 (r2ThreeD α) (Ioi 0) := by
+  have hfun : r2ThreeD α = fun r ↦ 1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
       (Real.exp α / 2 * (1 - r)
         + (3 + α) / α ^ 2 * (1 - Real.exp α - (1 - Real.exp (α * r)) / r)
         + 1 / α * (Real.exp α - Real.exp (α * r))
@@ -622,9 +622,9 @@ private lemma radial_ode_step {u R : ℝ → ℝ} {a b : ℝ} (ha : 0 < a)
   linarith
 
 /-- Closed-form radial identity for `G_{3, ω_α}(r)` (`α ≠ 0`, `r > 0`, lines 576–613):
-`deformedGreenRadial 3 (expKernel3D α) r = G3_exp_closedForm α r`. -/
+`deformedGreenRadial 3 (expKernel3D α) r = g3ExpClosedForm α r`. -/
 theorem deformedGreenRadial_expKernel3D_eq {α : ℝ} (hα : α ≠ 0) {r : ℝ} (hr : 0 < r) :
-    deformedGreenRadial 3 (expKernel3D α) r = G3_exp_closedForm α r := by
+    deformedGreenRadial 3 (expKernel3D α) r = g3ExpClosedForm α r := by
   set u := deformedGreenRadial 3 (expKernel3D α)
   have hu_ge : ∀ s ≥ (1 : ℝ), u s = (4 * Real.pi * s)⁻¹ := fun s hs ↦ by
     dsimp only [u]
@@ -669,8 +669,8 @@ theorem deformedGreenRadial_expKernel3D_eq {α : ℝ} (hα : α ≠ 0) {r : ℝ}
     have hlap := (hu_c2.contDiffAt (x := ‖x‖)).laplacian_comp_norm hx_ne
     rw [finrank_euclideanSpace_fin, hx_norm] at hlap
     rw [negLaplacian_def, hG_eq, hlap]; field_simp [hs.ne']; ring
-  have hmid : (∀ s ∈ Icc (1 / 2 : ℝ) 1, u s = (4 * Real.pi)⁻¹ * R2_3D α s) ∧
-      (∀ s ∈ Icc (1 / 2 : ℝ) 1, deriv u s = (4 * Real.pi)⁻¹ * deriv (R2_3D α) s) := by
+  have hmid : (∀ s ∈ Icc (1 / 2 : ℝ) 1, u s = (4 * Real.pi)⁻¹ * r2ThreeD α s) ∧
+      (∀ s ∈ Icc (1 / 2 : ℝ) 1, deriv u s = (4 * Real.pi)⁻¹ * deriv (r2ThreeD α) s) := by
     refine radial_ode_step (by norm_num) hu_c2 (contDiffOn_R2_3D α) ?_ ?_ ?_
     · intro s hs
       have hs0 : 0 < s := by linarith [hs.1]
@@ -682,7 +682,8 @@ theorem deformedGreenRadial_expKernel3D_eq {α : ℝ} (hα : α ≠ 0) {r : ℝ}
       rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hs0.le,
         Real.rpow_natCast] at hode
       have hs2 : s ^ 2 ≠ 0 := pow_ne_zero 2 hs0.ne'
-      have hR2 : deriv (fun t ↦ t ^ 2 * deriv (R2_3D α) t) s = -(s ^ 2 * lapR2_3D α s) := by
+      have hR2 : deriv (fun t ↦ t ^ 2 * deriv (r2ThreeD α) t) s =
+          -(s ^ 2 * lapR2ThreeD α s) := by
         have := congrArg (fun z ↦ -(s ^ 2) * z) hode
         field_simp [hs2] at this; linarith
       rw [hR2]; ring
@@ -704,7 +705,8 @@ theorem deformedGreenRadial_expKernel3D_eq {α : ℝ} (hα : α ≠ 0) {r : ℝ}
         rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hs0.le,
           Real.rpow_natCast] at hode
         have hs2 : s ^ 2 ≠ 0 := pow_ne_zero 2 hs0.ne'
-        have hR1 : deriv (fun t ↦ t ^ 2 * deriv (R1_3D α) t) s = -(s ^ 2 * lapR1_3D α s) := by
+        have hR1 : deriv (fun t ↦ t ^ 2 * deriv (r1ThreeD α) t) s =
+            -(s ^ 2 * lapR1ThreeD α s) := by
           have := congrArg (fun z ↦ -(s ^ 2) * z) hode
           field_simp [hs2] at this; linarith
         rw [hR1]; ring)
@@ -719,7 +721,7 @@ theorem deformedGreenRadial_expKernel3D_eq {α : ℝ} (hα : α ≠ 0) {r : ℝ}
 
 /-! ### Part 2: Compiling Counterexamples for `README.md#formalization-notes` -/
 
-/-- Counterexample to the printed scaling factor `Λ^{2 - n}` in `\label{35-06}` (`35-eng.tex`,
+/-- Counterexample to the printed scaling factor `Λ^{2 - n}` in Eq. (4) (`35-eng.tex`,
 line 123, `arXiv:2603.28235v1`): at `n = 3`, `r = 1`, `Λ = 2`, `G_3(1/2) ≠ 2^{2 - 3} G_3(1)`. -/
 theorem erratum_eq_35_06_counterexample :
     fundamentalSolution 3 (1 / 2) ≠ (2 : ℝ) ^ (2 - (3 : ℝ)) * fundamentalSolution 3 1 := by
@@ -829,7 +831,7 @@ theorem erratum_thm1_prop4_three_self_counterexample :
     Tendsto (fun r ↦ sphereKernelLapExpr 3 r (1 / 2) (1 / 2)) (𝓝[>] 0) atTop :=
   tendsto_sphereKernelLapExpr_self_zero (n := 3) (by decide) (by norm_num)
 
-/-- Counterexample to the printed negative sign in `\label{35-26}` (`35-eng.tex`, line 210,
+/-- Counterexample to the printed negative sign in Eq. (15) (`35-eng.tex`, line 210,
 `arXiv:2603.28235v1`): at `n = 3`, `s = t = 1/2`, `‖x‖ = 1/2`, `A_3 k_3(‖x‖, 1/2, 1/2) = 1/π > 0`.
 -/
 theorem erratum_eq_35_26_sign_counterexample :
@@ -840,7 +842,7 @@ theorem erratum_eq_35_26_sign_counterexample :
   exact negLaplacian_sphereDoubleAvg_pos_of_mem (n := 3) (by decide)
     (by norm_num) (by norm_num) (by rw [hnorm]; norm_num) (by rw [hnorm]; norm_num)
 
-/-- Counterexample to the missing sphere-area prefactor `S_{n - 1}` in `\label{35-e-10}`
+/-- Counterexample to the missing sphere-area prefactor `S_{n - 1}` in Eq. (20)
 (`35-eng.tex`, line 244, `arXiv:2603.28235v1`): at `n = 3`, `ν = 1/2`, `w(s) = 2 / π`,
 `A_3 G_{3, ω}(0) = 4 π * ∫_0^{1/2} (2/π)^2 ds ≠ ∫_0^{1/2} (2/π)^2 ds`. -/
 theorem erratum_eq_35_e_10_missing_sphereArea_counterexample :
@@ -948,7 +950,7 @@ theorem erratum_sec4_2_asymptotic_factor_counterexample :
 
 /-! ### Part 3: Joint Intended-Domain Non-Vacuity Checks -/
 
-/-- Joint intended-domain non-vacuity for Theorem 1 (`\label{35-t-1}`): at `n = 3`, `s = t = 1/2`,
+/-- Joint intended-domain non-vacuity for Theorem 1: at `n = 3`, `s = t = 1/2`,
 `r = 1/2`, the double spherical average kernel is strictly positive, differentiable with negative
 derivative, and has strictly positive negative Laplacian `1 / π`. -/
 theorem nonvacuity_theorem_1 :
@@ -967,7 +969,7 @@ theorem nonvacuity_theorem_1 :
     hnorm, sphereKernelLapExpr_three_eq (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
   field_simp [Real.pi_pos.ne']; ring
 
-/-- Joint intended-domain non-vacuity for Theorem 2 Points 1–4 (`\label{35-t-2}`): for `n = 3`,
+/-- Joint intended-domain non-vacuity for Theorem 2 Points 1–4: for `n = 3`,
 `ν = 1/2`, and the exponential weight `w(u) = ρ_1 e^u / (2 π)`, all hypotheses hold simultaneously
 and `G_{3, ω_1}` is `C²`, equals `φ_1` at `0`, and satisfies `A_3 G_{3, ω_1}(0) = ψ_1`. -/
 theorem nonvacuity_theorem_2 :
@@ -987,7 +989,7 @@ theorem nonvacuity_theorem_2 :
   · rw [← expKernel3D_eq_fun 1]; exact deformedGreenRadial_expKernel3D_zero 1
   · rw [← expKernel3D_eq_fun 1]; exact negLaplacian_deformedGreen_expKernel3D_zero 1
 
-/-- Joint intended-domain non-vacuity for Corollary 1 (`\label{35-cor-1}`): for `n = 3`, negative
+/-- Joint intended-domain non-vacuity for Corollary 1: for `n = 3`, negative
 exponent `ν = -2`, cutoff `ε = 1/4`, and `w(u) = u^3 * shellWeight 3 4 u`, all hypotheses of
 Corollary 1 hold simultaneously and yield the origin bounds
 `G_3(1/2) ≤ G_{3, ω}(0) ≤ G_3(1/4)`. -/
@@ -1036,7 +1038,7 @@ theorem nonvacuity_corollary_1 :
     (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 4 : ℝ) < 1 / 2) hsupp
   exact ⟨hw_norm, hsupp, hbounds.1, hbounds.2⟩
 
-/-- Joint intended-domain non-vacuity for Lemma 1 (`\label{35-l-1}`): at `j = 1`, there exist
+/-- Joint intended-domain non-vacuity for Lemma 1: at `j = 1`, there exist
 explicit threshold `N > 1` and positive constants bounding all three parts and total `θ_1^α`, and
 `θ_1^α → 0` as `α → +∞`. -/
 theorem nonvacuity_lemma_1 :

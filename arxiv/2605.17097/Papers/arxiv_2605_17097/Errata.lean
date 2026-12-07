@@ -45,7 +45,7 @@ errata in Belli–López (`arXiv:2605.17097`):
     non-extendable vertical tangency `θ → π/2` at finite arc length.
 * **Erratum 2 (Theorem 6.4(2), second sentence)**: The paper asserts that every generating curve
   of an `F₁`-invariant extrinsic `F₃`-soliton other than the vertical line `y = 0` is a graph over
-  the `y`-axis, invoking ODE uniqueness at `cos θ = 0` where `\eqref{131}` is singular. Using a
+  the `y`-axis, invoking ODE uniqueness at `cos θ = 0` where Eq. (27) is singular. Using a
   Banach contraction in the desingularized variable `w(r) = y e^{-z} / r` with `r = θ - π/2`,
   `erratum_thm64_non_graph_extrinsic_f3_soliton` constructs a smooth non-vertical generating curve
   passing through `y(0) = 0, z(0) = 0, θ(0) = π/2, θ'(0) = -1` with `y(s) > 0` for all small

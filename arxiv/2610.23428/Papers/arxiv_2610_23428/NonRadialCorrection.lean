@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 This module proves that for a weakly non-radial medium $q(x) = q_{\mathrm{rad}}(\|x\|) + \eta Q(x)$
 ($\eta \ne 0$) on $B_R(0) \subset \mathbb{R}^d$ ($d \in \{2, 3\}$), the angular mean of the
 perturbation $Q$ vanishes on almost every sphere of radius $r \in (0, R)$, and consequently the
-first-order non-radial spectral correction $\mu$ in `\eqref{eqn:mu}` vanishes identically on
+first-order non-radial spectral correction $\mu$ in Eq. (15) vanishes identically on
 every purely radial eigenmode $\varphi(x) = \varphi_{\mathrm{rad}}(\|x\|)$, proved in Lean with
 standard axioms.
 
@@ -40,8 +40,8 @@ standard axioms.
 
 ## Source correspondence
 
-- `main.tex` (, lines 63–70, and
-  `\subsection{Spectral correction}`, `\eqref{eqn:mu}`, lines 354–375): zero-mean angular
+- `main.tex` (Section 1, lines 63–70, and Section 2.2 ("Spectral correction"), Eq. (15),
+  lines 354–375): zero-mean angular
   perturbation property of $Q = (q - q_{\mathrm{rad}})/\eta$ and resulting vanishing of $\mu$ on
   radial eigenmodes in $d = 2, 3$.
 
@@ -262,7 +262,7 @@ theorem integral_perturbation_mul_radial_sq_2D_eq_zero {R : ℝ} (_hR : 0 < R)
     field_simp [hpi]
   rw [hinner, hmean]; simp
 
-/-- Vanishing of the first-order spectral correction `\eqref{eqn:mu}` on radial modes in
+/-- Vanishing of the first-order spectral correction Eq. (15) on radial modes in
 $d = 2$ for a weakly non-radial medium $q = q_{\mathrm{rad}}(\|x\|) + \eta Q$ with $\eta \ne 0$:
 since $Q$ has zero angular mean on almost every circle, $\mu = 0$ whenever $\varphi$ is radial
 and $\int_{B_R} q_{\mathrm{rad}}(\|x\|)\varphi(x)^2\,dx \ne 0$. -/
@@ -1233,7 +1233,7 @@ theorem integral_perturbation_mul_radial_sq_3D_eq_zero {R : ℝ} (_hR : 0 < R)
     field_simp [hpi]
   rw [hinner, hmean]; simp
 
-/-- Vanishing of the first-order spectral correction `\eqref{eqn:mu}` on radial modes in
+/-- Vanishing of the first-order spectral correction Eq. (15) on radial modes in
 $d = 3$ for a weakly non-radial medium $q = q_{\mathrm{rad}}(\|x\|) + \eta Q$ with $\eta \ne 0$:
 since $Q$ has zero spherical mean on almost every sphere, $\mu = 0$ whenever $\varphi$ is radial
 and $\int_{B_R} q_{\mathrm{rad}}(\|x\|)\varphi(x)^2\,dx \ne 0$. -/

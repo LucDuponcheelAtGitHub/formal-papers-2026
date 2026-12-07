@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ This module formalizes the canonical level-adapted spanning-tree edge weights un
 level log-concavity, the counterexample to Lemma `eres` under the literal cross-ratio
 `IsLiteralLogConcaveLevel`, and the inductive $(M_{r,s}, N_{r,s})$ bounds in terms of level-sum
 ratios $m_n$ (§2.2.2) from Jens Scholten, *Long Time Behaviour of the Two-Component
-Becker--Döring System*, `arXiv:2609.29891v1`.
+Becker--Döring System*, `arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -45,15 +45,15 @@ Becker--Döring System*, `arXiv:2609.29891v1`.
 
 ## Formalization Notes
 
-* **Statement discrepancy in \eqref{concavityAss:old} (`LogSobolevInequality.tex`, line 73,
-  `arXiv:2609.29891v1`)**: `not_exists_pos_edge_weights_literalConcave` shows that the
+* **Statement discrepancy in Equation `(2.6)` (`LogSobolevInequality.tex`, line 73,
+  `arXiv:2609.29891v2`)**: `not_exists_pos_edge_weights_literalConcave` shows that the
   literal cross-ratio `IsLiteralLogConcaveLevel` does not imply existence of positive
   edge weights in Lemma `eres`, whereas
   `existsUnique_edge_weights_of_isLogConcaveLevel` establishes Lemma `eres` under the
   repaired cross-ratio `IsLogConcaveLevel`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
@@ -62,6 +62,7 @@ namespace Papers.arxiv_2609_29891
 /-- Counterexample partition function $Q_{r,s} = 1$ for $r + s \le 2$ and $Q_{r,s} = 10^r$ for
 $r + s \ge 3$, satisfying `IsLiteralLogConcaveLevel` at every level while admitting no positive
 normalized edge weights at $n = 2$. -/
+@[expose]
 def literalConcaveCounterexampleQ (p : ℕ × ℕ) : ℝ :=
   if p.1 + p.2 ≤ 2 then 1 else (10 : ℝ) ^ p.1
 
@@ -201,6 +202,7 @@ theorem not_exists_pos_edge_weights_literalConcave :
 /-- Canonical horizontal edge weight $e_{r,s}$ on level $m = r + s \ge 2$ adapted to $\bar{c}^{z,w}$
 via the partial-sum formula $e_{r,s} = \bigl(\sum_{k=r}^m \bar{c}^{z,w}_{k,m-k} - m_{r+s}
 \sum_{k=r}^{m-1} \bar{c}^{z,w}_{k,m-1-k}\bigr) / \bar{c}^{z,w}_{r,s}$. -/
+@[expose]
 noncomputable def canonicalEdgeEr (Q : ℕ × ℕ → ℝ) (z w : ℝ) (p : ℕ × ℕ) : ℝ :=
   let m := p.1 + p.2
   if m < 2 ∨ p.1 = 0 then 0
@@ -607,6 +609,7 @@ theorem existsUnique_edge_weights_of_isLogConcaveLevel {Q : ℕ × ℕ → ℝ} 
   exact hind r (by omega)
 
 /-- Auxiliary step-count recursion for $1 / f_{r,s}$ starting from $d_{r,s}$ on level $N$. -/
+@[expose]
 def frsInvAux (erF esF d : ℕ × ℕ → ℝ) : ℕ → ℕ × ℕ → ℝ
   | 0, p => d p
   | k + 1, p =>
@@ -614,6 +617,7 @@ def frsInvAux (erF esF d : ℕ × ℕ → ℝ) : ℕ → ℕ × ℕ → ℝ
         esF (p.1, p.2 + 1) * frsInvAux erF esF d k (p.1, p.2 + 1)
 
 /-- Reciprocal volume weight $1 / f_{r,s}$ defined inductively downward from level $N$. -/
+@[expose]
 def frsInv {N : ℕ} (e : TreeEdge N → ℝ) (d : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   frsInvAux (er e) (es e) d (N - (p.1 + p.2)) p
 
@@ -622,19 +626,20 @@ lemma frsInv_def {N : ℕ} (e : TreeEdge N → ℝ) (d : ℕ × ℕ → ℝ) (p 
 
 lemma frsInv_of_sum_eq {N : ℕ} (e : TreeEdge N → ℝ) (d : ℕ × ℕ → ℝ) {p : ℕ × ℕ}
     (hN : p.1 + p.2 = N) : frsInv e d p = d p := by
-  simp [frsInv, hN, frsInvAux]
+  rw [frsInv_def e d p, hN, Nat.sub_self, frsInvAux]
 
 lemma frsInv_of_sum_lt {N : ℕ} (e : TreeEdge N → ℝ) (d : ℕ × ℕ → ℝ) {p : ℕ × ℕ}
     (hlt : p.1 + p.2 < N) :
     frsInv e d p =
       er e (p.1 + 1, p.2) * frsInv e d (p.1 + 1, p.2) +
         es e (p.1, p.2 + 1) * frsInv e d (p.1, p.2 + 1) := by
-  rw [frsInv_def, show N - (p.1 + p.2) = (N - (p.1 + p.2 + 1)) + 1 by omega, frsInvAux,
+  rw [frsInv_def e d p, show N - (p.1 + p.2) = (N - (p.1 + p.2 + 1)) + 1 by omega, frsInvAux,
     frsInv_def, frsInv_def, show (p.1 + 1) + p.2 = p.1 + p.2 + 1 by omega,
     show p.1 + (p.2 + 1) = p.1 + p.2 + 1 by omega]
 
 /-- Inductive volume weight $f_{r,s} = (1 / f_{r,s})^{-1}$ solving the backward convex-combination
 recursion from terminal boundary values $1 / f_{r,s} = d_{r,s}$ on $r + s = N$. -/
+@[expose]
 noncomputable def frsWeight {N : ℕ} (e : TreeEdge N → ℝ) (d : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   (frsInv e d p)⁻¹
 
@@ -716,6 +721,7 @@ private lemma pathVertexSum_level_fn {N : ℕ} (T : SpanningTree N) (F : ℕ →
 
 /-- Default low-level horizontal edge weight $e^{\mathrm{low}}_{0,s} = 0$,
 $e^{\mathrm{low}}_{r,0} = 1$, and $e^{\mathrm{low}}_{r,s} = 1 / 2$ for $r, s \ge 1$. -/
+@[expose]
 noncomputable def defaultLowEr (p : ℕ × ℕ) : ℝ :=
   if p.1 = 0 then 0 else if p.2 = 0 then 1 else 1 / 2
 
@@ -735,6 +741,7 @@ lemma defaultLowEr_interior {p : ℕ × ℕ} (hr : 1 ≤ p.1) (hs : 1 ≤ p.2) :
 
 /-- Patched edge weighting on $G_N$ equal to `erLow` / $1 - \text{erLow}$ for $r + s \le L$ and to
 `canonicalEdgeEr Q z w` / $1 - \text{canonicalEdgeEr } Q\,z\,w$ for $r + s > L$. -/
+@[expose]
 noncomputable def concavityTreeEdgeWeight (Q : ℕ × ℕ → ℝ) (L : ℕ) (erLow : ℕ × ℕ → ℝ)
     (z w : ℝ) (N : ℕ) (ed : TreeEdge N) : ℝ :=
   let erVal := if ed.2.1 + ed.2.2 ≤ L then erLow ed.2 else canonicalEdgeEr Q z w ed.2
@@ -748,6 +755,7 @@ lemma concavityTreeEdgeWeight_def (Q : ℕ × ℕ → ℝ) (L : ℕ) (erLow : �
 
 /-- Explicit constant $C(Q, L, e^{\mathrm{low}}) > 0$ in `MNEstimates`, depending on $Q$ and
 $e^{\mathrm{low}}$ strictly on cluster sizes $r + s \le L$. -/
+@[expose]
 noncomputable def mnEstimatesConst (Q : ℕ × ℕ → ℝ) (L : ℕ) (erLow : ℕ × ℕ → ℝ) : ℝ :=
   let aLow : (ℕ × ℕ) → ℝ := fun p ↦ erLow (p.1 + 1, p.2) * (Q (p.1 + 1, p.2) / Q p)
   let bLow : (ℕ × ℕ) → ℝ := fun p ↦ (1 - erLow (p.1, p.2 + 1)) * (Q (p.1, p.2 + 1) / Q p)

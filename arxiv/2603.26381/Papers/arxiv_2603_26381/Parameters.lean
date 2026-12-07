@@ -22,7 +22,7 @@ This module defines the repaired convergence-rate threshold constants (`abnkWors
 modulus `η` and block-scale factor `R ≥ 1`, proves positivity, interval bounds, and quadratic
 rate inequalities for the two-step and hybrid recurrence coefficients, and records the literal
 source parameter formulas (`paperEpsZero`, `paperEpsOne`, `paperBoundC3`, `paperBoundC4`) used in
-errata counterexamples.
+discrepancy counterexamples.
 
 ## Main declarations
 
@@ -44,24 +44,24 @@ errata counterexamples.
 ## Source correspondence
 
 - `ex_article.tex` (`arXiv:2603.26381v1`):
-  - Section 3.1 (`\label{th:ideal}` preliminaries, lines 627–637):
+  - Section 3.1 (`Theorem 3.9` preliminaries, lines 627–637):
     `NonlinearKaczmarz.abnkWorstRate`, `NonlinearKaczmarz.epsZero`, `NonlinearKaczmarz.boundC1`,
     `NonlinearKaczmarz.momentumGain`, `NonlinearKaczmarz.boundC2`,
     `NonlinearKaczmarz.ideal_coeff_properties`, `NonlinearKaczmarz.paperEpsZero`.
-  - Section 3.2 (`\label{thm:them2}` preliminaries, lines 841–852):
+  - Section 3.2 (`Theorem 3.12` preliminaries, lines 841–852):
     `NonlinearKaczmarz.boundC4Repaired`, `NonlinearKaczmarz.hybrid_coeff_properties`,
     `NonlinearKaczmarz.paperEpsOne`, `NonlinearKaczmarz.paperBoundC3`,
     `NonlinearKaczmarz.paperBoundC4`.
 
 ## Formalization notes
 
-- On line 627 (and inside `min` on line 842), the source writes `+\eta(1+\eta^2)` instead of
-  `-\eta(1+\eta^2)` in the numerator of `\varepsilon_0`, forcing `\varepsilon_0 > 1` for every
-  `\eta \in (0, 1/2)`. `epsZero` uses the corrected `-\eta R` sign.
-- In `\label{thm:them2}` (lines 848–850 and 933), a sign error in the quadratic verification of
-  `b_3 + \xi < 1` leaves `C_4` unable to prevent `b_3 + \xi \ge 1` when `b_1` is negative.
-  `boundC4Repaired` enforces `2 \beta_{\max}^2 + \beta_{\max} < d^2 (1 - b_3)` and shifts
-  `a_1 = \max(b_1, d^2 + b_3 - 1)`.
+- On `ex_article.tex:627` (and inside `min` on `ex_article.tex:842`), the source writes
+  `+\eta(1+\eta^2)` instead of `-\eta(1+\eta^2)` in the numerator of `\varepsilon_0`, forcing
+  `\varepsilon_0 > 1` for every `\eta \in (0, 1/2)`. `epsZero` uses the corrected `-\eta R` sign.
+- In `Theorem 3.12` (`ex_article.tex:848–850, 933`), a sign discrepancy in the quadratic
+  verification of `b_3 + \xi < 1` leaves `C_4` unable to prevent `b_3 + \xi \ge 1` when `b_1` is
+  negative. `boundC4Repaired` enforces `2 \beta_{\max}^2 + \beta_{\max} < d^2 (1 - b_3)` and
+  shifts `a_1 = \max(b_1, d^2 + b_3 - 1)`.
 -/
 
 public section
@@ -475,13 +475,15 @@ theorem ideal_coeff_properties {η R γ K β_max : ℝ}
     (hγ_gt : epsZero η R / 2 < γ) (hγ_lt : γ < epsZero η R)
     (hK_ge : 1 ≤ K) (hK_lt : K < boundC1 η R γ)
     (hβ_pos : 0 < β_max) (hβ_lt : β_max < boundC2 η R γ K) :
-    let d := abnkWorstRate η R
-    let c := momentumGain η R γ K
-    let b₁ := 1 + 3 * β_max + 2 * β_max ^ 2 - c
-    let b₂ := 2 * β_max ^ 2 + β_max
-    let q := momentumRate b₁ b₂
-    let ξ := momentumAux b₁ b₂
-    0 < b₂ ∧ b₁ + b₂ < 1 ∧ q < d ^ 2 ∧ d ^ 2 < 1 ∧ q * (1 + ξ) < 4 := by
+    0 < 2 * β_max ^ 2 + β_max ∧
+      (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K) + (2 * β_max ^ 2 + β_max) < 1 ∧
+      momentumRate (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+        (2 * β_max ^ 2 + β_max) < abnkWorstRate η R ^ 2 ∧
+      abnkWorstRate η R ^ 2 < 1 ∧
+      momentumRate (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+        (2 * β_max ^ 2 + β_max) *
+        (1 + momentumAux (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+          (2 * β_max ^ 2 + β_max)) < 4 := by
   set d := abnkWorstRate η R
   set c := momentumGain η R γ K
   set b₁ := 1 + 3 * β_max + 2 * β_max ^ 2 - c
@@ -550,16 +552,38 @@ theorem hybrid_coeff_properties {η R γ K β_max : ℝ}
     (hγ_gt : epsZero η R / 2 < γ) (hγ_lt : γ < epsZero η R)
     (hK_ge : 1 ≤ K) (hK_lt : K < boundC1 η R γ)
     (hβ_pos : 0 < β_max) (hβ_lt : β_max < boundC4Repaired η R γ K) :
-    let d := abnkWorstRate η R
-    let c := momentumGain η R γ K
-    let b₁ := 1 + 3 * β_max + 2 * β_max ^ 2 - c
-    let b₂ := 2 * β_max ^ 2 + β_max
-    let b₃ := 1 - (1 - 2 * η) / (R * K ^ 2)
-    let a₁ := max b₁ (d ^ 2 + b₃ - 1)
-    let q := momentumRate a₁ b₂
-    let ξ := momentumAux a₁ b₂
-    0 < b₂ ∧ 0 < b₃ ∧ a₁ + b₂ < 1 ∧ q < d ^ 2 ∧ d ^ 2 < 1 ∧
-      q ≤ b₃ + ξ ∧ b₃ + ξ < 1 ∧ q * (1 + ξ) < 2 := by
+    0 < 2 * β_max ^ 2 + β_max ∧
+      0 < 1 - (1 - 2 * η) / (R * K ^ 2) ∧
+      max (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+        (abnkWorstRate η R ^ 2 + (1 - (1 - 2 * η) / (R * K ^ 2)) - 1) +
+        (2 * β_max ^ 2 + β_max) < 1 ∧
+      momentumRate
+        (max (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+          (abnkWorstRate η R ^ 2 + (1 - (1 - 2 * η) / (R * K ^ 2)) - 1))
+        (2 * β_max ^ 2 + β_max) < abnkWorstRate η R ^ 2 ∧
+      abnkWorstRate η R ^ 2 < 1 ∧
+      momentumRate
+        (max (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+          (abnkWorstRate η R ^ 2 + (1 - (1 - 2 * η) / (R * K ^ 2)) - 1))
+        (2 * β_max ^ 2 + β_max) ≤
+        1 - (1 - 2 * η) / (R * K ^ 2) +
+          momentumAux
+            (max (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+              (abnkWorstRate η R ^ 2 + (1 - (1 - 2 * η) / (R * K ^ 2)) - 1))
+            (2 * β_max ^ 2 + β_max) ∧
+      1 - (1 - 2 * η) / (R * K ^ 2) +
+        momentumAux
+          (max (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+            (abnkWorstRate η R ^ 2 + (1 - (1 - 2 * η) / (R * K ^ 2)) - 1))
+          (2 * β_max ^ 2 + β_max) < 1 ∧
+      momentumRate
+        (max (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+          (abnkWorstRate η R ^ 2 + (1 - (1 - 2 * η) / (R * K ^ 2)) - 1))
+        (2 * β_max ^ 2 + β_max) *
+        (1 + momentumAux
+          (max (1 + 3 * β_max + 2 * β_max ^ 2 - momentumGain η R γ K)
+            (abnkWorstRate η R ^ 2 + (1 - (1 - 2 * η) / (R * K ^ 2)) - 1))
+          (2 * β_max ^ 2 + β_max)) < 2 := by
   set d := abnkWorstRate η R
   set c := momentumGain η R γ K
   set b₁ := 1 + 3 * β_max + 2 * β_max ^ 2 - c

@@ -1,5 +1,7 @@
 # Transferable Optimization Network for Cross-Domain Image Reconstruction (`arXiv:2603.07831v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the variational formulation, Huber-smoothed group $(2,1)$-norm regularization, Clarke subdifferential characterization, Modified Efficient Learnable Descent Algorithm (ELDA), U-LDA unrolling correspondence, convergence analysis, and iteration complexity bounds from:
 
 > Yunmei Chen, Chi Ding, and Xiaojing Ye, *Transferable Optimization Network for Cross-Domain Image Reconstruction*, `arXiv:2603.07831v1` (2026), https://arxiv.org/abs/2603.07831.

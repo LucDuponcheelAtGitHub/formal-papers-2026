@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,16 +20,16 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 # Truncation and Shifted-Time Error Bounds for Mean Square of `Q_x(t)` (§4.3)
 
 Supporting truncation, shifted-time integral evaluation, and tail-scaling bounds for
-`Proposition \ref{prop:moment-formula}` (`(4.10)`) in Section 4.3 of SeungJu Lee,
+`Proposition 4.2` (`(4.9)`) in Section 4.3 of SeungJu Lee,
 *The Hardy--Littlewood asymptotic for prime pairs of fixed even difference from a uniform
-zeta-ratios conjecture* (`arXiv:2610.32672`).
+zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval ComplexConjugate

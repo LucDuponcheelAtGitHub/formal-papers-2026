@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noel Thomas, "No Subspace to Track:
-   Non-Identifiability and Optimizer State in Low-Rank Training", arXiv:2607.05872 (v1),
+   Non-Identifiability and Optimizer State in Low-Rank Training", arXiv:2607.05872 (v2),
    https://arxiv.org/abs/2607.05872. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 MMSE linear first-moment transport across subspace rotations under isotropic Gaussian gradients,
 Gaussian and general second-moment spectral coverage, and an anisotropic Gaussian counterexample
 from Noel Thomas, *No Subspace to Track: Non-Identifiability and Optimizer State in Low-Rank
-Training* (`arXiv:2607.05872v1`).
+Training* (`arXiv:2607.05872v2`).
 
 ## Main declarations
 - `Papers.«arxiv-2607.05872».projectedMoment`,
@@ -51,7 +51,7 @@ Training* (`arXiv:2607.05872v1`).
   lines 8–17).
 
 ## Formalization notes
-In `arXiv:2607.05872v1` (`sections/energy.tex`, Eq. `\label{eq:coverage}`;
+In `arXiv:2607.05872v2` (`sections/energy.tex`, Eq. `\label{eq:coverage}`;
 `sections/appendix.tex`, `\label{prop:coverage}`), the statement asserts
 `𝔼_g[γ_g] = (∑_{i=1}^r λ_i) / (∑_{i=1}^n λ_i)`, whereas the proof computes the ratio of
 expectations `(𝔼_g[‖U Uᵀ g‖^2]) / (𝔼_g[‖g‖^2])`. The literal expectation of the ratio equals

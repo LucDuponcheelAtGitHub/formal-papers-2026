@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takara Sakai, Riki Kawase, "Coarse
    Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency",
-   arXiv:2606.17400, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
+   arXiv:2606.17400v1, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,22 +14,23 @@ public import PaperLib.NumericalAnalysis.Quadrature.CompositeMidpoint
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Toll Lipschitz Continuity and Within-Slot Mean Cost Evaluation
 
-This module formalizes Section 3.3 (second half) and Section 3.4 of `arXiv:2606.17400`:
+This module formalizes Section 3.3 (second half) and Section 3.4 of `arXiv:2606.17400v1`:
 - Lipschitz continuity of equilibrium generalized costs across slots (`eqCost_lipschitz`) and
-  global Lipschitz continuity of the managed lane toll $p^*_\Delta(t)$ with constant
+  Lipschitz continuity on $[0, T]$ of the managed lane toll $p^*_\Delta(t)$ with constant
   $L_p = \dot{c}_{\max}$ (`lem:toll_Lip`, `toll_lipschitz_window`).
 - Individual vehicle decision cost $C_\Delta(s_i; \theta)$ (`decisionCost`), no-toll cost
   $C^{\mathrm{NT}}_\Delta(s_i; \theta)$ (`noTollCost`), and the generalized-cost decomposition
   `decisionCost_eq_eqCost_add_mean` (`eq:C_decomp`).
 - Composite midpoint quadrature bound (`abs_integral_sub_compositeMidpointSum_le_of_deriv_lip`)
-  for $C^1$ integrands with Lipschitz first derivative — valid globally across finite curvature
-  kinks without additional kink remainder terms — and its specialization to
+  for $C^1$ integrands with Lipschitz first derivative — valid across finite curvature kinks
+  without additional kink remainder terms — and its specialization to
   `within_slot_mean_error` and `within_slot_mean_error_delta_sq` (`lem:within_slot_mean`).
 
 ## Main declarations
@@ -46,7 +47,7 @@ This module formalizes Section 3.3 (second half) and Section 3.4 of `arXiv:2606.
 
 ## Source correspondence
 
-- `arXiv:2606.17400`, Section 3.3--3.4 (`lem:toll_Lip`, `eq:toll_Lip`, `lem:within_slot_mean`,
+- `arXiv:2606.17400v1`, Section 3.3--3.4 (`lem:toll_Lip`, `eq:toll_Lip`, `lem:within_slot_mean`,
   `eq:discrete_to_continuous`, `eq:individual_cost`) and Appendix B.2--B.3 (`app:proof_toll_Lip`,
   `app:proof_within_slot_mean`).
 
@@ -57,10 +58,10 @@ None in this module.
 
 namespace Papers.arxiv_2606_17400
 
-open Set MeasureTheory Filter
+open Set MeasureTheory Filter PaperLib
 open scoped BigOperators
 
-@[expose] public section
+public section
 
 namespace SlotGrid
 
@@ -229,7 +230,7 @@ theorem toll_lipschitz_window {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
 
 /-- Slot-averaged equilibrium generalized cost $\bar{\lambda}(\Delta) =
 M^{-1} \sum_{i=0}^{M-1} \lambda^*_\Delta(s_i)$ (`eq:relative_epsilon`, `paper.tex:1949-1950`). -/
-noncomputable def avgEqCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def avgEqCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) : ℝ :=
   (1 / (g.M : ℝ)) * ∑ i ∈ Finset.range g.M, g.eqCost d c t₀ i
 
@@ -242,7 +243,7 @@ theorem avgEqCost_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
 continuous uniform mean of $c(\theta, t) + p^*_\Delta(t)$ over $\Gamma^*_\Delta(s_i)$ when
 $W_\Delta(s_i) > 0$, and evaluated at the degenerate point $t^-_\Delta(s_i)$ when
 $W_\Delta(s_i) = 0$. -/
-noncomputable def decisionCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def decisionCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) (i : ℕ) (θ : ℝ) : ℝ :=
   if g.slotWidth d i = 0 then
     c.cost θ (g.slotStart d t₀ i) + g.toll d c t₀ (g.slotStart d t₀ i)
@@ -250,9 +251,18 @@ noncomputable def decisionCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (1 / g.slotWidth d i) *
       ∫ t in (g.slotStart d t₀ i)..(g.slotEnd d t₀ i), (c.cost θ t + g.toll d c t₀ t)
 
+theorem decisionCost_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (t₀ : ℝ) (i : ℕ) (θ : ℝ) :
+    g.decisionCost d c t₀ i θ =
+      if g.slotWidth d i = 0 then
+        c.cost θ (g.slotStart d t₀ i) + g.toll d c t₀ (g.slotStart d t₀ i)
+      else
+        (1 / g.slotWidth d i) *
+          ∫ t in (g.slotStart d t₀ i)..(g.slotEnd d t₀ i), (c.cost θ t + g.toll d c t₀ t) := rfl
+
 /-- No-toll individual vehicle cost $C^{\mathrm{NT}}_\Delta(s_i; \theta)$ (`eq:cost_NP`): the
 continuous uniform mean of schedule delay cost $c(\theta, t)$ alone over $\Gamma^*_\Delta(s_i)$. -/
-noncomputable def noTollCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def noTollCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) (i : ℕ) (θ : ℝ) : ℝ :=
   if g.slotWidth d i = 0 then
     c.cost θ (g.slotStart d t₀ i)
@@ -260,19 +270,28 @@ noncomputable def noTollCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (1 / g.slotWidth d i) *
       ∫ t in (g.slotStart d t₀ i)..(g.slotEnd d t₀ i), c.cost θ t
 
+theorem noTollCost_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (t₀ : ℝ) (i : ℕ) (θ : ℝ) :
+    g.noTollCost d c t₀ i θ =
+      if g.slotWidth d i = 0 then
+        c.cost θ (g.slotStart d t₀ i)
+      else
+        (1 / g.slotWidth d i) *
+          ∫ t in (g.slotStart d t₀ i)..(g.slotEnd d t₀ i), c.cost θ t := rfl
+
 theorem decisionCost_of_pos {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) {i : ℕ} (hw : 0 < g.slotWidth d i) (θ : ℝ) :
     g.decisionCost d c t₀ i θ =
       (1 / g.slotWidth d i) *
         ∫ t in (g.slotStart d t₀ i)..(g.slotEnd d t₀ i), (c.cost θ t + g.toll d c t₀ t) := by
-  simp [decisionCost, ne_of_gt hw]
+  rw [g.decisionCost_def d c, ite_eq_right (ne_of_gt hw)]
 
 theorem noTollCost_of_pos {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) {i : ℕ} (hw : 0 < g.slotWidth d i) (θ : ℝ) :
     g.noTollCost d c t₀ i θ =
       (1 / g.slotWidth d i) *
         ∫ t in (g.slotStart d t₀ i)..(g.slotEnd d t₀ i), c.cost θ t := by
-  simp [noTollCost, ne_of_gt hw]
+  rw [g.noTollCost_def d c, ite_eq_right (ne_of_gt hw)]
 
 /-- Decomposition of `decisionCost` on any slot $i < M$ (`eq:C_decomp`, `paper.tex:2806-2814`):
 $C_\Delta(s_i; \theta) = \lambda^*_\Delta(s_i) + \frac{1}{W_i}\int_{\Gamma_i} [c(\theta, t) -
@@ -537,11 +556,18 @@ theorem abs_integral_sub_compositeMidpointSum_le_of_deriv_lip {f f' : ℝ → �
 [c(\theta, \tau_k) + p^*_\Delta(\tau_k)]$ over $m$ vehicles at midpoints $\tau_k = a_i +
 (k + 1/2) W_i / m$ (`eq:discrete_to_continuous`), expressed via
 `Quadrature.compositeMidpointSum`. -/
-noncomputable def discreteDecisionCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def discreteDecisionCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) (i : ℕ) (m : ℕ) (θ : ℝ) : ℝ :=
   (1 / g.slotWidth d i) *
     Quadrature.compositeMidpointSum (fun t ↦ c.cost θ t + g.toll d c t₀ t)
       (g.slotStart d t₀ i) (g.slotEnd d t₀ i) m
+
+theorem discreteDecisionCost_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (t₀ : ℝ) (i : ℕ) (m : ℕ) (θ : ℝ) :
+    g.discreteDecisionCost d c t₀ i m θ =
+      (1 / g.slotWidth d i) *
+        Quadrature.compositeMidpointSum (fun t ↦ c.cost θ t + g.toll d c t₀ t)
+          (g.slotStart d t₀ i) (g.slotEnd d t₀ i) m := rfl
 
 theorem discreteDecisionCost_eq_sum {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) {i : ℕ} (hw : 0 < g.slotWidth d i) {m : ℕ} (hm : 1 ≤ m)
@@ -550,7 +576,7 @@ theorem discreteDecisionCost_eq_sum {T : ℝ} (g : SlotGrid T) (d : DemandDensit
       (1 / (m : ℝ)) * ∑ k ∈ Finset.range m,
         (c.cost θ (g.slotStart d t₀ i + ((k : ℝ) + 1 / 2) * (g.slotWidth d i / m)) +
           g.toll d c t₀ (g.slotStart d t₀ i + ((k : ℝ) + 1 / 2) * (g.slotWidth d i / m))) := by
-  rw [discreteDecisionCost, Quadrature.compositeMidpointSum_def, g.slotEnd_sub_slotStart]
+  rw [g.discreteDecisionCost_def d c, Quadrature.compositeMidpointSum_def, g.slotEnd_sub_slotStart]
   have hm0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hw0 : g.slotWidth d i ≠ 0 := ne_of_gt hw
   rw [← mul_assoc]
@@ -559,40 +585,53 @@ theorem discreteDecisionCost_eq_sum {T : ℝ} (g : SlotGrid T) (d : DemandDensit
   rw [h1]
 
 /-- Within-slot mean-cost quadrature bound (`lem:within_slot_mean`):
-for any active slot $i < M$ containing $m \ge 1$ vehicles with $d(s_i) = m$ (so $W_\Delta(s_i) =
-m / \mu$ and arrival positions $\tau_k = t^-_\Delta(s_i) + (k + 1/2)/\mu$ are $1/\mu$-spaced),
-the discrete equispaced mean differs from the continuous mean $C_\Delta(s_i; \theta)$ by at most
-$\ddot{c}_{\max} / (12 \mu^2)$, globally across all curvature kinks of `c`. -/
+for any active slot $i < M$ on $[0, T]$ (`t₀ = 0`) containing $m \ge 1$ vehicles with $d(s_i) = m$
+(so $W_\Delta(s_i) = m / \mu$ and arrival positions $\tau_k = t^-_\Delta(s_i) + (k + 1/2)/\mu$ are
+$1/\mu$-spaced) and $\theta \in [0, T]$, the discrete equispaced mean differs from the continuous
+mean $C_\Delta(s_i; \theta)$ by at most $\ddot{c}_{\max} / (12 \mu^2)$, across all
+curvature kinks of `c` in `[-T, T]`. -/
 theorem within_slot_mean_error {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {i : ℕ} (hi : i < g.M) {m : ℕ} (hm : 1 ≤ m)
-    (hd_eq : g.slotDemand d i = (m : ℝ)) (θ : ℝ) :
-    |g.discreteDecisionCost d c.toScheduleCostBase t₀ i m θ -
-        g.decisionCost d c.toScheduleCostBase t₀ i θ| ≤
+    (c : ScheduleDelayCost T) {i : ℕ} (hi : i < g.M) {m : ℕ} (hm : 1 ≤ m)
+    (hd_eq : g.slotDemand d i = (m : ℝ)) {θ : ℝ} (hθ : θ ∈ Icc 0 T) :
+    |g.discreteDecisionCost d c.toScheduleCostBase 0 i m θ -
+        g.decisionCost d c.toScheduleCostBase 0 i θ| ≤
       c.ddotMax / (12 * d.mu ^ 2) := by
   have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
   have hw_eq : g.slotWidth d i = (m : ℝ) / d.mu := by rw [slotWidth_def, hd_eq]
   have hw_pos : 0 < g.slotWidth d i := by rw [hw_eq]; exact div_pos hm_pos d.mu_pos
-  set a := g.slotStart d t₀ i
-  set b := g.slotEnd d t₀ i
-  have hab : a ≤ b := g.slotStart_le_slotEnd d t₀ i
-  have hba : b - a = g.slotWidth d i := g.slotEnd_sub_slotStart d t₀ i
-  let F : ℝ → ℝ := fun t ↦ c.cost θ t + (g.eqCost d c.toScheduleCostBase t₀ i -
+  set a := g.slotStart d 0 i
+  set b := g.slotEnd d 0 i
+  have hab : a ≤ b := g.slotStart_le_slotEnd d 0 i
+  have ha0 : 0 ≤ a := by
+    simpa [a] using g.monotone_slotStart d 0 (Nat.zero_le i)
+  have hbT : b ≤ T := by
+    calc b = g.slotStart d 0 (i + 1) := g.slotEnd_def d 0 i
+      _ ≤ g.slotStart d 0 g.M := g.monotone_slotStart d 0 (Nat.succ_le_of_lt hi)
+      _ = T := by simp
+  have hba : b - a = g.slotWidth d i := g.slotEnd_sub_slotStart d 0 i
+  let F : ℝ → ℝ := fun t ↦ c.cost θ t + (g.eqCost d c.toScheduleCostBase 0 i -
     c.cost (g.slotCenter i) t)
   let F' : ℝ → ℝ := fun t ↦ -c.profileDeriv (θ - t) + c.profileDeriv (g.slotCenter i - t)
-  have hF_congr : ∀ t ∈ Icc a b, c.cost θ t + g.toll d c.toScheduleCostBase t₀ t = F t := by
+  have hF_congr : ∀ t ∈ Icc a b, c.cost θ t + g.toll d c.toScheduleCostBase 0 t = F t := by
     intro t ht
-    rw [g.toll_eq_on_slot d c.toScheduleCostBase t₀ hi ht]
+    rw [g.toll_eq_on_slot d c.toScheduleCostBase 0 hi ht]
   have hF_deriv : ∀ t ∈ Icc a b, HasDerivAt F (F' t) t := by
     intro t _
     have hd1 := c.hasDerivAt_cost_snd θ t
     have hd2 := (c.hasDerivAt_cost_snd (g.slotCenter i) t).const_sub
-      (g.eqCost d c.toScheduleCostBase t₀ i)
+      (g.eqCost d c.toScheduleCostBase 0 i)
     convert hd1.add hd2 using 1
     dsimp [F']; ring
+  have hsc : g.slotCenter i ∈ Icc 0 T := g.slotCenter_mem_Icc hi
+  have hmem_sub : ∀ {u v : ℝ}, u ∈ Icc 0 T → v ∈ Icc a b → u - v ∈ Icc (-T) T := by
+    intro u v hu hv
+    have hv0 : 0 ≤ v := le_trans ha0 hv.1
+    have hvT : v ≤ T := le_trans hv.2 hbT
+    exact ⟨by linarith [hu.1, hvT], by linarith [hu.2, hv0]⟩
   have hF'_lip : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, |F' x - F' y| ≤ (2 * c.ddotMax) * |x - y| := by
-    intro x _ y _
-    have hl1 := c.abs_profileDeriv_sub_le (θ - y) (θ - x)
-    have hl2 := c.abs_profileDeriv_sub_le (g.slotCenter i - y) (g.slotCenter i - x)
+    intro x hx y hy
+    have hl1 := c.abs_profileDeriv_sub_le (hmem_sub hθ hy) (hmem_sub hθ hx)
+    have hl2 := c.abs_profileDeriv_sub_le (hmem_sub hsc hy) (hmem_sub hsc hx)
     have hx1 : |(θ - x) - (θ - y)| = |x - y| := by
       rw [show (θ - x) - (θ - y) = -(x - y) by ring, abs_neg]
     have hx2 : |(g.slotCenter i - x) - (g.slotCenter i - y)| = |x - y| := by
@@ -612,14 +651,14 @@ theorem within_slot_mean_error {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
       _ = (2 * c.ddotMax) * |x - y| := by ring
   have hquad := abs_integral_sub_compositeMidpointSum_le_of_deriv_lip (N := m) hab hm
     hF_deriv hF'_lip
-  have hint_eq : (∫ t in a..b, (c.cost θ t + g.toll d c.toScheduleCostBase t₀ t)) =
+  have hint_eq : (∫ t in a..b, (c.cost θ t + g.toll d c.toScheduleCostBase 0 t)) =
       ∫ t in a..b, F t :=
     intervalIntegral.integral_congr fun t ht ↦ by rw [uIcc_of_le hab] at ht; exact hF_congr t ht
   have hmid_eq : Quadrature.compositeMidpointSum
-      (fun t ↦ c.cost θ t + g.toll d c.toScheduleCostBase t₀ t) a b m =
+      (fun t ↦ c.cost θ t + g.toll d c.toScheduleCostBase 0 t) a b m =
       Quadrature.compositeMidpointSum F a b m :=
     Quadrature.compositeMidpointSum_congr hab hF_congr
-  rw [discreteDecisionCost, g.decisionCost_of_pos d c.toScheduleCostBase t₀ hw_pos,
+  rw [discreteDecisionCost, g.decisionCost_of_pos d c.toScheduleCostBase 0 hw_pos,
     ← mul_sub, abs_mul, abs_of_pos (one_div_pos.mpr hw_pos), abs_sub_comm, hint_eq, hmid_eq]
   calc (1 / g.slotWidth d i) * |(∫ x in a..b, F x) - Quadrature.compositeMidpointSum F a b m|
       ≤ (1 / g.slotWidth d i) * ((2 * c.ddotMax) * (b - a) ^ 3 / (24 * (m : ℝ) ^ 2)) :=
@@ -632,25 +671,26 @@ theorem within_slot_mean_error {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
         ring
 
 /-- Quadratic-in-$\Delta$ form of `lem:within_slot_mean` (`eq:discrete_to_continuous`,
-`paper.tex:2518-2522`): when slot $i$ contains $m \ge 1$ vehicles ($1 \le d(s_i) = m \le
-\nu^{\mathrm{peak}}\Delta$), $|C^{\mathrm{disc}}_\Delta(s_i; \theta) - C_\Delta(s_i; \theta)|
-\le \frac{1}{12}\ddot{c}_{\max} (\nu^{\mathrm{peak}}/\mu)^2 \Delta^2$. -/
+`paper.tex:2518-2522`): when slot $i$ on $[0, T]$ (`t₀ = 0`) contains $m \ge 1$ vehicles
+($1 \le d(s_i) = m \le \nu^{\mathrm{peak}}\Delta$) and $\theta \in [0, T]$,
+$|C^{\mathrm{disc}}_\Delta(s_i; \theta) - C_\Delta(s_i; \theta)| \le
+\frac{1}{12}\ddot{c}_{\max} (\nu^{\mathrm{peak}}/\mu)^2 \Delta^2$. -/
 theorem within_slot_mean_error_delta_sq {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {i : ℕ} (hi : i < g.M) {m : ℕ} (hm : 1 ≤ m)
-    (hd_eq : g.slotDemand d i = (m : ℝ)) (θ : ℝ) :
-    |g.discreteDecisionCost d c.toScheduleCostBase t₀ i m θ -
-        g.decisionCost d c.toScheduleCostBase t₀ i θ| ≤
+    (c : ScheduleDelayCost T) {i : ℕ} (hi : i < g.M) {m : ℕ} (hm : 1 ≤ m)
+    (hd_eq : g.slotDemand d i = (m : ℝ)) {θ : ℝ} (hθ : θ ∈ Icc 0 T) :
+    |g.discreteDecisionCost d c.toScheduleCostBase 0 i m θ -
+        g.decisionCost d c.toScheduleCostBase 0 i θ| ≤
       (c.ddotMax / 12) * (d.peakRate / d.mu) ^ 2 * g.delta ^ 2 := by
-  have herr := g.within_slot_mean_error d c t₀ hi hm hd_eq θ
+  have herr := g.within_slot_mean_error d c hi hm hd_eq hθ
   have h1_le : (1 : ℝ) ≤ d.peakRate * g.delta := by
     calc (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
       _ = g.slotDemand d i := hd_eq.symm
       _ ≤ d.peakRate * g.delta := g.slotDemand_le_peakRate_mul_delta d i
   have hsq : (1 : ℝ) ≤ (d.peakRate * g.delta) ^ 2 := by nlinarith
   have hcoeff_nn : 0 ≤ c.ddotMax / (12 * d.mu ^ 2) :=
-    div_nonneg (le_of_lt c.ddotMax_pos) (mul_nonneg (by norm_num) (sq_nonneg d.mu))
-  calc |g.discreteDecisionCost d c.toScheduleCostBase t₀ i m θ -
-        g.decisionCost d c.toScheduleCostBase t₀ i θ|
+    div_nonneg (le_of_lt (c.ddotMax_pos g.T_pos)) (mul_nonneg (by norm_num) (sq_nonneg d.mu))
+  calc |g.discreteDecisionCost d c.toScheduleCostBase 0 i m θ -
+        g.decisionCost d c.toScheduleCostBase 0 i θ|
       ≤ c.ddotMax / (12 * d.mu ^ 2) := herr
     _ = (c.ddotMax / (12 * d.mu ^ 2)) * 1 := (mul_one _).symm
     _ ≤ (c.ddotMax / (12 * d.mu ^ 2)) * (d.peakRate * g.delta) ^ 2 :=

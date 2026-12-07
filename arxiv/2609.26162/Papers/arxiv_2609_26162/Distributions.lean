@@ -49,9 +49,10 @@ distribution examples from Sections 2, 3, and 9 of Ganesan (`arXiv:2609.26162` (
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162`, `v1`):
-  - Section 2 (`\label{h_c_def}`, `\label{h_def}`, `\label{scale_two_cond}`).
-  - Section 3 (`\label{lemmax}`, `\label{lemma_hz}`).
-  - Section 9 (`\label{lemma_z}`).
+  - Section 2: `ccdf`, `invCcdf`, `invCdf`, `CdfLogScaling`.
+  - Section 3 (Lemma 1 and Lemma 2): `lemmax_a`, `lemmax_b`, `lemma_hz_a`, `lemma_hz_b`,
+    `lemma_hz_c`.
+  - Section 9 (Lemma 6): `lemma_z`, `lemma_z_min`.
 -/
 
 public section

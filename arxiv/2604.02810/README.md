@@ -1,5 +1,7 @@
 # Invariant Measures with Full Support and Approximation by Zero-Entropy Systems in the $C^0$-Gromov--Hausdorff Topology
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Jorge Crisóstomo Parejas and Richard Javier Cubas Becerra**, *Invariant measures with full support and approximation by zero-entropy systems in the $C^0$-Gromov--Hausdorff topology* (`arXiv:2604.02810v1`).
 
 ## Formalization Notes

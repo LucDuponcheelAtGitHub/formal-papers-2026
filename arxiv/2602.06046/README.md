@@ -1,5 +1,7 @@
 # The Preservation Tradeoff: A Thermodynamic Bound in the Diminishing-Returns Regime (`arXiv:2602.06046v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *The Preservation Tradeoff: A Thermodynamic Bound in the Diminishing-Returns Regime* by Amadeus Brandes (`arXiv:2602.06046v2`, `cond-mat.stat-mech`, 2026).
 
 ## Source & Attribution

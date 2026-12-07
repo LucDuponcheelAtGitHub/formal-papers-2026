@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2607_04361.VolterraOperators
-import all Papers.arxiv_2607_04361.BacksteppingKernels
+import Papers.arxiv_2607_04361.BacksteppingKernels
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Fin.Tuple.Sort

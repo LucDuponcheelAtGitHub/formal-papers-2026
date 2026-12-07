@@ -21,62 +21,58 @@ import Mathlib.Data.List.Perm.Basic
 # Main Results of the Paper (Section 4) and Boundary Witnesses
 
 This module packages the five headline theorems and corollaries stated in Section 4
-(, lines 405--486) of `arXiv:2608.20051` in Lean with standard axioms,
+(`Theorem 4.1`--`Corollary 4.5`, lines 405--486) of `arXiv:2608.20051` in Lean with standard axioms,
 connecting them directly to the full grid-model development across Sections 5--9, together with
 the two remaining boundary counterexamples documented in `README.md#formalization-notes`.
 
 ## Main declarations
 
-- `Papers.arxiv_2608_20051.fundamental_excessiveness_properties`: Theorem
-   unifying $k$-expansion generalization, Strong Marriage
-  Condition equivalence on balanced bricks, quantitative $m$-extendability, and the two
-  non-definitional characterizations of atomicity (extendability and minimal indecomposability).
+- `Papers.arxiv_2608_20051.fundamental_excessiveness_properties`: `Theorem 4.1` unifying
+  $k$-expansion generalization, Strong Marriage Condition equivalence on balanced bricks,
+  quantitative $m$-extendability, and the two non-definitional characterizations of atomicity
+  (extendability and minimal indecomposability).
 - `Papers.arxiv_2608_20051.thm_excess_fundamental_literal_boundary`: boundary witness for the
-  literal wording of Theorem (i) when `X.Nonempty` or `0 < k` is
-  omitted.
+  literal wording of `Theorem 4.1(i)` when `X.Nonempty` or `0 < k` is omitted.
 - `Papers.arxiv_2608_20051.NoIsolated.of_isAmbientGraph_connected`,
   `Papers.arxiv_2608_20051.canonical_atomic_decomposition`,
-  `Papers.arxiv_2608_20051.canonical_atomic_decomposition_connected`: Theorem
-   establishing existence, five structural properties (atomicity, DM
-  refinement, forbidden inter-region edges, additive matching factorization, and canonical
-  uniqueness invariant under choice of maximum hole and maximum matching) for vertically oriented
-  bipartite bricks and connected ambient bipartite graphs.
-- `Papers.arxiv_2608_20051.de_structural_symmetry`: Corollary  on the
-  transpose structural symmetry, canonical components, and exact imbalance parameters of `D` and
-  `E`.
+  `Papers.arxiv_2608_20051.canonical_atomic_decomposition_connected`: `Theorem 4.2` establishing
+  existence, five structural properties (atomicity, DM refinement, forbidden inter-region edges,
+  additive matching factorization, and canonical uniqueness invariant under choice of maximum hole
+  and maximum matching) for vertically oriented bipartite bricks and connected ambient bipartite
+  graphs.
+- `Papers.arxiv_2608_20051.de_structural_symmetry`: `Corollary 4.3` on the transpose structural
+  symmetry, canonical components, and exact imbalance parameters of `D` and `E`.
 - `Papers.arxiv_2608_20051.mpis_distribLattice_of_isDeficient`,
-  `Papers.arxiv_2608_20051.maxIndepSet_distribLattice_of_not_isExcessive`: Theorem
-   establishing distributive lattice order isomorphisms with
-  `LowerSet (CBlockPoset dec)` for MPISs when $\delta > 0$ and for all maximum independent sets
-  across all non-excessive bricks.
-- `Papers.arxiv_2608_20051.structural_classification`: Corollary
-   packaging the eleven-class structural partition, the
-  seven excluded-class obstructions, and realizability across all eleven classes.
+  `Papers.arxiv_2608_20051.maxIndepSet_distribLattice_of_not_isExcessive`: `Theorem 4.4`
+  establishing distributive lattice order isomorphisms with `LowerSet (CBlockPoset dec)` for MPISs
+  when $\delta > 0$ and for all maximum independent sets across all non-excessive bricks.
+- `Papers.arxiv_2608_20051.structural_classification`: `Corollary 4.5` packaging the eleven-class
+  structural partition, the seven excluded-class obstructions, and realizability across all eleven
+  classes.
 - `Papers.arxiv_2608_20051.cBlock_swap_in_place_counterexample`: concrete `Fin 8` witness for the
-  Section 8 BTF swapping remark (`lines 1796--1797`) showing why arbitrary in-place swaps fail
-  while valid BTF permutations exist iff `¬ p ≤ q`.
+  Section 8 BTF swapping remark (`Remark 8.13`, lines 1796--1797) showing why arbitrary in-place
+  swaps fail while valid BTF permutations exist iff `¬ p ≤ q`.
 
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 4 (, lines 405--486): Theorem ,
-  Theorem , Corollary , Theorem
-  , and Corollary .
+- Section 4 (`Theorem 4.1`--`Corollary 4.5`, lines 405--486): `Theorem 4.1`, `Theorem 4.2`,
+  `Corollary 4.3`, `Theorem 4.4`, and `Corollary 4.5`.
 
 ## Formalization Notes
 
-- Section 4 ((i), `arXiv:2608.20051` line 418): states
-  "$|N(X)| \ge |X| + k$ for all $X \subseteq A$", omitting "nonempty" (present in Definition
-  , line 850), and writes "then $G$ is at least $m$-excessive with
-  $m \ge k$". At $X = \emptyset$, $|N(\emptyset)| = 0 \ge k$ forces $k = 0$, and at $k = 0$ Hall
-  bricks such as `p4Brick` are $0$-expanding yet liminal ($m = 0$, not excessive)
+- Section 4 (`Theorem 4.1(i)`, `arXiv:2608.20051` line 418): states
+  "$|N(X)| \ge |X| + k$ for all $X \subseteq A$", omitting "nonempty" (present in
+  `Definition 5.22`, line 850), and writes "then $G$ is at least $m$-excessive with $m \ge k$". At
+  $X = \emptyset$, $|N(\emptyset)| = 0 \ge k$ forces $k = 0$, and at $k = 0$ Hall bricks such as
+  `p4Brick` are $0$-expanding yet liminal ($m = 0$, not excessive)
   (`thm_excess_fundamental_literal_boundary`). Under `X.Nonempty` (`IsMExpanding`) and `0 < k`,
   the claim holds verbatim (`fundamental_excessiveness_properties`).
-- Section 8 ( geometric remark, `arXiv:2608.20051` lines
-  1796--1797): states two blocks $C_i$ and $C_j$ can be swapped to a valid BTF iff there is no
-  directed path of green edges from $C_i$ to $C_j$. Swapping non-adjacent incomparable blocks in
-  place can break BTF (and the directed-path condition is asymmetric), witnessed on
-  `swapChainBrick` (`Fin 8`) in `cBlock_swap_in_place_counterexample`.
+- Section 8 (`Remark 8.13`, `arXiv:2608.20051` lines 1796--1797): states two blocks $C_i$ and $C_j$
+  can be swapped to a valid BTF iff there is no directed path of green edges from $C_i$ to $C_j$.
+  Swapping non-adjacent incomparable blocks in place can break BTF (and the directed-path
+  condition is asymmetric), witnessed on `swapChainBrick` (`Fin 8`) in
+  `cBlock_swap_in_place_counterexample`.
 -/
 
 public section
@@ -87,7 +83,7 @@ section MainResultsSection4
 
 variable {V : Type*}
 
-/-- Theorem  (Fundamental Properties of Excessiveness):
+/-- `Theorem 4.1` (Fundamental Properties of Excessiveness):
 unifies $k$-expansion generalization (with `0 < k`), Strong Marriage Condition equivalence on
 balanced bricks, quantitative $m$-extendability, and the extendability and indecomposability
 characterizations of atomicity. -/
@@ -117,7 +113,7 @@ theorem fundamental_excessiveness_properties {G : SimpleGraph V} {T₀ : Brick V
   exact ⟨hsmc.symm, ⟨fun hatom ↦ hsmc.mpr hatom.2,
     fun h ↦ ((hsmc.mp h).isAtomic_of_isBalanced hbal hno).2⟩⟩
 
-/-- Boundary witness for the literal wording of Theorem (i):
+/-- Boundary witness for the literal wording of `Theorem 4.1(i)`:
 without `X.Nonempty`, testing `X = ∅` forces `k = 0`; and at `k = 0`, `p4Brick` satisfies all
 standing assumptions and is $0$-expanding yet liminal (`¬ IsExcessive p4Graph p4Brick`). -/
 theorem thm_excess_fundamental_literal_boundary :
@@ -183,7 +179,7 @@ private lemma atomicDecomp_forall_noIsolated_cBlocks {G : SimpleGraph V} {T₀ :
   rw [atomicDecomp_def]
   exact atomicDecompWith_forall_noIsolated_cBlocks (classicalMaxHoleAlg G) hle hno
 
-/-- Theorem  (Main theorem: Canonical Atomic Decomposition) for any
+/-- `Theorem 4.2` (Main theorem: Canonical Atomic Decomposition) for any
 vertically oriented isolated-free bipartite brick `T₀`: constructs `ad := atomicDecomp hle hno`
 satisfying BTF, properties (1)--(5), matching factorization, and invariance across both `MaxHoleAlg`
 oracles and maximum grid matchings via Dulmage--Mendelsohn equivalence. -/
@@ -252,7 +248,7 @@ theorem canonical_atomic_decomposition [DecidableEq V] {G : SimpleGraph V} {T₀
       fun B hB ↦ ⟨(hdm.2.1.1 B hB).1.symm, (hdm.2.1.1 B hB).2.symm⟩,
       fun hneC ↦ ⟨(hdm.2.2.2.2.2 hneC).1, (hdm.2.2.2.2.2 hneC).2.1⟩⟩
 
-/-- Connected ambient-graph specialization of Theorem : requires only
+/-- Connected ambient-graph specialization of `Theorem 4.2`: requires only
 `IsAmbientGraph G T₀`, `G.Connected`, and `T₀.col.card ≤ T₀.row.card`. -/
 theorem canonical_atomic_decomposition_connected [DecidableEq V] {G : SimpleGraph V}
     {T₀ : Brick V} (hamb : IsAmbientGraph G T₀) (hconn : G.Connected)
@@ -298,7 +294,7 @@ theorem canonical_atomic_decomposition_connected [DecidableEq V] {G : SimpleGrap
             cs'.Pairwise fun C₁ C₂ ↦ ∀ x ∈ C₁.col, ∀ y ∈ C₂.row, ¬ G.Adj x y))) :=
   canonical_atomic_decomposition hle (NoIsolated.of_isAmbientGraph_connected hamb hconn)
 
-/-- Corollary  (Structural Symmetry of `D` and `E`): for any vertically
+/-- `Corollary 4.3` (Structural Symmetry of `D` and `E`): for any vertically
 oriented isolated-free brick `T₀` with both `D` and `E` present (`ad := atomicDecomp hle hno`),
 `D.transpose` and `E` are both vertical excessive bricks of the same structural type,
 `ad.dBlocks.map Brick.transpose` partitions `D.transpose` into unbalanced atomic blocks just as
@@ -340,7 +336,7 @@ theorem de_structural_symmetry {G : SimpleGraph V} {T₀ D E : Brick V}
   exact ⟨(hdm.1.1 D hD).1.symm, (hdm.1.1 D hD).2.symm,
     (hdm.2.1.1 E hE).1.symm, (hdm.2.1.1 E hE).2.symm⟩
 
-/-- Theorem  (MPIS distributive lattice, `δ > 0`): on any vertically
+/-- `Theorem 4.4` (MPIS distributive lattice, `δ > 0`): on any vertically
 oriented isolated-free deficient brick `T₀`, `MaxProperIndepSetPoset` (ordered by $A$-side
 projection inclusion `F₁.val ∩ T₀.col ⊆ F₂.val ∩ T₀.col`) is order-isomorphic to the ideal
 lattice `LowerSet (CBlockPoset dec)` and therefore forms a distributive lattice. -/
@@ -355,7 +351,7 @@ theorem mpis_distribLattice_of_isDeficient {G : SimpleGraph V} {T₀ : Brick V}
     ⟨dec.dBlock_isSome_iff.mpr hdef, dec.eBlock_isSome_iff.mpr (Or.inr hdef)⟩⟩,
     ⟨inferInstance⟩⟩
 
-/-- Theorem  (general non-excessive form, including liminal bricks): on
+/-- `Theorem 4.4` (general non-excessive form, including liminal bricks): on
 every vertically oriented isolated-free non-excessive brick `T₀`, `MaxIndepSetPoset` is order-
 isomorphic to `LowerSet (CBlockPoset dec)` and forms a distributive lattice (coinciding with
 `MaxProperIndepSetPoset` when `IsDeficient G T₀`), while `IsAdmissibleIdeal` selects the proper
@@ -372,7 +368,7 @@ theorem maxIndepSet_distribLattice_of_not_isExcessive {G : SimpleGraph V} {T₀ 
   exact ⟨⟨idealIndepSetOrderIso dec hle hne hnb⟩, ⟨inferInstance⟩,
     ⟨idealMPISEquiv dec hle hne hnb⟩⟩
 
-/-- Corollary  (Structural Classification): the $18$-element
+/-- `Corollary 4.5` (Structural Classification): the $18$-element
 structural invariant space splits into `11` realizable valid classes and `7` impossible excluded
 classes with explicit obstructions. -/
 theorem structural_classification :
@@ -490,9 +486,9 @@ private lemma greenEdge_swapReachSet {p q : CBlockPoset swapChainDecomp}
         simp_all [swapReachSet, swapChainDecomp, swapC0, swapC1, swapC2, swapC3, swapChainGraph]
 
 /-- Concrete `Fin 8` counterexample to the literal Section 8 swapping remark
-(`arXiv:2608.20051` lines 1796--1797): `swapChainBrick` is ambient, balanced, connected,
-isolated-free, non-complete-bipartite, and liminal with `C`-blocks `[C₀, C₁, C₂, C₃]` and green
-edges `C₀ → C₁ → C₃ ← C₂`; `C₀` and `C₂` are incomparable (`¬ (⟨0⟩ ≤ ⟨2⟩)` and
+(`Remark 8.13`, `arXiv:2608.20051` lines 1796--1797): `swapChainBrick` is ambient, balanced,
+connected, isolated-free, non-complete-bipartite, and liminal with `C`-blocks `[C₀, C₁, C₂, C₃]`
+and green edges `C₀ → C₁ → C₃ ← C₂`; `C₀` and `C₂` are incomparable (`¬ (⟨0⟩ ≤ ⟨2⟩)` and
 `¬ (⟨2⟩ ≤ ⟨0⟩)`), yet literally swapping `C₀` and `C₂` in place to `[C₂, C₁, C₀, C₃]` fails
 `IsBTF`, as does swapping `C₁` and `C₀` (despite `¬ (⟨1⟩ ≤ ⟨0⟩)`), whereas moving `C₂` before
 `C₀` via `[C₂, C₀, C₁, C₃]` does yield a valid BTF (`btf_swap_cBlocks_iff`). -/

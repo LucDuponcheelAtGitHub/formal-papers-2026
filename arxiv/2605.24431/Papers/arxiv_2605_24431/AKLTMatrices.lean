@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdessatar Souissi, Amenallah Andolsi,
    "AKLT State is Indeed the Observation Process of a causal Hidden quantum Markov Model",
-   arXiv:2605.24431 (v1), https://arxiv.org/abs/2605.24431. Original paper copyright (c) 2026
+   arXiv:2605.24431 (v2), https://arxiv.org/abs/2605.24431. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 This module formalizes the local operator foundations of Section 2 of
 Abdessatar Souissi and Amenallah Andolsi, *"AKLT State is Indeed the Observation Process of a
-causal Hidden quantum Markov Model"* (`arXiv:2605.24431v1`), verified under standard Lean axioms.
+causal Hidden quantum Markov Model"* (`arXiv:2605.24431v2`), verified under standard Lean axioms.
 
 ## Main definitions
 
@@ -32,11 +32,11 @@ causal Hidden quantum Markov Model"* (`arXiv:2605.24431v1`), verified under stan
   `Papers.arxiv_2605_24431.pauliMinus`: spin-`1/2` Pauli matrices and ladder operators on
   `Matrix (Fin 2) (Fin 2) ℂ` built from `TauCeti.pauli`.
 - `Papers.arxiv_2605_24431.akltA`: the AKLT virtual-to-physical Kraus matrices
-  `A_+ = √(2/3) σ^+`, `A_0 = √(1/3) σ^z`, `A_- = -√(2/3) σ^-` (`\eqref{eq:Ak}`).
+  `A_+ = √(2/3) σ^+`, `A_0 = √(1/3) σ^z`, `A_- = -√(2/3) σ^-` (Eq. (1)).
 - `Papers.arxiv_2605_24431.akltChannel`: the AKLT transfer channel
-  `Φ(Z) = ∑ k, A_k Z A_kᴴ` (`\eqref{eq:aklt_channel}`).
+  `Φ(Z) = ∑ k, A_k Z A_kᴴ` (Eq. (3)).
 - `Papers.arxiv_2605_24431.akltLimitChannel`: the limiting depolarizing channel
-  `Φ_∞(M) = (Tr(M) / 2) • 1` (`\eqref{eq:Phi_power_limit}`).
+  `Φ_∞(M) = (Tr(M) / 2) • 1` (Eq. (4)).
 
 ## Main results
 
@@ -51,8 +51,8 @@ causal Hidden quantum Markov Model"* (`arXiv:2605.24431v1`), verified under stan
   `Papers.arxiv_2605_24431.akltChannel_pauliZ`,
   `Papers.arxiv_2605_24431.akltChannel_iterate_eq`,
   `Papers.arxiv_2605_24431.norm_akltChannel_iterate_sub_akltLimitChannel`, and
-  `Papers.arxiv_2605_24431.tendsto_akltChannel_iterate`: Lemma `\label{lem:aklt_conv}` and
-  exponential operator-norm convergence at rate `1/3` (`\eqref{eq:Phi_power_limit}`).
+  `Papers.arxiv_2605_24431.tendsto_akltChannel_iterate`: Lemma 2.1 and
+  exponential operator-norm convergence at rate `1/3` (Eq. (4)).
 -/
 
 public section

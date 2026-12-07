@@ -365,8 +365,10 @@ private lemma prob_heavy_degree_sum_ge_le {n : ℕ} {S : Type} [MeasurableSpace 
     (graphMeasure μX μW pEdge).real {ω | (A₀ / 8) * (n : ℝ) ^ 2 * p * ccdf μW t_n ≤
       ∑ u ∈ V, ((heavySubgraph t_n ω).degree u : ℝ)} ≤
       Real.exp ((-(A₀ / 8) * n + 4 * B₀ * V.card) * ((n : ℝ) * p * ccdf μW t_n)) := by
-  have hp : ∀ e, pEdge e ∈ Icc (0 : ℝ) 1 := fun e ↦ Ioo_subset_Icc_self (hdeg.2.2.2.2.1 e)
-  have hp0 : 0 < p := hdeg.2.2.1; have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn1
+  have hp : ∀ e, pEdge e ∈ Icc (0 : ℝ) 1 :=
+    fun e ↦ Ioo_subset_Icc_self ((boundedAvgEdgeProb_iff.mp hdeg).2.2.2.2.1 e)
+  have hp0 : 0 < p := (boundedAvgEdgeProb_iff.mp hdeg).2.2.1
+  have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn1
   have hq0 : 0 < ccdf μW t_n := (one_div_pos.mpr (mul_pos hn_pos hp0)).trans_le hq
   have := isProbabilityMeasure_graphCoordMeasure μX μW hp
   have := isProbabilityMeasure_graphMeasure μX μW hp; let P := graphMeasure μX μW pEdge
@@ -404,8 +406,9 @@ private lemma prob_heavy_degree_sum_ge_le {n : ℕ} {S : Type} [MeasurableSpace 
           Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun v hv ↦ by
             simp [Finset.ne_of_mem_erase hv, edgeProb_of_ne]]
       have hle_n : ((n - 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast Nat.sub_le n 1
-      exact (Finset.sum_le_sum fun u _ ↦ (hdeg.2.2.2.2.2 u).2.trans (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hle_n hdeg.2.1.le) hp0.le)).trans_eq (by simp [mul_comm])
+      have hdeg' := boundedAvgEdgeProb_iff.mp hdeg
+      exact (Finset.sum_le_sum fun u _ ↦ (hdeg'.2.2.2.2.2 u).2.trans (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hle_n hdeg'.2.1.le) hp0.le)).trans_eq (by simp [mul_comm])
     rw [show (∑ e : Edge n, ((cV e : ℝ) / 2) * (pEdge e * ccdf μW t_n)) =
       (ccdf μW t_n / 2) * ∑ e : Edge n, (cV e : ℝ) * pEdge e by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring]
@@ -422,7 +425,7 @@ private lemma prob_heavy_degree_sum_ge_le {n : ℕ} {S : Type} [MeasurableSpace 
     rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]; nlinarith [Real.exp_pos 1]
   have hm_nn : 0 ≤ ∑ e ∈ Finset.univ, ∫ ω, X e ω ∂P :=
     Finset.sum_nonneg fun e _ ↦ integral_nonneg fun ω ↦ (hX_01 e ω).1
-  nlinarith [hdeg.2.1]
+  nlinarith [(boundedAvgEdgeProb_iff.mp hdeg).2.1]
 private lemma prob_no_heavy_matching_le {A₀ B₀ : ℝ} (hA₀ : 0 < A₀) (hB₀ : 0 < B₀)
     (μW : Measure ℝ) [IsProbabilityMeasure μW] :
     let r₀ := min (1 / 4) (min (A₀ / (64 * B₀)) (A₀ / 384))
@@ -439,7 +442,8 @@ private lemma prob_no_heavy_matching_le {A₀ B₀ : ℝ} (hA₀ : 0 < A₀) (hB
     dsimp [ψ]; nlinarith [min_le_left (1 / 4 : ℝ) (min (A₀ / (64 * B₀)) (A₀ / 384))]
   obtain ⟨N₂, hN₂⟩ := exists_nat_gt (4 / ψ + 4); refine ⟨N₂ + 16, by omega, ?_⟩
   intro n hn p hpIoo hp_lb pEdge hdeg S _ μX _ t_n hq
-  have hp : ∀ e, pEdge e ∈ Icc (0 : ℝ) 1 := fun e ↦ Ioo_subset_Icc_self (hdeg.2.2.2.2.1 e)
+  have hp : ∀ e, pEdge e ∈ Icc (0 : ℝ) 1 :=
+    fun e ↦ Ioo_subset_Icc_self ((boundedAvgEdgeProb_iff.mp hdeg).2.2.2.2.1 e)
   have hp0 : 0 < p := hpIoo.1; have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have := isProbabilityMeasure_graphCoordMeasure μX μW hp
   have := isProbabilityMeasure_graphMeasure μX μW hp; let P := graphMeasure μX μW pEdge
@@ -499,7 +503,8 @@ private lemma prob_no_heavy_matching_le {A₀ B₀ : ℝ} (hA₀ : 0 < A₀) (hB
         rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]; linarith
       have hv_ge : ∀ v : Fin n, (A₀ / 2) * n * p ≤ ∑ u ∈ Finset.univ.erase v, edgeProb pEdge u v :=
         fun v ↦ (mul_le_mul_of_nonneg_right ((by ring : (A₀ / 2) * n = A₀ * ((n : ℝ) / 2)).trans_le
-          (mul_le_mul_of_nonneg_left hn1_ge hA₀.le)) hp0.le).trans (hdeg.2.2.2.2.2 v).1
+          (mul_le_mul_of_nonneg_left hn1_ge hA₀.le)) hp0.le).trans
+          ((boundedAvgEdgeProb_iff.mp hdeg).2.2.2.2.2 v).1
       have hsum_v : (n : ℝ) * ((A₀ / 2) * n * p) ≤
           ∑ v : Fin n, ∑ u ∈ Finset.univ.erase v, edgeProb pEdge u v := by
         simpa using Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) ↦ hv_ge v
@@ -634,7 +639,8 @@ private lemma mast_lower_bound_weak_of_witness {A₀ B₀ : ℝ} (hA₀ : 0 < A�
   have hlam : 0 < lam := lt_min (by positivity) (lt_min (by positivity) (by positivity))
   let M : ℝ := 64 / A₀ + M_t; refine ⟨M, by dsimp [M]; positivity, lam, hlam, N₀, ?_⟩
   intro n hn p hpIoo hp_lb pEdge hdeg S _ μX _ r hr_meas hr_pos hr_symm hr_int2
-  have hp : ∀ e, pEdge e ∈ Icc (0 : ℝ) 1 := fun e ↦ Ioo_subset_Icc_self (hdeg.2.2.2.2.1 e)
+  have hp : ∀ e, pEdge e ∈ Icc (0 : ℝ) 1 :=
+    fun e ↦ Ioo_subset_Icc_self ((boundedAvgEdgeProb_iff.mp hdeg).2.2.2.2.1 e)
   have := isProbabilityMeasure_graphMeasure μX μW hp; let P := graphMeasure μX μW pEdge
   let μ_m := ∫ q, r q.1 q.2 ∂(μX.prod μX)
   let σ_m_sq := variance (fun q : S × S ↦ r q.1 q.2) (μX.prod μX)

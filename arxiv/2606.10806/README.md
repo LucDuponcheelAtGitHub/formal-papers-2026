@@ -1,5 +1,7 @@
 # Formalization of the Neural Jacobian Conjecture in Low Width (`arXiv:2606.10806v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions, conjecture statement, geometric reformulations, theorems, lemmas, and appendix remarks in:
 
 > Xiaoyang Chen and Xiang Jiang, *Moonshine: An Autonomous Mathematical Research Agent Centered on Conjecture Generation*, `arXiv:2606.10806v1`.

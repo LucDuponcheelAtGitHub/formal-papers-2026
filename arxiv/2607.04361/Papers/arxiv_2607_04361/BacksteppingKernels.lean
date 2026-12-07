@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2607_04361.Simplex
-public import Papers.arxiv_2607_04361.Constants
+import Papers.arxiv_2607_04361.Constants
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Function.L2Space
@@ -59,8 +59,8 @@ Formalizes plant assumptions and Appendix A kernel recursion of `arXiv:2607.0436
   summation limit `m = n` (which would reference an undefined order-1 kernel `k_1`) rather than
   `m = n - 1`. Here `couplingOp` shuffles `{i | j ≤ i}` across both `k_{n-m+1}` and `f_m` via
   `(p - 1 - j, m)`-shuffles and `controllerKernel` sums over `2 ≤ m ≤ n - 1`; see
-  `Papers/arxiv_2607_04361/README.md` (`## Formalization Notes`) and the explicit counterexample
-  on the constant quadratic plant in `AppendixAErratum.lean`.
+  `README.md` (`## Formalization Notes`) and the explicit counterexample on the constant
+  quadratic plant in `AppendixAErratum.lean`.
 -/
 
 public section
@@ -211,7 +211,9 @@ private lemma sq_integral_mul_le_integral_sq_mul_integral_sq {α : Type*} [Measu
     · linarith
     · linarith
 
-private lemma sq_integral_le_len_mul_integral_sq {a b : ℝ} (hab : a ≤ b) {F : ℝ → ℝ}
+/-- Cauchy--Schwarz inequality on $[a, b]$:
+$(\int_a^b F(s)\,ds)^2 \le (b - a) \int_a^b |F(s)|^2\,ds$. -/
+theorem sq_integral_le_len_mul_integral_sq {a b : ℝ} (hab : a ≤ b) {F : ℝ → ℝ}
     (hF : Measurable F) {M : ℝ} (hb : ∀ s ∈ Set.Icc a b, |F s| ≤ M) :
     (∫ s in Set.Icc a b, F s) ^ 2 ≤ (b - a) * ∫ s in Set.Icc a b, |F s| ^ 2 := by
   have hfin : IsFiniteMeasure (volume.restrict (Set.Icc a b)) := by
@@ -392,13 +394,13 @@ theorem shuffleLeft_of_gt {n p j : ℕ} (hjn : p ≤ n) (S : Finset (Fin n))
 
 /-- Second spatial argument tuple $\zeta \in \mathbb{R}^m$ produced from `ξ` by selecting the
 complement `T`-coordinates in increasing order. -/
-def shuffleRight {n m : ℕ} (T : Finset (Fin n)) (hT : T.card = m)
+@[expose] def shuffleRight {n m : ℕ} (T : Finset (Fin n)) (hT : T.card = m)
     (ξ : Fin n → ℝ) (r : Fin m) : ℝ :=
   ξ (T.orderEmbOfFin hT r)
 
 /-- Index equivalence `Fin n ⊕ Unit ≃ Fin p ⊕ Fin m` corresponding to inserting `s` at slot `j`
 and splitting the tail `{i : Fin n | j ≤ i.1}` into `(S, tailFin n j \ S)`. -/
-def shuffleEquiv {n p m j : ℕ} (hm : 1 ≤ m) (hn : n = p + m - 1) (hj : j < p)
+@[expose] def shuffleEquiv {n p m j : ℕ} (hm : 1 ≤ m) (hn : n = p + m - 1) (hj : j < p)
     (S : Finset (Fin n)) (hS : S ∈ shuffles n p j) :
     Fin n ⊕ Unit ≃ Fin p ⊕ Fin m :=
   let hSc : S.card = p - 1 - j := (mem_shuffles_iff.mp hS).2
@@ -647,7 +649,8 @@ private lemma measurable_shuffleRight {n m : ℕ} (T : Finset (Fin n)) (hT : T.c
   refine Measurable.of_eval fun r ↦ ?_
   exact (measurable_pi_apply _).comp (measurable_snd.comp measurable_fst)
 
-private lemma measurable_couplingOp {n m : ℕ}
+/-- Joint measurability of the coupling operator `couplingOp n m k g`. -/
+theorem measurable_couplingOp {n m : ℕ}
     {k : ℝ → (Fin (n - m + 1) → ℝ) → ℝ} {g : ℝ → (Fin m → ℝ) → ℝ}
     (hk : Measurable (Function.uncurry k)) (hg : Measurable (Function.uncurry g)) :
     Measurable (Function.uncurry (couplingOp n m k g)) := by
@@ -765,7 +768,8 @@ theorem shifted_base_mem_Icc {n : ℕ} (hn : 1 ≤ n) {x s : ℝ} {ξ : Fin n �
   have h0 : ξ ⟨n - 1, by omega⟩ ≤ x := (hξ.1 _).2
   exact ⟨by linarith [hs.1], by linarith [hs.2, hx.2]⟩
 
-private lemma bounded_couplingOp {n m : ℕ}
+/-- Uniform bound on `couplingOp n m k g` over simplices from bounds on `k` and `g`. -/
+theorem bounded_couplingOp {n m : ℕ}
     {k : ℝ → (Fin (n - m + 1) → ℝ) → ℝ} {g : ℝ → (Fin m → ℝ) → ℝ}
     (hkMeas : Measurable (Function.uncurry k)) (hgMeas : Measurable (Function.uncurry g))
     {Mk Mg : ℝ} (hMk : 0 ≤ Mk) (hMg : 0 ≤ Mg)

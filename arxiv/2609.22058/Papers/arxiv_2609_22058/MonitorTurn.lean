@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Korda, "Lyapunov stability of
-   polynomial vector fields is undecidable", arXiv:2609.22058 (v1),
+   polynomial vector fields is undecidable", arXiv:2609.22058 (v2),
    https://arxiv.org/abs/2609.22058. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Turn-level Lipschitz and budget estimates (`\label{lem:turn}`) and inductive orbit tracking
 (`\label{lem:track}`) for Section 4 (`\label{sec:monitor}`) of Milan Korda, *"Lyapunov stability
-of polynomial vector fields is undecidable"* (`arXiv:2609.22058v1`), under standard Lean axioms.
+of polynomial vector fields is undecidable"* (`arXiv:2609.22058v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ of polynomial vector fields is undecidable"* (`arXiv:2609.22058v1`), under stand
 
 ## Source correspondence
 
-- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v1`), Section 4:
+- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v2`), Section 4:
   - `\label{lem:turn}`: `one_turn_lipschitz`, `one_turn_budget_ge`, `one_turn_productive`.
   - `\label{lem:track}`: `tracking_regular_orbit`.
 

@@ -32,7 +32,7 @@ import Mathlib.Probability.ProductMeasure
 /-!
 # Asymptotic MSE and Bias Lower Bounds for Nonlinear Two-Time-Scale Stochastic Approximation
 
-This module formalizes the asymptotic lower-bound theorems from Section 4 and Appendix B of
+This module formalizes the asymptotic lower-bound theorems from Section 4 and Appendix C of
 Djamel Rassem
 Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic
 Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
@@ -56,14 +56,14 @@ Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
 ## Source correspondence
 
 - Section 4: `thm_lower_bound_mse`.
-- Appendix B: `thm_lower_bound`.
+- Appendix C: `thm_lower_bound`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

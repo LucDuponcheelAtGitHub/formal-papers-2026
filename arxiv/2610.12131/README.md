@@ -1,5 +1,7 @@
 # Countable Compactness and Free Abelian Topological Groups (`arXiv:2610.12131v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: Countable Compactness and Free Abelian Topological Groups (arXiv metadata title: *Countable compactness is $A$-invariant*)

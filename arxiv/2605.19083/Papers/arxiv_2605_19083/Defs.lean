@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven J. Miller, Dimitrios Nikolakopoulos,
    Anitha Srinivasan, "Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation",
-   arXiv:2605.19083 (v1), https://arxiv.org/abs/2605.19083. Original paper copyright (c) 2026 the
+   arXiv:2605.19083 (v2), https://arxiv.org/abs/2605.19083. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Core definitions and Section 2 descent infrastructure for positive integer solutions `(a, b)` of
 `(a + 1) / b + (b + 1) / a = k` (`k ∈ ℤ`), from Steven J. Miller, Dimitrios Nikolakopoulos, and
 Anitha Srinivasan, *"Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation"*
-(`arXiv:2605.19083v1`, `FibNumbVietaJumpRatDiophEq_MNS_v10.tex`, Sections 1 and 2, lines 114–365).
+(`arXiv:2605.19083v2`, `FibNumbVietaJumpRatDiophEq_MNS_v10.tex`, Sections 1 and 2, lines 114–365).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Anitha Srinivasan, *"Fibonacci Numbers and Vieta Jumping for a Rational Diophant
 
 ## Source correspondence
 
-* `FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v1`):
+* `FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v2`):
   - Core equation  (lines 116–119) and Section 2 solution set
     (lines 200–203): `ratRecipSumSet`, `mem_ratRecipSumSet_iff`, `mem_ratRecipSumSet_iff_quad`.
   - Flipping and Vieta jumping (lines 142–147; , ,

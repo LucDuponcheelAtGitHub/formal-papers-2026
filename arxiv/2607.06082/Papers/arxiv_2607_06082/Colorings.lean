@@ -33,7 +33,7 @@ length $m$, star colorings, acyclic colorings, and their chromatic parameters fr
 
 ## Source correspondence
 
-- `\label{sec:appstar}` (`submission_arxiv2026.tex`, Sec. 2):
+- Section 2 (`submission_arxiv2026.tex:118-166`):
   `IsStar`, `IsSunflower`, `IsSunflower.isStar`, `IsCycleOfLength`, `IsStarColoring`,
   `IsAcyclicColoring`, `starChromaticNumber`, `maxStarChromaticNumber`, `acyclicChromaticNumber`,
   `maxAcyclicChromaticNumber`.
@@ -93,31 +93,17 @@ lemma isStar_def (H : Hypergraph V) :
 @[grind =] theorem isStar_iff {H : Hypergraph V} :
     IsStar H ↔ 2 ≤ H.size ∧ E(H).Finite ∧ V(H) = ⋃₀ E(H) ∧ (⋂ e ∈ E(H), e).Nonempty := Iff.rfl
 
-def _root_.Set.IsSunflowerWithCore {α : Type*} (C : Set α) (ℱ : Set (Set α)) : Prop :=
-  ∀ ⦃e₁⦄, e₁ ∈ ℱ → ∀ ⦃e₂⦄, e₂ ∈ ℱ → e₁ ≠ e₂ → e₁ ∩ e₂ = C
-
-lemma _root_.Set.isSunflowerWithCore_iff {α : Type*} {C : Set α} {ℱ : Set (Set α)} :
-    Set.IsSunflowerWithCore C ℱ ↔ ∀ ⦃e₁⦄, e₁ ∈ ℱ → ∀ ⦃e₂⦄, e₂ ∈ ℱ → e₁ ≠ e₂ → e₁ ∩ e₂ = C :=
-  Iff.rfl
-
-private lemma _root_.Set.IsSunflowerWithCore.core_le_of_nontrivial {α : Type*} {C : Set α}
-    {ℱ : Set (Set α)} (h : Set.IsSunflowerWithCore C ℱ) (hnt : ℱ.Nontrivial)
-    {e : Set α} (he : e ∈ ℱ) : C ⊆ e := by
-  obtain ⟨e', he', hne⟩ := hnt.exists_ne e
-  rw [← h he he' hne.symm]
-  exact Set.inter_subset_left
-
 /-- A hypergraph `H` is a *sunflower* if it has at least `2` hyperedges, finitely many hyperedges,
 `V(H) = ⋃₀ E(H)`, and a nonempty core `C` such that `E(H)` is a sunflower with core `C`. -/
 def IsSunflower (H : Hypergraph V) : Prop :=
   2 ≤ H.size ∧ E(H).Finite ∧ V(H) = ⋃₀ E(H) ∧
-    ∃ C : Set V, C.Nonempty ∧ Set.IsSunflowerWithCore C E(H)
+    ∃ C : Set V, C.Nonempty ∧ PaperLib.Sunflower.IsSunflowerWithCore C E(H)
 lemma isSunflower_def (H : Hypergraph V) :
     IsSunflower H ↔ 2 ≤ H.size ∧ E(H).Finite ∧ V(H) = ⋃₀ E(H) ∧
-      ∃ C : Set V, C.Nonempty ∧ Set.IsSunflowerWithCore C E(H) := Iff.rfl
+      ∃ C : Set V, C.Nonempty ∧ PaperLib.Sunflower.IsSunflowerWithCore C E(H) := Iff.rfl
 @[grind =] theorem isSunflower_iff {H : Hypergraph V} :
     IsSunflower H ↔ 2 ≤ H.size ∧ E(H).Finite ∧ V(H) = ⋃₀ E(H) ∧
-      ∃ C : Set V, C.Nonempty ∧ Set.IsSunflowerWithCore C E(H) := Iff.rfl
+      ∃ C : Set V, C.Nonempty ∧ PaperLib.Sunflower.IsSunflowerWithCore C E(H) := Iff.rfl
 
 /-- Every sunflower hypergraph (with nonempty core) is a star hypergraph. -/
 theorem IsSunflower.isStar {H : Hypergraph V} (h : IsSunflower H) : IsStar H := by

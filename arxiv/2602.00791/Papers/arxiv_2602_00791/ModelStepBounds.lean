@@ -28,7 +28,7 @@ Formalization of `Lemma B.5(ii)` (`lemma:trackingeffect`) of `arXiv:2602.00791v1
 Corresponds to `appendix.tex` (`Lemma B.5`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

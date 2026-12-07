@@ -26,7 +26,7 @@ standard form, and the classicality of any set of `n - 1` mutually orthogonal qu
 of order `n` together with the bound `M(n) ≤ n - 2`. All declarations are proved under standard
 Lean axioms.
 
-## Source correspondence (`arXiv:2607.12933v1`)
+## Source correspondence (`arXiv:2607.12933v2`)
 
 - Section 1, first cited theorem (`large_sets_of_MOQLS.tex`, lines 70–72):
   `isClassicalFamily_of_card_sub_one`, `isClassicalFamily_fin_sub_one`,

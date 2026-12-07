@@ -1,10 +1,12 @@
-# Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem (`arXiv:2608.20671v1`)
+# Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem (`arXiv:2608.20671v3`)
 
-Lean 4 formalization of Takuma Imamura, *Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem* (`arXiv:2608.20671v1`, 2026), proved under standard Lean axioms.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Takuma Imamura, *Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem* (`arXiv:2608.20671v3`, 2026), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-1. **Block-triangular fixed-point decomposition theorem (`main.tex`, Section 5.2, unlabelled theorem at lines 848–864 of `arXiv:2608.20671v1`)**:
+1. **Block-triangular fixed-point decomposition theorem (`main.tex`, Section 5.2, unlabelled theorem at lines 848–864 of `arXiv:2608.20671v3`)**:
    - **Source statement**:
      - Line 850 reads: *"Assume that for all $1 \le i \le s$, the function $f_s$ does not dependent on the variables in the second block $\mathbb{N}^t$."*
      - Line 858 writes $\varphi^{(n)}_{e_{s+j}} = g_{s+j}(\vec{e}_T, -)$ for $1 \le j \le t$, whereas line 855 defines $g_1, \dots, g_t$ indexed by $1 \le j \le t$.
@@ -25,14 +27,14 @@ Lean 4 formalization of Takuma Imamura, *Bootstrapping Mutual Attestation with K
 - **Title**: *Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem*
 - **Author(s)**: Takuma Imamura
 - **Copyright**: Copyright © 2026 Takuma Imamura (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.20671 (`arXiv:2608.20671v1`); arXiv cs.CR (2026)
+- **Source**: https://arxiv.org/abs/2608.20671 (`arXiv:2608.20671v3`); arXiv cs.CR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-All mathematical definitions, theorems, algorithms, complexity bounds, and structural properties in `arXiv:2608.20671v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms or conditional hypotheses. Non-mathematical prose discussions and empirical AWS Nitro / Python prototype latency tables (Sections 1, 4.2, Section 6 `Trusted third parties` through `Measurement-specific reference-value derivation`, Section 7, Appendix A, and Appendix D) contain no additional theorem statements beyond the mathematical models formalized below.
+All mathematical definitions, theorems, algorithms, complexity bounds, and structural properties in `arXiv:2608.20671v3` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms or conditional hypotheses. Non-mathematical prose discussions and empirical AWS Nitro / Python prototype latency tables (Sections 1, 4.2, Section 6 `Trusted third parties` through `Measurement-specific reference-value derivation`, Section 7, Appendix A, and Appendix D) contain no additional theorem statements beyond the mathematical models formalized below.
 
 ## Module Mapping
 

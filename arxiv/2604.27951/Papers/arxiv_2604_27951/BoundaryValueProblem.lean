@@ -34,7 +34,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes Section 2 of Jules Flin,
 *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections*
-(`arXiv:2604.27951`), deriving the kernel functional equation (Basic Adjoint Relationship), the
+(`arXiv:2604.27951v2`), deriving the kernel functional equation (Basic Adjoint Relationship), the
 boundary-density relation $\pi_\pm(u) = \frac{1}{2}\pi(u, 0)$, the discontinuous Riemann
 boundary value problem $\varphi_+(t) = G(t)\varphi_-(t)$, and the geometric and analytic
 properties of the coefficient curve $G(\mathbb{R})$.
@@ -47,38 +47,39 @@ properties of the coefficient curve $G(\mathbb{R})$.
 * `bivariateLaplace`, `lateralLaplacePos`, `lateralLaplaceNeg`: the stationary Laplace
   transform $\phi(x, y)$ on $\mathbb{H}_+$ and lateral boundary Laplace transforms $\phi_\pm(x)$.
 * `IsBasicAdjointMeasureTriple`, `kernel_functional_equation`: the stationary Basic Adjoint
-  Relationship and Proposition `prop:FE`
+  Relationship and Proposition 2.1
   ($K(x, y)\phi(x, y) + \sum_\pm k_\pm(x, y)\phi_\pm(x) = 0$).
 * `lateral_density_eq_half_boundary_density`: Corollary 2.3 relating the lateral densities
   $\pi_\pm(u)$ to $\frac{1}{2}\pi(u, 0)$ via the Abelian initial-value limit and Fourier
   uniqueness.
-* `kernelRootNeg`, `varphiPos`, `varphiNeg`, `bvpCoeffG`, `discontinuous_bvp`: Proposition
-  `prop:bvp_disc` establishing analyticity of $\varphi_\pm$ in the upper and lower half-planes and
+* `kernelRootNeg`, `varphiPos`, `varphiNeg`, `bvpCoeffG`, `discontinuous_bvp`: Proposition 2.4
+  establishing analyticity of $\varphi_\pm$ in the upper and lower half-planes and
   the boundary jump relation $\varphi_+(t) = G(t)\varphi_-(t)$ on $\mathbb{R}$.
 * `bvpCoeffG_neg`, `continuous_bvpCoeffG`, `bvpCoeffG_zero`, `tendsto_bvpCoeffG_atTop`,
-  `tendsto_bvpCoeffG_atBot`, `bvpCoeffG_notMem_nonposReal`: Lemma `lemma:G(R)` characterizing
-  the Hermitian symmetry, continuity at $0$, endpoints at $\pm\infty$, and avoidance of
-  $(-\infty, 0]$ by $G(\mathbb{R})$.
+  `tendsto_bvpCoeffG_atBot`, `bvpCoeffG_im_eq_zero_iff`, `bvpCoeffG_mem_slitPlane`: Lemma 2.5
+  characterizing the Hermitian symmetry, continuity at $0$, endpoints at $\pm\infty$, and
+  avoidance of $(-\infty, 0]$ by $G(\mathbb{R})$.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (Section 2):
 
-* `\label{prop:FE}`, `\label{eq:FE}`: `kernelPoly`, `boundaryPolyPos`, `boundaryPolyNeg`,
-  `bivariateLaplace`, `lateralLaplacePos`, `lateralLaplaceNeg`, `IsBasicAdjointMeasureTriple`,
-  `kernel_functional_equation`.
+* Proposition 2.1 & Equation (7) (lines 148--153): `kernelPoly`, `boundaryPolyPos`,
+  `boundaryPolyNeg`, `bivariateLaplace`, `lateralLaplacePos`, `lateralLaplaceNeg`,
+  `IsBasicAdjointMeasureTriple`, `kernel_functional_equation`.
 * Corollary 2.3 (lines 178--194): `lateral_density_eq_half_boundary_density`.
-* `\label{prop:bvp_disc}`, `\label{eq:G}`: `kernelRootNeg`, `varphiPos`,
+* Proposition 2.4 & Equations (9)--(10) (lines 198--206): `kernelRootNeg`, `varphiPos`,
   `varphiNeg`, `bvpCoeffG`, `discontinuous_bvp`.
-* `\label{lemma:G(R)}`: `bvpCoeffG_neg`, `continuous_bvpCoeffG`, `bvpCoeffG_zero`,
-  `tendsto_bvpCoeffG_atTop`, `tendsto_bvpCoeffG_atBot`, `bvpCoeffG_notMem_nonposReal`.
+* Lemma 2.5 (lines 218--246): `bvpCoeffG_neg`, `continuous_bvpCoeffG`, `bvpCoeffG_zero`,
+  `tendsto_bvpCoeffG_atTop`, `tendsto_bvpCoeffG_atBot`, `bvpCoeffG_im_eq_zero_iff`,
+  `bvpCoeffG_mem_slitPlane`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,13 +104,13 @@ def boundaryPolyNeg (rNeg : ℝ) (x y : ℂ) : ℂ := (rNeg : ℂ) * x + y
 
 lemma kernelPoly_def (mu1 mu2 : ℝ) (x y : ℂ) :
     kernelPoly mu1 mu2 x y =
-      (1 / 2 : ℂ) * (x ^ 2 + y ^ 2) + (mu1 : ℂ) * x + (mu2 : ℂ) * y := rfl
+      (1 / 2 : ℂ) * (x ^ 2 + y ^ 2) + (mu1 : ℂ) * x + (mu2 : ℂ) * y := by rfl
 
 lemma boundaryPolyPos_def (rPos : ℝ) (x y : ℂ) :
-    boundaryPolyPos rPos x y = (rPos : ℂ) * x + y := rfl
+    boundaryPolyPos rPos x y = (rPos : ℂ) * x + y := by rfl
 
 lemma boundaryPolyNeg_def (rNeg : ℝ) (x y : ℂ) :
-    boundaryPolyNeg rNeg x y = (rNeg : ℂ) * x + y := rfl
+    boundaryPolyNeg rNeg x y = (rNeg : ℂ) * x + y := by rfl
 
 /-- Generator action on exponential test functions $f(u, v) = e^{xu + yv}$:
 $\frac{1}{2}(x^2 + y^2) e^{xu + yv} + \mu_1 x e^{xu + yv} + \mu_2 y e^{xu + yv}
@@ -117,7 +118,7 @@ $\frac{1}{2}(x^2 + y^2) e^{xu + yv} + \mu_1 x e^{xu + yv} + \mu_2 y e^{xu + yv}
 theorem generator_exp_identity (mu1 mu2 : ℝ) (x y : ℂ) (u v : ℝ) :
     ((1 / 2 : ℂ) * (x ^ 2 + y ^ 2) + (mu1 : ℂ) * x + (mu2 : ℂ) * y) *
         Complex.exp (x * (u : ℂ) + y * (v : ℂ)) =
-      kernelPoly mu1 mu2 x y * Complex.exp (x * (u : ℂ) + y * (v : ℂ)) := rfl
+      kernelPoly mu1 mu2 x y * Complex.exp (x * (u : ℂ) + y * (v : ℂ)) := by rfl
 
 /-- Bivariate Laplace transform $\phi(x, y) = \iint \exp(xu + yv)\,d\boldsymbol{\pi}(u, v)$. -/
 def bivariateLaplace (πMeasure : Measure (ℝ × ℝ)) (x y : ℂ) : ℂ :=
@@ -133,13 +134,13 @@ def lateralLaplaceNeg (πNeg : Measure ℝ) (x : ℂ) : ℂ :=
 
 lemma bivariateLaplace_def (πMeasure : Measure (ℝ × ℝ)) (x y : ℂ) :
     bivariateLaplace πMeasure x y =
-      ∫ p : ℝ × ℝ, Complex.exp (x * (p.1 : ℂ) + y * (p.2 : ℂ)) ∂πMeasure := rfl
+      ∫ p : ℝ × ℝ, Complex.exp (x * (p.1 : ℂ) + y * (p.2 : ℂ)) ∂πMeasure := by rfl
 
 lemma lateralLaplacePos_def (πPos : Measure ℝ) (x : ℂ) :
-    lateralLaplacePos πPos x = ∫ u : ℝ, Complex.exp (x * (u : ℂ)) ∂πPos := rfl
+    lateralLaplacePos πPos x = ∫ u : ℝ, Complex.exp (x * (u : ℂ)) ∂πPos := by rfl
 
 lemma lateralLaplaceNeg_def (πNeg : Measure ℝ) (x : ℂ) :
-    lateralLaplaceNeg πNeg x = ∫ u : ℝ, Complex.exp (x * (u : ℂ)) ∂πNeg := rfl
+    lateralLaplaceNeg πNeg x = ∫ u : ℝ, Complex.exp (x * (u : ℂ)) ∂πNeg := by rfl
 
 lemma norm_exp_bivariate_le_one {x y : ℂ} (hx : x.re = 0) (hy : y.re ≤ 0)
     {p : ℝ × ℝ} (hp : p ∈ upperHalfPlane2D) :
@@ -218,13 +219,13 @@ theorem norm_lateralLaplaceNeg_le {πNeg : Measure ℝ} [IsFiniteMeasure πNeg]
 
 /-- Stationary Basic Adjoint Relationship (BAR) for a triple $(\boldsymbol{\pi}, \boldsymbol{\pi}_+,
 \boldsymbol{\pi}_-)$ associated with a half-plane reflected Brownian motion with parameters
-$(\mathrm{I}_2, R_+, R_-, \mu)$ (`Harrison_Williams_1987`, Proposition `prop:FE`): for every
+$(\mathrm{I}_2, R_+, R_-, \mu)$ (Harrison and Williams, 1987; Proposition 2.1): for every
 $C_b^2(\mathbb{H}_+)$ test function $f : \mathbb{R} \times \mathbb{R} \to \mathbb{C}$
 (`IsCb2TestFun f`) whose generator image $\mathcal{L} f$ and boundary oblique derivatives
 $\nabla f(\cdot, 0) \cdot R_\pm$ are integrable,
 $$\iint \mathcal{L} f(u, v)\,d\boldsymbol{\pi}(u, v) +
 \sum_{\pm} \int (\nabla f(u, 0) \cdot R_\pm)\,d\boldsymbol{\pi}_\pm(u) = 0.$$ -/
-def IsBasicAdjointMeasureTriple (rPos rNeg mu1 mu2 : ℝ)
+@[expose] def IsBasicAdjointMeasureTriple (rPos rNeg mu1 mu2 : ℝ)
     (πMeasure : Measure (ℝ × ℝ)) (πPos πNeg : Measure ℝ) : Prop :=
   ∀ (f Lf : ℝ × ℝ → ℂ) (bPos bNeg : ℝ → ℂ),
     IsCb2TestFun f →
@@ -247,7 +248,7 @@ lemma deriv_exp_mul_ofReal (c a : ℂ) (t : ℝ) :
     simpa using (((Complex.ofRealCLM.hasFDerivAt (x := t)).hasDerivAt).const_mul c).add_const a
   exact (Complex.hasDerivAt_exp (c * (t : ℂ) + a) |>.scomp t h1).deriv
 
-/-- Proposition `prop:FE` (Kernel functional equation): for all $x \in i\mathbb{R}$ and
+/-- Proposition 2.1 (Kernel functional equation): for all $x \in i\mathbb{R}$ and
 $y \in \mathbb{C}$ with $\mathrm{Re}(y) \le 0$,
 $$K(x, y)\phi(x, y) + k_+(x, y)\phi_+(x) + k_-(x, y)\phi_-(x) = 0.$$ -/
 theorem kernel_functional_equation {rPos rNeg mu1 mu2 : ℝ}
@@ -719,7 +720,7 @@ theorem lateral_density_eq_half_boundary_density {rPos rNeg mu1 mu2 : ℝ}
 end FunctionalEquation
 
 /-! ### 2. Discontinuous Riemann Boundary Value Problem
-(Proposition `prop:bvp_disc` and Lemma `lemma:G(R)`) -/
+(Proposition 2.4 and Lemma 2.5) -/
 
 section DiscontinuousBVP
 
@@ -729,7 +730,7 @@ def kernelRootNeg (mu1 mu2 : ℝ) (x : ℂ) : ℂ :=
 
 lemma kernelRootNeg_def (mu1 mu2 : ℝ) (x : ℂ) :
     kernelRootNeg mu1 mu2 x =
-      -(mu2 : ℂ) - Complex.sqrt ((mu2 : ℂ) ^ 2 - 2 * (mu1 : ℂ) * x - x ^ 2) := rfl
+      -(mu2 : ℂ) - Complex.sqrt ((mu2 : ℂ) ^ 2 - 2 * (mu1 : ℂ) * x - x ^ 2) := by rfl
 
 private lemma complex_sq_sqrt (z : ℂ) : Complex.sqrt z ^ 2 = z := by
   by_cases hz : z = 0
@@ -760,14 +761,14 @@ def sqrtDeltaIm (mu1 mu2 t : ℝ) : ℝ :=
 lemma sqrtDeltaRe_def (mu1 mu2 t : ℝ) :
     sqrtDeltaRe mu1 mu2 t =
       Real.sqrt ((mu2 ^ 2 + t ^ 2 + Real.sqrt ((mu2 ^ 2 + t ^ 2) ^ 2 + 4 * mu1 ^ 2 * t ^ 2)) / 2) :=
-  rfl
+  by rfl
 
 lemma sqrtDeltaIm_def (mu1 mu2 t : ℝ) :
     sqrtDeltaIm mu1 mu2 t =
       -Real.sign (mu1 * t) *
         Real.sqrt
           ((-mu2 ^ 2 - t ^ 2 + Real.sqrt ((mu2 ^ 2 + t ^ 2) ^ 2 + 4 * mu1 ^ 2 * t ^ 2)) / 2) :=
-  rfl
+  by rfl
 
 lemma sqrtDeltaRe_ge_abs_mu2 (mu1 mu2 t : ℝ) :
     |mu2| ≤ sqrtDeltaRe mu1 mu2 t := by
@@ -861,10 +862,10 @@ def varphiNeg (πNeg : Measure ℝ) (z : ℂ) : ℂ :=
   lateralLaplaceNeg πNeg (Complex.I * z)
 
 lemma varphiPos_def (πPos : Measure ℝ) (z : ℂ) :
-    varphiPos πPos z = lateralLaplacePos πPos (Complex.I * z) := rfl
+    varphiPos πPos z = lateralLaplacePos πPos (Complex.I * z) := by rfl
 
 lemma varphiNeg_def (πNeg : Measure ℝ) (z : ℂ) :
-    varphiNeg πNeg z = lateralLaplaceNeg πNeg (Complex.I * z) := rfl
+    varphiNeg πNeg z = lateralLaplaceNeg πNeg (Complex.I * z) := by rfl
 
 /-- Continuity of $\varphi_+$ on the closed upper half-plane $\{\mathrm{Im}(z) \ge 0\}$. -/
 theorem continuousOn_varphiPos {πPos : Measure ℝ} [IsFiniteMeasure πPos]
@@ -975,8 +976,8 @@ theorem differentiableOn_varphiNeg {πNeg : Measure ℝ} [IsFiniteMeasure πNeg]
   exact (differentiableOn_varphiPos (ae_posAxis_map_neg hsuppNeg)).comp (differentiableOn_neg _)
     fun z (hz : z.im < 0) ↦ by simp; linarith
 
-/-- Boundary coefficient $G(t)$ (`\label{eq:G}`, extended continuously to $t = 0$ via
-Lemma `lemma:G(R)`). -/
+/-- Boundary coefficient $G(t)$ (Equation (10), extended continuously to $t = 0$ via
+Lemma 2.5). -/
 def bvpCoeffG (rPos rNeg mu1 mu2 t : ℝ) : ℂ :=
   if t = 0 then
     -((mu1 - rNeg * mu2) / (mu1 - rPos * mu2) : ℝ)
@@ -990,7 +991,7 @@ lemma bvpCoeffG_def (rPos rNeg mu1 mu2 t : ℝ) :
         -(((mu1 - rNeg * mu2) / (mu1 - rPos * mu2) : ℝ) : ℂ)
       else
         -(boundaryPolyNeg rNeg (Complex.I * t) (kernelRootNeg mu1 mu2 (Complex.I * t)) /
-          boundaryPolyPos rPos (Complex.I * t) (kernelRootNeg mu1 mu2 (Complex.I * t))) := rfl
+          boundaryPolyPos rPos (Complex.I * t) (kernelRootNeg mu1 mu2 (Complex.I * t))) := by rfl
 
 lemma boundaryPolyPos_kernelRootNeg_ne_zero {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2) {t : ℝ} (ht : t ≠ 0) :
@@ -1004,7 +1005,7 @@ lemma boundaryPolyPos_kernelRootNeg_ne_zero {rPos rNeg mu1 mu2 : ℝ}
     (abs_of_neg hrec.1) ▸ sqrtDeltaRe_gt_abs_mu2_of_ne_zero mu1 mu2 ht
   linarith
 
-/-- Explicit real and imaginary decomposition of $G(t)$ (`\label{lemma:G(R)}`, proof line 236):
+/-- Explicit real and imaginary decomposition of $G(t)$ (Lemma 2.5, proof line 236):
 $$G(t) = -\frac{(\mu_2 + u)^2 + (r_- t - v)(r_+ t - v)}{(\mu_2 + u)^2 + (r_+ t - v)^2}
 + i\frac{(\mu_2 + u)(r_- - r_+) t}{(\mu_2 + u)^2 + (r_+ t - v)^2}.$$ -/
 theorem bvpCoeffG_re_im_of_ne_zero {rPos rNeg mu1 mu2 : ℝ}
@@ -1052,7 +1053,7 @@ theorem bvpCoeffG_re_im_of_ne_zero {rPos rNeg mu1 mu2 : ℝ}
   push_cast
   ring
 
-/-- Lemma `lemma:G(R)` (1): Hermitian symmetry $G(-t) = \overline{G(t)}$ for all
+/-- Lemma 2.5 (1): Hermitian symmetry $G(-t) = \overline{G(t)}$ for all
 $t \in \mathbb{R}$. -/
 theorem bvpCoeffG_neg {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2) (t : ℝ) :
     bvpCoeffG rPos rNeg mu1 mu2 (-t) = starRingEnd ℂ (bvpCoeffG rPos rNeg mu1 mu2 t) := by
@@ -1074,7 +1075,7 @@ theorem bvpCoeffG_neg {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu
         Complex.conj_im, hu, hv]
       ring
 
-/-- Lemma `lemma:G(R)` (2): value and strict positivity at $t = 0$,
+/-- Lemma 2.5 (2): value and strict positivity at $t = 0$,
 $G(0) = -\frac{\mu_1 - r_- \mu_2}{\mu_1 - r_+ \mu_2} > 0$. -/
 theorem bvpCoeffG_zero {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2) :
     bvpCoeffG rPos rNeg mu1 mu2 0 = -((mu1 - rNeg * mu2) / (mu1 - rPos * mu2) : ℝ) ∧
@@ -1160,7 +1161,7 @@ private lemma two_mul_sqrtDeltaRe_mul_sqrtDeltaIm (mu1 mu2 t : ℝ) :
   linarith
 
 /-- Continuity of $G$ on $\mathbb{R}$, including the limit $G(t) \to G(0)$ as $t \to 0$
-(Lemma `lemma:G(R)` (2)). -/
+(Lemma 2.5 (2)). -/
 theorem continuous_bvpCoeffG {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2) :
     Continuous (bvpCoeffG rPos rNeg mu1 mu2) := by
   rw [continuous_iff_continuousAt]
@@ -1297,7 +1298,7 @@ theorem continuous_bvpCoeffG {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos 
     filter_upwards [eventually_ne_nhds ht₀] with t ht
     simp [bvpCoeffG, ite_eq_right ht]
 
-/-- Proposition `prop:bvp_disc` (Discontinuous BVP boundary condition): for all $t \in \mathbb{R}$,
+/-- Proposition 2.4 (Discontinuous BVP boundary condition): for all $t \in \mathbb{R}$,
 $$\varphi_+(t) = G(t)\,\varphi_-(t).$$ -/
 theorem discontinuous_bvp {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2)
     {πMeasure : Measure (ℝ × ℝ)} [IsFiniteMeasure πMeasure]
@@ -1339,7 +1340,7 @@ theorem discontinuous_bvp {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNe
     exact (h_ne s hs).symm
   · exact h_ne t ht
 
-/-- Lemma `lemma:G(R)` (3a): right endpoint
+/-- Lemma 2.5 (3a): right endpoint
 $\lim_{t \to +\infty} G(t) = -\frac{r_- + i}{r_+ + i}$. -/
 theorem tendsto_bvpCoeffG_atTop (rPos rNeg mu1 mu2 : ℝ) :
     Tendsto (bvpCoeffG rPos rNeg mu1 mu2) atTop
@@ -1438,7 +1439,7 @@ theorem tendsto_bvpCoeffG_atTop (rPos rNeg mu1 mu2 : ℝ) :
     push_cast; field_simp [ht.ne']; ring
   rw [hfac_id rNeg, hfac_id rPos]; dsimp [Pi.div_apply]; rw [mul_div_mul_left _ _ htc]
 
-/-- Lemma `lemma:G(R)` (3b): left endpoint $\lim_{t \to -\infty} G(t) = -\frac{r_- - i}{r_+ - i}$,
+/-- Lemma 2.5 (3b): left endpoint $\lim_{t \to -\infty} G(t) = -\frac{r_- - i}{r_+ - i}$,
 deduced from $G(-t) = \overline{G(t)}$. -/
 theorem tendsto_bvpCoeffG_atBot {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2) :
     Tendsto (bvpCoeffG rPos rNeg mu1 mu2) atBot
@@ -1451,7 +1452,7 @@ theorem tendsto_bvpCoeffG_atBot {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rP
   exact h1.congr fun t ↦ by
     dsimp only [Function.comp_apply]; rw [bvpCoeffG_neg hrec t, starRingEnd_apply, star_star]
 
-/-- Lemma `lemma:G(R)` (4): $\mathrm{Im}(G(t)) = 0 \iff t = 0$, and $G(\mathbb{R})$ lies
+/-- Lemma 2.5 (4): $\mathrm{Im}(G(t)) = 0 \iff t = 0$, and $G(\mathbb{R})$ lies
 entirely in the slit plane $\mathbb{C} \setminus (-\infty, 0]$. -/
 theorem bvpCoeffG_im_eq_zero_iff {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2)
     (t : ℝ) :
@@ -1469,7 +1470,7 @@ theorem bvpCoeffG_im_eq_zero_iff {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent r
       hdenom.ne' him
   · subst ht; rw [(bvpCoeffG_zero hrec).1, ← Complex.ofReal_neg, Complex.ofReal_im]
 
-/-- Lemma `lemma:G(R)` (4): $G(t) \in \mathbb{C} \setminus (-\infty, 0]$ for every
+/-- Lemma 2.5 (4): $G(t) \in \mathbb{C} \setminus (-\infty, 0]$ for every
 $t \in \mathbb{R}$. -/
 theorem bvpCoeffG_mem_slitPlane {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2)
     (t : ℝ) :

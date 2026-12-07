@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "Graphs with Long
-   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v2),
-   https://arxiv.org/abs/2609.00394v2. Original paper copyright (c) 2026 the author(s), licensed
+   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v1),
+   https://arxiv.org/abs/2609.00394v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the one-clock vertex-deletion family and its smallest $17$-vertex instance in
 Sergey Ivanov's paper *Graphs with Long Pseudosimilarity Chains under Consecutive Vertex Deletions*
-(`arXiv:2609.00394v2`), proved under standard Lean axioms:
+(`arXiv:2609.00394v1`), proved under standard Lean axioms:
 
 1. **One-clock chain (`oneClockAmbient`, `oneClockStage`)**: attaching pendant leaves
    $X = \{x_0, \ldots, x_{m-1}\}$ to $Q_m$ ($m \ge 6$) via edges $x_k a_k$ and deleting
@@ -69,7 +69,7 @@ Sergey Ivanov's paper *Graphs with Long Pseudosimilarity Chains under Consecutiv
 ## Source correspondence
 
 - `Long_Pseudosimilarity_Chains_Ivanov_v2.tex`
-  (`arXiv:2609.00394v2`):
+  (`arXiv:2609.00394v1`):
   - Section 3, Example 3.1 (`\label{ex:seventeen}`, lines 115–134), Figure 1 (`\label{fig:G17}`,
     lines 140–177), and Appendix A.3 (`\label{app:example-seventeen}`, lines 457–471):
     `seventeenVertexGraph`, `seventeenVertexGraph_card_verts`,

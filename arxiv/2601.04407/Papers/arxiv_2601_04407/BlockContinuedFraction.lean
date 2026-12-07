@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 /-!
 # Exact Spectrum via Block-Tridiagonal Matrix Continued Fractions
 
-Formalizes Theorem 6.6 and the scalar `P = 1` reduction of `arXiv:2601.04407v1`:
+Formalizes Theorem 6.6 and the scalar `P = 1` reduction of `arXiv:2601.04407v3`:
 
 - General Hermitian block-tridiagonal matrices `blockTridiagMatrix` with variable block sizes
   `d : ℕ → ℕ`, diagonal blocks `A k`, superdiagonal blocks `B k`, and subdiagonal blocks `(B k)ᴴ`
@@ -40,7 +40,7 @@ Formalizes Theorem 6.6 and the scalar `P = 1` reduction of `arXiv:2601.04407v1`:
 
 ## Formalization Notes
 
-In `arXiv:2601.04407v1`, Eq. writes `B_k† [·]⁻¹ B_k` instead of
+In `arXiv:2601.04407v3`, Eq. writes `B_k† [·]⁻¹ B_k` instead of
 `B_k [·]⁻¹ B_k†`, which is required by the block recurrence `\label{eq:block_recurrence}`
 (`A_k d_k + B_k d_{k+1} + B_{k-1}† d_{k-1} = E d_k`) and by block dimensions when the final
 remainder block has size `< P`; it also omits the invertibility condition on the inner Schur

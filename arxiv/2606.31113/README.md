@@ -1,5 +1,7 @@
 # Uniqueness for an Inverse Problem of Determining Order and Temporal Factor of the Source (`arXiv:2606.31113`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Ravshan Ashurov** and **Masahiro Yamamoto**, *"Uniqueness for an inverse problem of determining order and temporal factor of the source for time-fractional evolution equations"* (`arXiv:2606.31113`, *Inverse Problems*, DOI: `10.1088/1361-6420/aec043`).
 
 ## Formalization Notes

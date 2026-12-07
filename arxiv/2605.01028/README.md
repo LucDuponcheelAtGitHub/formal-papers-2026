@@ -1,5 +1,7 @@
 # Stokes' Theorem for Smooth Singular Cubes in Lean 4 (`arXiv:2605.01028v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Stokes' Theorem for Smooth Singular Cubes in Lean 4: True Pullback, Bridges to mathlib4, and Chain-Level $\partial^2 = 0$* (`arXiv:2605.01028v1`).
 
 ## Source & Attribution

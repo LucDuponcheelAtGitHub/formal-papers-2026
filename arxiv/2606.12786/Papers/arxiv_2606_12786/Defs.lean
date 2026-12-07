@@ -39,14 +39,14 @@ with Cattaneo heat conduction (`arXiv:2606.12786`, Sections 1–2):
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  Section 1 (standing parameter assumptions, eq. `\eqref{model1.1}`, L54–106) and Section 2
+  Section 1 (standing parameter assumptions, `eq. (1)`, L54–106) and Section 2
   (function spaces $L^2, L_*^2, H^1, H_0^1, H_*^1$, Poincaré inequality, and Lax–Milgram
-  reduction in `\label{maximal-1}`, L269–456).
+  reduction in `Lemma 2.6`, L269–456).
 
 ## Formalization notes
 
 The algebraic identity `not_chi0_eq_zero_and_chi1_eq_zero` shows that Case 3 `χ₀ = 0 ∧ χ₁ = 0`
-in Theorem `\label{Non-exponential Stability}` cannot occur under the standing assumptions,
+in `Theorem 2.3` cannot occur under the standing assumptions,
 leaving the theorem statement vacuously valid on that disjunct.
 -/
 

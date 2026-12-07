@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna, "Quaternionic Kittaneh
-   Numerical Radius Inequalities", arXiv:2608.00020, https://arxiv.org/abs/2608.00020v1. Original
+   Numerical Radius Inequalities", arXiv:2608.00020, https://arxiv.org/abs/2608.00020v4. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,20 +10,21 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.InnerProductSpace.KatoInequality
 public import PaperLib.Analysis.Matrix.NumericalRange
 
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+import PaperLib.Analysis.InnerProductSpace.KatoInequality
 
 /-!
 # Complex Numerical Radius Preliminaries and Kittaneh's Norm Chain
 
 This module formalizes the complex matrix numerical range and numerical radius preliminaries from
 Section 1 of K. Mahesh Krishna, *Quaternionic Kittaneh Numerical Radius Inequalities*
-(`arXiv:2608.00020v1`, 2026):
+(`arXiv:2608.00020v4`, 2026):
 
-* Reconciliation of the paper's first-variable-linear Rayleigh quotient `⟪T h, h⟫_ℂ` with the
-  canonical `Matrix.numericalRange` and `Matrix.numericalRadius` carriers.
+* Reconciliation of the paper's first-variable-linear inner product
+  `complexInnerFirstLinear x y := ⟪y, x⟫_ℂ` and Rayleigh quotient `⟨T h, h⟩` with the canonical
+  `Matrix.numericalRange` and `Matrix.numericalRadius` carriers.
 * Halmos's classical norm equivalence `‖T‖ / 2 ≤ w_ℂ(T) ≤ ‖T‖`.
 * Kittaneh's 2005 two-sided numerical radius inequality
   `(1 / 2) * √‖Tᴴ * T + T * Tᴴ‖ ≤ w_ℂ(T) ≤ (1 / √2) * √‖Tᴴ * T + T * Tᴴ‖` and the full
@@ -31,10 +32,13 @@ Section 1 of K. Mahesh Krishna, *Quaternionic Kittaneh Numerical Radius Inequali
 
 ## Main declarations
 
-* `Papers.arxiv_2608_00020.complexRayleighFirstLinear`: Rayleigh quotient `⟪T h, h⟫_ℂ` with
-  inner product linear in the first argument.
-* `Papers.arxiv_2608_00020.norm_complexRayleighFirstLinear_eq`: modulus invariance under
-  switching between first-argument-linear and second-argument-linear Hermitian inner products.
+* `Papers.arxiv_2608_00020.complexInnerFirstLinear`,
+  `Papers.arxiv_2608_00020.complexRayleighFirstLinear`: first-variable-linear inner product
+  `⟪y, x⟫_ℂ` and Rayleigh quotient `⟨T h, h⟩ = ⟪h, T h⟫_ℂ` (linear in `T`).
+* `Papers.arxiv_2608_00020.numericalRange_eq_complexRayleighFirstLinear`,
+  `Papers.arxiv_2608_00020.norm_complexRayleighFirstLinear_eq`,
+  `Papers.arxiv_2608_00020.norm_complexRayleighFirstLinear_eq_inner_left`: agreement of the
+  unit-sphere Rayleigh image with `Matrix.numericalRange` and modulus invariance under conjugation.
 * `Papers.arxiv_2608_00020.half_l2_opNorm_le_numericalRadius`,
   `Papers.arxiv_2608_00020.numericalRadius_le_l2_opNorm`: Halmos's equivalence
   `‖T‖ / 2 ≤ w_ℂ(T) ≤ ‖T‖`.
@@ -45,24 +49,32 @@ Section 1 of K. Mahesh Krishna, *Quaternionic Kittaneh Numerical Radius Inequali
 
 ## Source correspondence
 
-* Source file: `KITTANEH.tex` (`arXiv:2608.00020v1`).
-* Complex numerical range and radius (`KITTANEH.tex:96-103`):
+* Source file: `KITTANEH.tex` (`arXiv:2608.00020v4`).
+* Complex numerical range and radius (`KITTANEH.tex:95-103`):
+  `Papers.arxiv_2608_00020.complexInnerFirstLinear`,
+  `Papers.arxiv_2608_00020.complexInnerFirstLinear_smul_left`,
   `Papers.arxiv_2608_00020.complexRayleighFirstLinear`,
-  `Papers.arxiv_2608_00020.norm_complexRayleighFirstLinear_eq`.
-* Equation `\label{FI}` (`KITTANEH.tex:105-107`):
+  `Papers.arxiv_2608_00020.complexRayleighFirstLinear_smul`,
+  `Papers.arxiv_2608_00020.numericalRange_eq_complexRayleighFirstLinear`,
+  `Papers.arxiv_2608_00020.norm_complexRayleighFirstLinear_eq`,
+  `Papers.arxiv_2608_00020.norm_complexRayleighFirstLinear_eq_inner_left`.
+* Eq. (1) (`KITTANEH.tex:105-107`):
   `Papers.arxiv_2608_00020.half_l2_opNorm_le_numericalRadius`,
   `Papers.arxiv_2608_00020.numericalRadius_le_l2_opNorm`.
-* Theorem `\label{KT}` and Equation `\label{KI}` (`KITTANEH.tex:110-115`):
+* Theorem 1.1 and Eq. (2) (`KITTANEH.tex:110-115`):
   `Papers.arxiv_2608_00020.kittaneh_complex_matrix_numericalRadius`.
 * Norm refinement chain (`KITTANEH.tex:116-120`):
   `Papers.arxiv_2608_00020.kittaneh_complex_matrix_norm_chain`.
 
 ## Formalization Notes
 
-None.
+* `KITTANEH.tex:95` adopts the first-variable-linear complex inner product on `ℂ^d`, whereas
+  Mathlib's `⟪·, ·⟫_ℂ` is conjugate-linear in the first slot and linear in the second.
+  `complexInnerFirstLinear x y := ⟪y, x⟫_ℂ` and `complexRayleighFirstLinear T h := ⟪h, T h⟫_ℂ`
+  match the paper's convention directly (and coincide with `Matrix.numericalRange`).
 -/
 
-@[expose] public section
+public section
 
 open Complex ContinuousLinearMap
 open scoped ComplexConjugate ComplexStarModule InnerProduct InnerProductSpace Matrix
@@ -74,24 +86,59 @@ section ComplexNumericalRadius
 
 variable {d : ℕ}
 
-/-- Rayleigh quotient `⟪T h, h⟫_ℂ` formed with the inner product linear in its first argument,
-matching the convention in the source paper. -/
-noncomputable def complexRayleighFirstLinear (T : Matrix (Fin d) (Fin d) ℂ)
+/-- First-variable-linear complex inner product `⟨x, y⟩_first := ⟪y, x⟫_ℂ` on `ℂ^d`, which is
+`ℂ`-linear in `x` and conjugate-linear in `y`, matching `KITTANEH.tex:95`. -/
+@[expose] noncomputable def complexInnerFirstLinear (x y : EuclideanSpace ℂ (Fin d)) : ℂ :=
+  ⟪y, x⟫_ℂ
+
+/-- Definitional unfolding of `complexInnerFirstLinear`. -/
+theorem complexInnerFirstLinear_def (x y : EuclideanSpace ℂ (Fin d)) :
+    complexInnerFirstLinear x y = ⟪y, x⟫_ℂ :=
+  rfl
+
+/-- `ℂ`-linearity of `complexInnerFirstLinear` in its first argument. -/
+theorem complexInnerFirstLinear_smul_left (c : ℂ) (x y : EuclideanSpace ℂ (Fin d)) :
+    complexInnerFirstLinear (c • x) y = c * complexInnerFirstLinear x y := by
+  simp [complexInnerFirstLinear_def, inner_smul_right]
+
+/-- Rayleigh quotient `⟨T h, h⟩` formed with the first-variable-linear inner product
+`complexInnerFirstLinear`, matching `KITTANEH.tex:95-103` (equal to `⟪h, T.toEuclideanLin h⟫_ℂ`
+in Mathlib's second-variable-linear convention). -/
+@[expose] noncomputable def complexRayleighFirstLinear (T : Matrix (Fin d) (Fin d) ℂ)
     (h : EuclideanSpace ℂ (Fin d)) : ℂ :=
-  ⟪T.toEuclideanLin h, h⟫_ℂ
+  complexInnerFirstLinear (T.toEuclideanLin h) h
 
 /-- Definitional unfolding of `complexRayleighFirstLinear`. -/
 theorem complexRayleighFirstLinear_def (T : Matrix (Fin d) (Fin d) ℂ)
     (h : EuclideanSpace ℂ (Fin d)) :
-    complexRayleighFirstLinear T h = ⟪T.toEuclideanLin h, h⟫_ℂ :=
+    complexRayleighFirstLinear T h = ⟪h, T.toEuclideanLin h⟫_ℂ :=
   rfl
 
-/-- Switching between first-argument-linear and second-argument-linear complex inner products
-conjugates the Rayleigh quotient and therefore preserves its modulus. -/
+/-- `ℂ`-linearity of `complexRayleighFirstLinear` in the matrix `T`. -/
+theorem complexRayleighFirstLinear_smul (c : ℂ) (T : Matrix (Fin d) (Fin d) ℂ)
+    (h : EuclideanSpace ℂ (Fin d)) :
+    complexRayleighFirstLinear (c • T) h = c * complexRayleighFirstLinear T h := by
+  simp [complexRayleighFirstLinear_def, map_smul, inner_smul_right]
+
+/-- Exact agreement of the unit-sphere image of `complexRayleighFirstLinear` with
+`Matrix.numericalRange`. -/
+theorem numericalRange_eq_complexRayleighFirstLinear (T : Matrix (Fin d) (Fin d) ℂ) :
+    T.numericalRange =
+      {z | ∃ h : EuclideanSpace ℂ (Fin d), ‖h‖ = 1 ∧ complexRayleighFirstLinear T h = z} := by
+  simp only [Matrix.numericalRange_def, complexRayleighFirstLinear_def]
+
+/-- Modulus agreement between `complexRayleighFirstLinear T h` and `⟪h, T.toEuclideanLin h⟫_ℂ`. -/
 theorem norm_complexRayleighFirstLinear_eq (T : Matrix (Fin d) (Fin d) ℂ)
     (h : EuclideanSpace ℂ (Fin d)) :
-    ‖complexRayleighFirstLinear T h‖ = ‖⟪h, T.toEuclideanLin h⟫_ℂ‖ := by
-  rw [complexRayleighFirstLinear_def, ← inner_conj_symm h (T.toEuclideanLin h), Complex.norm_conj]
+    ‖complexRayleighFirstLinear T h‖ = ‖⟪h, T.toEuclideanLin h⟫_ℂ‖ :=
+  rfl
+
+/-- Switching to Mathlib's first-slot-conjugate-linear inner product `⟪T h, h⟫_ℂ` conjugates the
+Rayleigh quotient and therefore preserves its modulus. -/
+theorem norm_complexRayleighFirstLinear_eq_inner_left (T : Matrix (Fin d) (Fin d) ℂ)
+    (h : EuclideanSpace ℂ (Fin d)) :
+    ‖complexRayleighFirstLinear T h‖ = ‖⟪T.toEuclideanLin h, h⟫_ℂ‖ := by
+  rw [complexRayleighFirstLinear_def, ← inner_conj_symm (T.toEuclideanLin h) h, Complex.norm_conj]
 
 /-- Halmos's lower bound on the complex matrix numerical radius: `‖T‖ / 2 ≤ w_ℂ(T)`. -/
 theorem half_l2_opNorm_le_numericalRadius (T : Matrix (Fin d) (Fin d) ℂ) :

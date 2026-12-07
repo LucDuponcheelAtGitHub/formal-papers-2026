@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasine Babu, Pratik Ghosal, Cipriyano
-   Simoes, "Eternal Vertex Cover Problem on Halin Graphs", arXiv:2607.23155v1,
-   https://arxiv.org/abs/2607.23155v1. Original paper copyright (c) 2026 the author(s), licensed
+   Simoes, "Eternal Vertex Cover Problem on Halin Graphs", arXiv:2607.23155,
+   https://arxiv.org/abs/2607.23155. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the repaired Algorithm 2 together with the structural and reconfiguration
 lemmas of Section 5 and the Appendix of Babu, Ghosal, and Simoes,
-*Eternal Vertex Cover Problem on Halin Graphs* (`arXiv:2607.23155v1`):
+*Eternal Vertex Cover Problem on Halin Graphs* (`arXiv:2607.23155`):
 
 * **Repaired Algorithm 2** (`algo:main`, `main.tex:875-894`): `algo2F`, `algo2P1`, `algo2Q1`,
   `algo2C1`, `algo2P2`, `algo2Q2`, `algo2C2`, `algo2Class` (repaired to include `r` in `F`

@@ -1,5 +1,7 @@
 # A Wild Steiner-Lehmus Chase (`arXiv:2601.15591v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms of Eric L. Grinberg and Mehmet Z. Orhon, *A Wild Steiner-Lehmus Chase: Being A Side-By-Side Proof of the Steiner-Lehmus Equal Bisectors Theorem* (`arXiv:2601.15591v1`, *Mathematical Gazette*, published online 20 January 2026).
 
 ## Formalization Notes

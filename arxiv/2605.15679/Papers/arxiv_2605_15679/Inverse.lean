@@ -54,7 +54,7 @@ dynamically equivalent to a completely separated canonical system `q̈_i + f_i'(
 ## Source correspondence
 
 * Section 5 (`sec:inv`), Equations `eq:Lagasym`, `eq:condE`, `eq:aaa`, `eq:potentialU`, and
-  Propositions 7--8.
+  Propositions 5.1--5.2.
 
 ## Formalization Notes
 

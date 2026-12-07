@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Geometry.Euclidean.Volume.Measure
-public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Paper-Wrapping Setup, Definitions, and Diameter Bounds
@@ -13,21 +13,26 @@ Core definitions and foundational properties for the three-dimensional solid-wra
    compact connected solids $B \subset \mathbb{R}^3$ (`Papers.arxiv_2604_02925.IsSolid`).
 2. Topological $1$-Lipschitz wrapping (`Papers.arxiv_2604_02925.WrapsWith`,
    `Papers.arxiv_2604_02925.Wraps`), glued-boundary closed-surface conditions
-   (`Papers.arxiv_2604_02925.IsPointwiseBoundaryGlued`, `Papers.arxiv_2604_02925.IsBoundaryGlued`),
+   (`Papers.arxiv_2604_02925.IsPointwiseBoundaryGlued`, `Papers.arxiv_2604_02925.IsBoundaryGlued`,
+   `Papers.arxiv_2604_02925.BoundaryGluedWrapsWith`, `Papers.arxiv_2604_02925.BoundaryGluedWraps`),
    neat wraps (`Papers.arxiv_2604_02925.IsNeatWrap`), and $k$-layered wraps
    (`Papers.arxiv_2604_02925.IsLayeredWrap`).
 3. Monotonicity, Euclidean isometry invariance, equivalence between unbounded and finite-interval
    escape paths, the diameter enclosure bound
    `Papers.arxiv_2604_02925.WrapsWith.subset_closedBall_diam`, and well-definedness of
-   `Papers.arxiv_2604_02925.maxWrappableVolume`.
+   `Papers.arxiv_2604_02925.maxWrappableVolume` and
+   `Papers.arxiv_2604_02925.maxBoundaryGluedWrappableVolume`.
 
 ## Main declarations
 
 - `Papers.arxiv_2604_02925.IsSheet`, `Papers.arxiv_2604_02925.IsSolid`,
   `Papers.arxiv_2604_02925.WrapsWith`, `Papers.arxiv_2604_02925.Wraps`,
   `Papers.arxiv_2604_02925.IsPointwiseBoundaryGlued`, `Papers.arxiv_2604_02925.IsBoundaryGlued`,
+  `Papers.arxiv_2604_02925.BoundaryGluedWrapsWith`, `Papers.arxiv_2604_02925.BoundaryGluedWraps`,
   `Papers.arxiv_2604_02925.IsNeatWrap`, `Papers.arxiv_2604_02925.IsLayeredWrap`.
-- `Papers.arxiv_2604_02925.maxWrappableVolume`, `Papers.arxiv_2604_02925.maxWrappableConvexVolume`.
+- `Papers.arxiv_2604_02925.maxWrappableVolume`, `Papers.arxiv_2604_02925.maxWrappableConvexVolume`,
+  `Papers.arxiv_2604_02925.maxBoundaryGluedWrappableVolume`,
+  `Papers.arxiv_2604_02925.maxBoundaryGluedWrappableConvexVolume`.
 - `Papers.arxiv_2604_02925.isSheet_closedBall`,
   `Papers.arxiv_2604_02925.IsSheet.of_convex_isCompact`,
   `Papers.arxiv_2604_02925.isSolid_closedBall`,
@@ -35,6 +40,7 @@ Core definitions and foundational properties for the three-dimensional solid-wra
 - `Papers.arxiv_2604_02925.wrapsWith_iff_bounded_paths`,
   `Papers.arxiv_2604_02925.WrapsWith.subset_closedBall_diam`,
   `Papers.arxiv_2604_02925.Wraps.bddAbove_volume`,
+  `Papers.arxiv_2604_02925.BoundaryGluedWraps.bddAbove_volume`,
   `Papers.arxiv_2604_02925.isLayeredWrap_one_iff`.
 
 ## Source correspondence
@@ -45,7 +51,7 @@ Core definitions and foundational properties for the three-dimensional solid-wra
   - Section 5, item 2 (`lines 124–128`): $k$-layered wrapping.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal
@@ -66,7 +72,7 @@ structure IsSheet (D : Set (EuclideanSpace ℝ (Fin 2))) : Prop where
   interior_isConnected : IsConnected (interior D)
 
 /-- Membership/field characterization of `Papers.arxiv_2604_02925.IsSheet`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSheet_iff (D : Set (EuclideanSpace ℝ (Fin 2))) :
     IsSheet D ↔ IsCompact D ∧ closure (interior D) = D ∧ IsConnected (interior D) :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, h3⟩⟩
@@ -132,6 +138,68 @@ theorem not_isSheet_singleton (c : EuclideanSpace ℝ (Fin 2)) : ¬ IsSheet ({c}
   have h1 : volume ({c} : Set (EuclideanSpace ℝ (Fin 2))) = 0 := measure_singleton c
   exact absurd hD.volume_pos (by simp [h1])
 
+/-- Every valid planar sheet has at least two distinct boundary points. -/
+theorem IsSheet.frontier_nontrivial {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    ∃ a ∈ frontier D, ∃ b ∈ frontier D, a ≠ b := by
+  obtain ⟨c, hc⟩ := hD.interior_nonempty
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (isOpen_interior.mem_nhds hc)
+  obtain ⟨M, hM⟩ := hD.isBounded.subset_closedBall 0
+  let e₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+  have he₀_norm : ‖e₀‖ = 1 := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+    simp [e₀]
+  have ray_exit : ∀ v : EuclideanSpace ℝ (Fin 2), ‖v‖ = 1 →
+      ∃ t : ℝ, 0 < t ∧ c + t • v ∈ frontier D := by
+    intro v hv
+    let S : Set ℝ := {t : ℝ | 0 ≤ t ∧ c + t • v ∈ D}
+    have h0S : (0 : ℝ) ∈ S := ⟨le_rfl, by simpa using interior_subset hc⟩
+    have hεS : ε / 2 ∈ S := by
+      refine ⟨by positivity, interior_subset (hball ?_)⟩
+      rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul,
+        Real.norm_of_nonneg (by positivity), hv, mul_one]
+      linarith
+    have hbdd : BddAbove S := by
+      refine ⟨M + ‖c‖, ?_⟩
+      rintro t ⟨ht0, htD⟩
+      have h1 : ‖c + t • v‖ ≤ M := by
+        simpa [dist_zero_right] using mem_closedBall.mp (hM htD)
+      have h2 : t ≤ ‖c + t • v‖ + ‖c‖ := by
+        have ht_eq : t = ‖t • v‖ := by
+          rw [norm_smul, Real.norm_of_nonneg ht0, hv, mul_one]
+        calc
+          t = ‖(c + t • v) - c‖ := by rw [add_sub_cancel_left, ← ht_eq]
+          _ ≤ ‖c + t • v‖ + ‖c‖ := norm_sub_le _ _
+      linarith
+    have hS_closed : IsClosed S :=
+      isClosed_Ici.inter
+        (hD.isClosed.preimage (continuous_const.add (continuous_id.smul continuous_const)))
+    let t := sSup S
+    have htS : t ∈ S := hS_closed.csSup_mem ⟨0, h0S⟩ hbdd
+    have ht_pos : 0 < t := lt_of_lt_of_le (by positivity) (le_csSup hbdd hεS)
+    have hnot_int : c + t • v ∉ interior D := by
+      intro hmem
+      obtain ⟨δ, hδ, hδball⟩ := Metric.mem_nhds_iff.mp (isOpen_interior.mem_nhds hmem)
+      have hmemS : t + δ / 2 ∈ S := by
+        refine ⟨by linarith, interior_subset (hδball ?_)⟩
+        have hdiff : c + (t + δ / 2) • v - (c + t • v) = (δ / 2) • v := by
+          rw [add_smul]; abel
+        rw [mem_ball, dist_eq_norm, hdiff, norm_smul, Real.norm_of_nonneg (by positivity), hv,
+          mul_one]
+        linarith
+      linarith [le_csSup hbdd hmemS]
+    exact ⟨t, ht_pos, subset_closure htS.2, hnot_int⟩
+  obtain ⟨t₁, ht₁, ha⟩ := ray_exit e₀ he₀_norm
+  obtain ⟨t₂, ht₂, hb⟩ := ray_exit (-e₀) (by simpa using he₀_norm)
+  refine ⟨c + t₁ • e₀, ha, c + t₂ • (-e₀), hb, ?_⟩
+  intro heq
+  have hzero : (t₁ + t₂) • e₀ = 0 := by
+    have h1 : c + t₁ • e₀ - (c + t₂ • (-e₀)) = (t₁ + t₂) • e₀ := by
+      rw [smul_neg, add_smul]; abel
+    rw [← h1, heq, sub_self]
+  have hnorm := congrArg norm hzero
+  rw [norm_smul, he₀_norm, mul_one, norm_zero, Real.norm_of_nonneg (by linarith)] at hnorm
+  linarith
+
 /-- A compact connected solid body $B \subset \mathbb{R}^3$. -/
 structure IsSolid (B : Set (EuclideanSpace ℝ (Fin 3))) : Prop where
   /-- The solid is compact. -/
@@ -140,7 +208,7 @@ structure IsSolid (B : Set (EuclideanSpace ℝ (Fin 3))) : Prop where
   isConnected : IsConnected B
 
 /-- Membership/field characterization of `Papers.arxiv_2604_02925.IsSolid`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSolid_iff (B : Set (EuclideanSpace ℝ (Fin 3))) :
     IsSolid B ↔ IsCompact B ∧ IsConnected B :=
   ⟨fun h ↦ ⟨h.1, h.2⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
@@ -197,7 +265,7 @@ structure WrapsWith (D : Set (EuclideanSpace ℝ (Fin 2)))
     ∃ t ∈ Set.Ici (0 : ℝ), γ t ∈ f '' D
 
 /-- Field characterization of `Papers.arxiv_2604_02925.WrapsWith`. -/
-@[simp, grind =]
+@[grind =]
 theorem wrapsWith_iff (D : Set (EuclideanSpace ℝ (Fin 2)))
     (B : Set (EuclideanSpace ℝ (Fin 3)))
     (f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)) :
@@ -253,6 +321,62 @@ theorem IsPointwiseBoundaryGlued.isBoundaryGlued {D : Set (EuclideanSpace ℝ (F
   intro x hx
   exact subset_closure ⟨hx, h x hx⟩
 
+/-- Every constant map on a valid planar sheet is pointwise boundary glued. -/
+theorem isPointwiseBoundaryGlued_const {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D)
+    (y : EuclideanSpace ℝ (Fin 3)) :
+    IsPointwiseBoundaryGlued D (fun _ ↦ y) := by
+  obtain ⟨a, ha, b, hb, hab⟩ := hD.frontier_nontrivial
+  intro x _
+  by_cases hxa : x = a
+  · exact ⟨b, hb, by rw [hxa]; exact hab.symm, rfl⟩
+  · exact ⟨a, ha, Ne.symm hxa, rfl⟩
+
+/-- Karasev's boundary-glued wrapping relation (`wrapping.tex`, Section 1, lines 46–49):
+$f$ realizes a $1$-Lipschitz path-crossing wrap of $B$ by $D$ and glues $\partial D$ to itself in
+the image (`IsBoundaryGlued`). -/
+structure BoundaryGluedWrapsWith (D : Set (EuclideanSpace ℝ (Fin 2)))
+    (B : Set (EuclideanSpace ℝ (Fin 3)))
+    (f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)) : Prop where
+  /-- $f$ realizes a $1$-Lipschitz path-crossing wrap of $B$ by $D$. -/
+  wrapsWith : WrapsWith D B f
+  /-- $\partial D$ is glued to itself in the image. -/
+  boundaryGlued : IsBoundaryGlued D f
+
+/-- Field characterization of `Papers.arxiv_2604_02925.BoundaryGluedWrapsWith`. -/
+@[grind =]
+theorem boundaryGluedWrapsWith_iff (D : Set (EuclideanSpace ℝ (Fin 2)))
+    (B : Set (EuclideanSpace ℝ (Fin 3)))
+    (f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)) :
+    BoundaryGluedWrapsWith D B f ↔ WrapsWith D B f ∧ IsBoundaryGlued D f :=
+  ⟨fun h ↦ ⟨h.1, h.2⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
+
+/-- Construct `BoundaryGluedWrapsWith` from `WrapsWith` and `IsPointwiseBoundaryGlued`. -/
+theorem BoundaryGluedWrapsWith.of_pointwise {D : Set (EuclideanSpace ℝ (Fin 2))}
+    {B : Set (EuclideanSpace ℝ (Fin 3))}
+    {f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)}
+    (hw : WrapsWith D B f) (hg : IsPointwiseBoundaryGlued D f) :
+    BoundaryGluedWrapsWith D B f :=
+  ⟨hw, hg.isBoundaryGlued⟩
+
+/-- A sheet $D \subset \mathbb{R}^2$ boundary-glued wraps a solid $B \subset \mathbb{R}^3$ if
+there exists a $1$-Lipschitz boundary-glued map $f$ realizing `BoundaryGluedWrapsWith D B f`. -/
+def BoundaryGluedWraps (D : Set (EuclideanSpace ℝ (Fin 2)))
+    (B : Set (EuclideanSpace ℝ (Fin 3))) : Prop :=
+  ∃ f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3), BoundaryGluedWrapsWith D B f
+
+/-- Definitional unfolding of `Papers.arxiv_2604_02925.BoundaryGluedWraps`. -/
+theorem boundaryGluedWraps_def (D : Set (EuclideanSpace ℝ (Fin 2)))
+    (B : Set (EuclideanSpace ℝ (Fin 3))) :
+    BoundaryGluedWraps D B ↔
+      ∃ f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3), BoundaryGluedWrapsWith D B f :=
+  Iff.rfl
+
+/-- Every boundary-glued wrap is in particular a path-crossing wrap (`Wraps`). -/
+theorem BoundaryGluedWraps.wraps {D : Set (EuclideanSpace ℝ (Fin 2))}
+    {B : Set (EuclideanSpace ℝ (Fin 3))} (h : BoundaryGluedWraps D B) : Wraps D B :=
+  let ⟨f, hf⟩ := h
+  ⟨f, hf.wrapsWith⟩
+
 /-- A wrap $f$ of $B$ by $D$ is *neat* if every point of $\partial B$ contacts a unique point of
 $D$ and the $2$-dimensional surface area of $\partial B$ equals the planar area of $D$. -/
 structure IsNeatWrap (D : Set (EuclideanSpace ℝ (Fin 2)))
@@ -266,7 +390,7 @@ structure IsNeatWrap (D : Set (EuclideanSpace ℝ (Fin 2)))
   areaEq : μHE[2] (frontier B) = volume D
 
 /-- Field characterization of `Papers.arxiv_2604_02925.IsNeatWrap`. -/
-@[simp, grind =]
+@[grind =]
 theorem isNeatWrap_iff (D : Set (EuclideanSpace ℝ (Fin 2)))
     (B : Set (EuclideanSpace ℝ (Fin 3)))
     (f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)) :
@@ -291,7 +415,7 @@ structure IsLayeredWrap (k : ℕ) (D : Set (EuclideanSpace ℝ (Fin 2)))
       ∃ t ∈ Set.Ici (0 : ℝ), γ t ∈ f '' (layers i)
 
 /-- Field characterization of `Papers.arxiv_2604_02925.IsLayeredWrap`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLayeredWrap_iff (k : ℕ) (D : Set (EuclideanSpace ℝ (Fin 2)))
     (B : Set (EuclideanSpace ℝ (Fin 3)))
     (f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)) :
@@ -313,8 +437,8 @@ noncomputable def maxWrappableVolume (D : Set (EuclideanSpace ℝ (Fin 2))) : �
 theorem maxWrappableVolume_def (D : Set (EuclideanSpace ℝ (Fin 2))) :
     maxWrappableVolume D =
       sSup {v : ℝ | ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
-        IsSolid B ∧ Wraps D B ∧ volume.real B = v} :=
-  rfl
+        IsSolid B ∧ Wraps D B ∧ volume.real B = v} := by
+  unfold maxWrappableVolume; rfl
 
 /-- The supremum of volumes of convex compact connected solids wrappable by $D$. -/
 noncomputable def maxWrappableConvexVolume (D : Set (EuclideanSpace ℝ (Fin 2))) : ℝ :=
@@ -325,8 +449,35 @@ noncomputable def maxWrappableConvexVolume (D : Set (EuclideanSpace ℝ (Fin 2))
 theorem maxWrappableConvexVolume_def (D : Set (EuclideanSpace ℝ (Fin 2))) :
     maxWrappableConvexVolume D =
       sSup {v : ℝ | ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
-        IsSolid B ∧ Convex ℝ B ∧ Wraps D B ∧ volume.real B = v} :=
-  rfl
+        IsSolid B ∧ Convex ℝ B ∧ Wraps D B ∧ volume.real B = v} := by
+  unfold maxWrappableConvexVolume; rfl
+
+/-- The supremum of volumes of compact connected solids boundary-glued wrappable by $D$. -/
+noncomputable def maxBoundaryGluedWrappableVolume
+    (D : Set (EuclideanSpace ℝ (Fin 2))) : ℝ :=
+  sSup {v : ℝ | ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+    IsSolid B ∧ BoundaryGluedWraps D B ∧ volume.real B = v}
+
+/-- Definitional unfolding of `Papers.arxiv_2604_02925.maxBoundaryGluedWrappableVolume`. -/
+theorem maxBoundaryGluedWrappableVolume_def (D : Set (EuclideanSpace ℝ (Fin 2))) :
+    maxBoundaryGluedWrappableVolume D =
+      sSup {v : ℝ | ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+        IsSolid B ∧ BoundaryGluedWraps D B ∧ volume.real B = v} := by
+  unfold maxBoundaryGluedWrappableVolume; rfl
+
+/-- The supremum of volumes of convex compact connected solids boundary-glued wrappable by $D$. -/
+noncomputable def maxBoundaryGluedWrappableConvexVolume
+    (D : Set (EuclideanSpace ℝ (Fin 2))) : ℝ :=
+  sSup {v : ℝ | ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+    IsSolid B ∧ Convex ℝ B ∧ BoundaryGluedWraps D B ∧ volume.real B = v}
+
+/-- Definitional unfolding of
+`Papers.arxiv_2604_02925.maxBoundaryGluedWrappableConvexVolume`. -/
+theorem maxBoundaryGluedWrappableConvexVolume_def (D : Set (EuclideanSpace ℝ (Fin 2))) :
+    maxBoundaryGluedWrappableConvexVolume D =
+      sSup {v : ℝ | ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+        IsSolid B ∧ Convex ℝ B ∧ BoundaryGluedWraps D B ∧ volume.real B = v} := by
+  unfold maxBoundaryGluedWrappableConvexVolume; rfl
 
 /-! ### 3. Structural Lemmas, Path Equivalence, and Diameter Enclosure -/
 
@@ -653,6 +804,144 @@ theorem maxWrappableConvexVolume_le_maxWrappableVolume {D : Set (EuclideanSpace 
       Wraps.singleton_zero hD, by simp [Measure.real_def]⟩
   · rintro v ⟨B, hB, _, hw, rfl⟩
     exact le_csSup (Wraps.bddAbove_volume hD) ⟨B, hB, hw, rfl⟩
+
+/-- Ambient Euclidean isometries preserve `IsBoundaryGlued`. -/
+theorem IsBoundaryGlued.isometry_comp {D₁ D₂ : Set (EuclideanSpace ℝ (Fin 2))}
+    {f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)}
+    (e2 : EuclideanSpace ℝ (Fin 2) ≃ᵢ EuclideanSpace ℝ (Fin 2))
+    (e3 : EuclideanSpace ℝ (Fin 3) ≃ᵢ EuclideanSpace ℝ (Fin 3))
+    (hD : e2 '' D₁ = D₂) (hg : IsBoundaryGlued D₂ f) :
+    IsBoundaryGlued D₁ (e3.symm ∘ f ∘ e2) := by
+  intro x hx
+  have hfront : e2.toHomeomorph '' frontier D₁ = frontier D₂ := by
+    rw [← hD]
+    exact e2.toHomeomorph.image_frontier D₁
+  have hx2 : e2 x ∈ frontier D₂ := by
+    rw [← hfront]
+    exact mem_image_of_mem _ hx
+  have hx_cl := hg hx2
+  let S₁ : Set (EuclideanSpace ℝ (Fin 2)) :=
+    {u ∈ frontier D₁ | ∃ v ∈ frontier D₁, v ≠ u ∧ (e3.symm ∘ f ∘ e2) v = (e3.symm ∘ f ∘ e2) u}
+  let S₂ : Set (EuclideanSpace ℝ (Fin 2)) :=
+    {u ∈ frontier D₂ | ∃ v ∈ frontier D₂, v ≠ u ∧ f v = f u}
+  have himg_S : e2.toHomeomorph '' S₁ = S₂ := by
+    ext z
+    constructor
+    · rintro ⟨u, ⟨hu, v, hv, hvu, huv_eq⟩, rfl⟩
+      refine ⟨hfront ▸ mem_image_of_mem _ hu, e2 v, hfront ▸ mem_image_of_mem _ hv,
+        fun h ↦ hvu (e2.injective h), ?_⟩
+      exact e3.symm.injective (by simpa [Function.comp_apply] using huv_eq)
+    · rintro ⟨hz, w, hw, hwz, hw_eq⟩
+      have hz' : e2.symm z ∈ frontier D₁ := by
+        rw [← hfront] at hz
+        obtain ⟨u, hu, rfl⟩ := hz
+        simpa using hu
+      have hw' : e2.symm w ∈ frontier D₁ := by
+        rw [← hfront] at hw
+        obtain ⟨v, hv, rfl⟩ := hw
+        simpa using hv
+      refine ⟨e2.symm z, ⟨hz', e2.symm w, hw', fun h ↦ hwz (e2.symm.injective h), ?_⟩,
+        by simp⟩
+      simp [Function.comp_apply, hw_eq]
+  have hcl : e2.toHomeomorph '' closure S₁ = closure S₂ := by
+    rw [← himg_S]
+    exact e2.toHomeomorph.image_closure S₁
+  have hx_hcl : e2.toHomeomorph x ∈ closure S₂ := hx_cl
+  rw [← hcl] at hx_hcl
+  obtain ⟨u, hu, hu_eq⟩ := hx_hcl
+  have hux : u = x := e2.toHomeomorph.injective hu_eq
+  rwa [← hux]
+
+/-- If $f$ boundary-glued wraps a compact solid $B$ and $B' \subseteq B$ is closed, then $f$ also
+boundary-glued wraps $B'$. -/
+theorem BoundaryGluedWrapsWith.of_subset_closed {D : Set (EuclideanSpace ℝ (Fin 2))}
+    {B B' : Set (EuclideanSpace ℝ (Fin 3))}
+    {f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)}
+    (hB : IsCompact B) (hB' : IsClosed B') (hsub : B' ⊆ B)
+    (hw : BoundaryGluedWrapsWith D B f) :
+    BoundaryGluedWrapsWith D B' f where
+  wrapsWith := hw.wrapsWith.of_subset_closed hB hB' hsub
+  boundaryGlued := hw.boundaryGlued
+
+/-- Composing a boundary-glued wrap with ambient Euclidean isometries on $\mathbb{R}^2$ and
+$\mathbb{R}^3$ yields a boundary-glued wrap of the transformed solid by the preimage sheet. -/
+theorem BoundaryGluedWrapsWith.isometry_comp {D₁ D₂ : Set (EuclideanSpace ℝ (Fin 2))}
+    {B₁ B₂ : Set (EuclideanSpace ℝ (Fin 3))}
+    {f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)}
+    (e2 : EuclideanSpace ℝ (Fin 2) ≃ᵢ EuclideanSpace ℝ (Fin 2))
+    (e3 : EuclideanSpace ℝ (Fin 3) ≃ᵢ EuclideanSpace ℝ (Fin 3))
+    (hD : e2 '' D₁ = D₂) (hB : e3 '' B₁ = B₂) (hw : BoundaryGluedWrapsWith D₂ B₂ f) :
+    BoundaryGluedWrapsWith D₁ B₁ (e3.symm ∘ f ∘ e2) where
+  wrapsWith := hw.wrapsWith.isometry_comp e2 e3 hD hB
+  boundaryGlued := hw.boundaryGlued.isometry_comp e2 e3 hD
+
+/-- Any solid boundary-glued wrappable by a sheet $D$ has volume bounded by the closed ball of
+radius $\mathrm{diam}(D)$. -/
+theorem BoundaryGluedWraps.volume_real_le_of_isSheet {D : Set (EuclideanSpace ℝ (Fin 2))}
+    {B : Set (EuclideanSpace ℝ (Fin 3))}
+    (hD : IsSheet D) (hB : IsSolid B) (hw : BoundaryGluedWraps D B) :
+    volume.real B ≤ (4 * Real.pi / 3) * (Metric.diam D) ^ 3 :=
+  hw.wraps.volume_real_le_of_isSheet hD hB
+
+/-- Every sheet $D$ boundary-glued wraps the origin singleton `{0}`, witnessing nonemptiness of the
+boundary-glued wrappable volume set. -/
+theorem BoundaryGluedWraps.singleton_zero {D : Set (EuclideanSpace ℝ (Fin 2))}
+    (hD : IsSheet D) : BoundaryGluedWraps D ({0} : Set (EuclideanSpace ℝ (Fin 3))) := by
+  refine ⟨fun _ ↦ 0, ?_, (isPointwiseBoundaryGlued_const hD 0).isBoundaryGlued⟩
+  refine ⟨LipschitzWith.const' 0 |>.lipschitzOnWith, fun x hx γ _ h0 _ ↦ ?_⟩
+  have hx0 : x = 0 := by
+    have : x ∈ closure ({0} : Set (EuclideanSpace ℝ (Fin 3))) := frontier_subset_closure hx
+    simpa [isClosed_singleton.closure_eq] using this
+  obtain ⟨d₀, hd₀⟩ := hD.nonempty
+  exact ⟨0, le_rfl, d₀, hd₀, by simp [h0, hx0]⟩
+
+/-- The set of volumes of compact connected solids boundary-glued wrappable by a sheet $D$ is
+bounded above. -/
+theorem BoundaryGluedWraps.bddAbove_volume {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    BddAbove {v : ℝ | ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+      IsSolid B ∧ BoundaryGluedWraps D B ∧ volume.real B = v} :=
+  ⟨(4 * Real.pi / 3) * (Metric.diam D) ^ 3, by
+    rintro v ⟨B, hB, hw, rfl⟩
+    exact hw.volume_real_le_of_isSheet hD hB⟩
+
+/-- The set of volumes of compact connected solids boundary-glued wrappable by a sheet $D$ is
+nonempty. -/
+theorem BoundaryGluedWraps.nonempty_volumeSet
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    {v : ℝ | ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+      IsSolid B ∧ BoundaryGluedWraps D B ∧ volume.real B = v}.Nonempty := by
+  refine ⟨0, {0}, ⟨isCompact_singleton, isConnected_singleton⟩,
+    BoundaryGluedWraps.singleton_zero hD, by simp [Measure.real_def]⟩
+
+/-- The volume of any boundary-glued wrappable solid is bounded above by
+`maxBoundaryGluedWrappableVolume D`. -/
+theorem BoundaryGluedWraps.volume_real_le_maxVolume {D : Set (EuclideanSpace ℝ (Fin 2))}
+    {B : Set (EuclideanSpace ℝ (Fin 3))}
+    (hD : IsSheet D) (hB : IsSolid B) (hw : BoundaryGluedWraps D B) :
+    volume.real B ≤ maxBoundaryGluedWrappableVolume D := by
+  rw [maxBoundaryGluedWrappableVolume_def]
+  exact le_csSup (BoundaryGluedWraps.bddAbove_volume hD) ⟨B, hB, hw, rfl⟩
+
+/-- `maxBoundaryGluedWrappableVolume D` is bounded above by `maxWrappableVolume D`. -/
+theorem maxBoundaryGluedWrappableVolume_le_maxWrappableVolume
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    maxBoundaryGluedWrappableVolume D ≤ maxWrappableVolume D := by
+  rw [maxBoundaryGluedWrappableVolume_def, maxWrappableVolume_def]
+  refine csSup_le (BoundaryGluedWraps.nonempty_volumeSet hD) ?_
+  rintro v ⟨B, hB, hw, rfl⟩
+  exact le_csSup (Wraps.bddAbove_volume hD) ⟨B, hB, hw.wraps, rfl⟩
+
+/-- `maxBoundaryGluedWrappableConvexVolume D` is bounded above by
+`maxBoundaryGluedWrappableVolume D`. -/
+theorem maxBoundaryGluedWrappableConvexVolume_le_maxBoundaryGluedWrappableVolume
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    maxBoundaryGluedWrappableConvexVolume D ≤ maxBoundaryGluedWrappableVolume D := by
+  rw [maxBoundaryGluedWrappableConvexVolume_def, maxBoundaryGluedWrappableVolume_def]
+  refine csSup_le ?_ ?_
+  · refine ⟨0, {0}, ⟨isCompact_singleton, isConnected_singleton⟩, convex_singleton 0,
+      BoundaryGluedWraps.singleton_zero hD, by simp [Measure.real_def]⟩
+  · rintro v ⟨B, hB, _, hw, rfl⟩
+    exact le_csSup (BoundaryGluedWraps.bddAbove_volume hD) ⟨B, hB, hw, rfl⟩
 
 /-! ### 4. Basic Properties of $k$-Layered Wraps -/
 

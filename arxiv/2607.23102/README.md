@@ -1,5 +1,7 @@
 # Local Derivations on a Block-type Lie Algebra
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shiyu Wu and Hengyun Yang, *Local Derivations on a Block-type Lie Algebra* (`arXiv:2607.23102`), proving that every local Lie derivation of the Block-type Lie algebra $\mathcal{B}$ over $\mathbb{C}$ (and more generally over any field $K$ of characteristic zero) is a global Lie derivation, i.e., $\mathrm{LDer}(\mathcal{B}) = \mathrm{Der}(\mathcal{B})$.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Shiyu Wu and Hengyun Yang, *Local Derivations on a Block
 - **Title**: Local Derivations on a Block-type Lie Algebra
 - **Author(s)**: Shiyu Wu, Hengyun Yang
 - **Copyright**: Copyright © 2026 Shiyu Wu and Hengyun Yang (retained by the authors under the CC BY 4.0 license)
-- **Source**: [https://arxiv.org/abs/2607.23102](https://arxiv.org/abs/2607.23102) (`arXiv:2607.23102`, dated 2026-07-25, aslocal_derivations_on_a_Block-type_Lie_algebra.tex`)
+- **Source**: [https://arxiv.org/abs/2607.23102](https://arxiv.org/abs/2607.23102) (`arXiv:2607.23102v1`, dated 2026-07-25, aslocal_derivations_on_a_Block-type_Lie_algebra.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source preprint is provided without warranties of any kind under Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (including all `.lean` modules under `Papers/arxiv_2607_23102/`, `Papers/arxiv_2607_23102.lean`, and `README.md`) is an AI-generated adaptation translating the mathematical definitions, lemmas, and proofs of the source preprint into Lean 4, generalizing the main algebraic results from $\mathbb{C}$ to arbitrary fields of characteristic zero alongside explicit complex specializations, and supplying a self-contained proof of the cited derivation classification $\mathrm{Der}(\mathcal{B}) = \mathrm{ad}(\mathcal{B}) \oplus K D_0$. No endorsement by or affiliation with the original authors or copyright holders is implied.

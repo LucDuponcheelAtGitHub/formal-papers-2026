@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sacchit Kale, Piyushi Manupriya, Pierre
    Marion, Francis Bach, Anant Raj, "Exponential Convergence of (Stochastic) Gradient Descent
-   for Separable Logistic Regression", arXiv:2602.18946 (v1), https://arxiv.org/abs/2602.18946v1.
+   for Separable Logistic Regression", arXiv:2602.18946 (v2), https://arxiv.org/abs/2602.18946v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Analysis.SpecialFunctions.Sigmoid
 # Logistic Loss Preliminaries, Separability, Smoothness, and Hessian Bounds
 
 Foundational definitions and analytic estimates from Section 3.1
-of `arXiv:2602.18946v1`, establishing the empirical logistic loss, linear separability with
+of `arXiv:2602.18946v2`, establishing the empirical logistic loss, linear separability with
 margin `γ`, convexity, self-bounded gradients, comparator bounds, Hessian Frobenius and
 eigenvalue bounds, `(1/4)`-smoothness of `\mathcal{L}`, and `1`-smoothness of `\ln \mathcal{L}`.
 
@@ -64,7 +64,7 @@ eigenvalue bounds, `(1/4)`-smoothness of `\mathcal{L}`, and `1`-smoothness of `\
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2602.18946v1`):
+From `main.tex` (`arXiv:2602.18946v2`):
 * Eq. (1) (`main.tex:293-296`): `sampleLoss`, `logisticLoss`.
 * Assumption 3.1 (`main.tex:302-310`): `IsLinearlySeparableWith`, `IsSeparableMargin`.
 * Eq. (2) (`main.tex:313-317`): `frobeniusNorm_lossHessian_le`, `eigenvalues_lossHessian_le`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eunbin Cho, Junki Cho, Hakjin Lee, Jaehoon
    Sim, Junghoon Seo, "Scalable No-Stockout Charging Scheduling for Battery Swapping Under
-   Time-of-Use Prices", arXiv:2607.23922 (v1), https://arxiv.org/abs/2607.23922. Original paper
+   Time-of-Use Prices", arXiv:2607.23922 (v2), https://arxiv.org/abs/2607.23922. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the derivation and equivalence theorem (`Proposition 1`) between the full
 five-family mixed-integer linear program (Model F) and the reduced formulation (Model R) in
-Cho, Cho, Lee, Sim, and Seo (`arXiv:2607.23922v1`, Section 4.3), together with the rolling-horizon
+Cho, Cho, Lee, Sim, and Seo (`arXiv:2607.23922v2`, Section 4.3), together with the rolling-horizon
 source-job augmentation invariance (`Section 5.5`).
 
 ## Main declarations
@@ -690,7 +690,7 @@ theorem feasibleF_to_feasibleR (inst : StationInstance B C K Pool Class)
     · rw [h1]; exact ⟨zero_le_one, le_rfl⟩
 
 /-- `Proposition 1` (feasible projection onto `(y, sigma)`): Models F and R admit the exact same
-feasible `(y, sigma)` pairs (`arXiv:2607.23922v1`, `prop:equivalence`). -/
+feasible `(y, sigma)` pairs (`arXiv:2607.23922v2`, `prop:equivalence`). -/
 theorem same_feasible_projection (inst : StationInstance B C K Pool Class)
     (y : K → B → ℕ) (sigma : K → B → C → ℕ → ℕ) :
     (∃ A W x, inst.IsFeasibleF y A W sigma x) ↔ (∃ A, inst.IsFeasibleR y A sigma) := by

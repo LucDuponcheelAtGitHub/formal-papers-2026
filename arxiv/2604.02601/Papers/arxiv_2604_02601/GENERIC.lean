@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Sur Richard Park, Auroni Huque Hashim,
    Siu Wun Cheung, Youngsoo Choi, Yeonjong Shin, "WGFINNs: Weak formulation-based GENERIC
-   formalism informed neural networks", arXiv:2604.02601 (v1), https://arxiv.org/abs/2604.02601.
+   formalism informed neural networks", arXiv:2604.02601 (v2), https://arxiv.org/abs/2604.02601.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.FinCases
 Formalizes the GENERIC framework, Euclidean coordinate gradients, Fréchet chain-rule proofs of the
 first and second laws of thermodynamics, affine calibration invariance, Theorem 2.2
 (`Setup.tex:394-397`), the GFINNs architecture, and concrete 3D intended-domain non-vacuity
-witnesses from Section 2.3 and Appendix B.1 of arXiv:2604.02601v1 under standard Lean axioms.
+witnesses from Section 2.3 and Appendix B.1 of arXiv:2604.02601v2 under standard Lean axioms.
 
 ## Main declarations
 

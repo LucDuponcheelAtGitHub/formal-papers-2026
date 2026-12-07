@@ -11,7 +11,6 @@ module
 -/
 
 public import PaperLib.Analysis.SpecialFunctions.Hypergeometric.BinomialQuadrature
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2607_02534.SimilarityReductions
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -23,6 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Order.Filter.AtTopBot.Field
 import Mathlib.Order.Filter.AtTopBot.Group
@@ -82,7 +82,7 @@ Radhika (`arXiv:2607.02534`, `main.tex:1823-2055`):
   the governing PDEs iff `γ ε = 0`, matching `γ_p ε = 2 K₀ (ν + 1) λ / (2p + 1) → 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,7 +96,7 @@ section PowerTwQuadrature
 
 /-- Characteristic parameter `λ = (2 * p + 1) * γ * ε / (2 * K₀ * (ν + 1))` for power-law
 travelling-wave solutions. -/
-def powerTwLambda (K₀ ν γ p ε : ℝ) : ℝ :=
+@[expose] def powerTwLambda (K₀ ν γ p ε : ℝ) : ℝ :=
   (2 * p + 1) * γ * ε / (2 * K₀ * (ν + 1))
 
 @[simp] theorem powerTwLambda_apply (K₀ ν γ p ε : ℝ) :

@@ -79,13 +79,13 @@ and optimal-strategy predicates in `Papers.arxiv_2608_29390.Defs`.
 
 ## Source correspondence
 
-Formalizes Section 4 (`\label{sec: Example}`, lines 293–349) of `arXiv:2608.29390v1`:
+Formalizes Section 4 (lines 293–349) of `arXiv:2608.29390v1`:
 allocations $\gamma(1), \gamma(2)$ and prior parameter $x \in [0, 1]$ (line 297), signals
-$s(1)$–$s(4)$ and Table 1 (`\label{Tab:STF}`, lines 299, 310–329), conditional site reward
+$s(1)$–$s(4)$ and Table 1 (lines 299, 310–329), conditional site reward
 formulas and the non-informative $a = b = 1/2$ specialization (lines 300–308), derivatives,
 monotonicity, and zero-reward roots $x_1(j), x_2(j)$ (line 331), overlapping-interval optimal
 decisions and equal-reward root $x_*(j)$ (line 333), non-overlapping-interval optimal decisions
-(line 335), and the parameter regimes of Figures 1 and 2 (`\label{Fig:STF_case1}`, lines 337–348).
+(line 335), and the parameter regimes of Figures 1 and 2 (lines 337–348).
 
 ## Formalization Notes
 

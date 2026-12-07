@@ -71,21 +71,21 @@ $\mathcal{C}$-graphs `cGraph α`:
 - `ArXiv.tex` (`arXiv:2610.08599`):
   - Section 4, line 360: `distSignlessLapMatrix_eq_sub_signlessLapMatrix`,
     `distSignlessLapMatrix_cGraph_eq_sub_signlessLapMatrix`.
-  - `\label{thm:DQlocal}` (Section 4.1, lines 366–378): `distSignlessLocalEig`, `twinDiffVec`,
+  - Theorem 4.1 (`ArXiv.tex:366–378`): `distSignlessLocalEig`, `twinDiffVec`,
     `distSignlessLapMatrix_mulVec_twinDiffVec`, `linearIndependent_twinDiffVec`,
     `sub_one_le_finrank_eigenspace_distSignlessLocalEig`,
     `sub_one_le_count_roots_distSignlessLocalEig`, `distSignlessLocalEig_spec_and_multiplicity`.
-  - `\label{thm:DQquotient}` (Section 4.2, lines 388–400): `distSignlessQuotient`,
+  - Theorem 4.3 (`ArXiv.tex:388–400`): `distSignlessQuotient`,
     `distSignlessQuotient_apply_self`, `distSignlessQuotient_apply_of_ne`,
     `distSignlessLapMatrix_cGraph_eq_shiftedBlockEquitableMatrix`,
     `isEquitablePartition_distSignlessLapMatrix_cGraph`, `charpoly_distSignlessQuotient_dvd`,
     `splits_charpoly_distSignlessQuotient`, `roots_charpoly_distSignlessLapMatrix_cGraph`.
-  - `\label{ex:DQ}` (Section 4.2, lines 402–408): `ex_4_3_2_2_blockDegree`,
+  - Example 4.4 (`ArXiv.tex:402–408`): `ex_4_3_2_2_blockDegree`,
     `ex_4_3_2_2_blockTransmission`, `ex_4_3_2_2_distSignlessQuotient`,
     `ex_4_3_2_2_localEigMultiset`, `ex_4_3_2_2_charpoly`.
-  - `\label{thm:DQdistinctbound}` (Section 4.3, lines 413–419):
+  - Theorem 4.5 (`ArXiv.tex:413–419`):
     `card_distinctDistSignlessLapEigenvalues_le`, `ncard_spectrum_distSignlessLapMatrix_cGraph_le`.
-  - `\label{thm:DQpoly}` (Section 4.4, lines 426–435): `charpoly_distSignlessLapMatrix_cGraph`,
+  - Theorem 4.6 (`ArXiv.tex:426–435`): `charpoly_distSignlessLapMatrix_cGraph`,
     `charpoly_distSignlessLapMatrix_cGraph_eq_prod_even_odd`.
 
 ## Formalization Notes
@@ -93,7 +93,7 @@ $\mathcal{C}$-graphs `cGraph α`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08599
 
@@ -207,6 +207,7 @@ open SimpleGraph
 /-- Local twin eigenvalue of `D^Q(C(α))` at block `i : Fin m`:
 `Tr_i - 1` when `Even i.1` (odd `1`-based block, clique) and `Tr_i - 2` when `Odd i.1`
 (even `1`-based block, independent set). -/
+@[expose]
 def distSignlessLocalEig {m : ℕ} (α : Fin m → ℕ) (i : Fin m) : ℝ :=
   (blockTransmission α i : ℝ) - if Even i.1 then 1 else 2
 
@@ -225,6 +226,7 @@ theorem distSignlessLocalEig_of_odd {m : ℕ} (α : Fin m → ℕ) {i : Fin m} (
   simp [distSignlessLocalEig_def, Nat.not_even_iff_odd.mpr hi]
 
 /-- Twin difference vector `e_{⟨i, a⟩} - e_{⟨i, b⟩}` on `Σ k : Fin m, Fin (α k)`. -/
+@[expose]
 def twinDiffVec {m : ℕ} (α : Fin m → ℕ) (i : Fin m) (a b : Fin (α i)) :
     (Σ k : Fin m, Fin (α k)) → ℝ :=
   Pi.single (⟨i, a⟩ : Σ k : Fin m, Fin (α k)) (1 : ℝ) -
@@ -414,6 +416,7 @@ open SimpleGraph
 
 /-- The `m × m` distance signless Laplacian quotient matrix `Q_{D^Q}` of `cGraph α`, built via
 `Matrix.shiftedBlockEquitableQuotient`. -/
+@[expose]
 def distSignlessQuotient {m : ℕ} (α : Fin m → ℕ) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.shiftedBlockEquitableQuotient α
     (fun i ↦ (blockTransmission α i : ℝ))

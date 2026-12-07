@@ -1,5 +1,7 @@
 # Fixed-Time Convergence of Time-Varying Neurodynamic Systems for Mixed Variational Inequalities
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2605.00002v1` (*Fixed-Time Convergence of Time-Varying Neurodynamic Systems for Mixed Variational Inequalities* by Vajahat Karim Khan, Vijendra Kumar Varshney, and Md. Kalimuddin Ahmad) **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

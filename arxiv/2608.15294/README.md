@@ -1,18 +1,20 @@
-# Why Is Nicomachus' Identity Special? (`arXiv:2608.15294v1`)
+# Why Is Nicomachus' Identity Special? (`arXiv:2608.15294v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Why Is Nicomachus' Identity Special?*
 - **Author(s)**: Guglielmo Vesco
 - **Copyright**: Copyright © 2026 Guglielmo Vesco (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.15294 (`arXiv:2608.15294v1`); arXiv math.GM (2026)
+- **Source**: https://arxiv.org/abs/2608.15294 (`arXiv:2608.15294v2`); arXiv math.GM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Summary & Scope
 
-This formalization covers all definitions, constructions, identities, and proofs in Guglielmo Vesco, *"Why Is Nicomachus' Identity Special?"* (`arXiv:2608.15294v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, constructions, identities, and proofs in Guglielmo Vesco, *"Why Is Nicomachus' Identity Special?"* (`arXiv:2608.15294v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Nicomachus' Odd-Number Pattern and Triangular Numbers (Section 2)**:
    - Partition of the positive odd integers into consecutive blocks of lengths $1, 2, \dots, n$ summing to $1^3, 2^3, \dots, n^3$.

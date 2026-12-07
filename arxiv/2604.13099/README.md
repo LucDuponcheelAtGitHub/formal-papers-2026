@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2604.13099`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source `KS-F11.tex` (`arXiv:2604.13099v2`, submitted 2026-04-10, updated 2026-04-16) during formalization, together with formal Lean counterexamples and amended statements.
+The notes below record mathematical discrepancies identified in the compiled LaTeX source `KS-F11.tex` (`arXiv:2604.13099v1`, submitted 2026-04-10, updated 2026-04-16) during formalization, together with formal Lean counterexamples and amended statements.
 
 ### 1. Time-Translation Tangent of a Homoclinic Orbit Claimed in $\ker L(t)$
 
@@ -48,14 +50,14 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *Melnikov Analysis of Deterministic and Stochastic Manifold Splitting in the Kuramoto--Sivashinsky Equation*
 - **Author(s)**: Sumita Datta
 - **Copyright**: Copyright © 2026 Sumita Datta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.13099 (`arXiv:2604.13099v2`); arXiv math.DS (2026)
+- **Source**: https://arxiv.org/abs/2604.13099 (`arXiv:2604.13099v1`); arXiv math.DS (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Truthful Scope
 
-This Lean 4 formalization covers the analytical, dynamical-systems, probabilistic, and Fourier spectral Galerkin theory of Sumita Datta's paper *Melnikov Analysis of Deterministic and Stochastic Manifold Splitting in the Kuramoto--Sivashinsky Equation* (`arXiv:2604.13099v2`, compiled LaTeX source `KS-F11.tex`). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. All paper-specific definitions, lemmas, theorems, and local instances reside inside `namespace Papers.arxiv_2604_13099`.
+This Lean 4 formalization covers the analytical, dynamical-systems, probabilistic, and Fourier spectral Galerkin theory of Sumita Datta's paper *Melnikov Analysis of Deterministic and Stochastic Manifold Splitting in the Kuramoto--Sivashinsky Equation* (`arXiv:2604.13099v1`, compiled LaTeX source `KS-F11.tex`). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. All paper-specific definitions, lemmas, theorems, and local instances reside inside `namespace Papers.arxiv_2604_13099`.
 
 ### Formalized Scope
 

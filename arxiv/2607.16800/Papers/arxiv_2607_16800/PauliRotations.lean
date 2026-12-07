@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 This module formalizes single-qubit Pauli matrices, Pauli rotation gates via both closed-form
 trigonometric expansion and matrix exponentials, and parameterized forward/inverse Euler rotations
 from Section 2 of Hadjidimoulas, Patel, and Kyrillidis, *Identity-Paired Progressive Depth
-Training: When Trainability Persists Beyond Expressibility* (`arXiv:2607.16800v1`).
+Training: When Trainability Persists Beyond Expressibility* (`arXiv:2607.16800v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Training: When Trainability Persists Beyond Expressibility* (`arXiv:2607.16800v1
 
 ## Source correspondence
 
-Read against `IP-PDT_new.tex` (`arXiv:2607.16800v1`):
+Read against `IP-PDT_new.tex` (`arXiv:2607.16800v2`):
 
 * Section 2 Pauli matrices & basis (`IP-PDT_new.tex:308-322`):
   `pauliI`, `pauliX`, `pauliY`, `pauliZ`, `matrix_eq_pauli_basis`.

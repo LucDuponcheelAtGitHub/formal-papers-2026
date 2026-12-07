@@ -51,89 +51,89 @@ Linear Least-Squares Backward Error* (`arXiv:2605.09211v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.09211».backwardErrorSq`, `Papers.«arxiv-2605.09211».backwardError`,
-  `Papers.«arxiv-2605.09211».backwardErrorInftySq`,
-  `Papers.«arxiv-2605.09211».backwardErrorInfty`,
-  `Papers.«arxiv-2605.09211».SatisfiesConditionOne`,
-  `Papers.«arxiv-2605.09211».satisfiesConditionOne_of_ne_zero`,
-  `Papers.«arxiv-2605.09211».satisfiesConditionOne_of_injective`,
-  `Papers.«arxiv-2605.09211».binaryBackwardError`,
-  `Papers.«arxiv-2605.09211».backwardError_eq_binaryBackwardError`,
-  `Papers.«arxiv-2605.09211».backwardErrorInfty_eq_binaryBackwardError`,
-  `Papers.«arxiv-2605.09211».binaryBackwardError_eq_sInf_general`,
-  `Papers.«arxiv-2605.09211».binaryBackwardError_eq_sInf_proj`.
-- `Papers.«arxiv-2605.09211».binaryBackwardError_mul_right_orthonormal`,
-  `Papers.«arxiv-2605.09211».binaryBackwardError_mul_left_orthonormal`,
-  `Papers.«arxiv-2605.09211».lsBinaryBackwardError_eq_of_mul_transpose_eq`,
-  `Papers.«arxiv-2605.09211».exists_fullColumnRank_binaryBackwardError_eq`,
-  `Papers.«arxiv-2605.09211».lsBinaryBackwardError_lsConsistentR_eq_cfcSqrtInv`,
-  `Papers.«arxiv-2605.09211».lsBinaryBackwardError_lsConsistentR_single_rhs`.
-- `Papers.«arxiv-2605.09211».binaryBackwardError_sq_eq_frobenius_add_negEigSum`,
-  `Papers.«arxiv-2605.09211».isLeast_binaryBackwardError_negEigProjector`,
-  `Papers.«arxiv-2605.09211».binaryBackwardError_le_frobenius_right`,
-  `Papers.«arxiv-2605.09211».binaryBackwardError_le_sqrt_frobenius_sq_add_compl_pinv`,
-  `Papers.«arxiv-2605.09211».binaryBackwardError_le_pinv_mul`,
-  `Papers.«arxiv-2605.09211».binaryBackwardError_replicateCol_le_div`,
-  `Papers.«arxiv-2605.09211».mulVec_fromCols_fromRows_perturb_injective`,
-  `Papers.«arxiv-2605.09211».tendsto_binaryBackwardError_perturb`.
-- `Papers.«arxiv-2605.09211».karlsonWaldenVec`, `Papers.«arxiv-2605.09211».karlsonWalden`,
-  `Papers.«arxiv-2605.09211».karlsonWaldenVec_eq_cfcSqrt`,
-  `Papers.«arxiv-2605.09211».exists_unit_attaining_karlsonWaldenVec`,
-  `Papers.«arxiv-2605.09211».karlsonWalden_eq_sInf`,
-  `Papers.«arxiv-2605.09211».karlsonWalden_comm`,
-  `Papers.«arxiv-2605.09211».karlsonWalden_mul_right_orthonormal`,
-  `Papers.«arxiv-2605.09211».karlsonWalden_mul_left_orthonormal`,
-  `Papers.«arxiv-2605.09211».karlsonWalden_le_binaryBackwardError`,
-  `Papers.«arxiv-2605.09211».binaryBackwardError_le_sqrt_two_mul_karlsonWalden`,
-  `Papers.«arxiv-2605.09211».sketchedKarlsonWaldenVec`,
-  `Papers.«arxiv-2605.09211».sketchedKarlsonWaldenVec_eq_sSup`,
-  `Papers.«arxiv-2605.09211».sketchedKarlsonWaldenVec_bounds_of_embedding`.
-- `Papers.«arxiv-2605.09211».exists_simultaneous_congruence_diag_of_isUnit`,
-  `Papers.«arxiv-2605.09211».exists_indefiniteSignature_congruence_diag`,
-  `Papers.«arxiv-2605.09211».trace_transpose_mul_mul_ge_of_posSemidef`,
-  `Papers.«arxiv-2605.09211».trace_transpose_mul_mul_eq_of_eigenvectors`,
-  `Papers.«arxiv-2605.09211».exists_eigenvectors_indefinitePencil`,
-  `Papers.«arxiv-2605.09211».exists_hyperbolicCS`,
-  `Papers.«arxiv-2605.09211».hyperbolicCS_converse`,
-  `Papers.«arxiv-2605.09211».hyperbolicCS_iff`.
+- `Papers.arxiv_2605_09211.backwardErrorSq`, `Papers.arxiv_2605_09211.backwardError`,
+  `Papers.arxiv_2605_09211.backwardErrorInftySq`,
+  `Papers.arxiv_2605_09211.backwardErrorInfty`,
+  `Papers.arxiv_2605_09211.SatisfiesConditionOne`,
+  `Papers.arxiv_2605_09211.satisfiesConditionOne_of_ne_zero`,
+  `Papers.arxiv_2605_09211.satisfiesConditionOne_of_injective`,
+  `Papers.arxiv_2605_09211.binaryBackwardError`,
+  `Papers.arxiv_2605_09211.backwardError_eq_binaryBackwardError`,
+  `Papers.arxiv_2605_09211.backwardErrorInfty_eq_binaryBackwardError`,
+  `Papers.arxiv_2605_09211.binaryBackwardError_eq_sInf_general`,
+  `Papers.arxiv_2605_09211.binaryBackwardError_eq_sInf_proj`.
+- `Papers.arxiv_2605_09211.binaryBackwardError_mul_right_orthonormal`,
+  `Papers.arxiv_2605_09211.binaryBackwardError_mul_left_orthonormal`,
+  `Papers.arxiv_2605_09211.lsBinaryBackwardError_eq_of_mul_transpose_eq`,
+  `Papers.arxiv_2605_09211.exists_fullColumnRank_binaryBackwardError_eq`,
+  `Papers.arxiv_2605_09211.lsBinaryBackwardError_lsConsistentR_eq_cfcSqrtInv`,
+  `Papers.arxiv_2605_09211.lsBinaryBackwardError_lsConsistentR_single_rhs`.
+- `Papers.arxiv_2605_09211.binaryBackwardError_sq_eq_frobenius_add_negEigSum`,
+  `Papers.arxiv_2605_09211.isLeast_binaryBackwardError_negEigProjector`,
+  `Papers.arxiv_2605_09211.binaryBackwardError_le_frobenius_right`,
+  `Papers.arxiv_2605_09211.binaryBackwardError_le_sqrt_frobenius_sq_add_compl_pinv`,
+  `Papers.arxiv_2605_09211.binaryBackwardError_le_pinv_mul`,
+  `Papers.arxiv_2605_09211.binaryBackwardError_replicateCol_le_div`,
+  `Papers.arxiv_2605_09211.mulVec_fromCols_fromRows_perturb_injective`,
+  `Papers.arxiv_2605_09211.tendsto_binaryBackwardError_perturb`.
+- `Papers.arxiv_2605_09211.karlsonWaldenVec`, `Papers.arxiv_2605_09211.karlsonWalden`,
+  `Papers.arxiv_2605_09211.karlsonWaldenVec_eq_cfcSqrt`,
+  `Papers.arxiv_2605_09211.exists_unit_attaining_karlsonWaldenVec`,
+  `Papers.arxiv_2605_09211.karlsonWalden_eq_sInf`,
+  `Papers.arxiv_2605_09211.karlsonWalden_comm`,
+  `Papers.arxiv_2605_09211.karlsonWalden_mul_right_orthonormal`,
+  `Papers.arxiv_2605_09211.karlsonWalden_mul_left_orthonormal`,
+  `Papers.arxiv_2605_09211.karlsonWalden_le_binaryBackwardError`,
+  `Papers.arxiv_2605_09211.binaryBackwardError_le_sqrt_two_mul_karlsonWalden`,
+  `Papers.arxiv_2605_09211.sketchedKarlsonWaldenVec`,
+  `Papers.arxiv_2605_09211.sketchedKarlsonWaldenVec_eq_sSup`,
+  `Papers.arxiv_2605_09211.sketchedKarlsonWaldenVec_bounds_of_embedding`.
+- `Papers.arxiv_2605_09211.exists_simultaneous_congruence_diag_of_isUnit`,
+  `Papers.arxiv_2605_09211.exists_indefiniteSignature_congruence_diag`,
+  `Papers.arxiv_2605_09211.trace_transpose_mul_mul_ge_of_posSemidef`,
+  `Papers.arxiv_2605_09211.trace_transpose_mul_mul_eq_of_eigenvectors`,
+  `Papers.arxiv_2605_09211.exists_eigenvectors_indefinitePencil`,
+  `Papers.arxiv_2605_09211.exists_hyperbolicCS`,
+  `Papers.arxiv_2605_09211.hyperbolicCS_converse`,
+  `Papers.arxiv_2605_09211.hyperbolicCS_iff`.
 
 ## Source correspondence
 
 - `main.tex` (Sections 1 and 2):
-  - Eq. `\label{def:backward_error}`: `backwardErrorSq`, `backwardError`,
+  - Eq. (1) (`main.tex:138-140`): `backwardErrorSq`, `backwardError`,
     `backwardErrorInftySq`, `backwardErrorInfty`.
-  - Condition `\label{assumption:rank}`: `SatisfiesConditionOne`,
+  - Condition 1 (`main.tex:154-157`): `SatisfiesConditionOne`,
     `satisfiesConditionOne_of_ne_zero`, `satisfiesConditionOne_of_injective`.
-  - Eq. `\label{def:mu_min_proj}`: `binaryBackwardError`,
+  - Eq. (2) (`main.tex:159-161`): `binaryBackwardError`,
     `backwardError_eq_binaryBackwardError`, `backwardErrorInfty_eq_binaryBackwardError`,
     `binaryBackwardError_eq_sInf_general`, `binaryBackwardError_eq_sInf_proj`.
-  - Remark `\label{remark:mu_rotation_invariant}`: `binaryBackwardError_mul_right_orthonormal`,
+  - Remark 1 (`main.tex:164-166`): `binaryBackwardError_mul_right_orthonormal`,
     `binaryBackwardError_mul_left_orthonormal`, `exists_fullColumnRank_binaryBackwardError_eq`,
     `lsBinaryBackwardError_lsConsistentR_eq_cfcSqrtInv`,
     `lsBinaryBackwardError_lsConsistentR_single_rhs`.
-  - Eq. `\label{def:mu_binary}`: `binaryBackwardError_sq_eq_frobenius_add_negEigSum`,
+  - Eq. (4) (`main.tex:193-195`): `binaryBackwardError_sq_eq_frobenius_add_negEigSum`,
     `isLeast_binaryBackwardError_negEigProjector`.
-  - Section 2 upper bounds: `binaryBackwardError_le_frobenius_right`,
+  - Section 2 upper bounds (`main.tex:198`): `binaryBackwardError_le_frobenius_right`,
     `binaryBackwardError_le_sqrt_frobenius_sq_add_compl_pinv`, `binaryBackwardError_le_pinv_mul`,
     `binaryBackwardError_replicateCol_le_div`.
-  - Lemma `\label{lemma:continuity_argument}`: `mulVec_fromCols_fromRows_perturb_injective`,
+  - Lemma 1 (`main.tex:201-210`): `mulVec_fromCols_fromRows_perturb_injective`,
     `tendsto_binaryBackwardError_perturb`.
-  - Subsection 2.1 (`\label{def:kw_multiple_rhs}`): `karlsonWaldenVec`, `karlsonWalden`,
+  - Subsection 2.1 and Eq. (5) (`main.tex:215-235`): `karlsonWaldenVec`, `karlsonWalden`,
     `karlsonWaldenVec_eq_cfcSqrt`, `exists_unit_attaining_karlsonWaldenVec`,
     `karlsonWalden_eq_sInf`, `karlsonWalden_comm`, `karlsonWalden_mul_right_orthonormal`,
     `karlsonWalden_mul_left_orthonormal`, `karlsonWalden_le_binaryBackwardError`,
     `binaryBackwardError_le_sqrt_two_mul_karlsonWalden`.
-  - Subsubsection 2.1.1 (`\label{def:sketched_kw_estimate}`): `sketchedKarlsonWaldenVec`,
+  - Subsubsection 2.1.1 and Eq. (6) (`main.tex:237-245`): `sketchedKarlsonWaldenVec`,
     `sketchedKarlsonWaldenVec_eq_sSup`, `sketchedKarlsonWaldenVec_bounds_of_embedding`.
-  - Lemma `\label{lemma:gen_evp_basic}`: `exists_simultaneous_congruence_diag_of_isUnit`,
+  - Lemma 2 (`main.tex:265-269`): `exists_simultaneous_congruence_diag_of_isUnit`,
     `exists_indefiniteSignature_congruence_diag`.
-  - Lemma `\label{lemma:striko_trace}`: `trace_transpose_mul_mul_ge_of_posSemidef`,
+  - Lemma 3 (`main.tex:279-288`): `trace_transpose_mul_mul_ge_of_posSemidef`,
     `trace_transpose_mul_mul_eq_of_eigenvectors`, `exists_eigenvectors_indefinitePencil`.
-  - Lemma `\label{lemma:hyperbolic_CS}`: `exists_hyperbolicCS`, `hyperbolicCS_converse`,
+  - Lemma 4 (`main.tex:291-301`): `exists_hyperbolicCS`, `hyperbolicCS_converse`,
     `hyperbolicCS_iff`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped ComplexOrder InnerProductSpace Matrix Matrix.Norms.Frobenius MatrixOrder Topology
@@ -146,7 +146,7 @@ section Introduction
 
 /-- Squared Frobenius-norm linear least-squares backward error for `A * X ≈ B` at finite
 weight `θ : ℝ`. -/
-noncomputable def backwardErrorSq {m n d : Type*} [Fintype m] [Fintype n] [Fintype d]
+@[expose] noncomputable def backwardErrorSq {m n d : Type*} [Fintype m] [Fintype n] [Fintype d]
     (A : Matrix m n ℝ) (B : Matrix m d ℝ) (X : Matrix n d ℝ) (θ : ℝ) : ℝ :=
   Matrix.lsBackwardErrorSq A B X θ
 
@@ -157,7 +157,7 @@ theorem backwardErrorSq_def {m n d : Type*} [Fintype m] [Fintype n] [Fintype d]
 
 /-- Frobenius-norm linear least-squares backward error `√(backwardErrorSq A B X θ)` for
 `A * X ≈ B` at finite weight `θ : ℝ`. -/
-noncomputable def backwardError {m n d : Type*} [Fintype m] [Fintype n] [Fintype d]
+@[expose] noncomputable def backwardError {m n d : Type*} [Fintype m] [Fintype n] [Fintype d]
     (A : Matrix m n ℝ) (B : Matrix m d ℝ) (X : Matrix n d ℝ) (θ : ℝ) : ℝ :=
   Matrix.lsBackwardError A B X θ
 
@@ -168,7 +168,7 @@ theorem backwardError_def {m n d : Type*} [Fintype m] [Fintype n] [Fintype d]
 
 /-- Squared Frobenius-norm linear least-squares backward error in the infinite-weight limit
 (unperturbed right-hand side `B`). -/
-noncomputable def backwardErrorInftySq {m n d : Type*} [Fintype m] [Fintype n]
+@[expose] noncomputable def backwardErrorInftySq {m n d : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (B : Matrix m d ℝ) (X : Matrix n d ℝ) : ℝ :=
   Matrix.lsBackwardErrorInftySq A B X
 
@@ -178,7 +178,7 @@ theorem backwardErrorInftySq_def {m n d : Type*} [Fintype m] [Fintype n]
     backwardErrorInftySq A B X = Matrix.lsBackwardErrorInftySq A B X := rfl
 
 /-- Frobenius-norm linear least-squares backward error in the infinite-weight limit. -/
-noncomputable def backwardErrorInfty {m n d : Type*} [Fintype m] [Fintype n]
+@[expose] noncomputable def backwardErrorInfty {m n d : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (B : Matrix m d ℝ) (X : Matrix n d ℝ) : ℝ :=
   Matrix.lsBackwardErrorInfty A B X
 
@@ -219,7 +219,7 @@ theorem satisfiesConditionOne_of_injective {m n d : Type*} [Fintype m] [Fintype 
 
 /-- Binary backward error function
 `μ(A, R) = √(inf_Y (‖Y * Y.pinv * A‖ ^ 2 + ‖(1 - Y * Y.pinv) * R‖ ^ 2))`. -/
-noncomputable def binaryBackwardError {m n d : Type*}
+@[expose] noncomputable def binaryBackwardError {m n d : Type*}
     [Fintype m] [DecidableEq m] [Fintype n] [Fintype d]
     (A : Matrix m n ℝ) (R : Matrix m d ℝ) : ℝ :=
   Matrix.lsBinaryBackwardError A R
@@ -627,7 +627,7 @@ section KarlsonWalden
 
 /-- Single-right-hand-side Karlson–Waldén backward-error estimator
 `ν(A, r) = sup_{‖p‖₂ = 1} |p ⬝ᵥ (Aᵀ *ᵥ r)| / √(‖A *ᵥ p‖₂ ^ 2 + ‖r‖₂ ^ 2)`. -/
-noncomputable def karlsonWaldenVec {m n : Type*} [Fintype m] [Fintype n]
+@[expose] noncomputable def karlsonWaldenVec {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (r : m → ℝ) : ℝ :=
   Matrix.karlsonWaldenVec A r
 
@@ -735,7 +735,7 @@ theorem exists_unit_attaining_karlsonWaldenVec {m n : Type*} [Fintype m] [Fintyp
 /-- Multiple-right-hand-side Karlson–Waldén backward-error estimator
 `ν(A, R) = √(∑ i, karlsonWaldenVec A (R *ᵥ w_i) ^ 2)`, where `(w_i)` are the right singular
 vectors of `R`. -/
-noncomputable def karlsonWalden {m n d : Type*} [Fintype m] [Fintype n] [Fintype d]
+@[expose] noncomputable def karlsonWalden {m n d : Type*} [Fintype m] [Fintype n] [Fintype d]
     [DecidableEq d] (A : Matrix m n ℝ) (R : Matrix m d ℝ) : ℝ :=
   Matrix.karlsonWalden A R
 
@@ -793,7 +793,7 @@ theorem binaryBackwardError_le_sqrt_two_mul_karlsonWalden
 /-- Sketched single-right-hand-side Karlson–Waldén estimator:
 `‖WithLp.toLp 2 ((CFC.sqrt ((S * A)ᵀ * (S * A) + (‖WithLp.toLp 2 r‖ ^ 2) • 1))⁻¹ *ᵥ
 (Aᵀ *ᵥ r))‖`. -/
-noncomputable def sketchedKarlsonWaldenVec {s m n : Type*} [Fintype s] [Fintype m]
+@[expose] noncomputable def sketchedKarlsonWaldenVec {s m n : Type*} [Fintype s] [Fintype m]
     [Fintype n] [DecidableEq n] (A : Matrix m n ℝ) (r : m → ℝ) (S : Matrix s m ℝ) : ℝ :=
   Matrix.sketchedKarlsonWaldenVec A r S
 

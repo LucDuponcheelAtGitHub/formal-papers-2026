@@ -19,12 +19,12 @@ import Mathlib.LinearAlgebra.Pi
 /-!
 # PBW Basis of Quantum Complete Intersections
 
-This module formalizes the PBW basis construction in Section 2.1 (`lem:structure`) of Weiheng Xia,
+This module formalizes the PBW basis construction in Section 2.1 (Lemma 2.1) of Weiheng Xia,
 *"The Auslander--Reiten conjecture for quantum complete intersections"*, `arXiv:2609.24007v1`.
 
-Following the model-space representation argument in the proof of `lem:structure`, we construct an
+Following the model-space representation argument in the proof of Lemma 2.1, we construct an
 associative `QCIAlg k a q`-action on the `k`-vector space `QCIExp a → k` via the PBW multiplication
-rule (`eq:PBWproduct`), prove linear independence and spanning of `{x^α | α ∈ I}`, and establish
+rule (Equation (2.1)), prove linear independence and spanning of `{x^α | α ∈ I}`, and establish
 `dim_k A(a, q) = ∏_{i=1}^c a_i`.
 
 ## Main declarations
@@ -40,7 +40,7 @@ rule (`eq:PBWproduct`), prove linear independence and spanning of `{x^α | α �
 
 ## Source correspondence
 
-* Section 2.1 (`\label{lem:structure}`, L144--172): `span_qciMonomial_eq_top`,
+* Section 2.1, Lemma 2.1: `span_qciMonomial_eq_top`,
   `linearIndependent_qciMonomial`, `qciBasis`, `qciBasis_apply`, `finiteDimensional_qciAlg`,
   `finrank_qciAlg`, `nontrivial_qciAlg`.
 
@@ -59,7 +59,7 @@ section PBWBasis
 
 variable (k : Type u) [Field k] {c : ℕ} (a : Fin c → ℕ) (q : Fin c → Fin c → kˣ)
 
-/-- Auxiliary PBW model vector space `QCIExp a → k` used in the proof of `lem:structure` to prove
+/-- Auxiliary PBW model vector space `QCIExp a → k` used in the proof of Lemma 2.1 to prove
 linear independence of `{x^α | α ∈ I}`. -/
 private abbrev PBWSpace : Type u := QCIExp a → k
 
@@ -390,7 +390,7 @@ private lemma pbwRepAlgHom_monomial_apply_zero (ha : ∀ i : Fin c, 2 ≤ a i) (
     congr 1
     exact Subtype.ext hsum_eq
 
-/-- Spanning of `QCIAlg k a q` by `{x^α | α ∈ I}` (`lem:structure`). -/
+/-- Spanning of `QCIAlg k a q` by `{x^α | α ∈ I}` (Lemma 2.1). -/
 theorem span_qciMonomial_eq_top (ha : ∀ i : Fin c, 0 < a i) :
     Submodule.span k (Set.range fun α : QCIExp a ↦ qciMonomial k a q α.1) = ⊤ := by
   let S := Submodule.span k (Set.range fun α : QCIExp a ↦ qciMonomial k a q α.1)
@@ -445,7 +445,7 @@ theorem span_qciMonomial_eq_top (ha : ∀ i : Fin c, 0 < a i) :
     (fun g₁ g₂ h₁ h₂ ↦ by rw [map_add]; exact S.add_mem h₁ h₂) f
 
 /-- Linear independence of the ordered monomials `{x^α | α ∈ I}` in `QCIAlg k a q`
-(`lem:structure`). -/
+(Lemma 2.1). -/
 theorem linearIndependent_qciMonomial (ha : ∀ i : Fin c, 2 ≤ a i) :
     LinearIndependent k (fun α : QCIExp a ↦ qciMonomial k a q α.1) := by
   have ha0 : ∀ i : Fin c, 0 < a i := fun i ↦ lt_of_lt_of_le zero_lt_two (ha i)
@@ -461,7 +461,7 @@ theorem linearIndependent_qciMonomial (ha : ∀ i : Fin c, 2 ≤ a i) :
     rfl
   exact LinearIndependent.of_comp φ (hφ.symm ▸ (Pi.basisFun k (QCIExp a)).linearIndependent)
 
-/-- **PBW Basis of `QCIAlg k a q`** (`lem:structure`): the ordered monomials `x^α` (`α ∈ I`) form a
+/-- **PBW Basis of `QCIAlg k a q`** (Lemma 2.1): the ordered monomials `x^α` (`α ∈ I`) form a
 `k`-basis of `QCIAlg k a q`. -/
 noncomputable def qciBasis (ha : ∀ i : Fin c, 2 ≤ a i) :
     Module.Basis (QCIExp a) k (QCIAlg k a q) :=

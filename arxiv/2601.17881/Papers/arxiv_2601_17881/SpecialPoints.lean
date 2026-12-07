@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Special Triangle Centers $Y_m$ and $Y_c$ and Their Circumconic (Section 12)
 
 Formalization of Section 12 (*Special Points*) of Rabinowitz and García Capitán,
-*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v1`), proving under
+*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v2`), proving under
 standard Lean axioms:
 
 * **$S_3$-permutation covariance**: `permuteTriangle` acts on `Affine.Triangle ℝ P`, leaving
@@ -46,7 +46,7 @@ standard Lean axioms:
   coordinate (`firstSumNormTrilinear_yffConicCenter`).
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 12 (*Special Points*), $Y_m$: `yffMidpoint`, `yffMidpoint_eq_baryPoint`,
     `yffMidpoint_permute`, `firstSumNormTrilinear`, `firstSumNormTrilinear_yffMidpoint`.
   - Section 12 (*Special Points*), $Y_c$: `yffCircumconicMatrix`, `yffCircumconicMatrixAffine`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo Tan, Zhen Zhang, Qing-Long Zhou, "Metric
-   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v1),
+   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v2),
    https://arxiv.org/abs/2610.22836. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2610_22836.Defs
 /-!
 # Dyadic Box Energy, Sign Splitting, and Unit-Scale Lower Bound for $n + \log n$
 
-Local approximate additive energy estimates and structural decompositions (`arXiv:2610.22836v1`)
+Local approximate additive energy estimates and structural decompositions (`arXiv:2610.22836v2`)
 for the sequence $a_n = n + \log n$:
 
 - **Dyadic box energy bound** (`Papers.arxiv_2610_22836.card_localEnergySet_le`): for

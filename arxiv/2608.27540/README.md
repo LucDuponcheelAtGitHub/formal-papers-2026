@@ -1,5 +1,7 @@
 # Towards a Mathematical Theory of Superposition (`arXiv:2608.27540v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Towards a mathematical theory of superposition* by Michael I. Ivanitskiy, John Jasper, Emily J. King, and Dustin G. Mixon (`arXiv:2608.27540v1`, `stat.ML` / `math.CO` / `cs.IT`, 2026).
 
 ## Formalization Notes

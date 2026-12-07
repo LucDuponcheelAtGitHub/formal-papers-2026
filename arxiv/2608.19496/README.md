@@ -1,13 +1,15 @@
 # A Method for Preserving Geometric Meaning in the Calculus of Variations
 
-Lean 4 formalization of Pavel Grinfeld, [*A Method for Preserving Geometric Meaning in the Calculus of Variations*](https://arxiv.org/abs/2608.19496) (`arXiv:2608.19496v1`, `math.DG`, submitted 26 August 2026; latest non-withdrawn version `arXiv:2608.19496v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Pavel Grinfeld, [*A Method for Preserving Geometric Meaning in the Calculus of Variations*](https://arxiv.org/abs/2608.19496) (`arXiv:2608.19496v2`, `math.DG`, submitted 26 August 2026; latest non-withdrawn version `arXiv:2608.19496v2`).
 
 ## Source & Attribution
 
 - **Title**: *A Method for Preserving Geometric Meaning in the Calculus of Variations*
 - **Author(s)**: Pavel Grinfeld
 - **Copyright**: Copyright © 2026 Pavel Grinfeld (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.19496 (`arXiv:2608.19496v1`)
+- **Source**: https://arxiv.org/abs/2608.19496 (`arXiv:2608.19496v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -32,7 +34,7 @@ The paper demonstrates how the **Calculus of Moving Surfaces** (CMS) derives geo
 
 ## Formalization Notes
 
-Three minor typographical/sign discrepancies in the source TeX (`BrachistochroneCMS.tex`, `arXiv:2608.19496v1`) were identified and resolved with formal counterexamples (under standard Lean axioms only) and exact repaired theorems:
+Three minor typographical/sign discrepancies in the source TeX (`BrachistochroneCMS.tex`, `arXiv:2608.19496v2`) were identified and resolved with formal counterexamples (under standard Lean axioms only) and exact repaired theorems:
 
 1. **Extraneous integrand $F$ in the isoperimetric Lagrangian (`BrachistochroneCMS.tex:314-317`, Section 5, eq. (19))**:
    - *Source expression*: Equation (19) writes $L(t) = \int_S F \, dS + \lambda \left(\int_\Omega d\Omega - V_0\right)$ with an arbitrary scalar integrand $F$, whereas Section 2 (eq. (8), line 194) poses the perimeter objective $\int_S dS$ ($F \equiv 1$) and eq. (20) (`BrachistochroneCMS.tex:322-325`) states $L'(t) = \int_S C(-B_\alpha^\alpha + \lambda)\,dS$, omitting both $\dot{\nabla} F$ and the factor $F$ multiplying $B_\alpha^\alpha$.

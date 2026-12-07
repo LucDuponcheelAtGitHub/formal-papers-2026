@@ -48,7 +48,7 @@ satisfies `SatisfiesDPBounds` under standard Lean axioms.
 ## Source correspondence
 
 In `converse.tex`:
-- Lemma 1 (`\label{lem:converse}`, eqs. `(55)`–`(56)`): `cond_law_priv_user1`,
+- Lemma 1 (`converse.tex`, eqs. `(55)`–`(56)`): `cond_law_priv_user1`,
   `cond_law_priv_user1_swap`, `cond_law_priv_user0`, `cond_law_priv_user0_swap`.
 - Subsection IV-B1 (`(DP1)` and `(DP2)`, eqs. `(57)`–`(65)`): `oneShot_dp1`, `oneShot_dp2`.
 - Subsection IV-B2 (`(DP3)` and `(DP4)`, eqs. `(66)`–`(79)`): `oneShot_dp4`, `oneShot_dp3`.
@@ -68,7 +68,7 @@ shared-randomness rate $\frac{1}{n_m}\log_2 |\mathcal{S}_k^{(m)}| \to 0$), these
 in the blocklength limit and `SatisfiesDPBounds` holds unconditionally.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -198,7 +198,7 @@ private lemma swap_maxRate_aux {F : Fin 2 → ℕ} {M : Fin 2 → ℕ} {pD : Fin
 
 /-- User-swapping symmetry exchanging User 0 and User 1 on a $(2, 2)$ demand-private coded
 caching scheme. -/
-def DemandPrivateScheme.swapUsers {M₀ M₁ : ℕ} {F : Fin 2 → ℕ} {pD : Fin 2 → PMF (Fin 2)}
+@[expose] def DemandPrivateScheme.swapUsers {M₀ M₁ : ℕ} {F : Fin 2 → ℕ} {pD : Fin 2 → PMF (Fin 2)}
     (sch : DemandPrivateScheme 2 2 ![M₀, M₁] F pD) :
     DemandPrivateScheme 2 2 ![M₁, M₀] F (fun k => pD (otherUser k)) where
   randCard k := sch.randCard (otherUser k)

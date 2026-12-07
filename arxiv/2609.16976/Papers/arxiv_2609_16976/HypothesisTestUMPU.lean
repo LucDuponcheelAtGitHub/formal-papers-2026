@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Basic
 
 Exact uniformly most powerful unbiased (UMPU) optimality of the two-sided Student-`t` test
 `twoSidedTTest` for `H₀ : θ = θ₀` against `H₁ : θ ≠ θ₀` with unknown nuisance scale `α > 0`
-(`Corollary \ref{co:tests}(i)`, `arXiv:2609.16976`).
+(Corollary 3.13(i), `arXiv:2609.16976`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Exact uniformly most powerful unbiased (UMPU) optimality of the two-sided Studen
 
 ## Source correspondence
 
-* `Corollary \ref{co:tests}` (`manuscript.tex:756–778`): `isUMPU_twoSidedTTest_modelLaw`.
+* Corollary 3.13 (`manuscript.tex:756–778`): `isUMPU_twoSidedTTest_modelLaw`.
 -/
 
 public section
@@ -850,7 +850,7 @@ private lemma umpu_stepC_nonneg {N : ℕ} (hN : 2 ≤ N)
   rw [hψ₁u, hψ₂u, mul_zero, mul_zero, add_zero, sub_zero] at hzero_int
   exact hzero_int
 
-/-- **Corollary `co:tests` (part i, UMPU optimality)**: for any `β ∈ (0, 1)`, `2 ≤ N`, and
+/-- **Corollary 3.13 (part i, UMPU optimality)**: for any `β ∈ (0, 1)`, `2 ≤ N`, and
 `θ₀ : ℝ`, the two-sided `t`-test `twoSidedTTest h H N θ₀ β` is uniformly most powerful unbiased
 for `H₀ : θ = θ₀` against `H₁ : θ ≠ θ₀` with unknown nuisance scale `α > 0`. -/
 theorem isUMPU_twoSidedTTest_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)

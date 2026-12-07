@@ -19,41 +19,41 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 # Relationship to DINO Centering via Jensen's Inequality
 
 Formalizes Section 5 (`sec/relationship.tex`) of Kittler, Atito, and Awais (`arXiv:2605.11870v1`),
-deriving the DINO feature-centering normalization (`\label{it19}`) from the inverse-prior
-softmax teacher update (`\label{it15}`) through two applications of Jensen's inequality for the
-exponential function (`\label{it16}`, `\label{it17}`, `\label{it18}`, `\label{it18a}`), proving
+deriving the DINO feature-centering normalization (Eq. (23)) from the inverse-prior
+softmax teacher update (Eq. (17)) through two applications of Jensen's inequality for the
+exponential function (Eqs. (18), (20)–(22)), proving
 feature-centering versus logit-centering equivalence, and exhibiting a non-degenerate
 intended-domain instantiation in `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.11870».meanClusterWeight` and `Papers.«arxiv-2605.11870».meanEmbedding`:
-  empirical averages $\bar{w} = \frac{1}{K}\sum_{i=1}^K w_i$ (`\label{it16a}`) and
+- `Papers.arxiv_2605_11870.meanClusterWeight` and `Papers.arxiv_2605_11870.meanEmbedding`:
+  empirical averages $\bar{w} = \frac{1}{K}\sum_{i=1}^K w_i$ (Eq. (19)) and
   $\bar{z} = \frac{1}{N}\sum_{j=1}^N z_j$.
-- `Papers.«arxiv-2605.11870».softmaxTeacherRaw`: expanded softmax inverse-prior assignment
-  (`\label{it15}`).
-- `Papers.«arxiv-2605.11870».partition_jensen_le` and
-  `Papers.«arxiv-2605.11870».partition_jensen_le_of_centered`: Jensen lower bound
+- `Papers.arxiv_2605_11870.softmaxTeacherRaw`: expanded softmax inverse-prior assignment
+  (Eq. (17)).
+- `Papers.arxiv_2605_11870.partition_jensen_le` and
+  `Papers.arxiv_2605_11870.partition_jensen_le_of_centered`: Jensen lower bound
   $\sum_{i=1}^K \exp(\langle x, w_i \rangle / \tau) \ge K \exp(\langle x, \bar{w} \rangle / \tau)$
-  (`\label{it16}`) and its specialization to $K$ when $\bar{w} = 0$ (`\label{it17}`), with
+  (Eq. (18)) and its specialization to $K$ when $\bar{w} = 0$ (Eq. (20)), with
   strict equality characterization.
-- `Papers.«arxiv-2605.11870».dataset_exp_jensen_le`: Jensen lower bound
+- `Papers.arxiv_2605_11870.dataset_exp_jensen_le`: Jensen lower bound
   $\frac{1}{N}\sum_{j=1}^N \exp(\langle z_j, w_y \rangle / \tau) \ge
-  \exp(\langle \bar{z}, w_y \rangle / \tau)$ (`\label{it18}`), with equality characterization.
-- `Papers.«arxiv-2605.11870».centeredSoftmaxPosterior`: DINO-centered softmax posterior
-  `\label{it19}`, obtained by normalizing the two-step Jensen approximation `\label{it18a}`.
-- `Papers.«arxiv-2605.11870».exists_nondegenerate_ssl_instance`: joint non-vacuity witness on
+  \exp(\langle \bar{z}, w_y \rangle / \tau)$ (Eq. (21)), with equality characterization.
+- `Papers.arxiv_2605_11870.centeredSoftmaxPosterior`: DINO-centered softmax posterior
+  (Eq. (23)), obtained by normalizing the two-step Jensen approximation (Eq. (22)).
+- `Papers.arxiv_2605_11870.exists_nondegenerate_ssl_instance`: joint non-vacuity witness on
   unit-norm centered cluster weights and distinct embeddings in `EuclideanSpace ℝ (Fin 2)`.
 
 ## Source correspondence
 
-- `sec/relationship.tex:33-34` (`\label{it15}`): `softmaxTeacherRaw`, `softmaxTeacherRaw_eq`
-- `sec/relationship.tex:38-48` (`\label{it16}`, `\label{it16a}`): `meanClusterWeight`,
+- `sec/relationship.tex:33-34` (Eq. (17)): `softmaxTeacherRaw`, `softmaxTeacherRaw_eq`
+- `sec/relationship.tex:38-48` (Eqs. (18)–(19)): `meanClusterWeight`,
   `partition_jensen_le`, `partition_jensen_eq_iff`
-- `sec/relationship.tex:50-54` (`\label{it17}`): `partition_jensen_le_of_centered`
-- `sec/relationship.tex:60-64` (`\label{it18}`): `meanEmbedding`, `dataset_exp_jensen_le`,
+- `sec/relationship.tex:50-54` (Eq. (20)): `partition_jensen_le_of_centered`
+- `sec/relationship.tex:60-64` (Eq. (21)): `meanEmbedding`, `dataset_exp_jensen_le`,
   `dataset_exp_jensen_eq_iff`
-- `sec/relationship.tex:67-75` (`\label{it18a}`, `\label{it19}`): `jensenApproxStepOne`,
+- `sec/relationship.tex:67-75` (Eqs. (22)–(23)): `jensenApproxStepOne`,
   `jensenApproxStepTwo`, `jensenApproxStepTwo_eq_exp_sub`, `centeredSoftmaxPosterior`,
   `centeredSoftmaxPosterior_eq_normalized_jensenApproxStepTwo`
 - `sec/relationship.tex:93-104`: `centered_logit_eq_sub_mean_logit`,
@@ -80,7 +80,7 @@ section JensenBridge
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- Mean of the cluster weight vectors `\bar{w} = (1 / K) • ∑ i, w i` (`\label{it16a}`). -/
+/-- Mean of the cluster weight vectors `\bar{w} = (1 / K) • ∑ i, w i` (Eq. (19)). -/
 noncomputable def meanClusterWeight (w : κ → E) : E :=
   (Fintype.card κ : ℝ)⁻¹ • ∑ i : κ, w i
 
@@ -98,7 +98,7 @@ lemma meanEmbedding_apply (z : ι → E) :
     meanEmbedding z = (Fintype.card ι : ℝ)⁻¹ • ∑ j : ι, z j := by
   exact rfl
 
-/-- Expanded softmax inverse-prior teacher assignment (`\label{it15}`):
+/-- Expanded softmax inverse-prior teacher assignment (Eq. (17)):
 `Q(y | z_i) = P_softmax(y | z_i) / ((1 / N) * ∑ j, P_softmax(y | z_j))`. -/
 noncomputable def softmaxTeacherRaw (τ : ℝ) (w : κ → E) (z : ι → E) (i : ι) (y : κ) : ℝ :=
   teacherRawPosterior (fun j c ↦ softmaxPosterior τ w (z j) c) i y
@@ -111,7 +111,7 @@ theorem softmaxTeacherRaw_eq (τ : ℝ) (w : κ → E) (z : ι → E) (i : ι) (
   simp only [softmaxTeacherRaw, teacherRawPosterior_apply, clusterPrior_apply,
     softmaxPosterior_apply, Finset.softmax_apply]
 
-/-- Jensen lower bound on the softmax partition function (`\label{it16}`):
+/-- Jensen lower bound on the softmax partition function (Eq. (18)):
 `K * exp (⟪x, meanClusterWeight w⟫ / τ) ≤ ∑ i, exp (⟪x, w i⟫ / τ)`. -/
 theorem partition_jensen_le [Nonempty κ] (τ : ℝ) (w : κ → E) (x : E) :
     (Fintype.card κ : ℝ) * Real.exp (⟪x, meanClusterWeight w⟫_ℝ / τ) ≤
@@ -176,7 +176,7 @@ theorem partition_jensen_eq_iff [Nonempty κ] (τ : ℝ) (w : κ → E) (x : E) 
       (Fintype.card κ : ℝ) * Real.exp (⟪x, meanClusterWeight w⟫_ℝ / τ) at hmul
     rwa [← mul_assoc, mul_inv_cancel₀ hK.ne', one_mul] at hmul
 
-/-- Centered-weights specialization (`\label{it17}`): when `meanClusterWeight w = 0`, the softmax
+/-- Centered-weights specialization (Eq. (20)): when `meanClusterWeight w = 0`, the softmax
 partition function is bounded below by `K`. -/
 theorem partition_jensen_le_of_centered [Nonempty κ] (τ : ℝ) {w : κ → E}
     (hw : meanClusterWeight w = 0) (x : E) :
@@ -185,7 +185,7 @@ theorem partition_jensen_le_of_centered [Nonempty κ] (τ : ℝ) {w : κ → E}
   rw [hw, inner_zero_right, zero_div, Real.exp_zero, mul_one] at h
   exact h
 
-/-- Jensen lower bound on the dataset exponential average (`\label{it18}`):
+/-- Jensen lower bound on the dataset exponential average (Eq. (21)):
 `exp (⟪meanEmbedding z, wy⟫ / τ) ≤ (1 / N) * ∑ j, exp (⟪z j, wy⟫ / τ)`. -/
 theorem dataset_exp_jensen_le [Nonempty ι] (τ : ℝ) (z : ι → E) (wy : E) :
     Real.exp (⟪meanEmbedding z, wy⟫_ℝ / τ) ≤
@@ -239,7 +239,7 @@ theorem dataset_exp_jensen_eq_iff [Nonempty ι] (τ : ℝ) (z : ι → E) (wy : 
       mul_inv_cancel₀ hN.ne', one_mul]
   exact ⟨fun h ↦ hpair.mp (hj_iff.mp h.symm), fun h ↦ (hj_iff.mpr (hpair.mpr h)).symm⟩
 
-/-- First-step Jensen approximation replacing each softmax partition denominator in `\label{it15}`
+/-- First-step Jensen approximation replacing each softmax partition denominator in Eq. (17)
 by its centered-weight Jensen lower bound `K = Fintype.card κ`, so the `K` factors cancel out. -/
 noncomputable def jensenApproxStepOne (τ : ℝ) (w : κ → E) (z : ι → E) (x : E) (y : κ) : ℝ :=
   (Real.exp (⟪x, w y⟫_ℝ / τ) / (Fintype.card κ : ℝ)) /
@@ -253,20 +253,20 @@ theorem jensenApproxStepOne_eq [Nonempty κ] (τ : ℝ) (w : κ → E) (z : ι �
   simp only [jensenApproxStepOne, ← Finset.sum_div]
   field_simp [hK]
 
-/-- Second-step Jensen approximation (`\label{it18a}`), replacing the denominator
+/-- Second-step Jensen approximation (Eq. (22)), replacing the denominator
 `(1 / N) * ∑ j, exp (⟪z j, w y⟫ / τ)` by its Jensen lower bound
 `exp (⟪meanEmbedding z, w y⟫ / τ)`. -/
 noncomputable def jensenApproxStepTwo (τ : ℝ) (w : κ → E) (z : ι → E) (x : E) (y : κ) : ℝ :=
   Real.exp (⟪x, w y⟫_ℝ / τ) / Real.exp (⟪meanEmbedding z, w y⟫_ℝ / τ)
 
 omit [Fintype κ] in
-/-- Exact exponential identity (`\label{it18a}`):
+/-- Exact exponential identity (Eq. (22)):
 `exp (⟪x, w y⟫ / τ) / exp (⟪meanEmbedding z, w y⟫ / τ) = exp (⟪x - meanEmbedding z, w y⟫ / τ)`. -/
 theorem jensenApproxStepTwo_eq_exp_sub (τ : ℝ) (w : κ → E) (z : ι → E) (x : E) (y : κ) :
     jensenApproxStepTwo τ w z x y = Real.exp (⟪x - meanEmbedding z, w y⟫_ℝ / τ) := by
   rw [jensenApproxStepTwo, ← Real.exp_sub, inner_sub_left, sub_div]
 
-/-- DINO-centered softmax teacher distribution (`\label{it19}`):
+/-- DINO-centered softmax teacher distribution (Eq. (23)):
 `Q_{center}(y | x) = softmaxPosterior τ w (x - meanEmbedding z) y`. -/
 noncomputable def centeredSoftmaxPosterior (τ : ℝ) (w : κ → E) (z : ι → E) (x : E) (y : κ) : ℝ :=
   softmaxPosterior τ w (x - meanEmbedding z) y
@@ -279,7 +279,7 @@ lemma centeredSoftmaxPosterior_apply (τ : ℝ) (w : κ → E) (z : ι → E) (x
   simp [centeredSoftmaxPosterior, softmaxPosterior_apply, Finset.softmax_apply]
 
 /-- Normalizing the two-step Jensen approximation `jensenApproxStepTwo` across clusters `y : κ`
-yields `centeredSoftmaxPosterior` (`\label{it19}`). -/
+yields `centeredSoftmaxPosterior` (Eq. (23)). -/
 theorem centeredSoftmaxPosterior_eq_normalized_jensenApproxStepTwo
     (τ : ℝ) (w : κ → E) (z : ι → E) (x : E) (y : κ) :
     centeredSoftmaxPosterior τ w z x y =
@@ -310,7 +310,7 @@ theorem sum_logits_eq_zero_of_meanClusterWeight_eq_zero [Nonempty κ] (w : κ �
   refine Finset.sum_eq_zero fun j _ ↦ ?_
   rw [← inner_sum, hsum_w, inner_zero_right]
 
-/-- Exactness regime: when all logits `⟪z j, w y⟫ / τ` are equal to `⟪x, w y⟫ / τ` across samples
+/-- Exactness regime: when all logits `⟪z j, w c⟫ / τ` and `⟪x, w c⟫ / τ` vanish across samples
 and clusters, the normalized inverse-prior teacher posterior coincides with
 `centeredSoftmaxPosterior` (both equal to the uniform distribution `1 / K`). -/
 theorem teacherNormPosterior_eq_centeredSoftmaxPosterior_of_uniform_logits

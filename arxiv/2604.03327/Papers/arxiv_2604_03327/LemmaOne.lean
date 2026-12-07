@@ -16,7 +16,7 @@ public import Papers.arxiv_2604_03327.Defs
 # Proof of Lemma 1 via Zeilberger's Telescoping Recurrence
 
 Formalizes Section 2, Lemma 1 (Eq. (2.1)) of Roman Le Lan, *Series for $1/\pi$ arising from
-Cauchy product* (`arXiv:2604.03327v1`), proving that for every integer $n \ge 0$,
+Cauchy product* (`arXiv:2604.03327v2`), proving that for every integer $n \ge 0$,
 $$108^n \sum_{k=0}^n \binom{-1/3}{k}\binom{-1/6}{k}\binom{-1/3}{n-k}\binom{-1/6}{n-k}
   = \binom{2n}{n}^2 \binom{3n}{n},$$
 together with the Pochhammer conversion
@@ -35,7 +35,7 @@ $$\frac{1}{108^n}\binom{2n}{n}^2\binom{3n}{n}
 
 ## Source correspondence
 
-Source: `arXiv:2604.03327v1`:
+Source: `arXiv:2604.03327v2`:
 * Lemma 1, Eq. (2.1) (Section 2): `Papers.arxiv_2604_03327.lemma_one`,
   `Papers.arxiv_2604_03327.lemma_one_real`,
   `Papers.arxiv_2604_03327.zeilberger_recurrence_lemma_one`.

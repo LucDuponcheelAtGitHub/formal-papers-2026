@@ -85,18 +85,17 @@ approximation, and the multiplicative approximation-factor reparameterization:
 Formalizes results from `main/`:
 
 - Equivalent characterizations of `r`-neighborhood-exact relaxations
-  (`main/r_neighborhood_exact_relaxations.tex`, lines 69–104,
-  `\label{lem:r-nbh-exact-equivalence}`):
+  (`main/r_neighborhood_exact_relaxations.tex`, lines 69–104, Lemma 4):
   `isNeighborhoodExact_iff_forall_support_subset`,
   `forall_support_subset_iff_indicator_mem_convexHull`,
   `isNeighborhoodExact_iff_indicator_mem_convexHull`,
   `isNeighborhoodExact_iff_restrict_mem_convexHull`, `isNeighborhoodExact_tfae`.
 - Inductive small-RHS reduction for packing closures
-  (`main/averaging_lemma.tex`, lines 5–22, `\label{lem:induction}`):
+  (`main/averaging_lemma.tex`, lines 5–22, Lemma 6):
   `subset_smul_iteratedCGClosure_of_isDownwardMonotone_of_small_rhs`,
   `subset_smul_iteratedCGClosure_of_small_rhs`.
 - Probabilistic row-averaging lemma and `(1 + ε)^t` remark
-  (`main/averaging_lemma.tex`, lines 34–84, `\label{lem:averaging}`):
+  (`main/averaging_lemma.tex`, lines 34–84, Lemma 7):
   `valid_approx_cut_of_row_distribution`, `valid_pow_approx_cut_of_row_distribution`.
 - Rank-`1` binary matrix Chvátal–Gomory approximation
   (`main/overview.tex`, lines 90–152):
@@ -104,16 +103,16 @@ Formalizes results from `main/`:
   `subset_one_add_smul_elemCGClosure_of_binary`,
   `not_forall_subset_one_add_smul_elemCGClosure_of_unshifted_r`.
 - Multiplicative approximation-factor reparameterization
-  (`main/appendix.tex`, lines 3–10, `\label{appendix:approx-factor}`):
+  (`main/appendix.tex`, lines 3–10, Appendix A):
   `one_add_rpow_inv_sub_one_pow_eq`, `approx_factor_reparam`, `approx_factor_reparam_of_lt_half`.
 - Inductive small-RHS reduction for covering closures
-  (`main/appendix.tex`, lines 14–30, `\label{lem:induction-covering}`):
+  (`main/appendix.tex`, lines 14–30, Lemma 12):
   `smul_subset_iteratedCGClosure_covering_of_small_rhs`,
   `smul_subset_iteratedCGClosure_coveringPolyhedron_of_small_rhs`,
   `not_exists_covering_relaxation_with_pos_exp_small_rhs`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Pointwise
 

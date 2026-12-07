@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Romain Puech, Joseph Ye, Danique de Moor,
    Ana Trišović, and Dimitris Bertsimas, "WFDroneBench: A Benchmark for Sensor Placement and
-   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v1),
+   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v3),
    https://arxiv.org/abs/2609.11829v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2609_11829.GridEnvironment
 # Ground Sensor and Charging-Station Placement Models
 
 This module formalizes the static infrastructure placement models and baselines for ground sensors
-and drone charging stations on $\mathbb{Z}^2$ from `arXiv:2609.11829v1`:
+and drone charging stations on $\mathbb{Z}^2$ from `arXiv:2609.11829v3`:
 direct-coverage static placement (`WildfireDetection.simplePlacementObj`,
 `WildfireDetection.IsDomainConstrainedPlacement`, `WildfireDetection.IsLiteralSimplePlacement`,
 `WildfireDetection.IsRepairedSimplePlacement`), fixed pre-existing sensor reduction
@@ -68,7 +68,7 @@ dominance over the uniform random placement baseline
 
 ## Source correspondence
 
-- `neurips_2026.tex` (`arXiv:2609.11829v1`):
+- `neurips_2026.tex` (`arXiv:2609.11829v3`):
   - Section 5.1 (`\label{gaussian-coverage}`, lines 601–608):
     `WildfireDetection.IsDomainConstrainedPlacement`, `WildfireDetection.repairedGaussianCovObj`,
     `WildfireDetection.literalSec51GaussianObj`, `WildfireDetection.uniformRandomGaussianCovAvg`,
@@ -98,7 +98,7 @@ dominance over the uniform random placement baseline
 ## Formalization notes
 
 Two statement discrepancies in `neurips_2026.tex`
-(`arXiv:2609.11829v1`) are recorded and resolved here:
+(`arXiv:2609.11829v3`) are recorded and resolved here:
 
 1. **Spatial exclusion indices and superscripts in `\eqref{eq:maxcov_placement_e}` and
    `\eqref{eq:maxcov_placement_f}` (Appendix E.1, lines 1377–1382)**:

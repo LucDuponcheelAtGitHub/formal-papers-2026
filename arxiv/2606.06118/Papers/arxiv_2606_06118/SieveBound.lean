@@ -11,8 +11,9 @@ module
 -/
 
 public import PaperLib.NumberTheory.Sieve.LinearFormSieve
-public import Papers.arxiv_2606_06118.LinearFormSieveBound
 
+import Papers.arxiv_2606_06118.LinearFormSieveBound
+import Papers.arxiv_2606_06118.MultiDivisor
 import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -21,27 +22,25 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Specialization of the Halberstam–Richert linear-form sieve upper bound (`LinearFormSieveBound`) to
 ordered $k$-tuples with AM–GM reduction to pairwise difference Euler products
-`\eqref{eq-pro-6}`–`\eqref{eq-pro-7}` from Yuchen Ding and Liangxun Li, *On a conjecture on
-Romanoff type sumsets* (`arXiv:2606.06118`).
+(`Ding-Li.tex:599-628`) from Yuchen Ding and Liangxun Li, *On a conjecture on
+Romanoff type sumsets* (`arXiv:2606.06118v2`).
 
 ## Main declarations
 
 - `Papers.arxiv_2606_06118.orderedTuplePrimeShiftCount_le_sum_eulerProd`: specialized $k$-tuple
-  prime-shift bound with AM–GM reduction to pairwise differences
-  `\eqref{eq-pro-6}`–`\eqref{eq-pro-7}`.
+  prime-shift bound with AM–GM reduction to pairwise differences (`Ding-Li.tex:599-628`).
 
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Eqs. `\eqref{eq-pro-6}`–`\eqref{eq-pro-7}` (lines 599–628):
-    `orderedTuplePrimeShiftCount_le_sum_eulerProd`.
+  - `Ding-Li.tex:599-628`: `orderedTuplePrimeShiftCount_le_sum_eulerProd`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
@@ -50,7 +49,7 @@ open Finset
 section TupleSieveBound
 
 /-- **Pairwise-difference Euler-product bound for $k$-tuple prime shifts**
-(Ding–Li, `\eqref{eq-pro-6}`–`\eqref{eq-pro-7}`): for $k \ge 2$ and distinct integers
+(Ding–Li, `Ding-Li.tex:599-628`): for $k \ge 2$ and distinct integers
 $a_0, \dots, a_{k-1} \ge 2$, the count of primes $p_1 \le x$ such that
 $p_1 + (a_i - a_0) \in \mathbb{P}$ for all $1 \le i < k$ satisfies
 $$\#\{p_1 \le x : p_1 + a_i - a_0 \in \mathbb{P},\ 1 \le i < k\} \le
@@ -152,7 +151,7 @@ theorem orderedTuplePrimeShiftCount_le_sum_eulerProd (k : ℕ) (hk : 2 ≤ k) :
         (Finset.dvd_prod_of_mem (fun hs : Fin k × Fin k ↦ (a hs.2 : ℤ) - (a hs.1 : ℤ)) hmem_pairs)
     exact Nat.mem_primeFactors.mpr ⟨hp_pr, Int.natCast_dvd.mp hdvd_all,
       Int.natAbs_ne_zero.mpr hE_all_ne0⟩
-  have h1 := hC₀ hE_ne0 hb_ne0 (fun _ ↦ isCoprime_one_left) x hx
+  have h1 := hC₀ hE_ne0 hb_ne0 x hx
   have hk_eq : k - 1 + 1 = k := by omega
   rw [hk_eq] at h1
   have heuler_le :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdullah Guvendi, Omar Mustafa Semra Gurtas
    Dogan, Hassan Hassanabadi, "Electromagnetic wave propagation in static black hole spacetimes:
-   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v1),
+   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v2),
    https://arxiv.org/abs/2604.07371, DOI: https://doi.org/10.1088/1402-4896/ae8726. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 # Static Spherically Symmetric Spacetimes and Covariant Maxwell Equations
 
 Formalizes the geometric and electromagnetic setup of Section 2 (`\label{sec:EM-settings}`,
-Eqs. (2.1)--(2.5)) of Guvendi, Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2604.07371v1`):
+Eqs. (2.1)--(2.5)) of Guvendi, Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2604.07371v2`):
 
 * The static, spherically symmetric exterior chart domain
   $\Omega_f = \{(t, r, \theta, \phi) : r > 0,\ f(r) > 0,\ \theta \in (0, \pi)\}$ equipped with a

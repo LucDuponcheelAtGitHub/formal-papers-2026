@@ -21,29 +21,29 @@ three-valued truth assignment from Appendix A (`app-well-founded-semantics.tex`)
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».FOFormula.negPreds_eq_empty_of_isPositiveBody`: Positive formulas
+- `Papers.arxiv_2609_26337.FOFormula.negPreds_eq_empty_of_isPositiveBody`: Positive formulas
   have no negative predicate occurrences.
-- `Papers.«arxiv-2609.26337».FOIDDef.isStratified_of_isPositive`: Every positive definition is
+- `Papers.arxiv_2609_26337.FOIDDef.isStratified_of_isPositive`: Every positive definition is
   stratified.
-- `Papers.«arxiv-2609.26337».evenDef`: The inductive definition of even numbers (`ex:def_even`),
+- `Papers.arxiv_2609_26337.evenDef`: The inductive definition of even numbers (`ex:def_even`),
   shown neither positive nor stratified (`evenDef_not_isPositive`, `evenDef_not_isStratified`).
-- `Papers.«arxiv-2609.26337».ThreeVal.leT_iff`, `Papers.«arxiv-2609.26337».ThreeVal.leP_iff`,
-  `Papers.«arxiv-2609.26337».ThreeVal.leT_trans`,
-  `Papers.«arxiv-2609.26337».ThreeValStruct.leT_iff`,
-  `Papers.«arxiv-2609.26337».ThreeValStruct.leP_iff`,
-  `Papers.«arxiv-2609.26337».ThreeValStruct.setAtoms_interpPred`,
-  `Papers.«arxiv-2609.26337».evalMergedBody_def`: Order and evaluation unfolding characterizations.
-- `Papers.«arxiv-2609.26337».FOFormula.eval_mono_leP`,
-  `Papers.«arxiv-2609.26337».evalMergedBody_mono_leP`: Precision monotonicity of Kleene evaluation
+- `Papers.arxiv_2609_26337.ThreeVal.leT_iff`, `Papers.arxiv_2609_26337.ThreeVal.leP_iff`,
+  `Papers.arxiv_2609_26337.ThreeVal.leT_trans`,
+  `Papers.arxiv_2609_26337.ThreeValStruct.leT_iff`,
+  `Papers.arxiv_2609_26337.ThreeValStruct.leP_iff`,
+  `Papers.arxiv_2609_26337.ThreeValStruct.setAtoms_interpPred`,
+  `Papers.arxiv_2609_26337.evalMergedBody_def`: Order and evaluation unfolding characterizations.
+- `Papers.arxiv_2609_26337.FOFormula.eval_mono_leP`,
+  `Papers.arxiv_2609_26337.evalMergedBody_mono_leP`: Precision monotonicity of Kleene evaluation
   and merged rule bodies (`app-well-founded-semantics.tex` line 72).
-- `Papers.«arxiv-2609.26337».FOFormula.isTwoValued_eval_of_allPreds`: Two-valuedness of Kleene
+- `Papers.arxiv_2609_26337.FOFormula.isTwoValued_eval_of_allPreds`: Two-valuedness of Kleene
   evaluation when all occurring predicates are two-valued (`app-well-founded-semantics.tex`
   line 73).
-- `Papers.«arxiv-2609.26337».FOFormula.eval_mono_leT_of_polarity`: Polarity-sensitive truth-order
+- `Papers.arxiv_2609_26337.FOFormula.eval_mono_leT_of_polarity`: Polarity-sensitive truth-order
   monotonicity of Kleene evaluation.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26337
 
@@ -73,19 +73,19 @@ theorem FOIDDef.isStratified_of_isPositive {Φ : FOIDDef} (hΦ : Φ.IsPositive) 
   exact False.elim (Finset.notMem_empty Q hneg)
 
 /-- The unary predicate symbol $\mathit{Even}/1$ (`name = 0`, `arity = 1`). -/
-def evenPred : PredSym := ⟨0, 1⟩
+@[expose] def evenPred : PredSym := ⟨0, 1⟩
 
 /-- The unary parameter predicate symbol $\mathit{Nat}/1$ (`name = 1`, `arity = 1`). -/
-def natPred : PredSym := ⟨1, 1⟩
+@[expose] def natPred : PredSym := ⟨1, 1⟩
 
 /-- The $0$-ary constant symbol $\mathsf{zero}/0$ (`name = 0`, `arity = 0`). -/
-def zeroSym : FuncSym := ⟨0, 0⟩
+@[expose] def zeroSym : FuncSym := ⟨0, 0⟩
 
 /-- The unary function symbol $\mathsf{succ}/1$ (`name = 1`, `arity = 1`). -/
-def succSym : FuncSym := ⟨1, 1⟩
+@[expose] def succSym : FuncSym := ⟨1, 1⟩
 
 /-- The base rule $\mathit{Even}(\mathsf{zero}) \leftarrow \top$ (`ex:def_even`). -/
-def evenZeroRule : DefRule where
+@[expose] def evenZeroRule : DefRule where
   vars := []
   headPred := evenPred
   headArgs := fun _ ↦ .app zeroSym Fin.elim0
@@ -94,14 +94,14 @@ def evenZeroRule : DefRule where
 /-- The recursive rule $\forall n : \mathit{Even}(\mathsf{succ}(n)) \leftarrow
 \mathit{Nat}(n) \land \lnot \mathit{Even}(n)$ (`ex:def_even`), using object symbol `2` so it is
 distinct from `zeroSym` (`0`) and `succSym` (`1`). -/
-def evenSuccRule : DefRule where
+@[expose] def evenSuccRule : DefRule where
   vars := [2]
   headPred := evenPred
   headArgs := fun _ ↦ .app succSym fun _ ↦ .var 2
   body := .conj (.atom natPred fun _ ↦ .var 2) (.neg (.atom evenPred fun _ ↦ .var 2))
 
 /-- The inductive definition `evenDef` of even numbers (`ex:def_even`). -/
-def evenDef : FOIDDef :=
+@[expose] def evenDef : FOIDDef :=
   {evenZeroRule, evenSuccRule}
 
 theorem mem_evenDef_iff {r : DefRule} :
@@ -139,12 +139,12 @@ theorem ThreeVal.leP_iff {v₁ v₂ : ThreeVal} :
 theorem ThreeValStruct.leT_iff {D : Type*} {A B : ThreeValStruct D} :
     A.leT B ↔ A.voc = B.voc ∧ A.interpFunc = B.interpFunc ∧
       ∀ (P : PredSym) (args : Fin P.arity → D),
-        (A.interpPred P args).leT (B.interpPred P args) := Iff.rfl
+        (A.interpPred P args).leT (B.interpPred P args) := by rfl
 
 theorem ThreeValStruct.leP_iff {D : Type*} {A B : ThreeValStruct D} :
     A.leP B ↔ A.voc = B.voc ∧ A.interpFunc = B.interpFunc ∧
       ∀ (P : PredSym) (args : Fin P.arity → D),
-        (A.interpPred P args).leP (B.interpPred P args) := Iff.rfl
+        (A.interpPred P args).leP (B.interpPred P args) := by rfl
 
 theorem ThreeValStruct.setAtoms_interpPred {D : Type*} (A : ThreeValStruct D)
     (U : Set (DomainAtom D)) (v : ThreeVal) (P : PredSym) (args : Fin P.arity → D) :

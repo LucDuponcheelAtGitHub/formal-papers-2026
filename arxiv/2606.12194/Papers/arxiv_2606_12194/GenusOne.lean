@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Paul Hametner, Fred Tyrrell,
-"Beating product constructions for linear equations over finite fields", arXiv:2606.12194 (v1),
+"Beating product constructions for linear equations over finite fields", arXiv:2606.12194 (v2),
 https://arxiv.org/abs/2606.12194v1. Original paper copyright (c) 2026 Paul Hametner, Fred Tyrrell,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Positivity
 # Beating Product Constructions for Genus-One Linear Equations
 
 This module formalizes the genus-one linear-equation construction of Paul Hametner and Fred Tyrrell
-(`arXiv:2606.12194v1`), showing that over any finite field `F` and for any genus-one
+(`arXiv:2606.12194v2`), showing that over any finite field `F` and for any genus-one
 translation-invariant linear form `c : Fin s → F` in `s ≥ 3` variables, no fixed `c`-free set
 `A ⊆ Fin n → F` (`n ≥ 1`) achieves an asymptotically optimal exponential growth base by direct
 products alone:
@@ -81,7 +81,7 @@ products alone:
 
 ## Source correspondence
 
-Corresponds to Section 1.2, Section 3, and Section 4 of `arXiv:2606.12194v1`:
+Corresponds to Section 1.2, Section 3, and Section 4 of `arXiv:2606.12194v2`:
 
 * `\thlabel{partialavoidance}`: `Papers.arxiv_2606_12194.partialSubsets`,
   `Papers.arxiv_2606_12194.card_partialSubsets`,

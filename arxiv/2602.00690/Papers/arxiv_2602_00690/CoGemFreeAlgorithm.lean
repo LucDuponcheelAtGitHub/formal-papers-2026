@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import CslibFrontier.Computability.Complexity.Classes.P
@@ -22,11 +23,11 @@ import Papers.arxiv_2602_00690.CanonicalOptPlan
 import Papers.arxiv_2602_00690.GraphObservations
 
 /-!
-# Polynomial-Time Miniature Painting on Co-Gem-Free Graphs (`arXiv:2602.00690`, Section 5)
+# Polynomial-Time Miniature Painting on Co-Gem-Free Graphs (`arXiv:2602.00690v1`, Section 5)
 
 This module proves Lemmas 10, 12, and 13 (`lem:heads`, `lem:tails`, `lem:heads_and_tails`),
 defines Algorithm 1 (`alg:co-gem`), and proves Theorem 14 (`thm:main_result`) of Rosenke and
-Scheibner (`arXiv:2602.00690`).
+Scheibner (`arXiv:2602.00690v1`).
 
 ## Main definitions
 
@@ -35,12 +36,13 @@ Scheibner (`arXiv:2602.00690`).
 
 ## Main results
 
-* `lem_tails`: Lemma 12 (`lem:tails`) — `generateTails` contains every maximal `(12, <)`-canonical
-  tail of length-`s` plans using template colors.
-* `lem_heads_and_tails`: Lemma 13 (`lem:heads_and_tails`) — `generateHeadsAndTails` produces the
-  exact set `P_s` of maximal `(12, <)`-canonical plans of length `s` using template colors.
-* `lem_heads`: Lemma 10 (`lem:heads`) — `generateHeads` produces the exact set `H_s` of
-  `(12, <)`-canonical heads of length-`s` plans using template colors.
+* `lem_tails`: Lemma 12 (`lem:tails`) — `generateTails` contains every maximal `(12, ≺)`-canonical
+  tail of length-`s` plans using template colors for any color ordering `≺`.
+* `lem_heads_and_tails`: Lemma 13 (`lem:heads_and_tails`) — `generateHeadsAndTailsWithOrder`
+  produces the exact set `P_s` of maximal `(12, ≺)`-canonical plans of length `s` using template
+  colors for any color ordering `≺` (with `<` specialization `lem_heads_and_tails_lt`).
+* `lem_heads`: Lemma 10 (`lem:heads`) — `generateHeadsWithOrder` produces the exact set `H_s` of
+  `(12, ≺)`-canonical heads of length-`s` plans using template colors for any color ordering `≺`.
 * `computableInPolyTime_solveCoGemFree`, `isOptimalPlan_solveCoGemFree`, `thm_main_result`:
   Theorem 14 (`thm:main_result`) — Algorithm 1 runs in polynomial time, outputs an optimal painting
   plan on every nonempty co-gem-free graph, and places co-gem-free **Miniature Painting** in
@@ -96,13 +98,13 @@ private theorem exists_adj_boundary {V : Type*} {G : SimpleGraph V} {A B : Set V
 
 /-- **Lemma 12 (`lem:tails`)**: `generateTails` runs in polynomial time
 (`computableInPolyTime_generateTails`) and produces a superset `T_s` containing the tail
-`planTail 12 P` of every maximal `(12, <)`-canonical painting plan `P` of length `s` whose stroke
-colors occur in `inst.template`. -/
-theorem lem_tails (inst : PaintingInstance) (s : ℕ) :
+`planTail 12 P` of every maximal `(12, r)`-canonical painting plan `P` of length `s` whose stroke
+colors occur in `inst.template`, for any color relation `r`. -/
+theorem lem_tails (inst : PaintingInstance) (s : ℕ) (r : ℕ → ℕ → Prop) :
     ∀ P : List (Stroke {v // v ∈ inst.graph.vertices} ℕ),
       P.length = s →
       (∀ σ ∈ P, σ.color ∈ Set.range inst.template) →
-      IsMaximalTwelveCanonical inst.graph.induced inst.template (· < ·) P →
+      IsMaximalTwelveCanonical inst.graph.induced inst.template r P →
       ∃ T ∈ generateTails inst s, decodePlan inst.graph T = planTail 12 P := by
   intro P hPlen hPcols hmax12
   obtain ⟨D, _, hmax⟩ := isMaximalTwelveCanonical_iff.mp hmax12
@@ -261,7 +263,7 @@ theorem lem_tails (inst : PaintingInstance) (s : ℕ) :
           have harea_ins : IsPaintingArea inst.graph.induced (insert w P[i].area) :=
             isPaintingArea_insert_of_adj (hplan.area_isPaintingArea (List.getElem_mem hi_lt))
               huA hadj
-          have hcan_ins : IsCanonicalPlan inst.graph.induced inst.template D 12 (· < ·)
+          have hcan_ins : IsCanonicalPlan inst.graph.induced inst.template D 12 r
               (P.set i ⟨insert w P[i].area, P[i].color⟩) := by
             rw [isCanonicalPlan_iff]
             refine ⟨isPaintingPlan_iff.mpr ⟨by simp [hplan.ne_nil], ?_, ?_⟩, hDarea, hDdom,
@@ -353,20 +355,119 @@ theorem lem_tails (inst : PaintingInstance) (s : ℕ) :
   have hjm : j < m := by omega
   exact hback (m - 1 - j) j hjm rfl
 
-/-- **Lemma 13 (`lem:heads_and_tails`)**: `generateHeadsAndTails` runs in polynomial time
-(`computableInPolyTime_generateHeadsAndTails`) and generates the exact set `P_s` of all maximal
-`(12, <)`-canonical painting plans of length `s` whose stroke colors occur in `inst.template`. -/
-theorem lem_heads_and_tails (inst : PaintingInstance) (s : ℕ)
+/-- Any list that is pairwise related under an asymmetric relation on `S` is duplicate-free. -/
+private theorem nodup_of_pairwise_asym {α : Type*} {r : α → α → Prop} {S : Set α} {l : List α}
+    (hl_sub : ∀ x ∈ l, x ∈ S) (hl_pw : l.Pairwise r)
+    (hr : ∀ a ∈ S, ∀ b ∈ S, r a b → ¬ r b a) : l.Nodup := by
+  induction l with
+  | nil => exact List.nodup_nil
+  | cons a as ih =>
+    obtain ⟨ha, has⟩ := List.pairwise_cons.mp hl_pw
+    refine List.nodup_cons.mpr ⟨fun ha_in ↦ ?_,
+      ih (fun x hx ↦ hl_sub x (List.mem_cons_of_mem _ hx)) has⟩
+    have haS : a ∈ S := hl_sub a List.mem_cons_self
+    exact hr a haS a haS (ha a ha_in) (ha a ha_in)
+
+/-- Insert `x` into a list ordered by `r` (used in `exists_colorOrder_list`). -/
+private def insertColorOrder (r : ℕ → ℕ → Prop) [DecidableRel r] (x : ℕ) : List ℕ → List ℕ
+  | [] => [x]
+  | y :: ys => if r x y then x :: y :: ys else y :: insertColorOrder r x ys
+
+private theorem mem_insertColorOrder {r : ℕ → ℕ → Prop} [DecidableRel r] (x : ℕ)
+    (l : List ℕ) (z : ℕ) : z ∈ insertColorOrder r x l ↔ z = x ∨ z ∈ l := by
+  induction l with
+  | nil => simp [insertColorOrder]
+  | cons y ys ih =>
+    dsimp only [insertColorOrder]
+    split_ifs
+    · simp
+    · simp only [List.mem_cons, ih]
+      tauto
+
+private theorem length_insertColorOrder {r : ℕ → ℕ → Prop} [DecidableRel r] (x : ℕ)
+    (l : List ℕ) : (insertColorOrder r x l).length = l.length + 1 := by
+  induction l with
+  | nil => simp [insertColorOrder]
+  | cons y ys ih =>
+    dsimp only [insertColorOrder]
+    split_ifs <;> simp [ih]
+
+/-- Any transitive trichotomous relation `r` on the template colors `Set.range inst.template` (in
+particular, any strict total order) is represented by an ordering list `ord : List ℕ` of length
+`(usedColorsSorted inst).length`. -/
+theorem exists_colorOrder_list (inst : PaintingInstance) (r : ℕ → ℕ → Prop)
+    (hr_trans : ∀ a ∈ Set.range inst.template, ∀ b ∈ Set.range inst.template,
+      ∀ c ∈ Set.range inst.template, r a b → r b c → r a c)
+    (hr_total : ∀ a ∈ Set.range inst.template, ∀ b ∈ Set.range inst.template,
+      a ≠ b → r a b ∨ r b a) :
+    ∃ ord : List ℕ,
+      (∀ c, c ∈ ord ↔ c ∈ Set.range inst.template) ∧
+      ord.Pairwise r ∧
+      ord.length = (usedColorsSorted inst).length := by
+  classical
+  have hins_pw : ∀ {x : ℕ} {l : List ℕ},
+      x ∈ Set.range inst.template →
+      (∀ y ∈ l, y ∈ Set.range inst.template) →
+      x ∉ l → l.Pairwise r → (insertColorOrder r x l).Pairwise r := by
+    intro x l hxS hlS hxnot hpw
+    induction l with
+    | nil => simp [insertColorOrder]
+    | cons y ys ih =>
+      obtain ⟨hy, hys⟩ := List.pairwise_cons.mp hpw
+      have hyS : y ∈ Set.range inst.template := hlS y List.mem_cons_self
+      have hysS : ∀ z ∈ ys, z ∈ Set.range inst.template :=
+        fun z hz ↦ hlS z (List.mem_cons_of_mem _ hz)
+      have hxny : x ≠ y := fun h ↦ hxnot (h ▸ List.mem_cons_self)
+      have hx_notin : x ∉ ys := fun h ↦ hxnot (List.mem_cons_of_mem _ h)
+      dsimp only [insertColorOrder]
+      split_ifs with hxy
+      · refine List.pairwise_cons.mpr ⟨fun z hz ↦ ?_, hpw⟩
+        rcases List.mem_cons.mp hz with rfl | hzys
+        · exact hxy
+        · exact hr_trans x hxS y hyS z (hysS z hzys) hxy (hy z hzys)
+      · have hyx : r y x := (hr_total x hxS y hyS hxny).resolve_left hxy
+        refine List.pairwise_cons.mpr ⟨fun z hz ↦ ?_, ih hysS hx_notin hys⟩
+        rcases (mem_insertColorOrder x ys z).mp hz with rfl | hzys
+        · exact hyx
+        · exact hy z hzys
+  have hbuild : ∀ l : List ℕ, l.Nodup → (∀ c ∈ l, c ∈ Set.range inst.template) →
+      ∃ ord : List ℕ, (∀ c, c ∈ ord ↔ c ∈ l) ∧ ord.Pairwise r ∧ ord.length = l.length := by
+    intro l hnd hsub
+    induction l with
+    | nil => exact ⟨[], by simp, List.Pairwise.nil, rfl⟩
+    | cons x xs ih =>
+      obtain ⟨hx_not, hxs_nd⟩ := List.nodup_cons.mp hnd
+      have hxs_sub : ∀ c ∈ xs, c ∈ Set.range inst.template :=
+        fun c hc ↦ hsub c (List.mem_cons_of_mem _ hc)
+      obtain ⟨ord', hord'_mem, hord'_pw, hord'_len⟩ := ih hxs_nd hxs_sub
+      refine ⟨insertColorOrder r x ord', fun c ↦ ?_, hins_pw (hsub x List.mem_cons_self)
+        (fun y hy ↦ hxs_sub y ((hord'_mem y).mp hy)) (fun h ↦ hx_not ((hord'_mem x).mp h))
+        hord'_pw, by rw [length_insertColorOrder, hord'_len]; rfl⟩
+      rw [mem_insertColorOrder, List.mem_cons, hord'_mem]
+  obtain ⟨ord, hmem, hpw, hlen⟩ := hbuild (usedColorsSorted inst) (nodup_usedColorsSorted inst)
+    (fun c hc ↦ (mem_usedColorsSorted_iff inst c).mp hc)
+  exact ⟨ord, fun c ↦ (hmem c).trans (mem_usedColorsSorted_iff inst c), hpw, hlen⟩
+
+/-- **Lemma 13 (`lem:heads_and_tails`)**: `generateHeadsAndTailsWithOrder` runs in polynomial time
+(`computableInPolyTime_generateHeadsAndTailsWithOrder`) and generates the exact set `P_s` of all
+maximal `(12, r)`-canonical painting plans of length `s` whose stroke colors occur in
+`inst.template`, for any color ordering `r` encoded by `ord`. -/
+theorem lem_heads_and_tails (inst : PaintingInstance) (ord : List ℕ) (s : ℕ)
+    (r : ℕ → ℕ → Prop)
+    (hord_mem : ∀ c, c ∈ ord ↔ c ∈ Set.range inst.template)
+    (hord_pw : ord.Pairwise r)
+    (hr_asym : ∀ a ∈ Set.range inst.template, ∀ b ∈ Set.range inst.template, r a b → ¬ r b a)
     (P : List (Stroke {v // v ∈ inst.graph.vertices} ℕ)) :
-    (∃ Q ∈ generateHeadsAndTails inst s, decodePlan inst.graph Q = P) ↔
+    (∃ Q ∈ generateHeadsAndTailsWithOrder inst ord s, decodePlan inst.graph Q = P) ↔
       P.length = s ∧
         (∀ σ ∈ P, σ.color ∈ Set.range inst.template) ∧
-        IsMaximalTwelveCanonical inst.graph.induced inst.template (· < ·) P := by
-  set cols := usedColorsSorted inst
-  set c := cols.length
+        IsMaximalTwelveCanonical inst.graph.induced inst.template r P := by
+  have hord_nd : ord.Nodup :=
+    nodup_of_pairwise_asym (fun c hc ↦ (hord_mem c).mp hc) hord_pw hr_asym
+  set c := ord.length
   constructor
   · rintro ⟨Q, hQ, rfl⟩
-    obtain ⟨⟨H, hH, T, hT, rfl⟩, hQvalid⟩ := mem_generateHeadsAndTails_iff.mp hQ
+    obtain ⟨⟨H, hH, T, hT, rfl⟩, hQvalid⟩ := mem_generateHeadsAndTailsWithOrder_iff.mp hQ
     have hplan : IsPaintingPlan inst.graph.induced inst.template
         (decodePlan inst.graph (H ++ T)) :=
       (isValidPlanBool_eq_true_iff inst (H ++ T)).mp hQvalid
@@ -379,7 +480,7 @@ theorem lem_heads_and_tails (inst : PaintingInstance) (s : ℕ)
     have hpairs_len : pairs.length = m := by simp [pairs, hcs_len, hvs_len, m]
     set T := buildTailRec inst 12 pairs
     have hT_len : T.length = m := by rw [length_buildTailRec (by omega), hpairs_len]
-    obtain ⟨hsc, hsc12, hHcases⟩ := mem_generateHeadsSup_iff.mp hH
+    obtain ⟨hsc, hsc12, hHcases⟩ := mem_generateHeadsSupWithOrder_iff.mp hH
     have hH_spec : ∃ D : Set {v // v ∈ inst.graph.vertices},
         IsInducedP4 inst.graph.induced D ∧
         inst.graph.induced.IsDominatingSet D ∧
@@ -389,7 +490,7 @@ theorem lem_heads_and_tails (inst : PaintingInstance) (s : ℕ)
           (decodeStroke inst.graph H[i]).area =
             inst.template ⁻¹' {(decodeStroke inst.graph H[i]).color} ∪ D) ∧
         (∀ i j (hi : i < H.length) (hj : j < H.length),
-          i < j → (decodeStroke inst.graph H[i]).color < (decodeStroke inst.graph H[j]).color) := by
+          i < j → r (decodeStroke inst.graph H[i]).color (decodeStroke inst.graph H[j]).color) := by
       rcases hHcases with ⟨hs12, hp4ne, rfl⟩ | ⟨hgt12, L, hLmem, R, _, hFlen, rfl⟩
       · cases hp4s : dominatingP4s inst.graph with
         | nil => exact (hp4ne hp4s).elim
@@ -399,16 +500,15 @@ theorem lem_heads_and_tails (inst : PaintingInstance) (s : ℕ)
           exact ⟨{v | v.1 ∈ L}, hP4, hdom, by simp only [List.length_nil]; omega, by simp,
             fun i hi ↦ by simp at hi, fun i _ hi _ _ ↦ by simp at hi⟩
       · obtain ⟨_, hP4, hdom⟩ := isInducedP4_and_dominating_of_mem_dominatingP4s hLmem
-        set F' := cols.filter fun col ↦ !(R.contains col)
-        have hF'pw : F'.Pairwise (· < ·) := (pairwise_lt_usedColorsSorted inst).filter _
+        set F' := ord.filter fun col ↦ !(R.contains col)
+        have hF'pw : F'.Pairwise r := hord_pw.filter _
         refine ⟨{v | v.1 ∈ L}, hP4, hdom, by rw [List.length_map]; exact hFlen, ?_, ?_, ?_⟩
         · intro σ hσ
           obtain ⟨col, hcolF, rfl⟩ := List.mem_map.mp hσ
-          have hcol_eq : (buildHeadStroke inst L col).2 = col := by
-            have := congrArg Stroke.color (decodeStroke_buildHeadStroke inst L col)
-            exact this
+          have hcol_eq : (buildHeadStroke inst L col).2 = col :=
+            congrArg Stroke.color (decodeStroke_buildHeadStroke inst L col)
           rw [hcol_eq]
-          exact (mem_usedColorsSorted_iff inst col).mp (List.mem_filter.mp hcolF).1
+          exact (hord_mem col).mp (List.mem_filter.mp hcolF).1
         · intro i hi
           have hiF : i < F'.length := by simpa [F'] using hi
           simp only [List.getElem_map, decodeStroke_buildHeadStroke]
@@ -432,12 +532,12 @@ theorem lem_heads_and_tails (inst : PaintingInstance) (s : ℕ)
         have hjm : j < m := by omega
         obtain ⟨hcolT, _⟩ := buildTailRec_getElem (inst := inst) (k := 12) (pairs := pairs)
           (by omega) j (by omega)
-        have hcol_mem : (T[j]'hj).2 ∈ cols := by
+        have hcol_mem : (T[j]'hj).2 ∈ usedColorsSorted inst := by
           rw [hcolT]
           simp only [pairs, List.getElem_zip]
           exact hcs_sub cs[j] (List.getElem_mem (by omega))
         exact (mem_usedColorsSorted_iff inst _).mp hcol_mem
-    · have hcan : IsCanonicalPlan inst.graph.induced inst.template D 12 (· < ·)
+    · have hcan : IsCanonicalPlan inst.graph.induced inst.template D 12 r
           (decodePlan inst.graph (H ++ T)) := by
         rw [isCanonicalPlan_iff]
         refine ⟨hplan, hDP4.isPaintingArea, hDdom, ?_, ?_⟩
@@ -538,68 +638,72 @@ theorem lem_heads_and_tails (inst : PaintingInstance) (s : ℕ)
             hreach_u.trans hadj_allow.reachable⟩
         exact hv_not (by rw [hQ_i]; exact hvT)
   · rintro ⟨hPlen, hPcols, hmax12⟩
-    obtain ⟨T, hTmem, hTdec⟩ := lem_tails inst s P hPlen hPcols hmax12
+    obtain ⟨T, hTmem, hTdec⟩ := lem_tails inst s r P hPlen hPcols hmax12
     obtain ⟨D, hDP4, hmax⟩ := isMaximalTwelveCanonical_iff.mp hmax12
     obtain ⟨hcan, _⟩ := isMaximalCanonical_iff.mp hmax
     obtain ⟨hplan, _, hDdom, hhead_area, hhead_ord⟩ := isCanonicalPlan_iff.mp hcan
     have hsc : c ≤ s := by
-      have hsub : cols.toFinset ⊆ (P.map Stroke.color).toFinset := by
+      have hsub : ord.toFinset ⊆ (P.map Stroke.color).toFinset := by
         intro col hcol
         rw [List.mem_toFinset] at hcol ⊢
-        obtain ⟨v, rfl⟩ := (mem_usedColorsSorted_iff inst col).mp hcol
+        obtain ⟨v, rfl⟩ := (hord_mem col).mp hcol
         obtain ⟨_, hi, hcol_i⟩ := mem_finalizedSet_finalizingIndex hplan v
         exact List.mem_map.mpr ⟨P[finalizingIndex P v], List.getElem_mem hi, hcol_i⟩
-      calc c = cols.toFinset.card :=
-            (List.toFinset_card_of_nodup (nodup_usedColorsSorted inst)).symm
+      calc c = ord.toFinset.card :=
+            (List.toFinset_card_of_nodup hord_nd).symm
         _ ≤ (P.map Stroke.color).toFinset.card := Finset.card_le_card hsub
         _ ≤ (P.map Stroke.color).length := List.toFinset_card_le _
         _ = s := by rw [List.length_map, hPlen]
     let headCols : List ℕ := (planHead 12 P).map Stroke.color
-    have hheadCols_pw : headCols.Pairwise (· < ·) := by
+    have hheadCols_pw : headCols.Pairwise r := by
       rw [List.pairwise_iff_getElem]
       intro i j hi hj hij
       simp only [headCols, List.length_map, length_planHead] at hi hj
       simp only [headCols, List.getElem_map, planHead_getElem]
       exact hhead_ord i j hi hj hij
-    have hheadCols_nd : headCols.Nodup := hheadCols_pw.imp fun h ↦ ne_of_lt h
-    have hheadCols_sub : ∀ col ∈ headCols, col ∈ cols := by
+    have hheadCols_sub_range : ∀ col ∈ headCols, col ∈ Set.range inst.template := by
       intro col hcol
       obtain ⟨σ, hσ, rfl⟩ := List.mem_map.mp hcol
-      exact (mem_usedColorsSorted_iff inst _).mpr (hPcols σ (List.mem_of_mem_take hσ))
+      exact hPcols σ (List.mem_of_mem_take hσ)
+    have hheadCols_nd : headCols.Nodup :=
+      nodup_of_pairwise_asym hheadCols_sub_range hheadCols_pw hr_asym
+    have hheadCols_sub : ∀ col ∈ headCols, col ∈ ord :=
+      fun col hcol ↦ (hord_mem col).mpr (hheadCols_sub_range col hcol)
     have hsc12 : s ≤ c + 12 := by
-      have hle : headCols.length ≤ cols.length := by
+      have hle : headCols.length ≤ ord.length := by
         rw [← List.toFinset_card_of_nodup hheadCols_nd,
-          ← List.toFinset_card_of_nodup (nodup_usedColorsSorted inst)]
+          ← List.toFinset_card_of_nodup hord_nd]
         exact Finset.card_le_card fun x hx ↦
           List.mem_toFinset.mpr (hheadCols_sub x (List.mem_toFinset.mp hx))
       have hlen_hc : headCols.length = s - 12 := by simp [headCols, hPlen]
       omega
     obtain ⟨L, hLmem, hLset⟩ := exists_mem_dominatingP4s_of_isInducedP4 hDP4 hDdom
-    have hH_exists : ∃ H ∈ generateHeadsSup inst s, decodePlan inst.graph H = planHead 12 P := by
+    have hH_exists : ∃ H ∈ generateHeadsSupWithOrder inst ord s,
+        decodePlan inst.graph H = planHead 12 P := by
       by_cases hs12 : s ≤ 12
-      · refine ⟨[], mem_generateHeadsSup_iff.mpr
+      · refine ⟨[], mem_generateHeadsSupWithOrder_iff.mpr
             ⟨hsc, hsc12, Or.inl ⟨hs12, List.ne_nil_of_mem hLmem, rfl⟩⟩, ?_⟩
         have hnil : planHead 12 P = [] :=
           List.eq_nil_of_length_eq_zero (by rw [length_planHead, hPlen]; omega)
         rw [decodePlan_nil, hnil]
-      · let R := cols.filter fun col ↦ !(headCols.contains col)
+      · let R := ord.filter fun col ↦ !(headCols.contains col)
         have hR_len : R.length = c + 12 - s := by
-          have hcard : R.toFinset = cols.toFinset \ headCols.toFinset := by
+          have hcard : R.toFinset = ord.toFinset \ headCols.toFinset := by
             ext x
             simp [R, List.mem_toFinset, Finset.mem_sdiff]
-          have hsub_fin : headCols.toFinset ⊆ cols.toFinset := fun x hx ↦
+          have hsub_fin : headCols.toFinset ⊆ ord.toFinset := fun x hx ↦
             List.mem_toFinset.mpr (hheadCols_sub x (List.mem_toFinset.mp hx))
-          rw [← List.toFinset_card_of_nodup ((nodup_usedColorsSorted inst).filter _), hcard,
+          rw [← List.toFinset_card_of_nodup (hord_nd.filter _), hcard,
             Finset.card_sdiff, Finset.inter_eq_left.mpr hsub_fin,
-            List.toFinset_card_of_nodup (nodup_usedColorsSorted inst),
+            List.toFinset_card_of_nodup hord_nd,
             List.toFinset_card_of_nodup hheadCols_nd]
           have hlen_hc : headCols.length = s - 12 := by simp [headCols, hPlen]
           rw [hlen_hc]
           change c - (s - 12) = c + 12 - s
           omega
-        have hR_mem : R ∈ listPow (c + 12 - s) cols :=
+        have hR_mem : R ∈ listPow (c + 12 - s) ord :=
           mem_listPow_iff.mpr ⟨hR_len, fun col hcol ↦ (List.mem_filter.mp hcol).1⟩
-        let F := cols.filter fun col ↦ !(R.contains col)
+        let F := ord.filter fun col ↦ !(R.contains col)
         have hF_eq : F = headCols := by
           have hmem_iff : ∀ x, x ∈ F ↔ x ∈ headCols := by
             intro x
@@ -611,19 +715,22 @@ theorem lem_heads_and_tails (inst : PaintingInstance) (s : ℕ)
               exact hnot ⟨hxC, hxH⟩
             · intro hxH
               exact ⟨hheadCols_sub x hxH, fun h ↦ h.2 hxH⟩
-          have heq_of_pw : ∀ (l₁ l₂ : List ℕ), l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) →
+          have heq_of_pw : ∀ (l₁ l₂ : List ℕ),
+              (∀ x ∈ l₁, x ∈ Set.range inst.template) →
+              (∀ x ∈ l₂, x ∈ Set.range inst.template) →
+              l₁.Pairwise r → l₂.Pairwise r →
               (∀ x, x ∈ l₁ ↔ x ∈ l₂) → l₁ = l₂ := by
             intro l₁
             induction l₁ with
             | nil =>
-              intro l₂ _ _ hiff
+              intro l₂ _ _ _ _ hiff
               cases l₂ with
               | nil => rfl
               | cons b bs =>
                 have := (hiff b).mpr List.mem_cons_self
                 simp at this
             | cons a as ih =>
-              intro l₂ hp1 hp2 hiff
+              intro l₂ hl₁_sub hl₂_sub hp1 hp2 hiff
               cases l₂ with
               | nil =>
                 have := (hiff a).mp List.mem_cons_self
@@ -631,26 +738,29 @@ theorem lem_heads_and_tails (inst : PaintingInstance) (s : ℕ)
               | cons b bs =>
                 obtain ⟨ha_lt, hpas⟩ := List.pairwise_cons.mp hp1
                 obtain ⟨hb_lt, hpbs⟩ := List.pairwise_cons.mp hp2
+                have haS : a ∈ Set.range inst.template := hl₁_sub a List.mem_cons_self
+                have hbS : b ∈ Set.range inst.template := hl₂_sub b List.mem_cons_self
                 have hab : a = b := by
                   rcases List.mem_cons.mp ((hiff a).mp List.mem_cons_self) with hEq | habs
                   · exact hEq
                   · rcases List.mem_cons.mp ((hiff b).mpr List.mem_cons_self) with hba | hbas
                     · exact hba.symm
-                    · have h1 := ha_lt b hbas
-                      have h2 := hb_lt a habs
-                      omega
+                    · exact (hr_asym a haS b hbS (ha_lt b hbas) (hb_lt a habs)).elim
                 subst b
                 congr 1
-                refine ih bs hpas hpbs fun x ↦ ?_
+                refine ih bs (fun x hx ↦ hl₁_sub x (List.mem_cons_of_mem _ hx))
+                  (fun x hx ↦ hl₂_sub x (List.mem_cons_of_mem _ hx)) hpas hpbs fun x ↦ ?_
                 by_cases hxa : x = a
                 · subst x
-                  exact iff_of_false (fun h ↦ lt_irrefl a (ha_lt a h))
-                    (fun h ↦ lt_irrefl a (hb_lt a h))
+                  exact iff_of_false
+                    (fun h ↦ hr_asym a haS a haS (ha_lt a h) (ha_lt a h))
+                    (fun h ↦ hr_asym a haS a haS (hb_lt a h) (hb_lt a h))
                 · simpa [hxa] using hiff x
-          exact heq_of_pw F headCols ((pairwise_lt_usedColorsSorted inst).filter _)
-            hheadCols_pw hmem_iff
+          exact heq_of_pw F headCols
+            (fun col hcol ↦ (hord_mem col).mp (List.mem_filter.mp hcol).1)
+            hheadCols_sub_range (hord_pw.filter _) hheadCols_pw hmem_iff
         let H := F.map (buildHeadStroke inst L)
-        refine ⟨H, mem_generateHeadsSup_iff.mpr
+        refine ⟨H, mem_generateHeadsSupWithOrder_iff.mpr
             ⟨hsc, hsc12, Or.inr ⟨by omega, L, hLmem, R, hR_mem,
               by change F.length = s - 12; rw [hF_eq]; simp [headCols, hPlen], rfl⟩⟩, ?_⟩
         refine List.ext_getElem (by rw [length_decodePlan]; simp [H, hF_eq, headCols])
@@ -669,9 +779,22 @@ theorem lem_heads_and_tails (inst : PaintingInstance) (s : ℕ)
     obtain ⟨H, hHmem, hHdec⟩ := hH_exists
     have hHT_dec : decodePlan inst.graph (H ++ T) = P := by
       rw [decodePlan_append, hHdec, hTdec, planHead_append_planTail]
-    exact ⟨H ++ T, mem_generateHeadsAndTails_iff.mpr
+    exact ⟨H ++ T, mem_generateHeadsAndTailsWithOrder_iff.mpr
       ⟨⟨H, hHmem, T, hTmem, rfl⟩, (isValidPlanBool_eq_true_iff inst _).mpr (hHT_dec ▸ hplan)⟩,
       hHT_dec⟩
+
+/-- Specialization of Lemma 13 (`lem:heads_and_tails`) to `(· < ·)` on `usedColorsSorted inst`,
+used by `solveCoGemFree`. -/
+theorem lem_heads_and_tails_lt (inst : PaintingInstance) (s : ℕ)
+    (P : List (Stroke {v // v ∈ inst.graph.vertices} ℕ)) :
+    (∃ Q ∈ generateHeadsAndTails inst s, decodePlan inst.graph Q = P) ↔
+      P.length = s ∧
+        (∀ σ ∈ P, σ.color ∈ Set.range inst.template) ∧
+        IsMaximalTwelveCanonical inst.graph.induced inst.template (· < ·) P := by
+  rw [generateHeadsAndTails_eq]
+  exact lem_heads_and_tails inst (usedColorsSorted inst) s (· < ·)
+    (mem_usedColorsSorted_iff inst) (pairwise_lt_usedColorsSorted inst)
+    (fun _ _ _ _ h ↦ lt_asymm h) P
 
 /-- Helper extending a `(D, k, r)`-canonical plan to a maximal one preserving length, head, and
 stroke colors. -/
@@ -767,22 +890,28 @@ private theorem obs_maximal_preserve_colors {V C : Type*} [Finite V] {G : Simple
       obtain ⟨P', hP'max, hP'len, hP'head, hP'cols⟩ := ih Q' hQ' hQ'bound
       exact ⟨P', hP'max, hP'len.trans hQ'len, hP'head.trans hhead, hP'cols.trans hcols⟩
 
-/-- **Lemma 10 (`lem:heads`)**: `generateHeads` runs in polynomial time
-(`computableInPolyTime_generateHeads`) and generates the exact set `H_s` of all heads of
-`(12, <)`-canonical painting plans of length `s` whose stroke colors occur in `inst.template`. -/
-theorem lem_heads (inst : PaintingInstance) (s : ℕ)
+/-- **Lemma 10 (`lem:heads`)**: `generateHeadsWithOrder` runs in polynomial time
+(`computableInPolyTime_generateHeadsWithOrder`) and generates the exact set `H_s` of all heads of
+`(12, r)`-canonical painting plans of length `s` whose stroke colors occur in `inst.template`,
+for any color ordering `r` encoded by `ord`. -/
+theorem lem_heads (inst : PaintingInstance) (ord : List ℕ) (s : ℕ)
+    (r : ℕ → ℕ → Prop)
+    (hord_mem : ∀ c, c ∈ ord ↔ c ∈ Set.range inst.template)
+    (hord_pw : ord.Pairwise r)
+    (hr_asym : ∀ a ∈ Set.range inst.template, ∀ b ∈ Set.range inst.template, r a b → ¬ r b a)
     (H : List (Stroke {v // v ∈ inst.graph.vertices} ℕ)) :
-    (∃ Q ∈ generateHeads inst s, decodePlan inst.graph Q = H) ↔
+    (∃ Q ∈ generateHeadsWithOrder inst ord s, decodePlan inst.graph Q = H) ↔
       ∃ P : List (Stroke {v // v ∈ inst.graph.vertices} ℕ),
         P.length = s ∧
         (∀ σ ∈ P, σ.color ∈ Set.range inst.template) ∧
-        IsTwelveCanonical inst.graph.induced inst.template (· < ·) P ∧
+        IsTwelveCanonical inst.graph.induced inst.template r P ∧
         planHead 12 P = H := by
   constructor
   · rintro ⟨Q, hQ, rfl⟩
-    obtain ⟨R, hR, rfl⟩ := mem_generateHeads_iff.mp hQ
-    obtain ⟨hRlen, hRcols, hRmax⟩ := (lem_heads_and_tails inst s (decodePlan inst.graph R)).mp
-      ⟨R, hR, rfl⟩
+    obtain ⟨R, hR, rfl⟩ := mem_generateHeadsWithOrder_iff.mp hQ
+    obtain ⟨hRlen, hRcols, hRmax⟩ :=
+      (lem_heads_and_tails inst ord s r hord_mem hord_pw hr_asym
+        (decodePlan inst.graph R)).mp ⟨R, hR, rfl⟩
     obtain ⟨D, hDP4, hmax⟩ := isMaximalTwelveCanonical_iff.mp hRmax
     refine ⟨decodePlan inst.graph R, hRlen, hRcols,
       isTwelveCanonical_iff.mpr ⟨D, hDP4, (isMaximalCanonical_iff.mp hmax).1⟩, ?_⟩
@@ -796,9 +925,10 @@ theorem lem_heads (inst : PaintingInstance) (s : ℕ)
         rw [← hcols']; exact List.mem_map_of_mem hσ
       obtain ⟨τ, hτ, hEq⟩ := List.mem_map.mp hmem
       exact hEq ▸ hPcols τ hτ
-    obtain ⟨R, hRmem, hRdec⟩ := (lem_heads_and_tails inst s P').mpr
-      ⟨hlen'.trans hPlen, hP'cols, isMaximalTwelveCanonical_iff.mpr ⟨D, hDP4, hmax'⟩⟩
-    refine ⟨R.take (R.length - 12), mem_generateHeads_iff.mpr ⟨R, hRmem, rfl⟩, ?_⟩
+    obtain ⟨R, hRmem, hRdec⟩ :=
+      (lem_heads_and_tails inst ord s r hord_mem hord_pw hr_asym P').mpr
+        ⟨hlen'.trans hPlen, hP'cols, isMaximalTwelveCanonical_iff.mpr ⟨D, hDP4, hmax'⟩⟩
+    refine ⟨R.take (R.length - 12), mem_generateHeadsWithOrder_iff.mpr ⟨R, hRmem, rfl⟩, ?_⟩
     rw [← hhead', ← hRdec]
     exact (planHead_decodePlan inst.graph 12 R).symm
 
@@ -924,13 +1054,14 @@ theorem isOptimalPlan_solveCoGemFree {inst : PaintingInstance}
       cases hL : generateHeadsAndTails inst k with
       | nil => rfl
       | cons Q _ =>
-        obtain ⟨hQlen, _, hQmax⟩ := (lem_heads_and_tails inst k (decodePlan inst.graph Q)).mp
+        obtain ⟨hQlen, _, hQmax⟩ := (lem_heads_and_tails_lt inst k (decodePlan inst.graph Q)).mp
           ⟨Q, by simp [hL], rfl⟩
         obtain ⟨D', _, hmax'⟩ := isMaximalTwelveCanonical_iff.mp hQmax
         have hQplan := (isCanonicalPlan_iff.mp (isMaximalCanonical_iff.mp hmax').1).1
         have := hopt.length_le hQplan
         omega
-    obtain ⟨Qopt, hQopt_mem, _⟩ := (lem_heads_and_tails inst s Popt).mpr ⟨rfl, hPopt_cols, hmax12⟩
+    obtain ⟨Qopt, hQopt_mem, _⟩ :=
+      (lem_heads_and_tails_lt inst s Popt).mpr ⟨rfl, hPopt_cols, hmax12⟩
     have hne_s : generateHeadsAndTails inst s ≠ [] := List.ne_nil_of_mem hQopt_mem
     set L := generateHeadsAndTails inst c ++ generateHeadsAndTails inst (c + 1) ++
       generateHeadsAndTails inst (c + 2) ++ generateHeadsAndTails inst (c + 3)
@@ -962,7 +1093,7 @@ theorem isOptimalPlan_solveCoGemFree {inst : PaintingInstance}
         | nil => exact (hne_s h3).elim
         | cons q qs => simp
     obtain ⟨hlen_res, _, hmax_res⟩ :=
-      (lem_heads_and_tails inst s (decodePlan inst.graph (L.headD []))).mp
+      (lem_heads_and_tails_lt inst s (decodePlan inst.graph (L.headD []))).mp
         ⟨L.headD [], hhead_mem, rfl⟩
     obtain ⟨D', _, hmax'⟩ := isMaximalTwelveCanonical_iff.mp hmax_res
     have hplan_res := (isCanonicalPlan_iff.mp (isMaximalCanonical_iff.mp hmax').1).1

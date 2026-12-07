@@ -35,8 +35,9 @@ Step-Sizes"* (`arXiv:2609.20409v1`):
   `Papers.arxiv_2609_20409.jacobianXX`, `Papers.arxiv_2609_20409.jacobianXY`,
   `Papers.arxiv_2609_20409.jacobianYX`, `Papers.arxiv_2609_20409.jacobianYY`, together with the
   Schur-complement drift matrix `Papers.arxiv_2609_20409.schurComplementDelta`.
-- **Two-time-scale stochastic approximation (TTSA) recursion (`\eqref{eq: TTSA update}`)**:
-  `Papers.arxiv_2609_20409.IsTTSARecursion` for constant step-sizes `α, β`.
+- **Two-time-scale stochastic approximation (TTSA) recursion (Eq. (1),
+  `Sections/introduction.tex:33`)**: `Papers.arxiv_2609_20409.IsTTSARecursion` for constant
+  step-sizes `α, β`.
 - **Mean-squared error and bias metrics**: `Papers.arxiv_2609_20409.mseX`,
   `Papers.arxiv_2609_20409.mseY`, `Papers.arxiv_2609_20409.biasX`,
   `Papers.arxiv_2609_20409.biasY`.
@@ -50,16 +51,16 @@ Step-Sizes"* (`arXiv:2609.20409v1`):
 
 ## Source correspondence
 
-- Section 1 (`\eqref{eq: TTSA update}`, `\mathrm{MSE}^x_k`, `\mathrm{MSE}^y_k`,
-  `\mathrm{Bias}^x_k`, `\mathrm{Bias}^y_k`): `IsTTSARecursion`, `mseX`, `mseY`, `biasX`, `biasY`.
-- Section 3 (`\label{assumption: Boundedness}`,
-  `\eqref{eq:def barF barG}`, `\nablafx`, `\nabla_y \bar{f}`, `\nabla_x \bar{g}`,
-  `\nablagy`): `AssumptionA1`, `AssumptionA2`, `avgFastField`, `avgSlowField`, `AssumptionA3`,
-  `AssumptionA4`, `jacobianXX`, `jacobianXY`, `jacobianYX`, `jacobianYY`.
-- Section 5 (`\label{assump : derivability}`, `\Delta`): `schurComplementDelta`, `AssumptionB1`.
+- Section 1 (Eq. (1), `\mathrm{MSE}^x_k`, `\mathrm{MSE}^y_k`, `\mathrm{Bias}^x_k`,
+  `\mathrm{Bias}^y_k`): `IsTTSARecursion`, `mseX`, `mseY`, `biasX`, `biasY`.
+- Section 3 (`A.1`--`A.4`, Eq. (3) at `Sections/settings_assumptions.tex:107`, `\nablafx`,
+  `\nabla_y \bar{f}`, `\nabla_x \bar{g}`, `\nablagy`): `AssumptionA1`, `AssumptionA2`,
+  `avgFastField`, `avgSlowField`, `AssumptionA3`, `AssumptionA4`, `jacobianXX`, `jacobianXY`,
+  `jacobianYX`, `jacobianYY`.
+- Section 5 (`B.1` at `Sections/bias.tex:5`, `\Delta`): `schurComplementDelta`, `AssumptionB1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,13 +84,13 @@ def clmToMatrix {ι₁ ι₂ : Type*} [DecidableEq ι₁]
 /-- Definitional expansion of `Papers.arxiv_2609_20409.clmToMatrix`. -/
 theorem clmToMatrix_def {ι₁ ι₂ : Type*} [DecidableEq ι₁]
     (T : EuclideanSpace ℝ ι₁ →L[ℝ] EuclideanSpace ℝ ι₂) :
-    clmToMatrix T = Matrix.of fun i j ↦ (T (EuclideanSpace.single j 1)) i := rfl
+    clmToMatrix T = Matrix.of fun i j ↦ (T (EuclideanSpace.single j 1)) i := by rfl
 
 /-- Entrywise evaluation of `Papers.arxiv_2609_20409.clmToMatrix`. -/
 @[simp, grind =]
 theorem clmToMatrix_apply {ι₁ ι₂ : Type*} [DecidableEq ι₁]
     (T : EuclideanSpace ℝ ι₁ →L[ℝ] EuclideanSpace ℝ ι₂) (i : ι₂) (j : ι₁) :
-    clmToMatrix T i j = (T (EuclideanSpace.single j 1)) i := rfl
+    clmToMatrix T i j = (T (EuclideanSpace.single j 1)) i := by rfl
 
 private lemma euclideanSpace_eq_sum_single {ι₁ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     (v : EuclideanSpace ℝ ι₁) :
@@ -164,7 +165,7 @@ theorem partialFDerivFst_def {ι_x ι_y E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → E)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) :
-    partialFDerivFst F x y = fderiv ℝ (fun x' ↦ F x' y) x := rfl
+    partialFDerivFst F x y = fderiv ℝ (fun x' ↦ F x' y) x := by rfl
 
 /-- Partial Fréchet derivative `∂₂ F(x, y)` with respect to the slow variable `y`. -/
 def partialFDerivSnd {ι_x ι_y E : Type*}
@@ -178,7 +179,7 @@ theorem partialFDerivSnd_def {ι_x ι_y E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → E)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) :
-    partialFDerivSnd F x y = fderiv ℝ (fun y' ↦ F x y') y := rfl
+    partialFDerivSnd F x y = fderiv ℝ (fun y' ↦ F x y') y := by rfl
 
 /-- Partial Jacobian matrix `∇_x f̄(x, y)` of the averaged fast field `f̄`. -/
 def jacobianXX {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq ι_x]
@@ -190,7 +191,7 @@ def jacobianXX {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq ι_x]
 theorem jacobianXX_def {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq ι_x]
     (f_bar : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_x)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) :
-    jacobianXX f_bar x y = clmToMatrix (partialFDerivFst f_bar x y) := rfl
+    jacobianXX f_bar x y = clmToMatrix (partialFDerivFst f_bar x y) := by rfl
 
 /-- Partial Jacobian matrix `∇_y f̄(x, y)` of the averaged fast field `f̄`. -/
 def jacobianXY {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq ι_y]
@@ -202,7 +203,7 @@ def jacobianXY {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq ι_y]
 theorem jacobianXY_def {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq ι_y]
     (f_bar : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_x)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) :
-    jacobianXY f_bar x y = clmToMatrix (partialFDerivSnd f_bar x y) := rfl
+    jacobianXY f_bar x y = clmToMatrix (partialFDerivSnd f_bar x y) := by rfl
 
 /-- Partial Jacobian matrix `∇_x ḡ(x, y)` of the averaged slow field `ḡ`. -/
 def jacobianYX {ι_x ι_y : Type*} [DecidableEq ι_x] [Fintype ι_y]
@@ -214,7 +215,7 @@ def jacobianYX {ι_x ι_y : Type*} [DecidableEq ι_x] [Fintype ι_y]
 theorem jacobianYX_def {ι_x ι_y : Type*} [DecidableEq ι_x] [Fintype ι_y]
     (g_bar : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_y)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) :
-    jacobianYX g_bar x y = clmToMatrix (partialFDerivFst g_bar x y) := rfl
+    jacobianYX g_bar x y = clmToMatrix (partialFDerivFst g_bar x y) := by rfl
 
 /-- Partial Jacobian matrix `∇_y ḡ(x, y)` of the averaged slow field `ḡ`. -/
 def jacobianYY {ι_x ι_y : Type*} [Fintype ι_y] [DecidableEq ι_y]
@@ -226,7 +227,7 @@ def jacobianYY {ι_x ι_y : Type*} [Fintype ι_y] [DecidableEq ι_y]
 theorem jacobianYY_def {ι_x ι_y : Type*} [Fintype ι_y] [DecidableEq ι_y]
     (g_bar : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_y)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) :
-    jacobianYY g_bar x y = clmToMatrix (partialFDerivSnd g_bar x y) := rfl
+    jacobianYY g_bar x y = clmToMatrix (partialFDerivSnd g_bar x y) := by rfl
 
 /-- Schur-complement effective slow Jacobian `Δ = J_{yy} - J_{yx} J_{xx}⁻¹ J_{xy}` evaluated at
 the equilibrium `(h(y^*), y^*)` (`\Delta` in Assumption B.1). -/
@@ -249,7 +250,7 @@ theorem schurComplementDelta_def {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq
     schurComplementDelta f_bar g_bar h yStar =
       jacobianYY g_bar (h yStar) yStar -
         jacobianYX g_bar (h yStar) yStar * (jacobianXX f_bar (h yStar) yStar)⁻¹ *
-          jacobianXY f_bar (h yStar) yStar := rfl
+          jacobianXY f_bar (h yStar) yStar := by rfl
 
 end PartialJacobians
 
@@ -258,8 +259,9 @@ end PartialJacobians
 section RecursionAndMetrics
 
 /-- Constant-step-size nonlinear two-time-scale stochastic approximation (TTSA) recursion
-`\eqref{eq: TTSA update}`:
+(Eq. (1), `Sections/introduction.tex:33`):
 `x_{k+1} = x_k - α • f(x_k, y_k, ξ_{k+1})` and `y_{k+1} = y_k - β • g(x_k, y_k, ξ_{k+1})`. -/
+@[expose]
 def IsTTSARecursion {ι_x ι_y Ξ Ω : Type*}
     (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_x)
     (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)
@@ -292,7 +294,7 @@ def mseX {ι_x ι_y Ω : Type*} [Fintype ι_x] [MeasurableSpace Ω] (μ : Measur
 theorem mseX_def {ι_x ι_y Ω : Type*} [Fintype ι_x] [MeasurableSpace Ω] (μ : Measure Ω)
     (h : EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_x)
     (x : ℕ → Ω → EuclideanSpace ℝ ι_x) (y : ℕ → Ω → EuclideanSpace ℝ ι_y) (k : ℕ) :
-    mseX μ h x y k = ∫ ω, ‖x k ω - h (y k ω)‖ ^ 2 ∂μ := rfl
+    mseX μ h x y k = ∫ ω, ‖x k ω - h (y k ω)‖ ^ 2 ∂μ := by rfl
 
 /-- Slow-iterate mean-squared error `\mathrm{MSE}^y_k = \mathbb{E}[\|y_k - y^*\|^2]`. -/
 def mseY {ι_y Ω : Type*} [Fintype ι_y] [MeasurableSpace Ω] (μ : Measure Ω)
@@ -302,7 +304,7 @@ def mseY {ι_y Ω : Type*} [Fintype ι_y] [MeasurableSpace Ω] (μ : Measure Ω)
 /-- Definitional expansion of `Papers.arxiv_2609_20409.mseY`. -/
 theorem mseY_def {ι_y Ω : Type*} [Fintype ι_y] [MeasurableSpace Ω] (μ : Measure Ω)
     (yStar : EuclideanSpace ℝ ι_y) (y : ℕ → Ω → EuclideanSpace ℝ ι_y) (k : ℕ) :
-    mseY μ yStar y k = ∫ ω, ‖y k ω - yStar‖ ^ 2 ∂μ := rfl
+    mseY μ yStar y k = ∫ ω, ‖y k ω - yStar‖ ^ 2 ∂μ := by rfl
 
 /-- Fast-iterate bias vector `\mathrm{Bias}^x_k = \mathbb{E}[x_k] - h(y^*)`. -/
 def biasX {ι_x ι_y Ω : Type*} [Fintype ι_x] [MeasurableSpace Ω] (μ : Measure Ω)
@@ -314,7 +316,7 @@ def biasX {ι_x ι_y Ω : Type*} [Fintype ι_x] [MeasurableSpace Ω] (μ : Measu
 theorem biasX_def {ι_x ι_y Ω : Type*} [Fintype ι_x] [MeasurableSpace Ω] (μ : Measure Ω)
     (h : EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_x) (yStar : EuclideanSpace ℝ ι_y)
     (x : ℕ → Ω → EuclideanSpace ℝ ι_x) (k : ℕ) :
-    biasX μ h yStar x k = (∫ ω, x k ω ∂μ) - h yStar := rfl
+    biasX μ h yStar x k = (∫ ω, x k ω ∂μ) - h yStar := by rfl
 
 /-- Slow-iterate bias vector `\mathrm{Bias}^y_k = \mathbb{E}[y_k] - y^*`. -/
 def biasY {ι_y Ω : Type*} [Fintype ι_y] [MeasurableSpace Ω] (μ : Measure Ω)
@@ -325,7 +327,7 @@ def biasY {ι_y Ω : Type*} [Fintype ι_y] [MeasurableSpace Ω] (μ : Measure Ω
 /-- Definitional expansion of `Papers.arxiv_2609_20409.biasY`. -/
 theorem biasY_def {ι_y Ω : Type*} [Fintype ι_y] [MeasurableSpace Ω] (μ : Measure Ω)
     (yStar : EuclideanSpace ℝ ι_y) (y : ℕ → Ω → EuclideanSpace ℝ ι_y) (k : ℕ) :
-    biasY μ yStar y k = (∫ ω, y k ω ∂μ) - yStar := rfl
+    biasY μ yStar y k = (∫ ω, y k ω ∂μ) - yStar := by rfl
 
 end RecursionAndMetrics
 
@@ -347,7 +349,8 @@ def stepSigmaAlgebra (x : ℕ → Ω → EuclideanSpace ℝ ι_x) (y : ℕ → �
 @[simp, grind =]
 theorem stepSigmaAlgebra_zero (x : ℕ → Ω → EuclideanSpace ℝ ι_x)
     (y : ℕ → Ω → EuclideanSpace ℝ ι_y) (ξ : ℕ → Ω → Ξ) :
-    stepSigmaAlgebra x y ξ 0 = MeasurableSpace.comap (fun ω ↦ (x 0 ω, y 0 ω)) inferInstance := rfl
+    stepSigmaAlgebra x y ξ 0 = MeasurableSpace.comap (fun ω ↦ (x 0 ω, y 0 ω)) inferInstance := by
+  rfl
 
 /-- Inductive step of `Papers.arxiv_2609_20409.stepSigmaAlgebra` at `k + 1`. -/
 @[simp, grind =]
@@ -355,7 +358,7 @@ theorem stepSigmaAlgebra_succ (x : ℕ → Ω → EuclideanSpace ℝ ι_x)
     (y : ℕ → Ω → EuclideanSpace ℝ ι_y) (ξ : ℕ → Ω → Ξ) (k : ℕ) :
     stepSigmaAlgebra x y ξ (k + 1) =
       stepSigmaAlgebra x y ξ k ⊔
-        MeasurableSpace.comap (fun ω ↦ (x (k + 1) ω, y (k + 1) ω, ξ (k + 1) ω)) inferInstance :=
+        MeasurableSpace.comap (fun ω ↦ (x (k + 1) ω, y (k + 1) ω, ξ (k + 1) ω)) inferInstance := by
   rfl
 
 /-- Monotonicity of `Papers.arxiv_2609_20409.stepSigmaAlgebra`. -/
@@ -395,7 +398,7 @@ theorem natFiltration_apply (x : ℕ → Ω → EuclideanSpace ℝ ι_x)
     (y : ℕ → Ω → EuclideanSpace ℝ ι_y) (ξ : ℕ → Ω → Ξ)
     (hx : ∀ k, Measurable (x k)) (hy : ∀ k, Measurable (y k)) (hξ : ∀ k, Measurable (ξ k))
     (k : ℕ) :
-    natFiltration x y ξ hx hy hξ k = stepSigmaAlgebra x y ξ k := rfl
+    natFiltration x y ξ hx hy hξ k = stepSigmaAlgebra x y ξ k := by rfl
 
 /-- `x k` is measurable with respect to `stepSigmaAlgebra x y ξ k` for every `k : ℕ`. -/
 theorem measurable_fast_stepSigmaAlgebra (x : ℕ → Ω → EuclideanSpace ℝ ι_x)
@@ -441,7 +444,8 @@ end FiltrationDef
 section Assumptions
 
 /-- Stationary averaged fast vector field
-`\bar{f}(x, y) = \sum_{\xi \in \Xi} \pi_{(x, y)}(\xi) f(x, y, \xi)` (`\eqref{eq:def barF barG}`). -/
+`\bar{f}(x, y) = \sum_{\xi \in \Xi} \pi_{(x, y)}(\xi) f(x, y, \xi)`
+(Eq. (3), `Sections/settings_assumptions.tex:107`). -/
 def avgFastField {ι_x ι_y Ξ : Type*} [Fintype Ξ] [DecidableEq Ξ]
     (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_x)
     (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
@@ -455,10 +459,11 @@ theorem avgFastField_def {ι_x ι_y Ξ : Type*} [Fintype Ξ] [DecidableEq Ξ]
     (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
     (hK : ∀ x y, (K x y).IsUnichain)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) :
-    avgFastField f K hK x y = ∑ ξ : Ξ, (hK x y).stationary ξ • f x y ξ := rfl
+    avgFastField f K hK x y = ∑ ξ : Ξ, (hK x y).stationary ξ • f x y ξ := by rfl
 
 /-- Stationary averaged slow vector field
-`\bar{g}(x, y) = \sum_{\xi \in \Xi} \pi_{(x, y)}(\xi) g(x, y, \xi)` (`\eqref{eq:def barF barG}`). -/
+`\bar{g}(x, y) = \sum_{\xi \in \Xi} \pi_{(x, y)}(\xi) g(x, y, \xi)`
+(Eq. (3), `Sections/settings_assumptions.tex:107`). -/
 def avgSlowField {ι_x ι_y Ξ : Type*} [Fintype Ξ] [DecidableEq Ξ]
     (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)
     (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
@@ -472,11 +477,12 @@ theorem avgSlowField_def {ι_x ι_y Ξ : Type*} [Fintype Ξ] [DecidableEq Ξ]
     (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
     (hK : ∀ x y, (K x y).IsUnichain)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) :
-    avgSlowField g K hK x y = ∑ ξ : Ξ, (hK x y).stationary ξ • g x y ξ := rfl
+    avgSlowField g K hK x y = ∑ ξ : Ξ, (hK x y).stationary ξ • g x y ξ := by rfl
 
 /-- **Assumption A.1**: there exist compact sets
 `\mathcal{X} \subset \mathbb{R}^{d_x}` and `\mathcal{Y} \subset \mathbb{R}^{d_y}` such that
 `x_k \in \mathcal{X}` and `y_k \in \mathcal{Y}` almost surely for all `k \ge 0`. -/
+@[expose]
 def AssumptionA1 {ι_x ι_y Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
     (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y))
     (x : ℕ → Ω → EuclideanSpace ℝ ι_x) (y : ℕ → Ω → EuclideanSpace ℝ ι_y) : Prop :=
@@ -495,6 +501,7 @@ theorem assumptionA1_iff {ι_x ι_y Ω : Type*} {mΩ : MeasurableSpace Ω} {μ :
 the finite state space `\Xi` with state-dependent unichain transition kernel `K_{(x, y)}` that is
 `L_K`-Lipschitz in `(x, y)` and satisfies the Markov property with respect to the natural
 filtration `\{\mathcal{F}_k\}_{k \ge 1}`. -/
+@[expose]
 def AssumptionA2 {ι_x ι_y Ξ Ω : Type*} [Fintype ι_x] [Fintype ι_y] [Fintype Ξ] [DecidableEq Ξ]
     {mΩ : MeasurableSpace Ω} (μ : Measure Ω) [MeasurableSpace Ξ]
     (x : ℕ → Ω → EuclideanSpace ℝ ι_x) (y : ℕ → Ω → EuclideanSpace ℝ ι_y) (ξ : ℕ → Ω → Ξ)
@@ -529,6 +536,7 @@ uniformly `L_f`-Lipschitz, `\bar{f}` is `\mu_f`-strongly monotone in its first a
 `\mathcal{X}` for every `y \in \mathcal{Y}` (`\mu_f > 0`), and
 `h : \mathbb{R}^{d_y} \to \mathbb{R}^{d_x}` is the fast equilibrium map satisfying
 `h(y) \in \mathcal{X}` and `\bar{f}(h(y), y) = 0` for all `y \in \mathcal{Y}`. -/
+@[expose]
 def AssumptionA3 {ι_x ι_y Ξ : Type*} [Fintype ι_x] [Fintype ι_y]
     (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_x)
     (f_bar : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_x)
@@ -561,6 +569,7 @@ theorem assumptionA3_iff {ι_x ι_y Ξ : Type*} [Fintype ι_x] [Fintype ι_y]
 uniformly `L_g`-Lipschitz, and for `\mu_g > 0`, `y \mapsto \bar{g}(h(y), y)` is 1-point
 `\mu_g`-strongly monotone on `\mathcal{Y}` with respect to `y^* \in \mathcal{Y}` satisfying
 `\bar{g}(h(y^*), y^*) = 0`. -/
+@[expose]
 def AssumptionA4 {ι_x ι_y Ξ : Type*} [Fintype ι_x] [Fintype ι_y]
     (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)
     (g_bar : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_y)
@@ -592,6 +601,7 @@ theorem assumptionA4_iff {ι_x ι_y Ξ : Type*} [Fintype ι_x] [Fintype ι_y]
 /-- **Assumption B.1**: `\bar{f}` and `\bar{g}` are `C^2` with
 uniformly bounded second Fréchet derivatives, and `-J_{xx}` and
 `-\Delta = -(J_{yy} - J_{yx} J_{xx}^{-1} J_{xy})` are Hurwitz stable. -/
+@[expose]
 def AssumptionB1 {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
     (f_bar : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_x)
     (g_bar : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → EuclideanSpace ℝ ι_y)

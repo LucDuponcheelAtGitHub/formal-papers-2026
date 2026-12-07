@@ -1,6 +1,8 @@
-# Geometric Mean-Based Pairwise Comparison Method with Reference Values — Statistical Approach (`arXiv:2607.10038v1`)
+# Geometric Mean-Based Pairwise Comparison Method with Reference Values — Statistical Approach (`arXiv:2607.10038v3`)
 
-Lean 4 formalization of Konrad Kułakowski, Kamil Pustelnik, and Jacek Szybowski, *"Geometric mean-based pairwise comparison method with the reference values - statistical approach"* (`arXiv:2607.10038v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Konrad Kułakowski, Kamil Pustelnik, and Jacek Szybowski, *"Geometric mean-based pairwise comparison method with the reference values - statistical approach"* (`arXiv:2607.10038v3`).
 
 ## Formalization Notes
 
@@ -15,14 +17,14 @@ Lean 4 formalization of Konrad Kułakowski, Kamil Pustelnik, and Jacek Szybowski
 - **Title**: *Geometric mean-based pairwise comparison method with the reference values -- statistical approach*
 - **Author(s)**: Konrad Kułakowski, Kamil Pustelnik, Jacek Szybowski
 - **Copyright**: Copyright © 2026 Konrad Kułakowski, Kamil Pustelnik, Jacek Szybowski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.10038 (`arXiv:2607.10038v1`); arXiv stat.ME (2026)
+- **Source**: https://arxiv.org/abs/2607.10038 (`arXiv:2607.10038v3`); arXiv stat.ME (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized Content**: Covers all mathematical definitions, equations, linear regression formulations, least-squares optimality and graph-reachability invertibility theorems, finite-sample unbiasedness and covariance identities, Student-$t$ confidence intervals, univariate and bivariate Student-$t$ order probabilities, quality indicators (`lcPOI`, `alPOI`), greedy tie-clustering algorithm, multi-expert ordinary and weighted least-squares group decision theory, and worked numerical examples across Sections 2–6 of `arXiv:2607.10038v1`.
+- **Formalized Content**: Covers all mathematical definitions, equations, linear regression formulations, least-squares optimality and graph-reachability invertibility theorems, finite-sample unbiasedness and covariance identities, Student-$t$ confidence intervals, univariate and bivariate Student-$t$ order probabilities, quality indicators (`lcPOI`, `alPOI`), greedy tie-clustering algorithm, multi-expert ordinary and weighted least-squares group decision theory, and worked numerical examples across Sections 2–6 of `arXiv:2607.10038v3`.
 - **Non-Theorem Figures**: Empirical simulation plots in Section 5.3 illustrate numerical Monte Carlo experiments and are outside the formal theorem statements.
 
 ## Module Map

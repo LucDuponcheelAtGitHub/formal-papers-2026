@@ -44,11 +44,11 @@ and Yong Su, *Solutions to several problems on infinite sumset configurations*
 All proofs in this module rely only on standard Lean axioms.
 
 ## Source correspondence
-* `sections/integers_A2.tex` (`\label{IA:sec:q323}`, lines 473–616):
-  `\label{IA:q:323}` (`Question323`, `not_question_323`), `\label{IA:thm:323}`
-  (`\label{IA:it:323dens}`, `thm_323`), `\label{IA:rem:323}`
-  (`rem_323_i`), `\label{IA:lem:sumfree}` (`lem_sumfree`), `\label{IA:lem:blocksep}`
-  (`lem_blocksep`), `\label{IA:lem:perblock}` (`lem_perblock`).
+* `sections/integers_A2.tex` (Subsection 9.2, lines 473–616):
+  Question 3.23 (`Question323`, `not_question_323`), Theorem 9.11
+  ((a), `thm_323`), Remark 9.12
+  (`rem_323_i`), Lemma 9.13 (`lem_sumfree`), Lemma 9.14
+  (`lem_blocksep`), Lemma 9.15 (`lem_perblock`).
 
 ## Formalization Notes
 None.

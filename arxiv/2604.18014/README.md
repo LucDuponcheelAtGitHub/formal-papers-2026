@@ -1,5 +1,7 @@
 # Exponential Quantum Space Advantage for Shannon Entropy Estimation in Data Streams
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Weijun Feng, Yongzhen Xu, Lvzhou Li, Gongde Guo, and Song Lin**, *"Exponential quantum space advantage for Shannon entropy estimation in data streams"* (`arXiv:2604.18014`).
 
 All compiled definitions, algorithms, lemmas, and theorems—including the underlying Brassard–Høyer–Mosca–Tapp (2002) Quantum Amplitude Estimation theorem and the Chakrabarti–Regev (2012) / Sherstov (2012) $\Omega(m)$ Gap Hamming Distance communication lower bound—are proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero megatheorems.

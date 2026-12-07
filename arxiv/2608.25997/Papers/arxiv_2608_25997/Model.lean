@@ -29,19 +29,19 @@ import TauCeti.Probability.Density
 /-!
 # Local Differential Privacy, Laplace Convolution Model, and NPMLE Existence
 
-Formalizes Section 2 (`\label{sec:preliminaries}`) and the 1D $W_1$-CDF identity
-(`\label{eq:w1-cdf-identity}`) of Yifei Xiong, Nianqiao Phyllis Ju, and Vinayak Rao,
-"Statistical Properties of Nonparametric MLE under Laplace Noise" (`arXiv:2608.25997`),
-on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+Formalizes Section 2 and the 1D $W_1$-CDF identity (Eq. (8)) of Yifei Xiong, Nianqiao Phyllis Ju,
+and Vinayak Rao, "Statistical Properties of Nonparametric MLE under Laplace Noise"
+(`arXiv:2608.25997`), on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
-1. **LDP (`\label{eq:ldp-def}`, `\label{prop:laplace-ldp}`)**: `SatisfiesLDP`,
+1. **LDP (Eq. (1), Proposition 2.2)**: `SatisfiesLDP`,
    `satisfiesLDP_of_density_le`, `laplaceMechanism_satisfiesLDP`,
    `laplaceMechanism_isDifferentiallyPrivate`.
-2. **Laplace convolution model (`\label{eq:model}`, `\label{eq:laplace-density}`)**:
+2. **Laplace convolution model (Eq. (2), Eq. (3))**:
    `laplaceKernel`, `mixtureDensity`, `mixtureMeasure`, `mixtureCdf` on
    `MeasureTheory.WassersteinIcc 1 (-a) a`.
-3. **1D $W_1$ identity (`\label{eq:w1-cdf-identity}`)**: `wassersteinDist_eq_integral_abs_cdf_sub`.
-4. **NPMLE (`\label{eq:npmle}`)**: `finsetMixture`, `laplaceLogLik`, `IsNPMLE`,
+3. **1D $W_1$ identity (Eq. (8))**:
+   `wassersteinDist_eq_lintegral_enorm_cdf_sub`, `wassersteinDist_eq_integral_abs_cdf_sub`.
+4. **NPMLE (Eq. (4))**: `finsetMixture`, `laplaceLogLik`, `IsNPMLE`,
    `exists_isNPMLE_finsetMixture`, `exists_isNPMLE` via Hahn–Banach separation and Carathéodory.
 -/
 

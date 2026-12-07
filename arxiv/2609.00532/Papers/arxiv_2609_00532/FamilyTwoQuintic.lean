@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaoqiang Wang, Jiawei He, Boru Yi, Dabin
    Zheng, "Solutions to Three Conjectures and an Open Problem on Binary BCH Codes",
-   arXiv:2609.00532 (v1), https://arxiv.org/abs/2609.00532. Original paper copyright (c) 2026
+   arXiv:2609.00532 (v2), https://arxiv.org/abs/2609.00532. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.FieldTheory.SplittingField.Construction
 
 Formalizes the second half of Section III.B of Xiaoqiang Wang, Jiawei He, Boru Yi, and Dabin
 Zheng, *Solutions to Three Conjectures and an Open Problem on Binary BCH Codes*
-(`arXiv:2609.00532v1`), determining the parameters of `\mathcal{C}_{(2, n, 5, 1)}` for
+(`arXiv:2609.00532v2`), determining the parameters of `\mathcal{C}_{(2, n, 5, 1)}` for
 `n = 2^{2s} + 2^s + 1`:
 
 1. **Five-root construction**: `exists_five_roots_family_two` constructs five
@@ -40,7 +40,7 @@ Zheng, *Solutions to Three Conjectures and an Open Problem on Binary BCH Codes*
 
 ## Source correspondence
 
-* `arXiv:2609.00532v1`, Section III.B: `\label{lem:V1I}`, Section III.B Theorem for
+* `arXiv:2609.00532v2`, Section III.B: `\label{lem:V1I}`, Section III.B Theorem for
   `\mathcal{C}_{(2, n, 5, 1)}`, Example 5, and Remark 3.
 
 ## Formalization Notes

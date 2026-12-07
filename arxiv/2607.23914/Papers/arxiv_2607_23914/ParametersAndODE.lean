@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Apratim Dey, "The Phase Transition in
-   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v1),
+   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v2),
    https://arxiv.org/abs/2607.23914. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Deterministic analysis of the phase-transition threshold $\gamma_*(\theta, \delt
 limiting overlap $\rho_*(\theta, \delta)$, the discrete Grönwall lemma, the cubic logistic ODE
 $\rho'(t) = \rho(t)(\alpha - \beta \rho(t)^2)$, its Taylor and Lipschitz bounds, and the
 critical-window deterministic profile and Section 4 transformation inversion for Apratim Dey,
-*The Phase Transition in Online PCA Depends on $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v1`).
+*The Phase Transition in Online PCA Depends on $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v2`).
 
 ## Main declarations
 

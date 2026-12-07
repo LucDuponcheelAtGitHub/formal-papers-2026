@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2608_18048.ReadKChernoff
 
 Elementary multiplicative Chernoff bounds (upper, tilt-$1/4$ lower, and adapted slice-peeling),
 exact product-measure law decomposition for `IsRandomKXOR`, and block independence lemmas used by
-`RandomSpecNorm` (Fact A.1) and `RandomCertificates` (Proposition A.2 and Lemma 3.5).
+`RandomSpecNorm` (Fact A.1) and `RandomCertificates` (Proposition A.2 and Lemma 3.7).
 -/
 
 public section

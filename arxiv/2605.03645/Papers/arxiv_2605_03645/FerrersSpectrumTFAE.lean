@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 Formalization of the second spectral moment identity, Abel summation converse from
 `HasConjugateLaplacianSpectrum` to `HasThresholdDurfeeCond`, the five-way equivalence
 `tfae_threshold_ferrers_spectrum`, and the concrete 14-vertex witness $C(2, 3, 4, 5)$ from
-Borg, Sciriha, and Sherman (`arXiv:2605.03645v1`).
+Borg, Sciriha, and Sherman (`arXiv:2605.03645v2`).
 
 ## Main declarations
 

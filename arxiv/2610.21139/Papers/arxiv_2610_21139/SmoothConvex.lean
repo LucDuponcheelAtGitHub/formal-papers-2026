@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,17 +51,17 @@ Foundational deterministic optimization setup on `EuclideanSpace ℝ (Fin d)` fo
 ## Source correspondence
 
 Anchored to Swati Gupta and Tianjiao Li, *When is a better LLM worth paying for? Stochastic
-Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
+Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139v1`
 (`main_arXiv.tex`):
 
-- Section 1 (`\eqref{eq:problem}`, Footnote 2): `IsSmoothStronglyConvex`,
+- Section 1 (`Eq. (1.1)`, Footnote 2): `IsSmoothStronglyConvex`,
   `isSmoothStronglyConvex_iff_strongConvexOn_hasLipschitzGrad`,
   `existsUnique_isMinOn_of_isSmoothStronglyConvex`, `optPoint`, `optVal`.
 - Section 5.2 (quadratic regularization): `gradient_add_half_norm_sub_sq`,
   `IsSmoothStronglyConvex.add_half_norm_sub_sq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_21139
 
@@ -89,17 +89,17 @@ theorem isSmoothStronglyConvex_def {d : ℕ} (μ L : ℝ) (f : EuclideanSpace �
         ∀ x y : EuclideanSpace ℝ (Fin d),
           μ / 2 * ‖x - y‖ ^ 2 ≤ f x - f y - inner ℝ (gradient f y) (x - y) ∧
             f x - f y - inner ℝ (gradient f y) (x - y) ≤ L / 2 * ‖x - y‖ ^ 2) :=
-  rfl
+  by rfl
 
 /-- Logical equivalence unfolding `IsSmoothStronglyConvex`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSmoothStronglyConvex_iff {d : ℕ} {μ L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsSmoothStronglyConvex μ L f ↔
       0 < μ ∧ μ ≤ L ∧ Differentiable ℝ f ∧
         ∀ x y : EuclideanSpace ℝ (Fin d),
           μ / 2 * ‖x - y‖ ^ 2 ≤ f x - f y - inner ℝ (gradient f y) (x - y) ∧
             f x - f y - inner ℝ (gradient f y) (x - y) ≤ L / 2 * ‖x - y‖ ^ 2 :=
-  Iff.rfl
+  by rfl
 
 section SmoothStronglyConvexAPI
 
@@ -407,7 +407,7 @@ theorem optPoint_def {μ L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hXconv : Convex ℝ X) (hf : IsSmoothStronglyConvex μ L f) :
     optPoint X hXne hXclosed hXconv hf =
       (existsUnique_isMinOn_of_isSmoothStronglyConvex X hXne hXclosed hXconv hf).choose :=
-  rfl
+  by rfl
 
 /-- The optimal solution `optPoint` belongs to `X`. -/
 theorem optPoint_mem {μ L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -463,7 +463,7 @@ noncomputable def optVal (X : Set (EuclideanSpace ℝ (Fin d)))
 theorem optVal_def (X : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) :
     optVal X f = sInf (f '' X) :=
-  rfl
+  by rfl
 
 /-- If `xStar ∈ X` minimizes `f` on `X`, then `optVal X f = f xStar`. -/
 theorem optVal_eq_of_isMinOn {X : Set (EuclideanSpace ℝ (Fin d))}

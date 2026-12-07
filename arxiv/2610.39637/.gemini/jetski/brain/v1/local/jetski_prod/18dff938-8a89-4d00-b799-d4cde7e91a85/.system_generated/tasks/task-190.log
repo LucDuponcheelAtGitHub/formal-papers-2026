@@ -1,6 +1,0 @@
-✔ [2/5] Built Axioms (3.2s)
-✔ [4/5] Built Axioms:c.o (1.7s)
-✔ [5/5] Built axioms:exe (1.8s)
-duplicate-declarations: checked 45 local modules and 6950 dependency modules; no duplicate declarations.
-axioms: audited 4811 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.MeasureTheory.kmrr_exists_folner_progressive_system"]

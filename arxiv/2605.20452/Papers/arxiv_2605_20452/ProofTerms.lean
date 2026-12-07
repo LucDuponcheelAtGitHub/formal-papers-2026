@@ -30,14 +30,17 @@ completeness `Derives.exists_proofTerm`.
   assumption index generation.
 - `ProofTerm.Derives`, `ProofTerm.Proves`: proof-term derivation judgment and closed proof-term
   derivability without free assumption variables.
-- `ProofTerm.freeAssms_subset`, `ProofTerm.toDerives`, `ProofTerm.Proves.toProvable`: free
-  assumption soundness and erasure into `Derives` and `Provable`.
+- `ProofTerm.freeAssms_subset`, `ProofTerm.toDerives`, `ProofTerm.Proves.toProvable`,
+  `ProofTerm.Proves.weakening`: free assumption soundness, weakening, and erasure into
+  `Derives` and `Provable`.
 - `Papers.arxiv_2605_20452.derives_iff_exists_proofTerm`, `Derives.exists_proofTerm`,
   `provable_iff_exists_proofTerm`, `Provable.exists_proofTerm`: completeness of proof terms.
+- `Papers.arxiv_2605_20452.efqProofTermMA`, `efqProofTermMA_proves`: computable
+  $\mathsf{MA}^\omega$-proof-term synthesizer for Lemma 2.9 ($\mathbf{F} \to A$).
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 2.1, Remark 2.4,
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 2.1, Remark 2.4,
   Definition 2.7 (`def:ProofTerms`), Remark 2.8).
 
 ## Formalization Notes
@@ -407,6 +410,11 @@ theorem Proves.toProvable {sys : System} {M : ProofTerm} {A : Formula} (h : M.Pr
     Provable sys A :=
   (provable_iff sys A).mpr (toDerives ((proves_iff sys M A).mp h))
 
+/-- Weakening a closed proof-term derivation `M.Proves sys A` into any context `Γ`. -/
+theorem Proves.weakening {sys : System} {Γ : List (ℕ × Formula)} {M : ProofTerm} {A : Formula}
+    (h : M.Proves sys A) : M.Derives sys Γ A :=
+  ((proves_iff sys M A).mp h).weakening (fun _ hp ↦ absurd hp List.not_mem_nil)
+
 /-! ### Well-Formedness and Derived Combinators -/
 
 namespace Derives
@@ -594,5 +602,128 @@ free assumption variables. -/
 theorem Provable.exists_proofTerm {sys : System} {A : Formula} (h : Provable sys A) :
     ∃ M : ProofTerm, M.Proves sys A :=
   provable_iff_exists_proofTerm.mp h
+
+/-! ### Computable Proof-Term Synthesizer for $\mathsf{MA}^\omega$ Ex-Falso Quodlibet -/
+
+private def efqDepth : Formula → ℕ
+  | .bot | .atom _ => 0 | .all _ A | .ex _ A => efqDepth A + 1
+  | .imp A B | .and A B | .or A B => max (efqDepth A) (efqDepth B) + 1
+
+private lemma efqDepth_open (k : ℕ) (u : Term) (A : Formula) :
+    efqDepth (A.openFormula k u) = efqDepth A := by
+  induction A generalizing k <;> simp_all [efqDepth]
+
+private lemma isMAForm_open_fvar {k x : ℕ} {τ : Ty} {A : Formula}
+    (hbv : A.bvarHasType k τ = true) :
+    (A.openFormula k (.fvar x τ)).isMAForm = A.isMAForm := by
+  induction A generalizing k <;> simp_all [Term.typeOf_openTerm]
+
+/-- Computable $\mathsf{MA}^\omega$-proof term synthesizing $\mathbf{F} \to A$ (Lemma 2.9). -/
+def efqProofTermMA : Formula → ProofTerm
+  | .bot => .botPlus
+  | .atom t =>
+    let P : Formula := .imp .falsehood (.atom (.bvar 0 .bool))
+    let mTt : ProofTerm := .impIntro 0 .falsehood .truth
+    let mFf : ProofTerm := .impIntro 0 .falsehood (.avar 0 .falsehood)
+    .impElim (.impElim ((ProofTerm.boolCases P).allElim t) mTt) mFf
+  | .imp B C =>
+    .impIntro 0 .falsehood (.impIntro 1 B (.impElim (efqProofTermMA C) (.avar 0 .falsehood)))
+  | .and B C =>
+    .impIntro 0 .falsehood (.pair
+      (.impElim (efqProofTermMA B) (.avar 0 .falsehood))
+      (.impElim (efqProofTermMA C) (.avar 0 .falsehood)))
+  | .all τ B =>
+    let x := B.maxFVar
+    .impIntro 0 .falsehood
+      (.allIntro τ x (.impElim (efqProofTermMA (B.openFormula 0 (.fvar x τ))) (.avar 0 .falsehood)))
+  | .or _ _ | .ex _ _ => .truth
+termination_by A => efqDepth A
+decreasing_by
+  all_goals solve
+    | (rw [efqDepth_open]; simp [efqDepth])
+    | (simp [efqDepth]; omega)
+
+private lemma efqProofTermMA_proves_aux (n : ℕ) :
+    ∀ {A : Formula}, efqDepth A ≤ n → A.isMAForm = true →
+      A.noLooseBVar 0 = true → A.WellTyped = true →
+      (efqProofTermMA A).Proves .MA (.imp .falsehood A) := by
+  induction n with
+  | zero =>
+    intro A hsz hMA hnl _
+    cases A with
+    | bot => rw [efqProofTermMA, ProofTerm.proves_iff]; exact .botPlus rfl
+    | atom t =>
+      have ht : t.typeOf = some .bool := by simpa using hMA
+      let ab : Formula := .atom (.bvar 0 .bool)
+      let P : Formula := .imp .falsehood ab
+      have hP : System.MA.HasFormula P = true := by simp [P, ab, Formula.falsehood_def]
+      have hPbv : P.bvarHasType 0 .bool = true := by simp [P, ab, Formula.falsehood_def]
+      have hPnl : P.noLooseBVar 1 = true := by simp [P, ab, Formula.falsehood_def]
+      have hPwt : P.WellTyped = true := by simp [P, ab]
+      have hbc : ((ProofTerm.boolCases P).allElim t).Derives .MA []
+          ((Formula.imp (P.openFormula 0 .tt) (.imp (P.openFormula 0 .ff) P)).openFormula 0 t) :=
+        ProofTerm.Derives.allE (.boolCases hP hPbv hPnl hPwt) ht (by simpa using hnl)
+      simp only [P, ab, Formula.openFormula_imp, Formula.openFormula_atom,
+        Formula.openFormula_of_noLooseBVar (ValidSys.ff (sys := .MA)).nl,
+        Term.openTerm_tt, Term.openTerm_ff, Term.openTerm_bvar, ↓reduceIte] at hbc
+      rw [← Formula.top_def, ← Formula.falsehood_def] at hbc
+      rw [efqProofTermMA, ProofTerm.proves_iff]
+      refine .impElim (.impElim hbc ?_) ?_
+      · exact .impIntro ValidSys.ff .truth
+      · exact .impIntro ValidSys.ff (.avar ValidSys.ff List.mem_cons_self)
+    | _ => simp [efqDepth] at hsz
+  | succ n ih =>
+    intro A hsz hMA hnl hwt
+    cases A with
+    | bot => exact ih (Nat.zero_le _) hMA hnl hwt
+    | atom _ => exact ih (Nat.zero_le _) hMA hnl hwt
+    | imp B C =>
+      simp only [Formula.isMAForm_imp, Formula.noLooseBVar_imp, Formula.wellTyped_imp,
+        Bool.and_eq_true] at hMA hnl hwt
+      have hC := ih (by simp [efqDepth] at hsz; omega) hMA.2 hnl.2 hwt.2
+      have vB : ValidSys .MA B := ⟨by simpa using hMA.1, hnl.1, hwt.1⟩
+      rw [efqProofTermMA, ProofTerm.proves_iff]
+      refine .impIntro ValidSys.ff (.impIntro vB (.impElim hC.weakening
+        (.avar ValidSys.ff (List.mem_cons_of_mem _ List.mem_cons_self))))
+    | and B C =>
+      simp only [Formula.isMAForm_and, Formula.noLooseBVar_and, Formula.wellTyped_and,
+        Bool.and_eq_true] at hMA hnl hwt
+      have hB := ih (by simp [efqDepth] at hsz; omega) hMA.1 hnl.1 hwt.1
+      have hC := ih (by simp [efqDepth] at hsz; omega) hMA.2 hnl.2 hwt.2
+      rw [efqProofTermMA, ProofTerm.proves_iff]
+      exact .impIntro ValidSys.ff (.pair
+        (.impElim hB.weakening (.avar ValidSys.ff List.mem_cons_self))
+        (.impElim hC.weakening (.avar ValidSys.ff List.mem_cons_self)))
+    | all τ B =>
+      simp only [Formula.isMAForm_all, Formula.noLooseBVar_all, Formula.wellTyped_all,
+        Bool.and_eq_true] at hMA hnl hwt
+      let x := B.maxFVar
+      have hxMA : (B.openFormula 0 (.fvar x τ)).isMAForm = true := by
+        rwa [isMAForm_open_fvar hwt.1]
+      have hxnl : (B.openFormula 0 (.fvar x τ)).noLooseBVar 0 = true :=
+        noLooseBVar_openFormula (by simp) hnl
+      have hxwt : (B.openFormula 0 (.fvar x τ)).WellTyped = true :=
+        wellTyped_openFormula (by simp) hwt.2
+      have hBx := ih (by rw [efqDepth_open]; simp [efqDepth] at hsz; omega) hxMA hxnl hxwt
+      have hBxNil : (efqProofTermMA (B.openFormula 0 (.fvar x τ))).freeAssms = [] :=
+        ProofTerm.Proves.freeAssms_eq_nil hBx
+      have vAll : ValidSys .MA (.all τ B) := ValidSys.all (by simpa using hMA) hwt.1 hnl hwt.2
+      rw [efqProofTermMA, ProofTerm.proves_iff]
+      refine .impIntro ValidSys.ff (ProofTerm.Derives.allI vAll
+        (Formula.hasFVar_of_maxFVar_le (Nat.le_refl _)) (fun p hp ↦ ?_)
+        (.impElim hBx.weakening (.avar ValidSys.ff List.mem_cons_self)))
+      dsimp only [x] at hBxNil
+      simp only [ProofTerm.freeAssms_impElim, ProofTerm.freeAssms_avar, hBxNil, List.nil_append,
+        List.mem_singleton] at hp
+      subst hp; simp [Formula.falsehood_def]
+    | or _ _ | ex _ _ => simp at hMA
+
+/-- Soundness of `efqProofTermMA`: for every locally closed, well-typed
+$\mathsf{MA}^\omega$-formula $A$, `efqProofTermMA A` is a closed proof term deriving
+$\mathbf{F} \to A$. -/
+theorem efqProofTermMA_proves {A : Formula} (hMA : A.isMAForm = true)
+    (hnl : A.noLooseBVar 0 = true) (hwt : A.WellTyped = true) :
+    (efqProofTermMA A).Proves .MA (.imp .falsehood A) :=
+  efqProofTermMA_proves_aux (efqDepth A) (Nat.le_refl _) hMA hnl hwt
 
 end Papers.arxiv_2605_20452

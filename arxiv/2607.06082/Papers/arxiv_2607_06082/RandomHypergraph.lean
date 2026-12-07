@@ -11,11 +11,11 @@ See README.md. -/
 
 public import PaperLib.Combinatorics.Hypergraph.Defs
 public import Mathlib.Probability.Combinatorics.BinomialRandomGraph.Defs
-public import Papers.arxiv_2607_06082.Defs
-public import Papers.arxiv_2607_06082.RandomColoring
+public import Mathlib.Probability.Distributions.Binomial
 
 import PaperLib.Probability.Combinatorics.SchwartzJanson
 import PaperLib.Probability.Combinatorics.SetBernoulli.Basic
+import Papers.arxiv_2607_06082.RandomColoring
 
 /-!
 # Erdős–Rényi Random $r$-Uniform Hypergraph $G^r(n, p)$

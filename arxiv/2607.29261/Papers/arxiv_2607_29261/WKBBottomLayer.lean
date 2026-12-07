@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2607_29261.GoverningEquations
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -50,10 +51,11 @@ depth-dependent density $\rho(z)$ via the WKB approximation.
 
 ## Source correspondence
 
-- `manuscript.tex`, Section 3 (`\label{ekman fondo}`,
-  `\label{derivative}`, `\label{bound derivative}`, lines 280–363).
+- `manuscript.tex`, Section 3 (Eq. (19) at `manuscript.tex:278-280`, Eq. (26) at
+  `manuscript.tex:313-317`, Eq. (28) at `manuscript.tex:329-333`, and numerical example at
+  `manuscript.tex:337-351`).
   See `README.md#formalization-notes` for details on the complex hyperbolic tangent bound in the
-  WKB subleading term.
+  WKB subleading term and the linear-density numerical example.
 -/
 
 public section
@@ -138,7 +140,7 @@ theorem norm_wkbWaveNumber (f : ℝ) (ρ : ℝ → ℝ) (m₀ z : ℝ) :
     Real.norm_of_nonneg (wkbMu_nonneg f ρ m₀ z)]
 
 /-- Dispersion relation $\kappa(z)^2 = \mathrm{i} f \rho(z) / \mathfrak{m}$
-(`\eqref{ekman fondo}`). -/
+(Section 3, Eq. (19), `manuscript.tex:278-280`). -/
 theorem wkbWaveNumber_sq {f m₀ : ℝ} {ρ : ℝ → ℝ} {z : ℝ}
     (hf : 0 < f) (hm₀ : 0 < m₀) (hρ : 0 ≤ ρ z) :
     (wkbWaveNumber f ρ m₀ z) ^ 2 = I * (f : ℂ) * (ρ z : ℂ) / (m₀ : ℂ) := by
@@ -523,7 +525,8 @@ private theorem cpow_neg_half_mul_self {w : ℂ} (hw : w ≠ 0) :
   congr 1
   norm_num
 
-/-- Exact derivative of the WKB bottom-layer profile (`\eqref{derivative}`):
+/-- Exact derivative of the WKB bottom-layer profile (Section 3, Eq. (26),
+`manuscript.tex:313-317`):
 $U_{\mathrm{WKB}}'(z) = \frac{U_D \kappa(-D)^{1/2}}{\sinh(J)}
 \left(\kappa(z)^{1/2}\cosh(I(z)) - \frac{1}{2}\kappa(z)^{-3/2}\kappa'(z)\sinh(I(z))\right)$. -/
 theorem hasDerivAt_wkbBottomSolution {H D f m₀ ρ' z : ℝ} {ρ : ℝ → ℝ} {UD : ℂ}
@@ -656,7 +659,7 @@ theorem norm_tanh_le_coth_re {w : ℂ} (hw : 0 < w.re) :
   exact div_le_div₀ hcosh_pos.le hnum hsinh_pos hden
 
 /-- Counterexample to the unrestricted complex inequality $|\tanh(I(z))| \le 1$ in Section 3
-(`manuscript.tex`, lines 326–328): at $w = (1 + \mathrm{i})\frac{\pi}{2}$ (which arises from
+(`manuscript.tex`, lines 319–323): at $w = (1 + \mathrm{i})\frac{\pi}{2}$ (which arises from
 $I(z) = \int_{-H}^z (1 + \mathrm{i})\mu(s)\,\mathrm{d}s$ when $\int_{-H}^z \mu(s)\,\mathrm{d}s =
 \pi/2$), one has $\mathrm{Re}(w) = \pi/2 > 0$ yet $\|\tanh(w)\| > 1$. -/
 theorem norm_tanh_gt_one_at_half_pi :
@@ -719,6 +722,26 @@ theorem wkb_subleading_term_ratio_bound_of_re_pos {κ κ' w : ℂ} (hκ : κ ≠
       ‖κ' / (2 * κ ^ 2)‖ * (Real.cosh w.re / Real.sinh w.re) := by
   rw [wkb_subleading_ratio_eq hκ, norm_mul]
   exact mul_le_mul_of_nonneg_left (norm_tanh_le_coth_re hw) (norm_nonneg _)
+
+/-- Direct counterexample to the unrestricted subleading-term ratio inequality in Section 3
+(`manuscript.tex`, lines 319–323): whenever $\kappa \neq 0$, $\kappa' \neq 0$, and
+$w = (1 + \mathrm{i})\frac{\pi}{2}$, the subleading ratio strictly exceeds
+$\|\kappa' / (2\kappa^2)\|$. -/
+theorem wkb_subleading_term_ratio_counterexample {κ κ' : ℂ} (hκ : κ ≠ 0) (hκ' : κ' ≠ 0) :
+    ‖κ' / (2 * κ ^ 2)‖ <
+      ‖((1 / 2 : ℂ) * κ ^ (-(3 : ℂ) / 2) * κ' *
+          Complex.sinh (((1 : ℂ) + Complex.I) * ((Real.pi / 2 : ℝ) : ℂ))) /
+        (κ ^ ((1 : ℂ) / 2) *
+          Complex.cosh (((1 : ℂ) + Complex.I) * ((Real.pi / 2 : ℝ) : ℂ)))‖ := by
+  rw [wkb_subleading_ratio_eq hκ, norm_mul]
+  have hpos : 0 < ‖κ' / (2 * κ ^ 2)‖ := by
+    rw [norm_pos_iff]
+    exact div_ne_zero hκ' (mul_ne_zero (by norm_num) (pow_ne_zero 2 hκ))
+  calc
+    ‖κ' / (2 * κ ^ 2)‖ = ‖κ' / (2 * κ ^ 2)‖ * 1 := (mul_one _).symm
+    _ < ‖κ' / (2 * κ ^ 2)‖ *
+          ‖Complex.tanh (((1 : ℂ) + Complex.I) * ((Real.pi / 2 : ℝ) : ℂ))‖ :=
+        mul_lt_mul_of_pos_left norm_tanh_gt_one_at_half_pi hpos
 
 private theorem one_add_I_eq_polar :
     ((1 : ℂ) + I) = (Real.sqrt 2 : ℝ) * Complex.exp ((Real.pi / 4 : ℝ) * I) := by
@@ -816,8 +839,9 @@ private theorem wkbWaveNumber_mul_cpow_half {f m₀ : ℝ} {ρ : ℝ → ℝ} {z
   rw [hreal]
   ring
 
-/-- Exact bottom boundary derivative $U_{\mathrm{WKB}}'(-H)$ (`\eqref{bound derivative}`):
-because $\sinh(I(-H)) = \sinh(0) = 0$, the subleading $\kappa'(-H)$ term vanishes identically. -/
+/-- Exact bottom boundary derivative $U_{\mathrm{WKB}}'(-H)$ (Section 3, Eq. (28),
+`manuscript.tex:329-333`): because $\sinh(I(-H)) = \sinh(0) = 0$, the subleading $\kappa'(-H)$
+term vanishes identically. -/
 theorem deriv_wkbBottomSolution_bottom {H D f m₀ ρ' : ℝ} {ρ : ℝ → ℝ} {UD : ℂ}
     (hf : 0 < f) (hm₀ : 0 < m₀) (hρ_cont : Continuous ρ)
     (hρ_pos_H : 0 < ρ (-H)) (hρ_pos_D : 0 < ρ (-D))
@@ -831,7 +855,8 @@ theorem deriv_wkbBottomSolution_bottom {H D f m₀ ρ' : ℝ} {ρ : ℝ → ℝ}
     wkbWaveNumber_mul_cpow_half hf hm₀ hρ_pos_H hρ_pos_D]
   ring
 
-/-- Density form of the exact bottom boundary derivative (`\eqref{bound derivative}`):
+/-- Density form of the exact bottom boundary derivative (Section 3, Eq. (28),
+`manuscript.tex:329-333`):
 $U_{\mathrm{WKB}}'(-H) = U_D \left(\frac{\mathrm{i} f}{\mathfrak{m}}\right)^{1/2}
 \frac{(\rho(-H)\rho(-D))^{1/4}}{\sinh(J)}$. -/
 theorem deriv_wkbBottomSolution_bottom_eq_density {H D f m₀ ρ' : ℝ} {ρ : ℝ → ℝ} {UD : ℂ}
@@ -1291,5 +1316,175 @@ theorem wkb_linear_density_example_bottom_deriv_norm_le (UD : ℂ) :
   exact hbound.trans
     ((div_le_div_of_nonneg_right hnum_le (lt_trans (pow_pos h10_pos 2710) hsinh_gt).le).trans
       hquot)
+
+/-- Rigorous upper bound on $\mathrm{Re}(J)$ for the Section 3 linear-density example
+(`manuscript.tex`, lines 342–347): $\mathrm{Re}(J) < 6500$, showing that the preprint's
+value $6700$ is inflated by rounding $\sqrt{1/20} \approx 0.2236$ up to $0.23$. -/
+theorem wkb_linear_density_example_totalPhase_re_lt :
+    (wkbTotalPhase 1000 100 (1e-4) wkbLinearExampleDensity (1e-3)).re < 6500 := by
+  have hcont : Continuous wkbLinearExampleDensity := by
+    unfold wkbLinearExampleDensity
+    fun_prop
+  have hkap_cont := continuous_wkbWaveNumber (f := 1e-4) (m₀ := 1e-3) hcont
+  rw [wkbTotalPhase_re_eq 1000 100 (1e-4) wkbLinearExampleDensity (1e-3)
+    (hkap_cont.intervalIntegrable _ _)]
+  have hmu_eq : ∀ z, wkbMu (1e-4) wkbLinearExampleDensity (1e-3) z =
+      Real.sqrt (1 / 20) * Real.sqrt (wkbLinearExampleDensity z) := by
+    intro z
+    rw [wkbMu_apply, ← Real.sqrt_mul (by norm_num)]
+    congr 1
+    ring
+  simp_rw [hmu_eq, wkbLinearExampleDensity_apply]
+  rw [intervalIntegral.integral_const_mul,
+    wkb_linear_density_phase_integral (by norm_num) (by norm_num) (by norm_num)]
+  have hsqrt_pre : Real.sqrt (1 / 20) < (224 / 1000 : ℝ) := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    norm_num
+  have h1050 : (1050 : ℝ) ^ ((3 : ℝ) / 2) = 1050 * Real.sqrt 1050 := by
+    have hsplit : (3 : ℝ) / 2 = 1 + (1 : ℝ) / 2 := by norm_num
+    rw [hsplit, Real.rpow_add (by norm_num), Real.rpow_one, ← Real.sqrt_eq_rpow]
+  have h1020 : (1020 : ℝ) ^ ((3 : ℝ) / 2) = 1020 * Real.sqrt 1020 := by
+    have hsplit : (3 : ℝ) / 2 = 1 + (1 : ℝ) / 2 := by norm_num
+    rw [hsplit, Real.rpow_add (by norm_num), Real.rpow_one, ← Real.sqrt_eq_rpow]
+  have hsqrt_1050 : Real.sqrt 1050 < (32404 / 1000 : ℝ) := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    norm_num
+  have hsqrt_1020 : (31937 / 1000 : ℝ) < Real.sqrt 1020 := by
+    rw [Real.lt_sqrt (by norm_num)]
+    norm_num
+  rw [h1050, h1020]
+  have hdiff : 1050 * Real.sqrt 1050 - 1020 * Real.sqrt 1020 < (1449 : ℝ) := by
+    linarith
+  have hsqrt_le : Real.sqrt 1020 ≤ Real.sqrt 1050 := Real.sqrt_le_sqrt (by norm_num)
+  have hdiff_nonneg : 0 ≤ 1050 * Real.sqrt 1050 - 1020 * Real.sqrt 1020 := by
+    nlinarith [Real.sqrt_nonneg 1020]
+  have hcoeff : 2 * ((1000 : ℝ) - 100) / (3 * (1050 - 1020)) = 20 := by norm_num
+  rw [hcoeff]
+  calc
+    Real.sqrt (1 / 20) * (20 * (1050 * Real.sqrt 1050 - 1020 * Real.sqrt 1020))
+        < (224 / 1000 : ℝ) * (20 * 1449) := by
+          nlinarith [Real.sqrt_nonneg (1 / 20)]
+    _ < 6500 := by norm_num
+
+/-- Rigorous lower bound on $\|U_{\mathrm{WKB}}'(-1000)\|$ for the Section 3 linear-density
+example (`manuscript.tex`, lines 348–350): whenever $U_D \neq 0$, the exact WKB boundary
+derivative norm strictly exceeds the preprint's rounding-inflated bound
+$35 \|U_D\| \cdot 10^{-2910}$. -/
+theorem wkb_linear_density_example_bottom_deriv_norm_gt {UD : ℂ} (hUD : UD ≠ 0) :
+    35 * ‖UD‖ * (10 : ℝ) ^ (-2910 : ℝ) <
+      ‖deriv (wkbBottomSolution 1000 100 (1e-4) wkbLinearExampleDensity (1e-3) UD) (-1000)‖ := by
+  have hcont : Continuous wkbLinearExampleDensity := by
+    unfold wkbLinearExampleDensity
+    fun_prop
+  have hat_H : wkbLinearExampleDensity (-1000) = 1050 := by
+    simp [wkbLinearExampleDensity_apply]
+    norm_num
+  have hat_D : wkbLinearExampleDensity (-100) = 1020 := by
+    simp [wkbLinearExampleDensity_apply]
+  have hderiv : HasDerivAt wkbLinearExampleDensity
+      (-((1050 - 1020) / (1000 - 100))) (-1000) := by
+    unfold wkbLinearExampleDensity
+    have h1 : HasDerivAt (fun s : ℝ ↦ -100 - s) (-1) (-1000) :=
+      (hasDerivAt_id (-1000)).const_sub (-100)
+    have h2 := (h1.const_mul ((1050 - 1020) / (1000 - 100))).const_add 1020
+    convert h2 using 1
+    ring
+  rw [deriv_wkbBottomSolution_bottom_eq_density (H := 1000) (D := 100) (f := 1e-4) (m₀ := 1e-3)
+    (UD := UD) (by norm_num) (by norm_num) hcont (by linarith) (by linarith) hderiv,
+    hat_H, hat_D]
+  rw [norm_div, norm_mul, norm_mul]
+  have hifm_ne : I * ((1e-4 : ℝ) : ℂ) / ((1e-3 : ℝ) : ℂ) ≠ 0 := by norm_num
+  have hnorm_ifm : ‖(I * ((1e-4 : ℝ) : ℂ) / ((1e-3 : ℝ) : ℂ)) ^ ((1 : ℂ) / 2)‖ =
+      Real.sqrt ((1e-4 : ℝ) / 1e-3) := by
+    rw [Complex.norm_cpow_of_ne_zero hifm_ne, norm_div, norm_mul, Complex.norm_I, one_mul,
+      Complex.norm_real, Real.norm_of_nonneg (by norm_num), Complex.norm_real,
+      Real.norm_of_nonneg (by norm_num), Real.sqrt_eq_rpow]
+    have him : (((1 : ℂ) / 2)).im = 0 := by norm_num
+    have hre : (((1 : ℂ) / 2)).re = (1 : ℝ) / 2 := by norm_num
+    rw [him, mul_zero, Real.exp_zero, div_one, hre]
+  have hnorm_rho : ‖((((1050 : ℝ) * 1020) ^ ((1 : ℝ) / 4) : ℝ) : ℂ)‖ =
+      ((1050 : ℝ) * 1020) ^ ((1 : ℝ) / 4) := by
+    rw [Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _)]
+  rw [hnorm_ifm, hnorm_rho]
+  have hsqrt_gt : (3 / 10 : ℝ) < Real.sqrt ((1e-4 : ℝ) / 1e-3) := by
+    rw [Real.lt_sqrt (by norm_num)]
+    norm_num
+  have hrho_gt : (32 : ℝ) < ((1050 : ℝ) * 1020) ^ ((1 : ℝ) / 4) := by
+    have hpow : (32 : ℝ) ^ (4 : ℝ) < ((1050 : ℝ) * 1020) := by norm_num
+    have h1 : ((32 : ℝ) ^ (4 : ℝ)) ^ ((1 : ℝ) / 4) < ((1050 : ℝ) * 1020) ^ ((1 : ℝ) / 4) :=
+      Real.rpow_lt_rpow (by positivity) hpow (by norm_num)
+    rwa [← Real.rpow_mul (by positivity), show (4 : ℝ) * (1 / 4) = 1 by norm_num,
+      Real.rpow_one] at h1
+  have hUD_pos : 0 < ‖UD‖ := norm_pos_iff.mpr hUD
+  have hnum_gt : 9 * ‖UD‖ <
+      ‖UD‖ * Real.sqrt ((1e-4 : ℝ) / 1e-3) * ((1050 : ℝ) * 1020) ^ ((1 : ℝ) / 4) := by
+    have hprod : (9 : ℝ) < Real.sqrt ((1e-4 : ℝ) / 1e-3) * ((1050 : ℝ) * 1020) ^ ((1 : ℝ) / 4) := by
+      nlinarith
+    rw [mul_assoc ‖UD‖, mul_comm 9 ‖UD‖]
+    exact mul_lt_mul_of_pos_left hprod hUD_pos
+  set J := wkbTotalPhase 1000 100 (1e-4) wkbLinearExampleDensity (1e-3)
+  have hJ_re_pos : 0 < J.re :=
+    lt_trans (by norm_num) linear_example_totalPhase_re_gt_6460
+  have hJ_re_lt : J.re < 6500 := wkb_linear_density_example_totalPhase_re_lt
+  have hsinh_ne : Complex.sinh J ≠ 0 := by
+    have hcont_on : ContinuousOn wkbLinearExampleDensity (Icc (-1000) (-100)) :=
+      hcont.continuousOn
+    have hpos_on : ∀ z ∈ Icc (-1000) (-100), 0 < wkbLinearExampleDensity z := by
+      intro z hz
+      simp only [wkbLinearExampleDensity_apply]
+      have : 0 ≤ -100 - z := by linarith [hz.2]
+      linarith
+    exact sinh_wkbTotalPhase_ne_zero (by norm_num) (by norm_num) (by norm_num) hcont_on hpos_on
+  have hsinh_pos : 0 < ‖Complex.sinh J‖ := norm_pos_iff.mpr hsinh_ne
+  have hsinh_le_exp : ‖Complex.sinh J‖ ≤ Real.exp J.re := by
+    have hhyp := Real.cosh_sq_sub_sinh_sq J.re
+    have hsin := Real.sin_sq_le_one J.im
+    have hsq : ‖Complex.sinh J‖ ^ 2 ≤ Real.cosh J.re ^ 2 := by
+      rw [norm_sinh_sq_eq]
+      linarith
+    have hcosh_le : Real.cosh J.re ≤ Real.exp J.re := by
+      rw [Real.cosh_eq]
+      have hexp_neg : Real.exp (-J.re) ≤ Real.exp J.re :=
+        Real.exp_le_exp.mpr (by linarith)
+      linarith
+    have hle_cosh : ‖Complex.sinh J‖ ≤ Real.cosh J.re := by
+      nlinarith [norm_nonneg (Complex.sinh J), Real.cosh_pos J.re]
+    exact hle_cosh.trans hcosh_le
+  have hexp_lt : Real.exp 6500 < (10 : ℝ) ^ (2860 : ℕ) := by
+    have h1 : Real.exp 1 < (27183 / 10000 : ℝ) :=
+      lt_trans Real.exp_one_lt_d9 (by norm_num)
+    have h50 : Real.exp 50 < (10 : ℝ) ^ (22 : ℕ) := by
+      calc
+        Real.exp 50 = Real.exp ((50 : ℕ) * 1) := by norm_num
+        _ = (Real.exp 1) ^ 50 := Real.exp_nat_mul 1 50
+        _ < (27183 / 10000 : ℝ) ^ 50 := pow_lt_pow_left₀ h1 (Real.exp_pos 1).le (by norm_num)
+        _ < (10 : ℝ) ^ (22 : ℕ) := by norm_num
+    calc
+      Real.exp 6500 = Real.exp ((130 : ℕ) * 50) := by norm_num
+      _ = (Real.exp 50) ^ 130 := Real.exp_nat_mul 50 130
+      _ < ((10 : ℝ) ^ (22 : ℕ)) ^ 130 := pow_lt_pow_left₀ h50 (Real.exp_pos 50).le (by norm_num)
+      _ = (10 : ℝ) ^ (2860 : ℕ) := by rw [← pow_mul]
+  have hsinh_lt : ‖Complex.sinh J‖ < (10 : ℝ) ^ (2860 : ℕ) :=
+    hsinh_le_exp.trans_lt ((Real.exp_lt_exp.mpr hJ_re_lt).trans hexp_lt)
+  have hrpow : (10 : ℝ) ^ (-2910 : ℝ) = ((10 : ℝ) ^ (2910 : ℕ))⁻¹ := by
+    rw [show (-2910 : ℝ) = -((2910 : ℕ) : ℝ) by norm_num, Real.rpow_neg (by norm_num),
+      Real.rpow_natCast]
+  rw [hrpow, lt_div_iff₀ hsinh_pos]
+  have h10_ne : (10 : ℝ) ≠ 0 := by norm_num
+  have h10_2860 : (10 : ℝ) ^ (2860 : ℕ) * ((10 : ℝ) ^ (2910 : ℕ))⁻¹ = ((10 : ℝ) ^ (50 : ℕ))⁻¹ := by
+    rw [show (2910 : ℕ) = 2860 + 50 by rfl, pow_add, mul_inv, ← mul_assoc,
+      mul_inv_cancel₀ (pow_ne_zero 2860 h10_ne), one_mul]
+  have hcoeff_lt : 35 * ((10 : ℝ) ^ (2910 : ℕ))⁻¹ * (10 : ℝ) ^ (2860 : ℕ) < 9 := by
+    rw [mul_assoc (35 : ℝ), mul_comm ((10 : ℝ) ^ (2910 : ℕ))⁻¹, h10_2860]
+    norm_num
+  calc
+    35 * ‖UD‖ * ((10 : ℝ) ^ (2910 : ℕ))⁻¹ * ‖Complex.sinh J‖
+        ≤ 35 * ‖UD‖ * ((10 : ℝ) ^ (2910 : ℕ))⁻¹ * (10 : ℝ) ^ (2860 : ℕ) := by
+          gcongr
+    _ = ‖UD‖ * (35 * ((10 : ℝ) ^ (2910 : ℕ))⁻¹ * (10 : ℝ) ^ (2860 : ℕ)) := by
+          rw [mul_comm (35 : ℝ) ‖UD‖, mul_assoc ‖UD‖, mul_assoc ‖UD‖]
+    _ < ‖UD‖ * 9 := mul_lt_mul_of_pos_left hcoeff_lt hUD_pos
+    _ = 9 * ‖UD‖ := by ring
+    _ < ‖UD‖ * Real.sqrt ((1e-4 : ℝ) / 1e-3) * ((1050 : ℝ) * 1020) ^ ((1 : ℝ) / 4) := hnum_gt
 
 end Papers.arxiv_2607_29261

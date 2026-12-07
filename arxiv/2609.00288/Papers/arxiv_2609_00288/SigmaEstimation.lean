@@ -37,7 +37,7 @@ This module formalizes Section 6 of Jack Storror Carter,
    log-likelihoods `marginalPartCorrLogLik` and `marginalInvCorrLogLik` at `\sigma^2 = S.diag`,
    their evaluations `varPartCorrLogLik_diag_eq` and `varInvCorrLogLik_diag_eq`, and the
    identification with `precLogLik K (cov2cor S)`.
-2. **Section 6.2 (Joint estimation `\label{subsec:Joint}`)**: the first-order conditions
+2. **Section 6.2 (Joint estimation)**: the first-order conditions
    `SigmaFOC`, the inverse-standard-deviation reparameterisation
    `jointInvStdObj`, partial derivatives and strict concavity via the Schur--Oppenheim Hadamard
    product `S \odot K`, existence and uniqueness `existsUnique_sigmaFOC` and global optimality of
@@ -61,7 +61,8 @@ This module formalizes Section 6 of Jack Storror Carter,
   `jointEstSigmaSq`, `varInvCorrLogLik_le_jointEstSigmaSq`,
   `varInvCorrLogLik_eq_jointEstSigmaSq_iff`, `trace_eq_card_of_sigmaFOC`,
   `varInvCorrLogLik_jointEstSigmaSq`, `varPartCorrLogLik_jointEstSigmaSq`
-- `sigmaFOC_sqrt_diag_iff`, `jointEstSigmaSq_le_diag_of_nonpos`, `jointEstSigmaSq_finTwo`,
+- `sigmaFOC_sqrt_diag_iff`, `sigmaFOC_sqrt_diag_affine_iff`,
+  `jointEstSigmaSq_le_diag_of_nonpos`, `jointEstSigmaSq_finTwo`,
   `jointEstSigmaSq_finTwo_le_diag_iff`
 - `prec_diag_inv_eq_add_deriv_of_isMax`, `prec_diag_inv_eq_add_of_isMax_glasso`,
   `prec_diag_inv_eq_of_isMax_offDiag`, `jointEstSigmaSq_of_isMax_invCorrPen`,
@@ -70,14 +71,14 @@ This module formalizes Section 6 of Jack Storror Carter,
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2609.00288v1`):
-- Section `\label{sec:SigmaEst}`, Section 6.1 (`lines 203–211`)
-- Section `\label{subsec:Joint}`, Section 6.2 (`lines 212–229`)
+- Section 6 and Section 6.1 (`lines 197–211`)
+- Section 6.2 (`lines 212–229`)
 - Section 6.3 (`lines 230–239`)
 
 ## Formalization Notes
 
 See `SingularAndErrata.lean` for counterexamples and exact repairs regarding the remark on
-`main.tex:218` (`\sigma_i^2 = S_{ii}` solutions to `\label{eq:sigmaFOCs}`).
+`main.tex:218` (`\sigma_i^2 = S_{ii}` solutions to Eq. (4)).
 -/
 
 public section
@@ -847,6 +848,34 @@ theorem sigmaFOC_sqrt_diag_affine {S : Matrix ι ι ℝ} (hS : S.PosDef) {a b : 
     cov2cor_apply, Real.sqrt_mul_self (hS.diag_pos (i := i)).le,
     div_self (hS.diag_pos (i := i)).ne']
   exact hab
+
+/-- A linear combination `a • (cov2cor S)⁻¹ + b • 1` satisfies `SigmaFOC` at
+`\sigma_i = \sqrt{S_{ii}}` if and only if `a + b = 1` (for `S.PosDef` on a nonempty index
+type). -/
+theorem sigmaFOC_sqrt_diag_affine_iff [Nonempty ι] {S : Matrix ι ι ℝ} (hS : S.PosDef)
+    (a b : ℝ) :
+    SigmaFOC S (a • (cov2cor S)⁻¹ + b • 1) (fun i ↦ Real.sqrt (S i i)) ↔ a + b = 1 := by
+  constructor
+  · intro hfoc
+    have hC := PosDef.cov2cor_posDef hS
+    have hH : (a • (cov2cor S)⁻¹ + b • (1 : Matrix ι ι ℝ)).IsHermitian := by
+      ext i j
+      have hinv : (cov2cor S)⁻¹ j i = (cov2cor S)⁻¹ i j := by
+        simpa [star_trivial] using (hC.inv.isHermitian.apply j i).symm
+      have h1 : (1 : Matrix ι ι ℝ) j i = (1 : Matrix ι ι ℝ) i j := by
+        simpa [star_trivial] using
+          ((isHermitian_one : (1 : Matrix ι ι ℝ).IsHermitian).apply j i).symm
+      simp only [conjTranspose_apply, star_trivial, Matrix.add_apply, Matrix.smul_apply,
+        smul_eq_mul, hinv, h1]
+    have hdiag := (sigmaFOC_sqrt_diag_iff (fun _ ↦ hS.diag_pos) hH).mp hfoc
+      (Classical.arbitrary ι)
+    rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one,
+      Matrix.mul_nonsing_inv _ hC.det_pos.ne'.isUnit] at hdiag
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
+      cov2cor_apply, Real.sqrt_mul_self (hS.diag_pos (i := Classical.arbitrary ι)).le,
+      div_self (hS.diag_pos (i := Classical.arbitrary ι)).ne'] at hdiag
+    exact hdiag
+  · exact sigmaFOC_sqrt_diag_affine hS
 
 end DiagonalSpecializations
 

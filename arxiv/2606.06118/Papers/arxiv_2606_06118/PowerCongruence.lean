@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_06118.ErdosTuranOrder
 public import Papers.arxiv_2606_06118.NonIntMomentSum
 
+import Papers.arxiv_2606_06118.ErdosTuranOrder
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.ZMod.Units
@@ -21,9 +21,8 @@ import Mathlib.RingTheory.ZMod.UnitsCyclic
 /-!
 # Power Congruences Modulo $N$ and the Integer-Exponent Moment Sum Bound
 
-Formalization of Lemma 3.5 (`\label{lem-Chen}`, Chen–Xu Theorem 3.1) and Lemma 3.6 from Yuchen
-Ding and Liangxun Li, *On a conjecture on Romanoff type
-sumsets* (`arXiv:2606.06118`).
+Formalization of Lemma 3.6 (`Ding-Li.tex:509-519`, Chen–Xu Theorem 3.1) and Lemma 3.7 from Yuchen
+Ding and Liangxun Li, *On a conjecture on Romanoff type sumsets* (`arXiv:2606.06118v2`).
 
 ## Main declarations
 
@@ -31,17 +30,17 @@ sumsets* (`arXiv:2606.06118`).
   $1 \le y \le \lfloor K \rfloor_+$ satisfying $y^r \equiv a \pmod{N}$.
 - `Papers.arxiv_2606_06118.powerCongruenceCount_le_of_pow_le`,
   `Papers.arxiv_2606_06118.powerCongruenceCount_le_one_of_le`: Chen–Xu power congruence bounds
-  (Ding–Li, Lemma 3.5).
+  (Ding–Li, Lemma 3.6).
 - `Papers.arxiv_2606_06118.twoPowPolyCongruenceMax`,
   `Papers.arxiv_2606_06118.sum_twoPowPolyCongruenceMax_le`: integer-exponent sum bound
-  (Ding–Li, Lemma 3.6).
+  (Ding–Li, Lemma 3.7).
 
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Lemma 3.5 (`\label{lem-Chen}`, lines 509–519): `powerCongruenceCount`,
+  - Lemma 3.6 (`Ding-Li.tex:509-519`): `powerCongruenceCount`,
     `powerCongruenceCount_le_of_pow_le`, `powerCongruenceCount_le_one_of_le`.
-  - Lemma 3.6 (`\label{last-lem}`, lines 521–552): `twoPowPolyCongruenceMax`,
+  - Lemma 3.7 (`Ding-Li.tex:521-552`): `twoPowPolyCongruenceMax`,
     `sum_twoPowPolyCongruenceMax_le`.
 
 ## Formalization Notes
@@ -49,18 +48,19 @@ sumsets* (`arXiv:2606.06118`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
 open Finset
 open scoped ArithmeticFunction
 
-/-! ### 1. Chen–Xu Power Congruence Root Bounds (Lemma 3.5) -/
+/-! ### 1. Chen–Xu Power Congruence Root Bounds (Lemma 3.6) -/
 
 section PowerCongruence
 
 /-- Number of integers $1 \le y \le \lfloor K \rfloor_+$ satisfying $y^r \equiv a \pmod{N}$. -/
+@[expose]
 noncomputable def powerCongruenceCount (N r : ℕ) (a : ℤ) (K : ℝ) : ℕ :=
   ((Finset.Icc 1 ⌊K⌋₊).filter fun y : ℕ ↦ ((y : ℤ) ^ r - a) % (N : ℤ) = 0).card
 
@@ -409,7 +409,7 @@ private lemma card_two_pow_units_pow_eq_le {m r : ℕ} (hm : 1 ≤ m) (hr : 1 �
         _ ≤ 2 * r := Nat.mul_le_mul_left 2 hs_le
   exact ((Finset.card_le_card hsub).trans Finset.card_image_le).trans hker
 
-/-- **Chen–Xu Theorem 3.1, part (ii)** (Ding–Li, Lemma 3.5(ii)): if
+/-- **Chen–Xu Theorem 3.1, part (ii)** (Ding–Li, Lemma 3.6(ii)): if
 $(N : \mathbb{R}) \ge K^r$ with $N, r \ge 1$ and $K > 0$, then $y^r \equiv a \pmod{N}$ has at most
 one solution $1 \le y \le \lfloor K \rfloor_+$. -/
 theorem powerCongruenceCount_le_one_of_le {N r : ℕ} (_hN : 1 ≤ N) (hr : 1 ≤ r) (a : ℤ)
@@ -798,10 +798,10 @@ private lemma exists_mod_cover_of_primeFactors {N r : ℕ} (hr : 2 ≤ r) (a : �
               ((q_p * N_T : ℕ) : ℝ) ^ (-(1 / (r : ℝ))) := by
             rw [Nat.cast_mul, Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _)]
 
-/-- **Chen–Xu Theorem 3.1, part (i)** (Ding–Li, Lemma 3.5(i)): for positive
+/-- **Chen–Xu Theorem 3.1, part (i)** (Ding–Li, Lemma 3.6(i)): for positive
 integers $N, r \ge 1$, $a \in \mathbb{Z}$, $K > 0$, and $\varepsilon > 0$,
 $$\#\{1 \le y \le K : y^r \equiv a \pmod{N}\} < c \bigl(K N^{-1/r} + N^\varepsilon\bigr)$$
-for a constant $c > 0$ depending only on $r$. -/
+for a constant $c > 0$ depending only on $r$ and $\varepsilon$. -/
 theorem powerCongruenceCount_le_of_pow_le {r : ℕ} (hr : 1 ≤ r) {ε : ℝ} (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∀ (N : ℕ) (a : ℤ) (K : ℝ), 1 ≤ N → 0 < K →
       (powerCongruenceCount N r a K : ℝ) <
@@ -998,12 +998,13 @@ theorem powerCongruenceCount_le_of_pow_le {r : ℕ} (hr : 1 ≤ r) {ε : ℝ} (h
 
 end PowerCongruence
 
-/-! ### 2. Integer-Exponent Sum Bound (Lemma 3.6) -/
+/-! ### 2. Integer-Exponent Sum Bound (Lemma 3.7) -/
 
 section IntegerExponentSum
 
 /-- Maximum over residue classes $f \in \{0, \dots, d - 1\}$ of the number of integers
 $1 \le m_1 \le (\log(2x)/\log 2)^{1/r_1}$ satisfying $2^{m_1^{r_1}} \equiv f \pmod{d}$. -/
+@[expose]
 noncomputable def twoPowPolyCongruenceMax (d r₁ : ℕ) (x : ℝ) : ℕ :=
   (Finset.range d).sup fun f : ℕ ↦
     ((Finset.Icc 1 ⌊(Real.log (2 * x) / Real.log 2) ^ (1 / (r₁ : ℝ))⌋₊).filter
@@ -1065,7 +1066,7 @@ private lemma card_twoPowPolyCongruence_le_powerCongruence {d r₁ : ℕ} (hd : 
   rw [Finset.mem_filter]
   exact ⟨(Finset.mem_filter.mp hm₁).1, hsub m₁ hm₁⟩
 
-/-- **Integer-exponent sum bound** (Ding–Li, Lemma 3.6): for any real $k > 0$
+/-- **Integer-exponent sum bound** (Ding–Li, Lemma 3.7): for any real $k > 0$
 and positive integer $r_1 \ge 1$, there exist $C > 0$ and $X_0 \ge 4$ such that for all $x \ge X_0$,
 $$\sum_{\substack{d \ge 1,\ 2 \nmid d \\ P^+(d) \le \log x}}
   \frac{\mu(d)^2 k^{3 \omega(d)}}{d} \max_f \#\bigl\{1 \le m_1 \le (\log(2x)/\log 2)^{1/r_1} :

@@ -1,5 +1,7 @@
 # Cutoff on Non-Negatively Curved Chains Without Symmetric Support Condition
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Kazuki Okamura's paper *Cutoff on non-negatively curved chains without symmetric support condition* (`arXiv:2609.28518v1`), authored completely in the namespace `Papers.arxiv_2609_28518` with reusable Markov-process and mixing-cutoff infrastructure in `PaperLib`.
 
 All compiled definitions, lemmas, propositions, theorems, corollaries, examples, and remarks in `arXiv:2609.28518v1` are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no external axioms.

@@ -1,6 +1,8 @@
-# Formalization of `arXiv:2606.03281v4`
+# Formalization of `arXiv:2606.03281v1`
 
-Complete Lean 4 formalization of Arpita Mal, *Linear maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs* (`arXiv:2606.03281v4`, `TEA_preserver-v4.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Arpita Mal, *Linear maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs* (`arXiv:2606.03281v1`, `TEA_preserver-v4.tex`).
 
 All compiled definitions, lemmas, propositions, theorems, corollaries, Tables 1–2 classifications, and the explicit $3 \times 2$ complex example (Example 3.15) are formalized and proved with zero `sorry`s solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorem axioms. Three minor source discrepancies (the unrestricted domain in the $\ell_q$-codomain remark at `TEA_preserver-v4.tex:87`, the necessity direction of Proposition 3.14, and omitted row sign flips in Theorem 3.19) are documented in [Formalization Notes](#formalization-notes) with formal counterexamples and sharp repaired characterizations.
 
@@ -9,7 +11,7 @@ All compiled definitions, lemmas, propositions, theorems, corollaries, Tables 1�
 - **Title**: *Linear maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs*
 - **Author(s)**: Arpita Mal
 - **Copyright**: Copyright © 2026 Arpita Mal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.03281 (`arXiv:2606.03281v4`); arXiv math.FA (2026)
+- **Source**: https://arxiv.org/abs/2606.03281 (`arXiv:2606.03281v1`); arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -75,15 +77,15 @@ All paper declarations live strictly inside `namespace Papers.arxiv_2606_03281` 
 
 ## Formalization Notes
 
-Source: Arpita Mal, *Linear maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs*, `arXiv:2606.03281v4` (`TEA_preserver-v4.tex`).
+Source: Arpita Mal, *Linear maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs*, `arXiv:2606.03281v1` (`TEA_preserver-v4.tex`).
 
-All three items below are minor, repairable discrepancies in compiled statements of `arXiv:2606.03281v4`. For each item we commit a formal counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) together with the sharp repaired theorem and all downstream proofs.
+All three items below are minor, repairable discrepancies in compiled statements of `arXiv:2606.03281v1`. For each item we commit a formal counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) together with the sharp repaired theorem and all downstream proofs.
 
 ---
 
 ### 1. Unrestricted Domain in the Strictly Convex Codomain Remark (Section 1, `TEA_preserver-v4.tex:87`)
 
-- **Compiled statement (`TEA_preserver-v4.tex:87`, `arXiv:2606.03281v4`)**:
+- **Compiled statement (`TEA_preserver-v4.tex:87`, `arXiv:2606.03281v1`)**:
   > *"Therefore for $1 < q < \infty$, $T \in \mathcal{L}(\mathcal{X}, \ell_q)$ preserves parallel pairs if and only if $\operatorname{rank}(T) \leq 1$."*
 - **Issue**: Without a hypothesis on the domain $\mathcal{X}$ (such as $\mathcal{X} \in \{\ell_\infty^n, \ell_\infty, c_0\}$), the necessity direction fails whenever $\mathcal{X}$ is itself strictly convex of dimension $\ge 2$ (for example $\mathcal{X} = \ell_2$), because every linear map out of a strictly convex space preserves parallel pairs regardless of rank.
 - **Formal counterexample**: `Papers.arxiv_2606_03281.exists_counterexample_intro_strictConvex_codomain_rank` (`Papers/arxiv_2606_03281/LInfinity.lean`) exhibits $q = 2$ and $T = \mathrm{id}_{\ell_2} \in \mathcal{L}(\ell_2, \ell_2)$, which preserves parallel pairs while $\operatorname{rank}(T) > 1$.
@@ -93,7 +95,7 @@ All three items below are minor, repairable discrepancies in compiled statements
 
 ### 2. Necessity Condition in Proposition 3.14 (Section 3, `TEA_preserver-v4.tex:1139-1160`)
 
-- **Compiled statement (`TEA_preserver-v4.tex:1147-1158`, `arXiv:2606.03281v4`)**:
+- **Compiled statement (`TEA_preserver-v4.tex:1147-1158`, `arXiv:2606.03281v1`)**:
   When both $A_s^+$ and $A_s^-$ are non-empty, Proposition 3.14(2) defines
   $$\gamma_{\min} = \min_{i \in A_s^-} \frac{\sin\phi_i - \alpha_s \sin\phi_s}{\cos\phi_i - \alpha_s \cos\phi_s}, \qquad \gamma_{\max} = \max_{i \in A_s^+} \frac{\sin\phi_i - \alpha_s \sin\phi_s}{\cos\phi_i - \alpha_s \cos\phi_s}$$
   and asserts that the Section 3 general trigonometric inequality holds for all $\theta \in [0, 2\pi)$ if and only if (when $A_s^+, A_s^- \ne \emptyset$) one of (a) $\gamma_{\min} = \gamma_{\max}$, (b) $\gamma_{\min} > \gamma_{\max}$ with some $i \in A_s^0$ having $\sin\phi_i > \alpha_s\sin\phi_s$, or (c) $\gamma_{\min} < \gamma_{\max}$ with some $i \in A_s^0$ having $\sin\phi_i < \alpha_s\sin\phi_s$ holds — and in particular, if $A_s^0 = \emptyset$ then $\gamma_{\min} = \gamma_{\max}$.
@@ -111,7 +113,7 @@ All three items below are minor, repairable discrepancies in compiled statements
 
 ### 3. Omitted Row Sign Flips in Theorem 3.19 (Section 3, `TEA_preserver-v4.tex:1329-1343`, and Table 2, `TEA_preserver-v4.tex:171-177`)
 
-- **Compiled statement (`TEA_preserver-v4.tex:1333-1340`, `arXiv:2606.03281v4`)**:
+- **Compiled statement (`TEA_preserver-v4.tex:1333-1340`, `arXiv:2606.03281v1`)**:
   For $\mathbb{F} = \mathbb{R}$ and non-zero $T \in \mathcal{L}(\ell_1^2, \ell_\infty^m)$ of rank $2$, Theorem 3.19(2) (and Table 2, `TEA_preserver-v4.tex:171-177`) states that $T$ preserves TEA pairs if and only if *"up to permutation of rows"*,
   $$T = \begin{bmatrix} t_{11} & t_{12} \\ t_{11} & -t_{12} \\ t_{31} & t_{32} \\ \vdots & \vdots \\ t_{m1} & t_{m2} \end{bmatrix}, \quad |t_{11}| \ge |t_{i1}|,\quad |t_{12}| \ge |t_{i2}| \quad (3 \le i \le m).$$
 - **Issue**: The proof (`TEA_preserver-v4.tex:1347`) begins with *"Without loss of generality, assume $t_{i1} \ge 0$ for all $1 \le i \le m$"*, which multiplies rows by $\pm 1$ (a linear isometry on $\ell_\infty^m$ that preserves TEA pairs), and then omits those row sign flips from the final theorem statement. Under row permutations alone, the first column entries in the two norm-attaining rows may have opposite signs.

@@ -1,5 +1,7 @@
 # An Energy-Stable Approach for Learning Derivative Operators from Noisy Data for Maxwell's Equations
 
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2601.01902v7`
 (`main_inline_references.tex`), covering semi-discrete energy
 conservation and stability for skew-adjoint periodic convolution stencils in one-dimensional

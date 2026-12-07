@@ -33,13 +33,13 @@ Enough: Accuracy-Constrained Thermodynamic Costs of Binary Classification* (`arX
 - **Fluxes, entropy production, mobility & infima**: `fwdFlux`, `bwdFlux`, `netFlux`,
   `sectorEPDensity`, `sectorMobility`, `epRate`, `mobilityRate`, `totalEP`, `totalMobility`,
   `taskMinEP`, `infoMinEP`, `endpointMinEP`.
-- **Discrete transport lower bound (`\eqref{eq:lower}`)**: `discrete_transport_bound`
+- **Discrete transport lower bound (Eq. (44))**: `discrete_transport_bound`
   ($\Sigma \mathcal{M} \ge q^2$ and $\Sigma \ge q^2 / \mathsf{B}$ when
   $\mathcal{M} \le \mathsf{B}$).
 - **Theorem 5**: `regTraj`, `regRho`, `regRateMinus`, `regRatePlus`,
   and `explicit_finite_cap_protocol`
   ($\Sigma = q^2 / \mathsf{B} + \frac{q}{\tau \Lambda} \ln(1 + c)$).
-- **Corollary 6 & numerical certificate**: `direct_finite_cap_physical_gap`
+- **Corollary 7 & numerical certificate**: `direct_finite_cap_physical_gap`
   and `direct_finite_cap_certificate_quarter`
   ($\varepsilon = 0.25, \tau = \mathsf{B} = 1, \Lambda = 30$).
 - **Section 10.3 heat & mutual information identity**: `condMemoryEntropy`, `memoryEntropy`,
@@ -50,7 +50,7 @@ Enough: Accuracy-Constrained Thermodynamic Costs of Binary Classification* (`arX
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +90,7 @@ lemma isAdmissibleProtocol_def (τ Λ : ℝ) (x rPlus rMinus : D → ℝ → ℝ
         AEMeasurable (rMinus d) (volume.restrict (Ioc (0 : ℝ) τ)) ∧
         IntervalIntegrable (fun t ↦ (1 - x d t) * rPlus d t - x d t * rMinus d t) volume 0 τ ∧
         ∀ t ∈ Icc (0 : ℝ) τ,
-          x d t = ∫ s in (0 : ℝ)..t, ((1 - x d s) * rPlus d s - x d s * rMinus d s)) := rfl
+          x d t = ∫ s in (0 : ℝ)..t, ((1 - x d s) * rPlus d s - x d s * rMinus d s)) := by rfl
 
 section Projections
 
@@ -149,7 +149,7 @@ def localDetailedBalanceEnergy (T : ℝ) (rPlus rMinus : D → ℝ → ℝ) (d :
 
 /-- Definitional expansion of `localDetailedBalanceEnergy`. -/
 lemma localDetailedBalanceEnergy_def (T : ℝ) (rPlus rMinus : D → ℝ → ℝ) (d : D) (t : ℝ) :
-    localDetailedBalanceEnergy T rPlus rMinus d t = -T * Real.log (rPlus d t / rMinus d t) := rfl
+    localDetailedBalanceEnergy T rPlus rMinus d t = -T * Real.log (rPlus d t / rMinus d t) := by rfl
 
 /-- On an active edge (`0 < rPlus d t` and `0 < rMinus d t`) at temperature `T > 0`,
 `localDetailedBalanceEnergy` satisfies $r_d^+(t) / r_d^-(t) = \exp(-\Delta E_d(t) / T)$. -/
@@ -173,19 +173,19 @@ variable {D : Type*}
 def fwdFlux (W : DiscreteChannel Bool D) (x rPlus : D → ℝ → ℝ) (d : D) (t : ℝ) : ℝ :=
   obsWeight W d * (1 - x d t) * rPlus d t
 lemma fwdFlux_def (W : DiscreteChannel Bool D) (x rPlus : D → ℝ → ℝ) (d : D) (t : ℝ) :
-    fwdFlux W x rPlus d t = obsWeight W d * (1 - x d t) * rPlus d t := rfl
+    fwdFlux W x rPlus d t = obsWeight W d * (1 - x d t) * rPlus d t := by rfl
 
 /-- Joint backward probability flux $v_d(t) = w_d x_d(t) r_d^-(t)$. -/
 def bwdFlux (W : DiscreteChannel Bool D) (x rMinus : D → ℝ → ℝ) (d : D) (t : ℝ) : ℝ :=
   obsWeight W d * x d t * rMinus d t
 lemma bwdFlux_def (W : DiscreteChannel Bool D) (x rMinus : D → ℝ → ℝ) (d : D) (t : ℝ) :
-    bwdFlux W x rMinus d t = obsWeight W d * x d t * rMinus d t := rfl
+    bwdFlux W x rMinus d t = obsWeight W d * x d t * rMinus d t := by rfl
 
 /-- Net probability flux $J_d(t) = u_d(t) - v_d(t)$ in sector `d`. -/
 def netFlux (W : DiscreteChannel Bool D) (x rPlus rMinus : D → ℝ → ℝ) (d : D) (t : ℝ) : ℝ :=
   fwdFlux W x rPlus d t - bwdFlux W x rMinus d t
 lemma netFlux_def (W : DiscreteChannel Bool D) (x rPlus rMinus : D → ℝ → ℝ) (d : D) (t : ℝ) :
-    netFlux W x rPlus rMinus d t = fwdFlux W x rPlus d t - bwdFlux W x rMinus d t := rfl
+    netFlux W x rPlus rMinus d t = fwdFlux W x rPlus d t - bwdFlux W x rMinus d t := by rfl
 
 /-- `netFlux` equals `obsWeight W d` times the master-equation right-hand side. -/
 theorem netFlux_eq_obsWeight_mul_rhs (W : DiscreteChannel Bool D) (x rPlus rMinus : D → ℝ → ℝ)
@@ -220,7 +220,7 @@ lemma sectorEPDensity_def (u v : ℝ) :
     sectorEPDensity u v =
       if u = v then 0
       else if 0 < u ∧ 0 < v then ENNReal.ofReal ((u - v) * Real.log (u / v))
-      else ⊤ := rfl
+      else ⊤ := by rfl
 
 @[simp, grind =]
 theorem sectorEPDensity_self (u : ℝ) : sectorEPDensity u u = 0 := by simp [sectorEPDensity_def]
@@ -235,7 +235,7 @@ lemma sectorMobility_def (u v : ℝ) :
     sectorMobility u v =
       if u = v then (if 0 < u then u else 0)
       else if 0 < u ∧ 0 < v then (u - v) / Real.log (u / v)
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 theorem sectorMobility_zero_left (v : ℝ) : sectorMobility 0 v = 0 := by
@@ -350,7 +350,7 @@ def epRate [Fintype D] (W : DiscreteChannel Bool D) (x rPlus rMinus : D → ℝ 
   ∑ d : D, sectorEPDensity (fwdFlux W x rPlus d t) (bwdFlux W x rMinus d t)
 lemma epRate_def [Fintype D] (W : DiscreteChannel Bool D) (x rPlus rMinus : D → ℝ → ℝ) (t : ℝ) :
     epRate W x rPlus rMinus t =
-      ∑ d : D, sectorEPDensity (fwdFlux W x rPlus d t) (bwdFlux W x rMinus d t) := rfl
+      ∑ d : D, sectorEPDensity (fwdFlux W x rPlus d t) (bwdFlux W x rMinus d t) := by rfl
 
 /-- Instantaneous dynamical mobility rate $m(t) = \sum_d m_d(t)$. -/
 def mobilityRate [Fintype D] (W : DiscreteChannel Bool D) (x rPlus rMinus : D → ℝ → ℝ) (t : ℝ) :
@@ -359,13 +359,13 @@ def mobilityRate [Fintype D] (W : DiscreteChannel Bool D) (x rPlus rMinus : D �
 lemma mobilityRate_def [Fintype D] (W : DiscreteChannel Bool D) (x rPlus rMinus : D → ℝ → ℝ)
     (t : ℝ) :
     mobilityRate W x rPlus rMinus t =
-      ∑ d : D, sectorMobility (fwdFlux W x rPlus d t) (bwdFlux W x rMinus d t) := rfl
+      ∑ d : D, sectorMobility (fwdFlux W x rPlus d t) (bwdFlux W x rMinus d t) := by rfl
 
 /-- Total entropy production $\Sigma = \int_0^\tau \sigma(t)\,dt \in [0, +\infty]$. -/
 def totalEP [Fintype D] (W : DiscreteChannel Bool D) (τ : ℝ) (x rPlus rMinus : D → ℝ → ℝ) : ℝ≥0∞ :=
   ∫⁻ t in Ioc (0 : ℝ) τ, epRate W x rPlus rMinus t
 lemma totalEP_def [Fintype D] (W : DiscreteChannel Bool D) (τ : ℝ) (x rPlus rMinus : D → ℝ → ℝ) :
-    totalEP W τ x rPlus rMinus = ∫⁻ t in Ioc (0 : ℝ) τ, epRate W x rPlus rMinus t := rfl
+    totalEP W τ x rPlus rMinus = ∫⁻ t in Ioc (0 : ℝ) τ, epRate W x rPlus rMinus t := by rfl
 
 /-- Integrated dynamical mobility $\mathcal{M} = \int_0^\tau m(t)\,dt$. -/
 def totalMobility [Fintype D] (W : DiscreteChannel Bool D) (τ : ℝ)
@@ -373,7 +373,7 @@ def totalMobility [Fintype D] (W : DiscreteChannel Bool D) (τ : ℝ)
   ∫ t in (0 : ℝ)..τ, mobilityRate W x rPlus rMinus t
 lemma totalMobility_def [Fintype D] (W : DiscreteChannel Bool D) (τ : ℝ)
     (x rPlus rMinus : D → ℝ → ℝ) :
-    totalMobility W τ x rPlus rMinus = ∫ t in (0 : ℝ)..τ, mobilityRate W x rPlus rMinus t := rfl
+    totalMobility W τ x rPlus rMinus = ∫ t in (0 : ℝ)..τ, mobilityRate W x rPlus rMinus t := by rfl
 
 /-- Nonnegativity of `mobilityRate` on `[0, τ]` under an admissible protocol. -/
 theorem mobilityRate_nonneg [Fintype D] (W : DiscreteChannel Bool D) {τ Λ : ℝ}
@@ -440,7 +440,7 @@ lemma taskMinEP_def [Fintype D] (W : DiscreteChannel Bool D) (τ B Λ ε : ℝ) 
     taskMinEP W τ B Λ ε = sInf {val : ℝ≥0∞ |
       ∃ (x rPlus rMinus : D → ℝ → ℝ) (h : IsAdmissibleProtocol τ Λ x rPlus rMinus),
         encoderChannel (fun d ↦ x d τ) (isEncoder_terminalTraj h) ∈ taskFeasible W ε ∧
-          totalMobility W τ x rPlus rMinus ≤ B ∧ totalEP W τ x rPlus rMinus = val} := rfl
+          totalMobility W τ x rPlus rMinus ≤ B ∧ totalEP W τ x rPlus rMinus = val} := by rfl
 
 /-- Extended-real information-constrained minimum entropy production
 $C_{I,\Lambda}(R) = \inf_\Pi \{\Sigma[\Pi] : I(Y; M_\tau) \ge R,\ \mathcal{M}[\Pi] \le \mathsf{B}\}$
@@ -453,7 +453,7 @@ lemma infoMinEP_def [Fintype D] (W : DiscreteChannel Bool D) (τ B Λ R : ℝ) :
     infoMinEP W τ B Λ R = sInf {val : ℝ≥0∞ |
       ∃ (x rPlus rMinus : D → ℝ → ℝ) (h : IsAdmissibleProtocol τ Λ x rPlus rMinus),
         encoderChannel (fun d ↦ x d τ) (isEncoder_terminalTraj h) ∈ infoFeasible W R ∧
-          totalMobility W τ x rPlus rMinus ≤ B ∧ totalEP W τ x rPlus rMinus = val} := rfl
+          totalMobility W τ x rPlus rMinus ≤ B ∧ totalEP W τ x rPlus rMinus = val} := by rfl
 
 /-- Extended-real prescribed-endpoint minimum entropy production
 $C_\Lambda(K) = \inf_\Pi \{\Sigma[\Pi] : K_\Pi = K,\ \mathcal{M}[\Pi] \le \mathsf{B}\}$
@@ -466,7 +466,7 @@ lemma endpointMinEP_def [Fintype D] (W : DiscreteChannel Bool D) (τ B Λ : ℝ)
     endpointMinEP W τ B Λ k = sInf {val : ℝ≥0∞ |
       ∃ (x rPlus rMinus : D → ℝ → ℝ) (_ : IsAdmissibleProtocol τ Λ x rPlus rMinus),
         (fun d ↦ x d τ) = k ∧ totalMobility W τ x rPlus rMinus ≤ B ∧
-          totalEP W τ x rPlus rMinus = val} := rfl
+          totalEP W τ x rPlus rMinus = val} := by rfl
 
 /-- Upper bound on `taskMinEP` from any task-feasible admissible protocol within mobility budget. -/
 theorem taskMinEP_le_of_feasible [Fintype D] {W : DiscreteChannel Bool D} {τ B Λ ε : ℝ}
@@ -656,7 +656,7 @@ theorem encoderMass_terminalTraj_le_integral_abs_flux [Fintype D] (W : DiscreteC
     (sum_integrableOn Finset.univ (fun d _ ↦ (integrableOn_netFlux W h d).norm)) measurableSet_Ioc
     fun t _ ↦ Finset.sum_le_sum fun d _ ↦ le_abs_self _
 
-/-- **Discrete transport lower bound (`\eqref{eq:lower}`)**: for any admissible protocol,
+/-- **Discrete transport lower bound (Eq. (44))**: for any admissible protocol,
 1. $\Sigma \mathcal{M} \ge q(x(\tau))^2$ whenever $\Sigma < \infty$ or $\mathcal{M} > 0$, and
 2. $\Sigma \ge q(x(\tau))^2 / \mathsf{B}$ whenever $\mathsf{B} > 0$ and
 $\mathcal{M} \le \mathsf{B}$. -/
@@ -774,7 +774,7 @@ variable {D : Type*}
 /-- Linear conditional probability trajectory $x_d(t) = k_d t / \tau$ (`0` when `k_d = 0`). -/
 def regTraj (τ : ℝ) (k : D → ℝ) (d : D) (t : ℝ) : ℝ := if k d = 0 then 0 else k d * t / τ
 lemma regTraj_def (τ : ℝ) (k : D → ℝ) (d : D) (t : ℝ) :
-    regTraj τ k d t = if k d = 0 then 0 else k d * t / τ := rfl
+    regTraj τ k d t = if k d = 0 then 0 else k d * t / τ := by rfl
 
 lemma regTraj_eq_mul_div (τ : ℝ) (k : D → ℝ) (d : D) (t : ℝ) :
     regTraj τ k d t = k d * t / τ := by rw [regTraj_def]; split_ifs with hk <;> simp [hk]
@@ -789,14 +789,14 @@ theorem regTraj_right {τ : ℝ} (hτ : τ ≠ 0) (k : D → ℝ) (d : D) : regT
 
 /-- Regularizing threshold function $\rho(t) = \min(\Lambda t, c)$. -/
 def regRho (Λ c t : ℝ) : ℝ := min (Λ * t) c
-lemma regRho_def (Λ c t : ℝ) : regRho Λ c t = min (Λ * t) c := rfl
+lemma regRho_def (Λ c t : ℝ) : regRho Λ c t = min (Λ * t) c := by rfl
 
 /-- Explicit backward transition rate $r_d^-(t)$ (`0` if `k_d = 0`, `Λ` if `t = 0`,
 `\rho(t) / t` for `t > 0`). -/
 def regRateMinus (Λ c : ℝ) (k : D → ℝ) (d : D) (t : ℝ) : ℝ :=
   if k d = 0 then 0 else if t = 0 then Λ else regRho Λ c t / t
 lemma regRateMinus_def (Λ c : ℝ) (k : D → ℝ) (d : D) (t : ℝ) :
-    regRateMinus Λ c k d t = if k d = 0 then 0 else if t = 0 then Λ else regRho Λ c t / t := rfl
+    regRateMinus Λ c k d t = if k d = 0 then 0 else if t = 0 then Λ else regRho Λ c t / t := by rfl
 
 /-- Explicit forward transition rate
 $r_d^+(t) = \frac{k_d}{\tau} \frac{1 + \rho(t)}{1 - k_d t / \tau}$ (`0` if `k_d = 0`). -/
@@ -804,7 +804,7 @@ def regRatePlus (τ Λ c : ℝ) (k : D → ℝ) (d : D) (t : ℝ) : ℝ :=
   if k d = 0 then 0 else (k d / τ) * (1 + regRho Λ c t) / (1 - k d * t / τ)
 lemma regRatePlus_def (τ Λ c : ℝ) (k : D → ℝ) (d : D) (t : ℝ) :
     regRatePlus τ Λ c k d t =
-      if k d = 0 then 0 else (k d / τ) * (1 + regRho Λ c t) / (1 - k d * t / τ) := rfl
+      if k d = 0 then 0 else (k d / τ) * (1 + regRho Λ c t) / (1 - k d * t / τ) := by rfl
 
 private lemma reg_rate_bounds {τ Λ c κ : ℝ} {k : D → ℝ}
     (hτ : 0 < τ) (hΛ : 0 < Λ) (hc : 0 < c) (hκ1 : κ < 1)
@@ -995,7 +995,7 @@ private lemma reg_sector_terms {τ Λ c κ : ℝ} {k : D → ℝ}
     simp only [sectorMobility_def, sectorEPDensity_def, hne, ↓reduceIte, hu_pos, hv_pos, and_self]
     rw [hsub, hdiv_arg]; exact ⟨rfl, rfl⟩
 
-/-- **Theorem 5 (`\label{thm:regularization}`, Explicit protocol under a uniform finite rate cap)**:
+/-- **Theorem 5 (Explicit protocol under a uniform finite rate cap)**:
 given $0 \le k_d \le \kappa < 1$, $q = q(k) > 0$, $F = q / \mathsf{B}$, $c = (e^F - 1)^{-1}$, and
 $\Lambda > c / \tau$, $\Lambda \ge \frac{\kappa(1 + c)}{\tau(1 - \kappa)}$, the explicit linear
 protocol `(regTraj τ k, regRatePlus τ Λ c k, regRateMinus Λ c k)` is admissible, reaches `k`
@@ -1131,10 +1131,10 @@ private lemma exists_direct_reg_witness {τ B Λ q : ℝ} {k : Bool → ℝ}
     (hmass.symm ▸ hq0) (hmass.symm ▸ hΛ1) (hmass.symm ▸ hΛ2)
   exact ⟨_, _, _, hadm, by congr 1; exact funext hend, hmob, hmass ▸ hep⟩
 
-/-- **Corollary 6 (`\label{cor:direct}`, Finite-cap strict physical gap)**:
+/-- **Corollary 7 (Finite-cap strict physical gap)**:
 under direct observation $D = Y$ and $0 < \varepsilon < 1/2$, with $q_T = 1/2 - \varepsilon$,
 $q_I = q_\varepsilon$, and $c_I = (e^{q_I / \mathsf{B}} - 1)^{-1}$, whenever the finite-rate
-thresholds of Theorem `\ref{thm:regularization}` hold for both $(0, 2 q_I)$ and $(0, 2 q_T)$ and
+thresholds of Theorem 5 hold for both $(0, 2 q_I)$ and $(0, 2 q_T)$ and
 $\Lambda > \frac{\mathsf{B} q_I \ln(1 + c_I)}{\tau (q_T^2 - q_I^2)}$, both task and information
 control problems are feasible and
 $C_{T,\Lambda}(\varepsilon) - C_{I,\Lambda}(R(\varepsilon)) \ge \frac{q_T^2 - q_I^2}{\mathsf{B}} -
@@ -1413,17 +1413,17 @@ variable {D : Type*}
 def condMemoryEntropy [Fintype D] (W : DiscreteChannel Bool D) (k : D → ℝ) : ℝ :=
   ∑ d : D, obsWeight W d * Real.binEntropy (k d)
 lemma condMemoryEntropy_def [Fintype D] (W : DiscreteChannel Bool D) (k : D → ℝ) :
-    condMemoryEntropy W k = ∑ d : D, obsWeight W d * Real.binEntropy (k d) := rfl
+    condMemoryEntropy W k = ∑ d : D, obsWeight W d * Real.binEntropy (k d) := by rfl
 /-- Marginal memory entropy $H(M) = \Delta H(M) = h_2(q(k))$ in nats. -/
 def memoryEntropy [Fintype D] (W : DiscreteChannel Bool D) (k : D → ℝ) : ℝ :=
   Real.binEntropy (encoderMass W k)
 lemma memoryEntropy_def [Fintype D] (W : DiscreteChannel Bool D) (k : D → ℝ) :
-    memoryEntropy W k = Real.binEntropy (encoderMass W k) := rfl
+    memoryEntropy W k = Real.binEntropy (encoderMass W k) := by rfl
 /-- Data--memory mutual information $I(D; M) = H(M) - H(M \mid D)$ in nats. -/
 def dataMemoryMI [Fintype D] (W : DiscreteChannel Bool D) (k : D → ℝ) : ℝ :=
   memoryEntropy W k - condMemoryEntropy W k
 lemma dataMemoryMI_def [Fintype D] (W : DiscreteChannel Bool D) (k : D → ℝ) :
-    dataMemoryMI W k = memoryEntropy W k - condMemoryEntropy W k := rfl
+    dataMemoryMI W k = memoryEntropy W k - condMemoryEntropy W k := by rfl
 
 /-- Nonnegativity of `condMemoryEntropy` for any valid encoder `k`. -/
 theorem condMemoryEntropy_nonneg [Fintype D] (W : DiscreteChannel Bool D) {k : D → ℝ}

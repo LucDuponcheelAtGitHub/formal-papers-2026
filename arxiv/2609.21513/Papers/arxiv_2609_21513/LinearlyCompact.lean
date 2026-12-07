@@ -38,7 +38,7 @@ surjective linear maps between linearly compact `k`-spaces.
 
 * `Papers.arxiv_2609_21513.continuous_linear_section_of_surjective`: every continuous
   surjective `k`-linear map `q : V →ₗ[k] W` between linearly compact `k`-spaces admits a
-  continuous `k`-linear section `s : W →ₗ[k] V` (`\label{lem:linear}`).
+  continuous `k`-linear section `s : W →ₗ[k] V` (Lemma 2.1).
 * `Papers.arxiv_2609_21513.isLinearlyCompact_algDual`: full algebraic duals of discrete vector
   spaces are linearly compact.
 * `Papers.arxiv_2609_21513.isLinearlyCompact_pi_field`: arbitrary Cartesian powers `S → k` with
@@ -51,14 +51,14 @@ surjective linear maps between linearly compact `k`-spaces.
 ## Source correspondence
 
 * `Continuous_Comparison_revised4.tex` (`arXiv:2609.21513v2`):
-  - Section 2 (`\label{lem:linear}`):
+  - Section 2 (Lemma 2.1):
     `IsLinearlyCompact`, `continuous_linear_section_of_surjective`.
   - Section 1 (`E_S = k^S`): `isLinearlyCompact_pi_field`.
-  - Section 3 (`\label{prop:keune-simplicial-kernel}`, closedness of continuous linear images):
+  - Section 3 (Proposition 3.1, closedness of continuous linear images):
     `isClosed_range_of_isLinearlyCompact`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21513
 
@@ -70,7 +70,7 @@ variable (k : Type u)
 
 /-- The discrete topology on the base field `k`, as used for linearly compact spaces and
 pronilpotent Lie algebras. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def discreteFieldTopology : TopologicalSpace k := ⊥
 
 lemma discreteTopology_discreteFieldTopology :
@@ -95,6 +95,7 @@ instance instDFunLikeAlgDual (D : Type v) [AddCommGroup D] [Module k D] :
   coe f := f.toLinearMap
   coe_injective _ _ h := AlgDual.ext (LinearMap.ext (congrFun h))
 
+@[expose]
 instance instLinearMapClassAlgDual (D : Type v) [AddCommGroup D] [Module k D] :
     LinearMapClass (AlgDual k D) k D k where
   map_add f x y := f.toLinearMap.map_add x y
@@ -203,6 +204,7 @@ instance instContinuousConstSMulAlgDual (D : Type v) [AddCommGroup D] [Module k 
 
 /-- Dualizing a `k`-linear map `r : D₁ →ₗ[k] D₂` yields a continuous `k`-linear map
 `AlgDual k D₂ →ₗ[k] AlgDual k D₁`. -/
+@[expose]
 def algDualMap {D₁ : Type*} {D₂ : Type*} [AddCommGroup D₁] [Module k D₁]
     [AddCommGroup D₂] [Module k D₂] (r : D₁ →ₗ[k] D₂) :
     AlgDual k D₂ →ₗ[k] AlgDual k D₁ where
@@ -223,6 +225,7 @@ lemma continuous_algDualMap {D₁ : Type*} {D₂ : Type*} [AddCommGroup D₁] [M
   exact continuous_algDual_apply k (r d)
 
 /-- The `k`-vector space of continuous `k`-linear functionals `V →ₗ[k] k` (with discrete `k`). -/
+@[expose]
 def CtsDual (V : Type v) [AddCommGroup V] [Module k V] [TopologicalSpace V] :
     Submodule k (V →ₗ[k] k) where
   carrier := { φ | @Continuous V k _ (discreteFieldTopology k) φ }
@@ -240,6 +243,7 @@ def CtsDual (V : Type v) [AddCommGroup V] [Module k V] [TopologicalSpace V] :
 
 /-- Precomposition with a continuous `k`-linear map `q : V →ₗ[k] W` gives the continuous dual map
 `CtsDual k W →ₗ[k] CtsDual k V`. -/
+@[expose]
 def ctsDualMap {V W : Type*} [AddCommGroup V] [Module k V] [TopologicalSpace V]
     [AddCommGroup W] [Module k W] [TopologicalSpace W] (q : V →ₗ[k] W) (hq : Continuous q) :
     CtsDual k W →ₗ[k] CtsDual k V where
@@ -265,6 +269,7 @@ lemma ctsDualMap_injective_of_surjective {V W : Type*} [AddCommGroup V] [Module 
   exact DFunLike.congr_fun (congrArg Subtype.val h) v
 
 /-- The canonical evaluation `k`-linear map `V →ₗ[k] AlgDual k (CtsDual k V)`. -/
+@[expose]
 def evalToBidual (V : Type v) [AddCommGroup V] [Module k V] [TopologicalSpace V] :
     V →ₗ[k] AlgDual k (CtsDual k V) where
   toFun v :=
@@ -295,6 +300,7 @@ lemma algDualMap_ctsDualMap_evalToBidual {V W : Type*} [AddCommGroup V] [Module 
 /-- A topological `k`-vector space `V` is **linearly compact** if it is a topological `k`-vector
 space for which the canonical evaluation map `V → AlgDual k (CtsDual k V)` into the weak-* dual
 of its continuous dual is a homeomorphism. -/
+@[expose]
 def IsLinearlyCompact (V : Type v) [AddCommGroup V] [Module k V] [TopologicalSpace V] : Prop :=
   IsTopologicalAddGroup V ∧ ContinuousConstSMul k V ∧ IsHomeomorph (evalToBidual k V)
 
@@ -302,7 +308,7 @@ lemma IsLinearlyCompact.t2Space {V : Type v} [AddCommGroup V] [Module k V] [Topo
     (hV : IsLinearlyCompact k V) : T2Space V :=
   hV.2.2.isEmbedding.t2Space
 
-/-- **Continuous linear section (`\label{lem:linear}`).** Every continuous surjective `k`-linear
+/-- **Continuous linear section (Lemma 2.1).** Every continuous surjective `k`-linear
 map `q : V →ₗ[k] W` between linearly compact `k`-spaces admits a continuous `k`-linear section
 `s : W →ₗ[k] V` with `q ∘ s = id`. -/
 theorem continuous_linear_section_of_surjective {V : Type u} {W : Type v}
@@ -872,7 +878,7 @@ theorem isLinearlyCompact_pi_finiteDimensional {ι : Type*} (V : ι → Type v)
   exact isLinearlyCompact_of_linearHomeomorph k (isLinearlyCompact_pi_field k S) e homeoE rfl
 
 /-- The image of a continuous `k`-linear map between linearly compact `k`-spaces is closed
-(`\label{prop:keune-simplicial-kernel}`). -/
+(Proposition 3.1). -/
 theorem isClosed_range_of_isLinearlyCompact {V : Type u} {W : Type v}
     [AddCommGroup V] [Module k V] [TopologicalSpace V] (hV : IsLinearlyCompact k V)
     [AddCommGroup W] [Module k W] [TopologicalSpace W] (hW : IsLinearlyCompact k W)

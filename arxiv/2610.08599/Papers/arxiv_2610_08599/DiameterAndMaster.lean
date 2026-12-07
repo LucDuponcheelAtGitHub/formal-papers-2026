@@ -11,28 +11,29 @@ module
 -/
 
 public import PaperLib.Combinatorics.DistanceSpectrum.NormalizedLaplacian
-public import PaperLib.Combinatorics.SimpleGraph.DistinctEigenvalues
-public import PaperLib.Combinatorics.WeightedSpectrum.Equitable
 public import PaperLib.NumberTheory.PseudoCographsPolar.Cograph
+public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Combinatorics.SimpleGraph.Diam
+public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 public import Papers.arxiv_2610_08599.CGraph
 
-import Mathlib.Algebra.Polynomial.Roots
+import PaperLib.Combinatorics.SimpleGraph.DistinctEigenvalues
+import PaperLib.Combinatorics.WeightedSpectrum.Equitable
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import TauCeti.LinearAlgebra.Matrix.Charpoly.Neg
 
 /-!
 # Cograph Diameter Bound, Master Distance-Laplacian Identity, and Spectral Reflections
 
-This module formalizes Section 2 (`lem:diam2`, `lem:master`) and the supporting Laplacian
+This module formalizes Section 2 (Lemma 2.1, Lemma 2.2) and the supporting Laplacian
 complement, disjoint-union, and reflection calculus for Section 3 of `arXiv:2610.08599`:
 
 1. **Creation-sequence prefix sums, minimum block size, and block transmissions**:
    `partialSum`, `minBlockSize`, `blockTransmission`, `minTransmission` (`Tr_min(G)`).
-2. **Diameter bound for connected cographs (`lem:diam2`)**: every connected cograph has extended
+2. **Diameter bound for connected cographs (Lemma 2.1)**: every connected cograph has extended
    diameter at most `2` (and hence `G.diam ≤ 2` and `D(G) = 2(J - I) - A(G)`), giving the
    closed-form block transmission `Tr_i = 2(n - 1) - d_i` for connected $\mathcal{C}$-graphs.
-3. **Master distance-Laplacian identity (`lem:master`)**: for any finite connected graph `G` with
+3. **Master distance-Laplacian identity (Lemma 2.2)**: for any finite connected graph `G` with
    `G.diam ≤ 2`, `D^L(G) = 2nI - 2J - L(G)`, and via the invariant complementary decomposition
    `(V → ℝ) = span {1} ⊕ {x | ∑ v, x v = 0}`, the characteristic-polynomial reflection formula
    `(D^L(G)).charpoly.roots = 0 ::ₘ (spec*(L(G))).map (2n - ·)`, together with exact root
@@ -55,10 +56,10 @@ complement, disjoint-union, and reflection calculus for Section 3 of `arXiv:2610
 - `ArXiv.tex` (`arXiv:2610.08599`):
   - Creation-sequence notation `n_i` and `α_min` (Section 2, line 92): `partialSum`,
     `minBlockSize`.
-  - `\label{lem:diam2}`: `edist_le_two_of_connected_isCograph`,
+  - Lemma 2.1 (`ArXiv.tex:94–100`): `edist_le_two_of_connected_isCograph`,
     `diam_le_two_of_connected_isCograph`, `distanceMatrix_eq_two_mul_of_diam_le_two`,
     `distanceMatrix_cGraph`.
-  - `\label{lem:master}`: `distLapMatrix_eq_master`, `distLapMatrix_charpoly_eq_reflect`,
+  - Lemma 2.2 (`ArXiv.tex:106–115`): `distLapMatrix_eq_master`, `distLapMatrix_charpoly_eq_reflect`,
     `roots_charpoly_distLapMatrix_of_diam_le_two`.
   - Laplacian complement, union, and complete-graph formulas (Section 3.1, lines 135–138):
     `lapMatrix_compl_eq`, `lapMatrix_sum_eq_fromBlocks`, `roots_charpoly_lapMatrix_compl`,
@@ -71,7 +72,7 @@ complement, disjoint-union, and reflection calculus for Section 3 of `arXiv:2610
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08599
 
@@ -83,6 +84,7 @@ section CreationSequenceHelpers
 
 /-- Partial vertex-count sum `n_k = α₁ + ⋯ + α_k` (using `0`-based cutoff `i.1 < k`).
 In particular `partialSum α 0 = 0` and `partialSum α m = ∑ i : Fin m, α i`. -/
+@[expose]
 def partialSum {m : ℕ} (α : Fin m → ℕ) (k : ℕ) : ℕ :=
   ∑ i : Fin m, if i.1 < k then α i else 0
 
@@ -147,6 +149,7 @@ theorem partialSum_pos_of_pos {m : ℕ} {α : Fin m → ℕ} (hα : ∀ i, 1 ≤
   exact lt_of_lt_of_le (hα ⟨0, h0m⟩) hle
 
 /-- Minimum block size `α_min = min_{1 ≤ i ≤ m} α_i` (totalized to `0` when `m = 0`). -/
+@[expose]
 def minBlockSize {m : ℕ} (α : Fin m → ℕ) : ℕ :=
   if hm : 0 < m then Finset.univ.inf' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ α else 0
 
@@ -189,6 +192,7 @@ theorem minBlockSize_le_partialSum {m : ℕ} (α : Fin m → ℕ) {k : ℕ} (hk 
   exact h1.trans h2
 
 /-- Closed-form transmission `Tr_i = 2(n - 1) - d_i` of block `i` in `cGraph α`. -/
+@[expose]
 def blockTransmission {m : ℕ} (α : Fin m → ℕ) (i : Fin m) : ℕ :=
   2 * ((∑ k : Fin m, α k) - 1) - blockDegree α i
 
@@ -197,6 +201,7 @@ theorem blockTransmission_def {m : ℕ} (α : Fin m → ℕ) (i : Fin m) :
   rfl
 
 /-- Minimum vertex transmission `Tr_min(G)` of a finite simple graph `G` (`0` if `V` is empty). -/
+@[expose]
 noncomputable def minTransmission {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
   if hV : (Finset.univ : Finset V).Nonempty then Finset.univ.inf' hV G.transmission else 0
 
@@ -233,7 +238,7 @@ theorem minTransmission_le_maxTransmission {V : Type*} [Fintype V] (G : SimpleGr
 
 end CreationSequenceHelpers
 
-/-! ### 2. Connected Cograph Diameter Bound (`lem:diam2`) -/
+/-! ### 2. Connected Cograph Diameter Bound (Lemma 2.1) -/
 
 section DiameterTwo
 
@@ -251,7 +256,7 @@ theorem ediam_le_two_of_connected_isCograph {V : Type*} {G : SimpleGraph V}
     G.ediam ≤ 2 :=
   ediam_le_of_edist_le fun u v ↦ edist_le_two_of_connected_isCograph hconn hcog u v
 
-/-- **Lemma (`lem:diam2`)**: Every connected cograph has diameter at most `2` (`G.diam ≤ 2`). -/
+/-- **Lemma (Lemma 2.1)**: Every connected cograph has diameter at most `2` (`G.diam ≤ 2`). -/
 theorem diam_le_two_of_connected_isCograph {V : Type*} {G : SimpleGraph V}
     (hconn : G.Connected) (hcog : G.IsCograph) :
     G.diam ≤ 2 := by
@@ -295,7 +300,7 @@ theorem dist_eq_ite_of_diam_le_two {V : Type*} [Finite V] {G : SimpleGraph V}
         · exact huv h
       omega
 
-/-- **Lemma (`lem:diam2`, matrix form)**: For every finite connected graph `G` with `G.diam ≤ 2`,
+/-- **Lemma (Lemma 2.1, matrix form)**: For every finite connected graph `G` with `G.diam ≤ 2`,
 the distance matrix over any ring `R` satisfies `D(G) = 2(J - I) - A(G)`. -/
 theorem distanceMatrix_eq_two_mul_of_diam_le_two {V R : Type*} [Finite V] [DecidableEq V]
     [CommRing R] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -314,7 +319,7 @@ theorem distanceMatrix_eq_two_mul_of_diam_le_two {V R : Type*} [Finite V] [Decid
     · simp only [huv, ↓reduceIte, hadj, Nat.cast_ofNat]
       norm_num
 
-/-- **Lemma (`lem:diam2`, $\mathcal{C}$-graph specialization)**: Every connected $\mathcal{C}$-graph
+/-- **Lemma (Lemma 2.1, $\mathcal{C}$-graph specialization)**: Every connected $\mathcal{C}$-graph
 (`2 ≤ m`, `Even m`, `∀ i, 1 ≤ α i`) satisfies `diam ≤ 2` and `D(G) = 2(J - I) - A(G)`. -/
 theorem distanceMatrix_cGraph {m : ℕ} (hm2 : 2 ≤ m) (hm : Even m) {α : Fin m → ℕ}
     (hα : ∀ i, 1 ≤ α i) (R : Type*) [CommRing R] :
@@ -377,13 +382,13 @@ theorem transmission_cGraph {m : ℕ} (hm2 : 2 ≤ m) (hm : Even m) {α : Fin m 
 
 end DiameterTwo
 
-/-! ### 3. Master Distance-Laplacian Identity and Invariant Subspace Reflections (`lem:master`) -/
+/-! ### 3. Master Distance-Laplacian Identity and Invariant Subspace Reflections (Lemma 2.2) -/
 
 section MasterAndReflections
 
 open SimpleGraph
 
-/-- **Lemma (`lem:master`, matrix identity)**: For every finite connected graph `G` with
+/-- **Lemma (Lemma 2.2, matrix identity)**: For every finite connected graph `G` with
 `G.diam ≤ 2`, the distance Laplacian over any ring `R` satisfies
 `D^L(G) = 2nI - 2J - L(G)`. -/
 theorem distLapMatrix_eq_master {V R : Type*} [Fintype V] [DecidableEq V] [CommRing R]
@@ -811,9 +816,9 @@ private lemma charpoly_affine_sub_lapMatrix {V : Type*} [Fintype V] [DecidableEq
       (LinearMap.charpoly_monic _).ne_zero), Polynomial.roots_X, Multiset.singleton_add,
       hT_roots.2, hsame]
 
-/-- **Master spectral identity (`lem:master`, characteristic polynomial form)**:
+/-- **Master spectral identity (Lemma 2.2, characteristic polynomial form)**:
 For a finite connected graph `G` with `G.diam ≤ 2` on `n = Fintype.card V` vertices, if
-`χ_{L(G)}(y) = y · ψ(y)` (`thm:polymaster`), then
+`χ_{L(G)}(y) = y · ψ(y)` (Theorem 3.15), then
 `χ_{D^L(G)}(x) = (-1)^(n - 1) · x · ψ(2n - x)`. -/
 theorem distLapMatrix_charpoly_eq_reflect {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (hdiam : G.diam ≤ 2)
@@ -826,7 +831,7 @@ theorem distLapMatrix_charpoly_eq_reflect {V : Type*} [Fintype V] [DecidableEq V
   rw [distLapMatrix_eq_master hconn hdiam]
   simpa using (charpoly_affine_sub_lapMatrix G 2).1 ψ hψ
 
-/-- Root-multiset form of `lem:master`: writing `ψ` for `(L(G)).charpoly / X` (so
+/-- Root-multiset form of Lemma 2.2: writing `ψ` for `(L(G)).charpoly / X` (so
 `0 ::ₘ ψ.roots = (L(G)).charpoly.roots`), the root multiset of `(D^L(G)).charpoly` is
 `0 ::ₘ ψ.roots.map (2n - ·)`. -/
 theorem roots_charpoly_distLapMatrix_of_diam_le_two {V : Type*} [Fintype V] [DecidableEq V]

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2607_10351.LeafSets
 
 This module formalizes the combinatorial characterizations of finite $d$-ary leaf sets used in
 Huynh Viet Khanh and Vo Hoang Thanh, *Matrix generators for the unit groups of $L_K(1,d)$*
-(`arXiv:2607.10351`), using only standard Lean axioms.
+(`arXiv:2607.10351v1`), using only standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Huynh Viet Khanh and Vo Hoang Thanh, *Matrix generators for the unit groups of $
 ## Source correspondence
 
 * Section 2 (leaf sets as leaves of finite full rooted binary trees), Section 7 (extension to
-  $d$-ary trees), and Section 8 (leaf-set cardinalities $1 + r(d - 1)$) of `arXiv:2607.10351`.
+  $d$-ary trees), and Section 8 (leaf-set cardinalities $1 + r(d - 1)$) of `arXiv:2607.10351v1`.
 
 ## Formalization Notes
 

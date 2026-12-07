@@ -1,20 +1,22 @@
 # Inference of Online Newton Methods with Nesterov's Accelerated Sketching
 
-Lean 4 formalization of the mathematical definitions, algorithms, lemmas, propositions, theorems, and online inference guarantees in Wang, Du, and Na (`arXiv:2604.23436v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, algorithms, lemmas, propositions, theorems, and online inference guarantees in Wang, Du, and Na (`arXiv:2604.23436v2`).
 
 ## Source & Attribution
 
 - **Title**: *Inference of Online Newton Methods with Nesterov's Accelerated Sketching*
 - **Author(s)**: Haoxuan Wang, Xinchen Du, Sen Na
 - **Copyright**: Copyright © 2026 Haoxuan Wang, Xinchen Du, Sen Na (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.23436 (`arXiv:2604.23436v1`); arXiv stat.ML (2026)
+- **Source**: https://arxiv.org/abs/2604.23436 (`arXiv:2604.23436v2`); arXiv stat.ML (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every compiled mathematical definition, algorithm, assumption, lemma, proposition, theorem, and asymptotic confidence-interval statement across Sections 2–4 and Appendices A–B of `arXiv:2604.23436v1` is formalized inside `namespace Papers.arxiv_2604_23436`.
+- Every compiled mathematical definition, algorithm, assumption, lemma, proposition, theorem, and asymptotic confidence-interval statement across Sections 2–4 and Appendices A–B of `arXiv:2604.23436v2` is formalized inside `namespace Papers.arxiv_2604_23436`.
 - All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Section 5 and Appendix C of the source paper consist of empirical simulation studies (QQ plots and summary tables) with no mathematical theorems and are outside the theorem scope.
 - All standing assumptions and main results (Theorem 4.3, Theorem 4.6, and online confidence-interval coverage) are jointly instantiated on a concrete 2-dimensional stochastic Kaczmarz regression model in `kaczmarzRegressionModel_main_theorems`.
@@ -52,7 +54,7 @@ Lean 4 formalization of the mathematical definitions, algorithms, lemmas, propos
 
 ## Paper-to-Lean Theorem Correspondence
 
-| Paper Reference (`arXiv:2604.23436v1`) | Lean Declaration (`Papers.arxiv_2604_23436.*`) | Module |
+| Paper Reference (`arXiv:2604.23436v2`) | Lean Declaration (`Papers.arxiv_2604_23436.*`) | Module |
 |---|---|---|
 | Algorithm 1 (`NASketch`) & Eq. (2.6)–(2.9) | `naSketch`, `sketchProj`, `paramMu`, `paramNu`, `paramGamma`, `paramAlpha`, `paramBeta`, `one_le_paramNu_and_le_inv_paramMu`, `paramBeta_le_one_sub_mu_le_one_sub` | `AcceleratedSketching.lean` |
 | Online Newton recursion & Assumptions 3.1–3.4 | `IsStronglyConvexSmoothObjective`, `IsStochasticObjective`, `GradNoiseMomentBound`, `HessNoiseMomentBound`, `SketchAssumption`, `IsOnlineNewtonTrajectory`, `IsSampleRealizationModel`, `hessianAvg_online_update` | `OnlineNewton.lean`, `SampleRealization.lean` |
@@ -99,4 +101,4 @@ lake exe axioms --module 'Papers.arxiv_2604_23436'
 
 Source paper: Haoxuan Wang, Xinchen Du, and Sen Na,
 *Inference of Online Newton Methods with Nesterov's Accelerated Sketching*,
-`arXiv:2604.23436v1` (`https://arxiv.org/abs/2604.23436`).
+`arXiv:2604.23436v2` (`https://arxiv.org/abs/2604.23436`).

@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2609.12765"
-  description: "Lean 4 formalization of \"High-Probability Convergence of SGD via Batched Updates\" (arXiv:2609.12765v4)."
+  description: "Lean 4 formalization of \"High-Probability Convergence of SGD via Batched Updates\" (arXiv:2609.12765v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2609.12765"
     source_category: "arxiv"
     arxiv: "2609.12765"
-    arxiv_version: "v4"
+    arxiv_version: "v1"
     submitted_date: "2026-09-11"
     updated_date: "2026-09-11"
 

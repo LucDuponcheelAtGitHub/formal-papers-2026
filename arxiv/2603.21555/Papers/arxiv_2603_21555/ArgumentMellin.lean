@@ -25,7 +25,7 @@ $\int_1^\infty S(t)\,t^{-s-1}\,dt$, yielding the additive decomposition
 `secondaryZetaMellinQ s = argSMellinEntire s + smoothFMellin s`.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Real Set Topology
 open scoped BigOperators Interval

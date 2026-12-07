@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalizes Ford's Lemma 4.9 exceptional-set volume bound (eq. (7.22) / `\label{i
 Lemma 3.7 for the lower-bound barrier region `lowerBarrierRegion`, and the
 Erratum #3 counterexample showing that passing from `\tilde{v} = v - 2M` to `v` requires an
 `M`-dependent implied constant, for Jeremy Schlitt, *Multiplication tables for integers with
-restricted prime factors* (`arXiv:2603.19212v1`).
+restricted prime factors* (`arXiv:2603.19212v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ restricted prime factors* (`arXiv:2603.19212v1`).
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`):
 - Section 7, eq. (7.22) (`\label{ihatethis2}`, Ford 2008 Lemma 4.9):
   `exists_exceptional_volume_sum_le`, `exists_exceptional_volume_sum_le_pow`
 - Section 3, Lemma 3.7:
@@ -53,7 +53,7 @@ restricted prime factors* (`arXiv:2603.19212v1`).
 
 ## Formalization Notes
 
-Lemma 3.7 in `arXiv:2603.19212v1` states `\Vol(\mathcal{Y}_k(\tilde{v}, C)) \gg (v - k + 1)/(v k!)`
+Lemma 3.7 in `arXiv:2603.19212v2` states `\Vol(\mathcal{Y}_k(\tilde{v}, C)) \gg (v - k + 1)/(v k!)`
 without indicating dependence on `M = M(c, \kappa)` when passing from `\tilde{v} = v - 2M` to `v`.
 The bound with `\tilde{v}` holds with an absolute constant, whereas the bound with `v` requires an
 `M`-dependent implied constant (proved false uniformly in `M` at `k = \tilde{v}` in

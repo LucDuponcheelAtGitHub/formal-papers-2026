@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Al-Jarrah, Michele Martino, Marcus
    Yim, Bamdad Hosseini, Amirhossein Taghvaei, "Conditional Sampling via Wasserstein
-   Autoencoders and Triangular Transport", arXiv:2604.02644 (v1),
+   Autoencoders and Triangular Transport", arXiv:2604.02644 (v2),
    https://arxiv.org/abs/2604.02644. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,14 +11,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.MeasureTheory.OptimalTransport.FiberedTransport
 public import Papers.arxiv_2604_02644.Defs
+
+import PaperLib.MeasureTheory.OptimalTransport.FiberedTransport
 
 /-!
 # Block-Triangular Disintegration, WAE Representation, and Joint vs. Conditional OT Bounds
 
 Formalizes the foundational measure-transport properties in Sections 2 and 3.1–3.3 of Al-Jarrah,
-Martino, Yim, Hosseini, and Taghvaei (`arXiv:2604.02644v1`):
+Martino, Yim, Hosseini, and Taghvaei (`arXiv:2604.02644v2`):
 
 * `Papers.arxiv_2604_02644.fst_blockTriangular_pushforward` and
   `condDistrib_blockTriangular_pushforward_ae`: pushforward marginal and conditional
@@ -36,11 +37,7 @@ Martino, Yim, Hosseini, and Taghvaei (`arXiv:2604.02644v1`):
 
 ## Source correspondence
 
-* `arXiv:2604.02644v1`, `main-CDC-format.tex`, Sections 2–3 (`L128-315`, `L422-433`).
-
-## Formalization Notes
-
-None.
+* `arXiv:2604.02644v2`, `main-CDC-format.tex`, Sections 2–3 (`L245-509`, `L620-671`, `L843-853`).
 -/
 
 public section
@@ -86,7 +83,7 @@ lemma compositionalConditionalKernel_apply (G_X : Y × U → X) (P_U : Measure U
   rw [Measure.map_apply (hGX.comp measurable_prodMk_left) hs]
   rfl
 
-/-- First marginal identity in `\eqref{eq:pushforward-conditional}`: pushing `P_Z × P_U` forward
+/-- First marginal identity in Eq. (3): pushing `P_Z × P_U` forward
 through `blockTriangularMap G_Y G_X` yields `P_Z.map G_Y` on the first coordinate. -/
 theorem fst_blockTriangular_pushforward {P_Z : Measure Z} {P_U : Measure U}
     [IsProbabilityMeasure P_U] {G_Y : Z → Y} {G_X : Y × U → X}
@@ -197,6 +194,7 @@ theorem transportCost_pushforward_le_waeObjective {P_X : Measure X} [IsProbabili
     have h0 : TauCeti.IsCoupling (P_X ⊗ₘ Q) P_X P_U :=
       ⟨Measure.fst_compProd P_X Q, by rw [Measure.snd_compProd, hQ]⟩
     exact h0.map_right hG
+  rw [waeObjective_def]
   calc
     TauCeti.transportCost c P_X (P_U.map G)
         ≤ ∫⁻ p, c p ∂((P_X ⊗ₘ Q).map (Prod.map id G)) :=

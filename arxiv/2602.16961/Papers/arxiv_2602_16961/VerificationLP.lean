@@ -60,11 +60,11 @@ axioms.
 Formalizes the linear programs and bipartite transport proofs (`\label{thm:single-lp}`, and the
 unsimplified multi-path LP lemma) of Thomas, Hidary, and Pal,
 "Greedy Multi-Path Block Verification for Faster Decoding in Speculative Sampling"
-(`arXiv:2602.16961v1`).
+(`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 
-* **Single-path and multi-path LP converse (`arXiv:2602.16961v1`, `\label{thm:single-lp}` and
+* **Single-path and multi-path LP converse (`arXiv:2602.16961v2`, `\label{thm:single-lp}` and
   `\label{thm:multi-lp}`):** The source statements assert that a fixed verification rule `Φ` is
   valid if and only if its node budgets `D_Φ` are feasible in the corresponding linear program.
   Validity implies LP feasibility (`multiPathLPFeasible_of_validMultiPath`,
@@ -78,7 +78,7 @@ unsimplified multi-path LP lemma) of Thomas, Hidary, and Pal,
   `outputDist`, as witnessed on `Bool` (`L = 1`, `K = 1`) by
   `exists_not_validSinglePath_of_singlePathLPFeasible` and
   `exists_not_validMultiPath_of_multiPathLPFeasible`.
-* **Wording of target-matching lemma (`arXiv:2602.16961v1`):** The compiled
+* **Wording of target-matching lemma (`arXiv:2602.16961v2`):** The compiled
   statement writes "satisfies prefix-matching" instead of "satisfies target-matching" when stating
   the pathwise ratio-sum condition. The intended target-matching characterization holds as
   `targetMatching_iff_sum_div_eq_one` and `exists_targetMatching_iff_sum_div_eq_one`, whereas the

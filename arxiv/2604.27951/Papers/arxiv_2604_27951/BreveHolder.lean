@@ -19,48 +19,48 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Compactified Hölder Regularity $\breve{H}^\mu$
 
-This module formalizes Definition `def:holder` of Jules Flin, *Stationary Distribution of Brownian
-Motion in the Half-Plane with Two-sided Reflections* (`arXiv:2604.27951`), defining the compactified
-Hölder class $\breve{H}^\mu$ ($0 < \mu \le 1$) and proving the existence of a common limit at
-$\pm\infty$, uniform local Hölder regularity on unit intervals, and uniform boundedness, together
-with the literal disjoint-domain definition `IsPrintedBreveHolder` and a counterexample
+This module formalizes Definition 3.1 of Jules Flin, *Stationary Distribution of Brownian
+Motion in the Half-Plane with Two-sided Reflections* (`arXiv:2604.27951v2`), defining the
+compactified Hölder class $\breve{H}^\mu$ ($0 < \mu \le 1$) and proving the existence of a common
+limit at $\pm\infty$, uniform local Hölder regularity on unit intervals, and uniform boundedness,
+together with the literal disjoint-domain definition `IsPrintedBreveHolder` and a counterexample
 (`indicatorUnitIcc_cauchy_blowup_at_endpoints`, `not_printedBreveHolder_sokhotski_plemelj_limits`)
 showing logarithmic Cauchy-integral blow-up at $t = \pm 1$ when continuity across the interval
 endpoints is omitted.
 
 ## Main declarations
 
-* `IsBreveHolder`: Repaired Definition `def:holder` matching Möbius-circle $\mu$-Hölder regularity.
-* `IsPrintedBreveHolder`: Literal Definition `def:holder` on disjoint $I = [a, b]$ and
+* `IsBreveHolder`: Repaired Definition 3.1 matching Möbius-circle $\mu$-Hölder regularity.
+* `IsPrintedBreveHolder`: Literal Definition 3.1 on disjoint $I = [a, b]$ and
   $\mathbb{R} \setminus I$.
 * `IsBreveHolder.exists_limit_at_infinity`: Existence and decay rate toward $f(\infty)$.
 * `IsBreveHolder.uniform_unit_holder`: Uniform local $\mu$-Hölder bound on unit intervals.
 * `IsBreveHolder.bounded`: Uniform boundedness on $\mathbb{R}$.
 * `indicatorUnitIcc`, `indicatorUnitIcc_cauchy_blowup_at_endpoints`,
   `not_printedBreveHolder_sokhotski_plemelj_limits`: Counterexample refuting literal Proposition
-  `prop:SP` at $t = \pm 1$ under `IsPrintedBreveHolder`.
+  3.2 at $t = \pm 1$ under `IsPrintedBreveHolder`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (Section 3.1):
 
-* `\label{def:holder}` (lines 354--363): `IsBreveHolder`, `IsPrintedBreveHolder`.
-* `\label{prop:SP}` (lines 365--372, endpoint regularity): `indicatorUnitIcc`,
+* Definition 3.1 (lines 354--363): `IsBreveHolder`, `IsPrintedBreveHolder`.
+* Proposition 3.2 (lines 365--372, endpoint regularity): `indicatorUnitIcc`,
   `indicatorUnitIcc_cauchy_blowup_at_endpoints`, `not_printedBreveHolder_sokhotski_plemelj_limits`.
 
 ## Formalization Notes
 
-In Definition `def:holder` (`main.tex`, lines 354--361), conditions (i) and (ii) impose
+In Definition 3.1 (`main.tex`, lines 354--361), conditions (i) and (ii) impose
 $\mu$-Hölder bounds separately on a closed interval $I = [a, b]$ ($a < 0 < b$) and its disjoint
 complement $\mathbb{R} \setminus I$, without requiring continuity across $\{a, b\}$ (whereas line
 363 states equivalence with $\mu$-Hölder continuity on the Möbius circle). Under the literal
 disjoint condition (`IsPrintedBreveHolder`), $f = \mathbf{1}_{[-1, 1]}$ belongs to $\breve{H}^\mu$
 for all $\mu \in (0, 1]$, yet its Cauchy-type integral diverges logarithmically as $z \to \pm 1$
-from $\{\pm\mathrm{Im}(z) > 0\}$, refuting Proposition `prop:SP` at $t = \pm 1$; see
+from $\{\pm\mathrm{Im}(z) > 0\}$, refuting Proposition 3.2 at $t = \pm 1$; see
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,16 +69,16 @@ open scoped Real
 
 namespace Papers.arxiv_2604_27951
 
-/-! ### 1. Compactified Hölder Class $\breve{H}^\mu$ (Definition `def:holder`) -/
+/-! ### 1. Compactified Hölder Class $\breve{H}^\mu$ (Definition 3.1) -/
 
 section BreveHolder
 
-/-- Definition `def:holder`: a continuous function $f : \mathbb{R} \to \mathbb{C}$ satisfies the
+/-- Definition 3.1: a continuous function $f : \mathbb{R} \to \mathbb{C}$ satisfies the
 compactified Hölder condition $\breve{H}^\mu$ ($0 < \mu \le 1$) if there exists a closed interval
 $I = [a, b]$ containing $0$ in its interior ($a < 0 < b$) such that $f$ is $\mu$-Hölder
 continuous on $[a - 1, b + 1]$ and $\mu$-Hölder continuous in $1/t$ on $\mathbb{R} \setminus [a, b]$
 (equivalently, its Möbius pullback to $S^1$ is $\mu$-Hölder continuous). -/
-def IsBreveHolder (μ : ℝ) (f : ℝ → ℂ) : Prop :=
+@[expose] def IsBreveHolder (μ : ℝ) (f : ℝ → ℂ) : Prop :=
   Continuous f ∧
   ∃ a b : ℝ, a < 0 ∧ 0 < b ∧
     (∃ κ > (0 : ℝ), ∀ s ∈ Icc (a - 1) (b + 1), ∀ t ∈ Icc (a - 1) (b + 1),
@@ -264,10 +264,10 @@ theorem IsBreveHolder.bounded {μ : ℝ} {f : ℝ → ℂ} (hμ : 0 < μ) (hf : 
       _ ≤ ‖fInf‖ + κ' * m0⁻¹ ^ μ := by gcongr
       _ ≤ M := le_max_right _ _
 
-/-- Literal Definition `def:holder` as printed in `main.tex` (lines 354--361), imposing
+/-- Literal Definition 3.1 as printed in `main.tex` (lines 354--361), imposing
 $\mu$-Hölder bounds separately on a closed interval $I = [a, b]$ ($a < 0 < b$) and its disjoint
 complement $\mathbb{R} \setminus [a, b]$ without requiring continuity across $\{a, b\}$. -/
-def IsPrintedBreveHolder (μ : ℝ) (f : ℝ → ℂ) : Prop :=
+@[expose] def IsPrintedBreveHolder (μ : ℝ) (f : ℝ → ℂ) : Prop :=
   ∃ a b : ℝ, a < 0 ∧ 0 < b ∧
     (∃ κ > (0 : ℝ), ∀ s ∈ Icc a b, ∀ t ∈ Icc a b,
       ‖f s - f t‖ ≤ κ * |s - t| ^ μ) ∧
@@ -283,8 +283,8 @@ theorem IsBreveHolder.isPrintedBreveHolder {μ : ℝ} {f : ℝ → ℂ} (hf : Is
     t ⟨by linarith [ht.1], by linarith [ht.2]⟩⟩, hinf⟩
 
 /-- Indicator function $\mathbf{1}_{[-1, 1]} : \mathbb{R} \to \mathbb{C}$, used as the concrete
-counterexample witness for literal Definition `def:holder` / Proposition `prop:SP`. -/
-def indicatorUnitIcc (t : ℝ) : ℂ :=
+counterexample witness for literal Definition 3.1 / Proposition 3.2. -/
+@[expose] def indicatorUnitIcc (t : ℝ) : ℂ :=
   (Icc (-1 : ℝ) 1).indicator 1 t
 
 /-- For every $\mu \in \mathbb{R}$, $f = \mathbf{1}_{[-1, 1]}$ satisfies `IsPrintedBreveHolder`
@@ -429,7 +429,7 @@ private lemma tendsto_log_four_add_sq_div_sq_nhdsNE_zero :
   have hy2 : y ^ 2 ≠ 0 := pow_ne_zero 2 hy
   field_simp [hy2]
 
-/-- Endpoint blow-up counterexample to literal Proposition `prop:SP` under `IsPrintedBreveHolder`:
+/-- Endpoint blow-up counterexample to literal Proposition 3.2 under `IsPrintedBreveHolder`:
 for every $\mu \in (0, 1]$, $f = \mathbf{1}_{[-1, 1]}$ satisfies `IsPrintedBreveHolder μ f`, yet
 the Cauchy-type integral $F(z) = \frac{1}{2\pi i}\int_{\mathbb{R}} \frac{f(\tau)}{\tau - z}\,d\tau$
 blows up logarithmically along $z = \pm 1 + iy$ as $y \to 0^\pm$, admitting neither an upper nor
@@ -558,7 +558,7 @@ theorem indicatorUnitIcc_cauchy_blowup_at_endpoints {μ : ℝ} (hμ : μ ∈ Ioc
     subst ht'
     simpa using h_no_lim (-1 : ℂ) (by simp) hblow_neg1
 
-/-- Disproof of literal Proposition `prop:SP` when `IsBreveHolder` is replaced by the literal
+/-- Disproof of literal Proposition 3.2 when `IsBreveHolder` is replaced by the literal
 disjoint-domain condition `IsPrintedBreveHolder` (`main.tex`, lines 354--372). -/
 theorem not_printedBreveHolder_sokhotski_plemelj_limits :
     ¬ ∀ (μ : ℝ), μ ∈ Ioc (0 : ℝ) 1 → ∀ (f : ℝ → ℂ), IsPrintedBreveHolder μ f →

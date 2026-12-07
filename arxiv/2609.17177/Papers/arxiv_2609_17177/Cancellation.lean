@@ -56,7 +56,7 @@ Wang, *Finite Borel asymptotic dimension of bounded-to-one commutative monoid ac
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17177
 
@@ -155,7 +155,7 @@ end HilbertBasisAndAnnihilators
 section UniformCancellation
 
 /-- The **cancellative closure** $\theta^{\mathrm{can}}$ of an additive congruence $\theta$ on a
-commutative monoid $P$ (Equation `\eqref{eq:can}`):
+commutative monoid $P$ (Eq. (4)):
 $a \mathrel{\theta^{\mathrm{can}}} b \iff \exists u \in P,\ (a + u) \mathrel{\theta} (b + u)$. -/
 def cancellativeClosure {P : Type*} [AddCommMonoid P] (θ : AddCon P) : AddCon P where
   r a b := ∃ u : P, θ (a + u) (b + u)
@@ -217,7 +217,7 @@ private lemma addConQuotient_fg_of_fg {P : Type*} [AddCommMonoid P]
   exact AddSubmonoid.isAddFG_iff.mpr
     ⟨S.image κ.mk', addSubmonoid_closure_image_eq_top κ.mk' κ.mk'_surjective hS⟩
 
-/-- **Uniform cancellation** (Lemma 4.2, Equation `\eqref{eq:uniform}`): if $P$ is a finitely
+/-- **Uniform cancellation** (Lemma 4.2, Eq. (5)): if $P$ is a finitely
 generated commutative monoid and $\theta$ is an additive congruence on $P$, there exists
 $c \in P$ such that $a \mathrel{\theta^{\mathrm{can}}} b \implies (a + c) \mathrel{\theta} (b + c)$
 for all $a, b \in P$. -/
@@ -291,7 +291,7 @@ theorem lem_uniform {P : Type*} [AddCommMonoid P] (hP : (⊤ : AddSubmonoid P).F
 
 /-- Induced additive action of a congruence quotient `κ.Quotient` on `Y` when the action of `P`
 on `Y` respects `κ`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def quotientAddConAddAction {P Y : Type*} [AddCommMonoid P] [AddAction P Y] (κ : AddCon P)
     (hκ : ∀ a b : P, κ a b → ∀ y : Y, a +ᵥ y = b +ᵥ y) : AddAction κ.Quotient Y where
   vadd q y := Quotient.liftOn' q (fun p ↦ p +ᵥ y) (fun a b hab ↦ hκ a b hab y)
@@ -537,6 +537,7 @@ section CancellationReduction
 
 /-- The cancellative quotient $\mathrm{im}(M \to M^{\mathrm{gp}})$ of an additive
 commutative monoid $M$ inside its Grothendieck group (Corollary 4.3). -/
+@[expose]
 def cancellativeQuotient (M : Type*) [AddCommMonoid M] :
     AddSubmonoid (Algebra.GrothendieckAddGroup M) :=
   AddMonoidHom.mrange (Algebra.GrothendieckAddGroup.of (M := M))
@@ -724,6 +725,7 @@ section RankLoweringCollision
 
 /-- The collision locus $A_{p,q} = \{x \in X : p +ᵥ x = q +ᵥ x\}$ for $p, q \in P$
 (Lemma 4.4). -/
+@[expose]
 def collisionSet {P : Type*} [AddCommMonoid P] (X : Type*) [AddAction P X] (p q : P) : Set X :=
   {x : X | p +ᵥ x = q +ᵥ x}
 
@@ -755,7 +757,8 @@ theorem collisionSet_invariant {P : Type*} [AddCommMonoid P] (X : Type*) [AddAct
 
 /-- The quotient monoid
 $Q_{p,q} = \mathrm{im}(P \to \Gamma / \mathbb{Z}(\iota(p) - \iota(q)))$ obtained by
-imposing the collision relation $p = q$ (Lemma 4.4, Equation `\eqref{eq:collision-monoid}`). -/
+imposing the collision relation $p = q$ (Lemma 4.4, Eq. (6)). -/
+@[expose]
 def collisionQuotient {P : Type*} [AddCommMonoid P] (p q : P) :
     AddSubmonoid
       (Algebra.GrothendieckAddGroup P ⧸

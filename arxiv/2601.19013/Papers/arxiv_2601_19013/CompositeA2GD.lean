@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zeyi Xu and Long Chen, "Adaptive Accelerated Gradient Descent Methods for Convex Optimization",
-arXiv:2601.19013 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
+arXiv:2601.19013v2 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
 Zeyi Xu and Long Chen, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,9 +15,8 @@ public import Papers.arxiv_2601_19013.OuterSchedule
 /-!
 # Composite Adaptive Accelerated Gradient Descent (`A²GD`)
 
-Formalization of Appendix C (Algorithm 3 `\label{alg:adaptiveHNAGcomposite}` and the Appendix C
-composite convergence theorem `\label{thm:conv-ex1-ode-NAG-composite}`) of Zeyi Xu and Long Chen,
-*Adaptive Accelerated Gradient Descent Methods for Convex Optimization* (`arXiv:2601.19013`,
+Formalization of Appendix C (Algorithm 3 and Theorem 4.7) of Zeyi Xu and Long Chen,
+*Adaptive Accelerated Gradient Descent Methods for Convex Optimization* (`arXiv:2601.19013v2`,
 2026-02-08), together with an executable composite inner-stage solver.
 
 ## Main declarations
@@ -40,21 +39,26 @@ composite convergence theorem `\label{thm:conv-ex1-ode-NAG-composite}`) of Zeyi 
 
 ## Source correspondence
 
-- `appendix_AGD_identity.tex`: Algorithm 3 `\label{alg:adaptiveHNAGcomposite}` (`CompA2gdState`,
-  `compA2gdBacktrack`, `compA2gdInnerStep`, `compA2gdInnerRun`) and the Appendix C composite
-  convergence theorem `\label{thm:conv-ex1-ode-NAG-composite}` (`compA2gd_single_inner_iter_conv`,
+- `appendix_AGD_identity.tex`: Algorithm 3 (`CompA2gdState`,
+  `compA2gdBacktrack`, `compA2gdInnerStep`, `compA2gdInnerRun`) and Appendix C
+  Theorem 4.7 (`compA2gd_single_inner_iter_conv`,
   `compA2gd_convex_sublinear_rate_general`, `compA2gd_convex_sublinear_rate`,
   `compA2gd_convex_complexity_sqrt_inv_tol`, `compA2gd_strongly_convex_linear_rate`,
   `compA2gd_strongly_convex_multistage_complexity`).
 
 ## Formalization Notes
 
-- In `\label{thm:conv-ex1-ode-NAG-composite}` (part 1), the normalized `(R ^ 2 + 1)` numerator
+- In Theorem 4.7 (part 1), the normalized `(R ^ 2 + 1)` numerator
   requires `1 ≤ s` and `1 ≤ E₀` (`compA2gd_convex_sublinear_rate`); for general `s ≥ 0` and
   `E₀ ≥ 0`, the scale-invariant bound with numerator `2 * R ^ 2 + E₀ / ε₀` holds
-  (`compA2gd_convex_sublinear_rate_general`).
+  (`compA2gd_convex_sublinear_rate_general`). Both parts explicitly state the `m₀` stage-budget
+  lower bound, and `compA2gd_strongly_convex_multistage_complexity` assumes `μ ≤ ε₀` for
+  pre-terminal halving.
 - In the strongly convex regime, the effective squared radius is clamped to `compA2gdRadiusSqPos`.
-  See `ErrataWitnesses` and `README.md#formalization-notes`.
+- The executable helper `compA2gdBacktrackStep` uses `compA2gdRadiusSq ε cur.2 R` and
+  `max ε (cur.2 / 2)` for finite termination, and `compA2gdInnerStep` keeps `(used.1, used.2)`;
+  none of the main convergence theorems depend on these helpers. See `ErrataWitnesses` and
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -162,7 +166,8 @@ theorem compA2gdPerturbOne_def (L_k : ℝ) (h : E → ℝ) (gh : E → E) (x : E
     compA2gdPerturbOne L_k h gh x = gdPerturbOne L_k h gh x := by rfl
 @[simp, grind =] theorem compA2gdPerturbOne_apply (L_k : ℝ) (h : E → ℝ) (gh : E → E)
     (x xNext : E) : compA2gdPerturbOne L_k h gh x xNext =
-      1 / (2 * L_k) * ‖gh xNext - gh x‖ ^ 2 - bregmanDivergence h x xNext := by rfl
+      1 / (2 * L_k) * ‖gh xNext - gh x‖ ^ 2 - bregmanDivergence h x xNext := by
+  rw [compA2gdPerturbOne, gdPerturbOne_apply]
 
 /-- Total one-step composite perturbation `b_k^(1) + b_k^(2)` at `(L_k, μ_k, ε, R)`. -/
 noncomputable def compA2gdStepPerturb (L_k μ_k ε R : ℝ) (h g : E → ℝ) (gh : E → E)
@@ -347,7 +352,7 @@ noncomputable def compA2gdStepCond (r L ε R : ℝ) (g : E → ℝ) (gh : E → 
       (compositeSubgrad (Real.sqrt (μ_seq i / L_seq i)) (L_seq i) gh g (x i) (y i))
       (x (i + 1)) (y i)
 
-@[simp, grind =] theorem compA2gdStepCond_iff (r L ε R : ℝ) (g : E → ℝ) (gh : E → E) (xStar : E)
+@[grind =] theorem compA2gdStepCond_iff (r L ε R : ℝ) (g : E → ℝ) (gh : E → E) (xStar : E)
     (x y : ℕ → E) (L_seq μ_seq : ℕ → ℝ) (i : ℕ) :
     compA2gdStepCond r L ε R g gh xStar x y L_seq μ_seq i ↔
       0 < L_seq i ∧ L_seq i ≤ r * L ∧ ε ≤ μ_seq i ∧ μ_seq (i + 1) ≤ μ_seq i ∧
@@ -368,7 +373,7 @@ noncomputable def compA2gdStageCond (r L ε₀ R : ℝ) (m₀ : ℕ) (h g : E �
       (fun i ↦ compA2gdStepPerturb (L_seq j i) (μ_seq j i) (stageEps ε₀ j) R h g gh
         (x j i) (y j i)) 0 (nStage j) ≤ 0
 
-@[simp, grind =] theorem compA2gdStageCond_iff (r L ε₀ R : ℝ) (m₀ : ℕ) (h g : E → ℝ) (gh : E → E)
+@[grind =] theorem compA2gdStageCond_iff (r L ε₀ R : ℝ) (m₀ : ℕ) (h g : E → ℝ) (gh : E → E)
     (xStar : E) (x y : ℕ → ℕ → E) (L_seq μ_seq : ℕ → ℕ → ℝ) (nStage : ℕ → ℕ) (j : ℕ) :
     compA2gdStageCond r L ε₀ R m₀ h g gh xStar x y L_seq μ_seq nStage j ↔
       x (j + 1) 0 = x j (nStage j) ∧ y (j + 1) 0 = y j (nStage j) ∧

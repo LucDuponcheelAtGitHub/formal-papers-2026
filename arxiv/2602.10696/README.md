@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2602.10696v1`
+# Formalization of `arXiv:2602.10696v3`
 
-Formalization in Lean 4 (`v4.36.0`) of *Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms or external theorem postulates.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of *Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v3`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms or external theorem postulates.
 
 ## Formalization Notes
 
-All four statement discrepancies recorded below occur in the compiled LaTeX source of Miao Lu, Yuxuan Han, Han Zhong, Zhengyuan Zhou, and Jose Blanchet, *Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v1`). Each item includes the exact compiled source location, the minimal counterexample verified in Lean 4 inside [`Papers.arxiv_2602_10696.Errata`](Papers/arxiv_2602_10696/Errata.lean), and the amended formulation used throughout the formalization.
+All four statement discrepancies recorded below occur in the compiled LaTeX source of Miao Lu, Yuxuan Han, Han Zhong, Zhengyuan Zhou, and Jose Blanchet, *Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v3`). Each item includes the exact compiled source location, the minimal counterexample verified in Lean 4 inside [`Papers.arxiv_2602_10696.Errata`](Papers/arxiv_2602_10696/Errata.lean), and the amended formulation used throughout the formalization.
 
 ---
 
@@ -62,7 +64,7 @@ All four statement discrepancies recorded below occur in the compiled LaTeX sour
 - **Title**: *Robust Assortment Optimization from Observational Data*
 - **Author(s)**: Miao Lu, Yuxuan Han, Han Zhong, Zhengyuan Zhou, Jose Blanchet
 - **Copyright**: Copyright © 2026 Miao Lu, Yuxuan Han, Han Zhong, Zhengyuan Zhou, Jose Blanchet (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.10696 (`arXiv:2602.10696v1`); arXiv stat.ML (2026)
+- **Source**: https://arxiv.org/abs/2602.10696 (`arXiv:2602.10696v3`); arXiv stat.ML (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

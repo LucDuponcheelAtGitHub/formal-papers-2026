@@ -22,7 +22,7 @@ public import Papers.arxiv_2601_03831.Model
 # Planar-Connected Beyond-Diagonal RIS Architectures
 
 Formalizes Section III (Definition 1, Figure 1, and Propositions 1–3) of *Low-Complexity Planar
-Beyond-Diagonal RIS Architecture Design Using Graph Theory* (`arXiv:2601.03831v1`) by M. Nerini,
+Beyond-Diagonal RIS Architecture Design Using Graph Theory* (`arXiv:2601.03831v2`) by M. Nerini,
 Z. Wu, S. Shen, and B. Clerckx:
 
 1. **Definition 1 (Planar-Connected RIS Architecture) and Figure 1**:
@@ -76,7 +76,7 @@ Proposition 4 ($Q$-band-connected RIS, $Q \le 3$) and Table I are formalized in
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2601.03831v1`), Section III:
+* `main.tex` (`arXiv:2601.03831v2`), Section III:
   Definition 1, Figure 1, Proposition 1,
   Proposition 2, and Proposition 3.
 

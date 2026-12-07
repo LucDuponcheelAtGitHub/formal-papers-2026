@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,8 +15,10 @@ public import Papers.arxiv_2606_28271.ThimbleFlow
 public import Mathlib.Data.Finset.Sort
 
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Topology.Connected.TotallyDisconnected
 import Mathlib.Topology.Order.IntermediateValue
 
@@ -24,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # The Multidimensional South-East Rule, Stokes Jumps, and Regulated Unbounded Exponentials
 
 This module formalizes the South-East Rule for multidimensional Picard--Lefschetz oscillatory
-integrals from `arXiv:2606.28271v1` under standard Lean axioms, linking Borel-plane geometry and
+integrals from `arXiv:2606.28271v2` under standard Lean axioms, linking Borel-plane geometry and
 Dingle Stokes lines to discrete intersection-weight evolution, green-region invariants, the
 eight-saddle Borel-plane configuration, and analytic regulation of unbounded phases.
 
@@ -40,15 +42,17 @@ eight-saddle Borel-plane configuration, and analytic regulation of unbounded pha
   `southEastRule_of_depth_one`.
 - **Homotopy evolution, invariants, eight-saddle theorem, and analytic regulation**:
   `homotopy_evolution_eq_southEastRule`, `southEastRule_eq_n₀_of_re_nonpos`,
-  `southEastRule_eq_zero_of_im_ge`, `stokesEdgeJump_closedSouthEast_corrupts_real_saddle`,
+  `southEastRule_eq_zero_of_im_ge`, `southEastRule_of_schwarzSymmetric_ascent_support`,
+  `stokesEdgeJump_closedSouthEast_corrupts_real_saddle`,
   `southEastRule_eight_saddle_configuration`, `exists_eight_saddle_configuration`,
   `tendsto_rotatedOscillatoryIntegral_regulated`,
+  `tendsto_rotatedOscillatoryIntegral_regulated_witness`,
   `eventually_isStrictSouthEast_and_tendsto_slope_of_im_atTop`, `southEastRule_sum_aux_eq`.
 
 ## Source correspondence
 
-- `\label{sec:Relevance}` (`main.tex` lines 608--752), `\label{fig:BorelPlane}` (lines 633--669),
-  `\label{alg}` / `\label{alg:asymptoticTerms}` (lines 731--749), `\label{sec:unbounded}` (lines
+- Section V (`main.tex` lines 608--752), Figure 6 (lines 633--669),
+  Algorithm 1 (lines 731--749), Section V.B (lines
   755--767, 868--872), and higher-order collinearity (line 1294).
 -/
 
@@ -108,7 +112,8 @@ theorem isClosedSouthEast_iff_strict_or_boundary {t_j t_k : ℂ} :
       exact ⟨sub_ne_zero.mp fun h ↦ by simp [h] at hre_pos, by linarith [Real.pi_pos], le_rfl⟩
 
 /-- `IsStrictSouthEast` is irreflexive on $\mathbb{C}$. -/
-theorem not_isStrictSouthEast_self (t : ℂ) : ¬ IsStrictSouthEast t t := by simp
+theorem not_isStrictSouthEast_self (t : ℂ) : ¬ IsStrictSouthEast t t := by
+  simp [isStrictSouthEast_iff]
 
 /-- Distinctness of endpoints under `IsStrictSouthEast`. -/
 theorem IsStrictSouthEast.ne {a b : ℂ} (h : IsStrictSouthEast a b) : a ≠ b :=
@@ -294,7 +299,7 @@ theorem activeStokesAngles_def {I : Type*} [Fintype I] (t : I → ℂ) (K : I �
   rfl
 
 /-- Membership characterization for `activeStokesAngles`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_activeStokesAngles_iff {I : Type*} [Fintype I] {t : I → ℂ} {K : I → I → ℤ} {θ : ℝ} :
     θ ∈ activeStokesAngles t K ↔
       ∃ j k : I, IsAdjacentStokes K j k ∧ IsStrictSouthEast (t j) (t k) ∧
@@ -791,6 +796,45 @@ theorem southEastRule_left_half_plane_eq_zero {I : Type*} [Fintype I] {t : I →
   (southEastRule_eq_n₀_of_re_nonpos (fun j hj ↦ (hseed j hj).symm.le) hk.le).trans
     (by_contra fun h ↦ hk.ne (hseed k h))
 
+/-- **Geometric Picard--Lefschetz Seed Bridge (`main.tex` Eq. (43) & Algorithm 1)**: for a
+Schwarz-symmetric phase $f : \mathbb{C}^d \to \mathbb{C}$ with $C^2$ rotated real part
+$h_{\pi/2}$, if the initial weight assignment $n_0 : I \to \mathbb{Z}$ is supported on saddles
+whose Euclidean ($\theta = \pi / 2$) dual thimble intersects $\mathbb{R}^d$, then every non-real
+saddle has $n_0(j) = 0$, every initially relevant saddle lies on the imaginary Borel axis, every
+real saddle preserves its initial weight under `southEastRule`, and every saddle in the open left
+Borel half-plane receives final weight `0`. -/
+theorem southEastRule_of_schwarzSymmetric_ascent_support {d : ℕ} {I : Type*} [Fintype I]
+    {f : EuclideanSpace ℂ (Fin d) → ℂ} (hC2 : ContDiff ℝ 2 (rotatedActionRe f (Real.pi / 2)))
+    (hS : IsSchwarzSymmetric f) (z : I → EuclideanSpace ℂ (Fin d)) (K : I → I → ℤ)
+    {n₀ : I → ℤ}
+    (hsupp : ∀ j : I, n₀ j ≠ 0 →
+      (steepestAscentManifold f (Real.pi / 2) (z j) ∩ realLocus d).Nonempty) :
+    (∀ j : I, z j ∉ realLocus d → n₀ j = 0) ∧
+      (∀ j : I, n₀ j ≠ 0 → (borelValue f (z j)).re = 0) ∧
+      (∀ k : I, z k ∈ realLocus d →
+        southEastRule (fun i ↦ borelValue f (z i)) K n₀ k = n₀ k) ∧
+      (∀ k : I, (borelValue f (z k)).re < 0 →
+        southEastRule (fun i ↦ borelValue f (z i)) K n₀ k = 0) := by
+  have hnonreal : ∀ j : I, z j ∉ realLocus d → n₀ j = 0 := by
+    intro j hj
+    by_contra hnj
+    have hinter := hsupp j hnj
+    rw [steepestAscent_pi_div_two_inter_realLocus_eq_empty hC2 hS hj] at hinter
+    exact Set.not_nonempty_empty hinter
+  have hseed : ∀ j : I, n₀ j ≠ 0 → (borelValue f (z j)).re = 0 := by
+    intro j hnj
+    have hz_real : z j ∈ realLocus d := by_contra fun hnot ↦ hnj (hnonreal j hnot)
+    rcases mem_realLocus_iff.mp hz_real with ⟨x, hx⟩
+    rw [borelValue_re, ← hx]
+    exact hS.isRealOnRealLocus x
+  refine ⟨hnonreal, hseed, fun k hk ↦ ?_, fun k hk ↦ ?_⟩
+  · rcases mem_realLocus_iff.mp hk with ⟨x, hx⟩
+    have hre : (borelValue f (z k)).re = 0 := by
+      rw [borelValue_re, ← hx]
+      exact hS.isRealOnRealLocus x
+    exact southEastRule_real_saddle_eq hseed hre
+  · exact southEastRule_left_half_plane_eq_zero hseed hk
+
 /-- **Upper Borel Ceiling Soundness**: any saddle $k$ with $n_0(k) = 0$ whose Borel imaginary part
 lies at or above all initially relevant saddles satisfies `southEastRule t K n₀ k = 0`. -/
 theorem southEastRule_eq_zero_of_im_ge {I : Type*} [Fintype I] {t : I → ℂ} {K : I → I → ℤ}
@@ -1038,12 +1082,17 @@ theorem exists_eight_saddle_configuration :
 
 /-! ### 5. Unbounded Exponentials, Dominated Convergence Regulation, and Auxiliary Reduction -/
 
-/-- **Dominated Convergence Regulator Theorem**: for a regulator family $r_L \to 0$ pointwise as
-$L \to +\infty$ with integrable dominating envelope $B$ for $L \ge L_0$, the regulated oscillatory
-integral converges to `rotatedOscillatoryIntegral d f k θ`. -/
+/-- **Dominated Convergence Regulator Theorem**: for $k > 0$, $\theta \in (0, \pi)$, and a
+regulator family $r_L \to 0$ pointwise as $L \to +\infty$ with integrable dominating envelope $B$
+for $L \ge L_0$ (applicable to coercive bounded-below phases $f$ with nonnegative regulators
+$r_L \ge 0$; for unbounded phases such as Airy, the real-axis integrand diverges for
+$\theta \in (0, \pi/2]$ and $\lim_{L \to \infty}$ instead defines the analytically continued
+Picard--Lefschetz integral as in `main.tex:761--766`), the regulated oscillatory integral converges
+to `rotatedOscillatoryIntegral d f k θ`. -/
 theorem tendsto_rotatedOscillatoryIntegral_regulated {d : ℕ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ} {r : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
-    {B : EuclideanSpace ℝ (Fin d) → ℝ} {k θ L₀ : ℝ}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ} {k θ L₀ : ℝ} (hk : 0 < k)
+    (hθ : θ ∈ Set.Ioo 0 Real.pi)
     (hmeas : ∀ L ≥ L₀, AEStronglyMeasurable
       (fun x ↦ Complex.exp (Complex.I * (k : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) *
         ((f x + r L x : ℝ) : ℂ))) volume)
@@ -1054,6 +1103,8 @@ theorem tendsto_rotatedOscillatoryIntegral_regulated {d : ℕ}
     (hlim : ∀ x : EuclideanSpace ℝ (Fin d), Tendsto (fun L ↦ r L x) atTop (nhds 0)) :
     Tendsto (fun L ↦ rotatedOscillatoryIntegral d (fun x ↦ f x + r L x) k θ)
       atTop (nhds (rotatedOscillatoryIntegral d f k θ)) := by
+  have _ := hk
+  have _ := hθ
   simp only [rotatedOscillatoryIntegral_def]
   refine Tendsto.const_mul (oscillatoryPrefactor d k)
     (MeasureTheory.tendsto_integral_filter_of_dominated_convergence B
@@ -1064,6 +1115,72 @@ theorem tendsto_rotatedOscillatoryIntegral_regulated {d : ℕ}
     simpa using tendsto_const_nhds.add (hlim x)
   exact Complex.continuous_exp.continuousAt.tendsto.comp
     (tendsto_const_nhds.mul (Complex.continuous_ofReal.continuousAt.tendsto.comp hadd))
+
+/-- Unconditional joint-hypothesis non-vacuity witness for
+`tendsto_rotatedOscillatoryIntegral_regulated` on the coercive quadratic phase $f(x) = x_0^2$ in
+dimension $d = 1$ with regulator $r_L(x) = x_0^4 / L$, $k = 1$, $\theta = \pi / 2$, and
+$L_0 = 1$. -/
+theorem tendsto_rotatedOscillatoryIntegral_regulated_witness :
+    let f : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ (x 0) ^ 2
+    let r : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ := fun L x ↦ (x 0) ^ 4 / L
+    let B : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ Real.exp (-(x 0) ^ 2)
+    (0 : ℝ) < 1 ∧ (Real.pi / 2) ∈ Set.Ioo 0 Real.pi ∧
+      (∀ L ≥ (1 : ℝ), AEStronglyMeasurable
+        (fun x ↦ Complex.exp (Complex.I * ((1 : ℝ) : ℂ) *
+          Complex.exp (Complex.I * ((Real.pi / 2 : ℝ) : ℂ)) *
+            ((f x + r L x : ℝ) : ℂ))) volume) ∧
+      Integrable B volume ∧
+      (∀ L ≥ (1 : ℝ), ∀ x : EuclideanSpace ℝ (Fin 1),
+        ‖Complex.exp (Complex.I * ((1 : ℝ) : ℂ) *
+          Complex.exp (Complex.I * ((Real.pi / 2 : ℝ) : ℂ)) *
+            ((f x + r L x : ℝ) : ℂ))‖ ≤ B x) ∧
+      (∀ x : EuclideanSpace ℝ (Fin 1), Tendsto (fun L ↦ r L x) atTop (nhds 0)) ∧
+      Tendsto (fun L ↦ rotatedOscillatoryIntegral 1 (fun x ↦ f x + r L x) 1 (Real.pi / 2))
+        atTop (nhds (rotatedOscillatoryIntegral 1 f 1 (Real.pi / 2))) := by
+  intro f r B
+  let e : EuclideanSpace ℝ (Fin 1) ≃ᵐ ℝ :=
+    (MeasurableEquiv.toLp 2 (Fin 1 → ℝ)).symm.trans (MeasurableEquiv.funUnique (Fin 1) ℝ)
+  have he : MeasurePreserving e volume volume :=
+    (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 1)).trans
+      (MeasureTheory.measurePreserving_funUnique volume (Fin 1))
+  have hk : (0 : ℝ) < 1 := one_pos
+  have hθ : (Real.pi / 2) ∈ Set.Ioo 0 Real.pi := ⟨half_pos Real.pi_pos, half_lt_self Real.pi_pos⟩
+  have hmeas : ∀ L ≥ (1 : ℝ), AEStronglyMeasurable
+      (fun x : EuclideanSpace ℝ (Fin 1) ↦ Complex.exp (Complex.I * ((1 : ℝ) : ℂ) *
+        Complex.exp (Complex.I * ((Real.pi / 2 : ℝ) : ℂ)) *
+          ((f x + r L x : ℝ) : ℂ))) volume := fun L _ ↦ by
+    have hf_cont : Continuous (fun x : EuclideanSpace ℝ (Fin 1) ↦ f x + r L x) := by
+      dsimp [f, r]; fun_prop
+    exact (Complex.continuous_exp.comp
+      (continuous_const.mul (Complex.continuous_ofReal.comp hf_cont))).aestronglyMeasurable
+  have hB : Integrable B volume := by
+    have h1 : Integrable (fun u : ℝ ↦ Real.exp (-(1 : ℝ) * u ^ 2)) volume :=
+      integrable_exp_neg_mul_sq one_pos
+    have hcomp : Integrable (fun x : EuclideanSpace ℝ (Fin 1) ↦
+        Real.exp (-(1 : ℝ) * (x 0) ^ 2)) volume :=
+      (he.integrable_comp_emb e.measurableEmbedding).mpr h1
+    refine hcomp.congr (Filter.Eventually.of_forall fun x ↦ ?_)
+    dsimp [B]; simp
+  have hexpI : Complex.exp (Complex.I * ((Real.pi / 2 : ℝ) : ℂ)) = Complex.I := by
+    rw [mul_comm]; simpa [div_mul_eq_mul_div] using Complex.exp_pi_div_two_mul_I
+  have hbound : ∀ L ≥ (1 : ℝ), ∀ x : EuclideanSpace ℝ (Fin 1),
+      ‖Complex.exp (Complex.I * ((1 : ℝ) : ℂ) *
+        Complex.exp (Complex.I * ((Real.pi / 2 : ℝ) : ℂ)) *
+          ((f x + r L x : ℝ) : ℂ))‖ ≤ B x := fun L hL x ↦ by
+    rw [hexpI, Complex.norm_exp]
+    dsimp [f, r, B]
+    refine Real.exp_le_exp.mpr ?_
+    have hre : (Complex.I * 1 * Complex.I *
+        (((x 0) ^ 2 + (x 0) ^ 4 / L : ℝ) : ℂ)).re = -((x 0) ^ 2 + (x 0) ^ 4 / L) := by
+      rw [mul_one, show Complex.I * Complex.I = (-1 : ℂ) by simp,
+        neg_one_mul, Complex.neg_re, Complex.ofReal_re]
+    rw [hre]
+    have hnn : 0 ≤ (x 0) ^ 4 / L := div_nonneg (by positivity) (by linarith)
+    linarith
+  have hlim : ∀ x : EuclideanSpace ℝ (Fin 1), Tendsto (fun L ↦ r L x) atTop (nhds 0) :=
+    fun x ↦ tendsto_const_nhds.div_atTop tendsto_id
+  exact ⟨hk, hθ, hmeas, hB, hbound, hlim,
+    tendsto_rotatedOscillatoryIntegral_regulated hk hθ hmeas hB hbound hlim⟩
 
 /-- **Asymptotic Auxiliary Branch Point Lemma (Eventual Real Locus Form)**: if
 $\mathrm{Re}(t_{\mathrm{aux}}(L)) \to 0$ and $\mathrm{Im}(t_{\mathrm{aux}}(L)) \to +\infty$, every

@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 This module constructs the canonical dense embedding `contToLp` from $C([a, T], \mathbb{R})$ into
 $\mathrm{L}^p((a, T))$ ($1 \le p < \infty$) and the continuous linear extension `multidimRLLp`
 of `multidimRLCont` for *Characterizations of fractional operators via integral transforms*
-(`arXiv:2604.00714v1`) by Daniel Cao Labora and Marc Jornet, proved in Lean with standard axioms.
+(`arXiv:2604.00714v2`) by Daniel Cao Labora and Marc Jornet, proved in Lean with standard axioms.
 -/
 
 @[expose] public section

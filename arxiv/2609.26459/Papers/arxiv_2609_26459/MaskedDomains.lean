@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nils Wildt, Wolfgang Nowak, "Fast
    Karhunen-Loève Expansions via FFT-Accelerated Toeplitz Operators", arXiv:2609.26459,
-   https://arxiv.org/abs/2609.26459v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2609.26459v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -81,10 +81,8 @@ matrix-vector multiplication from the full bounding box:
 
 ## Source correspondence
 
-- `fft_kld.tex` (`arXiv:2609.26459`): Section 2
-  (`\label{sec-method}`, lines 245--263), Section 3 (`\label{sec-results}`, lines 285--293,
-  415--470, Table 1 `\label{tbl-validation}`, Figure 2 `\label{fig-modes-standard}`), and Section 4
-  (`\label{sec-discussion}`, lines 477--495).
+- `fft_kld.tex` (`arXiv:2609.26459`): Section 2 (lines 245--263), Section 3 (lines 285--293,
+  415--470, Table 1, Figure 2), and Section 4 (lines 477--495).
 
 ## Formalization Notes
 
@@ -432,7 +430,7 @@ theorem maskedGalerkinCovMatrix_def {d : ℕ} (grid : TensorGrid d) (Ω : Finset
     (c : (Fin d → ℝ) → ℝ) :
     grid.maskedGalerkinCovMatrix Ω c =
       (grid.galerkinCovMatrix (grid.stationaryCovMatrix c)).submatrix Subtype.val Subtype.val := by
-  rfl
+  exact (rfl : grid.maskedGalerkinCovMatrix Ω c = _)
 @[simp, grind =] theorem maskedGalerkinCovMatrix_apply {d : ℕ} (grid : TensorGrid d)
     (Ω : Finset (GridIdx grid)) (c : (Fin d → ℝ) → ℝ) (i j : Ω) :
     grid.maskedGalerkinCovMatrix Ω c i j = grid.cellVolume ^ 2 * grid.maskedCovMatrix Ω c i j := by
@@ -485,7 +483,7 @@ theorem maskedCovMatrix_posDef_of_isStrictlyPositiveDefiniteSub {d : ℕ} (grid 
 /-- Total variance on a masked domain: `trace (grid.maskedCovMatrix Ω c) = Ω.card * c 0`. -/
 theorem maskedCovMatrix_trace {d : ℕ} (grid : TensorGrid d) (Ω : Finset (GridIdx grid))
     (c : (Fin d → ℝ) → ℝ) : (grid.maskedCovMatrix Ω c).trace = (Ω.card : ℝ) * c 0 := by
-  simp [Matrix.trace, Matrix.diag_apply]
+  change (∑ i : Ω, grid.maskedCovMatrix Ω c i i) = _; simp
 /-- `N_Ω`-normalized eigenvalue sum: dividing the eigenvalue sum of `grid.maskedCovMatrix Ω c` by
 `Ω.card` yields the mask-independent pointwise variance `c 0`. -/
 theorem sum_eigenvalues_maskedCovMatrix_div_card {d : ℕ} (grid : TensorGrid d)
@@ -493,7 +491,7 @@ theorem sum_eigenvalues_maskedCovMatrix_div_card {d : ℕ} (grid : TensorGrid d)
     (hKΩ : (grid.maskedCovMatrix Ω c).PosSemidef) :
     (∑ r : Ω, hKΩ.isHermitian.eigenvalues r) / (Ω.card : ℝ) = c 0 := by
   have hcard : (Ω.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hΩ.card_pos.ne'
-  rw [← posSemidef_trace_eq_sum_eigenvalues hKΩ, maskedCovMatrix_trace,
+  rw [← posSemidef_trace_eq_sum_eigenvalues hKΩ, grid.maskedCovMatrix_trace,
     mul_div_cancel_left₀ _ hcard]
 
 private lemma stationaryCovMatrix_eq_multiToeplitz_aux {d : ℕ} (grid : TensorGrid d)
@@ -1036,4 +1034,5 @@ theorem grid2x3LMask_matvec_and_fft_witness :
 end ConcretePaperMasks
 
 end TensorGrid
+
 end Papers.arxiv_2609_26459

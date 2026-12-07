@@ -34,7 +34,7 @@ $A^{\neg\neg}$, and the four arithmetic systems.
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 2.1, Definitions 2.5
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 2.1, Definitions 2.5
   and 2.6; Section 2.3, Definition 2.11).
 
 ## Formalization Notes

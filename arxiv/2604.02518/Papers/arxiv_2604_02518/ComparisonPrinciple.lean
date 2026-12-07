@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Platon Promyslov, "Viscosity solutions of the integro-differential equation for the
-Cramér--Lundberg model with annuity payments and investments", arXiv:2604.02518 (v1),
+Cramér--Lundberg model with annuity payments and investments", arXiv:2604.02518 (v2),
 https://arxiv.org/abs/2604.02518. Original paper copyright (c) 2026 Platon Promyslov, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -51,7 +51,7 @@ Corollary 2), and the discontinuous indicator counterexample `1_{(0, ∞)}`.
 
 ## Formalization notes
 
-* Corollary 2 (`Pro_VSandR_L_20260406_1.tex`, lines 296–302, `arXiv:2604.02518v1`): the proof
+* Corollary 2 (`Pro_VSandR_L_20260406_1.tex`, lines 296–302, `arXiv:2604.02518v2`): the proof
   applies Theorem 5.1 directly to arbitrary bounded viscosity BVP solutions `Φ₁, Φ₂`,
   omitting the semicontinuous-envelope / right-continuity step at `u = 0`. Without right-continuity
   at `0`, `1_{(0, ∞)}` is a second bounded viscosity BVP solution (`README.md#formalization-notes`

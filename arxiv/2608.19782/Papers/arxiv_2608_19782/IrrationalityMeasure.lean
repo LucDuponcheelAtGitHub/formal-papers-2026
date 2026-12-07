@@ -58,17 +58,21 @@ irrationality-exponent bound for $\arctan(1/2)$ from lines 15 and 385--392 of Yu
 - Numerical rounding discrepancy (`arXiv:2608.19782v1`, lines 15, 368, 370, 390, and 391):
   with the exact saddle extrema `saddleExtremum2` ($N_2 = 0.00544267318\dots$) and
   `saddleExtremum3` ($N_3 = 2621724.542431\dots$), the linear-form growth and decay exponents
-  evaluate to $L_1 = 17.66406364\dots$ and $L_2 = 2.32876418\dots$, giving
-  $1 + L_1 / L_2 = 8.5851663125\dots \in (8.5851662, 8.5851667)$
+  evaluate to $L_1 = 17.66406364\dots$ (rather than the displayed $17.664067\dots$) and
+  $L_2 = 2.32876418\dots$, giving $1 + L_1 / L_2 = 8.5851663125\dots \in (8.5851662, 8.5851667)$
   (`irrationalityExponent_bound_enclosure`). The preprint displays $8.585166$ by truncating at
   $6$ decimal places rather than rounding up, so $8.585166 < 1 + L_1 / L_2$
   (`printed_bound_lt_exact_exponent`), while $\mu(\arctan(1/2)) \le 8.585167$
   (`irrationalityMeasure_arctan_half_le`) and the exact symbolic bound
   $\mu(\arctan(1/2)) \le 1 + L_1 / L_2$ (`irrationalityMeasure_arctan_half_le_exact`) hold
   unconditionally.
+- Absolute value in $\log |b'_n|$ (`arXiv:2608.19782v1`, line 390): since $b'_n$ alternates
+  sign (for example $b'_1 < 0$ from $A_0(1) = -293248 / 17$),
+  `tendsto_log_abs_scaledApproxCoeffB_div` states the limit for
+  $\frac{1}{n} \log |b'_n|$ rather than relying on `Real.log` totalization on negative reals.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_19782
 
@@ -78,6 +82,7 @@ open Filter
 
 /-- Exact exponential growth rate $L_1 = \log N_3 - 3\log 2 + \log 5 + 4 - \phi$ of the scaled
 integer denominators $b'_n$. -/
+@[expose]
 noncomputable def approxDenomExponent : ℝ :=
   Real.log saddleExtremum3 - 3 * Real.log 2 + Real.log 5 + (4 - phiAsympConst)
 
@@ -87,6 +92,7 @@ theorem approxDenomExponent_def :
 
 /-- Exact exponential decay rate $L_2 = -(\log N_2 - 3\log 2 + \log 5 + 4 - \phi)$ of the scaled
 integer linear forms $a'_n + b'_n \arctan(1/2)$. -/
+@[expose]
 noncomputable def approxErrorExponent : ℝ :=
   -(Real.log saddleExtremum2 - 3 * Real.log 2 + Real.log 5 + (4 - phiAsympConst))
 
@@ -464,7 +470,8 @@ theorem irrationalityMeasure_arctan_half_le_exact :
     tendsto_log_abs_scaledApproxCoeffB_div tendsto_log_abs_scaledLinearForm_div
 
 /-- **Main theorem** (`main.tex`, lines 15 and 385--392): the irrationality exponent of
-$\arctan(1/2)$ is at most $8.585167$ (and in fact at most $8.5851664$). -/
+$\arctan(1/2)$ is at most $8.585167$ (and in fact strictly below $8.5851667$ via
+`irrationalityExponent_bound_enclosure`). -/
 theorem irrationalityMeasure_arctan_half_le :
     TauCeti.irrationalityExponent (Real.arctan (1 / 2)) ≤ ENNReal.ofReal (8585167 / 1000000) :=
   irrationalityMeasure_arctan_half_le_exact.trans

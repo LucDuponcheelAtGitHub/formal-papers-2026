@@ -53,7 +53,7 @@ Formalizes single-path and `K`-path draft verification algorithms, prefix-matchi
 target-matching, information restriction, block efficiency, and node budgets from the background,
 single-path linear program, and multi-path linear program sections of Thomas, Hidary, and Pal,
 "Greedy Multi-Path Block Verification for Faster Decoding in Speculative Sampling"
-(`arXiv:2602.16961v1`).
+(`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 

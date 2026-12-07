@@ -32,19 +32,19 @@ Lean axioms.
 ## Main declarations
 
 * `isYRHPSolutionCore_det_eq_one`, `isYRHPSolutionCore_unique`, `isYRHPSolution_det_eq_one`,
-  `isYRHPSolution_unique`, `isYRHPSolutionCore_perturb_row`: Lemma `\ref{lemma:Y uniqueness}`
+  `isYRHPSolution_unique`, `isYRHPSolutionCore_perturb_row`: Lemma 1
   and row-perturbation stability.
 * `isYRHPSolutionCore_intertwine`, `isYRHPSolutionCore_eq_neg_mul_matrixL`,
   `isYRHPSolutionCore_col_one_eq`, `isYRHPSolutionCore_col_one_even`,
-  `isYRHPSolutionCore_col_two_even`: Lemma `\ref{prop:Y column symmetry}`.
+  `isYRHPSolutionCore_col_two_even`: Lemma 2.
 * `eqOn_circleCauchyTransform_of_slanted_jump`, `circleSlantedPairingPQ_of_jump_decay`,
   `large_z_gives_P_orthogonality`, `slantedKernel_cauchy_props`:
-  Lemma `\ref{lemma:large z gives P orthogonality}` and subleading Cauchy-kernel bounds.
+  Lemma 13 and subleading Cauchy-kernel bounds.
 
 ## Source correspondence
 
-* Section 1 `\ref{lemma:Y uniqueness}`, `\ref{prop:Y column symmetry}`;
-  Section 6.2 `\ref{lemma:large z gives P orthogonality}`.
+* Section 1 Lemmas 1 and 2;
+  Section 6.2 Lemma 13.
 
 ## Formalization notes
 
@@ -246,7 +246,7 @@ private lemma matrix_mul_continuousOn {M N : ℂ → Matrix (Fin 3) (Fin 3) ℂ}
 
 end Helpers
 
-/-! ### Lemma `\ref{lemma:Y uniqueness}`: Determinant One and Uniqueness -/
+/-! ### Lemma 1: Determinant One and Uniqueness -/
 
 section YUniqueness
 
@@ -309,7 +309,7 @@ private lemma isYRHPSolutionCore_det_eq_one_full {w : ℂ → ℂ} {m : ℕ} {r 
       dsimp only at hf; rw [hf]
       exact (hE_off (by simp [hgt.ne'])).symm.trans (hE1 z)
 
-/-- Lemma `\ref{lemma:Y uniqueness}` (part 1): any solution to `IsYRHPSolutionCore` has
+/-- Lemma 1 (part 1): any solution to `IsYRHPSolutionCore` has
 determinant identically equal to `1` on `(Metric.sphere 0 1)ᶜ`. -/
 theorem isYRHPSolutionCore_det_eq_one {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
     {Y : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hY : IsYRHPSolutionCore w m r Y) :
@@ -325,7 +325,7 @@ theorem isYRHPSolution_det_eq_one {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
     ∀ z ∉ sphere (0 : ℂ) 1, (Y z).det = 1 :=
   isYRHPSolutionCore_det_eq_one hY.toCore
 
-/-- Lemma `\ref{lemma:Y uniqueness}` (part 2): solutions to `IsYRHPSolutionCore` are unique on
+/-- Lemma 1 (part 2): solutions to `IsYRHPSolutionCore` are unique on
 `(Metric.sphere 0 1)ᶜ`. -/
 theorem isYRHPSolutionCore_unique {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
     {Y₁ Y₂ : ℂ → Matrix (Fin 3) (Fin 3) ℂ}
@@ -586,7 +586,7 @@ theorem isYRHPSolutionCore_perturb_row {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
 
 end YUniqueness
 
-/-! ### Lemma `\ref{prop:Y column symmetry}`: Column Symmetry via `matrixL` -/
+/-! ### Lemma 2: Column Symmetry via `matrixL` -/
 
 section YColumnSymmetry
 
@@ -707,14 +707,14 @@ theorem isYRHPSolutionCore_intertwine {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
       rw [hconj, hYneg, add_mul, hid, add_sub_cancel_right]
     rw [hdiff_eq, Matrix.mul_apply]
 
-/-- Lemma `\ref{prop:Y column symmetry}` (`\eqref{Y z minus z symmetry}`): any solution `Y` of
+/-- Lemma 2 (Eq. (32)): any solution `Y` of
 `IsYRHPSolutionCore` satisfies `Y z = Y (-z) * matrixL z` for all `z ∉ Metric.sphere 0 1`. -/
 theorem isYRHPSolutionCore_eq_neg_mul_matrixL {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
     {Y : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hY : IsYRHPSolutionCore w m r Y) :
     ∀ z ∉ sphere (0 : ℂ) 1, Y z = Y (-z) * matrixL z :=
   fun _ hz ↦ isYRHPSolutionCore_unique hY (isYRHPSolutionCore_intertwine hY) hz
 
-/-- Lemma `\ref{prop:Y column symmetry}` (column 2 evenness): `Y z j 1 = Y (-z) j 1` for all
+/-- Lemma 2 (column 2 evenness): `Y z j 1 = Y (-z) j 1` for all
 `z ∉ Metric.sphere 0 1` and `j : Fin 3`. -/
 theorem isYRHPSolutionCore_col_one_even {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
     {Y : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hY : IsYRHPSolutionCore w m r Y) :
@@ -723,7 +723,7 @@ theorem isYRHPSolutionCore_col_one_even {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
   have h := congrFun (congrFun (isYRHPSolutionCore_eq_neg_mul_matrixL hY z hz) j) 1
   simpa [Matrix.mul_apply, Fin.sum_univ_three] using h
 
-/-- Lemma `\ref{prop:Y column symmetry}` (`\eqref{Y second column from first column}`):
+/-- Lemma 2 (Eq. (33)):
 `Y z j 1 = (Y z j 0 - Y (-z) j 0) / (2 * z)` for all `z ∉ Metric.sphere 0 1`, `z ≠ 0`, `j : Fin 3`.
 -/
 theorem isYRHPSolutionCore_col_one_eq {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
@@ -738,7 +738,7 @@ theorem isYRHPSolutionCore_col_one_eq {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
   rw [← hev] at h0
   exact eq_div_of_mul_eq (mul_ne_zero two_ne_zero hz0) (by linear_combination -h0)
 
-/-- Lemma `\ref{prop:Y column symmetry}` (column 3 evenness): `Y z j 2 = Y (-z) j 2` for all
+/-- Lemma 2 (column 3 evenness): `Y z j 2 = Y (-z) j 2` for all
 `z ∉ Metric.sphere 0 1` and `j : Fin 3`. -/
 theorem isYRHPSolutionCore_col_two_even {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
     {Y : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hY : IsYRHPSolutionCore w m r Y) :
@@ -749,7 +749,7 @@ theorem isYRHPSolutionCore_col_two_even {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
 
 end YColumnSymmetry
 
-/-! ### Lemma `\ref{lemma:large z gives P orthogonality}` -/
+/-! ### Lemma 13 -/
 
 section LargeZOrthogonality
 
@@ -771,7 +771,7 @@ private lemma holderOn_sphere_slantedJump {w : ℂ → ℂ} {α H : ℝ} (hα : 
   obtain ⟨HΔ, hHΔ⟩ := Complex.holderOn_sphere_mul hα hHz hsum
   exact ⟨HΔ, fun ζ hζ η hη ↦ by simpa [mul_assoc] using hHΔ ζ hζ η hη⟩
 
-/-- Lemma `\ref{lemma:large z gives P orthogonality}` (part 1): Cauchy-transform identification
+/-- Lemma 13 (part 1): Cauchy-transform identification
 for `G` on `(Metric.sphere 0 1)ᶜ`. The source hypothesis `F.natDegree ≤ n` is not required here and
 is omitted. -/
 theorem eqOn_circleCauchyTransform_of_slanted_jump {w : ℂ → ℂ} {α H : ℝ} (hα : 0 < α)
@@ -792,7 +792,7 @@ theorem eqOn_circleCauchyTransform_of_slanted_jump {w : ℂ → ℂ} {α H : ℝ
     tendsto_zero_of_isBigO_zpow (by omega) hdecay
   exact Complex.eqOn_circleCauchyTransform_of_jump hα hα1 hΔ hG hGp_c hGp_e hGm_c hGm_e hjump hinf
 
-/-- Lemma `\ref{lemma:large z gives P orthogonality}` (part 2): vanishing of the slanted
+/-- Lemma 13 (part 2): vanishing of the slanted
 orthogonal pairings `circleSlantedPairingPQ w r F (Polynomial.X ^ k)` for `k < n`. The source
 hypothesis `F.natDegree ≤ n` is not required here and is omitted. -/
 theorem circleSlantedPairingPQ_of_jump_decay {w : ℂ → ℂ} {α H : ℝ} (hα : 0 < α)
@@ -1015,7 +1015,7 @@ theorem circleSlantedPairingPQ_of_jump_decay {w : ℂ → ℂ} {α H : ℝ} (hα
   rw [hℓ] at hsplit
   exact (mul_eq_zero.mp hsplit.symm).resolve_left two_ne_zero
 
-/-- Combined statement of Lemma `\ref{lemma:large z gives P orthogonality}`: Cauchy-transform
+/-- Combined statement of Lemma 13: Cauchy-transform
 identification and slanted orthogonality for `k < n`. The source hypothesis `F.natDegree ≤ n` is
 not required and is omitted. -/
 theorem large_z_gives_P_orthogonality {w : ℂ → ℂ} {α H : ℝ} (hα : 0 < α) (hα1 : α < 1)

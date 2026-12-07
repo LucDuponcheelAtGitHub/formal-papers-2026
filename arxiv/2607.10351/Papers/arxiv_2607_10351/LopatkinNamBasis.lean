@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2607_10351.LeafSets
 This module formalizes the Lopatkin--Nam normal-form basis $\mathcal{B}_d$ of the Leavitt algebra
 $L_R(1, d)$ for $d \ge 2$ and the resulting injectivity of coefficient base-change homomorphisms,
 used in Section 5 of Huynh Viet Khanh and Vo Hoang Thanh, *Matrix generators for the unit groups
-of $L_K(1,d)$* (`arXiv:2607.10351`), under standard Lean axioms.
+of $L_K(1,d)$* (`arXiv:2607.10351v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ of $L_K(1,d)$* (`arXiv:2607.10351`), under standard Lean axioms.
 ## Source correspondence
 
 * Normal-form basis $\mathcal{B}_d$ and base-change injectivity used in Section 5
-  (`sec:finite-generation`, `lem:coefficient-descent`) of `arXiv:2607.10351`.
+  (`sec:finite-generation`, `lem:coefficient-descent`) of `arXiv:2607.10351v1`.
 
 ## Formalization Notes
 

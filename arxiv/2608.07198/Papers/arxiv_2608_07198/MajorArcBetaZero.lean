@@ -10,18 +10,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_07198.AnalyticKernelTools
-public import Papers.arxiv_2608_07198.ArithAppTools
-public import Papers.arxiv_2608_07198.MajorArcPrincipal
 public import Papers.arxiv_2608_07198.SelbergDelangeInput
-public import Papers.arxiv_2608_07198.SiegelWalfiszTwist
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Papers.arxiv_2608_07198.AnalyticKernelTools
+import Papers.arxiv_2608_07198.ArithAppTools
+import Papers.arxiv_2608_07198.MajorArcPrincipal
+import Papers.arxiv_2608_07198.SiegelWalfiszTwist
 
 /-!
 # Major-Arc Expansion at $\beta = 0$
 
-Formalizes Proposition (ii) of Nicolas Robles, "Heath-Brown identities for
+Formalizes Proposition 5.9(ii) (`prop:beta0`) of Nicolas Robles, "Heath-Brown identities for
 fractional powers of $\zeta$" (`arXiv:2608.07198`): for fixed real $z$ with $0 < |z| < 1$,
 $B > 0$, and $J \ge 1$, the arithmetic-progression exponential sum
 $$T(x; r, q) = \sum_{1 \le n \le x} d_z(n) e(rn/q)$$

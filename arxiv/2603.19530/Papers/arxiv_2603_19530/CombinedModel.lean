@@ -10,31 +10,33 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2603_19530.DCOPF
-public import PaperLib.Optimization.LinearProgramming.TwoLevelLP
 public import TauCeti.Topology.PL.Map
 
 import Mathlib.LinearAlgebra.Dimension.Finrank
+import PaperLib.Optimization.LinearProgramming.TwoLevelLP
+import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
 
 /-!
 # Combined Model Duality, LME/SCI Definitions, and Emissions Continuity
 
 Formalization of the Combined Model, its exact Lagrangian dual, strong duality,
 dual ray invariance, Locational Marginal Emissions,
-Shadow Carbon Intensity, carbon accounts (`\label{eq:acc:load}`–`\label{eq:acc:line}`), and
+Shadow Carbon Intensity, carbon accounts (Eqs. (31)–(34)), and
 piecewise-affinity and continuity of the nodal emissions function from
 `arXiv:2603.19530v1` (*On Locational Marginal Emissions in Electricity Markets: A Two-Layered
 Dispatch Mechanism and Its Fundamental Theorems*):
 
-1. **Combined Model Primal (`\label{p:OPF}`, `\label{eq:cm:kvl}`–`\label{eq:cm:opt}`)**:
+1. **Combined Model Primal (Eq. (Combined Model), Eqs. (10)–(21))**:
    - `CombinedFeasible`, `CombinedOptimal`, `LexDCOPFOptimal`, and exact equivalences
      `exists_combinedFeasible_iff_dcopfOptimal` and `exists_combinedOptimal_iff_lexDCOPFOptimal`.
-2. **Combined Model Dual (`\label{eq:dual:f}`–`\label{eq:dual:minus}`)**:
+2. **Combined Model Dual (Eqs. (37)–(41))**:
    - `CombinedDual`, `CombinedDualFeasible`, `combinedDualObj`, `CombinedDualOptimal`.
    - `combined_duality_gap_eq`, `combined_weak_duality`, `combined_complementary_slackness_iff`,
      `combined_strong_duality_of_primalOptimal`, `combined_emissions_eq_dualObj_of_optimal`, and
-     `combinedDual_rayShift` / `combinedDualOptimal_rayShift`.
-3. **Emissions Function, LMEs, SCI, Carbon Accounts & `prop:contpiece`**:
+     `combinedDualRayShift` / `combinedDualOptimal_rayShift`.
+3. **Emissions Function, LMEs, SCI, Carbon Accounts & Proposition 1**:
    - `emissionsDomain`, `emissionsValue`, `nodalEmissions`, `nodalEmissionsDomain`, `classicalLME`,
      `extendedLME`, `shadowCarbonIntensity`, `loadCarbonAccount`, `genCarbonAccount`,
      `lineCarbonAccount`, and `nodalEmissions_piecewiseAffine_and_continuousOn`.
@@ -52,7 +54,7 @@ Dispatch Mechanism and Its Fundamental Theorems*):
   `Papers.arxiv_2603_19530.combined_complementary_slackness_iff`,
   `Papers.arxiv_2603_19530.combined_strong_duality_of_primalOptimal`,
   `Papers.arxiv_2603_19530.combined_emissions_eq_dualObj_of_optimal`,
-  `Papers.arxiv_2603_19530.combinedDual_rayShift`,
+  `Papers.arxiv_2603_19530.combinedDualRayShift`,
   `Papers.arxiv_2603_19530.combinedDualOptimal_rayShift`.
 - `Papers.arxiv_2603_19530.emissionsDomain`, `Papers.arxiv_2603_19530.emissionsValue`,
   `Papers.arxiv_2603_19530.emissionsValue_eq_of_lexOptimal`,
@@ -66,9 +68,8 @@ Dispatch Mechanism and Its Fundamental Theorems*):
 ## Source correspondence
 
 - `managment_science_paper.tex` (`arXiv:2603.19530v1`):
-  `\label{p:OPF}`, `\label{eq:cm:kvl}`–`\label{eq:cm:opt}`,
-  `\label{eq:acc:load}`–`\label{eq:acc:line}`,
-  `\label{eq:dual:f}`–`\label{eq:dual:minus}`.
+  Section 2.2 (Eq. (Combined Model), Eqs. (10)–(21), Proposition 1), Sections 2.3–2.4
+  (Definitions 1–2, Eqs. (31)–(34)), and Section 3.2 (Eqs. (37)–(41)).
 
 ## Formalization Notes
 
@@ -81,7 +82,7 @@ namespace Papers.arxiv_2603_19530
 
 public section
 
-/-! ### Combined Model Primal (`p:OPF`, `eq:cm:kvl`–`eq:cm:opt`) -/
+/-! ### Combined Model Primal (Eq. (Combined Model), Eqs. (10)–(21)) -/
 
 section LexPrimal
 variable {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
@@ -96,17 +97,17 @@ lemma lexDCOPFOptimal_def (net : GridNetwork N G L) (load : N → ℝ) (x : DCOP
     LexDCOPFOptimal net load x = (DCOPFOptimal net load x ∧
       ∀ x', DCOPFOptimal net load x' → dcopfEmissions net x ≤ dcopfEmissions net x') := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma lexDCOPFOptimal_iff (net : GridNetwork N G L) (load : N → ℝ) (x : DCOPFPrimal N G L) :
     LexDCOPFOptimal net load x ↔ (DCOPFOptimal net load x ∧
-      ∀ x', DCOPFOptimal net load x' → dcopfEmissions net x ≤ dcopfEmissions net x') := Iff.rfl
+      ∀ x', DCOPFOptimal net load x' → dcopfEmissions net x ≤ dcopfEmissions net x') := by rfl
 
 end LexPrimal
 
 section CombinedPrimal
 variable {N G L : Type*} [Fintype N] [Fintype G] [Fintype L] [DecidableEq N]
 
-/-- Combined Model primal feasibility (`eq:cm:kvl`–`eq:cm:opt`): `x` is DC-OPF primal feasible,
+/-- Combined Model primal feasibility (Eqs. (10)–(21)): `x` is DC-OPF primal feasible,
 `d` is DC-OPF dual feasible, and strong duality holds (`cᵀ P^G - dualObj ≤ 0`). -/
 def CombinedFeasible (net : GridNetwork N G L) (load : N → ℝ)
     (x : DCOPFPrimal N G L) (d : DCOPFDual N G L) : Prop :=
@@ -117,14 +118,14 @@ lemma combinedFeasible_def (net : GridNetwork N G L) (load : N → ℝ)
     CombinedFeasible net load x d = (DCOPFFeasible net load x ∧ DCOPFDualFeasible net d ∧
       dcopfCost net x - dcopfDualObj net load d ≤ 0) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma combinedFeasible_iff (net : GridNetwork N G L) (load : N → ℝ)
     (x : DCOPFPrimal N G L) (d : DCOPFDual N G L) :
     CombinedFeasible net load x d ↔ (DCOPFFeasible net load x ∧ DCOPFDualFeasible net d ∧
-      dcopfCost net x - dcopfDualObj net load d ≤ 0) := Iff.rfl
+      dcopfCost net x - dcopfDualObj net load d ≤ 0) := by rfl
 
-/-- Combined Model primal optimality (`p:OPF`): `(x, d)` is Combined-Model feasible and minimizes
-total carbon emissions `dcopfEmissions net x`. -/
+/-- Combined Model primal optimality (Eq. (Combined Model)): `(x, d)` is Combined-Model feasible
+and minimizes total carbon emissions `dcopfEmissions net x`. -/
 def CombinedOptimal (net : GridNetwork N G L) (load : N → ℝ)
     (x : DCOPFPrimal N G L) (d : DCOPFDual N G L) : Prop :=
   CombinedFeasible net load x d ∧
@@ -133,15 +134,15 @@ def CombinedOptimal (net : GridNetwork N G L) (load : N → ℝ)
 lemma combinedOptimal_def (net : GridNetwork N G L) (load : N → ℝ)
     (x : DCOPFPrimal N G L) (d : DCOPFDual N G L) :
     CombinedOptimal net load x d = (CombinedFeasible net load x d ∧
-      ∀ x' d', CombinedFeasible net load x' d' → dcopfEmissions net x ≤ dcopfEmissions net x') := by
-  rfl
+      ∀ x' d', CombinedFeasible net load x' d' → dcopfEmissions net x ≤ dcopfEmissions net x') :=
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma combinedOptimal_iff (net : GridNetwork N G L) (load : N → ℝ)
     (x : DCOPFPrimal N G L) (d : DCOPFDual N G L) :
     CombinedOptimal net load x d ↔ (CombinedFeasible net load x d ∧
       ∀ x' d', CombinedFeasible net load x' d' → dcopfEmissions net x ≤ dcopfEmissions net x') :=
-  Iff.rfl
+  by rfl
 
 /-- Any Combined-Model feasible pair `(x, d)` attains zero DC-OPF duality gap. -/
 theorem CombinedFeasible.dcopfCost_eq_dualObj {net : GridNetwork N G L} {load : N → ℝ}
@@ -187,26 +188,26 @@ theorem exists_combinedOptimal_iff_lexDCOPFOptimal {net : GridNetwork N G L} {lo
 
 end CombinedPrimal
 
-/-! ### Combined Model Dual (`eq:dual:f`–`eq:dual:minus`) and Duality Theory -/
+/-! ### Combined Model Dual (Eqs. (37)–(41)) and Duality Theory -/
 
-/-- Exact Lagrangian dual variables of the Combined Model (`p:OPF`), pairing primal-constraint
-multipliers `(pZ, pPi, pRhoPos, pRhoNeg, pGammaPos, pGammaNeg, pO)` with dual-stationarity
-multipliers `(pPG, pF, pTheta)`. -/
+/-- Exact Lagrangian dual variables of the Combined Model (Eq. (Combined Model)), pairing
+primal-constraint multipliers `(pZ, pPi, pRhoPos, pRhoNeg, pGammaPos, pGammaNeg, pO)` with
+dual-stationarity multipliers `(pPG, pF, pTheta)`. -/
 @[ext]
 structure CombinedDual (N G L : Type*) where
-  /-- Multiplier `p_{z,l}` on KVL (`eq:cm:kvl`). -/
+  /-- Multiplier `p_{z,l}` on KVL (Eq. (10)). -/
   pZ : L → ℝ
-  /-- Multiplier `p_{π,i}` on nodal flow balance (`eq:cm:fb`). -/
+  /-- Multiplier `p_{π,i}` on nodal flow balance (Eq. (11)). -/
   pPi : N → ℝ
-  /-- Multiplier `p^+_{ρ,l} ≤ 0` on upper line flow limit (`eq:cm:fp`). -/
+  /-- Multiplier `p^+_{ρ,l} ≤ 0` on upper line flow limit (Eq. (12)). -/
   pRhoPos : L → ℝ
-  /-- Multiplier `p^-_{ρ,l} ≥ 0` on lower line flow limit (`eq:cm:fm`). -/
+  /-- Multiplier `p^-_{ρ,l} ≥ 0` on lower line flow limit (Eq. (13)). -/
   pRhoNeg : L → ℝ
   /-- Multiplier `p^+_{γ,g} ≤ 0` on generator upper limit. -/
   pGammaPos : G → ℝ
   /-- Multiplier `p^-_{γ,g} ≥ 0` on generator lower limit. -/
   pGammaNeg : G → ℝ
-  /-- Multiplier `p_o ≤ 0` on the strong-duality constraint (`eq:cm:opt`). -/
+  /-- Multiplier `p_o ≤ 0` on the strong-duality constraint (Eq. (21)). -/
   pO : ℝ
   /-- Multiplier `p_{PG,g}` on DC-OPF dual generator stationarity. -/
   pPG : G → ℝ
@@ -218,7 +219,7 @@ structure CombinedDual (N G L : Type*) where
 section CombinedDualDefs
 variable {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
 
-/-- Exact Lagrangian dual feasibility of the Combined Model (`eq:dual:f`–`eq:dual:minus` together
+/-- Exact Lagrangian dual feasibility of the Combined Model (Eqs. (37)–(41) together
 with stationarity with respect to the inner DC-OPF dual variables). -/
 def CombinedDualFeasible (net : GridNetwork N G L) (load : N → ℝ)
     (p : CombinedDual N G L) : Prop :=
@@ -254,10 +255,10 @@ lemma combinedDualFeasible_def (net : GridNetwork N G L) (load : N → ℝ) (p :
         (∀ l : L, p.pRhoPos l ≤ 0) ∧ (∀ l : L, 0 ≤ p.pRhoNeg l) ∧
         (∀ g : G, p.pGammaPos g ≤ 0) ∧ (∀ g : G, 0 ≤ p.pGammaNeg g) ∧ (p.pO ≤ 0) ∧
         (∀ g : G, p.pO * net.pMax g ≤ p.pPG g) ∧ (∀ g : G, p.pPG g ≤ p.pO * net.pMin g) ∧
-        (∀ l : L, p.pO * net.fMax l ≤ p.pF l) ∧ (∀ l : L, p.pF l ≤ -p.pO * net.fMax l)) := by
-  rfl
+        (∀ l : L, p.pO * net.fMax l ≤ p.pF l) ∧ (∀ l : L, p.pF l ≤ -p.pO * net.fMax l)) :=
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma combinedDualFeasible_iff (net : GridNetwork N G L) (load : N → ℝ) (p : CombinedDual N G L) :
     CombinedDualFeasible net load p ↔
       ((∀ g : G, net.sigma g - p.pPi (net.genBus g) - p.pGammaPos g - p.pGammaNeg g -
@@ -275,7 +276,7 @@ lemma combinedDualFeasible_iff (net : GridNetwork N G L) (load : N → ℝ) (p :
         (∀ g : G, p.pGammaPos g ≤ 0) ∧ (∀ g : G, 0 ≤ p.pGammaNeg g) ∧ (p.pO ≤ 0) ∧
         (∀ g : G, p.pO * net.pMax g ≤ p.pPG g) ∧ (∀ g : G, p.pPG g ≤ p.pO * net.pMin g) ∧
         (∀ l : L, p.pO * net.fMax l ≤ p.pF l) ∧ (∀ l : L, p.pF l ≤ -p.pO * net.fMax l)) :=
-  Iff.rfl
+  by rfl
 
 end CombinedDualDefs
 
@@ -288,7 +289,7 @@ def combinedDualObj (net : GridNetwork N G L) (load : N → ℝ) (p : CombinedDu
     (∑ g : G, p.pGammaPos g * net.pMax g) + (∑ g : G, p.pGammaNeg g * net.pMin g) +
     (∑ g : G, p.pPG g * net.cost g)
 
-@[simp, grind =]
+@[grind =]
 lemma combinedDualObj_def (net : GridNetwork N G L) (load : N → ℝ) (p : CombinedDual N G L) :
     combinedDualObj net load p =
       (∑ i : N, p.pPi i * load i) + (∑ l : L, (p.pRhoPos l - p.pRhoNeg l) * net.fMax l) +
@@ -311,11 +312,11 @@ lemma combinedDualOptimal_def (net : GridNetwork N G L) (load : N → ℝ) (p : 
       ∀ p' : CombinedDual N G L, CombinedDualFeasible net load p' →
         combinedDualObj net load p' ≤ combinedDualObj net load p) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma combinedDualOptimal_iff (net : GridNetwork N G L) (load : N → ℝ) (p : CombinedDual N G L) :
     CombinedDualOptimal net load p ↔ (CombinedDualFeasible net load p ∧
       ∀ p' : CombinedDual N G L, CombinedDualFeasible net load p' →
-        combinedDualObj net load p' ≤ combinedDualObj net load p) := Iff.rfl
+        combinedDualObj net load p' ≤ combinedDualObj net load p) := by rfl
 
 /-- Exact duality-gap identity for the Combined Model: `dcopfEmissions net x - combinedDualObj`
 decomposes into the sum of eight nonnegative complementary-slackness pairings. -/
@@ -930,7 +931,7 @@ variable {N G L : Type*}
 /-- Dual ray shift of a Combined-Model dual `p` along a primal–dual DC-OPF pair `(x, d)` by
 scalar `lam`: shifts `pO ↦ pO + lam`, `(pPG, pF, pTheta)` by `+lam • (x.gen, x.flow, x.angle)`,
 `pZ` by `+lam • d.z`, and `(pPi, pRhoPos, pRhoNeg, pGammaPos, pGammaNeg)` by `-lam • d`. -/
-def combinedDual_rayShift (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+def combinedDualRayShift (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) : CombinedDual N G L where
   pZ l := p.pZ l + lam * d.z l
   pPi i := p.pPi i - lam * d.pi i
@@ -943,54 +944,54 @@ def combinedDual_rayShift (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
   pF l := p.pF l + lam * x.flow l
   pTheta i := p.pTheta i + lam * x.angle i
 
-lemma combinedDual_rayShift_def (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+lemma combinedDualRayShift_def (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) :
-    combinedDual_rayShift x d p lam =
+    combinedDualRayShift x d p lam =
       ⟨fun l ↦ p.pZ l + lam * d.z l, fun i ↦ p.pPi i - lam * d.pi i,
         fun l ↦ p.pRhoPos l - lam * d.rhoPos l, fun l ↦ p.pRhoNeg l - lam * d.rhoNeg l,
         fun g ↦ p.pGammaPos g - lam * d.gammaPos g, fun g ↦ p.pGammaNeg g - lam * d.gammaNeg g,
         p.pO + lam, fun g ↦ p.pPG g + lam * x.gen g, fun l ↦ p.pF l + lam * x.flow l,
         fun i ↦ p.pTheta i + lam * x.angle i⟩ := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pZ (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+@[simp, grind =] lemma combinedDualRayShift_pZ (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) (l : L) :
-    (combinedDual_rayShift x d p lam).pZ l = p.pZ l + lam * d.z l := by rfl
+    (combinedDualRayShift x d p lam).pZ l = p.pZ l + lam * d.z l := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pPi (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+@[simp, grind =] lemma combinedDualRayShift_pPi (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) (i : N) :
-    (combinedDual_rayShift x d p lam).pPi i = p.pPi i - lam * d.pi i := by rfl
+    (combinedDualRayShift x d p lam).pPi i = p.pPi i - lam * d.pi i := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pRhoPos (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+@[simp, grind =] lemma combinedDualRayShift_pRhoPos (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) (l : L) :
-    (combinedDual_rayShift x d p lam).pRhoPos l = p.pRhoPos l - lam * d.rhoPos l := by rfl
+    (combinedDualRayShift x d p lam).pRhoPos l = p.pRhoPos l - lam * d.rhoPos l := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pRhoNeg (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+@[simp, grind =] lemma combinedDualRayShift_pRhoNeg (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) (l : L) :
-    (combinedDual_rayShift x d p lam).pRhoNeg l = p.pRhoNeg l - lam * d.rhoNeg l := by rfl
+    (combinedDualRayShift x d p lam).pRhoNeg l = p.pRhoNeg l - lam * d.rhoNeg l := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pGammaPos (x : DCOPFPrimal N G L)
+@[simp, grind =] lemma combinedDualRayShift_pGammaPos (x : DCOPFPrimal N G L)
     (d : DCOPFDual N G L) (p : CombinedDual N G L) (lam : ℝ) (g : G) :
-    (combinedDual_rayShift x d p lam).pGammaPos g = p.pGammaPos g - lam * d.gammaPos g := by rfl
+    (combinedDualRayShift x d p lam).pGammaPos g = p.pGammaPos g - lam * d.gammaPos g := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pGammaNeg (x : DCOPFPrimal N G L)
+@[simp, grind =] lemma combinedDualRayShift_pGammaNeg (x : DCOPFPrimal N G L)
     (d : DCOPFDual N G L) (p : CombinedDual N G L) (lam : ℝ) (g : G) :
-    (combinedDual_rayShift x d p lam).pGammaNeg g = p.pGammaNeg g - lam * d.gammaNeg g := by rfl
+    (combinedDualRayShift x d p lam).pGammaNeg g = p.pGammaNeg g - lam * d.gammaNeg g := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pO (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+@[simp, grind =] lemma combinedDualRayShift_pO (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) :
-    (combinedDual_rayShift x d p lam).pO = p.pO + lam := by rfl
+    (combinedDualRayShift x d p lam).pO = p.pO + lam := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pPG (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+@[simp, grind =] lemma combinedDualRayShift_pPG (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) (g : G) :
-    (combinedDual_rayShift x d p lam).pPG g = p.pPG g + lam * x.gen g := by rfl
+    (combinedDualRayShift x d p lam).pPG g = p.pPG g + lam * x.gen g := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pF (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+@[simp, grind =] lemma combinedDualRayShift_pF (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) (l : L) :
-    (combinedDual_rayShift x d p lam).pF l = p.pF l + lam * x.flow l := by rfl
+    (combinedDualRayShift x d p lam).pF l = p.pF l + lam * x.flow l := by rfl
 
-@[simp, grind =] lemma combinedDual_rayShift_pTheta (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
+@[simp, grind =] lemma combinedDualRayShift_pTheta (x : DCOPFPrimal N G L) (d : DCOPFDual N G L)
     (p : CombinedDual N G L) (lam : ℝ) (i : N) :
-    (combinedDual_rayShift x d p lam).pTheta i = p.pTheta i + lam * x.angle i := by rfl
+    (combinedDualRayShift x d p lam).pTheta i = p.pTheta i + lam * x.angle i := by rfl
 
 /-- Shifting a Combined-Model dual feasible solution `p` by `lam ≤ 0` along a Combined-Model
 feasible pair `(x, d)` preserves dual feasibility. -/
@@ -998,7 +999,7 @@ theorem combinedDualFeasible_rayShift [Fintype N] [Fintype G] [Fintype L] [Decid
     {net : GridNetwork N G L} {load : N → ℝ}
     {x : DCOPFPrimal N G L} {d : DCOPFDual N G L} {p : CombinedDual N G L} {lam : ℝ}
     (hxd : CombinedFeasible net load x d) (hp : CombinedDualFeasible net load p)
-    (hlam : lam ≤ 0) : CombinedDualFeasible net load (combinedDual_rayShift x d p lam) := by
+    (hlam : lam ≤ 0) : CombinedDualFeasible net load (combinedDualRayShift x d p lam) := by
   rcases hxd with ⟨hx, hd, _⟩
   rw [dcopfFeasible_iff] at hx; rw [dcopfDualFeasible_iff] at hd
   rcases hx with ⟨hkvl, hfb, hfmax, hfmin, hpmax, hpmin⟩
@@ -1006,24 +1007,24 @@ theorem combinedDualFeasible_rayShift [Fintype N] [Fintype G] [Fintype L] [Decid
   rcases hp with ⟨hpg, hpf, hpv, hpkvl, hpfb, hprp, hprn, hpgp, hpgn, hpO,
     hppg1, hppg2, hpf1, hpf2⟩
   refine ⟨fun g ↦ ?_, fun l ↦ ?_, fun i ↦ ?_, fun l ↦ ?_, fun i ↦ ?_,
-    fun l ↦ by simp only [combinedDual_rayShift_pRhoPos]; nlinarith [hprp l, hdrp l],
-    fun l ↦ by simp only [combinedDual_rayShift_pRhoNeg]; nlinarith [hprn l, hdrn l],
-    fun g ↦ by simp only [combinedDual_rayShift_pGammaPos]; nlinarith [hpgp g, hdgp g],
-    fun g ↦ by simp only [combinedDual_rayShift_pGammaNeg]; nlinarith [hpgn g, hdgn g],
-    by simp only [combinedDual_rayShift_pO]; linarith,
+    fun l ↦ by simp only [combinedDualRayShift_pRhoPos]; nlinarith [hprp l, hdrp l],
+    fun l ↦ by simp only [combinedDualRayShift_pRhoNeg]; nlinarith [hprn l, hdrn l],
+    fun g ↦ by simp only [combinedDualRayShift_pGammaPos]; nlinarith [hpgp g, hdgp g],
+    fun g ↦ by simp only [combinedDualRayShift_pGammaNeg]; nlinarith [hpgn g, hdgn g],
+    by simp only [combinedDualRayShift_pO]; linarith,
     fun g ↦ by
-      simp only [combinedDual_rayShift_pO, combinedDual_rayShift_pPG]; nlinarith [hppg1 g, hpmax g],
+      simp only [combinedDualRayShift_pO, combinedDualRayShift_pPG]; nlinarith [hppg1 g, hpmax g],
     fun g ↦ by
-      simp only [combinedDual_rayShift_pO, combinedDual_rayShift_pPG]; nlinarith [hppg2 g, hpmin g],
+      simp only [combinedDualRayShift_pO, combinedDualRayShift_pPG]; nlinarith [hppg2 g, hpmin g],
     fun l ↦ by
-      simp only [combinedDual_rayShift_pO, combinedDual_rayShift_pF]; nlinarith [hpf1 l, hfmax l],
+      simp only [combinedDualRayShift_pO, combinedDualRayShift_pF]; nlinarith [hpf1 l, hfmax l],
     fun l ↦ by
-      simp only [combinedDual_rayShift_pO, combinedDual_rayShift_pF]; nlinarith [hpf2 l, hfmin l]⟩
-  · simp only [combinedDual_rayShift_pPi, combinedDual_rayShift_pGammaPos,
-      combinedDual_rayShift_pGammaNeg, combinedDual_rayShift_pO]
+      simp only [combinedDualRayShift_pO, combinedDualRayShift_pF]; nlinarith [hpf2 l, hfmin l]⟩
+  · simp only [combinedDualRayShift_pPi, combinedDualRayShift_pGammaPos,
+      combinedDualRayShift_pGammaNeg, combinedDualRayShift_pO]
     linear_combination hpg g + lam * hdg g
-  · simp only [combinedDual_rayShift_pPi, combinedDual_rayShift_pZ,
-      combinedDual_rayShift_pRhoPos, combinedDual_rayShift_pRhoNeg]
+  · simp only [combinedDualRayShift_pPi, combinedDualRayShift_pZ,
+      combinedDualRayShift_pRhoPos, combinedDualRayShift_pRhoNeg]
     linear_combination hpf l + lam * hdl l
   · have ha : ∑ l : L with net.lineFrom l = i, net.admittance l * (p.pZ l + lam * d.z l) =
         (∑ l : L with net.lineFrom l = i, net.admittance l * p.pZ l) +
@@ -1035,10 +1036,10 @@ theorem combinedDualFeasible_rayShift [Fintype N] [Fintype G] [Fintype L] [Decid
           lam * ∑ l : L with net.lineTo l = i, net.admittance l * d.z l := by
       rw [Finset.mul_sum, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun _ _ ↦ by ring
-    simp only [combinedDual_rayShift_pZ, ha, hb]; linear_combination hpv i + lam * hda i
-  · simp only [combinedDual_rayShift_pTheta, combinedDual_rayShift_pF]
+    simp only [combinedDualRayShift_pZ, ha, hb]; linear_combination hpv i + lam * hda i
+  · simp only [combinedDualRayShift_pTheta, combinedDualRayShift_pF]
     linear_combination hpkvl l + lam * hkvl l
-  · simp only [combinedDual_rayShift_pPG, combinedDual_rayShift_pF, combinedDual_rayShift_pO,
+  · simp only [combinedDualRayShift_pPG, combinedDualRayShift_pF, combinedDualRayShift_pO,
       Finset.sum_add_distrib, ← Finset.mul_sum]
     linear_combination hpfb i + lam * hfb i
 
@@ -1047,12 +1048,12 @@ theorem combinedDualFeasible_rayShift [Fintype N] [Fintype G] [Fintype L] [Decid
 theorem combinedDualObj_rayShift [Fintype N] [Fintype G] [Fintype L] [DecidableEq N]
     {net : GridNetwork N G L} {load : N → ℝ} {x : DCOPFPrimal N G L} {d : DCOPFDual N G L}
     (hxd : CombinedFeasible net load x d) (p : CombinedDual N G L) (lam : ℝ) :
-    combinedDualObj net load (combinedDual_rayShift x d p lam) = combinedDualObj net load p := by
+    combinedDualObj net load (combinedDualRayShift x d p lam) = combinedDualObj net load p := by
   have hcost := hxd.dcopfCost_eq_dualObj
   rw [dcopfCost_def, dcopfDualObj_def] at hcost
-  simp only [combinedDualObj_def, combinedDual_rayShift_pPi, combinedDual_rayShift_pRhoPos,
-    combinedDual_rayShift_pRhoNeg, combinedDual_rayShift_pGammaPos, combinedDual_rayShift_pGammaNeg,
-    combinedDual_rayShift_pPG]
+  simp only [combinedDualObj_def, combinedDualRayShift_pPi, combinedDualRayShift_pRhoPos,
+    combinedDualRayShift_pRhoNeg, combinedDualRayShift_pGammaPos, combinedDualRayShift_pGammaNeg,
+    combinedDualRayShift_pPG]
   have s1 : ∑ i : N, (p.pPi i - lam * d.pi i) * load i =
       (∑ i : N, p.pPi i * load i) - lam * ∑ i : N, d.pi i * load i := by
     simp only [sub_mul, Finset.sum_sub_distrib, mul_assoc, ← Finset.mul_sum]
@@ -1073,11 +1074,11 @@ theorem combinedDualObj_rayShift [Fintype N] [Fintype G] [Fintype L] [DecidableE
 
 end DualRayShift
 
-/-! ### Emissions Function, LMEs, SCI, Carbon Accounts, and `prop:contpiece` -/
+/-! ### Emissions Function, LMEs, SCI, Carbon Accounts, and `Proposition 1` -/
 
 section EmissionsAndLMEs
 
-/-- Extended Locational Marginal Emissions (`def:extlme`): `LME_i = p_{π,i} + p_o * π_i`. -/
+/-- Extended Locational Marginal Emissions (`Definition 2`): `LME_i = p_{π,i} + p_o * π_i`. -/
 def extendedLME {N G L : Type*} (d : DCOPFDual N G L) (p : CombinedDual N G L) : N → ℝ :=
   fun i ↦ p.pPi i + p.pO * d.pi i
 
@@ -1109,35 +1110,35 @@ theorem combinedDualOptimal_rayShift {N G L : Type*} [Fintype N] [Fintype G] [Fi
     {x : DCOPFPrimal N G L} {d : DCOPFDual N G L} {p : CombinedDual N G L} {lam : ℝ}
     (hxd : CombinedFeasible net load x d) (hp : CombinedDualOptimal net load p)
     (hlam : lam ≤ 0) :
-    CombinedDualOptimal net load (combinedDual_rayShift x d p lam) ∧
-      extendedLME d (combinedDual_rayShift x d p lam) = extendedLME d p ∧
-      shadowCarbonIntensity d (combinedDual_rayShift x d p lam) = shadowCarbonIntensity d p := by
+    CombinedDualOptimal net load (combinedDualRayShift x d p lam) ∧
+      extendedLME d (combinedDualRayShift x d p lam) = extendedLME d p ∧
+      shadowCarbonIntensity d (combinedDualRayShift x d p lam) = shadowCarbonIntensity d p := by
   refine ⟨⟨combinedDualFeasible_rayShift hxd hp.1 hlam, fun p' hp' ↦ ?_⟩, ?_, ?_⟩
   · rw [combinedDualObj_rayShift hxd p lam]; exact hp.2 p' hp'
-  · funext i; simp only [extendedLME_apply, combinedDual_rayShift_pPi, combinedDual_rayShift_pO]
+  · funext i; simp only [extendedLME_apply, combinedDualRayShift_pPi, combinedDualRayShift_pO]
     ring
   · funext l
-    simp only [shadowCarbonIntensity_apply, combinedDual_rayShift_pRhoPos,
-      combinedDual_rayShift_pRhoNeg, combinedDual_rayShift_pO]; ring
+    simp only [shadowCarbonIntensity_apply, combinedDualRayShift_pRhoPos,
+      combinedDualRayShift_pRhoNeg, combinedDualRayShift_pO]; ring
 
-/-- Nodal load carbon account `LME_i * P^D_i` (`eq:acc:load`). -/
+/-- Nodal load carbon account `LME_i * P^D_i` (`Eq. (31)`). -/
 def loadCarbonAccount {N : Type*} (lme load : N → ℝ) (i : N) : ℝ := lme i * load i
 
-@[simp, grind =] lemma loadCarbonAccount_def {N : Type*} (lme load : N → ℝ) (i : N) :
+@[grind =] lemma loadCarbonAccount_def {N : Type*} (lme load : N → ℝ) (i : N) :
     loadCarbonAccount lme load i = lme i * load i := by rfl
 
-/-- Generator carbon account `(σ_g - LME_{bus(g)}) * P^G_g` (`eq:acc:gen`). -/
+/-- Generator carbon account `(σ_g - LME_{bus(g)}) * P^G_g` (`Eq. (32)`). -/
 def genCarbonAccount {N G L : Type*} (net : GridNetwork N G L) (lme : N → ℝ) (pg : G → ℝ)
     (g : G) : ℝ := (net.sigma g - lme (net.genBus g)) * pg g
 
-@[simp, grind =] lemma genCarbonAccount_def {N G L : Type*} (net : GridNetwork N G L)
+@[grind =] lemma genCarbonAccount_def {N G L : Type*} (net : GridNetwork N G L)
     (lme : N → ℝ) (pg : G → ℝ) (g : G) :
     genCarbonAccount net lme pg g = (net.sigma g - lme (net.genBus g)) * pg g := by rfl
 
-/-- Transmission line carbon account `SCI_l * |f_l|` (`eq:acc:line`). -/
+/-- Transmission line carbon account `SCI_l * |f_l|` (`Eq. (34)`). -/
 def lineCarbonAccount {L : Type*} (sci f : L → ℝ) (l : L) : ℝ := sci l * |f l|
 
-@[simp, grind =] lemma lineCarbonAccount_def {L : Type*} (sci f : L → ℝ) (l : L) :
+@[grind =] lemma lineCarbonAccount_def {L : Type*} (sci f : L → ℝ) (l : L) :
     lineCarbonAccount sci f l = sci l * |f l| := by rfl
 
 variable {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
@@ -1150,15 +1151,15 @@ def emissionsDomain (net : GridNetwork N G L) : Set (N → ℝ) :=
 lemma emissionsDomain_def (net : GridNetwork N G L) :
     emissionsDomain net = { load | ∃ x, DCOPFOptimal net load x } := by rfl
 
-@[simp, grind =] lemma mem_emissionsDomain_iff (net : GridNetwork N G L) (load : N → ℝ) :
-    load ∈ emissionsDomain net ↔ ∃ x, DCOPFOptimal net load x := Iff.rfl
+@[grind =] lemma mem_emissionsDomain_iff (net : GridNetwork N G L) (load : N → ℝ) :
+    load ∈ emissionsDomain net ↔ ∃ x, DCOPFOptimal net load x := by rfl
 
 /-- Optimal system carbon emissions `E(P^D)` minimized over all cost-optimal DC-OPF dispatches
-(`p:OPF`). -/
+(`Eq. (Combined Model)`). -/
 noncomputable def emissionsValue (net : GridNetwork N G L) (load : N → ℝ) : ℝ :=
   sInf { y | ∃ x, DCOPFOptimal net load x ∧ dcopfEmissions net x = y }
 
-@[simp, grind =] lemma emissionsValue_def (net : GridNetwork N G L) (load : N → ℝ) :
+@[grind =] lemma emissionsValue_def (net : GridNetwork N G L) (load : N → ℝ) :
     emissionsValue net load =
       sInf { y | ∃ x, DCOPFOptimal net load x ∧ dcopfEmissions net x = y } := by rfl
 
@@ -1178,7 +1179,7 @@ theorem emissionsValue_eq_of_combinedOptimal [Fintype N] {net : GridNetwork N G 
 noncomputable def nodalEmissions (net : GridNetwork N G L) (load : N → ℝ) (i : N) (α : ℝ) : ℝ :=
   emissionsValue net (load + α • Pi.single i 1)
 
-@[simp, grind =] lemma nodalEmissions_def (net : GridNetwork N G L) (load : N → ℝ)
+@[grind =] lemma nodalEmissions_def (net : GridNetwork N G L) (load : N → ℝ)
     (i : N) (α : ℝ) :
     nodalEmissions net load i α = emissionsValue net (load + α • Pi.single i 1) := by rfl
 
@@ -1188,19 +1189,19 @@ def nodalEmissionsDomain (net : GridNetwork N G L) (load : N → ℝ) (i : N) : 
   { α | load + α • Pi.single i 1 ∈ emissionsDomain net }
 
 lemma nodalEmissionsDomain_def (net : GridNetwork N G L) (load : N → ℝ) (i : N) :
-    nodalEmissionsDomain net load i = { α | load + α • Pi.single i 1 ∈ emissionsDomain net } := by
-  rfl
+    nodalEmissionsDomain net load i = { α | load + α • Pi.single i 1 ∈ emissionsDomain net } :=
+  by rfl
 
 @[simp, grind =] lemma mem_nodalEmissionsDomain_iff (net : GridNetwork N G L) (load : N → ℝ)
     (i : N) (α : ℝ) :
-    α ∈ nodalEmissionsDomain net load i ↔ load + α • Pi.single i 1 ∈ emissionsDomain net := Iff.rfl
+    α ∈ nodalEmissionsDomain net load i ↔ load + α • Pi.single i 1 ∈ emissionsDomain net := by rfl
 
-/-- Classical Locational Marginal Emissions (`def:lme`): derivative `f_i'(0)` of the nodal
+/-- Classical Locational Marginal Emissions (`Definition 1`): derivative `f_i'(0)` of the nodal
 emissions function at zero demand perturbation. -/
 noncomputable def classicalLME (net : GridNetwork N G L) (load : N → ℝ) (i : N) : ℝ :=
   deriv (nodalEmissions net load i) 0
 
-@[simp, grind =] lemma classicalLME_def (net : GridNetwork N G L) (load : N → ℝ) (i : N) :
+@[grind =] lemma classicalLME_def (net : GridNetwork N G L) (load : N → ℝ) (i : N) :
     classicalLME net load i = deriv (nodalEmissions net load i) 0 := by rfl
 
 end EmissionsAndLMEs
@@ -1297,9 +1298,9 @@ private lemma isBounded_nodalDCOPF_set {N G L : Type*} [Finite N] [Fintype G] [F
   rw [Metric.mem_closedBall, dist_zero_right]
   exact max_le hα_le hu_le
 
-/-- **Proposition (`prop:contpiece`)**: for any grid network `net`, base demand `load`, and node
-`i`, the nodal emissions function `nodalEmissions net load i` is piecewise affine
-(`TauCeti.IsPiecewiseAffineOn`) and continuous on its domain `nodalEmissionsDomain net load i`. -/
+/-- **Proposition 1**: for any grid network `net`, base demand `load`, and node `i`, the nodal
+emissions function `nodalEmissions net load i` is piecewise affine (`TauCeti.IsPiecewiseAffineOn`)
+and continuous on its domain `nodalEmissionsDomain net load i`. -/
 theorem nodalEmissions_piecewiseAffine_and_continuousOn {N G L : Type*}
     [Finite N] [Fintype G] [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) (load : N → ℝ) (i : N) :

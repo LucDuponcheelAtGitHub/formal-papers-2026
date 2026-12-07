@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank, Paata Ivanisvili, "A
-   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the sine integral $\mathrm{Si}(x)$ and the complementary 
 $\mathrm{Cin}(x)$, together with tight rational enclosures for $\mathrm{Si}(\pi)$,
 $\mathrm{Si}(2\pi)$, and $\mathrm{Cin}(2\pi)$ obtained from their alternating Taylor series, as
 used in Section 4 of Rupert L. Frank and Paata Ivanisvili, *A counterexample to the Kato
-conjecture for positive commutators* (`arXiv:2608.07805v4`).
+conjecture for positive commutators* (`arXiv:2608.07805v1`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ conjecture for positive commutators* (`arXiv:2608.07805v4`).
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`), Section 4
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`), Section 4
 (lines 711--715, 811--832).
 
 -/

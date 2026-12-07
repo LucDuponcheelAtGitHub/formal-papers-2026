@@ -22,7 +22,8 @@ sources:
     year: 2026
     url: "https://arxiv.org/abs/2609.16976v1"
     source_category: "arxiv"
-    arxiv: "2609.16976v1"
+    arxiv: "2609.16976"
+    arxiv_version: "v1"
 
 classification:
   arxiv:
@@ -51,11 +52,11 @@ automation:
         - "Gemini"
 
 status:
-  scope: "Full formalization of Sections 1–4 of arXiv:2609.16976 under standard Lean axioms, including the Case-1 counterexample at N = 1 and sharp N ≥ 2 repair for Theorem 3.1."
+  scope: "Full formalization of Sections 1–4 of arXiv:2609.16976v1 under standard Lean axioms, including the N = 1 counterexample and sharp N ≥ 2 repair for Theorem 3.1 and pointwise ambient-Hilbert-space Malliavin calculus for Lemma 4.13."
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

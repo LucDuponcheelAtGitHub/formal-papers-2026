@@ -1,5 +1,7 @@
 # Koopman Representations for Non-Vanishing Time Intervals: An Optimization Approach and Sampling Effects
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified during formal verification of Younghwan Cho and Richard Sowers, *Koopman Representations for Non-Vanishing Time Intervals: An Optimization Approach and Sampling Effects* (`arXiv:2604.11715v1`, `main.tex`). Both items are localized repairs whose counterexamples and sharp amended theorems are formalized under standard Lean axioms inside `namespace Papers.arxiv_2604_11715` in [Papers/arxiv_2604_11715/LossLandscape.lean](Papers/arxiv_2604_11715/LossLandscape.lean).

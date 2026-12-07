@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Qixin Zhang, Shi Fu, Shengminjie Chen, Chao Qian, and
 Dacheng Tao, "When Weak Submodularity Meets Matroids: How Does Standard Greedy
-Behave?", arXiv:2610.26967 (v1), https://arxiv.org/abs/2610.26967v1. Original
+Behave?", arXiv:2610.26967 (v2), https://arxiv.org/abs/2610.26967v2. Original
 paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -53,7 +53,7 @@ template used for upper-bound constructions:
 ## Source correspondence
 
 From `Zhang_Greedy_Weak_Submodularity_arXiv.tex`
-(`arXiv:2610.26967v1`):
+(`arXiv:2610.26967v2`):
 
 * `\label{eq:lower-ws}`: `IsWeaklySubmodular`.
 * `\label{eq:greedy-rule}`: `IsForwardGreedySeq`, `greedyStepElem`, `exists_isForwardGreedySeq`.

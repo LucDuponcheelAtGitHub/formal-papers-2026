@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,36 +19,39 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 # Convergence of the Inconsistent Douglas–Rachford Algorithm (Theorem 3)
 
 Hilbert-space convergence of the relaxed Douglas–Rachford (DR) splitting algorithm for possibly
-inconsistent proper convex lower semicontinuous functions from Section 4 (`\label{sec:DR}`,
-Theorem 3 / `\label{thm:DR:convergence:fg}`, lines 834–855) of Burachik--Caldwell--Kaya--Moursi
+inconsistent proper convex lower semicontinuous functions from Section 4
+(Theorem 3, lines 774–799) of Burachik--Caldwell--Kaya--Moursi
 (*Best Approximation Optimal Control for Infeasible Double Integrator and Douglas--Rachford
-Algorithm*, `arXiv:2602.07851`):
+Algorithm*, `arXiv:2602.07851v2`):
 
-1. Minimal-displacement gap vector `drGapVec f g = P_{closure (dom f - dom g)}(0)`, primal
-   attainment set `drPrimalSet f g = {x | v ∈ ∂f(x) + ∂g(x - v)}`, and shifted objective
-   minimizers `drShiftedArgmin f g = argmin(-⟪·, v⟫ + f + g(· - v))`.
-2. Theorem 3 (`existsUnique_drPrimalSet_and_tendsto_relaxedDROpOne`): whenever `drPrimalSet f g` is
-   nonempty and at least one of `f, g` is uniformly convex, `drPrimalSet f g = {xBar} =
-   drShiftedArgmin f g` and the shadow sequences `proximalOp f 1 (T^[n] x)` and
+1. Minimal-displacement gap vector `drGapVec f g = P_{closure (dom f - dom g)}(0)`,
+   subdifferential-sum attainment set `drPrimalSet f g = {x | v ∈ ∂f(x) + ∂g(x - v)}`, and
+   shifted-objective minimizers `drShiftedArgmin f g = argmin(-⟪·, v⟫ + f + g(· - v))`
+   (the set `Z` in Theorem 3, `infeasible_DI.tex:782`, with corrected minimal displacement
+   `drGapVec f g`).
+2. `[Theorem 5.3]{incon2024}` (`existsUnique_drPrimalSet_and_tendsto_relaxedDROpOne`): whenever
+   `drPrimalSet f g` is nonempty (strengthening Theorem 3's `argmin` condition
+   `(drShiftedArgmin f g).Nonempty`, since `drPrimalSet f g ⊆ drShiftedArgmin f g` can be strict)
+   and at least one of `f, g` is uniformly convex, `drPrimalSet f g = {xBar} = drShiftedArgmin f g`
+   and the shadow sequences `proximalOp f 1 (T^[n] x)` and
    `proximalOp g 1 (reflectedProx f 1 (T^[n] x))` converge strongly to `xBar` and `xBar - v`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».drDomainDiffClosure`, `Papers.«arxiv-2602.07851».drGapVec`,
-  `Papers.«arxiv-2602.07851».drPrimalSet`, `Papers.«arxiv-2602.07851».drShiftedObj`,
-  `Papers.«arxiv-2602.07851».drShiftedArgmin`
-* `Papers.«arxiv-2602.07851».drPrimalSet_subset_drShiftedArgmin`,
-  `Papers.«arxiv-2602.07851».eq_of_mem_drShiftedArgmin_of_isUniformlyConvex`,
-  `Papers.«arxiv-2602.07851».existsUnique_drPrimalSet_and_tendsto_relaxedDROpOne`
+* `Papers.arxiv_2602_07851.drDomainDiffClosure`, `Papers.arxiv_2602_07851.drGapVec`,
+  `Papers.arxiv_2602_07851.drPrimalSet`, `Papers.arxiv_2602_07851.drShiftedObj`,
+  `Papers.arxiv_2602_07851.drShiftedArgmin`
+* `Papers.arxiv_2602_07851.drPrimalSet_subset_drShiftedArgmin`,
+  `Papers.arxiv_2602_07851.eq_of_mem_drShiftedArgmin_of_isUniformlyConvex`,
+  `Papers.arxiv_2602_07851.existsUnique_drPrimalSet_and_tendsto_relaxedDROpOne`
 
 ## Source correspondence
 
-* `infeasible_DI.tex`, Section `\label{sec:DR}` (lines 834–855):
-  Theorem 3 (`\label{thm:DR:convergence:fg}`, `\label{thm:DR:convergence:fg:i}`,
-  `\label{thm:DR:convergence:fg:ii}`).
+* `infeasible_DI.tex`, Section 4 (lines 774–799):
+  Theorem 3 (parts (a)–(b)).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology VariationalAnalysis
 open scoped ENNReal NNReal InnerProductSpace Pointwise
@@ -63,12 +66,14 @@ def drDomainDiffClosure {X : Type*} [Sub X] [TopologicalSpace X] (f g : X → ER
 
 /-- Definitional unfolding of `drDomainDiffClosure`. -/
 theorem drDomainDiffClosure_def {X : Type*} [Sub X] [TopologicalSpace X] (f g : X → EReal) :
-    drDomainDiffClosure f g = closure ({x : X | f x ≠ ⊤} - {y : X | g y ≠ ⊤}) := rfl
+    drDomainDiffClosure f g = closure ({x : X | f x ≠ ⊤} - {y : X | g y ≠ ⊤}) := by
+  unfold drDomainDiffClosure; rfl
 
 /-- Membership characterization for `drDomainDiffClosure`. -/
 @[simp, grind =] theorem mem_drDomainDiffClosure_iff {X : Type*} [Sub X] [TopologicalSpace X]
     {f g : X → EReal} {z : X} :
-    z ∈ drDomainDiffClosure f g ↔ z ∈ closure ({x : X | f x ≠ ⊤} - {y : X | g y ≠ ⊤}) := Iff.rfl
+    z ∈ drDomainDiffClosure f g ↔ z ∈ closure ({x : X | f x ≠ ⊤} - {y : X | g y ≠ ⊤}) := by
+  unfold drDomainDiffClosure; rfl
 
 /-- `drDomainDiffClosure f g` is nonempty when `f` and `g` have nonempty effective domains. -/
 theorem nonempty_drDomainDiffClosure {X : Type*} [Sub X] [TopologicalSpace X] {f g : X → EReal}
@@ -94,9 +99,11 @@ noncomputable def drGapVec {X : Type*} [NormedAddCommGroup X] (f g : X → EReal
 
 /-- Definitional unfolding of `drGapVec`. -/
 theorem drGapVec_def {X : Type*} [NormedAddCommGroup X] (f g : X → EReal) :
-    drGapVec f g = Metric.nearestPointProj (drDomainDiffClosure f g) 0 := rfl
+    drGapVec f g = Metric.nearestPointProj (drDomainDiffClosure f g) 0 := by
+  unfold drGapVec; rfl
 
-/-- The primal attainment set `Z = {x | v ∈ ∂f(x) + ∂g(x - v)}` for inconsistent DR splitting. -/
+/-- The subdifferential-sum primal attainment set `{x | v ∈ ∂f(x) + ∂g(x - v)}` for
+inconsistent DR splitting (`[Theorem 5.3]{incon2024}`; a subset of `drShiftedArgmin f g`). -/
 def drPrimalSet {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (f g : X → EReal) : Set X :=
   {x : X | drGapVec f g ∈
@@ -108,14 +115,16 @@ theorem drPrimalSet_def {X : Type*} [NormedAddCommGroup X] [InnerProductSpace �
     (f g : X → EReal) :
     drPrimalSet f g = {x : X | drGapVec f g ∈
       TauCeti.subdifferential (innerₗ X) f x +
-        TauCeti.subdifferential (innerₗ X) g (x - drGapVec f g)} := rfl
+        TauCeti.subdifferential (innerₗ X) g (x - drGapVec f g)} := by
+  unfold drPrimalSet; rfl
 
 /-- Membership characterization for `drPrimalSet`. -/
 @[simp, grind =] theorem mem_drPrimalSet_iff {X : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] {f g : X → EReal} {x : X} :
     x ∈ drPrimalSet f g ↔ drGapVec f g ∈
       TauCeti.subdifferential (innerₗ X) f x +
-        TauCeti.subdifferential (innerₗ X) g (x - drGapVec f g) := Iff.rfl
+        TauCeti.subdifferential (innerₗ X) g (x - drGapVec f g) := by
+  unfold drPrimalSet; rfl
 
 /-- The shifted objective `z ↦ -⟪z, v⟫ + f(z) + g(z - v)` associated with inconsistent DR. -/
 noncomputable def drShiftedObj {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
@@ -125,7 +134,8 @@ noncomputable def drShiftedObj {X : Type*} [NormedAddCommGroup X] [InnerProductS
 /-- Definitional unfolding of `drShiftedObj`. -/
 theorem drShiftedObj_def {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (f g : X → EReal) (z : X) :
-    drShiftedObj f g z = ((-⟪z, drGapVec f g⟫_ℝ : ℝ) : EReal) + f z + g (z - drGapVec f g) := rfl
+    drShiftedObj f g z = ((-⟪z, drGapVec f g⟫_ℝ : ℝ) : EReal) + f z + g (z - drGapVec f g) := by
+  unfold drShiftedObj; rfl
 
 /-- The global minimizer set `argmin(-⟪·, v⟫ + f + g(· - v))`. -/
 def drShiftedArgmin {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
@@ -136,13 +146,15 @@ def drShiftedArgmin {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 theorem drShiftedArgmin_def {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (f g : X → EReal) :
     drShiftedArgmin f g =
-      {x : X | drShiftedObj f g x ≠ ⊤ ∧ ∀ z : X, drShiftedObj f g x ≤ drShiftedObj f g z} := rfl
+      {x : X | drShiftedObj f g x ≠ ⊤ ∧ ∀ z : X, drShiftedObj f g x ≤ drShiftedObj f g z} := by
+  unfold drShiftedArgmin; rfl
 
 /-- Membership characterization for `drShiftedArgmin`. -/
-@[simp, grind =] theorem mem_drShiftedArgmin_iff {X : Type*} [NormedAddCommGroup X]
+@[grind =] theorem mem_drShiftedArgmin_iff {X : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] {f g : X → EReal} {x : X} :
     x ∈ drShiftedArgmin f g ↔
-      drShiftedObj f g x ≠ ⊤ ∧ ∀ z : X, drShiftedObj f g x ≤ drShiftedObj f g z := Iff.rfl
+      drShiftedObj f g x ≠ ⊤ ∧ ∀ z : X, drShiftedObj f g x ≤ drShiftedObj f g z := by
+  unfold drShiftedArgmin; rfl
 
 end InconsistentDRDefs
 
@@ -471,8 +483,9 @@ private lemma dr_anchor_step {f g : X → EReal}
   dsimp only [zStar]; push_cast; module
 
 /-- Convergence of the relaxed Douglas–Rachford splitting algorithm for possibly inconsistent
-proper convex lower semicontinuous functions `f` and `g` (Theorem 3,
-`\label{thm:DR:convergence:fg}`). -/
+proper convex lower semicontinuous functions `f` and `g` (`[Theorem 5.3]{incon2024}`, invoked in
+Theorem 3's proof; assumes `(drPrimalSet f g).Nonempty`, strengthening Theorem 3's printed `argmin`
+hypothesis `(drShiftedArgmin f g).Nonempty`). -/
 theorem existsUnique_drPrimalSet_and_tendsto_relaxedDROpOne {f g : X → EReal}
     (hf : IsProperPotential f) (hf_conv : Convex ℝ {p : X × ℝ | f p.1 ≤ p.2})
     (hf_lsc : LowerSemicontinuous f)

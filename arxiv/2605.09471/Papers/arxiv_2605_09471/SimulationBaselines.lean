@@ -20,9 +20,9 @@ import Mathlib.Basic.Real.Basic
 /-!
 # Simulation Baseline Estimators: Equal-Sample Oracle and Modified Clustering
 
-Formalizes the equal-sample oracle baseline estimator (`\label{eq:oracle-estimator}`,
+Formalizes the equal-sample oracle baseline estimator (Eq. (5.1),
 `synthetic-experiments.tex:38-41`, `155-167`) and the modified clustering-based estimator
-(`\label{alg:clustering-estimator}`, `supp-sec-5.tex:6-58`) from `arXiv:2605.09471v1` under
+(Algorithm 3, `supp-sec-5.tex:6-58`) from `arXiv:2605.09471v1` under
 standard Lean axioms:
 
 1. **Equal-sample oracle baseline estimator**:
@@ -45,7 +45,7 @@ standard Lean axioms:
 ## Source correspondence
 
 - `JMLR-sections/synthetic-experiments.tex`:
-  - `\label{eq:oracle-estimator}` (lines 38–41): `equalSamplePooledEstimator`,
+  - Eq. (5.1) (lines 38–41): `equalSamplePooledEstimator`,
     `equalSampleOracleSubsetObj`, `equalSampleOracleSubset`, `equalSampleOracleEstimator`.
   - Two-cluster oracle simplification (lines 155–167):
     `equalSampleOracleSubsetObj_twoCluster_all_aligned`,
@@ -53,7 +53,7 @@ standard Lean axioms:
     `equalSampleOracleSubsetObj_twoCluster_twoOption_le_iff`,
     `twoClusterOracleReduction_partial_pool_counterexample`.
 - `JMLR-supp/supp-sec-5.tex`:
-  - `\label{alg:clustering-estimator}` (lines 6–58): `projDim`, `weightedSourceMean`,
+  - Algorithm 3 (lines 6–58): `projDim`, `weightedSourceMean`,
     `weightedSourceCov`, `topKEigenvectors`, `clusterMemberSubset`, `clusterCentroid`,
     `kMeansObj`, `kMeansPartition`, `clusterSampleSize`, `clusterMean`, `clusterDist`,
     `baseClusterIdx`, `clusteringClusterThreshold`, `integrableClusterDomains`,
@@ -63,7 +63,7 @@ standard Lean axioms:
 ## Formalization notes
 
 1. In `synthetic-experiments.tex:157-167`, the text asserts that in the equal-sample two-cluster
-   configuration with `G₁ = {1, ..., ⌊m/2⌋}`, `\eqref{eq:oracle-estimator}` reduces to just two
+   configuration with `G₁ = {1, ..., ⌊m/2⌋}`, Eq. (5.1) reduces to just two
    candidate subsets `{0, ..., m}` and `{0, ..., ⌊m/2⌋}`. In fact, pooling all target-aligned
    sources improves the objective (`equalSampleOracleSubsetObj_twoCluster_all_aligned`), reducing
    the `2^m`-subset search to `m - |G₁| + 1` candidate sizes `0 ≤ b ≤ |G₁ᶜ|`, whereas an
@@ -665,8 +665,8 @@ end EqualSampleOracle
 
 section ModifiedClustering
 
-/-- Low-dimensional projection dimension `a = min d (max (K - 1) 1)` in Algorithm
-`\label{alg:clustering-estimator}`. -/
+/-- Low-dimensional projection dimension `a = min d (max (K - 1) 1)` in
+Algorithm 3. -/
 def projDim (d K : ℕ) : ℕ :=
   min d (max (K - 1) 1)
 
@@ -715,8 +715,8 @@ theorem measurable_weightedSourceMean {d m : ℕ} (n : Fin (m + 1) → ℕ) :
     Measurable (weightedSourceMean (d := d) (m := m) n) :=
   (continuous_weightedSourceMean n).measurable
 
-/-- Sample-size-weighted centered source covariance matrix `Σhat` in Algorithm
-`\label{alg:clustering-estimator}`. -/
+/-- Sample-size-weighted centered source covariance matrix `Σhat` in
+Algorithm 3. -/
 def weightedSourceCov {d m : ℕ} (n : Fin (m + 1) → ℕ)
     (θ_src : Fin m → EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   (∑ k : Fin m, (n k.succ : ℝ))⁻¹ •
@@ -1111,8 +1111,8 @@ theorem measurableSet_baseClusterIdx_eq {d m K : ℕ} (hK : 1 ≤ K) (n : Fin (m
       rw [hemp]
       exact MeasurableSet.empty
 
-/-- Inclusion threshold `λ_j := C * max (d / min N_j N_{j₀}) (1 / n₀)` in Algorithm
-`\label{alg:clustering-estimator}`. -/
+/-- Inclusion threshold `λ_j := C * max (d / min N_j N_{j₀}) (1 / n₀)` in
+Algorithm 3. -/
 def clusteringClusterThreshold {d m K : ℕ} (hK : 1 ≤ K) (C : ℝ) (n : Fin (m + 1) → ℕ)
     (θtilde : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) (c : Fin m → Fin K) (j : Fin K) : ℝ :=
   C * max ((d : ℝ) / (min (clusterSampleSize n c j)
@@ -1140,7 +1140,7 @@ theorem measurable_clusteringClusterThreshold {d m K : ℕ} (hK : 1 ≤ K) (C : 
       (clusterSampleSize n c j₀) : ℝ)) (1 / (n 0 : ℝ)))
     fun _ ↦ measurable_const
 
-/-- Integrable domain subset `I` selected by Algorithm `\label{alg:clustering-estimator}`,
+/-- Integrable domain subset `I` selected by Algorithm 3,
 containing `0`, the base cluster `S_{j₀}`, and every cluster `S_j` satisfying
 `Δ_j² - Δ_{j₀}² ≤ λ_j`. -/
 def integrableClusterDomains {d m K : ℕ} (hK : 1 ≤ K) (C : ℝ) (n : Fin (m + 1) → ℕ)
@@ -1396,7 +1396,7 @@ theorem modifiedClusteringEstimator_k_eq_one {d m : ℕ} (hK : 1 ≤ 1) (C : ℝ
     modifiedClusteringEstimatorOfProj_k_eq_one hK C n _ θtilde⟩
 
 /-- Borel-measurable two-cluster specialization (`K ≤ 2`, `1 ≤ d`) of
-`\label{alg:clustering-estimator}`, projecting onto the single canonical measurable top unit
+Algorithm 3, projecting onto the single canonical measurable top unit
 eigenvector `Matrix.topUnitEigenvector d hd (weightedSourceCov n fun k ↦ θtilde k.succ)`. -/
 def modifiedClusteringTwoClusterEstimator {d m K : ℕ} (hd : 1 ≤ d) (hK : 1 ≤ K) (C : ℝ)
     (n : Fin (m + 1) → ℕ) (θtilde : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) :

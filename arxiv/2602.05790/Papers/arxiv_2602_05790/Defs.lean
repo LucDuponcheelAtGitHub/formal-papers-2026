@@ -24,7 +24,7 @@ public import TauCeti.Data.Fintype.Fiber
 
 This module formalizes the geometric, spectral, and information-theoretic objects of
 Alina Harbuzova, Or Ordentlich, and Yury Polyanskiy, *"Price of metric universality in vector
-quantization is at most 0.11 bit"*, `arXiv:2602.05790v1`, under standard Lean axioms:
+quantization is at most 0.11 bit"*, `arXiv:2602.05790v2`, under standard Lean axioms:
 
 * Quadratic Mahalanobis distortion `quadDistortion` ($d_{\Sigma_X}(W, \widehat{W})$), matrix
   $\Sigma$-seminorm `matrixSigmaSeminorm` ($\|A\|_\Sigma$), and expected codebook distortion

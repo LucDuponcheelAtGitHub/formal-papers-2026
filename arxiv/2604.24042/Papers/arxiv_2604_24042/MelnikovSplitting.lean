@@ -41,7 +41,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 /-!
 # Perturbed Gate-Stage Vector Field and Aperiodic Melnikov Splitting Integral
 
-Formalizes Section 5.1 and the analytic Melnikov kernel / derivative calculations of Appendix B.2
+Formalizes Section 5.1 and the analytic Melnikov kernel / derivative calculations of Appendix A.2
 of Stephen Wiggins, *Lobe Dynamics, Phase-Space Transport, and Non-Adiabatic Leakage Thresholds
 in the Nonautonomous Kerr-Cat Qubit* (`arXiv:2604.24042v1`) under standard Lean axioms:
 
@@ -80,11 +80,10 @@ in the Nonautonomous Kerr-Cat Qubit* (`arXiv:2604.24042v1`) under standard Lean 
 
 ## Source correspondence
 
-- `Kerr_cat_qubit_Arxiv.tex:1056-1090` (`\label{eq:perturbed_vector_field}`): `gaussianPulse`,
-  `gatePump`, `kpoGatePerturbation`, `planarKpoField_gate_eq`, `contDiff_kpoGatePerturbation`,
+- `Kerr_cat_qubit_Arxiv.tex:1056-1090` (Eq. (33)): `gaussianPulse`, `gatePump`,
+  `kpoGatePerturbation`, `planarKpoField_gate_eq`, `contDiff_kpoGatePerturbation`,
   `exists_bound_kpoGatePerturbation`.
-- `Kerr_cat_qubit_Arxiv.tex:1096-1205` (`\label{eq:melnikov_def}`, `\label{eq:melnikov_split}`,
-  `\label{eq:melnikov_detuning_zero}`, `\label{eq:melnikov_final}`): `melnikovKernelG`,
+- `Kerr_cat_qubit_Arxiv.tex:1096-1205` (Eqs. (34)–(37)): `melnikovKernelG`,
   `aperiodicMelnikov_kpoGatePerturbation_split`, `kpo_melnikov_detuning_zero`,
   `kpo_melnikov_dissipation`, `kpo_melnikov_pulse_ibp`, `aperiodicMelnikov_kpoGatePerturbation`,
   `aperiodicMelnikov_canonical_eval_zero`.

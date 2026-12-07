@@ -20,19 +20,22 @@ public import «Papers».arxiv_2603_18903.SecondRewardOptimality
 import Mathlib.Tactic.NormNum
 
 /-!
-# Literal Refutation of Lemma 2.3 and Standing-Hypothesis Non-Vacuity
+# Literal Refutation of Lemma 2.1 and Standing-Hypothesis Non-Vacuity
 
-Collects the formal refutation of Lemma 2.3 (`\label{robust_rectangle}`, line 396) under all
-standing Ising Kawasaki hypotheses, existence of optimal stationary policies for `auxMDP2`, and
-a joint non-vacuity witness instantiating every standing hypothesis of `arXiv:2603.18903v1`.
+Collects the formal refutations of Lemma 2.1 (`Final_2.0__October_2025_.tex`, line 396) under all
+standing Ising Kawasaki hypotheses (both boundary-unrestricted and interior-restricted), existence
+of optimal stationary policies for `auxMDP2`, and a joint non-vacuity witness instantiating every
+standing hypothesis of `arXiv:2603.18903v1`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2603.18903».not_robust_rectangle_literal`: Formal negation of the literal
-  open-boundary rectangular-cluster equivalence of Lemma 2.3 (`\label{robust_rectangle}`).
-- `Papers.«arxiv-2603.18903».exists_optimal_auxMDP2`: Existence of an optimal stationary
+- `Papers.arxiv_2603_18903.not_robust_rectangle_literal`: Formal negation of the literal
+  open-boundary rectangular-cluster equivalence of Lemma 2.1.
+- `Papers.arxiv_2603_18903.not_robust_interior_rectangle_literal`: Formal negation of the
+  interior-restricted rectangular-cluster equivalence of Lemma 2.1 for `5 ≤ L`.
+- `Papers.arxiv_2603_18903.exists_optimal_auxMDP2`: Existence of an optimal stationary
   deterministic policy for `auxMDP2`.
-- `Papers.«arxiv-2603.18903».standing_hypotheses_nonvacuity`: Joint inhabitance of all §2.1–2.3
+- `Papers.arxiv_2603_18903.standing_hypotheses_nonvacuity`: Joint inhabitance of all §2.1–2.3
   standing hypotheses together with a robust interior `2 × 2` cluster and optimal policies for
   both `auxMDP1` and `auxMDP2`.
 -/
@@ -42,8 +45,9 @@ public section
 namespace Papers.arxiv_2603_18903
 
 open Optimization
+open scoped Papers.arxiv_2603_18903 Papers.arxiv_2603_18903.AuxAction
 
-/-- Formal refutation of the literal statement of Lemma 2.3 (`\label{robust_rectangle}`,
+/-- Formal refutation of the literal statement of Lemma 2.1 (`Final_2.0__October_2025_.tex`,
 lines 396–398) under all standing hypotheses `3 ≤ L`, `0 < U`, `(3 / 2) * U < Δ`, and `Δ < 2 * U`:
 there exists a single rectangular cluster with minimal side length strictly greater than `1` that
 is not robust (e.g. a boundary-touching `2 × 2` cluster, as well as `fullConfig L`). -/
@@ -55,6 +59,19 @@ theorem not_robust_rectangle_literal {L : ℕ} (hL : 3 ≤ L) {U Δ : ℝ} (hU :
   obtain ⟨η, hrect, hside, hnot⟩ :=
     not_lemma_robust_rectangle_boundary_counterexample hL hU hΔ_low hΔ_high
   exact hnot ((h η).mpr ⟨hrect, hside⟩)
+
+/-- Formal refutation of the interior-restricted version of Lemma 2.1
+(`Final_2.0__October_2025_.tex`, lines 396–398) under `5 ≤ L`, `0 < U`, `(3 / 2) * U < Δ`, and
+`Δ < 2 * U`: the interior `2 × 4` rectangle `{1, 2} × {1, 2, 3, 4} ⊆ Λ₀` has minimal side
+length `2 > 1` yet fails `IsRobust U Δ η` (`V_η ≤ Δ < 2U`). -/
+theorem not_robust_interior_rectangle_literal {L : ℕ} (hL : 5 ≤ L) {U Δ : ℝ} (hU : 0 < U)
+    (hΔ_low : (3 / 2) * U < Δ) (hΔ_high : Δ < 2 * U) :
+    ¬ (∀ η : Config L,
+      IsRobust U Δ η ↔ IsInteriorRectCluster L η ∧ 1 < circumscribingMinSide L η) := by
+  intro h
+  obtain ⟨η, hintRect, hside, hnot⟩ :=
+    not_interior_two_by_four_robust hL hU hΔ_low hΔ_high
+  exact hnot ((h η).mpr ⟨hintRect, hside⟩)
 
 /-- There exists an optimal stationary deterministic policy for `auxMDP2 L U lam`. -/
 theorem exists_optimal_auxMDP2 {L : ℕ} (hL : 5 ≤ L) {U lam : ℝ} (hlam0 : 0 < lam)

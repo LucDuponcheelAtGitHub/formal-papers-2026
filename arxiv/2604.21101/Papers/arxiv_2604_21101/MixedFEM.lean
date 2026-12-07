@@ -52,19 +52,17 @@ $\mathbf{L} = \delta \mathbf{M}_{\mathcal{V}}^{-1} \delta^\top$.
   variational $L^2$ inner-product representations of derivatives and mass matrices.
 * `Papers.arxiv_2604_21101.eFirst`, `eLast`, `IsMixedGalerkinStep`,
   `IsMixedGalerkinStep.cell_jump_eq`, `mixedGalerkin_iff_matrix`:
-  variational mixed Galerkin system (`\eqref{eq:mixedGalerkin}`) and its matrix equivalence
-  (`\eqref{eqn:learningProblem-index}`).
+  variational mixed Galerkin system (Eq. (2)) and its matrix equivalence (Eq. (7)).
 
 ## Source notes
 
 * `main_ncs.tex` (`arXiv:2604.21101v1`):
-  Section 4 (`\eqref{eq:mixedGalerkin}`), Appendix A, and Appendix B
-  (`\eqref{eqn:learningProblem-index}`). Note: in `\label{thm:hodgetheory}`, $\mathbf{L}$ is
+  Section 4 (Eq. (2)), Appendix A, and Appendix B (Eq. (7)). Note: in Theorem 5, $\mathbf{L}$ is
   printed as $\delta^\top \mathbf{M}_{\mathcal{V}}^{-1} \delta$ instead of
   $\delta \mathbf{M}_{\mathcal{V}}^{-1} \delta^\top$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,13 +79,13 @@ private lemma sum_eq_add_of_pair {ι : Type*} [Fintype ι] (a b : ι) (hab : a �
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
     exact h0 x hx.1 hx.2), Finset.sum_pair hab]
 
-/-! ### Whitney De Rham Matrices and Discrete Hodge Theory (`thm:hodgetheory`) -/
+/-! ### Whitney De Rham Matrices and Discrete Hodge Theory (Theorem 5) -/
 
 export FiniteElement.WhitneyDeRham (
   massVMatrix massQMatrix incidenceMatrix derivMatrix lowerCumSum abel_summation_p0_p1
 )
 
-/-- Discrete Hodge Laplacian `L = delta * M_V⁻¹ * delta^T ∈ ℝ^{M × M}` (`thm:hodgetheory`). -/
+/-- Discrete Hodge Laplacian `L = delta * M_V⁻¹ * delta^T ∈ ℝ^{M × M}` (Theorem 5). -/
 abbrev hodgeLaplacian := FiniteElement.WhitneyDeRham.hodgeLaplacian
 
 theorem massQMatrix_mul_derivMatrix (M : ℕ) {h : ℝ} (hh : h ≠ 0) :
@@ -167,7 +165,7 @@ structure UniformGrid where
 namespace UniformGrid
 
 /-- Mesh step size `h = (b - a) / M`. -/
-def step (g : UniformGrid) : ℝ := FiniteElement.p1Step g.a g.b g.M
+@[expose] def step (g : UniformGrid) : ℝ := FiniteElement.p1Step g.a g.b g.M
 
 /-- Strict positivity of `g.step`. -/
 theorem step_pos (g : UniformGrid) : 0 < g.step := FiniteElement.p1Step_pos g.hab g.hM
@@ -199,6 +197,10 @@ theorem discrete_poincare_ineq (g : UniformGrid) (u : Fin g.M → ℝ) :
 /-- The `k`-th grid node `t_{i,k} = a + k * h` for `k : Fin (g.M + 1)`. -/
 def node (g : UniformGrid) (k : Fin (g.M + 1)) : ℝ :=
   (FiniteElement.p1Node g.a g.b g.hab g.M g.hM k : ℝ)
+
+theorem node_def (g : UniformGrid) (k : Fin (g.M + 1)) :
+    g.node k = (FiniteElement.p1Node g.a g.b g.hab g.M g.hM k : ℝ) := by
+  unfold node; rfl
 
 @[simp]
 theorem node_zero (g : UniformGrid) : g.node 0 = g.a :=
@@ -284,7 +286,8 @@ def hatFun (g : UniformGrid) (j : Fin (g.M + 1)) (t : ℝ) : ℝ :=
 
 /-- Agreement of `g.hatFun` on `Set.Icc g.a g.b` with `FiniteElement.p1HatFun`. -/
 theorem hatFun_eq_p1HatFun (g : UniformGrid) (j : Fin (g.M + 1)) (t : Icc g.a g.b) :
-    g.hatFun j t = FiniteElement.p1HatFun g.a g.b g.hab g.M g.hM j t := rfl
+    g.hatFun j t = FiniteElement.p1HatFun g.a g.b g.hab g.M g.hM j t := by
+  unfold hatFun node step; rfl
 
 /-- Continuous piecewise linear `P_1` function on `ℝ` with nodal coefficients `jHat`. -/
 def evalP1 (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) (t : ℝ) : ℝ :=
@@ -362,6 +365,10 @@ theorem evalP1_node (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) (k : Fin (g
 def evalP1Deriv (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) : ℝ → ℝ :=
   g.evalP0 (fun k ↦ (jHat k.succ - jHat k.castSucc) / g.step)
 
+theorem evalP1Deriv_def (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) :
+    g.evalP1Deriv jHat = g.evalP0 (fun k ↦ (jHat k.succ - jHat k.castSucc) / g.step) := by
+  unfold evalP1Deriv; rfl
+
 /-- `L^2` orthogonal projection `π : V_h^i → Q_h^i` mapping nodal `P_1` coefficients to cell
 averages `(J_k + J_{k+1}) / 2`. -/
 def l2ProjToP0 (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) : Fin g.M → ℝ :=
@@ -369,7 +376,8 @@ def l2ProjToP0 (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) : Fin g.M → �
 
 @[simp]
 theorem l2ProjToP0_apply (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) (k : Fin g.M) :
-    g.l2ProjToP0 jHat k = (jHat k.castSucc + jHat k.succ) / 2 := rfl
+    g.l2ProjToP0 jHat k = (jHat k.castSucc + jHat k.succ) / 2 := by
+  unfold l2ProjToP0; rfl
 
 private lemma hasDerivAt_quad_cubic (c₀ c₁ c₂ t₀ t : ℝ) :
     HasDerivAt
@@ -429,7 +437,7 @@ theorem intervalIntegral_evalP0_mul_evalP0_cell (g : UniformGrid)
 
 end UniformGrid
 
-/-! ### Variational Inner Products and Matrix Identities (`thm:hodgetheory`) -/
+/-! ### Variational Inner Products and Matrix Identities (Theorem 5) -/
 
 /-- Cell `P_1` mass matrix inner product over `[t_{i,k}, t_{i,k+1}]`. -/
 theorem massV_inner_cell (g : UniformGrid) (jHat vHat : Fin (g.M + 1) → ℝ) (k : Fin g.M) :
@@ -468,7 +476,7 @@ theorem massV_inner_cell (g : UniformGrid) (jHat vHat : Fin (g.M + 1) → ℝ) (
   simp only [c₀, c₁, c₂, a₀, a₁, b₀, b₁]
   field_simp [hpos.ne']; ring
 
-/-- Global `P_1` mass matrix inner product `(J, v)_{Ω_i} = v^T M_V J` (`thm:hodgetheory`). -/
+/-- Global `P_1` mass matrix inner product `(J, v)_{Ω_i} = v^T M_V J` (Theorem 5). -/
 theorem massV_inner (g : UniformGrid) (jHat vHat : Fin (g.M + 1) → ℝ) :
     ∫ t in g.a..g.b, g.evalP1 jHat t * g.evalP1 vHat t =
       dotProduct vHat (massVMatrix g.M g.step *ᵥ jHat) := by
@@ -544,7 +552,7 @@ private lemma incidenceMatrix_mulVec_apply {M : ℕ} (v : Fin (M + 1) → ℝ) (
     have h2 : (j : ℕ) ≠ (k : ℕ) := fun h ↦ hj2 (Fin.ext h)
     simp [h1, h2]
 
-/-- Strong time derivative identity `(J', q)_{Ω_i} = q^T delta J` (`thm:hodgetheory`). -/
+/-- Strong time derivative identity `(J', q)_{Ω_i} = q^T delta J` (Theorem 5). -/
 theorem strong_deriv_inner (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) (qHat : Fin g.M → ℝ) :
     ∫ t in g.a..g.b, g.evalP1Deriv jHat t * g.evalP0 qHat t =
       dotProduct qHat (incidenceMatrix g.M *ᵥ jHat) := by
@@ -555,7 +563,7 @@ theorem strong_deriv_inner (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) (qHa
   rw [g.intervalIntegral_evalP0_mul_evalP0_cell _ qHat k, incidenceMatrix_mulVec_apply]
   field_simp [g.step_pos.ne']
 
-/-- Weak time derivative identity `(u, v')_{Ω_i} = v^T delta^T u` (`thm:hodgetheory`). -/
+/-- Weak time derivative identity `(u, v')_{Ω_i} = v^T delta^T u` (Theorem 5). -/
 theorem weak_deriv_inner (g : UniformGrid) (uHat : Fin g.M → ℝ) (vHat : Fin (g.M + 1) → ℝ) :
     ∫ t in g.a..g.b, g.evalP0 uHat t * g.evalP1Deriv vHat t =
       dotProduct vHat ((incidenceMatrix g.M)ᵀ *ᵥ uHat) := by
@@ -566,7 +574,7 @@ theorem weak_deriv_inner (g : UniformGrid) (uHat : Fin g.M → ℝ) (vHat : Fin 
     ← vecMul_transpose, dotProduct_comm]
 
 /-- Piecewise constant `dgP_0` mass matrix inner product `(u, q)_{Ω_i} = q^T M_Q u`
-(`thm:hodgetheory`). -/
+(Theorem 5). -/
 theorem massQ_inner (g : UniformGrid) (uHat qHat : Fin g.M → ℝ) :
     ∫ t in g.a..g.b, g.evalP0 uHat t * g.evalP0 qHat t =
       dotProduct qHat (massQMatrix g.M g.step *ᵥ uHat) := by
@@ -578,21 +586,23 @@ theorem massQ_inner (g : UniformGrid) (uHat qHat : Fin g.M → ℝ) :
   · intro j _ hjk; simp [Ne.symm hjk]
   · intro hmem; exact absurd (Finset.mem_univ k) hmem
 
-/-! ### Variational Mixed Galerkin Rollout System (`\eqref{eq:mixedGalerkin}`) -/
+/-! ### Variational Mixed Galerkin Rollout System (Eq. (2)) -/
 
 /-- Left endpoint nodal basis vector `e_1 = (1, 0, ..., 0)^T` in `ℝ^{M + 1}`. -/
 def eFirst (M : ℕ) (r : Fin (M + 1)) : ℝ := if (r : ℕ) = 0 then 1 else 0
 
 @[simp]
 theorem eFirst_apply (M : ℕ) (r : Fin (M + 1)) :
-    eFirst M r = if (r : ℕ) = 0 then 1 else 0 := rfl
+    eFirst M r = if (r : ℕ) = 0 then 1 else 0 := by
+  unfold eFirst; rfl
 
 /-- Right endpoint nodal basis vector `e_{M+1} = (0, ..., 0, 1)^T` in `ℝ^{M + 1}`. -/
 def eLast (M : ℕ) (r : Fin (M + 1)) : ℝ := if (r : ℕ) = M then 1 else 0
 
 @[simp]
 theorem eLast_apply (M : ℕ) (r : Fin (M + 1)) :
-    eLast M r = if (r : ℕ) = M then 1 else 0 := rfl
+    eLast M r = if (r : ℕ) = M then 1 else 0 := by
+  unfold eLast; rfl
 
 private lemma dotProduct_indicator_node {M : ℕ} (k : Fin (M + 1)) (v : Fin (M + 1) → ℝ) :
     dotProduct v (fun r ↦ if (r : ℕ) = (k : ℕ) then 1 else 0) = v k := by
@@ -609,8 +619,8 @@ theorem dotProduct_eLast (M : ℕ) (v : Fin (M + 1) → ℝ) :
     dotProduct v (eLast M) = v (Fin.last M) :=
   dotProduct_indicator_node (Fin.last M) v
 
-/-- Variational mixed Galerkin system on a single rollout interval (`\eqref{eq:mixedGalerkin}`
-and `\eqref{eqn:learningProblem-index}`). -/
+/-- Variational mixed Galerkin system on a single rollout interval (Eq. (2) and Eq. (7) under
+`nHat ↦ -nHat`). -/
 structure IsMixedGalerkinStep (M : ℕ) (h : ℝ)
     (jHat : Fin (M + 1) → ℝ) (uHat : Fin M → ℝ)
     (lambdaLeft lambdaRight : ℝ) (nHat : Fin M → ℝ) : Prop where
@@ -641,8 +651,8 @@ private lemma forall_dotProduct_eq_iff {n : ℕ} (a b : Fin n → ℝ) :
   refine ⟨fun h ↦ funext fun k ↦ ?_, fun h v ↦ by rw [h]⟩
   simpa [dotProduct] using h (fun i ↦ if i = k then 1 else 0)
 
-/-- Equivalence between the variational mixed Galerkin system (`\eqref{eq:mixedGalerkin}`) and
-the matrix formulation `IsMixedGalerkinStep` (`\eqref{eqn:learningProblem-index}`). -/
+/-- Equivalence between the variational mixed Galerkin system (Eq. (2)) and
+the matrix formulation `IsMixedGalerkinStep` (Eq. (7) under `nHat ↦ -nHat`). -/
 theorem mixedGalerkin_iff_matrix (g : UniformGrid)
     (jHat : Fin (g.M + 1) → ℝ) (uHat : Fin g.M → ℝ)
     (lambdaLeft lambdaRight : ℝ) (nHat : Fin g.M → ℝ) :

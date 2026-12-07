@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratibha Bhandari, Soumyendu Raha,
    "Community Detection using the Edge Laplacian Dynamics vis-a-vis Ricci Flow",
-   arXiv:2609.38988, https://arxiv.org/abs/2609.38988. Original paper copyright (c) 2026 the
+   arXiv:2609.38988v1, https://arxiv.org/abs/2609.38988v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,14 +38,14 @@ import TauCeti.Analysis.Semigroups.Generator.Uniqueness
 import TauCeti.Analysis.Semigroups.GrowthBound
 
 /-!
-# Edge Heat Semigroup, Repaired Spectral Stability, Algorithm 1, and ARI Evaluation
+# Edge Heat Semigroup, Repaired Spectral Stability, and Algorithm 1
 
 Formalization under standard Lean axioms of Section 4.4 (contraction semigroup generation,
 spectral-gap exponential stability on `ker(L)ᗮ`, and curvature-free stability), Algorithm 1
 (inverse-weight initialization, explicit Euler stability under `h * λ_max ≤ 2`, weight update and
-max-normalization, and edge thresholding), Section 5 (Adjusted Rand Index), and compiling
-Section 4.4 errata counterexamples from *Community Detection using the Edge Laplacian Dynamics
-vis-a-vis Ricci Flow* (`arXiv:2609.38988`).
+max-normalization, and edge thresholding), and compiling Section 4.4 discrepancy counterexamples
+from *Community Detection using the Edge Laplacian Dynamics vis-a-vis Ricci Flow*
+(`arXiv:2609.38988v1`); see `AdjustedRandIndex` for Section 5.
 
 ## Main declarations
 
@@ -56,14 +56,13 @@ vis-a-vis Ricci Flow* (`arXiv:2609.38988`).
 - **Spectral gap and stability**: `posEigenvalueSet`, `minPosEigenvalue`, `minPosEigenvalue_pos`,
   `minPosEigenvalue_mul_norm_sq_le_inner`, `mem_orthogonal_ker_of_hasDerivAt`,
   `norm_le_exp_neg_minPosEigenvalue_of_hasDerivAt`, `norm_semigroup_le_exp_neg_minPosEigenvalue`,
+  `minPosEigenvalue_eq_eigenvalues₀`, `secondSmallestEigenvalue_eq_minPosEigenvalue_iff`,
+  `norm_le_exp_neg_secondSmallestEigenvalue_of_finrank_ker_eq_one`,
   `exists_curvatureFree_stability_witness`.
 - **Algorithm 1**: `algoInitInvEdgeWeights`, `algoInitPerturbation`, `eulerStepCLM`, `eulerStep`,
   `opNorm_eulerStepCLM_le_one`, `opNorm_eulerStepCLM_le_one_of_lt_two_div`, `algoUpdateWeights`,
   `algoNormalizeWeights`, `thresholdGraph`.
-- **Adjusted Rand Index (Section 5)**: `contingencyCount`, `clusterSize`, `sumChoosePairs`,
-  `adjustedRandIndex`, `adjustedRandIndex_comm`, `adjustedRandIndex_self`,
-  `adjustedRandIndex_finFour_witness`.
-- **Section 4.4 errata witnesses**: `pathThree_counterexample_errata`,
+- **Section 4.4 discrepancy witnesses**: `pathThree_counterexample_errata`,
   `kFour_counterexample_errata`.
 
 ## Source correspondence
@@ -72,15 +71,19 @@ vis-a-vis Ricci Flow* (`arXiv:2609.38988`).
   and curvature-free stability contrast.
 - Algorithm 1 (`main.tex`, lines 503--540): weight initialization, Euler perturbation step with
   `0 < h < 2 / λ_max(L)`, weight update, normalization, and thresholding.
-- Section 5 (`main.tex`, lines 573--578): Adjusted Rand Index (ARI).
+- Section 5 (`main.tex`, lines 573--578): Adjusted Rand Index (formalized in
+  `AdjustedRandIndex.lean`).
 
 ## Formalization Notes
 
-In `main.tex` lines 472 and 481 of `arXiv:2609.38988`, the paper writes the spectrum of `L` in
+In `main.tex` lines 472 and 481 of `arXiv:2609.38988v1`, the paper writes the spectrum of `L` in
 ascending order as `0 = λ₁ ≤ λ₂ ≤ ... ≤ λ_|E|` and bounds solutions in `ker(L)ᗮ` by
 `‖u(t)‖₂ ≤ exp (-λ₂ t) ‖u(0)‖₂`, where `λ₂` is intended to denote the smallest positive
-eigenvalue. Two finite connected graphs with unit weights show why replacing `λ₂` by the true
-smallest positive eigenvalue (`minPosEigenvalue`) is required:
+eigenvalue. The formalization makes `[Nonempty G.edgeSet]` explicit so that `L` admits at least one
+positive eigenvalue (`minPosEigenvalue_pos`; when `E = ∅`, `ℓ_h^2(E) = {0}` is trivial), and proves
+in `secondSmallestEigenvalue_eq_minPosEigenvalue_iff` that for `2 ≤ |E|` the second-smallest
+eigenvalue `λ₂` equals `minPosEigenvalue` (with `λ₁ = 0`) if and only if `dim ker(L) = 1`. Two
+finite connected graphs with unit weights exhibit the remaining regimes:
 - On `P₃` (`2` edges), `ker(L) = ⊥` and the eigenvalues of `L` are `1` and `3`, so `λ₁ = 1 ≠ 0`
   and `λ₂ = 3`; the eigenmode for `1` lies in `ker(L)ᗮ` and has
   `‖u(t)‖ = exp (-t) > exp (-3 t) ‖u(0)‖` for `t > 0` (`pathThree_counterexample_errata`).
@@ -481,6 +484,132 @@ theorem norm_semigroup_le_exp_neg_minPosEigenvalue [Nonempty G.edgeSet]
         u₀)
       (fun s hs ↦ hasDerivAt_edgeLaplacianContractionSemigroup_realOperator G o
         (fun v ↦ (hwV v).le) wE u₀ hs) t ht
+
+/-- Rank-nullity identity for `edgeLaplacian`: `rank(L) + dim ker(L) = |E|`. -/
+theorem rank_edgeLaplacian_add_finrank_ker (wV : V → ℝ) (wE : G.edgeSet → ℝ) :
+    (edgeLaplacian G o wV wE).rank +
+        Module.finrank ℝ (LinearMap.ker (edgeLaplacianCLM G o wV wE).toLinearMap) =
+      Fintype.card G.edgeSet := by
+  have hrk := LinearMap.finrank_range_add_finrank_ker (edgeLaplacianCLM G o wV wE).toLinearMap
+  rw [finrank_euclideanSpace] at hrk
+  have hlin : (edgeLaplacianCLM G o wV wE).toLinearMap =
+      Matrix.toEuclideanLin (edgeLaplacian G o wV wE) := LinearMap.ext fun x ↦ by
+    ext e; rw [ContinuousLinearMap.coe_coe, edgeLaplacianCLM_apply]
+  have hrange : Module.finrank ℝ (LinearMap.range (edgeLaplacianCLM G o wV wE).toLinearMap) =
+      (edgeLaplacian G o wV wE).rank := by
+    rw [Matrix.rank_eq_finrank_range_toEuclideanLin, hlin]
+  omega
+
+/-- For nonnegative vertex weights, the `i`-th descending eigenvalue of `edgeLaplacian` is `0`
+if and only if `rank(L) ≤ i`. -/
+theorem eigenvalues₀_eq_zero_iff_rank_le {wV : V → ℝ} (hwV : ∀ v, 0 ≤ wV v)
+    (wE : G.edgeSet → ℝ) (i : Fin (Fintype.card G.edgeSet)) :
+    (isHermitian_edgeLaplacian G o wV wE).eigenvalues₀ i = 0 ↔
+      (edgeLaplacian G o wV wE).rank ≤ (i : ℕ) := by
+  have hpsd := posSemidef_edgeLaplacian G o hwV wE
+  have hB := isHermitian_edgeLaplacian G o wV wE
+  set r := (edgeLaplacian G o wV wE).rank
+  have hzero : ∀ j : Fin (Fintype.card G.edgeSet), r ≤ (j : ℕ) → hB.eigenvalues₀ j = 0 :=
+    fun j hj ↦ hpsd.eigenvalues₀_eq_zero_of_rank_le le_rfl j hj
+  refine ⟨fun hi ↦ ?_, hzero i⟩
+  by_contra hlt
+  have hir : (i : ℕ) < r := Nat.lt_of_not_le hlt
+  have hcard_nz : Fintype.card {j : Fin (Fintype.card G.edgeSet) // hB.eigenvalues₀ j ≠ 0} = r :=
+    hB.rank_eq_card_non_zero_eigenvalues₀.symm
+  let f : {j : Fin (Fintype.card G.edgeSet) // hB.eigenvalues₀ j ≠ 0} → Fin r :=
+    fun j ↦ ⟨j.1.1, lt_of_not_ge fun hj ↦ j.2 (hzero j.1 hj)⟩
+  have hf_bij : Function.Bijective f := (Fintype.bijective_iff_injective_and_card f).mpr
+    ⟨fun a b hab ↦ Subtype.ext (Fin.ext (congrArg (fun x : Fin r ↦ (x : ℕ)) hab)),
+      by rw [hcard_nz, Fintype.card_fin]⟩
+  obtain ⟨⟨j, hj⟩, hjeq⟩ := hf_bij.2 ⟨i, hir⟩
+  have hij : j = i := Fin.ext (congrArg (fun x : Fin r ↦ (x : ℕ)) hjeq)
+  exact hj (hij ▸ hi)
+
+/-- For nonnegative vertex weights, the `i`-th descending eigenvalue of `edgeLaplacian` is
+strictly positive if and only if `i < rank(L)`. -/
+theorem eigenvalues₀_pos_iff_lt_rank {wV : V → ℝ} (hwV : ∀ v, 0 ≤ wV v)
+    (wE : G.edgeSet → ℝ) (i : Fin (Fintype.card G.edgeSet)) :
+    0 < (isHermitian_edgeLaplacian G o wV wE).eigenvalues₀ i ↔
+      (i : ℕ) < (edgeLaplacian G o wV wE).rank := by
+  have hnonneg := (posSemidef_edgeLaplacian G o hwV wE).eigenvalues₀_nonneg i
+  rw [← not_iff_not, not_lt, not_lt, ← eigenvalues₀_eq_zero_iff_rank_le G o hwV wE i]
+  exact ⟨fun hle ↦ le_antisymm hle hnonneg, fun heq ↦ heq.le⟩
+
+/-- When `G.edgeSet` is nonempty and weights are strictly positive, `rank(L) > 0` and
+`minPosEigenvalue G o wV wE` equals the last positive descending eigenvalue
+`eigenvalues₀ ⟨rank(L) - 1, _⟩`. -/
+theorem minPosEigenvalue_eq_eigenvalues₀ [Nonempty G.edgeSet] {wV : V → ℝ} (hwV : ∀ v, 0 < wV v)
+    {wE : G.edgeSet → ℝ} (hwE : ∀ e, 0 < wE e) :
+    0 < (edgeLaplacian G o wV wE).rank ∧
+      ∃ hlt : (edgeLaplacian G o wV wE).rank - 1 < Fintype.card G.edgeSet,
+        minPosEigenvalue G o wV wE =
+          (isHermitian_edgeLaplacian G o wV wE).eigenvalues₀
+            ⟨(edgeLaplacian G o wV wE).rank - 1, hlt⟩ := by
+  have hB := isHermitian_edgeLaplacian G o wV wE
+  have hwV0 : ∀ v, 0 ≤ wV v := fun v ↦ (hwV v).le
+  have hrk := rank_edgeLaplacian_add_finrank_ker G o wV wE
+  obtain ⟨k, hk, hpos⟩ := (mem_posEigenvalueSet_iff G o wV wE _).mp
+    (minPosEigenvalue_mem_posEigenvalueSet G o hwV hwE)
+  have hkr : (k : ℕ) < (edgeLaplacian G o wV wE).rank :=
+    (eigenvalues₀_pos_iff_lt_rank G o hwV0 wE k).mp (hk.symm ▸ hpos)
+  have hr_pos : 0 < (edgeLaplacian G o wV wE).rank := Nat.zero_lt_of_lt hkr
+  have hlt : (edgeLaplacian G o wV wE).rank - 1 < Fintype.card G.edgeSet := by omega
+  refine ⟨hr_pos, hlt, le_antisymm ?_ ?_⟩
+  · have hidx_pos : 0 < hB.eigenvalues₀ ⟨(edgeLaplacian G o wV wE).rank - 1, hlt⟩ :=
+      (eigenvalues₀_pos_iff_lt_rank G o hwV0 wE _).mpr (by dsimp only; omega)
+    exact minPosEigenvalue_le_of_pos G o hidx_pos
+  · exact hk ▸ hB.eigenvalues₀_antitone (Fin.le_def.mpr (by dsimp only; omega))
+
+/-- **Exact characterization of the Section 4.4 `λ₂` indexing**: for a graph with `2 ≤ |E|` and
+strictly positive weights, the ascending spectrum satisfies `λ₁ = 0` and `λ₂ = minPosEigenvalue`
+if and only if `dim ker(L) = 1`. -/
+theorem secondSmallestEigenvalue_eq_minPosEigenvalue_iff
+    (hcard : 2 ≤ Fintype.card G.edgeSet) {wV : V → ℝ} (hwV : ∀ v, 0 < wV v)
+    {wE : G.edgeSet → ℝ} (hwE : ∀ e, 0 < wE e) :
+    ((isHermitian_edgeLaplacian G o wV wE).eigenvalues₀
+          ⟨Fintype.card G.edgeSet - 1, by omega⟩ = 0 ∧
+        (isHermitian_edgeLaplacian G o wV wE).eigenvalues₀
+          ⟨Fintype.card G.edgeSet - 2, by omega⟩ = minPosEigenvalue G o wV wE) ↔
+      Module.finrank ℝ (LinearMap.ker (edgeLaplacianCLM G o wV wE).toLinearMap) = 1 := by
+  have _ : Nonempty G.edgeSet := Fintype.card_pos_iff.mp (by omega)
+  have hwV0 : ∀ v, 0 ≤ wV v := fun v ↦ (hwV v).le
+  have hrk := rank_edgeLaplacian_add_finrank_ker G o wV wE
+  obtain ⟨hr_pos, hlt, hmin⟩ := minPosEigenvalue_eq_eigenvalues₀ G o hwV hwE
+  constructor
+  · rintro ⟨hlam1, hlam2⟩
+    have h1 : (edgeLaplacian G o wV wE).rank ≤ Fintype.card G.edgeSet - 1 :=
+      (eigenvalues₀_eq_zero_iff_rank_le G o hwV0 wE _).mp hlam1
+    have h2 : Fintype.card G.edgeSet - 2 < (edgeLaplacian G o wV wE).rank :=
+      (eigenvalues₀_pos_iff_lt_rank G o hwV0 wE _).mp
+        (hlam2.symm ▸ minPosEigenvalue_pos G o hwV hwE)
+    omega
+  · intro hker
+    refine ⟨(eigenvalues₀_eq_zero_iff_rank_le G o hwV0 wE _).mpr (by dsimp only; omega), ?_⟩
+    rw [hmin]
+    congr 1
+    ext
+    dsimp only
+    omega
+
+/-- **Literal Section 4.4 `λ₂` decay bound when `dim ker(L) = 1`**: whenever `2 ≤ |E|`, weights
+are strictly positive, and `dim ker(L) = 1` (e.g., connected unicyclic graphs), the second-smallest
+eigenvalue `λ₂ = eigenvalues₀ ⟨|E| - 2, _⟩` is strictly positive and governs exponential decay on
+`ker(L)ᗮ`. -/
+theorem norm_le_exp_neg_secondSmallestEigenvalue_of_finrank_ker_eq_one
+    (hcard : 2 ≤ Fintype.card G.edgeSet) {wV : V → ℝ} (hwV : ∀ v, 0 < wV v)
+    {wE : G.edgeSet → ℝ} (hwE : ∀ e, 0 < wE e)
+    (hker : Module.finrank ℝ (LinearMap.ker (edgeLaplacianCLM G o wV wE).toLinearMap) = 1)
+    {u : ℝ → EuclideanSpace ℝ G.edgeSet}
+    (hu0 : u 0 ∈ (LinearMap.ker (edgeLaplacianCLM G o wV wE).toLinearMap)ᗮ)
+    (hu_cont : ContinuousOn u (Set.Ici 0))
+    (hu_deriv : ∀ t ∈ Set.Ioi 0, HasDerivAt u (-edgeLaplacianCLM G o wV wE (u t)) t) :
+    ∀ t ≥ 0, ‖u t‖ ≤
+      Real.exp (-((isHermitian_edgeLaplacian G o wV wE).eigenvalues₀
+        ⟨Fintype.card G.edgeSet - 2, by omega⟩) * t) * ‖u 0‖ := by
+  have _ : Nonempty G.edgeSet := Fintype.card_pos_iff.mp (by omega)
+  have hlam2 := ((secondSmallestEigenvalue_eq_minPosEigenvalue_iff G o hcard hwV hwE).mpr hker).2
+  rw [hlam2]
+  exact norm_le_exp_neg_minPosEigenvalue_of_hasDerivAt G o hwV hwE hu0 hu_cont hu_deriv
 
 end SpectralGapStability
 
@@ -962,216 +1091,7 @@ theorem eulerStep_mem_orthogonal_ker (wV : V → ℝ) (wE : G.edgeSet → ℝ) (
 
 end AlgorithmOneEuler
 
-/-! ### 4. Adjusted Rand Index (Section 5) -/
-
-section AdjustedRandIndex
-
-/-- Contingency table count `n_{ij}` of vertices in cluster `i` under `y₁` and `j` under `y₂`. -/
-def contingencyCount {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) (i : α) (j : β) : ℕ :=
-  (Finset.univ.filter fun v ↦ y₁ v = i ∧ y₂ v = j).card
-
-/-- Definitional equation for `contingencyCount`. -/
-theorem contingencyCount_def {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) (i : α) (j : β) :
-    contingencyCount y₁ y₂ i j = (Finset.univ.filter fun v ↦ y₁ v = i ∧ y₂ v = j).card := by
-  rw [contingencyCount]
-
-/-- Evaluation lemma for `contingencyCount`. -/
-@[simp, grind =]
-theorem contingencyCount_apply {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) (i : α) (j : β) :
-    contingencyCount y₁ y₂ i j = (Finset.univ.filter fun v ↦ y₁ v = i ∧ y₂ v = j).card := by
-  rw [contingencyCount_def]
-
-/-- Symmetry of `contingencyCount`. -/
-theorem contingencyCount_comm {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) (i : α) (j : β) :
-    contingencyCount y₁ y₂ i j = contingencyCount y₂ y₁ j i := by
-  simp only [contingencyCount_apply, and_comm]
-
-/-- Cluster size `a_i` of label `i` under `y : V → α`. -/
-def clusterSize {V α : Type*} [Fintype V] [DecidableEq α] (y : V → α) (i : α) : ℕ :=
-  (Finset.univ.filter fun v ↦ y v = i).card
-
-/-- Definitional equation for `clusterSize`. -/
-theorem clusterSize_def {V α : Type*} [Fintype V] [DecidableEq α] (y : V → α) (i : α) :
-    clusterSize y i = (Finset.univ.filter fun v ↦ y v = i).card := by rw [clusterSize]
-
-/-- Evaluation lemma for `clusterSize`. -/
-@[simp, grind =]
-theorem clusterSize_apply {V α : Type*} [Fintype V] [DecidableEq α] (y : V → α) (i : α) :
-    clusterSize y i = (Finset.univ.filter fun v ↦ y v = i).card := by rw [clusterSize_def]
-
-/-- Row-marginal identity `a_i = ∑_j n_{ij}`. -/
-theorem sum_contingencyCount_right {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) (i : α) :
-    ∑ j ∈ Finset.univ.image y₂, contingencyCount y₁ y₂ i j = clusterSize y₁ i := by
-  rw [clusterSize_apply, Finset.card_eq_sum_card_fiberwise (f := y₂) (t := Finset.univ.image y₂)
-    fun v _ ↦ Finset.mem_image_of_mem y₂ (Finset.mem_univ v)]
-  exact Finset.sum_congr rfl fun j _ ↦ by rw [contingencyCount_apply, Finset.filter_filter]
-
-/-- Column-marginal identity `b_j = ∑_i n_{ij}`. -/
-theorem sum_contingencyCount_left {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) (j : β) :
-    ∑ i ∈ Finset.univ.image y₁, contingencyCount y₁ y₂ i j = clusterSize y₂ j := by
-  simp_rw [contingencyCount_comm y₁ y₂ _ j]; exact sum_contingencyCount_right y₂ y₁ j
-
-/-- The sum of all cluster sizes equals `Fintype.card V`. -/
-theorem sum_clusterSize {V α : Type*} [Fintype V] [DecidableEq α] (y : V → α) :
-    ∑ i ∈ Finset.univ.image y, clusterSize y i = Fintype.card V := by
-  simp_rw [clusterSize_apply]
-  rw [← Finset.card_eq_sum_card_fiberwise fun v _ ↦ Finset.mem_image_of_mem y (Finset.mem_univ v),
-    Finset.card_univ]
-
-/-- Total number of intra-cluster vertex pairs `∑_i \binom{a_i}{2}`. -/
-def sumChoosePairs {V α : Type*} [Fintype V] [DecidableEq α] (y : V → α) : ℕ :=
-  ∑ i ∈ Finset.univ.image y, Nat.choose (clusterSize y i) 2
-
-/-- Definitional equation for `sumChoosePairs`. -/
-theorem sumChoosePairs_def {V α : Type*} [Fintype V] [DecidableEq α] (y : V → α) :
-    sumChoosePairs y = ∑ i ∈ Finset.univ.image y, Nat.choose (clusterSize y i) 2 := by
-  rw [sumChoosePairs]
-
-private lemma sum_choose_two_le_choose_sum {ι : Type*} (s : Finset ι) (f : ι → ℕ) :
-    ∑ i ∈ s, Nat.choose (f i) 2 ≤ Nat.choose (∑ i ∈ s, f i) 2 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-      rw [Finset.sum_insert ha, Finset.sum_insert ha]
-      refine (add_le_add (le_refl _) ih).trans ?_
-      have hadd : ∀ m n : ℕ, Nat.choose m 2 + Nat.choose n 2 ≤ Nat.choose (m + n) 2 := by
-        intro m n; simp only [Nat.choose_two_right]
-        have h1 : m * (m - 1) + n * (n - 1) ≤ (m + n) * (m + n - 1) := by
-          rcases m with _ | m
-          · simp
-          · rcases n with _ | n
-            · simp
-            · rw [show m + 1 + (n + 1) = (m + n + 1) + 1 by ring]; simp only [Nat.add_sub_cancel]
-              nlinarith
-        omega
-      exact hadd (f a) (∑ i ∈ s, f i)
-
-/-- The sum of within-cluster pairs never exceeds `\binom{n}{2}`. -/
-theorem sumChoosePairs_le_total {V α : Type*} [Fintype V] [DecidableEq α] (y : V → α) :
-    sumChoosePairs y ≤ Nat.choose (Fintype.card V) 2 := by
-  rw [sumChoosePairs_def, ← sum_clusterSize y]; exact sum_choose_two_le_choose_sum _ _
-
-/-- Contingency cross-pair sum `∑_{i, j} \binom{n_{ij}}{2}`. -/
-def sumPairwiseCross {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) : ℕ :=
-  ∑ i ∈ Finset.univ.image y₁, ∑ j ∈ Finset.univ.image y₂,
-    Nat.choose (contingencyCount y₁ y₂ i j) 2
-
-/-- Definitional equation for `sumPairwiseCross`. -/
-theorem sumPairwiseCross_def {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) :
-    sumPairwiseCross y₁ y₂ = ∑ i ∈ Finset.univ.image y₁, ∑ j ∈ Finset.univ.image y₂,
-      Nat.choose (contingencyCount y₁ y₂ i j) 2 := by rw [sumPairwiseCross]
-
-/-- Symmetry of `sumPairwiseCross`. -/
-theorem sumPairwiseCross_comm {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) :
-    sumPairwiseCross y₁ y₂ = sumPairwiseCross y₂ y₁ := by
-  rw [sumPairwiseCross_def, sumPairwiseCross_def, Finset.sum_comm]
-  exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by rw [contingencyCount_comm]
-
-private lemma sumPairwiseCross_eq_left_of_rel {V α β : Type*} [Fintype V] [DecidableEq α]
-    [DecidableEq β] {y₁ : V → α} {y₂ : V → β} (hrel : ∀ u v, y₁ u = y₁ v ↔ y₂ u = y₂ v) :
-    sumPairwiseCross y₁ y₂ = sumChoosePairs y₁ := by
-  rw [sumPairwiseCross_def, sumChoosePairs_def]
-  refine Finset.sum_congr rfl fun i hi ↦ ?_; obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hi
-  rw [Finset.sum_eq_single (y₂ u)]
-  · rw [contingencyCount_apply, clusterSize_apply]; congr 2; ext v
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, (hrel v u).mp h⟩⟩
-  · intro j _ hjne
-    rw [show contingencyCount y₁ y₂ (y₁ u) j = 0 by
-      rw [contingencyCount_apply, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      exact fun v _ ⟨hv1, hv2⟩ ↦ hjne (((hrel v u).mp hv1).symm.trans hv2).symm]; rfl
-  · exact fun h ↦ (h (Finset.mem_image_of_mem y₂ (Finset.mem_univ u))).elim
-
-/-- For partition-equivalent labelings, `sumPairwiseCross` equals `sumChoosePairs`. -/
-theorem sumPairwiseCross_eq_of_rel {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    {y₁ : V → α} {y₂ : V → β} (hrel : ∀ u v, y₁ u = y₁ v ↔ y₂ u = y₂ v) :
-    sumPairwiseCross y₁ y₂ = sumChoosePairs y₁ ∧ sumChoosePairs y₁ = sumChoosePairs y₂ := by
-  have h1 := sumPairwiseCross_eq_left_of_rel hrel
-  have h2 : sumPairwiseCross y₁ y₂ = sumChoosePairs y₂ :=
-    (sumPairwiseCross_comm y₁ y₂).trans (sumPairwiseCross_eq_left_of_rel fun u v ↦ (hrel u v).symm)
-  exact ⟨h1, h1.symm.trans h2⟩
-
-/-- **Adjusted Rand Index** between two vertex labelings `y₁ : V → α` and `y₂ : V → β`
-(Section 5 of `arXiv:2609.38988`). -/
-def adjustedRandIndex {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) : ℝ :=
-  let expected := ((sumChoosePairs y₁ : ℝ) * (sumChoosePairs y₂ : ℝ)) /
-    (Nat.choose (Fintype.card V) 2 : ℝ)
-  ((sumPairwiseCross y₁ y₂ : ℝ) - expected) /
-    ((1 / 2 : ℝ) * ((sumChoosePairs y₁ : ℝ) + (sumChoosePairs y₂ : ℝ)) - expected)
-
-/-- Definitional equation for `adjustedRandIndex`. -/
-theorem adjustedRandIndex_def {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) :
-    adjustedRandIndex y₁ y₂ =
-      ((sumPairwiseCross y₁ y₂ : ℝ) -
-          ((sumChoosePairs y₁ : ℝ) * (sumChoosePairs y₂ : ℝ)) /
-            (Nat.choose (Fintype.card V) 2 : ℝ)) /
-        ((1 / 2 : ℝ) * ((sumChoosePairs y₁ : ℝ) + (sumChoosePairs y₂ : ℝ)) -
-          ((sumChoosePairs y₁ : ℝ) * (sumChoosePairs y₂ : ℝ)) /
-            (Nat.choose (Fintype.card V) 2 : ℝ)) := by rw [adjustedRandIndex]
-
-/-- Symmetry of `adjustedRandIndex`. -/
-theorem adjustedRandIndex_comm {V α β : Type*} [Fintype V] [DecidableEq α] [DecidableEq β]
-    (y₁ : V → α) (y₂ : V → β) :
-    adjustedRandIndex y₁ y₂ = adjustedRandIndex y₂ y₁ := by
-  rw [adjustedRandIndex_def, adjustedRandIndex_def, sumPairwiseCross_comm,
-    mul_comm (sumChoosePairs y₁ : ℝ), add_comm (sumChoosePairs y₁ : ℝ)]
-
-/-- For partition-equivalent labelings satisfying `0 < sumChoosePairs y₁ < Nat.choose |V| 2`,
-`adjustedRandIndex y₁ y₂ = 1`. -/
-theorem adjustedRandIndex_eq_one_of_rel {V α β : Type*} [Fintype V] [DecidableEq α]
-    [DecidableEq β] {y₁ : V → α} {y₂ : V → β}
-    (hrel : ∀ u v, y₁ u = y₁ v ↔ y₂ u = y₂ v) (hne : sumChoosePairs y₁ ≠ 0)
-    (hlt : sumChoosePairs y₁ < Nat.choose (Fintype.card V) 2) :
-    adjustedRandIndex y₁ y₂ = 1 := by
-  obtain ⟨hc, hs⟩ := sumPairwiseCross_eq_of_rel hrel
-  rw [adjustedRandIndex_def, hc, ← hs]
-  have hS_pos : (0 : ℝ) < (sumChoosePairs y₁ : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hne)
-  have hN_pos : (0 : ℝ) < (Nat.choose (Fintype.card V) 2 : ℝ) := hS_pos.trans (Nat.cast_lt.mpr hlt)
-  rw [show (1 / 2 : ℝ) * ((sumChoosePairs y₁ : ℝ) + (sumChoosePairs y₁ : ℝ)) =
-    (sumChoosePairs y₁ : ℝ) by ring]
-  refine div_self ?_
-  have hfrac_lt : (sumChoosePairs y₁ : ℝ) * (sumChoosePairs y₁ : ℝ) /
-      (Nat.choose (Fintype.card V) 2 : ℝ) < (sumChoosePairs y₁ : ℝ) := by
-    rw [div_lt_iff₀ hN_pos]; nlinarith [Nat.cast_lt (α := ℝ).mpr hlt]
-  linarith
-
-/-- For any non-degenerate partition `y`, `adjustedRandIndex y y = 1`. -/
-theorem adjustedRandIndex_self {V α : Type*} [Fintype V] [DecidableEq α] (y : V → α)
-    (hne : sumChoosePairs y ≠ 0) (hlt : sumChoosePairs y < Nat.choose (Fintype.card V) 2) :
-    adjustedRandIndex y y = 1 :=
-  adjustedRandIndex_eq_one_of_rel (fun _ _ ↦ Iff.rfl) hne hlt
-
-/-- Concrete `Fin 4` non-vacuity witness for `adjustedRandIndex`. -/
-theorem adjustedRandIndex_finFour_witness :
-    let y₁ : Fin 4 → Fin 2 := ![0, 0, 1, 1]
-    let y₂ : Fin 4 → Fin 2 := ![0, 1, 0, 1]
-    adjustedRandIndex y₁ y₁ = 1 ∧ adjustedRandIndex y₁ y₂ = -1 / 2 := by
-  dsimp only
-  let y₁ : Fin 4 → Fin 2 := ![0, 0, 1, 1]; let y₂ : Fin 4 → Fin 2 := ![0, 1, 0, 1]
-  have himg1 : Finset.univ.image y₁ = ({0, 1} : Finset (Fin 2)) := by decide
-  have himg2 : Finset.univ.image y₂ = ({0, 1} : Finset (Fin 2)) := by decide
-  have hs1 : sumChoosePairs y₁ = 2 := by rw [sumChoosePairs_def, himg1]; decide
-  have hs2 : sumChoosePairs y₂ = 2 := by rw [sumChoosePairs_def, himg2]; decide
-  have hcross : sumPairwiseCross y₁ y₂ = 0 := by rw [sumPairwiseCross_def, himg1, himg2]; decide
-  have hc4 : Nat.choose 4 2 = 6 := by decide
-  refine ⟨adjustedRandIndex_self y₁ (by omega) (by rw [hs1, Fintype.card_fin, hc4]; omega), ?_⟩
-  rw [adjustedRandIndex_def, hcross, hs1, hs2, Fintype.card_fin, hc4]; norm_num
-
-end AdjustedRandIndex
-
-/-! ### 5. Section 4.4 Errata Counterexamples (`P₃` and `K₄`) -/
+/-! ### 4. Section 4.4 Errata Counterexamples (`P₃` and `K₄`) -/
 
 section Section44Errata
 

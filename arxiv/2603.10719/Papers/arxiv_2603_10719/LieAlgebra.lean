@@ -19,9 +19,9 @@ public import Papers.arxiv_2603_10719.Basic
 # Affine Lie Algebra, Adjoint $c$-Reality, and Unipotent Affine Transformations
 
 This module formalizes Section 3 (homogeneous embedding, affine Lie algebra, adjoint action,
-exponential map, adjoint $c$-reality, Lemmas 3.4–3.6, and Proposition 3.7) of
+exponential map, adjoint $c$-reality, Lemmas 3.5–3.7, and Proposition 3.8) of
 Sandipan Dutta, Krishnendu Gongopadhyay, and Rahul Mondal,
-*On the Product of Coninvolutory Affine Transformations* (`arXiv:2603.10719`).
+*On the Product of Coninvolutory Affine Transformations* (`arXiv:2603.10719v1`).
 All results are proved under standard Lean axioms.
 
 ## Main declarations
@@ -44,26 +44,26 @@ All results are proved under standard Lean axioms.
   `isStronglyAdjointCReal_diag_zero`: the converse fails for
   $\mathrm{diag}(r + 2\pi i, -r)$ whenever $r \ne 0$, whereas at $r = 0$ the matrix is
   strongly adjoint $c$-real.
-* `isStronglyAdjointCReal_iff` (Lemma 3.4), `isStronglyAdjointCReal_jordanBlock_zero`
-  (Lemma 3.5), `isStronglyCReversible_jordanBlock_one` (Lemma 3.6).
+* `isStronglyAdjointCReal_iff` (Lemma 3.5), `isStronglyAdjointCReal_jordanBlock_zero`
+  (Lemma 3.6), `isStronglyCReversible_jordanBlock_one` (Lemma 3.7).
 * `reindexAff`, `fromBlocksAff`, `fromBlocksAff_isConinvolution`, `fromBlocksAff_isCReversible`,
   `fromBlocksAff_isStronglyCReversible`, `fromBlocksAff_isProdConinvolutions`: reindexing and
   block-diagonal direct sums in $\mathrm{Aff}(n, \mathbb{C})$.
 * `isStronglyCReversible_of_isUnipotent`, `isProdConinvolutions_two_of_isUnipotent`,
   `isStronglyCReversible_of_isNilpotent_sub_one`,
-  `isProdConinvolutions_two_of_isNilpotent_sub_one` (Proposition 3.7): every affine
+  `isProdConinvolutions_two_of_isNilpotent_sub_one` (Proposition 3.8): every affine
   transformation with unipotent linear part is strongly $c$-reversible and hence a product of
   two coninvolutions.
 
 ## Source correspondence
 
-* `DGM-3.tex` (`arXiv:2603.10719`):
+* `DGM-3.tex` (`arXiv:2603.10719v1`):
   - Section 3 (lines 458–476): homogeneous embedding `affineEmbed`.
   - Section 3 (lines 549–580): `AffLieAlgebra`, `affineLieEmbed`, `adAction`, `expAffLie`,
     `IsAdjointCReal`, `IsStronglyAdjointCReal`.
-  - Section 3, Remark (lines 581–599): converse counterexample for $r \ne 0$ and the $r = 0$
+  - Section 3, Remark 3.4 (lines 581–599): converse counterexample for $r \ne 0$ and the $r = 0$
     boundary observation.
-  - Section 3, Lemmas `lem:3`, `lem:4`, `lem:5`, and Proposition `pro1` (lines 601–684).
+  - Section 3, Lemmas 3.5, 3.6, 3.7, and Proposition 3.8 (lines 601–684).
 
 ## Formalization Notes
 
@@ -73,7 +73,7 @@ All results are proved under standard Lean axioms.
   for $r \in \mathbb{R}$ without excluding $r = 0$; see `isStronglyAdjointCReal_diag_zero`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_10719
 
@@ -83,7 +83,7 @@ open scoped Matrix
 
 /-- Block matrix $\begin{pmatrix} A & v \\ 0 & c \end{pmatrix}$ in $M_{n+1}(\mathbb{C})$ indexed
 by `Fin (n + 1)` via `Fin.castSucc` and `Fin.last n`. -/
-def homMat {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (v : Fin n → ℂ) (c : ℂ) :
+@[expose] def homMat {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (v : Fin n → ℂ) (c : ℂ) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
   Matrix.of fun i j =>
     Fin.lastCases
@@ -168,7 +168,7 @@ private theorem homMat_zero_pow {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ) (u : 
 /-- The faithful homogeneous matrix embedding
 $\Theta : \mathrm{Aff}(n, \mathbb{C}) \to \mathrm{GL}(n + 1, \mathbb{C})$ sending
 $(A, v)$ to $\begin{pmatrix} A & v \\ 0 & 1 \end{pmatrix}$. -/
-def affineEmbed {n : ℕ} : AffComplex n →* Matrix.GeneralLinearGroup (Fin (n + 1)) ℂ where
+@[expose] def affineEmbed {n : ℕ} : AffComplex n →* Matrix.GeneralLinearGroup (Fin (n + 1)) ℂ where
   toFun g :=
     { val := homMat (linearPart g).1 (transPart g) 1
       inv := homMat (linearPart g)⁻¹.1 (-((linearPart g)⁻¹.1 *ᵥ transPart g)) 1
@@ -223,7 +223,7 @@ theorem affineEmbed_conjAff {n : ℕ} (g : AffComplex n) :
 abbrev AffLieAlgebra (n : ℕ) := Matrix (Fin n) (Fin n) ℂ × (Fin n → ℂ)
 
 /-- Entrywise complex conjugation on $\mathfrak{aff}(n, \mathbb{C})$. -/
-def conjAffLie {n : ℕ} (X : AffLieAlgebra n) : AffLieAlgebra n :=
+@[expose] def conjAffLie {n : ℕ} (X : AffLieAlgebra n) : AffLieAlgebra n :=
   (X.1.map star, star X.2)
 
 @[simp]
@@ -239,7 +239,7 @@ theorem conjAffLie_conjAffLie {n : ℕ} (X : AffLieAlgebra n) : conjAffLie (conj
 /-- Faithful linear embedding $\iota : \mathfrak{aff}(n, \mathbb{C}) \to
 \mathfrak{gl}(n + 1, \mathbb{C})$ sending $(X, u)$ to
 $\begin{pmatrix} X & u \\ 0 & 0 \end{pmatrix}$. -/
-def affineLieEmbed {n : ℕ} :
+@[expose] def affineLieEmbed {n : ℕ} :
     AffLieAlgebra n →ₗ[ℂ] Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ where
   toFun X := homMat X.1 X.2 0
   map_add' X Y := by simp [homMat_add]
@@ -266,7 +266,7 @@ theorem affineLieEmbed_conjAffLie {n : ℕ} (X : AffLieAlgebra n) :
 
 /-- The Lie-theoretic adjoint action $\mathrm{Ad}_g(X, u)$ of $\mathrm{Aff}(n, \mathbb{C})$ on
 $\mathfrak{aff}(n, \mathbb{C})$, matching $\Theta(g)\,\iota(X, u)\,\Theta(g)^{-1}$. -/
-def adAction {n : ℕ} (g : AffComplex n) (X : AffLieAlgebra n) : AffLieAlgebra n :=
+@[expose] def adAction {n : ℕ} (g : AffComplex n) (X : AffLieAlgebra n) : AffLieAlgebra n :=
   ((linearPart g).1 * X.1 * (linearPart g)⁻¹.1,
     (linearPart g).1 *ᵥ X.2 - ((linearPart g).1 * X.1 * (linearPart g)⁻¹.1) *ᵥ transPart g)
 
@@ -375,7 +375,7 @@ private theorem exp_affineLieEmbed_entries {n : ℕ} (X : AffLieAlgebra n) :
     | succ m => rw [affineLieEmbed_apply, homMat_zero_pow, homMat_cc]
 
 /-- The exponential of a complex matrix as an element of $\mathrm{GL}(n, \mathbb{C})$. -/
-noncomputable def expGL {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ) :
+@[expose] noncomputable def expGL {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ) :
     Matrix.GeneralLinearGroup (Fin n) ℂ where
   val := NormedSpace.exp X
   inv := NormedSpace.exp (-X)
@@ -396,7 +396,7 @@ theorem expGL_inv_val {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ) :
 
 /-- The exponential map $\exp : \mathfrak{aff}(n, \mathbb{C}) \to \mathrm{Aff}(n, \mathbb{C})$,
 defined so that $\Theta(\exp(X, u)) = \exp(\iota(X, u))$. -/
-noncomputable def expAffLie {n : ℕ} (X : AffLieAlgebra n) : AffComplex n :=
+@[expose] noncomputable def expAffLie {n : ℕ} (X : AffLieAlgebra n) : AffComplex n :=
   affOfPair (expGL X.1)
     (fun i => (NormedSpace.exp (affineLieEmbed X) *ᵥ Fin.snoc 0 1) i.castSucc)
 
@@ -528,7 +528,7 @@ theorem expAffLie_nilpotent_eq {n : ℕ} (N : Matrix (Fin n) (Fin n) ℂ) (hN : 
 
 /-- An element $X \in \mathfrak{aff}(n, \mathbb{C})$ is *adjoint $c$-real* if there exists
 $g \in \mathrm{Aff}(n, \mathbb{C})$ with $\mathrm{Ad}_g(X) = -\overline{X}$. -/
-def IsAdjointCReal {n : ℕ} (X : AffLieAlgebra n) : Prop :=
+@[expose] def IsAdjointCReal {n : ℕ} (X : AffLieAlgebra n) : Prop :=
   ∃ g : AffComplex n, adAction g X = (-(conjAffLie X).1, -(conjAffLie X).2)
 
 theorem isAdjointCReal_def {n : ℕ} (X : AffLieAlgebra n) :
@@ -538,7 +538,7 @@ theorem isAdjointCReal_def {n : ℕ} (X : AffLieAlgebra n) :
 /-- An element $X \in \mathfrak{aff}(n, \mathbb{C})$ is *strongly adjoint $c$-real* if there
 exists a coninvolution $g \in \mathrm{Aff}(n, \mathbb{C})$ with
 $\mathrm{Ad}_g(X) = -\overline{X}$. -/
-def IsStronglyAdjointCReal {n : ℕ} (X : AffLieAlgebra n) : Prop :=
+@[expose] def IsStronglyAdjointCReal {n : ℕ} (X : AffLieAlgebra n) : Prop :=
   ∃ g : AffComplex n, adAction g X = (-(conjAffLie X).1, -(conjAffLie X).2) ∧ IsConinvolution g
 
 theorem isStronglyAdjointCReal_def {n : ℕ} (X : AffLieAlgebra n) :
@@ -687,10 +687,10 @@ theorem isCReversible_expAffLie_diag_counterexample (r : ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [Smat, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal]
 
-/-! ### 4. Lemmas `lem:3`, `lem:4`, `lem:5`, and Proposition `pro1` -/
+/-! ### 4. Lemmas 3.5, 3.6, 3.7, and Proposition 3.8 -/
 
-/-- **Lemma 3.4 (`lem:3`)**: An element $(N, x) \in \mathfrak{aff}(n, \mathbb{C})$ is strongly
-adjoint $c$-real if and only if there exist $B \in \mathrm{GL}(n, \mathbb{C})$ and
+/-- **Lemma 3.5** (`DGM-3.tex:601-607`): An element $(N, x) \in \mathfrak{aff}(n, \mathbb{C})$ is
+strongly adjoint $c$-real if and only if there exist $B \in \mathrm{GL}(n, \mathbb{C})$ and
 $w \in \mathbb{C}^n$ such that $B N B^{-1} = -\overline{N}$, $B \overline{B} = I_n$,
 $B x + \overline{x} = -\overline{N} w$, and $B \overline{w} + w = 0$. -/
 theorem isStronglyAdjointCReal_iff {n : ℕ} (N : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → ℂ) :
@@ -725,8 +725,8 @@ theorem isStronglyAdjointCReal_iff {n : ℕ} (N : Matrix (Fin n) (Fin n) ℂ) (x
       simp only [Pi.add_apply, Matrix.neg_mulVec, Pi.neg_apply] at hi ⊢
       linear_combination hi
 
-/-- **Lemma 3.5 (`lem:4`)**: For every $n \in \mathbb{N}$ and $x \in \mathbb{C}^n$, the element
-$(J(0, n), x) \in \mathfrak{aff}(n, \mathbb{C})$ is strongly adjoint $c$-real. -/
+/-- **Lemma 3.6** (`DGM-3.tex:611-613`): For every $n \in \mathbb{N}$ and $x \in \mathbb{C}^n$,
+the element $(J(0, n), x) \in \mathfrak{aff}(n, \mathbb{C})$ is strongly adjoint $c$-real. -/
 theorem isStronglyAdjointCReal_jordanBlock_zero (n : ℕ) (x : Fin n → ℂ) :
     IsStronglyAdjointCReal (Matrix.jordanBlock 0 n, x) := by
   rw [isStronglyAdjointCReal_iff]
@@ -840,14 +840,14 @@ theorem isStronglyAdjointCReal_jordanBlock_zero (n : ℕ) (x : Fin n → ℂ) :
           linear_combination star (x k.castSucc) * h2
 
 /-- The unipotent Jordan block $J(1, n)$ as an element of $\mathrm{GL}(n, \mathbb{C})$. -/
-noncomputable def jordanBlockOneGL (n : ℕ) : Matrix.GeneralLinearGroup (Fin n) ℂ :=
+@[expose] noncomputable def jordanBlockOneGL (n : ℕ) : Matrix.GeneralLinearGroup (Fin n) ℂ :=
   ((Matrix.isUnit_iff_isUnit_det (Matrix.jordanBlock 1 n)).mpr (by simp)).unit
 
 @[simp]
 theorem jordanBlockOneGL_val (n : ℕ) :
     (jordanBlockOneGL n).1 = Matrix.jordanBlock 1 n := rfl
 
-/-- **Lemma 3.6 (`lem:5`)**: Every affine transformation $(J(1, n), v)$ in
+/-- **Lemma 3.7** (`DGM-3.tex:637-639`): Every affine transformation $(J(1, n), v)$ in
 $\mathrm{Aff}(n, \mathbb{C})$ is strongly $c$-reversible. -/
 theorem isStronglyCReversible_jordanBlock_one (n : ℕ) (v : Fin n → ℂ) :
     IsStronglyCReversible (affOfPair (jordanBlockOneGL n) v) := by
@@ -879,7 +879,7 @@ theorem isStronglyCReversible_jordanBlock_one (n : ℕ) (v : Fin n → ℂ) :
 
 /-- Reindexing $\mathrm{Aff}(m, \mathbb{C}) \simeq^* \mathrm{Aff}(n, \mathbb{C})$ along a
 bijection `e : Fin m ≃ Fin n`. -/
-def reindexAff {m n : ℕ} (e : Fin m ≃ Fin n) : AffComplex m ≃* AffComplex n where
+@[expose] def reindexAff {m n : ℕ} (e : Fin m ≃ Fin n) : AffComplex m ≃* AffComplex n where
   toFun g :=
     let eLin : (Fin m → ℂ) ≃ₗ[ℂ] (Fin n → ℂ) := LinearEquiv.funCongrLeft ℂ ℂ e.symm
     eLin.symm.toAffineEquiv.trans (g.trans eLin.toAffineEquiv)
@@ -985,7 +985,7 @@ theorem isProdConinvolutions_reindexAff_iff {m n k : ℕ} (e : Fin m ≃ Fin n) 
 
 /-- Block-diagonal direct sum $\mathrm{Aff}(m_1, \mathbb{C}) \times \mathrm{Aff}(m_2, \mathbb{C})
 \to \mathrm{Aff}(m_1 + m_2, \mathbb{C})$ via `finSumFinEquiv`. -/
-def fromBlocksAff {m₁ m₂ : ℕ} (g₁ : AffComplex m₁) (g₂ : AffComplex m₂) :
+@[expose] def fromBlocksAff {m₁ m₂ : ℕ} (g₁ : AffComplex m₁) (g₂ : AffComplex m₂) :
     AffComplex (m₁ + m₂) :=
   let eSum : (Fin m₁ ⊕ Fin m₂ → ℂ) ≃ₗ[ℂ] (Fin (m₁ + m₂) → ℂ) :=
     LinearEquiv.funCongrLeft ℂ ℂ finSumFinEquiv.symm
@@ -1169,7 +1169,7 @@ theorem fromBlocksAff_isProdConinvolutions {m₁ m₂ k : ℕ} {g₁ : AffComple
             rw [List.zipWith_cons_cons, List.prod_cons, List.prod_cons, List.prod_cons,
               ih t₂ hlen, ← fromBlocksAff_mul]
 
-/-! ### Proposition `pro1`: unipotent affine transformations are strongly $c$-reversible -/
+/-! ### Proposition 3.8: unipotent affine transformations are strongly $c$-reversible -/
 
 private theorem eq_fromBlocksAff_of_linearPart {m₁ m₂ : ℕ} (g : AffComplex (m₁ + m₂))
     (A₁ : Matrix.GeneralLinearGroup (Fin m₁) ℂ) (A₂ : Matrix.GeneralLinearGroup (Fin m₂) ℂ)
@@ -1317,9 +1317,9 @@ private theorem isStronglyCReversible_of_blockDiagonal_jordanOne :
       refine fromBlocksAff_isStronglyCReversible ?_ (isStronglyCReversible_jordanBlock_one _ _)
       exact isStronglyCReversible_of_blockDiagonal_jordanOne k mRest MRest eRest _ (by simp [L1mat])
 
-/-- **Proposition 3.7 (`pro1`)**: Every affine transformation $g \in \mathrm{Aff}(n, \mathbb{C})$
-whose linear part is unipotent (in the sense of `LinearMap.GeneralLinearGroup.IsUnipotent`) is
-strongly $c$-reversible. -/
+/-- **Proposition 3.8** (`DGM-3.tex:672-676`): Every affine transformation
+$g \in \mathrm{Aff}(n, \mathbb{C})$ whose linear part is unipotent (in the sense of
+`LinearMap.GeneralLinearGroup.IsUnipotent`) is strongly $c$-reversible. -/
 theorem isStronglyCReversible_of_isUnipotent {n : ℕ} (g : AffComplex n)
     (hg : LinearMap.GeneralLinearGroup.IsUnipotent
       (Matrix.GeneralLinearGroup.toLin (linearPart g))) :
@@ -1358,16 +1358,17 @@ theorem isStronglyCReversible_of_isUnipotent {n : ℕ} (g : AffComplex n)
   refine fromBlocksAff_isStronglyCReversible (isStronglyCReversible_of_linearPart_one _) ?_
   exact isStronglyCReversible_of_blockDiagonal_jordanOne k m M eM _ (by simp [L2mat])
 
-/-- **Proposition 3.7 (`pro1`)**, nilpotent formulation: if $(L(g) - I_n)$ is nilpotent, then
-$g \in \mathrm{Aff}(n, \mathbb{C})$ is strongly $c$-reversible. -/
+/-- **Proposition 3.8** (`DGM-3.tex:672-676`), nilpotent formulation: if $(L(g) - I_n)$ is
+nilpotent, then $g \in \mathrm{Aff}(n, \mathbb{C})$ is strongly $c$-reversible. -/
 theorem isStronglyCReversible_of_isNilpotent_sub_one {n : ℕ} (g : AffComplex n)
     (hg : IsNilpotent ((linearPart g).1 - 1)) :
     IsStronglyCReversible g :=
   isStronglyCReversible_of_isUnipotent g
     ((Matrix.isUnipotent_toLin_iff_isNilpotent_sub_one (linearPart g)).mpr hg)
 
-/-- **Proposition 3.7 (`pro1`)**: Every affine transformation $g \in \mathrm{Aff}(n, \mathbb{C})$
-with unipotent linear part is a product of two coninvolutions. -/
+/-- **Proposition 3.8** (`DGM-3.tex:672-676`): Every affine transformation
+$g \in \mathrm{Aff}(n, \mathbb{C})$ with unipotent linear part is a product of two
+coninvolutions. -/
 theorem isProdConinvolutions_two_of_isUnipotent {n : ℕ} (g : AffComplex n)
     (hg : LinearMap.GeneralLinearGroup.IsUnipotent
       (Matrix.GeneralLinearGroup.toLin (linearPart g))) :
@@ -1375,9 +1376,9 @@ theorem isProdConinvolutions_two_of_isUnipotent {n : ℕ} (g : AffComplex n)
   (isStronglyCReversible_iff_isProdConinvolutions_two g).mp
     (isStronglyCReversible_of_isUnipotent g hg)
 
-/-- **Proposition 3.7 (`pro1`)**, nilpotent formulation: every affine transformation
-$g \in \mathrm{Aff}(n, \mathbb{C})$ with $L(g) - I_n$ nilpotent is a product of two
-coninvolutions. -/
+/-- **Proposition 3.8** (`DGM-3.tex:672-676`), nilpotent formulation: every affine
+transformation $g \in \mathrm{Aff}(n, \mathbb{C})$ with $L(g) - I_n$ nilpotent is a product
+of two coninvolutions. -/
 theorem isProdConinvolutions_two_of_isNilpotent_sub_one {n : ℕ} (g : AffComplex n)
     (hg : IsNilpotent ((linearPart g).1 - 1)) :
     IsProdConinvolutions 2 g :=

@@ -1,20 +1,22 @@
 # Combinatorial Yamabe Flow on Infinitely Triangulated Hyperbolic Surfaces
 
-Lean 4 formalization of Yuerong Bian and Xu Xu, *"Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces"*, `arXiv:2607.25691v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yuerong Bian and Xu Xu, *"Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces"*, `arXiv:2607.25691v2`.
 
 ## Source & Attribution
 
 - **Title**: *Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*
 - **Authors**: Yuerong Bian and Xu Xu (School of Mathematics and Statistics, Wuhan University)
 - **Copyright**: Copyright © 2026 Yuerong Bian, Xu Xu (retained under the source paper license below)
-- **Source**: [https://arxiv.org/abs/2607.25691](https://arxiv.org/abs/2607.25691) (`arXiv:2607.25691v1`, 2026)
+- **Source**: [https://arxiv.org/abs/2607.25691](https://arxiv.org/abs/2607.25691) (`arXiv:2607.25691v2`, 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 5 of `CC BY 4.0` ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), the original work is provided "as-is" and "as-available", without warranties of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2607_25691.lean` and `Papers/arxiv_2607_25691/`, together with `README.md`, are an AI-generated mathematical formalization adapted from the preprint `arXiv:2607.25691v1` by translating its definitions, lemmas, propositions, and theorems into machine-checked Lean 4 definitions and proofs. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2607_25691.lean` and `Papers/arxiv_2607_25691/`, together with `README.md`, are an AI-generated mathematical formalization adapted from the preprint `arXiv:2607.25691v2` by translating its definitions, lemmas, propositions, and theorems into machine-checked Lean 4 definitions and proofs. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All definitions, lemmas, propositions, theorems, and mathematical remarks of `arXiv:2607.25691v1` are formalized unconditionally in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized megatheorems:
+All definitions, lemmas, propositions, theorems, and mathematical remarks of `arXiv:2607.25691v2` are formalized unconditionally in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized megatheorems:
 
 1. **Short-time $C^\infty$ existence (Theorem 1.4)**: On any locally finite infinitely triangulated surface without boundary (`DiscreteConformal.IsInfTriangulatedSurface`) with vertex degrees uniformly bounded by $D$ and an $\varepsilon$-uniformly nondegenerate initial piecewise hyperbolic metric $u^0 * d_0$, the hyperbolic combinatorial Yamabe flow $\frac{du_i}{dt} = -K_i(u)$ admits a vertexwise $C^\infty$ solution on $[0, T_0(\varepsilon, D)]$ (`DiscreteConformal.shortTime_existence_hyperYamabeFlow`, `DiscreteConformal.exists_isHyperYamabeFlowSol_shortTime`).
 2. **Short-time uniqueness (Theorem 1.5)**: Any two solutions of the hyperbolic combinatorial Yamabe flow on $[0, T_1]$ with $0 < T_1 \le T_0(\varepsilon, D)$ and the same $\varepsilon$-uniformly nondegenerate initial metric $u^0 * d_0$ coincide identically on $[0, T_1]$ without imposing any Delaunay sign assumption (`DiscreteConformal.eq_of_isHyperYamabeFlowSol_shortTime`, `DiscreteConformal.eqOn_Icc_of_isHyperYamabeFlowSol_shortTime`).
@@ -23,7 +25,7 @@ All definitions, lemmas, propositions, theorems, and mathematical remarks of `ar
 
 ## Section-to-Module Mapping
 
-| Paper section (`arXiv:2607.25691v1`) | Lean module | Key formalized contents |
+| Paper section (`arXiv:2607.25691v2`) | Lean module | Key formalized contents |
 |:--- |:--- |:--- |
 | Section 1.1 & Section 2.2 (definitions) | `Papers/arxiv_2607_25691/Defs.lean` | `IsInfTriangulatedSurface`, `vertexDegree`, metric-ball exhaustion subcomplexes (`IsSubcomplexTriangle`, `subcomplexVerts`, `subcomplexInnerVerts`, `subcomplexBoundaryVerts`), `IsPHMetric`, `hyperConformalScale`, `IsHyperVertexScaling`, `phTriAngle`, `phTriArea`, `hyperCombCurvature`, `IsHyperYamabeFlowSol`, `IsHyperUniformlyNondegenerate`, `yamabeAngleDelta`, `yamabeShortTime`, `phTriAdmissibleSpace`, `phTriAngleExt`, `IsGeneralizedPHMetric`, `extHyperCurvature`, `IsExtHyperYamabeFlowGlobalSol`, `IsExtHyperYamabeFlowSol` |
 | Section 2.1 (Lemma 2.1, Prop. 2.2, Remarks 2.3–2.4) | `Papers/arxiv_2607_25691/Preliminaries.lean` | Single-triangle angle/area partial derivatives (`phAnglePartial`, `phAreaPartial`, `phAnglePartial_symm`, `phAnglePartial_eq_cosh_div`, `phAnglePartial_eq_tan_half`), $C^\infty$ smoothness (`contDiffOn_infty_hyperAngle_zero_phTriEta`), edge conductances (`phEdgeConductance`), curvature partial derivatives, and curvature evolution equations (`hasDerivWithinAt_hyperCurvature_yamabeFlow_ceq`, `hasDerivWithinAt_hyperCurvature_yamabeFlow_tan`) |

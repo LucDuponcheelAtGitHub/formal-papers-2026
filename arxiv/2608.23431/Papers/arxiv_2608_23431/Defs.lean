@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ghislain Fourier, "Makhlin polytopes are
-   Demazure string polytopes", arXiv:2608.23431, https://arxiv.org/abs/2608.23431. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Demazure string polytopes", arXiv:2608.23431v1 (2026-08-24), https://arxiv.org/abs/2608.23431v1.
+   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Definitions for "Makhlin polytopes are Demazure string polytopes"
 
 Core definitions for Ghislain Fourier, *"Makhlin polytopes are Demazure string polytopes"*
-(`arXiv:2608.23431`, Sections 1–5):
+(`arXiv:2608.23431v1`, Sections 1–5):
 
 - Rank `m = 2n - 1` and ambient dimension `N = n^2` (`rankM`, `dimN`).
 - Diagonal rescaling maps `D_n` and `(1/2) D_n` (`makhlinDiagEquiv`, `makhlinHalfDiagEquiv`) and
@@ -32,7 +32,7 @@ Core definitions for Ghislain Fourier, *"Makhlin polytopes are Demazure string p
   weight lift `λ ↦ \widetilde{λ}` (`bLiftWeight`), and orthonormal `ε`-coordinates
   (`epsCoordOfBWeight`, `epsCoordOfCWeight`).
 - Explicit `Prop` hypothesis for the type-`C` FFLV–Demazure string polytope equivalence
-  (`FflvDemazureStringEquivHypothesis`, `\label{thm:CFL}`).
+  (`FflvDemazureStringEquivHypothesis`, Theorem 2.1).
 - Composite integer matrix `U_n` (`compositeIntMatrix`, `compositeLinearGL`), translation vector
   `c_λ` (`compositeFundTranslation`, `compositeTranslation`), and affine maps `Φ_{n,λ}`
   (`phiFFLVEquiv`, `phiStringEquiv`).
@@ -244,12 +244,12 @@ end Weights
 
 section CflHypothesis
 
-/-- Explicit `Prop` hypothesis for Cleusters--Fourier--Lerner (`arXiv:2402.01492`, Theorem 3.1;
-`\label{thm:CFL}`): for every `n ≥ 2`, every dominant integral weight `μ` of type `C_n`, and every
-reduced longest-element extension `w_n ++ tail` in type `C_{2n-1}`, the unimodular affine map
-`T_{n, μ}` (`cflAffineEquiv n μ`) maps the symplectic FFLV polytope `P_{\mathrm{FFLV}}^{C_n}(\mu)`
-onto the Demazure string polytope `Q_{\mathbf{w}_n}^{C_{2n-1}}(\widetilde{\mu})` transported to
-FFLV coordinates. -/
+/-- Explicit `Prop` hypothesis for Theorem 2.1 (recalling Cleusters--Fourier--Lerner,
+`arXiv:2402.01492`, Theorem 3.1): for every `n ≥ 2`, every dominant integral weight `μ` of type
+`C_n`, and every reduced longest-element extension `w_n ++ tail` in type `C_{2n-1}`, the unimodular
+affine map `T_{n, μ}` (`cflAffineEquiv n μ`) maps the symplectic FFLV polytope
+`P_{\mathrm{FFLV}}^{C_n}(\mu)` onto the Demazure string polytope
+`Q_{\mathbf{w}_n}^{C_{2n-1}}(\widetilde{\mu})` transported to FFLV coordinates. -/
 def FflvDemazureStringEquivHypothesis : Prop :=
   ∀ (n : ℕ), 2 ≤ n → ∀ (μ : Fin n → ℤ), (∀ i, 0 ≤ μ i) →
     ∀ (tail : List (Fin (2 * n - 1))),
@@ -269,7 +269,7 @@ def FflvDemazureStringEquivHypothesis : Prop :=
               (typeCWord (2 * n - 1) (cflDemazureWord n))
               (typeCWord (2 * n - 1) tail) (cflLiftWeight n μ))
 
-/-- Definitional unfolding of `FflvDemazureStringEquivHypothesis` (`\label{thm:CFL}`). -/
+/-- Definitional unfolding of `FflvDemazureStringEquivHypothesis` (Theorem 2.1). -/
 theorem fflvDemazureStringEquivHypothesis_iff :
     FflvDemazureStringEquivHypothesis ↔
       ∀ (n : ℕ), 2 ≤ n → ∀ (μ : Fin n → ℤ), (∀ i, 0 ≤ μ i) →

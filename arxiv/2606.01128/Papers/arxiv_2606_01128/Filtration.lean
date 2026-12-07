@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tehila Dahan, Bassel Hamoud, Roie Reshef,
    Martin Jaggi, Kfir Y. Levy, "Local MixVR: Breaking the Communication-Sample Dependence in
-   Distributed Learning", arXiv:2606.01128, https://arxiv.org/abs/2606.01128. Original paper
+   Distributed Learning", arXiv:2606.01128v1, https://arxiv.org/abs/2606.01128. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,12 +13,12 @@ module
 
 public import Mathlib.Probability.Process.Filtration
 public import Papers.arxiv_2606_01128.Defs
-public import Papers.arxiv_2606_01128.Smoothness
+import Papers.arxiv_2606_01128.Smoothness
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Coordinate filtration, adapted measurability, and `L²` integrability (`arXiv:2606.01128`)
+# Coordinate filtration, adapted measurability, and `L²` integrability (`arXiv:2606.01128v1`)
 
 This module establishes past-dependence of `localMixVRRun`, constructs the canonical
 coordinate filtration `coordFiltration` together with the measure-preserving change-of-variables

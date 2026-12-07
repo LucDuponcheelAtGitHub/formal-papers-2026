@@ -1,5 +1,7 @@
 # Note on Adjacency Spectra for Twice Punctured Hypercubes (`arXiv:2608.27887v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of Jang Soo Kim, Victor Reiner, and Laura Schoenzeit, *"Note on adjacency spectra for twice punctured hypercubes"* (`arXiv:2608.27887v1`). Every formalizable definition, proposition, theorem, lemma, remark, and concrete example in `hypercube_spectra.tex` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero `megatheorem`s, and zero open-conjecture hypotheses. All paper declarations reside inside `namespace Papers.arxiv_2608_27887`.
 
 ## Formalization Notes

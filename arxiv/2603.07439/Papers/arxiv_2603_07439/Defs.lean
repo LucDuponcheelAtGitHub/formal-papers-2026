@@ -23,7 +23,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 /-!
 # Core Definitions for 2-Switches, Realization Graphs, and Parameter Stability
 
-This module formalizes the foundational definitions for `arXiv:2603.07439v1` (*2-switch:
+This module formalizes the foundational definitions for `arXiv:2603.07439v3` (*2-switch:
 transition and stability on forests and pseudoforests* by Victor N. Schvöllner, Adrián Pastine,
 and Daniel A. Jaume) on canonical `Mathlib` and `PaperLib` `SimpleGraph` carriers under
 standard Lean axioms.
@@ -47,7 +47,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to the compiled TeX source of `arXiv:2603.07439v1`:
+Corresponds to the compiled TeX source of `arXiv:2603.07439v3`:
 - Section 1 (L145–196): 2-switch definition, degree sequence realization, $\mathcal{G}(d)$,
   $\mathcal{K}(d)$, $\mathcal{F}(d)$, $\mathcal{U}(d)$, $\mathcal{P}(d)$.
 - Section 2 (`\label{sectiontswitch}`, L330–387): $\tau = \binom{a\ b}{c\ d}$, t-switch, f-switch.

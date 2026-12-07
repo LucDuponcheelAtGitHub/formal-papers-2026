@@ -52,11 +52,11 @@ separation witnesses for the main extended-formulation results:
 
 ## Source correspondence
 
-Formalizes `\label{thm:main-1}` (`main/introduction.tex`, lines
+Formalizes Theorem 1 (`main/introduction.tex`, lines
 64–72, and `main/proof_main_theorem_1.tex`, lines 1–54), the approximation-factor remark
 (`main/introduction.tex`, lines 75–77, and `main/appendix.tex`, lines 3–10,
-`\label{appendix:approx-factor}`), and the joint witness alignment with `\label{thm:hyper}` and
-`\label{thm:main-2}` (`arXiv:2607.09222v1`).
+Appendix A), and the joint witness alignment with Theorem 2 and
+Theorem 3 (`arXiv:2607.09222v1`).
 -/
 
 public section

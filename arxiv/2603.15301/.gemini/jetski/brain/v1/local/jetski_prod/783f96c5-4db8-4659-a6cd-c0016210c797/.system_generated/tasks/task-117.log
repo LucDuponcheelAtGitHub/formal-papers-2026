@@ -1,7 +1,0 @@
-✔ [8730/8732] Built Papers.arxiv_2603_15301.Asymptotics (2.4s)
-Build completed successfully (8732 jobs).
-duplicate-declarations: checked 4 local modules and 6777 dependency modules; no duplicate declarations.
-axioms: audited 81 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.LiebThirring.feffermanSeco_atomic_thirdOrder_bounds"]
-[«arxiv-2603-15301»/Papers_arxiv_2603_15301:default] Axiom audit: 3443 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Analysis.LiebThirring.AtomicAsymptotics.0.PaperLib.LiebThirring.feffermanSeco_atomic_thirdOrder_bounds.megatheoremAx, propext]
--- Linting passed for «arxiv-2603-15301»/Papers_arxiv_2603_15301:default.

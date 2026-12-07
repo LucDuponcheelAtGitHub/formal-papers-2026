@@ -1,5 +1,7 @@
 # Outcome-adapted Automatic Debiased Machine Learning (`arXiv:2607.03351v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, analytical examples, and semiparametric efficiency results of *Outcome-adapted Automatic Debiased Machine Learning* (`arXiv:2607.03351v1`), all formalized inside `namespace Papers.arxiv_2607_03351` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Empirical simulation studies and benchmark plots in Section 6 and Appendix C (`sec:sim`, `sec:sim_study_details`, IHDP experiments, and simulation plots) are computational experiments outside the theorem-proving scope, though the exact analytical variance formulas for the toy model (`Example 7`) and ASE counterexample (`Example 6`) are proved in full.

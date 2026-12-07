@@ -54,11 +54,11 @@ boundary regimes of the contraction factor and equilibrium uniqueness in `arXiv:
 Anchored to `root.tex` (`arXiv:2603.17058v1`) and
 `README.md#formalization-notes`:
 
-- `\label{thm:linear_conv}` (`root.tex:666, 738`), `\label{thm:robust_inexact}` (`root.tex:962`):
+- Theorem 3 (`root.tex:666, 738`), Theorem 4 (`root.tex:962`):
   `contractionSq_zeroFactorExample`, `contractionFactor_zeroFactorExample_notMem_Ioo`,
   `exists_nondegenerate_game_contractionFactor_eq_zero`, `contractionSq_singletonQuadExample`,
   `exists_singleton_game_contractionSq_neg`.
-- `\label{thm:uniqueness}` (`root.tex:471`): `isNashEquilibrium_boundaryNonuniqueCost_diag`,
+- Theorem 2 (`root.tex:471`): `isNashEquilibrium_boundaryNonuniqueCost_diag`,
   `not_existsUnique_isNashEquilibrium_boundaryNonuniqueCost`.
 -/
 

@@ -1,5 +1,7 @@
 # Hypergeometric Bernoulli Polynomials Defined on Simplicial $d$-Polytopic Numbers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ronald Orozco López, *"Hypergeometric Bernoulli Polynomials Defined on Simplicial $d$-Polytopic Numbers"* (`arXiv:2603.28940v1`, 2026-03-30).
 
 ## Scope and Verification Status

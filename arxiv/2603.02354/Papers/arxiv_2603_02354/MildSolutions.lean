@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandru F. Radu, "Uniqueness in Lorentz
-   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v2, https://arxiv.org/abs/2603.02354.
+   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v1, https://arxiv.org/abs/2603.02354.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,61 +18,63 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Periodic Mild Navier–Stokes Solutions, Time Restart, and Volterra `L²` Estimate
 
 This module defines periodic mild solutions `IsMildNavierStokesT2` of the 2D incompressible
-Navier–Stokes equations on `[0, T) × 𝕋²` (`\label{eq:NS-torus}`, `\label{eq:mild-0}`,
-`\label{eq:kernel-form}`) using the unconditional `L² × L² → L¹` outer product `outerL1` and
+Navier–Stokes equations on `[0, T) × 𝕋²` (`Eq. (5)` / `eq:NS-torus`, `Eq. (7)` / `eq:mild-0`,
+`Eq. (8)` / `eq:kernel-form`) using the unconditional `L² × L² → L¹` outer product `outerL1` and
 `L¹ → L²` Oseen operator `oseenConvL1T2`, establishes the time-restart formulation
-(`IsMildNavierStokesT2.restart`, `\label{eq:mild-restart-prelim}`, `\label{eq:mild-restart-kernel}`)
-and bilinear difference restart identity (`IsMildNavierStokesT2.diff_restart`,
-`\label{eq:w-restart-T0}`, `\label{eq:w-duhamel2}`), defines the `ℝ≥0∞`-valued restart-vanishing
+(`IsMildNavierStokesT2.restart`, `Eq. (9)` / `eq:mild-restart-prelim`,
+`Eq. (10)` / `eq:mild-restart-kernel`) and bilinear difference restart identity
+(`IsMildNavierStokesT2.diff_restart`, `Eq. (33)` / `eq:w-restart-T0`,
+`Eq. (20)` / `eq:w-duhamel2`), defines the `ℝ≥0∞`-valued restart-vanishing
 `L∞` smoothing condition `HasRestartVanishingSmoothing` and path class `restartSmoothingClass`
-(Definition 4.1, `\label{def:X0}`, `\label{eq:S}`), and proves the short-time Volterra `L²`
-inequality `norm_diff_le_volterra_of_continuousOn` / `norm_diff_le_volterra` (`\label{eq:w-stab-2}`,
-`\label{eq:w-stab-3}`).
+(Definition 4.1, `def:X0`, `Eq. (16)` / `eq:S`), and proves the short-time Volterra `L²`
+inequality `norm_diff_le_volterra_of_continuousOn` / `norm_diff_le_volterra`
+(`Eq. (35)` / `eq:w-stab-2`, `Eq. (36)` / `eq:w-stab-3`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.02354».InTimeInterval`,
-  `Papers.«arxiv-2603.02354».InTimeInterval.exists_add_pos_mem`,
-  `Papers.«arxiv-2603.02354».IsMildNavierStokesT2`,
-  `Papers.«arxiv-2603.02354».IsMildNavierStokesT2.init_eq`:
-  periodic mild solution of `\label{eq:NS-torus}` on `[0, T) × 𝕋²` (`\label{eq:mild-0}`).
-* `Papers.«arxiv-2603.02354».IsMildNavierStokesT2.restart`,
-  `Papers.«arxiv-2603.02354».IsMildNavierStokesT2.diff_restart`:
-  time-restart mild formulation (`\label{eq:mild-restart-kernel}`) and difference equation
-  (`\label{eq:w-restart-T0}`).
-* `Papers.«arxiv-2603.02354».eRestartLinftyRate`,
-  `Papers.«arxiv-2603.02354».eJointRestartLinftyRate`,
-  `Papers.«arxiv-2603.02354».HasRestartVanishingSmoothing`,
-  `Papers.«arxiv-2603.02354».HasRestartVanishingSmoothing.exists_small_rate`,
-  `Papers.«arxiv-2603.02354».eRestartLinftyRate_le_imp`,
-  `Papers.«arxiv-2603.02354».eJointRestartLinftyRate_le_imp`,
-  `Papers.«arxiv-2603.02354».restartSmoothingClass`:
-  `ℝ≥0∞`-valued short-time restart-vanishing `L∞` smoothing condition (`\label{eq:S}`,
-  `\label{eq:Md-small}`) and class `𝒳₀([0, T))` (Definition 4.1, `\label{def:X0}`).
-* `Papers.«arxiv-2603.02354».intervalIntegrable_rpow_neg_half_mul`,
-  `Papers.«arxiv-2603.02354».norm_diff_le_volterra_of_continuousOn`,
-  `Papers.«arxiv-2603.02354».norm_diff_le_volterra`:
+* `Papers.arxiv_2603_02354.InTimeInterval`,
+  `Papers.arxiv_2603_02354.InTimeInterval.exists_add_pos_mem`,
+  `Papers.arxiv_2603_02354.IsMildNavierStokesT2`,
+  `Papers.arxiv_2603_02354.IsMildNavierStokesT2.init_eq`:
+  periodic mild solution of `Eq. (5)` (`eq:NS-torus`) on `[0, T) × 𝕋²` (`Eq. (7)` / `eq:mild-0`).
+* `Papers.arxiv_2603_02354.IsMildNavierStokesT2.restart`,
+  `Papers.arxiv_2603_02354.IsMildNavierStokesT2.diff_restart`:
+  time-restart mild formulation (`Eq. (10)` / `eq:mild-restart-kernel`) and difference equation
+  (`Eq. (33)` / `eq:w-restart-T0`).
+* `Papers.arxiv_2603_02354.eRestartLinftyRate`,
+  `Papers.arxiv_2603_02354.eJointRestartLinftyRate`,
+  `Papers.arxiv_2603_02354.HasRestartVanishingSmoothing`,
+  `Papers.arxiv_2603_02354.HasRestartVanishingSmoothing.exists_small_rate`,
+  `Papers.arxiv_2603_02354.eRestartLinftyRate_le_imp`,
+  `Papers.arxiv_2603_02354.eJointRestartLinftyRate_le_imp`,
+  `Papers.arxiv_2603_02354.restartSmoothingClass`:
+  `ℝ≥0∞`-valued short-time restart-vanishing `L∞` smoothing condition (`Eq. (16)` / `eq:S`,
+  `Eq. (31)` / `eq:Md-small`) and class `𝒳₀([0, T))` (Definition 4.1, `def:X0`).
+* `Papers.arxiv_2603_02354.intervalIntegrable_rpow_neg_half_mul`,
+  `Papers.arxiv_2603_02354.norm_diff_le_volterra_of_continuousOn`,
+  `Papers.arxiv_2603_02354.norm_diff_le_volterra`:
   integrability of `(t - s)⁻¹/² (s - T₀)⁻¹/²` and the Volterra `L²` inequality
-  (`\label{eq:w-stab-3}`).
+  (`Eq. (36)` / `eq:w-stab-3`).
 
 ## Source correspondence
 
 * `Uniqueness_in_Lorentz_Spaces_of_the_2d_NSE_tex_file.tex`
-  (`arXiv:2603.02354v2`, Sections 2.2, 3, and 4.1–4.2):
-  * `\label{eq:NS-torus}`, `\label{eq:mild-0}`:
+  (`arXiv:2603.02354v1`, Sections 2.2, 3, and 4.1–4.2):
+  * `Eq. (5)` (`eq:NS-torus`), `Eq. (7)` (`eq:mild-0`):
     `IsMildNavierStokesT2`, `IsMildNavierStokesT2.init_eq`.
-  * `\label{eq:mild-restart-prelim}`, `\label{eq:mild-restart-kernel}`:
+  * `Eq. (9)` (`eq:mild-restart-prelim`), `Eq. (10)` (`eq:mild-restart-kernel`):
     `IsMildNavierStokesT2.restart`.
-  * `\label{eq:w-restart-T0}`, `\label{eq:w-duhamel2}`: `IsMildNavierStokesT2.diff_restart`.
-  * Definition 4.1 (`\label{def:X0}`, `\label{eq:S}`, `\label{eq:X0-def}`):
+  * `Eq. (33)` (`eq:w-restart-T0`), `Eq. (20)` (`eq:w-duhamel2`):
+    `IsMildNavierStokesT2.diff_restart`.
+  * Definition 4.1 (`def:X0`, `Eq. (16)` / `eq:S`, `Eq. (30)` / `eq:X0-def`):
     `eRestartLinftyRate`, `HasRestartVanishingSmoothing`, `restartSmoothingClass`.
-  * `\label{eq:Md-small}`, `\label{eq:w-stab-2}`, `\label{eq:w-stab-3}`:
+  * `Eq. (31)` (`eq:Md-small`), `Eq. (35)` (`eq:w-stab-2`), `Eq. (36)` (`eq:w-stab-3`):
     `eJointRestartLinftyRate`, `norm_diff_le_volterra_of_continuousOn`,
     `norm_diff_le_volterra`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,7 +86,7 @@ open scoped ENNReal NNReal Real Topology
 /-! ### Section 1: Periodic mild solutions of the 2D Navier–Stokes equations on `[0, T) × 𝕋²` -/
 
 /-- Membership `t ∈ [0, T)` for `T ∈ (0, ∞]` represented as `T : ℝ≥0∞`. -/
-def InTimeInterval (T : ℝ≥0∞) (t : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def InTimeInterval (T : ℝ≥0∞) (t : ℝ) : Prop :=
   0 ≤ t ∧ ENNReal.ofReal t < T
 
 /-- `0 ∈ [0, T)` whenever `0 < T`. -/
@@ -113,11 +115,11 @@ theorem InTimeInterval.exists_add_pos_mem {T : ℝ≥0∞} {T₀ : ℝ}
       _ = T := ENNReal.ofReal_toReal htop
 
 /-- A velocity field `v : ℝ → L²(𝕋²; ℝ²)` is a **mild solution** of the periodic 2D
-Navier–Stokes equations (`\label{eq:NS-torus}`) on `[0, T) × 𝕋²` with initial datum
+Navier–Stokes equations (`Eq. (5)` / `eq:NS-torus`) on `[0, T) × 𝕋²` with initial datum
 `v₀ ∈ L²(𝕋²; ℝ²)` if `v ∈ C([0, T); L²(𝕋²))`, `v(t)` is distributionally divergence-free for
 every `t ∈ [0, T)`, and `v` satisfies the Oseen-kernel Duhamel equation
-`v(t) = e^{tΔ} v₀ - ∫₀ᵗ K_{per}(t - s) * (v(s) ⊗ v(s)) ds` (`\label{eq:mild-0}`,
-`\label{eq:kernel-form}`), formulated via the unconditional `L² × L² → L¹` product `outerL1` and
+`v(t) = e^{tΔ} v₀ - ∫₀ᵗ K_{per}(t - s) * (v(s) ⊗ v(s)) ds` (`Eq. (7)` / `eq:mild-0`,
+`Eq. (8)` / `eq:kernel-form`), formulated via the unconditional `L² × L² → L¹` product `outerL1` and
 `L¹ → L²` operator `oseenConvL1T2`. -/
 structure IsMildNavierStokesT2 (T : ℝ≥0∞) (v₀ : Lp Vec2 2 μT2)
     (v : ℝ → Lp Vec2 2 μT2) : Prop where
@@ -146,8 +148,8 @@ theorem IsMildNavierStokesT2.duhamel_integrable_sub {T : ℝ≥0∞} {v₀ : Lp 
   rw [uIcc_of_le hT₀t, uIcc_of_le ht.1]
   exact Icc_subset_Icc hT₀.1 le_rfl
 
-/-- **Time-restart mild formulation** (`\label{eq:mild-restart-prelim}`,
-`\label{eq:mild-restart-kernel}`): for any intermediate time `T₀ ∈ [0, T)` and all `t ∈ [T₀, T)`,
+/-- **Time-restart mild formulation** (`Eq. (9)` / `eq:mild-restart-prelim`,
+`Eq. (10)` / `eq:mild-restart-kernel`): for any intermediate time `T₀ ∈ [0, T)` and `t ∈ [T₀, T)`,
 `v(t) = e^{(t - T₀)Δ} v(T₀) - ∫_{T₀}^t K_{per}(t - s) * (v(s) ⊗ v(s)) ds`. -/
 theorem IsMildNavierStokesT2.restart {T : ℝ≥0∞} {v₀ : Lp Vec2 2 μT2}
     {v : ℝ → Lp Vec2 2 μT2} (hv : IsMildNavierStokesT2 T v₀ v)
@@ -202,9 +204,9 @@ private lemma outerLp_comm_norm {a b : Torus2 → Vec2}
     ← eLpNorm_norm _ hmem_ba.aestronglyMeasurable,
     ← eLpNorm_norm _ hmem_ab.aestronglyMeasurable, heq]
 
-/-- **Difference restart identity** (`\label{eq:w-restart-T0}`, `\label{eq:w-duhamel2}`): for two
-mild solutions `v₁, v₂` on `[0, T)` and `w := v₁ - v₂`, on `[T₀, t] ⊂ [0, T)` where `v₁(s), v₂(s) ∈
-L∞(𝕋²)` for `s ∈ (T₀, t]`,
+/-- **Difference restart identity** (`Eq. (33)` / `eq:w-restart-T0`, `Eq. (20)` / `eq:w-duhamel2`):
+for two mild solutions `v₁, v₂` on `[0, T)` and `w := v₁ - v₂`, on `[T₀, t] ⊂ [0, T)` where
+`v₁(s), v₂(s) ∈ L∞(𝕋²)` for `s ∈ (T₀, t]`,
 `w(t) = e^{(t - T₀)Δ} w(T₀) - ∫_{T₀}^t K_{per}(t - s) * (w(s) ⊗ v₁(s) + v₂(s) ⊗ w(s)) ds`. -/
 theorem IsMildNavierStokesT2.diff_restart {T : ℝ≥0∞} {v₀₁ v₀₂ : Lp Vec2 2 μT2}
     {v₁ v₂ : ℝ → Lp Vec2 2 μT2}
@@ -266,7 +268,9 @@ theorem IsMildNavierStokesT2.diff_restart {T : ℝ≥0∞} {v₀₁ v₀₂ : Lp
 /-! ### Section 3: Restart-vanishing `L∞` smoothing class `𝒳₀([0, T))` (Definition 4.1) -/
 
 /-- Extended-nonnegative short-time weighted `L∞` rate
-`⨆ t ∈ (T₀, T₀ + δ], √(t - T₀) ‖v(t)‖_{L∞(𝕋²)}` (`\label{eq:S}`, `\label{eq:X0-def}`). -/
+`⨆ t ∈ (T₀, T₀ + δ], √(t - T₀) ‖v(t)‖_{L∞(𝕋²)}`
+(`Eq. (16)` / `eq:S`, `Eq. (30)` / `eq:X0-def`). -/
+@[nolint defsWithUnderscore]
 def eRestartLinftyRate (v : ℝ → Lp Vec2 2 μT2) (T₀ δ : ℝ) : ℝ≥0∞ :=
   ⨆ t ∈ Ioc T₀ (T₀ + δ), ENNReal.ofReal (Real.sqrt (t - T₀)) * eLpNormEssSup (v t) μT2
 
@@ -274,11 +278,13 @@ def eRestartLinftyRate (v : ℝ → Lp Vec2 2 μT2) (T₀ δ : ℝ) : ℝ≥0∞
 theorem eRestartLinftyRate_def (v : ℝ → Lp Vec2 2 μT2) (T₀ δ : ℝ) :
     eRestartLinftyRate v T₀ δ =
       ⨆ t ∈ Ioc T₀ (T₀ + δ),
-        ENNReal.ofReal (Real.sqrt (t - T₀)) * eLpNormEssSup (v t) μT2 := rfl
+        ENNReal.ofReal (Real.sqrt (t - T₀)) * eLpNormEssSup (v t) μT2 := by
+  rw [eRestartLinftyRate]
 
 /-- Extended-nonnegative joint short-time weighted `L∞` rate
 `⨆ t ∈ (T₀, T₀ + δ], √(t - T₀) (‖v₁(t)‖_{L∞(𝕋²)} + ‖v₂(t)‖_{L∞(𝕋²)})`
-(`\label{eq:Md-small}`). -/
+(`Eq. (31)` / `eq:Md-small`). -/
+@[nolint defsWithUnderscore]
 def eJointRestartLinftyRate (v₁ v₂ : ℝ → Lp Vec2 2 μT2) (T₀ δ : ℝ) : ℝ≥0∞ :=
   ⨆ t ∈ Ioc T₀ (T₀ + δ),
     ENNReal.ofReal (Real.sqrt (t - T₀)) * (eLpNormEssSup (v₁ t) μT2 + eLpNormEssSup (v₂ t) μT2)
@@ -288,7 +294,8 @@ theorem eJointRestartLinftyRate_def (v₁ v₂ : ℝ → Lp Vec2 2 μT2) (T₀ �
     eJointRestartLinftyRate v₁ v₂ T₀ δ =
       ⨆ t ∈ Ioc T₀ (T₀ + δ),
         ENNReal.ofReal (Real.sqrt (t - T₀)) *
-          (eLpNormEssSup (v₁ t) μT2 + eLpNormEssSup (v₂ t) μT2) := rfl
+          (eLpNormEssSup (v₁ t) μT2 + eLpNormEssSup (v₂ t) μT2) := by
+  rw [eJointRestartLinftyRate]
 
 /-- Subadditivity of `eJointRestartLinftyRate`: `M_{T₀}(δ) ≤ M₁(δ) + M₂(δ)`. -/
 theorem eJointRestartLinftyRate_le_add (v₁ v₂ : ℝ → Lp Vec2 2 μT2) (T₀ δ : ℝ) :
@@ -360,15 +367,18 @@ theorem eJointRestartLinftyRate_le_imp {v₁ v₂ : ℝ → Lp Vec2 2 μT2} {T�
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hsqrt_pos.le,
     ENNReal.toReal_add hfin.1.ne hfin.2.ne, ENNReal.toReal_ofReal hm_nonneg] at hreal
 
-/-- **Short-time restart-vanishing `L∞` smoothing property** (`\label{eq:S}`, `\label{eq:X0-def}`):
+/-- **Short-time restart-vanishing `L∞` smoothing property**
+(`Eq. (16)` / `eq:S`, `Eq. (30)` / `eq:X0-def`):
 at every restart time `T₀ ∈ [0, T)`, `lim_{δ ↓ 0} sup_{t ∈ (T₀, T₀ + δ]} √(t - T₀) ‖v(t)‖_{L∞} = 0`
 in `ℝ≥0∞`. -/
+@[expose, nolint defsWithUnderscore]
 def HasRestartVanishingSmoothing (T : ℝ≥0∞) (v : ℝ → Lp Vec2 2 μT2) : Prop :=
   ∀ {T₀ : ℝ}, InTimeInterval T T₀ → Tendsto (eRestartLinftyRate v T₀) (𝓝[>] 0) (𝓝 0)
 
-/-- **Definition 4.1 (`\label{def:X0}`)**: the restart-smoothing mild solution class `𝒳₀([0, T))`
+/-- **Definition 4.1 (`def:X0`)**: the restart-smoothing mild solution class `𝒳₀([0, T))`
 consisting of periodic mild solutions on `[0, T) × 𝕋²` satisfying
 `HasRestartVanishingSmoothing T v`. -/
+@[expose, nolint defsWithUnderscore]
 def restartSmoothingClass (T : ℝ≥0∞) (v₀ : Lp Vec2 2 μT2) :
     Set (ℝ → Lp Vec2 2 μT2) :=
   {v | IsMildNavierStokesT2 T v₀ v ∧ HasRestartVanishingSmoothing T v}
@@ -392,7 +402,7 @@ theorem HasRestartVanishingSmoothing.exists_small_rate {T : ℝ≥0∞}
   exact ⟨δ, hδ_pos, hδ₁_int.mono_le (by linarith [hT₀.1]) (by linarith),
     (hδ₂_sub hδ_ball).le⟩
 
-/-! ### Section 4: Short-time Volterra `L²` inequality (`\label{eq:w-stab-3}`) -/
+/-! ### Section 4: Short-time Volterra `L²` inequality (`Eq. (36)` / `eq:w-stab-3`) -/
 
 /-- Interval integrability of the Beta-type singular kernel `(t - s)⁻¹/² (s - T₀)⁻¹/²` on `[T₀, t]`
 for `T₀ < t`. -/
@@ -428,7 +438,8 @@ theorem intervalIntegrable_rpow_neg_half_mul {T₀ t : ℝ} (hT₀t : T₀ < t) 
     exact hint_l.mul_continuousOn hcont_r
   exact h1.trans h2
 
-/-- **Short-time Volterra `L²` inequality** (`\label{eq:w-stab-2}`, `\label{eq:w-stab-3}`),
+/-- **Short-time Volterra `L²` inequality**
+(`Eq. (35)` / `eq:w-stab-2`, `Eq. (36)` / `eq:w-stab-3`),
 parameterized by explicit `ContinuousOn` hypotheses for `v₁` and `v₂` on `[0, T)`. -/
 theorem norm_diff_le_volterra_of_continuousOn {T : ℝ≥0∞} {v₀₁ v₀₂ : Lp Vec2 2 μT2}
     {v₁ v₂ : ℝ → Lp Vec2 2 μT2}
@@ -537,7 +548,8 @@ theorem norm_diff_le_volterra_of_continuousOn {T : ℝ≥0∞} {v₀₁ v₀₂ 
           ∫ s in T₀..t, (t - s) ^ (-1 / 2 : ℝ) * (s - T₀) ^ (-1 / 2 : ℝ) :=
           add_le_add (norm_heatSemigroupT2_apply_le (sub_nonneg.2 hT₀t.le) (w T₀)) hint_norm
 
-/-- **Short-time Volterra `L²` inequality** (`\label{eq:w-stab-2}`, `\label{eq:w-stab-3}`):
+/-- **Short-time Volterra `L²` inequality**
+(`Eq. (35)` / `eq:w-stab-2`, `Eq. (36)` / `eq:w-stab-3`):
 on `[T₀, T₀ + δ] ⊂ [0, T)`, if `eJointRestartLinftyRate v₁ v₂ T₀ δ ≤ ENNReal.ofReal m`,
 then for every `t ∈ [T₀, T₀ + δ]`,
 `‖w(t)‖₂ ≤ ‖w(T₀)‖₂ + C m (sup_{τ ∈ [T₀, T₀ + δ]} ‖w(τ)‖₂) ∫_{T₀}^t (t - s)⁻¹/² (s - T₀)⁻¹/² ds`. -/

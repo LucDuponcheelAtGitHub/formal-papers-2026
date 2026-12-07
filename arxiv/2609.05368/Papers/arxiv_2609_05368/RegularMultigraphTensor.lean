@@ -79,7 +79,7 @@ Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
   `glSDP_boxPower_le`, `glSDP_boxPower_eq_of_glSDP_eq_lambda2`.
 - Section 6.4, Lemma 6.4: `cutDenominator_le_sum_update`,
   `sparsestCut_boxPower`.
-- Section 6.4 (`\eqref{eq:combined-picture}` background spectral-cut inequality):
+- Section 6.4 (Eq. (29) background spectral-cut inequality):
   `sparsestCut_sq_le_eight_mul_lambda2`, `sparsestCut_le_two_mul_sqrt_two_mul_lambda2`.
 
 ## Formalization Notes
@@ -89,7 +89,7 @@ hypothesis `∀ x, d₀ x x = 0` satisfied by every semimetric and Goemans–Lin
 since off-active coordinates evaluate `d₀ (x j) (x j)`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -247,14 +247,14 @@ theorem edgeMult_boxPower [DecidableEq V] (H : RegularMultigraph V) (k : ℕ) [N
     (x y : Fin k → V) :
     (H.boxPower k).edgeMult x y =
       ∑ i : Fin k, if (∀ j : Fin k, j ≠ i → x j = y j) then H.edgeMult (x i) (y i) else 0 := by
-  unfold boxPower
+  rw [boxPower.eq_1 (H := H)]
   dsimp only
   congr!
 
 /-- Regularity degree `(H.boxPower k).degree = k * H.degree` of the $k$-fold Cartesian box power. -/
 @[simp, grind =]
 theorem degree_boxPower (H : RegularMultigraph V) (k : ℕ) [NeZero k] :
-    (H.boxPower k).degree = k * H.degree := rfl
+    (H.boxPower k).degree = k * H.degree := by rfl
 
 /-- Coordinate-slice decomposition of the normalized adjacency operator on `H.boxPower k`. -/
 theorem adjOp_boxPower (H : RegularMultigraph V) (k : ℕ) [NeZero k]
@@ -288,8 +288,8 @@ theorem lapOp_boxPower (H : RegularMultigraph V) (k : ℕ) [NeZero k]
     (H.boxPower k).lapOp f x =
       (1 / (k : ℝ)) * ∑ i : Fin k, H.lapOp (fun u ↦ f (Function.update x i u)) (x i) := by
   have hk : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne k)
-  rw [lapOp_apply, adjOp_boxPower]
-  simp_rw [lapOp_apply, Function.update_eq_self, Finset.sum_sub_distrib, Finset.sum_const,
+  rw [lapOp_apply, H.adjOp_boxPower]
+  simp_rw [H.lapOp_apply, Function.update_eq_self, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp
 
@@ -661,12 +661,12 @@ noncomputable def coordAvgMetric {V : Type*} (k : ℕ) (d₀ : V → V → ℝ) 
 
 /-- Definitional unfolding of `coordAvgMetric`. -/
 lemma coordAvgMetric_def {V : Type*} (k : ℕ) (d₀ : V → V → ℝ) :
-    coordAvgMetric k d₀ = fun x y : Fin k → V ↦ (1 / (k : ℝ)) * ∑ i : Fin k, d₀ (x i) (y i) := rfl
-
+    coordAvgMetric k d₀ = fun x y : Fin k → V ↦ (1 / (k : ℝ)) * ∑ i : Fin k, d₀ (x i) (y i) :=
+  by rfl
 /-- Pointwise evaluation of `coordAvgMetric`. -/
 @[simp, grind =]
 lemma coordAvgMetric_apply {V : Type*} (k : ℕ) (d₀ : V → V → ℝ) (x y : Fin k → V) :
-    coordAvgMetric k d₀ x y = (1 / (k : ℝ)) * ∑ i : Fin k, d₀ (x i) (y i) := rfl
+    coordAvgMetric k d₀ x y = (1 / (k : ℝ)) * ∑ i : Fin k, d₀ (x i) (y i) := by rfl
 
 /-- Coordinate averaging preserves `IsSemimetric`. -/
 theorem IsSemimetric.coordAvgMetric {V : Type*} {d₀ : V → V → ℝ} (hd₀ : IsSemimetric d₀)
@@ -784,7 +784,7 @@ theorem glSDP_boxPower_le {V : Type*} [Fintype V] [Nontrivial V] (H : RegularMul
     ⟨⟨x₀, rfl⟩, fun hu ↦ hxy.symm (by simpa using (hu ▸ Set.mem_univ y₀ : y₀ ∈ ({x₀} : Set V)))⟩
   have hD₀_pos : 0 < metricDenominator (cutMetric ({x₀} : Set V)) :=
     cutDenominator_eq_metricDenominator_cutMetric ({x₀} : Set V) ▸ cutDenominator_pos_iff.mpr hx₀
-  rw [glSDP_def]
+  rw [glSDP_def (H := H)]
   refine le_csInf ⟨_, cutMetric {x₀}, isGLFeasible_cutMetric {x₀}, hD₀_pos, rfl⟩ ?_
   rintro r ⟨d₀, hd₀, hD₀, rfl⟩
   have hD : 0 < metricDenominator (coordAvgMetric k d₀) := by
@@ -972,7 +972,7 @@ theorem sparsestCut_boxPower {V : Type*} [Fintype V] [Nontrivial V] (H : Regular
       _ = H.sparsestCut / (k : ℝ) := by
         rw [div_right_comm, ← cutSparsity_def, hB_eq]
   · obtain ⟨A₀, hA₀, _⟩ := (H.boxPower k).exists_isNontrivialCut_cutSparsity_eq
-    rw [sparsestCut_def]
+    rw [sparsestCut_def (H := H.boxPower k)]
     refine le_csInf ⟨(H.boxPower k).cutSparsity A₀, A₀, hA₀, rfl⟩ ?_
     rintro r ⟨A, hA, rfl⟩
     rw [cutSparsity_def]

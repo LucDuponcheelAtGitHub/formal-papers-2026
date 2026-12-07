@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -30,7 +30,7 @@ This module formalizes the standing assumptions, weak-sequential lower semiconti
 functionals, positive-part functions, weak convergence and reflexivity on product Banach spaces,
 weak-strong `Γ`-convergence, preservation of minimizing sequences under Mosco and weak-strong
 `Γ`-convergence, and Rockafellian perturbations for risk-averse PDE-constrained optimization under
-distributional uncertainty (`arXiv:2604.00226v1`).
+distributional uncertainty (`arXiv:2604.00226v2`).
 
 ## Main declarations
 
@@ -58,28 +58,28 @@ distributional uncertainty (`arXiv:2604.00226v1`).
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`), `\label{as:on s}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`), Assumption 2.1:
   `Papers.«arxiv-2604.00226».SolutionMapAssump`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{as:on-s-but-weaker}`: `Papers.«arxiv-2604.00226».WeakSolutionMapAssump`,
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Assumption 5.1: `Papers.«arxiv-2604.00226».WeakSolutionMapAssump`,
   `Papers.«arxiv-2604.00226».SolutionMapAssump.toWeakSolutionMapAssump`.
-* `Preprint.tex` (`arXiv:2604.00226v1`), `\label{as:on f0 and g}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`), Assumption 2.2:
   `TauCeti.IsProper`, `Papers.«arxiv-2604.00226».ObjectiveAssump`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:property of positive part}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (2.1):
   `Papers.«arxiv-2604.00226».posPart_le_liminf_of_le_liminf`,
   `Papers.«arxiv-2604.00226».erealPosPart_le_liminf_of_le_liminf`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{def:mosco-convergence}`: `TauCeti.TendstoMosco`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{def:Weak-strong-Gamma-convergence}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Definition 2.1: `TauCeti.TendstoMosco`.
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Definition 2.2:
   `Papers.«arxiv-2604.00226».TendstoWeakStrongGamma`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{prop:ws Gamma convergence preserves minimizing sequences}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Proposition 2.1:
   `Papers.«arxiv-2604.00226».TendstoWeakStrongGamma.isMinOn_univ_of_tendsto`,
   `Papers.«arxiv-2604.00226».tendstoMosco_prod_isMinOn_univ_of_tendsto`,
   `Papers.«arxiv-2604.00226».witness_isMinOn_univ_of_tendsto`.
-* `Preprint.tex` (`arXiv:2604.00226v1`), Section 2 (Rockafellian
+* `Preprint.tex` (`arXiv:2604.00226v2`), Section 2 (Rockafellian
   definition): `Papers.«arxiv-2604.00226».IsRockafellian`,
   `Papers.«arxiv-2604.00226».IsRockafellian.isMinOn_of_eq_top_of_ne`.
 

@@ -41,7 +41,7 @@ Accuracy-Constrained Thermodynamic Costs of Binary Classification* (`arXiv:2610.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,7 +64,7 @@ def repeatedBSCChannel (n : ℕ) (ν : ℝ) (hν0 : 0 ≤ ν) (hν1 : ν ≤ 1) 
 /-- Definitional expansion of `repeatedBSCChannel`. -/
 lemma repeatedBSCChannel_def (n : ℕ) (ν : ℝ) (hν0 : 0 ≤ ν) (hν1 : ν ≤ 1) :
     repeatedBSCChannel n ν hν0 hν1 =
-      fun y ↦ PMF.pi fun _ : Fin n ↦ binarySymmetricChannel ν hν0 hν1 y := rfl
+      fun y ↦ PMF.pi fun _ : Fin n ↦ binarySymmetricChannel ν hν0 hν1 y := by rfl
 
 @[simp, grind =]
 theorem repeatedBSCChannel_apply (n : ℕ) (ν : ℝ) (hν0 : 0 ≤ ν) (hν1 : ν ≤ 1)
@@ -97,16 +97,16 @@ def hammingCount {n : ℕ} (x : Fin n → Bool) : ℕ :=
 
 /-- Definitional expansion of `hammingCount`. -/
 lemma hammingCount_def {n : ℕ} (x : Fin n → Bool) :
-    hammingCount x = (Finset.univ.filter fun i : Fin n ↦ x i = true).card := rfl
+    hammingCount x = (Finset.univ.filter fun i : Fin n ↦ x i = true).card := by rfl
 
 /-- Bitwise negation $T(x) = (\neg x_1, \ldots, \neg x_n)$ on $\{0, 1\}^n$. -/
 def bitNot {n : ℕ} (x : Fin n → Bool) : Fin n → Bool := fun i ↦ !x i
 
 /-- Definitional expansion of `bitNot`. -/
-lemma bitNot_def {n : ℕ} (x : Fin n → Bool) : bitNot x = fun i ↦ !x i := rfl
+lemma bitNot_def {n : ℕ} (x : Fin n → Bool) : bitNot x = fun i ↦ !x i := by rfl
 
 @[simp, grind =]
-theorem bitNot_apply {n : ℕ} (x : Fin n → Bool) (i : Fin n) : bitNot x i = !x i := rfl
+theorem bitNot_apply {n : ℕ} (x : Fin n → Bool) (i : Fin n) : bitNot x i = !x i := by rfl
 
 /-- Bitwise negation `bitNot` is an involution on `Fin n → Bool`. -/
 theorem bitNot_involutive (n : ℕ) : Function.Involutive (@bitNot n) := fun x ↦ by
@@ -160,7 +160,7 @@ def binomLikeOne (n : ℕ) (ν : ℝ) (j : ℕ) : ℝ :=
 
 /-- Definitional expansion of `binomLikeOne`. -/
 lemma binomLikeOne_def (n : ℕ) (ν : ℝ) (j : ℕ) :
-    binomLikeOne n ν j = (Nat.choose n j : ℝ) * (1 - ν) ^ j * ν ^ (n - j) := rfl
+    binomLikeOne n ν j = (Nat.choose n j : ℝ) * (1 - ν) ^ j * ν ^ (n - j) := by rfl
 
 /-- Binomial count likelihood $p_0(j) = \binom{n}{j} \nu^j (1 - \nu)^{n - j}$ under $Y = 0$. -/
 def binomLikeZero (n : ℕ) (ν : ℝ) (j : ℕ) : ℝ :=
@@ -168,7 +168,7 @@ def binomLikeZero (n : ℕ) (ν : ℝ) (j : ℕ) : ℝ :=
 
 /-- Definitional expansion of `binomLikeZero`. -/
 lemma binomLikeZero_def (n : ℕ) (ν : ℝ) (j : ℕ) :
-    binomLikeZero n ν j = (Nat.choose n j : ℝ) * ν ^ j * (1 - ν) ^ (n - j) := rfl
+    binomLikeZero n ν j = (Nat.choose n j : ℝ) * ν ^ j * (1 - ν) ^ (n - j) := by rfl
 
 /-- Marginal probability mass $w_j = \frac{1}{2}(p_1(j) + p_0(j))$ of Hamming count $j$. -/
 def binomCountWeight (n : ℕ) (ν : ℝ) (j : ℕ) : ℝ :=
@@ -176,7 +176,7 @@ def binomCountWeight (n : ℕ) (ν : ℝ) (j : ℕ) : ℝ :=
 
 /-- Definitional expansion of `binomCountWeight`. -/
 lemma binomCountWeight_def (n : ℕ) (ν : ℝ) (j : ℕ) :
-    binomCountWeight n ν j = (binomLikeOne n ν j + binomLikeZero n ν j) / 2 := rfl
+    binomCountWeight n ν j = (binomLikeOne n ν j + binomLikeZero n ν j) / 2 := by rfl
 
 /-- Posterior confidence score $s_j = \frac{p_1(j) - p_0(j)}{p_1(j) + p_0(j)}$ of Hamming count $j$.
 -/
@@ -186,7 +186,7 @@ def binomCountScore (n : ℕ) (ν : ℝ) (j : ℕ) : ℝ :=
 /-- Definitional expansion of `binomCountScore`. -/
 lemma binomCountScore_def (n : ℕ) (ν : ℝ) (j : ℕ) :
     binomCountScore n ν j =
-      (binomLikeOne n ν j - binomLikeZero n ν j) / (binomLikeOne n ν j + binomLikeZero n ν j) :=
+      (binomLikeOne n ν j - binomLikeZero n ν j) / (binomLikeOne n ν j + binomLikeZero n ν j) := by
   rfl
 
 /-- Symmetry $p_1(n - j) = p_0(j)$ for $j \le n$. -/
@@ -275,7 +275,7 @@ theorem isSymmBinaryExperiment_repeatedBSCChannel {n : ℕ} (hn : 0 < n) {ν : �
     rw [obsWeight_repeatedBSCChannel]
     have hp1 := mul_pos (pow_pos hν0 (hammingCount z)) (pow_pos h1ν (n - hammingCount z))
     have hp2 := mul_pos (pow_pos h1ν (hammingCount z)) (pow_pos hν0 (n - hammingCount z)); linarith
-  refine ⟨bitNot_involutive n, fun x ↦ ?_, hw_pos, ?_⟩
+  refine isSymmBinaryExperiment_iff.mpr ⟨bitNot_involutive n, fun x ↦ ?_, hw_pos, ?_⟩
   · simp only [repeatedBSCChannel_apply, bitNot_apply]
     refine Finset.prod_congr rfl fun i _ ↦ ?_; by_cases hxi : x i <;> simp [hxi]
   · let xAll : Fin n → Bool := fun _ ↦ true
@@ -443,7 +443,7 @@ def symmetrizeByCount {n : ℕ} (k : (Fin n → Bool) → ℝ) (x : Fin n → Bo
 lemma symmetrizeByCount_def {n : ℕ} (k : (Fin n → Bool) → ℝ) (x : Fin n → Bool) :
     symmetrizeByCount k x =
       let fiber := Finset.univ.filter fun x' : Fin n → Bool ↦ hammingCount x' = hammingCount x
-      (∑ x' ∈ fiber, k x') / (fiber.card : ℝ) := rfl
+      (∑ x' ∈ fiber, k x') / (fiber.card : ℝ) := by rfl
 
 /-- `symmetrizeByCount k` depends only on `hammingCount x`. -/
 theorem symmetrizeByCount_eq_of_hammingCount_eq {n : ℕ} (k : (Fin n → Bool) → ℝ)
@@ -454,7 +454,8 @@ theorem symmetrizeByCount_eq_of_hammingCount_eq {n : ℕ} (k : (Fin n → Bool) 
 /-- Count-symmetrizing a valid encoder yields a valid encoder. -/
 theorem isEncoder_symmetrizeByCount {n : ℕ} {k : (Fin n → Bool) → ℝ} (hk : IsEncoder k) :
     IsEncoder (symmetrizeByCount k) := by
-  intro x; rw [symmetrizeByCount_def]; dsimp only
+  refine isEncoder_iff.mpr fun x ↦ ?_
+  rw [symmetrizeByCount_def]; dsimp only
   let fiber := Finset.univ.filter fun x' : Fin n → Bool ↦ hammingCount x' = hammingCount x
   have hpos : (0 : ℝ) < (fiber.card : ℝ) :=
     Nat.cast_pos.mpr (Finset.card_pos.mpr ⟨x, by simp [fiber]⟩)
@@ -603,7 +604,7 @@ theorem confidenceFrontier_repeatedBSCChannel_one {ν : ℝ} (hν0 : 0 < ν) (h�
     have hk0 : 0 ≤ kStar x₀ := hkStar.nonneg x₀; have h12ν : 0 ≤ 1 - 2 * ν := by linarith
     nlinarith
   · let kZ : (Fin 1 → Bool) → ℝ := fun x ↦ if x 0 then 2 * q else 0
-    have hkZ : IsEncoder kZ := fun x ↦ by
+    have hkZ : IsEncoder kZ := isEncoder_iff.mpr fun x ↦ by
       dsimp [kZ]; split_ifs
       · exact ⟨by linarith, by linarith⟩
       · exact ⟨le_rfl, zero_le_one⟩
@@ -648,6 +649,7 @@ theorem repeatedBSCChannel_one_floor_eq {ν : ℝ} (hν0 : 0 < ν) (hν1 : ν < 
   have hhalf_mem : (1 / 2 : ℝ) ∈ S := ⟨⟨by norm_num, le_rfl⟩, by
     rw [hmin, hpsi (1 / 2) ⟨by norm_num, le_rfl⟩, bscFrontier_half]⟩
   have hqI : infoOptTransport W ν = 1 / 2 := by
+    rw [infoOptTransport_def]
     refine le_antisymm (csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ hhalf_mem)
       (le_csInf ⟨1 / 2, hhalf_mem⟩ fun q hq ↦ ?_)
     by_contra hlt; push Not at hlt
@@ -727,7 +729,7 @@ theorem confidenceFrontier_repeatedBSCChannel_two {ν : ℝ} (hν0 : 0 < ν) (h�
       _ ≤ postScore W xTop * q := mul_le_mul_of_nonneg_left (by linarith) hsTop_nonneg
       _ = ((1 - 2 * ν) / ((1 - ν) ^ 2 + ν ^ 2)) * q := by rw [hsTop]
   · let kTop : (Fin 2 → Bool) → ℝ := fun x ↦ if x = xTop then q / obsWeight W xTop else 0
-    have hkTop : IsEncoder kTop := fun x ↦ by
+    have hkTop : IsEncoder kTop := isEncoder_iff.mpr fun x ↦ by
       dsimp [kTop]; split_ifs
       · exact ⟨div_nonneg hq0 hwTop_pos.le, (div_le_one hwTop_pos).mpr (by rw [hwTop]; exact hq1)⟩
       · exact ⟨le_rfl, zero_le_one⟩
@@ -758,8 +760,9 @@ theorem taskOptTransport_repeatedBSCChannel_two {ν ε : ℝ} (hν0 : 0 < ν) (h
     rw [confidenceFrontier_repeatedBSCChannel_two hν0 hν1 hq₀_nonneg hq₀_le_w]
     dsimp [q₀]; field_simp
   obtain ⟨hqT_mem, hqT_eq⟩ := taskOptTransport_mem_and_eq hsymm (by rw [hr]; exact hε_lo) hε_hi
-  refine le_antisymm
-    (csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ ⟨⟨hq₀_nonneg, by linarith⟩, by linarith⟩) ?_
+  refine le_antisymm (by
+    rw [taskOptTransport_def]
+    exact csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ ⟨⟨hq₀_nonneg, by linarith⟩, by linarith⟩) ?_
   by_contra hlt; push Not at hlt
   rw [confidenceFrontier_repeatedBSCChannel_two hν0 hν1 hqT_mem.1 (by linarith [hqT_mem.2])]
     at hqT_eq
@@ -850,6 +853,7 @@ theorem repeatedBSCChannel_two_lt_one {ν ε : ℝ} (hν0 : 0 < ν) (hν1 : ν <
       have hq'_lt : q' < infoOptTransport W₁ ε :=
         lt_of_le_of_ne hq'_mem.2 fun heq ↦ by rw [heq] at hq'_eq; linarith
       have hle : infoOptTransport W₂ ε ≤ q' := by
+        rw [infoOptTransport_def]
         refine csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ ⟨⟨hq'_mem.1, hq'_mem.2.trans hqI₁_mem.2⟩, ?_⟩
         rw [minTargetInfo_eq_rateDistortion hsymm₂ (by rw [hr₂]; exact hε_lo.le) hε_hi.le, hq'_eq]
       exact hle.trans_lt hq'_lt

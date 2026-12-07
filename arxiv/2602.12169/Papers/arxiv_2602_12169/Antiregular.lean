@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ton That Quoc Tan, "Independence
-   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v1,
+   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v2,
    https://arxiv.org/abs/2602.12169. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2602_12169.Elimination
 public import PaperLib.Combinatorics.SimpleGraph.Antiregular
 
 /-!
-# Section 4.4: Antiregular Graphs (`arXiv:2602.12169v1`)
+# Section 4.4: Antiregular Graphs (`arXiv:2602.12169v2`)
 
 Formalizes Section 4.4 on connected (`A_n`) and disconnected (`\overline{A}_n`) antiregular
 graphs.

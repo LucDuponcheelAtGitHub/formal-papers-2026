@@ -10,13 +10,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.FDeriv.Mul
-public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Papers.arxiv_2607_05446.FourPointScheme
 public import TauCeti.Algebra.Lie.Heisenberg.Basic
 public import TauCeti.GroupTheory.SpecificGroups.Heisenberg.Basic
 
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -31,33 +32,31 @@ block-triangular structure, and the global $\ell^\infty$ correction bounds at $\
 
 ## Main declarations
 
-* `Papers.«arxiv-2607.05446».ExpHeis3`: $\mathrm{Heis}_3$ in exponential coordinates $(x, y, z)$
+* `Papers.arxiv_2607_05446.ExpHeis3`: $\mathrm{Heis}_3$ in exponential coordinates $(x, y, z)$
   with group law $(x, y, z) \cdot (x', y', z') = (x + x', y + y', z + z' + \frac{1}{2}(xy' - yx'))$,
   group isomorphism `expHeis3MulEquiv : ExpHeis3 ≃* TauCeti.HeisenbergGroup ℝ`, and exponential
   map `expHeisenberg : TauCeti.heisenberg ℝ → ExpHeis3`.
-* `Papers.«arxiv-2607.05446».leftEdgeIncrement`: left-invariant edge increment
+* `Papers.arxiv_2607_05446.leftEdgeIncrement`: left-invariant edge increment
   $P_i^{-1} \cdot P_{i+1}$.
-* `Papers.«arxiv-2607.05446».pointNorm`, `Papers.«arxiv-2607.05446».isBoundedPolygon`,
-  `Papers.«arxiv-2607.05446».horizDiffBound`, `Papers.«arxiv-2607.05446».horizSecondDiffBound`:
+* `Papers.arxiv_2607_05446.pointNorm`, `Papers.arxiv_2607_05446.isBoundedPolygon`,
+  `Papers.arxiv_2607_05446.horizDiffBound`, `Papers.arxiv_2607_05446.horizSecondDiffBound`:
   polygon semi-norms on bi-infinite control sequences.
-* `Papers.«arxiv-2607.05446».heisSubdivOp`, `Papers.«arxiv-2607.05446».horizOffsetX`,
-  `Papers.«arxiv-2607.05446».horizOffsetY`, `Papers.«arxiv-2607.05446».heisCorrection`: the
+* `Papers.arxiv_2607_05446.heisSubdivOp`, `Papers.arxiv_2607_05446.horizOffsetX`,
+  `Papers.arxiv_2607_05446.horizOffsetY`, `Papers.arxiv_2607_05446.heisCorrection`: the
   Heisenberg four-point subdivision operator $S_H(\omega)$ and its central correction.
-* `Papers.«arxiv-2607.05446».localInsertMap`,
-  `Papers.«arxiv-2607.05446».hasFDerivAt_localInsertMap`,
-  `Papers.«arxiv-2607.05446».localInsertMap_xy_independent_of_z`: four-point local insertion map,
+* `Papers.arxiv_2607_05446.localInsertMap`,
+  `Papers.arxiv_2607_05446.hasFDerivAt_localInsertMap`,
+  `Papers.arxiv_2607_05446.localInsertMap_xy_independent_of_z`: four-point local insertion map,
   block Jacobian, and horizontal independence from central data.
 
 ## Source correspondence
 
-* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`,
-  `\label{sec:construction}` and `\label{sec:formula}`): `\label{eq:grouplaw}`,
-  `\label{eq:increment}`, `\label{def:scheme}`, `\label{rem:groupcompat}`, `\label{lem:offset}`,
-  `\label{prop:formula}`, `\label{prop:jacobian}`, `\label{cor:triangular}`,
-  `\label{prop:correctionbounds}`.
+* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`, Sections 3 and 4):
+  Eq. (1), Eq. (10), Definition 3.1, Remark 3.2, Lemma 4.1, Proposition 4.2, Proposition 4.3,
+  Corollary 4.4, and Proposition 4.5.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_05446
 
@@ -91,32 +90,32 @@ instance : Inv ExpHeis3 where
   inv p := ⟨-p.x, -p.y, -p.z⟩
 
 /-- First coordinate of a product in `ExpHeis3`. -/
-@[simp] theorem mul_x (p q : ExpHeis3) : (p * q).x = p.x + q.x := rfl
+@[simp] theorem mul_x (p q : ExpHeis3) : (p * q).x = p.x + q.x := by rfl
 
 /-- Second coordinate of a product in `ExpHeis3`. -/
-@[simp] theorem mul_y (p q : ExpHeis3) : (p * q).y = p.y + q.y := rfl
+@[simp] theorem mul_y (p q : ExpHeis3) : (p * q).y = p.y + q.y := by rfl
 
 /-- Central coordinate of a product in `ExpHeis3`. -/
 @[simp] theorem mul_z (p q : ExpHeis3) :
-    (p * q).z = p.z + q.z + (1 / 2) * (p.x * q.y - p.y * q.x) := rfl
+    (p * q).z = p.z + q.z + (1 / 2) * (p.x * q.y - p.y * q.x) := by rfl
 
 /-- First coordinate of the identity in `ExpHeis3`. -/
-@[simp] theorem one_x : (1 : ExpHeis3).x = 0 := rfl
+@[simp] theorem one_x : (1 : ExpHeis3).x = 0 := by rfl
 
 /-- Second coordinate of the identity in `ExpHeis3`. -/
-@[simp] theorem one_y : (1 : ExpHeis3).y = 0 := rfl
+@[simp] theorem one_y : (1 : ExpHeis3).y = 0 := by rfl
 
 /-- Central coordinate of the identity in `ExpHeis3`. -/
-@[simp] theorem one_z : (1 : ExpHeis3).z = 0 := rfl
+@[simp] theorem one_z : (1 : ExpHeis3).z = 0 := by rfl
 
 /-- First coordinate of an inverse in `ExpHeis3`. -/
-@[simp] theorem inv_x (p : ExpHeis3) : p⁻¹.x = -p.x := rfl
+@[simp] theorem inv_x (p : ExpHeis3) : p⁻¹.x = -p.x := by rfl
 
 /-- Second coordinate of an inverse in `ExpHeis3`. -/
-@[simp] theorem inv_y (p : ExpHeis3) : p⁻¹.y = -p.y := rfl
+@[simp] theorem inv_y (p : ExpHeis3) : p⁻¹.y = -p.y := by rfl
 
 /-- Central coordinate of an inverse in `ExpHeis3`. -/
-@[simp] theorem inv_z (p : ExpHeis3) : p⁻¹.z = -p.z := rfl
+@[simp] theorem inv_z (p : ExpHeis3) : p⁻¹.z = -p.z := by rfl
 
 instance : Group ExpHeis3 where
   mul_assoc p q r := by ext <;> simp <;> ring
@@ -133,7 +132,7 @@ theorem commutatorElement_eq (p q : ExpHeis3) :
 def horiz (p : ExpHeis3) : ℝ × ℝ := (p.x, p.y)
 
 /-- Evaluation of `ExpHeis3.horiz`. -/
-@[simp] theorem horiz_apply (p : ExpHeis3) : p.horiz = (p.x, p.y) := rfl
+@[simp] theorem horiz_apply (p : ExpHeis3) : p.horiz = (p.x, p.y) := by rfl
 
 end ExpHeis3
 
@@ -149,12 +148,12 @@ def expHeis3MulEquiv : ExpHeis3 ≃* TauCeti.HeisenbergGroup ℝ where
 /-- Forward evaluation of `expHeis3MulEquiv`. -/
 @[simp]
 theorem expHeis3MulEquiv_apply (p : ExpHeis3) :
-    expHeis3MulEquiv p = ⟨p.x, p.y, p.z + (1 / 2) * p.x * p.y⟩ := rfl
+    expHeis3MulEquiv p = ⟨p.x, p.y, p.z + (1 / 2) * p.x * p.y⟩ := by rfl
 
 /-- Inverse evaluation of `expHeis3MulEquiv`. -/
 @[simp]
 theorem expHeis3MulEquiv_symm_apply (g : TauCeti.HeisenbergGroup ℝ) :
-    expHeis3MulEquiv.symm g = ⟨g.x, g.y, g.z - (1 / 2) * g.x * g.y⟩ := rfl
+    expHeis3MulEquiv.symm g = ⟨g.x, g.y, g.z - (1 / 2) * g.x * g.y⟩ := by rfl
 
 /-- Exponential map from the Heisenberg Lie algebra `TauCeti.heisenberg ℝ` into `ExpHeis3`. -/
 def expHeisenberg (A : TauCeti.heisenberg ℝ) : ExpHeis3 where
@@ -202,33 +201,33 @@ instance : SMul ℕ ExpHeis3 where smul n p := ⟨(n : ℝ) * p.x, (n : ℝ) * p
 instance : SMul ℤ ExpHeis3 where smul n p := ⟨(n : ℝ) * p.x, (n : ℝ) * p.y, (n : ℝ) * p.z⟩
 instance : SMul ℝ ExpHeis3 where smul c p := ⟨c * p.x, c * p.y, c * p.z⟩
 
-@[simp] theorem add_x (p q : ExpHeis3) : (p + q).x = p.x + q.x := rfl
-@[simp] theorem add_y (p q : ExpHeis3) : (p + q).y = p.y + q.y := rfl
-@[simp] theorem add_z (p q : ExpHeis3) : (p + q).z = p.z + q.z := rfl
-@[simp] theorem zero_x : (0 : ExpHeis3).x = 0 := rfl
-@[simp] theorem zero_y : (0 : ExpHeis3).y = 0 := rfl
-@[simp] theorem zero_z : (0 : ExpHeis3).z = 0 := rfl
-@[simp] theorem neg_x (p : ExpHeis3) : (-p).x = -p.x := rfl
-@[simp] theorem neg_y (p : ExpHeis3) : (-p).y = -p.y := rfl
-@[simp] theorem neg_z (p : ExpHeis3) : (-p).z = -p.z := rfl
-@[simp] theorem sub_x (p q : ExpHeis3) : (p - q).x = p.x - q.x := rfl
-@[simp] theorem sub_y (p q : ExpHeis3) : (p - q).y = p.y - q.y := rfl
-@[simp] theorem sub_z (p q : ExpHeis3) : (p - q).z = p.z - q.z := rfl
-@[simp] theorem smul_x (c : ℝ) (p : ExpHeis3) : (c • p).x = c * p.x := rfl
-@[simp] theorem smul_y (c : ℝ) (p : ExpHeis3) : (c • p).y = c * p.y := rfl
-@[simp] theorem smul_z (c : ℝ) (p : ExpHeis3) : (c • p).z = c * p.z := rfl
+@[simp] theorem add_x (p q : ExpHeis3) : (p + q).x = p.x + q.x := by rfl
+@[simp] theorem add_y (p q : ExpHeis3) : (p + q).y = p.y + q.y := by rfl
+@[simp] theorem add_z (p q : ExpHeis3) : (p + q).z = p.z + q.z := by rfl
+@[simp] theorem zero_x : (0 : ExpHeis3).x = 0 := by rfl
+@[simp] theorem zero_y : (0 : ExpHeis3).y = 0 := by rfl
+@[simp] theorem zero_z : (0 : ExpHeis3).z = 0 := by rfl
+@[simp] theorem neg_x (p : ExpHeis3) : (-p).x = -p.x := by rfl
+@[simp] theorem neg_y (p : ExpHeis3) : (-p).y = -p.y := by rfl
+@[simp] theorem neg_z (p : ExpHeis3) : (-p).z = -p.z := by rfl
+@[simp] theorem sub_x (p q : ExpHeis3) : (p - q).x = p.x - q.x := by rfl
+@[simp] theorem sub_y (p q : ExpHeis3) : (p - q).y = p.y - q.y := by rfl
+@[simp] theorem sub_z (p q : ExpHeis3) : (p - q).z = p.z - q.z := by rfl
+@[simp] theorem smul_x (c : ℝ) (p : ExpHeis3) : (c • p).x = c * p.x := by rfl
+@[simp] theorem smul_y (c : ℝ) (p : ExpHeis3) : (c • p).y = c * p.y := by rfl
+@[simp] theorem smul_z (c : ℝ) (p : ExpHeis3) : (c • p).z = c * p.z := by rfl
 
 instance : AddCommGroup ExpHeis3 where
   add_assoc p q r := by ext <;> simp [add_assoc]
   zero_add p := by ext <;> simp
   add_zero p := by ext <;> simp
   nsmul n p := n • p
-  nsmul_zero p := by ext <;> dsimp [HSMul.hSMul, SMul.smul] <;> ring
-  nsmul_succ n p := by ext <;> dsimp [HSMul.hSMul, SMul.smul] <;> push_cast <;> ring
+  nsmul_zero p := by ext <;> simp [HSMul.hSMul, SMul.smul]
+  nsmul_succ n p := by ext <;> simp [HSMul.hSMul, SMul.smul] <;> ring
   zsmul n p := n • p
-  zsmul_zero' p := by ext <;> dsimp [HSMul.hSMul, SMul.smul] <;> ring
-  zsmul_succ' n p := by ext <;> dsimp [HSMul.hSMul, SMul.smul] <;> push_cast <;> ring
-  zsmul_neg' n p := by ext <;> dsimp [HSMul.hSMul, SMul.smul] <;> push_cast <;> ring
+  zsmul_zero' p := by ext <;> simp [HSMul.hSMul, SMul.smul]
+  zsmul_succ' n p := by ext <;> simp [HSMul.hSMul, SMul.smul] <;> ring
+  zsmul_neg' n p := by ext <;> simp [HSMul.hSMul, SMul.smul] <;> ring
   neg_add_cancel p := by ext <;> simp
   add_comm p q := by ext <;> simp [add_comm]
   sub_eq_add_neg p q := by ext <;> simp [sub_eq_add_neg]
@@ -265,9 +264,9 @@ def toProdCLE : ExpHeis3 ≃L[ℝ] ℝ × ℝ × ℝ where
   continuous_invFun :=
     (Isometry.of_dist_eq (f := toProdLinearEquiv.invFun) fun _ _ ↦ rfl).continuous
 
-@[simp] theorem toProdCLE_apply (p : ExpHeis3) : toProdCLE p = (p.x, p.y, p.z) := rfl
+@[simp] theorem toProdCLE_apply (p : ExpHeis3) : toProdCLE p = (p.x, p.y, p.z) := by rfl
 @[simp] theorem toProdCLE_symm_apply (v : ℝ × ℝ × ℝ) :
-    toProdCLE.symm v = ⟨v.1, v.2.1, v.2.2⟩ := rfl
+    toProdCLE.symm v = ⟨v.1, v.2.1, v.2.2⟩ := by rfl
 
 /-- Continuous linear projection onto the `x`-coordinate of `ExpHeis3`. -/
 def coordXCLM : ExpHeis3 →L[ℝ] ℝ :=
@@ -335,7 +334,7 @@ def pointNorm (p : ExpHeis3) : ℝ :=
   |p.x| + |p.y| + |p.z|
 
 /-- Definitional unfolding of `pointNorm`. -/
-theorem pointNorm_def (p : ExpHeis3) : pointNorm p = |p.x| + |p.y| + |p.z| := rfl
+theorem pointNorm_def (p : ExpHeis3) : pointNorm p = |p.x| + |p.y| + |p.z| := by rfl
 
 /-- Nonnegativity of `pointNorm`. -/
 theorem pointNorm_nonneg (p : ExpHeis3) : 0 ≤ pointNorm p := by
@@ -343,6 +342,7 @@ theorem pointNorm_nonneg (p : ExpHeis3) : 0 ≤ pointNorm p := by
   positivity
 
 /-- Boundedness predicate for a bi-infinite control polygon in `ExpHeis3`. -/
+@[expose]
 def isBoundedPolygon (P : ℤ → ExpHeis3) : Prop :=
   ∃ C : ℝ, ∀ i : ℤ, pointNorm (P i) ≤ C
 
@@ -354,7 +354,7 @@ def horizDiffBound (P : ℤ → ExpHeis3) : ℝ :=
 /-- Definitional unfolding of `horizDiffBound`. -/
 theorem horizDiffBound_def (P : ℤ → ExpHeis3) :
     horizDiffBound P =
-      ⨆ i : ℤ, (|fwdDiff (fun j ↦ (P j).x) i| + |fwdDiff (fun j ↦ (P j).y) i|) := rfl
+      ⨆ i : ℤ, (|fwdDiff (fun j ↦ (P j).x) i| + |fwdDiff (fun j ↦ (P j).y) i|) := by rfl
 
 /-- Supremum horizontal second-difference semi-norm
 $\|\Delta_h^2 P\|_\infty = \sup_i (|x_{i+1} - 2 x_i + x_{i-1}| + |y_{i+1} - 2 y_i + y_{i-1}|)$. -/
@@ -364,7 +364,7 @@ def horizSecondDiffBound (P : ℤ → ExpHeis3) : ℝ :=
 /-- Definitional unfolding of `horizSecondDiffBound`. -/
 theorem horizSecondDiffBound_def (P : ℤ → ExpHeis3) :
     horizSecondDiffBound P =
-      ⨆ i : ℤ, (|sndDiff (fun j ↦ (P j).x) (i - 1)| + |sndDiff (fun j ↦ (P j).y) (i - 1)|) :=
+      ⨆ i : ℤ, (|sndDiff (fun j ↦ (P j).x) (i - 1)| + |sndDiff (fun j ↦ (P j).y) (i - 1)|) := by
   rfl
 
 /-- A bounded polygon has bounded horizontal first differences. -/
@@ -419,7 +419,7 @@ def heisCorrection (ω : ℝ) (P : ℤ → ExpHeis3) (i : ℤ) : ℝ :=
 /-- Definitional unfolding of `heisCorrection`. -/
 theorem heisCorrection_def (ω : ℝ) (P : ℤ → ExpHeis3) (i : ℤ) :
     heisCorrection ω P i =
-      (1 / 2) * ((P i).x * horizOffsetY ω P i - (P i).y * horizOffsetX ω P i) := rfl
+      (1 / 2) * ((P i).x * horizOffsetY ω P i - (P i).y * horizOffsetX ω P i) := by rfl
 
 /-- Symplectic $2 \times 2$ determinant expansion of `heisCorrection`. -/
 theorem heisCorrection_eq_sympArea (ω : ℝ) (P : ℤ → ExpHeis3) (i : ℤ) :
@@ -590,8 +590,8 @@ def sympArea (p q : ℝ × ℝ) : ℝ :=
   p.1 * q.2 - p.2 * q.1
 
 /-- Pointwise evaluation of `sympArea`. -/
-@[simp, grind =]
-theorem sympArea_apply (p q : ℝ × ℝ) : sympArea p q = p.1 * q.2 - p.2 * q.1 := rfl
+@[grind =]
+theorem sympArea_apply (p q : ℝ × ℝ) : sympArea p q = p.1 * q.2 - p.2 * q.1 := by rfl
 
 /-- Explicit closed-form coordinate formula for the odd-indexed central update $Z_{2i+1}$. -/
 theorem odd_point_z_formula (ω : ℝ) (P : ℤ → ExpHeis3) (i : ℤ) :
@@ -872,6 +872,74 @@ theorem abs_heisCorrection_le {P : ℤ → ExpHeis3} {C₀ : ℝ}
       mul_le_mul_of_nonneg_right hxy (by positivity)
     linarith
   have hsub := abs_sub ((P i).x * horizOffsetY (1 / 16) P i) ((P i).y * horizOffsetX (1 / 16) P i)
+  simp only [abs_mul] at hsub
+  simp only [heisCorrection, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+  nlinarith
+
+/-- Global bound $|a_i| \le (\frac{1}{2} + 2\omega) \|\Delta_h P\|_\infty$ for $\omega \ge 0$. -/
+theorem abs_horizOffsetX_le_of_nonneg {ω : ℝ} (hω : 0 ≤ ω) {P : ℤ → ExpHeis3}
+    (hb : BddAbove (Set.range fun j : ℤ ↦
+      |fwdDiff (fun l ↦ (P l).x) j| + |fwdDiff (fun l ↦ (P l).y) j|)) (i : ℤ) :
+    |horizOffsetX ω P i| ≤ (1 / 2 + 2 * ω) * horizDiffBound P := by
+  rw [horizOffsetX_eq_diff]
+  set dx := fwdDiff (fun l ↦ (P l).x)
+  have h1 := abs_fwdDiff_x_le_horizDiffBound hb i
+  have h2 := abs_fwdDiff_x_le_horizDiffBound hb (i + 1)
+  have h3 := abs_fwdDiff_x_le_horizDiffBound hb (i - 1)
+  have htri : |(1 / 2 : ℝ) * dx i - ω * dx (i + 1) + ω * dx (i - 1)| ≤
+      (1 / 2) * |dx i| + ω * |dx (i + 1)| + ω * |dx (i - 1)| := by
+    have ha := abs_add_le ((1 / 2 : ℝ) * dx i - ω * dx (i + 1)) (ω * dx (i - 1))
+    have hs := abs_sub ((1 / 2 : ℝ) * dx i) (ω * dx (i + 1))
+    simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2), abs_of_nonneg hω] at ha hs
+    linarith
+  nlinarith
+
+/-- Global bound $|b_i| \le (\frac{1}{2} + 2\omega) \|\Delta_h P\|_\infty$ for $\omega \ge 0$. -/
+theorem abs_horizOffsetY_le_of_nonneg {ω : ℝ} (hω : 0 ≤ ω) {P : ℤ → ExpHeis3}
+    (hb : BddAbove (Set.range fun j : ℤ ↦
+      |fwdDiff (fun l ↦ (P l).x) j| + |fwdDiff (fun l ↦ (P l).y) j|)) (i : ℤ) :
+    |horizOffsetY ω P i| ≤ (1 / 2 + 2 * ω) * horizDiffBound P := by
+  rw [horizOffsetY_eq_diff]
+  set dy := fwdDiff (fun l ↦ (P l).y)
+  have h1 := abs_fwdDiff_y_le_horizDiffBound hb i
+  have h2 := abs_fwdDiff_y_le_horizDiffBound hb (i + 1)
+  have h3 := abs_fwdDiff_y_le_horizDiffBound hb (i - 1)
+  have htri : |(1 / 2 : ℝ) * dy i - ω * dy (i + 1) + ω * dy (i - 1)| ≤
+      (1 / 2) * |dy i| + ω * |dy (i + 1)| + ω * |dy (i - 1)| := by
+    have ha := abs_add_le ((1 / 2 : ℝ) * dy i - ω * dy (i + 1)) (ω * dy (i - 1))
+    have hs := abs_sub ((1 / 2 : ℝ) * dy i) (ω * dy (i + 1))
+    simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2), abs_of_nonneg hω] at ha hs
+    linarith
+  nlinarith
+
+/-- Global bound $|R_i| \le \frac{1}{2} C_0 (\frac{1}{2} + 2\omega) \|\Delta_h P\|_\infty$ on
+the central correction for $\omega \ge 0$ whenever $|x_i| + |y_i| \le C_0$. -/
+theorem abs_heisCorrection_le_of_nonneg {ω : ℝ} (hω : 0 ≤ ω) {P : ℤ → ExpHeis3} {C₀ : ℝ}
+    (hb : BddAbove (Set.range fun j : ℤ ↦
+      |fwdDiff (fun l ↦ (P l).x) j| + |fwdDiff (fun l ↦ (P l).y) j|))
+    (hC₀ : ∀ j : ℤ, |(P j).x| + |(P j).y| ≤ C₀) (i : ℤ) :
+    |heisCorrection ω P i| ≤ (1 / 2) * C₀ * ((1 / 2 + 2 * ω) * horizDiffBound P) := by
+  have ha := abs_horizOffsetX_le_of_nonneg hω hb i
+  have hb' := abs_horizOffsetY_le_of_nonneg hω hb i
+  have hxy := hC₀ i
+  have hD : 0 ≤ horizDiffBound P := by
+    have h0 := abs_nonneg (horizOffsetX ω P i)
+    have hpos : (0 : ℝ) < 1 / 2 + 2 * ω := by linarith
+    nlinarith
+  have hmul :
+      |(P i).x| * |horizOffsetY ω P i| + |(P i).y| * |horizOffsetX ω P i| ≤
+        C₀ * ((1 / 2 + 2 * ω) * horizDiffBound P) := by
+    have h1 : |(P i).x| * |horizOffsetY ω P i| ≤
+        |(P i).x| * ((1 / 2 + 2 * ω) * horizDiffBound P) :=
+      mul_le_mul_of_nonneg_left hb' (abs_nonneg _)
+    have h2 : |(P i).y| * |horizOffsetX ω P i| ≤
+        |(P i).y| * ((1 / 2 + 2 * ω) * horizDiffBound P) :=
+      mul_le_mul_of_nonneg_left ha (abs_nonneg _)
+    have h3 : (|(P i).x| + |(P i).y|) * ((1 / 2 + 2 * ω) * horizDiffBound P) ≤
+        C₀ * ((1 / 2 + 2 * ω) * horizDiffBound P) :=
+      mul_le_mul_of_nonneg_right hxy (by positivity)
+    linarith
+  have hsub := abs_sub ((P i).x * horizOffsetY ω P i) ((P i).y * horizOffsetX ω P i)
   simp only [abs_mul] at hsub
   simp only [heisCorrection, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
   nlinarith

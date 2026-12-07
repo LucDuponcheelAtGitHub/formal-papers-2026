@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eunbin Cho, Junki Cho, Hakjin Lee, Jaehoon
    Sim, Junghoon Seo, "Scalable No-Stockout Charging Scheduling for Battery Swapping Under
-   Time-of-Use Prices", arXiv:2607.23922 (v1), https://arxiv.org/abs/2607.23922. Original paper
+   Time-of-Use Prices", arXiv:2607.23922 (v2), https://arxiv.org/abs/2607.23922. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes physical battery paths, the Dantzig--Wolfe set-partitioning master
 problem, and the restricted path master with artificial cover variables of Cho, Cho, Lee, Sim, and
-Seo (`arXiv:2607.23922v1`, Sections 5.1--5.3), proving exact equivalence with Models R and F.
+Seo (`arXiv:2607.23922v2`, Sections 5.1--5.3), proving exact equivalence with Models R and F.
 
 ## Main declarations
 

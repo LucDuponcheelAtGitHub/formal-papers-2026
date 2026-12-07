@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuerong Bian, Xu Xu,
 "Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces",
-arXiv:2607.25691 (v1), https://arxiv.org/abs/2607.25691v1. Original paper copyright (c) 2026
+arXiv:2607.25691 (v2), https://arxiv.org/abs/2607.25691v2. Original paper copyright (c) 2026
 Yuerong Bian, Xu Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 Formalizes Section 6 (*Stability and uniqueness of the extended flow*, lines 985–1302) and the
 global uniqueness theorem (`\label{thm:uniqueness}`, lines 246–258) of Yuerong Bian and Xu Xu,
-*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v1`.
+*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v2`.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ global uniqueness theorem (`\label{thm:uniqueness}`, lines 246–258) of Yuerong
 ## Source correspondence
 
 Corresponds to Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated
-hyperbolic surfaces*, `arXiv:2607.25691v1`:
+hyperbolic surfaces*, `arXiv:2607.25691v2`:
 - Section 6 (`\label{lem: matrix}`, lines 991–1031): single-triangle angle Jacobian symmetry and
   negative definiteness (`phTriAngleJacobian`, `phTriAngleJacobian_isSymm`,
   `neg_phTriAngleJacobian_posDef`, `phTriAngleJacobian_mulVec_dotProduct_neg`), single-triangle

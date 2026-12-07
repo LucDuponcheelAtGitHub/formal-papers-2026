@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean Guillaume and Tyriana Williams, "A
-   Structural Approach to Burning Number", arXiv:2606.04178 (v1), https://arxiv.org/abs/2606.04178.
+   Structural Approach to Burning Number", arXiv:2606.04178 (v3), https://arxiv.org/abs/2606.04178.
    Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes the Section 1–2 definitions, motivating examples, constructive threshold-graph
 operations, and `{K₂ + 2K₁, P₄, C₄}`-free (threshold-covered) graph foundation from Jean
-Guillaume and Tyriana Williams, *A Structural Approach to Burning Number* (`arXiv:2606.04178v1`),
+Guillaume and Tyriana Williams, *A Structural Approach to Burning Number* (`arXiv:2606.04178v3`),
 building on `PaperLib.Combinatorics.SimpleGraph.BurningBounds` and
 `PaperLib.Combinatorics.SimpleGraph.BurningSequence` (which already provide exact path and
 cycle burning numbers, radius/diameter bounds, the Tree Reduction Theorem, round-by-round burning
@@ -88,11 +88,11 @@ well-burnability, and threshold-to-split bridges).
 
 ## Source correspondence
 
-- Section 1 (`arXiv:2606.04178v1`, line 65): `Papers.arxiv_2606_04178.IsStrictBurningSeq`,
+- Section 1 (`arXiv:2606.04178v3`, line 65): `Papers.arxiv_2606_04178.IsStrictBurningSeq`,
   `Papers.arxiv_2606_04178.exists_isStrictBurningSeq_burningNumber`,
   `Papers.arxiv_2606_04178.burningNumber_eq_sInf_isStrictBurningSeq`,
   `Papers.arxiv_2606_04178.isStrictBurningSeq_iff_isRoundBurningSeq`.
-- Section 1 (`\label{Spider}`, `arXiv:2606.04178v1`):
+- Section 1 (`\label{Spider}`, `arXiv:2606.04178v3`):
   `Papers.arxiv_2606_04178.spiderSixGraph`,
   `Papers.arxiv_2606_04178.isBurningSeq_spiderSixGraph_three`,
   `Papers.arxiv_2606_04178.isStrictBurningSeq_spiderSixGraph_three`,
@@ -100,7 +100,7 @@ well-burnability, and threshold-to-split bridges).
   `Papers.arxiv_2606_04178.isStrictBurningSeq_spiderSixGraph_two`,
   `Papers.arxiv_2606_04178.burningNumber_spiderSixGraph`.
 - Section 2 (`\label{Pathresult}`,
-  well-burnable & Hamiltonian path/cycle, forbidden subgraphs, `arXiv:2606.04178v1`):
+  well-burnable & Hamiltonian path/cycle, forbidden subgraphs, `arXiv:2606.04178v3`):
   `Papers.arxiv_2606_04178.pathGraph_burningNumber_eq`,
   `Papers.arxiv_2606_04178.cycleGraph_burningNumber_eq`,
   `Papers.arxiv_2606_04178.connected_burningNumber_bounds`,
@@ -116,10 +116,10 @@ well-burnability, and threshold-to-split bridges).
   `Papers.arxiv_2606_04178.isThresholdGraph_iff_forbidden_subgraphs`,
   `Papers.arxiv_2606_04178.isSplit_iff_forbidden_subgraphs`.
 - Section 2 (`\label{Threshold}`, threshold graph constructive characterization,
-  `arXiv:2606.04178v1`): `SimpleGraph.IsThresholdGraph.sum_bot` (`ThresholdDecomposition`),
+  `arXiv:2606.04178v3`): `SimpleGraph.IsThresholdGraph.sum_bot` (`ThresholdDecomposition`),
   `Papers.arxiv_2606_04178.IsThresholdGraph.coneGraph`,
   `Papers.arxiv_2606_04178.IsThresholdGraph.exists_isUniversal_or_isIsolated`.
-- Section 2 (`\label{Jean}` and threshold-covered graphs, `arXiv:2606.04178v1`):
+- Section 2 (`\label{Jean}` and threshold-covered graphs, `arXiv:2606.04178v3`):
   `Papers.arxiv_2606_04178.k2PlusTwoK1Graph`, `Papers.arxiv_2606_04178.IsThresholdCovered`,
   `Papers.arxiv_2606_04178.IsThresholdCovered.coneGraph`,
   `Papers.arxiv_2606_04178.twoK2Graph_isThresholdCovered_and_not_isSplit`. (Note that Figure 4

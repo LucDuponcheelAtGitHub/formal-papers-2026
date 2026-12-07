@@ -24,12 +24,12 @@ import Mathlib.Topology.Sequences
 This module formalizes the first part of Section 3.3 (*Properties of the refractor*) of Feida Jiang
 and Haokun Sui, *Near Field Refraction Problem With Loss of Energy in Negative Refractive Index
 Material*, `arXiv:2603.10483v1`, establishing filter continuity of the oval profiles, convergence
-of refracting ovals and their normals (`\label{lem3.7}`, `\label{rem3.3}`), sharp parameter bounds
-and compact subsequence extraction for supporting ovals (`\label{lem3.8}`, `\label{3.6}`,
-`\label{3.7}`), a two-dimensional counterexample to the stated lower bound in `\label{3.6}`, and
+of refracting ovals and their normals (`Lemma 3.7`, `Remark 3.3`), sharp parameter bounds
+and compact subsequence extraction for supporting ovals (`Lemma 3.8`, `(3.6)`,
+`(3.7)`), a two-dimensional counterexample to the stated lower bound in `(3.6)`, and
 limit stability of supporting ovals across both regimes $\kappa < -1$ and $-1 < \kappa < 0$, under
 standard Lean axioms. Closedness, $\sigma$-algebra measurability, and trace upper/lower limit
-inclusions (`\label{lem3.5}`, `\label{lem3.6}`, `\label{lem3.9}`) are proved in
+inclusions (`Lemma 3.5`, `Lemma 3.6`, `Lemma 3.9`) are proved in
 `Papers.«arxiv-2603.10483».TraceProps`.
 
 ## Main declarations
@@ -52,14 +52,14 @@ inclusions (`\label{lem3.5}`, `\label{lem3.6}`, `\label{lem3.9}`) are proved in
   `Papers.«arxiv-2603.10483».isSupportingOvalLtNegOne_of_tendsto`,
   `Papers.«arxiv-2603.10483».isSupportingOvalGtNegOne_of_tendsto`: uniform parameter bounds on
   supporting ovals, compact subsequence extraction, supporting-oval limit stability, and a
-  two-dimensional counterexample to the stated lower bound in `\label{3.6}`.
+  two-dimensional counterexample to the stated lower bound in `(3.6)`.
 
 ## Source correspondence
 
-* `\label{lem3.7}`, `\label{rem3.3}`: `tendsto_ovalCapThreshold`,
+* `Lemma 3.7`, `Remark 3.3`: `tendsto_ovalCapThreshold`,
   `tendsto_ovalProfileLtNegOne`, `tendsto_ovalProfileGtNegOne`,
   `tendsto_refractingOvalLtNegOne_and_normal`, `tendsto_refractingOvalGtNegOne_and_normal`.
-* `\label{lem3.8}`, `\label{3.6}`, `\label{3.7}`: `supportingOvalLtNegOne_bounds`,
+* `Lemma 3.8`, `(3.6)`, `(3.7)`: `supportingOvalLtNegOne_bounds`,
   `supporting_oval_bounds_lt_neg_one`, `counterexample_lem3_8_lt_neg_one`,
   `supportingOvalGtNegOne_bounds`, `supporting_oval_bounds_gt_neg_one`,
   `exists_subseq_supporting_oval_lt_neg_one`, `exists_subseq_supporting_oval_gt_neg_one`,
@@ -67,7 +67,7 @@ inclusions (`\label{lem3.5}`, `\label{lem3.6}`, `\label{lem3.9}`) are proved in
 
 ## Formalization notes
 
-* In `arXiv:2603.10483v1`, `\label{lem3.8}` (`\label{3.6}` / `\label{3.8}`), multiplying
+* In `arXiv:2603.10483v1`, `Lemma 3.8` (`(3.6)` / `(3.8)`), multiplying
   $|P_k - h(x_0, P_k, b_k) x_0| \ge (b_k - |P_k|) / (\kappa - 1)$ by $\kappa < -1 < 0$ reverses
   the inequality; `counterexample_lem3_8_lt_neg_one` exhibits an admissible two-dimensional
   single-oval refractor refuting $C_1 (1 - \kappa) + \kappa |P_k| \le b_k$. The quadratic upper
@@ -749,7 +749,7 @@ theorem exists_subseq_supporting_oval_gt_neg_one {n : ℕ} {κ τ r₀ C₂ : �
   exact ⟨hbdd, P₀, hP₀_K, b₀, φ, hφ_mono, hP_lim, hb_lim,
     by linarith [mul_pos hC₂_pos (show 0 < 1 + κ by linarith)], by nlinarith⟩
 
-/-- Supporting-oval parameter bounds (`\label{3.7}`) and compact subsequence extraction for a
+/-- Supporting-oval parameter bounds (`(3.7)`) and compact subsequence extraction for a
 sequence of near-field refractors in the case $-1 < \kappa < 0$. -/
 theorem supporting_oval_bounds_gt_neg_one {n : ℕ} {κ τ r₀ C₂ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}

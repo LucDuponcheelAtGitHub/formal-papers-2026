@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 # Exact Enumeration of Canonical Decorated Paths
 
 Proves the exact counting identity `2 * ((q - 2)!)^k * |DecoratedPathCand n k q| = (n)_{(q-1)k}`
-for canonical isolated decorated paths `H_k` on `Fin n` (`arXiv:2610.25391v1`,
+for canonical isolated decorated paths `H_k` on `Fin n` (`arXiv:2610.25391v2`,
 `section/coupling-independence.tex`, lines 1494–1503).
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
@@ -199,7 +199,7 @@ private lemma candInv_some {n k q : ℕ} (c : DecoratedPathCand n k q) (b : Bool
 
 /-- Exact enumeration of canonical decorated path candidates:
 `2 * ((q - 2)!) ^ k * |DecoratedPathCand n k q| = (n)_{(q - 1) * k}` whenever `2 ≤ k` and `2 ≤ q`
-(`arXiv:2610.25391v1`, `eq:decorated-path-first-moment`). -/
+(`arXiv:2610.25391v2`, `eq:decorated-path-first-moment`). -/
 theorem card_decoratedPathCand_eq {n k q : ℕ} (hk : 2 ≤ k) (hq : 2 ≤ q) :
     2 * ((q - 2).factorial) ^ k * Fintype.card (DecoratedPathCand n k q) =
       n.descFactorial ((q - 1) * k) := by

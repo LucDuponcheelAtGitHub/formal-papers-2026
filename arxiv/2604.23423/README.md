@@ -1,18 +1,20 @@
-# Rings with Finitely Many Zero Divisors (`arXiv:2604.23423v1`)
+# Rings with Finitely Many Zero Divisors (`arXiv:2604.23423v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete, `sorry`-free Lean 4 formalization of *Rings with Finitely Many Zero Divisors* by
-Michael Kinyon (`arXiv:2604.23423v1`), proved entirely under standard Lean axioms (`propext`,
+Michael Kinyon (`arXiv:2604.23423v2`), proved entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) and zero external megatheorems or conditional hypotheses.
 
 ## Formalization Notes
 
-All theorem, lemma, and proposition statements in `arXiv:2604.23423v1`
+All theorem, lemma, and proposition statements in `arXiv:2604.23423v2`
 (`Ganesan.tex`, lines 1–120) hold as stated. We record one minor
 subscript typo inside the first paragraph of the proof of Lemma 1.
 
-### 1. Subscript Range in the Partition of $R$ in the Proof of Lemma 1 (`Ganesan.tex`, line 53, `arXiv:2604.23423v1`)
+### 1. Subscript Range in the Partition of $R$ in the Proof of Lemma 1 (`Ganesan.tex`, line 53, `arXiv:2604.23423v2`)
 
-- **Source location**: `Ganesan.tex`, line 53 (`arXiv:2604.23423v1`), first paragraph of the proof of Lemma 1:
+- **Source location**: `Ganesan.tex`, line 53 (`arXiv:2604.23423v2`), first paragraph of the proof of Lemma 1:
   > *"Let $z_1,\ldots,z_n$ be the $n$ left zero divisors. Set $c\coloneq z_1$ and choose $0\neq d\in R$ such that $cd = 0$. For each $x\in R$, $(xc)d = x(cd) = 0$, and thus $xc = 0$ or $xc = z_i$ for some $i = 1,\ldots,n$. Now let $A_0 = \{x\in R\,:\,xc=0\}$ and for each $i= 1,\ldots,n$, let $A_i = \{x\in R\,:\,xc=z_i\}$. Some $A_i$'s might be empty, but the nonempty sets in the family $\{A_0,A_1,\ldots,A_{n-1}\}$ form a partition of $R$."*
 - **Explanation**: Because $z_1, \ldots, z_n$ are indexed by $i = 1, \ldots, n$ alongside $A_0 = \{x \in R : x c = 0\}$, the full fiber family has $n + 1$ sets $\{A_0, A_1, \ldots, A_n\}$ rather than $\{A_0, A_1, \ldots, A_{n-1}\}$. Whenever $A_n = \{x \in R : x c = z_n\}$ is nonempty, omitting $A_n$ leaves those elements uncovered. Notice that the second paragraph of the proof (`Ganesan.tex`, line 55) and the coset remark (`Ganesan.tex`, line 58, $\sum_{i=0}^n |A_i|$) already use all $n + 1$ fibers to deduce $|R| \le (n + 1)^2$, so Lemma 1 and its proof bound are completely unaffected.
 - **Lean counterexamples (`Papers/arxiv_2604_23423/Errata.lean`, inside `namespace Papers.arxiv_2604_23423`)**:
@@ -26,15 +28,15 @@ subscript typo inside the first paragraph of the proof of Lemma 1.
 - **Title**: Rings with Finitely Many Zero Divisors
 - **Author**: Michael Kinyon
 - **Copyright**: Copyright © 2026 Michael Kinyon (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2604.23423 (`arXiv:2604.23423v1`, `Ganesan.tex`)
+- **Source**: https://arxiv.org/abs/2604.23423 (`arXiv:2604.23423v2`, `Ganesan.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — canonical URL: https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The original paper is provided under CC BY 4.0 without warranties of any kind (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2604_23423/` (exported via `Papers/arxiv_2604_23423.lean`) together with `README.md` are an AI-generated formalization adapted from `arXiv:2604.23423v1`, translating and verifying its mathematical definitions, lemmas, theorems, propositions, and proofs in Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2604_23423/` (exported via `Papers/arxiv_2604_23423.lean`) together with `README.md` are an AI-generated formalization adapted from `arXiv:2604.23423v2`, translating and verifying its mathematical definitions, lemmas, theorems, propositions, and proofs in Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
 Every definition, lemma, theorem, proposition, proof, and sharpness example in the compiled text of
-`Ganesan.tex` (`arXiv:2604.23423v1`, lines 1–120) is formalized
+`Ganesan.tex` (`arXiv:2604.23423v2`, lines 1–120) is formalized
 unconditionally under standard Lean axioms:
 
 1. **Main Theorem (Hirano's Theorem)**: Let $R$ be an associative ring (not necessarily commutative

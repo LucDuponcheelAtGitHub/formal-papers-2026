@@ -54,17 +54,17 @@ Delayed-Update Cyclic Algorithm (`ADUCA`) for generalized Minty variational ineq
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{eq:prob}` and `\label{eq:probapprox}` (`main.tex:586-598`): `IsGMVISolution`, `gmviGap`,
+- `Eq. (P)` and `Eq. (P_approx)` (`main.tex:586-598`): `IsGMVISolution`, `gmviGap`,
   `gmviGapEReal`.
-- `\label{sec:prelim}` (`main.tex:645-665`): `BlockIdx`, `BlockVec`, `TotalVec`, `blockExtract`,
+- Section 2 (`main.tex:645-665`): `BlockIdx`, `BlockVec`, `TotalVec`, `blockExtract`,
   `blockReassemble`, `blockOp`, `cyclicHybrid`, `truncateFirstBlocks`,
   `weightedNorm_sq_cyclicHybrid_eq_truncateFirstBlocks`.
-- `\label{assp:monotone-sol}` (`main.tex:668-675`): `MonotoneSolvableVI`.
-- `\label{assp:gConvex}` (`main.tex:677-688`): `BlockStronglyConvexReg`, `blockProx`.
-- `\label{assp:localLipschitz}` (`main.tex:695-701`): `LocalBlockLipschitzOp`.
-- `\label{fact:reverse-of-young}` (`main.tex:708-714`): `reverse_young_sq`,
+- Assumption 2.1 (`main.tex:668-675`): `MonotoneSolvableVI`.
+- Assumption 2.2 (`main.tex:677-688`): `BlockStronglyConvexReg`, `blockProx`.
+- Assumption 2.3 (`main.tex:695-701`): `LocalBlockLipschitzOp`.
+- Fact 2.4 (`main.tex:708-714`): `reverse_young_sq`,
   `weightedNorm_sq_add_ge_reverse_young`.
-- `\label{fact:quadratic-cvx-comb}` (`main.tex:716-721`): `norm_sq_affine_comb`,
+- Fact 2.5 (`main.tex:716-721`): `norm_sq_affine_comb`,
   `weightedNorm_sq_affine_comb`.
 
 ## Formalization Notes
@@ -501,7 +501,7 @@ theorem blockSumEReal_def {m : ℕ} {d : Fin m → ℕ}
     (gBlock : ∀ i : Fin m, BlockVec d i → EReal) (u : TotalVec d) :
     blockSumEReal gBlock u = ∑ i : Fin m, gBlock i (blockExtract u i) := by rfl
 
-/-- Generalized Minty variational inequality solution (`\label{eq:prob}`, `main.tex:587`):
+/-- Generalized Minty variational inequality solution (`Eq. (P)`, `main.tex:587`):
 $\mathbf{u}^* \in \mathbb{R}^d$ solves (P) if
 $\langle \mathbf{F}(\mathbf{u}), \mathbf{u} - \mathbf{u}^* \rangle + g(\mathbf{u}) - g(\mathbf{u}^*)
 \ge 0$ for all $\mathbf{u} \in \mathbb{R}^d$. -/
@@ -557,7 +557,7 @@ theorem isGMVISolution_iff_dom {E : Type*} [NormedAddCommGroup E] [InnerProductS
         ← EReal.coe_add, ← EReal.coe_sub, EReal.coe_nonneg]
       exact hdom u hutop
 
-/-- Extended-real restricted gap functional (`\label{eq:probapprox}`, `main.tex:597`):
+/-- Extended-real restricted gap functional (`Eq. (P_approx)`, `main.tex:597`):
 $\mathrm{Gap}(\mathbf{w}; \mathbf{u}) =
 \langle \mathbf{F}(\mathbf{u}), \mathbf{w} - \mathbf{u} \rangle + g(\mathbf{w}) - g(\mathbf{u})$. -/
 def gmviGapEReal {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -589,7 +589,7 @@ theorem gmviGapEReal_eq_coe_gmviGap {E : Type*} [NormedAddCommGroup E] [InnerPro
   have hug := EReal.coe_toReal hu (hprop.ne_bot u)
   rw [EReal.coe_sub, EReal.coe_add, hwg, hug]
 
-/-- Standing monotonicity and solution-existence assumption (`\label{assp:monotone-sol}`,
+/-- Standing monotonicity and solution-existence assumption (Assumption 2.1,
 `main.tex:668-675`): $\mathbf{F}$ is monotone on the whole space and the GMVI solution set is
 nonempty. -/
 structure MonotoneSolvableVI {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -616,7 +616,7 @@ theorem blockProx_def {m : ℕ} {d : Fin m → ℕ} (lam : ∀ i : Fin m, Fin (d
       TauCeti.variableMetricProx (η⁻¹ • blockDiag lam i) (gBlock i) v := by rfl
 
 /-- Standing regularity and block-separable weighted strong convexity assumption on $g$
-(`\label{assp:gConvex}`, `main.tex:677-688`): $g(\mathbf{u}) = \sum_{i=1}^m g^i(\mathbf{u}^i)$ with
+(Assumption 2.2, `main.tex:677-688`): $g(\mathbf{u}) = \sum_{i=1}^m g^i(\mathbf{u}^i)$ with
 each $g^i$ proper, convex, lower semicontinuous, and $\mu$-strongly convex ($\mu \ge 0$) with
 respect to $\|\cdot\|_{\boldsymbol{\Lambda}_i}$. -/
 structure BlockStronglyConvexReg {m : ℕ} {d : Fin m → ℕ}
@@ -661,7 +661,7 @@ theorem BlockStronglyConvexReg.mono_mu {m : ℕ} {d : Fin m → ℕ}
     have hsq : 0 ≤ Matrix.weightedNorm (blockDiag lam i) (u - v) ^ 2 := sq_nonneg _
     nlinarith
 
-/-- Standing local block-wise Lipschitz continuity assumption (`\label{assp:localLipschitz}`,
+/-- Standing local block-wise Lipschitz continuity assumption (Assumption 2.3,
 `main.tex:695-701`): for every compact set $\mathcal{C} \subseteq \mathbb{R}^d$, there exist
 positive semidefinite matrices $\{\mathbf{Q}_{\mathcal{C}}^i\}_{i \in [m]}$ such that
 $\|\mathbf{F}^i(\mathbf{u}) - \mathbf{F}^i(\mathbf{v})\|_{\boldsymbol{\Lambda}_i^{-1}} \le
@@ -688,7 +688,7 @@ theorem localBlockLipschitzOp_def {m : ℕ} {d : Fin m → ℕ} (lam : ∀ i : F
 
 /-! ### Standard Algebraic and Norm Facts -/
 
-/-- Reverse Young inequality (`\label{fact:reverse-of-young}`, `main.tex:708-714`):
+/-- Reverse Young inequality (Fact 2.4, `main.tex:708-714`):
 for any $x, y \in \mathbb{R}$ and $\alpha > 0$,
 $(x + y)^2 \ge \frac{\alpha}{1 + \alpha} x^2 - \alpha y^2$. -/
 theorem reverse_young_sq {x y α : ℝ} (hα : 0 < α) :
@@ -725,7 +725,7 @@ theorem weightedNorm_sq_add_ge_reverse_young {ι : Type*} [Fintype ι] [Decidabl
   linarith [show (‖u‖ + -‖v‖) ^ 2 = (‖u‖ - ‖v‖) ^ 2 by ring,
     show (-‖v‖) ^ 2 = ‖v‖ ^ 2 by ring]
 
-/-- Euclidean norm of an affine combination (`\label{fact:quadratic-cvx-comb}`, `main.tex:716-721`):
+/-- Euclidean norm of an affine combination (Fact 2.5, `main.tex:716-721`):
 $\|\alpha \mathbf{x} + (1 - \alpha)\mathbf{y}\|^2 =
 \alpha \|\mathbf{x}\|^2 + (1 - \alpha)\|\mathbf{y}\|^2 -
 \alpha(1 - \alpha)\|\mathbf{x} - \mathbf{y}\|^2$. -/
@@ -737,7 +737,7 @@ theorem norm_sq_affine_comb {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
     real_inner_smul_right, Real.norm_eq_abs, Real.norm_eq_abs, mul_pow, mul_pow, sq_abs, sq_abs]
   ring
 
-/-- Mahalanobis seminorm of an affine combination (`\label{fact:quadratic-cvx-comb}`,
+/-- Mahalanobis seminorm of an affine combination (Fact 2.5,
 `main.tex:716-721`): for any positive semidefinite matrix $\mathbf{M}$,
 $\|\alpha \mathbf{x} + (1 - \alpha)\mathbf{y}\|_{\mathbf{M}}^2 =
 \alpha \|\mathbf{x}\|_{\mathbf{M}}^2 + (1 - \alpha)\|\mathbf{y}\|_{\mathbf{M}}^2 -
@@ -779,7 +779,7 @@ theorem proxLinearStep_def {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matri
     (u : EuclideanSpace ℝ ι) :
     proxLinearStep M a fBar g u = TauCeti.variableMetricProx M (proxLinearObj a fBar g) u := by rfl
 
-/-- Individual merit function (`\label{eq:potential}`, `main.tex:743`):
+/-- Individual merit function (`Eq. (2.2)`, `main.tex:743`):
 $h_k(\mathbf{u}) =
 a_k (\langle \mathbf{F}(\mathbf{u}_k), \mathbf{u}_k - \mathbf{u} \rangle +
 g(\mathbf{u}_k) - g(\mathbf{u}))$. -/

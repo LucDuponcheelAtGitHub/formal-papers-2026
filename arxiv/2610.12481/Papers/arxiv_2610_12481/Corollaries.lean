@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from: Ivan Kaygorodov, Abror Khudoyberdiyev, Zarina
 Shermatova,
 "Quasi-derivations of Block Lie algebras $\mathcal{B}(q)$",
-arXiv:2610.12481 (v1), https://arxiv.org/abs/2610.12481.
+arXiv:2610.12481 (v2), https://arxiv.org/abs/2610.12481.
 Original paper copyright (c) 2026 the author(s), licensed under CC0 1.0
 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties
 (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # $\delta$-Biderivations and Transposed $\delta$-Poisson Structures on $\mathcal{B}(q)$
 
 This module formalizes Corollaries 14 and 15 (`QdBq.tex:617-628`) and Remark 16 (`QdBq.tex:630-632`)
-of `arXiv:2610.12481v1`, classifying all nontrivial $\delta$-biderivations and nontrivial
+of `arXiv:2610.12481v2`, classifying all nontrivial $\delta$-biderivations and nontrivial
 transposed $\delta$-Poisson structures ($\delta \notin \{0, 1\}$) on the Block Lie algebras
 $\mathcal{B}(q)$ up to isomorphism (`LieAlgebra.TransposedPoissonEquiv`), together with explicit
 counterexamples at $\delta = 0$ demonstrating sharpness of $\delta \neq 0$.
@@ -46,7 +46,7 @@ counterexamples at $\delta = 0$ demonstrating sharpness of $\delta \neq 0$.
 
 ## Source correspondence
 
-* `QdBq.tex` (`arXiv:2610.12481v1`):
+* `QdBq.tex` (`arXiv:2610.12481v2`):
   - Corollary (`QdBq.tex:617-621`): `nontrivialDeltaBiderivation_classification`,
     `isNontrivialDeltaBiderivation_smul_canonicalTPMul`.
   - Corollary (`QdBq.tex:623-628`):

@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_33946.ChanceProblem
 /-!
 # Modular Intersection Cuts and Probability Covers
 
-Formalizes Section 4.3 and Remark `rem:distinction` of Soumya Ranjan Pathy and Hamed Rahimian,
+Formalizes Section 4.3 and Remark 6.1 of Soumya Ranjan Pathy and Hamed Rahimian,
 *An Intersection Cutting Plane Algorithm for Chance-Constrained Programs with Finite Support*
 (`arXiv:2609.33946v1`), covering:
 
@@ -26,10 +26,10 @@ Formalizes Section 4.3 and Remark `rem:distinction` of Soumya Ranjan Pathy and H
 - **Probability covers**: `IsProbCover`, `IsMinimalProbCover`,
   minimal-cover containment `exists_isMinimalProbCover_subset`, and logical forcing lemmas
   (`cover_forcing_of_mixingKnapsack`, `cover_forcing_of_isDetEquivFeasible`).
-- **Modular coverage function (`\eqref{eq:modular_function}`, ,
-  )**: `modularCoverFn`, `modularCoverHyperFn`,
-  `isModularSetFn_modularCoverFn`, and collapse of the Lovász extension / extended envelope to a
-  linear functional (`lovaszExtension_modularCoverFn`, `extendedEnvelope_modularCoverFn`).
+- **Modular coverage function (Eq. (14), Proposition 4.3)**: `modularCoverFn`,
+  `modularCoverHyperFn`, `isModularSetFn_modularCoverFn`, and collapse of the Lovász extension /
+  extended envelope to a linear functional (`lovaszExtension_modularCoverFn`,
+  `extendedEnvelope_modularCoverFn`).
 - **Cover $S$-free set and modular intersection cuts**: `coverHalfspace`, `coverProdHalfspace`,
   `isClosedConvexSFree_coverHalfspace`, `invStepLength_coverProdHalfspace`,
   `modularIntersectionCut_mixingKnapsack_valid_and_violated`, and
@@ -48,7 +48,7 @@ Formalizes Section 4.3 and Remark `rem:distinction` of Soumya Ranjan Pathy and H
   `modularIntersectionCut_valid_and_violated`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 
@@ -67,22 +67,26 @@ def IsSupermodular [Add K] [LE K] [Lattice L] (f : L → K) : Prop :=
   ∀ a b, f a + f b ≤ f (a ⊔ b) + f (a ⊓ b)
 
 lemma isSupermodular_def [Add K] [LE K] [Lattice L] (f : L → K) :
-    IsSupermodular f = ∀ a b, f a + f b ≤ f (a ⊔ b) + f (a ⊓ b) := rfl
+    IsSupermodular f = ∀ a b, f a + f b ≤ f (a ⊔ b) + f (a ⊓ b) := by
+  rw [IsSupermodular]
 
 @[simp, grind =]
 lemma isSupermodular_iff [Add K] [LE K] [Lattice L] {f : L → K} :
-    IsSupermodular f ↔ ∀ a b, f a + f b ≤ f (a ⊔ b) + f (a ⊓ b) := Iff.rfl
+    IsSupermodular f ↔ ∀ a b, f a + f b ≤ f (a ⊔ b) + f (a ⊓ b) := by
+  rw [IsSupermodular]
 
 /-- Modularity on a lattice: both submodular and supermodular. -/
 def IsModularSetFn [Add K] [LE K] [Lattice L] (f : L → K) : Prop :=
   TauCeti.IsSubmodular f ∧ IsSupermodular f
 
 lemma isModularSetFn_def [Add K] [LE K] [Lattice L] (f : L → K) :
-    IsModularSetFn f = (TauCeti.IsSubmodular f ∧ IsSupermodular f) := rfl
+    IsModularSetFn f = (TauCeti.IsSubmodular f ∧ IsSupermodular f) := by
+  rw [IsModularSetFn]
 
 @[simp, grind =]
 lemma isModularSetFn_iff [Add K] [LE K] [Lattice L] {f : L → K} :
-    IsModularSetFn f ↔ TauCeti.IsSubmodular f ∧ IsSupermodular f := Iff.rfl
+    IsModularSetFn f ↔ TauCeti.IsSubmodular f ∧ IsSupermodular f := by
+  rw [IsModularSetFn]
 
 /-- A function on a lattice into a partially ordered additive type is modular iff
 `f (a ⊔ b) + f (a ⊓ b) = f a + f b` for all `a, b`. -/
@@ -167,11 +171,13 @@ def IsProbCover (p : Ω → ℝ) (ε : ℝ) (K : Finset Ω) : Prop :=
   ε < ∑ ω ∈ K, p ω
 
 lemma isProbCover_def (p : Ω → ℝ) (ε : ℝ) (K : Finset Ω) :
-    IsProbCover p ε K = (ε < ∑ ω ∈ K, p ω) := rfl
+    IsProbCover p ε K = (ε < ∑ ω ∈ K, p ω) := by
+  rw [IsProbCover]
 
 @[simp, grind =]
 lemma isProbCover_iff {p : Ω → ℝ} {ε : ℝ} {K : Finset Ω} :
-    IsProbCover p ε K ↔ ε < ∑ ω ∈ K, p ω := Iff.rfl
+    IsProbCover p ε K ↔ ε < ∑ ω ∈ K, p ω := by
+  rw [IsProbCover]
 
 /-- Any superset of a probability cover remains a probability cover when `p ≥ 0`. -/
 theorem IsProbCover.mono {p : Ω → ℝ} (hp : ∀ ω, 0 ≤ p ω) {ε : ℝ} {K₁ K₂ : Finset Ω}
@@ -185,11 +191,13 @@ def IsMinimalProbCover (p : Ω → ℝ) (ε : ℝ) (K : Finset Ω) : Prop :=
   IsProbCover p ε K ∧ ∀ K' ⊂ K, ¬ IsProbCover p ε K'
 
 lemma isMinimalProbCover_def (p : Ω → ℝ) (ε : ℝ) (K : Finset Ω) :
-    IsMinimalProbCover p ε K = (IsProbCover p ε K ∧ ∀ K' ⊂ K, ¬ IsProbCover p ε K') := rfl
+    IsMinimalProbCover p ε K = (IsProbCover p ε K ∧ ∀ K' ⊂ K, ¬ IsProbCover p ε K') := by
+  rw [IsMinimalProbCover]
 
 @[simp, grind =]
 lemma isMinimalProbCover_iff {p : Ω → ℝ} {ε : ℝ} {K : Finset Ω} :
-    IsMinimalProbCover p ε K ↔ IsProbCover p ε K ∧ ∀ K' ⊂ K, ¬ IsProbCover p ε K' := Iff.rfl
+    IsMinimalProbCover p ε K ↔ IsProbCover p ε K ∧ ∀ K' ⊂ K, ¬ IsProbCover p ε K' := by
+  rw [IsMinimalProbCover]
 
 /-- Under nonnegative probabilities `p ≥ 0`, `K` is a minimal probability cover iff `K` is a cover
 and deleting any single `ω ∈ K` reduces its probability mass to at most `ε`. -/
@@ -260,16 +268,18 @@ theorem cover_forcing_of_isDetEquivFeasible [Fintype Ω] {n : Type*} {X : Set (n
     {P : Ω → Set (n → ℝ)} {p : Ω → ℝ} (hp : ∀ ω, 0 ≤ p ω) {ε : ℝ} {K : Finset Ω}
     (hcov : IsProbCover p ε K) {x : n → ℝ} {β : Ω → ℝ}
     (hfeas : IsDetEquivFeasible X P p ε x β) :
-    (∃ ω ∈ K, β ω = 0) ∧ 1 ≤ ∑ ω ∈ K, (1 - β ω) ∧ ∑ ω ∈ K, β ω ≤ (K.card : ℝ) - 1 :=
-  cover_forcing_of_sum_le hp hcov hfeas.2.1 hfeas.2.2.2
+    (∃ ω ∈ K, β ω = 0) ∧ 1 ≤ ∑ ω ∈ K, (1 - β ω) ∧ ∑ ω ∈ K, β ω ≤ (K.card : ℝ) - 1 := by
+  rw [isDetEquivFeasible_iff] at hfeas
+  exact cover_forcing_of_sum_le hp hcov hfeas.2.1 hfeas.2.2.2
 
-/-- Modular coverage set function `\eqref{eq:modular_function}`: `f_K(S) = ∑ ω ∈ S, 1_{ω ∈ K}`,
+/-- Modular coverage set function (Eq. (14)): `f_K(S) = ∑ ω ∈ S, 1_{ω ∈ K}`,
 equal to `|(S ∩ K)|` on subsets of `Ω`. -/
 noncomputable def modularCoverFn (K S : Finset Ω) : ℝ := by
   classical exact ∑ ω ∈ S, if ω ∈ K then (1 : ℝ) else 0
 
 lemma modularCoverFn_def (K S : Finset Ω) :
-    modularCoverFn K S = by classical exact ∑ ω ∈ S, if ω ∈ K then (1 : ℝ) else 0 := rfl
+    modularCoverFn K S = by classical exact ∑ ω ∈ S, if ω ∈ K then (1 : ℝ) else 0 := by
+  rw [modularCoverFn]
 
 @[simp, grind =]
 lemma modularCoverFn_empty (K : Finset Ω) : modularCoverFn K ∅ = 0 := by
@@ -287,13 +297,14 @@ lemma modularCoverFn_eq_card_inter [DecidableEq Ω] (K S : Finset Ω) :
   rw [modularCoverFn_eq_sum]
   simp only [Finset.sum_ite_mem, Finset.sum_const, nsmul_eq_mul, mul_one]
 
-/-- Boolean-hypercube linear evaluation `f_K(z) = ∑ ω ∈ K, z ω` from `\eqref{eq:modular_function}`.
+/-- Boolean-hypercube linear evaluation `f_K(z) = ∑ ω ∈ K, z ω` from Eq. (14).
 -/
 def modularCoverHyperFn (K : Finset Ω) (z : Ω → ℝ) : ℝ :=
   ∑ ω ∈ K, z ω
 
 lemma modularCoverHyperFn_def (K : Finset Ω) (z : Ω → ℝ) :
-    modularCoverHyperFn K z = ∑ ω ∈ K, z ω := rfl
+    modularCoverHyperFn K z = ∑ ω ∈ K, z ω := by
+  rw [modularCoverHyperFn]
 
 @[simp, grind =]
 lemma modularCoverHyperFn_zero (K : Finset Ω) : modularCoverHyperFn K 0 = 0 := by
@@ -307,7 +318,7 @@ theorem modularCoverHyperFn_indicator [DecidableEq Ω] (K S : Finset Ω) :
     Finset.inter_comm, Finset.sum_const, nsmul_eq_mul, mul_one]
 
 /-- Marginal returns of `modularCoverFn K`: adding `ω ∉ S` increases `modularCoverFn K` by `1` if
-`ω ∈ K` and `0` otherwise (`main_R0.tex`, Proof of Proposition `prop:modularity`). -/
+`ω ∈ K` and `0` otherwise (`main_R0.tex`, Proof of Proposition 4.3). -/
 theorem marginalReturn_modularCoverFn_of_notMem [DecidableEq Ω] (K : Finset Ω) {S : Finset Ω}
     {ω : Ω} (hω : ω ∉ S) :
     marginalReturn (modularCoverFn K) ω S = if ω ∈ K then (1 : ℝ) else 0 := by
@@ -365,11 +376,13 @@ def coverHalfspace (K : Finset Ω) : Set (Ω → ℝ) :=
   {β | (K.card : ℝ) - 1 ≤ ∑ ω ∈ K, β ω}
 
 lemma coverHalfspace_def (K : Finset Ω) :
-    coverHalfspace K = {β | (K.card : ℝ) - 1 ≤ ∑ ω ∈ K, β ω} := rfl
+    coverHalfspace K = {β | (K.card : ℝ) - 1 ≤ ∑ ω ∈ K, β ω} := by
+  rw [coverHalfspace]
 
 @[simp, grind =]
 lemma mem_coverHalfspace_iff {K : Finset Ω} {β : Ω → ℝ} :
-    β ∈ coverHalfspace K ↔ (K.card : ℝ) - 1 ≤ ∑ ω ∈ K, β ω := Iff.rfl
+    β ∈ coverHalfspace K ↔ (K.card : ℝ) - 1 ≤ ∑ ω ∈ K, β ω := by
+  rw [coverHalfspace_def]; rfl
 
 private lemma coverHalfspace_eq_clm (K : Finset Ω) :
     coverHalfspace K = {β | coverHalfspaceCLM K β ≤ 1 - (K.card : ℝ)} := by
@@ -439,6 +452,7 @@ theorem isClosedConvexSFree_coverHalfspace [Fintype Ω] {p : Ω → ℝ} (hp : �
     IsClosedConvexSFree
       {β : Ω → ℝ | (∀ ω, Optimization.IsBinary (β ω)) ∧ ∑ ω, p ω * β ω ≤ ε}
       (coverHalfspace K) := by
+  rw [isClosedConvexSFree_iff]
   refine ⟨isClosed_coverHalfspace K, convex_coverHalfspace K, ?_⟩
   rw [Optimization.LatticeFree.isLatticeFreeOn_iff, Set.disjoint_left]
   rintro β hβ_int ⟨hbin, hbudget⟩
@@ -451,11 +465,13 @@ def coverProdHalfspace (E : Type*) (K : Finset Ω) : Set (E × (Ω → ℝ)) :=
   {q | q.2 ∈ coverHalfspace K}
 
 lemma coverProdHalfspace_def (E : Type*) (K : Finset Ω) :
-    coverProdHalfspace E K = {q | q.2 ∈ coverHalfspace K} := rfl
+    coverProdHalfspace E K = {q | q.2 ∈ coverHalfspace K} := by
+  rw [coverProdHalfspace]
 
 @[simp, grind =]
 lemma mem_coverProdHalfspace_iff {E : Type*} {K : Finset Ω} {q : E × (Ω → ℝ)} :
-    q ∈ coverProdHalfspace E K ↔ (K.card : ℝ) - 1 ≤ ∑ ω ∈ K, q.2 ω := Iff.rfl
+    q ∈ coverProdHalfspace E K ↔ (K.card : ℝ) - 1 ≤ ∑ ω ∈ K, q.2 ω := by
+  rw [coverProdHalfspace_def]; rfl
 
 private def coverProdCLM (E : Type*) [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
     (K : Finset Ω) : (E × (Ω → ℝ)) →L[ℝ] ℝ :=
@@ -476,7 +492,8 @@ private lemma coverProdHalfspace_eq_clm (E : Type*) [AddCommGroup E] [Module ℝ
 /-- `coverProdHalfspace E K` is closed whenever `E` is a topological space. -/
 theorem isClosed_coverProdHalfspace {E : Type*} [TopologicalSpace E] (K : Finset Ω) :
     IsClosed (coverProdHalfspace E K) := by
-  have heq : coverProdHalfspace E K = Prod.snd ⁻¹' coverHalfspace K := rfl
+  have heq : coverProdHalfspace E K = Prod.snd ⁻¹' coverHalfspace K := by
+    rw [coverProdHalfspace_def]; rfl
   rw [heq]
   exact (isClosed_coverHalfspace K).preimage continuous_snd
 
@@ -501,6 +518,7 @@ cover `K`, `coverProdHalfspace ℝ K` is closed, convex, and $S$-free with respe
 theorem isClosedConvexSFree_coverProdHalfspace_mixingKnapsack [Fintype Ω] (h : Ω → ℝ) {p : Ω → ℝ}
     (hp : ∀ ω, 0 ≤ p ω) {ε : ℝ} {K : Finset Ω} (hcov : IsProbCover p ε K) :
     IsClosedConvexSFree (mixingKnapsackSet h p ε) (coverProdHalfspace ℝ K) := by
+  rw [isClosedConvexSFree_iff]
   refine ⟨isClosed_coverProdHalfspace K, convex_coverProdHalfspace K, ?_⟩
   rw [Optimization.LatticeFree.isLatticeFreeOn_iff, Set.disjoint_left]
   rintro ⟨y, β⟩ hq_int hq_F
@@ -516,6 +534,7 @@ theorem isClosedConvexSFree_coverProdHalfspace_detEquiv [Fintype Ω] {n : Type*}
     (hcov : IsProbCover p ε K) :
     IsClosedConvexSFree {q : (n → ℝ) × (Ω → ℝ) | IsDetEquivFeasible X P p ε q.1 q.2}
       (coverProdHalfspace (n → ℝ) K) := by
+  rw [isClosedConvexSFree_iff]
   refine ⟨isClosed_coverProdHalfspace K, convex_coverProdHalfspace K, ?_⟩
   rw [Optimization.LatticeFree.isLatticeFreeOn_iff, Set.disjoint_left]
   rintro ⟨x, β⟩ hq_int hq_feas
@@ -533,7 +552,7 @@ theorem stepLength_coverProdHalfspace_of_nonneg {E : Type*} [AddCommGroup E] [Mo
   exact Optimization.LatticeFree.stepLength_halfspace_le_of_nonpos (coverProdCLM E K)
     (by rw [coverProdCLM_apply]; linarith) (by rw [coverProdCLM_apply]; exact neg_nonpos.mpr hr)
 
-/-- Finite closed-form exit distance (, `\eqref{eq:eta_ma}`) for
+/-- Finite closed-form exit distance (Lemma 4.4, Eq. (15)) for
 `coverProdHalfspace E K` when `∑ ω ∈ K, rβ ω < 0`. -/
 theorem stepLength_coverProdHalfspace_of_neg {E : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] {K : Finset Ω} {xbar : E} {βbar : Ω → ℝ}
@@ -594,7 +613,7 @@ theorem modularIntersectionCut_mixingKnapsack_valid_and_violated [Fintype Ω] {h
     invStepLength_coverProdHalfspace hlt (ry j) (rβ j)
   simpa only [hcoef] using hcut
 
-/-- **Modular Intersection Cut Theorem (, `\eqref{eq:ic_ma_main}`)**: for any
+/-- **Modular Intersection Cut Theorem (Theorem 4.2, Eq. (16))**: for any
 chance-constrained scenario family `P : Ω → Set (n → ℝ)` (covering both non-recourse and recourse
 models), nonnegative scenario probabilities `p`, and probability cover `K`, if
 `∑_{ω ∈ K} βbar ω > |K| - 1`, then the modular intersection cut is valid for all

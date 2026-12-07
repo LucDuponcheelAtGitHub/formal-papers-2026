@@ -53,7 +53,7 @@ singular value gap `γ_a = inf {‖(D + a B) f‖² : f ∈ H², ‖f‖ = 1}`.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2610_12425
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- A vector `f : H` lies in `H¹` when `∑' k, λ_k * (⟪φ_k, f⟫)² < ∞`. -/
-def memH1 (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) : Prop :=
+@[expose] def memH1 (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) : Prop :=
   Summable fun k ↦ eigenval k * (basis.repr f k) ^ 2
 
 theorem memH1_iff (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) :
@@ -73,11 +73,11 @@ theorem memH1_iff (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f :
   Iff.rfl
 
 /-- A vector `f : H` lies in `H²` when `∑' k, λ_k² * (⟪φ_k, f⟫)² < ∞`. -/
-def memH2 (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) : Prop :=
+@[expose] def memH2 (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) : Prop :=
   Summable fun k ↦ (eigenval k) ^ 2 * (basis.repr f k) ^ 2
 
 /-- Squared `H¹` norm `‖f‖₁² = ∑' k, λ_k * (⟪φ_k, f⟫)²`. -/
-def normSqH1 (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) : ℝ :=
+@[expose] def normSqH1 (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) : ℝ :=
   ∑' k, eigenval k * (basis.repr f k) ^ 2
 
 theorem normSqH1_def (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) :
@@ -93,7 +93,7 @@ def innerH1 (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f g : H) 
   ∑' k, eigenval k * basis.repr f k * basis.repr g k
 
 /-- Squared `H²` norm `‖f‖₂² = ∑' k, λ_k² * (⟪φ_k, f⟫)²`. -/
-def normSqH2 (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) : ℝ :=
+@[expose] def normSqH2 (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) : ℝ :=
   ∑' k, (eigenval k) ^ 2 * (basis.repr f k) ^ 2
 
 theorem normSqH2_def (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) (f : H) :
@@ -148,7 +148,7 @@ theorem normH2_nonneg (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) 
   Real.sqrt_nonneg _
 
 /-- The subspace `H¹` of `H` formed by vectors with finite `H¹` norm. -/
-def h1Submodule {eigenval : ℕ → ℝ} (h0 : 0 < eigenval 0) (hmono : Monotone eigenval)
+@[expose] def h1Submodule {eigenval : ℕ → ℝ} (h0 : 0 < eigenval 0) (hmono : Monotone eigenval)
     (basis : HilbertBasis ℕ ℝ H) : Submodule ℝ H where
   carrier := {f | memH1 eigenval basis f}
   zero_mem' := by
@@ -175,7 +175,7 @@ def h1Submodule {eigenval : ℕ → ℝ} (h0 : 0 < eigenval 0) (hmono : Monotone
     exact hf.mul_left (c ^ 2)
 
 /-- The subspace `H²` of `H` formed by vectors with finite `H²` norm. -/
-def h2Submodule (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) : Submodule ℝ H where
+@[expose] def h2Submodule (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H) : Submodule ℝ H where
   carrier := {f | memH2 eigenval basis f}
   zero_mem' := by
     simp [memH2, summable_zero]
@@ -223,7 +223,7 @@ theorem h2Submodule_le_h1Submodule {eigenval : ℕ → ℝ} (h0 : 0 < eigenval 0
   fun _ hf ↦ memH1_of_memH2 h0 hmono hf
 
 /-- Coercion from `H²` to `H¹`. -/
-def h2ToH1 {eigenval : ℕ → ℝ} (h0 : 0 < eigenval 0) (hmono : Monotone eigenval)
+@[expose] def h2ToH1 {eigenval : ℕ → ℝ} (h0 : 0 < eigenval 0) (hmono : Monotone eigenval)
     (basis : HilbertBasis ℕ ℝ H) :
     h2Submodule eigenval basis →ₗ[ℝ] h1Submodule h0 hmono basis :=
   Submodule.inclusion (h2Submodule_le_h1Submodule h0 hmono basis)
@@ -281,7 +281,7 @@ theorem eigenval_zero_mul_normSqH1_le_normSqH2 {eigenval : ℕ → ℝ} (h0 : 0 
       nlinarith
 
 /-- Spectral sequence `k ↦ -λ_k * ⟪φ_k, f⟫` in `ℓ²(ℕ, ℝ)` for `f ∈ H²`. -/
-def diffusionSeq (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H)
+@[expose] def diffusionSeq (eigenval : ℕ → ℝ) (basis : HilbertBasis ℕ ℝ H)
     (f : h2Submodule eigenval basis) : lp (fun _ : ℕ ↦ ℝ) 2 :=
   ⟨fun k ↦ -eigenval k * basis.repr f k, by
     change Memℓp (fun k ↦ -eigenval k * basis.repr f k) 2
@@ -382,8 +382,11 @@ satisfying `(1.2)` and `(1.3)`. -/
 structure AbstractSetup where
   /-- Ambient separable real Hilbert space (playing the role of `L²₀(μ)`). -/
   H : Type*
+  /-- Normed additive commutative group structure on `H`. -/
   [normedAddCommGroup : NormedAddCommGroup H]
+  /-- Real inner product space structure on `H`. -/
   [innerProductSpace : InnerProductSpace ℝ H]
+  /-- Completeness of `H`. -/
   [completeSpace : CompleteSpace H]
   /-- Non-decreasing sequence of positive eigenvalues `λ_k → ∞` of `-D`. -/
   eigenval : ℕ → ℝ
@@ -415,7 +418,7 @@ structure AbstractSetup where
       B (h2ToH1 eigenval_zero_pos eigenval_monotone basis f)⟫_ℝ| ≤
         c₂ * normSqH1 eigenval basis f
 
-attribute [instance] AbstractSetup.normedAddCommGroup AbstractSetup.innerProductSpace
+attribute [scoped instance] AbstractSetup.normedAddCommGroup AbstractSetup.innerProductSpace
   AbstractSetup.completeSpace
 
 namespace AbstractSetup
@@ -431,7 +434,7 @@ abbrev H2 : Submodule ℝ S.H :=
   h2Submodule S.eigenval S.basis
 
 /-- Canonical inclusion `H² →ₗ[ℝ] H¹`. -/
-def toH1 : S.H2 →ₗ[ℝ] S.H1 :=
+@[expose] def toH1 : S.H2 →ₗ[ℝ] S.H1 :=
   h2ToH1 S.eigenval_zero_pos S.eigenval_monotone S.basis
 
 /-- Every `f ∈ H²` belongs to `H¹`. -/
@@ -439,7 +442,7 @@ theorem memH1_of_H2 (f : S.H2) : memH1 S.eigenval S.basis (f : S.H) :=
   memH1_of_memH2 S.eigenval_zero_pos S.eigenval_monotone f.2
 
 /-- Finite Fourier truncation `fourierTrunc S.basis N f` viewed as an element of `S.H2`. -/
-def fourierTruncH2 (N : ℕ) (f : S.H) : S.H2 :=
+@[expose] def fourierTruncH2 (N : ℕ) (f : S.H) : S.H2 :=
   ⟨fourierTrunc S.basis N f, fourierTrunc_memH2 S.eigenval S.basis N f⟩
 
 @[simp]
@@ -448,14 +451,14 @@ theorem coe_fourierTruncH2 (N : ℕ) (f : S.H) :
   rfl
 
 /-- The self-adjoint negative operator `D : H² →ₗ[ℝ] H`. -/
-def D : S.H2 →ₗ[ℝ] S.H :=
+@[expose] def D : S.H2 →ₗ[ℝ] S.H :=
   diffusionOp S.eigenval S.basis
 
 theorem D_apply (f : S.H2) : S.D f = diffusionOp S.eigenval S.basis f :=
   rfl
 
 /-- The operator `L_a = D + a B : H² →ₗ[ℝ] H` from `(1.4)`. -/
-def L (a : ℝ) : S.H2 →ₗ[ℝ] S.H where
+@[expose] def L (a : ℝ) : S.H2 →ₗ[ℝ] S.H where
   toFun f := S.D f + a • S.B (S.toH1 f)
   map_add' f g := by
     simp only [map_add, smul_add]
@@ -498,11 +501,11 @@ theorem inner_L_self (a : ℝ) (f : S.H2) :
   linarith
 
 /-- Squared singular value gap `γ_a = inf {‖L_a f‖² : f ∈ H², ‖f‖ = 1}` from `(1.5)`. -/
-def singularValueGapSq (a : ℝ) : ℝ :=
+@[expose] def singularValueGapSq (a : ℝ) : ℝ :=
   sInf {x : ℝ | ∃ f : S.H2, ‖(f : S.H)‖ = 1 ∧ x = ‖S.L a f‖ ^ 2}
 
 /-- Lowest singular value `s(L_a) = √γ_a` from `(1.32)`. -/
-def lowestSingularValue (a : ℝ) : ℝ :=
+@[expose] def lowestSingularValue (a : ℝ) : ℝ :=
   Real.sqrt (S.singularValueGapSq a)
 
 theorem lowestSingularValue_def (a : ℝ) :

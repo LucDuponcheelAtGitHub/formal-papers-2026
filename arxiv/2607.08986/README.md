@@ -1,15 +1,17 @@
-# A Formalization of the Mean-Field Derivation of the Vlasov Equation (`arXiv:2607.08986v1`)
+# A Formalization of the Mean-Field Derivation of the Vlasov Equation (`arXiv:2607.08986v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of the kinetic-theory theorems in Joseph K. Miller,
 *A Formalization of the Mean-Field Derivation of the Vlasov Equation*
-(`arXiv:2607.08986v1`; source file `PAPER.tex`).
+(`arXiv:2607.08986v2`; source file `PAPER.tex`).
 
 ## Source & Attribution
 
 - **Title**: *A Formalization of the Mean-Field Derivation of the Vlasov Equation*
 - **Author(s)**: Joseph K. Miller
 - **Copyright**: Copyright © 2026 Joseph K. Miller (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.08986 (`arXiv:2607.08986v1`); arXiv cs.AI (2026)
+- **Source**: https://arxiv.org/abs/2607.08986 (`arXiv:2607.08986v2`); arXiv cs.AI (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ None.
 
 ## Scope
 
-- **Source version**: `arXiv:2607.08986v1` (`PAPER.tex`, compiled up to
+- **Source version**: `arXiv:2607.08986v2` (`PAPER.tex`, compiled up to
   `\end{document}` at line 1577).
 - **Compiled TeX coverage**: Formalizes all kinetic-theory definitions, regularity assumptions,
   propositions, lemmas, theorems, and corollaries in Sections 1.3, 3.1–3.4, and Appendix A,

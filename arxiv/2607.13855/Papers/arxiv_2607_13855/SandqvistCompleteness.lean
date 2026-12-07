@@ -22,10 +22,10 @@ import Mathlib.Data.Set.Finite.Basic
 Subformula closure, flattening `(-)^\flat` and sharpening `(-)^\natural`, Sandqvist's simulation
 base `N` (Figure 4), bridge properties `(†)` and `(‡)`, and Sandqvist's soundness and completeness
 theorem (Theorem 6) for `NJ` over `At : Type u`, following Section 2 and Appendix C of Waddington,
-Gheorghiu, and Pym (*Inferentialist Game Semantics*, `arXiv:2607.13855v1`), under standard Lean
+Gheorghiu, and Pym (*Inferentialist Game Semantics*, `arXiv:2607.13855v2`), under standard Lean
 axioms.
 
-## Source correspondence (`arxiv__2_.tex`, `arXiv:2607.13855v1`)
+## Source correspondence (`arxiv__2_.tex`, `arXiv:2607.13855v2`)
 
 - Theorem 6 (`\label{thm:sandqvist-soundness-completeness}`, lines 342–345):
   `njFinDeriv_of_baseEntails`, `njFinDeriv_iff_baseEntails`.

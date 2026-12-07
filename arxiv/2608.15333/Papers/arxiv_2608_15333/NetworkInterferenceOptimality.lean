@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ under i.i.d. potential-outcome pairs, the zero-covariance surrogate target matri
 attainability of the Ky Fan bound under SUTVA, inverse-probability-weighted bases for noiseless
 potential outcomes, and first-order Taylor equivalence with the network Hajek estimator from
 Sections 3.4–3.5 of Jinglong Zhao, *"Optimal Control Variates for Survey Sampling and Causal
-Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
+Inference"* (`arXiv:2608.15333v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,18 +48,18 @@ Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
-- Section 3.4 (`\label{sec:OptimalControlVariates:general}`, lines 1128–1218): infeasible
-  known-outcome remark (lines 1132–1138), Assumption `3†` (`\label{asp:iidInterference}`,
-  line 1145), Theorem 4 (`\label{thm:OPTInterference}`, lines 1160–1181; proof lines 3517–3619),
-  surrogate matrix `\widetilde{M}` (lines 1199–1205), and Corollary 2
-  (`\label{coro:SUTVASpecialCase}`, lines 1212–1217; proof lines 3622–3721).
-- Section 3.5 (`\label{sec:ConnectionsInterference}`, lines 1221–1266): IPW basis and Corollary 3
-  (`\label{coro:NoiselessPOExposures}`, lines 1231–1237; proof lines 3724–3736), Hajek estimator
-  and first-order Taylor control variate representation (lines 1245–1259).
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
+- Section 3.4 (`main.tex:1128–1218`): infeasible
+  known-outcome remark (`main.tex:1132–1138`), Assumption `3†` (`main.tex:1145`),
+  Theorem 4 (`main.tex:1160–1181`; proof `main.tex:3517–3619`),
+  surrogate matrix `\widetilde{M}` (`main.tex:1199–1205`), and Corollary 2
+  (`main.tex:1212–1217`; proof `main.tex:3622–3721`).
+- Section 3.5 (`main.tex:1221–1266`): IPW basis and Corollary 3
+  (`main.tex:1231–1237`; proof `main.tex:3724–3736`), Hajek estimator
+  and first-order Taylor control variate representation (`main.tex:1245–1259`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_15333
 
@@ -108,6 +108,7 @@ theorem variance_netCV_knownOutcome_eq_zero {Ω : Type*} {n : ℕ} {Δ : Fin n �
       (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * netProb₁ P W f d₁ i +
         (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * netProb₀ P W f d₀ i := by
     ext ω
+    rw [hasExposureOutcomes_iff] at hout
     rw [netCV_apply, netHT_apply, netBasisCV₁_apply, netBasisCV₀_apply]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, one_mul,
       netObs_mul_boolIndicator_netExpBool hout.1, netObs_mul_boolIndicator_netExpBool hout.2,
@@ -542,22 +543,22 @@ noncomputable def netSurrogateM {n : ℕ} (Ωmat PiMat : Matrix (Fin (2 * n)) (F
 /-- Definitional unfolding of `netSurrogateM`. -/
 theorem netSurrogateM_def {n : ℕ} (Ωmat PiMat : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ)
     (μ₁ μ₀ σ₁_sq σ₀_sq : ℝ) :
-    netSurrogateM Ωmat PiMat μ₁ μ₀ σ₁_sq σ₀_sq = netM Ωmat PiMat μ₁ μ₀ σ₁_sq σ₀_sq 0 := rfl
+    netSurrogateM Ωmat PiMat μ₁ μ₀ σ₁_sq σ₀_sq = netM Ωmat PiMat μ₁ μ₀ σ₁_sq σ₀_sq 0 := by rfl
 
 /-- `netSurrogateM` is symmetric whenever `PiMat⁻¹` is symmetric. -/
 theorem isSymm_netSurrogateM {n : ℕ} (Ωmat : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ)
     {PiMat : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ} (hPi : (PiMat⁻¹).IsSymm)
     (μ₁ μ₀ σ₁_sq σ₀_sq : ℝ) :
-    (netSurrogateM Ωmat PiMat μ₁ μ₀ σ₁_sq σ₀_sq).IsSymm :=
-  isSymm_netM Ωmat hPi μ₁ μ₀ σ₁_sq σ₀_sq 0
+    (netSurrogateM Ωmat PiMat μ₁ μ₀ σ₁_sq σ₀_sq).IsSymm := by
+  exact isSymm_netM Ωmat hPi μ₁ μ₀ σ₁_sq σ₀_sq 0
 
 /-- `netSurrogateM` is positive semidefinite whenever `PiMat⁻¹` is symmetric and
 `0 ≤ σ₁_sq`, `0 ≤ σ₀_sq`. -/
 theorem posSemidef_netSurrogateM {n : ℕ} (Ωmat : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ)
     {PiMat : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ} (hPi : (PiMat⁻¹).IsSymm)
     {μ₁ μ₀ σ₁_sq σ₀_sq : ℝ} (h₁ : 0 ≤ σ₁_sq) (h₀ : 0 ≤ σ₀_sq) :
-    (netSurrogateM Ωmat PiMat μ₁ μ₀ σ₁_sq σ₀_sq).PosSemidef :=
-  posSemidef_netM Ωmat hPi h₁ h₀ (by nlinarith)
+    (netSurrogateM Ωmat PiMat μ₁ μ₀ σ₁_sq σ₀_sq).PosSemidef := by
+  exact posSemidef_netM Ωmat hPi h₁ h₀ (by nlinarith)
 
 end OptimalControlVariates
 
@@ -576,12 +577,12 @@ def sutvaBlockify {n : ℕ} (B : Matrix (Fin (2 * n)) (Fin 2) ℝ) :
 theorem sutvaBlockify_def {n : ℕ} (B : Matrix (Fin (2 * n)) (Fin 2) ℝ) :
     sutvaBlockify B =
       netBlockBasis (fun i ↦ B (netFirstIdx i) 0 - B (netSecondIdx i) 0)
-        (fun i ↦ B (netSecondIdx i) 1 - B (netFirstIdx i) 1) := rfl
+        (fun i ↦ B (netSecondIdx i) 1 - B (netFirstIdx i) 1) := by rfl
 
 /-- `sutvaBlockify B` always satisfies `IsNetBlockDiag`. -/
 theorem isNetBlockDiag_sutvaBlockify {n : ℕ} (B : Matrix (Fin (2 * n)) (Fin 2) ℝ) :
-    IsNetBlockDiag (sutvaBlockify B) :=
-  isNetBlockDiag_netBlockBasis _ _
+    IsNetBlockDiag (sutvaBlockify B) := by
+  exact isNetBlockDiag_netBlockBasis _ _
 
 /-- Under `sutvaExposure`, every column of `B - sutvaBlockify B` lies in the null space of
 `netOmega P W sutvaExposure (fun _ ↦ true) (fun _ ↦ false)`. -/
@@ -944,8 +945,8 @@ theorem netTraceObj_psdInvSqrt_sortedEigenvector_mul_eq {n : ℕ} (hn : 0 < n)
     let U₂ : Matrix (Fin (2 * n)) (Fin 2) ℝ :=
       Matrix.of fun k r ↦ sortedEigenvector M ⟨r.1, by omega⟩ k
     netTraceObj Ωmat M (psdInvSqrt Ωmat * U₂ * C) =
-      sortedEigenvalue M ⟨0, by omega⟩ + sortedEigenvalue M ⟨1, by omega⟩ :=
-  netTraceObj_psdInvSqrt_sortedEigenvector_two_eq (by omega) hΩ hE hM_eq hM hC
+      sortedEigenvalue M ⟨0, by omega⟩ + sortedEigenvalue M ⟨1, by omega⟩ := by
+  exact netTraceObj_psdInvSqrt_sortedEigenvector_two_eq (by omega) hΩ hE hM_eq hM hC
 
 /-- Under SUTVA (`sutvaExposure`, `d₁ = true`, `d₀ = false`) and i.i.d. potential outcomes, the
 closed-form blockified basis `B* = sutvaBlockify (psdInvSqrt Ωmat * [u₁(M), u₂(M)] * C)` (for any
@@ -1030,10 +1031,10 @@ noncomputable def netIPWBasis₁ (P : Measure Ω) (W : Fin n → Ω → Bool)
 /-- Definitional unfolding of `netIPWBasis₁`. -/
 theorem netIPWBasis₁_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₁ : ∀ i, Δ i) :
-    netIPWBasis₁ P W f d₁ = fun i ↦ 1 / netProb₁ P W f d₁ i := rfl
+    netIPWBasis₁ P W f d₁ = fun i ↦ 1 / netProb₁ P W f d₁ i := by rfl
 @[simp, grind =] theorem netIPWBasis₁_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₁ : ∀ i, Δ i) (i : Fin n) :
-    netIPWBasis₁ P W f d₁ i = 1 / netProb₁ P W f d₁ i := rfl
+    netIPWBasis₁ P W f d₁ i = 1 / netProb₁ P W f d₁ i := by rfl
 
 /-- Inverse-probability-weighted control variate basis $a_i(0) = -1 / \Pr_P(\mathcal{E}_i(0))$. -/
 noncomputable def netIPWBasis₀ (P : Measure Ω) (W : Fin n → Ω → Bool)
@@ -1042,10 +1043,10 @@ noncomputable def netIPWBasis₀ (P : Measure Ω) (W : Fin n → Ω → Bool)
 /-- Definitional unfolding of `netIPWBasis₀`. -/
 theorem netIPWBasis₀_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₀ : ∀ i, Δ i) :
-    netIPWBasis₀ P W f d₀ = fun i ↦ -1 / netProb₀ P W f d₀ i := rfl
+    netIPWBasis₀ P W f d₀ = fun i ↦ -1 / netProb₀ P W f d₀ i := by rfl
 @[simp, grind =] theorem netIPWBasis₀_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₀ : ∀ i, Δ i) (i : Fin n) :
-    netIPWBasis₀ P W f d₀ i = -1 / netProb₀ P W f d₀ i := rfl
+    netIPWBasis₀ P W f d₀ i = -1 / netProb₀ P W f d₀ i := by rfl
 
 section DecidableExposure
 variable [∀ i, DecidableEq (Δ i)]
@@ -1066,6 +1067,7 @@ theorem variance_netCV_netIPWBasis_const_eq_zero {P : Measure Ω} [IsProbability
         y₁ * ((1 / (n : ℝ)) * ∑ i : Fin n, netIPWBasis₁ P W f d₁ i * netProb₁ P W f d₁ i) +
           y₀ * ((1 / (n : ℝ)) * ∑ i : Fin n, netIPWBasis₀ P W f d₀ i * netProb₀ P W f d₀ i) := by
     ext ω
+    rw [hasExposureOutcomes_iff] at hout
     rw [netCV_apply, netHT_apply, netBasisCV₁_apply, netBasisCV₀_apply]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
       netObs_mul_boolIndicator_netExpBool hout.1, netObs_mul_boolIndicator_netExpBool hout.2,
@@ -1110,12 +1112,12 @@ noncomputable def netHatOne₁ (P : Measure Ω) (W : Fin n → Ω → Bool)
 theorem netHatOne₁_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₁ : ∀ i, Δ i) :
     netHatOne₁ P W f d₁ = fun ω ↦
-      (1 / (n : ℝ)) * ∑ i : Fin n, boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i :=
+      (1 / (n : ℝ)) * ∑ i : Fin n, boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i := by
   rfl
 @[simp, grind =] theorem netHatOne₁_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₁ : ∀ i, Δ i) (ω : Ω) :
     netHatOne₁ P W f d₁ ω =
-      (1 / (n : ℝ)) * ∑ i : Fin n, boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i :=
+      (1 / (n : ℝ)) * ∑ i : Fin n, boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i := by
   rfl
 
 /-- Inverse-probability-weighted sample-size normalizer
@@ -1128,12 +1130,12 @@ noncomputable def netHatOne₀ (P : Measure Ω) (W : Fin n → Ω → Bool)
 theorem netHatOne₀_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₀ : ∀ i, Δ i) :
     netHatOne₀ P W f d₀ = fun ω ↦
-      (1 / (n : ℝ)) * ∑ i : Fin n, boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i :=
+      (1 / (n : ℝ)) * ∑ i : Fin n, boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i := by
   rfl
 @[simp, grind =] theorem netHatOne₀_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₀ : ∀ i, Δ i) (ω : Ω) :
     netHatOne₀ P W f d₀ ω =
-      (1 / (n : ℝ)) * ∑ i : Fin n, boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i :=
+      (1 / (n : ℝ)) * ∑ i : Fin n, boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i := by
   rfl
 
 /-- Horvitz–Thompson mean estimator $\widehat{\mu}^{\mathrm{HT}}(\delta_1)$ under exposure `d₁`. -/
@@ -1147,12 +1149,12 @@ theorem netHT₁_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ : ∀ i, Δ i) :
     netHT₁ P W Yfull f d₁ = fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n,
-      netObs W Yfull i ω * boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i := rfl
+      netObs W Yfull i ω * boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i := by rfl
 @[simp, grind =] theorem netHT₁_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ : ∀ i, Δ i) (ω : Ω) :
     netHT₁ P W Yfull f d₁ ω = (1 / (n : ℝ)) * ∑ i : Fin n,
-      netObs W Yfull i ω * boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i := rfl
+      netObs W Yfull i ω * boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i := by rfl
 
 /-- Horvitz–Thompson mean estimator $\widehat{\mu}^{\mathrm{HT}}(\delta_0)$ under exposure `d₀`. -/
 noncomputable def netHT₀ (P : Measure Ω) (W : Fin n → Ω → Bool)
@@ -1165,12 +1167,12 @@ theorem netHT₀_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₀ : ∀ i, Δ i) :
     netHT₀ P W Yfull f d₀ = fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n,
-      netObs W Yfull i ω * boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i := rfl
+      netObs W Yfull i ω * boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i := by rfl
 @[simp, grind =] theorem netHT₀_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₀ : ∀ i, Δ i) (ω : Ω) :
     netHT₀ P W Yfull f d₀ ω = (1 / (n : ℝ)) * ∑ i : Fin n,
-      netObs W Yfull i ω * boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i := rfl
+      netObs W Yfull i ω * boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i := by rfl
 
 /-- Decomposition `netHT = netHT₁ - netHT₀`. -/
 theorem netHT_eq_netHT₁_sub_netHT₀ (P : Measure Ω) (W : Fin n → Ω → Bool)
@@ -1193,13 +1195,13 @@ theorem netHajek_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     (d₁ d₀ : ∀ i, Δ i) :
     netHajek P W Yfull f d₁ d₀ = fun ω ↦
       netHT₁ P W Yfull f d₁ ω / netHatOne₁ P W f d₁ ω -
-        netHT₀ P W Yfull f d₀ ω / netHatOne₀ P W f d₀ ω := rfl
+        netHT₀ P W Yfull f d₀ ω / netHatOne₀ P W f d₀ ω := by rfl
 @[simp, grind =] theorem netHajek_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ d₀ : ∀ i, Δ i) (ω : Ω) :
     netHajek P W Yfull f d₁ d₀ ω =
       netHT₁ P W Yfull f d₁ ω / netHatOne₁ P W f d₁ ω -
-        netHT₀ P W Yfull f d₀ ω / netHatOne₀ P W f d₀ ω := rfl
+        netHT₀ P W Yfull f d₀ ω / netHatOne₀ P W f d₀ ω := by rfl
 
 /-- First-order Taylor approximation of `netHajek` around `netHatOne₁ ≈ 1` and `netHatOne₀ ≈ 1`. -/
 noncomputable def netHajekFirstOrder (P : Measure Ω) (W : Fin n → Ω → Bool)
@@ -1215,14 +1217,14 @@ theorem netHajekFirstOrder_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     netHajekFirstOrder P W Yfull f d₁ d₀ = fun ω ↦
       netHT P W Yfull f d₁ d₀ ω -
         netHT₁ P W Yfull f d₁ ω * (netHatOne₁ P W f d₁ ω - 1) +
-        netHT₀ P W Yfull f d₀ ω * (netHatOne₀ P W f d₀ ω - 1) := rfl
+        netHT₀ P W Yfull f d₀ ω * (netHatOne₀ P W f d₀ ω - 1) := by rfl
 @[simp, grind =] theorem netHajekFirstOrder_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ d₀ : ∀ i, Δ i) (ω : Ω) :
     netHajekFirstOrder P W Yfull f d₁ d₀ ω =
       netHT P W Yfull f d₁ d₀ ω -
         netHT₁ P W Yfull f d₁ ω * (netHatOne₁ P W f d₁ ω - 1) +
-        netHT₀ P W Yfull f d₀ ω * (netHatOne₀ P W f d₀ ω - 1) := rfl
+        netHT₀ P W Yfull f d₀ ω * (netHatOne₀ P W f d₀ ω - 1) := by rfl
 
 /-- Exact algebraic identity identifying `netHajekFirstOrder` with the control variate estimator
 `netCV` using the IPW basis `(netIPWBasis₁, netIPWBasis₀)` and coefficients `![netHT₁, netHT₀]`. -/

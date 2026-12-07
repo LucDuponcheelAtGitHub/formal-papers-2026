@@ -1,5 +1,7 @@
 # Phase Transitions and Approximations of Mean Squared Error for State-Space Models with Fractional Differencing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Prabir Burman, Xiucai Ding, and Robert H. Shumway, *"Phase transitions and approximations of mean squared error for state-space models with fractional differencing"*, [`arXiv:2609.06727`](https://arxiv.org/abs/2609.06727) (`arXiv:2609.06727v1`, submitted 2026-09-06).
 
 ## Formalization Notes

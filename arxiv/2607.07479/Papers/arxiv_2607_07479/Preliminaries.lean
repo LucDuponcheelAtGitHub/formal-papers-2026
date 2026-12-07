@@ -42,97 +42,80 @@ Beatrice Toesca, *Combinatorial constructions of Schubert subspace codes* (`arXi
 
 ## Main declarations
 
-- `SubspaceCode.IsFlag`, `SubspaceCode.isFlag_def`, `SubspaceCode.isFlag_iff`,
-  `SubspaceCode.IsFlag.strictMono`, `SubspaceCode.IsFlag.finrank_eq`,
-  `SubspaceCode.IsFlag.exists_eq_of_finrank_eq`: complete flags and flag extension through a
-  subspace of prescribed dimension.
-- `SubspaceCode.schubertVariety`, `SubspaceCode.schubertVariety_def`,
-  `SubspaceCode.mem_schubertVariety_iff`, `SubspaceCode.IsSchubertCode`,
-  `SubspaceCode.isSchubertCode_def`, `SubspaceCode.isSchubertCode_iff`,
-  `SubspaceCode.IsSchubertCode.subset`, `SubspaceCode.IsSchubertCode.isConstantDimCode`,
-  `SubspaceCode.omegaSubspace`, `SubspaceCode.omegaSubspace_def`,
-  `SubspaceCode.mem_omegaSubspace_iff`, `SubspaceCode.omegaSubspace_mono_ell`,
-  `SubspaceCode.omegaSubspace_eq_schubertVariety_of_isFlag`,
-  `SubspaceCode.omegaSubspace_eq_schubertVariety`,
-  `SubspaceCode.omegaSubspace_eq_schubertVariety_of_lt`:
+- `IsFlag`, `isFlag_def`, `isFlag_iff`, `IsFlag.strictMono`, `IsFlag.finrank_eq`,
+  `IsFlag.exists_eq_of_finrank_eq`: complete flags and flag extension through a subspace of
+  prescribed dimension.
+- `schubertVariety`, `schubertVariety_def`, `mem_schubertVariety_iff`, `IsSchubertCode`,
+  `isSchubertCode_def`, `isSchubertCode_iff`, `IsSchubertCode.subset`,
+  `IsSchubertCode.isConstantDimCode`, `omegaSubspace`, `omegaSubspace_def`, `mem_omegaSubspace_iff`,
+  `omegaSubspace_mono_ell`, `omegaSubspace_eq_schubertVariety_of_isFlag`,
+  `omegaSubspace_eq_schubertVariety`, `omegaSubspace_eq_schubertVariety_of_lt`:
   Schubert varieties and $\Omega_{U, \ell}$.
-- `SubspaceCode.IsLTIntersectingSet`, `SubspaceCode.isLTIntersectingSet_def`,
-  `SubspaceCode.isLTIntersectingSet_iff`, `SubspaceCode.IsLTIntersectingSet.mono_t`,
-  `SubspaceCode.IsLTIntersectingSet.anti_ell`, `SubspaceCode.IsLTIntersectingSet.subset`,
-  `SubspaceCode.isLTIntersectingSet_empty`, `SubspaceCode.IsLTIntersectingSet.isConstantDimCode`,
-  `SubspaceCode.IsLTIntersectingSet.map_semilinear`, `SubspaceCode.IsLTIntersectingSet.map`,
-  `SubspaceCode.isLTIntersectingSet_iff_isMinDistCode`: $(\ell, t)$-intersecting sets and minimum
-  subspace distance equivalence.
-- `SubspaceCode.maxLTIntersectingCardWith`, `SubspaceCode.maxLTIntersectingCardWith_def`,
-  `SubspaceCode.IsLTIntersectingSet.ncard_le_maxLTIntersectingCardWith`,
-  `SubspaceCode.exists_isLTIntersectingSet_ncard_eq_maxLTIntersectingCardWith`,
-  `SubspaceCode.maxLTIntersectingCardWith_eq_iff`,
-  `SubspaceCode.maxLTIntersectingCardWith_congr_semilinear`,
-  `SubspaceCode.maxLTIntersectingCardWith_congr`,
-  `SubspaceCode.maxLTIntersectingCardWith_eq_of_finrank_eq`,
-  `SubspaceCode.maxLTIntersectingCard`, `SubspaceCode.maxLTIntersectingCard_def`,
-  `SubspaceCode.maxLTIntersectingCard_eq_maxLTIntersectingCardWith`,
-  `SubspaceCode.maxLTIntersectingCard_eq_of_card_eq_of_finrank_eq`: extremal sizes
-  $m_q(n, k, u, \ell, t)$ and parameter invariance.
-- `SubspaceCode.maxLTIntersectingCardWith_le_maxCodeCard`,
-  `SubspaceCode.maxLTIntersectingCard_le_maxCodeCard`,
-  `SubspaceCode.maxLTIntersectingCardWith_le_qBinom`,
-  `SubspaceCode.maxLTIntersectingCard_le_qBinom`,
-  `SubspaceCode.maxLTIntersectingCardWith_eq_qBinom_of_eq_of_sub_one`,
-  `SubspaceCode.maxLTIntersectingCard_eq_qBinom_of_eq_of_sub_one`: upper bounds and the
-  $\ell = k, t = k - 1$ optimality case.
-- `SubspaceCode.brooks_chromaticNumber_le_maxDegree_add_one`,
-  `SubspaceCode.brooks_chromaticNumber_eq_maxDegree_add_one_iff`,
-  `SubspaceCode.chromaticNumber_grassmannGraph_le_brooks_of_finrank_eq`,
-  `SubspaceCode.chromaticNumber_grassmannGraph_le_qBinom_one_of_finrank_eq`,
-  `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_le_degree_of_finrank_eq`,
-  `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_bound_asymptotic`,
-  `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_asymptotic_theta`: chromatic bounds on
-  $q$-Johnson graphs and their distance powers.
-- `SubspaceCode.maxLTIntersectingCard_zmod_two_fin_three_two_two_two_one`,
-  `SubspaceCode.omegaSubspace_zmod_two_fin_four_witness`,
-  `SubspaceCode.exists_isFlag_schubertCode_zmod_two_fin_four`,
-  `SubspaceCode.maxLTIntersectingCard_zmod_two_fin_four_two_two_one_zero`: concrete binary
-  non-vacuity and sharpness witnesses.
+- `IsLTIntersectingSet`, `isLTIntersectingSet_def`, `isLTIntersectingSet_iff`,
+  `IsLTIntersectingSet.mono_t`, `IsLTIntersectingSet.anti_ell`, `IsLTIntersectingSet.subset`,
+  `isLTIntersectingSet_empty`, `IsLTIntersectingSet.isConstantDimCode`,
+  `IsLTIntersectingSet.map_semilinear`, `IsLTIntersectingSet.map`,
+  `isLTIntersectingSet_iff_isMinDistCode`: $(\ell, t)$-intersecting sets and minimum subspace
+  distance equivalence.
+- `maxLTIntersectingCardWith`, `maxLTIntersectingCardWith_def`,
+  `IsLTIntersectingSet.ncard_le_maxLTIntersectingCardWith`,
+  `exists_isLTIntersectingSet_ncard_eq_maxLTIntersectingCardWith`,
+  `maxLTIntersectingCardWith_eq_iff`,
+  `maxLTIntersectingCardWith_congr_semilinear`, `maxLTIntersectingCardWith_congr`,
+  `maxLTIntersectingCardWith_eq_of_finrank_eq`, `maxLTIntersectingCard`,
+  `maxLTIntersectingCard_def`, `maxLTIntersectingCard_eq_maxLTIntersectingCardWith`,
+  `maxLTIntersectingCard_eq_of_card_eq_of_finrank_eq`: extremal sizes $m_q(n, k, u, \ell, t)$ and
+  parameter invariance.
+- `maxLTIntersectingCardWith_le_maxCodeCard`, `maxLTIntersectingCard_le_maxCodeCard`,
+  `maxLTIntersectingCardWith_le_qBinom`, `maxLTIntersectingCard_le_qBinom`,
+  `maxLTIntersectingCardWith_eq_qBinom_of_eq_of_sub_one`,
+  `maxLTIntersectingCard_eq_qBinom_of_eq_of_sub_one`: upper bounds and the $\ell = k, t = k - 1$
+  optimality case.
+- `brooks_chromaticNumber_le_maxDegree_add_one`,
+  `brooks_chromaticNumber_eq_maxDegree_add_one_iff`,
+  `chromaticNumber_grassmannGraph_le_brooks_of_finrank_eq`,
+  `chromaticNumber_grassmannGraph_le_qBinom_one_of_finrank_eq`,
+  `chromaticNumber_grassmannGraph_graphPower_le_degree_of_finrank_eq`,
+  `chromaticNumber_grassmannGraph_graphPower_bound_asymptotic`,
+  `chromaticNumber_grassmannGraph_graphPower_asymptotic_theta`: chromatic bounds on $q$-Johnson
+  graphs and their distance powers.
+- `maxLTIntersectingCard_zmod_two_fin_three_two_two_two_one`,
+  `omegaSubspace_zmod_two_fin_four_witness`, `exists_isFlag_schubertCode_zmod_two_fin_four`,
+  `maxLTIntersectingCard_zmod_two_fin_four_two_two_one_zero`: concrete binary non-vacuity and
+  sharpness witnesses.
 
 ## Source correspondence
 
 - `combinatorial_constructions_Schubert.tex` (Section 2):
-  - Section 2.1 (Flags, Schubert varieties): `SubspaceCode.IsFlag`,
-    `SubspaceCode.schubertVariety`, `SubspaceCode.IsSchubertCode`, `SubspaceCode.omegaSubspace`,
-    `SubspaceCode.omegaSubspace_eq_schubertVariety`,
-    `SubspaceCode.omegaSubspace_eq_schubertVariety_of_lt`.
-  - `\label{def:lt-intersecting_set}`: `SubspaceCode.IsLTIntersectingSet`,
-    `SubspaceCode.isLTIntersectingSet_iff_isMinDistCode`, `SubspaceCode.maxLTIntersectingCardWith`,
-    `SubspaceCode.maxLTIntersectingCard`.
-  - `\label{prop:upper_bound}` and Remark ($\ell = k, t = k - 1$):
-    `SubspaceCode.maxLTIntersectingCardWith_le_maxCodeCard`,
-    `SubspaceCode.maxLTIntersectingCard_le_maxCodeCard`,
-    `SubspaceCode.maxLTIntersectingCardWith_le_qBinom`,
-    `SubspaceCode.maxLTIntersectingCard_le_qBinom`,
-    `SubspaceCode.maxLTIntersectingCardWith_eq_qBinom_of_eq_of_sub_one`,
-    `SubspaceCode.maxLTIntersectingCard_eq_qBinom_of_eq_of_sub_one`.
-  - Section 2.2: `SubspaceCode.brooks_chromaticNumber_le_maxDegree_add_one`,
-    `SubspaceCode.brooks_chromaticNumber_eq_maxDegree_add_one_iff`.
-  - `\label{cor:X(q-Johnson)_from_Brooks}`:
-    `SubspaceCode.chromaticNumber_grassmannGraph_le_brooks_of_finrank_eq`.
-  - `\label{thm:bound_JozefienVlad1}`:
-    `SubspaceCode.chromaticNumber_grassmannGraph_le_qBinom_one_of_finrank_eq`.
-  - Brooks power bound:
-    `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_le_degree_of_finrank_eq`.
-  - `\label{thm:bound_JozefienVlad2}`:
-    `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_bound_asymptotic`.
-  - `\label{eq:asymptotic_chromatic}`:
-    `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_asymptotic_theta`.
+  - Section 2.1 (Flags, Schubert varieties, lines 210–270): `IsFlag`, `schubertVariety`,
+    `IsSchubertCode`, `omegaSubspace`, `omegaSubspace_eq_schubertVariety`,
+    `omegaSubspace_eq_schubertVariety_of_lt`.
+  - Definition 2.3 (lines 271–276): `IsLTIntersectingSet`, `isLTIntersectingSet_iff_isMinDistCode`,
+    `maxLTIntersectingCardWith`, `maxLTIntersectingCard`.
+  - Proposition 2.5 (lines 297–302) and Remark 2.7 (lines 371–373, $\ell = k, t = k - 1$):
+    `maxLTIntersectingCardWith_le_maxCodeCard`, `maxLTIntersectingCard_le_maxCodeCard`,
+    `maxLTIntersectingCardWith_le_qBinom`, `maxLTIntersectingCard_le_qBinom`,
+    `maxLTIntersectingCardWith_eq_qBinom_of_eq_of_sub_one`,
+    `maxLTIntersectingCard_eq_qBinom_of_eq_of_sub_one`.
+  - Theorem 2.10 (Brooks' theorem, lines 403–409): `brooks_chromaticNumber_le_maxDegree_add_one`,
+    `brooks_chromaticNumber_eq_maxDegree_add_one_iff`.
+  - Corollary 2.11 (lines 411–416): `chromaticNumber_grassmannGraph_le_brooks_of_finrank_eq`.
+  - Theorem 2.12 (lines 440–446): `chromaticNumber_grassmannGraph_le_qBinom_one_of_finrank_eq`.
+  - Brooks power bound (lines 460–478):
+    `chromaticNumber_grassmannGraph_graphPower_le_degree_of_finrank_eq`.
+  - Theorem 2.13 (lines 483–493): `chromaticNumber_grassmannGraph_graphPower_bound_asymptotic`.
+  - Eq. (1) (lines 497–499): `chromaticNumber_grassmannGraph_graphPower_asymptotic_theta`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
-namespace SubspaceCode
+namespace Papers.arxiv_2607_07479
+
+open SubspaceCode
 
 /-! ### 1. Flags and Schubert Varieties -/
 
@@ -148,7 +131,7 @@ def IsFlag (n : ℕ) (Fl : Fin n → Submodule F V) : Prop :=
     Monotone Fl ∧
     ∀ h : 0 < n, Fl ⟨n - 1, Nat.sub_lt h zero_lt_one⟩ = ⊤
 
-/-- Definitional expansion of `SubspaceCode.IsFlag`. -/
+/-- Definitional expansion of `IsFlag`. -/
 theorem isFlag_def (n : ℕ) (Fl : Fin n → Submodule F V) :
     IsFlag n Fl ↔
       (∀ i : Fin n, Module.finrank F (Fl i) = i.1 + 1) ∧
@@ -156,7 +139,7 @@ theorem isFlag_def (n : ℕ) (Fl : Fin n → Submodule F V) :
         ∀ h : 0 < n, Fl ⟨n - 1, Nat.sub_lt h zero_lt_one⟩ = ⊤ :=
   Iff.rfl
 
-/-- Characterization of `SubspaceCode.IsFlag`. -/
+/-- Characterization of `IsFlag`. -/
 @[simp, grind =]
 theorem isFlag_iff {n : ℕ} {Fl : Fin n → Submodule F V} :
     IsFlag n Fl ↔
@@ -291,13 +274,13 @@ theorem IsFlag.exists_eq_of_finrank_eq {n u : ℕ} (hn : Module.finrank F V = n)
 a Schubert condition `d : Fin k → Fin n`: the set of finite-dimensional $k$-dimensional subspaces
 $W \le V$ satisfying $\dim_F(W \cap \mathrm{Fl}(d_i)) \ge i + 1$ for every $i \in \mathrm{Fin}\, k$.
 -/
-def schubertVariety {n k : ℕ} (Fl : Fin n → Submodule F V) (d : Fin k → Fin n) :
+@[expose] def schubertVariety {n k : ℕ} (Fl : Fin n → Submodule F V) (d : Fin k → Fin n) :
     Set (Submodule F V) :=
   {W : Submodule F V |
     Module.Finite F W ∧ Module.finrank F W = k ∧
       ∀ i : Fin k, i.1 + 1 ≤ Module.finrank F ↥(W ⊓ Fl (d i))}
 
-/-- Definitional expansion of `SubspaceCode.schubertVariety`. -/
+/-- Definitional expansion of `schubertVariety`. -/
 theorem schubertVariety_def {n k : ℕ} (Fl : Fin n → Submodule F V) (d : Fin k → Fin n) :
     schubertVariety Fl d =
       {W : Submodule F V |
@@ -305,7 +288,7 @@ theorem schubertVariety_def {n k : ℕ} (Fl : Fin n → Submodule F V) (d : Fin 
           ∀ i : Fin k, i.1 + 1 ≤ Module.finrank F ↥(W ⊓ Fl (d i))} :=
   rfl
 
-/-- Membership characterization for `SubspaceCode.schubertVariety`. -/
+/-- Membership characterization for `schubertVariety`. -/
 @[simp, grind =]
 theorem mem_schubertVariety_iff {n k : ℕ} {Fl : Fin n → Submodule F V} {d : Fin k → Fin n}
     {W : Submodule F V} :
@@ -320,13 +303,13 @@ def IsSchubertCode {n k : ℕ} (Fl : Fin n → Submodule F V) (d : Fin k → Fin
     (S : Set (Submodule F V)) : Prop :=
   S ⊆ schubertVariety Fl d
 
-/-- Definitional expansion of `SubspaceCode.IsSchubertCode`. -/
+/-- Definitional expansion of `IsSchubertCode`. -/
 theorem isSchubertCode_def {n k : ℕ} (Fl : Fin n → Submodule F V) (d : Fin k → Fin n)
     (S : Set (Submodule F V)) :
     IsSchubertCode Fl d S ↔ S ⊆ schubertVariety Fl d :=
   Iff.rfl
 
-/-- Characterization of `SubspaceCode.IsSchubertCode`. -/
+/-- Characterization of `IsSchubertCode`. -/
 @[simp, grind =]
 theorem isSchubertCode_iff {n k : ℕ} {Fl : Fin n → Submodule F V} {d : Fin k → Fin n}
     {S : Set (Submodule F V)} :
@@ -348,25 +331,25 @@ theorem IsSchubertCode.isConstantDimCode {n k : ℕ} {Fl : Fin n → Submodule F
 
 /-- The special Schubert variety $\Omega_{U, \ell}$ of finite-dimensional $k$-dimensional subspaces
 $W \le V$ meeting a fixed subspace $U \le V$ in dimension at least $\ell$. -/
-def omegaSubspace (k : ℕ) (U : Submodule F V) (ℓ : ℕ) : Set (Submodule F V) :=
+@[expose] def omegaSubspace (k : ℕ) (U : Submodule F V) (ℓ : ℕ) : Set (Submodule F V) :=
   {W : Submodule F V | Module.Finite F W ∧ Module.finrank F W = k ∧
     ℓ ≤ Module.finrank F ↥(W ⊓ U)}
 
-/-- Definitional expansion of `SubspaceCode.omegaSubspace`. -/
+/-- Definitional expansion of `omegaSubspace`. -/
 theorem omegaSubspace_def (k : ℕ) (U : Submodule F V) (ℓ : ℕ) :
     omegaSubspace k U ℓ =
       {W : Submodule F V | Module.Finite F W ∧ Module.finrank F W = k ∧
         ℓ ≤ Module.finrank F ↥(W ⊓ U)} :=
   rfl
 
-/-- Membership characterization for `SubspaceCode.omegaSubspace`. -/
+/-- Membership characterization for `omegaSubspace`. -/
 @[simp, grind =]
 theorem mem_omegaSubspace_iff {k : ℕ} {U : Submodule F V} {ℓ : ℕ} {W : Submodule F V} :
     W ∈ omegaSubspace k U ℓ ↔
       Module.Finite F W ∧ Module.finrank F W = k ∧ ℓ ≤ Module.finrank F ↥(W ⊓ U) :=
   Iff.rfl
 
-/-- `SubspaceCode.omegaSubspace k U ℓ` shrinks as the intersection threshold `ℓ` increases. -/
+/-- `omegaSubspace k U ℓ` shrinks as the intersection threshold `ℓ` increases. -/
 theorem omegaSubspace_mono_ell (k : ℕ) (U : Submodule F V) {ℓ₁ ℓ₂ : ℕ} (hℓ : ℓ₁ ≤ ℓ₂) :
     omegaSubspace k U ℓ₂ ⊆ omegaSubspace k U ℓ₁ := by
   intro W hW
@@ -513,7 +496,7 @@ def IsLTIntersectingSet (k : ℕ) (U : Submodule F V) (ℓ t : ℕ)
   S ⊆ omegaSubspace k U ℓ ∧
     ∀ W₁ ∈ S, ∀ W₂ ∈ S, W₁ ≠ W₂ → Module.finrank F ↥(W₁ ⊓ W₂) ≤ t
 
-/-- Definitional expansion of `SubspaceCode.IsLTIntersectingSet`. -/
+/-- Definitional expansion of `IsLTIntersectingSet`. -/
 theorem isLTIntersectingSet_def (k : ℕ) (U : Submodule F V) (ℓ t : ℕ)
     (S : Set (Submodule F V)) :
     IsLTIntersectingSet k U ℓ t S ↔
@@ -521,7 +504,7 @@ theorem isLTIntersectingSet_def (k : ℕ) (U : Submodule F V) (ℓ t : ℕ)
         ∀ W₁ ∈ S, ∀ W₂ ∈ S, W₁ ≠ W₂ → Module.finrank F ↥(W₁ ⊓ W₂) ≤ t :=
   Iff.rfl
 
-/-- Characterization of `SubspaceCode.IsLTIntersectingSet`. -/
+/-- Characterization of `IsLTIntersectingSet`. -/
 @[simp, grind =]
 theorem isLTIntersectingSet_iff {k : ℕ} {U : Submodule F V} {ℓ t : ℕ}
     {S : Set (Submodule F V)} :
@@ -649,11 +632,11 @@ private lemma nonempty_maxLTIntersectingCardWith_set (F V : Type*) [Field F]
 
 /-- The largest cardinality of an $(\ell, t)$-intersecting set in `V` with respect to a fixed
 subspace `U : Submodule F V`. -/
-noncomputable def maxLTIntersectingCardWith (F V : Type*) [Field F]
+@[expose] noncomputable def maxLTIntersectingCardWith (F V : Type*) [Field F]
     [AddCommGroup V] [Module F V] (k : ℕ) (U : Submodule F V) (ℓ t : ℕ) : ℕ :=
   sSup {m : ℕ | ∃ S : Set (Submodule F V), IsLTIntersectingSet k U ℓ t S ∧ S.ncard = m}
 
-/-- Definitional expansion of `SubspaceCode.maxLTIntersectingCardWith`. -/
+/-- Definitional expansion of `maxLTIntersectingCardWith`. -/
 theorem maxLTIntersectingCardWith_def (F V : Type*) [Field F]
     [AddCommGroup V] [Module F V] (k : ℕ) (U : Submodule F V) (ℓ t : ℕ) :
     maxLTIntersectingCardWith F V k U ℓ t =
@@ -839,12 +822,12 @@ theorem maxLTIntersectingCardWith_eq_of_finrank_eq {F V : Type*} [Field F]
 
 /-- The largest cardinality $m_q(n, k, u, \ell, t)$ of an $(\ell, t)$-intersecting set in `V` with
 respect to a $u$-dimensional subspace `U ≤ V`. -/
-noncomputable def maxLTIntersectingCard (F V : Type*) [Field F]
+@[expose] noncomputable def maxLTIntersectingCard (F V : Type*) [Field F]
     [AddCommGroup V] [Module F V] (k u ℓ t : ℕ) : ℕ :=
   sSup {m : ℕ | ∃ U : Submodule F V, Module.finrank F U = u ∧
     ∃ S : Set (Submodule F V), IsLTIntersectingSet k U ℓ t S ∧ S.ncard = m}
 
-/-- Definitional expansion of `SubspaceCode.maxLTIntersectingCard`. -/
+/-- Definitional expansion of `maxLTIntersectingCard`. -/
 theorem maxLTIntersectingCard_def (F V : Type*) [Field F]
     [AddCommGroup V] [Module F V] (k u ℓ t : ℕ) :
     maxLTIntersectingCard F V k u ℓ t =
@@ -1449,4 +1432,4 @@ theorem maxLTIntersectingCard_zmod_two_fin_four_two_two_one_zero :
 
 end ConcreteWitnesses
 
-end SubspaceCode
+end Papers.arxiv_2607_07479

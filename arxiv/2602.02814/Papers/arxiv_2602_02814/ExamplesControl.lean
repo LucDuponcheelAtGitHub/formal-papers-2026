@@ -135,8 +135,8 @@ def EventTriggeredSensor {X : Type u₁} {A : Type u₂}
 
 /-- **Section 3.5 (Control with event-triggered communication, eqs. 616–624)**:
 With event-triggered threshold `r ≥ 0` (`d_X(X_t, x̂_{t|t}) ≤ r`) and smooth plant dynamics and
-cost (`F^P_t, F^c_t`), the abstract estimation error satisfies `η_t ≤ r`, `ε_t ≤ F^c_t(r)`, and
-`δ_t ≤ F^P_t(r) + r`, yielding the sub-optimality bound of Theorem 2. -/
+cost (`F^P_t, F^c_t`), the abstract estimation error satisfies `η_τ ≤ r`, `ε_τ ≤ F^c_τ(r)`, and
+`δ_τ ≤ F^P_τ(r) + r`, yielding the sub-optimality bound of Theorem 2. -/
 theorem example_5_event_triggered_control {X : Type u₁} {A : Type u₂}
     [PseudoMetricSpace X] [PolishSpace X] [MeasurableSpace X] [BorelSpace X]
     [StandardBorelSpace X] [Nonempty X]
@@ -149,22 +149,29 @@ theorem example_5_event_triggered_control {X : Type u₁} {A : Type u₂}
     {FP Fc : ℕ → ℝ → ℝ}
     (hSmooth : AbstractSmoothnessAssumption P (plantProjectionAbstraction X) FP Fc)
     (hSel : SatisfiesMeasurableSelection (abstractMDP P (plantProjectionAbstraction X)))
-    (hLip : ∀ τ, τ + 1 < P.horizon →
-      FP τ (abstractEstError P (plantProjectionAbstraction X) (eventTriggeredEst x0 g) τ) +
-          abstractEstError P (plantProjectionAbstraction X) (eventTriggeredEst x0 g) (τ + 1) = 0 ∨
-        MeasureTheory.lipENorm
-          (mdpOptimalValue (abstractMDP P (plantProjectionAbstraction X)) hSel (τ + 1)) ≠ ⊤)
     {t : ℕ} (ht : t < P.horizon) (h : History (Option X) A t) :
-    let φ := plantProjectionAbstraction X
-    let E := eventTriggeredEst x0 g
-    let ε : ℕ → ℝ := fun τ ↦ Fc τ (abstractEstError P φ E τ)
-    let δ : ℕ → ℝ := fun τ ↦ FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1)
-    abstractEstError P φ E t ≤ r ∧
-      Fc t (abstractEstError P φ E t) ≤ Fc t r ∧
+    abstractEstError P (plantProjectionAbstraction X) (eventTriggeredEst x0 g) t ≤ r ∧
+      Fc t (abstractEstError P (plantProjectionAbstraction X) (eventTriggeredEst x0 g) t) ≤
+        Fc t r ∧
       (∀ (_ht1 : t + 1 < P.horizon),
-        FP t (abstractEstError P φ E t) + abstractEstError P φ E (t + 1) ≤ FP t r + r) ∧
-      pomdpPolicyValue P (abstractCEPolicy P φ E hSel) t h - pomdpOptimalValue P t h ≤
-        2 * aisBound P.horizon ε δ (mdpOptimalValue (abstractMDP P φ) hSel) t := by
+        FP t (abstractEstError P (plantProjectionAbstraction X) (eventTriggeredEst x0 g) t) +
+          abstractEstError P (plantProjectionAbstraction X) (eventTriggeredEst x0 g) (t + 1) ≤
+          FP t r + r) ∧
+      ENNReal.ofReal (pomdpPolicyValue P
+            (abstractCEPolicy P (plantProjectionAbstraction X) (eventTriggeredEst x0 g) hSel) t h -
+          pomdpOptimalValue P t h) ≤
+        2 * aisEBound P.horizon
+          (fun τ ↦ Fc τ (abstractEstError P (plantProjectionAbstraction X)
+            (eventTriggeredEst x0 g) τ))
+          (fun τ ↦ FP τ (abstractEstError P (plantProjectionAbstraction X)
+            (eventTriggeredEst x0 g) τ) +
+            abstractEstError P (plantProjectionAbstraction X) (eventTriggeredEst x0 g) (τ + 1))
+          (mdpOptimalValue (abstractMDP P (plantProjectionAbstraction X)) hSel) t ∧
+      ENNReal.ofReal (pomdpPolicyValue P
+            (abstractCEPolicy P (plantProjectionAbstraction X) (eventTriggeredEst x0 g) hSel) t h -
+          pomdpOptimalValue P t h) ≤
+        2 * aisEBound P.horizon (fun τ ↦ Fc τ r) (fun τ ↦ FP τ r + r)
+          (mdpOptimalValue (abstractMDP P (plantProjectionAbstraction X)) hSel) t := by
   let φ := plantProjectionAbstraction X
   let E := eventTriggeredEst x0 g
   have hbound_h : ∀ τ < P.horizon, ∀ h' : History (Option X) A τ,
@@ -189,14 +196,21 @@ theorem example_5_event_triggered_control {X : Type u₁} {A : Type u₂}
     ⟨fun τ hτ h' ↦ (hbound_h τ hτ h').1, fun τ hτ ↦ ⟨r, by
       rintro _ ⟨h', rfl⟩; exact (hbound_h τ hτ h').2⟩⟩
   have heta : ∀ τ < P.horizon, abstractEstError P φ E τ ≤ r :=
-    fun τ _ ↦ abstractEstError_le P φ hr fun h' ↦ (hbound_h τ (by assumption) h').2
-  have hthm := theorem_2_main_abstract P φ (measurable_eventTriggeredEst x0 hg hGetD)
-    hSel hSmooth hFin hLip ht h
-  refine ⟨heta t ht, ?_, fun ht1 ↦ ?_, hthm⟩
-  · exact hSmooth.mono_Fc t ht (abstractEstError_nonneg P φ hFin ht) hr (heta t ht)
-  · have h1 := hSmooth.mono_FP t ht1 (abstractEstError_nonneg P φ hFin ht) hr (heta t ht)
-    have h2 := heta (t + 1) ht1
+    fun τ hτ ↦ abstractEstError_le P φ hr fun h' ↦ (hbound_h τ hτ h').2
+  have hFc_le : ∀ τ < P.horizon, Fc τ (abstractEstError P φ E τ) ≤ Fc τ r := fun τ hτ ↦
+    hSmooth.mono_Fc τ hτ (abstractEstError_nonneg P φ hFin hτ) hr (heta τ hτ)
+  have hFP_le : ∀ τ, τ + 1 < P.horizon →
+      FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1) ≤ FP τ r + r := by
+    intro τ hτ
+    have hτ0 : τ < P.horizon := by omega
+    have h1 := hSmooth.mono_FP τ hτ (abstractEstError_nonneg P φ hFin hτ0) hr (heta τ hτ0)
+    have h2 := heta (τ + 1) hτ
     linarith
+  have hthm := theorem_2_main_abstract P φ (measurable_eventTriggeredEst x0 hg hGetD)
+    hSel hSmooth hFin ht h
+  have hmono := aisEBound_mono (mdpOptimalValue (abstractMDP P φ) hSel) ht hFc_le hFP_le
+  exact ⟨heta t ht, hFc_le t ht, fun ht1 ↦ hFP_le t ht1, hthm,
+    le_trans hthm (mul_le_mul_of_nonneg_left hmono zero_le)⟩
 
 /-! ### 2. Section 3.6 & Appendix A: Control of non-homogeneous multi-particle systems -/
 
@@ -295,12 +309,14 @@ theorem lemma_4_mean_field {n : ℕ} {Y : Type u₁} {A : Type u₂} {W : Type u
       stateKernel P t (x, a) = sys.noiseDist.map (fun w ↦ sys.stepMap x a w))
     (hCostEq : ∀ t < P.horizon, ∀ (x : Fin n → ℝ) (a : A),
       P.cost t x a = sys.totalCost x a) :
-    let φ := meanFieldAbstraction sys.weights sys.weights_sum
-    let γBar : ℝ := ∑ i : Fin n, sys.weights i * sys.pertDriftBound i
-    let Fc : ℕ → ℝ → ℝ := fun _ r ↦ (sys.lipMeanCost : ℝ) * r + 2 * sys.pertCostBound
-    let FP : ℕ → ℝ → ℝ := fun _ r ↦ (sys.lipMeanDrift : ℝ) * r + 2 * γBar
-    AbstractSmoothnessAssumption P φ FP Fc := by
-  intro φ γBar Fc FP
+    AbstractSmoothnessAssumption P (meanFieldAbstraction sys.weights sys.weights_sum)
+      (fun _ r ↦ (sys.lipMeanDrift : ℝ) * r +
+        2 * (∑ i : Fin n, sys.weights i * sys.pertDriftBound i))
+      (fun _ r ↦ (sys.lipMeanCost : ℝ) * r + 2 * sys.pertCostBound) := by
+  let φ := meanFieldAbstraction sys.weights sys.weights_sum
+  let γBar : ℝ := ∑ i : Fin n, sys.weights i * sys.pertDriftBound i
+  let Fc : ℕ → ℝ → ℝ := fun _ r ↦ (sys.lipMeanCost : ℝ) * r + 2 * sys.pertCostBound
+  let FP : ℕ → ℝ → ℝ := fun _ r ↦ (sys.lipMeanDrift : ℝ) * r + 2 * γBar
   have _ : IsProbabilityMeasure sys.noiseDist := sys.isProbNoise
   have hγ_nonneg : 0 ≤ γBar :=
     Finset.sum_nonneg fun i _ ↦ mul_nonneg (sys.weights_nonneg i) (sys.pertDriftBound_nonneg i)
@@ -312,7 +328,6 @@ theorem lemma_4_mean_field {n : ℕ} {Y : Type u₁} {A : Type u₂} {W : Type u
         dsimp only [FP]
         nlinarith [(sys.lipMeanDrift).coe_nonneg]
       nonneg_FP := fun _ _ r hr ↦ by
-        dsimp only [FP]
         nlinarith [(sys.lipMeanDrift).coe_nonneg]
       concave_Fc := fun _ _ ↦
         ((LinearMap.mulLeft ℝ (sys.lipMeanCost : ℝ)).concaveOn (convex_Ici 0)).add
@@ -321,7 +336,6 @@ theorem lemma_4_mean_field {n : ℕ} {Y : Type u₁} {A : Type u₂} {W : Type u
         dsimp only [Fc]
         nlinarith [(sys.lipMeanCost).coe_nonneg]
       nonneg_Fc := fun _ _ r hr ↦ by
-        dsimp only [Fc]
         nlinarith [(sys.lipMeanCost).coe_nonneg, sys.pertCostBound_nonneg]
       lip_P := fun t ht x x' a ↦ ?_
       lip_c := fun t ht x x' a ↦ ?_ }
@@ -443,12 +457,17 @@ theorem lemma_4_mean_field {n : ℕ} {Y : Type u₁} {A : Type u₂} {W : Type u
             2 * sys.pertCostBound :=
             add_le_add (sys.meanCost_lip _ _ a) hpert_c
 
+/-- Weighted-mean abstract state estimator `ℰ_t(h_t) = ∑_{i=1}^n α_i y_t^i` (Section 3.6). -/
+@[expose] def meanFieldEst {n : ℕ} {A : Type u₁} (α : Fin n → ℝ)
+    (_τ : ℕ) (h : History (Fin n → ℝ) A _τ) : ℝ :=
+  meanFieldPhi α (lastObs h)
+
 /-- **Section 3.6 (eq. `eq:lemma1_bound`)**:
 Under coordinatewise bounded observation noise `|X^i_t - Y^i_t| ≤ r^i` a.s. and weighted-mean
 estimator `ℰ_t(h_t) = ∑_i α_i y^i_t`, we have `η_t ≤ r̄ := ∑_i α_i r^i`,
-`ε_t ≤ L^{ℓ̄} r̄ + 2 β`, `δ_t ≤ (L^{f̄} + 1) r̄ + 2 γ̄`, and if `Lip(V^{M̃}_{τ+1}) ≤ L_V`
-for all `τ`, then `W^{P, μ^ℰ}_t(h_t) - W^P_t(h_t)` is bounded by
-`2 [(T - t) (L^{ℓ̄} r̄ + 2 β) + (T - 1 - t) ((L^{f̄} + 1) r̄ + 2 γ̄) L_V]`. -/
+`ε_t ≤ L^{ℓ̄} r̄ + 2 β`, `δ_t ≤ (L^{f̄} + 1) r̄ + 2 γ̄`, and
+`W^{P, μ^ℰ}_t(h_t) - W^P_t(h_t)` is bounded in `ℝ≥0∞` by
+`2 [(T - t) (L^{ℓ̄} r̄ + 2 β) + ((L^{f̄} + 1) r̄ + 2 γ̄) ∑_{τ=t}^{T-2} Lip(V^{M̃}_{τ+1})]`. -/
 theorem example_6_mean_field_bound {n : ℕ} {A : Type u₁} {W : Type u₂}
     [MeasurableSpace A] [Nonempty A] [MeasurableSpace W]
     (P : POMDPModel (Fin n → ℝ) (Fin n → ℝ) A) (sys : MeanFieldSystem n A W)
@@ -461,25 +480,24 @@ theorem example_6_mean_field_bound {n : ℕ} {A : Type u₁} {W : Type u₂}
       P.cost t x a = sys.totalCost x a)
     (hSel : SatisfiesMeasurableSelection
       (abstractMDP P (meanFieldAbstraction sys.weights sys.weights_sum)))
-    {LV : ℝ}
-    (hLV : ∀ τ, τ + 1 < P.horizon →
-      MeasureTheory.lipENorm
-          (mdpOptimalValue (abstractMDP P (meanFieldAbstraction sys.weights sys.weights_sum))
-            hSel (τ + 1)) ≠ ⊤ ∧
-        lipConst
-          (mdpOptimalValue (abstractMDP P (meanFieldAbstraction sys.weights sys.weights_sum))
-            hSel (τ + 1)) ≤ LV)
     {t : ℕ} (ht : t < P.horizon) (h : History (Fin n → ℝ) A t) :
-    let φ := meanFieldAbstraction sys.weights sys.weights_sum
-    let E : (τ : ℕ) → History (Fin n → ℝ) A τ → ℝ :=
-      fun _ h' ↦ meanFieldPhi sys.weights (lastObs h')
-    let rBar : ℝ := ∑ i : Fin n, sys.weights i * r i
-    let γBar : ℝ := ∑ i : Fin n, sys.weights i * sys.pertDriftBound i
-    pomdpPolicyValue P (abstractCEPolicy P φ E hSel) t h - pomdpOptimalValue P t h ≤
-      2 * (((P.horizon - t : ℕ) : ℝ) * ((sys.lipMeanCost : ℝ) * rBar + 2 * sys.pertCostBound) +
-        ((P.horizon - 1 - t : ℕ) : ℝ) *
-          (((sys.lipMeanDrift : ℝ) + 1) * rBar + 2 * γBar) * LV) := by
-  intro φ E rBar γBar
+    ENNReal.ofReal (pomdpPolicyValue P
+          (abstractCEPolicy P (meanFieldAbstraction sys.weights sys.weights_sum)
+            (meanFieldEst sys.weights) hSel) t h -
+        pomdpOptimalValue P t h) ≤
+      2 * (ENNReal.ofReal (((P.horizon - t : ℕ) : ℝ) *
+            ((sys.lipMeanCost : ℝ) * (∑ i : Fin n, sys.weights i * r i) +
+              2 * sys.pertCostBound)) +
+        ENNReal.ofReal (((sys.lipMeanDrift : ℝ) + 1) * (∑ i : Fin n, sys.weights i * r i) +
+            2 * (∑ i : Fin n, sys.weights i * sys.pertDriftBound i)) *
+          ∑ τ ∈ Finset.Ico t (P.horizon - 1),
+            MeasureTheory.lipENorm
+              (mdpOptimalValue (abstractMDP P (meanFieldAbstraction sys.weights sys.weights_sum))
+                hSel (τ + 1))) := by
+  let φ := meanFieldAbstraction sys.weights sys.weights_sum
+  let E : (τ : ℕ) → History (Fin n → ℝ) A τ → ℝ := meanFieldEst sys.weights
+  let rBar : ℝ := ∑ i : Fin n, sys.weights i * r i
+  let γBar : ℝ := ∑ i : Fin n, sys.weights i * sys.pertDriftBound i
   have hrBar_nonneg : 0 ≤ rBar :=
     Finset.sum_nonneg fun i _ ↦ mul_nonneg (sys.weights_nonneg i) (hr i)
   have hγBar_nonneg : 0 ≤ γBar :=
@@ -525,8 +543,7 @@ theorem example_6_mean_field_bound {n : ℕ} {A : Type u₁} {W : Type u₂}
   have hSmooth := lemma_4_mean_field P sys hStateKer hCostEq
   have hEMeas : ∀ τ : ℕ, Measurable (E τ) := fun τ ↦
     (measurable_meanFieldPhi sys.weights).comp (measurable_lastObs τ)
-  have hthm := theorem_2_main_abstract P φ hEMeas hSel hSmooth hFin
-    (fun τ hτ ↦ Or.inr (hLV τ hτ).1) ht h
+  have hthm := theorem_2_main_abstract P φ hEMeas hSel hSmooth hFin ht h
   let C1 : ℝ := (sys.lipMeanCost : ℝ) * rBar + 2 * sys.pertCostBound
   let C2 : ℝ := ((sys.lipMeanDrift : ℝ) + 1) * rBar + 2 * γBar
   have hC1_nonneg : 0 ≤ C1 := add_nonneg
@@ -535,55 +552,133 @@ theorem example_6_mean_field_bound {n : ℕ} {A : Type u₁} {W : Type u₂}
   have hC2_nonneg : 0 ≤ C2 := add_nonneg
     (mul_nonneg (by linarith [(sys.lipMeanDrift).coe_nonneg]) hrBar_nonneg)
     (mul_nonneg (by norm_num) hγBar_nonneg)
-  have hbnd : aisBound P.horizon
-      (fun τ ↦ (sys.lipMeanCost : ℝ) * abstractEstError P φ E τ + 2 * sys.pertCostBound)
-      (fun τ ↦ ((sys.lipMeanDrift : ℝ) * abstractEstError P φ E τ + 2 * γBar) +
-        abstractEstError P φ E (τ + 1))
-      (mdpOptimalValue (abstractMDP P φ) hSel) t ≤
-      ((P.horizon - t : ℕ) : ℝ) * C1 + ((P.horizon - 1 - t : ℕ) : ℝ) * C2 * LV := by
-    rw [aisBound_of_lt _ _ _ ht]
-    have hfirst :
-        (sys.lipMeanCost : ℝ) * abstractEstError P φ E t + 2 * sys.pertCostBound ≤ C1 := by
-      dsimp only [C1]
-      gcongr
-      exact heta t ht
-    have hsum : ∑ τ ∈ Finset.Ico t (P.horizon - 1),
-        (((sys.lipMeanDrift : ℝ) * abstractEstError P φ E τ + 2 * γBar +
-          abstractEstError P φ E (τ + 1)) *
-          lipConst (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1)) +
-          ((sys.lipMeanCost : ℝ) * abstractEstError P φ E (τ + 1) + 2 * sys.pertCostBound)) ≤
-        ((P.horizon - 1 - t : ℕ) : ℝ) * (C2 * LV + C1) := by
-      calc ∑ τ ∈ Finset.Ico t (P.horizon - 1), _
-          ≤ ∑ _ ∈ Finset.Ico t (P.horizon - 1), (C2 * LV + C1) := by
-            refine Finset.sum_le_sum fun τ hτ ↦ ?_
-            rw [Finset.mem_Ico] at hτ
-            have hτ1 : τ + 1 < P.horizon := by omega
-            have hd1 : (sys.lipMeanDrift : ℝ) * abstractEstError P φ E τ + 2 * γBar +
-                abstractEstError P φ E (τ + 1) ≤ C2 := by
-              dsimp only [C2]
-              have h_a :=
-                mul_le_mul_of_nonneg_left (heta τ (by omega)) (sys.lipMeanDrift).coe_nonneg
-              have h_b := heta (τ + 1) hτ1
-              linarith
-            have hc1 : (sys.lipMeanCost : ℝ) * abstractEstError P φ E (τ + 1) +
-                2 * sys.pertCostBound ≤ C1 := by
-              dsimp only [C1]
-              gcongr
-              exact heta (τ + 1) hτ1
-            have hprod : ((sys.lipMeanDrift : ℝ) * abstractEstError P φ E τ + 2 * γBar +
-                abstractEstError P φ E (τ + 1)) *
-                lipConst (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1)) ≤ C2 * LV :=
-              mul_le_mul hd1 (hLV τ hτ1).2 (lipConst_nonneg _) hC2_nonneg
-            linarith
-        _ = ((P.horizon - 1 - t : ℕ) : ℝ) * (C2 * LV + C1) := by
-            simp [Nat.card_Ico]; ring
+  have hε_le : ∀ τ < P.horizon,
+      (sys.lipMeanCost : ℝ) * abstractEstError P φ E τ + 2 * sys.pertCostBound ≤ C1 := by
+    intro τ hτ
+    dsimp only [C1]
+    gcongr
+    exact heta τ hτ
+  have hδ_le : ∀ τ, τ + 1 < P.horizon →
+      ((sys.lipMeanDrift : ℝ) * abstractEstError P φ E τ + 2 * γBar) +
+        abstractEstError P φ E (τ + 1) ≤ C2 := by
+    intro τ hτ1
+    dsimp only [C2]
+    have h_a := mul_le_mul_of_nonneg_left (heta τ (by omega)) (sys.lipMeanDrift).coe_nonneg
+    have h_b := heta (τ + 1) hτ1
+    linarith
+  have hmono := aisEBound_mono (mdpOptimalValue (abstractMDP P φ) hSel) ht hε_le hδ_le
+  have heq_const :
+      aisEBound P.horizon (fun _ ↦ C1) (fun _ ↦ C2)
+          (mdpOptimalValue (abstractMDP P φ) hSel) t =
+        ENNReal.ofReal (((P.horizon - t : ℕ) : ℝ) * C1) +
+          ENNReal.ofReal C2 * ∑ τ ∈ Finset.Ico t (P.horizon - 1),
+            MeasureTheory.lipENorm (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1)) := by
+    rw [aisEBound_of_lt _ _ _ ht]
+    simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
     have hcount : ((P.horizon - t : ℕ) : ℝ) = 1 + ((P.horizon - 1 - t : ℕ) : ℝ) := by
       have hnat : P.horizon - t = 1 + (P.horizon - 1 - t) := by omega
       exact_mod_cast hnat
-    rw [hcount]
-    linarith
-  dsimp only [C1, C2] at hbnd
-  linarith
+    have hmul : ENNReal.ofReal (((P.horizon - t : ℕ) : ℝ) * C1) =
+        ENNReal.ofReal C1 + ((P.horizon - 1 - t : ℕ) : ℝ≥0∞) * ENNReal.ofReal C1 := by
+      rw [hcount, add_mul, one_mul,
+        ENNReal.ofReal_add hC1_nonneg (mul_nonneg (Nat.cast_nonneg _) hC1_nonneg),
+        ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
+    rw [hmul]
+    abel
+  refine le_trans hthm (mul_le_mul_of_nonneg_left ?_ zero_le)
+  rw [← heq_const]
+  exact hmono
+
+/-- Real-valued specialization of `example_6_mean_field_bound` when `Lip(V^{M̃}_{τ+1}) < ∞`
+(or `δ̄ = 0`) for `t ≤ τ < T - 1`, preserving the exact stagewise sum
+`∑_{τ=t}^{T-2} Lip(V^{M̃}_{τ+1})`. -/
+theorem example_6_mean_field_bound_real {n : ℕ} {A : Type u₁} {W : Type u₂}
+    [MeasurableSpace A] [Nonempty A] [MeasurableSpace W]
+    (P : POMDPModel (Fin n → ℝ) (Fin n → ℝ) A) (sys : MeanFieldSystem n A W)
+    (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i)
+    (hNoise : ∀ t < P.horizon, ∀ h : History (Fin n → ℝ) A t,
+      ∀ᵐ x ∂beliefState P t h, ∀ i : Fin n, |x i - lastObs h i| ≤ r i)
+    (hStateKer : ∀ t, t + 1 < P.horizon → ∀ (x : Fin n → ℝ) (a : A),
+      stateKernel P t (x, a) = sys.noiseDist.map (fun w ↦ sys.stepMap x a w))
+    (hCostEq : ∀ t < P.horizon, ∀ (x : Fin n → ℝ) (a : A),
+      P.cost t x a = sys.totalCost x a)
+    (hSel : SatisfiesMeasurableSelection
+      (abstractMDP P (meanFieldAbstraction sys.weights sys.weights_sum)))
+    {t : ℕ} (ht : t < P.horizon)
+    (hLip : ∀ τ, t ≤ τ → τ + 1 < P.horizon →
+      ((sys.lipMeanDrift : ℝ) + 1) * (∑ i : Fin n, sys.weights i * r i) +
+          2 * (∑ i : Fin n, sys.weights i * sys.pertDriftBound i) = 0 ∨
+        MeasureTheory.lipENorm
+            (mdpOptimalValue (abstractMDP P (meanFieldAbstraction sys.weights sys.weights_sum))
+              hSel (τ + 1)) ≠ ⊤)
+    (h : History (Fin n → ℝ) A t) :
+    pomdpPolicyValue P
+          (abstractCEPolicy P (meanFieldAbstraction sys.weights sys.weights_sum)
+            (meanFieldEst sys.weights) hSel) t h -
+        pomdpOptimalValue P t h ≤
+      2 * (((P.horizon - t : ℕ) : ℝ) *
+            ((sys.lipMeanCost : ℝ) * (∑ i : Fin n, sys.weights i * r i) +
+              2 * sys.pertCostBound) +
+        (((sys.lipMeanDrift : ℝ) + 1) * (∑ i : Fin n, sys.weights i * r i) +
+            2 * (∑ i : Fin n, sys.weights i * sys.pertDriftBound i)) *
+          ∑ τ ∈ Finset.Ico t (P.horizon - 1),
+            lipConst
+              (mdpOptimalValue (abstractMDP P (meanFieldAbstraction sys.weights sys.weights_sum))
+                hSel (τ + 1))) := by
+  let φ := meanFieldAbstraction sys.weights sys.weights_sum
+  let E : (τ : ℕ) → History (Fin n → ℝ) A τ → ℝ := meanFieldEst sys.weights
+  let rBar : ℝ := ∑ i : Fin n, sys.weights i * r i
+  let γBar : ℝ := ∑ i : Fin n, sys.weights i * sys.pertDriftBound i
+  have he := example_6_mean_field_bound P sys r hr hNoise hStateKer hCostEq hSel ht h
+  have hrBar_nonneg : 0 ≤ rBar :=
+    Finset.sum_nonneg fun i _ ↦ mul_nonneg (sys.weights_nonneg i) (hr i)
+  have hγBar_nonneg : 0 ≤ γBar :=
+    Finset.sum_nonneg fun i _ ↦ mul_nonneg (sys.weights_nonneg i) (sys.pertDriftBound_nonneg i)
+  let C1 : ℝ := (sys.lipMeanCost : ℝ) * rBar + 2 * sys.pertCostBound
+  let C2 : ℝ := ((sys.lipMeanDrift : ℝ) + 1) * rBar + 2 * γBar
+  have hC1_nonneg : 0 ≤ C1 := add_nonneg
+    (mul_nonneg (sys.lipMeanCost).coe_nonneg hrBar_nonneg)
+    (mul_nonneg (by norm_num) sys.pertCostBound_nonneg)
+  have hC2_nonneg : 0 ≤ C2 := add_nonneg
+    (mul_nonneg (by linarith [(sys.lipMeanDrift).coe_nonneg]) hrBar_nonneg)
+    (mul_nonneg (by norm_num) hγBar_nonneg)
+  let RHS : ℝ := 2 * (((P.horizon - t : ℕ) : ℝ) * C1 +
+    C2 * ∑ τ ∈ Finset.Ico t (P.horizon - 1),
+      lipConst (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1)))
+  have hRHS_nonneg : 0 ≤ RHS := mul_nonneg (by norm_num)
+    (add_nonneg (mul_nonneg (Nat.cast_nonneg _) hC1_nonneg)
+      (mul_nonneg hC2_nonneg (Finset.sum_nonneg fun _ _ ↦ lipConst_nonneg _)))
+  have hsum_eq :
+      ENNReal.ofReal C2 * ∑ τ ∈ Finset.Ico t (P.horizon - 1),
+          MeasureTheory.lipENorm (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1)) =
+        ENNReal.ofReal (C2 * ∑ τ ∈ Finset.Ico t (P.horizon - 1),
+          lipConst (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1))) := by
+    rw [Finset.mul_sum, ENNReal.ofReal_mul hC2_nonneg,
+      ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ lipConst_nonneg _), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun τ hτ ↦ ?_
+    rw [Finset.mem_Ico] at hτ
+    rcases hLip τ hτ.1 (by omega) with h0 | hnt
+    · have hC2_0 : C2 = 0 := h0
+      simp [hC2_0]
+    · rw [lipConst_apply, ENNReal.ofReal_toReal hnt]
+  have hrhs_eq :
+      2 * (ENNReal.ofReal (((P.horizon - t : ℕ) : ℝ) * C1) +
+          ENNReal.ofReal C2 * ∑ τ ∈ Finset.Ico t (P.horizon - 1),
+            MeasureTheory.lipENorm (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1))) =
+        ENNReal.ofReal RHS := by
+    dsimp only [RHS, C1, C2]
+    rw [hsum_eq, ← ENNReal.ofReal_add (mul_nonneg (Nat.cast_nonneg _) hC1_nonneg)
+      (mul_nonneg hC2_nonneg (Finset.sum_nonneg fun _ _ ↦ lipConst_nonneg _)),
+      ← (by rw [ENNReal.ofReal_mul (by norm_num)]; norm_num :
+        ENNReal.ofReal (2 * (((P.horizon - t : ℕ) : ℝ) * C1 +
+          C2 * ∑ τ ∈ Finset.Ico t (P.horizon - 1),
+            lipConst (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1)))) =
+        2 * ENNReal.ofReal (((P.horizon - t : ℕ) : ℝ) * C1 +
+          C2 * ∑ τ ∈ Finset.Ico t (P.horizon - 1),
+            lipConst (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1))))]
+  dsimp only [C1, C2, RHS] at hrhs_eq
+  rw [hrhs_eq] at he
+  exact (ENNReal.ofReal_le_ofReal_iff hRHS_nonneg).1 he
 
 private def trivialMeanFieldSys : MeanFieldSystem 1 Unit Unit where
   weights := fun _ ↦ 1
@@ -608,12 +703,12 @@ private def trivialMeanFieldSys : MeanFieldSystem 1 Unit Unit where
   pertCostBound_nonneg := le_rfl
   pertCost_abs_le := fun _ _ ↦ by simp
 
-private def trivialMeanFieldPOMDP : POMDPModel (Fin 1 → ℝ) Unit Unit where
+private def trivialMeanFieldPOMDP : POMDPModel (Fin 1 → ℝ) (Fin 1 → ℝ) Unit where
   horizon := 2
-  initDist := Measure.dirac ((fun _ ↦ (0 : ℝ)), ())
+  initDist := Measure.dirac ((fun _ ↦ (0 : ℝ)), (fun _ ↦ (0 : ℝ)))
   isProbInit := inferInstance
   kernel := fun _ ↦
-    Kernel.deterministic (fun _ : (Fin 1 → ℝ) × Unit ↦ ((fun _ ↦ (0 : ℝ)), ()))
+    Kernel.deterministic (fun _ : (Fin 1 → ℝ) × Unit ↦ ((fun _ ↦ (0 : ℝ)), (fun _ ↦ (1 : ℝ))))
       measurable_const
   isMarkovKernel := fun _ ↦ inferInstance
   cost := fun _ _ _ ↦ 0
@@ -641,245 +736,295 @@ private lemma trivialMeanField_costEq :
   intro t _ x a
   simp [trivialMeanFieldPOMDP, trivialMeanFieldSys, MeanFieldSystem.totalCost]
 
+private instance instMeasurableSingletonClassHistory {Y A : Type*} [MeasurableSpace Y]
+    [MeasurableSingletonClass Y] [MeasurableSpace A] [MeasurableSingletonClass A] :
+    ∀ t : ℕ, MeasurableSingletonClass (History Y A t)
+  | 0 => ⟨fun h ↦ by
+      have hpre : ({h} : Set (History Y A 0)) =
+          historyZeroMeasurableEquiv Y A ⁻¹' {historyZeroMeasurableEquiv Y A h} := by
+        ext h'; simp [(historyZeroMeasurableEquiv Y A).injective.eq_iff]
+      rw [hpre]
+      exact (measurableSet_singleton (historyZeroMeasurableEquiv Y A h)).preimage
+        (historyZeroMeasurableEquiv Y A).measurable⟩
+  | t + 1 =>
+    have : MeasurableSingletonClass (History Y A t) := instMeasurableSingletonClassHistory t
+    ⟨fun h ↦ by
+      have hpre : ({h} : Set (History Y A (t + 1))) =
+          historySuccMeasurableEquiv Y A t ⁻¹' {historySuccMeasurableEquiv Y A t h} := by
+        ext h'; simp [(historySuccMeasurableEquiv Y A t).injective.eq_iff]
+      rw [hpre]
+      exact (measurableSet_singleton (historySuccMeasurableEquiv Y A t h)).preimage
+        (historySuccMeasurableEquiv Y A t).measurable⟩
+
+private lemma ae_dirac_of_holds {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
+    {a : α} {Q : α → Prop} (hQ : Q a) : ∀ᵐ x ∂Measure.dirac a, Q x :=
+  ae_iff.2 (measure_mono_null
+    (show {x | ¬ Q x} ⊆ {a}ᶜ from fun _ hx heq ↦ hx (Set.mem_singleton_iff.1 heq ▸ hQ))
+    (by rw [Measure.dirac_apply' _ (measurableSet_singleton a).compl]; simp))
+
 /-- **Section 3.6 Counterexample (`README.md#formalization-notes`)**:
 In Section 3.6 (eq. 722), the paper writes `δ_t ≤ L^{f̄} r̄ + 2 γ̄`, omitting the `+ η_{t+1} ≤ r̄`
 term from Theorem 2's `δ_t = F^P_t(η_t) + η_{t+1}`. On a 1-particle (`n = 1`), 2-stage (`T = 2`)
-system with `L^{f̄} = 0`, `γ̄ = 0`, `r̄ = 1`, `η_0 = 0 ≤ r̄`, and `η_1 = 1 ≤ r̄`, all standing
-assumptions of Section 3.6 hold while `δ_0 = F^P_0(η_0) + η_1 = 1 > 0 = L^{f̄} r̄ + 2 γ̄`. -/
+mean-field system with observation space `Y = Fin 1 → ℝ`, observation noise bound
+`r = fun _ ↦ 1` (`r̄ = 1`) holding almost surely under `P.initDist`, `P.kernel`, and every
+policy-induced `trajMeasure`, and Section 3.6's weighted-mean estimator
+`ℰ_t(h_t) = ∑_i α_i y_t^i` (`meanFieldPhi sys.weights (lastObs h_t)`), all standing assumptions
+of Section 3.6 hold on the probability-1 realized histories `h_0` (`η_0(h_0) = 0 ≤ r̄`) and `h_1`
+(`η_1(h_1) = 1 ≤ r̄`), while `L^{f̄} r̄ + 2 γ̄ = 0 < 1 = (L^{f̄} η_0(h_0) + 2 γ̄) + η_1(h_1)`. -/
 theorem example_6_delta_typo_counterexample :
-    ∃ (P : POMDPModel (Fin 1 → ℝ) Unit Unit) (sys : MeanFieldSystem 1 Unit Unit)
-      (E : (τ : ℕ) → History Unit Unit τ → ℝ) (rBar : ℝ),
+    ∃ (P : POMDPModel (Fin 1 → ℝ) (Fin 1 → ℝ) Unit) (sys : MeanFieldSystem 1 Unit Unit)
+      (r : Fin 1 → ℝ) (h0 : History (Fin 1 → ℝ) Unit 0) (h1 : History (Fin 1 → ℝ) Unit 1),
       P.horizon = 2 ∧
-      0 ≤ rBar ∧
+      (∀ i, 0 ≤ r i) ∧
       (∀ t, t + 1 < P.horizon → ∀ (x : Fin 1 → ℝ) (a : Unit),
         stateKernel P t (x, a) = sys.noiseDist.map (fun w ↦ sys.stepMap x a w)) ∧
       (∀ t < P.horizon, ∀ (x : Fin 1 → ℝ) (a : Unit),
         P.cost t x a = sys.totalCost x a) ∧
-      let φ := meanFieldAbstraction sys.weights sys.weights_sum
-      let γBar : ℝ := ∑ i : Fin 1, sys.weights i * sys.pertDriftBound i
-      FiniteAbstractEstimationError P φ E ∧
-      (∀ t < P.horizon, abstractEstError P φ E t ≤ rBar) ∧
-      (sys.lipMeanDrift : ℝ) * rBar + 2 * γBar <
-        ((sys.lipMeanDrift : ℝ) * abstractEstError P φ E 0 + 2 * γBar) +
-          abstractEstError P φ E 1 := by
+      (∀ᵐ p ∂P.initDist, ∀ i : Fin 1, |p.1 i - p.2 i| ≤ r i) ∧
+      (∀ t, t + 1 < P.horizon → ∀ (x : Fin 1 → ℝ) (a : Unit),
+        ∀ᵐ p ∂P.kernel t (x, a), ∀ i : Fin 1, |p.1 i - p.2 i| ≤ r i) ∧
+      (∀ (μ : HistoryPolicy (Fin 1 → ℝ) Unit) (hμ : MeasurableHistoryPolicy μ)
+        (t : ℕ), t < P.horizon →
+          ∀ᵐ (p : (Fin 1 → ℝ) × History (Fin 1 → ℝ) Unit t) ∂trajMeasure P μ hμ t,
+            ∀ i : Fin 1, |p.1 i - lastObs p.2 i| ≤ r i) ∧
+      (∀ (μ : HistoryPolicy (Fin 1 → ℝ) Unit) (hμ : MeasurableHistoryPolicy μ),
+        ((trajMeasure P μ hμ 0).map Prod.swap).fst {h0} = 1 ∧
+        ((trajMeasure P μ hμ 1).map Prod.swap).fst {h1} = 1) ∧
+      condExpState P 0
+          (fun x ↦ dist (meanFieldPhi sys.weights x) (meanFieldPhi sys.weights (lastObs h0)))
+          h0 ≤ ∑ i : Fin 1, sys.weights i * r i ∧
+      condExpState P 1
+          (fun x ↦ dist (meanFieldPhi sys.weights x) (meanFieldPhi sys.weights (lastObs h1)))
+          h1 ≤ ∑ i : Fin 1, sys.weights i * r i ∧
+      (sys.lipMeanDrift : ℝ) * (∑ i : Fin 1, sys.weights i * r i) +
+          2 * (∑ i : Fin 1, sys.weights i * sys.pertDriftBound i) <
+        ((sys.lipMeanDrift : ℝ) *
+            condExpState P 0
+              (fun x ↦ dist (meanFieldPhi sys.weights x) (meanFieldPhi sys.weights (lastObs h0)))
+              h0 +
+          2 * (∑ i : Fin 1, sys.weights i * sys.pertDriftBound i)) +
+          condExpState P 1
+            (fun x ↦ dist (meanFieldPhi sys.weights x) (meanFieldPhi sys.weights (lastObs h1)))
+            h1 := by
   let xZero : Fin 1 → ℝ := fun _ ↦ 0
+  let xOne : Fin 1 → ℝ := fun _ ↦ 1
   let sys := trivialMeanFieldSys
   let P := trivialMeanFieldPOMDP
-  let E : (τ : ℕ) → History Unit Unit τ → ℝ := fun τ _ ↦ if τ = 0 then 0 else 1
-  refine ⟨P, sys, E, 1, rfl, zero_le_one, trivialMeanField_stateKer, trivialMeanField_costEq, ?_⟩
-  intro φ γBar
-  have hbel0 : ∀ h : History Unit Unit 0, beliefState P 0 h = Measure.dirac xZero := by
-    intro h
-    cases h with
-    | init y =>
-      cases y
-      have hdis :=
-        beliefState_disintegrates_trajMeasure P (fun _ _ ↦ ()) (fun _ ↦ measurable_const) 0
-      have hswap : ((trajMeasure P (fun _ _ ↦ ()) (fun _ ↦ measurable_const) 0).map Prod.swap) =
-          Measure.dirac (History.init (), xZero) := by
+  let r : Fin 1 → ℝ := fun _ ↦ 1
+  let h0 : History (Fin 1 → ℝ) Unit 0 := History.init xZero
+  let h1 : History (Fin 1 → ℝ) Unit 1 := History.step h0 () xOne
+  have htraj0 : ∀ (μ : HistoryPolicy (Fin 1 → ℝ) Unit) (hμ : MeasurableHistoryPolicy μ),
+      trajMeasure P μ hμ 0 = Measure.dirac (xZero, h0) := by
+    intro μ hμ
+    rw [trajMeasure_zero]
+    dsimp only [P, trivialMeanFieldPOMDP]
+    have hf0 : Measurable (fun p : (Fin 1 → ℝ) × (Fin 1 → ℝ) ↦
+        (p.1, History.init (A := Unit) p.2)) :=
+      measurable_fst.prodMk (measurable_historyInit.comp measurable_snd)
+    rw [Measure.map_dirac' hf0]
+  have htraj1 : ∀ (μ : HistoryPolicy (Fin 1 → ℝ) Unit) (hμ : MeasurableHistoryPolicy μ),
+      trajMeasure P μ hμ 1 = Measure.dirac (xZero, h1) := by
+    intro μ hμ
+    rw [trajMeasure_succ, htraj0 μ hμ]
+    have hstep_meas : Measurable (fun q : ((Fin 1 → ℝ) × History (Fin 1 → ℝ) Unit 0) ×
+        ((Fin 1 → ℝ) × (Fin 1 → ℝ)) ↦ (q.2.1, History.step q.1.2 (μ 0 q.1.2) q.2.2)) :=
+      measurable_snd.fst.prodMk
+        ((measurable_historyStep 0).comp
+          (measurable_fst.snd.prodMk (((hμ 0).comp measurable_fst.snd).prodMk measurable_snd.snd)))
+    have hact_meas : Measurable (fun q : ((Fin 1 → ℝ) × History (Fin 1 → ℝ) Unit 0) ×
+        ((Fin 1 → ℝ) × History (Fin 1 → ℝ) Unit 0) ↦ (q.1.1, μ 0 q.1.2)) :=
+      measurable_fst.fst.prodMk ((hμ 0).comp measurable_fst.snd)
+    have hdir : trajStepKernel P μ 0 (hμ 0) (xZero, h0) = Measure.dirac (xZero, h1) := by
+      rw [trajStepKernel_eq, Kernel.map_apply _ hstep_meas]
+      have hid_dir :
+          (Kernel.id (α := (Fin 1 → ℝ) × History (Fin 1 → ℝ) Unit 0) ⊗ₖ
+            Kernel.comap (P.kernel 0) (fun q ↦ (q.1.1, μ 0 q.1.2)) hact_meas) (xZero, h0) =
+          Measure.dirac ((xZero, h0), (xZero, xOne)) := by
         ext M hM
-        rw [trajMeasure_zero]
-        dsimp [P, trivialMeanFieldPOMDP]
-        have hf0 : Measurable (fun p : (Fin 1 → ℝ) × Unit ↦ (p.1, History.init (A := Unit) p.2)) :=
-          measurable_fst.prodMk (measurable_historyInit.comp measurable_snd)
-        rw [Measure.map_apply measurable_swap hM, Measure.map_apply hf0 (measurable_swap hM),
-          Measure.dirac_apply' _ (hf0 (measurable_swap hM)), Measure.dirac_apply' _ hM]
+        rw [Kernel.compProd_apply hM, Kernel.id_apply]
+        simp_rw [Kernel.comap_apply]
+        dsimp only [P, trivialMeanFieldPOMDP]
+        simp_rw [Kernel.deterministic_apply, Measure.dirac_apply' _ (measurable_prodMk_left hM)]
+        have hind : (fun b : (Fin 1 → ℝ) × History (Fin 1 → ℝ) Unit 0 ↦
+            (Prod.mk b ⁻¹' M).indicator (1 : (Fin 1 → ℝ) × (Fin 1 → ℝ) → ℝ≥0∞)
+              (xZero, xOne)) = fun b ↦ M.indicator (fun _ ↦ 1) (b, (xZero, xOne)) := by
+          ext b; by_cases hb : (b, (xZero, xOne)) ∈ M <;> simp [hb]
+        have hf_meas : Measurable (fun b : (Fin 1 → ℝ) × History (Fin 1 → ℝ) Unit 0 ↦
+            M.indicator (fun _ ↦ (1 : ℝ≥0∞)) (b, (xZero, xOne))) :=
+          (measurable_const.indicator hM).comp (measurable_id.prodMk measurable_const)
+        rw [hind, lintegral_dirac' _ hf_meas, Measure.dirac_apply' _ hM]
         rfl
-      have hfst : (Measure.dirac (History.init (A := Unit) (), xZero)).fst =
-          Measure.dirac (History.init (A := Unit) ()) := by
-        ext M hM
-        rw [Measure.fst, Measure.map_apply measurable_fst hM,
-          Measure.dirac_apply' _ (measurable_fst hM), Measure.dirac_apply' _ hM]
-        rfl
-      rw [hswap, hfst] at hdis
-      let U : Set (History Unit Unit 0 × (Fin 1 → ℝ)) := Prod.snd ⁻¹' {xZero}ᶜ
-      have hU : MeasurableSet U := measurable_snd (measurableSet_singleton xZero).compl
-      have hU0 : (Measure.dirac (History.init ()) ⊗ₘ beliefState P 0) U = 0 := by
-        rw [hdis, Measure.dirac_apply' _ hU]
-        simp [U]
-      rw [Measure.compProd_apply hU,
-        lintegral_dirac' (History.init (A := Unit) ()) (Kernel.measurable_kernel_prodMk_left hU)]
-        at hU0
-      have hpreU : Prod.mk (History.init (A := Unit) ()) ⁻¹' U = {xZero}ᶜ := by
-        ext x; simp [U]
-      have hcompl0 : beliefState P 0 (History.init ()) {xZero}ᶜ = 0 := by
-        simpa [hpreU] using hU0
-      have hsing1 : beliefState P 0 (History.init ()) {xZero} = 1 :=
-        (prob_compl_eq_zero_iff (measurableSet_singleton xZero)).1 hcompl0
-      ext M hM
-      rw [Measure.dirac_apply' _ hM]
-      by_cases hx : xZero ∈ M
-      · simp only [Set.indicator_of_mem hx, Pi.one_apply]
-        apply le_antisymm prob_le_one
-        calc (1 : ℝ≥0∞) = beliefState P 0 (History.init ()) {xZero} := hsing1.symm
-          _ ≤ beliefState P 0 (History.init ()) M :=
-              measure_mono (Set.singleton_subset_iff.2 hx)
-      · simp only [Set.indicator_of_notMem hx]
-        exact measure_mono_null (Set.subset_compl_singleton_iff.2 hx) hcompl0
-  have hbel1 : ∀ h : History Unit Unit 1, beliefState P 1 h = Measure.dirac xZero := by
-    intro h
-    cases h with
-    | step h0 a y1 =>
-      cases h0 with
-      | init y0 =>
-        cases y0; cases a; cases y1
-        have hpred : predBelief P 0 (History.init (), ()) = Measure.dirac (xZero, ()) := by
-          rw [predBelief_apply]
-          ext M hM
-          rw [Measure.bind_apply hM (Kernel.aemeasurable _), hbel0 (History.init ()),
-            lintegral_dirac' _ (Kernel.measurable_coe _ hM), Kernel.comap_apply]
-          dsimp [P, trivialMeanFieldPOMDP]
-          rw [Kernel.deterministic_apply, Measure.dirac_apply' _ hM]
-        have hpredObs : predObsBelief P 0 (History.init (), ()) = Measure.dirac () := by
-          ext M hM
-          rw [predObsBelief_apply, hpred, Measure.snd, Measure.map_apply measurable_snd hM,
-            Measure.dirac_apply' _ (measurable_snd hM), Measure.dirac_apply' _ hM]
-          rfl
-        have h_int := integral_predBelief_eq P 0 (History.init ()) ()
-          (g := fun q : (Fin 1 → ℝ) × Unit ↦ if q.1 = xZero then (0 : ℝ) else 1)
-          (Measurable.ite (measurableSet_eq_fun measurable_fst measurable_const)
-            measurable_const measurable_const)
-          (B := 1) (fun q ↦ by split_ifs <;> norm_num)
-        rw [hpred, hpredObs, integral_dirac, integral_dirac] at h_int
-        simp only [↓reduceIte] at h_int
-        have hzero_ae : ∀ᵐ s' ∂beliefState P 1 (History.step (History.init ()) () ()),
-            (if s' = xZero then (0 : ℝ) else 1) = 0 := by
-          have hint_g : Integrable (fun s' : Fin 1 → ℝ ↦ if s' = xZero then (0 : ℝ) else 1)
-              (beliefState P 1 (History.step (History.init ()) () ())) :=
-            Integrable.of_bound
-              (Measurable.ite (measurableSet_eq_fun measurable_id measurable_const)
-                measurable_const measurable_const).aestronglyMeasurable 1
-              (.of_forall fun s' ↦ by split_ifs <;> norm_num)
-          exact (integral_eq_zero_iff_of_nonneg
-            (fun s' ↦ by split_ifs <;> norm_num) hint_g).1 h_int.symm
-        ext M hM
-        rw [Measure.dirac_apply' _ hM]
-        have h1 : ∀ᵐ s' ∂beliefState P 1 (History.step (History.init ()) () ()),
-            M.indicator (fun _ ↦ (1 : ℝ≥0∞)) s' = M.indicator (fun _ ↦ (1 : ℝ≥0∞)) xZero := by
-          filter_upwards [hzero_ae] with s' hs'
-          have hsq : s' = xZero := by by_contra hne; simp [hne] at hs'
-          rw [hsq]
-        calc beliefState P 1 (History.step (History.init ()) () ()) M
-            = ∫⁻ s', M.indicator 1 s'
-                ∂beliefState P 1 (History.step (History.init ()) () ()) :=
-              (lintegral_indicator_one hM).symm
-          _ = ∫⁻ _ : Fin 1 → ℝ, M.indicator (fun _ ↦ (1 : ℝ≥0∞)) xZero
-                ∂beliefState P 1 (History.step (History.init ()) () ()) :=
-              lintegral_congr_ae h1
-          _ = M.indicator (fun _ ↦ (1 : ℝ≥0∞)) xZero := by simp
-  have hcond : ∀ t < P.horizon, ∀ h : History Unit Unit t,
-      Integrable (fun x ↦ dist (φ.phi x) (E t h)) (beliefState P t h) ∧
-        condExpState P t (fun x ↦ dist (φ.phi x) (E t h)) h = if t = 0 then 0 else 1 := by
-    intro t ht h
-    cases t with
-    | zero =>
-      refine ⟨?_, ?_⟩
-      · rw [hbel0 h]; exact integrable_dirac (by norm_num)
-      · rw [condExpState_apply, hbel0 h, integral_dirac]
-        simp [φ, meanFieldAbstraction, meanFieldPhi, sys, trivialMeanFieldSys, E, xZero]
-    | succ m =>
-      have hm0 : m = 0 := by dsimp [P, trivialMeanFieldPOMDP] at ht; omega
-      subst hm0
-      refine ⟨?_, ?_⟩
-      · rw [hbel1 h]; exact integrable_dirac (by norm_num)
-      · rw [condExpState_apply, hbel1 h, integral_dirac]
-        simp [φ, meanFieldAbstraction, meanFieldPhi, sys, trivialMeanFieldSys, E, xZero]
-  have hFin : FiniteAbstractEstimationError P φ E :=
-    ⟨fun t ht h ↦ (hcond t ht h).1, fun t ht ↦ ⟨1, by
-      rintro _ ⟨h, rfl⟩
-      dsimp only
-      rw [(hcond t ht h).2]
-      split_ifs <;> norm_num⟩⟩
-  have h0_eq : abstractEstError P φ E 0 = 0 := by
-    apply le_antisymm
-    · refine abstractEstError_le P φ le_rfl fun h ↦ ?_
-      change condExpState P 0 (fun x ↦ dist (φ.phi x) (E 0 h)) h ≤ 0
-      rw [(hcond 0 (by dsimp [P, trivialMeanFieldPOMDP]; omega) h).2]
+      rw [hid_dir, Measure.map_dirac' hstep_meas]
+    rw [Measure.dirac_bind (Kernel.measurable _), hdir]
+  let μ₀ : HistoryPolicy (Fin 1 → ℝ) Unit := fun _ _ ↦ ()
+  have hμ₀ : MeasurableHistoryPolicy μ₀ := fun _ ↦ measurable_const
+  have hbel0 : beliefState P 0 h0 = Measure.dirac xZero := by
+    have hdis := beliefState_disintegrates_trajMeasure P μ₀ hμ₀ 0
+    have hswap : (trajMeasure P μ₀ hμ₀ 0).map Prod.swap = Measure.dirac (h0, xZero) := by
+      rw [htraj0 μ₀ hμ₀, Measure.map_dirac' measurable_swap]; rfl
+    rw [hswap, show (Measure.dirac (h0, xZero)).fst = Measure.dirac h0 by
+      rw [Measure.fst, Measure.map_dirac' measurable_fst]] at hdis
+    ext M hM
+    have heq := congr_arg (fun ν : Measure _ ↦ ν (Set.univ ×ˢ M)) hdis
+    rw [Measure.compProd_apply (MeasurableSet.univ.prod hM)] at heq
+    have hfn : (fun a : History (Fin 1 → ℝ) Unit 0 ↦
+        beliefState P 0 a (Prod.mk a ⁻¹' (Set.univ ×ˢ M))) =
+        fun a ↦ beliefState P 0 a M := by ext a; simp
+    rw [hfn, lintegral_dirac' _ (Kernel.measurable_coe _ hM),
+      Measure.dirac_apply' _ (MeasurableSet.univ.prod hM)] at heq
+    rw [heq, Measure.dirac_apply' _ hM]
+    by_cases hx : xZero ∈ M <;> simp [hx]
+  have hbel1 : beliefState P 1 h1 = Measure.dirac xZero := by
+    have hdis := beliefState_disintegrates_trajMeasure P μ₀ hμ₀ 1
+    have hswap : (trajMeasure P μ₀ hμ₀ 1).map Prod.swap = Measure.dirac (h1, xZero) := by
+      rw [htraj1 μ₀ hμ₀, Measure.map_dirac' measurable_swap]; rfl
+    rw [hswap, show (Measure.dirac (h1, xZero)).fst = Measure.dirac h1 by
+      rw [Measure.fst, Measure.map_dirac' measurable_fst]] at hdis
+    ext M hM
+    have heq := congr_arg (fun ν : Measure _ ↦ ν (Set.univ ×ˢ M)) hdis
+    rw [Measure.compProd_apply (MeasurableSet.univ.prod hM)] at heq
+    have hfn : (fun a : History (Fin 1 → ℝ) Unit 1 ↦
+        beliefState P 1 a (Prod.mk a ⁻¹' (Set.univ ×ˢ M))) =
+        fun a ↦ beliefState P 1 a M := by ext a; simp
+    rw [hfn, lintegral_dirac' _ (Kernel.measurable_coe _ hM),
+      Measure.dirac_apply' _ (MeasurableSet.univ.prod hM)] at heq
+    rw [heq, Measure.dirac_apply' _ hM]
+    by_cases hx : xZero ∈ M <;> simp [hx]
+  have hce0 :
+      condExpState P 0
+          (fun x ↦ dist (meanFieldPhi sys.weights x) (meanFieldPhi sys.weights (lastObs h0)))
+          h0 = 0 := by
+    rw [condExpState_apply, hbel0, integral_dirac]
+    simp [h0, meanFieldPhi, xZero]
+  have hce1 :
+      condExpState P 1
+          (fun x ↦ dist (meanFieldPhi sys.weights x) (meanFieldPhi sys.weights (lastObs h1)))
+          h1 = 1 := by
+    rw [condExpState_apply, hbel1, integral_dirac]
+    simp [h1, meanFieldPhi, sys, trivialMeanFieldSys, xZero, xOne, Real.dist_eq]
+  refine ⟨P, sys, r, h0, h1, rfl, fun _ ↦ zero_le_one, trivialMeanField_stateKer,
+    trivialMeanField_costEq, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · dsimp only [P, trivialMeanFieldPOMDP]
+    exact ae_dirac_of_holds fun i ↦ by simp [r]
+  · intro t _ x a
+    dsimp only [P, trivialMeanFieldPOMDP]
+    rw [Kernel.deterministic_apply]
+    exact ae_dirac_of_holds fun i ↦ by norm_num [r]
+  · intro μ hμ t ht
+    have hcase : t = 0 ∨ t = 1 := by dsimp only [P, trivialMeanFieldPOMDP] at ht; omega
+    rcases hcase with rfl | rfl
+    · rw [htraj0 μ hμ]
+      exact ae_dirac_of_holds fun i ↦ by simp [h0, xZero, r]
+    · rw [htraj1 μ hμ]
+      exact ae_dirac_of_holds fun i ↦ by norm_num [h1, xZero, xOne, r]
+  · intro μ hμ
+    constructor
+    · rw [htraj0 μ hμ, Measure.map_dirac' measurable_swap, Measure.fst,
+        Measure.map_dirac' measurable_fst, Measure.dirac_apply' _ (measurableSet_singleton h0)]
       simp
-    · exact abstractEstError_nonneg P φ hFin (by dsimp [P, trivialMeanFieldPOMDP]; omega)
-  have h1_eq : abstractEstError P φ E 1 = 1 := by
-    apply le_antisymm
-    · refine abstractEstError_le P φ zero_le_one fun h ↦ ?_
-      change condExpState P 1 (fun x ↦ dist (φ.phi x) (E 1 h)) h ≤ 1
-      rw [(hcond 1 (by dsimp [P, trivialMeanFieldPOMDP]; omega) h).2]
+    · rw [htraj1 μ hμ, Measure.map_dirac' measurable_swap, Measure.fst,
+        Measure.map_dirac' measurable_fst, Measure.dirac_apply' _ (measurableSet_singleton h1)]
       simp
-    · have hle := condExpState_dist_le_abstractEstError P φ hFin
-        (by dsimp [P, trivialMeanFieldPOMDP]; omega) (History.step (History.init ()) () ())
-      have h1val := (hcond 1 (by dsimp [P, trivialMeanFieldPOMDP]; omega)
-        (History.step (History.init ()) () ())).2
-      change condExpState P 1 (fun x ↦ dist (φ.phi x) (E 1 (History.step (History.init ()) () ())))
-        (History.step (History.init ()) () ()) ≤ abstractEstError P φ E 1 at hle
-      rw [h1val] at hle
-      simpa using hle
-  refine ⟨hFin, fun t ht ↦ ?_, ?_⟩
-  · cases t with
-    | zero => rw [h0_eq]; exact zero_le_one
-    | succ m =>
-      have hm0 : m = 0 := by dsimp [P, trivialMeanFieldPOMDP] at ht; omega
-      subst hm0; rw [h1_eq]
-  · rw [h0_eq, h1_eq]
-    simp [γBar, sys, trivialMeanFieldSys]
+  · rw [hce0]; simp [sys, trivialMeanFieldSys, r]
+  · rw [hce1]; simp [sys, trivialMeanFieldSys, r]
+  · rw [hce0, hce1]; simp [sys, trivialMeanFieldSys, r]
 
-/-! ### 3. Joint non-vacuity witness for `theorem_1_main` and `example_1_bounded_obs_noise` -/
+/-! ### 3. Joint non-vacuity witnesses (`A = Bool`) -/
+
+private lemma bool_measurableSelection {S : Type*} [MeasurableSpace S] (M : MDPModel S Bool) :
+    SatisfiesMeasurableSelection M := by
+  intro t _ V hV _
+  let q : Bool → S → ℝ := fun b s ↦ M.cost t s b + ∫ s', V s' ∂M.kernel t (s, b)
+  have hq : ∀ b : Bool, Measurable (q b) := fun b ↦ by
+    have hcm : Measurable (fun s : S ↦ M.cost t s b) :=
+      (M.costMeasurable t).comp (measurable_id.prodMk measurable_const)
+    have hf : StronglyMeasurable (Function.uncurry fun (_ : S × Bool) (s' : S) ↦ V s') :=
+      (hV.comp measurable_snd).stronglyMeasurable
+    have hkm : Measurable (fun s : S ↦ ∫ s', V s' ∂M.kernel t (s, b)) :=
+      hf.integral_kernel_prod_right.measurable.comp (measurable_id.prodMk measurable_const)
+    exact hcm.add hkm
+  let π : S → Bool := fun s ↦ if q true s ≤ q false s then true else false
+  have hset : MeasurableSet {s : S | q true s ≤ q false s} :=
+    measurableSet_le (hq true) (hq false)
+  refine ⟨π, Measurable.ite hset measurable_const measurable_const, ?_, fun s ↦ ?_⟩
+  · have hEq : (fun s ↦ M.cost t s (π s) + ∫ s', V s' ∂M.kernel t (s, π s)) =
+        fun s ↦ if q true s ≤ q false s then q true s else q false s := by
+      ext s; dsimp [π, q]; split_ifs <;> rfl
+    rw [hEq]
+    exact Measurable.ite hset (hq true) (hq false)
+  · have hrange : (Set.range fun a : Bool ↦ M.cost t s a + ∫ s', V s' ∂M.kernel t (s, a)) =
+        {q true s, q false s} := by
+      ext x
+      simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨a, rfl⟩; cases a <;> simp [q]
+      · rintro (rfl | rfl)
+        · exact ⟨true, rfl⟩
+        · exact ⟨false, rfl⟩
+    rw [hrange]
+    dsimp [π]
+    split_ifs with h
+    · refine ⟨?_, fun _ hb ↦ hb (Set.mem_insert _ _)⟩
+      rintro _ (rfl | rfl)
+      · exact le_rfl
+      · exact h
+    · have hlt : q false s ≤ q true s := le_of_not_ge h
+      refine ⟨?_, fun _ hb ↦ hb (Set.mem_insert_of_mem _ (Set.mem_singleton _))⟩
+      rintro _ (rfl | rfl)
+      · exact hlt
+      · exact le_rfl
 
 /-- **Non-vacuity witness**: a non-degenerate 2-stage continuous-state POMDP on the compact
-interval `S = Y = [0, 1/2]` (`A = Unit`, `T = 2`) with genuinely partial initial observation
-`(S_0, Y_0) = (0, 1/2)`, bounded observation noise `|Y_t - S_t| ≤ 1/2`, Lipschitz dynamics
-(`L^P = 1/2`), and Lipschitz cost (`L^c = 1`), where every hypothesis of `theorem_1_main` and
-`example_1_bounded_obs_noise` holds jointly and yields a finite sub-optimality bound. -/
+interval `S = Y = [0, 1/2]` (`A = Bool`, `T = 2`) with genuinely partial initial observation
+`(S_0, Y_0) = (0, 1/2)`, bounded observation noise `|Y_t - S_t| ≤ 1/2`, action-dependent
+Lipschitz dynamics (`L^P = 1/2`), and action-dependent Lipschitz cost (`L^c = 1`), where every
+hypothesis of `theorem_1_main` and `example_1_bounded_obs_noise` holds jointly. -/
 theorem joint_nonvacuity_witness :
     ∃ (_ : Nonempty (Set.Icc (0 : ℝ) (1 / 2)))
-      (P : POMDPModel (Set.Icc (0 : ℝ) (1 / 2)) (Set.Icc (0 : ℝ) (1 / 2)) Unit)
+      (P : POMDPModel (Set.Icc (0 : ℝ) (1 / 2)) (Set.Icc (0 : ℝ) (1 / 2)) Bool)
       (hSel : SatisfiesMeasurableSelection P.toMDP)
       (LP Lc : ℕ → ℝ≥0),
       P.horizon = 2 ∧
       BoundedObsNoise P (1 / 2) ∧
-      (∀ t, t + 1 < P.horizon → ∀ (s s' : Set.Icc (0 : ℝ) (1 / 2)) (a : Unit),
+      (∀ t, t + 1 < P.horizon → ∀ (s s' : Set.Icc (0 : ℝ) (1 / 2)) (a : Bool),
         TauCeti.wassersteinEDist 1 (stateKernel P t (s, a)) (stateKernel P t (s', a)) ≤
           ENNReal.ofReal ((LP t : ℝ) * dist s s')) ∧
-      (∀ t < P.horizon, ∀ (s s' : Set.Icc (0 : ℝ) (1 / 2)) (a : Unit),
+      (∀ t < P.horizon, ∀ (s s' : Set.Icc (0 : ℝ) (1 / 2)) (a : Bool),
         |P.cost t s a - P.cost t s' a| ≤ (Lc t : ℝ) * dist s s') ∧
-      (∀ (h : History (Set.Icc (0 : ℝ) (1 / 2)) Unit 0),
+      (∀ (h : History (Set.Icc (0 : ℝ) (1 / 2)) Bool 0),
         pomdpPolicyValue P (cePolicy P (fun _ h' ↦ lastObs h') hSel) 0 h -
           pomdpOptimalValue P 0 h ≤ 2 * (1 / 2 : ℝ) * mdpLipConst P.toMDP hSel LP Lc 0) := by
   have hNe : Nonempty (Set.Icc (0 : ℝ) (1 / 2)) := ⟨⟨0, by norm_num⟩⟩
   let sZero : Set.Icc (0 : ℝ) (1 / 2) := ⟨0, by norm_num⟩
   let sHalf : Set.Icc (0 : ℝ) (1 / 2) := ⟨1 / 2, by norm_num⟩
-  let halfStep : Set.Icc (0 : ℝ) (1 / 2) → Set.Icc (0 : ℝ) (1 / 2) :=
-    fun s ↦ ⟨s.1 / 2, ⟨by linarith [s.2.1], by linarith [s.2.2]⟩⟩
-  have hHalfStep_meas : Measurable halfStep :=
-    (measurable_subtype_coe.div_const 2).subtype_mk
-  let P : POMDPModel (Set.Icc (0 : ℝ) (1 / 2)) (Set.Icc (0 : ℝ) (1 / 2)) Unit :=
+  let stepFn : Set.Icc (0 : ℝ) (1 / 2) × Bool → Set.Icc (0 : ℝ) (1 / 2) := fun p ↦
+    if p.2 then ⟨p.1.1 / 2, ⟨by linarith [p.1.2.1], by linarith [p.1.2.2]⟩⟩
+    else ⟨p.1.1 / 4, ⟨by linarith [p.1.2.1], by linarith [p.1.2.2]⟩⟩
+  have hStep_meas : Measurable stepFn :=
+    Measurable.ite (measurableSet_eq_fun measurable_snd (measurable_const (a := true)))
+      ((measurable_subtype_coe.comp measurable_fst |>.div_const 2).subtype_mk)
+      ((measurable_subtype_coe.comp measurable_fst |>.div_const 4).subtype_mk)
+  let P : POMDPModel (Set.Icc (0 : ℝ) (1 / 2)) (Set.Icc (0 : ℝ) (1 / 2)) Bool :=
     { horizon := 2
       initDist := Measure.dirac (sZero, sHalf)
       isProbInit := inferInstance
-      kernel := fun _ ↦ Kernel.deterministic
-        (fun p : Set.Icc (0 : ℝ) (1 / 2) × Unit ↦ (halfStep p.1, halfStep p.1))
-        ((hHalfStep_meas.comp measurable_fst).prodMk (hHalfStep_meas.comp measurable_fst))
+      kernel := fun _ ↦ Kernel.deterministic (fun p ↦ (stepFn p, stepFn p))
+        (hStep_meas.prodMk hStep_meas)
       isMarkovKernel := fun _ ↦ inferInstance
-      cost := fun _ s _ ↦ s.1
-      costMeasurable := fun _ ↦ measurable_subtype_coe.comp measurable_fst
+      cost := fun _ s a ↦ if a then s.1 else s.1 / 2
+      costMeasurable := fun _ ↦
+        Measurable.ite (measurableSet_eq_fun measurable_snd (measurable_const (a := true)))
+          (measurable_subtype_coe.comp measurable_fst)
+          ((measurable_subtype_coe.comp measurable_fst).div_const 2)
       costBound := 1 / 2
       costBound_nonneg := by norm_num
-      cost_abs_le := fun _ _ s _ ↦ by
-        rw [abs_of_nonneg s.2.1]
-        exact s.2.2 }
-  have hSel : SatisfiesMeasurableSelection P.toMDP := by
-    intro t _ V hV _
-    refine ⟨fun _ ↦ (), measurable_const, ?_, fun s ↦ ?_⟩
-    · simp only [POMDPModel.toMDP_kernel, stateKernel_apply, P, Kernel.deterministic_apply,
-        Measure.fst, Measure.map_dirac, integral_dirac]
-      exact measurable_subtype_coe.add (hV.comp hHalfStep_meas)
-    · have hrange : (Set.range fun a : Unit ↦
-          P.toMDP.cost t s a + ∫ s', V s' ∂P.toMDP.kernel t (s, a)) =
-          {P.toMDP.cost t s () + ∫ s', V s' ∂P.toMDP.kernel t (s, ())} := by
-        ext x
-        simp only [Set.mem_range, Set.mem_singleton_iff]
-        constructor
-        · rintro ⟨⟨⟩, rfl⟩; rfl
-        · rintro rfl; exact ⟨(), rfl⟩
-      rw [hrange]
-      exact isGLB_singleton
+      cost_abs_le := fun _ _ s a ↦ by
+        cases a
+        · simp only [Bool.false_eq_true, ↓reduceIte, abs_div,
+            abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+          rw [abs_of_nonneg s.2.1]; linarith [s.2.2]
+        · simp only [↓reduceIte, abs_of_nonneg s.2.1]; exact s.2.2 }
+  have hSel := bool_measurableSelection P.toMDP
   let LP : ℕ → ℝ≥0 := fun _ ↦ 1 / 2
   let Lc : ℕ → ℝ≥0 := fun _ ↦ 1
   have hNoise : BoundedObsNoise P (1 / 2) :=
@@ -887,7 +1032,7 @@ theorem joint_nonvacuity_witness :
       rw [Subtype.dist_eq, Real.dist_eq, abs_le]
       exact ⟨by linarith [s.2.1, (lastObs h).2.2], by linarith [s.2.2, (lastObs h).2.1]⟩
   have hLipP : ∀ t, t + 1 < P.horizon →
-      ∀ (s s' : Set.Icc (0 : ℝ) (1 / 2)) (a : Unit),
+      ∀ (s s' : Set.Icc (0 : ℝ) (1 / 2)) (a : Bool),
         TauCeti.wassersteinEDist 1 (stateKernel P t (s, a)) (stateKernel P t (s', a)) ≤
           ENNReal.ofReal ((LP t : ℝ) * dist s s') := by
     intro t _ s s' a
@@ -895,102 +1040,239 @@ theorem joint_nonvacuity_witness :
     dsimp only [P, LP]
     simp only [Kernel.deterministic_apply, Measure.fst, Measure.map_dirac, NNReal.coe_div,
       NNReal.coe_one, NNReal.coe_ofNat]
-    rw [TauCeti.wassersteinEDist_dirac_dirac one_ne_zero, edist_dist, Subtype.dist_eq,
-      Subtype.dist_eq, Real.dist_eq, Real.dist_eq]
-    dsimp only [halfStep]
-    have habs : |s.1 / 2 - s'.1 / 2| = (1 / 2 : ℝ) * |s.1 - s'.1| := by
-      have : s.1 / 2 - s'.1 / 2 = (1 / 2 : ℝ) * (s.1 - s'.1) := by ring
-      rw [this, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-    rw [habs]
-  have hLipC : ∀ t < P.horizon, ∀ (s s' : Set.Icc (0 : ℝ) (1 / 2)) (a : Unit),
+    rw [TauCeti.wassersteinEDist_dirac_dirac one_ne_zero, edist_dist]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [Subtype.dist_eq, Subtype.dist_eq, Real.dist_eq, Real.dist_eq]
+    cases a <;> dsimp only [stepFn]
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      have habs : |s.1 / 4 - s'.1 / 4| = (1 / 4 : ℝ) * |s.1 - s'.1| := by
+        have : s.1 / 4 - s'.1 / 4 = (1 / 4 : ℝ) * (s.1 - s'.1) := by ring
+        rw [this, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
+      rw [habs]
+      nlinarith [abs_nonneg (s.1 - s'.1)]
+    · simp only [↓reduceIte]
+      have habs : |s.1 / 2 - s'.1 / 2| = (1 / 2 : ℝ) * |s.1 - s'.1| := by
+        have : s.1 / 2 - s'.1 / 2 = (1 / 2 : ℝ) * (s.1 - s'.1) := by ring
+        rw [this, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+      rw [habs]
+  have hLipC : ∀ t < P.horizon, ∀ (s s' : Set.Icc (0 : ℝ) (1 / 2)) (a : Bool),
       |P.cost t s a - P.cost t s' a| ≤ (Lc t : ℝ) * dist s s' := by
     intro t _ s s' a
-    simp [P, Lc, Subtype.dist_eq, Real.dist_eq]
+    cases a <;> simp only [P, Lc, Bool.false_eq_true, ↓reduceIte, NNReal.coe_one, one_mul,
+      Subtype.dist_eq, Real.dist_eq]
+    · rw [show s.1 / 2 - s'.1 / 2 = (1 / 2 : ℝ) * (s.1 - s'.1) by ring, abs_mul,
+        abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+      linarith [abs_nonneg (s.1 - s'.1)]
+    · exact le_rfl
   refine ⟨hNe, P, hSel, LP, Lc, rfl, hNoise, hLipP, hLipC, fun h ↦ ?_⟩
   exact example_1_bounded_obs_noise P (by norm_num) hNoise LP Lc hLipP hLipC hSel
     (by dsimp [P]; omega) h
 
-/-- Kernel witness test for `corollary_1_eta_zero`. -/
+/-- Non-degenerate witness for `corollary_1_eta_zero` on `S = ℝ × ℝ`, `S' = ℝ`, `A = Bool`,
+using the non-injective projection abstraction `plantProjectionAbstraction ℝ`. -/
 theorem corollary_1_eta_zero_witness :
-    ∃ (M : MDPModel ℝ Unit) (φ : StateAbstraction ℝ ℝ) (FP Fc : ℕ → ℝ → ℝ)
-      (hSelM : SatisfiesMeasurableSelection M)
+    ∃ (M : MDPModel (ℝ × ℝ) Bool) (φ : StateAbstraction (ℝ × ℝ) ℝ) (FP Fc : ℕ → ℝ → ℝ)
       (hSelAbs : SatisfiesMeasurableSelection (mdpAbstractMDP M φ)),
-      M.horizon = 1 ∧
-      let πbar : MarkovPolicy ℝ Unit :=
-        fun τ s' ↦ mdpOptimalPolicy (mdpAbstractMDP M φ) hSelAbs τ (φ.phi s')
-      mdpPolicyValue M πbar 0 0 - mdpOptimalValue M hSelM 0 0 ≤
-        2 * aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
+      M.horizon = 2 ∧
+      ENNReal.ofReal
+          (mdpPolicyValue M
+              (fun τ s' ↦ mdpOptimalPolicy (mdpAbstractMDP M φ) hSelAbs τ (φ.phi s')) 0 (0, 0) -
+            mdpInfOptimalValue M 0 (0, 0)) ≤
+        2 * aisEBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
           (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) 0 := by
-  let M : MDPModel ℝ Unit :=
-    { horizon := 1
-      kernel := fun _ ↦ Kernel.deterministic (fun _ : ℝ × Unit ↦ (0 : ℝ)) measurable_const
+  let M : MDPModel (ℝ × ℝ) Bool :=
+    { horizon := 2
+      kernel := fun _ ↦ Kernel.deterministic
+        (fun p : (ℝ × ℝ) × Bool ↦ (if p.2 then p.1.1 / 2 else 0, 0))
+        ((Measurable.ite (measurableSet_eq_fun measurable_snd (measurable_const (a := true)))
+          ((measurable_fst.comp measurable_fst).div_const 2) measurable_const).prodMk
+          measurable_const)
       isMarkovKernel := fun _ ↦ inferInstance
-      cost := fun _ _ _ ↦ 0
-      costMeasurable := fun _ ↦ measurable_const
-      costBound := 0
-      costBound_nonneg := le_rfl
-      cost_abs_le := fun _ _ _ _ ↦ by simp }
-  let φ := StateAbstraction.id ℝ
-  let FP : ℕ → ℝ → ℝ := fun _ _ ↦ 0
-  let Fc : ℕ → ℝ → ℝ := fun _ _ ↦ 0
-  have hSelM : SatisfiesMeasurableSelection M := by
-    intro t _ V _ _
-    refine ⟨fun _ ↦ (), measurable_const, ?_, fun s ↦ ?_⟩
-    · simp only [M, Kernel.deterministic_apply, integral_dirac, zero_add]
-      exact measurable_const
-    · have hrange : (Set.range fun a : Unit ↦
-          M.cost t s a + ∫ s', V s' ∂M.kernel t (s, a)) =
-          {M.cost t s () + ∫ s', V s' ∂M.kernel t (s, ())} := by
-        ext x
-        simp only [Set.mem_range, Set.mem_singleton_iff]
-        constructor
-        · rintro ⟨⟨⟩, rfl⟩; rfl
-        · rintro rfl; exact ⟨(), rfl⟩
-      rw [hrange]
-      exact isGLB_singleton
-  have hSelAbs : SatisfiesMeasurableSelection (mdpAbstractMDP M φ) := by
-    intro t _ V hV _
-    refine ⟨fun _ ↦ (), measurable_const, ?_, fun z ↦ ?_⟩
-    · have hV_kern : StronglyMeasurable
-          (Function.uncurry fun (_ : ℝ × Unit) (z' : ℝ) ↦ V z') :=
-        (hV.comp measurable_snd).stronglyMeasurable
-      have hint_meas : Measurable (fun z : ℝ ↦
-          ∫ z', V z' ∂(mdpAbstractMDP M φ).kernel t (z, ())) :=
-        hV_kern.integral_kernel_prod_right.measurable.comp (measurable_id.prodMk measurable_const)
-      have hc_meas : Measurable (fun z : ℝ ↦ (mdpAbstractMDP M φ).cost t z ()) :=
-        ((mdpAbstractMDP M φ).costMeasurable t).comp (measurable_id.prodMk measurable_const)
-      exact hc_meas.add hint_meas
-    · have hrange : (Set.range fun a : Unit ↦
-          (mdpAbstractMDP M φ).cost t z a +
-            ∫ z', V z' ∂(mdpAbstractMDP M φ).kernel t (z, a)) =
-          {(mdpAbstractMDP M φ).cost t z () +
-            ∫ z', V z' ∂(mdpAbstractMDP M φ).kernel t (z, ())} := by
-        ext x
-        simp only [Set.mem_range, Set.mem_singleton_iff]
-        constructor
-        · rintro ⟨⟨⟩, rfl⟩; rfl
-        · rintro rfl; exact ⟨(), rfl⟩
-      rw [hrange]
-      exact isGLB_singleton
-  exact ⟨M, φ, FP, Fc, hSelM, hSelAbs, rfl,
-    corollary_1_eta_zero M φ
-      (fun _ _ _ _ _ ↦ by simp [M, Fc])
-      (fun τ hτ ↦ by dsimp [M] at hτ; omega)
-      (fun τ hτ ↦ by dsimp [M] at hτ; omega)
-      hSelM hSelAbs
-      (fun τ hτ ↦ by dsimp [M] at hτ; omega)
-      (by dsimp [M]; omega) 0⟩
+      cost := fun _ s a ↦ if a then max (-1) (min 1 s.1) else 0
+      costMeasurable := fun _ ↦
+        Measurable.ite (measurableSet_eq_fun measurable_snd (measurable_const (a := true)))
+          ((measurable_const (a := (-1 : ℝ))).max
+            ((measurable_const (a := (1 : ℝ))).min (measurable_fst.comp measurable_fst)))
+          measurable_const
+      costBound := 1
+      costBound_nonneg := zero_le_one
+      cost_abs_le := fun _ _ s a ↦ by
+        cases a
+        · simp
+        · simp only [↓reduceIte, abs_le]
+          exact ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩ }
+  let φ := plantProjectionAbstraction ℝ
+  let FP : ℕ → ℝ → ℝ := fun _ r ↦ r
+  let Fc : ℕ → ℝ → ℝ := fun _ r ↦ r
+  have hSelAbs := bool_measurableSelection (mdpAbstractMDP M φ)
+  refine ⟨M, φ, FP, Fc, hSelAbs, rfl,
+    corollary_1_eta_zero M φ ?_ ?_ hSelAbs (by dsimp [M]; omega) (0, 0)⟩
+  · intro _ _ s s' a
+    cases a
+    · simp [M, Fc]
+    · simp only [M, Fc, ↓reduceIte]
+      have h1 : LipschitzWith 1 (fun z : ℝ ↦ max (-1) (min 1 z)) := by
+        convert (LipschitzWith.const (-1 : ℝ)).max
+          ((LipschitzWith.const (1 : ℝ)).min LipschitzWith.id) using 1
+        · norm_num
+        · ext z; simp
+      have hd := h1.dist_le_mul s.1 s'.1
+      simpa [Real.dist_eq, φ, plantProjectionAbstraction] using hd
+  · intro _ _ s s' a
+    dsimp [M, FP, φ, plantProjectionAbstraction]
+    rw [Kernel.deterministic_apply, Kernel.deterministic_apply,
+      Measure.map_dirac, Measure.map_dirac,
+      TauCeti.wassersteinEDist_dirac_dirac one_ne_zero, edist_dist]
+    refine ENNReal.ofReal_le_ofReal ?_
+    cases a
+    · simp
+    · simp only [↓reduceIte, Real.dist_eq]
+      rw [show s.1 / 2 - s'.1 / 2 = (1 / 2 : ℝ) * (s.1 - s'.1) by ring, abs_mul,
+        abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+      linarith [abs_nonneg (s.1 - s'.1)]
 
-/-- Kernel witness test for `lemma_4_mean_field` (Lemma 1). -/
+/-- Non-degenerate 2-particle (`n = 2`), binary-action (`A = Bool`), stochastic-noise (`W = Bool`)
+witness for `lemma_4_mean_field` (Lemma 1). -/
 theorem lemma_4_mean_field_witness :
-    ∃ (P : POMDPModel (Fin 1 → ℝ) Unit Unit) (sys : MeanFieldSystem 1 Unit Unit),
+    ∃ (P : POMDPModel (Fin 2 → ℝ) (Fin 2 → ℝ) Bool) (sys : MeanFieldSystem 2 Bool Bool),
       AbstractSmoothnessAssumption P (meanFieldAbstraction sys.weights sys.weights_sum)
         (fun _ r ↦ (sys.lipMeanDrift : ℝ) * r +
-          2 * ∑ i : Fin 1, sys.weights i * sys.pertDriftBound i)
-        (fun _ r ↦ (sys.lipMeanCost : ℝ) * r + 2 * sys.pertCostBound) :=
-  ⟨trivialMeanFieldPOMDP, trivialMeanFieldSys,
-    lemma_4_mean_field trivialMeanFieldPOMDP trivialMeanFieldSys
-      trivialMeanField_stateKer trivialMeanField_costEq⟩
+          2 * ∑ i : Fin 2, sys.weights i * sys.pertDriftBound i)
+        (fun _ r ↦ (sys.lipMeanCost : ℝ) * r + 2 * sys.pertCostBound) := by
+  let sys : MeanFieldSystem 2 Bool Bool :=
+    { weights := ![1 / 3, 2 / 3]
+      weights_nonneg := fun i ↦ by fin_cases i <;> norm_num
+      weights_sum := by norm_num [Fin.sum_univ_two]
+      noiseDist := (2⁻¹ : ℝ≥0∞) • Measure.dirac true + (2⁻¹ : ℝ≥0∞) • Measure.dirac false
+      isProbNoise := ⟨by simp [ENNReal.inv_two_add_inv_two]⟩
+      meanDrift := fun m a w ↦ m / 2 + (if a then 0 else 1) + (if w then 1 / 4 else -1 / 4)
+      meanDriftMeasurable := fun _ ↦
+        ((measurable_fst.div_const 2).add measurable_const).add
+          (Measurable.ite (measurableSet_eq_fun measurable_snd (measurable_const (a := true)))
+            measurable_const measurable_const)
+      lipMeanDrift := 1 / 2
+      meanDrift_lip := fun m m' a w ↦ by
+        have heq : (m / 2 + (if a then (0 : ℝ) else 1) + (if w then 1 / 4 else -1 / 4)) -
+            (m' / 2 + (if a then (0 : ℝ) else 1) + (if w then 1 / 4 else -1 / 4)) =
+            (m - m') / 2 := by ring
+        rw [heq, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+        norm_num [div_eq_mul_inv, mul_comm]
+      pertDrift := fun i x _ _ ↦
+        if i = 0 then max (-1) (min 1 (x 0)) / 2 else max (-1) (min 1 (x 1)) / 4
+      pertDriftMeasurable := fun i _ ↦ by
+        split_ifs
+        · exact (measurable_const.max
+            (measurable_const.min ((measurable_pi_apply 0).comp measurable_fst))).div_const 2
+        · exact (measurable_const.max
+            (measurable_const.min ((measurable_pi_apply 1).comp measurable_fst))).div_const 4
+      pertDriftBound := fun i ↦ if i = 0 then 1 / 2 else 1 / 4
+      pertDriftBound_nonneg := fun i ↦ by fin_cases i <;> norm_num
+      pertDrift_abs_le := fun i x _ _ ↦ by
+        fin_cases i
+        · change |max (-1) (min 1 (x 0)) / 2| ≤ 1 / 2
+          rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+          have h : |max (-1) (min 1 (x 0))| ≤ 1 :=
+            abs_le.2 ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+          linarith
+        · change |max (-1) (min 1 (x 1)) / 4| ≤ 1 / 4
+          rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
+          have h : |max (-1) (min 1 (x 1))| ≤ 1 :=
+            abs_le.2 ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+          linarith
+      meanCost := fun m a ↦ max (-2) (min 2 (m + if a then 0 else 1))
+      lipMeanCost := 1
+      meanCost_lip := fun m m' a ↦ by
+        have h1 : LipschitzWith 1 (fun z : ℝ ↦ max (-2) (min 2 z)) := by
+          convert (LipschitzWith.const (-2 : ℝ)).max
+            ((LipschitzWith.const (2 : ℝ)).min LipschitzWith.id) using 1
+          · norm_num
+          · ext z; simp
+        have hd := h1.dist_le_mul (m + if a then 0 else 1) (m' + if a then 0 else 1)
+        rw [NNReal.coe_one, one_mul, Real.dist_eq, Real.dist_eq] at hd
+        simpa [add_sub_add_right_eq_sub] using hd
+      pertCost := fun x _ ↦ max (-1) (min 1 (x 0 - x 1)) / 2
+      pertCostBound := 1 / 2
+      pertCostBound_nonneg := by norm_num
+      pertCost_abs_le := fun x _ ↦ by
+        rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+        have h : |max (-1) (min 1 (x 0 - x 1))| ≤ 1 :=
+          abs_le.2 ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+        linarith }
+  have hstep_meas : Measurable (fun pw : ((Fin 2 → ℝ) × Bool) × Bool ↦
+      (sys.stepMap pw.1.1 pw.1.2 pw.2, sys.stepMap pw.1.1 pw.1.2 pw.2)) := by
+    have hm :
+        Measurable (fun pw : ((Fin 2 → ℝ) × Bool) × Bool ↦ sys.stepMap pw.1.1 pw.1.2 pw.2) := by
+      refine Measurable.of_eval fun i ↦ ?_
+      have hphi :
+          Measurable (fun pw : ((Fin 2 → ℝ) × Bool) × Bool ↦ meanFieldPhi sys.weights pw.1.1) :=
+        (measurable_meanFieldPhi sys.weights).comp (measurable_fst.comp measurable_fst)
+      have hmd : Measurable (fun pw : ((Fin 2 → ℝ) × Bool) × Bool ↦
+          sys.meanDrift (meanFieldPhi sys.weights pw.1.1) pw.1.2 pw.2) :=
+        ((hphi.div_const 2).add (Measurable.ite
+          (measurableSet_eq_fun (measurable_snd.comp measurable_fst) (measurable_const (a := true)))
+          measurable_const measurable_const)).add
+          (Measurable.ite (measurableSet_eq_fun measurable_snd (measurable_const (a := true)))
+            measurable_const measurable_const)
+      have hpd : Measurable
+          (fun pw : ((Fin 2 → ℝ) × Bool) × Bool ↦ sys.pertDrift i pw.1.1 pw.1.2 pw.2) := by
+        dsimp [sys]
+        split_ifs
+        · exact (measurable_const.max (measurable_const.min
+            ((measurable_pi_apply 0).comp (measurable_fst.comp measurable_fst)))).div_const 2
+        · exact (measurable_const.max (measurable_const.min
+            ((measurable_pi_apply 1).comp (measurable_fst.comp measurable_fst)))).div_const 4
+      exact hmd.add hpd
+    exact hm.prodMk hm
+  let Kbase : Kernel ((Fin 2 → ℝ) × Bool) (((Fin 2 → ℝ) × Bool) × Bool) :=
+    Kernel.id ×ₖ Kernel.const ((Fin 2 → ℝ) × Bool) sys.noiseDist
+  have : IsProbabilityMeasure sys.noiseDist := sys.isProbNoise
+  have : IsMarkovKernel Kbase := inferInstance
+  let P : POMDPModel (Fin 2 → ℝ) (Fin 2 → ℝ) Bool :=
+    { horizon := 2
+      initDist := Measure.dirac (fun _ ↦ 0, fun _ ↦ 0)
+      isProbInit := inferInstance
+      kernel := fun _ ↦
+        Kbase.map (fun pw ↦ (sys.stepMap pw.1.1 pw.1.2 pw.2, sys.stepMap pw.1.1 pw.1.2 pw.2))
+      isMarkovKernel := fun _ ↦ Kernel.IsMarkovKernel.map Kbase hstep_meas
+      cost := fun _ x a ↦ sys.totalCost x a
+      costMeasurable := fun _ ↦ by
+        have hphi : Measurable (fun p : (Fin 2 → ℝ) × Bool ↦ meanFieldPhi sys.weights p.1) :=
+          (measurable_meanFieldPhi sys.weights).comp measurable_fst
+        have hmc : Measurable (fun p : (Fin 2 → ℝ) × Bool ↦
+            sys.meanCost (meanFieldPhi sys.weights p.1) p.2) :=
+          measurable_const.max (measurable_const.min (hphi.add
+            (Measurable.ite (measurableSet_eq_fun measurable_snd (measurable_const (a := true)))
+              measurable_const measurable_const)))
+        have hpc : Measurable (fun p : (Fin 2 → ℝ) × Bool ↦ sys.pertCost p.1 p.2) :=
+          (measurable_const.max (measurable_const.min
+            (((measurable_pi_apply 0).comp measurable_fst).sub
+              ((measurable_pi_apply 1).comp measurable_fst)))).div_const 2
+        exact hmc.add hpc
+      costBound := 5 / 2
+      costBound_nonneg := by norm_num
+      cost_abs_le := fun _ _ x a ↦ by
+        dsimp [MeanFieldSystem.totalCost, sys]
+        have h1 :
+            |max (-2) (min 2 (meanFieldPhi sys.weights x + if a then (0 : ℝ) else 1))| ≤ 2 :=
+          abs_le.2 ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+        have h2 : |max (-1) (min 1 (x 0 - x 1)) / 2| ≤ 1 / 2 := by
+          rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+          have h3 : |max (-1) (min 1 (x 0 - x 1))| ≤ 1 :=
+            abs_le.2 ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+          linarith
+        calc |max (-2) (min 2 (meanFieldPhi sys.weights x + if a then (0 : ℝ) else 1)) +
+              max (-1) (min 1 (x 0 - x 1)) / 2|
+            ≤ |max (-2) (min 2 (meanFieldPhi sys.weights x + if a then (0 : ℝ) else 1))| +
+              |max (-1) (min 1 (x 0 - x 1)) / 2| := abs_add_le _ _
+          _ ≤ 2 + 1 / 2 := add_le_add h1 h2
+          _ = 5 / 2 := by norm_num }
+  refine ⟨P, sys, lemma_4_mean_field P sys (fun t _ x a ↦ ?_) (fun _ _ _ _ ↦ rfl)⟩
+  rw [stateKernel_apply]
+  dsimp [P, Kbase]
+  rw [Kernel.map_apply _ hstep_meas, Kernel.prod_apply, Kernel.id_apply, Kernel.const_apply]
+  rw [Measure.fst, Measure.map_map measurable_fst hstep_meas, Measure.dirac_prod]
+  rw [Measure.map_map (measurable_fst.comp hstep_meas) measurable_prodMk_left]
+  rfl
 
 end Papers.arxiv_2602_02814
 

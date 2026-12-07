@@ -108,7 +108,7 @@ theorem centralDiagSigma_def (F : Type*) [Field F] [Finite F]
   congr 1; ext K; simp
 
 /-- Complex modulus equals real absolute value for `quadLFunction` at any real `σ`. -/
-theorem norm_quadLFunction_real {F : Type*} [Field F] [Finite F] (P : F[X]) (σ : ℝ) :
+private lemma norm_quadLFunction_real {F : Type*} [Field F] [Finite F] (P : F[X]) (σ : ℝ) :
     ‖Polynomial.quadLFunction P (σ : ℂ)‖ = |Polynomial.quadLFunctionReal P σ| := by
   rw [← Polynomial.quadLFunctionReal_cast, Complex.norm_real, Real.norm_eq_abs]
 

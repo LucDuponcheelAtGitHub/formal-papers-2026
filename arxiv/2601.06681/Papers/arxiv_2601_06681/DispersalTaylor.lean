@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# 1D Non-Local Dispersal Taylor Expansion (`arXiv:2601.06681v1`)
+# 1D Non-Local Dispersal Taylor Expansion (`arXiv:2601.06681v2`)
 
 This module formalizes the second-order Taylor asymptotic limit and quantitative $C^3$ remainder
 bounds for the 1D non-local dispersal operator and equal-variance benchmark kernels $J_1$, $J_2$
-from Section 5 of Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`),
+from Section 5 of Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`),
 proved under standard Lean axioms:
 
 - **Rescaled second-order Taylor limit**: for any `IsKlausmeierKernel J` on $\mathbb{R}$ and any

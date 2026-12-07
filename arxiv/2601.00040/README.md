@@ -1,8 +1,10 @@
 # Splitting of Operations for Hom-Diassociative Algebras and Hom-Triassociative Algebras
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All references below are to the compiled preprint `Homquadri_six_dendriformVersion2.tex` (`arXiv:2601.00040v1`), where the Introduction is Section 1 and the mathematical body comprises Sections 2–5. Each item records a discrepancy between the printed statement or table and the formalized mathematics, together with the corresponding compiling Lean counterexample and amended statement in `Papers.arxiv_2601_00040`.
+All references below are to the compiled preprint `Homquadri_six_dendriformVersion2.tex` (`arXiv:2601.00040v2`), where the Introduction is Section 1 and the mathematical body comprises Sections 2–5. Each item records a discrepancy between the printed statement or table and the formalized mathematics, together with the corresponding compiling Lean counterexample and amended statement in `Papers.arxiv_2601_00040`.
 
 ### Section 2 (`HomDendriform.lean`)
 
@@ -71,16 +73,16 @@ All references below are to the compiled preprint `Homquadri_six_dendriformVersi
 - **Title**: *Splitting of operations for Hom-diassociative Algebras and Hom-triassociative Algebras*
 - **Author(s)**: Abdelkader Hamdouni, Imed Basdouri, Mariem Jendoubi, Ahmed Zahari Abdou
 - **Copyright**: Copyright © 2026 Abdelkader Hamdouni, Imed Basdouri, Mariem Jendoubi, Ahmed Zahari Abdou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.00040 (`arXiv:2601.00040v1`); arXiv math.RA (2026)
+- **Source**: https://arxiv.org/abs/2601.00040 (`arXiv:2601.00040v2`); arXiv math.RA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory formalizes Sections 2–5 of the preprint `Homquadri_six_dendriformVersion2.tex` (`arXiv:2601.00040v1`, submitted 2026-01-08) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or `sorry`s.
+This directory formalizes Sections 2–5 of the preprint `Homquadri_six_dendriformVersion2.tex` (`arXiv:2601.00040v2`, submitted 2026-01-08) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or `sorry`s.
 
-The formalization covers all definitions, constructions, propositions, theorems, corollaries, examples, and low-dimensional multiplication and averaging-operator tables in the preprint. Several results in `arXiv:2601.00040v1` omit necessary hypotheses (such as twist commutation for averaging and Rota–Baxter operators, twist-invariance and twist surjectivity for quotient constructions, and the `⊥`-difference generators in Theorem 4.10), contain printed axiom or table discrepancies, or present non-exhaustive classification lists (omitting e.g. the zero algebra in Theorems 5.1–5.2 and non-scalar averaging operators on `D₂` and `D₉` in Proposition 5.4). In each case, the sharp amended statements and exact classifications (including full arbitrary-operator `↔` classifications on all valid 2D algebras in Proposition 5.3) are proved, unverified tables are analyzed faithfully via `RawHomQuadriDendriform`, and compiling Lean counterexamples are documented in `## Formalization Notes`.
+The formalization covers all definitions, constructions, propositions, theorems, corollaries, examples, and low-dimensional multiplication and averaging-operator tables in the preprint. Several results in `arXiv:2601.00040v2` omit necessary hypotheses (such as twist commutation for averaging and Rota–Baxter operators, twist-invariance and twist surjectivity for quotient constructions, and the `⊥`-difference generators in Theorem 4.10), contain printed axiom or table discrepancies, or present non-exhaustive classification lists (omitting e.g. the zero algebra in Theorems 5.1–5.2 and non-scalar averaging operators on `D₂` and `D₉` in Proposition 5.4). In each case, the sharp amended statements and exact classifications (including full arbitrary-operator `↔` classifications on all valid 2D algebras in Proposition 5.3) are proved, unverified tables are analyzed faithfully via `RawHomQuadriDendriform`, and compiling Lean counterexamples are documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 

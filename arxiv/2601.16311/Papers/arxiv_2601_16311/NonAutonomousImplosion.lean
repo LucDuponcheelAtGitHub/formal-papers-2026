@@ -17,7 +17,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Non-Autonomous Parabolic Implosion: Theorems A and B
 
-Section 4 main convergence theorems for `arXiv:2601.16311v3` (*A Non-Autonomous Model for
+Section 4 main convergence theorems for `arXiv:2601.16311v1` (*A Non-Autonomous Model for
 Parabolic Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas), proved under
 standard Lean axioms.
 
@@ -39,7 +39,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-`arXiv:2601.16311v3`, Introduction and Section 4:
+`arXiv:2601.16311v1`, Introduction and Section 4:
 
 * `thm_A_1`, `thm_A_2`, `thm_A_3`, `thm_A`: `\label{thm:A}` (cases 1–3).
 * `thm_B_1`, `thm_B_2`, `thm_B_3`, `thm_B_4`, `thm_B_5`, `thm_B`: `\label{thm:B}` (cases 1–5).

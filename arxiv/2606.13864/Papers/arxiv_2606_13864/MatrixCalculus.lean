@@ -80,11 +80,11 @@ and continuity on `EuclideanSpace` and `Matrix`:
 ## Source correspondence
 
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
-  * Section 4.1 & Appendix A (`\label{thm:spectral}`, `\label{eq:Aeig}`, lines 607–633, 803–859):
+  * Section 4.1 & Appendix A (Theorem 1, Eq. (5), lines 607–633, 803–859):
     Fréchet derivative $A_C = \partial\mathrm{vec}(C)/\partial\mathrm{vec}(\log C)$, inverse
     Jacobian $A_C^{-1}$, and sharpness limits $A_C \to I_{n^2}$ and $\|\Pi_C\|_2 \to 1$ as
     $C \to I_n$.
-  * Section 5.1 (`\label{eq:Zstats}`, lines 663–676) & Appendix B (`\label{eq:LimitDistributions}`,
+  * Section 5.1 (Eq. (3), lines 663–676) & Appendix B (Eq. (1),
     lines 893–932): delta-method Fréchet derivatives for $\mathrm{covToCorr}$, $\varrho$, $\phi$,
     and $\gamma$, and continuity of plug-in asymptotic covariance matrices.
 

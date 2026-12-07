@@ -61,17 +61,17 @@ under standard Lean axioms:
 
 Anchored to `root.tex` (`arXiv:2603.17058v1`):
 
-- `\label{sec:alg_conv}`, `\label{thm:linear_conv}`:
+- Section IV and Theorem 3 (`root.tex:611–668`):
   `le_ownGradLipschitz_of_nontrivial`, `monotonicityMargin_pos`,
   `monotonicityMargin_le_effectiveLipschitzConst`, `effectiveLipschitzConst_pos`,
   `maxStepsize_pos`, `contractionSq_nonneg`, `contractionSq_pos_of_lt`,
   `contractionSq_lt_one_iff`, `contractionFactor_nonneg`, `contractionFactor_mem_Ico`,
   `contractionFactor_mem_Ioo_of_lt`, `linear_convergence_of_margin_le`, `linear_convergence`,
   `existsUnique_nash_and_linear_convergence`.
-- `\label{eq:LG}`: `norm_effectiveGradOp_sub_le`.
-- `\label{eq:m-strong G}`: `inner_effectiveGradOp_sub_ge`,
+- Eq. (11) (`root.tex:696`): `norm_effectiveGradOp_sub_le`.
+- Eq. (12) (`root.tex:719`): `inner_effectiveGradOp_sub_ge`,
   `isStronglyMonotoneOperatorOn_effectiveGradOp`.
-- `\label{eq:Tmap}`, `\label{eq:global_linear_x1}`:
+- Eq. (10) (`root.tex:674`) and Eq. (14) (`root.tex:740`):
   `norm_pgBrStep_sub_sq_le`, `norm_pgBrStep_sub_le`, `existsUnique_fixedPoint_pgBrStep`,
   `pgBrStep_eq_self_iff_isNashEquilibrium`, `existsUnique_isNashEquilibrium_of_isComplete`,
   `norm_pgBrIter₁_sub_le`, `norm_pgBrIter₂_sub_le`.

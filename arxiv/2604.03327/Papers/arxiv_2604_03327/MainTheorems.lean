@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Proofs of Theorems 1 and 2
 
 Complete, unconditional formalization of Sections 3 and 4 of Roman Le Lan,
-*Series for $1/\pi$ arising from Cauchy product* (`arXiv:2604.03327v1`):
+*Series for $1/\pi$ arising from Cauchy product* (`arXiv:2604.03327v2`):
 
 1. **Cauchy product and Euler transformation for $P(z)$ (`Section 3`)**:
    - `generatingSeriesP_eq_cauchy_product`:
@@ -61,7 +61,7 @@ Complete, unconditional formalization of Sections 3 and 4 of Roman Le Lan,
 
 ## Source correspondence
 
-* `arXiv:2604.03327v1`:
+* `arXiv:2604.03327v2`:
   - Section 3: Theorem 1 (Eq. (1.1)), Eqs. (3.1) and (3.2), and the Pochhammer evaluation display.
   - Section 4: Theorem 2 (Eqs. (1.2) and (1.3)).
 -/

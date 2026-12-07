@@ -548,7 +548,8 @@ theorem tendsto_realBregmanOptQuantDistortion_compact_ac {d : ℕ} (hd : 1 ≤ d
   obtain ⟨m₀, hm₀, hm₀_sub⟩ := exists_activeIdx_subset_compact_epsInterior x0 hL hε₀ hKeps
   have hFd : DifferentiableOn ℝ F U := hF.differentiableOn two_ne_zero
   obtain ⟨c₀, _, hc₀, _, hc₀_le, _⟩ := exists_uniform_hessian_bounds hU hF hKenv_comp hKenv_sub
-    fun y hy ↦ (posDef_hessianMatrix_iff hU hFd (hKenv_sub hy)).mp (hPos y (hKenv_sub hy))
+    fun y hy ↦ (posDef_hessianMatrix_iff hU hFd (hKenv_sub hy)
+      (differentiableAt_gradient_of_contDiffOn hU hF (hKenv_sub hy))).mp (hPos y (hKenv_sub hy))
   obtain ⟨m₂, hm₂⟩ := ((tendsto_hessianModulus_zero hU hF hKenv_comp hKenv_sub L).eventually
     (Iic_mem_nhds (half_pos hc₀))).exists_forall_of_atTop
   let m₁ := max m₀ m₂
@@ -569,7 +570,8 @@ theorem tendsto_realBregmanOptQuantDistortion_compact_ac {d : ℕ} (hd : 1 ≤ d
           (1 : Matrix (Fin d) (Fin d) ℝ)).PosDef := fun hm j hj ↦ by
     have hc := hsub_m₁ hm j hj (cellCenter_mem_boxClosed x0 hL.le (hm₁.trans hm) j)
     rw [neg_one_mul, neg_smul, ← sub_eq_add_neg]
-    exact posDef_hessianMatrix_sub_smul hU hFd (hKenv_sub hc) hc₀ (hc₀_le _ hc)
+    exact posDef_hessianMatrix_sub_smul hU hFd (hKenv_sub hc)
+      (differentiableAt_gradient_of_contDiffOn hU hF (hKenv_sub hc)) hc₀ (hc₀_le _ hc)
       (hm₂ _ ((le_max_right m₀ m₂).trans hm))
   obtain ⟨C_pad, _, hstep5⟩ := step5_proxy_asymptotic_comparison hd hr hU hUconv hF hPos P hPac
     hPK x0 hL hKeps hε₀ hKbox

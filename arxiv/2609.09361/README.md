@@ -1,12 +1,14 @@
-# Communication-efficient ADMM over Hierarchical Networks (`arXiv:2609.09361v1`)
+# Communication-efficient ADMM over Hierarchical Networks (`arXiv:2609.09361v2`)
 
-`sorry`-free Lean 4 formalization of the mathematical theory, distributed algorithm decomposition, convergence proofs, and concrete hierarchical optimization models in *Communication-efficient ADMM over Hierarchical Networks* (`arXiv:2609.09361v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+`sorry`-free Lean 4 formalization of the mathematical theory, distributed algorithm decomposition, convergence proofs, and concrete hierarchical optimization models in *Communication-efficient ADMM over Hierarchical Networks* (`arXiv:2609.09361v2`).
 
 ## Source & Attribution
 
 - **Title**: *Communication-efficient ADMM over Hierarchical Networks*
 - **Authors**: Binh Nguyen, Shuangqing Wei, and Truong X. Nghiem
-- **Source version**: `arXiv:2609.09361v1` (`math.OC`, September 20, 2026), <https://arxiv.org/abs/2609.09361>.
+- **Source version**: `arXiv:2609.09361v2` (`math.OC`, September 20, 2026), <https://arxiv.org/abs/2609.09361>.
 - **License & adapted-work notice**: Original paper copyright (c) 2026 the author(s), distributed under the **Creative Commons Attribution 4.0 International (`CC BY 4.0`)** license (<https://creativecommons.org/licenses/by/4.0/>; full legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>). Pursuant to **CC BY 4.0 Section 5 (Disclaimer of Warranties and Limitation of Liability)**, the original work is provided "as-is" and "as-available" without representations or warranties of any kind. The Lean 4 modules under `Papers/arxiv_2609_09361/` (exported via `Papers/arxiv_2609_09361.lean`) together with `README.md` constitute an **AI-generated Lean 4 formalization (adapted work)** translating and proving the paper's mathematical statements and proofs in Lean 4; no endorsement by the original authors is implied.
 - **Axioms & Namespace**: All declarations reside strictly inside `namespace Papers.arxiv_2609_09361` and are verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms and no open-conjecture hypotheses.
 

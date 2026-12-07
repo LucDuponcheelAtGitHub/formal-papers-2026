@@ -72,20 +72,16 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 2.2, Equations `\label{eq:uninfected}`–`\label{eq:C2}`, Table `\label{tab:modelvars}`,
-  and Table
-  `\label{tab:parametervalues1}`: `FullParams`, `synergyBeta2`, `mkFullState`,
-  `initialFullState`, `totalTumorDensity`, `fullVectorField`.
-* Section 3.1, Equations `\label{eq:V1_mod}` and `\label{eq:V2_mod}`: `gaussianKernel`,
-  `delayedInjectionVectorField`.
-* Section 5.1, Equation `\label{eq:non-dimensionalvalues}`: `baselineNondimParams`,
-  `baselineDelta3`, `baselineDelta4`.
-* Appendix A, Table `\label{tab:estimatedparams}`: `ht29FullParams`, `fourT1FullParams`.
-* Appendix C.1–C.2, Section `\label{app:non-dim}`, Section `\label{app:qssa}`, Equations
-  `\label{eq:yu}`–`\label{eq:x2}`, Table `\label{tab:dimensionless_params}`, and Equation
-  `\label{eq:nondimparam}` of `arXiv:2601.10405v1`: `NondimParams`, `FullParams.toNondimParams`,
-  `qssaZ1`, `qssaZ2`, `qssaZ2Theta`, `qssaZ2_eq_qssaZ2Theta`, `qssaEffectiveBeta2`,
-  `qssaVectorField`, `qssaVectorField_of_fullVectorField_scaling`.
+* Section 2.2, Equations (1)–(7), Table 1, and Table 2:
+  `FullParams`, `synergyBeta2`, `mkFullState`, `initialFullState`, `totalTumorDensity`,
+  `fullVectorField`.
+* Section 3.1, Equations (10) and (11): `gaussianKernel`, `delayedInjectionVectorField`.
+* Section 5.1, Equation (12): `baselineNondimParams`, `baselineDelta3`, `baselineDelta4`.
+* Appendix A, Table 8: `ht29FullParams`, `fourT1FullParams`.
+* Appendix C.1–C.2, Equations (21)–(25), Table 10, and Equation (27) of `arXiv:2601.10405v1`:
+  `NondimParams`, `FullParams.toNondimParams`, `qssaZ1`, `qssaZ2`, `qssaZ2Theta`,
+  `qssaZ2_eq_qssaZ2Theta`, `qssaEffectiveBeta2`, `qssaVectorField`,
+  `qssaVectorField_of_fullVectorField_scaling`.
 
 ## Formalization Notes
 
@@ -94,12 +90,11 @@ standard Lean axioms.
   (`Main_file.tex:254-255`); our `fullVectorField` matches Equations (4)–(5).
 * In Appendix C.1 (`Main_file.tex:1155, 1175`), the text states that the viral and molecular
   reference scales $V_1^*, V_2^*, C_1^*, C_2^*$ can be chosen arbitrarily or set to $1$. Under
-  Table `\label{tab:dimensionless_params}` and Equation `\eqref{eq:nondimparam}`, rescaled
-  viral components match Equations `\eqref{eq:x1}`–`\eqref{eq:x2}` identically when $V_1^* = K$
-  and $V_2^* = K$ (`qssaVectorField_of_fullVectorField_scaling`), whereas setting $V_1^* = V_2^*
-  = 1 \neq K$ leaves a mismatch in the viral depletion term
+  Table 10 and Equation (27), rescaled viral components match Equations (24)–(25) identically when
+  $V_1^* = K$ and $V_2^* = K$ (`qssaVectorField_of_fullVectorField_scaling`), whereas setting
+  $V_1^* = V_2^* = 1 \neq K$ leaves a mismatch in the viral depletion term
   (`fullVectorField_scaling_ne_qssaVectorField_of_V1Star_eq_one`).
-* In Appendix C.1–C.2 (`Main_file.tex:1149-1150, 1177, 1185-1189`), Equations (22)–(23) and the
+* In Appendix C.1–C.2 (`Main_file.tex:1149-1150, 1177, 1185-1189`), Equations (28)–(29) and the
   definitions of $\theta_1, \theta_2$ drop the dimensionless bars/tildes ($\bar{a}_1, \bar{a}_2,
   \tilde{\lambda}$) and the factors $C_2^*, K$; the exact scale-invariant formulas
   $\theta_1 = (\alpha_2 \mu_1) / (\alpha_1 \lambda C_2^*)$ and
@@ -108,7 +103,7 @@ standard Lean axioms.
   (`toNondimParams_θ₁_ne_printed_ht29`, `toNondimParams_θ₂_ne_printed_ht29`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_10405
 
@@ -162,6 +157,7 @@ structure FullParams where
 
 /-- Positivity predicate asserting that all 18 biological parameters of the dimensional model are
 strictly positive. -/
+@[expose]
 def FullParams.IsPositive (p : FullParams) : Prop :=
   0 < p.α ∧ 0 < p.K ∧ 0 < p.β₁ ∧ 0 < p.β₂ ∧ 0 < p.K₁ ∧ 0 < p.K₂ ∧ 0 < p.l₁ ∧ 0 < p.l₂ ∧
     0 < p.γ₁ ∧ 0 < p.γ₂ ∧ 0 < p.b₁ ∧ 0 < p.b₂ ∧ 0 < p.α₁ ∧ 0 < p.μ₁ ∧ 0 < p.α₂ ∧ 0 < p.μ₂ ∧
@@ -180,7 +176,7 @@ theorem FullParams.isPositive_iff (p : FullParams) :
     p.IsPositive ↔
       0 < p.α ∧ 0 < p.K ∧ 0 < p.β₁ ∧ 0 < p.β₂ ∧ 0 < p.K₁ ∧ 0 < p.K₂ ∧ 0 < p.l₁ ∧ 0 < p.l₂ ∧
         0 < p.γ₁ ∧ 0 < p.γ₂ ∧ 0 < p.b₁ ∧ 0 < p.b₂ ∧ 0 < p.α₁ ∧ 0 < p.μ₁ ∧ 0 < p.α₂ ∧
-        0 < p.μ₂ ∧ 0 < p.lam ∧ 0 < p.C₂Star := Iff.rfl
+        0 < p.μ₂ ∧ 0 < p.lam ∧ 0 < p.C₂Star := by rw [p.isPositive_def]
 
 namespace FullParams.IsPositive
 
@@ -212,6 +208,7 @@ end FullParams.IsPositive
 
 /-- Experimentally calibrated dimensional parameters for the HT29 human colorectal adenocarcinoma
 model. -/
+@[expose]
 noncomputable def ht29FullParams : FullParams where
   α := 0.40; K := 200.00; β₁ := 0.20; β₂ := 0.10; K₁ := 500.00; K₂ := 500.00
   l₁ := 0.03; l₂ := 0.04; γ₁ := 0.01; γ₂ := 0.02; b₁ := 200.00; b₂ := 100.00
@@ -222,6 +219,7 @@ theorem isPositive_ht29FullParams : ht29FullParams.IsPositive := by
   rw [FullParams.isPositive_iff]; unfold ht29FullParams; norm_num
 
 /-- Experimentally calibrated dimensional parameters for the 4T1 murine mammary carcinoma model. -/
+@[expose]
 noncomputable def fourT1FullParams : FullParams where
   α := 0.10; K := 600.00; β₁ := 0.20; β₂ := 0.10; K₁ := 500.00; K₂ := 500.00
   l₁ := 0.03; l₂ := 0.042; γ₁ := 0.01; γ₂ := 0.02; b₁ := 200.00; b₂ := 100.00
@@ -234,6 +232,7 @@ theorem isPositive_fourT1FullParams : fourT1FullParams.IsPositive := by
 /-- The $\mathrm{IFN}$-$\alpha$-modulated infection rate of VSV,
 $\tilde{\beta}_2(C_2) = \beta_2 / (1 + C_2 / C_2^*)$, capturing hyperbolic inhibition of VSV entry
 and replication by type I interferon concentration $C_2$ with half-saturation constant $C_2^*$. -/
+@[expose]
 noncomputable def synergyBeta2 (β₂ C₂Star C₂ : ℝ) : ℝ := β₂ / (1 + C₂ / C₂Star)
 
 /-- Definitional unfolding of `synergyBeta2`. -/
@@ -310,6 +309,7 @@ theorem hasDerivAt_synergyBeta2 {β₂ C₂Star C₂ : ℝ} (hCstar : 0 < C₂St
 
 /-- Constructor for a 7-dimensional state vector
 $(T_u, T_1, T_2, V_1, V_2, C_1, C_2) \in \mathbb{R}^7$. -/
+@[expose]
 def mkFullState (Tu T₁ T₂ V₁ V₂ C₁ C₂ : ℝ) : Fin 7 → ℝ := ![Tu, T₁, T₂, V₁, V₂, C₁, C₂]
 
 /-- Definitional unfolding of `mkFullState`. -/
@@ -334,6 +334,7 @@ theorem mkFullState_def (Tu T₁ T₂ V₁ V₂ C₁ C₂ : ℝ) :
 /-- Initial state vector $(T_{u_0}, 0, 0, V_{1_0}, V_{2_0}, 0, 0)$ corresponding to simultaneous
 viral administration into an initially uninfected tumor population with zero pre-existing
 infected cells or molecular mediators. -/
+@[expose]
 def initialFullState (Tu₀ V₁₀ V₂₀ : ℝ) : Fin 7 → ℝ := mkFullState Tu₀ 0 0 V₁₀ V₂₀ 0 0
 
 /-- Definitional unfolding of `initialFullState`. -/
@@ -356,6 +357,7 @@ theorem initialFullState_def (Tu₀ V₁₀ V₂₀ : ℝ) :
     initialFullState Tu₀ V₁₀ V₂₀ 6 = 0 := rfl
 
 /-- Total tumor cell density $T_u + T_1 + T_2$ in the 7-dimensional model. -/
+@[expose]
 def totalTumorDensity (X : Fin 7 → ℝ) : ℝ := X 0 + X 1 + X 2
 
 /-- Definitional unfolding of `totalTumorDensity`. -/
@@ -370,6 +372,7 @@ theorem totalTumorDensity_def (X : Fin 7 → ℝ) : totalTumorDensity X = X 0 + 
 
 /-- Right-hand side vector field of the 7-dimensional coupled ODE model governing
 $(T_u, T_1, T_2, V_1, V_2, C_1, C_2)$. -/
+@[expose]
 noncomputable def fullVectorField (p : FullParams) (X : Fin 7 → ℝ) : Fin 7 → ℝ :=
   mkFullState
     (p.α * X 0 * (1 - (X 0 + X 1 + X 2) / p.K) -
@@ -442,13 +445,15 @@ infection transfer terms cancel identically. -/
 theorem fullVectorField_totalTumor_add (p : FullParams) (X : Fin 7 → ℝ) :
     fullVectorField p X 0 + fullVectorField p X 1 + fullVectorField p X 2 =
       p.α * X 0 * (1 - (X 0 + X 1 + X 2) / p.K) - p.l₁ * X 1 - p.l₂ * X 2 := by
-  simp only [fullVectorField_apply_zero, fullVectorField_apply_one, fullVectorField_apply_two]; ring
+  simp only [fullVectorField_apply_zero p, fullVectorField_apply_one p,
+    fullVectorField_apply_two p]; ring
 
 /-! ### Section 2: Delayed Virus Injection Model with Gaussian Approximation -/
 
 /-- Gaussian kernel $\frac{1}{\sigma \sqrt{2\pi}} \exp\left(-\frac{(t - \tau)^2}{2\sigma^2}\right)$
 approximating a Dirac delta viral injection impulse centered at administration time $\tau$ with
 temporal width $\sigma$. -/
+@[expose]
 noncomputable def gaussianKernel (τ σ t : ℝ) : ℝ :=
   (1 / (σ * Real.sqrt (2 * Real.pi))) * Real.exp (-((t - τ) ^ 2 / (2 * σ ^ 2)))
 
@@ -495,6 +500,7 @@ theorem gaussianKernel_le_self (τ : ℝ) {σ : ℝ} (t : ℝ) (hσ : 0 < σ) :
 /-- Time-dependent 7-dimensional vector field incorporating delayed viral injection impulses of
 doses $V_{1_0}$ and $V_{2_0}$ centered at times $\tau_1$ and $\tau_2$ with widths $\sigma_1$ and
 $\sigma_2$. -/
+@[expose]
 noncomputable def delayedInjectionVectorField (p : FullParams) (V₁₀ V₂₀ τ₁ τ₂ σ₁ σ₂ : ℝ)
     (t : ℝ) (X : Fin 7 → ℝ) : Fin 7 → ℝ :=
   mkFullState (fullVectorField p X 0) (fullVectorField p X 1) (fullVectorField p X 2)
@@ -579,6 +585,7 @@ structure NondimParams where
 and $\theta_2$ are strictly positive, and the synergy coupling parameter $\theta_1$ is
 non-negative (allowing $\theta_1 = 0$ as the uncoupled limit and $\theta_1 > 0$ in the coupled
 synergistic regime). -/
+@[expose]
 def NondimParams.IsPositive (p : NondimParams) : Prop :=
   0 < p.β₁ ∧ 0 < p.β₂ ∧ 0 < p.κ₁ ∧ 0 < p.κ₂ ∧ 0 < p.a₁ ∧ 0 < p.a₂ ∧ 0 < p.b₁ ∧ 0 < p.b₂ ∧
     0 < p.δ₁ ∧ 0 < p.δ₂ ∧ 0 ≤ p.θ₁ ∧ 0 < p.θ₂
@@ -616,6 +623,7 @@ end NondimParams.IsPositive
 
 /-- Strict positivity predicate for dimensionless parameters, requiring $\theta_1 > 0$ in addition
 to `NondimParams.IsPositive`. -/
+@[expose]
 def NondimParams.IsStrictlyPositive (p : NondimParams) : Prop := p.IsPositive ∧ 0 < p.θ₁
 
 /-- Definitional unfolding of `NondimParams.IsStrictlyPositive`. -/
@@ -633,6 +641,7 @@ theorem NondimParams.IsStrictlyPositive.θ₁_pos {p : NondimParams}
 
 /-- Calibrated baseline dimensionless parameter values used for equilibrium and numerical
 simulations of the VV-VSV QSSA system. -/
+@[expose]
 noncomputable def baselineNondimParams : NondimParams where
   β₁ := 0.017; β₂ := 0.035; κ₁ := 0.1389; κ₂ := 0.1389; a₁ := 0.0417; a₂ := 0.0521
   b₁ := 60; b₂ := 37.5; δ₁ := 0.0250; δ₂ := 0.0013; θ₁ := 2e-8; θ₂ := 5e-11
@@ -651,9 +660,11 @@ noncomputable def baselineNondimParams : NondimParams where
 @[simp, grind =] theorem baselineNondimParams_θ₂ : baselineNondimParams.θ₂ = 5e-11 := rfl
 
 /-- Baseline dimensionless B18R degradation rate $\delta_3 = 0.1250$. -/
+@[expose]
 noncomputable def baselineDelta3 : ℝ := 0.1250
 
 /-- Baseline dimensionless $\mathrm{IFN}$-$\alpha$ degradation rate $\delta_4 = 0.0013$. -/
+@[expose]
 noncomputable def baselineDelta4 : ℝ := 0.0013
 
 /-- The calibrated baseline dimensionless parameters satisfy `NondimParams.IsPositive`. -/
@@ -669,27 +680,34 @@ theorem isStrictlyPositive_baselineNondimParams : baselineNondimParams.IsStrictl
   ⟨isPositive_baselineNondimParams, theta1_pos_baselineNondimParams⟩
 
 /-- Characteristic tumor growth timescale $t_0 = 1 / \alpha$. -/
+@[expose]
 noncomputable def FullParams.t₀ (p : FullParams) : ℝ := 1 / p.α
 
 /-- Dimensionless B18R production rate $\bar{a}_1 = \alpha_1 K t_0 / C_1^*$. -/
+@[expose]
 noncomputable def FullParams.aBar₁ (p : FullParams) (C₁Star : ℝ) : ℝ :=
   p.α₁ * p.K * p.t₀ / C₁Star
 
 /-- Dimensionless B18R degradation rate $\delta_3 = \mu_1 t_0$. -/
+@[expose]
 noncomputable def FullParams.δ₃ (p : FullParams) : ℝ := p.μ₁ * p.t₀
 
 /-- Dimensionless $\mathrm{IFN}$-$\alpha$ production rate $\bar{a}_2 = \alpha_2 K t_0 / C_2^*$. -/
+@[expose]
 noncomputable def FullParams.aBar₂ (p : FullParams) : ℝ := p.α₂ * p.K * p.t₀ / p.C₂Star
 
 /-- Dimensionless $\mathrm{IFN}$-$\alpha$ degradation rate $\delta_4 = \mu_2 t_0$. -/
+@[expose]
 noncomputable def FullParams.δ₄ (p : FullParams) : ℝ := p.μ₂ * p.t₀
 
 /-- Dimensionless B18R inhibition rate $\tilde{\lambda} = \lambda C_1^* t_0$. -/
+@[expose]
 noncomputable def FullParams.lamTilde (p : FullParams) (C₁Star : ℝ) : ℝ :=
   p.lam * C₁Star * p.t₀
 
 /-- Non-dimensionalization map converting dimensional parameters `p : FullParams` and characteristic
 concentration scales $V_1^*, V_2^*, C_1^*$ into dimensionless QSSA parameters `NondimParams`. -/
+@[expose]
 noncomputable def FullParams.toNondimParams (p : FullParams) (V₁Star V₂Star C₁Star : ℝ) :
     NondimParams where
   β₁ := p.β₁ * V₁Star * p.t₀ / p.K
@@ -762,6 +780,7 @@ theorem FullParams.toNondimParams_θ₂_eq (p : FullParams) (V₁Star V₂Star :
   field_simp
 
 /-- Quasi-steady-state dimensionless B18R concentration $z_1 = (\bar{a}_1 / \delta_3) y_1$. -/
+@[expose]
 noncomputable def qssaZ1 (aBar₁ δ₃ y₁ : ℝ) : ℝ := (aBar₁ / δ₃) * y₁
 
 /-- Definitional unfolding of `qssaZ1`. -/
@@ -772,6 +791,7 @@ theorem qssaZ1_def (aBar₁ δ₃ y₁ : ℝ) : qssaZ1 aBar₁ δ₃ y₁ = (aBa
 /-- Quasi-steady-state dimensionless $\mathrm{IFN}$-$\alpha$ concentration expressed directly in
 terms of molecular production, degradation, and B18R neutralization rates:
 $z_2 = \frac{\bar{a}_2}{\delta_4 + \tilde{\lambda} z_1} y_2$. -/
+@[expose]
 noncomputable def qssaZ2 (aBar₁ aBar₂ δ₃ δ₄ lamTilde y₁ y₂ : ℝ) : ℝ :=
   (aBar₂ / (δ₄ + lamTilde * qssaZ1 aBar₁ δ₃ y₁)) * y₂
 
@@ -786,6 +806,7 @@ theorem qssaZ2_def (aBar₁ aBar₂ δ₃ δ₄ lamTilde y₁ y₂ : ℝ) :
 /-- Quasi-steady-state dimensionless $\mathrm{IFN}$-$\alpha$ concentration expressed in terms of
 the consolidated synergy ratios $\theta_1$ and $\theta_2$:
 $z_2 = \frac{\theta_1}{\theta_2 + y_1} y_2$. -/
+@[expose]
 noncomputable def qssaZ2Theta (θ₁ θ₂ y₁ y₂ : ℝ) : ℝ := (θ₁ / (θ₂ + y₁)) * y₂
 
 /-- Definitional unfolding of `qssaZ2Theta`. -/
@@ -815,6 +836,7 @@ theorem qssaZ2_eq_qssaZ2Theta {aBar₁ aBar₂ δ₃ δ₄ lamTilde θ₁ θ₂ 
 /-- Effective dimensionless VSV infection rate under the quasi-steady-state approximation:
 $\tilde{\beta}_2(y_1, y_2) = \frac{\beta_2}{1 + \left(\frac{\theta_1}{\theta_2 + y_1}\right) y_2}$.
 -/
+@[expose]
 noncomputable def qssaEffectiveBeta2 (p : NondimParams) (y₁ y₂ : ℝ) : ℝ :=
   p.β₂ / (1 + (p.θ₁ / (p.θ₂ + y₁)) * y₂)
 
@@ -901,6 +923,7 @@ theorem strictAntiOn_qssaEffectiveBeta2_y2 {p : NondimParams} (hp : p.IsStrictly
 
 /-- Constructor for a 5-dimensional dimensionless state vector
 $(y_u, y_1, y_2, x_1, x_2) \in \mathbb{R}^5$. -/
+@[expose]
 def mkQssaState (yu y₁ y₂ x₁ x₂ : ℝ) : Fin 5 → ℝ := ![yu, y₁, y₂, x₁, x₂]
 
 /-- Definitional unfolding of `mkQssaState`. -/
@@ -919,6 +942,7 @@ theorem mkQssaState_def (yu y₁ y₂ x₁ x₂ : ℝ) :
     mkQssaState yu y₁ y₂ x₁ x₂ 4 = x₂ := rfl
 
 /-- Total dimensionless tumor density $y_u + y_1 + y_2$ in the 5-dimensional QSSA system. -/
+@[expose]
 def totalDimensionlessTumor (Y : Fin 5 → ℝ) : ℝ := Y 0 + Y 1 + Y 2
 
 /-- Definitional unfolding of `totalDimensionlessTumor`. -/
@@ -930,6 +954,7 @@ theorem totalDimensionlessTumor_def (Y : Fin 5 → ℝ) :
 
 /-- Right-hand side vector field of the 5-dimensional dimensionless QSSA ODE system governing
 $(y_u, y_1, y_2, x_1, x_2)$. -/
+@[expose]
 noncomputable def qssaVectorField (p : NondimParams) (Y : Fin 5 → ℝ) : Fin 5 → ℝ :=
   mkQssaState
     (Y 0 * (1 - Y 0 - Y 1 - Y 2) -
@@ -999,6 +1024,7 @@ theorem qssaVectorField_totalTumor_add (p : NondimParams) (Y : Fin 5 → ℝ) :
 QSSA state $Y = (y_u, y_1, y_2, x_1, x_2)$ via the scaling $T_u = y_u K$, $T_1 = y_1 K$,
 $T_2 = y_2 K$, $V_1 = x_1 V_1^*$, $V_2 = x_2 V_2^*$, $C_1 = z_1 C_1^*$, and
 $C_2 = z_2 C_2^*$. -/
+@[expose]
 noncomputable def reconstructFullState (p : FullParams) (V₁Star V₂Star C₁Star : ℝ)
     (Y : Fin 5 → ℝ) : Fin 7 → ℝ :=
   mkFullState (Y 0 * p.K) (Y 1 * p.K) (Y 2 * p.K) (Y 3 * V₁Star) (Y 4 * V₂Star)
@@ -1183,7 +1209,7 @@ theorem fullVectorField_scaling_ne_qssaVectorField_of_V1Star_eq_one :
   norm_num
 
 /-- Concrete disproof of the printed formula $\theta_1 = \alpha_2 \delta_3 / (\alpha_1 \lambda)$ in
-Table `\label{tab:dimensionless_params}` (`Main_file.tex:1149`) and Appendix C.1
+Table 10 (`Main_file.tex:1149`) and Appendix C.1
 (`Main_file.tex:1177`): on `ht29FullParams` with $V_1^* = V_2^* = K$ and $C_1^* = 1$, the exact
 non-dimensionalization yields $\theta_1 = 4 \times 10^{-5}$ whereas the printed formula yields
 $0.1$ (missing the factor $C_2^* = 1000$ and the $K t_0$ ratio). -/
@@ -1195,7 +1221,7 @@ theorem toNondimParams_θ₁_ne_printed_ht29 :
   norm_num
 
 /-- Concrete disproof of the printed formula $\theta_2 = \delta_3 \delta_4 / (\lambda \alpha_1)$ in
-Table `\label{tab:dimensionless_params}` (`Main_file.tex:1150`) and Appendix C.1
+Table 10 (`Main_file.tex:1150`) and Appendix C.1
 (`Main_file.tex:1177`): on `ht29FullParams` with $V_1^* = V_2^* = K$ and $C_1^* = 1$, the exact
 non-dimensionalization yields $\theta_2 = 2 \times 10^{-6}$ whereas the printed formula yields
 $0.0025$ (missing the factor $K = 200$ and $t_0$). -/

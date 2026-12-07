@@ -38,19 +38,23 @@ Proves the nonlinear state-synchronization error estimate up to parameter mismat
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2610.02686`):
-- : `norm_sub_sq_le_exp_add_param_sq`,
+Anchored to `main.tex` (`arXiv:2610.02686`, Section 3):
+- Lemma 3.1 (`lem:bounded_error`): `norm_sub_sq_le_exp_add_param_sq`,
   `norm_sub_sq_le_exp_of_eq_param`.
-- , : `IsStateTransitionOp`.
-- Section 3 unlabelled theorem (, line 536):
-  `opNorm_transitionOp_le`.
+- Linearized system and state transition operator (`eq:linearized`, `eq:transitionMatrix`):
+  `IsStateTransitionOp`.
+- Section 3 unlabelled theorem (`main.tex` line 536): `opNorm_transitionOp_le`.
 
 ## Formalization Notes
 
-None.
+- In `main.tex` (proof of Lemma 3.1, line 499), the bound `‖z(0)‖_P² ≤ λ_max(P) ‖z(0)‖²` omits
+  the factor `λ_max(P)` when passing to `C₁ = 1 / λ_min(P)`; `norm_sub_sq_le_exp_add_param_sq`
+  and `norm_sub_sq_le_exp_of_eq_param` restore the required factor `C₁ = lamMax / lamMin`.
+- `norm_sub_sq_le_exp_add_param_sq` assumes `μ₀ ≤ μ` (matching Assumption 2.5) rather than
+  strict `μ > μ₀` in `main.tex` line 401.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02686
 

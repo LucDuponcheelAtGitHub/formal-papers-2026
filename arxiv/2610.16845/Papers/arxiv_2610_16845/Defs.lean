@@ -38,7 +38,10 @@ the limiting scalar oracle objectives.
 * `Papers.arxiv_2610_16845.rareSubgroupRisk` / `aggregateRisk`: conditional rare-subgroup and
   unconditional population excess prediction risks.
 * `Papers.arxiv_2610_16845.oracleRareRisk` / `stableOracleRareRisk`: oracle infima over
-  nonnegative constant learning rates and deterministic stops `k ∈ {0, ..., M}`.
+  nonnegative (resp. mean-square-stable `[0, α_stab)`) constant learning rates and deterministic
+  stops `k ∈ {0, ..., M}`.
+* `Papers.arxiv_2610_16845.commonBlockStabRate`: exact `m`-common-feature mean-square
+  stability threshold `α_stab`.
 * `Papers.arxiv_2610_16845.momentPair` / `rescaledMomentPair` / `deterministicRareRisk`: exact
   diagonal error second-moment recurrences and deterministic rare-subgroup risk.
 * `Papers.arxiv_2610_16845.limitingObjective` / `limitingOracleRisk`: limiting scalar objectives
@@ -175,6 +178,176 @@ lemma commonStep_unscaled (q α : ℝ) : commonStep q α .unscaled = α / 4 := b
 
 @[simp]
 lemma commonStep_standardized (q α : ℝ) : commonStep q α .standardized = rareVar q * α := by rfl
+
+/-- Common-step ratio `c = u / α`: `1/4` for `U` and `b = q(1 - q)` for `S`. -/
+noncomputable def commonStepCoeff (A : FeatureScaling) (q : ℝ) : ℝ :=
+  match A with | .unscaled => 1 / 4 | .standardized => rareVar q
+
+@[simp]
+lemma commonStepCoeff_unscaled (q : ℝ) : commonStepCoeff .unscaled q = 1 / 4 := by rfl
+
+@[simp]
+lemma commonStepCoeff_standardized (q : ℝ) :
+    commonStepCoeff .standardized q = rareVar q := by rfl
+
+lemma commonStep_eq_coeff_mul (A : FeatureScaling) (q α : ℝ) :
+    commonStep q α A = commonStepCoeff A q * α := by
+  cases A <;> simp; ring
+
+/-- Linear stability coefficient `L = 2(1 - 3b + mc)` (`main.tex:1712`). -/
+noncomputable def commonBlockStabLinearCoeff (m : ℕ) (A : FeatureScaling) (q : ℝ) : ℝ :=
+  2 * (1 - 3 * rareVar q + m * commonStepCoeff A q)
+
+lemma commonBlockStabLinearCoeff_def (m : ℕ) (A : FeatureScaling) (q : ℝ) :
+    commonBlockStabLinearCoeff m A q =
+      2 * (1 - 3 * rareVar q + m * commonStepCoeff A q) := by rfl
+
+/-- Quadratic stability coefficient `K = mc(1 - 4b)` (`main.tex:1713`). -/
+noncomputable def commonBlockStabQuadCoeff (m : ℕ) (A : FeatureScaling) (q : ℝ) : ℝ :=
+  m * commonStepCoeff A q * (1 - 4 * rareVar q)
+
+lemma commonBlockStabQuadCoeff_def (m : ℕ) (A : FeatureScaling) (q : ℝ) :
+    commonBlockStabQuadCoeff m A q =
+      m * commonStepCoeff A q * (1 - 4 * rareVar q) := by rfl
+
+/-- Mean-square stability threshold `α_stab = 8 / (L + √(L² - 16K))` (`main.tex:1717`). -/
+noncomputable def commonBlockStabRate (m : ℕ) (A : FeatureScaling) (q : ℝ) : ℝ :=
+  let L := commonBlockStabLinearCoeff m A q
+  let K := commonBlockStabQuadCoeff m A q
+  8 / (L + Real.sqrt (L ^ 2 - 16 * K))
+
+lemma commonBlockStabRate_def (m : ℕ) (A : FeatureScaling) (q : ℝ) :
+    commonBlockStabRate m A q =
+      8 / (commonBlockStabLinearCoeff m A q +
+        Real.sqrt (commonBlockStabLinearCoeff m A q ^ 2 -
+          16 * commonBlockStabQuadCoeff m A q)) := by rfl
+
+lemma commonBlockStabDisc_eq {m : ℕ} (A : FeatureScaling) (q : ℝ) :
+    commonBlockStabLinearCoeff m A q ^ 2 - 16 * commonBlockStabQuadCoeff m A q =
+      4 * ((1 - 3 * rareVar q - m * commonStepCoeff A q) ^ 2 +
+        4 * m * commonStepCoeff A q * rareVar q) := by
+  simp only [commonBlockStabLinearCoeff_def, commonBlockStabQuadCoeff_def]; ring
+
+private lemma commonBlockStabDenom_pos (m : ℕ) (A : FeatureScaling) (q : ℝ) :
+    0 < commonBlockStabLinearCoeff m A q +
+      Real.sqrt (commonBlockStabLinearCoeff m A q ^ 2 -
+        16 * commonBlockStabQuadCoeff m A q) := by
+  set L := commonBlockStabLinearCoeff m A q
+  set K := commonBlockStabQuadCoeff m A q
+  have hb4 := rareVar_le_quarter q
+  rcases le_or_gt 0 (rareVar q) with hb0 | hb_neg
+  · have hc0 : 0 ≤ commonStepCoeff A q := by cases A <;> [norm_num; exact hb0]
+    have hL : 0 < L := by
+      simp only [L, commonBlockStabLinearCoeff_def]
+      have hm0 : (0 : ℝ) ≤ (m : ℝ) * commonStepCoeff A q := mul_nonneg (Nat.cast_nonneg m) hc0
+      linarith
+    exact add_pos_of_pos_of_nonneg hL (Real.sqrt_nonneg _)
+  · cases A with
+    | unscaled =>
+        have hL : 0 < L := by
+          simp only [L, commonBlockStabLinearCoeff_def, commonStepCoeff_unscaled]
+          have hm0 : (0 : ℝ) ≤ (m : ℝ) * (1 / 4) := by positivity
+          linarith
+        exact add_pos_of_pos_of_nonneg hL (Real.sqrt_nonneg _)
+    | standardized =>
+        rcases Nat.eq_zero_or_pos m with rfl | hm
+        · have hL : 0 < L := by
+            simp only [L, commonBlockStabLinearCoeff_def, Nat.cast_zero, zero_mul, add_zero]
+            linarith
+          exact add_pos_of_pos_of_nonneg hL (Real.sqrt_nonneg _)
+        · have hm0 : (0 : ℝ) < m := Nat.cast_pos.mpr hm
+          have h4b : 0 < 1 - 4 * rareVar q := by linarith
+          have hK : K < 0 := by
+            simp only [K, commonBlockStabQuadCoeff_def, commonStepCoeff_standardized]
+            exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hm0 hb_neg) h4b
+          have hsq_lt : L ^ 2 < L ^ 2 - 16 * K := by linarith
+          have hsqrt_lt : |L| < Real.sqrt (L ^ 2 - 16 * K) := by
+            rw [← Real.sqrt_sq_eq_abs]
+            exact Real.sqrt_lt_sqrt (sq_nonneg L) hsq_lt
+          linarith [neg_abs_le L]
+
+lemma commonBlockStabRate_pos_uncond (m : ℕ) (A : FeatureScaling) (q : ℝ) :
+    0 < commonBlockStabRate m A q := by
+  rw [commonBlockStabRate_def]
+  exact div_pos (by norm_num) (commonBlockStabDenom_pos m A q)
+
+lemma two_le_commonBlockStabRate_one (A : FeatureScaling) {q : ℝ}
+    (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
+    2 ≤ commonBlockStabRate 1 A q := by
+  have hb0 : 0 ≤ rareVar q := by rw [rareVar_def]; exact mul_nonneg hq0 (sub_nonneg.mpr hq1)
+  have hb4 := rareVar_le_quarter q
+  rw [commonBlockStabRate_def]
+  set L := commonBlockStabLinearCoeff 1 A q
+  set K := commonBlockStabQuadCoeff 1 A q
+  rw [le_div_iff₀ (commonBlockStabDenom_pos 1 A q)]
+  suffices hsqrt : Real.sqrt (L ^ 2 - 16 * K) ≤ 4 - L by linarith
+  refine Real.sqrt_le_iff.mpr ⟨?_, ?_⟩
+  · cases A <;> simp only [L, commonBlockStabLinearCoeff_def, Nat.cast_one, one_mul,
+      commonStepCoeff_unscaled, commonStepCoeff_standardized] <;> linarith
+  · cases A <;> simp only [L, K, commonBlockStabLinearCoeff_def, commonBlockStabQuadCoeff_def,
+      Nat.cast_one, one_mul, commonStepCoeff_unscaled, commonStepCoeff_standardized] <;> nlinarith
+
+lemma Icc_zero_one_subset_Ico_commonBlockStabRate_one (A : FeatureScaling) {q : ℝ}
+    (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
+    Set.Icc (0 : ℝ) 1 ⊆ Set.Ico 0 (commonBlockStabRate 1 A q) := fun _ hα ↦
+  ⟨hα.1, lt_of_le_of_lt hα.2
+    (lt_of_lt_of_le (by norm_num) (two_le_commonBlockStabRate_one A hq0 hq1))⟩
+
+lemma commonBlockStabRate_anti_dim {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (A : FeatureScaling) {q : ℝ}
+    (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
+    commonBlockStabRate m₂ A q ≤ commonBlockStabRate m₁ A q := by
+  have hb0 : 0 ≤ rareVar q := by rw [rareVar_def]; exact mul_nonneg hq0 (sub_nonneg.mpr hq1)
+  have hb4 := rareVar_le_quarter q
+  have hc0 : 0 ≤ commonStepCoeff A q := by cases A <;> [norm_num; exact hb0]
+  have hm_le : (m₁ : ℝ) ≤ m₂ := Nat.cast_le.mpr hm
+  rw [commonBlockStabRate_def, commonBlockStabRate_def]
+  set b := rareVar q
+  set c := commonStepCoeff A q
+  set a := 1 - 3 * b
+  set x₁ := (m₁ : ℝ) * c
+  set x₂ := (m₂ : ℝ) * c
+  have ha : 1 / 4 ≤ a := by simp only [a]; linarith
+  have hx0 : 0 ≤ x₁ := mul_nonneg (Nat.cast_nonneg m₁) hc0
+  have hx12 : x₁ ≤ x₂ := mul_le_mul_of_nonneg_right hm_le hc0
+  set Q₁ := (a - x₁) ^ 2 + 4 * b * x₁
+  set Q₂ := (a - x₂) ^ 2 + 4 * b * x₂
+  have hQ₁ : 0 ≤ Q₁ := by simp only [Q₁]; positivity
+  have hQ₂ : 0 ≤ Q₂ := by simp only [Q₂]; positivity
+  have hL₁ : commonBlockStabLinearCoeff m₁ A q = 2 * (a + x₁) := by
+    simp only [commonBlockStabLinearCoeff_def, a, x₁, b, c]
+  have hL₂ : commonBlockStabLinearCoeff m₂ A q = 2 * (a + x₂) := by
+    simp only [commonBlockStabLinearCoeff_def, a, x₂, b, c]
+  have hD₁ : Real.sqrt (commonBlockStabLinearCoeff m₁ A q ^ 2 -
+      16 * commonBlockStabQuadCoeff m₁ A q) = 2 * Real.sqrt Q₁ := by
+    have h4 : commonBlockStabLinearCoeff m₁ A q ^ 2 -
+        16 * commonBlockStabQuadCoeff m₁ A q = (2 : ℝ) ^ 2 * Q₁ := by
+      rw [commonBlockStabDisc_eq]; simp only [Q₁, a, x₁, b, c]; ring
+    rw [h4, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  have hD₂ : Real.sqrt (commonBlockStabLinearCoeff m₂ A q ^ 2 -
+      16 * commonBlockStabQuadCoeff m₂ A q) = 2 * Real.sqrt Q₂ := by
+    have h4 : commonBlockStabLinearCoeff m₂ A q ^ 2 -
+        16 * commonBlockStabQuadCoeff m₂ A q = (2 : ℝ) ^ 2 * Q₂ := by
+      rw [commonBlockStabDisc_eq]; simp only [Q₂, a, x₂, b, c]; ring
+    rw [h4, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  rw [hD₁, hD₂, hL₁, hL₂]
+  have hden₁ : 0 < 2 * (a + x₁) + 2 * Real.sqrt Q₁ := by
+    have := Real.sqrt_nonneg Q₁; linarith
+  refine div_le_div_of_nonneg_left (by norm_num) hden₁ ?_
+  suffices hsqrt : Real.sqrt Q₁ ≤ (x₂ - x₁) + Real.sqrt Q₂ by linarith
+  refine Real.sqrt_le_iff.mpr ⟨by linarith [Real.sqrt_nonneg Q₂], ?_⟩
+  have hbound : a - x₂ - 2 * b ≤ Real.sqrt Q₂ := by
+    rcases le_or_gt (a - x₂ - 2 * b) 0 with hneg | hpos
+    · exact hneg.trans (Real.sqrt_nonneg Q₂)
+    · rw [← Real.sqrt_sq hpos.le]
+      refine Real.sqrt_le_sqrt ?_
+      have hdiff : Q₂ - (a - x₂ - 2 * b) ^ 2 = 4 * b * (1 - 4 * b) := by
+        simp only [Q₂, a]; ring
+      nlinarith
+  have hsq2 : Real.sqrt Q₂ ^ 2 = Q₂ := Real.sq_sqrt hQ₂
+  have hid : ((x₂ - x₁) + Real.sqrt Q₂) ^ 2 - Q₁ =
+      2 * (x₂ - x₁) * (Real.sqrt Q₂ + x₂ - a + 2 * b) + (Real.sqrt Q₂ ^ 2 - Q₂) := by
+    simp only [Q₁, Q₂]; ring
+  nlinarith [mul_nonneg (sub_nonneg.mpr hx12) (by linarith : 0 ≤ Real.sqrt Q₂ + x₂ - a + 2 * b)]
 
 /-- Centered training feature vector `x_k(ω) = (I_k(ω) - 1/2, J_k(ω) - q)` in `Fin 2 → ℝ`. -/
 noncomputable def centeredFeature {Ω : Type*} (q : ℝ) (I J : ℕ → Ω → ℝ)
@@ -368,23 +541,25 @@ lemma le_oracleRareRisk {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   · rintro _ ⟨α, hα, k, hk, rfl⟩
     exact hc α hα k hk
 
-/-- Mean-square-stable oracle rare-subgroup risk restricting the search to `0 ≤ α ≤ 1`. -/
+/-- Mean-square-stable oracle rare-subgroup risk restricting the search to the exact
+mean-square stability interval `α ∈ [0, α_stab(1, A, q))` (`main.tex:403-406, 1707-1718`). -/
 noncomputable def stableOracleRareRisk {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (A : FeatureScaling) (q : ℝ) (I J ε : ℕ → Ω → ℝ) (ITest JTest : Ω → ℝ)
     (βStar : Fin 2 → ℝ) (M : ℕ) : ℝ :=
-  sInf {r : ℝ | ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ k ≤ M,
+  sInf {r : ℝ | ∃ α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 A q), ∃ k ≤ M,
     r = rareSubgroupRisk P A α q I J ε ITest JTest βStar k}
 
 lemma stableOracleRareRisk_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (A : FeatureScaling) (q : ℝ) (I J ε : ℕ → Ω → ℝ) (ITest JTest : Ω → ℝ)
     (βStar : Fin 2 → ℝ) (M : ℕ) :
     stableOracleRareRisk P A q I J ε ITest JTest βStar M =
-      sInf {r : ℝ | ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ k ≤ M,
+      sInf {r : ℝ | ∃ α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 A q), ∃ k ≤ M,
         r = rareSubgroupRisk P A α q I J ε ITest JTest βStar k} := by rfl
 
 lemma stableOracleRareRisk_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (A : FeatureScaling) (q : ℝ) (I J ε : ℕ → Ω → ℝ) (ITest JTest : Ω → ℝ)
-    (βStar : Fin 2 → ℝ) {M k : ℕ} {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (hk : k ≤ M) :
+    (βStar : Fin 2 → ℝ) {M k : ℕ} {α : ℝ}
+    (hα : α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 A q)) (hk : k ≤ M) :
     stableOracleRareRisk P A q I J ε ITest JTest βStar M ≤
       rareSubgroupRisk P A α q I J ε ITest JTest βStar k := by
   apply csInf_le
@@ -396,11 +571,11 @@ lemma stableOracleRareRisk_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 lemma le_stableOracleRareRisk {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (A : FeatureScaling) (q : ℝ) (I J ε : ℕ → Ω → ℝ) (ITest JTest : Ω → ℝ)
     (βStar : Fin 2 → ℝ) (M : ℕ) {c : ℝ}
-    (hc : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ k ≤ M,
+    (hc : ∀ α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 A q), ∀ k ≤ M,
       c ≤ rareSubgroupRisk P A α q I J ε ITest JTest βStar k) :
     c ≤ stableOracleRareRisk P A q I J ε ITest JTest βStar M := by
   apply le_csInf
-  · exact ⟨_, 0, ⟨le_rfl, zero_le_one⟩, 0, Nat.zero_le M, rfl⟩
+  · exact ⟨_, 0, ⟨le_rfl, commonBlockStabRate_pos_uncond 1 A q⟩, 0, Nat.zero_le M, rfl⟩
   · rintro _ ⟨α, hα, k, hk, rfl⟩
     exact hc α hα k hk
 
@@ -574,15 +749,16 @@ lemma deterministicOracleRisk_def (A : FeatureScaling) (q σSq s r : ℝ) (M : �
     deterministicOracleRisk A q σSq s r M =
       sInf {x : ℝ | ∃ α ≥ 0, ∃ k ≤ M, x = deterministicRareRisk A q σSq s r α k} := by rfl
 
-/-- Deterministic stable-rate oracle rare-subgroup risk over `α ∈ [0, 1]` and `k ≤ M`. -/
+/-- Deterministic stable-rate oracle rare-subgroup risk over `α ∈ [0, α_stab(1, A, q))`
+and `k ≤ M` (`main.tex:403-406, 1707-1718`). -/
 noncomputable def deterministicStableOracleRisk (A : FeatureScaling) (q σSq s r : ℝ)
     (M : ℕ) : ℝ :=
-  sInf {x : ℝ | ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ k ≤ M,
+  sInf {x : ℝ | ∃ α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 A q), ∃ k ≤ M,
     x = deterministicRareRisk A q σSq s r α k}
 
 lemma deterministicStableOracleRisk_def (A : FeatureScaling) (q σSq s r : ℝ) (M : ℕ) :
     deterministicStableOracleRisk A q σSq s r M =
-      sInf {x : ℝ | ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ k ≤ M,
+      sInf {x : ℝ | ∃ α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 A q), ∃ k ≤ M,
         x = deterministicRareRisk A q σSq s r α k} := by rfl
 
 /-! ### Limiting Scalar Oracle Objectives (`eq:limiting-objectives`, `thm:oracle-limits`) -/

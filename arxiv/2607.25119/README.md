@@ -1,5 +1,7 @@
 # Score-Based Stabilization for Time-Dependent Problems (`arXiv:2607.25119v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, probabilistic score-matching identities,
 planar harmonic-oscillator model problem, and Hilbert-space conditional manifold stability theory
 of **Eshed Gal, Eldad Haber, and Uri Ascher**, *"Score-Based Stabilization for Time-Dependent

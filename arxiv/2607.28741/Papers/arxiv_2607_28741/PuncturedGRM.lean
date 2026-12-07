@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Yaoran Yang, Yutong Zhang, Haode
    Yan, Maosheng Xiong, "Counterexamples to Charpin's Conjecture on BCH codes", arXiv:2607.28741
-   (v1), https://arxiv.org/abs/2607.28741v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2607.28741v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 This module formalizes Section II-C (Equation (7) `\label{eqdef}`) of Run Zheng, Yaoran Yang,
 Yutong Zhang, Haode Yan, and Maosheng Xiong, *Counterexamples to Charpin's Conjecture on BCH codes*
-(`arXiv:2607.28741v1`):
+(`arXiv:2607.28741v3`):
 
 1. **Punctured Generalized Reed–Muller codes (Section II-C)**:
    * `punctureZeroMap`, `puncturedGRMCode`, `puncturedGRMCode_eq_punctureAt`:
@@ -51,7 +51,7 @@ Yutong Zhang, Haode Yan, and Maosheng Xiong, *Counterexamples to Charpin's Conje
 
 ## Source correspondence
 
-* Section II-C (Equation (7) `\label{eqdef}`) of `arXiv:2607.28741v1`.
+* Section II-C (Equation (7) `\label{eqdef}`) of `arXiv:2607.28741v3`.
 
 ## Formalization Notes
 

@@ -22,34 +22,32 @@ import TauCeti.Probability.Distributions.Laplace.Basic
 /-!
 # Laplace Tail Control, Basic Inversion, and Deconvolution Inequalities
 
-Formalizes Section 4 (`\label{sec:deconv}`) and Appendix B (`\label{app:deconv}`) of Yifei Xiong,
+Formalizes Section 4 and Appendix B of Yifei Xiong,
 Nianqiao Phyllis Ju, and Vinayak Rao, "Statistical Properties of Nonparametric MLE under Laplace
 Noise" (`arXiv:2608.25997`), establishing explicit constants independent of `(a, b, g, g₀)`:
 
-1. **Laplace tails under bounded support (`\label{lem:laplace-tail}`)**:
+1. **Laplace tails under bounded support (Appendix B, Lemma B.2)**:
    `one_sub_mixtureCdf_le`, `mixtureCdf_le`, `integrableOn_one_sub_mixtureCdf_Ioi`,
    `setIntegral_one_sub_mixtureCdf_Ioi_le`, `integrableOn_mixtureCdf_Iic`,
    `setIntegral_mixtureCdf_Iic_le`.
-2. **Density $L^1$ to released CDF $L^1$ (`\label{lem:L1-to-W1-released}`)**:
+2. **Density $L^1$ to released CDF $L^1$ (Lemma 4.6)**:
    `l1DensityDist`, `abs_mixtureCdf_sub_le_half_l1`, `integrable_mixtureCdf_sub`,
    `integrable_abs_mixtureCdf_sub`, `l1_cdf_released_le_trunc`, `l1_cdf_released_le`,
    `l1_cdf_released_eq_zero_of_l1DensityDist_eq_zero`.
-3. **Young's $L^1$ convolution & basic inversion (`\label{lem:basic-inversion}`)**:
+3. **Young's $L^1$ convolution & basic inversion (Lemma 4.2)**:
    `integrable_convolution_of_integrable`, `integral_abs_convolution_le`, `basic_inversion_ineq`.
-4. **Main & optimized deconvolution bounds (`\label{thm:deconv-main}`,
-   `\label{cor:deconv-optimized}`)**: `deconv_main_cdf`, `deconv_main`,
-   `wassersteinDist_eq_zero_of_l1DensityDist_eq_zero`, `deconv_optimized`.
+4. **Main & optimized deconvolution bounds (Theorem 4.7, Corollary 4.8)**:
+   `deconv_main_cdf`, `deconv_main`, `wassersteinDist_eq_zero_of_l1DensityDist_eq_zero`,
+   `deconv_optimized`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.25997`, `CC BY 4.0`):
-  - `\label{lem:laplace-tail}`, `\label{eq:right-tail}`, `\label{eq:left-tail}`,
-    `\label{eq:tail-int}` (L1243–1256).
-  - `\label{lem:L1-to-W1-released}`, `\label{eq:W1-trunc}`, `\label{eq:L1-to-W1-released-final}`
-    (L467–481, L1260–1282).
-  - `\label{lem:basic-inversion}` (L428–437).
-  - `\label{thm:deconv-main}`, `\label{eq:deconv-main-2}` (L484–500).
-  - `\label{cor:deconv-optimized}`, `\label{eq:deconv-optimized}` (L505–523).
+  - Appendix B, Lemma B.2, Eq. (28), Eq. (29), Eq. (30) (L1243–1256).
+  - Lemma 4.6, Eq. (12), Eq. (13) (L467–481, L1260–1282).
+  - Lemma 4.2 (L428–437).
+  - Theorem 4.7, Eq. (14) (L484–500).
+  - Corollary 4.8, Eq. (15) (L505–523).
 -/
 
 public section
@@ -61,7 +59,7 @@ open scoped ENNReal MeasureTheory NNReal Topology
 
 namespace Papers.arxiv_2608_25997
 
-/-! ### 1. Laplace tails under bounded support (`lem:laplace-tail`) -/
+/-! ### 1. Laplace tails under bounded support (Appendix B, Lemma B.2) -/
 
 section LaplaceTails
 
@@ -85,7 +83,7 @@ private lemma integrable_laplaceCdf_sub {a b : ℝ} (hb : 0 < b)
   rw [Real.norm_of_nonneg (hcdf.nonneg _)]
   exact hcdf.le_one _
 
-/-- Right Laplace mixture tail (`\label{lem:laplace-tail}`, `\label{eq:right-tail}`):
+/-- Right Laplace mixture tail (Appendix B, Lemma B.2, Eq. (28)):
 for `x ≥ a`, `1 - M_g(x) ≤ 2⁻¹ * exp (-(x - a) / b)`. -/
 theorem one_sub_mixtureCdf_le {a b : ℝ} (hb : 0 < b)
     (g : MeasureTheory.WassersteinIcc 1 (-a) a) {x : ℝ} (hx : a ≤ x) :
@@ -108,7 +106,7 @@ theorem one_sub_mixtureCdf_le {a b : ℝ} (hb : 0 < b)
     exact div_le_div_of_nonneg_right (by linarith [hθ.2]) hb.le
   simpa using integral_mono_ae ((integrable_const 1).sub hint) (integrable_const _) hae
 
-/-- Left Laplace mixture tail (`\label{lem:laplace-tail}`, `\label{eq:left-tail}`):
+/-- Left Laplace mixture tail (Appendix B, Lemma B.2, Eq. (29)):
 for `x ≤ -a`, `M_g(x) ≤ 2⁻¹ * exp (-(|x| - a) / b)`. -/
 theorem mixtureCdf_le {a b : ℝ} (hb : 0 < b)
     (g : MeasureTheory.WassersteinIcc 1 (-a) a) {x : ℝ} (hx : x ≤ -a) :
@@ -148,7 +146,7 @@ private lemma integrableOn_exp_tail_Ioi {b : ℝ} (hb : 0 < b) (a R : ℝ) :
   rw [hval, ← Real.exp_add]
   congr 2; ring
 
-/-- Integrability of `x ↦ 1 - M_g(x)` on `(R, ∞)` for `R ≥ a` (`\label{lem:laplace-tail}`). -/
+/-- Integrability of `x ↦ 1 - M_g(x)` on `(R, ∞)` for `R ≥ a` (Appendix B, Lemma B.2). -/
 theorem integrableOn_one_sub_mixtureCdf_Ioi {a b : ℝ} (hb : 0 < b)
     (g : MeasureTheory.WassersteinIcc 1 (-a) a) {R : ℝ} (hR : a ≤ R) :
     IntegrableOn (fun x : ℝ ↦ 1 - mixtureCdf b g x) (Set.Ioi R) := by
@@ -159,7 +157,7 @@ theorem integrableOn_one_sub_mixtureCdf_Ioi {a b : ℝ} (hb : 0 < b)
   rw [Real.norm_of_nonneg hnn]
   exact one_sub_mixtureCdf_le hb g (hR.trans (Set.mem_Ioi.mp hx).le)
 
-/-- Right-tail integral bound (`\label{lem:laplace-tail}`, `\label{eq:tail-int}`):
+/-- Right-tail integral bound (Appendix B, Lemma B.2, Eq. (30)):
 for `R ≥ a`, `∫ x in Ioi R, (1 - M_g(x)) ≤ (b / 2) * exp (-(R - a) / b)`. -/
 theorem setIntegral_one_sub_mixtureCdf_Ioi_le {a b : ℝ} (hb : 0 < b)
     (g : MeasureTheory.WassersteinIcc 1 (-a) a) {R : ℝ} (hR : a ≤ R) :
@@ -200,7 +198,7 @@ private lemma integrableOn_exp_tail_Iic {b : ℝ} (hb : 0 < b) (a R : ℝ) :
       (fun x : ℝ ↦ 2⁻¹ * Real.exp (-(-x - a) / b)) (Set.Iic (-R)), hpre]
     rw [hcomp]; exact hIci_val
 
-/-- Integrability of `M_g` on `(-∞, -R]` for `R ≥ a` (`\label{lem:laplace-tail}`). -/
+/-- Integrability of `M_g` on `(-∞, -R]` for `R ≥ a` (Appendix B, Lemma B.2). -/
 theorem integrableOn_mixtureCdf_Iic {a b : ℝ} (hb : 0 < b)
     (g : MeasureTheory.WassersteinIcc 1 (-a) a) {R : ℝ} (hR : a ≤ R) :
     IntegrableOn (mixtureCdf b g) (Set.Iic (-R)) := by
@@ -213,7 +211,7 @@ theorem integrableOn_mixtureCdf_Iic {a b : ℝ} (hb : 0 < b)
   rw [Real.norm_of_nonneg ((isCdf_mixtureCdf b g).nonneg x)]
   simpa [abs_of_nonpos hx0] using mixtureCdf_le hb g hx_le
 
-/-- Left-tail integral bound (`\label{lem:laplace-tail}`, `\label{eq:tail-int}`):
+/-- Left-tail integral bound (Appendix B, Lemma B.2, Eq. (30)):
 for `R ≥ a`, `∫ x in Iic (-R), M_g(x) ≤ (b / 2) * exp (-(R - a) / b)`. -/
 theorem setIntegral_mixtureCdf_Iic_le {a b : ℝ} (hb : 0 < b)
     (g : MeasureTheory.WassersteinIcc 1 (-a) a) {R : ℝ} (hR : a ≤ R) :
@@ -228,7 +226,7 @@ theorem setIntegral_mixtureCdf_Iic_le {a b : ℝ} (hb : 0 < b)
 
 end LaplaceTails
 
-/-! ### 2. Density $L^1$ error to released CDF $L^1$ error (`lem:L1-to-W1-released`) -/
+/-! ### 2. Density $L^1$ error to released CDF $L^1$ error (Lemma 4.6) -/
 
 section L1ToReleasedCdf
 
@@ -368,7 +366,7 @@ theorem integrable_abs_mixtureCdf_sub {a b : ℝ} (hb : 0 < b)
     Integrable (fun x : ℝ ↦ |mixtureCdf b g₁ x - mixtureCdf b g₂ x|) :=
   (integrable_mixtureCdf_sub hb g₁ g₂).abs
 
-/-- Truncated CDF $L^1$ bound (`\label{lem:L1-to-W1-released}`, `\label{eq:W1-trunc}`):
+/-- Truncated CDF $L^1$ bound (Lemma 4.6, Eq. (12)):
 for `R ≥ a`, `∫ x, |M_{g₁}(x) - M_{g₂}(x)| ≤ R * d + 2 * b * exp (-(R - a) / b)`. -/
 theorem l1_cdf_released_le_trunc {a b : ℝ} (hb : 0 < b)
     (g₁ g₂ : MeasureTheory.WassersteinIcc 1 (-a) a) {R : ℝ} (hR : a ≤ R) :
@@ -433,8 +431,8 @@ theorem l1_cdf_released_le_trunc {a b : ℝ} (hb : 0 < b)
       measurableSet_Ioi hint.integrableOn hint.integrableOn
   linarith
 
-/-- Density $L^1$ to released CDF $L^1$ bound (`\label{lem:L1-to-W1-released}`,
-`\label{eq:L1-to-W1-released-final}`): for `0 < d < 1` with `d = l1DensityDist b g₁ g₂`,
+/-- Density $L^1$ to released CDF $L^1$ bound (Lemma 4.6, Eq. (13)):
+for `0 < d < 1` with `d = l1DensityDist b g₁ g₂`,
 `∫ x, |M_{g₁}(x) - M_{g₂}(x)| ≤ d * (a + b * log (1 / d) + 2 * b)`. -/
 theorem l1_cdf_released_le {a b : ℝ} (hb : 0 < b)
     (g₁ g₂ : MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -449,8 +447,7 @@ theorem l1_cdf_released_le {a b : ℝ} (hb : 0 < b)
       Real.exp_neg, Real.exp_log (div_pos one_pos hd0), one_div, inv_inv]
   exact (l1_cdf_released_le_trunc hb g₁ g₂ hR).trans_eq (by rw [hexp]; ring)
 
-/-- Asymptotic multiplicative form of `\label{eq:L1-to-W1-released-final}` for
-`0 < d ≤ exp (-1)` (`d = l1DensityDist b g₁ g₂`):
+/-- Asymptotic multiplicative form of Eq. (13) for `0 < d ≤ exp (-1)` (`d = l1DensityDist b g₁ g₂`):
 `∫ x, |M_{g₁}(x) - M_{g₂}(x)| ≤ 3 * (a + b * log (1 / d)) * d`. -/
 theorem l1_cdf_released_le_mul {a b : ℝ} (hb : 0 < b)
     (g₁ g₂ : MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -495,7 +492,7 @@ theorem l1_cdf_released_eq_zero_of_l1DensityDist_eq_zero {a b : ℝ} (hb : 0 < b
 
 end L1ToReleasedCdf
 
-/-! ### 3. Young's $L^1$ convolution & basic inversion (`lem:basic-inversion`) -/
+/-! ### 3. Young's $L^1$ convolution & basic inversion (Lemma 4.2) -/
 
 section BasicInversion
 
@@ -505,7 +502,7 @@ theorem integrable_convolution_of_integrable {u v : ℝ → ℝ} (hu : Integrabl
   (hu.integrable_convolution (L := ContinuousLinearMap.mul ℝ ℝ) hv).congr
     (ae_of_all _ fun _ ↦ MeasureTheory.convolution_mul_swap)
 
-/-- Young's $L^1$ convolution inequality (`\label{lem:basic-inversion}` proof, L435):
+/-- Young's $L^1$ convolution inequality (Lemma 4.2 proof, L435):
 `∫ x, |∫ y, u (x - y) * v y| ≤ (∫ x, |u x|) * (∫ y, |v y|)`. -/
 theorem integral_abs_convolution_le {u v : ℝ → ℝ} (hu : Integrable u) (hv : Integrable v) :
     ∫ x : ℝ, |∫ y : ℝ, u (x - y) * v y| ≤ (∫ x : ℝ, |u x|) * (∫ y : ℝ, |v y|) := by
@@ -526,7 +523,7 @@ theorem integral_abs_convolution_le {u v : ℝ → ℝ} (hu : Integrable u) (hv 
   simpa [ContinuousLinearMap.mul_apply'] using
     MeasureTheory.integral_convolution (L := ContinuousLinearMap.mul ℝ ℝ) hu.abs hv.abs
 
-/-- **Basic inversion inequality (`\label{lem:basic-inversion}`)**:
+/-- **Basic inversion inequality (Lemma 4.2)**:
 for any `d : AdmissibleDeconvKernel`, `0 < b`, `0 < h`, and `g, g₀ ∈ 𝒫([-a, a])`,
 `W₁(g, g₀) ≤ ‖B_{g,h}‖₁ + ‖B_{g₀,h}‖₁ + ‖M_g - M_{g₀}‖₁ ‖k₁‖₁ + ‖m_g - m_{g₀}‖₁ ‖K₂‖₁`. -/
 theorem basic_inversion_ineq (d : AdmissibleDeconvKernel) {a b h : ℝ} (hb : 0 < b)
@@ -572,11 +569,11 @@ theorem basic_inversion_ineq (d : AdmissibleDeconvKernel) {a b h : ℝ} (hb : 0 
 
 end BasicInversion
 
-/-! ### 4. Main & optimized deconvolution (`thm:deconv-main`, `cor:deconv-optimized`) -/
+/-! ### 4. Main & optimized deconvolution (Theorem 4.7, Corollary 4.8) -/
 
 section MainDeconvolutionBounds
 
-/-- First deconvolution inequality (`\label{thm:deconv-main}`, first line) with an explicit
+/-- First deconvolution inequality (Theorem 4.7, first line) with an explicit
 universal constant `C > 0` independent of `a, b, h, g, g₀`. -/
 theorem deconv_main_cdf :
     ∃ C : ℝ, 0 < C ∧ ∀ {a b h : ℝ}, 0 < b → 0 < h → h < b / 2 →
@@ -640,7 +637,7 @@ theorem wassersteinDist_eq_zero_of_l1DensityDist_eq_zero {a b : ℝ} (hb : 0 < b
     simpa [div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm] using h0.const_mul (C * (b / 4))
   exact ge_of_tendsto htend (Eventually.of_forall hstep)
 
-/-- **Main deconvolution inequality (`\label{thm:deconv-main}`, `\label{eq:deconv-main-2}`)**:
+/-- **Main deconvolution inequality (Theorem 4.7, Eq. (14))**:
 there exists a universal constant `C > 0` independent of `(a, b, h, g, g₀)` such that for
 `0 < b`, `0 < h < b / 2`, and `0 < d < 1` (`d = l1DensityDist b g g₀`),
 `W₁(g, g₀) ≤ C * (h + (a + b * log (1 / d)) * d + b² * |log (h / b)| * h⁻¹ * d)`. -/
@@ -706,8 +703,7 @@ theorem deconv_main :
     exact hbig.trans (hbound2.trans hK_bd)
   exact h1.trans ((mul_le_mul_of_nonneg_left hcomb hC₀.le).trans_eq (by ring))
 
-/-- **Optimized-bandwidth deconvolution inequality
-(`\label{cor:deconv-optimized}`, `\label{eq:deconv-optimized}`)**:
+/-- **Optimized-bandwidth deconvolution inequality (Corollary 4.8, Eq. (15))**:
 there exist universal constants `d₀ ∈ (0, 1)` and `C > 0` independent of `(a, b, g, g₀)` such that
 whenever `0 ≤ d ≤ d₀` (`d = l1DensityDist b g g₀`),
 `W₁(g, g₀) ≤ C * (a * d + b * √(d * log (1 / d)))`. -/
@@ -800,7 +796,7 @@ theorem deconv_optimized :
     exact h1.trans ((mul_le_mul_of_nonneg_left hsum hC₀.le).trans_eq (by ring))
 
 /-- Unconditional non-degenerate joint-hypothesis witness for `deconv_main`
-(`\label{thm:deconv-main}`) and `deconv_optimized` (`\label{cor:deconv-optimized}`):
+(Theorem 4.7) and `deconv_optimized` (Corollary 4.8):
 for every `d₀ > 0`, there exist `a > 0`, `b > 0`, `h ∈ (0, b / 2)`, and distinct
 `g, g₀ : WassersteinIcc 1 (-a) a` with `0 < l1DensityDist b g g₀ ≤ min d₀ (1 / 2)`. -/
 theorem exists_nontrivial_deconv_witness {d₀ : ℝ} (hd₀ : 0 < d₀) :

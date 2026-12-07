@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Esteban G. Tabak, "Constrained
-   Density Estimation via Optimal Transport", arXiv:2601.06830 (v1),
+   Density Estimation via Optimal Transport", arXiv:2601.06830 (v2),
    https://arxiv.org/abs/2601.06830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 This module formalizes the indicator-constraint examples (Section 3.1 and Appendix A), the
 smoothing density inequalities (Section 4), and the two-dimensional geometric projection examples
-(Section 5.2) of *Constrained Density Estimation via Optimal Transport* (`arXiv:2601.06830v1`),
+(Section 5.2) of *Constrained Density Estimation via Optimal Transport* (`arXiv:2601.06830v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `Paper_Yinan.tex` (`arXiv:2601.06830v1`):
+* `Paper_Yinan.tex` (`arXiv:2601.06830v2`):
   * Section 3.1, `func:support` (lines 230–241): `setIndicatorOutside`, `indicatorOutside`.
   * Section 3.1, eq. (7) (lines 242–250): `klIndicatorMeasure`,
     `klDiv_eq_add_klIndicatorMeasure`, `isKlMinimizer_klIndicatorMeasure`,

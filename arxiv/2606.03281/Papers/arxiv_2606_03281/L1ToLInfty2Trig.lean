@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 Formalizes the trigonometric elimination of the angle parameter $\theta \in [0, 2\pi)$ for
 complex parallel-pair preservers in $\mathcal{L}(\ell_1^2, \ell_\infty^m)$ from Section 3 of
 Arpita Mal, *Linear maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving
-parallel and TEA pairs* (`arXiv:2606.03281v4`): `\label{lem-gen}`, `\label{prop-gen}`
+parallel and TEA pairs* (`arXiv:2606.03281v1`): `\label{lem-gen}`, `\label{prop-gen}`
 (including both its sufficient condition, the repaired sharp equivalence, and the $4 \times 2$
 counterexample to necessity of the paper's `(2)(a)--(c)`), and the $3 \times 2$ example
 (L1225--1234).
@@ -40,7 +40,7 @@ counterexample to necessity of the paper's `(2)(a)--(c)`), and the $3 \times 2$ 
 
 ## Formalization Notes
 
-In `arXiv:2606.03281v4`, Proposition `\label{prop-gen}` is sufficient but not necessary for
+In `arXiv:2606.03281v1`, Proposition `\label{prop-gen}` is sufficient but not necessary for
 `(eq-gen)`: on $(0, \pi)$ where $\sin \theta > 0$, domination fails unless
 $\min_{A_s^+} \gamma_i \le \max_{A_s^-} \gamma_i$ (or $\exists i \in A_s^0$ with
 $\sin \phi_i < \alpha_s \sin \phi_s$), not $\gamma_{\min} \ge \gamma_{\max}$; see
@@ -716,7 +716,7 @@ private noncomputable def propGenExampleMat : Fin 3 → Fin 2 → ℂ := ![
   ![1, Complex.exp (((5 * Real.pi / 3 : ℝ) : ℂ) * Complex.I)],
   ![1, (1 / 2 : ℂ)]]
 
-/-- The explicit `3 × 2` complex matrix from the Example (`L1225--1234`) of `arXiv:2606.03281v4`
+/-- The explicit `3 × 2` complex matrix from the Example (`L1225--1234`) of `arXiv:2606.03281v1`
 with rows `(1, e^{i π/3})`, `(1, e^{i 5π/3})`, `(1, 1/2)`. -/
 noncomputable def propGenExampleOp :
     PiLp 1 (fun _ : Fin 2 ↦ ℂ) →L[ℂ] PiLp ∞ (fun _ : Fin 3 ↦ ℂ) :=

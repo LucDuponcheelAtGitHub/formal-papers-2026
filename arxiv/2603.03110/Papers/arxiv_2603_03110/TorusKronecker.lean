@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wayne M Lawton, "Joint distribution of
-   leftmost digits in positional notation and Schanuels's conjecture", arXiv:2603.03110 (v1),
-   https://arxiv.org/abs/2603.03110v1. Original paper copyright (c) 2026 the author(s), licensed
+   leftmost digits in positional notation and Schanuels's conjecture", arXiv:2603.03110 (v2),
+   https://arxiv.org/abs/2603.03110v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Topology.Circle.AddCircle
 This module formalizes the one-parameter flow $\varphi_\omega : \mathbb{R} \to \mathbb{T}^n$ on
 the standard torus `UnitAddTorus (Fin n)` and proves Kronecker's theorem (`\label{lem2}` in
 Wayne M. Lawton, *Joint distribution of leftmost digits in positional notation and Schanuels's
-conjecture*, `arXiv:2603.03110v1`): the image of $\varphi_\omega$ is dense in $\mathbb{T}^n$ if
+conjecture*, `arXiv:2603.03110v2`): the image of $\varphi_\omega$ is dense in $\mathbb{T}^n$ if
 and only if $\omega_1, \dots, \omega_n$ are linearly independent over $\mathbb{Q}$.
 
 ## Main declarations

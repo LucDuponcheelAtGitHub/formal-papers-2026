@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
-# Continuous Inverse Problem, Adjoint Gradient, and Continuous IRGNM (`arXiv:2605.19896v1`)
+# Continuous Inverse Problem, Adjoint Gradient, and Continuous IRGNM (`arXiv:2605.19896v2`)
 
 Formalization of the continuous primal initial-boundary value problem (`\eqref{eq:weak_IBVP}`),
 parameter-to-state sensitivity (`\mathcal{S}'`), full-state and boundary-sensor observation
@@ -31,7 +31,7 @@ adjoint gradient identity (`main.tex:555-556`), continuous IRGNM subproblem and 
 optimality (`\eqref{eq:IRGNMscheme_minimize}`, `\eqref{eq:projection_operator}`,
 `\eqref{eq:lin_grad}`), adaptive `\alpha`, and discrepancy stopping criteria
 (`\eqref{eq: choice of alpha}`, `\eqref{eq:discrepancy_principle}`) from *Adaptive Reduced-Basis
-Trust-Region Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v1`) under
+Trust-Region Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v2`) under
 standard Lean axioms.
 
 ## Main declarations
@@ -69,7 +69,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2605.19896v1`), Sections 2.1--2.3
+Corresponds to `main.tex` (`arXiv:2605.19896v2`), Sections 2.1--2.3
 (`main.tex:386-614`).
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoxuan Wang, Xinchen Du, Sen Na,
    "Inference of Online Newton Methods with Nesterov's Accelerated Sketching", arXiv:2604.23436
-   (v1), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ This module formalizes the averaged iterate $\bar{x}_t$, the noise and remainder
 bounds (`\eqref{appen:A5:equ2}`, `\eqref{appen:A5:equ6}`), the average $L^2$ martingale bound
 (`\eqref{appen:A5:equ20}`), Lemma B.15 (`\label{appen:A5:lem4}`, `appendix.tex:1870–1875,
 1913–1934`), and Lemma B.10 (`\label{appen:A5:lem2}`, `appendix.tex:1552–1559, 1937–1975`) for
-Wang–Du–Na (`arXiv:2604.23436v1`), proved under standard Lean axioms.
+Wang–Du–Na (`arXiv:2604.23436v2`), proved under standard Lean axioms.
 
 ## Source correspondence
 

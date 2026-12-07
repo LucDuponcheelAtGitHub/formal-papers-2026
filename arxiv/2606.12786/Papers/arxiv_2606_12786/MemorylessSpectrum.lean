@@ -35,7 +35,7 @@ suspension bridge operator $\mathcal{A}_1$ on $\mathcal{H}_1$ (`arXiv:2606.12786
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{lemma-iR}` (L491–503): `hasCompactResolvent_memorylessOp`,
+  - `Lemma 2.8` (L491–503): `hasCompactResolvent_memorylessOp`,
     `imag_mem_resolventSet_memorylessOp`.
 -/
 

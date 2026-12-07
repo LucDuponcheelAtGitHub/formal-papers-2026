@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_00690.CanonicalPlans
@@ -16,12 +17,12 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.Sort
 
 /-!
-# Canonical Optimal Painting Plans on Co-gem-free Graphs (`arXiv:2602.00690`, Sections 4 & 6)
+# Canonical Optimal Painting Plans on Co-gem-free Graphs (`arXiv:2602.00690v1`, Sections 4 & 6)
 
 This module proves Claims 1 and 2 (`cla:canonical_optplan:one`, `cla:canonical_optplan:two`) and
-Lemma 9 (`lem:canonical_optplan`) of Rosenke and Scheibner (`arXiv:2602.00690`), showing that every
-finite co-gem-free graph containing an induced `P₄` admits a maximal `(12, <)`-canonical optimal
-painting plan.
+Lemma 9 (`lem:canonical_optplan`) of Rosenke and Scheibner (`arXiv:2602.00690v1`), showing that
+every finite co-gem-free graph containing an induced `P₄` admits a maximal `(12, <)`-canonical
+optimal painting plan.
 
 ## Main results
 

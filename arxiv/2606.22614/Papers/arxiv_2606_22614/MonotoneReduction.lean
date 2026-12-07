@@ -50,13 +50,12 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section
-  `\label{sec:diameter}`):
-  - `\label{prop:monotone}`: `oneStepLipschitz_comp_sort`, `natAbs_sub_comp_sort_le_one`,
+- `main.tex` (`arXiv:2606.22614v2`, Section 4):
+  - Proposition 4.4: `oneStepLipschitz_comp_sort`, `natAbs_sub_comp_sort_le_one`,
     `monotone_comp_sort_of_le`, `monotoneRearrangement`, `prop_monotone_rearrangement`.
-  - `\label{lem:Ninit}`: `finsetClosedNeighborFinset_simplicialInitialSegment_closed`,
+  - Lemma 4.5: `finsetClosedNeighborFinset_simplicialInitialSegment_closed`,
     `lem_Ninit`.
-  - `\label{conj:slowestchain}`: `diagDispSum_eq_chainDisp_antidiagonalChain`,
+  - Conjecture 4.6: `diagDispSum_eq_chainDisp_antidiagonalChain`,
     `isNuChain_sublevelChain`, `l1MedianDisp_eq_chainDisp_sublevelChain`,
     `l1MedianDisp_le_diagDispSum_of_slowestChainConjectureFor`,
     `diam_heightFlipGraph_eq_diagDispSum_of_slowestChainConjecture`.
@@ -495,7 +494,7 @@ theorem finsetClosedNeighborFinset_simplicialInitialSegment_closed (m n s : ℕ)
     eq_simplicialInitialSegment_of_downwardClosed _
       (simplicialLT_closedNeighbor_simplicialInitialSegment m n s)⟩
 
-/-- **Initial-Segment Neighborhood Lemma** (`\label{lem:Ninit}`): for $m \ge n$ and every $s$,
+/-- **Initial-Segment Neighborhood Lemma** (Lemma 4.5): for $m \ge n$ and every $s$,
 the closed neighborhood of `Combinatorics.Grid.simplicialInitialSegment` $m$ $n$ $s$ is again a
 simplicial initial segment. -/
 theorem lem_Ninit {m n : ℕ} (_ : n ≤ m) (s : ℕ) :

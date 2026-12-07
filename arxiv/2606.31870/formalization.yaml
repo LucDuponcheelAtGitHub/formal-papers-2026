@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2606.31870"
     source_category: "arxiv"
     arxiv: "2606.31870"
+    arxiv_version: "v1"
     doi: "10.4204/EPTCS.447.16"
     venue: "EPTCS 447, 2026, pp. 278-298"
 

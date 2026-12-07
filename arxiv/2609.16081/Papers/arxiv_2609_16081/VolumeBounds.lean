@@ -41,15 +41,15 @@ $(n \Gamma(d/2 + 1))^{1/d} / \sqrt{\pi} < R_n^{(d)} < (n \Gamma(d/2 + 1))^{1/d} 
 ## Source correspondence
 
 - `arxiv2.tex` (`arXiv:2609.16081v1`):
-  - Section 3, Lemma `\label{lem:Rbound}` (`[Zhao2025Aug, Theorem 9]`): planar bounds on $R_n$.
-  - Section 7, Theorem at line 657: higher-dimensional bounds on $R_n^{(d)}$.
+  - Section 3, Lemma 8 (`[Zhao2025Aug, Theorem 9]`): planar bounds on $R_n$.
+  - Section 7, Theorem 26 (line 657): higher-dimensional bounds on $R_n^{(d)}$.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_16081
 
@@ -114,6 +114,7 @@ lemma exists_unitBox_center_eq_counts (d : ℕ) (c : EuclideanSpace ℝ (Fin d))
 
 /-- A center `c ∈ ℝ^d` is generic if it is not a lattice point and its distances to all integer
 lattice points are pairwise distinct. -/
+@[expose]
 def IsGenericCenter (d : ℕ) (c : EuclideanSpace ℝ (Fin d)) : Prop :=
   Function.Injective (fun z ↦ dist (latticePoint d z) c) ∧ ∀ z : Fin d → ℤ, latticePoint d z ≠ c
 

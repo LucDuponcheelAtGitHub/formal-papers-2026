@@ -1,5 +1,7 @@
 # The NF-operator and the NF-Numbers of Simplicial Complexes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bilal Ahmad Rather, *"The NF-operator and the NF-Numbers of Simplicial Complexes"* (`arXiv:2605.30781v1`, 2026-05-29).
 
 All Lean theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Every mathematical result from Sections 1–5 of the compiled preprint is formalized; the open research question (`\begin{problem}`, Section 3) and future-research remarks (`\section{Conclusion}`, Section 6) contain no formal theorems and are left unformalized. Verified statement and proof discrepancies in `arXiv:2605.30781v1` are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`.

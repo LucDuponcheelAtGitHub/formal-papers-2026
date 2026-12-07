@@ -68,7 +68,7 @@ Formalizes context-shifted autoregressive skewed draft conditionals, the canonic
 decomposition lemma and its appendix proof, and the linearized LP equivalence from the multi-path
 linear program section and path-selection decomposition appendix of Thomas, Hidary, and Pal,
 "Greedy Multi-Path Block Verification for Faster Decoding in Speculative Sampling"
-(`arXiv:2602.16961v1`).
+(`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 

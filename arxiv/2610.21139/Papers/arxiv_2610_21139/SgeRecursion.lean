@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,9 +18,9 @@ import Mathlib.Algebra.BigOperators.Intervals
 # Stochastic Gradient Extrapolation (Algorithm 2) and Proposition 4 Recursion
 
 Recursive transition, feasibility, optimality, causal dependence, and measurability of Stochastic
-Gradient Extrapolation (Algorithm 2), together with Step 1° (`\eqref{eq:GEM_converge_rel1}`),
-Proposition 4 (`\label{prop:general_convergence}`), the tightened `t = 1, 2` recursion, and the
-single-step `t = 1` bound for `arXiv:2610.21139` (`main_arXiv.tex`).
+Gradient Extrapolation (Algorithm 2), together with Step 1° (`Eq. (A.20)`),
+Proposition 4, the tightened `t = 1, 2` recursion, and the
+single-step `t = 1` bound for `arXiv:2610.21139v1` (`main_arXiv.tex`).
 
 ## Main declarations
 
@@ -34,12 +34,12 @@ single-step `t = 1` bound for `arXiv:2610.21139` (`main_arXiv.tex`).
 
 ## Formalization notes
 
-Proposition 4 (`\label{prop:general_convergence}`, lines 2363–2391) omits `α 1 = 0` (used at line
+Proposition 4 (lines 2363–2391) omits `α 1 = 0` (used at line
 2665 to drop `(θ 1 * μ * α 1 / 2) * ‖x₀ - x‖ ^ 2`) and auxiliary positivity (`η t > 0`, `α t > 0`
 for `2 ≤ t ≤ k`, `0 ≤ θ (k + 1)`). `sge_general_recursion` makes these hypotheses explicit.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_21139
 
@@ -67,19 +67,22 @@ noncomputable def sgeState :
       (xc, xNext, zNext)
 
 /-- Previous iterate `x_{t-1}` from `sgeState` (`x_{-1} = x₀` at `t = 0`). -/
+@[expose]
 noncomputable def sgeXPrev (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
   (sgeState X hXne hXclosed hXconv μ α η τ G x₀ t).1
 
 /-- Current iterate `x_t` from `sgeState`. -/
+@[expose]
 noncomputable def sgeX (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
   (sgeState X hXne hXclosed hXconv μ α η τ G x₀ t).2.1
 
 /-- Definitional unfolding of `sgeX`. -/
 theorem sgeX_def (t : ℕ) :
     sgeX X hXne hXclosed hXconv μ α η τ G x₀ t =
-      (sgeState X hXne hXclosed hXconv μ α η τ G x₀ t).2.1 := rfl
+      (sgeState X hXne hXclosed hXconv μ α η τ G x₀ t).2.1 := by rfl
 
 /-- Proximal auxiliary iterate `z_t` from `sgeState`. -/
+@[expose]
 noncomputable def sgeZ (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
   (sgeState X hXne hXclosed hXconv μ α η τ G x₀ t).2.2
 
@@ -91,28 +94,28 @@ noncomputable def sgeTildeG (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
 
 /-- Initial SGE state at `t = 0`. -/
 @[simp] theorem sgeState_zero :
-    sgeState X hXne hXclosed hXconv μ α η τ G x₀ 0 = (x₀, x₀, x₀) := rfl
+    sgeState X hXne hXclosed hXconv μ α η τ G x₀ 0 = (x₀, x₀, x₀) := by rfl
 
 /-- Previous iterate at `t = 0` equals `x₀`. -/
-@[simp] theorem sgeXPrev_zero : sgeXPrev X hXne hXclosed hXconv μ α η τ G x₀ 0 = x₀ := rfl
+@[simp] theorem sgeXPrev_zero : sgeXPrev X hXne hXclosed hXconv μ α η τ G x₀ 0 = x₀ := by rfl
 
 /-- Previous iterate at `t + 1` equals `sgeX ... t`. -/
 @[simp] theorem sgeXPrev_succ (t : ℕ) :
     sgeXPrev X hXne hXclosed hXconv μ α η τ G x₀ (t + 1) =
-      sgeX X hXne hXclosed hXconv μ α η τ G x₀ t := rfl
+      sgeX X hXne hXclosed hXconv μ α η τ G x₀ t := by rfl
 
 /-- Initial iterate `x_0` equals `x₀`. -/
-@[simp] theorem sgeX_zero : sgeX X hXne hXclosed hXconv μ α η τ G x₀ 0 = x₀ := rfl
+@[simp] theorem sgeX_zero : sgeX X hXne hXclosed hXconv μ α η τ G x₀ 0 = x₀ := by rfl
 
 /-- Initial proximal iterate `z_0` equals `x₀`. -/
-@[simp] theorem sgeZ_zero : sgeZ X hXne hXclosed hXconv μ α η τ G x₀ 0 = x₀ := rfl
+@[simp] theorem sgeZ_zero : sgeZ X hXne hXclosed hXconv μ α η τ G x₀ 0 = x₀ := by rfl
 
 /-- Extrapolated gradient formula at step `t + 1`. -/
 theorem sgeTildeG_succ (t : ℕ) :
     sgeTildeG X hXne hXclosed hXconv μ α η τ G x₀ (t + 1) =
       G t (sgeX X hXne hXclosed hXconv μ α η τ G x₀ t) +
         α (t + 1) • (G t (sgeX X hXne hXclosed hXconv μ α η τ G x₀ t) -
-          G t (sgeXPrev X hXne hXclosed hXconv μ α η τ G x₀ t)) := rfl
+          G t (sgeXPrev X hXne hXclosed hXconv μ α η τ G x₀ t)) := by rfl
 
 /-- At `t = 1`, the extrapolated gradient reduces to `G 0 x₀`. -/
 @[simp] theorem sgeTildeG_one :
@@ -124,20 +127,20 @@ theorem sgeZ_succ (t : ℕ) :
       proxQuadStep X hXne hXclosed hXconv (μ * α (t + 1)) (η (t + 1))
         (sgeTildeG X hXne hXclosed hXconv μ α η τ G x₀ (t + 1))
         (sgeX X hXne hXclosed hXconv μ α η τ G x₀ t)
-        (sgeZ X hXne hXclosed hXconv μ α η τ G x₀ t) := rfl
+        (sgeZ X hXne hXclosed hXconv μ α η τ G x₀ t) := by rfl
 
 /-- Averaging update equation for `x_{t+1}` (Algorithm 2 Step 5). -/
 theorem sgeX_succ (t : ℕ) :
     sgeX X hXne hXclosed hXconv μ α η τ G x₀ (t + 1) =
       (1 / (1 + τ (t + 1))) • (sgeZ X hXne hXclosed hXconv μ α η τ G x₀ (t + 1) +
-        τ (t + 1) • sgeX X hXne hXclosed hXconv μ α η τ G x₀ t) := rfl
+        τ (t + 1) • sgeX X hXne hXclosed hXconv μ α η τ G x₀ t) := by rfl
 
 /-- Recursive triple characterization of `sgeState ... (t + 1)`. -/
 theorem sgeState_succ (t : ℕ) :
     sgeState X hXne hXclosed hXconv μ α η τ G x₀ (t + 1) =
       (sgeX X hXne hXclosed hXconv μ α η τ G x₀ t,
         sgeX X hXne hXclosed hXconv μ α η τ G x₀ (t + 1),
-        sgeZ X hXne hXclosed hXconv μ α η τ G x₀ (t + 1)) := rfl
+        sgeZ X hXne hXclosed hXconv μ α η τ G x₀ (t + 1)) := by rfl
 
 /-- Every proximal iterate `z_{t+1}` (`t ≥ 0`) belongs to `X`. -/
 theorem sgeZ_succ_mem (t : ℕ) : sgeZ X hXne hXclosed hXconv μ α η τ G x₀ (t + 1) ∈ X :=
@@ -460,7 +463,7 @@ private lemma sge_delta_step_le {L θt θp αt ηt τp : ℝ} (hL : 0 < L) (hθt
 
 end Helpers
 
-/-! ### 3. Shared Step 1° (`\eqref{eq:GEM_converge_rel1}`) and Proposition 4 -/
+/-! ### 3. Shared Step 1° (`Eq. (A.20)`) and Proposition 4 -/
 
 section SgeRecursions
 
@@ -520,7 +523,7 @@ private lemma sum_Icc_v2_le_Ico (μ : ℝ) (θ : ℕ → ℝ) {m k : ℕ} (hmk :
       dsimp only [V2]; simp only [show t + 2 - 1 = t + 1 by omega, sgeXPrev_succ]
   change ∑ t ∈ Finset.Icc (m + 2) k, V2 t ≤ _; rw [← hconv]; linarith
 
-/-- Shared Step 1° weighted telescoping pre-bound (`\eqref{eq:GEM_converge_rel1}`) for Algorithm 2
+/-- Shared Step 1° weighted telescoping pre-bound (`Eq. (A.20)`) for Algorithm 2
 over `k ≥ 1` steps, for any reference map `g` with `b u := g u - gradient f u` and
 `δ t u := G t u - g u`. -/
 theorem sge_weighted_pre_bound (hf : IsSmoothStronglyConvex μ L f) (hx : x ∈ X)
@@ -779,7 +782,7 @@ private lemma sge_assemble_recursion (hf : IsSmoothStronglyConvex μ L f) (hx : 
   have : θ 1 * μ * α 1 / 2 * ‖x₀ - x‖ ^ 2 = 0 := by rw [hα1]; ring
   dsimp only [B, V] at hΔ hD_ge3 hB1_nn hBtel; linarith
 
-/-- Proposition 4 (`\label{prop:general_convergence}`, `\eqref{eq:prop_GEM_main_general}`):
+/-- Proposition 4 (`Eq. (A.5)`):
 deterministic SGE recursion separating deterministic acceleration terms, persistent bias,
 squared stochastic errors, and centered martingale inner products. -/
 theorem sge_general_recursion (hf : IsSmoothStronglyConvex μ L f) (hx : x ∈ X)

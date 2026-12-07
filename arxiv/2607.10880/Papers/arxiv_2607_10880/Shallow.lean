@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmüller, Daniel Kirchner,
    "First-Order Modal Logic in HOL: Deep and Shallow Embeddings with Automated Faithfulness
-   (Extended Preprint)", arXiv:2607.10880 (v1), https://arxiv.org/abs/2607.10880. Original paper
+   (Extended Preprint)", arXiv:2607.10880 (v2), https://arxiv.org/abs/2607.10880. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Logic.Function.Basic
 # Maximal and Minimal Shallow Embeddings of First-Order Modal Logic
 
 Formalizes the maximal (heavyweight) and minimal (locale-style lightweight) shallow embeddings
-of first-order modal logic (FML) with constant-domain Kripke semantics in HOL (`arXiv:2607.10880v1`,
+of first-order modal logic (FML) with constant-domain Kripke semantics in HOL (`arXiv:2607.10880v2`,
 §§5–6).
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaoqiang Wang, Jiawei He, Boru Yi, Dabin
    Zheng, "Solutions to Three Conjectures and an Open Problem on Binary BCH Codes",
-   arXiv:2609.00532 (v1), https://arxiv.org/abs/2609.00532. Original paper copyright (c) 2026
+   arXiv:2609.00532 (v2), https://arxiv.org/abs/2609.00532. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_00532.Preliminaries
 # Sections III.A and III.C: Binary BCH Codes of Lengths `(2^{2s} + 1)(2^s - 1)` and `(4^s - 1)/3`
 
 Formalizes Sections III.A and III.C of Xiaoqiang Wang, Jiawei He, Boru Yi, and Dabin Zheng,
-*Solutions to Three Conjectures and an Open Problem on Binary BCH Codes* (`arXiv:2609.00532v1`),
+*Solutions to Three Conjectures and an Open Problem on Binary BCH Codes* (`arXiv:2609.00532v2`),
 settling Conjectures 4.8 and 6.9 of Chen–Xie–Ding:
 
 1. **Section III.A (`n = (2^{2s} + 1)(2^s - 1)`)**:
@@ -52,7 +52,7 @@ settling Conjectures 4.8 and 6.9 of Chen–Xie–Ding:
 
 ## Source correspondence
 
-* Compiled LaTeX source of `arXiv:2609.00532v1`: Section III.A (Lemma 6, Theorem 7,
+* Compiled LaTeX source of `arXiv:2609.00532v2`: Section III.A (Lemma 6, Theorem 7,
   Examples 9–10) and Section III.C (Lemma 20, Theorem 21, Remark 22, Example 23).
 -/
 

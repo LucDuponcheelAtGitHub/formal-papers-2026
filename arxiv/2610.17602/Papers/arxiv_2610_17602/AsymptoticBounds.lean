@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Ring
 # Asymptotic Glove Number Bounds for `K_{n,n}`, `K_n`, `G_{n, 1/2}`, and `2`-Regular Graphs
 
 This module proves the four remaining main asymptotic theorems and extremal bounds from Byrne,
-Sherwood, and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v1`), under standard Lean
+Sherwood, and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v2`), under standard Lean
 axioms:
 
 1. `Papers.«arxiv-2610.17602».balanced_complete_bipartite`:
@@ -56,7 +56,7 @@ axioms:
 
 ## Source correspondence
 
-- `revised.tex` (`arXiv:2610.17602v1`, `\label{balanced complete bipartite}`, lines 252–255):
+- `revised.tex` (`arXiv:2610.17602v2`, `\label{balanced complete bipartite}`, lines 252–255):
   `balanced_complete_bipartite`.
 - `revised.tex` (`\label{complete graph}`, lines 259–262): `complete_graph`.
 - `revised.tex` (`\label{random graph}`, lines 268–271): `random_graph`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,13 +17,13 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-# A Posteriori State and Objective Error Estimators (`arXiv:2605.19896v1`)
+# A Posteriori State and Objective Error Estimators (`arXiv:2605.19896v2`)
 
 Formalization of the primal residual operator, discrete $H_h'$ dual norm and Riesz attainment,
 discrete energy error balance, a posteriori state and objective error estimators, and local
 Lipschitz error control on compact trust regions from Section 3.2.1,
 Section 4 (`main.tex:1049-1054`), and Appendix A.1--A.2 of *Adaptive Reduced-Basis Trust-Region
-Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v1`) under standard Lean
+Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v2`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -58,7 +58,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2605.19896v1`), Section 3.2.1, Section 4
+Corresponds to `main.tex` (`arXiv:2605.19896v2`), Section 3.2.1, Section 4
 (`main.tex:1049-1054`), and Appendix A.1--A.2.
 
 ## Formalization Notes

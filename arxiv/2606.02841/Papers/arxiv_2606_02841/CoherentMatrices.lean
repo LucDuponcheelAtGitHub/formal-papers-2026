@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2606_02841.Defs
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Order.Filter.Extr
+import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -25,22 +25,20 @@ import Mathlib.Topology.Algebra.Monoid.FunOnFinite
 This module formalizes the core theory of Section 3, Appendix D, and
 Appendix E of `arXiv:2606.02841v1` under standard Lean axioms:
 
-1. **Concrete Normalization Kernels** (Example 3.2 `\label{ex:normalization_kernels}`):
+1. **Concrete Normalization Kernels** (Example 3.2):
    $L^1$ normalization, softmax, and squared-$L^1$ normalization.
-2. **Fréchet Mean Barycenters and Genuine Affine Extensions** (Definition 3.4
-   `\label{def:barycenters}`, Remark 3.5): bias-variance identity, unique convex-hull minimizer,
-   variance simplification (Appendix A), equivalence
-   `isBarycentricLipschitz_iff_exists_affine_lipschitzOn` connecting `IsBarycentricLipschitz` with
-   genuine `LipschitzOnWith` affine extensions on `rowConvexHull` and `colConvexHull`, and an
-   explicit admissible $3 \times 2$ counterexample showing that an affine extension to `conv(R)`
-   does not exist unconditionally for affinely dependent rows.
-3. **Snapping Barycentric Maps and Distance Bounds** (Definition 3.8 `\label{def:snapping}`,
-   Proposition 3.9 `\label{prop:snapping_distance}`): hard snapping maps and the $\epsilon^{1/2}$
-   snapping distance bound under $\epsilon$-locality.
-4. **Euclidean Quadratic Jensen Inequality and Round-Trip Covering Bounds** (Proposition 3.10
-   `\label{prop:covered}`): $\epsilon^{1/2}$ round-trip bounds for both `rowRoundtrip` /
-   `colRoundtrip` and any genuine affine extensions `ψ`, `φ`.
-5. **Derived Lipschitz Constants** (Appendix E Proposition E.1 `\label{prop:derived_lip}`):
+2. **Fréchet Mean Barycenters and Genuine Affine Extensions** (Definition 3.4, Remark 3.5):
+   bias-variance identity, unique convex-hull minimizer, variance simplification (Appendix A),
+   equivalence `isBarycentricLipschitz_iff_exists_affine_lipschitzOn` connecting
+   `IsBarycentricLipschitz` with genuine `LipschitzOnWith` affine extensions on `rowConvexHull`
+   and `colConvexHull`, and an explicit admissible $3 \times 2$ counterexample showing that an
+   affine extension to `conv(R)` does not exist unconditionally for affinely dependent rows.
+3. **Snapping Barycentric Maps and Distance Bounds** (Definition 3.8, Proposition 3.9): hard
+   snapping maps and the $\epsilon^{1/2}$ snapping distance bound under $\epsilon$-locality.
+4. **Euclidean Quadratic Jensen Inequality and Round-Trip Covering Bounds** (Proposition 3.10):
+   $\epsilon^{1/2}$ round-trip bounds for both `rowRoundtrip` / `colRoundtrip` and any genuine
+   affine extensions `ψ`, `φ`.
+5. **Derived Lipschitz Constants** (Appendix E Proposition E.1):
    barycentric Lipschitz constants $K_\phi = L_{\sigma_R} \max_j \|c_j\|_2$ and
    $K_\psi = L_{\sigma_C} \max_i \|r_i\|_2$, canonical `PiLp 1` distance identification, and an
    explicit non-vacuity proof that `softmaxNormalizationKernel 2` is globally
@@ -71,12 +69,11 @@ Appendix E of `arXiv:2606.02841v1` under standard Lean axioms:
 ## Source correspondence
 
 * `main.tex`:
-  - Example 3.2 (`\label{ex:normalization_kernels}`, lines 214–216)
-  - Definition 3.4 & Remark 3.5 (`\label{def:barycenters}`, lines 227–243)
-  - Definition 3.8 & Proposition 3.9 (`\label{def:snapping}`,
-    lines 279–299, proof lines 1269–1282)
-  - Proposition 3.10 (`\label{prop:covered}`, lines 303–311, proof lines 1286–1294)
-  - Appendix E Proposition E.1 (`\label{prop:derived_lip}`, lines 1337–1361)
+  - Example 3.2 (lines 214–216)
+  - Definition 3.4 & Remark 3.5 (lines 227–243)
+  - Definition 3.8 & Proposition 3.9 (lines 279–299, proof lines 1269–1282)
+  - Proposition 3.10 (lines 303–311, proof lines 1286–1294)
+  - Appendix E Proposition E.1 (lines 1337–1361)
 -/
 
 public section
@@ -437,6 +434,30 @@ theorem IsAffineRowBarycenterExt.apply_colBarycenter_eq_colRoundtrip {M : Matrix
   rw [colBarycenter_def, colRoundtrip_def, ← phiLinearExt_def]
   exact hφ (colWeightMatrix M σC j) (colWeightMatrix_isProbVec hM σC j)
 
+/-- Any affine row barycenter extension maps $\mathrm{conv}(\mathcal{R})$ into
+$\mathrm{conv}(\mathcal{C})$. -/
+theorem IsAffineRowBarycenterExt.mapsTo_convexHull {M : Matrix (Fin m) (Fin n) ℝ}
+    (hM : IsAdmissibleMatrix M) {σR : NormalizationKernel n}
+    {φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hφ : IsAffineRowBarycenterExt M σR φ) :
+    Set.MapsTo φ (rowConvexHull M) (colConvexHull M) := by
+  intro x hx
+  obtain ⟨α, hα, rfl⟩ := mem_rowConvexHull_iff_exists_probVec.mp hx
+  rw [hφ α hα]
+  exact phiLinearExt_mem_colConvexHull hM σR hα
+
+/-- Any affine column barycenter extension maps $\mathrm{conv}(\mathcal{C})$ into
+$\mathrm{conv}(\mathcal{R})$. -/
+theorem IsAffineColBarycenterExt.mapsTo_convexHull {M : Matrix (Fin m) (Fin n) ℝ}
+    (hM : IsAdmissibleMatrix M) {σC : NormalizationKernel m}
+    {ψ : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)}
+    (hψ : IsAffineColBarycenterExt M σC ψ) :
+    Set.MapsTo ψ (colConvexHull M) (rowConvexHull M) := by
+  intro y hy
+  obtain ⟨β, hβ, rfl⟩ := mem_colConvexHull_iff_exists_probVec.mp hy
+  rw [hψ β hβ]
+  exact psiLinearExt_mem_rowConvexHull hM σC hβ
+
 private theorem exists_affine_lipschitzOn_iff {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (v : Fin k → E) (w : Fin k → F) (K : ℝ≥0) :
@@ -759,7 +780,7 @@ theorem isColSnappingMap_colSnappingMap [NeZero m] (M : Matrix (Fin m) (Fin n) �
     colSnappingIndex M σC (colReprIndex M c), rfl,
     isColSnappingIndex_colSnappingIndex M σC (colReprIndex M c)⟩
 
-/-- Proposition 3.9 (`\label{prop:snapping_distance}`, rows): if $M$ is $\epsilon$-local, then
+/-- Proposition 3.9 (rows): if $M$ is $\epsilon$-local, then
 $\|\phi(r_i) - c_{\Phi(i)}\|_2 \le \epsilon^{1/2}$ for any row snapping index selection $\Phi$. -/
 theorem norm_rowBarycenter_sub_colVec_snapping_le {M : Matrix (Fin m) (Fin n) ℝ}
     (hM : IsAdmissibleMatrix M) {σR : NormalizationKernel n}
@@ -780,7 +801,7 @@ theorem norm_rowBarycenter_sub_colVec_snapping_le {M : Matrix (Fin m) (Fin n) �
       _ ≤ ε := hloc.1 i
   rw [← Real.sqrt_sq (norm_nonneg _)]; exact Real.sqrt_le_sqrt hsq
 
-/-- Proposition 3.9 (`\label{prop:snapping_distance}`, columns): if $M$ is $\epsilon$-local, then
+/-- Proposition 3.9 (columns): if $M$ is $\epsilon$-local, then
 $\|\psi(c_j) - r_{\Psi(j)}\|_2 \le \epsilon^{1/2}$ for any column snapping index selection
 $\Psi$. -/
 theorem norm_colBarycenter_sub_rowVec_snapping_le {M : Matrix (Fin m) (Fin n) ℝ}
@@ -873,7 +894,7 @@ theorem sq_norm_sum_smul_le {w : Fin k → ℝ} (hw : IsProbVec w)
   linarith [Finset.sum_nonneg (s := Finset.univ)
     (fun j _ ↦ mul_nonneg (hw.1 j) (sq_nonneg ‖(∑ l : Fin k, w l • z l) - z j‖))]
 
-/-- Proposition 3.10 (`\label{prop:covered}`, rows): if $M$ is $\epsilon$-covered, then
+/-- Proposition 3.10 (rows): if $M$ is $\epsilon$-covered, then
 $\|r_i - \psi \circ \phi(r_i)\|_2 \le \epsilon^{1/2}$. -/
 theorem norm_rowVec_sub_rowRoundtrip_le {M : Matrix (Fin m) (Fin n) ℝ}
     (hM : IsAdmissibleMatrix M) {σR : NormalizationKernel n}
@@ -893,7 +914,7 @@ theorem norm_rowVec_sub_rowRoundtrip_le {M : Matrix (Fin m) (Fin n) ℝ}
       _ ≤ ε := hcov.1 i
   rw [← Real.sqrt_sq (norm_nonneg _)]; exact Real.sqrt_le_sqrt hsq
 
-/-- Proposition 3.10 (`\label{prop:covered}`, columns): if $M$ is $\epsilon$-covered, then
+/-- Proposition 3.10 (columns): if $M$ is $\epsilon$-covered, then
 $\|c_j - \phi \circ \psi(c_j)\|_2 \le \epsilon^{1/2}$. -/
 theorem norm_colVec_sub_colRoundtrip_le {M : Matrix (Fin m) (Fin n) ℝ}
     (hM : IsAdmissibleMatrix M) {σR : NormalizationKernel n}
@@ -913,7 +934,7 @@ theorem norm_colVec_sub_colRoundtrip_le {M : Matrix (Fin m) (Fin n) ℝ}
       _ ≤ ε := hcov.2 j
   rw [← Real.sqrt_sq (norm_nonneg _)]; exact Real.sqrt_le_sqrt hsq
 
-/-- Proposition 3.10 (`\label{prop:covered}`, rows) stated directly for any genuine affine
+/-- Proposition 3.10 (rows) stated directly for any genuine affine
 extension $\psi : \mathrm{conv}(\mathcal{C}) \to \mathrm{conv}(\mathcal{R})$. -/
 theorem norm_rowVec_sub_affineExt_rowBarycenter_le {M : Matrix (Fin m) (Fin n) ℝ}
     (hM : IsAdmissibleMatrix M) {σR : NormalizationKernel n} {σC : NormalizationKernel m}
@@ -924,7 +945,7 @@ theorem norm_rowVec_sub_affineExt_rowBarycenter_le {M : Matrix (Fin m) (Fin n) �
   rw [hψ.apply_rowBarycenter_eq_rowRoundtrip hM i]
   exact norm_rowVec_sub_rowRoundtrip_le hM hcov i
 
-/-- Proposition 3.10 (`\label{prop:covered}`, columns) stated directly for any genuine affine
+/-- Proposition 3.10 (columns) stated directly for any genuine affine
 extension $\phi : \mathrm{conv}(\mathcal{R}) \to \mathrm{conv}(\mathcal{C})$. -/
 theorem norm_colVec_sub_affineExt_colBarycenter_le {M : Matrix (Fin m) (Fin n) ℝ}
     (hM : IsAdmissibleMatrix M) {σR : NormalizationKernel n} {σC : NormalizationKernel m}
@@ -985,7 +1006,7 @@ theorem maxColNorm_nonneg [NeZero n] (M : Matrix (Fin m) (Fin n) ℝ) : 0 ≤ ma
 theorem maxRowNorm_nonneg [NeZero m] (M : Matrix (Fin m) (Fin n) ℝ) : 0 ≤ maxRowNorm M :=
   le_trans (norm_nonneg (rowVec M 0)) (norm_rowVec_le_maxRowNorm M 0)
 
-/-- Proposition E.1 (`\label{prop:derived_lip}`, rows): derived Lipschitz bound for $\phi$ from an
+/-- Proposition E.1 (rows): derived Lipschitz bound for $\phi$ from an
 $(\ell_2, \ell_1)$-Lipschitz row normalization kernel $\sigma_R$. -/
 theorem norm_rowBarycenter_sub_le_of_kernelLipschitz [NeZero n] {M : Matrix (Fin m) (Fin n) ℝ}
     (hM : IsAdmissibleMatrix M) {σR : NormalizationKernel n} {LσR : ℝ}
@@ -1012,7 +1033,7 @@ theorem norm_rowBarycenter_sub_le_of_kernelLipschitz [NeZero n] {M : Matrix (Fin
             (rowVec M i₂) (rowVec_mem_nonnegNonzeroVec hM i₂)) (maxColNorm_nonneg M)
     _ = (LσR * maxColNorm M) * ‖rowVec M i₁ - rowVec M i₂‖ := by ring
 
-/-- Proposition E.1 (`\label{prop:derived_lip}`, columns): derived Lipschitz bound for $\psi$ from
+/-- Proposition E.1 (columns): derived Lipschitz bound for $\psi$ from
 an $(\ell_2, \ell_1)$-Lipschitz column normalization kernel $\sigma_C$. -/
 theorem norm_colBarycenter_sub_le_of_kernelLipschitz [NeZero m] {M : Matrix (Fin m) (Fin n) ℝ}
     (hM : IsAdmissibleMatrix M) {σC : NormalizationKernel m} {LσC : ℝ}

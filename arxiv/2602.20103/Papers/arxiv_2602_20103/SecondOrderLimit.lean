@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shucheng Kang, Heng Yang, "Local
    Second-Order Limit Dynamics of the Alternating Direction Method of Multipliers for
-   Semidefinite Programming", arXiv:2602.20103 (v1), https://arxiv.org/abs/2602.20103. Original
+   Semidefinite Programming", arXiv:2602.20103 (v3), https://arxiv.org/abs/2602.20103. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2602_20103.FirstOrderCone
 # Local Second-Order Limit Map $\Psi$ and Limit Dynamics
 
 Formalizes Section 4.4 (`sections/second_order_analysis.tex`, lines 557–1125) of Kang & Yang
-(`arXiv:2602.20103v1`) under standard Lean axioms:
+(`arXiv:2602.20103v3`) under standard Lean axioms:
 
 1. Coordinate-free second-order decomposition operators `upsilon` ($\Upsilon$), `calE`
    ($\mathcal{E}$), `calEP` ($\mathcal{E}^\perp$), `thetaPos` ($\Theta$), and `thetaNeg`

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.NumberTheory.LSeries.Dirichlet
 /-!
 # Ramp in Distributions of Zeros of the Riemann Zeta Function without Averaging
 
-Formalization of Appendix A of `arXiv:2608.02743v1`
+Formalization of Appendix A of `arXiv:2608.02743v2`
 (`erratic_draft_revised.tex`, lines 3248--3330):
 
 * Smooth Weyl-like zero density `riemannSmoothDensity` and truncated prime-power oscillatory
@@ -54,7 +54,7 @@ All theorems are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `erratic_draft_revised.tex` (`arXiv:2608.02743v1`), Appendix A:
+* `erratic_draft_revised.tex` (`arXiv:2608.02743v2`), Appendix A:
   `\label{eyn}`, and the unlabelled equations `(A.1)`--`(A.3)`,
   `(A.5)`, and `(A.9)`.
 

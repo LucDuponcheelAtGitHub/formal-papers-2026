@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yihan Zhang, "Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order",
-   arXiv:2604.26819 (v1), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
+   arXiv:2604.26819 (v2), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
    Section 5). Modifications: AI-generated Lean 4 formalization adapted from the source preprint;
@@ -29,7 +29,7 @@ This module proves van Handel's dimension-free sub-Gaussian convex-order compari
 standard Lean axioms and deduces uniform boundedness and convergence of the multivariate
 comparison constant `Papers.arxiv_2604_26819.cmgfDim` as $d \to \infty$, from Section 1 and
 Section 2 of
-Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order* (`arXiv:2604.26819v1`):
+Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order* (`arXiv:2604.26819v2`):
 
 1. **Two-scale generic chaining tail inequality**: splitting an admissible partition chain at scale
    $h_0 = \lfloor \log_2 \lfloor u^2 \rfloor \rfloor$ into a single coarse step bounded by
@@ -73,7 +73,7 @@ Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order* (`a
 
 ## Source correspondence
 
-- `cx_mgf.tex` (`arXiv:2604.26819v1`):
+- `cx_mgf.tex` (`arXiv:2604.26819v2`):
   - Introduction `\cite[Theorem 1.1]{vanHandel}`, `\label{eqn:notion1}`, `\label{eqn:notion2}`
     (lines 73–90): `Papers.arxiv_2604_26819.vanHandelUpperConst`,
     `Papers.arxiv_2604_26819.vanHandelUpperConst_pos`,

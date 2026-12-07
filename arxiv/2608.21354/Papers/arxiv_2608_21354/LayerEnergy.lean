@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Verreault, "Almost sure upper bound
-   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v1),
+   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v2),
    https://arxiv.org/abs/2608.21354. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 This module formalizes the layer maximal energy infrastructure and short-interval clock splitting
 from Section 3.2 (`main.tex:857-923`) of William Verreault, *"Almost sure upper bound for sums of
-random multiplicative functions and critical chaos"* (`arXiv:2608.21354v1`), under standard Lean
+random multiplicative functions and critical chaos"* (`arXiv:2608.21354v2`), under standard Lean
 axioms:
 
 * Layer jump cutoffs `layerJumpCutoffs`, step-function supremum `layerSupNormSq`

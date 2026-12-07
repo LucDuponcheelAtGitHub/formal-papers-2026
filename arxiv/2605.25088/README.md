@@ -1,5 +1,7 @@
 # Formalization of arXiv:2605.25088 — *The Size of the Spanning-Tree Spectrum of Simple Graphs*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Vishesh Jain, *The Size of the Spanning-Tree Spectrum of Simple Graphs* ([arXiv:2605.25088](https://arxiv.org/abs/2605.25088))
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv-2605.25088.lean` (`Papers.arxiv_2605_25088`)

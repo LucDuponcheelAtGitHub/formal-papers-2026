@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Romain Puech, Joseph Ye, Danique de Moor,
    Ana Trišović, and Dimitris Bertsimas, "WFDroneBench: A Benchmark for Sensor Placement and
-   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v1),
+   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v3),
    https://arxiv.org/abs/2609.11829v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 # Greedy Operational-Zone Decomposition of Charging Stations
 
 This module formalizes the greedy spatial decomposition of charging-station locations in
-$\mathbb{Z}^2$ into operational zones for multi-drone wildfire surveillance (`arXiv:2609.11829v1`,
+$\mathbb{Z}^2$ into operational zones for multi-drone wildfire surveillance (`arXiv:2609.11829v3`,
 Appendix C). Given an ordered list of charging-station grid coordinates in `Fin 2 → ℤ` and a
 Euclidean clustering radius $\lambda \in \mathbb{R}$, the algorithm repeatedly selects the next
 remaining station $i$ as a zone anchor, forms the operational zone consisting of $i$ together with
@@ -73,10 +73,10 @@ grid-coordinate witnesses illustrating the statement discrepancies in Appendix C
 
 ## Source correspondence
 
-- `arXiv:2609.11829v1`, Appendix A (`\label{appendix:sets}`, Table 4 `\label{tab:overview}`):
+- `arXiv:2609.11829v3`, Appendix A (`\label{appendix:sets}`, Table 4 `\label{tab:overview}`):
   charging-station coordinates $\bm p^c \in \mathbb{Z}^2$ and minimum charging-station spacing
   parameter $\rho_c$.
-- `arXiv:2609.11829v1`, Appendix C (`\label{appendix:decomposition alg}`, Algorithm 1
+- `arXiv:2609.11829v3`, Appendix C (`\label{appendix:decomposition alg}`, Algorithm 1
   `\label{alg:clustering_model}`): `Papers.arxiv_2609_11829.euclDistZ2`,
   `Papers.arxiv_2609_11829.operationalZoneAnchors`, `Papers.arxiv_2609_11829.operationalZones`,
   `Papers.arxiv_2609_11829.pairwise_disjoint_operationalZones`,
@@ -86,14 +86,14 @@ grid-coordinate witnesses illustrating the statement discrepancies in Appendix C
   `Papers.arxiv_2609_11829.pairwise_anchor_dist_gt`,
   `Papers.arxiv_2609_11829.euclDistZ2_le_two_mul_of_mem_operationalZones`,
   `Papers.arxiv_2609_11829.euclDistZ2_le_range_of_two_mul_le`.
-- `arXiv:2609.11829v1`, Appendix D (`\label{appendix:par values}`, Table 6
+- `arXiv:2609.11829v3`, Appendix D (`\label{appendix:par values}`, Table 6
   `\label{tab:parameter_values}`): experimental regime $n_c = 2$ and $\rho_c = 10$ connected to
   `Papers.arxiv_2609_11829.euclDistZ2_le_of_card_le_two` and
   `Papers.arxiv_2609_11829.decompWitnessStations_nodup_and_spaced`.
 
 ## Formalization notes
 
-Two statement discrepancies in `arXiv:2609.11829v1`, Appendix C
+Two statement discrepancies in `arXiv:2609.11829v3`, Appendix C
 (`\label{appendix:decomposition alg}`, Algorithm 1 `\label{alg:clustering_model}`) are recorded and
 resolved here:
 

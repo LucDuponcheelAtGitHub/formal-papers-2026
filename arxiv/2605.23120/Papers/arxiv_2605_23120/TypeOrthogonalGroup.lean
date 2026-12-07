@@ -52,9 +52,9 @@ Reductions via Generalized Inner Products"* (`arXiv:2605.23120v2`), under standa
 * Appendix B: `typeSignScalar`, `typeMatrix`, `typeLCDCount`,
   `typeLCDCount_pos_one`, `typeLCDCount_zero`, `typeLCDCount_self`, `mLCDCount_eq_typeLCDCount`,
   `typeLCDCount_congr_nonsquare`.
-* `\label{lem:reference_codes}`: `refGenPos`, `refCodePos`, `refGenNeg`, `refCodeNeg`,
+* Lemma B.1: `refGenPos`, `refCodePos`, `refGenNeg`, `refCodeNeg`,
   `isMLCD_and_gram_refCodePos`, `isMLCD_and_gram_refCodeNeg`.
-* `\label{lem:witt_transitivity}`: `IsTypeOrthogonal`, `TypeOrthGroup`, `innerDiscSign`,
+* Lemma B.3: `IsTypeOrthogonal`, `TypeOrthGroup`, `innerDiscSign`,
   `innerDiscSign_eq_of_isGeneratorMatrix`, `exists_typeOrthGroup_map_eq`.
 
 ## Formalization notes

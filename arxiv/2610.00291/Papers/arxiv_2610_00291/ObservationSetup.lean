@@ -63,7 +63,7 @@ In `main.tex` (`arXiv:2610.00291v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,7 +89,7 @@ def obsWeight (W : DiscreteChannel Bool D) (d : D) : ℝ :=
 
 /-- Definitional expansion of `obsWeight`. -/
 lemma obsWeight_def (W : DiscreteChannel Bool D) (d : D) :
-    obsWeight W d = ((W false d).toReal + (W true d).toReal) / 2 := rfl
+    obsWeight W d = ((W false d).toReal + (W true d).toReal) / 2 := by rfl
 
 /-- Observation weights are nonnegative. -/
 theorem obsWeight_nonneg (W : DiscreteChannel Bool D) (d : D) : 0 ≤ obsWeight W d := by
@@ -119,7 +119,7 @@ def postScore (W : DiscreteChannel Bool D) (d : D) : ℝ :=
 /-- Definitional expansion of `postScore`. -/
 lemma postScore_def (W : DiscreteChannel Bool D) (d : D) :
     postScore W d =
-      ((W true d).toReal - (W false d).toReal) / ((W false d).toReal + (W true d).toReal) := rfl
+      ((W true d).toReal - (W false d).toReal) / ((W false d).toReal + (W true d).toReal) := by rfl
 
 /-- Product identity $w_d s_d = \frac{1}{2}(W(d \mid 1) - W(d \mid 0))$. -/
 theorem obsWeight_mul_postScore (W : DiscreteChannel Bool D) (d : D) :
@@ -193,7 +193,7 @@ def totalContrast [Fintype D] (W : DiscreteChannel Bool D) : ℝ :=
 
 /-- Definitional expansion of `totalContrast`. -/
 lemma totalContrast_def [Fintype D] (W : DiscreteChannel Bool D) :
-    totalContrast W = ∑ d : D, obsWeight W d * max (postScore W d) 0 := rfl
+    totalContrast W = ∑ d : D, obsWeight W d * max (postScore W d) 0 := by rfl
 
 /-- Total posterior contrast is nonnegative. -/
 theorem totalContrast_nonneg [Fintype D] (W : DiscreteChannel Bool D) : 0 ≤ totalContrast W :=
@@ -231,7 +231,7 @@ def bayesFloor [Fintype D] (W : DiscreteChannel Bool D) : ℝ := 1 / 2 - totalCo
 
 /-- Definitional expansion of `bayesFloor`. -/
 lemma bayesFloor_def [Fintype D] (W : DiscreteChannel Bool D) :
-    bayesFloor W = 1 / 2 - totalContrast W := rfl
+    bayesFloor W = 1 / 2 - totalContrast W := by rfl
 
 /-- The all-observation Bayes error floor is nonnegative. -/
 theorem bayesFloor_nonneg [Fintype D] (W : DiscreteChannel Bool D) : 0 ≤ bayesFloor W := by
@@ -251,7 +251,7 @@ def IsSymmBinaryExperiment [Fintype D] (W : DiscreteChannel Bool D) (T : D → D
 lemma isSymmBinaryExperiment_def [Fintype D] (W : DiscreteChannel Bool D) (T : D → D) :
     IsSymmBinaryExperiment W T =
       (Function.Involutive T ∧ (∀ d : D, W false (T d) = W true d) ∧
-        (∀ d : D, 0 < obsWeight W d) ∧ 0 < totalContrast W) := rfl
+        (∀ d : D, 0 < obsWeight W d) ∧ 0 < totalContrast W) := by rfl
 
 @[simp, grind =]
 theorem isSymmBinaryExperiment_iff [Fintype D] {W : DiscreteChannel Bool D} {T : D → D} :
@@ -333,7 +333,7 @@ variable {D : Type*}
 def IsEncoder (k : D → ℝ) : Prop := ∀ d : D, 0 ≤ k d ∧ k d ≤ 1
 
 /-- Definitional expansion of `IsEncoder`. -/
-lemma isEncoder_def (k : D → ℝ) : IsEncoder k = ∀ d : D, 0 ≤ k d ∧ k d ≤ 1 := rfl
+lemma isEncoder_def (k : D → ℝ) : IsEncoder k = ∀ d : D, 0 ≤ k d ∧ k d ≤ 1 := by rfl
 
 @[simp, grind =]
 theorem isEncoder_iff {k : D → ℝ} : IsEncoder k ↔ ∀ d : D, 0 ≤ k d ∧ k d ≤ 1 := Iff.rfl
@@ -358,19 +358,19 @@ lemma encoderChannel_def (k : D → ℝ) (hk : IsEncoder k) :
       (by
         rw [Fintype.sum_bool]; simp only [↓reduceIte, Bool.false_eq_true]
         rw [← ENNReal.ofReal_add (hk.nonneg d) (sub_nonneg.mpr (hk.le_one d)), add_sub_cancel,
-          ENNReal.ofReal_one]) := rfl
+          ENNReal.ofReal_one]) := by rfl
 
 @[simp, grind =]
 theorem encoderChannel_apply (k : D → ℝ) (hk : IsEncoder k) (d : D) (m : Bool) :
-    encoderChannel k hk d m = if m then ENNReal.ofReal (k d) else ENNReal.ofReal (1 - k d) := rfl
+    encoderChannel k hk d m = if m then ENNReal.ofReal (k d) else ENNReal.ofReal (1 - k d) := by rfl
 
 /-- Pointwise evaluation of `encoderChannel k hk` at `true`. -/
 theorem encoderChannel_true (k : D → ℝ) (hk : IsEncoder k) (d : D) :
-    encoderChannel k hk d true = ENNReal.ofReal (k d) := rfl
+    encoderChannel k hk d true = ENNReal.ofReal (k d) := by rfl
 
 /-- Pointwise evaluation of `encoderChannel k hk` at `false`. -/
 theorem encoderChannel_false (k : D → ℝ) (hk : IsEncoder k) (d : D) :
-    encoderChannel k hk d false = ENNReal.ofReal (1 - k d) := rfl
+    encoderChannel k hk d false = ENNReal.ofReal (1 - k d) := by rfl
 
 /-- Real-valued transition probability of `encoderChannel k hk`. -/
 theorem toReal_encoderChannel_apply (k : D → ℝ) (hk : IsEncoder k) (d : D) (m : Bool) :
@@ -393,7 +393,7 @@ def encoderProb (K : DiscreteChannel D Bool) (d : D) : ℝ := (K d true).toReal
 
 /-- Definitional expansion of `encoderProb`. -/
 lemma encoderProb_def (K : DiscreteChannel D Bool) (d : D) :
-    encoderProb K d = (K d true).toReal := rfl
+    encoderProb K d = (K d true).toReal := by rfl
 
 /-- Extracted write probabilities satisfy `IsEncoder`. -/
 theorem isEncoder_encoderProb (K : DiscreteChannel D Bool) : IsEncoder (encoderProb K) := fun d ↦
@@ -427,10 +427,10 @@ theorem encoderChannel_encoderProb (K : DiscreteChannel D Bool) :
 def encoderComplement (k : D → ℝ) (d : D) : ℝ := 1 - k d
 
 /-- Definitional expansion of `encoderComplement`. -/
-lemma encoderComplement_def (k : D → ℝ) (d : D) : encoderComplement k d = 1 - k d := rfl
+lemma encoderComplement_def (k : D → ℝ) (d : D) : encoderComplement k d = 1 - k d := by rfl
 
 @[simp, grind =]
-theorem encoderComplement_apply (k : D → ℝ) (d : D) : encoderComplement k d = 1 - k d := rfl
+theorem encoderComplement_apply (k : D → ℝ) (d : D) : encoderComplement k d = 1 - k d := by rfl
 
 @[simp, grind =]
 theorem encoderComplement_involutive (k : D → ℝ) :
@@ -447,7 +447,7 @@ def channelComplement (K : DiscreteChannel D Bool) : DiscreteChannel D Bool :=
 
 /-- Definitional expansion of `channelComplement`. -/
 lemma channelComplement_def (K : DiscreteChannel D Bool) :
-    channelComplement K = fun d ↦ (K d).map Bool.not := rfl
+    channelComplement K = fun d ↦ (K d).map Bool.not := by rfl
 
 @[simp, grind =]
 theorem channelComplement_apply (K : DiscreteChannel D Bool) (d : D) (m : Bool) :
@@ -482,7 +482,7 @@ def bayesOptimalEncoder (W : DiscreteChannel Bool D) (d : D) : ℝ :=
 /-- Definitional expansion of `bayesOptimalEncoder`. -/
 lemma bayesOptimalEncoder_def (W : DiscreteChannel Bool D) (d : D) :
     bayesOptimalEncoder W d =
-      if 0 < postScore W d then 1 else if postScore W d = 0 then 1 / 2 else 0 := rfl
+      if 0 < postScore W d then 1 else if postScore W d = 0 then 1 / 2 else 0 := by rfl
 
 /-- `bayesOptimalEncoder W` is a valid encoder. -/
 theorem isEncoder_bayesOptimalEncoder (W : DiscreteChannel Bool D) :
@@ -498,7 +498,7 @@ def encoderMass (W : DiscreteChannel Bool D) (k : D → ℝ) : ℝ := ∑ d : D,
 
 /-- Definitional expansion of `encoderMass`. -/
 lemma encoderMass_def (W : DiscreteChannel Bool D) (k : D → ℝ) :
-    encoderMass W k = ∑ d : D, obsWeight W d * k d := rfl
+    encoderMass W k = ∑ d : D, obsWeight W d * k d := by rfl
 
 /-- Posterior-weighted encoder contrast $A(k) = \sum_d w_d s_d k_d$. -/
 def encoderContrast (W : DiscreteChannel Bool D) (k : D → ℝ) : ℝ :=
@@ -506,7 +506,7 @@ def encoderContrast (W : DiscreteChannel Bool D) (k : D → ℝ) : ℝ :=
 
 /-- Definitional expansion of `encoderContrast`. -/
 lemma encoderContrast_def (W : DiscreteChannel Bool D) (k : D → ℝ) :
-    encoderContrast W k = ∑ d : D, obsWeight W d * postScore W d * k d := rfl
+    encoderContrast W k = ∑ d : D, obsWeight W d * postScore W d * k d := by rfl
 
 /-- Complementing an encoder flips $q \mapsto 1 - q$. -/
 theorem encoderMass_encoderComplement (W : DiscreteChannel Bool D) (k : D → ℝ) :

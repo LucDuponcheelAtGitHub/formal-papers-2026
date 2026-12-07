@@ -47,12 +47,12 @@ one-body dispersion and external potential forms `generalHartreeFockEnergy`,
 ## Source correspondence
 
 Corresponds to `ca.tex` (`arXiv:2603.15301v1`):
-* `\label{eq:hf}` (`ca.tex:85-107`) — canonical `LiebThirring.hartreeFockEnergy` and general
+* Equation (1) (`ca.tex:85-107`) — canonical `LiebThirring.hartreeFockEnergy` and general
   `(T, V)` form.
-* `\label{eq:ca}` (`ca.tex:111-114`) — `csanyiAriasEnergy`.
-* `\label{eq:muller}` (`ca.tex:122-125`) — canonical `LiebThirring.mullerEnergy` and general
+* Equation (2) (`ca.tex:111-114`) — `csanyiAriasEnergy`.
+* Equation (3) (`ca.tex:122-125`) — canonical `LiebThirring.mullerEnergy` and general
   `(T, V)` form.
-* `\label{eq:groundstateenergy-ca}` (`ca.tex:258-260`) — `csanyiAriasGroundStateEnergy`.
+* Equation (17) (`ca.tex:258-260`) — `csanyiAriasGroundStateEnergy`.
 -/
 
 public section

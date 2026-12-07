@@ -1,5 +1,7 @@
 # Fractional Sobolev Capacities and Volume Growth (`arXiv:2610.24752`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Angha Agarwal, *"Sharp Capacity Estimates and Volume Growth for Fractional Sobolev Spaces"* (`arXiv:2610.24752`), together with the reusable library prerequisite `PaperLib/Analysis/MetricMeasure/ReverseDoubling.lean`.
 
 ## Formalization Notes
@@ -57,7 +59,7 @@ This document records local statement discrepancies identified while formalizing
 - **Title**: *Sharp Capacity Estimates and Volume Growth for Fractional Sobolev Spaces*
 - **Author(s)**: Angha Agarwal
 - **Copyright**: Copyright © 2026 Angha Agarwal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.24752 (`arXiv:2610.24752`, v1); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2610.24752 (`arXiv:2610.24752v2`, v1); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

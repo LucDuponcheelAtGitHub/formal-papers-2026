@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, Denis Krotov, Minjia Shi,
    Wenhao Song, "Closed Expressions for the Weight Distributions of Codes Associated with
-   Perfect Codes", arXiv:2605.12148, https://arxiv.org/abs/2605.12148. Original paper copyright
+   Perfect Codes", arXiv:2605.12148v1, https://arxiv.org/abs/2605.12148v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,8 +34,8 @@ axioms.
 
 ## Source correspondence
 
-* `WD_PC_AR.tex` (`arXiv:2605.12148`):
-  * `\label{thm:uniqueNP1CC}` (lines 506–517) and `\label{lem:Mid_comp}` (lines 414–432):
+* `WD_PC_AR.tex` (`arXiv:2605.12148v1`):
+  * Theorem 4 (`WD_PC_AR.tex:506–517`) and Lemma 6 (`WD_PC_AR.tex:414–432`):
     explicit realizations of NP1CCs of Types A, B (`2 ≤ r`), and C (`3 ≤ r`) matching WD1–WD4,
     plus the all-ones midword membership witness used in Lemma 6.
 

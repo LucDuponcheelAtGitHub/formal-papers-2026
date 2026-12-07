@@ -55,22 +55,22 @@ organizes sub-bricks by their characteristic $m = \mathrm{long}(T) - \alpha_p(T)
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 3 (, lines 262--365): preliminary definitions of proper independent
-  sets, characteristic, excess, liminality, deficit, and the
-  grid--graph dictionary.
-- Section 5.1 (, lines 530--594): bricks, `vcount`,
-  cells and dots, isotopes, induced bricks, visible and origin-aligned
-  bricks, strips, proper bricks, and holes.
+- Section 3 (Definitions 3.1--3.2, lines 262--365): preliminary definitions of proper
+  independent sets, characteristic, excess, liminality, deficit, and the grid--graph dictionary.
+- Section 5.1 (Definitions 5.1--5.8, Remark 5.9, lines 530--594): bricks, `vcount`, cells and
+  dots, isotopes, induced bricks, visible and origin-aligned bricks, strips, proper bricks, and
+  holes.
 - Section 5.2 (lines 595--610): proper independent sets (PIS / MPIS) and their connection to holes.
-- Section 5.4 (lines 655--728): sub-brick-induced partition (`vertAux`, `horizAux`, `remoteMate`),
-  MPIS--hole correspondence, and $\alpha_p(T_0) = \alpha_p(G_0)$.
+- Section 5.4 (Definition 5.12, Proposition 5.13, Corollary 5.14, lines 655--728): sub-brick-induced
+  partition (`vertAux`, `horizAux`, `remoteMate`), MPIS--hole correspondence, and
+  $\alpha_p(T_0) = \alpha_p(G_0)$.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_20051
 
@@ -107,14 +107,15 @@ noncomputable def verts (T : Brick V) : Finset V := by
   change v ∈ T.col ∪ T.row ↔ v ∈ T.col ∨ v ∈ T.row; exact Finset.mem_union
 
 /-- Coercion of `T.verts` to `Set V` is `(T.col : Set V) ∪ (T.row : Set V)`. -/
-@[simp] theorem coe_verts (T : Brick V) : (T.verts : Set V) = (T.col : Set V) ∪ (T.row : Set V) :=
-  by ext v; simp
+@[simp] theorem coe_verts (T : Brick V) :
+    (T.verts : Set V) = (T.col : Set V) ∪ (T.row : Set V) := by
+  ext v; simp [T.mem_verts]
 
 /-- `T.col` is a subset of `T.verts`. -/
-theorem col_subset_verts (T : Brick V) : T.col ⊆ T.verts := fun _ hv ↦ mem_verts.mpr (Or.inl hv)
+theorem col_subset_verts (T : Brick V) : T.col ⊆ T.verts := fun _ hv ↦ T.mem_verts.mpr (Or.inl hv)
 
 /-- `T.row` is a subset of `T.verts`. -/
-theorem row_subset_verts (T : Brick V) : T.row ⊆ T.verts := fun _ hv ↦ mem_verts.mpr (Or.inr hv)
+theorem row_subset_verts (T : Brick V) : T.row ⊆ T.verts := fun _ hv ↦ T.mem_verts.mpr (Or.inr hv)
 
 /-- A column vertex of `T` does not belong to `T.row`. -/
 theorem notMem_row_of_mem_col {T : Brick V} {v : V} (hv : v ∈ T.col) : v ∉ T.row :=
@@ -126,7 +127,7 @@ theorem notMem_col_of_mem_row {T : Brick V} {v : V} (hv : v ∈ T.row) : v ∉ T
 
 /-- The total number of rows and columns $\mathrm{vcount}(T) = |\mathrm{row}(T)| +
 |\mathrm{col}(T)|$ spanned by a brick `T`. -/
-def vcount (T : Brick V) : ℕ := T.row.card + T.col.card
+@[expose] def vcount (T : Brick V) : ℕ := T.row.card + T.col.card
 
 /-- Definitional unfolding of `Brick.vcount`. -/
 theorem vcount_def (T : Brick V) : T.vcount = T.row.card + T.col.card := rfl
@@ -139,7 +140,7 @@ theorem vcount_def (T : Brick V) : T.vcount = T.row.card + T.col.card := rfl
 
 /-- `T.verts.card` agrees with `T.vcount`. -/
 theorem card_verts_eq_vcount (T : Brick V) : T.verts.card = T.vcount := by
-  rw [card_verts, vcount_def, Nat.add_comm]
+  rw [T.card_verts, T.vcount_def, Nat.add_comm]
 
 /-- Every brick has positive row count. -/
 theorem row_card_pos (T : Brick V) : 0 < T.row.card := T.row_nonempty.card_pos
@@ -152,19 +153,19 @@ theorem two_le_vcount (T : Brick V) : 2 ≤ T.vcount := by
   have hr := T.row_card_pos; have hc := T.col_card_pos; rw [vcount_def]; omega
 
 /-- The *imbalance* $\mathrm{imb}(T) = ||\mathrm{col}(T)| - |\mathrm{row}(T)||$ of a brick `T`. -/
-def imb (T : Brick V) : ℕ := Int.natAbs ((T.col.card : ℤ) - (T.row.card : ℤ))
+@[expose] def imb (T : Brick V) : ℕ := Int.natAbs ((T.col.card : ℤ) - (T.row.card : ℤ))
 
 /-- Definitional unfolding of `Brick.imb`. -/
 theorem imb_def (T : Brick V) : T.imb = Int.natAbs ((T.col.card : ℤ) - (T.row.card : ℤ)) := rfl
 
 /-- The longer side length $\mathrm{long}(T) = \max(|\mathrm{row}(T)|, |\mathrm{col}(T)|)$. -/
-def long (T : Brick V) : ℕ := max T.row.card T.col.card
+@[expose] def long (T : Brick V) : ℕ := max T.row.card T.col.card
 
 /-- Definitional unfolding of `Brick.long`. -/
 theorem long_def (T : Brick V) : T.long = max T.row.card T.col.card := rfl
 
 /-- The shorter side length $\mathrm{small}(T) = \min(|\mathrm{row}(T)|, |\mathrm{col}(T)|)$. -/
-def small (T : Brick V) : ℕ := min T.row.card T.col.card
+@[expose] def small (T : Brick V) : ℕ := min T.row.card T.col.card
 
 /-- Definitional unfolding of `Brick.small`. -/
 theorem small_def (T : Brick V) : T.small = min T.row.card T.col.card := rfl
@@ -176,27 +177,28 @@ theorem small_pos (T : Brick V) : 0 < T.small := lt_min T.row_card_pos T.col_car
 theorem long_pos (T : Brick V) : 0 < T.long := lt_of_lt_of_le T.small_pos min_le_max
 
 /-- For any brick `T`, `T.small ≤ T.long`. -/
-theorem small_le_long (T : Brick V) : T.small ≤ T.long := min_le_max
+theorem small_le_long (T : Brick V) : T.small ≤ T.long := by
+  rw [T.small_def, T.long_def]; exact min_le_max
 
 /-- For any brick `T`, `T.long + T.small = T.vcount`. -/
 theorem long_add_small (T : Brick V) : T.long + T.small = T.vcount := by
-  rw [long_def, small_def, vcount_def]; omega
+  rw [T.long_def, T.small_def, T.vcount_def]; omega
 
 /-- For any brick `T`, `T.small + T.imb = T.long`. -/
 theorem small_add_imb (T : Brick V) : T.small + T.imb = T.long := by
-  rw [small_def, imb_def, long_def]; omega
+  rw [T.small_def, T.imb_def, T.long_def]; omega
 
 /-- A brick is *balanced* (square) if it has equally many columns and rows. -/
-def IsBalanced (T : Brick V) : Prop := T.col.card = T.row.card
+@[expose] def IsBalanced (T : Brick V) : Prop := T.col.card = T.row.card
 
 /-- A brick is *vertical* if it has strictly fewer columns than rows. -/
-def IsVertical (T : Brick V) : Prop := T.col.card < T.row.card
+@[expose] def IsVertical (T : Brick V) : Prop := T.col.card < T.row.card
 
 /-- A brick is *horizontal* if it has strictly fewer rows than columns. -/
-def IsHorizontal (T : Brick V) : Prop := T.row.card < T.col.card
+@[expose] def IsHorizontal (T : Brick V) : Prop := T.row.card < T.col.card
 
 /-- A brick is *vertically oriented* if $|\mathrm{col}(T)| \le |\mathrm{row}(T)|$. -/
-def IsVerticallyOriented (T : Brick V) : Prop := T.col.card ≤ T.row.card
+@[expose] def IsVerticallyOriented (T : Brick V) : Prop := T.col.card ≤ T.row.card
 
 /-- Unfolding of `Brick.IsBalanced`. -/
 @[simp, grind =] theorem isBalanced_iff (T : Brick V) : T.IsBalanced ↔ T.col.card = T.row.card :=
@@ -217,7 +219,7 @@ def IsVerticallyOriented (T : Brick V) : Prop := T.col.card ≤ T.row.card
 /-- Orientation trichotomy: every brick is vertical, balanced, or horizontal. -/
 theorem orientation_trichotomy (T : Brick V) :
     T.IsVertical ∨ T.IsBalanced ∨ T.IsHorizontal := by
-  simp only [isVertical_iff, isBalanced_iff, isHorizontal_iff]; omega
+  simp only [T.isVertical_iff, T.isBalanced_iff, T.isHorizontal_iff]; omega
 
 /-- When `T.col.card ≤ T.row.card`, the imbalance is `T.row.card - T.col.card`. -/
 theorem imb_of_le {T : Brick V} (h : T.col.card ≤ T.row.card) :
@@ -229,7 +231,7 @@ theorem imb_of_ge {T : Brick V} (h : T.row.card ≤ T.col.card) :
 
 /-- The imbalance of a brick is zero if and only if the brick is balanced. -/
 @[simp] theorem imb_eq_zero_iff (T : Brick V) : T.imb = 0 ↔ T.IsBalanced := by
-  rw [imb_def, isBalanced_iff]; omega
+  rw [T.imb_def, T.isBalanced_iff]; omega
 
 /-- When `T.col.card ≤ T.row.card`, `T.long = T.row.card`. -/
 theorem long_of_le {T : Brick V} (h : T.col.card ≤ T.row.card) : T.long = T.row.card :=
@@ -248,7 +250,7 @@ theorem small_of_ge {T : Brick V} (h : T.row.card ≤ T.col.card) : T.small = T.
   min_eq_left h
 
 /-- The *transpose* of a brick `T`, swapping its row and column sets. -/
-def transpose (T : Brick V) : Brick V where
+@[expose] def transpose (T : Brick V) : Brick V where
   row := T.col
   col := T.row
   row_nonempty := T.col_nonempty
@@ -266,11 +268,11 @@ def transpose (T : Brick V) : Brick V where
 
 /-- `T.transpose` has the same vertex set as `T`. -/
 @[simp] theorem verts_transpose (T : Brick V) : T.transpose.verts = T.verts := by
-  ext v; simp [or_comm]
+  ext v; simp [T.transpose.mem_verts, T.mem_verts, or_comm]
 
 /-- `T.transpose` preserves `vcount`. -/
 @[simp] theorem vcount_transpose (T : Brick V) : T.transpose.vcount = T.vcount := by
-  simp [vcount_def, Nat.add_comm]
+  simp [T.transpose.vcount_def, T.vcount_def, Nat.add_comm]
 
 /-- `T.transpose` preserves `imb`. -/
 @[simp] theorem imb_transpose (T : Brick V) : T.transpose.imb = T.imb := by
@@ -278,30 +280,31 @@ def transpose (T : Brick V) : Brick V where
 
 /-- `T.transpose` preserves `long`. -/
 @[simp] theorem long_transpose (T : Brick V) : T.transpose.long = T.long := by
-  simp [long_def, max_comm]
+  simp [T.transpose.long_def, T.long_def, max_comm]
 
 /-- `T.transpose` preserves `small`. -/
 @[simp] theorem small_transpose (T : Brick V) : T.transpose.small = T.small := by
-  simp [small_def, min_comm]
+  simp [T.transpose.small_def, T.small_def, min_comm]
 
 /-- `T.transpose` is balanced iff `T` is balanced. -/
 theorem isBalanced_transpose_iff (T : Brick V) :
-    T.transpose.IsBalanced ↔ T.IsBalanced := by simp [IsBalanced, eq_comm]
+    T.transpose.IsBalanced ↔ T.IsBalanced := by
+  rw [Brick.isBalanced_iff, T.transpose_col, T.transpose_row, Brick.isBalanced_iff, eq_comm]
 
 /-- `T.transpose` is vertical iff `T` is horizontal. -/
 theorem isVertical_transpose_iff_isHorizontal (T : Brick V) :
-    T.transpose.IsVertical ↔ T.IsHorizontal := Iff.rfl
+    T.transpose.IsVertical ↔ T.IsHorizontal := by rfl
 
 /-- `T.transpose` is horizontal iff `T` is vertical. -/
 theorem isHorizontal_transpose_iff_isVertical (T : Brick V) :
-    T.transpose.IsHorizontal ↔ T.IsVertical := Iff.rfl
+    T.transpose.IsHorizontal ↔ T.IsVertical := by rfl
 
 end Brick
 
 /-- `IsSubBrick T T₀` states that `T` is a rectangular sub-brick of `T₀`
 ($\mathrm{row}(T) \subseteq \mathrm{row}(T_0)$ and
 $\mathrm{col}(T) \subseteq \mathrm{col}(T_0)$). -/
-def IsSubBrick (T T₀ : Brick V) : Prop := T.row ⊆ T₀.row ∧ T.col ⊆ T₀.col
+@[expose] def IsSubBrick (T T₀ : Brick V) : Prop := T.row ⊆ T₀.row ∧ T.col ⊆ T₀.col
 
 /-- Unfolding of `IsSubBrick`. -/
 @[simp, grind =] theorem isSubBrick_iff {T T₀ : Brick V} :
@@ -334,7 +337,7 @@ theorem isSubBrick_transpose_iff {T T₀ : Brick V} :
 /-- `IsProperBrick T T₀` states that `T` is a proper sub-brick of `T₀`
 ($\mathrm{row}(T) \subsetneq \mathrm{row}(T_0)$ and $\mathrm{col}(T) \subsetneq
 \mathrm{col}(T_0)$). -/
-def IsProperBrick (T T₀ : Brick V) : Prop := T.row ⊂ T₀.row ∧ T.col ⊂ T₀.col
+@[expose] def IsProperBrick (T T₀ : Brick V) : Prop := T.row ⊂ T₀.row ∧ T.col ⊂ T₀.col
 
 /-- Unfolding of `IsProperBrick`. -/
 @[simp, grind =] theorem isProperBrick_iff {T T₀ : Brick V} :
@@ -351,7 +354,7 @@ theorem isProperBrick_transpose_iff {T T₀ : Brick V} :
 
 /-- The *vertical strip* $\mathrm{vstrip}(T_0, T) = \mathrm{row}(T_0) \times \mathrm{col}(T)$ of a
 sub-brick `T` inside an ambient brick `T₀`. -/
-def vstrip (T₀ T : Brick V) (h : T.col ⊆ T₀.col) : Brick V where
+@[expose] def vstrip (T₀ T : Brick V) (h : T.col ⊆ T₀.col) : Brick V where
   row := T₀.row
   col := T.col
   row_nonempty := T₀.row_nonempty
@@ -372,7 +375,7 @@ theorem isSubBrick_vstrip (T₀ T : Brick V) (h : T.col ⊆ T₀.col) : IsSubBri
 
 /-- The *horizontal strip* $\mathrm{hstrip}(T_0, T) = \mathrm{row}(T) \times \mathrm{col}(T_0)$ of a
 sub-brick `T` inside an ambient brick `T₀`. -/
-def hstrip (T₀ T : Brick V) (h : T.row ⊆ T₀.row) : Brick V where
+@[expose] def hstrip (T₀ T : Brick V) (h : T.row ⊆ T₀.row) : Brick V where
   row := T.row
   col := T₀.col
   row_nonempty := T.row_nonempty
@@ -398,7 +401,7 @@ section GraphDictionary
 variable {V : Type*}
 
 /-- Cell `(b, a)` (row `b`, column `a`) contains a *dot* with respect to `G` iff `G.Adj a b`. -/
-def HasDot (G : SimpleGraph V) (cell : V × V) : Prop := G.Adj cell.2 cell.1
+@[expose] def HasDot (G : SimpleGraph V) (cell : V × V) : Prop := G.Adj cell.2 cell.1
 
 /-- Unfolding of `HasDot`. -/
 @[simp, grind =] theorem hasDot_iff (G : SimpleGraph V) (cell : V × V) :
@@ -409,7 +412,8 @@ theorem hasDot_swap_iff (G : SimpleGraph V) (cell : V × V) :
     HasDot G cell.swap ↔ HasDot G cell := G.adj_comm cell.1 cell.2
 
 /-- The induced subgraph of `G` on the vertex set `T.verts` of a brick `T`. -/
-noncomputable def Brick.induceGraph (G : SimpleGraph V) (T : Brick V) : SimpleGraph T.verts :=
+@[expose] noncomputable def Brick.induceGraph
+    (G : SimpleGraph V) (T : Brick V) : SimpleGraph T.verts :=
   G.induce (T.verts : Set V)
 
 /-- Adjacency in `T.induceGraph G` is adjacency in `G` of the underlying vertices. -/
@@ -417,7 +421,7 @@ noncomputable def Brick.induceGraph (G : SimpleGraph V) (T : Brick V) : SimpleGr
     (T.induceGraph G).Adj x y ↔ G.Adj x.1 y.1 := Iff.rfl
 
 /-- The bipartite graph on `V` retaining only edges of `G` between `T.col` and `T.row`. -/
-def brickGraph (G : SimpleGraph V) (T : Brick V) : SimpleGraph V :=
+@[expose] def brickGraph (G : SimpleGraph V) (T : Brick V) : SimpleGraph V :=
   G.between (T.col : Set V) (T.row : Set V)
 
 /-- Adjacency characterization of `brickGraph G T`. -/
@@ -427,11 +431,12 @@ def brickGraph (G : SimpleGraph V) (T : Brick V) : SimpleGraph V :=
 
 /-- `brickGraph G T` is a subgraph of `G`. -/
 theorem brickGraph_le (G : SimpleGraph V) (T : Brick V) : brickGraph G T ≤ G :=
-  SimpleGraph.between_le
+  SimpleGraph.between_le (s := (T.col : Set V)) (t := (T.row : Set V))
 
 /-- `brickGraph G T` is invariant under `Brick.transpose`. -/
 @[simp] theorem brickGraph_transpose (G : SimpleGraph V) (T : Brick V) :
-    brickGraph G T.transpose = brickGraph G T := SimpleGraph.between_comm
+    brickGraph G T.transpose = brickGraph G T :=
+  SimpleGraph.between_comm (s := (T.row : Set V)) (t := (T.col : Set V))
 
 /-- `brickGraph G T` is always bipartite with parts `(T.col : Set V)` and `(T.row : Set V)`. -/
 theorem brickGraph_isBipartiteWith (G : SimpleGraph V) (T : Brick V) :
@@ -446,14 +451,14 @@ theorem IsSubBrick.brickGraph_mono {G : SimpleGraph V} {T₁ T₂ : Brick V}
 
 /-- `IsBipartiteBrick G T` states that within `T.verts`, all edges of `G` join `T.col` and `T.row`
 (so `T.col` and `T.row` are independent sets in `G`). -/
-def IsBipartiteBrick (G : SimpleGraph V) (T : Brick V) : Prop :=
+@[expose] def IsBipartiteBrick (G : SimpleGraph V) (T : Brick V) : Prop :=
   ∀ ⦃u v : V⦄, u ∈ T.verts → v ∈ T.verts → G.Adj u v →
     (u ∈ T.col ∧ v ∈ T.row) ∨ (u ∈ T.row ∧ v ∈ T.col)
 
 /-- Unfolding of `IsBipartiteBrick`. -/
 theorem isBipartiteBrick_def (G : SimpleGraph V) (T : Brick V) :
     IsBipartiteBrick G T ↔ ∀ ⦃u v : V⦄, u ∈ T.verts → v ∈ T.verts → G.Adj u v →
-      (u ∈ T.col ∧ v ∈ T.row) ∨ (u ∈ T.row ∧ v ∈ T.col) := Iff.rfl
+      (u ∈ T.col ∧ v ∈ T.row) ∨ (u ∈ T.row ∧ v ∈ T.col) := by rfl
 
 /-- `IsBipartiteBrick` is preserved by `Brick.transpose`. -/
 @[simp] theorem isBipartiteBrick_transpose_iff (G : SimpleGraph V) (T : Brick V) :
@@ -502,7 +507,7 @@ theorem IsBipartiteBrick.induceGraph_adj_iff_brickGraph_adj {G : SimpleGraph V} 
 
 /-- `IsAmbientGraph G T₀` states that `G` is bipartite with parts `T₀.col` and `T₀.row` covering
 all vertices of `V`. -/
-def IsAmbientGraph (G : SimpleGraph V) (T₀ : Brick V) : Prop :=
+@[expose] def IsAmbientGraph (G : SimpleGraph V) (T₀ : Brick V) : Prop :=
   G.IsBipartiteWith (T₀.col : Set V) (T₀.row : Set V) ∧ (T₀.verts : Set V) = Set.univ
 
 /-- Under `G.IsBipartiteWith (T₀.col : Set V) (T₀.row : Set V)`, `brickGraph G T₀ = G`. -/
@@ -512,13 +517,13 @@ theorem brickGraph_eq_self_of_isBipartiteWith {G : SimpleGraph V} {T₀ : Brick 
 
 /-- `NoIsolated G T` states that every column of `T` contains at least one dot in `T.row` and every
 row of `T` contains at least one dot in `T.col`. -/
-def NoIsolated (G : SimpleGraph V) (T : Brick V) : Prop :=
+@[expose] def NoIsolated (G : SimpleGraph V) (T : Brick V) : Prop :=
   (∀ x ∈ T.col, ∃ y ∈ T.row, G.Adj x y) ∧ (∀ y ∈ T.row, ∃ x ∈ T.col, G.Adj x y)
 
 /-- Unfolding of `NoIsolated`. -/
 theorem noIsolated_def (G : SimpleGraph V) (T : Brick V) :
     NoIsolated G T ↔
-      (∀ x ∈ T.col, ∃ y ∈ T.row, G.Adj x y) ∧ (∀ y ∈ T.row, ∃ x ∈ T.col, G.Adj x y) := Iff.rfl
+      (∀ x ∈ T.col, ∃ y ∈ T.row, G.Adj x y) ∧ (∀ y ∈ T.row, ∃ x ∈ T.col, G.Adj x y) := by rfl
 
 /-- `NoIsolated` is preserved by `Brick.transpose`. -/
 @[simp] theorem noIsolated_transpose_iff (G : SimpleGraph V) (T : Brick V) :
@@ -559,12 +564,12 @@ theorem IsBipartiteBrick.noIsolated_iff_induceGraph {G : SimpleGraph V} {T : Bri
 
 /-- `IsCompleteBipartiteBrick G T` states that every cell of `T` contains a dot (every column vertex
 is adjacent in `G` to every row vertex). -/
-def IsCompleteBipartiteBrick (G : SimpleGraph V) (T : Brick V) : Prop :=
+@[expose] def IsCompleteBipartiteBrick (G : SimpleGraph V) (T : Brick V) : Prop :=
   ∀ x ∈ T.col, ∀ y ∈ T.row, G.Adj x y
 
 /-- Unfolding of `IsCompleteBipartiteBrick`. -/
 theorem isCompleteBipartiteBrick_def (G : SimpleGraph V) (T : Brick V) :
-    IsCompleteBipartiteBrick G T ↔ ∀ x ∈ T.col, ∀ y ∈ T.row, G.Adj x y := Iff.rfl
+    IsCompleteBipartiteBrick G T ↔ ∀ x ∈ T.col, ∀ y ∈ T.row, G.Adj x y := by rfl
 
 /-- `IsCompleteBipartiteBrick` is preserved by `Brick.transpose`. -/
 @[simp] theorem isCompleteBipartiteBrick_transpose_iff (G : SimpleGraph V) (T : Brick V) :
@@ -579,12 +584,14 @@ theorem IsCompleteBipartiteBrick.noIsolated {G : SimpleGraph V} {T : Brick V}
 
 /-- Neighborhood of a column subset `X` inside `T.row`: the set of rows `y ∈ T.row` adjacent in `G`
 to at least one `x ∈ X`. -/
-noncomputable def neighborsInRow (G : SimpleGraph V) (T : Brick V) (X : Finset V) : Finset V :=
+@[expose] noncomputable def neighborsInRow
+    (G : SimpleGraph V) (T : Brick V) (X : Finset V) : Finset V :=
   G.neighborsIn T.row X
 
 /-- Neighborhood of a row subset `Y` inside `T.col`: the set of columns `x ∈ T.col` adjacent in `G`
 to at least one `y ∈ Y`. -/
-noncomputable def neighborsInCol (G : SimpleGraph V) (T : Brick V) (Y : Finset V) : Finset V :=
+@[expose] noncomputable def neighborsInCol
+    (G : SimpleGraph V) (T : Brick V) (Y : Finset V) : Finset V :=
   G.neighborsIn T.col Y
 
 /-- Membership characterization of `neighborsInRow`. -/
@@ -710,7 +717,7 @@ structure OrderedGrid (T₀ : Brick V) where
 
 /-- Two ordered grid representations of `T₀` are *isotopes* if they differ by a row permutation
 and a column permutation. -/
-def IsIsotope {T₀ : Brick V} (g₁ g₂ : OrderedGrid T₀) : Prop :=
+@[expose] def IsIsotope {T₀ : Brick V} (g₁ g₂ : OrderedGrid T₀) : Prop :=
   ∃ (σ : Equiv.Perm (Fin T₀.row.card)) (τ : Equiv.Perm (Fin T₀.col.card)),
     g₂.rowEquiv = σ.trans g₁.rowEquiv ∧ g₂.colEquiv = τ.trans g₁.colEquiv
 
@@ -721,7 +728,7 @@ theorem isIsotope_of_orderedGrid {T₀ : Brick V} (g₁ g₂ : OrderedGrid T₀)
 
 /-- A sub-brick `T` is *visible* in an ordered grid `g` of `T₀` if its rows and columns occupy
 contiguous index intervals `[r₀, r₀ + |row(T)|)` and `[c₀, c₀ + |col(T)|)`. -/
-def IsVisible {T₀ : Brick V} (g : OrderedGrid T₀) (T : Brick V) : Prop :=
+@[expose] def IsVisible {T₀ : Brick V} (g : OrderedGrid T₀) (T : Brick V) : Prop :=
   (∃ r₀ : ℕ, r₀ + T.row.card ≤ T₀.row.card ∧
       ∀ i : Fin T₀.row.card, (g.rowEquiv i).1 ∈ T.row ↔ r₀ ≤ i.1 ∧ i.1 < r₀ + T.row.card) ∧
   (∃ c₀ : ℕ, c₀ + T.col.card ≤ T₀.col.card ∧
@@ -729,7 +736,7 @@ def IsVisible {T₀ : Brick V} (g : OrderedGrid T₀) (T : Brick V) : Prop :=
 
 /-- A sub-brick `T` is *origin-aligned* in an ordered grid `g` of `T₀` if its rows occupy the
 initial interval `[0, |row(T)|)` and its columns occupy `[0, |col(T)|)`. -/
-def IsOriginAligned {T₀ : Brick V} (g : OrderedGrid T₀) (T : Brick V) : Prop :=
+@[expose] def IsOriginAligned {T₀ : Brick V} (g : OrderedGrid T₀) (T : Brick V) : Prop :=
   T.row.card ≤ T₀.row.card ∧ T.col.card ≤ T₀.col.card ∧
     (∀ i : Fin T₀.row.card, (g.rowEquiv i).1 ∈ T.row ↔ i.1 < T.row.card) ∧
     (∀ j : Fin T₀.col.card, (g.colEquiv j).1 ∈ T.col ↔ j.1 < T.col.card)
@@ -799,7 +806,7 @@ private lemma IsSubBrick.verts_inter_col [DecidableEq V] {T T₀ : Brick V} (h :
     IsSubBrick.verts_inter_row (isSubBrick_transpose_iff.mpr h)
 
 /-- The sub-brick of `T₀` induced by `W` with rows `W ∩ T₀.row` and columns `W ∩ T₀.col`. -/
-def Brick.inducedBy [DecidableEq V] (T₀ : Brick V) (W : Finset V)
+@[expose] def Brick.inducedBy [DecidableEq V] (T₀ : Brick V) (W : Finset V)
     (hrow : (W ∩ T₀.row).Nonempty) (hcol : (W ∩ T₀.col).Nonempty) : Brick V :=
   ⟨W ∩ T₀.row, W ∩ T₀.col, hrow, hcol,
     (T₀.disjoint.mono_left Finset.inter_subset_right).mono_right Finset.inter_subset_right⟩
@@ -832,9 +839,10 @@ theorem Brick.inducedBy_vcount_of_subset [DecidableEq V] {T₀ : Brick V} {W : F
   rw [← Brick.card_verts_eq_vcount, Brick.inducedBy_verts_of_subset hW]
 
 /-- A brick `T` is *dot-free* with respect to `G` if no cell of `T` contains a dot. -/
-def IsDotFree (G : SimpleGraph V) (T : Brick V) : Prop := ∀ x ∈ T.col, ∀ y ∈ T.row, ¬ G.Adj x y
+@[expose] def IsDotFree (G : SimpleGraph V) (T : Brick V) : Prop :=
+  ∀ x ∈ T.col, ∀ y ∈ T.row, ¬ G.Adj x y
 
-@[simp, grind =] theorem isDotFree_iff {G : SimpleGraph V} {T : Brick V} :
+@[grind =] theorem isDotFree_iff {G : SimpleGraph V} {T : Brick V} :
     IsDotFree G T ↔ ∀ x ∈ T.col, ∀ y ∈ T.row, ¬ G.Adj x y := Iff.rfl
 
 theorem isDotFree_transpose_iff (G : SimpleGraph V) (T : Brick V) :
@@ -852,7 +860,8 @@ theorem isDotFree_brickGraph_iff {G : SimpleGraph V} {T T₀ : Brick V}
     not_congr ⟨fun h ↦ h.1, fun h ↦ ⟨h, Or.inl ⟨hsub.2 hx, hsub.1 hy⟩⟩⟩
 
 /-- `IsHole G T₀ V₀` states that `V₀` is a *hole* in `T₀`: a dot-free proper sub-brick of `T₀`. -/
-def IsHole (G : SimpleGraph V) (T₀ V₀ : Brick V) : Prop := IsProperBrick V₀ T₀ ∧ IsDotFree G V₀
+@[expose] def IsHole (G : SimpleGraph V) (T₀ V₀ : Brick V) : Prop :=
+  IsProperBrick V₀ T₀ ∧ IsDotFree G V₀
 
 @[simp, grind =] theorem isHole_iff {G : SimpleGraph V} {T₀ V₀ : Brick V} :
     IsHole G T₀ V₀ ↔ IsProperBrick V₀ T₀ ∧ IsDotFree G V₀ := Iff.rfl
@@ -902,7 +911,7 @@ theorem exists_hole_iff_not_isCompleteBipartiteBrick {G : SimpleGraph V} {T₀ :
     fun x hx y hy ↦ by rwa [Finset.mem_singleton.mp hx, Finset.mem_singleton.mp hy]⟩
 
 /-- `IsMaxHole G T₀ V₀` states that `V₀` is a hole maximizing `vcount` among all holes in `T₀`. -/
-def IsMaxHole (G : SimpleGraph V) (T₀ V₀ : Brick V) : Prop :=
+@[expose] def IsMaxHole (G : SimpleGraph V) (T₀ V₀ : Brick V) : Prop :=
   IsHole G T₀ V₀ ∧ ∀ Z : Brick V, IsHole G T₀ Z → Z.vcount ≤ V₀.vcount
 
 theorem isMaxHole_def (G : SimpleGraph V) (T₀ V₀ : Brick V) :
@@ -943,7 +952,7 @@ theorem exists_isMaxHole {G : SimpleGraph V} {T₀ : Brick V} (hex : ∃ V₀, I
 
 /-- The *vertical auxiliary brick* $(\mathrm{row}(T_0) \setminus \mathrm{row}(T)) \times
 \mathrm{col}(T)$ induced by a proper sub-brick `T` of `T₀`. -/
-noncomputable def vertAux (T₀ T : Brick V) (h : IsProperBrick T T₀) : Brick V where
+@[expose] noncomputable def vertAux (T₀ T : Brick V) (h : IsProperBrick T T₀) : Brick V where
   row := by classical exact T₀.row \ T.row
   col := T.col
   row_nonempty := by classical exact Finset.sdiff_nonempty.mpr h.1.not_subset
@@ -966,7 +975,7 @@ theorem isSubBrick_vertAux (T₀ T : Brick V) (h : IsProperBrick T T₀) :
 
 /-- The *horizontal auxiliary brick* $\mathrm{row}(T) \times (\mathrm{col}(T_0) \setminus
 \mathrm{col}(T))$ induced by a proper sub-brick `T` of `T₀`. -/
-noncomputable def horizAux (T₀ T : Brick V) (h : IsProperBrick T T₀) : Brick V where
+@[expose] noncomputable def horizAux (T₀ T : Brick V) (h : IsProperBrick T T₀) : Brick V where
   row := T.row
   col := by classical exact T₀.col \ T.col
   row_nonempty := T.row_nonempty
@@ -998,7 +1007,7 @@ theorem horizAux_transpose_eq_transpose_vertAux (T₀ T : Brick V) (h : IsProper
 
 /-- The *remote mate* $(\mathrm{row}(T_0) \setminus \mathrm{row}(T)) \times
 (\mathrm{col}(T_0) \setminus \mathrm{col}(T))$ of a proper sub-brick `T` inside `T₀`. -/
-noncomputable def remoteMate (T₀ T : Brick V) (h : IsProperBrick T T₀) : Brick V where
+@[expose] noncomputable def remoteMate (T₀ T : Brick V) (h : IsProperBrick T T₀) : Brick V where
   row := by classical exact T₀.row \ T.row
   col := by classical exact T₀.col \ T.col
   row_nonempty := by classical exact Finset.sdiff_nonempty.mpr h.1.not_subset
@@ -1149,7 +1158,7 @@ def IsProperIndepSet (G : SimpleGraph V) (T₀ : Brick V) (F : Finset V) : Prop 
   classical exact F ⊆ T₀.verts ∧ (brickGraph G T₀).IsIndepSet (F : Set V) ∧
     (F ∩ T₀.col).Nonempty ∧ (F ∩ T₀.row).Nonempty ∧ ¬ T₀.col ⊆ F ∧ ¬ T₀.row ⊆ F
 
-@[simp] theorem isProperIndepSet_iff [DecidableEq V] {G : SimpleGraph V} {T₀ : Brick V}
+theorem isProperIndepSet_iff [DecidableEq V] {G : SimpleGraph V} {T₀ : Brick V}
     {F : Finset V} :
     IsProperIndepSet G T₀ F ↔ F ⊆ T₀.verts ∧ (brickGraph G T₀).IsIndepSet (F : Set V) ∧
       (F ∩ T₀.col).Nonempty ∧ (F ∩ T₀.row).Nonempty ∧ ¬ T₀.col ⊆ F ∧ ¬ T₀.row ⊆ F := by
@@ -1168,7 +1177,7 @@ theorem IsBipartiteBrick.isProperIndepSet_iff [DecidableEq V] {G : SimpleGraph V
 
 /-- `IsMaxProperIndepSet G T₀ F` states that `F` maximizes cardinality among proper independent
 sets in `T₀`. -/
-def IsMaxProperIndepSet (G : SimpleGraph V) (T₀ : Brick V) (F : Finset V) : Prop :=
+@[expose] def IsMaxProperIndepSet (G : SimpleGraph V) (T₀ : Brick V) (F : Finset V) : Prop :=
   IsProperIndepSet G T₀ F ∧ ∀ F' : Finset V, IsProperIndepSet G T₀ F' → F'.card ≤ F.card
 
 theorem isMaxProperIndepSet_def (G : SimpleGraph V) (T₀ : Brick V) (F : Finset V) :
@@ -1203,7 +1212,7 @@ private lemma isProperIndepSet_verts_of_isHole {G : SimpleGraph V} {T₀ V₀ : 
       u (hrow ▸ Finset.mem_inter.mpr ⟨hu, huR₀⟩) hadj.1.symm
 
 /-- Canonical bijection between proper independent sets `F` of `T₀` and holes `V₀` in `T₀`. -/
-noncomputable def pisEquivHole (G : SimpleGraph V) (T₀ : Brick V) :
+@[expose] noncomputable def pisEquivHole (G : SimpleGraph V) (T₀ : Brick V) :
     {F : Finset V // IsProperIndepSet G T₀ F} ≃ {V₀ : Brick V // IsHole G T₀ V₀} where
   toFun F := by
     classical exact ⟨T₀.inducedBy F.1 (isProperIndepSet_iff.mp F.2).2.2.2.1
@@ -1238,7 +1247,7 @@ theorem card_eq_vcount (G : SimpleGraph V) (T₀ : Brick V)
   rw [← Brick.card_verts_eq_vcount, pisEquivHole_apply_verts]
 
 /-- Bijection between maximum proper independent sets (MPIS) and maximum holes (MH) in `T₀`. -/
-noncomputable def mpisEquivMaxHole (G : SimpleGraph V) (T₀ : Brick V) :
+@[expose] noncomputable def mpisEquivMaxHole (G : SimpleGraph V) (T₀ : Brick V) :
     {F : Finset V // IsMaxProperIndepSet G T₀ F} ≃ {V₀ : Brick V // IsMaxHole G T₀ V₀} where
   toFun F := ⟨(pisEquivHole G T₀ ⟨F.1, F.2.1⟩).1, by
     refine ⟨(pisEquivHole G T₀ ⟨F.1, F.2.1⟩).2, fun Z hZ ↦ ?_⟩
@@ -1261,13 +1270,13 @@ noncomputable def mpisEquivMaxHole (G : SimpleGraph V) (T₀ : Brick V) :
     ((mpisEquivMaxHole G T₀).symm V₀).1 = V₀.1.verts := rfl
 
 /-- Maximum cardinality $\alpha_p(G, T_0)$ of a proper independent set in `T₀` (`0` if none). -/
-noncomputable def alphaP (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
+@[expose] noncomputable def alphaP (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
   sSup {n : ℕ | ∃ F : Finset V, IsProperIndepSet G T₀ F ∧ F.card = n}
 theorem alphaP_def (G : SimpleGraph V) (T₀ : Brick V) :
     alphaP G T₀ = sSup {n : ℕ | ∃ F : Finset V, IsProperIndepSet G T₀ F ∧ F.card = n} := rfl
 
 /-- Maximum `vcount` $\alpha_p(T_0)$ of a hole in `T₀` (`0` if none). -/
-noncomputable def alphaPGrid (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
+@[expose] noncomputable def alphaPGrid (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
   sSup {n : ℕ | ∃ V₀ : Brick V, IsHole G T₀ V₀ ∧ V₀.vcount = n}
 theorem alphaPGrid_def (G : SimpleGraph V) (T₀ : Brick V) :
     alphaPGrid G T₀ = sSup {n : ℕ | ∃ V₀ : Brick V, IsHole G T₀ V₀ ∧ V₀.vcount = n} := rfl
@@ -1294,13 +1303,8 @@ theorem IsHole.vcount_le_alphaP {G : SimpleGraph V} {T₀ V₀ : Brick V} (h : I
 theorem alphaP_le_iff {G : SimpleGraph V} {T₀ : Brick V} {k : ℕ} :
     alphaP G T₀ ≤ k ↔ ∀ V₀, IsHole G T₀ V₀ → V₀.vcount ≤ k := by
   rw [← alphaPGrid_eq_alphaP]
-  refine ⟨fun h V₀ hV₀ ↦ (le_csSup (bddAbove_hole_vcounts G T₀) ⟨V₀, hV₀, rfl⟩).trans h, fun h ↦ ?_⟩
-  by_cases hex : ∃ V₀, IsHole G T₀ V₀
-  · obtain ⟨V₀, hV₀⟩ := hex
-    exact csSup_le ⟨V₀.vcount, V₀, hV₀, rfl⟩ fun _ ⟨Z, hZ, hn⟩ ↦ hn ▸ h Z hZ
-  · have hemp : {n : ℕ | ∃ V₀ : Brick V, IsHole G T₀ V₀ ∧ V₀.vcount = n} = ∅ :=
-      Set.eq_empty_of_forall_notMem fun _ ⟨Z, hZ, _⟩ ↦ hex ⟨Z, hZ⟩
-    rw [alphaPGrid, hemp, csSup_empty]; exact Nat.zero_le k
+  exact ⟨fun h V₀ hV₀ ↦ (le_csSup (bddAbove_hole_vcounts G T₀) ⟨V₀, hV₀, rfl⟩).trans h,
+    fun h ↦ csSup_le' fun _ ⟨V₀, hV₀, hn⟩ ↦ hn ▸ h V₀ hV₀⟩
 
 /-- `alphaP G T₀ = 0` holds if and only if `T₀` contains no holes. -/
 theorem alphaP_eq_zero_iff (G : SimpleGraph V) (T₀ : Brick V) :
@@ -1355,7 +1359,7 @@ section Characteristic
 variable {V : Type*}
 
 /-- The *characteristic* $m = \mathrm{long}(T) - \alpha_p(G, T)$ of a brick `T`. -/
-noncomputable def characteristic (G : SimpleGraph V) (T : Brick V) : ℤ :=
+@[expose] noncomputable def characteristic (G : SimpleGraph V) (T : Brick V) : ℤ :=
   (T.long : ℤ) - (alphaP G T : ℤ)
 
 theorem characteristic_def (G : SimpleGraph V) (T : Brick V) :
@@ -1372,9 +1376,11 @@ theorem characteristic_of_ge {G : SimpleGraph V} {T : Brick V} (h : T.row.card �
   rw [characteristic_def, T.long_of_ge h]
 
 @[simp] theorem characteristic_transpose (G : SimpleGraph V) (T : Brick V) :
-    characteristic G T.transpose = characteristic G T := by simp [characteristic_def]
+    characteristic G T.transpose = characteristic G T := by
+  simp [characteristic_def, T.long_transpose]
 @[simp] theorem characteristic_brickGraph (G : SimpleGraph V) (T : Brick V) :
-    characteristic (brickGraph G T) T = characteristic G T := by simp [characteristic_def]
+    characteristic (brickGraph G T) T = characteristic G T := by
+  simp [characteristic_def, alphaP_brickGraph G T]
 
 /-- A complete bipartite brick `T` has `characteristic G T = T.long`. -/
 theorem characteristic_eq_long_of_isCompleteBipartiteBrick {G : SimpleGraph V} {T : Brick V}
@@ -1383,60 +1389,54 @@ theorem characteristic_eq_long_of_isCompleteBipartiteBrick {G : SimpleGraph V} {
   simp [characteristic_def, h0]
 
 /-- The *deficit* $\delta = -\mathrm{characteristic}(G, T)$ of a brick `T`. -/
-noncomputable def deficit (G : SimpleGraph V) (T : Brick V) : ℤ := -characteristic G T
+@[expose] noncomputable def deficit (G : SimpleGraph V) (T : Brick V) : ℤ := -characteristic G T
 
 theorem deficit_def (G : SimpleGraph V) (T : Brick V) : deficit G T = -characteristic G T := rfl
 
 /-- Explicit difference formula `deficit G T = alphaP G T - T.long`. -/
 theorem deficit_eq_sub (G : SimpleGraph V) (T : Brick V) :
-    deficit G T = (alphaP G T : ℤ) - (T.long : ℤ) := by rw [deficit_def, characteristic_def]; omega
+    deficit G T = (alphaP G T : ℤ) - (T.long : ℤ) := by
+  rw [deficit_def, characteristic_def G T]; omega
 
 @[simp] theorem deficit_transpose (G : SimpleGraph V) (T : Brick V) :
-    deficit G T.transpose = deficit G T := by simp [deficit_def]
+    deficit G T.transpose = deficit G T := by simp [deficit_def, characteristic_transpose G T]
 @[simp] theorem deficit_brickGraph (G : SimpleGraph V) (T : Brick V) :
-    deficit (brickGraph G T) T = deficit G T := by simp [deficit_def]
-
+    deficit (brickGraph G T) T = deficit G T := by simp [deficit_def, characteristic_brickGraph G T]
 /-- A brick `T` is *$m$-excessive* if `0 < m` and `characteristic G T = m`. -/
-def IsMExcessive (G : SimpleGraph V) (T : Brick V) (m : ℕ) : Prop :=
+@[expose] def IsMExcessive (G : SimpleGraph V) (T : Brick V) (m : ℕ) : Prop :=
   0 < m ∧ characteristic G T = (m : ℤ)
-
 @[simp, grind =] theorem isMExcessive_iff {G : SimpleGraph V} {T : Brick V} {m : ℕ} :
     IsMExcessive G T m ↔ 0 < m ∧ characteristic G T = (m : ℤ) := Iff.rfl
-
 /-- A brick `T` is *excessive* if `0 < characteristic G T`. -/
-def IsExcessive (G : SimpleGraph V) (T : Brick V) : Prop := 0 < characteristic G T
+@[expose] def IsExcessive (G : SimpleGraph V) (T : Brick V) : Prop := 0 < characteristic G T
 theorem isExcessive_iff {G : SimpleGraph V} {T : Brick V} :
     IsExcessive G T ↔ 0 < characteristic G T := Iff.rfl
-
 /-- `T` is excessive iff `T` is `m`-excessive for some `m : ℕ`. -/
 theorem isExcessive_iff_exists_isMExcessive (G : SimpleGraph V) (T : Brick V) :
     IsExcessive G T ↔ ∃ m : ℕ, IsMExcessive G T m := by
   rw [isExcessive_iff]
   exact ⟨fun h ↦ ⟨(characteristic G T).toNat, by omega, by omega⟩, fun ⟨_, _, _⟩ ↦ by omega⟩
-
 /-- `T` is excessive iff every hole in `T` has `vcount < T.long`. -/
 theorem isExcessive_iff_forall_isHole_vcount_lt_long (G : SimpleGraph V) (T : Brick V) :
     IsExcessive G T ↔ ∀ V₀, IsHole G T V₀ → V₀.vcount < T.long := by
   have hpos := T.long_pos
   have hle : (0 < characteristic G T) ↔ alphaP G T ≤ T.long - 1 := by rw [characteristic_def]; omega
   rw [isExcessive_iff, hle, alphaP_le_iff]; exact forall₂_congr fun _ _ ↦ by omega
-
 /-- Every complete bipartite brick is excessive. -/
 theorem IsCompleteBipartiteBrick.isExcessive {G : SimpleGraph V} {T : Brick V}
     (hc : IsCompleteBipartiteBrick G T) : IsExcessive G T := by
   rw [isExcessive_iff, characteristic_eq_long_of_isCompleteBipartiteBrick hc]
   exact Int.ofNat_lt.mpr T.long_pos
-
 @[simp] theorem isExcessive_transpose_iff (G : SimpleGraph V) (T : Brick V) :
-    IsExcessive G T.transpose ↔ IsExcessive G T := by simp [isExcessive_iff]
+    IsExcessive G T.transpose ↔ IsExcessive G T := by
+  simp [isExcessive_iff, characteristic_transpose G T]
 @[simp] theorem isExcessive_brickGraph_iff (G : SimpleGraph V) (T : Brick V) :
-    IsExcessive (brickGraph G T) T ↔ IsExcessive G T := by simp [isExcessive_iff]
-
+    IsExcessive (brickGraph G T) T ↔ IsExcessive G T := by
+  simp [isExcessive_iff, characteristic_brickGraph G T]
 /-- A brick `T` is *liminal* if `characteristic G T = 0`. -/
-def IsLiminal (G : SimpleGraph V) (T : Brick V) : Prop := characteristic G T = 0
+@[expose] def IsLiminal (G : SimpleGraph V) (T : Brick V) : Prop := characteristic G T = 0
 theorem isLiminal_iff {G : SimpleGraph V} {T : Brick V} :
     IsLiminal G T ↔ characteristic G T = 0 := Iff.rfl
-
 /-- `T` is liminal iff all holes in `T` have `vcount ≤ T.long` and some hole attains `T.long`. -/
 theorem isLiminal_iff_holes (G : SimpleGraph V) (T : Brick V) :
     IsLiminal G T ↔
@@ -1450,39 +1450,35 @@ theorem isLiminal_iff_holes (G : SimpleGraph V) (T : Brick V) :
     by_contra hno; have h0 := (alphaP_eq_zero_iff G T).mpr hno; omega
   obtain ⟨V₀, hmh⟩ := exists_isMaxHole hex
   exact ⟨⟨V₀, hmh.1, hmh.vcount_eq_alphaP.trans ha⟩, alphaP_le_iff.mp ha.le⟩
-
 @[simp] theorem isLiminal_transpose_iff (G : SimpleGraph V) (T : Brick V) :
-    IsLiminal G T.transpose ↔ IsLiminal G T := by simp [isLiminal_iff]
+    IsLiminal G T.transpose ↔ IsLiminal G T := by
+  simp [isLiminal_iff, characteristic_transpose G T]
 @[simp] theorem isLiminal_brickGraph_iff (G : SimpleGraph V) (T : Brick V) :
-    IsLiminal (brickGraph G T) T ↔ IsLiminal G T := by simp [isLiminal_iff]
-
+    IsLiminal (brickGraph G T) T ↔ IsLiminal G T := by
+  simp [isLiminal_iff, characteristic_brickGraph G T]
 /-- A brick `T` is *deficient* if `characteristic G T < 0`. -/
-def IsDeficient (G : SimpleGraph V) (T : Brick V) : Prop := characteristic G T < 0
+@[expose] def IsDeficient (G : SimpleGraph V) (T : Brick V) : Prop := characteristic G T < 0
 theorem isDeficient_iff {G : SimpleGraph V} {T : Brick V} :
     IsDeficient G T ↔ characteristic G T < 0 := Iff.rfl
-
 /-- `T` is deficient iff `T` contains a hole with `T.long < V₀.vcount`. -/
 theorem isDeficient_iff_exists_isHole_long_lt_vcount (G : SimpleGraph V) (T : Brick V) :
     IsDeficient G T ↔ ∃ V₀, IsHole G T V₀ ∧ T.long < V₀.vcount := by
   have hlt : (characteristic G T < 0) ↔ ¬ alphaP G T ≤ T.long := by rw [characteristic_def]; omega
   rw [isDeficient_iff, hlt, alphaP_le_iff]; push Not; rfl
-
 @[simp] theorem isDeficient_transpose_iff (G : SimpleGraph V) (T : Brick V) :
-    IsDeficient G T.transpose ↔ IsDeficient G T := by simp [isDeficient_iff]
+    IsDeficient G T.transpose ↔ IsDeficient G T := by
+  simp [isDeficient_iff, characteristic_transpose G T]
 @[simp] theorem isDeficient_brickGraph_iff (G : SimpleGraph V) (T : Brick V) :
-    IsDeficient (brickGraph G T) T ↔ IsDeficient G T := by simp [isDeficient_iff]
-
+    IsDeficient (brickGraph G T) T ↔ IsDeficient G T := by
+  simp [isDeficient_iff, characteristic_brickGraph G T]
 /-- Mutually exclusive and exhaustive characteristic trichotomy for any brick `T`. -/
 theorem characteristic_trichotomy (G : SimpleGraph V) (T : Brick V) :
     (IsExcessive G T ∧ ¬ IsLiminal G T ∧ ¬ IsDeficient G T) ∨
       (¬ IsExcessive G T ∧ IsLiminal G T ∧ ¬ IsDeficient G T) ∨
       (¬ IsExcessive G T ∧ ¬ IsLiminal G T ∧ IsDeficient G T) := by
-  simp only [isExcessive_iff, isLiminal_iff, isDeficient_iff]; omega
-
+  simp only [isExcessive_iff (G := G) (T := T), isLiminal_iff, isDeficient_iff]; omega
 /-- A brick `T` is non-excessive if and only if `0 ≤ deficit G T`. -/
 theorem not_isExcessive_iff_nonneg_deficit (G : SimpleGraph V) (T : Brick V) :
-    ¬ IsExcessive G T ↔ 0 ≤ deficit G T := by rw [isExcessive_iff, deficit_def]; omega
-
+    ¬ IsExcessive G T ↔ 0 ≤ deficit G T := by rw [isExcessive_iff, deficit_def G T]; omega
 end Characteristic
-
 end Papers.arxiv_2608_20051

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2606.11355` (*Dual Gauss--Legendre polynomials*)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Paweł Woźny, *"Dual Gauss--Legendre polynomials"* (`arXiv:2606.11355v2`), carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2606_11355`.
 
 ## Formalization Notes

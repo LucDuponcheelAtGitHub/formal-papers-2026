@@ -21,7 +21,7 @@ Completed polygonal graph monotonicity, value-axis sweep structural specificatio
 and jump-free continuous sweep specialization (`length_ys_eq_one_of_mem_composeEvents`,
 `hasNoVerticalRun_composeChain`) for Florian Rascoussier, Romain Billot, Lina Fahed, and Christine
 Solnon, *KAYROS: An Anytime and Exact Solver for the Time-Dependent Vehicle Routing Problem with
-Time Windows - Extended Version* (`arXiv:2609.29597v2`).
+Time Windows - Extended Version* (`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Time Windows - Extended Version* (`arXiv:2609.29597v2`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `theorem:merge` (`app:taxonomy-proofs`): `InCompletedGraph`, `EventStepSpec`,
     `composeEvents_spec`, `isBreakpointChain_composeChain`.
   - `prop:continuous` (part (i), sweep properties, `app:taxonomy-proofs`):

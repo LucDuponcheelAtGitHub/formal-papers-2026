@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Papers.arxiv_2609_14471.MajorArcs
 import PaperLib.NumberTheory.LSeries.GeneralizedRiemannHypothesis
 
 /-!
-# Dirichlet-GRH Headline Bounds for `arXiv:2609.14471v4`
+# Dirichlet-GRH Headline Bounds for `arXiv:2609.14471v2`
 
 This leaf module specializes the standard-Lean-axiom conditional theorems (`*_of_grh`) proved in
 `CharacterSum`, `MajorArcKernel`, `FourierCloseness`, `MajorArcs`, and `MainTheorem` via the
@@ -44,8 +44,7 @@ strictly free of megatheorem imports.
   Dirichlet-GRH origin-neighborhood lower bound on $\mathrm{Re}(\widehat{f})$.
 - `Papers.arxiv_2609_14471.sarkozy_shifted_primes_of_exponents`,
   `Papers.arxiv_2609_14471.shifted_primes_sarkozy_bound`:
-  Dirichlet-GRH general exponent bound and Theorem 1.1 (`\label{shifted primes}`,
-  $|A| \le C N^{89/90 + \varepsilon}$).
+  Dirichlet-GRH general exponent bound and Theorem 1.1 ($|A| \le C N^{89/90 + \varepsilon}$).
 -/
 
 public section
@@ -92,7 +91,7 @@ theorem norm_fourier_addConvFn_vonMangoldt_majorArcKernel_sub_le :
   exact ⟨C, hC, fun N hN R hR α ↦
     h PaperLib.DirichletCharacter.generalizedRiemannHypothesis N hN R hR α⟩
 
-/-- Corollary 3.1, unconditionalized via the
+/-- Corollary 3.2, unconditionalized via the
 registered Dirichlet GRH pillar `PaperLib.DirichletCharacter.generalizedRiemannHypothesis`. -/
 theorem norm_trigPoly_vonMangoldtPrime_sub_heathBrownLambda_le :
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ) (_ : 2 ≤ N) (R : ℝ) (_ : 2 ≤ R) (_ : R ^ 5 ≤ N) (α : ℝ),
@@ -130,7 +129,7 @@ theorem norm_trigPoly_proofF_sub_proofG_fejerWeight_le_of_le :
   exact ⟨C, hC, fun N hN R Q T hR hR5N hQ hQN hT α ↦
     h PaperLib.DirichletCharacter.generalizedRiemannHypothesis N hN R Q T hR hR5N hQ hQN hT α⟩
 
-/-- Origin-neighborhood lower bound on $\mathrm{Re}(\widehat{f})$ (`\label{prop: f hat at 0}`,
+/-- Origin-neighborhood lower bound on $\mathrm{Re}(\widehat{f})$ (Proposition 2.4,
 part 2), unconditionalized via the registered Dirichlet GRH pillar
 `PaperLib.DirichletCharacter.generalizedRiemannHypothesis`. -/
 theorem re_fourierHat_proofF_ge_near_zero {θ ε C₀ : ℝ}
@@ -173,7 +172,7 @@ theorem sarkozy_shifted_primes_of_exponents
     PaperLib.DirichletCharacter.generalizedRiemannHypothesis
     hw hx hxy hy5 hsum1 hθ0 hθ1 hε hδ_pos
 
-/-- Theorem 1.1 (`\label{shifted primes}`, `\ref{sec1}`, lines 121–123 and 315–317),
+/-- Theorem 1.1 (Section 1, lines 121–123 and 315–317),
 unconditionalized via the registered Dirichlet GRH pillar
 `PaperLib.DirichletCharacter.generalizedRiemannHypothesis`: for every $\varepsilon > 0$ there exists
 $C > 0$ such that for every $N \ge 1$ and $A \subseteq \{1, \dots, N\}$ with

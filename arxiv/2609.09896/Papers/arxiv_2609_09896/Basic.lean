@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vidya S, Prasanna Poojary, Bilal Ahmad
    Rather, Vadiraja Bhatta G R, "Metric Bases of Barycentric and Matching Subdivisions of
-   Zero-Divisor Graphs", arXiv:2609.09896 (v3), https://arxiv.org/abs/2609.09896v3. Original
+   Zero-Divisor Graphs", arXiv:2609.09896 (v1), https://arxiv.org/abs/2609.09896v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.Combinatorics.VertexSpan.Metric
 # Setup, Bipartite Partition, Distance Table, and Barycentric Dimension Regimes
 
 Formalizes Section 1 of *Metric Bases of Barycentric and Matching Subdivisions of Zero-Divisor
-Graphs* (`arXiv:2609.09896v3`) on canonical `SimpleGraph.zeroDivisorGraph (ZMod (p * q))` and
+Graphs* (`arXiv:2609.09896v1`) on canonical `SimpleGraph.zeroDivisorGraph (ZMod (p * q))` and
 `SimpleGraph.barycentricSubdivision` carriers under standard Lean axioms:
 
 1. Canonical bipartite isomorphism `zdgBipartiteIso : Γ(ℤ/(pq)ℤ) ≃g K_{p-1, q-1}` aligning the
@@ -44,7 +44,7 @@ Graphs* (`arXiv:2609.09896v3`) on canonical `SimpleGraph.zeroDivisorGraph (ZMod 
 ## Source correspondence
 
 * `zero_divisor_subdivision_metric_dimension_v3.tex`
-  (`arXiv:2609.09896v3`, Section 1, L47–179):
+  (`arXiv:2609.09896v1`, Section 1, L47–179):
   * `\label{fig:bs-z55}`: `fig_bs_z55`.
   * `\label{remark1}`: `remark1`.
   * `\label{remar2}`: `remar2`.

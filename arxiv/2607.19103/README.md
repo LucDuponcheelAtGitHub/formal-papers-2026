@@ -1,5 +1,7 @@
 # Integral Representations and Asymptotic Behaviors of the Multivariate Mittag-Leffler Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Damir Shamuratov, *"Integral representations and asymptotic behaviors of the Multivariate Mittag-Leffler function"*, `arXiv:2607.19103` (2026), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -46,7 +48,7 @@ The notes below record three boundary hypotheses and one minor summation-limit a
 - **Title**: *Integral representations and asymptotic behaviors of the Multivariate Mittag-Leffler function*
 - **Author(s)**: Damir Shamuratov
 - **Copyright**: Copyright © 2026 Damir Shamuratov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.19103 (`arXiv:2607.19103`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2607.19103 (`arXiv:2607.19103v1`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original author or copyright holder is implied.

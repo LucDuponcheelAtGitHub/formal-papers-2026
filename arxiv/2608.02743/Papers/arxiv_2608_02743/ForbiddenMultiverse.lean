@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 # Forbidden-Region Dressed Resolvents, Multiverse Condensates, and Instantons
 
 Formalization of Sections 3.2, 4.1, 4.2, 4.3.2 (condensate overlaps), 4.4.1, and 4.4.3 of
-Hong Liu (`arXiv:2608.02743v1`, `erratic_draft_revised.tex`):
+Hong Liu (`arXiv:2608.02743v2`, `erratic_draft_revised.tex`):
 
 * **Section 3.2 (`\label{forS}`--`\label{oenw}`)**: forbidden-region local determinant `forbDet`,
   Stokes-mixed inverse determinants `forbInvDetMinus` / `forbInvDetPlus`, cis/trans dipoles

@@ -1,5 +1,7 @@
 # Beyond Bilinear Complexity: What Works and What Breaks with Many Modes?
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of *Beyond Bilinear Complexity: What Works and What Breaks with Many Modes?* by Cornelius Brand, Radu Curticapean, Petteri Kaski, Baitian Li, Ian Orzel, Tim Seppelt, and Jiaheng Wang (`arXiv:2602.11975v1`), covering Sections 1–6 and Appendices A–C unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

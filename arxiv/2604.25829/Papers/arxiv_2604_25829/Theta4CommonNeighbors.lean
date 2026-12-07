@@ -18,7 +18,7 @@ import PaperLib.Topology.JordanCurve.PlanarGraph.Kuratowski
 /-!
 # Common Neighbors of an Edge in $\Theta_4^{\mathrm{ind}}$-Free Planar Graphs
 
-Formalizes `Lemma \ref{no_edge_has_3_com_nbhd}` from Section 2 of `arXiv:2604.25829`
+Formalizes Lemma 2.1 from Section 2 of `arXiv:2604.25829`
 (`main.tex:328-338`) under strictly standard Lean axioms
 (`[propext, Classical.choice, Quot.sound]`): in any $\Theta_4^{\mathrm{ind}}$-free planar graph,
 the common neighbors of any edge form a clique of cardinality at most `2`, and any edge with `2`
@@ -117,7 +117,7 @@ private lemma commonNeighbors_finite
   exact exists_three_commonNeighbors_false hpl hfree hab
     (ht_sub (by simp)) (ht_sub (by simp)) (ht_sub (by simp)) hxy hxz hyz
 
-/-- **Lemma 2.1 (`\label{no_edge_has_3_com_nbhd}`, part 1)**: in a $\Theta_4^{\mathrm{ind}}$-free
+/-- **Lemma 2.1 (part 1)**: in a $\Theta_4^{\mathrm{ind}}$-free
 planar graph, every edge has at most `2` common neighbors. -/
 theorem ncard_commonNeighbors_le_two
     (hpl : G.IsTopologicallyPlanar) (hfree : G.IsInducedSubgraphFree thetaFourGraph)
@@ -135,7 +135,7 @@ theorem ncard_commonNeighbors_le_two
   exact exists_three_commonNeighbors_false hpl hfree hab
     (ht_sub hx) (ht_sub hy) (ht_sub hz) hxy hxz hyz
 
-/-- **Lemma 2.1 (`\label{no_edge_has_3_com_nbhd}`, part 2)**: in a $\Theta_4^{\mathrm{ind}}$-free
+/-- **Lemma 2.1 (part 2)**: in a $\Theta_4^{\mathrm{ind}}$-free
 planar graph, any edge with `2` common neighbors belongs to a unique `4`-clique. -/
 theorem existsUnique_fourClique_of_ncard_commonNeighbors_eq_two
     (hpl : G.IsTopologicallyPlanar) (hfree : G.IsInducedSubgraphFree thetaFourGraph)

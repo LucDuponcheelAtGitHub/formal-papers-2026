@@ -22,11 +22,11 @@ public import Papers.arxiv_2603_07439.StabilityMatchingPath
 public import Papers.arxiv_2603_07439.Errata
 
 /-!
-# 2-Switch: Transition and Stability on Forests and Pseudoforests (`arXiv:2603.07439v1`)
+# 2-Switch: Transition and Stability on Forests and Pseudoforests (`arXiv:2603.07439v3`)
 
 Root re-export module for the Lean 4 formalization of *2-switch: transition and stability on
 forests and pseudoforests* by Victor N. Schvöllner, Adrián Pastine, and Daniel A. Jaume
-(`arXiv:2603.07439v1`, 2026), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2603.07439v3`, 2026), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) on canonical `Mathlib` and `PaperLib` `SimpleGraph` carriers.
 
 ## Module overview
@@ -68,7 +68,7 @@ forests and pseudoforests* by Victor N. Schvöllner, Adrián Pastine, and Daniel
 ## Source correspondence
 
 Formalizes `arXiv:2603.07439`:
-`2-switch__transition_and_stability_on_forests_and_pseudoforests.tex` (`arXiv:2603.07439v1`).
+`2-switch__transition_and_stability_on_forests_and_pseudoforests.tex` (`arXiv:2603.07439v3`).
 
 ## Formalization Notes
 

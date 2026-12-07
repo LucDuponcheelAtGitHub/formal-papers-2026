@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talitha Nauta, Richard Pates, "Computing
-   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v1),
+   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v2),
    https://arxiv.org/abs/2603.05239, DOI: https://doi.org/10.1109/LCSYS.2026.3700680. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -15,15 +15,19 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Papers.arxiv_2603_05239.BehavioralHankel
 
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Extended Shift Realizations, QMI Noise Sets, and Consistent Model Set Dualisation
 
-Formalizes the Section IV extended state-space shift representation (`eq:extended_system_matrix`,
-`eq:system_uncertain`), quadratic matrix inequality (QMI) noise sets (`noise_assumption`),
-consistent model sets, primal/dual noise blocks (`eq:inverse`, `eq:noise_set`), and the block
-Schur-complement dualisation equivalence `ConsistentModelSet = DualQMISet` (Scherer–Weiland,
-Lemma 4.9) for `arXiv:2603.05239v1`.
+Formalizes the Section IV extended state-space shift representation
+(`sections/results.tex:277-306`), quadratic matrix inequality (QMI) noise sets (Assumption 1 at
+`sections/results.tex:309-323`), consistent model sets, primal/dual noise blocks
+(`sections/results.tex:329-353`, `sections/results.tex:401-410`), and the block Schur-complement
+dualisation equivalence `ConsistentModelSet = DualQMISet` (Scherer–Weiland, Lemma 4.9) for
+`arXiv:2603.05239v2`.
 
 ## Main declarations
 
@@ -39,14 +43,22 @@ Lemma 4.9) for `arXiv:2603.05239v1`.
 
 ## Source correspondence
 
-Corresponds to Section IV (`\label{sec:noisetrajectories}`, Assumption 1
-`\label{noise_assumption}`, and the dualisation step of Theorem 3 `\label{thm:Robust_LMIs}`) of
-Talitha Nauta and Richard Pates, *Computing Scaled Relative Graphs of Discrete-time LTI Systems
-from Data*, `arXiv:2603.05239v1`.
+Corresponds to Section IV (`sections/results.tex:254-420`, Assumption 1 at
+`sections/results.tex:309-323`, and the dualisation step of Theorem 3 at
+`sections/results.tex:396-419`) of Talitha Nauta and Richard Pates, *Computing Scaled Relative
+Graphs of Discrete-time LTI Systems from Data*, `arXiv:2603.05239v2`.
 
 ## Formalization Notes
 
-None.
+- `NoiseSet` (`sections/results.tex:313`): uses `V ∈ ℝ^{m_v × (N - l)}` matching `v_k ∈ ℝ^{m_v}`,
+  `S ∈ ℝ^{(N - l) × m_v}`, and `R ∈ ℝ^{m_v × m_v}` instead of the printed `m × (N - l)` typo.
+- `primalNoiseBlock` (`sections/results.tex:341`): uses the symmetric `(2,1)` block
+  `B_v * Sᵀ = (S * B_vᵀ)ᵀ` instead of the printed `Sᵀ B_v`.
+- `consistentModelSet_eq_dualQMISet` (`sections/results.tex:397-419`): proves `Σ = DualQMISet`
+  for arbitrary rectangular `B_v ∈ ℝ^{m × m_v}` via Douglas's lemma, requiring only
+  `(ConsistentModelSet u y B_v Q S R).Nonempty` (guaranteed by Assumption 1 on the true system,
+  and mathematically needed for `DualQMISet ⊆ ConsistentModelSet` since otherwise `NoiseSet = ∅`
+  with negative-definite invertible `primalNoiseBlock` yields `Σ = ∅ ≠ Set.univ = DualQMISet`).
 -/
 
 public section
@@ -101,21 +113,22 @@ theorem extOutputInject_def (m l : ℕ) : extOutputInject m l = Matrix.of fun r 
 /-- Extended output row matrix `C̃ = [B_1 ... B_l, -A_1 ... -A_l]` of an ARX model. -/
 def arxToCtilde {m l : ℕ} (arx : ARXCoefficients m l) : Matrix (Fin m) (ExtIdx m l) ℝ :=
   Matrix.of fun r s ↦ match s with
-    | Sum.inl (i, c) => arx.B_coeff i r c
-    | Sum.inr (i, c) => -arx.A_coeff i r c
+    | Sum.inl (i, c) => arx.coeffB i r c
+    | Sum.inr (i, c) => -arx.coeffA i r c
 
 /-- Definitional unfolding of `arxToCtilde`. -/
 theorem arxToCtilde_def {m l : ℕ} (arx : ARXCoefficients m l) :
     arxToCtilde arx = Matrix.of fun r s ↦ match s with
-      | Sum.inl (i, c) => arx.B_coeff i r c
-      | Sum.inr (i, c) => -arx.A_coeff i r c := by rw [arxToCtilde]; rfl
+      | Sum.inl (i, c) => arx.coeffB i r c
+      | Sum.inr (i, c) => -arx.coeffA i r c := by
+  show arxToCtilde arx = _; rw [arxToCtilde]; rfl
 
 /-- Feedthrough matrix `D̃ = D` associated with an `ARXCoefficients m l` model. -/
-def arxToDtilde {m l : ℕ} (arx : ARXCoefficients m l) : Matrix (Fin m) (Fin m) ℝ := arx.D_coeff
+def arxToDtilde {m l : ℕ} (arx : ARXCoefficients m l) : Matrix (Fin m) (Fin m) ℝ := arx.coeffD
 
 /-- Definitional unfolding of `arxToDtilde`. -/
 theorem arxToDtilde_def {m l : ℕ} (arx : ARXCoefficients m l) :
-    arxToDtilde arx = arx.D_coeff := by rw [arxToDtilde]
+    arxToDtilde arx = arx.coeffD := by show arxToDtilde arx = _; rw [arxToDtilde]
 
 private lemma sum_fin_prod_shift_eq {m l : ℕ} (f : Fin l × Fin m → ℝ) (i : Fin l) (c : Fin m) :
     (∑ p : Fin l × Fin m, (if i.1 + 1 = p.1.1 ∧ c = p.2 then (1 : ℝ) else 0) * f p) =
@@ -141,7 +154,7 @@ theorem extendedStateVec_succ_eq_extShift {m l : ℕ} (u y : ℕ → Fin m → �
     | rw [sum_fin_prod_shift_eq (fun p ↦ extendedStateVec u y l k (Sum.inr p)) i c]
     split_ifs <;> [simp [show i.1 + 1 ≠ l by omega]; simp [show i.1 + 1 = l by omega]]
 
-/-- Uncertain extended state-space representation (`eq:system_uncertain`): when
+/-- Uncertain extended state-space representation (Eq. (36), `sections/results.tex:299`): when
 `y_k = C̃ ξ_k + D̃ u_k + B_v v_k`, the next extended state satisfies
 `ξ_{k+1} = ([Ã ; 0] + [0 ; I] C̃) ξ_k + ([B̃ ; 0] + [0 ; I] D̃) u_k + ([0 ; I] B_v) v_k`. -/
 theorem extendedStateVec_succ_of_output_eq {m m_v l : ℕ} (u y : ℕ → Fin m → ℝ)
@@ -163,10 +176,11 @@ theorem arxToCtilde_mulVec_add {m l : ℕ} (arx : ARXCoefficients m l)
   ext r; rw [arxOutputMap_def]
   simp only [Pi.add_apply, Pi.sub_apply, Finset.sum_apply, Matrix.mulVec, dotProduct,
     Fintype.sum_sum_type, Fintype.sum_prod_type, arxToCtilde, arxToDtilde, Matrix.of_apply,
-    neg_mul, Finset.sum_neg_distrib, Finset.sum_sub_distrib]
-  change (∑ x : Fin l, ∑ x_1 : Fin m, arx.B_coeff x r x_1 * laggedSlice u l k x x_1 -
-      ∑ x : Fin l, ∑ x_1 : Fin m, arx.A_coeff x r x_1 * laggedSlice y l k x x_1) +
-      ∑ x : Fin m, arx.D_coeff r x * u k x = _; ring
+    extendedStateVec_inl, extendedStateVec_inr, neg_mul, Finset.sum_neg_distrib,
+    Finset.sum_sub_distrib]
+  change (∑ x : Fin l, ∑ x_1 : Fin m, arx.coeffB x r x_1 * laggedSlice u l k x x_1 -
+      ∑ x : Fin l, ∑ x_1 : Fin m, arx.coeffA x r x_1 * laggedSlice y l k x x_1) +
+      ∑ x : Fin m, arx.coeffD r x * u k x = _; ring
 
 end ExtendedShiftMatrices
 
@@ -174,7 +188,7 @@ end ExtendedShiftMatrices
 
 section NoiseAndConsistentModels
 
-/-- Quadratic matrix inequality noise set `𝒱` from Assumption 1 (`noise_assumption`):
+/-- Quadratic matrix inequality noise set `𝒱` from Assumption 1 (`sections/results.tex:309-323`):
 `V ∈ ℝ^{m_v × d}` satisfies `[V^T ; I]^T [Q, S ; S^T, R] [V^T ; I] ⪰ 0`. -/
 def NoiseSet {m_v d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) (S : Matrix (Fin d) (Fin m_v) ℝ)
     (R : Matrix (Fin m_v) (Fin m_v) ℝ) : Set (Matrix (Fin m_v) (Fin d) ℝ) :=
@@ -217,8 +231,9 @@ theorem consistentModelSet_def {m m_v l N : ℕ} (u y : ℕ → Fin m → ℝ)
       dataYXi y l N = p.1 * dataXi u y l N + p.2 * dataUXi u l N + B_v * V := by
   rw [ConsistentModelSet]; rfl
 
-/-- Primal data-transformed noise block matrix `[Q̄, S̄ ; S̄^T, R̄]` (`eq:inverse`), using the
-well-typed symmetric `(2,1)` block `B_v * Sᵀ = (S * B_vᵀ)ᵀ`. -/
+/-- Primal data-transformed noise block matrix `[Q̄, S̄ ; S̄^T, R̄]` (Eq. (47),
+`sections/results.tex:329`), using the well-typed symmetric `(2,1)` block
+`B_v * Sᵀ = (S * B_vᵀ)ᵀ`. -/
 def primalNoiseBlock {m m_v l N : ℕ} (u y : ℕ → Fin m → ℝ) (B_v : Matrix (Fin m) (Fin m_v) ℝ)
     (Q : Matrix (Fin (N - l)) (Fin (N - l)) ℝ) (S : Matrix (Fin (N - l)) (Fin m_v) ℝ)
     (R : Matrix (Fin m_v) (Fin m_v) ℝ) :
@@ -275,7 +290,7 @@ theorem primalQMISet_def {m m_v l N : ℕ} (u y : ℕ → Fin m → ℝ) (B_v : 
         primalNoiseBlock u y B_v Q S R *
         Matrix.fromRows (-(Matrix.fromCols p.1 p.2)ᵀ) 1).PosSemidef := by rw [PrimalQMISet]; rfl
 
-/-- Dual QMI set (`eq:noise_set`) of pairs `(C̃, D̃)` satisfying
+/-- Dual QMI set (Eq. (52), `sections/results.tex:401`) of pairs `(C̃, D̃)` satisfying
 `[I, 0 ; 0, I ; C̃, D̃]^T [Q̃, S̃ ; S̃^T, R̃] [I, 0 ; 0, I ; C̃, D̃] ⪯ 0`. -/
 def DualQMISet {m m_v l N : ℕ} (u y : ℕ → Fin m → ℝ) (B_v : Matrix (Fin m) (Fin m_v) ℝ)
     (Q : Matrix (Fin (N - l)) (Fin (N - l)) ℝ) (S : Matrix (Fin (N - l)) (Fin m_v) ℝ)
@@ -747,35 +762,320 @@ theorem primalQMISet_eq_dualQMISet {m m_v l N : ℕ} (u y : ℕ → Fin m → �
   exact dualisation_converse h11 h22 hUnit hQbar_neg (Matrix.fromCols C₀ D₀)
     (Matrix.fromCols Ctilde Dtilde) hp₀ hd
 
-/-- Exact consistent model set equivalence `Σ = DualQMISet` (`eq:noise_set`) when `B_v` is
-invertible (`m_v = m`, `IsUnit B_v`) and `ConsistentModelSet` is nonempty. -/
-theorem consistentModelSet_eq_dualQMISet {m l N : ℕ} (u y : ℕ → Fin m → ℝ)
-    {B_v : Matrix (Fin m) (Fin m) ℝ} (hBv : IsUnit B_v)
+private lemma posSemidef_exists_sqrt {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ}
+    (hA : A.PosSemidef) :
+    ∃ S : Matrix (Fin d) (Fin d) ℝ, S.IsSymm ∧ S * S = A := by
+  have hH : A.IsHermitian := hA.1
+  let U : Matrix (Fin d) (Fin d) ℝ := (hH.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℝ)
+  let D : Matrix (Fin d) (Fin d) ℝ := Matrix.diagonal (fun i ↦ Real.sqrt (hH.eigenvalues i))
+  refine ⟨U * D * Uᵀ, ?_, ?_⟩
+  · simp [Matrix.IsSymm, Matrix.transpose_mul, D, Matrix.mul_assoc]
+  · have hUU : Uᵀ * U = 1 := by
+      have hunit := hH.eigenvectorUnitary.2.1
+      simpa [U, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
+        using hunit
+    have hDD : D * D = Matrix.diagonal hH.eigenvalues := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij
+        have hnn : 0 ≤ hH.eigenvalues i := hA.eigenvalues_nonneg i
+        simp [D, Real.mul_self_sqrt hnn]
+      · simp [D, hij]
+    calc (U * D * Uᵀ) * (U * D * Uᵀ)
+        = U * D * (Uᵀ * U) * D * Uᵀ := by simp only [Matrix.mul_assoc]
+      _ = U * (D * D) * Uᵀ := by rw [hUU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      _ = U * Matrix.diagonal hH.eigenvalues * Uᵀ := by rw [hDD]
+      _ = A := by
+        have hspec := hH.spectral_theorem
+        simpa [U, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial,
+          Matrix.mul_assoc] using hspec.symm
+
+private lemma real_douglas_lemma {m m_v d : ℕ} (A : Matrix (Fin m) (Fin m_v) ℝ)
+    (Y : Matrix (Fin m) (Fin d) ℝ) (h : (A * Aᵀ - Y * Yᵀ).PosSemidef) :
+    ∃ K : Matrix (Fin m_v) (Fin d) ℝ, A * K = Y ∧ (1 - K * Kᵀ).PosSemidef := by
+  have hnorm : ∀ x : Fin m → ℝ, (Yᵀ *ᵥ x) ⬝ᵥ (Yᵀ *ᵥ x) ≤ (Aᵀ *ᵥ x) ⬝ᵥ (Aᵀ *ᵥ x) := by
+    intro x
+    have hx : 0 ≤ x ⬝ᵥ ((A * Aᵀ - Y * Yᵀ) *ᵥ x) := by
+      simpa [star_trivial] using (Matrix.posSemidef_iff_dotProduct_mulVec.mp h).2 x
+    rw [sub_mulVec, dotProduct_sub, sub_nonneg] at hx
+    have h1 : x ⬝ᵥ ((A * Aᵀ) *ᵥ x) = (Aᵀ *ᵥ x) ⬝ᵥ (Aᵀ *ᵥ x) := by
+      rw [← Matrix.mulVec_mulVec, dotProduct_mulVec, ← Matrix.mulVec_transpose]
+    have h2 : x ⬝ᵥ ((Y * Yᵀ) *ᵥ x) = (Yᵀ *ᵥ x) ⬝ᵥ (Yᵀ *ᵥ x) := by
+      rw [← Matrix.mulVec_mulVec, dotProduct_mulVec, ← Matrix.mulVec_transpose]
+    linarith
+  let e := WithLp.linearEquiv 2 ℝ (Fin m_v → ℝ)
+  let A_lin : (Fin m → ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin m_v) :=
+    e.symm.toLinearMap.comp Aᵀ.mulVecLin
+  let W : Submodule ℝ (EuclideanSpace ℝ (Fin m_v)) := LinearMap.range A_lin
+  have hW_closed : IsClosed (W : Set (EuclideanSpace ℝ (Fin m_v))) :=
+    Submodule.isClosed_of_finiteDimensional W
+  have : W.HasOrthogonalProjection := by
+    have : CompleteSpace W := hW_closed.completeSpace_coe
+    infer_instance
+  have hwell : ∀ x₁ x₂ : Fin m → ℝ, A_lin x₁ = A_lin x₂ → Yᵀ *ᵥ x₁ = Yᵀ *ᵥ x₂ := by
+    intro x₁ x₂ hEq
+    have hA : Aᵀ *ᵥ (x₁ - x₂) = 0 := by
+      have hsub : A_lin (x₁ - x₂) = 0 := by rw [map_sub, hEq, sub_self]
+      have h' : e (A_lin (x₁ - x₂)) = 0 := by rw [hsub, map_zero]
+      exact h'
+    have hle := hnorm (x₁ - x₂)
+    rw [hA, dotProduct_zero] at hle
+    have hge : 0 ≤ (Yᵀ *ᵥ (x₁ - x₂)) ⬝ᵥ (Yᵀ *ᵥ (x₁ - x₂)) :=
+      Finset.sum_nonneg fun i _ ↦ mul_self_nonneg _
+    have hzero : (Yᵀ *ᵥ (x₁ - x₂)) ⬝ᵥ (Yᵀ *ᵥ (x₁ - x₂)) = 0 := le_antisymm hle hge
+    have hY : Yᵀ *ᵥ (x₁ - x₂) = 0 := by
+      ext i
+      have hi : ∀ j ∈ (Finset.univ : Finset (Fin d)),
+          0 ≤ (Yᵀ *ᵥ (x₁ - x₂)) j * (Yᵀ *ᵥ (x₁ - x₂)) j :=
+        fun j _ ↦ mul_self_nonneg _
+      have hsum := (Finset.sum_eq_zero_iff_of_nonneg hi).mp hzero i (Finset.mem_univ i)
+      exact mul_self_eq_zero.mp hsum
+    rw [mulVec_sub, sub_eq_zero] at hY
+    exact hY
+  let fFun : W → (Fin d → ℝ) := fun w ↦ Yᵀ *ᵥ (Classical.choose w.2)
+  have hf_apply : ∀ (x : Fin m → ℝ) (hx : A_lin x ∈ W), fFun ⟨A_lin x, hx⟩ = Yᵀ *ᵥ x := by
+    intro x hx
+    exact hwell _ _ (Classical.choose_spec hx)
+  let f : W →ₗ[ℝ] (Fin d → ℝ) :=
+    { toFun := fFun
+      map_add' := fun w₁ w₂ ↦ by
+        obtain ⟨x₁, hx₁⟩ := w₁.2
+        obtain ⟨x₂, hx₂⟩ := w₂.2
+        have hw₁ : w₁ = ⟨A_lin x₁, ⟨x₁, rfl⟩⟩ := Subtype.ext hx₁.symm
+        have hw₂ : w₂ = ⟨A_lin x₂, ⟨x₂, rfl⟩⟩ := Subtype.ext hx₂.symm
+        have hsum : (⟨A_lin x₁, ⟨x₁, rfl⟩⟩ : W) + ⟨A_lin x₂, ⟨x₂, rfl⟩⟩ =
+            ⟨A_lin (x₁ + x₂), ⟨x₁ + x₂, rfl⟩⟩ :=
+          Subtype.ext (map_add A_lin x₁ x₂).symm
+        rw [hw₁, hw₂, hsum, hf_apply x₁ ⟨x₁, rfl⟩, hf_apply x₂ ⟨x₂, rfl⟩,
+          hf_apply (x₁ + x₂) ⟨x₁ + x₂, rfl⟩, mulVec_add]
+      map_smul' := fun c w ↦ by
+        obtain ⟨x, hx⟩ := w.2
+        have hw : w = ⟨A_lin x, ⟨x, rfl⟩⟩ := Subtype.ext hx.symm
+        have hsm : c • (⟨A_lin x, ⟨x, rfl⟩⟩ : W) = ⟨A_lin (c • x), ⟨c • x, rfl⟩⟩ :=
+          Subtype.ext (map_smul A_lin c x).symm
+        rw [hw, hsm, hf_apply x ⟨x, rfl⟩, hf_apply (c • x) ⟨c • x, rfl⟩, mulVec_smul]; rfl }
+  let L : (Fin m_v → ℝ) →ₗ[ℝ] (Fin d → ℝ) :=
+    (f.comp W.orthogonalProjectionOnto.toLinearMap).comp e.symm.toLinearMap
+  let K : Matrix (Fin m_v) (Fin d) ℝ := (LinearMap.toMatrix' L)ᵀ
+  refine ⟨K, ?_, ?_⟩
+  · have hT : Kᵀ * Aᵀ = Yᵀ := by
+      ext i j
+      have hcol : (Kᵀ * Aᵀ) *ᵥ Pi.single j 1 = Yᵀ *ᵥ Pi.single j 1 := by
+        rw [← Matrix.mulVec_mulVec]
+        change (LinearMap.toMatrix' L) *ᵥ (Aᵀ *ᵥ Pi.single j 1) = Yᵀ *ᵥ Pi.single j 1
+        rw [LinearMap.toMatrix'_mulVec]
+        change f (W.orthogonalProjectionOnto (A_lin (Pi.single j 1))) = Yᵀ *ᵥ Pi.single j 1
+        have hmem : A_lin (Pi.single j 1) ∈ W := ⟨Pi.single j 1, rfl⟩
+        have hproj : W.orthogonalProjectionOnto (A_lin (Pi.single j 1)) =
+            ⟨A_lin (Pi.single j 1), hmem⟩ :=
+          Submodule.orthogonalProjectionOnto_mem_subspace_eq_self
+            ⟨A_lin (Pi.single j 1), hmem⟩
+        rw [hproj]
+        exact hf_apply (Pi.single j 1) hmem
+      simpa [mulVec_single] using congrFun hcol i
+    calc A * K = (Kᵀ * Aᵀ)ᵀ := by rw [transpose_mul, transpose_transpose, transpose_transpose]
+      _ = (Yᵀ)ᵀ := by rw [hT]
+      _ = Y := transpose_transpose Y
+  · rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+    refine ⟨?_, ?_⟩
+    · simp [Matrix.IsHermitian]
+    · intro v
+      simp only [star_trivial, sub_mulVec, one_mulVec, dotProduct_sub, sub_nonneg]
+      have hK : v ⬝ᵥ ((K * Kᵀ) *ᵥ v) = (L v) ⬝ᵥ (L v) := by
+        rw [← Matrix.mulVec_mulVec, dotProduct_mulVec, ← Matrix.mulVec_transpose]
+        have hKT : Kᵀ *ᵥ v = L v := by
+          change (LinearMap.toMatrix' L) *ᵥ v = L v
+          exact LinearMap.toMatrix'_mulVec L v
+        rw [hKT]
+      rw [hK]
+      let w : W := W.orthogonalProjectionOnto (e.symm v)
+      obtain ⟨x, hx⟩ := w.2
+      have hLv : L v = Yᵀ *ᵥ x := by
+        change fFun w = Yᵀ *ᵥ x
+        have hw : w = ⟨A_lin x, ⟨x, rfl⟩⟩ := Subtype.ext hx.symm
+        rw [hw]
+        exact hf_apply x ⟨x, rfl⟩
+      rw [hLv]
+      have h1 : (Yᵀ *ᵥ x) ⬝ᵥ (Yᵀ *ᵥ x) ≤ (Aᵀ *ᵥ x) ⬝ᵥ (Aᵀ *ᵥ x) := hnorm x
+      have h2 : (Aᵀ *ᵥ x) ⬝ᵥ (Aᵀ *ᵥ x) = ‖(w : EuclideanSpace ℝ (Fin m_v))‖ ^ 2 := by
+        rw [← hx, EuclideanSpace.norm_sq_eq]
+        simp [dotProduct, A_lin, e, sq, Matrix.mulVec_transpose]
+      have h3 : ‖(w : EuclideanSpace ℝ (Fin m_v))‖ ^ 2 ≤ ‖e.symm v‖ ^ 2 := by
+        have hle : ‖(w : EuclideanSpace ℝ (Fin m_v))‖ ≤ ‖e.symm v‖ :=
+          Submodule.norm_orthogonalProjectionOnto_apply_le W (e.symm v)
+        nlinarith [norm_nonneg (w : EuclideanSpace ℝ (Fin m_v)), norm_nonneg (e.symm v)]
+      have h4 : ‖e.symm v‖ ^ 2 = v ⬝ᵥ v := by
+        rw [EuclideanSpace.norm_sq_eq]
+        simp [dotProduct, e, sq]
+      linarith
+
+/-- Exact consistent model set equivalence `Σ = DualQMISet` (Eq. (52), `sections/results.tex:401`)
+for arbitrary rectangular `B_v : Matrix (Fin m) (Fin m_v) ℝ` when `ConsistentModelSet` is
+nonempty. -/
+theorem consistentModelSet_eq_dualQMISet {m m_v l N : ℕ} (u y : ℕ → Fin m → ℝ)
+    (B_v : Matrix (Fin m) (Fin m_v) ℝ)
     {Q : Matrix (Fin (N - l)) (Fin (N - l)) ℝ} (hQsymm : Q.IsSymm)
-    (S : Matrix (Fin (N - l)) (Fin m) ℝ) {R : Matrix (Fin m) (Fin m) ℝ} (hRsymm : R.IsSymm)
+    (S : Matrix (Fin (N - l)) (Fin m_v) ℝ) {R : Matrix (Fin m_v) (Fin m_v) ℝ} (hRsymm : R.IsSymm)
     (hQneg : (-Q).PosDef) (hUnit : IsUnit (primalNoiseBlock u y B_v Q S R))
     (hne : (ConsistentModelSet u y B_v Q S R).Nonempty) :
     ConsistentModelSet u y B_v Q S R = DualQMISet u y B_v Q S R := by
-  have hBinvB := Matrix.nonsing_inv_mul B_v ((Matrix.isUnit_iff_isUnit_det B_v).mp hBv)
-  have hPrimal_eq : ConsistentModelSet u y B_v Q S R = PrimalQMISet u y B_v Q S R := by
-    refine Subset.antisymm (consistentModelSet_subset_primalQMISet u y B_v Q S R) ?_
-    rintro ⟨Ctilde, Dtilde⟩ hp; rw [mem_primalQMISet_iff] at hp; dsimp only at hp
-    let V := B_v⁻¹ * (dataYXi y l N - Ctilde * dataXi u y l N - Dtilde * dataUXi u l N)
-    have hRes : dataYXi y l N = Ctilde * dataXi u y l N + Dtilde * dataUXi u l N + B_v * V := by
-      have hBBinv := Matrix.mul_nonsing_inv B_v ((Matrix.isUnit_iff_isUnit_det B_v).mp hBv)
-      dsimp [V]; rw [← Matrix.mul_assoc, hBBinv, Matrix.one_mul]; abel
-    rw [primal_qmi_of_residual u y B_v Q S R Ctilde Dtilde V hRes] at hp
-    refine ⟨V, mem_noiseSet_iff.mpr ?_, hRes⟩
-    have hBT : B_vᵀ * (B_v⁻¹)ᵀ = 1 := by rw [← Matrix.transpose_mul, hBinvB, Matrix.transpose_one]
-    have hcong := hp.mul_mul_conjTranspose_same B_v⁻¹
-    simp only [Matrix.conjTranspose_eq_transpose_of_trivial] at hcong
-    rwa [show B_v⁻¹ * (B_v * ((Matrix.fromRows Vᵀ (1 : Matrix (Fin m) (Fin m) ℝ))ᵀ *
-        Matrix.fromBlocks Q S Sᵀ R * Matrix.fromRows Vᵀ 1) * B_vᵀ) * (B_v⁻¹)ᵀ =
-        (B_v⁻¹ * B_v) * ((Matrix.fromRows Vᵀ 1)ᵀ * Matrix.fromBlocks Q S Sᵀ R *
-          Matrix.fromRows Vᵀ 1) * (B_vᵀ * (B_v⁻¹)ᵀ) by simp [Matrix.mul_assoc],
-      hBinvB, hBT, Matrix.one_mul, Matrix.mul_one] at hcong
-  rw [hPrimal_eq]
-  exact primalQMISet_eq_dualQMISet u y B_v hQsymm S hRsymm hQneg hUnit (hPrimal_eq ▸ hne)
+  have hPrimal_ne : (PrimalQMISet u y B_v Q S R).Nonempty :=
+    hne.mono (consistentModelSet_subset_primalQMISet u y B_v Q S R)
+  rw [← primalQMISet_eq_dualQMISet u y B_v hQsymm S hRsymm hQneg hUnit hPrimal_ne]
+  apply Set.Subset.antisymm (consistentModelSet_subset_primalQMISet u y B_v Q S R)
+  obtain ⟨p₀, hp₀⟩ := hne
+  obtain ⟨V₀, hV₀_mem, _⟩ := mem_consistentModelSet_iff.mp hp₀
+  have hQneg_unit : IsUnit (-Q) := hQneg.isUnit
+  have hQ_unit : IsUnit Q := by
+    have hQQ : Q = -(-Q) := by simp
+    rw [hQQ]; exact hQneg_unit.neg
+  have hQ_mul_inv : Q * Q⁻¹ = 1 :=
+    Matrix.mul_nonsing_inv Q ((Matrix.isUnit_iff_isUnit_det Q).mp hQ_unit)
+  have hQ_inv_mul : Q⁻¹ * Q = 1 :=
+    Matrix.nonsing_inv_mul Q ((Matrix.isUnit_iff_isUnit_det Q).mp hQ_unit)
+  have hQinv_symm : (Q⁻¹).IsSymm := by
+    rw [Matrix.IsSymm, Matrix.transpose_nonsing_inv, hQsymm.eq]
+  let M : Matrix (Fin m_v) (Fin m_v) ℝ := R - Sᵀ * Q⁻¹ * S
+  have hNoise_id : ∀ V : Matrix (Fin m_v) (Fin (N - l)) ℝ,
+      (Matrix.fromRows Vᵀ (1 : Matrix (Fin m_v) (Fin m_v) ℝ))ᵀ *
+        Matrix.fromBlocks Q S Sᵀ R *
+        Matrix.fromRows Vᵀ (1 : Matrix (Fin m_v) (Fin m_v) ℝ) =
+      M - (V + Sᵀ * Q⁻¹) * (-Q) * (V + Sᵀ * Q⁻¹)ᵀ := by
+    intro V
+    have hL : (Matrix.fromRows Vᵀ (1 : Matrix (Fin m_v) (Fin m_v) ℝ))ᵀ *
+        Matrix.fromBlocks Q S Sᵀ R *
+        Matrix.fromRows Vᵀ (1 : Matrix (Fin m_v) (Fin m_v) ℝ) =
+        V * Q * Vᵀ + V * S + Sᵀ * Vᵀ + R := by
+      rw [transpose_fromRows_eq, Matrix.transpose_transpose, Matrix.transpose_one,
+        fromCols_mul_fromBlocks, fromCols_mul_fromRows_eq]
+      simp only [Matrix.one_mul, Matrix.mul_one, Matrix.add_mul, Matrix.mul_assoc]
+      abel
+    rw [hL]
+    have hR : (V + Sᵀ * Q⁻¹) * (-Q) * (V + Sᵀ * Q⁻¹)ᵀ =
+        -(V * Q * Vᵀ + V * S + Sᵀ * Vᵀ + Sᵀ * Q⁻¹ * S) := by
+      simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.transpose_add, Matrix.transpose_mul,
+        Matrix.transpose_transpose, hQinv_symm.eq, Matrix.add_mul, Matrix.mul_add]
+      have h1 : Sᵀ * Q⁻¹ * Q = Sᵀ := by rw [Matrix.mul_assoc, hQ_inv_mul, Matrix.mul_one]
+      have h2 : Q * (Q⁻¹ * S) = S := by rw [← Matrix.mul_assoc, hQ_mul_inv, Matrix.one_mul]
+      have h3 : Sᵀ * Q⁻¹ * Q * (Q⁻¹ * S) = Sᵀ * Q⁻¹ * S := by rw [h1, Matrix.mul_assoc]
+      have h4 : V * Q * (Q⁻¹ * S) = V * S := by rw [Matrix.mul_assoc V Q, h2]
+      have h5 : Sᵀ * Q⁻¹ * Q * Vᵀ = Sᵀ * Vᵀ := by rw [h1]
+      rw [h3, h4, h5]
+      abel
+    rw [hR, sub_neg_eq_add]
+    dsimp only [M]
+    abel
+  have hM_psd : M.PosSemidef := by
+    rw [mem_noiseSet_iff, hNoise_id V₀] at hV₀_mem
+    have hpos : ((V₀ + Sᵀ * Q⁻¹) * (-Q) * (V₀ + Sᵀ * Q⁻¹)ᵀ).PosSemidef := by
+      simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
+        hQneg.posSemidef.mul_mul_conjTranspose_same (V₀ + Sᵀ * Q⁻¹)
+    have hadd := hV₀_mem.add hpos
+    simpa [sub_add_cancel] using hadd
+  obtain ⟨P, hP_symm, hP_sq⟩ := posSemidef_exists_sqrt hQneg.posSemidef
+  have hP_unit : IsUnit P := by
+    have hPP : IsUnit (P * P) := by rw [hP_sq]; exact hQneg_unit
+    exact isUnit_of_mul_isUnit_left hPP
+  have hP_mul_inv : P * P⁻¹ = 1 :=
+    Matrix.mul_nonsing_inv P ((Matrix.isUnit_iff_isUnit_det P).mp hP_unit)
+  have hP_inv_mul : P⁻¹ * P = 1 :=
+    Matrix.nonsing_inv_mul P ((Matrix.isUnit_iff_isUnit_det P).mp hP_unit)
+  have hPinv_symm : (P⁻¹).IsSymm := by
+    rw [Matrix.IsSymm, Matrix.transpose_nonsing_inv, hP_symm.eq]
+  obtain ⟨SM, hSM_symm, hSM_sq⟩ := posSemidef_exists_sqrt hM_psd
+  intro p hp
+  rw [mem_primalQMISet_iff] at hp
+  rw [mem_consistentModelSet_iff]
+  let E : Matrix (Fin m) (Fin (N - l)) ℝ :=
+    dataYXi y l N - p.1 * dataXi u y l N - p.2 * dataUXi u l N
+  have hPrimal_eq :
+      (Matrix.fromRows (-(Matrix.fromCols p.1 p.2)ᵀ) (1 : Matrix (Fin m) (Fin m) ℝ))ᵀ *
+        primalNoiseBlock u y B_v Q S R *
+        Matrix.fromRows (-(Matrix.fromCols p.1 p.2)ᵀ) 1 =
+      (B_v * SM) * (B_v * SM)ᵀ -
+        ((E + B_v * Sᵀ * Q⁻¹) * P) * ((E + B_v * Sᵀ * Q⁻¹) * P)ᵀ := by
+    let K := Matrix.fromRows (-(Matrix.fromCols p.1 p.2)ᵀ) (1 : Matrix (Fin m) (Fin m) ℝ)
+    let dataMat := Matrix.fromBlocks (Matrix.fromRows (dataXi u y l N) (dataUXi u l N)) 0
+      (dataYXi y l N) (1 : Matrix (Fin m) (Fin m) ℝ)
+    have hKdata : Kᵀ * dataMat = Matrix.fromCols E (1 : Matrix (Fin m) (Fin m) ℝ) := by
+      dsimp only [K, dataMat]
+      rw [transpose_fromRows_eq, Matrix.transpose_neg, Matrix.transpose_transpose,
+        Matrix.transpose_one, fromCols_mul_fromBlocks]
+      congr 1
+      · rw [Matrix.neg_mul, fromCols_mul_fromRows_eq, Matrix.one_mul]
+        dsimp only [E]; abel
+      · simp
+    have h1 : Kᵀ * primalNoiseBlock u y B_v Q S R * K =
+        (Kᵀ * dataMat) * Matrix.fromBlocks Q (S * B_vᵀ) (B_v * Sᵀ) (B_v * R * B_vᵀ) *
+          (Kᵀ * dataMat)ᵀ := by
+      rw [primalNoiseBlock_def]
+      simp only [dataMat, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
+    rw [h1, hKdata]
+    have h2 : Matrix.fromCols E (1 : Matrix (Fin m) (Fin m) ℝ) *
+        Matrix.fromBlocks Q (S * B_vᵀ) (B_v * Sᵀ) (B_v * R * B_vᵀ) *
+        (Matrix.fromCols E (1 : Matrix (Fin m) (Fin m) ℝ))ᵀ =
+        E * Q * Eᵀ + E * S * B_vᵀ + B_v * Sᵀ * Eᵀ + B_v * R * B_vᵀ := by
+      rw [transpose_fromCols_eq, Matrix.transpose_one, fromCols_mul_fromBlocks,
+        fromCols_mul_fromRows_eq]
+      simp only [Matrix.one_mul, Matrix.mul_one, Matrix.add_mul, Matrix.mul_assoc]
+      abel
+    rw [h2]
+    have hA : (B_v * SM) * (B_v * SM)ᵀ = B_v * M * B_vᵀ := by
+      rw [Matrix.transpose_mul, hSM_symm.eq, Matrix.mul_assoc, ← Matrix.mul_assoc SM SM, hSM_sq,
+        Matrix.mul_assoc]
+    have hY : ((E + B_v * Sᵀ * Q⁻¹) * P) * ((E + B_v * Sᵀ * Q⁻¹) * P)ᵀ =
+        -(E * Q * Eᵀ + E * S * B_vᵀ + B_v * Sᵀ * Eᵀ + B_v * Sᵀ * Q⁻¹ * S * B_vᵀ) := by
+      rw [Matrix.transpose_mul, hP_symm.eq, Matrix.mul_assoc, ← Matrix.mul_assoc P P, hP_sq,
+        ← Matrix.mul_assoc]
+      simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.transpose_add, Matrix.transpose_mul,
+        hQinv_symm.eq, Matrix.transpose_transpose, Matrix.add_mul, Matrix.mul_add]
+      have c1 : B_v * Sᵀ * Q⁻¹ * Q = B_v * Sᵀ := by
+        rw [Matrix.mul_assoc (B_v * Sᵀ), hQ_inv_mul, Matrix.mul_one]
+      have c2 : Q * (Q⁻¹ * (S * B_vᵀ)) = S * B_vᵀ := by
+        rw [← Matrix.mul_assoc, hQ_mul_inv, Matrix.one_mul]
+      have c3 : E * Q * (Q⁻¹ * (S * B_vᵀ)) = E * S * B_vᵀ := by
+        rw [Matrix.mul_assoc E Q, c2, Matrix.mul_assoc]
+      have c4 : B_v * Sᵀ * Q⁻¹ * Q * Eᵀ = B_v * Sᵀ * Eᵀ := by rw [c1]
+      have c5 : B_v * Sᵀ * Q⁻¹ * Q * (Q⁻¹ * (S * B_vᵀ)) = B_v * Sᵀ * Q⁻¹ * S * B_vᵀ := by
+        rw [c1]; simp only [Matrix.mul_assoc]
+      rw [c3, c4, c5]
+      abel
+    rw [hA, hY, sub_neg_eq_add]
+    dsimp only [M]
+    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
+    abel
+  rw [hPrimal_eq] at hp
+  obtain ⟨K, hAK, hK_psd⟩ := real_douglas_lemma (B_v * SM) ((E + B_v * Sᵀ * Q⁻¹) * P) hp
+  let V : Matrix (Fin m_v) (Fin (N - l)) ℝ := SM * K * P⁻¹ - Sᵀ * Q⁻¹
+  refine ⟨V, ?_, ?_⟩
+  · rw [mem_noiseSet_iff, hNoise_id V]
+    have hVadd : V + Sᵀ * Q⁻¹ = SM * K * P⁻¹ := sub_add_cancel _ _
+    rw [hVadd]
+    have hterm : (SM * K * P⁻¹) * (-Q) * (SM * K * P⁻¹)ᵀ = SM * (K * Kᵀ) * SMᵀ := by
+      rw [← hP_sq]
+      simp only [Matrix.transpose_mul, hPinv_symm.eq, Matrix.mul_assoc]
+      have h1 : P⁻¹ * (P * (P * (P⁻¹ * (Kᵀ * SMᵀ)))) = Kᵀ * SMᵀ := by
+        rw [← Matrix.mul_assoc P⁻¹ P, hP_inv_mul, Matrix.one_mul,
+          ← Matrix.mul_assoc P P⁻¹, hP_mul_inv, Matrix.one_mul]
+      rw [h1]
+    rw [hterm]
+    have hsub : M - SM * (K * Kᵀ) * SMᵀ = SM * (1 - K * Kᵀ) * SMᵀ := by
+      rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hSM_symm.eq, hSM_sq]
+    rw [hsub]
+    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
+      hK_psd.mul_mul_conjTranspose_same SM
+  · have hBV : B_v * V = E := by
+      dsimp only [V]
+      rw [Matrix.mul_sub]
+      calc B_v * (SM * K * P⁻¹) - B_v * (Sᵀ * Q⁻¹)
+          = ((B_v * SM) * K) * P⁻¹ - B_v * Sᵀ * Q⁻¹ := by simp only [Matrix.mul_assoc]
+        _ = ((E + B_v * Sᵀ * Q⁻¹) * P) * P⁻¹ - B_v * Sᵀ * Q⁻¹ := by rw [hAK]
+        _ = (E + B_v * Sᵀ * Q⁻¹) * (P * P⁻¹) - B_v * Sᵀ * Q⁻¹ := by rw [Matrix.mul_assoc]
+        _ = E + B_v * Sᵀ * Q⁻¹ - B_v * Sᵀ * Q⁻¹ := by rw [hP_mul_inv, Matrix.mul_one]
+        _ = E := add_sub_cancel_right _ _
+    rw [hBV]
+    dsimp only [E]
+    abel
 
 end Dualisation
 

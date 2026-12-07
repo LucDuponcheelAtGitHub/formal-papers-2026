@@ -10,7 +10,7 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
-public import PaperLib.SetTheory.Descriptive.GeneralizedBaire.Invariants
+public import PaperLib.SetTheory.Descriptive.GeneralizedBaire.Combinatorics
 public import PaperLib.SetTheory.Descriptive.GeneralizedBaire.Selections
 
 /-!

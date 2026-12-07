@@ -45,16 +45,16 @@ Closed axis-aligned interval boxes `IntervalBox n` in `EuclideanSpace ℝ (Fin n
 
 ## Source correspondence
 
-* `inc/1-intro.tex` (`Section 1: Introduction`, `\label{endbff}`):
+* `inc/1-intro.tex` (`Section 1: Introduction`, $\varepsilon$-cover specification):
   boxes $B_0, B_i \in \mathbb{I}\mathbb{R}^n$ and centered hypercubes
   $[-\varepsilon, \varepsilon]^n$.
 * `inc/3-overview.tex` (`Section 3: Overview of the End-Cover
   Algorithm`): $2^n$-subbox subdivision $\mathrm{Split}(E_0)$ and maximum width $\mathrm{width}(E)$.
 * `inc/5-experiment.tex` (`Section 5: Experiments`,
-  `\label{sigma}`): box volume $\mathrm{vol}(\cdot)$.
+  volume ratio $\sigma$): box volume $\mathrm{vol}(\cdot)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped Pointwise
@@ -198,7 +198,7 @@ theorem coe_smul (c : ℝ) (A : IntervalBox n) :
     exact NonemptyInterval.smul_mem_smul (hx i)
 
 /-- The axis-aligned closed cube centered at `q` with coordinate half-width `max r 0`. -/
-def centered (q : EuclideanSpace ℝ (Fin n)) (r : ℝ) : IntervalBox n where
+@[expose] def centered (q : EuclideanSpace ℝ (Fin n)) (r : ℝ) : IntervalBox n where
   coord i := ⟨(q i - max r 0, q i + max r 0), by linarith [le_max_right r 0]⟩
 
 /-- Defining formula for `IntervalBox.centered`. -/
@@ -215,7 +215,7 @@ theorem snd_coord_centered (q : EuclideanSpace ℝ (Fin n)) (r : ℝ) (i : Fin n
     ((centered q r).coord i).snd = q i + max r 0 := rfl
 
 /-- The axis-aligned closed box centered at `q` with coordinatewise half-radii `max (rad i) 0`. -/
-def ofMidRad (q : EuclideanSpace ℝ (Fin n)) (rad : Fin n → ℝ) : IntervalBox n where
+@[expose] def ofMidRad (q : EuclideanSpace ℝ (Fin n)) (rad : Fin n → ℝ) : IntervalBox n where
   coord i := ⟨(q i - max (rad i) 0, q i + max (rad i) 0), by linarith [le_max_right (rad i) 0]⟩
 
 /-- Defining formula for `IntervalBox.ofMidRad`. -/
@@ -264,7 +264,7 @@ theorem centered_mono (q : EuclideanSpace ℝ (Fin n)) {r₁ r₂ : ℝ} (h : r�
   exact ⟨by linarith, by linarith⟩
 
 /-- The coordinatewise midpoint of an `IntervalBox`. -/
-def mid (B : IntervalBox n) : EuclideanSpace ℝ (Fin n) :=
+@[expose] def mid (B : IntervalBox n) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ ((B.coord i).fst + (B.coord i).snd) / 2
 
 /-- Coordinate evaluation of `IntervalBox.mid`. -/
@@ -293,10 +293,17 @@ theorem mid_centered (q : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
   simp [mid_apply]
 
 /-- Maximum coordinate half-width of an `IntervalBox` (defaulting to `0` when `n = 0`). -/
-def halfRadius (B : IntervalBox n) : ℝ :=
+@[expose] def halfRadius (B : IntervalBox n) : ℝ :=
   if h : (Finset.univ : Finset (Fin n)).Nonempty then
     Finset.univ.sup' h fun i ↦ ((B.coord i).snd - (B.coord i).fst) / 2
   else 0
+
+/-- Defining formula for `IntervalBox.halfRadius`. -/
+theorem halfRadius_def (B : IntervalBox n) :
+    B.halfRadius =
+      if h : (Finset.univ : Finset (Fin n)).Nonempty then
+        Finset.univ.sup' h fun i ↦ ((B.coord i).snd - (B.coord i).fst) / 2
+      else 0 := rfl
 
 /-- Nonnegativity of `IntervalBox.halfRadius`. -/
 theorem halfRadius_nonneg (B : IntervalBox n) : 0 ≤ B.halfRadius := by
@@ -348,7 +355,7 @@ theorem isCompact_coe (B : IntervalBox n) : IsCompact (B : Set (EuclideanSpace �
     B.isClosed_coe B.subset_closedBall_mid
 
 /-- Maximum coordinate width of a nonempty-dimension `IntervalBox`. -/
-def width [NeZero n] (B : IntervalBox n) : ℝ :=
+@[expose] def width [NeZero n] (B : IntervalBox n) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun i ↦ (B.coord i).snd - (B.coord i).fst
 
 /-- Defining formula for `IntervalBox.width`. -/
@@ -394,7 +401,7 @@ theorem width_mono [NeZero n] {A B : IntervalBox n}
   exact hle.trans (sub_le_width B i)
 
 /-- Euclidean volume of an `IntervalBox`: the product of its coordinate widths. -/
-def volume (B : IntervalBox n) : ℝ :=
+@[expose] def volume (B : IntervalBox n) : ℝ :=
   ∏ i : Fin n, ((B.coord i).snd - (B.coord i).fst)
 
 /-- Defining formula for `IntervalBox.volume`. -/
@@ -414,7 +421,7 @@ theorem volume_mono {A B : IntervalBox n}
   linarith [hsub.1, hsub.2]
 
 /-- Coordinatewise intersection of two `IntervalBox`es whose set intersection is nonempty. -/
-def inter (A B : IntervalBox n)
+@[expose] def inter (A B : IntervalBox n)
     (h : ((A : Set (EuclideanSpace ℝ (Fin n))) ∩ B).Nonempty) : IntervalBox n where
   coord i :=
     ⟨(max (A.coord i).fst (B.coord i).fst, min (A.coord i).snd (B.coord i).snd), by
@@ -486,7 +493,7 @@ theorem add_inter_add_eq (A B R : IntervalBox n)
 
 /-- One of the $2^n$ bisected subboxes of `B`, selecting the lower (`false`) or upper (`true`)
 half-interval in each coordinate `i : Fin n`. -/
-def splitAt (B : IntervalBox n) (σ : Fin n → Bool) : IntervalBox n where
+@[expose] def splitAt (B : IntervalBox n) (σ : Fin n → Bool) : IntervalBox n where
   coord i :=
     if σ i then
       ⟨(((B.coord i).fst + (B.coord i).snd) / 2, (B.coord i).snd),
@@ -494,6 +501,41 @@ def splitAt (B : IntervalBox n) (σ : Fin n → Bool) : IntervalBox n where
     else
       ⟨((B.coord i).fst, ((B.coord i).fst + (B.coord i).snd) / 2),
         by linarith [(B.coord i).fst_le_snd]⟩
+
+/-- Defining formula for `IntervalBox.splitAt`. -/
+theorem splitAt_def (B : IntervalBox n) (σ : Fin n → Bool) :
+    B.splitAt σ =
+      ⟨fun i ↦
+        if σ i then
+          ⟨(((B.coord i).fst + (B.coord i).snd) / 2, (B.coord i).snd),
+            by linarith [(B.coord i).fst_le_snd]⟩
+        else
+          ⟨((B.coord i).fst, ((B.coord i).fst + (B.coord i).snd) / 2),
+            by linarith [(B.coord i).fst_le_snd]⟩⟩ := rfl
+
+/-- Coordinate interval of `B.splitAt σ` at coordinate `i`. -/
+theorem coord_splitAt (B : IntervalBox n) (σ : Fin n → Bool) (i : Fin n) :
+    (B.splitAt σ).coord i =
+      if σ i then
+        ⟨(((B.coord i).fst + (B.coord i).snd) / 2, (B.coord i).snd),
+          by linarith [(B.coord i).fst_le_snd]⟩
+      else
+        ⟨((B.coord i).fst, ((B.coord i).fst + (B.coord i).snd) / 2),
+          by linarith [(B.coord i).fst_le_snd]⟩ := rfl
+
+/-- Lower endpoint of the `i`-th coordinate of `B.splitAt σ`. -/
+theorem fst_coord_splitAt (B : IntervalBox n) (σ : Fin n → Bool) (i : Fin n) :
+    ((B.splitAt σ).coord i).fst =
+      if σ i then ((B.coord i).fst + (B.coord i).snd) / 2 else (B.coord i).fst := by
+  dsimp [splitAt]
+  split_ifs <;> rfl
+
+/-- Upper endpoint of the `i`-th coordinate of `B.splitAt σ`. -/
+theorem snd_coord_splitAt (B : IntervalBox n) (σ : Fin n → Bool) (i : Fin n) :
+    ((B.splitAt σ).coord i).snd =
+      if σ i then (B.coord i).snd else ((B.coord i).fst + (B.coord i).snd) / 2 := by
+  dsimp [splitAt]
+  split_ifs <;> rfl
 
 /-- Every bisected subbox `B.splitAt σ` is contained in `B`. -/
 theorem splitAt_subset (B : IntervalBox n) (σ : Fin n → Bool) :
@@ -507,8 +549,12 @@ theorem splitAt_subset (B : IntervalBox n) (σ : Fin n → Bool) :
   · exact ⟨hi.1, by linarith [(B.coord i).fst_le_snd, hi.2]⟩
 
 /-- The finite collection of all $2^n$ bisected subboxes of `B`. -/
-def split (B : IntervalBox n) : Finset (IntervalBox n) := by
+@[expose] def split (B : IntervalBox n) : Finset (IntervalBox n) := by
   classical exact Finset.univ.image B.splitAt
+
+/-- Defining formula for `IntervalBox.split`. -/
+theorem split_def (B : IntervalBox n) :
+    B.split = by classical exact Finset.univ.image B.splitAt := rfl
 
 @[simp, grind =]
 theorem mem_split_iff (B S : IntervalBox n) : S ∈ B.split ↔ ∃ σ, B.splitAt σ = S := by

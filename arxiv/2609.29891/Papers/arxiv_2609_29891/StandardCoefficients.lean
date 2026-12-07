@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ interior via the binding energy $G_{z,w}(\xi)$ and Gibbs factors $\varphi, \psi$
 `HasGibbsFreeEnergyDecomp` for the standard two-component capillarity/Kelvin partition coefficients
 with interior $\{(z, w) \in (0, \infty)^2 \mid ((\lambda z)^{1/\beta} + (\mu w)^{1/\beta})^\beta
 < 1\}$, for Jens Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*,
-`arXiv:2609.29891v1`.
+`arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ with interior $\{(z, w) \in (0, \infty)^2 \mid ((\lambda z)^{1/\beta} + (\mu w)^
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
@@ -426,6 +426,7 @@ theorem xiCrit_eq_of_balance {Q : ℕ × ℕ → ℝ} {Φ : ℝ → ℝ} {f g : 
 
 /-- Standard Gibbs potential $\Phi(\xi) = \xi \ln \lambda + (1 - \xi) \ln \mu +
 \beta (-\xi \ln \xi - (1 - \xi) \ln(1 - \xi))$. -/
+@[expose]
 noncomputable def standardPhi (β lam mu ξ : ℝ) : ℝ :=
   ξ * Real.log lam + (1 - ξ) * Real.log mu + β * (-ξ * Real.log ξ - (1 - ξ) * Real.log (1 - ξ))
 
@@ -483,6 +484,7 @@ theorem psiGibbs_standardPhi {β lam mu : ℝ} (hmu : 0 < mu) {ξ : ℝ}
 /-- Standard cluster partition coefficients $Q_{r,s}$: normalized to $1$ on monomers, equal to
 `qLow` up to size $M$, and $\lambda^r \mu^s \binom{r+s}{r}^\beta e^{-(v_1 r + v_2 s)^{2/3}}$ for
 $r + s > M$. -/
+@[expose]
 noncomputable def standardQ (β lam mu v₁ v₂ : ℝ) (M : ℕ) (qLow : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   if p = (1, 0) ∨ p = (0, 1) then 1
   else if p.1 + p.2 ≤ M then qLow p
@@ -512,6 +514,7 @@ lemma standardQ_of_gt (β lam mu v₁ v₂ : ℝ) {M : ℕ} (hM : 1 ≤ M) (qLow
   simp [standardQ_def, hne, show ¬ p.1 + p.2 ≤ M by omega]
 
 /-- Canonical specialization of `standardQ` setting $Q_{r,s} = 1$ for $r + s \le M$. -/
+@[expose]
 noncomputable def kelvinStandardQ (β lam mu v₁ v₂ : ℝ) (M : ℕ) : ℕ × ℕ → ℝ :=
   standardQ β lam mu v₁ v₂ M (fun _ ↦ 1)
 
@@ -519,6 +522,7 @@ lemma kelvinStandardQ_def (β lam mu v₁ v₂ : ℝ) (M : ℕ) :
     kelvinStandardQ β lam mu v₁ v₂ M = standardQ β lam mu v₁ v₂ M (fun _ ↦ 1) := rfl
 
 /-- Higher-order Type I step factor $f_{r,s}$ associated with `standardQ` and `standardPhi`. -/
+@[expose]
 noncomputable def standardF (β lam mu v₁ v₂ : ℝ) (M : ℕ) (qLow : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   standardQ β lam mu v₁ v₂ M qLow (p.1 + 1, p.2) / standardQ β lam mu v₁ v₂ M qLow p /
     phiGibbs (standardPhi β lam mu) (((p.1 + 1 : ℕ) : ℝ) / ((p.1 + p.2 + 1 : ℕ) : ℝ))
@@ -529,6 +533,7 @@ lemma standardF_def (β lam mu v₁ v₂ : ℝ) (M : ℕ) (qLow : ℕ × ℕ →
         phiGibbs (standardPhi β lam mu) (((p.1 + 1 : ℕ) : ℝ) / ((p.1 + p.2 + 1 : ℕ) : ℝ)) := rfl
 
 /-- Higher-order Type II step factor $g_{r,s}$ associated with `standardQ` and `standardPhi`. -/
+@[expose]
 noncomputable def standardG (β lam mu v₁ v₂ : ℝ) (M : ℕ) (qLow : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   standardQ β lam mu v₁ v₂ M qLow (p.1, p.2 + 1) / standardQ β lam mu v₁ v₂ M qLow p /
     psiGibbs (standardPhi β lam mu) ((p.1 : ℝ) / ((p.1 + p.2 + 1 : ℕ) : ℝ))

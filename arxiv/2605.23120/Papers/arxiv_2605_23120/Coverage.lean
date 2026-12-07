@@ -29,7 +29,7 @@ import TauCeti.Analysis.SpecialFunctions.QPochhammer
 # Coverage Fractions and Asymptotic Limits of the Orthogonal Projector Method
 
 Formalizes Section 7, Table 1,
-Proposition `\label{prop:coverage}`, and Proposition `\label{prop:fixedk}` of
+Proposition 7.1, and Proposition 7.2 of
 `arXiv:2605.23120v2` under standard Lean axioms.
 
 ## Formalization notes

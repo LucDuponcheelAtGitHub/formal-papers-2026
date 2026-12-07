@@ -15,7 +15,6 @@ public import PaperLib.InformationTheory.VectorQuantization.Defs
 public import PaperLib.InformationTheory.VectorQuantization.HypercubeConstant
 public import PaperLib.InformationTheory.VectorQuantization.SingularDecay
 public import PaperLib.InformationTheory.VectorQuantization.Zador
-public import Papers.arxiv_2604_02354.BregmanDefs
 public import Papers.arxiv_2604_02354.VoronoiHessian
 public import Papers.arxiv_2604_02354.ZadorBregmanProxy
 public import Papers.arxiv_2604_02354.ZadorBregmanProxyAsymptotics
@@ -25,13 +24,14 @@ public import Papers.arxiv_2604_02354.ZadorMatrixFieldProxy
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
+import Papers.arxiv_2604_02354.BregmanDefs
 
 /-!
 # Compact-Support Matrix-Field Zador Theorem (`Section 6`, `Steps 5–7`)
 
 Completes Steps 5–7 of the proof of `thm:ZadorFields` (`Zador_Article.tex:2466-2505`) of Boutoille
 and Pagès (*Zador Theorem for optimal quantization with respect to Bregman divergences*,
-`arXiv:2604.02354`) under uniform lower ellipticity on `U`:
+`arXiv:2604.02354`) under minimal boundary/infinity escape control on `U`:
 
 1. **Step 5 (`P` versus `P_m`)**: `step5_matrixField_proxy_asymptotic_comparison`.
 2. **Step 6 (`m → ∞` for compactly supported `P ≪ volume`)**:

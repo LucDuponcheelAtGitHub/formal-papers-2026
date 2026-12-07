@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sacchit Kale, Piyushi Manupriya, Pierre
    Marion, Francis Bach, Anant Raj, "Exponential Convergence of (Stochastic) Gradient Descent
-   for Separable Logistic Regression", arXiv:2602.18946 (v1), https://arxiv.org/abs/2602.18946v1.
+   for Separable Logistic Regression", arXiv:2602.18946 (v2), https://arxiv.org/abs/2602.18946v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Probability.ConditionalExpectation
 # Shifted Canonical Filtration, Stopping-Time Uniformity, Large-Loss Selection, and Telescoping
 
 Stochastic setup and core stopping-time lemmas from Section 3.3 and Appendix A.2 of
-`arXiv:2602.18946v1`, formalized under standard Lean axioms (`propext`,
+`arXiv:2602.18946v2`, formalized under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -62,7 +62,7 @@ Stochastic setup and core stopping-time lemmas from Section 3.3 and Appendix A.2
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2602.18946v1`):
+From `main.tex` (`arXiv:2602.18946v2`):
 * Eq. (14) (`main.tex:474-476`): `shiftedFiltration`, `shiftedFiltration_zero`,
   `shiftedFiltration_apply_le`, `indep_idx_shiftedFiltration`.
 * Lemma A.5 (`main.tex:1419-1425`): `prob_idx_inter_eq_of_lt_stop`, `condExp_idx_inter_pre_stop`.

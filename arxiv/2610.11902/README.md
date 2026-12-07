@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2610.11902`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gerhard Schindl, *The differentiation and integration operator on weighted spaces of analytic functions in the weight sequence setting* (`arXiv:2610.11902`).
 
 ## Formalization Notes
@@ -15,7 +17,7 @@ Formalization notes on Gerhard Schindl, *The differentiation and integration ope
 - **Title**: *The differentiation and integration operator on weighted spaces of analytic functions in the weight sequence setting*
 - **Author(s)**: Gerhard Schindl
 - **Copyright**: Copyright © 2026 Gerhard Schindl (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.11902 (`arXiv:2610.11902`); arXiv math.FA (2026)
+- **Source**: https://arxiv.org/abs/2610.11902 (`arXiv:2610.11902v1`); arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

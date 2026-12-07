@@ -1,11 +1,13 @@
 # Restoring Similarity in Randomized Krylov Methods (`arXiv:2601.10248`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of:
 
 > Laura Grigori, Daniel Kressner, Nian Shao, and Igor Simunec,
 > *Restoring Similarity in Randomized Krylov Methods with Applications to Eigenvalue Problems and
 > Matrix Functions*,
-> `arXiv:2601.10248`, *SIAM Journal on Scientific Computing*, 2026.
+> `arXiv:2601.10248v1`, *SIAM Journal on Scientific Computing*, 2026.
 
 ## Formalization Notes
 

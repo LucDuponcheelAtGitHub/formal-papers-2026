@@ -1,5 +1,7 @@
 # The Spectral Erdős Book Theorem: Sharp Bounds and Stability (`arXiv:2609.20225`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Yongtao Li, Lele Liu, and Bo Ning,
 *The spectral Erdős book theorem: sharp bounds and stability* (`arXiv:2609.20225`,
 `Sharp_spectral_booksize-9-16.tex`).
@@ -22,7 +24,7 @@ the general isolated-vertex-insensitive forms on the positive-degree induced sub
 - **Title**: The spectral Erdős book theorem: sharp bounds and stability
 - **Authors**: Yongtao Li, Lele Liu, Bo Ning
 - **Copyright**: Copyright © 2026 Yongtao Li, Lele Liu, Bo Ning (retained under the source license)
-- **Source**: [https://arxiv.org/abs/2609.20225](https://arxiv.org/abs/2609.20225) (`arXiv:2609.20225`, 2026-09-24)
+- **Source**: [https://arxiv.org/abs/2609.20225](https://arxiv.org/abs/2609.20225) (`arXiv:2609.20225v2`, 2026-09-24)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))

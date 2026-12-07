@@ -1,5 +1,7 @@
 # Tempus fugit: Anyone can understand temporal logic if they have to save the realm (`arXiv:2607.05062`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the formal logic, finite-trace semantics, worked example, and trace-update
 properties in *Tempus fugit: Anyone can understand temporal logic if they have to save the realm*
 (`arXiv:2607.05062`), proved under standard Lean axioms (`propext`, `Classical.choice`,
@@ -10,7 +12,7 @@ properties in *Tempus fugit: Anyone can understand temporal logic if they have t
 - **Title**: *Tempus fugit: Anyone can understand temporal logic if they have to save the realm*
 - **Author(s)**: Benjamin Bisping, Tobias Loch, Mustafa Mohsen, Alessio Nicolo Perna, Maximilian Lukas Stamm
 - **Copyright**: \Copyright{Benjamin Bisping, Tobias Loch, Mustafa Mohsen, Alessio Nicolo Perna, Maximilian Lukas Stamm} (Copyright © 2026 Benjamin Bisping, Tobias Loch, Mustafa Mohsen, Alessio Nicolo Perna, Maximilian Lukas Stamm)
-- **Source**: https://arxiv.org/abs/2607.05062 (`arXiv:2607.05062`)
+- **Source**: https://arxiv.org/abs/2607.05062 (`arXiv:2607.05062v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

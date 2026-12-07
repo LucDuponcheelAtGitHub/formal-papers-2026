@@ -1,22 +1,24 @@
 # Affine Angles via Area Cross Ratio and Isoptic Hyperbolas
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Affine Angles via Area Cross Ratio and Isoptic Hyperbolas*
 - **Author(s)**: Masanori Nakazato
 - **Copyright**: Copyright © 2026 Masanori Nakazato (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.22218 (`arXiv:2603.22218v1`); arXiv math.MG (2026)
+- **Source**: https://arxiv.org/abs/2603.22218 (`arXiv:2603.22218v2`); arXiv math.MG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all compiled definitions, lemmas, propositions, theorems, corollaries, conventions, and appendix results in `affine-angles-acr.tex` (`arXiv:2603.22218v1`). Every theorem is proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without additional axioms.
+This formalization covers all compiled definitions, lemmas, propositions, theorems, corollaries, conventions, and appendix results in `affine-angles-acr.tex` (`arXiv:2603.22218v2`). Every theorem is proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without additional axioms.
 
 ## Formalization Notes
 
-The following minor statement discrepancies in `affine-angles-acr.tex` (`arXiv:2603.22218v1`) are resolved sharply in the formalization and accompanied by explicit compiling witness theorems:
+The following minor statement discrepancies in `affine-angles-acr.tex` (`arXiv:2603.22218v2`) are resolved sharply in the formalization and accompanied by explicit compiling witness theorems:
 
 1. **Both connected components of the isoptic hyperbola are admissible (`affine-angles-acr.tex:1078` vs. `1034, 1400-1408, 1459-1460`)**:
    - Main Theorem 2 (`affine-angles-acr.tex:1070-1087`) states that for fixed distinct points $A, B$ and $\theta \in \mathbb{R} \setminus \{0\}$, the locus of points $P$ satisfying $\phi_{u,v}(P; A, B) = \theta$ "is given by a connected component of a hyperbola passing through $A$ and $B$." Later in Section 5.3 (Proposition 8, `affine-angles-acr.tex:1384-1409`) and in the proof of Main Theorem 2 (`affine-angles-acr.tex:1449-1466`), the author shows instead that the admissibility condition $\sigma(L_{PA})\sigma(L_{PB}) > 0$ holds at every point $P \neq A, B$ on **both** connected components of the hyperbola.

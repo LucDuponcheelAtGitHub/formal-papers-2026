@@ -57,7 +57,7 @@ by establishing:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,6 +70,7 @@ namespace Papers.arxiv_2606_13864
 
 /-- Asymptotic correlation matrix $R_\varrho(C) = \mathrm{corr}(V_\varrho(C))$ of the raw sample
 correlation vector $\sqrt{T}(\hat{\varrho} - \varrho)$. -/
+@[expose]
 def acorrRho {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ :=
   Matrix.covToCorr (avarRho C κ)
@@ -80,6 +81,7 @@ theorem acorrRho_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
 
 /-- Asymptotic correlation matrix $R_\phi(C) = \mathrm{corr}(V_\phi(C))$ of the element-wise
 Fisher-transformed sample correlation vector $\sqrt{T}(\hat{\phi} - \phi)$. -/
+@[expose]
 def acorrPhi {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ :=
   Matrix.covToCorr (avarPhi C κ)
@@ -90,6 +92,7 @@ theorem acorrPhi_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
 
 /-- Asymptotic correlation matrix $R_\gamma(C) = \mathrm{corr}(V_\gamma(C))$ of the GFT coordinate
 vector $\sqrt{T}(\hat{\gamma} - \gamma)$. -/
+@[expose]
 def acorrGft {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ :=
   Matrix.covToCorr (avarGft C κ)
@@ -133,7 +136,7 @@ theorem acorrGft_one (n : ℕ) {κ : ℝ} (hκ : 0 < 1 + κ) :
     acorrGft (1 : Matrix (Fin n) (Fin n) ℝ) κ = 1 := by
   rw [acorrGft_def, avarGft_one, covToCorr_smul_one hκ]
 
-/-! ### 2. Combined Corollary 1 (`\label{cor:secondorderorthogonality}`, lines 646–656) -/
+/-! ### 2. Combined Corollary 1 (Section 4.2, lines 646–656) -/
 
 /-- **Corollary 1 (`cor:secondorderorthogonality`, combined three-part asymptotic expansion)**:
 for $C = I_n + \Delta$ with symmetric zero-diagonal perturbations $\Delta$ as $\|\Delta\|_2 \to 0$:
@@ -159,8 +162,9 @@ theorem corollary_secondOrderOrthogonality (n : ℕ) (κ : ℝ) :
 /-! ### 3. Section 5: GFT Standardized Statistic $Z_{\gamma,T}$ and Wald Statistic $W_{\gamma,T}$ -/
 
 /-- Standardized GFT estimation-error statistic
-$Z_{\gamma,T} = \sqrt{T}\,[V_\gamma(\hat{C})]^{-1/2}(\hat{\gamma} - \gamma)$ (`\label{eq:Zstats}`,
+$Z_{\gamma,T} = \sqrt{T}\,[V_\gamma(\hat{C})]^{-1/2}(\hat{\gamma} - \gamma)$ (Eq. (3),
 line 674). -/
+@[expose]
 def zStatGft {n : ℕ} (T : ℕ) (C_hat C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     StrictLowerTri n → ℝ :=
   standardizedStat T (avarGft C_hat κ) (gftVec C_hat) (gftVec C)
@@ -184,6 +188,7 @@ theorem zStatGft_self {n : ℕ} (T : ℕ) (C : Matrix (Fin n) (Fin n) ℝ) (κ :
 
 /-- Wald test statistic $W_{\gamma,T} = Z_{\gamma,T}' Z_{\gamma,T}$ for testing $H_0 : C = C_0$
 in Generalized Fisher Transformation coordinates $\gamma$ (Section 5.4, line 710). -/
+@[expose]
 def waldStatGft {n : ℕ} (T : ℕ) (C_hat C₀ : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) : ℝ :=
   waldStat T (avarGft C_hat κ) (gftVec C_hat) (gftVec C₀)
 

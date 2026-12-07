@@ -34,10 +34,10 @@ Govind Menon and Rakshak Adhikari, *Further Results on Null and Force-free Elect
   `mlieBracket_mem_fieldKernel_of_isClosed`, `fieldSheetFoliation`).
 * Definition 1 (`IsNullFoliation`): smooth rank-2 null foliations $\mathcal{F}_{2,N}$ spanned by a
   null geodesic vector field $l$ and an orthogonal unit spacelike vector field $s$.
-* Eq. (2) and Definition 2 (`IsFoliationAdaptedFrame`, `foliationOfAdaptedFrame`,
+* Eq. (3) and Definition 2 (`IsFoliationAdaptedFrame`, `foliationOfAdaptedFrame`,
   `isNullFoliation_foliationOfAdaptedFrame`, `isFoliationAdaptedFrame_restrict`): null
   foliation-adapted frames $(s, l, \alpha, n)$ and their induced smooth rank-2 null foliations.
-* Eq. (3) and Definition 3 (`nullMeanCurvature`, `AdmitsEquipartition`,
+* Eq. (4) and Definition 3 (`nullMeanCurvature`, `AdmitsEquipartition`,
   `admitsEquipartition_iff_nullMeanCurvature_eq`): null mean curvature
   $\theta = \frac{1}{2}\bigl(g(\nabla_s l, s) + g(\nabla_\alpha l, \alpha)\bigr)$ and
   equipartition $\theta = g(\nabla_s l, s) \iff g(\nabla_s l, s) = g(\nabla_\alpha l, \alpha)$.
@@ -54,7 +54,7 @@ Govind Menon and Rakshak Adhikari, *Further Results on Null and Force-free Elect
 
 ## Source correspondence
 
-* `Arxiv_macro.tex`: Section 2 (lines 133--290) and Appendix 5.3
+* `Arxiv_macro.tex`: Section 2 (lines 127--298) and Appendix 5.3
   (lines 839--864).
 -/
 
@@ -89,7 +89,7 @@ def SatisfiesMaxwellEquations (o : Orientation I M (Fin 4)) (h4 : Module.finrank
     (F : SmoothForm I M ℝ 2) (j : SmoothForm I M ℝ 1) : Prop :=
   F.IsClosed ∧ emCurrentForm g o h4 F = j
 
-@[simp, grind =]
+@[grind =]
 theorem satisfiesMaxwellEquations_iff (o : Orientation I M (Fin 4))
     (h4 : Module.finrank ℝ E = 4) (F : SmoothForm I M ℝ 2) (j : SmoothForm I M ℝ 1) :
     SatisfiesMaxwellEquations g o h4 F j ↔ F.IsClosed ∧ emCurrentForm g o h4 F = j := by
@@ -104,7 +104,7 @@ def IsNullForceFreeSolution (o : Orientation I M (Fin 4)) (h4 : Module.finrank �
   F.IsClosed ∧ (∀ x, IsNullEMFieldAt g F x) ∧ IsForceFreeEMField g o h4 F ∧
     (∀ x, Module.finrank ℝ (LinearMap.ker (F.bilinFormAt x)) = 2)
 
-@[simp, grind =]
+@[grind =]
 theorem isNullForceFreeSolution_iff (o : Orientation I M (Fin 4))
     (h4 : Module.finrank ℝ E = 4) (F : SmoothForm I M ℝ 2) :
     IsNullForceFreeSolution g o h4 F ↔
@@ -231,7 +231,7 @@ def IsFoliationAdaptedFrame (D : Π x : M, Submodule ℝ (TangentSpace I x))
   IsNullTetrad g s l α n ∧ IsNullGeodesicField g l ∧
     (∀ x : M, D x = Submodule.span ℝ {l x, s x}) ∧ IsInvolutiveDistribution I D
 
-@[simp, grind =]
+@[grind =]
 theorem isFoliationAdaptedFrame_iff (D : Π x : M, Submodule ℝ (TangentSpace I x))
     (s l α n : Cₛ^∞⟮I; E, fun x : M ↦ TangentSpace I x⟯) :
     IsFoliationAdaptedFrame g D s l α n ↔
@@ -534,7 +534,7 @@ def IsNullFieldSheetFoliation (D : Π x : M, Submodule ℝ (TangentSpace I x))
     (s l α n : Cₛ^∞⟮I; E, fun x : M ↦ TangentSpace I x⟯) : Prop :=
   IsFoliationAdaptedFrame g D s l α n ∧ AdmitsEquipartition g l s α
 
-@[simp, grind =]
+@[grind =]
 theorem isNullFieldSheetFoliation_iff (D : Π x : M, Submodule ℝ (TangentSpace I x))
     (s l α n : Cₛ^∞⟮I; E, fun x : M ↦ TangentSpace I x⟯) :
     IsNullFieldSheetFoliation g D s l α n ↔
@@ -563,7 +563,7 @@ def AdmitsUniformEquipartition (l s α : Cₛ^∞⟮I; E, fun x : M ↦ TangentS
       g x (g.leviCivitaConnection l x (s x)) (α x) +
         g x (g.leviCivitaConnection l x (α x)) (s x) = 0
 
-@[simp, grind =]
+@[grind =]
 theorem admitsUniformEquipartition_iff
     (l s α : Cₛ^∞⟮I; E, fun x : M ↦ TangentSpace I x⟯) :
     AdmitsUniformEquipartition g l s α ↔

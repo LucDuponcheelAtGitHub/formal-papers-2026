@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.08098` — *Binomial coefficients coprime to 6*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Pascal Jelinek, *Binomial coefficients coprime to 6* ([arXiv:2608.08098](https://arxiv.org/abs/2608.08098))
 - **Source**: `main.tex`
 - **Root umbrella**: [`Papers/arxiv-2608.08098.lean`](Papers/arxiv_2608_08098/) (`Papers.arxiv_2608_08098`)
@@ -132,7 +134,7 @@ All line references below are to the compiled text of `main.tex`
 
 - **Title**: *Binomial coefficients coprime to 6*
 - **Author(s)**: Pascal Jelinek
-- **Source**: [https://arxiv.org/abs/2608.08098](https://arxiv.org/abs/2608.08098) (`arXiv:2608.08098`, submitted 2026-08-08, updated 2026-08-11)
+- **Source**: [https://arxiv.org/abs/2608.08098](https://arxiv.org/abs/2608.08098) (`arXiv:2608.08098v1`, submitted 2026-08-08, updated 2026-08-11)
 - **Copyright**: Copyright © 2026 Pascal Jelinek (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).

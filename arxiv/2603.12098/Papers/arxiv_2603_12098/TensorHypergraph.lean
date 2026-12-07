@@ -35,20 +35,21 @@ Markov-chain ergodicity, and Kullback-Leibler divergence primitives from Section
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.12098».Tensor`, `Papers.«arxiv-2603.12098».CubicalTensor`,
-  `Papers.«arxiv-2603.12098».modeContract`, `Papers.«arxiv-2603.12098».fullContract`,
-  `Papers.«arxiv-2603.12098».homogPoly`: real multi-mode tensors and contractions built on
+* `Papers.arxiv_2603_12098.Tensor`, `Papers.arxiv_2603_12098.CubicalTensor`,
+  `Papers.arxiv_2603_12098.modeContract`, `Papers.arxiv_2603_12098.fullContract`,
+  `Papers.arxiv_2603_12098.homogPoly`: real multi-mode tensors and contractions built on
   `Hypermatrix`.
-* `Papers.«arxiv-2603.12098».directedToHypergraph`, `Papers.«arxiv-2603.12098».IsOneTailUniform`,
-  `Papers.«arxiv-2603.12098».IsOneHeadUniform`,
-  `Papers.«arxiv-2603.12098».toUniformHypergraphOfOneTail`,
-  `Papers.«arxiv-2603.12098».directedOutDegree`, `Papers.«arxiv-2603.12098».directedTailSetDegree`,
-  `Papers.«arxiv-2603.12098».broadcastAdjTensor`, `Papers.«arxiv-2603.12098».mergeAdjTensor`:
+* `Papers.arxiv_2603_12098.directedToHypergraph`, `Papers.arxiv_2603_12098.IsOneTailUniform`,
+  `Papers.arxiv_2603_12098.IsOneHeadUniform`,
+  `Papers.arxiv_2603_12098.toUniformHypergraphOfOneTail`,
+  `Papers.arxiv_2603_12098.finite_directedHyperedge`,
+  `Papers.arxiv_2603_12098.directedOutDegree`, `Papers.arxiv_2603_12098.directedTailSetDegree`,
+  `Papers.arxiv_2603_12098.broadcastAdjTensor`, `Papers.arxiv_2603_12098.mergeAdjTensor`:
   directed hypergraph predicates on `DirectedHypergraph`, bridges to `Hypergraph` and
-  `TauCeti.UniformHypergraph`, and degree-normalized adjacency tensors.
-* `Papers.«arxiv-2603.12098».ProbSimplex`, `Papers.«arxiv-2603.12098».PosProbSimplex`,
-  `Papers.«arxiv-2603.12098».IsErgodicMarkovMatrix`, `Papers.«arxiv-2603.12098».klDivEntry`,
-  `Papers.«arxiv-2603.12098».tensorKL`: simplex, graph Markov ergodicity, and relative entropy.
+  `TauCeti.UniformHypergraph`, finiteness, and degree-normalized adjacency tensors.
+* `Papers.arxiv_2603_12098.ProbSimplex`, `Papers.arxiv_2603_12098.PosProbSimplex`,
+  `Papers.arxiv_2603_12098.IsErgodicMarkovMatrix`, `Papers.arxiv_2603_12098.klDivEntry`,
+  `Papers.arxiv_2603_12098.tensorKL`: simplex, graph Markov ergodicity, and relative entropy.
 
 ## Source correspondence
 
@@ -58,8 +59,7 @@ Markov-chain ergodicity, and Kullback-Leibler divergence primitives from Section
 
 ## Formalization notes
 
-None in Section II; see `Papers/arxiv-2603.12098/README.md` (`## Formalization Notes`) for
-Section III.
+None in Section II; see `README.md` (`## Formalization Notes`) for Section III.
 -/
 
 public section

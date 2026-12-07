@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,10 +23,9 @@ import Mathlib.Probability.Independence.Integration
 # Sieve Misspecification Error and Relevance-Free Bias
 
 This module formalizes the sieve misspecification error and uniform `O(1)` bias bounds of
-Section 5.5 (`\label{sec-sieve-bias}`, `\label{prp-sievebias}`) and Appendix
-`\label{sieve-misspecification}` (`\label{prp-sieve-s}`) of Michael Bücker's "The price of a weak
-shadow variable: inference under nonignorable missingness as relevance vanishes"
-(`arXiv:2610.14695v1`), building on `Papers.«arxiv-2610.14695».SieveGram`:
+Section 5.5 (Proposition 5.1) and Appendix C.11 (Appendix Proposition C.1) of Michael Bücker's
+"The price of a weak shadow variable: inference under nonignorable missingness as relevance
+vanishes" (`arXiv:2610.14695v3`), building on `Papers.arxiv_2610_14695.SieveGram`:
 
 - **Sieve approximation error**: `sieveApproxError` and exact residual identification
   `representerFn_sub_proj_eq_sieveApproxError`.
@@ -46,7 +45,7 @@ open scoped Topology ProbabilityTheory ENNReal
 section SieveMisspecification
 
 /-- Sieve approximation error `e = (c_{j₀} / ρ) * (Z · k_{j₀} - P_ret(Z · k_{j₀}))` when the
-sieve omits coordinate `Z · k_{j₀}` (`\label{prp-sievebias}`, `\label{prp-sieve-s}`). -/
+sieve omits coordinate `Z · k_{j₀}` (Proposition 5.1, Appendix Proposition C.1). -/
 noncomputable def sieveApproxError {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
     (P : Measure Ω) (ρ : ℝ) (S ν : Ω → ℝ) (b₀ : Ω → Fin d₁ → ℝ) (k : Ω → Fin d₂ → ℝ)
     (j₀ : Fin d₂) (c_j₀ : ℝ) (ω : Ω) : ℝ :=
@@ -130,7 +129,7 @@ private lemma norm_toLp_sumElim_sq_sm {ι₁ ι₂ : Type*} [Fintype ι₁] [Fin
   simp [EuclideanSpace.norm_sq_eq, Fintype.sum_sum_type]
 
 /-- Exact identification of the residual of the full representer `representerFn` off the retained
-sieve span as `sieveApproxError` (`\label{prp-sievebias}`, `\label{prp-sieve-s}`). -/
+sieve span as `sieveApproxError` (Proposition 5.1, Appendix Proposition C.1). -/
 theorem representerFn_sub_proj_eq_sieveApproxError {Ω κ B : Type*} {d₁ d₂ : ℕ}
     [MeasurableSpace Ω] {P : Measure Ω} {ρ : ℝ} (hρ : ρ ≠ 0) {R S ν : Ω → ℝ}
     {a : Ω → Fin d₁ ⊕ Fin d₂ → ℝ} {b₀ : Ω → Fin d₁ → ℝ} {k : Ω → Fin d₂ → ℝ}
@@ -279,8 +278,8 @@ private lemma sieveApproxError_L2_exact {Ω : Type*} {d₁ d₂ : ℕ} [Measurab
     integral_add hAsq_int (hνBB_int.const_mul _), integral_const_mul, integral_const_mul,
     hνAB_zero, hνBB_eq, mul_zero, add_zero]
 
-/-- **Sieve bias is free of relevance while `‖e‖_{L²} ≍ |ρ|⁻¹`** (`\label{prp-sievebias}`,
-`\label{prp-sieve-s}`): for all `ρ ∈ [-1, 1] \ {0}`, the missingness-weighted bias
+/-- **Sieve bias is free of relevance while `‖e‖_{L²} ≍ |ρ|⁻¹`** (Proposition 5.1,
+Appendix Proposition C.1): for all `ρ ∈ [-1, 1] \ {0}`, the missingness-weighted bias
 `|E[(1 - R) e]| ≤ B` is uniformly `O(1)` in `ρ`, `‖e‖_{L²} ≤ c_hi / |ρ|`, and when `c_{j₀} ≠ 0`
 and `|ρ| ≤ ρ₀ < 1`, `c_lo / |ρ| ≤ ‖e‖_{L²} ≤ c_hi / |ρ|`. -/
 theorem sieveApproxError_eq_and_bounds {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]

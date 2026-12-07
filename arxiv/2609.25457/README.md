@@ -1,24 +1,26 @@
-# Density of Large Holes Among Power-Free Lattice Points (`arXiv:2609.25457v1`)
+# Density of Large Holes Among Power-Free Lattice Points (`arXiv:2609.25457v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 See `## Formalization Notes` (no formalization notes found).
 
-Source paper: Francesco Cellarosi, *Density of large holes among power-free lattice points*, `arXiv:2609.25457v1` (`power_free_lattice_holes_v56.tex`).
+Source paper: Francesco Cellarosi, *Density of large holes among power-free lattice points*, `arXiv:2609.25457v2` (`power_free_lattice_holes_v56.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Density of large holes among power-free lattice points*
 - **Author(s)**: Francesco Cellarosi
 - **Copyright**: Copyright © 2026 Francesco Cellarosi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.25457 (`arXiv:2609.25457v1`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2609.25457 (`arXiv:2609.25457v2`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, lemmas, propositions, theorems, corollaries, remarks, and appendices compiled in `power_free_lattice_holes_v56.tex` (`arXiv:2609.25457v1`), including the three main theorems (`thm:main`, `thm:one-dimensional`, `thm:dimension`), all four corollaries (`cor:fixed-norms`, `cor:sharp-interval-count`, `cor:dimension-iid`, `cor:dimension-box-example`), Appendix A (sign classification and monotonicity of $\Upsilon_{d,r,q}$ and $\Lambda_{d,r,q}$), Appendix B (identities, asymptotic incompatibilities, and explicit arithmetic counterexamples to Jiang's preprint), and Appendix C / Figure 1 (the kernel-verified 300-point arithmetic patch and 58-point connected component certificate).
+This formalization covers all definitions, lemmas, propositions, theorems, corollaries, remarks, and appendices compiled in `power_free_lattice_holes_v56.tex` (`arXiv:2609.25457v2`), including the three main theorems (`thm:main`, `thm:one-dimensional`, `thm:dimension`), all four corollaries (`cor:fixed-norms`, `cor:sharp-interval-count`, `cor:dimension-iid`, `cor:dimension-box-example`), Appendix A (sign classification and monotonicity of $\Upsilon_{d,r,q}$ and $\Lambda_{d,r,q}$), Appendix B (identities, asymptotic incompatibilities, and explicit arithmetic counterexamples to Jiang's preprint), and Appendix C / Figure 1 (the kernel-verified 300-point arithmetic patch and 58-point connected component certificate).
 
 ## Reusable Library Modules
 

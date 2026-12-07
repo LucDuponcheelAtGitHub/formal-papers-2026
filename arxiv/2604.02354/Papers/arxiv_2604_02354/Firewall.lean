@@ -86,7 +86,7 @@ the formalization:
    which matches both the domain `U` of `F` and the Step 4 application.
 -/
 
-@[expose] public section
+public section
 
 open Filter InformationTheory MeasureTheory Metric Set
 open scoped InnerProductSpace Topology
@@ -206,6 +206,7 @@ theorem frontier_singleton_eq_self (hd : 1 ≤ d) (c : EuclideanSpace ℝ (Fin d
 
 /-- The `ϖ`-contracted subcube `C_{i,ϖ} = ∏ k, [x0 k + ϖ, x0 k + s - ϖ]` inside
 `boxClosed x0 s`. -/
+@[expose]
 def contractedBox (x0 : EuclideanSpace ℝ (Fin d)) (s ϖ : ℝ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   boxClosed (x0 + WithLp.toLp 2 (fun _ ↦ ϖ)) (s - 2 * ϖ)
@@ -486,6 +487,7 @@ theorem exists_frontier_unitCube_net (hd : 1 ≤ d) {ρ : ℝ} (hρ : 0 < ρ) :
 
 /-- Scaled and translated boundary net on `frontier (contractedBox x0 s ϖ)` obtained from a
 boundary net `γ₀ ⊆ frontier (unitCube d)`. -/
+@[expose]
 def boxBoundaryNet (x0 : EuclideanSpace ℝ (Fin d)) (s ϖ : ℝ)
     (γ₀ : Finset (EuclideanSpace ℝ (Fin d))) : Finset (EuclideanSpace ℝ (Fin d)) :=
   γ₀.image fun u ↦ (x0 + WithLp.toLp 2 (fun _ ↦ ϖ)) + (s - 2 * ϖ) • u
@@ -972,7 +974,7 @@ theorem bregmanDiv_segment_le {U : Set (EuclideanSpace ℝ (Fin d))}
       rw [hlin]
       exact hUconv hξ hx (sub_nonneg.mpr hu.2) hu0 (sub_add_cancel 1 u)
     have hpos := (isPositive_hessianOp_of_convexOn hFconv hU (hF.differentiableOn two_ne_zero)
-      hu_mem).inner_nonneg_left (x - ξ)
+      hu_mem (differentiableAt_gradient_of_contDiffOn hU hF hu_mem)).inner_nonneg_left (x - ξ)
     exact mul_nonneg hu0 hpos
   linarith
 

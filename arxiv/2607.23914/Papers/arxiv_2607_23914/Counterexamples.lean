@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Apratim Dey, "The Phase Transition in
-   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v1),
+   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v2),
    https://arxiv.org/abs/2607.23914. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.Support
 
 Counterexamples on the canonical Johnstone spiked streaming probability space
 `(StreamingSpace d, streamingMeasure θ v₀)` for Apratim Dey, *The Phase Transition in Online PCA
-Depends on $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v1`).
+Depends on $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Depends on $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v1`).
 
 ## Formalization Notes
 
-Documents two statement discrepancies in `arXiv:2607.23914v1`:
+Documents two statement discrepancies in `arXiv:2607.23914v2`:
 1. In `sections/proofs.tex` (`lemma:uniform_bounds_rho`), the bound
    $\mathbb{E}[|\rho_k|^3] \le C e^{3\alpha k/d} / d^{3/2}$ fails when $\alpha < 0$ because
    persistent Gaussian step noise keeps $\inf_{k \ge 1} \mathbb{E}[|\rho_k|^3] > 0$ while

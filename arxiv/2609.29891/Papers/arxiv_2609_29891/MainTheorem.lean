@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Long-Time Behaviour and Main Theorems for the Two-Component Becker--Döring System
 
 This module completes the formalization of the main long-time convergence results of Jens Scholten,
-*Long Time Behaviour of the Two-Component Becker--Döring System* (`arXiv:2609.29891v1`), all under
+*Long Time Behaviour of the Two-Component Becker--Döring System* (`arXiv:2609.29891v2`), all under
 standard Lean axioms:
 
 1. **Generalized kinetic ratio bound (`HasKineticRatioBound`,
@@ -70,7 +70,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* Generalized kinetic ratio condition: `MainTheorem.tex` lines 20--21 (`arXiv:2609.29891v1`).
+* Generalized kinetic ratio condition: `MainTheorem.tex` lines 20--21 (`arXiv:2609.29891v2`).
 * Theorem 3.1 (`dissipationEstimate`, imported from `DissipationCombined.lean`):
   `theorems/dissipationEstimate.tex`, `MainTheorem.tex` lines 11--14.
 * Theorem 3.2 (`longtimeMain`, `longtimeMain_of_ratio`): `theorems/longtimeMain.tex`,
@@ -85,7 +85,7 @@ standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal
 open Filter Topology
@@ -97,6 +97,7 @@ namespace Papers.arxiv_2609_29891
 /-- Generalized kinetic ratio condition separating head coagulation rates below $3N$ from tail
 coagulation rates with $r + s + 1 \ge N$, together with sublinear growth and strict positivity on
 $\Omega$. -/
+@[expose]
 def HasKineticRatioBound (a aDot : ℕ × ℕ → ℝ) (κ : ℝ) : Prop :=
   HasSublinearCoag a aDot ∧ (∀ p ∈ Omega, 0 < a p ∧ 0 < aDot p) ∧ 0 < κ ∧
     ∀ N : ℕ, 1 ≤ N → ∀ p ∈ Omega, p.1 + p.2 < 3 * N → ∀ q ∈ Omega, N ≤ q.1 + q.2 + 1 →
@@ -720,12 +721,14 @@ theorem multiplicativeCoeff_longtimeMain {a aDot b bDot c0 : ℕ × ℕ → ℝ}
 /-! ### Concrete Kernel Instantiations and Joint Non-Vacuity Witnesses -/
 
 /-- Canonical isotropic power-law coagulation kernel $a_{r,s} = (r + s)^\alpha$. -/
+@[expose]
 noncomputable def powerCoag (α : ℝ) (p : ℕ × ℕ) : ℝ := ((p.1 + p.2 : ℕ) : ℝ) ^ α
 lemma powerCoag_def (α : ℝ) (p : ℕ × ℕ) : powerCoag α p = ((p.1 + p.2 : ℕ) : ℝ) ^ α := rfl
 @[simp, grind =]
 lemma powerCoag_apply (α : ℝ) (p : ℕ × ℕ) : powerCoag α p = ((p.1 + p.2 : ℕ) : ℝ) ^ α := rfl
 
 /-- Type I fragmentation rate uniquely determined by detailed balance from $a$ and $Q$. -/
+@[expose]
 noncomputable def dbFragR (a Q : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   if p.1 = 0 then 0 else a (p.1 - 1, p.2) * Q (p.1 - 1, p.2) / Q p
 lemma dbFragR_def (a Q : ℕ × ℕ → ℝ) (p : ℕ × ℕ) :
@@ -734,6 +737,7 @@ lemma dbFragR_def (a Q : ℕ × ℕ → ℝ) (p : ℕ × ℕ) :
     dbFragR a Q (r + 1, s) = a (r, s) * Q (r, s) / Q (r + 1, s) := by simp [dbFragR]
 
 /-- Type II fragmentation rate uniquely determined by detailed balance from $\dot{a}$ and $Q$. -/
+@[expose]
 noncomputable def dbFragS (aDot Q : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   if p.2 = 0 then 0 else aDot (p.1, p.2 - 1) * Q (p.1, p.2 - 1) / Q p
 lemma dbFragS_def (aDot Q : ℕ × ℕ → ℝ) (p : ℕ × ℕ) :
@@ -743,6 +747,7 @@ lemma dbFragS_def (aDot Q : ℕ × ℕ → ℝ) (p : ℕ × ℕ) :
 
 /-- Pure-monomer initial cluster profile concentrating mass $\rho$ at $(1, 0)$ and $\sigma$ at
 $(0, 1)$. -/
+@[expose]
 def monomerInit (ρ σ : ℝ) (p : ℕ × ℕ) : ℝ :=
   if p = (1, 0) then ρ else if p = (0, 1) then σ else 0
 lemma monomerInit_def (ρ σ : ℝ) (p : ℕ × ℕ) :

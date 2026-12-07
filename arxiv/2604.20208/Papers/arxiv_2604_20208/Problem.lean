@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rayan Mazouz, Luca Laurenti, Morteza
    Lahijanian, "Stochastic Barrier Certificates in the Presence of Dynamic Obstacles",
-   arXiv:2604.20208 (v1), https://arxiv.org/abs/2604.20208. Original paper copyright (c) 2026
+   arXiv:2604.20208 (v2), https://arxiv.org/abs/2604.20208. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Basic
 
 This module formalizes Section 2 (`CDC26/sections/2_problem.tex`) of Mazouz, Laurenti, and
 Lahijanian, *"Stochastic Barrier Certificates in the Presence of Dynamic Obstacles"*
-(`arXiv:2604.20208v1`):
+(`arXiv:2604.20208v2`):
 
 * Discrete-time stochastic difference system (`\eqref{eq:system}`),
 * Pushforward Markov transition kernel (`\eqref{eq:transition_kernel}`),

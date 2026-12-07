@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2604.00664v1`: Jabr-Type Convex Relaxations for AC Optimal Power Flow
+# Formalization of `arXiv:2604.00664v2`: Jabr-Type Convex Relaxations for AC Optimal Power Flow
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the mathematical theory in
 Gabor Riccardi, Ambrogio Maria Bernardelli, and Stefano Gualandi, *Theoretical Perspectives on
-Jabr-Type Convex Relaxations for AC Optimal Power Flow* (`arXiv:2604.00664v1`), built on
+Jabr-Type Convex Relaxations for AC Optimal Power Flow* (`arXiv:2604.00664v2`), built on
 `Mathlib`, `TauCeti`, and reusable `PaperLib` foundations, and verified purely under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -10,7 +12,7 @@ Jabr-Type Convex Relaxations for AC Optimal Power Flow* (`arXiv:2604.00664v1`), 
 
 This document records verified mathematical statement discrepancies identified while formalizing
 Gabor Riccardi, Ambrogio Maria Bernardelli, and Stefano Gualandi, *Theoretical Perspectives on
-Jabr-Type Convex Relaxations for AC Optimal Power Flow* (`arXiv:2604.00664v1`,
+Jabr-Type Convex Relaxations for AC Optimal Power Flow* (`arXiv:2604.00664v2`,
 `main.tex`). All counterexamples and amended theorems compile
 purely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -22,7 +24,7 @@ commented-out appendix in lines 1175–1434 or commented-out remarks in lines 83
 
 ### 1. Observation 3: Lower Summation Index `k = 1` vs. `k = 0`
 
-- **Source location**: `arXiv:2604.00664v1`, Section 3.1, Observation 3, Equation
+- **Source location**: `arXiv:2604.00664v2`, Section 3.1, Observation 3, Equation
   (8) (`main.tex`, lines 470–475).
 - **Note**: Equation (8) writes the outer summation starting at
   `k = 1` (with minor typographic exponent/subscript mismatches `(-1)^k` vs. `(-1)^\ell` and
@@ -50,7 +52,7 @@ commented-out appendix in lines 1175–1434 or commented-out remarks in lines 83
 
 ### 2. Proposition 4: Hypercube Generalization vs. Simplices
 
-- **Source location**: `arXiv:2604.00664v1`, Section 3.4, Footnote 1, Proposition 4, and
+- **Source location**: `arXiv:2604.00664v2`, Section 3.4, Footnote 1, Proposition 4, and
   its proof (`main.tex`, lines 908–915 and 931–941).
 - **Note**: Proposition 4 states that for a multilinear sum $f = \sum_{i=1}^n \omega_i$
   over $P = \prod_{i=0}^n P_i$ with each $\omega_i : P_0 \times P_i \to \mathbb{R}$ linear over
@@ -90,7 +92,7 @@ commented-out appendix in lines 1175–1434 or commented-out remarks in lines 83
 
 ### 3. Section 3.4 (`main.tex` line 956): Monomial Additivity of `p₃` and `p₄`
 
-- **Source location**: `arXiv:2604.00664v1`, Section 3.4, concluding paragraph following
+- **Source location**: `arXiv:2604.00664v2`, Section 3.4, concluding paragraph following
   Proposition 4 (`main.tex`, lines 955–957).
 - **Note**: Line 956 states that *"constraints (9),
   (13), (10), and
@@ -122,7 +124,7 @@ commented-out appendix in lines 1175–1434 or commented-out remarks in lines 83
 
 ### 4. Section 3.5 (`main.tex` line 1145): Joint 3-Cycle Split Interaction Graph Is Not a Tree
 
-- **Source location**: `arXiv:2604.00664v1`, Section 3.5, paragraph following
+- **Source location**: `arXiv:2604.00664v2`, Section 3.5, paragraph following
   Proposition 6 (`main.tex`, line 1145).
 - **Note**: Line 1145 states that *"the graph associated with the bilinear terms of the
   cycle constraint formulation (13) is indeed a tree, and therefore
@@ -162,7 +164,7 @@ commented-out appendix in lines 1175–1434 or commented-out remarks in lines 83
 
 ## Scope
 
-- **Compiled source**: `main.tex` (`arXiv:2604.00664v1`, lines 1–1435,
+- **Compiled source**: `main.tex` (`arXiv:2604.00664v2`, lines 1–1435,
   stopping at `\end{document}`). All compiled mathematical formulations, constructions, lemmas,
   propositions, observations, theorems, and figure decompositions in Sections 2–3 are formalized
   under standard Lean axioms, with zero additional axioms or `sorry`s.
@@ -182,7 +184,7 @@ commented-out appendix in lines 1175–1434 or commented-out remarks in lines 83
   bidirectional global optimality exactness (`*_isMinOn_exact`) assumes symmetric bounds
   `thetaMin = -eta` and `thetaMax = eta`.
 - **Statement discrepancies and repairs**: Four compiled statement discrepancies in
-  `arXiv:2604.00664v1` (Observation 3's lower summation index `k = 1`, Proposition 4's multi-dimensional
+  `arXiv:2604.00664v2` (Observation 3's lower summation index `k = 1`, Proposition 4's multi-dimensional
   hypercube generalization, Section 3.4's claim on `p₃`/`p₄`, and Section 3.5's claim on the joint
   3-cycle split interaction graph) are shown not to hold as stated via counterexample on genuine carriers and
   paired with sharp amended theorems; see `## Formalization Notes`.

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.24623v1`: *From Dimension Drop to Aperiodic Order*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of Natalia Jurga and Dmytro Karvatskyi, *"From Dimension Drop to Aperiodic Order"* (`arXiv:2609.24623v1`, compiled source `aperiodic3.tex`).
 
 All declarations for the paper live inside `namespace Papers.arxiv_2609_24623` and are re-exported by `Papers/arxiv_2609_24623.lean`. Supporting paper-independent foundations for rational slant projections of the four-corner Cantor set $C = C_{1/4} \times C_{1/4}$ (Kenyon 1997 / Mattila 2015, Theorem 10.5) are formalized in `PaperLib/MeasureTheory/Geometric/FourCornerCantor.lean` and `PaperLib/MeasureTheory/Geometric/FourCornerOverlap.lean`.

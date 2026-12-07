@@ -26,7 +26,7 @@ characterization, and the Dabia2013 canonical floor-truncation preprocessing, st
 travel-time integration, outer-approximation transfer theorem, and strict deadline-riding
 infeasibility flip witness for Florian Rascoussier, Romain Billot, Lina Fahed, and Christine
 Solnon, *KAYROS: An Anytime and Exact Solver for the Time-Dependent Vehicle Routing Problem with
-Time Windows - Extended Version* (`arXiv:2609.29597v2`).
+Time Windows - Extended Version* (`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Time Windows - Extended Version* (`arXiv:2609.29597v2`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `subsec:spf` (`eq:sp-obj`–`eq:sp-integrality`): Section 1 declarations above.
   - `app:protocol-dabia`, `app:taxonomy-exactness`: Section 2 declarations above.
 

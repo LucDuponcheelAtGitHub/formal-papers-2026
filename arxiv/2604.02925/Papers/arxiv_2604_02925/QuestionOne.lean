@@ -36,7 +36,9 @@ Section 4 Question 1 and clarifying the Section 4 statement discrepancy in `wrap
   `Papers.arxiv_2604_02925.image_convexBarrelMap_diskPi`,
   `Papers.arxiv_2604_02925.wrapsWith_diskPi_convexBarrel`,
   `Papers.arxiv_2604_02925.wraps_diskPi_convexBarrel`,
-  `Papers.arxiv_2604_02925.isPointwiseBoundaryGlued_convexBarrelMap`.
+  `Papers.arxiv_2604_02925.isPointwiseBoundaryGlued_convexBarrelMap`,
+  `Papers.arxiv_2604_02925.boundaryGluedWrapsWith_diskPi_convexBarrel`,
+  `Papers.arxiv_2604_02925.boundaryGluedWraps_diskPi_convexBarrel`.
 - `Papers.arxiv_2604_02925.nonConvexKnotsR`, `Papers.arxiv_2604_02925.nonConvexKnotsRho`,
   `Papers.arxiv_2604_02925.nonConvexKnotsZ`, `Papers.arxiv_2604_02925.nonConvexBarrelMap`,
   `Papers.arxiv_2604_02925.lipschitzOnWith_nonConvexBarrelMap`,
@@ -44,7 +46,9 @@ Section 4 Question 1 and clarifying the Section 4 statement discrepancy in `wrap
   `Papers.arxiv_2604_02925.image_nonConvexBarrelMap_diskPi`,
   `Papers.arxiv_2604_02925.wrapsWith_diskPi_nonConvexBarrel`,
   `Papers.arxiv_2604_02925.wraps_diskPi_nonConvexBarrel`,
-  `Papers.arxiv_2604_02925.isPointwiseBoundaryGlued_nonConvexBarrelMap`.
+  `Papers.arxiv_2604_02925.isPointwiseBoundaryGlued_nonConvexBarrelMap`,
+  `Papers.arxiv_2604_02925.boundaryGluedWrapsWith_diskPi_nonConvexBarrel`,
+  `Papers.arxiv_2604_02925.boundaryGluedWraps_diskPi_nonConvexBarrel`.
 - `Papers.arxiv_2604_02925.DiskPiWrapsLargerNonConvex`,
   `Papers.arxiv_2604_02925.DiskPiBoundaryGluedWrapsLargerNonConvex`,
   `Papers.arxiv_2604_02925.diskPiWrapsLargerNonConvex_true`,
@@ -52,7 +56,11 @@ Section 4 Question 1 and clarifying the Section 4 statement discrepancy in `wrap
   `Papers.arxiv_2604_02925.exists_convex_wrappedBy_diskPi_volume_gt_unitBall`,
   `Papers.arxiv_2604_02925.questionOne_witness_not_max_among_convex`,
   `Papers.arxiv_2604_02925.mainConjectureFor_diskPi_at_unitBall`,
-  `Papers.arxiv_2604_02925.mainConjectureFor_of_beats_convexSup`.
+  `Papers.arxiv_2604_02925.mainConjectureFor_of_beats_convexSup`,
+  `Papers.arxiv_2604_02925.exists_convex_boundaryGluedWrappedBy_diskPi_volume_gt_unitBall`,
+  `Papers.arxiv_2604_02925.questionOne_boundaryGlued_witness_not_max_among_convex`,
+  `Papers.arxiv_2604_02925.boundaryGluedMainConjectureFor_diskPi_at_unitBall`,
+  `Papers.arxiv_2604_02925.boundaryGluedMainConjectureFor_of_beats_convexSup`.
 
 ## Source correspondence
 
@@ -61,7 +69,7 @@ Section 4 Question 1 and clarifying the Section 4 statement discrepancy in `wrap
     $\frac{4}{3}\pi$ by a closed disk of radius $\pi$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 
@@ -749,8 +757,8 @@ noncomputable def convexKnotsR : Fin 6 → ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.convexKnotsR`. -/
 theorem convexKnotsR_def :
-    convexKnotsR = ![0, 96 / 100, 156 / 100, 216 / 100, 292 / 100, 312 / 100] :=
-  rfl
+    convexKnotsR = ![0, 96 / 100, 156 / 100, 216 / 100, 292 / 100, 312 / 100] := by
+  unfold convexKnotsR; rfl
 
 /-- Horizontal radius profile values at the knots of `convexBarrelMap`. -/
 noncomputable def convexKnotsRho : Fin 6 → ℝ :=
@@ -758,8 +766,8 @@ noncomputable def convexKnotsRho : Fin 6 → ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.convexKnotsRho`. -/
 theorem convexKnotsRho_def :
-    convexKnotsRho = ![0, 93 / 100, 119 / 100, 93 / 100, 1 / 5, 0] :=
-  rfl
+    convexKnotsRho = ![0, 93 / 100, 119 / 100, 93 / 100, 1 / 5, 0] := by
+  unfold convexKnotsRho; rfl
 
 /-- Vertical coordinate profile values at the knots of `convexBarrelMap`. -/
 noncomputable def convexKnotsZ : Fin 6 → ℝ :=
@@ -767,8 +775,8 @@ noncomputable def convexKnotsZ : Fin 6 → ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.convexKnotsZ`. -/
 theorem convexKnotsZ_def :
-    convexKnotsZ = ![19 / 25, 27 / 50, 0, -27 / 50, -3 / 4, -3 / 4] :=
-  rfl
+    convexKnotsZ = ![19 / 25, 27 / 50, 0, -27 / 50, -3 / 4, -3 / 4] := by
+  unfold convexKnotsZ; rfl
 
 /-- Piecewise-linear $1$-Lipschitz wrapping map from `diskPi` onto `frontier convexBarrel`. -/
 noncomputable def convexBarrelMap (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 3) :=
@@ -777,8 +785,8 @@ noncomputable def convexBarrelMap (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSp
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.convexBarrelMap`. -/
 theorem convexBarrelMap_def (p : EuclideanSpace ℝ (Fin 2)) :
     convexBarrelMap p =
-      radialRevMap (plCoord convexKnotsR convexKnotsRho) (plCoord convexKnotsR convexKnotsZ) p :=
-  rfl
+      radialRevMap (plCoord convexKnotsR convexKnotsRho) (plCoord convexKnotsR convexKnotsZ) p := by
+  unfold convexBarrelMap; rfl
 
 private lemma strictMono_convexKnotsR : StrictMono convexKnotsR := by
   refine Fin.strictMono_iff_lt_succ.mpr fun k ↦ ?_
@@ -919,6 +927,18 @@ theorem isPointwiseBoundaryGlued_convexBarrelMap :
   rw [plCoord_eq_const_of_ge strictMono_convexKnotsR hlast]
   simp [convexKnotsRho_def]
 
+/-- `convexBarrelMap` realizes a boundary-glued $1$-Lipschitz wrapping of `convexBarrel` by
+`diskPi`. -/
+theorem boundaryGluedWrapsWith_diskPi_convexBarrel :
+    BoundaryGluedWrapsWith diskPi convexBarrel convexBarrelMap :=
+  BoundaryGluedWrapsWith.of_pointwise wrapsWith_diskPi_convexBarrel
+    isPointwiseBoundaryGlued_convexBarrelMap
+
+/-- `diskPi` boundary-glued wraps `convexBarrel`. -/
+theorem boundaryGluedWraps_diskPi_convexBarrel : BoundaryGluedWraps diskPi convexBarrel :=
+  (boundaryGluedWraps_def diskPi convexBarrel).mpr
+    ⟨convexBarrelMap, boundaryGluedWrapsWith_diskPi_convexBarrel⟩
+
 /-! ### 3. Wrapping Map for `nonConvexBarrel` -/
 
 /-- Radius knot vector in `[0, π)` for the $1$-Lipschitz wrap of `nonConvexBarrel`. -/
@@ -927,8 +947,8 @@ noncomputable def nonConvexKnotsR : Fin 6 → ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.nonConvexKnotsR`. -/
 theorem nonConvexKnotsR_def :
-    nonConvexKnotsR = ![0, 96 / 100, 156 / 100, 216 / 100, 292 / 100, 313 / 100] :=
-  rfl
+    nonConvexKnotsR = ![0, 96 / 100, 156 / 100, 216 / 100, 292 / 100, 313 / 100] := by
+  unfold nonConvexKnotsR; rfl
 
 /-- Horizontal radius profile values at the knots of `nonConvexBarrelMap`. -/
 noncomputable def nonConvexKnotsRho : Fin 6 → ℝ :=
@@ -936,8 +956,8 @@ noncomputable def nonConvexKnotsRho : Fin 6 → ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.nonConvexKnotsRho`. -/
 theorem nonConvexKnotsRho_def :
-    nonConvexKnotsRho = ![0, 93 / 100, 119 / 100, 93 / 100, 1 / 5, 0] :=
-  rfl
+    nonConvexKnotsRho = ![0, 93 / 100, 119 / 100, 93 / 100, 1 / 5, 0] := by
+  unfold nonConvexKnotsRho; rfl
 
 /-- Vertical coordinate profile values at the knots of `nonConvexBarrelMap`. -/
 noncomputable def nonConvexKnotsZ : Fin 6 → ℝ :=
@@ -945,8 +965,8 @@ noncomputable def nonConvexKnotsZ : Fin 6 → ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.nonConvexKnotsZ`. -/
 theorem nonConvexKnotsZ_def :
-    nonConvexKnotsZ = ![19 / 25, 27 / 50, 0, -27 / 50, -3 / 4, -7 / 10] :=
-  rfl
+    nonConvexKnotsZ = ![19 / 25, 27 / 50, 0, -27 / 50, -3 / 4, -7 / 10] := by
+  unfold nonConvexKnotsZ; rfl
 
 /-- Piecewise-linear $1$-Lipschitz wrapping map from `diskPi` onto `frontier nonConvexBarrel`. -/
 noncomputable def nonConvexBarrelMap (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 3) :=
@@ -957,8 +977,8 @@ noncomputable def nonConvexBarrelMap (p : EuclideanSpace ℝ (Fin 2)) : Euclidea
 theorem nonConvexBarrelMap_def (p : EuclideanSpace ℝ (Fin 2)) :
     nonConvexBarrelMap p =
       radialRevMap (plCoord nonConvexKnotsR nonConvexKnotsRho)
-        (plCoord nonConvexKnotsR nonConvexKnotsZ) p :=
-  rfl
+        (plCoord nonConvexKnotsR nonConvexKnotsZ) p := by
+  unfold nonConvexBarrelMap; rfl
 
 private lemma strictMono_nonConvexKnotsR : StrictMono nonConvexKnotsR := by
   refine Fin.strictMono_iff_lt_succ.mpr fun k ↦ ?_
@@ -1106,6 +1126,18 @@ theorem isPointwiseBoundaryGlued_nonConvexBarrelMap :
   rw [plCoord_eq_const_of_ge strictMono_nonConvexKnotsR hlast]
   simp [nonConvexKnotsRho_def]
 
+/-- `nonConvexBarrelMap` realizes a boundary-glued $1$-Lipschitz wrapping of `nonConvexBarrel` by
+`diskPi`. -/
+theorem boundaryGluedWrapsWith_diskPi_nonConvexBarrel :
+    BoundaryGluedWrapsWith diskPi nonConvexBarrel nonConvexBarrelMap :=
+  BoundaryGluedWrapsWith.of_pointwise wrapsWith_diskPi_nonConvexBarrel
+    isPointwiseBoundaryGlued_nonConvexBarrelMap
+
+/-- `diskPi` boundary-glued wraps `nonConvexBarrel`. -/
+theorem boundaryGluedWraps_diskPi_nonConvexBarrel : BoundaryGluedWraps diskPi nonConvexBarrel :=
+  (boundaryGluedWraps_def diskPi nonConvexBarrel).mpr
+    ⟨nonConvexBarrelMap, boundaryGluedWrapsWith_diskPi_nonConvexBarrel⟩
+
 /-! ### 4. Section 4 Question 1 and Statement Discrepancy -/
 
 /-- The closed disk `diskPi` wraps a non-convex compact connected solid of volume strictly greater
@@ -1204,6 +1236,63 @@ theorem mainConjectureFor_of_beats_convexSup
     exact le_csSup hbdd ⟨B, hB, hconv, hw, rfl⟩
   have hle_tot : volume.real B' ≤ maxWrappableVolume D :=
     Wraps.volume_real_le_maxWrappableVolume hD hB' hw'
+  linarith
+
+/-- `convexBarrel` is a convex compact connected solid boundary-glued wrapped by `diskPi` whose
+volume strictly exceeds `unitBall3`. -/
+theorem exists_convex_boundaryGluedWrappedBy_diskPi_volume_gt_unitBall :
+    ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+      IsSolid B ∧ Convex ℝ B ∧ BoundaryGluedWraps diskPi B ∧
+        volume.real unitBall3 < volume.real B := by
+  rw [volume_real_unitBall3]
+  exact ⟨convexBarrel, isSolid_convexBarrel, convex_convexBarrel,
+    boundaryGluedWraps_diskPi_convexBarrel, volume_real_convexBarrel_gt⟩
+
+/-- Even under Karasev's boundary-gluing condition, the non-convex witness `nonConvexBarrel` is
+strictly beaten in volume by the boundary-glued wrappable convex solid `convexBarrel`. -/
+theorem questionOne_boundaryGlued_witness_not_max_among_convex :
+    ∃ Bnc Bc : Set (EuclideanSpace ℝ (Fin 3)),
+      IsSolid Bnc ∧ ¬ Convex ℝ Bnc ∧ BoundaryGluedWraps diskPi Bnc ∧
+      IsSolid Bc ∧ Convex ℝ Bc ∧ BoundaryGluedWraps diskPi Bc ∧
+      volume.real unitBall3 < volume.real Bnc ∧ volume.real Bnc < volume.real Bc := by
+  rw [volume_real_unitBall3]
+  exact ⟨nonConvexBarrel, convexBarrel, isSolid_nonConvexBarrel, not_convex_nonConvexBarrel,
+    boundaryGluedWraps_diskPi_nonConvexBarrel, isSolid_convexBarrel, convex_convexBarrel,
+    boundaryGluedWraps_diskPi_convexBarrel, volume_real_nonConvexBarrel_gt,
+    volume_real_nonConvexBarrel_lt_convexBarrel⟩
+
+/-- Specialization of the boundary-glued existential main conjecture for `diskPi` at
+`unitBall3`. -/
+theorem boundaryGluedMainConjectureFor_diskPi_at_unitBall :
+    ∃ B' : Set (EuclideanSpace ℝ (Fin 3)),
+      IsSolid B' ∧ ¬ Convex ℝ B' ∧ BoundaryGluedWraps diskPi B' ∧
+        volume.real unitBall3 < volume.real B' := by
+  rw [volume_real_unitBall3]
+  exact ⟨nonConvexBarrel, isSolid_nonConvexBarrel, not_convex_nonConvexBarrel,
+    boundaryGluedWraps_diskPi_nonConvexBarrel, volume_real_nonConvexBarrel_gt⟩
+
+/-- A single boundary-glued wrappable solid of volume strictly greater than
+`maxBoundaryGluedWrappableConvexVolume D` is sufficient to establish
+`BoundaryGluedMainConjectureFor D`. -/
+theorem boundaryGluedMainConjectureFor_of_beats_convexSup
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D)
+    (h : ∃ B' : Set (EuclideanSpace ℝ (Fin 3)),
+      IsSolid B' ∧ BoundaryGluedWraps D B' ∧
+        maxBoundaryGluedWrappableConvexVolume D < volume.real B') :
+    BoundaryGluedMainConjectureFor D := by
+  obtain ⟨B', hB', hw', hlt⟩ := h
+  rw [boundaryGluedMainConjectureFor_def]
+  rintro ⟨B, hB, hconv, hw, heq⟩
+  have hbdd : BddAbove {v : ℝ | ∃ B₀ : Set (EuclideanSpace ℝ (Fin 3)),
+      IsSolid B₀ ∧ Convex ℝ B₀ ∧ BoundaryGluedWraps D B₀ ∧ volume.real B₀ = v} := by
+    refine (BoundaryGluedWraps.bddAbove_volume hD).mono ?_
+    rintro v ⟨B₀, hB₀, _, hw₀, rfl⟩
+    exact ⟨B₀, hB₀, hw₀, rfl⟩
+  have hle_conv : volume.real B ≤ maxBoundaryGluedWrappableConvexVolume D := by
+    rw [maxBoundaryGluedWrappableConvexVolume_def]
+    exact le_csSup hbdd ⟨B, hB, hconv, hw, rfl⟩
+  have hle_tot : volume.real B' ≤ maxBoundaryGluedWrappableVolume D :=
+    BoundaryGluedWraps.volume_real_le_maxVolume hD hB' hw'
   linarith
 
 end Papers.arxiv_2604_02925

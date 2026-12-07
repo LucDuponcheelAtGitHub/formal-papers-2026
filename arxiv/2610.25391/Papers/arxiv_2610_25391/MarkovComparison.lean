@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 Dirichlet forms, spectral gaps, relaxation times, block heat-bath kernels, single-site Glauber
 dynamics on positive-mass configurations, `lem:Markov-chain-comparison`,
 `lem:relaxation-time-to-mixing-time`, `fact:tensor-product-entropic-factoriation`, and
-`rem:variance-tensorization` for `arXiv:2610.25391v1`. All declarations reside in
+`rem:variance-tensorization` for `arXiv:2610.25391v2`. All declarations reside in
 `namespace Papers.arxiv_2610_25391`.
 -/
 

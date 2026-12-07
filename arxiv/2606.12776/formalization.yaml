@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2606.12776"
-  description: "Lean 4 formalization of \"An AI Proof of 18-Variable Undecidability for Diophantine Equations over $\\mathbb Z[i]$\" (arXiv:2606.12776)."
+  description: "Lean 4 formalization of \"An AI Proof of 18-Variable Undecidability for Diophantine Equations over $\\mathbb Z[i]$\" (arXiv:2606.12776v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,8 +24,9 @@ sources:
     url: "https://arxiv.org/abs/2606.12776"
     source_category: "arxiv"
     arxiv: "2606.12776"
+    arxiv_version: "v1"
     submitted_date: "2026-06-11"
-    updated_date: "2026-06-12"
+    updated_date: "2026-06-11"
 
 classification:
   arxiv:

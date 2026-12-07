@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Monochromatic Block Partitioning and Edge-Disjoint Balanced Triangle Packing
 
-This module develops the two combinatorial counting ingredients of Lemma `\label{lem_linearpath}`
+This module develops the two combinatorial counting ingredients of Lemma 8
 in Section 3.2 of Özkahya and Sarıyerli, *"Star Coloring of Hypergraphs"* (`arXiv:2607.06082v1`):
 
 1. **Color-class `(a, b)`-partitioning**: partitioning any
@@ -50,8 +50,7 @@ edge-disjoint
 
 ## Source correspondence
 
-- `\label{eqn:triangle_bound}`, `\label{eqn:lower_bound_aodd}`
-  (`submission_arxiv2026.tex`, Sec. 3.2):
+- Section 3.2, Eq. (10) and Eq. (12) (`submission_arxiv2026.tex:354, 373`):
   `partSizeLeft`, `partSizeRight`, `exists_disjoint_monochromatic_part_pairs`,
   `exists_balancedTriangle_packing`, `exists_disjoint_bicolored_balancedTriangle_blocks`.
 

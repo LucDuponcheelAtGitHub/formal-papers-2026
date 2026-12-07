@@ -61,9 +61,9 @@ Section 4.2 and Appendix E.1 of Aznag, Bowers, Cummings, Hartline, vonAllmen, an
 
 ## Source correspondence
 
-* `arxiv-main.tex`: Section 4.2, `\label{prop:scoring-MI-strict}`.
+* `arxiv-main.tex`: Section 4.2, `Proposition 36`.
 * `app-ex-ante-lemmas.tex`: Appendix E.1, and omitted proofs of
-  `\label{thm:no-fixed-sample-scoring-rule-mi}` and `\label{prop:scoring-MI-strict}`.
+  `Theorem 34` and `Proposition 36`.
 
 All proofs rely solely on standard Lean axioms.
 -/

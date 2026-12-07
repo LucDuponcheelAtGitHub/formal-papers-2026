@@ -38,7 +38,7 @@ Corresponds to `appendix.tex`
 None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -53,10 +53,12 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (S : SpodGTProcess P M μ)
 
 /-- Client average of `v_i^(k) ∇F_i(X_i^(k))`: `overline{∇F(X^(k))}_{v^(k)}`. -/
+@[expose]
 def avgGradFX (k : ℕ) (ω : Ω) : EuclideanSpace ℝ (Fin n) :=
   weightedGradAvg (S.v k ω) fun i ↦ P.gradF i (S.X k ω i)
 
 /-- Client average of `v_i^(k) ∇F_i(x̄_{φ̂}^(k))`: `overline{∇F(1 x̄_{φ̂}^(k))}_{v^(k)}`. -/
+@[expose]
 def avgGradFXBar (k : ℕ) (ω : Ω) : EuclideanSpace ℝ (Fin n) :=
   weightedGradAvg (S.v k ω) fun i ↦ P.gradF i (xBar S k ω)
 

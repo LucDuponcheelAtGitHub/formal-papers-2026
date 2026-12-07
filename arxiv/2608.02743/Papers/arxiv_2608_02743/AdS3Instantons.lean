@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # AdS₃ Multiverse Instantons and Virasoro Descendant Washout
 
-Formalization of Section 5.3 of `arXiv:2608.02743v1`
+Formalization of Section 5.3 of `arXiv:2608.02743v2`
 (`erratic_draft_revised.tex`):
 
 * Analytic continuation of the sub-regime `(i)` fixed-spin primary density of states to
@@ -44,7 +44,7 @@ Formalization of Section 5.3 of `arXiv:2608.02743v1`
 ## Source correspondence
 
 * `erratic_draft_revised.tex`: Sec. 5.3.
-* Reference version: `arXiv:2608.02743v1`.
+* Reference version: `arXiv:2608.02743v2`.
 
 All results are proved under standard Lean axioms.
 -/

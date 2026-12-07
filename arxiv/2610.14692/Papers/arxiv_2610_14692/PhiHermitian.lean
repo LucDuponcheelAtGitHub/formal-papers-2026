@@ -85,6 +85,8 @@ theorem exists_dualQuatUnitary_hermitian_blockDiag {n : ℕ}
       (lamVal : Fin r → ℝ) (lamSub : ∀ s : Fin r, Fin (k s) → ℝ)
       (e : (Σ s : Fin r, Fin (k s)) ≃ Fin n),
       (∀ s, 0 < k s) ∧ (∑ s, k s = n) ∧ StrictMono lamVal ∧ (∀ s, Monotone (lamSub s)) ∧
+      (∀ p q : Σ s : Fin r, Fin (k s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
       V.1ᴴ * A * V.1 =
         (Matrix.diagonal fun m ↦
           Quaternion.dualNumberEquiv.symm
@@ -130,7 +132,8 @@ theorem exists_dualQuatUnitary_hermitian_blockDiag {n : ℕ}
     by_cases hij : i = j
     · subst hij; simp [hd_eq]
     · simp [hij]
-  refine ⟨V, r, k, lamVal, lamSub, e, hk_pos, hk_sum, hlam_strict, hlamSub_mono, hV_diag', ?_⟩
+  refine ⟨V, r, k, lamVal, lamSub, e, hk_pos, hk_sum, hlam_strict, hlamSub_mono,
+    he_ord, hV_diag', ?_⟩
   intro m
   exact Matrix.IsDualQuatRightEigenpair.col_of_conjTranspose_mul_mul_eq_diagonal
     V.2 hV_diag' m
@@ -165,6 +168,8 @@ theorem exists_dualQuatUnitary_phiCongruence_one_or_neg_one {n : ℕ} {φ : ℍ[
       (lamVal : Fin r → ℝ) (lamSub : ∀ s : Fin r, Fin (k s) → ℝ)
       (e : (Σ s : Fin r, Fin (k s)) ≃ Fin n),
       (∀ s, 0 < k s) ∧ (∑ s, k s = n) ∧ StrictMono lamVal ∧ (∀ s, Monotone (lamSub s)) ∧
+      (∀ p q : Σ s : Fin r, Fin (k s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
       V.1 * A * phiConjTranspose φ V.1 =
         Matrix.diagonal fun m ↦
           Quaternion.dualNumberEquiv.symm
@@ -174,11 +179,11 @@ theorem exists_dualQuatUnitary_phiCongruence_one_or_neg_one {n : ℕ} {φ : ℍ[
     have h1 : phiConj φ A = Aᴴ := hA
     rw [phiConj_eq_self_of_one_or_neg_one hφ] at h1
     exact h1.symm
-  obtain ⟨U, r, k, lamVal, lamSub, e, hk_pos, hk_sum, hlam_strict, hlamSub_mono, hU_diag, _⟩ :=
-    exists_dualQuatUnitary_hermitian_blockDiag hAH
+  obtain ⟨U, r, k, lamVal, lamSub, e, hk_pos, hk_sum, hlam_strict, hlamSub_mono,
+    he_ord, hU_diag, _⟩ := exists_dualQuatUnitary_hermitian_blockDiag hAH
   let V : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]) :=
     ⟨U.1ᴴ, by rw [← Matrix.star_eq_conjTranspose]; exact Unitary.star_mem U.2⟩
-  refine ⟨V, r, k, lamVal, lamSub, e, hk_pos, hk_sum, hlam_strict, hlamSub_mono, ?_⟩
+  refine ⟨V, r, k, lamVal, lamSub, e, hk_pos, hk_sum, hlam_strict, hlamSub_mono, he_ord, ?_⟩
   rw [phiConjTranspose_eq_conjTranspose_of_one_or_neg_one hφ]
   change U.1ᴴ * A * U.1ᴴᴴ = _
   rw [Matrix.conjTranspose_conjTranspose]
@@ -210,22 +215,16 @@ private theorem star_eq_neg_of_unitPureImag {φ : ℍ[ℝ]}
     ⟨⟨φ, -φ, by rw [mul_neg, hsq, neg_neg], by rw [neg_mul, hsq, neg_neg]⟩, rfl⟩
   exact hunit.mul_right_cancel h1
 
-/-- **Proposition 4.9**: Assume $\phi \in \mathbb{S}$ and
-$B \in \mathbb{DQ}^{n \times n}$ is $\phi$-Hermitian. Then there exist a unitary matrix
-$V \in \mathbb{DQ}^{n \times n}$ and a real-dual diagonal matrix
-$$\Gamma = V B V^{*\phi} = \mathrm{diag}\bigl(
-  r_1 + R_{11}\varepsilon, \dots, r_1 + R_{1m_1}\varepsilon,
-  r_2 + R_{21}\varepsilon, \dots, r_r + R_{rm_r}\varepsilon
-\bigr)$$
-with $0 \le r_1 < \dots < r_r$, $R_{i1} \le \dots \le R_{im_i}$, and $\sum_{i=1}^r m_i = n$. -/
-theorem exists_dualQuatUnitary_phiCongruence_unitPureImag {n : ℕ} {φ : ℍ[ℝ]}
+private theorem exists_dualQuatUnitary_phiCongruence_unitPureImag_nonneg {n : ℕ} {φ : ℍ[ℝ]}
     (hφ : φ ∈ unitPureImagQuatSphere) {B : Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]}
     (hB : IsPhiHermitian φ B) :
     ∃ (V : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ[ε]])) (r : ℕ) (m : Fin r → ℕ)
       (rVal : Fin r → ℝ) (RVal : ∀ s : Fin r, Fin (m s) → ℝ)
       (e : (Σ s : Fin r, Fin (m s)) ≃ Fin n),
       (∀ s, 0 < m s) ∧ (∑ s, m s = n) ∧ (∀ s, 0 ≤ rVal s) ∧ StrictMono rVal ∧
-      (∀ s, Monotone (RVal s)) ∧
+      (∀ s, Monotone (RVal s)) ∧ (∀ s, rVal s = 0 → ∀ j, 0 ≤ RVal s j) ∧
+      (∀ p q : Σ s : Fin r, Fin (m s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
       V.1 * B * phiConjTranspose φ V.1 =
         Matrix.diagonal fun k ↦
           Quaternion.dualNumberEquiv.symm
@@ -236,8 +235,9 @@ theorem exists_dualQuatUnitary_phiCongruence_unitPureImag {n : ℕ} {φ : ℍ[�
   have hstar : star φ = -φ := star_eq_neg_of_unitPureImag hφ
   have hskew : (quatToDualQuat φ • B)ᴴ = -(quatToDualQuat φ • B) :=
     (isPhiHermitian_iff_mul_skewHermitian hφ B).mp hB
-  obtain ⟨X, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_nonneg, hr_strict, hRVal_mono, hX_diag, _⟩ :=
-    exists_dualQuatUnitary_skewHermitian_diag hskew
+  obtain ⟨X, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_nonneg, hr_strict, hRVal_mono,
+    hRVal_nonneg, he_ord, hX_diag, _⟩ :=
+    exists_dualQuatUnitary_skewHermitian_diag_nonneg hskew
   have hre_eq : quatI.re = φ.re := by
     have hre0 : φ.re = 0 := by
       have h1 := congrArg QuaternionAlgebra.re hstar
@@ -319,7 +319,8 @@ theorem exists_dualQuatUnitary_phiCongruence_unitPureImag {n : ℕ} {φ : ℍ[�
     simp only [V, phiConj_apply, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ ↦ ?_
     simp only [mul_assoc]
-  refine ⟨⟨V, hV_unit⟩, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_nonneg, hr_strict, hRVal_mono, ?_⟩
+  refine ⟨⟨V, hV_unit⟩, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_nonneg, hr_strict, hRVal_mono,
+    hRVal_nonneg, he_ord, ?_⟩
   rw [hV_phiConj, hV_mul, Matrix.smul_mul, hYX_diag]
   refine Matrix.ext fun i j ↦ ?_
   by_cases hij : i = j
@@ -330,6 +331,33 @@ theorem exists_dualQuatUnitary_phiCongruence_unitPureImag {n : ℕ} {φ : ℍ[�
     apply Quaternion.dualNumberEquiv.injective
     ext <;> simp [Algebra.mul_smul_comm, hstar_mul_phi]
   · simp [hij]
+
+/-- **Proposition 4.9**: Assume $\phi \in \mathbb{S}$ and
+$B \in \mathbb{DQ}^{n \times n}$ is $\phi$-Hermitian. Then there exist a unitary matrix
+$V \in \mathbb{DQ}^{n \times n}$ and a real-dual diagonal matrix
+$$\Gamma = V B V^{*\phi} = \mathrm{diag}\bigl(
+  r_1 + R_{11}\varepsilon, \dots, r_1 + R_{1m_1}\varepsilon,
+  r_2 + R_{21}\varepsilon, \dots, r_r + R_{rm_r}\varepsilon
+\bigr)$$
+with $0 \le r_1 < \dots < r_r$, $R_{i1} \le \dots \le R_{im_i}$, and $\sum_{i=1}^r m_i = n$. -/
+theorem exists_dualQuatUnitary_phiCongruence_unitPureImag {n : ℕ} {φ : ℍ[ℝ]}
+    (hφ : φ ∈ unitPureImagQuatSphere) {B : Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]}
+    (hB : IsPhiHermitian φ B) :
+    ∃ (V : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ[ε]])) (r : ℕ) (m : Fin r → ℕ)
+      (rVal : Fin r → ℝ) (RVal : ∀ s : Fin r, Fin (m s) → ℝ)
+      (e : (Σ s : Fin r, Fin (m s)) ≃ Fin n),
+      (∀ s, 0 < m s) ∧ (∑ s, m s = n) ∧ (∀ s, 0 ≤ rVal s) ∧ StrictMono rVal ∧
+      (∀ s, Monotone (RVal s)) ∧
+      (∀ p q : Σ s : Fin r, Fin (m s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
+      V.1 * B * phiConjTranspose φ V.1 =
+        Matrix.diagonal fun k ↦
+          Quaternion.dualNumberEquiv.symm
+            ((rVal (e.symm k).1 : ℍ[ℝ]), (RVal (e.symm k).1 (e.symm k).2 : ℍ[ℝ])) := by
+  obtain ⟨V, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_nonneg, hr_strict, hRVal_mono, _,
+    he_ord, hV_diag⟩ := exists_dualQuatUnitary_phiCongruence_unitPureImag_nonneg hφ hB
+  exact ⟨V, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_nonneg, hr_strict, hRVal_mono,
+    he_ord, hV_diag⟩
 
 end UnitPureImagCase
 
@@ -410,6 +438,8 @@ theorem exists_dualQuatUnitary_phiCongruence_nonrealNonpure {n : ℕ} {φ : ℍ[
       (rVal : Fin r → ℝ) (RVal : ∀ s : Fin r, Fin (m s) → ℝ)
       (e : (Σ s : Fin r, Fin (m s)) ≃ Fin n),
       (∀ s, 0 < m s) ∧ (∑ s, m s = n) ∧ StrictMono rVal ∧ (∀ s, Monotone (RVal s)) ∧
+      (∀ p q : Σ s : Fin r, Fin (m s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
       W.1 * A * phiConjTranspose φ W.1 =
         Matrix.diagonal fun k ↦
           Quaternion.dualNumberEquiv.symm
@@ -521,7 +551,8 @@ theorem exists_dualQuatUnitary_phiCongruence_nonrealNonpure {n : ℕ} {φ : ℍ[
       _ = (star (quatToDualQuat φ) * quatToDualQuat φ) * fε (star (U.1ᴴ j i)) := by
             rw [← mul_assoc]
       _ = fε (star (U.1ᴴ j i)) := by rw [h2_dual, one_mul]
-  refine ⟨⟨W, hW_unit⟩, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_strict, hRVal_mono, ?_⟩
+  refine ⟨⟨W, hW_unit⟩, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_strict, hRVal_mono,
+    he_ord, ?_⟩
   rw [hW_phi, hW_star, ← hCA, ← hmap_mul, ← hmap_mul, hU_diag]
   refine Matrix.ext fun i j ↦ ?_
   dsimp only [Matrix.map, Matrix.of_apply]
@@ -547,6 +578,8 @@ theorem exists_dualQuatUnitary_phiCongruence_diag {n : ℕ} {φ : ℍ[ℝ]}
       (rVal : Fin r → ℝ) (RVal : ∀ s : Fin r, Fin (m s) → ℝ)
       (e : (Σ s : Fin r, Fin (m s)) ≃ Fin n),
       (∀ s, 0 < m s) ∧ (∑ s, m s = n) ∧ StrictMono rVal ∧ (∀ s, Monotone (RVal s)) ∧
+      (∀ p q : Σ s : Fin r, Fin (m s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
       W.1 * A * phiConjTranspose φ W.1 =
         Matrix.diagonal fun k ↦
           Quaternion.dualNumberEquiv.symm
@@ -554,27 +587,43 @@ theorem exists_dualQuatUnitary_phiCongruence_diag {n : ℕ} {φ : ℍ[ℝ]}
   rcases unitQuatSphere_trichotomy hφ with h1 | hm1 | hS | hS'
   · exact exists_dualQuatUnitary_phiCongruence_one_or_neg_one (Or.inl h1) hA
   · exact exists_dualQuatUnitary_phiCongruence_one_or_neg_one (Or.inr hm1) hA
-  · obtain ⟨W, r, m, rVal, RVal, e, hm_pos, hm_sum, _, hr_strict, hRVal_mono, hW_diag⟩ :=
-      exists_dualQuatUnitary_phiCongruence_unitPureImag hS hA
-    exact ⟨W, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_strict, hRVal_mono, hW_diag⟩
+  · obtain ⟨W, r, m, rVal, RVal, e, hm_pos, hm_sum, _, hr_strict, hRVal_mono,
+      he_ord, hW_diag⟩ := exists_dualQuatUnitary_phiCongruence_unitPureImag hS hA
+    exact ⟨W, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_strict, hRVal_mono, he_ord, hW_diag⟩
   · exact exists_dualQuatUnitary_phiCongruence_nonrealNonpure hS' hA
 
-/-- **Remark 4.16**: When $\phi \in \mathbb{S}$, the primal diagonal entries of $\Lambda$ in the
+/-- **Remark 4.16**: When $\phi \in \mathbb{S}$, the diagonal entries of $\Lambda$ in the
 unitary $\phi$-congruence diagonalization $W A W^{*\phi} = \Lambda$ can additionally be taken
-nonnegative ($0 \le r_1 < \dots < r_r$). -/
+nonnegative in the dual-number order ($0 \le r_s + R_{sj}\varepsilon$, i.e., $0 \le r_s$ and
+$r_s = 0 \implies 0 \le R_{sj}$). -/
 theorem exists_dualQuatUnitary_phiCongruence_nonneg_of_mem_unitPureImag {n : ℕ} {φ : ℍ[ℝ]}
     (hφ : φ ∈ unitPureImagQuatSphere) {A : Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]}
     (hA : IsPhiHermitian φ A) :
     ∃ (W : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ[ε]])) (r : ℕ) (m : Fin r → ℕ)
       (rVal : Fin r → ℝ) (RVal : ∀ s : Fin r, Fin (m s) → ℝ)
       (e : (Σ s : Fin r, Fin (m s)) ≃ Fin n),
-      (∀ s, 0 < m s) ∧ (∑ s, m s = n) ∧ (∀ s, 0 ≤ rVal s) ∧ StrictMono rVal ∧
-      (∀ s, Monotone (RVal s)) ∧
+      (∀ s, 0 < m s) ∧ (∑ s, m s = n) ∧ (∀ s, 0 ≤ rVal s) ∧
+      (∀ s, rVal s = 0 → ∀ j, 0 ≤ RVal s j) ∧
+      (∀ s j, DualNumber.leLex 0 (inl (rVal s) + inr (RVal s j) : ℝ[ε])) ∧
+      StrictMono rVal ∧ (∀ s, Monotone (RVal s)) ∧
+      (∀ p q : Σ s : Fin r, Fin (m s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
       W.1 * A * phiConjTranspose φ W.1 =
         Matrix.diagonal fun k ↦
           Quaternion.dualNumberEquiv.symm
-            ((rVal (e.symm k).1 : ℍ[ℝ]), (RVal (e.symm k).1 (e.symm k).2 : ℍ[ℝ])) :=
-  exists_dualQuatUnitary_phiCongruence_unitPureImag hφ hA
+            ((rVal (e.symm k).1 : ℍ[ℝ]), (RVal (e.symm k).1 (e.symm k).2 : ℍ[ℝ])) := by
+  obtain ⟨W, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_nonneg, hr_strict, hRVal_mono,
+    hRVal_nonneg, he_ord, hW_diag⟩ :=
+    exists_dualQuatUnitary_phiCongruence_unitPureImag_nonneg hφ hA
+  refine ⟨W, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_nonneg, hRVal_nonneg, ?_,
+    hr_strict, hRVal_mono, he_ord, hW_diag⟩
+  intro s j
+  rw [DualNumber.zero_leLex_iff]
+  simp only [TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inl, TrivSqZeroExt.fst_inr,
+    TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl, TrivSqZeroExt.snd_inr, add_zero, zero_add]
+  rcases eq_or_lt_of_le (hr_nonneg s) with hs0 | hs_pos
+  · exact Or.inr ⟨hs0.symm, hRVal_nonneg s hs0.symm j⟩
+  · exact Or.inl hs_pos
 
 end NonrealNonpureAndMainTheorem
 
@@ -593,6 +642,8 @@ theorem exists_nondegenerate_skewHermitian_diag_fin_two :
         (e : (Σ s : Fin r, Fin (k s)) ≃ Fin 2),
         (∀ s, 0 < k s) ∧ (∑ s, k s = 2) ∧ (∀ s, 0 ≤ rVal s) ∧ StrictMono rVal ∧
         (∀ s, Monotone (RVal s)) ∧
+        (∀ p q : Σ s : Fin r, Fin (k s),
+          e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
         W.1 * A * W.1ᴴ =
           (Matrix.diagonal fun m ↦
             Quaternion.dualNumberEquiv.symm
@@ -610,10 +661,10 @@ theorem exists_nondegenerate_skewHermitian_diag_fin_two :
     intro h
     have h1 := congrArg (fun M ↦ (M 1 1).imI) h
     simp [A] at h1
-  obtain ⟨W, r, k, rVal, RVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, hRVal_mono, hW_diag, _⟩ :=
-    exists_dualQuatUnitary_skewHermitian_diag hA
+  obtain ⟨W, r, k, rVal, RVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, hRVal_mono,
+    he_ord, hW_diag, _⟩ := exists_dualQuatUnitary_skewHermitian_diag hA
   exact ⟨A, hA, h01, hsnd, W, r, k, rVal, RVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict,
-    hRVal_mono, hW_diag⟩
+    hRVal_mono, he_ord, hW_diag⟩
 
 /-- Non-vacuity witness for Theorem 4.15: for $\phi = \boldsymbol{i} \in \mathbb{S} \subseteq
 \mathbb{S}^3$, there exists a non-diagonal $2 \times 2$ $\phi$-Hermitian dual quaternion matrix
@@ -626,6 +677,8 @@ theorem exists_nondegenerate_phiHermitian_diag_fin_two :
         (rVal : Fin r → ℝ) (RVal : ∀ s : Fin r, Fin (m s) → ℝ)
         (e : (Σ s : Fin r, Fin (m s)) ≃ Fin 2),
         (∀ s, 0 < m s) ∧ (∑ s, m s = 2) ∧ StrictMono rVal ∧ (∀ s, Monotone (RVal s)) ∧
+        (∀ p q : Σ s : Fin r, Fin (m s),
+          e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
         W.1 * B * phiConjTranspose φ W.1 =
           Matrix.diagonal fun k ↦
             Quaternion.dualNumberEquiv.symm
@@ -650,10 +703,10 @@ theorem exists_nondegenerate_phiHermitian_diag_fin_two :
     intro h
     have h1 := congrArg (fun M ↦ (M 1 1).imJ) h
     simp [B] at h1
-  obtain ⟨W, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_strict, hRVal_mono, hW_diag⟩ :=
-    exists_dualQuatUnitary_phiCongruence_diag hphi_sphere hB
+  obtain ⟨W, r, m, rVal, RVal, e, hm_pos, hm_sum, hr_strict, hRVal_mono,
+    he_ord, hW_diag⟩ := exists_dualQuatUnitary_phiCongruence_diag hphi_sphere hB
   exact ⟨quatI, B, hphi_sphere, hB, h01, hsnd, W, r, m, rVal, RVal, e, hm_pos, hm_sum,
-    hr_strict, hRVal_mono, hW_diag⟩
+    hr_strict, hRVal_mono, he_ord, hW_diag⟩
 
 end NonVacuityWitnesses
 

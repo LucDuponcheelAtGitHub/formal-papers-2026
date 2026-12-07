@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2604.26764v1` — *When all parallel sets of a $C^1$-hypersurface are nowhere $C^1$-regular*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Two statements in `Level_sets_that_are_nowhere_regular.tex` (`arXiv:2604.26764v1`, Mario Santilli, *When all parallel sets of a $C^1$-hypersurface are nowhere $C^1$-regular*) leave the ambient dimension condition $2 \le n$ implicit and fail when $n = 1$. Below are the exact source locations, Lean counterexamples, and formalized statements under the explicit dimension hypothesis $2 \le n$.

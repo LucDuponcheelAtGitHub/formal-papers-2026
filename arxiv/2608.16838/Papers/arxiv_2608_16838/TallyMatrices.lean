@@ -43,12 +43,12 @@ Aznag, Bowers, Cummings, Hartline, vonAllmen, and Waggoner, "Sample Complexity o
 
 ## Source correspondence
 
-* `arxiv-main.tex`: Section 2.3 (`\label{def:tally-matrix}`,
+* `arxiv-main.tex`: Section 2.3 (`Definition 8`,
   sample-order-invariant tally-matrix expectation).
 
 ## Formalization Notes
 
-In `\label{def:multinomial-distribution}` (`arxiv-main.tex:308`), the inner product limit in
+In `Definition 9` (`arxiv-main.tex:308`), the inner product limit in
 $\prod_{i=1}^n \prod_{j=1}^n (q_{i,j}!)$ uses $n$ instead of $m$; we formalize the intended
 $n \times m$ product over `Fin n × Fin m`.
 -/
@@ -66,7 +66,7 @@ public section
 
 section TallyMatrices
 
-/-- A tally matrix (`\label{def:tally-matrix}`, `C(k, n × m)`) is an `n × m` matrix of
+/-- A tally matrix (`Definition 8`, `C(k, n × m)`) is an `n × m` matrix of
 nonnegative integers summing to `k`. -/
 @[ext]
 structure TallyMatrix (k n m : ℕ) where

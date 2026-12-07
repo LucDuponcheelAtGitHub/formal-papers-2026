@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_29891.SubseqCompactness
 # Global Cauchy Problem for the Two-Component Becker--Döring System
 
 This module establishes Theorem 1.2 of Jens Scholten, *Long Time Behaviour of the Two-Component
-Becker--Döring System* (`arXiv:2609.29891v1`), under standard Lean axioms:
+Becker--Döring System* (`arXiv:2609.29891v2`), under standard Lean axioms:
 
 1. **Global existence (`mcBDCauchy`)**: for every initial datum $c^0 \in X^+$ under sublinear
    non-negative coagulation rates (`HasSublinearCoag a aDot`) and non-negative fragmentation rates,
@@ -37,14 +37,14 @@ rates and initial masses is established in `StrictPositivity.lean`.
 
 ## Source correspondence
 
-* Theorem 1.2 (`mcBDCauchy`): `Introduction.tex` lines 76–78 (`arXiv:2609.29891v1`).
+* Theorem 1.2 (`mcBDCauchy`): `Introduction.tex` lines 76–78 (`arXiv:2609.29891v2`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal
 

@@ -31,12 +31,12 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 
 /-!
-# Appendix 5.2 (Solutions & Errata): C-Metric Optical Coordinate and Null Force-Free Family
+# Appendix 5.2: C-Metric Optical Coordinate and Null Force-Free Family
 
-This module builds on `Papers.«arxiv-2603.14046».CMetricGeometry` to formalize the
-electromagnetic solutions and errata analysis of Appendix 5.2 (`\label{CMetric}`) of Govind
-Menon and Rakshak Adhikari, *Further Results on Null and Force-free Electromagnetic Fields*,
-`arXiv:2603.14046v1` (lines 821--833):
+This module builds on `Papers.arxiv_2603_14046.CMetricGeometry` to formalize the electromagnetic
+solutions and formula-correction analysis of Appendix 5.2 of Govind Menon and Rakshak Adhikari,
+*Further Results on Null and Force-free Electromagnetic Fields*, `arXiv:2603.14046v1`
+(lines 821--833):
 
 * The local optical coordinate $\beta(t, x, y, \varphi) = t - \int_{y_0}^y H(\eta)^{-1}\,d\eta$
   on `cMetricSubdomain A M y₁ y₂`, satisfying $l(\beta) = 0$ (`cMetric_mvfderiv_beta_l`).
@@ -47,7 +47,7 @@ Menon and Rakshak Adhikari, *Further Results on Null and Force-free Electromagne
   (3AMx^2 + x)\,A_0(\beta, x, \phi)\bigr)\,d\phi + \tilde{B}(\beta, x)$, proving
   `cMetricFieldForm_isClosed`, `cMetricFieldForm_isNull`, `cMetricFieldForm_current_mem_span`,
   and `cMetricFieldForm_isForceFree`.
-* The errata counterexample `errata_cMetric_printed_not_closed`, showing that replacing
+* The counterexample `errata_cMetric_printed_not_closed`, showing that replacing
   $\partial_x A_0$ by the printed $\partial_\varphi A_0$ fails $dF = 0$.
 
 ## Source correspondence
@@ -1084,7 +1084,7 @@ theorem cMetricFieldForm_isNullForceFreeSolution :
 
 end CMetricOpticalAndFFE
 
-/-! ### 2. Errata Counterexample for the Printed C-Metric Formula -/
+/-! ### 2. Counterexample for the Printed C-Metric Formula -/
 
 section CMetricErrata
 
@@ -1097,7 +1097,7 @@ private theorem contDiff_cMetricB0PrintedFun (A M : ℝ) {A₀ : EuclideanSpace 
     ContDiff ℝ ∞ (cMetricB0PrintedFun A M A₀ Btilde) :=
   contDiff_cMetricB0Core A M 2 hA₀ hBt
 
-/-- Printed C-metric 2-form from `Arxiv_macro.tex` eqs. (825)--(829) using $\partial_\varphi A_0$
+/-- Printed C-metric 2-form from `Arxiv_macro.tex` lines 825--829 using $\partial_\varphi A_0$
 in the integrand for $B(\beta, x, \varphi)$. -/
 def cMetricFieldFormPrinted (A M : ℝ) (hA : A ≠ 0) (y₁ y₂ : ℝ)
     (hH : ∀ η ∈ Set.Ioo y₁ y₂, 0 < cMetricH A M η)
@@ -1107,7 +1107,7 @@ def cMetricFieldFormPrinted (A M : ℝ) (hA : A ≠ 0) (y₁ y₂ : ℝ)
   cMetricFieldFormOf A M hA y₁ y₂ hH A₀ hA₀ (cMetricB0PrintedFun A M A₀ Btilde)
     (contDiff_cMetricB0PrintedFun A M hA₀ hBt)
 
-/-- Errata counterexample for `Arxiv_macro.tex` line 827 (`\label{CMetric}`): at $A = 1$,
+/-- Counterexample for `Arxiv_macro.tex` line 827 (Appendix 5.2): at $A = 1$,
 $M = 1/10$, $A_0(\beta, x, \varphi) = x$, $\tilde{B} = 0$, and $p_0 = (0, 0, 2, 0)$, the printed
 formula gives $dF(\partial_t, \partial_x, \partial_\varphi) = -1 \ne 0$, so $F$ is not closed. -/
 theorem errata_cMetric_printed_not_closed :

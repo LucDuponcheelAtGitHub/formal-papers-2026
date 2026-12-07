@@ -1,8 +1,10 @@
-# Formalization of *No Subspace to Track: Non-Identifiability and Optimizer State in Low-Rank Training* (`arXiv:2607.05872v1`)
+# Formalization of *No Subspace to Track: Non-Identifiability and Optimizer State in Low-Rank Training* (`arXiv:2607.05872v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of the mathematical definitions,
 constructions, lemmas, propositions, theorems, and remarks from Noel Thomas, *No Subspace to Track:
-Non-Identifiability and Optimizer State in Low-Rank Training* (`arXiv:2607.05872v1`).
+Non-Identifiability and Optimizer State in Low-Rank Training* (`arXiv:2607.05872v2`).
 
 All declarations are isolated inside `namespace Papers.arxiv_2607_05872` and proved strictly
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and
@@ -15,7 +17,7 @@ scope.
 ## Formalization Notes
 
 All items below correspond strictly to compiled LaTeX source in the source archive
-(`arXiv:2607.05872v1`). Every counterexample and adjusted formulation is proved in Lean 4 strictly under
+(`arXiv:2607.05872v2`). Every counterexample and adjusted formulation is proved in Lean 4 strictly under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Spectral Coverage: Ratio of Expectations vs. Expectation of Ratio
@@ -89,7 +91,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *No Subspace to Track: Non-Identifiability and Optimizer State in Low-Rank Training*
 - **Author(s)**: Noel Thomas
 - **Copyright**: Copyright © 2026 Noel Thomas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.05872 (`arXiv:2607.05872v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2607.05872 (`arXiv:2607.05872v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

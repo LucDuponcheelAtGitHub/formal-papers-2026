@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Basic.ENNReal.Real
 
 Formalizes the relative Hamming distance $\mathsf{dist}(u, v)$ and set distance
 $\mathsf{dist}(u, S)$ from Section 2 (`main.tex:406`) of Huang–Lee–Raffel–Tang
-(`arXiv:2608.03174`), connecting them to Mathlib's `hammingDist` and providing
+(`arXiv:2608.03174v1`), connecting them to Mathlib's `hammingDist` and providing
 polynomial-time Boolean decision procedures for rational distance thresholds.
 
 ## Main definitions

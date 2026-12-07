@@ -41,8 +41,9 @@ neighborhoods*, `main.tex:255-338`):
   with unconditional soundness, rejection probability `≤ 1 / 2`, and `O((2 - ε) ^ n)` multi-tape
   TM time, space, and coin length.
 * `Papers.arxiv_2607_27159.lemma_degen`: formal statement of `Lemma lem:degen`
-  (`main.tex:255-265`) as `SolvesWithErrorInTimeO (degenPromise k (degenDegree k c) c η)
-  (encProfileInput k) (ErrorModel.oneSidedRP (1 / 2) ...) (fun x => (2 - ε) ^ x.G.n)`.
+  (`main.tex:255-265`) as `∃ d, ∀ {η}, 0 < η → ∃ ε, ... SolvesWithErrorInTimeO
+  (degenPromise k d c η) (encProfileInput k) (ErrorModel.oneSidedRP (1 / 2) ...)
+  (fun x => (2 - ε) ^ x.G.n)`.
 -/
 
 public section
@@ -1053,17 +1054,19 @@ theorem lemma_degen_raw (k c : ℕ) {η : ℝ} (hη : 0 < η) :
       exact degenVerifier_complete_prob hk hηq_lt_half hcd hD8 hcorr_z hmem_q
 
 /-- **Lemma `lem:degen` (`main.tex:255-265`)** (*Speedup for many mostly-light neighborhoods*):
-for every `k, c : ℕ` and `η > 0`, taking `d = degenDegree k c`, there exists `ε ∈ (0, 1)` such
-that `degenPromise k d c η` is solved with one-sided `RP` error `1 / 2` in time
-`O((2 - ε) ^ n)`. -/
-theorem lemma_degen (k c : ℕ) {η : ℝ} (hη : 0 < η) :
-    ∃ (d : ℕ) (ε : ℝ), 0 < ε ∧ ε < 1 ∧
-      SolvesWithErrorInTimeO (degenPromise k d c η) (encProfileInput k)
-        (ErrorModel.oneSidedRP (1 / 2) (by norm_num) (by norm_num))
-        (fun x => (2 - ε) ^ x.G.n) := by
+for every `k, c : ℕ`, there exists `d : ℕ` (namely `degenDegree k c`) such that for every
+`η > 0`, there exists `ε ∈ (0, 1)` such that `degenPromise k d c η` is solved with one-sided
+`RP` error `1 / 2` in time `O((2 - ε) ^ n)`. -/
+theorem lemma_degen (k c : ℕ) :
+    ∃ (d : ℕ), ∀ {η : ℝ}, 0 < η →
+      ∃ (ε : ℝ), 0 < ε ∧ ε < 1 ∧
+        SolvesWithErrorInTimeO (degenPromise k d c η) (encProfileInput k)
+          (ErrorModel.oneSidedRP (1 / 2) (by norm_num) (by norm_num))
+          (fun x => (2 - ε) ^ x.G.n) := by
+  refine ⟨degenDegree k c, fun {η} hη => ?_⟩
   obtain ⟨ε, ℓ, V, Tℓ, Sℓ, Tv, Sv, C, hε0, hε1, hℓ, hV, _, _, htime, hsound, hcomp⟩ :=
     lemma_degen_raw k c hη
-  refine ⟨degenDegree k c, ε, hε0, hε1, ℓ, V, Tℓ, Sℓ, Tv, Sv, C, hℓ, hV, ?_, hcomp, ?_⟩
+  refine ⟨ε, hε0, hε1, ℓ, V, Tℓ, Sℓ, Tv, Sv, C, hℓ, hV, ?_, hcomp, ?_⟩
   · intro x w hw
     have h := htime x w hw
     have h1 : (0 : ℝ) ≤ (Sℓ x : ℝ) := Nat.cast_nonneg _

@@ -42,7 +42,8 @@ and SE/WSM adjoint error bounds for `arXiv:2605.17232v5` under standard Lean axi
 
 ## References
 
-* `main.tex` (`arXiv:2605.17232v5`): `\label{lemma:error_bound_LSE}`, `\label{lemma:L3_formulate}`.
+* `main.tex` (`arXiv:2605.17232v5`): `Lemma E.6` (`main.tex:1324-1330`),
+  `Lemma E.13` (`main.tex:1539-1557`).
 -/
 
 public section
@@ -362,7 +363,7 @@ theorem forwardMarginalGeneral_scaledProdGen_eq {S : Type*} [Fintype S] [Decidab
 
 end GeneralForwardAndDuality
 
-/-! ### 2. Equivalence of the three formulations of `L_3` (Lemma 9.13) -/
+/-! ### 2. Equivalence of the three formulations of `L_3` (`Lemma E.13`) -/
 
 section CubicRemainderFormulations
 
@@ -739,7 +740,7 @@ theorem wrsmLoss_le_two_seLoss_add_cubic_general {Q : ℝ → Matrix Ω Ω ℝ} 
 
 end GeneralWRSMLossBounds
 
-/-! ### 4. General-rate SE and WSM error bounds (Lemmas 9.6, 9.9, Corollaries 9.7, 9.10) -/
+/-! ### 4. General-rate SE and WSM error bounds (`Lemmas E.6, E.9`, `Corollaries E.7, E.10`) -/
 
 section GeneralErrorBounds
 

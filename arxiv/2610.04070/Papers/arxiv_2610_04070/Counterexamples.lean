@@ -45,17 +45,24 @@ standing nonnegativity and domain assumptions:
      `π' = w₂ • π₁ + (1 - w₂) • π₂` of basis dual vectors yields strictly positive multipliers
      `π' > 0` with negative dual slack and an invalid optimality cut exceeding the true recourse
      value.
-4. **Unboundedness and coupled-dual gap in the literal Appendix A SCND dual**:
+4. **Unboundedness, weight typo, and coupled-dual gap in the literal Appendix A SCND dual**:
    - `erratum4_literal_scnd_dual_unbounded_with_primal_feasible`: on a primal-feasible nonnegative
      SCND instance, the literal Appendix A dual subproblem is unbounded above because the lower
      arc-threshold dual multiplier enters the third dual constraint with a minus sign and does not
      appear in the dual objective.
-   - `erratum4_dc_capacity_symbol_split_unbounded` and `erratum4_coupled_arc_dual_strict_gap`:
-     even when lower-threshold multipliers vanish, the split between the arc-capacity dual symbol
-     in the objective and the DC-capacity dual symbol in the processing constraint leaves the DC
-     capacity dual multiplier unconstrained, and once the DC capacity symbol is aligned with the
-     objective symbol, nonnegativity of the arc-capacity multiplier forces a nonpositive arc term
-     and a strict duality gap below the true weighted second-stage optimal value.
+   - `erratum4_dc_capacity_symbol_split_unbounded`: even when lower-threshold multipliers vanish,
+     the split between the arc-capacity dual symbol in the objective and the DC-capacity dual
+     symbol in the processing constraint leaves the DC capacity dual multiplier unconstrained.
+   - `erratum4_weight_typo_strict_gap`: on `cex4GapSCND` at `w = 1 / 4`, once `alpha9 = 0`,
+     `alpha10 = 0`, `alpha11 = 0`, and `alpha8DC = alpha7 (Sum.inr _)`, the printed weight typo
+     `v_{kl}^m + w * r_{kl}^m` (instead of `w * v_{kl}^m + (1 - w) * r_{kl}^m`) in the third
+     dual constraint causes a strict gap `11 / 2 < 13 / 2`, whereas the exact dual achieves `13 / 2`
+     with zero arc-bound multipliers.
+   - `erratum4_coupled_arc_dual_strict_gap`: on the two-supplier instance `cex4ArcGapSCND` (where
+     DC-to-customer transport cost and emission are zero, eliminating any weight-typo effect),
+     coupling the arc upper and lower dual variables into a single nonnegative multiplier
+     `alpha8Arc` causes a strict duality gap `4 < 6` even in the exact `ScndDualVar` formulation,
+     while the uncoupled exact dual closes the gap to `6` with `0 < arcUpperDual`.
 
 ## Main declarations
 
@@ -72,20 +79,23 @@ standing nonnegativity and domain assumptions:
 - `Papers.arxiv_2610_04070.cex4GapSCND`, `Papers.arxiv_2610_04070.cex4GapSchedule`,
   `Papers.arxiv_2610_04070.cex4GapSCND_secondStage_opt`,
   `Papers.arxiv_2610_04070.erratum4_dc_capacity_symbol_split_unbounded`,
+  `Papers.arxiv_2610_04070.erratum4_weight_typo_strict_gap`
+- `Papers.arxiv_2610_04070.cex4ArcGapSCND`, `Papers.arxiv_2610_04070.cex4ArcGapSchedule`,
+  `Papers.arxiv_2610_04070.cex4ArcGapSCND_secondStage_opt`,
+  `Papers.arxiv_2610_04070.cex4ArcGapSCND_exactDual_attains_opt`,
   `Papers.arxiv_2610_04070.erratum4_coupled_arc_dual_strict_gap`
 
 ## Source correspondence
 
-Counterexample witnesses formalizing the mathematical discrepancies documented in the source
-discrepancies
-for Sections 2 and 3.1 and Appendix A of `arXiv:2610.04070`.
+Counterexample witnesses formalizing the mathematical discrepancies documented for Sections 2 and
+3.1 and Appendix A of `arXiv:2610.04070v1`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for detailed discussion of each discrepancy.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -108,7 +118,7 @@ def cex1OptMILP : BiobjectiveMILP (Fin 1) (Fin 1) (Fin 1) where
 
 /-- Definitional unfolding of `cex1OptMILP`. -/
 lemma cex1OptMILP_def :
-    cex1OptMILP = ⟨![1], ![1], ![1], ![3], Matrix.of ![![1]], Matrix.of ![![1]], ![1]⟩ := rfl
+    cex1OptMILP = ⟨![1], ![1], ![1], ![3], Matrix.of ![![1]], Matrix.of ![![1]], ![1]⟩ := by rfl
 
 /-- `cex1OptMILP` satisfies `BiobjectiveMILP.IsStandardNonneg`. -/
 theorem cex1OptMILP_isStandardNonneg : cex1OptMILP.IsStandardNonneg := by
@@ -176,7 +186,7 @@ def cex1FeasMILP : BiobjectiveMILP (Fin 1) (Fin 1) (Fin 1) where
 
 /-- Definitional unfolding of `cex1FeasMILP`. -/
 lemma cex1FeasMILP_def :
-    cex1FeasMILP = ⟨![1], ![1], ![1], ![1], 0, Matrix.of ![![-1]], ![1]⟩ := rfl
+    cex1FeasMILP = ⟨![1], ![1], ![1], ![1], 0, Matrix.of ![![-1]], ![1]⟩ := by rfl
 
 /-- `cex1FeasMILP` satisfies `BiobjectiveMILP.IsStandardNonneg`. -/
 theorem cex1FeasMILP_isStandardNonneg : cex1FeasMILP.IsStandardNonneg := by
@@ -241,7 +251,7 @@ def cex2MILP : BiobjectiveMILP (Fin 1) (Fin 1) (Fin 2) where
 
 /-- Definitional unfolding of `cex2MILP`. -/
 lemma cex2MILP_def :
-    cex2MILP = ⟨![1], ![1], ![1, 10], ![10, 1], 0, Matrix.of ![![1, 1]], ![1]⟩ := rfl
+    cex2MILP = ⟨![1], ![1], ![1, 10], ![10, 1], 0, Matrix.of ![![1, 1]], ![1]⟩ := by rfl
 
 /-- `cex2MILP` satisfies `BiobjectiveMILP.IsStandardNonneg`. -/
 theorem cex2MILP_isStandardNonneg : cex2MILP.IsStandardNonneg := by
@@ -265,7 +275,7 @@ def cex2Basis : SimplexBasis cex2MILP.E where
     exact isUnit_one
 
 /-- Definitional unfolding of `cex2Basis.cols`. -/
-lemma cex2Basis_cols : cex2Basis.cols = ![Sum.inl 0, Sum.inr 1] := rfl
+lemma cex2Basis_cols : cex2Basis.cols = ![Sum.inl 0, Sum.inr 1] := by rfl
 
 private lemma cex2Basis_basicValues (rhs : Fin 2 → ℝ) :
     cex2Basis.basicValues rhs = ![rhs 0, rhs 1 - rhs 0] := by
@@ -484,7 +494,7 @@ lemma cex4UnboundedSCND_def :
     cex4UnboundedSCND =
       ⟨fun _ _ ↦ 1, fun _ ↦ 1, fun _ _ ↦ 1, fun _ ↦ 1, fun _ ↦ 1, fun _ _ ↦ 1,
         fun _ _ ↦ 1, fun _ _ ↦ 0, fun _ _ ↦ 2, fun _ ↦ 1, fun _ _ ↦ 1, fun _ _ ↦ 1,
-        fun _ ↦ 1, 1, 1⟩ := rfl
+        fun _ ↦ 1, 1, 1⟩ := by rfl
 
 /-- `cex4UnboundedSCND` satisfies `SupplyChainInstance.IsNonneg`. -/
 theorem cex4UnboundedSCND_isNonneg : cex4UnboundedSCND.IsNonneg := by
@@ -503,7 +513,7 @@ def cex4UnboundedSchedule : SupplyChainSchedule Unit Unit Unit Unit Unit Unit wh
 /-- Definitional unfolding of `cex4UnboundedSchedule`. -/
 lemma cex4UnboundedSchedule_def :
     cex4UnboundedSchedule =
-      ⟨fun _ _ ↦ true, fun _ _ ↦ true, fun _ _ ↦ 1, fun _ _ ↦ 1⟩ := rfl
+      ⟨fun _ _ ↦ true, fun _ _ ↦ true, fun _ _ ↦ 1, fun _ _ ↦ 1⟩ := by rfl
 
 /-- `cex4UnboundedSchedule` is primal feasible for `cex4UnboundedSCND`. -/
 theorem cex4UnboundedSchedule_isFeasible :
@@ -567,7 +577,7 @@ lemma cex4GapSCND_def :
         fun a _ ↦ Sum.elim (fun _ ↦ 1) (Sum.elim (fun _ ↦ 1) (fun _ ↦ 0)) a,
         fun _ _ ↦ 0, fun _ _ ↦ 1, fun _ ↦ 1, fun _ _ ↦ 1,
         fun a _ ↦ Sum.elim (fun _ ↦ 1) (Sum.elim (fun _ ↦ 1) (fun _ ↦ 2)) a,
-        fun _ ↦ 1, 1, 1⟩ := rfl
+        fun _ ↦ 1, 1, 1⟩ := by rfl
 
 /-- `cex4GapSCND` satisfies `SupplyChainInstance.IsNonneg`. -/
 theorem cex4GapSCND_isNonneg : cex4GapSCND.IsNonneg := by
@@ -589,7 +599,7 @@ def cex4GapSchedule : SupplyChainSchedule Unit Unit Unit Unit Unit Unit where
 /-- Definitional unfolding of `cex4GapSchedule`. -/
 lemma cex4GapSchedule_def :
     cex4GapSchedule =
-      ⟨fun _ _ ↦ true, fun _ _ ↦ true, fun _ _ ↦ 1, fun _ _ ↦ 1⟩ := rfl
+      ⟨fun _ _ ↦ true, fun _ _ ↦ true, fun _ _ ↦ 1, fun _ _ ↦ 1⟩ := by rfl
 
 /-- `cex4GapSchedule` is primal feasible for `cex4GapSCND`. -/
 theorem cex4GapSchedule_isFeasible : IsScndFeasible cex4GapSCND cex4GapSchedule := by
@@ -686,8 +696,10 @@ theorem erratum4_dc_capacity_symbol_split_unbounded :
 /-- Once the DC capacity dual symbol `alpha8DC` in the literal Appendix A constraints is aligned
 with `alpha7 (Sum.inr _)` (and `0 ≤ alpha7`), any `LiteralScndDualVar` on `cex4GapSCND` at
 `w = 1 / 4` with `alpha9 = 0`, `alpha10 = 0`, `alpha11 = 0`, and `0 ≤ alpha8Arc` has objective
-at most `11 / 2`, leaving a strict gap below the true second-stage optimal value `13 / 2`. -/
-theorem erratum4_coupled_arc_dual_strict_gap :
+at most `11 / 2`, leaving a strict gap below the true second-stage optimal value `13 / 2` due to
+the printed weight typo `v_{kl}^m + w * r_{kl}^m` (instead of `w * v_{kl}^m + (1 - w) * r_{kl}^m`)
+in the third dual constraint. -/
+theorem erratum4_weight_typo_strict_gap :
     cex4GapSCND.IsNonneg ∧
     IsScndFeasible cex4GapSCND cex4GapSchedule ∧
     (∀ sol' : SupplyChainSchedule Unit Unit Unit Unit Unit Unit,
@@ -737,6 +749,214 @@ theorem erratum4_coupled_arc_dual_strict_gap :
   refine ⟨hObjLe, ?_⟩
   rw [cex4GapSchedule_weightedSecondStageCost]
   norm_num
+
+/-- Two-supplier SCND instance (`I = Bool`) with `demand = 2`, a cheap arc from supplier `false`
+capped at `maxCapacity = 1`, an expensive arc from supplier `true` with `maxCapacity = 2`, and zero
+variable transport cost/emission (`varTransportCost = 0`, `transportEmission = 0`), isolating the
+coupled arc dual defect from the third-constraint weight typo. -/
+def cex4ArcGapSCND : SupplyChainInstance Bool Unit Unit Unit Unit Unit where
+  fixedOpenCost := fun _ _ ↦ 1
+  supplierProcCost := fun i ↦ if i then 2 else 0
+  facilityProcCost := fun _ _ ↦ 1
+  supplierCap := fun _ ↦ 4
+  facilityCap := fun _ ↦ 4
+  fixedTransportCost := fun _ _ ↦ 1
+  varTransportCost := fun _ _ ↦ 0
+  minVolume := fun _ _ ↦ 0
+  maxCapacity := fun a _ ↦ match a with | Sum.inl (false, _) => 1 | _ => 2
+  supplierEmission := fun i ↦ if i then 2 else 0
+  facilityEmission := fun _ _ ↦ 1
+  transportEmission := fun _ _ ↦ 0
+  demand := fun _ ↦ 2
+  maxPlants := 1
+  maxDCs := 1
+
+/-- Definitional unfolding of `cex4ArcGapSCND`. -/
+lemma cex4ArcGapSCND_def :
+    cex4ArcGapSCND =
+      ⟨fun _ _ ↦ 1, fun i ↦ if i then 2 else 0, fun _ _ ↦ 1, fun _ ↦ 4, fun _ ↦ 4,
+        fun _ _ ↦ 1, fun _ _ ↦ 0, fun _ _ ↦ 0,
+        fun a _ ↦ match a with | Sum.inl (false, _) => 1 | _ => 2,
+        fun i ↦ if i then 2 else 0, fun _ _ ↦ 1, fun _ _ ↦ 0, fun _ ↦ 2, 1, 1⟩ := by rfl
+
+/-- `cex4ArcGapSCND` satisfies `SupplyChainInstance.IsNonneg`. -/
+theorem cex4ArcGapSCND_isNonneg : cex4ArcGapSCND.IsNonneg := by
+  rw [SupplyChainInstance.isNonneg_iff]
+  refine ⟨fun _ _ ↦ ?_, fun i ↦ ?_, fun _ _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_,
+    fun _ _ ↦ ?_, fun _ _ ↦ ?_, fun _ _ ↦ ?_, fun a _ ↦ ?_, fun i ↦ ?_,
+    fun _ _ ↦ ?_, fun _ _ ↦ ?_, fun _ ↦ ?_⟩ <;>
+    (try cases i) <;>
+    (try rcases a with ⟨_ | _, _⟩ | ⟨_, _⟩ | ⟨_, _⟩) <;>
+    norm_num [cex4ArcGapSCND_def]
+
+/-- Primal-feasible schedule on `cex4ArcGapSCND` routing `1` unit from each supplier (`flow = 1` on
+both supplier arcs, `2` downstream) with the cheap supplier arc upper capacity binding at `1`. -/
+def cex4ArcGapSchedule : SupplyChainSchedule Bool Unit Unit Unit Unit Unit where
+  openFacility := fun _ _ ↦ true
+  selectMode := fun _ _ ↦ true
+  flow := fun a _ ↦ match a with | Sum.inl _ => 1 | Sum.inr _ => 2
+  processed := fun _ _ ↦ 2
+
+/-- Definitional unfolding of `cex4ArcGapSchedule`. -/
+lemma cex4ArcGapSchedule_def :
+    cex4ArcGapSchedule =
+      ⟨fun _ _ ↦ true, fun _ _ ↦ true,
+        fun a _ ↦ match a with | Sum.inl _ => 1 | Sum.inr _ => 2, fun _ _ ↦ 2⟩ := by rfl
+
+/-- `cex4ArcGapSchedule` is primal feasible for `cex4ArcGapSCND`. -/
+theorem cex4ArcGapSchedule_isFeasible : IsScndFeasible cex4ArcGapSCND cex4ArcGapSchedule := by
+  rw [isScndFeasible_iff, isScndFirstStageFeasible_iff, isScndSecondStageFeasible_iff]
+  refine ⟨⟨fun _ ↦ ?_, fun _ ↦ ?_, ?_, ?_⟩,
+    ⟨fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_,
+      fun i ↦ ?_, fun _ _ ↦ ?_, fun a _ ↦ ?_, fun a _ ↦ ?_, fun a _ ↦ ?_, fun _ _ ↦ ?_⟩⟩ <;>
+    (try cases i) <;>
+    (try rcases a with ⟨_ | _, _⟩ | ⟨_, _⟩ | ⟨_, _⟩) <;>
+    norm_num [cex4ArcGapSCND_def, cex4ArcGapSchedule_def]
+
+/-- Weighted second-stage objective of `cex4ArcGapSchedule` on `cex4ArcGapSCND` at `w = 1 / 2`
+equals `6`. -/
+theorem cex4ArcGapSchedule_weightedSecondStageCost :
+    (1 / 2 : ℝ) * scndSecondStageCost cex4ArcGapSCND cex4ArcGapSchedule +
+      (1 - 1 / 2 : ℝ) * scndEmissionObj cex4ArcGapSCND cex4ArcGapSchedule = 6 := by
+  rw [scndSecondStageCost_def, scndEmissionObj_def]
+  simp only [Fintype.sum_bool, Fintype.sum_unique, Fintype.sum_sum_type, Fintype.sum_prod_type]
+  norm_num [cex4ArcGapSCND_def, cex4ArcGapSchedule_def]
+
+/-- Exact LP dual witness for `cex4ArcGapSCND` at `w = 1 / 2` with strictly positive arc upper
+capacity shadow price `arcUpperDual (Sum.inl (false, ())) () = 2 > 0` attaining the true
+weighted second-stage value `6`. -/
+theorem cex4ArcGapSCND_exactDual_attains_opt :
+    ∃ exactDual : ScndDualVar Bool Unit Unit Unit Unit Unit,
+      IsScndDualFeasible cex4ArcGapSCND (1 / 2) exactDual ∧
+      0 < exactDual.arcUpperDual (Sum.inl (false, ())) () ∧
+      scndDualObj cex4ArcGapSCND cex4ArcGapSchedule.openFacility cex4ArcGapSchedule.selectMode
+        exactDual = 6 := by
+  refine ⟨⟨fun _ ↦ 3, fun _ ↦ 4, fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 4, fun _ ↦ 0,
+    fun _ _ ↦ 0, fun a _ ↦ match a with | Sum.inl (false, _) => 2 | _ => 0, fun _ _ ↦ 0⟩,
+    ?_, ?_, ?_⟩
+  · rw [isScndDualFeasible_iff]
+    refine ⟨fun i _ _ ↦ ?_, fun _ _ _ ↦ ?_, fun _ _ _ ↦ ?_, fun _ _ ↦ ?_, fun _ _ ↦ ?_,
+      fun _ ↦ ?_, fun _ ↦ le_rfl, fun _ _ ↦ le_rfl, fun a _ ↦ ?_, fun _ _ ↦ le_rfl⟩ <;>
+      (try cases i) <;>
+      (try rcases a with ⟨_ | _, _⟩ | ⟨_, _⟩ | ⟨_, _⟩) <;>
+      norm_num [cex4ArcGapSCND_def]
+  · norm_num
+  · rw [scndDualObj_def]
+    simp only [Fintype.sum_bool, Fintype.sum_unique, Fintype.sum_sum_type, Fintype.sum_prod_type]
+    norm_num [cex4ArcGapSCND_def, cex4ArcGapSchedule_def]
+
+/-- Every second-stage feasible schedule on `cex4ArcGapSCND` has weighted second-stage objective at
+least `6` at weight `w = 1 / 2`, certifying that `cex4ArcGapSchedule` attains the exact
+second-stage optimal value `6`. -/
+theorem cex4ArcGapSCND_secondStage_opt :
+    ∀ sol' : SupplyChainSchedule Bool Unit Unit Unit Unit Unit,
+      IsScndSecondStageFeasible cex4ArcGapSCND sol' →
+      6 ≤ (1 / 2 : ℝ) * scndSecondStageCost cex4ArcGapSCND sol' +
+        (1 - 1 / 2 : ℝ) * scndEmissionObj cex4ArcGapSCND sol' := by
+  intro sol' hPrimal
+  let exactDual : ScndDualVar Bool Unit Unit Unit Unit Unit :=
+    ⟨fun _ ↦ 3, fun _ ↦ 4, fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 4, fun _ ↦ 0,
+      fun _ _ ↦ 0, fun a _ ↦ match a with | Sum.inl (false, _) => 2 | _ => 0, fun _ _ ↦ 0⟩
+  have hDual : IsScndDualFeasible cex4ArcGapSCND (1 / 2) exactDual := by
+    rw [isScndDualFeasible_iff]
+    refine ⟨fun i _ _ ↦ ?_, fun _ _ _ ↦ ?_, fun _ _ _ ↦ ?_, fun _ _ ↦ ?_, fun _ _ ↦ ?_,
+      fun _ ↦ ?_, fun _ ↦ le_rfl, fun _ _ ↦ le_rfl, fun a _ ↦ ?_, fun _ _ ↦ le_rfl⟩ <;>
+      (try cases i) <;>
+      (try rcases a with ⟨_ | _, _⟩ | ⟨_, _⟩ | ⟨_, _⟩) <;>
+      norm_num [exactDual, cex4ArcGapSCND_def]
+  have hWeak := scndDualObj_le_weighted_secondStageCost hPrimal hDual
+  have hVal :
+      6 ≤ scndDualObj cex4ArcGapSCND sol'.openFacility sol'.selectMode exactDual := by
+    rw [scndDualObj_def]
+    simp only [exactDual, Fintype.sum_bool, Fintype.sum_unique, Fintype.sum_sum_type,
+      Fintype.sum_prod_type]
+    cases hMode : sol'.selectMode (Sum.inl (false, ())) () <;>
+      norm_num [cex4ArcGapSCND_def, hMode]
+  linarith
+
+/-- On the two-supplier instance `cex4ArcGapSCND` at `w = 1 / 2` (where `varTransportCost = 0` and
+`transportEmission = 0`, so the literal third-constraint weight typo does not arise), coupling the
+arc upper and lower dual multipliers—either as `arcUpperDual = arcLowerDual` in `ScndDualVar` or
+via `alpha8Arc ≥ 0` in `LiteralScndDualVar` with `alpha9 = alpha10 = alpha11 = 0` and `alpha8DC =
+alpha7 (Sum.inr _)`—caps the dual objective at `4`, leaving a strict duality gap below the exact
+second-stage optimal value `6` attained with `0 < arcUpperDual (Sum.inl (false, ())) ()`. -/
+theorem erratum4_coupled_arc_dual_strict_gap :
+    cex4ArcGapSCND.IsNonneg ∧
+    IsScndFeasible cex4ArcGapSCND cex4ArcGapSchedule ∧
+    (∀ sol' : SupplyChainSchedule Bool Unit Unit Unit Unit Unit,
+      IsScndSecondStageFeasible cex4ArcGapSCND sol' →
+      6 ≤ (1 / 2 : ℝ) * scndSecondStageCost cex4ArcGapSCND sol' +
+        (1 - 1 / 2 : ℝ) * scndEmissionObj cex4ArcGapSCND sol') ∧
+    (∀ dual : ScndDualVar Bool Unit Unit Unit Unit Unit,
+      IsScndDualFeasible cex4ArcGapSCND (1 / 2) dual →
+      (∀ a m, dual.arcUpperDual a m = dual.arcLowerDual a m) →
+      scndDualObj cex4ArcGapSCND
+        cex4ArcGapSchedule.openFacility cex4ArcGapSchedule.selectMode dual ≤ 4) ∧
+    ∀ dual : LiteralScndDualVar Bool Unit Unit Unit Unit Unit,
+      IsLiteralScndDualFeasible cex4ArcGapSCND (1 / 2) dual →
+      dual.alpha9 = 0 →
+      dual.alpha10 = 0 →
+      dual.alpha11 = 0 →
+      (∀ a m, 0 ≤ dual.alpha8Arc a m) →
+      (∀ j t, 0 ≤ dual.alpha7 j t) →
+      (∀ k t, dual.alpha8DC k t = dual.alpha7 (Sum.inr k) t) →
+      literalScndDualObj cex4ArcGapSCND
+        cex4ArcGapSchedule.openFacility cex4ArcGapSchedule.selectMode dual ≤ 4 ∧
+      (4 : ℝ) <
+        (1 / 2 : ℝ) * scndSecondStageCost cex4ArcGapSCND cex4ArcGapSchedule +
+          (1 - 1 / 2 : ℝ) * scndEmissionObj cex4ArcGapSCND cex4ArcGapSchedule := by
+  refine ⟨cex4ArcGapSCND_isNonneg, cex4ArcGapSchedule_isFeasible, cex4ArcGapSCND_secondStage_opt,
+    ?_, fun dual hFeas h9 h10 h11 h8Arc h7 h8DC ↦ ?_⟩
+  · intro dual hFeas hCoupled
+    have hc1 := hFeas.arcIJ_le false () ()
+    have hc2 := hFeas.arcJK_le () () ()
+    have hc3 := hFeas.arcKL_le () () ()
+    have hc4 := hFeas.plantProc_le () ()
+    have hc5 := hFeas.dcProc_le () ()
+    rw [hCoupled] at hc1 hc2 hc3
+    norm_num [cex4ArcGapSCND_def] at hc1 hc2 hc3 hc4 hc5
+    have hsFalse := hFeas.supplierCapDual_nonneg false
+    have hsTrue := hFeas.supplierCapDual_nonneg true
+    have hfJ := hFeas.facilityCapDual_nonneg (Sum.inl ()) ()
+    have hfK := hFeas.facilityCapDual_nonneg (Sum.inr ()) ()
+    have haFalse := hFeas.arcLowerDual_nonneg (Sum.inl (false, ())) ()
+    have haTrue := hFeas.arcLowerDual_nonneg (Sum.inl (true, ())) ()
+    have haJK := hFeas.arcLowerDual_nonneg (Sum.inr (Sum.inl ((), ()))) ()
+    have haKL := hFeas.arcLowerDual_nonneg (Sum.inr (Sum.inr ((), ()))) ()
+    rw [scndDualObj_def]
+    simp only [Fintype.sum_bool, Fintype.sum_unique, Fintype.sum_sum_type, Fintype.sum_prod_type]
+    simp only [hCoupled]
+    norm_num [cex4ArcGapSCND_def, cex4ArcGapSchedule_def]
+    linarith
+  · rw [isLiteralScndDualFeasible_iff] at hFeas
+    have hc1 := hFeas.1 false () ()
+    have hc2 := hFeas.2.1 () () ()
+    have hc3 := hFeas.2.2.1 () () ()
+    have hc4 := hFeas.2.2.2.1 () ()
+    have hc5 := hFeas.2.2.2.2.1 () ()
+    rw [h9] at hc1
+    rw [h10] at hc2
+    rw [h11] at hc3
+    rw [h8DC] at hc5
+    norm_num [cex4ArcGapSCND_def] at hc1 hc2 hc3 hc4 hc5
+    have hsFalse : 0 ≤ dual.alpha6 false := hFeas.2.2.2.2.2.2.1 false
+    have hsTrue : 0 ≤ dual.alpha6 true := hFeas.2.2.2.2.2.2.1 true
+    have hfJ : 0 ≤ dual.alpha7 (Sum.inl ()) () := h7 (Sum.inl ()) ()
+    have hfK : 0 ≤ dual.alpha7 (Sum.inr ()) () := h7 (Sum.inr ()) ()
+    have haFalse : 0 ≤ dual.alpha8Arc (Sum.inl (false, ())) () := h8Arc _ _
+    have haTrue : 0 ≤ dual.alpha8Arc (Sum.inl (true, ())) () := h8Arc _ _
+    have haJK : 0 ≤ dual.alpha8Arc (Sum.inr (Sum.inl ((), ()))) () := h8Arc _ _
+    have haKL : 0 ≤ dual.alpha8Arc (Sum.inr (Sum.inr ((), ()))) () := h8Arc _ _
+    have hObjLe :
+        literalScndDualObj cex4ArcGapSCND
+          cex4ArcGapSchedule.openFacility cex4ArcGapSchedule.selectMode dual ≤ 4 := by
+      rw [literalScndDualObj_def]
+      simp only [Fintype.sum_bool, Fintype.sum_unique, Fintype.sum_sum_type, Fintype.sum_prod_type]
+      norm_num [cex4ArcGapSCND_def, cex4ArcGapSchedule_def]
+      linarith
+    refine ⟨hObjLe, ?_⟩
+    rw [cex4ArcGapSchedule_weightedSecondStageCost]
+    norm_num
 
 end LiteralScndDualCounterexamples
 

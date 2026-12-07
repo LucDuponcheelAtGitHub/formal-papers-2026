@@ -1,1 +1,0 @@
-/paperlib/.lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/BinaryEntropy.lean:64:@[pp_nodot] noncomputable def binEntropy (p : ℝ) : ℝ := p * log p⁻¹ + (1 - p) * log (1 - p)⁻¹

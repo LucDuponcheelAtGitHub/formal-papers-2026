@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Danil Akhtiamov, Reza Ghane, Omead
    Pooladzandi, Babak Hassibi, "Implicit Bias and Convergence of Matrix Stochastic Mirror
-   Descent", arXiv:2602.18997 (v1), https://arxiv.org/abs/2602.18997. Original paper copyright
+   Descent", arXiv:2602.18997 (v2), https://arxiv.org/abs/2602.18997. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 Remark 1 (`L < ∞` and `L ≤ C / 2` on convex sublevel sets), Lemma 3,
 Lemma 4 (constraint-span decomposition), Lemma 5 (one-step contraction), and Theorem 1 Part 2
 (`\label{opt:impl}`, eq. `\label{eq: exp_conv}`) for
-*Implicit Bias and Convergence of Matrix Stochastic Mirror Descent* (`arXiv:2602.18997v1`).
+*Implicit Bias and Convergence of Matrix Stochastic Mirror Descent* (`arXiv:2602.18997v2`).
 
 ## Main declarations
 

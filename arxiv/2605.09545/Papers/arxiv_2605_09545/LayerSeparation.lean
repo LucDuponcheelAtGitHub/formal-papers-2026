@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum
 # Layer-Separation Counterexample for Koopman Diagnostic Certificates
 
 This module formalizes the layer-separation counterexample from Section 5.4 ("Counterexample for
-layer separation", lines 382–393, Equations 384–393) of `main.tex`
+layer separation", lines 382–393, Equations (32)–(33)) of `main.tex`
 (`arXiv:2605.09545`) under standard Lean axioms.
 
 On the four-point cross state sample `crossStateMatrix` in $\mathbb{R}^2$ and the five-element
@@ -53,7 +53,7 @@ EDMDc regression spectra to vanish for every control matrix `U`.
 
 ## Source correspondence
 
-* `main.tex`, Section 5.4 (lines 382–393): Equations (384)–(393).
+* `main.tex`, Section 5.4 (lines 382–393): Equations (32)–(33).
 
 ## Formalization Notes
 
@@ -179,7 +179,7 @@ private lemma psd_det_and_lambdaMin_eq_zero_of_mulVec {κ : Type*} [Fintype κ] 
     (Finset.single_le_sum (fun i _ ↦ mul_self_nonneg (v i)) (Finset.mem_univ i₀))
   nlinarith
 
-private lemma gram_psd {N : ℕ} {κ : Type*} [Finite κ] (M : Matrix (Fin N) κ ℝ) :
+private lemma gram_psd {N : ℕ} {κ : Type*} (M : Matrix (Fin N) κ ℝ) :
     (Mᵀ * M).PosSemidef := by
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
     Matrix.posSemidef_conjTranspose_mul_self M

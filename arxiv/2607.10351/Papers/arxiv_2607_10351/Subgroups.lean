@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Stable
 
 This module formalizes the remaining subgroup results of Section 6 (`sec:subgroups`) from
 Huynh Viet Khanh and Vo Hoang Thanh, *Matrix generators for the unit groups of $L_K(1,d)$*
-(`arXiv:2607.10351`), building on `Papers.arxiv_2607_10351.MonomialSubgroup`:
+(`arXiv:2607.10351v1`), building on `Papers.arxiv_2607_10351.MonomialSubgroup`:
 
 * The subgroup chain $V \le \mathcal{M}_2(K) < L_K(1, 2)^\times$ (`thompsonV_le_monomialSubgroup`,
   `thompsonV_lt_monomialSubgroup_of_nontrivial`, `monomialSubgroup_eq_thompsonV_of_subsingleton`,
@@ -49,7 +49,7 @@ Huynh Viet Khanh and Vo Hoang Thanh, *Matrix generators for the unit groups of $
 
 ## Source correspondence
 
-* Section 6 (`sec:subgroups` and Proposition 6.2 `prop:GL-infinity`) of `arXiv:2607.10351`.
+* Section 6 (`sec:subgroups` and Proposition 6.2 `prop:GL-infinity`) of `arXiv:2607.10351v1`.
 
 ## Formalization notes
 
@@ -70,7 +70,8 @@ theorem thompsonV_le_monomialSubgroup (K : Type*) [Field K] :
     thompsonV K ≤ monomialSubgroup K := by
   intro u hu
   obtain ⟨n, A, B, rfl⟩ := (mem_thompsonV_iff K).mp hu
-  exact (mem_monomialSubgroup_iff K).mpr ⟨n, A, B, 1, isMonomial_one, rfl⟩
+  exact (mem_monomialSubgroup_iff K).mpr
+    ⟨n, A, B, 1, PaperLib.Matrix.GeneralLinearGroup.isMonomial_one, rfl⟩
 
 private theorem exists_word_prefix_leaf {n : ℕ} (B : OrderedLeafSet 2 n) (w : Word 2)
     (hw : B.maxWordLen ≤ w.length) :

@@ -1,5 +1,7 @@
 # Products of Co-Sober Spaces Need Not Be Co-Sober (`arXiv:2610.14434v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Xiaoquan Xu** and **Wei Ji**, *Products of co-sober spaces need not be co-sober*, `arXiv:2610.14434v1` (2026).
 
 ## Source & Attribution

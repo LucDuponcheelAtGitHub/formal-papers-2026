@@ -1,9 +1,0 @@
-Build completed successfully (10638 jobs).
-duplicate-declarations: checked 9 local modules and 7022 dependency modules; no duplicate declarations.
-axioms: audited 628 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound"]
-[«arxiv-2610-03568»/Papers_arxiv_2610_03568:default] Axiom audit: 3640 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
--- Linting passed for «arxiv-2610-03568»/Papers_arxiv_2610_03568:default.
-OK   /work/paper/formalization.yaml
-eligible for public
-{"paper_id": "formal-papers-2026/arxiv/2610.03568", "status": "fixed_ready", "resolved_issues": [], "summary": "Migrated PaperLib NymanBeurling imports and PaperLib.HardySpace namespaces for PaperLib@9207e598ef4a, replaced removed CriticalLineZeros Gamma bounds in ZetaGrowthUnderRH.lean using TauCeti Stirling vertical bounds, fixed a >100-char docstring line in ZetaShiftOperator.lean, and refreshed README.md. Verified clean lake build, runLinter, and kernel axiom audit (standard Lean axioms only, 0 megatheorems), stamped status.axioms in formalization.yaml, and recorded the public-release audit in google-status.yaml."}

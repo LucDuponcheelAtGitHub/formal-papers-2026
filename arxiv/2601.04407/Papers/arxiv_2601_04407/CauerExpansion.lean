@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ existence via negative-root interlacing, and uniqueness via high-frequency asymp
 * `cauer_expansion_typeI_exists_unique`, `cauer_expansion_typeII_exists_unique`
 
 ## Source correspondence
-Formalizes `arXiv:2601.04407v1`: `eq:foster_general`, `eq:foster_form`, `eq:cauer_type1`,
+Formalizes `arXiv:2601.04407v3`: `eq:foster_general`, `eq:foster_form`, `eq:cauer_type1`,
 `eq:cauer_type2`, `thm:cauer_expansion`, and `sec:cauer_synthesis_detailed`.
 
 ## Formalization Notes

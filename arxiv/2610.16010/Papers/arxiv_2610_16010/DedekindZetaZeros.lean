@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,12 +37,12 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`).
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`).
 
-* §1 (`\label{horse}`): `nontrivialZeros`, `zeroMult`, `firstZeroHeight` ($h(K)$),
+* §1: `nontrivialZeros`, `zeroMult`, `firstZeroHeight` ($h(K)$),
   `firstCriticalLineZeroHeight` ($\tau(K)$), `isLeast_firstZeroHeight`,
   `isLeast_firstCriticalLineZeroHeight_of_GRH`.
-* §2 (`\label{Euler}`, Lemma 2.1 `\label{ideals}`, `\label{N_K}`): `zeroCount` ($N_K(T)$),
+* §1–§2 (eq. (3), eq. (4), Lemma 2.1): `zeroCount` ($N_K(T)$),
   `nonnegZeroCount`, `zeroCount_isBigO`, `dedekindZeta_eq_tprod_euler`,
   `log_dedekindZeta_div_eq_tsum`, `neg_logDeriv_dedekindZeta_real_pos`,
   `deriv_logDeriv_dedekindZeta_real_pos`.
@@ -264,7 +264,7 @@ theorem nonnegZerosLE_finite (K : Type*) [Field K] [NumberField K]
     ⟨hρ.1, by have := norm_le_one_add_abs_im hρ.1; rw [abs_of_nonneg hρ.2.1] at this
               linarith [hρ.2.2, le_max_left T 0]⟩
 
-/-- Zero-counting function $N_K(T)$ (`\label{N_K}`), counting multiplicity. -/
+/-- Zero-counting function $N_K(T)$ (eq. (3)), counting multiplicity. -/
 def zeroCount (K : Type*) [Field K] [NumberField K]
     (T : ℝ) : ℕ := ∑ᶠ ρ ∈ upperZerosLE K T, zeroMult K ρ
 
@@ -639,7 +639,7 @@ private lemma exists_norm_dedekindXi_le_exp_mul_log (K : Type*) [Field K] [Numbe
         _ ≤ Real.exp (C_all * U) := by
             rw [← Real.exp_add]; exact Real.exp_le_exp.mpr (by dsimp [C_all]; nlinarith)
 
-/-- **Zero-counting estimate (`\label{N_K}`)**: $N_K(T) \ll T(\log T + 2)$ as $T \to \infty$. -/
+/-- **Zero-counting estimate (eq. (3))**: $N_K(T) \ll T(\log T + 2)$ as $T \to \infty$. -/
 theorem zeroCount_isBigO (K : Type*) [Field K] [NumberField K] :
     (fun T : ℝ ↦ (zeroCount K T : ℝ)) =O[atTop] (fun T : ℝ ↦ T * (Real.log T + 2)) := by
   classical
@@ -712,13 +712,13 @@ theorem zeroCount_isBigO (K : Type*) [Field K] [NumberField K] :
 
 end Zeros
 
-/-! ### 2. Euler Product and Lemma 2.1 (`\label{Euler}`, `\label{ideals}`) -/
+/-! ### 2. Euler Product (eq. (4)) and Lemma 2.1 -/
 
 section EulerAndLemma21
 
 variable {K : Type*} [Field K] [NumberField K]
 
-/-- **Euler product (`\label{Euler}`)**:
+/-- **Euler product (eq. (4))**:
 $\zeta_K(s) = \prod_{\mathfrak{p}} (1 - (N\mathfrak{p})^{-s})^{-1}$
 for $\mathrm{Re}\,s > 1$. -/
 theorem dedekindZeta_eq_tprod_euler {s : ℂ} (hs : 1 < s.re) :
@@ -750,7 +750,7 @@ theorem summable_log_euler_ratio {σ₀ σ₁ : ℝ} (h0 : 1 < σ₀) (h1 : 1 < 
         (1 - (Ideal.absNorm P.asIdeal : ℝ) ^ (-σ₁))) :=
   (hasSum_log_dedekindZeta_div h0 h1).summable
 
-/-- **Lemma 2.1 (logarithmic ratio, `\label{ideals}`)** for $\sigma_0, \sigma_1 > 1$. -/
+/-- **Lemma 2.1 (logarithmic ratio)** for $\sigma_0, \sigma_1 > 1$. -/
 theorem log_dedekindZeta_div_eq_tsum {σ₀ σ₁ : ℝ} (h0 : 1 < σ₀) (h1 : 1 < σ₁) :
     Real.log ((dedekindZeta K σ₁).re / (dedekindZeta K σ₀).re) =
       ∑' P : HeightOneSpectrum (𝓞 K),

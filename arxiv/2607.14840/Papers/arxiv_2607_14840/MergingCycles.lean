@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, "Covering Sequences and
-   Covering-Sequences Codes", arXiv:2607.14840 (v1), https://arxiv.org/abs/2607.14840. Original
+   Covering-Sequences Codes", arXiv:2607.14840 (v2), https://arxiv.org/abs/2607.14840. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,58 +16,59 @@ public import PaperLib.InformationTheory.Coding.CoveringSequence
 # Covering Sequences, Covering-Sequences Codes, and Construction MC
 
 Formalization of Sections 1 and 2 of Tuvi Etzion, *Covering Sequences and Covering-Sequences
-Codes* (`arXiv:2607.14840v1`):
+Codes* (`arXiv:2607.14840v2`):
 
-1. **Covering codes, covering sequences, and covering-sequences codes** (`\label{sec:Intro}`):
+1. **Covering codes, covering sequences, and covering-sequences codes**
+   (Section 1, `CoverCyclic.tex:244-307`):
    bridges `IsCoveringCode`, `InformationTheory.IsCoveringSequence`,
    `InformationTheory.IsCoveringSequenceCode`, `InformationTheory.sphere_covering_bound_real`,
    and the cyclic-code and singleton CSC equivalences.
-2. **Construction MC (`CycleMergeChain`)** (`\label{sec:cyclic}`): circular chains of extended
-   words `c'_i = Y_i ++ X_i = X_{i-1 mod M} ++ Z_i`, merged sequences `mergedSequence`
+2. **Construction MC (`CycleMergeChain`)** (Section 2, `CoverCyclic.tex:335-358`): circular chains
+   of extended words `c'_i = Y_i ++ X_i = X_{i-1 mod M} ++ Z_i`, merged sequences `mergedSequence`
    (`S = [Y_0, …, Y_{M-1}]`) and `omittedLeftSequence` (`S' = [Z_0, …, Z_{M-1}]`), exact length
    conservation, canonical trivial chains, and a non-trivial overlapping witness over `ZMod 2`.
-3. **Cyclic equivalence of merged sequences** (Lemma 1, `\label{lem:equivOmit}`): proves
+3. **Cyclic equivalence of merged sequences** (Lemma 1, `CoverCyclic.tex:360-374`): proves
    `S ++ X_{M-1} = X_{M-1} ++ S'` and deduces `List.IsRotated S S'`.
-4. **Covering-sequence property and length bound** (Theorem 1, `CoverCyclic.tex:376-378`): proves
+4. **Covering-sequence property and length bound** (Theorem 1, `CoverCyclic.tex:376-387`): proves
    that every contiguous `n`-tuple of every `c'_i` appears in `cyclicTuples S n`, hence `S` is an
    `(n, R)`-covering sequence whenever the extended words cover an `(n, m, R)`-CSC, with
    `|S| ≤ M * (m + n - 1) - ∑ i, |X_i|`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2607.14840».IsCoveringCode`, `Papers.«arxiv-2607.14840».isCoveringCode_iff`,
-  `Papers.«arxiv-2607.14840».sphere_covering_bound_of_isCoveringCode`,
-  `Papers.«arxiv-2607.14840».isCoveringSequence_iff_isCoveringSequenceCode_singleton`,
-  `Papers.«arxiv-2607.14840».isCoveringSequenceCode_of_cyclic_isCoveringCode`,
-  `Papers.«arxiv-2607.14840».isCoveringSequenceCode_of_cyclic_isCoveringCode_orbits`.
-* `Papers.«arxiv-2607.14840».prevMod`, `Papers.«arxiv-2607.14840».CycleMergeChain`,
-  `Papers.«arxiv-2607.14840».mergedSequence`, `Papers.«arxiv-2607.14840».omittedLeftSequence`,
-  `Papers.«arxiv-2607.14840».trivialMergeChain`,
-  `Papers.«arxiv-2607.14840».length_mergedSequence_add_sum_overlap`,
-  `Papers.«arxiv-2607.14840».witnessChainTwo`.
-* `Papers.«arxiv-2607.14840».isRotated_of_append_eq_append`,
-  `Papers.«arxiv-2607.14840».mergedSequence_append_overlap_last`,
-  `Papers.«arxiv-2607.14840».mergedSequence_isRotated_omittedLeftSequence`.
-* `Papers.«arxiv-2607.14840».contiguousTuples_extWord_subset_cyclicTuples_mergedSequence`,
-  `Papers.«arxiv-2607.14840».mergedSequence_isCoveringSequence`,
-  `Papers.«arxiv-2607.14840».length_mergedSequence_le`,
-  `Papers.«arxiv-2607.14840».length_mergedSequence_le_of_extendedWord`.
+* `Papers.arxiv_2607_14840.IsCoveringCode`, `Papers.arxiv_2607_14840.isCoveringCode_iff`,
+  `Papers.arxiv_2607_14840.sphere_covering_bound_of_isCoveringCode`,
+  `Papers.arxiv_2607_14840.isCoveringSequence_iff_isCoveringSequenceCode_singleton`,
+  `Papers.arxiv_2607_14840.isCoveringSequenceCode_of_cyclic_isCoveringCode`,
+  `Papers.arxiv_2607_14840.isCoveringSequenceCode_of_cyclic_isCoveringCode_orbits`.
+* `Papers.arxiv_2607_14840.prevMod`, `Papers.arxiv_2607_14840.CycleMergeChain`,
+  `Papers.arxiv_2607_14840.mergedSequence`, `Papers.arxiv_2607_14840.omittedLeftSequence`,
+  `Papers.arxiv_2607_14840.trivialMergeChain`,
+  `Papers.arxiv_2607_14840.length_mergedSequence_add_sum_overlap`,
+  `Papers.arxiv_2607_14840.witnessChainTwo`.
+* `Papers.arxiv_2607_14840.isRotated_of_append_eq_append`,
+  `Papers.arxiv_2607_14840.mergedSequence_append_overlap_last`,
+  `Papers.arxiv_2607_14840.mergedSequence_isRotated_omittedLeftSequence`.
+* `Papers.arxiv_2607_14840.contiguousTuples_extWord_subset_cyclicTuples_mergedSequence`,
+  `Papers.arxiv_2607_14840.mergedSequence_isCoveringSequence`,
+  `Papers.arxiv_2607_14840.length_mergedSequence_le`,
+  `Papers.arxiv_2607_14840.length_mergedSequence_le_of_extendedWord`.
 
 ## Source correspondence
 
 * `CoverCyclic.tex`:
-  * Section 1 (`\label{sec:Intro}`, lines 244–307): `IsCoveringCode`, `isCoveringCode_iff`,
+  * Section 1 (lines 244–307): `IsCoveringCode`, `isCoveringCode_iff`,
     `isCoveringSequence_iff_isCoveringCode`, `isCoveringSequenceCode_iff_isCoveringCode`,
     `sphere_covering_bound_of_isCoveringCode`,
     `isCoveringSequence_iff_isCoveringSequenceCode_singleton`,
     `isCoveringSequenceCode_of_cyclic_isCoveringCode`,
     `isCoveringSequenceCode_of_cyclic_isCoveringCode_orbits`.
-  * Section 2 (`\label{sec:cyclic}`, lines 335–390): Construction MC (`prevMod`,
+  * Section 2 (lines 335–390): Construction MC (`prevMod`,
     `CycleMergeChain`, `mergedSequence`, `omittedLeftSequence`, `trivialMergeChain`,
-    `length_mergedSequence_add_sum_overlap`, `witnessChainTwo`), Lemma 1 (`\label{lem:equivOmit}`,
+    `length_mergedSequence_add_sum_overlap`, `witnessChainTwo`), Lemma 1 (lines 360–374,
     `isRotated_of_append_eq_append`, `mergedSequence_append_overlap_last`,
-    `mergedSequence_isRotated_omittedLeftSequence`), Theorem 1
-    (`contiguousTuples_extWord_subset_cyclicTuples_mergedSequence`,
+    `mergedSequence_isRotated_omittedLeftSequence`), Theorem 1 (lines 376–390,
+    `contiguousTuples_extWord_subset_cyclicTuples_mergedSequence`,
     `mergedSequence_isCoveringSequence`, `length_mergedSequence_le`,
     `length_mergedSequence_le_of_extendedWord`).
 
@@ -97,7 +98,6 @@ theorem isCoveringCode_def {n : ℕ} (C : Set (Fin n → α)) (R : ℕ) :
 
 /-- Hamming-ball characterization of `IsCoveringCode`: every `x : Fin n → α` lies within Hamming
 distance `R` of at least one codeword `c ∈ C`. -/
-@[simp]
 theorem isCoveringCode_iff {n : ℕ} {C : Set (Fin n → α)} {R : ℕ} :
     IsCoveringCode C R ↔ C.Nonempty ∧ ∀ x : Fin n → α, ∃ c ∈ C, hammingDist x c ≤ R := by
   rw [isCoveringCode_def]
@@ -466,7 +466,7 @@ theorem mergedSequence_append_overlap_last {α : Type*} {M : ℕ} [NeZero M]
         omittedLeftSequence chain :=
   prefixLeft_append_overlap_eq chain M (NeZero.pos M) le_rfl
 
-/-- **Lemma 1** (`\label{lem:equivOmit}`, `CoverCyclic.tex:360-374`): the merged sequence
+/-- **Lemma 1** (`CoverCyclic.tex:360-374`): the merged sequence
 `S = [Y_0, …, Y_{M-1}]` and the left-omitted sequence `S' = [Z_0, …, Z_{M-1}]` are cyclically
 equivalent (`List.IsRotated S S'`). -/
 theorem mergedSequence_isRotated_omittedLeftSequence {α : Type*} {M : ℕ} [NeZero M]

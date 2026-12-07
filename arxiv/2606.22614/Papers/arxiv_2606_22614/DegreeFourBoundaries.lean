@@ -48,12 +48,12 @@ $m \times n$ rectangular grid graph `Combinatorics.Grid.rectGridGraph`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:degrees}`):
-  - `\label{lem:envelope}`: `eq_inf'_add_rectGridDist`, `eq_sup'_sub_rectGridDist`.
-  - `\label{lem:parity}`: `isHeightFn_conePairRaw`.
-  - `\label{prop:conepair}`: `isStrictLocalMin_conePairRaw_iff`,
+- `main.tex` (`arXiv:2606.22614v2`, Section 3):
+  - Lemma 3.5: `eq_inf'_add_rectGridDist`, `eq_sup'_sub_rectGridDist`.
+  - Lemma 3.6: `isHeightFn_conePairRaw`.
+  - Proposition 3.7: `isStrictLocalMin_conePairRaw_iff`,
     `twoMinTwoMaxEquivAdmissibleConePair`, `card_twoMinTwoMax_eq_sum`.
-  - `\label{lem:boundary}`: `three_le_card_strictLocalMaxSet_of_interior`,
+  - Lemma 3.8: `three_le_card_strictLocalMaxSet_of_interior`,
     `admissibleConePairCount_eq_zero_of_interior`,
     `strictLocalExtremaSet_subset_boundaryCells_of_twoTwo`.
 -/

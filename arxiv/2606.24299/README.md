@@ -1,5 +1,7 @@
 # On the Euler–Poincaré Characteristic of Parallel Toric Arrangements (`arXiv:2606.24299v5`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following notes record statement conventions, notation details, and observations from formalizing Elia Saini, *On the Euler-Poincaré characteristic of parallel toric arrangements* (`arXiv:2606.24299v5`, `Parallel_Toric_Arrangements.tex`). In the `v5` TeX source, Proposition 1.1 (`EQUIVALENCE`) and its proof are commented out with `%` and are not an active claim of the paper; the supplementary Lean module `ParallelEquivalence.lean` formalizes corrected versions alongside the active results.

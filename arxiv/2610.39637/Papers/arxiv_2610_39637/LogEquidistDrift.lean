@@ -53,7 +53,7 @@ configurations* (`arXiv:2610.39637v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-* `sections/integers_A2.tex` (`\label{IA:thm:324}`, lines 706–765):
+* `sections/integers_A2.tex` (Theorem 9.18, lines 706–765):
   `driftSet`, `thm_324`, `question_3_24_negative`.
 
 ## Formalization Notes

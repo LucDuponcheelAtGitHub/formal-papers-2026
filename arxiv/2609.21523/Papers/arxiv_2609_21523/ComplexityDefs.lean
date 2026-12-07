@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,11 +28,11 @@ binary and unary encodings (`encodeBinaryTaskFrontier`, `encodeUnaryTaskFrontier
 approximate task-frontier decision languages (`exactTaskFrontierLanguage`,
 `disjointCoordTaskFrontierLanguage`, `approxTaskFrontierLanguage`), and concrete yes/no witnesses
 for Corollary 2.5 (`cor:nphard`) and Corollary 2.9 (`cor:approxhard`) of Katende
-(arXiv:2609.21523v1).
+(arXiv:2609.21523v2).
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Corollary 2.5 (`cor:nphard`,
+- `main.tex` (arXiv:2609.21523v2): Corollary 2.5 (`cor:nphard`,
   L225–235) and Corollary 2.9 (`cor:approxhard`, L315–330).
 
 ## Formalization Notes

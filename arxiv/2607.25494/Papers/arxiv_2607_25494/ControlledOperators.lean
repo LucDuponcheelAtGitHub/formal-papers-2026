@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the controlled neural-network operator pairs and instability detection
 criteria of Xinye Chen, *Automated Numerical Stability Analysis of Deep Learning Operators*
-(`arXiv:2607.25494v1`) under standard Lean axioms:
+(`arXiv:2607.25494v4`) under standard Lean axioms:
 
 1. **Detection objectives**: paired digit separation `pairDigitGap`, precision thresholds
    `fp32DigitThreshold` (`γ_{23} = 3`) and `fp64DigitThreshold` (`γ_{52} = 10`), and boolean
@@ -67,7 +67,7 @@ criteria of Xinye Chen, *Automated Numerical Stability Analysis of Deep Learning
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25494v1`), Section 4.2
+- `main.tex` (`arXiv:2607.25494v4`), Section 4.2
   (`\label{eq:controlled-operator-lift}`–`\label{eq:operator-instability-classifier}`, Table 2
   `\label{tab:operator-level-dl-cestac}`): matched operator pairs, paired digit hypothesis, and
   precision-dependent instability classifier.

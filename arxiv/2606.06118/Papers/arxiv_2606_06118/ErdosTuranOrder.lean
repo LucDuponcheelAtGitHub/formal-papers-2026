@@ -19,8 +19,8 @@ import Mathlib.Data.ZMod.Units
 /-!
 # Multiplicative Order of $2$ and the Erdős–Turán Convergence Lemma
 
-Formalization of Lemma 3.2 from Yuchen Ding and Liangxun Li, *On a conjecture
-on Romanoff type sumsets* (`arXiv:2606.06118`), establishing the convergence of
+Formalization of Lemma 3.3 from Yuchen Ding and Liangxun Li, *On a conjecture
+on Romanoff type sumsets* (`arXiv:2606.06118v2`), establishing the convergence of
 $$\sum_{\substack{d \ge 1 \\ 2 \nmid d}} \frac{\mu(d)^2 B^{\omega(d)}}{d \cdot e_2(d)^\varepsilon}$$
 for all $B > 0$ and $\varepsilon > 0$, where $e_2(d)$ denotes the multiplicative order of $2$
 modulo $d$.
@@ -33,12 +33,12 @@ modulo $d$.
   $\mu(d)^2 B^{\omega(d)} / (d \cdot e_2(d)^\varepsilon)$ supported on odd $d \ge 1$.
 - `Papers.arxiv_2606_06118.summable_erdosTuranOrderTerm`,
   `Papers.arxiv_2606_06118.tsum_erdosTuranOrderTerm_nonneg`: summability and nonnegativity of the
-  Erdős–Turán series (Ding–Li, Lemma 3.2).
+  Erdős–Turán series (Ding–Li, Lemma 3.3).
 
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Lemma 3.2 (`\label{lem-ET}`, lines 349–387): `ordTwo`, `erdosTuranOrderTerm`,
+  - Lemma 3.3 (`Ding-Li.tex:349-387`): `ordTwo`, `erdosTuranOrderTerm`,
     `summable_erdosTuranOrderTerm`.
 
 ## Formalization Notes
@@ -46,7 +46,7 @@ modulo $d$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
@@ -58,7 +58,7 @@ open scoped Topology
 section OrderTwo
 
 /-- The multiplicative order $e_2(d)$ of $2$ modulo $d$, defined as `orderOf (2 : ZMod d)`. -/
-noncomputable def ordTwo (d : ℕ) : ℕ :=
+@[expose] noncomputable def ordTwo (d : ℕ) : ℕ :=
   orderOf (2 : ZMod d)
 
 /-- Definitional unfolding of `ordTwo`. -/
@@ -102,14 +102,14 @@ theorem two_le_ordTwo_of_odd {d : ℕ} (hd : 3 ≤ d) (hodd : ¬ 2 ∣ d) : 2 �
 
 end OrderTwo
 
-/-! ### 2. Erdős–Turán Convergence Lemma (Lemma 3.2) -/
+/-! ### 2. Erdős–Turán Convergence Lemma (Lemma 3.3) -/
 
 section ErdosTuranSummability
 
-/-- Summand of the Erdős–Turán series in Ding–Li Lemma 3.2:
+/-- Summand of the Erdős–Turán series in Ding–Li Lemma 3.3:
 $$\frac{\mu(d)^2 B^{\omega(d)}}{d \cdot e_2(d)^\varepsilon}$$
 for odd $d \ge 1$, and $0$ otherwise. -/
-noncomputable def erdosTuranOrderTerm (B ε : ℝ) (d : ℕ) : ℝ :=
+@[expose] noncomputable def erdosTuranOrderTerm (B ε : ℝ) (d : ℕ) : ℝ :=
   if 1 ≤ d ∧ ¬ 2 ∣ d then
     ((ArithmeticFunction.moebius d : ℝ) ^ 2 * B ^ (ArithmeticFunction.cardDistinctFactors d)) /
       ((d : ℝ) * (ordTwo d : ℝ) ^ ε)
@@ -429,7 +429,7 @@ private lemma summable_nat_add_one_rpow_mul_geom {B r : ℝ} (hr0 : 0 ≤ r) (hr
       _ ≤ q * (((N + 1 : ℝ) ^ B * r ^ N) * q ^ m) := mul_le_mul_of_nonneg_left ih hq_pos.le
       _ = ((N + 1 : ℝ) ^ B * r ^ N) * q ^ (m + 1) := by rw [pow_succ]; ring
 
-/-- **Erdős–Turán convergence lemma** (Ding–Li, Lemma 3.2): for all $B > 0$ and
+/-- **Erdős–Turán convergence lemma** (Ding–Li, Lemma 3.3): for all $B > 0$ and
 $\varepsilon > 0$, the series
 $$\sum_{\substack{d \ge 1 \\ 2 \nmid d}} \frac{\mu(d)^2 B^{\omega(d)}}{d \cdot e_2(d)^\varepsilon}$$
 is summable. -/

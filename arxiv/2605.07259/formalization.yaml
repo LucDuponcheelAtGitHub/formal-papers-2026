@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2605.07259"
     source_category: "arxiv"
     arxiv: "2605.07259"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2026-05-08"
     updated_date: "2026-05-11"
     venue: "11th International Conference on Formal Structures for Computation and Deduction, Jul 2026, Lisbon, Portugal"

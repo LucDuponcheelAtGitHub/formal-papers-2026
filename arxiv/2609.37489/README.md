@@ -1,14 +1,16 @@
-# Two-Stage Stochastic Facility Location with Endogenous Demand Learning (`arXiv:2609.37489`)
+# Two-Stage Stochastic Facility Location with Endogenous Demand Learning (`arXiv:2609.37489v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Mahbod Abtahi, Hamed Rahimian, and Amin
 Khademi, *A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning*
-(`arXiv:2609.37489`).
+(`arXiv:2609.37489v1`).
 
 ## Formalization Notes
 
 Formalization notes on compiled LaTeX statements and proofs in Mahbod Abtahi, Hamed Rahimian, and
 Amin Khademi, *A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning*
-(`main_IJOC.tex`, `arXiv:2609.37489`, math.OC, submitted
+(`main_IJOC.tex`, `arXiv:2609.37489v1`, math.OC, submitted
 2026-09-27).
 
 1. **Nonnegativity and affine offset in second-stage recourse (`lem: affine_cost_j`,
@@ -70,14 +72,14 @@ Amin Khademi, *A Two-Stage Stochastic Facility Location Problem with Endogenous 
      `Papers.arxiv_2609_37489.cor_min_g_flat_curvature_counterexample`
      (`Papers/arxiv_2609_37489/Subproblem.lean:1109`), and
      `Papers.arxiv_2609_37489.thm_cs_min_flat_nondiff_counterexample`
-     (`Papers/arxiv_2609_37489/ComparativeStaticsWitnesses.lean:479`).
+     (`Papers/arxiv_2609_37489/ComparativeStaticsWitnesses.lean:480`).
    - *Repaired formalizations*: `subproblem_zero_min_linearGrowth` (`d_0 < d`),
      `subproblem_root_min_quadraticGrowth`, `hasDerivWithinAt_derivSigma_n`, and
      `derivWithin_derivSigma_n_neg` (`Papers/arxiv_2609_37489/Subproblem.lean:750, 778, 1315,
      1358`), together with `strictMonoOn_nStar_sigma`, `hasDerivAt_nStar_d_and_neg`,
      `hasDerivAt_valueStar_d_and_pos`, `hasDerivAt_nStar_sigma_and_pos`, and
-     `hasDerivAt_valueStar_sigma_and_pos` (`Papers/arxiv_2609_37489/ComparativeStatics.lean:438,
-     658, 719, 933, 1086`).
+     `hasDerivAt_valueStar_sigma_and_pos` (`Papers/arxiv_2609_37489/ComparativeStatics.lean:439,
+     659, 720, 934, 1087`).
 
 4. **O-minimal definability under Assumption 1 (`lem:KL`, `main_IJOC.tex:2157-2164`) and
    nonconvexity of `F_M(x, \cdot)` (`eq: n_step`, `main_IJOC.tex:683`)**:
@@ -86,18 +88,34 @@ Amin Khademi, *A Two-Stage Stochastic Facility Location Problem with Endogenous 
      Assumption 1 allows non-tame oscillating functions such as
      `h(n; \sigma) = \sigma (1 + (n + 10)^{-1} + \frac{1}{100}\sin(n) / (n + 10)^3)`, for which
      none of `F(0, \cdot)`, `F_M(0, \cdot)`, or `S_M(0, \cdot)` is definable in any o-minimal
-     structure over `(\mathbb{R}, +, \cdot)`. In addition, Section 5 (`eq: n_step`,
-     `main_IJOC.tex:683`) requires `Q(x, \cdot; M) = F_M(x, \cdot)` to be convex in `n` for every
-     `x` and `M`; when some Gaussian sample realization satisfies `\zeta^t < 0`, `F_M(x, \cdot)`
-     need not be convex in `n`.
+     structure over `(\mathbb{R}, +, \cdot)`. Assuming the sharp definability repair that each
+     `n_j \mapsto h_j(n_j; \sigma_j)` is definable on `[0, b]` in an o-minimal structure `D` (any
+     geometric `D` for `F_M` and `S_M`, and any `D` expanding `Real.restrictedAnalyticFamily`,
+     such as `\mathbb{R}_{\mathrm{an}, D, \mathrm{inv}, (\cdot)^{1/k}}`
+     [`Real.anDivOMinimalStructure`], for `F`), all three objectives are genuinely `D`-definable
+     and `IsSubdiffKLFun` (both fixed-`x` and jointly in `(x, n)`), using only standard Lean
+     axioms. In addition, Section 5 (`eq: n_step`, `main_IJOC.tex:683`) requires
+     `Q(x, \cdot; M) = F_M(x, \cdot)` to be convex in `n` for every `x` and `M`; when some Gaussian
+     sample realization satisfies `\zeta^t < 0`, `F_M(x, \cdot)` need not be convex in `n`.
    - *Lean counterexamples*: `Papers.arxiv_2609_37489.lem_KL_not_definable_counterexample`
-     (`Papers/arxiv_2609_37489/KLAndDefinability.lean:409`) and
+     (`Papers/arxiv_2609_37489/KLAndDefinability.lean:416`) and
      `Papers.arxiv_2609_37489.saaObj_not_convexOn_n_counterexample`
-     (`Papers/arxiv_2609_37489/KLAndDefinability.lean:469`).
-   - *Repaired formalizations*: `isSubdiffKLFun_saaObj_benchmark`,
-     `isSubdiffKLFun_pwlObj_benchmark`, `hasQuadraticGrowthAt_abstractObj_benchmark`, and
-     `isSubdiffKLFun_abstractObj_benchmark` under `benchmarkStdDev`
-     (`Papers/arxiv_2609_37489/KLAndDefinability.lean:668, 778, 1223, 1388`).
+     (`Papers/arxiv_2609_37489/KLAndDefinability.lean:476`).
+   - *Repaired formalizations*:
+     - General `D`-definable `lem:KL` (`Papers/arxiv_2609_37489/DefinableObjectives.lean`):
+       `isDefinableEReal_saaObj`, `isSubdiffKLFun_saaObj`, `isSubdiffKLFun_saaObj_joint`,
+       `isSubdiffKLFun_saaObj_joint_of_finite` (`745, 761, 779, 798`);
+       `isDefinableEReal_pwlObj`, `isSubdiffKLFun_pwlObj`, `isSubdiffKLFun_pwlObj_joint`,
+       `isSubdiffKLFun_pwlObj_joint_of_finite` (`817, 833, 851, 870`); and
+       `isDefinableEReal_abstractObj`, `isSubdiffKLFun_abstractObj`,
+       `isSubdiffKLFun_abstractObj_of_isLearningStdDev`, `isSubdiffKLFun_abstractObj_anDiv`,
+       `isSubdiffKLFun_abstractObj_joint`, `isSubdiffKLFun_abstractObj_joint_of_isLearningStdDev`,
+       `isSubdiffKLFun_abstractObj_joint_anDiv`, `isSubdiffKLFun_abstractObj_joint_benchmark`
+       (`889, 907, 925, 941, 956, 1001, 1017, 1032`).
+     - Semialgebraic / quadratic-growth `benchmarkStdDev` specializations
+       (`Papers/arxiv_2609_37489/KLAndDefinability.lean`): `isSubdiffKLFun_saaObj_benchmark`,
+       `isSubdiffKLFun_pwlObj_benchmark`, `hasQuadraticGrowthAt_abstractObj_benchmark`, and
+       `isSubdiffKLFun_abstractObj_benchmark` (`617, 646, 1069, 1234`).
 
 5. **Stepsize bounds in `lem:convergence` and `thm:min_convergence` (`main_IJOC.tex:682, 732-736,
    2201-2205`) and boundary/regularity notes in `thm:saa_stationary_consistency`**:
@@ -114,20 +132,24 @@ Amin Khademi, *A Two-Stage Stochastic Facility Location Problem with Endogenous 
      argument on compact `[0, b]^k \setminus B_\eta(n^*)` are handled directly without assuming
      `C^2` quadratic growth on `F`.)
    - *Lean counterexamples*: `Papers.arxiv_2609_37489.lem_convergence_unbounded_stepsize_counterexample`
-     (`Papers/arxiv_2609_37489/Convergence.lean:526`) and
+     (`Papers/arxiv_2609_37489/Convergence.lean:533`) and
      `Papers.arxiv_2609_37489.thm_min_convergence_unbounded_stepsize_counterexample`
-     (`Papers/arxiv_2609_37489/Convergence.lean:548`).
+     (`Papers/arxiv_2609_37489/Convergence.lean:555`).
    - *Repaired formalizations*: `proximalBCD_tendsto_critical`,
-     `proximalBCD_tendsto_critical_abstractObj_benchmark`, `thm_min_convergence`,
-     `thm_min_convergence_benchmark` (`Papers/arxiv_2609_37489/Convergence.lean:625, 704, 879,
-     927`), and `thm_saa_stationary_consistency` (`Papers/arxiv_2609_37489/SAAConsistency.lean:626`).
+     `proximalBCD_tendsto_critical_abstractObj_benchmark`,
+     `proximalBCD_tendsto_critical_abstractObj_of_isDefinable`,
+     `proximalBCD_tendsto_critical_saaObj_of_isDefinable`, `thm_min_convergence`,
+     `thm_min_convergence_benchmark`, `thm_min_convergence_of_isDefinable`,
+     `thm_min_convergence_SAA_benchmark_ae`, `thm_min_convergence_SAA_of_isDefinable_ae`
+     (`Papers/arxiv_2609_37489/Convergence.lean:632, 711, 739, 766, 942, 990, 1038, 1210, 1276`),
+     and `thm_saa_stationary_consistency` (`Papers/arxiv_2609_37489/SAAConsistency.lean:626`).
 
 ## Source & Attribution
 
 - **Title**: *A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning*
 - **Author(s)**: Mahbod Abtahi, Hamed Rahimian, Amin Khademi
 - **Copyright**: Copyright © 2026 Mahbod Abtahi, Hamed Rahimian, Amin Khademi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.37489 (`arXiv:2609.37489`, math.OC, submitted 2026-09-27)
+- **Source**: https://arxiv.org/abs/2609.37489 (`arXiv:2609.37489v1`, math.OC, submitted 2026-09-27)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -160,8 +182,9 @@ Lean counterexamples on genuine carriers and sharp amended versions—are record
 | [Subproblem.lean](Papers/arxiv_2609_37489/Subproblem.lean) | `lem:char-g`, `lem:min-g`, `cor:min-g`, `lem:g-signs` | First/second derivatives of `customerSubproblemObj`, uniqueness & characterization of interior roots (`subproblem_existsUnique_root_iff`), global minimizers, linear/quadratic growth (`subproblem_zero_min_linearGrowth`, `subproblem_root_min_quadraticGrowth`), partial derivative signs in `\sigma` and `(n, \sigma)` |
 | [ComparativeStatics.lean](Papers/arxiv_2609_37489/ComparativeStatics.lean) | `sec: comparativestatics`, `thm:cs_min`, `thm:cs_value` | Global & local monotonicity, Assumption-1 envelope derivatives (`hasDerivAt_valueStar_d_and_pos`, `hasDerivAt_valueStar_sigma_and_pos`), and implicit-function derivatives `hasDerivAt_nStar_d_and_neg`, `hasDerivAt_nStar_sigma_and_pos` |
 | [ComparativeStaticsWitnesses.lean](Papers/arxiv_2609_37489/ComparativeStaticsWitnesses.lean) | `thm:cs_min`, `thm:cs_value` | Joint `benchmarkStdDev` non-vacuity witnesses (`benchmark_isLocalRegularAt_witness`, `benchmark_sigma_isLocalRegularAt_witness`) and flat-curvature non-differentiability counterexample (`thm_cs_min_flat_nondiff_counterexample`) |
-| [KLAndDefinability.lean](Papers/arxiv_2609_37489/KLAndDefinability.lean) | `lem:KL`, `eq: n_step` | Non-definability counterexample (`lem_KL_not_definable_counterexample`), `F_M` nonconvexity witness (`saaObj_not_convexOn_n_counterexample`), semialgebraic KL proofs for `benchmarkStdDev` (`isSubdiffKLFun_saaObj_benchmark`, `isSubdiffKLFun_pwlObj_benchmark`, `isSubdiffKLFun_abstractObj_benchmark`) |
-| [Convergence.lean](Papers/arxiv_2609_37489/Convergence.lean) | `lem:sifficient_decrease`, `lem:convergence`, `rem:stability`, `thm:min_convergence`, `thm:min_convergence_SAA` | Descent (`proximalBCD_sufficient_decrease`), stepsize counterexample, critical-point convergence (`proximalBCD_tendsto_critical`), local stability (`isLocalStableAt_of_unique_argmin`), and local-minimum convergence (`thm_min_convergence`, `thm_min_convergence_benchmark`, `thm_min_convergence_SAA_ae`) |
+| [DefinableObjectives.lean](Papers/arxiv_2609_37489/DefinableObjectives.lean) | `lem:KL` | Real-analyticity `analyticOnNhd_normalLoss`, general `D`-definability and fixed-`x` / joint `(x, n)` KL regularity for `F_M`, `S_M` (arbitrary `D`) and `F` (any `D` expanding `Real.restrictedAnalyticFamily`, including `Real.anDivOMinimalStructure`) (`isSubdiffKLFun_saaObj*`, `isSubdiffKLFun_pwlObj*`, `isSubdiffKLFun_abstractObj*`) |
+| [KLAndDefinability.lean](Papers/arxiv_2609_37489/KLAndDefinability.lean) | `lem:KL`, `eq: n_step` | Non-definability counterexample (`lem_KL_not_definable_counterexample`), `F_M` nonconvexity witness (`saaObj_not_convexOn_n_counterexample`), semialgebraic / quadratic-growth KL proofs for `benchmarkStdDev` (`isSubdiffKLFun_saaObj_benchmark`, `isSubdiffKLFun_pwlObj_benchmark`, `isSubdiffKLFun_abstractObj_benchmark`) |
+| [Convergence.lean](Papers/arxiv_2609_37489/Convergence.lean) | `lem:sifficient_decrease`, `lem:convergence`, `rem:stability`, `thm:min_convergence`, `thm:min_convergence_SAA` | Descent (`proximalBCD_sufficient_decrease`), stepsize counterexample, critical-point convergence (`proximalBCD_tendsto_critical`, `proximalBCD_tendsto_critical_{abstractObj,saaObj}_of_isDefinable`), local stability (`isLocalStableAt_of_unique_argmin`), and local-minimum convergence (`thm_min_convergence`, `thm_min_convergence_of_isDefinable`, `thm_min_convergence_benchmark`, `thm_min_convergence_SAA_of_isDefinable_ae`, `thm_min_convergence_SAA_ae`) |
 | [PWLConsistency.lean](Papers/arxiv_2609_37489/PWLConsistency.lean) | `lem:uniform_convergence_PWL`, `thm:pwl_stationary_consistency` | Uniform PWLA error & convergence (`pwlObj_uniform_convergence`), closedness/compactness/nonemptiness of `S`, `sup_{p \in S_M} dist(p, S) \to 0`, Hausdorff convergence `d_H(S_M, S) \to 0` (`thm_pwl_stationary_consistency`), and joint witness |
 | [SAALemmas.lean](Papers/arxiv_2609_37489/SAALemmas.lean) | `lem:uniform_convergence`, `lem:saa_subdiff_consistency` | A.s. uniform convergence (`saaObj_uniform_convergence_ae`, `saaObj_uniform_convergence_finite_ae`) and subdifferential consistency on `N(0, 1)^{\otimes \mathbb{N}}` (`saaObj_subdiff_consistency_subseq_ae`, `saaObj_subdiff_consistency_ae`) |
 | [SAAConsistency.lean](Papers/arxiv_2609_37489/SAAConsistency.lean) | `thm:saa_stationary_consistency` | Nonemptiness of `S_M`, `S`/`S_M` local-minimizer characterizations, a.s. subsequential convergence & `sup_{p \in S_M} dist(p, S) \to 0`, a.s. Hausdorff convergence `d_H(S_M, S) \to 0` (`thm_saa_stationary_consistency`), and joint `benchmarkStdDev` witness |

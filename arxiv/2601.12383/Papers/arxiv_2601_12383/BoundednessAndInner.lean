@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Mousavi, Morteza Kimiaei, Saman
    Babaie-Kafaki, Vyacheslav Kungurtsev, "An efficient penalty decomposition algorithm for
-   minimization over sparse symmetric sets", arXiv:2601.12383, https://arxiv.org/abs/2601.12383.
+   minimization over sparse symmetric sets", arXiv:2601.12383v1, https://arxiv.org/abs/2601.12383v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Order.LiminfLimsup
 Joint non-vacuity of Assumptions 1–3 and Algorithm 1 (`PD-QN`), sharp bounded-`C` uniform iterate
 and penalty bounds, autonomous boundedness, lower boundedness of the quadratic decrease sequence,
 boundedness and convergence of the inner BCD loop, and subsequential outer convergence (parts (i),
-(ii), and the vanishing inner-termination gradient clause of (iii)) for `arXiv:2601.12383`, using
+(ii), and the vanishing inner-termination gradient clause of (iii)) for `arXiv:2601.12383v1`, using
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -49,11 +49,12 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 Formalizes the sound bounded-`C` and unconditional outer-gradient results of Sections 4.1–4.4 of
-`PDQN.tex` (`arXiv:2601.12383`): Assumptions `assumption_hessian`, `assGrad`, `assumption_penalty`;
-Lemma `lem:uniform-bound`; Corollary `cor:autbd`; repaired post-entrance form of Proposition
-`prop:uniform-penalty-bound`; Lemma `lem:bounded_below_quadratic`; Corollary `cor:BCD_boundedness`;
-Theorem `thm:BCD_convergence` parts (i) and (iii); Theorem `thm:outer-model-CCAM` parts (i) and (ii)
-on bounded `C`; and Theorem `thm:outer-model-CCAM` part (iii) first clause.
+`PDQN.tex` (`arXiv:2601.12383v1`): Assumptions `assumption_hessian`, `assGrad`, and
+`assumption_penalty`; Lemma `lem:uniform-bound`; Corollary `cor:autbd`; repaired post-entrance form
+of Proposition `prop:uniform-penalty-bound`; Lemma `lem:bounded_below_quadratic`; Corollary
+`cor:BCD_boundedness`; Theorem `thm:BCD_convergence` parts (i) and (iii); Theorem
+`thm:outer-model-CCAM` parts (i) and (ii) on bounded `C`; and Theorem `thm:outer-model-CCAM` part
+(iii) first clause.
 -/
 
 public section
@@ -1374,7 +1375,7 @@ theorem thm_outer_model_CCAM_i_ii_boundedC
           simpa [φ] using hα_eq k
         rw [← hLk]
         exact hsk.2.2.2.1
-      exact (supportSet_subset_iff_mem_supportSubspace.1 hsub) i hiL
+      exact mem_supportSubspace_iff.1 (supportSet_subset_iff_mem_supportSubspace.1 hsub) i hiL
     have htend_i : Tendsto (fun k ↦ ySeq (φ k) i) atTop (𝓝 (yStar i)) :=
       ((PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) i).tendsto yStar).comp hy_lim
     have hyStar_i : yStar i = 0 :=

@@ -28,31 +28,31 @@ hypotheses of the corresponding statements in `arXiv:2603.29128v1`
 - `Papers.arxiv_2603_29128.counterexample_theorem_bound_gap`: canonical two-block skew-symmetric
   saddle-point operator $\mathbf{F}(x, y) = (y, -x)$ with $g \equiv 0$ ($\mu = 0$),
   $\boldsymbol{\Lambda} = \mathbf{I}_2$, $(\beta, \gamma, \rho) = (4/5, 1/5, 6/5)$, and
-  $\mathbf{u}_0 = (1, 0)$ initialized via `backtrackOutputStep`, refuting
-  `\label{theorem:bound-gap}` (`main.tex:1084-1091`) at $K = 1$, $\mathbf{u} = (20, 0)$.
+  $\mathbf{u}_0 = (1, 0)$ initialized via `backtrackOutputStep`, refuting Theorem 4.4
+  (`main.tex:1084-1091`) at $K = 1$, $\mathbf{u} = (20, 0)$.
 - `Papers.arxiv_2603_29128.counterexample_shifted_gmvi_iterate_invariance`: one-block strongly
   monotone instance $\mathbf{F}(\mathbf{u}) = \mathbf{u}$, $g \equiv 0$ ($\mu = 1$,
   $\mathbf{u}^* = \mathbf{0}$) refuting iterate invariance of the shifted GMVI (`main.tex:1145`, as
   well as the $\frac{\mu}{2}$ variant) already at $k = 1$.
 - `Papers.arxiv_2603_29128.counterexample_lemma_robust_init_repeat_count`: one-block $1$-Lipschitz
   instance with $L_{\mathrm{pr}} = \widehat{L}_{\mathrm{pr}} = 1$ and $s_{\mathrm{pr}} = s_\infty$
-  showing $N_{\mathrm{bt}} = 1 > \lceil \log_2(s_{\mathrm{pr}} / s_\infty) \rceil = 0$
-  (`\label{lemma:robust-initialization}`, `main.tex:1206-1211`).
+  showing $N_{\mathrm{bt}} = 1 > \lceil \log_2(s_{\mathrm{pr}} / s_\infty) \rceil = 0$ (Lemma 5.1,
+  `main.tex:1206-1211`).
 - `Papers.arxiv_2603_29128.counterexample_global_convergence_initial_excursion`: two-block
   monotone symmetric linear operator $\mathbf{F}(x, y) = (x + y, x + y)$ with $\mu = 10^{-5} > 0$,
   $L = \widehat{L} = 2$, $\mathbf{u}_0 = (1, -1)$, and $a_0 = 10^5$ exhibiting an initial $k = 2$
-  excursion $J = \{2, \dots, 26\}$ at horizon $K = 26$ refuting both inequalities of
-  `\label{eq:mu>0A_K-bnd}` (`main.tex:1345-1346`).
+  excursion $J = \{2, \dots, 26\}$ at horizon $K = 26$ refuting both inequalities of `Eq. (5.8)`
+  (`main.tex:1345-1346`).
 
 ## Source correspondence
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
-- `\label{theorem:bound-gap}` (`main.tex:1084-1091, 1098, 1117`):
+- Theorem 4.4 (`main.tex:1084-1091, 1098, 1117`):
   `counterexample_theorem_bound_gap`.
 - Shifted GMVI discussion (`main.tex:1140-1146`): `counterexample_shifted_gmvi_iterate_invariance`.
-- `\label{lemma:robust-initialization}` (`main.tex:1194-1213`):
+- Lemma 5.1 (`main.tex:1194-1213`):
   `counterexample_lemma_robust_init_repeat_count`.
-- `\label{thm:global-convergence}` and `\label{eq:mu>0A_K-bnd}` (`main.tex:1336-1348`):
+- Theorem 5.3 and `Eq. (5.8)` (`main.tex:1336-1348`):
   `counterexample_global_convergence_initial_excursion`.
 
 ## Formalization Notes

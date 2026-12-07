@@ -1,5 +1,7 @@
 # A New Expression for the Bernoulli Numbers and Its Applications (`arXiv:2602.03440v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, under standard Lean axioms) of Levent Kargın and
 Merve Mutluer, *"A New Expression for the Bernoulli Numbers and Its Applications"* (`arXiv:2602.03440v1`,
 submitted 2026-02-03, updated 2026-02-04, `KM-arxiv.tex`).

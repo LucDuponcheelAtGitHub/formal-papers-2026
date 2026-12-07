@@ -19,12 +19,12 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Low-Dimensional Hom-Quadri-Dendriform Algebras (`arXiv:2601.00040v1`, Section 4)
+# Low-Dimensional Hom-Quadri-Dendriform Algebras (`arXiv:2601.00040v2`, Section 4)
 
 Formalization of the 2-dimensional and 3-dimensional Hom-quadri-dendriform classification
 families and averaging-operator infrastructure from Section 4 of A. Hamdouni, I. Basdouri,
 M. Jendoubi, and A. Z. A. Damdji, *Splitting of operations for Hom-diassociative and
-Hom-triassociative Algebras* (`arXiv:2601.00040v1`,
+Hom-triassociative Algebras* (`arXiv:2601.00040v2`,
 `Homquadri_six_dendriformVersion2.tex`, lines 845–1195).
 
 ## Main declarations

@@ -1,10 +1,12 @@
 # Looping Animations Using the Modular Flow and Elliptic Functions
 
-Lean 4 formalization of Clayton Shonkwiler's paper *"Looping Animations Using the Modular Flow and Elliptic Functions"* (`arXiv:2603.02088v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Clayton Shonkwiler's paper *"Looping Animations Using the Modular Flow and Elliptic Functions"* (`arXiv:2603.02088v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record minor mathematical statement discrepancies observed in Clayton Shonkwiler, *"Looping Animations Using the Modular Flow and Elliptic Functions"* (`arXiv:2603.02088v1`), together with the corresponding Lean 4 witnesses and amended statements in `Papers/arxiv_2603_02088/`.
+The notes below record minor mathematical statement discrepancies observed in Clayton Shonkwiler, *"Looping Animations Using the Modular Flow and Elliptic Functions"* (`arXiv:2603.02088v2`), together with the corresponding Lean 4 witnesses and amended statements in `Papers/arxiv_2603_02088/`.
 
 ### 1. Determinant Normalization of Explicit Lattice Basis Matrices
 
@@ -35,7 +37,7 @@ The notes below record minor mathematical statement discrepancies observed in Cl
 - **Title**: *Looping Animations Using the Modular Flow and Elliptic Functions*
 - **Author(s)**: Clayton Shonkwiler
 - **Copyright**: Copyright © 2026 Clayton Shonkwiler (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.02088 (`arXiv:2603.02088v1`); Proceedings of Bridges 2026: Mathematics and the Arts, 533-536
+- **Source**: https://arxiv.org/abs/2603.02088 (`arXiv:2603.02088v2`); Proceedings of Bridges 2026: Mathematics and the Arts, 533-536
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

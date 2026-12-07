@@ -27,7 +27,7 @@ Section 5 and Appendix A of Blackwood, Nik, and Nik
 (`arXiv:2606.14955`):
 
 - `IsSimpleZeroEigenpair2x2`, `spatialJacobian2x2`, `IsSotomayorTranscritical`,
-  and `IsSotomayorSaddleNode` (`\eqref{Fmatrix}`--`\eqref{sotoSN}`).
+  and `IsSotomayorSaddleNode` (Eqs. (5.1)--(5.3)).
 - Directional second-derivative (`second_fderiv_prod_apply`), mixed parametric derivative
   (`fderiv_deriv_param_apply`), and `Cⁿ` / `C²` regularity helpers
   (`contDiffAt_planarField_of_pos_order`, `contDiffAt_planarField_of_nat_order`,
@@ -54,7 +54,6 @@ theorem isSimpleZeroEigenpair2x2_def (J : Matrix (Fin 2) (Fin 2) ℝ) (U W : Fin
       (J.mulVec U = 0 ∧ Matrix.vecMul W J = 0 ∧ dotProduct W U ≠ 0 ∧ J.det = 0 ∧ J.trace ≠ 0) :=
   rfl
 
-@[simp]
 theorem isSimpleZeroEigenpair2x2_iff {J : Matrix (Fin 2) (Fin 2) ℝ} {U W : Fin 2 → ℝ} :
     IsSimpleZeroEigenpair2x2 J U W ↔
       J.mulVec U = 0 ∧ Matrix.vecMul W J = 0 ∧ dotProduct W U ≠ 0 ∧ J.det = 0 ∧ J.trace ≠ 0 :=
@@ -81,12 +80,13 @@ theorem spatialJacobian2x2_eq_of_hasFDerivAt {F : ℝ → ℝ × ℝ → ℝ × 
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ODE.prodMatrixCLM_apply]
 
-/-- Sotomayor's planar transcritical bifurcation conditions (`\eqref{sotoT}`) for `ẋ = F(X, g)` at
+/-- Sotomayor's planar transcritical bifurcation conditions (Eq. (5.2)) for `ẋ = F(X, g)` at
 `(X₀, g₀)` with right and left null eigenvectors `U, W` of `D_X F(X₀, g₀)`. -/
 @[expose]
 def IsSotomayorTranscritical (F : ℝ → ℝ × ℝ → ℝ × ℝ) (g₀ : ℝ) (X₀ : ℝ × ℝ)
     (U W : Fin 2 → ℝ) : Prop :=
-  F g₀ X₀ = 0 ∧
+  ContDiffAt ℝ 2 (Function.uncurry F) (g₀, X₀) ∧
+    F g₀ X₀ = 0 ∧
     IsSimpleZeroEigenpair2x2 (spatialJacobian2x2 F g₀ X₀) U W ∧
     W 0 * (deriv (fun g' ↦ F g' X₀) g₀).1 + W 1 * (deriv (fun g' ↦ F g' X₀) g₀).2 = 0 ∧
     W 0 * (fderiv ℝ (fun x ↦ deriv (fun g' ↦ F g' x) g₀) X₀ (U 0, U 1)).1 +
@@ -97,7 +97,8 @@ def IsSotomayorTranscritical (F : ℝ → ℝ × ℝ → ℝ × ℝ) (g₀ : ℝ
 theorem isSotomayorTranscritical_def (F : ℝ → ℝ × ℝ → ℝ × ℝ) (g₀ : ℝ) (X₀ : ℝ × ℝ)
     (U W : Fin 2 → ℝ) :
     IsSotomayorTranscritical F g₀ X₀ U W =
-      (F g₀ X₀ = 0 ∧
+      (ContDiffAt ℝ 2 (Function.uncurry F) (g₀, X₀) ∧
+        F g₀ X₀ = 0 ∧
         IsSimpleZeroEigenpair2x2 (spatialJacobian2x2 F g₀ X₀) U W ∧
         W 0 * (deriv (fun g' ↦ F g' X₀) g₀).1 + W 1 * (deriv (fun g' ↦ F g' X₀) g₀).2 = 0 ∧
         W 0 * (fderiv ℝ (fun x ↦ deriv (fun g' ↦ F g' x) g₀) X₀ (U 0, U 1)).1 +
@@ -106,11 +107,11 @@ theorem isSotomayorTranscritical_def (F : ℝ → ℝ × ℝ → ℝ × ℝ) (g�
           W 1 * (fderiv ℝ (fderiv ℝ (F g₀)) X₀ (U 0, U 1) (U 0, U 1)).2 ≠ 0) :=
   rfl
 
-@[simp]
 theorem isSotomayorTranscritical_iff {F : ℝ → ℝ × ℝ → ℝ × ℝ} {g₀ : ℝ} {X₀ : ℝ × ℝ}
     {U W : Fin 2 → ℝ} :
     IsSotomayorTranscritical F g₀ X₀ U W ↔
-      F g₀ X₀ = 0 ∧
+      ContDiffAt ℝ 2 (Function.uncurry F) (g₀, X₀) ∧
+        F g₀ X₀ = 0 ∧
         IsSimpleZeroEigenpair2x2 (spatialJacobian2x2 F g₀ X₀) U W ∧
         W 0 * (deriv (fun g' ↦ F g' X₀) g₀).1 + W 1 * (deriv (fun g' ↦ F g' X₀) g₀).2 = 0 ∧
         W 0 * (fderiv ℝ (fun x ↦ deriv (fun g' ↦ F g' x) g₀) X₀ (U 0, U 1)).1 +
@@ -119,12 +120,13 @@ theorem isSotomayorTranscritical_iff {F : ℝ → ℝ × ℝ → ℝ × ℝ} {g�
           W 1 * (fderiv ℝ (fderiv ℝ (F g₀)) X₀ (U 0, U 1) (U 0, U 1)).2 ≠ 0 :=
   Iff.rfl
 
-/-- Sotomayor's planar saddle-node bifurcation conditions (`\eqref{sotoSN}`) for `ẋ = F(X, g)` at
+/-- Sotomayor's planar saddle-node bifurcation conditions (Eq. (5.3)) for `ẋ = F(X, g)` at
 `(X₀, g₀)` with right and left null eigenvectors `U, W` of `D_X F(X₀, g₀)`. -/
 @[expose]
 def IsSotomayorSaddleNode (F : ℝ → ℝ × ℝ → ℝ × ℝ) (g₀ : ℝ) (X₀ : ℝ × ℝ)
     (U W : Fin 2 → ℝ) : Prop :=
-  F g₀ X₀ = 0 ∧
+  ContDiffAt ℝ 2 (Function.uncurry F) (g₀, X₀) ∧
+    F g₀ X₀ = 0 ∧
     IsSimpleZeroEigenpair2x2 (spatialJacobian2x2 F g₀ X₀) U W ∧
     W 0 * (deriv (fun g' ↦ F g' X₀) g₀).1 + W 1 * (deriv (fun g' ↦ F g' X₀) g₀).2 ≠ 0 ∧
     W 0 * (fderiv ℝ (fderiv ℝ (F g₀)) X₀ (U 0, U 1) (U 0, U 1)).1 +
@@ -133,18 +135,19 @@ def IsSotomayorSaddleNode (F : ℝ → ℝ × ℝ → ℝ × ℝ) (g₀ : ℝ) (
 theorem isSotomayorSaddleNode_def (F : ℝ → ℝ × ℝ → ℝ × ℝ) (g₀ : ℝ) (X₀ : ℝ × ℝ)
     (U W : Fin 2 → ℝ) :
     IsSotomayorSaddleNode F g₀ X₀ U W =
-      (F g₀ X₀ = 0 ∧
+      (ContDiffAt ℝ 2 (Function.uncurry F) (g₀, X₀) ∧
+        F g₀ X₀ = 0 ∧
         IsSimpleZeroEigenpair2x2 (spatialJacobian2x2 F g₀ X₀) U W ∧
         W 0 * (deriv (fun g' ↦ F g' X₀) g₀).1 + W 1 * (deriv (fun g' ↦ F g' X₀) g₀).2 ≠ 0 ∧
         W 0 * (fderiv ℝ (fderiv ℝ (F g₀)) X₀ (U 0, U 1) (U 0, U 1)).1 +
           W 1 * (fderiv ℝ (fderiv ℝ (F g₀)) X₀ (U 0, U 1) (U 0, U 1)).2 ≠ 0) :=
   rfl
 
-@[simp]
 theorem isSotomayorSaddleNode_iff {F : ℝ → ℝ × ℝ → ℝ × ℝ} {g₀ : ℝ} {X₀ : ℝ × ℝ}
     {U W : Fin 2 → ℝ} :
     IsSotomayorSaddleNode F g₀ X₀ U W ↔
-      F g₀ X₀ = 0 ∧
+      ContDiffAt ℝ 2 (Function.uncurry F) (g₀, X₀) ∧
+        F g₀ X₀ = 0 ∧
         IsSimpleZeroEigenpair2x2 (spatialJacobian2x2 F g₀ X₀) U W ∧
         W 0 * (deriv (fun g' ↦ F g' X₀) g₀).1 + W 1 * (deriv (fun g' ↦ F g' X₀) g₀).2 ≠ 0 ∧
         W 0 * (fderiv ℝ (fderiv ℝ (F g₀)) X₀ (U 0, U 1) (U 0, U 1)).1 +
@@ -239,6 +242,82 @@ theorem contDiffAt_planarField_of_nat (p : ModelParams) {k : ℕ} (hδ : p.δ = 
     {x y : ℝ} (hy1 : y ≠ 1) :
     ContDiffAt ℝ 2 (planarField p) (x, y) :=
   contDiffAt_planarField_of_nat_order 2 p hδ hy1
+
+/-- Joint `Cⁿ` regularity of `(g', X) ↦ planarField (p.withGrazing g') X` at any `(g₀, (x, y))`
+with `y ≠ 0` and `y ≠ 1`. -/
+theorem contDiffAt_uncurry_planarField_of_pos_order (n : ℕ) (p : ModelParams) {g₀ x y : ℝ}
+    (hy0 : y ≠ 0) (hy1 : y ≠ 1) :
+    ContDiffAt ℝ n (Function.uncurry fun g' X ↦ planarField (p.withGrazing g') X)
+      (g₀, (x, y)) := by
+  have h1y : 1 - y ≠ 0 := sub_ne_zero.mpr hy1.symm
+  have hF : ContDiffAt ℝ n
+      (fun q : ℝ × ℝ × ℝ ↦ macroFactor (p.withGrazing q.1) q.2.1 q.2.2) (g₀, (x, y)) := by
+    have hlin : ContDiff ℝ n
+        (fun q : ℝ × ℝ × ℝ ↦ p.γ * (1 - q.2.1) - p.n + (p.a - p.γ) * q.2.2) :=
+      ((contDiff_const.mul (contDiff_const.sub (contDiff_fst.comp contDiff_snd))).sub
+        contDiff_const).add (contDiff_const.mul (contDiff_snd.comp contDiff_snd))
+    have hfrac : ContDiffAt ℝ n (fun q : ℝ × ℝ × ℝ ↦ q.1 / (1 - q.2.2)) (g₀, (x, y)) :=
+      contDiff_fst.contDiffAt.div
+        (contDiff_const.sub (contDiff_snd.comp contDiff_snd)).contDiffAt h1y
+    exact hlin.contDiffAt.sub hfrac
+  have hrpow : ContDiffAt ℝ n (fun q : ℝ × ℝ × ℝ ↦ q.2.2 ^ p.δ) (g₀, (x, y)) :=
+    (Real.contDiffAt_rpow_const (Or.inl hy0)).comp (g₀, (x, y))
+      (contDiff_snd.comp contDiff_snd).contDiffAt
+  have hG : ContDiffAt ℝ n
+      (fun q : ℝ × ℝ × ℝ ↦ coralFactor (p.withGrazing q.1) q.2.1 q.2.2) (g₀, (x, y)) := by
+    have hlin : ContDiff ℝ n
+        (fun q : ℝ × ℝ × ℝ ↦ p.b - p.m₀ - (p.a + p.b) * q.2.1 - p.b * q.2.2) :=
+      ((contDiff_const.sub (contDiff_const.mul (contDiff_fst.comp contDiff_snd))).sub
+        (contDiff_const.mul (contDiff_snd.comp contDiff_snd)))
+    exact hlin.contDiffAt.sub (contDiffAt_const.mul hrpow)
+  exact ((contDiff_fst.comp contDiff_snd).contDiffAt.mul hF).prodMk
+    ((contDiff_snd.comp contDiff_snd).contDiffAt.mul hG)
+
+/-- Joint `Cⁿ` regularity of `(g', X) ↦ planarField (p.withGrazing g') X` at any `(g₀, (x, y))`
+with `y ≠ 1` when `δ = k ∈ ℕ`. -/
+theorem contDiffAt_uncurry_planarField_of_nat_order (n : ℕ) (p : ModelParams) {k : ℕ}
+    (hδ : p.δ = (k : ℝ)) {g₀ x y : ℝ} (hy1 : y ≠ 1) :
+    ContDiffAt ℝ n (Function.uncurry fun g' X ↦ planarField (p.withGrazing g') X)
+      (g₀, (x, y)) := by
+  have h1y : 1 - y ≠ 0 := sub_ne_zero.mpr hy1.symm
+  have hF : ContDiffAt ℝ n
+      (fun q : ℝ × ℝ × ℝ ↦ macroFactor (p.withGrazing q.1) q.2.1 q.2.2) (g₀, (x, y)) := by
+    have hlin : ContDiff ℝ n
+        (fun q : ℝ × ℝ × ℝ ↦ p.γ * (1 - q.2.1) - p.n + (p.a - p.γ) * q.2.2) :=
+      ((contDiff_const.mul (contDiff_const.sub (contDiff_fst.comp contDiff_snd))).sub
+        contDiff_const).add (contDiff_const.mul (contDiff_snd.comp contDiff_snd))
+    have hfrac : ContDiffAt ℝ n (fun q : ℝ × ℝ × ℝ ↦ q.1 / (1 - q.2.2)) (g₀, (x, y)) :=
+      contDiff_fst.contDiffAt.div
+        (contDiff_const.sub (contDiff_snd.comp contDiff_snd)).contDiffAt h1y
+    exact hlin.contDiffAt.sub hfrac
+  have hG_eq :
+      (fun q : ℝ × ℝ × ℝ ↦ coralFactor (p.withGrazing q.1) q.2.1 q.2.2) =
+        fun q : ℝ × ℝ × ℝ ↦
+          p.b - p.m₀ - (p.a + p.b) * q.2.1 - p.b * q.2.2 - p.d * q.2.2 ^ k := by
+    ext q
+    simp only [coralFactor_apply, hδ, Real.rpow_natCast, ModelParams.withGrazing_b,
+      ModelParams.withGrazing_m₀, ModelParams.withGrazing_a, ModelParams.withGrazing_d,
+      ModelParams.withGrazing_δ]
+  have hG : ContDiff ℝ n
+      (fun q : ℝ × ℝ × ℝ ↦ coralFactor (p.withGrazing q.1) q.2.1 q.2.2) := by
+    rw [hG_eq]
+    exact ((contDiff_const.sub (contDiff_const.mul (contDiff_fst.comp contDiff_snd))).sub
+      (contDiff_const.mul (contDiff_snd.comp contDiff_snd))).sub
+      (contDiff_const.mul ((contDiff_snd.comp contDiff_snd).pow k))
+  exact ((contDiff_fst.comp contDiff_snd).contDiffAt.mul hF).prodMk
+    ((contDiff_snd.comp contDiff_snd).contDiffAt.mul hG.contDiffAt)
+
+theorem contDiffAt_uncurry_planarField_of_pos (p : ModelParams) {g₀ x y : ℝ}
+    (hy0 : y ≠ 0) (hy1 : y ≠ 1) :
+    ContDiffAt ℝ 2 (Function.uncurry fun g' X ↦ planarField (p.withGrazing g') X)
+      (g₀, (x, y)) :=
+  contDiffAt_uncurry_planarField_of_pos_order 2 p hy0 hy1
+
+theorem contDiffAt_uncurry_planarField_of_nat (p : ModelParams) {k : ℕ} (hδ : p.δ = (k : ℝ))
+    {g₀ x y : ℝ} (hy1 : y ≠ 1) :
+    ContDiffAt ℝ 2 (Function.uncurry fun g' X ↦ planarField (p.withGrazing g') X)
+      (g₀, (x, y)) :=
+  contDiffAt_uncurry_planarField_of_nat_order 2 p hδ hy1
 
 end
 

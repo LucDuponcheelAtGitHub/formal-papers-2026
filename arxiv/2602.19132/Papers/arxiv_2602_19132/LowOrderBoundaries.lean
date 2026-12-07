@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 This module formalizes the Section 5 $s = 1$ boundary analysis and the $s = 2$ Cramer boundary
 curve (`main.tex` lines 511–548) of Dmitrishin, Gray, and Stokolos, *Reciprocal Polynomials with
 Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second Kind*
-(`arXiv:2602.19132v1`), in Lean with standard axioms:
+(`arXiv:2602.19132v2`), in Lean with standard axioms:
 
 1. **Case $s = 1$ (`main.tex` lines 513–530)**: emptiness of `boundarySetTau N 1 τ` for all
    `τ ∈ (0, π)`, exact singleton descriptions of `boundarySetZero N 1` and `boundarySetPi N 1`
@@ -51,7 +51,7 @@ Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 5 (lines 511–548):
+* `main.tex` (`arXiv:2602.19132v2`), Section 5 (lines 511–548):
   - $s = 1$ boundary analysis (lines 513–530): `boundarySetTau_one_eq_empty`,
     `mem_boundarySetZero_one_iff`, `mem_boundarySetPi_one_iff_even`,
     `mem_boundarySetPi_one_iff_odd`, `mem_unitCircleCoeffSet_one_iff`.

@@ -1,21 +1,23 @@
 # On Data Thinning for Model Validation in Small Area Estimation
 
-Lean 4 formalization of Sho Kawano, Paul A. Parker, and Zehang Richard Li, *On Data Thinning for Model Validation in Small Area Estimation* (`arXiv:2604.04141v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sho Kawano, Paul A. Parker, and Zehang Richard Li, *On Data Thinning for Model Validation in Small Area Estimation* (`arXiv:2604.04141v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *On Data Thinning for Model Validation in Small Area Estimation*
 - **Author(s)**: Sho Kawano, Paul A. Parker, Zehang Richard Li
 - **Copyright**: Copyright © 2026 Sho Kawano, Paul A. Parker, Zehang Richard Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.04141 (`arXiv:2604.04141v1`); arXiv stat.ME (2026)
+- **Source**: https://arxiv.org/abs/2604.04141 (`arXiv:2604.04141v3`); arXiv stat.ME (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Pinned source**: `arXiv:2604.04141v1` (`main.tex`).
-- **Repaired source discrepancies**: Two minor discrepancies in `arXiv:2604.04141v1` (the strong-shrinkage boundary regime `∑_i (d_i + σ²)² (σ² - d_i) / d_i ≤ 0`, e.g., `σ² ≤ d_i` across areas, in Proposition 3.8 and the `ε`/`1 - ε` parameter swap in Appendix I) are documented in [Formalization Notes](#formalization-notes), accompanied by concrete counterexample theorems and sharp repaired theorems proved under standard Lean axioms.
+- **Pinned source**: `arXiv:2604.04141v3` (`main.tex`).
+- **Repaired source discrepancies**: Two minor discrepancies in `arXiv:2604.04141v3` (the strong-shrinkage boundary regime `∑_i (d_i + σ²)² (σ² - d_i) / d_i ≤ 0`, e.g., `σ² ≤ d_i` across areas, in Proposition 3.8 and the `ε`/`1 - ε` parameter swap in Appendix I) are documented in [Formalization Notes](#formalization-notes), accompanied by concrete counterexample theorems and sharp repaired theorems proved under standard Lean axioms.
 - **Empirical / numerical sections**: The simulation studies, PUMS Los Angeles illustrative plots, and Monte Carlo figures/tables in Sections 2.3, 6.2–6.3, and Appendix B/I-plot are numerical experiments rather than mathematical theorems; the spatial Moran operator underlying Section 6.1 is formalized in `FayHerriotModel.lean`.
 
 ## Module Map
@@ -59,7 +61,7 @@ Lean 4 formalization of Sho Kawano, Paul A. Parker, and Zehang Richard Li, *On D
 
 ## Formalization Notes
 
-The following minor mathematical discrepancies were identified while formalizing Sho Kawano, Paul A. Parker, and Zehang Richard Li, *On Data Thinning for Model Validation in Small Area Estimation* (`arXiv:2604.04141v1`, `main.tex`). Each item is accompanied by a verified counterexample and a sharp repaired theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The following minor mathematical discrepancies were identified while formalizing Sho Kawano, Paul A. Parker, and Zehang Richard Li, *On Data Thinning for Model Validation in Small Area Estimation* (`arXiv:2604.04141v3`, `main.tex`). Each item is accompanied by a verified counterexample and a sharp repaired theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Boundary case in Proposition 3.8 (Section 3.4 and Appendix H, `main.tex`)
 

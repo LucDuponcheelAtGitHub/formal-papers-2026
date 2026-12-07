@@ -1,5 +1,7 @@
 # Formalization of *The Right Space for Dynamics: Numerics with Diffeomorphism Equivariance*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Wolf-Juergen Beyn, Michail E. Kavousanakis, and Yannis G. Kevrekidis,
 *The Right Space for Dynamics: Numerics with Diffeomorphism Equivariance*
 (`arXiv:2607.06536v1`, `math.DS`, 2026-07-07) in Lean 4 under standard Lean axioms
@@ -15,10 +17,10 @@ statements under `Papers.arxiv_2607_06536` (Items 2–5).
 
 ### 1. Missing tangent vector argument in the Section 3.2 summary display for $\psi_4$
 
-In the unnumbered four-line summary display at the end of Section 3.2, the fourth
-phase condition $\psi_4(v, \mu, g) = 0$ is printed with $\partial_x v(x)$ in place of the
-directional derivative $\partial_x v(x)\,X$ that appears in the derived variational equation
-(3.12):
+In the unnumbered four-line summary display at the end of Section 3.2
+(`diffeoequivariance_new.tex:963`), the fourth phase condition $\psi_4(v, \mu, g) = 0$ is printed
+with $\partial_x v(x)$ in place of the directional derivative $\partial_x v(x)\,X$ that appears
+in the derived variational equation (3.12) (`diffeoequivariance_new.tex:941-949`):
 $$\psi_4(v, \mu, g)(x, X) = \big(\partial_x v(x)\,X,\; \Delta_M\big(v + \Delta t\,(F(v) + \partial_x v\,\mu)\big)(x)\big)_{\mathbb{R}^d}.$$
 Without the tangent vector argument $X \in T_x M$, $\partial_x v(x)$ is a linear map on $T_x M$
 rather than a vector in $\mathbb{R}^d$ compatible with the $\mathbb{R}^d$ inner product for
@@ -33,17 +35,19 @@ $\dim M > 1$.
 
 ### 2. Omitted first-order drift term in the elliptic equation (3.11) (Section 3.2)
 
-For the hidden index-2 energy phase condition (3.10), Section 3.2 writes
-Eq. (3.11) as $[\partial_x v^\top \partial_x v]\,\Delta_M \mu = a\,\mu + b$ with no
-first-order spatial derivatives of $\mu$ (in contrast to Eq. (3.12)).
+For the hidden index-2 energy phase condition (3.10) (`diffeoequivariance_new.tex:916-922`),
+Section 3.2 writes Eq. (3.11) (`diffeoequivariance_new.tex:927-930`) as
+$[\partial_x v^\top \partial_x v]\,\Delta_M \mu = a\,\mu + b$ with no first-order spatial
+derivatives of $\mu$ (in contrast to Eq. (3.12)).
 On $M = \mathbb{R}$, expanding Eq. (3.10) yields an additional first-order drift
 term $3\langle \partial_x v, \partial_x^2 v\rangle\,\partial_x \mu$; when Eq. (3.9)
-holds identically in $x$, differentiating $\langle \partial_x v, \partial_x^2 v\rangle$ along $x$
-shows that this drift vanishes, whereas when Eq. (3.9) fails, Eq. (3.10)
-depends genuinely on the first derivative of $\mu$. Likewise on $M = S^1$ with an elliptic curve
-where Eq. (3.9) is nonzero, changing $\mu$ by a smooth vector field satisfying
-$\mu_2(p_0) = 0$ and $(\Delta_{S^1}\varphi)(p_0) = 0$ changes the value of `energyPhaseHiddenFunc`
-at $p_0$.
+(`diffeoequivariance_new.tex:912-914`) holds at $x$, $\langle \partial_x v(x), \partial_x^2 v(x)\rangle = 0$
+directly makes this drift vanish (and when Eq. (3.9) holds identically in $x$, differentiating it
+also eliminates the $\langle \partial_x v, \partial_x^3 v\rangle + \|\partial_x^2 v\|^2$ term),
+whereas when Eq. (3.9) fails, Eq. (3.10) depends genuinely on the first derivative of $\mu$.
+Likewise on $M = S^1$ with an elliptic curve where Eq. (3.9) is nonzero, changing $\mu$ by a
+smooth vector field satisfying $\mu_2(p_0) = 0$ and $(\Delta_{S^1}\varphi)(p_0) = 0$ changes the
+value of `energyPhaseHiddenFunc` at $p_0$.
 
 - **Counterexamples**:
   - `exists_energyPhaseConstraint_ellipseOnCircle_ne_zero` in [`EnergyPhase.lean`](Papers/arxiv_2607_06536/EnergyPhase.lean):
@@ -58,10 +62,11 @@ at $p_0$.
 
 ### 3. Omitted factor $\mu_i^n$ in the Lax–Wendroff discretization (4.4) (Section 4.2)
 
-Equation (4.4) prints the first-order bracket as $\Delta t\,(\partial_{\Delta x} v_i^n + f(v_i^n))$,
-omitting the wave speed factor $\mu_i^n$ multiplying $\partial_{\Delta x} v_i^n$. As a result,
-setting $\mu^n = \mu^{n+1} \equiv 0$ leaves an extraneous drift $\Delta t\,\partial_{\Delta x} v_i^n$
-instead of collapsing to the second-order Taylor method for $\dot{u} = f(u)$.
+Equation (4.4) (`diffeoequivariance_new.tex:1070-1079`) prints the first-order bracket as
+$\Delta t\,(\partial_{\Delta x} v_i^n + f(v_i^n))$, omitting the wave speed factor $\mu_i^n$
+multiplying $\partial_{\Delta x} v_i^n$. As a result, setting $\mu^n = \mu^{n+1} \equiv 0$ leaves
+an extraneous drift $\Delta t\,\partial_{\Delta x} v_i^n$ instead of collapsing to the
+second-order Taylor method for $\dot{u} = f(u)$.
 
 - **Counterexample**: `laxWendroffStepLiteral_ne_taylorOrder2Step` in [`ClosedCurves.lean`](Papers/arxiv_2607_06536/ClosedCurves.lean)
   proves that for every vector field $f$ and Jacobian $Df$, the literal formula
@@ -73,11 +78,12 @@ instead of collapsing to the second-order Taylor method for $\dot{u} = f(u)$.
 
 ### 4. Swapped state coordinates in the cubic oscillator energy invariant (Section 5.3)
 
-For the planar Hamiltonian cubic oscillator system in Section 5.3,
+For the planar Hamiltonian cubic oscillator system in Section 5.3
+(`diffeoequivariance_new.tex:1498-1501`),
 $$\dot{u}_1 = u_2, \qquad \dot{u}_2 = -4u_1^3 + 2u_1,$$
-the unnumbered energy display in Section 5.3 swaps $u_1$ and $u_2$ in the invariant, writing
-$E(u_1, u_2) = \frac{1}{2} u_1^2 + V(u_2)$ with $V(s) = s^2(s^2 - 1)$ instead of
-$\frac{1}{2} u_2^2 + V(u_1)$.
+the unnumbered energy display in Section 5.3 (`diffeoequivariance_new.tex:1503-1505`) swaps $u_1$
+and $u_2$ in the invariant, writing $E(u_1, u_2) = \frac{1}{2} u_1^2 + V(u_2)$ with
+$V(s) = s^2(s^2 - 1)$ instead of $\frac{1}{2} u_2^2 + V(u_1)$.
 
 - **Counterexample**: `exists_cubicOscillator_not_conserving_printed_energy` in
   [`ClosedCurves.lean`](Papers/arxiv_2607_06536/ClosedCurves.lean) shows that the local ODE trajectory through $(1, 1)$
@@ -88,10 +94,11 @@ $\frac{1}{2} u_2^2 + V(u_1)$.
 
 ### 5. Orientation sign in diffeomorphism transformation of the vortex filament equation (Section 6)
 
-Section 6 introduces the unnumbered vortex filament right-hand side $F(u) = |u_x|^{-3}\,(u_x \times u_{xx})$
-for regular closed space curves $u : S^1 \to \mathbb{R}^3$ and states full
-$\mathrm{Diff}(S^1)$-equivariance (`F(u ∘ γ⁻¹) = F(u) ∘ γ⁻¹`). However, under reparameterization
-$u \circ \gamma$, the numerator $(u \circ \gamma)_x \times (u \circ \gamma)_{xx} = (\gamma_x)^3\,(u_x \times u_{xx}) \circ \gamma$
+Section 6 (`diffeoequivariance_new.tex:1670-1677`) introduces the unnumbered vortex filament
+right-hand side $F(u) = |u_x|^{-3}\,(u_x \times u_{xx})$ for regular closed space curves
+$u : S^1 \to \mathbb{R}^3$ and states full $\mathrm{Diff}(S^1)$-equivariance
+(`F(u ∘ γ⁻¹) = F(u) ∘ γ⁻¹`). However, under reparameterization $u \circ \gamma$, the numerator
+$(u \circ \gamma)_x \times (u \circ \gamma)_{xx} = (\gamma_x)^3\,(u_x \times u_{xx}) \circ \gamma$
 carries the signed cube $(\gamma_x)^3$, while the denominator $|(u \circ \gamma)_x|^3 = |\gamma_x|^3\,|u_x \circ \gamma|^3$
 carries $|\gamma_x|^3$. Thus $F$ transforms by $\mathrm{sgn}(\gamma_x)$: it is equivariant with
 respect to orientation-preserving diffeomorphisms $\mathrm{Diff}^+(S^1)$ and flips sign under
@@ -127,8 +134,8 @@ orientation-reversing diffeomorphisms.
 Every mathematical definition, theorem, lemma, remark, and analytical example in the compiled
 source (`diffeoequivariance_new.tex`, `arXiv:2607.06536v1`) is
 formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no
-custom axioms or external axiomatizations. Empirical numerical plots, convergence tables, and
-computational illustrations (Figures 1.1–5.7) are non-theorem experimental illustrations outside
+custom axioms or external axiomatizations. Empirical numerical plots and computational
+illustrations (Figures 1.1–5.11) are non-theorem experimental illustrations outside
 the formal proof scope.
 
 Five compiled-source statement discrepancies discovered during formalization are documented in
@@ -143,7 +150,6 @@ vortex filament equation—each accompanied by a machine-checked counterexample 
 
 | Module | Source Coverage | Summary |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2607_06536.lean`](Papers/arxiv_2607_06536/) | Full paper | Root export umbrella re-exporting all seven modules |
 | [`Defs.lean`](Papers/arxiv_2607_06536/Defs.lean) | Sec. 1–3 | Diffeomorphism group action, equivariance predicates, Nemytskii operators, original/reduced/extended Freezing systems, and phase functionals/constraints $\rho_1$–$\rho_4$, $\psi_1$–$\psi_4$ |
 | [`Freezing.lean`](Papers/arxiv_2607_06536/Freezing.lean) | Sec. 1, 2.1, 2.2 | Linearity and group homomorphism laws, Nemytskii ODE flow characterization, manifold-target tangent-lift equivariance, time-dependent inverse derivative theorem, and two-way equivalence between evolution and Freezing systems |
 | [`Reconstruction.lean`](Papers/arxiv_2607_06536/Reconstruction.lean) | Sec. 2.2, 3.1, App. A | Constructive reconstruction diffeomorphism on compact boundaryless manifolds via time-dependent flows, lifting of reduced Freezing solutions, compact-support coincidence, infinitesimal generators, and generator form of Freezing |

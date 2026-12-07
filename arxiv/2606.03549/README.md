@@ -1,10 +1,12 @@
 # How Many Trees in a Random Forest? A Revisited Approach With Plateau Search and Optuna Integration
 
-Lean 4 formalization of **arXiv:2606.03549v1** (`Papers.arxiv_2606_03549`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **arXiv:2606.03549v2** (`Papers.arxiv_2606_03549`).
 
 ## Formalization Notes
 
-Source: Vadim A. Porvatov, Andrey A. Dukhovny, and Andrey M. Lange, *How Many Trees in a Random Forest? A Revisited Approach With Plateau Search and Optuna Integration*, [arXiv:2606.03549v1](https://arxiv.org/abs/2606.03549) (*IEEE Access* 14, 2026, pp. 93670–93693; DOI: `10.1109/ACCESS.2026.3705574`).
+Source: Vadim A. Porvatov, Andrey A. Dukhovny, and Andrey M. Lange, *How Many Trees in a Random Forest? A Revisited Approach With Plateau Search and Optuna Integration*, [arXiv:2606.03549v2](https://arxiv.org/abs/2606.03549) (*IEEE Access* 14, 2026, pp. 93670–93693; DOI: `10.1109/ACCESS.2026.3705574`).
 
 None.
 
@@ -13,10 +15,10 @@ None.
 - **Title**: *How Many Trees in a Random Forest? A Revisited Approach With Plateau Search and Optuna Integration*
 - **Author(s)**: Vadim A. Porvatov, Andrey A. Dukhovny, and Andrey M. Lange
 - **Copyright**: Copyright © 2026 the authors, retained under Creative Commons Attribution 4.0 International.
-- **Source**: [arXiv:2606.03549v1](https://arxiv.org/abs/2606.03549) (`https://arxiv.org/abs/2606.03549`), published in *IEEE Access* 14 (2026), pp. 93670–93693, DOI: `10.1109/ACCESS.2026.3705574` (`https://doi.org/10.1109/ACCESS.2026.3705574`).
+- **Source**: [arXiv:2606.03549v2](https://arxiv.org/abs/2606.03549) (`https://arxiv.org/abs/2606.03549`), published in *IEEE Access* 14 (2026), pp. 93670–93693, DOI: `10.1109/ACCESS.2026.3705574` (`https://doi.org/10.1109/ACCESS.2026.3705574`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: Both the original preprint and this adaptation are provided on an "as-is" basis without warranties or representations of any kind, as set forth in Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv-2606.03549/`, `Papers/arxiv-2606.03549.lean`, and `README.md` are an AI-generated formalization adapted from `arXiv:2606.03549v1`, translating and proving the theoretical mathematical statements in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv-2606.03549/`, `Papers/arxiv-2606.03549.lean`, and `README.md` are an AI-generated formalization adapted from `arXiv:2606.03549v2`, translating and proving the theoretical mathematical statements in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Scope
 

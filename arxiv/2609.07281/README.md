@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.07281v1` (Xie & Zhou)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`v4.36.0`, `module` system) of **Semi-Global Exact Prescribed-Time
 Stabilization of Linear Systems by Bounded Linear Time-Varying Feedback**, strictly contained in
 `namespace Papers.arxiv_2609_07281` under standard Lean axioms

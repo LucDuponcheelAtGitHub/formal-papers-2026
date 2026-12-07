@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Superconvergence Bounds for Galerkin Projections of Green's Kernels
 
 Formalizes Section 4.1 (Proposition 4.1) of
-`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`):
+`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v1`):
 
 * Subinterval Jackson approximation error `exists_subOrthoProj_error_const_on_subInterval`.
 * Superconvergence of $\mathcal{K}(I - P_n)$ on $C^{2r+1}([0, 1])$ for $r \ge 1$

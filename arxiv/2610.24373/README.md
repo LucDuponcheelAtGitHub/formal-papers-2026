@@ -1,13 +1,15 @@
-# Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic, Variance-Free Gradient Estimation (`arXiv:2610.24373v2`)
+# Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic, Variance-Free Gradient Estimation (`arXiv:2610.24373v1`)
 
-Lean 4 (`v4.36.0`) formalization of the paper *"Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic, Variance-Free Gradient Estimation"* by Amir Ali Farzin, Yuen-Man Pun, Philipp Braun, and Iman Shames (`arXiv:2610.24373v2`, `math.OC`, `v2_MP_sphere.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of the paper *"Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic, Variance-Free Gradient Estimation"* by Amir Ali Farzin, Yuen-Man Pun, Philipp Braun, and Iman Shames (`arXiv:2610.24373v1`, `math.OC`, `v2_MP_sphere.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic, Variance-Free Gradient Estimation*
 - **Author(s)**: Amir Ali Farzin, Yuen-Man Pun, Philipp Braun, Iman Shames
 - **Copyright**: Copyright © 2026 Amir Ali Farzin, Yuen-Man Pun, Philipp Braun, Iman Shames (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.24373 (`arXiv:2610.24373v2`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2610.24373 (`arXiv:2610.24373v1`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -68,11 +70,11 @@ Lean 4 (`v4.36.0`) formalization of the paper *"Spherical-Design Oracles for Zer
 
 ## Formalization Notes
 
-Three mathematical statement refinements and four minor notational clarifications in `v2_MP_sphere.tex` (`arXiv:2610.24373v2`) are documented below, each backed by constructive genuine-carrier Lean 4 counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2610_24373/ErrataCounterexamples.lean) and sharp repaired theorems proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Three mathematical statement refinements and four minor notational clarifications in `v2_MP_sphere.tex` (`arXiv:2610.24373v1`) are documented below, each backed by constructive genuine-carrier Lean 4 counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2610_24373/ErrataCounterexamples.lean) and sharp repaired theorems proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ### 1. Probe-point neighborhood radius in Lemma 4, Theorem 5, Propositions 8 & 10, and Theorem 11(ii)
 
-- **Compiled source location (`v2_MP_sphere.tex`, `arXiv:2610.24373v2`)**:
+- **Compiled source location (`v2_MP_sphere.tex`, `arXiv:2610.24373v1`)**:
   Assumption `2'` (`ass:finite-M-base`, lines 640–642), Lemma 4 (`lem:bias`, lines 650–665 and proof lines 715, 788), Assumption 2 (`ass:finite-M`, lines 892–894), Theorem 5 (`thm:ho`, lines 897–921 and proof line 962), Proposition 8 (`prop:rand-error-S-i-ii`, lines 1328–1372), Proposition 10 (`prop:rand-error-S-iii-iv`, lines 1432–1488), and Theorem 11(ii) (`thm:accuracy`, lines 1534–1562).
 - **Statement refinement**:
   The source statements evaluate $x \in \mathcal{M}(x_0, \Delta_0, \mu)$ (or $x \in \mathcal{M}(x_0, \Delta_0, \mu \rho_{\max})$ for Theorem 5) while bounding the Taylor remainder using $M_j(x_0, \Delta_0, \mu)$ (resp. $M_p(x_0, \Delta_0, \mu \rho_{\max})$) over that same set. For a unit direction $u_i \in \mathbb{S}^{d-1}$, a probe point $x + \xi u_i$ with $\lvert \xi \rvert < \mu$ (resp. $x + \theta \mu \rho_r u_i$ with $\lvert \theta \mu \rho_r \rvert \le \mu \rho_{\max}$) can lie at distance up to $2\mu$ (resp. $2\mu\rho_{\max}$) from $\{y : f(y) \le f(x_0) + \Delta_0\}$, exiting $\mathcal{M}(x_0, \Delta_0, \mu)$ when $x$ lies near its boundary. Moreover, writing $x \in \mathcal{M}(x_0, \Delta_0, \mu)$ with threshold $\mu \le \sqrt{6\delta \Vert \nabla f(x)\Vert / (d M_3(x_0, \Delta_0, \mu))}$ in Theorem 11(ii) couples both the domain and $M_3$ circularly to $\mu$.
@@ -87,7 +89,7 @@ Three mathematical statement refinements and four minor notational clarification
 
 ### 2. Unit-sphere oracle sample complexity in Theorem 11(i)
 
-- **Compiled source location (`v2_MP_sphere.tex`, `arXiv:2610.24373v2`)**:
+- **Compiled source location (`v2_MP_sphere.tex`, `arXiv:2610.24373v1`)**:
   Theorem 11 item (i) (`thm:accuracy`, lines 1534–1547 and proof lines 1558–1559).
 - **Statement refinement**:
   Theorem 11(i) states jointly for both the Gaussian and unit-sphere oracles that attaining relative RMSE at most $\delta \in (0, 1)$ as $\mu \to 0$ requires $m \ge (d + 1) / \delta^2$. While Proposition 9 (`prop:rand-error-G-iii-iv`) supplies the factor $\sqrt{d + 1}$ for the Gaussian oracle, Proposition 10 (`prop:rand-error-S-iii-iv`) supplies the factor $\sqrt{d - 1}$ for the unit-sphere oracle. Thus $m \ge (d + 1) / \delta^2$ does not hold for the unit-sphere oracle in any dimension $d \ge 1$ (for $d = 1$ the central-difference unit-sphere oracle has zero variance on quadratics; for $d \ge 2$, any $m \in ((d - 1)/\delta^2, (d + 1)/\delta^2)$ refutes $m \ge (d + 1)/\delta^2$, while for $\delta < \sqrt{(d - 1)/(d + 1)}$ the sharp threshold $(d - 1)/\delta^2$ still strictly exceeds the $d + 1$ directions of a simplex $2$-design).
@@ -98,7 +100,7 @@ Three mathematical statement refinements and four minor notational clarification
 
 ### 3. Equilibrium continuity, shared $\beta$, and internal reference in Proposition 1
 
-- **Compiled source location (`v2_MP_sphere.tex`, `arXiv:2610.24373v2`)**:
+- **Compiled source location (`v2_MP_sphere.tex`, `arXiv:2610.24373v1`)**:
   Proposition 1 (`prop:iss-transfer`, lines 401–432; specifically `eq:lyap-conditions` on lines 407–411, lines 412–415, item (i) on lines 417–421, and item (ii) on line 429).
 - **Statement refinement**:
   1. The local Lyapunov inequalities `eq:lyap-conditions` on $B_R(z^e)$ together with $w(z^e) = z^e$ and locally Lipschitz $V : \mathbb{R}^d \to \mathbb{R}_{\ge 0}$ do not alone imply local asymptotic stability of $z_{k+1} = w(z_k)$ or local ISS without continuity of $w$ at $z^e$ (or an explicit invariance condition ensuring $w$ maps a neighborhood of $z^e$ back into $B_R(z^e)$).

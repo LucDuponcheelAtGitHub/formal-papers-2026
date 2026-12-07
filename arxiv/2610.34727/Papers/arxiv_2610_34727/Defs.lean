@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takuma Byakuno, "An isometric embedding of
    the space of non-increasing sequences with non-negative terms into the Gromov-Hausdorff
-   space", arXiv:2610.34727, https://arxiv.org/abs/2610.34727. Original paper copyright (c) 2026
+   space", arXiv:2610.34727v1, https://arxiv.org/abs/2610.34727. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.Topology.MetricSpace.GromovHausdorff
 import Mathlib.Combinatorics.Hall.Finite
 
 /-!
-# Core Definitions and Preliminaries for `arXiv:2610.34727`
+# Core Definitions and Preliminaries for `arXiv:2610.34727v1`
 
 Defines the sequence subspace $\overline{\ell^\infty_+} \subset \ell^\infty(\mathbb{N}, \mathbb{R})$
 of non-increasing sequences with non-negative terms, its finite-dimensional cones $\mathbb{R}^n_+$
@@ -38,8 +38,11 @@ correspondences, rescalings in `GromovHausdorff.GHSpace`, and Theorem 2.1 (Hall'
   power-set pseudometric and metric spaces $(\mathfrak{P}_n, d_a)$.
 - `Papers.arxiv_2610_34727.powGHFin`, `Papers.arxiv_2610_34727.powGHFinClosure`:
   maps $P_n : \mathbb{R}^n_+ \to \mathcal{M}$ and $P_n : \overline{\mathbb{R}^n_+} \to \mathcal{M}$.
-- `Papers.arxiv_2610_34727.hall_bijective_of_card_eq`: Theorem 2.1 (Hall's marriage theorem)
-  yielding a bijection inside a correspondence between finite types of equal cardinality.
+- `Papers.arxiv_2610_34727.hall_bijective_of_card_eq`,
+  `Papers.arxiv_2610_34727.hall_bijective_iff_of_card_eq`,
+  `Papers.arxiv_2610_34727.not_hall_bijective_fin1_fin2`: Theorem 2.1 (Hall's marriage theorem)
+  for correspondences between finite types of equal cardinality, together with the counterexample
+  when $|X| \ne |Y|$.
 - `Papers.arxiv_2610_34727.ghDist_scaledMetric`,
   `Papers.arxiv_2610_34727.ghDist_scaledMetric_self`: Gromov–Hausdorff rescaling identities.
 
@@ -52,9 +55,10 @@ correspondences, rescalings in `GromovHausdorff.GHSpace`, and Theorem 2.1 (Hall'
 
 ## Formalization Notes
 
-- In `ell2GHsp_20261026.tex`, Theorem 2.1 (Hall's marriage theorem) omits the equal-cardinality
-  hypothesis $|X| = |Y|$ needed for a bijection $\phi : X \to Y$ to exist;
-  `hall_bijective_of_card_eq` repairs this by adding `hcard : Fintype.card X = Fintype.card Y`.
+- In `ell2GHsp_20261026.tex`, Theorem 2.1 (Hall's marriage theorem, lines 153–165) omits the
+  equal-cardinality hypothesis $|X| = |Y|$ needed for a bijection $\phi : X \to Y$ to exist
+  (counterexample formalized in `not_hall_bijective_fin1_fin2`); `hall_bijective_of_card_eq` and
+  `hall_bijective_iff_of_card_eq` repair this by adding `hcard : Fintype.card X = Fintype.card Y`.
 -/
 
 public section
@@ -69,6 +73,11 @@ namespace Papers.arxiv_2610_34727
 non-increasing sequences with non-negative terms. -/
 def nonincreasingNonnegSet : Set (lp (fun _ : ℕ ↦ ℝ) ⊤) :=
   {a | Antitone (a : ℕ → ℝ) ∧ ∀ n : ℕ, 0 ≤ (a : ℕ → ℝ) n}
+
+/-- Membership characterization of `nonincreasingNonnegSet`. -/
+theorem mem_nonincreasingNonnegSet_iff {a : lp (fun _ : ℕ ↦ ℝ) ⊤} :
+    a ∈ nonincreasingNonnegSet ↔ Antitone (a : ℕ → ℝ) ∧ ∀ n : ℕ, 0 ≤ (a : ℕ → ℝ) n :=
+  Iff.rfl
 
 /-- The metric subspace $\overline{\ell^\infty_+} \subset \ell^\infty(\mathbb{N}, \mathbb{R})$ of
 non-increasing sequences with non-negative terms. -/
@@ -173,14 +182,30 @@ a_{n-1} > 0\}$. -/
 def IsPosDecreasingFin (n : ℕ) (a : Fin n → ℝ) : Prop :=
   Antitone a ∧ ∀ k : Fin n, 0 < a k
 
+/-- Characterization of `IsPosDecreasingFin`. -/
+theorem isPosDecreasingFin_iff {n : ℕ} {a : Fin n → ℝ} :
+    IsPosDecreasingFin n a ↔ Antitone a ∧ ∀ k : Fin n, 0 < a k :=
+  Iff.rfl
+
 /-- Predicate characterizing $\overline{\mathbb{R}^n_+} = \{(a_k)_{k \in [n]} \mid a_0 \ge \cdots
 \ge a_{n-1} \ge 0\}$. -/
 def IsNonnegDecreasingFin (n : ℕ) (a : Fin n → ℝ) : Prop :=
   Antitone a ∧ ∀ k : Fin n, 0 ≤ a k
 
+/-- Characterization of `IsNonnegDecreasingFin`. -/
+theorem isNonnegDecreasingFin_iff {n : ℕ} {a : Fin n → ℝ} :
+    IsNonnegDecreasingFin n a ↔ Antitone a ∧ ∀ k : Fin n, 0 ≤ a k :=
+  Iff.rfl
+
 /-- The subset $\mathbb{R}^n_+ \subset \mathbb{R}^n$ of non-increasing strictly positive tuples. -/
 def posDecreasingFinSet (n : ℕ) : Set (Fin n → ℝ) :=
   {a | IsPosDecreasingFin n a}
+
+/-- Membership characterization of `posDecreasingFinSet`. -/
+@[simp]
+theorem mem_posDecreasingFinSet_iff {n : ℕ} {a : Fin n → ℝ} :
+    a ∈ posDecreasingFinSet n ↔ IsPosDecreasingFin n a :=
+  Iff.rfl
 
 /-- The subtype $\mathbb{R}^n_+$ equipped with the $\ell^\infty$ metric. -/
 abbrev PosDecreasingFin (n : ℕ) : Type :=
@@ -190,6 +215,12 @@ abbrev PosDecreasingFin (n : ℕ) : Type :=
 tuples. -/
 def nonnegDecreasingFinSet (n : ℕ) : Set (Fin n → ℝ) :=
   {a | IsNonnegDecreasingFin n a}
+
+/-- Membership characterization of `nonnegDecreasingFinSet`. -/
+@[simp]
+theorem mem_nonnegDecreasingFinSet_iff {n : ℕ} {a : Fin n → ℝ} :
+    a ∈ nonnegDecreasingFinSet n ↔ IsNonnegDecreasingFin n a :=
+  Iff.rfl
 
 /-- The subtype $\overline{\mathbb{R}^n_+}$ equipped with the $\ell^\infty$ metric. -/
 abbrev NonnegDecreasingFin (n : ℕ) : Type :=
@@ -626,6 +657,47 @@ theorem hall_bijective_of_card_eq {X Y : Type*} [Fintype X] [Fintype Y]
   have hfx := hf_mem x
   simp only [t, mem_finCorrImage_iff, Finset.mem_singleton, exists_eq_left] at hfx
   exact hfx
+
+/-- Theorem 2.1 (`ell2GHsp_20261026.tex`, lines 153–165, with repaired equal-cardinality
+hypothesis `hcard : Fintype.card X = Fintype.card Y`): $\Phi \subseteq X \times Y$ contains the
+graph of a bijection $\phi : X \simeq Y$ if and only if every subset $A \subseteq X$ satisfies
+$|A| \le |\Phi[A]|$. -/
+theorem hall_bijective_iff_of_card_eq {X Y : Type*} [Fintype X] [Fintype Y]
+    (hcard : Fintype.card X = Fintype.card Y) (Φ : Set (X × Y)) :
+    (∃ φ : X ≃ Y, ∀ x : X, (x, φ x) ∈ Φ) ↔
+      ∀ A : Finset X, A.card ≤ (finCorrImage Φ A).card := by
+  classical
+  refine ⟨fun ⟨φ, hφ⟩ A ↦ ?_, hall_bijective_of_card_eq hcard Φ⟩
+  have himg : A.image φ ⊆ finCorrImage Φ A := by
+    intro y hy
+    rw [Finset.mem_image] at hy
+    obtain ⟨x, hx, rfl⟩ := hy
+    exact (mem_finCorrImage_iff).mpr ⟨x, hx, hφ x⟩
+  simpa [Finset.card_image_of_injective A φ.injective] using Finset.card_le_card himg
+
+/-- Counterexample (`ell2GHsp_20261026.tex`, Theorem 2.1, lines 153–165): without the
+equal-cardinality hypothesis $|X| = |Y|$, the Hall condition $|A| \le |\Phi[A]|$ for all
+$A \subseteq X$ does not imply the existence of a bijection $\phi : X \simeq Y$, as shown by
+$X = [1]$, $Y = [2]$, and $\Phi = X \times Y$. -/
+theorem not_hall_bijective_fin1_fin2 :
+    let Φ : Set (Fin 1 × Fin 2) := Set.univ
+    (∀ A : Finset (Fin 1), A.card ≤ (finCorrImage Φ A).card) ∧
+      ¬ ∃ φ : Fin 1 ≃ Fin 2, ∀ x : Fin 1, (x, φ x) ∈ Φ := by
+  intro Φ
+  refine ⟨fun A ↦ ?_, fun ⟨φ, _⟩ ↦ ?_⟩
+  · by_cases hA : A.Nonempty
+    · obtain ⟨x, hx⟩ := hA
+      have hsub : Finset.univ ⊆ finCorrImage Φ A := fun y _ ↦
+        (mem_finCorrImage_iff).mpr ⟨x, hx, trivial⟩
+      calc
+        A.card ≤ (Finset.univ : Finset (Fin 1)).card := Finset.card_le_univ A
+        _ = 1 := Fintype.card_fin 1
+        _ ≤ 2 := by omega
+        _ = (Finset.univ : Finset (Fin 2)).card := (Fintype.card_fin 2).symm
+        _ ≤ (finCorrImage Φ A).card := Finset.card_le_card hsub
+    · simp [Finset.not_nonempty_iff_eq_empty.mp hA]
+  · have hcard := Fintype.card_congr φ
+    simp at hcard
 
 /-- Positive-homogeneity scaling law $d_{\mathrm{GH}}(tX, tY) = t \, d_{\mathrm{GH}}(X, Y)$
 for nonempty compact metric spaces and $t > 0$. -/

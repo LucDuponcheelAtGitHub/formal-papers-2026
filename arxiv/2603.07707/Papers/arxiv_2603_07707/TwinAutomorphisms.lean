@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor A. Byzov and Igor A. Pushkarev, "On an infinite sequence of strongly regular digraphs with
-parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$", arXiv:2603.07707 (v1),
-https://arxiv.org/abs/2603.07707v1. Original paper copyright (c) 2026 Viktor A. Byzov and Igor A.
+parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$", arXiv:2603.07707 (v2),
+https://arxiv.org/abs/2603.07707v2. Original paper copyright (c) 2026 Viktor A. Byzov and Igor A.
 Pushkarev, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2603_07707.InfiniteSequence
 This module constructs the subgroup $C_2 \times (C_2^{2n+2} \rtimes C_{2n+3}) \le \mathrm{Aut}(D_n)$
 for the strongly regular digraphs $D_n = \mathrm{byzovPushkarevDigraph}\ n$ from Theorem 5 of
 Viktor A. Byzov and Igor A. Pushkarev, *On an infinite sequence of strongly
-regular digraphs with parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$*, `arXiv:2603.07707v1`:
+regular digraphs with parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$*, `arXiv:2603.07707v2`:
 
 1. **Explicit block-adjacency formulas (`2 ≤ n`)**:
    - `byzovPushkarevDigraph_adj_top_iff` and `byzovPushkarevDigraph_adj_bot_iff`.

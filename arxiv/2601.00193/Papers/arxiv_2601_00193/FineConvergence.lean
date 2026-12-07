@@ -19,12 +19,12 @@ public import Papers.arxiv_2601_00193.Step2Convergence
 /-!
 # Step III Fine-Grid Convergence Estimates and Numerical Experiment Metrics
 
-Formalizes the Step III linearized compact difference error system (Eqs. (5.22a)--(5.22c)),
+Formalizes the Step III linearized compact difference error system (Eqs. (5.24a)--(5.24c)),
 Theorem 5.3 (`step3_h1_convergence` and `step3_full_convergence`), Corollary 5.2
 (`step3_l2_max_convergence` unconditionally via `fullErrorEnergy` and
 `step3_l2_max_of_sum_eq_zero` under zero spatial mean), and the Section 6 benchmark refinement
 error/rate definitions and fixed-point iteration correspondence
-(`V2.tex`, Sections 5.3 and 6), all under standard Lean axioms.
+(`V2.tex`, `arXiv:2601.00193v1`, Sections 5.3 and 6), all under standard Lean axioms.
 
 ## Main declarations
 

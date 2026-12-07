@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Asynchronous URA State Evolution and Coupled Iterative Trajectories
 
 Formalizes the asynchronous URA state evolution updates and coupled iterative timing-detection /
-multi-user-decoding trajectories in Section III (`\label{MoreGranAnalysis}`, Eqs. (11)–(16), (19))
+multi-user-decoding trajectories in Section III (Eqs. (11)–(16), (19))
 of Alireza Karami and Dmitry Trukhachev, *"An Approach to Asynchronous Unsourced Random Access"*,
 `arXiv:2609.00236v1`, built on `KnownTimingStateEvolution`, `CorrelatorAnalysis`, and
 `CollisionAnalysis`, all under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -34,21 +34,26 @@ of Alireza Karami and Dmitry Trukhachev, *"An Approach to Asynchronous Unsourced
 
 - `Papers.arxiv_2609_00236.asyncURAGeneralStep`,
   `Papers.arxiv_2609_00236.asyncURAStateEvolutionStep`,
-  `Papers.arxiv_2609_00236.asyncURACollisionStep`:
+  `Papers.arxiv_2609_00236.asyncURACollisionStep`,
+  `Papers.arxiv_2609_00236.asyncURAGeneralStep_anti_alphaPrev_of_xInit_le_one`,
+  `Papers.arxiv_2609_00236.asyncURAGeneralStep_not_anti_alphaPrev_of_one_lt_xInit`:
   asynchronous URA state evolution step (Eq. (11)), collision-coupled step
   using `collisionInterferencePower` (Eq. (16)) and `collisionAdjustedLoad` (Eq. (19)), reduction
-  to Eq. (9), and monotonicity in interference and detected load.
+  to Eq. (9), monotonicity in interference and detected load, and `xInit > 1` counterexample.
 - `Papers.arxiv_2609_00236.cumulativeDetectedLoadUpdate`,
   `Papers.arxiv_2609_00236.directDetectedLoadUpdate`,
   `Papers.arxiv_2609_00236.AsyncURAState`,
   `Papers.arxiv_2609_00236.asyncURACumulativeTrajectory`,
   `Papers.arxiv_2609_00236.asyncURADirectTrajectory`,
   `Papers.arxiv_2609_00236.asyncURACollisionCumulativeTrajectory`,
-  `Papers.arxiv_2609_00236.asyncURACollisionDirectTrajectory`:
+  `Papers.arxiv_2609_00236.asyncURACollisionDirectTrajectory`,
+  `Papers.arxiv_2609_00236.asyncURADirectTrajectory_le_asyncURACumulativeTrajectory`,
+  `asyncURADirectTrajectory_not_le_asyncURACumulativeTrajectory_of_one_lt_xInit`:
   coupled trajectories combining Eq. (11) with `iterPositionSuccessProb` (Eqs. (13)–(14)) and
   Eqs. (12)/(15), proving multi-iteration reduction to `knownTimingStateEvolution`, collision-load
   invariance, strict upward drift and geometric saturation of Eq. (12) under bounded thresholds,
-  and trajectory-level dominance of cumulative over direct load updates.
+  and trajectory-level dominance of cumulative over direct load updates (with `xInit > 1`
+  counterexample).
 
 ## Source correspondence
 
@@ -56,8 +61,13 @@ of Alireza Karami and Dmitry Trukhachev, *"An Approach to Asynchronous Unsourced
 
 ## Formalization Notes
 
-None in Eqs. (11)–(15) (see `README.md#formalization-notes` for Lemma 1, Lemma 2, and
-notation notes).
+- Section III Eq. (11) (lines 503–507) literally writes `1 / x_{\tau+\tau_1+\tau_2}^{(1)}` for
+  the undetected-user interference term. Keeping this literal term requires `xInit ≤ 1` in
+  `asyncURAGeneralStep_anti_alphaPrev_of_xInit_le_one` and
+  `asyncURADirectTrajectory_le_asyncURACumulativeTrajectory`, and fails when `xInit > 1` (see
+  `asyncURAGeneralStep_not_anti_alphaPrev_of_one_lt_xInit` and
+  `asyncURADirectTrajectory_not_le_asyncURACumulativeTrajectory_of_one_lt_xInit`), while holding
+  automatically for unit undetected-packet power `xInit = fun _ ↦ 1` (`*_unit_init`).
 -/
 
 public section
@@ -298,6 +308,41 @@ theorem asyncURAGeneralStep_anti_alphaPrev_of_xInit_le_one {W : ℕ} {αEff : �
   have hsum_le := sum_le_sum hpair
   simp only [sum_add_distrib] at hsum_le
   have hmul := mul_le_mul_of_nonneg_left hsum_le (by positivity : 0 ≤ 1 / ((2 * W + 1 : ℕ) : ℝ))
+  linarith
+
+/-- In the unit undetected-packet power case `xInit = fun _ ↦ 1` (where `1 / xInit = 1 =
+g_{mse}(0)`), higher detected load `αPrev₁ ≤ αPrev₂` reduces `asyncURAGeneralStep` without any
+extra hypothesis on `xInit`. -/
+theorem asyncURAGeneralStep_anti_alphaPrev_unit_init {W : ℕ} {αEff : ℤ → ℝ} {sigmaSq : ℝ}
+    {xPrev αPrev₁ αPrev₂ : ℤ → ℝ} {ySeq : ℕ → ℤ → ℝ} {i : ℕ} {z : ℤ → ℝ} {τ : ℤ}
+    (hxPrev : ∀ τ', 0 ≤ xPrev τ') (hα : ∀ τ', αPrev₁ τ' ≤ αPrev₂ τ') :
+    asyncURAGeneralStep W αEff sigmaSq (fun _ ↦ 1) xPrev αPrev₂ ySeq i z τ ≤
+      asyncURAGeneralStep W αEff sigmaSq (fun _ ↦ 1) xPrev αPrev₁ ySeq i z τ :=
+  asyncURAGeneralStep_anti_alphaPrev_of_xInit_le_one (fun _ ↦ one_pos) (fun _ ↦ le_rfl)
+    hxPrev hα
+
+/-- Sharpness of `xInit ≤ 1` in Eq. (11) (`Approach_for_Asynchronous_URA_paper_V3.tex:503–506`):
+when `xInit = fun _ ↦ 2`, increasing `αPrev` from `0` to `1` strictly increases
+`asyncURAGeneralStep` for sufficiently large `xPrev`. -/
+theorem asyncURAGeneralStep_not_anti_alphaPrev_of_one_lt_xInit :
+    ∃ c : ℝ, 0 < c ∧
+      asyncURAGeneralStep 0 (fun _ ↦ 2) 1 (fun _ ↦ 2) (fun _ ↦ c) (fun _ ↦ 0)
+          (fun _ _ ↦ 0) 0 (fun _ ↦ 0) 0 <
+        asyncURAGeneralStep 0 (fun _ ↦ 2) 1 (fun _ ↦ 2) (fun _ ↦ c) (fun _ ↦ 1)
+          (fun _ _ ↦ 0) 0 (fun _ ↦ 0) 0 := by
+  have hlim : Tendsto (fun x : ℝ ↦ bpskAWGNMMSE (1 / x)) atTop (𝓝 1) := by
+    have hinv : Tendsto (fun x : ℝ ↦ 1 / x) atTop (𝓝 0) := by
+      simpa [one_div] using (tendsto_inv_atTop_zero : Tendsto (fun x : ℝ ↦ x⁻¹) atTop (𝓝 0))
+    have hcomp : Tendsto (fun x : ℝ ↦ bpskAWGNMMSE (1 / x)) atTop (𝓝 (bpskAWGNMMSE 0)) :=
+      continuous_bpskAWGNMMSE.continuousAt.tendsto.comp hinv
+    rwa [bpskAWGNMMSE_zero] at hcomp
+  obtain ⟨M, hM⟩ :=
+    Filter.eventually_atTop.mp (hlim.eventually (Ioi_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1)))
+  refine ⟨max 1 M, lt_of_lt_of_le one_pos (le_max_left _ _), ?_⟩
+  have hgt : (1 / 2 : ℝ) < bpskAWGNMMSE (1 / max 1 M) := hM (max 1 M) (le_max_right _ _)
+  simp only [asyncURAGeneralStep_def, Nat.cast_zero, neg_zero, mul_zero, zero_add,
+    Finset.Icc_self, add_zero, div_one, one_mul, Nat.cast_one]
+  norm_num at hgt ⊢
   linarith
 
 /-- Collision-coupled bridge to `CollisionAnalysis`: when
@@ -804,5 +849,117 @@ theorem asyncURADirectTrajectory_le_asyncURACumulativeTrajectory
             (iterPositionSuccessProb (Thr (k + 1) τ) (N_p : ℝ) ((cum (k + 1)).x τ)) :=
           directDetectedLoadUpdate_lt_cumulativeDetectedLoadUpdate
             hCum_k_pos (iterPositionSuccessProb_lt_one (Thr := Thr (k + 1) τ) hNp_pos hx_cum_pos)
+
+/-- Specialization of `asyncURADirectTrajectory_le_asyncURACumulativeTrajectory` to unit
+undetected-packet power `xInit = fun _ ↦ 1`. -/
+theorem asyncURADirectTrajectory_le_asyncURACumulativeTrajectory_unit_init
+    {W N_p : ℕ} {αEff : ℤ → ℝ} {sigmaSq : ℝ} {Thr : ℕ → ℤ → ℝ}
+    {ySeq : ℕ → ℤ → ℝ} {z : ℤ → ℝ}
+    (hNp : 0 < N_p) (hσ : 0 < sigmaSq) (hαEff : ∀ τ, 0 ≤ αEff τ)
+    (hy : ∀ i τ, 0 ≤ ySeq i τ) (hz : ∀ τ, 0 ≤ z τ) (hThr : ∀ i τ, Thr i τ ≤ (N_p : ℝ)) :
+    let cum :=
+      asyncURACumulativeTrajectory W N_p αEff sigmaSq Thr (fun _ ↦ 1) (fun _ ↦ 0) ySeq z
+    let dir :=
+      asyncURADirectTrajectory W N_p αEff sigmaSq Thr (fun _ ↦ 1) (fun _ ↦ 0) ySeq z
+    ∀ i τ, (cum i).x τ ≤ (dir i).x τ ∧ (dir i).alphaDet τ ≤ (cum i).alphaDet τ ∧
+      (2 ≤ i → 0 < αEff τ → (dir i).alphaDet τ < (cum i).alphaDet τ) :=
+  asyncURADirectTrajectory_le_asyncURACumulativeTrajectory hNp hσ hαEff
+    (fun _ ↦ one_pos) (fun _ ↦ le_rfl) hy hz hThr
+
+/-- Counterexample showing `xInit ≤ 1` is also necessary for interference-power dominance in
+`asyncURADirectTrajectory_le_asyncURACumulativeTrajectory`: under Eq. (11) with `xInit = fun _ ↦ 2`,
+for sufficiently large `sigmaSq > 0` we have `(dir 3).x 0 < (cum 3).x 0`. -/
+theorem asyncURADirectTrajectory_not_le_asyncURACumulativeTrajectory_of_one_lt_xInit :
+    ∃ sigmaSq : ℝ, 0 < sigmaSq ∧
+      let cum := asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0)
+        (fun _ ↦ 2) (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0)
+      let dir := asyncURADirectTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0)
+        (fun _ ↦ 2) (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0)
+      (dir 3).x 0 < (cum 3).x 0 := by
+  have hlim : Tendsto (fun x : ℝ ↦ bpskAWGNMMSE (1 / x)) atTop (𝓝 1) := by
+    have hinv : Tendsto (fun x : ℝ ↦ 1 / x) atTop (𝓝 0) := by
+      simpa [one_div] using (tendsto_inv_atTop_zero : Tendsto (fun x : ℝ ↦ x⁻¹) atTop (𝓝 0))
+    have hcomp : Tendsto (fun x : ℝ ↦ bpskAWGNMMSE (1 / x)) atTop (𝓝 (bpskAWGNMMSE 0)) :=
+      continuous_bpskAWGNMMSE.continuousAt.tendsto.comp hinv
+    rwa [bpskAWGNMMSE_zero] at hcomp
+  obtain ⟨M, hM⟩ :=
+    Filter.eventually_atTop.mp (hlim.eventually (Ioi_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1)))
+  let sigmaSq : ℝ := max 1 M
+  have hσ : 0 < sigmaSq := lt_of_lt_of_le one_pos (le_max_left _ _)
+  refine ⟨sigmaSq, hσ, ?_⟩
+  intro cum dir
+  have h1 :
+      asyncURADirectTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+          (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) 1 =
+        asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+          (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) 1 :=
+    asyncURADirectTrajectory_step_one_eq_cumulative 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0)
+      (fun _ ↦ 2) (fun _ _ ↦ 0) (fun _ ↦ 0)
+  have hCum_bnd := asyncURACumulativeTrajectory_bounds (W := 0) (N_p := 1)
+    (αEff := fun _ ↦ 1) (sigmaSq := sigmaSq) (Thr := fun _ _ ↦ 0)
+    (xInit := fun _ ↦ 2) (αInit := fun _ ↦ 0) (ySeq := fun _ _ ↦ 0) (z := fun _ ↦ 0)
+    one_pos hσ (fun _ ↦ ⟨le_rfl, zero_le_one⟩) (fun _ ↦ by norm_num)
+    (fun _ _ ↦ le_rfl) (fun _ ↦ le_rfl)
+  have hx1_pos : 0 < (cum 1).x 0 := (hCum_bnd 1 0).1
+  have hx2_ge : sigmaSq ≤ (cum 2).x 0 := (hCum_bnd 1 0).2.1
+  have hx2_pos : 0 < (cum 2).x 0 := lt_of_lt_of_le hσ hx2_ge
+  have hx2_fun :
+      (asyncURADirectTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+          (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) 2).x =
+        (asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+          (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) 2).x := by
+    ext τ
+    change (asyncURADirectTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+        (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) (1 + 1)).x τ =
+      (asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+        (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) (1 + 1)).x τ
+    rw [asyncURADirectTrajectory_succ_x, asyncURACumulativeTrajectory_succ_x, h1]
+  have hx2_eq :
+      (asyncURADirectTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+          (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) 2).x 0 =
+        (asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+          (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) 2).x 0 :=
+    congrFun hx2_fun 0
+  have ha1_pos :
+      0 < (asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+        (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) 1).alphaDet 0 := by
+    change 0 < (asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+      (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) (0 + 1)).alphaDet 0
+    rw [asyncURACumulativeTrajectory_succ_alphaDet, cumulativeDetectedLoadUpdate_def,
+      asyncURACumulativeTrajectory_zero]
+    simpa only [sub_zero, one_mul, zero_add, Nat.cast_one] using
+      iterPositionSuccessProb_pos (Thr := 0) (N_p := 1) one_pos hx1_pos
+  have hp2_lt : iterPositionSuccessProb 0 (1 : ℝ) ((cum 2).x 0) < 1 :=
+    iterPositionSuccessProb_lt_one (Thr := 0) one_pos hx2_pos
+  have hα2_lt :
+      (asyncURADirectTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+          (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) 2).alphaDet 0 <
+        (asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+          (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) 2).alphaDet 0 := by
+    change (asyncURADirectTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+        (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) (1 + 1)).alphaDet 0 <
+      (asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+        (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) (1 + 1)).alphaDet 0
+    rw [asyncURADirectTrajectory_succ_alphaDet, asyncURACumulativeTrajectory_succ_alphaDet,
+      hx2_eq]
+    simpa only [Nat.cast_one] using
+      directDetectedLoadUpdate_lt_cumulativeDetectedLoadUpdate ha1_pos hp2_lt
+  have hgt : (1 / 2 : ℝ) < bpskAWGNMMSE (1 / (cum 2).x 0) :=
+    hM ((cum 2).x 0) ((le_max_right 1 M).trans hx2_ge)
+  have hstep (αP : ℤ → ℝ) :
+      asyncURAGeneralStep 0 (fun _ ↦ 1) sigmaSq (fun _ ↦ 2) (cum 2).x αP
+          (fun _ _ ↦ 0) (2 + 1) (fun _ ↦ 0) 0 =
+        sigmaSq + αP 0 * bpskAWGNMMSE (1 / (cum 2).x 0) + (1 - αP 0) * (1 / 2) := by
+    rw [asyncURAGeneralStep_def]
+    simp only [Nat.cast_zero, neg_zero, mul_zero, zero_add, Finset.Icc_self,
+      Finset.sum_singleton, add_zero, div_one, one_mul, Nat.cast_one, Finset.sum_const_zero]
+    ring
+  change (asyncURADirectTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+      (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) (2 + 1)).x 0 <
+    (asyncURACumulativeTrajectory 0 1 (fun _ ↦ 1) sigmaSq (fun _ _ ↦ 0) (fun _ ↦ 2)
+      (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ 0) (2 + 1)).x 0
+  rw [asyncURADirectTrajectory_succ_x, asyncURACumulativeTrajectory_succ_x, hx2_fun,
+    hstep, hstep]
+  nlinarith [hα2_lt, hgt]
 
 end Papers.arxiv_2609_00236

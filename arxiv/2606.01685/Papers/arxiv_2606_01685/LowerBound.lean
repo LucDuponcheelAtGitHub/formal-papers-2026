@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lior Pachter, "Optimal pebbling of the hypercube", arXiv:2606.01685 (v1),
-https://arxiv.org/abs/2606.01685v1. Original paper copyright (c) 2026 Lior Pachter, licensed under
+Lior Pachter, "Optimal pebbling of the hypercube", arXiv:2606.01685 (v2),
+https://arxiv.org/abs/2606.01685v2. Original paper copyright (c) 2026 Lior Pachter, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
@@ -65,7 +65,7 @@ lower bound for graph pebbling on the $n$-dimensional binary hypercube
   `SimpleGraph.not_isSingleStackSolvable_hypercubeGraph_two_witness`.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2606.01685v1`):
+- `main.tex` (`arXiv:2606.01685v2`):
   - `\label{lem:weight}`: `SimpleGraph.pebblingWeight`, `SimpleGraph.pebblingWeight_hypercubeGraph`,
     `SimpleGraph.PebblingStep.pebblingWeight_le`,
     `SimpleGraph.IsPebblingSolvable.one_le_pebblingWeight`,

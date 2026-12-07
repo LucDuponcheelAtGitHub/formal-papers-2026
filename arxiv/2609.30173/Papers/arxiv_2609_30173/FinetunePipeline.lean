@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Discrete Step-Halving Power Flow, Wired Fine-Tuning Loss, and Algorithm 1
 
-Complete physics-informed fine-tuning pipeline for `arXiv:2609.30173v1`:
+Complete physics-informed fine-tuning pipeline for `arXiv:2609.30173v2`:
 
 1. **Supremum `ℓ_∞` residual norm (`linfNorm`) and discrete step-halving Newton solver
    (`eq:newton`)**:
@@ -48,7 +48,7 @@ Complete physics-informed fine-tuning pipeline for `arXiv:2609.30173v1`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - Section IV `\label{alg:finetune-step}` (`main.tex:1068-1104`) and `\label{eq:newton}`
   (`1146-1155`): `linfNorm`, `IsPowerFlowConverged`, `newtonStepHalving`,

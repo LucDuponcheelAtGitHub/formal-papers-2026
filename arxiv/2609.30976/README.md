@@ -1,5 +1,7 @@
 # Formalization of *Geometric Dissipation Structures and the Koszul Form* (`arXiv:2609.30976v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Geometric Dissipation Structures and the Koszul Form*
@@ -25,34 +27,9 @@ discovered in Sections 3–5 (documented in [Formalization Notes](#formalization
 para-Kähler geometry and exact 3D Fisher–Souriau Gaussian normalization are proved, while the
 literal Berezin Hilbert space and reproducing-kernel asymptotic statement of Theorem 7
 (`thm:berezin_koszul`) is **formally refuted** under standard Lean axioms (see
-[Refuted Key Results](#refuted-key-results) below). Section 7 (Theorem 8,
+[Formalization Notes](#formalization-notes) §6 below). Section 7 (Theorem 8,
 `thm:kostant_bilagrangian`) is logically independent of Section 6 and is proved in full together
 with an explicit non-vacuity witness on `(ℝ × ℝ, stdSymplecticForm, volume)`.
-
----
-
-## Refuted Key Results
-
-- **Theorem 7 (`thm:berezin_koszul`, `Manuscript1.tex:1094`, `arXiv:2609.30976v1`)** — formally
-  refuted under standard Lean axioms by `Papers.arxiv_2609_30976.berezinParaHilbert_eq_zero`,
-  `Papers.arxiv_2609_30976.not_exists_nonzero_inBerezinParaHilbert`,
-  `Papers.arxiv_2609_30976.berezinReproducingKernel_eq_zero`,
-  `Papers.arxiv_2609_30976.not_berezin_reproducing_kernel_asymptotic`,
-  `Papers.arxiv_2609_30976.fisherSouriau_gaussian_integral_ne_claimed_eq32`, and
-  `Papers.arxiv_2609_30976.fisherSouriau_gaussian_integral_inv_ne_claimed_eq33` (with
-  standing-hypothesis non-vacuity witness
-  `Papers.arxiv_2609_30976.standingHypotheses_berezin_inhabited`; full details in
-  [Formalization Notes](#formalization-notes) §6): under the paper's own standing para-Kähler parameterization on `ℍ`
-  (`J(∂_x) = -∂_x`, `J(∂_y) = ∂_y`, `∂̄_{ℱ₂} f = (∂f/∂x) dx`) and moment-map Koszul weight
-  `e^{-k Φ(J(z, z̄))}`, every smooth para-holomorphic function `f` is independent of `x` while
-  `q(J(z)) ≡ 4` makes `e^{-k Φ(J(z, z̄))}` a strictly positive constant on `ℍ`; hence every
-  square-integrable para-holomorphic function vanishes identically (`ℋ_k(ℍ) = {0}`), its
-  reproducing kernel is identically `0`, and the claimed positive reproducing-kernel asymptotic
-  `K_k(z, z̄) = (k/(2π))^n det(Hess Φ)^{-1/2} (1 + O(k^{-1}))` fails (in addition to
-  `det(Hess Φ) < 0` on `Ω` and an inverted determinant exponent in Equations (32)–(33)).
-  - **Downstream results not formalized (depend on refuted Theorem 7 `thm:berezin_koszul`)**:
-    None (Section 7 Theorem 8 `thm:kostant_bilagrangian` is logically independent and formalized
-    in full in `KostantQuantization.lean`).
 
 ---
 
@@ -249,7 +226,7 @@ repaired theorem) proved strictly under standard Lean axioms in `namespace Paper
 
 ---
 
-### 6. Section 6, Theorem `thm:berezin_koszul` (`Manuscript1.tex:1094-1117, 1287-1308`) — Refuted Key Result
+### 6. Section 6, Theorem `thm:berezin_koszul` (`Manuscript1.tex:1094-1117, 1287-1308`)
 
 - **Compiled statement**: Parameterizes the para-Kähler structure on $\mathbb{H}$ with
   $J(\partial_x) = -\partial_x$, $J(\partial_y) = \partial_y$,

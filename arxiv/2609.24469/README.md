@@ -1,5 +1,7 @@
 # Weighted Generalizations of Zagier's Phenomenon (`arXiv:2609.24469`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Dragomir Grozev and Navid Safaei, *Weighted Generalizations of Zagier's Phenomenon* (`arXiv:2609.24469`), verified with zero `sorry`s strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). All declarations live inside `namespace Papers.arxiv_2609_24469`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Complete Lean 4 formalization of Dragomir Grozev and Navid Safaei, *Weighted Gen
 - **Title**: *Weighted Generalizations of Zagier's Phenomenon*
 - **Author(s)**: Dragomir Grozev, Navid Safaei
 - **Copyright**: Copyright © 2026 Dragomir Grozev, Navid Safaei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.24469 (`arXiv:2609.24469`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2609.24469 (`arXiv:2609.24469v1`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

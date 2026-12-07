@@ -30,7 +30,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module formalizes Section 7 and Appendix B
 of Michel Planat's paper *Symmetry-Fixed Holonomies and Spectral Isolation in Two-Cycle Photonic
 Geometries: A Square Parent Manifold for a Qubit and a Hexagonal Qutrit Manifold*
-(`arXiv:2608.16501v1`). Section 6 lives in `Papers/arxiv_2608_16501/PhotonicEncoding.lean`.
+(`arXiv:2608.16501v1`). Section 6 lives in `Papers/arxiv_2608_16501/PhotonicEncoding.lean`;
+Bloch completeness and triangular gap/centroid linkage live in `PhotonicDeviceSpectral.lean`.
 
 ## Main declarations
 
@@ -313,6 +314,10 @@ noncomputable def blochMode (N : ℕ) (u v : ℝ) (p q : Fin N) : Fin N × Fin N
       (((p.val : ℝ) + u) * (rs.1.val : ℝ) / N + ((q.val : ℝ) + v) * (rs.2.val : ℝ) / N) *
       Complex.I)
 
+lemma blochMode_apply (N : ℕ) (u v : ℝ) (p q : Fin N) (rs : Fin N × Fin N) :
+    blochMode N u v p q rs = Complex.exp (2 * Real.pi * (((p.val : ℝ) + u) * (rs.1.val : ℝ) / N +
+      ((q.val : ℝ) + v) * (rs.2.val : ℝ) / N) * Complex.I) := by unfold blochMode; rfl
+
 lemma blochMode_ne_zero (N : ℕ) (u v : ℝ) (p q : Fin N) :
     blochMode N u v p q ≠ 0 := by
   intro h
@@ -513,17 +518,13 @@ theorem squareDeviceHamiltonian_mulVec_blochMode (N : ℕ) [NeZero N] (ν_ref j 
       (2 * Real.cos θp : ℂ) := by simpa using exp_add_exp_neg_mul_I θp
   have he2 : Complex.exp ((θq : ℂ) * Complex.I) + Complex.exp ((-(θq : ℂ)) * Complex.I) =
       (2 * Real.cos θq : ℂ) := by simpa using exp_add_exp_neg_mul_I θq
-  calc (ν_ref : ℂ) + (j : ℂ) * (4 -
-        (Complex.exp ((θp : ℂ) * Complex.I) + Complex.exp ((-(θp : ℂ)) * Complex.I) +
-          Complex.exp ((θq : ℂ) * Complex.I) + Complex.exp ((-(θq : ℂ)) * Complex.I)))
-      = (ν_ref : ℂ) + (j : ℂ) * (4 -
-          ((Complex.exp ((θp : ℂ) * Complex.I) + Complex.exp ((-(θp : ℂ)) * Complex.I)) +
-            (Complex.exp ((θq : ℂ) * Complex.I) + Complex.exp ((-(θq : ℂ)) * Complex.I)))) := by
-        ring
-    _ = (ν_ref : ℂ) + (j : ℂ) * (4 - ((2 * Real.cos θp : ℂ) + (2 * Real.cos θq : ℂ))) := by
-        rw [he1, he2]
-    _ = ((ν_ref + 4 * j - 2 * j * (Real.cos θp + Real.cos θq) : ℝ) : ℂ) := by
-        push_cast; ring
+  rw [show (ν_ref : ℂ) + (j : ℂ) * (4 -
+      (Complex.exp ((θp : ℂ) * Complex.I) + Complex.exp ((-(θp : ℂ)) * Complex.I) +
+        Complex.exp ((θq : ℂ) * Complex.I) + Complex.exp ((-(θq : ℂ)) * Complex.I))) =
+    (ν_ref : ℂ) + (j : ℂ) * (4 - ((Complex.exp ((θp : ℂ) * Complex.I) +
+      Complex.exp ((-(θp : ℂ)) * Complex.I)) + (Complex.exp ((θq : ℂ) * Complex.I) +
+      Complex.exp ((-(θq : ℂ)) * Complex.I)))) by ring, he1, he2]
+  dsimp only [θp, θq]; push_cast; ring
 
 /-- Exact resonance frequency $\nu_{pq}^\triangle(u, v)$ of the $N \times N$ twisted triangular
 microring torus. -/
@@ -531,6 +532,12 @@ noncomputable def triangularDeviceFreq (N : ℕ) (ν_ref j u v : ℝ) (p q : Fin
   let θp := 2 * Real.pi * ((p.val : ℝ) + u) / N
   let θq := 2 * Real.pi * ((q.val : ℝ) + v) / N
   ν_ref + 6 * j - 2 * j * (Real.cos θp + Real.cos θq + Real.cos (θp - θq))
+
+lemma triangularDeviceFreq_def (N : ℕ) (ν_ref j u v : ℝ) (p q : Fin N) :
+    triangularDeviceFreq N ν_ref j u v p q =
+      let θp := 2 * Real.pi * ((p.val : ℝ) + u) / N; let θq := 2 * Real.pi * ((q.val : ℝ) + v) / N
+      ν_ref + 6 * j - 2 * j * (Real.cos θp + Real.cos θq + Real.cos (θp - θq)) := by
+  unfold triangularDeviceFreq; rfl
 
 /-- **Equation**: every Bloch mode $\psi_{p,q}$ is an
 exact eigenvector of $H_\triangle / h$ with eigenvalue $\nu_{pq}^\triangle(u, v)$. -/
@@ -570,21 +577,16 @@ theorem triangularDeviceHamiltonian_mulVec_blochMode (N : ℕ) [NeZero N] (ν_re
   have he3 : Complex.exp (((θp - θq : ℝ) : ℂ) * Complex.I) +
       Complex.exp ((-((θp - θq : ℝ) : ℂ)) * Complex.I) =
       (2 * Real.cos (θp - θq) : ℂ) := by simpa using exp_add_exp_neg_mul_I (θp - θq)
-  calc (ν_ref : ℂ) + (j : ℂ) * (6 -
-        (Complex.exp ((θp : ℂ) * Complex.I) + Complex.exp ((-(θp : ℂ)) * Complex.I) +
-          Complex.exp ((θq : ℂ) * Complex.I) + Complex.exp ((-(θq : ℂ)) * Complex.I) +
-          Complex.exp (((θp - θq : ℝ) : ℂ) * Complex.I) +
-          Complex.exp ((-((θp - θq : ℝ) : ℂ)) * Complex.I)))
-      = (ν_ref : ℂ) + (j : ℂ) * (6 -
-          ((Complex.exp ((θp : ℂ) * Complex.I) + Complex.exp ((-(θp : ℂ)) * Complex.I)) +
-            (Complex.exp ((θq : ℂ) * Complex.I) + Complex.exp ((-(θq : ℂ)) * Complex.I)) +
-            (Complex.exp (((θp - θq : ℝ) : ℂ) * Complex.I) +
-              Complex.exp ((-((θp - θq : ℝ) : ℂ)) * Complex.I)))) := by ring
-    _ = (ν_ref : ℂ) + (j : ℂ) *
-          (6 - ((2 * Real.cos θp : ℂ) + (2 * Real.cos θq : ℂ) + (2 * Real.cos (θp - θq) : ℂ))) := by
-        rw [he1, he2, he3]
-    _ = ((ν_ref + 6 * j - 2 * j * (Real.cos θp + Real.cos θq + Real.cos (θp - θq)) : ℝ) : ℂ) := by
-        push_cast; ring
+  rw [show (ν_ref : ℂ) + (j : ℂ) * (6 -
+      (Complex.exp ((θp : ℂ) * Complex.I) + Complex.exp ((-(θp : ℂ)) * Complex.I) +
+        Complex.exp ((θq : ℂ) * Complex.I) + Complex.exp ((-(θq : ℂ)) * Complex.I) +
+        Complex.exp (((θp - θq : ℝ) : ℂ) * Complex.I) +
+        Complex.exp ((-((θp - θq : ℝ) : ℂ)) * Complex.I))) =
+    (ν_ref : ℂ) + (j : ℂ) * (6 - ((Complex.exp ((θp : ℂ) * Complex.I) +
+      Complex.exp ((-(θp : ℂ)) * Complex.I)) + (Complex.exp ((θq : ℂ) * Complex.I) +
+      Complex.exp ((-(θq : ℂ)) * Complex.I)) + (Complex.exp (((θp - θq : ℝ) : ℂ) * Complex.I) +
+      Complex.exp ((-((θp - θq : ℝ) : ℂ)) * Complex.I)))) by ring, he1, he2, he3]
+  dsimp only [θp, θq]; push_cast; ring
 
 /-! ### Section 7: Exact Finite-Device Gaps, Branches, Centroids, Slopes & Merging Threshold -/
 
@@ -818,7 +820,7 @@ theorem squareCentroid_eq_avg_branches (N : ℕ) (ν_ref j ε_u ε_v : ℝ) :
   have h2 := hcos_pair ε_v
   linear_combination -j * h1 - j * h2
 
-/-- **Equation (, slope $A_N$)**: at
+/-- **Equation (24, slope $A_N$)**: at
 $(\varepsilon_u, \varepsilon_v) = (0, 0)$, $\partial_{\varepsilon_u} \nu_{s,t}^\square = s A_N$. -/
 theorem hasDerivAt_squareBranchFreq_u (N : ℕ) (_hN : 1 ≤ N) (ν_ref j ε_v : ℝ) (s t : ℤ)
     (hs : s = 1 ∨ s = -1) :
@@ -850,7 +852,7 @@ theorem hasDerivAt_squareBranchFreq_u (N : ℕ) (_hN : 1 ≤ N) (ν_ref j ε_v :
   rw [hsin]
   ring
 
-/-- **Equation (, curvature $C_N$)**: at $\varepsilon_u = 0$,
+/-- **Equation (24, curvature $C_N$)**: at $\varepsilon_u = 0$,
 $\partial_{\varepsilon_u}^2 \bar{\nu}_\square = C_N$. -/
 theorem hasDerivAt_deriv_squareCentroid_u (N : ℕ) (hN : 1 ≤ N) (ν_ref j ε_v : ℝ) :
     HasDerivAt (deriv (fun ε_u ↦ squareCentroid N ν_ref j ε_u ε_v))
@@ -892,11 +894,20 @@ noncomputable def triangularBaseFreq (N : ℕ) (ν_ref j : ℝ) : ℝ :=
   let α := 2 * Real.pi / N
   ν_ref + 6 * j - 2 * j * (2 * Real.cos (α / 3) + Real.cos (2 * α / 3))
 
+lemma triangularBaseFreq_def (N : ℕ) (ν_ref j : ℝ) :
+    triangularBaseFreq N ν_ref j = let α := 2 * Real.pi / N
+      ν_ref + 6 * j - 2 * j * (2 * Real.cos (α / 3) + Real.cos (2 * α / 3)) := by
+  unfold triangularBaseFreq; rfl
+
 /-- Triangular shell gap $\Delta_N^\triangle = 2j(2\cos(\alpha/3) - \cos(2\alpha/3) -
 \cos(4\alpha/3))$ with $\alpha = 2\pi / N$. -/
 noncomputable def triangularShellGap (N : ℕ) (j : ℝ) : ℝ :=
   let α := 2 * Real.pi / N
   2 * j * (2 * Real.cos (α / 3) - Real.cos (2 * α / 3) - Real.cos (4 * α / 3))
+lemma triangularShellGap_def (N : ℕ) (j : ℝ) :
+    triangularShellGap N j = let α := 2 * Real.pi / N
+      2 * j * (2 * Real.cos (α / 3) - Real.cos (2 * α / 3) - Real.cos (4 * α / 3)) := by
+  unfold triangularShellGap; rfl
 
 /-- Triangular $u$-scan linear slope $B_N = \frac{4\pi j}{N}[\sin(2\pi/(3N)) + \sin(4\pi/(3N))]$. -/
 noncomputable def triangularSlope (N : ℕ) (j : ℝ) : ℝ :=
@@ -908,6 +919,10 @@ noncomputable def triangularCentroid (N : ℕ) (ν_ref j ε_u : ℝ) : ℝ :=
   let α := 2 * Real.pi / N
   ν_ref + 6 * j - (2 * j / 3) * (2 * Real.cos (α / 3) + Real.cos (2 * α / 3)) *
     (1 + 2 * Real.cos (α * ε_u))
+lemma triangularCentroid_def (N : ℕ) (ν_ref j ε_u : ℝ) :
+    triangularCentroid N ν_ref j ε_u = let α := 2 * Real.pi / N
+      ν_ref + 6 * j - (2 * j / 3) * (2 * Real.cos (α / 3) + Real.cos (2 * α / 3)) *
+        (1 + 2 * Real.cos (α * ε_u)) := by unfold triangularCentroid; rfl
 
 /-- **Equation**: at $(u, v) = (1/3, 2/3)$, the three modes
 $(0, 0)$, $(0, N - 1)$, and $(N - 1, N - 1)$ are exactly degenerate at $\nu_\star^\triangle$. -/
@@ -1040,7 +1055,7 @@ theorem hasDerivAt_triangular_u_branches (N : ℕ) (hN : 2 ≤ N) (ν_ref j : �
     rw [h1, h2]; ring
 
 /-- Sum of two equal incoherent Lorentzian lines of FWHM $\Gamma$ and separation $\Delta$
-(, line 639). -/
+(Sec. 7.2, line 639). -/
 noncomputable def twoLorentzianSum (Γ Δ ω : ℝ) : ℝ :=
   ((ω - Δ / 2) ^ 2 + (Γ / 2) ^ 2)⁻¹ + ((ω + Δ / 2) ^ 2 + (Γ / 2) ^ 2)⁻¹
 
@@ -1099,7 +1114,7 @@ theorem twoLorentzianSum_second_deriv_zero {Γ Δ : ℝ} (hΓ : 0 < Γ) :
   field_simp [hc]
   ring
 
-/-- **Lorentzian two-line merging threshold (, line 639)**: for $\Gamma > 0$
+/-- **Lorentzian two-line merging threshold (Sec. 7.2, line 639)**: for $\Gamma > 0$
 and $\Delta > 0$, the midpoint $\omega = 0$ is a strict local minimum ($I''(0) > 0$) if and only
 if $\Gamma < \sqrt{3}\,\Delta$. -/
 theorem twoLorentzianSum_merging_threshold {Γ Δ : ℝ} (hΓ : 0 < Γ) (hΔ : 0 < Δ) :

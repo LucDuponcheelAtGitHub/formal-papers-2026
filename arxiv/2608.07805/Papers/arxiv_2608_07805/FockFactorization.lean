@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the authors, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ This module formalizes the positivity, trace-class property, and exact trace $\p
 scaled arctangent commutator $i[\arctan(\alpha P), \arctan(\beta Q)]$ whenever $\alpha, \beta \in
 \mathbb{R}$ satisfy $0 < \alpha \beta \le 2 \|T_{\mathrm{even}}\|^{-1}$, from Rupert L. Frank and
 Paata Ivanisvili, *A counterexample to the Kato conjecture for positive commutators*
-(`arXiv:2608.07805v4`).
+(`arXiv:2608.07805v1`).
 
 1. **Separability of the symmetric Fock space**: if $H$ is separable, then `SymFock H` is
    separable (`separableSpace_symFock_of_separable`), hence `SymFock (Lp ℂ 2 volume)` is separable
@@ -78,7 +78,7 @@ Paata Ivanisvili, *A counterexample to the Kato conjecture for positive commutat
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`):
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`):
 * `\label{prop:poscommgen}`: `Papers.«arxiv-2608.07805».commutatorArctanScaled_pos_and_trace`,
   `Papers.«arxiv-2608.07805».bochnerPlancherelEquivReal_dilate`,
   `Papers.«arxiv-2608.07805».dilate_conj_commutatorArctanScaled`.

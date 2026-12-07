@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zeyad Ahmed, Paul Sheridan, Michael
    McIsaac, Aitazaz A. Farooque, "Common TF-IDF variants arise as key components in the test
-   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v1),
+   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v2),
    https://arxiv.org/abs/2604.00672. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the first-order partial derivatives, stationary-point characterization,
 closed-form penalized maximum likelihood estimators (Claim 2), and global strict optimality and
 uniqueness on $(0, \infty)^2$ for the approximate penalized beta-binomial language model from
-Section 4.4 of Ahmed, Sheridan, McIsaac, and Farooque (`arXiv:2604.00672v1`).
+Section 4.4 of Ahmed, Sheridan, McIsaac, and Farooque (`arXiv:2604.00672v2`).
 
 ## Main declarations
 

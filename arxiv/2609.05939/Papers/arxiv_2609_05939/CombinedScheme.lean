@@ -20,9 +20,10 @@ import Mathlib.Basic.Real.Basic
 
 This module formalizes the combined predictor--corrector step equations,
 pre-asymptotic gradient-defect propagation identity, `eps`-rescaled scheme parameters, Lipschitz
-regularity bounds from `AssumptionA`, and the formal asymptotic expansion `\label{eq:asymp-exp}`
-from `\label{sec:AP}` of Barthwal and Ghorai, *"A structure-preserving implicit-explicit method for
-a hyperbolic approximation of fourth-order PDEs"* (`arXiv:2609.05939`), under standard Lean axioms.
+regularity bounds from `AssumptionA`, and the formal asymptotic expansion Eq. (3.12)
+(`main.tex:938`) from Section 3.2 (`main.tex:931-1040`) of Barthwal and Ghorai,
+*"A structure-preserving implicit-explicit method for a hyperbolic approximation of fourth-order
+PDEs"* (`arXiv:2609.05939`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +40,7 @@ a hyperbolic approximation of fourth-order PDEs"* (`arXiv:2609.05939`), under st
   `Papers.arxiv_2609_05939.AssumptionA.pressure_lipschitz`,
   `Papers.arxiv_2609_05939.AsymptoticExpansion`,
   `Papers.arxiv_2609_05939.AsymptoticExpansion.of_two_term`: `eps`-parameterization and
-  $\mathcal{O}(\epsilon)$ expansion `\label{eq:asymp-exp}`.
+  $\mathcal{O}(\epsilon)$ expansion Eq. (3.12) (`main.tex:938`).
 * Finite-difference linearity and operator-norm bounds (`gradFwd_sub`, `divBwd_sub`,
   `laplacian_sub`, `vecLaplacian_sub`, `norm_gradFwd_le`, `abs_divBwd_le`, `abs_laplacian_le`,
   `norm_vecLaplacian_le`, `vecSupNorm`, `discreteLinftyNorm_nonneg`).
@@ -47,8 +48,8 @@ a hyperbolic approximation of fourth-order PDEs"* (`arXiv:2609.05939`), under st
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{eq:asymp-exp}` (L937–948): `AsymptoticExpansion`, `AsymptoticExpansion.of_two_term`
-  * `\label{eq:scheme_tog}` (L952–977): `CombinedImexStep`, `ImexStep.combined_*`,
+  * Eq. (3.12) (`main.tex:937-948`): `AsymptoticExpansion`, `AsymptoticExpansion.of_two_term`
+  * Eq. (3.14a)–(3.14e) (`main.tex:952-977`): `CombinedImexStep`, `ImexStep.combined_*`,
     `ImexStep.toCombined`
 
 ## Formalization Notes
@@ -208,8 +209,8 @@ section CombinedScheme
 
 variable {d N : ℕ}
 
-/-- Combined one-step IMEX equations (`\label{eq:scheme_tog}`, L952–977) obtained by summing the
-implicit predictor (`PredictorStep`) and explicit corrector (`CorrectorStep`). -/
+/-- Combined one-step IMEX equations (Eq. (3.14a)–(3.14e), `main.tex:954-977`) obtained by
+summing the implicit predictor (`PredictorStep`) and explicit corrector (`CorrectorStep`). -/
 structure CombinedImexStep (P : ModelParams) (S : SchemeParams d N)
     (Un Ustar Unext : GridState d N) : Prop where
   /-- Conservation equation: `(u^{n+1} - u^n) / Δt + ∇_h^- · q^* = r1 Δ_h Π(u^*)`. -/
@@ -241,14 +242,14 @@ structure CombinedImexStep (P : ModelParams) (S : SchemeParams d N)
     (1 / S.dt) • (Unext.p j - Un.p j) - gradFwd S.dx Ustar.w j =
       S.r3 • vecLaplacian S.dx Ustar.p j
 
-/-- Combined `u` update equation (`\label{eq:scheme_tog}`a). -/
+/-- Combined `u` update equation (Eq. (3.14a), `main.tex:956`). -/
 theorem ImexStep.combined_u {P : ModelParams} {S : SchemeParams d N}
     {Un Ustar Unext : GridState d N} (h : ImexStep P S Un Ustar Unext) (j : Fin d → ZMod N) :
     (Unext.u j - Un.u j) / S.dt + divBwd S.dx Ustar.q j =
       S.r1 * laplacian S.dx (fun k ↦ P.pressure (Ustar.u k)) j := by
   simpa [h.predictor.u_eq j] using h.corrector.h_eq j
 
-/-- Combined `ψ` update equation (`\label{eq:scheme_tog}`b). -/
+/-- Combined `ψ` update equation (Eq. (3.14b), `main.tex:957-960`). -/
 theorem ImexStep.combined_ψ {P : ModelParams} {S : SchemeParams d N}
     {Un Ustar Unext : GridState d N} (h : ImexStep P S Un Ustar Unext) (j : Fin d → ZMod N) :
     (Unext.ψ j - Un.ψ j) / S.dt =
@@ -260,7 +261,7 @@ theorem ImexStep.combined_ψ {P : ModelParams} {S : SchemeParams d N}
       (Ustar.ψ j - Un.ψ j) / S.dt + (Unext.ψ j - Ustar.ψ j) / S.dt by ring, h1, h2']
   field_simp [S.eps_pos.ne']; ring
 
-/-- Combined `q` update equation (`\label{eq:scheme_tog}`c). -/
+/-- Combined `q` update equation (Eq. (3.14c), `main.tex:961-967`). -/
 theorem ImexStep.combined_q {P : ModelParams} {S : SchemeParams d N}
     {Un Ustar Unext : GridState d N} (h : ImexStep P S Un Ustar Unext) (j : Fin d → ZMod N) :
     (1 / S.dt) • (Unext.q j - Un.q j) =
@@ -279,7 +280,7 @@ theorem ImexStep.combined_q {P : ModelParams} {S : SchemeParams d N}
       (1 / S.dt) * (Ustar.q j α - Un.q j α) + (1 / S.dt) * (Unext.q j α - Ustar.q j α) by ring,
     h1α, h2α']; field_simp [S.eps_pos.ne']; ring
 
-/-- Combined `w` update equation (`\label{eq:scheme_tog}`d). -/
+/-- Combined `w` update equation (Eq. (3.14d), `main.tex:968-974`). -/
 theorem ImexStep.combined_w {P : ModelParams} {S : SchemeParams d N}
     {Un Ustar Unext : GridState d N} (h : ImexStep P S Un Ustar Unext) (j : Fin d → ZMod N) :
     (Unext.w j - Un.w j) / S.dt =
@@ -291,7 +292,7 @@ theorem ImexStep.combined_w {P : ModelParams} {S : SchemeParams d N}
       (Ustar.w j - Un.w j) / S.dt + (Unext.w j - Ustar.w j) / S.dt by ring, h1, h2']
   field_simp [S.eps_pos.ne']; ring
 
-/-- Combined `p` update equation (`\label{eq:scheme_tog}`e). -/
+/-- Combined `p` update equation (Eq. (3.14e), `main.tex:975`). -/
 theorem ImexStep.combined_p {P : ModelParams} {S : SchemeParams d N}
     {Un Ustar Unext : GridState d N} (h : ImexStep P S Un Ustar Unext) (j : Fin d → ZMod N) :
     (1 / S.dt) • (Unext.p j - Un.p j) - gradFwd S.dx Ustar.w j =
@@ -394,7 +395,7 @@ theorem AssumptionA.pressure_lipschitz {P : ModelParams} {L m0 delta : ℝ}
   lipschitz_of_smooth_deriv_lt hA.pressure_smooth hA.pressure_deriv_lt a b
 
 /-- First-order asymptotic expansion $\mathbf{U}^\epsilon = \mathbf{U}^{(0)} +
-\mathcal{O}(\epsilon)$ on `(0, eps0]` (`\label{eq:asymp-exp}`, L937–948). -/
+\mathcal{O}(\epsilon)$ on `(0, eps0]` (Eq. (3.12), `main.tex:937-948`). -/
 structure AsymptoticExpansion (U : ℝ → GridState d N) (U0 : GridState d N)
     (C eps0 : ℝ) : Prop where
   /-- Uniform remainder constant nonnegativity `0 ≤ C`. -/

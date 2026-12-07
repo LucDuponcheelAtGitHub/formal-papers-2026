@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.24777`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The main theorems (Theorem 1 and Corollary 2) and all explicit matrix and determinant computations in Minh-Tâm Quang Trinh, *Free Immersions in Critical Dimension from Lie Groups* (`arXiv:2609.24777v2`, `free_v2.tex`), hold as stated. Three local statement discrepancies appear in intermediate discussions in Sections 2 and 3 and are recorded below with formal counterexamples and sharp statements in [`DirectionalDerivatives.lean`](Papers/arxiv_2609_24777/DirectionalDerivatives.lean) and [`OsculatingDeterminant.lean`](Papers/arxiv_2609_24777/OsculatingDeterminant.lean).

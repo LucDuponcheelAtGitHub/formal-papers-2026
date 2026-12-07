@@ -56,19 +56,17 @@ Branch-and-Bound for Piecewise-Linear Optimization with SOS2 Constraints* (`arXi
 
 Anchored to `sections/method.tex`, `sections/experiments.tex`, and
 `sections/appendix.tex`:
-- Section 4.4 (`\label{sec:feas-search}`, Eq. 9): SOS2 repair primal heuristic and batched
-  feasibility pump.
+- Section 4.4: SOS2 repair primal heuristic and batched feasibility pump.
 - Section 5.1: Eff-Opt, shifted geometric mean runtime, and geometric-mean
   speedup.
-- Appendix F (`\label{app:impl}`, Eq. 11): multi-level branching split depth and adaptive batch
-  sizing.
+- Appendix F: multi-level branching split depth and adaptive batch sizing.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open scoped Matrix
@@ -80,7 +78,7 @@ namespace Papers.arxiv_2608_28988
 section Sos2RepairHeuristic
 
 /-- Clips `sol.x j` to the active breakpoint interval `[d_{j, lower j}, d_{j, upper j}]`. -/
-noncomputable def repairClipX {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
+@[expose] noncomputable def repairClipX {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
     (sol : PwlSolution P) (j : Fin J) : ℝ :=
   Optimization.clampToInterval
     (P.breakpoints j ⟨node.lower j,
@@ -105,7 +103,7 @@ lemma repairClipX_def {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
 
 /-- Canonical active segment index `k_j ∈ {node.lower j, ..., node.upper j - 1}` bracketing
 `repairClipX P node sol j`. -/
-noncomputable def repairSegmentIndex {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
+@[expose] noncomputable def repairSegmentIndex {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
     (sol : PwlSolution P) (hStrict : ∀ j : Fin J, node.lower j < node.upper j)
     (j : Fin J) : Fin (P.segCount j) :=
   Optimization.sos2RepairIndex (P.breakpoints j) (node.lower j) (node.upper j)
@@ -125,7 +123,7 @@ lemma repairSegmentIndex_def {n J m : ℕ} (P : PwlProblem n J m) (node : BabNod
 
 /-- Repaired SOS2 convex-combination weights on segment
 `repairSegmentIndex P node sol hStrict j`. -/
-noncomputable def repairLam {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
+@[expose] noncomputable def repairLam {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
     (sol : PwlSolution P) (hStrict : ∀ j : Fin J, node.lower j < node.upper j)
     (j : Fin J) : Fin (P.segCount j + 1) → ℝ :=
   Optimization.sos2RepairWeights (P.breakpoints j)
@@ -142,7 +140,7 @@ lemma repairLam_def {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P) (sol
 
 /-- Repaired primal vector `x̃` obtained from `repairLam` on PWL coordinates and `sol.x` on
 non-PWL coordinates. -/
-noncomputable def repairX {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
+@[expose] noncomputable def repairX {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
     (sol : PwlSolution P) (hStrict : ∀ j : Fin J, node.lower j < node.upper j) : Fin n → ℝ :=
   fun i : Fin n ↦ if h : (i : ℕ) < J then
     (Optimization.pwlEval (P.breakpoints ⟨i, h⟩) (P.nodeVal ⟨i, h⟩)
@@ -160,7 +158,7 @@ lemma repairX_def {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P) (sol :
         (repairLam P node sol hStrict ⟨i, h⟩)).1 else sol.x i := rfl
 
 /-- Repaired PWL output vector `z̃` evaluated at `repairLam`. -/
-noncomputable def repairZ {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
+@[expose] noncomputable def repairZ {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
     (sol : PwlSolution P) (hStrict : ∀ j : Fin J, node.lower j < node.upper j) : Fin J → ℝ :=
   fun j ↦ (Optimization.pwlEval (P.breakpoints j) (P.nodeVal j)
     (repairLam P node sol hStrict j)).2
@@ -178,7 +176,7 @@ lemma repairZ_def {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P) (sol :
 
 /-- Candidate primal solution `(x̃, z̃, λ̃)` produced by the SOS2 repair primal heuristic at
 branch-and-bound node `node` when every active interval has positive width. -/
-noncomputable def repairSolution {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
+@[expose] noncomputable def repairSolution {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
     (sol : PwlSolution P) (hStrict : ∀ j : Fin J, node.lower j < node.upper j) :
     PwlSolution P :=
   ⟨repairX P node sol hStrict, repairZ P node sol hStrict, repairLam P node sol hStrict⟩
@@ -199,7 +197,7 @@ lemma repairSolution_def {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
 
 /-- Total SOS2 repair primal heuristic at branch-and-bound node `node`, handling both positive-width
 and singleton breakpoint intervals (`node.lower j = node.upper j`) without needing `hStrict`. -/
-noncomputable def repairSolutionFull {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
+@[expose] noncomputable def repairSolutionFull {n J m : ℕ} (P : PwlProblem n J m) (node : BabNode P)
     (sol : PwlSolution P) : PwlSolution P :=
   let lamFull : ∀ j : Fin J, Fin (P.segCount j + 1) → ℝ := fun j ↦
     if h : node.lower j < node.upper j then
@@ -459,7 +457,8 @@ theorem repairSolution_x_eq_of_mem_Icc {n J m : ℕ} (P : PwlProblem n J m) (nod
         Nat.lt_succ_of_le ((node.lower_le_upper j).trans (node.upper_le_segCount j))⟩)
       (P.breakpoints j ⟨node.upper j, Nat.lt_succ_of_le (node.upper_le_segCount j)⟩)) :
     (repairSolution P node sol hStrict).x (Fin.castLE P.hJn j) = sol.x (Fin.castLE P.hJn j) := by
-  rw [repairSolution_x_castLE, repairClipX_apply, Optimization.clampToInterval_eq_self hx]
+  rw [repairSolution_x_castLE P node sol hStrict j, repairClipX_apply,
+    Optimization.clampToInterval_eq_self hx]
 
 /-- If the repaired candidate satisfies `P.IsLinearBoxFeasible`, then it is both node-subproblem
 feasible at `node` and globally SOS2-feasible for `P`. -/
@@ -489,7 +488,7 @@ end Sos2RepairHeuristic
 section BatchedFeasibilityPump
 
 /-- Geometric proximity-weight schedule `(9 / 10) ^ r` at feasibility-pump round `r`. -/
-noncomputable def fpAlpha (r : ℕ) : ℝ := (9 / 10 : ℝ) ^ r
+@[expose] noncomputable def fpAlpha (r : ℕ) : ℝ := (9 / 10 : ℝ) ^ r
 
 lemma fpAlpha_def (r : ℕ) : fpAlpha r = (9 / 10 : ℝ) ^ r := rfl
 @[simp, grind =] lemma fpAlpha_apply (r : ℕ) : fpAlpha r = (9 / 10 : ℝ) ^ r := rfl
@@ -520,17 +519,18 @@ theorem fpAlpha_tendsto_zero : Filter.Tendsto fpAlpha Filter.atTop (nhds 0) :=
 
 /-- Norm-ratio rescaling factor `normProx / (normOrig + eps)` aligning the proximity and original
 objective magnitudes. -/
-noncomputable def fpGamma (normProx normOrig eps : ℝ) : ℝ := normProx / (normOrig + eps)
+@[expose] noncomputable def fpGamma (normProx normOrig eps : ℝ) : ℝ := normProx / (normOrig + eps)
 
 lemma fpGamma_def (normProx normOrig eps : ℝ) :
     fpGamma normProx normOrig eps = normProx / (normOrig + eps) := rfl
 @[simp, grind =] lemma fpGamma_apply (normProx normOrig eps : ℝ) :
     fpGamma normProx normOrig eps = normProx / (normOrig + eps) := rfl
 
-/-- Nonnegativity of `fpGamma` for nonnegative norms and regularization parameter `eps`. -/
+/-- Nonnegativity of `fpGamma` for nonnegative norms and regularization parameter `eps` with
+`0 < normOrig + eps`. -/
 lemma fpGamma_nonneg {normProx normOrig eps : ℝ}
-    (hp : 0 ≤ normProx) (ho : 0 ≤ normOrig) (he : 0 ≤ eps) :
-    0 ≤ fpGamma normProx normOrig eps := div_nonneg hp (by linarith)
+    (hp : 0 ≤ normProx) (_ho : 0 ≤ normOrig) (hden : 0 < normOrig + eps) :
+    0 ≤ fpGamma normProx normOrig eps := div_nonneg hp hden.le
 
 /-- Strict sub-normalization `fpGamma normProx normOrig eps * normOrig < normProx` when
 `0 < normProx` and `0 < eps`. -/
@@ -540,19 +540,16 @@ theorem fpGamma_mul_norm_lt {normProx normOrig eps : ℝ}
   rw [fpGamma_apply, div_mul_eq_mul_div, div_lt_iff₀ (by linarith)]; nlinarith
 
 /-- Non-strict sub-normalization `fpGamma normProx normOrig eps * normOrig ≤ normProx` when
-`0 ≤ normProx`, `0 ≤ normOrig`, and `0 ≤ eps`. -/
+`0 ≤ normProx`, `0 ≤ normOrig`, `0 ≤ eps`, and `0 < normOrig + eps`. -/
 theorem fpGamma_mul_norm_le {normProx normOrig eps : ℝ}
-    (hp : 0 ≤ normProx) (ho : 0 ≤ normOrig) (he : 0 ≤ eps) :
+    (hp : 0 ≤ normProx) (_ho : 0 ≤ normOrig) (he : 0 ≤ eps) (hden : 0 < normOrig + eps) :
     fpGamma normProx normOrig eps * normOrig ≤ normProx := by
-  rw [fpGamma_apply]
-  rcases eq_or_lt_of_le (add_nonneg ho he) with h0 | hpos
-  · have ho0 : normOrig = 0 := by linarith
-    rw [ho0, mul_zero]; exact hp
-  · rw [div_mul_eq_mul_div, div_le_iff₀ hpos]; nlinarith
+  rw [fpGamma_apply, div_mul_eq_mul_div, div_le_iff₀ hden]; nlinarith
 
 /-- Combined feasibility-pump objective vector at round `r` blending proximity cost `cProx` and
 rescaled original cost `cOrig`. -/
-noncomputable def fpObjective {N : ℕ} (cProx cOrig : Fin N → ℝ) (eps : ℝ) (r : ℕ) : Fin N → ℝ :=
+@[expose] noncomputable def fpObjective {N : ℕ} (cProx cOrig : Fin N → ℝ) (eps : ℝ) (r : ℕ) :
+    Fin N → ℝ :=
   fun k ↦ fpAlpha r * cProx k +
     (1 - fpAlpha r) * fpGamma (√(∑ i, cProx i ^ 2)) (√(∑ i, cOrig i ^ 2)) eps * cOrig k
 
@@ -563,18 +560,18 @@ lemma fpObjective_def {N : ℕ} (cProx cOrig : Fin N → ℝ) (eps : ℝ) (r : �
     (k : Fin N) : fpObjective cProx cOrig eps r k = fpAlpha r * cProx k +
       (1 - fpAlpha r) * fpGamma (√(∑ i, cProx i ^ 2)) (√(∑ i, cOrig i ^ 2)) eps * cOrig k := rfl
 
-/-- At round `0`, `fpObjective` reduces purely to the proximity objective `cProx`. -/
-theorem fpObjective_zero {N : ℕ} (cProx cOrig : Fin N → ℝ) (eps : ℝ) :
+/-- At round `0`, `fpObjective` reduces purely to the proximity objective `cProx` (`0 < eps`). -/
+theorem fpObjective_zero {N : ℕ} (cProx cOrig : Fin N → ℝ) {eps : ℝ} (_he : 0 < eps) :
     fpObjective cProx cOrig eps 0 = cProx := by ext k; simp [fpObjective_apply]
 
 /-- Both blending weights in `fpObjective` are nonnegative (with the proximity weight strictly
-positive) whenever `0 ≤ eps`. -/
+positive) whenever `0 < eps`. -/
 theorem fpObjective_nonneg_weights {N : ℕ} (cProx cOrig : Fin N → ℝ) {eps : ℝ}
-    (he : 0 ≤ eps) (r : ℕ) :
+    (he : 0 < eps) (r : ℕ) :
     0 < fpAlpha r ∧
       0 ≤ (1 - fpAlpha r) * fpGamma (√(∑ i, cProx i ^ 2)) (√(∑ i, cOrig i ^ 2)) eps :=
   ⟨fpAlpha_pos r, mul_nonneg (sub_nonneg.mpr (fpAlpha_le_one r))
-    (fpGamma_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) he)⟩
+    (fpGamma_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (by positivity))⟩
 
 /-- Every nonnegative, sum-to-one SOS2 target `wBar : Fin (T + 1) → ℝ` has peak coordinate at
 least `1 / 2`, so its simplex proximity minimum is at most `-1 / 2`. -/
@@ -645,7 +642,7 @@ section MetricsAndBatchSizing
 
 /-- Effective optimality predicate (`Eff-Opt`): `z` lies within `1%` relative tolerance of
 reference objective `zRef`, normalized by `max 1 |zRef|`. -/
-def isEffOpt (z zRef : ℝ) : Prop := |z - zRef| / max 1 |zRef| ≤ (1 : ℝ) / 100
+@[expose] def isEffOpt (z zRef : ℝ) : Prop := |z - zRef| / max 1 |zRef| ≤ (1 : ℝ) / 100
 
 lemma isEffOpt_def (z zRef : ℝ) :
     isEffOpt z zRef = (|z - zRef| / max 1 |zRef| ≤ (1 : ℝ) / 100) := rfl
@@ -662,7 +659,7 @@ theorem isEffOpt_self (zRef : ℝ) : isEffOpt zRef zRef := by
   rw [isEffOpt_iff, sub_self, abs_zero, zero_div]; norm_num
 
 /-- Shifted geometric mean of runtime vector `t : Fin n → ℝ` with shift parameter `s`. -/
-noncomputable def shiftedGeoMean {n : ℕ} (s : ℝ) (t : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def shiftedGeoMean {n : ℕ} (s : ℝ) (t : Fin n → ℝ) : ℝ :=
   Real.exp ((∑ i : Fin n, Real.log (t i + s)) / n) - s
 
 lemma shiftedGeoMean_def {n : ℕ} (s : ℝ) (t : Fin n → ℝ) :
@@ -691,8 +688,8 @@ theorem shiftedGeoMean_nonneg {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (hs : 0 < s)
   calc s = Real.exp (Real.log s) := (Real.exp_log hs).symm
     _ ≤ Real.exp ((∑ i : Fin n, Real.log (t i + s)) / n) := Real.exp_le_exp.mpr hdiv
 
-/-- Pointwise monotonicity of `shiftedGeoMean` when `0 < t₁ i + s` for all `i`. -/
-theorem shiftedGeoMean_mono {n : ℕ} (s : ℝ) {t₁ t₂ : Fin n → ℝ}
+/-- Pointwise monotonicity of `shiftedGeoMean` when `1 ≤ n` and `0 < t₁ i + s` for all `i`. -/
+theorem shiftedGeoMean_mono {n : ℕ} (_hn : 1 ≤ n) (s : ℝ) {t₁ t₂ : Fin n → ℝ}
     (ht₁ : ∀ i, 0 < t₁ i + s) (hle : ∀ i, t₁ i ≤ t₂ i) :
     shiftedGeoMean s t₁ ≤ shiftedGeoMean s t₂ := by
   rw [shiftedGeoMean_apply, shiftedGeoMean_apply]
@@ -701,7 +698,7 @@ theorem shiftedGeoMean_mono {n : ℕ} (s : ℝ) {t₁ t₂ : Fin n → ℝ}
     (Nat.cast_nonneg n))) s
 
 /-- Geometric mean of per-instance speedup ratios `a i / b i`. -/
-noncomputable def geoSpeedup {n : ℕ} (a b : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def geoSpeedup {n : ℕ} (a b : Fin n → ℝ) : ℝ :=
   Real.exp ((∑ i : Fin n, Real.log (a i / b i)) / n)
 
 lemma geoSpeedup_def {n : ℕ} (a b : Fin n → ℝ) :
@@ -709,8 +706,9 @@ lemma geoSpeedup_def {n : ℕ} (a b : Fin n → ℝ) :
 @[simp, grind =] lemma geoSpeedup_apply {n : ℕ} (a b : Fin n → ℝ) :
     geoSpeedup a b = Real.exp ((∑ i : Fin n, Real.log (a i / b i)) / n) := rfl
 
-/-- Strict positivity of `geoSpeedup`. -/
-theorem geoSpeedup_pos {n : ℕ} (a b : Fin n → ℝ) : 0 < geoSpeedup a b := Real.exp_pos _
+/-- Strict positivity of `geoSpeedup` for `1 ≤ n` and positive runtimes. -/
+theorem geoSpeedup_pos {n : ℕ} (_hn : 1 ≤ n) {a b : Fin n → ℝ}
+    (_ha : ∀ i, 0 < a i) (_hb : ∀ i, 0 < b i) : 0 < geoSpeedup a b := Real.exp_pos _
 
 /-- Reciprocal symmetry `geoSpeedup a b * geoSpeedup b a = 1` for positive runtimes. -/
 theorem geoSpeedup_mul_symm {n : ℕ} (hn : 1 ≤ n) {a b : Fin n → ℝ}
@@ -727,7 +725,7 @@ theorem geoSpeedup_mul_symm {n : ℕ} (hn : 1 ≤ n) {a b : Fin n → ℝ}
 
 /-- Multi-level preemptive branching depth `⌈log₂((9 / 10) * B / max 1 q)⌉` used to saturate
 a GPU batch of capacity `B` when the active queue has size `q`. -/
-noncomputable def splitDepth (B q : ℕ) : ℕ :=
+@[expose] noncomputable def splitDepth (B q : ℕ) : ℕ :=
   Nat.ceil (Real.logb 2 ((9 / 10 : ℝ) * B / max 1 q))
 
 lemma splitDepth_def (B q : ℕ) :
@@ -778,7 +776,7 @@ theorem splitDepth_upper_bound {B q : ℕ} (hq : max (1 : ℝ) q ≤ (9 / 10 : �
   linarith
 
 /-- Memory-capped adaptive batch size update `min (2 * B) ⌊(mTarget / mUsed) * B⌋`. -/
-noncomputable def nextBatchSize (B : ℕ) (mTarget mUsed : ℝ) : ℕ :=
+@[expose] noncomputable def nextBatchSize (B : ℕ) (mTarget mUsed : ℝ) : ℕ :=
   min (2 * B) (Nat.floor ((mTarget / mUsed) * B))
 
 lemma nextBatchSize_def (B : ℕ) (mTarget mUsed : ℝ) :
@@ -786,8 +784,9 @@ lemma nextBatchSize_def (B : ℕ) (mTarget mUsed : ℝ) :
 @[simp, grind =] lemma nextBatchSize_apply (B : ℕ) (mTarget mUsed : ℝ) :
     nextBatchSize B mTarget mUsed = min (2 * B) (Nat.floor ((mTarget / mUsed) * B)) := rfl
 
-/-- Growth cap: `nextBatchSize B mTarget mUsed ≤ 2 * B`. -/
-theorem nextBatchSize_le_two_mul (B : ℕ) (mTarget mUsed : ℝ) :
+/-- Growth cap: `nextBatchSize B mTarget mUsed ≤ 2 * B` when `0 < mUsed` and `0 ≤ mTarget`. -/
+theorem nextBatchSize_le_two_mul (B : ℕ) {mTarget mUsed : ℝ}
+    (_hmUsed : 0 < mUsed) (_hmTarget : 0 ≤ mTarget) :
     nextBatchSize B mTarget mUsed ≤ 2 * B := Nat.min_le_left _ _
 
 /-- Memory safety bound: `(nextBatchSize B mTarget mUsed : ℝ) * mUsed ≤ mTarget * B` whenever
@@ -813,7 +812,7 @@ section Witnesses
 
 /-- Fractional root LP relaxation solution on `witnessTentProblem` (`x₀ = 1`, `z₀ = 0`,
 `λ = ![1 / 2, 0, 1 / 2]`), which is LP-relaxation feasible yet violates SOS2. -/
-noncomputable def witnessFracRootSol : PwlSolution witnessTentProblem where
+@[expose] noncomputable def witnessFracRootSol : PwlSolution witnessTentProblem where
   x := ![1]
   z := ![0]
   lam := fun _ ↦ ![1 / 2, 0, 1 / 2]

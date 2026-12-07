@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2607_04361.Constants
 public import Papers.arxiv_2607_04361.KernelSliceBound
 import Mathlib.MeasureTheory.Function.LpSpace.Complete
 import Mathlib.Topology.Algebra.InfiniteSum.Order

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Cellarosi, "Density of large
-   holes among power-free lattice points", arXiv:2609.25457 (v1),
-   https://arxiv.org/abs/2609.25457v1. Original paper copyright (c) 2026 the author(s), licensed
+   holes among power-free lattice points", arXiv:2609.25457 (v2),
+   https://arxiv.org/abs/2609.25457v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ Formalizes the uncovered subset $S \subseteq P$, absolute convergence of the sma
 exact-once logarithmic Euler series, strict positivity of the pattern probability
 $\mathbb{P}(\mathcal{E}(P, \Sigma))$, the canonical-prime covering lower bound, and the full
 allocation covering lower bound from Section 4.3 of Francesco Cellarosi, *Density of large holes
-among power-free lattice points* (`arXiv:2609.25457v1`,
+among power-free lattice points* (`arXiv:2609.25457v2`,
 `power_free_lattice_holes_v56.tex`), under standard Lean axioms.
 
 ## Main declarations

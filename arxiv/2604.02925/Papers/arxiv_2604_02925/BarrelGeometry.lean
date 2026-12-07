@@ -5,6 +5,7 @@ public import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Piecewise-Linear Curve Infrastructure and Explicit Barrel Geometry
@@ -58,7 +59,7 @@ Supporting geometric and analytic infrastructure for `Papers/arxiv_2604_02925`:
   barrel constructions for resolving the unit-sphere disk-wrapping question.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal Interval
@@ -71,7 +72,8 @@ namespace Papers.arxiv_2604_02925
 noncomputable def segClamp (a b r : ℝ) : ℝ := max 0 (min r b - a)
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.segClamp`. -/
-theorem segClamp_def (a b r : ℝ) : segClamp a b r = max 0 (min r b - a) := rfl
+theorem segClamp_def (a b r : ℝ) : segClamp a b r = max 0 (min r b - a) := by
+  unfold segClamp; rfl
 
 /-- `segClamp` is always nonnegative. -/
 theorem segClamp_nonneg (a b r : ℝ) : 0 ≤ segClamp a b r :=
@@ -167,8 +169,8 @@ theorem plCoord_def {n : ℕ} (knotsR knotsX : Fin (n + 1) → ℝ) (r : ℝ) :
       knotsX 0 + ∑ k : Fin n,
         (segClamp (knotsR k.castSucc) (knotsR k.succ) r /
           (knotsR k.succ - knotsR k.castSucc)) *
-          (knotsX k.succ - knotsX k.castSucc) :=
-  rfl
+          (knotsX k.succ - knotsX k.castSucc) := by
+  unfold plCoord; rfl
 
 private theorem plCoord_term_of_le_castSucc {n : ℕ} {knotsR knotsX : Fin (n + 1) → ℝ}
     (hr : StrictMono knotsR) {k : Fin n} {r : ℝ} (hle : r ≤ knotsR k.castSucc) :
@@ -442,13 +444,13 @@ def finTwoProdRealEquiv :
 
 @[simp]
 theorem finTwoProdRealEquiv_apply (w : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
-    finTwoProdRealEquiv (WithLp.toLp 2 (w, z)) = WithLp.toLp 2 ![w 0, w 1, z] :=
-  rfl
+    finTwoProdRealEquiv (WithLp.toLp 2 (w, z)) = WithLp.toLp 2 ![w 0, w 1, z] := by
+  unfold finTwoProdRealEquiv; rfl
 
 @[simp]
 theorem finTwoProdRealEquiv_symm_apply (p : EuclideanSpace ℝ (Fin 3)) :
-    finTwoProdRealEquiv.symm p = WithLp.toLp 2 (WithLp.toLp 2 ![p 0, p 1], p 2) :=
-  rfl
+    finTwoProdRealEquiv.symm p = WithLp.toLp 2 (WithLp.toLp 2 ![p 0, p 1], p 2) := by
+  unfold finTwoProdRealEquiv; rfl
 
 /-- Volume of a measurable solid of revolution in `ℝ³` whose horizontal cross-section at height
 `z ∈ [a, b]` is a closed disk of continuous nonnegative radius `R z`. -/
@@ -590,25 +592,29 @@ theorem integral_affine_sq (a b c d : ℝ) (ha : a ≠ 0) :
 noncomputable def barrelLine0 (z : ℝ) : ℝ := (-93 / 22 : ℝ) * z + 1767 / 550
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.barrelLine0`. -/
-theorem barrelLine0_def (z : ℝ) : barrelLine0 z = (-93 / 22 : ℝ) * z + 1767 / 550 := rfl
+theorem barrelLine0_def (z : ℝ) : barrelLine0 z = (-93 / 22 : ℝ) * z + 1767 / 550 := by
+  unfold barrelLine0; rfl
 
 /-- Upper central affine bounding line for `z ∈ [0, 27/50]`. -/
 noncomputable def barrelLine1 (z : ℝ) : ℝ := (-13 / 27 : ℝ) * z + 119 / 100
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.barrelLine1`. -/
-theorem barrelLine1_def (z : ℝ) : barrelLine1 z = (-13 / 27 : ℝ) * z + 119 / 100 := rfl
+theorem barrelLine1_def (z : ℝ) : barrelLine1 z = (-13 / 27 : ℝ) * z + 119 / 100 := by
+  unfold barrelLine1; rfl
 
 /-- Lower central affine bounding line for `z ∈ [-27/50, 0]`. -/
 noncomputable def barrelLine2 (z : ℝ) : ℝ := (13 / 27 : ℝ) * z + 119 / 100
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.barrelLine2`. -/
-theorem barrelLine2_def (z : ℝ) : barrelLine2 z = (13 / 27 : ℝ) * z + 119 / 100 := rfl
+theorem barrelLine2_def (z : ℝ) : barrelLine2 z = (13 / 27 : ℝ) * z + 119 / 100 := by
+  unfold barrelLine2; rfl
 
 /-- Lower taper affine bounding line for `z ∈ [-3/4, -27/50]`. -/
 noncomputable def barrelLine3 (z : ℝ) : ℝ := (73 / 21 : ℝ) * z + 393 / 140
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.barrelLine3`. -/
-theorem barrelLine3_def (z : ℝ) : barrelLine3 z = (73 / 21 : ℝ) * z + 393 / 140 := rfl
+theorem barrelLine3_def (z : ℝ) : barrelLine3 z = (73 / 21 : ℝ) * z + 393 / 140 := by
+  unfold barrelLine3; rfl
 
 /-- Piecewise-linear concave radius profile of the convex barrel. -/
 noncomputable def barrelRadius (z : ℝ) : ℝ :=
@@ -617,8 +623,8 @@ noncomputable def barrelRadius (z : ℝ) : ℝ :=
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.barrelRadius`. -/
 theorem barrelRadius_def (z : ℝ) :
     barrelRadius z =
-      min (min (barrelLine0 z) (barrelLine1 z)) (min (barrelLine2 z) (barrelLine3 z)) :=
-  rfl
+      min (min (barrelLine0 z) (barrelLine1 z)) (min (barrelLine2 z) (barrelLine3 z)) := by
+  unfold barrelRadius; rfl
 
 private theorem continuous_barrelRadius : Continuous barrelRadius := by
   have h0 : Continuous barrelLine0 := by
@@ -643,8 +649,8 @@ def projXY (p : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 2) :=
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.projXY`. -/
 theorem projXY_def (p : EuclideanSpace ℝ (Fin 3)) :
-    projXY p = WithLp.toLp 2 ![p 0, p 1] :=
-  rfl
+    projXY p = WithLp.toLp 2 ![p 0, p 1] := by
+  unfold projXY; rfl
 
 private theorem projXY_zero : projXY 0 = 0 := by
   ext i
@@ -681,8 +687,8 @@ def convexBarrel : Set (EuclideanSpace ℝ (Fin 3)) :=
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.convexBarrel`. -/
 theorem convexBarrel_def :
-    convexBarrel = {p | -3 / 4 ≤ p 2 ∧ p 2 ≤ 19 / 25 ∧ ‖projXY p‖ ≤ barrelRadius (p 2)} :=
-  rfl
+    convexBarrel = {p | -3 / 4 ≤ p 2 ∧ p 2 ≤ 19 / 25 ∧ ‖projXY p‖ ≤ barrelRadius (p 2)} := by
+  unfold convexBarrel; rfl
 
 private theorem convex_cone_le (a b : ℝ) :
     Convex ℝ {p : EuclideanSpace ℝ (Fin 3) | ‖projXY p‖ ≤ a * p 2 + b} := by
@@ -888,14 +894,15 @@ def openDimpleCone : Set (EuclideanSpace ℝ (Fin 3)) :=
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.openDimpleCone`. -/
 theorem openDimpleCone_def :
-    openDimpleCone = {p | p 2 < -7 / 10 ∧ ‖projXY p‖ < 4 * (-7 / 10 - p 2)} :=
-  rfl
+    openDimpleCone = {p | p 2 < -7 / 10 ∧ ‖projXY p‖ < 4 * (-7 / 10 - p 2)} := by
+  unfold openDimpleCone; rfl
 
 /-- `openDimpleCone` is open in `ℝ³`. -/
 theorem isOpen_openDimpleCone : IsOpen openDimpleCone := by
   have heq : openDimpleCone =
       {p : EuclideanSpace ℝ (Fin 3) | p 2 < -7 / 10} ∩
-      {p : EuclideanSpace ℝ (Fin 3) | ‖projXY p‖ < 4 * (-7 / 10 - p 2)} := rfl
+      {p : EuclideanSpace ℝ (Fin 3) | ‖projXY p‖ < 4 * (-7 / 10 - p 2)} := by
+    unfold openDimpleCone; rfl
   rw [heq]
   have hcontZ : Continuous (fun p : EuclideanSpace ℝ (Fin 3) ↦ p 2) :=
     PiLp.continuous_apply 2 _ 2
@@ -910,7 +917,8 @@ def nonConvexBarrel : Set (EuclideanSpace ℝ (Fin 3)) :=
   convexBarrel \ openDimpleCone
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.nonConvexBarrel`. -/
-theorem nonConvexBarrel_def : nonConvexBarrel = convexBarrel \ openDimpleCone := rfl
+theorem nonConvexBarrel_def : nonConvexBarrel = convexBarrel \ openDimpleCone := by
+  unfold nonConvexBarrel; rfl
 
 /-- `nonConvexBarrel` is star-convex about the origin. -/
 theorem starConvex_nonConvexBarrel :

@@ -24,9 +24,9 @@ import Papers.arxiv_2609_14471.CoeffEuler
 # Multiplicative Short-Interval Sums
 
 This module defines the Euler-product main terms $H_0^{(1)}(q, a)$, $H_0^{(2)}(q, a)$, and
-$H_0(q, a)$, and formalizes Proposition 6.12 of Qijun Gu and
+$H_0(q, a)$, and formalizes Proposition 6.5 of Qijun Gu and
 Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted primes
-(`arXiv:2609.14471v4`, `conditional_paper_v4.tex`, lines 1313–1404) under standard Lean axioms.
+(`arXiv:2609.14471v2`, `conditional_paper_v4.tex`, lines 1313–1404) under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,13 +38,13 @@ Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on 
   $H_0^{(1)}(q, a)$, $H_0^{(2)}(q, a)$, and $H_0(q, a) = H_0^{(1)}(q, a) + H_0^{(2)}(q, a)$.
 - `Papers.arxiv_2609_14471.sum_reducedTriple_exp_mainTerm_eq`,
   `Papers.arxiv_2609_14471.sum_reducedTriple_exp_mainTerm_two_mul_odd_eq`:
-  Proposition 6.12 evaluating the CRT exponential sums weighted
+  Proposition 6.5 evaluating the CRT exponential sums weighted
   by $h(q_1 q_2)\,k(q_3)$ in both the $q$ and $2m$ ($m$ odd) cases.
 
 ## Source correspondence
 
 - `conditional_paper_v4.tex`, Section 5 (lines 775–784) and
-  Section 6C (lines 1313–1404): Proposition 6.12.
+  Section 6 (lines 1313–1404): Proposition 6.5.
 
 ## Formalization Notes
 
@@ -61,7 +61,7 @@ open scoped BigOperators
 
 /-- Local squarefree-prime factor
 $\frac{3p^2 - 3p + 1}{(p - 1)^2} - 2\frac{p - 1}{p}\cos\!\left(\frac{2\pi a \overline{(q/p)}^{(p)}}
-{p}\right)$ appearing at primes $p$ with $\nu_p(q) = 1$ in Proposition 6.12. -/
+{p}\right)$ appearing at primes $p$ with $\nu_p(q) = 1$ in Proposition 6.5. -/
 @[expose] noncomputable def localFreeFactor (q p : ℕ) (a : ℤ) : ℝ :=
   (3 * (p : ℝ) ^ 2 - 3 * (p : ℝ) + 1) / ((p : ℝ) - 1) ^ 2 -
     2 * (((p : ℝ) - 1) / (p : ℝ)) *
@@ -75,7 +75,7 @@ theorem localFreeFactor_def (q p : ℕ) (a : ℤ) :
           Real.cos (2 * Real.pi * (a : ℝ) * (Nat.modInvNat (q / p) p : ℝ) / (p : ℝ)) :=
   rfl
 
-/-- The first Euler-product main term $H_0^{(1)}(q, a)$ (`\eqref{eq:final form for H01}`). -/
+/-- The first Euler-product main term $H_0^{(1)}(q, a)$ (equation (6.12)). -/
 @[expose] noncomputable def shortIntervalMainHOneZero (q : ℕ) (a : ℤ) : ℝ :=
   if q = 0 then 0
   else (eulerConstC q / (q : ℝ)) *
@@ -93,7 +93,7 @@ theorem shortIntervalMainHOneZero_def (q : ℕ) (a : ℤ) :
         (∏ p ∈ q.primeFactors.filter (fun p ↦ q.factorization p = 1), localFreeFactor q p a) :=
   rfl
 
-/-- The second Euler-product main term $H_0^{(2)}(q, a)$ (`\eqref{eq:final form for H02}`). -/
+/-- The second Euler-product main term $H_0^{(2)}(q, a)$ (equation (6.13)). -/
 @[expose] noncomputable def shortIntervalMainHTwoZero (q : ℕ) (a : ℤ) : ℝ :=
   if q = 0 ∨ 4 ∣ q then 0
   else if Odd q then (1 / 14 : ℝ) * shortIntervalMainHOneZero q a
@@ -946,8 +946,7 @@ private lemma sum_reducedTriple_exp_phase_eq {m c : ℕ} (hm : 1 ≤ m) (hcm : c
   field_simp [hqfull_ne, hqfree_ne]
   ring
 
-/-- Proposition 6.12 (`\label{prop:multiplicative sums}`, first formula
-`\eqref{eq:exponential phases interacting with S1main}`): for every $q \ge 1$ and
+/-- Proposition 6.5 (first formula, equation (6.10)): for every $q \ge 1$ and
 $a \in \mathbb{Z}$, the CRT exponential sum weighted by $h(q_1 q_2)\,k(q_3)$ factors as
 $\frac{1}{q} \prod_{\nu_p(q) \ge 2} \Theta_{\nu_p(q)}(p)
 \prod_{\nu_p(q) = 1} \left(\frac{3p^2 - 3p + 1}{(p-1)^2} -
@@ -964,8 +963,7 @@ theorem sum_reducedTriple_exp_mainTerm_eq {q : ℕ} (hq : 1 ≤ q) (a : ℤ) :
           localFreeFactor q p a) : ℝ) : ℂ) := by
   simpa only [one_mul] using sum_reducedTriple_exp_phase_eq hq (Nat.coprime_one_left q) a
 
-/-- Proposition 6.12 (`\label{prop:multiplicative sums}`, second formula
-`\eqref{eq:exponential phases interact with S2main}`): for odd $m \in \mathbb{N}$ and
+/-- Proposition 6.5 (second formula, equation (6.11)): for odd $m \in \mathbb{N}$ and
 $a \in \mathbb{Z}$, the $2$-shifted CRT exponential sum weighted by $h(q_1 q_2)\,k(q_3)$
 factors as $\frac{1}{m} \prod_{\nu_p(m) \ge 2} \Theta_{\nu_p(m)}(p)
 \prod_{\nu_p(m) = 1} \left(\frac{3p^2 - 3p + 1}{(p-1)^2} -

@@ -1,7 +1,9 @@
 # Topological Dynamics of Pullback Maps on Full Shifts (`arXiv:2607.06423`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Alonso Castillo-Ramirez and Luguis De Los Santos Baños
-- **Source**: `arXiv:2607.06423` (`2026-07-07`), formalized from `paper_ver7.tex`
+- **Source**: `arXiv:2607.06423v1` (`2026-07-07`), formalized from `paper_ver7.tex`
 - **Lean entry point**: `Papers/arxiv_2607_06423.lean` (`Papers.arxiv_2607_06423`)
 
 ## Source & Attribution

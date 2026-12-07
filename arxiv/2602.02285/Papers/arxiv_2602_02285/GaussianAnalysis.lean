@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Pi
 # Functional Entropy, Gaussian Log-Sobolev Inequality, and Lipschitz Concentration
 
 This module formalizes the second part of the high-dimensional Gaussian functional analysis and
-concentration toolbox from `arXiv:2602.02285v1` under standard Lean axioms, building on
+concentration toolbox from `arXiv:2602.02285v2` under standard Lean axioms, building on
 `Papers.arxiv_2602_02285.GaussianPoincareSobolev`:
 
 1. **Functional entropy calculus, tensorization, Han's inequality, and Bernoulli log-Sobolev

@@ -1,11 +1,13 @@
 # On a Problem on Partitions into Distinct Primes (`arXiv:2610.19534`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On a problem on partitions into distinct primes*
 - **Author(s)**: John M. Campbell
 - **Copyright**: Copyright © 2026 John M. Campbell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.19534 (`arXiv:2610.19534`); DOI: https://doi.org/10.1007/s40993-026-00795-2; Research in Number Theory
+- **Source**: https://arxiv.org/abs/2610.19534 (`arXiv:2610.19534v1`); DOI: https://doi.org/10.1007/s40993-026-00795-2; Research in Number Theory
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.

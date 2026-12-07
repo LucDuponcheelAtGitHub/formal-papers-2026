@@ -44,12 +44,12 @@ standard Lean axioms. Algorithm 2 (`FA`), Example 5, and Theorem 11 are formaliz
 
 ## Source correspondence
 
-* Section 7.3 (`\label{sec:fragments_distribution_analysis}`, lines 1488–1584), Lemma 9:
+* Section 7.3 (lines 1488–1584), Lemma 9:
   `IsThresholdBinFeasible`, `IsThresholdBinOptimal`,
   `IsJointGateFeasible`, `IsJointGateOptimal`, `isLppFeasible_combine`, `decompose_lpp_gate`,
   `lemma9_subproblem_optimal_of_pos`, `lemma9_optimal_iff_reduced`,
   `lemma9_zero_weight_counterexample`.
-* Section 7.3, Lemma 10 (`\label{lemma:bins}`, lines 1585–1628): `prefixSumFin`, `binsCutoff`,
+* Section 7.3, Lemma 10 (lines 1585–1628): `prefixSumFin`, `binsCutoff`,
   `binsCutoff_prop_mono`, `binsOptVec`, `isThresholdBinOptimal_binsOptVec_real`,
   `isThresholdBinOptimal_binsOptVec`.
 

@@ -1,13 +1,15 @@
-# BROS: Bias-Corrected Randomized Subspaces for Memory-Efficient Single-Loop Bilevel Optimization (`arXiv:2605.10288v1`)
+# BROS: Bias-Corrected Randomized Subspaces for Memory-Efficient Single-Loop Bilevel Optimization (`arXiv:2605.10288v2`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization of *BROS: Bias-Corrected Randomized Subspaces for Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v1`). All declarations live in `namespace Papers.arxiv_2605_10288` and compile under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external `megatheorem` axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization of *BROS: Bias-Corrected Randomized Subspaces for Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v2`). All declarations live in `namespace Papers.arxiv_2605_10288` and compile under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external `megatheorem` axioms.
 
 ## Source & Attribution
 
 - **Title**: *BROS: Bias-Corrected Randomized Subspaces for Memory-Efficient Single-Loop Bilevel Optimization*
 - **Author(s)**: Hengrui Zhang, Boao Kong, Engao Zhang, Kun Yuan
 - **Copyright**: Copyright © 2026 Hengrui Zhang, Boao Kong, Engao Zhang, Kun Yuan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.10288 (`arXiv:2605.10288v1`); arXiv cs.LG / math.OC (2026)
+- **Source**: https://arxiv.org/abs/2605.10288 (`arXiv:2605.10288v2`); arXiv cs.LG / math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -48,5 +50,5 @@ Empirical training experiments on MNIST, data-mixture learning, hyper-representa
 
 ## Formalization Notes
 
-- **Numbering conventions**: Theorem, lemma, assumption, remark, and example numbers in this README follow the compiled numbering of `arXiv:2605.10288v1` (Lemma 1 in Section 3.2; Lemmas 2–10 in Appendix C; Assumptions 1–3 in Section 3.1 and their filtration-level counterparts Assumptions 4–6 in Appendix C).
+- **Numbering conventions**: Theorem, lemma, assumption, remark, and example numbers in this README follow the compiled numbering of `arXiv:2605.10288v2` (Lemma 1 in Section 3.2; Lemmas 2–10 in Appendix C; Assumptions 1–3 in Section 3.1 and their filtration-level counterparts Assumptions 4–6 in Appendix C).
 - **Explicit rank and regularity hypotheses**: Following Assumption 3, the rank conditions $2 \le r_\ell \le m_\ell$ are carried explicitly in declarations involving ratios $m_\ell / r_\ell$ or divisors $r_\ell - 1$ and $m_\ell - 1$. All 13 theorem-level results (Lemmas 1–10, Theorems 1–2, Corollary 1) compile faithfully under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and are jointly instantiated on the non-degenerate multilayer stochastic witness `witnessExecution` (`witness_joint_bros_main`).

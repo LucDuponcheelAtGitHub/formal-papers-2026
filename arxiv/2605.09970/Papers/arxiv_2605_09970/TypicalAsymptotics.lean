@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Pham, Hoang Ta, "A Fast Hierarchical
-   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v1),
+   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v2),
    https://arxiv.org/abs/2605.09970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Asymptotic Typicality (Lemma 1) and Coupled Dummy-Vertex Padding
 
 This module completes the proof of Lemma 1 (`\label{lem:typical}`) of Pham and Ta
-(arXiv:2605.09970v1) and establishes the coupled dummy-vertex padding reduction from Section 2.1
+(arXiv:2605.09970v2) and establishes the coupled dummy-vertex padding reduction from Section 2.1
 for arbitrary vertex counts `n : ℕ`:
 
 1. **Asymptotic scaling and tail-decay helpers**:

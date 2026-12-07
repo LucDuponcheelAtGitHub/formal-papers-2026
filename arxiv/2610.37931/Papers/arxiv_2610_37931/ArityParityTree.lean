@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Arity-Parity Trees
 
 Combinatorial tree structures underlying the generalised hyperbolic polynomials of Bishal Deb
-(`arXiv:2610.37931v2`, Section 2):
+(`arXiv:2610.37931v1`, Section 2):
 
 - `ParitySlotTree k l b`: canonical ordered trees with alternating child-slot arities `k` at odd
   heights (`b = true`) and `l` at even heights (`b = false`), carrying natural-number vertex

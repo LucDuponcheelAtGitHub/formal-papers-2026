@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Prateek Prateek, Giuseppe Capobianco, Kai
    Partmann, Kerstin Weinberg, Michael Ortiz, Sigrid Leyendecker, "A variational framework for
    bond-based peridynamics with spatially varying horizons and its asynchronous time
-   integration", arXiv:2608.23121 (v1), https://arxiv.org/abs/2608.23121. Original paper
+   integration", arXiv:2608.23121 (v2), https://arxiv.org/abs/2608.23121. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.Tactic.Ring
 
 Constitutive relations, damage mechanics, time-step stability criteria, and axial wave-loading
 boundary conditions for dual-horizon bond-based peridynamics from Prateek et al.
-(`arXiv:2608.23121v1`).
+(`arXiv:2608.23121v2`).
 
 ## Main declarations
 - Micro-elastic model: `bondStretch`, `microElasticPotential`, `microElasticForce`,

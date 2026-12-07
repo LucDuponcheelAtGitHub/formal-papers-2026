@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jack Heimrath,
    Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya, "The distribution of $k$-free
-   ideals in ray class groups", arXiv:2608.13509, https://arxiv.org/abs/2608.13509. Original
+   ideals in ray class groups", arXiv:2608.13509v2, https://arxiv.org/abs/2608.13509v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ This module formalizes the explicit identification of ray class groups over $\ma
 reduced residue classes modulo $q$, the correspondence between $k$-free positive integers in
 arithmetic progressions and $k$-free integral ideals in ray classes modulo $(q)\cdot\infty$, and
 the Galois symmetry of ray class groups and $k$-free ideal counting functions
-(`arXiv:2608.13509`), proved under standard Lean axioms.
+(`arXiv:2608.13509v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,22 +54,22 @@ the Galois symmetry of ray class groups and $k$-free ideal counting functions
 
 ## Source correspondence
 
-* `ideals-in-ray-classes.tex` (`arXiv:2608.13509`):
+* `ideals-in-ray-classes.tex` (`arXiv:2608.13509v2`):
   * Section 1.2 (lines 566--570): `isKFreeNat_iff_isKFreeIdeal_span`,
     `kFreeIntCount_eq_kFreeIdealCount_rat`, `ratModulusEquivZMod_rayClassMk_div`.
-  * Remark 1.10 (`\label{remark:same-counting-values}`, lines 1142--1154): `ModulusStabilizedBy`,
+  * Remark 1.10 (lines 1142--1154): `ModulusStabilizedBy`,
     `modulusStabilizedBy_of_span_natCast`,
     `modulusStabilizedBy_of_span_natCast_of_infinitePart_eq_univ`, `integralIdealsPrimeToAut`,
     `idealsPrimeToAut`, `rayClassGroupAut`, `absNorm_map_mapAlgEquiv`,
     `isKFreeIdeal_map_mapAlgEquiv_iff`, `idealsInRayClassBoundedAutEquiv`,
     `kFreeRayClassCount_rayClassGroupAut`, `relKFreeRayClassTupleCount_rayClassGroupAut`.
-  * Example 2.2 (`\label{ex:ray-class-groups-over-Q}`, lines 1246--1287):
+  * Example 2.2 (lines 1246--1287):
     `span_natCast_mem_integralIdealsPrimeTo_ratModulus_iff`,
     `ratModulusEquivZMod_idealClass_ratSpanPrimeTo`,
     `toPrincipalIdeal_div_mem_idealsPrimeTo_ratModulus`, `ratModulusEquivZMod_rayClassMk_div`,
     `coe_ratModulusEquivZMod_rayClassMk_div`,
     `existsUnique_coprime_div_eq_of_mem_idealsPrimeTo_ratModulus`.
-  * Example 2.3 (`\label{ex:classQ}`, `\label{eqn:arith_progression}`, lines 1335--1350):
+  * Example 2.3 (Equation (2.5), lines 1335--1350):
     `arithProgToRayClassEquiv`, `isKFreeIdeal_arithProgToRayClassEquiv_iff`,
     `ratArithProgRayClass`, `kFreeArithProgCount_eq_kFreeRayClassCount`, `rayResidue_ratModulus`,
     `eulerFactorModulus_ratModulus`.

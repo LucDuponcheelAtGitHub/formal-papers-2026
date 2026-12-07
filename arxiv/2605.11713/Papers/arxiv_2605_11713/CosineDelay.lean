@@ -26,516 +26,80 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Linear Stability Analysis for the Cosine-Delayed Asymmetric 1D Swarmalator Model
+# Phase-Wave and $\pi$-State Stability for the Cosine-Delayed 1D Swarmalator Model
 
-Formalization of Appendix A (*"Another variant of asymmetric delay"*, Eqs. (A1)–(A39)) of
+Formalization of Appendix A, Sections A.2–A.3 (Eqs. (A14)–(A39)) of
 Tchinda Djeudjo, Sar, and Carletti (2026), *"The role of asymmetric time delay
-and its structure in 1D swarmalators"* (`arXiv:2605.11713v1`), under standard Lean axioms:
+and its structure in 1D swarmalators"* (`arXiv:2605.11713v1`), under standard Lean axioms
+(see `Papers.arxiv_2605_11713.CosineAsync` for Section A.1):
 
-1. **Asynchronous state (Section A.1, Eqs. (A3)–(A13))**: continuum linearized operators
-   `cosineAsyncLinOpU`, `cosineAsyncLinOpV`, Fourier mode selection (`|m| = |n| = 1`),
-   characteristic quasipolynomial `cosineAsyncCharPoly`, absence of purely imaginary Hopf roots
-   (`cosineAsync_no_hopf`), zero-eigenvalue multiplicity curve $2J + 2K - \tau JK = 0$, and
-   real-root instability in the first quadrant $J > 0, K > 0$.
-2. **Phase wave state (Section A.2, Eqs. (A14)–(A30))**: steady-state property
+1. **Phase wave state (Section A.2, Eqs. (A14)–(A30))**: steady-state property
    `cosinePhaseWaveState_steady`, Fréchet linearization `hasFDerivAt_cosineDelayRHS_phaseWaveState`,
-   modal decomposition, mode $k = 0$ oscillatory crossings $\omega_c = \sqrt{-JK}$ and
-   multiplicity curve $JK\tau^2 = 4$, and modes $k = 2, N - 2$ cubic Hopf equation and branch
-   delays $\tau_{c,n}^{(2)}$.
-3. **$\pi$ states (Section A.3, Eqs. (A31)–(A39))**: proof that every two-cluster $\pi$-state
+   discrete Fourier modal decoupling (`cosinePhaseWaveLinOpC_fourierMode_fst`/`_snd`,
+   `exists_nonzero_cosinePhaseWaveLinOpC_mode_iff`), non-exceptional modes ($k \neq 0, 2, N-2$,
+   `cosinePhaseWaveNonExceptional_stable_iff`), mode $k = 0$ oscillatory crossings
+   $\omega_c = \sqrt{-JK}$ and second-derivative multiplicity equivalence
+   $\Delta_{0,\mathrm{cos}}''(0) = 0 \iff JK\tau^2 = 4$
+   (`cosinePhaseWaveModeZeroCharPolySecondDeriv_zero_eq_zero_iff`), and modes $k = 2, N - 2$
+   cubic Hopf equation and branch delays $\tau_{c,n}^{(2)}$.
+2. **$\pi$ states (Section A.3, Eqs. (A31)–(A39))**: proof that every two-cluster $\pi$-state
    trajectory has $\omega_x = \omega_\theta = 0$ (`cosineTwoClusterTrajectory_isGlobalSol_iff`,
    absence of active $\pi$ states), Fréchet linearization around static $\pi$ states, and
    nonuniform-mode stability criterion $J > 0, K > 0$ (`cosineStaticPi_nonuniform_stable_iff`).
 
 ## Source correspondence
 
-- Appendix A (`\label{appA}`, Eqs. (A1)–(A39)): all declarations in this module.
+- Appendix A, Sections A.2–A.3 (Eqs. (A14)–(A39)): all declarations in this
+  module (`CosineAsync` covers Section A.1).
 
 ## Formalization Notes
 
-- In Section A.1 Eq. (A9) ($\tau = 0$), $\Delta(\lambda) = \lambda(\lambda - (J+K)/4)$ has a
-  double root at $\lambda = 0$ when $J + K = 0$ ($\Delta'(0) = 0$), so characterizing nonzero
-  eigenvalues requires $J + K \neq 0$ (`cosineAsync_tau_zero_stable_iff`).
+- In Section A.2 Eqs. (A29)–(A30), squaring to eliminate $r = \sqrt{-8 u_c / (JK)}$ from
+  $2 J^2 K^2 r = 4 u_c (16 u_c + J^2 + 8JK + K^2)$ introduces spurious cubic roots with
+  $16 u_c + J^2 + 8JK + K^2 < 0$ (e.g., $(J, K) = (1, -1)$, $u_c = 1/8$), so
+  `cosinePhaseWaveMode2_hopf_branch_eq_zero` includes the necessary positive-branch condition
+  $16\omega_c^2 + J^2 + 8JK + K^2 > 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_11713
-
-/-! ### 1. Asynchronous State under Cosine Delay (Section A.1) -/
-
-section CosineAsync
-
-/-- Linearized integro-differential operator acting on spatial perturbations $u$ around the
-uniform asynchronous state under cosine-channel delay $\tau$ (Eq. (A3)). -/
-noncomputable def cosineAsyncLinOpU (J : ℝ) (u_cur v_del : ℝ → ℝ → ℂ) (a b : ℝ) : ℂ :=
-  ((J : ℂ) / (4 * (Real.pi : ℂ) ^ 2)) *
-    ∫ a' in (0 : ℝ)..(2 * Real.pi), ∫ b' in (0 : ℝ)..(2 * Real.pi),
-      (u_cur a' b' * ((Real.cos (a' - a) * Real.cos (b' - b) : ℝ) : ℂ) -
-        v_del a' b' * ((Real.sin (a' - a) * Real.sin (b' - b) : ℝ) : ℂ))
-
-/-- Definitional unfolding of `cosineAsyncLinOpU`. -/
-theorem cosineAsyncLinOpU_def (J : ℝ) (u_cur v_del : ℝ → ℝ → ℂ) (a b : ℝ) :
-    cosineAsyncLinOpU J u_cur v_del a b =
-      ((J : ℂ) / (4 * (Real.pi : ℂ) ^ 2)) *
-        ∫ a' in (0 : ℝ)..(2 * Real.pi), ∫ b' in (0 : ℝ)..(2 * Real.pi),
-          (u_cur a' b' * ((Real.cos (a' - a) * Real.cos (b' - b) : ℝ) : ℂ) -
-            v_del a' b' * ((Real.sin (a' - a) * Real.sin (b' - b) : ℝ) : ℂ)) := rfl
-
-/-- Linearized integro-differential operator acting on phase perturbations $v$ around the
-uniform asynchronous state under cosine-channel delay $\tau$ (Eq. (A4)). -/
-noncomputable def cosineAsyncLinOpV (K : ℝ) (v_cur u_del : ℝ → ℝ → ℂ) (a b : ℝ) : ℂ :=
-  ((K : ℂ) / (4 * (Real.pi : ℂ) ^ 2)) *
-    ∫ a' in (0 : ℝ)..(2 * Real.pi), ∫ b' in (0 : ℝ)..(2 * Real.pi),
-      (v_cur a' b' * ((Real.cos (a' - a) * Real.cos (b' - b) : ℝ) : ℂ) -
-        u_del a' b' * ((Real.sin (a' - a) * Real.sin (b' - b) : ℝ) : ℂ))
-
-/-- Definitional unfolding of `cosineAsyncLinOpV`. -/
-theorem cosineAsyncLinOpV_def (K : ℝ) (v_cur u_del : ℝ → ℝ → ℂ) (a b : ℝ) :
-    cosineAsyncLinOpV K v_cur u_del a b =
-      ((K : ℂ) / (4 * (Real.pi : ℂ) ^ 2)) *
-        ∫ a' in (0 : ℝ)..(2 * Real.pi), ∫ b' in (0 : ℝ)..(2 * Real.pi),
-          (v_cur a' b' * ((Real.cos (a' - a) * Real.cos (b' - b) : ℝ) : ℂ) -
-            u_del a' b' * ((Real.sin (a' - a) * Real.sin (b' - b) : ℝ) : ℂ)) := rfl
-
-private lemma integral_exp_int_mul_I' (k : ℤ) :
-    (∫ x in (0 : ℝ)..(2 * Real.pi), Complex.exp ((k : ℂ) * Complex.I * x)) =
-      if k = 0 then (2 * Real.pi : ℂ) else 0 := by
-  split_ifs with hk
-  · subst hk; simp [Complex.real_smul]
-  · have hne : (k : ℂ) * Complex.I ≠ 0 :=
-      mul_ne_zero (Int.cast_ne_zero.mpr hk) Complex.I_ne_zero
-    rw [integral_exp_mul_complex hne]
-    have hexp : Complex.exp ((k : ℂ) * Complex.I * (2 * Real.pi : ℝ)) = 1 := by
-      convert Complex.exp_int_mul_two_pi_mul_I k using 2; push_cast; ring
-    rw [hexp]; simp
-
-private lemma integral_exp_pm_one_comb' (m : ℤ) (c₁ c₂ : ℂ) :
-    (∫ x in (0 : ℝ)..(2 * Real.pi),
-      (c₁ * Complex.exp (((m + 1 : ℤ) : ℂ) * Complex.I * x) +
-        c₂ * Complex.exp (((m - 1 : ℤ) : ℂ) * Complex.I * x))) =
-      if m = -1 then c₁ * (2 * Real.pi : ℂ) else if m = 1 then c₂ * (2 * Real.pi : ℂ) else 0 := by
-  rw [intervalIntegral.integral_add ((by fun_prop : Continuous _).intervalIntegrable _ _)
-      ((by fun_prop : Continuous _).intervalIntegrable _ _),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    integral_exp_int_mul_I' (m + 1), integral_exp_int_mul_I' (m - 1)]
-  by_cases hm1 : m = -1
-  · subst hm1; simp
-  · by_cases hm2 : m = 1
-    · subst hm2; simp
-    · simp [hm1, hm2, show m + 1 ≠ 0 by omega, show m - 1 ≠ 0 by omega]
 
 private lemma exp_neg_mul_I' (θ : ℝ) :
     Complex.exp (-((θ : ℂ) * Complex.I)) = Complex.cos θ - Complex.sin θ * Complex.I := by
   have harg : -((θ : ℂ) * Complex.I) = ((-θ : ℝ) : ℂ) * Complex.I := by push_cast; ring
   rw [harg, Complex.exp_mul_I, Complex.ofReal_neg, Complex.cos_neg, Complex.sin_neg]; ring
 
-private lemma ofReal_cos_eq_exp' (θ : ℝ) :
-    ((Real.cos θ : ℝ) : ℂ) =
-      (Complex.exp ((θ : ℂ) * Complex.I) + Complex.exp (-((θ : ℂ) * Complex.I))) / 2 := by
-  rw [Complex.ofReal_cos, Complex.exp_mul_I, exp_neg_mul_I']; ring
-
-private lemma ofReal_sin_eq_exp' (θ : ℝ) :
-    ((Real.sin θ : ℝ) : ℂ) =
-      (-Complex.I / 2) *
-        (Complex.exp ((θ : ℂ) * Complex.I) - Complex.exp (-((θ : ℂ) * Complex.I))) := by
-  rw [Complex.ofReal_sin, Complex.exp_mul_I, exp_neg_mul_I']; ring_nf; rw [Complex.I_sq]; ring
-
-private lemma exp_mode_mul_exp_sub' (m : ℤ) (a x : ℝ) :
-    Complex.exp (Complex.I * ((m : ℝ) * x)) * Complex.exp (((x - a : ℝ) : ℂ) * Complex.I) =
-      Complex.exp (-Complex.I * a) * Complex.exp (((m + 1 : ℤ) : ℂ) * Complex.I * x) := by
-  rw [← Complex.exp_add, ← Complex.exp_add]; congr 1; push_cast; ring
-
-private lemma exp_mode_mul_exp_neg_sub' (m : ℤ) (a x : ℝ) :
-    Complex.exp (Complex.I * ((m : ℝ) * x)) * Complex.exp (-(((x - a : ℝ) : ℂ) * Complex.I)) =
-      Complex.exp (Complex.I * a) * Complex.exp (((m - 1 : ℤ) : ℂ) * Complex.I * x) := by
-  rw [← Complex.exp_add, ← Complex.exp_add]; congr 1; push_cast; ring
-
-private lemma integral_exp_mul_cos_sub' (m : ℤ) (a : ℝ) :
-    (∫ x in (0 : ℝ)..(2 * Real.pi),
-      Complex.exp (Complex.I * ((m : ℝ) * x)) * ((Real.cos (x - a) : ℝ) : ℂ)) =
-      (Real.pi : ℂ) * (if |m| = 1 then 1 else 0) * Complex.exp (Complex.I * ((m : ℝ) * a)) := by
-  have hrew : ∀ x : ℝ,
-      Complex.exp (Complex.I * ((m : ℝ) * x)) * ((Real.cos (x - a) : ℝ) : ℂ) =
-        ((1 / 2 : ℂ) * Complex.exp (-Complex.I * a)) *
-            Complex.exp (((m + 1 : ℤ) : ℂ) * Complex.I * x) +
-          ((1 / 2 : ℂ) * Complex.exp (Complex.I * a)) *
-            Complex.exp (((m - 1 : ℤ) : ℂ) * Complex.I * x) := by
-    intro x
-    rw [ofReal_cos_eq_exp', ← mul_div_assoc, mul_add, add_div,
-      exp_mode_mul_exp_sub' m a x, exp_mode_mul_exp_neg_sub' m a x]; ring
-  simp_rw [hrew]
-  rw [integral_exp_pm_one_comb']
-  by_cases hm1 : m = -1
-  · subst hm1
-    have hexp : Complex.exp (Complex.I * (((-1 : ℤ) : ℝ) * (a : ℂ))) =
-        Complex.exp (-Complex.I * (a : ℂ)) := by congr 1; push_cast; ring
-    rw [hexp]; simp [show |(-1 : ℤ)| = 1 by decide]; ring
-  · by_cases hm2 : m = 1
-    · subst hm2
-      have hexp : Complex.exp (Complex.I * (((1 : ℤ) : ℝ) * (a : ℂ))) =
-          Complex.exp (Complex.I * (a : ℂ)) := by congr 1; push_cast; ring
-      rw [hexp]; simp [show |(1 : ℤ)| = 1 by decide]; ring
-    · have habs : |m| ≠ 1 := by rw [ne_eq, abs_eq zero_le_one]; push Not; exact ⟨hm2, hm1⟩
-      simp [hm1, hm2, habs]
-
-private lemma integral_exp_mul_sin_sub' (m : ℤ) (a : ℝ) :
-    (∫ x in (0 : ℝ)..(2 * Real.pi),
-      Complex.exp (Complex.I * ((m : ℝ) * x)) * ((Real.sin (x - a) : ℝ) : ℂ)) =
-      (Real.pi : ℂ) * Complex.I * (m : ℂ) * (if |m| = 1 then 1 else 0) *
-        Complex.exp (Complex.I * ((m : ℝ) * a)) := by
-  have hrew : ∀ x : ℝ,
-      Complex.exp (Complex.I * ((m : ℝ) * x)) * ((Real.sin (x - a) : ℝ) : ℂ) =
-        ((-Complex.I / 2) * Complex.exp (-Complex.I * a)) *
-            Complex.exp (((m + 1 : ℤ) : ℂ) * Complex.I * x) +
-          (-((-Complex.I / 2) * Complex.exp (Complex.I * a))) *
-            Complex.exp (((m - 1 : ℤ) : ℂ) * Complex.I * x) := by
-    intro x
-    rw [ofReal_sin_eq_exp', mul_left_comm, mul_sub, exp_mode_mul_exp_sub' m a x,
-      mul_assoc _ (Complex.exp _) (Complex.exp _), exp_mode_mul_exp_neg_sub' m a x]; ring
-  simp_rw [hrew]
-  rw [integral_exp_pm_one_comb']
-  by_cases hm1 : m = -1
-  · subst hm1
-    have hexp : Complex.exp (Complex.I * (((-1 : ℤ) : ℝ) * (a : ℂ))) =
-        Complex.exp (-Complex.I * (a : ℂ)) := by congr 1; push_cast; ring
-    rw [hexp]; simp [show |(-1 : ℤ)| = 1 by decide]; ring
-  · by_cases hm2 : m = 1
-    · subst hm2
-      have hexp : Complex.exp (Complex.I * (((1 : ℤ) : ℝ) * (a : ℂ))) =
-          Complex.exp (Complex.I * (a : ℂ)) := by congr 1; push_cast; ring
-      rw [hexp]; simp [show |(1 : ℤ)| = 1 by decide]; ring
-    · have habs : |m| ≠ 1 := by rw [ne_eq, abs_eq zero_le_one]; push Not; exact ⟨hm2, hm1⟩
-      simp [hm1, hm2, habs]
-
-private lemma integral_torus_prod' (f g : ℝ → ℂ) :
-    (∫ a' in (0 : ℝ)..(2 * Real.pi), ∫ b' in (0 : ℝ)..(2 * Real.pi), f a' * g b') =
-      (∫ a' in (0 : ℝ)..(2 * Real.pi), f a') * (∫ b' in (0 : ℝ)..(2 * Real.pi), g b') := by
-  simp_rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_mul_const]
-
-/-- Fourier mode decoupling for `cosineAsyncLinOpU` (Eq. (A5)): only modes with
-$(|m|, |n|) = (1, 1)$ are active. -/
-theorem cosineAsyncLinOpU_torusFourierMode (J : ℝ) (m n : ℤ) (U V_del : ℂ) (a b : ℝ) :
-    cosineAsyncLinOpU J (fun a' b' ↦ U * Complex.exp (Complex.I * ((m : ℝ) * a' + (n : ℝ) * b')))
-      (fun a' b' ↦ V_del * Complex.exp (Complex.I * ((m : ℝ) * a' + (n : ℝ) * b'))) a b =
-      ((J : ℂ) / 4 * (if |m| = 1 ∧ |n| = 1 then 1 else 0) *
-        (U + ((m * n : ℤ) : ℂ) * V_del)) *
-        Complex.exp (Complex.I * ((m : ℝ) * a + (n : ℝ) * b)) := by
-  rw [cosineAsyncLinOpU_def]
-  have hmode : ∀ x y : ℝ, Complex.exp (Complex.I * ((m : ℝ) * x + (n : ℝ) * y)) =
-      Complex.exp (Complex.I * ((m : ℝ) * x)) * Complex.exp (Complex.I * ((n : ℝ) * y)) := by
-    intro x y; rw [← Complex.exp_add]; congr 1; push_cast; ring
-  have hsplit : ∀ a' b' : ℝ,
-      U * Complex.exp (Complex.I * ((m : ℝ) * a' + (n : ℝ) * b')) *
-          ((Real.cos (a' - a) * Real.cos (b' - b) : ℝ) : ℂ) -
-        V_del * Complex.exp (Complex.I * ((m : ℝ) * a' + (n : ℝ) * b')) *
-          ((Real.sin (a' - a) * Real.sin (b' - b) : ℝ) : ℂ) =
-        (U * (Complex.exp (Complex.I * ((m : ℝ) * a')) * ((Real.cos (a' - a) : ℝ) : ℂ))) *
-            (Complex.exp (Complex.I * ((n : ℝ) * b')) * ((Real.cos (b' - b) : ℝ) : ℂ)) -
-          (V_del * (Complex.exp (Complex.I * ((m : ℝ) * a')) * ((Real.sin (a' - a) : ℝ) : ℂ))) *
-            (Complex.exp (Complex.I * ((n : ℝ) * b')) * ((Real.sin (b' - b) : ℝ) : ℂ)) := by
-    intro a' b'; rw [hmode a' b']; push_cast; ring
-  simp_rw [hsplit]
-  have hinner : ∀ a' : ℝ,
-      (∫ b' in (0 : ℝ)..(2 * Real.pi),
-        ((U * (Complex.exp (Complex.I * ((m : ℝ) * a')) * ((Real.cos (a' - a) : ℝ) : ℂ))) *
-            (Complex.exp (Complex.I * ((n : ℝ) * b')) * ((Real.cos (b' - b) : ℝ) : ℂ)) -
-          (V_del * (Complex.exp (Complex.I * ((m : ℝ) * a')) * ((Real.sin (a' - a) : ℝ) : ℂ))) *
-            (Complex.exp (Complex.I * ((n : ℝ) * b')) * ((Real.sin (b' - b) : ℝ) : ℂ)))) =
-      (∫ b' in (0 : ℝ)..(2 * Real.pi),
-        (U * (Complex.exp (Complex.I * ((m : ℝ) * a')) * ((Real.cos (a' - a) : ℝ) : ℂ))) *
-          (Complex.exp (Complex.I * ((n : ℝ) * b')) * ((Real.cos (b' - b) : ℝ) : ℂ))) -
-      (∫ b' in (0 : ℝ)..(2 * Real.pi),
-        (V_del * (Complex.exp (Complex.I * ((m : ℝ) * a')) * ((Real.sin (a' - a) : ℝ) : ℂ))) *
-          (Complex.exp (Complex.I * ((n : ℝ) * b')) * ((Real.sin (b' - b) : ℝ) : ℂ))) := fun a' ↦
-    intervalIntegral.integral_sub ((by fun_prop : Continuous _).intervalIntegrable _ _)
-      ((by fun_prop : Continuous _).intervalIntegrable _ _)
-  simp_rw [hinner]
-  rw [intervalIntegral.integral_sub ((by fun_prop : Continuous _).intervalIntegrable _ _)
-      ((by fun_prop : Continuous _).intervalIntegrable _ _),
-    integral_torus_prod', integral_torus_prod',
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    integral_exp_mul_cos_sub' m a, integral_exp_mul_cos_sub' n b,
-    integral_exp_mul_sin_sub' m a, integral_exp_mul_sin_sub' n b, hmode a b]
-  have hkron : (if |m| = 1 then (1 : ℂ) else 0) * (if |n| = 1 then (1 : ℂ) else 0) =
-      if |m| = 1 ∧ |n| = 1 then 1 else 0 := by split_ifs <;> simp_all
-  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  have hI2 : Complex.I ^ 2 = -1 := Complex.I_sq
-  have hfac :
-      U * ((Real.pi : ℂ) * (if |m| = 1 then 1 else 0) *
-          Complex.exp (Complex.I * ((m : ℝ) * a))) *
-        ((Real.pi : ℂ) * (if |n| = 1 then 1 else 0) *
-          Complex.exp (Complex.I * ((n : ℝ) * b))) -
-      V_del * ((Real.pi : ℂ) * Complex.I * (m : ℂ) * (if |m| = 1 then 1 else 0) *
-          Complex.exp (Complex.I * ((m : ℝ) * a))) *
-        ((Real.pi : ℂ) * Complex.I * (n : ℂ) * (if |n| = 1 then 1 else 0) *
-          Complex.exp (Complex.I * ((n : ℝ) * b))) =
-      (Real.pi : ℂ) ^ 2 * (if |m| = 1 ∧ |n| = 1 then 1 else 0) *
-        (U + ((m * n : ℤ) : ℂ) * V_del) *
-        (Complex.exp (Complex.I * ((m : ℝ) * a)) * Complex.exp (Complex.I * ((n : ℝ) * b))) := by
-    rw [← hkron]; push_cast
-    linear_combination -(V_del * (Real.pi : ℂ) ^ 2 * (m : ℂ) * (n : ℂ) *
-      (if |m| = 1 then (1 : ℂ) else 0) * (if |n| = 1 then (1 : ℂ) else 0) *
-      Complex.exp (Complex.I * ((m : ℝ) * a)) * Complex.exp (Complex.I * ((n : ℝ) * b))) * hI2
-  rw [hfac]; field_simp [hpi]
-
-/-- Fourier mode decoupling for `cosineAsyncLinOpV` (Eq. (A6)). -/
-theorem cosineAsyncLinOpV_torusFourierMode (K : ℝ) (m n : ℤ) (V U_del : ℂ) (a b : ℝ) :
-    cosineAsyncLinOpV K (fun a' b' ↦ V * Complex.exp (Complex.I * ((m : ℝ) * a' + (n : ℝ) * b')))
-      (fun a' b' ↦ U_del * Complex.exp (Complex.I * ((m : ℝ) * a' + (n : ℝ) * b'))) a b =
-      ((K : ℂ) / 4 * (if |m| = 1 ∧ |n| = 1 then 1 else 0) *
-        (V + ((m * n : ℤ) : ℂ) * U_del)) *
-        Complex.exp (Complex.I * ((m : ℝ) * a + (n : ℝ) * b)) :=
-  cosineAsyncLinOpU_torusFourierMode K m n V U_del a b
-
-/-- Characteristic quasipolynomial
-$\Delta_{\mathrm{cos}}(\lambda) = (\lambda - \frac{J}{4})(\lambda - \frac{K}{4}) -
-\frac{JK}{16} e^{-2\lambda\tau}$ for the asynchronous state under cosine delay (Eq. (A7)). -/
-noncomputable def cosineAsyncCharPoly (J K τ : ℝ) (z : ℂ) : ℂ :=
-  (z - (J : ℂ) / 4) * (z - (K : ℂ) / 4) - ((J * K : ℝ) : ℂ) / 16 * Complex.exp (-2 * z * τ)
-
-/-- Definitional unfolding of `cosineAsyncCharPoly`. -/
-theorem cosineAsyncCharPoly_def (J K τ : ℝ) (z : ℂ) :
-    cosineAsyncCharPoly J K τ z =
-      (z - (J : ℂ) / 4) * (z - (K : ℂ) / 4) -
-        ((J * K : ℝ) : ℂ) / 16 * Complex.exp (-2 * z * τ) := rfl
-
-/-- Expanded form of `cosineAsyncCharPoly`. -/
-theorem cosineAsyncCharPoly_eq_expanded (J K τ : ℝ) (z : ℂ) :
-    cosineAsyncCharPoly J K τ z =
-      z ^ 2 - ((J + K : ℝ) : ℂ) / 4 * z +
-        ((J * K : ℝ) : ℂ) / 16 * (1 - Complex.exp (-2 * z * τ)) := by
-  rw [cosineAsyncCharPoly_def]; push_cast; ring
-
-/-- $\lambda = 0$ is always a root of `cosineAsyncCharPoly`. -/
-@[simp] theorem cosineAsyncCharPoly_zero (J K τ : ℝ) : cosineAsyncCharPoly J K τ 0 = 0 := by
-  rw [cosineAsyncCharPoly_def]; simp; ring
-
-/-- Complex derivative $\Delta_{\mathrm{cos}}'(\lambda) = 2\lambda - \frac{J+K}{4} +
-\frac{\tau JK}{8} e^{-2\lambda\tau}$ of `cosineAsyncCharPoly`. -/
-noncomputable def cosineAsyncCharPolyDeriv (J K τ : ℝ) (z : ℂ) : ℂ :=
-  2 * z - ((J + K : ℝ) : ℂ) / 4 + ((τ * J * K : ℝ) : ℂ) / 8 * Complex.exp (-2 * z * τ)
-
-/-- Definitional unfolding of `cosineAsyncCharPolyDeriv`. -/
-theorem cosineAsyncCharPolyDeriv_def (J K τ : ℝ) (z : ℂ) :
-    cosineAsyncCharPolyDeriv J K τ z =
-      2 * z - ((J + K : ℝ) : ℂ) / 4 +
-        ((τ * J * K : ℝ) : ℂ) / 8 * Complex.exp (-2 * z * τ) := rfl
-
-/-- Complex differentiability of `cosineAsyncCharPoly`. -/
-theorem hasDerivAt_cosineAsyncCharPoly (J K τ : ℝ) (z : ℂ) :
-    HasDerivAt (cosineAsyncCharPoly J K τ) (cosineAsyncCharPolyDeriv J K τ z) z := by
-  have hfun : cosineAsyncCharPoly J K τ = fun w : ℂ ↦
-      w ^ 2 - ((J + K : ℝ) : ℂ) / 4 * w + ((J * K : ℝ) : ℂ) / 16 -
-        ((J * K : ℝ) : ℂ) / 16 * Complex.exp (-2 * w * τ) := by
-    funext w; rw [cosineAsyncCharPoly_eq_expanded]; ring
-  rw [hfun]
-  have hd1 : HasDerivAt (fun w : ℂ ↦ w ^ 2) (2 * z) z :=
-    (hasDerivAt_pow 2 z).congr_deriv (by ring)
-  have hd2 : HasDerivAt (fun w : ℂ ↦ ((J + K : ℝ) : ℂ) / 4 * w) (((J + K : ℝ) : ℂ) / 4) z := by
-    simpa using (hasDerivAt_id z).const_mul (((J + K : ℝ) : ℂ) / 4)
-  have hd3 : HasDerivAt (fun w : ℂ ↦ Complex.exp (-2 * w * (τ : ℂ)))
-      (Complex.exp (-2 * z * (τ : ℂ)) * (-2 * (τ : ℂ))) z :=
-    (Complex.hasDerivAt_exp (-2 * z * (τ : ℂ))).comp z
-      ((((hasDerivAt_id z).const_mul (-2 : ℂ)).mul_const (τ : ℂ)).congr_deriv (by ring))
-  exact (((hd1.sub hd2).add_const (((J * K : ℝ) : ℂ) / 16)).sub
-    (hd3.const_mul (((J * K : ℝ) : ℂ) / 16))).congr_deriv
-      (by rw [cosineAsyncCharPolyDeriv_def]; push_cast; ring)
-
-/-- Zero-eigenvalue multiplicity curve $\Delta_{\mathrm{cos}}'(0) = 0 \iff 2J + 2K - \tau JK = 0$
-(Eqs. (A12)–(A13)). -/
-theorem cosineAsyncCharPolyDeriv_zero_eq_zero_iff (J K τ : ℝ) :
-    cosineAsyncCharPolyDeriv J K τ 0 = 0 ↔ 2 * J + 2 * K - τ * J * K = 0 := by
-  rw [cosineAsyncCharPolyDeriv_def]
-  simp only [mul_zero, zero_mul, Complex.exp_zero, mul_one, zero_sub]
-  have heq : -(((J + K : ℝ) : ℂ) / 4) + ((τ * J * K : ℝ) : ℂ) / 8 =
-      ((-(2 * J + 2 * K - τ * J * K) / 8 : ℝ) : ℂ) := by push_cast; ring
-  change -(((J + K : ℝ) : ℂ) / 4) + ((τ * J * K : ℝ) : ℂ) / 8 = 0 ↔ _
-  rw [heq, Complex.ofReal_eq_zero]
-  constructor <;> intro h <;> linarith
-
-/-- At $\tau = 0$, `cosineAsyncCharPoly` factors as $\lambda(\lambda - (J+K)/4)$ (Eq. (A8)). -/
-@[simp] theorem cosineAsyncCharPoly_zero_delay (J K : ℝ) (z : ℂ) :
-    cosineAsyncCharPoly J K 0 z = z * (z - ((J + K : ℝ) : ℂ) / 4) := by
-  rw [cosineAsyncCharPoly_eq_expanded]; simp; ring
-
-/-- Non-delayed linear stability criterion with simple neutral zero mode ($J + K \neq 0$)
-(Eq. (A9)). -/
-theorem cosineAsync_tau_zero_stable_iff (J K : ℝ) :
-    ((∀ z : ℂ, cosineAsyncCharPoly J K 0 z = 0 → z ≠ 0 → z.re < 0) ∧
-      cosineAsyncCharPolyDeriv J K 0 0 ≠ 0) ↔ J + K < 0 := by
-  have hderiv : cosineAsyncCharPolyDeriv J K 0 0 = -(((J + K) / 4 : ℝ) : ℂ) := by
-    rw [cosineAsyncCharPolyDeriv_def]; simp
+private lemma exists_nonzero_two_by_two_iff' (a b c d : ℂ) :
+    (∃ UV : ℂ × ℂ, UV ≠ 0 ∧ a * UV.1 = b * UV.2 ∧ d * UV.2 = c * UV.1) ↔
+      a * d - b * c = 0 := by
   constructor
-  · rintro ⟨hroots, hne⟩
-    have hJK : J + K ≠ 0 := fun h0 ↦ hne (by simp [hderiv, h0])
-    let z₀ : ℂ := ((J + K : ℝ) : ℂ) / 4
-    have hroot : cosineAsyncCharPoly J K 0 z₀ = 0 := by
-      rw [cosineAsyncCharPoly_zero_delay]; simp [z₀]
-    have hz₀ : z₀ ≠ 0 := by
-      simp only [ne_eq, z₀, div_eq_zero_iff, OfNat.ofNat_ne_zero, or_false]; exact_mod_cast hJK
-    have hre : z₀.re < 0 := hroots z₀ hroot hz₀
-    have hre_eq : z₀.re = (J + K) / 4 := by simp [z₀]
-    linarith
-  · intro hlt
-    have hJK : J + K ≠ 0 := ne_of_lt hlt
-    refine ⟨?_, ?_⟩
-    · intro z hroot hz
-      rw [cosineAsyncCharPoly_zero_delay, mul_eq_zero] at hroot
-      have hzeq : z = ((J + K : ℝ) : ℂ) / 4 := sub_eq_zero.mp (hroot.resolve_left hz)
-      rw [hzeq]; simp only [Complex.div_ofNat, Complex.ofReal_re]; linarith
-    · intro h0; rw [hderiv, neg_eq_zero, Complex.ofReal_eq_zero] at h0; linarith
+  · rintro ⟨⟨U, V⟩, hUV, h1, h2⟩
+    have hU : (a * d - b * c) * U = 0 := by
+      calc (a * d - b * c) * U = d * (a * U) - b * (c * U) := by ring
+        _ = 0 := by rw [h1, ← h2]; ring
+    have hV : (a * d - b * c) * V = 0 := by
+      calc (a * d - b * c) * V = a * (d * V) - c * (b * V) := by ring
+        _ = 0 := by rw [h2, ← h1]; ring
+    by_cases hU0 : U = 0
+    · by_cases hV0 : V = 0
+      · exact False.elim (hUV (Prod.ext hU0 hV0))
+      · exact (mul_eq_zero.mp hV).resolve_right hV0
+    · exact (mul_eq_zero.mp hU).resolve_right hU0
+  · intro hdet
+    by_cases hba : (b, a) ≠ (0, 0)
+    · exact ⟨(b, a), hba, by ring, by linear_combination hdet⟩
+    · rw [not_ne_iff, Prod.mk.injEq] at hba; rcases hba with ⟨rfl, rfl⟩
+      by_cases hdc : (d, c) ≠ (0, 0)
+      · exact ⟨(d, c), hdc, by ring, by ring⟩
+      · rw [not_ne_iff, Prod.mk.injEq] at hdc; rcases hdc with ⟨rfl, rfl⟩
+        exact ⟨(1, 0), by simp, by ring, by ring⟩
 
-/-- Real and imaginary parts of $\Delta_{\mathrm{cos}}(\iota\omega) = 0$ (Eq. (A10)):
-$\omega^2 = \frac{JK}{8}\sin^2(\omega\tau)$ and
-$\frac{J+K}{4}\omega = \frac{JK}{16}\sin(2\omega\tau)$. -/
-theorem cosineAsyncCharPoly_I_mul_eq_zero_iff (J K τ ω : ℝ) :
-    cosineAsyncCharPoly J K τ (Complex.I * (ω : ℂ)) = 0 ↔
-      ω ^ 2 = J * K / 8 * Real.sin (ω * τ) ^ 2 ∧
-        (J + K) / 4 * ω = J * K / 16 * Real.sin (2 * (ω * τ)) := by
-  have hexp_eq :
-      cosineAsyncCharPoly J K τ (Complex.I * (ω : ℂ)) =
-        -((ω ^ 2 : ℝ) : ℂ) - (((J + K) / 4 : ℝ) : ℂ) * (Complex.I * (ω : ℂ)) +
-          (((J * K) / 16 : ℝ) : ℂ) -
-          (((J * K) / 16 : ℝ) : ℂ) *
-            ((Real.cos (2 * (ω * τ)) : ℂ) - (Real.sin (2 * (ω * τ)) : ℂ) * Complex.I) := by
-    rw [cosineAsyncCharPoly_eq_expanded]
-    have he2 : Complex.exp (-2 * (Complex.I * (ω : ℂ)) * (τ : ℂ)) =
-        (Real.cos (2 * (ω * τ)) : ℂ) - (Real.sin (2 * (ω * τ)) : ℂ) * Complex.I := by
-      have harg : -2 * (Complex.I * (ω : ℂ)) * (τ : ℂ) =
-          -(((2 * (ω * τ) : ℝ) : ℂ) * Complex.I) := by push_cast; ring
-      rw [harg, exp_neg_mul_I', Complex.ofReal_cos, Complex.ofReal_sin]
-    have hI2 : (Complex.I * (ω : ℂ)) ^ 2 = -((ω ^ 2 : ℝ) : ℂ) := by
-      calc (Complex.I * (ω : ℂ)) ^ 2 = Complex.I ^ 2 * (ω : ℂ) ^ 2 := by ring
-        _ = -((ω ^ 2 : ℝ) : ℂ) := by rw [Complex.I_sq]; push_cast; ring
-    have hjk1 : ((J + K : ℝ) : ℂ) / 4 = (((J + K) / 4 : ℝ) : ℂ) := by push_cast; ring
-    have hjk2 : ((J * K : ℝ) : ℂ) / 16 = (((J * K) / 16 : ℝ) : ℂ) := by push_cast; ring
-    rw [hI2, he2, hjk1, hjk2]; ring
-  have hcos2 : Real.cos (2 * (ω * τ)) = 1 - 2 * Real.sin (ω * τ) ^ 2 := by
-    rw [Real.cos_two_mul]; linear_combination 2 * Real.cos_sq_add_sin_sq (ω * τ)
-  rw [Complex.ext_iff, hexp_eq]
-  simp only [Complex.sub_re, Complex.add_re, Complex.neg_re, Complex.mul_re,
-    Complex.sub_im, Complex.add_im, Complex.neg_im, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-    Complex.zero_re, Complex.zero_im, mul_zero, zero_mul, sub_zero, mul_one, zero_sub, zero_add,
-    neg_zero]
-  rw [hcos2]
-  constructor <;> rintro ⟨hre, him⟩ <;> exact ⟨by linarith, by linarith⟩
-
-/-- **Absence of Hopf bifurcation for the cosine-delayed async state (Eq. (A11))**:
-no purely imaginary eigenvalue $\lambda = \iota\omega$ with $\omega > 0$ exists for any
-$J, K, \tau \in \mathbb{R}$. -/
-theorem cosineAsync_no_hopf (J K τ ω : ℝ) (hω : 0 < ω) :
-    cosineAsyncCharPoly J K τ (Complex.I * (ω : ℂ)) ≠ 0 := by
-  intro hzero
-  obtain ⟨hRe, hIm⟩ := (cosineAsyncCharPoly_I_mul_eq_zero_iff J K τ ω).mp hzero
-  have hcos2 : Real.cos (2 * (ω * τ)) = 1 - 2 * Real.sin (ω * τ) ^ 2 := by
-    rw [Real.cos_two_mul]; linear_combination 2 * Real.cos_sq_add_sin_sq (ω * τ)
-  have hJKcos : J * K * Real.cos (2 * (ω * τ)) = J * K - 16 * ω ^ 2 := by
-    rw [hcos2]; linarith
-  have hJKsin : J * K * Real.sin (2 * (ω * τ)) = 4 * (J + K) * ω := by linarith
-  have hpyth : (J * K * Real.cos (2 * (ω * τ))) ^ 2 + (J * K * Real.sin (2 * (ω * τ))) ^ 2 =
-      (J * K) ^ 2 := by
-    calc (J * K * Real.cos (2 * (ω * τ))) ^ 2 + (J * K * Real.sin (2 * (ω * τ))) ^ 2
-        = (J * K) ^ 2 * (Real.cos (2 * (ω * τ)) ^ 2 + Real.sin (2 * (ω * τ)) ^ 2) := by ring
-      _ = (J * K) ^ 2 := by rw [Real.cos_sq_add_sin_sq, mul_one]
-  rw [hJKcos, hJKsin] at hpyth
-  have hsum : 16 * ω ^ 2 * (16 * ω ^ 2 + J ^ 2 + K ^ 2) = 0 := by linarith
-  have hpos : 0 < 16 * ω ^ 2 * (16 * ω ^ 2 + J ^ 2 + K ^ 2) := by positivity
-  linarith
-
-/-- Real-root instability beyond $2J + 2K - \tau JK = 0$ for $\tau \ge 0$ (Eq. (A13)). -/
-theorem exists_pos_root_cosineAsyncCharPoly_of_pos {J K τ : ℝ} (hτ : 0 ≤ τ)
-    (h : 0 < 2 * J + 2 * K - τ * J * K) :
-    ∃ r : ℝ, 0 < r ∧ cosineAsyncCharPoly J K τ (r : ℂ) = 0 := by
-  let f : ℝ → ℝ := fun r ↦ (r - J / 4) * (r - K / 4) - J * K / 16 * Real.exp (-2 * r * τ)
-  have hf_eq : ∀ r : ℝ, ((f r : ℝ) : ℂ) = cosineAsyncCharPoly J K τ (r : ℂ) := by
-    intro r; rw [cosineAsyncCharPoly_def]; simp only [f]; push_cast; ring
-  have hf_zero : f 0 = 0 := by simp [f]; ring
-  have hℝ_raw := Complex.reCLM.hasFDerivAt.comp_hasDerivAt 0
-    (hasDerivAt_cosineAsyncCharPoly J K τ 0).comp_ofReal
-  have hderiv_val : (cosineAsyncCharPolyDeriv J K τ 0).re = -(2 * J + 2 * K - τ * J * K) / 8 := by
-    rw [cosineAsyncCharPolyDeriv_def]
-    simp only [mul_zero, zero_mul, Complex.exp_zero, mul_one, zero_sub, Complex.add_re,
-      Complex.neg_re, Complex.div_ofNat_re, Complex.ofReal_re]
-    ring
-  have hf_deriv : HasDerivAt f (-(2 * J + 2 * K - τ * J * K) / 8) 0 := by
-    convert hℝ_raw using 1
-    · funext r; simp only [Function.comp_apply, Complex.reCLM_apply]
-      rw [← hf_eq r, Complex.ofReal_re]
-    · exact hderiv_val.symm
-  have hev : ∀ᶠ r : ℝ in nhdsWithin 0 (Set.Ioi 0), r⁻¹ * (f (0 + r) - f 0) < 0 :=
-    hf_deriv.tendsto_slope_zero_right (Iio_mem_nhds (by linarith))
-  obtain ⟨r₁, hr₁_pos, hr₁_slope⟩ :=
-    (@Filter.Eventually.exists _ _ _ (nhdsWithin_Ioi_neBot le_rfl)
-      (Filter.Eventually.and self_mem_nhdsWithin hev))
-  have hr₁_neg : f r₁ < 0 := by
-    rw [zero_add, hf_zero, sub_zero] at hr₁_slope
-    by_contra hge; push Not at hge
-    exact not_lt_of_ge (mul_nonneg (inv_nonneg.mpr hr₁_pos.le) hge) hr₁_slope
-  let r₂ : ℝ := max (r₁ + 1) (|J| / 4 + |K| / 4 + |J * K| / 16 + 2)
-  have hr₁₂ : r₁ < r₂ := lt_of_lt_of_le (by linarith) (le_max_left _ _)
-  have hexp_le : Real.exp (-2 * r₂ * τ) ≤ 1 :=
-    Real.exp_le_one_iff.mpr (by nlinarith [lt_trans hr₁_pos hr₁₂])
-  have hr₂_ge : |J| / 4 + |K| / 4 + |J * K| / 16 + 2 ≤ r₂ := le_max_right _ _
-  have hf₁ : 1 + |J * K| / 16 ≤ r₂ - J / 4 := by
-    have := le_abs_self J; have := abs_nonneg K; linarith
-  have hf₂ : 1 ≤ r₂ - K / 4 := by
-    have := le_abs_self K; have := abs_nonneg J; have := abs_nonneg (J * K); linarith
-  have hprod_ge : 1 + |J * K| / 16 ≤ (r₂ - J / 4) * (r₂ - K / 4) := by
-    calc 1 + |J * K| / 16 = (1 + |J * K| / 16) * 1 := (mul_one _).symm
-      _ ≤ _ := mul_le_mul hf₁ hf₂ zero_le_one (by have := abs_nonneg (J * K); linarith)
-  have hexp_bound : J * K / 16 * Real.exp (-2 * r₂ * τ) ≤ |J * K| / 16 := by
-    have h1 := mul_le_mul_of_nonneg_right (le_abs_self (J * K)) (Real.exp_nonneg (-2 * r₂ * τ))
-    have h2 := mul_le_mul_of_nonneg_left hexp_le (abs_nonneg (J * K))
-    linarith
-  have hr₂_pos_val : 0 < f r₂ := by simp only [f]; linarith
-  obtain ⟨r, hr_mem, hr_root⟩ := intermediate_value_Icc hr₁₂.le
-    (by unfold f; fun_prop : ContinuousOn f (Set.Icc r₁ r₂)) ⟨hr₁_neg.le, hr₂_pos_val.le⟩
-  exact ⟨r, lt_of_lt_of_le hr₁_pos hr_mem.1, by rw [← hf_eq r, hr_root, Complex.ofReal_zero]⟩
-
-/-- In the first quadrant ($J > 0, K > 0$) with $\tau \ge 0$, a strictly positive real unstable
-eigenvalue always exists even where $2J + 2K - \tau JK \le 0$ (Section A.1 concluding remark). -/
-theorem exists_pos_root_cosineAsyncCharPoly_of_pos_couplings {J K τ : ℝ}
-    (hJ : 0 < J) (hK : 0 < K) (hτ : 0 ≤ τ) :
-    ∃ r : ℝ, 0 < r ∧ cosineAsyncCharPoly J K τ (r : ℂ) = 0 := by
-  let f : ℝ → ℝ := fun r ↦ (r - J / 4) * (r - K / 4) - J * K / 16 * Real.exp (-2 * r * τ)
-  have hf_eq : ∀ r : ℝ, ((f r : ℝ) : ℂ) = cosineAsyncCharPoly J K τ (r : ℂ) := by
-    intro r; rw [cosineAsyncCharPoly_def]; simp only [f]; push_cast; ring
-  have hr₁_pos : 0 < J / 4 := by positivity
-  have hr₁_neg : f (J / 4) < 0 := by
-    simp only [f, sub_self, zero_mul, zero_sub]
-    have hJK : 0 < J * K := mul_pos hJ hK
-    have hexp := Real.exp_pos (-2 * (J / 4) * τ)
-    nlinarith
-  let r₂ : ℝ := max (J / 4 + 1) (J / 4 + K / 4 + J * K / 16 + 2)
-  have hr₁₂ : J / 4 < r₂ := lt_of_lt_of_le (by linarith) (le_max_left _ _)
-  have hexp_le : Real.exp (-2 * r₂ * τ) ≤ 1 :=
-    Real.exp_le_one_iff.mpr (by nlinarith [lt_trans hr₁_pos hr₁₂])
-  have hr₂_ge : J / 4 + K / 4 + J * K / 16 + 2 ≤ r₂ := le_max_right _ _
-  have hf₁ : 1 + J * K / 16 ≤ r₂ - J / 4 := by linarith
-  have hf₂ : 1 ≤ r₂ - K / 4 := by
-    have := mul_pos hJ hK; linarith
-  have hprod_ge : 1 + J * K / 16 ≤ (r₂ - J / 4) * (r₂ - K / 4) := by
-    have hJK : 0 < J * K := mul_pos hJ hK
-    calc 1 + J * K / 16 = (1 + J * K / 16) * 1 := (mul_one _).symm
-      _ ≤ _ := mul_le_mul hf₁ hf₂ zero_le_one (by linarith)
-  have hexp_bound : J * K / 16 * Real.exp (-2 * r₂ * τ) ≤ J * K / 16 :=
-    mul_le_of_le_one_right (by positivity) hexp_le
-  have hr₂_pos_val : 0 < f r₂ := by simp only [f]; linarith
-  obtain ⟨r, hr_mem, hr_root⟩ := intermediate_value_Icc hr₁₂.le
-    (by unfold f; fun_prop : ContinuousOn f (Set.Icc (J / 4) r₂)) ⟨hr₁_neg.le, hr₂_pos_val.le⟩
-  exact ⟨r, lt_of_lt_of_le hr₁_pos hr_mem.1, by rw [← hf_eq r, hr_root, Complex.ofReal_zero]⟩
-
-end CosineAsync
-
-/-! ### 2. Phase Wave under Cosine Delay (Section A.2) -/
 
 section CosinePhaseWave
 
@@ -550,6 +114,7 @@ theorem cosinePhaseWaveState_steady (N : ℕ) (J K : ℝ) :
 
 /-- Linearized discrete operator around `phaseWaveState N` for `cosineDelayRHS`
 (Eqs. (A15)–(A16)). -/
+@[expose]
 noncomputable def cosinePhaseWaveLinOp (N : ℕ) (J K : ℝ)
     (dcur ddel : SwarmState N) : SwarmState N :=
   (fun i ↦ (J / (N : ℝ)) * ∑ j : Fin N,
@@ -583,6 +148,7 @@ theorem cosinePhaseWaveLinOp_def (N : ℕ) (J K : ℝ) (dcur ddel : SwarmState N
        Real.sin (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 * (ddel.1 j - dcur.1 i)) := rfl
 
 /-- Continuous linear map packaging `cosinePhaseWaveLinOp N J K`. -/
+@[expose]
 noncomputable def cosinePhaseWaveLinCLM (N : ℕ) (J K : ℝ) :
     SwarmState N × SwarmState N →L[ℝ] SwarmState N :=
   LinearMap.toContinuousLinearMap
@@ -595,6 +161,10 @@ noncomputable def cosinePhaseWaveLinCLM (N : ℕ) (J K : ℝ) :
         ext i <;> simp only [cosinePhaseWaveLinOp_fst, cosinePhaseWaveLinOp_snd, Prod.smul_fst,
           Prod.smul_snd, Pi.smul_apply, RingHom.id_apply, smul_eq_mul, Finset.mul_sum] <;>
           refine Finset.sum_congr rfl fun j _ ↦ by ring }
+
+/-- Evaluation of `cosinePhaseWaveLinCLM` on `(dcur, ddel)`. -/
+@[simp] theorem cosinePhaseWaveLinCLM_apply (N : ℕ) (J K : ℝ) (dcur ddel : SwarmState N) :
+    cosinePhaseWaveLinCLM N J K (dcur, ddel) = cosinePhaseWaveLinOp N J K dcur ddel := rfl
 
 private lemma hasFDerivAt_sin_mul_cos_coord' {N : ℕ}
     (L₁ L₂ : SwarmState N × SwarmState N →L[ℝ] ℝ) (x₀ : SwarmState N × SwarmState N)
@@ -667,9 +237,283 @@ theorem hasFDerivAt_cosineDelayRHS_phaseWaveState (N : ℕ) (J K : ℝ) :
     ext p i <;> simp [cosineDelayRHS_fst, cosineDelayRHS_snd, fstN, sndN, fstS, sndS]
   rw [hfun]; exact (hf1.prodMk hf2).congr_fderiv (ContinuousLinearMap.ext fun _ ↦ rfl)
 
+/-- Complexified linearized operator acting on complex Fourier perturbations around
+`phaseWaveState N` for `cosineDelayRHS` (Eqs. (A15)–(A16)). -/
+@[expose]
+noncomputable def cosinePhaseWaveLinOpC (N : ℕ) (J K : ℝ)
+    (dcur ddel : (Fin N → ℂ) × (Fin N → ℂ)) : (Fin N → ℂ) × (Fin N → ℂ) :=
+  (fun i ↦ ((J : ℂ) / (N : ℂ)) * ∑ j : Fin N,
+     (((Real.cos (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+        (dcur.1 j - dcur.1 i) -
+      ((Real.sin (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+        (ddel.2 j - dcur.2 i)),
+   fun i ↦ ((K : ℂ) / (N : ℂ)) * ∑ j : Fin N,
+     (((Real.cos (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+        (dcur.2 j - dcur.2 i) -
+      ((Real.sin (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+        (ddel.1 j - dcur.1 i)))
+
+/-- Definitional unfolding of `cosinePhaseWaveLinOpC`. -/
+theorem cosinePhaseWaveLinOpC_def (N : ℕ) (J K : ℝ)
+    (dcur ddel : (Fin N → ℂ) × (Fin N → ℂ)) :
+    cosinePhaseWaveLinOpC N J K dcur ddel =
+      (fun i : Fin N ↦ ((J : ℂ) / (N : ℂ)) * ∑ j : Fin N,
+         (((Real.cos (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+            (dcur.1 j - dcur.1 i) -
+          ((Real.sin (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+            (ddel.2 j - dcur.2 i)),
+       fun i : Fin N ↦ ((K : ℂ) / (N : ℂ)) * ∑ j : Fin N,
+         (((Real.cos (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+            (dcur.2 j - dcur.2 i) -
+          ((Real.sin (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+            (ddel.1 j - dcur.1 i))) := rfl
+
+/-- On real perturbations, `cosinePhaseWaveLinOpC` coincides with `cosinePhaseWaveLinOp`. -/
+theorem cosinePhaseWaveLinOpC_ofReal (N : ℕ) (J K : ℝ) (dcur ddel : SwarmState N) :
+    cosinePhaseWaveLinOpC N J K
+      (fun i ↦ (dcur.1 i : ℂ), fun i ↦ (dcur.2 i : ℂ))
+      (fun i ↦ (ddel.1 i : ℂ), fun i ↦ (ddel.2 i : ℂ)) =
+      (fun i ↦ ((cosinePhaseWaveLinOp N J K dcur ddel).1 i : ℂ),
+       fun i ↦ ((cosinePhaseWaveLinOp N J K dcur ddel).2 i : ℂ)) := by
+  ext i <;> simp [cosinePhaseWaveLinOpC, cosinePhaseWaveLinOp_fst, cosinePhaseWaveLinOp_snd]
+
+private def finShiftEquiv' {N : ℕ} (hN : 0 < N) (i : Fin N) : Fin N ≃ Fin N where
+  toFun m := ⟨(m.1 + i.1) % N, Nat.mod_lt _ hN⟩
+  invFun j := ⟨(j.1 + (N - i.1)) % N, Nat.mod_lt _ hN⟩
+  left_inv m := by
+    ext; dsimp; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod,
+      show m.1 + i.1 + (N - i.1) = m.1 + N by omega, Nat.add_mod_right, Nat.mod_eq_of_lt m.2]
+  right_inv j := by
+    ext; dsimp; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod,
+      show j.1 + (N - i.1) + i.1 = j.1 + N by omega, Nat.add_mod_right, Nat.mod_eq_of_lt j.2]
+
+private lemma sum_periodic_mul_fourierMode' {N : ℕ} (hN : 3 ≤ N) (g : ℝ → ℝ)
+    (hg : ∀ (x : ℝ) (q : ℤ), g (x + (q : ℝ) * (2 * Real.pi)) = g x) (k : ℤ) (i : Fin N) :
+    ((1 : ℂ) / (N : ℂ)) *
+      ∑ j : Fin N, ((g (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) : ℝ) : ℂ) *
+        discreteFourierMode N k j =
+      (((1 : ℂ) / (N : ℂ)) * ∑ m : Fin N, ((g (2 * Real.pi * (m : ℝ) / (N : ℝ)) : ℝ) : ℂ) *
+        Complex.exp (Complex.I * ((2 * Real.pi * (k : ℝ) * (m : ℝ) / (N : ℝ) : ℝ) : ℂ))) *
+        discreteFourierMode N k i := by
+  have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hNc_ne : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  rw [Finset.mul_sum, ← Equiv.sum_comp (finShiftEquiv' (by omega) i), mul_assoc, Finset.sum_mul,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  let q : ℤ := (((m.1 + i.1) / N : ℕ) : ℤ)
+  have hdiv : m.1 + i.1 = (m.1 + i.1) % N + N * ((m.1 + i.1) / N) :=
+    (Nat.mod_add_div (m.1 + i.1) N).symm
+  have hsub : (((finShiftEquiv' (by omega) i m : Fin N).1 : ℝ)) =
+      (m.1 : ℝ) + (i.1 : ℝ) + ((-q : ℤ) : ℝ) * (N : ℝ) := by
+    have hnat : ((m.1 + i.1 : ℕ) : ℝ) = (((m.1 + i.1) % N : ℕ) : ℝ) +
+        (N : ℝ) * (((m.1 + i.1) / N : ℕ) : ℝ) := by exact_mod_cast hdiv
+    have hq_cast : ((-q : ℤ) : ℝ) = -(((m.1 + i.1) / N : ℕ) : ℝ) := by
+      dsimp only [q]; rw [Int.cast_neg, Int.cast_natCast]
+    rw [Nat.cast_add] at hnat
+    change (((m.1 + i.1) % N : ℕ) : ℝ) = _
+    rw [hq_cast]; linarith
+  have hq : 2 * Real.pi * (((finShiftEquiv' (by omega) i m : Fin N).1 : ℝ) - (i.1 : ℝ)) /
+      (N : ℝ) = 2 * Real.pi * (m.1 : ℝ) / (N : ℝ) + ((-q : ℤ) : ℝ) * (2 * Real.pi) := by
+    rw [hsub]; field_simp [hN_ne]; ring
+  rw [hq, hg]
+  have hmode : discreteFourierMode N k (finShiftEquiv' (by omega) i m) =
+      Complex.exp (Complex.I * ((2 * Real.pi * (k : ℝ) * (m : ℝ) / (N : ℝ) : ℝ) : ℂ)) *
+        discreteFourierMode N k i := by
+    simp only [discreteFourierMode_def, ← Complex.exp_add]
+    have harg : Complex.I *
+        ((2 * Real.pi * (k : ℝ) * (((finShiftEquiv' (by omega) i m : Fin N).1 : ℝ)) /
+          (N : ℝ) : ℝ) : ℂ) =
+        (Complex.I * ((2 * Real.pi * (k : ℝ) * (m : ℝ) / (N : ℝ) : ℝ) : ℂ) +
+         Complex.I * ((2 * Real.pi * (k : ℝ) * (i : ℝ) / (N : ℝ) : ℝ) : ℂ)) +
+         ((k * (-q) : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by
+      rw [hsub]; push_cast; field_simp [hNc_ne]
+    rw [harg, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+  rw [hmode]; ring
+
+/-- Spatial discrete Fourier modal action of `cosinePhaseWaveLinOpC` (Eq. (A19)). -/
+theorem cosinePhaseWaveLinOpC_fourierMode_fst {N : ℕ} (hN : 3 ≤ N) (J K τ : ℝ) (k : ℤ)
+    (lam ξ_hat φ_hat : ℂ) (i : Fin N) :
+    (cosinePhaseWaveLinOpC N J K
+      (fun j ↦ ξ_hat * discreteFourierMode N k j, fun j ↦ φ_hat * discreteFourierMode N k j)
+      (fun j ↦ Complex.exp (-lam * (τ : ℂ)) * ξ_hat * discreteFourierMode N k j,
+       fun j ↦ Complex.exp (-lam * (τ : ℂ)) * φ_hat * discreteFourierMode N k j)).1 i =
+      ((J : ℂ) * (phaseWaveFourierCosSq N k - 1 / 2) * ξ_hat -
+       (J : ℂ) * (Complex.exp (-lam * (τ : ℂ)) * phaseWaveFourierSinSq N k - 1 / 2) * φ_hat) *
+        discreteFourierMode N k i := by
+  let C (j : Fin N) : ℂ := ((Real.cos (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ)
+  let S (j : Fin N) : ℂ := ((Real.sin (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ)
+  have hcos_avg : ((1 : ℂ) / (N : ℂ)) * ∑ j : Fin N, C j = 1 / 2 := by
+    simpa [C] using congrArg (fun r : ℝ ↦ (r : ℂ)) (sum_cos_sq_phaseWave_diff hN i)
+  have hsin_avg : ((1 : ℂ) / (N : ℂ)) * ∑ j : Fin N, S j = 1 / 2 := by
+    simpa [S] using congrArg (fun r : ℝ ↦ (r : ℂ)) (sum_sin_sq_phaseWave_diff hN i)
+  have hcos_k : ((1 : ℂ) / (N : ℂ)) * ∑ j : Fin N, C j * discreteFourierMode N k j =
+      phaseWaveFourierCosSq N k * discreteFourierMode N k i :=
+    sum_periodic_mul_fourierMode' hN (fun x ↦ Real.cos x ^ 2)
+      (fun x q ↦ by rw [Real.cos_add_int_mul_two_pi]) k i
+  have hsin_k : ((1 : ℂ) / (N : ℂ)) * ∑ j : Fin N, S j * discreteFourierMode N k j =
+      phaseWaveFourierSinSq N k * discreteFourierMode N k i :=
+    sum_periodic_mul_fourierMode' hN (fun x ↦ Real.sin x ^ 2)
+      (fun x q ↦ by rw [Real.sin_add_int_mul_two_pi]) k i
+  have hsplit : (∑ j : Fin N,
+      (C j * (ξ_hat * discreteFourierMode N k j - ξ_hat * discreteFourierMode N k i) -
+       S j * (Complex.exp (-lam * (τ : ℂ)) * φ_hat * discreteFourierMode N k j -
+         φ_hat * discreteFourierMode N k i))) =
+      ξ_hat * (∑ j : Fin N, C j * discreteFourierMode N k j) -
+      (ξ_hat * discreteFourierMode N k i) * (∑ j : Fin N, C j) -
+      (Complex.exp (-lam * (τ : ℂ)) * φ_hat) * (∑ j : Fin N, S j * discreteFourierMode N k j) +
+      (φ_hat * discreteFourierMode N k i) * (∑ j : Fin N, S j) := by
+    simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ by ring
+  change ((J : ℂ) / (N : ℂ)) * _ = _; rw [hsplit]
+  linear_combination (J : ℂ) * ξ_hat * hcos_k -
+    (J : ℂ) * ξ_hat * discreteFourierMode N k i * hcos_avg -
+    (J : ℂ) * Complex.exp (-lam * (τ : ℂ)) * φ_hat * hsin_k +
+    (J : ℂ) * φ_hat * discreteFourierMode N k i * hsin_avg
+
+/-- Phase discrete Fourier modal action of `cosinePhaseWaveLinOpC` (Eq. (A20)). -/
+theorem cosinePhaseWaveLinOpC_fourierMode_snd {N : ℕ} (hN : 3 ≤ N) (J K τ : ℝ) (k : ℤ)
+    (lam ξ_hat φ_hat : ℂ) (i : Fin N) :
+    (cosinePhaseWaveLinOpC N J K
+      (fun j ↦ ξ_hat * discreteFourierMode N k j, fun j ↦ φ_hat * discreteFourierMode N k j)
+      (fun j ↦ Complex.exp (-lam * (τ : ℂ)) * ξ_hat * discreteFourierMode N k j,
+       fun j ↦ Complex.exp (-lam * (τ : ℂ)) * φ_hat * discreteFourierMode N k j)).2 i =
+      ((K : ℂ) * (phaseWaveFourierCosSq N k - 1 / 2) * φ_hat -
+       (K : ℂ) * (Complex.exp (-lam * (τ : ℂ)) * phaseWaveFourierSinSq N k - 1 / 2) * ξ_hat) *
+        discreteFourierMode N k i :=
+  cosinePhaseWaveLinOpC_fourierMode_fst hN K J τ k lam φ_hat ξ_hat i
+
+/-- Nontrivial modal eigenvector existence for Eqs. (A19)–(A20) is equivalent to vanishing of the
+$2 \times 2$ modal characteristic determinant. -/
+theorem exists_nonzero_cosinePhaseWaveMode_eigenvector_iff
+    (N : ℕ) (J K τ : ℝ) (k : ℤ) (lam : ℂ) :
+    (∃ ξ_hat φ_hat : ℂ, (ξ_hat ≠ 0 ∨ φ_hat ≠ 0) ∧
+      lam * ξ_hat =
+        (J : ℂ) * (phaseWaveFourierCosSq N k - 1 / 2) * ξ_hat -
+        (J : ℂ) * (Complex.exp (-lam * (τ : ℂ)) * phaseWaveFourierSinSq N k - 1 / 2) * φ_hat ∧
+      lam * φ_hat =
+        (K : ℂ) * (phaseWaveFourierCosSq N k - 1 / 2) * φ_hat -
+        (K : ℂ) * (Complex.exp (-lam * (τ : ℂ)) * phaseWaveFourierSinSq N k - 1 / 2) * ξ_hat) ↔
+      lam ^ 2 - ((J + K : ℝ) : ℂ) * (phaseWaveFourierCosSq N k - 1 / 2) * lam +
+        ((J * K : ℝ) : ℂ) *
+          ((phaseWaveFourierCosSq N k - 1 / 2) ^ 2 -
+           (Complex.exp (-lam * (τ : ℂ)) * phaseWaveFourierSinSq N k - 1 / 2) ^ 2) = 0 := by
+  set α : ℂ := phaseWaveFourierCosSq N k - 1 / 2
+  set β : ℂ := Complex.exp (-lam * (τ : ℂ)) * phaseWaveFourierSinSq N k - 1 / 2
+  have heq : ∀ ξ φ : ℂ,
+      (lam * ξ = (J : ℂ) * α * ξ - (J : ℂ) * β * φ ∧
+        lam * φ = (K : ℂ) * α * φ - (K : ℂ) * β * ξ) ↔
+      ((lam - (J : ℂ) * α) * ξ = -((J : ℂ) * β) * φ ∧
+        (lam - (K : ℂ) * α) * φ = -((K : ℂ) * β) * ξ) := fun _ _ ↦
+    ⟨fun ⟨h1, h2⟩ ↦ ⟨by linear_combination h1, by linear_combination h2⟩,
+      fun ⟨h1, h2⟩ ↦ ⟨by linear_combination h1, by linear_combination h2⟩⟩
+  have hne : ∀ ξ φ : ℂ, (ξ ≠ 0 ∨ φ ≠ 0) ↔ (ξ, φ) ≠ (0, 0) := fun _ _ ↦ by
+    simp only [ne_eq, Prod.ext_iff]; tauto
+  have hbridge : (∃ UV : ℂ × ℂ, UV ≠ 0 ∧
+      (lam - (J : ℂ) * α) * UV.1 = -((J : ℂ) * β) * UV.2 ∧
+      (lam - (K : ℂ) * α) * UV.2 = -((K : ℂ) * β) * UV.1) ↔
+      (∃ ξ φ : ℂ, (ξ ≠ 0 ∨ φ ≠ 0) ∧
+        lam * ξ = (J : ℂ) * α * ξ - (J : ℂ) * β * φ ∧
+        lam * φ = (K : ℂ) * α * φ - (K : ℂ) * β * ξ) :=
+    ⟨fun ⟨⟨ξ, φ⟩, h0, h1, h2⟩ ↦ ⟨ξ, φ, (hne ξ φ).mpr h0, (heq ξ φ).mpr ⟨h1, h2⟩⟩,
+      fun ⟨ξ, φ, h0, h1, h2⟩ ↦ ⟨(ξ, φ), (hne ξ φ).mp h0, (heq ξ φ).mp ⟨h1, h2⟩⟩⟩
+  rw [← hbridge, exists_nonzero_two_by_two_iff']
+  have hdet : (lam - (J : ℂ) * α) * (lam - (K : ℂ) * α) - -((J : ℂ) * β) * -((K : ℂ) * β) =
+      lam ^ 2 - ((J + K : ℝ) : ℂ) * α * lam + ((J * K : ℝ) : ℂ) * (α ^ 2 - β ^ 2) := by
+    push_cast; ring
+  rw [hdet]
+
+/-- Operator-level Fourier modal equivalence for `cosinePhaseWaveLinOpC`: for $N \ge 3$, a
+nontrivial Fourier mode at wave number $k$ solves the eigenvalue problem at `lam` iff the modal
+characteristic determinant vanishes. -/
+theorem exists_nonzero_cosinePhaseWaveLinOpC_mode_iff {N : ℕ} (hN : 3 ≤ N) (J K τ : ℝ) (k : ℤ)
+    (lam : ℂ) :
+    (∃ ξ_hat φ_hat : ℂ, (ξ_hat ≠ 0 ∨ φ_hat ≠ 0) ∧
+      (fun i ↦ lam * (ξ_hat * discreteFourierMode N k i),
+       fun i ↦ lam * (φ_hat * discreteFourierMode N k i)) =
+        cosinePhaseWaveLinOpC N J K
+          (fun j ↦ ξ_hat * discreteFourierMode N k j, fun j ↦ φ_hat * discreteFourierMode N k j)
+          (fun j ↦ Complex.exp (-lam * (τ : ℂ)) * ξ_hat * discreteFourierMode N k j,
+           fun j ↦ Complex.exp (-lam * (τ : ℂ)) * φ_hat * discreteFourierMode N k j)) ↔
+      lam ^ 2 - ((J + K : ℝ) : ℂ) * (phaseWaveFourierCosSq N k - 1 / 2) * lam +
+        ((J * K : ℝ) : ℂ) *
+          ((phaseWaveFourierCosSq N k - 1 / 2) ^ 2 -
+           (Complex.exp (-lam * (τ : ℂ)) * phaseWaveFourierSinSq N k - 1 / 2) ^ 2) = 0 := by
+  rw [← exists_nonzero_cosinePhaseWaveMode_eigenvector_iff N J K τ k lam]
+  have hi₀ : Fin N := ⟨0, by omega⟩
+  have hmode0 : discreteFourierMode N k hi₀ ≠ 0 := Complex.exp_ne_zero _
+  refine exists_congr fun ξ_hat ↦ exists_congr fun φ_hat ↦ and_congr_right fun _ ↦ ?_
+  simp only [Prod.ext_iff, funext_iff, cosinePhaseWaveLinOpC_fourierMode_fst hN,
+    cosinePhaseWaveLinOpC_fourierMode_snd hN]
+  constructor
+  · rintro ⟨h1, h2⟩
+    have h1' := h1 hi₀; have h2' := h2 hi₀
+    rw [show lam * (ξ_hat * discreteFourierMode N k hi₀) =
+      (lam * ξ_hat) * discreteFourierMode N k hi₀ by ring] at h1'
+    rw [show lam * (φ_hat * discreteFourierMode N k hi₀) =
+      (lam * φ_hat) * discreteFourierMode N k hi₀ by ring] at h2'
+    exact ⟨mul_right_cancel₀ hmode0 h1', mul_right_cancel₀ hmode0 h2'⟩
+  · rintro ⟨h1, h2⟩
+    refine ⟨fun i ↦ ?_, fun i ↦ ?_⟩
+    · rw [← mul_assoc, h1]
+    · rw [← mul_assoc, h2]
+
+/-- Characteristic polynomial $\lambda(\lambda + (J+K)/2)$ for non-exceptional modes
+$k \notin \{0, 2, N - 2\}$ of the cosine-delayed phase wave (Eq. (A21)). -/
+@[expose]
+noncomputable def cosinePhaseWaveNonExceptionalCharPoly (J K : ℝ) (z : ℂ) : ℂ :=
+  z * (z + (((J + K : ℝ) / 2 : ℝ) : ℂ))
+
+/-- Definitional unfolding of `cosinePhaseWaveNonExceptionalCharPoly`. -/
+theorem cosinePhaseWaveNonExceptionalCharPoly_def (J K : ℝ) (z : ℂ) :
+    cosinePhaseWaveNonExceptionalCharPoly J K z =
+      z * (z + (((J + K : ℝ) / 2 : ℝ) : ℂ)) := rfl
+
+/-- For $N \ge 5$ and $k \notin \{0, 2, N - 2\}$, the modal characteristic determinant reduces to
+`cosinePhaseWaveNonExceptionalCharPoly J K z` (Eqs. (A20)–(A21)). -/
+theorem cosinePhaseWaveNonExceptional_charPoly_eq {N : ℕ} (hN : 5 ≤ N) (J K τ : ℝ)
+    (k : Fin N) (hk0 : k.1 ≠ 0) (hk2 : k.1 ≠ 2) (hkN2 : k.1 ≠ N - 2) (z : ℂ) :
+    z ^ 2 - ((J + K : ℝ) : ℂ) * (phaseWaveFourierCosSq N k - 1 / 2) * z +
+      ((J * K : ℝ) : ℂ) *
+        ((phaseWaveFourierCosSq N k - 1 / 2) ^ 2 -
+         (Complex.exp (-z * (τ : ℂ)) * phaseWaveFourierSinSq N k - 1 / 2) ^ 2) =
+      cosinePhaseWaveNonExceptionalCharPoly J K z := by
+  rw [phaseWaveFourierCosSq_eq hN k, phaseWaveFourierSinSq_eq hN k,
+    cosinePhaseWaveNonExceptionalCharPoly]
+  simp only [hk0, hk2, hkN2, ↓reduceIte, add_zero, zero_sub]; push_cast; ring
+
+/-- For $N \ge 5$ and $k \notin \{0, 2, N - 2\}$, `cosinePhaseWaveLinOpC` at mode $k$ admits a
+nontrivial eigenvector at eigenvalue `lam` iff
+`cosinePhaseWaveNonExceptionalCharPoly J K lam = 0`. -/
+theorem cosinePhaseWaveNonExceptional_eigenvector_iff {N : ℕ} (hN : 5 ≤ N) (J K τ : ℝ)
+    (k : Fin N) (hk0 : k.1 ≠ 0) (hk2 : k.1 ≠ 2) (hkN2 : k.1 ≠ N - 2) (lam : ℂ) :
+    (∃ ξ_hat φ_hat : ℂ, (ξ_hat ≠ 0 ∨ φ_hat ≠ 0) ∧
+      (fun i ↦ lam * (ξ_hat * discreteFourierMode N k i),
+       fun i ↦ lam * (φ_hat * discreteFourierMode N k i)) =
+        cosinePhaseWaveLinOpC N J K
+          (fun j ↦ ξ_hat * discreteFourierMode N k j, fun j ↦ φ_hat * discreteFourierMode N k j)
+          (fun j ↦ Complex.exp (-lam * (τ : ℂ)) * ξ_hat * discreteFourierMode N k j,
+           fun j ↦ Complex.exp (-lam * (τ : ℂ)) * φ_hat * discreteFourierMode N k j)) ↔
+      cosinePhaseWaveNonExceptionalCharPoly J K lam = 0 := by
+  rw [exists_nonzero_cosinePhaseWaveLinOpC_mode_iff (by omega),
+    cosinePhaseWaveNonExceptional_charPoly_eq hN J K τ k hk0 hk2 hkN2]
+
+/-- Roots of `cosinePhaseWaveNonExceptionalCharPoly` are $\lambda_1 = 0$ and
+$\lambda_2 = -(J+K)/2$ (Eq. (A21)). -/
+theorem cosinePhaseWaveNonExceptional_roots_iff (J K : ℝ) (z : ℂ) :
+    cosinePhaseWaveNonExceptionalCharPoly J K z = 0 ↔
+      z = 0 ∨ z = -(((J + K : ℝ) / 2 : ℝ) : ℂ) := by
+  rw [cosinePhaseWaveNonExceptionalCharPoly, mul_eq_zero, add_eq_zero_iff_eq_neg]
+
+/-- Nonzero eigenvalue $\lambda_2 = -(J+K)/2$ of non-exceptional modes has negative real part iff
+$J + K > 0$ (Eq. (A21)). -/
+theorem cosinePhaseWaveNonExceptional_stable_iff (J K : ℝ) :
+    (-(((J + K : ℝ) / 2 : ℝ) : ℂ)).re < 0 ↔ 0 < J + K := by
+  simp only [Complex.neg_re, Complex.ofReal_re]; constructor <;> intro h <;> linarith
+
 /-- Characteristic quasipolynomial for mode $k = 0$ of the cosine-delayed phase wave
 $\Delta_{0,\mathrm{cos}}(\lambda) = \lambda^2 - \frac{JK}{4}(1 - e^{-\lambda\tau})^2$
 (Eq. (A22)). -/
+@[expose]
 noncomputable def cosinePhaseWaveModeZeroCharPoly (J K τ : ℝ) (z : ℂ) : ℂ :=
   z ^ 2 - ((J * K : ℝ) : ℂ) / 4 * (1 - Complex.exp (-z * τ)) ^ 2
 
@@ -682,6 +526,31 @@ theorem cosinePhaseWaveModeZeroCharPoly_def (J K τ : ℝ) (z : ℂ) :
 @[simp] theorem cosinePhaseWaveModeZeroCharPoly_zero (J K τ : ℝ) :
     cosinePhaseWaveModeZeroCharPoly J K τ 0 = 0 := by
   simp [cosinePhaseWaveModeZeroCharPoly_def]
+
+/-- For $N \ge 3$ and mode $k = 0$, the modal characteristic determinant reduces to
+`cosinePhaseWaveModeZeroCharPoly J K τ z` (Eq. (A22)). -/
+theorem cosinePhaseWaveModeZero_charPoly_eq {N : ℕ} (hN : 3 ≤ N) (J K τ : ℝ) (z : ℂ) :
+    z ^ 2 - ((J + K : ℝ) : ℂ) * (phaseWaveFourierCosSq N 0 - 1 / 2) * z +
+      ((J * K : ℝ) : ℂ) *
+        ((phaseWaveFourierCosSq N 0 - 1 / 2) ^ 2 -
+         (Complex.exp (-z * (τ : ℂ)) * phaseWaveFourierSinSq N 0 - 1 / 2) ^ 2) =
+      cosinePhaseWaveModeZeroCharPoly J K τ z := by
+  rw [phaseWaveFourierCosSq_mode_zero hN, phaseWaveFourierSinSq_mode_zero hN,
+    cosinePhaseWaveModeZeroCharPoly_def]
+  push_cast; ring
+
+/-- For $N \ge 3$, `cosinePhaseWaveLinOpC` at mode $k = 0$ admits a nontrivial eigenvector at
+eigenvalue `lam` iff `cosinePhaseWaveModeZeroCharPoly J K τ lam = 0`. -/
+theorem cosinePhaseWaveModeZero_eigenvector_iff {N : ℕ} (hN : 3 ≤ N) (J K τ : ℝ) (lam : ℂ) :
+    (∃ ξ_hat φ_hat : ℂ, (ξ_hat ≠ 0 ∨ φ_hat ≠ 0) ∧
+      (fun i ↦ lam * (ξ_hat * discreteFourierMode N 0 i),
+       fun i ↦ lam * (φ_hat * discreteFourierMode N 0 i)) =
+        cosinePhaseWaveLinOpC N J K
+          (fun j ↦ ξ_hat * discreteFourierMode N 0 j, fun j ↦ φ_hat * discreteFourierMode N 0 j)
+          (fun j ↦ Complex.exp (-lam * (τ : ℂ)) * ξ_hat * discreteFourierMode N 0 j,
+           fun j ↦ Complex.exp (-lam * (τ : ℂ)) * φ_hat * discreteFourierMode N 0 j)) ↔
+      cosinePhaseWaveModeZeroCharPoly J K τ lam = 0 := by
+  rw [exists_nonzero_cosinePhaseWaveLinOpC_mode_iff hN, cosinePhaseWaveModeZero_charPoly_eq hN]
 
 /-- Mode $k = 0$ Hopf crossings for $JK < 0$, $\omega > 0$, and $\tau > 0$ (Eq. (A23)):
 $\Delta_{0,\mathrm{cos}}(\iota\omega) = 0$ holds if and only if $\omega = \sqrt{-JK}$ and
@@ -766,6 +635,109 @@ theorem cosinePhaseWaveModeZero_hopf_iff {J K τ ω : ℝ} (hJK : J * K < 0)
     rw [hωτ, Real.cos_add_int_mul_two_pi, Real.sin_add_int_mul_two_pi, Real.cos_pi, Real.sin_pi]
     constructor <;> linarith
 
+/-- Complex first derivative $\Delta_{0,\mathrm{cos}}'(\lambda) = 2\lambda -
+\frac{JK\tau}{2}(1 - e^{-\lambda\tau})e^{-\lambda\tau}$ of `cosinePhaseWaveModeZeroCharPoly`. -/
+@[expose]
+noncomputable def cosinePhaseWaveModeZeroCharPolyDeriv (J K τ : ℝ) (z : ℂ) : ℂ :=
+  2 * z - ((J * K * τ : ℝ) : ℂ) / 2 * (1 - Complex.exp (-z * τ)) * Complex.exp (-z * τ)
+
+/-- Definitional unfolding of `cosinePhaseWaveModeZeroCharPolyDeriv`. -/
+theorem cosinePhaseWaveModeZeroCharPolyDeriv_def (J K τ : ℝ) (z : ℂ) :
+    cosinePhaseWaveModeZeroCharPolyDeriv J K τ z =
+      2 * z - ((J * K * τ : ℝ) : ℂ) / 2 * (1 - Complex.exp (-z * τ)) * Complex.exp (-z * τ) :=
+  rfl
+
+/-- Complex second derivative $\Delta_{0,\mathrm{cos}}''(\lambda) =
+2 + \frac{JK\tau^2}{2}e^{-\lambda\tau} - JK\tau^2 e^{-2\lambda\tau}$ of
+`cosinePhaseWaveModeZeroCharPoly`. -/
+@[expose]
+noncomputable def cosinePhaseWaveModeZeroCharPolySecondDeriv (J K τ : ℝ) (z : ℂ) : ℂ :=
+  2 + ((J * K * τ ^ 2 : ℝ) : ℂ) / 2 * Complex.exp (-z * τ) -
+    ((J * K * τ ^ 2 : ℝ) : ℂ) * Complex.exp (-2 * z * τ)
+
+/-- Definitional unfolding of `cosinePhaseWaveModeZeroCharPolySecondDeriv`. -/
+theorem cosinePhaseWaveModeZeroCharPolySecondDeriv_def (J K τ : ℝ) (z : ℂ) :
+    cosinePhaseWaveModeZeroCharPolySecondDeriv J K τ z =
+      2 + ((J * K * τ ^ 2 : ℝ) : ℂ) / 2 * Complex.exp (-z * τ) -
+        ((J * K * τ ^ 2 : ℝ) : ℂ) * Complex.exp (-2 * z * τ) := rfl
+
+/-- Complex differentiability of `cosinePhaseWaveModeZeroCharPoly`. -/
+theorem hasDerivAt_cosinePhaseWaveModeZeroCharPoly (J K τ : ℝ) (z : ℂ) :
+    HasDerivAt (cosinePhaseWaveModeZeroCharPoly J K τ)
+      (cosinePhaseWaveModeZeroCharPolyDeriv J K τ z) z := by
+  have hd1 : HasDerivAt (fun w : ℂ ↦ w ^ 2) (2 * z) z :=
+    (hasDerivAt_pow 2 z).congr_deriv (by ring)
+  have hdexp : HasDerivAt (fun w : ℂ ↦ Complex.exp (-w * (τ : ℂ)))
+      (Complex.exp (-z * (τ : ℂ)) * -(τ : ℂ)) z :=
+    (Complex.hasDerivAt_exp (-z * (τ : ℂ))).comp z
+      (((hasDerivAt_id z).neg.mul_const (τ : ℂ)).congr_deriv (by ring))
+  have hd2 : HasDerivAt
+      (fun w : ℂ ↦ ((J * K : ℝ) : ℂ) / 4 * (1 - Complex.exp (-w * (τ : ℂ))) ^ 2)
+      (((J * K : ℝ) : ℂ) / 4 *
+        (2 * (1 - Complex.exp (-z * (τ : ℂ))) *
+          (0 - Complex.exp (-z * (τ : ℂ)) * -(τ : ℂ)))) z := by
+    have hd1sub : HasDerivAt (fun w : ℂ ↦ 1 - Complex.exp (-w * (τ : ℂ)))
+        (0 - Complex.exp (-z * (τ : ℂ)) * -(τ : ℂ)) z :=
+      (hasDerivAt_const z (1 : ℂ)).sub hdexp
+    have hd_sq : HasDerivAt (fun w : ℂ ↦ (1 - Complex.exp (-w * (τ : ℂ))) ^ 2)
+        ((2 : ℕ) * (1 - Complex.exp (-z * (τ : ℂ))) ^ (2 - 1) *
+          (0 - Complex.exp (-z * (τ : ℂ)) * -(τ : ℂ))) z :=
+      hd1sub.pow 2
+    simpa [Nat.cast_ofNat] using hd_sq.const_mul (((J * K : ℝ) : ℂ) / 4)
+  exact (hd1.sub hd2).congr_deriv (by
+    rw [cosinePhaseWaveModeZeroCharPolyDeriv]; push_cast; ring)
+
+/-- Complex differentiability of `cosinePhaseWaveModeZeroCharPolyDeriv`. -/
+theorem hasDerivAt_cosinePhaseWaveModeZeroCharPolyDeriv (J K τ : ℝ) (z : ℂ) :
+    HasDerivAt (cosinePhaseWaveModeZeroCharPolyDeriv J K τ)
+      (cosinePhaseWaveModeZeroCharPolySecondDeriv J K τ z) z := by
+  have hfun : cosinePhaseWaveModeZeroCharPolyDeriv J K τ = fun w : ℂ ↦
+      2 * w - ((J * K * τ : ℝ) : ℂ) / 2 * Complex.exp (-w * τ) +
+        ((J * K * τ : ℝ) : ℂ) / 2 * Complex.exp (-2 * w * τ) := by
+    funext w
+    have hmul : (1 - Complex.exp (-w * (τ : ℂ))) * Complex.exp (-w * (τ : ℂ)) =
+        Complex.exp (-w * (τ : ℂ)) - Complex.exp (-2 * w * (τ : ℂ)) := by
+      rw [sub_mul, one_mul, ← Complex.exp_add]
+      congr 2; ring
+    rw [cosinePhaseWaveModeZeroCharPolyDeriv,
+      mul_assoc (((J * K * τ : ℝ) : ℂ) / 2), hmul]
+    ring
+  rw [hfun]
+  have hd1 : HasDerivAt (fun w : ℂ ↦ 2 * w) 2 z := by
+    simpa using (hasDerivAt_id z).const_mul (2 : ℂ)
+  have hd2 : HasDerivAt (fun w : ℂ ↦ Complex.exp (-w * (τ : ℂ)))
+      (Complex.exp (-z * (τ : ℂ)) * -(τ : ℂ)) z :=
+    (Complex.hasDerivAt_exp (-z * (τ : ℂ))).comp z
+      (((hasDerivAt_id z).neg.mul_const (τ : ℂ)).congr_deriv (by ring))
+  have hd3 : HasDerivAt (fun w : ℂ ↦ Complex.exp (-2 * w * (τ : ℂ)))
+      (Complex.exp (-2 * z * (τ : ℂ)) * (-2 * (τ : ℂ))) z :=
+    (Complex.hasDerivAt_exp (-2 * z * (τ : ℂ))).comp z
+      ((((hasDerivAt_id z).const_mul (-2 : ℂ)).mul_const (τ : ℂ)).congr_deriv (by ring))
+  exact ((hd1.sub (hd2.const_mul (((J * K * τ : ℝ) : ℂ) / 2))).add
+    (hd3.const_mul (((J * K * τ : ℝ) : ℂ) / 2))).congr_deriv (by
+      rw [cosinePhaseWaveModeZeroCharPolySecondDeriv]; push_cast; ring)
+
+/-- Mode $k = 0$ first derivative vanishes at $\lambda = 0$. -/
+@[simp] theorem cosinePhaseWaveModeZeroCharPolyDeriv_zero (J K τ : ℝ) :
+    cosinePhaseWaveModeZeroCharPolyDeriv J K τ 0 = 0 := by
+  simp [cosinePhaseWaveModeZeroCharPolyDeriv]
+
+/-- Evaluation of $\Delta_{0,\mathrm{cos}}''(0) = 2 - \frac{1}{2}JK\tau^2$. -/
+@[simp] theorem cosinePhaseWaveModeZeroCharPolySecondDeriv_zero (J K τ : ℝ) :
+    cosinePhaseWaveModeZeroCharPolySecondDeriv J K τ 0 =
+      2 - ((J * K * τ ^ 2 : ℝ) : ℂ) / 2 := by
+  simp [cosinePhaseWaveModeZeroCharPolySecondDeriv]; ring
+
+/-- Zero-root multiplicity equivalence for mode $k = 0$ (Eq. (A24)):
+$\Delta_{0,\mathrm{cos}}''(0) = 0 \iff JK\tau^2 = 4$. -/
+theorem cosinePhaseWaveModeZeroCharPolySecondDeriv_zero_eq_zero_iff (J K τ : ℝ) :
+    cosinePhaseWaveModeZeroCharPolySecondDeriv J K τ 0 = 0 ↔ J * K * τ ^ 2 = 4 := by
+  rw [cosinePhaseWaveModeZeroCharPolySecondDeriv_zero]
+  have heq : (2 : ℂ) - ((J * K * τ ^ 2 : ℝ) : ℂ) / 2 =
+      (((4 - J * K * τ ^ 2) / 2 : ℝ) : ℂ) := by push_cast; ring
+  rw [heq, Complex.ofReal_eq_zero]
+  constructor <;> intro h <;> linarith
+
 /-- Zero-root multiplicity boundary for mode $k = 0$ when $JK > 0$ (Eq. (A24)): the second
 derivative $\Delta_{0,\mathrm{cos}}''(0) = 2 - \frac{1}{2}JK\tau^2$ vanishes if and only if
 $JK\tau^2 = 4$, and when $JK\tau^2 > 4$ ($\tau > 0$) there exists a strictly positive real
@@ -825,6 +797,7 @@ theorem exists_pos_root_cosinePhaseWaveModeZero_of_gt_four {J K τ : ℝ}
 /-- Characteristic quasipolynomial for modes $k = 2$ and $k = N - 2$ of the cosine-delayed
 phase wave: $(\lambda + \frac{J}{4})(\lambda + \frac{K}{4}) -
 JK(\frac{1}{2} + \frac{1}{4}e^{-\lambda\tau})^2$ (Eq. (A26)). -/
+@[expose]
 noncomputable def cosinePhaseWaveMode2CharPoly (J K τ : ℝ) (z : ℂ) : ℂ :=
   (z + (J : ℂ) / 4) * (z + (K : ℂ) / 4) -
     ((J * K : ℝ) : ℂ) * (1 / 2 + Complex.exp (-z * τ) / 4) ^ 2
@@ -834,6 +807,42 @@ theorem cosinePhaseWaveMode2CharPoly_def (J K τ : ℝ) (z : ℂ) :
     cosinePhaseWaveMode2CharPoly J K τ z =
       (z + (J : ℂ) / 4) * (z + (K : ℂ) / 4) -
         ((J * K : ℝ) : ℂ) * (1 / 2 + Complex.exp (-z * τ) / 4) ^ 2 := rfl
+
+/-- For $N \ge 5$ and $k \in \{2, N - 2\}$, the modal characteristic determinant reduces to
+`cosinePhaseWaveMode2CharPoly J K τ z` (Eqs. (A25)–(A26)). -/
+theorem cosinePhaseWaveMode2_charPoly_eq {N : ℕ} (hN : 5 ≤ N) (J K τ : ℝ)
+    (k : Fin N) (hk : k.1 = 2 ∨ k.1 = N - 2) (z : ℂ) :
+    z ^ 2 - ((J + K : ℝ) : ℂ) * (phaseWaveFourierCosSq N k - 1 / 2) * z +
+      ((J * K : ℝ) : ℂ) *
+        ((phaseWaveFourierCosSq N k - 1 / 2) ^ 2 -
+         (Complex.exp (-z * (τ : ℂ)) * phaseWaveFourierSinSq N k - 1 / 2) ^ 2) =
+      cosinePhaseWaveMode2CharPoly J K τ z := by
+  have h2N : (2 : ℕ) ≠ N - 2 := by omega
+  have hN0 : N - 2 ≠ 0 := by omega
+  have hcos : phaseWaveFourierCosSq N k = 1 / 4 := by
+    rw [phaseWaveFourierCosSq_eq hN k]; rcases hk with h2 | hN2
+    · rw [h2]; simp [h2N]
+    · rw [hN2]; simp [hN0, h2N.symm]
+  have hsin : phaseWaveFourierSinSq N k = -1 / 4 := by
+    rw [phaseWaveFourierSinSq_eq hN k]; rcases hk with h2 | hN2
+    · rw [h2]; simp [h2N]; norm_num
+    · rw [hN2]; simp [hN0, h2N.symm]; norm_num
+  rw [hcos, hsin, cosinePhaseWaveMode2CharPoly_def]; push_cast; ring
+
+/-- For $N \ge 5$ and $k \in \{2, N - 2\}$, `cosinePhaseWaveLinOpC` admits a nontrivial Fourier mode
+eigenvector at eigenvalue `lam` iff `cosinePhaseWaveMode2CharPoly J K τ lam = 0`. -/
+theorem cosinePhaseWaveMode2_eigenvector_iff {N : ℕ} (hN : 5 ≤ N) (J K τ : ℝ)
+    (k : Fin N) (hk : k.1 = 2 ∨ k.1 = N - 2) (lam : ℂ) :
+    (∃ ξ_hat φ_hat : ℂ, (ξ_hat ≠ 0 ∨ φ_hat ≠ 0) ∧
+      (fun i ↦ lam * (ξ_hat * discreteFourierMode N k i),
+       fun i ↦ lam * (φ_hat * discreteFourierMode N k i)) =
+        cosinePhaseWaveLinOpC N J K
+          (fun j ↦ ξ_hat * discreteFourierMode N k j, fun j ↦ φ_hat * discreteFourierMode N k j)
+          (fun j ↦ Complex.exp (-lam * (τ : ℂ)) * ξ_hat * discreteFourierMode N k j,
+           fun j ↦ Complex.exp (-lam * (τ : ℂ)) * φ_hat * discreteFourierMode N k j)) ↔
+      cosinePhaseWaveMode2CharPoly J K τ lam = 0 := by
+  rw [exists_nonzero_cosinePhaseWaveLinOpC_mode_iff (by omega),
+    cosinePhaseWaveMode2_charPoly_eq hN J K τ k hk lam]
 
 /-- At $\tau = 0$, `cosinePhaseWaveMode2CharPoly` reduces to
 $\lambda^2 + \frac{J+K}{4}\lambda - \frac{JK}{2}$ (Eq. (A27)). -/
@@ -852,19 +861,38 @@ theorem cosinePhaseWaveMode2_tau_zero_stable_iff (J K : ℝ) :
 
 /-- Cubic polynomial in $u_c = \omega_c^2$ governing Hopf crossings of modes $k = 2, N - 2$
 under cosine delay (Eq. (A29)). -/
+@[expose]
 def cosinePhaseWaveMode2HopfCubic (J K u : ℝ) : ℝ :=
   256 * u ^ 3 + 32 * (J ^ 2 + 8 * J * K + K ^ 2) * u ^ 2 +
     (J ^ 4 + 16 * J ^ 3 * K + 66 * J ^ 2 * K ^ 2 + 16 * J * K ^ 3 + K ^ 4) * u +
     2 * J ^ 3 * K ^ 3
 
+/-- Definitional unfolding of `cosinePhaseWaveMode2HopfCubic`. -/
+theorem cosinePhaseWaveMode2HopfCubic_def (J K u : ℝ) :
+    cosinePhaseWaveMode2HopfCubic J K u =
+      256 * u ^ 3 + 32 * (J ^ 2 + 8 * J * K + K ^ 2) * u ^ 2 +
+        (J ^ 4 + 16 * J ^ 3 * K + 66 * J ^ 2 * K ^ 2 + 16 * J * K ^ 3 + K ^ 4) * u +
+        2 * J ^ 3 * K ^ 3 := rfl
+
 /-- Critical cosine $c_c = -1 + \sqrt{-8u_c / (JK)}$ for modes $k = 2, N - 2$ (Eq. (A30)). -/
+@[expose]
 noncomputable def cosinePhaseWaveMode2HopfCos (J K uc : ℝ) : ℝ :=
   -1 + Real.sqrt (-8 * uc / (J * K))
 
+/-- Definitional unfolding of `cosinePhaseWaveMode2HopfCos`. -/
+theorem cosinePhaseWaveMode2HopfCos_def (J K uc : ℝ) :
+    cosinePhaseWaveMode2HopfCos J K uc = -1 + Real.sqrt (-8 * uc / (J * K)) := rfl
+
 /-- Critical sine $s_c = -\frac{2(J + K)\omega_c}{JK(2 + c_c)}$ for modes $k = 2, N - 2$
 (Eq. (A30)). -/
+@[expose]
 noncomputable def cosinePhaseWaveMode2HopfSin (J K ωc : ℝ) : ℝ :=
   -(2 * (J + K) * ωc) / (J * K * (2 + cosinePhaseWaveMode2HopfCos J K (ωc ^ 2)))
+
+/-- Definitional unfolding of `cosinePhaseWaveMode2HopfSin`. -/
+theorem cosinePhaseWaveMode2HopfSin_def (J K ωc : ℝ) :
+    cosinePhaseWaveMode2HopfSin J K ωc =
+      -(2 * (J + K) * ωc) / (J * K * (2 + cosinePhaseWaveMode2HopfCos J K (ωc ^ 2))) := rfl
 
 /-- Real and imaginary separation of $\Delta_{2,\mathrm{cos}}(\iota\omega) = 0$. -/
 theorem cosinePhaseWaveMode2CharPoly_I_mul_eq_zero_iff (J K τ ω : ℝ) :
@@ -1164,6 +1192,7 @@ theorem cosineTwoClusterTrajectory_isGlobalSol_iff {N : ℕ} (hN : 1 ≤ N) {τ 
 /-- Linearized discrete operator around a static two-cluster $\pi$ equilibrium
 $x_i^* = x_s + \chi_i$, $\theta_i^* = \theta_s + \chi_i$ ($\chi_i \in \{0, \pi\}$) for
 `cosineDelayRHS` (Eq. (A37)). -/
+@[expose]
 noncomputable def cosineStaticPiLinOp (N : ℕ) (J K : ℝ) (dcur _ddel : SwarmState N) :
     SwarmState N :=
   (fun i ↦ (J / (N : ℝ)) * ∑ j : Fin N, (dcur.1 j - dcur.1 i),
@@ -1186,6 +1215,7 @@ theorem cosineStaticPiLinOp_def (N : ℕ) (J K : ℝ) (dcur ddel : SwarmState N)
       (K / (N : ℝ)) * ∑ j : Fin N, (dcur.2 j - dcur.2 i) := rfl
 
 /-- Continuous linear map packaging `cosineStaticPiLinOp N J K`. -/
+@[expose]
 noncomputable def cosineStaticPiLinCLM (N : ℕ) (J K : ℝ) :
     SwarmState N × SwarmState N →L[ℝ] SwarmState N :=
   LinearMap.toContinuousLinearMap
@@ -1198,6 +1228,10 @@ noncomputable def cosineStaticPiLinCLM (N : ℕ) (J K : ℝ) :
         ext i <;> simp only [cosineStaticPiLinOp_fst, cosineStaticPiLinOp_snd, Prod.smul_fst,
           Prod.smul_snd, Pi.smul_apply, RingHom.id_apply, smul_eq_mul, Finset.mul_sum] <;>
           refine Finset.sum_congr rfl fun j _ ↦ by ring }
+
+/-- Evaluation of `cosineStaticPiLinCLM` on `(dcur, ddel)`. -/
+@[simp] theorem cosineStaticPiLinCLM_apply (N : ℕ) (J K : ℝ) (dcur ddel : SwarmState N) :
+    cosineStaticPiLinCLM N J K (dcur, ddel) = cosineStaticPiLinOp N J K dcur ddel := rfl
 
 private lemma cos_sq_twoCluster_diff {a b : ℝ} (ha : a = 0 ∨ a = Real.pi)
     (hb : b = 0 ∨ b = Real.pi) : Real.cos (b - a) ^ 2 = 1 := by

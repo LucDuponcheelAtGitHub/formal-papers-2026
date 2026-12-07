@@ -14,14 +14,13 @@ public import Papers.arxiv_2608_27275.MLIPSAlgorithm
 /-!
 # MLIPS Convergence Theorem, Sample Schedule, and Radial Benchmark Synthesis
 
-Optimal multilevel sample allocation, complexity theorem, $L = 0$ critical/subcritical erratum
+Optimal multilevel sample allocation, complexity theorem, $L = 0$ critical/subcritical boundary
 counterexamples, and Section 5.1 two-dimensional radial benchmark synthesis from Rubén Aylwin and
 José Pinto, *A Multilevel Interacting Particle System Method for the estimation of Failure
-Probabilities* (`arXiv:2608.27275v1`, Section 4.4 , Appendix A
-, and Section 5.1):
+Probabilities* (`arXiv:2608.27275v1`, Section 4.4 (Theorem 20), Appendix A, and Section 5.1):
 
 1. **Three-regime MLIPS work envelopes**: `mlipsPaperWorkEnvelope` (the literal envelope from
-   ) and `mlipsUniformWorkEnvelope` (positive at $L = 0$), with
+   Theorem 20) and `mlipsUniformWorkEnvelope` (positive at $L = 0$), with
    `mlipsUniformWorkEnvelope_le_sixteen_mul_paperWorkEnvelope` for $L \ge 1$.
 2. **$L = 0$ counterexamples for $q \le r / 2$**: `not_exists_mlips_paperWorkEnvelope_at_zero_of_le`
    and concrete realizations `symmetricUnitInterval_mlips_zero_counterexample` ($q = 1, r = 2$ and
@@ -48,7 +47,7 @@ open ProbabilityTheory
 
 section WorkEnvelopes
 
-/-- Literal three-regime MLIPS computational-work envelope from  of
+/-- Literal three-regime MLIPS computational-work envelope from Theorem 20 of
 `arXiv:2608.27275v1`: $\alpha^{-2 q L}$ when $q > r / 2$, $L^4 \alpha^{-2 q L}$ when
 $q = r / 2$, and $L \alpha^{-r L}$ when $q < r / 2$. -/
 noncomputable def mlipsPaperWorkEnvelope (α q r : ℝ) (L : ℕ) : ℝ :=
@@ -154,7 +153,7 @@ theorem not_exists_mlips_paperWorkEnvelope_at_zero_of_le (α : ℝ) {q r : ℝ} 
 $M_p$ minorized subset-resampling kernels) satisfying all multilevel QoI, work, two-sided
 regularity, and pairwise minorization hypotheses at both $r = 2$ ($q = r / 2$) and $r = 3$
 ($q < r / 2$), while refuting the unrestricted $L \in \mathbb{N}$ literal work bound of
- at $L = 0$. -/
+Theorem 20 at $L = 0$. -/
 theorem symmetricUnitInterval_mlips_zero_counterexample :
     let P := Set.Icc (-1 : ℝ) 1
     let μ := symmetricUnitIntervalMeasure
@@ -743,7 +742,7 @@ private lemma exists_mlips_work_sum_le {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1
           mul_le_mul_of_nonneg_left (add_le_add (hextra L) hmain) (inv_nonneg.mpr h1r.le)
       _ = Cg * (((L : ℝ) + 1) * α ^ (-r * (L : ℝ))) := by dsimp [Cg]; ring
 
-/-- Main MLIPS complexity theorem ( and ,
+/-- Main MLIPS complexity theorem (Theorem 20 and Appendix A,
 `arXiv:2608.27275v1`) for explicit Markov transitions $M_t$ preserving $\mu|_{A_t}$, pairwise
 Doeblin minorization `IsPairwiseMinorizedOnActiveSets`, and uniform conditional survival
 $q_{\min} > 0$: there exists a nonincreasing positive sample schedule $N_L(\ell)$ achieving
@@ -810,7 +809,7 @@ theorem exists_mlips_sample_rate_of_given_kernels {P : Type*} [MeasurableSpace P
           mul_le_mul_of_nonneg_left (hCg L) (by positivity)
       _ = 2 * CW * Cg * mlipsUniformWorkEnvelope α q r L := by ring
 
-/-- Uniform all-$L \in \mathbb{N}$ MLIPS convergence theorem ( in
+/-- Uniform all-$L \in \mathbb{N}$ MLIPS convergence theorem (Theorem 20 in
 `arXiv:2608.27275v1`): under `HasMultilevelApproxAndWork` and `HasTwoSidedThresholdRegularity`,
 the canonical subset accept–reject Markov family `subsetAcceptRejectKernel (subsetCondResampleKernel
 μ (A p)) (A p)` preserves both $\mu$ and $\mu|_{A_p}$, satisfies `IsPairwiseMinorizedOnActiveSets`
@@ -850,7 +849,7 @@ theorem exists_mlips_sample_rate_uniform {P : Type*} [MeasurableSpace P] {μ : M
       hqmin_step⟩
 
 /-- MLIPS convergence theorem with the literal paper work envelope `mlipsPaperWorkEnvelope α q r L`
-for all $L \ge 1$ ( in `arXiv:2608.27275v1`). -/
+for all $L \ge 1$ (Theorem 20 in `arXiv:2608.27275v1`). -/
 theorem exists_mlips_sample_rate_of_one_le {P : Type*} [MeasurableSpace P] {μ : Measure P}
     [IsProbabilityMeasure μ] {G : P → ℝ} (hG : Measurable G) {GApprox : ℕ → P → ℝ}
     (hGApprox : ∀ k : ℕ, Measurable (GApprox k)) {W : ℕ → ℝ} {CG α q r ε₀ : ℝ}

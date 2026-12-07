@@ -31,7 +31,8 @@ and Zuluaga (`arXiv:2606.23841v1`).
   `deriv_bezierCdf_eq_bezierPdf`.
 - **Inverse-transform sampling and independent convolution**:
   `bezierQuantile`, `bezierCdf_bezierQuantile`, `bezierQuantile_bezierCdf`,
-  `map_volume_Icc_bezierQuantile_eq_bezierMeasure`,
+  `map_volume_Icc_bezierQuantile_eq_bezierMeasure`, `shiftedCounterexampleX`,
+  `inverseTransform_shiftedCounterexample_witness`,
   `cdf_add_indepFun_bezier_eq_parametric_integral`, `cdf_add_indepFun_bezier_eq_real_integral`.
 - **Empirical CDF bridge and parametric MSE objective**:
   `empiricalCdfOfFintype_fin_eq_sum_ite`, `empiricalCdfOfFintype_mem_Icc`,
@@ -41,16 +42,17 @@ and Zuluaga (`arXiv:2606.23841v1`).
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`, Sections 2.1, 3, 5):
-- `\label{eq:cdf}`, `\label{eq:pdf}`: `bezierMeasure`, `bezierCdf`, `bezierPdf`,
+- Section 2.1 (`main.tex:189-208`, Eqs. (2)–(3)): `bezierMeasure`, `bezierCdf`, `bezierPdf`,
   `bezierCdf_bezierCoord_eq`, `bezierPdf_bezierCoord_eq`, `continuousOn_bezierPdf`,
   `hasDerivAt_bezierCdf`, `deriv_bezierCdf_eq_bezierPdf`.
-- `\label{sec:fitting}`, `\label{obj:sumofsquares}`:
+- Section 3 (`main.tex:210-233`, Eq. (4a)):
   `empiricalCdfOfFintype_fin_eq_sum_ite`, `empiricalCdfOfFintype_mem_Icc`,
   `empiricalCdfOfFintype_eq_zero_of_forall_lt`, `empiricalCdfOfFintype_eq_one_of_forall_le`,
   `bezierMseObj`, `bezierMseObj_nonneg`.
-- `\label{sec:conv}`, `\label{eq:convolution1}`: `bezierCdf_eq_comp_bezierParamInv`,
+- Section 5 (`main.tex:472-483`, Eq. (15)): `bezierCdf_eq_comp_bezierParamInv`,
   `bezierQuantile`, `bezierCdf_bezierQuantile`, `bezierQuantile_bezierCdf`,
   `map_volume_Icc_bezierQuantile_eq_bezierMeasure`,
+  `inverseTransform_shiftedCounterexample_witness`,
   `cdf_add_indepFun_bezier_eq_parametric_integral`, `cdf_add_indepFun_bezier_eq_real_integral`.
 
 ## Formalization Notes
@@ -58,7 +60,7 @@ Anchored to `main.tex` (`arXiv:2606.23841v1`, Sections 2.1, 3, 5):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 
@@ -71,6 +73,7 @@ section ProbabilityAndConvolution
 
 /-- Real probability law of a degree-$n$ Bézier distribution, defined as the pushforward along
 $P_x$ of the measure on $[0, 1]$ with density $P_z'$. -/
+@[expose]
 noncomputable def bezierMeasure (n : ℕ) (x z : Fin (n + 1) → ℝ) : Measure ℝ :=
   ((volume.restrict (Set.Icc (0 : ℝ) 1)).withDensity
     (fun t ↦ ENNReal.ofReal (deriv (bezierCoord n z) t))).map (bezierCoord n x)
@@ -82,6 +85,7 @@ lemma bezierMeasure_def (n : ℕ) (x z : Fin (n + 1) → ℝ) :
         (fun t ↦ ENNReal.ofReal (deriv (bezierCoord n z) t))).map (bezierCoord n x) := rfl
 
 /-- Cumulative distribution function of `bezierMeasure n x z` as a `StieltjesFunction ℝ`. -/
+@[expose]
 noncomputable def bezierCdf (n : ℕ) (x z : Fin (n + 1) → ℝ) : StieltjesFunction ℝ :=
   ProbabilityTheory.cdf (bezierMeasure n x z)
 
@@ -91,6 +95,7 @@ lemma bezierCdf_def (n : ℕ) (x z : Fin (n + 1) → ℝ) :
 
 /-- Real-line probability density function of a Bézier distribution, supported on $(x_0, x_n)$ and
 given there by $f_X(u) = f_X(P_x^{-1}(u); n, \mathbf{x}, \mathbf{z})$. -/
+@[expose]
 noncomputable def bezierPdf (n : ℕ) (x z : Fin (n + 1) → ℝ) (u : ℝ) : ℝ :=
   if u ∈ Set.Ioo (x 0) (x (Fin.last n)) then
     bezierParametricPdf n x z (bezierParamInv n x u)
@@ -197,6 +202,7 @@ theorem bezierCdf_eq_comp_bezierParamInv {n : ℕ} {a b : ℝ}
 
 /-- Inverse-transform quantile map $F_X^{-1}(q) = P_x(P_z^{-1}(q); n, \mathbf{x})$ for
 $q \in [0, 1]$ (Section 5, inverse-transform sampling of a Bézier random variable). -/
+@[expose]
 noncomputable def bezierQuantile (n : ℕ) (x z : Fin (n + 1) → ℝ) (q : ℝ) : ℝ :=
   bezierCoord n x (bezierParamInv n z q)
 
@@ -204,38 +210,37 @@ noncomputable def bezierQuantile (n : ℕ) (x z : Fin (n + 1) → ℝ) (q : ℝ)
 lemma bezierQuantile_def (n : ℕ) (x z : Fin (n + 1) → ℝ) (q : ℝ) :
     bezierQuantile n x z q = bezierCoord n x (bezierParamInv n z q) := rfl
 
-/-- Right-inverse identity $F_X(F_X^{-1}(q)) = q$ for $q \in [0, 1]$ when $(z, x)$ has strictly
-increasing $P_z$ on $(0, 1)$ (i.e., `(p.2, p.1) ∈ bezierValidSet n 0 1`). -/
+/-- Right-inverse identity $F_X(F_X^{-1}(q)) = q$ for $q \in [0, 1]$ and any
+$(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$. -/
 theorem bezierCdf_bezierQuantile {n : ℕ} {a b : ℝ}
     {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
-    (hp : p ∈ bezierValidSet n a b) (hp_swap : (p.2, p.1) ∈ bezierValidSet n 0 1)
-    {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) :
+    (hp : p ∈ bezierValidSet n a b) {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) :
     bezierCdf n p.1 p.2 (bezierQuantile n p.1 p.2 q) = q := by
-  rw [bezierQuantile_def, bezierCdf_bezierCoord_eq hp (bezierParamInv_mem_Icc hp_swap hq),
-    bezierCoord_bezierParamInv hp_swap hq]
+  rw [bezierQuantile_def, bezierCdf_bezierCoord_eq hp (bezierParamInv_snd_mem_Icc hp hq),
+    bezierCoord_snd_bezierParamInv hp hq]
 
-/-- Left-inverse identity $F_X^{-1}(F_X(u)) = u$ for $u \in [a, b]$ when
-`(p.2, p.1) ∈ bezierValidSet n 0 1`. -/
+/-- Left-inverse identity $F_X^{-1}(F_X(u)) = u$ for $u \in [a, b]$ and any
+$(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$. -/
 theorem bezierQuantile_bezierCdf {n : ℕ} {a b : ℝ}
     {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
-    (hp : p ∈ bezierValidSet n a b) (hp_swap : (p.2, p.1) ∈ bezierValidSet n 0 1)
-    {u : ℝ} (hu : u ∈ Set.Icc a b) :
+    (hp : p ∈ bezierValidSet n a b) {u : ℝ} (hu : u ∈ Set.Icc a b) :
     bezierQuantile n p.1 p.2 (bezierCdf n p.1 p.2 u) = u := by
   rw [bezierQuantile_def, bezierCdf_eq_comp_bezierParamInv hp hu,
-    bezierParamInv_bezierCoord hp_swap (bezierParamInv_mem_Icc hp hu),
+    bezierParamInv_snd_bezierCoord hp (bezierParamInv_mem_Icc hp hu),
     bezierCoord_bezierParamInv hp hu]
 
 /-- Inverse-transform sampling law: pushing forward `volume.restrict (Set.Icc 0 1)` along
-`bezierQuantile n p.1 p.2` reproduces `bezierMeasure n p.1 p.2`. -/
+`bezierQuantile n p.1 p.2` reproduces `bezierMeasure n p.1 p.2` for every
+$(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$. -/
 theorem map_volume_Icc_bezierQuantile_eq_bezierMeasure {n : ℕ} {a b : ℝ}
     {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
-    (hp : p ∈ bezierValidSet n a b) (hp_swap : (p.2, p.1) ∈ bezierValidSet n 0 1) :
+    (hp : p ∈ bezierValidSet n a b) :
     (volume.restrict (Set.Icc (0 : ℝ) 1)).map (bezierQuantile n p.1 p.2) =
       bezierMeasure n p.1 p.2 := by
   have hprob := isProbabilityMeasure_bezierMeasure hp
   have hmeas_q : AEMeasurable (bezierQuantile n p.1 p.2) (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
     continuous_bezierCoord.measurable.comp_aemeasurable
-      ((continuousOn_bezierParamInv hp_swap).aemeasurable measurableSet_Icc)
+      ((continuousOn_bezierParamInv_snd hp).aemeasurable measurableSet_Icc)
   have hprob_q : IsProbabilityMeasure
       ((volume.restrict (Set.Icc (0 : ℝ) 1)).map (bezierQuantile n p.1 p.2)) := by
     have : IsProbabilityMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) := by
@@ -250,7 +255,7 @@ theorem map_volume_Icc_bezierQuantile_eq_bezierMeasure {n : ℕ} {a b : ℝ}
       ext q; simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false,
         iff_false, not_and]
       intro hqu hq
-      have hge := (bezierCoord_fst_mem_Icc hp (bezierParamInv_mem_Icc hp_swap hq)).1
+      have hge := (bezierCoord_fst_mem_Icc hp (bezierParamInv_snd_mem_Icc hp hq)).1
       dsimp only at hge
       rw [← bezierQuantile_def] at hge
       linarith
@@ -262,27 +267,124 @@ theorem map_volume_Icc_bezierQuantile_eq_bezierMeasure {n : ℕ} {a b : ℝ}
       simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_Iic, Set.mem_Icc]
       refine ⟨fun ⟨hqu, hq0, hq1⟩ ↦ ⟨hq0, ?_⟩, fun ⟨hq0, hqu⟩ ↦ ⟨?_, hq0, ?_⟩⟩
       · have hmono := (bezierCdf n p.1 p.2).mono hqu
-        rwa [bezierCdf_bezierQuantile hp hp_swap ⟨hq0, hq1⟩] at hmono
+        rwa [bezierCdf_bezierQuantile hp ⟨hq0, hq1⟩] at hmono
       · by_cases hb_u : b ≤ u
         · have hq1 : q ≤ 1 := hqu.trans (ProbabilityTheory.cdf_le_one _ u)
-          have hle_b := (bezierCoord_fst_mem_Icc hp (bezierParamInv_mem_Icc hp_swap ⟨hq0, hq1⟩)).2
+          have hle_b := (bezierCoord_fst_mem_Icc hp (bezierParamInv_snd_mem_Icc hp ⟨hq0, hq1⟩)).2
           exact hle_b.trans hb_u
         · have hu_ab : u ∈ Set.Icc a b := ⟨ha_le, (not_le.mp hb_u).le⟩
           have hq1 : q ≤ 1 := hqu.trans (ProbabilityTheory.cdf_le_one _ u)
           have hmono := (strictMonoOn_bezierCoord_fst hp).monotoneOn
           have hinv_le : bezierParamInv n p.2 q ≤ bezierParamInv n p.2 (bezierCdf n p.1 p.2 u) :=
-            (strictMonoOn_bezierParamInv hp_swap).monotoneOn ⟨hq0, hq1⟩
+            (strictMonoOn_bezierParamInv_snd hp).monotoneOn ⟨hq0, hq1⟩
               ⟨ProbabilityTheory.cdf_nonneg _ u, ProbabilityTheory.cdf_le_one _ u⟩ hqu
-          have hres := hmono (bezierParamInv_mem_Icc hp_swap ⟨hq0, hq1⟩)
-            (bezierParamInv_mem_Icc hp_swap ⟨ProbabilityTheory.cdf_nonneg _ u,
+          have hres := hmono (bezierParamInv_snd_mem_Icc hp ⟨hq0, hq1⟩)
+            (bezierParamInv_snd_mem_Icc hp ⟨ProbabilityTheory.cdf_nonneg _ u,
               ProbabilityTheory.cdf_le_one _ u⟩) hinv_le
           dsimp only at hres
           rw [← bezierQuantile_def, ← bezierQuantile_def, ← bezierCdf_def,
-            bezierQuantile_bezierCdf hp hp_swap hu_ab] at hres
+            bezierQuantile_bezierCdf hp hu_ab] at hres
           exact hres
       · exact hqu.trans (ProbabilityTheory.cdf_le_one _ u)
     rw [hpre, Real.volume_Icc, sub_zero, bezierCdf_def,
       ENNReal.toReal_ofReal (ProbabilityTheory.cdf_nonneg _ u)]
+
+/-- Shifted degree-$3$ $x$-control coordinates $(2, 19/5, 16/5, 5)$ on support $[2, 5]$. -/
+@[expose]
+noncomputable def shiftedCounterexampleX : EuclideanSpace ℝ (Fin 4) :=
+  WithLp.toLp 2 ![2, (19 / 5 : ℝ), (16 / 5 : ℝ), 5]
+
+/-- Non-vacuity witness for inverse-transform sampling on a non-`[0, 1]` support `[2, 5]` with
+an interior zero of $P_z'$ (shifted Example 1: `(shiftedCounterexampleX, counterexampleZ)`). -/
+theorem inverseTransform_shiftedCounterexample_witness :
+    (shiftedCounterexampleX, counterexampleZ) ∈ bezierValidSet 3 2 5 ∧
+      deriv (bezierCoord 3 counterexampleZ) (1 / 2) = 0 ∧
+      (∀ q ∈ Set.Icc (0 : ℝ) 1,
+        bezierCdf 3 shiftedCounterexampleX counterexampleZ
+          (bezierQuantile 3 shiftedCounterexampleX counterexampleZ q) = q) ∧
+      (∀ u ∈ Set.Icc (2 : ℝ) 5,
+        bezierQuantile 3 shiftedCounterexampleX counterexampleZ
+          (bezierCdf 3 shiftedCounterexampleX counterexampleZ u) = u) ∧
+      (volume.restrict (Set.Icc (0 : ℝ) 1)).map
+          (bezierQuantile 3 shiftedCounterexampleX counterexampleZ) =
+        bezierMeasure 3 shiftedCounterexampleX counterexampleZ := by
+  have hvalid : (shiftedCounterexampleX, counterexampleZ) ∈ bezierValidSet 3 2 5 := by
+    have hcz := counterexample_mem_bezierValidSet_diff_bezierMonotoneSet.1
+    rw [mem_bezierValidSet_iff]
+    refine ⟨by simp [shiftedCounterexampleX], by simp [shiftedCounterexampleX, Fin.last],
+      hcz.2.2.1, hcz.2.2.2.1, ?_, ?_⟩
+    · intro t _
+      have hcd : ∀ i : Fin 3,
+          controlDiff shiftedCounterexampleX i = 3 * controlDiff counterexampleX i := by
+        rintro ⟨i, hi⟩
+        have s0 : shiftedCounterexampleX 0 = 2 := rfl
+        have s1 : shiftedCounterexampleX 1 = 19 / 5 := rfl
+        have s2 : shiftedCounterexampleX 2 = 16 / 5 := rfl
+        have s3 : shiftedCounterexampleX 3 = 5 := rfl
+        have c0 : counterexampleX 0 = 0 := rfl
+        have c1 : counterexampleX 1 = 3 / 5 := rfl
+        have c2 : counterexampleX 2 = 2 / 5 := rfl
+        have c3 : counterexampleX 3 = 1 := rfl
+        rcases i with _ | _ | _ | i
+        · have hs : controlDiff shiftedCounterexampleX ⟨0, hi⟩ = 9 / 5 := by
+            change shiftedCounterexampleX 1 - shiftedCounterexampleX 0 = 9 / 5
+            rw [s0, s1]; norm_num
+          have hc : controlDiff counterexampleX ⟨0, hi⟩ = 3 / 5 := by
+            change counterexampleX 1 - counterexampleX 0 = 3 / 5
+            rw [c0, c1]; norm_num
+          rw [hs, hc]; norm_num
+        · have hs : controlDiff shiftedCounterexampleX ⟨1, hi⟩ = -3 / 5 := by
+            change shiftedCounterexampleX 2 - shiftedCounterexampleX 1 = -3 / 5
+            rw [s1, s2]; norm_num
+          have hc : controlDiff counterexampleX ⟨1, hi⟩ = -1 / 5 := by
+            change counterexampleX 2 - counterexampleX 1 = -1 / 5
+            rw [c1, c2]; norm_num
+          rw [hs, hc]; norm_num
+        · have hs : controlDiff shiftedCounterexampleX ⟨2, hi⟩ = 9 / 5 := by
+            change shiftedCounterexampleX 3 - shiftedCounterexampleX 2 = 9 / 5
+            rw [s2, s3]; norm_num
+          have hc : controlDiff counterexampleX ⟨2, hi⟩ = 3 / 5 := by
+            change counterexampleX 3 - counterexampleX 2 = 3 / 5
+            rw [c2, c3]; norm_num
+          rw [hs, hc]; norm_num
+        · omega
+      have hderiv : deriv (bezierCoord 3 shiftedCounterexampleX) t =
+          3 * deriv (bezierCoord 3 counterexampleX) t := by
+        rw [deriv_bezierCoord, deriv_bezierCoord]
+        simp_rw [hcd]
+        have hsum :
+            (∑ i : Fin 3,
+              (bernsteinPolynomial ℝ (3 - 1) i).eval t *
+                (3 * controlDiff counterexampleX i)) =
+              3 * ∑ i : Fin 3,
+                (bernsteinPolynomial ℝ (3 - 1) i).eval t *
+                  controlDiff counterexampleX i := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          ring
+        rw [hsum]
+        ring
+      rw [hderiv, deriv_bezierCoord_counterexampleX]
+      have hpos : 0 < (8 / 5 : ℝ) * (t - 1 / 2) ^ 2 + 1 / 5 := by positivity
+      linarith [show (8 / 5 : ℝ) * t ^ 2 - (8 / 5 : ℝ) * t + (3 / 5 : ℝ) =
+        (8 / 5 : ℝ) * (t - 1 / 2) ^ 2 + 1 / 5 by ring]
+    · intro t _
+      rw [deriv_bezierCoord_counterexampleZ]
+      positivity
+  refine ⟨hvalid, ?_, ?_, ?_, ?_⟩
+  · rw [deriv_bezierCoord_counterexampleZ]
+    norm_num
+  · intro q hq
+    have hc := bezierCdf_bezierQuantile hvalid hq
+    dsimp only at hc
+    exact hc
+  · intro u hu
+    have hq := bezierQuantile_bezierCdf hvalid hu
+    dsimp only at hq
+    exact hq
+  · have hm := map_volume_Icc_bezierQuantile_eq_bezierMeasure hvalid
+    dsimp only at hm
+    exact hm
 
 /-- Parametric change-of-variables formula for integrating any measurable function against
 `bezierMeasure`. -/
@@ -660,6 +762,7 @@ theorem empiricalCdfOfFintype_eq_one_of_forall_le {κ : Type*} [Fintype κ] [Non
 $\frac{1}{m} \sum_{j=0}^{m-1} (F_m(X_j) - P_z(t_j; n, \mathbf{z}))^2$ for fitting a degree-$n$
 Bézier cumulative distribution function to a nonempty sample $X : \mathrm{Fin}\, m \to \mathbb{R}$
 at parameters $t : \mathrm{Fin}\, m \to \mathbb{R}$. -/
+@[expose]
 noncomputable def bezierMseObj {m : ℕ} [NeZero m] (X : Fin m → ℝ) (n : ℕ)
     (z : Fin (n + 1) → ℝ) (t : Fin m → ℝ) : ℝ :=
   (1 / (m : ℝ)) * ∑ j : Fin m, (empiricalCdfOfFintype X (X j) - bezierCoord n z (t j)) ^ 2

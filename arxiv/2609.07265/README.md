@@ -1,5 +1,7 @@
 # Fold and Cusp Bifurcations in Mass Action Networks via Dual Equations (`arXiv:2609.07265v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Murad Banaji, *"On the computation of fold and cusp bifurcations in mass action networks via dual equations"* (`arXiv:2609.07265v1`, `FoldCusp.tex`).
 
 Every definition, construction, lemma, proposition, theorem, corollary, and worked example in the compiled manuscript is formalized inside `namespace Papers.arxiv_2609_07265` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) — with zero `sorry`s, zero external megatheorems, and zero open-conjecture or preprint hypotheses. Four source discrepancies identified during verification have machine-checked counterexamples and adjusted formulations or corrected characterizations documented in `## Formalization Notes` (Proposition 11(b), Proposition 27 converse, Example 2 line 164, and Appendix A.4 Claim 3 sub-identities).

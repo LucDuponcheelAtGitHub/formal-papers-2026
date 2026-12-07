@@ -57,7 +57,12 @@ This module formalizes the main theorems and open conjecture of Hang, Tam, and V
 
 ## Formalization Notes
 
-None.
+The standing assumption of `Depth_Powers_Cover_Tree.tex` (Section 2.2, line 192) that `G` has no
+isolated vertices is replaced by the strictly weaker sharp condition `G.edgeSet.Nonempty` (which
+holds for every nonempty graph with no isolated vertices, extends the results to graphs with
+isolated vertices whenever `E(G)` is nonempty, and avoids the degenerate edge-empty case where
+`J(G) = S` and `S / J(G)^{(t)} = 0`). The standing `1 ≤ t` condition is also stated explicitly
+in Corollary 2.12 (`depth_quotientIdealObj_coverIdeal_pow_eq_of_isAcyclic`).
 -/
 
 public section

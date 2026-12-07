@@ -1,8 +1,10 @@
-# Formalization of *On the Sequence Reconstruction Problem for the Single-Deletion Two-Substitution Channel* (`arXiv:2601.07547v1`)
+# Formalization of *On the Sequence Reconstruction Problem for the Single-Deletion Two-Substitution Channel* (`arXiv:2601.07547v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of Wentu Song, Kui Cai, and Tony Q. S. Quek,
 *On the Sequence Reconstruction Problem for the Single-Deletion Two-Substitution Channel*
-(`arXiv:2601.07547v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2601.07547v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Scope & Summary of Results
@@ -15,7 +17,7 @@ $d_{\mathrm{H}}(\bm x, \bm x') \ge 2$ are formalized and proved in `namespace Pa
 (`main_thm_upper`, together with the read-coverage and reconstruction-code corollaries
 `readCoverage_delSubBall_le` and `isReconstructionCode_delSubBall_of_minDist`).
 
-During formalization, four linked discrepancies were identified in `arXiv:2601.07547v1` (fully
+During formalization, four linked discrepancies were identified in `arXiv:2601.07547v2` (fully
 documented with formal counterexamples and sharp repairs in [Formalization Notes](#formalization-notes)):
 
 1. **Claim 8 Part 2.2) & Claim 8' Part 2.2)** (`lines 2508–2510, 2740–2746, 2777–2779`): when
@@ -76,7 +78,7 @@ documented with formal counterexamples and sharp repairs in [Formalization Notes
 - **Title**: *On the Sequence Reconstruction Problem for the Single-Deletion Two-Substitution Channel*
 - **Author(s)**: Wentu Song, Kui Cai, Tony Q. S. Quek
 - **Copyright**: Copyright © 2026 Wentu Song, Kui Cai, Tony Q. S. Quek (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.07547 (`arXiv:2601.07547v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2601.07547 (`arXiv:2601.07547v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -85,7 +87,7 @@ documented with formal counterexamples and sharp repairs in [Formalization Notes
 
 This section records mathematical discrepancies found in the compiled TeX source
 (`Reconstruction_Codes_for_Single-deletion_two-substitution_channel_-_arXiv.tex`,
-`arXiv:2601.07547v1`) of Wentu Song, Kui Cai, and Tony Q. S. Quek, *On the Sequence Reconstruction
+`arXiv:2601.07547v2`) of Wentu Song, Kui Cai, and Tony Q. S. Quek, *On the Sequence Reconstruction
 Problem for the Single-Deletion Two-Substitution Channel*, together with formal counterexamples and
 sharp repairs proved in `Papers.arxiv_2601_07547` under standard Lean axioms.
 

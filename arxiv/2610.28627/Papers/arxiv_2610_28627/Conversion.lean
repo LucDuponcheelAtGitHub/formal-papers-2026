@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v2),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalizes Section 3.3 (`MM-rewritten-updated.tex:1178–1268`, Lemma 3.4) and Sections 4.1–4.2
 plus Remark 4.5 (`sec:conversion`, `MM-rewritten-updated.tex:1269–1589`) of Rafael Pass,
 *"Matrix Multiplication from Polynomial Packings: A Constructive and Elementary Proof of
-$\omega \le 9/4$"* (`arXiv:2610.28627v1`), under standard Lean axioms, using inline Lagrange
+$\omega \le 9/4$"* (`arXiv:2610.28627v2`), under standard Lean axioms, using inline Lagrange
 left-input separation (`isSLDegen_separate`) and the computable identity constructor
 (`fixedMatMulIdentity`).
 

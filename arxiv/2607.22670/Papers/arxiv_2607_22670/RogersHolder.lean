@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nimai Sarkar, Gobinda Ghosh, "Kernel-Type
    Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on
-   Time Scales", arXiv:2607.22670v2, https://arxiv.org/abs/2607.22670v2. Original paper copyright
+   Time Scales", arXiv:2607.22670v1, https://arxiv.org/abs/2607.22670v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 Formalization of Theorems 3.7, 3.10, and 3.13, Corollary 3.12, and the unit-kernel specialization
 (Remark 3.9) from Nimai Sarkar and Gobinda Ghosh, *Kernel-Type Fractional Extensions of Reverse
-Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on Time Scales* (`arXiv:2607.22670v2`,
+Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on Time Scales* (`arXiv:2607.22670v1`,
 Section 3, lines 504–1099):
 1. **Theorem 3.7 (`theorem_3_7_kernel_reverse_rogers_holder`)**: two-sided Kittaneh--Manasrah-type
    kernel reverse Rogers--Hölder inequality for conjugate exponents $p, q > 1$ ($1/p + 1/q = 1$).

@@ -21,7 +21,7 @@ import Mathlib.Combinatorics.SimpleGraph.Paths
 # P-Switches and Structural Lemmas on Pseudoforests
 
 This module formalizes the foundational Section 5 lemmas of
-`arXiv:2603.07439v1` (*2-switch: transition and stability on forests and pseudoforests* by
+`arXiv:2603.07439v3` (*2-switch: transition and stability on forests and pseudoforests* by
 Victor N. Schvöllner, Adrián Pastine, and Daniel A. Jaume) on canonical `Mathlib` and
 `PaperLib` carriers under standard Lean axioms.
 

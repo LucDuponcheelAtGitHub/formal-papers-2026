@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harrison Lemley and David Chew,
 "The sum-product conjecture holds for fixed-field lattice product constructions",
-arXiv:2610.26737 (v1), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
+arXiv:2610.26737 (v2), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -65,18 +65,18 @@ multiplicative saving in a fixed number field $F$, proved under standard Lean ax
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2610.26737v1`):
-  * `\label{lem:ideal-divisors}`: `Papers.arxiv_2610_26737.idealDivisorCount`,
+* `main.tex` (`arXiv:2610.26737v2`):
+  * Section 4.1, Lemma 4.1: `Papers.arxiv_2610_26737.idealDivisorCount`,
     `Papers.arxiv_2610_26737.finite_idealDivisors`,
     `Papers.arxiv_2610_26737.exists_idealDivisorCount_le_absNorm_rpow`.
-  * `\label{lem:integral-factorizations}`: `Papers.arxiv_2610_26737.mulFactorizationCount`,
+  * Section 4.1, Lemma 4.2: `Papers.arxiv_2610_26737.mulFactorizationCount`,
     `Papers.arxiv_2610_26737.sum_mulFactorizationCount_eq_sq`,
     `Papers.arxiv_2610_26737.exists_mulFactorizationCount_le_rpow`.
-  * `\label{cor:coefficient-products}`:
+  * Section 4.1, Corollary 4.3:
     `Papers.arxiv_2610_26737.exists_ncard_mul_self_ge_of_isAdmissibleCoeffSet`,
     `Papers.arxiv_2610_26737.exists_ncard_mul_self_ge_of_isAdmissibleCoeffFamily`,
     `Papers.arxiv_2610_26737.eventually_ncard_mul_self_ge_rpow_of_isAdmissibleCoeffFamily`.
-  * `\label{lem:scale-forcing}`, `\label{eq:forced-scales}`:
+  * Section 4.2, Lemma 4.4 and equation (4.1):
     `Papers.arxiv_2610_26737.exists_scale_forcing_of_product_saving`,
     `Papers.arxiv_2610_26737.exists_forced_scales_of_isMulLatticeSetAt`.
 

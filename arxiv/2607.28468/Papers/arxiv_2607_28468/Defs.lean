@@ -42,7 +42,7 @@ operators, and continuous-time integrated memory feedback.
   (`Continuous and sampled hidden-variable elimination`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_28468
 
@@ -61,27 +61,27 @@ def blockJacobian (A : Matrix ι₁ ι₁ R) (B : Matrix ι₁ ι₂ R)
 /-- Definitional unfolding of `blockJacobian`. -/
 theorem blockJacobian_def (A : Matrix ι₁ ι₁ R) (B : Matrix ι₁ ι₂ R)
     (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R) :
-    blockJacobian A B C D = Matrix.fromBlocks A B C D := rfl
+    blockJacobian A B C D = Matrix.fromBlocks A B C D := by rfl
 
 @[simp]
 theorem blockJacobian_apply_inl_inl (A : Matrix ι₁ ι₁ R) (B : Matrix ι₁ ι₂ R)
     (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R) (i j : ι₁) :
-    blockJacobian A B C D (Sum.inl i) (Sum.inl j) = A i j := rfl
+    blockJacobian A B C D (Sum.inl i) (Sum.inl j) = A i j := by rfl
 
 @[simp]
 theorem blockJacobian_apply_inl_inr (A : Matrix ι₁ ι₁ R) (B : Matrix ι₁ ι₂ R)
     (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R) (i : ι₁) (j : ι₂) :
-    blockJacobian A B C D (Sum.inl i) (Sum.inr j) = B i j := rfl
+    blockJacobian A B C D (Sum.inl i) (Sum.inr j) = B i j := by rfl
 
 @[simp]
 theorem blockJacobian_apply_inr_inl (A : Matrix ι₁ ι₁ R) (B : Matrix ι₁ ι₂ R)
     (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R) (i : ι₂) (j : ι₁) :
-    blockJacobian A B C D (Sum.inr i) (Sum.inl j) = C i j := rfl
+    blockJacobian A B C D (Sum.inr i) (Sum.inl j) = C i j := by rfl
 
 @[simp]
 theorem blockJacobian_apply_inr_inr (A : Matrix ι₁ ι₁ R) (B : Matrix ι₁ ι₂ R)
     (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R) (i j : ι₂) :
-    blockJacobian A B C D (Sum.inr i) (Sum.inr j) = D i j := rfl
+    blockJacobian A B C D (Sum.inr i) (Sum.inr j) = D i j := by rfl
 
 @[simp]
 theorem blockJacobian_map {S : Type*} [NonAssocSemiring R] [NonAssocSemiring S]
@@ -126,7 +126,7 @@ theorem isCoupledDiscreteTrajectory_def [Fintype ι₁] [Fintype ι₂] [NonUnit
     (A : Matrix ι₁ ι₁ R) (B : Matrix ι₁ ι₂ R) (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R)
     (q : ℕ → ι₁ → R) (z : ℕ → ι₂ → R) :
     IsCoupledDiscreteTrajectory A B C D q z =
-      ∀ n : ℕ, q (n + 1) = A *ᵥ q n + B *ᵥ z n ∧ z (n + 1) = C *ᵥ q n + D *ᵥ z n := rfl
+      ∀ n : ℕ, q (n + 1) = A *ᵥ q n + B *ᵥ z n ∧ z (n + 1) = C *ᵥ q n + D *ᵥ z n := by rfl
 
 /-- Equivalence between `IsCoupledDiscreteTrajectory` and evolution under `blockJacobian`. -/
 theorem isCoupledDiscreteTrajectory_iff_blockJacobian [Fintype ι₁] [Fintype ι₂]
@@ -154,7 +154,7 @@ def lagKernel [Fintype ι₂] [DecidableEq ι₂] [Semiring R]
 /-- Definitional unfolding of `lagKernel`. -/
 theorem lagKernel_def [Fintype ι₂] [DecidableEq ι₂] [Semiring R]
     (B : Matrix ι₁ ι₂ R) (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R) (k : ℕ) :
-    lagKernel B C D k = B * D ^ (k - 1) * C := rfl
+    lagKernel B C D k = B * D ^ (k - 1) * C := by rfl
 
 theorem lagKernel_one [Fintype ι₂] [DecidableEq ι₂] [Semiring R]
     (B : Matrix ι₁ ι₂ R) (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R) :
@@ -191,7 +191,7 @@ theorem schurResolvent_def {ι₁ ι₂ R : Type*} [DecidableEq ι₁] [Fintype 
     [CommRing R] (A : Matrix ι₁ ι₁ R) (B : Matrix ι₁ ι₂ R)
     (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R) (ζ : R) :
     schurResolvent A B C D ζ =
-      ζ • (1 : Matrix ι₁ ι₁ R) - A - B * (ζ • (1 : Matrix ι₂ ι₂ R) - D)⁻¹ * C := rfl
+      ζ • (1 : Matrix ι₁ ι₁ R) - A - B * (ζ • (1 : Matrix ι₂ ι₂ R) - D)⁻¹ * C := by rfl
 
 /-- `j`-th discrete resolvent moment `𝒩_j = B (I_m - D)^{-(j + 1)} C`. -/
 noncomputable def resolventMoment {ι₁ ι₂ R : Type*} [Fintype ι₂] [DecidableEq ι₂]
@@ -203,7 +203,7 @@ noncomputable def resolventMoment {ι₁ ι₂ R : Type*} [Fintype ι₂] [Decid
 theorem resolventMoment_def {ι₁ ι₂ R : Type*} [Fintype ι₂] [DecidableEq ι₂]
     [CommRing R] (B : Matrix ι₁ ι₂ R) (C : Matrix ι₂ ι₁ R)
     (D : Matrix ι₂ ι₂ R) (j : ℕ) :
-    resolventMoment B C D j = B * ((1 - D)⁻¹ ^ (j + 1)) * C := rfl
+    resolventMoment B C D j = B * ((1 - D)⁻¹ ^ (j + 1)) * C := by rfl
 
 @[simp]
 theorem resolventMoment_zero {ι₁ ι₂ R : Type*} [Fintype ι₂] [DecidableEq ι₂]
@@ -215,7 +215,7 @@ theorem resolventMoment_zero {ι₁ ι₂ R : Type*} [Fintype ι₂] [DecidableE
 theorem resolventMoment_succ {ι₁ ι₂ R : Type*} [Fintype ι₂] [DecidableEq ι₂]
     [CommRing R] (B : Matrix ι₁ ι₂ R) (C : Matrix ι₂ ι₁ R)
     (D : Matrix ι₂ ι₂ R) (j : ℕ) :
-    resolventMoment B C D (j + 1) = B * ((1 - D)⁻¹ ^ (j + 2)) * C := rfl
+    resolventMoment B C D (j + 1) = B * ((1 - D)⁻¹ ^ (j + 2)) * C := by rfl
 
 /-- Expressing `resolventMoment` via the inverse of `(1 - D) ^ (j + 1)` when `1 - D` is a unit. -/
 theorem resolventMoment_eq_inv_pow {ι₁ ι₂ R : Type*} [Fintype ι₂] [DecidableEq ι₂]
@@ -285,7 +285,7 @@ noncomputable def slowModeResolventOperator {ι₁ ι₂ R : Type*} [DecidableEq
 theorem slowModeResolventOperator_def {ι₁ ι₂ R : Type*} [DecidableEq ι₁]
     [Fintype ι₂] [DecidableEq ι₂] [CommRing R]
     (B : Matrix ι₁ ι₂ R) (C : Matrix ι₂ ι₁ R) (D : Matrix ι₂ ι₂ R) :
-    slowModeResolventOperator B C D = 1 + resolventMoment B C D 1 := rfl
+    slowModeResolventOperator B C D = 1 + resolventMoment B C D 1 := by rfl
 
 /-- Oblique spectral projection `Q = I_d - r ℓᵀ` onto the complement of a simple slow mode with
 right null-vector `r` and left null-vector `ℓ`. -/
@@ -296,7 +296,7 @@ def slowModeComplementProj {ι₁ R : Type*} [DecidableEq ι₁] [CommRing R]
 /-- Definitional unfolding of `slowModeComplementProj`. -/
 theorem slowModeComplementProj_def {ι₁ R : Type*} [DecidableEq ι₁] [CommRing R]
     (r l : ι₁ → R) :
-    slowModeComplementProj r l = 1 - Matrix.vecMulVec r l := rfl
+    slowModeComplementProj r l = 1 - Matrix.vecMulVec r l := by rfl
 
 @[simp]
 theorem slowModeComplementProj_mulVec {ι₁ R : Type*} [Fintype ι₁] [DecidableEq ι₁] [CommRing R]
@@ -356,7 +356,7 @@ noncomputable def slowModeGamma {ι₁ ι₂ R : Type*} [Fintype ι₁] [Decidab
 theorem slowModeGamma_def {ι₁ ι₂ R : Type*} [Fintype ι₁] [DecidableEq ι₁]
     [Fintype ι₂] [DecidableEq ι₂] [CommRing R] (B : Matrix ι₁ ι₂ R) (C : Matrix ι₂ ι₁ R)
     (D : Matrix ι₂ ι₂ R) (r l : ι₁ → R) :
-    slowModeGamma B C D r l = l ⬝ᵥ (slowModeResolventOperator B C D *ᵥ r) := rfl
+    slowModeGamma B C D r l = l ⬝ᵥ (slowModeResolventOperator B C D *ᵥ r) := by rfl
 
 /-- Integrated continuous-time memory feedback `𝒳_0 = -B_c D_c⁻¹ C_c` generated by eliminating a
 Hurwitz-stable hidden state `s` in `dq/dt = A_c q + B_c s`, `ds/dt = C_c q + D_c s`. -/
@@ -368,7 +368,7 @@ noncomputable def continuousIntegratedFeedback {ι₁ ι₂ R : Type*} [Fintype 
 /-- Definitional unfolding of `continuousIntegratedFeedback`. -/
 theorem continuousIntegratedFeedback_def {ι₁ ι₂ R : Type*} [Fintype ι₂] [DecidableEq ι₂]
     [CommRing R] (B_c : Matrix ι₁ ι₂ R) (C_c : Matrix ι₂ ι₁ R) (D_c : Matrix ι₂ ι₂ R) :
-    continuousIntegratedFeedback B_c C_c D_c = -(B_c * D_c⁻¹ * C_c) := rfl
+    continuousIntegratedFeedback B_c C_c D_c = -(B_c * D_c⁻¹ * C_c) := by rfl
 
 end Resolvent
 

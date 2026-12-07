@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ Borel range-selection refinement for disintegrations of Radon measures.
 
 ## Source correspondence
 
-Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`).
+Source: `markov_measure_v4.tex` (`arXiv:2605.29036v2`).
 
 - Section `\label{subsec_vague_compact}`: counterexamples
   `not_isCompact_vagueRadon_exhaustion_eq`, `not_isCompact_vagueProb_exhaustion_eq` and repaired

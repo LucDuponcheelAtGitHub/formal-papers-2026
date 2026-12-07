@@ -46,9 +46,9 @@ This module develops the probabilistic primitives used in the upper- and lower-b
 ## Source correspondence
 
 `submission_arxiv2026.tex` (`arXiv:2607.06082v1`, Section 3):
-- `\label{GeneralLovaszLocal}`, `\label{eq:LLL}`: `general_lovasz_local_lemma_le`,
+- Theorem 6, Eq. (1) (`submission_arxiv2026.tex:175-182`): `general_lovasz_local_lemma_le`,
   `general_lovasz_local_lemma_pos`, `exists_forall_notMem_of_general_lovasz_local_lemma_filter`.
-- `\label{lem:chernoff}`, `\label{eq:chernoff}`: `binomial_real_ge_add_le_exp`,
+- Lemma 7, Eq. (2) (`submission_arxiv2026.tex:187-195`): `binomial_real_ge_add_le_exp`,
   `measureReal_ge_add_le_exp_of_hasLaw_binomial`.
 - Section 3.1: `uniformColoringMeasure`, `isEventDependencyDigraph_uniformColoringMeasure`,
   `uniformColoringMeasure_real_monochromatic`, `uniformColoringMeasure_real_ncard_image_le_two`.

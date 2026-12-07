@@ -41,7 +41,7 @@ standard Lean axioms inside `namespace Papers.arxiv_2607_20677`.
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- Theorem 1.1 (`\label{th: main summary 1}`, lines 196–223 and proof lines 789–795):
+- Theorem 1.1 (lines 196–223 and proof lines 789–795):
   `theorem11_nonopen_counterexample` refutes the literal non-open statement when both
   `U ∈ 𝓝 (x k)` and `lowerLevelSet (ofRealFn f) (f (x 0)) ⊆ U` are omitted.
 -/

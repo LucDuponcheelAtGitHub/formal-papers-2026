@@ -1,5 +1,7 @@
 # Norm-Optimal Model Order Reduction in Reproducing Kernel Hilbert Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Norm-optimal model order reduction in reproducing kernel Hilbert spaces* (`arXiv:2610.28224`).
 
 ## Formalization Notes
@@ -114,7 +116,7 @@ The notes below record formalization findings for *Norm-optimal model order redu
 - **Title**: *Norm-optimal model order reduction in reproducing kernel Hilbert spaces*
 - **Author(s)**: Tamás Dózsa, Andrea Angino, Rolf Krause, Matthias Voigt
 - **Copyright**: Copyright © 2026 Tamás Dózsa, Andrea Angino, Rolf Krause, Matthias Voigt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.28224 (`arXiv:2610.28224`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2610.28224 (`arXiv:2610.28224v1`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

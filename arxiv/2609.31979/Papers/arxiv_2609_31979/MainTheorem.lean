@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Gonçalves, "A component-wise
-   inequality for permutation matches", arXiv:2609.31979 (v3),
+   inequality for permutation matches", arXiv:2609.31979 (v1),
    https://arxiv.org/abs/2609.31979. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import PaperLib.Combinatorics.Derangements.AnagramBalancing
 # Main Inequality: Component-Wise Majorization for Permutation Matches
 
 This module proves Theorem `thm:main` of Felipe Gonçalves, *A component-wise inequality for
-permutation matches* (`arXiv:2609.31979v3`): whenever `n, m ∈ \mathscr{N}_{d,q}` satisfy
+permutation matches* (`arXiv:2609.31979v1`): whenever `n, m ∈ \mathscr{N}_{d,q}` satisfy
 `n ≺_{maj} m`, the decreasing rearrangement of the match vector satisfies `\mathscr{D}_n^↓ ≤
 \mathscr{D}_m^↓` component-wise, equivalently `#{\pi ∈ S_d | D_m(\pi) ≤ k} ≤
 #{\pi ∈ S_d | D_n(\pi) ≤ k}` for every `k : ℕ`.

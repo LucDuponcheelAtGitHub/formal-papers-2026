@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "The Class
-   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v2),
+   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v1),
    https://arxiv.org/abs/2609.02389. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Abel
 
 This module formalizes the structural lemmas on degree-$3$ (cubic) vertices in finite maximal
 planar graphs and the complete proof of the cubic case of the class edge-reconstruction bound
-(`arXiv:2609.02389v2`, under standard Lean axioms):
+(`arXiv:2609.02389v1`, under standard Lean axioms):
 
 * Two adjacent cubic vertices in a maximal planar graph force the graph to be isomorphic to $K_4$
   (`iso_completeGraph_fin_four_of_adj_cubic`).
@@ -45,7 +45,7 @@ planar graphs and the complete proof of the cubic case of the class edge-reconst
 ## Source correspondence
 
 Citing `maximal_planar_edge_reconstruction_v2.tex`
-(`arXiv:2609.02389v2`):
+(`arXiv:2609.02389v1`):
 * : `iso_completeGraph_fin_four_of_adj_cubic`.
 * : `not_adj_of_vdeg_eq_three`,
   `isMaximalPlanarGraph_induce_compl_of_vdeg_eq_three`,

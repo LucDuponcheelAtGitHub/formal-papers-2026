@@ -59,11 +59,11 @@ Yong Su, *Solutions to several problems on infinite sumset configurations* (`arX
 ## Source correspondence
 
 * `sections/integers_B.tex`:
-  * `\label{IB:thm:hierarchy}` and remarks (lines 700–719, 961–975): `CondF`, `CondN`,
+  * Theorem 12.8 and remarks (lines 700–719, 961–975): `CondF`, `CondN`,
     `thm_hierarchy`, `condF_of_levelSet`, `qInd_iff`.
-  * `\label{IB:ex:tree}` (lines 977–1006): `treeProb`, `ex_tree`.
-  * `\label{IB:ex:half}` (lines 1008–1018): `halfSet`, `ex_half`.
-  * `\label{IB:ex:rigid}` (lines 1020–1035): `rigidCounterSet`, `ex_rigid`, `thm_hierarchy_strict`.
+  * Example 12.14 (lines 977–1006): `treeProb`, `ex_tree`.
+  * Example 12.15 (lines 1008–1018): `halfSet`, `ex_half`.
+  * Example 12.16 (lines 1020–1035): `rigidCounterSet`, `ex_rigid`, `thm_hierarchy_strict`.
 
 ## Formalization Notes
 

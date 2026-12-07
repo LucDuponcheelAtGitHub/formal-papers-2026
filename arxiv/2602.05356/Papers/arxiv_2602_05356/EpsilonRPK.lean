@@ -22,14 +22,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Deterministic `ε`-RPK and Theorems 1 & 2 (`arXiv:2602.05356`)
 
-This module formalizes the deterministic recursive `ε`-RPK protocol (Figure 3 / `\label{fig2}`,
+This module formalizes the deterministic recursive `ε`-RPK protocol (Figure 3,
 `main.tex:500-543`) and completes the proofs of Theorems 1 and 2 (`main.tex:85-94`):
 
 * `baseEpsilonBA`, `combineRPK`, `exists_epsilonRPK`: deterministic recursive `ε`-BA protocol
   with bit complexity at most `6 * k * n * Nat.clog 2 n + n`.
-* `thm_epsilon_ba_intro` (`\label{thm:epsilon-ba-intro}`, `main.tex:85-87`): deterministic `ε`-BA
+* `thm_epsilon_ba_intro` (Theorem 1, `main.tex:85-87`): deterministic `ε`-BA
   with `O(n log n)` communication complexity for `f < n (1/3 - ε)`.
-* `thm_extractable_ba_intro` (`\label{thm:extractable-ba-intro}`, `main.tex:92-94`) and
+* `thm_extractable_ba_intro` (Theorem 2, `main.tex:92-94`) and
   `thm_extractable_ba_all_f`: deterministic Extractable BA with `O(f log f)` communication
   complexity for `f < n (1/3 - ε)`.
 -/
@@ -1171,13 +1171,13 @@ private theorem nat_clog2_le_real_log {n : ℕ} (hn : 2 ≤ n) :
   rw [div_mul_eq_mul_div, le_div_iff₀ hlog2_pos]
   linarith
 
-/-- **Theorem 1 (`\label{thm:epsilon-ba-intro}`, `main.tex:85-87`)**: for any constant
-`ε ∈ (0, 1/3)`, there exists a constant `C > 0` such that for all `n ≥ 2` and all `f` with
+/-- **Theorem 1 (`main.tex:85-87`)**: for any constant
+`ε ∈ (0, 1/3)`, there exists a constant `C > 0` such that for all `n, f` with
 `f < n (1/3 - ε)`, there exists a deterministic `ε`-BA protocol on `Fin n` with communication
 complexity at most `C * n * log n` (`O(n log n)`). -/
 theorem thm_epsilon_ba_intro {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 3) :
     ∃ C : ℝ, 0 < C ∧
-      ∀ (n f : ℕ), 2 ≤ n → (f : ℝ) < (n : ℝ) * (1 / 3 - ε) →
+      ∀ (n f : ℕ), (f : ℝ) < (n : ℝ) * (1 / 3 - ε) →
         ∃ (S : Type) (R : ℕ) (π : Protocol (Fin n) S (Option (List Bool))),
           SolvesEpsilonBA π ε f R ∧
           ∀ (F : Finset (Fin n)) (adv : ℕ → Fin n → Fin n → Option (List Bool)) (x : Fin n → Bool),
@@ -1186,38 +1186,56 @@ theorem thm_epsilon_ba_intro {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 3) :
   obtain ⟨k, hk_pos, hrpk⟩ := exists_epsilonRPK hε0 hε1
   have hlog2_pos : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
   let C : ℝ := (12 * (k : ℝ) + 1) / Real.log 2
-  refine ⟨C, by positivity, fun n f hn hf => ?_⟩
-  obtain ⟨S, R, π, hsol, hbits⟩ := hrpk n
-  refine ⟨S, R, π, hsol f hf, fun F adv x _ => ?_⟩
-  have hbR : (correctBitsSent π F adv x R : ℝ) ≤
-      6 * (k : ℝ) * (n : ℝ) * (Nat.clog 2 n : ℝ) + (n : ℝ) := by
-    exact_mod_cast hbits F adv x
-  have hclog := nat_clog2_le_real_log hn
-  have hlog2_le : Real.log (2 : ℝ) ≤ Real.log (n : ℝ) :=
-    Real.log_le_log (by norm_num) (by exact_mod_cast hn)
-  have h1_le : (1 : ℝ) ≤ Real.log (n : ℝ) / Real.log 2 := by
-    rw [le_div_iff₀ hlog2_pos]; linarith
-  have hn_nonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hk_nonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  calc (correctBitsSent π F adv x R : ℝ)
-      ≤ 6 * (k : ℝ) * (n : ℝ) * ((2 / Real.log 2) * Real.log (n : ℝ)) +
-          (n : ℝ) * (Real.log (n : ℝ) / Real.log 2) := by
-        have h1 : 6 * (k : ℝ) * (n : ℝ) * (Nat.clog 2 n : ℝ) ≤
-            6 * (k : ℝ) * (n : ℝ) * ((2 / Real.log 2) * Real.log (n : ℝ)) :=
-          mul_le_mul_of_nonneg_left hclog (by positivity)
-        have h2 : (n : ℝ) ≤ (n : ℝ) * (Real.log (n : ℝ) / Real.log 2) :=
-          le_mul_of_one_le_right hn_nonneg h1_le
-        linarith
-    _ = C * (n : ℝ) * Real.log (n : ℝ) := by
-        dsimp only [C]; ring
+  refine ⟨C, by positivity, fun n f hf => ?_⟩
+  by_cases hn2 : n < 2
+  · refine ⟨Bool, 1, baseEpsilonBA n, baseEpsilonBA_solves (by omega) hε0 hf, fun F adv x _ => ?_⟩
+    have hzero : correctBitsSent (baseEpsilonBA n) F adv x 1 = 0 := by
+      rw [correctBitsSent_eq_sum]
+      refine Finset.sum_eq_zero fun r _ => Finset.sum_eq_zero fun i _ =>
+        Finset.sum_eq_zero fun j _ => ?_
+      have hj0 : j.val = 0 := by omega
+      simp [baseEpsilonBA, hj0]
+    have hlog_nn : 0 ≤ (n : ℝ) * Real.log (n : ℝ) := by
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hn2) with hlt | h1
+      · have hn0 : n = 0 := by omega
+        subst hn0; simp
+      · have hn1 : n = 1 := by omega
+        subst hn1; simp
+    rw [hzero, Nat.cast_zero, mul_assoc]
+    exact mul_nonneg (by positivity) hlog_nn
+  · have hn : 2 ≤ n := by omega
+    obtain ⟨S, R, π, hsol, hbits⟩ := hrpk n
+    refine ⟨S, R, π, hsol f hf, fun F adv x _ => ?_⟩
+    have hbR : (correctBitsSent π F adv x R : ℝ) ≤
+        6 * (k : ℝ) * (n : ℝ) * (Nat.clog 2 n : ℝ) + (n : ℝ) := by
+      exact_mod_cast hbits F adv x
+    have hclog := nat_clog2_le_real_log hn
+    have hlog2_le : Real.log (2 : ℝ) ≤ Real.log (n : ℝ) :=
+      Real.log_le_log (by norm_num) (by exact_mod_cast hn)
+    have h1_le : (1 : ℝ) ≤ Real.log (n : ℝ) / Real.log 2 := by
+      rw [le_div_iff₀ hlog2_pos]; linarith
+    have hn_nonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have hk_nonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    calc (correctBitsSent π F adv x R : ℝ)
+        ≤ 6 * (k : ℝ) * (n : ℝ) * ((2 / Real.log 2) * Real.log (n : ℝ)) +
+            (n : ℝ) * (Real.log (n : ℝ) / Real.log 2) := by
+          have h1 : 6 * (k : ℝ) * (n : ℝ) * (Nat.clog 2 n : ℝ) ≤
+              6 * (k : ℝ) * (n : ℝ) * ((2 / Real.log 2) * Real.log (n : ℝ)) :=
+            mul_le_mul_of_nonneg_left hclog (by positivity)
+          have h2 : (n : ℝ) ≤ (n : ℝ) * (Real.log (n : ℝ) / Real.log 2) :=
+            le_mul_of_one_le_right hn_nonneg h1_le
+          linarith
+      _ = C * (n : ℝ) * Real.log (n : ℝ) := by
+          dsimp only [C]; ring
 
-/-- **Theorem 2 (`\label{thm:extractable-ba-intro}`, `main.tex:92-94`)**: for any constant
-`ε ∈ (0, 1/3)`, there exists a constant `C > 0` such that for all `n` and `f ≥ 2` with
-`f < n (1/3 - ε)`, there exists a deterministic finitely terminating Extractable BA protocol on
-`Fin n` with authenticated communication complexity at most `C * f * log f` (`O(f log f)`). -/
+/-- **Theorem 2 (`main.tex:92-94`)**: for any constant
+`ε ∈ (0, 1/3)`, there exist a constant `C > 0` and threshold `f₀` such that for all `n` and
+`f ≥ f₀` with `f < n (1/3 - ε)`, there exists a deterministic finitely terminating Extractable BA
+protocol on `Fin n` with authenticated communication complexity at most `C * f * log f`
+(`O(f log f)`). -/
 theorem thm_extractable_ba_intro {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 3) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ (n f : ℕ), 2 ≤ f → (f : ℝ) < (n : ℝ) * (1 / 3 - ε) →
+    ∃ C : ℝ, 0 < C ∧ ∃ f₀ : ℕ,
+      ∀ (n f : ℕ), f₀ ≤ f → (f : ℝ) < (n : ℝ) * (1 / 3 - ε) →
         ∃ (S : Type) (R : ℕ) (π : Protocol (Fin n) S (Option (AuthMsg (Fin n))))
           (extract : Set (AuthMsg (Fin n)) → Option Bool),
           SolvesExtractableBA π extract f R ∧
@@ -1236,7 +1254,7 @@ theorem thm_extractable_ba_intro {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 3) 
   have hlogA_pos : 0 < Real.log A := Real.log_pos hA_gt
   let C : ℝ :=
     (12 * (k : ℝ) * A * (Real.log A / Real.log 2 + 1) + 2 * A) / Real.log 2
-  refine ⟨C, by positivity, fun n f hf2 hf => ?_⟩
+  refine ⟨C, by positivity, 2, fun n f hf2 hf => ?_⟩
   let m := committeeSize ε f
   have ⟨hm_pos, hm_le_n, hf_lt_m⟩ := committeeSize_spec hε1 hf
   have hm_le_real : (m : ℝ) ≤ (f : ℝ) / (1 / 3 - ε) + 1 :=

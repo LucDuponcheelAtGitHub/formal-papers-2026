@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.SpecialFunctions.Trigonometric.Orthogonality
 # Spectral Analysis of Streamwise-Constant Squire and Orr--Sommerfeld Operators
 
 This module formalizes Appendix H (`\label{app.OS-Sq-modes}`) of Božić, Dwivedi, and
-Jovanović (`arXiv:2602.09137v1`), establishing the spectral properties of the streamwise-constant
+Jovanović (`arXiv:2602.09137v3`), establishing the spectral properties of the streamwise-constant
 Squire operator $\mathcal{S}_{k_z} = \partial_{yy} - k_z^2$ (homogeneous Dirichlet BCs on
 $[-1, 1]$) and Orr--Sommerfeld operator $\mathcal{L}_{k_z} = \Delta^{-1}\Delta^2$ (clamped
 Dirichlet and Neumann BCs on $[-1, 1]$):
@@ -68,7 +68,7 @@ Dirichlet and Neumann BCs on $[-1, 1]$):
 
 ## Source correspondence
 
-From `PRF2026_channel_wnl_arxiv_final.tex` (`arXiv:2602.09137v1`):
+From `PRF2026_channel_wnl_arxiv_final.tex` (`arXiv:2602.09137v3`):
 * `\label{app.OS-Sq-modes}`: Appendix H overview.
 * `\label{eq.eigSquire}`: `squireMode`, `squireEigenvalue`, `squireMode_eigen_eq`,
   `integral_squireMode_mul_squireMode`, `ae_eq_zero_of_forall_integral_mul_squireMode_eq_zero`.

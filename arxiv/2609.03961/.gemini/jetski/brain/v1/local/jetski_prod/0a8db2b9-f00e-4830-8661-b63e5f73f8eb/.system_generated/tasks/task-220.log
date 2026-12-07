@@ -1,8 +1,0 @@
-Build completed successfully (10658 jobs).
-duplicate-declarations: checked 17 local modules and 7727 dependency modules; no duplicate declarations.
-axioms: audited 1291 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero"]
-[«arxiv-2609-03961»/Papers_arxiv_2609_03961:default] Axiom audit: 4817 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.NumberTheory.LSeries.GeneralizedRiemannHypothesis.0.PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero.megatheoremAx]
--- Linting passed for «arxiv-2609-03961»/Papers_arxiv_2609_03961:default.
-OK   /work/paper/formalization.yaml
-eligible for public

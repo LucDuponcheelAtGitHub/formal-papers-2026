@@ -1,5 +1,7 @@
 # Twisted Frobenius-Schur Indicators and Character Degree Sums in Dihedral Groups (`arXiv:2605.22127v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Twisted Frobenius-Schur Indicators and Character Degree Sums in Dihedral Groups* by Venkata Subbaiah Yerrapati, Rahul Dixit, and Ajay Kumar Shukla (`arXiv:2605.22127v1`).
 
 All compiled definitions, preliminaries, propositions, lemmas, theorems, corollaries, examples, and the closing remark in `main.tex` (`arXiv:2605.22127v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with disproofs and repairs for the transposed reflection entries in Example 2.5 (Table 1; see [Formalization Notes](#formalization-notes)).

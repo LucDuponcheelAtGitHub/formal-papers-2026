@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness
-   or uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright
+   or uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,8 @@ for `arXiv:2603.26503` (2026-04-22 snapshot) under standard Lean axioms.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{eq:KKTcone}`, `\label{prop:locboundp}`, `\label{ex:failclarke}`.
+  - Equation (4.2) (`paper.tex:736–739`), Proposition 4.6 (`paper.tex:750–752`), Example 2.7
+    (`paper.tex:509–531`).
 -/
 
 public section

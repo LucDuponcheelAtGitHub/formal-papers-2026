@@ -76,32 +76,31 @@ projected gradient--best response operators, and first-order convex calculus pri
 
 Anchored to `root.tex` (`arXiv:2603.17058v1`):
 
-- `\label{prob:asym_game}`, `\label{eq:BR1_def_exist}`:
+- Problem 1 (`root.tex:308`), Eq. (3) (`root.tex:359`):
   `player1BestResponse`, `player1BestResponse_def`, `singletonCorrespondence`,
   `singletonCorrespondence_def`.
-- `\label{def:nash}`, `\label{eq:F_def}`: `IsNashEquilibrium`,
-  `isNashEquilibrium_def`, `jointBestResponse`, `jointBestResponse_def`,
+- Definition 1 (`root.tex:317`), Section III product correspondence (`root.tex:369`):
+  `IsNashEquilibrium`, `isNashEquilibrium_def`, `jointBestResponse`, `jointBestResponse_def`,
   `isNashEquilibrium_iff_mem_jointBestResponse`.
-- `\label{assum:X_sets}`: `IsCompactConvexFeasible`, `isCompactConvexFeasible_def`.
-- `\label{assum:J1_cont_convex}`: `IsContConvexCostOn`, `isContConvexCostOn_def`.
-- `\label{assum:BR2_regular}`: `IsRegularBestResponseOn`, `isRegularBestResponseOn_def`.
-- `\label{assum:mu-strongly convex}`: `IsStronglyConvexDiffCostOn`,
+- Assumption A.1 (`root.tex:335`): `IsCompactConvexFeasible`, `isCompactConvexFeasible_def`.
+- Assumption A.2 (`root.tex:340`): `IsContConvexCostOn`, `isContConvexCostOn_def`.
+- Assumption A.3 (`root.tex:346`): `IsRegularBestResponseOn`, `isRegularBestResponseOn_def`.
+- Assumption B.1 (`root.tex:385`): `IsStronglyConvexDiffCostOn`,
   `isStronglyConvexDiffCostOn_def`.
-- `\label{assum:cross-dependence lipschitz}`: `IsCrossGradLipschitzOn`,
+- Assumption B.2 (`root.tex:390`): `IsCrossGradLipschitzOn`,
   `isCrossGradLipschitzOn_def`.
-- `\label{assum:BR2_singleton}`: `IsSingleValuedBestResponseOn`,
+- Assumption B.3 (`root.tex:399`): `IsSingleValuedBestResponseOn`,
   `isSingleValuedBestResponseOn_def`.
-- `\label{assum:BR2_lipschitz}`: `IsLipschitzBestResponseCorrOn`,
+- Assumption B.4 (`root.tex:405`): `IsLipschitzBestResponseCorrOn`,
   `isLipschitzBestResponseCorrOn_def`, `IsLipschitzBestResponseMapOn`,
   `isLipschitzBestResponseMapOn_def`.
-- `\label{assum:J1 Lipschitz on x1}`: `IsOwnGradLipschitzOn`, `isOwnGradLipschitzOn_def`.
-- `\label{eq:iterations}`,
-  `\label{eq:iterations_inexact}`: `partialGrad₁`, `partialGrad₁_def`, `effectiveGradOp`,
-  `effectiveGradOp_def`, `pgBrStep`, `pgBrStep_def`, `pgBrIter₁`, `pgBrIter₂`, `pgBrIter₂_def`,
-  `IsUniformApproxBestResponseOn`, `isUniformApproxBestResponseOn_def`, `monotonicityMargin`,
-  `monotonicityMargin_def`, `effectiveLipschitzConst`, `effectiveLipschitzConst_def`,
-  `maxStepsize`, `maxStepsize_def`, `contractionSq`, `contractionSq_def`, `contractionFactor`,
-  `contractionFactor_def`.
+- Assumption C.1 (`root.tex:618`): `IsOwnGradLipschitzOn`, `isOwnGradLipschitzOn_def`.
+- Eq. (8) (`root.tex:628`), Eq. (16) (`root.tex:896`): `partialGrad₁`, `partialGrad₁_def`,
+  `effectiveGradOp`, `effectiveGradOp_def`, `pgBrStep`, `pgBrStep_def`, `pgBrIter₁`,
+  `pgBrIter₂`, `pgBrIter₂_def`, `IsUniformApproxBestResponseOn`,
+  `isUniformApproxBestResponseOn_def`, `monotonicityMargin`, `monotonicityMargin_def`,
+  `effectiveLipschitzConst`, `effectiveLipschitzConst_def`, `maxStepsize`, `maxStepsize_def`,
+  `contractionSq`, `contractionSq_def`, `contractionFactor`, `contractionFactor_def`.
 
 ## Formalization Notes
 

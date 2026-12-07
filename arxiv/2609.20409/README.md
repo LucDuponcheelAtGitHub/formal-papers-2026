@@ -1,5 +1,7 @@
 # The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes (`arXiv:2609.20409v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes*
@@ -56,8 +58,8 @@ formalized in `Illustrations.lean` and `MSEDecayExamples.lean`.
 Three minor, repairable discrepancies in `arXiv:2609.20409v1` were identified during formalization
 (items 1–3 below); in each case we provide a concrete counterexample to the literal printed formula
 under all standing hypotheses, prove the sharp repaired version, and establish all downstream
-results on the repaired quantities. Two additional minor technical clarifications made during
-formalization are documented in items 4–5:
+results on the repaired quantities. Three additional minor technical clarifications made during
+formalization are documented in items 4–6:
 
 1. **Factor of 2 in the Sylvester ball threshold `ε₂*` (Lemma 4, Appendix E)**:
    In `Sections/Appendix_Sections/lemmas.tex:402` (the Sylvester ball-invariance condition in
@@ -105,13 +107,14 @@ formalization are documented in items 4–5:
    changing the asymptotic bias order `O(α + β² / α²)` (`thm_bias`, `thm_bias_original_coords`,
    `corollary_bias_timescale_sep`).
 
-4. **Euclidean operator norm `‖J_{yx}‖` in Lemma 5 and `α*` (Appendix E)**:
+4. **Euclidean operator norm `‖J_{yx}‖` in Lemma 5 and `α*` (Appendices A & E)**:
    In Lemma 5 (fast Lyapunov contraction, `Sections/Appendix_Sections/lemmas.tex:451`) and the
-   associated step-size threshold `α*`, the source writes the Lyapunov-induced norm `‖J_{yx}‖_L²`
-   for the rectangular `d_y × d_x` Jacobian block `J_{yx}` (whereas `L` is `d_x × d_x`). The
-   formalization uses the well-typed Euclidean operator norm `‖J_{yx}‖²` in
-   `Papers.arxiv_2609_20409.fastAlphaStar` and
-   `Papers.arxiv_2609_20409.lyapunov_fast_contraction`, which is what the perturbation proof uses.
+   associated step-size threshold `α*` (`Sections/appendix.tex:40`), the source writes the
+   Lyapunov-induced norm `‖J_{yx}‖_L²` for the rectangular `d_y × d_x` Jacobian block `J_{yx}`
+   (whereas `L` is `d_x × d_x`). The formalization uses the well-typed Euclidean operator norm
+   `‖J_{yx}‖²` in `Papers.arxiv_2609_20409.fastAlphaStar`, `Papers.arxiv_2609_20409.biasAlphaStar`,
+   and `Papers.arxiv_2609_20409.lyapunov_fast_contraction`, which is what the perturbation proof
+   uses.
 
 5. **Compact domain `𝒳 × 𝒴` for Poisson-potential Lipschitzness in Lemma 1, item 8 (Appendix E)**:
    Lemma 1 item 8 (`Sections/Appendix_Sections/lemmas.tex:4`) informally states Lipschitz
@@ -122,3 +125,17 @@ formalization are documented in items 4–5:
    `Papers.arxiv_2609_20409.poissonPotential_slow_lipschitz`, and
    `Papers.arxiv_2609_20409.lemma_bounds`) states and proves item 8 on `𝒳 × 𝒴`, which is the
    exact domain used by all downstream MSE and bias proofs.
+
+6. **Regularity, positive-dimension, and continuity clarifications (`Defs.lean`, `MSE.lean`, `Bias.lean`)**:
+   - In Assumption `B.1` (`Sections/bias.tex:6`), *"at least two times differentiable and their
+     second derivatives are bounded operators"* is formalized in `Papers.arxiv_2609_20409.AssumptionB1`
+     as `ContDiff ℝ 2` with uniformly bounded `iteratedFDeriv ℝ 2`.
+   - `Papers.arxiv_2609_20409.thm_bias_of_solutions`, `Papers.arxiv_2609_20409.thm_bias`,
+     `Papers.arxiv_2609_20409.thm_bias_original_coords`, and
+     `Papers.arxiv_2609_20409.corollary_bias_timescale_sep` carry `[Nonempty ι_x] [Nonempty ι_y]`,
+     matching the positive ambient Euclidean dimensions `d_x, d_y ≥ 1` of `ℝ^{d_x}, ℝ^{d_y}`
+     needed for positive Lyapunov matrix norms (`‖L‖ > 0`, `‖G‖ > 0`) and strictly positive
+     step-size thresholds (`biasAlphaStar`, `biasBetaStar`, `biasOmegaStar`).
+   - Consistent with `Sections/Appendix_Sections/lemmas.tex:52`,
+     `Papers.arxiv_2609_20409.thm_mse_fast` assumes joint continuity of `g(·, ·, ξ)` in place of
+     full Assumption `A.4` (whereas `thm_mse_slow` and `thm_mse` assume `A.4`).

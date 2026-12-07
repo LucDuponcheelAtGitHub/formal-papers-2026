@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sherwin Kouchekian, Razvan Teodorescu, "The
    Lagrangian and symplectic structures of the Kuramoto oscillator model", arXiv:2601.00113
-   (v1), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 This module formalizes Section 3.2.3 (planar perturbation Hamiltonian around synchronization
 solutions) and Section 4 (classical Poisson brackets, spin-1/2 Pauli deformation quantization, and
 the semiclassical Richardson–Gaudin pairing Hamiltonian) of Kouchekian and Teodorescu
-(`arXiv:2601.00113v1`).
+(`arXiv:2601.00113v2`).
 
 ## Main results
 

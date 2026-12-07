@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eunbin Cho, Junki Cho, Hakjin Lee, Jaehoon
    Sim, Junghoon Seo, "Scalable No-Stockout Charging Scheduling for Battery Swapping Under
-   Time-of-Use Prices", arXiv:2607.23922 (v1), https://arxiv.org/abs/2607.23922. Original paper
+   Time-of-Use Prices", arXiv:2607.23922 (v2), https://arxiv.org/abs/2607.23922. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the service and cost evaluation metrics, the ex post optimality-gap upper
 bound, and a concrete intended-domain joint non-vacuity witness for
-Cho, Cho, Lee, Sim, and Seo (`arXiv:2607.23922v1`, Sections 3, 4, and 6).
+Cho, Cho, Lee, Sim, and Seo (`arXiv:2607.23922v2`, Sections 3, 4, and 6).
 
 ## Main declarations
 
@@ -64,13 +64,13 @@ open Finset
 
 section ServiceMetrics
 
-/-- Day reliability `R_{day}` (`arXiv:2607.23922v1`, Equation `eq:day-reliability`): the fraction of
+/-- Day reliability `R_{day}` (`arXiv:2607.23922v2`, Equation `eq:day-reliability`): the fraction of
 evaluated days `d in {1, ..., N}` served with no stockout. -/
 noncomputable def dayReliability (N : ℕ) (dayNoStockout : ℕ → Prop)
     [DecidablePred dayNoStockout] : ℝ :=
   (∑ d ∈ Finset.Icc 1 N, if dayNoStockout d then (1 : ℝ) else 0) / (N : ℝ)
 
-/-- Swap service rate `S` (`arXiv:2607.23922v1`, Equation `eq:swap-service`): the fraction of
+/-- Swap service rate `S` (`arXiv:2607.23922v2`, Equation `eq:swap-service`): the fraction of
 evaluated customer swaps `k in {1, ..., K}` served from full stock. -/
 noncomputable def swapServiceRate (K : ℕ) (swapServed : ℕ → Prop)
     [DecidablePred swapServed] : ℝ :=
@@ -153,7 +153,7 @@ theorem swapServiceRate_eq_partition_sum {N K : ℕ}
   unfold swapServiceRate
   rw [← hCover, Finset.sum_biUnion hDisj]
 
-/-- Full-service equivalence (`arXiv:2607.23922v1`, Section 6.2): when swaps `{1, ..., K}` are
+/-- Full-service equivalence (`arXiv:2607.23922v2`, Section 6.2): when swaps `{1, ..., K}` are
 partitioned into nonempty daily subsets `daySwaps d` (`d in {1, ..., N}`) and day `d` has no
 stockout if and only if every swap in `daySwaps d` is served, `R_{day} = 1` holds if and only if
 `S = 1`. -/
@@ -201,12 +201,12 @@ end ServiceMetrics
 section CostMetrics
 
 /-- Relative cost premium `(cost - ref) / ref` over a positive reference cost
-(`arXiv:2607.23922v1`, Section 6.2). -/
+(`arXiv:2607.23922v2`, Section 6.2). -/
 noncomputable def costPremium (cost ref : ℝ) : ℝ :=
   (cost - ref) / ref
 
 /-- Relative cost reduction `(baseline - cost) / baseline` against a positive baseline cost
-(`arXiv:2607.23922v1`, Section 6.2). -/
+(`arXiv:2607.23922v2`, Section 6.2). -/
 noncomputable def costReduction (baseline cost : ℝ) : ℝ :=
   (baseline - cost) / baseline
 
@@ -229,7 +229,7 @@ theorem costReduction_le_one {baseline cost : ℝ} (hbase : 0 < baseline) (hcost
   rw [div_le_one hbase]
   linarith
 
-/-- Certified ex post relative optimality-gap upper bound (`arXiv:2607.23922v1`, Section 6.3.3):
+/-- Certified ex post relative optimality-gap upper bound (`arXiv:2607.23922v2`, Section 6.3.3):
 given a positive exact-solver dual bound `0 < L <= OPT <= H`, the relative optimality gap
 `(H - OPT) / OPT` is bounded above by `(H - L) / L`. -/
 theorem ex_post_optimality_gap_bound {L opt H : ℝ}

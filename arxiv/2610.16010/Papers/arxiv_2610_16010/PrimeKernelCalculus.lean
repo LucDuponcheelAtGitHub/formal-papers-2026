@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,39 +33,39 @@ convergent series identity and explicit tail lower bound for $\Delta_{\mathbb{C}
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.16010».deltaR`, `Papers.«arxiv-2610.16010».deltaC`,
-  `Papers.«arxiv-2610.16010».deltaO`: archimedian and pole contributions
+* `Papers.arxiv_2610_16010.deltaR`, `Papers.arxiv_2610_16010.deltaC`,
+  `Papers.arxiv_2610_16010.deltaO`: archimedian and pole contributions
   $\Delta_{\mathbb{R}}$, $\Delta_{\mathbb{C}}$, and $\Delta_O$, with
   `deltaR_eq_deltaC_half`.
-* `Papers.«arxiv-2610.16010».primeTermXi`, `Papers.«arxiv-2610.16010».primeTermXiStar`,
-  `Papers.«arxiv-2610.16010».thetaParam`, `Papers.«arxiv-2610.16010».wTheta`: prime-ideal kernel
+* `Papers.arxiv_2610_16010.primeTermXi`, `Papers.arxiv_2610_16010.primeTermXiStar`,
+  `Papers.arxiv_2610_16010.thetaParam`, `Papers.arxiv_2610_16010.wTheta`: prime-ideal kernel
   $\Xi_{\boldsymbol{\sigma}, h, \eta}$, its exponential pullback
   $\Xi^*_{\boldsymbol{\sigma}, h, \eta}$, parameter $\theta(\boldsymbol{\sigma})$, and auxiliary
   function $W_\theta$.
-* `Papers.«arxiv-2610.16010».primeTermXiStar_hasSum`, `primeTermXiStar_eq_tsum`: power-series
+* `Papers.arxiv_2610_16010.primeTermXiStar_hasSum`, `primeTermXiStar_eq_tsum`: power-series
   expansion of $\Xi^*_{\boldsymbol{\sigma}, h, \eta}(t)$ in terms of $W_\theta$.
-* `Papers.«arxiv-2610.16010».wTheta_pos_of_one_third_le`,
+* `Papers.arxiv_2610_16010.wTheta_pos_of_one_third_le`,
   `existsUnique_pos_wTheta_eq_zero`, `xTheta`, `wTheta_neg_of_lt_xTheta`,
   `wTheta_pos_of_xTheta_lt`, `xTheta_lt_of_wTheta_pos`: complete sign analysis and unique positive
   zero $x_\theta$ of $W_\theta$.
-* `Papers.«arxiv-2610.16010».primeTermXiStar_nonneg_of_one_third_le`,
+* `Papers.arxiv_2610_16010.primeTermXiStar_nonneg_of_one_third_le`,
   `primeTermXiStar_nonneg_of_ge_div`, `primeTruncIdx`, `partialPrimeSum`,
   `partialPrimeSum_le_primeTermXiStar`: prime-sum positivity criteria and finite-sum lower bound.
-* `Papers.«arxiv-2610.16010».deltaCUnshiftedTerm`, `deltaC_unshifted_hasSum`,
+* `Papers.arxiv_2610_16010.deltaCUnshiftedTerm`, `deltaC_unshifted_hasSum`,
   `deltaC_hasSum`, `deltaC_tail_lower_bound`: convergent Hurwitz-type series representation and
   explicit tail lower bound for $\Delta_{\mathbb{C}}$.
 
 ## Source correspondence
 
-* §5 `\label{def:Delta_R}`, `\label{def:Delta_C}`, `\label{def:Delta_O}`, `\label{E:def}`:
+* §5 (eqs. (38)–(40), (42)):
   `deltaR`, `deltaC`, `deltaR_eq_deltaC_half`, `deltaO`, `primeTermXi`, `primeTermXiStar`,
   `primeTermXiStar_eq`, `thetaParam`, `wTheta`.
-* §5.2 `\label{Stechkin}`: `primeTermXiStar_hasSum`, `primeTermXiStar_eq_tsum`.
-* §5.2 Lemma `\label{calculus}`: `wTheta_pos_of_one_third_le`,
+* §5.2 (eq. (46)): `primeTermXiStar_hasSum`, `primeTermXiStar_eq_tsum`.
+* §5.2 Lemma 5.1: `wTheta_pos_of_one_third_le`,
   `existsUnique_pos_wTheta_eq_zero`, `xTheta`, `xTheta_pos`, `wTheta_xTheta`,
   `xTheta_eq_of_wTheta_eq_zero`, `wTheta_neg_of_lt_xTheta`, `wTheta_pos_of_xTheta_lt`,
   `wTheta_nonneg_of_xTheta_le`, `xTheta_lt_of_wTheta_pos`.
-* §5.2 `\label{positive:1}`, `\label{positive:2}`, `\label{S_Kv:}`:
+* §5.2 (eqs. (48)–(50)):
   `primeTermXiStar_nonneg_of_one_third_le`, `primeTermXiStar_nonneg_of_ge_div`,
   `primeTruncIdx`, `partialPrimeSum`, `partialPrimeSum_le_primeTermXiStar`.
 * §6 ($\Delta_{\mathbb{C}}$ and $\Delta_{\mathbb{R}}$ evaluation):
@@ -73,10 +73,7 @@ convergent series identity and explicit tail lower bound for $\Delta_{\mathbb{C}
 
 ## Formalization notes
 
-In the proof of Lemma `\label{calculus}` in `arXiv:2610.16010v2`, the statement holds as written;
-the intermediate derivative step writes $(-\log I)'(0) = 0$ whereas $(-\log I)'(0) = 1/3$, so
-strict decrease of $\Theta(x) = -\log(I(x))/x$ on $(0, \infty)$ is proved here directly from
-strict concavity of $g(x) = -\log I(x)$ and $\lim_{x \to 0^+} (x g'(x) - g(x)) = 0$.
+None.
 -/
 
 public section
@@ -306,7 +303,7 @@ private lemma primeTermXiStar_unshifted_hasSum {a₀ a₁ a₂ t : ℝ}
   field_simp [hm]
   ring
 
-/-- Power-series identity (`\label{Stechkin}`) expressing $\Xi^*_{\boldsymbol{\sigma}, h, \eta}(t)$
+/-- Power-series identity (eq. (46)) expressing $\Xi^*_{\boldsymbol{\sigma}, h, \eta}(t)$
 as an infinite series in $W_{\theta(\boldsymbol{\sigma})}((\sigma_1 - \sigma_0)(m + 1)t)$. -/
 theorem primeTermXiStar_hasSum {σ : ℝ × ℝ × ℝ} {h η t : ℝ}
     (h0 : 0 < σ.1) (h01 : σ.1 < σ.2.1) (h2 : 0 < σ.2.2) (hh : 0 ≤ h) (ht : 0 < t) :
@@ -343,7 +340,7 @@ theorem primeTermXiStar_hasSum {σ : ℝ × ℝ × ℝ} {h η t : ℝ}
   rw [show (σ.2.2 - σ.1) / (σ.2.1 - σ.1) = thetaParam σ from rfl, hθ2, hd, hexp]
   ring
 
-/-- `tsum` form of the power-series identity `\label{Stechkin}` for
+/-- `tsum` form of the power-series identity (46) for
 $\Xi^*_{\boldsymbol{\sigma}, h, \eta}(t)$. -/
 theorem primeTermXiStar_eq_tsum {σ : ℝ × ℝ × ℝ} {h η t : ℝ}
     (h0 : 0 < σ.1) (h01 : σ.1 < σ.2.1) (h2 : 0 < σ.2.2) (hh : 0 ≤ h) (ht : 0 < t) :
@@ -353,7 +350,7 @@ theorem primeTermXiStar_eq_tsum {σ : ℝ × ℝ × ℝ} {h η t : ℝ}
           ((m : ℝ) + 1) * wTheta (thetaParam σ) ((σ.2.1 - σ.1) * ((m : ℝ) + 1) * t) :=
   (primeTermXiStar_hasSum h0 h01 h2 hh ht).tsum_eq.symm
 
-/-! ### Calculus sign analysis of $W_\theta$ (Lemma `\label{calculus}`) -/
+/-! ### Calculus sign analysis of $W_\theta$ (Lemma 5.1) -/
 
 private def kernelA (x : ℝ) : ℝ := x - 1 + Real.exp (-x)
 
@@ -687,12 +684,12 @@ private lemma kernelTheta_lt_one_third {x : ℝ} (hx : 0 < x) : kernelTheta x < 
     exact (strictAntiOn_kernelTheta hy.1 hhalf hy.2).le
   linarith [strictAntiOn_kernelTheta hhalf hx (half_lt_self hx)]
 
-/-- Lemma `\label{calculus}`(a): if $\theta \ge 1/3$, then $W_\theta(x) > 0$ for all $x > 0$. -/
+/-- Lemma 5.1(a): if $\theta \ge 1/3$, then $W_\theta(x) > 0$ for all $x > 0$. -/
 theorem wTheta_pos_of_one_third_le {θ x : ℝ} (hθ : 1 / 3 ≤ θ) (hx : 0 < x) :
     0 < wTheta θ x :=
   (wTheta_pos_iff_kernelTheta_lt hx).mpr (lt_of_lt_of_le (kernelTheta_lt_one_third hx) hθ)
 
-/-- Lemma `\label{calculus}`(b), existence and uniqueness: if $0 < \theta < 1/3$, then
+/-- Lemma 5.1(b), existence and uniqueness: if $0 < \theta < 1/3$, then
 $W_\theta$ has a unique positive zero. -/
 theorem existsUnique_pos_wTheta_eq_zero {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1 / 3) :
     ∃! x : ℝ, 0 < x ∧ wTheta θ x = 0 := by
@@ -741,7 +738,7 @@ theorem xTheta_eq_of_wTheta_eq_zero {θ x : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1 
   (existsUnique_pos_wTheta_eq_zero hθ0 hθ1).unique
     ⟨xTheta_pos hθ0 hθ1, wTheta_xTheta hθ0 hθ1⟩ ⟨hx, hw⟩
 
-/-- Lemma `\label{calculus}`(b): if $0 < \theta < 1/3$ and $0 < x < x_\theta$, then
+/-- Lemma 5.1(b): if $0 < \theta < 1/3$ and $0 < x < x_\theta$, then
 $W_\theta(x) < 0$. -/
 theorem wTheta_neg_of_lt_xTheta {θ x : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1 / 3)
     (hx0 : 0 < x) (hx : x < xTheta θ) : wTheta θ x < 0 := by
@@ -750,7 +747,7 @@ theorem wTheta_neg_of_lt_xTheta {θ x : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1 / 3)
     (wTheta_eq_zero_iff_kernelTheta_eq hpos).mp (wTheta_xTheta hθ0 hθ1)
   exact (wTheta_neg_iff_lt_kernelTheta hx0).mpr (hθeq ▸ strictAntiOn_kernelTheta hx0 hpos hx)
 
-/-- Lemma `\label{calculus}`(b): if $0 < \theta < 1/3$ and $x_\theta < x$, then
+/-- Lemma 5.1(b): if $0 < \theta < 1/3$ and $x_\theta < x$, then
 $W_\theta(x) > 0$. -/
 theorem wTheta_pos_of_xTheta_lt {θ x : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1 / 3)
     (hx : xTheta θ < x) : 0 < wTheta θ x := by
@@ -777,8 +774,7 @@ theorem xTheta_lt_of_wTheta_pos {θ x : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1 / 3)
   · linarith [wTheta_xTheta hθ0 hθ1]
   · linarith [wTheta_neg_of_lt_xTheta hθ0 hθ1 hx0 hlt]
 
-/-! ### Prime-sum positivity criteria (`\label{positive:1}`, `\label{positive:2}`,
-`\label{S_Kv:}`) -/
+/-! ### Prime-sum positivity criteria (eqs. (48)–(50)) -/
 
 private lemma sigma2_pos_of_thetaParam_pos {σ : ℝ × ℝ × ℝ}
     (h0 : 0 < σ.1) (h01 : σ.1 < σ.2.1) (hθ : 0 < thetaParam σ) : 0 < σ.2.2 := by
@@ -793,7 +789,7 @@ private lemma one_sub_eta_exp_nonneg {h η t : ℝ} (hh : 0 ≤ h) (hη : η ≤
     Real.exp_le_one_iff.mpr (by linarith)
   rcases le_or_gt η 0 with hη0 | hη0 <;> nlinarith
 
-/-- Criterion `\label{positive:1}`: if $\theta(\boldsymbol{\sigma}) \ge 1/3$, then
+/-- Criterion (48): if $\theta(\boldsymbol{\sigma}) \ge 1/3$, then
 $\Xi^*_{\boldsymbol{\sigma}, h, \eta}(t) \ge 0$ for all $t > 0$. -/
 theorem primeTermXiStar_nonneg_of_one_third_le {σ : ℝ × ℝ × ℝ} {h η t : ℝ}
     (h0 : 0 < σ.1) (h01 : σ.1 < σ.2.1) (hh : 0 ≤ h) (hη : η ≤ 1)
@@ -806,7 +802,7 @@ theorem primeTermXiStar_nonneg_of_one_third_le {σ : ℝ × ℝ × ℝ} {h η t 
   exact mul_nonneg (div_nonneg (mul_nonneg (Real.exp_pos _).le (one_sub_eta_exp_nonneg hh hη ht m))
     (by positivity)) hw.le
 
-/-- Criterion `\label{positive:2}`: if $0 < \theta(\boldsymbol{\sigma}) < 1/3$,
+/-- Criterion (49): if $0 < \theta(\boldsymbol{\sigma}) < 1/3$,
 $x_\theta \le x_u$, and $t \ge x_u / (\sigma_1 - \sigma_0)$, then
 $\Xi^*_{\boldsymbol{\sigma}, h, \eta}(t) \ge 0$. -/
 theorem primeTermXiStar_nonneg_of_ge_div {σ : ℝ × ℝ × ℝ} {h η xu t : ℝ}
@@ -836,7 +832,7 @@ theorem primeTruncIdx_def (σ : ℝ × ℝ × ℝ) (xu : ℝ) :
     primeTruncIdx σ xu = Nat.ceil (xu / ((σ.2.1 - σ.1) * Real.log 2)) := by rfl
 
 /-- The finite partial prime sum $S_N(t)$ consisting of the first $N$ terms ($m = 1, \dots, N$)
-of the series `\label{Stechkin}`. -/
+of the series (46). -/
 def partialPrimeSum (σ : ℝ × ℝ × ℝ) (h η : ℝ) (N : ℕ) (t : ℝ) : ℝ :=
   ∑ m ∈ Finset.range N,
     Real.exp (-σ.1 * ((m : ℝ) + 1) * t) * (1 - η * Real.exp (-h * ((m : ℝ) + 1) * t)) /
@@ -849,7 +845,7 @@ theorem partialPrimeSum_def (σ : ℝ × ℝ × ℝ) (h η : ℝ) (N : ℕ) (t :
         Real.exp (-σ.1 * ((m : ℝ) + 1) * t) * (1 - η * Real.exp (-h * ((m : ℝ) + 1) * t)) /
           ((m : ℝ) + 1) * wTheta (thetaParam σ) ((σ.2.1 - σ.1) * ((m : ℝ) + 1) * t) := by rfl
 
-/-- Truncation lower bound `\label{S_Kv:}`: for $0 < \theta(\boldsymbol{\sigma}) < 1/3$,
+/-- Truncation lower bound (50): for $0 < \theta(\boldsymbol{\sigma}) < 1/3$,
 $x_\theta \le x_u$, $K \ge 1$, and $t \ge \log 2$, all tail terms with index beyond
 $K \cdot v$ are nonnegative, so $S_{Kv}(t) \le \Xi^*_{\boldsymbol{\sigma}, h, \eta}(t)$. -/
 theorem partialPrimeSum_le_primeTermXiStar {σ : ℝ × ℝ × ℝ} {h η xu t : ℝ} {K : ℕ}

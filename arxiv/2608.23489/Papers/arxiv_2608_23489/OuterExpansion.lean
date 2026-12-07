@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ evaluation, exact values at $n = 1, 2, 3$, strict monotonicity in $n \ge 1$, lar
 $\lim_{n \to \infty} \alpha(n) = 1$, and the $O(\varepsilon)$ outer perturbation profile
 $h_1(U)$ solving the linear invariance ODE with boundary asymptotics at $U \to 1^-$ and
 $U \to 0^+$ from Zak Sattar, *Geometric desingularisation of the sharp-to-smooth travelling wave
-transition* (`arXiv:2608.23489v1`, Section 2).
+transition* (`arXiv:2608.23489v2`, Section 2).
 
 ## Main declarations
 

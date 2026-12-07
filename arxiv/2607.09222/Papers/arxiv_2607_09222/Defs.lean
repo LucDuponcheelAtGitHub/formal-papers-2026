@@ -61,19 +61,19 @@ Formalizes foundational definitions and structural reductions from
 `main/` (`arXiv:2607.09222v1`):
 
 - Packing and covering polyhedra, `[0, 1]^n` containment, binary integer points, and unit-entry
-  reductions (`main/introduction.tex`, lines 38–72, `\label{thm:main-1}`, `\label{thm:main-2}`;
-  `main/extended_formulations_small_rhs.tex`, lines 12–15, `\label{lem:small-rhs}`;
+  reductions (`main/introduction.tex`, lines 38–72, Theorem 1 and Theorem 3;
+  `main/extended_formulations_small_rhs.tex`, lines 12–15, Lemma 11;
   `main/proof_main_theorem_1.tex`, lines 26–28): `packingPolyhedron`, `packingPolytope`,
   `coveringPolyhedron`, `binaryPoints`, `inter_intPoints_eq_inter_binaryPoints_of_subset_Icc`,
   `nonempty_row_of_packingPolytope_subset_Icc`, `exists_row_one_le_of_packingPolytope_subset_Icc`,
   `single_mem_packingPolytope_of_le_one`,
   `apply_eq_zero_of_mem_integerHull_packingPolytope_of_one_lt`.
 - Probability simplex distributions over row indices (`main/overview.tex`, lines 111–118;
-  `main/averaging_lemma.tex`, lines 32–41, `\label{lem:averaging}`):
+  `main/averaging_lemma.tex`, lines 32–41, Lemma 7):
   `Convexity.StdSimplex`, `stdSimplexMk`, `prodTupleStdSimplex`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_09222
 
@@ -85,6 +85,7 @@ section PolyhedraAndBinary
 
 /-- The packing polyhedron $\{x \in \mathbb{R}_{\ge 0}^n \mid A x \le b\}$ associated with a
 constraint matrix `A : Matrix m n ℝ` and right-hand side `b : m → ℝ`. -/
+@[expose]
 def packingPolyhedron {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) : Set (n → ℝ) :=
   {x | 0 ≤ x ∧ A *ᵥ x ≤ b}
 
@@ -122,6 +123,7 @@ theorem isClosed_packingPolyhedron {m n : Type*} [Fintype n] (A : Matrix m n ℝ
 
 /-- The normalized packing polyhedron $\{x \in \mathbb{R}_{\ge 0}^n \mid A x \le \mathbf{1}\}$
 with unit right-hand side. -/
+@[expose]
 def packingPolytope {m n : Type*} [Fintype n] (A : Matrix m n ℝ) : Set (n → ℝ) :=
   packingPolyhedron A 1
 
@@ -160,6 +162,7 @@ theorem isCompact_packingPolytope_of_subset_Icc_zero_one {m n : Type*} [Fintype 
 
 /-- The covering polyhedron $\{x \in \mathbb{R}_{\ge 0}^n \mid A x \ge b\}$ associated with a
 constraint matrix `A : Matrix m n ℝ` and demand vector `b : m → ℝ`. -/
+@[expose]
 def coveringPolyhedron {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) : Set (n → ℝ) :=
   {x | 0 ≤ x ∧ b ≤ A *ᵥ x}
 
@@ -188,6 +191,7 @@ theorem isClosed_coveringPolyhedron {m n : Type*} [Fintype n] (A : Matrix m n �
   coveringPolyhedron_eq_packingPolyhedron_neg A b ▸ isClosed_packingPolyhedron (-A) (-b)
 
 /-- The set $\{0, 1\}^n \subseteq \mathbb{R}^n$ of binary (`0/1`-valued) vectors in `n → ℝ`. -/
+@[expose]
 def binaryPoints (n : Type*) : Set (n → ℝ) := {x | ∀ j, x j = 0 ∨ x j = 1}
 
 /-- Definitional equality for `binaryPoints`. -/

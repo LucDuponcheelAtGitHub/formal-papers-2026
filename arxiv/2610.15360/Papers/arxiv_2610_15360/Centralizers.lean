@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 V. S. Atabekyan, "Regular automorphisms of periodic p'-groups need not be splitting",
-arXiv:2610.15360v1 (2026-10-31), https://arxiv.org/abs/2610.15360v1. Original paper copyright (c)
+arXiv:2610.15360v2 (2026-10-31), https://arxiv.org/abs/2610.15360v2. Original paper copyright (c)
 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,10 +12,10 @@ public import PaperLib.GroupTheory.StrictlyBurnside.CentralizerPillar
 public import Papers.arxiv_2610_15360.Properties
 
 /-!
-# Centralizers and $i_a$ on Strictly Burnside Pairs (`arXiv:2610.15360v1`, §§4–5)
+# Centralizers and $i_a$ on Strictly Burnside Pairs (`arXiv:2610.15360v2`, §§4–5)
 
-This module formalizes Sections 4 (`\label{p4}`) and 5 (`\label{p5}`) of V. S. Atabekyan,
-*Regular automorphisms of periodic $p'$-groups need not be splitting* (`arXiv:2610.15360v1`,
+This module formalizes Sections 4 and 5 of V. S. Atabekyan,
+*Regular automorphisms of periodic $p'$-groups need not be splitting* (`arXiv:2610.15360v2`,
 2026-10-31), applying the Ivanov–Ol'shanskii centralizer theorem
 `Monoid.CoprodI.ivanovOlshanskii_centralizer_strictlyBurnsideProduct` from
 `PaperLib.GroupTheory.StrictlyBurnside.CentralizerPillar`.
@@ -26,36 +26,36 @@ This module formalizes Sections 4 (`\label{p4}`) and 5 (`\label{p5}`) of V. S. A
   `Papers.arxiv_2610_15360.centralizer_mem_zpowers_elemB`: in
   `StrictlyBurnsidePair p q` (for odd $p$, odd $q > 10^{10}$), the centralizer of any nontrivial
   element of $\langle a \rangle$ equals $\langle a \rangle$ and the centralizer of any nontrivial
-  element of $\langle b \rangle$ equals $\langle b \rangle$ (Lemma `\ref{1.2}`).
+  element of $\langle b \rangle$ equals $\langle b \rangle$ (Lemma 4.2).
 - `Papers.arxiv_2610_15360.innerARestrict_fixedPointFree`,
   `Papers.arxiv_2610_15360.innerARestrict_pow_p_eq_one`,
   `Papers.arxiv_2610_15360.innerARestrict_pow_ne_one_of_lt`,
   `Papers.arxiv_2610_15360.orderOf_innerARestrict`,
   `Papers.arxiv_2610_15360.innerARestrict_regular_and_orderOf`: the inner automorphism $i_a$
   acts on `normalClosureB p q` as a regular (fixed-point-free) automorphism of exact order $p$
-  (Lemma `\ref{reg}`).
+  (Lemma 5.1).
 - `Papers.arxiv_2610_15360.innerARestrict_not_isSplitting`: for distinct primes $p$ and $q$,
   the inner automorphism $i_a$ is not a splitting automorphism of period $p$ on `normalClosureB p q`
-  (Lemma `\ref{ns}`).
+  (Lemma 5.2).
 
 ## Source correspondence
 
-- `arXiv:2610.15360v1` (2026-10-31):
-  - Lemma `\ref{IO}`: imported as
+- `arXiv:2610.15360v2` (2026-10-31):
+  - Lemma 4.1: imported as
     `Monoid.CoprodI.ivanovOlshanskii_centralizer_strictlyBurnsideProduct` and instantiated via
     `Monoid.Coprod.StrictlyBurnsideProduct.centralizer_inl_eq_zpowers` and
     `Monoid.Coprod.StrictlyBurnsideProduct.centralizer_inr_eq_zpowers`.
-  - Lemma `\ref{1.2}`: `centralizer_mem_zpowers_elemA`, `centralizer_mem_zpowers_elemB`.
-  - Lemma `\ref{reg}`: `innerARestrict_fixedPointFree`, `orderOf_innerARestrict`,
+  - Lemma 4.2: `centralizer_mem_zpowers_elemA`, `centralizer_mem_zpowers_elemB`.
+  - Lemma 5.1: `innerARestrict_fixedPointFree`, `orderOf_innerARestrict`,
     `innerARestrict_regular_and_orderOf`.
-  - Lemma `\ref{ns}`: `innerARestrict_not_isSplitting`.
+  - Lemma 5.2: `innerARestrict_not_isSplitting`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_15360
 

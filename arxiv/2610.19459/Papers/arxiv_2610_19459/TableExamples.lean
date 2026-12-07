@@ -30,8 +30,8 @@ nonconstant multipliers `q₃, q₄, q₁₀, q₁₁`.
   `Papers.arxiv_2610_19459.CodeSpec.table_summary`: sound reduction from decidable bitmask
   identities to exact polynomial gcds, invariant factors, matrix ranks, CSS dimension, row
   weights, multiplier coprimality, and parity-check invariance.
-* `Papers.arxiv_2610_19459.ex3_q`, `Papers.arxiv_2610_19459.ex4_q`,
-  `Papers.arxiv_2610_19459.ex10_q`, & `Papers.arxiv_2610_19459.ex11_q`: nonconstant
+* `Papers.arxiv_2610_19459.ex3Q`, `Papers.arxiv_2610_19459.ex4Q`,
+  `Papers.arxiv_2610_19459.ex10Q`, & `Papers.arxiv_2610_19459.ex11Q`: nonconstant
   multipliers in Table II.
 * `Papers.arxiv_2610_19459.table_examples_1_to_11`: exact verification of `(deg g, deg g₁, K,
   w_X, w_Z)` for Examples 1–11 in Tables I and II and parity-check invariance under `q`.
@@ -39,15 +39,14 @@ nonconstant multipliers `q₃, q₄, q₁₀, q₁₁`.
 ## Source correspondence
 
 * `Minors-Code-latest.tex` (`arXiv:2610.19459v1`), Section IV,
-  Table I (`\label{tab:parameters}`, lines 455–482) and Table II (`\label{tab:polynomials}`,
-  lines 484–510).
+  Table I (lines 438–463) and Table II (lines 465–499).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Matrix Finset
 open scoped BigOperators
@@ -139,22 +138,22 @@ structure CodeSpec where
   copBez : ℕ × ℕ
 
 /-- Tail-recursive accumulator carryless multiplication of bitmasks over `𝔽₂`. -/
-def bmulAcc : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+@[expose] def bmulAcc : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
   | 0, _, _, _, acc => acc
   | k + 1, shift, a, b, acc =>
     bmulAcc k (shift + 1) (a / 2) b (if a % 2 = 1 then acc ^^^ (b <<< shift) else acc)
 
 /-- Tail-recursive accumulator `k`-bit population count. -/
-def bpopCountAcc : ℕ → ℕ → ℕ → ℕ
+@[expose] def bpopCountAcc : ℕ → ℕ → ℕ → ℕ
   | 0, _, acc => acc
   | k + 1, m, acc => bpopCountAcc k (m / 2) (acc + m % 2)
 
 /-- Single-bit step of carryless multiplication accumulator. -/
-def bmulStep (shift a b acc : ℕ) : ℕ :=
+@[expose] def bmulStep (shift a b acc : ℕ) : ℕ :=
   if a % 2 = 1 then acc ^^^ (b <<< shift) else acc
 
 /-- Eight-bit unrolled step of carryless multiplication accumulator. -/
-def bmulStep8 (shift a b acc : ℕ) : ℕ :=
+@[expose] def bmulStep8 (shift a b acc : ℕ) : ℕ :=
   let acc0 := bmulStep shift a b acc
   let acc1 := bmulStep (shift + 1) (a / 2) b acc0
   let acc2 := bmulStep (shift + 2) (a / 4) b acc1
@@ -165,23 +164,23 @@ def bmulStep8 (shift a b acc : ℕ) : ℕ :=
   bmulStep (shift + 7) (a / 128) b acc6
 
 /-- Tail-recursive `8`-bit-chunked carryless multiplication of bitmasks over `𝔽₂`. -/
-def bmulAcc8 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+@[expose] def bmulAcc8 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
   | 0, _, _, _, acc => acc
   | k + 1, shift, a, b, acc =>
     bmulAcc8 k (shift + 8) (a / 256) b (bmulStep8 shift a b acc)
 
 /-- Eight-bit unrolled step of population count accumulator. -/
-def bpopCountStep8 (m acc : ℕ) : ℕ :=
+@[expose] def bpopCountStep8 (m acc : ℕ) : ℕ :=
   acc + m % 2 + (m / 2) % 2 + (m / 4) % 2 + (m / 8) % 2 +
     (m / 16) % 2 + (m / 32) % 2 + (m / 64) % 2 + (m / 128) % 2
 
 /-- Tail-recursive `8`-bit-chunked population count accumulator. -/
-def bpopCountAcc8 : ℕ → ℕ → ℕ → ℕ
+@[expose] def bpopCountAcc8 : ℕ → ℕ → ℕ → ℕ
   | 0, _, acc => acc
   | k + 1, m, acc => bpopCountAcc8 k (m / 256) (bpopCountStep8 m acc)
 
 /-- Eight-bit unrolled reduction step modulo `X^N + 1`. -/
-def bremStep8 (N acc k : ℕ) : ℕ :=
+@[expose] def bremStep8 (N acc k : ℕ) : ℕ :=
   let a7 := bremBit N acc (k + 7)
   let a6 := bremBit N a7 (k + 6)
   let a5 := bremBit N a6 (k + 5)
@@ -192,13 +191,13 @@ def bremStep8 (N acc k : ℕ) : ℕ :=
   bremBit N a1 k
 
 /-- Eight-bit unrolled iterative reduction modulo `X^N + 1`. -/
-def bremAux8 (N : ℕ) : ℕ → ℕ → ℕ
+@[expose] def bremAux8 (N : ℕ) : ℕ → ℕ → ℕ
   | 0, acc => bremStep8 N acc 0
   | k + 1, acc => bremAux8 N k (bremStep8 N acc (8 * (k + 1)))
 
 /-- Fast `8`-bit-chunked reduction of a bitmask `m` modulo `X^N + 1` in `PolyQuotRing N`
 (with `8 * ((2 * N) / 8 + 1)`-bit fuel, covering shifted products `x^t * c^2` for `t < N`). -/
-def bremModN8 (N m : ℕ) : ℕ := bremAux8 N ((2 * N) / 8) m
+@[expose] def bremModN8 (N m : ℕ) : ℕ := bremAux8 N ((2 * N) / 8) m
 
 private lemma polyQuotMk_bremStep8 (N acc k : ℕ) :
     polyQuotMk N (bpoly (bremStep8 N acc k)) = polyQuotMk N (bpoly acc) := by
@@ -248,15 +247,15 @@ private lemma bpopCountAcc8_eq_bpopCountAcc :
       bpopCountAcc_eight]
 
 /-- Unreduced bitmask of `Δ₁ = b^2 + a c` computed with `8 * (N / 8 + 1)`-bit fuel. -/
-def CodeSpec.delta1Raw (s : CodeSpec) : ℕ :=
+@[expose] def CodeSpec.delta1Raw (s : CodeSpec) : ℕ :=
   bmulAcc8 (s.N / 8 + 1) 0 s.b s.b 0 ^^^ bmulAcc8 (s.N / 8 + 1) 0 s.a s.c 0
 
 /-- Unreduced bitmask of `Δ₂ = a b + x^t c^2` computed with `8 * (N / 8 + 1)`-bit fuel. -/
-def CodeSpec.delta2Raw (s : CodeSpec) : ℕ :=
+@[expose] def CodeSpec.delta2Raw (s : CodeSpec) : ℕ :=
   bmulAcc8 (s.N / 8 + 1) 0 s.a s.b 0 ^^^ (bmulAcc8 (s.N / 8 + 1) 0 s.c s.c 0 <<< s.t)
 
 /-- Unreduced bitmask of `Δ₃ = a^2 + x^t b c` computed with `8 * (N / 8 + 1)`-bit fuel. -/
-def CodeSpec.delta3Raw (s : CodeSpec) : ℕ :=
+@[expose] def CodeSpec.delta3Raw (s : CodeSpec) : ℕ :=
   bmulAcc8 (s.N / 8 + 1) 0 s.a s.a 0 ^^^ (bmulAcc8 (s.N / 8 + 1) 0 s.b s.c 0 <<< s.t)
 
 private lemma bpoly_bmulAcc : ∀ (k shift a b acc : ℕ), a < 2 ^ k →
@@ -373,7 +372,7 @@ theorem bpopCountAcc8_eq_bpopCount {k m : ℕ} (hm : m < 2 ^ (8 * k)) :
   rw [bpopCountAcc8_eq_bpopCountAcc, bpopCountAcc_eq_bpopCount hm]
 
 /-- Part 1 of certificate check: bounds and shift invariance. -/
-def CodeSpec.CheckBounds (s : CodeSpec) : Prop :=
+@[expose] def CodeSpec.CheckBounds (s : CodeSpec) : Prop :=
   let f1 := s.N / 8 + 1
   0 < s.N ∧ s.t < s.N ∧
   s.a < 2 ^ s.N ∧ s.b < 2 ^ s.N ∧ s.c < 2 ^ s.N ∧ s.ct < 2 ^ s.N ∧ s.q < 2 ^ s.N ∧
@@ -385,7 +384,7 @@ def CodeSpec.CheckBounds (s : CodeSpec) : Prop :=
   s.γ₂ ≠ 0 ∧ s.γ₂ < 2 ^ (2 * s.N + 1) ∧ s.q₂ ≠ 0
 
 /-- Part 2 of certificate check: minor remainders and `g` divisibility/Bézout identities. -/
-def CodeSpec.CheckG (s : CodeSpec) : Prop :=
+@[expose] def CodeSpec.CheckG (s : CodeSpec) : Prop :=
   let f1 := s.N / 8 + 1
   s.delta1Raw = s.d1Raw ∧
   s.delta2Raw = s.d2Raw ∧
@@ -408,7 +407,7 @@ def CodeSpec.CheckG (s : CodeSpec) : Prop :=
     bmulAcc8 f1 0 ((1 <<< s.N) ^^^ 1) s.gBez.2.2.2 0 = s.g
 
 /-- Part 3 of certificate check: `g₁` divisibility/Bézout identities for `(Δᵢ)` and `(q Δᵢ)`. -/
-def CodeSpec.CheckG1 (s : CodeSpec) : Prop :=
+@[expose] def CodeSpec.CheckG1 (s : CodeSpec) : Prop :=
   let f1 := s.N / 8 + 1
   let f3 := (3 * s.N + 1) / 8 + 2
   bmulAcc8 f1 0 s.g₁ s.g1Quots.1 0 = s.d1Raw ∧
@@ -429,7 +428,7 @@ def CodeSpec.CheckG1 (s : CodeSpec) : Prop :=
 
 /-- Part 4 of certificate check: minor gcds `(γ₁, γ₂)`, quotient `q₂`, and multiplier
 coprimality. -/
-def CodeSpec.CheckGamma (s : CodeSpec) : Prop :=
+@[expose] def CodeSpec.CheckGamma (s : CodeSpec) : Prop :=
   let f1 := s.N / 8 + 1
   let f2 := (2 * s.N + 1) / 8 + 1
   let f3 := (3 * s.N + 1) / 8 + 2
@@ -454,11 +453,11 @@ def CodeSpec.CheckGamma (s : CodeSpec) : Prop :=
 
 /-- Decidable certificate predicate verifying all polynomial divisibility, remainder, Bézout,
 and weight identities in `s : CodeSpec`. -/
-def CodeSpec.Check (s : CodeSpec) : Prop :=
+@[expose] def CodeSpec.Check (s : CodeSpec) : Prop :=
   s.CheckBounds ∧ s.CheckG ∧ s.CheckG1 ∧ s.CheckGamma
 
 /-- Boolean checker equivalent to `CodeSpec.CheckBounds` (avoids deep `Decidable` recursion). -/
-def CodeSpec.checkBoundsBool (s : CodeSpec) : Bool :=
+@[expose] def CodeSpec.checkBoundsBool (s : CodeSpec) : Bool :=
   let f1 := s.N / 8 + 1
   decide (0 < s.N) && decide (s.t < s.N) &&
   decide (s.a < 2 ^ s.N) && decide (s.b < 2 ^ s.N) && decide (s.c < 2 ^ s.N) &&
@@ -473,7 +472,7 @@ def CodeSpec.checkBoundsBool (s : CodeSpec) : Bool :=
   decide (s.γ₂ ≠ 0) && decide (s.γ₂ < 2 ^ (2 * s.N + 1)) && decide (s.q₂ ≠ 0)
 
 /-- Boolean checker equivalent to `CodeSpec.CheckG`. -/
-def CodeSpec.checkGBool (s : CodeSpec) : Bool :=
+@[expose] def CodeSpec.checkGBool (s : CodeSpec) : Bool :=
   let f1 := s.N / 8 + 1
   (s.delta1Raw == s.d1Raw) && (s.delta2Raw == s.d2Raw) && (s.delta3Raw == s.d3Raw) &&
   (bmulAcc8 f1 0 s.q s.d₁ 0 == s.qd1Raw) &&
@@ -494,7 +493,7 @@ def CodeSpec.checkGBool (s : CodeSpec) : Bool :=
     bmulAcc8 f1 0 ((1 <<< s.N) ^^^ 1) s.gBez.2.2.2 0) == s.g)
 
 /-- Boolean checker equivalent to `CodeSpec.CheckG1`. -/
-def CodeSpec.checkG1Bool (s : CodeSpec) : Bool :=
+@[expose] def CodeSpec.checkG1Bool (s : CodeSpec) : Bool :=
   let f1 := s.N / 8 + 1
   let f3 := (3 * s.N + 1) / 8 + 2
   (bmulAcc8 f1 0 s.g₁ s.g1Quots.1 0 == s.d1Raw) &&
@@ -514,7 +513,7 @@ def CodeSpec.checkG1Bool (s : CodeSpec) : Bool :=
     bmulAcc8 f1 0 ((1 <<< s.N) ^^^ 1) s.g1qBez.2.2.2 0) == s.g₁)
 
 /-- Boolean checker equivalent to `CodeSpec.CheckGamma`. -/
-def CodeSpec.checkGammaBool (s : CodeSpec) : Bool :=
+@[expose] def CodeSpec.checkGammaBool (s : CodeSpec) : Bool :=
   let f1 := s.N / 8 + 1
   let f2 := (2 * s.N + 1) / 8 + 1
   let f3 := (3 * s.N + 1) / 8 + 2
@@ -538,7 +537,7 @@ def CodeSpec.checkGammaBool (s : CodeSpec) : Bool :=
   ((bmulAcc8 f1 0 s.q s.copBez.1 0 ^^^ bmulAcc8 f1 0 s.QQuot s.copBez.2 0) == 1)
 
 /-- Combined boolean certificate check equivalent to `CodeSpec.Check`. -/
-def CodeSpec.checkBool (s : CodeSpec) : Bool :=
+@[expose] def CodeSpec.checkBool (s : CodeSpec) : Bool :=
   s.checkBoundsBool && s.checkGBool && s.checkG1Bool && s.checkGammaBool
 
 /-- Soundness and completeness of `CodeSpec.checkBool` with respect to `CodeSpec.Check`. -/
@@ -1195,16 +1194,16 @@ theorem CodeSpec.table_summary (s : CodeSpec) (hs : s.Check) :
 /-! ### 2. Tables I & II: Constructed Codes -/
 
 /-- Nonconstant multiplier `q₃(x) = 1 + X^7 + X^8` of Example 3. -/
-noncomputable def ex3_q : (ZMod 2)[X] := bpoly 385
+noncomputable def ex3Q : (ZMod 2)[X] := bpoly 385
 
 /-- Nonconstant multiplier `q₄(x)` of Example 4. -/
-noncomputable def ex4_q : (ZMod 2)[X] := bpoly 1585461
+noncomputable def ex4Q : (ZMod 2)[X] := bpoly 1585461
 
 /-- Nonconstant multiplier `q₁₀(x)` of Example 10. -/
-noncomputable def ex10_q : (ZMod 2)[X] := bpoly 5070724208
+noncomputable def ex10Q : (ZMod 2)[X] := bpoly 5070724208
 
 /-- Nonconstant multiplier `q₁₁(x)` of Example 11. -/
-noncomputable def ex11_q : (ZMod 2)[X] := bpoly 678775176
+noncomputable def ex11Q : (ZMod 2)[X] := bpoly 678775176
 
 /-- Bitmask certificate data for Table I & II Example 1 (`[[27, 4, 4]]`). -/
 def ex1Spec : CodeSpec where

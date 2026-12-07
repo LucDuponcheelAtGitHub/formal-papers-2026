@@ -42,8 +42,8 @@ nonemptiness of `multiplierSimplex` ($P \ne \mathbb{R}^{m+s}$) is required.
 
 ## Source correspondence
 
-- Section 6 (`\label{sec:examples}`, `\eqref{eq58}`–`\eqref{eq60}`, `\eqref{PPS_olympic}`,
-  `\eqref{Kdef}`, `\eqref{R+def}`, `\eqref{00output}`): trade-off matrices and free-lunch `(SM)`
+- Section 6 (An Illustrative Example): trade-off multiplier feasibility system, reference-set
+  $T_{\mathrm{VRS\text{-}TO}}$ formulation with silver–bronze substitution, and free-lunch `(SM)`
   failure of $E_{\mathrm{FGL}}$, $\bar{E}_{\mathrm{FGL}}$, and $H$ versus $\hat{F}$.
 -/
 
@@ -511,9 +511,10 @@ theorem exists_joint_boundary_freeLunch_vrsTradeOffPPS :
     have h := hlb hvu; rcases Fin.exists_fin_two.mp ⟨r, rfl⟩ with rfl | rfl <;> linarith
   have hP := polyhedralPPS_ne_univ_of_multiplierSimplex_nonempty witnessX witnessY hFeas
   have hFront :=
-    strongEffFrontier_eq_weakEffFrontier_of_pos_optWeights witnessX witnessY hFeas hv_pos hu_pos
+    strongEffFrontier_eq_weakEffFrontier_of_pos_optWeights witnessX witnessY hv_pos hu_pos
   have hFree := witness_freeLunch_mem
-  have hLP := (exists_pos_isGreatest_freeLunch_iff witnessX witnessY hFeas hu_pos).mpr
+  have hLP := (exists_pos_isGreatest_freeLunch_iff witnessX witnessY
+    (fun r ↦ ⟨hu_pos r, isLeast_optOutputWeight hFeas r⟩)).mpr
     ⟨onesVec 2, onesVec_mem_nonnegNonzero 2, hFree⟩
   have hMemPos (c : ℝ) (hc : 0 ≤ c) : ((fun _ : Fin 2 ↦ c), onesVec 2) ∈ Tvrs :=
     mem_vrsTradeOffPPS_iff.mpr ⟨mem_polyhedralPPS_of_le (mem_vrsTradeOffPPS_iff.mp hFree).1

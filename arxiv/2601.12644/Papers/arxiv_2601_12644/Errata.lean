@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pedro Fernando Fernández Espinosa, Maritza Liliana Arciniegas Torres, and Camilo Andrés Acevedo
 Cadena, "On Some Properties of Matrices with Entries Defined by Products of k-Fibonacci and
-k-Lucas Numbers", arXiv:2601.12644 (v1), https://arxiv.org/abs/2601.12644. Original paper
+k-Lucas Numbers", arXiv:2601.12644 (v2), https://arxiv.org/abs/2601.12644. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -13,11 +13,11 @@ implied. See README.md. -/
 public import Papers.arxiv_2601_12644.Generic
 
 /-!
-# Source Discrepancies, Counterexamples, and Repaired Statements (`arXiv:2601.12644v1`)
+# Source Discrepancies, Counterexamples, and Repaired Statements (`arXiv:2601.12644v2`)
 
 This module formalizes compiling counterexamples on `batailleMatrix` and `fibLucasMatrix`
 (plus the sharp repaired identities) for the four statement and proof-display discrepancies in
-`main.tex` (`arXiv:2601.12644v1`):
+`main.tex` (`arXiv:2601.12644v2`):
 
 1. **Trace proof running index (Section 3.2, proof of Theorem 3.3, line 577)**:
    line 577 writes `∑_{i=1}^n F_{4n - 1} + n · F_1` with fixed `4n - 1` rather than the running
@@ -53,7 +53,7 @@ This module formalizes compiling counterexamples on `batailleMatrix` and `fibLuc
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2601.12644v1`), lines 577, 604, 825, 837,
+* `main.tex` (`arXiv:2601.12644v2`), lines 577, 604, 825, 837,
   and 1203; paired with `README.md#formalization-notes`.
 -/
 

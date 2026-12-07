@@ -49,7 +49,9 @@ for Ulrich Vogl and Markus Siegle, *Finding Minimal Clusters in st-DAGs* (`arXiv
 * `Papers.arxiv_2603_26538.nonDisjointMSPsStDAG_overlap_immPrecedes`: witnesses non-disjoint
   overlapping BHSP/FHSP MSPs with immediate precedence.
 * `Papers.arxiv_2603_26538.oneVertexStDAG_not_sourceFSP`,
-  `Papers.arxiv_2603_26538.redundantThreeVertexStDAG_not_sourceFSP`, and
+  `Papers.arxiv_2603_26538.oneVertexStDAG_falsifies_theorem1`,
+  `Papers.arxiv_2603_26538.redundantThreeVertexStDAG_not_sourceFSP`,
+  `Papers.arxiv_2603_26538.redundantThreeVertexStDAG_falsifies_lemma4_and_theorem1`, and
   `Papers.arxiv_2603_26538.alg1Counterexample_literal_emits_ssp`: compiling sharpness
   counterexamples supporting the formalization notes in `README.md`.
 -/
@@ -878,6 +880,22 @@ theorem oneVertexStDAG_not_sourceFSP :
     exact Fintype.card_eq_zero
   exact ⟨hnr, hnoS, hnoT, hcnt, hempty⟩
 
+/-- Sharpness of `G.s ≠ G.t` in Theorem 1 (`thm:complexity`, `main.tex:655-665`):
+on `oneVertexStDAG` (`s = t`, `E = ∅`), `IsNonRedundant` holds, yet `maxSyncpointWidth = 0` so
+the `30 * k * n² * 2^N` bound evaluates to `0` while `(findAllMinClustersTimed).time > 0`. -/
+theorem oneVertexStDAG_falsifies_theorem1 :
+    oneVertexStDAG.IsNonRedundant ∧
+    30 * oneVertexStDAG.maxSyncpointWidth * (Fintype.card (Fin 1)) ^ 2 *
+      2 ^ oneVertexStDAG.mspCount < (oneVertexStDAG.findAllMinClustersTimed).time := by
+  have ⟨hnr, _, _, _, hempty⟩ := oneVertexStDAG_not_sourceFSP
+  have hk0 : oneVertexStDAG.maxSyncpointWidth = 0 :=
+    oneVertexStDAG.maxSyncpointWidth_eq_zero_of_isEmpty hempty
+  have htime_pos : 0 < (oneVertexStDAG.findAllMinClustersTimed).time :=
+    oneVertexStDAG.findAllMinClustersTimed_time_pos
+  refine ⟨hnr, ?_⟩
+  rw [hk0]
+  simpa using htime_pos
+
 /-! ### Sharpness Counterexample 2: Redundant 3-vertex st-DAG (Lemma 3) -/
 
 private def red3Edge (u v : Fin 3) : Bool :=
@@ -951,6 +969,110 @@ theorem redundantThreeVertexStDAG_not_sourceFSP :
     simp only [mem_succSet, red3_adj] at hmem
     exact absurd (hmem.1 (by decide)) (by decide)
   exact ⟨by decide, hred, hnoS, hnoT⟩
+
+/-- Sharpness of the standing non-redundancy assumption (`main.tex:142`) in Lemma 4
+(`main.tex:345-347`) and Theorem 1 (`thm:complexity`, `main.tex:655-665`): on
+`redundantThreeVertexStDAG`, `s ≠ t` holds, yet `V^M = ∅` (`mspCount = 0`, `IsEmpty MSP`) and
+`maxSyncpointWidth = 0`, so `G^M` is not an st-DAG and Theorem 1's bound evaluates to `0` while
+`(findAllMinClustersTimed).time > 0`. -/
+theorem redundantThreeVertexStDAG_falsifies_lemma4_and_theorem1 :
+    redundantThreeVertexStDAG.s ≠ redundantThreeVertexStDAG.t ∧
+    ¬ redundantThreeVertexStDAG.IsNonRedundant ∧
+    redundantThreeVertexStDAG.mspCount = 0 ∧
+    IsEmpty redundantThreeVertexStDAG.MSP ∧
+    30 * redundantThreeVertexStDAG.maxSyncpointWidth * (Fintype.card (Fin 3)) ^ 2 *
+      2 ^ redundantThreeVertexStDAG.mspCount <
+      (redundantThreeVertexStDAG.findAllMinClustersTimed).time := by
+  classical
+  have hempty : IsEmpty redundantThreeVertexStDAG.MSP := ⟨fun X ↦ by
+    have hsp := X.2.isSyncpoint
+    rcases hsp.block.nonempty with ⟨⟨u, v⟩, huv⟩
+    have hadj : red3Edge u v = true :=
+      (redundantThreeVertexStDAG.mem_edgeFinset (u, v)).1 (hsp.block.subset_edges huv)
+    have hu : u ∈ startVerts X.1 := (mem_startVerts X.1 u).2 ⟨v, huv⟩
+    have hv : v ∈ endVerts X.1 := (mem_endVerts X.1 v).2 ⟨u, huv⟩
+    have hpred_eq : ∀ a b : Fin 3,
+        redundantThreeVertexStDAG.predSet a = redundantThreeVertexStDAG.predSet b →
+        a = b := by
+      intro a b h
+      have hmem : ∀ k : Fin 3, k ∈ redundantThreeVertexStDAG.predSet a ↔
+          k ∈ redundantThreeVertexStDAG.predSet b := fun k ↦ Finset.ext_iff.1 h k
+      fin_cases a <;> fin_cases b <;>
+        first | rfl | (have h0 := hmem 0; have h1 := hmem 1
+                       simp [mem_predSet, red3_adj, red3Edge] at h0 h1)
+    have hsucc_eq : ∀ a b : Fin 3,
+        redundantThreeVertexStDAG.succSet a = redundantThreeVertexStDAG.succSet b →
+        a = b := by
+      intro a b h
+      have hmem : ∀ k : Fin 3, k ∈ redundantThreeVertexStDAG.succSet a ↔
+          k ∈ redundantThreeVertexStDAG.succSet b := fun k ↦ Finset.ext_iff.1 h k
+      fin_cases a <;> fin_cases b <;>
+        first | rfl | (have h1 := hmem 1; have h2 := hmem 2
+                       simp [mem_succSet, red3_adj, red3Edge] at h1 h2)
+    have hno_in : ¬ redundantThreeVertexStDAG.IsInTwins (endVerts X.1) := by
+      intro htw
+      rcases Finset.one_lt_card.1 (Nat.lt_of_lt_of_le Nat.one_lt_two htw.two_le_card) with
+        ⟨a, ha, b, hb, hab⟩
+      exact hab (hpred_eq a b (htw.predSet_eq a ha b hb))
+    have hno_out : ¬ redundantThreeVertexStDAG.IsOutTwins (startVerts X.1) := by
+      intro htw
+      rcases Finset.one_lt_card.1 (Nat.lt_of_lt_of_le Nat.one_lt_two htw.two_le_card) with
+        ⟨a, ha, b, hb, hab⟩
+      exact hab (hsucc_eq a b (htw.succSet_eq a ha b hb))
+    have hcard_S : ∀ w ∈ endVerts X.1, redundantThreeVertexStDAG.SyncCondA X.1 →
+        endVerts X.1 = {w} := by
+      intro w hw hA
+      rcases hA.card_one_or_inTwins with h1 | htw
+      · rcases Finset.card_eq_one.1 h1 with ⟨z, hz⟩
+        rw [hz] at hw ⊢
+        simpa using (Finset.mem_singleton.1 hw).symm
+      · exact absurd htw hno_in
+    have hcard_P : ∀ w ∈ startVerts X.1, redundantThreeVertexStDAG.SyncCondB X.1 →
+        startVerts X.1 = {w} := by
+      intro w hw hB
+      rcases hB.card_one_or_outTwins with h1 | htw
+      · rcases Finset.card_eq_one.1 h1 with ⟨z, hz⟩
+        rw [hz] at hw ⊢
+        simpa using (Finset.mem_singleton.1 hw).symm
+      · exact absurd htw hno_out
+    rcases (redundantThreeVertexStDAG.isSyncpoint_iff X.1).1 hsp with hF | hFH | hBH
+    · have hS := hcard_S v hv hF.condA
+      have hP := hcard_P u hu hF.condB
+      have hpv := hF.condA.predSet_eq v hv
+      have hsu := hF.condB.succSet_eq u hu
+      rw [hP] at hpv
+      rw [hS] at hsu
+      fin_cases u <;> fin_cases v
+      all_goals try exact absurd hadj (by decide)
+      · have hmem := Finset.ext_iff.1 hsu 2
+        simp only [mem_succSet, red3_adj, red3Edge, Finset.mem_singleton] at hmem
+        exact absurd (hmem.1 (by decide)) (by decide)
+      · have hmem := Finset.ext_iff.1 hpv 1
+        simp only [mem_predSet, red3_adj, red3Edge, Finset.mem_singleton] at hmem
+        exact absurd (hmem.1 (by decide)) (by decide)
+      · have hmem := Finset.ext_iff.1 hpv 0
+        simp only [mem_predSet, red3_adj, red3Edge, Finset.mem_singleton] at hmem
+        exact absurd (hmem.1 (by decide)) (by decide)
+    · have hS := hcard_S v hv hFH.condA
+      have h2 := hFH.two_le_endVerts
+      rw [hS, Finset.card_singleton] at h2
+      omega
+    · have hP := hcard_P u hu hBH.condB
+      have h2 := hBH.two_le_startVerts
+      rw [hP, Finset.card_singleton] at h2
+      omega⟩
+  let _ : Fintype redundantThreeVertexStDAG.MSP := Fintype.ofFinite redundantThreeVertexStDAG.MSP
+  have hcnt : redundantThreeVertexStDAG.mspCount = 0 := by
+    rw [← redundantThreeVertexStDAG.card_msp_eq_mspCount]
+    exact Fintype.card_eq_zero
+  have hk0 : redundantThreeVertexStDAG.maxSyncpointWidth = 0 :=
+    redundantThreeVertexStDAG.maxSyncpointWidth_eq_zero_of_isEmpty hempty
+  have htime_pos : 0 < (redundantThreeVertexStDAG.findAllMinClustersTimed).time :=
+    redundantThreeVertexStDAG.findAllMinClustersTimed_time_pos
+  have ⟨hst, hred, _, _⟩ := redundantThreeVertexStDAG_not_sourceFSP
+  refine ⟨hst, hred, hcnt, hempty, ?_⟩
+  rw [hk0]
+  simpa using htime_pos
 
 /-! ### Sharpness Counterexample 3: Algorithm 1 (`alg:findMSPs`, `main.tex:271-306`) -/
 

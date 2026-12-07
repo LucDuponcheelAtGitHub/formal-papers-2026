@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Pham, Hoang Ta, "A Fast Hierarchical
-   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v1),
+   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v2),
    https://arxiv.org/abs/2605.09970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Ternary Level Hypergraphs and Typical Hypergraph Sets
 
 This module formalizes Section 2.2 ("Level Hypergraphs") and Section 2.3 ("Typical Hypergraphs",
-Definition 1) of Pham and Ta (arXiv:2605.09970v1) on `TauCeti.UniformHypergraph 3 (Fin (3 ^ L))`:
+Definition 1) of Pham and Ta (arXiv:2605.09970v2) on `TauCeti.UniformHypergraph 3 (Fin (3 ^ L))`:
 
 1. **Ternary block hierarchy**:
    `blockOf L ℓ : Fin (3 ^ L) → Fin (3 ^ ℓ)`, `blockSet L ℓ i : Finset (Fin (3 ^ L))`, exact

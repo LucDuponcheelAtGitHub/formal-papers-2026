@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Second-Moment Self-Decay for Superquadratic Power-Law Losses
 
 Formalization of the rescaled decay parameters and Lemma `lem:second-moment-self-decay` from
-*Beyond Quadratic Loss: The Stability Phase Diagram of Adam* (`arXiv:2609.18314v1`).
+*Beyond Quadratic Loss: The Stability Phase Diagram of Adam* (`arXiv:2609.18314v2`).
 
 For the one-dimensional superquadratic loss `L(x) = k |x|^n` (`n > 2`, `0 < β₂ < 1`), let
 `g_t = k n |x_t|^{n-2} x_t`, `v_{t+1} = β₂ v_t + (1 - β₂) g_{t+1}^2` with `v₀ > 0`,
@@ -42,7 +42,7 @@ asymptotic `O(q^{2t})` decay rates for `v_t / (V_∞ β₂^t) - 1`, `g_t^2 / v_t
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{lem:second-moment-self-decay}`: `second_moment_self_decay`.
 
 ## Formalization Notes

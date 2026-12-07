@@ -22,10 +22,10 @@ public import Papers.arxiv_2610_22880.TrtlsEquiv
 Formalizes the Section 3 specialization of `(TRTLS)` (`13-03-26.tex`, lines 694–737) of *Solving
 the Tikhonov Regularization of the Total Least Squares Problem by matrix simultaneous
 diagonalization via congruence* (`arXiv:2610.22880`), including:
-- the repaired two-format reduction to `\eqref{dang1}` or `\eqref{dang3}` when `A` and `L` share
+- the repaired two-format reduction to Eq. (20) or Eq. (21) when `A` and `L` share
   a nontrivial null vector;
-- Item 1 (`b = 0` criterion) for `\eqref{dang1}`;
-- Item 2 and Corollary 2 for `\eqref{dang3}`;
+- Item 1 (`b = 0` criterion) for Eq. (20);
+- Item 2 and Corollary 2 for Eq. (21);
 - an overdetermined (`m = 3, n = 2, p = 1`) counterexample to the unqualified `rank(A) < n` claim
   on lines 699–703; and
 - a joint non-vacuity witness for the `(TRTLS)` pipeline.
@@ -33,19 +33,19 @@ diagonalization via congruence* (`arXiv:2610.22880`), including:
 ## Main declarations
 
 - `Papers.arxiv_2610_22880.trls_common_nullspace_two_format_reduction`: repaired two-format
-  reduction of `(TRTLS)` to `\eqref{dang1}` or `\eqref{dang3}` (`r > 0`) under common nullspace
+  reduction of `(TRTLS)` to Eq. (20) or Eq. (21) (`r > 0`) under common nullspace
   of `A` and `L`.
 - `Papers.arxiv_2610_22880.trls_format1_isMinOn_iff`,
   `Papers.arxiv_2610_22880.trls_format1_isProbAttained_iff`,
   `Papers.arxiv_2610_22880.trls_format1_probOptVal_of_attained`: Section 3 Item 1
-  characterization (`b = 0`) when `(TRTLS)` reduces to `\eqref{dang1}`.
+  characterization (`b = 0`) when `(TRTLS)` reduces to Eq. (20).
 - `Papers.arxiv_2610_22880.corollary2_trls_format3_isMinOn_iff`,
   `Papers.arxiv_2610_22880.corollary2_trls_format3_isProbAttained_iff`,
   `Papers.arxiv_2610_22880.corollary2_trls_format3_probOptVal_of_attained`: Corollary 2
-  (`\label{cor2}`, line 731) for `(TRTLS)` reduced to `\eqref{dang3}`.
+  (line 731) for `(TRTLS)` reduced to Eq. (21).
 - `Papers.arxiv_2610_22880.counterexample_rankA_lt_n_format2`: overdetermined (`m = 3, n = 2,
   p = 1`) counterexample showing `rank(A) < n` with `L` full row rank does not rule out Format 2
-  (`\eqref{dang2}`) or yield `\eqref{a}`/`\eqref{c}` without `ker(A) ∩ ker(L) ≠ {0}`.
+  (Eq. (22)) or yield Eq. (9)/Eq. (10) without `ker(A) ∩ ker(L) ≠ {0}`.
 - `Papers.arxiv_2610_22880.witness_trls_joint_nonvacuity`: joint non-vacuity witness for the
   `(TRTLS)` pipeline.
 
@@ -117,7 +117,7 @@ section TrlsReductionAndCorollaries
 /-- **Repaired two-format reduction for `(TRTLS)`** (Section 3, lines 699–703): when `0 < ρ`,
 `ρ • (Lᵀ * L)` is singular (`k < n`), and `A` and `L` share a nontrivial common null vector
 `x₀ ≠ 0` (`A *ᵥ x₀ = 0` and `L *ᵥ x₀ = 0`, strengthening `rank(A) < n`), `(TRTLS)` transforms
-exclusively into Format 1 (`\eqref{dang1}`) or Format 3 (`\eqref{dang3}`) with `r > 0`. -/
+exclusively into Format 1 (Eq. (20)) or Format 3 (Eq. (21)) with `r > 0`. -/
 theorem trls_common_nullspace_two_format_reduction {m n p : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (L : Matrix (Fin p) (Fin n) ℝ)
     {ρ : ℝ} (hρ : 0 < ρ)
@@ -240,7 +240,7 @@ theorem trls_common_nullspace_two_format_reduction {m n p : ℕ}
     simp
 
 /-- **Section 3 Item 1 (solution characterization, lines 705–706)**: when `(TRTLS)` is
-decomposed into `\eqref{dang1}` (`r > 0`), a point `Φ (uStar, vStar)` is a global minimizer if
+decomposed into Eq. (20) (`r > 0`), a point `Φ (uStar, vStar)` is a global minimizer if
 and only if `b = 0` and `uStar = 0` (with `vStar ∈ ℝ^r` arbitrary). -/
 theorem trls_format1_isMinOn_iff {m n p k r : ℕ} (hr : 0 < r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (L : Matrix (Fin p) (Fin n) ℝ) (ρ : ℝ)
@@ -261,7 +261,7 @@ theorem trls_format1_isMinOn_iff {m n p k r : ℕ} (hr : 0 < r)
     format1_isMinOn_iff hr hD₁ hM hnum uStar vStar, dotProduct_self_eq_zero]
 
 /-- **Section 3 Item 1 (attainment criterion, lines 705–706)**: when `(TRTLS)` is decomposed into
-`\eqref{dang1}` (`r > 0`), `(TRTLS)` is attained if and only if `b = 0`. -/
+Eq. (20) (`r > 0`), `(TRTLS)` is attained if and only if `b = 0`. -/
 theorem trls_format1_isProbAttained_iff {m n p k r : ℕ} (hr : 0 < r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (L : Matrix (Fin p) (Fin n) ℝ) (ρ : ℝ)
     {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ} (hD₁ : D₁.PosDef)
@@ -279,7 +279,7 @@ theorem trls_format1_isProbAttained_iff {m n p k r : ℕ} (hr : 0 < r)
     format1_isProbAttained_iff hr hD₁ hM hnum, dotProduct_self_eq_zero]
 
 /-- **Section 3 Item 1 (optimal value, lines 705–706)**: when `(TRTLS)` is decomposed into
-`\eqref{dang1}` and `b = 0`, its global infimum is `0`. -/
+Eq. (20) and `b = 0`, its global infimum is `0`. -/
 theorem trls_format1_probOptVal_of_attained {m n p k r : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (L : Matrix (Fin p) (Fin n) ℝ) (ρ : ℝ)
     {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ} (hD₁ : D₁.PosDef)
@@ -297,8 +297,8 @@ theorem trls_format1_probOptVal_of_attained {m n p k r : ℕ}
   rw [← probOptVal_comp_equiv (trlsFractionalObj A b L ρ) Φ, hcomp]
   exact format1_probOptVal_of_attained hD₁ hM hnum (by simp [hb])
 
-/-- **Corollary 2 (`\label{cor2}`, line 731, solution characterization)**: when `(TRTLS)` is
-decomposed into `\eqref{dang3}` with diagonal `W₃ = Matrix.diagonal γ` (`γ_j > 0`), a point
+/-- **Corollary 2 (line 731, solution characterization)**: when `(TRTLS)` is
+decomposed into Eq. (21) with diagonal `W₃ = Matrix.diagonal γ` (`γ_j > 0`), a point
 `Φ (uStar, vStar, ωStar)` is a global minimizer if and only if `uStar = 0`,
 `vStar j = qVec j / γ j` for all `j`, `ωStar ∈ ℝ^r` is arbitrary, and
 `‖b‖² = ∑_{j=1}^s q_j² / γ_j`. -/
@@ -366,8 +366,8 @@ theorem corollary2_trls_format3_isMinOn_iff {m n p k s r : ℕ} (hr : 0 < r)
       Finset.sum_eq_zero fun j _ ↦ by simp [hv j]
     linarith
 
-/-- **Corollary 2 (`\label{cor2}`, line 731, attainment criterion)**: when `(TRTLS)` is
-decomposed into `\eqref{dang3}` with diagonal `W₃ = Matrix.diagonal γ` (`γ_j > 0`), `(TRTLS)` is
+/-- **Corollary 2 (line 731, attainment criterion)**: when `(TRTLS)` is
+decomposed into Eq. (21) with diagonal `W₃ = Matrix.diagonal γ` (`γ_j > 0`), `(TRTLS)` is
 attained if and only if `‖b‖² = ∑_{j=1}^s q_j² / γ_j`. -/
 theorem corollary2_trls_format3_isProbAttained_iff {m n p k s r : ℕ} (hr : 0 < r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (L : Matrix (Fin p) (Fin n) ℝ) (ρ : ℝ)
@@ -395,8 +395,8 @@ theorem corollary2_trls_format3_isProbAttained_iff {m n p k s r : ℕ} (hr : 0 <
     exact (corollary2_trls_format3_isMinOn_iff hr A b L ρ hD₁ hγ pVec qVec hM Φ hnum hobj
       0 vStar 0).mpr ⟨rfl, fun _ ↦ rfl, hb⟩
 
-/-- **Corollary 2 (`\label{cor2}`, optimal value)**: when `(TRTLS)` is decomposed into
-`\eqref{dang3}` with diagonal `W₃ = Matrix.diagonal γ` and attained, its global infimum is
+/-- **Corollary 2 (optimal value)**: when `(TRTLS)` is decomposed into
+Eq. (21) with diagonal `W₃ = Matrix.diagonal γ` and attained, its global infimum is
 `0`. -/
 theorem corollary2_trls_format3_probOptVal_of_attained {m n p k s r : ℕ} (hr : 0 < r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (L : Matrix (Fin p) (Fin n) ℝ) (ρ : ℝ)
@@ -428,9 +428,9 @@ overdetermined (`m = 3 > 2 = n`, `p = 1 ≤ 2`) system `A = ![![0, 1], ![0, 0], 
 (`A.rank < 2` and `Aᵀ * A` singular), full row-rank `L = ![![1, 0]]` (`L.rank = 1`, `ρ • (Lᵀ * L)`
 singular), `ρ = 1 > 0`, and `b = ![1, 0, 0]`, we have `ker(A) ∩ ker(L) = {0}` (`r = n - k - s = 0`),
 so:
-1. `(TRTLS)` is in Format 2 (`\eqref{dang2}`) with `k = 1, s = 1, r = 0` (`A₁ = 0, D₁ = 1, W₃ = 1,
+1. `(TRTLS)` is in Format 2 (Eq. (22)) with `k = 1, s = 1, r = 0` (`A₁ = 0, D₁ = 1, W₃ = 1,
    M = 1`) and attains its minimum `0` at `(0, 1)ᵀ`; and
-2. no invertible `P` can put `(ρ • (Lᵀ * L), Aᵀ * A)` into `\eqref{a}` or `\eqref{c}`,
+2. no invertible `P` can put `(ρ • (Lᵀ * L), Aᵀ * A)` into Eq. (9) or Eq. (10),
    refuting the unqualified claim on lines 699–703 that `rank(A) < n` alone excludes Format 2. -/
 theorem counterexample_rankA_lt_n_format2 :
     let A : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![0, 1], ![0, 0], ![0, 0]]

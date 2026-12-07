@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # JT Branch Continuations and Multiverse Instantons
 
 Formalization of Sections 4.3.2 & 4.4.1 (branch continuations) and Section 4.4.3 of
-`arXiv:2608.02743v1` (`erratic_draft_revised.tex`):
+`arXiv:2608.02743v2` (`erratic_draft_revised.tex`):
 
 * Analytic continuations of the JT baby-universe propagator `g(E₁, E₂)` across sheets
   (`g_{++}`, `g_{+-}`, `g(E)`, `c(E)`, `g̃(E)`, `g̃^{(2)}(E)`, `c̃(E)`) and dressed density
@@ -35,7 +35,7 @@ Formalization of Sections 4.3.2 & 4.4.1 (branch continuations) and Section 4.4.3
 
 * `erratic_draft_revised.tex`: `\label{jtgx}`, `\label{jtgx1}` (Sec. 4.3.2 & 4.4.1);
   `\label{oenw}`, `eqs 4.67-4.72` (Sec. 4.4.3).
-* Reference version: `arXiv:2608.02743v1`.
+* Reference version: `arXiv:2608.02743v2`.
 
 ## Formalization Notes
 

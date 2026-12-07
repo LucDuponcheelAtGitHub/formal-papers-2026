@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.19717`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jae-Hwan Choi & Ildoo Kim, *Well-Posedness for Cauchy Problems with Singular Time-Measurable Pseudo-Differential Operators in Quasi-decreasing Weighted $\mathrm{L}_2$-Spaces*, [`arXiv:2608.19717v1`](https://arxiv.org/abs/2608.19717) (submitted 2026-08-20; source file `main.tex`).
 
 ## Source & Attribution

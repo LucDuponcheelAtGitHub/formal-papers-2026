@@ -57,7 +57,7 @@ This module formalizes the main theorems, corollaries, and open conjecture of Al
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -127,7 +127,7 @@ theorem main_oriented_chromatic_bound {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fint
       rw [simpleOrientedChromaticNumber_le_iff]
       intro D hDG
       obtain ⟨φ⟩ := critical_upper hd hDG hdeg ⟨hTor, hT_real⟩
-      exact orientedColorable_of_hom_fin hTor φ
+      exact Digraph.orientedColorable_iff_exists_isOriented_hom.mpr ⟨T, hTor, ⟨φ⟩⟩
     have hpow_id : 2 * (2 : ℝ) ^ k = (8 : ℝ) ^ d := by
       have hk_add : k + 1 = 3 * d := Nat.sub_add_cancel (by omega)
       calc 2 * (2 : ℝ) ^ k = (2 : ℝ) ^ (k + 1) := by rw [pow_succ']
@@ -147,7 +147,7 @@ section TightMadTheta
 
 /-- Maximum oriented chromatic number `f(n, r)` of a simple graph on `n` vertices with maximum
 average degree strictly less than `r` (`paper.tex:196-198`). -/
-noncomputable def maxOrientedChromaticNumberBelowMAD (n : ℕ) (r : ℝ) : ℕ :=
+@[expose] noncomputable def maxOrientedChromaticNumberBelowMAD (n : ℕ) (r : ℝ) : ℕ :=
   sSup {c : ℕ | ∃ G : SimpleGraph (Fin n),
     G.maxAverageDegree < r ∧ simpleOrientedChromaticNumber G = c}
 
@@ -351,11 +351,10 @@ private lemma exists_subdiv_graph_of_bounds {n m : ℕ} (hn : 1 ≤ n)
             have hbg := congrFun (congrFun
               (SimpleGraph.ext_iff.mp hD_bg.toSimpleGraphInclusive_eq) x) y
             simpa [Digraph.toSimpleGraphInclusive, SimpleGraph.fromRel_adj, ne_eq] using hbg
-      obtain ⟨T, hTor, ⟨φ⟩⟩ :=
+      have hcol : D₀.OrientedColorable (simpleOrientedChromaticNumber Gn) :=
         (simpleOrientedChromaticNumber_le_iff Gn (simpleOrientedChromaticNumber Gn)).mp
           le_rfl D₀ hD₀
-      refine ⟨T, hTor, ⟨⟨fun a ↦ φ (embV a), fun {a b} hab ↦ ?_⟩⟩⟩
-      apply φ.map_rel
+      refine hcol.of_hom ⟨fun a ↦ embV a, fun {a b} hab ↦ ?_⟩
       have ha : embV a ∈ Set.range embV := ⟨a, rfl⟩
       have hb : embV b ∈ Set.range embV := ⟨b, rfl⟩
       dsimp only [D₀]
@@ -450,10 +449,11 @@ private lemma logb_two_nine_lt_thirteen : Real.logb 2 9 < Real.logb 2 13 :=
   Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
 
 /-- **Corollary (`Corollary: Phase`, `paper.tex:202-239`)**: let `0 < ε ≤ 1 / 2`. If `G` is a
-finite simple graph on `V` (`n = |V|`) with `χ_o(G) ≥ n ^ (1 / 2 + ε)`, then
+finite simple graph on `V` with `2 ≤ |V|` (so `log_2(|V|) ≥ 1 > 0`, placing `log_2(log_2(|V|))`
+inside the positive domain `(0, ∞)`) and `χ_o(G) ≥ n ^ (1 / 2 + ε)`, then
 `mad(G) ≥ (ε / 3) * log_2(n) - (2 / 3) * log_2(log_2(n)) - log_2(13) / 3`. -/
 theorem mad_phase_transition {ε : ℝ} (hε0 : 0 < ε) (hε_half : ε ≤ 1 / 2)
-    {V : Type*} [Fintype V] {G : SimpleGraph V}
+    {V : Type*} [Fintype V] (hn : 2 ≤ Fintype.card V) {G : SimpleGraph V}
     (hchi : ((Fintype.card V : ℝ) ^ ((1 / 2 : ℝ) + ε)) ≤ (simpleOrientedChromaticNumber G : ℝ)) :
     (ε / 3) * Real.logb 2 (Fintype.card V) -
         (2 / 3) * Real.logb 2 (Real.logb 2 (Fintype.card V)) -
@@ -465,30 +465,20 @@ theorem mad_phase_transition {ε : ℝ} (hε0 : 0 < ε) (hε_half : ε ≤ 1 / 2
   · have hlhs_nonpos :
         (ε / 3) * Real.logb 2 (n : ℝ) -
           (2 / 3) * Real.logb 2 (Real.logb 2 (n : ℝ)) - Real.logb 2 13 / 3 ≤ 0 := by
-      rcases eq_or_ne n 0 with hn0 | hn_ne0
-      · rw [hn0]
-        simp only [Nat.cast_zero, Real.logb_zero, mul_zero, zero_sub]
-        have := logb_two_thirteen_pos
-        linarith
-      · rcases eq_or_ne n 1 with hn1 | hn_ne1
-        · rw [hn1]
-          simp only [Nat.cast_one, Real.logb_one, mul_zero, Real.logb_zero, zero_sub]
-          have := logb_two_thirteen_pos
-          linarith
-        · have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (show 2 ≤ n by omega)
-          have hn9 : (n : ℝ) ≤ 9 := by exact_mod_cast hn_le9
-          have hlog_ge1 : 1 ≤ Real.logb 2 (n : ℝ) := by
-            rw [← Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
-            exact Real.logb_le_logb_of_le (by norm_num) (by norm_num) hn2
-          have hlog_le9 : Real.logb 2 (n : ℝ) ≤ Real.logb 2 9 :=
-            Real.logb_le_logb_of_le (by norm_num) (by exact_mod_cast (by omega : 0 < n)) hn9
-          have hloglog_nonneg : 0 ≤ Real.logb 2 (Real.logb 2 (n : ℝ)) :=
-            Real.logb_nonneg (by norm_num) hlog_ge1
-          have h1 : (ε / 3) * Real.logb 2 (n : ℝ) ≤ (1 / 6) * Real.logb 2 9 := by
-            nlinarith
-          have h2 := logb_two_nine_lt_thirteen
-          have h3 := logb_two_thirteen_pos
-          linarith
+      have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+      have hn9 : (n : ℝ) ≤ 9 := by exact_mod_cast hn_le9
+      have hlog_ge1 : 1 ≤ Real.logb 2 (n : ℝ) := by
+        rw [← Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
+        exact Real.logb_le_logb_of_le (by norm_num) (by norm_num) hn2
+      have hlog_le9 : Real.logb 2 (n : ℝ) ≤ Real.logb 2 9 :=
+        Real.logb_le_logb_of_le (by norm_num) (by linarith) hn9
+      have hloglog_nonneg : 0 ≤ Real.logb 2 (Real.logb 2 (n : ℝ)) :=
+        Real.logb_nonneg (by norm_num) hlog_ge1
+      have h1 : (ε / 3) * Real.logb 2 (n : ℝ) ≤ (1 / 6) * Real.logb 2 9 := by
+        nlinarith
+      have h2 := logb_two_nine_lt_thirteen
+      have h3 := logb_two_thirteen_pos
+      linarith
     exact hlhs_nonpos.trans hmad_nonneg
   · have hn_ge10 : 10 ≤ n := by omega
     have hn_real_ge10 : (10 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn_ge10
@@ -587,14 +577,13 @@ section OpenConjecture
 /-- **Conjecture (`paper.tex:880-887`)**: there exists a constant `c > 0` such that for every
 integer `d ≥ 2`, there exist infinitely many `n` and `d`-degenerate simple graphs `G` on `n`
 vertices with `χ_o(G) ≥ c * 2 ^ d * √n`. -/
-def ClowDegenerateOrientedChromaticConjecture : Prop :=
+@[expose] def ClowDegenerateOrientedChromaticConjecture : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ d : ℕ, 2 ≤ d → ∀ N : ℕ,
     ∃ (n : ℕ) (G : SimpleGraph (Fin n)),
       N ≤ n ∧ G.IsSubgraphDegenerate d ∧
       c * (2 : ℝ) ^ d * Real.sqrt (n : ℝ) ≤ (simpleOrientedChromaticNumber G : ℝ)
 
 /-- Definitional unfolding of `ClowDegenerateOrientedChromaticConjecture`. -/
-@[simp]
 lemma clowDegenerateOrientedChromaticConjecture_def :
     ClowDegenerateOrientedChromaticConjecture =
       (∃ c : ℝ, 0 < c ∧ ∀ d : ℕ, 2 ≤ d → ∀ N : ℕ,

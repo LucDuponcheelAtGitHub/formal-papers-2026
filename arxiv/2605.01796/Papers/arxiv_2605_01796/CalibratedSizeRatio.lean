@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Martin-Maroto, Nabil Abderrahaman,
    Gonzalo G. de Polavieja, "Beyond ECE: Calibrated Size Ratio, Risk Assessment, and
-   Confidence-Weighted Metrics", arXiv:2605.01796 (v1), https://arxiv.org/abs/2605.01796v1.
+   Confidence-Weighted Metrics", arXiv:2605.01796 (v2), https://arxiv.org/abs/2605.01796v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Convex.Jensen
 # Pointwise Calibration, Convexity Bounds, and Calibrated Size Ratio Inequalities
 
 Pointwise calibration identities, sharpness witnesses, and Jensen-inequality lower bounds for the
-Calibrated Size Ratio (`arXiv:2605.01796v1`):
+Calibrated Size Ratio (`arXiv:2605.01796v2`):
 
 - Conditional fiber decomposition of `calibratedSizeRatio` over the attained confidence values in a
   finite dataset, and exact identity $\mathrm{CSR} = 1$ under perfect pointwise calibration when all

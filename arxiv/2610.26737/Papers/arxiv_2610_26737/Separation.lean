@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harrison Lemley and David Chew,
 "The sum-product conjecture holds for fixed-field lattice product constructions",
-arXiv:2610.26737 (v1), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
+arXiv:2610.26737 (v2), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -49,10 +49,10 @@ lattice subset $G \subseteq \Gamma$.
 
 ## Source correspondence
 
-Anchored to `arXiv:2610.26737v1` (`main.tex`):
-* Section 3.2, Corollary 3.5 (`\label{cor:local-separation}`):
+Anchored to `arXiv:2610.26737v2` (`main.tex`):
+* Section 3.2, Corollary 3.5:
   `Papers.arxiv_2610_26737.exists_local_logarithmic_separation`.
-* Section 3.2, Lemma 3.6 (`\label{lem:bounded-separation}`):
+* Section 3.2, Lemma 3.6:
   `Papers.arxiv_2610_26737.exists_bounded_translate_separation`.
 
 ## Formalization notes

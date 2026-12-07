@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2601.17881v1`
+# Formalization of `arXiv:2601.17881v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **all** compiled theorems, lemmas, corollaries, definitions, and concrete
 numerical computations across Sections 1–12 of *"Some Geometric Properties of the Yff Points of a
-Triangle"* by Stanley Rabinowitz and Francisco Javier García Capitán (`arXiv:2601.17881v1`). Every
+Triangle"* by Stanley Rabinowitz and Francisco Javier García Capitán (`arXiv:2601.17881v2`). Every
 result is proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with
 zero `sorry`s, zero custom axioms, and a sharp repair (with formal counterexample) for the single
 printed denominator typo in Theorem 11.2 (see [Formalization Notes](#formalization-notes)).
@@ -12,7 +14,7 @@ printed denominator typo in Theorem 11.2 (see [Formalization Notes](#formalizati
 - **Title**: *Some Geometric Properties of the Yff Points of a Triangle*
 - **Author(s)**: Stanley Rabinowitz, Francisco Javier García Capitán
 - **Copyright**: Copyright © 2026 The Author(s); published notice in source also states ISSN 2367-7775 © IJCDM
-- **Source**: https://arxiv.org/abs/2601.17881 (`arXiv:2601.17881v1`); arXiv math.GM (2026)
+- **Source**: https://arxiv.org/abs/2601.17881 (`arXiv:2601.17881v2`); arXiv math.GM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -73,11 +75,11 @@ reusable barycentric and projective-conic modules:
 
 This section records source-statement discrepancies and implicit non-degeneracy conditions
 encountered while formalizing Stanley Rabinowitz and Francisco Javier García Capitán, *"Some
-Geometric Properties of the Yff Points of a Triangle"* (`arXiv:2601.17881v1`, `GeometricYff.tex`).
+Geometric Properties of the Yff Points of a Triangle"* (`arXiv:2601.17881v2`, `GeometricYff.tex`).
 
 ### 1. Theorem 11.2: Denominator Typo in Cevian Triangle Area Formula
 
-- **Location**: `GeometricYff.tex:1119, 1136, 1139` (`arXiv:2601.17881v1`), Section 11
+- **Location**: `GeometricYff.tex:1119, 1136, 1139` (`arXiv:2601.17881v2`), Section 11
   (*Cevian Triangles*), Theorem 11.2 (*Area of Cevian Triangle*) and its proof.
 - **Printed statement**: With `[ABC] = K`, $BC = a$, $CA = b$, $AB = c$, $BD = a_1$, $DC = a_2$,
   $CE = b_1$, $EA = b_2$, $AF = c_1$, $FB = c_2$, lines 1119, 1136, and 1139 print

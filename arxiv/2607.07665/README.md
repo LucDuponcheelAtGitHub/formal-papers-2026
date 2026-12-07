@@ -1,5 +1,7 @@
 # Guidance Breaks the Fitted Operator: A Terminal-Fitted Repair for Classifier-Free Guidance
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in Shiheng Zhang, *Guidance Breaks the Fitted
 Operator: A Terminal-Fitted Repair for Classifier-Free Guidance* (`arXiv:2607.07665v1`).
 

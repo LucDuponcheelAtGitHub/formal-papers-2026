@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zavier Li, "Causal Optimizer Interaction
-   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v1),
-   https://arxiv.org/abs/2607.07206v1. Original paper copyright (c) 2026 the author(s), licensed
+   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v2),
+   https://arxiv.org/abs/2607.07206v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Probability.Moments.SubGaussian
 
 This module formalizes Section 7, Appendix C.9, and Appendix D of Zavier Li, *Causal Optimizer
 Interaction Calculus: Hidden Geometric Relaxation and Identifiable Interventions*
-(`arXiv:2607.07206v1`), under standard Lean axioms:
+(`arXiv:2607.07206v2`), under standard Lean axioms:
 
 1. Full-SPD geometricization and critical-point boundary (Proposition 2, Corollary 2,
    `critical_point_pure_geometric_eq_zero`, App D.1--D.2).

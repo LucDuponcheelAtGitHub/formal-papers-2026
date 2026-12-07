@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Sinclair, "An operator-theory
-   construction on geometric lattices", arXiv:2603.24949 (v1), https://arxiv.org/abs/2603.24949.
+   construction on geometric lattices", arXiv:2603.24949 (v2), https://arxiv.org/abs/2603.24949.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.LinearAlgebra.BilinearMap
 # Diamond Product, Creation Operators, and Lattice Hamiltonian
 
 This module formalizes Sections 2 and 3 of Thomas Sinclair,
-"An operator-theory construction on geometric lattices" (`arXiv:2603.24949v1`) in Lean with
+"An operator-theory construction on geometric lattices" (`arXiv:2603.24949v2`) in Lean with
 standard axioms:
 
 1. **Rank grading on finite bounded upper-modular lattices**: height finiteness, Jordan-Hoelder
@@ -87,7 +87,7 @@ standard axioms:
 
 ## Formalization Notes
 
-- **Proposition 2.6 proof (`jacobi-v1.tex`, `arXiv:2603.24949v1`, lines 191-201)**: The source
+- **Proposition 2.6 proof (`jacobi-v1.tex`, `arXiv:2603.24949v2`, lines 191-201)**: The source
   proof computes $(a \diamond a) \diamond b = 0 \diamond b = b$ in $M_3$ (`ModularM (Fin 3)`),
   conflating the zero vector $0 \in \mathbb{R}[M_3]$ produced by $e_a \diamond e_a = 0$ with the
   basis vector $e_{\bot}$ of the lattice bottom $\bot \in M_3$. By bilinearity of $\diamond$,

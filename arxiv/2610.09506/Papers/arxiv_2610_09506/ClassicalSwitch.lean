@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sawyer Jack Robertson, "Mixing Times of
-   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v4),
-   https://arxiv.org/abs/2610.09506v4. Original paper copyright (c) 2026 the author(s), licensed
+   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v1),
+   https://arxiv.org/abs/2610.09506v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2610_09506.SimplicialMixing
 This module formalizes the classical two-edge switch chain $\mathbf{S}$ on labelled realizations
 of a graphical degree sequence, its bridge to `SimpleGraph.edgeSwitch`, and its Dirichlet energy
 and spectral gap comparison with the simplicial two-edge chain $\mathbf{P}_2$ from Section 6 of
-`v4.tex` (`arXiv:2610.09506v4`).
+`v4.tex` (`arXiv:2610.09506v1`).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ and spectral gap comparison with the simplicial two-edge chain $\mathbf{P}_2$ fr
 
 ## Source correspondence
 
-- `v4.tex` (`arXiv:2610.09506v4`):
+- `v4.tex` (`arXiv:2610.09506v1`):
   - Section 6:
     `disjointEdgePairCount`, `classicalSwitchChain`, `classicalSwitchChain_edgeSwitch_eq`.
   - `\label{prop:classical-simplicial-comparison}`,

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emiliano Dall'Anese,
    "Local Safety Filters for Networked Systems via Two-Time-Scale Design",
-   arXiv:2603.03632 (v1), https://arxiv.org/abs/2603.03632. Original paper
+   arXiv:2603.03632 (v3), https://arxiv.org/abs/2603.03632. Original paper
    copyright (c) 2026 Emiliano Dall'Anese, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 Formalizes the grid-following inverter-based resource (IBR) closed-form static and dynamic
 frequency nadir safety filters from Section 5 and the Appendix of
-*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v1`,
+*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v3`,
 lines 724–765 and 849–854), together with a non-degenerate coupled 2-subsystem joint-inhabitation
 witness (`Papers.arxiv_2603_03632.exists_joint_trajectoryDeviation_witness`) for
 `Papers.arxiv_2603_03632.thm_trajectoryDeviation` and
@@ -68,7 +68,7 @@ witness (`Papers.arxiv_2603_03632.exists_joint_trajectoryDeviation_witness`) for
 
 ## Source correspondence
 
-* `main_final_long.tex` (`arXiv:2603.03632v1`), Section 5
+* `main_final_long.tex` (`arXiv:2603.03632v3`), Section 5
   (lines 739–765) and Appendix (lines 849–854).
 
 ## Formalization Notes

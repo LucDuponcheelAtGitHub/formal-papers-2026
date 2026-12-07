@@ -1,5 +1,7 @@
 # Verification of Robust Properties for Access Control Policies
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alexander V. Gheorghiu, *Verification of Robust Properties for Access Control Policies* (`arXiv:2603.13181`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Alexander V. Gheorghiu, *Verification of Robust Properti
 - **Title**: *Verification of Robust Properties for Access Control Policies*
 - **Author(s)**: Alexander V. Gheorghiu
 - **Copyright**: Copyright © 2026 Alexander V. Gheorghiu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.13181 (`arXiv:2603.13181`)
+- **Source**: https://arxiv.org/abs/2603.13181 (`arXiv:2603.13181v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

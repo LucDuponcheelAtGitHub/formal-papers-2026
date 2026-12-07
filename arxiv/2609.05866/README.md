@@ -1,24 +1,26 @@
-# Fock-Space Geometry and Demailly's Conjecture (`arXiv:2609.05866v1`)
+# Fock-Space Geometry and Demailly's Conjecture (`arXiv:2609.05866v2`)
 
-Lean 4 formalization of **Trung Hoa Dinh**, *"Demailly's Conjecture in Quantum Language and Its Solution"* (compiled manuscript title: *"Fock-Space Geometry and Demailly's Conjecture"*), `arXiv:2609.05866v1` (September 2026).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Trung Hoa Dinh**, *"Demailly's Conjecture in Quantum Language and Its Solution"* (compiled manuscript title: *"Fock-Space Geometry and Demailly's Conjecture"*), `arXiv:2609.05866v2` (September 2026).
 
 ## Formalization Notes
 
-No substantive mathematical divergences from `arXiv:2609.05866v1`; all routine standing hypotheses (such as projective dimension $n \ge 1$, nonemptiness of the point configuration $Z \subseteq \mathbb{P}^n_{\mathbb{C}}$, positive multiplicities $m_i \ge 1$, and power exponent $k \ge 1$) are stated explicitly on the corresponding declarations.
+No substantive mathematical divergences from `arXiv:2609.05866v2`; all routine standing hypotheses (such as projective dimension $n \ge 1$, nonemptiness of the point configuration $Z \subseteq \mathbb{P}^n_{\mathbb{C}}$, positive multiplicities $m_i \ge 1$, and power exponent $k \ge 1$) are stated explicitly on the corresponding declarations.
 
 ## Source & Attribution
 
 - **Title**: *Demailly's Conjecture in Quantum Language and Its Solution* (manuscript title: *Fock-Space Geometry and Demailly's Conjecture*)
 - **Author(s)**: Trung Hoa Dinh
 - **Copyright**: Copyright © 2026 Trung Hoa Dinh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.05866 (`arXiv:2609.05866v1`); arXiv quant-ph (2026)
+- **Source**: https://arxiv.org/abs/2609.05866 (`arXiv:2609.05866v2`); arXiv quant-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, intermediate identities, propositions, theorems, and corollaries of `arXiv:2609.05866v1` (Sections 1–4) are formalized inside `namespace Papers.arxiv_2609_05866` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems. Routine standing hypotheses needed for projective vanishing, asymptotic degree ratios, and secant powers (such as projective dimension $n \ge 1$, nonemptiness of the point configuration $Z \subseteq \mathbb{P}^n_{\mathbb{C}}$, positive multiplicities $m_i \ge 1$, and power exponent $k \ge 1$) are stated explicitly on the corresponding declarations.
+All definitions, intermediate identities, propositions, theorems, and corollaries of `arXiv:2609.05866v2` (Sections 1–4) are formalized inside `namespace Papers.arxiv_2609_05866` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems. Routine standing hypotheses needed for projective vanishing, asymptotic degree ratios, and secant powers (such as projective dimension $n \ge 1$, nonemptiness of the point configuration $Z \subseteq \mathbb{P}^n_{\mathbb{C}}$, positive multiplicities $m_i \ge 1$, and power exponent $k \ge 1$) are stated explicitly on the corresponding declarations.
 
 ## Section-to-Module Mapping
 

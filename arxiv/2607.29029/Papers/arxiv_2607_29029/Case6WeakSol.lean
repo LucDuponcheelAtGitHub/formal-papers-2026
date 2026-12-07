@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -37,11 +37,11 @@ constructed in `Case6Kinematics` satisfies both the Cauchy and distributional we
 
 * Case 6 global weak-solution verification and vanishing-perturbation
   stability for Regime D1 (`vMinus = 0`, `0 < vMid ≤ vPlus`): Section 3,
-  `\label{case6}`–`\label{sol_case6}` (`main.tex`, lines 281–287, 892–978).
+  Case 6 (Eq. (33)–Eq. (40), `main.tex`, lines 281–287, 892–978).
 
 ## Formalization Notes
 
-None (Section 4 line 1484 numerical weight discrepancy for `\label{tb8}` is isolated to
+None (Section 4 line 1484 numerical weight discrepancy for Table 8 is isolated to
 `NumericalScheme.lean` and `README.md#formalization-notes`).
 -/
 

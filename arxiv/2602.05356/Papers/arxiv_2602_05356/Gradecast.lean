@@ -19,13 +19,13 @@ import Mathlib.Tactic.Positivity
 # Section 3.1 Background (Gradecast, Basic Phase King) and Literal-Consistency Note
 
 This module formalizes:
-* **Gradecast** (`Figure 1` / `\label{f3}`, `main.tex:296-346`): Time-slot 1 Agreement,
+* **Gradecast** (`Figure 1`, `main.tex:296-346`): Time-slot 1 Agreement,
   Validity⁺, and Knowledge of Agreement for `3f < n`.
 * **Basic Phase King** (`main.tex:348-362`): 3-round-per-phase rotating-leader protocol solving
   Byzantine Agreement in `3 (f + 1)` rounds whenever `3f < n`.
 * **Literal-Consistency Counterexample** (`prop_extractable_to_ba_literal_counterexample`):
-  a compiling witness on `Fin 7` with `f = 2` demonstrating why Proposition 2
-  (`prop:extractable-to-ba`) requires the monotonic form of Consistency (`main.tex:259`) rather
+  a compiling witness on `Fin 7` with `f = 2` demonstrating why Proposition 4
+  (`main.tex:266-273`) requires the monotonic form of Consistency (`main.tex:259`) rather
   than the literal non-monotone clause (`main.tex:252`).
 -/
 
@@ -40,10 +40,9 @@ private theorem card_notMem_add {P : Type*} [Fintype P] [DecidableEq P] (F : Fin
   have h1 : univ.filter (fun j => j ∉ F) = univ \ F := by ext j; simp
   rw [h1, card_sdiff_add_card_eq_card (subset_univ F), card_univ]
 
-/-! ### Gradecast (`Figure 1` / `\label{f3}`, `main.tex:296-346`) -/
+/-! ### Gradecast (`Figure 1`, `main.tex:296-346`) -/
 
-/-- Local state for the 2-round Gradecast sub-protocol (`Figure 1` / `\label{f3}`,
-`main.tex:296-322`). -/
+/-- Local state for the 2-round Gradecast sub-protocol (`Figure 1`, `main.tex:296-322`). -/
 @[ext]
 structure GradecastState where
   /-- Current value in `{0, 1}`. -/
@@ -53,7 +52,7 @@ structure GradecastState where
   /-- Output grade in `{0, 1, 2}` (stored as `Fin 3`). -/
   grade : Fin 3
 
-/-- The 2-round Gradecast protocol (`Figure 1` / `\label{f3}`, `main.tex:296-322`) on `P`
+/-- The 2-round Gradecast protocol (`Figure 1`, `main.tex:296-322`) on `P`
 parameterized by the fault bound `f`. -/
 @[expose] def gradecast {P : Type*} [Fintype P] (f : ℕ) :
     Protocol P GradecastState (Option Bool) where
@@ -541,31 +540,40 @@ theorem basicPhaseKing_solvesByzantineAgreement {P : Type*} [Fintype P] [Decidab
     have hfinal := hpersist_ge F hF adv x 0 (f + 1) (Nat.zero_le _) le_rfl v hinit
     exact hfinal i hi
 
-/-! ### Counterexample: literal non-monotone Consistency (`main.tex:252`) fails Proposition 2 -/
+/-! ### Counterexample: literal non-monotone Consistency (`main.tex:252`) fails Proposition 4 -/
 
 /-- The literal non-monotone Consistency wording of `main.tex:252` (`∀ M ⊆ M_a, F M ⪯ F M_a`),
-without the monotonicity condition (`M₁ ⊆ M₂ ⊆ M_a → F M₁ ⪯ F M₂`) from `main.tex:259`. -/
+without the monotonicity condition (`M₁ ⊆ M₂ ⊆ M_a → F M₁ ⪯ F M₂`) from `main.tex:259`.
+Includes all four literal requirements of `main.tex:252-263`: Consistency, Termination on `M_c`,
+Validity on `M_c`, and finite termination at `tStar` (`M_c[t*]`). -/
 structure SolvesExtractableBALiteral {P S : Type*} [DecidableEq P]
     (π : Protocol P S (Option (AuthMsg P))) (extract : Set (AuthMsg P) → Option Bool)
     (f tStar : ℕ) : Prop where
   /-- Correct processors obey signature unforgeability. -/
   wellSigned : WellSigned π
-  /-- Correct processors cease sending messages after round `tStar`. -/
-  silent_after : ∀ (F : Finset P) (adv : ℕ → P → P → Option (AuthMsg P)) (x : P → Bool)
-    (r : ℕ), tStar ≤ r → ∀ (j : P), j ∉ F → ∀ (i : P),
-      π.send r j (π.state F adv x r j) i = none
   /-- Literal non-monotone consistency (`main.tex:252`): only relates `M` directly to `M_a`. -/
   literal_consistency : ∀ (F : Finset P), F.card ≤ f →
     ∀ (adv : ℕ → P → P → Option (AuthMsg P)) (x : P → Bool),
       AdvUnforgeable π F adv x →
       ∀ M : Set (AuthMsg P), M ⊆ allExecutionMessages π F adv x →
         OptionPrefix (extract M) (extract (allExecutionMessages π F adv x))
-  /-- Finite termination at time-slot `tStar`. -/
+  /-- Termination on `M_c` (`main.tex:254`). -/
+  termination_all : ∀ (F : Finset P), F.card ≤ f →
+    ∀ (adv : ℕ → P → P → Option (AuthMsg P)) (x : P → Bool),
+      AdvUnforgeable π F adv x →
+      ∃ b : Bool, extract (allCorrectMessages π F adv x) = some b
+  /-- Validity on `M_c` (`main.tex:256`). -/
+  validity_all : ∀ (F : Finset P), F.card ≤ f →
+    ∀ (adv : ℕ → P → P → Option (AuthMsg P)) (x : P → Bool),
+      AdvUnforgeable π F adv x →
+      ∀ v : Bool, (∀ p ∉ F, x p = v) →
+        extract (allCorrectMessages π F adv x) = some v
+  /-- Finite termination at time-slot `tStar` (`main.tex:263`). -/
   termination : ∀ (F : Finset P), F.card ≤ f →
     ∀ (adv : ℕ → P → P → Option (AuthMsg P)) (x : P → Bool),
       AdvUnforgeable π F adv x →
       ∃ b : Bool, extract (correctMessagesBy π F adv x tStar) = some b
-  /-- Validity. -/
+  /-- Validity at `tStar`. -/
   validity : ∀ (F : Finset P), F.card ≤ f →
     ∀ (adv : ℕ → P → P → Option (AuthMsg P)) (x : P → Bool),
       AdvUnforgeable π F adv x →
@@ -718,138 +726,387 @@ private theorem basicPhaseKingBits_solvesBA {P : Type*} [Fintype P] [DecidableEq
     rw [hst]
     exact hbase.validity F hF _ x v hv i hi
 
-/-- Every message sent by `reductionToExtractableBA` has signed submessages only of the form
-`(j, .raw [b])`, never a nested signature chain such as `(b, altChain a b 9)`. -/
-private theorem reductionToExtractableBA_send_no_altChain9 {S : Type*} {n m : ℕ}
-    (hm_pos : 1 ≤ m) (hm_le : m ≤ n) (π : Protocol (Fin m) S (Option (List Bool))) (R : ℕ)
-    (r : ℕ) (j u : Fin n) (st : Option S) (msg : AuthMsg (Fin n))
-    (hsnd : (reductionToExtractableBA hm_pos hm_le π R).send r j st u = some msg)
-    (a b : Fin n) :
-    (b, altChain a b 9) ∉ msg.signedSubmsgs := by
-  change (if hi : j.val < m then _ else none) = some msg at hsnd
-  by_cases hjlt : j.val < m
-  · rw [dite_eq_left hjlt] at hsnd
-    cases st with
-    | none => simp at hsnd
-    | some s =>
-      dsimp only at hsnd
-      by_cases hrlt : r < R
-      · rw [ite_eq_left hrlt] at hsnd
-        by_cases hult : u.val < m
-        · rw [dite_eq_left hult] at hsnd
-          cases h : π.send r ⟨j.val, hjlt⟩ s ⟨u.val, hult⟩ with
-          | none => simp [h] at hsnd
-          | some bs =>
-            simp only [h, Option.map_some, Option.some.injEq] at hsnd
-            subst hsnd
-            simp
-        · rw [dite_eq_right hult] at hsnd; cases hsnd
-      · rw [ite_eq_right hrlt] at hsnd
-        by_cases hreq : r = R
-        · rw [ite_eq_left hreq] at hsnd
-          by_cases hu0 : u = ⟨0, lt_of_lt_of_le hm_pos hm_le⟩
-          · rw [ite_eq_left hu0] at hsnd
-            injection hsnd with hmsg
-            subst hmsg
-            simp only [AuthMsg.signedSubmsgs_signed, AuthMsg.signedSubmsgs_raw, List.mem_cons,
-              Prod.mk.injEq, List.not_mem_nil, or_false]
-            rintro ⟨_, hraw⟩
-            rw [altChain_succ] at hraw
-            cases hraw
-          · rw [ite_eq_right hu0] at hsnd; cases hsnd
-        · rw [ite_eq_right hreq] at hsnd; cases hsnd
-  · rw [dite_eq_right hjlt] at hsnd; cases hsnd
+private def ceLeaders : Fin 3 ↪ Fin 7 :=
+  ⟨fun k => ⟨k.val, by omega⟩, fun _ _ h => Fin.ext (by simpa using congrArg Fin.val h)⟩
 
-/-- Generic perturbation of any 10-round Extractable BA protocol on `Fin 7` (for `f = 2`) whose
-honest messages never contain depth-9 alternating chains into a counterexample for literal
-non-monotone Consistency (`main.tex:252` vs `main.tex:259`). -/
-private theorem literal_counterexample_of_base {S : Type}
-    (π₀ : Protocol (Fin 7) S (Option (AuthMsg (Fin 7))))
-    (extract₀ : Set (AuthMsg (Fin 7)) → Option Bool)
-    (hE0 : SolvesExtractableBA π₀ extract₀ 2 10)
-    (hno9 : ∀ (F : Finset (Fin 7)) (adv : ℕ → Fin 7 → Fin 7 → Option (AuthMsg (Fin 7)))
-      (x : Fin 7 → Bool) (r : ℕ) (j u : Fin 7) (msg : AuthMsg (Fin 7)),
-      π₀.send r j (π₀.state F adv x r j) u = some msg →
-      (6, altChain (5 : Fin 7) 6 9) ∉ msg.signedSubmsgs) :
-    ∃ extract : Set (AuthMsg (Fin 7)) → Option Bool,
-      SolvesExtractableBALiteral π₀ extract 2 10 ∧
-      ¬ SolvesAuthBA (extractableToBA π₀ extract 10) 2 11 := by
+private def ceTagMsg (p : Fin 7) : AuthMsg (Fin 7) :=
+  .signed p (.raw [true, true, true])
+
+/-- Ten-round authenticated protocol on `Fin 7` that runs `basicPhaseKingBits 2` for rounds
+`0..8`, sends signed committee outputs to `0` at round `9`, sends signed tag messages `ceTagMsg i`
+to `0` at round `10` (`tStar`), and is silent for `r ≥ 11`. -/
+private def ceProto : Protocol (Fin 7) GradecastState (Option (AuthMsg (Fin 7))) where
+  init := (basicPhaseKingBits 2 ceLeaders).init
+  send r i st j :=
+    if r < 9 then ((basicPhaseKingBits 2 ceLeaders).send r i st j).map AuthMsg.raw
+    else if r = 9 then
+      if j = 0 then some (.signed i (.raw [(basicPhaseKingBits 2 ceLeaders).output i st]))
+      else none
+    else if r = 10 then
+      if j = 0 then some (ceTagMsg i) else none
+    else none
+  update r i st m :=
+    if r < 9 then (basicPhaseKingBits 2 ceLeaders).update r i st (fun j => unwrapRaw (m j))
+    else st
+  output _ _ := false
+
+private theorem ceProto_state_le9 (F : Finset (Fin 7))
+    (adv : ℕ → Fin 7 → Fin 7 → Option (AuthMsg (Fin 7))) (x : Fin 7 → Bool) :
+    ∀ r ≤ 9, ∀ i : Fin 7,
+      ceProto.state F adv x r i =
+        (basicPhaseKingBits 2 ceLeaders).state F (fun r' j u => unwrapRaw (adv r' j u)) x r i :=
+  by
+  intro r
+  induction r with
+  | zero => intro _ _; rfl
+  | succ r ih =>
+    intro hr i
+    have hrlt : r < 9 := Nat.lt_of_succ_le hr
+    have ih_r := ih hrlt.le
+    change (if r < 9 then
+        (basicPhaseKingBits 2 ceLeaders).update r i (ceProto.state F adv x r i)
+          (fun j => unwrapRaw (if j ∈ F then adv r j i
+            else ceProto.send r j (ceProto.state F adv x r j) i))
+      else _) = _
+    rw [ite_eq_left hrlt, ih_r i]
+    congr 1
+    funext j
+    by_cases hj : j ∈ F
+    · simp [hj]
+    · simp only [hj, ↓reduceIte, ih_r j]
+      change unwrapRaw (if r < 9 then
+        ((basicPhaseKingBits 2 ceLeaders).send r j _ i).map AuthMsg.raw else _) = _
+      rw [ite_eq_left hrlt]
+      cases (basicPhaseKingBits 2 ceLeaders).send r j _ i <;> rfl
+
+private theorem optSignedSubmsgs_map_raw {P : Type*} (opt : Option (List Bool)) :
+    optSignedSubmsgs (opt.map (AuthMsg.raw : List Bool → AuthMsg P)) = [] := by
+  cases opt with
+  | none => simp only [Option.map_none, optSignedSubmsgs_none]
+  | some bs => simp only [Option.map_some, optSignedSubmsgs_some, AuthMsg.signedSubmsgs_raw]
+
+private theorem ceProto_send_lt9 {r : ℕ} (hr : r < 9) (i j : Fin 7) (st : GradecastState) :
+    ceProto.send r i st j = ((basicPhaseKingBits 2 ceLeaders).send r i st j).map AuthMsg.raw := by
+  change (if r < 9 then _ else _) = _
+  exact ite_eq_left hr
+
+private theorem ceProto_send_9 (i j : Fin 7) (st : GradecastState) :
+    ceProto.send 9 i st j =
+      if j = 0 then some (AuthMsg.signed i (.raw [(basicPhaseKingBits 2 ceLeaders).output i st]))
+      else none := rfl
+
+private theorem ceProto_send_10 (i j : Fin 7) (st : GradecastState) :
+    ceProto.send 10 i st j = if j = 0 then some (ceTagMsg i) else none := rfl
+
+private theorem ceProto_send_gt10 {r : ℕ} (hr : 10 < r) (i j : Fin 7) (st : GradecastState) :
+    ceProto.send r i st j = none := by
+  change (if r < 9 then _ else if r = 9 then _ else if r = 10 then _ else none) = none
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+
+private theorem ceProto_wellSigned : WellSigned ceProto := by
+  intro F adv x r j _ i k m hmem hkj
+  by_cases hr9 : r < 9
+  · rw [ceProto_send_lt9 hr9, optSignedSubmsgs_map_raw] at hmem
+    simp at hmem
+  · by_cases hreq9 : r = 9
+    · subst hreq9
+      rw [ceProto_send_9] at hmem
+      split_ifs at hmem
+      · simp only [optSignedSubmsgs_some, AuthMsg.signedSubmsgs_signed, AuthMsg.signedSubmsgs_raw,
+          List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hmem
+        exact (hkj hmem.1).elim
+      · simp at hmem
+    · by_cases hreq10 : r = 10
+      · subst hreq10
+        rw [ceProto_send_10] at hmem
+        split_ifs at hmem
+        · simp only [ceTagMsg, optSignedSubmsgs_some, AuthMsg.signedSubmsgs_signed,
+            AuthMsg.signedSubmsgs_raw, List.mem_cons, Prod.mk.injEq, List.not_mem_nil,
+            or_false] at hmem
+          exact (hkj hmem.1).elim
+        · simp at hmem
+      · rw [ceProto_send_gt10 (by omega)] at hmem
+        simp at hmem
+
+private theorem ceProto_send_lt10_no_tag {r : ℕ} (hr : r < 10) (j u : Fin 7)
+    (st : GradecastState) (p : Fin 7) :
+    ceProto.send r j st u ≠ some (ceTagMsg p) := by
+  intro hsnd
+  by_cases hr9 : r < 9
+  · rw [ceProto_send_lt9 hr9] at hsnd
+    cases h : (basicPhaseKingBits 2 ceLeaders).send r j st u with
+    | none => simp [h] at hsnd
+    | some bs => simp [h, ceTagMsg] at hsnd
+  · have hreq9 : r = 9 := by omega
+    subst hreq9
+    rw [ceProto_send_9] at hsnd
+    split_ifs at hsnd
+    · simp only [ceTagMsg, Option.some.injEq, AuthMsg.signed.injEq, AuthMsg.raw.injEq] at hsnd
+      have hlen := congrArg List.length hsnd.2
+      simp at hlen
+
+private noncomputable def ceTagSigners (M : Set (AuthMsg (Fin 7))) : Finset (Fin 7) := by
   classical
+  exact univ.filter (fun p : Fin 7 => ceTagMsg p ∈ M)
+
+private noncomputable def ceST (M : Set (AuthMsg (Fin 7))) : Finset (Fin 7) := by
+  classical
+  exact univ.filter (fun j : Fin 7 => AuthMsg.signed j (.raw [true]) ∈ M)
+
+private noncomputable def ceSF (M : Set (AuthMsg (Fin 7))) : Finset (Fin 7) := by
+  classical
+  exact univ.filter (fun j : Fin 7 => AuthMsg.signed j (.raw [false]) ∈ M)
+
+private noncomputable def ceExtract (M : Set (AuthMsg (Fin 7))) : Option Bool := by
+  classical
+  exact if altChain (5 : Fin 7) 6 11 ∈ M ∧ (ceTagSigners M).card < 3 then none
+    else if 5 ≤ (ceST M ∪ ceSF M).card then some (decide ((ceSF M).card < (ceST M).card))
+    else none
+
+/-- **Counterexample for literal non-monotone Consistency (`main.tex:252` vs `main.tex:259`)**:
+on `Fin 7` with `f = 2`, there exists a finitely terminating authenticated protocol (non-silent at
+round `tStar = 10`) and extraction function satisfying all four literal conditions of
+`SolvesExtractableBALiteral` (`main.tex:252, 254, 256, 263`: literal Consistency, `M_c` Termination,
+`M_c` Validity, and finite termination at `tStar`) whose `extractableToBA` extension fails
+authenticated Byzantine Agreement. -/
+theorem prop_extractable_to_ba_literal_counterexample :
+    ∃ (S : Type) (π : Protocol (Fin 7) S (Option (AuthMsg (Fin 7))))
+      (extract : Set (AuthMsg (Fin 7)) → Option Bool) (tStar : ℕ),
+      SolvesExtractableBALiteral π extract 2 tStar ∧
+      ¬ SolvesAuthBA (extractableToBA π extract tStar) 2 (tStar + 1) := by
+  classical
+  let πpk := basicPhaseKingBits 2 ceLeaders
+  have h3f : 3 * 2 < Fintype.card (Fin 7) := by decide
+  have hba := basicPhaseKingBits_solvesBA h3f ceLeaders
   let isSpoiler (M : Set (AuthMsg (Fin 7))) : Prop :=
-    ∃ a b : Fin 7, a ≠ b ∧ altChain a b 11 ∈ M ∧
-      ¬ ∃ m ∈ M, (b, altChain a b 9) ∈ m.signedSubmsgs ∧
-        (a, altChain a b 10) ∉ m.signedSubmsgs
-  let extract : Set (AuthMsg (Fin 7)) → Option Bool := fun M =>
-    if isSpoiler M then none else extract₀ M
-  refine ⟨extract, ?_, ?_⟩
-  · have hno_mc : ∀ (F : Finset (Fin 7)) adv x, AdvUnforgeable π₀ F adv x →
-        ¬ isSpoiler (correctMessagesBy π₀ F adv x 10) := by
-      intro F adv x hadv ⟨a, b, hab, h11, _⟩
+    altChain (5 : Fin 7) 6 11 ∈ M ∧ (ceTagSigners M).card < 3
+  refine ⟨GradecastState, ceProto, ceExtract, 10, ?_, ?_⟩
+  · have hcore :
+        ∀ (F : Finset (Fin 7)), F.card ≤ 2 →
+          ∀ (adv : ℕ → Fin 7 → Fin 7 → Option (AuthMsg (Fin 7))) (x : Fin 7 → Bool),
+            AdvUnforgeable ceProto F adv x →
+            ∃ v : Bool,
+              (∀ j ∉ F, AuthMsg.signed j (.raw [v]) ∈ correctMessagesBy ceProto F adv x 10) ∧
+              (∀ j ∉ F, ∀ m ∈ allExecutionMessages ceProto F adv x,
+                (j, .raw [!v]) ∉ m.signedSubmsgs) ∧
+              (∀ b₀ : Bool, (∀ p ∉ F, x p = b₀) → v = b₀) := by
+      intro F hF adv x hadv
+      let advc : ℕ → Fin 7 → Fin 7 → Option (List Bool) :=
+        fun r j i => unwrapRaw (adv r j i)
+      have hF_lt : F.card < (univ : Finset (Fin 7)).card := by
+        rw [card_univ, Fintype.card_fin]; omega
+      obtain ⟨u₀, _, hu₀⟩ := Finset.exists_mem_notMem_of_card_lt_card hF_lt
+      let v : Bool := πpk.decision F advc x 9 u₀
+      have hv_all : ∀ u : Fin 7, u ∉ F → πpk.decision F advc x 9 u = v :=
+        fun u hu => hba.agreement F hF advc x u hu u₀ hu₀
+      have hsend9 : ∀ j : Fin 7, j ∉ F →
+          sentAt ceProto F adv x 9 j 0 = some (.signed j (.raw [v])) := by
+        intro j hj
+        rw [sentAt_of_notMem _ _ _ _ _ hj, ceProto_send_9, ite_eq_left rfl,
+          ceProto_state_le9 F adv x 9 (by omega) j]
+        change some (AuthMsg.signed j (.raw [πpk.decision F advc x 9 j])) =
+          some (AuthMsg.signed j (.raw [v]))
+        rw [hv_all j hj]
+      have hno_opp : ∀ j ∉ F, ∀ m ∈ allExecutionMessages ceProto F adv x,
+          (j, .raw [!v]) ∉ m.signedSubmsgs := by
+        intro j hj m hm_mem hsub
+        rw [mem_allExecutionMessages_iff] at hm_mem
+        obtain ⟨r, s, w, hsent⟩ := hm_mem
+        have hall := authAllowable_of_wellSigned_advUnforgeable ceProto_wellSigned hadv
+        have hsub' : (j, .raw [!v]) ∈ optSignedSubmsgs (sentAt ceProto F adv x r s w) := by
+          rw [hsent]; exact hsub
+        obtain ⟨r₀, _, dst, horig⟩ :=
+          hall.exists_origin_of_mem_signedSubmsgs r s w j (.raw [!v]) hsub'
+        rw [sentAt_of_notMem _ _ _ _ _ hj] at horig
+        by_cases hr₀9 : r₀ < 9
+        · rw [ceProto_send_lt9 hr₀9, optSignedSubmsgs_map_raw] at horig
+          simp at horig
+        · by_cases hr₀_eq9 : r₀ = 9
+          · subst hr₀_eq9
+            rw [ceProto_send_9] at horig
+            split_ifs at horig
+            · simp only [optSignedSubmsgs_some, AuthMsg.signedSubmsgs_signed,
+                AuthMsg.signedSubmsgs_raw, List.mem_cons, Prod.mk.injEq, List.not_mem_nil,
+                or_false] at horig
+              have hdec_eq : πpk.output j (ceProto.state F adv x 9 j) = !v := by
+                have hraw := horig.2
+                injection hraw with hlist
+                exact (List.cons.inj hlist).1.symm
+              rw [ceProto_state_le9 F adv x 9 (by omega) j] at hdec_eq
+              change πpk.decision F advc x 9 j = !v at hdec_eq
+              rw [hv_all j hj] at hdec_eq
+              cases v <;> simp at hdec_eq
+            · simp at horig
+          · by_cases hr₀_eq10 : r₀ = 10
+            · subst hr₀_eq10
+              rw [ceProto_send_10] at horig
+              split_ifs at horig
+              · simp [ceTagMsg] at horig
+              · simp at horig
+            · rw [ceProto_send_gt10 (by omega)] at horig
+              simp at horig
+      refine ⟨v, ?_, hno_opp, ?_⟩
+      · intro j hj
+        exact (mem_correctMessagesBy_iff _ _ _ _ _ _).mpr
+          ⟨9, by omega, j, 0, Or.inl hj, hsend9 j hj⟩
+      · intro b₀ hb₀
+        exact hba.validity F hF advc x b₀ hb₀ u₀ hu₀
+    have hextract_core :
+        ∀ (F : Finset (Fin 7)), F.card ≤ 2 →
+          ∀ (adv : ℕ → Fin 7 → Fin 7 → Option (AuthMsg (Fin 7))) (x : Fin 7 → Bool),
+            AdvUnforgeable ceProto F adv x →
+            ∃ v : Bool,
+              (∀ M ⊆ allExecutionMessages ceProto F adv x,
+                ceExtract M = none ∨ ceExtract M = some v) ∧
+              (∀ M : Set (AuthMsg (Fin 7)),
+                correctMessagesBy ceProto F adv x 10 ⊆ M →
+                M ⊆ allExecutionMessages ceProto F adv x →
+                ¬ isSpoiler M → ceExtract M = some v) ∧
+              (∀ b₀ : Bool, (∀ p ∉ F, x p = b₀) → v = b₀) := by
+      intro F hF adv x hadv
+      obtain ⟨v, hmc, hno_opp, hval⟩ := hcore F hF adv x hadv
+      refine ⟨v, ?_, ?_, hval⟩
+      · intro M hM
+        dsimp only [ceExtract]
+        by_cases hsp : altChain (5 : Fin 7) 6 11 ∈ M ∧ (ceTagSigners M).card < 3
+        · left; exact ite_eq_left hsp
+        · rw [ite_eq_right hsp]
+          by_cases h5 : 5 ≤ (ceST M ∪ ceSF M).card
+          · right
+            rw [ite_eq_left h5]
+            congr 1
+            have hcard_union : (ceST M ∪ ceSF M).card ≤ (ceST M).card + (ceSF M).card :=
+              card_union_le (ceST M) (ceSF M)
+            cases v
+            · have hsT_le : (ceST M).card ≤ 2 := by
+                have hsub : ceST M ⊆ F := by
+                  intro u hu
+                  simp only [ceST, mem_filter, mem_univ, true_and] at hu
+                  by_contra huF
+                  exact hno_opp u huF _ (hM hu) (by simp)
+                exact (card_le_card hsub).trans hF
+              simp only [decide_eq_false_iff_not, not_lt]; omega
+            · have hsF_le : (ceSF M).card ≤ 2 := by
+                have hsub : ceSF M ⊆ F := by
+                  intro u hu
+                  simp only [ceSF, mem_filter, mem_univ, true_and] at hu
+                  by_contra huF
+                  exact hno_opp u huF _ (hM hu) (by simp)
+                exact (card_le_card hsub).trans hF
+              simp only [decide_eq_true_eq]; omega
+          · left; exact ite_eq_right h5
+      · intro M hMc hMa hnosp
+        dsimp only [ceExtract]
+        rw [ite_eq_right
+          (show ¬ (altChain (5 : Fin 7) 6 11 ∈ M ∧ (ceTagSigners M).card < 3) from hnosp)]
+        have hsub_corr : univ.filter (fun u : Fin 7 => u ∉ F) ⊆ ceST M ∪ ceSF M := by
+          intro u hu
+          simp only [mem_filter, mem_univ, true_and, mem_union, ceST, ceSF] at hu ⊢
+          have hmem := hMc (hmc u hu)
+          cases v
+          · exact Or.inr hmem
+          · exact Or.inl hmem
+        have h5 : 5 ≤ (ceST M ∪ ceSF M).card := by
+          have h1 := card_notMem_add F
+          rw [Fintype.card_fin] at h1
+          have hcorr5 : 5 ≤ (univ.filter (fun u : Fin 7 => u ∉ F)).card := by omega
+          exact hcorr5.trans (card_le_card hsub_corr)
+        rw [ite_eq_left h5]
+        congr 1
+        have hcard_union : (ceST M ∪ ceSF M).card ≤ (ceST M).card + (ceSF M).card :=
+          card_union_le (ceST M) (ceSF M)
+        cases v
+        · have hsT_le : (ceST M).card ≤ 2 := by
+            have hsub : ceST M ⊆ F := by
+              intro u hu
+              simp only [ceST, mem_filter, mem_univ, true_and] at hu
+              by_contra huF
+              exact hno_opp u huF _ (hMa hu) (by simp)
+            exact (card_le_card hsub).trans hF
+          simp only [decide_eq_false_iff_not, not_lt]; omega
+        · have hsF_le : (ceSF M).card ≤ 2 := by
+            have hsub : ceSF M ⊆ F := by
+              intro u hu
+              simp only [ceSF, mem_filter, mem_univ, true_and] at hu
+              by_contra huF
+              exact hno_opp u huF _ (hMa hu) (by simp)
+            exact (card_le_card hsub).trans hF
+          simp only [decide_eq_true_eq]; omega
+    have htag_mc : ∀ (F : Finset (Fin 7)), F.card ≤ 2 →
+        ∀ adv x, ¬ isSpoiler (allCorrectMessages ceProto F adv x) := by
+      intro F hF adv x ⟨_, hlt⟩
+      have hsub : univ.filter (fun p : Fin 7 => p ∉ F) ⊆
+          ceTagSigners (allCorrectMessages ceProto F adv x) := by
+        intro p hp
+        simp only [mem_filter, mem_univ, true_and, ceTagSigners] at hp ⊢
+        refine (mem_allCorrectMessages_iff _ _ _ _ _).mpr ⟨10, p, 0, Or.inl hp, ?_⟩
+        rw [sentAt_of_notMem _ _ _ _ _ hp]
+        simp [ceProto]
+      have h1 := card_notMem_add F
+      rw [Fintype.card_fin] at h1
+      have h5 : 5 ≤ (univ.filter (fun p : Fin 7 => p ∉ F)).card := by omega
+      have hcard := h5.trans (card_le_card hsub)
+      omega
+    have htag_ma : ∀ (F : Finset (Fin 7)), F.card ≤ 2 →
+        ∀ adv x, ¬ isSpoiler (allExecutionMessages ceProto F adv x) := by
+      intro F hF adv x ⟨_, hlt⟩
+      have hsub : univ.filter (fun p : Fin 7 => p ∉ F) ⊆
+          ceTagSigners (allExecutionMessages ceProto F adv x) := by
+        intro p hp
+        simp only [mem_filter, mem_univ, true_and, ceTagSigners] at hp ⊢
+        apply allCorrectMessages_subset_allExecution
+        refine (mem_allCorrectMessages_iff _ _ _ _ _).mpr ⟨10, p, 0, Or.inl hp, ?_⟩
+        rw [sentAt_of_notMem _ _ _ _ _ hp]
+        simp [ceProto]
+      have h1 := card_notMem_add F
+      rw [Fintype.card_fin] at h1
+      have h5 : 5 ≤ (univ.filter (fun p : Fin 7 => p ∉ F)).card := by omega
+      have hcard := h5.trans (card_le_card hsub)
+      omega
+    have hno_mc10 : ∀ (F : Finset (Fin 7)) adv x, AdvUnforgeable ceProto F adv x →
+        ¬ isSpoiler (correctMessagesBy ceProto F adv x 10) := by
+      intro F adv x hadv ⟨h11, _⟩
       rw [mem_correctMessagesBy_iff] at h11
       obtain ⟨r, hr, j, i, _, hsent⟩ := h11
-      have hall := authAllowable_of_wellSigned_advUnforgeable hE0.wellSigned hadv
-      have hmem : (if 10 % 2 = 0 then a else b, altChain a b 10) ∈
-          optSignedSubmsgs (sentAt π₀ F adv x r j i) := by
-        rw [hsent]
-        simp only [optSignedSubmsgs_some, altChain_signedSubmsgs_succ, List.mem_cons, true_or]
-      have hge := altChain_min_round hall hab 10 r j i hmem
-      omega
-    have hno_ma : ∀ (F : Finset (Fin 7)) adv x, AdvUnforgeable π₀ F adv x →
-        ¬ isSpoiler (allExecutionMessages π₀ F adv x) := by
-      intro F adv x hadv ⟨a, b, hab, h11, hno_witness⟩
-      have hall := authAllowable_of_wellSigned_advUnforgeable hE0.wellSigned hadv
-      have hex_r : ∃ r : ℕ, ∃ j i : Fin 7,
-          (a, altChain a b 10) ∈ optSignedSubmsgs (sentAt π₀ F adv x r j i) := by
-        rw [mem_allExecutionMessages_iff] at h11
-        obtain ⟨r, j, i, hsent⟩ := h11
-        refine ⟨r, j, i, ?_⟩
+      have hall := authAllowable_of_wellSigned_advUnforgeable ceProto_wellSigned hadv
+      have hmem : (5, altChain (5 : Fin 7) 6 10) ∈
+          optSignedSubmsgs (sentAt ceProto F adv x r j i) := by
         rw [hsent]
         simp only [optSignedSubmsgs_some, altChain_signedSubmsgs_succ,
           show (10 : ℕ) % 2 = 0 by omega, ↓reduceIte, List.mem_cons, true_or]
-      let r₀ := Nat.find hex_r
-      have hr₀_spec := Nat.find_spec hex_r
-      have hr₀_min : ∀ r' < r₀, ∀ j i : Fin 7,
-          (a, altChain a b 10) ∉ optSignedSubmsgs (sentAt π₀ F adv x r' j i) :=
-        fun r' hr' j i h => Nat.find_min hex_r hr' ⟨j, i, h⟩
-      obtain ⟨j₀, i₀, hmem₀⟩ := hr₀_spec
-      have hj₀ : j₀ = a := by
-        by_contra hne
-        obtain ⟨r', hr', s, hs'⟩ := hall r₀ j₀ i₀ a (altChain a b 10) hmem₀ (Ne.symm hne)
-        exact hr₀_min r' hr' s j₀ hs'
-      subst j₀
-      have hinner : (b, altChain a b 9) ∈
-          optSignedSubmsgs (sentAt π₀ F adv x r₀ a i₀) := by
-        generalize hs : sentAt π₀ F adv x r₀ a i₀ = opt at hmem₀ ⊢
-        cases opt with
-        | none => simp at hmem₀
-        | some msg =>
-          exact signedSubmsgs_trans msg hmem₀ _ (by
-            simp only [altChain_signedSubmsgs_succ, show ¬ ((9 : ℕ) % 2 = 0) by omega, ↓reduceIte,
-              List.mem_cons, true_or])
-      obtain ⟨r', hr', s, hs'⟩ := hall r₀ a i₀ b (altChain a b 9) hinner hab.symm
-      cases hsent' : sentAt π₀ F adv x r' s a with
-      | none => simp [hsent'] at hs'
-      | some msg' =>
-        rw [hsent'] at hs'
-        apply hno_witness
-        refine ⟨msg', (mem_allExecutionMessages_iff _ _ _ _ _).mpr ⟨r', s, a, hsent'⟩, hs', ?_⟩
-        intro hbad
-        exact hr₀_min r' hr' s a (by rw [hsent']; exact hbad)
-    refine ⟨hE0.wellSigned, hE0.silent_after, ?_, ?_, ?_⟩
+      have hge := altChain_min_round hall (by decide) 10 r j i hmem
+      omega
+    refine ⟨ceProto_wellSigned, ?_, ?_, ?_, ?_, ?_⟩
     · intro F hF adv x hadv M hM
-      have hma_not := hno_ma F adv x hadv
-      simp only [extract, hma_not, ↓reduceIte]
-      by_cases hsp : isSpoiler M
-      · simp only [hsp, ↓reduceIte]
-        exact optionPrefix_none _
-      · simp only [hsp, ↓reduceIte]
-        exact hE0.consistency F hF adv x hadv M (allExecutionMessages π₀ F adv x) hM Set.Subset.rfl
+      obtain ⟨v, hsub, hsup, _⟩ := hextract_core F hF adv x hadv
+      have hma_eq : ceExtract (allExecutionMessages ceProto F adv x) = some v :=
+        hsup _ ((correctMessagesBy_subset_allCorrect _ _ _ _ 10).trans
+          (allCorrectMessages_subset_allExecution _ _ _ _))
+          Set.Subset.rfl (htag_ma F hF adv x)
+      rw [hma_eq]
+      rcases hsub M hM with hnone | hsome
+      · rw [hnone]; exact optionPrefix_none _
+      · rw [hsome]; exact optionPrefix_refl _
     · intro F hF adv x hadv
-      simp only [extract, hno_mc F adv x hadv, ↓reduceIte]
-      exact hE0.termination F hF adv x hadv
-    · intro F hF adv x hadv v hv
-      simp only [extract, hno_mc F adv x hadv, ↓reduceIte]
-      exact hE0.validity F hF adv x hadv v hv
+      obtain ⟨v, _, hsup, _⟩ := hextract_core F hF adv x hadv
+      exact ⟨v, hsup _ (correctMessagesBy_subset_allCorrect _ _ _ _ 10)
+        (allCorrectMessages_subset_allExecution _ _ _ _) (htag_mc F hF adv x)⟩
+    · intro F hF adv x hadv b₀ hb₀
+      obtain ⟨v, _, hsup, hval⟩ := hextract_core F hF adv x hadv
+      rw [← hval b₀ hb₀]
+      exact hsup _ (correctMessagesBy_subset_allCorrect _ _ _ _ 10)
+        (allCorrectMessages_subset_allExecution _ _ _ _) (htag_mc F hF adv x)
+    · intro F hF adv x hadv
+      obtain ⟨v, _, hsup, _⟩ := hextract_core F hF adv x hadv
+      exact ⟨v, hsup _ Set.Subset.rfl
+        ((correctMessagesBy_subset_allCorrect _ _ _ _ 10).trans
+          (allCorrectMessages_subset_allExecution _ _ _ _)) (hno_mc10 F adv x hadv)⟩
+    · intro F hF adv x hadv b₀ hb₀
+      obtain ⟨v, _, hsup, hval⟩ := hextract_core F hF adv x hadv
+      rw [← hval b₀ hb₀]
+      exact hsup _ Set.Subset.rfl
+        ((correctMessagesBy_subset_allCorrect _ _ _ _ 10).trans
+          (allCorrectMessages_subset_allExecution _ _ _ _)) (hno_mc10 F adv x hadv)
   · intro hBA
     let F : Finset (Fin 7) := {5, 6}
     have hF : F.card ≤ 2 := by decide
@@ -863,10 +1120,10 @@ private theorem literal_counterexample_of_base {S : Type}
       else if r = 10 then
         if j = 5 ∧ i = 0 then some (altChain (5 : Fin 7) 6 11) else none
       else none
-    have hadv : AdvUnforgeable (extractableToBA π₀ extract 10) F adv x := by
+    have hadv : AdvUnforgeable (extractableToBA ceProto ceExtract 10) F adv x := by
       intro r j _ i k m hmem hkj
       have hsent_eq_adv : ∀ r' < 10, ∀ u v : Fin 7, u ∈ F →
-          sentAt (extractableToBA π₀ extract 10) F adv x r' u v = adv r' u v := by
+          sentAt (extractableToBA ceProto ceExtract 10) F adv x r' u v = adv r' u v := by
         intro r' _ u v huF
         exact sentAt_of_mem _ _ _ _ _ huF _
       have h5F : (5 : Fin 7) ∈ F := by simp [F]
@@ -929,96 +1186,56 @@ private theorem literal_counterexample_of_base {S : Type}
     set collected : Set (AuthMsg (Fin 7)) :=
       { msg | ∃ j : Fin 7, msg ∈ unwrapBundle
         (if j ∈ F then adv 10 j 0
-         else some (.bundle ((extractableToBA π₀ extract 10).state F adv x 10 j).2.1)) }
+         else some (.bundle ((extractableToBA ceProto ceExtract 10).state F adv x 10 j).2.1)) }
+    have hno_tag : ∀ p : Fin 7, ceTagMsg p ∉ collected := by
+      intro p ⟨j, hj⟩
+      by_cases hjF : j ∈ F
+      · simp only [hjF, ↓reduceIte, adv, lt_self_iff_false] at hj
+        split_ifs at hj
+        · simp only [altChain_succ, unwrapBundle_some_signed, List.mem_singleton] at hj
+          have hbody := (AuthMsg.signed.inj hj).2
+          cases hbody
+        · simp at hj
+      · simp only [hjF, ↓reduceIte, unwrapBundle_some_bundle] at hj
+        rw [mem_extractableToBA_log_iff ceProto ceExtract 10 F adv x 10 le_rfl j hjF
+          (ceTagMsg p)] at hj
+        obtain ⟨r', hr', u, hsend | hrecv⟩ := hj
+        · rw [sentAt_of_notMem _ _ _ _ _ hjF] at hsend
+          exact ceProto_send_lt10_no_tag hr' j u _ p hsend
+        · by_cases huF : u ∈ F
+          · rw [sentAt_of_mem _ _ _ _ _ huF] at hrecv
+            simp only [adv, hr', ↓reduceIte] at hrecv
+            split_ifs at hrecv
+            · simp only [Option.some.injEq] at hrecv
+              have hbody := (AuthMsg.signed.inj hrecv).2
+              cases r' with
+              | zero => simp [altChain] at hbody
+              | succ r'' => rw [altChain_succ] at hbody; cases hbody
+            · simp only [Option.some.injEq] at hrecv
+              have hbody := (AuthMsg.signed.inj hrecv).2
+              cases r' with
+              | zero => simp [altChain] at hbody
+              | succ r'' => rw [altChain_succ] at hbody; cases hbody
+          · rw [sentAt_of_notMem _ _ _ _ _ huF] at hrecv
+            exact ceProto_send_lt10_no_tag hr' u j _ p hrecv
     have hsp_col : isSpoiler collected := by
-      refine ⟨5, 6, by decide, ?_, ?_⟩
-      · change ∃ j : Fin 7, altChain (5 : Fin 7) 6 11 ∈ unwrapBundle _
-        refine ⟨5, ?_⟩
+      refine ⟨?_, ?_⟩
+      · refine ⟨5, ?_⟩
         have h5F : (5 : Fin 7) ∈ F := by simp [F]
         rw [ite_eq_left h5F]
         have hadv5 : adv 10 5 0 = some (altChain (5 : Fin 7) 6 11) := by simp [adv]
         rw [hadv5, altChain_succ]
         simp [altChain_succ]
-      · rintro ⟨msg, ⟨j, hj⟩, hsub9, hnsub10⟩
-        by_cases hjF : j ∈ F
-        · simp only [hjF, ↓reduceIte, adv, lt_self_iff_false] at hj
-          by_cases hj5 : j = 5
-          · subst hj5
-            simp only [and_self, ↓reduceIte] at hj
-            have hmsg_eq : msg = altChain (5 : Fin 7) 6 11 := by
-              rw [altChain_succ] at hj
-              simp only [unwrapBundle_some_signed, List.mem_singleton] at hj
-              exact hj.trans (altChain_succ 5 6 10).symm
-            subst hmsg_eq
-            apply hnsub10
-            rw [altChain_signedSubmsgs_succ]
-            simp only [show (10 : ℕ) % 2 = 0 by omega, ↓reduceIte, List.mem_cons, true_or]
-          · simp [hj5] at hj
-        · simp only [hjF, ↓reduceIte, unwrapBundle_some_bundle] at hj
-          rw [mem_extractableToBA_log_iff π₀ extract 10 F adv x 10 le_rfl j hjF msg] at hj
-          obtain ⟨r', hr', u, hsend | hrecv⟩ := hj
-          · rw [sentAt_of_notMem _ _ _ _ _ hjF] at hsend
-            exact hno9 F adv x r' j u msg hsend hsub9
-          · by_cases huF : u ∈ F
-            · rw [sentAt_of_mem _ _ _ _ _ huF] at hrecv
-              simp only [adv, hr', ↓reduceIte] at hrecv
-              have hj5 : j ≠ 5 := fun h => hjF (by simp [F, h])
-              have hj6 : j ≠ 6 := fun h => hjF (by simp [F, h])
-              split_ifs at hrecv <;> simp_all
-            · rw [sentAt_of_notMem _ _ _ _ _ huF] at hrecv
-              exact hno9 F adv x r' u j msg hrecv hsub9
-    have hex_none : extract collected = none := by
-      simp only [extract, hsp_col, ↓reduceIte]
+      · have hzero : ceTagSigners collected = ∅ := by
+          ext p
+          simp only [ceTagSigners, mem_filter, mem_univ, true_and, notMem_empty, iff_false]
+          exact hno_tag p
+        rw [hzero, card_empty]
+        omega
+    have hex_none : ceExtract collected = none := by
+      dsimp only [ceExtract]
+      exact ite_eq_left hsp_col
     rw [hex_none] at hdec
     simp at hdec
-
-/-- **Counterexample for literal non-monotone Consistency (`main.tex:252` vs `main.tex:259`)**:
-on `Fin 7` with `f = 2`, there exists a finitely terminating authenticated protocol and extraction
-function satisfying `SolvesExtractableBALiteral` (literal `∀ M ⊆ M_a, F M ⪯ F M_a`) whose
-`extractableToBA` extension fails authenticated Byzantine Agreement. -/
-theorem prop_extractable_to_ba_literal_counterexample :
-    ∃ (S : Type) (π : Protocol (Fin 7) S (Option (AuthMsg (Fin 7))))
-      (extract : Set (AuthMsg (Fin 7)) → Option Bool) (tStar : ℕ),
-      SolvesExtractableBALiteral π extract 2 tStar ∧
-      ¬ SolvesAuthBA (extractableToBA π extract tStar) 2 (tStar + 1) := by
-  let ε : ℝ := 1 / 30
-  have hε0 : 0 < ε := by norm_num [ε]
-  have hε1 : ε < 1 / 3 := by norm_num [ε]
-  have hf7 : (2 : ℝ) < (7 : ℝ) * (1 / 3 - ε) := by norm_num [ε]
-  have hm_eq : committeeSize ε 2 = 7 := by
-    change Nat.floor ((2 : ℝ) / (1 / 3 - 1 / 30)) + 1 = 7
-    have hfl : Nat.floor ((2 : ℝ) / (1 / 3 - 1 / 30)) = 6 := by
-      rw [Nat.floor_eq_iff (by norm_num)]
-      constructor <;> norm_num
-    rw [hfl]
-  let leaders : Fin 3 ↪ Fin (committeeSize ε 2) :=
-    ⟨fun k => ⟨k.val, by omega⟩, fun a b h => Fin.ext (by simpa using congrArg Fin.val h)⟩
-  let πpk := basicPhaseKingBits 2 leaders
-  have h3f : 3 * 2 < Fintype.card (Fin (committeeSize ε 2)) := by
-    rw [Fintype.card_fin, hm_eq]; omega
-  have hba := basicPhaseKingBits_solvesBA h3f leaders
-  have heps : SolvesEpsilonBA πpk ε 2 9 :=
-    solvesEpsilonBA_of_solvesByzantineAgreement hε0
-      (by rw [Fintype.card_fin, hm_eq]; norm_num [ε])
-      (by rw [Fintype.card_fin, hm_eq]; omega) hba
-  have hred := prop_reduction hε0 hε1 hf7 πpk heps (C := 9 * 7 * 7) (by
-    intro Fc _ advc xc
-    rw [correctBitsSent_eq_sum]
-    calc ∑ r ∈ range 9, ∑ i ∈ univ.filter (· ∉ Fc), ∑ j : Fin (committeeSize ε 2),
-          bitCost (πpk.send r i (πpk.state Fc advc xc r i) j)
-        ≤ ∑ _r ∈ range 9, ∑ _i : Fin (committeeSize ε 2), ∑ _j : Fin (committeeSize ε 2), 1 := by
-          refine Finset.sum_le_sum fun r _ => ?_
-          refine (Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _).trans ?_
-          refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-          simp only [πpk, basicPhaseKingBits]
-          cases (basicPhaseKing 2 leaders).send r i _ j <;> simp
-      _ = 9 * 7 * 7 := by simp [hm_eq])
-  have hm := committeeSize_spec hε1 hf7
-  let π₀ := reductionToExtractableBA hm.1 hm.2.1 πpk 9
-  let extract₀ := reductionExtract hm.2.1 2
-  obtain ⟨extract, hlit, hnot⟩ := literal_counterexample_of_base π₀ extract₀ hred.1
-    (fun F adv x r j u msg hsnd =>
-      reductionToExtractableBA_send_no_altChain9 hm.1 hm.2.1 πpk 9 r j u _ msg hsnd 5 6)
-  exact ⟨Option GradecastState, π₀, extract, 10, hlit, hnot⟩
 
 end Papers.arxiv_2602_05356

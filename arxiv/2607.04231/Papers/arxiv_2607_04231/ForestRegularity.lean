@@ -15,11 +15,11 @@ public import PaperLib.RingTheory.GradedResolution.PolynomialBetti
 public import PaperLib.RingTheory.Ideal.SymbolicPower
 public import PaperLib.RingTheory.StanleyReisner.EdgeIdeal
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Papers.arxiv_2607_04231.CoverSymbolicPowers
 
 import PaperLib.RingTheory.GradedResolution.BettiSplitting
 import PaperLib.RingTheory.GradedResolution.DisjointSum
 import PaperLib.RingTheory.MvPolynomial.MonomialIdeal
+import Papers.arxiv_2607_04231.CoverSymbolicPowers
 
 /-!
 # Castelnuovo–Mumford Regularity and Cover Ideal Powers of Forests
@@ -73,7 +73,7 @@ Section 2.5):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_04231
 
@@ -97,7 +97,7 @@ section InducedMatchingNumber
 
 /-- The **induced matching number** `ν(G)` of a finite simple graph `G`, defined as the maximum
 cardinality of an induced matching `M : Finset (Sym2 V)` of `G`. -/
-noncomputable def inducedMatchingNumber {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
+@[expose] noncomputable def inducedMatchingNumber {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
   let _ := Classical.decEq V
   let _ := Classical.decPred (fun M : Finset (Sym2 V) ↦
     G.IsInducedMatching (M : Set (Sym2 V)))

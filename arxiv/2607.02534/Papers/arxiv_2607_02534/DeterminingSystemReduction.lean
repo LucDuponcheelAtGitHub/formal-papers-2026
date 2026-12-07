@@ -23,10 +23,10 @@ import Mathlib.Tactic.Linarith
 
 Reduces smooth solutions `V : SmoothVecField4` of `SolvesDetSystemOn` on any open connected
 product domain `Ωz × ℝ × Ωu × ℝ` into the reduced coordinate functions `(ξ, τ, η, a, B)`
-(`ReducedDeterminingSystem`), encoding `\eqref{thermo:phi_reduced}`,
-`\eqref{thermo:de1_linear_eta}`, `\eqref{thermo:de2_divided}`, `\eqref{thermo:de5R}`,
-`\eqref{thermo:de8R}`, `\eqref{thermo:Eclass}`, `\eqref{thermo:de12R}`, and
-`\eqref{thermo:branch_condition}` from Section 2 of Manjit Singh and Radhika (`arXiv:2607.02534v1`),
+(`ReducedDeterminingSystem`), encoding Eq. (10),
+Eq. (12), Eq. (15), Eq. (23),
+Eq. (18), Eq. (17), Eq. (19), and
+Eq. (20) from Section 2 of Manjit Singh and Radhika (`arXiv:2607.02534v1`),
 together with the shared linearity, radial-constant, and affine-`B` reduction lemmas.
 
 ## Main declarations
@@ -39,7 +39,7 @@ together with the shared linearity, radial-constant, and affine-`B` reduction le
   `reduced_B_affine_of_eta_const_zt`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,10 +83,10 @@ lemma eqOn_affine_of_deriv_eq_const {Ω : Set ℝ} (hΩ : IsOpen Ω) (hΩc : IsP
 
 /-- Reduced determining-system predicate on a product domain `Ωz × ℝ × Ωu × ℝ`:
 `V` takes the reduced coordinate form `(ξ(z), τ(t), η(z, t, u), (1/2 τ'(t) + a(z)) w + B(z, t))`
-(`\eqref{thermo:phi_reduced}`) and satisfies `\eqref{thermo:de1_linear_eta}`,
-`\eqref{thermo:de2_divided}`, `\eqref{thermo:de5R}`, `\eqref{thermo:de8R}`,
-`\eqref{thermo:Eclass}`, `\eqref{thermo:de12R}`, and `\eqref{thermo:branch_condition}`. -/
-def ReducedDeterminingSystem (Ωz Ωu : Set ℝ) (C K E : ℝ → ℝ) (ν γ ρ β : ℝ)
+(Eq. (10)) and satisfies Eq. (12),
+Eq. (15), Eq. (23), Eq. (18),
+Eq. (17), Eq. (19), and Eq. (20). -/
+@[expose] def ReducedDeterminingSystem (Ωz Ωu : Set ℝ) (C K E : ℝ → ℝ) (ν γ ρ β : ℝ)
     (V : SmoothVecField4) (ξ τ a : ℝ → ℝ) (η : ℝ → ℝ → ℝ → ℝ) (B : ℝ → ℝ → ℝ) : Prop :=
   ContDiff ℝ ⊤ ξ ∧
   ContDiff ℝ ⊤ τ ∧

@@ -53,10 +53,8 @@ all remaining classes.
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 4 (, Table `tab:block_composition`, lines
-  467--485).
-- Section 7 (, ,
-  , , and realizability examples,
+- Section 4 (`Corollary 4.5`, Table `tab:block_composition`, lines 467--485).
+- Section 7 (`Lemma 7.1`, `Lemma 7.2`, `Theorem 7.3`, `Remark 7.4`, and realizability examples,
   lines 1439--1517).
 
 ## Formalization Notes
@@ -208,22 +206,23 @@ def cCountClass {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T�
 
 /-- Definitional characterization of `cCountClass`. -/
 theorem cCountClass_def {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T₀) :
-    cCountClass dec = cCountClassOf dec.cBlocks.length := by dsimp only [cCountClass]
+    cCountClass dec = cCountClassOf dec.cBlocks.length := by
+  have _ := dec; dsimp only [cCountClass]
 
 /-- `cCountClass dec = .zero` iff `dec.cBlocks.length = 0`. -/
 @[simp] theorem cCountClass_eq_zero_iff {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) : cCountClass dec = .zero ↔ dec.cBlocks.length = 0 := by
-  rw [cCountClass_def, cCountClassOf_eq_zero_iff]
+  rw [cCountClass_def dec, cCountClassOf_eq_zero_iff]
 
 /-- `cCountClass dec = .one` iff `dec.cBlocks.length = 1`. -/
 @[simp] theorem cCountClass_eq_one_iff {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) : cCountClass dec = .one ↔ dec.cBlocks.length = 1 := by
-  rw [cCountClass_def, cCountClassOf_eq_one_iff]
+  rw [cCountClass_def dec, cCountClassOf_eq_one_iff]
 
 /-- `cCountClass dec = .many` iff `2 ≤ dec.cBlocks.length`. -/
 @[simp] theorem cCountClass_eq_many_iff {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) : cCountClass dec = .many ↔ 2 ≤ dec.cBlocks.length := by
-  rw [cCountClass_def, cCountClassOf_eq_many_iff]
+  rw [cCountClass_def dec, cCountClassOf_eq_many_iff]
 
 /-- Structural invariant triple `(imbalanceClass T₀, charClass G T₀, cCountClass dec)` attached to
 an excessive decomposition `dec`. -/
@@ -234,21 +233,21 @@ noncomputable def structTriple {G : SimpleGraph V} {T₀ : Brick V} (dec : Exces
 /-- Definitional characterization of `structTriple`. -/
 theorem structTriple_def {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T₀) :
     structTriple dec = (imbalanceClass T₀, charClass G T₀, cCountClass dec) := by
-  dsimp only [structTriple]
+  have _ := dec; dsimp only [structTriple]
 
 /-- First coordinate of `structTriple dec`. -/
 @[simp] theorem structTriple_fst {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T₀) :
-    (structTriple dec).1 = imbalanceClass T₀ := by rw [structTriple_def]
+    (structTriple dec).1 = imbalanceClass T₀ := by rw [structTriple_def dec]
 
 /-- Second coordinate of `structTriple dec`. -/
 @[simp] theorem structTriple_snd_fst {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) : (structTriple dec).2.1 = charClass G T₀ := by
-  rw [structTriple_def]
+  rw [structTriple_def dec]
 
 /-- Third coordinate of `structTriple dec`. -/
 @[simp] theorem structTriple_snd_snd {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) : (structTriple dec).2.2 = cCountClass dec := by
-  rw [structTriple_def]
+  rw [structTriple_def dec]
 
 /-- Distinct invariant triples define disjoint classes of excessive decompositions. -/
 theorem structTriple_disjoint {t₁ t₂ : ImbalanceClass × CharClass × CCountClass}

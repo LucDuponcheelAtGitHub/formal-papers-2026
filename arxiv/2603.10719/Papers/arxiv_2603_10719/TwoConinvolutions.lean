@@ -49,12 +49,12 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `DGM-3.tex` (`arXiv:2603.10719`):
-  - Section 1, Theorem `\label{Thm1}` (lines 309–321) and Section 3.1 proof (lines 686–771):
+* `DGM-3.tex` (`arXiv:2603.10719v1`):
+  - Section 1, Theorem 1.2 (lines 309–321) and Section 3.1 proof (lines 686–771):
     `theorem_one_tfae` and the four named equivalence theorems.
-  - Section 3, Lemma `\label{lem:1}` (lines 480–507): `isCReversible_affOfPair_iff`.
-  - Section 3, Lemma `\label{lem:2}` (lines 509–533): `isStronglyCReversible_affOfPair_iff`.
-  - Section 3, Lemma `[glm]` (lines 534–547):
+  - Section 3, Lemma 3.1 (lines 480–507): `isCReversible_affOfPair_iff`.
+  - Section 3, Lemma 3.2 (lines 509–533): `isStronglyCReversible_affOfPair_iff`.
+  - Section 3, Lemma 3.3 (lines 534–547):
     `exists_conj_transPart_zero_of_isUnit_sub_one`, `exists_conj_decomp_no_eig_one_unipotent`.
 
 ## Formalization Notes
@@ -62,7 +62,7 @@ All results are proved under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_10719
 

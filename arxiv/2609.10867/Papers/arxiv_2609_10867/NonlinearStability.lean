@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Adarsh Ganeshram, Valentin Duruisseaux, and
 Anima Anandkumar, "Self-Similar Singularity of the Euler Equations on R^3",
-arXiv:2609.10867 (v1), https://arxiv.org/abs/2609.10867v1. Original paper copyright (c) 2026 the
+arXiv:2609.10867 (v2), https://arxiv.org/abs/2609.10867v2. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ Bootstrap ODE stability theorems, radius-optimization gap equivalence, parametri
 of weighted energies under scale-consistent PDE evolution, single-radius and two-radii nonlinear
 stability for the dynamically rescaled 3D axisymmetric Euler perturbation system, finite-time
 physical blowup reconstruction from a signed amplitude modulation rate, and intended-domain
-non-vacuity witnesses for `arXiv:2609.10867v1`.
+non-vacuity witnesses for `arXiv:2609.10867v2`.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ non-vacuity witnesses for `arXiv:2609.10867v1`.
 
 ## Source correspondence
 
-* `arXiv:2609.10867v1`: `main_short_version.tex` lines 867–1002; `main_supplemental.tex`
+* `arXiv:2609.10867v2`: `main_short_version.tex` lines 867–1002; `main_supplemental.tex`
   Sections 3.4–3.9 (lines 2301–3482), Section 13 (lines 7360–7608), Section 14 (lines 7609–7736).
 * `\eqref{eq:ns-mu-choice}`, `\eqref{eq:ns-close-linear-add_appx}`–`\eqref{eq:ns-smallness}`,
   Section 3.9 — Section 1; `Euler Stability` and Section 13 contact-time proof — Section 2.

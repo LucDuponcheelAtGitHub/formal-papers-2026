@@ -21,7 +21,7 @@ public import Papers.arxiv_2601_03831.MaximalPlanar
 
 Formalizes Section V (Sum Rate Maximization Problem Eqs. (5)–(10) and Circuit Complexity Formulas
 of Section V-B) of *Low-Complexity Planar Beyond-Diagonal RIS Architecture Design Using Graph
-Theory* (`arXiv:2601.03831v1`) by M. Nerini, Z. Wu, S. Shen, and B. Clerckx:
+Theory* (`arXiv:2601.03831v2`) by M. Nerini, Z. Wu, S. Shen, and B. Clerckx:
 
 1. **Multi-User MISO Signal Model and Sum-Rate Objective (Section V-A)**:
    - Effective channel vector $\mathbf{h}_k = \mathbf{h}_{RI,k} \boldsymbol{\Theta} \mathbf{H}_{IT}$
@@ -80,7 +80,7 @@ Theory* (`arXiv:2601.03831v1`) by M. Nerini, Z. Wu, S. Shen, and B. Clerckx:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2601.03831v1`), Section V:
+* `main.tex` (`arXiv:2601.03831v2`), Section V:
   Subsection V-A (Eqs. (5)–(10)) and Subsection V-B (circuit complexity formulas and $M = 4,
   K = 4, P_T = 10\;\mathrm{dBm}, \sigma^2 = -80\;\mathrm{dBm}$ multi-user MISO system).
 

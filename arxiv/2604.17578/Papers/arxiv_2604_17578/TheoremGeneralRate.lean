@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Liangzu Peng, Uday Kiran Reddy Tadipatri,
    Ziqing Xu, Eric Eaton, René Vidal, "Recovery Guarantees for Continual Learning of Dependent
    Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights", arXiv:2604.17578
-   (v1), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Papers.arxiv_2604_17578.NoiseConcentration
 # Recovery Guarantee 1: Scale-Invariant Rate (`Corollary 3`), `theorem:general`, and Weights
 
 Formalizes Corollary 3, `theorem:general` (`eq:stat_recovery`), and the Section 3.2 weight-choice
-identities from `CL_AISTATS_2026.tex` (`arXiv:2604.17578v1`). Proves the scale-invariant
+identities from `CL_AISTATS_2026.tex` (`arXiv:2604.17578v2`). Proves the scale-invariant
 finite-sample rate (`corollary_three_rate`), the headline guarantee `theorem_general` for
 arbitrary nonnegative weights `w`, and the weight-choice identities (`singleTaskWeight`,
 `nEff_uniformWeight`, `wRatioMax_uniformWeight_one`, `samplePropWeight`).

@@ -1,5 +1,7 @@
 # Bounds on the Posterior-to-Prior Ratios for Inclusion Belief under Bounded Differential Privacy (`arXiv:2608.30473v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of all definitions, lemmas, theorems, corollaries,
 and analytical derivations of **`arXiv:2608.30473`** (`arXiv:2608.30473v1`), proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or

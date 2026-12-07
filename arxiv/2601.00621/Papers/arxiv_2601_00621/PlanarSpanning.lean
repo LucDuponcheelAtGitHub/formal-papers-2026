@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2601_00621.PlanarPerronClaims
 # Spanning $K_2 \vee \overline{K_{n-2}}$ Structure of Extremal $C_\ell$-Free Planar Graphs
 
 This module formalizes Claim 5, Claim 6, and Lemma 4.1 (`\label{spanning}`) of Wenqian Zhang's
-*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v1`) under
+*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v3`) under
 standard Lean axioms: every extremal $C_\ell$-free planar graph
 $G \in \mathrm{SPEX}(\mathcal{G}_{n,\ell})$ for $n \ge 1.8 \times 10^{17}$ and $5 \le \ell \le n$
 contains an adjacent dominating pair `u' ≠ u''` adjacent to every remaining vertex (hence a
@@ -45,7 +45,7 @@ with `3 ≤ t` paths satisfying `m 0 + m 1 ≤ ℓ - 3`.
 ## Source correspondence
 
 Corresponds to Section 4 (lines 546–610 and 627–630) of
-`Lemmas_on_spectral_radius.tex` (`arXiv:2601.00621v1`):
+`Lemmas_on_spectral_radius.tex` (`arXiv:2601.00621v3`):
 - Lines 546–590 (Claim 5): $S = \emptyset$ via planar $5$-degeneracy on $G[S]$ and surgical
   rerouting `claim5Graph`.
 - Lines 596–609 (Claim 6 & Lemma `\label{spanning}`): `G.Adj u' u''` and spanning

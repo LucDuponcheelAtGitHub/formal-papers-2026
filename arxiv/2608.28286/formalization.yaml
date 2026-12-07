@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2608.28286"
     source_category: "arxiv"
     arxiv: "2608.28286"
+    arxiv_version: "v1"
     doi: "10.64837/GSA.11.3.5"
     venue: "Global and Stochastic Analysis, 11(3), 2024"
 

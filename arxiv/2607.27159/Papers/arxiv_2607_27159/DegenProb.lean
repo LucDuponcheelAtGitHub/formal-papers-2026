@@ -73,19 +73,20 @@ structure ConsistentWithColoring {k : ℕ} (G : AdjGraph) (p : Profile k G.n) (s
 /-- The initial empty palette assignment `degenInitSets k G.n` is coloring-consistent. -/
 theorem degenInitSets_consistent {k : ℕ} (G : AdjGraph) (p : Profile k G.n) (s_eta : ℕ)
     (col : G.toSimpleGraph.Coloring (Fin k)) :
-    ConsistentWithColoring G p s_eta col (degenInitSets k G.n) where
-  len := (degenInitSets_wf k G.n).1
-  row_len := (degenInitSets_wf k G.n).2
-  color_in r hr v hv := by
-    have hget : (degenInitSets k G.n).getD r [] = List.replicate G.n false := by
-      rw [degenInitSets_eq, List.getD_eq_getElem _ _ (by simp [hr]), List.getElem_replicate]
-    rw [hget, List.getD_eq_getElem _ _ (by simp [v.isLt]), List.getElem_replicate] at hv
-    exact absurd hv (by decide)
-  disjoint r₁ hr₁ _ _ _ v hv := by
-    have hget : (degenInitSets k G.n).getD r₁ [] = List.replicate G.n false := by
-      rw [degenInitSets_eq, List.getD_eq_getElem _ _ (by simp [hr₁]), List.getElem_replicate]
-    rw [hget, List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
-    rfl
+    ConsistentWithColoring G p s_eta col (degenInitSets k G.n) :=
+  show ConsistentWithColoring G p s_eta col (degenInitSets k G.n) from
+  { len := (degenInitSets_wf k G.n).1
+    row_len := (degenInitSets_wf k G.n).2
+    color_in := fun r hr v hv => by
+      have hget : (degenInitSets k G.n).getD r [] = List.replicate G.n false := by
+        rw [degenInitSets_eq, List.getD_eq_getElem _ _ (by simp [hr]), List.getElem_replicate]
+      rw [hget, List.getD_eq_getElem _ _ (by simp [v.isLt]), List.getElem_replicate] at hv
+      exact absurd hv (by decide)
+    disjoint := fun r₁ hr₁ _ _ _ v hv => by
+      have hget : (degenInitSets k G.n).getD r₁ [] = List.replicate G.n false := by
+        rw [degenInitSets_eq, List.getD_eq_getElem _ _ (by simp [hr₁]), List.getElem_replicate]
+      rw [hget, List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
+      rfl }
 
 private theorem length_lexBounded_full (k : ℕ) : (lexBounded k k).length = 2 ^ k := by
   rw [length_lexBounded, Nat.sum_range_choose]

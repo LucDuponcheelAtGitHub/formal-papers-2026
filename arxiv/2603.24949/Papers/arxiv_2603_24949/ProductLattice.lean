@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Sinclair, "An operator-theory
-   construction on geometric lattices", arXiv:2603.24949 (v1), https://arxiv.org/abs/2603.24949.
+   construction on geometric lattices", arXiv:2603.24949 (v2), https://arxiv.org/abs/2603.24949.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Topology.ContinuousMap.Weierstrass
 # Products of Geometric Lattices, Shuffle Formula, and Convolution of Vacuum Measures
 
 This module formalizes Section 6 ("Products of Lattices") of Thomas Sinclair,
-"An operator-theory construction on geometric lattices" (`arXiv:2603.24949v1`) in Lean with
+"An operator-theory construction on geometric lattices" (`arXiv:2603.24949v2`) in Lean with
 standard axioms:
 
 1. **Product of geometric lattices**: characterization of atoms in $L' \times L''$, preservation of

@@ -1,5 +1,7 @@
 # Generalized Bell Polynomial Operators Arising from Generalized Normal Ordering
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Generalized Bell polynomial operators arising from generalized normal ordering*
@@ -17,20 +19,7 @@
 This Lean 4 formalization covers every sound definition, algebraic identity, Fock-space operator construction, Theorem 3.2, classical Dobiński reduction (Eqs. (47)–(48)), repaired general theorem, and positive linear-shift ($f(x) = x + c$, $c > 0$) Section 3 theorem of `arXiv:2606.16647v1` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), together with formal refutations under standard Lean axioms of the literal non-linear claims in Section 3 (Section 4 is a prose conclusion carrying no additional theorem claims):
 
 - **Standing-hypothesis non-vacuity**: `Papers.arxiv_2606_16647.exists_joint_gha_fock_standing_hypotheses_witness` exhibits the smooth, entire real-analytic, strictly increasing non-linear characteristic permutation `qTwoCharPerm` ($f(x) = 2x + 1$) at $\alpha_0 = 0$, $z = 1$, together with an explicit normalized coherent state in `FockSpace` satisfying every §1/§2 standing and operator-domain hypothesis simultaneously.
-- **Refuted key results**: Four literal non-linear claims in Section 3 (Theorem 3.1 together with Eqs. (36) and (37), Theorem 3.3 together with Eq. (41), Theorem 3.4 together with Eq. (43), and Theorem 3.5 together with Eq. (46) and its $|z| = 1$ specialization) are false under the paper's standing hypotheses and are formally disproved under standard Lean axioms. The general non-linear second equality of Eq. (44) strictly depends on refuted Theorem 3.4 (the sound first equality and full positive linear-shift Eq. (44) are proved). See `## Refuted Key Results` and `## Formalization Notes` below.
-
----
-
-## Refuted Key Results
-
-Under all standing §1/§2 hypotheses (proven jointly inhabited by `Papers.arxiv_2606_16647.exists_joint_gha_fock_standing_hypotheses_witness`), the following Section 3 results of `arXiv:2606.16647v1` are formally refuted with zero sorries under standard Lean axioms (see `## Formalization Notes` below for mathematical details and repaired statements):
-
-- **Eq. (36) (`arXiv:2606.16647v1`)**: `Papers.arxiv_2606_16647.eq_36_refuted` (plus `Papers.arxiv_2606_16647.quantumOpExp_qTwoCharPerm_neg_half_sq_mul_one_lt_one`, `Papers.arxiv_2606_16647.quantumOpExp_qThreeCharPerm_neg_two_lt_zero`; repaired by `Papers.arxiv_2606_16647.norm_zero_sq_mul_quantumOpExp_eq_one` and linear-shift `Papers.arxiv_2606_16647.ghaCoherentState_addRight`).
-- **Theorem 3.1 and Eq. (37) (`arXiv:2606.16647v1`)**: `Papers.arxiv_2606_16647.theorem_3_1_refuted` (plus non-existence at divergence radius `Papers.arxiv_2606_16647.not_exists_normalizedCoherentState_qHalfCharPerm_two`; repaired by `Papers.arxiv_2606_16647.ghaCoherentState`, `Papers.arxiv_2606_16647.isNormalizedCoherentState_ghaCoherentState`, `Papers.arxiv_2606_16647.exists_unit_smul_ghaCoherentState_of_isNormalizedCoherentState`, and linear-shift `Papers.arxiv_2606_16647.hasSum_ghaCoherentState_addRight_one`).
-- **Theorem 3.3 and Eq. (41) (`arXiv:2606.16647v1`)**: `Papers.arxiv_2606_16647.theorem_3_3_refuted` (repaired by `Papers.arxiv_2606_16647.inner_ghaNumberOpPow_eq_sum_shiftedStirlingOp` and linear-shift `Papers.arxiv_2606_16647.inner_ghaNumberOpPow_addRight_eq_sum_stirling`).
-- **Theorem 3.4 and Eq. (43) (`arXiv:2606.16647v1`)**: `Papers.arxiv_2606_16647.theorem_3_4_refuted` (linear-shift verbatim recovery proved in `Papers.arxiv_2606_16647.inner_ghaNumberOpPow_addRight_eq_genBellPoly`).
-  - **Downstream consequence (Eq. (44))**: The general non-linear second equality of Eq. (44) ($f(t, z) = \sum_{k=0}^\infty \frac{t^k}{k!} \phi_{k, f}(|z|^2)(\alpha_0 + |z|^2)$) strictly depends on refuted Theorem 3.4 and Eq. (43) (disproved by `Papers.arxiv_2606_16647.theorem_3_4_refuted`). The sound first equality $f(t, z) = \sum_{k=0}^\infty \frac{t^k}{k!} \langle \psi | N_f^k | \psi \rangle$ is proved in `Papers.arxiv_2606_16647.ghaExpNumberOp_inner_hasSum`, and full Eq. (44) is proved for positive linear shifts $f(x) = x + c$ in `Papers.arxiv_2606_16647.ghaExpNumberOp_inner_addRight` and `Papers.arxiv_2606_16647.ghaExpNumberOp_inner_addRight_one`.
-- **Theorem 3.5, Eq. (46), and $|z| = 1$ specialization (`arXiv:2606.16647v1`)**: `Papers.arxiv_2606_16647.theorem_3_5_refuted` and `Papers.arxiv_2606_16647.theorem_3_5_unit_refuted` (backed by `Papers.arxiv_2606_16647.genBellPoly_qTwoCharPerm_two_one_ne_dobinski_rhs`; sound moment formula Eq. (45) proved in `Papers.arxiv_2606_16647.inner_ghaNumberOpPow_eq_inv_quantumOpExp_mul_tsum`, general series identity in `Papers.arxiv_2606_16647.inv_quantumOpExp_mul_tsum_pow_div_quantumOpFactorial_mul_pow`, linear-shift Theorem 3.5 in `Papers.arxiv_2606_16647.genBellPoly_addRight_eq_quantumOpExp_neg_mul_tsum`, and classical Dobiński reductions Eqs. (47)–(48) in `Papers.arxiv_2606_16647.classical_coherent_touchard_dobinski` and `Papers.arxiv_2606_16647.classical_coherent_bell_dobinski`).
+- **Section 3 non-linear claims**: Four literal non-linear claims in Section 3 (Theorem 3.1 together with Eqs. (36) and (37), Theorem 3.3 together with Eq. (41), Theorem 3.4 together with Eq. (43), and Theorem 3.5 together with Eq. (46) and its $|z| = 1$ specialization) do not hold under the paper's standing hypotheses and are formally disproved under standard Lean axioms. The general non-linear second equality of Eq. (44) strictly depends on Theorem 3.4 (the sound first equality and full positive linear-shift Eq. (44) are proved). See `## Formalization Notes` below.
 
 ---
 
@@ -53,7 +42,7 @@ Under all standing §1/§2 hypotheses (proven jointly inhabited by `Papers.arxiv
 
 Source paper: `arXiv:2606.16647v1` (Taekyun Kim and Dae San Kim, *Generalized Bell polynomial operators arising from generalized normal ordering*).
 
-Every sound definition, algebraic identity, and repaired analytic theorem is formalized in `Papers.arxiv_2606_16647` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). When Section 3 statements are restricted to positive linear characteristic functions $f(x) = x + c$ ($c > 0$), all identities in the source paper hold verbatim and are proved in Lean (`ghaCoherentState_addRight`, `inner_ghaNumberOpPow_addRight_eq_sum_stirling`, `inner_ghaNumberOpPow_addRight_eq_genBellPoly`, `ghaExpNumberOp_inner_addRight`, and `genBellPoly_addRight_eq_quantumOpExp_neg_mul_tsum`). For general non-linear characteristic functions $f$, however, several literal claims in Section 3 do not hold as stated, as verified by concrete smooth strictly increasing affine $q$-deformed counterexamples satisfying all standing §1/§2 hypotheses (`Papers.arxiv_2606_16647.exists_joint_gha_fock_standing_hypotheses_witness`).
+Every sound definition, algebraic identity, and repaired analytic theorem is formalized in `Papers.arxiv_2606_16647` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). When Section 3 statements are restricted to positive linear characteristic functions $f(x) = x + c$ ($c > 0$), all identities in the source paper hold verbatim and are proved in Lean (`Papers.arxiv_2606_16647.ghaCoherentState_addRight`, `Papers.arxiv_2606_16647.inner_ghaNumberOpPow_addRight_eq_sum_stirling`, `Papers.arxiv_2606_16647.inner_ghaNumberOpPow_addRight_eq_genBellPoly`, `Papers.arxiv_2606_16647.ghaExpNumberOp_inner_addRight`, and `Papers.arxiv_2606_16647.genBellPoly_addRight_eq_quantumOpExp_neg_mul_tsum`). For general non-linear characteristic functions $f$, however, several literal claims in Section 3 do not hold as stated, as verified by concrete smooth strictly increasing affine $q$-deformed counterexamples satisfying all standing §1/§2 hypotheses (`Papers.arxiv_2606_16647.exists_joint_gha_fock_standing_hypotheses_witness`).
 
 ### 1. Theorem 3.1, Eq. (37), and Eq. (36)
 
@@ -64,14 +53,14 @@ For non-linear $f$, the deformed exponential does not generally satisfy $e_f^{-x
 
 #### Counterexamples and Formal Disproofs
 Under all standing §1/§2 hypotheses (entire real-analyticity, smoothness, strict monotonicity, positive spectrum $[k]_f(\alpha_0) > 0$, global series convergence, self-adjoint Hamiltonian and number operators, Fock `IsGeneralizedHeisenberg` representation, and normalized coherent eigenstate with nonnegative real vacuum amplitude):
-- `Papers.arxiv_2606_16647.eq_36_refuted` refutes Eq. (36).
-- `Papers.arxiv_2606_16647.theorem_3_1_refuted` refutes Theorem 3.1 and Eq. (37).
+- `Papers.arxiv_2606_16647.eq_36_refuted` negates the literal statement of Eq. (36).
+- `Papers.arxiv_2606_16647.theorem_3_1_refuted` negates the literal statement of Theorem 3.1 and Eq. (37).
 Both disproofs use `qTwoCharPerm` ($f(x) = 2x + 1$, $\alpha_0 = 0$, $z = 1$), where `Papers.arxiv_2606_16647.quantumOpExp_qTwoCharPerm_neg_half_sq_mul_one_lt_one` proves $(e_f^{-1/2})^2 e_f^1 < 1$. In addition:
 - `Papers.arxiv_2606_16647.quantumOpExp_qThreeCharPerm_neg_two_lt_zero` shows for $f(x) = 3x + 1$, $\alpha_0 = 0$, and $|z| = 2$ that $e_f^{-2} < 0$, incompatible with $|q_0| \ge 0$.
 - `Papers.arxiv_2606_16647.not_exists_normalizedCoherentState_qHalfCharPerm_two` shows for `qHalfCharPerm` ($f(x) = x/2 + 1$, $\alpha_0 = 0$) that $\sum_{n=0}^{\infty} 4^n / [n]_f(0)!$ diverges (`not_summable_qHalfCharPerm_four`), so no normalized coherent state exists at $z = 2$.
 
 #### Sharp Repair Formalized
-Whenever $[k]_f(\alpha_0) > 0$ for all $k \ge 1$ and $\sum_{n=0}^{\infty} |z|^{2n} / [n]_f(\alpha_0)!$ converges, the exact normalization from Eq. (35) is $|q_0| = (e_f^{|z|^2})^{-1/2}$ (`Papers.arxiv_2606_16647.norm_zero_sq_mul_quantumOpExp_eq_one`), realized by `Papers.arxiv_2606_16647.ghaCoherentState` (`isNormalizedCoherentState_ghaCoherentState`), unique up to a unit phase (`exists_unit_smul_ghaCoherentState_of_isNormalizedCoherentState`). For every positive linear shift $f(x) = x + c$ ($c > 0$), $e_f^x = \exp(x / c)$ recovers Theorem 3.1 verbatim (`ghaCoherentState_addRight`, `hasSum_ghaCoherentState_addRight_one`).
+Whenever $[k]_f(\alpha_0) > 0$ for all $k \ge 1$ and $\sum_{n=0}^{\infty} |z|^{2n} / [n]_f(\alpha_0)!$ converges, the exact normalization from Eq. (35) is $|q_0| = (e_f^{|z|^2})^{-1/2}$ (`Papers.arxiv_2606_16647.norm_zero_sq_mul_quantumOpExp_eq_one`), realized by `Papers.arxiv_2606_16647.ghaCoherentState` (`Papers.arxiv_2606_16647.isNormalizedCoherentState_ghaCoherentState`), unique up to a unit phase (`Papers.arxiv_2606_16647.exists_unit_smul_ghaCoherentState_of_isNormalizedCoherentState`). For every positive linear shift $f(x) = x + c$ ($c > 0$), $e_f^x = \exp(x / c)$ recovers Theorem 3.1 verbatim (`Papers.arxiv_2606_16647.ghaCoherentState_addRight`, `Papers.arxiv_2606_16647.hasSum_ghaCoherentState_addRight_one`).
 
 ### 2. Theorem 3.3 and Eq. (41)
 
@@ -81,12 +70,12 @@ $$\langle z | (a^\dagger a)^n | z \rangle = \sum_{l=0}^{n} {n \brace l}_f(\alpha
 In the derivation of Eq. (41), moving $(a^\dagger)^l$ past ${n \brace l}_f(H)$ via Eq. (12) replaces $H$ by $f^l(H)$ rather than $H$, and for non-linear $f$ one does not have $\langle z | g(H) | z \rangle = g(\alpha_0 + |z|^2)$ in general.
 
 #### Counterexample and Formal Disproof
-- `Papers.arxiv_2606_16647.theorem_3_3_refuted` proves the negation of Theorem 3.3 and Eq. (41) under all standing §1/§2 and coherent-state domain hypotheses on `qTwoCharPerm` ($f(x) = 2x + 1$, $\alpha_0 = 0$, $z = 1$, $n = 2$), where $\langle \psi, N_f^2 \psi \rangle = 3$ whereas $\sum_{l=0}^{2} {2 \brace l}_f(1) \cdot 1^l = 2$ (`genBellPoly_qTwoCharPerm_two_one_ne_dobinski_rhs`).
+- `Papers.arxiv_2606_16647.theorem_3_3_refuted` proves the negation of Theorem 3.3 and Eq. (41) under all standing §1/§2 and coherent-state domain hypotheses on `qTwoCharPerm` ($f(x) = 2x + 1$, $\alpha_0 = 0$, $z = 1$, $n = 2$), where $\langle \psi, N_f^2 \psi \rangle = 3$ whereas $\sum_{l=0}^{2} {2 \brace l}_f(1) \cdot 1^l = 2$ (`Papers.arxiv_2606_16647.genBellPoly_qTwoCharPerm_two_one_ne_dobinski_rhs`).
 
 #### Sharp Repair Formalized
 In the Fock representation, normal ordering and shifted expectation evaluation yield
 $$\langle \psi | N_f^n | \psi \rangle = \sum_{l=0}^{n} |z|^{2l} \langle \psi | {n \brace l}_f(f^l(H)) | \psi \rangle$$
-whenever $\psi$ lies in the domains of $N_f^n$ and the shifted Stirling operators `ghaShiftedStirlingOp f α₀ n l` (`Papers.arxiv_2606_16647.inner_ghaNumberOpPow_eq_sum_shiftedStirlingOp`). For every positive linear shift $f(x) = x + c$ ($c > 0$), ${n \brace l}_f$ is spatially constant and Theorem 3.3 holds verbatim (`inner_ghaNumberOpPow_addRight_eq_sum_stirling`).
+whenever $\psi$ lies in the domains of $N_f^n$ and the shifted Stirling operators `ghaShiftedStirlingOp f α₀ n l` (`Papers.arxiv_2606_16647.inner_ghaNumberOpPow_eq_sum_shiftedStirlingOp`). For every positive linear shift $f(x) = x + c$ ($c > 0$), ${n \brace l}_f$ is spatially constant and Theorem 3.3 holds verbatim (`Papers.arxiv_2606_16647.inner_ghaNumberOpPow_addRight_eq_sum_stirling`).
 
 ### 3. Theorem 3.4, Eq. (43), and Eq. (44) Nonlinear RHS
 
@@ -98,9 +87,9 @@ $$f(t, z) = \sum_{k=0}^{\infty} \frac{t^k}{k!} \langle z | N_f^k | z \rangle = \
 is an immediate termwise substitution of Theorem 3.4 and Eq. (43).
 
 #### Counterexample, Dependent Statement Note, and Repaired Results
-- `Papers.arxiv_2606_16647.theorem_3_4_refuted` refutes Theorem 3.4 and Eq. (43) under all standing §1/§2 and coherent-state domain hypotheses on `qTwoCharPerm` at $\alpha_0 = 0$, $z = 1$, $n = 2$ ($3 \ne 2$).
-- **Dependent downstream statement (Eq. (44))**: The general non-linear second equality of Eq. (44) strictly depends on refuted Theorem 3.4 and Eq. (43) (disproved by `Papers.arxiv_2606_16647.theorem_3_4_refuted`), so no conditional wrapper assuming Theorem 3.4 is proved.
-- **Repaired and linear-shift results**: The sound first equality $f(t, z) = \sum_{k=0}^{\infty} \frac{t^k}{k!} \langle \psi | N_f^k | \psi \rangle$ is proved unconditionally under exponential moment domination (`Papers.arxiv_2606_16647.ghaExpNumberOp_inner_hasSum`), and both Theorem 3.4 (`inner_ghaNumberOpPow_addRight_eq_genBellPoly`) and the complete Eq. (44) with closed form $\exp(|z|^2 / c \cdot (e^{ct} - 1))$ (`ghaExpNumberOp_inner_addRight`, `ghaExpNumberOp_inner_addRight_one`) are proved for every positive linear shift $f(x) = x + c$ ($c > 0$).
+- `Papers.arxiv_2606_16647.theorem_3_4_refuted` negates the literal statement of Theorem 3.4 and Eq. (43) under all standing §1/§2 and coherent-state domain hypotheses on `qTwoCharPerm` at $\alpha_0 = 0$, $z = 1$, $n = 2$ ($3 \ne 2$).
+- **Dependent downstream statement (Eq. (44))**: The general non-linear second equality of Eq. (44) strictly depends on Theorem 3.4 and Eq. (43) (disproved by `Papers.arxiv_2606_16647.theorem_3_4_refuted`), so no conditional wrapper assuming Theorem 3.4 is formalized.
+- **Repaired and linear-shift results**: The sound first equality $f(t, z) = \sum_{k=0}^{\infty} \frac{t^k}{k!} \langle \psi | N_f^k | \psi \rangle$ is proved unconditionally under exponential moment domination (`Papers.arxiv_2606_16647.ghaExpNumberOp_inner_hasSum`), and both Theorem 3.4 (`Papers.arxiv_2606_16647.inner_ghaNumberOpPow_addRight_eq_genBellPoly`) and the complete Eq. (44) with closed form $\exp(|z|^2 / c \cdot (e^{ct} - 1))$ (`Papers.arxiv_2606_16647.ghaExpNumberOp_inner_addRight`, `Papers.arxiv_2606_16647.ghaExpNumberOp_inner_addRight_one`) are proved for every positive linear shift $f(x) = x + c$ ($c > 0$).
 
 ### 4. Theorem 3.5 and Eq. (46)
 
@@ -110,9 +99,9 @@ $$\phi_{k,f}(|z|^2)(\alpha_0 + |z|^2) = e_f^{-|z|^2} \sum_{n=0}^{\infty} \frac{|
 and specializes at $|z| = 1$ to $\phi_{k,f}(\alpha_0 + 1) = e_f^{-1} \sum_{n=0}^{\infty} \frac{1}{[n]_f(\alpha_0)!} ([n]_f(\alpha_0))^k$. For non-linear $f$, both the missing $(e_f^{|z|^2})^{-1} \ne e_f^{-|z|^2}$ reciprocal identity and the missing shift in Theorem 3.4 prevent the two sides from agreeing.
 
 #### Counterexample and Formal Disproofs
-- `Papers.arxiv_2606_16647.theorem_3_5_refuted` refutes Theorem 3.5 and Eq. (46), and `Papers.arxiv_2606_16647.theorem_3_5_unit_refuted` refutes the $|z| = 1$ specialization, both under all standing §1/§2 hypotheses (including coherent-state existence and global moment convergence) on `qTwoCharPerm` at $\alpha_0 = 0$, $z = 1$, $k = 2$, backed by `Papers.arxiv_2606_16647.genBellPoly_qTwoCharPerm_two_one_ne_dobinski_rhs` ($\phi_{2,f}(1)(1) = 2$, whereas the $e_f^{-1}$-prefactored series is strictly greater than $2$ and the $(e_f^1)^{-1}$-prefactored series equals $3$).
+- `Papers.arxiv_2606_16647.theorem_3_5_refuted` negates Theorem 3.5 and Eq. (46), and `Papers.arxiv_2606_16647.theorem_3_5_unit_refuted` negates the $|z| = 1$ specialization, both under all standing §1/§2 hypotheses (including coherent-state existence and global moment convergence) on `qTwoCharPerm` at $\alpha_0 = 0$, $z = 1$, $k = 2$, backed by `Papers.arxiv_2606_16647.genBellPoly_qTwoCharPerm_two_one_ne_dobinski_rhs` ($\phi_{2,f}(1)(1) = 2$, whereas the $e_f^{-1}$-prefactored series is strictly greater than $2$ and the $(e_f^1)^{-1}$-prefactored series equals $3$).
 
 #### Sharp Repair Formalized
 - The valid moment identity Eq. (45) on `FockSpace` is proved as `Papers.arxiv_2606_16647.inner_ghaNumberOpPow_eq_inv_quantumOpExp_mul_tsum`, equating $\langle \psi | N_f^n | \psi \rangle$ to $(e_f^{|z|^2})^{-1} \sum_{m=0}^{\infty} \frac{|z|^{2m}}{[m]_f(\alpha_0)!} ([m]_f(\alpha_0))^n$.
-- Its general series expansion is proved in `Papers.arxiv_2606_16647.tsum_pow_div_quantumOpFactorial_mul_pow` and `inv_quantumOpExp_mul_tsum_pow_div_quantumOpFactorial_mul_pow`, expanding $(e_f^x)^{-1} \sum_{m=0}^{\infty} \frac{x^m}{[m]_f(\alpha_0)!} ([m]_f(\alpha_0))^k$ in terms of the shifted values ${k \brace l}_f(f^{m+l}(\alpha_0))$.
-- For every positive linear shift $f(x) = x + c$ ($c > 0$), `Papers.arxiv_2606_16647.genBellPoly_addRight_eq_quantumOpExp_neg_mul_tsum` proves Theorem 3.5 verbatim, and `classical_coherent_touchard_dobinski` and `classical_coherent_bell_dobinski` recover the classical Touchard and Bell Dobiński formulas (Eqs. (47)–(48)).
+- Its general series expansion is proved in `Papers.arxiv_2606_16647.tsum_pow_div_quantumOpFactorial_mul_pow` and `Papers.arxiv_2606_16647.inv_quantumOpExp_mul_tsum_pow_div_quantumOpFactorial_mul_pow`, expanding $(e_f^x)^{-1} \sum_{m=0}^{\infty} \frac{x^m}{[m]_f(\alpha_0)!} ([m]_f(\alpha_0))^k$ in terms of the shifted values ${k \brace l}_f(f^{m+l}(\alpha_0))$.
+- For every positive linear shift $f(x) = x + c$ ($c > 0$), `Papers.arxiv_2606_16647.genBellPoly_addRight_eq_quantumOpExp_neg_mul_tsum` proves Theorem 3.5 verbatim, and `Papers.arxiv_2606_16647.classical_coherent_touchard_dobinski` and `Papers.arxiv_2606_16647.classical_coherent_bell_dobinski` recover the classical Touchard and Bell Dobiński formulas (Eqs. (47)–(48)).

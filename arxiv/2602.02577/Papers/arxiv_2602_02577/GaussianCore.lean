@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiji Xiao, Yufeng Zhang, Chubo Liu, Yan
    Ding, Keqin Li, Kenli Li, "Relaxed Triangle Inequality for Kullback-Leibler Divergence
-   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v1),
-   https://arxiv.org/abs/2602.02577v1. Original paper copyright (c) 2026 the author(s), licensed
+   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v2),
+   https://arxiv.org/abs/2602.02577v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2602_02577.MaxH
 
 This module formalizes Equation (1) (`\label{eq_closedFormKLForGauss}`, `sections/intro.tex:13-18`),
 Section IV.A (`sections/method.tex:6-134`), and Appendix D
-(`appendix/KLSupremumForNormal.tex:1-123`) of `arXiv:2602.02577v1` on the canonical multivariate
+(`appendix/KLSupremumForNormal.tex:1-123`) of `arXiv:2602.02577v2` on the canonical multivariate
 Gaussian probability measures (`ProbabilityTheory.multivariateGaussian`,
 `ProbabilityTheory.stdGaussian`) and Kullback–Leibler divergence (`InformationTheory.klDiv`):
 
@@ -192,7 +192,7 @@ private lemma inner_self_eq_dotProduct {ι : Type*} [Fintype ι] (v : EuclideanS
 /-- **Equation (1) (`\label{eq_closedFormKLForGauss}`, `sections/intro.tex:13-18`)**:
 closed-form Kullback–Leibler divergence between two nondegenerate multivariate Gaussians
 $\mathcal{N}(\mu_1, \Sigma_1)$ and $\mathcal{N}(\mu_2, \Sigma_2)$ in the exact trace-log-determinant
-form used throughout `arXiv:2602.02577v1`. -/
+form used throughout `arXiv:2602.02577v2`. -/
 theorem toReal_klDiv_multivariateGaussian_eq_paperForm {ι : Type*} [Fintype ι] [DecidableEq ι]
     (m₁ m₂ : EuclideanSpace ℝ ι) {S₁ S₂ : Matrix ι ι ℝ}
     (hS₁ : S₁.PosDef) (hS₂ : S₂.PosDef) :

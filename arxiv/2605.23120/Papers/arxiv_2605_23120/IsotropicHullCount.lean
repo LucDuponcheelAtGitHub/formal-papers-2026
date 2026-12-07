@@ -46,12 +46,12 @@ Generalized Inner Products"* (`arXiv:2605.23120v2`), under standard Lean axioms.
 ## Source correspondence
 
 * Section 6:
-  * `\label{lem:quadratic_count}`: `isotropicNonzeroSumCount`, `isotropicNonzeroSumCount_def`,
+  * Lemma 6.1: `isotropicNonzeroSumCount`, `isotropicNonzeroSumCount_def`,
     `isotropicNonzeroSumCount_eq`, `isotropicNonzeroSumCount_zmod3_three`.
   * Projective line partition: `IsValidHullLine`, `isValidHullLine_def`,
     `isValidHullLine_witness_zmod3`, `validHullLineCount`, `validHullLineCount_def`,
     `validHullLineCount_mul_sub_one_eq`, `isotropicNonzeroSumCount_div_sub_one_eq`.
-  * `\label{lem:hull_line_count}`: `hullLineCodeCount`, `hullLineCodeCount_def`,
+  * Lemma 6.2: `hullLineCodeCount`, `hullLineCodeCount_def`,
     `hullLineCodeCount_eq_mLCDCount`.
 
 ## Formalization notes

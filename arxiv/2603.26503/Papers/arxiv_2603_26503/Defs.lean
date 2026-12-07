@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness
-   or uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright
+   or uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,18 +52,20 @@ fields, the adjoint state method output set, and standing assumptions for
 
 ## Source correspondence
 
-- `paper.tex`:
-  - `\label{prob:cpo}`, `\label{def:mfcq}`, `\label{rem:jointMFCQ}`,
-    `\label{ass:specialcase}`, `\label{eq:solverp}`, `\label{eq:solverpd}`, `\label{alg:asm}`.
-  - `\label{def:conservative}`, `\label{def:definable}`.
-  - `\label{prob:cpoCone}`, `\label{def:mfcqCone}`, `\label{ass:standing}`,
-    `\label{eq:KKTcone}`, `\label{eq:clarkesubdiffvf}`, `\label{theo:main}`.
+- `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
+  - Problem (2.1) (`paper.tex:378–384`), Definition 2.1 (`paper.tex:396–402`), Remark 2.2
+    (`paper.tex:404–412`), Assumptions 2.3 (`paper.tex:414–428`), Equations (2.5)–(2.6)
+    (`paper.tex:430–438`), Method ASM (`paper.tex:449–461`).
+  - Definition 3.2 (`paper.tex:603–608`), Definition 3.4 (`paper.tex:639–643`).
+  - Problem (4.1) (`paper.tex:668–670`), Definition 4.1 (`paper.tex:678–683`), Assumptions 4.4
+    (`paper.tex:715–725`), Equation (4.2) (`paper.tex:736–739`), Equation (4.7)
+    (`paper.tex:822–824`), Theorem 4.9 (`paper.tex:833–845`).
 
 ## Formalization notes
 
-- `rem:jointMFCQ` omits the complementarity restriction $\lambda_i = 0$ for inactive indices
-  $i \notin I(x, \theta)$; `UnrepairedJointMFCQ` records the literal statement and
-  `JointMFCQRepaired` records the corrected condition (verified and separated in `ConicKKT`).
+- Remark 2.2 (`paper.tex:404–412`) omits the complementarity restriction $\lambda_i = 0$ for
+  inactive indices $i \notin I(x, \theta)$; `UnrepairedJointMFCQ` records the literal statement
+  and `JointMFCQRepaired` records the corrected condition (verified and separated in `ConicKKT`).
 -/
 
 public section
@@ -619,10 +621,10 @@ lemma isInnerSemicontinuousMap_def {E F : Type*} [TopologicalSpace E] [Topologic
           ∃ ySeq : ℕ → F, Tendsto ySeq atTop (𝓝 yStar) ∧ ∀ k : ℕ, ySeq k ∈ S (xSeq k) :=
   by rfl
 
-/-- Conservative set-valued field in the sense of Bolte–Pauwels (`def:conservative`): `f` is
-locally Lipschitz, `D` is locally bounded, graph-closed, and nonempty-valued, and along every
-Bochner absolutely continuous curve `u : [0, 1] → E`, `f ∘ u` satisfies the chain rule with
-`D(u(t))` almost everywhere on `[0, 1]`. -/
+/-- Conservative set-valued field in the sense of Bolte–Pauwels (Definition 3.2,
+`paper.tex:603–608`): `f` is locally Lipschitz, `D` is locally bounded, graph-closed, and
+nonempty-valued, and along every Bochner absolutely continuous curve `u : [0, 1] → E`, `f ∘ u`
+satisfies the chain rule with `D(u(t))` almost everywhere on `[0, 1]`. -/
 def IsPaperConservativeField {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (f : E → ℝ) (D : E → Set E) : Prop :=
   LocallyLipschitz f ∧ IsLocallyBoundedMap D ∧ HasClosedGraphMap D ∧
@@ -759,7 +761,8 @@ lemma ParamNLP.valueFun_eq_of_mem_primalSol {n q m p : ℕ} {P : ParamNLP n q m 
     exact hx.2 x' hx'
   exact hleast.csInf_eq
 
-/-- Mangasarian–Fromovitz Constraint Qualification (MFCQ) at `(x, θ)` (`def:mfcq`). -/
+/-- Mangasarian–Fromovitz Constraint Qualification (MFCQ) at `(x, θ)` (Definition 2.1,
+`paper.tex:396–402`). -/
 def ParamNLP.HasMFCQ {n q m p : ℕ} (P : ParamNLP n q m p)
     (x : EuclideanSpace ℝ (Fin n)) (θ : EuclideanSpace ℝ (Fin q)) : Prop :=
   P.IsFeasible x θ ∧
@@ -799,7 +802,8 @@ lemma ParamNLP.hasMFCQ_def {n q m p : ℕ} (P : ParamNLP n q m p)
           mu = 0 ∧ ∀ i ∈ P.activeSet x θ, lam.ofLp i = 0 :=
   by rfl
 
-/-- Literal statement of `rem:jointMFCQ`, omitting `λ_i = 0` for inactive indices. -/
+/-- Literal statement of Remark 2.2 (`paper.tex:404–412`), omitting `λ_i = 0` for inactive
+indices. -/
 def ParamNLP.UnrepairedJointMFCQ {n q m p : ℕ} (P : ParamNLP n q m p)
     (x : EuclideanSpace ℝ (Fin n)) (θ : EuclideanSpace ℝ (Fin q)) : Prop :=
   ∀ (lam : EuclideanSpace ℝ (Fin m)) (mu : EuclideanSpace ℝ (Fin p)),
@@ -817,8 +821,8 @@ lemma ParamNLP.unrepairedJointMFCQ_def {n q m p : ℕ} (P : ParamNLP n q m p)
           (fderiv ℝ P.eqH (toJoint x θ)).adjoint mu = 0 →
         mu = 0 ∧ ∀ i ∈ P.activeSet x θ, lam.ofLp i = 0) := by rfl
 
-/-- Repaired joint MFCQ (`rem:jointMFCQ`) with the complementarity condition `λ_i = 0` for
-inactive indices `i ∉ P.activeSet x θ`. -/
+/-- Repaired joint MFCQ (Remark 2.2, `paper.tex:404–412`) with the complementarity condition
+`λ_i = 0` for inactive indices `i ∉ P.activeSet x θ`. -/
 def ParamNLP.JointMFCQRepaired {n q m p : ℕ} (P : ParamNLP n q m p)
     (x : EuclideanSpace ℝ (Fin n)) (θ : EuclideanSpace ℝ (Fin q)) : Prop :=
   ∀ (lam : EuclideanSpace ℝ (Fin m)) (mu : EuclideanSpace ℝ (Fin p)),
@@ -838,7 +842,8 @@ lemma ParamNLP.jointMFCQRepaired_def {n q m p : ℕ} (P : ParamNLP n q m p)
           (fderiv ℝ P.eqH (toJoint x θ)).adjoint mu = 0 →
         mu = 0 ∧ lam = 0) := by rfl
 
-/-- Primal-dual KKT solution set `Sol_{pd}(θ)` for smooth `ParamNLP` (`eq:solverpd`). -/
+/-- Primal-dual KKT solution set `Sol_{pd}(θ)` for smooth `ParamNLP` (Equation (2.6),
+`paper.tex:436–440`). -/
 def ParamNLP.primalDualSol {n q m p : ℕ} (P : ParamNLP n q m p)
     (θ : EuclideanSpace ℝ (Fin q)) :
     Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin p)) :=
@@ -865,7 +870,8 @@ lemma ParamNLP.primalDualSol_def {n q m p : ℕ} (P : ParamNLP n q m p)
           (partialFDerivX P.eqH x θ).adjoint mu = 0 :=
   by rfl
 
-/-- Adjoint state vector computed by `alg:asm` from a primal-dual tuple `(x, λ, μ)`. -/
+/-- Adjoint state vector computed by Method ASM (`paper.tex:449–461`) from a primal-dual tuple
+`(x, λ, μ)`. -/
 noncomputable def ParamNLP.asmMap {n q m p : ℕ} (P : ParamNLP n q m p)
     (x : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m))
     (mu : EuclideanSpace ℝ (Fin p)) (θ : EuclideanSpace ℝ (Fin q)) :
@@ -880,7 +886,8 @@ lemma ParamNLP.asmMap_def {n q m p : ℕ} (P : ParamNLP n q m p)
       partialGradTheta P.objF x θ + (partialFDerivTheta P.ineqG x θ).adjoint lam +
         (partialFDerivTheta P.eqH x θ).adjoint mu := by rfl
 
-/-- Set of all possible `alg:asm` outputs for `ParamNLP` at parameter `θ`. -/
+/-- Set of all possible Method ASM (`paper.tex:449–461`) outputs for `ParamNLP` at parameter
+`θ`. -/
 def ParamNLP.asmOutputSet {n q m p : ℕ} (P : ParamNLP n q m p)
     (θ : EuclideanSpace ℝ (Fin q)) : Set (EuclideanSpace ℝ (Fin q)) :=
   {u | ∃ (x : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m))
@@ -901,7 +908,7 @@ lemma ParamNLP.asmOutputSet_def {n q m p : ℕ} (P : ParamNLP n q m p)
   by rfl
 
 /-- Parametric conic optimization problem $\inf_{x \in \mathbb{R}^n} \{F(x, \theta) :
-C(x, \theta) \in K\}$ (`prob:cpoCone`). -/
+C(x, \theta) \in K\}$ (Problem (4.1), `paper.tex:668–670`). -/
 @[ext] structure ParamConicProgram (n q m : ℕ) where
   /-- Objective function `F(x, θ)`. -/
   objF : JointSpace n q → ℝ
@@ -911,7 +918,7 @@ C(x, \theta) \in K\}$ (`prob:cpoCone`). -/
   coneK : ProperCone ℝ (EuclideanSpace ℝ (Fin m))
 
 /-- Cast a smooth NLP `ParamNLP n q m p` to a `ParamConicProgram n q (m + p)` with cone
-$\mathbb{R}^m_- \times \{0\}^p$ (`lem:eqmfcqrcq`). -/
+$\mathbb{R}^m_- \times \{0\}^p$ (Lemma 4.3, `paper.tex:697–699`). -/
 noncomputable def ParamNLP.toConic {n q m p : ℕ} (P : ParamNLP n q m p) :
     ParamConicProgram n q (m + p) where
   objF := P.objF
@@ -942,7 +949,8 @@ lemma ParamConicProgram.feasibleSet_def {n q m : ℕ} (P : ParamConicProgram n q
     x ∈ P.feasibleSet θ ↔ P.conC (toJoint x θ) ∈ P.coneK :=
   by rfl
 
-/-- Robinson's Constraint Qualification (RCQ) at `(x, θ)` (`def:mfcqCone`). -/
+/-- Robinson's Constraint Qualification (RCQ) at `(x, θ)` (Definition 4.1, `paper.tex:678–683`).
+-/
 def ParamConicProgram.HasRCQ {n q m : ℕ} (P : ParamConicProgram n q m)
     (x : EuclideanSpace ℝ (Fin n)) (θ : EuclideanSpace ℝ (Fin q)) : Prop :=
   P.conC (toJoint x θ) ∈ P.coneK ∧
@@ -1090,7 +1098,7 @@ lemma partialField_def {n q : ℕ} (D_F : JointSpace n q → Set (JointSpace n q
   by rfl
 
 /-- Set of conic KKT Lagrange multipliers `Mult(x, θ)` relative to conservative field `D_F`
-(`eq:KKTcone`). -/
+(Equation (4.2)). -/
 def ParamConicProgram.multMap {n q m : ℕ} (P : ParamConicProgram n q m)
     (D_F : JointSpace n q → Set (JointSpace n q))
     (x : EuclideanSpace ℝ (Fin n)) (θ : EuclideanSpace ℝ (Fin q)) :
@@ -1137,7 +1145,7 @@ lemma ParamConicProgram.primalDualSol_def {n q m : ℕ} (P : ParamConicProgram n
     p ∈ P.primalDualSol D_F θ ↔ p.fst ∈ P.primalSol θ ∧ p.snd ∈ P.multMap D_F p.fst θ :=
   by rfl
 
-/-- Adjoint state output set `D_f(θ)` (`theo:main`, generalized with `D_F`). -/
+/-- Adjoint state output set `D_f(θ)` (Theorem 4.9, generalized with `D_F`). -/
 def ParamConicProgram.asmOutputSet {n q m : ℕ} (P : ParamConicProgram n q m)
     (D_F : JointSpace n q → Set (JointSpace n q)) (θ : EuclideanSpace ℝ (Fin q)) :
     Set (EuclideanSpace ℝ (Fin q)) :=
@@ -1167,7 +1175,7 @@ lemma ParamConicProgram.asmOutputSet_def {n q m : ℕ} (P : ParamConicProgram n 
             ({(fderiv ℝ P.conC (toJoint x θ)).adjoint lam} : Set (JointSpace n q)) :=
   by rfl
 
-/-- Standing assumptions for the general definable conic adjoint state theorem (`ass:standing`). -/
+/-- Standing assumptions for the general definable conic adjoint state theorem (Assumptions 4.4). -/
 def StandingAssumptions {n q m : ℕ} (P : ParamConicProgram n q m)
     (O : Real.OMinimalStructure) (D_F : JointSpace n q → Set (JointSpace n q)) : Prop :=
   IsPaperConservativeField P.objF D_F ∧
@@ -1248,7 +1256,7 @@ lemma smoothStandingAssumptionsGen_def {n q m p : ℕ} (P : ParamNLP n q m p)
         IsLocallyBoundedMap P.primalSol :=
   by rfl
 
-/-- Standing assumptions for the smooth semialgebraic case (`ass:specialcase`). -/
+/-- Standing assumptions for the smooth semialgebraic case (Assumptions 2.3). -/
 def SmoothStandingAssumptions {n q m p : ℕ} (P : ParamNLP n q m p) : Prop :=
   SmoothStandingAssumptionsGen P Real.semialgebraicOMinimalStructure
 

@@ -20,12 +20,12 @@ import Papers.arxiv_2611_11397.Criterion
 This module pairs the rigidity criterion (`Criterion.criterion`) with the explicit verifications
 in `Examples` and `ExamplesNormalizer` for Sections 4.1--4.3 of Ruyong Feng's
 *Inverse problem in difference Galois theory*:
-- **§4.1** (`\label{sub_original_8_1}`): `slTwoEx_isPV_and_gal_eq` realizes $\mathrm{SL}_2(C)$
+- **§4.1**: `slTwoEx_isPV_and_gal_eq` realizes $\mathrm{SL}_2(C)$
   as the difference Galois group of $\sigma(Y) = A Y$ over $(C(x), \sigma)$;
-- **§4.2** (`\label{sub_original_8_2}`): `glOneEx_isPV_and_gal_eq` realizes $\mathrm{GL}_1(C)$
+- **§4.2**: `glOneEx_isPV_and_gal_eq` realizes $\mathrm{GL}_1(C)$
   using $t \in C$ with $t^3 = 2$ (whose existence over an algebraically closed field $C$ is
   recorded in `exists_cube_root_two`);
-- **§4.3** (`\label{sub_original_8_3}`): `normalizerEx_isPV_and_gal_eq` realizes the nonsplit
+- **§4.3**: `normalizerEx_isPV_and_gal_eq` realizes the nonsplit
   normalizer $N_{\mathrm{SL}_2}(T)$ as a difference Galois group over $(C(x), \sigma)$.
 -/
 
@@ -48,7 +48,7 @@ theorem exists_cube_root_two (C : Type*) [Field C] [IsAlgClosed C] :
     Polynomial.eval_C, sub_eq_zero] at ht
   exact ⟨t, ht⟩
 
-/-- **§4.1** (`\label{sub_original_8_1}`): The system $\sigma(Y) = \mathrm{slTwoExA}\, Y$ admits
+/-- **§4.1**: The system $\sigma(Y) = \mathrm{slTwoExA}\, Y$ admits
 a difference Picard--Vessiot ring over $(C(x), \sigma)$ with fundamental matrix
 $Z \in \mathrm{SL}_2(R)$ and difference Galois group $\mathrm{SL}_2(C)$. -/
 theorem slTwoEx_isPV_and_gal_eq (C : Type u) [Field C] [IsAlgClosed C] [CharZero C] :
@@ -99,7 +99,7 @@ theorem slTwoEx_isPV_and_gal_eq (C : Type u) [Field C] [IsAlgClosed C] [CharZero
     simpa [A_pt] using coeffGroupHopfIdeal_slTwoExA C
   simpa [A_pt] using criterion (slTwoHopfIdeal C) A_pt hrig hTA
 
-/-- **§4.2** (`\label{sub_original_8_2}`): For $t \in C$ with $t^3 = 2$, the system
+/-- **§4.2**: For $t \in C$ with $t^3 = 2$, the system
 $\sigma(Y) = \mathrm{glOneExA}(t)\, Y$ admits a difference Picard--Vessiot ring over
 $(C(x), \sigma)$ with fundamental matrix $Z \in \mathrm{GL}_1(R)$ and difference Galois group
 $\mathrm{GL}_1(C)$. -/
@@ -133,7 +133,7 @@ theorem glOneEx_isPV_and_gal_eq {C : Type u} [Field C] [IsAlgClosed C] [CharZero
     simpa [A_pt, I] using coeffGroupHopfIdeal_glOneExA ht
   simpa [A_pt, I] using criterion I A_pt hrig hTA
 
-/-- **§4.3** (`\label{sub_original_8_3}`): For $t \in C$ with $t^3 = 2$, the system
+/-- **§4.3**: For $t \in C$ with $t^3 = 2$, the system
 $\sigma(Y) = \mathrm{normalizerExA}(t)\, Y$ admits a difference Picard--Vessiot ring over
 $(C(x), \sigma)$ with fundamental matrix $Z \in N_{\mathrm{SL}_2}(T)(R)$ and difference Galois
 group $N_{\mathrm{SL}_2}(T)(C)$. -/

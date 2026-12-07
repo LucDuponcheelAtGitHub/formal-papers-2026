@@ -45,8 +45,7 @@ Friedl, *Formalizing Abstract Simplicial Complexes & Stellar Subdivisions in Lea
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2607.10216v1`
-  (, lines 593–683):
+- `main.tex`, `arXiv:2607.10216v1` (Section 3 and Section 3.1, lines 593–683):
   - Lines 595–607: `simplicialJoinProj_link_simplexBoundary_eq`,
     `stellarSubdivision_eq_sup_joinProj`.
   - Lines 610–621 (`stellarWeld_faces`): `stellarWeld_faces`, `stellarWeld_faces_deletion`.
@@ -59,7 +58,7 @@ Friedl, *Formalizing Abstract Simplicial Complexes & Stellar Subdivisions in Lea
 
 ## Formalization Notes
 
-- `main.tex` lines 677–682 assert `φ(σ_s K) = σ_{φ(s)} φ(K)` without requiring
+- Proposition 3.4 (`main.tex:677-682`) asserts `φ(σ_s K) = σ_{φ(s)} φ(K)` without requiring
   `(s : Set E) ⊆ K.vertices` or freshness `φ(x) ∉ V(φ(K))`. See
   `Papers/arxiv_2607_10216/ErrataCounterexamples.lean` (`erratum_stellarCoe_stellarSubdivision`)
   for a counterexample; `stellarCoe_stellarSubdivision` formalizes the sharp repaired statement.

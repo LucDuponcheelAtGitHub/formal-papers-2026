@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Domb,
-   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v1),
+   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v2),
    https://arxiv.org/abs/2604.27743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2604_27743.Defs
 # Rate-Distortion Equivalence, Variational Gibbs Optimality, Gauge Invariance, and Phase DPI
 
 This module proves the core information-theoretic identities and variational theorems of
-Sections 2, 3.1--3.2, 3.4, and 5.4 of arXiv:2604.27743v1 under standard Lean axioms:
+Sections 2, 3.1--3.2, 3.4, and 5.4 of arXiv:2604.27743v2 under standard Lean axioms:
 
 1. **Proposition 1 and fundamental information identities**:
    - Chain-rule identities $I(X;Y) - I(W;Y) = I(X;Y|W)$ (`\eqref{eq:identity}`) and

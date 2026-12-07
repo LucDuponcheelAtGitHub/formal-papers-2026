@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 This module formalizes the Schur-complement equivalence, Riccati stability, `B = 0` Lyapunov
 reduction, resolvent family `G_{A,B}(ω)`, and Lemma 1.1 from Section 1
 (lines 61–95) of Jeffrey Humpherys, *Riccati Stability Without Auxiliary Matrices*
-(`arXiv:2609.06275v1`), building on `Papers.arxiv_2609_06275.DelayStability`:
+(`arXiv:2609.06275v2`), building on `Papers.arxiv_2609_06275.DelayStability`:
 
 1. **Schur complement & Riccati stability (`\eqref{eq:lmi}`, `\eqref{eq:ric}`)**: `riccatiOp`,
    `riccatiLMI_neg_iff_riccatiOp_neg`, `IsRiccatiStable`, `isRiccatiStable_iff_exists_lmi`, and
@@ -57,7 +57,7 @@ reduction, resolvent family `G_{A,B}(ω)`, and Lemma 1.1 from Section 1
 
 ## Source correspondence & errata
 
-`arXiv:2609.06275v1`, Section 1 (lines 61–95 of `Riccati_final.tex`): `\label{eq:ric}` and `B = 0`
+`arXiv:2609.06275v2`, Section 1 (lines 61–95 of `Riccati_final.tex`): `\label{eq:ric}` and `B = 0`
 reduction (lines 61–68); `\label{eq:G}` and `\label{lem:brl}` (lines 70–95). Source
 discrepancies: none.
 -/

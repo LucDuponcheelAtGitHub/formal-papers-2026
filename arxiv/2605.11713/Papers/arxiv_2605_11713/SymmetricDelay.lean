@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Two-Cluster $\pi$-State Existence and Linear Stability for Symmetric Delay
 
 Formalization of Appendix B ("Symmetric delay", `TCarlettiEtAl.tex`,
-Eqs. (B1)–(B6), `\label{eq:existence_sym1}`–`\label{eq:existence_sym2}`) of Tchinda Djeudjo, Sar,
+Eqs. (B1)–(B6)) of Tchinda Djeudjo, Sar,
 and Carletti (2026), *"The role of asymmetric time delay and its structure in 1D swarmalators"*
 (`arXiv:2605.11713v1`), under standard Lean axioms:
 
@@ -63,14 +63,14 @@ and Carletti (2026), *"The role of asymmetric time delay and its structure in 1D
 
 ## Source correspondence
 
-- Appendix B (`\label{appB}`, Eqs. (B1)–(B6)): all declarations in this module.
+- Appendix B (Eqs. (B1)–(B6)): all declarations in this module.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_11713
 
@@ -80,6 +80,7 @@ section TwoClusterExistence
 
 /-- Traveling two-cluster $\pi$-state trajectory $x_i(t) = x_s + \omega_1 t + \chi_i$,
 $\theta_i(t) = \theta_s + \omega_2 t + \chi_i$. -/
+@[expose]
 def symmTwoClusterTrajectory (N : ℕ) (xs θs : ℝ) (χ : Fin N → ℝ) (ω₁ ω₂ t : ℝ) : SwarmState N :=
   twoClusterState N (xs + ω₁ * t) (θs + ω₂ * t) χ
 
@@ -213,6 +214,7 @@ end TwoClusterExistence
 section Linearization
 
 /-- Cosine product coefficient $C = \cos(\omega_1 \tau) \cos(\omega_2 \tau)$. -/
+@[expose]
 noncomputable def symmPiCoeffC (ω₁ ω₂ τ : ℝ) : ℝ :=
   Real.cos (ω₁ * τ) * Real.cos (ω₂ * τ)
 
@@ -221,6 +223,7 @@ theorem symmPiCoeffC_def (ω₁ ω₂ τ : ℝ) :
     symmPiCoeffC ω₁ ω₂ τ = Real.cos (ω₁ * τ) * Real.cos (ω₂ * τ) := rfl
 
 /-- Sine product coefficient $S = \sin(\omega_1 \tau) \sin(\omega_2 \tau)$. -/
+@[expose]
 noncomputable def symmPiCoeffS (ω₁ ω₂ τ : ℝ) : ℝ :=
   Real.sin (ω₁ * τ) * Real.sin (ω₂ * τ)
 
@@ -229,6 +232,7 @@ theorem symmPiCoeffS_def (ω₁ ω₂ τ : ℝ) :
     symmPiCoeffS ω₁ ω₂ τ = Real.sin (ω₁ * τ) * Real.sin (ω₂ * τ) := rfl
 
 /-- Coupled linearized operator of `symmDelayRHS` around the two-cluster $\pi$-state trajectory. -/
+@[expose]
 noncomputable def symmPiStateLinOp (N : ℕ) (J K τ ω₁ ω₂ : ℝ)
     (dcur ddel : SwarmState N) : SwarmState N :=
   let C := symmPiCoeffC ω₁ ω₂ τ
@@ -263,34 +267,67 @@ theorem symmPiStateLinOp_def (N : ℕ) (J K τ ω₁ ω₂ : ℝ) (dcur ddel : S
           symmPiCoeffS ω₁ ω₂ τ * (ddel.1 j - dcur.1 i)) := rfl
 
 /-- Coordinate projection `(dcur, ddel) ↦ dcur.1 i` as a continuous linear map. -/
+@[expose]
 noncomputable def symmCurFstProj (N : ℕ) (i : Fin N) :
     (SwarmState N × SwarmState N) →L[ℝ] ℝ :=
   (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) i).comp
     ((ContinuousLinearMap.fst ℝ (Fin N → ℝ) (Fin N → ℝ)).comp
       (ContinuousLinearMap.fst ℝ (SwarmState N) (SwarmState N)))
 
+/-- Definitional unfolding of `symmCurFstProj`. -/
+theorem symmCurFstProj_def (N : ℕ) (i : Fin N) :
+    symmCurFstProj N i =
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) i).comp
+        ((ContinuousLinearMap.fst ℝ (Fin N → ℝ) (Fin N → ℝ)).comp
+          (ContinuousLinearMap.fst ℝ (SwarmState N) (SwarmState N))) := rfl
+
 /-- Coordinate projection `(dcur, ddel) ↦ dcur.2 i` as a continuous linear map. -/
+@[expose]
 noncomputable def symmCurSndProj (N : ℕ) (i : Fin N) :
     (SwarmState N × SwarmState N) →L[ℝ] ℝ :=
   (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) i).comp
     ((ContinuousLinearMap.snd ℝ (Fin N → ℝ) (Fin N → ℝ)).comp
       (ContinuousLinearMap.fst ℝ (SwarmState N) (SwarmState N)))
 
+/-- Definitional unfolding of `symmCurSndProj`. -/
+theorem symmCurSndProj_def (N : ℕ) (i : Fin N) :
+    symmCurSndProj N i =
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) i).comp
+        ((ContinuousLinearMap.snd ℝ (Fin N → ℝ) (Fin N → ℝ)).comp
+          (ContinuousLinearMap.fst ℝ (SwarmState N) (SwarmState N))) := rfl
+
 /-- Coordinate projection `(dcur, ddel) ↦ ddel.1 j` as a continuous linear map. -/
+@[expose]
 noncomputable def symmDelFstProj (N : ℕ) (j : Fin N) :
     (SwarmState N × SwarmState N) →L[ℝ] ℝ :=
   (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) j).comp
     ((ContinuousLinearMap.fst ℝ (Fin N → ℝ) (Fin N → ℝ)).comp
       (ContinuousLinearMap.snd ℝ (SwarmState N) (SwarmState N)))
 
+/-- Definitional unfolding of `symmDelFstProj`. -/
+theorem symmDelFstProj_def (N : ℕ) (j : Fin N) :
+    symmDelFstProj N j =
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) j).comp
+        ((ContinuousLinearMap.fst ℝ (Fin N → ℝ) (Fin N → ℝ)).comp
+          (ContinuousLinearMap.snd ℝ (SwarmState N) (SwarmState N))) := rfl
+
 /-- Coordinate projection `(dcur, ddel) ↦ ddel.2 j` as a continuous linear map. -/
+@[expose]
 noncomputable def symmDelSndProj (N : ℕ) (j : Fin N) :
     (SwarmState N × SwarmState N) →L[ℝ] ℝ :=
   (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) j).comp
     ((ContinuousLinearMap.snd ℝ (Fin N → ℝ) (Fin N → ℝ)).comp
       (ContinuousLinearMap.snd ℝ (SwarmState N) (SwarmState N)))
 
+/-- Definitional unfolding of `symmDelSndProj`. -/
+theorem symmDelSndProj_def (N : ℕ) (j : Fin N) :
+    symmDelSndProj N j =
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) j).comp
+        ((ContinuousLinearMap.snd ℝ (Fin N → ℝ) (Fin N → ℝ)).comp
+          (ContinuousLinearMap.snd ℝ (SwarmState N) (SwarmState N))) := rfl
+
 /-- Continuous linear map realizing `symmPiStateLinOp` on `SwarmState N × SwarmState N`. -/
+@[expose]
 noncomputable def symmPiStateLinCLM (N : ℕ) (J K τ ω₁ ω₂ : ℝ) :
     (SwarmState N × SwarmState N) →L[ℝ] SwarmState N :=
   let C := symmPiCoeffC ω₁ ω₂ τ
@@ -449,6 +486,7 @@ private lemma exists_nonzero_twoByTwo_iff {F : Type*} [Field F] (a b c d : F) :
 
 /-- Characteristic quasipolynomial for the zero mode ($m = 0$) of the symmetric-delay
 $\pi$-state linearization (Eq. (B3)). -/
+@[expose]
 noncomputable def symmPiZeroModeCharPoly (J K τ ω₁ ω₂ : ℝ) (z : ℂ) : ℂ :=
   let C := (symmPiCoeffC ω₁ ω₂ τ : ℂ)
   let S := (symmPiCoeffS ω₁ ω₂ τ : ℂ)
@@ -526,6 +564,7 @@ theorem symmPiStateLinOp_of_sum_eq_zero {N : ℕ} (hN : 1 ≤ N) (J K τ ω₁ �
 
 /-- Characteristic polynomial for the nonzero modes ($m \neq 0$) of the symmetric-delay
 $\pi$-state linearization (Eq. (B5)). -/
+@[expose]
 noncomputable def symmPiNonzeroModeCharPoly (J K τ ω₁ ω₂ : ℝ) (z : ℂ) : ℂ :=
   z ^ 2 + ((J + K) * symmPiCoeffC ω₁ ω₂ τ : ℂ) * z +
     (J * K * (symmPiCoeffC ω₁ ω₂ τ ^ 2 - symmPiCoeffS ω₁ ω₂ τ ^ 2) : ℂ)
@@ -536,13 +575,11 @@ theorem symmPiNonzeroModeCharPoly_def (J K τ ω₁ ω₂ : ℝ) (z : ℂ) :
       z ^ 2 + ((J + K) * symmPiCoeffC ω₁ ω₂ τ : ℂ) * z +
         (J * K * (symmPiCoeffC ω₁ ω₂ τ ^ 2 - symmPiCoeffS ω₁ ω₂ τ ^ 2) : ℂ) := rfl
 
-/-- For zero-mean perturbations ($\sum_j dcur.1\;j = 0$, $\sum_j dcur.2\;j = 0$) with $N \ge 1$,
-the nonzero-mode ($m \neq 0$) $2 \times 2$ eigenvalue system admits a nontrivial solution
+/-- The nonzero-mode ($m \neq 0$) $2 \times 2$ eigenvalue system from the zero-mean reduction
+(`symmPiStateLinOp_of_sum_eq_zero`) admits a nontrivial solution
 $(\delta x, \delta\theta) \neq (0, 0)$ if and only if
 `symmPiNonzeroModeCharPoly J K τ ω₁ ω₂ z = 0`. -/
-theorem exists_nonzero_symmPiNonzeroMode_iff {N : ℕ} (_hN : 1 ≤ N) (J K τ ω₁ ω₂ : ℝ)
-    (dcur : SwarmState N) (_hcur1 : ∑ j : Fin N, dcur.1 j = 0)
-    (_hcur2 : ∑ j : Fin N, dcur.2 j = 0) (z : ℂ) :
+theorem exists_nonzero_symmPiNonzeroMode_iff (J K τ ω₁ ω₂ : ℝ) (z : ℂ) :
     (∃ δx δθ : ℂ, (δx, δθ) ≠ (0, 0) ∧
       z * δx = -(J : ℂ) * (symmPiCoeffC ω₁ ω₂ τ : ℂ) * δx +
         (J : ℂ) * (symmPiCoeffS ω₁ ω₂ τ : ℂ) * δθ ∧

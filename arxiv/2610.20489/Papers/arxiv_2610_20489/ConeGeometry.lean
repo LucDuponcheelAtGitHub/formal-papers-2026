@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 /-!
 # Curves with Tangent in a Cone and Visual Angle Geometry
 
-This module formalizes Section 3 of Hernández, Mateu, and Prat (`arXiv:2610.20489v1`):
+This module formalizes Section 3 of Hernández, Mateu, and Prat (`arXiv:2610.20489v3`):
 
 * Closed sectors
   $\mathcal{S}(\theta, \Theta) = \{r e^{i\psi} : r \ge 0,\, |\psi - \theta| \le \Theta/2\}$
@@ -42,7 +42,7 @@ This module formalizes Section 3 of Hernández, Mateu, and Prat (`arXiv:2610.204
   $\omega(\lambda) = \arg(\lambda - 1) - \arg(\lambda + 1)$ in the closed upper half-plane.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2610_20489
 
 /-- Closed sector of opening $\Theta$ and bisector $\theta$ (Section 3, line 555):
 $\mathcal{S}(\theta, \Theta) = \{r e^{i\psi} : r \ge 0,\ |\psi - \theta| \le \Theta / 2\}$. -/
-noncomputable def closedSector (θ Θ : ℝ) : Set ℂ :=
+@[expose] noncomputable def closedSector (θ Θ : ℝ) : Set ℂ :=
   {z : ℂ | ∃ (r ψ : ℝ), 0 ≤ r ∧ |ψ - θ| ≤ Θ / 2 ∧
     z = (r : ℂ) * Complex.exp ((ψ : ℂ) * Complex.I)}
 
@@ -525,12 +525,12 @@ theorem ConeCurveData.integral_arcLength {γ : ℝ → ℂ} {θ Θ m : ℝ}
 $\lambda \in \mathbb{C} \setminus [-1, 1]$ -/
 
 /-- The real segment $[-1, 1] \subseteq \mathbb{C}$. -/
-def realUnitSegment : Set ℂ :=
+@[expose] def realUnitSegment : Set ℂ :=
   Complex.ofReal '' Set.Icc (-1 : ℝ) 1
 
 /-- Visual angle $\omega(\lambda) = \angle(\lambda - 1, \lambda + 1) \in [0, \pi]$ under which
 $[-1, 1]$ is seen from $\lambda$ (Section 3, line 588). -/
-noncomputable def visualAngle (lam : ℂ) : ℝ :=
+@[expose] noncomputable def visualAngle (lam : ℂ) : ℝ :=
   InnerProductGeometry.angle (lam - 1) (lam + 1)
 
 theorem visualAngle_nonneg (lam : ℂ) : 0 ≤ visualAngle lam :=

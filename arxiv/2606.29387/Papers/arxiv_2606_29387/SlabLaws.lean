@@ -27,36 +27,35 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 # Slab Optical-Thickness Laws for Diffuse Albedo and Dipole Error
 
 Formalizes Lemma 1 and Proposition 1 of
-Alpay and Basaran (`arXiv:2606.29387v1`, Section 3 `\label{sec:disc}`).
+Alpay and Basaran (`arXiv:2606.29387v1`, Section 3).
 
 ## Main declarations
 
 - `flux_identity`: exact radial surface flux integral of a screened image source at signed
-  depth $z \ne 0$ (`\eqref{eq:fluxidentity}`).
+  depth $z \ne 0$ (Eq. (5)).
 - `ScatteringMedium.dipoleAlbedo` and `ScatteringMedium.integral_dipoleReflectance_eq_dipoleAlbedo`:
   semi-infinite dipole diffuse albedo $R_\infty = \tfrac{\alpha'}{2}(a + b)$ and its derivation
   from $\int_0^\infty R_d(r)\,2\pi r\,dr$.
 - `ScatteringMedium.slabAlbedo` and
   `ScatteringMedium.integral_multipoleReflectance_eq_slabAlbedo`: closed-form finite-slab
-  diffuse albedo $R(T)$ (`\eqref{eq:Rslab}`) and its derivation from the multipole image series.
+  diffuse albedo $R(T)$ (Eq. (6)) and its derivation from the multipole image series.
 - `ScatteringMedium.slabAlbedoDeficit_eq`, `ScatteringMedium.slabAlbedoDeficit_isBigO`, and
   `ScatteringMedium.slabRelativeError_isBigO`: universal $C e^{-2\tau} + \mathcal{O}(e^{-4\tau})$
-  optical-thickness error law (`\eqref{eq:errlaw}`).
+  optical-thickness error law (Eq. (7)).
 - `ScatteringMedium.crossoverOpticalThickness`: threshold optical thickness
   $\tau_\varepsilon = \tfrac{1}{2}\ln(C / \varepsilon)$.
 
 ## Source correspondence
 
-- `main.tex`, Section 3 (`\label{sec:disc}`, lines 396–481),
-  Lemma 1 (`\label{lem:flux}`, `\eqref{eq:fluxidentity}`), and Proposition 1
-  (`\label{prop:law}`, `\eqref{eq:Rslab}`, `\eqref{eq:errlaw}`).
+- `main.tex`, Section 3 (lines 396–481),
+  Lemma 1 (Eq. (5)), and Proposition 1 (Eq. (6), Eq. (7)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -148,7 +147,7 @@ private lemma dipoleTerm_mul_two_pi_nonpos {κ z r : ℝ} (hκ : 0 < κ) (hz : z
       (pow_pos hd 3)
   exact mul_nonpos_of_nonpos_of_nonneg hterm.le (by positivity)
 
-/-- **Lemma 1** (`\label{lem:flux}`, `\eqref{eq:fluxidentity}`): for any screening coefficient
+/-- **Lemma 1** (Eq. (5)): for any screening coefficient
 $\kappa > 0$ and signed image-source depth $z \ne 0$,
 $$\int_0^\infty z (\kappa d + 1)\frac{e^{-\kappa d}}{d^3}\,2\pi r\,dr
 = 2\pi\,\mathrm{sgn}(z)\,e^{-\kappa |z|}, \qquad d = \sqrt{r^2 + z^2}.$$ -/
@@ -191,7 +190,7 @@ namespace ScatteringMedium
 variable (m : ScatteringMedium)
 
 /-- Exponential attenuation factor $a = e^{-\kappa z_r}$ of the primary point source. -/
-def realImageFactor : ℝ := Real.exp (-m.transportCoeff * m.realSourceDepth)
+@[expose] def realImageFactor : ℝ := Real.exp (-m.transportCoeff * m.realSourceDepth)
 
 theorem realImageFactor_def :
     m.realImageFactor = Real.exp (-m.transportCoeff * m.realSourceDepth) := rfl
@@ -204,7 +203,7 @@ theorem realImageFactor_lt_one : m.realImageFactor < 1 :=
 
 /-- Exponential attenuation factor $b = e^{-\kappa (z_r + 2 z_b)}$ of the mirror virtual
 source. -/
-def virtualImageFactor : ℝ := Real.exp (-m.transportCoeff * m.virtualSourceDepth)
+@[expose] def virtualImageFactor : ℝ := Real.exp (-m.transportCoeff * m.virtualSourceDepth)
 
 theorem virtualImageFactor_def :
     m.virtualImageFactor = Real.exp (-m.transportCoeff * m.virtualSourceDepth) := rfl
@@ -220,7 +219,7 @@ theorem virtualImageFactor_lt_one : m.virtualImageFactor < 1 :=
   lt_trans m.virtualImageFactor_lt_realImageFactor m.realImageFactor_lt_one
 
 /-- Image-train geometric ratio $q = e^{-2\kappa (T + 2 z_b)}$ for a slab of thickness $T$. -/
-def slabImageRatio (T : ℝ) : ℝ :=
+@[expose] def slabImageRatio (T : ℝ) : ℝ :=
   Real.exp (-2 * m.transportCoeff * (T + 2 * m.extrapolationDist))
 
 theorem slabImageRatio_def (T : ℝ) :
@@ -233,8 +232,8 @@ theorem slabImageRatio_lt_one {T : ℝ} (hT : 0 < T) : m.slabImageRatio T < 1 :=
   Real.exp_lt_one_iff.mpr (by nlinarith [m.transportCoeff_pos, m.extrapolationDist_pos])
 
 /-- Semi-infinite dipole diffuse albedo $R_\infty = \frac{\alpha'}{2}(a + b)$
-(`\eqref{eq:Rslab}`). -/
-def dipoleAlbedo : ℝ :=
+(Eq. (6)). -/
+@[expose] def dipoleAlbedo : ℝ :=
   (m.alphaPrime / 2) * (m.realImageFactor + m.virtualImageFactor)
 
 theorem dipoleAlbedo_def :
@@ -247,8 +246,8 @@ theorem dipoleAlbedo_pos : 0 < m.dipoleAlbedo :=
 
 /-- Closed-form geometry-aware diffuse albedo
 $$R(T) = \frac{\alpha'}{2}\,\frac{(a - q/a) + (b - q/b)}{1 - q}$$
-of a slab of thickness $T$ (`\eqref{eq:Rslab}`). -/
-def slabAlbedo (T : ℝ) : ℝ :=
+of a slab of thickness $T$ (Eq. (6)). -/
+@[expose] def slabAlbedo (T : ℝ) : ℝ :=
   let a := m.realImageFactor
   let b := m.virtualImageFactor
   let q := m.slabImageRatio T
@@ -445,7 +444,7 @@ private lemma summable_exp_neg_multipoleVirtualDepth {T : ℝ} (hT : 0 < T) :
     exact ((hasSum_geometric_of_lt_one (m.slabImageRatio_pos T).le
       (m.slabImageRatio_lt_one hT)).summable.mul_left _).congr fun n ↦ (h_eq n).symm
 
-/-- **Proposition 1, Eq. (6)** (`\label{prop:law}`, `\eqref{eq:Rslab}`): integrating the
+/-- **Proposition 1, Eq. (6)**: integrating the
 finite-slab multipole reflectance profile $R_d(r; T)$ over the surface yields the closed-form
 geometry-aware diffuse albedo $R(T)$ for every slab thickness $T > 0$. -/
 theorem integral_multipoleReflectance_eq_slabAlbedo {T : ℝ} (hT : 0 < T) :
@@ -775,8 +774,8 @@ theorem slabAlbedo_lt_dipoleAlbedo {T : ℝ} (hT : 0 < T) :
 
 /-- Material-dependent prefactor
 $$C = \frac{(1/a + 1/b) - (a + b)}{a + b}\,e^{-4\kappa z_b}$$
-governing the leading dipole albedo error (`\eqref{eq:errlaw}`). -/
-def slabAlbedoPrefactor : ℝ :=
+governing the leading dipole albedo error (Eq. (7)). -/
+@[expose] def slabAlbedoPrefactor : ℝ :=
   (((1 / m.realImageFactor + 1 / m.virtualImageFactor) -
     (m.realImageFactor + m.virtualImageFactor)) /
     (m.realImageFactor + m.virtualImageFactor)) *
@@ -804,8 +803,8 @@ theorem slabAlbedoPrefactor_pos : 0 < m.slabAlbedoPrefactor := by
       (m.realImageFactor + m.virtualImageFactor) := by linarith
   exact mul_pos (div_pos h_num (add_pos ha hb)) (Real.exp_pos _)
 
-/-- Relative diffuse-albedo deficit $1 - R(T) / R_\infty$ (`\eqref{eq:errlaw}`). -/
-def slabAlbedoDeficit (T : ℝ) : ℝ :=
+/-- Relative diffuse-albedo deficit $1 - R(T) / R_\infty$ (Eq. (7)). -/
+@[expose] def slabAlbedoDeficit (T : ℝ) : ℝ :=
   1 - m.slabAlbedo T / m.dipoleAlbedo
 
 theorem slabAlbedoDeficit_def (T : ℝ) :
@@ -829,7 +828,7 @@ theorem slabAlbedoDeficit_eq {T : ℝ} (hT : 0 < T) :
   field_simp
   ring
 
-/-- **Proposition 1, Eq. (7)** (`\label{prop:law}`, `\eqref{eq:errlaw}`): the finite-slab
+/-- **Proposition 1, Eq. (7)**: the finite-slab
 albedo deficit $1 - R(T)/R_\infty$ decays exponentially with universal rate $2$ in optical
 thickness $\tau = \kappa T = T/\ell_d$,
 $$1 - \frac{R(T)}{R_\infty} = C\,e^{-2\tau} + \mathcal{O}(e^{-4\tau}) \qquad (T \to \infty).$$ -/
@@ -896,7 +895,7 @@ theorem slabAlbedoDeficit_isBigO :
   exact mul_le_mul_of_nonneg_right h_coeff_le (Real.exp_pos _).le
 
 /-- Truth-normalized relative dipole albedo error $R_\infty / R(T) - 1$ (Section 3, line 466). -/
-def slabRelativeError (T : ℝ) : ℝ :=
+@[expose] def slabRelativeError (T : ℝ) : ℝ :=
   m.dipoleAlbedo / m.slabAlbedo T - 1
 
 theorem slabRelativeError_def (T : ℝ) :
@@ -920,7 +919,7 @@ theorem slabRelativeError_sub_slabAlbedoDeficit {T : ℝ} (hT : 0 < T)
 
 /-- **Section 3 (line 466)**: normalizing the dipole albedo error by the true finite-slab albedo
 $R(T)$ yields $R_\infty / R(T) - 1 = C\,e^{-2\tau} + \mathcal{O}(e^{-4\tau})$ as $T \to \infty$,
-sharing the exact same leading term and exponential rate as `\eqref{eq:errlaw}`. -/
+sharing the exact same leading term and exponential rate as Eq. (7). -/
 theorem slabRelativeError_isBigO :
     (fun T : ℝ ↦ m.slabRelativeError T - m.slabAlbedoPrefactor *
       Real.exp (-2 * (m.transportCoeff * T))) =O[atTop]
@@ -1047,7 +1046,7 @@ theorem slabRelativeError_isBigO :
 
 /-- Crossover optical thickness $\tau_\varepsilon = \tfrac{1}{2}\ln(C / \varepsilon)$ at which
 the leading error term $C e^{-2\tau}$ reaches target tolerance $\varepsilon > 0$ (line 474). -/
-def crossoverOpticalThickness (ε : ℝ) : ℝ :=
+@[expose] def crossoverOpticalThickness (ε : ℝ) : ℝ :=
   (1 / 2) * Real.log (m.slabAlbedoPrefactor / ε)
 
 theorem crossoverOpticalThickness_def (ε : ℝ) :

@@ -44,12 +44,12 @@ Riemann--Hilbert solution predicates (`IsYRHPSolutionCore`, `IsYRHPSolution`,
 
 ## Source correspondence
 
-* Section 1 `\eqref{YYYY}`, `\eqref{jump Y}`--`\eqref{Y_1 is nice!}`,
-  `\eqref{Y z minus z symmetry}`: `matrixXi`, `matrixY`, `jumpMatrixY`, `matrixLambda`, `matrixL`,
+* Section 1 Eq. (25), Eqs. (28)--(31),
+  Eq. (32): `matrixXi`, `matrixY`, `jumpMatrixY`, `matrixLambda`, `matrixL`,
   `IsYRHPSolution`.
-* Section 1 `\eqref{XXXXXX}`, `\eqref{X_1 is nice!}`--`\eqref{X intrinsic nondegeneracy}`,
-  `\eqref{X z minus z symmetry}`: `matrixPhi`, `matrixX`, `jumpMatrixX`, `IsXRHPSolution`.
-* Section 8 `\eqref{Psi def}`: `matrixPsi`.
+* Section 1 Eq. (34), Eqs. (42)--(44),
+  Eq. (45): `matrixPhi`, `matrixX`, `jumpMatrixX`, `IsXRHPSolution`.
+* Section 8 Eq. (262): `matrixPsi`.
 
 ## Formalization notes
 

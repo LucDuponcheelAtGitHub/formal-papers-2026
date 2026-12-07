@@ -65,9 +65,9 @@ symmetric generator multisets.
 ## Source correspondence
 
 * Section 2.1–2.2 (`arXiv:2609.05368v1`): symmetric generator multisets, element order and group
-  exponent, translation invariance `\eqref{eq:translation-invariance}`, basic character facts
-  `\label{prop:character-facts}`, character orthonormality, kernel density
-  `\eqref{eq:kernel-density}`, `q(χ) ∣ exp(Γ)`, and existence of `χ` with `q(χ) = exp(Γ)`.
+  exponent, translation invariance (Eq. (3)), basic character facts (Proposition 2.1),
+  character orthonormality, kernel density (Eq. (4)), `q(χ) ∣ exp(Γ)`, and existence of `χ`
+  with `q(χ) = exp(Γ)`.
 * Section 3 (`arXiv:2609.05368v1`): canonical cyclic quotient
   phase homomorphism mapping `x` to `a ∈ ZMod q` with `χ(x) = e^{2π i a / q}`.
 
@@ -76,7 +76,7 @@ symmetric generator multisets.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators NNRat
 
@@ -152,11 +152,11 @@ theorem addChar_pow_addOrderOf (χ : AddChar Γ ℂ) (g : Γ) : (χ g) ^ addOrde
 
 /-- Equivalence between multiplicative and additive notations for the trivial character. -/
 theorem addChar_eq_one_iff_eq_zero {χ : AddChar Γ ℂ} : χ = 1 ↔ χ = 0 :=
-  Iff.rfl
+  by rfl
 
 /-- Equivalence between multiplicative and additive notations for a nontrivial character. -/
 theorem addChar_ne_one_iff_ne_zero {χ : AddChar Γ ℂ} : χ ≠ 1 ↔ χ ≠ 0 :=
-  Iff.rfl
+  by rfl
 
 /-- The kernel subgroup `{g : Γ | χ g = 1}` of a complex additive character `χ`. -/
 def charKer (χ : AddChar Γ ℂ) : AddSubgroup Γ where
@@ -172,11 +172,11 @@ def charKer (χ : AddChar Γ ℂ) : AddSubgroup Γ where
 /-- An element `g` belongs to `charKer χ` if and only if `χ g = 1`. -/
 @[simp, grind =]
 theorem mem_charKer_iff {χ : AddChar Γ ℂ} {g : Γ} : g ∈ charKer χ ↔ χ g = 1 :=
-  Iff.rfl
+  by rfl
 
 /-- The underlying set of `charKer χ` is `{g : Γ | χ g = 1}`. -/
 theorem coe_charKer (χ : AddChar Γ ℂ) : (charKer χ : Set Γ) = {g : Γ | χ g = 1} :=
-  rfl
+  by rfl
 
 /-- The kernel subgroup `charKer χ` is the whole group `Γ` if and only if `χ = 1`. -/
 theorem charKer_eq_top_iff (χ : AddChar Γ ℂ) : charKer χ = ⊤ ↔ χ = 1 := by
@@ -528,7 +528,7 @@ def IsSymmMultiset (S : Multiset Γ) : Prop :=
 
 /-- Unfolding characterization of `IsSymmMultiset`. -/
 theorem isSymmMultiset_def (S : Multiset Γ) : IsSymmMultiset S ↔ S.map Neg.neg = S :=
-  Iff.rfl
+  by rfl
 
 /-- The empty multiset `0` is symmetric. -/
 @[simp]
@@ -587,13 +587,13 @@ theorem IsSymmMultiset.add {S T : Multiset Γ} (hS : IsSymmMultiset S) (hT : IsS
 
 /-- Standing validity predicate for an input Cayley generator multiset `S` on `Γ`:
 `S` is nonempty (`S ≠ 0`), symmetric (`IsSymmMultiset S`), and loopless (`0 ∉ S`). -/
-def IsValidCayleyMultiset (S : Multiset Γ) : Prop :=
+@[expose] def IsValidCayleyMultiset (S : Multiset Γ) : Prop :=
   S ≠ 0 ∧ IsSymmMultiset S ∧ (0 : Γ) ∉ S
 
 /-- Unfolding characterization of `IsValidCayleyMultiset`. -/
 theorem isValidCayleyMultiset_def (S : Multiset Γ) :
     IsValidCayleyMultiset S ↔ S ≠ 0 ∧ IsSymmMultiset S ∧ (0 : Γ) ∉ S :=
-  Iff.rfl
+  by rfl
 
 /-- A valid Cayley generator multiset is nonempty (`S ≠ 0`). -/
 theorem IsValidCayleyMultiset.ne_zero {S : Multiset Γ} (hS : IsValidCayleyMultiset S) :

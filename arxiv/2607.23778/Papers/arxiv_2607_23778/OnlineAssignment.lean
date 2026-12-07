@@ -11,12 +11,13 @@ module
 -/
 
 public import Papers.arxiv_2607_23778.Defs
-public import Papers.arxiv_2607_23778.Foster
 public import TauCeti.Probability.Kernel.PMF
+public import TauCeti.Probability.MarkovChain.Invariant
 import CslibFrontier.Probability.PMF.ToMeasure
 import Mathlib.Data.Multiset.Sort
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2607_23778.Foster
 import TauCeti.Probability.MarkovChain.MarkovProperty
 
 /-!
@@ -190,9 +191,12 @@ theorem lintegral_onlineRuleKernel (M : MatchingModel V)
     ∫⁻ y, f y ∂onlineRuleKernel M rule hrule c =
       ∑ p : M.IncPair, ENNReal.ofReal (rule c p) * f (c.assignStep p) := by
   unfold onlineRuleKernel
-  rw [Kernel.ofPMF_apply, ← PMF.toMeasure_map _ _ (fun _ _ => .of_discrete),
-    lintegral_map (fun _ _ => .of_discrete) (fun _ _ => .of_discrete),
-    PMF.lintegral_toMeasure _ (fun _ _ => .of_discrete), tsum_fintype]
+  rw [Kernel.ofPMF_apply,
+    ← PMF.toMeasure_map c.assignStep (assignmentPMF M (rule c) (hrule c))
+      (fun _ _ => .of_discrete),
+    lintegral_map (show Measurable f from fun _ _ => .of_discrete) (fun _ _ => .of_discrete),
+    PMF.lintegral_toMeasure (assignmentPMF M (rule c) (hrule c)) (fun _ _ => .of_discrete),
+    tsum_fintype]
   refine Finset.sum_congr rfl fun p _ => ?_
   simp [assignmentPMF]
 
@@ -422,7 +426,7 @@ theorem isOnlineStabilizable_of_rule (M : MatchingModel V)
     Kernel.ofPMF fun s =>
       (assignmentPMF M (rule s.reduced) (hrule s.reduced)).map fun p =>
         ⟨s.reduced.assignStep p, p⟩
-  have _ : IsMarkovKernel augKernel := by dsimp [augKernel]; infer_instance
+  have hmk : IsMarkovKernel augKernel := by dsimp [augKernel]; infer_instance
   let extract : (ℕ → AugState M) → (ℕ → M.IncPair) := fun traj t => (traj t).last
   have hextract_meas : Measurable extract :=
     measurable_pi_iff.2 fun t =>
@@ -477,7 +481,7 @@ theorem isOnlineStabilizable_of_rule (M : MatchingModel V)
     let s₀ : AugState M := ⟨c₀, p_def⟩
     let Q : Measure (ℕ → AugState M) := markovChainLaw (Measure.dirac s₀) augKernel
     let P : Measure (ℕ → M.IncPair) := Q.map extract
-    have _ : IsProbabilityMeasure P :=
+    have hprob : IsProbabilityMeasure P :=
       (Measure.isProbabilityMeasure_map_iff hextract_meas.aemeasurable).2 inferInstance
     have hreplay_filt : ∀ (t : ℕ) (X : AssignedBuffer M),
         MeasurableSet[Filtration.piLE t]
@@ -736,29 +740,32 @@ theorem isOnlineStabilizable_of_rule (M : MatchingModel V)
     have hfin_red := lintegral_shifted_hittingAfter_lt_top (onlineRuleKernel M rule hrule)
       Vfn hVfin Set.univ ((Kernel.isClosedSet_def _ _).2 fun _ _ => by simp) 0 δ Mjump B hδpos
       hMfin hBfin (fun c _ => hstepV c) (fun c _ => hbound c) (Set.mem_univ c₀) (T + 1)
-    change ∫⁻ ω, ENat.toENNReal (clearingTime (replayAssignedBuffer M X₀) T ω) ∂(Q.map extract) < ∞
-    rw [lintegral_map hmeas_cl hextract_meas]
-    calc
-      ∫⁻ traj, ENat.toENNReal (clearingTime (replayAssignedBuffer M X₀) T (extract traj)) ∂Q
-          ≤ ∫⁻ traj, (1 + ENat.toENNReal
+    have hfin_cl :
+        ∫⁻ ω, ENat.toENNReal (clearingTime (replayAssignedBuffer M X₀) T ω)
+          ∂(Q.map extract) < ∞ := by
+      rw [lintegral_map hmeas_cl hextract_meas]
+      calc
+        ∫⁻ traj, ENat.toENNReal (clearingTime (replayAssignedBuffer M X₀) T (extract traj)) ∂Q
+            ≤ ∫⁻ traj, (1 + ENat.toENNReal
+                (hittingAfter (fun k (w : ℕ → ReducedState M) => w (k + (T + 1))) {0} 0
+                  (fun n => (traj n).reduced))) ∂Q := lintegral_mono_ae hclear_le
+        _ = 1 + ∫⁻ traj, ENat.toENNReal
               (hittingAfter (fun k (w : ℕ → ReducedState M) => w (k + (T + 1))) {0} 0
-                (fun n => (traj n).reduced))) ∂Q := lintegral_mono_ae hclear_le
-      _ = 1 + ∫⁻ traj, ENat.toENNReal
-            (hittingAfter (fun k (w : ℕ → ReducedState M) => w (k + (T + 1))) {0} 0
-              (fun n => (traj n).reduced)) ∂Q := by
-            rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one]
-      _ = 1 + ∫⁻ w, ENat.toENNReal
-            (hittingAfter (fun k (w : ℕ → ReducedState M) => w (k + (T + 1))) {0} 0 w)
-            ∂(Q.map fun traj n => (traj n).reduced) := by
-            congr 1
-            exact (lintegral_map hmeas_red_hit
-              (measurable_pi_iff.2 fun n =>
-                (show Measurable (AugState.reduced : AugState M → ReducedState M) from
-                  fun _ _ => .of_discrete).comp (measurable_pi_apply n))).symm
-      _ = 1 + ∫⁻ w, ENat.toENNReal
-            (hittingAfter (fun k (w : ℕ → ReducedState M) => w (k + (T + 1))) {0} 0 w)
-            ∂markovChainLaw (Measure.dirac c₀) (onlineRuleKernel M rule hrule) := by rw [hproj]
-      _ < ∞ := ENNReal.add_lt_top.2 ⟨ENNReal.one_lt_top, hfin_red⟩
+                (fun n => (traj n).reduced)) ∂Q := by
+              rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one]
+        _ = 1 + ∫⁻ w, ENat.toENNReal
+              (hittingAfter (fun k (w : ℕ → ReducedState M) => w (k + (T + 1))) {0} 0 w)
+              ∂(Q.map fun traj n => (traj n).reduced) := by
+              congr 1
+              exact (lintegral_map hmeas_red_hit
+                (measurable_pi_iff.2 fun n =>
+                  (show Measurable (AugState.reduced : AugState M → ReducedState M) from
+                    fun _ _ => .of_discrete).comp (measurable_pi_apply n))).symm
+        _ = 1 + ∫⁻ w, ENat.toENNReal
+              (hittingAfter (fun k (w : ℕ → ReducedState M) => w (k + (T + 1))) {0} 0 w)
+              ∂markovChainLaw (Measure.dirac c₀) (onlineRuleKernel M rule hrule) := by rw [hproj]
+        _ < ∞ := ENNReal.add_lt_top.2 ⟨ENNReal.one_lt_top, hfin_red⟩
+    exact MeasureTheory.condLExp_lt_top hfin_cl.ne
 
 /-- Uniform negative drift gap `ε_G > 0` across all nonempty supports under `(eq:onlcond)`
 (`main.tex:452-459`). -/
@@ -854,7 +861,7 @@ theorem count_le_edgeMax (M : MatchingModel V) (c : ReducedState M) (p : M.IncPa
 /-- `edgeMax` of the zero state is `0`. -/
 @[simp]
 theorem edgeMax_zero (M : MatchingModel V) (e : M.Edge) : edgeMax M 0 e = 0 :=
-  Nat.eq_zero_of_le_zero (Finset.sup_le fun _ _ => le_rfl)
+  Nat.eq_zero_of_le_zero (Finset.sup_le fun p _ => (ReducedState.zero_count M p).le)
 
 /-- Deficit on a single hyperedge `e`: `∑_{p.edge = e} (edgeMax M c e - c.count p)`. -/
 def edgeDeficit (M : MatchingModel V) (c : ReducedState M) (e : M.Edge) : ℕ :=

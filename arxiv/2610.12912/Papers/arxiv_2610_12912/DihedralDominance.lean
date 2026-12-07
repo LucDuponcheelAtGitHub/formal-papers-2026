@@ -37,9 +37,9 @@ every dihedral group `DihedralGroup n` with `3 ≤ n` is product-dominant
 ## Source correspondence
 
 `main.tex` (`arXiv:2610.12912v1`):
-- Section 1.1, `\label{conj:miller_vissuet}` (`lines 176–180`): `isProductDominant_dihedralGroup`,
+- Section 1.1, Conjecture 1.1 (`lines 176–180`): `isProductDominant_dihedralGroup`,
   `dihedral_dominance_classification`.
-- Section 6.1, `\label{thm:dihedralgroups}` (`lines 974–1014`) and Appendix A:
+- Section 6.1, Theorem 6.2 (`lines 974–1014`) and Appendix A:
   `isProductDominant_dihedralGroup`.
 
 ## Formalization Notes

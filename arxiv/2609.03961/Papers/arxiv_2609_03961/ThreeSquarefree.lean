@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2609_03961.MinorArcDiscrepancy
 
 This module completes the Section 6 (`sec:three`) formalization of Nicolas Robles, Alexandru
 Zaharescu, and Dirk Zeindler, *On the exponential sum over squarefree integers*
-(`arXiv:2609.03961`):
+(`arXiv:2609.03961v1`):
 
 - **Positivity of the singular series**: `singularSeriesThree_pos`, showing
   $\mathfrak{S}_3(N) \ge 6/\pi^2 > 0$ unconditionally under standard Lean axioms for

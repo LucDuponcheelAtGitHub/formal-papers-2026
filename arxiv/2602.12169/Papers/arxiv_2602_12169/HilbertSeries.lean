@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ton That Quoc Tan, "Independence
-   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v1,
+   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v2,
    https://arxiv.org/abs/2602.12169. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Algebra.Polynomial.HasseDeriv
 import Mathlib.Algebra.Polynomial.Taylor
 
 /-!
-# Hilbert Series, $h$-Polynomial Bounds, and Characteristic Criterion (`arXiv:2602.12169v1`)
+# Hilbert Series, $h$-Polynomial Bounds, and Characteristic Criterion (`arXiv:2602.12169v2`)
 
 Formalizes the Herzog–Hibi Hilbert series formula for edge rings and Section 2's derivative
 characterization of $\deg h_{R/I(G)}(t) = \alpha(G)$.

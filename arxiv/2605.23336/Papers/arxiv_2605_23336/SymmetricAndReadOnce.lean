@@ -616,11 +616,31 @@ theorem card_le_thirty_two_mul_maxApproxNdegThird_sq_of_small_ell {n ℓ₀ ℓ�
     have hres := hleft_case g E ℓ₁ ℓ₀ hE hgnc hℓ₁ hℓ₀ hEconst hEmin0 hEmin1 h1
     rwa [maxApproxNdegThird_flipInputs] at hres
 
-/-- **Corollary `cor:symmetric-stronger`**: under the hypotheses of Lemma `improved_symm_lemma`,
-`adeg(f) ≤ deg(f) ≤ 32 * M(f)²`. -/
+/-- Counterexample showing that non-constancy `¬ Function.IsConst f` is necessary in Lemma 10
+(`improved_symm_lemma`): for `n = 1`, `f ≡ false` (`D ≡ false`) satisfies
+`ℓ₀ = ℓ₁ = 0 < 1/5` and all interval hypotheses, yet `M(f) = 0`. -/
+theorem improved_symm_lemma_const_counterexample :
+    ∃ (n ℓ₀ ℓ₁ : ℕ) (f : BooleanFunction n) (D : ℕ → Bool),
+      (∀ x, f x = D (weight x)) ∧
+      ℓ₀ ≤ n / 2 ∧ ℓ₁ ≤ n / 2 ∧
+      (∀ k, ℓ₀ ≤ k → k ≤ n - ℓ₁ → D k = D ℓ₀) ∧
+      (1 ≤ ℓ₀ → D (ℓ₀ - 1) ≠ D ℓ₀) ∧
+      (1 ≤ ℓ₁ → D (n - ℓ₁ + 1) ≠ D ℓ₀) ∧
+      (5 * ℓ₀ < n ∨ 5 * ℓ₁ < n) ∧
+      ∀ C : ℝ, 0 < C → ¬ (C * √(n : ℝ) ≤ (maxApproxNdegThird f : ℝ)) := by
+  refine ⟨1, 0, 0, fun _ => false, fun _ => false, fun _ => rfl, by omega, by omega,
+    fun _ _ _ => rfl, fun h => by omega, fun h => by omega, Or.inl (by omega), fun C hC => ?_⟩
+  have hM : maxApproxNdegThird (fun _ : BitString 1 => false) = 0 :=
+    maxApproxNdeg_eq_zero_of_isConst (by norm_num) (fun _ _ => rfl)
+  rw [hM]
+  norm_num
+  exact hC
+
+/-- **Corollary `cor:symmetric-stronger`**: under the hypotheses of Lemma `improved_symm_lemma`
+(without requiring non-constancy), `adeg(f) ≤ deg(f) ≤ 32 * M(f)²`. -/
 theorem approxDegree_le_thirty_two_mul_maxApproxNdegThird_sq_of_small_ell {n ℓ₀ ℓ₁ : ℕ}
     {f : BooleanFunction n} {D : ℕ → Bool}
-    (hD : ∀ x, f x = D (weight x)) (hnc : ¬ Function.IsConst f)
+    (hD : ∀ x, f x = D (weight x))
     (hℓ₀ : ℓ₀ ≤ n / 2) (hℓ₁ : ℓ₁ ≤ n / 2)
     (hconst : ∀ k, ℓ₀ ≤ k → k ≤ n - ℓ₁ → D k = D ℓ₀)
     (hmin0 : 1 ≤ ℓ₀ → D (ℓ₀ - 1) ≠ D ℓ₀)
@@ -628,10 +648,23 @@ theorem approxDegree_le_thirty_two_mul_maxApproxNdegThird_sq_of_small_ell {n ℓ
     (hsmall : 5 * ℓ₀ < n ∨ 5 * ℓ₁ < n) :
     approxDegree (1 / 3) f ≤ 32 * maxApproxNdegThird f ^ 2 ∧
       degree f ≤ 32 * maxApproxNdegThird f ^ 2 := by
-  have hn := (card_le_thirty_two_mul_maxApproxNdegThird_sq_of_small_ell hD hnc hℓ₀ hℓ₁ hconst
-    hmin0 hmin1 hsmall).1
-  have hdeg : degree f ≤ 32 * maxApproxNdegThird f ^ 2 := (degree_le_card f).trans hn
-  exact ⟨approxDegree_le_degree.trans hdeg, hdeg⟩
+  by_cases hc : Function.IsConst f
+  · have hdeg0 : degree f = 0 := by
+      refine Nat.le_zero.1 (degree_le_iff_mem_lowDegree.2 ?_)
+      have heq : (fun x : BitString n => bitVal ℝ (f x)) =
+          fun _ => bitVal ℝ (f (fun _ => false)) :=
+        _root_.funext fun x => congrArg (bitVal ℝ) (hc x _)
+      rw [heq]
+      exact const_mem_lowDegree 0 _
+    have hadeg0 : approxDegree (1 / 3) f = 0 :=
+      Nat.le_zero.1 (approxDegree_le_degree.trans hdeg0.le)
+    rw [hadeg0, hdeg0]
+    exact ⟨Nat.zero_le _, Nat.zero_le _⟩
+  · have hn :=
+      (card_le_thirty_two_mul_maxApproxNdegThird_sq_of_small_ell
+        hD hc hℓ₀ hℓ₁ hconst hmin0 hmin1 hsmall).1
+    have hdeg : degree f ≤ 32 * maxApproxNdegThird f ^ 2 := (degree_le_card f).trans hn
+    exact ⟨approxDegree_le_degree.trans hdeg, hdeg⟩
 
 /-! ### Read-once composition and read-once formulas with symmetric gates (Section 3.6) -/
 

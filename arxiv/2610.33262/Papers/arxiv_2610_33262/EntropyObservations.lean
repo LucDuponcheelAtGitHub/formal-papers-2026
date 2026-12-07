@@ -19,7 +19,7 @@ public import PaperLib.Statistics.Sequential.ConfidenceSequence
 # Entropy Audit Observations and Anytime-Valid Upper Confidence Sequence
 
 This module formalizes the plug-in label composition, prediction-corrected entropy observations,
-and the upper confidence sequence for Shannon entropy from `arXiv:2610.33262v1`:
+and the upper confidence sequence for Shannon entropy from `arXiv:2610.33262v2`:
 
 - **Plug-in composition and audit observations (`ent:eq:ref`, `ent:eq:ZU`, `ent:eq:Zp`,
   `ent:lem:obs`)**: `plugInProp`, `sum_plugInProp`, `plugInProp_univ`, `upperEntropyObsAt`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Mayeux, "Formalizing all indexed
    mathematics as a benchmark for general reasoning, with the example of implementing
-   dilatations of categories", arXiv:2606.03835 (v1), https://arxiv.org/abs/2606.03835. Original
+   dilatations of categories", arXiv:2606.03835 (v2), https://arxiv.org/abs/2606.03835. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2606_03835.Center
 
 This module formalizes `{[N_i, d_i]}_{i ∈ I}`-fractions (prescribed fractions) from Section 4.5 of
 A. Mayeux, *Formalizing all indexed mathematics as a benchmark for general reasoning, with the
-example of implementing dilatations of categories* (`arXiv:2606.03835v1`).
+example of implementing dilatations of categories* (`arXiv:2606.03835v2`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the authors, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ This module determines the maximal Kato strip of the rescaled arctangent family
 $\vartheta_s(x) = \arctan(x/s)$ ($s > 0$) and of $-\vartheta_s$, formalizing Proposition
 `prop:arctan-strip` (together with its $s = 1$ specialization from Section 1) of Rupert L. Frank
 and Paata Ivanisvili, *A counterexample to the Kato conjecture for positive commutators*
-(`arXiv:2608.07805v4`).
+(`arXiv:2608.07805v1`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ and Paata Ivanisvili, *A counterexample to the Kato conjecture for positive comm
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`):
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`):
 * Section 1 (line 138): `Papers.«arxiv-2608.07805».arctan_mem_katoClass`,
   `Papers.«arxiv-2608.07805».arctan_notMem_katoClass_of_lt`,
   `Papers.«arxiv-2608.07805».neg_arctan_notMem_katoClass`.

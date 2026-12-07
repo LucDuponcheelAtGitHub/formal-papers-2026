@@ -1,5 +1,7 @@
 # Phase Semantic Cut-Elimination for Intuitionistic Linear Logic with Fixed Points (`arXiv:2607.20187v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Jun Suzuki, Charles Grellois, and Katsuhiko Sano,
 *Phase Semantic Cut-elimination for Intuitionistic Linear Logic with Fixed Points*
 (`arXiv:2607.20187v1`, EPTCS 449, 2026, pp. 221–238, DOI `10.4204/EPTCS.449.14`).

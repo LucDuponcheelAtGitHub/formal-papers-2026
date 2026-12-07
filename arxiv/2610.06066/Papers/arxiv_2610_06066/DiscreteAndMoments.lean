@@ -14,15 +14,13 @@ public import PaperLib.Dynamics.Flow.LiouvilleTransport
 public import PaperLib.Optimization.Minimax.CompactDanskinSubdiff
 public import Papers.arxiv_2610_06066.Defs
 import Mathlib.Analysis.Calculus.MeanValue
-import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
 
 /-!
 # Density Conditioning, Discrete-Time Systems, Distance Moments, and Conformal Metrics
 
-Formalization of Remark 2, Section 5,
-Section 6, and Section 7 of Igor B. Furtat,
+Formalization of Remark 3, Section 5, Section 6, and Section 7 of Igor B. Furtat,
 *Convex Density Design for Regional Phase-Volume Contraction of Nonlinear Systems*
-(`arXiv:2610.06066`), verified under standard Lean axioms.
+(`arXiv:2610.06066v1`), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,18 +48,20 @@ Section 6, and Section 7 of Igor B. Furtat,
 
 ## Source correspondence
 
-* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066`):
-  - Remark 2: .
+* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066v1`):
+  - Remark 3: Eq. (16).
   - Section 5: Theorem 3, Corollary 2.
   - Section 6: Theorem 4.
-  - Section 7: Proposition 4.
+  - Section 7: Proposition 6.
 
 ## Formalization Notes
 
-None.
+`distanceMoment_flowOf_le_exp_mul` (Theorem 4) uses `C^1` regularity for the basis `ψ` and
+`sqDistToSet N` on `U` on a `C^2` manifold without requiring `SigmaCompactSpace M` or `C^∞`
+manifold structure.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -233,7 +233,7 @@ theorem weightedVolume_image_of_partialDiffeomorph
   rw [weightedDiscreteJacobian_def, hJ, mul_assoc, div_mul_cancel₀ _ (density_ne_zero ψ θ x)]
 
 /-- Exponential contraction of density-weighted volume under discrete iteration
-(`\`). -/
+(Theorem 3, Eq. (26)). -/
 theorem weightedVolume_iterate_le_exp_mul
     [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] {p : ℕ}
     {ψ : M → EuclideanSpace ℝ (Fin p)} (hψ : Continuous ψ)
@@ -454,7 +454,7 @@ private lemma weightedMeasure_iInter_iterate_eq_zero
   exact tendsto_nhds_unique htend_μ htend_μ_zero
 
 /-- Zero weighted volume of the global attractor `A_∞ = ⋂_{k ≥ 0} P^k(B)`
-(`\`). -/
+(Corollary 2). -/
 theorem weightedVolume_iInter_iterate_eq_zero
     [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] {p : ℕ}
     {ψ : M → EuclideanSpace ℝ (Fin p)} (hψ : Continuous ψ)
@@ -477,7 +477,7 @@ theorem weightedVolume_iInter_iterate_eq_zero
   exact le_antisymm hμ0 (integral_nonneg fun x ↦ (density_pos ψ θ x).le)
 
 /-- Zero ambient Riemannian volume of the global attractor `A_∞ = ⋂_{k ≥ 0} P^k(B)`
-(`\`). -/
+(Corollary 2). -/
 theorem riemannianVolume_iInter_iterate_eq_zero
     [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] {p : ℕ}
     {ψ : M → EuclideanSpace ℝ (Fin p)} (hψ : Continuous ψ)
@@ -538,11 +538,210 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [PseudoMetricSpace M] [ChartedSpace H M] [I.Boundaryless]
 
-/-- Exponential decay of distance-weighted moments (`\`) near an
+private lemma measurable_indicator_of_continuousOn_isOpen {M : Type*} [TopologicalSpace M]
+    [MeasurableSpace M] [BorelSpace M] {U : Set M} (hU : IsOpen U) {g : M → ℝ}
+    (hg : ContinuousOn g U) : Measurable (U.indicator g) := by
+  refine measurable_of_isOpen fun s hs ↦ ?_
+  by_cases h0 : (0 : ℝ) ∈ s
+  · have hpre : U.indicator g ⁻¹' s = (U ∩ g ⁻¹' s) ∪ Uᶜ := by
+      ext y
+      by_cases hy : y ∈ U
+      · simp [hy]
+      · simp [hy, h0]
+    rw [hpre]
+    exact (hg.isOpen_inter_preimage hU hs).measurableSet.union hU.isClosed_compl.measurableSet
+  · have hpre : U.indicator g ⁻¹' s = U ∩ g ⁻¹' s := by
+      ext y
+      by_cases hy : y ∈ U
+      · simp [hy]
+      · simp [hy, h0]
+    rw [hpre]
+    exact (hg.isOpen_inter_preimage hU hs).measurableSet
+
+omit [I.Boundaryless] in
+private lemma continuousOn_lieDerivScalar_of_contMDiffOn
+    [IsManifold I 2 M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    {v : (x : M) → TangentSpace I x}
+    (hv : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
+    {U : Set M} (hU : IsOpen U) {h : M → ℝ} (hh_c1 : ContMDiffOn I 𝓘(ℝ) 1 h U) :
+    ContinuousOn (fun y : M ↦ Dynamics.lieDerivScalar I v h y) U := by
+  intro y hy
+  have hgrad : ContinuousAt
+      (fun z : M ↦ (⟨z, TauCeti.Manifold.mgradient I h z⟩ : TangentBundle I M)) y := by
+    have hM1 : IsManifold I 1 M := IsManifold.of_le (m := 1) (n := 2) (by norm_num)
+    have : IsManifold I ((0 : ℕ∞ω) + 1) M := by simpa using hM1
+    have : IsContMDiffRiemannianBundle I 0 E (fun x : M ↦ TangentSpace I x) :=
+      Bundle.IsContinuousRiemannianBundle.toIsContMDiffZero
+    have hhy : ContMDiffAt I 𝓘(ℝ) ((0 : ℕ∞ω) + 1) h y := by
+      simpa using hh_c1.contMDiffAt (hU.mem_nhds hy)
+    exact (TauCeti.Manifold.contMDiffAt_mgradient (n := 0) hhy).continuousAt
+  have heq : (fun z : M ↦ Dynamics.lieDerivScalar I v h z) =
+      fun z : M ↦ inner ℝ (TauCeti.Manifold.mgradient I h z) (v z) :=
+    funext fun z ↦ Dynamics.lieDerivScalar_eq_inner_mgradient h z
+  rw [heq]
+  exact (ContinuousAt.inner_bundle (F := E)
+    (E := fun z : M ↦ TangentSpace I z) hgrad (hv y).continuousAt).continuousWithinAt
+
+private theorem hasDerivAt_setIntegral_flowOf_of_contMDiffOn
+    [IsManifold I 2 M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] [T2Space M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
+    {v : (x : M) → TangentSpace I x}
+    (hv : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
+    {D : Set M} (hD : MeasurableSet D) (hK : IsCompact (closure D))
+    {U : Set M} (hU : IsOpen U)
+    {h : M → ℝ} (hh_meas : Measurable h) (hh_c1 : ContMDiffOn I 𝓘(ℝ) 1 h U)
+    {t : ℝ} (ht_dom : ∀ x ∈ closure D, (t, x) ∈ TauCeti.flowDomain v)
+    (ht_U : ∀ x ∈ closure D, TauCeti.flowOf v t x ∈ U) :
+    HasDerivAt
+      (fun s ↦ ∫ y in TauCeti.flowOf v s '' D, h y ∂TauCeti.riemannianVolume I M)
+      (∫ y in TauCeti.flowOf v t '' D,
+        (Dynamics.lieDerivScalar I v h y + h y * TauCeti.Manifold.divergence I v y)
+        ∂TauCeti.riemannianVolume I M) t := by
+  have : IsManifold I (↑(1 : ℕ∞)) M :=
+    IsManifold.of_le (m := (↑(1 : ℕ∞) : ℕ∞ω)) (n := 2) (by norm_num)
+  have hΩ_open : IsOpen
+      (TauCeti.flowDomain v ∩ (fun p : ℝ × M ↦ TauCeti.flowOf v p.1 p.2) ⁻¹' U) :=
+    ((TauCeti.contMDiffOn_flowOf le_rfl hv).continuousOn).isOpen_inter_preimage
+      (TauCeti.isOpen_flowDomain hv) hU
+  obtain ⟨W_t, V, hWt_open, hV_open, ht_mem, hKV, hWV⟩ :=
+    generalized_tube_lemma (s := {t}) isCompact_singleton hK hΩ_open
+      (by
+        rintro ⟨s, x⟩ ⟨hs, hx⟩
+        rw [mem_singleton_iff] at hs
+        subst hs
+        exact ⟨ht_dom x hx, ht_U x hx⟩)
+  rw [singleton_subset_iff] at ht_mem
+  obtain ⟨ε, hε_pos, hε_ball⟩ := Metric.isOpen_iff.mp hWt_open t ht_mem
+  have hbox_dom : ∀ s ∈ Metric.ball t ε, ∀ x ∈ V, (s, x) ∈ TauCeti.flowDomain v :=
+    fun s hs x hx ↦ (hWV (Set.mk_mem_prod (hε_ball hs) hx)).1
+  have hbox_U : ∀ s ∈ Metric.ball t ε, ∀ x ∈ V, TauCeti.flowOf v s x ∈ U :=
+    fun s hs x hx ↦ (hWV (Set.mk_mem_prod (hε_ball hs) hx)).2
+  let F : ℝ → M → ℝ := fun s x ↦
+    Dynamics.riemannianDiffJacobian I (TauCeti.flowOf v s) x * h (TauCeti.flowOf v s x)
+  let F' : ℝ → M → ℝ := fun s x ↦
+    Dynamics.riemannianDiffJacobian I (TauCeti.flowOf v s) x *
+      (Dynamics.lieDerivScalar I v h (TauCeti.flowOf v s x) +
+        h (TauCeti.flowOf v s x) * TauCeti.Manifold.divergence I v (TauCeti.flowOf v s x))
+  have h_cov (s : ℝ) (hs : s ∈ Metric.ball t ε) :
+      (∫ y in TauCeti.flowOf v s '' D, h y ∂TauCeti.riemannianVolume I M) =
+        ∫ x in D, F s x ∂TauCeti.riemannianVolume I M := by
+    let P_s := Dynamics.flowPartialDiffeomorph hv s V hV_open (hbox_dom s hs)
+    exact Dynamics.setIntegral_riemannianVolume_image_of_partialDiffeomorph P_s hD
+      (subset_closure.trans hKV) hh_meas
+  have hD_fin : (TauCeti.riemannianVolume I M) D ≠ ⊤ :=
+    ((measure_mono subset_closure).trans_lt hK.measure_lt_top).ne
+  have hsub_dom : Metric.ball t ε ×ˢ closure D ⊆ TauCeti.flowDomain v :=
+    fun p hp ↦ hbox_dom p.1 hp.1 p.2 (hKV hp.2)
+  have hsub_U : MapsTo (fun p : ℝ × M ↦ TauCeti.flowOf v p.1 p.2)
+      (Metric.ball t ε ×ˢ closure D) U :=
+    fun p hp ↦ hbox_U p.1 hp.1 p.2 (hKV hp.2)
+  have hJ :
+      ContinuousOn (fun p : ℝ × M ↦ Dynamics.riemannianDiffJacobian I (TauCeti.flowOf v p.1) p.2)
+        (Metric.ball t ε ×ˢ closure D) :=
+    (Dynamics.continuousOn_riemannianDiffJacobian_flowOf hv).mono hsub_dom
+  have hflow : ContinuousOn (fun p : ℝ × M ↦ TauCeti.flowOf v p.1 p.2)
+      (Metric.ball t ε ×ˢ closure D) :=
+    ((TauCeti.contMDiffOn_flowOf le_rfl hv).continuousOn).mono hsub_dom
+  have hF_cont : ContinuousOn F.uncurry (Metric.ball t ε ×ˢ closure D) :=
+    hJ.mul (hh_c1.continuousOn.comp hflow hsub_U)
+  have hF_deriv : ∀ s ∈ Metric.ball t ε, ∀ x ∈ closure D,
+      HasDerivAt (fun r ↦ F r x) (F' s x) s := by
+    intro s hs x hx
+    have hsx : (s, x) ∈ TauCeti.flowDomain v := hbox_dom s hs x (hKV hx)
+    have hU_mem : TauCeti.flowOf v s x ∈ U := hbox_U s hs x (hKV hx)
+    have hJ_d := Dynamics.hasDerivAt_riemannianDiffJacobian_flowOf hv hsx
+    have hh_d := TauCeti.hasDerivAt_comp_flowOf hv hsx
+      ((hh_c1.contMDiffAt (hU.mem_nhds hU_mem)).mdifferentiableAt one_ne_zero)
+    have hprod := hJ_d.mul hh_d
+    refine hprod.congr_deriv ?_
+    simp only [F', Dynamics.lieDerivScalar_def]
+    ring
+  have hlie_contOn : ContinuousOn (fun y : M ↦ Dynamics.lieDerivScalar I v h y) U :=
+    continuousOn_lieDerivScalar_of_contMDiffOn hv hU hh_c1
+  have hdiv_cont : Continuous (TauCeti.Manifold.divergence I v) :=
+    (TauCeti.Manifold.contMDiff_divergence (n := 0) (m := 2) (k := 1)
+      (by simp) (by simp) hv).continuous
+  have hF'_cont : ContinuousOn (Function.uncurry F') (Metric.ball t ε ×ˢ closure D) :=
+    hJ.mul ((hlie_contOn.comp hflow hsub_U).add
+      ((hh_c1.continuousOn.comp hflow hsub_U).mul (hdiv_cont.comp_continuousOn hflow)))
+  have hparam_fderiv := hasFDerivAt_integral_of_continuousOn_fderiv
+    (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hε_pos))
+    hK hD hD_fin subset_closure hF_cont
+    (fun x hx s hs ↦ (hF_deriv s hs x hx).differentiableAt.differentiableWithinAt)
+    (by
+      have heq : EqOn (fun p : ℝ × M ↦ fderiv ℝ (fun r ↦ F r p.2) p.1)
+          (fun p : ℝ × M ↦ ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (F' p.1 p.2))
+          (Metric.ball t ε ×ˢ closure D) :=
+        fun p hp ↦ (hF_deriv p.1 hp.1 p.2 hp.2).hasFDerivAt.fderiv
+      exact ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp_continuousOn
+        hF'_cont).congr heq)
+  have hparam_deriv : HasDerivAt (fun s ↦ ∫ x in D, F s x ∂TauCeti.riemannianVolume I M)
+      (∫ x in D, F' t x ∂TauCeti.riemannianVolume I M) t := by
+    refine hparam_fderiv.hasDerivAt.congr_deriv ?_
+    have hF'_int : IntegrableOn (F' t) D (TauCeti.riemannianVolume I M) :=
+      (hF'_cont.uncurry_left t (Metric.mem_ball_self hε_pos)).integrableOn_of_subset_isCompact
+        hK hD subset_closure hD_fin
+    have hfd_int : Integrable (fun x ↦ fderiv ℝ (fun r ↦ F r x) t)
+        ((TauCeti.riemannianVolume I M).restrict D) := by
+      refine ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).integrable_comp
+        hF'_int).congr ?_
+      refine ae_restrict_of_forall_mem hD fun x hx ↦ ?_
+      exact ((hF_deriv t (Metric.mem_ball_self hε_pos) x
+        (subset_closure hx)).hasFDerivAt.fderiv).symm
+    rw [ContinuousLinearMap.integral_apply hfd_int]
+    refine integral_congr_ae (ae_restrict_of_forall_mem hD fun x hx ↦ ?_)
+    dsimp only
+    rw [(hF_deriv t (Metric.mem_ball_self hε_pos) x (subset_closure hx)).hasFDerivAt.fderiv,
+      ContinuousLinearMap.toSpanSingleton_apply, one_smul]
+  have hev : (fun s ↦ ∫ y in TauCeti.flowOf v s '' D, h y ∂TauCeti.riemannianVolume I M) =ᶠ[𝓝 t]
+      fun s ↦ ∫ x in D, F s x ∂TauCeti.riemannianVolume I M := by
+    filter_upwards [Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hε_pos)] with s hs
+    exact h_cov s hs
+  have h_final_rhs :
+      (∫ x in D, F' t x ∂TauCeti.riemannianVolume I M) =
+        ∫ y in TauCeti.flowOf v t '' D,
+          (Dynamics.lieDerivScalar I v h y + h y * TauCeti.Manifold.divergence I v y)
+          ∂TauCeti.riemannianVolume I M := by
+    let P_t := Dynamics.flowPartialDiffeomorph hv t V hV_open
+      (hbox_dom t (Metric.mem_ball_self hε_pos))
+    let g : M → ℝ := fun y ↦
+      Dynamics.lieDerivScalar I v h y + h y * TauCeti.Manifold.divergence I v y
+    have hg_cont : ContinuousOn g U :=
+      hlie_contOn.add (hh_c1.continuousOn.mul hdiv_cont.continuousOn)
+    have hg_meas : Measurable (U.indicator g) :=
+      measurable_indicator_of_continuousOn_isOpen hU hg_cont
+    have hcov_ind := Dynamics.setIntegral_riemannianVolume_image_of_partialDiffeomorph P_t hD
+      (subset_closure.trans hKV) hg_meas
+    change (∫ y in TauCeti.flowOf v t '' D, U.indicator g y ∂TauCeti.riemannianVolume I M) =
+      ∫ x in D, Dynamics.riemannianDiffJacobian I (TauCeti.flowOf v t) x *
+        U.indicator g (TauCeti.flowOf v t x) ∂TauCeti.riemannianVolume I M at hcov_ind
+    have himg_meas : MeasurableSet (TauCeti.flowOf v t '' D) :=
+      Dynamics.measurableSet_image_of_partialDiffeomorph P_t hD (subset_closure.trans hKV)
+    have hlhs_eq :
+        (∫ y in TauCeti.flowOf v t '' D, U.indicator g y ∂TauCeti.riemannianVolume I M) =
+          ∫ y in TauCeti.flowOf v t '' D, g y ∂TauCeti.riemannianVolume I M := by
+      refine setIntegral_congr_fun himg_meas ?_
+      rintro y ⟨x, hxD, rfl⟩
+      exact Set.indicator_of_mem (ht_U x (subset_closure hxD)) g
+    have hrhs_eq :
+        (∫ x in D, Dynamics.riemannianDiffJacobian I (TauCeti.flowOf v t) x *
+            U.indicator g (TauCeti.flowOf v t x) ∂TauCeti.riemannianVolume I M) =
+          ∫ x in D, F' t x ∂TauCeti.riemannianVolume I M := by
+      refine setIntegral_congr_fun hD fun x hxD ↦ ?_
+      have hxU : TauCeti.flowOf v t x ∈ U := ht_U x (subset_closure hxD)
+      rw [Set.indicator_of_mem hxU]
+    rw [← hrhs_eq, ← hcov_ind, hlhs_eq]
+  rw [← h_final_rhs]
+  exact hparam_deriv.congr_of_eventuallyEq hev
+
+/-- Exponential decay of distance-weighted moments (Theorem 4, Eq. (28)) near an
 invariant set `N`. -/
 theorem distanceMoment_flowOf_le_exp_mul
-    [IsManifold I ∞ M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
-    [T2Space M] [SigmaCompactSpace M]
+    [IsManifold I 2 M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M] [T2Space M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
@@ -550,10 +749,10 @@ theorem distanceMoment_flowOf_le_exp_mul
     (hf : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, f x⟩ : TangentBundle I M)))
     (hforw : ∀ (s : ℝ) (x : M), 0 ≤ s → (s, x) ∈ TauCeti.flowDomain f)
     {ψ : M → EuclideanSpace ℝ (Fin p)}
-    (hψ : ContMDiff I 𝓘(ℝ, EuclideanSpace ℝ (Fin p)) 2 ψ)
+    (hψ : ContMDiff I 𝓘(ℝ, EuclideanSpace ℝ (Fin p)) 1 ψ)
     (θ : EuclideanSpace ℝ (Fin p)) {U N : Set M}
     (hU : IsOpen U) (hU_inv : ∀ (s : ℝ) (x : M), 0 ≤ s → x ∈ U → TauCeti.flowOf f s x ∈ U)
-    (hδ_smooth : ContMDiffOn I 𝓘(ℝ) 2 (sqDistToSet N) U)
+    (hδ_smooth : ContMDiffOn I 𝓘(ℝ) 1 (sqDistToSet N) U)
     (lam : ℝ)
     (hcond : ∀ x ∈ U, Dynamics.lieDerivScalar I f (sqDistToSet N) x +
       sqDistToSet N x * densityDiv (I := I) f ψ θ x ≤ -lam * sqDistToSet N x)
@@ -561,41 +760,29 @@ theorem distanceMoment_flowOf_le_exp_mul
     {t : ℝ} (ht : 0 ≤ t) :
     distanceMoment (I := I) ψ N θ (TauCeti.flowOf f t '' D) ≤
       Real.exp (-lam * t) * distanceMoment (I := I) ψ N θ D := by
+  have : IsManifold I 1 M := IsManifold.of_le (m := 1) (n := 2) (by norm_num)
   let Kt : Set M :=
     (fun q : ℝ × M ↦ TauCeti.flowOf f q.1 q.2) '' (Set.Icc 0 t ×ˢ closure D)
   have hKt_comp : IsCompact Kt := (isCompact_Icc.prod hD_comp).image_of_continuousOn
     ((TauCeti.contMDiffOn_flowOf le_rfl hf).continuousOn.mono fun q hq ↦ hforw q.1 q.2 hq.1.1)
   have hKt_sub_U : Kt ⊆ U := by rintro _ ⟨⟨s, x⟩, ⟨hs, hx⟩, rfl⟩; exact hU_inv s x hs.1 (hDU hx)
-  obtain ⟨W, hW_open, hKt_sub_W, hW_clos_sub_U⟩ :=
-    normal_exists_closure_subset hKt_comp.isClosed hU hKt_sub_U
-  obtain ⟨δ_ext, hδ_eqOn, _⟩ :=
-    IsClosed.exists_contMDiffMap_eqOn (I := I) (n := 2) isClosed_closure hU hW_clos_sub_U
-      fun x hx ↦ ⟨U, hU.mem_nhds (hW_clos_sub_U hx), sqDistToSet N, hδ_smooth, fun _ _ ↦ rfl⟩
-  have hδ_eq_W : ∀ y ∈ W, δ_ext y = sqDistToSet N y := fun y hy ↦ hδ_eqOn (subset_closure hy)
-  have hδ_lie_W : ∀ y ∈ W,
-      Dynamics.lieDerivScalar I f δ_ext y = Dynamics.lieDerivScalar I f (sqDistToSet N) y := by
-    intro y hy
-    have hev : (δ_ext : M → ℝ) =ᶠ[𝓝 y] sqDistToSet N :=
-      Filter.eventuallyEq_of_mem (hW_open.mem_nhds hy) fun z hz ↦ hδ_eq_W z hz
-    simp only [Dynamics.lieDerivScalar_def, hev.mvfderiv_eq]
-  have hψ_c1 : ContMDiff I 𝓘(ℝ, EuclideanSpace ℝ (Fin p)) 1 ψ := hψ.of_le (by norm_num)
-  have hdens_c2 := contMDiff_density (I := I) hψ θ
-  have hdens_c1 := contMDiff_density (I := I) hψ_c1 θ
-  let h : M → ℝ := fun y ↦ δ_ext y * density ψ θ y
-  have hh_c2 : ContMDiff I 𝓘(ℝ) 2 h := (δ_ext.contMDiff.of_le (by simp)).mul hdens_c2
-  have hh_c1 : ContMDiff I 𝓘(ℝ) 1 h := hh_c2.of_le (by norm_num)
-  have hh_diss : ∀ y ∈ W,
+  have hdens_c1 := contMDiff_density (I := I) hψ θ
+  let h : M → ℝ := fun y ↦ sqDistToSet N y * density ψ θ y
+  have hh_cont : Continuous h :=
+    ((Metric.continuous_infDist_pt N).pow 2).mul (continuous_density hψ.continuous θ)
+  have hh_meas : Measurable h := hh_cont.measurable
+  have hh_c1 : ContMDiffOn I 𝓘(ℝ) 1 h U := hδ_smooth.mul hdens_c1.contMDiffOn
+  have hh_diss : ∀ y ∈ U,
       Dynamics.lieDerivScalar I f h y + h y * TauCeti.Manifold.divergence I f y ≤ -lam * h y := by
     intro y hy
-    have hδ_md := ((δ_ext.contMDiff.of_le (by simp)) y).mdifferentiableAt one_ne_zero
+    have hδ_md := (hδ_smooth.contMDiffAt (hU.mem_nhds hy)).mdifferentiableAt one_ne_zero
     have hdens_md := (hdens_c1 y).mdifferentiableAt one_ne_zero
-    have hcond_y := hcond y (hW_clos_sub_U (subset_closure hy))
+    have hcond_y := hcond y hy
     rw [densityDiv_def, baseDiv_def] at hcond_y
-    change Dynamics.lieDerivScalar I f (⇑δ_ext * density ψ θ) y +
-      (δ_ext y * density ψ θ y) * TauCeti.Manifold.divergence I f y ≤
-      -lam * (δ_ext y * density ψ θ y)
-    rw [Dynamics.lieDerivScalar_mul hδ_md hdens_md f, hδ_lie_W y hy, hδ_eq_W y hy,
-      lieDerivScalar_density f hψ_c1 θ y]
+    change Dynamics.lieDerivScalar I f (sqDistToSet N * density ψ θ) y +
+      (sqDistToSet N y * density ψ θ y) * TauCeti.Manifold.divergence I f y ≤
+      -lam * (sqDistToSet N y * density ψ θ y)
+    rw [Dynamics.lieDerivScalar_mul hδ_md hdens_md f, lieDerivScalar_density f hψ θ y]
     calc sqDistToSet N y * (density ψ θ y * inner ℝ θ (baseLie (I := I) f ψ y)) +
             density ψ θ y * Dynamics.lieDerivScalar I f (sqDistToSet N) y +
             sqDistToSet N y * density ψ θ y * TauCeti.Manifold.divergence I f y
@@ -613,12 +800,11 @@ theorem distanceMoment_flowOf_le_exp_mul
   have hdiv_cont : Continuous (TauCeti.Manifold.divergence I f) :=
     (TauCeti.Manifold.contMDiff_divergence (n := 0) (m := 2) (k := 1)
       (by simp) (by simp) hf).continuous
-  have hlie_cont : Continuous (fun y : M ↦ Dynamics.lieDerivScalar I f h y) :=
-    continuousOn_univ.mp
-      ((hh_c2.contMDiffOn).contMDiffOn_mvfderiv_apply isOpen_univ hf.contMDiffOn
-        (by norm_num)).continuousOn
+  have hlie_contOn : ContinuousOn (fun y : M ↦ Dynamics.lieDerivScalar I f h y) U :=
+    continuousOn_lieDerivScalar_of_contMDiffOn hf hU hh_c1
   have hφ_le := le_exp_mul_of_hasDerivAt_le (r := -lam) ht
-    (fun s hs ↦ Dynamics.hasDerivAt_setIntegral_flowOf_of_nonneg hf hforw hD hD_comp hh_c1 hs.1)
+    (fun s hs ↦ hasDerivAt_setIntegral_flowOf_of_contMDiffOn hf hD hD_comp hU hh_meas hh_c1
+      (fun x _ ↦ hforw s x hs.1) (fun x hx ↦ hU_inv s x hs.1 (hDU hx)))
     fun s hs ↦ by
       have hsub_Kt : TauCeti.flowOf f s '' D ⊆ Kt := by
         rintro _ ⟨x, hxD, rfl⟩; exact ⟨(s, x), ⟨hs, subset_closure hxD⟩, rfl⟩
@@ -629,31 +815,22 @@ theorem distanceMoment_flowOf_le_exp_mul
               ∂TauCeti.riemannianVolume I M
           ≤ ∫ y in TauCeti.flowOf f s '' D, (-lam * h y) ∂TauCeti.riemannianVolume I M :=
             setIntegral_mono_on
-              ((hlie_cont.add
-                (hh_c1.continuous.mul hdiv_cont)).continuousOn.integrableOn_of_subset_isCompact
+              (((hlie_contOn.add (hh_c1.continuousOn.mul hdiv_cont.continuousOn)).mono
+                hKt_sub_U).integrableOn_of_subset_isCompact
                 hKt_comp (himg_meas hs.1) hsub_Kt himg_fin)
-              ((hh_c1.continuous.const_mul (-lam)).continuousOn.integrableOn_of_subset_isCompact
+              ((hh_cont.const_mul (-lam)).continuousOn.integrableOn_of_subset_isCompact
                 hKt_comp (himg_meas hs.1) hsub_Kt himg_fin)
-              (himg_meas hs.1) fun y hy ↦ hh_diss y (hKt_sub_W (hsub_Kt hy))
+              (himg_meas hs.1) fun y hy ↦ hh_diss y (hKt_sub_U (hsub_Kt hy))
         _ = -lam * φ s := integral_const_mul (-lam) _
-  have hφ_eq_moment {s : ℝ} (hs : s ∈ Set.Icc 0 t) :
-      φ s = distanceMoment (I := I) ψ N θ (TauCeti.flowOf f s '' D) := by
-    rw [distanceMoment_def]
-    refine setIntegral_congr_fun (himg_meas hs.1) fun y hy ↦ ?_
-    obtain ⟨x, hxD, rfl⟩ := hy
-    change δ_ext (TauCeti.flowOf f s x) * density ψ θ (TauCeti.flowOf f s x) = _
-    rw [hδ_eq_W _ (hKt_sub_W ⟨(s, x), ⟨hs, subset_closure hxD⟩, rfl⟩)]
   calc distanceMoment (I := I) ψ N θ (TauCeti.flowOf f t '' D)
-      = φ t := (hφ_eq_moment (Set.right_mem_Icc.mpr ht)).symm
+      = φ t := rfl
     _ ≤ Real.exp (-lam * t) * φ 0 := hφ_le
     _ = Real.exp (-lam * t) * distanceMoment (I := I) ψ N θ D := by
-          rw [hφ_eq_moment (Set.left_mem_Icc.mpr ht)]
-          congr 2
-          ext y
-          simp
+          simp [φ, distanceMoment_def]
+          rfl
 
 omit [FiniteDimensional ℝ E] in
-/-- Pointwise exponential attraction (`\`) under a differential Lyapunov
+/-- Pointwise exponential attraction (Theorem 4, Eq. (30)) under a differential Lyapunov
 inequality on the squared distance `δ_N`. -/
 theorem infDist_flowOf_le_exp_mul
     [IsManifold I 1 M] [T2Space M]
@@ -723,7 +900,7 @@ private lemma chartVolumeDensity_conformalMetric [IsManifold I 1 M] {p : ℕ}
   exact (conformalMetric_def (I := I) g ψ θ (Module.finrank ℝ E) hcont).symm ▸ h
 
 attribute [local instance] TauCeti.extChartAtMeasurableSpaceE TauCeti.extChartAtBorelSpaceE in
-/-- Conformal volume identity (`\`): the Riemannian volume measure of
+/-- Conformal volume identity (Proposition 6, Eq. (31)): the Riemannian volume measure of
 `g̃_θ = ρ_θ^(2/n) g` pulls back to `ρ_θ dV_g`. -/
 theorem riemannianVolume_conformalMetric
     [IsManifold I 1 M] [LindelofSpace M] {p : ℕ}
@@ -805,7 +982,7 @@ theorem riemannianVolume_conformalMetric
     _ = μg.withDensity w := by
           rw [show (φ ∘ φ_inv) = id from rfl, Measure.map_id]
 
-/-- Conformal divergence identity (`\`): the divergence of `f` with
+/-- Conformal divergence identity (Proposition 6, Eq. (32)): the divergence of `f` with
 respect to `g̃_θ = ρ_θ^(2/n) g` equals the density divergence `D_θ f`. -/
 theorem divergence_conformalMetric
     [IsManifold I 2 M]

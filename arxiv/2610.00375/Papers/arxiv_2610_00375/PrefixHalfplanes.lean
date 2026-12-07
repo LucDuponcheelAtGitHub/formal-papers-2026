@@ -21,7 +21,7 @@ import Papers.arxiv_2610_00375.OnlineThinning
 
 This module formalizes the partial-coloring lemma and the full prefix-halfplane discrepancy
 theorems in Gleb Smirnov, *Optimal discrepancy for triangles* (`arXiv:2610.00375`,
-`arXiv:2610.00375v1`), proved under standard Lean axioms:
+`arXiv:2610.00375v2`), proved under standard Lean axioms:
 
 1. **Partial coloring for prefix halfplanes** (`partialPrefixConst`, `partialPrefixConst_pos`,
    `exists_partial_coloring_prefix_halfplanes`, `lem_partial`, `lem_partial_of_injective`):
@@ -58,7 +58,7 @@ theorems in Gleb Smirnov, *Optimal discrepancy for triangles* (`arXiv:2610.00375
 
 Corresponds to §1 (`main.tex:132-138`, Theorem 1.2
 ) and §4 (`main.tex:562-580, 598-655`,
-Theorem 4.1  and Lemma 4.3 ) of `arXiv:2610.00375v1`.
+Theorem 4.1  and Lemma 4.3 ) of `arXiv:2610.00375v2`.
 
 ## Formalization Notes
 

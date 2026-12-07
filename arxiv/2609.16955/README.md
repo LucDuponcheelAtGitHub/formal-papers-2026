@@ -1,5 +1,7 @@
 # The Aldous Chain on Cladograms Mixes in Order $n^2$ Steps
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Valentin Féray and Lucas Teyssier, *"The Aldous chain on cladograms mixes in order $n^2$ steps"* (`arXiv:2609.16955v2`).
 
 ## Formalization Notes

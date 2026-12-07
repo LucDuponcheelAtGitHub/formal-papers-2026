@@ -53,8 +53,8 @@ complex-conjugation reductions, and a concrete two-level quantum witness.
 
 ## Source correspondence
 
-Formalizes Section II.A–II.C (`PRC_Fable_8.tex`, `arXiv:2609.05887v1`):
-`\label{sec:general}`, and `\label{eq:K2unconj}`.
+Formalizes Sections II.A–II.C (`PRC_Fable_8.tex`, `arXiv:2609.05887v1`), including the
+general spectral framework in Section II.A (Eqs. (2)–(4)) through Eq. (16).
 
 ## Formalization Notes
 

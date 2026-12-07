@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Adarsh Ganeshram, Valentin Duruisseaux, and
 Anima Anandkumar, "Self-Similar Singularity of the Euler Equations on R^3",
-arXiv:2609.10867 (v1), https://arxiv.org/abs/2609.10867v1. Original paper copyright (c) 2026 the
+arXiv:2609.10867 (v2), https://arxiv.org/abs/2609.10867v2. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Traveling-wave backward self-similar ansatz, steady-state profile equations, physical energy
 scaling constraint $\lambda \ge 2/5$, dynamic rescaling modulation equations and steady-state
 fixed-point correspondence, and the computational-domain $\sinh$ coordinate transformation for
-the convection-varied and full 3D axisymmetric Euler equations from `arXiv:2609.10867v1`.
+the convection-varied and full 3D axisymmetric Euler equations from `arXiv:2609.10867v2`.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ the convection-varied and full 3D axisymmetric Euler equations from `arXiv:2609.
 
 ## Source correspondence
 
-* Source preprint: `arXiv:2609.10867v1` (`main_short_version.tex` Sections 1.2, 1.3, 3.1;
+* Source preprint: `arXiv:2609.10867v2` (`main_short_version.tex` Sections 1.2, 1.3, 3.1;
   `main_supplemental.tex` Sections 1.2, 1.3, 2.1.3, 3.1, and Sections 5–9).
 * `\label{sec: Ansatz}`, `\eqref{ansantz1}`–`\eqref{ansantz3}`, `\eqref{eq:center_speed}`,
   `\eqref{eq:z_coordinate_speed_ansatz}`, `\eqref{eq:scaling_exponents}`,

@@ -22,13 +22,13 @@ and Section 2 of Zidong Gao, Miaomiao Ren, and Mengya Yue, *The Interval
 $[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the Cardinality of the Continuum*
 (`arXiv:2601.07116`, compiled source `GRY.tex`):
 
-- **Proposition `\label{semantics}` (`GRY.tex:316-361`)**: characterization of order embeddings
+- **Proposition 1.3 (`GRY.tex:316-361`)**: characterization of order embeddings
   $\mathcal{P}(I) \hookrightarrow \mathcal{L}(\mathcal{V})$ via separated families
   $(A_i, \sigma_i)_{i \in I}$, preservation of arbitrary suprema (`subvarietyMapOfFamily_sSup`),
   and continuum cardinality $2^{\aleph_0}$ of $\mathcal{L}(\mathcal{V})$ and intervals
   $[\mathcal{W}, \mathcal{V}]$ when $I$ is countably infinite (`semantics_orderEmbedding_iff`,
   `card_subvariety_eq_continuum_of_family`, `card_varietyInterval_eq_continuum_of_family`).
-- **Lemma `\label{isosw}` (`GRY.tex:430-434`, `\cite[Lemma 5.6]{rjzl}`)**: a word $\mathbf{w}$ is
+- **Lemma 2.1 (`GRY.tex:430-434`, `\cite[Lemma 5.6]{rjzl}`)**: a word $\mathbf{w}$ is
   an isoterm for an ai-semiring $S$ if and only if the flat word semiring $S(\mathbf{w})$ belongs
   to $\mathsf{V}(S)$ (`isIsoterm_iff_flatWordSemiring_mem_variety`,
   `isIsoterm_iff_ulift_flatWordSemiring_mem_variety`).
@@ -37,7 +37,7 @@ $[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the Cardinality 
   semigroup $S$ if and only if the multiplicative semigroup reduct of $S(\mathbf{w})$ lies in
   $\mathsf{V}_s(S)$, and every ai-semiring isoterm is a semigroup isoterm
   (`semigroupIsIsoterm_iff_flatWordSemiring_mem_variety`, `SemigroupIsIsoterm.of_isIsoterm`).
-- **Proposition `\label{pro26010201}` (`GRY.tex:447-452`)**: $\mathbf{v}$ is $\mathbf{u}$-free
+- **Proposition 2.2 (`GRY.tex:447-452`)**: $\mathbf{v}$ is $\mathbf{u}$-free
   if and only if $S(\mathbf{v})$ satisfies $\mathbf{u} \approx 0$, so a pairwise free family
   $(\mathbf{w}_i)_{i \in I}$ satisfies $S(\mathbf{w}_i) \models \mathbf{w}_j \approx 0$ iff
   $i \neq j$ (`isWordFree_iff_satisfiesAiZero`, `pairwiseWordFree_satisfiesAiZero_iff`).
@@ -61,8 +61,11 @@ $[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the Cardinality 
 
 ## Formalization Notes
 
-None (see `README.md#formalization-notes` and `Errata.lean` for the wording discrepancy in
-`Proposition \ref{semantics}` regarding lattice vs. order embeddings).
+See `README.md#formalization-notes`, `LatticeEmbeddingCounterexample.lean`, and `Errata.lean`
+(`semantics_latticeEmbedding_false`, `semantics_varphi_not_meet_preserving`,
+`semantics_varphi_empty_not_mem_interval`) for the counterexample showing that `(b) => (a)` of
+Proposition 1.3 holds as an order embedding (`semantics_orderEmbedding_iff`, with
+arbitrary suprema preserved by `subvarietyMapOfFamily_sSup`) rather than a lattice embedding.
 -/
 
 public section
@@ -75,7 +78,7 @@ open FirstOrder FirstOrder.Language
 open CategoryTheory (Bundled)
 open Cardinal
 
-/-! ### Proposition `\label{semantics}`: Subvariety Lattice Embeddings and Continuum Intervals -/
+/-! ### Proposition 1.3: Subvariety Lattice Embeddings and Continuum Intervals -/
 
 section Semantics
 
@@ -227,7 +230,7 @@ private lemma classHSP_singleton_freeAlgebra_eq {L : Language.{0, 0}} [L.IsAlgeb
       simp [vNat, k.2]
     rw [← hψu, HomClass.realize_term ψ, HomClass.realize_term ψ, hAe u]
 
-/-- Converse direction of Proposition `\label{semantics}` (`\cite[Lemma 11.8]{bs}`): any order
+/-- Converse direction of Proposition 1.3 (`\cite[Lemma 11.8]{bs}`): any order
 embedding `Set I ↪o Subvariety L V` yields a separated family `(A_i, σ_i)_{i ∈ I}` in `V`. -/
 theorem exists_family_of_orderEmbedding {L : Language.{0, 0}} [L.IsAlgebraic]
     {V : Set (Bundled.{0} L.Structure)} {I : Type*} (φ : Set I ↪o Subvariety L V) :
@@ -268,7 +271,7 @@ theorem exists_family_of_orderEmbedding {L : Language.{0, 0}} [L.IsAlgebraic]
     hle (hHSP i ▸ subset_classHSP {A i} (Set.mem_singleton _))
   exact mem_finEquationalTheory_iff.mp (hσ_mem j) (A i) hAi
 
-/-- **Proposition `\label{semantics}` (equivalence)**: `Set I` order-embeds into `Subvariety L V`
+/-- **Proposition 1.3 (equivalence)**: `Set I` order-embeds into `Subvariety L V`
 iff there exists a family `(A_i)_{i ∈ I}` in `V` and identities `(σ_i)_{i ∈ I}` separating them. -/
 theorem semantics_orderEmbedding_iff {L : Language.{0, 0}} [L.IsAlgebraic]
     {V : Set (Bundled.{0} L.Structure)} (hV : IsEquationalVariety V) (I : Type*) :
@@ -723,11 +726,11 @@ private lemma satisfiesEquation_bundled_ulift_addIdemp_iff {T : Type} [AddIdempS
 
 end WordAndFlatHelpers
 
-/-! ### Lemma `\label{isosw}`: Isoterm Characterization via `FlatWordSemiring` -/
+/-! ### Lemma 2.1: Isoterm Characterization via `FlatWordSemiring` -/
 
 section IsotermCharacterization
 
-/-- **Lemma `\label{isosw}` (`\cite[Lemma 5.6]{rjzl}`, universe-polymorphic form)**: a word `w` is
+/-- **Lemma 2.1 (`\cite[Lemma 5.6]{rjzl}`, universe-polymorphic form)**: a word `w` is
 an isoterm for an ai-semiring `S : Type u` iff `ULift.{u} (FlatWordSemiring {w})` lies in
 `AddIdempSemiring.variety S`. -/
 theorem isIsoterm_iff_ulift_flatWordSemiring_mem_variety (S : Type u) [AddIdempSemiring S]
@@ -919,7 +922,7 @@ theorem isIsoterm_iff_ulift_flatWordSemiring_mem_variety (S : Type u) [AddIdempS
       exact heq.trans (lift_id_word u)
     exact hu_eq.symm.trans hφu
 
-/-- **Lemma `\label{isosw}` (`\cite[Lemma 5.6]{rjzl}`)**: a word `w` is an isoterm for an
+/-- **Lemma 2.1 (`\cite[Lemma 5.6]{rjzl}`)**: a word `w` is an isoterm for an
 ai-semiring `S` iff the flat word semiring `S(w)` belongs to `V(S)`. -/
 theorem isIsoterm_iff_flatWordSemiring_mem_variety (S : Type) [AddIdempSemiring S]
     {α : Type} [DecidableEq α] (w : FreeSemigroup α) :
@@ -1205,11 +1208,11 @@ theorem SemigroupIsIsoterm.of_isIsoterm {S : Type*} [AddIdempSemiring S]
 
 end SemigroupIsotermCharacterization
 
-/-! ### Proposition `\label{pro26010201}`: `u`-Free Words and `u ≈ 0` in `S(v)` -/
+/-! ### Proposition 2.2: `u`-Free Words and `u ≈ 0` in `S(v)` -/
 
 section WordFreeness
 
-/-- **Proposition `\label{pro26010201}` (single-word form)**: `v` is `u`-free iff the flat word
+/-- **Proposition 2.2 (single-word form)**: `v` is `u`-free iff the flat word
 semiring `S(v)` satisfies the constant-free zero identity `u ≈ 0` (`SatisfiesAiZero`). -/
 theorem isWordFree_iff_satisfiesAiZero {α : Type*} (u v : FreeSemigroup α) :
     IsWordFree u v ↔
@@ -1301,7 +1304,7 @@ theorem isWordFree_iff_satisfiesAiZero {α : Type*} (u v : FreeSemigroup α) :
     rw [FlatWordSemiring.mul_word_word_of_notMem hvW hvW hvv_not] at hR_val
     exact FlatWordSemiring.word_ne_zero v hvW hR_val.symm
 
-/-- **Proposition `\label{pro26010201}`**: for a pairwise free family of words `(w_i)_{i ∈ I}`,
+/-- **Proposition 2.2**: for a pairwise free family of words `(w_i)_{i ∈ I}`,
 `S(w_i)` satisfies `w_j ≈ 0` if and only if `i ≠ j`. -/
 theorem pairwiseWordFree_satisfiesAiZero_iff {ι α : Type*} {w : ι → FreeSemigroup α}
     (hw : PairwiseWordFree w) (i j : ι) :

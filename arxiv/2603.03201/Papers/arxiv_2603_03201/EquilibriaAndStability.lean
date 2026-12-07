@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simone Betteti, Giacomo Baggio, Sandro
    Zampieri, "A Dynamical Theory of Sequential Retrieval in Input-Driven Hopfield Networks",
-   arXiv:2603.03201 (v1), https://arxiv.org/abs/2603.03201v1. Original paper copyright (c) 2026
+   arXiv:2603.03201 (v2), https://arxiv.org/abs/2603.03201v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.Monotone
 # Memory Equilibria and Local Exponential Stability in the IDP Hopfield Model
 
 Formalization of Appendix 5.1.1 and Appendix 5.1.2 of *A Dynamical Theory of Sequential Retrieval
-in Input-Driven Hopfield Networks* (`arXiv:2603.03201v1`), characterizing memory equilibria
+in Input-Driven Hopfield Networks* (`arXiv:2603.03201v2`), characterizing memory equilibria
 `x⋆_ν = z_ν^2 ξ^ν` of the input-driven plasticity (IDP) Hopfield dynamics under HardTanh
 activation and proving their local exponential stability with Jacobian `-I` when `z_ν^2 > 1`.
 

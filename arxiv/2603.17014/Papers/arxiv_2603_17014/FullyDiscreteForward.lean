@@ -26,7 +26,7 @@ formulation and SAT, Eqs. (39)–(41); auxiliary first-order velocity system, Eq
 discrete energy Eq. (44), stability Lemma 2 (Eq. (45)), Theorems 9 and 10 (Eqs. (47)–(48)); and
 penalized time derivative formulation, Eqs. (49)–(50)) of Wiratama–Duru–Kim, *A space-time
 dual-pairing summation-by-parts framework for forward and adjoint wave equations*
-(`arXiv:2603.17014v1`), proved under standard Lean axioms.
+(`arXiv:2603.17014v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

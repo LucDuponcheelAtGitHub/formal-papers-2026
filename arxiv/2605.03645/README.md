@@ -1,22 +1,24 @@
-# A Note on the Laplacian Eigenvectors of Threshold Graphs (`arXiv:2605.03645v1`)
+# A Note on the Laplacian Eigenvectors of Threshold Graphs (`arXiv:2605.03645v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 formalization of all definitions, lemmas, propositions, theorems, and corollaries
 from James L. Borg, Irene Sciriha, and Zoia Sherman, *"A Note on the Laplacian Eigenvectors of
-Threshold Graphs"* (`arXiv:2605.03645v1`, submitted 2026-05-06), verified under standard Lean
+Threshold Graphs"* (`arXiv:2605.03645v2`, submitted 2026-05-06), verified under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record three minor statement discrepancies identified while formalizing
 James L. Borg, Irene Sciriha, and Zoia Sherman, *"A Note on the Laplacian Eigenvectors of
-Threshold Graphs"* (`arXiv:2605.03645v1`, `SpectralTechnqsNSGVertxLab.tex`). For each item, the
+Threshold Graphs"* (`arXiv:2605.03645v2`, `SpectralTechnqsNSGVertxLab.tex`). For each item, the
 formalization provides both a Lean proof refuting the literal wording on a concrete graph and a
 proof of the intended theorem under the corrected hypothesis.
 
 ### 1. Intra-Cell Twin Homogeneity and Parity in Nested Cell Partitions (Theorem 2.4)
 
 - **Source location**: `SpectralTechnqsNSGVertxLab.tex`, Section 2.1, Theorem 2.4 (lines 209–222,
-  `arXiv:2605.03645v1`).
+  `arXiv:2605.03645v2`).
 - **Note**: The literal statement considers a graph $G$ with an odd number $r$ of distinct
   degrees inducing an equitable vertex partition into alternating cliques $A_{2k+1}$ and cocliques
   $A_{2k}$, requiring strict closed-neighborhood nesting $N[v_1] \subset N[v_3] \subset \dots \subset N[v_r]$
@@ -43,7 +45,7 @@ proof of the intended theorem under the corrected hypothesis.
 ### 2. Off-Diagonal Block Convention in BCS Adjacency Matrices (Theorem 2.5)
 
 - **Source location**: `SpectralTechnqsNSGVertxLab.tex`, Section 2.1, Theorem 2.5 and the
-  subsequent unnumbered block-matrix display (lines 226–261, `arXiv:2605.03645v1`; note that the
+  subsequent unnumbered block-matrix display (lines 226–261, `arXiv:2605.03645v2`; note that the
   TeX label `NSGBlockAdjacency` at line 261 is placed outside the Theorem 2.5 environment after
   the display equation).
 - **Note**: Theorem 2.5 states (lines 226–233) that the diagonal blocks $B_{ii}$ alternate
@@ -70,7 +72,7 @@ proof of the intended theorem under the corrected hypothesis.
 ### 3. Fixed BCS Vertex Labelling in the Commutative Laplacian Algebra (Theorem 3.6)
 
 - **Source location**: `SpectralTechnqsNSGVertxLab.tex`, Section 3, Theorem 3.6 (lines 603–605,
-  `arXiv:2605.03645v1`).
+  `arXiv:2605.03645v2`).
 - **Note**: Theorem 3.6 states that the space of Laplacian matrices of threshold graphs of
   order $n$ is a commutative algebra. On a fixed vertex set `Fin n`, this holds for threshold graphs
   sharing a common creation-sequence vertex ordering (simultaneously diagonalized by the standard
@@ -98,7 +100,7 @@ proof of the intended theorem under the corrected hypothesis.
 - **Title**: *A Note on the Laplacian Eigenvectors of Threshold Graphs*
 - **Authors**: James L. Borg, Irene Sciriha, Zoia Sherman
 - **Copyright**: Copyright © 2026 James L. Borg, Irene Sciriha, and Zoia Sherman (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2605.03645 (`arXiv:2605.03645v1`, 2026-05-06)
+- **Source**: https://arxiv.org/abs/2605.03645 (`arXiv:2605.03645v2`, 2026-05-06)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/
   (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -128,7 +130,7 @@ All declarations live inside `namespace Papers.arxiv_2605_03645` and are stated 
 
 ## Source-to-Lean Correspondence
 
-| Paper Result (`arXiv:2605.03645v1`) | Lean Declaration(s) |
+| Paper Result (`arXiv:2605.03645v2`) | Lean Declaration(s) |
 |:--- |:--- |
 | Section 2.1, Definitions 2.1–2.2 (BCS & CCS definitions, equitable partition) | `IsBinaryCreativeSeq`, `thresholdSeqGraph_eq_iff_of_bcs`, `IsThresholdGraph.exists_iso_bcs`, `CompactCreativeSeq`, `CompactCreativeSeq.isEquitablePartition_toGraphWith` |
 | Section 2.1, Definition 2.3 (Connected antiregular threshold graph) | `antiregularCCS`, `antiregularGraph`, `connected_antiregularGraph`, `isThresholdGraph_antiregularGraph`, `card_range_degree_antiregularGraph`, `antiregularGraph_even_sorted_degrees` |

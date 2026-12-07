@@ -26,7 +26,7 @@ hyperbolic polynomials $X_n^{\langle p, q \rangle}(x, y) = (\Delta^{\langle p, q
 and $Y_n^{\langle p, q \rangle}(x, y) = (\Delta^{\langle p, q \rangle})^n(y)$, their degenerate and
 special parameter regimes, and their formal exponential generating series over $\mathbb{Q}$-algebras
 from Bishal Deb, *Generalised hyperbolic polynomials: combinatorial interpretation and
-real-rootedness* (`arXiv:2610.37931v2`).
+real-rootedness* (`arXiv:2610.37931v1`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ real-rootedness* (`arXiv:2610.37931v2`).
 
 ## Source correspondence
 
-From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v2`):
+From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v1`):
 * Section 1, `\label{eq.def.gentrig}` and immediate observations: `GenHyperbolic.deltaOp`,
   `GenHyperbolic.genHypPoly`, `GenHyperbolic.genHypPolyY`,
   `GenHyperbolic.genHypPoly_eq_zero_of_q_eq_one`, `GenHyperbolic.genHypPoly_eq_zero_of_p_eq_one`,

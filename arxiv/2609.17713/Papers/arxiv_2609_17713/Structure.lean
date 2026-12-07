@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2609_17713.Defs
 
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -38,17 +39,17 @@ in optimal solutions.
 
 ## Source correspondence
 
-- `\label{obs:singleton}`, `\label{eq:OPTgepmax}` (`manuscript.tex`, lines 341–350):
+- Observation 2.1, Eqs. (2.1)–(2.2) (`manuscript.tex`, lines 335–350):
   `ColoredKnapsack.isFeasible_empty`, `ColoredKnapsack.isFeasible_singleton`,
   `ColoredKnapsack.pMax_le_opt`, `ColoredKnapsack.zero_le_opt`,
   `ColoredKnapsack.isOptimal_empty_of_pMax_nonpos`.
-- `\label{lem:removal}` (`manuscript.tex`, lines 356–375):
+- Lemma 2.2 (`manuscript.tex`, lines 356–375):
   `ColoredKnapsack.isColorFeasible_erase_of_isDominantColor` and
   `ColoredKnapsack.isColorFeasible_erase_two_of_isDominantColor`.
-- `\label{lem:verynegative}`, `\label{eq:profitrange}` (`manuscript.tex`, lines 379–395):
+- Lemma 2.3, Eq. (2.3) (`manuscript.tex`, lines 379–395):
   `ColoredKnapsack.exists_isOptimal_no_very_negative` and
   `ColoredKnapsack.HasBoundedProfitRange`.
-- `\label{lem:tight}` (`manuscript.tex`, lines 401–411):
+- Lemma 2.4 (`manuscript.tex`, lines 401–411):
   `ColoredKnapsack.IsOptimal.two_mul_maxColorCount_eq_of_neg_profit`,
   `ColoredKnapsack.IsOptimal.existsUnique_isDominantColor_of_neg_profit`, and
   `ColoredKnapsack.IsOptimal.neg_profit_card_le`.
@@ -58,7 +59,7 @@ in optimal solutions.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17713
 
@@ -215,7 +216,7 @@ theorem isColorFeasible_erase_two_of_isDominantColor {S : Finset (Fin n)} {i j :
 
 /-- Standing profit range assumption: after removing items with
 $p_i \le -p_{\max}$, every item satisfies $-p_{\max} < p_i \le p_{\max}$ with $p_{\max} > 0$. -/
-def HasBoundedProfitRange [NeZero n] : Prop :=
+@[expose] def HasBoundedProfitRange [NeZero n] : Prop :=
   0 < I.pMax ∧ ∀ i : Fin n, -I.pMax < I.profit i ∧ I.profit i ≤ I.pMax
 
 theorem hasBoundedProfitRange_iff [NeZero n] :

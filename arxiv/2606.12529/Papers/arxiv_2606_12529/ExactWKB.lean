@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic
 /-!
 # Exact WKB, Voros Matrices, and Uniform WKB for AdS5 QNMs
 
-Formalization of Section 4 and Appendix D.1–D.2 of `arXiv:2606.12529v1` under standard Lean
+Formalization of Section 4 and Appendix D.1–D.2 of `arXiv:2606.12529v2` under standard Lean
 axioms: Riccati–Schrödinger equivalence (`riccati_iff_schrodinger`), formal WKB recursion and
 parity (`wkbMinus_eq_neg_one_pow_mul_wkbPlus`, `riccati_even_eq_neg_deriv_odd_div`), turning
 points and double-pole residues of `scalarV0`, `2 × 2` Stokes/Voros matrices and spiral limit
@@ -35,7 +35,7 @@ points and double-pole residues of `scalarV0`, `2 × 2` Stokes/Voros matrices an
 EQCs `exp(∓α) + exp β + 1 = 0`.
 
 ## Source correspondence
-- `article.tex` (`arXiv:2606.12529v1`): `\label{riccati}`,
+- `article.tex` (`arXiv:2606.12529v2`): `\label{riccati}`,
   `\label{quantcondWKBscalar}`.
 
 ## Formalization notes

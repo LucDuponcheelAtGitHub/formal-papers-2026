@@ -16,10 +16,9 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Stochastic Collocation and Kronecker Linear Program for Random Young Measures
 
-Lean 4 formalization of Section 4.2 (`\label{sec-SC}`, Eqs. `\eqref{RSC-LP1}`–`\eqref{RSC-LP3}`,
-lines 732–810, Table 6 `\label{tab:RSC}`, and line 849) of Shi Jin, Nana Liu,
-Mária Lukáčová-Medviďová, and Yuhuan Yuan, *Quantum algorithms for Young measures -- applications
-to nonlinear partial differential equations* (`arXiv:2604.11825v1`,
+Lean 4 formalization of Section 4.2 (Eqs. (4.9)–(4.11), lines 732–810, Table 6, and line 849)
+of Shi Jin, Nana Liu, Mária Lukáčová-Medviďová, and Yuhuan Yuan, *Quantum algorithms for Young
+measures -- applications to nonlinear partial differential equations* (`arXiv:2604.11825v1`,
 `arXiv1.tex`):
 
 1. **Collocation grids and random LP index sets**: `CollocationGrid`, `SpaceCollocationGrid`,
@@ -33,23 +32,23 @@ to nonlinear partial differential equations* (`arXiv:2604.11825v1`,
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.11825».CollocationGrid`, `Papers.«arxiv-2604.11825».RandAllCol`,
-  `Papers.«arxiv-2604.11825».RandAllRow`, `Papers.«arxiv-2604.11825».randAllStepMatrix`,
-  `Papers.«arxiv-2604.11825».randAllStepRHS`, `Papers.«arxiv-2604.11825».randAllStepXi`.
-- `Papers.«arxiv-2604.11825».isPrimalFeasible_randAllStepMatrix_iff`,
-  `Papers.«arxiv-2604.11825».randFeasible_l1Norm_eq`,
-  `Papers.«arxiv-2604.11825».nnz_randAllStepMatrix_le`,
-  `Papers.«arxiv-2604.11825».maxRowColSparsity_randAllStepA`,
-  `Papers.«arxiv-2604.11825».maxRowColSparsity_detAllStepMatrix_le`,
-  `Papers.«arxiv-2604.11825».maxRowColSparsity_randAllStepMatrix_le`,
-  `Papers.«arxiv-2604.11825».rand_cfl_exists_isPrimalFeasible_and_optimal`,
-  `Papers.«arxiv-2604.11825».randDiscreteExpectedSolution`.
+- `Papers.arxiv_2604_11825.CollocationGrid`, `Papers.arxiv_2604_11825.RandAllCol`,
+  `Papers.arxiv_2604_11825.RandAllRow`, `Papers.arxiv_2604_11825.randAllStepMatrix`,
+  `Papers.arxiv_2604_11825.randAllStepRHS`, `Papers.arxiv_2604_11825.randAllStepXi`.
+- `Papers.arxiv_2604_11825.isPrimalFeasible_randAllStepMatrix_iff`,
+  `Papers.arxiv_2604_11825.randFeasible_l1Norm_eq`,
+  `Papers.arxiv_2604_11825.nnz_randAllStepMatrix_le`,
+  `Papers.arxiv_2604_11825.maxRowColSparsity_randAllStepA`,
+  `Papers.arxiv_2604_11825.maxRowColSparsity_detAllStepMatrix_le`,
+  `Papers.arxiv_2604_11825.maxRowColSparsity_randAllStepMatrix_le`,
+  `Papers.arxiv_2604_11825.rand_cfl_exists_isPrimalFeasible_and_optimal`,
+  `Papers.arxiv_2604_11825.randDiscreteExpectedSolution`.
 
 ## Source correspondence
 
-- `\label{sec-SC}`, `\eqref{RSC-LP1}`–`\eqref{RSC-LP3}` (lines 732–792): `randSingleStep*`,
+- Section 4.2, Eqs. (4.9)–(4.11) (lines 732–792): `randSingleStep*`,
   `randAllStep*`, `isPrimalFeasible_randAllStepMatrix_iff`.
-- `\label{tab:RSC}` and line 849 (lines 798–810, 849): `card_randAll*`, `randFeasible_l1Norm_eq`,
+- Table 6 and line 849 (lines 798–810, 849): `card_randAll*`, `randFeasible_l1Norm_eq`,
   `nnz_randAllStep*`, `maxRowColSparsity_detAllStepMatrix_le`, `maxRowColSparsity_randAllStep*`,
   `randDiscreteExpectedSolution`.
 

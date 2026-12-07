@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 Formalizes Section 4.2 (Proposition 4.6) and the uniform $O(h^2)$ operator-norm bound
 $\|\mathcal{K}(I - Q_n)\mathcal{K}\| \le C h^2$
-of `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`), together with
+of `SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v1`), together with
 $L^\infty$ interpolation error helpers shared across modules.
 
 * `abs_fredholmContOp_sub_interpProj_le`: pointwise `O(h^{2r+2})` bound on

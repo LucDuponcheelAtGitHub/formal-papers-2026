@@ -23,7 +23,7 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 Eliminates the external trajectory penalty-subgradient hypotheses from Theorem 3 via a
 fixed-point envelope argument over
 `TrajectoryPenaltyBounds` and instantiates the full non-private and private federated DRO
-pipeline on the concrete Section `\label{sec:pump}` industrial pump hyperparameters (`T = 150`,
+pipeline on the concrete Section 7.1 industrial pump hyperparameters (`T = 150`,
 `K = 4`, `P = 13`, `G = 4`, `α_g = 1/4`, `r_g = 1/10`, `κ = 1/2`, `ρ = 4/5`, `γ = 1/10`,
 `β = 2/5`, `L = 1`, `c_M = 2`, `c_{λ,g} = 6`, with normalized one-hot training samples):
 
@@ -33,14 +33,14 @@ pipeline on the concrete Section `\label{sec:pump}` industrial pump hyperparamet
    (under `traceMeasure` with `L²` penalty bounds) and
    `exists_ergodic_convergence_dp_fed_dro_rademacher` (under `rademacherTraceMeasure` with
    pointwise trajectory bounds).
-3. **Full-horizon Section `\label{sec:pump}` non-vacuity and Theorem 3 witnesses**:
+3. **Full-horizon Section 7.1 non-vacuity and Theorem 3 witnesses**:
    - `pump_experiment_nonvacuity_witness`: simultaneously inhabits Theorem 1, Theorem 2,
      Proposition 1–2 /
-     Algorithm 1, Algorithm 2 / Lemma `lem:bounded_traj`,
+     Algorithm 1, Algorithm 2 / Lemma 5,
      `exists_ergodic_convergence_dp_fed_dro_rademacher`, and `exists_ergodic_convergence_dp_fed_dro`
      at `T = 150`.
    - `thm3_pump_gaussian_unboundedness_witness`: instantiates the Gaussian unboundedness refutation
-     `not_ae_subgradBertsekasLam_le_calibrated` on the standing Section `\label{sec:pump}` setup.
+     `not_ae_subgradBertsekasLam_le_calibrated` on the standing Section 7.1 setup.
 
 ## Main declarations
 
@@ -52,16 +52,14 @@ pipeline on the concrete Section `\label{sec:pump}` industrial pump hyperparamet
 
 ## Source correspondence
 
-- `main.tex`, Theorem `\label{thm:ergodic_convergence_dp_fed_dro}`
-  (lines 600–624), Appendix A.7 (`\label{app:proof_thm3}`, lines 3080–3143), and Section
-  `\label{sec:pump}` (lines 720–733).
+- `main.tex`, Theorem 3 (lines 600–624), Appendix A.7 (lines 3080–3143), and Section 7.1
+  (lines 720–733).
 
 ## Formalization Notes
 
 - `thm3_pump_gaussian_unboundedness_witness` instantiates the discrepancy in Theorem 3
-  (`\label{thm:ergodic_convergence_dp_fed_dro}`, `arXiv:2610.13631v1` lines 600–608 and 3095–3106)
-  on concrete Section `\label{sec:pump}` data satisfying every standing assumption
-  (`README.md#formalization-notes`).
+  (`arXiv:2610.13631v1`, lines 600–608 and 3095–3106) on concrete Section 7.1 data satisfying
+  every standing assumption (`README.md#formalization-notes`).
 -/
 
 public section
@@ -79,8 +77,8 @@ private lemma log_div_nonneg_witness {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1
 
 /-- Monotonicity of calibrated matrix noise scale `sigmaM L N_g ρ η ε_M δ_M` in step size
 `0 < η₁ ≤ η₂`. -/
-theorem sigmaM_mono_eta {L : ℝ} (hL : 0 ≤ L) (N_g : ℕ) {ρ η₁ η₂ ε_M δ_M : ℝ} (hρ : 0 < ρ)
-    (hη₁ : 0 < η₁) (hη : η₁ ≤ η₂) (hε : 0 < ε_M) (hδ0 : 0 < δ_M) (hδ1 : δ_M ≤ 1) :
+theorem sigmaM_mono_eta {L : ℝ} (hL : 0 ≤ L) (N_g : ℕ) [NeZero N_g] {ρ η₁ η₂ ε_M δ_M : ℝ}
+    (hρ : 0 < ρ) (hη₁ : 0 < η₁) (hη : η₁ ≤ η₂) (hε : 0 < ε_M) (hδ0 : 0 < δ_M) (hδ1 : δ_M ≤ 1) :
     sigmaM L N_g ρ η₁ ε_M δ_M ≤ sigmaM L N_g ρ η₂ ε_M δ_M := by
   have hη₂ : 0 < η₂ := lt_of_lt_of_le hη₁ hη
   have hlog := log_div_nonneg_witness hδ0 hδ1
@@ -88,25 +86,24 @@ theorem sigmaM_mono_eta {L : ℝ} (hL : 0 ≤ L) (N_g : ℕ) {ρ η₁ η₂ ε_
   have hden₁_le : ρ + 1 / η₂ ≤ ρ + 1 / η₁ := add_le_add_right (one_div_le_one_div_of_le hη₁ hη) ρ
   rw [sigmaM_def, sigmaM_def, clientSensitivityM_def, clientSensitivityM_def]
   have hnum : 0 ≤ 2 * Real.sqrt 2 * L := by positivity
-  by_cases hN : N_g = 0
-  · subst hN; simp
-  · have hNpos : (0 : ℝ) < N_g := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN)
-    have hmul : (N_g : ℝ) * (ρ + 1 / η₂) ≤ (N_g : ℝ) * (ρ + 1 / η₁) :=
-      mul_le_mul_of_nonneg_left hden₁_le hNpos.le
-    have hsens := div_le_div_of_nonneg_left hnum (mul_pos hNpos hden₂) hmul
-    exact div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_right hsens (Real.sqrt_nonneg _)) hε.le
+  have hNpos : (0 : ℝ) < N_g := Nat.cast_pos.mpr (NeZero.pos N_g)
+  have hmul : (N_g : ℝ) * (ρ + 1 / η₂) ≤ (N_g : ℝ) * (ρ + 1 / η₁) :=
+    mul_le_mul_of_nonneg_left hden₁_le hNpos.le
+  have hsens := div_le_div_of_nonneg_left hnum (mul_pos hNpos hden₂) hmul
+  exact div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_right hsens (Real.sqrt_nonneg _)) hε.le
 
 /-- Monotonicity of calibrated scalar noise scale `sigmaLam κ ν N_g ε_lam δ_lam` in step size
 `0 ≤ ν₁ ≤ ν₂`. -/
-theorem sigmaLam_mono_nu {κ : ℝ} (hκ : 0 ≤ κ) (N_g : ℕ) {ν₁ ν₂ ε_lam δ_lam : ℝ} (hν : ν₁ ≤ ν₂)
-    (hε : 0 < ε_lam) (hδ0 : 0 < δ_lam) (hδ1 : δ_lam ≤ 1) :
+theorem sigmaLam_mono_nu {κ : ℝ} (hκ : 0 ≤ κ) (N_g : ℕ) [NeZero N_g] {ν₁ ν₂ ε_lam δ_lam : ℝ}
+    (hν₁ : 0 ≤ ν₁) (hν : ν₁ ≤ ν₂) (hε : 0 < ε_lam) (hδ0 : 0 < δ_lam) (hδ1 : δ_lam ≤ 1) :
     sigmaLam κ ν₁ N_g ε_lam δ_lam ≤ sigmaLam κ ν₂ N_g ε_lam δ_lam := by
   have hlog := log_div_nonneg_witness hδ0 hδ1
+  have hNpos : (0 : ℝ) < N_g := Nat.cast_pos.mpr (NeZero.pos N_g)
   rw [sigmaLam_def, sigmaLam_def, clientSensitivityLam_def, clientSensitivityLam_def]
   exact div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_right
-      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hν hκ) (Nat.cast_nonneg N_g))
+      (div_le_div_of_nonneg_right (mul_le_mul le_rfl hν hν₁ hκ) hNpos.le)
       (Real.sqrt_nonneg _))
     hε.le
 
@@ -141,16 +138,16 @@ theorem exists_ergodic_convergence_dp_fed_dro (e : E ≃ₗ[ℝ] (Fin P → ℝ)
       (∀ (t : Fin T) (g : Fin G),
         ∫ ω, ‖subgradBertsekasM e γ
             ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau g)
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde g)
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde g)
             ((dpFedDROTrace e r κ γ ρ η ν α N samples
-              (traceXi ω) (traceZeta ω) t.1).lam_tilde g)‖ ^ 2
+              (traceXi ω) (traceZeta ω) t.1).lamTilde g)‖ ^ 2
             ∂(traceMeasure G K P T σ_M σ_lam) ≤ 2 * C ^ 2) ∧
       (∀ (t : Fin T) (g : Fin G),
         ∫ ω, |subgradBertsekasLam e γ
             ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau g)
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde g)
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde g)
             ((dpFedDROTrace e r κ γ ρ η ν α N samples
-              (traceXi ω) (traceZeta ω) t.1).lam_tilde g)| ^ 2
+              (traceXi ω) (traceZeta ω) t.1).lamTilde g)| ^ 2
             ∂(traceMeasure G K P T σ_M σ_lam) ≤ V ^ 2) ∧
       ∫ ω, ergodicConvergenceMetric e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) T β
           M_star lam_star ∂(traceMeasure G K P T σ_M σ_lam) ≤
@@ -173,14 +170,18 @@ theorem exists_ergodic_convergence_dp_fed_dro (e : E ≃ₗ[ℝ] (Fin P → ℝ)
   let ν := fun g ↦ nuStep (c_lam g) T (r g) κ V (N g) ε_lam δ_lam
   let σ_M := fun g ↦ sigmaM L (N g) ρ (η g) ε_M δ_M
   let σ_lam := fun g ↦ sigmaLam κ (ν g) (N g) ε_lam δ_lam
-  have hη_pos : ∀ g, 0 < η g := fun g ↦
-    etaStep_pos hcM hT hL.le hC_pos K P (N g) ε_M hδM0 hδM1
-  have hν_pos : ∀ g, 0 < ν g := fun g ↦
-    nuStep_pos (hclam g) hT (r g) hκ hV_pos (N g) ε_lam hδlam0 hδlam1
-  have hη_le : ∀ g, η g ≤ η_max g := fun g ↦
-    etaStep_antitone_C hcM.le hT hL.le zero_lt_one hC1 K P (N g) ε_M hδM0 hδM1
-  have hν_le : ∀ g, ν g ≤ ν_max g := fun g ↦
-    nuStep_antitone_V (hclam g).le hT (r g) hκ zero_lt_one hV1 (N g) ε_lam hδlam0 hδlam1
+  have hη_pos : ∀ g, 0 < η g := fun g ↦ by
+    have := hN g
+    exact etaStep_pos hcM hT hL.le hC_pos K P (N g) hεM hδM0 hδM1
+  have hν_pos : ∀ g, 0 < ν g := fun g ↦ by
+    have := hN g
+    exact nuStep_pos (hclam g) hT (r g) hκ hV_pos (N g) hεlam hδlam0 hδlam1
+  have hη_le : ∀ g, η g ≤ η_max g := fun g ↦ by
+    have := hN g
+    exact etaStep_antitone_C hcM.le hT hL.le zero_lt_one hC1 K P (N g) hεM hδM0 hδM1
+  have hν_le : ∀ g, ν g ≤ ν_max g := fun g ↦ by
+    have := hN g
+    exact nuStep_antitone_V (hclam g).le hT (r g) hκ zero_lt_one hV1 (N g) hεlam hδlam0 hδlam1
   have hσM_bound : ∀ g, σ_M g ≠ 0 ∧ |σ_M g| ≤ σ_M_max g := fun g ↦ by
     have := hN g
     have hpos : 0 < σ_M g := sigmaM_pos hL (N g) hρ (hη_pos g) hεM hδM0 hδM1
@@ -192,30 +193,31 @@ theorem exists_ergodic_convergence_dp_fed_dro (e : E ≃ₗ[ℝ] (Fin P → ℝ)
       · exact Or.inl rfl
       · refine Or.inr fun g ↦ ?_; have := hN g
         exact (sigmaLam_pos (mul_pos hκ_pos (hν_pos g)) (N g) hεlam hδlam0 hδlam1).ne'
-    · have hlogL := log_div_nonneg_witness hδlam0 hδlam1
+    · have := hN g
+      have hlogL := log_div_nonneg_witness hδlam0 hδlam1
       have hnn : 0 ≤ σ_lam g := by
         dsimp only [σ_lam]
         rw [sigmaLam_def, clientSensitivityLam_def]
         exact div_nonneg (mul_nonneg (div_nonneg (mul_nonneg hκ (hν_pos g).le)
           (Nat.cast_nonneg _)) (Real.sqrt_nonneg _)) hεlam.le
       exact (abs_of_nonneg hnn).symm ▸
-        sigmaLam_mono_nu hκ (N g) (hν_le g) hεlam hδlam0 hδlam1
+        sigmaLam_mono_nu hκ (N g) (hν_pos g).le (hν_le g) hεlam hδlam0 hδlam1
   have hbd := hunif η ν σ_M σ_lam (fun g ↦ ⟨hη_pos g, hη_le g⟩)
     (fun g ↦ ⟨(hν_pos g).le, hν_le g⟩) hσM_bound hσlam_bound
   have hpenM : ∀ (t : Fin T) (g : Fin G),
       ∫ ω, ‖subgradBertsekasM e γ
           ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau g)
-          ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde g)
+          ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde g)
           ((dpFedDROTrace e r κ γ ρ η ν α N samples
-            (traceXi ω) (traceZeta ω) t.1).lam_tilde g)‖ ^ 2
+            (traceXi ω) (traceZeta ω) t.1).lamTilde g)‖ ^ 2
           ∂(traceMeasure G K P T σ_M σ_lam) ≤ 2 * C ^ 2 := fun t g ↦
     (hbd t g).1.trans (by nlinarith [le_max_left C_unif 1, hCu0])
   have hpenLam : ∀ (t : Fin T) (g : Fin G),
       ∫ ω, |subgradBertsekasLam e γ
           ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau g)
-          ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde g)
+          ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde g)
           ((dpFedDROTrace e r κ γ ρ η ν α N samples
-            (traceXi ω) (traceZeta ω) t.1).lam_tilde g)| ^ 2
+            (traceXi ω) (traceZeta ω) t.1).lamTilde g)| ^ 2
           ∂(traceMeasure G K P T σ_M σ_lam) ≤ V ^ 2 := fun t g ↦
     (hbd t g).2.trans (by nlinarith [le_max_left V_unif 1, hVu0])
   exact ⟨C, hC_pos, V, hV_pos, hpenM, hpenLam,
@@ -248,18 +250,18 @@ theorem exists_ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin
           ((dpFedDROTrace e r κ γ ρ η ν α N samples
             (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).tau g)
           ((dpFedDROTrace e r κ γ ρ η ν α N samples
-            (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).M_tilde g)
+            (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).MTilde g)
           ((dpFedDROTrace e r κ γ ρ η ν α N samples
-            (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lam_tilde g)‖ ≤
+            (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lamTilde g)‖ ≤
           Real.sqrt 2 * C) ∧
       (∀ (ω : RademacherTraceSpace G K P T) (t : Fin T) (g : Fin G),
         |subgradBertsekasLam e γ
           ((dpFedDROTrace e r κ γ ρ η ν α N samples
             (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).tau g)
           ((dpFedDROTrace e r κ γ ρ η ν α N samples
-            (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).M_tilde g)
+            (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).MTilde g)
           ((dpFedDROTrace e r κ γ ρ η ν α N samples
-            (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lam_tilde g)| ≤ V) ∧
+            (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lamTilde g)| ≤ V) ∧
       ∫ ω, ergodicConvergenceMetric e r κ γ ρ η ν α N samples
           (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) T β M_star lam_star
           ∂(rademacherTraceMeasure G K P T) ≤
@@ -282,20 +284,25 @@ theorem exists_ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin
   let ν := fun g ↦ nuStep (c_lam g) T (r g) κ V (N g) ε_lam δ_lam
   let σ_M := fun g ↦ sigmaM L (N g) ρ (η g) ε_M δ_M
   let σ_lam := fun g ↦ sigmaLam κ (ν g) (N g) ε_lam δ_lam
-  have hη_pos : ∀ g, 0 < η g := fun g ↦
-    etaStep_pos hcM hT hL.le hC_pos K P (N g) ε_M hδM0 hδM1
-  have hν_pos : ∀ g, 0 < ν g := fun g ↦
-    nuStep_pos (hclam g) hT (r g) hκ hV_pos (N g) ε_lam hδlam0 hδlam1
-  have hη_le : ∀ g, η g ≤ η_max g := fun g ↦
-    etaStep_antitone_C hcM.le hT hL.le zero_lt_one hC1 K P (N g) ε_M hδM0 hδM1
-  have hν_le : ∀ g, ν g ≤ ν_max g := fun g ↦
-    nuStep_antitone_V (hclam g).le hT (r g) hκ zero_lt_one hV1 (N g) ε_lam hδlam0 hδlam1
+  have hη_pos : ∀ g, 0 < η g := fun g ↦ by
+    have := hN g
+    exact etaStep_pos hcM hT hL.le hC_pos K P (N g) hεM hδM0 hδM1
+  have hν_pos : ∀ g, 0 < ν g := fun g ↦ by
+    have := hN g
+    exact nuStep_pos (hclam g) hT (r g) hκ hV_pos (N g) hεlam hδlam0 hδlam1
+  have hη_le : ∀ g, η g ≤ η_max g := fun g ↦ by
+    have := hN g
+    exact etaStep_antitone_C hcM.le hT hL.le zero_lt_one hC1 K P (N g) hεM hδM0 hδM1
+  have hν_le : ∀ g, ν g ≤ ν_max g := fun g ↦ by
+    have := hN g
+    exact nuStep_antitone_V (hclam g).le hT (r g) hκ zero_lt_one hV1 (N g) hεlam hδlam0 hδlam1
   have hσM_bound : ∀ g, |σ_M g| ≤ σ_M_max g := fun g ↦ by
-    have hnn : 0 ≤ σ_M g := by
-      have := hN g; exact (sigmaM_pos hL (N g) hρ (hη_pos g) hεM hδM0 hδM1).le
+    have := hN g
+    have hnn : 0 ≤ σ_M g := (sigmaM_pos hL (N g) hρ (hη_pos g) hεM hδM0 hδM1).le
     exact (abs_of_nonneg hnn).symm ▸
       sigmaM_mono_eta hL.le (N g) hρ (hη_pos g) (hη_le g) hεM hδM0 hδM1
   have hσlam_bound : ∀ g, |σ_lam g| ≤ σ_lam_max g := fun g ↦ by
+    have := hN g
     have hlog := log_div_nonneg_witness hδlam0 hδlam1
     have hnn : 0 ≤ σ_lam g := by
       dsimp only [σ_lam]
@@ -303,7 +310,7 @@ theorem exists_ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin
       exact div_nonneg (mul_nonneg (div_nonneg (mul_nonneg hκ (hν_pos g).le)
         (Nat.cast_nonneg _)) (Real.sqrt_nonneg _)) hεlam.le
     exact (abs_of_nonneg hnn).symm ▸
-      sigmaLam_mono_nu hκ (N g) (hν_le g) hεlam hδlam0 hδlam1
+      sigmaLam_mono_nu hκ (N g) (hν_pos g).le (hν_le g) hεlam hδlam0 hδlam1
   have hbd := hunif η ν σ_M σ_lam (fun g ↦ ⟨hη_pos g, hη_le g⟩)
     (fun g ↦ ⟨(hν_pos g).le, hν_le g⟩) hσM_bound hσlam_bound
   have hpenM : ∀ (ω : RademacherTraceSpace G K P T) (t : Fin T) (g : Fin G),
@@ -311,9 +318,9 @@ theorem exists_ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin
         ((dpFedDROTrace e r κ γ ρ η ν α N samples
           (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).tau g)
         ((dpFedDROTrace e r κ γ ρ η ν α N samples
-          (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).M_tilde g)
+          (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).MTilde g)
         ((dpFedDROTrace e r κ γ ρ η ν α N samples
-          (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lam_tilde g)‖ ≤
+          (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lamTilde g)‖ ≤
         Real.sqrt 2 * C := fun ω t g ↦
     (hbd ω t g).1.trans (mul_le_mul_of_nonneg_left (le_max_left C_rad 1) (Real.sqrt_nonneg 2))
   have hpenLam : ∀ (ω : RademacherTraceSpace G K P T) (t : Fin T) (g : Fin G),
@@ -321,9 +328,9 @@ theorem exists_ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin
         ((dpFedDROTrace e r κ γ ρ η ν α N samples
           (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).tau g)
         ((dpFedDROTrace e r κ γ ρ η ν α N samples
-          (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).M_tilde g)
+          (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).MTilde g)
         ((dpFedDROTrace e r κ γ ρ η ν α N samples
-          (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lam_tilde g)| ≤ V := fun ω t g ↦
+          (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lamTilde g)| ≤ V := fun ω t g ↦
     (hbd ω t g).2.trans (le_max_left V_rad 1)
   exact ⟨C, hC_pos, V, hV_pos, hpenM, hpenLam,
     ergodic_convergence_dp_fed_dro_rademacher e r N samples M_star lam_star hN hγ hρ hκ hα
@@ -345,12 +352,12 @@ private lemma norm_toLp_pi_single_zero {P : ℕ} [NeZero P] :
     · intro h; exact absurd (Finset.mem_univ 0) h
   rw [hsum, Real.sqrt_one]
 
-/-- Normalized canonical feature map on `Fin 13 → ℝ` with Section `\label{sec:pump}`
+/-- Normalized canonical feature map on `Fin 13 → ℝ` with Section 7.1
 (`arXiv:2610.13631v1`, lines 720–733) hyperparameters `T = 150`, `K = 4`, `P = 13`, `G = 4`,
 `α_g = 1/4`, `r_g = 1/10`, `κ = 1/2`, `ρ = 4/5`, `γ = 1/10`, `β = 2/5`, `L = 1`, `c_M = 2`,
 `c_{λ,g} = 6`, `ε = 1/10`, `ε_M = √(19/20) / 10`, `ε_λ = √(1/20) / 10`, `δ = 10⁻⁶`, and unit-norm
 one-hot samples across 4 clients; `pump_experiment_nonvacuity_witness` jointly inhabits Theorem 1,
-Theorem 2, Algorithm 1 (Propositions 1–2), Algorithm 2 (`lem:bounded_traj`), Rademacher Theorem 3,
+Theorem 2, Algorithm 1 (Propositions 1–2), Algorithm 2 (Lemma 5), Rademacher Theorem 3,
 and Gaussian `L²` Theorem 3 on these concrete domain carriers. -/
 theorem pump_experiment_nonvacuity_witness :
     let e : (Fin 13 → ℝ) ≃ₗ[ℝ] (Fin 13 → ℝ) := LinearEquiv.refl ℝ (Fin 13 → ℝ)
@@ -375,7 +382,7 @@ theorem pump_experiment_nonvacuity_witness :
     let P₀ : Fin 4 → Measure ((Fin 13 → ℝ) × EuclideanSpace ℝ (Fin 4)) :=
       fun g ↦ uniformProbMeasure (samples g)
     let init1 : NonPrivateFedDROState 4 13 4 :=
-      { M := 0, M_g := fun _ ↦ 0, lam_g := fun _ ↦ 0, μ_g := fun _ ↦ 0 }
+      { M := 0, Mg := fun _ ↦ 0, lamG := fun _ ↦ 0, μg := fun _ ↦ 0 }
     let M_prev_fn : ∀ t : Fin 150, ClientPrefixTranscript 4 13 150 t → Matrix (Fin 4) (Fin 13) ℝ :=
       fun _ _ ↦ 0
     let mu_prev_fn : ∀ t : Fin 150, ClientPrefixTranscript 4 13 150 t → Matrix (Fin 4) (Fin 13) ℝ :=
@@ -401,13 +408,13 @@ theorem pump_experiment_nonvacuity_witness :
             M_prev_fn mu_prev_fn hM_prev hmu_prev (fun n ↦ (D_g n).1))
         (composedPrivacyEps 150 ε_M ε_lam δ δ) δ) ∧
     ((∑ g : Fin 4, ENNReal.ofReal (α g) • P₀ g) ∈ mixtureWassersteinAmbiguitySet r κ P₀ ∧
-      ∑ g : Fin 4, α g • (nonPrivateFedDROTrace e α r κ ρ samples init1 150).μ_g g = 0 ∧
+      ∑ g : Fin 4, α g • (nonPrivateFedDROTrace e α r κ ρ samples init1 150).μg g = 0 ∧
       ∑ g : Fin 4, α g •
         (dpFedDROTrace e r κ γ ρ (fun _ ↦ 1 / 10) (fun _ ↦ 1 / 10) α N samples
           (fun _ _ ↦ 0) (fun _ _ ↦ 0) 150).mu g = 0 ∧
       (∃ E_T > 0, ∀ (g : Fin 4) (t : ℕ), t ≤ 150 →
         ‖(dpFedDROTrace e r κ γ ρ (fun _ ↦ 1 / 10) (fun _ ↦ 1 / 10) α N samples
-          (fun _ _ ↦ 0) (fun _ _ ↦ 0) t).M_tilde g‖ ≤ E_T)) ∧
+          (fun _ _ ↦ 0) (fun _ _ ↦ 0) t).MTilde g‖ ≤ E_T)) ∧
     (∃ C > 0, ∃ V > 0,
       let η := fun g ↦ etaStep c_M 150 L C 4 13 (N g) ε_M δ
       let ν := fun g ↦ nuStep (c_lam g) 150 (r g) κ V (N g) ε_lam δ
@@ -502,7 +509,7 @@ theorem pump_experiment_nonvacuity_witness :
       (by norm_num) hβ
     exact ⟨C, hC, V, hV, hbd⟩
 
-/-- Concrete Section `\label{sec:pump}` counterexample witnessing the discrepancy in Theorem 3:
+/-- Concrete Section 7.1 counterexample witnessing the discrepancy in Theorem 3:
 under calibrated Gaussian noise on `T = 150` rounds
 satisfying all standing hypotheses (`L = 1`, `‖e x_n‖_2 ≤ 1`, `y_n ∈ oneHotLabelSet 4`,
 `0 < ρ, γ, κ, η_g, ν_g, ε_λ`, `0 < δ ≤ 1`, `∑ α_g = 1`), no finite constant `V : ℝ` almost surely
@@ -533,19 +540,20 @@ theorem thm3_pump_gaussian_unboundedness_witness (V : ℝ) :
     ¬ (∀ᵐ ω ∂(traceMeasure 4 4 13 150 σ_M σ_lam), ∀ t : Fin 150,
       |subgradBertsekasLam e γ
         ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau 0)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde 0)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).lam_tilde 0)| ≤
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde 0)
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).lamTilde 0)| ≤
         V) := by
   intro e x_unit α r κ ρ γ L c_M c_lam ε_M ε_lam δ N samples η ν σ_M σ_lam
   have hN0 : NeZero (N 0) := ⟨by norm_num [N]⟩
+  have hεL0 : 0 < ε_lam := by dsimp [ε_lam]; positivity
   have hν0 : 0 < ν 0 :=
     nuStep_pos (by norm_num [c_lam]) (by norm_num) (r 0) (by norm_num [κ]) zero_lt_one (N 0)
-      ε_lam (by norm_num [δ]) (by norm_num [δ])
+      hεL0 (by norm_num [δ]) (by norm_num [δ])
   refine ⟨fun g _ ↦ ⟨norm_toLp_pi_single_zero, oneHotLabel_mem_oneHotLabelSet g⟩,
     by simp [α], ?_⟩
   exact not_ae_subgradBertsekasLam_le_calibrated (G := 4) (K := 4) (P := 13) (T := 150)
     (hT := by norm_num) e r (by norm_num [κ]) (by norm_num [γ]) ρ η ν α N samples σ_M σ_lam
-    0 hν0 (by dsimp [ε_lam]; positivity) (by norm_num [δ]) (by norm_num [δ]) rfl V
+    0 hν0 hεL0 (by norm_num [δ]) (by norm_num [δ]) rfl V
 
 end PumpWitness
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ehsan Roohi and Christopher J. McDevitt,
    "Regional accuracy of physics-informed neural networks (PINNs) for recirculation in a deep
-   lid-driven cavity", arXiv:2610.38814 (v1), https://arxiv.org/abs/2610.38814. Original paper
+   lid-driven cavity", arXiv:2610.38814 (v2), https://arxiv.org/abs/2610.38814. Original paper
    copyright (c) 2026 Ehsan Roohi, Christopher J. McDevitt, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2610_38814.CavityProblem
 # Spectral/hp Velocity-Correction Scheme, Comparison Grids, and Evaluation Metrics
 
 This module formalizes Section 4 of Roohi and McDevitt, *Regional accuracy of physics-informed
-neural networks (PINNs) for recirculation in a deep lid-driven cavity* (`arXiv:2610.38814v1`):
+neural networks (PINNs) for recirculation in a deep lid-driven cavity* (`arXiv:2610.38814v2`):
 
 1. **Spectral/hp element expansion and IMEX velocity-correction splitting**: tensor-product
    elemental expansion `(P + 1)²` modes (`49` for `P = 6` and `81` for `P = 8`), explicit multistep

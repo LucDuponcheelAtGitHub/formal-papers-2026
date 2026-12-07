@@ -27,19 +27,19 @@ This module formalizes Section 3 of Blackwood, Nik, and Nik
 (`arXiv:2606.14955`):
 
 - **Subsection 3.1**: Smoothness and monotonicity of the macroalgal
-  nullcline `y = M(x)` (`\eqref{f}`) and coral nullcline `x = K(y)` (`\eqref{K}`), boundary
-  intercepts `y_A, x_B, y_C, x_D` (`\eqref{yA}`--`\eqref{xD}`), strict monotonicity
-  (`\eqref{fprime}`, `\eqref{Kprime}`), `C¹` extension of `K` to `[0, y_C]` when `δ ≥ 1`, and
-  partial derivative signs (`\eqref{partials}`).
+  nullcline `y = M(x)` (Eq. (3.1)) and coral nullcline `x = K(y)` (Eq. (3.5)), boundary
+  intercepts `y_A, x_B, y_C, x_D` (Eqs. (3.2)--(3.7)), strict monotonicity
+  (Eq. (3.4), Eq. (3.8)), `C¹` extension of `K` to `[0, y_C]` when `δ ≥ 1`, and
+  partial derivative signs (Eq. (3.9)).
 - **Lemma 3.1**: Classification of boundary equilibria on
   `\partial\Omega = \overline{\Omega} \setminus \Omega` into `O = (0, 0)`, `B = (x_B, 0)`, and
   `C = (0, y_C)`.
 - **Lemma 3.2**: Unconditional instability of `O = (0, 0)` as an unstable
   node under `(GA)`.
 - **Theorem 3.3**: Local stability switching of `B = (x_B, 0)` across
-  `g₁ = γ(a + m₀)/(a + b) - n` (`\eqref{g1}`).
+  `g₁ = γ(a + m₀)/(a + b) - n` (Eq. (3.11)).
 - **Theorem 3.5**: Local stability switching of `C = (0, y_C)` across
-  `g₀ = (1 - y_C)(γ - n + (a - γ) y_C)` (`\eqref{g0}`).
+  `g₀ = (1 - y_C)(γ - n + (a - γ) y_C)` (Eq. (3.12)).
 - **Lemma 3.7**: Strict threshold ordering `0 < g₀ < g₁ < γ - n` under
   `(GA)`.
 - **Remark 3.8**: Monotonicity of critical eigenvalues in `g`,
@@ -96,7 +96,7 @@ theorem contDiff_macroNullcline {p : ModelParams} (h : GeneralAssumptions p) :
     contDiff_const.sub (contDiff_const.mul contDiff_id)
   exact (hlin.sub hsqrt).div_const (2 * (p.γ - p.a))
 
-/-- The macroalgal nullcline branch `M(x)` lies strictly below `1` for all `x ∈ ℝ` (`\eqref{f}`). -/
+/-- The macroalgal nullcline branch `M(x)` lies strictly below `1` for all `x ∈ ℝ` (Eq. (3.1)). -/
 theorem macroNullcline_lt_one {p : ModelParams} (h : GeneralAssumptions p) (x : ℝ) :
     macroNullcline p x < 1 := by
   have hγa : 0 < 2 * (p.γ - p.a) := mul_pos two_pos h.γ_sub_a_pos
@@ -107,7 +107,7 @@ theorem macroNullcline_lt_one {p : ModelParams} (h : GeneralAssumptions p) (x : 
   linarith
 
 /-- For `y < 1`, the macroalgal per-capita growth factor `F(x, y)` vanishes if and only if
-`y = M(x)` (`\eqref{f}`). -/
+`y = M(x)` (Eq. (3.1)). -/
 theorem macroFactor_eq_zero_iff {p : ModelParams} (h : GeneralAssumptions p) (x : ℝ) {y : ℝ}
     (hy : y < 1) :
     macroFactor p x y = 0 ↔ y = macroNullcline p x := by
@@ -153,7 +153,7 @@ theorem macroFactor_eq_zero_iff {p : ModelParams} (h : GeneralAssumptions p) (x 
       rw [hquad, sub_self, zero_mul, mul_zero]
     exact (mul_eq_zero.mp h0).resolve_right (sub_ne_zero.mpr (macroNullcline_lt_one h x).ne')
 
-/-- Under `(GA)`, the `y`-intercept `y_A = M(0)` lies in `(0, 1)` (`\eqref{yA}`). -/
+/-- Under `(GA)`, the `y`-intercept `y_A = M(0)` lies in `(0, 1)` (Eq. (3.2)). -/
 theorem yA_mem_Ioo {p : ModelParams} (h : GeneralAssumptions p) : yA p ∈ Ioo (0 : ℝ) 1 := by
   refine ⟨?_, ?_⟩
   · rw [yA_def, macroNullcline_apply]
@@ -185,7 +185,7 @@ theorem yA_pos {p : ModelParams} (h : GeneralAssumptions p) : 0 < yA p :=
 theorem yA_lt_one {p : ModelParams} (h : GeneralAssumptions p) : yA p < 1 :=
   (yA_mem_Ioo h).2
 
-/-- Under `(GA)`, the `x`-intercept `x_B = 1 - (g + n)/γ` lies in `(0, 1)` (`\eqref{xB}`). -/
+/-- Under `(GA)`, the `x`-intercept `x_B = 1 - (g + n)/γ` lies in `(0, 1)` (Eq. (3.3)). -/
 theorem xB_mem_Ioo {p : ModelParams} (h : GeneralAssumptions p) : xB p ∈ Ioo (0 : ℝ) 1 := by
   rw [xB_def, mem_Ioo]
   refine ⟨?_, ?_⟩
@@ -200,7 +200,7 @@ theorem xB_pos {p : ModelParams} (h : GeneralAssumptions p) : 0 < xB p :=
 theorem xB_lt_one {p : ModelParams} (h : GeneralAssumptions p) : xB p < 1 :=
   (xB_mem_Ioo h).2
 
-/-- The macroalgal nullcline vanishes at `x = x_B`: `M(x_B) = 0` (`\eqref{xB}`). -/
+/-- The macroalgal nullcline vanishes at `x = x_B`: `M(x_B) = 0` (Eq. (3.3)). -/
 theorem macroNullcline_xB_eq_zero {p : ModelParams} (h : GeneralAssumptions p) :
     macroNullcline p (xB p) = 0 := by
   symm
@@ -208,7 +208,7 @@ theorem macroNullcline_xB_eq_zero {p : ModelParams} (h : GeneralAssumptions p) :
   field_simp [h.γ_pos.ne']
   ring
 
-/-- Derivative formula `\eqref{fprime}` for the macroalgal nullcline `M(x)` on `ℝ`. -/
+/-- Derivative formula Eq. (3.4) for the macroalgal nullcline `M(x)` on `ℝ`. -/
 theorem hasDerivAt_macroNullcline {p : ModelParams} (h : GeneralAssumptions p) (x : ℝ) :
     HasDerivAt (macroNullcline p)
       (-(p.γ / (2 * (p.γ - p.a))) *
@@ -252,7 +252,7 @@ theorem deriv_macroNullcline_eq {p : ModelParams} (h : GeneralAssumptions p) (x 
           Real.sqrt ((p.γ * x + p.n - p.a) ^ 2 + 4 * p.g * (p.γ - p.a))) :=
   (hasDerivAt_macroNullcline h x).deriv
 
-/-- Strict negativity of `M'(x)` on `ℝ` (`\eqref{fprime}`). -/
+/-- Strict negativity of `M'(x)` on `ℝ` (Eq. (3.4)). -/
 theorem deriv_macroNullcline_neg {p : ModelParams} (h : GeneralAssumptions p) (x : ℝ) :
     deriv (macroNullcline p) x < 0 := by
   rw [deriv_macroNullcline_eq h x]
@@ -272,7 +272,7 @@ theorem deriv_macroNullcline_neg {p : ModelParams} (h : GeneralAssumptions p) (x
     div_pos h.γ_pos (mul_pos two_pos h.γ_sub_a_pos)
   nlinarith
 
-/-- The macroalgal nullcline `M` is strictly decreasing on `ℝ` (`\eqref{fprime}`). -/
+/-- The macroalgal nullcline `M` is strictly decreasing on `ℝ` (Eq. (3.4)). -/
 theorem strictAnti_macroNullcline {p : ModelParams} (h : GeneralAssumptions p) :
     StrictAnti (macroNullcline p) :=
   strictAnti_of_deriv_neg (deriv_macroNullcline_neg h)
@@ -288,7 +288,7 @@ theorem macroNullcline_mem_Ioo {p : ModelParams} (h : GeneralAssumptions p) {x :
   · exact (hanti hx.1).trans (by rw [← yA_def]; exact yA_lt_one h)
 
 /-- The coral per-capita growth factor `G(x, y)` vanishes if and only if `x = K(y)`
-(`\eqref{K}`). -/
+(Eq. (3.5)). -/
 theorem coralFactor_eq_zero_iff {p : ModelParams} (h : GeneralAssumptions p) (x y : ℝ) :
     coralFactor p x y = 0 ↔ x = coralNullcline p y := by
   have hab : p.a + p.b ≠ 0 := h.a_add_b_pos.ne'
@@ -302,7 +302,7 @@ theorem coralFactor_eq_zero_iff {p : ModelParams} (h : GeneralAssumptions p) (x 
     ring
 
 /-- Under `(GA)`, the `x`-intercept `x_D = K(0) = (b - m₀)/(a + b)` lies in `(0, 1)`
-(`\eqref{xD}`). -/
+(Eq. (3.7)). -/
 theorem xD_mem_Ioo {p : ModelParams} (h : GeneralAssumptions p) : xD p ∈ Ioo (0 : ℝ) 1 := by
   rw [xD_def, coralNullcline_apply, Real.zero_rpow h.δ_pos.ne', mem_Ioo]
   refine ⟨?_, ?_⟩
@@ -317,7 +317,7 @@ theorem xD_pos {p : ModelParams} (h : GeneralAssumptions p) : 0 < xD p :=
 theorem xD_lt_one {p : ModelParams} (h : GeneralAssumptions p) : xD p < 1 :=
   (xD_mem_Ioo h).2
 
-/-- The coral nullcline vanishes at `y = y_C`: `K(y_C) = 0` (`\eqref{yC}`). -/
+/-- The coral nullcline vanishes at `y = y_C`: `K(y_C) = 0` (Eq. (3.6)). -/
 theorem coralNullcline_yC_eq_zero {p : ModelParams} (h : GeneralAssumptions p) :
     coralNullcline p (yC p) = 0 := by
   rw [coralNullcline_apply]
@@ -326,7 +326,7 @@ theorem coralNullcline_yC_eq_zero {p : ModelParams} (h : GeneralAssumptions p) :
   have hnum : p.b - p.m₀ - p.b * yC p - p.d * yC p ^ p.δ = 0 := by linarith
   rw [hnum, zero_div]
 
-/-- Derivative formula `\eqref{Kprime}` for the coral nullcline `K(y)` on `(0, ∞)`. -/
+/-- Derivative formula Eq. (3.8) for the coral nullcline `K(y)` on `(0, ∞)`. -/
 theorem hasDerivAt_coralNullcline {p : ModelParams} (h : GeneralAssumptions p) {y : ℝ}
     (hy : 0 < y) :
     HasDerivAt (coralNullcline p) (-(p.b + p.δ * p.d * y ^ (p.δ - 1)) / (p.a + p.b)) y := by
@@ -348,7 +348,7 @@ theorem deriv_coralNullcline_eq {p : ModelParams} (h : GeneralAssumptions p) {y 
     deriv (coralNullcline p) y = -(p.b + p.δ * p.d * y ^ (p.δ - 1)) / (p.a + p.b) :=
   (hasDerivAt_coralNullcline h hy).deriv
 
-/-- Strict negativity of `K'(y)` for `y > 0` (`\eqref{Kprime}`). -/
+/-- Strict negativity of `K'(y)` for `y > 0` (Eq. (3.8)). -/
 theorem deriv_coralNullcline_neg {p : ModelParams} (h : GeneralAssumptions p) {y : ℝ}
     (hy : 0 < y) :
     deriv (coralNullcline p) y < 0 := by
@@ -358,7 +358,7 @@ theorem deriv_coralNullcline_neg {p : ModelParams} (h : GeneralAssumptions p) {y
   have hterm : 0 < p.δ * p.d * y ^ (p.δ - 1) := mul_pos (mul_pos h.δ_pos h.d_pos) hpow
   linarith [h.b_pos]
 
-/-- The coral nullcline `K` is strictly decreasing on `[0, ∞)` (`\eqref{Kprime}`). -/
+/-- The coral nullcline `K` is strictly decreasing on `[0, ∞)` (Eq. (3.8)). -/
 theorem strictAntiOn_coralNullcline {p : ModelParams} (h : GeneralAssumptions p) :
     StrictAntiOn (coralNullcline p) (Ici (0 : ℝ)) := by
   have hcont : ContinuousOn (coralNullcline p) (Ici (0 : ℝ)) :=
@@ -390,7 +390,7 @@ theorem coralNullcline_mem_Ioo {p : ModelParams} (h : GeneralAssumptions p) {y :
     exact hanti hy.1.le (yC_pos h).le hy.2
   · exact (hanti le_rfl hy.1.le hy.1).trans (by rw [← xD_def]; exact xD_lt_one h)
 
-/-- Partial derivative `∂_y F(x, y) = (a - γ) - g / (1 - y)^2` for `y ≠ 1` (`\eqref{partials}`). -/
+/-- Partial derivative `∂_y F(x, y) = (a - γ) - g / (1 - y)^2` for `y ≠ 1` (Eq. (3.9)). -/
 theorem hasDerivAt_macroFactor_snd (p : ModelParams) (x : ℝ) {y : ℝ} (hy : y ≠ 1) :
     HasDerivAt (fun t : ℝ ↦ macroFactor p x t) (p.a - p.γ - p.g / (1 - y) ^ 2) y := by
   have h1y : 1 - y ≠ 0 := sub_ne_zero.mpr hy.symm
@@ -407,7 +407,7 @@ theorem hasDerivAt_macroFactor_snd (p : ModelParams) (x : ℝ) {y : ℝ} (hy : y
   field_simp [h1y]
   ring
 
-/-- Strict negativity `∂_y F(x, y) < 0` for `y < 1` (`\eqref{partials}`). -/
+/-- Strict negativity `∂_y F(x, y) < 0` for `y < 1` (Eq. (3.9)). -/
 theorem deriv_macroFactor_snd_neg {p : ModelParams} (h : GeneralAssumptions p) (x : ℝ) {y : ℝ}
     (hy : y < 1) :
     deriv (fun t : ℝ ↦ macroFactor p x t) y < 0 := by
@@ -416,7 +416,7 @@ theorem deriv_macroFactor_snd_neg {p : ModelParams} (h : GeneralAssumptions p) (
   have hfrac : 0 < p.g / (1 - y) ^ 2 := div_pos h.g_pos hsq
   linarith [h.γ_sub_a_pos]
 
-/-- Partial derivative `∂_y G(x, y) = -(b + δ d y^{δ - 1})` for `y > 0` (`\eqref{partials}`). -/
+/-- Partial derivative `∂_y G(x, y) = -(b + δ d y^{δ - 1})` for `y > 0` (Eq. (3.9)). -/
 theorem hasDerivAt_coralFactor_snd (p : ModelParams) (x : ℝ) {y : ℝ} (hy : 0 < y) :
     HasDerivAt (fun t : ℝ ↦ coralFactor p x t) (-(p.b + p.δ * p.d * y ^ (p.δ - 1))) y := by
   have hrpow : HasDerivAt (fun t : ℝ ↦ t ^ p.δ) (p.δ * y ^ (p.δ - 1)) y :=
@@ -428,7 +428,7 @@ theorem hasDerivAt_coralFactor_snd (p : ModelParams) (x : ℝ) {y : ℝ} (hy : 0
   refine (hlin.fun_sub (hrpow.const_mul p.d)).congr_deriv ?_
   ring
 
-/-- Strict negativity `∂_y G(x, y) < 0` for `y > 0` (`\eqref{partials}`). -/
+/-- Strict negativity `∂_y G(x, y) < 0` for `y > 0` (Eq. (3.9)). -/
 theorem deriv_coralFactor_snd_neg {p : ModelParams} (h : GeneralAssumptions p) (x : ℝ) {y : ℝ}
     (hy : 0 < y) :
     deriv (fun t : ℝ ↦ coralFactor p x t) y < 0 := by
@@ -491,7 +491,7 @@ theorem contDiffOn_coralNullcline_Icc_of_one_le (p : ModelParams) (hδ : 1 ≤ p
     · rw [Real.rpow_sub_one hy0 p.δ, mul_div_cancel₀ _ hy0]
 
 /-- Fréchet derivative `Df(x, y) = J(x, y)` of `planarField p` at any `(x, y)` with `y ≠ 1`
-(`\eqref{Jac}`). -/
+(Eq. (3.10)). -/
 theorem hasFDerivAt_planarField {p : ModelParams} (hδ : 0 < p.δ) {x y : ℝ} (hy : y ≠ 1) :
     HasFDerivAt (planarField p) (ODE.prodMatrixCLM (planarJacobian p x y)) (x, y) := by
   have h1y : 1 - y ≠ 0 := sub_ne_zero.mpr hy.symm
@@ -652,11 +652,11 @@ theorem eqC_mem_frontier_bioRegion {p : ModelParams} (h : GeneralAssumptions p) 
   have hyC := yC_mem_Ioo h
   simp [eqC_def, mem_closedBioRegion_iff, mem_bioRegion_iff, hyC.1.le, hyC.2.le]
 
-/-- `O = (0, 0)` is an equilibrium of `\eqref{dxdy}`. -/
+/-- `O = (0, 0)` is an equilibrium of Eq. (2.5). -/
 theorem isEquilibrium_eqO (p : ModelParams) : IsEquilibrium p eqO := by
   simp [isEquilibrium_iff, eqO_def, planarField_apply]
 
-/-- `B = (x_B, 0)` is an equilibrium of `\eqref{dxdy}` under `(GA)`. -/
+/-- `B = (x_B, 0)` is an equilibrium of Eq. (2.5) under `(GA)`. -/
 theorem isEquilibrium_eqB {p : ModelParams} (h : GeneralAssumptions p) :
     IsEquilibrium p (eqB p) := by
   rw [isEquilibrium_iff, eqB_def, planarField_apply, Prod.mk_eq_zero]
@@ -664,7 +664,7 @@ theorem isEquilibrium_eqB {p : ModelParams} (h : GeneralAssumptions p) :
   rw [macroFactor_eq_zero_iff h (xB p) zero_lt_one]
   exact (macroNullcline_xB_eq_zero h).symm
 
-/-- `C = (0, y_C)` is an equilibrium of `\eqref{dxdy}` under `(GA)`. -/
+/-- `C = (0, y_C)` is an equilibrium of Eq. (2.5) under `(GA)`. -/
 theorem isEquilibrium_eqC {p : ModelParams} (h : GeneralAssumptions p) :
     IsEquilibrium p (eqC p) := by
   rw [isEquilibrium_iff, eqC_def, planarField_apply, Prod.mk_eq_zero]
@@ -761,7 +761,7 @@ theorem boundary_equilibria_iff {p : ModelParams} (h : GeneralAssumptions p) {q 
     · exact isEquilibrium_eqB h
     · exact isEquilibrium_eqC h
 
-/-- **Lemma 3.1 (`\label{lem:boundary}`, topological `frontier` form)**: Equilibria on
+/-- **Lemma 3.1 (topological `frontier` form)**: Equilibria on
 `frontier bioRegion` (`∂Ω`) are precisely `O`, `B`, and `C`. -/
 theorem boundary_equilibria_frontier_iff {p : ModelParams} (h : GeneralAssumptions p) {q : ℝ × ℝ}
     (hq : q ∈ frontier bioRegion) :
@@ -776,7 +776,8 @@ theorem planarJacobian_eqO {p : ModelParams} (h : GeneralAssumptions p) :
     planarJacobian p 0 0 = !![p.γ - p.n - p.g, 0; 0, p.b - p.m₀] := by
   rw [planarJacobian_def]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [Real.zero_rpow h.δ_pos.ne']
+  fin_cases i <;> fin_cases j <;>
+    simp [macroFactor_apply, coralFactor_apply, Real.zero_rpow h.δ_pos.ne']
 
 /-- Trace of `J(0, 0)` at `O = (0, 0)`. -/
 theorem planarJacobian_eqO_trace {p : ModelParams} (h : GeneralAssumptions p) :
@@ -798,7 +799,7 @@ theorem planarJacobian_eqO_charpoly_re_pos {p : ModelParams} (h : GeneralAssumpt
   exact ⟨add_pos (by linarith [h.n_lt_γ_sub_g]) h.b_sub_m₀_pos,
     mul_pos (by linarith [h.n_lt_γ_sub_g]) h.b_sub_m₀_pos⟩
 
-/-- **Lemma 3.2 (`\label{lem:stabO}`, eigenvalue classification)**: Under `(GA)`, `O = (0, 0)` is an
+/-- **Lemma 3.2 (eigenvalue classification)**: Under `(GA)`, `O = (0, 0)` is an
 unstable node (`IsEquilibrium`, `tr J > 0`, `det J > 0`, `tr J ^ 2 - 4 det J ≥ 0`). -/
 theorem isUnstableNode_eqO {p : ModelParams} (h : GeneralAssumptions p) :
     IsUnstableNode p eqO := by
@@ -814,8 +815,8 @@ theorem isUnstableNode_eqO {p : ModelParams} (h : GeneralAssumptions p) :
   rw [hdisc]
   exact sq_nonneg _
 
-/-- **Lemma 3.2 (`\label{lem:stabO}`, Lyapunov instability)**: Under `(GA)`, `O = (0, 0)` is not
-Lyapunov stable for `\eqref{dxdy}`. -/
+/-- **Lemma 3.2 (Lyapunov instability)**: Under `(GA)`, `O = (0, 0)` is not
+Lyapunov stable for Eq. (2.5). -/
 theorem not_isLyapunovStable_eqO {p : ModelParams} (h : GeneralAssumptions p) :
     ¬ ODE.IsLyapunovStable (planarField p) eqO := by
   intro hstab
@@ -882,7 +883,7 @@ theorem not_isLyapunovStable_eqO {p : ModelParams} (h : GeneralAssumptions p) :
 
 /-! ### 5. Stability Switching of `B = (x_B, 0)` (Theorem 3.3) -/
 
-/-- Under `(GA)`, the upper grazing threshold `g₁` satisfies `0 < g₁ < γ - n` (`\eqref{g1}`). -/
+/-- Under `(GA)`, the upper grazing threshold `g₁` satisfies `0 < g₁ < γ - n` (Eq. (3.11)). -/
 theorem g1_mem_Ioo {p : ModelParams} (h : GeneralAssumptions p) :
     0 < g1 p ∧ g1 p < p.γ - p.n := by
   refine ⟨sub_pos.mpr h.n_lt_threshold, ?_⟩
@@ -892,7 +893,7 @@ theorem g1_mem_Ioo {p : ModelParams} (h : GeneralAssumptions p) :
     nlinarith [h.γ_pos, h.m₀_lt_b]
   linarith
 
-/-- Upper triangular Jacobian `J(x_B, 0)` at `B = (x_B, 0)` (`\eqref{Jac}`). -/
+/-- Upper triangular Jacobian `J(x_B, 0)` at `B = (x_B, 0)` (Eq. (3.10)). -/
 theorem planarJacobian_eqB {p : ModelParams} (h : GeneralAssumptions p) :
     planarJacobian p (xB p) 0 =
       !![-(p.γ - p.g - p.n), xB p * (p.a - p.γ - p.g);
@@ -900,16 +901,16 @@ theorem planarJacobian_eqB {p : ModelParams} (h : GeneralAssumptions p) :
   rw [planarJacobian_def]
   ext i j
   fin_cases i <;> fin_cases j
-  · simp [xB_def]
+  · simp [macroFactor_apply, xB_def]
     field_simp [h.γ_pos.ne']
     ring
   · simp [xB_def]
   · simp
-  · simp [xB_def, Real.zero_rpow h.δ_pos.ne']
+  · simp [coralFactor_apply, g1_apply, xB_def, Real.zero_rpow h.δ_pos.ne']
     field_simp [h.γ_pos.ne', h.a_add_b_pos.ne']
     ring
 
-/-- **Theorem 3.3 (`\label{thm:stabB}`, parametric form in `g'`)**: Under `(GA)`,
+/-- **Theorem 3.3 (parametric form in `g'`)**: Under `(GA)`,
 `0 < g₁ < γ - n`, and for any grazing rate `g' ∈ (0, γ - n)` (setting `p' := p.withGrazing g'`):
 - if `g' < g₁`, `B(p')` is a stable node and locally asymptotically stable;
 - if `g₁ < g'`, `B(p')` is a saddle and not Lyapunov stable;
@@ -977,7 +978,7 @@ theorem thm_stabB {p : ModelParams} (h : GeneralAssumptions p) {g' : ℝ}
     exact ⟨hnh, not_isHyperbolicSingularity_of_isNonhyperbolic hp'.δ_pos
       (by simp [eqB_def]) hnh⟩
 
-/-- **Theorem 3.3 (`\label{thm:stabB}`, direct specialization at `p.g`)**: Threshold bounds
+/-- **Theorem 3.3 (direct specialization at `p.g`)**: Threshold bounds
 `0 < g₁ < γ - n` and stability regime of `B = (x_B, 0)` for `p` itself. -/
 theorem thm_stabB_self {p : ModelParams} (h : GeneralAssumptions p) :
     (0 < g1 p ∧ g1 p < p.γ - p.n) ∧
@@ -998,7 +999,7 @@ theorem thm_stabB_self {p : ModelParams} (h : GeneralAssumptions p) :
 
 /-! ### 6. Stability Switching of `C = (0, y_C)` (Theorem 3.5) -/
 
-/-- Under `(GA)`, the lower grazing threshold `g₀` is strictly positive (`\eqref{g0}`). -/
+/-- Under `(GA)`, the lower grazing threshold `g₀` is strictly positive (Eq. (3.12)). -/
 theorem g0_pos {p : ModelParams} (h : GeneralAssumptions p) : 0 < g0 p := by
   rw [g0_apply]
   have hyC := yC_mem_Ioo h
@@ -1010,7 +1011,7 @@ theorem g0_pos {p : ModelParams} (h : GeneralAssumptions p) : 0 < g0 p := by
     exact add_pos h.a_sub_n_pos (mul_pos h.γ_sub_a_pos h1)
   exact mul_pos h1 h2
 
-/-- Lower triangular Jacobian `J(0, y_C)` at `C = (0, y_C)` (`\eqref{Jac}`). -/
+/-- Lower triangular Jacobian `J(0, y_C)` at `C = (0, y_C)` (Eq. (3.10)). -/
 theorem planarJacobian_eqC {p : ModelParams} (h : GeneralAssumptions p) :
     planarJacobian p 0 (yC p) =
       !![(g0 p - p.g) / (1 - yC p), 0;
@@ -1023,7 +1024,7 @@ theorem planarJacobian_eqC {p : ModelParams} (h : GeneralAssumptions p) :
   rw [planarJacobian_def]
   ext i j
   fin_cases i <;> fin_cases j
-  · simp
+  · simp [macroFactor_apply, g0_apply]
     field_simp [h1y]
   · simp
   · simp
@@ -1034,7 +1035,7 @@ theorem planarJacobian_eqC {p : ModelParams} (h : GeneralAssumptions p) :
     field_simp [hy0]
     linarith
 
-/-- **Theorem 3.5 (`\label{thm:stabC}`, parametric form in `g'`)**: Under `(GA)`, for any
+/-- **Theorem 3.5 (parametric form in `g'`)**: Under `(GA)`, for any
 grazing rate `g' ∈ (0, γ - n)` (setting `p' := p.withGrazing g'`):
 - if `g₀ < g'`, `C(p')` is a stable node and locally asymptotically stable;
 - if `g' < g₀`, `C(p')` is a saddle and not Lyapunov stable;
@@ -1115,7 +1116,7 @@ theorem thm_stabC {p : ModelParams} (h : GeneralAssumptions p) {g' : ℝ}
       rw [hdet_eq, heq, sub_self, zero_div, zero_mul]
     exact ⟨hnh, not_isHyperbolicSingularity_of_isNonhyperbolic hp'.δ_pos hyC_ne1 hnh⟩
 
-/-- **Theorem 3.5 (`\label{thm:stabC}`, direct specialization at `p.g`)**: Positivity `g₀ > 0` and
+/-- **Theorem 3.5 (direct specialization at `p.g`)**: Positivity `g₀ > 0` and
 stability regime of `C = (0, y_C)` for `p` itself. -/
 theorem thm_stabC_self {p : ModelParams} (h : GeneralAssumptions p) :
     0 < g0 p ∧
@@ -1191,7 +1192,7 @@ theorem thresholds_ordering {p : ModelParams} (h : GeneralAssumptions p) :
     0 < g0 p ∧ g0 p < g1 p ∧ g1 p < p.γ - p.n :=
   ⟨g0_pos h, g0_lt_g1 h, (g1_mem_Ioo h).2⟩
 
-/-- **Remark 3.8 (`\label{rem:thresholds}`, eigenvalue derivative at `B`)**:
+/-- **Remark 3.8 (eigenvalue derivative at `B`)**:
 `∂_g λ₂(g') = (a + b)/γ > 0`. -/
 theorem deriv_eigenvalue_eqB_pos {p : ModelParams} (h : GeneralAssumptions p) (g' : ℝ) :
     HasDerivAt (fun s : ℝ ↦ (p.a + p.b) / p.γ * (s - g1 p)) ((p.a + p.b) / p.γ) g' ∧
@@ -1200,7 +1201,7 @@ theorem deriv_eigenvalue_eqB_pos {p : ModelParams} (h : GeneralAssumptions p) (g
     simpa using ((hasDerivAt_id g').sub_const (g1 p)).const_mul ((p.a + p.b) / p.γ)
   exact ⟨hd, by rw [hd.deriv]; exact div_pos h.a_add_b_pos h.γ_pos⟩
 
-/-- **Remark 3.8 (`\label{rem:thresholds}`, eigenvalue derivative at `C`)**:
+/-- **Remark 3.8 (eigenvalue derivative at `C`)**:
 `∂_g μ₁(g') = -1 / (1 - y_C) < 0`. -/
 theorem deriv_eigenvalue_eqC_neg {p : ModelParams} (h : GeneralAssumptions p) (g' : ℝ) :
     HasDerivAt (fun s : ℝ ↦ (g0 p - s) / (1 - yC p)) (-(1 / (1 - yC p))) g' ∧
@@ -1212,7 +1213,7 @@ theorem deriv_eigenvalue_eqC_neg {p : ModelParams} (h : GeneralAssumptions p) (g
     ring
   exact ⟨hd, by rw [hd.deriv]; exact neg_lt_zero.mpr (one_div_pos.mpr h1y)⟩
 
-/-- **Remark 3.8 (`\label{rem:thresholds}`, boundary bistability)**: When `g₀ < g < g₁`, both
+/-- **Remark 3.8 (boundary bistability)**: When `g₀ < g < g₁`, both
 boundary equilibria `B` and `C` are simultaneously locally asymptotically stable. -/
 theorem bistable_boundary_of_between_thresholds {p : ModelParams} (h : GeneralAssumptions p)
     (hg0 : g0 p < p.g) (hg1 : p.g < g1 p) :
@@ -1225,7 +1226,7 @@ theorem bistable_boundary_of_between_thresholds {p : ModelParams} (h : GeneralAs
   rw [hp_eq] at hB hC
   exact ⟨hB.2, hC.2⟩
 
-/-- **Remark 3.8 (`\label{rem:thresholds}`, `y`-axis intercept ordering)**: Under `(GA)`,
+/-- **Remark 3.8 (`y`-axis intercept ordering)**: Under `(GA)`,
 `g > g₀` if and only if `y_C > y_A`. -/
 theorem gt_g0_iff_yC_gt_yA {p : ModelParams} (h : GeneralAssumptions p) :
     g0 p < p.g ↔ yA p < yC p := by
@@ -1258,7 +1259,7 @@ theorem gt_g0_iff_yC_gt_yA {p : ModelParams} (h : GeneralAssumptions p) :
   rw [← hlt_iff, hFyA, hFyC, div_lt_iff₀ h1yC]
   exact ⟨fun hg ↦ by linarith, fun hsub ↦ by linarith⟩
 
-/-- **Remark 3.8 (`\label{rem:thresholds}`, `x`-axis intercept ordering)**: Under `(GA)`,
+/-- **Remark 3.8 (`x`-axis intercept ordering)**: Under `(GA)`,
 `g < g₁` if and only if `x_D < x_B`. -/
 theorem lt_g1_iff_xD_lt_xB {p : ModelParams} (h : GeneralAssumptions p) :
     p.g < g1 p ↔ xD p < xB p := by

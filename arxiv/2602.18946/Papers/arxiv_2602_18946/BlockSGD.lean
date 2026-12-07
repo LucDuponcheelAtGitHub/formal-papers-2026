@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sacchit Kale, Piyushi Manupriya, Pierre
    Marion, Francis Bach, Anant Raj, "Exponential Convergence of (Stochastic) Gradient Descent
-   for Separable Logistic Regression", arXiv:2602.18946 (v1), https://arxiv.org/abs/2602.18946v1.
+   for Separable Logistic Regression", arXiv:2602.18946 (v2), https://arxiv.org/abs/2602.18946v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Positivity
 # Block Adaptive SGD and Anytime Convergence
 
 Formalization of Section 3.4 and Appendix A.3 of
-`arXiv:2602.18946v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+`arXiv:2602.18946v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 the Block Adaptive SGD doubling-trick schedule,
 post-activation hitting time `\tau`, stopped-process drift and conditional telescoping bounds,
 and anytime convergence guarantees (Theorem 3.5 parts (i)--(iii)).
@@ -60,7 +60,7 @@ and anytime convergence guarantees (Theorem 3.5 parts (i)--(iii)).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2602.18946v1`):
+From `main.tex` (`arXiv:2602.18946v2`):
 * Eq. (15) (`main.tex:535-544`): `blockEps`, `blockLen`, `blockStart`, `blockOfIter`,
   `activatedBlock`, `blockSgdEta`, `blockSgdIterate`, `blockSgdTau`, `adapted_blockSgdIterate`,
   `norm_blockSgdIterate_le`, `isStoppingTime_blockSgdTau`.

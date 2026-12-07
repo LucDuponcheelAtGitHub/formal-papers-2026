@@ -23,14 +23,14 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 # MLE Bridge, Increment Formula, and Canonical Whitening Reduction
 
 Bridge between the multi-mixed fBm drift/scale estimators and GLS / Gaussian profile MLE,
-the `N = 1` Case-1 counterexample to `Theorem \ref{th:mle}`, the increment covariance GLS formula
-(`Proposition \ref{pr:increment}`), and the `Γ_H^{-1/2}` canonical whitening reduction
-(`Lemma \ref{le:canon}` and `Remark \ref{re:glm}`) for `arXiv:2609.16976`.
+the `N = 1` counterexample to Theorem 3.1, the increment covariance GLS formula
+(Proposition 3.3), and the `Γ_H^{-1/2}` canonical whitening reduction
+(Lemma 3.4 and Remark 3.5) for `arXiv:2609.16976v1`.
 
 ## Main declarations
 
 * `Papers.arxiv_2609_16976.quadResidual_thetaHat_fin_one`, `alphaSqHat_fin_one`,
-  `tendsto_profileLogLik_fin_one`, `not_exists_maximizer_logLik_fin_one`: `N = 1` Case-1
+  `tendsto_profileLogLik_fin_one`, `not_exists_maximizer_logLik_fin_one`: `N = 1`
   counterexample to Theorem 3.1.
 * `Papers.arxiv_2609_16976.logLik_le_of_pos_alphaSqHat`,
   `logLik_eq_iff_of_pos_alphaSqHat`, `thetaHat_eq_glsEstimator_smul`: GLS optimality and unique
@@ -44,11 +44,11 @@ the `N = 1` Case-1 counterexample to `Theorem \ref{th:mle}`, the increment covar
 
 ## Source correspondence
 
-* `Theorem \ref{th:mle}` (`manuscript.tex:394`): Case-1 counterexample (`N = 1`) and pointwise
+* Theorem 3.1 (`manuscript.tex:394`): counterexample at `N = 1` and pointwise
   global maximization when `0 < α̂²` (almost-sure positivity proved for `2 ≤ N` in `FiniteSample`).
-* `Remark \ref{re:gls}` (`manuscript.tex:432`): `thetaHat_eq_glsEstimator_smul`.
-* `Proposition \ref{pr:increment}` (`manuscript.tex:449`): `infoScalar_eq_incr`, `thetaHat_eq_incr`.
-* `Lemma \ref{le:canon}` & `Remark \ref{re:glm}` (`manuscript.tex:486-544`): `canon_thetaHat_eq`,
+* Remark 3.2 (`manuscript.tex:432`): `thetaHat_eq_glsEstimator_smul`.
+* Proposition 3.3 (`manuscript.tex:449`): `infoScalar_eq_incr`, `thetaHat_eq_incr`.
+* Lemma 3.4 & Remark 3.5 (`manuscript.tex:486-544`): `canon_thetaHat_eq`,
   `canon_alphaSqHat_eq`, `hasLaw_whitenMap_modelLaw`.
 -/
 
@@ -175,9 +175,9 @@ theorem quadResidual_eq_thetaHat_iff {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < 
     exact sub_eq_zero.mp (sq_eq_zero_iff.mp hsq)
   · intro hθ; rw [hθ, sub_self]; ring
 
-/-! ### Case-1 counterexample (`N = 1`) and sharp `0 < α̂²` maximization (`Theorem th:mle`) -/
+/-! ### `N = 1` counterexample and sharp `0 < α̂²` maximization (Theorem 3.1) -/
 
-/-- **Counterexample to `Theorem th:mle` at `N = 1`**: for any `z : Fin 1 → ℝ`, `z` is collinear
+/-- **Counterexample to Theorem 3.1 at `N = 1`**: for any `z : Fin 1 → ℝ`, `z` is collinear
 with `obsTimeVec h 1`, so `Q(θ̂) = 0`. -/
 theorem quadResidual_thetaHat_fin_one {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (z : Fin 1 → ℝ) :
@@ -220,7 +220,7 @@ theorem tendsto_profileLogLik_fin_one {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 <
     linarith
   exact tendsto_const_nhds.add_atTop hneg
 
-/-- **Case-1 counterexample to `Theorem th:mle`**: for `N = 1`, the log-likelihood admits no
+/-- **Sharp `N = 1` counterexample to Theorem 3.1**: for `N = 1`, the log-likelihood admits no
 global maximizer on `ℝ × (0, ∞)`. -/
 theorem not_exists_maximizer_logLik_fin_one {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (z : Fin 1 → ℝ) :
@@ -238,7 +238,7 @@ theorem not_exists_maximizer_logLik_fin_one {h : ℝ} (hh : 0 < h) {m : ℕ} (hm
     mul_nonneg (by positivity) hq0
   linarith
 
-/-- Global maximization of `logLik` on `ℝ × (0, ∞)` whenever `0 < α̂²(z)` (`th:mle`). -/
+/-- Global maximization of `logLik` on `ℝ × (0, ∞)` whenever `0 < α̂²(z)` (Theorem 3.1). -/
 theorem logLik_le_of_pos_alphaSqHat {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N)
     {z : Fin N → ℝ} (hz : 0 < alphaSqHat h H N z) (θ : ℝ) {s : ℝ} (hs : 0 < s) :
@@ -274,7 +274,7 @@ theorem logLik_le_of_pos_alphaSqHat {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m
     linarith
   exact h1.trans h2
 
-/-- Uniqueness of the global maximizer `(θ̂, α̂²)` when `0 < α̂²(z)` (`th:mle`). -/
+/-- Uniqueness of the global maximizer `(θ̂, α̂²)` when `0 < α̂²(z)` (Theorem 3.1). -/
 theorem logLik_eq_iff_of_pos_alphaSqHat {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N)
     {z : Fin N → ℝ} (hz : 0 < alphaSqHat h H N z) (θ : ℝ) {s : ℝ} (hs : 0 < s) :
@@ -322,7 +322,7 @@ theorem logLik_eq_iff_of_pos_alphaSqHat {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0
     exact ⟨hθ, hs_eq⟩
   · rintro ⟨rfl, rfl⟩; rfl
 
-/-- **Remark `re:gls`**: `θ̂` equals the GLS estimator for any scaled covariance `α² Γ_H`,
+/-- **Remark 3.2**: `θ̂` equals the GLS estimator for any scaled covariance `α² Γ_H`,
 hence does not depend on `α`. -/
 theorem thetaHat_eq_glsEstimator_smul {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N)
@@ -380,7 +380,7 @@ theorem inv_mmfbmCovMatrix_eq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
           rw [Matrix.nonsing_inv_mul _ hC.det_pos.ne'.isUnit, Matrix.mul_one]
     _ = 1 := by rw [← Matrix.transpose_mul, cumSumMatrix_mul_firstDiffMatrix, Matrix.transpose_one]
 
-/-- **Proposition `pr:increment` (`eq:dNincr`)**: `d_N = h² 1ᵀ C_N⁻¹ 1`. -/
+/-- **Proposition 3.3**: `d_N = h² 1ᵀ C_N⁻¹ 1`. -/
 theorem infoScalar_eq_incr {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (N : ℕ) :
     infoScalar h H N =
@@ -391,7 +391,7 @@ theorem infoScalar_eq_incr {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- **Proposition `pr:increment` (`eq:dNincr`)**: increment formula for `θ̂`. -/
+/-- **Proposition 3.3**: increment formula for `θ̂`. -/
 theorem thetaHat_eq_incr {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (N : ℕ) (z : Fin N → ℝ) :
     thetaHat h H N z =
@@ -407,7 +407,7 @@ theorem thetaHat_eq_incr {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   rw [hpow, mul_assoc, mul_div_mul_left _ _ hh.ne']
 
 /-- When `X 0 ω = 0`, `h θ̂` coincides with the GLS estimator of the common mean of increments
-`gridIncr h N X ω` with covariance `C_N` (`pr:increment`, `manuscript.tex:458-460`). -/
+`gridIncr h N X ω` with covariance `C_N` (Proposition 3.3, `manuscript.tex:458-460`). -/
 theorem thetaHat_gridSample_eq_incr {Ω : Type*} {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N)
     {X : ℝ≥0 → Ω → ℝ} {ω : Ω} (h0 : X 0 ω = 0) :
@@ -440,7 +440,7 @@ theorem thetaHat_gridSample_eq_incr {Ω : Type*} {h : ℝ} (hh : 0 < h) {m : ℕ
 
 end GLSAndIncrement
 
-/-! ### Canonical whitening reduction (`Lemma \ref{le:canon}`, `Remark \ref{re:glm}`) -/
+/-! ### Canonical whitening reduction (Lemma 3.4, Remark 3.5) -/
 
 section CanonicalReduction
 
@@ -453,7 +453,7 @@ lemma whitenMap_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     whitenMap h H N = Matrix.toEuclideanCLM (𝕜 := ℝ) ((CFC.sqrt (mmfbmCovMatrix h H N))⁻¹) := by
   rfl
 
-/-- Canonical unit vector `a = Γ_H^{-1/2} T / √d_N` (`eq:canon`). -/
+/-- Canonical unit vector `a = Γ_H^{-1/2} T / √d_N` (Lemma 3.4). -/
 noncomputable def canonUnitVec (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     EuclideanSpace ℝ (Fin N) :=
   (Real.sqrt (infoScalar h H N))⁻¹ • whitenMap h H N (obsTimeLp h N)
@@ -478,7 +478,7 @@ noncomputable def canonOrthSubmodule (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N 
 lemma canonOrthSubmodule_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     canonOrthSubmodule h H N = (canonLineSubmodule h H N)ᗮ := by rfl
 
-/-- Orthogonal projection matrix `P = I_N - a aᵀ` onto `a^⊥` (`eq:canon`). -/
+/-- Orthogonal projection matrix `P = I_N - a aᵀ` onto `a^⊥` (Lemma 3.4). -/
 noncomputable def canonProjMatrix (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     Matrix (Fin N) (Fin N) ℝ :=
   1 - Matrix.vecMulVec (canonUnitVec h H N).ofLp (canonUnitVec h H N).ofLp
@@ -517,7 +517,7 @@ theorem inner_whitenMap_eq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   rw [dotProduct_mulVec, ← Matrix.mulVec_transpose, hM_symm, Matrix.mulVec_mulVec, hM_mul,
     dotProduct_comm _ x.ofLp]
 
-/-- **Lemma `le:canon`**: `‖a‖ = 1` when `N ≥ 1`. -/
+/-- **Lemma 3.4**: `‖a‖ = 1` when `N ≥ 1`. -/
 theorem norm_canonUnitVec {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) :
     ‖canonUnitVec h H N‖ = 1 := by
@@ -696,7 +696,7 @@ theorem hasLaw_whitenMap_stdGaussian_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (
     rw [hcoeff, one_smul]
   rw [hmean, hcov, multivariateGaussian_zero_one]
 
-/-- **Remark `re:glm`**: `V_Z = Γ_H^{-1/2} Z ~ N(θ √d_N a, α² I_N)` under `modelLaw h H N θ α`. -/
+/-- **Remark 3.5**: `V_Z = Γ_H^{-1/2} Z ~ N(θ √d_N a, α² I_N)` under `modelLaw h H N θ α`. -/
 theorem hasLaw_whitenMap_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ α : ℝ) :
     HasLaw (whitenMap h H N)
@@ -719,7 +719,7 @@ theorem hasLaw_whitenMap_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   simp only [L, Matrix.mul_smul, Matrix.smul_mul, hΓ.inv_cfc_sqrt_transpose,
     hΓ.inv_cfc_sqrt_mul_mul_inv_cfc_sqrt]
 
-/-- **Lemma `le:canon` (`eq:canonid`, part 1)**: `θ̂ - θ = α ⟪a, V⟫ / √d_N` where
+/-- **Lemma 3.4 (part 1)**: `θ̂ - θ = α ⟪a, V⟫ / √d_N` where
 `Z - θ T = α U` and `V = Γ_H^{-1/2} U`. -/
 theorem canon_thetaHat_eq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N)
@@ -744,7 +744,7 @@ theorem canon_thetaHat_eq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   field_simp [hd.ne', (Real.sqrt_pos.mpr hd).ne']
   rw [hsq]
 
-/-- **Lemma `le:canon` (`eq:canonid`, part 2)**: `N α̂² = α² (Vᵀ P V) = α² ‖proj_{a^⊥}(V)‖²`
+/-- **Lemma 3.4 (part 2)**: `N α̂² = α² (Vᵀ P V) = α² ‖proj_{a^⊥}(V)‖²`
 where `Z - θ T = α U` and `V = Γ_H^{-1/2} U`. -/
 theorem canon_alphaSqHat_eq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N)

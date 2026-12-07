@@ -1,14 +1,16 @@
-# Optimal Discrepancy for Triangles (`arXiv:2610.00375v1`)
+# Optimal Discrepancy for Triangles (`arXiv:2610.00375v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Gleb Smirnov, *Optimal discrepancy for triangles* (`arXiv:2610.00375`,
-`arXiv:2610.00375v1`), establishing that every $n$-point configuration in the Euclidean plane
+`arXiv:2610.00375v2`), establishing that every $n$-point configuration in the Euclidean plane
 $\mathbb{R}^2$ admits a $\{-1, +1\}$-coloring whose combinatorial discrepancy across all planar
 triangles is $O(n^{1/4})$.
 
 ## Formalization Notes
 
 - **Author**: Gleb Smirnov
-- **Source**: `arXiv:2610.00375` (`arXiv:2610.00375v1`, https://arxiv.org/abs/2610.00375)
+- **Source**: `arXiv:2610.00375` (`arXiv:2610.00375v2`, https://arxiv.org/abs/2610.00375)
 
 None.
 
@@ -17,7 +19,7 @@ None.
 - **Title**: *Optimal discrepancy for triangles*
 - **Author(s)**: Gleb Smirnov
 - **Copyright**: Copyright © 2026 Gleb Smirnov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.00375 (`arXiv:2610.00375`, `arXiv:2610.00375v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2610.00375 (`arXiv:2610.00375`, `arXiv:2610.00375v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -25,7 +27,7 @@ None.
 ## Scope
 
 Every compiled definition, construction, lemma, proposition, and theorem in
-`main.tex` (`arXiv:2610.00375v1`) is formalized inside
+`main.tex` (`arXiv:2610.00375v2`) is formalized inside
 `namespace Papers.arxiv_2610_00375` and proved under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`). No external megatheorems and no unproved conjecture or preprint
 hypotheses are assumed; both the cited shallow-packing theorem for planar halfplane traces and the

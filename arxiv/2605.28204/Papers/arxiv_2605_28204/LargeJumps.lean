@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Khamzin, Mikhail Lifshits,
-   "Estimates of $mm$-entropy of a stable Lévy process", arXiv:2605.28204,
+   "Estimates of $mm$-entropy of a stable Lévy process", arXiv:2605.28204v1,
    https://arxiv.org/abs/2605.28204. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -562,17 +562,22 @@ end Lemma41
 section Lemma41Counterexamples
 
 /-- Counterexample showing Lemma 4.1 fails when a jump lies at the left boundary `t₀ = 0`:
-all other hypotheses of `lemma_stepTraj_dist_le` hold, yet `dist ≥ 1 > r`. -/
+all other hypotheses of `lemma_stepTraj_dist_le` hold (even at half-width
+`h ≤ r / (8 * (1 + |a|))` of a cube of edge length `r / (4 * (1 + |a|))`), yet `dist ≥ 1 > r`. -/
 theorem counterexample_lemma41_at_zero :
     ∃ (a r h : ℝ) (v u : Fin 1 → ℝ) (t s : Fin 1 → I),
-      0 < r ∧ 0 ≤ h ∧ 0 < (1 : ℝ) + |a| ∧ h ≤ r / (4 * ((1 : ℝ) + |a|)) ∧
-      StrictMono t ∧ StrictMono s ∧ (∀ i, 0 < (s i : ℝ) ∧ (s i : ℝ) < 1) ∧
+      0 < r ∧ 0 ≤ h ∧ 0 < (1 : ℝ) + |a| ∧ h ≤ r / (8 * ((1 : ℝ) + |a|)) ∧
+      StrictMono t ∧ (t 0 : ℝ) = 0 ∧ (∀ i, (t i : ℝ) < 1) ∧
+      StrictMono s ∧ (∀ i, 0 < (s i : ℝ) ∧ (s i : ℝ) < 1) ∧
       (∀ i, |v i - u i| ≤ h) ∧ (∀ i, |(t i : ℝ) - (s i : ℝ)| ≤ h) ∧
-      r ≤ dist (stepTraj a v t) (stepTraj a u s) := by
+      1 ≤ dist (stepTraj a v t) (stepTraj a u s) ∧
+      r < dist (stepTraj a v t) (stepTraj a u s) := by
   let s0 : I := ⟨1 / 16, by norm_num, by norm_num⟩
   refine ⟨0, 1 / 2, 1 / 16, ![1], ![1], ![0], ![s0],
     by norm_num, by norm_num, by norm_num, by norm_num,
     fun i j hij ↦ absurd (Subsingleton.elim i j ▸ hij) (lt_irrefl _),
+    by norm_num,
+    fun i ↦ by fin_cases i; norm_num,
     fun i j hij ↦ absurd (Subsingleton.elim i j ▸ hij) (lt_irrefl _),
     fun i ↦ by fin_cases i; norm_num [s0],
     fun i ↦ by fin_cases i; norm_num,
@@ -586,20 +591,25 @@ theorem counterexample_lemma41_at_zero :
     rw [SkorokhodD01.dist_eq]
     exact h0.symm.trans_le
       (abs_apply_zero_sub_le_skorokhodJ1Dist (stepTraj 0 ![1] ![0]) (stepTraj 0 ![1] ![s0]))
-  linarith
+  exact ⟨hle, by linarith⟩
 
 /-- Counterexample showing Lemma 4.1 fails when a jump lies at the right boundary `t₀ = 1`:
-all other hypotheses of `lemma_stepTraj_dist_le` hold, yet `dist ≥ 1 > r`. -/
+all other hypotheses of `lemma_stepTraj_dist_le` hold (even at half-width
+`h ≤ r / (8 * (1 + |a|))` of a cube of edge length `r / (4 * (1 + |a|))`), yet `dist ≥ 1 > r`. -/
 theorem counterexample_lemma41_at_one :
     ∃ (a r h : ℝ) (v u : Fin 1 → ℝ) (t s : Fin 1 → I),
-      0 < r ∧ 0 ≤ h ∧ 0 < (1 : ℝ) + |a| ∧ h ≤ r / (4 * ((1 : ℝ) + |a|)) ∧
-      StrictMono t ∧ StrictMono s ∧ (∀ i, 0 < (s i : ℝ) ∧ (s i : ℝ) < 1) ∧
+      0 < r ∧ 0 ≤ h ∧ 0 < (1 : ℝ) + |a| ∧ h ≤ r / (8 * ((1 : ℝ) + |a|)) ∧
+      StrictMono t ∧ (t 0 : ℝ) = 1 ∧ (∀ i, 0 < (t i : ℝ)) ∧
+      StrictMono s ∧ (∀ i, 0 < (s i : ℝ) ∧ (s i : ℝ) < 1) ∧
       (∀ i, |v i - u i| ≤ h) ∧ (∀ i, |(t i : ℝ) - (s i : ℝ)| ≤ h) ∧
-      r ≤ dist (stepTraj a v t) (stepTraj a u s) := by
+      1 ≤ dist (stepTraj a v t) (stepTraj a u s) ∧
+      r < dist (stepTraj a v t) (stepTraj a u s) := by
   let s0 : I := ⟨15 / 16, by norm_num, by norm_num⟩
   refine ⟨0, 1 / 2, 1 / 16, ![1], ![1], ![1], ![s0],
     by norm_num, by norm_num, by norm_num, by norm_num,
     fun i j hij ↦ absurd (Subsingleton.elim i j ▸ hij) (lt_irrefl _),
+    by norm_num,
+    fun i ↦ by fin_cases i; norm_num,
     fun i j hij ↦ absurd (Subsingleton.elim i j ▸ hij) (lt_irrefl _),
     fun i ↦ by fin_cases i; norm_num [s0],
     fun i ↦ by fin_cases i; norm_num,
@@ -614,18 +624,19 @@ theorem counterexample_lemma41_at_one :
       simp [stepTraj_apply, hnot]
     exact heq.symm.trans_le
       (abs_apply_sub_le_skorokhodJ1Cost (stepTraj 0 ![1] ![1]) (stepTraj 0 ![1] ![s0]) θ s0)
-  linarith
+  exact ⟨h1, by linarith⟩
 
 /-- Counterexample showing Lemma 4.1 fails for interior coincident jump times `t₀ = t₁ = 1 / 2`:
-`t` lies in `(0, 1)^2` and is monotone (`t₀ ≤ t₁`), `s` is strictly increasing, yet `dist ≥ 1 > r`.
--/
+`t` lies in `(0, 1)^2` and is monotone (`t₀ = t₁`), `s` is strictly increasing, and `h` satisfies
+even `h ≤ r / (8 * (2 + |a|))`, yet `dist ≥ 1 > r`. -/
 theorem counterexample_lemma41_coincident :
     ∃ (a r h : ℝ) (v u : Fin 2 → ℝ) (t s : Fin 2 → I),
-      0 < r ∧ 0 ≤ h ∧ 0 < (2 : ℝ) + |a| ∧ h ≤ r / (4 * ((2 : ℝ) + |a|)) ∧
-      Monotone t ∧ (∀ i, 0 < (t i : ℝ) ∧ (t i : ℝ) < 1) ∧
+      0 < r ∧ 0 ≤ h ∧ 0 < (2 : ℝ) + |a| ∧ h ≤ r / (8 * ((2 : ℝ) + |a|)) ∧
+      Monotone t ∧ t 0 = t 1 ∧ (∀ i, 0 < (t i : ℝ) ∧ (t i : ℝ) < 1) ∧
       StrictMono s ∧ (∀ i, 0 < (s i : ℝ) ∧ (s i : ℝ) < 1) ∧
       (∀ i, |v i - u i| ≤ h) ∧ (∀ i, |(t i : ℝ) - (s i : ℝ)| ≤ h) ∧
-      r ≤ dist (stepTraj a v t) (stepTraj a u s) := by
+      1 ≤ dist (stepTraj a v t) (stepTraj a u s) ∧
+      r < dist (stepTraj a v t) (stepTraj a u s) := by
   let half : I := ⟨1 / 2, by norm_num, by norm_num⟩
   let s0 : I := ⟨15 / 32, by norm_num, by norm_num⟩
   let s1 : I := ⟨17 / 32, by norm_num, by norm_num⟩
@@ -634,6 +645,7 @@ theorem counterexample_lemma41_coincident :
   refine ⟨0, 1 / 2, 1 / 32, ![1, 1], ![1, 1], t, s,
     by norm_num, by norm_num, by norm_num, by norm_num,
     fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp [t],
+    rfl,
     fun i ↦ by fin_cases i <;> norm_num [t, half],
     fun i j hij ↦ by
       fin_cases i <;> fin_cases j <;> simp at hij
@@ -656,7 +668,7 @@ theorem counterexample_lemma41_coincident :
       rcases hf with hval | hval <;> rw [hval, hg] <;> norm_num
     exact habs.symm.trans_le
       (abs_apply_sub_le_skorokhodJ1Cost (stepTraj 0 ![1, 1] t) (stepTraj 0 ![1, 1] s) θ half)
-  linarith
+  exact ⟨h1, by linarith⟩
 
 end Lemma41Counterexamples
 

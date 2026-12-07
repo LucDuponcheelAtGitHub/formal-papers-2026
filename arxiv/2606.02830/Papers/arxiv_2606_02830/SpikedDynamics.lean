@@ -42,7 +42,7 @@ acceleration operator replacing `σ'(-yᵢ hᵢ(0))` by `σ'(0) = 1/4` (Eq. (22)
 (`h₀ = 0` a.e.), this formula agrees with the exact second time derivative.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped BigOperators Gradient InnerProductSpace Matrix RealInnerProductSpace Topology
@@ -205,7 +205,7 @@ section HomogeneousSpiked
 
 /-- **Assumption 4 (`assum:homo_spike`)**: uniform rank-1 spiked NTK decomposition
 `K_c(j, i) = βc * y_j * y_i` and `K_s(j, i) = βs * a_j * a_i` with `βc, βs > 0`. -/
-def IsHomoSpikedKernel {n : ℕ} (Kc Ks : Fin n → Fin n → ℝ) (y a : Fin n → ℝ)
+@[expose] def IsHomoSpikedKernel {n : ℕ} (Kc Ks : Fin n → Fin n → ℝ) (y a : Fin n → ℝ)
     (βc βs : ℝ) : Prop :=
   0 < βc ∧ 0 < βs ∧
     (∀ j i, Kc j i = βc * y j * y i) ∧
@@ -215,14 +215,14 @@ def IsHomoSpikedKernel {n : ℕ} (Kc Ks : Fin n → Fin n → ℝ) (y a : Fin n 
 lemma isHomoSpikedKernel_def {n : ℕ} (Kc Ks : Fin n → Fin n → ℝ) (y a : Fin n → ℝ)
     (βc βs : ℝ) :
     IsHomoSpikedKernel Kc Ks y a βc βs = (0 < βc ∧ 0 < βs ∧
-      (∀ j i, Kc j i = βc * y j * y i) ∧ (∀ j i, Ks j i = βs * a j * a i)) := rfl
+      (∀ j i, Kc j i = βc * y j * y i) ∧ (∀ j i, Ks j i = βs * a j * a i)) := by rfl
 
 /-- Characterization of `IsHomoSpikedKernel`. -/
 @[simp, grind =]
 lemma isHomoSpikedKernel_iff {n : ℕ} (Kc Ks : Fin n → Fin n → ℝ) (y a : Fin n → ℝ)
     (βc βs : ℝ) :
     IsHomoSpikedKernel Kc Ks y a βc βs ↔ 0 < βc ∧ 0 < βs ∧
-      (∀ j i, Kc j i = βc * y j * y i) ∧ (∀ j i, Ks j i = βs * a j * a i) := Iff.rfl
+      (∀ j i, Kc j i = βc * y j * y i) ∧ (∀ j i, Ks j i = βs * a j * a i) := by exact Iff.rfl
 
 /-- Under `IsHomoSpikedKernel`, the combined kernel matrix equals `twoSpikeNTK y a βc βs`. -/
 theorem homoSpikedKernel_sum_eq_twoSpikeNTK {n : ℕ} {Kc Ks : Fin n → Fin n → ℝ}
@@ -232,14 +232,14 @@ theorem homoSpikedKernel_sum_eq_twoSpikeNTK {n : ℕ} {Kc Ks : Fin n → Fin n �
   simp [twoSpikeNTK_apply, hk.2.2.1 j i, hk.2.2.2 j i]
 
 /-- Expected margin `m̄_t(x_j) = E_{W₀}[y_j * h_j(t)]`. -/
-noncomputable def expectedMargin {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {n : ℕ}
+@[expose] noncomputable def expectedMargin {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {n : ℕ}
     (h : Fin n → Ω → ℝ → ℝ) (y : Fin n → ℝ) (j : Fin n) (t : ℝ) : ℝ :=
   ∫ ω, y j * h j ω t ∂P
 
 /-- Unfolding lemma for `expectedMargin`. -/
 lemma expectedMargin_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {n : ℕ}
     (h : Fin n → Ω → ℝ → ℝ) (y : Fin n → ℝ) (j : Fin n) (t : ℝ) :
-    expectedMargin P h y j t = ∫ ω, y j * h j ω t ∂P := rfl
+    expectedMargin P h y j t = ∫ ω, y j * h j ω t ∂P := by rfl
 
 /-- `expectedMargin` factors out the deterministic label `y j`. -/
 lemma expectedMargin_eq_mul_integral {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {n : ℕ}
@@ -247,12 +247,13 @@ lemma expectedMargin_eq_mul_integral {Ω : Type*} [MeasurableSpace Ω] (P : Meas
     expectedMargin P h y j t = y j * ∫ ω, h j ω t ∂P := by
   simp only [expectedMargin_def, integral_const_mul]
 
-/-- Under `SymmetricLogitInit`, the expected initial margin equals zero. -/
+/-- Under integrable `SymmetricLogitInit`, the expected initial margin equals zero. -/
 lemma expectedMargin_zero_eq_zero {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {n : ℕ}
     (h : Fin n → Ω → ℝ → ℝ) (y : Fin n → ℝ) (j : Fin n)
-    (hsym : SymmetricLogitInit P (fun ω ↦ h j ω 0)) :
+    (hsym : SymmetricLogitInit P (fun ω ↦ h j ω 0))
+    (h_int : Integrable (fun ω ↦ h j ω 0) P) :
     expectedMargin P h y j 0 = 0 := by
-  rw [expectedMargin_eq_mul_integral, hsym.integral_eq_zero, mul_zero]
+  rw [expectedMargin_eq_mul_integral, hsym.integral_eq_zero h_int, mul_zero]
 
 /-- **Theorem 0 (`thm:homo_velocity`, Appendix A.1)**: initial expected subnetwork and total logit
 velocities under the homogeneous spiked NTK model. -/
@@ -416,7 +417,8 @@ theorem exists_time_homo_margin_and_loss_divergence {Ω : Type*} [MeasurableSpac
       (j ∈ majorityGroup y a → 0 < expectedMargin P h y j t) ∧
       (j ∈ minorityGroup y a → expectedMargin P h y j t < 0) := by
     intro j
-    have hm0 : expectedMargin P h y j 0 = 0 := expectedMargin_zero_eq_zero P h y j (hsym j)
+    have hm0 : expectedMargin P h y j 0 = 0 :=
+    expectedMargin_zero_eq_zero P h y j (hsym j) ((h_intc j).add (h_ints j))
     have hmd : HasDerivAt (fun t ↦ expectedMargin P h y j t)
         (βc / 2 + βs * (2 * α - 1) / 2 * (y j * a j)) 0 := by
       have hd := (hvel j).2.2.const_mul (y j)
@@ -489,21 +491,31 @@ lemma abs_sigmoid_mul_one_sub_le (z : ℝ) :
 
 /-- Linearized initial logit acceleration `-(1 / (4 * n)) * K *ᵥ (-(n)⁻¹ * K *ᵥ (-y / 2))`
 `= -(1 / (8 * n ^ 2)) • (K *ᵥ (K *ᵥ y))` (Eqs. (22)–(23)). -/
-noncomputable def homoLinearizedAccel {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def homoLinearizedAccel {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
     (y : Fin n → ℝ) : Fin n → ℝ :=
   -((1 / (4 * (n : ℝ))) • (K *ᵥ ((1 / (2 * (n : ℝ))) • (K *ᵥ y))))
 
 /-- Subnetwork core linearized initial acceleration `-(1 / (4 * n)) * K_c *ᵥ v₀`
 (`appendix/sec_a.tex:228`). -/
-noncomputable def homoLinearizedAccelC {n : ℕ} (Kc Ks : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def homoLinearizedAccelC {n : ℕ} (Kc Ks : Matrix (Fin n) (Fin n) ℝ)
     (y : Fin n → ℝ) : Fin n → ℝ :=
   -((1 / (4 * (n : ℝ))) • (Kc *ᵥ ((1 / (2 * (n : ℝ))) • ((Kc + Ks) *ᵥ y))))
 
+/-- Unfolding lemma for `homoLinearizedAccelC`. -/
+lemma homoLinearizedAccelC_def {n : ℕ} (Kc Ks : Matrix (Fin n) (Fin n) ℝ) (y : Fin n → ℝ) :
+    homoLinearizedAccelC Kc Ks y =
+      -((1 / (4 * (n : ℝ))) • (Kc *ᵥ ((1 / (2 * (n : ℝ))) • ((Kc + Ks) *ᵥ y)))) := by rfl
+
 /-- Subnetwork spurious linearized initial acceleration `-(1 / (4 * n)) * K_s *ᵥ v₀`
 (`appendix/sec_a.tex:228`). -/
-noncomputable def homoLinearizedAccelS {n : ℕ} (Kc Ks : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def homoLinearizedAccelS {n : ℕ} (Kc Ks : Matrix (Fin n) (Fin n) ℝ)
     (y : Fin n → ℝ) : Fin n → ℝ :=
   -((1 / (4 * (n : ℝ))) • (Ks *ᵥ ((1 / (2 * (n : ℝ))) • ((Kc + Ks) *ᵥ y))))
+
+/-- Unfolding lemma for `homoLinearizedAccelS`. -/
+lemma homoLinearizedAccelS_def {n : ℕ} (Kc Ks : Matrix (Fin n) (Fin n) ℝ) (y : Fin n → ℝ) :
+    homoLinearizedAccelS Kc Ks y =
+      -((1 / (4 * (n : ℝ))) • (Ks *ᵥ ((1 / (2 * (n : ℝ))) • ((Kc + Ks) *ᵥ y)))) := by rfl
 
 /-- The linearized subnetwork accelerations sum to the total linearized acceleration. -/
 lemma homoLinearizedAccel_eq_add {n : ℕ} (Kc Ks : Matrix (Fin n) (Fin n) ℝ)
@@ -692,8 +704,13 @@ theorem hasDerivAt_expected_homo_velocity_at_zeroInit {Ω : Type*} [MeasurableSp
 
 /-- **Corollary 2 (`cor:homo_accel_dynamics`)**: margin acceleration `A_j = y_j * a_{0,j}` for
 the homogeneous spiked model. -/
-noncomputable def homoMarginAccel {n : ℕ} (y a : Fin n → ℝ) (βc βs : ℝ) (j : Fin n) : ℝ :=
+@[expose] noncomputable def homoMarginAccel {n : ℕ} (y a : Fin n → ℝ) (βc βs : ℝ) (j : Fin n) :
+    ℝ :=
   y j * homoLinearizedAccel (twoSpikeNTK y a βc βs) y j
+
+/-- Unfolding lemma for `homoMarginAccel`. -/
+lemma homoMarginAccel_def {n : ℕ} (y a : Fin n → ℝ) (βc βs : ℝ) (j : Fin n) :
+    homoMarginAccel y a βc βs j = y j * homoLinearizedAccel (twoSpikeNTK y a βc βs) y j := by rfl
 
 /-- Closed-form scalar margin acceleration on majority and minority groups. -/
 theorem homoMarginAccel_eq {n : ℕ} {y a : Fin n → ℝ} {α βc βs : ℝ}

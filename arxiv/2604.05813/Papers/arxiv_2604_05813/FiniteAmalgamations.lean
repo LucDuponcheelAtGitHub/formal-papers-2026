@@ -34,7 +34,7 @@ Garbulińska-Węgrzyn, and Popławski (`arXiv:2604.05813v1`), under standard Lea
   counterexample when separation fails.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 
@@ -80,8 +80,9 @@ noncomputable def maxAmalDist {Z : Type*} [Finite Z] {X Y : Set Z}
 lemma maxAmalDist_of_mem_left {Z : Type*} [Finite Z] {X Y : Set Z}
     (hne : (X ∩ Y).Nonempty) (M_X : MetricFun X) (M_Y : MetricFun Y)
     {x y : Z} (hx : x ∈ X) (hy : y ∈ X) :
-    maxAmalDist hne M_X M_Y x y = M_X.d ⟨x, hx⟩ ⟨y, hy⟩ := by
-  classical simp [maxAmalDist, hx, hy]
+    maxAmalDist hne M_X M_Y x y = M_X.d ⟨x, hx⟩ ⟨y, hy⟩ :=
+  (by classical simp [maxAmalDist, hx, hy] :
+    maxAmalDist hne M_X M_Y x y = M_X.d ⟨x, hx⟩ ⟨y, hy⟩)
 
 lemma maxAmalDist_of_mem_right {Z : Type*} [Finite Z] {X Y : Set Z}
     (hne : (X ∩ Y).Nonempty) {M_X : MetricFun X} {M_Y : MetricFun Y}
@@ -187,7 +188,7 @@ lemma maxAmalDist_comm {Z : Type*} [Finite Z] {X Y : Set Z} (hcov : X ∪ Y = Se
 /-- **Maximal amalgamation metric**: given a finite type `Z` covered by `X ∪ Y = Set.univ` with
 `(X ∩ Y).Nonempty`, and metrics `M_X : MetricFun X` and `M_Y : MetricFun Y` agreeing on `X ∩ Y`,
 `maxAmalDist` defines a genuine metric `MetricFun Z`. -/
-noncomputable def maxAmalMetricFun {Z : Type*} [Finite Z] {X Y : Set Z}
+@[expose] noncomputable def maxAmalMetricFun {Z : Type*} [Finite Z] {X Y : Set Z}
     (hcov : X ∪ Y = Set.univ) (hne : (X ∩ Y).Nonempty)
     (M_X : MetricFun X) (M_Y : MetricFun Y)
     (hagree : ∀ z (hzX : z ∈ X) (hzY : z ∈ Y) w (hwX : w ∈ X) (hwY : w ∈ Y),
@@ -785,7 +786,7 @@ theorem minAmal_isMetric_iff {Z : Type*} [Finite Z] {X : Set Z} (hXne : X.Nonemp
 
 /-- Package the minimal amalgamation as a `MetricFun Z` under the sharp separation hypothesis
 `∃ z ∈ X, d₁(a, z) ≠ d₂(z, b)`. -/
-noncomputable def minAmalMetricFun {Z : Type*} [Finite Z] {X : Set Z} (hXne : X.Nonempty)
+@[expose] noncomputable def minAmalMetricFun {Z : Type*} [Finite Z] {X : Set Z} (hXne : X.Nonempty)
     {a b : Z} (ha : a ∉ X) (hb : b ∉ X) (hab : a ≠ b) (hcov : X ∪ {a, b} = Set.univ)
     (M₁ : MetricFun (X ∪ {a} : Set Z)) (M₂ : MetricFun (X ∪ {b} : Set Z))
     (hagree : ∀ x (hx : x ∈ X) y (hy : y ∈ X),

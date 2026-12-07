@@ -1,5 +1,7 @@
 # On the $p$-variation of Riemann's "nondifferentiable'' function
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four statement discrepancies observed when formalizing Martin Lind, *On the $p$-variation of Riemann's ``nondifferentiable'' function* (`arXiv:2608.21146`, compiled source `main__6_.tex`). Every discrepancy is witnessed by a compiling Lean 4 counterexample on genuine periodic/analytic objects in [`Papers/arxiv_2608_21146/LiouvilleCounterexample.lean`](Papers/arxiv_2608_21146/LiouvilleCounterexample.lean) and repaired in [`Papers/arxiv_2608_21146/ConjugateVariation.lean`](Papers/arxiv_2608_21146/ConjugateVariation.lean) and [`Papers/arxiv_2608_21146/HardyOscillation.lean`](Papers/arxiv_2608_21146/HardyOscillation.lean) without affecting the paper's main theorems.
@@ -63,7 +65,7 @@ The notes below record four statement discrepancies observed when formalizing Ma
 - **Title**: *On the $p$-variation of Riemann's "nondifferentiable'' function*
 - **Author(s)**: Martin Lind
 - **Copyright**: Copyright © 2026 Martin Lind (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.21146 (`arXiv:2608.21146`); arXiv math.CA (2026)
+- **Source**: https://arxiv.org/abs/2608.21146 (`arXiv:2608.21146v2`); arXiv math.CA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

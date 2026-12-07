@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Stephen Fiske, "Dynamic Level
-   Sets", arXiv:2602.22530 (v1), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
+   Sets", arXiv:2602.22530 (v2), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Classical Level Sets, Osher–Sethian Interfaces, and Self-Modifiability (Sections 1–3)
 
 This module proves the general structural results across Sections 1–3 of Michael Stephen Fiske,
-*Dynamic Level Sets* (`arXiv:2602.22530v1`):
+*Dynamic Level Sets* (`arXiv:2602.22530v2`):
 
 1. **Classical level sets, sublevel sets, and Lyapunov stability (Section 1, Remark 1.1)**:
    - Partition and monotonicity properties of `levelSet` and `sublevelSet`.

@@ -59,7 +59,7 @@ model the literal wording as `IsLiteralAlternatingWalk` and the intended notion 
 end-edges in $M$ as `IsAlternatingWalk`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_04231
 
@@ -72,7 +72,7 @@ section OrderedMatchings
 /-- Predicate stating that vertex tuples `u, v : Fin r → V` form an ordered matching
 presentation in `G`: each `{u i, v i}` is an edge of `G`, `u` and `v` have disjoint ranges and
 are injective, `Set.range u` is independent in `G`, and `G.Adj (u i) (v j)` implies `i ≤ j`. -/
-def IsOrderedMatchingTuple {V : Type*} (G : SimpleGraph V) {r : ℕ}
+@[expose] def IsOrderedMatchingTuple {V : Type*} (G : SimpleGraph V) {r : ℕ}
     (u v : Fin r → V) : Prop :=
   (∀ i, G.Adj (u i) (v i)) ∧
     (∀ i j, u i ≠ v j) ∧
@@ -103,10 +103,10 @@ namespace OrderedMatchingPresentation
 variable {V : Type*} {G : SimpleGraph V} {r : ℕ}
 
 /-- The free parameter map `Fin r → V` of an ordered matching presentation. -/
-def u (P : OrderedMatchingPresentation G r) : Fin r → V := P.1.1
+@[expose] def u (P : OrderedMatchingPresentation G r) : Fin r → V := P.1.1
 
 /-- The partner map `Fin r → V` of an ordered matching presentation. -/
-def v (P : OrderedMatchingPresentation G r) : Fin r → V := P.1.2
+@[expose] def v (P : OrderedMatchingPresentation G r) : Fin r → V := P.1.2
 
 lemma u_def (P : OrderedMatchingPresentation G r) : P.u = P.1.1 := rfl
 
@@ -132,13 +132,13 @@ lemma ordered_adj (P : OrderedMatchingPresentation G r) (i j : Fin r)
   P.2.2.2.2.2.2 i j h
 
 /-- The free parameter set `A = Set.range P.u` of an ordered matching presentation. -/
-def freeSet (P : OrderedMatchingPresentation G r) : Set V := Set.range P.u
+@[expose] def freeSet (P : OrderedMatchingPresentation G r) : Set V := Set.range P.u
 
 /-- The partner set `B = Set.range P.v` of an ordered matching presentation. -/
-def partnerSet (P : OrderedMatchingPresentation G r) : Set V := Set.range P.v
+@[expose] def partnerSet (P : OrderedMatchingPresentation G r) : Set V := Set.range P.v
 
 /-- The set of edges `{{u i, v i} | i : Fin r}` of an ordered matching presentation. -/
-def edgeSet (P : OrderedMatchingPresentation G r) : Set (Sym2 V) :=
+@[expose] def edgeSet (P : OrderedMatchingPresentation G r) : Set (Sym2 V) :=
   Set.range fun i ↦ s(P.u i, P.v i)
 
 lemma edgeSet_def (P : OrderedMatchingPresentation G r) :
@@ -165,7 +165,7 @@ lemma edge_inj (P : OrderedMatchingPresentation G r) :
   · exact absurd huv (P.disjoint_uv i j)
 
 /-- The edge finset of an ordered matching presentation. -/
-def edgeFinset (P : OrderedMatchingPresentation G r) : Finset (Sym2 V) :=
+@[expose] def edgeFinset (P : OrderedMatchingPresentation G r) : Finset (Sym2 V) :=
   Finset.univ.map ⟨fun i ↦ s(P.u i, P.v i), P.edge_inj⟩
 
 @[simp, norm_cast]
@@ -225,7 +225,7 @@ lemma lt_of_adj_u_v_notMem {P : OrderedMatchingPresentation G r} {i j : Fin r}
   · exact hlt
 
 /-- The empty ordered matching presentation on `Fin 0`. -/
-def empty (G : SimpleGraph V) : OrderedMatchingPresentation G 0 :=
+@[expose] def empty (G : SimpleGraph V) : OrderedMatchingPresentation G 0 :=
   ⟨(Fin.elim0, Fin.elim0), fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i,
     fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i, by rintro _ ⟨i, _⟩; exact Fin.elim0 i,
     fun i ↦ Fin.elim0 i⟩
@@ -240,7 +240,7 @@ variable {V : Type*}
 
 /-- A set of edges `M` is an **ordered matching** of `G` if it admits an
 `OrderedMatchingPresentation`. -/
-def IsOrderedMatching (G : SimpleGraph V) (M : Set (Sym2 V)) : Prop :=
+@[expose] def IsOrderedMatching (G : SimpleGraph V) (M : Set (Sym2 V)) : Prop :=
   ∃ r : ℕ, ∃ P : OrderedMatchingPresentation G r, P.edgeSet = M
 
 lemma isOrderedMatching_def (G : SimpleGraph V) (M : Set (Sym2 V)) :
@@ -279,7 +279,7 @@ lemma isOrderedMatching_singleton_iff {G : SimpleGraph V} {e : Sym2 V} :
 
 /-- The **ordered matching number** $\nu_o(G)$ of a finite graph `G`: the maximum cardinality of an
 ordered matching of `G`. -/
-noncomputable def orderedMatchingNumber [Fintype V] (G : SimpleGraph V) : ℕ := by
+@[expose] noncomputable def orderedMatchingNumber [Fintype V] (G : SimpleGraph V) : ℕ := by
   classical
   exact (G.matchingFinsets.filter fun (M : Finset (Sym2 V)) ↦
     IsOrderedMatching G (M : Set (Sym2 V))).sup Finset.card
@@ -320,7 +320,7 @@ variable {V : Type*}
 
 /-- Literal edge-alternation predicate for a nonempty walk `p`: consecutive edges alternately
 belong to `M` and its complement. -/
-def IsLiteralAlternatingWalk (G : SimpleGraph V) (M : Set (Sym2 V)) {x y : V}
+@[expose] def IsLiteralAlternatingWalk (G : SimpleGraph V) (M : Set (Sym2 V)) {x y : V}
     (p : G.Walk x y) : Prop :=
   p.edges ≠ [] ∧ p.edges.IsChain (fun e₁ e₂ ↦ (e₁ ∈ M ↔ e₂ ∉ M))
 
@@ -331,6 +331,7 @@ lemma isLiteralAlternatingWalk_def (G : SimpleGraph V) (M : Set (Sym2 V)) {x y :
 
 /-- An **$M$-alternating walk** in `G`: a nonempty walk whose first and last edges belong to `M`,
 and whose consecutive edges alternate between `M` and `Mᶜ`. -/
+@[expose]
 def IsAlternatingWalk (G : SimpleGraph V) (M : Set (Sym2 V)) {x y : V} (p : G.Walk x y) : Prop :=
   ∃ hne : p.edges ≠ [],
     p.edges.head hne ∈ M ∧
@@ -540,7 +541,7 @@ lemma IsAlternatingWalk.drop_even {G : SimpleGraph V} {M : Set (Sym2 V)} {x y : 
   simp
 
 /-- The maximum length $\ell(M)$ of an $M$-alternating walk in `G`, in `ℕ∞`. -/
-noncomputable def alternatingLength (G : SimpleGraph V) (M : Set (Sym2 V)) : ℕ∞ :=
+@[expose] noncomputable def alternatingLength (G : SimpleGraph V) (M : Set (Sym2 V)) : ℕ∞ :=
   ⨆ (x : V) (y : V) (p : G.Walk x y) (_ : IsAlternatingWalk G M p), (p.length : ℕ∞)
 
 lemma alternatingLength_def (G : SimpleGraph V) (M : Set (Sym2 V)) :
@@ -604,6 +605,7 @@ lemma alternatingLength_singleton {G : SimpleGraph V} {e : Sym2 V} (he : e ∈ G
 
 /-- The invariant $\alpha_t(G)$: the maximum cardinality of an ordered matching `M` of `G` with
 `alternatingLength G M ≤ 2 * t - 1`. -/
+@[expose]
 noncomputable def orderedAlternatingNumber [Fintype V] (G : SimpleGraph V) (t : ℕ) : ℕ := by
   classical
   exact (G.matchingFinsets.filter fun (M : Finset (Sym2 V)) ↦

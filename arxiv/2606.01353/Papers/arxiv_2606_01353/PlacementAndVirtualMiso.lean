@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the user-grouping, shared-cache placement, active group scheduling, and
 single-stream virtual MISO (V-MISO) zero-forcing delivery stages (Section III) together with the
-concrete placement and V-MISO parameters of Example 1 in `arXiv:2606.01353v1`.
+concrete placement and V-MISO parameters of Example 1 in `arXiv:2606.01353v2`.
 
 ## Main declarations
 

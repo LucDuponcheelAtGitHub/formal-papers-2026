@@ -1,5 +1,7 @@
 # Watch Your Neighbors: Training Statistically Accurate Chaotic Systems with Local Phase Space Information
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two formal discrepancies identified in Joon-Hyuk Ko, Andrus Giraldo, and Deok-Sun Lee, *"Watch your neighbors: Training statistically accurate chaotic systems with local phase space information"*, `arXiv:2605.14405v1` (`neurips_2026.tex`), together with machine-checked Lean 4 counterexamples and amended statements in [`Papers/arxiv_2605_14405/NeighborhoodDynamics.lean`](Papers/arxiv_2605_14405/NeighborhoodDynamics.lean).

@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2607.02683v1`: *The Binomial Channel: On Capacity, Optimal Inputs, and Beta-Binomial Approximation*
+# Formalization of `arXiv:2607.02683v2`: *The Binomial Channel: On Capacity, Optimal Inputs, and Beta-Binomial Approximation*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *The Binomial Channel: On Capacity, Optimal Inputs, and Beta-Binomial Approximation*
 - **Author(s)**: Antonino Favano, Mohammadamin Baniasadi, Ian Zieder, Luca Barletta, Alex Dytso
 - **Copyright**: Copyright © 2026 Antonino Favano, Mohammadamin Baniasadi, Ian Zieder, Luca Barletta, Alex Dytso (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.02683 (`arXiv:2607.02683v1`); arXiv cs.IT / math.IT (submitted 2026-07-30, updated 2026-08-03)
+- **Source**: https://arxiv.org/abs/2607.02683 (`arXiv:2607.02683v2`); arXiv cs.IT / math.IT (submitted 2026-07-30, updated 2026-08-03)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 ## Scope & Overview
 
-This directory formalizes **every mathematical definition, lemma, proposition, theorem, corollary, and closed-form ($n \le 3$) calculation** in the compiled source `main.tex` (`arXiv:2607.02683v1`, 3,322 compiled lines up to `\end{document}`), excluding only the heuristic numerical optimization runs and illustrative plots in Section VII (`main.tex:2198–2282`, Figs. 1–8).
+This directory formalizes **every mathematical definition, lemma, proposition, theorem, corollary, and closed-form ($n \le 3$) calculation** in the compiled source `main.tex` (`arXiv:2607.02683v2`, 3,322 compiled lines up to `\end{document}`), excluding only the heuristic numerical optimization runs and illustrative plots in Section VII (`main.tex:2198–2282`, Figs. 1–8).
 
 - **Axiom footprint**: **100% standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero `sorry`s** and **zero external megatheorem axioms**. All intermediate estimates and cited auxiliary results (Prokhorov compactness, shifted Chebyshev $L^2$ orthogonality, Parseval's identity, Eckart–Young–Mirsky low-rank approximation, Karlin's total-positivity basic composition, Vandermonde full rank, Robbins' Stirling bounds, Gaussian/Stirling conditional entropy bounds, Xie–Barron uniform KL redundancy, and Sason–Verdú reverse-Pinsker $\chi^2$-to-KL inequality) are proved from first principles under standard Lean axioms.
 - **Canonical shared carriers**: Input laws live on `unitInterval` (`Measure unitInterval`, `ProbabilityMeasure unitInterval`), the binomial channel uses `ProbabilityTheory.binomial`, priors/outputs use `ProbabilityTheory.betaMeasure`, `TauCeti.Probability.arcsineMeasure`, and `TauCeti.Probability.betaBinomialMeasure`, divergences use `InformationTheory.{klDiv, binaryKL, chiSqDiv, channelMutualInfo}`, posteriors use `ProbabilityTheory.countableBayesPosteriorKernel`, digamma uses `Real.digamma`, and orthogonal polynomials use `Polynomial.Chebyshev.T`.
@@ -23,11 +25,11 @@ This directory formalizes **every mathematical definition, lemma, proposition, t
 
 ## Formalization Notes
 
-Three statement discrepancies in `arXiv:2607.02683v1` (`main.tex`) were verified with formal counterexample theorems under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and paired with minimal sharp repairs under which all downstream results in the paper hold unconditionally:
+Three statement discrepancies in `arXiv:2607.02683v2` (`main.tex`) were verified with formal counterexample theorems under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and paired with minimal sharp repairs under which all downstream results in the paper hold unconditionally:
 
 ### 1. Missing $k \ge 1$ side condition in Proposition `\label{Eq:H_k_basesis}` (`main.tex:894–921`, `main.tex:918`)
 
-- **Statement in source (`arXiv:2607.02683v1`, `main.tex:894–919`)**:
+- **Statement in source (`arXiv:2607.02683v2`, `main.tex:894–919`)**:
   The proposition begins *"Fix $k \le n$"* (`main.tex:894`, implicitly $k \in \{0, \dots, n\}$) and states as its third bullet (`main.tex:918`):
   $$\mathbb{E}[H_k^2(Y_r)] = \frac{(n+1)_k}{n^{\underline{k}}} \mathbb{E}[\tilde{T}_k(X_r)^2] = \frac{1}{2} \prod_{j=1}^k \frac{n+j}{n-j+1}.$$
 - **Discrepancy**:
@@ -41,7 +43,7 @@ Three statement discrepancies in `arXiv:2607.02683v1` (`main.tex`) were verified
 
 ### 2. Parenthesization misplacement in Proposition `\label{prop:der_info_den}`, Equation (205) (`main.tex:2372`)
 
-- **Statement in source (`arXiv:2607.02683v1`, `main.tex:2372`)**:
+- **Statement in source (`arXiv:2607.02683v2`, `main.tex:2372`)**:
   For $n \ge 2$ and $x \in (0, 1)$, Equation (205) displays:
   $$i''(x; P_Y) = \frac{n \left(1 + \mathbb{E}^{n-1}\left[Y \log \frac{\mathbb{E}^{n-1}[1-X \mid Y]}{\mathbb{E}^{n-1}[X \mid Y]} \;\middle|\; X=x\right]\right) - \frac{n-1}{1-x}\left(i'(x; P_Y) - n \log\left(\frac{x}{1-x}\right)\right)}{x(1-x)}.$$
 - **Discrepancy**:
@@ -54,7 +56,7 @@ Three statement discrepancies in `arXiv:2607.02683v1` (`main.tex`) were verified
 
 ### 3. Interior boundary-correction atoms in Equations (231)–(232) (`main.tex:2890–2912`)
 
-- **Statement in source (`arXiv:2607.02683v1`, `main.tex:2890–2912`)**:
+- **Statement in source (`arXiv:2607.02683v2`, `main.tex:2890–2912`)**:
   Equation (231) (`\label{eq:Q_n}`, `main.tex:2890–2901`) defines the minimax redundancy mixture
   $$Q_n(y) = \eta_n P_{Y \mid X}\left(y \;\middle|\; \frac{c_n}{n}\right) + \eta_n P_{Y \mid X}\left(y \;\middle|\; 1 - \frac{c_n}{n}\right) + (1 - 2\eta_n) P_{Y_r}(y)$$
   with $\eta_n \ge (2e / (n\pi))^{1/4}$ and $c_n \le \frac{1}{2}\log\frac{n\pi}{2e}$, and Theorem `\label{thm:Barron}` (`main.tex:2908–2912`, Eq. (232)) states that for all sufficiently large $n$ (e.g., $n \ge 28$),

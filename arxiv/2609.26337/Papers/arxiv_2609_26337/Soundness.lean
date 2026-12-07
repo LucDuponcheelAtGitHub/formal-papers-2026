@@ -27,42 +27,40 @@ unindexed set-sequent derivations in which distinct rule branches collapse to th
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».GenTraceCriteria.soundness`: Soundness of any generic infinitary
+- `Papers.arxiv_2609_26337.GenTraceCriteria.soundness`: Soundness of any generic infinitary
   calculus $\mathrm{SC}^\infty$ equipped with trace criteria (`GenTraceCriteria`).
-- `Papers.«arxiv-2609.26337».foidOtf`: Ordinal trace function $\sigma((\Phi, \varphi), \mathcal{I})$
+- `Papers.arxiv_2609_26337.foidOtf`: Ordinal trace function $\sigma((\Phi, \varphi), \mathcal{I})$
   measuring the earliest stage at which $\varphi$ becomes two-valued along a well-founded induction
   of $\Phi$ in $\mathcal{I}$.
-- `Papers.«arxiv-2609.26337».RuleApp.countermodel_step_descent`: Local countermodel preservation
+- `Papers.arxiv_2609_26337.RuleApp.countermodel_step_descent`: Local countermodel preservation
   and ordinal descent across all twenty inference-rule constructors of `RuleApp`.
-- `Papers.«arxiv-2609.26337».foidGenericLogic`, `Papers.«arxiv-2609.26337».IsFOIDAdmissible`,
-  `Papers.«arxiv-2609.26337».foidGenTraceCriteria`,
-  `Papers.«arxiv-2609.26337».prop_instance_generic_inf_calculus`: Instantiation of
+- `Papers.arxiv_2609_26337.foidGenericLogic`, `Papers.arxiv_2609_26337.IsFOIDAdmissible`,
+  `Papers.arxiv_2609_26337.foidGenTraceCriteria`,
+  `Papers.arxiv_2609_26337.prop_instance_generic_inf_calculus`: Instantiation of
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ in Brotherston's generic infinitary framework.
-- `Papers.«arxiv-2609.26337».InfDerivation.modelsWf_of_isInfProofOf`,
-  `Papers.«arxiv-2609.26337».thm_soundness_inf`,
-  `Papers.«arxiv-2609.26337».thm_soundness_cyc`,
-  `Papers.«arxiv-2609.26337».thm_soundness`: Soundness of $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$
+- `Papers.arxiv_2609_26337.InfDerivation.modelsWf_of_isInfProofOf`,
+  `Papers.arxiv_2609_26337.thm_soundness_inf`,
+  `Papers.arxiv_2609_26337.thm_soundness_cyc`,
+  `Papers.arxiv_2609_26337.thm_soundness`: Soundness of $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$
   and $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$.
-- `Papers.«arxiv-2609.26337».emptySequent_isWfValid_iff_not_modelsWfDef`,
-  `Papers.«arxiv-2609.26337».not_isTotalInContext_of_emptySequent_isWfValid`: Semantic
+- `Papers.arxiv_2609_26337.emptySequent_isWfValid_iff_not_modelsWfDef`,
+  `Papers.arxiv_2609_26337.not_isTotalInContext_of_emptySequent_isWfValid`: Semantic
   characterization of $\Phi \vdash \emptyset$ via absence of two-valued models and non-totality.
-- `Papers.«arxiv-2609.26337».UnindexedSetInfDerivation`,
-  `Papers.«arxiv-2609.26337».unindexed_set_sequent_soundness_counterexample`: Counterexample
+- `Papers.arxiv_2609_26337.UnindexedSetInfDerivation`,
+  `Papers.arxiv_2609_26337.unindexed_set_sequent_soundness_counterexample`: Counterexample
   showing that unindexed set-sequent derivations without premise-indexed rule applications allow
   infinite progressing proofs of invalid positive sequents.
 
 ## Source correspondence
 
-- `generic-calculus.tex`: `\label{sec:generic-calculus}`,
-  `\label{thm:soundness}`.
+- `generic-calculus.tex`: Section 5, Theorem 5.1.
 - `cyclic-proofs.tex`: lines 34–37 (empty-sequent non-totality).
-- `app-generic-calculuc.tex`: `\label{app:generic-calculus}`,
-  `\label{def:generalized-trace}`, `\label{prop:instance-generic-inf-calculus}`.
+- `app-generic-calculuc.tex`: Appendix B, Definition B.1, Proposition B.2.
 
 ## Formalization notes
 
-In `arXiv:2609.26337v1` (`infinite-proofs.tex` `\label{def:inf-derivation}` and `\label{def:trace}`,
-`app-generic-calculuc.tex` `\label{prop:instance-generic-inf-calculus}`), sequents have finite sets
+In `arXiv:2609.26337v1` (`infinite-proofs.tex` Definitions 3.1 and 3.2,
+`app-generic-calculuc.tex` Proposition B.2), sequents have finite sets
 $\Gamma, \Delta$ while derivations label nodes only by rule tags in $\mathrm{SCFORule}$ and equate
 child labels with the set of premise sequents. When distinct rule premises absorb into $\Gamma$ or
 $\Delta$ to yield the same sequent, a trace can progress along one rule branch while the
@@ -71,7 +69,7 @@ edges by `PremTag` and nodes by concrete `RuleApp` instances (`InfDerivation`) r
 (`thm_soundness`) and the generic calculus equivalence (`prop_instance_generic_inf_calculus`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26337
 
@@ -782,15 +780,15 @@ theorem RuleApp.countermodel_step_descent {Dom : Type u} (app : RuleApp) (I : Tw
       rcases mem_substPairFinset.mp hχ with ⟨ψ, hψ, rfl⟩
       rw [TwoValStruct.modelsFO_iff, ← FOFormula.eval_substPair_swap_of_eval_eq _ ψ x y hts]
       exact hΔ_all _ (mem_substPairFinset.mpr ⟨ψ, hψ, rfl⟩)
-    · rcases htr.2.2 with ⟨φ, rfl, rfl⟩
-      rcases exists_wfi_at_foidOtf hΦ (φ.substPair x t y s) with ⟨β, A, hA, hα, heval⟩
+    · rcases htr.2.2 with ⟨φ, u, v, rfl, rfl⟩
+      rcases exists_wfi_at_foidOtf hΦ (φ.substPair u t v s) with ⟨β, A, hA, hα, heval⟩
       have htsA :
-          t.eval (A (foidOtf Φ (φ.substPair x t y s) I)).interpFunc =
-            s.eval (A (foidOtf Φ (φ.substPair x t y s) I)).interpFunc := by
+          t.eval (A (foidOtf Φ (φ.substPair u t v s) I)).interpFunc =
+            s.eval (A (foidOtf Φ (φ.substPair u t v s) I)).interpFunc := by
         rw [(hA.expands _ hα).2.1]; exact hts
-      rw [FOFormula.eval_substPair_swap_of_eval_eq _ φ x y htsA] at heval
+      rw [FOFormula.eval_substPair_swap_of_eval_eq _ φ u v htsA] at heval
       exact foidOtf_le_of_isWfInduction hΦ hA hα
-        (heval ▸ eval_twoValStruct_isTwoValued I (φ.substPair x t y s))
+        (heval ▸ eval_twoValStruct_isTwoValued I (φ.substPair u t v s))
   | defR Φ Γ Δ r hr ss hlen =>
     dsimp only [RuleApp.conclusion] at hΦ hΓ_all hΔ_all ⊢
     let α := foidOtf Φ (r.instHead ss) I
@@ -929,14 +927,14 @@ sequent satisfaction, and concrete `RuleApp` rule applications. -/
 abbrev foidGenericLogic : GenericLogic where
   Seqs := Option PremTag × FOIDSequent
   Interp := Sigma TwoValStruct
-  models I S := S.2.ModelsWf I.2
+  modelsSet := { p | p.2.2.ModelsWf p.1.2 }
   Rules := RuleApp
 
 /-- Converts an $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-pre-proof $\mathcal{D}$ into a generic
 $\mathrm{SC}^\infty$-pre-proof over `Option PremTag × Node`. -/
 def InfDerivation.toGenPreProof {Node : Type*} (D : InfDerivation Node)
     (hpre : D.IsPreProof) : GenPreProof foidGenericLogic (Option PremTag × Node) where
-  edge p q := ∃ tag : PremTag, q.1 = some tag ∧ D.edgeTag p.2 q.2 = some tag
+  edgeSet := { pq | ∃ tag : PremTag, pq.2.1 = some tag ∧ D.edgeTag pq.1.2 pq.2.2 = some tag }
   root := (none, D.root)
   label p := (p.1, D.label p.2)
   rule p :=
@@ -988,11 +986,11 @@ noncomputable def foidTPair (τ τ' : FOIDDef × FOFormula)
 noncomputable def foidGenTraceCriteria :
     GenTraceCriteria foidGenericLogic IsFOIDAdmissible where
   TSet := FOIDDef × FOFormula
-  tval τ S := S.2.defn = τ.1 ∧ τ.2 ∈ S.2.lhs ∪ S.2.rhs
+  tvalSet := { p | p.2.2.defn = p.1.1 ∧ p.1.2 ∈ p.2.2.lhs ∪ p.2.2.rhs }
   tval_finite S := by
     refine Set.Finite.subset (({S.2.defn} : Finset FOIDDef) ×ˢ (S.2.lhs ∪ S.2.rhs)).finite_toSet ?_
-    rintro ⟨Φ, φ⟩ ⟨rfl, hmem⟩
-    exact Finset.mem_coe.mpr (Finset.mem_product.mpr ⟨Finset.mem_singleton_self _, hmem⟩)
+    rintro ⟨Φ, φ⟩ ⟨hΦ, hmem⟩
+    exact Finset.mem_coe.mpr (Finset.mem_product.mpr ⟨Finset.mem_singleton.mpr hΦ.symm, hmem⟩)
   tpair := foidTPair
   tpair_zero_of_not_tval τ τ' S app S' hnot := by
     rcases S' with ⟨_ | tag, S₂⟩
@@ -1214,7 +1212,7 @@ theorem thm_soundness_cyc {S : FOIDSequent} (h : S.IsCycProvable) : S.IsWfValid 
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$: every sequent admitting an infinitary proof or a
 cyclic proof is valid under the well-founded semantics. -/
 theorem thm_soundness (S : FOIDSequent) (h : S.IsInfProvable ∨ S.IsCycProvable) : S.IsWfValid :=
-  h.elim thm_soundness_inf thm_soundness_cyc
+  h.elim (thm_soundness_inf (S := S)) (thm_soundness_cyc (S := S))
 
 /-! ### Section 4: Empty-Sequent Validity and Non-Totality -/
 
@@ -1283,7 +1281,7 @@ def UnindexedOneStepProgress (R : SCFORule) (S S' : FOIDSequent) (τ τ' : FOFor
 are equated as a set of sequents with the premise sequents of some matching rule application. -/
 structure UnindexedSetInfDerivation (Node : Type*) where
   /-- Directed edge relation $E \subseteq N \times N$. -/
-  edge : Node → Node → Prop
+  edgeSet : Set (Node × Node)
   /-- Root node $r \in N$. -/
   root : Node
   /-- Sequent labeling $\lambda : N \to \mathsf{Seqs}$. -/
@@ -1293,10 +1291,15 @@ structure UnindexedSetInfDerivation (Node : Type*) where
   /-- Child sequents match the set of premise sequents of some application of `rule n`. -/
   valid_step : ∀ n R, rule n = some R →
     ∃ app : RuleApp, app.rule = R ∧ app.conclusion = label n ∧
-      { S' | ∃ m, edge n m ∧ label m = S' } =
+      { S' | ∃ m, (n, m) ∈ edgeSet ∧ label m = S' } =
         { S' | ∃ tag ∈ app.premTags, app.premSequent tag = some S' }
   /-- Buds have no outgoing edges. -/
-  bud_no_child : ∀ n, rule n = none → ∀ m, ¬ edge n m
+  bud_no_child : ∀ n, rule n = none → ∀ m, (n, m) ∉ edgeSet
+
+/-- Directed edge relation in an unindexed set-sequent derivation. -/
+@[expose] def UnindexedSetInfDerivation.edge {Node : Type*} (D : UnindexedSetInfDerivation Node)
+    (n m : Node) : Prop :=
+  (n, m) ∈ D.edgeSet
 
 /-- Provability in the unindexed set-sequent formulation of
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$. -/
@@ -1406,7 +1409,7 @@ private def cexApp1 : RuleApp :=
     (by intro _ _ _; exact List.nodup_nil) (by intro _ _ _ _ hy; cases hy)
 
 private def cexUnindexedTree : UnindexedSetInfDerivation ℕ where
-  edge i j := j = i + 1
+  edgeSet := { p | p.2 = p.1 + 1 }
   root := 0
   label i := if i % 2 = 1 then cexSeq1 else cexSeq0
   rule _ := some .caseL
@@ -1457,7 +1460,9 @@ theorem unindexed_set_sequent_soundness_counterexample :
   · refine ⟨ℕ, cexUnindexedTree, rfl, fun _ h ↦ by simp [cexUnindexedTree] at h, ?_⟩
     intro π ⟨h0, hstep⟩
     have hπ : ∀ i : ℕ, π i = i := fun i ↦ by
-      induction i with | zero => exact h0 | succ i ih => rw [hstep i, ih]
+      induction i with
+      | zero => exact h0
+      | succ i ih => rw [show π (i + 1) = π i + 1 from hstep i, ih]
     have hprog_step : ∀ i : ℕ,
         UnindexedOneStepProgress .caseL (cexUnindexedTree.label i) (cexUnindexedTree.label (i + 1))
           (if i % 2 = 1 then cexQAtom else cexPAtom)

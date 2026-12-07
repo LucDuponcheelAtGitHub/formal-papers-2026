@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Lu, Kenneth R. Brown, "Building codes
-   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v1),
+   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v2),
    https://arxiv.org/abs/2610.09341. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2610_09341.CodeOperations
 # Admissible Block Lengths, Affine Support Equivalence, and Affine-Flat Obstructions
 
 Formalizes Section 4.1 (`\label{sec:exp-spectrum}`) and Appendix D.2
-(`\label{app:exp-lengths-flat}`) of Lu and Brown (`arXiv:2610.09341v1`):
+(`\label{app:exp-lengths-flat}`) of Lu and Brown (`arXiv:2610.09341v2`):
 
 1. **Reed–Muller support spectrum and admissible block lengths** (`\label{thm:exp-spectrum}`,
    `\label{eq:exp-puncture}`, `\label{eq:exp-affine-constant}`, `\label{app:exp-support-lengths}`):
@@ -62,7 +62,7 @@ Formalizes Section 4.1 (`\label{sec:exp-spectrum}`) and Appendix D.2
 
 ## Source correspondence
 
-* `arXiv:2610.09341v1`:
+* `arXiv:2610.09341v2`:
   * Section 4.1 (`sections/expedited_minimality.tex`, `\label{sec:exp-spectrum}`):
     `\label{thm:exp-spectrum}`, `\label{tab:exp-spectrum}`, `\label{lem:exp-flatobstruction}`.
   * Appendix D.2 (`sections/expedited_appendix_artifacts.tex`, `\label{app:exp-lengths-flat}`):

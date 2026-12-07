@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,11 +19,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Optimal Symmetric Configurations and Real-Variable $L_2$ Optimization (`arXiv:2603.11523v1`)
+# Optimal Symmetric Configurations and Real-Variable $L_2$ Optimization (`arXiv:2603.11523v2`)
 
 This module formalizes Optimal Symmetric Configurations (OSC) from Section 3.3 and
 Appendix B.5–B.7 of Mingen Pan, *"Strict Optimality of Frequency and Distribution Estimation
-Under Local Differential Privacy"* (`arXiv:2603.11523v1`):
+Under Local Differential Privacy"* (`arXiv:2603.11523v2`):
 
 ## Main declarations
 - `oscSelfProb`, `oscCrossProb`, `OSCMechanism`, `oscCrossProb_lt_oscSelfProb`: OSC definition
@@ -41,7 +41,7 @@ Under Local Differential Privacy"* (`arXiv:2603.11523v1`):
   (`cor:l1_l2_deviation`).
 
 ## Source correspondence
-- `usenix.tex` lines 580–649 and 1113–1231 (`arXiv:2603.11523v1`).
+- `usenix.tex` lines 580–649 and 1113–1231 (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 - In `lem:var_lb` (Eq. `eq:var_fx_as_k`, `usenix.tex:607`) and Eq. `eq:l2_k` (`usenix.tex:1200`),

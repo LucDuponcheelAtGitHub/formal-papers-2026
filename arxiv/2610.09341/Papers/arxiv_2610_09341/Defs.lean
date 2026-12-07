@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Lu, Kenneth R. Brown, "Building codes
-   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v1),
+   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v2),
    https://arxiv.org/abs/2610.09341. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 /-!
 # Shared Definitions for Transversal CCZ CSS Codes from Projective Geometry
 
-Foundational definitions for the formalization of Lu and Brown (`arXiv:2610.09341v1`):
+Foundational definitions for the formalization of Lu and Brown (`arXiv:2610.09341v2`):
 
 1. **Campbell–Howard (CH) nine parity conditions and multiplicity-free supports**:
    `SatisfiesCHK`, `SatisfiesCHKS`, `SatisfiesCHS`, `SatisfiesCH`, and `IsMultiplicityFree`
@@ -65,7 +65,7 @@ Foundational definitions for the formalization of Lu and Brown (`arXiv:2610.0934
 
 ## Source correspondence
 
-* `arXiv:2610.09341v1`:
+* `arXiv:2610.09341v2`:
   * Section 1 (`sections/expedited_introduction.tex`): `\label{eq:exp-logicalstate}`,
     `\label{tab:exp-conditions}`.
   * Section 2 (`sections/expedited_fg48_spine.tex`): `\label{lem:exp-fiber}`,

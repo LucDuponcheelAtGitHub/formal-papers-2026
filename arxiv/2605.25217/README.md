@@ -1,10 +1,12 @@
 # Backstepping Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping Characteristics
 
-Lean 4 formalization of Mohamed Camil Belhadjoudja, *"Backstepping Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping Characteristics"* (`arXiv:2605.25217v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mohamed Camil Belhadjoudja, *"Backstepping Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping Characteristics"* (`arXiv:2605.25217v3`).
 
 ## Formalization Notes
 
-Reference source: `Paper_1.tex` (`arXiv:2605.25217v1`, Mohamed Camil Belhadjoudja, *"Backstepping Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping Characteristics"*).
+Reference source: `Paper_1.tex` (`arXiv:2605.25217v3`, Mohamed Camil Belhadjoudja, *"Backstepping Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping Characteristics"*).
 
 ### 1. Missing First-Order Boundary Compatibility Condition on $v_o$ in Theorem 2 (`thm_main`)
 
@@ -32,16 +34,16 @@ Reference source: `Paper_1.tex` (`arXiv:2605.25217v1`, Mohamed Camil Belhadjoudj
 - **Title**: *Backstepping Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping Characteristics*
 - **Author(s)**: Mohamed Camil Belhadjoudja
 - **Copyright**: Copyright © 2026 Mohamed Camil Belhadjoudja (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.25217 (`arXiv:2605.25217v1`); arXiv eess.SY (2026)
+- **Source**: https://arxiv.org/abs/2605.25217 (`arXiv:2605.25217v3`); arXiv eess.SY (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Verification
 
-All definitions, intermediate propositions, theorems, and examples from `Paper_1.tex` (`arXiv:2605.25217v1`) are formalized in `Papers/arxiv_2605_25217/` with zero `sorry`s and verified purely under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All definitions, intermediate propositions, theorems, and examples from `Paper_1.tex` (`arXiv:2605.25217v3`) are formalized in `Papers/arxiv_2605_25217/` with zero `sorry`s and verified purely under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Two implicit regularity and compatibility hypotheses omitted in Section 4 (Theorem 2, `thm_main`, and kernel differentiability for Eq. (40)–Eq. (41)) of `arXiv:2605.25217v1` are documented with explicit counterexamples and sharp amended formulations in [Formalization Notes](#formalization-notes):
+Two implicit regularity and compatibility hypotheses omitted in Section 4 (Theorem 2, `thm_main`, and kernel differentiability for Eq. (40)–Eq. (41)) of `arXiv:2605.25217v3` are documented with explicit counterexamples and sharp amended formulations in [Formalization Notes](#formalization-notes):
 - `Papers.arxiv_2605_25217.theorem_2_stabilization_and_uniqueness` proves uniqueness and finite-time stabilization in $T_{\max} = \sup_{x \in \bar{\Omega} \setminus \Gamma^o} T(x)$ for arbitrary characteristic solutions under the paper's stated continuity assumption (`ContinuityAlongCharacteristics`, Assumption 4 / `ass5`).
 - `Papers.arxiv_2605_25217.theorem_2_main` proves existence, uniqueness, and finite-time stabilization of closed-loop characteristic solutions under leafwise $C^1$ coefficients along characteristics (`C1CoefficientsAlongCharacteristics`) and first-order boundary-compatible initial data (`CompatibleInitialData`).
 

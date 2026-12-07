@@ -1,5 +1,7 @@
 # Pointwise Minimax Lower Bounds Under a Multi-Index Constraint (`arXiv:2610.19208v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nora Serdyukova, *"Pointwise minimax lower bounds under a multi-index constraint: the price of an unknown orientation"* (`arXiv:2610.19208v1`, 2026-10-13).
 
 ## Source & Attribution

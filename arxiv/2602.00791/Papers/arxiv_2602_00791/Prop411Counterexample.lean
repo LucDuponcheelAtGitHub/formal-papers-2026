@@ -44,7 +44,7 @@ Counterexamples to `example_paper.tex` (`Proposition 4.9`,
 Each theorem corresponds directly to a numbered entry in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

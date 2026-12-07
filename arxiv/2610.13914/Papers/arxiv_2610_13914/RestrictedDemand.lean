@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Definition 1 of the $(N, NK, \mathbf{M}_{\mathrm{exp}},
 \mathbf{F}, R)$ $\mathcal{D}_{\mathcal{RS}}$-non-private heterogeneous coded caching scheme,
-Theorem 1 (`\label{thm:drs_reduction}`, proved in `apdx.tex` `\label{proof:thm_extnded}`) reducing
+Theorem 1 (`results.tex`, Section III-A; proved in `apdx.tex`, Appendix A) reducing
 demand-private coded caching to $\mathcal{D}_{\mathcal{RS}}$-non-private coded caching in both the
 one-shot and normalized blocklength-$n$ settings, the stronger library-leakage secrecy property
 $I(\overline{D}_{-k}; Z_k, X_{\overline{D}}, D_k, \overline{W}) = 0$ (`discussion.tex` Section V),
@@ -45,11 +45,13 @@ stack-swapping symmetry for $N = K = 2$, and deterministic block concatenation f
   \mathbf{M}_{\mathrm{exp}}, \mathbf{F}, R)$ $\mathcal{D}_{\mathcal{RS}}$-non-private
   heterogeneous scheme (`results.tex`).
 - `Papers.arxiv_2610_13914.RestrictedDemandNonPrivateScheme.toDemandPrivateScheme`,
-  `Papers.arxiv_2610_13914.IsAchievablePrivateTuple.of_restrictedDemand_seq`:
+  `Papers.arxiv_2610_13914.RestrictedDemandNonPrivateScheme.toDemandPrivateScheme_maxRate`,
+  `Papers.arxiv_2610_13914.IsAchievablePrivateTuple.of_restrictedDemand_seq`,
+  `Papers.arxiv_2610_13914.IsAchievablePrivateTuple.of_restrictedDemand`:
   one-shot and normalized blocklength-$n$ virtual-user reductions.
 - `Papers.arxiv_2610_13914.RestrictedDemandNonPrivateScheme.stronger_secrecy`:
   stronger secrecy $I(\overline{D}_{-k}; Z_k, X_{\overline{D}}, D_k, \overline{W}) = 0$
-  (`discussion.tex`, eq. (20)).
+  (`discussion.tex`, eq. (90)).
 - `Papers.arxiv_2610_13914.RestrictedDemandNonPrivateScheme.swapStacks`,
   `Papers.arxiv_2610_13914.RestrictedDemandNonPrivateScheme.append`,
   `Papers.arxiv_2610_13914.RestrictedDemandNonPrivateScheme.nsmul`,
@@ -65,8 +67,10 @@ In `results.tex`, `apdx.tex`, and `discussion.tex`:
   `isRestrictedDemand_fin_two_iff`.
 - Theorem 1 (`results.tex`; `apdx.tex`):
   `RestrictedDemandNonPrivateScheme.toDemandPrivateScheme`,
-  `IsAchievablePrivateTuple.of_restrictedDemand_seq`.
-- Stronger secrecy (`discussion.tex`, Section V, eq. (20)):
+  `RestrictedDemandNonPrivateScheme.toDemandPrivateScheme_maxRate`,
+  `IsAchievablePrivateTuple.of_restrictedDemand_seq`,
+  `IsAchievablePrivateTuple.of_restrictedDemand`.
+- Stronger secrecy (`discussion.tex`, Section V, eq. (90)):
   `RestrictedDemandNonPrivateScheme.stronger_secrecy`.
 - Stack symmetry & memory-sharing concatenation (`results.tex` Section IV-A & `apdx2.tex`):
   `RestrictedDemandNonPrivateScheme.swapStacks`, `RestrictedDemandNonPrivateScheme.append`,
@@ -80,11 +84,12 @@ $X_{\overline{D}} = (E^{(np)}(\overline{W}, \overline{D}^{(np)}),
 appends $\overline{S} \ominus \overline{D} \in [N]^K$ ($K \lceil \log_2 N \rceil$ bits) to the
 $R$-bit non-private broadcast. In the one-shot reduction `toDemandPrivateScheme`, this yields rate
 $R + K \lceil \log_2 N \rceil$; in the normalized blocklength-$n$ limit
-`IsAchievablePrivateTuple.of_restrictedDemand_seq`, the $O(1)/n$ overhead vanishes and rate $R$
+(`IsAchievablePrivateTuple.of_restrictedDemand_seq` and
+`IsAchievablePrivateTuple.of_restrictedDemand`), the $O(1)/n$ overhead vanishes and rate $R$
 is achieved identically.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,7 +102,7 @@ section BitSplitting
 
 /-- Canonical equivalence splitting an $(a + b)$-bit integer into an $a$-bit high word and a
 $b$-bit low word. -/
-def splitBitsEquiv (a b : ℕ) : Fin (2 ^ (a + b)) ≃ Fin (2 ^ a) × Fin (2 ^ b) where
+@[expose] def splitBitsEquiv (a b : ℕ) : Fin (2 ^ (a + b)) ≃ Fin (2 ^ a) × Fin (2 ^ b) where
   toFun x :=
     (⟨x.1 / 2 ^ b,
       Nat.div_lt_of_lt_mul
@@ -149,7 +154,7 @@ section RestrictedDemandDef
 
 /-- Equivalence indexing the $NK$ virtual users either by `(stack, position) : Fin K × Fin N`
 or linearly as `Fin (N * K)`. -/
-def expUserEquiv (N K : ℕ) [NeZero N] : Fin K × Fin N ≃ Fin (N * K) where
+@[expose] def expUserEquiv (N K : ℕ) [NeZero N] : Fin K × Fin N ≃ Fin (N * K) where
   toFun p :=
     ⟨p.1.1 * N + p.2.1,
       lt_of_lt_of_le
@@ -178,7 +183,7 @@ def expUserEquiv (N K : ℕ) [NeZero N] : Fin K × Fin N ≃ Fin (N * K) where
 
 /-- Expanded cache size vector $\mathbf{M}_{\mathrm{exp}}$ assigning cache capacity $M_k$ to
 every virtual user in stack $k$. -/
-def expCacheSize {N K : ℕ} [NeZero N] (M : Fin K → ℕ) (u : Fin (N * K)) : ℕ :=
+@[expose] def expCacheSize {N K : ℕ} [NeZero N] (M : Fin K → ℕ) (u : Fin (N * K)) : ℕ :=
   M ((expUserEquiv N K).symm u).1
 
 /-- Definitional unfolding of `expCacheSize`. -/
@@ -193,7 +198,7 @@ lemma expCacheSize_def {N K : ℕ} [NeZero N] (M : Fin K → ℕ) (u : Fin (N * 
 
 /-- Cyclic shift $\Psi^r(\mathbb{I})$ of $\mathbb{I} = (0, 1, \dots, N-1)$ by $r \in [N]$,
 defined at coordinate $j$ by $j \ominus r \in \mathrm{Fin}\,N$. -/
-def cyclicShift {N : ℕ} (r : Fin N) (j : Fin N) : Fin N :=
+@[expose] def cyclicShift {N : ℕ} (r : Fin N) (j : Fin N) : Fin N :=
   j - r
 
 /-- Definitional unfolding of `cyclicShift`. -/
@@ -208,7 +213,7 @@ lemma cyclicShift_def {N : ℕ} (r j : Fin N) :
 /-- Restricted demand subset $\mathcal{D}_{\mathcal{RS}} \subseteq [N]^{NK}$ consisting of
 demand vectors whose restriction to each stack $k \in [K]$ is a cyclic shift of
 $(0, 1, \dots, N-1)$. -/
-def IsRestrictedDemand {N K : ℕ} [NeZero N] (d : DemandSpace N (N * K)) : Prop :=
+@[expose] def IsRestrictedDemand {N K : ℕ} [NeZero N] (d : DemandSpace N (N * K)) : Prop :=
   ∀ k : Fin K, ∃ r : Fin N, ∀ j : Fin N, d (expUserEquiv N K (k, j)) = cyclicShift r j
 
 /-- Definitional unfolding of `IsRestrictedDemand`. -/
@@ -218,7 +223,7 @@ lemma isRestrictedDemand_def {N K : ℕ} [NeZero N] (d : DemandSpace N (N * K)) 
 
 /-- Expanded demand vector $\overline{D}^{(np)}(\overline{d}, \overline{s})$ constructed by
 shifting stack $k$ by $s_k \ominus d_k$. -/
-def expandedDemand {N K : ℕ} [NeZero N] (d : DemandSpace N K) (s : DemandSpace N K) :
+@[expose] def expandedDemand {N K : ℕ} [NeZero N] (d : DemandSpace N K) (s : DemandSpace N K) :
     DemandSpace N (N * K) :=
   fun u =>
     let p := (expUserEquiv N K).symm u
@@ -243,7 +248,7 @@ theorem expandedDemand_mem_drs {N K : ℕ} [NeZero N] (d s : DemandSpace N K) :
 
 /-- Demand vector in $\mathcal{D}_{\mathcal{RS}}$ for $N = K = 2$ indexed by demand pattern
 $\overline{c} = (c_0, c_1) \in \{0, 1\}^2$. -/
-def drsDemandOfPattern (c : Fin 2 × Fin 2) : DemandSpace 2 (2 * 2) :=
+@[expose] def drsDemandOfPattern (c : Fin 2 × Fin 2) : DemandSpace 2 (2 * 2) :=
   fun u =>
     let p := (expUserEquiv 2 2).symm u
     cyclicShift (if p.1 = 0 then c.1 else c.2) p.2
@@ -307,7 +312,7 @@ structure RestrictedDemandNonPrivateScheme (N K : ℕ) [NeZero N] (M : Fin K →
 
 /-- Convenient constructor for `RestrictedDemandNonPrivateScheme` indexed by stack-position
 pairs `(k, j) : Fin K × Fin N` with explicit cache size `M k`. -/
-def RestrictedDemandNonPrivateScheme.ofProd {N K : ℕ} [NeZero N] {M : Fin K → ℕ}
+@[expose] def RestrictedDemandNonPrivateScheme.ofProd {N K : ℕ} [NeZero N] {M : Fin K → ℕ}
     {F : Fin N → ℕ} {R : ℕ}
     (cacheEnc : (k : Fin K) → (j : Fin N) → FileLibrary F → Fin (2 ^ M k))
     (deliveryEnc : DemandSpace N (N * K) → FileLibrary F → Fin (2 ^ R))
@@ -336,7 +341,7 @@ end RestrictedDemandDef
 section VirtualUserReduction
 
 /-- Number of bits required to represent $\overline{s} \ominus \overline{d} \in [N]^K$. -/
-def demandBits (N K : ℕ) : ℕ :=
+@[expose] def demandBits (N K : ℕ) : ℕ :=
   K * Nat.clog 2 N
 
 /-- Definitional unfolding of `demandBits`. -/
@@ -345,7 +350,7 @@ lemma demandBits_def (N K : ℕ) :
 
 /-- Injective encoding of $\overline{s} \ominus \overline{d} \in [N]^K$ into
 `Fin (2 ^ demandBits N K)`. -/
-def encodeDemandVec {N K : ℕ} (v : DemandSpace N K) : Fin (2 ^ demandBits N K) :=
+@[expose] def encodeDemandVec {N K : ℕ} (v : DemandSpace N K) : Fin (2 ^ demandBits N K) :=
   Fin.castLE
     (le_trans
       (le_of_eq ((Fintype.card_fun (α := Fin K) (β := Fin N)).trans
@@ -357,7 +362,8 @@ def encodeDemandVec {N K : ℕ} (v : DemandSpace N K) : Fin (2 ^ demandBits N K)
     (Fintype.equivFin (DemandSpace N K) v)
 
 /-- Left inverse decoding `Fin (2 ^ demandBits N K)` back to `[N]^K`. -/
-def decodeDemandVec {N K : ℕ} [NeZero N] (y : Fin (2 ^ demandBits N K)) : DemandSpace N K :=
+@[expose] def decodeDemandVec {N K : ℕ} [NeZero N] (y : Fin (2 ^ demandBits N K)) :
+    DemandSpace N K :=
   Function.invFun encodeDemandVec y
 
 private lemma encodeDemandVec_injective (N K : ℕ) :
@@ -480,7 +486,7 @@ private lemma map_deleteRand_uniform {N K : ℕ} [NeZero N] (F : Fin N → ℕ)
 $\mathcal{D}_{\mathcal{RS}}$-non-private scheme yields an $(N, K, \mathbf{M}, \mathbf{F},
 R + K \lceil \log_2 N \rceil)$ demand-private scheme with uniform secret keys
 $S_k \sim \mathrm{Unif}([N])$. -/
-def RestrictedDemandNonPrivateScheme.toDemandPrivateScheme {N K : ℕ} [NeZero N]
+@[expose] def RestrictedDemandNonPrivateScheme.toDemandPrivateScheme {N K : ℕ} [NeZero N]
     {M : Fin K → ℕ} {F : Fin N → ℕ} {R : ℕ}
     (np : RestrictedDemandNonPrivateScheme N K M F R) (pD : Fin K → PMF (Fin N)) :
     DemandPrivateScheme N K M F pD :=
@@ -625,6 +631,22 @@ def RestrictedDemandNonPrivateScheme.toDemandPrivateScheme {N K : ℕ} [NeZero N
         rw [hexp_eq, hdiff_eq]
       rw [hcomp]
       exact hotp.comp (φ := id) (ψ := reconstruct) measurable_id Measurable.of_discrete }
+
+/-- Worst-case broadcast rate of the one-shot virtual-user reduction
+`toDemandPrivateScheme`: $R + K \lceil \log_2 N \rceil$. -/
+@[simp] theorem RestrictedDemandNonPrivateScheme.toDemandPrivateScheme_maxRate
+    {N K : ℕ} [NeZero N] {M : Fin K → ℕ} {F : Fin N → ℕ} {R : ℕ}
+    (np : RestrictedDemandNonPrivateScheme N K M F R) (pD : Fin K → PMF (Fin N)) :
+    (np.toDemandPrivateScheme pD).maxRate = R + demandBits N K := by
+  rw [DemandPrivateScheme.maxRate_def]
+  refine le_antisymm (Finset.sup_le fun _ _ => le_rfl) ?_
+  exact Finset.le_sup (f := (np.toDemandPrivateScheme pD).rate) (Finset.mem_univ (fun _ => 0))
+
+/-- Shared-randomness alphabet size of `toDemandPrivateScheme`: $N$ for every user $k$. -/
+@[simp] theorem RestrictedDemandNonPrivateScheme.toDemandPrivateScheme_randCard
+    {N K : ℕ} [NeZero N] {M : Fin K → ℕ} {F : Fin N → ℕ} {R : ℕ}
+    (np : RestrictedDemandNonPrivateScheme N K M F R) (pD : Fin K → PMF (Fin N)) (k : Fin K) :
+    (np.toDemandPrivateScheme pD).randCard k = N := rfl
 
 /-- Stronger secrecy property for the virtual-user construction: the demand-private scheme
 constructed via `toDemandPrivateScheme` satisfies
@@ -993,6 +1015,32 @@ def RestrictedDemandNonPrivateScheme.combineThree {N K : ℕ} [NeZero N]
       rw [Fin.val_cast, hdec, castFileLibrary_val] }
 
 end SchemeOperations
+
+/-- Single-scheme normalized virtual-user reduction (Theorem 1): any
+$\mathcal{D}_{\mathcal{RS}}$-non-private scheme at $(N, K, \mathbf{M}, \mathbf{F}, R)$ induces
+an achievable normalized demand-private tuple $(N, K, \mathbf{M}, \mathbf{F}, R)$ via block
+repetition ($n_m = m + 1$). -/
+theorem IsAchievablePrivateTuple.of_restrictedDemand {N K : ℕ} [NeZero N]
+    {M : Fin K → ℕ} {F : Fin N → ℕ} {R : ℕ}
+    (np : RestrictedDemandNonPrivateScheme N K M F R) :
+    IsAchievablePrivateTuple N K (fun k => (M k : ℝ)) (fun i => (F i : ℝ)) (R : ℝ) := by
+  refine IsAchievablePrivateTuple.of_restrictedDemand_seq
+    (fun m => m + 1) (fun m i => (m + 1) * F i) (fun m k => (m + 1) * M k)
+    (fun m => (m + 1) * R) (fun m => np.nsmul (m + 1)) (fun m => Nat.succ_pos m) ?_
+    (fun i m => by push_cast; exact le_rfl) (fun i => ?_) (fun k ε hε => ?_) (fun ε hε => ?_)
+  · rw [Filter.tendsto_atTop_atTop]
+    intro b
+    obtain ⟨m, hm⟩ := exists_nat_ge b
+    exact ⟨m, fun n hn => le_trans hm (by exact_mod_cast Nat.le_succ_of_le hn)⟩
+  · refine tendsto_const_nhds.congr' (Filter.eventually_atTop.2 ⟨0, fun m _ => ?_⟩)
+    have hm : (m : ℝ) + 1 ≠ 0 := by positivity
+    push_cast; rw [mul_div_cancel_left₀ _ hm]
+  · refine Filter.eventually_atTop.2 ⟨0, fun m _ => ?_⟩
+    have hm : (m : ℝ) + 1 ≠ 0 := by positivity
+    push_cast; rw [mul_div_cancel_left₀ _ hm]; linarith
+  · refine Filter.eventually_atTop.2 ⟨0, fun m _ => ?_⟩
+    have hm : (m : ℝ) + 1 ≠ 0 := by positivity
+    push_cast; rw [mul_div_cancel_left₀ _ hm]; linarith
 
 end Papers.arxiv_2610_13914
 end

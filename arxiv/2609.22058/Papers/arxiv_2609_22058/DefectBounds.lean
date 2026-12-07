@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Korda, "Lyapunov stability of
-   polynomial vector fields is undecidable", arXiv:2609.22058 (v1),
+   polynomial vector fields is undecidable", arXiv:2609.22058 (v2),
    https://arxiv.org/abs/2609.22058. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Algebra.MvPolynomial.PDeriv
 
 Formalization of Lemma `lem:defects` (`\eqref{eq:defects}`) from Section 5 (`\label{sec:roots}`) of
 Milan Korda, *"Lyapunov stability of polynomial vector fields is undecidable"*
-(`arXiv:2609.22058v1`), under standard Lean axioms.
+(`arXiv:2609.22058v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Milan Korda, *"Lyapunov stability of polynomial vector fields is undecidable"*
 
 ## Source correspondence
 
-- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v1`), Section 5:
+- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v2`), Section 5:
   - Lemma `lem:defects` (`\eqref{eq:defects}`): `monitorDefectWeightPoly`,
     `one_le_aeval_monitorDefectWeightPoly`, `forcingNorm_radForcing_le`,
     `abs_tildeO_sub_monitorOutput_le`, `computable_monitorDefectWeightPoly`.

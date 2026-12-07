@@ -30,20 +30,20 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 This module formalizes, under standard Lean axioms, Section 3.2 (`The Involutivity Condition`) of
 Govind Menon and Rakshak Adhikari, *Further Results on Null and Force-free Electromagnetic Fields*,
 `arXiv:2603.14046v1`:
-* Six-term trigonometric expansion (`g_mlieBracket_rotated_alpha_raw`, eq. (6) / `\label{invol}`)
+* Six-term trigonometric expansion (`g_mlieBracket_rotated_alpha_raw`, Eq. (8))
   of $g([l, \hat{s}], \hat{\alpha})$ and $g([l, \hat{s}], l) = 0$
   (`g_mlieBracket_rotated_l_eq_zero`), reduced via equipartition and uniform equipartition to
   $l(\Theta) = -\Gamma_l$ (`transversePrecessionRate`, `g_mlieBracket_rotated_alpha_eq`,
   `rotated_involutive_iff_transport`).
-* Theorem 4 (`\label{involthem}`, `theorem4_involthem`, `GeneratesFlowboxNullFFEFamily`,
+* Theorem 4 (`theorem4_involthem`, `GeneratesFlowboxNullFFEFamily`,
   `theorem4_distinct_foliations`, `AdmitsLocalTwoVarNullFFEFamily`): local flowbox integration by
   arbitrary smooth $\tilde{\Theta} : \mathbb{R}^3 \to \mathbb{R}$, distinctness modulo $\pi$, and
   local 2-variable families of null force-free fields.
 
 ## Source correspondence
 * `Arxiv_macro.tex`: Section 3.2 (lines 432--493), including
-  Theorem 4 (`\label{involthem}`, lines 437--444), eq. (6) (`\label{invol}`, lines 459--463),
-  the transport equation (lines 480--482), and eq. (7) (`\label{rotchoice}`, lines 488--490).
+  Theorem 4 (lines 437--444), Eq. (8) (lines 458--464),
+  the transport equation Eq. (9) (lines 479--483), and Eq. (10) (lines 487--490).
 -/
 
 public section

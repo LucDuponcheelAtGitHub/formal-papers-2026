@@ -19,7 +19,7 @@ import Papers.arxiv_2609_30173.ExactPenalty
 # Local Reach Growth (Lemma 3) and Well-Posedness of AC-OPF Feasibility Projection (Theorem 1)
 
 Quadratic distance growth and local projection well-posedness for the lifted AC-OPF feasible set
-`F` in `arXiv:2609.30173v1`, proved under standard Lean axioms:
+`F` in `arXiv:2609.30173v2`, proved under standard Lean axioms:
 
 1. **Cross-term bound and Lemma 3 (`lem:reach`)**: for any stationary point
    `ξ ∈ F ∩ closedBall xStar R₀` of the Euclidean feasibility projection of `xHat` and any
@@ -44,7 +44,7 @@ Quadratic distance growth and local projection well-posedness for the lifted AC-
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - `\label{lem:reach}`, `\label{eq:cross}`: `lemma3_reach_growth_sharp`,
   `lemma3_reach_growth_fullAdmittance`, `lemma3_reach_growth`, `lemma3_reach_growth_zeroShunt`.

@@ -33,11 +33,12 @@ of $\zeta$" (`arXiv:2608.07198`): dyadic localization (`lem:dyadic-loss`), the w
 ## Source correspondence
 
 `main_HB_fractional.tex` (`arXiv:2608.07198`):
-- : `dyadicParam`, `dyadicInterval`, `dyadicInterval_disjoint`,
+- Lemma 4.2 (`lem:dyadic-loss`): `dyadicParam`, `dyadicInterval`, `dyadicInterval_disjoint`,
   `mem_dyadicInterval_iff`, `existsUnique_dyadicInterval`, `card_dyadic_choices_le`.
-- : `lem_window`.
-- , : `typeIMsLogExp`, `lem_typeI_ms`, `lem_typeI_pw`.
-- : `typeIIDivisorLogExp`, `cor_typeII_divisor`,
+- Lemma 4.3 (`lem:window`): `lem_window`.
+- Lemmas 4.4, 4.5 (`lem:type-I-ms`, `lem:type-I-pw`): `typeIMsLogExp`, `lem_typeI_ms`,
+  `lem_typeI_pw`.
+- Corollary 4.8 (`cor:type-II-divisor`): `typeIIDivisorLogExp`, `cor_typeII_divisor`,
   `cor_typeII_divisor_window`.
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Optimal Uncertainty Bounds for Multivariate Kernel Regression under Bounded Noise (`arXiv:2603.16481v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, auxiliary lemmas, main theorems, Section IV literature comparisons, and Appendix E generalized convex/invex duality results in *Optimal uncertainty bounds for multivariate kernel regression under bounded noise: A Gaussian process-based dual function* (`arXiv:2603.16481v3`).
 
 ## Source & Attribution

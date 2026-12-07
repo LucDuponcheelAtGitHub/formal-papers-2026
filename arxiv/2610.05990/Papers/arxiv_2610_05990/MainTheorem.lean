@@ -53,7 +53,7 @@ lines 149, 162–164 & 228–282):
 ## Source correspondence
 
 - `RD.tex` (`arXiv:2610.05990v1`, lines 149, 162–164 & 228–282,
-  `\eqref{eq:cert}`).
+  Equation (2.2)).
 
 ## Formalization Notes
 

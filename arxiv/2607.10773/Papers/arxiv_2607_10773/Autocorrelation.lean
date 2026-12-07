@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Function.Lp.Translation
 /-!
 # Autocorrelation, Distribution Uniqueness, and Expectation Limit
 
-This module formalizes the first half of Section 3 of Tang and Zhou (`arXiv:2607.10773v1`),
+This module formalizes the first half of Section 3 of Tang and Zhou (`arXiv:2607.10773v2`),
 proved under standard Lean axioms:
 
 - **Circle lift of an $L^2([0, 1])$ density**: lifts $g : \mathbb{R} \to \mathbb{R}$ via

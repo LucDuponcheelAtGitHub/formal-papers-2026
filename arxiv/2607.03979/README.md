@@ -1,5 +1,7 @@
 # What $R_0$ Deletes: Eigenvectors, Non-Normality, and the Social Content of the Basic Reproduction Number (`arXiv:2607.03979v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical theory in Fabio Sanchez, *"What $R_0$ Deletes: Eigenvectors, Non-Normality, and the Social Content of the Basic Reproduction Number"* (`arXiv:2607.03979v1`), covering all operator definitions, Proposition 4.1's Kantorovich source–burden misalignment bound and sharpness theory, transient reactivity and Frobenius departure from normality, first-order logarithmic $R_0$ intervention elasticity, compositional per-infection lethality shifts, and explicit matrix witnesses without custom axioms or open-conjecture hypotheses.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ This module formalizes the binomial inverse-moment and lower-tail bounds of Sect
 (lines 608–616), Theorem III.6 (eq. (24), lines 234–241), and
 the two-level expected regret lower bound and expected oracle gain of Section III-B (eqs.
 (25)–(26), lines 247–257) of Haricharan Balasundaram and Andrew
-Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v1`), on the
+Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v2`), on the
 canonical `EuclideanSpace ℝ (Fin d)` / `Convex.probSimplex (Fin d)` carriers.
 
 ## Main declarations (in `Papers.arxiv_2601_08535`)

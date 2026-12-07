@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,11 +22,11 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
-# Main Theorems and Reduced Branch-Point Exponent Analysis (`arXiv:2603.23424v1`)
+# Main Theorems and Reduced Branch-Point Exponent Analysis (`arXiv:2603.23424v2`)
 
 Assembles the remaining headline results from Sections `\ref{sec:intro}`, `\ref{sec:regime-2}`,
 and `\ref{sec:univalence}` of Oleg Alekseev, *Spectral Structure of the Mixed Hessian of the
-Dispersionless Toda $\tau$-Function* (`arXiv:2603.23424v1`):
+Dispersionless Toda $\tau$-Function* (`arXiv:2603.23424v2`):
 
 * `lem_xi_one_exponents` (`\label{lem:xi-one-exponents}`): reduced ${}_{q_p+1}F_{q_p}$ ODE on
   `cutSlitPlane 1`, exact Frobenius indicial polynomial at $\xi = 1$ with exponents

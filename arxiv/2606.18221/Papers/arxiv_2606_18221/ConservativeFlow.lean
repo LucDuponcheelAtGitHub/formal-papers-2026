@@ -17,7 +17,7 @@ public import Papers.arxiv_2606_18221.ConservationLaw
 
 Mathematical formalization of Section 3.1 (Proposition 3.1 and Remark 3.2) of Hao Wang, Chi-Wang
 Shu, and Qi Tang, *LGNO: A Local--Global Neural Operator for Hyperbolic Conservation Laws*
-(`arXiv:2606.18221v1`):
+(`arXiv:2606.18221v2`):
 
 1. **Proposition 3.1 (Exact global conservation)**: discrete spatial averages, mean-zero
    projections, and projected conservative flow maps (`gridAvg`, `projMeanZero`,

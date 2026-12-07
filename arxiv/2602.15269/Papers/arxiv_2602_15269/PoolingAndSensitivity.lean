@@ -758,7 +758,8 @@ lemma isSecondStageFeasible_scaleCosts [Fintype ℐ] [Fintype 𝒮]
     (d2 : SecondStageDecision 𝒮 𝒟 ℛ H) :
     (P.scaleCosts αWait αOR αSurge αPostpone αOvertime).IsSecondStageFeasible d1 ξ d2 ↔
       P.IsSecondStageFeasible d1 ξ d2 := by
-  simp only [isSecondStageFeasible_iff, patientDemand_scaleCosts, scaleCosts_sharedFrac,
+  rw [isSecondStageFeasible_iff _ _ _ d2, isSecondStageFeasible_iff _ _ _ d2]
+  simp only [patientDemand_scaleCosts, scaleCosts_sharedFrac,
     scaleCosts_totalBeds, orDuration_scaleCosts, scaleCosts_regularTime, scaleCosts_maxOvertime]
 
 /-- Scaling surgical durations by `αDur` scales `orDuration` by `αDur`. -/

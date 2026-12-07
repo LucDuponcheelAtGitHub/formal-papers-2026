@@ -257,6 +257,7 @@ theorem exists_quadratic_of_bregmanDiv_translation_invariant
     have hG : HasFDerivAt (gradient F) (hessianOp F x) x :=
       ((hF.contDiffAt.gradient_right (m := 1) le_rfl).differentiableAt one_ne_zero).hasFDerivAt
     have hsym := isSymmetric_hessianOp isOpen_univ hFd.differentiableOn (Set.mem_univ x)
+      hG.differentiableAt
     refine ext_inner_right ℝ fun v ↦ ?_
     let γ : ℝ → EuclideanSpace ℝ (Fin d) := fun t ↦ x + t • v
     have hγ : HasDerivAt γ v 0 := by
@@ -444,7 +445,8 @@ private lemma exists_fine_padding_codebook {U : Set (EuclideanSpace ℝ (Fin d))
       (by positivity : 0 < ε₀ / 4) (by positivity) hxcl)).1
   have hFd : DifferentiableOn ℝ F U := hF.differentiableOn two_ne_zero
   obtain ⟨_, M, _, hM_nn, _, hM_le⟩ := exists_uniform_hessian_bounds hU hF hKpad_comp hKpad_U
-    fun y hy ↦ (posDef_hessianMatrix_iff hU hFd (hKpad_U hy)).mp (hPos y (hKpad_U hy))
+    fun y hy ↦ (posDef_hessianMatrix_iff hU hFd (hKpad_U hy)
+      (differentiableAt_gradient_of_contDiffOn hU hF (hKpad_U hy))).mp (hPos y (hKpad_U hy))
   let C_pad : ℝ := ((M / 2) * (Real.sqrt d * (L / 2)) ^ 2) ^ (r / 2)
   refine ⟨k₀, C_pad, hk₀, by positivity, fun {k} hk ↦ ?_⟩
   have hk1 : 1 ≤ k := hk₀.trans hk

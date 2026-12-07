@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahesh Godavarti, "Convergence of
-   Differential Entropies -- II", arXiv:2602.13493 (v1), https://arxiv.org/abs/2602.13493v1.
+   Differential Entropies -- II", arXiv:2602.13493 (v2), https://arxiv.org/abs/2602.13493v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Group.Prod
 # Counterexample to the Unrepaired Table 2 Convolution Criterion
 
 Constructs an explicit counterexample on `ℝ` (with Lebesgue measure `volume`) refuting the
-literal Table 2 (`\label{tab:roadmap}`, `convergence_II_v28.tex:513-514` of `arXiv:2602.13493v1`)
+literal Table 2 (`\label{tab:roadmap}`, `convergence_II_v28.tex:513-514` of `arXiv:2602.13493v2`)
 smooth additive noise convolution criterion when no moment or tail hypothesis is placed on the
 noise density `f_Z`.
 
@@ -78,7 +78,7 @@ All proofs use only standard Lean axioms (`propext`, `Classical.choice`, `Quot.s
 
 ## Formalization notes
 
-Table 2 (`\label{tab:roadmap}`, `convergence_II_v28.tex:513-514` of `arXiv:2602.13493v1`) states
+Table 2 (`\label{tab:roadmap}`, `convergence_II_v28.tex:513-514` of `arXiv:2602.13493v2`) states
 the checkable convolution criterion "`f_n = f_{X_n} * f_Z`, `‖f_Z‖_∞ < ∞`,
 `sup_n ∫ |x|^β f_{X_n} < ∞`" with reference to Corollary 11, omitting a
 finite `β`-moment hypothesis on `f_Z`. Without `∫ |z|^β f_Z(z) dz < ∞`, the criterion fails

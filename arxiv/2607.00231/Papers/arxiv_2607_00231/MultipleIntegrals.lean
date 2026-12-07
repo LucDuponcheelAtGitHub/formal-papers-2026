@@ -23,29 +23,29 @@ import Mathlib.Tactic.Ring
 
 Slanted multiple integral $\mathcal{D}_n[f]$, Andréief determinant evaluation
 $\mathcal{D}_n[f] = D_n^{(0)}[f]$, multiple integral formulas for `polyP` and `polyQ`, bi-bordered
-determinants `biBorderedQDet` and `biBorderedPDet`, Lemmas `\ref{DDDDDD}`, `\ref{Q_bi-bordered}`,
-and `\ref{extended_multiple_integral}`, and the `[GW]` Theorem 5.9 pair reductions
-`\eqref{Q in terms of P GW intro}`, `\eqref{R in terms of S GW intro}`, and `\eqref{222}`,
+determinants `biBorderedQDet` and `biBorderedPDet`, Lemmas 8, 9,
+and 10, and the `[GW]` Theorem 5.9 pair reductions
+Eq. (47), Eq. (48), and Eq. (173),
 following Gharakhloo and Witte (`arXiv:2607.00231v1`). All results in this module are proved under
 standard Lean axioms.
 
 ## Main declarations
 
-* `slantedMultiInt`, `slantedMultiInt_eq_detD`: slanted multiple integral `\eqref{DDDDDD}` and its
+* `slantedMultiInt`, `slantedMultiInt_eq_detD`: slanted multiple integral Eq. (146) and its
   Andréief determinant representation.
 * `unnormPolyP_eval_eq_slantedMultiInt`, `polyP_eval_eq_slantedMultiInt`,
   `unnormPolyQ_eval_eq_slantedMultiInt`, `polyQ_eval_eq_slantedMultiInt`: multiple integral
-  representations `\eqref{P multiple integral recalled}` and
-  `\eqref{Q multiple integral recalled}`.
+  representations Eq. (142) and
+  Eq. (143).
 * `biBorderedQMat`, `biBorderedQDet`, `biBorderedQDet_eq_slantedMultiInt`: bi-bordered $Q$-type
-  determinant `\eqref{bi-bordered 2j-k monomials}` and Lemma `\ref{DDDDDD}`.
+  determinant Eq. (144) and Lemma 8.
 * `biBorderedQDet_eq_polyQ_det`, `slantedMultiInt_biBorderedQ_eq`,
-  `slantedMultiInt_sum_inv_sq_mul`: Lemmas `\ref{Q_bi-bordered}` and
-  `\ref{extended_multiple_integral}`.
+  `slantedMultiInt_sum_inv_sq_mul`: Lemmas 9 and
+  10.
 * `biBorderedPMat`, `biBorderedPDet`, `biBorderedPDet_eq_polyP_det`,
   `slantedMultiInt_biBorderedP_eq`, `polyQ_eval_sq_eq_polyP_pair`, `polyR_eval_sq_eq_polyS_pair`,
   `polyQ_sq_eq_polyP_pair`, `polyR_sq_eq_polyS_pair`: $P$-bi-bordered evaluation and
-  `\eqref{Q in terms of P GW intro}`, `\eqref{R in terms of S GW intro}`, `\eqref{222}`.
+  Eq. (47), Eq. (48), Eq. (173).
 
 ## Source correspondence
 
@@ -63,7 +63,7 @@ open MeasureTheory ProbabilityTheory Matrix Polynomial
 
 section SlantedMultiInt
 
-/-- The slanted $n$-fold unit-circle multiple integral `\eqref{DDDDDD}`:
+/-- The slanted $n$-fold unit-circle multiple integral Eq. (146):
 $\mathcal{D}_n[f] = \frac{1}{n!} \int_{\mathbb{T}^n} \prod_{j=1}^n f(\zeta_j)
 \prod_{1\le j < k \le n} (\zeta_k - \zeta_j)(\zeta_k^{-2} - \zeta_j^{-2})\,
 \prod \frac{d\zeta_j}{2\pi i \zeta_j}$. -/
@@ -431,7 +431,7 @@ theorem unnormPolyQ_eval_eq_detD {R : Type*} [CommRing R] (w : ℤ → R) (r : �
       push_cast; ring]; ring
   rw [hsub, det_neg_submatrix_cancel]
 
-/-- Multiple integral representation `\eqref{P multiple integral recalled}` for `unnormPolyP`. -/
+/-- Multiple integral representation Eq. (142) for `unnormPolyP`. -/
 theorem unnormPolyP_eval_eq_slantedMultiInt {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     (r : ℤ) (n : ℕ) (z : ℂ) :
     (unnormPolyP (circleMoment w) r n).eval z =
@@ -443,7 +443,7 @@ theorem unnormPolyP_eval_eq_slantedMultiInt {w : ℂ → ℂ} (hw : CircleIntegr
   · congr 2; ring
   · congr 1; ring
 
-/-- Multiple integral representation `\eqref{P multiple integral recalled}` for `polyP`. -/
+/-- Multiple integral representation Eq. (142) for `polyP`. -/
 theorem polyP_eval_eq_slantedMultiInt {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     {r : ℤ} {n : ℕ} (hD : detD (circleMoment w) r n ≠ 0) (z : ℂ) :
     (polyP (circleMoment w) r n).eval z =
@@ -452,7 +452,7 @@ theorem polyP_eval_eq_slantedMultiInt {w : ℂ → ℂ} (hw : CircleIntegrable w
   rw [eq_inv_mul_iff_mul_eq₀ hD, polyP_eval, ← mul_assoc, mul_inv_cancel₀ hD, one_mul,
     unnormPolyP_eval_eq_slantedMultiInt hw]
 
-/-- Multiple integral representation `\eqref{Q multiple integral recalled}` for `unnormPolyQ`. -/
+/-- Multiple integral representation Eq. (143) for `unnormPolyQ`. -/
 theorem unnormPolyQ_eval_eq_slantedMultiInt {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     (r : ℤ) (n : ℕ) (z : ℂ) :
     (unnormPolyQ (circleMoment w) r n).eval z =
@@ -464,7 +464,7 @@ theorem unnormPolyQ_eval_eq_slantedMultiInt {w : ℂ → ℂ} (hw : CircleIntegr
   · congr 2; ring
   · congr 1; ring
 
-/-- Multiple integral representation `\eqref{Q multiple integral recalled}` for `polyQ`. -/
+/-- Multiple integral representation Eq. (143) for `polyQ`. -/
 theorem polyQ_eval_eq_slantedMultiInt {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     {r : ℤ} {n : ℕ} (hD : detD (circleMoment w) r n ≠ 0) (z : ℂ) :
     (polyQ (circleMoment w) r n).eval z =
@@ -479,7 +479,7 @@ end PolyMultiInt
 
 section BiBordered
 
-/-- The $(n+2)\times(n+2)$ bi-bordered $Q$-type matrix `\eqref{bi-bordered 2j-k monomials}`. -/
+/-- The $(n+2)\times(n+2)$ bi-bordered $Q$-type matrix Eq. (144). -/
 def biBorderedQMat {R : Type*} [CommRing R] (w : ℤ → R) (r : ℤ) (n : ℕ) (z₁ z₂ : R) :
     Matrix (Fin (n + 2)) (Fin (n + 2)) R :=
   Matrix.of fun j k : Fin (n + 2) ↦
@@ -504,7 +504,7 @@ theorem biBorderedQMat_def {R : Type*} [CommRing R] (w : ℤ → R) (r : ℤ) (n
       else z₁ ^ (j : ℕ) := by
   unfold biBorderedQMat; rfl
 
-/-- The bi-bordered $Q$-type determinant $\det M_n$ in `\eqref{bi-bordered 2j-k monomials}`
+/-- The bi-bordered $Q$-type determinant $\det M_n$ in Eq. (144)
 (without dividing by $z_1 - z_2$). -/
 def biBorderedQDet {R : Type*} [CommRing R] (w : ℤ → R) (r : ℤ) (n : ℕ) (z₁ z₂ : R) : R :=
   (biBorderedQMat w r n z₁ z₂).det
@@ -563,7 +563,7 @@ theorem biBorderedQDet_eq_mul_slantedMultiInt {w : ℂ → ℂ} (hw : CircleInte
   rw [biBorderedQDet_eq_mul_unnormPolyQ, hw1, unnormPolyQ_eval_eq_slantedMultiInt hw2 r n z₂]
   congr 2; ext ζ; ring
 
-/-- **Lemma `\ref{DDDDDD}`** (`\eqref{bi-bordered 2j-k monomials}`):
+/-- **Lemma 8** (Eq. (144)):
 `(z₁ - z₂)⁻¹ * biBorderedQDet (circleMoment w) r n z₁ z₂ = slantedMultiInt ...` for `z₁ ≠ z₂`. -/
 theorem biBorderedQDet_eq_slantedMultiInt {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     (r : ℤ) (n : ℕ) {z₁ z₂ : ℂ} (hz : z₁ ≠ z₂) :
@@ -645,7 +645,7 @@ theorem biBorderedQDet_eq_polyQ_det {K : Type*} [Field K] {w : ℤ → K} {r : �
     hA_n, hA_n1, hA_n, hA_n1]
   simp only [Fin.val_natAdd, Fin.val_zero, Fin.val_one, Nat.add_zero]
 
-/-- Division-free form of Lemma `\ref{Q_bi-bordered}` valid for all `z₁, z₂ : ℂ`. -/
+/-- Division-free form of Lemma 9 valid for all `z₁, z₂ : ℂ`. -/
 theorem mul_sub_slantedMultiInt_biBorderedQ_eq {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     {r : ℤ} {n : ℕ} (hD : ∀ j ≤ n + 1, detD (circleMoment w) r j ≠ 0) (z₁ z₂ : ℂ) :
     (z₂ - z₁) * slantedMultiInt
@@ -657,7 +657,7 @@ theorem mul_sub_slantedMultiInt_biBorderedQ_eq {w : ℂ → ℂ} (hw : CircleInt
   have h2 := biBorderedQDet_eq_polyQ_det hD z₁ z₂
   linear_combination h1 - h2
 
-/-- **Lemma `\ref{Q_bi-bordered}`** (`\eqref{Q_bi-bordered}`):
+/-- **Lemma 9** (Eq. (151)):
 evaluation of the bi-bordered slanted multiple integral in terms of `polyQ`. -/
 theorem slantedMultiInt_biBorderedQ_eq {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     {r : ℤ} {n : ℕ} (hD : ∀ j ≤ n + 1, detD (circleMoment w) r j ≠ 0)
@@ -745,7 +745,7 @@ private lemma continuous_bounded_prod_X_sub_C_coeff {n : ℕ} (s : Finset (Fin n
       simp_rw [h1]; refine ⟨hc1.sub (ha_cont.mul hc2), C1 + C2, fun θ ↦ (norm_sub_le _ _).trans ?_⟩
       rw [norm_mul, ha_norm θ, one_mul]; exact add_le_add (hC1 θ) (hC2 θ)
 
-/-- **Lemma `\ref{extended_multiple_integral}`** (`\eqref{extended_multiple_integral}`):
+/-- **Lemma 10** (Eq. (167)):
 multiple integral with an extra $\sum_{l=1}^n \zeta_l^{-2}$ factor. -/
 theorem slantedMultiInt_sum_inv_sq_mul {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     {r : ℤ} {n : ℕ} (hD : ∀ j ≤ n + 1, detD (circleMoment w) r j ≠ 0) (z : ℂ) :
@@ -1065,7 +1065,7 @@ theorem slantedMultiInt_biBorderedP_eq {w : ℂ → ℂ} (hw : CircleIntegrable 
   refine eq_div_of_mul_eq (sub_ne_zero.mpr hz.symm) ?_
   linear_combination h1 - h2
 
-/-- Pure-algebraic `[GW]` Theorem 5.9 identity `\eqref{Q in terms of P GW intro}` / `\eqref{222}`
+/-- Pure-algebraic `[GW]` Theorem 5.9 identity Eq. (47) / Eq. (173)
 over any field with `2 ≠ 0`. -/
 theorem polyQ_eval_sq_eq_polyP_pair {K : Type*} [Field K] {w : ℤ → K} {r : ℤ} {n : ℕ}
     (h2 : (2 : K) ≠ 0) (hDr : detD w r n ≠ 0) (hD : ∀ j ≤ n + 1, detD w (r + 2) j ≠ 0)
@@ -1099,7 +1099,7 @@ theorem polyQ_eval_sq_eq_polyP_pair {K : Type*} [Field K] {w : ℤ → K} {r : �
     rw [← hP, hP2]; field_simp [h2, hz]
   rw [polyQ_eval, hQ, hdet]; field_simp [hDr, h2]; rw [pow_succ']; ring
 
-/-- Pure-algebraic `[GW]` Theorem 5.9 identity `\eqref{R in terms of S GW intro}` over any field
+/-- Pure-algebraic `[GW]` Theorem 5.9 identity Eq. (48) over any field
 with `2 ≠ 0`. -/
 theorem polyR_eval_sq_eq_polyS_pair {K : Type*} [Field K] {w : ℤ → K} {s : ℤ} {n : ℕ}
     (h2 : (2 : K) ≠ 0) (hEs : detE w s n ≠ 0) (hE : ∀ j ≤ n + 1, detE w (s - 2) j ≠ 0)
@@ -1113,7 +1113,7 @@ theorem polyR_eval_sq_eq_polyS_pair {K : Type*} [Field K] {w : ℤ → K} {s : �
   exact polyQ_eval_sq_eq_polyP_pair h2 (by simpa only [detE_eq_detD_neg] using hEs)
     (fun j hj ↦ by simpa only [detE_eq_detD_neg, show -(s - 2) = -s + 2 by ring] using hE j hj) hz
 
-/-- `[GW]` Theorem 5.9 identity `\eqref{Q in terms of P GW intro}` / `\eqref{222}` for
+/-- `[GW]` Theorem 5.9 identity Eq. (47) / Eq. (173) for
 `circleMoment w`. -/
 theorem polyQ_sq_eq_polyP_pair (w : ℂ → ℂ) {r : ℤ} {n : ℕ}
     (hDr : detD (circleMoment w) r n ≠ 0)
@@ -1126,7 +1126,7 @@ theorem polyQ_sq_eq_polyP_pair (w : ℂ → ℂ) {r : ℤ} {n : ℕ}
             (polyP (circleMoment w) (r + 2) n).eval z⁻¹) :=
   polyQ_eval_sq_eq_polyP_pair two_ne_zero hDr hD hz
 
-/-- `[GW]` Theorem 5.9 identity `\eqref{R in terms of S GW intro}` for `circleMoment w`. -/
+/-- `[GW]` Theorem 5.9 identity Eq. (48) for `circleMoment w`. -/
 theorem polyR_sq_eq_polyS_pair (w : ℂ → ℂ) {s : ℤ} {n : ℕ}
     (hEs : detE (circleMoment w) s n ≠ 0)
     (hE : ∀ j ≤ n + 1, detE (circleMoment w) (s - 2) j ≠ 0) {z : ℂ} (hz : z ≠ 0) :

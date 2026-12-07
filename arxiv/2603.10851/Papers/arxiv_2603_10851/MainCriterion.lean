@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Boza, "New Upper Bounds for the
    Classical Ramsey Numbers $R(4,4,4)$, $R(3,4,5)$ and $R(3,3,6)$", arXiv:2603.10851,
-   https://arxiv.org/abs/2603.10851v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2603.10851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 # Monochromatic Triangle Counting and the Modulo-Three Ramsey Upper Bound Criterion
 
 This module formalizes the main general criterion of Section 2 of Luis Boza's paper on upper
-bounds for classical multicolor Ramsey numbers (`arXiv:2603.10851v1`), proved under standard Lean
+bounds for classical multicolor Ramsey numbers (`arXiv:2603.10851v2`), proved under standard Lean
 axioms on top of `SimpleGraph.multicolorCliqueRamsey`, `SimpleGraph.TopEdgeLabeling`, and
 `Papers.arxiv_2603_10851.ramseySumBound`:
 
@@ -59,8 +59,8 @@ axioms on top of `SimpleGraph.multicolorCliqueRamsey`, `SimpleGraph.TopEdgeLabel
 ## Source correspondence
 
 Corresponds to the general criterion of Section 2 of
-`UpperBoundsClassicalRamsey.tex` (`arXiv:2603.10851v1`):
-- `\label{lem}` (Theorem 2.1, lines 160–192):
+`UpperBoundsClassicalRamsey.tex` (`arXiv:2603.10851v2`):
+- Theorem 2.1 (lines 160–192):
   `card_edgeFinset_pullback_neighborSet_eq_triangles`,
   `sum_card_cliqueFinset_three_filter_mem`,
   `six_mul_card_cliqueFinset_three_labelGraph_eq`,

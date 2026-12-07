@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Yaoran Yang, Yutong Zhang, Haode
    Yan, Maosheng Xiong, "Counterexamples to Charpin's Conjecture on BCH codes", arXiv:2607.28741
-   (v1), https://arxiv.org/abs/2607.28741v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2607.28741v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Papers.arxiv_2607_28741.PuncturedGRM
 
 This module formalizes Section III, Lemma 2 (`\label{kl}`, Kasami and Lin 1972) of Run Zheng,
 Yaoran Yang, Yutong Zhang, Haode Yan, and Maosheng Xiong, *Counterexamples to Charpin's Conjecture
-on BCH codes* (`arXiv:2607.28741v1`) under standard Lean axioms:
+on BCH codes* (`arXiv:2607.28741v3`) under standard Lean axioms:
 
 * `Papers.arxiv_2607_28741.hammingMinDist_bchCode_kasamiLin` (Lemma 2 `\label{kl}`): for
   $|F| = 2$, $1 \le i$, $i + j + 2 \le m$, $j + 2i \le m$, and
@@ -33,7 +33,7 @@ on BCH codes* (`arXiv:2607.28741v1`) under standard Lean axioms:
   $\beta \in E$ satisfies $d(\mathcal{C}_{(2, m, \delta)}) = \delta$.
 
 ## Source correspondence
-Section III, Lemma 2 of `arXiv:2607.28741v1` (citing T. Kasami and S. Lin,
+Section III, Lemma 2 of `arXiv:2607.28741v3` (citing T. Kasami and S. Lin,
 *Some results on the minimum weight of primitive BCH codes*, IEEE Trans. Inf. Theory 18 (1972),
 824–825).
 

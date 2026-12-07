@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Broadcast Sinkhorn Oscillation Counterexample at Order `k = 4` (Item 3b)
 
 Constructs a concrete counterexample on the genuine simple `4`-uniform one-tail hypergraph
-`oscillatingHypergraph4_8` showing that Algorithm 1's literal un-damped Sinkhorn update
+`oscillatingHypergraph4x8` showing that Algorithm 1's literal un-damped Sinkhorn update
 `sinkhornBroadcastStep` (`main.tex:423-473`) diverges asymptotically in both `(u_t, v_t)` and the
 induced transition tensors `B_t` from Algorithm 1's `(1, 1)` initialization under Slater
 feasibility, and increases the marginal residual at step `2`. Uses standard Lean axioms only.
@@ -62,20 +62,20 @@ private def oscillatingEdgesFinset : Finset (DirectedHyperedge (Fin 8)) :=
 
 /-- Genuine simple `4`-uniform one-tail directed hypergraph on `8` vertices (`G₀ = {0,1,2,3}`,
 `G₁ = {4,5,6,7}`): each vertex `i` has `1` intra-block hyperedge and `4` inter-block hyperedges. -/
-def oscillatingHypergraph4_8 : DirectedHypergraph (Fin 8) where
+def oscillatingHypergraph4x8 : DirectedHypergraph (Fin 8) where
   edges := (oscillatingEdgesFinset : Set (DirectedHyperedge (Fin 8)))
 
 /-- Stationary distribution `(1/10, 1/10, 1/10, 1/10, 3/20, 3/20, 3/20, 3/20)` on `Fin 8` for
-`oscillatingHypergraph4_8`. -/
+`oscillatingHypergraph4x8`. -/
 noncomputable def oscillatingProb8 : Fin 8 → ℝ := fun i ↦ if i.val < 4 then 1 / 10 else 3 / 20
 
 private lemma oscillating8_edge_iff (i : Fin 8) (S : Finset (Fin 8)) :
-    (∃ e ∈ oscillatingHypergraph4_8.edges, e.tail = {i} ∧ e.head = S) ↔
+    (∃ e ∈ oscillatingHypergraph4x8.edges, e.tail = {i} ∧ e.head = S) ↔
       #S = 3 ∧ i ∉ S ∧
         ((∀ x ∈ S, x.val < 4 ↔ i.val < 4) ∨ (∀ x ∈ S, x.val < 4 ↔ ¬ i.val < 4)) := by
   constructor
   · rintro ⟨e, he, htail, rfl⟩
-    rw [oscillatingHypergraph4_8, Finset.mem_coe, oscillatingEdgesFinset, Finset.mem_map] at he
+    rw [oscillatingHypergraph4x8, Finset.mem_coe, oscillatingEdgesFinset, Finset.mem_map] at he
     rcases he with ⟨⟨⟨v, T⟩, hvT⟩, _, rfl⟩
     have hv : i = v := Finset.singleton_injective htail.symm
     subst hv
@@ -83,27 +83,27 @@ private lemma oscillating8_edge_iff (i : Fin 8) (S : Finset (Fin 8)) :
   · rintro ⟨hc3, hiS, hblk⟩
     refine ⟨⟨{i}, S, Finset.singleton_nonempty i, Finset.card_pos.mp (by omega),
         Finset.disjoint_singleton_left.mpr hiS⟩, ?_, rfl, rfl⟩
-    rw [oscillatingHypergraph4_8, Finset.mem_coe, oscillatingEdgesFinset, Finset.mem_map]
+    rw [oscillatingHypergraph4x8, Finset.mem_coe, oscillatingEdgesFinset, Finset.mem_map]
     exact ⟨⟨⟨i, S⟩, Finset.mem_sigma.mpr ⟨Finset.mem_univ i,
       mem_oscillatingHeadFinsets.mpr ⟨hc3, hiS, hblk⟩⟩⟩, Finset.mem_attach _ _, rfl⟩
 
 private lemma oscillating8_adj_props :
-    IsOneTailUniform 4 oscillatingHypergraph4_8 ∧
-      (∀ v : Fin 8, directedOutDegree oscillatingHypergraph4_8 v = 5) ∧
-      (∀ a b c d : Fin 8, broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, b, c, d] =
+    IsOneTailUniform 4 oscillatingHypergraph4x8 ∧
+      (∀ v : Fin 8, directedOutDegree oscillatingHypergraph4x8 v = 5) ∧
+      (∀ a b c d : Fin 8, broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, b, c, d] =
         if b ≠ c ∧ b ≠ d ∧ c ≠ d ∧ a ≠ b ∧ a ≠ c ∧ a ≠ d ∧
           (((b.val < 4 ↔ a.val < 4) ∧ (c.val < 4 ↔ a.val < 4) ∧ (d.val < 4 ↔ a.val < 4)) ∨
            ((b.val < 4 ↔ ¬ a.val < 4) ∧ (c.val < 4 ↔ ¬ a.val < 4) ∧ (d.val < 4 ↔ ¬ a.val < 4)))
         then 1 / 30 else 0) := by
-  have hUnif : IsOneTailUniform 4 oscillatingHypergraph4_8 := by
+  have hUnif : IsOneTailUniform 4 oscillatingHypergraph4x8 := by
     refine isOneTailUniform_iff.mpr ⟨by omega, fun e he ↦ ?_⟩
-    rw [oscillatingHypergraph4_8, Finset.mem_coe, oscillatingEdgesFinset, Finset.mem_map] at he
+    rw [oscillatingHypergraph4x8, Finset.mem_coe, oscillatingEdgesFinset, Finset.mem_map] at he
     rcases he with ⟨⟨⟨v, T⟩, hvT⟩, _, rfl⟩
     exact ⟨Finset.card_singleton v,
       (mem_oscillatingHeadFinsets.mp (Finset.mem_sigma.mp hvT).2).1⟩
-  have hdeg (v : Fin 8) : directedOutDegree oscillatingHypergraph4_8 v = 5 := by
+  have hdeg (v : Fin 8) : directedOutDegree oscillatingHypergraph4x8 v = 5 := by
     classical
-    rw [directedOutDegree_apply, oscillatingHypergraph4_8, ncard_filter_coe_finset]
+    rw [directedOutDegree_apply, oscillatingHypergraph4x8, ncard_filter_coe_finset]
     have hbij : #(oscillatingEdgesFinset.filter fun e ↦ e.tail = {v}) =
         #(oscillatingHeadFinsets v) :=
       Finset.card_bij (fun e _ ↦ e.head)
@@ -118,7 +118,7 @@ private lemma oscillating8_adj_props :
           exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_coe.mp he, het⟩, heh⟩)
     rw [hbij]; dsimp only [oscillatingHeadFinsets]; fin_cases v <;> decide
   refine ⟨hUnif, hdeg, fun a b c d ↦ ?_⟩
-  rw [congr_fun (broadcastAdjTensor_def 4 8 oscillatingHypergraph4_8) ![a, b, c, d]]
+  rw [congr_fun (broadcastAdjTensor_def 4 8 oscillatingHypergraph4x8) ![a, b, c, d]]
   have hrec : receiverFinset ![a, b, c, d] = {b, c, d} := by
     have hf : (Finset.univ.filter fun i : Fin 4 ↦ 0 < i.val) = {1, 2, 3} := by decide
     rw [receiverFinset_apply, hf]; ext x; simp
@@ -133,7 +133,7 @@ private lemma oscillating8_adj_props :
 
 private lemma oscillating8_block_sum (f : Bool → Bool → Bool → Bool → ℝ) (a : Fin 8) :
     (∑ b : Fin 8, ∑ c : Fin 8, ∑ d : Fin 8,
-      broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, b, c, d] *
+      broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, b, c, d] *
         f (decide (a.val < 4)) (decide (b.val < 4)) (decide (c.val < 4)) (decide (d.val < 4))) =
       if a.val < 4 then (1 / 5 : ℝ) * f true true true true + (4 / 5) * f true false false false
       else (1 / 5 : ℝ) * f false false false false + (4 / 5) * f false true true true := by
@@ -154,7 +154,7 @@ private lemma oscillating8_block_sum (f : Bool → Bool → Bool → Bool → �
   subst ha
   have hinner :
       (∑ x : Bool × Bool × Bool, ∑ xyz : Fin 4 × Fin 4 × Fin 4,
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8
           ![pack (ba, xa), pack (x.1, xyz.1), pack (x.2.1, xyz.2.1), pack (x.2.2, xyz.2.2)] *
           f (decide ((pack (ba, xa)).val < 4)) (decide ((pack (x.1, xyz.1)).val < 4))
             (decide ((pack (x.2.1, xyz.2.1)).val < 4))
@@ -164,11 +164,11 @@ private lemma oscillating8_block_sum (f : Bool → Bool → Bool → Bool → �
     have hsplit (b1 b2 b3 : Bool) (v : ℝ)
         (P : Fin 4 × Fin 4 × Fin 4 → Prop) [DecidablePred P]
         (hval : ∀ xyz : Fin 4 × Fin 4 × Fin 4,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8
             ![pack (ba, xa), pack (b1, xyz.1), pack (b2, xyz.2.1), pack (b3, xyz.2.2)] =
             if P xyz then 1 / 30 else 0) :
         (∑ xyz : Fin 4 × Fin 4 × Fin 4,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8
             ![pack (ba, xa), pack (b1, xyz.1), pack (b2, xyz.2.1), pack (b3, xyz.2.2)] * v) =
           ((#(Finset.univ.filter P) : ℕ) : ℝ) * ((1 / 30 : ℝ) * v) := by
       simp_rw [hval, ite_mul, zero_mul, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
@@ -177,18 +177,18 @@ private lemma oscillating8_block_sum (f : Bool → Bool → Bool → Bool → �
     simp_rw [hpack_dec]
     rw [Fintype.sum_prod_type]
     have hsum_b : ∀ b1 : Bool, (∑ x : Bool × Bool, ∑ xyz : Fin 4 × Fin 4 × Fin 4,
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8
           ![pack (ba, xa), pack (b1, xyz.1), pack (x.1, xyz.2.1), pack (x.2, xyz.2.2)] *
           f ba b1 x.1 x.2) =
         ∑ b2 : Bool, ∑ b3 : Bool, ∑ xyz : Fin 4 × Fin 4 × Fin 4,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8
             ![pack (ba, xa), pack (b1, xyz.1), pack (b2, xyz.2.1), pack (b3, xyz.2.2)] *
             f ba b1 b2 b3 := fun _ ↦ Fintype.sum_prod_type _
     simp_rw [hsum_b, Fintype.sum_bool]
     have hzero {b1 b2 b3 : Bool}
         (hnot : ¬ ((b1 = ba ∧ b2 = ba ∧ b3 = ba) ∨ (b1 = !ba ∧ b2 = !ba ∧ b3 = !ba))) :
         (∑ xyz : Fin 4 × Fin 4 × Fin 4,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8
             ![pack (ba, xa), pack (b1, xyz.1), pack (b2, xyz.2.1), pack (b3, xyz.2.2)] *
             f ba b1 b2 b3) = 0 := by
       refine Finset.sum_eq_zero fun xyz _ ↦ ?_
@@ -206,7 +206,7 @@ private lemma oscillating8_block_sum (f : Bool → Bool → Bool → Bool → �
       · exfalso; rcases hc.2.2.2.2.2.2 with hs | ho <;> [exact hf.1 hs; exact hf.2 ho]
       · exact zero_mul _
     have hsame : (∑ xyz : Fin 4 × Fin 4 × Fin 4,
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8
           ![pack (ba, xa), pack (ba, xyz.1), pack (ba, xyz.2.1), pack (ba, xyz.2.2)] *
           f ba ba ba ba) = (1 / 5 : ℝ) * f ba ba ba ba := by
       rw [hsplit ba ba ba (f ba ba ba ba) (fun xyz ↦ xyz.1 ≠ xyz.2.1 ∧ xyz.1 ≠ xyz.2.2 ∧
@@ -219,7 +219,7 @@ private lemma oscillating8_block_sum (f : Bool → Bool → Bool → Bool → �
           xa ≠ xyz.1 ∧ xa ≠ xyz.2.1 ∧ xa ≠ xyz.2.2) = 6 := by fin_cases xa <;> decide
       rw [hc]; norm_num; ring
     have hopp : (∑ xyz : Fin 4 × Fin 4 × Fin 4,
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8
           ![pack (ba, xa), pack (!ba, xyz.1), pack (!ba, xyz.2.1), pack (!ba, xyz.2.2)] *
           f ba (!ba) (!ba) (!ba)) = (4 / 5 : ℝ) * f ba (!ba) (!ba) (!ba) := by
       rw [hsplit (!ba) (!ba) (!ba) (f ba (!ba) (!ba) (!ba)) (fun xyz ↦
@@ -246,21 +246,21 @@ private lemma oscillating8_block_sum (f : Bool → Bool → Bool → Bool → �
       left_inv := fun ⟨⟨_, _, _⟩, ⟨_, _, _⟩⟩ ↦ by simp
       right_inv := fun ⟨_, _, _⟩ ↦ by simp }
   have hsum_eq : (∑ b : Fin 8, ∑ c : Fin 8, ∑ d : Fin 8,
-      broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![pack (ba, xa), b, c, d] *
+      broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![pack (ba, xa), b, c, d] *
         f (decide ((pack (ba, xa)).val < 4)) (decide (b.val < 4)) (decide (c.val < 4))
           (decide (d.val < 4))) =
       ∑ x : Bool × Bool × Bool, ∑ xyz : Fin 4 × Fin 4 × Fin 4,
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8
           ![pack (ba, xa), pack (x.1, xyz.1), pack (x.2.1, xyz.2.1), pack (x.2.2, xyz.2.2)] *
           f (decide ((pack (ba, xa)).val < 4)) (decide ((pack (x.1, xyz.1)).val < 4))
             (decide ((pack (x.2.1, xyz.2.1)).val < 4))
             (decide ((pack (x.2.2, xyz.2.2)).val < 4)) := by
     have hl : (∑ b : Fin 8, ∑ c : Fin 8, ∑ d : Fin 8,
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![pack (ba, xa), b, c, d] *
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![pack (ba, xa), b, c, d] *
           f (decide ((pack (ba, xa)).val < 4)) (decide (b.val < 4)) (decide (c.val < 4))
             (decide (d.val < 4))) =
         ∑ y : Fin 8 × Fin 8 × Fin 8,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![pack (ba, xa), y.1, y.2.1, y.2.2] *
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![pack (ba, xa), y.1, y.2.1, y.2.2] *
             f (decide ((pack (ba, xa)).val < 4)) (decide (y.1.val < 4)) (decide (y.2.1.val < 4))
               (decide (y.2.2.val < 4)) := by
       rw [Fintype.sum_prod_type]; refine Finset.sum_congr rfl fun _ _ ↦ ?_
@@ -270,7 +270,7 @@ private lemma oscillating8_block_sum (f : Bool → Bool → Bool → Bool → �
 
 private lemma oscillating8_col_sum (g : Bool → Bool → Bool → Bool → ℝ) (r : Fin 8) :
     (∑ a : Fin 8, ∑ c : Fin 8, ∑ d : Fin 8,
-      broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, r, c, d] *
+      broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, r, c, d] *
         g (decide (a.val < 4)) (decide (r.val < 4)) (decide (c.val < 4)) (decide (d.val < 4))) =
       if r.val < 4 then (1 / 5 : ℝ) * g true true true true + (4 / 5) * g false true true true
       else (1 / 5 : ℝ) * g false false false false + (4 / 5) * g true false false false := by
@@ -299,7 +299,7 @@ private lemma oscillating8_col_sum (g : Bool → Bool → Bool → Bool → ℝ)
   subst hr
   have hinner (ba : Bool) (xa : Fin 4) :
       (∑ c : Fin 8, ∑ d : Fin 8,
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![pack (ba, xa), pack (br, xr), c, d] *
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![pack (ba, xa), pack (br, xr), c, d] *
           g (decide ((pack (ba, xa)).val < 4)) (decide ((pack (br, xr)).val < 4))
             (decide (c.val < 4)) (decide (d.val < 4))) =
       (if ba = br then if xa = xr then 0 else (1 / 15 : ℝ) * g br br br br
@@ -311,19 +311,19 @@ private lemma oscillating8_col_sum (g : Bool → Bool → Bool → Bool → ℝ)
         left_inv := fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ ↦ by simp
         right_inv := fun ⟨_, _⟩ ↦ by simp }
     have hsum_eq : (∑ c : Fin 8, ∑ d : Fin 8,
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![pack (ba, xa), pack (br, xr), c, d] *
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![pack (ba, xa), pack (br, xr), c, d] *
           g (decide ((pack (ba, xa)).val < 4)) (decide ((pack (br, xr)).val < 4))
             (decide (c.val < 4)) (decide (d.val < 4))) =
         ∑ bc : Bool × Bool, ∑ xy : Fin 4 × Fin 4,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8
             ![pack (ba, xa), pack (br, xr), pack (bc.1, xy.1), pack (bc.2, xy.2)] *
             g ba br bc.1 bc.2 := by
       have hl : (∑ c : Fin 8, ∑ d : Fin 8,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![pack (ba, xa), pack (br, xr), c, d] *
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![pack (ba, xa), pack (br, xr), c, d] *
             g (decide ((pack (ba, xa)).val < 4)) (decide ((pack (br, xr)).val < 4))
               (decide (c.val < 4)) (decide (d.val < 4))) =
           ∑ y : Fin 8 × Fin 8,
-            broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+            broadcastAdjTensor 4 8 oscillatingHypergraph4x8
               ![pack (ba, xa), pack (br, xr), y.1, y.2] *
               g (decide ((pack (ba, xa)).val < 4)) (decide ((pack (br, xr)).val < 4))
                 (decide (y.1.val < 4)) (decide (y.2.val < 4)) := by
@@ -333,7 +333,7 @@ private lemma oscillating8_col_sum (g : Bool → Bool → Bool → Bool → ℝ)
       simp [e2, hpack_dec]
     have hzero (b2 b3 : Bool) (hnot : ¬ (b2 = br ∧ b3 = br)) :
         (∑ xy : Fin 4 × Fin 4,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8
             ![pack (ba, xa), pack (br, xr), pack (b2, xy.1), pack (b3, xy.2)] *
             g ba br b2 b3) = 0 := by
       refine Finset.sum_eq_zero fun xy _ ↦ ?_
@@ -352,17 +352,17 @@ private lemma oscillating8_col_sum (g : Bool → Bool → Bool → Bool → ℝ)
       · exact zero_mul _
     have hsplit (v : ℝ) (P : Fin 4 × Fin 4 → Prop) [DecidablePred P]
         (hval : ∀ xy : Fin 4 × Fin 4,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8
             ![pack (ba, xa), pack (br, xr), pack (br, xy.1), pack (br, xy.2)] =
             if P xy then 1 / 30 else 0) :
         (∑ xy : Fin 4 × Fin 4,
-          broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+          broadcastAdjTensor 4 8 oscillatingHypergraph4x8
             ![pack (ba, xa), pack (br, xr), pack (br, xy.1), pack (br, xy.2)] * v) =
           ((#(Finset.univ.filter P) : ℕ) : ℝ) * ((1 / 30 : ℝ) * v) := by
       simp_rw [hval, ite_mul, zero_mul, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
     rw [hsum_eq, Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool]
     have hbr_sum : (∑ xy : Fin 4 × Fin 4,
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8
           ![pack (ba, xa), pack (br, xr), pack (br, xy.1), pack (br, xy.2)] *
           g ba br br br) =
         if ba = br then if xa = xr then 0 else (1 / 15 : ℝ) * g br br br br
@@ -411,7 +411,7 @@ private lemma oscillating8_col_sum (g : Bool → Bool → Bool → Bool → ℝ)
       simpa [Bool.not_true] using hbr_sum
   rw [← Equiv.sum_comp pack, Fintype.sum_prod_type]
   have hsum_ba (ba : Bool) : (∑ xa : Fin 4, ∑ c : Fin 8, ∑ d : Fin 8,
-      broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![pack (ba, xa), pack (br, xr), c, d] *
+      broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![pack (ba, xa), pack (br, xr), c, d] *
         g (decide ((pack (ba, xa)).val < 4)) (decide ((pack (br, xr)).val < 4))
           (decide (c.val < 4)) (decide (d.val < 4))) =
       if ba = br then (1 / 5 : ℝ) * g br br br br else (4 / 5 : ℝ) * g (!br) br br br := by
@@ -431,7 +431,7 @@ private lemma oscillating8_col_sum (g : Bool → Bool → Bool → Bool → ℝ)
 private def oscillatingLam : ℕ → ℝ := fun k ↦ if k = 4 then 1 else 0
 
 private noncomputable def oscillatingA8 : LayeredTensor 8 := fun k ↦
-  if hk : k = 4 then hk ▸ broadcastAdjTensor 4 8 oscillatingHypergraph4_8 else 0
+  if hk : k = 4 then hk ▸ broadcastAdjTensor 4 8 oscillatingHypergraph4x8 else 0
 
 private def oscillatingUv0 : (Fin 8 → ℝ) × (Fin 8 → ℝ) := (fun _ ↦ 1, fun _ ↦ 1)
 
@@ -484,14 +484,14 @@ private lemma oscPhi_blk (x0 x1 y0 y1 : ℝ) :
   intro u v a
   have hIcc : (Finset.Icc 2 4 : Finset ℕ) = {2, 3, 4} := by decide
   have hA8_val (j : Fin 4 → Fin 8) :
-      oscillatingA8 4 j = broadcastAdjTensor 4 8 oscillatingHypergraph4_8 j := by
+      oscillatingA8 4 j = broadcastAdjTensor 4 8 oscillatingHypergraph4x8 j := by
     simp [oscillatingA8]
   rw [broadcastPhi_apply, hIcc, Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
   simp only [oscillatingLam, ↓reduceIte, zero_mul, zero_add, one_mul, Nat.reduceEqDiff,
     broadcastRowSum_four]
   have hterm (b c d : Fin 8) :
       broadcastScale (broadcastPrior oscillatingProb8 (oscillatingA8 4)) u v ![a, b, c, d] =
-      broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, b, c, d] *
+      broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, b, c, d] *
         ((if decide (a.val < 4) then (1 / 10 : ℝ) * x0 else (3 / 20) * x1) *
           ((if decide (b.val < 4) then y0 else y1) *
            (if decide (c.val < 4) then y0 else y1) *
@@ -516,7 +516,7 @@ private lemma oscEta_blk (x0 x1 y0 y1 : ℝ) :
   intro u v r
   have hIcc : (Finset.Icc 2 4 : Finset ℕ) = {2, 3, 4} := by decide
   have hA8_val (j : Fin 4 → Fin 8) :
-      oscillatingA8 4 j = broadcastAdjTensor 4 8 oscillatingHypergraph4_8 j := by
+      oscillatingA8 4 j = broadcastAdjTensor 4 8 oscillatingHypergraph4x8 j := by
     simp [oscillatingA8]
   rw [broadcastEta_apply, hIcc, Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
   simp only [oscillatingLam, ↓reduceIte, zero_mul, zero_add, one_mul, Nat.reduceEqDiff,
@@ -524,7 +524,7 @@ private lemma oscEta_blk (x0 x1 y0 y1 : ℝ) :
   have hterm (a c d : Fin 8) :
       oscillatingProb8 a *
         broadcastScale (broadcastPrior oscillatingProb8 (oscillatingA8 4)) u v ![a, r, c, d] =
-      broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, r, c, d] *
+      broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, r, c, d] *
         ((if decide (a.val < 4) then (1 / 100 : ℝ) * x0 else (9 / 400) * x1) *
           ((if decide (r.val < 4) then y0 else y1) *
            (if decide (c.val < 4) then y0 else y1) *
@@ -769,9 +769,9 @@ private lemma oscillatingBt_entry_eq (t : ℕ) :
   dsimp only [oscillatingBt]
   rw [ite_eq_left rfl, oscIter_eq t, broadcastScale_four_apply,
     broadcastPrior_apply_of_pos (Nat.zero_lt_succ 3)]
-  have hA8_val : oscillatingA8 4 = broadcastAdjTensor 4 8 oscillatingHypergraph4_8 :=
+  have hA8_val : oscillatingA8 4 = broadcastAdjTensor 4 8 oscillatingHypergraph4x8 :=
     dite_eq_left rfl
-  have hA_entry : broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![0, 4, 5, 6] = 1 / 30 := by
+  have hA_entry : broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![0, 4, 5, 6] = 1 / 30 := by
     rw [oscillating8_adj_props.2.2]
     split_ifs with h
     · rfl
@@ -823,14 +823,14 @@ private lemma not_tendsto_oscillatingBt_entry (L : ℝ) :
   linarith
 
 /-- Counterexample to Algorithm 1 convergence for `k = 4` (`main.tex:423-473`): on the genuine
-simple `4`-uniform one-tail `oscillatingHypergraph4_8` with `outDegree = 5 > 0`, `A8 4` is
+simple `4`-uniform one-tail `oscillatingHypergraph4x8` with `outDegree = 5 > 0`, `A8 4` is
 nonnegative and front-symmetric, Slater feasibility holds, and from Algorithm 1's literal `(1, 1)`
 initialization the marginal residual `|η^{(2)}_0 - p_0|` strictly exceeds `|η^{(0)}_0 - p_0|` and
 both the scaling iterates `(u_t, v_t)` and induced transition tensors `B_t` fail to converge. -/
 theorem sinkhornBroadcast_k4_diverges :
     let lam : ℕ → ℝ := fun k ↦ if k = 4 then 1 else 0
     let A8 : LayeredTensor 8 := fun k ↦
-      if hk : k = 4 then hk ▸ broadcastAdjTensor 4 8 oscillatingHypergraph4_8 else 0
+      if hk : k = 4 then hk ▸ broadcastAdjTensor 4 8 oscillatingHypergraph4x8 else 0
     let uv0 : (Fin 8 → ℝ) × (Fin 8 → ℝ) := (fun _ ↦ 1, fun _ ↦ 1)
     let uv2 := (sinkhornBroadcastStep 4 8 lam oscillatingProb8 A8)^[2] uv0
     let B_t : ℕ → LayeredTensor 8 := fun t k ↦
@@ -839,8 +839,8 @@ theorem sinkhornBroadcast_k4_diverges :
           ((sinkhornBroadcastStep 4 8 lam oscillatingProb8 A8)^[t] uv0).1
           ((sinkhornBroadcastStep 4 8 lam oscillatingProb8 A8)^[t] uv0).2
       else 0
-    IsOneTailUniform 4 oscillatingHypergraph4_8 ∧
-      (∀ v : Fin 8, 0 < directedOutDegree oscillatingHypergraph4_8 v) ∧
+    IsOneTailUniform 4 oscillatingHypergraph4x8 ∧
+      (∀ v : Fin 8, 0 < directedOutDegree oscillatingHypergraph4x8 v) ∧
       oscillatingProb8 ∈ PosProbSimplex 8 ∧
       (IsNonnegTensor (A8 4) ∧ IsFrontSymmetric (A8 4)) ∧
       (∃ B ∈ BroadcastFeasible 4 8 oscillatingProb8 (A8 4), HasSameSupport B (A8 4)) ∧
@@ -865,8 +865,8 @@ theorem sinkhornBroadcast_k4_diverges :
     if (j 0).val < 4 then if (j 1).val < 4 then 1 / 24 else 1 / 32
     else if 4 ≤ (j 1).val then 1 / 12 else 1 / 48
   have hA8_val (j : Fin 4 → Fin 8) :
-      A8 4 j = broadcastAdjTensor 4 8 oscillatingHypergraph4_8 j := by simp [A8]
-  have hA8_4 : A8 4 = broadcastAdjTensor 4 8 oscillatingHypergraph4_8 := funext hA8_val
+      A8 4 j = broadcastAdjTensor 4 8 oscillatingHypergraph4x8 j := by simp [A8]
+  have hA8_4 : A8 4 = broadcastAdjTensor 4 8 oscillatingHypergraph4x8 := funext hA8_val
   have hB_same : HasSameSupport B (A8 4) := hasSameSupport_iff.mpr fun j ↦ by
     dsimp only [B]; split_ifs with h0 <;> norm_num [h0]
   have hB_fs : IsFrontSymmetric B := by
@@ -901,13 +901,13 @@ theorem sinkhornBroadcast_k4_diverges :
   have hB_row (a : Fin 8) : broadcastRowSum B a = 1 := by
     rw [broadcastRowSum_four]
     have hterm (b c d : Fin 8) : B ![a, b, c, d] =
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, b, c, d] *
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, b, c, d] *
           (if decide (a.val < 4) then if decide (b.val < 4) then (30 / 24 : ℝ) else 30 / 32
            else if decide (b.val < 4) then 30 / 48 else 30 / 12) := by
       dsimp only [B]; rw [hA8_val]
-      by_cases h0 : broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, b, c, d] = 0
+      by_cases h0 : broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, b, c, d] = 0
       · simp [h0]
-      · have hv : broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, b, c, d] = 1 / 30 := by
+      · have hv : broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, b, c, d] = 1 / 30 := by
           rw [oscillating8_adj_props.2.2] at h0 ⊢; split_ifs at h0 ⊢ <;> simp_all
         have h4b : 4 ≤ b.val ↔ ¬ b.val < 4 := by omega
         by_cases ha : a.val < 4 <;> by_cases hb : b.val < 4 <;>
@@ -919,14 +919,14 @@ theorem sinkhornBroadcast_k4_diverges :
   have hB_step : broadcastStep B oscillatingProb8 = oscillatingProb8 := by
     ext r; rw [broadcastStep_four]
     have hterm (a c d : Fin 8) : oscillatingProb8 a * B ![a, r, c, d] =
-        broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, r, c, d] *
+        broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, r, c, d] *
           ((if decide (a.val < 4) then (1 / 10 : ℝ) else 3 / 20) *
             (if decide (a.val < 4) then if decide (r.val < 4) then (30 / 24 : ℝ) else 30 / 32
              else if decide (r.val < 4) then 30 / 48 else 30 / 12)) := by
       dsimp only [B, oscillatingProb8]; rw [hA8_val]
-      by_cases h0 : broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, r, c, d] = 0
+      by_cases h0 : broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, r, c, d] = 0
       · simp [h0]
-      · have hv : broadcastAdjTensor 4 8 oscillatingHypergraph4_8 ![a, r, c, d] = 1 / 30 := by
+      · have hv : broadcastAdjTensor 4 8 oscillatingHypergraph4x8 ![a, r, c, d] = 1 / 30 := by
           rw [oscillating8_adj_props.2.2] at h0 ⊢; split_ifs at h0 ⊢ <;> simp_all
         have h4r : 4 ≤ r.val ↔ ¬ r.val < 4 := by omega
         by_cases ha : a.val < 4 <;> by_cases hr : r.val < 4 <;>

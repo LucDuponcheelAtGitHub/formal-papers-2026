@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2610_22189.Stability
 
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -108,7 +109,7 @@ private lemma le_csSup_image_Icc {f : ℝ → ℝ} {z₀ : ℝ} (hf : Continuous
   le_csSup (isCompact_Icc.image_of_continuousOn hf).bddAbove (mem_image_of_mem f hz₀)
 
 private lemma global_sol_zero_drag (G : WellboreGeometry)
-    (hθp : ∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0)
+    (hθp : ∀ z ∈ Icc (0 : ℝ) 1, HasDerivWithinAt G.θp 0 (Icc 0 1) z)
     {w₀ : ℝ → Fin 8 → ℝ} (hw₀_cont : ContinuousOn w₀ (Icc 0 1))
     (hcompat : ZerothOrderCompatible
       (0 : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin 3 → ℝ) → (Fin 8 → ℝ)) w₀ 0) :
@@ -157,15 +158,19 @@ def flaredPipeGeometry : WellboreGeometry where
   hdb_pos := fun _ _ ↦ by norm_num
   hAa_pos := fun _ _ ↦ by positivity [Real.pi_pos]
   hAb_pos := fun _ _ ↦ by positivity [Real.pi_pos]
-  hdp_c1 := (Real.contDiff_exp.comp (contDiff_const.mul contDiff_id)).contDiffOn
-  hdai_c1 := ContDiffOn.sqrt
-    ((Real.contDiff_exp.comp (contDiff_const.mul contDiff_id)).add contDiff_const).contDiffOn
-    fun z _ ↦ (add_pos (Real.exp_pos _) zero_lt_one).ne'
-  hdao_c1 := ContDiffOn.sqrt
-    ((Real.contDiff_exp.comp (contDiff_const.mul contDiff_id)).add contDiff_const).contDiffOn
-    fun z _ ↦ (add_pos (Real.exp_pos _) zero_lt_two).ne'
-  hdb_c1 := contDiffOn_const; hAa_c1 := contDiffOn_const; hAb_c1 := contDiffOn_const
-  hθp_c1 := contDiffOn_const; hθb_cont := continuousOn_const
+  hdp_c1 := by exact (Real.contDiff_exp.comp (contDiff_const.mul contDiff_id)).contDiffOn
+  hdai_c1 := by
+    exact ContDiffOn.sqrt
+      ((Real.contDiff_exp.comp (contDiff_const.mul contDiff_id)).add contDiff_const).contDiffOn
+      fun z _ ↦ (add_pos (Real.exp_pos _) zero_lt_one).ne'
+  hdao_c1 := by
+    exact ContDiffOn.sqrt
+      ((Real.contDiff_exp.comp (contDiff_const.mul contDiff_id)).add contDiff_const).contDiffOn
+      fun z _ ↦ (add_pos (Real.exp_pos _) zero_lt_two).ne'
+  hdb_c1 := by exact contDiffOn_const
+  hAa_c1 := by exact contDiffOn_const
+  hAb_c1 := by exact contDiffOn_const
+  hθp_cont := continuousOn_const; hθb_cont := continuousOn_const
 
 /-- All four characteristic wave speeds of `flaredPipeGeometry` equal `1`. -/
 @[simp]
@@ -675,7 +680,7 @@ private lemma flaredPipeGeometry_packet_amplification :
       ZerothOrderCompatible (0 : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin 3 → ℝ) → (Fin 8 → ℝ)) w₀ 0 := by
     rw [zerothOrderCompatible_iff_packBoundaryVec, hw₀_0, hw₀_1]; simp
   obtain ⟨X, w, hglob, huniq⟩ := global_sol_zero_drag G
-    (fun z _ ↦ derivWithin_const_apply 0 z) hw₀_cont.continuousOn hcompat
+    (fun z _ ↦ hasDerivWithinAt_const z (Icc (0 : ℝ) 1) 0) hw₀_cont.continuousOn hcompat
   let T : ℝ := 3 / 4
   have hsol := hglob T (by norm_num) ENNReal.coe_lt_top
   let ψ₀ : ℝ → ℝ := fun ζ ↦ StabilityCounterexamples.chi014 ζ * Real.sin (N * ζ)

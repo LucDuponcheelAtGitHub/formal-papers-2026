@@ -26,10 +26,10 @@ import Mathlib.Topology.UniformSpace.UniformConvergence
 This module formalizes the second half of Section 3.3 (*Properties of the refractor*) of Feida
 Jiang and Haokun Sui, *Near Field Refraction Problem With Loss of Energy in Negative Refractive
 Index Material*, `arXiv:2603.10483v1`, proving closedness of traces of closed/compact/singleton
-target sets (`\label{lem3.5}`), the complement, union, almost-everywhere disjointness, and
-Lebesgue-measurable $\sigma$-algebra properties of $\mathcal{T}_{\mathcal{R}}$ (`\label{lem3.6}`),
+target sets (`Lemma 3.5`), the complement, union, almost-everywhere disjointness, and
+Lebesgue-measurable $\sigma$-algebra properties of $\mathcal{T}_{\mathcal{R}}$ (`Lemma 3.6`),
 and limit stability of near-field refractors together with the upper and lower limit inclusions for
-$\mathcal{T}_{\mathcal{R}_k}$ (`\label{lem3.9}`) across both regimes $\kappa < -1$ and
+$\mathcal{T}_{\mathcal{R}_k}$ (`Lemma 3.9`) across both regimes $\kappa < -1$ and
 $-1 < \kappa < 0$, under standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ $-1 < \kappa < 0$, under standard Lean axioms.
   `Papers.«arxiv-2603.10483».isClosed_traceMapGtNegOne_of_isClosed`,
   `Papers.«arxiv-2603.10483».isClosed_traceMapGtNegOne_of_isCompact`,
   `Papers.«arxiv-2603.10483».isClosed_traceMapGtNegOne_singleton`: closedness of
-  $\mathcal{T}_{\mathcal{R}}(F)$ for closed/compact $F$ and singletons $\{P\}$ (`\label{lem3.5}`).
+  $\mathcal{T}_{\mathcal{R}}(F)$ for closed/compact $F$ and singletons $\{P\}$ (`Lemma 3.5`).
 * `Papers.«arxiv-2603.10483».compl_traceMapLtNegOne_subset`,
   `Papers.«arxiv-2603.10483».compl_traceMapGtNegOne_subset`,
   `Papers.«arxiv-2603.10483».traceMapLtNegOne_inter_subset_singularSet_of_disjoint`,
@@ -55,20 +55,20 @@ $-1 < \kappa < 0$, under standard Lean axioms.
   `Papers.«arxiv-2603.10483».nullMeasurableSet_traceMapLtNegOne_of_measurableSet`,
   `Papers.«arxiv-2603.10483».nullMeasurableSet_traceMapGtNegOne_of_measurableSet`: trace set
   identities, null overlap on disjoint sets, and the $\sigma$-algebra $\mathcal{M}$ containing all
-  Borel sets (`\label{lem3.6}`).
+  Borel sets (`Lemma 3.6`).
 * `Papers.«arxiv-2603.10483».isNearFieldRefractorLtNegOne_of_tendsto`,
   `Papers.«arxiv-2603.10483».isNearFieldRefractorGtNegOne_of_tendsto`,
   `Papers.«arxiv-2603.10483».limsup_traceMapLtNegOne_subset`,
   `Papers.«arxiv-2603.10483».limsup_traceMapGtNegOne_subset`,
   `Papers.«arxiv-2603.10483».traceMapLtNegOne_subset_liminf_union_singularSet`,
   `Papers.«arxiv-2603.10483».traceMapGtNegOne_subset_liminf_union_singularSet`: limit refractor
-  theorem and `limsup` / `liminf` trace inclusions (`\label{lem3.9}`).
+  theorem and `limsup` / `liminf` trace inclusions (`Lemma 3.9`).
 
 ## Source correspondence
 
-* `\label{lem3.5}`: `isClosed_traceMapLtNegOne_singleton`, `isClosed_traceMapGtNegOne_singleton`,
+* `Lemma 3.5`: `isClosed_traceMapLtNegOne_singleton`, `isClosed_traceMapGtNegOne_singleton`,
   `isClosed_traceMapLtNegOne_of_isCompact`, `isClosed_traceMapGtNegOne_of_isCompact`.
-* `\label{lem3.6}`: `compl_traceMapLtNegOne_subset`, `compl_traceMapGtNegOne_subset`,
+* `Lemma 3.6`: `compl_traceMapLtNegOne_subset`, `compl_traceMapGtNegOne_subset`,
   `traceMapLtNegOne_iUnion`, `traceMapGtNegOne_iUnion`,
   `measure_traceMapLtNegOne_inter_eq_zero_of_disjoint`,
   `measure_traceMapGtNegOne_inter_eq_zero_of_disjoint`,
@@ -76,7 +76,7 @@ $-1 < \kappa < 0$, under standard Lean axioms.
   `borel_le_traceMeasurableSpaceLtNegOne`, `borel_le_traceMeasurableSpaceGtNegOne`,
   `nullMeasurableSet_traceMapLtNegOne_of_measurableSet`,
   `nullMeasurableSet_traceMapGtNegOne_of_measurableSet`.
-* `\label{lem3.9}`: `isNearFieldRefractorLtNegOne_of_tendsto`,
+* `Lemma 3.9`: `isNearFieldRefractorLtNegOne_of_tendsto`,
   `isNearFieldRefractorGtNegOne_of_tendsto`, `limsup_traceMapLtNegOne_subset`,
   `limsup_traceMapGtNegOne_subset`, `traceMapLtNegOne_subset_liminf_union_singularSet`,
   `traceMapGtNegOne_subset_liminf_union_singularSet`,
@@ -85,7 +85,7 @@ $-1 < \kappa < 0$, under standard Lean axioms.
 
 ## Formalization notes
 
-None in `\label{lem3.5}`, `\label{lem3.6}`, or `\label{lem3.9}`; `\label{lem3.9}` relies on the
+None in `Lemma 3.5`, `Lemma 3.6`, or `Lemma 3.9`; `Lemma 3.9` relies on the
 repaired supporting-oval bounds from `Papers.«arxiv-2603.10483».RefractorProps`.
 -/
 
@@ -186,7 +186,7 @@ theorem traceMapLtNegOne_mono {n : ℕ} {κ : ℝ}
   rcases mem_traceMapLtNegOne_iff.mp hx with ⟨hx_cl, P, hP₁, hP_map⟩
   exact mem_traceMapLtNegOne_iff.mpr ⟨hx_cl, P, h hP₁, hP_map⟩
 
-/-- `traceMapLtNegOne` commutes with indexed unions (`\label{lem3.6}` (b)). -/
+/-- `traceMapLtNegOne` commutes with indexed unions (`Lemma 3.6(b)`). -/
 theorem traceMapLtNegOne_iUnion {ι : Sort*} {n : ℕ} (κ : ℝ)
     (Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1))
     (D : Set (EuclideanSpace ℝ (Fin n)))
@@ -233,7 +233,7 @@ theorem traceMapGtNegOne_mono {n : ℕ} {κ : ℝ}
   rcases mem_traceMapGtNegOne_iff.mp hx with ⟨hx_cl, P, hP₁, hP_map⟩
   exact mem_traceMapGtNegOne_iff.mpr ⟨hx_cl, P, h hP₁, hP_map⟩
 
-/-- `traceMapGtNegOne` commutes with indexed unions (`\label{lem3.6}` (b)). -/
+/-- `traceMapGtNegOne` commutes with indexed unions (`Lemma 3.6(b)`). -/
 theorem traceMapGtNegOne_iUnion {ι : Sort*} {n : ℕ} (κ : ℝ)
     (Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1))
     (D : Set (EuclideanSpace ℝ (Fin n)))
@@ -248,7 +248,7 @@ theorem traceMapGtNegOne_iUnion {ι : Sort*} {n : ℕ} (κ : ℝ)
   · rintro ⟨i, hx, P, hPi, hP⟩
     exact ⟨hx, P, ⟨i, hPi⟩, hP⟩
 
-/-! ### Section 2: Closedness of traces (`\label{lem3.5}`) -/
+/-! ### Section 2: Closedness of traces (`Lemma 3.5`) -/
 
 /-- For any closed set $F \subseteq \mathbb{R}^n$, $\mathcal{T}_{\mathcal{R}}(F)$ is closed in
 $S^{n-1}$ for a near-field refractor in the regime $\kappa < -1$. -/
@@ -304,7 +304,7 @@ theorem isClosed_traceMapLtNegOne_of_isCompact {n : ℕ} {κ τ r₀ : ℝ}
     IsClosed (traceMapLtNegOne κ Ω D ρ K) :=
   isClosed_traceMapLtNegOne_of_isClosed hadm hρ hK.isClosed
 
-/-- Lemma 3.5 (`\label{lem3.5}`) for $\kappa < -1$: for any $P \in \mathbb{R}^n$ (in particular
+/-- Lemma 3.5 for $\kappa < -1$: for any $P \in \mathbb{R}^n$ (in particular
 $P \in \overline{D}$), $\mathcal{T}_{\mathcal{R}}(\{P\})$ is closed. -/
 theorem isClosed_traceMapLtNegOne_singleton {n : ℕ} {κ τ r₀ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -369,7 +369,7 @@ theorem isClosed_traceMapGtNegOne_of_isCompact {n : ℕ} {κ τ r₀ : ℝ}
     IsClosed (traceMapGtNegOne κ Ω D ρ K) :=
   isClosed_traceMapGtNegOne_of_isClosed hadm hρ hK.isClosed
 
-/-- Lemma 3.5 (`\label{lem3.5}`) for $-1 < \kappa < 0$: for any $P \in \mathbb{R}^n$ (in particular
+/-- Lemma 3.5 for $-1 < \kappa < 0$: for any $P \in \mathbb{R}^n$ (in particular
 $P \in \overline{D}$), $\mathcal{T}_{\mathcal{R}}(\{P\})$ is closed. -/
 theorem isClosed_traceMapGtNegOne_singleton {n : ℕ} {κ τ r₀ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -381,9 +381,9 @@ theorem isClosed_traceMapGtNegOne_singleton {n : ℕ} {κ τ r₀ : ℝ}
     IsClosed (traceMapGtNegOne κ Ω D ρ {P}) :=
   isClosed_traceMapGtNegOne_of_isClosed hadm hρ isClosed_singleton
 
-/-! ### Section 3: Complement inclusion, null overlap, and $\sigma$-algebra (`\label{lem3.6}`) -/
+/-! ### Section 3: Complement inclusion, null overlap, and $\sigma$-algebra (`Lemma 3.6`) -/
 
-/-- Lemma 3.6(a) (`\label{lem3.6}`) for $\kappa < -1$: the relative complement
+/-- Lemma 3.6(a) for $\kappa < -1$: the relative complement
 $\overline{\Omega} \setminus \mathcal{T}_{\mathcal{R}}(F)$ is contained in
 $\mathcal{T}_{\mathcal{R}}(\overline{D} \setminus F)$, and in fact
 $\mathcal{T}_{\mathcal{R}}(\overline{D} \setminus F) = (\overline{\Omega} \setminus
@@ -449,7 +449,7 @@ theorem measure_traceMapLtNegOne_inter_eq_zero_of_disjoint {n : ℕ} {κ τ r₀
   measure_mono_null (traceMapLtNegOne_inter_subset_singularSet_of_disjoint hadm hρ hdisj)
     (measure_refractorSingularSet_eq_zero_of_lt_neg_one hadm hρ)
 
-/-- Lemma 3.6(b) (`\label{lem3.6}`) for $\kappa < -1$: the collection $\mathcal{M}$ of sets
+/-- Lemma 3.6(b) for $\kappa < -1$: the collection $\mathcal{M}$ of sets
 $F \subseteq \mathbb{R}^n$ whose trace $\mathcal{T}_{\mathcal{R}}(F)$ is Lebesgue-measurable
 (`NullMeasurableSet` with respect to spherical measure) forms a $\sigma$-algebra. -/
 @[instance_reducible]
@@ -475,7 +475,7 @@ def traceMeasurableSpaceLtNegOne {n : ℕ} {κ τ r₀ : ℝ}
     rw [traceMapLtNegOne_iUnion]
     exact NullMeasurableSet.iUnion hf
 
-/-- Lemma 3.6(b) (`\label{lem3.6}`) for $\kappa < -1$: `traceMeasurableSpaceLtNegOne` contains the
+/-- Lemma 3.6(b) for $\kappa < -1$: `traceMeasurableSpaceLtNegOne` contains the
 entire Borel $\sigma$-algebra on $\mathbb{R}^n$ (and hence all Borel subsets of $\overline{D}$). -/
 theorem borel_le_traceMeasurableSpaceLtNegOne {n : ℕ} {κ τ r₀ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -503,7 +503,7 @@ theorem nullMeasurableSet_traceMapLtNegOne_of_measurableSet {n : ℕ} {κ τ r�
     rwa [← BorelSpace.measurable_eq]
   exact borel_le_traceMeasurableSpaceLtNegOne hadm hρ F hborel
 
-/-- Lemma 3.6(a) (`\label{lem3.6}`) for $-1 < \kappa < 0$: complement inclusion and decomposition
+/-- Lemma 3.6(a) for $-1 < \kappa < 0$: complement inclusion and decomposition
 for `traceMapGtNegOne`. -/
 theorem compl_traceMapGtNegOne_subset {n : ℕ} {κ r₀ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -565,7 +565,7 @@ theorem measure_traceMapGtNegOne_inter_eq_zero_of_disjoint {n : ℕ} {κ τ r₀
   measure_mono_null (traceMapGtNegOne_inter_subset_singularSet_of_disjoint hadm hρ hdisj)
     (measure_refractorSingularSet_eq_zero_of_gt_neg_one hadm hρ)
 
-/-- Lemma 3.6(b) (`\label{lem3.6}`) for $-1 < \kappa < 0$: the collection $\mathcal{M}$ of sets
+/-- Lemma 3.6(b) for $-1 < \kappa < 0$: the collection $\mathcal{M}$ of sets
 $F \subseteq \mathbb{R}^n$ whose trace $\mathcal{T}_{\mathcal{R}}(F)$ is Lebesgue-measurable forms
 a $\sigma$-algebra. -/
 @[instance_reducible]
@@ -591,7 +591,7 @@ def traceMeasurableSpaceGtNegOne {n : ℕ} {κ τ r₀ : ℝ}
     rw [traceMapGtNegOne_iUnion]
     exact NullMeasurableSet.iUnion hf
 
-/-- Lemma 3.6(b) (`\label{lem3.6}`) for $-1 < \kappa < 0$: `traceMeasurableSpaceGtNegOne` contains
+/-- Lemma 3.6(b) for $-1 < \kappa < 0$: `traceMeasurableSpaceGtNegOne` contains
 the Borel $\sigma$-algebra on $\mathbb{R}^n$. -/
 theorem borel_le_traceMeasurableSpaceGtNegOne {n : ℕ} {κ τ r₀ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -619,9 +619,9 @@ theorem nullMeasurableSet_traceMapGtNegOne_of_measurableSet {n : ℕ} {κ τ r�
     rwa [← BorelSpace.measurable_eq]
   exact borel_le_traceMeasurableSpaceGtNegOne hadm hρ F hborel
 
-/-! ### Section 4: Limit refractor and trace `limsup` / `liminf` inclusions (`\label{lem3.9}`) -/
+/-! ### Section 4: Limit refractor and trace `limsup` / `liminf` inclusions (`Lemma 3.9`) -/
 
-/-- Lemma 3.9(a) (`\label{lem3.9}`) for $\kappa < -1$: if a sequence of near-field refractors
+/-- Lemma 3.9(a) for $\kappa < -1$: if a sequence of near-field refractors
 $\rho_k$ satisfies $0 < C_1 \le \rho_k(x) \le r_0$ on $\overline{\Omega}$ and converges pointwise on
 $\overline{\Omega}$ to $\rho_0$, then $\rho_0$ is also a near-field refractor with
 $C_1 \le \rho_0(x) \le r_0$ on $\overline{\Omega}$. -/
@@ -652,7 +652,7 @@ theorem isNearFieldRefractorLtNegOne_of_tendsto {n : ℕ} {κ τ r₀ C₁ : ℝ
     ((hlim x₀ hx₀).comp hφ_mono.tendsto_atTop) (fun j ↦ hsupp (φ j))⟩
 
 /-- Uniform-convergence specialization of `isNearFieldRefractorLtNegOne_of_tendsto`
-(`\label{lem3.9}` (a)). -/
+(`Lemma 3.9(a)`). -/
 theorem isNearFieldRefractorLtNegOne_of_tendstoUniformlyOn {n : ℕ} {κ τ r₀ C₁ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {D : Set (EuclideanSpace ℝ (Fin n))}
@@ -666,7 +666,7 @@ theorem isNearFieldRefractorLtNegOne_of_tendstoUniformlyOn {n : ℕ} {κ τ r₀
   isNearFieldRefractorLtNegOne_of_tendsto hadm hρ hC₁_pos hρ_lb
     fun _ hx ↦ hunif.tendsto_at hx
 
-/-- Lemma 3.9(b) (`\label{lem3.9}`) for $\kappa < -1$: for any compact set $K \subseteq
+/-- Lemma 3.9(b) for $\kappa < -1$: for any compact set $K \subseteq
 \overline{D}$, $\limsup_{k \to \infty} \mathcal{T}_{\mathcal{R}_k}(K) \subseteq
 \mathcal{T}_{\mathcal{R}}(K)$. -/
 theorem limsup_traceMapLtNegOne_subset {n : ℕ} {κ τ r₀ C₁ : ℝ}
@@ -706,7 +706,7 @@ theorem limsup_traceMapLtNegOne_subset {n : ℕ} {κ τ r₀ C₁ : ℝ}
   exact mem_traceMapLtNegOne_iff.mpr
     ⟨hx₀_cl, P₀, hP₀_K, mem_refractorMapLtNegOne_iff.mpr ⟨hK_sub hP₀_K, b₀, hsupp₀⟩⟩
 
-/-- Lemma 3.9(c) (`\label{lem3.9}`) for $\kappa < -1$: for any $G \subseteq \mathbb{R}^n$ whose
+/-- Lemma 3.9(c) for $\kappa < -1$: for any $G \subseteq \mathbb{R}^n$ whose
 relative complement $\overline{D} \setminus G$ is closed (covering both ambient open sets $G$ and
 relatively open subsets $G \subseteq \overline{D}$),
 $\mathcal{T}_{\mathcal{R}}(G) \subseteq \liminf_{k \to \infty} \mathcal{T}_{\mathcal{R}_k}(G) \cup
@@ -759,7 +759,7 @@ theorem traceMapLtNegOne_subset_liminf_union_singularSet_of_isOpen {n : ℕ} {κ
   traceMapLtNegOne_subset_liminf_union_singularSet hadm hρ hC₁_pos hρ_lb hlim
     (isClosed_closure.sdiff hG)
 
-/-- Lemma 3.9(a) (`\label{lem3.9}`) for $-1 < \kappa < 0$: pointwise limit stability of near-field
+/-- Lemma 3.9(a) for $-1 < \kappa < 0$: pointwise limit stability of near-field
 refractors with uniform lower bound $C_2 > 0$. -/
 theorem isNearFieldRefractorGtNegOne_of_tendsto {n : ℕ} {κ τ r₀ C₂ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -787,7 +787,7 @@ theorem isNearFieldRefractorGtNegOne_of_tendsto {n : ℕ} {κ τ r₀ C₂ : ℝ
     ((hlim x₀ hx₀).comp hφ_mono.tendsto_atTop) (fun j ↦ hsupp (φ j))⟩
 
 /-- Uniform-convergence specialization of `isNearFieldRefractorGtNegOne_of_tendsto`
-(`\label{lem3.9}` (a)). -/
+(`Lemma 3.9(a)`). -/
 theorem isNearFieldRefractorGtNegOne_of_tendstoUniformlyOn {n : ℕ} {κ τ r₀ C₂ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {D : Set (EuclideanSpace ℝ (Fin n))}
@@ -801,7 +801,7 @@ theorem isNearFieldRefractorGtNegOne_of_tendstoUniformlyOn {n : ℕ} {κ τ r₀
   isNearFieldRefractorGtNegOne_of_tendsto hadm hρ hC₂_pos hρ_lb
     fun _ hx ↦ hunif.tendsto_at hx
 
-/-- Lemma 3.9(b) (`\label{lem3.9}`) for $-1 < \kappa < 0$: for any compact set $K \subseteq
+/-- Lemma 3.9(b) for $-1 < \kappa < 0$: for any compact set $K \subseteq
 \overline{D}$, $\limsup_{k \to \infty} \mathcal{T}_{\mathcal{R}_k}(K) \subseteq
 \mathcal{T}_{\mathcal{R}}(K)$. -/
 theorem limsup_traceMapGtNegOne_subset {n : ℕ} {κ τ r₀ C₂ : ℝ}
@@ -840,7 +840,7 @@ theorem limsup_traceMapGtNegOne_subset {n : ℕ} {κ τ r₀ C₂ : ℝ}
   exact mem_traceMapGtNegOne_iff.mpr
     ⟨hx₀_cl, P₀, hP₀_K, mem_refractorMapGtNegOne_iff.mpr ⟨hK_sub hP₀_K, b₀, hsupp₀⟩⟩
 
-/-- Lemma 3.9(c) (`\label{lem3.9}`) for $-1 < \kappa < 0$: for any $G \subseteq \mathbb{R}^n$ with
+/-- Lemma 3.9(c) for $-1 < \kappa < 0$: for any $G \subseteq \mathbb{R}^n$ with
 `IsClosed (closure D \ G)`, $\mathcal{T}_{\mathcal{R}}(G) \subseteq \liminf_{k \to \infty}
 \mathcal{T}_{\mathcal{R}_k}(G) \cup E$. -/
 theorem traceMapGtNegOne_subset_liminf_union_singularSet {n : ℕ} {κ τ r₀ C₂ : ℝ}

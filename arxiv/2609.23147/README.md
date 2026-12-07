@@ -1,5 +1,7 @@
 # A Gaussian Chain-Rule Proof of the Banach-Space Hanson–Wright Bound (`arXiv:2609.23147`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of Witold Bednorz, Rafal Martynek, and Rafal Meller,
 *A Gaussian Chain-Rule Proof of the Banach-Space Hanson–Wright Bound* (`arXiv:2609.23147v1`,

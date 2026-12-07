@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Subset-localized $L$-smoothness and $\mu$-strong convexity, two-sided Hessian sa
 local strong convexity near nondegenerate minima, the sharp Polyak–Łojasiewicz (PL) inequality,
 five-step basin preservation and linear gradient-descent convergence, quantum single-entangler (SE)
 specialization, $T$-step ground-state fidelity convergence, and a two-qubit witness from Sections
-4.3–4.4 and Appendices B.5–B.6 of Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v1`).
+4.3–4.4 and Appendices B.5–B.6 of Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ specialization, $T$-step ground-state fidelity convergence, and a two-qubit witn
 * `seJitterSliceEnergy`, `se_basin_preservation`, `se_basin_fidelity_convergence`,
   `exists_se_basin_preservation_witness`.
 
-## Source correspondence (`IP-PDT_new.tex`, `arXiv:2607.16800v1`)
+## Source correspondence (`IP-PDT_new.tex`, `arXiv:2607.16800v2`)
 
 * Sec. 4.3 & App. B.5: `HasGradOn`,
   `HasLipschitzGradOn`, `norm_le_of_isSymmetric_abs_inner_le`,

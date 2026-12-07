@@ -11,13 +11,15 @@ module
 -/
 
 public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.Basic.NNReal.Basic
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Prod
-public import Mathlib.Order.ConditionallyCompleteLattice.Basic
-public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Order.Filter.Tendsto
+public import Mathlib.Topology.Defs.Filter
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Basic.NNReal.Basic
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Finset.Prod
+import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
@@ -58,7 +60,7 @@ The characteristic-free forms of the Lagrange, Korkin, and weighted Korkin ident
 dividing by `2` so they hold in arbitrary commutative rings, including characteristic `2`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 
@@ -75,7 +77,7 @@ def arithmeticMean {K : Type*} [DivisionSemiring K] (n : ℕ) (a : Fin n → K) 
 /-- Unfolding lemma for `arithmeticMean`. -/
 theorem arithmeticMean_def {K : Type*} [DivisionSemiring K] (n : ℕ) (a : Fin n → K) :
     arithmeticMean n a = (∑ j : Fin n, a j) / (n : K) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem arithmeticMean_zero {K : Type*} [DivisionSemiring K] (a : Fin 0 → K) :
@@ -104,7 +106,7 @@ def strictOrderPairs (n : ℕ) : Finset (Fin n × Fin n) :=
 /-- Unfolding lemma for `strictOrderPairs`. -/
 theorem strictOrderPairs_def (n : ℕ) :
     strictOrderPairs n = Finset.univ.filter fun p : Fin n × Fin n ↦ p.1 < p.2 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem mem_strictOrderPairs {n : ℕ} {p : Fin n × Fin n} :
@@ -129,7 +131,7 @@ def maxEntryNorm {K : Type*} [SeminormedRing K] (n : ℕ) (a : Fin n → K) : �
 /-- Unfolding lemma for `maxEntryNorm`. -/
 theorem maxEntryNorm_def {K : Type*} [SeminormedRing K] (n : ℕ) (a : Fin n → K) :
     maxEntryNorm n a = (Finset.univ.sup fun j : Fin n ↦ ‖a j‖₊).toReal :=
-  rfl
+  by rfl
 
 /-- `maxEntryNorm` is always nonnegative. -/
 theorem maxEntryNorm_nonneg {K : Type*} [SeminormedRing K] (n : ℕ) (a : Fin n → K) :
@@ -165,7 +167,7 @@ def maxPairNormSq {K : Type*} [SeminormedRing K] (n : ℕ) (a b : Fin n → K) :
 theorem maxPairNormSq_def {K : Type*} [SeminormedRing K] (n : ℕ) (a b : Fin n → K) :
     maxPairNormSq n a b =
       ((strictOrderPairs n).sup fun p ↦ ‖a p.1 * b p.2 - a p.2 * b p.1‖₊ ^ 2).toReal :=
-  rfl
+  by rfl
 
 /-- `maxPairNormSq` is always nonnegative. -/
 theorem maxPairNormSq_nonneg {K : Type*} [SeminormedRing K] (n : ℕ) (a b : Fin n → K) :
@@ -209,7 +211,7 @@ def maxDiffPairNorm {K : Type*} [SeminormedRing K] (n : ℕ) (a b : Fin n → K)
 theorem maxDiffPairNorm_def {K : Type*} [SeminormedRing K] (n : ℕ) (a b : Fin n → K) :
     maxDiffPairNorm n a b =
       ((strictOrderPairs n).sup fun p ↦ ‖a p.1 - a p.2‖₊ * ‖b p.1 - b p.2‖₊).toReal :=
-  rfl
+  by rfl
 
 /-- `maxDiffPairNorm` is always nonnegative. -/
 theorem maxDiffPairNorm_nonneg {K : Type*} [SeminormedRing K] (n : ℕ) (a b : Fin n → K) :
@@ -257,7 +259,7 @@ theorem maxWeightedDiffPairNorm_def {K : Type*} [SeminormedRing K] (n : ℕ) (r 
     maxWeightedDiffPairNorm n r a b =
       ((strictOrderPairs n).sup fun p ↦
         ‖r p.1‖₊ * ‖r p.2‖₊ * ‖a p.1 - a p.2‖₊ * ‖b p.1 - b p.2‖₊).toReal :=
-  rfl
+  by rfl
 
 /-- `maxWeightedDiffPairNorm` is always nonnegative. -/
 theorem maxWeightedDiffPairNorm_nonneg {K : Type*} [SeminormedRing K] (n : ℕ) (r a b : Fin n → K) :
@@ -307,7 +309,7 @@ theorem maxWeightedDiffProdNorm_def {K : Type*} [SeminormedRing K] (n : ℕ) (r 
     maxWeightedDiffProdNorm n r a b =
       ((strictOrderPairs n).sup fun p ↦
         ‖r p.1 * r p.2 * (a p.1 - a p.2) * (b p.1 - b p.2)‖₊).toReal :=
-  rfl
+  by rfl
 
 /-- `maxWeightedDiffProdNorm` is always nonnegative. -/
 theorem maxWeightedDiffProdNorm_nonneg {K : Type*} [SeminormedRing K] (n : ℕ) (r a b : Fin n → K) :
@@ -357,7 +359,7 @@ noncomputable def iSupPairNormSq {K : Type*} [SeminormedRing K] (a b : ℕ → K
 theorem iSupPairNormSq_def {K : Type*} [SeminormedRing K] (a b : ℕ → K) :
     iSupPairNormSq a b =
       ⨆ p : {p : ℕ × ℕ // p.1 < p.2}, ‖a p.1.1 * b p.1.2 - a p.1.2 * b p.1.1‖ ^ 2 :=
-  rfl
+  by rfl
 
 /-- Supremum `⨆ (j < k), ‖r j‖ * ‖r k‖ * ‖a j - a k‖ * ‖b j - b k‖` over strictly ordered pairs
 in `ℕ × ℕ`. -/
@@ -371,7 +373,7 @@ theorem iSupWeightedDiffPairNorm_def {K : Type*} [SeminormedRing K] (r a b : ℕ
     iSupWeightedDiffPairNorm r a b =
       ⨆ p : {p : ℕ × ℕ // p.1 < p.2},
         ‖r p.1.1‖ * ‖r p.1.2‖ * ‖a p.1.1 - a p.1.2‖ * ‖b p.1.1 - b p.1.2‖ :=
-  rfl
+  by rfl
 
 /-- Supremum `⨆ (j < k), ‖r j * r k * (a j - a k) * (b j - b k)‖` over strictly ordered pairs
 in `ℕ × ℕ`. -/
@@ -385,7 +387,7 @@ theorem iSupWeightedDiffProdNorm_def {K : Type*} [SeminormedRing K] (r a b : ℕ
     iSupWeightedDiffProdNorm r a b =
       ⨆ p : {p : ℕ × ℕ // p.1 < p.2},
         ‖r p.1.1 * r p.1.2 * (a p.1.1 - a p.1.2) * (b p.1.1 - b p.1.2)‖ :=
-  rfl
+  by rfl
 
 private lemma exists_norm_bound_of_tendsto_zero {K : Type*} [SeminormedAddCommGroup K]
     {a : ℕ → K} (ha : Tendsto a atTop (𝓝 0)) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven J. Miller, Dimitrios Nikolakopoulos,
    Anitha Srinivasan, "Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation",
-   arXiv:2605.19083 (v1), https://arxiv.org/abs/2605.19083. Original paper copyright (c) 2026 the
+   arXiv:2605.19083 (v2), https://arxiv.org/abs/2605.19083. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ Explicit Vieta-generated sequences, Binet closed forms, Fibonacci parametrizatio
 complete descriptions of `ratRecipSumSet 3` and `ratRecipSumSet 4`, and the full proof of
 Theorem 1.1 from Steven J. Miller, Dimitrios Nikolakopoulos, and Anitha Srinivasan,
 *"Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation"*
-(`arXiv:2605.19083v1`, `FibNumbVietaJumpRatDiophEq_MNS_v10.tex`, Theorem 1.1 and Section 2,
+(`arXiv:2605.19083v2`, `FibNumbVietaJumpRatDiophEq_MNS_v10.tex`, Theorem 1.1 and Section 2,
 lines 149–168 and 366–585).
 
 ## Main declarations
@@ -48,7 +48,7 @@ lines 149–168 and 366–585).
 
 ## Source correspondence
 
-* `FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v1`):
+* `FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v2`):
   - Vieta sequence `{a_n}` for `k = 3` and  (lines 375–384):
     `vietaSeqThree`, `vietaSeqThree_add_two`, `vietaSeqThree_mul_add_two`.
   - Binet closed form for `{a_n}` (lines 385–431) and OEIS A032908 table (lines 424–429):

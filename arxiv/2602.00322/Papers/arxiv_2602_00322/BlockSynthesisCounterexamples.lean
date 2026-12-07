@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Sharp Parameter Boundaries and Counterexamples for Dyadic Synthesis
 
 This module formalizes the counterexamples showing that the unrestricted dyadic synthesis norm
-estimate in Lemma 6.5 of `arXiv:2602.00322v1` fails outside the parameter regime $r < q$ and
+estimate in Lemma 6.5 of `arXiv:2602.00322v2` fails outside the parameter regime $r < q$ and
 $1/r + 1/q < 2/p$, under standard Lean axioms.
 
 ## Main declarations

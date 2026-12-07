@@ -1,5 +1,7 @@
 # Complete Classification and Nondegeneracy of $N$-Component Cubic Nonlinear Schrödinger System in $\mathbb{R}$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Yujin Guo, Yong Luo, and Juncheng Wei**, *"Complete Classification and Nondegeneracy of $N$-Component Cubic Nonlinear Schrödinger System in $\mathbb{R}$"*, `arXiv:2606.16544v1` (`v1`, submitted 2026-06-15).
 
 ## Source & Attribution

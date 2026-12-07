@@ -1,5 +1,7 @@
 # A 920-Block Explicit Construction Guaranteeing a Triple Intersection with Every 6-Subset of [60]
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (under standard Lean axioms) of the combinatorics preprint:
 
 - **Paulo Henrique Cunha Gomes**, *"A 920-block explicit construction guaranteeing a triple intersection with every 6-subset of [60]"*, `arXiv:2601.06179v1` (`math.CO`, 2026).

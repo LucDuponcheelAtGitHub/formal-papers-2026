@@ -23,8 +23,8 @@ This module instantiates the Section 5 cogroup structure
   prounipotent group `freeProunipotentObj k S` in `ProunipotentGrpCat.{u} k` (`[CharZero k]`)
   defined via the Baker–Campbell–Hausdorff logarithm and continuous universal extension from
   `k^S`.
-* `Papers.arxiv_2609_21513.freeProPObj_homGroup` and
-  `Papers.arxiv_2609_21513.freeProunipotentObj_homGroup`: the resulting group structures on
+* `Papers.arxiv_2609_21513.freeProPObjHomGroup` and
+  `Papers.arxiv_2609_21513.freeProunipotentObjHomGroup`: the resulting group structures on
   continuous morphism sets `Hom_{𝒞_p}(F_p(S), U)` and `Hom_{𝒞_k}(F_k(S), U)`.
 
 ## Source correspondence
@@ -32,11 +32,11 @@ This module instantiates the Section 5 cogroup structure
 * `Continuous_Comparison_revised4.tex` (`arXiv:2609.21513v2`):
   - Section 5 (`g_s \mapsto j_1(g_s) j_2(g_s)`, `g_s \mapsto g_s^{-1}`, cogroup structure on
     `F(S)` and group structure on `\mathrm{Hom}_{\mathcal C}(F(S), Y)`):
-    `freeProPObjCogroup`, `freeProunipotentObjCogroup`, `freeProPObj_homGroup`,
-    `freeProunipotentObj_homGroup`.
+    `freeProPObjCogroup`, `freeProunipotentObjCogroup`, `freeProPObjHomGroup`,
+    `freeProunipotentObjHomGroup`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21513
 
@@ -97,7 +97,7 @@ noncomputable def freeProPObjCogroup (p : ℕ) (S : Type u) :
 
 /-- Concrete group structure on `Hom_{𝒞_p}(F_p(S), U)` induced by `freeProPObjCogroup`. -/
 @[instance_reducible]
-noncomputable def freeProPObj_homGroup (p : ℕ) (S : Type u) (U : ProPGrpCat.{u} p) :
+noncomputable def freeProPObjHomGroup (p : ℕ) (S : Type u) (U : ProPGrpCat.{u} p) :
     Group (freeProPObjCat p S ⟶ U) :=
   (freeProPObjCogroup p S).homGroup (proPResolutionCat p) U
 
@@ -427,7 +427,7 @@ noncomputable def freeProunipotentObjCogroup (k : Type u) [Field k] [CharZero k]
 /-- Concrete group structure on `Hom_{𝒞_k}(F_k(S), U)` induced by
 `freeProunipotentObjCogroup`. -/
 @[instance_reducible]
-noncomputable def freeProunipotentObj_homGroup (k : Type u) [Field k] [CharZero k]
+noncomputable def freeProunipotentObjHomGroup (k : Type u) [Field k] [CharZero k]
     (S : Type u) (U : ProunipotentGrpCat.{u} k) :
     Group (freeProunipotentObj k S ⟶ U) :=
   (freeProunipotentObjCogroup k S).homGroup (prounipotentResolutionCat k) U

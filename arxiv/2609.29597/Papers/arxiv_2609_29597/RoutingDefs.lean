@@ -22,7 +22,7 @@ minimum duration, optimal dispatch time, and route folding leaves), path/route/s
 predicates, `Duration` and `FleetCostDuration` objectives, and joint non-vacuity witness for
 Florian Rascoussier, Romain Billot, Lina Fahed, and Christine Solnon, *KAYROS: An Anytime and
 Exact Solver for the Time-Dependent Vehicle Routing Problem with Time Windows - Extended Version*
-(`arXiv:2609.29597v2`).
+(`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Exact Solver for the Time-Dependent Vehicle Routing Problem with Time Windows - 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `subsec:dm-def`: `Vertex`, `RoutingInstance`, `RouteVertices`, `RoutingInstance.arcDomain`,
     `RoutingInstance.planningHorizon`, `RoutingInstance.pathBaseDom`, `RoutingInstance.pathRTF`,
     `RoutingInstance.IsWellPosed`, `RoutingInstance.mem_dom_pathRTF_iff`,

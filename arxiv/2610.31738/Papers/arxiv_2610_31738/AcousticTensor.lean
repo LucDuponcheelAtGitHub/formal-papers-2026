@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sebastiano Cominelli, Régis Cottereau,
    Sergey Gavrilyuk, Bruno Lombard, Fabien Petitpas, "Strongly non-linear continuous model for
    wave propagation in 2D granular media: derivation and hyperbolicity analysis",
-   arXiv:2610.31738 (v1), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
+   arXiv:2610.31738 (v2), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 Formalization of `SO(2)` frame-rotation invariance for `leadingEnergy`, `cauchyStress`, and
 `acousticTensor`, exact 7x7 characteristic polynomial factorization of `jacobianA` and of the
 directional pencil `cos θ • jacobianA + sin θ • jacobianB` via `stateRotMat`, and closed-form
-`trace`, `det`, and discriminant identities for the 2x2 acoustic tensor in `arXiv:2610.31738v1`.
+`trace`, `det`, and discriminant identities for the 2x2 acoustic tensor in `arXiv:2610.31738v2`.
 
 ## Main declarations
 - `Papers.«arxiv-2610.31738».rotMat`, `Papers.«arxiv-2610.31738».norm_matVec2_rotMat`,
@@ -54,7 +54,7 @@ directional pencil `cos θ • jacobianA + sin θ • jacobianB` via `stateRotMa
   and characteristic polynomial factorization.
 
 ## Source correspondence
-- `main_text.tex` (`arXiv:2610.31738v1`), Section 3 intro and
+- `main_text.tex` (`arXiv:2610.31738v2`), Section 3 intro and
   Section 3.3 (lines 562–575, 748–785, 1085–1135).
 -/
 

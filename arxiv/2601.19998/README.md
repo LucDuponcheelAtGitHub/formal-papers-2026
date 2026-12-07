@@ -1,8 +1,10 @@
-# Total Positivity of Analytic Bases through Symmetric Functions (`arXiv:2601.19998v2`)
+# Total Positivity of Analytic Bases through Symmetric Functions (`arXiv:2601.19998v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified when formalizing Pablo Díaz and Esmeralda Mainar, *Total Positivity of Analytic Bases through Symmetric Functions* (`main.tex`, `arXiv:2601.19998v2`, submitted `2026-01-27`, updated `2026-01-29`). Each entry below cites the exact compiled source location, describes the discrepancy and its repair, and references a compiling Lean counterexample on canonical carriers satisfying all standing assumptions of the preprint.
+The notes below record mathematical discrepancies identified when formalizing Pablo Díaz and Esmeralda Mainar, *Total Positivity of Analytic Bases through Symmetric Functions* (`main.tex`, `arXiv:2601.19998v1`, submitted `2026-01-27`, updated `2026-01-29`). Each entry below cites the exact compiled source location, describes the discrepancy and its repair, and references a compiling Lean counterexample on canonical carriers satisfying all standing assumptions of the preprint.
 
 ---
 
@@ -70,14 +72,14 @@ The notes below record mathematical discrepancies identified when formalizing Pa
 - **Title**: *Total Positivity of Analytic Bases through Symmetric Functions*
 - **Author(s)**: Pablo Díaz, Esmeralda Mainar
 - **Copyright**: Copyright © 2026 Pablo Díaz, Esmeralda Mainar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.19998v2 (`arXiv:2601.19998v2`, submitted `2026-01-27`, updated `2026-01-29`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2601.19998v1 (`arXiv:2601.19998v1`, submitted `2026-01-27`, updated `2026-01-29`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Pablo Díaz and Esmeralda Mainar, *Total Positivity of Analytic Bases through Symmetric Functions* (`arXiv:2601.19998v2`, submitted `2026-01-27`, updated `2026-01-29`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2601_19998` and exported via `Papers/arxiv_2601_19998.lean`.
+This directory contains a complete, `sorry`-free Lean 4 formalization of Pablo Díaz and Esmeralda Mainar, *Total Positivity of Analytic Bases through Symmetric Functions* (`arXiv:2601.19998v1`, submitted `2026-01-27`, updated `2026-01-29`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2601_19998` and exported via `Papers/arxiv_2601_19998.lean`.
 
 ### Conventions & Terminology
 

@@ -18,7 +18,7 @@ public import Papers.arxiv_2602_12534.WarmStartConcentration
 
 Formalization of the Phase II reduction (`thm:reduction`) from Section 4 (`sec:detailedProof`) and
 Appendix E (`subsubsec:psgdAnalysis`) of *Linear Regression with Unknown Truncation Beyond Gaussian
-Features* (`arXiv:2602.12534v1`), built on the shared Phase II driver `psgd_given_warmStart_and_set`
+Features* (`arXiv:2602.12534v2`), built on the shared Phase II driver `psgd_given_warmStart_and_set`
 under standard Lean axioms:
 
 1. **Sample-size bridge for OLS warm-start**: `olsWarmStartSampleSize_ge_vec_mat` showing

@@ -15,7 +15,7 @@ public import Papers.arxiv_2609_30173.GridSFMBackbone
 # GridSFM Output Fusion, Per-Quantity Control Heads, and End-to-End Model
 
 Output fusion, instance-level descriptor `χ ∈ ℝ⁷`, two-layer GELU pre-heads, operational box
-clamping, and complete end-to-end `GridSFM` forward pass for `arXiv:2609.30173v1`:
+clamping, and complete end-to-end `GridSFM` forward pass for `arXiv:2609.30173v2`:
 
 1. **Multi-hop output fusion (`eq:fusion-agg`–`eq:fusion-d`)**:
    - `busAdjacentAgg` (`a_i^τ` for `τ ∈ {acLine, transformer, gen, load, shunt}`)
@@ -37,7 +37,7 @@ clamping, and complete end-to-end `GridSFM` forward pass for `arXiv:2609.30173v1
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - Section III-C & `\label{sec:output-appendix}` (`main.tex:948-950, 2319-2403`):
   `busAdjacentAgg`, `busCycleAgg`, `busReadout`, `genReadout`, `poolReadout`, `globalSummary`,

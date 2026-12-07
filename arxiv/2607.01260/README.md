@@ -1,5 +1,7 @@
 # Atomic Decomposition of Anisotropic Herz-Amalgam Spaces and Boundedness of Sublinear Operators (`arXiv:2607.01260v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mehvish Sultan, Amjad Hussain, Babar Sultan, and Tariq Mahmood, *Atomic decomposition of anisotropic Herz-Amalgam spaces and boundedness of sublinear operators* (`arXiv:2607.01260v1`), inside `namespace Papers.arxiv_2607_01260`.
 
 ## Source & Attribution

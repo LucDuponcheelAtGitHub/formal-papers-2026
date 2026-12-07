@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna,
-"Non-Archimedean Tarski-Maligranda Inequalities", arXiv:2603.01446v1 (2026-05-11 e-print),
+"Non-Archimedean Tarski-Maligranda Inequalities", arXiv:2603.01446v2 (2026-05-11 e-print),
 https://arxiv.org/abs/2603.01446v1. Original paper copyright (c) 2026 K. Mahesh Krishna,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Algebra.CharP.Basic
 Formalization of the definitions of non-Archimedean valued fields and non-Archimedean normed
 linear spaces, the structural ultrametric lemmas, the auxiliary real and normed identities, and
 the main non-Archimedean Tarski-Maligranda inequalities from Section 2 of K. Mahesh Krishna,
-*Non-Archimedean Tarski-Maligranda Inequalities* (`arXiv:2603.01446v1`).
+*Non-Archimedean Tarski-Maligranda Inequalities* (`arXiv:2603.01446v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ All declarations live in `namespace Papers.arxiv_2603_01446`:
 
 ## Source correspondence
 
-* `arXiv:2603.01446v1` (`MALIGRANDA.tex`, Section 2, lines 124–209):
+* `arXiv:2603.01446v2` (`MALIGRANDA.tex`, Section 2, lines 124–209):
   * Non-Archimedean valuation on a field (lines 126–132):
     `Papers.arxiv_2603_01446.normedField_ofNonarchimedeanValuation`,
     `Papers.arxiv_2603_01446.normedField_ofNonarchimedeanValuation_norm_def`,

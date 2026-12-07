@@ -777,14 +777,13 @@ theorem hypergraph_property_complexity_bound {n k : ℕ} (hk : 1 ≤ k)
     _ ≤ (1024 * k * maxApproxNdegThird P ^ 6) ^ k := Nat.pow_le_pow_left hn k
     _ = (1024 * k) ^ k * maxApproxNdegThird P ^ (6 * k) := by rw [mul_pow, ← pow_mul]
 
-/-- General error parameter `ε ∈ (0, 1/2)` version of Theorem `thm:hypergraph`. -/
-theorem hypergraph_property_lower_bound_eps {n k : ℕ} (hk : 1 ≤ k) {ε : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε < 1 / 2) :
-    ∃ C : ℕ, 0 < C ∧ ∀ (P : BooleanFunction (n.choose k)),
+/-- General error parameter `ε ∈ (0, 1)` version of Theorem `thm:hypergraph`. -/
+theorem hypergraph_property_lower_bound_eps {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
+    ∃ C : ℕ, 0 < C ∧ ∀ {n k : ℕ}, 1 ≤ k → ∀ (P : BooleanFunction (n.choose k)),
       IsHypergraphProperty n k P → ¬ Function.IsConst P →
         n ≤ C * k * maxApproxNdeg ε P ^ 6 := by
-  obtain ⟨c, hcpos, _, hcamp⟩ := exists_amp_const hε0 (by linarith : ε < 1)
-  refine ⟨1024 * c ^ 6, by positivity, fun P hP hnc => ?_⟩
+  obtain ⟨c, hcpos, _, hcamp⟩ := exists_amp_const hε0 hε1
+  refine ⟨1024 * c ^ 6, by positivity, fun {n k} hk P hP hnc => ?_⟩
   have h3 := (hypergraph_property_lower_bound hk hP hnc).2
   calc n ≤ 1024 * k * maxApproxNdegThird P ^ 6 := h3
     _ ≤ 1024 * k * (c * maxApproxNdeg ε P) ^ 6 :=

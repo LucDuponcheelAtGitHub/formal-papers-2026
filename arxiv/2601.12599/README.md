@@ -1,5 +1,7 @@
 # Elementary Proofs of Ring Commutativity Theorems (`arXiv:2601.12599v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every theorem, lemma, corollary, and alternative proof in Michael Kinyon
 and Desmond MacHale, *Elementary Proofs of Ring Commutativity Theorems* (`arXiv:2601.12599v1`,
 published in *Irish Mathematical Society Bulletin*, 96, Winter 2025/26, pp. 53–62), proved under

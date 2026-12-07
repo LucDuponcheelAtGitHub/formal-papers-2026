@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,9 +13,9 @@ module
 public import Papers.arxiv_2606_28271.Defs
 public import Papers.arxiv_2606_28271.ThimbleFlow
 public import Papers.arxiv_2606_28271.SouthEastRule
-public import Papers.arxiv_2606_28271.RootLocalization
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
+import Papers.arxiv_2606_28271.RootLocalization
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -33,8 +33,8 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module develops the one-dimensional double-Lorentzian thin-lens time delay, critical-point
 polynomial clearing, pole non-differentiability, nondegenerate-saddle criteria, and degree-9
-Taylor contraction and Borel-distance bounds for Section 6.4 (`\label{fig:doubleLorentzian}`,
-`main.tex` lines 1068--1177) of `arXiv:2606.28271v1` under standard Lean axioms. The nine-saddle
+Taylor contraction and Borel-distance bounds for Section 6.4 (Figure 11,
+`main.tex` lines 1068--1177) of `arXiv:2606.28271v2` under standard Lean axioms. The nine-saddle
 localization, South-East Rule instantiation, and two-dimensional lens phase live in
 `DoubleLorentzianNineSaddles.lean`.
 
@@ -59,7 +59,7 @@ localization, South-East Rule instantiation, and two-dimensional lens phase live
 
 ## Source correspondence
 
-- Section 6.4 (`\label{fig:doubleLorentzian}`, `main.tex` lines 1068--1177): double-Lorentzian
+- Section 6.4 (Figure 11, `main.tex` lines 1068--1177): double-Lorentzian
   Kirchhoff--Fresnel time delay $T(x, y)$, degree-9 critical polynomial at $y = 1 / 10$, and
   quantitative root-localization infrastructure.
 -/

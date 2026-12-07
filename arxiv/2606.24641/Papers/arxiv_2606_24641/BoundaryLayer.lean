@@ -35,7 +35,7 @@ This module formalizes the boundary-layer coordinates, frozen-slow-state fast tr
 `exists_frozenFastFlow_local`, `frozenFastFlow_unique`), boundary-layer Lyapunov function `U`,
 exponential stability of the frozen boundary-layer dynamics (`lemma_bl_frozen`,
 `lemma_bl_frozen_of_isPlantFlow`), and the coupled fast-optimizer Lyapunov decrease bounds for
-`arXiv:2606.24641v1` (Section 4.2, equations `(23)`–`(25)`, Lemma 2, and Appendix C; see
+`arXiv:2606.24641v2` (Section 4.2, equations `(23)`–`(25)`, Lemma 2, and Appendix C; see
 `Papers/arxiv_2606_24641/README.md` `## Formalization Notes`), all proved under standard Lean
 axioms.
 -/

@@ -19,13 +19,14 @@ public import Mathlib.Data.Set.Lattice.Indexed
 public import Mathlib.Logic.Relation
 public import Mathlib.Order.Defs.Unbundled
 public import Mathlib.Order.RelClasses
+import Cslib.Foundations.Relation.Attr
 
 /-!
-# Shared Abstractions and Automata Subset Construction (`arXiv:2602.15078`, Sections 2–3)
+# Shared Abstractions and Automata Subset Construction (`arXiv:2602.15078v2`, Sections 2–3)
 
 This module formalizes the foundational abstractions and automata subset-construction example from
 Sections 2 and 3 of Christopher Henson and Fabrizio Montesi, *"Computer Science as Infrastructure:
-the Spine of the Lean Computer Science Library (CSLib)"* (`arXiv:2602.15078`), in Lean with
+the Spine of the Lean Computer Science Library (CSLib)"* (`arXiv:2602.15078v2`), in Lean with
 standard axioms:
 
 1. **Operational Semantics (Section 2.1)**:
@@ -34,8 +35,10 @@ standard axioms:
      instances supporting `calc` chains, one-step `image`, `reachable` terms, `IsNormalForm`,
      `Joinable`, `IsDeterministic`, `HasDiamond`, `IsSemiConfluent`, `IsConfluent` (with
      confluence from the diamond property and from determinism), `IsLocallyConfluent`,
-     `IsImageFinite`, `IsTerminating`, and the natural-number predecessor reduction system
-     `predRS` with its `calc` derivation `4 ↠ 1`.
+     `IsImageFinite`, `IsTerminating`, and the natural-number predecessor reduction relation
+     `predRed` annotated with `@[reduction_sys "ₙ"]` (from `Cslib.Foundations.Relation.Attr`)
+     generating scoped notations `⭢ₙ` / `↠ₙ` alongside `predRS` and its `calc` derivation
+     `4 ↠ₙ 1`.
    - `LTS`: labelled transition systems bundling a ternary transition relation
      `Tr : State → Label → State → Prop`, together with multistep word transitions `MTr`,
      label-indexed `image`, `reachable` states, `IsImageFinite`, `IsDeterministic`, and the core
@@ -45,8 +48,8 @@ standard axioms:
      `fresh : Finset α → α` satisfying `fresh s ∉ s`, together with transparent theory bridging
      to and from Mathlib's `Infinite α`, and computable instances for `ℕ` and `String`.
 3. **Contexts and Congruences (Section 2.3)**:
-   - `HasContext`: typeclass equipping a term type with a canonical type of single-hole contexts
-     and hole-filling operation `c[t]`.
+   - `HasContext`: typeclass equipping a term type (`Term : Sort*`) with a canonical type of
+     single-hole contexts (`Context : Sort*`) and hole-filling operation `c[t]`.
    - `Congruence`: typeclass characterizing an equivalence relation (`IsEquiv α r`) that is
      covariant with context filling (`CovariantClass (HasContext.Context α) α HasContext.fill r`).
 4. **Proof Automation and Automata Subset Construction (Section 3)**:
@@ -62,7 +65,7 @@ standard axioms:
 - `Papers.arxiv_2602_15078.ReductionSystem.MRed`: reflexive-transitive multistep reduction.
 - `Papers.arxiv_2602_15078.ReductionSystem.HasDiamond.isConfluent`: the diamond property implies
   confluence.
-- `Papers.arxiv_2602_15078.predRS_four_mred_one`: `calc`-based multistep reduction `4 ↠ 1` in
+- `Papers.arxiv_2602_15078.predRS_four_mred_one`: `calc`-based multistep reduction `4 ↠ₙ 1` in
   the predecessor reduction system.
 - `Papers.arxiv_2602_15078.LTS`: labelled transition system structure.
 - `Papers.arxiv_2602_15078.LTS.MTr`: multistep word transition relation.
@@ -83,16 +86,18 @@ standard axioms:
 
 ## Source correspondence
 
-- Section 2.1, listings at lines 115–134: `ReductionSystem`, `LTS`, derived operational predicates,
-  and predecessor reduction system `predRS` / `predRS_four_mred_one`.
-- Section 2.2, listing at lines 185–189: `HasFresh`, `HasFresh.infinite`, `HasFresh.ofInfinite`,
-  `instHasFreshNat`, `instHasFreshString`.
-- Section 2.3, listings at lines 200–210: `HasContext`, notation `c[t]`, `Congruence`.
-- Section 3, listings at lines 223–229: `LTS.setImage`, `NA`, `DAFinAcc`, `NA.toDAFinAcc`,
-  `toDAFinAcc_language_eq`.
+- Section 2.1 (`example.tex:84–115`): `ReductionSystem` (`example.tex:92–94`), `LTS`
+  (`example.tex:97–99`), derived operational predicates, and predecessor reduction system
+  `predRS` / `predRS_four_mred_one` (`example.tex:108–115`).
+- Section 2.2 (`example.tex:117–129`): `HasFresh` (`example.tex:124–127`), `HasFresh.infinite`,
+  `HasFresh.ofInfinite`, `instHasFreshNat`, `instHasFreshString`.
+- Section 2.3 (`example.tex:131–147`): `HasContext` and `c[t]` (`example.tex:137–141`),
+  `Congruence` (`example.tex:145–147`).
+- Section 3 (`example.tex:149–166`): `LTS.setImage` (`example.tex:160–161`), `NA`, `DAFinAcc`,
+  `NA.toDAFinAcc`, `toDAFinAcc_language_eq` (`example.tex:164–165`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_15078
 
@@ -100,19 +105,28 @@ universe u v
 
 /-! ## Section 2.1: Abstract Reduction Systems -/
 
-/-- An abstract reduction system over a type of terms, bundling a binary single-step reduction
-relation `Red : Term → Term → Prop`. -/
+/-- An abstract reduction system over a type of terms, storing a binary single-step reduction
+relation `redSet : Set (Term × Term)` exposed as `Red : Term → Term → Prop`. -/
 @[ext]
 structure ReductionSystem (Term : Type u) where
-  /-- The single-step reduction relation between terms. -/
-  Red : Term → Term → Prop
+  /-- The single-step reduction relation as a set of ordered pairs `(t₁, t₂)`. -/
+  redSet : Set (Term × Term)
 
 namespace ReductionSystem
 
 variable {Term : Type u}
 
+/-- The single-step reduction relation between terms (`(t₁, t₂) ∈ rs.redSet`). -/
+@[expose] def Red (rs : ReductionSystem Term) (t₁ t₂ : Term) : Prop :=
+  (t₁, t₂) ∈ rs.redSet
+
+@[grind =]
+theorem red_iff_mem_redSet (rs : ReductionSystem Term) (t₁ t₂ : Term) :
+    rs.Red t₁ t₂ ↔ (t₁, t₂) ∈ rs.redSet :=
+  Iff.rfl
+
 /-- Reflexive-transitive multistep reduction relation derived from `rs.Red`. -/
-def MRed (rs : ReductionSystem Term) : Term → Term → Prop :=
+@[expose] def MRed (rs : ReductionSystem Term) : Term → Term → Prop :=
   Relation.ReflTransGen rs.Red
 
 theorem mred_def (rs : ReductionSystem Term) :
@@ -145,27 +159,27 @@ theorem MRed.trans {rs : ReductionSystem Term} {t₁ t₂ t₃ : Term}
   Relation.ReflTransGen.trans h₁ h₂
 
 /-- Composing two single-step reductions in a `calc` block yields a multistep reduction. -/
-instance instTransRedRedMRed (rs : ReductionSystem Term) :
+scoped instance instTransRedRedMRed (rs : ReductionSystem Term) :
     Trans rs.Red rs.Red rs.MRed where
   trans h₁ h₂ := (MRed.single h₁).tail h₂
 
 /-- Composing a single-step reduction with a multistep reduction yields a multistep reduction. -/
-instance instTransRedMRedMRed (rs : ReductionSystem Term) :
+scoped instance instTransRedMRedMRed (rs : ReductionSystem Term) :
     Trans rs.Red rs.MRed rs.MRed where
   trans h₁ h₂ := MRed.head h₁ h₂
 
 /-- Composing a multistep reduction with a single-step reduction yields a multistep reduction. -/
-instance instTransMRedRedMRed (rs : ReductionSystem Term) :
+scoped instance instTransMRedRedMRed (rs : ReductionSystem Term) :
     Trans rs.MRed rs.Red rs.MRed where
   trans h₁ h₂ := MRed.tail h₁ h₂
 
 /-- Composing two multistep reductions yields a multistep reduction. -/
-instance instTransMRedMRedMRed (rs : ReductionSystem Term) :
+scoped instance instTransMRedMRedMRed (rs : ReductionSystem Term) :
     Trans rs.MRed rs.MRed rs.MRed where
   trans h₁ h₂ := MRed.trans h₁ h₂
 
 /-- The one-step reduction image of a term `t`. -/
-def image (rs : ReductionSystem Term) (t : Term) : Set Term :=
+@[expose] def image (rs : ReductionSystem Term) (t : Term) : Set Term :=
   {t' | rs.Red t t'}
 
 theorem image_def (rs : ReductionSystem Term) (t : Term) :
@@ -178,7 +192,7 @@ theorem mem_image_iff (rs : ReductionSystem Term) (t t' : Term) :
   Iff.rfl
 
 /-- The set of terms reachable from `t` via zero or more reduction steps. -/
-def reachable (rs : ReductionSystem Term) (t : Term) : Set Term :=
+@[expose] def reachable (rs : ReductionSystem Term) (t : Term) : Set Term :=
   {t' | rs.MRed t t'}
 
 theorem reachable_def (rs : ReductionSystem Term) (t : Term) :
@@ -195,14 +209,14 @@ theorem self_mem_reachable (rs : ReductionSystem Term) (t : Term) :
   MRed.refl rs t
 
 /-- A term `t` is in normal form if it has no outgoing single-step reductions. -/
-def IsNormalForm (rs : ReductionSystem Term) (t : Term) : Prop :=
+@[expose] def IsNormalForm (rs : ReductionSystem Term) (t : Term) : Prop :=
   ∀ t', ¬ rs.Red t t'
 
 theorem isNormalForm_def (rs : ReductionSystem Term) (t : Term) :
     rs.IsNormalForm t = ∀ t', ¬ rs.Red t t' :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNormalForm_iff (rs : ReductionSystem Term) (t : Term) :
     rs.IsNormalForm t ↔ ∀ t', ¬ rs.Red t t' :=
   Iff.rfl
@@ -215,14 +229,14 @@ theorem eq_of_isNormalForm_of_mred {rs : ReductionSystem Term} {t₁ t₂ : Term
   | head hred _ _ => exact False.elim (hnf _ hred)
 
 /-- Two terms are joinable if they have a common multistep reduct. -/
-def Joinable (rs : ReductionSystem Term) (t₁ t₂ : Term) : Prop :=
+@[expose] def Joinable (rs : ReductionSystem Term) (t₁ t₂ : Term) : Prop :=
   ∃ t', rs.MRed t₁ t' ∧ rs.MRed t₂ t'
 
 theorem joinable_def (rs : ReductionSystem Term) (t₁ t₂ : Term) :
     rs.Joinable t₁ t₂ = ∃ t', rs.MRed t₁ t' ∧ rs.MRed t₂ t' :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem joinable_iff (rs : ReductionSystem Term) (t₁ t₂ : Term) :
     rs.Joinable t₁ t₂ ↔ ∃ t', rs.MRed t₁ t' ∧ rs.MRed t₂ t' :=
   Iff.rfl
@@ -238,7 +252,7 @@ theorem Joinable.symm {rs : ReductionSystem Term} {t₁ t₂ : Term}
   exact ⟨t', h₂, h₁⟩
 
 /-- A reduction system is deterministic if each term has at most one single-step reduct. -/
-def IsDeterministic (rs : ReductionSystem Term) : Prop :=
+@[expose] def IsDeterministic (rs : ReductionSystem Term) : Prop :=
   ∀ t t₁ t₂, rs.Red t t₁ → rs.Red t t₂ → t₁ = t₂
 
 theorem isDeterministic_def (rs : ReductionSystem Term) :
@@ -251,7 +265,7 @@ theorem isDeterministic_iff (rs : ReductionSystem Term) :
 
 /-- A reduction system has the diamond property if any two single-step reductions from a common
 source can be joined in a single step from each branch. -/
-def HasDiamond (rs : ReductionSystem Term) : Prop :=
+@[expose] def HasDiamond (rs : ReductionSystem Term) : Prop :=
   ∀ t t₁ t₂, rs.Red t t₁ → rs.Red t t₂ → ∃ t', rs.Red t₁ t' ∧ rs.Red t₂ t'
 
 theorem hasDiamond_def (rs : ReductionSystem Term) :
@@ -266,7 +280,7 @@ theorem hasDiamond_iff (rs : ReductionSystem Term) :
 
 /-- A reduction system is semi-confluent if a single step and a multistep reduction from a common
 source are always joinable. -/
-def IsSemiConfluent (rs : ReductionSystem Term) : Prop :=
+@[expose] def IsSemiConfluent (rs : ReductionSystem Term) : Prop :=
   ∀ t t₁ t₂, rs.Red t t₁ → rs.MRed t t₂ → rs.Joinable t₁ t₂
 
 theorem isSemiConfluent_def (rs : ReductionSystem Term) :
@@ -279,7 +293,7 @@ theorem isSemiConfluent_iff (rs : ReductionSystem Term) :
 
 /-- A reduction system is confluent (Church-Rosser) if any two multistep reductions from a common
 source are joinable. -/
-def IsConfluent (rs : ReductionSystem Term) : Prop :=
+@[expose] def IsConfluent (rs : ReductionSystem Term) : Prop :=
   ∀ t t₁ t₂, rs.MRed t t₁ → rs.MRed t t₂ → rs.Joinable t₁ t₂
 
 theorem isConfluent_def (rs : ReductionSystem Term) :
@@ -337,7 +351,7 @@ theorem IsDeterministic.isConfluent {rs : ReductionSystem Term} (hd : rs.IsDeter
 
 /-- A reduction system is locally confluent (weakly Church-Rosser) if any two single-step
 reductions from a common source are joinable. -/
-def IsLocallyConfluent (rs : ReductionSystem Term) : Prop :=
+@[expose] def IsLocallyConfluent (rs : ReductionSystem Term) : Prop :=
   ∀ t t₁ t₂, rs.Red t t₁ → rs.Red t t₂ → rs.Joinable t₁ t₂
 
 theorem isLocallyConfluent_def (rs : ReductionSystem Term) :
@@ -355,7 +369,7 @@ theorem IsConfluent.isLocallyConfluent {rs : ReductionSystem Term} (hc : rs.IsCo
 
 /-- A reduction system is image-finite (finitely branching) if every term has finitely many
 single-step reducts. -/
-def IsImageFinite (rs : ReductionSystem Term) : Prop :=
+@[expose] def IsImageFinite (rs : ReductionSystem Term) : Prop :=
   ∀ t, (rs.image t).Finite
 
 theorem isImageFinite_def (rs : ReductionSystem Term) :
@@ -373,7 +387,7 @@ theorem IsImageFinite.of_finite (rs : ReductionSystem Term) [Finite Term] :
 
 /-- A reduction system is terminating (strongly normalizing) if the converse of its reduction
 relation is well-founded. -/
-def IsTerminating (rs : ReductionSystem Term) : Prop :=
+@[expose] def IsTerminating (rs : ReductionSystem Term) : Prop :=
   WellFounded (fun b a ↦ rs.Red a b)
 
 theorem isTerminating_def (rs : ReductionSystem Term) :
@@ -386,28 +400,40 @@ theorem isTerminating_iff (rs : ReductionSystem Term) :
 
 end ReductionSystem
 
+open scoped ReductionSystem
+
 /-! ### Predecessor Reduction System Example (Section 2.1) -/
 
-/-- Single-step predecessor reduction on natural numbers: `a` reduces to `b` when `a = b + 1`. -/
-def predRed (a b : ℕ) : Prop :=
+/-- Single-step predecessor reduction on natural numbers: `a` reduces to `b` when `a = b + 1`.
+Annotated with `@[reduction_sys "ₙ"]` to generate scoped single-step (`⭢ₙ`) and multistep (`↠ₙ`)
+reduction notations. -/
+@[reduction_sys "ₙ", expose] def predRed (a b : ℕ) : Prop :=
   a = b + 1
 
 /-- The abstract reduction system on `ℕ` induced by `predRed`. -/
-def predRS : ReductionSystem ℕ :=
-  ⟨predRed⟩
+@[expose] def predRS : ReductionSystem ℕ :=
+  ⟨{p | predRed p.1 p.2}⟩
 
 @[simp, grind =]
 theorem predRS_red_iff (a b : ℕ) : predRS.Red a b ↔ a = b + 1 :=
   Iff.rfl
 
-/-- Example multistep reduction from `4` to `1` in `predRS` via a `calc` chain combining
-single-step and multistep reductions. -/
+/-- Composing a single-step `predRed` reduction with a multistep `predRed` reduction yields a
+multistep reduction. -/
+scoped instance instTransPredRedMRed :
+    Trans predRed (Relation.ReflTransGen predRed) (Relation.ReflTransGen predRed) where
+  trans h₁ h₂ := Relation.ReflTransGen.head h₁ h₂
+
+@[grind .]
+private theorem predRed_mred_succ {b c : ℕ} (h : b ↠ₙ c) : (b + 1) ↠ₙ c :=
+  Relation.ReflTransGen.head rfl h
+
+/-- Example multistep reduction from `4` to `1` via a `calc` chain using the `@[reduction_sys "ₙ"]`
+notations (`⭢ₙ`, `↠ₙ`) and `grind`. -/
 theorem predRS_four_mred_one : predRS.MRed 4 1 := by
-  have h31 : predRS.MRed 3 1 :=
-    (ReductionSystem.MRed.single (t₁ := 3) (t₂ := 2) rfl).tail (t₃ := 1) rfl
   calc
-    predRS.Red 4 3 := rfl
-    predRS.MRed 3 1 := h31
+    4 ⭢ₙ 3 := rfl
+    _ ↠ₙ 1 := by grind
 
 /-- Zero is a normal form in `predRS`. -/
 theorem predRS_isNormalForm_zero : predRS.IsNormalForm 0 := by
@@ -453,8 +479,8 @@ theorem predRS_not_hasDiamond : ¬ predRS.HasDiamond := by
   exact predRS_isNormalForm_zero t' h0
 
 /-- The successor reduction system on `ℕ` (`a` reduces to `a + 1`), used to witness `HasDiamond`. -/
-def succRS : ReductionSystem ℕ where
-  Red a b := b = a + 1
+@[expose] def succRS : ReductionSystem ℕ where
+  redSet := {p | p.2 = p.1 + 1}
 
 /-- The successor reduction system `succRS` satisfies the strict one-step diamond property. -/
 theorem succRS_hasDiamond : succRS.HasDiamond := by
@@ -471,15 +497,25 @@ theorem succRS_isConfluent : succRS.IsConfluent :=
 /-! ## Section 2.1: Labelled Transition Systems and Bisimilarity -/
 
 /-- A labelled transition system over states of type `State` and transition labels of type `Label`,
-bundling a ternary transition relation `Tr : State → Label → State → Prop`. -/
+storing a ternary transition relation `trSet : Set (State × Label × State)` exposed as
+`Tr : State → Label → State → Prop`. -/
 @[ext]
 structure LTS (State : Type u) (Label : Type v) where
-  /-- The labelled transition relation `s -μ→ s'`. -/
-  Tr : State → Label → State → Prop
+  /-- The labelled transition relation as a set of triples `(s, μ, s')`. -/
+  trSet : Set (State × Label × State)
 
 namespace LTS
 
 variable {State : Type u} {Label : Type v}
+
+/-- The labelled transition relation `s -μ→ s'` (`(s, μ, s') ∈ lts.trSet`). -/
+@[expose] def Tr (lts : LTS State Label) (s : State) (μ : Label) (s' : State) : Prop :=
+  (s, μ, s') ∈ lts.trSet
+
+@[grind =]
+theorem tr_iff_mem_trSet (lts : LTS State Label) (s : State) (μ : Label) (s' : State) :
+    lts.Tr s μ s' ↔ (s, μ, s') ∈ lts.trSet :=
+  Iff.rfl
 
 /-- Multistep word transitions `s -w↠ s'` in a labelled transition system `lts`. -/
 inductive MTr (lts : LTS State Label) : State → List Label → State → Prop where
@@ -497,7 +533,7 @@ theorem mtr_nil_iff (lts : LTS State Label) (s s' : State) :
   · rintro rfl
     exact MTr.refl s'
 
-@[simp, grind =]
+@[grind =]
 theorem mtr_cons_iff (lts : LTS State Label) (s s'' : State) (μ : Label) (w : List Label) :
     lts.MTr s (μ :: w) s'' ↔ ∃ s', lts.Tr s μ s' ∧ lts.MTr s' w s'' := by
   constructor
@@ -515,7 +551,7 @@ theorem MTr.single {lts : LTS State Label} {s s' : State} {μ : Label}
 @[grind =]
 theorem mtr_singleton_iff (lts : LTS State Label) (s s' : State) (μ : Label) :
     lts.MTr s [μ] s' ↔ lts.Tr s μ s' := by
-  simp
+  simp [mtr_cons_iff]
 
 /-- Concatenation of multistep word transitions. -/
 theorem MTr.append {lts : LTS State Label} {s₁ s₂ s₃ : State} {w₁ w₂ : List Label}
@@ -525,7 +561,7 @@ theorem MTr.append {lts : LTS State Label} {s₁ s₂ s₃ : State} {w₁ w₂ :
   | refl => exact h₂
   | step htr _ ih => exact MTr.step htr (ih h₂)
 
-@[simp, grind =]
+@[grind =]
 theorem mtr_append_iff (lts : LTS State Label) (s₁ s₃ : State) (w₁ w₂ : List Label) :
     lts.MTr s₁ (w₁ ++ w₂) s₃ ↔ ∃ s₂, lts.MTr s₁ w₁ s₂ ∧ lts.MTr s₂ w₂ s₃ := by
   induction w₁ generalizing s₁ with
@@ -539,7 +575,7 @@ theorem mtr_append_iff (lts : LTS State Label) (s₁ s₃ : State) (w₁ w₂ : 
       exact ⟨s', htr, s₂, h₁, h₂⟩
 
 /-- The image of a state `s` under transition label `μ`. -/
-def image (lts : LTS State Label) (s : State) (μ : Label) : Set State :=
+@[expose] def image (lts : LTS State Label) (s : State) (μ : Label) : Set State :=
   {s' | lts.Tr s μ s'}
 
 theorem image_def (lts : LTS State Label) (s : State) (μ : Label) :
@@ -552,14 +588,14 @@ theorem mem_image_iff (lts : LTS State Label) (s : State) (μ : Label) (s' : Sta
   Iff.rfl
 
 /-- The set of states reachable from `s` along any finite sequence of transition labels. -/
-def reachable (lts : LTS State Label) (s : State) : Set State :=
+@[expose] def reachable (lts : LTS State Label) (s : State) : Set State :=
   {s' | ∃ w, lts.MTr s w s'}
 
 theorem reachable_def (lts : LTS State Label) (s : State) :
     lts.reachable s = {s' | ∃ w, lts.MTr s w s'} :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_reachable_iff (lts : LTS State Label) (s s' : State) :
     s' ∈ lts.reachable s ↔ ∃ w, lts.MTr s w s' :=
   Iff.rfl
@@ -570,7 +606,7 @@ theorem self_mem_reachable (lts : LTS State Label) (s : State) :
 
 /-- A labelled transition system is image-finite if every state and label have finitely many
 target states. -/
-def IsImageFinite (lts : LTS State Label) : Prop :=
+@[expose] def IsImageFinite (lts : LTS State Label) : Prop :=
   ∀ s μ, (lts.image s μ).Finite
 
 theorem isImageFinite_def (lts : LTS State Label) :
@@ -588,7 +624,7 @@ theorem IsImageFinite.of_finite (lts : LTS State Label) [Finite State] :
 
 /-- A labelled transition system is deterministic if each state and label have at most one
 target state. -/
-def IsDeterministic (lts : LTS State Label) : Prop :=
+@[expose] def IsDeterministic (lts : LTS State Label) : Prop :=
   ∀ s μ s₁ s₂, lts.Tr s μ s₁ → lts.Tr s μ s₂ → s₁ = s₂
 
 theorem isDeterministic_def (lts : LTS State Label) :
@@ -615,7 +651,7 @@ theorem IsDeterministic.mtr_unique {lts : LTS State Label} (hd : lts.IsDetermini
 
 /-- A binary relation `r` on states is a strong bisimulation if related states can match each
 other's transitions into related target states in both directions. -/
-def IsBisimulation (lts : LTS State Label) (r : State → State → Prop) : Prop :=
+@[expose] def IsBisimulation (lts : LTS State Label) (r : State → State → Prop) : Prop :=
   ∀ s₁ s₂, r s₁ s₂ →
     (∀ μ s₁', lts.Tr s₁ μ s₁' → ∃ s₂', lts.Tr s₂ μ s₂' ∧ r s₁' s₂') ∧
     (∀ μ s₂', lts.Tr s₂ μ s₂' → ∃ s₁', lts.Tr s₁ μ s₁' ∧ r s₁' s₂')
@@ -627,7 +663,7 @@ theorem isBisimulation_def (lts : LTS State Label) (r : State → State → Prop
         (∀ μ s₂', lts.Tr s₂ μ s₂' → ∃ s₁', lts.Tr s₁ μ s₁' ∧ r s₁' s₂') :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isBisimulation_iff (lts : LTS State Label) (r : State → State → Prop) :
     lts.IsBisimulation r ↔
       ∀ s₁ s₂, r s₁ s₂ →
@@ -678,14 +714,14 @@ theorem IsBisimulation.comp {lts : LTS State Label} {r₁ r₂ : State → State
 
 /-- Strong bisimilarity on an `LTS`: two states are bisimilar if they are related by some strong
 bisimulation. -/
-def Bisimilarity (lts : LTS State Label) (s₁ s₂ : State) : Prop :=
+@[expose] def Bisimilarity (lts : LTS State Label) (s₁ s₂ : State) : Prop :=
   ∃ r, lts.IsBisimulation r ∧ r s₁ s₂
 
 theorem bisimilarity_def (lts : LTS State Label) (s₁ s₂ : State) :
     lts.Bisimilarity s₁ s₂ = ∃ r, lts.IsBisimulation r ∧ r s₁ s₂ :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem bisimilarity_iff (lts : LTS State Label) (s₁ s₂ : State) :
     lts.Bisimilarity s₁ s₂ ↔ ∃ r, lts.IsBisimulation r ∧ r s₁ s₂ :=
   Iff.rfl
@@ -713,7 +749,7 @@ theorem equivalence_bisimilarity (lts : LTS State Label) :
     Equivalence lts.Bisimilarity :=
   ⟨Bisimilarity.refl lts, Bisimilarity.symm, Bisimilarity.trans⟩
 
-instance instIsEquivBisimilarity (lts : LTS State Label) :
+scoped instance instIsEquivBisimilarity (lts : LTS State Label) :
     IsEquiv State lts.Bisimilarity where
   refl := Bisimilarity.refl lts
   trans _ _ _ := Bisimilarity.trans
@@ -764,18 +800,18 @@ theorem HasFresh.infinite (α : Type u) [HasFresh α] : Infinite α :=
     @HasFresh.fresh_notMem α _ (@Finset.univ α h) (@Finset.mem_univ α h _)
 
 /-- Transparent theory bridging: `HasFresh α` provides an `Infinite α` instance. -/
-instance instInfiniteOfHasFresh {α : Type u} [HasFresh α] : Infinite α :=
+scoped instance instInfiniteOfHasFresh {α : Type u} [HasFresh α] : Infinite α :=
   HasFresh.infinite α
 
 /-- Classical converse bridging: any `[Infinite α]` type admits a noncomputable `HasFresh α`
 structure via `Infinite.exists_notMem_finset`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def HasFresh.ofInfinite (α : Type u) [Infinite α] : HasFresh α where
   fresh s := (Infinite.exists_notMem_finset s).choose
   fresh_notMem s := (Infinite.exists_notMem_finset s).choose_spec
 
 /-- Computable `HasFresh` instance for natural numbers, taking one more than the supremum of `s`. -/
-instance instHasFreshNat : HasFresh ℕ where
+scoped instance instHasFreshNat : HasFresh ℕ where
   fresh s := s.sup id + 1
   fresh_notMem s h := by
     have hle : s.sup id + 1 ≤ s.sup id := Finset.le_sup (f := id) h
@@ -783,7 +819,7 @@ instance instHasFreshNat : HasFresh ℕ where
 
 /-- Computable `HasFresh` instance for strings, constructing a string strictly longer than all
 elements of `s`. -/
-instance instHasFreshString : HasFresh String where
+scoped instance instHasFreshString : HasFresh String where
   fresh s := String.ofList (List.replicate (s.sup String.length + 1) 'x')
   fresh_notMem s h := by
     have hle := Finset.le_sup (f := String.length) h
@@ -792,11 +828,11 @@ instance instHasFreshString : HasFresh String where
 
 /-! ## Section 2.3: Contexts and Congruences (`HasContext` and `Congruence`) -/
 
-/-- Typeclass equipping a type of terms with a canonical type of single-hole contexts and a hole
-filling operation `fill`. -/
-class HasContext (Term : Type u) : Type (u + 1) where
+/-- Typeclass equipping a type of terms (`Term : Sort*`) with a canonical type of single-hole
+contexts (`Context : Sort*`) and a hole-filling operation `fill`. -/
+class HasContext (Term : Sort*) where
   /-- The canonical type of single-hole contexts for `Term`. -/
-  Context : Type u
+  Context : Sort*
   /-- Fills the hole of context `c` with term `t`. -/
   fill (c : Context) (t : Term) : Term
 
@@ -806,12 +842,12 @@ scoped notation:100 c:100 "[" t "]" => HasContext.fill c t
 /-- A binary relation `r` on a type `α` with canonical contexts `[HasContext α]` is a congruence if
 it is an equivalence relation (`IsEquiv α r`) that is preserved by context filling
 (`CovariantClass (HasContext.Context α) α HasContext.fill r`). -/
-class Congruence (α : Type u) [HasContext α] (r : α → α → Prop) : Prop extends
+class Congruence (α : Type*) [HasContext α] (r : α → α → Prop) : Prop extends
     IsEquiv α r, CovariantClass (HasContext.Context α) α HasContext.fill r
 
 namespace Congruence
 
-variable {α : Type u} [HasContext α] {r : α → α → Prop} [inst : Congruence α r]
+variable {α : Type*} [HasContext α] {r : α → α → Prop} [inst : Congruence α r]
 
 /-- A congruence relation is preserved under filling any context `c`. -/
 theorem fill (c : HasContext.Context α) {t₁ t₂ : α} (h : r t₁ t₂) :
@@ -824,6 +860,15 @@ theorem equivalence : Equivalence r :=
 
 end Congruence
 
+/-- `HasContext` accommodates `Prop` terms (`Sort 0`) with `Prop` contexts (`Sort 0`). -/
+example : HasContext.{0, 0} True :=
+  ⟨True, fun _ t ↦ t⟩
+
+/-- `HasContext` accommodates independent `Term` and `Context` universe levels (`Term : Type 0`,
+`Context : Type 1`). -/
+example : HasContext.{1, 2} ℕ :=
+  ⟨Type, fun _ n ↦ n⟩
+
 /-! ## Section 3: Proof Automation and Automata Subset Construction -/
 
 namespace LTS
@@ -831,14 +876,14 @@ namespace LTS
 variable {State : Type u} {Label : Type v}
 
 /-- The set of all states reachable in one `μ`-transition from any state in `S`. -/
-def setImage (lts : LTS State Label) (S : Set State) (μ : Label) : Set State :=
+@[expose] def setImage (lts : LTS State Label) (S : Set State) (μ : Label) : Set State :=
   ⋃ s ∈ S, lts.image s μ
 
 theorem setImage_def (lts : LTS State Label) (S : Set State) (μ : Label) :
     lts.setImage S μ = ⋃ s ∈ S, lts.image s μ :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_setImage_iff (lts : LTS State Label) (S : Set State) (μ : Label) (s' : State) :
     s' ∈ lts.setImage S μ ↔ ∃ s ∈ S, lts.Tr s μ s' := by
   simp [setImage]
@@ -859,17 +904,17 @@ namespace NA
 variable {State : Type u} {Symbol : Type v}
 
 /-- The language of finite words accepted by a nondeterministic automaton `na`. -/
-def language (na : NA State Symbol) : Set (List Symbol) :=
+@[expose] def language (na : NA State Symbol) : Set (List Symbol) :=
   {xs | ∃ s₀ ∈ na.init, ∃ s ∈ na.accept, na.MTr s₀ xs s}
 
 theorem language_def (na : NA State Symbol) :
     na.language = {xs | ∃ s₀ ∈ na.init, ∃ s ∈ na.accept, na.MTr s₀ xs s} :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_language_iff (na : NA State Symbol) (xs : List Symbol) :
     xs ∈ na.language ↔ ∃ s₀ ∈ na.init, ∃ s ∈ na.accept, na.MTr s₀ xs s :=
-  Iff.rfl
+  by rfl
 
 end NA
 
@@ -889,7 +934,7 @@ namespace DAFinAcc
 variable {State : Type u} {Symbol : Type v}
 
 /-- Multistep deterministic transition function obtained by folding `da.tr` over an input word. -/
-def mtr (da : DAFinAcc State Symbol) (s : State) (xs : List Symbol) : State :=
+@[expose] def mtr (da : DAFinAcc State Symbol) (s : State) (xs : List Symbol) : State :=
   xs.foldl da.tr s
 
 theorem mtr_def (da : DAFinAcc State Symbol) (s : State) (xs : List Symbol) :
@@ -908,10 +953,10 @@ theorem mtr_cons (da : DAFinAcc State Symbol) (s : State) (x : Symbol) (xs : Lis
 
 theorem mtr_append (da : DAFinAcc State Symbol) (s : State) (xs ys : List Symbol) :
     da.mtr s (xs ++ ys) = da.mtr (da.mtr s xs) ys :=
-  List.foldl_append
+  List.foldl_append (f := da.tr)
 
 /-- The language of finite words accepted by a deterministic automaton `da`. -/
-def language (da : DAFinAcc State Symbol) : Set (List Symbol) :=
+@[expose] def language (da : DAFinAcc State Symbol) : Set (List Symbol) :=
   {xs | da.mtr da.init xs ∈ da.accept}
 
 theorem language_def (da : DAFinAcc State Symbol) :
@@ -921,7 +966,7 @@ theorem language_def (da : DAFinAcc State Symbol) :
 @[simp, grind =]
 theorem mem_language_iff (da : DAFinAcc State Symbol) (xs : List Symbol) :
     xs ∈ da.language ↔ da.mtr da.init xs ∈ da.accept :=
-  Iff.rfl
+  by rfl
 
 end DAFinAcc
 
@@ -931,7 +976,7 @@ variable {State : Type u} {Symbol : Type v}
 
 /-- Powerset (subset) construction translating a nondeterministic automaton `na` into a
 deterministic automaton over `Set State` with transition function `na.setImage`. -/
-def toDAFinAcc (na : NA State Symbol) : DAFinAcc (Set State) Symbol where
+@[expose] def toDAFinAcc (na : NA State Symbol) : DAFinAcc (Set State) Symbol where
   tr := na.setImage
   init := na.init
   accept := {S | ∃ s ∈ S, s ∈ na.accept}
@@ -946,14 +991,14 @@ theorem toDAFinAcc_init (na : NA State Symbol) :
     na.toDAFinAcc.init = na.init :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_toDAFinAcc_accept_iff (na : NA State Symbol) (S : Set State) :
     S ∈ na.toDAFinAcc.accept ↔ ∃ s ∈ S, s ∈ na.accept :=
-  Iff.rfl
+  by rfl
 
 /-- A state `s'` belongs to the subset reached by `na.toDAFinAcc` from `S` along `xs` if and only if
 `s'` is reachable in `na` along `xs` from some state `s ∈ S`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_toDAFinAcc_mtr_iff {na : NA State Symbol} {S : Set State}
     {xs : List Symbol} {s' : State} :
     s' ∈ na.toDAFinAcc.mtr S xs ↔ ∃ s ∈ S, na.MTr s xs s' := by
@@ -981,8 +1026,8 @@ theorem toDAFinAcc_language_eq {State : Type u} {Symbol : Type v} {na : NA State
 /-- A concrete two-state nondeterministic automaton over `Bool` accepting words that end in `true`:
 from state `false`, any symbol `b` loops at `false`, while `true` also transitions
 nondeterministically to accepting state `true`. -/
-def endsWithTrueNA : NA Bool Bool where
-  Tr s b s' := (s = false ∧ s' = false) ∨ (s = false ∧ b = true ∧ s' = true)
+@[expose] def endsWithTrueNA : NA Bool Bool where
+  trSet := {p | (p.1 = false ∧ p.2.2 = false) ∨ (p.1 = false ∧ p.2.1 = true ∧ p.2.2 = true)}
   init := {false}
   accept := {true}
 

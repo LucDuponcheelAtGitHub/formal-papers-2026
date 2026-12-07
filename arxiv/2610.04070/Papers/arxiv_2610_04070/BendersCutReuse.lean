@@ -71,7 +71,7 @@ Benders decomposition for bi-objective mixed integer programming" (`arXiv:2610.0
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open PaperLib
@@ -91,7 +91,7 @@ def dualSubPolyhedron [Fintype m] (P : BiobjectiveMILP m n l) (w : ℝ) : Set (m
 
 /-- Definitional equality for `dualSubPolyhedron`. -/
 lemma dualSubPolyhedron_def [Fintype m] (P : BiobjectiveMILP m n l) (w : ℝ) :
-    dualSubPolyhedron P w = {π | P.IsDualSubFeasible w π} := rfl
+    dualSubPolyhedron P w = {π | P.IsDualSubFeasible w π} := by rfl
 
 /-- Membership characterization for `dualSubPolyhedron`. -/
 @[simp, grind =] lemma mem_dualSubPolyhedron_iff [Fintype m]
@@ -122,12 +122,12 @@ lemma dualSubFunctional_def [Fintype m] (P : BiobjectiveMILP m n l) :
 /-- Evaluation of `dualSubFunctional P` on dual variable nonnegativity indices `Sum.inl i`. -/
 @[simp, grind =] lemma dualSubFunctional_apply_inl [Fintype m]
     (P : BiobjectiveMILP m n l) (i : m) (π : m → ℝ) :
-    dualSubFunctional P (Sum.inl i) π = π i := rfl
+    dualSubFunctional P (Sum.inl i) π = π i := by rfl
 
 /-- Evaluation of `dualSubFunctional P` on dual constraint indices `Sum.inr k`. -/
 @[simp, grind =] lemma dualSubFunctional_apply_inr [Fintype m]
     (P : BiobjectiveMILP m n l) (k : l) (π : m → ℝ) :
-    dualSubFunctional P (Sum.inr k) π = -(P.Eᵀ *ᵥ π) k := rfl
+    dualSubFunctional P (Sum.inr k) π = -(P.Eᵀ *ᵥ π) k := by rfl
 
 /-- Right-hand side bounds on `m ⊕ l` for the `TauCeti.polyhedron` representation of the dual
 subproblem polyhedron at weight `w : ℝ`. -/
@@ -144,11 +144,11 @@ lemma dualSubRhs_def (P : BiobjectiveMILP m n l) (w : ℝ) :
 
 /-- Evaluation of `dualSubRhs P w` on `Sum.inl i`. -/
 @[simp, grind =] lemma dualSubRhs_apply_inl (P : BiobjectiveMILP m n l) (w : ℝ) (i : m) :
-    dualSubRhs P w (Sum.inl i) = 0 := rfl
+    dualSubRhs P w (Sum.inl i) = 0 := by rfl
 
 /-- Evaluation of `dualSubRhs P w` on `Sum.inr k`. -/
 @[simp, grind =] lemma dualSubRhs_apply_inr (P : BiobjectiveMILP m n l) (w : ℝ) (k : l) :
-    dualSubRhs P w (Sum.inr k) = -P.weightedSecondCost w k := rfl
+    dualSubRhs P w (Sum.inr k) = -P.weightedSecondCost w k := by rfl
 
 /-- Representation of `dualSubPolyhedron P w` as a `TauCeti.polyhedron` indexed by `m ⊕ l`. -/
 theorem dualSubPolyhedron_eq_polyhedron [Fintype m] (P : BiobjectiveMILP m n l) (w : ℝ) :
@@ -196,7 +196,8 @@ theorem isDualRecessionRay_iff_recession [Fintype m] {P : BiobjectiveMILP m n l}
       have hpos : 0 < -r i := neg_pos.mpr hri
       let t : ℝ := (π₀ i + 1) / (-r i)
       have ht : 0 ≤ t := div_nonneg (by linarith [hπ₀.1 i]) hpos.le
-      have hmem := hrec π₀ ((mem_dualSubPolyhedron_iff P w π₀).mpr hπ₀) t ht
+      have hmem := hrec π₀
+        ((mem_dualSubPolyhedron_iff P w π₀).mpr ((P.isDualSubFeasible_iff w π₀).mpr hπ₀)) t ht
       rw [mem_dualSubPolyhedron_iff, P.isDualSubFeasible_iff] at hmem
       have hi := hmem.1 i
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hi
@@ -207,7 +208,8 @@ theorem isDualRecessionRay_iff_recession [Fintype m] {P : BiobjectiveMILP m n l}
     · by_contra! hEk
       let t : ℝ := (P.weightedSecondCost w k - (P.Eᵀ *ᵥ π₀) k + 1) / (P.Eᵀ *ᵥ r) k
       have ht : 0 ≤ t := div_nonneg (by linarith [hπ₀.2 k]) hEk.le
-      have hmem := hrec π₀ ((mem_dualSubPolyhedron_iff P w π₀).mpr hπ₀) t ht
+      have hmem := hrec π₀
+        ((mem_dualSubPolyhedron_iff P w π₀).mpr ((P.isDualSubFeasible_iff w π₀).mpr hπ₀)) t ht
       rw [mem_dualSubPolyhedron_iff, P.isDualSubFeasible_iff] at hmem
       have hk := hmem.2 k
       rw [Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hk
@@ -283,16 +285,14 @@ noncomputable def recourseValue [Fintype n] [Fintype l]
 /-- Definitional equality for `BiobjectiveMILP.recourseValue`. -/
 lemma recourseValue_def [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) :
-    P.recourseValue w y =
-      sInf ((fun x : l → ℝ ↦ P.weightedSecondCost w ⬝ᵥ x) '' {x | P.IsGePrimalFeasible y x}) :=
-  rfl
+    P.recourseValue w y = sInf ((fun x : l → ℝ ↦ P.weightedSecondCost w ⬝ᵥ x) ''
+      {x | P.IsGePrimalFeasible y x}) := by rfl
 
 /-- Evaluation lemma for `BiobjectiveMILP.recourseValue`. -/
 @[simp, grind =] lemma recourseValue_apply [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) :
-    P.recourseValue w y =
-      sInf ((fun x : l → ℝ ↦ P.weightedSecondCost w ⬝ᵥ x) '' {x | P.IsGePrimalFeasible y x}) :=
-  rfl
+    P.recourseValue w y = sInf ((fun x : l → ℝ ↦ P.weightedSecondCost w ⬝ᵥ x) ''
+      {x | P.IsGePrimalFeasible y x}) := by rfl
 
 end BiobjectiveMILP
 
@@ -326,9 +326,10 @@ theorem master_feasible_of_primal_feasible [Fintype m] [Fintype n] [Fintype l]
     P.IsMasterFeasible πCut rCut y (P.weightedSecondCost w ⬝ᵥ x) ∧
       P.masterObj w y (P.weightedSecondCost w ⬝ᵥ x) = P.weightedTotalObj w y x := by
   rw [P.isMasterFeasible_iff]
-  refine ⟨⟨fun p ↦ ?_, fun q ↦ P.dualRecessionRay_dotProduct_nonpos hx (hr q)⟩, rfl⟩
-  rw [← P.dualSubObj_apply]
-  exact P.dualSubObj_le_weightedSecondCost_dotProduct hx (hπ p)
+  refine ⟨⟨fun p ↦ ?_, fun q ↦ P.dualRecessionRay_dotProduct_nonpos hx (hr q)⟩, ?_⟩
+  · rw [← P.dualSubObj_apply]
+    exact P.dualSubObj_le_weightedSecondCost_dotProduct hx (hπ p)
+  · rw [P.masterObj_apply, P.weightedTotalObj_apply]
 
 /-- Under valid dual-feasible optimality cuts and dual-recession feasibility cuts, the Benders
 master lower bound underestimates `P.weightedTotalObj w y x` for every primal-feasible `(y, x)`.
@@ -354,7 +355,8 @@ theorem master_lowerBound_le_weightedTotalObj [Fintype m] [Fintype n] [Fintype l
     rcases hBdd with ⟨b, hb⟩
     refine ⟨b, ?_⟩
     rintro z ⟨y', η, hy', rfl⟩
-    exact hb ⟨y', η, (P.isMasterFeasible_iff_bendersMasterFeasible πCut rCut y' η).mpr hy', rfl⟩
+    exact hb ⟨y', η, (P.isMasterFeasible_iff_bendersMasterFeasible πCut rCut y' η).mpr
+      (by simpa [DomAll, cuts, P.dualSubObj_apply] using hy'), (P.masterObj_apply w y' η).symm⟩
   by_cases hne : Nonempty ιP
   · rcases hne with ⟨p₀⟩
     let Dom : Set (n → ℕ) := {y' : n → ℕ | ∃ x', P.IsGePrimalFeasible y' x'}
@@ -390,9 +392,12 @@ theorem master_lowerBound_le_weightedTotalObj [Fintype m] [Fintype n] [Fintype l
     have hFeas := (master_feasible_of_primal_feasible hπ hr hx).1
     have hObj := (master_feasible_of_primal_feasible hπ hr hx).2
     rw [← hObj, P.masterObj_apply]
-    exact csInf_le hBdd' ⟨y, P.weightedSecondCost w ⬝ᵥ x,
-      (P.isMasterFeasible_iff_bendersMasterFeasible πCut rCut y
-        (P.weightedSecondCost w ⬝ᵥ x)).mp hFeas, rfl⟩
+    have hFeas' : Optimization.BendersMasterFeasible DomAll cuts y
+        (P.weightedSecondCost w ⬝ᵥ x) := by
+      simpa [DomAll, cuts, P.dualSubObj_apply] using
+        (P.isMasterFeasible_iff_bendersMasterFeasible πCut rCut y
+          (P.weightedSecondCost w ⬝ᵥ x)).mp hFeas
+    exact csInf_le hBdd' ⟨y, P.weightedSecondCost w ⬝ᵥ x, hFeas', rfl⟩
 
 /-- Subproblem strong duality: if `x*` minimizes `P.weightedSecondCost w ⬝ᵥ x` over the primal
 subproblem feasible set `{x | P.IsGePrimalFeasible y* x}`, then there exists an optimal dual
@@ -411,7 +416,8 @@ theorem subproblem_strong_duality [Fintype m] [Fintype n] [Fintype l]
     exact hMin ((P.isGePrimalFeasible_iff_isIneqPrimalFeasible yStar x').mpr hx')
   obtain ⟨πStar, hπOpt, hEq⟩ :=
     LinearProgramming.exists_isIneqDualOptimal_of_isIneqPrimalOptimal hxOpt
-  exact ⟨πStar, (P.isDualSubOptimal_iff_isIneqDualOptimal w yStar πStar).mpr hπOpt, hEq⟩
+  exact ⟨πStar, (P.isDualSubOptimal_iff_isIneqDualOptimal w yStar πStar).mpr hπOpt,
+    by simpa [P.dualSubObj_apply] using hEq⟩
 
 /-- Exactness of the Benders master relaxation on a tight optimality cut: if `(y*, η*)` minimizes
 `P.masterObj w` over `P.IsMasterFeasible πCut rCut`, `x*` minimizes the subproblem at `y*`, and
@@ -629,7 +635,7 @@ noncomputable def basisValidWeights
 /-- Definitional equality for `basisValidWeights`. -/
 lemma basisValidWeights_def (P : BiobjectiveMILP m n l) (B : SimplexBasis P.E) :
     basisValidWeights P B =
-      {w : ℝ | P.IsDualSubFeasible w (B.dualVec (P.weightedSecondCost w))} := rfl
+      {w : ℝ | P.IsDualSubFeasible w (B.dualVec (P.weightedSecondCost w))} := by rfl
 
 /-- Membership characterization for `basisValidWeights`. -/
 @[simp, grind =] lemma mem_basisValidWeights_iff
@@ -769,8 +775,10 @@ theorem dichotomic_strict_tradeoff [Fintype n] [Fintype l]
       ¬ (P.obj₁ y₁ x₁ ≤ P.obj₁ yStar xStar ∧ P.obj₂ y₁ x₁ ≤ P.obj₂ yStar xStar) ∧
       ¬ (P.obj₁ y₂ x₂ ≤ P.obj₁ yStar xStar ∧ P.obj₂ y₂ x₂ ≤ P.obj₂ yStar xStar) := by
   intro wStar
-  have h0' : (P.biObj y₁ x₁) 0 < (P.biObj y₂ x₂) 0 := h1
-  have h1' : (P.biObj y₂ x₂) 1 < (P.biObj y₁ x₁) 1 := h2
+  have h0' : (P.biObj y₁ x₁) 0 < (P.biObj y₂ x₂) 0 := by
+    simpa [BiobjectiveMILP.biObj_def] using h1
+  have h1' : (P.biObj y₂ x₂) 1 < (P.biObj y₁ x₁) 1 := by
+    simpa [BiobjectiveMILP.biObj_def] using h2
   have hwIoo : wStar ∈ Set.Ioo (0 : ℝ) 1 := dichotomicWeight_mem_Ioo h0' h1'
   have hden : ((P.biObj y₂ x₂) 0 - (P.biObj y₁ x₁) 0) +
       ((P.biObj y₁ x₁) 1 - (P.biObj y₂ x₂) 1) ≠ 0 := by
@@ -809,13 +817,13 @@ private lemma benchmarkMixedBasis_basicValues (rhs : Fin 2 → ℝ) :
   have h1 : (basisMatrix benchmarkMILP.E benchmarkMixedBasis.cols *ᵥ
       benchmarkMixedBasis.basicValues rhs) 1 = rhs 1 := congrFun hmul 1
   have hb00 : basisMatrix benchmarkMILP.E benchmarkMixedBasis.cols 0 0 = 2 := by
-    rw [basisMatrix_apply]; rfl
+    rw [basisMatrix_apply, augDualMatrix_def]; rfl
   have hb01 : basisMatrix benchmarkMILP.E benchmarkMixedBasis.cols 0 1 = 0 := by
-    rw [basisMatrix_apply]; rfl
+    rw [basisMatrix_apply, augDualMatrix_def]; rfl
   have hb10 : basisMatrix benchmarkMILP.E benchmarkMixedBasis.cols 1 0 = 1 := by
-    rw [basisMatrix_apply]; rfl
+    rw [basisMatrix_apply, augDualMatrix_def]; rfl
   have hb11 : basisMatrix benchmarkMILP.E benchmarkMixedBasis.cols 1 1 = 1 := by
-    rw [basisMatrix_apply]; rfl
+    rw [basisMatrix_apply, augDualMatrix_def]; rfl
   rw [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hb00, hb01] at h0
   rw [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hb10, hb11] at h1
   constructor <;> linarith
@@ -826,7 +834,7 @@ private lemma benchmarkMixedBasis_dualVec (rhs : Fin 2 → ℝ) :
   ext i
   rw [SimplexBasis.dualVec_apply, Fin.sum_univ_two]
   rcases i with ⟨_ | _ | i, hi⟩
-  · have hc0 : benchmarkMixedBasis.cols 0 = Sum.inl ⟨0, hi⟩ := rfl
+  · have hc0 : benchmarkMixedBasis.cols 0 = Sum.inl ⟨0, hi⟩ := by rfl
     have hc1 : benchmarkMixedBasis.cols 1 ≠ Sum.inl ⟨0, hi⟩ := by decide +revert
     rw [ite_eq_left hc0, ite_eq_right hc1, add_zero, hv0]
     rfl
@@ -847,7 +855,7 @@ private lemma benchmarkMixedBasis_slackVec (rhs : Fin 2 → ℝ) :
     rw [ite_eq_right hc0, ite_eq_right hc1, add_zero]
     rfl
   · have hc0 : benchmarkMixedBasis.cols 0 ≠ Sum.inr ⟨1, hk⟩ := by decide +revert
-    have hc1 : benchmarkMixedBasis.cols 1 = Sum.inr ⟨1, hk⟩ := rfl
+    have hc1 : benchmarkMixedBasis.cols 1 = Sum.inr ⟨1, hk⟩ := by rfl
     rw [ite_eq_right hc0, ite_eq_left hc1, zero_add, hv1]
     rfl
   · omega
@@ -862,9 +870,9 @@ theorem benchmarkMixedBasis_cut_reuse_witness :
     let c : (Fin 2 → ℕ) → ℝ := fun y ↦ benchmarkMILP.weightedFirstCost (1 / 2) ⬝ᵥ natToReal y
     let πB : Fin 2 → ℝ :=
       benchmarkMixedBasis.dualVec (benchmarkMILP.weightedSecondCost (1 / 2))
-    let cuts₀ : Unit → (Fin 2 → ℕ) → ℝ :=
+    let cuts₀ : Fin 1 → (Fin 2 → ℕ) → ℝ :=
       fun _ y ↦ benchmarkMILP.dualSubObj y (0 : Fin 2 → ℝ)
-    let cuts₁ : Option Unit → (Fin 2 → ℕ) → ℝ :=
+    let cuts₁ : Option (Fin 1) → (Fin 2 → ℕ) → ℝ :=
       Option.elim' (fun y ↦ benchmarkMILP.dualSubObj y πB) cuts₀
     (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
       Set.Icc (0 : ℝ) 1 ⊆ basisValidWeights benchmarkMILP benchmarkMixedBasis ∧
@@ -881,12 +889,12 @@ theorem benchmarkMixedBasis_cut_reuse_witness :
       Optimization.bendersMasterLowerBound Dom c cuts₀ <
         Optimization.bendersMasterLowerBound Dom c cuts₁ := by
   intro Dom c πB cuts₀ cuts₁
-  have hc₁ : benchmarkMILP.c₁ = ![3, 2] := rfl
-  have hc₂ : benchmarkMILP.c₂ = ![1, 4] := rfl
-  have hf₁ : benchmarkMILP.f₁ = ![2, 1] := rfl
-  have hf₂ : benchmarkMILP.f₂ = ![1, 3] := rfl
-  have hD : benchmarkMILP.D = Matrix.of ![![1, 0], ![0, 1]] := rfl
-  have hd : benchmarkMILP.d = ![4, 5] := rfl
+  have hc₁ : benchmarkMILP.c₁ = ![3, 2] := by rfl
+  have hc₂ : benchmarkMILP.c₂ = ![1, 4] := by rfl
+  have hf₁ : benchmarkMILP.f₁ = ![2, 1] := by rfl
+  have hf₂ : benchmarkMILP.f₂ = ![1, 3] := by rfl
+  have hD : benchmarkMILP.D = Matrix.of ![![1, 0], ![0, 1]] := by rfl
+  have hd : benchmarkMILP.d = ![4, 5] := by rfl
   have hπ₁ : ∀ i, 0 ≤ benchmarkMixedBasis.dualVec benchmarkMILP.c₁ i := by
     rw [benchmarkMixedBasis_dualVec, hc₁]
     intro i; fin_cases i <;> norm_num
@@ -954,13 +962,13 @@ theorem benchmarkMixedBasis_cut_reuse_witness :
     · refine csInf_le ⟨0, ?_⟩ ⟨0, 0, hFeas0, ?_⟩
       · rintro z ⟨y, η, hy, rfl⟩
         rw [Optimization.bendersMasterFeasible_iff] at hy
-        have hη : 0 ≤ η := by simpa [cuts₀] using hy.2 ()
+        have hη : 0 ≤ η := by simpa [cuts₀] using hy.2 0
         linarith [hcNonneg y]
       · simp [c]
     · refine le_csInf ⟨0, 0, 0, hFeas0, by simp [c]⟩ ?_
       rintro z ⟨y, η, hy, rfl⟩
       rw [Optimization.bendersMasterFeasible_iff] at hy
-      have hη : 0 ≤ η := by simpa [cuts₀] using hy.2 ()
+      have hη : 0 ≤ η := by simpa [cuts₀] using hy.2 0
       linarith [hcNonneg y]
   have hCutB : ∀ y : Fin 2 → ℕ, benchmarkMILP.dualSubObj y πB = 4 - (y 0 : ℝ) := by
     intro y
@@ -986,7 +994,7 @@ theorem benchmarkMixedBasis_cut_reuse_witness :
       rintro z ⟨y, η, hy, rfl⟩
       rw [Optimization.bendersMasterFeasible_iff] at hy
       have h0 : 0 ≤ η := by
-        simpa [cuts₁, cuts₀] using hy.2 (some ())
+        simpa [cuts₁, cuts₀] using hy.2 (some 0)
       have hB : 4 - (y 0 : ℝ) ≤ η := by
         have hnone := hy.2 none
         change benchmarkMILP.dualSubObj y πB ≤ η at hnone

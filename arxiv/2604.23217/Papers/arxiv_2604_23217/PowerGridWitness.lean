@@ -46,11 +46,11 @@ inhabited on a non-degenerate multi-observer radial distribution network:
 
 ## Source correspondence
 
-- `main-v1.tex`, Theorems 1–2 (`\label{thm:coupled-system}`, `\label{prop:multi-observer}`) and
-  Section 5 (`\label{sec:power-distirbution-network}`, Table `\label{tab:simulation-parameters}`).
+- `main-v1.tex`, Theorems 1–2 (`main-v1.tex:337-359, 416-422`) and
+  Section 5 (`main-v1.tex:428-575`, Table 1).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set WithLp
 open scoped Matrix.Norms.L2Operator InnerProductSpace RealInnerProductSpace ComplexOrder
@@ -872,33 +872,36 @@ end JointLmiCriterion
 section ConcreteWitness
 
 /-- Inverter parameters `a_{g} = (2, 5/2, 2)` for the concrete `Nc = 3, Na = 1` witness. -/
-noncomputable def witnessAg : Fin 3 → ℝ := ![2, 5 / 2, 2]
+@[expose] noncomputable def witnessAg : Fin 3 → ℝ := ![2, 5 / 2, 2]
 
 /-- Line reactances `X = (1/300, 1/300, 1/300)` for the concrete `Nc = 3, Na = 1` witness. -/
-noncomputable def witnessX : Fin 3 → ℝ := ![1 / 300, 1 / 300, 1 / 300]
+@[expose] noncomputable def witnessX : Fin 3 → ℝ := ![1 / 300, 1 / 300, 1 / 300]
 
 /-- Drop reactances `X' = (1/200, 1/200, 1/200)` for the concrete `Nc = 3, Na = 1` witness. -/
-noncomputable def witnessXp : Fin 3 → ℝ := ![1 / 200, 1 / 200, 1 / 200]
+@[expose] noncomputable def witnessXp : Fin 3 → ℝ := ![1 / 200, 1 / 200, 1 / 200]
 
 /-- DistFlow plant state matrix `A` on `Fin 3` for the concrete witness. -/
-noncomputable def witnessA : Matrix (Fin 3) (Fin 3) ℝ := distFlowAMatrix witnessAg
+@[expose] noncomputable def witnessA : Matrix (Fin 3) (Fin 3) ℝ := distFlowAMatrix witnessAg
 
 /-- DistFlow plant input matrix `B` on `Fin 3` for the concrete witness. -/
-noncomputable def witnessB : Matrix (Fin 3) (Fin 3) ℝ := distFlowBMatrix witnessAg
+@[expose] noncomputable def witnessB : Matrix (Fin 3) (Fin 3) ℝ := distFlowBMatrix witnessAg
 
 /-- DistFlow plant output matrix `C` on `Fin 3` for the concrete witness. -/
-noncomputable def witnessC : Matrix (Fin 3) (Fin 3) ℝ := distFlowCMatrix witnessX witnessXp
+@[expose] noncomputable def witnessC : Matrix (Fin 3) (Fin 3) ℝ :=
+  distFlowCMatrix witnessX witnessXp
 
 /-- Nonzero sensor-injection gains `K^o` (`+0.1` on monitored sensors). -/
-noncomputable def witnessK (o : ObserverIdx 3 1) : Matrix (Fin 3) (observerSensorIdx o) ℝ :=
+@[expose] noncomputable def witnessK (o : ObserverIdx 3 1) :
+    Matrix (Fin 3) (observerSensorIdx o) ℝ :=
   Matrix.of fun i s ↦ if i = s.1 then 1 / 10 else 0
 
 /-- Nonzero output-injection gains `L^o` (`-0.1` on monitored sensors). -/
-noncomputable def witnessL (o : ObserverIdx 3 1) : Matrix (Fin 3) (observerSensorIdx o) ℝ :=
+@[expose] noncomputable def witnessL (o : ObserverIdx 3 1) :
+    Matrix (Fin 3) (observerSensorIdx o) ℝ :=
   Matrix.of fun i s ↦ if i = s.1 then -(1 / 10) else 0
 
 /-- Saturated dead-zone droop nonlinearity on `Fin 3` with `q̄ = 1`, `w_min = -2`, `w_max = 2`. -/
-noncomputable def witnessDroopPhi : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def witnessDroopPhi : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
   droopNonlinearity (fun _ ↦ 1) (fun _ ↦ -2) 0 0 (fun _ ↦ 2)
 
 lemma witnessDroopPhi_sector_one :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Klazar, "Thomassen's proof and
-   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v1),
+   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v4),
    https://arxiv.org/abs/2604.04296. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Topology.JordanCurve.Interval
 # Headline Theorems: Jordan Theorem, Weak Jordan Theorem, and Arc Theorem
 
 Formalization of the three Section 1 theorems of Martin Klazar's *"Thomassen's proof and
-Filippov's proof of the Weak Jordan Theorem"* (`arXiv:2604.04296v1`), under standard Lean axioms:
+Filippov's proof of the Weak Jordan Theorem"* (`arXiv:2604.04296v4`), under standard Lean axioms:
 
 - **Jordan Theorem** (`jordan_theorem`): for any circuit `f` on `[a, b]`,
   the complement `(intervalImage f a b)ᶜ` decomposes as a disjoint union `A ∪ B` of two nonempty

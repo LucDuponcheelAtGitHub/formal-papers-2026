@@ -1,5 +1,7 @@
 # Movement Stability of D-Optimal Sensor Placement Under Projector Perturbations (`arXiv:2610.08152v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Isabella Yin and Laura P. Schaposnik, *Movement Stability of D-Optimal Sensor Placement Under Projector Perturbations* (`arXiv:2610.08152v1`, staged source corresponding to release `arxiv-v1`), in `namespace Papers.arxiv_2610_08152` and exported via `Papers/arxiv-2610.08152.lean`.
 
 ## Scope

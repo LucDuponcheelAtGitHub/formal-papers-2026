@@ -55,7 +55,7 @@ over admissible open-pullback finite-dimensional nilpotent quotients).
     `prounipotentEqualizerObj`, `prounipotentCoprodObj`, `prounipotentFinCoprodObj`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21513
 
@@ -89,6 +89,7 @@ attribute [scoped instance] ProunipotentGrpCat.lieRing ProunipotentGrpCat.lieAlg
   ProunipotentGrpCat.topologicalSpace
 
 /-- Construct an object of `ProunipotentGrpCat.{u} k` from a pronilpotent `k`-Lie algebra. -/
+@[expose]
 def ProunipotentGrpCat.of (k : Type u) [Field k] (𝔲 : Type u) [LieRing 𝔲] [LieAlgebra k 𝔲]
     [TopologicalSpace 𝔲] (h𝔲 : IsPronilpotentLieAlg k 𝔲) : ProunipotentGrpCat.{u} k :=
   ⟨𝔲, h𝔲⟩
@@ -105,6 +106,7 @@ theorem ProunipotentGrpCat.hom_ext {k : Type u} [Field k] {U V : ProunipotentGrp
 
 /-- The underlying group functor `ProunipotentGrpCat.{u} k ⥤ GrpCat.{u}` mapping a pronilpotent
 Lie algebra `𝔲` to its Baker--Campbell--Hausdorff group `ProunipotentExp k 𝔲`. -/
+@[expose]
 def ProunipotentGrpCat.forgetGrp (k : Type u) [Field k] [CharZero k] :
     ProunipotentGrpCat.{u} k ⥤ GrpCat.{u} where
   obj U := GrpCat.of (ProunipotentExp k U.lie)
@@ -159,6 +161,7 @@ private lemma continuous_toPronilpotentLimit_aux (k : Type u) [Field k] (𝔲 : 
   exact (Submodule.Quotient.eq J.ideal.toSubmodule).mpr hy
 
 /-- The trivial one-element prounipotent group `1` in `ProunipotentGrpCat.{u} k`. -/
+@[expose]
 def prounipotentTerminalObj (k : Type u) [Field k] : ProunipotentGrpCat.{u} k :=
   let lr : LieRing PUnit.{u + 1} :=
     { bracket := fun _ _ ↦ PUnit.unit
@@ -204,7 +207,8 @@ private lemma subsingleton_prounipotentTerminalObj_lie (k : Type u) [Field k] :
   infer_instance
 
 /-- `prounipotentTerminalObj k` is terminal in `ProunipotentGrpCat.{u} k`. -/
-def isTerminal_prounipotentTerminalObj (k : Type u) [Field k] :
+@[expose]
+def prounipotentTerminalObjIsTerminal (k : Type u) [Field k] :
     Limits.IsTerminal (prounipotentTerminalObj k) :=
   Limits.IsTerminal.ofUniqueHom
     (fun _ ↦ ⟨0, continuous_const⟩)
@@ -213,7 +217,8 @@ def isTerminal_prounipotentTerminalObj (k : Type u) [Field k] :
       exact Subsingleton.elim _ _)
 
 /-- `prounipotentTerminalObj k` is initial in `ProunipotentGrpCat.{u} k`. -/
-def isInitial_prounipotentTerminalObj (k : Type u) [Field k] :
+@[expose]
+def prounipotentTerminalObjIsInitial (k : Type u) [Field k] :
     Limits.IsInitial (prounipotentTerminalObj k) :=
   Limits.IsInitial.ofUniqueHom
     (fun _ ↦ ⟨0, continuous_const⟩)
@@ -248,6 +253,7 @@ local instance instPiLieAlgebra (R : Type*) {ι : Type*} (L : ι → Type*)
   lie_smul _ _ _ := funext fun _ ↦ lie_smul _ _ _
 
 /-- Coordinate projection `(∀ j : ι, L j) →ₗ⁅R⁆ L j`. -/
+@[expose]
 def piLieProj (R : Type*) {ι : Type*} (L : ι → Type*)
     [CommRing R] [∀ j, LieRing (L j)] [∀ j, LieAlgebra R (L j)] (j : ι) :
     (∀ i : ι, L i) →ₗ⁅R⁆ L j where
@@ -257,6 +263,7 @@ def piLieProj (R : Type*) {ι : Type*} (L : ι → Type*)
   map_lie' := rfl
 
 /-- Universal pairing into a dependent product of Lie algebras. -/
+@[expose]
 def piLieHom {R M : Type*} {ι : Type*} {L : ι → Type*}
     [CommRing R] [LieRing M] [LieAlgebra R M]
     [∀ j, LieRing (L j)] [∀ j, LieAlgebra R (L j)]
@@ -472,6 +479,7 @@ theorem isPronilpotentLieAlg_pi (k : Type u) [Field k] {ι : Type u} [Finite ι]
           (F j).isPronilpotent.toLimitHomeomorph.symm.continuous.comp (hpush_cont j) }
 
 /-- Finite indexed product object `∏_{j : ι} F j` in `ProunipotentGrpCat.{u} k`. -/
+@[expose]
 def prounipotentFinProdObj (k : Type u) [Field k] {ι : Type u} [Finite ι]
     (F : ι → ProunipotentGrpCat.{u} k) : ProunipotentGrpCat.{u} k where
   lie := ∀ j : ι, (F j).lie
@@ -480,11 +488,13 @@ def prounipotentFinProdObj (k : Type u) [Field k] {ι : Type u} [Finite ι]
   isPronilpotent := isPronilpotentLieAlg_pi k F
 
 /-- Product projection `prounipotentFinProdObj k F ⟶ F j`. -/
+@[expose]
 def prounipotentFinProdπ (k : Type u) [Field k] {ι : Type u} [Finite ι]
     (F : ι → ProunipotentGrpCat.{u} k) (j : ι) : prounipotentFinProdObj k F ⟶ F j :=
   ⟨piLieProj k (fun i ↦ (F i).lie) j, continuous_apply j⟩
 
 /-- Universal pairing `X ⟶ prounipotentFinProdObj k F`. -/
+@[expose]
 def prounipotentFinProdLift (k : Type u) [Field k] {ι : Type u} [Finite ι]
     {F : ι → ProunipotentGrpCat.{u} k} {X : ProunipotentGrpCat.{u} k}
     (f : ∀ j, X ⟶ F j) : X ⟶ prounipotentFinProdObj k F :=
@@ -635,6 +645,7 @@ theorem isPronilpotentLieAlg_of_isClosed_lieSubalgebra (k : Type u) [Field k]
           (h𝔲.toLimitHomeomorph.symm.continuous.comp hpush_cont) }
 
 /-- Equalizer `k`-Lie subalgebra `{ x : U.lie | f.1 x = g.1 x }`. -/
+@[expose]
 def eqLieSubalg {k : Type u} [Field k] {U V : ProunipotentGrpCat.{u} k} (f g : U ⟶ V) :
     LieSubalgebra k U.lie where
   carrier := { x : U.lie | f.1 x = g.1 x }
@@ -650,6 +661,7 @@ def eqLieSubalg {k : Type u} [Field k] {U V : ProunipotentGrpCat.{u} k} (f g : U
     rw [LieHom.map_lie, LieHom.map_lie, ha, hb]
 
 /-- Equalizer object `eq(f, g)` in `ProunipotentGrpCat.{u} k`. -/
+@[expose]
 def prounipotentEqualizerObj {k : Type u} [Field k] {U V : ProunipotentGrpCat.{u} k}
     (f g : U ⟶ V) : ProunipotentGrpCat.{u} k where
   lie := eqLieSubalg f g
@@ -659,11 +671,13 @@ def prounipotentEqualizerObj {k : Type u} [Field k] {U V : ProunipotentGrpCat.{u
       (isClosed_eq f.2 g.2)
 
 /-- Equalizer inclusion `prounipotentEqualizerObj f g ⟶ U`. -/
+@[expose]
 def prounipotentEqualizerι {k : Type u} [Field k] {U V : ProunipotentGrpCat.{u} k}
     (f g : U ⟶ V) : prounipotentEqualizerObj f g ⟶ U :=
   ⟨(eqLieSubalg f g).incl, continuous_subtype_val⟩
 
 /-- Universal lift into `prounipotentEqualizerObj f g`. -/
+@[expose]
 def prounipotentEqualizerLift {k : Type u} [Field k] {U V X : ProunipotentGrpCat.{u} k}
     (f g : U ⟶ V) (h : X ⟶ U) (hh : h ≫ f = h ≫ g) : X ⟶ prounipotentEqualizerObj f g :=
   let φ : X.lie →ₗ⁅k⁆ (prounipotentEqualizerObj f g).lie :=
@@ -716,6 +730,7 @@ theorem forgetGrp_prounipotentEqualizer_injective {k : Type u} [Field k] [CharZe
 
 /-- Lie ideal in `FreeLieAlgebra k (Σ j : κ, L j)` generated by the `k`-Lie algebra relations of
 each summand `L j`. -/
+@[expose]
 def coprodRelIdeal (k : Type u) [Field k] {κ : Type v} (L : κ → Type u)
     [∀ j, LieRing (L j)] [∀ j, LieAlgebra k (L j)] :
     LieIdeal k (FreeLieAlgebra k (Σ j : κ, L j)) :=
@@ -743,6 +758,7 @@ variable (k : Type u) [Field k] {κ : Type v} (L : κ → Type u)
   [∀ j, LieRing (L j)] [∀ j, LieAlgebra k (L j)]
 
 /-- Canonical `k`-Lie inclusion `L j →ₗ⁅k⁆ FreeLieCoprod k L`. -/
+@[expose]
 def inl (j : κ) : L j →ₗ⁅k⁆ FreeLieCoprod k L where
   toFun x := LieSubmodule.Quotient.mk (FreeLieAlgebra.of k (⟨j, x⟩ : Σ i : κ, L i))
   map_add' x y := (Submodule.Quotient.eq _).mpr
@@ -754,6 +770,7 @@ def inl (j : κ) : L j →ₗ⁅k⁆ FreeLieCoprod k L where
 
 /-- Universal extension of a family of `k`-Lie homomorphisms `f : ∀ j, L j →ₗ⁅k⁆ M` to
 `FreeLieCoprod k L →ₗ⁅k⁆ M`. -/
+@[expose]
 def lift {M : Type*} [LieRing M] [LieAlgebra k M] (f : ∀ j : κ, L j →ₗ⁅k⁆ M) :
     FreeLieCoprod k L →ₗ⁅k⁆ M :=
   let g : FreeLieAlgebra k (Σ j : κ, L j) →ₗ⁅k⁆ M :=
@@ -901,6 +918,7 @@ private lemma AdmissibleLieQuot.inf_le_right {k : Type u} [Field k] {F : Type u}
 
 /-- Pronilpotent completion of `F` relative to a family of `k`-Lie homomorphisms
 `ι j : L j →ₗ⁅k⁆ F`. -/
+@[expose]
 def RelPronilpotentLimit (k : Type u) [Field k] {F : Type u}
     [LieRing F] [LieAlgebra k F] {κ : Type*} (L : κ → Type u)
     [∀ j, LieRing (L j)] [∀ j, LieAlgebra k (L j)] [∀ j, TopologicalSpace (L j)]
@@ -958,6 +976,7 @@ instance : TopologicalSpace (RelPronilpotentLimit k L ι) :=
 end RelPronilpotentInstances
 
 /-- Canonical `k`-Lie homomorphism `F →ₗ⁅k⁆ RelPronilpotentLimit k L ι`. -/
+@[expose]
 def relPronilpotentOfLie (k : Type u) [Field k] {F : Type u}
     [LieRing F] [LieAlgebra k F] {κ : Type*} (L : κ → Type u)
     [∀ j, LieRing (L j)] [∀ j, LieAlgebra k (L j)] [∀ j, TopologicalSpace (L j)]
@@ -1000,6 +1019,7 @@ theorem denseRange_relPronilpotentOfLie (k : Type u) [Field k] {F : Type u}
   exact (hP0 α hα).2
 
 /-- Factor inclusion `L j →ₗ⁅k⁆ RelPronilpotentLimit k L ι`. -/
+@[expose]
 def relPronilpotentOfFactor (k : Type u) [Field k] {F : Type u}
     [LieRing F] [LieAlgebra k F] {κ : Type*} (L : κ → Type u)
     [∀ j, LieRing (L j)] [∀ j, LieAlgebra k (L j)] [∀ j, TopologicalSpace (L j)]
@@ -1159,6 +1179,7 @@ theorem isPronilpotentLieAlg_relPronilpotentLimit (k : Type u) [Field k] {F : Ty
 
 /-- Universal extension `RelPronilpotentLimit k L ι →ₗ⁅k⁆ 𝔐` into a pronilpotent `k`-Lie
 algebra `𝔐`. -/
+@[expose]
 def relPronilpotentLiftHom (k : Type u) [Field k] {F : Type u}
     [LieRing F] [LieAlgebra k F] {κ : Type*} {L : κ → Type u}
     [∀ j, LieRing (L j)] [∀ j, LieAlgebra k (L j)] [∀ j, TopologicalSpace (L j)]
@@ -1254,6 +1275,7 @@ theorem relPronilpotentOfFactor_comp_liftHom (k : Type u) [Field k] {F : Type u}
   exact congrFun (congrArg Subtype.val h1) K
 
 /-- Two-element family of prounipotent groups `Bool.rec U V` for binary coproducts. -/
+@[expose]
 def binProunipotent {k : Type u} [Field k] (U V : ProunipotentGrpCat.{u} k) :
     Bool → ProunipotentGrpCat.{u} k
   | false => U
@@ -1265,6 +1287,7 @@ abbrev binLieFactors {k : Type u} [Field k] (U V : ProunipotentGrpCat.{u} k) (b 
   (binProunipotent U V b).lie
 
 /-- Binary coproduct `U ⨿ V` in `ProunipotentGrpCat.{u} k`. -/
+@[expose]
 def prounipotentCoprodObj {k : Type u} [Field k] (U V : ProunipotentGrpCat.{u} k) :
     ProunipotentGrpCat.{u} k where
   lie := RelPronilpotentLimit k (binLieFactors U V) (FreeLieCoprod.inl k (binLieFactors U V))
@@ -1273,6 +1296,7 @@ def prounipotentCoprodObj {k : Type u} [Field k] (U V : ProunipotentGrpCat.{u} k
       (FreeLieCoprod.inl k (binLieFactors U V))
 
 /-- Left coproduct inclusion `U ⟶ prounipotentCoprodObj U V`. -/
+@[expose]
 def prounipotentCoprodInl {k : Type u} [Field k] (U V : ProunipotentGrpCat.{u} k) :
     U ⟶ prounipotentCoprodObj U V :=
   ⟨relPronilpotentOfFactor k (binLieFactors U V) (FreeLieCoprod.inl k (binLieFactors U V)) false,
@@ -1281,6 +1305,7 @@ def prounipotentCoprodInl {k : Type u} [Field k] (U V : ProunipotentGrpCat.{u} k
       (FreeLieCoprod.inl k (binLieFactors U V)) false⟩
 
 /-- Right coproduct inclusion `V ⟶ prounipotentCoprodObj U V`. -/
+@[expose]
 def prounipotentCoprodInr {k : Type u} [Field k] (U V : ProunipotentGrpCat.{u} k) :
     V ⟶ prounipotentCoprodObj U V :=
   ⟨relPronilpotentOfFactor k (binLieFactors U V) (FreeLieCoprod.inl k (binLieFactors U V)) true,
@@ -1307,6 +1332,7 @@ private lemma continuous_binLieCoprod_lift {k : Type u} [Field k]
   | true => exact g.2
 
 /-- Universal copairing `prounipotentCoprodObj U V ⟶ X`. -/
+@[expose]
 def prounipotentCoprodDesc {k : Type u} [Field k] {U V X : ProunipotentGrpCat.{u} k}
     (f : U ⟶ X) (g : V ⟶ X) : prounipotentCoprodObj U V ⟶ X :=
   let fam : ∀ b : Bool, binLieFactors U V b →ₗ⁅k⁆ X.lie
@@ -1374,6 +1400,7 @@ theorem prounipotentCoprod_hom_ext {k : Type u} [Field k] {U V X : ProunipotentG
   exact DFunLike.congr_fun hcop w
 
 /-- Indexed coproduct `∐_{j : ι} F j` in `ProunipotentGrpCat.{u} k`. -/
+@[expose]
 def prounipotentFinCoprodObj {k : Type u} [Field k] {ι : Type u}
     (F : ι → ProunipotentGrpCat.{u} k) : ProunipotentGrpCat.{u} k where
   lie := RelPronilpotentLimit k (fun j ↦ (F j).lie)
@@ -1383,6 +1410,7 @@ def prounipotentFinCoprodObj {k : Type u} [Field k] {ι : Type u}
       (FreeLieCoprod.inl k (fun j ↦ (F j).lie))
 
 /-- Indexed coproduct inclusion `F j ⟶ prounipotentFinCoprodObj F`. -/
+@[expose]
 def prounipotentFinCoprodι {k : Type u} [Field k] {ι : Type u}
     (F : ι → ProunipotentGrpCat.{u} k) (j : ι) : F j ⟶ prounipotentFinCoprodObj F :=
   ⟨relPronilpotentOfFactor k (fun i ↦ (F i).lie)
@@ -1403,6 +1431,7 @@ private lemma continuous_finLieCoprod_lift {k : Type u} [Field k] {ι : Type u}
   exact (f j).2
 
 /-- Universal copairing `prounipotentFinCoprodObj F ⟶ X`. -/
+@[expose]
 def prounipotentFinCoprodDesc {k : Type u} [Field k] {ι : Type u}
     {F : ι → ProunipotentGrpCat.{u} k} {X : ProunipotentGrpCat.{u} k}
     (f : ∀ j, F j ⟶ X) : prounipotentFinCoprodObj F ⟶ X :=

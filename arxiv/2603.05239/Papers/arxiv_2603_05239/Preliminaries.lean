@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talitha Nauta, Richard Pates, "Computing
-   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v1),
+   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v2),
    https://arxiv.org/abs/2603.05239, DOI: https://doi.org/10.1109/LCSYS.2026.3700680. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 # Preliminaries on Sequence Hilbert Spaces, Linear SRGs, and the Circle Theorem
 
 Foundational definitions and theorems for the Scaled Relative Graph (SRG) analysis of linear
-operators on complex Hilbert spaces in `arXiv:2603.05239v1`:
+operators on complex Hilbert spaces in `arXiv:2603.05239v2`:
 
 - Sequential set limits `setLimit` in the extended complex plane `OnePoint ℂ`, including
   monotonicity, closedness, and monotone-union characterization.
@@ -80,7 +80,7 @@ Anchored to `sections/preliminaries.tex` and
 None.
 -/
 
-@[expose] public section
+public section
 
 open Bornology ComplexConjugate Filter Metric Set Submodule Topology
 open scoped ENNReal InnerProductSpace NNReal Real
@@ -98,12 +98,13 @@ def setLimit (S : ℕ → Set (OnePoint ℂ)) : Set (OnePoint ℂ) :=
 
 theorem setLimit_def (S : ℕ → Set (OnePoint ℂ)) :
     setLimit S =
-      {z | ∃ f : ℕ → OnePoint ℂ, (∀ k, f k ∈ S k) ∧ Tendsto f atTop (𝓝 z)} := rfl
+      {z | ∃ f : ℕ → OnePoint ℂ, (∀ k, f k ∈ S k) ∧ Tendsto f atTop (𝓝 z)} := by rw [setLimit]
 
 @[simp, grind =]
 theorem mem_setLimit_iff {S : ℕ → Set (OnePoint ℂ)} {z : OnePoint ℂ} :
     z ∈ setLimit S ↔
-      ∃ f : ℕ → OnePoint ℂ, (∀ k, f k ∈ S k) ∧ Tendsto f atTop (𝓝 z) := Iff.rfl
+      ∃ f : ℕ → OnePoint ℂ, (∀ k, f k ∈ S k) ∧ Tendsto f atTop (𝓝 z) := by
+  rw [setLimit]; rfl
 
 /-- Monotonicity of `setLimit` under pointwise inclusion of set sequences. -/
 theorem setLimit_mono {S T : ℕ → Set (OnePoint ℂ)} (h : ∀ k, S k ⊆ T k) :
@@ -230,7 +231,7 @@ theorem l2Seqℂ_norm_sq_eq_tsum {m : ℕ} (f : L2Seqℂ m) :
     _ = ∑' k : ℕ, ‖f k‖ ^ 2 := by norm_num
 
 /-- The finite-horizon truncated subspace `ℓ_{2,τ}^m` of sequences vanishing from index `τ`. -/
-def TruncatedL2Seqℂ (m τ : ℕ) : Submodule ℂ (L2Seqℂ m) where
+@[expose] def TruncatedL2Seqℂ (m τ : ℕ) : Submodule ℂ (L2Seqℂ m) where
   carrier := {f : L2Seqℂ m | ∀ k, τ ≤ k → f k = 0}
   zero_mem' _ _ := rfl
   add_mem' hf hg k hk := by simp [hf k hk, hg k hk]
@@ -258,7 +259,7 @@ theorem isClosed_truncatedL2Seqℂ (m τ : ℕ) :
     isClosed_singleton.preimage (heval k)
 
 /-- `TruncatedL2Seqℂ m τ` is a complete metric space (hence a complex Hilbert space). -/
-instance instCompleteSpaceTruncatedL2Seqℂ (m τ : ℕ) :
+@[expose] instance instCompleteSpaceTruncatedL2Seqℂ (m τ : ℕ) :
     CompleteSpace (TruncatedL2Seqℂ m τ) :=
   (isClosed_truncatedL2Seqℂ m τ).completeSpace_coe
 
@@ -267,14 +268,14 @@ noncomputable def truncIncl (m τ : ℕ) : TruncatedL2Seqℂ m τ →L[ℂ] L2Se
   (TruncatedL2Seqℂ m τ).subtypeL
 
 theorem truncIncl_def (m τ : ℕ) :
-    truncIncl m τ = (TruncatedL2Seqℂ m τ).subtypeL := rfl
+    truncIncl m τ = (TruncatedL2Seqℂ m τ).subtypeL := by rw [truncIncl]
 
 @[simp, grind =]
 theorem truncIncl_apply (m τ : ℕ) (f : TruncatedL2Seqℂ m τ) :
-    truncIncl m τ f = (f : L2Seqℂ m) := rfl
+    truncIncl m τ f = (f : L2Seqℂ m) := by rw [truncIncl_def]; rfl
 
 theorem norm_truncIncl_apply (m τ : ℕ) (f : TruncatedL2Seqℂ m τ) :
-    ‖truncIncl m τ f‖ = ‖f‖ := rfl
+    ‖truncIncl m τ f‖ = ‖f‖ := by rw [truncIncl_def]; rfl
 
 /-- Monotonicity of `TruncatedL2Seqℂ m τ` with respect to the horizon `τ`. -/
 theorem truncatedL2Seqℂ_mono (m : ℕ) {τ₁ τ₂ : ℕ} (h : τ₁ ≤ τ₂) :
@@ -291,11 +292,12 @@ noncomputable def truncInclMono (m : ℕ) {τ₁ τ₂ : ℕ} (h : τ₁ ≤ τ�
 @[simp, grind =]
 theorem coe_truncInclMono_apply (m : ℕ) {τ₁ τ₂ : ℕ} (h : τ₁ ≤ τ₂)
     (f : TruncatedL2Seqℂ m τ₁) :
-    ((truncInclMono m h f : TruncatedL2Seqℂ m τ₂) : L2Seqℂ m) = (f : L2Seqℂ m) := rfl
+    ((truncInclMono m h f : TruncatedL2Seqℂ m τ₂) : L2Seqℂ m) = (f : L2Seqℂ m) := by
+  rw [truncInclMono]; rfl
 
 theorem norm_truncInclMono_apply (m : ℕ) {τ₁ τ₂ : ℕ} (h : τ₁ ≤ τ₂)
     (f : TruncatedL2Seqℂ m τ₁) :
-    ‖truncInclMono m h f‖ = ‖f‖ := rfl
+    ‖truncInclMono m h f‖ = ‖f‖ := by rw [truncInclMono]; rfl
 
 end SequenceSpaces
 
@@ -311,7 +313,7 @@ noncomputable def maxGain (L : H →ₗ.[ℂ] H) : ℝ≥0∞ :=
 
 theorem maxGain_def (L : H →ₗ.[ℂ] H) :
     maxGain L =
-      ⨆ (u : L.domain) (_ : (u : H) ≠ 0), ENNReal.ofReal (‖L u‖ / ‖(u : H)‖) := rfl
+      ⨆ (u : L.domain) (_ : (u : H) ≠ 0), ENNReal.ofReal (‖L u‖ / ‖(u : H)‖) := by rw [maxGain]
 
 /-- Minimum gain `inf_{u ∈ D_L \ {0}} ‖L u‖ / ‖u‖` in `ℝ≥0∞`. -/
 noncomputable def minGain (L : H →ₗ.[ℂ] H) : ℝ≥0∞ :=
@@ -319,7 +321,7 @@ noncomputable def minGain (L : H →ₗ.[ℂ] H) : ℝ≥0∞ :=
 
 theorem minGain_def (L : H →ₗ.[ℂ] H) :
     minGain L =
-      ⨅ (u : L.domain) (_ : (u : H) ≠ 0), ENNReal.ofReal (‖L u‖ / ‖(u : H)‖) := rfl
+      ⨅ (u : L.domain) (_ : (u : H) ≠ 0), ENNReal.ofReal (‖L u‖ / ‖(u : H)‖) := by rw [minGain]
 
 /-- Upper bound on a single nonzero ratio by `maxGain L`. -/
 theorem le_maxGain {L : H →ₗ.[ℂ] H} {u : L.domain} (hu : (u : H) ≠ 0) :
@@ -414,7 +416,8 @@ noncomputable def opAngle (u y : H) : ℝ :=
 
 theorem opAngle_def (u y : H) :
     opAngle u y =
-      @MonotoneOperator.zeroedAngle H _ (InnerProductSpace.rclikeToReal ℂ H) u y := rfl
+      @MonotoneOperator.zeroedAngle H _ (InnerProductSpace.rclikeToReal ℂ H) u y := by
+  rw [opAngle]
 
 @[simp, grind =]
 theorem opAngle_zero_right (u : H) : opAngle u 0 = 0 :=
@@ -488,7 +491,8 @@ theorem linearSRG_def (L : H →ₗ.[ℂ] H) :
       {z | ∃ (u : L.domain) (sgn : Bool), (u : H) ≠ 0 ∧
         z = (((‖L u‖ / ‖(u : H)‖ : ℝ) : ℂ) *
           Complex.exp ((if sgn then 1 else -1) *
-            (opAngle (u : H) (L u) : ℂ) * Complex.I) : OnePoint ℂ)} := rfl
+            (opAngle (u : H) (L u) : ℂ) * Complex.I) : OnePoint ℂ)} := by
+  rw [linearSRG]
 
 @[simp]
 theorem infty_notMem_linearSRG (L : H →ₗ.[ℂ] H) : OnePoint.infty ∉ linearSRG L := by
@@ -550,16 +554,19 @@ theorem srgAnnulus_def (α : ℝ) (rMin rMax : ℝ≥0∞) :
       {z | match z with
         | OnePoint.infty => rMax = ⊤
         | OnePoint.some w =>
-          rMin ≤ ENNReal.ofReal ‖w - (α : ℂ)‖ ∧ ENNReal.ofReal ‖w - (α : ℂ)‖ ≤ rMax} := rfl
+          rMin ≤ ENNReal.ofReal ‖w - (α : ℂ)‖ ∧ ENNReal.ofReal ‖w - (α : ℂ)‖ ≤ rMax} := by
+  rw [srgAnnulus]; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem coe_mem_srgAnnulus_iff {α : ℝ} {rMin rMax : ℝ≥0∞} {w : ℂ} :
     (w : OnePoint ℂ) ∈ srgAnnulus α rMin rMax ↔
-      rMin ≤ ENNReal.ofReal ‖w - (α : ℂ)‖ ∧ ENNReal.ofReal ‖w - (α : ℂ)‖ ≤ rMax := Iff.rfl
+      rMin ≤ ENNReal.ofReal ‖w - (α : ℂ)‖ ∧ ENNReal.ofReal ‖w - (α : ℂ)‖ ≤ rMax := by
+  rw [srgAnnulus_def]; rfl
 
 @[simp, grind =]
 theorem infty_mem_srgAnnulus_iff {α : ℝ} {rMin rMax : ℝ≥0∞} :
-    OnePoint.infty ∈ srgAnnulus α rMin rMax ↔ rMax = ⊤ := Iff.rfl
+    OnePoint.infty ∈ srgAnnulus α rMin rMax ↔ rMax = ⊤ := by
+  rw [srgAnnulus_def]; rfl
 
 /-- Monotonicity of `srgAnnulus` in its radial bounds. -/
 theorem srgAnnulus_mono {α : ℝ} {rMin₁ rMin₂ rMax₁ rMax₂ : ℝ≥0∞}

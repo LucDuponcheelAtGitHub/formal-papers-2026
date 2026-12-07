@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaku Omiya, Pierre-Louis Poirion, Akiko
    Takeda, "Convergence Analysis of Randomized Subspace Normalized SGD under Heavy-Tailed
-   Noise", arXiv:2601.20399 (v1), https://arxiv.org/abs/2601.20399. Original paper copyright (c)
+   Noise", arXiv:2601.20399 (v2), https://arxiv.org/abs/2601.20399. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Probability.ProductMeasure
 Formalization of the sequential Chernoff supermartingale bound on directional Haar projection
 events (`lem:martingale-cher`), the two-parameter high-probability convergence theorem for
 Randomized Subspace SGD (`app:thm:main_highprob`), and the main high-probability convergence
-guarantee (`thm:main_highprob`) from `arXiv:2601.20399v1` under standard Lean axioms.
+guarantee (`thm:main_highprob`) from `arXiv:2601.20399v2` under standard Lean axioms.
 
 ## Main declarations
 

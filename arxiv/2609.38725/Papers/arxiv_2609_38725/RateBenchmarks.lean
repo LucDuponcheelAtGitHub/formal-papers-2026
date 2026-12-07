@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 # Stationary Asymptotic Optimal Rate and Numerical Benchmark Checks
 
 Asymptotic rate limits for stationary block erasure channels, Figure 1 benchmark verification,
-and joint intended-domain non-vacuity checks for `arXiv:2609.38725v1` under standard Lean axioms:
+and joint intended-domain non-vacuity checks for `arXiv:2609.38725v2` under standard Lean axioms:
 
 1. **Stationary asymptotic optimal rate**: convergence of $R_A(n)$, $R_{\mathrm{det}}^\star(n)$,
    $R^\star(n)$, $R_C(n)$, and $\widetilde{R}(n)$ to
@@ -49,7 +49,7 @@ and joint intended-domain non-vacuity checks for `arXiv:2609.38725v1` under stan
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section VI, Numerical Evaluation (`\label{sec:numerical-evaluation}`, Figure
   `\label{RA_vs_RC}`, L1748–1793).
 

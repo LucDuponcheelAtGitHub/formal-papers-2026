@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,26 +17,26 @@ import Mathlib.Tactic
 # Defect Sets, Boundary Claims, and Stabilization for the Noisy Min-Max Game
 
 This module formalizes the combinatorial atypical-value vertex sets, boundary rules, and
-stabilization lemma from Section 4 of Angel, Ray, and Spinka (`arXiv:2605.11539`) under standard
+stabilization lemma from Section 4 of Angel, Ray, and Spinka (`arXiv:2605.11539v1`) under standard
 Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».defectPosSetRad`, `Papers.«arxiv-2605.11539».defectNegSetRad`,
-  `Papers.«arxiv-2605.11539».posDefectSet`, `Papers.«arxiv-2605.11539».negDefectSet`:
+* `Papers.arxiv_2605_11539.defectPosSetRad`, `Papers.arxiv_2605_11539.defectNegSetRad`,
+  `Papers.arxiv_2605_11539.posDefectSet`, `Papers.arxiv_2605_11539.negDefectSet`:
   atypical-value vertex sets $S_n^+, S_n^-$.
-* `Papers.«arxiv-2605.11539».defect_boundary_rules_of_horizon`,
-  `Papers.«arxiv-2605.11539».cl_boundary_values_pos_even`,
-  `Papers.«arxiv-2605.11539».cl_boundary_values_neg_odd`,
-  `Papers.«arxiv-2605.11539».cl_boundary_values_pos_odd`,
-  `Papers.«arxiv-2605.11539».cl_boundary_values_neg_even`: boundary-value combinatorial claims
+* `Papers.arxiv_2605_11539.defect_boundary_rules_of_horizon`,
+  `Papers.arxiv_2605_11539.cl_boundary_values_pos_even`,
+  `Papers.arxiv_2605_11539.cl_boundary_values_neg_odd`,
+  `Papers.arxiv_2605_11539.cl_boundary_values_pos_odd`,
+  `Papers.arxiv_2605_11539.cl_boundary_values_neg_even`: boundary-value combinatorial claims
   (`cl:boundary-values`).
-* `Papers.«arxiv-2605.11539».posDefectUnion`, `Papers.«arxiv-2605.11539».negDefectUnion`,
-  `Papers.«arxiv-2605.11539».finiteDefectSet`, `Papers.«arxiv-2605.11539».totalDefectSet`,
-  `Papers.«arxiv-2605.11539».rootConnectedComp`, `Papers.«arxiv-2605.11539».finiteDefectRootComp`,
-  `Papers.«arxiv-2605.11539».defectRootComp`: defect unions and root-connected clusters $K_N, K$.
-* `Papers.«arxiv-2605.11539».gameValueAt_stabilizes_of_defectRootComp_subset_ball`,
-  `Papers.«arxiv-2605.11539».gameValue_stabilizes_of_defectRootComp_subset_ball`:
+* `Papers.arxiv_2605_11539.posDefectUnion`, `Papers.arxiv_2605_11539.negDefectUnion`,
+  `Papers.arxiv_2605_11539.finiteDefectSet`, `Papers.arxiv_2605_11539.totalDefectSet`,
+  `Papers.arxiv_2605_11539.rootConnectedComp`, `Papers.arxiv_2605_11539.finiteDefectRootComp`,
+  `Papers.arxiv_2605_11539.defectRootComp`: defect unions and root-connected clusters $K_N, K$.
+* `Papers.arxiv_2605_11539.gameValueAt_stabilizes_of_defectRootComp_subset_ball`,
+  `Papers.arxiv_2605_11539.gameValue_stabilizes_of_defectRootComp_subset_ball`:
   stabilization when $K \subseteq B_{2N - 2}$ (`lem:stabilization`).
 
 ## Source correspondence
@@ -45,7 +45,7 @@ Lean axioms.
   lines 513–568).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal
@@ -111,17 +111,17 @@ theorem defectNegSetRad_def {d : ℕ} (rad : ℕ → ℕ)
 
 theorem defectPosSet_def {d : ℕ} (W : ℕ → CookieSpace d → TreeVertex d → ℤ)
     (n : ℕ) (ω : CookieSpace d) :
-    defectPosSet W n ω = defectPosSetRad (fun m ↦ 2 * m) W n ω := rfl
+    defectPosSet W n ω = defectPosSetRad (fun m ↦ 2 * m) W n ω := by rfl
 
 theorem defectNegSet_def {d : ℕ} (W : ℕ → CookieSpace d → TreeVertex d → ℤ)
     (n : ℕ) (ω : CookieSpace d) :
-    defectNegSet W n ω = defectNegSetRad (fun m ↦ 2 * m) W n ω := rfl
+    defectNegSet W n ω = defectNegSetRad (fun m ↦ 2 * m) W n ω := by rfl
 
 theorem posDefectSet_def {d : ℕ} (n : ℕ) (ω : CookieSpace d) :
-    posDefectSet n ω = defectPosSet (fun m η v ↦ gameValueAt m η v) n ω := rfl
+    posDefectSet n ω = defectPosSet (fun m η v ↦ gameValueAt m η v) n ω := by rfl
 
 theorem negDefectSet_def {d : ℕ} (n : ℕ) (ω : CookieSpace d) :
-    negDefectSet n ω = defectNegSet (fun m η v ↦ gameValueAt m η v) n ω := rfl
+    negDefectSet n ω = defectNegSet (fun m η v ↦ gameValueAt m η v) n ω := by rfl
 
 @[simp, grind =]
 theorem mem_defectPosSetRad_iff {d : ℕ} {rad : ℕ → ℕ}
@@ -405,10 +405,10 @@ theorem negDefectUnion_def {d : ℕ} (N : ℕ) (ω : CookieSpace d) :
   simp [negDefectUnion]
 
 theorem finiteDefectSet_def {d : ℕ} (N : ℕ) (ω : CookieSpace d) :
-    finiteDefectSet N ω = posDefectUnion N ω ∪ negDefectUnion N ω := rfl
+    finiteDefectSet N ω = posDefectUnion N ω ∪ negDefectUnion N ω := by rfl
 
 theorem totalDefectSet_def {d : ℕ} (ω : CookieSpace d) :
-    totalDefectSet ω = {v | ∃ n : ℕ, v ∈ posDefectSet n ω ∨ v ∈ negDefectSet n ω} := rfl
+    totalDefectSet ω = {v | ∃ n : ℕ, v ∈ posDefectSet n ω ∨ v ∈ negDefectSet n ω} := by rfl
 
 @[simp, grind =]
 theorem mem_posDefectUnion_iff {d N : ℕ} {ω : CookieSpace d} {v : TreeVertex d} :
@@ -436,7 +436,8 @@ theorem mem_finiteDefectSet_iff {d N : ℕ} {ω : CookieSpace d} {v : TreeVertex
     · exact Or.inr ⟨n, hn, hv⟩
 
 theorem mem_totalDefectSet_iff {d : ℕ} {ω : CookieSpace d} {v : TreeVertex d} :
-    v ∈ totalDefectSet ω ↔ ∃ n : ℕ, v ∈ posDefectSet n ω ∨ v ∈ negDefectSet n ω := Iff.rfl
+    v ∈ totalDefectSet ω ↔ ∃ n : ℕ, v ∈ posDefectSet n ω ∨ v ∈ negDefectSet n ω := by
+  exact Iff.rfl
 
 theorem finiteDefectSet_subset_ball {d : ℕ} (N : ℕ) (ω : CookieSpace d) :
     finiteDefectSet N ω ⊆ treeBall d (2 * N) := by
@@ -464,10 +465,10 @@ def defectRootComp {d : ℕ} (ω : CookieSpace d) : Set (TreeVertex d) :=
   rootConnectedComp (totalDefectSet ω)
 
 theorem rootConnectedComp_def {d : ℕ} (S : Set (TreeVertex d)) :
-    rootConnectedComp S = {v : TreeVertex d | ∀ u : TreeVertex d, u <+: v → u ∈ S} := rfl
+    rootConnectedComp S = {v : TreeVertex d | ∀ u : TreeVertex d, u <+: v → u ∈ S} := by rfl
 
 theorem defectRootComp_def {d : ℕ} (ω : CookieSpace d) :
-    defectRootComp ω = rootConnectedComp (totalDefectSet ω) := rfl
+    defectRootComp ω = rootConnectedComp (totalDefectSet ω) := by rfl
 
 theorem mem_finiteDefectRootComp_iff {d N : ℕ} {ω : CookieSpace d} {v : TreeVertex d} :
     v ∈ finiteDefectRootComp N ω ↔

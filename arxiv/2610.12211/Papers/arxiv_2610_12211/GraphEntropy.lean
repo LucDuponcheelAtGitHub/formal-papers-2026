@@ -22,8 +22,8 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # General Acceptance Sets, Graph Entropies, and Constructive Dyadic Interval-Order Gap
 
-Formalizes the lower-bound and constructive-gap half of Proposition 5 (`\label{prop:general}`)
-and its Appendix I proof (`\label{app:calls}`) from `arXiv:2610.12211v1` strictly under standard
+Formalizes the lower-bound and constructive-gap half of Proposition 5 (Section 2.2)
+and its Appendix I proof from `arXiv:2610.12211v1` strictly under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - Independent-set acceptance `graphIndAcc`, proper colorings `SimpleGraph.IsProperColoring`,
   base-2 coloring entropy `coloringEntropy`, chromatic entropy `chromaticEntropy`, and Körner's
@@ -357,7 +357,7 @@ lemma stableSetPolytope_nonneg {Θ : Type*} (G : SimpleGraph Θ) {a : Θ → ℝ
     (ha : a ∈ PaperLib.SimpleGraph.stableSetPolytope G) (θ : Θ) : 0 ≤ a θ :=
   (PaperLib.SimpleGraph.stableSetPolytope_subset_fractionalStableSetPolytope G ha).1 θ
 
-lemma stableSetPolytope_le_one {Θ : Type*} (G : SimpleGraph Θ) {a : Θ → ℝ}
+private lemma stableSetPolytope_le_one {Θ : Type*} (G : SimpleGraph Θ) {a : Θ → ℝ}
     (ha : a ∈ PaperLib.SimpleGraph.stableSetPolytope G) (θ : Θ) : a θ ≤ 1 :=
   PaperLib.SimpleGraph.le_one_of_mem_fractionalStableSetPolytope
     (PaperLib.SimpleGraph.stableSetPolytope_subset_fractionalStableSetPolytope G ha) θ

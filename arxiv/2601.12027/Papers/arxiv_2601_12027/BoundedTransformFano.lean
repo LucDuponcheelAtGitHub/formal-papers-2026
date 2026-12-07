@@ -17,20 +17,22 @@ import Papers.arxiv_2601_12027.InteractiveFano
 # Generalized Interactive Fano Inequality for Bounded Loss Transforms
 
 This module formalizes the generalized interactive Fano inequality for arbitrary `[0, 1]`-valued
-measurable transforms of the loss via randomized one-bit statistics, together with its two-sided
-sublevel interval characterization, randomized indicator recovery almost-everywhere identity,
-one-sided calibrated threshold infimum corollaries, and recovery of the quantile Fano bound.
+measurable transforms of the loss via randomized one-bit statistics under the Polyanskiy–Wu Csiszár
+$f$-divergence `csiszarFDiv`, together with its two-sided sublevel interval characterization,
+randomized indicator recovery almost-everywhere identity, one-sided calibrated threshold infimum
+corollaries, and recovery of the quantile Fano bound.
 
 ## Main declarations
 
 * `Papers.arxiv_2601_12027.generalized_interactive_fano_binaryFDiv`,
   `Papers.arxiv_2601_12027.generalized_interactive_fano_binaryFDiv_kernel`: Bernoulli
-  $f$-divergence upper bound `binaryFDiv f (transformProb ...) (benchmarkTransformProb ...) ≤ B`.
+  $f$-divergence upper bound
+  `csiszarBinaryFDiv f (transformProb ...) (benchmarkTransformProb ...) ≤ B`.
 * `Papers.arxiv_2601_12027.generalized_interactive_fano`,
   `Papers.arxiv_2601_12027.generalized_interactive_fano_kernel`,
   `Papers.arxiv_2601_12027.generalized_interactive_fano_Icc`: two-sided sublevel interval
-  containment in `[binaryFDivSublevelInf f B b, binaryFDivSublevelSup f B b]` and affine rescaling
-  for `[a, b]`-valued transforms.
+  containment in `[csiszarBinaryFDivSublevelInf f B b, csiszarBinaryFDivSublevelSup f B b]` and
+  affine rescaling for `[a, b]`-valued transforms.
 * `Papers.arxiv_2601_12027.randomized_indicator_ae_eq`: almost-sure equivalence of the
   randomized one-bit statistic `1{U ≤ 1{L < Δ}}` with the hard indicator `1{L < Δ}` for
   `U ~ Unif[0, 1]`.
@@ -50,8 +52,7 @@ one-sided calibrated threshold infimum corollaries, and recovery of the quantile
 ## Source correspondence
 
 * `bare_jrnl.tex` (`arXiv:2601.12027v1`, Section 6,
-  , , and Remarks on indicator
-  recovery and quantile recovery).
+  Theorem 2, Corollary 1, and Remarks 3–5 on indicator recovery and quantile recovery).
 
 ## Formalization Notes
 
@@ -92,7 +93,8 @@ private lemma map_randomizedBit_eq_bernoulli {Ω : Type*} [MeasurableSpace Ω]
     let ν : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
     let Φ : Ω × ℝ → Bool := fun x ↦ if x.2 ≤ g x.1 then true else false
     (P.prod ν).map Φ =
-      bernoulliMeasure true false ⟨∫ ω, g ω ∂P, integral_mem_Icc_of_mem_Icc P hgb⟩ := by
+      bernoulliMeasure true false
+        ⟨∫ ω, g ω ∂P, integral_mem_Icc_of_mem_Icc P hgm.aestronglyMeasurable hgb⟩ := by
   intro ν Φ
   have hν : IsProbabilityMeasure ν := isProbabilityMeasure_unitUniform
   have hs : MeasurableSet {x : Ω × ℝ | x.2 ≤ g x.1} :=
@@ -100,7 +102,8 @@ private lemma map_randomizedBit_eq_bernoulli {Ω : Type*} [MeasurableSpace Ω]
   have hΦ : Measurable Φ := Measurable.ite hs measurable_const measurable_const
   have hmap_prob : IsProbabilityMeasure ((P.prod ν).map Φ) :=
     (Measure.isProbabilityMeasure_map_iff hΦ.aemeasurable).mpr inferInstance
-  let q : unitInterval := ⟨∫ ω, g ω ∂P, integral_mem_Icc_of_mem_Icc P hgb⟩
+  let q : unitInterval :=
+    ⟨∫ ω, g ω ∂P, integral_mem_Icc_of_mem_Icc P hgm.aestronglyMeasurable hgb⟩
   have htrue : ((P.prod ν).map Φ) {true} = bernoulliMeasure true false q {true} := by
     have hpre : Φ ⁻¹' {true} = {x : Ω × ℝ | x.2 ≤ g x.1} := by
       ext x
@@ -138,7 +141,7 @@ private lemma map_randomizedBit_eq_bernoulli {Ω : Type*} [MeasurableSpace Ω]
 /-- **Generalized interactive Fano inequality (Bernoulli divergence form)**: for any convex
 `f : ℝ → ℝ` on `(0, ∞)` with `f 1 = 0` and any measurable `[0, 1]`-valued transform `φ`, the
 binary $f$-divergence between `transformProb μ κ L φ hφb` and `benchmarkTransformProb μ Q L φ hφb`
-is at most `fDiv f (μ ⊗ₘ κ) (μ.prod Q)`. -/
+is at most `csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)`. -/
 theorem generalized_interactive_fano_binaryFDiv {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -147,8 +150,9 @@ theorem generalized_interactive_fano_binaryFDiv {ℳ 𝒳 : Type*}
     (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    binaryFDiv f (transformProb μ κ L φ hφb) (benchmarkTransformProb μ Q L φ hφb) ≤
-      fDiv f (μ ⊗ₘ κ) (μ.prod Q) := by
+    csiszarBinaryFDiv f (transformProb μ κ L hL φ hφm hφb)
+        (benchmarkTransformProb μ Q L hL φ hφm hφb) ≤
+      csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) := by
   let ν : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
   have hν : IsProbabilityMeasure ν := isProbabilityMeasure_unitUniform
   let Φ : (ℳ × 𝒳) × ℝ → Bool := fun x ↦ if x.2 ≤ φ (L x.1) then true else false
@@ -156,39 +160,40 @@ theorem generalized_interactive_fano_binaryFDiv {ℳ 𝒳 : Type*}
     Measurable.ite (measurableSet_le measurable_snd (hφm.comp (hL.comp measurable_fst)))
       measurable_const measurable_const
   have hmapP : ((μ ⊗ₘ κ).prod ν).map Φ =
-      bernoulliMeasure true false (transformProb μ κ L φ hφb) := by
+      bernoulliMeasure true false (transformProb μ κ L hL φ hφm hφb) := by
     simpa [transformProb_def, transformExpectation_def, ν, Φ] using
       map_randomizedBit_eq_bernoulli (μ ⊗ₘ κ) (hφm.comp hL) (fun p ↦ hφb (L p))
   have hmapQ : ((μ.prod Q).prod ν).map Φ =
-      bernoulliMeasure true false (benchmarkTransformProb μ Q L φ hφb) := by
+      bernoulliMeasure true false (benchmarkTransformProb μ Q L hL φ hφm hφb) := by
     simpa [benchmarkTransformProb_def, benchmarkTransformExpectation_def, ν, Φ] using
       map_randomizedBit_eq_bernoulli (μ.prod Q) (hφm.comp hL) (fun p ↦ hφb (L p))
-  rw [binaryFDiv_def, ← hmapP, ← hmapQ]
+  rw [csiszarBinaryFDiv_def, ← hmapP, ← hmapQ]
   exact randomized_map_fDiv_le hf hf1 (μ ⊗ₘ κ) (μ.prod Q) ν hΦ
 
 /-- **Generalized interactive Fano inequality (Bernoulli divergence, kernel-integral form)**:
-under `CountableOrCountablyGenerated ℳ 𝒳`, the binary $f$-divergence between
-`transformProb μ κ L φ hφb` and `benchmarkTransformProb μ Q L φ hφb` is at most
-`∫⁻ m, fDiv f (κ m) Q ∂μ`. -/
+on arbitrary measurable spaces, the binary $f$-divergence between
+`transformProb μ κ L hL φ hφm hφb` and `benchmarkTransformProb μ Q L hL φ hφm hφb` is at most
+`∫⁻ m, csiszarFDiv f (κ m) Q ∂μ`. -/
 theorem generalized_interactive_fano_binaryFDiv_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    binaryFDiv f (transformProb μ κ L φ hφb) (benchmarkTransformProb μ Q L φ hφb) ≤
-      ∫⁻ m, fDiv f (κ m) Q ∂μ := by
-  rw [← fDiv_compProd_prod_const hf hf1 μ κ Q]
-  exact generalized_interactive_fano_binaryFDiv hf hf1 μ κ Q L hL φ hφm hφb
+    csiszarBinaryFDiv f (transformProb μ κ L hL φ hφm hφb)
+        (benchmarkTransformProb μ Q L hL φ hφm hφb) ≤
+      ∫⁻ m, csiszarFDiv f (κ m) Q ∂μ :=
+  (generalized_interactive_fano_binaryFDiv hf hf1 μ κ Q L hL φ hφm hφb).trans
+    (csiszarFDiv_compProd_prod_le hf hf1 μ κ Q)
 
 /-- **Generalized interactive Fano inequality (two-sided sublevel interval)**: for any convex
 `f : ℝ → ℝ` on `(0, ∞)` with `f 1 = 0` and any measurable `[0, 1]`-valued transform `φ`, the
-prior-predictive transformed expectation `transformProb μ κ L φ hφb` lies in the closed sublevel
-interval `[binaryFDivSublevelInf f B b, binaryFDivSublevelSup f B b]` where
-`B = fDiv f (μ ⊗ₘ κ) (μ.prod Q)` and `b = benchmarkTransformProb μ Q L φ hφb`. -/
+prior-predictive transformed expectation `transformProb μ κ L hL φ hφm hφb` lies in the closed
+sublevel interval `[csiszarBinaryFDivSublevelInf f B b, csiszarBinaryFDivSublevelSup f B b]`
+where `B = csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)` and
+`b = benchmarkTransformProb μ Q L hL φ hφm hφb`. -/
 theorem generalized_interactive_fano {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -197,40 +202,39 @@ theorem generalized_interactive_fano {ℳ 𝒳 : Type*}
     (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    (transformProb μ κ L φ hφb : ℝ) ∈
+    (transformProb μ κ L hL φ hφm hφb : ℝ) ∈
       Set.Icc
-        (binaryFDivSublevelInf f (fDiv f (μ ⊗ₘ κ) (μ.prod Q))
-          (benchmarkTransformProb μ Q L φ hφb))
-        (binaryFDivSublevelSup f (fDiv f (μ ⊗ₘ κ) (μ.prod Q))
-          (benchmarkTransformProb μ Q L φ hφb)) :=
-  (mem_Icc_binaryFDivSublevel_iff hf hf1 _ _ _).mpr
+        (csiszarBinaryFDivSublevelInf f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q))
+          (benchmarkTransformProb μ Q L hL φ hφm hφb))
+        (csiszarBinaryFDivSublevelSup f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q))
+          (benchmarkTransformProb μ Q L hL φ hφm hφb)) :=
+  (mem_Icc_csiszarBinaryFDivSublevel_iff hf hf1 _ _ _).mpr
     (generalized_interactive_fano_binaryFDiv hf hf1 μ κ Q L hL φ hφm hφb)
 
 /-- **Generalized interactive Fano inequality (two-sided sublevel interval, kernel-integral form)**:
-under `CountableOrCountablyGenerated ℳ 𝒳`, `transformProb μ κ L φ hφb` lies in
-`[binaryFDivSublevelInf f B b, binaryFDivSublevelSup f B b]` where `B = ∫⁻ m, fDiv f (κ m) Q ∂μ`
-and `b = benchmarkTransformProb μ Q L φ hφb`. -/
+on arbitrary measurable spaces, `transformProb μ κ L hL φ hφm hφb` lies in
+`[csiszarBinaryFDivSublevelInf f B b, csiszarBinaryFDivSublevelSup f B b]` where
+`B = ∫⁻ m, csiszarFDiv f (κ m) Q ∂μ` and `b = benchmarkTransformProb μ Q L hL φ hφm hφb`. -/
 theorem generalized_interactive_fano_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    (transformProb μ κ L φ hφb : ℝ) ∈
+    (transformProb μ κ L hL φ hφm hφb : ℝ) ∈
       Set.Icc
-        (binaryFDivSublevelInf f (∫⁻ m, fDiv f (κ m) Q ∂μ)
-          (benchmarkTransformProb μ Q L φ hφb))
-        (binaryFDivSublevelSup f (∫⁻ m, fDiv f (κ m) Q ∂μ)
-          (benchmarkTransformProb μ Q L φ hφb)) :=
-  (mem_Icc_binaryFDivSublevel_iff hf hf1 _ _ _).mpr
+        (csiszarBinaryFDivSublevelInf f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ)
+          (benchmarkTransformProb μ Q L hL φ hφm hφb))
+        (csiszarBinaryFDivSublevelSup f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ)
+          (benchmarkTransformProb μ Q L hL φ hφm hφb)) :=
+  (mem_Icc_csiszarBinaryFDivSublevel_iff hf hf1 _ _ _).mpr
     (generalized_interactive_fano_binaryFDiv_kernel hf hf1 μ κ Q L hL φ hφm hφb)
 
 /-- **Generalized interactive Fano inequality for `[a, b]`-valued transforms**: for `a < b` and any
 measurable `φ : ℝ → ℝ` taking values in `Set.Icc a b`, affine rescaling to `[0, 1]` bounds
-`transformExpectation μ κ L φ` within the rescaled `fDiv` sublevel interval. -/
+`transformExpectation μ κ L φ` within the rescaled `csiszarFDiv` sublevel interval. -/
 theorem generalized_interactive_fano_Icc {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -242,11 +246,13 @@ theorem generalized_interactive_fano_Icc {ℳ 𝒳 : Type*}
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc a b) :
     transformExpectation μ κ L φ ∈
       Set.Icc
-        (a + (b - a) * binaryFDivSublevelInf f (fDiv f (μ ⊗ₘ κ) (μ.prod Q))
-          (benchmarkTransformProb μ Q L (fun r ↦ (φ r - a) / (b - a))
+        (a + (b - a) * csiszarBinaryFDivSublevelInf f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q))
+          (benchmarkTransformProb μ Q L hL (fun r ↦ (φ r - a) / (b - a))
+            ((hφm.sub measurable_const).div_const (b - a))
             (affineRescale_mem_Icc hab hφb)))
-        (a + (b - a) * binaryFDivSublevelSup f (fDiv f (μ ⊗ₘ κ) (μ.prod Q))
-          (benchmarkTransformProb μ Q L (fun r ↦ (φ r - a) / (b - a))
+        (a + (b - a) * csiszarBinaryFDivSublevelSup f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q))
+          (benchmarkTransformProb μ Q L hL (fun r ↦ (φ r - a) / (b - a))
+            ((hφm.sub measurable_const).div_const (b - a))
             (affineRescale_mem_Icc hab hφb))) := by
   let ψ : ℝ → ℝ := fun r ↦ (φ r - a) / (b - a)
   have hψm : Measurable ψ := (hφm.sub measurable_const).div_const (b - a)
@@ -258,7 +264,7 @@ theorem generalized_interactive_fano_Icc {ℳ 𝒳 : Type*}
     rw [Real.norm_eq_abs, abs_le]
     exact ⟨by linarith [neg_abs_le a, (hφb (L p)).1, abs_nonneg b],
       by linarith [le_abs_self b, (hφb (L p)).2, abs_nonneg a]⟩
-  have hexp : (transformProb μ κ L ψ hψb : ℝ) =
+  have hexp : (transformProb μ κ L hL ψ hψm hψb : ℝ) =
       (transformExpectation μ κ L φ - a) / (b - a) := by
     rw [coe_transformProb, transformExpectation_def, transformExpectation_def]
     dsimp [ψ]
@@ -299,8 +305,9 @@ theorem randomized_indicator_ae_eq {ℳ 𝒳 : Type*}
   · simp [hL, hu_pos]
 
 /-- **Pointwise calibrated bounded-transform Fano bound**: if
-`fDiv f (μ ⊗ₘ κ) (μ.prod Q) < thresholdFDiv f θ (benchmarkTransformProb μ Q L φ hφb)`, then
-`(transformProb μ κ L φ hφb : ℝ) ≤ (θ : ℝ)`. -/
+`csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+  csiszarThresholdFDiv f θ (benchmarkTransformProb μ Q L hL φ hφm hφb)`, then
+`(transformProb μ κ L hL φ hφm hφb : ℝ) ≤ (θ : ℝ)`. -/
 theorem boundedTransform_fano_calibrated_pointwise {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -310,19 +317,19 @@ theorem boundedTransform_fano_calibrated_pointwise {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1)
     (θ : unitInterval)
-    (hlt : fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-      thresholdFDiv f θ (benchmarkTransformProb μ Q L φ hφb)) :
-    (transformProb μ κ L φ hφb : ℝ) ≤ (θ : ℝ) :=
-  le_of_binaryFDiv_le_of_lt_thresholdFDiv hf hf1
+    (hlt : csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+      csiszarThresholdFDiv f θ (benchmarkTransformProb μ Q L hL φ hφm hφb)) :
+    (transformProb μ κ L hL φ hφm hφb : ℝ) ≤ (θ : ℝ) :=
+  le_of_csiszarBinaryFDiv_le_of_lt_csiszarThresholdFDiv hf hf1
     (generalized_interactive_fano_binaryFDiv hf hf1 μ κ Q L hL φ hφm hφb) hlt
 
-/-- **Pointwise calibrated bounded-transform Fano bound (kernel-integral form)**: under
-`CountableOrCountablyGenerated ℳ 𝒳`, if
-`(∫⁻ m, fDiv f (κ m) Q ∂μ) < thresholdFDiv f θ (benchmarkTransformProb μ Q L φ hφb)`, then
-`(transformProb μ κ L φ hφb : ℝ) ≤ (θ : ℝ)`. -/
+/-- **Pointwise calibrated bounded-transform Fano bound (kernel-integral form)**: on arbitrary
+measurable spaces, if
+`(∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+  csiszarThresholdFDiv f θ (benchmarkTransformProb μ Q L hL φ hφm hφb)`, then
+`(transformProb μ κ L hL φ hφm hφb : ℝ) ≤ (θ : ℝ)`. -/
 theorem boundedTransform_fano_calibrated_kernel_pointwise {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
@@ -330,15 +337,16 @@ theorem boundedTransform_fano_calibrated_kernel_pointwise {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1)
     (θ : unitInterval)
-    (hlt : (∫⁻ m, fDiv f (κ m) Q ∂μ) <
-      thresholdFDiv f θ (benchmarkTransformProb μ Q L φ hφb)) :
-    (transformProb μ κ L φ hφb : ℝ) ≤ (θ : ℝ) := by
-  rw [← fDiv_compProd_prod_const hf hf1 μ κ Q] at hlt
-  exact boundedTransform_fano_calibrated_pointwise hf hf1 μ κ Q L hL φ hφm hφb θ hlt
+    (hlt : (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+      csiszarThresholdFDiv f θ (benchmarkTransformProb μ Q L hL φ hφm hφb)) :
+    (transformProb μ κ L hL φ hφm hφb : ℝ) ≤ (θ : ℝ) :=
+  boundedTransform_fano_calibrated_pointwise hf hf1 μ κ Q L hL φ hφm hφb θ
+    (lt_of_le_of_lt (csiszarFDiv_compProd_prod_le hf hf1 μ κ Q) hlt)
 
-/-- **One-sided calibrated bounded-transform Fano bound**: `(transformProb μ κ L φ hφb : ℝ)` is
-bounded above by the `[0, 1]`-infimum of all `θ ∈ [0, 1]` for which some reference `Q` satisfies
-`fDiv f (μ ⊗ₘ κ) (μ.prod Q) < thresholdFDiv f θ (benchmarkTransformProb μ Q L φ hφb)`. -/
+/-- **One-sided calibrated bounded-transform Fano bound**: `(transformProb μ κ L hL φ hφm hφb : ℝ)`
+is bounded above by the `[0, 1]`-infimum of all `θ ∈ [0, 1]` for which some reference `Q` satisfies
+`csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+  csiszarThresholdFDiv f θ (benchmarkTransformProb μ Q L hL φ hφm hφb)`. -/
 theorem boundedTransform_fano_calibrated {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -346,42 +354,42 @@ theorem boundedTransform_fano_calibrated {ℳ 𝒳 : Type*}
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    (transformProb μ κ L φ hφb : ℝ) ≤
+    (transformProb μ κ L hL φ hφm hφb : ℝ) ≤
       sInf (insert (1 : ℝ) {x : ℝ | ∃ hx : x ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-            thresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L φ hφb)}) := by
+          csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+            csiszarThresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L hL φ hφm hφb)}) := by
   refine le_csInf ⟨1, Set.mem_insert _ _⟩ ?_
   rintro x (rfl | ⟨hx, Q, _, hlt⟩)
-  · exact (transformProb μ κ L φ hφb).2.2
+  · exact (transformProb μ κ L hL φ hφm hφb).2.2
   · exact boundedTransform_fano_calibrated_pointwise hf hf1 μ κ Q L hL φ hφm hφb ⟨x, hx⟩ hlt
 
-/-- **One-sided calibrated bounded-transform Fano bound (kernel-integral form)**: under
-`CountableOrCountablyGenerated ℳ 𝒳`, `(transformProb μ κ L φ hφb : ℝ)` is bounded above by the
-`[0, 1]`-infimum of all `θ ∈ [0, 1]` for which some reference `Q` satisfies
-`(∫⁻ m, fDiv f (κ m) Q ∂μ) < thresholdFDiv f θ (benchmarkTransformProb μ Q L φ hφb)`. -/
+/-- **One-sided calibrated bounded-transform Fano bound (kernel-integral form)**: on arbitrary
+measurable spaces, `(transformProb μ κ L hL φ hφm hφb : ℝ)` is bounded above by the `[0, 1]`-infimum
+of all `θ ∈ [0, 1]` for which some reference `Q` satisfies
+`(∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+  csiszarThresholdFDiv f θ (benchmarkTransformProb μ Q L hL φ hφm hφb)`. -/
 theorem boundedTransform_fano_calibrated_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    (transformProb μ κ L φ hφb : ℝ) ≤
+    (transformProb μ κ L hL φ hφm hφb : ℝ) ≤
       sInf (insert (1 : ℝ) {x : ℝ | ∃ hx : x ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          (∫⁻ m, fDiv f (κ m) Q ∂μ) <
-            thresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L φ hφb)}) := by
+          (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+            csiszarThresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L hL φ hφm hφb)}) := by
   refine le_csInf ⟨1, Set.mem_insert _ _⟩ ?_
   rintro x (rfl | ⟨hx, Q, _, hlt⟩)
-  · exact (transformProb μ κ L φ hφb).2.2
+  · exact (transformProb μ κ L hL φ hφm hφb).2.2
   · exact boundedTransform_fano_calibrated_kernel_pointwise
       hf hf1 μ κ Q L hL φ hφm hφb ⟨x, hx⟩ hlt
 
 /-- **One-sided calibrated bounded-transform Fano bound on nonempty threshold sets**: whenever the
-admissible threshold set is nonempty, `(transformProb μ κ L φ hφb : ℝ)` is bounded above by its
-direct `sInf`. -/
+admissible threshold set is nonempty, `(transformProb μ κ L hL φ hφm hφb : ℝ)` is bounded above by
+its direct `sInf`. -/
 theorem boundedTransform_fano_calibrated_of_nonempty {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -391,23 +399,23 @@ theorem boundedTransform_fano_calibrated_of_nonempty {ℳ 𝒳 : Type*}
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1)
     (hne : {x : ℝ | ∃ hx : x ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-            thresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L φ hφb)}.Nonempty) :
-    (transformProb μ κ L φ hφb : ℝ) ≤
+          csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+            csiszarThresholdFDiv f ⟨x, hx⟩
+              (benchmarkTransformProb μ Q L hL φ hφm hφb)}.Nonempty) :
+    (transformProb μ κ L hL φ hφm hφb : ℝ) ≤
       sInf {x : ℝ | ∃ hx : x ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-            thresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L φ hφb)} := by
+          csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+            csiszarThresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L hL φ hφm hφb)} := by
   refine le_csInf hne ?_
   rintro x ⟨hx, Q, _, hlt⟩
   exact boundedTransform_fano_calibrated_pointwise hf hf1 μ κ Q L hL φ hφm hφb ⟨x, hx⟩ hlt
 
 /-- **One-sided calibrated bounded-transform Fano bound on nonempty threshold sets (kernel-integral
-form)**: under `CountableOrCountablyGenerated ℳ 𝒳`, whenever the admissible threshold set is
-nonempty, `(transformProb μ κ L φ hφb : ℝ)` is bounded above by its direct `sInf`. -/
+form)**: on arbitrary measurable spaces, whenever the admissible threshold set is nonempty,
+`(transformProb μ κ L hL φ hφm hφb : ℝ)` is bounded above by its direct `sInf`. -/
 theorem boundedTransform_fano_calibrated_kernel_of_nonempty {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
@@ -415,13 +423,14 @@ theorem boundedTransform_fano_calibrated_kernel_of_nonempty {ℳ 𝒳 : Type*}
     (φ : ℝ → ℝ) (hφm : Measurable φ) (hφb : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1)
     (hne : {x : ℝ | ∃ hx : x ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          (∫⁻ m, fDiv f (κ m) Q ∂μ) <
-            thresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L φ hφb)}.Nonempty) :
-    (transformProb μ κ L φ hφb : ℝ) ≤
+          (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+            csiszarThresholdFDiv f ⟨x, hx⟩
+              (benchmarkTransformProb μ Q L hL φ hφm hφb)}.Nonempty) :
+    (transformProb μ κ L hL φ hφm hφb : ℝ) ≤
       sInf {x : ℝ | ∃ hx : x ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          (∫⁻ m, fDiv f (κ m) Q ∂μ) <
-            thresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L φ hφb)} := by
+          (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+            csiszarThresholdFDiv f ⟨x, hx⟩ (benchmarkTransformProb μ Q L hL φ hφm hφb)} := by
   refine le_csInf hne ?_
   rintro x ⟨hx, Q, _, hlt⟩
   exact boundedTransform_fano_calibrated_kernel_pointwise
@@ -430,7 +439,7 @@ theorem boundedTransform_fano_calibrated_kernel_of_nonempty {ℳ 𝒳 : Type*}
 /-- **One-sided calibrated bounded-transform Fano bound for nonnegative losses**: for any
 measurable nonnegative loss `L` and measurable `φ` mapping `[0, ∞)` into `[0, 1]`,
 `transformExpectation μ κ L φ` is bounded above by the `[0, 1]`-infimum over all `θ ∈ [0, 1]` and
-`Q` with `fDiv f (μ ⊗ₘ κ) (μ.prod Q) < thresholdFDiv f θ ρ_{φ, Q}`. -/
+`Q` with `csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) < csiszarThresholdFDiv f θ ρ_{φ, Q}`. -/
 theorem boundedTransform_fano_calibrated_nonneg {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -441,10 +450,10 @@ theorem boundedTransform_fano_calibrated_nonneg {ℳ 𝒳 : Type*}
     transformExpectation μ κ L φ ≤
       sInf (insert (1 : ℝ) {x : ℝ | ∃ hx : x ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-            thresholdFDiv f ⟨x, hx⟩
+          csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+            csiszarThresholdFDiv f ⟨x, hx⟩
               ⟨benchmarkTransformExpectation μ Q L φ,
-                benchmarkTransformExpectation_mem_Icc_of_mem μ Q L
+                benchmarkTransformExpectation_mem_Icc_of_mem μ Q L hL hφm
                   fun p ↦ hφb (L p) (hL_nn p)⟩}) := by
   let φ₀ : ℝ → ℝ := fun r ↦ φ (max r 0)
   have hφ₀m : Measurable φ₀ := hφm.comp (measurable_id.max measurable_const)
@@ -452,13 +461,13 @@ theorem boundedTransform_fano_calibrated_nonneg {ℳ 𝒳 : Type*}
   have hpt : ∀ p, φ₀ (L p) = φ (L p) := fun p ↦ by
     dsimp [φ₀]
     rw [max_eq_left (hL_nn p)]
-  have hexp : transformExpectation μ κ L φ = (transformProb μ κ L φ₀ hφ₀b : ℝ) := by
+  have hexp : transformExpectation μ κ L φ = (transformProb μ κ L hL φ₀ hφ₀m hφ₀b : ℝ) := by
     rw [coe_transformProb, transformExpectation_def, transformExpectation_def]
     simp_rw [hpt]
   have hbench : ∀ (Q : Measure 𝒳) [IsProbabilityMeasure Q],
-      benchmarkTransformProb μ Q L φ₀ hφ₀b =
+      benchmarkTransformProb μ Q L hL φ₀ hφ₀m hφ₀b =
         ⟨benchmarkTransformExpectation μ Q L φ,
-          benchmarkTransformExpectation_mem_Icc_of_mem μ Q L
+          benchmarkTransformExpectation_mem_Icc_of_mem μ Q L hL hφm
             fun p ↦ hφb (L p) (hL_nn p)⟩ := fun Q _ ↦ by
     ext
     simp only [coe_benchmarkTransformProb, benchmarkTransformExpectation_def]
@@ -471,13 +480,12 @@ theorem boundedTransform_fano_calibrated_nonneg {ℳ 𝒳 : Type*}
   rw [hbench Q]
 
 /-- **One-sided calibrated bounded-transform Fano bound for nonnegative losses (kernel-integral
-form)**: under `CountableOrCountablyGenerated ℳ 𝒳`, for any measurable nonnegative loss `L` and
-measurable `φ` mapping `[0, ∞)` into `[0, 1]`, `transformExpectation μ κ L φ` is bounded above by
-the `[0, 1]`-infimum over all `θ ∈ [0, 1]` and `Q` with
-`(∫⁻ m, fDiv f (κ m) Q ∂μ) < thresholdFDiv f θ ρ_{φ, Q}`. -/
+form)**: on arbitrary measurable spaces, for any measurable nonnegative loss `L` and measurable `φ`
+mapping `[0, ∞)` into `[0, 1]`, `transformExpectation μ κ L φ` is bounded above by the
+`[0, 1]`-infimum over all `θ ∈ [0, 1]` and `Q` with
+`(∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) < csiszarThresholdFDiv f θ ρ_{φ, Q}`. -/
 theorem boundedTransform_fano_calibrated_nonneg_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
@@ -486,16 +494,35 @@ theorem boundedTransform_fano_calibrated_nonneg_kernel {ℳ 𝒳 : Type*}
     transformExpectation μ κ L φ ≤
       sInf (insert (1 : ℝ) {x : ℝ | ∃ hx : x ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          (∫⁻ m, fDiv f (κ m) Q ∂μ) <
-            thresholdFDiv f ⟨x, hx⟩
+          (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) <
+            csiszarThresholdFDiv f ⟨x, hx⟩
               ⟨benchmarkTransformExpectation μ Q L φ,
-                benchmarkTransformExpectation_mem_Icc_of_mem μ Q L
+                benchmarkTransformExpectation_mem_Icc_of_mem μ Q L hL hφm
                   fun p ↦ hφb (L p) (hL_nn p)⟩}) := by
-  refine (boundedTransform_fano_calibrated_nonneg hf hf1 μ κ L hL hL_nn φ hφm hφb).trans_eq ?_
-  congr 2
-  ext x
-  refine exists_congr fun hx ↦ exists_congr fun Q ↦ exists_congr fun hQ ↦ ?_
-  rw [fDiv_compProd_prod_const hf hf1 μ κ Q]
+  let φ₀ : ℝ → ℝ := fun r ↦ φ (max r 0)
+  have hφ₀m : Measurable φ₀ := hφm.comp (measurable_id.max measurable_const)
+  have hφ₀b : ∀ r, φ₀ r ∈ Set.Icc (0 : ℝ) 1 := fun r ↦ hφb (max r 0) (le_max_right r 0)
+  have hpt : ∀ p, φ₀ (L p) = φ (L p) := fun p ↦ by
+    dsimp [φ₀]
+    rw [max_eq_left (hL_nn p)]
+  have hexp : transformExpectation μ κ L φ = (transformProb μ κ L hL φ₀ hφ₀m hφ₀b : ℝ) := by
+    rw [coe_transformProb, transformExpectation_def, transformExpectation_def]
+    simp_rw [hpt]
+  have hbench : ∀ (Q : Measure 𝒳) [IsProbabilityMeasure Q],
+      benchmarkTransformProb μ Q L hL φ₀ hφ₀m hφ₀b =
+        ⟨benchmarkTransformExpectation μ Q L φ,
+          benchmarkTransformExpectation_mem_Icc_of_mem μ Q L hL hφm
+            fun p ↦ hφb (L p) (hL_nn p)⟩ := fun Q _ ↦ by
+    ext
+    simp only [coe_benchmarkTransformProb, benchmarkTransformExpectation_def]
+    simp_rw [hpt]
+  rw [hexp]
+  refine le_csInf ⟨1, Set.mem_insert _ _⟩ ?_
+  rintro x (rfl | ⟨hx, Q, _, hlt⟩)
+  · exact (transformProb μ κ L hL φ₀ hφ₀m hφ₀b).2.2
+  · rw [← hbench Q] at hlt
+    exact boundedTransform_fano_calibrated_kernel_pointwise
+      hf hf1 μ κ Q L hL φ₀ hφ₀m hφ₀b ⟨x, hx⟩ hlt
 
 /-- **Recovery of the interactive quantile Fano inequality**: specializing the calibrated
 bounded-transform bound to the sub-threshold indicator `l ↦ if l < Δ then 1 else 0` and
@@ -507,8 +534,8 @@ theorem interactive_quantile_fano_of_boundedTransform {ℳ 𝒳 : Type*}
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L) (Δ : ℝ) (δ : unitInterval)
-    (hlt : fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-      thresholdFDiv f (unitInterval.symm δ) (quantileSuccessProb μ Q L Δ)) :
+    (hlt : csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+      csiszarThresholdFDiv f (unitInterval.symm δ) (quantileSuccessProb μ Q L Δ)) :
     (δ : ℝ) ≤ (μ ⊗ₘ κ).real {p | Δ ≤ L p} := by
   let φ : ℝ → ℝ := fun l ↦ if l < Δ then 1 else 0
   have hφm : Measurable φ := Measurable.ite measurableSet_Iio measurable_const measurable_const
@@ -522,7 +549,7 @@ theorem interactive_quantile_fano_of_boundedTransform {ℳ 𝒳 : Type*}
       ext p
       simp [φ, Set.indicator_apply]
     rw [hcongr, integral_indicator_one hs]
-  have hb_eq : benchmarkTransformProb μ Q L φ hφb = quantileSuccessProb μ Q L Δ := by
+  have hb_eq : benchmarkTransformProb μ Q L hL φ hφm hφb = quantileSuccessProb μ Q L Δ := by
     ext
     rw [coe_benchmarkTransformProb, benchmarkTransformExpectation_def, hint_eq,
       coe_quantileSuccessProb]
@@ -547,13 +574,14 @@ theorem interactive_quantile_fano_sSup_of_boundedTransform {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L) (Δ : ℝ) :
     sSup {d : ℝ | ∃ hd : d ∈ Set.Icc (0 : ℝ) 1,
         ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-          fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-            thresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)} ≤
+          csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+            csiszarThresholdFDiv f (unitInterval.symm ⟨d, hd⟩)
+              (quantileSuccessProb μ Q L Δ)} ≤
       (μ ⊗ₘ κ).real {p | Δ ≤ L p} := by
   set S : Set ℝ := {d : ℝ | ∃ hd : d ∈ Set.Icc (0 : ℝ) 1,
     ∃ (Q : Measure 𝒳) (_ : IsProbabilityMeasure Q),
-      fDiv f (μ ⊗ₘ κ) (μ.prod Q) <
-        thresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)}
+      csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) <
+        csiszarThresholdFDiv f (unitInterval.symm ⟨d, hd⟩) (quantileSuccessProb μ Q L Δ)}
   rcases S.eq_empty_or_nonempty with hS | hSne
   · rw [hS, Real.sSup_empty]
     exact measureReal_nonneg

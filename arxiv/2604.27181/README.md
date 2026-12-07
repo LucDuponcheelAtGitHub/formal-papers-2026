@@ -1,7 +1,9 @@
 # Sidon-Type Inequalities for $p$-Adic Analogues of Rademacher Chaos
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: A. D. Kazakova
-- **Source**: `arXiv:2604.27181` (`Sidon-property.tex`; staging metadata does not record an explicit `vN` suffix)
+- **Source**: `arXiv:2604.27181v1` (`Sidon-property.tex`; staging metadata does not record an explicit `vN` suffix)
 - **Module root**: `Papers.arxiv_2604_27181` (`Papers/arxiv_2604_27181/`)
 
 ## Formalization Notes

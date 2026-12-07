@@ -36,16 +36,16 @@ discrepancies in `arXiv:2604.02354v1` (`Zador_Article.tex`); see `README.md#form
 for detailed mathematical context and references to the repaired theorems:
 
 1. **Matrix-field Zador Theorem (`thm:ZadorFields`, `Zador_Article.tex:2466-2502`)**:
-   pointwise `S(x).PosDef` without uniform lower ellipticity fails both `(a)` (under `(i)` and
-   `(ii)`) and `(b)` on `U = ℝ` (`counterexample_zadorFields_unbounded_without_ellipticity`) and on
-   bounded `U = (0, 2)` (`counterexample_zadorFields_bounded_without_ellipticity`), alongside the
+   pointwise `S(x).PosDef` without boundary/infinity escape control fails both `(a)` (under `(i)`
+   and `(ii)`) and `(b)` on `U = ℝ` (`counterexample_zadorFields_unbounded_without_ellipticity`) and
+   on bounded `U = (0, 2)` (`counterexample_zadorFields_bounded_without_ellipticity`), alongside the
    literal-hypothesis non-vacuity witness `nonvacuity_zadorFields_literal_hypotheses`.
-2. **Radial `δ = 0` remark after `thm:reg_zador(a)` (`Zador_Article.tex:460`)**:
+2. **Radial `δ = 0` remark after `thm:reg_zador(a)` (`Zador_Article.tex:399`)**:
    an `O(1)`-radial dyadic atomic probability measure with finite `r`-th moment (`r = 1, δ = 0`)
    whose normalized quantization error stays bounded away from `0` while Zador's right-hand side
    vanishes (`counterexample_regularZador_radial_delta_zero`).
-3. **1D unit-interval codebook indexing and `Q_r([0, 1])` exponent (`Zador_Article.tex:377, 381,
-   469`)**: `k = 0, ..., n` yields `n + 1` points with `-1/(2n) ∉ [0, 1]`, and
+3. **1D unit-interval codebook indexing and `Q_r([0, 1])` exponent (`Zador_Article.tex:408-417`)**:
+   `k = 0, ..., n` yields `n + 1` points with `-1/(2n) ∉ [0, 1]`, and
    `1 / (2^r * (r + 1)^(1/r)) ≠ Q_r([0, 1])` (`counterexample_unitInterval_k_zero_and_Qr_exponent`).
 4. **Quotient master equation denominator for `r > 2` (`thm:Existence-r-bis(b)`,
    `Zador_Article.tex:703`)**: on an atomic probability measure satisfying every hypothesis of
@@ -55,7 +55,7 @@ for detailed mathematical context and references to the repaired theorems:
    1104-1108`)**: non-convexity of `x_0^2 x_1^2`, missing cross-term in both displayed formulas for
    `F(x) = f(x_1) f(x_2)`, and extraneous `λ` factor in line 829's softmax display
    (`counterexample_multiplicative_marginal_and_softmax_typos`).
-6. **Firewall contraction ratio (`Zador_Article.tex:1906, 2526`)**: homothety ratio `1 - ϖ` versus
+6. **Firewall contraction ratio (`Zador_Article.tex:1451, 2526`)**: homothety ratio `1 - ϖ` versus
    the true ratio `1 - 2 * ϖ / s` (`counterexample_firewall_contraction_ratio_one_sub_varpi`).
 -/
 
@@ -68,7 +68,7 @@ noncomputable section
 
 namespace Papers.arxiv_2604_02354
 
-/-! ### 1. Matrix-Field Zador Theorem Without Uniform Lower Ellipticity (`thm:ZadorFields`) -/
+/-! ### 1. Matrix-Field Zador Theorem Without Escape Control (`thm:ZadorFields`) -/
 
 section MatrixFieldEllipticityCounterexamples
 
@@ -258,7 +258,7 @@ theorem nonvacuity_zadorFields_literal_hypotheses :
 literal hypothesis of `thm:ZadorFields(a)` (both `(i)` compact support and `(ii)` global operator
 norm bound `≤ 1`) and `thm:ZadorFields(b)` with `0 < realMatrixFieldZadorConst S P 2 ^ (1 / 2)`,
 yet `realMatrixFieldOptQuantError S P U 2 n = 0` for every `n ≥ 1`, refuting both `(a)` and `(b)`
-without uniform lower ellipticity. -/
+without boundary/infinity escape control. -/
 theorem counterexample_zadorFields_unbounded_without_ellipticity :
     let U : Set (EuclideanSpace ℝ (Fin 1)) := Set.univ
     let S : EuclideanSpace ℝ (Fin 1) → Matrix (Fin 1) (Fin 1) ℝ :=
@@ -453,11 +453,11 @@ theorem counterexample_zadorFields_bounded_without_ellipticity :
 
 end MatrixFieldEllipticityCounterexamples
 
-/-! ### 2. Radial `δ = 0` Remark After `thm:reg_zador(a)` (`Zador_Article.tex:460`) -/
+/-! ### 2. Radial `δ = 0` Remark After `thm:reg_zador(a)` (`Zador_Article.tex:399`) -/
 
 section RadialDeltaZeroCounterexample
 
-/-- **Counterexample 2 (`thm:reg_zador(a)` radial `δ = 0` remark, `Zador_Article.tex:460`)**:
+/-- **Counterexample 2 (`thm:reg_zador(a)` radial `δ = 0` remark, `Zador_Article.tex:399`)**:
 on `EuclideanSpace ℝ (Fin 1)` (`d = 1, r = 1, N = normSeminorm`), there exists a symmetric
 (`O(1)`-radial) probability measure `P` with finite `1`-st moment (`∫⁻ ξ, ‖ξ‖ₑ^1 ∂P < ⊤`, `δ = 0`)
 and `P.rnDeriv volume =ᵐ[volume] 0` (so Zador's asymptotic limit constant is `0`), yet for every
@@ -771,11 +771,11 @@ end RadialDeltaZeroCounterexample
 
 section UnitIntervalErrata
 
-/-- **Counterexample 3 (`thm:reg_zador(c)` & `Zador_Article.tex:377, 381, 469`)**:
+/-- **Counterexample 3 (`thm:reg_zador(c)` & `Zador_Article.tex:408-417`)**:
 1. Indexing `{(2k - 1) / (2n) | k = 0, ..., n}` over `Finset.Icc 0 n` produces `n + 1` points
    (violating `card ≤ n`) and includes `-1 / (2n) ∉ unitCube 1` at `k = 0`, whereas `k ∈ [1, n]`
    coincides with `stdQuantizerFin1 n` (the unique optimal `n`-quantizer in `unitCube 1`).
-2. At `r = 2`, the literal expression `1 / (2^r * (r + 1)^(1/r))` in `Zador_Article.tex:469` does
+2. At `r = 2`, the literal expression `1 / (2^r * (r + 1)^(1/r))` in `Zador_Article.tex:415` does
    not equal `hypercubeConstant 1 absSeminorm1 2 = 1 / 12` (whereas `1 / (2^r * (r + 1)) = 1 / 12`).
 -/
 theorem counterexample_unitInterval_k_zero_and_Qr_exponent :
@@ -1053,9 +1053,11 @@ section MultiplicativeAndSoftmaxCounterexamples
    `ℝ^2` and `(hessianMatrix F ![1, 1]).PosDef` is false.
 2. Even for the strictly convex `(0, ∞)^2` witness `f(t) = t⁻¹` (`F(x_0, x_1) = (x_0 x_1)⁻¹`), at
    `ξ = ![2, 2], x = ![1, 1]` the true Bregman divergence `bregmanDiv F ξ x` disagrees with BOTH
-   displayed formulas in `Zador_Article.tex:826` and `Zador_Article.tex:1106`.
-3. For softmax `F_λ` (`λ = 2, d = 1, f = id`) at `ξ = pt1D 1, x = pt1D 0`, the extra `λ` factor in
-   `Zador_Article.tex:829` disagrees with `bregmanDiv F_λ ξ x`. -/
+   active formulas in `Zador_Article.tex:826` (`∑_i φ_f(ξ_i, x_i) ∏_{j ≠ i} φ_f(ξ_i, x_j)`) and
+   `Zador_Article.tex:1106` (`∑_i φ_f(ξ_i, x_i) ∏_{j ≠ i} f(x_j)`).
+3. For softmax `F_λ` (`λ = 2, d = 1`) with the strictly convex generator `f(t) = t^2` at
+   `ξ = pt1D 1, x = pt1D (1 / 2)`, the extra `λ` factor in `Zador_Article.tex:829` disagrees with
+   `bregmanDiv F_λ ξ x` (`1 / 4 ≠ -1 / 4`). -/
 theorem counterexample_multiplicative_marginal_and_softmax_typos :
     (StrictConvexOn ℝ Set.univ (fun t : ℝ ↦ t ^ 2) ∧
       ¬ ConvexOn ℝ Set.univ
@@ -1069,20 +1071,26 @@ theorem counterexample_multiplicative_marginal_and_softmax_typos :
      let x : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
      bregmanDiv F ξ x ≠
        (f (ξ 0) - f (x 0) - f' (x 0) * (ξ 0 - x 0)) *
-         (f (ξ 1) - f (x 1) - f' (x 1) * (ξ 1 - x 1)) ∧
+           (f (ξ 0) - f (x 1) - f' (x 1) * (ξ 0 - x 1)) +
+         (f (ξ 1) - f (x 1) - f' (x 1) * (ξ 1 - x 1)) *
+           (f (ξ 1) - f (x 0) - f' (x 0) * (ξ 1 - x 0)) ∧
      bregmanDiv F ξ x ≠
        (f (ξ 0) - f (x 0) - f' (x 0) * (ξ 0 - x 0)) * f (x 1) +
          (f (ξ 1) - f (x 1) - f' (x 1) * (ξ 1 - x 1)) * f (x 0)) ∧
     (let lam : ℝ := 2
+     let f : ℝ → ℝ := fun t ↦ t ^ 2
+     let f' : ℝ → ℝ := fun t ↦ 2 * t
      let F_lam := fun y : EuclideanSpace ℝ (Fin 1) ↦
-       lam⁻¹ * Real.log (∑ i : Fin 1, Real.exp (lam * y i))
-     bregmanDiv F_lam (pt1D 1) (pt1D 0) ≠
-       F_lam (pt1D 1) - F_lam (pt1D 0) -
-         lam * ((∑ i : Fin 1, (1 : ℝ) * Real.exp (lam * (pt1D 0) i) *
-           ((pt1D 1) i - (pt1D 0) i)) /
-             (∑ i : Fin 1, Real.exp (lam * (pt1D 0) i)))) := by
-  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
-  · refine ⟨convex_univ, fun a _ b _ hab t s ht hs hts ↦ ?_⟩
+       lam⁻¹ * Real.log (∑ i : Fin 1, Real.exp (lam * f (y i)))
+     StrictConvexOn ℝ Set.univ f ∧
+       bregmanDiv F_lam (pt1D 1) (pt1D (1 / 2)) ≠
+         F_lam (pt1D 1) - F_lam (pt1D (1 / 2)) -
+           lam * ((∑ i : Fin 1, f' ((pt1D (1 / 2)) i) *
+             Real.exp (lam * f ((pt1D (1 / 2)) i)) *
+               ((pt1D 1) i - (pt1D (1 / 2)) i)) /
+                 (∑ i : Fin 1, Real.exp (lam * f ((pt1D (1 / 2)) i))))) := by
+  have hsq_strict : StrictConvexOn ℝ Set.univ (fun t : ℝ ↦ t ^ 2) := by
+    refine ⟨convex_univ, fun a _ b _ hab t s ht hs hts ↦ ?_⟩
     dsimp only
     simp only [smul_eq_mul]
     have hdiff : (t * a + s * b) ^ 2 - (t * a ^ 2 + s * b ^ 2) = -t * s * (a - b) ^ 2 := by
@@ -1093,6 +1101,7 @@ theorem counterexample_multiplicative_marginal_and_softmax_typos :
     have hpos : 0 < t * s * (a - b) ^ 2 :=
       mul_pos (mul_pos ht hs) (sq_pos_of_ne_zero (sub_ne_zero.mpr hab))
     linarith
+  refine ⟨⟨hsq_strict, ?_, ?_⟩, ?_, ?_⟩
   · intro hconv
     let p : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![2, 0]
     let q : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 2]
@@ -1160,7 +1169,8 @@ theorem counterexample_multiplicative_marginal_and_softmax_typos :
           ((2 * y 0) * (y 1) ^ 2) • e0 + ((y 0) ^ 2 * (2 * y 1)) • e1) _ x1 :=
       ((h2y0.fun_mul hsq1).smul_const e0).add ((hsq0.fun_mul h2y1).smul_const e1)
     have hpos_op := (posDef_hessianMatrix_iff isOpen_univ (hFc2.differentiableOn two_ne_zero)
-      (Set.mem_univ x1)).mp hpos_def
+      (Set.mem_univ x1) (differentiableAt_gradient_of_contDiffOn isOpen_univ hFc2
+        (Set.mem_univ x1))).mp hpos_def
     let v : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, -1]
     have hv_ne : v ≠ 0 := fun h ↦ by
       have := congrArg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 0) h
@@ -1188,14 +1198,18 @@ theorem counterexample_multiplicative_marginal_and_softmax_typos :
     rw [hval]
     simp only [f, f', ξ, x, Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
-  · intro lam F_lam
+  · intro lam f f' F_lam
+    refine ⟨hsq_strict, ?_⟩
+    have hf' : ∀ t ∈ (Set.univ : Set ℝ), HasDerivAt f (f' t) t := fun t _ ↦ by
+      simpa [f, f'] using hasDerivAt_pow 2 t
     have hval := exampleHD_softmaxMarginal (d := 1) le_rfl (lam := lam) (by norm_num) isOpen_univ
-      (f := id) (f' := fun _ ↦ 1) (fun t _ ↦ hasDerivAt_id t) (pt1D 1)
-      (x := pt1D 0) (fun _ ↦ trivial)
-    have h1 : (∑ i : Fin 1, (1 : ℝ) * Real.exp (lam * (pt1D 0) i) * ((pt1D 1) i - (pt1D 0) i)) /
-        (∑ i : Fin 1, Real.exp (lam * (pt1D 0) i)) = 1 := by
-      simp
-    dsimp only [F_lam, id_eq] at hval ⊢
+      hf' (pt1D 1) (x := pt1D (1 / 2)) (fun _ ↦ trivial)
+    have h1 : (∑ i : Fin 1, f' ((pt1D (1 / 2)) i) *
+          Real.exp (lam * f ((pt1D (1 / 2)) i)) * ((pt1D 1) i - (pt1D (1 / 2)) i)) /
+        (∑ i : Fin 1, Real.exp (lam * f ((pt1D (1 / 2)) i))) = 1 / 2 := by
+      simp [f, f']
+      norm_num
+    dsimp only [F_lam] at hval ⊢
     rw [hval, h1]
     dsimp only [lam]
     intro hEq
@@ -1203,11 +1217,11 @@ theorem counterexample_multiplicative_marginal_and_softmax_typos :
 
 end MultiplicativeAndSoftmaxCounterexamples
 
-/-! ### 6. Firewall Contraction Ratio `1 - ϖ` vs `1 - 2 * ϖ / s` (`Zador_Article.tex:1906, 2526`) -/
+/-! ### 6. Firewall Contraction Ratio `1 - ϖ` vs `1 - 2 * ϖ / s` (`Zador_Article.tex:1451, 2526`) -/
 
 section FirewallRatioCounterexample
 
-/-- **Counterexample 6 (`Zador_Article.tex:1906, 2526`)**:
+/-- **Counterexample 6 (`Zador_Article.tex:1451, 2526`)**:
 1. On `boxClosed 0 4 = [0, 4] ⊂ ℝ^1` with center `c = pt1D 2` and `ϖ = 1 / 2`, the homothety of
    ratio `1 - ϖ = 1 / 2` gives `[1, 3]`, which strictly misses `pt1D (3 / 4) ∈ contractedBox 0 4
    (1 / 2) = [1 / 2, 7 / 2]`.

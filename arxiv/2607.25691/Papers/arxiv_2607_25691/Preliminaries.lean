@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuerong Bian, Xu Xu,
 "Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces",
-arXiv:2607.25691 (v1), https://arxiv.org/abs/2607.25691v1. Original paper copyright (c) 2026
+arXiv:2607.25691 (v2), https://arxiv.org/abs/2607.25691v2. Original paper copyright (c) 2026
 Yuerong Bian, Xu Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Single-Triangle Variations and Curvature Evolution Equations
 
 Formalizes Section 2.1 (*Variational principles*, lines 305–379) of Yuerong Bian and Xu Xu,
-*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v1`,
+*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v2`,
 establishing the single-triangle angle and area variation formulas, $C^\infty$/$C^\omega$
 regularity, edge conductances, combinatorial curvature partial derivatives, and both forms of the
 curvature evolution equation along the hyperbolic combinatorial Yamabe flow.
@@ -61,7 +61,7 @@ curvature evolution equation along the hyperbolic combinatorial Yamabe flow.
 ## Source correspondence
 
 Corresponds to Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated
-hyperbolic surfaces*, `arXiv:2607.25691v1`, Section 2.1 (*Variational principles*):
+hyperbolic surfaces*, `arXiv:2607.25691v2`, Section 2.1 (*Variational principles*):
 - Lemma 2.1: `phAnglePartial`, `phAnglePartial_symm`,
   `hasFDerivAt_hyperAngle_zero_phTriEta`, `hasDerivAt_phTriAngle_update_snd`,
   `phAnglePartial_eq_cosh_div`, `phAnglePartial_eq_tan_half`.

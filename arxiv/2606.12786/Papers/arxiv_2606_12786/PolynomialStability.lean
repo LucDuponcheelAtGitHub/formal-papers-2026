@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.LinearPMap.Basic
 
 This module completes Section 2.2 of `arXiv:2606.12786` by establishing the Gearhart--Prüss and
 Borichev--Tomilov stability criteria for contraction semigroups, the high-frequency temperature
-gradient and rotation estimates (`\eqref{estimate-thetax}`), and the main polynomial stability
+gradient and rotation estimates (`L808–813`), and the main polynomial stability
 theorem
 for the memoryless ($\delta = 0$) semigroup $\{e^{t\mathcal{A}_1}\}_{t \ge 0}$:
 
@@ -32,7 +32,7 @@ for the memoryless ($\delta = 0$) semigroup $\{e^{t\mathcal{A}_1}\}_{t \ge 0}$:
      contraction semigroups with $i\mathbb{R} \subset \rho(\mathcal{A})$.
    - `stabilityTheorem_polynomial`: Borichev--Tomilov `limsup` criterion for polynomial stability
      of order $1 / l$ ($l > 0$).
-2. **Temperature gradient estimate (`\eqref{estimate-thetax}`)**: `memoryless_estimate_thetax`
+2. **Temperature gradient estimate (`L808–813`)**: `memoryless_estimate_thetax`
    (`‖θ_x‖² ≤ ε ‖U‖² + C λ⁴ ‖F‖²` for `max 1 p.σ ≤ |lam|`).
 3. **Rotation-angle gradient estimate**:
    - `memoryless_estimate_psix_equalSpeeds`: `‖ψ_x‖² ≤ ε ‖U‖² + C λ⁴ ‖F‖²` under equal wave
@@ -55,14 +55,14 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{Stability Theorem}` (L463–476): `stabilityTheorem_exponential`,
+  - `Theorem 2.7` (L463–476): `stabilityTheorem_exponential`,
     `stabilityTheorem_polynomial`.
-  - `\eqref{estimate-thetax}` (L808–813): `memoryless_estimate_thetax`.
-  - `\label{lemma-psix}` (L742–841): `memoryless_estimate_psix_equalSpeeds`,
+  - Temperature gradient estimate (L808–813): `memoryless_estimate_thetax`.
+  - `Lemma 2.15` (L742–841): `memoryless_estimate_psix_equalSpeeds`,
     `memoryless_estimate_psix_unequalSpeeds`.
-  - `\label{lemma-Psi}` (L842–865): `memoryless_estimate_Psi_equalSpeeds`,
+  - `Lemma 2.16` (L842–865): `memoryless_estimate_Psi_equalSpeeds`,
     `memoryless_estimate_Psi_unequalSpeeds`.
-  - `\label{Polynomial stability}` (L220–233, L866–873): `memoryless_resolvent_bound_equalSpeeds`,
+  - `Theorem 2.2` (L220–233, L866–873): `memoryless_resolvent_bound_equalSpeeds`,
     `memoryless_resolvent_bound_unequalSpeeds`, `polynomialStability_memoryless_equalSpeeds`,
     `polynomialStability_memoryless_unequalSpeeds`,
     `polynomialStability_memoryless_decay_equalSpeeds`,
@@ -70,11 +70,11 @@ All results are proved under standard Lean axioms.
 
 ## Formalization notes
 
-Theorem `\label{Polynomial stability}` (L221) refers in prose to "the sharp decay rate", but the
+`Theorem 2.2` (L221) refers in prose to "the sharp decay rate", but the
 source paper proves only the upper polynomial decay bounds $t^{-1/2}$ ($\rho_1/\kappa = \rho_2/b$)
 and $t^{-1/4}$ ($\rho_1/\kappa \ne \rho_2/b$) without stating or proving a matching lower-bound
 optimality theorem. Accordingly, this module formalizes the proved upper polynomial stability
-bounds (see `NonExponentialStability.lean` for Theorem `\label{Non-exponential Stability}`).
+bounds (see `NonExponentialStability.lean` for `Theorem 2.3`).
 -/
 
 public section
@@ -204,7 +204,7 @@ end Helpers
 section StabilityCriterion
 
 /-- **Gearhart--Prüss--Huang stability criterion for contraction semigroups**
-(`\label{Stability Theorem}`(i)): a complex-linear contraction $C_0$-semigroup on a complex
+(`Theorem 2.7`(i)): a complex-linear contraction $C_0$-semigroup on a complex
 Hilbert space whose generator satisfies $i\mathbb{R} \subset \rho(\mathcal{A})$ is uniformly
 exponentially stable if and only if
 $\limsup_{|\lambda| \to \infty} \|(i\lambda I - \mathcal{A})^{-1}\| < \infty$. -/
@@ -223,7 +223,7 @@ theorem stabilityTheorem_exponential
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h_imag, h⟩⟩
 
 /-- **Borichev--Tomilov stability criterion for contraction semigroups**
-(`\label{Stability Theorem}`(ii)): a complex-linear contraction $C_0$-semigroup on a complex
+(`Theorem 2.7`(ii)): a complex-linear contraction $C_0$-semigroup on a complex
 Hilbert space whose generator satisfies $i\mathbb{R} \subset \rho(\mathcal{A})$ is polynomially
 stable of order $1 / l$ ($l > 0$) if and only if
 $\limsup_{|\lambda| \to \infty} |\lambda|^{-l} \|(i\lambda I - \mathcal{A})^{-1}\| < \infty$. -/
@@ -245,11 +245,11 @@ theorem stabilityTheorem_polynomial
 
 end StabilityCriterion
 
-/-! ### 2. High-Frequency Temperature Gradient Estimate (`\eqref{estimate-thetax}`) -/
+/-! ### 2. High-Frequency Temperature Gradient Estimate (`L808–813`) -/
 
 section TemperatureGradientEstimate
 
-/-- High-frequency temperature gradient estimate (`\eqref{estimate-thetax}`): for every `ε > 0`
+/-- High-frequency temperature gradient estimate (`L808–813`): for every `ε > 0`
 there exists `C > 0` (independent of `lam, U, F`) such that
 `‖θ_x‖² ≤ ε ‖U‖_{H₁}² + C lam⁴ ‖F‖_{H₁}²` whenever `max 1 p.σ ≤ |lam|`. -/
 theorem memoryless_estimate_thetax (p : BridgeParameters) {ε : ℝ} (hε : 0 < ε) :
@@ -333,7 +333,7 @@ end TemperatureGradientEstimate
 
 section RotationAngleEstimate
 
-/-- Exact combined inner-product identity (`\eqref{l3}`, cleared of denominators) obtained by
+/-- Exact combined inner-product identity (`L798–802`, cleared of denominators) obtained by
 combining equations (3)–(6) of the imaginary-axis resolvent system and cancelling the $\psi_{xx}$
 coupling terms. -/
 private lemma memoryless_psix_identity (p : BridgeParameters) (lam : ℝ)
@@ -732,7 +732,7 @@ private lemma memoryless_psix_lower_order_bound (p : BridgeParameters) {C₀ η 
   dsimp only [C]
   linarith only [hsum4, huf, hF_scale]
 
-/-- Rotation-angle gradient estimate under equal wave speeds (`\label{lemma-psix}`(i)):
+/-- Rotation-angle gradient estimate under equal wave speeds (`Lemma 2.15`(i)):
 if $\rho_1 / \kappa = \rho_2 / b$, then for every `ε > 0` there exists `C > 0` (independent of
 `lam, U, F`) such that `‖ψ_x‖² ≤ ε ‖U‖_{H₁}² + C lam⁴ ‖F‖_{H₁}²` whenever
 `max 1 p.σ ≤ |lam|`. -/
@@ -752,7 +752,7 @@ theorem memoryless_estimate_psix_equalSpeeds (p : BridgeParameters) (heq : p.equ
   rw [hzero, abs_zero, mul_zero, zero_mul, zero_mul, zero_add] at hc
   exact hc.trans (hlow lam hlam U F hres)
 
-/-- Rotation-angle gradient estimate under distinct wave speeds (`\label{lemma-psix}`(ii)):
+/-- Rotation-angle gradient estimate under distinct wave speeds (`Lemma 2.15`(ii)):
 if $\rho_1 / \kappa \ne \rho_2 / b$, then for every `ε > 0` there exists `C > 0` (independent of
 `lam, U, F`) such that `‖ψ_x‖² ≤ ε ‖U‖_{H₁}² + C lam⁸ ‖F‖_{H₁}²` whenever
 `max 1 p.σ ≤ |lam|`. -/
@@ -997,7 +997,7 @@ private lemma memoryless_Psi_of_psix_bound (p : BridgeParameters) (k : ℕ) {ε 
   dsimp only [C]
   linarith only [hc, hsum3, huf, hF_scale]
 
-/-- Rotation-velocity estimate under equal wave speeds (`\label{lemma-Psi}`(i)):
+/-- Rotation-velocity estimate under equal wave speeds (`Lemma 2.16`(i)):
 if $\rho_1 / \kappa = \rho_2 / b$, then for every `ε > 0` there exists `C > 0` (independent of
 `lam, U, F`) such that `‖Ψ‖² ≤ ε ‖U‖_{H₁}² + C lam⁴ ‖F‖_{H₁}²` whenever `max 1 p.σ ≤ |lam|`. -/
 theorem memoryless_estimate_Psi_equalSpeeds (p : BridgeParameters) (heq : p.equalWaveSpeeds)
@@ -1010,7 +1010,7 @@ theorem memoryless_estimate_Psi_equalSpeeds (p : BridgeParameters) (heq : p.equa
           ε * ‖(U : MemorylessPhaseSpace p)‖ ^ 2 + C * lam ^ 4 * ‖F‖ ^ 2 :=
   memoryless_Psi_of_psix_bound p 2 hε (fun hη ↦ memoryless_estimate_psix_equalSpeeds p heq hη)
 
-/-- Rotation-velocity estimate under distinct wave speeds (`\label{lemma-Psi}`(ii)):
+/-- Rotation-velocity estimate under distinct wave speeds (`Lemma 2.16`(ii)):
 if $\rho_1 / \kappa \ne \rho_2 / b$, then for every `ε > 0` there exists `C > 0` (independent of
 `lam, U, F`) such that `‖Ψ‖² ≤ ε ‖U‖_{H₁}² + C lam⁸ ‖F‖_{H₁}²` whenever `max 1 p.σ ≤ |lam|`. -/
 theorem memoryless_estimate_Psi_unequalSpeeds (p : BridgeParameters) (hne : ¬ p.equalWaveSpeeds)
@@ -1117,7 +1117,7 @@ private lemma memoryless_resolvent_bound_of_psix_Psi (p : BridgeParameters) (k :
   exact le_of_pow_le_pow_left₀ two_ne_zero (by positivity) hsq
 
 /-- High-frequency imaginary-axis resolvent bound under equal wave speeds
-(`\label{Polynomial stability}`, Case 1): `‖U‖_{H₁} ≤ C |lam|² ‖F‖_{H₁}` for
+(`Theorem 2.2`, Case 1): `‖U‖_{H₁} ≤ C |lam|² ‖F‖_{H₁}` for
 `max 1 p.σ ≤ |lam|`. -/
 theorem memoryless_resolvent_bound_equalSpeeds (p : BridgeParameters) (heq : p.equalWaveSpeeds) :
     ∃ C > 0,
@@ -1130,7 +1130,7 @@ theorem memoryless_resolvent_bound_equalSpeeds (p : BridgeParameters) (heq : p.e
     (fun hε ↦ memoryless_estimate_Psi_equalSpeeds p heq hε)
 
 /-- High-frequency imaginary-axis resolvent bound under distinct wave speeds
-(`\label{Polynomial stability}`, Case 2): `‖U‖_{H₁} ≤ C |lam|⁴ ‖F‖_{H₁}` for
+(`Theorem 2.2`, Case 2): `‖U‖_{H₁} ≤ C |lam|⁴ ‖F‖_{H₁}` for
 `max 1 p.σ ≤ |lam|`. -/
 theorem memoryless_resolvent_bound_unequalSpeeds (p : BridgeParameters)
     (hne : ¬ p.equalWaveSpeeds) :
@@ -1173,7 +1173,7 @@ private lemma memoryless_isPolynomiallyStable_of_resolvent_bound (p : BridgePara
   rw [hcgen_val, one_div_one_div, Real.rpow_natCast]
   exact hbd ω hω ⟨(U : MemorylessPhaseSpace p), hU_mem⟩ _ rfl
 
-/-- **Polynomial stability under equal wave speeds** (`\label{Polynomial stability}`(i)):
+/-- **Polynomial stability under equal wave speeds** (`Theorem 2.2`(i)):
 when $\rho_1 / \kappa = \rho_2 / b$, the memoryless thermoelastic suspension bridge semigroup
 `memorylessSemigroup p` is polynomially stable of order $1 / 2$. -/
 theorem polynomialStability_memoryless_equalSpeeds (p : BridgeParameters)
@@ -1183,7 +1183,7 @@ theorem polynomialStability_memoryless_equalSpeeds (p : BridgeParameters)
     memoryless_isPolynomiallyStable_of_resolvent_bound p 2 (by norm_num)
       (memoryless_resolvent_bound_equalSpeeds p heq)
 
-/-- **Polynomial stability under distinct wave speeds** (`\label{Polynomial stability}`(ii)):
+/-- **Polynomial stability under distinct wave speeds** (`Theorem 2.2`(ii)):
 when $\rho_1 / \kappa \ne \rho_2 / b$, the memoryless thermoelastic suspension bridge semigroup
 `memorylessSemigroup p` is polynomially stable of order $1 / 4$. -/
 theorem polynomialStability_memoryless_unequalSpeeds (p : BridgeParameters)
@@ -1226,7 +1226,7 @@ private lemma memoryless_decay_of_isPolynomiallyStableOfOrder (p : BridgeParamet
       _ ≤ C' * (t ^ α)⁻¹ := mul_le_mul_of_nonneg_left hpow hC'_pos.le
   exact h1.trans (mul_le_mul_of_nonneg_right hcoeff (norm_nonneg _))
 
-/-- Explicit $t^{-1/2}$ orbit decay corollary (`\label{Polynomial stability}`(i)):
+/-- Explicit $t^{-1/2}$ orbit decay corollary (`Theorem 2.2`(i)):
 under equal wave speeds $\rho_1 / \kappa = \rho_2 / b$, there exists `C > 0` such that
 `‖e^{t A₁} U₀‖ ≤ (C / t^(1/2)) ‖A₁ U₀‖` for all `t > 0` and `U₀ ∈ D(A₁)`. -/
 theorem polynomialStability_memoryless_decay_equalSpeeds (p : BridgeParameters)
@@ -1240,7 +1240,7 @@ theorem polynomialStability_memoryless_decay_equalSpeeds (p : BridgeParameters)
   memoryless_decay_of_isPolynomiallyStableOfOrder p
     (polynomialStability_memoryless_equalSpeeds p heq)
 
-/-- Explicit $t^{-1/4}$ orbit decay corollary (`\label{Polynomial stability}`(ii)):
+/-- Explicit $t^{-1/4}$ orbit decay corollary (`Theorem 2.2`(ii)):
 under distinct wave speeds $\rho_1 / \kappa \ne \rho_2 / b$, there exists `C > 0` such that
 `‖e^{t A₁} U₀‖ ≤ (C / t^(1/4)) ‖A₁ U₀‖` for all `t > 0` and `U₀ ∈ D(A₁)`. -/
 theorem polynomialStability_memoryless_decay_unequalSpeeds (p : BridgeParameters)
@@ -1254,7 +1254,7 @@ theorem polynomialStability_memoryless_decay_unequalSpeeds (p : BridgeParameters
   memoryless_decay_of_isPolynomiallyStableOfOrder p
     (polynomialStability_memoryless_unequalSpeeds p hne)
 
-/-- Non-vacuous witness for `\label{Polynomial stability}`(i) on the equal-wave-speed parameter
+/-- Non-vacuous witness for `Theorem 2.2`(i) on the equal-wave-speed parameter
 set `BridgeParameters.unitEqualSpeeds`. -/
 theorem polynomialStability_memoryless_witness_equalSpeeds :
     let p := BridgeParameters.unitEqualSpeeds
@@ -1269,7 +1269,7 @@ theorem polynomialStability_memoryless_witness_equalSpeeds :
     polynomialStability_memoryless_decay_equalSpeeds BridgeParameters.unitEqualSpeeds
       BridgeParameters.unitEqualSpeeds_equalWaveSpeeds⟩
 
-/-- Non-vacuous witness for `\label{Polynomial stability}`(ii) on the unequal-wave-speed parameter
+/-- Non-vacuous witness for `Theorem 2.2`(ii) on the unequal-wave-speed parameter
 set `BridgeParameters.unequalChi0NeChi1Zero`. -/
 theorem polynomialStability_memoryless_witness_unequalSpeeds :
     let p := BridgeParameters.unequalChi0NeChi1Zero

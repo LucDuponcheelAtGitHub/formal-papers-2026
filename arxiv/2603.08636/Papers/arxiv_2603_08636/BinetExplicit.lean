@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitaly M. Khamitov, Dmitriy Dmytryshyn,
    Alexander Stokolos, Daniel Gray, "Convolved Numbers of $k$-sections of the Fibonacci
-   Sequence: Properties, Consequences", arXiv:2603.08636v1, https://arxiv.org/abs/2603.08636.
+   Sequence: Properties, Consequences", arXiv:2603.08636v2, https://arxiv.org/abs/2603.08636.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2603_08636.GeneratingFunctions
 
 This module formalizes the Binet-type formulas and explicit Fibonacci, $k$-section, and Lucas
 representations for the convolved Fibonacci numbers $F_n^{(s)}$ and the convolved $k$-sections
-$\Phi_{n,k}^{(s)}$ from Section 2 and Section 4 of `arXiv:2603.08636v1`. All results are proved
+$\Phi_{n,k}^{(s)}$ from Section 2 and Section 4 of `arXiv:2603.08636v2`. All results are proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Section 2 (Eq. (3), lines 154–156) and Section 4 (Eqs. (17),
-(18), (21), (22), lines 315–330 and 393–435) of `arXiv:2603.08636v1`
+(18), (21), (22), lines 315–330 and 393–435) of `arXiv:2603.08636v2`
 (`Sequences__1_.tex`).
 -/
 

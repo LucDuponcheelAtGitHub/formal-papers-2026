@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic
 /-!
 # Borel-Laplace Resummation, Logarithmic Stokes Discontinuity, and Airy Transseries
 
-Formalization of Section 5.1 and Appendix F of `arXiv:2606.12529v1` under standard Lean axioms:
+Formalization of Section 5.1 and Appendix F of `arXiv:2606.12529v2` under standard Lean axioms:
 1. **Section 5.1**: Shifted Borel transform `shiftedBorelTransform`, compatibility with
    `Asymptotics.borelTransform` / `PowerSeries.borelTransform`, Gevrey-1 convergence on
    `‖ξ‖ < A⁻¹`, directional Borel-Laplace resummation `paperBorelLaplace`, logarithmic Stokes
@@ -42,7 +42,7 @@ Formalization of Section 5.1 and Appendix F of `arXiv:2606.12529v1` under standa
    iterated `(d/dκ)^ℓ` Borel-Laplace derivative identity.
 
 ## Source correspondence
-- `article.tex` (`arXiv:2606.12529v1`): `\label{boreltransform}`, `\label{eq:recursion-k0}`.
+- `article.tex` (`arXiv:2606.12529v2`): `\label{boreltransform}`, `\label{eq:recursion-k0}`.
 -/
 
 namespace Papers.arxiv_2606_12529

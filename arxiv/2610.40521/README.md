@@ -1,5 +1,7 @@
 # Directed Cut-Query Complexity of Finding a King (`arXiv:2610.40521v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of Ziad Ismaili Alaoui, Oded Lachish, and Nikhil S. Mande,
 *Directed Cut-Query Complexity of Finding a King* (`arXiv:2610.40521v1`, `cs.CC` / `math.CO`, 2026).
 

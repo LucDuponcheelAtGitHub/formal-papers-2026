@@ -66,7 +66,7 @@ by the periodic Localized Induction Equation, proved under standard Lean axioms.
 ## Source correspondence
 
 - Source manuscript: `v3_arXiv_Manuscript.tex` (`arXiv:2602.18155v3`):
-  - Subsection 2.2 (lines 519--805):
+  - Subsection 2.2 (lines 521--823):
     - High/low Sobolev equivalence and $\pm 1$ orbital distance.
     - Phase optimization lemma (Lemma 2.4) and optimal phase.
     - Orthogonal basis $\{\mathbf{C}_1, \overline{\mathbf{C}_1}, \mathbf{e}_3\}$,

@@ -1,10 +1,11 @@
 module
 
 public import Papers.arxiv_2604_02925.Defs
-public import TauCeti.Geometry.Euclidean.Volume.Sphere
+import TauCeti.Geometry.Euclidean.Volume.Sphere
 
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Spherical Exponential Wrapping, Scaling, and Multi-Layer Witnesses
@@ -44,14 +45,20 @@ wrapping, and $2$-layered wrapping witnesses for `wrapping.tex`:
   `Papers.arxiv_2604_02925.sphereExpMap_frontier_diskPi`,
   `Papers.arxiv_2604_02925.isPointwiseBoundaryGlued_sphereExpMap`,
   `Papers.arxiv_2604_02925.wrapsWith_diskPi_unitBall3`,
+  `Papers.arxiv_2604_02925.boundaryGluedWrapsWith_diskPi_unitBall3`,
+  `Papers.arxiv_2604_02925.boundaryGluedWraps_diskPi_unitBall3`,
   `Papers.arxiv_2604_02925.not_isNeatWrap_sphereExpMap`.
 - `Papers.arxiv_2604_02925.scaledSphereExpMap`,
   `Papers.arxiv_2604_02925.wraps_closedBall_of_pi_mul_le`,
   `Papers.arxiv_2604_02925.IsSheet.exists_closedBall_wrapped`,
+  `Papers.arxiv_2604_02925.IsSheet.exists_closedBall_boundaryGluedWrapped`,
   `Papers.arxiv_2604_02925.maxWrappableVolume_pos`,
-  `Papers.arxiv_2604_02925.maxWrappableConvexVolume_pos`.
+  `Papers.arxiv_2604_02925.maxWrappableConvexVolume_pos`,
+  `Papers.arxiv_2604_02925.maxBoundaryGluedWrappableVolume_pos`,
+  `Papers.arxiv_2604_02925.maxBoundaryGluedWrappableConvexVolume_pos`.
 - `Papers.arxiv_2604_02925.doubleSphereExpMap`,
   `Papers.arxiv_2604_02925.isLayeredWrap_two_diskPi_halfBall`,
+  `Papers.arxiv_2604_02925.isPointwiseBoundaryGlued_doubleSphereExpMap`,
   `Papers.arxiv_2604_02925.not_isLayeredWrap_two_sphereExpMap`.
 
 ## Source correspondence
@@ -62,7 +69,7 @@ wrapping, and $2$-layered wrapping witnesses for `wrapping.tex`:
   - Section 5, item 2 (`lines 124–128`): $k$-layered wrapping witnesses and obstructions.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal RealInnerProductSpace
@@ -84,8 +91,8 @@ theorem radialRevMap_def (ρ z : ℝ → ℝ) (p : EuclideanSpace ℝ (Fin 2)) :
     radialRevMap ρ z p =
       let r := ‖p‖
       let c := if r = 0 then 0 else ρ r / r
-      WithLp.toLp 2 ![c * p 0, c * p 1, z r] :=
-  rfl
+      WithLp.toLp 2 ![c * p 0, c * p 1, z r] := by
+  unfold radialRevMap; rfl
 
 @[simp, grind =]
 theorem radialRevMap_apply_zero (ρ z : ℝ → ℝ) (p : EuclideanSpace ℝ (Fin 2)) :
@@ -255,16 +262,16 @@ noncomputable def diskPi : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.closedBall 0 Real.pi
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.diskPi`. -/
-theorem diskPi_def : diskPi = Metric.closedBall 0 Real.pi :=
-  rfl
+theorem diskPi_def : diskPi = Metric.closedBall 0 Real.pi := by
+  unfold diskPi; rfl
 
 /-- The closed unit ball in $\mathbb{R}^3$. -/
 noncomputable def unitBall3 : Set (EuclideanSpace ℝ (Fin 3)) :=
   Metric.closedBall 0 1
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.unitBall3`. -/
-theorem unitBall3_def : unitBall3 = Metric.closedBall 0 1 :=
-  rfl
+theorem unitBall3_def : unitBall3 = Metric.closedBall 0 1 := by
+  unfold unitBall3; rfl
 
 /-- `diskPi` is a valid planar sheet (`Papers.arxiv_2604_02925.IsSheet`). -/
 theorem isSheet_diskPi : IsSheet diskPi := by
@@ -347,8 +354,8 @@ noncomputable def sphereExpMap (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace
 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.sphereExpMap`. -/
 theorem sphereExpMap_def (p : EuclideanSpace ℝ (Fin 2)) :
-    sphereExpMap p = radialRevMap Real.sin Real.cos p :=
-  rfl
+    sphereExpMap p = radialRevMap Real.sin Real.cos p := by
+  unfold sphereExpMap; rfl
 
 private lemma radialRevMap_sin_cos_norm (p : EuclideanSpace ℝ (Fin 2)) :
     ‖radialRevMap Real.sin Real.cos p‖ = 1 := by
@@ -495,6 +502,17 @@ theorem wrapsWith_diskPi_unitBall3 : WrapsWith diskPi unitBall3 sphereExpMap := 
   refine WrapsWith.of_frontier_subset lipschitzOnWith_sphereExpMap ?_
   rw [frontier_unitBall3, image_sphereExpMap_diskPi]
 
+/-- `sphereExpMap` realizes a boundary-glued $1$-Lipschitz wrapping of `unitBall3` by `diskPi`. -/
+theorem boundaryGluedWrapsWith_diskPi_unitBall3 :
+    BoundaryGluedWrapsWith diskPi unitBall3 sphereExpMap :=
+  BoundaryGluedWrapsWith.of_pointwise wrapsWith_diskPi_unitBall3
+    isPointwiseBoundaryGlued_sphereExpMap
+
+/-- `diskPi` boundary-glued wraps `unitBall3`. -/
+theorem boundaryGluedWraps_diskPi_unitBall3 : BoundaryGluedWraps diskPi unitBall3 :=
+  (boundaryGluedWraps_def diskPi unitBall3).mpr
+    ⟨sphereExpMap, boundaryGluedWrapsWith_diskPi_unitBall3⟩
+
 /-- `sphereExpMap` is not a neat wrap of `unitBall3` by `diskPi` (the planar area $\pi^3$ strictly
 exceeds the surface area $4\pi$). -/
 theorem not_isNeatWrap_sphereExpMap : ¬ IsNeatWrap diskPi unitBall3 sphereExpMap := by
@@ -516,8 +534,8 @@ noncomputable def scaledSphereExpMap (R : ℝ) (p : EuclideanSpace ℝ (Fin 2)) 
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.scaledSphereExpMap`. -/
 theorem scaledSphereExpMap_def (R : ℝ) (p : EuclideanSpace ℝ (Fin 2)) :
     scaledSphereExpMap R p =
-      radialRevMap (fun t ↦ R * Real.sin (t / R)) (fun t ↦ R * Real.cos (t / R)) p :=
-  rfl
+      radialRevMap (fun t ↦ R * Real.sin (t / R)) (fun t ↦ R * Real.cos (t / R)) p := by
+  unfold scaledSphereExpMap; rfl
 
 private lemma lipschitzWith_scaledSphereExpMap {R : ℝ} (hR : 0 < R) :
     LipschitzWith 1 (scaledSphereExpMap R) := by
@@ -662,6 +680,168 @@ theorem maxWrappableVolume_pos {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSh
   lt_of_lt_of_le (maxWrappableConvexVolume_pos hD)
     (maxWrappableConvexVolume_le_maxWrappableVolume hD)
 
+private noncomputable def clampedScaledSphereExpMap (R : ℝ)
+    (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 3) :=
+  radialRevMap
+    (fun t ↦ if t ≤ R * Real.pi then R * Real.sin (t / R) else 0)
+    (fun t ↦ if t ≤ R * Real.pi then R * Real.cos (t / R) else -R) p
+
+private lemma lipschitzWith_clampedScaledSphereExpMap {R : ℝ} (hR : 0 < R) :
+    LipschitzWith 1 (clampedScaledSphereExpMap R) := by
+  rw [show clampedScaledSphereExpMap R =
+    radialRevMap
+      (fun t ↦ if t ≤ R * Real.pi then R * Real.sin (t / R) else 0)
+      (fun t ↦ if t ≤ R * Real.pi then R * Real.cos (t / R) else -R) from rfl]
+  refine lipschitzWith_radialRevMap _ _ (by simp [mul_nonneg hR.le Real.pi_pos.le]) ?_
+  have htrig_le : ∀ a b : ℝ,
+      (R * Real.sin (a / R) - R * Real.sin (b / R)) ^ 2 +
+        (R * Real.cos (a / R) - R * Real.cos (b / R)) ^ 2 ≤ (a - b) ^ 2 := by
+    intro a b
+    have hmul :
+        (R * Real.sin (a / R) - R * Real.sin (b / R)) ^ 2 +
+          (R * Real.cos (a / R) - R * Real.cos (b / R)) ^ 2 =
+          R ^ 2 * ((Real.sin (a / R) - Real.sin (b / R)) ^ 2 +
+            (Real.cos (a / R) - Real.cos (b / R)) ^ 2) := by ring
+    rw [hmul]
+    have h1 := mul_le_mul_of_nonneg_left
+      (sin_sub_sq_add_cos_sub_sq_le (a / R) (b / R)) (sq_nonneg R)
+    have hring : R ^ 2 * (a / R - b / R) ^ 2 = (a - b) ^ 2 := by field_simp [hR.ne']
+    linarith
+  have hpi_sin : R * Real.sin ((R * Real.pi) / R) = 0 := by
+    rw [mul_div_cancel_left₀ _ hR.ne', Real.sin_pi, mul_zero]
+  have hpi_cos : R * Real.cos ((R * Real.pi) / R) = -R := by
+    rw [mul_div_cancel_left₀ _ hR.ne', Real.cos_pi, mul_neg, mul_one]
+  intro r₁ _ r₂ _
+  by_cases h1 : r₁ ≤ R * Real.pi <;> by_cases h2 : r₂ ≤ R * Real.pi
+  · simp only [h1, h2, ↓reduceIte]
+    exact htrig_le r₁ r₂
+  · simp only [h1, h2, ↓reduceIte]
+    have hlt : R * Real.pi < r₂ := lt_of_not_ge h2
+    have hstep := htrig_le r₁ (R * Real.pi)
+    rw [hpi_sin, hpi_cos] at hstep
+    have hsq : (r₁ - R * Real.pi) ^ 2 ≤ (r₁ - r₂) ^ 2 := by nlinarith
+    linarith
+  · simp only [h1, h2, ↓reduceIte]
+    have hlt : R * Real.pi < r₁ := lt_of_not_ge h1
+    have hstep := htrig_le (R * Real.pi) r₂
+    rw [hpi_sin, hpi_cos] at hstep
+    have hsq : (R * Real.pi - r₂) ^ 2 ≤ (r₁ - r₂) ^ 2 := by nlinarith
+    linarith
+  · simp only [h1, h2, ↓reduceIte, sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      zero_pow, add_zero]
+    exact sq_nonneg _
+
+private lemma clampedScaledSphereExpMap_eq_of_mem {R : ℝ} {p : EuclideanSpace ℝ (Fin 2)}
+    (hp : p ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) (R * Real.pi)) :
+    clampedScaledSphereExpMap R p = scaledSphereExpMap R p := by
+  have hp' : ‖p‖ ≤ R * Real.pi := mem_closedBall_zero_iff.mp hp
+  ext i
+  fin_cases i <;>
+    simp [clampedScaledSphereExpMap, scaledSphereExpMap, radialRevMap, hp']
+
+private lemma clampedScaledSphereExpMap_eq_south_of_gt {R : ℝ} (hR : 0 ≤ R)
+    {p : EuclideanSpace ℝ (Fin 2)} (hp : R * Real.pi < ‖p‖) :
+    clampedScaledSphereExpMap R p = WithLp.toLp 2 ![0, 0, -R] := by
+  have hnot : ¬ ‖p‖ ≤ R * Real.pi := not_le.mpr hp
+  have hp0 : p ≠ 0 := by
+    intro h0
+    rw [h0, norm_zero] at hp
+    exact absurd hp (not_lt.mpr (mul_nonneg hR Real.pi_pos.le))
+  ext i
+  fin_cases i <;>
+    simp [clampedScaledSphereExpMap, radialRevMap, hnot, hp0]
+
+/-- Every valid planar sheet `Papers.arxiv_2604_02925.IsSheet` boundary-glued wraps a closed
+Euclidean ball of some strictly positive radius centered at the origin. -/
+theorem IsSheet.exists_closedBall_boundaryGluedWrapped
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    ∃ r : ℝ, 0 < r ∧ BoundaryGluedWraps D (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) r) := by
+  obtain ⟨c, hc⟩ := hD.interior_nonempty
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (isOpen_interior.mem_nhds hc)
+  let r : ℝ := ε / (2 * Real.pi)
+  have hr : 0 < r := div_pos hε (mul_pos zero_lt_two Real.pi_pos)
+  have hrpi : r * Real.pi = ε / 2 := by
+    dsimp only [r]
+    field_simp [Real.pi_pos.ne']
+  have hsub_int : Metric.closedBall c (r * Real.pi) ⊆ interior D := by
+    rw [hrpi]
+    exact (Metric.closedBall_subset_ball (by linarith)).trans hball
+  have hsub : Metric.closedBall c (r * Real.pi) ⊆ D := hsub_int.trans interior_subset
+  let e2 := (IsometryEquiv.vaddConst c).symm
+  let e3 := (IsometryEquiv.vaddConst (0 : EuclideanSpace ℝ (Fin 3))).symm
+  let f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3) :=
+    e3.symm ∘ clampedScaledSphereExpMap r ∘ e2
+  have hw_inner : WrapsWith (Metric.closedBall 0 (r * Real.pi)) (Metric.closedBall 0 r)
+      (clampedScaledSphereExpMap r) := by
+    have hw_s := wrapsWith_scaledSphereExpMap hr
+    refine ⟨(lipschitzWith_clampedScaledSphereExpMap hr).lipschitzOnWith, ?_⟩
+    intro x hx γ hcont h0 hlim
+    obtain ⟨t, ht, q, hq, hq_eq⟩ := hw_s.crosses x hx γ hcont h0 hlim
+    exact ⟨t, ht, q, hq, by rw [clampedScaledSphereExpMap_eq_of_mem hq, hq_eq]⟩
+  have hw0 : WrapsWith (Metric.closedBall c (r * Real.pi)) (Metric.closedBall 0 r) f :=
+    WrapsWith.isometry_comp e2 e3
+      (isometryEquiv_vaddConst_symm_image_closedBall c (r * Real.pi))
+      (isometryEquiv_vaddConst_symm_image_closedBall 0 r)
+      hw_inner
+  have hlip : LipschitzOnWith 1 f D := by
+    have he2 : LipschitzWith 1 e2 := e2.isometry.lipschitzWith
+    have he3 : LipschitzWith 1 e3.symm := e3.symm.isometry.lipschitzWith
+    have hcomp := he3.comp ((lipschitzWith_clampedScaledSphereExpMap hr).comp he2)
+    simpa [one_mul, f, Function.comp_assoc] using hcomp.lipschitzOnWith (s := D)
+  have hwD : WrapsWith D (Metric.closedBall 0 r) f := hw0.mono_sheet hsub hlip
+  have hconst_front : ∀ x ∈ frontier D, f x = WithLp.toLp 2 ![0, 0, -r] := by
+    intro x hx
+    have hx_not_int : x ∉ interior D := hx.2
+    have hx_not_ball : x ∉ Metric.closedBall c (r * Real.pi) :=
+      fun hmem ↦ hx_not_int (hsub_int hmem)
+    have hx_gt : r * Real.pi < ‖e2 x‖ := by
+      rw [Metric.mem_closedBall, dist_eq_norm, not_le] at hx_not_ball
+      simpa [e2, IsometryEquiv.vaddConst_symm_apply, vsub_eq_sub] using hx_not_ball
+    change e3.symm (clampedScaledSphereExpMap r (e2 x)) = WithLp.toLp 2 ![0, 0, -r]
+    rw [clampedScaledSphereExpMap_eq_south_of_gt hr.le hx_gt]
+    simp [e3]
+  have hglue : IsPointwiseBoundaryGlued D f := by
+    rw [isPointwiseBoundaryGlued_def]
+    obtain ⟨a, ha, b, hb, hab⟩ := hD.frontier_nontrivial
+    intro x hx
+    by_cases hxa : x = a
+    · exact ⟨b, hb, by rw [hxa]; exact hab.symm, by rw [hconst_front b hb, hconst_front x hx]⟩
+    · exact ⟨a, ha, Ne.symm hxa, by rw [hconst_front a ha, hconst_front x hx]⟩
+  exact ⟨r, hr, (boundaryGluedWraps_def _ _).mpr ⟨f, BoundaryGluedWrapsWith.of_pointwise hwD hglue⟩⟩
+
+/-- Every valid planar sheet `D` has strictly positive `maxBoundaryGluedWrappableConvexVolume D`. -/
+theorem maxBoundaryGluedWrappableConvexVolume_pos
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    0 < maxBoundaryGluedWrappableConvexVolume D := by
+  obtain ⟨r, hr, hw⟩ := hD.exists_closedBall_boundaryGluedWrapped
+  let B : Set (EuclideanSpace ℝ (Fin 3)) := Metric.closedBall 0 r
+  have hB : IsSolid B := isSolid_closedBall 0 hr.le
+  have hconv : Convex ℝ B := convex_closedBall 0 r
+  have hvol_eq : volume.real B = (4 * Real.pi / 3) * r ^ 3 := by
+    rw [Measure.real_def, EuclideanSpace.volume_closedBall_fin_three,
+      ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_ofReal hr.le,
+      ENNReal.toReal_ofReal (by positivity)]
+    ring
+  have hvol_pos : 0 < volume.real B := by
+    rw [hvol_eq]
+    positivity
+  have hbdd : BddAbove {v : ℝ | ∃ B' : Set (EuclideanSpace ℝ (Fin 3)),
+      IsSolid B' ∧ Convex ℝ B' ∧ BoundaryGluedWraps D B' ∧ volume.real B' = v} := by
+    refine (BoundaryGluedWraps.bddAbove_volume hD).mono ?_
+    rintro v ⟨B', hB', _, hw', rfl⟩
+    exact ⟨B', hB', hw', rfl⟩
+  have hle : volume.real B ≤ maxBoundaryGluedWrappableConvexVolume D := by
+    rw [maxBoundaryGluedWrappableConvexVolume_def]
+    exact le_csSup hbdd ⟨B, hB, hconv, hw, rfl⟩
+  exact lt_of_lt_of_le hvol_pos hle
+
+/-- Every valid planar sheet `D` has strictly positive `maxBoundaryGluedWrappableVolume D`. -/
+theorem maxBoundaryGluedWrappableVolume_pos
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    0 < maxBoundaryGluedWrappableVolume D :=
+  lt_of_lt_of_le (maxBoundaryGluedWrappableConvexVolume_pos hD)
+    (maxBoundaryGluedWrappableConvexVolume_le_maxBoundaryGluedWrappableVolume hD)
+
 /-! ### 4. Section 5 Item 2: $2$-Layered Wrapping Witness and Strict Separation -/
 
 /-- Double-frequency radial exponential map wrapping `diskPi` twice around the ball of radius
@@ -672,8 +852,9 @@ noncomputable def doubleSphereExpMap (p : EuclideanSpace ℝ (Fin 2)) : Euclidea
 /-- Definitional unfolding of `Papers.arxiv_2604_02925.doubleSphereExpMap`. -/
 theorem doubleSphereExpMap_def (p : EuclideanSpace ℝ (Fin 2)) :
     doubleSphereExpMap p =
-      radialRevMap (fun r ↦ (1 / 2) * |Real.sin (2 * r)|) (fun r ↦ (1 / 2) * Real.cos (2 * r)) p :=
-  rfl
+      radialRevMap (fun r ↦ (1 / 2) * |Real.sin (2 * r)|)
+        (fun r ↦ (1 / 2) * Real.cos (2 * r)) p := by
+  unfold doubleSphereExpMap; rfl
 
 private lemma lipschitzOnWith_doubleSphereExpMap :
     LipschitzOnWith 1 doubleSphereExpMap diskPi := by
@@ -949,6 +1130,39 @@ theorem isLayeredWrap_two_diskPi_halfBall :
     fin_cases i
     · exact sphere_half_subset_doubleSphereExpMap_layer0 hx
     · exact sphere_half_subset_doubleSphereExpMap_layer1 hx
+
+/-- `doubleSphereExpMap` collapses `frontier diskPi` to `(0, 0, 1/2)`, hence is pointwise boundary
+glued. -/
+theorem isPointwiseBoundaryGlued_doubleSphereExpMap :
+    IsPointwiseBoundaryGlued diskPi doubleSphereExpMap := by
+  have hfront : ∀ p ∈ frontier diskPi,
+      doubleSphereExpMap p = WithLp.toLp 2 ![0, 0, (1 / 2 : ℝ)] := by
+    intro p hp
+    rw [diskPi_def, frontier_closedBall 0 Real.pi_pos.ne', mem_sphere_zero_iff_norm] at hp
+    ext i
+    fin_cases i <;> simp [doubleSphereExpMap, radialRevMap, hp, Real.pi_pos.ne']
+  rw [isPointwiseBoundaryGlued_def]
+  intro x hx
+  have hneg_mem : -x ∈ frontier diskPi := by
+    rw [diskPi_def, frontier_closedBall 0 Real.pi_pos.ne', mem_sphere_zero_iff_norm, norm_neg]
+    rw [diskPi_def, frontier_closedBall 0 Real.pi_pos.ne', mem_sphere_zero_iff_norm] at hx
+    exact hx
+  have hne : -x ≠ x := by
+    intro h
+    have hx_norm : ‖x‖ = Real.pi := by
+      rw [diskPi_def, frontier_closedBall 0 Real.pi_pos.ne', mem_sphere_zero_iff_norm] at hx
+      exact hx
+    have hx0 : x = 0 := by
+      have h2 : (2 : ℝ) • x = 0 := by
+        calc
+          (2 : ℝ) • x = x + x := two_smul ℝ x
+          _ = -x + x := by nth_rw 1 [← h]
+          _ = 0 := neg_add_cancel x
+      exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
+    rw [hx0, norm_zero] at hx_norm
+    exact Real.pi_pos.ne' hx_norm.symm
+  refine ⟨-x, hneg_mem, hne, ?_⟩
+  rw [hfront (-x) hneg_mem, hfront x hx]
 
 /-- `sphereExpMap` is not a $2$-layered wrap of `unitBall3` by `diskPi`: the north pole
 $(0, 0, 1) \in \partial B^3$ has $0$ as its unique preimage in `diskPi`, so two disjoint layers

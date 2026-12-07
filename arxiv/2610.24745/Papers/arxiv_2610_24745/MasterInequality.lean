@@ -24,11 +24,11 @@ import TauCeti.Geometry.Manifold.Riemannian.Gradient.ChainRule
 
 Connected nonvanishing-gradient localization, Bernstein-type auxiliary test functions, smooth-locus
 and cut-locus maximum-principle optimality conditions, profile coefficients `P_F, Q_F`, and the
-ten-term master differential inequality for `arXiv:2610.24745v1` (*Interior gradient estimates for
+ten-term master differential inequality for `arXiv:2610.24745v2` (*Interior gradient estimates for
 mean curvature equations on Riemannian manifolds*, by Weiyang Li and Fanheng Xu), formalized under
 standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` Riemannian carriers.
 
-## Main declarations and source correspondence (`arXiv:2610.24745v1`)
+## Main declarations and source correspondence (`arXiv:2610.24745v2`)
 
 All declarations live in `Papers.«arxiv-2610.24745»`:
 - Section 3.1 (`\eqref{eq-test}`, L1937–1960): `activeGradComponent`, `bernsteinTest`,

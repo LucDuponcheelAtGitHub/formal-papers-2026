@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiji Xiao, Yufeng Zhang, Chubo Liu, Yan
    Ding, Keqin Li, Kenli Li, "Relaxed Triangle Inequality for Kullback-Leibler Divergence
-   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v1),
-   https://arxiv.org/abs/2602.02577v1. Original paper copyright (c) 2026 the author(s), licensed
+   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v2),
+   https://arxiv.org/abs/2602.02577v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Topology.ContinuousOn
 # Global Maximizer of the Auxiliary Bivariate Objective $H(x, y; \Delta_1, \Delta_2)$
 
 This module formalizes Appendix C (`appendix/MaxH.tex`, Lemmas C.1 and C.2) and Appendix G
-(`appendix/HExperiment.tex`) of `arXiv:2602.02577v1`:
+(`appendix/HExperiment.tex`) of `arXiv:2602.02577v2`:
 
 1. **Algebraic expansion and boundary evaluations of $H(x, y; \Delta_1, \Delta_2)$**:
    expanded representation of $H$ on $\Omega(\Delta_1, \Delta_2) = [0, 2\Delta_1] \times

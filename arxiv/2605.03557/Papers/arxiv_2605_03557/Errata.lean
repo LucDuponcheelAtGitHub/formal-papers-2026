@@ -27,14 +27,14 @@ Concrete mathematical counterexamples and boundary witnesses for the eight sourc
 documented in `README.md#formalization-notes` for `arXiv:2605.03557v1`, proved under standard
 Lean axioms:
 
-1. **Trace-zero locus `\eqref{eq:lambdaTr0}` along `α + β = 0` (Section 2, lines 158–162 &
+1. **Trace-zero locus Eq. (5) along `α + β = 0` (Section 2, lines 158–162 &
    Section 2.3, lines 241–245)**: at `(α, β) = (1, -1)` (`IsMixed 1 (-1)`, `α + β = 0`), no
    trace-zero equilibrium exists for any `lam : ℝ` at `gam = 1`, whereas every `lam ≥ -1` admits a
    trace-zero equilibrium at `gam = 0`.
 2. **Boundary `|α| = |β|` in canonical parameter wedges (Section 2.1, line 195)**:
    `paramSymmetryOrbit 1 1` preserves `q.1 = q.2` and `paramSymmetryOrbit 1 (-1)` preserves
    `|q.1| = |q.2|`, excluding strict inequalities unless `|α| ≠ |β|`.
-3. **Missing `/ |α + β|` factor in Hopf frequency `ω` and `ℓ₁` (Section 2.3, `\eqref{eq:hopf:l1}`,
+3. **Missing `/ |α + β|` factor in Hopf frequency `ω` and `ℓ₁` (Section 2.3, Eq. (11),
    line 257)**: at `(α, β, gam) = (31/10, -13/10, 1)`, `ω_true = ω_paper / |α + β| ≠ ω_paper` and
    `4 * β * gam / ω_paper ^ 3` differs from `ODE.firstLyapunovKuznetsov`.
 4. **Reversed Takens–Bogdanov interval when `α + β < 0` and Bautin point `γ = 0` (Section 2.3,
@@ -46,8 +46,8 @@ Lean axioms:
    for `α + β ≠ 0` and `0 < mu`, `vectorFieldMu α β mu gam` has no trace-zero or Hopf equilibrium.
 6. **Reversed sign in `4 * ψ / π - 1` departure angle (Section 5, line 528)**: `4 * ψ / π - 1`
    maps `(-10, 10) ↦ +1` and `(10, -10) ↦ -1` and decreases along the top edge.
-7. **Omitted overdot `\dot u_r(t)` in integral phase conditions `\eqref{gen:ncsnic:phase}` and
-   `\eqref{gen:homsnic:phase}` (Appendix A, lines 759 & 806)**: on the smooth unit-circle periodic
+7. **Omitted overdot `\dot u_r(t)` in integral phase conditions Eq. (21) and
+   Eq. (29) (Appendix A, lines 759 & 806)**: on the smooth unit-circle periodic
    loop `u_ref`, undotted self-evaluation equals `1 ≠ 0`, whereas `phaseConditionRef u_ref u_ref`
    vanishes with shift derivative `(2 * π) ^ 2 > 0`.
 8. **Reversed Hopf existence inequality `x² > -αβ`, `γ² > -αβ(α + β)²` (Section 2.3,
@@ -71,12 +71,12 @@ Lean axioms:
 
 ## Source correspondence
 
-- Section 2 (`\eqref{eq:lambdaTr0}`, lines 158–162) & Section 2.3 (lines 241–272): Items 1, 3, 4,
+- Section 2 (Eq. (5), lines 158–162) & Section 2.3 (lines 241–272): Items 1, 3, 4,
   8.
-- Section 2.1 (`\label{sec:scaling}`, line 195): Item 2.
-- Section 4.2 (`\label{sec:mixed}`, line 442) & Section 5 (`\label{sec:transient}`, line 528):
+- Section 2.1 (line 195): Item 2.
+- Section 4.2 (line 442) & Section 5 (line 528):
   Items 5 and 6.
-- Appendix A (`\label{sec:defining:systems}`, lines 759–761, 780, 806): Item 7.
+- Appendix A (lines 759–761, 780, 806): Item 7.
 
 ## Formalization Notes
 
@@ -91,7 +91,7 @@ open scoped Interval
 
 namespace Papers.arxiv_2605_03557
 
-/-! ### 1. Trace-Zero Locus `\eqref{eq:lambdaTr0}` Along `α + β = 0` -/
+/-! ### 1. Trace-Zero Locus Eq. (5) Along `α + β = 0` -/
 
 /-- **Item 1a (empty trace-zero locus at `(α, β, gam) = (1, -1, 1)`)**: in the mixed regime at
 `(α, β) = (1, -1)` (`α + β = 0`) and `gam = 1`, `vectorField 1 (-1) lam 1` has no trace-zero
@@ -183,7 +183,7 @@ theorem erratum_mixed_strict_wedge_counterexample :
   rw [← habs, abs_of_pos hq1] at hlt
   exact lt_irrefl _ hlt
 
-/-! ### 3. Missing `/ |α + β|` Factor in Hopf Frequency `ω` and `ℓ₁` (`\eqref{eq:hopf:l1}`) -/
+/-! ### 3. Missing `/ |α + β|` Factor in Hopf Frequency `ω` and `ℓ₁` (Eq. (11)) -/
 
 private lemma deriv_vectorField_line (α β lam gam : ℝ) (q v : ℝ × ℝ) :
     deriv (fun t : ℝ ↦ vectorField α β lam gam (q + t • v)) =
@@ -331,7 +331,7 @@ private lemma firstLyapunovKuznetsov_vectorField_unit {α β lam gam ω : ℝ}
     linear_combination -8 * p₀.1 * hdet - 32 * β * hx₀
   exact ⟨hGH, by rw [ODE.firstLyapunovKuznetsov_def, hGH]; field_simp [hω]; ring⟩
 
-/-- **Item 3 (missing `/ |α + β|` in `\eqref{eq:hopf:l1}` at `(31/10, -13/10, 1)`)**: inside the
+/-- **Item 3 (missing `/ |α + β|` in Eq. (11) at `(31/10, -13/10, 1)`)**: inside the
 canonical mixed wedge `α > |β| > 0 > β` (`α + β = 9/5 ≠ 1`) with
 `lam = lambdaTr0 1 (31/10) (-13/10)` and trace-zero equilibrium `p₀ = (-5/9, 5/9)`,
 `ω_true = √(det J)` equals `ω_paper / |α + β| ≠ ω_paper`, and `4 * β * gam / ω_paper ^ 3`

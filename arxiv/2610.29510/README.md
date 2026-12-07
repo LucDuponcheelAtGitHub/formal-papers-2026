@@ -1,5 +1,7 @@
 # Formalization of "A unified approach for estimation of unnormalized models via Stein operators"
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`module` system) formalization of Mitsuki Nagai and Keisuke Yano, *"A unified approach for estimation of unnormalized models via Stein operators"*, `arXiv:2610.29510v1`, placed strictly inside `namespace Papers.arxiv_2610_29510`.
 
 ## Formalization Notes

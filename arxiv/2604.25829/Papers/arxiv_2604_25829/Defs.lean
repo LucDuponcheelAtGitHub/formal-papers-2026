@@ -17,8 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 /-!
 # Core Definitions for Induced Planar Turán Numbers
 
-Builds on the canonical induced planar Turán definitions `SimpleGraph.inducedPlanarExtremalNumber`,
-`SimpleGraph.IsInducedPlanarExtremal`, and `SimpleGraph.triangulatedPentagonGraph` (imported from
+Builds on the induced planar Turán definitions
+`Papers.arxiv_2604_25829.inducedPlanarExtremalNumber`,
+`Papers.arxiv_2604_25829.IsInducedPlanarExtremal`, and
+`Papers.arxiv_2604_25829.triangulatedPentagonGraph` (imported from
 `Papers.arxiv_2604_25829.InducedPlanarTuran`), proves the paper's monotonicity
 comparison `planarExtremalNumber_le_inducedPlanarExtremalNumber`, and defines the paper-specific
 forbidden and extremal graphs $\Theta_k$ (`thetaGraph`, `IsThetaGraph`), $\Theta_4$
@@ -36,16 +38,16 @@ interfaces.
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829, Section 1):
-* Line 220 (`\ex_\cP(n, F^\ind)`): `SimpleGraph.inducedPlanarExtremalNumber`,
-  `SimpleGraph.IsInducedPlanarExtremal` (via `InducedPlanarTuran`).
+* Line 220 (`\ex_\cP(n, F^\ind)`): `inducedPlanarExtremalNumber`,
+  `IsInducedPlanarExtremal` (via `InducedPlanarTuran`).
 * Line 229 (`\ex_\cP(n, F^\ind) \ge \ex_\cP(n, F)`):
   `planarExtremalNumber_le_inducedPlanarExtremalNumber`.
 * Line 264 ($\Theta_k$, $\Theta_4$): `thetaGraph`, `IsThetaGraph`, `thetaFourGraph`.
 * Line 305 ($H_{n,4}$, also line 605): `pathFourExtremalGraph`.
-* Line 1245 ($C_{5,2}$): `SimpleGraph.triangulatedPentagonGraph` (via `InducedPlanarTuran`).
+* Line 1245 ($C_{5,2}$): `triangulatedPentagonGraph` (via `InducedPlanarTuran`).
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 
@@ -73,7 +75,7 @@ section PaperGraphs
 /-- A cycle graph `cycleGraph k` with an added chord between distinct non-consecutive vertices
 `i, j : Fin k`, provided `4 ≤ k` and `¬ (cycleGraph k).Adj i j`. When `i` and `j` are already
 adjacent or equal, no chord is added beyond `cycleGraph k`. -/
-def thetaGraph (k : ℕ) (i j : Fin k) : SimpleGraph (Fin k) :=
+@[expose] def thetaGraph (k : ℕ) (i j : Fin k) : SimpleGraph (Fin k) :=
   cycleGraph k ⊔ SimpleGraph.fromRel (fun a b ↦ a = i ∧ b = j)
 
 /-- Definitional expansion of `thetaGraph`. -/
@@ -93,7 +95,7 @@ theorem thetaGraph_adj (k : ℕ) (i j u v : Fin k) :
 
 /-- Predicate characterizing members of the collection $\Theta_k$: `G` is isomorphic to
 `thetaGraph k i j` for some non-consecutive distinct vertices `i, j : Fin k` (with `4 ≤ k`). -/
-def IsThetaGraph (k : ℕ) {W : Type*} (G : SimpleGraph W) : Prop :=
+@[expose] def IsThetaGraph (k : ℕ) {W : Type*} (G : SimpleGraph W) : Prop :=
   4 ≤ k ∧ ∃ i j : Fin k, i ≠ j ∧ ¬ (cycleGraph k).Adj i j ∧ Nonempty (G ≃g thetaGraph k i j)
 
 /-- Definitional expansion of `IsThetaGraph`. -/
@@ -109,7 +111,7 @@ theorem isThetaGraph_iff (k : ℕ) {W : Type*} (G : SimpleGraph W) :
         Nonempty (G ≃g thetaGraph k i j) := Iff.rfl
 
 /-- The canonical diamond graph $\Theta_4$: a $4$-cycle `0 - 1 - 2 - 3 - 0` with chord `0 - 2`. -/
-def thetaFourGraph : SimpleGraph (Fin 4) :=
+@[expose] def thetaFourGraph : SimpleGraph (Fin 4) :=
   thetaGraph 4 0 2
 
 /-- Definitional expansion of `thetaFourGraph`. -/
@@ -200,7 +202,7 @@ theorem isInducedSubgraphFree_thetaFourGraph_iff {V : Type*} {G : SimpleGraph V}
 `2 ≤ n`, where `n - 2 = 3 * a + b` (`a = (n - 2) / 3`, `b = (n - 2) % 3`). Vertices `Fin 2` form
 the universal spine `K_2` and the remaining `n - 2` vertices form `a` disjoint copies of `P_3` and
 one remainder path `P_b`. -/
-def pathFourExtremalGraph (n : ℕ) :
+@[expose] def pathFourExtremalGraph (n : ℕ) :
     SimpleGraph (Fin 2 ⊕ ((Fin ((n - 2) / 3) × Fin 3) ⊕ Fin ((n - 2) % 3))) :=
   (⊤ : SimpleGraph (Fin 2)).join
     ((SimpleGraph.fromRel (fun x y : Fin ((n - 2) / 3) × Fin 3 ↦

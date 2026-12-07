@@ -21,16 +21,16 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 /-!
 # Section 4: Accelerated PDHG with Noisy Data in Hilbert Spaces
 
-Formalization of Section 4 (`\ref{Acc-PDHG-section}`) of Mirciu–Benning–Resmerita (2026) under
-standard Lean axioms: strong convexity `(A9)` (`IsStronglyConvexSubgrad`), non-accelerated step
-(`lemma_non_acc`, `\eqref{ineq-non-acc}`), Algorithm 2 (`accPDHGSeq`, `accTau`, `accTheta`,
-`accSigma`, `acc_tau_mul_sigma`), step-size asymptotics (`tendsto_nat_mul_gamma_mul_accTau`),
-recursive/norm/dual estimates (`acc_recursive_ineq`, `acc_norm_ineq`, `acc_dual_norm_le`), and
-Theorem `\ref{theo-acc}` (`acc_primal_norm_sq_le`, `acc_primal_error_asymp_bound`,
-`acc_primal_stopping_rule_isBigO`, `acc_primal_exact_bigO`).
+Formalization of Section 4 (lines 825–1165 of the compiled manuscript) of
+Mirciu–Benning–Resmerita (2026) under standard Lean axioms: strong convexity `(A9)`
+(`IsStronglyConvexSubgrad`), non-accelerated step (`lemma_non_acc`, Eq. (37)), Algorithm 2
+(`accPDHGSeq`, `accTau`, `accTheta`, `accSigma`, `acc_tau_mul_sigma`), step-size asymptotics
+(`tendsto_nat_mul_gamma_mul_accTau`), recursive/norm/dual estimates (`acc_recursive_ineq`,
+`acc_norm_ineq`, `acc_dual_norm_le`), and Theorem 4.5 (`acc_primal_norm_sq_le`,
+`acc_primal_error_asymp_bound`, `acc_primal_stopping_rule_isBigO`, `acc_primal_exact_bigO`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set Topology
 open scoped InnerProductSpace NNReal
@@ -43,8 +43,9 @@ section StrongConvexityA9
 
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
-/-- Subgradient strong convexity (`\label{A7}`, Assumption `(A9)`): `γ > 0` and at every
+/-- Subgradient strong convexity (Assumption `(A9)`, L831–836): `γ > 0` and at every
 `u₂ ∈ dom R` with `ξ ∈ ∂R(u₂)`, `R(u₂) + ⟨ξ, u₁ - u₂⟩ + (γ / 2) ‖u₁ - u₂‖^2 ≤ R(u₁)`. -/
+@[expose]
 def IsStronglyConvexSubgrad (R : X → EReal) (γ : ℝ) : Prop :=
   0 < γ ∧ ∀ u₁ u₂ : X, R u₂ ≠ ⊤ → ∀ ξ ∈ TauCeti.subdifferential (innerₗ X) R u₂,
     R u₂ + ((⟪ξ, u₁ - u₂⟫_ℝ + (γ / 2) * ‖u₁ - u₂‖ ^ 2 : ℝ) : EReal) ≤ R u₁
@@ -123,7 +124,7 @@ private lemma three_point_norm_sq {H : Type*} [SeminormedAddCommGroup H] [InnerP
   have h := norm_sub_sq_real (c - b) (a - b); rw [show c - b - (a - b) = c - a by abel] at h
   linarith [real_inner_comm (a - b) (c - b)]
 
-/-- The proximal iterates of `\eqref{non-acc-alg}` lie in `dom H_{f^\delta}^*` and `dom R`. -/
+/-- The proximal iterates of Eq. (35) (L869) lie in `dom H_{f^\delta}^*` and `dom R`. -/
 theorem lemma_non_acc_ne_top {Hfs_conj : Y → EReal} {R : X → EReal}
     (hHfs_conj : VariationalAnalysis.InGamma0 Hfs_conj) (hR : VariationalAnalysis.InGamma0 R)
     (K : X →L[ℝ] Y) {σ τ : ℝ≥0} (hσ : 0 < σ) (hτ : 0 < τ) (uPrev uTilde : X) (vPrev vTilde : Y) :
@@ -132,8 +133,8 @@ theorem lemma_non_acc_ne_top {Hfs_conj : Y → EReal} {R : X → EReal}
   ⟨VariationalAnalysis.apply_proximalOp_ne_top hHfs_conj.1 hHfs_conj.2.2 hHfs_conj.2.1 hσ _,
    VariationalAnalysis.apply_proximalOp_ne_top hR.1 hR.2.2 hR.2.1 hτ _⟩
 
-/-- Lemma `\ref{lemma-non-acc}` (`\eqref{ineq-non-acc}`): one-step primal–dual inequality for
-`\eqref{non-acc-alg}` under `γ`-strong convexity of `R`. -/
+/-- Lemma 4.1 (L878–882, Eq. (37)): one-step primal–dual inequality for Eq. (35) under
+`γ`-strong convexity of `R`. -/
 theorem lemma_non_acc (K : X →L[ℝ] Y) {Hfs_conj : Y → EReal} {R : X → EReal} {γ : ℝ}
     (hHfs_conj : VariationalAnalysis.InGamma0 Hfs_conj) (hR : VariationalAnalysis.InGamma0 R)
     (hR_sc : IsStronglyConvexSubgrad R γ) {σ τ : ℝ≥0} (hσ : 0 < σ) (hτ : 0 < τ)
@@ -178,7 +179,8 @@ end NonAcceleratedLemma
 
 section AcceleratedAlgorithm
 
-/-- Primal step-size sequence `τ_k` in Algorithm `\ref{acc-alg}`. -/
+/-- Primal step-size sequence `τ_k` in Algorithm 2 (L839). -/
+@[expose]
 noncomputable def accTau (τ₀ γ : ℝ) : ℕ → ℝ
   | 0 => τ₀
   | k + 1 => accTau τ₀ γ k / Real.sqrt (1 + 2 * γ * accTau τ₀ γ k)
@@ -186,12 +188,14 @@ noncomputable def accTau (τ₀ γ : ℝ) : ℕ → ℝ
 theorem accTau_succ (τ₀ γ : ℝ) (k : ℕ) :
     accTau τ₀ γ (k + 1) = accTau τ₀ γ k / Real.sqrt (1 + 2 * γ * accTau τ₀ γ k) := rfl
 
-/-- Extrapolation parameter `θ_k = 1 / √(1 + 2 γ τ_k)` in Algorithm `\ref{acc-alg}`. -/
+/-- Extrapolation parameter `θ_k = 1 / √(1 + 2 γ τ_k)` in Algorithm 2 (L839). -/
+@[expose]
 noncomputable def accTheta (τ₀ γ : ℝ) (k : ℕ) : ℝ := 1 / Real.sqrt (1 + 2 * γ * accTau τ₀ γ k)
 theorem accTheta_def (τ₀ γ : ℝ) (k : ℕ) :
     accTheta τ₀ γ k = 1 / Real.sqrt (1 + 2 * γ * accTau τ₀ γ k) := rfl
 
-/-- Dual step-size sequence `σ_k` in Algorithm `\ref{acc-alg}`. -/
+/-- Dual step-size sequence `σ_k` in Algorithm 2 (L839). -/
+@[expose]
 noncomputable def accSigma (τ₀ σ₀ γ : ℝ) : ℕ → ℝ
   | 0 => σ₀
   | k + 1 => accSigma τ₀ σ₀ γ k / accTheta τ₀ γ k
@@ -226,7 +230,7 @@ private lemma accSigma_mul_accTau {τ₀ σ₀ γ : ℝ} (hτ₀ : 0 < τ₀) (h
     accSigma τ₀ σ₀ γ k * accTau τ₀ γ k = σ₀ * τ₀ := by
   rw [mul_comm, mul_comm σ₀ τ₀]; exact accTau_mul_accSigma hτ₀ hγ k
 
-/-- Step-size identities `\eqref{seq-choice}`: `σ_{k+1}/σ_k = (τ_{k+1}/τ_k)(1 + 2 γ τ_k) = τ_k /
+/-- Step-size identities (Eq. (45)): `σ_{k+1}/σ_k = (τ_{k+1}/τ_k)(1 + 2 γ τ_k) = τ_k /
 τ_{k+1}`. -/
 theorem accTau_seq_choice {τ₀ σ₀ γ : ℝ} (hτ₀ : 0 < τ₀) (hσ₀ : 0 < σ₀) (hγ : 0 < γ) (k : ℕ) :
     accSigma τ₀ σ₀ γ (k + 1) / accSigma τ₀ σ₀ γ k =
@@ -244,7 +248,8 @@ theorem accTau_seq_choice {τ₀ σ₀ γ : ℝ} (hτ₀ : 0 < τ₀) (hσ₀ : 
 section BetaAndDelta
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y]
 
-/-- Constant `β = σ₀ τ₀ / (1 - ‖K‖^2 σ₀ τ₀)` in `\eqref{estim-seq-v}` and `\ref{theo-acc}`. -/
+/-- Constant `β = σ₀ τ₀ / (1 - ‖K‖^2 σ₀ τ₀)` in Eq. (48) and Theorem 4.5. -/
+@[expose]
 noncomputable def accBeta [NormedSpace ℝ X] [NormedSpace ℝ Y] (K : X →L[ℝ] Y) (τ₀ σ₀ : ℝ) : ℝ :=
   σ₀ * τ₀ / (1 - ‖K‖ ^ 2 * σ₀ * τ₀)
 theorem accBeta_def [NormedSpace ℝ X] [NormedSpace ℝ Y] (K : X →L[ℝ] Y) (τ₀ σ₀ : ℝ) :
@@ -252,13 +257,14 @@ theorem accBeta_def [NormedSpace ℝ X] [NormedSpace ℝ Y] (K : X →L[ℝ] Y) 
 theorem accBeta_pos [NormedSpace ℝ X] [NormedSpace ℝ Y] (K : X →L[ℝ] Y) {τ₀ σ₀ : ℝ}
     (hτ₀ : 0 < τ₀) (hσ₀ : 0 < σ₀) (hstep : τ₀ * σ₀ * ‖K‖ ^ 2 < 1) : 0 < accBeta K τ₀ σ₀ :=
   div_pos (mul_pos hσ₀ hτ₀) (sub_pos.2 (by linarith))
-/-- Equation `\eqref{prod-seq}`: `τ_k σ_k ‖K‖^2 = τ₀ σ₀ ‖K‖^2`. -/
+/-- Equation (46): `τ_k σ_k ‖K‖^2 = τ₀ σ₀ ‖K‖^2`. -/
 theorem acc_tau_mul_sigma [NormedSpace ℝ X] [NormedSpace ℝ Y] (K : X →L[ℝ] Y) {τ₀ σ₀ γ : ℝ}
     (hτ₀ : 0 < τ₀) (hγ : 0 < γ) (k : ℕ) :
     accTau τ₀ γ k * accSigma τ₀ σ₀ γ k * ‖K‖ ^ 2 = τ₀ * σ₀ * ‖K‖ ^ 2 := by
   rw [accTau_mul_accSigma hτ₀ hγ k]
 
 /-- Weighted quadratic residual `Δ_k = ‖v† - v^k‖^2 / σ_k + ‖u† - u^k‖^2 / τ_k`. -/
+@[expose]
 noncomputable def accDelta (τ₀ σ₀ γ : ℝ) (u : ℕ → X) (v : ℕ → Y) (uDag : X) (vDag : Y) (k : ℕ) :
     ℝ := ‖vDag - v k‖ ^ 2 / accSigma τ₀ σ₀ γ k + ‖uDag - u k‖ ^ 2 / accTau τ₀ γ k
 theorem accDelta_def (τ₀ σ₀ γ : ℝ) (u : ℕ → X) (v : ℕ → Y) (uDag : X) (vDag : Y) (k : ℕ) :
@@ -276,7 +282,8 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [Complet
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
   (K : X →L[ℝ] Y) (R : X → EReal) (Hfs_conj : Y → EReal) (τ₀ σ₀ γ : ℝ) (u₀ : X) (v₀ : Y)
 
-/-- Accelerated PDHG iterate sequence `k ↦ (u^k, ũ^k, v^k)` of Algorithm `\ref{acc-alg}`. -/
+/-- Accelerated PDHG iterate sequence `k ↦ (u^k, ũ^k, v^k)` of Algorithm 2 (L839). -/
+@[expose]
 noncomputable def accPDHGSeq : ℕ → X × X × Y
   | 0 => (u₀, u₀, v₀)
   | k + 1 => let prev := accPDHGSeq k
@@ -287,10 +294,13 @@ noncomputable def accPDHGSeq : ℕ → X × X × Y
       (uNext, uNext + accTheta τ₀ γ k • (uNext - prev.1), vNext)
 
 /-- Primal iterate `u^k` of `accPDHGSeq`. -/
+@[expose]
 noncomputable def accU (k : ℕ) : X := (accPDHGSeq K R Hfs_conj τ₀ σ₀ γ u₀ v₀ k).1
 /-- Extrapolated primal iterate `ũ^k` of `accPDHGSeq`. -/
+@[expose]
 noncomputable def accUTilde (k : ℕ) : X := (accPDHGSeq K R Hfs_conj τ₀ σ₀ γ u₀ v₀ k).2.1
 /-- Dual iterate `v^k` of `accPDHGSeq`. -/
+@[expose]
 noncomputable def accV (k : ℕ) : Y := (accPDHGSeq K R Hfs_conj τ₀ σ₀ γ u₀ v₀ k).2.2
 @[simp] theorem accU_zero : accU K R Hfs_conj τ₀ σ₀ γ u₀ v₀ 0 = u₀ := rfl
 @[simp] theorem accUTilde_zero : accUTilde K R Hfs_conj τ₀ σ₀ γ u₀ v₀ 0 = u₀ := rfl
@@ -317,8 +327,9 @@ section AsymptoticPrelims
 variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
-/-- Assumption `(A8)` (`\label{redassump0}`): conjugate stability condition along iterates `k ≥ 1`
+/-- Assumption `(A8)` (L606–609): conjugate stability condition along iterates `k ≥ 1`
 with constant `C > 0` and noise level `δ`. -/
+@[expose]
 def NoisyDualStability (Hf Hfs : Y → EReal) (v : ℕ → Y) (vDag : Y) (C δ : ℝ) : Prop :=
   0 < C ∧ TauCeti.fenchelConjugate (innerₗ Y) Hfs vDag ≠ ⊤ ∧ ∀ k : ℕ, 1 ≤ k →
     TauCeti.fenchelConjugate (innerₗ Y) Hf (v k) ≠ ⊤ ∧
@@ -471,10 +482,15 @@ theorem tendsto_nat_mul_gamma_mul_accTau {τ₀ γ : ℝ} (hτ₀ : 0 < τ₀) (
   have hinv := (tendsto_accTau_inv_div_nat_mul_gamma hτ₀ hγ).inv₀ one_ne_zero
   rw [inv_one] at hinv; exact hinv.congr fun k ↦ by rw [inv_div, div_inv_eq_mul, mul_comm]
 
-/-- Leading asymptotic upper bound from Theorem `\ref{theo-acc}` (`\eqref{estimate-acc-alg}`). -/
-noncomputable def accAsympBound (C γ β D₀ δ : ℝ) (n : ℕ) : ℝ :=
+/-- Leading asymptotic upper bound from Theorem 4.5 (L1091, Eq. (50)). -/
+@[expose] noncomputable def accAsympBound (C γ β D₀ δ : ℝ) (n : ℕ) : ℝ :=
   (1 / (γ ^ 2 * (n : ℝ) ^ 2)) * (D₀ + C * γ * Real.sqrt (β * D₀) * δ * (n : ℝ) ^ 2 +
     (1 / 2 : ℝ) * C ^ 2 * β * γ ^ 2 * δ ^ 2 * (n : ℝ) ^ 4)
+
+theorem accAsympBound_def (C γ β D₀ δ : ℝ) (n : ℕ) :
+    accAsympBound C γ β D₀ δ n =
+      (1 / (γ ^ 2 * (n : ℝ) ^ 2)) * (D₀ + C * γ * Real.sqrt (β * D₀) * δ * (n : ℝ) ^ 2 +
+        (1 / 2 : ℝ) * C ^ 2 * β * γ ^ 2 * δ ^ 2 * (n : ℝ) ^ 4) := rfl
 
 private lemma two_mul_sum_Icc_mul_prefix (a : ℕ → ℝ) :
     ∀ n : ℕ, 2 * ∑ k ∈ Finset.Icc 1 n, a k * ∑ i ∈ Finset.Icc 1 k, a i =
@@ -552,8 +568,10 @@ theorem accTau_asymp_sum_bounds {τ₀ γ ε : ℝ} (hτ₀ : 0 < τ₀) (hγ : 
 /-- Helper indexing `x_{-1} = x_0` for `k = 0` and `x_{k-1}` for `k ≥ 1`. -/
 def prevOrInit {α : Type*} (x : ℕ → α) (k : ℕ) : α := if k = 0 then x 0 else x (k - 1)
 /-- Helper indexing `τ_{-1} = τ₀` for `k = 0` and `τ_{k-1}` for `k ≥ 1`. -/
-noncomputable def tauPrevOrInit (τ₀ γ : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def tauPrevOrInit (τ₀ γ : ℝ) (k : ℕ) : ℝ :=
   if k = 0 then τ₀ else accTau τ₀ γ (k - 1)
+theorem tauPrevOrInit_def (τ₀ γ : ℝ) (k : ℕ) :
+    tauPrevOrInit τ₀ γ k = if k = 0 then τ₀ else accTau τ₀ γ (k - 1) := rfl
 lemma tauPrevOrInit_pos {τ₀ γ : ℝ} (hτ₀ : 0 < τ₀) (hγ : 0 < γ) (k : ℕ) :
     0 < tauPrevOrInit τ₀ γ k := by
   by_cases hk : k = 0 <;> simp [tauPrevOrInit, hk, hτ₀, accTau_pos, hγ]
@@ -617,7 +635,7 @@ private lemma acc_recursive_step_real {A dV_cur dV_next dV_diff dU_cur dU_next d
 
 end AsymptoticPrelims
 
-/-! ### Recursive bounds, norm estimates, and Main Theorem `\ref{theo-acc}` -/
+/-! ### Recursive bounds, norm estimates, and Main Theorem 4.5 -/
 
 section MainPDHG
 
@@ -639,8 +657,8 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [Complet
 
 include hR hHf hR_sc hSC hvDag hτ₀ hσ₀ hstep u₀ v₀
 
-/-- Equation `\eqref{recursive-ineq}`: one-step weighted recursive inequality for Algorithm
-`\ref{acc-alg}` (using `u⁻¹ = u⁰` at `k = 0`). -/
+/-- Lemma 4.2 (L917–923): one-step weighted recursive inequality for Algorithm 2 (L839,
+using `u⁻¹ = u⁰` at `k = 0`). -/
 theorem acc_recursive_ineq {Hfs : Y → EReal} (hHfs : VariationalAnalysis.InGamma0 Hfs) {C δ : ℝ}
     (hA8 : NoisyDualStability Hf Hfs
       (accV K R (TauCeti.fenchelConjugate (innerₗ Y) Hfs) τ₀ σ₀ γ u₀ v₀) vDag C δ) (k : ℕ) :
@@ -711,7 +729,7 @@ theorem acc_recursive_ineq {Hfs : Y → EReal} (hHfs : VariationalAnalysis.InGam
     (sq_nonneg _) (by rw [accSigma_mul_accTau hτ₀ hγ, accSigma_mul_accTau hτ₀ hγ])
     htau_sq hstep1 hsplit hyoung
 
-/-- Equation `\eqref{estim-norm-ineq}`: intermediate estimate for `‖v† - v^n‖^2` and
+/-- Equation (47): intermediate estimate for `‖v† - v^n‖^2` and
 `‖u† - u^n‖^2` for all `n ≥ 1`. -/
 theorem acc_norm_ineq {Hfs : Y → EReal} (hHfs : VariationalAnalysis.InGamma0 Hfs) {C δ : ℝ}
     (hA8 : NoisyDualStability Hf Hfs
@@ -773,7 +791,7 @@ theorem acc_norm_ineq {Hfs : Y → EReal} (hHfs : VariationalAnalysis.InGamma0 H
     field_simp [(accSigma_pos hτ₀ hσ₀ hγ n).ne', (accTau_pos hτ₀ hγ n).ne']
   rw [hfD_n, show fD 0 = accDelta τ₀ σ₀ γ u v uDag vDag 0 / τ₀ by simp [fD]] at hsum; linarith
 
-/-- Equation `\eqref{estim-seq-v}`: uniform upper bound on `‖v† - v^n‖` via `lemma_schmidt`
+/-- Equation (48): uniform upper bound on `‖v† - v^n‖` via `lemma_schmidt`
 for all `n ≥ 1`. -/
 theorem acc_dual_norm_le {Hfs : Y → EReal} (hHfs : VariationalAnalysis.InGamma0 Hfs) {C δ : ℝ}
     (hδ : 0 ≤ δ) (hA8 : NoisyDualStability Hf Hfs
@@ -822,8 +840,8 @@ theorem acc_dual_norm_le {Hfs : Y → EReal} (hHfs : VariationalAnalysis.InGamma
     dsimp only [L, lam]; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   dsimp only [a, S] at hsch hsqrt; linarith
 
-/-- Equation `\eqref{estim-seq-u}`: exact non-asymptotic squared primal error bound for Algorithm
-`\ref{acc-alg}` for all `n ≥ 1`. -/
+/-- Equation (51): exact non-asymptotic squared primal error bound for Algorithm 2 (L839)
+for all `n ≥ 1`. -/
 theorem acc_primal_norm_sq_le {Hfs : Y → EReal} (hHfs : VariationalAnalysis.InGamma0 Hfs) {C δ : ℝ}
     (hδ : 0 ≤ δ) (hA8 : NoisyDualStability Hf Hfs
       (accV K R (TauCeti.fenchelConjugate (innerₗ Y) Hfs) τ₀ σ₀ γ u₀ v₀) vDag C δ)
@@ -854,7 +872,7 @@ theorem acc_primal_norm_sq_le {Hfs : Y → EReal} (hHfs : VariationalAnalysis.In
   exact mul_le_mul_of_nonneg_left (acc_dual_norm_le K hR hHf hR_sc hSC hvDag hτ₀ hσ₀ hstep u₀ v₀
     hHfs hδ hA8 (Finset.mem_Icc.1 hk).1) (inv_nonneg.2 (accTau_pos hτ₀ hγ (k - 1)).le)
 
-/-- Theorem `\ref{theo-acc}` (`\eqref{estimate-acc-alg}`): uniform asymptotic upper bound on
+/-- Theorem 4.5 (L1091, Eq. (50)): uniform asymptotic upper bound on
 `‖u† - u^n‖^2` with `N₀` depending only on `τ₀`, `γ`, and `ε`. -/
 theorem acc_primal_error_asymp_bound {ε : ℝ} (hε : 0 < ε) :
     ∃ N₀ : ℕ, 1 ≤ N₀ ∧ ∀ (Hfs : Y → EReal) (C δ : ℝ),
@@ -992,7 +1010,7 @@ theorem acc_primal_stopping_rule_ceil_isBigO (Hfs : ℝ → Y → EReal) (C : �
   refine ⟨Nat.le_ceil _, (Nat.ceil_lt_add_one (by positivity)).le.trans ?_⟩
   rw [show 2 * c / Real.sqrt δ = c / Real.sqrt δ + c / Real.sqrt δ by ring]; linarith
 
-/-- Exact-data (`δ = 0`) Remark after Theorem `\ref{theo-acc}`:
+/-- Exact-data (`δ = 0`) Remark after Theorem 4.5 (L1091):
 `‖u† - u^n‖^2 ≤ τ_n^2 (‖v† - v^0‖^2 / (σ₀ τ₀) + ‖u† - u^0‖^2 / τ₀^2)` for all `n ≥ 1`. -/
 theorem acc_primal_exact_norm_sq_le {n : ℕ} (hn : 1 ≤ n) :
     let Hf_conj := TauCeti.fenchelConjugate (innerₗ Y) Hf
@@ -1005,7 +1023,7 @@ theorem acc_primal_exact_norm_sq_le {n : ℕ} (hn : 1 ≤ n) :
   dsimp only at h1; rw [accDelta_zero_div, accU_zero, accV_zero] at h1
   simpa only [mul_zero, zero_mul, add_zero] using h1
 
-/-- Exact-data (`δ = 0`) `O(1 / n^2)` rate from the Remark after Theorem `\ref{theo-acc}`. -/
+/-- Exact-data (`δ = 0`) `O(1 / n^2)` rate from the Remark after Theorem 4.5 (L1091). -/
 theorem acc_primal_exact_bigO :
     (fun n : ℕ ↦
         ‖uDag - accU K R (TauCeti.fenchelConjugate (innerₗ Y) Hf) τ₀ σ₀ γ u₀ v₀ n‖ ^ 2)

@@ -59,7 +59,7 @@ and the `d = 6, m = 12` Gaussian non-vacuity witness.
 - `JMLR-sections/adapt-temp.tex` (`arXiv:2605.09471v1`):
   - Uniform-bias remark (`adapt-temp.tex:710-713`): `rademacherSignLaw_mem_uniformBiasBall`.
 - `JMLR-supp/supp-sec-3.tex` (`arXiv:2605.09471v1`):
-  - `\label{lem:kl-growing-m-rademacher}`: `klDiv_rademacherTwoClusterMixture_le`.
+  - Lemma 31: `klDiv_rademacherTwoClusterMixture_le`.
   - Binomial oracle rate expectation (`supp-sec-3.tex:416-443`): `rademacherAlignedCount`,
     `sum_rademacherAlignedCount_inv_add_one_le`, `avg_rademacher_inv_sampleSize_le`,
     `avg_oracleRate_rademacherBiasVec_le`.
@@ -116,7 +116,7 @@ instance instIsProbabilityMeasureRademacherTwoClusterMixture (d m : ℕ) (α : �
   exact Measure.pi.instIsProbabilityMeasure _
 
 /-- Centered Gaussian reference product law `N(0, (τ² / n₀) I_d) ⊗ N(0, (τ² / n_src) I_d)^⊗m`
-used in the Fano argument of `\label{lem:kl-growing-m-rademacher}`. -/
+used in the Fano argument of Lemma 31. -/
 def rademacherRefGaussian (d m n₀ n_src : ℕ) (τ : ℝ) :
     Measure (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) :=
   Measure.pi (Fin.cases

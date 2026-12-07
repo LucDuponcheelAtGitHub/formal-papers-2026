@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Kaiser, Tobias Sutter, "A Recursive
-   Domain- and Objective-Adaptive Frank-Wolfe Algorithm", arXiv:2606.03383 (v1),
+   Domain- and Objective-Adaptive Frank-Wolfe Algorithm", arXiv:2606.03383 (v2),
    https://arxiv.org/abs/2606.03383. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.MeanInequalities
 Outer-domain acceleration (`THM:outerAcceleratedConvergence`), strong-convexity inner-product
 bounds (`LEM:improvedInnerProductBound1`, `LEM:improvedInnerProductBound2`), sharp repaired
 induction (`PRO:advancedInductionBound`), and inner-domain acceleration (`THM:advancedConvergence`)
-of Kaiser–Sutter (`arXiv:2606.03383v1`) under standard Lean axioms. -/
+of Kaiser–Sutter (`arXiv:2606.03383v2`) under standard Lean axioms. -/
 public section
 noncomputable section
 namespace Papers.arxiv_2606_03383

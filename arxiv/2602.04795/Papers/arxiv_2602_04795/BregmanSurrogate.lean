@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Vu Thanh, Nicolas Gillis,
-   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v1),
+   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v3),
    https://arxiv.org/abs/2602.04795. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalization under standard Lean axioms of the quartic-quadratic Bregman surrogate and
 second-order relative smoothness for the ADMM `H`-subproblem in MaxVol NMF from Section 3.2 of
 Olivier Vu Thanh and Nicolas Gillis, *Maximum-Volume Nonnegative Matrix Factorization*
-(`arXiv:2602.04795v1`):
+(`arXiv:2602.04795v3`):
 
 - **Relative smoothness and ADMM surrogate majorization**: `quarticFidelity_le_bregman`,
   `isRelativelySmoothOn_quarticFidelity`, `admmHSurrogate`, `admmHSurrogate_def`,
@@ -47,7 +47,7 @@ Olivier Vu Thanh and Nicolas Gillis, *Maximum-Volume Nonnegative Matrix Factoriz
 
 ## Source correspondence
 
-- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v1`):
+- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v3`):
   - Section 3.2 (quartic fidelity relative smoothness, ADMM augmented Lagrangian surrogate
     majorization, and second-order Hessian majorization):
     `quarticFidelity_le_bregman`, `isRelativelySmoothOn_quarticFidelity`, `admmHSurrogate`,

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew F. Dixon, "Calibrating Semantic
-   Uncertainty from Observable Language-Model Probabilities", arXiv:2607.17447 (v1),
-   https://arxiv.org/abs/2607.17447v1. Original paper copyright (c) 2026 the author(s), licensed
+   Uncertainty from Observable Language-Model Probabilities", arXiv:2607.17447 (v2),
+   https://arxiv.org/abs/2607.17447v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the log-ratio calibrated posterior estimator, quantitative observability
 modulus, empirical residual minimizer existence, nonlinear inverse-recovery stability, and affine
 singular-value recovery theorems from Matthew F. Dixon, *Calibrating Semantic Uncertainty from
-Observable Language-Model Probabilities* (`arXiv:2607.17447v1`), under standard Lean axioms.
+Observable Language-Model Probabilities* (`arXiv:2607.17447v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Observable Language-Model Probabilities* (`arXiv:2607.17447v1`), under standard 
 
 ## Source correspondence
 
-Correspondence with `arXiv:2607.17447v1` (`main.tex`):
+Correspondence with `arXiv:2607.17447v2` (`main.tex`):
 * Section 3.3 (Quantitative observability definition): `HasLowerObservabilityModulus`,
   `hasLowerObservabilityModulus_def`, `hasLowerObservabilityModulus_iff`.
 * Section 3.3 (Calibrated posterior estimator and affine specification):

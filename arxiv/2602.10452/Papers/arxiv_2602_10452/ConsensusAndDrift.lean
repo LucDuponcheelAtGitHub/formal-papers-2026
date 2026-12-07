@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalization in Lean with standard axioms of the one-step primal-dual Lyapunov drift analysis
 (Lemma 2) for the Distributed Online Primal-Dual with Belief Consensus (DOPBC) algorithm from
 Zhaoye Pan, Haozhe Lei, Fan Zuo, Zilin Bian, and Tao Li, *Distributed Online Convex Optimization
-with Nonseparable Costs and Constraints* (`arXiv:2602.10452v1`):
+with Nonseparable Costs and Constraints* (`arXiv:2602.10452v2`):
 
 1. **Network-wide primal and dual Lyapunov potentials**: `primalLyapunov` and `dualLyapunov`,
    together with one-step descent/ascent inequalities `primal_lyapunov_one_step_le` and
@@ -55,7 +55,7 @@ with Nonseparable Costs and Constraints* (`arXiv:2602.10452v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2602.10452v1`), Section 3.1,
+Corresponds to `main.tex` (`arXiv:2602.10452v2`), Section 3.1,
 Lemma 2 and Appendix B: `primalLyapunov`, `dualLyapunov`,
 `primal_lyapunov_one_step_le`, `dual_lyapunov_one_step_le`, `lemma_drift_agentAvg`,
 `lemma_drift_action`, `lemma_drift_agentAvg_feasible`, and `lemma_drift_action_feasible`.
@@ -63,7 +63,7 @@ Lemma 2 and Appendix B: `primalLyapunov`, `dualLyapunov`,
 ## Formalization Notes
 
 1. **Explicit constants, gradient smoothness, and dual dispersion in Lemma 2**:
-   In `main.tex` (`arXiv:2602.10452v1`), Lemma 2 omits the
+   In `main.tex` (`arXiv:2602.10452v2`), Lemma 2 omits the
    agent-count factor `N` in the quadratic step-size term `(α_t / 2) * (N * G_d^2 + G_val^2)`,
    uses gradient Lipschitz continuity in Appendix B (`|\mathcal{E}_t| ≤ C_E δ_{x,t}`) without
    including `L_f, L_g` in Assumption 1, and omits `dualConsensusDispersion`.
@@ -72,7 +72,7 @@ Lemma 2 and Appendix B: `primalLyapunov`, `dualLyapunov`,
    record the exact constants involving `N`, `constraintNormBound T X g`, `L_f`, `L_g`, and
    `dualConsensusDispersion`.
 2. **Dual inner-product sign and missing comparator term in Lemma 2**:
-   In `main.tex` (`arXiv:2602.10452v1`), Lemma 2 states the
+   In `main.tex` (`arXiv:2602.10452v2`), Lemma 2 states the
    left-hand side as `f_t(a_t) - f_t(x*) + ⟪λ̄_t - λ*, g_t(a_t)⟫`, which has the opposite sign on
    `λ̄_t - λ*` and omits `-⟪λ̄_t, g_t(x*)⟫` (nonnegative when `x*` is feasible and `λ̄_t ≥ 0`). A
    2-agent strict-Slater counterexample (`exists_counterexample_lemma_drift_sign`) with

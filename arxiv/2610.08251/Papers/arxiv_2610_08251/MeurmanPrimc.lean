@@ -56,16 +56,16 @@ standard $A_1^{(1)}$-modules from `arXiv:2610.08251v1`:
 
 - `Character_recurrences_and_level_one_formulas_for_B2.tex`
   (`arXiv:2610.08251v1`):
-  - `\label{E:MP difference conditions}`: `MPDifferenceCondition`.
-  - `\label{P:c0 decomposition}`: `mp_c0_decomposition_bijOn`, `mpC0DecompositionEquiv`.
-  - `\label{C:character identity}`, `\label{E:character identity}`: `mpCharSeries_eq_sum`.
+  - Equation (6.1): `MPDifferenceCondition`.
+  - Proposition 6.1: `mp_c0_decomposition_bijOn`, `mpC0DecompositionEquiv`.
+  - Corollary 6.2, Equation (6.2): `mpCharSeries_eq_sum`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08251
 
@@ -76,13 +76,13 @@ finitely supported maps on `Color × ℕ`. -/
 abbrev MPPartition : Type := (Color × ℕ) →₀ ℕ
 
 /-- Multiplicity $a_j = \pi(x_2, j)$ of color $2$ at index $j \ge 0$. -/
-def mpA (π : MPPartition) (j : ℕ) : ℕ := π (.two, j)
+@[expose] def mpA (π : MPPartition) (j : ℕ) : ℕ := π (.two, j)
 
 /-- Multiplicity $b_j = \pi(x_0, j)$ of color $0$ at index $j \ge 0$. -/
-def mpB (π : MPPartition) (j : ℕ) : ℕ := π (.zero, j)
+@[expose] def mpB (π : MPPartition) (j : ℕ) : ℕ := π (.zero, j)
 
 /-- Multiplicity $c_j = \pi(x_{\underline{2}}, j)$ of color $\underline{2}$ at index $j \ge 0$. -/
-def mpC (π : MPPartition) (j : ℕ) : ℕ := π (.negTwo, j)
+@[expose] def mpC (π : MPPartition) (j : ℕ) : ℕ := π (.negTwo, j)
 
 /-- Definitional unfolding of `mpA`. -/
 lemma mpA_def (π : MPPartition) (j : ℕ) : mpA π j = π (.two, j) := rfl
@@ -115,7 +115,7 @@ lemma mpPartition_ext_parts {π₁ π₂ : MPPartition}
 
 /-- Total multiplicity $|\pi|_\gamma = \sum_{j \ge 0} \pi(x_\gamma, j)$ of color $\gamma$ in
 `π`. -/
-def mpColorCount (π : MPPartition) (γ : Color) : ℕ :=
+@[expose] def mpColorCount (π : MPPartition) (γ : Color) : ℕ :=
   ∑ p ∈ π.support with p.1 = γ, π p
 
 /-- Definitional unfolding of `mpColorCount`. -/
@@ -164,7 +164,7 @@ lemma mpColorCount_single (γ γ' : Color) (j n : ℕ) :
   rw [mpColorCount_eq_finsupp_sum, Finsupp.sum_single_index (by simp)]
 
 /-- Total degree $\deg(\pi) = \sum_{j \ge 0} j (a_j + b_j + c_j)$ of `π`. -/
-def mpDeg (π : MPPartition) : ℕ :=
+@[expose] def mpDeg (π : MPPartition) : ℕ :=
   ∑ p ∈ π.support, p.2 * π p
 
 /-- Definitional unfolding of `mpDeg`. -/
@@ -215,7 +215,7 @@ lemma mpDeg_single (γ : Color) (j n : ℕ) :
 /-- The level-`k` Meurman--Primc difference conditions on
 `π`: for all $j \ge 0$, $a_j + b_j + a_{j+1} \le k$, $c_j + b_j + a_{j+1} \le k$,
 $c_j + b_{j+1} + a_{j+1} \le k$, and $c_j + b_{j+1} + c_{j+1} \le k$. -/
-def MPDifferenceCondition (k : ℕ) (π : MPPartition) : Prop :=
+@[expose] def MPDifferenceCondition (k : ℕ) (π : MPPartition) : Prop :=
   ∀ j : ℕ,
     mpA π j + mpB π j + mpA π (j + 1) ≤ k ∧
     mpC π j + mpB π j + mpA π (j + 1) ≤ k ∧
@@ -240,7 +240,7 @@ lemma mpDifferenceCondition_zero (k : ℕ) : MPDifferenceCondition k 0 := by
 /-- The Meurman--Primc initial conditions for highest weight
 $\bar{k}_0 \Lambda_0 + \bar{k}_1 \Lambda_1$: $a_0 = 0$, $b_0 = 0$, $c_0 \le \bar{k}_1$, and
 $a_1 \le \bar{k}_0$. -/
-def MPInitialCondition (k₀ k₁ : ℕ) (π : MPPartition) : Prop :=
+@[expose] def MPInitialCondition (k₀ k₁ : ℕ) (π : MPPartition) : Prop :=
   mpA π 0 = 0 ∧ mpB π 0 = 0 ∧ mpC π 0 ≤ k₁ ∧ mpA π 1 ≤ k₀
 
 /-- Definitional unfolding of `MPInitialCondition`. -/
@@ -255,7 +255,7 @@ lemma mpInitialCondition_zero (k₀ k₁ : ℕ) : MPInitialCondition k₀ k₁ 0
 
 /-- The set $\widetilde{\mathcal{B}}_{(\bar{k}_0, \bar{k}_1)}$ of admissible Meurman--Primc
 exponent triples for $\bar{k}_0 \Lambda_0 + \bar{k}_1 \Lambda_1$. -/
-def mpAdmissible (k₀ k₁ : ℕ) : Set MPPartition :=
+@[expose] def mpAdmissible (k₀ k₁ : ℕ) : Set MPPartition :=
   {π | MPDifferenceCondition (k₀ + k₁) π ∧ MPInitialCondition k₀ k₁ π}
 
 /-- Definitional unfolding of `mpAdmissible`. -/
@@ -294,7 +294,7 @@ private lemma zero_notMem_range_pnatShift (γ : Color) :
 
 /-- Delete the $j = 0$ entries of `π` and restrict to positive indices:
 `(γ, j : ℕ+) ↦ π (γ, (j : ℕ))`. -/
-noncomputable def mpShiftDown (π : MPPartition) : ColoredPartition :=
+@[expose] noncomputable def mpShiftDown (π : MPPartition) : ColoredPartition :=
   Finsupp.comapDomain (Prod.map id (fun j : ℕ+ ↦ (j : ℕ))) π
     prod_map_id_pnat_coe_injective.injOn
 
@@ -330,7 +330,7 @@ lemma partC_mpShiftDown (π : MPPartition) (j : ℕ+) :
 
 /-- Prepend $(0, 0, c_0)$ at index $0$ to a `ColoredPartition`, placing `π' (γ, ⟨j + 1, ...⟩)`
 at `(γ, j + 1)`. -/
-noncomputable def mpCons (c₀ : ℕ) (π' : ColoredPartition) : MPPartition :=
+@[expose] noncomputable def mpCons (c₀ : ℕ) (π' : ColoredPartition) : MPPartition :=
   Finsupp.single (.negTwo, 0) c₀ +
     Finsupp.embDomain
       ⟨Prod.map id (fun j : ℕ+ ↦ (j : ℕ)), prod_map_id_pnat_coe_injective⟩ π'
@@ -576,7 +576,7 @@ theorem mp_c0_decomposition_bijOn (k₀ k₁ m : ℕ) (hm : m ≤ k₁) :
 /-- Bundled equivalence between Meurman--Primc admissible triples for $(\bar{k}_0, \bar{k}_1)$ with
 $c_0 = m$ and admissible $B_2^{(1)}$ partitions for $(\bar{k}_0, m, \bar{k}_1 - m)$ when
 $m \le \bar{k}_1$. -/
-noncomputable def mpC0DecompositionEquiv (k₀ k₁ m : ℕ) (hm : m ≤ k₁) :
+@[expose] noncomputable def mpC0DecompositionEquiv (k₀ k₁ m : ℕ) (hm : m ≤ k₁) :
     {π : MPPartition // π ∈ mpAdmissible k₀ k₁ ∧ mpC π 0 = m} ≃
       {π' : ColoredPartition // π' ∈ admissiblePartitions (k₀, m, k₁ - m)} where
   toFun π := ⟨mpShiftDown π.1, mpShiftDown_mem_admissiblePartitions hm π.2.1 π.2.2⟩
@@ -619,7 +619,7 @@ theorem finite_mpAdmissible_deg_eq (k₀ k₁ d : ℕ) :
 
 /-- The finite set of all triples in $\widetilde{\mathcal{B}}_{(\bar{k}_0, \bar{k}_1)}$ of degree
 `d`. -/
-noncomputable def mpDegFiber (k₀ k₁ d : ℕ) : Finset MPPartition :=
+@[expose] noncomputable def mpDegFiber (k₀ k₁ d : ℕ) : Finset MPPartition :=
   (finite_mpAdmissible_deg_eq k₀ k₁ d).toFinset
 
 /-- Definitional unfolding of `mpDegFiber`. -/
@@ -633,7 +633,7 @@ lemma mem_mpDegFiber {k₀ k₁ d : ℕ} {π : MPPartition} :
 
 /-- The exponent vector `(mpColorCount π .two, mpColorCount π .zero, mpColorCount π .negTwo)`
 of `π` as an element of `Fin 3 →₀ ℕ`. -/
-noncomputable def mpColorExponents (π : MPPartition) : Fin 3 →₀ ℕ :=
+@[expose] noncomputable def mpColorExponents (π : MPPartition) : Fin 3 →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i ↦ mpColorCount π (colorFin.symm i)
 
 /-- Definitional unfolding of `mpColorExponents`. -/
@@ -663,7 +663,7 @@ lemma mpColorExponents_zero : mpColorExponents 0 = 0 := by
   fin_cases i <;> simp
 
 /-- The monomial $z_1^{|\pi|_2} z_2^{|\pi|_0} z_3^{|\pi|_{\underline{2}}}$ associated to `π`. -/
-noncomputable def mpPartitionMonomial (π : MPPartition) : MvPolynomial (Fin 3) ℤ :=
+@[expose] noncomputable def mpPartitionMonomial (π : MPPartition) : MvPolynomial (Fin 3) ℤ :=
   MvPolynomial.monomial (mpColorExponents π) 1
 
 /-- Definitional unfolding of `mpPartitionMonomial`. -/
@@ -695,7 +695,8 @@ theorem mpPartitionMonomial_mpCons (m : ℕ) (π' : ColoredPartition) :
 /-- The multigraded Meurman--Primc formal character
 $\widetilde{\chi}_{(\bar{k}_0, \bar{k}_1)}(\mathbf{z}, q)$ of the standard $A_1^{(1)}$-module
 $L(\bar{k}_0 \Lambda_0 + \bar{k}_1 \Lambda_1)$. -/
-noncomputable def mpCharSeries (k₀ k₁ : ℕ) : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
+@[expose] noncomputable def mpCharSeries (k₀ k₁ : ℕ) :
+    PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   PowerSeries.mk fun d ↦ ∑ π ∈ mpDegFiber k₀ k₁ d, mpPartitionMonomial π
 
 /-- Definitional unfolding of `mpCharSeries`. -/

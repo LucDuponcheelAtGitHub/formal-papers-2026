@@ -147,7 +147,7 @@ theorem width_le_iff {p : ResProof φ} {w : ℕ} :
 
 theorem clause_width_le_width (p : ResProof φ) (i : Fin p.size) :
     (p.clause i).width ≤ p.width :=
-  width_le_iff.1 le_rfl i
+  width_le_iff.1 (le_refl p.width) i
 
 /-- Depth of a DAG resolution proof (longest path to its final line). -/
 @[expose] def depth (p : ResProof φ) : ℕ :=
@@ -529,7 +529,7 @@ theorem LinearEq.eval_eq_decide {V : Type*} (e : LinearEq V) (σ : V → ZMod 2)
 
 theorem LinearEq.eval_eq_true_iff {V : Type*} (e : LinearEq V) (σ : V → ZMod 2) :
     e.eval σ = true ↔ e.form.eval σ = e.rhs := by
-  simp [LinearEq.eval]
+  simp [e.eval_eq_decide]
 
 /-- Flip the RHS of a linear equation (`f = a` becomes `f = a + 1`). -/
 @[expose] def LinearEq.negate {V : Type*} (e : LinearEq V) : LinearEq V :=

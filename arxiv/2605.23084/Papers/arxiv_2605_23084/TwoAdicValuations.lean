@@ -58,7 +58,7 @@ Eric F. Bravo, and Florian Luca, *Cullen and Woodall numbers in Padovan and Perr
 ## Source correspondence
 
 - `Cullen_and_Woodall_numbers_in_Padovan_and_Perrin_sequences.tex`
-  (§2.1 `\label{L2}`, and §2.2 `\label{eq:alpha}`).
+  (§2.1, Lemmas 2.6–2.9, and §2.2, Equation (2.2)).
 
 ## Formalization Notes
 

@@ -12,10 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2601_21594.Defs
-public import Papers.arxiv_2601_21594.TwoFunctionBounds
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_2601_21594.ReverseLp
+import Papers.arxiv_2601_21594.TwoFunctionBounds
 
 /-!
 # Theorem 1.1: Sharp Two-Sided $L^p$ Sum Bounds and Equality Cases
@@ -41,7 +42,7 @@ This module formalizes Theorem 1.1 of Aghajani and Kinnunen
 ## Source correspondence
 
 * `pams.tex` (`arXiv:2601.21594`):
-  * Theorem 1.1 (`\label{main}`, lines 251--259) and proof (lines 361--425).
+  * Theorem 1.1 (lines 251--259) and proof (lines 361--425).
   * Equality characterizations (lines 256--258 and Remark 2.4 lines 552--555).
 
 ## Formalization Notes
@@ -49,7 +50,7 @@ This module formalizes Theorem 1.1 of Aghajani and Kinnunen
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Real Set
 open scoped ENNReal Topology

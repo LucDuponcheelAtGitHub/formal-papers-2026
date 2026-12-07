@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Xinghua Cui, Zhifeng Peng, Yutong Song, and Shengbo Zhao, "Extreme values of derivatives of
-Dirichlet L-functions", arXiv:2607.04084v2 (2026-07-07), https://arxiv.org/abs/2607.04084. Original
+Dirichlet L-functions", arXiv:2607.04084v1 (2026-07-07), https://arxiv.org/abs/2607.04084. Original
 paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 # Preliminaries: Truncated Dirichlet Series and the Long Resonator
 
 This module formalizes Section 2 of Xinghua Cui, Zhifeng Peng, Yutong Song, and Shengbo Zhao,
-*Extreme values of derivatives of Dirichlet $L$-functions* (`arXiv:2607.04084v2`, 2026-07-07):
+*Extreme values of derivatives of Dirichlet $L$-functions* (`arXiv:2607.04084v1`, 2026-07-07):
 
 - **Truncated logarithmic Dirichlet polynomials**: $P_\ell(\chi) = \sum_{n=1}^{q}
   (\log n)^\ell \chi(n)\,n^{-\sigma}$ (`Papers.arxiv_2607_04084.truncDerivPoly`) and the elementary

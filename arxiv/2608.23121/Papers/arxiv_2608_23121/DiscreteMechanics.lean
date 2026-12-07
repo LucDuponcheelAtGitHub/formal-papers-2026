@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Prateek Prateek, Giuseppe Capobianco, Kai
    Partmann, Kerstin Weinberg, Michael Ortiz, Sigrid Leyendecker, "A variational framework for
    bond-based peridynamics with spatially varying horizons and its asynchronous time
-   integration", arXiv:2608.23121 (v1), https://arxiv.org/abs/2608.23121. Original paper
+   integration", arXiv:2608.23121 (v2), https://arxiv.org/abs/2608.23121. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Forced Discrete Variational Mechanics and Synchronous Velocity–Verlet
 
 Formalization of Section 4.1 (`\label{sec:discrete_variational_mechanics}`, Eqs. (31)–(41)) of
-Prateek et al. (`arXiv:2608.23121v1`), built on
+Prateek et al. (`arXiv:2608.23121v2`), built on
 `PaperLib.NumericalAnalysis.TimeIntegration.VariationalIntegrator` and
 `Papers.«arxiv-2608.23121».Defs`:
 1. Forced discrete variational mechanics (step-indexed and autonomous Lagrange–d'Alembert

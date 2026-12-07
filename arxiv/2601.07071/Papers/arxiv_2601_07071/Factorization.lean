@@ -38,7 +38,7 @@ Formalizes Section 3.3 of Gennady Khalimov and Yevgen Kotukh,
 * Sharp repair of the Section 3.3 inverse formulas (Eqs. (12)–(14)), paired with concrete
   counterexamples (`eq12_literal_counterexample`, `eq14_literal_counterexample`) demonstrating
   that the literal printed Eq. (12) omits `τ_Σ` and literal Eq. (14) reverses `ρ₁⁻¹` and `ρ₂⁻¹`.
-* Case-2 refutation (`public_inversion_without_factorization`) of the claim (line 212) that
+* Formal refutation (`public_inversion_without_factorization`) of the claim (line 212) that
   inverting a type-2 substitution requires knowing its secret factorization: every bijective
   `[2m × m]` substitution matrix is inverted directly from its public rows via affine linear
   algebra.
@@ -352,7 +352,7 @@ theorem transform1_inv_repaired {m : ℕ} (p : Word m) (π : Equiv.Perm (Fin m))
   funext i
   simp only [Function.comp_apply, Equiv.apply_symm_apply]
 
-/-! ### Case-1 Counterexamples to Literal Eqs. (12) and (14) -/
+/-! ### Counterexamples to Literal Eqs. (12) and (14) -/
 
 private lemma trinomial_monic_and_natDegree {n : ℕ} (hn : 2 ≤ n) :
     (Polynomial.X ^ n + Polynomial.X + 1 : (ZMod 2)[X]).Monic ∧
@@ -452,7 +452,7 @@ theorem eq14_literal_counterexample :
   revert h0
   decide
 
-/-! ### Case-2 Refutation of Section 3.3 Factorization-Secrecy Claim (Line 212) -/
+/-! ### Formal Refutation of Section 3.3 Factorization-Secrecy Claim (Line 212) -/
 
 /-- **Refutation of Section 3.3 factorization-secrecy claim (line 212)**:
 Contrary to the claim that *"To compute the inverse transformation, `g⁻¹(y) = x` one must know

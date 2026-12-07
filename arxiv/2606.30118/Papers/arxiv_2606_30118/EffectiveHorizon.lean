@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jung-hun Kim, Vianney Perchet, "Effective
-   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v1),
+   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v2),
    https://arxiv.org/abs/2606.30118. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes stopping-time adaptability and base-reward equivalence fo
 quantile stopping rules, truncation inequalities connecting the effective-horizon prophet benchmark
 to the tail expectation at the acceptance threshold, generalized quantile and randomized
 tie-breaking calibration on arbitrary nonnegative distributions, and finite-horizon and asymptotic
-competitive-ratio lower bounds for the single-quantile threshold policy in `arXiv:2606.30118v1`.
+competitive-ratio lower bounds for the single-quantile threshold policy in `arXiv:2606.30118v2`.
 
 ## Main declarations
 

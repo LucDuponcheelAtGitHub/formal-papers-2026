@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Debashis Guha, "Consolidation-Expansion
-   Operator Mechanics:A Unified Framework for Adaptive Learning", arXiv:2605.09968 (v1),
-   https://arxiv.org/abs/2605.09968v1. Original paper copyright (c) 2026 the author(s), licensed
+   Operator Mechanics:A Unified Framework for Adaptive Learning", arXiv:2605.09968 (v2),
+   https://arxiv.org/abs/2605.09968v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ of the equilibrium `(μ_p, 0)`, nonlinear vanishing of `orderGap` on `banditMean
 unboundedness of global Lipschitz constants over unbounded rewards, and exact variance-perturbation
 commutator coordinates for Section 4.9 ("Bandits: Bayesian State with Posterior Contraction and Mean
 Shrinkage") of Debashis Guha's preprint *"Consolidation-Expansion Operator Mechanics: A Unified
-Framework for Adaptive Learning"* (`arXiv:2605.09968v1`), inside
+Framework for Adaptive Learning"* (`arXiv:2605.09968v2`), inside
 `namespace Papers.arxiv_2605_09968`.
 
 ## Main declarations
@@ -45,7 +45,7 @@ Framework for Adaptive Learning"* (`arXiv:2605.09968v1`), inside
 
 ## Source correspondence
 
-- `opmech_foundations.tex` (`arXiv:2605.09968v1`):
+- `opmech_foundations.tex` (`arXiv:2605.09968v2`):
   - Section 4.9 ("Bandits: Bayesian State with Posterior Contraction and Mean Shrinkage",
     Equations `\eqref{eq:bayesian_expansion}`--`\eqref{eq:bandit_commutator}`):
     `expectedStepMap_bandit_var_le`, `expectedStepMap_bandit_unique_fixedPoint_on_nonneg`,
@@ -56,13 +56,13 @@ Framework for Adaptive Learning"* (`arXiv:2605.09968v1`), inside
 ## Formalization Notes
 
 - **Mean-subspace degeneracy of nonlinear order-gap sensitivity (Section 4.9, lines 1805 and
-  1850--1870 of `arXiv:2605.09968v1`)**: Section 4.9 states positive sensitivity on the mean
+  1850--1870 of `arXiv:2605.09968v2`)**: Section 4.9 states positive sensitivity on the mean
   subspace when $\hat\mu \neq \mu_{\mathrm{arm}}$. At the equilibrium $\theta^\star = (\mu_p, 0)$,
   `orderGap` vanishes identically along all mean perturbations $(dx_\mu, 0) \in \mathbb{R}^A \times
   \{0\}$ (`orderGap_bandit_at_fixedPoint_meanSubspace`), so no positive local order-gap sensitivity
   constant exists on `banditMeanSubspace A` (`bandit_meanSubspace_orderGap_nondeg_fails`).
 - **Effective equilibrium collapse and unbounded reward Lipschitz envelope (Section 4.9, lines
-  1767--1771, 1826, 1833, and 1844--1849 of `arXiv:2605.09968v1`)**: Section 4.9 refers to an
+  1767--1771, 1826, 1833, and 1844--1849 of `arXiv:2605.09968v2`)**: Section 4.9 refers to an
   effective equilibrium $\theta^\star_\infty = (\hat\mu^\infty, \hat\sigma^{2,\infty})$ with
   $\hat\mu^\infty_a = \mu_{\mathrm{arm},a} + O(\lambda)$ and $\hat\sigma_a^{2,\infty} > 0$, and
   invokes a uniform Lipschitz constant $L$ for $\{P_{(a,r)}\}$ under Gaussian rewards. On

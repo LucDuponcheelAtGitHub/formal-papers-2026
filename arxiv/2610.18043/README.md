@@ -1,5 +1,7 @@
 # How to Train Your Intercept: A Comparison of Intercept Update Strategies in Coordinate Descent
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Johan Larsson and Frederik Fabricius-Bjerre,
 *"How to Train Your Intercept: A Comparison of Intercept Update Strategies in Coordinate Descent"*
 (`arXiv:2610.18043v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,

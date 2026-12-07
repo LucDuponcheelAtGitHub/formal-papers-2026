@@ -30,28 +30,26 @@ $\mathrm{SC}_{\mathrm{FO(ID)}}$-derivations to cyclic proofs.
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».IndRuleInstance.ruleImp`,
-  `Papers.«arxiv-2609.26337».IndRuleInstance.ruleImps`,
-  `Papers.«arxiv-2609.26337».IndRuleInstance.polarSequent`: Universally closed rule-implication
+- `Papers.arxiv_2609_26337.IndRuleInstance.ruleImp`,
+  `Papers.arxiv_2609_26337.IndRuleInstance.ruleImps`,
+  `Papers.arxiv_2609_26337.IndRuleInstance.polarSequent`: Universally closed rule-implication
   formulas $\mathcal{M}$ and polarized replacement sequents associated with an `(ind)` instance.
-- `Papers.«arxiv-2609.26337».finitary_polar_replacement_derivable`,
-  `Papers.«arxiv-2609.26337».IndRuleInstance.canonAtom_isCycProvable`: Cyclic provability of
+- `Papers.arxiv_2609_26337.finitary_polar_replacement_derivable`,
+  `Papers.arxiv_2609_26337.IndRuleInstance.canonAtom_isCycProvable`: Cyclic provability of
   $\Phi, \mathcal{M}, \varphi \vdash \varphi[\mathrm{IH}_\Pi /^+ \Pi]$ and
   $\Phi, \mathcal{M}, \varphi[\mathrm{IH}_\Pi /^- \Pi] \vdash \varphi$.
-- `Papers.«arxiv-2609.26337».lem_ind_derivable_in_cyc`: Every instance of `(ind)` is derivable in
+- `Papers.arxiv_2609_26337.lem_ind_derivable_in_cyc`: Every instance of `(ind)` is derivable in
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$ from its minor and major premises.
-- `Papers.«arxiv-2609.26337».thm_ind_thm_is_cyc_thm`,
-  `Papers.«arxiv-2609.26337».thm_soundness_finitary`: Every
+- `Papers.arxiv_2609_26337.thm_ind_thm_is_cyc_thm`,
+  `Papers.arxiv_2609_26337.thm_soundness_finitary`: Every
   $\mathrm{SC}_{\mathrm{FO(ID)}}$-theorem is an
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-theorem and valid under the well-founded
   semantics.
 
 ## Source correspondence
 
-- `relation-finitary-cyclic.tex`:
-  `\label{sec:relation-calculi}`, `\label{lem:ind-derivable-in-cyc}`,
-  `\label{thm:ind-thm-is-cyc-thm}`.
-- `app-relation.tex`: `\label{app:relation-calculi}` (lines 1–185).
+- `relation-finitary-cyclic.tex`: Section 8, Lemma 8.1, Theorem 8.2.
+- `app-relation.tex`: Appendix E (lines 1–185).
 
 ## Formalization notes
 
@@ -695,7 +693,7 @@ private theorem trackedDeriv_caseAuxEqs (inst : IndRuleInstance)
         ⟨by rw [hΓ_ts, Finset.insert_eq_of_mem heq_mem]
             exact Finset.mem_union_left _ (Finset.mem_insert_self _ _),
          by rw [hΓ_st]; exact Finset.mem_union_left _ (Finset.mem_insert_self _ _),
-         ψ_y, (substPair_of_not_mem_freeObjs hψ_u hψ_v t s).symm,
+         ψ_y, u, v, (substPair_of_not_mem_freeObjs hψ_u hψ_v t s).symm,
          (substPair_of_not_mem_freeObjs hψ_u hψ_v s t).symm⟩
       dsimp only [RuleApp.conclusion] at d_eq
       rw [hΓ_ts, Finset.insert_eq_of_mem heq_mem, show substPairFinset Δmid u t v s =
@@ -1341,7 +1339,7 @@ private theorem cycDerivableFrom_allList_rhs {B : Set FOIDSequent} {Φ : FOIDDef
       (fun tag S' h ↦ by cases tag <;> cases h; rfl) ?_
     rw [FOFormula.subst_self]; exact ih fun z hz ↦ hys z (List.mem_cons_of_mem y hz)
 
-/-- **Lemma 17**: Every instance of the finitary induction rule `(ind)` in
+/-- **Lemma 8.1**: Every instance of the finitary induction rule `(ind)` in
 $\mathrm{SC}_{\mathrm{FO(ID)}}$ is derivable in $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$
 from its premises (`lem:ind-derivable-in-cyc`, `relation-finitary-cyclic.tex` line 18,
 `app-relation.tex` lines 31–173). -/
@@ -1396,7 +1394,7 @@ theorem lem_ind_derivable_in_cyc (inst : IndRuleInstance) :
   refine CycDerivableFrom.step (.cut Φ (insert (.atom P vs) Γ) Δ (conjM.imp ihP))
     fun tag S' h ↦ ?_; cases tag <;> cases h; exacts [hL_cut, hR_cut]
 
-/-- **Theorem 18**: Every $\mathrm{SC}_{\mathrm{FO(ID)}}$-theorem is an
+/-- **Theorem 8.2**: Every $\mathrm{SC}_{\mathrm{FO(ID)}}$-theorem is an
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-theorem (`thm:ind-thm-is-cyc-thm`,
 `relation-finitary-cyclic.tex` line 23, `app-relation.tex` lines 175–184). -/
 theorem thm_ind_thm_is_cyc_thm (S : FOIDSequent) (h : S.IsFinitaryProvable) :

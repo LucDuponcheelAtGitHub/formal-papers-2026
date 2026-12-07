@@ -1,5 +1,7 @@
 # Formalization of *Beyond PINNs: A Unified Gauss--Newton and Petrov--Galerkin Framework for Neural and Hybrid PDE Solvers* (`arXiv:2609.20641v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 None. All compiled mathematical definitions, variational identities, and derivations in `arXiv:2609.20641v1` hold as stated under the paper's standing regularity and ellipticity assumptions.

@@ -94,7 +94,7 @@ for natural logarithms used in the absolute-bound and continued-fraction reducti
   (`abs_log_one_add_le_of_abs_lt_half`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_15770
 
@@ -468,20 +468,20 @@ theorem abs_sub_lt_two_mul_abs_exp_sub_one {z : ℝ} (hz0 : z ≠ 0)
 
 /-- Auxiliary loop for scaled integer lower bounds on $\sum_{i=0}^{n-1} \frac{(p/q)^{2i+1}}{2i+1}$,
 advancing `cur` via floor division `cur * p^2 / q^2` at each step. -/
-def atanhLbLoop (p2 q2 n i cur acc : ℕ) : ℕ :=
+@[expose] def atanhLbLoop (p2 q2 n i cur acc : ℕ) : ℕ :=
   match n with
   | 0 => acc
   | n' + 1 => atanhLbLoop p2 q2 n' (i + 1) (cur * p2 / q2) (acc + cur / (2 * i + 1))
 
 /-- Computable scaled-integer lower bound for $S \cdot \log\bigl(\frac{q + p}{q - p}\bigr)$
 (and $S \cdot \log\bigl(\frac{1 + x}{1 - x}\bigr)$ for $x \ge p / q$). -/
-def atanhLbScaled (p q n S : ℕ) : ℕ :=
+@[expose] def atanhLbScaled (p q n S : ℕ) : ℕ :=
   2 * atanhLbLoop (p ^ 2) (q ^ 2) n 0 (S * p / q) 0
 
 /-- Auxiliary loop for scaled integer upper bounds on $\sum_{i=0}^{n-1} \frac{(p/q)^{2i+1}}{2i+1}$
 plus the geometric tail $\frac{(p/q)^{2n+1}}{1 - (p/q)^2}$, advancing `cur` via ceiling division
 `(cur * p^2 + q^2 - 1) / q^2` at each step. -/
-def atanhUbLoop (p2 q2 n i cur acc : ℕ) : ℕ :=
+@[expose] def atanhUbLoop (p2 q2 n i cur acc : ℕ) : ℕ :=
   match n with
   | 0 =>
       let dRem := q2 - p2
@@ -492,7 +492,7 @@ def atanhUbLoop (p2 q2 n i cur acc : ℕ) : ℕ :=
 
 /-- Computable scaled-integer upper bound for $S \cdot \log\bigl(\frac{q + p}{q - p}\bigr)$
 (and $S \cdot \log\bigl(\frac{1 + x}{1 - x}\bigr)$ for $0 \le x \le p / q$). -/
-def atanhUbScaled (p q n S : ℕ) : ℕ :=
+@[expose] def atanhUbScaled (p q n S : ℕ) : ℕ :=
   2 * atanhUbLoop (p ^ 2) (q ^ 2) n 0 ((S * p + q - 1) / q) 0
 
 private lemma nat_floor_div_le_real (a : ℕ) {b : ℕ} (hb : 0 < b) :
@@ -835,51 +835,51 @@ private lemma log_eleven_eq_add :
   rw [hprod, Real.log_mul (by norm_num) (by positivity)]
 
 /-- 80-digit integer floor of $10^{80} \log 2$. -/
-def logTwoScaled80 : ℕ :=
+@[expose] def logTwoScaled80 : ℕ :=
   69314718055994530941723212145817656807550013436025525412068000949339362196969471
 
 /-- 78-digit integer floor of $10^{78} \log 2$. -/
-def logTwoScaled78 : ℕ :=
+@[expose] def logTwoScaled78 : ℕ :=
   693147180559945309417232121458176568075500134360255254120680009493393621969694
 
 /-- 80-digit integer floor of $10^{80} \log 3$. -/
-def logThreeScaled80 : ℕ :=
+@[expose] def logThreeScaled80 : ℕ :=
   109861228866810969139524523692252570464749055782274945173469433363749429321860896
 
 /-- 78-digit integer floor of $10^{78} \log 3$. -/
-def logThreeScaled78 : ℕ :=
+@[expose] def logThreeScaled78 : ℕ :=
   1098612288668109691395245236922525704647490557822749451734694333637494293218608
 
 /-- 80-digit integer floor of $10^{80} \log 5$. -/
-def logFiveScaled80 : ℕ :=
+@[expose] def logFiveScaled80 : ℕ :=
   160943791243410037460075933322618763952560135426851772191264789147417898770765776
 
 /-- 78-digit integer floor of $10^{78} \log 5$. -/
-def logFiveScaled78 : ℕ :=
+@[expose] def logFiveScaled78 : ℕ :=
   1609437912434100374600759333226187639525601354268517721912647891474178987707657
 
 /-- 80-digit integer floor of $10^{80} \log 7$. -/
-def logSevenScaled80 : ℕ :=
+@[expose] def logSevenScaled80 : ℕ :=
   194591014905531330510535274344317972963708472958186118845939014993757986275206926
 
 /-- 78-digit integer floor of $10^{78} \log 7$. -/
-def logSevenScaled78 : ℕ :=
+@[expose] def logSevenScaled78 : ℕ :=
   1945910149055313305105352743443179729637084729581861188459390149937579862752069
 
 /-- 80-digit integer floor of $10^{80} \log 10$. -/
-def logTenScaled80 : ℕ :=
+@[expose] def logTenScaled80 : ℕ :=
   230258509299404568401799145468436420760110148862877297603332790096757260967735248
 
 /-- 78-digit integer floor of $10^{78} \log 10$. -/
-def logTenScaled78 : ℕ :=
+@[expose] def logTenScaled78 : ℕ :=
   2302585092994045684017991454684364207601101488628772976033327900967572609677352
 
 /-- 80-digit integer floor of $10^{80} \log 11$. -/
-def logElevenScaled80 : ℕ :=
+@[expose] def logElevenScaled80 : ℕ :=
   239789527279837054406194357796512929982170685393741717521856770913057362391323671
 
 /-- 78-digit integer floor of $10^{78} \log 11$. -/
-def logElevenScaled78 : ℕ :=
+@[expose] def logElevenScaled78 : ℕ :=
   2397895272798370544061943577965129299821706853937417175218567709130573623913236
 
 private lemma innerLogScale_cast : (innerLogScale : ℝ) = (10 : ℝ) ^ 80 * (2 : ℝ) ^ 16 := by

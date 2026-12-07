@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasine Babu, Pratik Ghosal, Cipriyano
-   Simoes, "Eternal Vertex Cover Problem on Halin Graphs", arXiv:2607.23155v1,
-   https://arxiv.org/abs/2607.23155v1. Original paper copyright (c) 2026 the author(s), licensed
+   Simoes, "Eternal Vertex Cover Problem on Halin Graphs", arXiv:2607.23155,
+   https://arxiv.org/abs/2607.23155. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -1305,7 +1305,7 @@ theorem counterexMVC_spec :
     exact le_trans (by decide) (Finset.card_le_card hsub)
 
 /-- **Counterexample (`main.tex:884`, `clm:classes_of_same_size` at `main.tex:926-935`,
-`arXiv:2607.23155v1`)**: On the 7-vertex non-wheel caterpillar Halin graph `counterexHalin` with
+`arXiv:2607.23155`)**: On the 7-vertex non-wheel caterpillar Halin graph `counterexHalin` with
 valid minimum vertex cover `counterexMVC = {1, 2, 3, 5}`, the literal definition of `F` in
 Algorithm 2 (`v ≠ f, r`) leaves `r = 0 ∉ P₁`, hence `f = 1 ∉ P₂`, and the shifted cycle cover
 `Q₂ = {3, 4, 6}` misses `c₃ = 5`, so the tree edge `1 — 5` is uncovered in `C₂`. -/

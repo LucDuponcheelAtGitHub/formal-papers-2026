@@ -11,7 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2605_30181.Defs
-public import Mathlib.Analysis.Normed.Module.HahnBanach
+
+import Mathlib.Analysis.Normed.Module.HahnBanach
 
 /-!
 # Norm Dependence of Generalized Matrix Nearness Problems
@@ -56,13 +57,12 @@ This module formalizes Section 4 of Wang, Li, and Lim,
 
 ## Source correspondence
 
-Corresponds to `arXiv.tex`, Section 4 (`\label{sec:norm}`,
-lines 514–810):
-* Equations `\eqref{eq:equiv1}`–`\eqref{eq:completion}`:
+Corresponds to `arXiv.tex`, Section 4 (lines 514–810):
+* Equations `(4.1)`–`(4.3)`:
   `orthogonallyInvariant_sub_mul_eq_fromBlocks`, `isMinOn_fromBlocks_iff_isNearnessMinimizer`.
-* Proposition 4.1 (`\label{prop:complete}`, `\eqref{eq:R_form}`–`\eqref{eq:completion_thm}`):
+* Proposition 4.1 (`(4.8)`–`(4.9)`):
   `traceFunctional`, `isMinOn_fromBlocks_iff_exists_dual_trace`.
-* Example 4.2 (`\label{example:completion}`, `\eqref{eq:con}`–`\eqref{eq:uncon}`):
+* Example 4.2 (`(4.10)`–`(4.11)`):
   `mirskyCounterexampleA`–`no_mirsky_theorem_generalized_nearness`.
 
 ## Formalization Notes
@@ -70,7 +70,7 @@ lines 514–810):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_30181
 
@@ -102,7 +102,7 @@ private lemma orthogonalGroup_mul_transpose_self {n : Type*} [Fintype n] [Decida
 
 /-- The orthogonally rotated and block-partitioned target matrix `U_Bᵀ * A * V_C` in coordinates
 `s ⊕ m'` and `t ⊕ n'`. -/
-def svdRotatedTarget {m n s m' t n' : Type*} [Fintype m] [Fintype n]
+@[expose] def svdRotatedTarget {m n s m' t n' : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n]
     (U_B : Matrix.orthogonalGroup m ℝ) (V_C : Matrix.orthogonalGroup n ℝ)
     (em : s ⊕ m' ≃ m) (en : t ⊕ n' ≃ n) (A : Matrix m n ℝ) :
@@ -111,7 +111,7 @@ def svdRotatedTarget {m n s m' t n' : Type*} [Fintype m] [Fintype n]
 
 /-- The lifted `p × q` matrix `V_B * fromBlocks (SigmaB⁻¹ * (A₁₁ - Y) * SigmaC⁻¹) 0 0 0 * U_Cᵀ`
 corresponding to a top-left completion block `Y : Matrix s t ℝ`. -/
-noncomputable def svdBlockCompletionLift {p q s p' t q' : Type*}
+@[expose] noncomputable def svdBlockCompletionLift {p q s p' t q' : Type*}
     [Fintype p] [Fintype q] [Fintype s] [Fintype t]
     [DecidableEq p] [DecidableEq q] [DecidableEq s] [DecidableEq t]
     (V_B : Matrix.orthogonalGroup p ℝ) (U_C : Matrix.orthogonalGroup q ℝ)
@@ -332,7 +332,7 @@ section HahnBanachCompletion
 
 /-- The continuous linear functional `φ_S(x) = tr(Sᵀ * e⁻¹(x))` induced by a real matrix `S`
 on any normed space `E` linearly equivalent to `Matrix α β ℝ` via `e`. -/
-noncomputable def traceFunctional {α β E : Type*} [Fintype α] [Fintype β]
+@[expose] noncomputable def traceFunctional {α β E : Type*} [Fintype α] [Fintype β]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     (e : Matrix α β ℝ ≃ₗ[ℝ] E) (S : Matrix α β ℝ) : StrongDual ℝ E :=
   have : FiniteDimensional ℝ E := Module.Finite.equiv e
@@ -600,19 +600,19 @@ end HahnBanachCompletion
 section MirskyCounterexample
 
 /-- The `2 × 2` target matrix `[[0, 1], [1, 1]]` in the Mirsky counterexample. -/
-def mirskyCounterexampleA : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def mirskyCounterexampleA : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 0 else 1
 
 /-- The `2 × 2` left multiplier `[[-1, 0], [0, 0]]` in the Mirsky counterexample. -/
-def mirskyCounterexampleB : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def mirskyCounterexampleB : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then -1 else 0
 
 /-- The `2 × 2` right multiplier `[[1, 0], [0, 0]]` in the Mirsky counterexample. -/
-def mirskyCounterexampleC : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def mirskyCounterexampleC : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 1 else 0
 
 /-- The `2 × 2` partially completed matrix `[[x, 1], [1, 1]]` parameterized by `x : ℝ`. -/
-def mirskyCompletionMatrix (x : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def mirskyCompletionMatrix (x : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then x else 1
 
 /-- Evaluating `A - B * X * C` on the Mirsky counterexample yields

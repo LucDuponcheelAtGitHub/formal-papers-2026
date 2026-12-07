@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vidya S, Prasanna Poojary, Bilal Ahmad
    Rather, Vadiraja Bhatta G R, "Metric Bases of Barycentric and Matching Subdivisions of
-   Zero-Divisor Graphs", arXiv:2609.09896 (v3), https://arxiv.org/abs/2609.09896v3. Original
+   Zero-Divisor Graphs", arXiv:2609.09896 (v1), https://arxiv.org/abs/2609.09896v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Logic.Equiv.Fintype
 
 Formalizes the general-$M$ partition lemmas, twin/invisible-set bounds, and unconditional metric
 dimension lower bounds of Section 3 of *Metric Bases of Barycentric and Matching Subdivisions of
-Zero-Divisor Graphs* (`arXiv:2609.09896v3`) under standard Lean axioms:
+Zero-Divisor Graphs* (`arXiv:2609.09896v1`) under standard Lean axioms:
 
 1. **Cluster-and-twin counting lower bound on `(K_{a, b})_M`**: for `1 ≤ a`, `1 ≤ b`, and
    `M ⊆ E(K_{a, b})` with `|M| < a`, every resolving set has size at least `a + b - |M| - 2`
@@ -44,7 +44,7 @@ Zero-Divisor Graphs* (`arXiv:2609.09896v3`) under standard Lean axioms:
 ## Source correspondence
 
 * `zero_divisor_subdivision_metric_dimension_v3.tex`
-  (`arXiv:2609.09896v3`, Section 3, L353–515):
+  (`arXiv:2609.09896v1`, Section 3, L353–515):
   * `\label{lemma-null-count-p3}`: `lemma_null_count_p3`.
   * `\label{lemma3.1}`: `lemma_3_1`.
   * `\label{cor-sp-outside}`: `cor_sp_outside`.

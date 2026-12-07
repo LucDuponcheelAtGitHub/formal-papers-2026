@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Formalization of proper-metric-space and Euclidean `L`-Lipschitz admissible path
 (`markov_measure_v4.tex`, Section 1.3.1, lines 346–348) and a planar incompressible shear-flow
 counterexample showing that `continuousDisintegrationMap` (`δ' : 𝒴_μ → C_c(ℝ; 𝒳_μ)`) in
 Section 6.5 (`\label{lem_d'}`, lines 2092–2103) of Jules Pitcho, *On the existence of Markovian
-measures on continuous paths* (`arXiv:2605.29036v4`), is neither uniformly continuous nor
+measures on continuous paths* (`arXiv:2605.29036v2`), is neither uniformly continuous nor
 continuous on all of `𝒴_μ`, proved under standard Lean axioms.
 
 ## Main declarations
@@ -48,12 +48,12 @@ continuous on all of `𝒴_μ`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`),
+Source: `markov_measure_v4.tex` (`arXiv:2605.29036v2`),
 Section 1.3.1 (lines 346–348) and Section 6.5, Lemma `\label{lem_d'}` (lines 2092–2103).
 
 ## Formalization Notes
 
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`, Lemma `\label{lem_d'}`, lines 2092–2103),
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`, Lemma `\label{lem_d'}`, lines 2092–2103),
   `δ' : 𝒴_μ → C_c(ℝ; 𝒳_μ)` is claimed to be uniformly continuous by writing `δ' = δ ∘ ι` for
   `ι : 𝒴_μ ↪ ℳ_μ(Γ)`. On `Y = ℝ × ℝ` with `μ = volume` and
   `Γ = lipschitzPathSpaceMetric (ℝ × ℝ) 1`, pushing `volume` forward along the oscillating

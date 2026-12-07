@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei You, "Epistemic Throughput: Fundamental
-   Limits of Attention-Constrained Inference", arXiv:2602.09127 (v1),
-   https://arxiv.org/abs/2602.09127v1. Original paper copyright (c) 2026 the author(s), licensed
+   Limits of Attention-Constrained Inference", arXiv:2602.09127 (v2),
+   https://arxiv.org/abs/2602.09127v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2602_09127.BenchmarkModel
 
 Exact finite-$(K, B)$ converse and achievability characterizations of the benchmark risk-resource
 region (`thm:tight-region`, `eq:Dstar-finite`) in Lei You, *Epistemic Throughput: Fundamental Limits
-of Attention-Constrained Inference* (`arXiv:2602.09127v1`).
+of Attention-Constrained Inference* (`arXiv:2602.09127v2`).
 
 ## Main declarations
 

@@ -1,14 +1,16 @@
 # Extensions of Several Famous Combinatorial Identities via Hypergeometric Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Arjun Kumar Rathie, Feng Qi, Dongkyu Lim
-- **Source**: `arXiv:2608.05192v1` (`Lim-Rathie-Gauss.tex`, submitted 2026-08-31)
+- **Source**: `arXiv:2608.05192v2` (`Lim-Rathie-Gauss.tex`, submitted 2026-08-31)
 - **Root Module**: `Papers.arxiv_2608_05192` (`Papers/arxiv_2608_05192.lean`)
 - **Namespace**: `Papers.arxiv_2608_05192`
 - **Axioms**: Proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
 ## Mathematical Scope
 
-This formalization covers the entire compiled mathematical content of `arXiv:2608.05192v1` (all 10 theorems and all 13 remarks across Sections 1–5):
+This formalization covers the entire compiled mathematical content of `arXiv:2608.05192v2` (all 10 theorems and all 13 remarks across Sections 1–5):
 
 1. **Section 1 Preliminaries & Classical Identities**:
    - Pochhammer duplication, factorial identities, and binomial/Catalan conversions `(1.22)`–`(1.26)`.
@@ -50,7 +52,7 @@ This formalization covers the entire compiled mathematical content of `arXiv:260
 - **Title**: *Extensions of several famous combinatorial identities via hypergeometric functions*
 - **Author(s)**: Arjun Kumar Rathie, Feng Qi, Dongkyu Lim
 - **Copyright**: Copyright © 2026 Arjun Kumar Rathie, Feng Qi, Dongkyu Lim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.05192 (`arXiv:2608.05192v1`); arXiv math.GM (2026)
+- **Source**: https://arxiv.org/abs/2608.05192 (`arXiv:2608.05192v2`); arXiv math.GM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

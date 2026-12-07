@@ -1,6 +1,8 @@
 # (In)finiteness of Slopes for Monge–Ampère Equations at Flat Boundary Pieces (`arXiv:2610.12165`)
 
-Lean 4 formalization of Xin Nie, *(In)finiteness of slopes for Monge-Ampère equations at flat boundary pieces* (`arXiv:2610.12165v1`, math.AP, 2026), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Xin Nie, *(In)finiteness of slopes for Monge-Ampère equations at flat boundary pieces* (`arXiv:2610.12165v2`, math.AP, 2026), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
 
 ## Scope
 
@@ -37,14 +39,14 @@ General reusable prerequisites developed alongside this formalization reside in 
 - **Title**: *(In)finiteness of slopes for Monge-Ampère equations at flat boundary pieces*
 - **Author(s)**: Xin Nie
 - **Copyright**: Copyright © 2026 Xin Nie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.12165 (`arXiv:2610.12165v1`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2610.12165 (`arXiv:2610.12165v2`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-Source: Xin Nie, *(In)finiteness of slopes for Monge-Ampère equations at flat boundary pieces* (`arXiv:2610.12165v1`, `Infiniteness_of_slopes.tex`).
+Source: Xin Nie, *(In)finiteness of slopes for Monge-Ampère equations at flat boundary pieces* (`arXiv:2610.12165v2`, `Infiniteness_of_slopes.tex`).
 
 All 19 compiled theorems, propositions, lemmas, and corollaries of the paper are formalized faithfully with no mathematical divergences. Minor formalization conventions include:
 

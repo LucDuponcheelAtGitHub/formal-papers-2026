@@ -23,7 +23,7 @@ public import TauCeti.Analysis.Sobolev.W1p.Zero
 
 Formalizes the variational setup, feasible sets, test-function embedding, and Part `(i)` of
 Paolo Piersanti's *On the feasible set of a membrane shell under confinement. Smooth inactive
-admissible displacements are dense* (`arXiv:2609.09570v1`):
+admissible displacements are dense* (`arXiv:2609.09570v2`):
 
 1. **Membrane displacement space $H^1_0(\omega) \times H^1_0(\omega) \times L^2(\omega)$**:
    `MembraneDispSpace`, `dispTangent`, `dispValueLp`, linearity API, and convergence equivalences.
@@ -71,7 +71,7 @@ admissible displacements are dense* (`arXiv:2609.09570v1`):
 ## Source correspondence
 
 Corresponds to Problem $\mathcal{P}_M(\omega)$ and lines 27--81, 217--219, 303, 385 of
-`paper.tex` (`arXiv:2609.09570v1`).
+`paper.tex` (`arXiv:2609.09570v2`).
 -/
 
 @[expose] public section

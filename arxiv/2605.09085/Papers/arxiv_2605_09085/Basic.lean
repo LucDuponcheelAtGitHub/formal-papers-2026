@@ -351,6 +351,89 @@ theorem oracleIntegrand_expand {ρ : Z → ℝ} (ω : Z → Z → ℝ) (f : Z �
           2 * modelTransform f z z' * (ρ z - ρ z') * ω z z' +
           (ρ z - ρ z') ^ 2 / (ρ z + ρ z') * ω z z' := by ring
 
+/-- Pointwise integrand of the oracle objective without an explicit density weight factor,
+`(modelTransform f z z' - modifiedDensityRatio ρ z z') ^ 2 * (ρ z + ρ z')`, for integration against
+a general comparison measure on `Z × Z`. -/
+noncomputable def oracleIntegrandOn (ρ : Z → ℝ) (f : Z → ℝ) (z z' : Z) : ℝ :=
+  (modelTransform f z z' - modifiedDensityRatio ρ z z') ^ 2 * (ρ z + ρ z')
+
+lemma oracleIntegrandOn_def (ρ : Z → ℝ) (f : Z → ℝ) :
+    oracleIntegrandOn ρ f = fun z z' ↦
+      (modelTransform f z z' - modifiedDensityRatio ρ z z') ^ 2 * (ρ z + ρ z') := by
+  unfold oracleIntegrandOn; rfl
+
+@[simp]
+lemma oracleIntegrandOn_apply (ρ : Z → ℝ) (f : Z → ℝ) (z z' : Z) :
+    oracleIntegrandOn ρ f z z' =
+      (modelTransform f z z' - modifiedDensityRatio ρ z z') ^ 2 * (ρ z + ρ z') := by
+  unfold oracleIntegrandOn; rfl
+
+theorem oracleIntegrandOn_nonneg {ρ : Z → ℝ} (f : Z → ℝ) {z z' : Z}
+    (hρz : 0 ≤ ρ z) (hρz' : 0 ≤ ρ z') :
+    0 ≤ oracleIntegrandOn ρ f z z' := by
+  rw [oracleIntegrandOn_apply]
+  exact mul_nonneg (sq_nonneg _) (add_nonneg hρz hρz')
+
+theorem oracleIntegrandOn_eq_zero_iff {ρ : Z → ℝ} (f : Z → ℝ) {z z' : Z}
+    (hρz : 0 < ρ z) (hρz' : 0 < ρ z') :
+    oracleIntegrandOn ρ f z z' = 0 ↔ f z - Real.log (ρ z) = f z' - Real.log (ρ z') := by
+  have hsum : 0 < ρ z + ρ z' := add_pos hρz hρz'
+  rw [oracleIntegrandOn_apply, mul_eq_zero, sq_eq_zero_iff, sub_eq_zero, or_iff_left hsum.ne']
+  exact modelTransform_eq_modifiedDensityRatio_iff ρ f z z' hρz hρz'
+
+/-- Pointwise integrand `ctemPointwiseLoss f z z' * ρ z` for the sample-only objective against a
+general comparison measure on `Z × Z`. -/
+noncomputable def sampleIntegrandOn (ρ : Z → ℝ) (f : Z → ℝ) (z z' : Z) : ℝ :=
+  ctemPointwiseLoss f z z' * ρ z
+
+lemma sampleIntegrandOn_def (ρ : Z → ℝ) (f : Z → ℝ) :
+    sampleIntegrandOn ρ f = fun z z' ↦ ctemPointwiseLoss f z z' * ρ z := by
+  unfold sampleIntegrandOn; rfl
+
+@[simp]
+lemma sampleIntegrandOn_apply (ρ : Z → ℝ) (f : Z → ℝ) (z z' : Z) :
+    sampleIntegrandOn ρ f z z' = ctemPointwiseLoss f z z' * ρ z := by
+  unfold sampleIntegrandOn; rfl
+
+/-- Pointwise residue integrand `(ρ z - ρ z') ^ 2 / (ρ z + ρ z')` for a general comparison
+measure on `Z × Z`. -/
+noncomputable def constResidueIntegrandOn (ρ : Z → ℝ) (z z' : Z) : ℝ :=
+  (ρ z - ρ z') ^ 2 / (ρ z + ρ z')
+
+lemma constResidueIntegrandOn_def (ρ : Z → ℝ) :
+    constResidueIntegrandOn ρ = fun z z' ↦ (ρ z - ρ z') ^ 2 / (ρ z + ρ z') := by
+  unfold constResidueIntegrandOn; rfl
+
+@[simp]
+lemma constResidueIntegrandOn_apply (ρ : Z → ℝ) (z z' : Z) :
+    constResidueIntegrandOn ρ z z' = (ρ z - ρ z') ^ 2 / (ρ z + ρ z') := by
+  unfold constResidueIntegrandOn; rfl
+
+theorem constResidueIntegrandOn_nonneg {ρ : Z → ℝ} {z z' : Z}
+    (hρz : 0 ≤ ρ z) (hρz' : 0 ≤ ρ z') :
+    0 ≤ constResidueIntegrandOn ρ z z' := by
+  rw [constResidueIntegrandOn_apply]
+  exact div_nonneg (sq_nonneg _) (add_nonneg hρz hρz')
+
+theorem constResidueIntegrandOn_le {ρ : Z → ℝ} {z z' : Z}
+    (hρz : 0 ≤ ρ z) (hρz' : 0 ≤ ρ z') :
+    constResidueIntegrandOn ρ z z' ≤ ρ z + ρ z' := by
+  rw [constResidueIntegrandOn_apply]
+  rcases eq_or_lt_of_le (add_nonneg hρz hρz') with h0 | hpos
+  · simp [← h0]
+  · rw [div_le_iff₀ hpos]
+    nlinarith [mul_nonneg hρz hρz']
+
+theorem oracleIntegrandOn_expand {ρ : Z → ℝ} (f : Z → ℝ) {z z' : Z}
+    (hρz : 0 ≤ ρ z) (hρz' : 0 ≤ ρ z') :
+    oracleIntegrandOn ρ f z z' =
+      (modelTransform f z z') ^ 2 * (ρ z + ρ z') -
+        2 * modelTransform f z z' * (ρ z - ρ z') +
+        constResidueIntegrandOn ρ z z' := by
+  have h := oracleIntegrand_expand (fun _ _ ↦ (1 : ℝ)) f hρz hρz'
+  simpa [oracleIntegrand_apply, oracleIntegrandOn_apply,
+    constResidueIntegrand_apply, constResidueIntegrandOn_apply] using h
+
 end Pointwise
 
 section Objectives
@@ -390,6 +473,42 @@ lemma oracleObjectiveShift_def (ν : Measure Z) (ρ : Z → ℝ) (ω : Z → Z �
     oracleObjectiveShift ν ρ ω =
       oracleConstResidue ν ρ ω - 2 * ∫ p : Z × Z, ρ p.1 * ω p.1 p.2 ∂(ν.prod ν) := by
   unfold oracleObjectiveShift; rfl
+
+/-- Density-weighted oracle objective `J_Ω(f)` integrated against a general comparison measure
+`Ω : Measure (Z × Z)` (covering singular comparison kernels such as spherical shifts). -/
+noncomputable def oracleObjectiveOn (Ω : Measure (Z × Z)) (ρ : Z → ℝ) (f : Z → ℝ) : ℝ :=
+  ∫ p : Z × Z, oracleIntegrandOn ρ f p.1 p.2 ∂Ω
+
+lemma oracleObjectiveOn_def (Ω : Measure (Z × Z)) (ρ : Z → ℝ) (f : Z → ℝ) :
+    oracleObjectiveOn Ω ρ f = ∫ p : Z × Z, oracleIntegrandOn ρ f p.1 p.2 ∂Ω := by
+  unfold oracleObjectiveOn; rfl
+
+/-- Sample-only constant-target objective `L_Ω(f)` integrated against a general comparison measure
+`Ω : Measure (Z × Z)`. -/
+noncomputable def sampleObjectiveOn (Ω : Measure (Z × Z)) (ρ : Z → ℝ) (f : Z → ℝ) : ℝ :=
+  ∫ p : Z × Z, sampleIntegrandOn ρ f p.1 p.2 ∂Ω
+
+lemma sampleObjectiveOn_def (Ω : Measure (Z × Z)) (ρ : Z → ℝ) (f : Z → ℝ) :
+    sampleObjectiveOn Ω ρ f = ∫ p : Z × Z, sampleIntegrandOn ρ f p.1 p.2 ∂Ω := by
+  unfold sampleObjectiveOn; rfl
+
+/-- Model-independent constant `C_{ρ,Ω}` for a general comparison measure `Ω`. -/
+noncomputable def oracleConstResidueOn (Ω : Measure (Z × Z)) (ρ : Z → ℝ) : ℝ :=
+  ∫ p : Z × Z, constResidueIntegrandOn ρ p.1 p.2 ∂Ω
+
+lemma oracleConstResidueOn_def (Ω : Measure (Z × Z)) (ρ : Z → ℝ) :
+    oracleConstResidueOn Ω ρ = ∫ p : Z × Z, constResidueIntegrandOn ρ p.1 p.2 ∂Ω := by
+  unfold oracleConstResidueOn; rfl
+
+/-- Affine offset `C'_{ρ,Ω} = C_{ρ,Ω} - 2 ∫ ρ(z) dΩ(z, z')` relating `oracleObjectiveOn` and
+`2 * sampleObjectiveOn`. -/
+noncomputable def oracleObjectiveShiftOn (Ω : Measure (Z × Z)) (ρ : Z → ℝ) : ℝ :=
+  oracleConstResidueOn Ω ρ - 2 * ∫ p : Z × Z, ρ p.1 ∂Ω
+
+lemma oracleObjectiveShiftOn_def (Ω : Measure (Z × Z)) (ρ : Z → ℝ) :
+    oracleObjectiveShiftOn Ω ρ =
+      oracleConstResidueOn Ω ρ - 2 * ∫ p : Z × Z, ρ p.1 ∂Ω := by
+  unfold oracleObjectiveShiftOn; rfl
 
 end Objectives
 

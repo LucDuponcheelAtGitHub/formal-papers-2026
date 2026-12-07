@@ -1,5 +1,7 @@
 # Distribution Solutions of a Static Dispersion Schrödinger Equation (`arXiv:2607.05919`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`namespace Papers.arxiv_2607_05919`, entry module [`Papers/arxiv_2607_05919.lean`](Papers/arxiv_2607_05919/)) of Tiantian Zhou and Yutian Lei, *Distribution solutions of a static dispersion Schrödinger equation*, `arXiv:2607.05919v1` (`20236.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Main Results

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ Proves the orthogonal `L²(μ)` decomposition into `X(U)`-measurable observables
 spectral-gap identity `Gap(L_B) = min {|U|, Gap(L^ν)}` (omitting `|U|` when the conditional
 mean-zero subspace is trivial), the relaxation-time bound `T_rel(L_B) ≤ C_LD` from entropic
 factorization on `ν = μ_U`, and non-degeneracy `exists_pos_spinVar_bufU`
-(`lem:block-operator-spectral-gap`, `arXiv:2610.25391v1`, `section/rapid-mixing.tex`,
+(`lem:block-operator-spectral-gap`, `arXiv:2610.25391v2`, `section/rapid-mixing.tex`,
 lines 619--685).
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
@@ -36,7 +36,7 @@ All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 ## Source correspondence
 
-`section/rapid-mixing.tex`, lines 619--685 (`arXiv:2610.25391v1`).
+`section/rapid-mixing.tex`, lines 619--685 (`arXiv:2610.25391v2`).
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhui Shen, Zhiyang Tan, "Coxeter Graphs
    for Super Weyl Groups of Exceptional Classical Lie Superalgebras", arXiv:2603.28312,
-   https://arxiv.org/abs/2603.28312v1. Public domain dedication under CC0 1.0
+   https://arxiv.org/abs/2603.28312v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ public import TauCeti.GroupTheory.Coxeter.Graph
 
 Formalization of Section 2 of Yuhui Shen and Zhiyang Tan,
 *Coxeter Graphs for Super Weyl Groups of Exceptional Classical Lie Superalgebras*,
-`arXiv:2603.28312v1`.
+`arXiv:2603.28312v2`.
 
 ## Main declarations
 
@@ -38,12 +38,12 @@ Formalization of Section 2 of Yuhui Shen and Zhiyang Tan,
 
 ## Source correspondence
 
-- `Exceptional.tex` (lines 228–521, `arXiv:2603.28312v1`):
+- `Exceptional.tex` (lines 228–521, `arXiv:2603.28312v2`):
   Section 2.1 (root system and 4 families of fundamental systems) and Section 2.2
-  (Theorem `\label{thm: excep d}` and orbit-order computations).
+  (Theorem 2.1 and orbit-order computations).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_28312
 
@@ -407,6 +407,37 @@ noncomputable def reflectionD21 (K : Type*) [Field K] [DecidableEq K] (α : K) :
   | 1 => LieSuperalgebra.evenRootReflectionFinset (bilinFormD21 K α) (extStdPiD21 K 1)
   | 2 => LieSuperalgebra.oddRootReflectionFinset (bilinFormD21 K α) (extStdPiD21 K 2)
   | 3 => LieSuperalgebra.evenRootReflectionFinset (bilinFormD21 K α) (extStdPiD21 K 3)
+
+/-- At `\alpha = 0`, `bilinFormD21` is degenerate along `\varepsilon_2`, the root `-2\varepsilon_2`
+is isotropic, and `reflectionD21 K 0 0` collapses to the identity. -/
+theorem reflectionD21_degenerate_zero {K : Type*} [Field K] [DecidableEq K] :
+    (∀ v : Fin 3 → K, bilinFormD21 K 0 (ε₂D21 K) v = 0) ∧
+    bilinFormD21 K 0 (extStdPiD21 K 0) (extStdPiD21 K 0) = 0 ∧
+    (∀ F : Finset (Fin 3 → K), reflectionD21 K 0 0 F = F) := by
+  have h1 : ∀ v : Fin 3 → K, bilinFormD21 K 0 (ε₂D21 K) v = 0 := fun v ↦ by
+    simp [bilinFormD21_apply, ε₂D21]
+  have h2 : bilinFormD21 K 0 (extStdPiD21 K 0) (extStdPiD21 K 0) = 0 := by
+    simp [bilinFormD21_apply, extStdPiD21, ε₂D21]
+  have hrefl : LieSuperalgebra.evenRootReflection (bilinFormD21 K 0) (extStdPiD21 K 0) = id :=
+    funext fun v ↦ by simp [LieSuperalgebra.evenRootReflection_def, h2]
+  refine ⟨h1, h2, fun F ↦ ?_⟩
+  rw [reflectionD21, LieSuperalgebra.evenRootReflectionFinset_def, hrefl, Finset.image_id]
+
+/-- At `\alpha + 1 = 0`, `bilinFormD21` is degenerate along `\delta`, the root `-2\delta` is
+isotropic, and `reflectionD21 K α 1` collapses to the identity. -/
+theorem reflectionD21_degenerate_add_one_zero {K : Type*} [Field K] [DecidableEq K]
+    {α : K} (hα : α + 1 = 0) :
+    (∀ v : Fin 3 → K, bilinFormD21 K α (δD21 K) v = 0) ∧
+    bilinFormD21 K α (extStdPiD21 K 1) (extStdPiD21 K 1) = 0 ∧
+    (∀ F : Finset (Fin 3 → K), reflectionD21 K α 1 F = F) := by
+  have h1 : ∀ v : Fin 3 → K, bilinFormD21 K α (δD21 K) v = 0 := fun v ↦ by
+    simp [bilinFormD21_apply, δD21, add_comm 1 α, hα]
+  have h2 : bilinFormD21 K α (extStdPiD21 K 1) (extStdPiD21 K 1) = 0 := by
+    simp [bilinFormD21_apply, extStdPiD21, δD21, add_comm 1 α, hα]
+  have hrefl : LieSuperalgebra.evenRootReflection (bilinFormD21 K α) (extStdPiD21 K 1) = id :=
+    funext fun v ↦ by simp [LieSuperalgebra.evenRootReflection_def, h2]
+  refine ⟨h1, h2, fun F ↦ ?_⟩
+  rw [reflectionD21, LieSuperalgebra.evenRootReflectionFinset_def, hrefl, Finset.image_id]
 
 private lemma evenRefl_zero_vec3 {K : Type*} [Field K] [CharZero K]
     (α : K) (hα₀ : α ≠ 0) (x₀ x₁ x₂ : K) :
@@ -798,7 +829,8 @@ theorem orbit_two_mul_one_case2_case3 {K : Type*} [Field K] [DecidableEq K] [Cha
           F.1 = fundamentalSystemCase4D21 K (-s) s (-s) ∨
           F.1 = fundamentalSystemCase3D21 K (-s) (-s) s ∨
           F.1 = fundamentalSystemCase4D21 K s s (-s)) :
-    ((genD21 K α hα₀ hα₁ 2 * genD21 K α hα₀ hα₁ 1)^[6]) F = F := by
+    let g := genD21 K α hα₀ hα₁ 2 * genD21 K α hα₀ hα₁ 1
+    (g^[6]) F = F ∧ (g^[2]) F ≠ F ∧ (g^[3]) F ≠ F := by
   rcases (mem_signSet_iff_sgnD21 s).mp hs with ⟨b, rfl⟩
   have hneg : -sgnD21 K b = sgnD21 K (!b) := by cases b <;> simp [sgnD21]
   rcases hF with hF | hF | hF | hF <;>
@@ -807,7 +839,10 @@ theorem orbit_two_mul_one_case2_case3 {K : Type*} [Field K] [DecidableEq K] [Cha
      | have hEq : F = idxEquivD21 K α (3, !b, b, !b) := Subtype.ext (by rw [hF, hneg]; rfl)
      | have hEq : F = idxEquivD21 K α (2, !b, !b, b) := Subtype.ext (by rw [hF, hneg]; rfl)
      | have hEq : F = idxEquivD21 K α (3, b, b, !b) := Subtype.ext (by rw [hF, hneg]; rfl);
-     subst hEq; exact orbit_eq_of_step α hα₀ hα₁ (by cases b <;> decide))
+     subst hEq;
+     exact ⟨orbit_eq_of_step α hα₀ hα₁ (by cases b <;> decide),
+       orbit_ne_of_step α hα₀ hα₁ (by cases b <;> decide),
+       orbit_ne_of_step α hα₀ hα₁ (by cases b <;> decide)⟩)
 
 /-- Section 2.2 Cases (iv)–(v) for `\widehat{r}_{\delta+\varepsilon_1+\varepsilon_2} \cdot
 \widehat{r}_{2\delta}`: the remaining fundamental systems containing
@@ -889,7 +924,8 @@ theorem orbit_two_mul_three_case1_case2 {K : Type*} [Field K] [DecidableEq K] [C
           F.1 = fundamentalSystemCase3D21 K s s s ∨
           F.1 = fundamentalSystemCase2D21 K s s s ∨
           F.1 = fundamentalSystemCase2D21 K s (-s) s) :
-    ((genD21 K α hα₀ hα₁ 2 * genD21 K α hα₀ hα₁ 3)^[6]) F = F := by
+    let g := genD21 K α hα₀ hα₁ 2 * genD21 K α hα₀ hα₁ 3
+    (g^[6]) F = F ∧ (g^[2]) F ≠ F ∧ (g^[3]) F ≠ F := by
   rcases (mem_signSet_iff_sgnD21 s).mp hs with ⟨b, rfl⟩
   have hneg : -sgnD21 K b = sgnD21 K (!b) := by cases b <;> simp [sgnD21]
   rcases hF with hF | hF | hF | hF | hF | hF <;>
@@ -900,7 +936,10 @@ theorem orbit_two_mul_three_case1_case2 {K : Type*} [Field K] [DecidableEq K] [C
      | have hEq : F = idxEquivD21 K α (2, b, b, b) := Subtype.ext (by rw [hF]; rfl)
      | have hEq : F = idxEquivD21 K α (1, b, b, b) := Subtype.ext (by rw [hF]; rfl)
      | have hEq : F = idxEquivD21 K α (1, b, !b, b) := Subtype.ext (by rw [hF, hneg]; rfl);
-     subst hEq; exact orbit_eq_of_step α hα₀ hα₁ (by cases b <;> decide))
+     subst hEq;
+     exact ⟨orbit_eq_of_step α hα₀ hα₁ (by cases b <;> decide),
+       orbit_ne_of_step α hα₀ hα₁ (by cases b <;> decide),
+       orbit_ne_of_step α hα₀ hα₁ (by cases b <;> decide)⟩)
 
 /-- Section 2.2 Cases (iii)–(iv) for `\widehat{r}_{\delta+\varepsilon_1+\varepsilon_2} \cdot
 \widehat{r}_{2\varepsilon_1}`: fundamental systems containing
@@ -909,8 +948,8 @@ theorem orbit_two_mul_three_case1_case2 {K : Type*} [Field K] [DecidableEq K] [C
 theorem orbit_two_mul_three_case3_case4 {K : Type*} [Field K] [DecidableEq K] [CharZero K]
     (α : K) (hα₀ : α ≠ 0) (hα₁ : α + 1 ≠ 0) {s : K} (hs : s ∈ ({1, -1} : Finset K))
     {F : fundamentalSystemsD21 K α}
-    (hF : F.1 = fundamentalSystemCase2D21 K s (-s) (-s) ∨
-          F.1 = fundamentalSystemCase4D21 K (-s) (-s) (-s) ∨
+    (hF : F.1 = fundamentalSystemCase2D21 K s s (-s) ∨
+          F.1 = fundamentalSystemCase4D21 K (-s) s (-s) ∨
           F.1 = fundamentalSystemCase2D21 K (-s) s s ∨
           F.1 = fundamentalSystemCase4D21 K s s s) :
     let g := genD21 K α hα₀ hα₁ 2 * genD21 K α hα₀ hα₁ 3
@@ -919,8 +958,8 @@ theorem orbit_two_mul_three_case3_case4 {K : Type*} [Field K] [DecidableEq K] [C
   have hneg : -sgnD21 K b = sgnD21 K (!b) := by cases b <;> simp [sgnD21]
   rcases hF with hF | hF | hF | hF <;>
     (first
-     | have hEq : F = idxEquivD21 K α (1, b, !b, !b) := Subtype.ext (by rw [hF, hneg]; rfl)
-     | have hEq : F = idxEquivD21 K α (3, !b, !b, !b) := Subtype.ext (by rw [hF, hneg]; rfl)
+     | have hEq : F = idxEquivD21 K α (1, b, b, !b) := Subtype.ext (by rw [hF, hneg]; rfl)
+     | have hEq : F = idxEquivD21 K α (3, !b, b, !b) := Subtype.ext (by rw [hF, hneg]; rfl)
      | have hEq : F = idxEquivD21 K α (1, !b, b, b) := Subtype.ext (by rw [hF, hneg]; rfl)
      | have hEq : F = idxEquivD21 K α (3, b, b, b) := Subtype.ext (by rw [hF]; rfl);
      subst hEq;
@@ -1007,7 +1046,7 @@ theorem orderOf_genD21_one_mul_three {K : Type*} [Field K] [DecidableEq K] [Char
 /-- The Coxeter matrix of the super Weyl group of `D(2,1;\alpha)` (Theorem 2.1 of
 `arXiv:2603.28312`), with star center `2` (`\widehat{r}_{\delta+\varepsilon_1+\varepsilon_2}`)
 connected to `0, 1, 3` with edge label `12` and entries `2` between distinct even vertices. -/
-def coxeterMatrixD21 : CoxeterMatrix (Fin 4) where
+@[expose] def coxeterMatrixD21 : CoxeterMatrix (Fin 4) where
   M := Matrix.of fun i j : Fin 4 ↦ if i = j then 1 else if i = 2 ∨ j = 2 then 12 else 2
   isSymm := by
     ext i j; simp only [Matrix.transpose_apply, Matrix.of_apply]
@@ -1017,7 +1056,7 @@ def coxeterMatrixD21 : CoxeterMatrix (Fin 4) where
 
 /-- The star Coxeter graph of the super Weyl group of `D(2,1;\alpha)` on `Fin 4` with edges
 `{2, 0}`, `{2, 1}`, and `{2, 3}`. -/
-def coxeterGraphD21 : SimpleGraph (Fin 4) where
+@[expose] def coxeterGraphD21 : SimpleGraph (Fin 4) where
   Adj i j := (i = 2 ∧ j ≠ 2) ∨ (j = 2 ∧ i ≠ 2)
   symm := ⟨fun _ _ h ↦ h.elim Or.inr Or.inl⟩
   loopless := ⟨fun _ h ↦ h.elim (fun h1 ↦ h1.2 h1.1) (fun h2 ↦ h2.2 h2.1)⟩
@@ -1027,11 +1066,14 @@ theorem coxeterMatrixD21_graph : coxeterMatrixD21.graph = coxeterGraphD21 := by
   rw [CoxeterMatrix.graph_adj]
   fin_cases i <;> fin_cases j <;> simp [coxeterMatrixD21, coxeterGraphD21]
 
-/-- **Theorem 2.1** (`\label{thm: excep d}` in `arXiv:2603.28312`):
-The Coxeter matrix associated to the generating reflections
-`(r_{2\varepsilon_2}, r_{2\delta}, r_{\delta+\varepsilon_1+\varepsilon_2}, r_{2\varepsilon_1})`
-of the super Weyl group `\widehat{\mathscr{C}}` of `D(2,1;\alpha)` is `coxeterMatrixD21`,
-and its Coxeter graph is the star graph `coxeterGraphD21` with center `2` and edge labels `12`. -/
+/-- **Theorem 2.1** (`arXiv:2603.28312v2`, Section 2.2):
+Under the standard simplicity/non-degeneracy conditions `\alpha \ne 0` and `\alpha + 1 \ne 0`
+(implicitly assumed in `Exceptional.tex`, lines 234–240, 266; see `reflectionD21_degenerate_zero`
+and `reflectionD21_degenerate_add_one_zero`), the Coxeter matrix associated to the generating
+reflections `(r_{2\varepsilon_2}, r_{2\delta}, r_{\delta+\varepsilon_1+\varepsilon_2},
+r_{2\varepsilon_1})` of the super Weyl group `\widehat{\mathscr{C}}` of `D(2,1;\alpha)` is
+`coxeterMatrixD21`, and its Coxeter graph is the star graph `coxeterGraphD21` with center `2`
+and edge labels `12`. -/
 theorem thm_excep_d {K : Type*} [Field K] [DecidableEq K] [CharZero K]
     (α : K) (hα₀ : α ≠ 0) (hα₁ : α + 1 ≠ 0) :
     LieSuperalgebra.coxeterMatrixOfInvolutions

@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.lipics_itcs_2026_81.ResXor
-public import Papers.lipics_itcs_2026_81.SubspaceTransversal
+import Papers.lipics_itcs_2026_81.SubspaceTransversal
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Dual.Lemmas

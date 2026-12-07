@@ -1,5 +1,7 @@
 # On Same-Sample and Independent-Sample Stochastic Extragradient for Monotone Variational Inequalities (`arXiv:2608.06182v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of TaeHo Yoon and Nicolas Loizou, *On Same-Sample and Independent-Sample Stochastic Extragradient for Monotone Variational Inequalities*, [`arXiv:2608.06182v1`](https://arxiv.org/abs/2608.06182) (`math.OC`, 2026-08-06; `arxiv.tex`).
 
 ## Scope

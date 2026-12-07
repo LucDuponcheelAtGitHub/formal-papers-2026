@@ -36,9 +36,11 @@ response (`eqA1`, `eqB1`), and develops general Wirtinger-derivative lemmas via
 - `radarMatE`, `precodingGramB`, `allOnesMatrix`, and `radarSNR_eq_quad`: quadratic-form
   reformulation of $\gamma_m^{\mathsf r}$ in terms of $\hat{\mathbf{q}}_m$ (sharp repair of
   `eq28`).
-- `radarSNR_eq28_counterexample` and `radarSNR_eq28_complex_counterexample`: genuine-carrier
-  counterexamples showing why $(\mathbf{B}_m \otimes \mathbf{I}_{N^{\mathsf e}})$ in `\eqref{eq28}`
-  must be $(\mathbf{B}_m^T \otimes \mathbf{J}_{N^{\mathsf e}})$ (`README.md#formalization-notes`).
+- `radarSNR_eq28_counterexample`, `radarSNR_eq28_complex_counterexample`,
+  `radarSNR_eq28_lorentzian_counterexample`, and `radarSNR_eq28_complex_lorentzian_counterexample`:
+  genuine-carrier (and Lorentzian-feasible) counterexamples showing why
+  $(\mathbf{B}_m \otimes \mathbf{I}_{N^{\mathsf e}})$ in Eq. (33) must be
+  $(\mathbf{B}_m^T \otimes \mathbf{J}_{N^{\mathsf e}})$ (`README.md#formalization-notes`).
 - `lorentzDerivFR`, `lorentzDerivKappa`, `hasDerivAt_lorentzResponse_fR`, and
   `hasDerivAt_lorentzResponse_kappa`: closed-form partial derivatives of the Lorentzian
   frequency response with respect to $f_{i,l}^{\mathsf R}$ and $\kappa_{i,l}$ (`eqA1`, `eqB1`).
@@ -49,13 +51,12 @@ response (`eqA1`, `eqB1`), and develops general Wirtinger-derivative lemmas via
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.03389v1`), Appendix A (`\label{AppendixA}`,
-  `\eqref{eq27}`, `\eqref{eq27.1}`, `\eqref{eq28}`, `\eqref{eqA1}`) and Appendix B
-  (`\label{AppendixB}`, `\eqref{eqB1}`).
+- `main.tex` (`arXiv:2607.03389v1`), Appendix A (Eqs. (31), (32), (33), (34)) and Appendix B
+  (Eq. (38)).
 
 ## Formalization Notes
 
-- Equation `\eqref{eq28}` (`main.tex:688-690`, and downstream `\eqref{eq30}` and `\eqref{eq33}`)
+- Equation (33) (`main.tex:688-690`, and downstream Eqs. (17) and (21))
   writes $(\mathbf{B}_m \otimes \mathbf{I}_{N^{\mathsf e}}) \odot \mathbf{E}_m$ instead of
   $(\mathbf{B}_m^T \otimes \mathbf{J}_{N^{\mathsf e}}) \odot \mathbf{E}_m$, where
   $\mathbf{J}_{N^{\mathsf e}}$ is the $N^{\mathsf e} \times N^{\mathsf e}$ all-ones matrix.
@@ -63,7 +64,7 @@ response (`eqA1`, `eqB1`), and develops general Wirtinger-derivative lemmas via
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_03389
 
@@ -76,7 +77,8 @@ def vecMatrix {m n : Type*} (Q : Matrix m n ℂ) : n × m → ℂ :=
 
 @[simp]
 lemma vecMatrix_apply {m n : Type*} (Q : Matrix m n ℂ) (p : n × m) :
-    vecMatrix Q p = Q p.2 p.1 := rfl
+    vecMatrix Q p = Q p.2 p.1 := by
+  simp only [vecMatrix]
 
 /-- Kronecker-product row vector
 $\mathbf{z} = \mathbf{w}^T \otimes ((\mathbf{g}^{\mathsf u})^H \mathbf{H})$
@@ -93,7 +95,8 @@ lemma kroneckerRowChannel_apply {Nd Ne : ℕ}
     (H : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ)
     (p : Fin Nd × (Fin Nd × Fin Ne)) :
     kroneckerRowChannel w gu H p =
-      w p.1 * (∑ r : Fin Nd × Fin Ne, star (gu r) * H r p.2) := rfl
+      w p.1 * (∑ r : Fin Nd × Fin Ne, star (gu r) * H r p.2) := by
+  simp only [kroneckerRowChannel]
 
 /-- Reduced channel vector $\hat{\mathbf{z}} \in \mathbb{C}^{N}$ obtained by restricting
 $\mathbf{z}$ to the active support indices $\mathcal{I}_m = \{ (i, (i, l)) \}$ of
@@ -110,7 +113,8 @@ lemma reducedChannelVec_apply {Nd Ne : ℕ}
     (H : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ)
     (p : Fin Nd × Fin Ne) :
     reducedChannelVec w gu H p =
-      w p.1 * (∑ r : Fin Nd × Fin Ne, star (gu r) * H r p) := rfl
+      w p.1 * (∑ r : Fin Nd × Fin Ne, star (gu r) * H r p) := by
+  simp only [reducedChannelVec]
 
 /-- Inner product identity $\mathbf{v}_{m,k} \mathbf{w} = \mathbf{z} \, \mathrm{vec}(\mathbf{Q}_m)$
 for the block-diagonal DMA weight matrix $\mathbf{Q}_m$ (`eq27`). -/
@@ -215,7 +219,8 @@ def radarMatE {Nd Ne : ℕ}
 
 lemma radarMatE_def {Nd Ne : ℕ}
     (Gr H : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ) :
-    radarMatE Gr H = Hᴴ * Grᴴ * Gr * H := rfl
+    radarMatE Gr H = Hᴴ * Grᴴ * Gr * H := by
+  simp only [radarMatE]
 
 /-- Precoding Gram matrix
 $\mathbf{B}_m = \mathbf{W}_m \mathbf{W}_m^H \in \mathbb{C}^{N^{\mathsf d} \times N^{\mathsf d}}$
@@ -226,7 +231,8 @@ def precodingGramB {Nd K : ℕ}
 
 lemma precodingGramB_def {Nd K : ℕ}
     (W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ) :
-    precodingGramB W = W * Wᴴ := rfl
+    precodingGramB W = W * Wᴴ := by
+  simp only [precodingGramB]
 
 /-- All-ones matrix
 $\mathbf{J}_{N^{\mathsf e}} \in \mathbb{C}^{N^{\mathsf e} \times N^{\mathsf e}}$
@@ -236,7 +242,8 @@ def allOnesMatrix (Ne : ℕ) : Matrix (Fin Ne) (Fin Ne) ℂ :=
 
 @[simp]
 lemma allOnesMatrix_apply (Ne : ℕ) (i j : Fin Ne) :
-    allOnesMatrix Ne i j = 1 := rfl
+    allOnesMatrix Ne i j = 1 := by
+  simp only [allOnesMatrix]
 
 /-- Hermitian property of $\mathbf{E}_m = \mathbf{H}_m^H (\mathbf{G}_m^{\mathsf r})^H
 \mathbf{G}_m^{\mathsf r} \mathbf{H}_m$. -/
@@ -275,7 +282,7 @@ $\mathrm{tr}(\mathbf{G}_m^{\mathsf r} \mathbf{R}_m (\mathbf{G}_m^{\mathsf r})^H)
   \hat{\mathbf{q}}_m^H
     \left[(\mathbf{B}_m^T \otimes \mathbf{J}_{N^{\mathsf e}}) \odot \mathbf{E}_m\right]
     \hat{\mathbf{q}}_m$
-(sharp repair of `\eqref{eq28}`). -/
+(sharp repair of Eq. (33)). -/
 theorem trace_radarCov_eq_quad {Nd Ne K : ℕ}
     (Gr H : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ)
     (F : Fin Nd → Fin Ne → ℝ) (fm : ℝ)
@@ -377,10 +384,10 @@ theorem radarSNR_eq_quad {Nd Ne K : ℕ} (σtildeSq : ℝ)
           star (qh p₁) * C p₁ p₂ * qh p₂) := by
   simp only [radarSNR_def, trace_radarCov_eq_quad]
 
-/-- Counterexample to un-repaired `\eqref{eq28}` (`main.tex:688-690`) for $N^{\mathsf d} = 1$,
+/-- Counterexample to un-repaired Eq. (33) (`main.tex:688-690`) for $N^{\mathsf d} = 1$,
 $N^{\mathsf e} = 2$ ($N = 2$): with $\mathbf{H}_m = \mathbf{I}_2$, $\mathbf{W}_m = [1\ 0]$,
 $\mathbf{g}_m^{\mathsf r} = [1, 1]^T$, $\zeta_m^{\mathsf r} = 1$, $\tilde{\sigma}_m^2 = 1$, and
-$\hat{\mathbf{q}}_m = [1, 1]^T$, the true radar SNR `\eqref{eq11}` equals $4$, whereas replacing
+$\hat{\mathbf{q}}_m = [1, 1]^T$, the true radar SNR (Eq. (10)) equals $4$, whereas replacing
 $\mathbf{B}_m^T \otimes \mathbf{J}_{N^{\mathsf e}}$ with
 $\mathbf{B}_m \otimes \mathbf{I}_{N^{\mathsf e}}$ yields $2 \neq 4$. -/
 theorem radarSNR_eq28_counterexample :
@@ -446,11 +453,11 @@ theorem radarSNR_eq28_counterexample :
     rw [hsum]
     norm_num [Nd, Ne]
 
-/-- Complex Hermitian counterexample to `\eqref{eq28}` (`main.tex:688-690`) even when
+/-- Complex Hermitian counterexample to Eq. (33) (`main.tex:688-690`) even when
 $N^{\mathsf e} = 1$, $N^{\mathsf d} = 2$ ($N = 2$): with $\mathbf{W}_m = [1, j]^T$ so
 $\mathbf{B}_m = \begin{pmatrix} 1 & -j \\ j & 1 \end{pmatrix}$ is Hermitian non-symmetric,
 $\mathbf{g}_m^{\mathsf r} = [1, j]^T$, $\mathbf{H}_m = \mathbf{I}_2$, $\zeta_m^{\mathsf r} = 1$,
-$\tilde{\sigma}_m^2 = 1$, and $\hat{\mathbf{q}}_m = [1, 1]^T$, the true radar SNR `\eqref{eq11}`
+$\tilde{\sigma}_m^2 = 1$, and $\hat{\mathbf{q}}_m = [1, 1]^T$, the true radar SNR (Eq. (10))
 equals $4$, whereas $(\mathbf{B}_m \otimes \mathbf{I}_1) \odot \mathbf{E}_m$ gives $0 \neq 4$. -/
 theorem radarSNR_eq28_complex_counterexample :
     let Nd := 2
@@ -534,6 +541,119 @@ theorem radarSNR_eq28_complex_counterexample :
     rw [hsum]
     norm_num [Nd, Ne]
 
+/-- Lorentzian-feasible counterexample to un-repaired Eq. (33) (`main.tex:688-690`) for
+$N^{\mathsf d} = 1$, $N^{\mathsf e} = 2$ ($N = 2$): with $F_{i,l} = f_m = f_{i,l}^{\mathsf R} =
+\kappa_{i,l} = 1$ (so $\hat{q}_{m,i,l} = j \in \mathcal{Q}_{m,i,l}$ satisfies Eq. (13c)),
+$\mathbf{H}_m = \mathbf{I}_2$, $\mathbf{W}_m = [1\ 0]$, $\mathbf{g}_m^{\mathsf r} = [1, 1]^T$,
+$\zeta_m^{\mathsf r} = 1$, and $\tilde{\sigma}_m^2 = 1$, the true radar SNR (Eq. (10)) equals $4$,
+whereas replacing $\mathbf{B}_m^T \otimes \mathbf{J}_{N^{\mathsf e}}$ with
+$\mathbf{B}_m \otimes \mathbf{I}_{N^{\mathsf e}}$ yields $2 \neq 4$. -/
+theorem radarSNR_eq28_lorentzian_counterexample :
+    let Nd := 1
+    let Ne := 2
+    let K := 1
+    let F : Fin Nd → Fin Ne → ℝ := fun _ _ ↦ 1
+    let fm : ℝ := 1
+    let fR : Fin Nd → Fin Ne → ℝ := fun _ _ ↦ 1
+    let κ : Fin Nd → Fin Ne → ℝ := fun _ _ ↦ 1
+    let H : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ := 1
+    let Gr : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ := radarChannelMatrix 1 (fun _ ↦ 1)
+    let W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ := fun _ c ↦ match c with
+      | Sum.inl _ => 1
+      | Sum.inr _ => 0
+    let Q := dmaWeightMatrix F fm fR κ
+    let qh := qHat F fm fR κ
+    let C_paper :=
+      (Matrix.kronecker (precodingGramB W) (1 : Matrix (Fin Ne) (Fin Ne) ℂ)) ⊙ radarMatE Gr H
+    (0 < fm ∧ ∀ i l, 0 < F i l ∧ 0 < fR i l ∧ 0 < κ i l) ∧
+      (∀ i l, qh (i, l) ∈ lorentzFeasibleSet (F i l) fm) ∧
+      radarSNR 1 Gr H Q W = 4 ∧
+      (1 / (((Nd * Ne : ℕ) : ℝ) * 1)) *
+        Complex.re (∑ p₁, ∑ p₂, star (qh p₁) * C_paper p₁ p₂ * qh p₂) = 2 := by
+  intro Nd Ne K F fm fR κ H Gr W Q qh C_paper
+  have hI : lorentzResponse 1 1 1 1 = Complex.I := by
+    rw [lorentzResponse_def]
+    apply Complex.ext <;> simp
+  have hB : precodingGramB W 0 0 = 1 := by
+    simp only [precodingGramB_def, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      Fintype.sum_sum_type]
+    simp [W]
+  refine ⟨⟨one_pos, fun _ _ ↦ ⟨one_pos, one_pos, one_pos⟩⟩,
+    fun i l ↦ by
+      dsimp only [qh, F, fm, fR, κ]
+      rw [qHat_apply]
+      exact lorentzResponse_mem_lorentzFeasibleSet 1 1 one_pos one_pos,
+    ?_, ?_⟩
+  · dsimp only [Q]
+    rw [radarSNR_eq_quad]
+    simp only [radarMatE_def]
+    dsimp only [Nd, Ne, K, F, fm, fR, κ, H, Gr]
+    simp [qHat_apply, Matrix.mul_apply, Fintype.sum_prod_type, hI, hB]
+    norm_num
+  · dsimp only [C_paper, qh]
+    simp only [radarMatE_def]
+    dsimp only [Nd, Ne, K, F, fm, fR, κ, H, Gr]
+    simp [qHat_apply, Matrix.mul_apply, Fintype.sum_prod_type, hI, hB]
+    norm_num
+
+/-- Lorentzian-feasible complex Hermitian counterexample to Eq. (33) (`main.tex:688-690`) even
+when $N^{\mathsf e} = 1$, $N^{\mathsf d} = 2$ ($N = 2$): with $F_{i,l} = f_m = f_{i,l}^{\mathsf R} =
+\kappa_{i,l} = 1$ ($\hat{q}_{m,i,l} = j \in \mathcal{Q}_{m,i,l}$), $\mathbf{W}_m = [1, j]^T$,
+$\mathbf{g}_m^{\mathsf r} = [1, j]^T$, $\mathbf{H}_m = \mathbf{I}_2$, $\zeta_m^{\mathsf r} = 1$,
+and $\tilde{\sigma}_m^2 = 1$, the true radar SNR (Eq. (10)) equals $4$, whereas
+$(\mathbf{B}_m \otimes \mathbf{I}_1) \odot \mathbf{E}_m$ gives $0 \neq 4$. -/
+theorem radarSNR_eq28_complex_lorentzian_counterexample :
+    let Nd := 2
+    let Ne := 1
+    let K := 1
+    let F : Fin Nd → Fin Ne → ℝ := fun _ _ ↦ 1
+    let fm : ℝ := 1
+    let fR : Fin Nd → Fin Ne → ℝ := fun _ _ ↦ 1
+    let κ : Fin Nd → Fin Ne → ℝ := fun _ _ ↦ 1
+    let H : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ := 1
+    let gr : Fin Nd × Fin Ne → ℂ := fun p ↦ if p.1 = 0 then 1 else Complex.I
+    let Gr : Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ := radarChannelMatrix 1 gr
+    let W : Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ := fun n c ↦ match c with
+      | Sum.inl j => if j = 0 then (if n = 0 then 1 else Complex.I) else 0
+      | Sum.inr _ => 0
+    let Q := dmaWeightMatrix F fm fR κ
+    let qh := qHat F fm fR κ
+    let C_paper :=
+      (Matrix.kronecker (precodingGramB W) (1 : Matrix (Fin Ne) (Fin Ne) ℂ)) ⊙ radarMatE Gr H
+    (0 < fm ∧ ∀ i l, 0 < F i l ∧ 0 < fR i l ∧ 0 < κ i l) ∧
+      (∀ i l, qh (i, l) ∈ lorentzFeasibleSet (F i l) fm) ∧
+      radarSNR 1 Gr H Q W = 4 ∧
+      (1 / (((Nd * Ne : ℕ) : ℝ) * 1)) *
+        Complex.re (∑ p₁, ∑ p₂, star (qh p₁) * C_paper p₁ p₂ * qh p₂) = 0 := by
+  intro Nd Ne K F fm fR κ H gr Gr W Q qh C_paper
+  have hI : lorentzResponse 1 1 1 1 = Complex.I := by
+    rw [lorentzResponse_def]
+    apply Complex.ext <;> simp
+  have hB : ∀ i j : Fin 2, precodingGramB W i j =
+      (if i = 0 then 1 else Complex.I) * star (if j = 0 then 1 else Complex.I) := by
+    intro i j
+    dsimp only [Nd, K]
+    rw [precodingGramB_def, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two,
+      Fin.sum_univ_one]
+    simp only [Matrix.conjTranspose_apply]
+    fin_cases i <;> fin_cases j <;> simp [W]
+  refine ⟨⟨one_pos, fun _ _ ↦ ⟨one_pos, one_pos, one_pos⟩⟩,
+    fun i l ↦ by
+      dsimp only [qh, F, fm, fR, κ]
+      rw [qHat_apply]
+      exact lorentzResponse_mem_lorentzFeasibleSet 1 1 one_pos one_pos,
+    ?_, ?_⟩
+  · dsimp only [Q]
+    rw [radarSNR_eq_quad]
+    simp only [radarMatE_def]
+    dsimp only [Nd, Ne, K, F, fm, fR, κ, H, gr, Gr]
+    simp [qHat_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two, hI, hB]
+    norm_num
+  · dsimp only [C_paper, qh]
+    simp only [radarMatE_def]
+    dsimp only [Nd, Ne, K, F, fm, fR, κ, H, gr, Gr]
+    simp [qHat_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two, hI, hB]
+
 /-- Closed-form partial derivative
 $b_{m,i,l} = -\frac{2 f_{i,l}^{\mathsf R} (F_{i,l} f_m^2)}{((f_{i,l}^{\mathsf R})^2 - f_m^2 -
 j \kappa_{i,l} f_m)^2}$ of the Lorentzian response wrt $f_{i,l}^{\mathsf R}$ (`eqA1`). -/
@@ -544,7 +664,8 @@ noncomputable def lorentzDerivFR (F fm fR κ : ℝ) : ℂ :=
 lemma lorentzDerivFR_def (F fm fR κ : ℝ) :
     lorentzDerivFR F fm fR κ =
       -(2 * (fR : ℂ) * ((F : ℂ) * (fm : ℂ) ^ 2)) /
-        (((fR : ℂ) ^ 2 - (fm : ℂ) ^ 2) - Complex.I * (κ : ℂ) * (fm : ℂ)) ^ 2 := rfl
+        (((fR : ℂ) ^ 2 - (fm : ℂ) ^ 2) - Complex.I * (κ : ℂ) * (fm : ℂ)) ^ 2 := by
+  simp only [lorentzDerivFR]
 
 /-- Closed-form partial derivative
 $p_{m,i,l} = \frac{j F_{i,l} f_m^3}{((f_{i,l}^{\mathsf R})^2 - f_m^2 - j \kappa_{i,l} f_m)^2}$
@@ -556,7 +677,8 @@ noncomputable def lorentzDerivKappa (F fm fR κ : ℝ) : ℂ :=
 lemma lorentzDerivKappa_def (F fm fR κ : ℝ) :
     lorentzDerivKappa F fm fR κ =
       Complex.I * (F : ℂ) * (fm : ℂ) ^ 3 /
-        (((fR : ℂ) ^ 2 - (fm : ℂ) ^ 2) - Complex.I * (κ : ℂ) * (fm : ℂ)) ^ 2 := rfl
+        (((fR : ℂ) ^ 2 - (fm : ℂ) ^ 2) - Complex.I * (κ : ℂ) * (fm : ℂ)) ^ 2 := by
+  simp only [lorentzDerivKappa]
 
 private lemma hasDerivAt_ofReal_comp (t : ℝ) :
     HasDerivAt (fun x : ℝ ↦ (x : ℂ)) (1 : ℂ) t :=

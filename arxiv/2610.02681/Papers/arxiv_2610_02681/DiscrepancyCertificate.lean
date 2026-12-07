@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyou Xu, Bo Zhou, "Positive discrepancy of
-   graphs far from Turán graphs", arXiv:2610.02681 (v2), https://arxiv.org/abs/2610.02681v2. Original
+   graphs far from Turán graphs", arXiv:2610.02681 (v1), https://arxiv.org/abs/2610.02681v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,10 +10,10 @@ module
 -/
 
 public import PaperLib.Combinatorics.SimpleGraph.PositiveDiscrepancy
-public import Papers.arxiv_2610_02681.GraphDefs
-public import Papers.arxiv_2610_02681.MatrixDefs
 public import Papers.arxiv_2610_02681.MatrixPreliminaries
 
+import Papers.arxiv_2610_02681.GraphDefs
+import Papers.arxiv_2610_02681.MatrixDefs
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -33,7 +33,7 @@ import Mathlib.Topology.Order.Compact
 # Discrepancy Matrix, Degree Deviation, and Positive Semidefinite Certificate
 
 This module formalizes Section 4.1 (Lemmas 4.1 and 4.2) of Leyou Xu and Bo Zhou, *Positive
-discrepancy of graphs far from Turán graphs* (`arXiv:2610.02681v2`), proved under standard Lean
+discrepancy of graphs far from Turán graphs* (`arXiv:2610.02681v1`), proved under standard Lean
 axioms:
 
 * **Discrepancy matrix** (`discrepancyMatrix`): `M(G) = A(G) - p(G)(J - I)`, together with

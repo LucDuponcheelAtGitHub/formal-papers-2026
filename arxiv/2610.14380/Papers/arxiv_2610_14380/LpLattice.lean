@@ -67,7 +67,7 @@ and maximum exact local density from Bennett, Hhan, Li, and Stephens-Davidowitz,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -84,13 +84,13 @@ noncomputable def lpNorm (p : ℝ) {m : ℕ} (x : Fin m → ℝ) : ℝ :=
   (∑ i : Fin m, |x i| ^ p) ^ (1 / p)
 
 theorem lpNormPow_def (p : ℝ) {m : ℕ} (x : Fin m → ℝ) :
-    lpNormPow p x = ∑ i : Fin m, |x i| ^ p := rfl
+    lpNormPow p x = ∑ i : Fin m, |x i| ^ p := by unfold lpNormPow; rfl
 
 theorem lpNorm_def (p : ℝ) {m : ℕ} (x : Fin m → ℝ) :
-    lpNorm p x = (∑ i : Fin m, |x i| ^ p) ^ (1 / p) := rfl
+    lpNorm p x = (∑ i : Fin m, |x i| ^ p) ^ (1 / p) := by unfold lpNorm; rfl
 
 theorem lpNorm_eq_lpNormPow_rpow (p : ℝ) {m : ℕ} (x : Fin m → ℝ) :
-    lpNorm p x = (lpNormPow p x) ^ (1 / p) := rfl
+    lpNorm p x = (lpNormPow p x) ^ (1 / p) := by unfold lpNorm lpNormPow; rfl
 
 theorem lpNormPow_nonneg (p : ℝ) {m : ℕ} (x : Fin m → ℝ) : 0 ≤ lpNormPow p x :=
   Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) p
@@ -265,13 +265,15 @@ def colLatticeSubmodule {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) : Submodule
   Submodule.span ℤ (Set.range fun j : Fin n ↦ B.col j)
 
 theorem isLattice_def {m : ℕ} (L : Submodule ℤ (Fin m → ℝ)) :
-    IsLattice L ↔ DiscreteTopology L := Iff.rfl
+    IsLattice L ↔ DiscreteTopology L := by unfold IsLattice; rfl
 
 theorem isRankLattice_def {m : ℕ} (n : ℕ) (L : Submodule ℤ (Fin m → ℝ)) :
-    IsRankLattice n L ↔ DiscreteTopology L ∧ Module.finrank ℤ L = n := Iff.rfl
+    IsRankLattice n L ↔ DiscreteTopology L ∧ Module.finrank ℤ L = n := by
+  unfold IsRankLattice; rfl
 
 theorem colLatticeSubmodule_def {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
-    colLatticeSubmodule B = Submodule.span ℤ (Set.range fun j : Fin n ↦ B.col j) := rfl
+    colLatticeSubmodule B = Submodule.span ℤ (Set.range fun j : Fin n ↦ B.col j) := by
+  unfold colLatticeSubmodule; rfl
 
 theorem IsRankLattice.isLattice {m n : ℕ} {L : Submodule ℤ (Fin m → ℝ)}
     (hL : IsRankLattice n L) : IsLattice L := hL.1
@@ -479,29 +481,33 @@ noncomputable def maxKissingNumber (p : ℝ) (n : ℕ) : ℕ :=
     IsRankLattice n L ∧ k = kissingNumber p L}
 
 theorem minDist_def (p : ℝ) {m : ℕ} (L : Submodule ℤ (Fin m → ℝ)) :
-    minDist p L = sInf {r : ℝ | ∃ v ∈ L, v ≠ 0 ∧ r = lpNorm p v} := rfl
+    minDist p L = sInf {r : ℝ | ∃ v ∈ L, v ≠ 0 ∧ r = lpNorm p v} := by unfold minDist; rfl
 
 theorem distToLattice_def (p : ℝ) {m : ℕ} (t : Fin m → ℝ) (L : Submodule ℤ (Fin m → ℝ)) :
-    distToLattice p t L = sInf {r : ℝ | ∃ v ∈ L, r = lpNorm p (v - t)} := rfl
+    distToLattice p t L = sInf {r : ℝ | ∃ v ∈ L, r = lpNorm p (v - t)} := by
+  unfold distToLattice; rfl
 
 theorem cvpSet_def (p : ℝ) {m : ℕ} (t : Fin m → ℝ) (L : Submodule ℤ (Fin m → ℝ)) :
-    cvpSet p t L = {v ∈ (L : Set (Fin m → ℝ)) | lpNorm p (v - t) = distToLattice p t L} := rfl
+    cvpSet p t L = {v ∈ (L : Set (Fin m → ℝ)) | lpNorm p (v - t) = distToLattice p t L} := by
+  unfold cvpSet; rfl
 
 theorem closedBallCount_def (p : ℝ) {m : ℕ} (S : Set (Fin m → ℝ)) (r : ℝ) :
-    closedBallCount p S r = Set.ncard {y ∈ S | lpNorm p y ≤ r} := rfl
+    closedBallCount p S r = Set.ncard {y ∈ S | lpNorm p y ≤ r} := by
+  unfold closedBallCount; rfl
 
 theorem openBallCount_def (p : ℝ) {m : ℕ} (S : Set (Fin m → ℝ)) (r : ℝ) :
-    openBallCount p S r = Set.ncard {y ∈ S | lpNorm p y < r} := rfl
+    openBallCount p S r = Set.ncard {y ∈ S | lpNorm p y < r} := by unfold openBallCount; rfl
 
 theorem shortestVectors_def (p : ℝ) {m : ℕ} (L : Submodule ℤ (Fin m → ℝ)) :
-    shortestVectors p L = {v ∈ (L : Set (Fin m → ℝ)) | v ≠ 0 ∧ lpNorm p v = minDist p L} := rfl
+    shortestVectors p L = {v ∈ (L : Set (Fin m → ℝ)) | v ≠ 0 ∧ lpNorm p v = minDist p L} := by
+  unfold shortestVectors; rfl
 
 theorem kissingNumber_def (p : ℝ) {m : ℕ} (L : Submodule ℤ (Fin m → ℝ)) :
-    kissingNumber p L = Set.ncard (shortestVectors p L) := rfl
+    kissingNumber p L = Set.ncard (shortestVectors p L) := by unfold kissingNumber; rfl
 
 theorem maxKissingNumber_def (p : ℝ) (n : ℕ) :
     maxKissingNumber p n = sSup {k : ℕ | ∃ (m : ℕ) (L : Submodule ℤ (Fin m → ℝ)),
-      IsRankLattice n L ∧ k = kissingNumber p L} := rfl
+      IsRankLattice n L ∧ k = kissingNumber p L} := by unfold maxKissingNumber; rfl
 
 theorem minDist_le_lpNorm (p : ℝ) {m : ℕ} {L : Submodule ℤ (Fin m → ℝ)}
     {v : Fin m → ℝ} (hv : v ∈ L) (hv0 : v ≠ 0) :
@@ -1014,12 +1020,13 @@ theorem isExactLocallyDense_def (p : ℝ) (n N : ℕ) {m : ℕ} (L : Submodule �
     IsExactLocallyDense p n N L t ↔
       1 ≤ p ∧ 1 ≤ n ∧ IsRankLattice n L ∧ t ∉ L ∧ N ≤ Set.ncard (cvpSet p t L) ∧
         distToLattice p t L ≤ minDist p L ∧
-        ∀ k : ℤ, k • t ∈ L ∨ distToLattice p t L ≤ distToLattice p (k • t) L := Iff.rfl
+        ∀ k : ℤ, k • t ∈ L ∨ distToLattice p t L ≤ distToLattice p (k • t) L := by
+  unfold IsExactLocallyDense; rfl
 
 theorem maxExactLocallyDense_def (p : ℝ) (n : ℕ) :
     maxExactLocallyDense p n =
       sSup {N : ℕ | ∃ (m : ℕ) (L : Submodule ℤ (Fin m → ℝ)) (t : Fin m → ℝ),
-        IsExactLocallyDense p n N L t} := rfl
+        IsExactLocallyDense p n N L t} := by unfold maxExactLocallyDense; rfl
 
 /-! ### Well-definedness of `L + ℤ t` and Kannan's embedding without padding -/
 
@@ -1476,7 +1483,7 @@ theorem maxExactLocallyDense_le_maxKissingNumber_succ {p : ℝ} (hp : 1 ≤ p) (
     maxExactLocallyDense p n ≤ maxKissingNumber p (n + 1) :=
   csSup_le' fun _ ⟨_, _, _, h⟩ ↦ le_maxKissingNumber_succ_of_isExactLocallyDense hp h
 
-/-- Combined statement of `\label{thm:LDL-KN-equivalence}`: for `1 ≤ p` and `1 ≤ n`,
+/-- Combined statement of Theorem 1.3: for `1 ≤ p` and `1 ≤ n`,
 `maxKissingNumber p n / 2 < maxExactLocallyDense p n ≤ maxKissingNumber p (n + 1)`. -/
 theorem maxKissingNumber_div_two_lt_maxExactLocallyDense_le {p : ℝ} (hp : 1 ≤ p) {n : ℕ}
     (hn : 1 ≤ n) :

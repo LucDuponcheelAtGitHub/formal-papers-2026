@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 # Operational Blocklengths, Finite-Blocklength Orderings, and Monotonicity
 
 Non-asymptotic achievable, converse, optimal, normal-approximation, and optimized-SSCC source
-blocklengths and rates for Gaussian sources over block erasure channels (`arXiv:2609.38725v1`)
+blocklengths and rates for Gaussian sources over block erasure channels (`arXiv:2609.38725v2`)
 under standard Lean axioms:
 
 1. **Operational blocklengths and rates**: definitions of $k_A(n)$ (`achievableBlocklength`),
@@ -61,7 +61,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section VI, Numerical Evaluation (`\label{sec:numerical-evaluation}`, L1677–1756).
 
 ## Formalization Notes

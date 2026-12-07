@@ -15,9 +15,11 @@ public import TauCeti.Geometry.Manifold.Riemannian.Restriction.Basic
 public import TauCeti.Geometry.Manifold.Flow.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Papers.arxiv_2610_06066.DiscreteAndMoments
+import Papers.arxiv_2610_06066.TransportContraction
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.LeviCivita
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 
@@ -25,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 # Analytically Solvable Two-Parameter Example
 
 Formalization of Section 8 of Furtat, *Convex Density Design for Regional
-Phase-Volume Contraction of Nonlinear Systems* (`arXiv:2610.06066`), verified under standard Lean
+Phase-Volume Contraction of Nonlinear Systems* (`arXiv:2610.06066v1`), verified under standard Lean
 axioms on the punctured Euclidean plane `M = ℝ² \ {0}` equipped with the restricted Euclidean
 Riemannian metric.
 
@@ -54,31 +56,30 @@ Riemannian metric.
   margin formulas.
 * `Papers.arxiv_2610_06066.unique_optimizer_example`,
   `Papers.arxiv_2610_06066.densityDiv_example_opt`,
+  `Papers.arxiv_2610_06066.weightedVolume_example_opt`,
   `Papers.arxiv_2610_06066.conditioning_example_opt`,
   `Papers.arxiv_2610_06066.single_basis_failure_example`, and
   `Papers.arxiv_2610_06066.active_point_certificate_example`: constrained optimality,
-  conditioning `7 (135 / 65)³`, single-basis failure, and explicit active-point certificate.
+  weighted-volume contraction bound `μ_{θ*}(Φ_t(D)) ≤ e^{-t} μ_{θ*}(D)`, conditioning
+  `7 (135 / 65)³`, single-basis failure, and explicit active-point certificate.
 * `Papers.arxiv_2610_06066.sqDistToSet_exampleCircle`,
   `Papers.arxiv_2610_06066.lieDeriv_sqDist_example`,
-  `Papers.arxiv_2610_06066.moment_ineq_example`, and
-  `Papers.arxiv_2610_06066.pointwise_distance_example`: distance-weighted moment decay and
-  pointwise exponential convergence to `N`.
+  `Papers.arxiv_2610_06066.moment_ineq_example`,
+  `Papers.arxiv_2610_06066.distanceMoment_example_opt`, and
+  `Papers.arxiv_2610_06066.pointwise_distance_example`: distance-weighted moment decay
+  `M_{N,θ*}(Φ_t(D)) ≤ e^{-2.3 t} M_{N,θ*}(D)` and pointwise exponential convergence to `N`.
 
 ## Source correspondence
 
-* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066`):
-  - Section 8 (, lines 622–742): ,
-    , , ,
-    , , ,
-    , , ,
-    , , .
+* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066v1`):
+  - Section 8 (lines 622–742): Eqs. (33)–(35) and Theorem 2 / Theorem 4 instantiations.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,6 +93,12 @@ local instance instRiemannianBundleEuclidean2 :
     RiemannianBundle
       (fun x : EuclideanSpace ℝ (Fin 2) ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) x) :=
   ⟨(riemannianMetricVectorSpace (EuclideanSpace ℝ (Fin 2))).toRiemannianMetric⟩
+
+local instance instIsContinuousRiemannianBundleEuclidean2 :
+    IsContinuousRiemannianBundle (EuclideanSpace ℝ (Fin 2))
+      (fun x : EuclideanSpace ℝ (Fin 2) ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) x) :=
+  IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle
+    (IB := 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))) (n := ω)
 
 section PolarAndSets
 
@@ -111,6 +118,8 @@ theorem mem_puncturedPlaneOpen {x : EuclideanSpace ℝ (Fin 2)} :
 def radius (x : PuncturedPlane) : ℝ :=
   ‖x.1‖
 
+theorem radius_def (x : PuncturedPlane) : radius x = ‖x.1‖ := by rfl
+
 theorem radius_pos (x : PuncturedPlane) : 0 < radius x :=
   norm_pos_iff.mpr x.2
 
@@ -125,9 +134,13 @@ theorem radius_sq (x : PuncturedPlane) : radius x ^ 2 = x.1.ofLp 0 ^ 2 + x.1.ofL
 def cosTheta (x : PuncturedPlane) : ℝ :=
   x.1.ofLp 0 / radius x
 
+theorem cosTheta_def (x : PuncturedPlane) : cosTheta x = x.1.ofLp 0 / radius x := by rfl
+
 /-- Angular sine `sin ϑ = x₁ / r` on `PuncturedPlane`. -/
 def sinTheta (x : PuncturedPlane) : ℝ :=
   x.1.ofLp 1 / radius x
+
+theorem sinTheta_def (x : PuncturedPlane) : sinTheta x = x.1.ofLp 1 / radius x := by rfl
 
 theorem cosTheta_sq_add_sinTheta_sq (x : PuncturedPlane) :
     cosTheta x ^ 2 + sinTheta x ^ 2 = 1 := by
@@ -180,6 +193,9 @@ def ofPolar (r θ : ℝ) (hr : 0 < r) : PuncturedPlane :=
     rw [hsin, hcos] at htrig
     norm_num at htrig⟩
 
+theorem ofPolar_val (r θ : ℝ) (hr : 0 < r) :
+    (ofPolar r θ hr).1 = WithLp.toLp 2 ![r * Real.cos θ, r * Real.sin θ] := by rfl
+
 @[simp]
 theorem radius_ofPolar (r θ : ℝ) (hr : 0 < r) : radius (ofPolar r θ hr) = r := by
   simp only [radius, ofPolar, EuclideanSpace.norm_eq, Fin.sum_univ_two, Matrix.cons_val_zero,
@@ -207,21 +223,36 @@ theorem sinTheta_ofPolar (r θ : ℝ) (hr : 0 < r) : sinTheta (ofPolar r θ hr) 
 def exampleAnnulus : Set PuncturedPlane :=
   {x : PuncturedPlane | 65 / 100 ≤ radius x ∧ radius x ≤ 135 / 100}
 
+theorem mem_exampleAnnulus {x : PuncturedPlane} :
+    x ∈ exampleAnnulus ↔ 65 / 100 ≤ radius x ∧ radius x ≤ 135 / 100 := by rfl
+
 /-- The open tubular neighborhood `U = int K = {(r, ϑ) : 0.65 < r < 1.35}`. -/
 def exampleTube : Set PuncturedPlane :=
   {x : PuncturedPlane | 65 / 100 < radius x ∧ radius x < 135 / 100}
+
+theorem mem_exampleTube {x : PuncturedPlane} :
+    x ∈ exampleTube ↔ 65 / 100 < radius x ∧ radius x < 135 / 100 := by rfl
 
 /-- The invariant unit circle `N = {r = 1}`. -/
 def exampleCircle : Set PuncturedPlane :=
   {x : PuncturedPlane | radius x = 1}
 
+theorem mem_exampleCircle {x : PuncturedPlane} :
+    x ∈ exampleCircle ↔ radius x = 1 := by rfl
+
 /-- The compact parameter box `Θ = [0, 2] × [-4, 0]`. -/
 def exampleThetaSet : Set (EuclideanSpace ℝ (Fin 2)) :=
   {θ : EuclideanSpace ℝ (Fin 2) | θ.ofLp 0 ∈ Set.Icc 0 2 ∧ θ.ofLp 1 ∈ Set.Icc (-4) 0}
 
+theorem mem_exampleThetaSet {θ : EuclideanSpace ℝ (Fin 2)} :
+    θ ∈ exampleThetaSet ↔ θ.ofLp 0 ∈ Set.Icc 0 2 ∧ θ.ofLp 1 ∈ Set.Icc (-4) 0 := by rfl
+
 /-- The unique optimal parameter `θ* = (1, -3)ᵀ`. -/
 def exampleOptTheta : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![(1 : ℝ), -3]
+
+theorem exampleOptTheta_def :
+    exampleOptTheta = WithLp.toLp 2 ![(1 : ℝ), -3] := by rfl
 
 end PolarAndSets
 
@@ -741,6 +772,9 @@ theorem sSup_baseDiv_exampleAnnulus_pos :
 def exampleBasis (x : PuncturedPlane) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-Real.log (4 + 3 * sinTheta x), Real.log (radius x)]
 
+theorem exampleBasis_def (x : PuncturedPlane) :
+    exampleBasis x = WithLp.toLp 2 ![-Real.log (4 + 3 * sinTheta x), Real.log (radius x)] := by rfl
+
 private theorem hasFDerivAt_exampleBasisAmbient (x : PuncturedPlane) :
     HasFDerivAt
       (fun z : EuclideanSpace ℝ (Fin 2) ↦
@@ -982,6 +1016,84 @@ theorem densityDiv_example_opt :
   rw [densityDiv_example]
   simp only [exampleOptTheta, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   ring
+
+private lemma isCompact_exampleAnnulus : IsCompact exampleAnnulus := by
+  let E := EuclideanSpace ℝ (Fin 2)
+  have himg : Subtype.val '' exampleAnnulus =
+      Metric.closedBall (0 : E) (135 / 100) ∩ {z : E | 65 / 100 ≤ ‖z‖} := by
+    ext z
+    simp only [mem_image, exampleAnnulus, mem_ofPred_eq, dist_zero_right,
+      Metric.mem_closedBall, mem_inter_iff, radius]
+    refine ⟨?_, ?_⟩
+    · rintro ⟨y, ⟨hy1, hy2⟩, rfl⟩
+      exact ⟨hy2, hy1⟩
+    · rintro ⟨hz2, hz1⟩
+      have hzne : z ≠ 0 := norm_pos_iff.mp (lt_of_lt_of_le (by norm_num) hz1)
+      exact ⟨⟨z, hzne⟩, ⟨hz1, hz2⟩, rfl⟩
+  rw [Subtype.isCompact_iff, himg]
+  exact (isCompact_closedBall (0 : E) (135 / 100)).inter_right
+    (isClosed_le continuous_const continuous_norm)
+
+private lemma isOpen_exampleTube : IsOpen exampleTube := by
+  have hrad : Continuous radius := continuous_norm.comp continuous_subtype_val
+  have heq : exampleTube = radius ⁻¹' Set.Ioo (65 / 100) (135 / 100) := rfl
+  rw [heq]
+  exact isOpen_Ioo.preimage hrad
+
+private lemma contMDiff1_exampleBasis :
+    ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 1 exampleBasis := by
+  let G : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun z ↦
+    WithLp.toLp 2 ![-Real.log (4 + 3 * (z.ofLp 1 / ‖z‖)), Real.log ‖z‖]
+  have hcomp : exampleBasis = G ∘ (Subtype.val : PuncturedPlane → EuclideanSpace ℝ (Fin 2)) := rfl
+  rw [hcomp]
+  intro x
+  have hr : ContDiffAt ℝ 1 (fun z : EuclideanSpace ℝ (Fin 2) ↦ ‖z‖) x.1 :=
+    (contDiffAt_norm_ambient x.2).of_le le_top
+  have h1 : ContDiffAt ℝ 1 (fun z : EuclideanSpace ℝ (Fin 2) ↦ z.ofLp 1) x.1 :=
+    (coordCLM 1).contDiff.contDiffAt
+  have hnorm_ne : ‖x.1‖ ≠ 0 := norm_ne_zero_iff.mpr x.2
+  have hsin : ContDiffAt ℝ 1 (fun z : EuclideanSpace ℝ (Fin 2) ↦ z.ofLp 1 / ‖z‖) x.1 :=
+    h1.div hr hnorm_ne
+  have h43_ne : 4 + 3 * (x.1.ofLp 1 / ‖x.1‖) ≠ 0 := by
+    simpa [sinTheta, radius] using (four_add_three_mul_sinTheta_pos x).ne'
+  have hψ1 : ContDiffAt ℝ 1
+      (fun z : EuclideanSpace ℝ (Fin 2) ↦ -Real.log (4 + 3 * (z.ofLp 1 / ‖z‖))) x.1 :=
+    ((contDiffAt_const.add (contDiffAt_const.mul hsin)).log h43_ne).neg
+  have hψ2 : ContDiffAt ℝ 1 (fun z : EuclideanSpace ℝ (Fin 2) ↦ Real.log ‖z‖) x.1 :=
+    hr.log hnorm_ne
+  have hG_eq : G = fun z : EuclideanSpace ℝ (Fin 2) ↦
+      (-Real.log (4 + 3 * (z.ofLp 1 / ‖z‖))) • EuclideanSpace.single 0 1 +
+        (Real.log ‖z‖) • EuclideanSpace.single 1 1 := by
+    funext z
+    ext i
+    fin_cases i <;> simp [G, EuclideanSpace.single]
+  have hG_contDiff : ContDiffAt ℝ 1 G x.1 := by
+    rw [hG_eq]
+    exact (hψ1.smul contDiffAt_const).add (hψ2.smul contDiffAt_const)
+  exact hG_contDiff.contMDiffAt.comp x
+    ((contMDiff_subtype_val (I := 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)))
+      (U := puncturedPlaneOpen)).contMDiffAt)
+
+/-- Exponential weighted phase-volume contraction on `exampleAnnulus` at `θ*`:
+`μ_{θ*}(Φ_t(D)) ≤ e^{-t} μ_{θ*}(D)` for every measurable `D ⊆ exampleAnnulus` and `t ≥ 0`
+(instantiated from Theorem 2, `weightedVolume_flowOf_le_exp_mul`). -/
+theorem weightedVolume_example_opt {D : Set PuncturedPlane} (hD : MeasurableSet D)
+    (hDK : D ⊆ exampleAnnulus) {t : ℝ} (ht : 0 ≤ t) :
+    weightedVolume (I := 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)))
+        exampleBasis exampleOptTheta (TauCeti.flowOf exampleVecField t '' D) ≤
+      Real.exp (-t) *
+        weightedVolume (I := 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)))
+          exampleBasis exampleOptTheta D := by
+  simpa using weightedVolume_flowOf_le_exp_mul
+    contMDiff1_exampleVecField
+    (fun _ x hs ↦ forwardComplete_exampleVecField x hs)
+    contMDiff1_exampleBasis
+    exampleOptTheta
+    isCompact_exampleAnnulus
+    (fun _ _ hs hx ↦ exampleAnnulus_posInvariant hx hs)
+    1
+    (fun x hx ↦ (densityDiv_example_opt x hx).le)
+    hD hDK ht
 
 /-- Closed-form optimal density `ρ_{θ*}(x) = ((4 + 3 sin ϑ) r³)⁻¹`. -/
 theorem density_exampleOptTheta (x : PuncturedPlane) :
@@ -1241,7 +1353,45 @@ theorem moment_ineq_example {x : PuncturedPlane} (hx : x ∈ exampleTube) :
   have hnonneg : 0 ≤ sqDistToSet exampleCircle x := sqDistToSet_nonneg exampleCircle x
   nlinarith [hx.1]
 
-/-- Pointwise exponential convergence ( with `η = 0.65`) to the invariant
+private lemma contMDiff_sqDistToSet_exampleCircle :
+    ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 𝓘(ℝ) 1 (sqDistToSet exampleCircle) := by
+  let E := EuclideanSpace ℝ (Fin 2)
+  have heq : sqDistToSet exampleCircle =
+      (fun z : E ↦ (‖z‖ - 1) ^ 2) ∘ (Subtype.val : PuncturedPlane → E) := by
+    funext y
+    exact sqDistToSet_exampleCircle y
+  rw [heq]
+  intro x
+  have hcd : ContDiffAt ℝ 1 (fun z : E ↦ (‖z‖ - 1) ^ 2) x.1 :=
+    (((contDiffAt_norm_ambient x.2).of_le le_top).sub contDiffAt_const).pow 2
+  exact hcd.contMDiffAt.comp x
+    ((contMDiff_subtype_val (I := 𝓘(ℝ, E)) (U := puncturedPlaneOpen)).contMDiffAt)
+
+/-- Exponential decay of distance-weighted moments on `exampleTube` at `θ*`:
+`M_{N,θ*}(Φ_t(D)) ≤ e^{-2.3 t} M_{N,θ*}(D)` for every measurable `D ⊆ exampleTube` with
+`IsCompact (closure D)` and `closure D ⊆ exampleTube` (instantiated from Theorem 4,
+`distanceMoment_flowOf_le_exp_mul`). -/
+theorem distanceMoment_example_opt {D : Set PuncturedPlane} (hD : MeasurableSet D)
+    (hD_comp : IsCompact (closure D)) (hDU : closure D ⊆ exampleTube)
+    {t : ℝ} (ht : 0 ≤ t) :
+    distanceMoment (I := 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)))
+        exampleBasis exampleCircle exampleOptTheta (TauCeti.flowOf exampleVecField t '' D) ≤
+      Real.exp (-(23 / 10) * t) *
+        distanceMoment (I := 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)))
+          exampleBasis exampleCircle exampleOptTheta D :=
+  distanceMoment_flowOf_le_exp_mul
+    contMDiff1_exampleVecField
+    (fun _ x hs ↦ forwardComplete_exampleVecField x hs)
+    contMDiff1_exampleBasis
+    exampleOptTheta
+    isOpen_exampleTube
+    (fun _ _ hs hx ↦ exampleTube_posInvariant hx hs)
+    contMDiff_sqDistToSet_exampleCircle.contMDiffOn
+    (23 / 10)
+    (fun _ hx ↦ moment_ineq_example hx)
+    hD hD_comp hDU ht
+
+/-- Pointwise exponential convergence (Theorem 4, Eq. (30) with `η = 0.65`) to the invariant
 circle `N` on `exampleTube`: `dist(Φ_t(x), N) ≤ e^{-0.65 t} dist(x, N)`. -/
 theorem pointwise_distance_example {x : PuncturedPlane} (hx : x ∈ exampleTube)
     {t : ℝ} (ht : 0 ≤ t) :

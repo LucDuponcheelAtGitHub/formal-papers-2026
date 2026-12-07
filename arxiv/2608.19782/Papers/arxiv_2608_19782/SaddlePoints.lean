@@ -84,13 +84,14 @@ certified rational enclosures for $y_j$, $N_j$, and $\log N_j$.
   (`log_saddleExtremum3_bounds`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_19782
 
 /-! ### Saddle-Point Rational Function and Logarithmic Derivative -/
 
 /-- Real saddle-point rational function $g(y) = y(y^2 + 30y + 289)^2 / (y - 289)^3$. -/
+@[expose]
 noncomputable def saddleFunReal (y : ℝ) : ℝ := y * (y ^ 2 + 30 * y + 289) ^ 2 / (y - 289) ^ 3
 
 theorem saddleFunReal_def (y : ℝ) :
@@ -99,6 +100,7 @@ theorem saddleFunReal_def (y : ℝ) :
 @[simp, grind =] theorem saddleFunReal_zero : saddleFunReal 0 = 0 := by simp [saddleFunReal]
 
 /-- Complex saddle-point rational function $g(y) = y(y^2 + 30y + 289)^2 / (y - 289)^3$. -/
+@[expose]
 noncomputable def saddleFunComplex (y : ℂ) : ℂ := y * (y ^ 2 + 30 * y + 289) ^ 2 / (y - 289) ^ 3
 
 theorem saddleFunComplex_def (y : ℂ) :
@@ -140,6 +142,7 @@ theorem neg_saddleFunComplex_sq (z : ℂ) :
   rw [saddleFunComplex_sq, hden, div_neg]
 
 /-- Critical cubic polynomial $2y^3 - 1445y^2 - 26588y - 83521$ governing the saddle points. -/
+@[expose]
 def saddleCubic (y : ℝ) : ℝ := 2 * y ^ 3 - 1445 * y ^ 2 - 26588 * y - 83521
 
 theorem saddleCubic_def (y : ℝ) :
@@ -413,10 +416,13 @@ private lemma strictMonoOn_saddleFunReal_Ici_root3 :
     (fun _ hy ↦ saddleCubic_pos_of_gt_root3 (by rwa [interior_Ici] at hy))
 
 /-- First local extremum value $N_1 = |g(y_1)|$. -/
+@[expose]
 noncomputable def saddleExtremum1 : ℝ := |saddleFunReal saddleRoot1|
 /-- Second local extremum value $N_2 = |g(y_2)|$. -/
+@[expose]
 noncomputable def saddleExtremum2 : ℝ := |saddleFunReal saddleRoot2|
 /-- Third local extremum value $N_3 = |g(y_3)|$. -/
+@[expose]
 noncomputable def saddleExtremum3 : ℝ := |saddleFunReal saddleRoot3|
 
 theorem saddleExtremum1_def : saddleExtremum1 = |saddleFunReal saddleRoot1| := rfl
@@ -600,11 +606,13 @@ theorem norm_saddleFunComplex_horiz_sub_le {s : ℝ} (hs : s ∈ Set.Icc (-1 : �
 /-! ### Cauchy Circle Around $-17$ Through $-\sqrt{y_3}$ -/
 
 /-- Radius $R = \sqrt{y_3} - 17$ of the Cauchy circle around $-17$ passing through $-\sqrt{y_3}$. -/
+@[expose]
 noncomputable def saddleCircleRadius : ℝ := Real.sqrt saddleRoot3 - 17
 
 theorem saddleCircleRadius_def : saddleCircleRadius = Real.sqrt saddleRoot3 - 17 := rfl
 
 /-- Point $z(\theta) = -17 - R e^{i\theta}$ on the Cauchy circle around $-17$. -/
+@[expose]
 noncomputable def saddleCirclePt (θ : ℝ) : ℂ :=
   -17 - (saddleCircleRadius : ℂ) * Complex.exp (θ * Complex.I)
 
@@ -842,6 +850,7 @@ theorem norm_saddleFunComplex_saddleCirclePt_le_away {θ : ℝ}
 
 /-- Positive quadratic curvature coefficient $\alpha > 0$ in
 $g(z(\theta)^2) / N_3 = 1 - \alpha \theta^2 + O(|\theta|^3)$ around $\theta = 0$. -/
+@[expose]
 noncomputable def saddleCircleDecay : ℝ :=
   2 * saddleCircleRadius ^ 2 * (6 * saddleRoot3 ^ 2 - 2890 * saddleRoot3 - 26588) /
     ((saddleRoot3 ^ 2 + 30 * saddleRoot3 + 289) * (saddleRoot3 - 289))

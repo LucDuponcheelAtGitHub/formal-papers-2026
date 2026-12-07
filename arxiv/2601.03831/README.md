@@ -1,5 +1,7 @@
 # Low-Complexity Planar Beyond-Diagonal RIS Architecture Design Using Graph Theory
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, graph-theoretical theorems, multiport
 scattering properties, and circuit complexity formulas of `arXiv:2601.03831v2`.
 

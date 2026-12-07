@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,7 +24,7 @@ rescaled iterates, second-moment self-decay, fixed-point attraction, and Edge-of
 cessation `etaEff < etaCrit` directly from a small-`v_T` local entry condition without assuming
 trajectory boundedness a priori) and universal nontrivial convergent trajectory existence across
 all superquadratic exponents `2 < n` for *Beyond Quadratic Loss: The Stability Phase Diagram of
-Adam* (`arXiv:2609.18314v1`), proved under standard Lean axioms.
+Adam* (`arXiv:2609.18314v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Adam* (`arXiv:2609.18314v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{thm:right-boundary}` and `\label{proof:right-boundary}` (coupled rescaled basin
   invariance, automatic boundedness of `y_t = x_t / q^t`, convergence to `y_*(V_∞)`, eventual
   `etaEff < etaCrit` spike cessation on `powerLawLoss`, and universal trajectory non-vacuity across

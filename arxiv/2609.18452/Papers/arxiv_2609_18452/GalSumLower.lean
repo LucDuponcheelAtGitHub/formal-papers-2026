@@ -21,16 +21,16 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
-import Papers.arxiv_2609_18452.NearCentralDefs
 
 /-!
 # Sharp Lower Bound for Squarefree Gál Sums over $\mathbb{F}_q[t]$ (Repaired Section 3)
 
 Formalizes the single-degree block resonator construction ($u = q$), the $u = q$ specialization of
-Lemma 3.2 (`card_galResonatorSet_le`, whereas v3 Lemma 3.2 uses $u \in (1, e]$), the resonator
-degree bound (`natDegree_le_of_mem_galResonatorSet`), and the sharp repaired Proposition 3.1 at
-$\sigma = 1/2$ (`prop31_repaired`, `gammaSupSqf_ge_exp`) with the exact constant `2` matching
-`GalSumUpper.lean`, for Section 3 of Hossain (`arXiv:2609.18452v3`, `New_version.tex`).
+Lemma 3.2 (`card_galResonatorSet_le`, whereas Lemma 3.2 in `New_version.tex` uses $u \in (1, e]$),
+the resonator degree bound (`natDegree_le_of_mem_galResonatorSet`), and the sharp repaired
+Proposition 3.1 at $\sigma = 1/2$ (`prop31_repaired`, `gammaSupSqf_ge_exp`) with the exact
+constant `2` matching `GalSumUpper.lean`, for Section 3 of Hossain
+(`arXiv:2609.18452v3`, `New_version.tex`).
 -/
 
 public section
@@ -71,6 +71,27 @@ namespace Papers.arxiv_2609_18452
   classical
   exact ((Finset.Icc 1 (galKMax N γ)).pi (galBlockSet F N c)).image
     (fun f ↦ ∏ k ∈ (Finset.Icc 1 (galKMax N γ)).attach, f k.1 k.2)
+
+/-- Cardinality of the prime block `galBlockPrimes F N k`. -/
+theorem card_galBlockPrimes (F : Type*) [Field F] [Finite F] (N k : ℕ) :
+    (galBlockPrimes F N k).card = Polynomial.monicIrreducibleCount F (galBaseDeg F N + k + 1) :=
+  Polynomial.card_monicIrreduciblesFinset F _
+
+/-- Image characterization of `galBlockSet F N c k`. -/
+theorem galBlockSet_eq_image (F : Type*) [Field F] [Finite F] [DecidableEq F[X]]
+    (N : ℕ) (c : ℝ) (k : ℕ) :
+    galBlockSet F N c k =
+      ((galBlockPrimes F N k).powerset.filter (fun T ↦ T.card ≤ galJk N c k)).image
+        (fun T ↦ ∏ P ∈ T, P) := by
+  unfold galBlockSet; convert rfl
+
+/-- Image characterization of `galResonatorSet F N c γ`. -/
+theorem galResonatorSet_eq_image (F : Type*) [Field F] [Finite F] [DecidableEq F[X]]
+    (N : ℕ) (c γ : ℝ) :
+    galResonatorSet F N c γ =
+      ((Finset.Icc 1 (galKMax N γ)).pi (galBlockSet F N c)).image
+        (fun f ↦ ∏ k ∈ (Finset.Icc 1 (galKMax N γ)).attach, f k.1 k.2) := by
+  unfold galResonatorSet; convert rfl
 
 section StructuralAPI
 
@@ -374,6 +395,30 @@ private lemma galBlockPrimes_card_lower {F : Type*} [Field F] [Finite F] {N k K 
       L₁ / (4 / Real.log (Nat.card F) + 4) := by field_simp [(by linarith : L₂ ≠ 0), hlq.ne']; ring
   linarith
 
+private lemma card_galBlockPrimes_le {F : Type*} [Field F] [Finite F] {N k : ℕ}
+    (hL₁ : 1 < Real.log (N : ℝ)) (hL₂ : 1 < Real.log (Real.log (N : ℝ))) :
+    ((galBlockPrimes F N k).card : ℝ) ≤
+      Real.log (Nat.card F) * (Nat.card F : ℝ) ^ (k + 1) * Real.log (N : ℝ) := by
+  have hq : (1 : ℝ) < (Nat.card F : ℝ) := by exact_mod_cast Finite.one_lt_card (α := F)
+  set L₁ := Real.log (N : ℝ); set L₂ := Real.log L₁; set m := galBaseDeg F N + k + 1
+  have hlq := Real.log_pos hq; set x := Real.logb (Nat.card F) (L₁ * L₂)
+  have hqx := Real.rpow_logb (by linarith : (0 : ℝ) < _) hq.ne' (by nlinarith : 0 < L₁ * L₂)
+  have hfl : (galBaseDeg F N : ℝ) ≤ x := Nat.floor_le (Real.logb_pos hq (by nlinarith)).le
+  have hlt : x < (galBaseDeg F N : ℝ) + 1 := Nat.lt_floor_add_one x
+  have hqm : (Nat.card F : ℝ) ^ m ≤ (Nat.card F : ℝ) ^ (k + 1) * (L₁ * L₂) := by
+    rw [← Real.rpow_natCast, ← hqx, ← Real.rpow_natCast _ (k + 1), ← Real.rpow_add (by linarith)]
+    exact Real.rpow_le_rpow_of_exponent_le hq.le (by simp only [m]; push_cast; linarith)
+  have hm_gt : L₂ / Real.log (Nat.card F) < (m : ℝ) := by
+    have := Real.log_pos hL₂; have : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
+    have hx_gt : L₂ / Real.log (Nat.card F) < x := by
+      dsimp only [x, Real.logb]; rw [Real.log_mul (by linarith) (by linarith)]
+      exact div_lt_div_of_pos_right (by linarith) hlq
+    simp only [m]; push_cast; linarith
+  have hle : ((galBlockPrimes F N k).card : ℝ) ≤ (Nat.card F : ℝ) ^ m / m :=
+    card_galBlockPrimes F N k ▸ Polynomial.monicIrreducibleCount_le_div (by omega)
+  exact (hle.trans (div_le_div₀ (by positivity) hqm (div_pos (by linarith) hlq) hm_gt.le)).trans_eq
+    (by field_simp [hlq.ne', (by linarith : L₂ ≠ 0)])
+
 private lemma galBlock_log_term_le {F : Type*} [Field F] [Finite F] {N k : ℕ} {c : ℝ}
     (hc : 0 < c) (hL₁ : 1 < Real.log (N : ℝ)) (hL₂ : 1 < Real.log (Real.log (N : ℝ)))
     (hL₃ : 2 ≤ Real.log (Real.log (Real.log (N : ℝ)))) (hk : 1 ≤ k)
@@ -398,7 +443,7 @@ private lemma galBlock_log_term_le {F : Type*} [Field F] [Finite F] {N k : ℕ} 
   have hΘ_pos : 0 < Θ := by positivity
   have hrat : ((galBlockPrimes F N k).card : ℝ) / Θ ≤
       (Real.log (Nat.card F) * (Nat.card F : ℝ) / c) * (Nat.card F : ℝ) ^ k * (k : ℝ) ^ 2 * L₃ :=
-    (div_le_div_of_nonneg_right (card_nearBlockPrimes_le (F := F) hL₁ hL₂) hΘ_pos.le).trans_eq
+    (div_le_div_of_nonneg_right (card_galBlockPrimes_le (F := F) hL₁ hL₂) hΘ_pos.le).trans_eq
       (by dsimp only [Θ, L₁]; rw [pow_succ]
           field_simp [hc.ne', (by linarith : Real.log (N : ℝ) ≠ 0), hk_pos.ne',
             (by linarith : L₃ ≠ 0)])

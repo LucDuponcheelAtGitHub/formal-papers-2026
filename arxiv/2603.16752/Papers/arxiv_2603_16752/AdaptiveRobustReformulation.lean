@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2603_16752.NetworkFramework
-public import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
-public import PaperLib.Optimization.Benders.IntegerLShaped
-public import Mathlib.Analysis.Convex.KreinMilman
+import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
+import PaperLib.Optimization.Benders.IntegerLShaped
+import Mathlib.Analysis.Convex.KreinMilman
 public import Mathlib.Topology.MetricSpace.Lipschitz
 
 /-!
@@ -24,7 +24,7 @@ Polyhedral uncertainty set construction, repaired second-stage real-time linear 
 strong LP duality, convexity and global Lipschitz continuity of the recourse value function,
 extreme-point worst-case attainment, and exact equivalence between the two-stage adaptive robust
 optimization (ARO) problem and its finite vertex master reformulation, formalized in Lean with
-standard axioms.
+standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ standard axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2603.16752v1`):
+From `main.tex` (`arXiv:2603.16752v3`):
 - Section II-B: two-stage ARO and master
   reformulation.
 - Section III-A: aggregate and box uncertainty sets
@@ -64,20 +64,20 @@ From `main.tex` (`arXiv:2603.16752v1`):
 
 ## Formalization Notes
 
-In the inner dual problem (`\label{adm-inner}`, Section III-C of `arXiv:2603.16752v1`), the
-source bounds all dual multipliers $\boldsymbol{\pi}$ by $\mathbf{0} \le \boldsymbol{\pi} \le
-\mathbf{c}^{\mathrm{viol}}$. Because real-time power balance
+In the inner dual problem (Eq. (10), Section III-C of `arXiv:2603.16752v3`), Eq. (10c) and
+Algorithm 2 (line 3) write all dual bounds uniformly as $\mathbf{0} \le \boldsymbol{\pi} \le
+\mathbf{c}^{\mathrm{viol}}$, with a footnote on Eq. (10c) noting that the upper bound should be
+omitted for the equality power-balance multiplier. Because real-time power balance
 $\mathbf{1}^\top \mathbf{p}^{\mathrm{rec}} = \mathbf{1}^\top \boldsymbol{\xi}_0$ is an equality
 with zero slack coefficient in $\mathbf{s} = (\mathbf{0}, \mathbf{g}^+, \mathbf{g}^-,
 \boldsymbol{\ell}^+, \boldsymbol{\ell}^-)$, the two opposite inequality multipliers for power
-balance have no upper bound $c^{\mathrm{viol}}$, so their difference `balanceDual : ℝ` is
-sign-unrestricted and unbounded in $\mathbb{R}$ (bounded indirectly by
-$(\sum_\ell |(\mathbf{M}\mathbf{A})_{\ell,g}| + 1) c^{\mathrm{viol}}$ via dual stationarity when
-$\mathcal{G} \neq \emptyset$). Bounding `balanceDual` by $c^{\mathrm{viol}}$ would violate strong
-duality whenever the marginal penalty of aggregate forecast error exceeds $c^{\mathrm{viol}}$.
+balance have no upper bound, so their difference `balanceDual : ℝ` is sign-unrestricted and
+unbounded in $\mathbb{R}$ (bounded indirectly via dual stationarity when $\mathcal{G} \neq
+\emptyset$). Bounding `balanceDual` by the penalty scale would violate strong duality whenever the
+marginal penalty of aggregate forecast error exceeds that bound.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set
@@ -88,7 +88,7 @@ namespace Papers.arxiv_2603_16752
 /-! ### Polyhedral Uncertainty Set -/
 
 /-- Nodewise minimum forecast error $\min_{k \in K} \hat{\xi}_{k, n}$ across sample scenarios. -/
-def boxLower {N K : Type*} [Fintype K] [Nonempty K] (fc : DemandForecast N K) : N → ℝ :=
+@[expose] def boxLower {N K : Type*} [Fintype K] [Nonempty K] (fc : DemandForecast N K) : N → ℝ :=
   fun n ↦ Finset.univ.inf' Finset.univ_nonempty fun k ↦ fc.scenarios k n
 lemma boxLower_def {N K : Type*} [Fintype K] [Nonempty K] (fc : DemandForecast N K) :
     boxLower fc = fun n ↦ Finset.univ.inf' Finset.univ_nonempty fun k ↦ fc.scenarios k n := rfl
@@ -97,7 +97,7 @@ lemma boxLower_def {N K : Type*} [Fintype K] [Nonempty K] (fc : DemandForecast N
     boxLower fc n = Finset.univ.inf' Finset.univ_nonempty fun k ↦ fc.scenarios k n := rfl
 
 /-- Nodewise maximum forecast error $\max_{k \in K} \hat{\xi}_{k, n}$ across sample scenarios. -/
-def boxUpper {N K : Type*} [Fintype K] [Nonempty K] (fc : DemandForecast N K) : N → ℝ :=
+@[expose] def boxUpper {N K : Type*} [Fintype K] [Nonempty K] (fc : DemandForecast N K) : N → ℝ :=
   fun n ↦ Finset.univ.sup' Finset.univ_nonempty fun k ↦ fc.scenarios k n
 lemma boxUpper_def {N K : Type*} [Fintype K] [Nonempty K] (fc : DemandForecast N K) :
     boxUpper fc = fun n ↦ Finset.univ.sup' Finset.univ_nonempty fun k ↦ fc.scenarios k n := rfl
@@ -123,7 +123,7 @@ theorem boxLower_le_boxUpper {N K : Type*} [Fintype K] [Nonempty K]
 /-- Aggregate net demand forecast error uncertainty interval
 $\mathcal{U}_\alpha^{\mathrm{agg}} = \{\boldsymbol{\xi} : \hat{\rho}^- \le \mathbf{1}^\top
 \boldsymbol{\xi} \le \hat{\rho}^+\}$. -/
-def uncertaintyAgg {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
+@[expose] def uncertaintyAgg {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
     (fc : DemandForecast N K) : Set (N → ℝ) :=
   {ξ | reqResDown fc ≤ aggError ξ ∧ aggError ξ ≤ reqResUp fc}
 lemma uncertaintyAgg_def {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
@@ -136,7 +136,7 @@ lemma uncertaintyAgg_def {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
 /-- Nodal box uncertainty set
 $\mathcal{U}^{\mathrm{box}} = \{\boldsymbol{\xi} : \min_k \hat{\boldsymbol{\xi}}_k \le
 \boldsymbol{\xi} \le \max_k \hat{\boldsymbol{\xi}}_k\}$. -/
-def uncertaintyBox {N K : Type*} [Fintype K] [Nonempty K]
+@[expose] def uncertaintyBox {N K : Type*} [Fintype K] [Nonempty K]
     (fc : DemandForecast N K) : Set (N → ℝ) := {ξ | boxLower fc ≤ ξ ∧ ξ ≤ boxUpper fc}
 lemma uncertaintyBox_def {N K : Type*} [Fintype K] [Nonempty K] (fc : DemandForecast N K) :
     uncertaintyBox fc = {ξ | boxLower fc ≤ ξ ∧ ξ ≤ boxUpper fc} := rfl
@@ -146,7 +146,7 @@ lemma uncertaintyBox_def {N K : Type*} [Fintype K] [Nonempty K] (fc : DemandFore
 
 /-- Polyhedral uncertainty set
 $\mathcal{U} = \mathcal{U}_\alpha^{\mathrm{agg}} \cap \mathcal{U}^{\mathrm{box}}$. -/
-def uncertaintySet {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
+@[expose] def uncertaintySet {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
     (fc : DemandForecast N K) : Set (N → ℝ) := uncertaintyAgg fc ∩ uncertaintyBox fc
 lemma uncertaintySet_def {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
     (fc : DemandForecast N K) :
@@ -296,41 +296,45 @@ structure IsRtDualFeasible {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
   /-- Nonnegativity of upper transmission line flow multipliers. -/
   lineDualUpNonneg : ∀ l, 0 ≤ π.lineDualUp l
   /-- Violation-penalty upper bound on upper transmission line flow multipliers. -/
-  lineDualUpLe : ∀ l, π.lineDualUp l ≤ grid.violPenalty
+  lineDualUpLe : ∀ l, π.lineDualUp l ≤ grid.violPenaltyLineUp l
   /-- Nonnegativity of lower transmission line flow multipliers. -/
   lineDualDownNonneg : ∀ l, 0 ≤ π.lineDualDown l
   /-- Violation-penalty upper bound on lower transmission line flow multipliers. -/
-  lineDualDownLe : ∀ l, π.lineDualDown l ≤ grid.violPenalty
+  lineDualDownLe : ∀ l, π.lineDualDown l ≤ grid.violPenaltyLineDown l
   /-- Nonnegativity of upward generation reserve multipliers. -/
   genDualUpNonneg : ∀ g, 0 ≤ π.genDualUp g
   /-- Violation-penalty upper bound on upward generation reserve multipliers. -/
-  genDualUpLe : ∀ g, π.genDualUp g ≤ grid.violPenalty
+  genDualUpLe : ∀ g, π.genDualUp g ≤ grid.violPenaltyGenUp g
   /-- Nonnegativity of downward generation reserve multipliers. -/
   genDualDownNonneg : ∀ g, 0 ≤ π.genDualDown g
   /-- Violation-penalty upper bound on downward generation reserve multipliers. -/
-  genDualDownLe : ∀ g, π.genDualDown g ≤ grid.violPenalty
+  genDualDownLe : ∀ g, π.genDualDown g ≤ grid.violPenaltyGenDown g
 
 @[grind =] lemma isRtDualFeasible_iff {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (π : DualMultipliers L G) :
     IsRtDualFeasible grid π ↔
       (∀ g, ((grid.ptdf * grid.genBus)ᵀ *ᵥ (π.lineDualUp - π.lineDualDown)) g +
         π.genDualUp g - π.genDualDown g = π.balanceDual) ∧
-      (∀ l, 0 ≤ π.lineDualUp l) ∧ (∀ l, π.lineDualUp l ≤ grid.violPenalty) ∧
-      (∀ l, 0 ≤ π.lineDualDown l) ∧ (∀ l, π.lineDualDown l ≤ grid.violPenalty) ∧
-      (∀ g, 0 ≤ π.genDualUp g) ∧ (∀ g, π.genDualUp g ≤ grid.violPenalty) ∧
-      (∀ g, 0 ≤ π.genDualDown g) ∧ (∀ g, π.genDualDown g ≤ grid.violPenalty) :=
+      (∀ l, 0 ≤ π.lineDualUp l) ∧ (∀ l, π.lineDualUp l ≤ grid.violPenaltyLineUp l) ∧
+      (∀ l, 0 ≤ π.lineDualDown l) ∧ (∀ l, π.lineDualDown l ≤ grid.violPenaltyLineDown l) ∧
+      (∀ g, 0 ≤ π.genDualUp g) ∧ (∀ g, π.genDualUp g ≤ grid.violPenaltyGenUp g) ∧
+      (∀ g, 0 ≤ π.genDualDown g) ∧ (∀ g, π.genDualDown g ≤ grid.violPenaltyGenDown g) :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7, h.8, h.9⟩,
     fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ ↦ ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩⟩
 
 private lemma zero_isRtDualFeasible {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
-    {grid : PowerGrid N L G} (hviol : 0 ≤ grid.violPenalty) : IsRtDualFeasible grid 0 := by
-  refine ⟨fun g ↦ ?_, fun _ ↦ le_rfl, fun _ ↦ hviol, fun _ ↦ le_rfl, fun _ ↦ hviol,
-    fun _ ↦ le_rfl, fun _ ↦ hviol, fun _ ↦ le_rfl, fun _ ↦ hviol⟩
+    {grid : PowerGrid N L G}
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l)) :
+    IsRtDualFeasible grid 0 := by
+  rcases hviol with ⟨hGu, hGd, hLu, hLd⟩
+  refine ⟨fun g ↦ ?_, fun _ ↦ le_rfl, hLu, fun _ ↦ le_rfl, hLd,
+    fun _ ↦ le_rfl, hGu, fun _ ↦ le_rfl, hGd⟩
   change ((grid.ptdf * grid.genBus)ᵀ *ᵥ (0 - 0)) g + 0 - 0 = (0 : ℝ); simp
 
 /-- Objective value of the second-stage real-time dual problem for first-stage schedule `x`,
 forecast error `ξ`, and dual multipliers `π`. -/
-def rtDualObj {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def rtDualObj {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
     (x : DayAheadSchedule G) (ξ : N → ℝ) (π : DualMultipliers L G) : ℝ :=
   π.balanceDual * aggError ξ +
@@ -353,7 +357,7 @@ lemma rtDualObj_def {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
       (∑ g, π.genDualUp g * x.resUp g) - (∑ g, π.genDualDown g * x.resDown g) := rfl
 
 /-- Optimality predicate for second-stage dual multipliers `π`. -/
-def IsRtDualOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def IsRtDualOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
     (x : DayAheadSchedule G) (ξ : N → ℝ) (π : DualMultipliers L G) : Prop :=
   IsRtDualFeasible grid π ∧
@@ -375,8 +379,10 @@ private abbrev RtSlackRow (L G : Type*) : Type _ := (G ⊕ G) ⊕ (L ⊕ L)
 private def rtPrimalCost {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) : RtVar L G → ℝ := fun c ↦ match c with
   | Sum.inl (Sum.inl _) => 0
-  | Sum.inl (Sum.inr _) => grid.violPenalty
-  | Sum.inr _ => grid.violPenalty
+  | Sum.inl (Sum.inr (Sum.inl g)) => grid.violPenaltyGenUp g
+  | Sum.inl (Sum.inr (Sum.inr g)) => grid.violPenaltyGenDown g
+  | Sum.inr (Sum.inl l) => grid.violPenaltyLineUp l
+  | Sum.inr (Sum.inr l) => grid.violPenaltyLineDown l
 private def rtMainMatrix {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) : Matrix (RtMainRow L G) (RtVar L G) ℝ := by
   classical
@@ -411,12 +417,14 @@ private lemma rtPrimalCost_dotProduct {N L G : Type*} [Fintype N] [Fintype L] [F
     (grid : PowerGrid N L G) (y : RealTimeRecourse L G) :
     rtPrimalCost grid ⬝ᵥ rtRecourseEquiv L G y = rtPenalty grid y := by
   simp only [dotProduct, rtPrimalCost, Fintype.sum_sum_type, zero_mul,
-    Finset.sum_const_zero, zero_add, ← Finset.mul_sum, rtPenalty_apply]
-  have h1 : (fun g ↦ rtRecourseEquiv L G y (Sum.inl (Sum.inr (Sum.inl g)))) = y.slackGenUp := rfl
-  have h2 : (fun g ↦ rtRecourseEquiv L G y (Sum.inl (Sum.inr (Sum.inr g)))) = y.slackGenDown := rfl
-  have h3 : (fun l ↦ rtRecourseEquiv L G y (Sum.inr (Sum.inl l))) = y.slackLineUp := rfl
-  have h4 : (fun l ↦ rtRecourseEquiv L G y (Sum.inr (Sum.inr l))) = y.slackLineDown := rfl
-  rw [h1, h2, h3, h4]; ring
+    Finset.sum_const_zero, zero_add, rtPenalty_apply]
+  have h1 : ∀ g, rtRecourseEquiv L G y (Sum.inl (Sum.inr (Sum.inl g))) = y.slackGenUp g :=
+    fun _ ↦ rfl
+  have h2 : ∀ g, rtRecourseEquiv L G y (Sum.inl (Sum.inr (Sum.inr g))) = y.slackGenDown g :=
+    fun _ ↦ rfl
+  have h3 : ∀ l, rtRecourseEquiv L G y (Sum.inr (Sum.inl l)) = y.slackLineUp l := fun _ ↦ rfl
+  have h4 : ∀ l, rtRecourseEquiv L G y (Sum.inr (Sum.inr l)) = y.slackLineDown l := fun _ ↦ rfl
+  simp_rw [h1, h2, h3, h4]; ring
 private lemma mulVec_rtMainMatrix_apply {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (z : RtVar L G → ℝ) (r : RtMainRow L G) :
     (rtMainMatrix grid *ᵥ z) r = match r with
@@ -497,10 +505,10 @@ private def rtDualToVec {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
       | Sum.inr (Sum.inr (true, g)) => π.genDualUp g
       | Sum.inr (Sum.inr (false, g)) => π.genDualDown g)
     (fun r ↦ match r with
-      | Sum.inl (Sum.inl g) => grid.violPenalty - π.genDualUp g
-      | Sum.inl (Sum.inr g) => grid.violPenalty - π.genDualDown g
-      | Sum.inr (Sum.inl l) => grid.violPenalty - π.lineDualUp l
-      | Sum.inr (Sum.inr l) => grid.violPenalty - π.lineDualDown l)
+      | Sum.inl (Sum.inl g) => grid.violPenaltyGenUp g - π.genDualUp g
+      | Sum.inl (Sum.inr g) => grid.violPenaltyGenDown g - π.genDualDown g
+      | Sum.inr (Sum.inl l) => grid.violPenaltyLineUp l - π.lineDualUp l
+      | Sum.inr (Sum.inr l) => grid.violPenaltyLineDown l - π.lineDualDown l)
 private def vecToRtDual {L G : Type*}
     (w : RtMainRow L G ⊕ RtSlackRow L G → ℝ) : DualMultipliers L G where
   balanceDual := w (Sum.inl (Sum.inl true)) - w (Sum.inl (Sum.inl false))
@@ -622,7 +630,9 @@ theorem rt_weak_duality {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
 
 private lemma exists_isRtOptimal_and_isRtDualOptimal_of_nonempty {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] (grid : PowerGrid N L G) (fc : DemandForecast N K)
-    (x : DayAheadSchedule G) (ξ : N → ℝ) (hviol : 0 ≤ grid.violPenalty)
+    (x : DayAheadSchedule G) (ξ : N → ℝ)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
     (hne : {y : RealTimeRecourse L G | IsRtFeasible grid fc x ξ y}.Nonempty) :
     ∃ (y : RealTimeRecourse L G) (π : DualMultipliers L G),
       IsRtOptimal grid fc x ξ y ∧ IsRtDualOptimal grid fc x ξ π ∧
@@ -645,23 +655,26 @@ private lemma exists_isRtOptimal_and_isRtDualOptimal_of_nonempty {N L G K : Type
     ⟨hπFeas, fun π' hπ' ↦ hObjEq ▸ rt_weak_duality hyFeas hπ'⟩, hObjEq⟩
 
 /-- **Strong LP duality** for the second-stage real-time recourse problem: when `G` is nonempty
-and `0 ≤ grid.violPenalty`, there exist primal optimal `y` and dual optimal `π` attaining equal
-objective values `rtPenalty grid y = rtDualObj grid fc x ξ π`. -/
+and penalty vectors are nonnegative, there exist primal optimal `y` and dual optimal `π` attaining
+equal objective values `rtPenalty grid y = rtDualObj grid fc x ξ π`. -/
 theorem exists_isRtOptimal_and_isRtDualOptimal {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
-    (x : DayAheadSchedule G) (ξ : N → ℝ) (hviol : 0 ≤ grid.violPenalty) :
+    (x : DayAheadSchedule G) (ξ : N → ℝ)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l)) :
     ∃ (y : RealTimeRecourse L G) (π : DualMultipliers L G),
       IsRtOptimal grid fc x ξ y ∧ IsRtDualOptimal grid fc x ξ π ∧
-      rtPenalty grid y = rtDualObj grid fc x ξ π :=
-  exists_isRtOptimal_and_isRtDualOptimal_of_nonempty grid fc x ξ hviol
+      rtPenalty grid y = rtDualObj grid fc x ξ π := by
+  obtain ⟨y, π, hy, hπ, hEq⟩ := exists_isRtOptimal_and_isRtDualOptimal_of_nonempty grid fc x ξ hviol
     (complete_recourse_nonempty grid fc x ξ)
+  exact ⟨y, π, hy, hπ, hEq⟩
 
 /-! ### Second-Stage Value Function, Convexity, and Lipschitz Continuity -/
 
 /-- Second-stage optimal real-time penalty value function $Q_{\mathrm{in}}(\mathbf{x},
 \boldsymbol{\xi})$. -/
-def rtValue {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def rtValue {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
     (x : DayAheadSchedule G) (ξ : N → ℝ) : ℝ :=
   sInf (rtPenalty grid '' {y | IsRtFeasible grid fc x ξ y})
@@ -683,7 +696,9 @@ private lemma rtValue_eq_of_isRtOptimal {N L G K : Type*} [Fintype N] [Fintype L
 theorem rtValue_eq_sSup_rtDualObj {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
-    (x : DayAheadSchedule G) (ξ : N → ℝ) (hviol : 0 ≤ grid.violPenalty) :
+    (x : DayAheadSchedule G) (ξ : N → ℝ)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l)) :
     rtValue grid fc x ξ =
       sSup (rtDualObj grid fc x ξ '' {π : DualMultipliers L G | IsRtDualFeasible grid π}) := by
   obtain ⟨y, π, hy, hπ, hEq⟩ := exists_isRtOptimal_and_isRtDualOptimal grid fc x ξ hviol
@@ -692,11 +707,14 @@ theorem rtValue_eq_sSup_rtDualObj {N L G K : Type*}
         (rtDualObj grid fc x ξ π) := ⟨⟨π, hπ.1, rfl⟩, by rintro _ ⟨π', hπ', rfl⟩; exact hπ.2 π' hπ'⟩
   rw [rtValue_eq_of_isRtOptimal hy, hGreat.csSup_eq, hEq]
 
-/-- Nonnegativity of `rtValue grid fc x ξ` when `G` is nonempty and `0 ≤ grid.violPenalty`. -/
+/-- Nonnegativity of `rtValue grid fc x ξ` when `G` is nonempty and penalty vectors are
+nonnegative. -/
 theorem rtValue_nonneg {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
-    (x : DayAheadSchedule G) (ξ : N → ℝ) (hviol : 0 ≤ grid.violPenalty) :
+    (x : DayAheadSchedule G) (ξ : N → ℝ)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l)) :
     0 ≤ rtValue grid fc x ξ := by
   obtain ⟨y₀, hy₀⟩ := complete_recourse_nonempty grid fc x ξ
   exact le_csInf ⟨rtPenalty grid y₀, y₀, hy₀, rfl⟩
@@ -706,7 +724,9 @@ theorem rtValue_nonneg {N L G K : Type*}
 theorem rtValue_le_of_isRtFeasible {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     {grid : PowerGrid N L G} {fc : DemandForecast N K}
     {x : DayAheadSchedule G} {ξ : N → ℝ} {y : RealTimeRecourse L G}
-    (hviol : 0 ≤ grid.violPenalty) (hy : IsRtFeasible grid fc x ξ y) :
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
+    (hy : IsRtFeasible grid fc x ξ y) :
     rtValue grid fc x ξ ≤ rtPenalty grid y :=
   csInf_le ⟨0, by rintro _ ⟨y', hy', rfl⟩; exact rtPenalty_nonneg hviol hy'⟩ ⟨y, hy, rfl⟩
 
@@ -720,11 +740,13 @@ theorem le_rtValue_of_isRtDualFeasible {N L G K : Type*}
   exact le_csInf ⟨rtPenalty grid y₀, y₀, hy₀, rfl⟩
     (by rintro _ ⟨y, hy, rfl⟩; exact rt_weak_duality hy hπ)
 
-/-- Whenever the real-time feasible set is nonempty and `0 ≤ grid.violPenalty`, there exists an
-optimal real-time recourse `y`. -/
+/-- Whenever the real-time feasible set is nonempty and penalty vectors are nonnegative, there
+exists an optimal real-time recourse `y`. -/
 theorem exists_isRtOptimal_of_nonempty {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
-    (x : DayAheadSchedule G) (ξ : N → ℝ) (hviol : 0 ≤ grid.violPenalty)
+    (x : DayAheadSchedule G) (ξ : N → ℝ)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
     (hne : {y : RealTimeRecourse L G | IsRtFeasible grid fc x ξ y}.Nonempty) :
     ∃ y : RealTimeRecourse L G, IsRtOptimal grid fc x ξ y := by
   obtain ⟨y, _, hy, _⟩ := exists_isRtOptimal_and_isRtDualOptimal_of_nonempty grid fc x ξ hviol hne
@@ -769,7 +791,9 @@ $\boldsymbol{\xi} \mapsto Q_{\mathrm{in}}(\mathbf{x}, \boldsymbol{\xi})$ on `N �
 theorem convexOn_rtValue {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
-    (x : DayAheadSchedule G) (hviol : 0 ≤ grid.violPenalty) :
+    (x : DayAheadSchedule G)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l)) :
     ConvexOn ℝ Set.univ (rtValue grid fc x) := by
   refine ⟨convex_univ, fun ξ₁ _ ξ₂ _ a b ha hb hab ↦ ?_⟩
   obtain ⟨y, π, hy, hπ, hEq⟩ :=
@@ -818,28 +842,34 @@ private lemma rtDualObj_sub_eq {N L G K : Type*} [Fintype N] [Fintype L] [Fintyp
   rw [← add_mul, ← add_mul, add_assoc, ← Finset.sum_add_distrib]
   exact congrArg (· * (ξ₁ n - ξ₂ n))
     (congrArg (π.balanceDual + ·) (Finset.sum_congr rfl fun l _ ↦ by ring))
-private lemma abs_sum_mul_le {ι : Type*} (s : Finset ι) (u v : ι → ℝ) {M : ℝ}
-    (hu : ∀ i, |u i| ≤ M) : |∑ i ∈ s, u i * v i| ≤ (∑ i ∈ s, |v i|) * M := by
-  rw [Finset.sum_mul]
+private lemma abs_sum_mul_le' {ι : Type*} (s : Finset ι) (u v M : ι → ℝ)
+    (hu : ∀ i, |u i| ≤ M i) : |∑ i ∈ s, u i * v i| ≤ ∑ i ∈ s, M i * |v i| := by
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  rw [abs_mul, mul_comm |v i|]; exact mul_le_mul_of_nonneg_right (hu i) (abs_nonneg _)
+  rw [abs_mul]; exact mul_le_mul_of_nonneg_right (hu i) (abs_nonneg _)
 private lemma rtDualObj_sub_le {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     {grid : PowerGrid N L G} (fc : DemandForecast N K)
     (x : DayAheadSchedule G) {π : DualMultipliers L G} (hπ : IsRtDualFeasible grid π)
-    (hviol : 0 ≤ grid.violPenalty) (g₀ : G) (ξ₁ ξ₂ : N → ℝ) :
+    (g₀ : G) (ξ₁ ξ₂ : N → ℝ) :
     rtDualObj grid fc x ξ₁ π - rtDualObj grid fc x ξ₂ π ≤
       (∑ n : N,
-        ((∑ l : L, |(grid.ptdf * grid.genBus) l g₀|) + 1 + ∑ l : L, |grid.ptdf l n|) *
-          grid.violPenalty) * dist ξ₁ ξ₂ := by
-  have hDiff {a b : ℝ} (ha0 : 0 ≤ a) (haV : a ≤ grid.violPenalty)
-      (hb0 : 0 ≤ b) (hbV : b ≤ grid.violPenalty) : |a - b| ≤ grid.violPenalty :=
-    abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+        ((∑ l : L, max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l) *
+            |(grid.ptdf * grid.genBus) l g₀|) +
+          max (grid.violPenaltyGenUp g₀) (grid.violPenaltyGenDown g₀) +
+          ∑ l : L, max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l) *
+            |grid.ptdf l n|)) * dist ξ₁ ξ₂ := by
+  have hDiff {a b u v : ℝ} (ha0 : 0 ≤ a) (hau : a ≤ u) (hb0 : 0 ≤ b) (hbv : b ≤ v) :
+      |a - b| ≤ max u v :=
+    abs_sub_le_iff.mpr ⟨by linarith [le_max_left u v], by linarith [le_max_right u v]⟩
   have hBalEq := hπ.balanceEq g₀
   simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Pi.sub_apply] at hBalEq
   have hBalAbs :
-      |π.balanceDual| ≤ ((∑ l : L, |(grid.ptdf * grid.genBus) l g₀|) + 1) * grid.violPenalty := by
-    have h1 := abs_sum_mul_le Finset.univ
+      |π.balanceDual| ≤
+        (∑ l : L, max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l) *
+          |(grid.ptdf * grid.genBus) l g₀|) +
+          max (grid.violPenaltyGenUp g₀) (grid.violPenaltyGenDown g₀) := by
+    have h1 := abs_sum_mul_le' Finset.univ
       (fun l ↦ π.lineDualUp l - π.lineDualDown l) (fun l ↦ (grid.ptdf * grid.genBus) l g₀)
+      (fun l ↦ max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l))
       (fun l ↦ hDiff (hπ.lineDualUpNonneg l) (hπ.lineDualUpLe l)
         (hπ.lineDualDownNonneg l) (hπ.lineDualDownLe l))
     simp_rw [mul_comm (π.lineDualUp _ - π.lineDualDown _) _] at h1
@@ -852,50 +882,71 @@ private lemma rtDualObj_sub_le {N L G K : Type*} [Fintype N] [Fintype L] [Fintyp
     linarith
   rw [rtDualObj_sub_eq, Finset.sum_mul]
   refine Finset.sum_le_sum fun n _ ↦ ?_
-  have hPtdfAbs := abs_sum_mul_le Finset.univ
+  have hPtdfAbs := abs_sum_mul_le' Finset.univ
     (fun l ↦ π.lineDualDown l - π.lineDualUp l) (fun l ↦ grid.ptdf l n)
-    (fun l ↦ hDiff (hπ.lineDualDownNonneg l) (hπ.lineDualDownLe l)
-      (hπ.lineDualUpNonneg l) (hπ.lineDualUpLe l))
+    (fun l ↦ max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l))
+    (fun l ↦ (abs_sub_comm (π.lineDualDown l) (π.lineDualUp l)).trans_le
+      (hDiff (hπ.lineDualUpNonneg l) (hπ.lineDualUpLe l)
+        (hπ.lineDualDownNonneg l) (hπ.lineDualDownLe l)))
   have hCoeffAbs :
       |π.balanceDual + ∑ l : L, (π.lineDualDown l - π.lineDualUp l) * grid.ptdf l n| ≤
-        ((∑ l : L, |(grid.ptdf * grid.genBus) l g₀|) + 1 + ∑ l : L, |grid.ptdf l n|) *
-          grid.violPenalty := (abs_add_le _ _).trans (by linarith)
+        (∑ l : L, max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l) *
+            |(grid.ptdf * grid.genBus) l g₀|) +
+          max (grid.violPenaltyGenUp g₀) (grid.violPenaltyGenDown g₀) +
+          ∑ l : L, max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l) *
+            |grid.ptdf l n| := (abs_add_le _ _).trans (by linarith)
   have hDistCoord : |ξ₁ n - ξ₂ n| ≤ dist ξ₁ ξ₂ := by
     simpa [Real.dist_eq] using dist_le_pi_dist ξ₁ ξ₂ n
   have hLe : (π.balanceDual + ∑ l : L, (π.lineDualDown l - π.lineDualUp l) * grid.ptdf l n) *
       (ξ₁ n - ξ₂ n) ≤ |(π.balanceDual + ∑ l : L, (π.lineDualDown l - π.lineDualUp l) *
         grid.ptdf l n) * (ξ₁ n - ξ₂ n)| := le_abs_self _
   rw [abs_mul] at hLe
-  exact hLe.trans (mul_le_mul hCoeffAbs hDistCoord (abs_nonneg _) (by positivity))
+  have hBoundNn : 0 ≤ (∑ l : L, max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l) *
+      |(grid.ptdf * grid.genBus) l g₀|) +
+      max (grid.violPenaltyGenUp g₀) (grid.violPenaltyGenDown g₀) +
+      ∑ l : L, max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l) * |grid.ptdf l n| :=
+    le_trans (abs_nonneg _) hCoeffAbs
+  exact hLe.trans (mul_le_mul hCoeffAbs hDistCoord (abs_nonneg _) hBoundNn)
 
 /-- Global Lipschitz continuity of $\boldsymbol{\xi} \mapsto Q_{\mathrm{in}}(\mathbf{x},
-\boldsymbol{\xi})$ on `N → ℝ` when `G` is nonempty and `0 ≤ grid.violPenalty`. -/
+\boldsymbol{\xi})$ on `N → ℝ` when `G` is nonempty and penalty vectors are nonnegative. -/
 theorem lipschitzWith_rtValue {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
-    (x : DayAheadSchedule G) (hviol : 0 ≤ grid.violPenalty) :
+    (x : DayAheadSchedule G)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l)) :
     ∃ C : ℝ≥0, LipschitzWith C (rtValue grid fc x) := by
   let g₀ : G := Classical.arbitrary G
   let cReal : ℝ := ∑ n : N,
-    ((∑ l : L, |(grid.ptdf * grid.genBus) l g₀|) + 1 + ∑ l : L, |grid.ptdf l n|) * grid.violPenalty
-  refine ⟨⟨cReal, Finset.sum_nonneg fun n _ ↦ by positivity⟩,
-    lipschitzWith_iff_dist_le_mul.mpr fun ξ₁ ξ₂ ↦ ?_⟩
+    ((∑ l : L, max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l) *
+        |(grid.ptdf * grid.genBus) l g₀|) +
+      max (grid.violPenaltyGenUp g₀) (grid.violPenaltyGenDown g₀) +
+      ∑ l : L, max (grid.violPenaltyLineUp l) (grid.violPenaltyLineDown l) * |grid.ptdf l n|)
+  have hcNn : 0 ≤ cReal := Finset.sum_nonneg fun n _ ↦ add_nonneg
+    (add_nonneg (Finset.sum_nonneg fun l _ ↦ mul_nonneg (le_max_of_le_left (hviol.2.2.1 l))
+        (abs_nonneg _))
+      (le_max_of_le_left (hviol.1 g₀)))
+    (Finset.sum_nonneg fun l _ ↦ mul_nonneg (le_max_of_le_left (hviol.2.2.1 l)) (abs_nonneg _))
+  refine ⟨⟨cReal, hcNn⟩, lipschitzWith_iff_dist_le_mul.mpr fun ξ₁ ξ₂ ↦ ?_⟩
   have hOneWay : ∀ u v : N → ℝ, rtValue grid fc x u - rtValue grid fc x v ≤ cReal * dist u v := by
     intro u v
     obtain ⟨y, π, hy, hπ, hEq⟩ := exists_isRtOptimal_and_isRtDualOptimal grid fc x u hviol
     have huEq : rtValue grid fc x u = rtDualObj grid fc x u π :=
       (rtValue_eq_of_isRtOptimal hy).trans hEq
     linarith [le_rtValue_of_isRtDualFeasible (fc := fc) (x := x) (ξ := v) hπ.1,
-      rtDualObj_sub_le fc x hπ.1 hviol g₀ u v]
+      rtDualObj_sub_le fc x hπ.1 g₀ u v]
   have h2 : rtValue grid fc x ξ₂ - rtValue grid fc x ξ₁ ≤ cReal * dist ξ₁ ξ₂ := by
     simpa [dist_comm] using hOneWay ξ₂ ξ₁
   rw [Real.dist_eq, abs_sub_le_iff]; exact ⟨hOneWay ξ₁ ξ₂, h2⟩
 
 /-- Continuity of $\boldsymbol{\xi} \mapsto Q_{\mathrm{in}}(\mathbf{x}, \boldsymbol{\xi})$ on
-`N → ℝ` when `G` is nonempty and `0 ≤ grid.violPenalty`. -/
+`N → ℝ` when `G` is nonempty and penalty vectors are nonnegative. -/
 theorem continuous_rtValue {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Nonempty G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
-    (x : DayAheadSchedule G) (hviol : 0 ≤ grid.violPenalty) :
+    (x : DayAheadSchedule G)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l)) :
     Continuous (rtValue grid fc x) := by
   obtain ⟨C, hC⟩ := lipschitzWith_rtValue grid fc x hviol; exact hC.continuous
 
@@ -932,7 +983,7 @@ theorem exists_mem_extremePoints_isGreatest_of_convexOn {E : Type*}
 /-- Worst-case second-stage real-time violation penalty
 $Q(\dot{\mathbf{x}}) = \max_{\boldsymbol{\xi} \in \mathcal{U}} Q_{\mathrm{in}}(\dot{\mathbf{x}},
 \boldsymbol{\xi})$. -/
-def worstCaseRtValue {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
+@[expose] def worstCaseRtValue {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
     [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G) : ℝ :=
   sSup (rtValue grid fc x '' uncertaintySet fc)
 lemma worstCaseRtValue_def {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
@@ -948,7 +999,9 @@ polyhedral uncertainty set `uncertaintySet fc`. -/
 theorem exists_mem_extremePoints_uncertaintySet_isGreatest {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G] [Fintype K] [Nonempty K]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G)
-    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1) (hviol : 0 ≤ grid.violPenalty) :
+    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l)) :
     ∃ ξ ∈ Set.extremePoints ℝ (uncertaintySet fc),
       IsGreatest (rtValue grid fc x '' uncertaintySet fc) (rtValue grid fc x ξ) :=
   exists_mem_extremePoints_isGreatest_of_convexOn
@@ -959,14 +1012,16 @@ theorem exists_mem_extremePoints_uncertaintySet_isGreatest {N L G K : Type*}
 private lemma rtValue_le_worstCaseRtValue {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G] [Fintype K] [Nonempty K]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G)
-    (hviol : 0 ≤ grid.violPenalty) {ξ : N → ℝ} (hξ : ξ ∈ uncertaintySet fc) :
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
+    {ξ : N → ℝ} (hξ : ξ ∈ uncertaintySet fc) :
     rtValue grid fc x ξ ≤ worstCaseRtValue grid fc x :=
   le_csSup ((isCompact_uncertaintySet fc).image
     (continuous_rtValue grid fc x hviol)).bddAbove ⟨ξ, hξ, rfl⟩
 
 /-- Feasibility predicate for the finite vertex master reformulation of the two-stage ARO
 problem over a vertex set `V ⊆ uncertaintySet fc`. -/
-def IsMasterFeasible {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
+@[expose] def IsMasterFeasible {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
     [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K) (V : Set (N → ℝ))
     (x : DayAheadSchedule G) (η : ℝ) : Prop :=
   IsDaFeasible grid fc x ∧
@@ -982,7 +1037,7 @@ lemma isMasterFeasible_def {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
       ∃ y : RealTimeRecourse L G, IsRtFeasible grid fc x ξ y ∧ rtPenalty grid y ≤ η := Iff.rfl
 
 /-- Optimality predicate for the finite vertex master reformulation over `V`. -/
-def IsMasterOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
+@[expose] def IsMasterOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
     [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K) (V : Set (N → ℝ))
     (x : DayAheadSchedule G) (η : ℝ) : Prop :=
   IsMasterFeasible grid fc V x η ∧
@@ -999,37 +1054,39 @@ lemma isMasterOptimal_def {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] 
       ∀ x' η', IsMasterFeasible grid fc V x' η' → daCost grid x + η ≤ daCost grid x' + η' := Iff.rfl
 
 /-- Optimal objective value of the finite vertex master reformulation over `V`. -/
-def masterValue {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K] [Nonempty K]
-    (grid : PowerGrid N L G) (fc : DemandForecast N K) (V : Set (N → ℝ)) : ℝ :=
+@[expose] def masterValue {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
+    [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K) (V : Set (N → ℝ)) : ℝ :=
   sInf {z | ∃ x η, IsMasterFeasible grid fc V x η ∧ z = daCost grid x + η}
 lemma masterValue_def {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
     [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K) (V : Set (N → ℝ)) :
     masterValue grid fc V =
       sInf {z | ∃ x η, IsMasterFeasible grid fc V x η ∧ z = daCost grid x + η} := rfl
-@[simp, grind =] lemma masterValue_apply {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
-    [Fintype K] [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K)
+@[simp, grind =] lemma masterValue_apply {N L G K : Type*} [Fintype N] [Fintype L]
+    [Fintype G] [Fintype K] [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K)
     (V : Set (N → ℝ)) :
     masterValue grid fc V =
       sInf {z | ∃ x η, IsMasterFeasible grid fc V x η ∧ z = daCost grid x + η} := rfl
 
 /-- Feasibility predicate for a first-stage day-ahead schedule `x` in the two-stage ARO problem. -/
-def IsAroFeasible {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K] [Nonempty K]
-    (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G) : Prop :=
+@[expose] def IsAroFeasible {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
+    [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G) :
+    Prop :=
   IsDaFeasible grid fc x ∧
     ∀ ξ ∈ uncertaintySet fc, ∃ y : RealTimeRecourse L G, IsRtFeasible grid fc x ξ y
 lemma isAroFeasible_def {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
     [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G) :
     IsAroFeasible grid fc x = (IsDaFeasible grid fc x ∧
       ∀ ξ ∈ uncertaintySet fc, ∃ y : RealTimeRecourse L G, IsRtFeasible grid fc x ξ y) := rfl
-@[simp, grind =] lemma isAroFeasible_iff {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
-    [Fintype K] [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K)
+@[simp, grind =] lemma isAroFeasible_iff {N L G K : Type*} [Fintype N] [Fintype L]
+    [Fintype G] [Fintype K] [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K)
     (x : DayAheadSchedule G) :
     IsAroFeasible grid fc x ↔ IsDaFeasible grid fc x ∧
       ∀ ξ ∈ uncertaintySet fc, ∃ y : RealTimeRecourse L G, IsRtFeasible grid fc x ξ y := Iff.rfl
 
 /-- Optimality predicate for a first-stage day-ahead schedule `x` in the two-stage ARO problem. -/
-def IsAroOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K] [Nonempty K]
-    (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G) : Prop :=
+@[expose] def IsAroOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
+    [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G) :
+    Prop :=
   IsAroFeasible grid fc x ∧
     ∀ x', IsAroFeasible grid fc x' →
       daCost grid x + worstCaseRtValue grid fc x ≤ daCost grid x' + worstCaseRtValue grid fc x'
@@ -1046,8 +1103,8 @@ lemma isAroOptimal_def {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fi
         daCost grid x' + worstCaseRtValue grid fc x' := Iff.rfl
 
 /-- Optimal objective value of the two-stage ARO problem. -/
-def aroValue {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K] [Nonempty K]
-    (grid : PowerGrid N L G) (fc : DemandForecast N K) : ℝ :=
+@[expose] def aroValue {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K]
+    [Nonempty K] (grid : PowerGrid N L G) (fc : DemandForecast N K) : ℝ :=
   sInf {z | ∃ x, IsAroFeasible grid fc x ∧ z = daCost grid x + worstCaseRtValue grid fc x}
 lemma aroValue_def {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [Fintype K] [Nonempty K]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) : aroValue grid fc = sInf
@@ -1063,7 +1120,9 @@ theorem worstCaseRtValue_le_of_isMasterFeasible {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G] [Fintype K] [Nonempty K]
     {grid : PowerGrid N L G} {fc : DemandForecast N K} {V : Set (N → ℝ)}
     {x : DayAheadSchedule G} {η : ℝ} (hV_ext : Set.extremePoints ℝ (uncertaintySet fc) ⊆ V)
-    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1) (hviol : 0 ≤ grid.violPenalty)
+    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
     (hm : IsMasterFeasible grid fc V x η) : worstCaseRtValue grid fc x ≤ η := by
   obtain ⟨ξ, hξExt, hGreat⟩ :=
     exists_mem_extremePoints_uncertaintySet_isGreatest grid fc x h0 h1 hviol
@@ -1076,7 +1135,9 @@ theorem worstCaseRtValue_le_of_isMasterFeasible {N L G K : Type*}
 theorem isMasterFeasible_worstCaseRtValue {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G] [Fintype K] [Nonempty K]
     {grid : PowerGrid N L G} {fc : DemandForecast N K} {V : Set (N → ℝ)}
-    {x : DayAheadSchedule G} (hV_sub : V ⊆ uncertaintySet fc) (hviol : 0 ≤ grid.violPenalty)
+    {x : DayAheadSchedule G} (hV_sub : V ⊆ uncertaintySet fc)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
     (hx : IsDaFeasible grid fc x) : IsMasterFeasible grid fc V x (worstCaseRtValue grid fc x) := by
   refine ⟨hx, fun ξ hξV ↦ ?_⟩
   obtain ⟨y, hy⟩ := exists_isRtOptimal_of_nonempty grid fc x ξ hviol
@@ -1089,7 +1150,9 @@ theorem isAroOptimal_iff_isMasterOptimal {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G] [Fintype K] [Nonempty K]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) (V : Set (N → ℝ))
     (hV_sub : V ⊆ uncertaintySet fc) (hV_ext : Set.extremePoints ℝ (uncertaintySet fc) ⊆ V)
-    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1) (hviol : 0 ≤ grid.violPenalty)
+    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
     (x : DayAheadSchedule G) :
     IsAroOptimal grid fc x ↔ IsMasterOptimal grid fc V x (worstCaseRtValue grid fc x) := by
   rw [isAroOptimal_iff, isMasterOptimal_iff]
@@ -1109,7 +1172,9 @@ theorem aroValue_eq_masterValue {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G] [Fintype K] [Nonempty K]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) (V : Set (N → ℝ))
     (hV_sub : V ⊆ uncertaintySet fc) (hV_ext : Set.extremePoints ℝ (uncertaintySet fc) ⊆ V)
-    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1) (hviol : 0 ≤ grid.violPenalty) :
+    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l)) :
     aroValue grid fc = masterValue grid fc V := by
   rw [aroValue_apply, masterValue_apply]
   set S₁ : Set ℝ :=
@@ -1125,14 +1190,22 @@ theorem aroValue_eq_masterValue {N L G K : Type*}
     linarith [worstCaseRtValue_le_of_isMasterFeasible hV_ext h0 h1 hviol hm]
   by_cases hNe₁ : S₁.Nonempty
   · have hNe₂ : S₂.Nonempty := hNe₁.mono hSub
-    by_cases hBdd₁ : BddBelow S₁
-    · obtain ⟨m, hm⟩ := hBdd₁
-      have hBdd₂ : BddBelow S₂ := ⟨m, fun z₂ hz₂ ↦ by
-        obtain ⟨z₁, hz₁, hle⟩ := hDom z₂ hz₂; exact (hm hz₁).trans hle⟩
-      refine le_antisymm (le_csInf hNe₂ fun z₂ hz₂ ↦ ?_) (csInf_le_csInf hBdd₂ hNe₁ hSub)
-      obtain ⟨z₁, hz₁, hle⟩ := hDom z₂ hz₂; exact (csInf_le ⟨m, hm⟩ hz₁).trans hle
-    · rw [Real.sInf_of_not_bddBelow hBdd₁,
-        Real.sInf_of_not_bddBelow (fun hBdd₂ ↦ hBdd₁ (hBdd₂.mono hSub))]
+    have ⟨_, x₀, hx₀, _⟩ := hNe₁
+    obtain ⟨xOpt, hxOpt⟩ := exists_isDaOptimal_of_nonempty grid fc
+      ⟨daScheduleEquiv G x₀, mem_daFeasibleVecSet_iff.mpr (by simpa using hx₀.1)⟩
+    obtain ⟨ξ₀, hξ₀⟩ := uncertaintySet_nonempty fc h0 h1
+    have hBdd₁_spec : ∀ z ∈ S₁, daCost grid xOpt ≤ z := by
+      rintro _ ⟨x, hx, rfl⟩
+      have hda : daCost grid xOpt ≤ daCost grid x := hxOpt.2 x hx.1
+      have hwc : 0 ≤ worstCaseRtValue grid fc x :=
+        (rtValue_nonneg grid fc x ξ₀ hviol).trans
+          (rtValue_le_worstCaseRtValue grid fc x hviol hξ₀)
+      linarith
+    have hBdd₂ : BddBelow S₂ := ⟨daCost grid xOpt, fun z₂ hz₂ ↦ by
+      obtain ⟨z₁, hz₁, hle⟩ := hDom z₂ hz₂; exact (hBdd₁_spec z₁ hz₁).trans hle⟩
+    refine le_antisymm (le_csInf hNe₂ fun z₂ hz₂ ↦ ?_) (csInf_le_csInf hBdd₂ hNe₁ hSub)
+    obtain ⟨z₁, hz₁, hle⟩ := hDom z₂ hz₂
+    exact (csInf_le ⟨daCost grid xOpt, hBdd₁_spec⟩ hz₁).trans hle
   · rw [Set.not_nonempty_iff_eq_empty] at hNe₁
     have hEmpty₂ : S₂ = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun z₂ hz₂ ↦ by
       obtain ⟨z₁, hz₁, _⟩ := hDom z₂ hz₂; rw [hNe₁] at hz₁; exact hz₁
@@ -1145,7 +1218,9 @@ theorem zero_violation_everywhere_of_master_zero {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G] [Fintype K] [Nonempty K]
     {grid : PowerGrid N L G} {fc : DemandForecast N K} {V : Set (N → ℝ)}
     {x : DayAheadSchedule G} (hV_ext : Set.extremePoints ℝ (uncertaintySet fc) ⊆ V)
-    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1) (hviol : 0 ≤ grid.violPenalty)
+    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
     (hm : IsMasterFeasible grid fc V x 0) :
     ∀ ξ ∈ uncertaintySet fc,
       rtValue grid fc x ξ = 0 ∧

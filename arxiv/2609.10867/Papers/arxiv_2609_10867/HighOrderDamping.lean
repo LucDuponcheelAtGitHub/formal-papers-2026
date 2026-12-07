@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Adarsh Ganeshram, Valentin Duruisseaux, and
 Anima Anandkumar, "Self-Similar Singularity of the Euler Equations on R^3",
-arXiv:2609.10867 (v1), https://arxiv.org/abs/2609.10867v1. Original paper copyright (c) 2026 the
+arXiv:2609.10867 (v2), https://arxiv.org/abs/2609.10867v2. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ $\mathbb{M}_{\mathcal{L}}^{(k),\mathrm{full}}$, pointwise and integrated quadrat
 origin weight-ratio regularity under singular power-law low-order weights, matrix-level low/high
 compatibility, assembly of net linear constants and stability margins, the computer-assisted
 certificate gap $\mathcal{J}$, and a smooth $k = 4$ ($15 \times 15$) strict high-order damping
-witness for `arXiv:2609.10867v1`.
+witness for `arXiv:2609.10867v2`.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ witness for `arXiv:2609.10867v1`.
 
 ## Source correspondence
 
-* Source preprint: `arXiv:2609.10867v1` (`main_short_version.tex` Sections 3.7–3.9;
+* Source preprint: `arXiv:2609.10867v2` (`main_short_version.tex` Sections 3.7–3.9;
   `main_supplemental.tex` Sections 3.9, 4.7–4.8, and Section 12.2).
 * `\label{sssec:complete-high-order-signed-matrix}`, `\label{app:high-order-linear}` —
   `weightedHighOrderState`, `integral_dotProduct_weightedHighOrderState`, `highOrderDampingMat`,

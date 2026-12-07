@@ -42,17 +42,21 @@ Finite-Sample Properties and Inference* by Ilya Archakov and Peter Reinhard Hans
 ## Source correspondence
 
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
-  * Section 4.1 (`\label{thm:spectral}`, line 628) and Appendix A (lines 854–856): sharpness of
+  * Section 4.1 (Theorem 1, line 628) and Appendix A (lines 854–856): sharpness of
     the spectral bound as $C \to I_n$.
-  * Section 4.2 (`\label{cor:secondorderorthogonality}`, lines 635–661) and Appendix A
+  * Section 4.2 (Corollary 1, lines 635–661) and Appendix A
     (lines 862–890): second-order local orthogonality of $V_\gamma(I_n + \Delta)$ around $I_n$.
 
 ## Formalization notes
 
-None.
+* `GFTfinitesample.tex:628,854–856` (`thm:spectral`, `arXiv:2606.13864v1`):
+  `tendsto_l2_opNorm_avarGft_one` ($\|V_\gamma(I_n + \Delta)\|_2 \to (1 + \kappa)\|\Pi_{I_n}\|_2^2$)
+  holds for all $n \in \mathbb{N}$, while `tendsto_l2_opNorm_avarGft_one_eq`
+  ($\|V_\gamma(I_n + \Delta)\|_2 \to 1 + \kappa$) requires `2 ≤ n` because $d = n(n - 1)/2 = 0$ for
+  $n < 2$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -610,15 +614,15 @@ theorem isBigO_avarGft_one_add_sub (n : ℕ) (κ : ℝ) :
   exact l2_opNorm_avarGft_one_add_sub_le Δ.2.1 hΔlt.le κ
 
 /-- **Sharpness limit of Theorem 1 (`thm:spectral`, lines 628, 854–856)**:
-for $n \ge 2$ and $0 \le 1 + \kappa$, as $\Delta \to 0$ over symmetric perturbations,
-$\|V_\gamma(I_n + \Delta)\|_2 \to (1 + \kappa)\|\Pi_{I_n}\|_2^2 = 1 + \kappa$. -/
-theorem tendsto_l2_opNorm_avarGft_one {n : ℕ} (hn : 2 ≤ n) {κ : ℝ} (hκ : 0 ≤ 1 + κ) :
+for all $n \in \mathbb{N}$ and $0 \le 1 + \kappa$, as $\Delta \to 0$ over symmetric perturbations,
+$\|V_\gamma(I_n + \Delta)\|_2 \to (1 + \kappa)\|\Pi_{I_n}\|_2^2$. -/
+theorem tendsto_l2_opNorm_avarGft_one (n : ℕ) {κ : ℝ} (hκ : 0 ≤ 1 + κ) :
     Tendsto
       (fun Δ : {M : Matrix (Fin n) (Fin n) ℝ // M.IsSymm ∧ ∀ i, M i i = 0} ↦
         ‖avarGft (1 + Δ.1) κ‖)
       (𝓝 ⟨0, Matrix.isSymm_zero, fun _ ↦ rfl⟩)
       (𝓝 ((1 + κ) * ‖piMatrix (1 : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2)) := by
-  rw [← l2_opNorm_avarGft_one_eq_bound hn hκ, Metric.tendsto_nhds]
+  rw [← l2_opNorm_avarGft_one_eq_bound n hκ, Metric.tendsto_nhds]
   intro ε hε
   have hcont : Continuous (fun Δ : {M : Matrix (Fin n) (Fin n) ℝ // M.IsSymm ∧ ∀ i, M i i = 0} ↦
       ‖Δ.1‖) :=
@@ -659,5 +663,17 @@ theorem tendsto_l2_opNorm_avarGft_one {n : ℕ} (hn : 2 ≤ n) {κ : ℝ} (hκ :
   have hle : 98 * |1 + κ| * ‖Δ.1‖ ^ 2 ≤ (98 * |1 + κ| + 1) * ‖Δ.1‖ ^ 2 := by
     nlinarith [sq_nonneg ‖Δ.1‖]
   linarith
+
+/-- **Sharpness limit of Theorem 1 (`thm:spectral`, lines 854–856)**: for $n \ge 2$ and
+$0 \le 1 + \kappa$, as $\Delta \to 0$ over symmetric zero-diagonal perturbations,
+$\|V_\gamma(I_n + \Delta)\|_2 \to 1 + \kappa$. -/
+theorem tendsto_l2_opNorm_avarGft_one_eq {n : ℕ} (hn : 2 ≤ n) {κ : ℝ} (hκ : 0 ≤ 1 + κ) :
+    Tendsto
+      (fun Δ : {M : Matrix (Fin n) (Fin n) ℝ // M.IsSymm ∧ ∀ i, M i i = 0} ↦
+        ‖avarGft (1 + Δ.1) κ‖)
+      (𝓝 ⟨0, Matrix.isSymm_zero, fun _ ↦ rfl⟩)
+      (𝓝 (1 + κ)) := by
+  have h := tendsto_l2_opNorm_avarGft_one n hκ
+  rwa [l2_opNorm_piMatrix_one hn, one_pow, mul_one] at h
 
 end Papers.arxiv_2606_13864

@@ -104,7 +104,7 @@ Corresponds to `ChaosPaperPhaseDelays.tex`:
   `Papers.arxiv_2609_08619.RingPatterns`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_08619
 
@@ -120,10 +120,10 @@ def hexRot : Equiv.Perm (Fin 6) where
   right_inv i := sub_add_cancel i 1
 
 @[simp]
-theorem hexRot_apply (i : Fin 6) : hexRot i = i + 1 := rfl
+theorem hexRot_apply (i : Fin 6) : hexRot i = i + 1 := by rfl
 
 @[simp]
-theorem hexRot_symm_apply (i : Fin 6) : hexRot⁻¹ i = i - 1 := rfl
+theorem hexRot_symm_apply (i : Fin 6) : hexRot⁻¹ i = i - 1 := by rfl
 
 /-- Vertex reflection $\kappa = (2\;6)(3\;5)$ on `Fin 6` ($i \mapsto -i \pmod 6$), fixing nodes
 `0` and `3`. -/
@@ -134,10 +134,10 @@ def hexReflVert : Equiv.Perm (Fin 6) where
   right_inv i := neg_neg i
 
 @[simp]
-theorem hexReflVert_apply (i : Fin 6) : hexReflVert i = -i := rfl
+theorem hexReflVert_apply (i : Fin 6) : hexReflVert i = -i := by rfl
 
 @[simp]
-theorem hexReflVert_inv : hexReflVert⁻¹ = hexReflVert := rfl
+theorem hexReflVert_inv : hexReflVert⁻¹ = hexReflVert := by rfl
 
 @[simp]
 theorem hexReflVert_sq : hexReflVert ^ 2 = 1 := by ext i; simp [sq]
@@ -150,10 +150,10 @@ def hexReflEdge : Equiv.Perm (Fin 6) where
   right_inv i := sub_sub_cancel 1 i
 
 @[simp]
-theorem hexReflEdge_apply (i : Fin 6) : hexReflEdge i = 1 - i := rfl
+theorem hexReflEdge_apply (i : Fin 6) : hexReflEdge i = 1 - i := by rfl
 
 @[simp]
-theorem hexReflEdge_inv : hexReflEdge⁻¹ = hexReflEdge := rfl
+theorem hexReflEdge_inv : hexReflEdge⁻¹ = hexReflEdge := by rfl
 
 @[simp]
 theorem hexReflEdge_sq : hexReflEdge ^ 2 = 1 := by ext i; simp [sq]
@@ -193,7 +193,7 @@ theorem hexRot_pow_six : hexRot ^ 6 = 1 := by
 def d6PermGroup : Subgroup (Equiv.Perm (Fin 6)) :=
   Subgroup.closure {hexRot, hexReflVert}
 
-theorem d6PermGroup_def : d6PermGroup = Subgroup.closure {hexRot, hexReflVert} := rfl
+theorem d6PermGroup_def : d6PermGroup = Subgroup.closure {hexRot, hexReflVert} := by rfl
 
 theorem hexRot_mem_d6PermGroup : hexRot ∈ d6PermGroup :=
   Subgroup.subset_closure (by simp)
@@ -241,15 +241,15 @@ def hexReflVertG : d6PermGroup := ⟨hexReflVert, hexReflVert_mem_d6PermGroup⟩
 def hexReflEdgeG : d6PermGroup := ⟨hexReflEdge, hexReflEdge_mem_d6PermGroup⟩
 
 @[simp]
-theorem coe_hexRotG : (hexRotG : Equiv.Perm (Fin 6)) = hexRot := rfl
+theorem coe_hexRotG : (hexRotG : Equiv.Perm (Fin 6)) = hexRot := by rfl
 
 @[simp]
-theorem coe_hexReflVertG : (hexReflVertG : Equiv.Perm (Fin 6)) = hexReflVert := rfl
+theorem coe_hexReflVertG : (hexReflVertG : Equiv.Perm (Fin 6)) = hexReflVert := by rfl
 
 @[simp]
-theorem coe_hexReflEdgeG : (hexReflEdgeG : Equiv.Perm (Fin 6)) = hexReflEdge := rfl
+theorem coe_hexReflEdgeG : (hexReflEdgeG : Equiv.Perm (Fin 6)) = hexReflEdge := by rfl
 
-private lemma zmod6ToFin6_zero : (⟨(0 : ZMod 6).val, ZMod.val_lt 0⟩ : Fin 6) = 0 := rfl
+private lemma zmod6ToFin6_zero : (⟨(0 : ZMod 6).val, ZMod.val_lt 0⟩ : Fin 6) = 0 := by rfl
 
 private lemma zmod6ToFin6_add (i j : ZMod 6) :
     (⟨(i + j).val, ZMod.val_lt (i + j)⟩ : Fin 6) =
@@ -270,6 +270,7 @@ private lemma fin6ToZMod6_zmod6ToFin6 (i : ZMod 6) :
   simp
 
 /-- Explicit homomorphism from `DihedralGroup 6` into `Equiv.Perm (Fin 6)`. -/
+@[expose]
 def dihedralSixToPerm : DihedralGroup 6 →* Equiv.Perm (Fin 6) where
   toFun
     | .r i =>
@@ -302,10 +303,10 @@ def dihedralSixToPerm : DihedralGroup 6 →* Equiv.Perm (Fin 6) where
       rw [zmod6ToFin6_sub, neg_add, neg_neg]; abel
 
 private lemma dihedralSixToPerm_r_apply (i : ZMod 6) (k : Fin 6) :
-    dihedralSixToPerm (.r i) k = k + ⟨i.val, ZMod.val_lt i⟩ := rfl
+    dihedralSixToPerm (.r i) k = k + ⟨i.val, ZMod.val_lt i⟩ := by rfl
 
 private lemma dihedralSixToPerm_sr_apply (i : ZMod 6) (k : Fin 6) :
-    dihedralSixToPerm (.sr i) k = -(k + ⟨i.val, ZMod.val_lt i⟩) := rfl
+    dihedralSixToPerm (.sr i) k = -(k + ⟨i.val, ZMod.val_lt i⟩) := by rfl
 
 private lemma dihedralSixToPerm_r_one : dihedralSixToPerm (.r 1) = hexRot := by
   ext k : 1
@@ -317,6 +318,7 @@ private lemma dihedralSixToPerm_sr_zero : dihedralSixToPerm (.sr 0) = hexReflVer
   rw [dihedralSixToPerm_sr_apply, zmod6ToFin6_zero, add_zero, hexReflVert_apply]
 
 /-- Explicit group isomorphism `DihedralGroup 6 ≃* Papers.arxiv_2609_08619.d6PermGroup`. -/
+@[expose]
 def dihedralSixEquivD6PermGroup : DihedralGroup 6 ≃* d6PermGroup where
   toFun g := ⟨dihedralSixToPerm g, by
     rcases g with i | i
@@ -419,14 +421,14 @@ def permAct {α : Type*} (γ : Equiv.Perm (Fin 6)) (v : Fin 6 → α) : Fin 6 �
   fun i ↦ v (γ⁻¹ i)
 
 theorem permAct_def {α : Type*} (γ : Equiv.Perm (Fin 6)) (v : Fin 6 → α) :
-    permAct γ v = fun i ↦ v (γ⁻¹ i) := rfl
+    permAct γ v = fun i ↦ v (γ⁻¹ i) := by rfl
 
 @[simp]
 theorem permAct_apply {α : Type*} (γ : Equiv.Perm (Fin 6)) (v : Fin 6 → α) (i : Fin 6) :
-    permAct γ v i = v (γ⁻¹ i) := rfl
+    permAct γ v i = v (γ⁻¹ i) := by rfl
 
 @[simp]
-theorem permAct_one {α : Type*} (v : Fin 6 → α) : permAct 1 v = v := rfl
+theorem permAct_one {α : Type*} (v : Fin 6 → α) : permAct 1 v = v := by rfl
 
 @[simp]
 theorem permAct_mul {α : Type*} (γ₁ γ₂ : Equiv.Perm (Fin 6)) (v : Fin 6 → α) :
@@ -464,7 +466,7 @@ def IsD6InvariantMatrix (A : Fin 6 → Fin 6 → ℝ) : Prop :=
   ∀ γ ∈ d6PermGroup, ∀ i j : Fin 6, A (γ i) (γ j) = A i j
 
 theorem isD6InvariantMatrix_def (A : Fin 6 → Fin 6 → ℝ) :
-    IsD6InvariantMatrix A = (∀ γ ∈ d6PermGroup, ∀ i j : Fin 6, A (γ i) (γ j) = A i j) := rfl
+    IsD6InvariantMatrix A = (∀ γ ∈ d6PermGroup, ∀ i j : Fin 6, A (γ i) (γ j) = A i j) := by rfl
 
 @[simp]
 theorem isD6InvariantMatrix_iff (A : Fin 6 → Fin 6 → ℝ) :
@@ -602,6 +604,7 @@ section SpatioTemporalSymmetry
 
 /-- Spatial symmetry subgroup $K = \{\gamma \in D_6 : \forall t,\; \gamma \cdot X(t) = X(t)\}$
 of a trajectory $X : \mathbb{R} \to \mathrm{Fin}\;6 \to E$. -/
+@[expose]
 def spatialSymmetrySubgroup {E : Type*} (X : ℝ → Fin 6 → E) : Subgroup d6PermGroup where
   carrier := {γ : d6PermGroup | ∀ t : ℝ, permAct (γ : Equiv.Perm (Fin 6)) (X t) = X t}
   one_mem' t := permAct_one (X t)
@@ -614,7 +617,7 @@ def spatialSymmetrySubgroup {E : Type*} (X : ℝ → Fin 6 → E) : Subgroup d6P
 
 theorem spatialSymmetrySubgroup_def {E : Type*} (X : ℝ → Fin 6 → E) :
     (spatialSymmetrySubgroup X : Set d6PermGroup) =
-      {γ : d6PermGroup | ∀ t : ℝ, permAct (γ : Equiv.Perm (Fin 6)) (X t) = X t} := rfl
+      {γ : d6PermGroup | ∀ t : ℝ, permAct (γ : Equiv.Perm (Fin 6)) (X t) = X t} := by rfl
 
 @[simp]
 theorem mem_spatialSymmetrySubgroup_iff {E : Type*} (X : ℝ → Fin 6 → E) (γ : d6PermGroup) :
@@ -625,6 +628,7 @@ theorem mem_spatialSymmetrySubgroup_iff {E : Type*} (X : ℝ → Fin 6 → E) (�
 $H = \{\gamma \in D_6 : \exists \theta \in \mathbb{R},\; \forall t,\;
 \gamma \cdot X(t + \theta) = X(t)\}$ of a trajectory $X : \mathbb{R} \to \mathrm{Fin}\;6 \to E$.
 -/
+@[expose]
 def spatioTemporalSubgroup {E : Type*} (X : ℝ → Fin 6 → E) : Subgroup d6PermGroup where
   carrier :=
     {γ : d6PermGroup | ∃ θ : ℝ,
@@ -649,7 +653,7 @@ def spatioTemporalSubgroup {E : Type*} (X : ℝ → Fin 6 → E) : Subgroup d6Pe
 theorem spatioTemporalSubgroup_def {E : Type*} (X : ℝ → Fin 6 → E) :
     (spatioTemporalSubgroup X : Set d6PermGroup) =
       {γ : d6PermGroup | ∃ θ : ℝ, ∀ t : ℝ, permAct (γ : Equiv.Perm (Fin 6)) (X (t + θ)) = X t} :=
-  rfl
+  by rfl
 
 @[simp]
 theorem mem_spatioTemporalSubgroup_iff {E : Type*} (X : ℝ → Fin 6 → E) (γ : d6PermGroup) :
@@ -691,7 +695,7 @@ def spatialStabilizer {E : Type*} (v : Fin 6 → E) : Subgroup d6PermGroup where
 
 theorem spatialStabilizer_def {E : Type*} (v : Fin 6 → E) :
     (spatialStabilizer v : Set d6PermGroup) =
-      {γ : d6PermGroup | permAct (γ : Equiv.Perm (Fin 6)) v = v} := rfl
+      {γ : d6PermGroup | permAct (γ : Equiv.Perm (Fin 6)) v = v} := by rfl
 
 @[simp]
 theorem mem_spatialStabilizer_iff {E : Type*} (v : Fin 6 → E) (γ : d6PermGroup) :
@@ -881,7 +885,7 @@ def periodAddSubgroup {E : Type*} (X : ℝ → Fin 6 → E) : AddSubgroup ℝ wh
     exact h.symm
 
 theorem periodAddSubgroup_def {E : Type*} (X : ℝ → Fin 6 → E) :
-    (periodAddSubgroup X : Set ℝ) = {p : ℝ | Function.Periodic X p} := rfl
+    (periodAddSubgroup X : Set ℝ) = {p : ℝ | Function.Periodic X p} := by rfl
 
 @[simp]
 theorem mem_periodAddSubgroup_iff {E : Type*} (X : ℝ → Fin 6 → E) (p : ℝ) :
@@ -901,7 +905,7 @@ noncomputable def minimalPeriod {E : Type*} (X : ℝ → Fin 6 → E) : ℝ :=
   sInf {p : ℝ | 0 < p ∧ Function.Periodic X p}
 
 theorem minimalPeriod_def {E : Type*} (X : ℝ → Fin 6 → E) :
-    minimalPeriod X = sInf {p : ℝ | 0 < p ∧ Function.Periodic X p} := rfl
+    minimalPeriod X = sInf {p : ℝ | 0 < p ∧ Function.Periodic X p} := by rfl
 
 private lemma exists_pos_zmultiples_eq_periodAddSubgroup
     {E : Type*} [TopologicalSpace E] [T2Space E]
@@ -1154,7 +1158,7 @@ def fixedPointSubspace {E : Type*} [AddCommGroup E] [Module ℝ E] (K : Subgroup
 theorem fixedPointSubspace_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     (K : Subgroup d6PermGroup) :
     (fixedPointSubspace (E := E) K : Set (Fin 6 → E)) =
-      {v : Fin 6 → E | ∀ γ ∈ K, permAct (γ : Equiv.Perm (Fin 6)) v = v} := rfl
+      {v : Fin 6 → E | ∀ γ ∈ K, permAct (γ : Equiv.Perm (Fin 6)) v = v} := by rfl
 
 @[simp]
 theorem mem_fixedPointSubspace_iff {E : Type*} [AddCommGroup E] [Module ℝ E]

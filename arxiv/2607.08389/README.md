@@ -1,5 +1,7 @@
 # On $q$-Pre-Lie Algebras (`arXiv:2607.08389v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chengyang Lu and Yanyong Hong, *"On $q$-pre-Lie algebras"* (`arXiv:2607.08389v3`), built on `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms.
 
 All definitions, constructions, lemmas, propositions, theorems, corollaries, and examples of the compiled preprint (`arXiv:2607.08389v3`) are formalized in `Papers/arxiv_2607_08389/` (with Section 4.1's vanishing theorem for commutative $2$-cocycles on simple Lie algebras not isomorphic to $\mathfrak{sl}_2$ formalized in `PaperLib.Algebra.Lie.Cohomology.CommutativeTwoCocycle`).

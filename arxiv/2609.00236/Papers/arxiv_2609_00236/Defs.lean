@@ -278,7 +278,7 @@ lemma PreamblePayloadPool.preamble_apply {L_p M N_p N : ℕ}
     pool.preamble p k =
       pool.sig p ⟨k.1, lt_of_lt_of_le k.2 (Nat.mul_le_mul_left M (Nat.le_add_right N_p N))⟩ := by
   unfold PreamblePayloadPool.preamble
-  rfl
+  exact congrArg (pool.sig p) rfl
 
 /-! ### 3. Three-Slot Asynchronous Received Signal and Preamble Correlator -/
 
@@ -420,7 +420,7 @@ lemma detectsArrival_iff (corrVal Thr_corr : ℝ) :
   Iff.rfl
 
 /-- Adaptive correlation threshold schedule `T : ℕ → ℕ → ℝ` satisfying spatial monotonicity and
-iteration anti-monotonicity (Section II-B.2, Fig. 2 `\label{fig:ThreSet}`). -/
+iteration anti-monotonicity (Section II-B.2, Fig. 2). -/
 structure IsAdaptiveThresholdSchedule (T : ℕ → ℕ → ℝ) : Prop where
   /-- Threshold increases moving right across spatial segments `τ₁ ≤ τ₂`:
   `T_{\tau_1}^{(i)} ≤ T_{\tau_2}^{(i)}`. -/
@@ -429,7 +429,7 @@ structure IsAdaptiveThresholdSchedule (T : ℕ → ℕ → ℝ) : Prop where
   `T_\tau^{(i_2)} ≤ T_\tau^{(i_1)}`. -/
   anti_iteration : ∀ {i₁ i₂ : ℕ} (τ : ℕ), i₁ ≤ i₂ → T i₂ τ ≤ T i₁ τ
 
-/-- ITD/MUD-CRC packet removal step (Section II-B.3, Fig. 3 `\label{fig:ITD/MUD-CRC}`):
+/-- ITD/MUD-CRC packet removal step (Section II-B.3, Fig. 3):
 subtracting reconstructed signals of CRC-verified packets from `y`. -/
 def removeCRCPassedPackets {ι : Type*}
     (detected : Finset ι) (passesCRC : ι → Bool)

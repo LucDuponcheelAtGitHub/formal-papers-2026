@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ton That Quoc Tan, "Independence
-   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v1,
+   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v2,
    https://arxiv.org/abs/2602.12169. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 
 /-!
-# Section 4.3: Cameron–Walker Graphs (`arXiv:2602.12169v1`)
+# Section 4.3: Cameron–Walker Graphs (`arXiv:2602.12169v2`)
 
 Formalizes Section 4.3 on Cameron–Walker graphs, including a direct proof of the Cameron–Walker
 classification and the degree of `h`-polynomials of edge ideals of Cameron–Walker graphs.

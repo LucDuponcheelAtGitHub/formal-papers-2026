@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -12,27 +12,27 @@ Modifications: mathematical statements and proofs translated and
 formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import PaperLib.Analysis.Variational.DirectMethod
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Papers.arxiv_2604_00226.ConstrainedRockafellians
 public import Papers.arxiv_2604_00226.CorruptedFormulation
 public import Papers.arxiv_2604_00226.PerturbationSpaces
-public import Papers.arxiv_2604_00226.Preliminaries
-public import Papers.arxiv_2604_00226.Smoothing
 public import Papers.arxiv_2604_00226.SmoothingStability
 
+import PaperLib.Analysis.Variational.DirectMethod
 import Mathlib.MeasureTheory.Function.LpSeminorm.Count
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Papers.arxiv_2604_00226.Preliminaries
+import Papers.arxiv_2604_00226.Smoothing
 import Papers.arxiv_2604_00226.UncorruptedObjectives
 
 /-!
-# Counterexample for Eq. (4.16) Under a Non-Even Penalty
+# Counterexample for Eq. (4.17) Under a Non-Even Penalty
 
 This module constructs an explicit `L²` counterexample showing that the sign discrepancy in eq.
-(4.16) of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`) breaks weak-strong
+(4.17) of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v2`) breaks weak-strong
 `Γ`-convergence (`TendstoWeakStrongGamma`) when the penalty functional `H` is not even in the
 support-corruption argument.
 
@@ -44,17 +44,17 @@ support-corruption argument.
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{thm:weak-strong-gamma-convergence-result}` and `\label{eq:assumption on corruptions}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Theorem 4.3 and eq. (4.17):
   `Papers.«arxiv-2604.00226».not_weakStrongGamma_of_nonEven_penalty`.
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, `\label{eq:assumption on corruptions}` assumes
+* In `arXiv:2604.00226v2`, eq. (4.17) assumes
   `θ_ε * H(ρ - ρ_ε, η_ε - I) → 0`, whereas the recovery sequence in the proof of
-  `\label{thm:weak-strong-gamma-convergence-result}` evaluates `H(ρ - ρ_ε, I - η_ε)`.
+  Theorem 4.3 evaluates `H(ρ - ρ_ε, I - η_ε)`.
   `not_weakStrongGamma_of_nonEven_penalty` demonstrates on `(ℝ, Measure.dirac 0)` with
-  `H(t, tb) = ‖t‖² + ‖tb‖² + (∫ tb dμ)_+` that eq. (4.16) alone does not imply weak-strong
+  `H(t, tb) = ‖t‖² + ‖tb‖² + (∫ tb dμ)_+` that eq. (4.17) alone does not imply weak-strong
   `Γ`-convergence when `H` is not even.
 -/
 
@@ -67,16 +67,16 @@ namespace Papers.arxiv_2604_00226
 
 section NonEvenPenaltyCounterexample
 
-/-- **Sharpness of eq. (4.16) (non-even penalty counterexample on `L²`)**: on the genuine
+/-- **Sharpness of eq. (4.17) (non-even penalty counterexample on `L²`)**: on the genuine
 Dirac probability space `(ℝ, dirac 0)` (`ℙ = μ = Measure.dirac 0`, `q = q' = 2`), with
 `Z_ad = {0}`, `f₀ = 0`, `s ξ _ = ξ`, `g u = if u = 0 then 0 else M` (`M > 0` large),
 `ζ = chenMangasarianKernel`, `δ = κ = 1`, `ρ = ρ_n = 1`, `idT = 0`,
 `η_n n = -(n + 1)⁻¹ • 1`, `θ n = n + 1`, and non-even penalty
 `H (t, tb) = ‖t‖ ^ 2 + ‖tb‖ ^ 2 + posPart (∫ ξ, tb ξ ∂μ)`, all standing hypotheses of
-Theorem 4.3 together with eq. (4.16) `θ_n * H (ρ - ρ_n, η_n - idT) → 0` hold (and `ρ_n ∈ P_n`,
+Theorem 4.3 together with eq. (4.17) `θ_n * H (ρ - ρ_n, η_n - idT) → 0` hold (and `ρ_n ∈ P_n`,
 `η_n ∈ Q_n` eventually via `eventually_mem_spanningSets`), yet `θ_n * H (ρ - ρ_n, idT - η_n) ↛ 0`
 and weak-strong `Γ`-convergence `TendstoWeakStrongGamma` fails at `((0, 0), (0, 0))`. -/
-theorem not_weakStrongGamma_of_nonEven_penalty :
+theorem not_weakStrongGamma_of_nonEven_penalty : (
     let μ : Measure ℝ := Measure.dirac 0
     let Z_ad : Set ℝ := {0}
     let f₀ : ℝ → EReal := fun _ ↦ 0
@@ -117,7 +117,7 @@ theorem not_weakStrongGamma_of_nonEven_penalty :
       ¬ TendstoWeakStrongGamma
           (fun n ↦ smoothedCorruptedRockafellianOn Z_ad μ 2 2 (finiteMeasureApprox μ Ξtilde n)
             chenMangasarianKernel 1 1 (θ n) f₀ g s (ρ_n n) (η_n n) H (D_t n) (D_tb n))
-          (smoothedRockafellianOn Z_ad μ μ 2 2 chenMangasarianKernel 1 1 f₀ g s) := by
+          (smoothedRockafellianOn Z_ad μ μ 2 2 chenMangasarianKernel 1 1 f₀ g s)) := by
   classical
   dsimp only
   let μ : Measure ℝ := Measure.dirac 0

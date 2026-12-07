@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hassan Ou-azzou, Imad Kissami, and El Houcine Bergou, "Binary Cyclic Gradient Coding: Exact
-Recovery and Robustness to Compression", arXiv:2610.20087 (v1),
-https://arxiv.org/abs/2610.20087v1. Original paper copyright (c) 2026 Hassan Ou-azzou, Imad
+Recovery and Robustness to Compression", arXiv:2610.20087 (v2),
+https://arxiv.org/abs/2610.20087v2. Original paper copyright (c) 2026 Hassan Ou-azzou, Imad
 Kissami, and El Houcine Bergou, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 This module formalizes Theorem 3.6, Equation `\label{eq:nd-succ}`,
 Algorithm 1, and Remark 3.9 from Section 3.1 of Hassan Ou-azzou, Imad Kissami, and El Houcine
 Bergou, *Binary Cyclic
-Gradient Coding: Exact Recovery and Robustness to Compression* (`arXiv:2610.20087v1`,
+Gradient Coding: Exact Recovery and Robustness to Compression* (`arXiv:2610.20087v2`,
 `main.tex`).
 
 ## Main declarations

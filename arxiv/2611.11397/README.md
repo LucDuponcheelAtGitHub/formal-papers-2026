@@ -1,5 +1,7 @@
 # Formalization of *Inverse problem in difference Galois theory* (`arXiv:2611.11397v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ruyong Feng, *Inverse problem in difference Galois theory* (`arXiv:2611.11397v1`, primary source entry [`arXiv:2611.11397`](https://arxiv.org/abs/2611.11397)).
 
 ## Source & Attribution
@@ -46,7 +48,7 @@ Lean 4 formalization of Ruyong Feng, *Inverse problem in difference Galois theor
 | Definition 2.1 (`inverseproblemindifferenceGaloistheory.tex:157`) | `poleSet`, `coeffGroupHopfIdeal`, `coeffGroupHopfIdeal_eq_vanishingIdeal` |
 | Lemma 2.2 (`inverseproblemindifferenceGaloistheory.tex:166`) | `poleSet_repMatrix_subset`, `hasZeroFirstJetAtInfty_repMatrix`, `isSemisimple_repMatrix` |
 | Lemma 2.3 (`inverseproblemindifferenceGaloistheory.tex:183`) | `vecAddVal`, `vecAddVal_smul`, `vecAddVal_mulVec_of_gl`, `IsDiscreteValuationRing.dvrAddValInt`, `dvr_vecAddVal_smul`, `dvr_vecAddVal_mulVec_of_gl`, `orderAtVec_smul`, `orderAtVec_mulVec_of_gl_localRingAt`, `exists_primitive_generator`, `primitive_generator_unique` |
-| Definition (`def_rational_difference_invariant_line`, `tex:234`) | `IsRationalDifferenceInvariantLine` |
+| Definition 2.4 (`tex:234`) | `IsRationalDifferenceInvariantLine` |
 | Theorem 2.5 (`rigidity`, `tex:246`) | `IsRigidityHypothesis`, `rigidity` |
 | Example (`tex:295`) | `example_glTwo_nonconstant_line` |
 | Remarks 2.6–2.7 (`tex:312,315`) | `remark_translation_invariant_iff` |

@@ -20,11 +20,11 @@ public import Papers.arxiv_2608_02103.KernelSemigroup
 public import Papers.arxiv_2608_02103.KozyrevWavelets
 public import Papers.arxiv_2608_02103.MonnaMap
 public import Papers.arxiv_2608_02103.MonnaMeasure
-public import Papers.arxiv_2608_02103.Wavelets
 
 import PaperLib.NumberTheory.Padics.DigitPeriodicity
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.MeanInequalities
+import Papers.arxiv_2608_02103.Wavelets
 import TauCeti.Analysis.Normed.Operator.Exponential
 import TauCeti.MeasureTheory.Function.Lp.CompMeasurePreservingEquiv
 import TauCeti.NumberTheory.Padics.PadicIntegers
@@ -49,7 +49,7 @@ Part 2):
   `monnaIntCollisionSet`, and pull-back process `pullbackJumpProcess` ($X_t^* = \rho^{-1}(X_t)$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -71,11 +71,11 @@ def padicMonnaKernel (f : ℝ → ℝ) (q : I × I) : ℝ :=
 
 /-- Definitional unfolding of `padicMonnaKernel`. -/
 theorem padicMonnaKernel_def (f : ℝ → ℝ) (q : I × I) :
-    padicMonnaKernel p f q = f ‖monnaIntInv p q.1 - monnaIntInv p q.2‖ := rfl
+    padicMonnaKernel p f q = f ‖monnaIntInv p q.1 - monnaIntInv p q.2‖ := by rfl
 
 /-- Pointwise evaluation of `padicMonnaKernel`. -/
 @[simp, grind =] theorem padicMonnaKernel_apply (f : ℝ → ℝ) (x y : I) :
-    padicMonnaKernel p f (x, y) = f ‖monnaIntInv p x - monnaIntInv p y‖ := rfl
+    padicMonnaKernel p f (x, y) = f ‖monnaIntInv p x - monnaIntInv p y‖ := by rfl
 
 /-- $p$-adic sphere $\{z \in \mathbb{Z}_p \mid |z - a|_p = p^{-k}\}$ of radius $p^{-k}$. -/
 def padicSphere (a : ℤ_[p]) (k : ℕ) : Set ℤ_[p] :=
@@ -83,7 +83,7 @@ def padicSphere (a : ℤ_[p]) (k : ℕ) : Set ℤ_[p] :=
 
 /-- Definitional unfolding of `padicSphere`. -/
 theorem padicSphere_def (a : ℤ_[p]) (k : ℕ) :
-    padicSphere p a k = {z : ℤ_[p] | ‖z - a‖ = (p : ℝ) ^ (-(k : ℤ))} := rfl
+    padicSphere p a k = {z : ℤ_[p] | ‖z - a‖ = (p : ℝ) ^ (-(k : ℤ))} := by rfl
 
 private lemma measurableSet_padicSphere (a : ℤ_[p]) (k : ℕ) :
     MeasurableSet (padicSphere p a k) := by
@@ -221,7 +221,7 @@ omit [Fact p.Prime] in
 /-- Definitional unfolding of `padicRadialNormSum`. -/
 theorem padicRadialNormSum_def (f : ℝ → ℝ) :
     padicRadialNormSum p f =
-      (1 - (p : ℝ)⁻¹) * ∑' k : ℕ, (p : ℝ) ^ (-(k : ℤ)) * |f ((p : ℝ) ^ (-(k : ℤ)))| := rfl
+      (1 - (p : ℝ)⁻¹) * ∑' k : ℕ, (p : ℝ) ^ (-(k : ℤ)) * |f ((p : ℝ) ^ (-(k : ℤ)))| := by rfl
 
 /-- Non-negativity of `padicRadialNormSum`. -/
 lemma padicRadialNormSum_nonneg (f : ℝ → ℝ) : 0 ≤ padicRadialNormSum p f :=
@@ -279,7 +279,7 @@ def padicDiffFun (f : ℝ → ℝ) (h : ℤ_[p] → ℂ) (ξ : ℤ_[p]) : ℂ :=
 
 /-- Definitional unfolding of `padicDiffFun`. -/
 theorem padicDiffFun_def (f : ℝ → ℝ) (h : ℤ_[p] → ℂ) (ξ : ℤ_[p]) :
-    padicDiffFun p f h ξ = ∫ η : ℤ_[p], (f ‖ξ - η‖ : ℂ) * (h η - h ξ) ∂padicIntHaar p := rfl
+    padicDiffFun p f h ξ = ∫ η : ℤ_[p], (f ‖ξ - η‖ : ℂ) * (h η - h ξ) ∂padicIntHaar p := by rfl
 
 private lemma measurable_padicRadial_left (f : ℝ → ℝ) (η : ℤ_[p]) :
     Measurable (fun ξ : ℤ_[p] ↦ ‖f ‖ξ - η‖‖ₑ) :=
@@ -446,10 +446,8 @@ lemma memLp_padicDiffFun (f : ℝ → ℝ)
   have hpt (ξ : ℤ_[p]) :
       ‖padicDiffFun p f h₀ ξ‖ₑ ≤ g ξ + ENNReal.ofReal C * ‖h₀ ξ‖ₑ := by
     have hnorm : ‖∫ η : ℤ_[p], (f ‖ξ - η‖ : ℂ) * (h₀ η - h₀ ξ) ∂μ‖ₑ ≤
-        ∫⁻ η : ℤ_[p], ‖(f ‖ξ - η‖ : ℂ) * (h₀ η - h₀ ξ)‖ₑ ∂μ := by
-      by_cases hi : Integrable (fun η : ℤ_[p] ↦ (f ‖ξ - η‖ : ℂ) * (h₀ η - h₀ ξ)) μ
-      · exact eNorm_integral_le_lintegral_eNorm _
-      · rw [integral_undef hi, eNorm_zero]; exact zero_le
+        ∫⁻ η : ℤ_[p], ‖(f ‖ξ - η‖ : ℂ) * (h₀ η - h₀ ξ)‖ₑ ∂μ :=
+      eNorm_integral_le_lintegral_eNorm _
     refine hnorm.trans ?_
     have hle_pt (η : ℤ_[p]) :
         ‖(f ‖ξ - η‖ : ℂ) * (h₀ η - h₀ ξ)‖ₑ ≤
@@ -583,7 +581,7 @@ theorem monnaKernelOpLp_def (f : ℝ → ℝ)
     monnaKernelOpLp p f hf =
       ((monnaPullbackLIE p).symm.toLinearIsometry.toContinuousLinearMap).comp
         ((padicKernelOpLp p f hf).comp
-          (monnaPullbackLIE p).toLinearIsometry.toContinuousLinearMap) := rfl
+          (monnaPullbackLIE p).toLinearIsometry.toContinuousLinearMap) := by rfl
 
 /-- Intertwining diagram of Theorem 3.1 (`teo 4.1`): `P_f ∘ ρ^* = ρ^* ∘ D_f`. -/
 theorem monnaPullbackLIE_monnaKernelOpLp (f : ℝ → ℝ)
@@ -603,18 +601,12 @@ theorem monnaKernelOpLp_coeFn (f : ℝ → ℝ)
   have h1 : (monnaKernelOpLp p f hf u : I → ℂ) =ᵐ[volume]
       (padicKernelOpLp p f hf (monnaPullbackLIE p u) : ℤ_[p] → ℂ) ∘ monnaIntInv p := by
     rw [monnaKernelOpLp_def]
-    dsimp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
-      LinearIsometryEquiv.coe_toLinearIsometry]
-    exact MeasureTheory.Lp.coeFn_compMeasurePreservingₗᵢEquiv_symm ℂ
-      (monnaMod0MeasureIso p).measurePreserving (monnaMod0MeasureIso p).measurePreserving_invFun
-      (monnaMod0MeasureIso p).right_inv_ae (padicKernelOpLp p f hf (monnaPullbackLIE p u))
+    exact monnaPullbackLIE_symm_coeFn p (padicKernelOpLp p f hf (monnaPullbackLIE p u))
   have h2 := (measurePreserving_monnaIntInv p).quasiMeasurePreserving.ae_eq_comp
     (padicKernelOpLp_coeFn p f hf (monnaPullbackLIE p u))
   have hu_int : (monnaPullbackLIE p u : ℤ_[p] → ℂ) =ᵐ[padicIntHaar p]
       (u : I → ℂ) ∘ monnaInt p :=
-    MeasureTheory.Lp.coeFn_compMeasurePreservingₗᵢEquiv ℂ
-      (monnaMod0MeasureIso p).measurePreserving (monnaMod0MeasureIso p).measurePreserving_invFun
-      (monnaMod0MeasureIso p).right_inv_ae u
+    monnaPullbackLIE_coeFn p u
   have hu_ae : ((monnaPullbackLIE p u : ℤ_[p] → ℂ) ∘ monnaIntInv p) =ᵐ[volume] (u : I → ℂ) := by
     filter_upwards [(measurePreserving_monnaIntInv p).quasiMeasurePreserving.ae_eq_comp
       hu_int] with y hy
@@ -651,16 +643,20 @@ theorem monnaKernelOpLp_coeFn (f : ℝ → ℝ)
   dsimp only
   rw [monnaInt_monnaIntInv p y, padicMonnaKernel_apply]
 
-/-- For bounded `f`, `monnaKernelOpLp p f hf` agrees with `kernelOpLpCLM (padicMonnaKernel p f)`. -/
-theorem monnaKernelOpLp_eq_kernelOpLpCLM (f : ℝ → ℝ) {M : ℝ} (hf_bdd : ∀ t, |f t| ≤ M)
+/-- For `f` bounded on `[0, 1]`, `monnaKernelOpLp p f hf` agrees with
+`kernelOpLpCLM (padicMonnaKernel p f)`. -/
+theorem monnaKernelOpLp_eq_kernelOpLpCLM (f : ℝ → ℝ) {M : ℝ}
+    (hf_bdd : ∀ t ∈ Set.Icc (0 : ℝ) 1, |f t| ≤ M)
     (hf : Summable fun k : ℕ ↦ (p : ℝ) ^ (-(k : ℤ)) * |f ((p : ℝ) ^ (-(k : ℤ)))|) :
     monnaKernelOpLp p f hf =
       kernelOpLpCLM (padicMonnaKernel p f) (measurable_padicMonnaKernel p f)
-        (fun _ _ ↦ hf_bdd _) := by
+        (fun x y ↦ (padicMonnaKernel_apply p f x y).symm ▸
+          hf_bdd _ ⟨norm_nonneg _, PadicInt.norm_le_one _⟩) := by
   ext1 u
   have hu := monnaKernelOpLp_coeFn p f hf u
   have hk := kernelOpLpCLM_coeFn (padicMonnaKernel p f) (measurable_padicMonnaKernel p f)
-    (fun _ _ ↦ hf_bdd _) u
+    (fun x y ↦ (padicMonnaKernel_apply p f x y).symm ▸
+      hf_bdd _ ⟨norm_nonneg _, PadicInt.norm_le_one _⟩) u
   exact Lp.ext (hu.trans hk.symm)
 
 end RadialKernelAndOperator
@@ -681,7 +677,7 @@ omit [Fact p.Prime] in
 theorem padicEigenvalue_def (f : ℝ → ℝ) (r : ℕ) :
     padicEigenvalue p f r =
       (1 - (p : ℝ)⁻¹) * ∑ k ∈ Finset.range r, f ((p : ℝ) ^ (-(k : ℤ))) * (p : ℝ) ^ (-(k : ℤ)) +
-        (p : ℝ) ^ (-(r : ℤ)) * f ((p : ℝ) ^ (-(r : ℤ))) := rfl
+        (p : ℝ) ^ (-(r : ℤ)) * f ((p : ℝ) ^ (-(r : ℤ))) := by rfl
 
 private lemma ultrametric_norm_sub_of_lt {x y : ℤ_[p]} (h : ‖y‖ < ‖x‖) : ‖x - y‖ = ‖x‖ := by
   refine le_antisymm ?_ ?_
@@ -1041,7 +1037,7 @@ theorem exp_monnaKernelOpLp_eq_conj (f : ℝ → ℝ)
     (ContinuousLinearMap.compL ℂ _ _ _ Einv).comp
       ((ContinuousLinearMap.compL ℂ _ _ _).flip E)
   have hΦ_apply (T : Lp ℂ 2 (padicIntHaar p) →L[ℂ] Lp ℂ 2 (padicIntHaar p)) :
-      Φ T = Einv.comp (T.comp E) := rfl
+      Φ T = Einv.comp (T.comp E) := by rfl
   have hsP := (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) (t • P)).mapL Φ
   have hsD := NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) (t • D)
   have heq_series : (fun k : ℕ ↦ Φ (((k.factorial : ℂ)⁻¹) • (t • P) ^ k)) =
@@ -1078,12 +1074,13 @@ theorem exp_monnaKernelOpLp_haarWaveletBasisI_none (f : ℝ → ℝ)
     rw [monnaKernelOpLp_haarWaveletBasisI_none, smul_zero])
 
 /-- Countable set of points in $\mathbb{Z}_p$ where `monnaInt` is not injective. -/
-def monnaIntCollisionSet : Set ℤ_[p] :=
+@[expose] def monnaIntCollisionSet : Set ℤ_[p] :=
   {z : ℤ_[p] | ∃ w : ℤ_[p], w ≠ z ∧ monnaInt p w = monnaInt p z}
 
 /-- Definitional unfolding of `monnaIntCollisionSet`. -/
 theorem monnaIntCollisionSet_def :
-    monnaIntCollisionSet p = {z : ℤ_[p] | ∃ w : ℤ_[p], w ≠ z ∧ monnaInt p w = monnaInt p z} := rfl
+    monnaIntCollisionSet p =
+      {z : ℤ_[p] | ∃ w : ℤ_[p], w ≠ z ∧ monnaInt p w = monnaInt p z} := by rfl
 
 /-- `monnaIntCollisionSet p` is countable (hence Haar-null on $\mathbb{Z}_p$). -/
 theorem countable_monnaIntCollisionSet : (monnaIntCollisionSet p).Countable := by
@@ -1109,12 +1106,13 @@ theorem countable_monnaIntCollisionSet : (monnaIntCollisionSet p).Countable := b
     · exact absurd hza (hn a ha)
 
 /-- Pull-back pure-jump process $X_t^* = \rho^{-1}(X_t)$ on $\mathbb{Z}_p$. -/
-noncomputable def pullbackJumpProcess (x : ℤ_[p]) (ω : (ℕ → I) × (ℕ → ℝ)) (t : ℝ) : ℤ_[p] :=
+@[expose] noncomputable def pullbackJumpProcess (x : ℤ_[p]) (ω : (ℕ → I) × (ℕ → ℝ)) (t : ℝ) :
+    ℤ_[p] :=
   monnaIntInv p (jumpProcess (monnaInt p x) ω t)
 
 /-- Definitional unfolding of `pullbackJumpProcess`. -/
 theorem pullbackJumpProcess_def (x : ℤ_[p]) (ω : (ℕ → I) × (ℕ → ℝ)) (t : ℝ) :
-    pullbackJumpProcess p x ω t = monnaIntInv p (jumpProcess (monnaInt p x) ω t) := rfl
+    pullbackJumpProcess p x ω t = monnaIntInv p (jumpProcess (monnaInt p x) ω t) := by rfl
 
 end Theorem3_2_SemigroupAndPullback
 

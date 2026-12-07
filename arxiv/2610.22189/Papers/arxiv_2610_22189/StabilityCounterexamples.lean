@@ -14,6 +14,7 @@ public import Papers.arxiv_2610_22189.BoundaryAndEquilibria
 public import Papers.arxiv_2610_22189.FrictionDissipation
 public import Papers.arxiv_2610_22189.LaminarGrowth
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
@@ -38,7 +39,7 @@ under standard Lean axioms (the flared-pipe variable-area counterexample lives i
    `Θ = 0` while the unique global generalised solution diverges as `w(1/2, k)_4^+ = 2^k ε_0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -105,7 +106,7 @@ private lemma le_csSup_image_Icc {f : ℝ → ℝ} {z₀ : ℝ} (hf : Continuous
 
 private lemma global_sol_zero_drag (G : WellboreGeometry)
     (Hmat : Matrix (Fin 8) (Fin 8) ℝ) (Bmat : Matrix (Fin 8) (Fin 3) ℝ)
-    (hθp : ∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0)
+    (hθp : ∀ z ∈ Icc (0 : ℝ) 1, HasDerivWithinAt G.θp 0 (Icc 0 1) z)
     {U : ℝ → Fin 3 → ℝ} (hU_cont : ContinuousOn U (Ici 0))
     (hU_bd : ∃ MU ≥ 0, ∀ t ≥ 0, ∀ j : Fin 3, |U t j| ≤ MU)
     {w₀ : ℝ → Fin 8 → ℝ} (hw₀_cont : ContinuousOn w₀ (Icc 0 1))
@@ -126,7 +127,7 @@ namespace StabilityCounterexamples
 
 /-- Constant-area, zero-gravity, unit-speed wellbore geometry (`L_s = L_b = β = ρ = E = ρ_s = 1`,
 `g = 0`, `d_p = 1`, `d_{a,i} = 2`, `d_{a,o} = 3`, `d_b = 3`, `θ_p = θ_b = 0`). -/
-def constZeroGravGeometry : WellboreGeometry where
+@[expose] def constZeroGravGeometry : WellboreGeometry where
   Ls := 1; Lb := 1; β := 1; ρ := 1; E := 1; ρs := 1; grav := 0
   dp := fun _ ↦ 1; dai := fun _ ↦ 2; dao := fun _ ↦ 3; db := fun _ ↦ 3
   Aa := fun _ ↦ 5 * Real.pi / 4; Ab := fun _ ↦ 9 * Real.pi / 4
@@ -143,9 +144,13 @@ def constZeroGravGeometry : WellboreGeometry where
   hdb_pos := fun _ _ ↦ by norm_num
   hAa_pos := fun _ _ ↦ by positivity [Real.pi_pos]
   hAb_pos := fun _ _ ↦ by positivity [Real.pi_pos]
-  hdp_c1 := contDiffOn_const; hdai_c1 := contDiffOn_const; hdao_c1 := contDiffOn_const
-  hdb_c1 := contDiffOn_const; hAa_c1 := contDiffOn_const; hAb_c1 := contDiffOn_const
-  hθp_c1 := contDiffOn_const; hθb_cont := continuousOn_const
+  hdp_c1 := by exact contDiffOn_const
+  hdai_c1 := by exact contDiffOn_const
+  hdao_c1 := by exact contDiffOn_const
+  hdb_c1 := by exact contDiffOn_const
+  hAa_c1 := by exact contDiffOn_const
+  hAb_c1 := by exact contDiffOn_const
+  hθp_cont := continuousOn_const; hθb_cont := continuousOn_const
 
 /-- All four characteristic wave speeds of `constZeroGravGeometry` equal `1`. -/
 @[simp]
@@ -201,7 +206,7 @@ theorem constZeroGravGeometry_pdeRiemannSource_zero {n₁ n₂ : ℕ}
   · exact h3
 
 /-- Nonnegative `C^1` bump supported on `[1/8, 3/8]`, peaking with value `1` at `z = 1/4`. -/
-def bump14 (z : ℝ) : ℝ :=
+@[expose] def bump14 (z : ℝ) : ℝ :=
   if z ∈ Icc (1 / 8 : ℝ) (3 / 8) then Real.sin (4 * Real.pi * (z - 1 / 8)) ^ 2 else 0
 
 private theorem bump14_eq_clamp :
@@ -393,7 +398,7 @@ theorem counterexample_initial_wave_collision_l2 :
       change StabilityCounterexamples.bump14 z ^ 2 +
         StabilityCounterexamples.bump14 (1 - (1 - z)) ^ 2 ≤ 2
       nlinarith [b1.1, b1.2, b2.1, b2.2]
-  have hgwp := global_sol_zero_drag G 0 0 (fun z _ ↦ derivWithin_const_apply 0 z)
+  have hgwp := global_sol_zero_drag G 0 0 (fun z _ ↦ hasDerivWithinAt_const z (Icc (0 : ℝ) 1) 0)
     (U := (0 : ℝ → Fin 3 → ℝ)) continuousOn_const ⟨0, le_rfl, fun _ _ _ ↦ by simp⟩
     hw₀_cont.continuousOn (by simpa only [linearBoundaryMap_zero_zero, Pi.zero_apply] using hcompat)
   simp only [linearBoundaryMap_zero_zero] at hgwp
@@ -526,7 +531,8 @@ theorem counterexample_boundary_wave_collision_l2 :
         exact (StabilityCounterexamples.bump14_mem_Icc (1 - t)).2
       · norm_num⟩
   obtain ⟨X, w, hglob, huniq⟩ := global_sol_zero_drag G 0
-    StabilityCounterexamples.boundaryCollisionBmat (fun z _ ↦ derivWithin_const_apply 0 z)
+    StabilityCounterexamples.boundaryCollisionBmat
+    (fun z _ ↦ hasDerivWithinAt_const z (Icc (0 : ℝ) 1) 0)
     hU_cont.continuousOn hU_bd (w₀ := 0) continuousOn_const hcompat
   have hhp : hitPos G.waveSpeed 3 (3 / 4) 1 = 1 / 4 := by
     simp [hitPos_eq, G, StabilityCounterexamples.constZeroGravGeometry_waveSpeed]; norm_num
@@ -647,7 +653,8 @@ theorem counterexample_signed_eta_instability {ε₀ : ℝ} (hε₀ : 0 < ε₀)
       have hnn : 0 ≤ ε₀ * Real.sin (Real.pi * z) ^ 2 := mul_nonneg hε₀.le (sq_nonneg _)
       rw [h1, h2, show (0 : ℝ) ^ 2 = 0 by norm_num, add_zero, Real.sqrt_sq hnn]; exact hle
   obtain ⟨X, w, hglob, huniq⟩ := global_sol_zero_drag G
-    StabilityCounterexamples.expandingBdryHmat 0 (fun z _ ↦ derivWithin_const_apply 0 z)
+    StabilityCounterexamples.expandingBdryHmat 0
+    (fun z _ ↦ hasDerivWithinAt_const z (Icc (0 : ℝ) 1) 0)
     continuousOn_const ⟨0, le_rfl, fun _ _ _ ↦ by simp⟩ hw₀_cont.continuousOn hcompat
   have hbdry1 : ∀ k : ℕ, w 1 ((k : ℝ) + 1 / 2) 3 = 2 ^ k * ε₀ := by
     intro k; induction k with

@@ -51,8 +51,8 @@ Gharakhloo and Witte (`arXiv:2607.00231v1`). All results are proved under standa
 
 ## Source correspondence
 
-* Section 1 `\ref{thm P}`, Section 2 `\eqref{h2m-1 from Y}`--`\eqref{h2m-2 from Y}`,
-  Section 6.1 `\eqref{asymp G zero0}`--`\eqref{G addidtive jump}`.
+* Section 1 Theorem 3, Section 2 Eqs. (52)--(53),
+  Section 6.1 Eqs. (188)--(218).
 
 ## Formalization notes
 
@@ -1175,7 +1175,7 @@ theorem matrixY_asymptotic_with_Y2 {w : ℂ → ℂ} (hw : CircleIntegrable w 0 
 
 end MatrixAAndY2
 
-/-! ### Forward Verification of Theorem `\ref{thm P}` (`matrixY_isYRHPSolution`) -/
+/-! ### Forward Verification of Theorem 3 (`matrixY_isYRHPSolution`) -/
 
 section ForwardTheorem
 
@@ -1292,7 +1292,7 @@ theorem matrixY_differentiableOn {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
   rw [hfun]
   exact DifferentiableOn.fun_sum fun k _ ↦ (differentiableOn_const _).mul (hXi k j)
 
-/-- Theorem `\ref{thm P}`: when the four moment determinants `detD ... (2 * m)`,
+/-- Theorem 3: when the four moment determinants `detD ... (2 * m)`,
 `detD ... (2 * m - 1)`, `detD ... (2 * m - 2)`, and `detD ... (r - 2) (2 * m - 1)` are nonzero
 for an `α`-Hölder weight `w` with `α ∈ (0, 1)` and `1 ≤ m`, `matrixY w r m` satisfies
 `IsYRHPSolution w m r`. -/

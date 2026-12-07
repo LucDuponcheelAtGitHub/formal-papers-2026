@@ -1,5 +1,7 @@
 # Mini-Batch Stochastic Krasnosel'skiĭ-Mann Algorithm for Nonexpansive Fixed Point Problems (`arXiv:2604.06909v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies and modeling clarifications identified in the compiled LaTeX source of Hideaki Iiduka, *Mini-Batch Stochastic Krasnosel'skiĭ-Mann Algorithm for Nonexpansive Fixed Point Problems* (`arXiv:2604.06909v1`, `iiduka2026_v1.tex`) during formal verification in Lean 4, together with formalized counterexamples, RHS-discrepancy checks, and adjusted formulations under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

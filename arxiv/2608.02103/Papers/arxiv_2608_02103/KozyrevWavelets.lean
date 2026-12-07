@@ -38,7 +38,7 @@ Section 2 (L415–440) and Section 3.1 (L655–696) of Bradley, Halwas, Nitsche,
 axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -65,6 +65,7 @@ lemma measurableSet_haarCellI (r : ℕ) (n : Fin (p ^ r)) : MeasurableSet (haarC
 
 private lemma haarCell_neg_subset_Ico {r n : ℕ} (hn : n < p ^ r) :
     haarCell p (-(r : ℤ)) n ⊆ Set.Ico (0 : ℝ) 1 := by
+  rw [haarCell_def]
   rintro x ⟨hlo, hhi⟩
   have hpr : (0 : ℝ) ≤ (p : ℝ) ^ (-(r : ℤ)) := zpow_nonneg (hp0'' p).le _
   have hn1 : (n : ℝ) + 1 ≤ (p : ℝ) ^ r := by
@@ -352,6 +353,7 @@ theorem orthogonal_span_haarWaveletILp_eq_bot :
       · push Not at hN
         have hdisj : Disjoint (haarCell p R N) (Set.Ico (0 : ℝ) 1) := by
           refine Set.disjoint_left.mpr fun x hx1 hx2 ↦ ?_
+          rw [haarCell_def] at hx1
           have h1 : (1 : ℝ) ≤ (N : ℝ) * (p : ℝ) ^ R := by
             have hNr : (p : ℝ) ^ r ≤ N := by rw [← Nat.cast_pow]; exact_mod_cast hN
             calc (1 : ℝ) = (p : ℝ) ^ r * (p : ℝ) ^ R := by
@@ -397,10 +399,12 @@ theorem orthogonal_span_haarWaveletILp_eq_bot :
           · have hxIco : x ∈ Set.Ico (0 : ℝ) 1 := ⟨hxI.1, lt_of_le_of_ne hxI.2 hx1⟩
             have hpR1 : (1 : ℝ) ≤ (p : ℝ) ^ (R - 1) := one_le_zpow₀ (hp1'' p).le (by omega)
             have h0mem : x ∈ haarCell p (R - 1) (p * 0 + 0) := by
+              rw [haarCell_def]
               refine ⟨by simpa using hxIco.1, ?_⟩
               simpa using lt_of_lt_of_le hxIco.2 hpR1
             have hother (ℓ : Fin p) (hℓ : ℓ ≠ 0) : x ∉ haarCell p (R - 1) (p * 0 + ℓ.1) := by
               intro hm
+              rw [haarCell_def] at hm
               have h1le : (1 : ℝ) ≤ ℓ.1 := by
                 exact_mod_cast Nat.pos_of_ne_zero (Fin.val_ne_of_ne hℓ)
               have hle : (1 : ℝ) ≤ ((p * 0 + ℓ.1 : ℕ) : ℝ) * (p : ℝ) ^ (R - 1) := by
@@ -448,6 +452,7 @@ theorem orthogonal_span_haarWaveletILp_eq_bot :
         rw [heq_int, hf_orth none, mul_zero]
       · have hdisj : Disjoint (haarCell p R N) (Set.Ico (0 : ℝ) 1) := by
           refine Set.disjoint_left.mpr fun x hx1 hx2 ↦ ?_
+          rw [haarCell_def] at hx1
           have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast Nat.pos_of_ne_zero hN0
           have hpR1 : (1 : ℝ) ≤ (p : ℝ) ^ R := one_le_zpow₀ (hp1'' p).le (by omega)
           have h1 : (1 : ℝ) ≤ (N : ℝ) * (p : ℝ) ^ R := by nlinarith
@@ -532,7 +537,7 @@ def kozyrevWaveletBasisI :
 
 theorem kozyrevWaveletBasisI_none :
     (kozyrevWaveletBasisI p none : ℤ_[p] → ℂ) =ᵐ[padicIntHaar p] 1 := by
-  rw [kozyrevWaveletBasisI_apply, haarWaveletBasisI_apply]
+  rw [kozyrevWaveletBasisI_apply, monnaPullbackLIE_def, haarWaveletBasisI_apply]
   have h1 := MeasureTheory.Lp.coeFn_compMeasurePreservingₗᵢEquiv ℂ
     (monnaMod0MeasureIso p).measurePreserving (monnaMod0MeasureIso p).measurePreserving_invFun
     (monnaMod0MeasureIso p).right_inv_ae (haarWaveletILp p none)
@@ -554,7 +559,7 @@ theorem kozyrevWaveletInt_def (r : ℕ) (a : ℤ_[p]) (j : Fin (p - 1)) (z : ℤ
       if ‖z - a‖ ≤ (p : ℝ) ^ (-(r : ℤ)) then
         Complex.ofReal ((p : ℝ) ^ ((r : ℝ) / 2)) *
           padicWaveletChar p ((j.1 + 1 : ℕ) : ℤ) (z.digit r : ℤ)
-      else 0 := rfl
+      else 0 := by rfl
 
 private lemma measurable_kozyrevWaveletInt (r : ℕ) (a : ℤ_[p]) (j : Fin (p - 1)) :
     Measurable (kozyrevWaveletInt p r a j) := by
@@ -634,7 +639,7 @@ lemma padicRevDigits_padicRevDigits {r a : ℕ} (ha : a < p ^ r) :
     simp [d, hi]
   calc padicRevDigits p r (padicRevDigits p r a)
       = ∑ i ∈ Finset.range r, ((padicRevDigits p r a : ℕ) : ℤ_[p]).digit i *
-          p ^ (r - 1 - i) := rfl
+          p ^ (r - 1 - i) := by rw [padicRevDigits_def]
     _ = ∑ i ∈ Finset.range r, (a : ℤ_[p]).digit (r - 1 - i) * p ^ (r - 1 - i) :=
         Finset.sum_congr rfl fun i hi ↦ by rw [hdig i (Finset.mem_range.mp hi)]
     _ = ∑ i ∈ Finset.range r, (a : ℤ_[p]).digit i * p ^ i :=
@@ -649,12 +654,13 @@ theorem kozyrevWaveletBasisI_some_eq (r : ℕ) (n : Fin (p ^ r)) (j : Fin (p - 1
   have ha : a < p ^ r := padicRevDigits_lt p n.2
   have hrev : padicRevDigits p r a = n.1 := padicRevDigits_padicRevDigits p n.2
   ext1
-  rw [kozyrevWaveletBasisI_apply, haarWaveletBasisI_apply]
+  rw [kozyrevWaveletBasisI_apply, monnaPullbackLIE_def, haarWaveletBasisI_apply]
   have h1 := MeasureTheory.Lp.coeFn_compMeasurePreservingₗᵢEquiv ℂ
     (monnaMod0MeasureIso p).measurePreserving (monnaMod0MeasureIso p).measurePreserving_invFun
     (monnaMod0MeasureIso p).right_inv_ae (haarWaveletILp p (some ⟨r, n, j⟩))
   have h2 := (monnaMod0MeasureIso p).measurePreserving.quasiMeasurePreserving.ae_eq_comp
     (haarWaveletILp_some_coeFn p r n j)
+  conv at h2 => rhs; rw [monnaMod0MeasureIso_toFun]
   have hbad : padicIntHaar p
       (Set.range (fun b : Fin (p ^ (r + 1)) ↦ (b.1 : ℤ_[p]) - (p : ℤ_[p]) ^ (r + 1))) = 0 := by
     rw [Set.range_eq_iUnion]
@@ -739,6 +745,7 @@ theorem kozyrevWaveletBasisI_some_eq (r : ℕ) (n : Fin (p ^ r)) (j : Fin (p - 1
           rw [hmonna, hrev_b, hz'_monna, hpr1, Nat.cast_add, Nat.cast_mul]
           field_simp [hp_pos.ne', hpr_pos.ne']
           ring
+        rw [haarCell_def]
         refine ⟨?_, ?_⟩
         · rw [hval]; exact mul_le_mul_of_nonneg_right (by linarith) (zpow_nonneg hp_pos.le _)
         · rw [hval]; exact mul_lt_mul_of_pos_right (by linarith) (zpow_pos hp_pos _)
@@ -760,6 +767,7 @@ theorem kozyrevWaveletBasisI_some_eq (r : ℕ) (n : Fin (p ^ r)) (j : Fin (p - 1
         rw [padicRevDigits_padicRevDigits p hb] at h1'
         exact hba h1'
       have hnot_cell : (monnaInt p z : ℝ) ∉ haarCell p (-(r : ℤ)) n.1 := by
+        rw [haarCell_def]
         rintro ⟨hlo, hhi⟩
         have hpr_pos : (0 : ℝ) < (p : ℝ) ^ r := pow_pos (hp0'' p) r
         have hlo' : (n.1 : ℝ) ≤ (padicRevDigits p r b : ℝ) + (monnaInt p z' : ℝ) := by

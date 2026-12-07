@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Tavakoli, Thinh Nguyen, Bella Bose,
-   "Combinatorial Capacity Bounds for the $q$-ary Deletion Channel", arXiv:2607.19559 (v1),
-   https://arxiv.org/abs/2607.19559v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Combinatorial Capacity Bounds for the $q$-ary Deletion Channel", arXiv:2607.19559 (v2),
+   https://arxiv.org/abs/2607.19559v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,11 +19,11 @@ import all PaperLib.InformationTheory.ChannelCapacity.DeletionChannel.Capacity
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Entropy Bounds and Capacity Sandwich (`arXiv:2607.19559v1`)
+# Entropy Bounds and Capacity Sandwich (`arXiv:2607.19559v2`)
 
 This module formalizes Section 3 (`\label{sec:bounds}`, *Main Results 1: Entropy Bounds and
 Capacity Sandwich*) of Hassan Tavakoli, Thinh Nguyen, and Bella Bose, *"Combinatorial Capacity
-Bounds for the $q$-ary Deletion Channel"* (`arXiv:2607.19559v1`), under standard Lean axioms on
+Bounds for the $q$-ary Deletion Channel"* (`arXiv:2607.19559v2`), under standard Lean axioms on
 top of `Papers.arxiv_2607_19559.Model`:
 
 1. **Row-sum and column-sum identities**: establishes the fixed-input row sum
@@ -94,7 +94,7 @@ top of `Papers.arxiv_2607_19559.Model`:
 ## Source correspondence
 
 Corresponds to Section 3 of
-`CameraReadyDC.tex` (`arXiv:2607.19559v1`):
+`CameraReadyDC.tex` (`arXiv:2607.19559v2`):
 
 * `\label{lem:rowsum}`: `rowSum_identity`, `rowSum_boundedWord_identity`.
 * `\label{lem:colsum}`: `colSum_identity`, `colSum_boundedWord_identity`.

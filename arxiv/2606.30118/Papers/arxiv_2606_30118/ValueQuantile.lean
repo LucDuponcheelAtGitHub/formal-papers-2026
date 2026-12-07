@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jung-hun Kim, Vianney Perchet, "Effective
-   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v1),
+   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v2),
    https://arxiv.org/abs/2606.30118. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Topology.MetricSpace.Sequences
 # Strict Separation Between Static-Value and Single-Quantile Threshold Policies
 
 This module completes Proposition 10 of
-`arXiv:2606.30118v1` (`comparision_value_quantile.tex`, Appendix A.1), proving that on the
+`arXiv:2606.30118v2` (`comparision_value_quantile.tex`, Appendix A.1), proving that on the
 canonical two-point discounted i.i.d. reward process with `twoPointUniformMeasure`, **every**
 sequence of static observed-value threshold rules `staticValueStoppingTime` with arbitrary
 thresholds and tie-breaking probabilities has asymptotic competitive ratio strictly below

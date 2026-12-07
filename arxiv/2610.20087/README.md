@@ -1,7 +1,9 @@
-# Binary Cyclic Gradient Coding: Exact Recovery and Robustness to Compression (`arXiv:2610.20087v1`)
+# Binary Cyclic Gradient Coding: Exact Recovery and Robustness to Compression (`arXiv:2610.20087v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Hassan Ou-azzou, Imad Kissami, and El Houcine Bergou, *"Binary Cyclic
-Gradient Coding: Exact Recovery and Robustness to Compression"* (`arXiv:2610.20087v1`).
+Gradient Coding: Exact Recovery and Robustness to Compression"* (`arXiv:2610.20087v2`).
 
 ## Formalization Notes
 
@@ -9,7 +11,7 @@ None.
 
 All mathematical statements, definitions, lemmas, propositions, theorems, corollaries, algorithms,
 remarks, and concrete worked examples formalized from `main.tex`
-(`arXiv:2610.20087v1`, Sections 2–4) are mathematically sound under the paper's stated hypotheses.
+(`arXiv:2610.20087v2`, Sections 2–4) are mathematically sound under the paper's stated hypotheses.
 
 ## Source & Attribution
 
@@ -19,7 +21,7 @@ remarks, and concrete worked examples formalized from `main.tex`
 - **Copyright**: Copyright © 2026 Hassan Ou-azzou, Imad Kissami, and El Houcine Bergou (retained
   by the authors under CC BY 4.0)
 - **Source**: [https://arxiv.org/abs/2610.20087](https://arxiv.org/abs/2610.20087)
-  (`arXiv:2610.20087v1`, `cs.IT` / `math.IT`, submitted `2026-10-25`, updated `2026-10-27`)
+  (`arXiv:2610.20087v2`, `cs.IT` / `math.IT`, submitted `2026-10-25`, updated `2026-10-27`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (legal code:
@@ -42,7 +44,7 @@ remarks, and concrete worked examples formalized from `main.tex`
 
 - **Scope**: Every mathematical definition, construction, lemma, proposition, theorem, corollary,
   algorithm, remark, and concrete worked example in Sections 2–4 of
-  `main.tex` (`arXiv:2610.20087v1`) is formalized in
+  `main.tex` (`arXiv:2610.20087v2`) is formalized in
   `namespace Papers.arxiv_2610_20087` using canonical shared mathematical structures from
   `Mathlib`, `TauCeti`, and `PaperLib` (`Matrix.rowCirculant`, `Matrix.kronecker`,
   `TauCeti.LinearCode`, `Matrix.generatedBy`, `TauCeti.cyclicShiftPerm`, `TauCeti.IsCyclicCode`,
@@ -55,7 +57,7 @@ remarks, and concrete worked examples formalized from `main.tex`
 
 ## Module Map & Source Correspondence
 
-| Source (`main.tex`, `arXiv:2610.20087v1`) | Lean Module | Key Declarations (`Papers.arxiv_2610_20087.*`) |
+| Source (`main.tex`, `arXiv:2610.20087v2`) | Lean Module | Key Declarations (`Papers.arxiv_2610_20087.*`) |
 |:--- |:--- |:--- |
 | Section 2 (`\label{Sec_Prelim}`, Definition 2.1 `\label{B-span}`, Proposition 2.3 `\label{prop:partition-sum}`) | `Papers/arxiv_2610_20087/Framework.lean` | `empiricalLoss`, `hasFDerivAt_empiricalLoss`, `partialGrad`, `fullGrad`, `encodedGrad`, `IsDecodingVector`, `decodedGrad_eq_fullGrad`, `CanRecoverAtSize`, `IsExactRecoveryThreshold`, `SatisfiesBSpan`, `IsBinaryMatrix`, `IsFinsetPartition`, `exists_class_subset_and_indicatorVec_vecMul_of_isFinsetPartition`, `frcBlockMatrix_eq_kronecker`, `frcMatrix_eq_kronecker`, `frcPermMatrix_eq_kronecker`, `isPermEquivalent_frcMatrix_frcPermMatrix` |
 | Section 3.1 (`\label{Sec_divisible}`, Lemma 3.1 `\label{lem:class-size}`, Proposition 3.2 `\label{Prop_Kshift}`, Definition 3.3 `\label{Def_cyclic-support}`, Proposition 3.4 `\label{partition1}`, Proposition 3.5 `\label{prop:balance}`) | `Papers/arxiv_2610_20087/BCGCEncoding.lean` | `bcgcClass`, `card_bcgcClass_eq_ite`, `isFinsetPartition_bcgcClass`, `cyclicShiftSet`, `bcgcClass_succ_eq_cyclicShiftSet_of_dvd`, `bcgcSupportLen_eq_piecewise`, `bcgcSupport`, `bcgcMatrix`, `bcgcMatrix_row_eq_rowCirculant_of_lt`, `bcgcMatrix_eq_rowCirculant_of_dvd`, `sum_bcgcClass_bcgcMatrix_eq_onesVec`, `satisfiesBSpan_bcgcMatrix`, `nnzr`, `hammingNorm_bcgcMatrix_col`, `nnzr_bcgcMatrix`, `mul_add_one_le_nnzr_of_satisfiesBSpan` |

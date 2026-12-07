@@ -1,5 +1,7 @@
 # On the $m$-Graph of a Finite Abelian Group (`arXiv:2601.10830`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Ayman Badawi, *On the $m$-graph of a finite Abelian Group* (`arXiv:2601.10830`, `v2`, submitted `2026-01-15`, updated `2026-01-19`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 (`v4.36.0`) of Ayman Badawi, *On the $m$-graph of a fini
 - **Title**: *On the $m$-graph of a finite Abelian Group*
 - **Author(s)**: Ayman Badawi
 - **Copyright**: Copyright © 2026 Ayman Badawi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.10830 (`arXiv:2601.10830`, `v2`)
+- **Source**: https://arxiv.org/abs/2601.10830 (`arXiv:2601.10830v1`, `v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

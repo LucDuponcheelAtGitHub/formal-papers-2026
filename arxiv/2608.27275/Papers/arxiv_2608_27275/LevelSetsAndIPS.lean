@@ -22,7 +22,7 @@ Conditional multilevel expectation decompositions, active level-set hierarchies,
 and McKean interaction representations, and reversible subset accept–reject Markov transitions from
 Rubén Aylwin and José Pinto, *A Multilevel Interacting Particle System Method for the estimation of
 Failure Probabilities* (`arXiv:2608.27275v1`, Section 1.2 and Sections 4.1--4.3 up to
-).
+Eq. (25)).
 
 ## Main declarations
 
@@ -88,11 +88,10 @@ Failure Probabilities* (`arXiv:2608.27275v1`, Section 1.2 and Sections 4.1--4.3 
 ## Source correspondence
 
 - `article_arx.tex` (`arXiv:2608.27275v1`):
-  -  (lines 139--158): `invariant_iff_measureReal_eq_integral`,
+  - Section 1.2 (lines 139--158): `invariant_iff_measureReal_eq_integral`,
     `markovChainPathMeasure`,
     `map_eval_last_markovChainPathMeasure_of_invariant`.
-  -  (line 462, , ,
-    , , , ):
+  - Section 4.1 (line 462; Eqs. (18)--(21), Propositions 12 and 13):
     `integral_failureIndicator_eq_sum_mlmcLevelDiff`,
     `measureReal_lt_zero_eq_sum_mlmcLevelDiff_failureIndicator`,
     `failureIndicator_succ_sub_eq_zero_of_abs_gt`,
@@ -107,8 +106,8 @@ Failure Probabilities* (`arXiv:2608.27275v1`, Section 1.2 and Sections 4.1--4.3 
     `exists_measureReal_mlipsActiveSet_le`,
     `exists_subseq_tendsto_zero_of_mem_mlipsActiveSet`,
     `exists_subseq_tendsto_zero_of_mem_mlipsActiveSet_compact`.
-  -  and  (, ,
-    , , lines 559--702):
+  - Section 4.2 and Section 4.3 (Definition 14, Eq. (22), Remark 15, Eq. (25),
+    lines 559--702):
     `measureEval_feynmanKacUnnormFlow_eq_path_integral`,
     `feynmanKacFlow_eq_smul_feynmanKacUnnormFlow`,
     `measureEval_feynmanKacFlow_eq_div_unnorm`,
@@ -125,8 +124,8 @@ Failure Probabilities* (`arXiv:2608.27275v1`, Section 1.2 and Sections 4.1--4.3 
 - **Conditional-measure index in the motivating prose of Section 4.3 (`arXiv:2608.27275v1`,
   lines 684, 693)**: For $1$-indexed $\mu$-reversible proposals
   $\{\widetilde{M}_\ell\}_{\ell \in \mathbb{N}}$, Section 4.3 states that $\mu_\ell$ is
-  $\widetilde{M}_\ell$-invariant (line 684) and that $M_\ell$ in  preserves
-  $\mu$ and $\mu_\ell$ (line 693). Because  restricts proposals to
+  $\widetilde{M}_\ell$-invariant (line 684) and that $M_\ell$ in Eq. (25) preserves
+  $\mu$ and $\mu_\ell$ (line 693). Because Eq. (25) restricts proposals to
   $\mathcal{A}_{\ell - 1}$, the conditional measure preserved by $M_\ell$ is
   $\mu_{\ell - 1} = \mu(\cdot \mid \mathcal{A}_{\ell - 1})$ rather than $\mu_\ell$ (matching
   Proposition 1 of Cérou et al., 2012, and lines 698--699), while unconstrained $\mu$-reversible
@@ -135,7 +134,7 @@ Failure Probabilities* (`arXiv:2608.27275v1`, Section 1.2 and Sections 4.1--4.3 
   in `invariant_subsetAcceptRejectKernel_cond`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter MeasureTheory Set
 open scoped ENNReal ProbabilityTheory Topology
@@ -177,9 +176,9 @@ def condLevelSet (A : ℕ → Set P) : ℕ → Set P
 
 lemma condLevelSet_def (A : ℕ → Set P) (ℓ : ℕ) :
     condLevelSet A ℓ = if ℓ = 0 then Set.univ else A (ℓ - 1) := by cases ℓ <;> rfl
-@[simp, grind =] lemma condLevelSet_zero (A : ℕ → Set P) : condLevelSet A 0 = Set.univ := rfl
+@[simp, grind =] lemma condLevelSet_zero (A : ℕ → Set P) : condLevelSet A 0 = Set.univ := by rfl
 @[simp, grind =] lemma condLevelSet_succ (A : ℕ → Set P) (ℓ : ℕ) :
-    condLevelSet A (ℓ + 1) = A ℓ := rfl
+    condLevelSet A (ℓ + 1) = A ℓ := by rfl
 lemma condLevelSet_of_pos (A : ℕ → Set P) {ℓ : ℕ} (hℓ : 0 < ℓ) :
     condLevelSet A ℓ = A (ℓ - 1) := by cases ℓ with | zero => omega | succ _ => rfl
 
@@ -315,7 +314,8 @@ noncomputable def finiteActiveLevelSet (GApprox : ℕ → P → ℝ) (CG α q : 
 
 lemma finiteActiveLevelSet_def (GApprox : ℕ → P → ℝ) (CG α q : ℝ) (L : ℕ) (β : ℕ → ℝ) (ℓ : ℕ) :
     finiteActiveLevelSet GApprox CG α q L β ℓ =
-      {y : P | |GApprox ℓ y| ≤ CG * (α ^ q + 1) * (∑ j ∈ Ico ℓ L, α ^ (q * (j : ℝ))) + β ℓ} := rfl
+      {y : P | |GApprox ℓ y| ≤ CG * (α ^ q + 1) * (∑ j ∈ Ico ℓ L, α ^ (q * (j : ℝ))) + β ℓ} := by
+  rfl
 @[simp, grind =] lemma mem_finiteActiveLevelSet {GApprox : ℕ → P → ℝ} {CG α q : ℝ} {L : ℕ}
     {β : ℕ → ℝ} {ℓ : ℕ} {y : P} :
     y ∈ finiteActiveLevelSet GApprox CG α q L β ℓ ↔
@@ -372,7 +372,8 @@ noncomputable def mlipsTailBeta (CG α q : ℝ) (L : ℕ) : ℝ :=
   CG * (α ^ q + 1) * ∑' j : ℕ, α ^ (q * ((L + j : ℕ) : ℝ))
 
 lemma mlipsTailBeta_def (CG α q : ℝ) (L : ℕ) :
-    mlipsTailBeta CG α q L = CG * (α ^ q + 1) * ∑' j : ℕ, α ^ (q * ((L + j : ℕ) : ℝ)) := rfl
+    mlipsTailBeta CG α q L = CG * (α ^ q + 1) * ∑' j : ℕ, α ^ (q * ((L + j : ℕ) : ℝ)) := by
+  rfl
 
 /-- $L$-independent active level set $\mathcal{A}_\ell = \{y \in \mathcal{P} \mid |G_\ell(y)| \le
 C_G(\alpha^q + 1) \sum_{j = 0}^\infty \alpha^{q(\ell + j)}\}$. -/
@@ -381,7 +382,8 @@ noncomputable def mlipsActiveSet (GApprox : ℕ → P → ℝ) (CG α q : ℝ) (
 
 lemma mlipsActiveSet_def (GApprox : ℕ → P → ℝ) (CG α q : ℝ) (ℓ : ℕ) :
     mlipsActiveSet GApprox CG α q ℓ =
-      {y : P | |GApprox ℓ y| ≤ CG * (α ^ q + 1) * ∑' j : ℕ, α ^ (q * ((ℓ + j : ℕ) : ℝ))} := rfl
+      {y : P | |GApprox ℓ y| ≤ CG * (α ^ q + 1) * ∑' j : ℕ, α ^ (q * ((ℓ + j : ℕ) : ℝ))} := by
+  rfl
 @[simp, grind =] lemma mem_mlipsActiveSet {GApprox : ℕ → P → ℝ} {CG α q : ℝ} {ℓ : ℕ} {y : P} :
     y ∈ mlipsActiveSet GApprox CG α q ℓ ↔
       |GApprox ℓ y| ≤ CG * (α ^ q + 1) * ∑' j : ℕ, α ^ (q * ((ℓ + j : ℕ) : ℝ)) := Iff.rfl
@@ -639,13 +641,15 @@ noncomputable def markovChainPathMeasure (μ : Measure P) (M : ℕ → Kernel P 
         (fun p : (Fin (ℓ + 1) → P) × P ↦ Fin.snoc (α := fun _ ↦ P) p.1 p.2)
 
 @[simp] lemma markovChainPathMeasure_zero (μ : Measure P) (M : ℕ → Kernel P P) :
-    markovChainPathMeasure μ M 0 = μ.map (fun x _ ↦ x) := rfl
+    markovChainPathMeasure μ M 0 = μ.map (fun x _ ↦ x) := by
+  rfl
 @[simp] lemma markovChainPathMeasure_succ (μ : Measure P) (M : ℕ → Kernel P P) (ℓ : ℕ) :
     markovChainPathMeasure μ M (ℓ + 1) =
       ((markovChainPathMeasure μ M ℓ) ⊗ₘ
         Kernel.comap (M ℓ) (fun x : Fin (ℓ + 1) → P ↦ x (Fin.last ℓ))
           (measurable_pi_apply (Fin.last ℓ))).map
-        (fun p : (Fin (ℓ + 1) → P) × P ↦ Fin.snoc (α := fun _ ↦ P) p.1 p.2) := rfl
+        (fun p : (Fin (ℓ + 1) → P) × P ↦ Fin.snoc (α := fun _ ↦ P) p.1 p.2) := by
+  rfl
 
 /-- `markovChainPathMeasure μ M ℓ` is a probability measure whenever $\mu$ is a probability measure
 and every transition $M_k$ is a Markov kernel. -/
@@ -917,16 +921,19 @@ noncomputable def feynmanKacSelectionKernel (G : P → ℝ) (η : Measure P) : K
   Kernel.const P (boltzmannGibbs G η)
 
 lemma feynmanKacSelectionKernel_def (G : P → ℝ) (η : Measure P) :
-    feynmanKacSelectionKernel G η = Kernel.const P (boltzmannGibbs G η) := rfl
+    feynmanKacSelectionKernel G η = Kernel.const P (boltzmannGibbs G η) := by
+  rfl
 @[simp, grind =] lemma feynmanKacSelectionKernel_apply (G : P → ℝ) (η : Measure P) (x : P) :
-    feynmanKacSelectionKernel G η x = boltzmannGibbs G η := rfl
+    feynmanKacSelectionKernel G η x = boltzmannGibbs G η := by
+  rfl
 
 /-- McKean selection-mutation interaction kernel $K_{\ell, \eta} = M \circ_k S_{\ell, \eta}$. -/
 noncomputable def feynmanKacInteractionKernel (M : Kernel P P) (G : P → ℝ)
     (η : Measure P) : Kernel P P := M ∘ₖ feynmanKacSelectionKernel G η
 
 lemma feynmanKacInteractionKernel_def (M : Kernel P P) (G : P → ℝ) (η : Measure P) :
-    feynmanKacInteractionKernel M G η = M ∘ₖ feynmanKacSelectionKernel G η := rfl
+    feynmanKacInteractionKernel M G η = M ∘ₖ feynmanKacSelectionKernel G η := by
+  rfl
 @[simp, grind =] lemma feynmanKacInteractionKernel_apply (M : Kernel P P) (G : P → ℝ)
     (η : Measure P) (x : P) : feynmanKacInteractionKernel M G η x = feynmanKacStep M G η := by
   rw [feynmanKacInteractionKernel_def, feynmanKacSelectionKernel_def, Kernel.comp_const,
@@ -963,7 +970,8 @@ noncomputable def subsetAcceptRejectKernel (Mtilde : Kernel P P) (S : Set P) : K
 
 lemma subsetAcceptRejectKernel_def (Mtilde : Kernel P P) (S : Set P) :
     subsetAcceptRejectKernel Mtilde S =
-      acceptRejectKernel Mtilde (fun x y ↦ (S ×ˢ S).indicator 1 (x, y)) := rfl
+      acceptRejectKernel Mtilde (fun x y ↦ (S ×ˢ S).indicator 1 (x, y)) := by
+  rfl
 
 private lemma measurable_uncurry_prodIndicator {S : Set P} (hS : MeasurableSet S) :
     Measurable (Function.uncurry fun x y : P ↦ (S ×ˢ S).indicator (1 : P × P → ℝ≥0∞) (x, y)) :=

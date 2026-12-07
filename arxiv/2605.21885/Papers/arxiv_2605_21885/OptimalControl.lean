@@ -99,16 +99,16 @@ arXiv:2605.21885:
 
 Corresponds to `main.tex` (`arXiv:2605.21885`, dated 2026-05-21),
 Section 2:
-- `\label{mainode}`, `\label{mainopt}`: `OptimalControl.controlAffineDyn`,
+- Eq. (1), Eq. (2): `OptimalControl.controlAffineDyn`,
   `OptimalControl.lqrRunningCost`, `OptimalControl.IsControlledTrajOn`.
-- Section 2.1 (`\label{eqn:optContrCost}`, `\label{eqn:dynamics}`, `\label{hjb1}`,
-  `\label{hjb2a}`, `\label{hjb2b}`): `OptimalControl.hjbHamiltonian`,
+- Section 2.1 (Eq. (3), Eq. (4), Eq. (6), Eq. (7), Eq. (8)): `OptimalControl.hjbHamiltonian`,
   `OptimalControl.IsHJBSolution`, `OptimalControl.hjb_path_identity`,
   `OptimalControl.hjb_finite_horizon_le`, `OptimalControl.hjb_infinite_horizon_le`,
   `OptimalControl.hjb_infinite_horizon_eq`,
   `OptimalControl.isMinOn_iff_fderiv_eq_zero_of_convexOn`,
   `OptimalControl.isMinOn_hjbHamiltonian_lqr_iff`, `OptimalControl.transpose_gain_mulVec_eq_hjb2b`.
-- Section 2.2 (`\label{sdre}` & stabilization): `OptimalControl.hasGradientAt_quadForm_euclidean`,
+- Section 2.2 (SDRE, lines 188-200 & stabilization):
+  `OptimalControl.hasGradientAt_quadForm_euclidean`,
   `OptimalControl.hasFDerivAt_stateDep_quadForm`, `OptimalControl.areResidual`,
   `OptimalControl.sdreResidual`, `OptimalControl.lqr_hamiltonian_completion_of_squares`,
   `OptimalControl.isHJBSolution_lqr_iff_areResidual_eq_zero`,
@@ -118,10 +118,10 @@ Section 2:
   `OptimalControl.exists_exp_decay_of_stateDep_lyapunov`,
   `OptimalControl.finTwo_lqr_witness`, `OptimalControl.finTwo_sdre_witness`.
 
-See `Papers/arxiv_2605_21885/README.md` for formalization notes.
+See `README.md` for formalization notes.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped InnerProductSpace Matrix
@@ -159,7 +159,7 @@ private lemma eq_zero_of_isSymm_of_forall_quad_eq_zero {n : Type*} [Fintype n]
     (by change (0 - S).PosSemidef; simpa using hneg)
     (by change (S - 0).PosSemidef; simpa using hpos)
 
-private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m]
+private lemma posSemidef_transpose_mul_mul {n m : Type*} [Fintype m]
     (M : Matrix m n ℝ) {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact hS.conjTranspose_mul_mul_same M
 
@@ -273,11 +273,11 @@ def IsControlledTrajOn [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 theorem isControlledTrajOn_def [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → U → E) (x : ℝ → E) (u : ℝ → U) (s : Set ℝ) :
-    IsControlledTrajOn f x u s = (∀ t ∈ s, HasDerivAt x (f (x t) (u t)) t) := rfl
+    IsControlledTrajOn f x u s = (∀ t ∈ s, HasDerivAt x (f (x t) (u t)) t) := (rfl)
 
 @[simp, grind =] theorem isControlledTrajOn_iff [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → U → E} {x : ℝ → E} {u : ℝ → U} {s : Set ℝ} :
-    IsControlledTrajOn f x u s ↔ ∀ t ∈ s, HasDerivAt x (f (x t) (u t)) t := Iff.rfl
+    IsControlledTrajOn f x u s ↔ ∀ t ∈ s, HasDerivAt x (f (x t) (u t)) t := (Iff.rfl)
 
 /-- The Hamilton-Jacobi-Bellman Hamiltonian `⟪p, f x u⟫_ℝ + ℓ x u`. -/
 def hjbHamiltonian [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -285,11 +285,11 @@ def hjbHamiltonian [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 theorem hjbHamiltonian_def [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (f : E → U → E) (ℓ : E → U → ℝ) (p x : E) (u : U) :
-    hjbHamiltonian f ℓ p x u = ⟪p, f x u⟫_ℝ + ℓ x u := rfl
+    hjbHamiltonian f ℓ p x u = ⟪p, f x u⟫_ℝ + ℓ x u := (rfl)
 
 @[simp, grind =] theorem hjbHamiltonian_apply [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (f : E → U → E) (ℓ : E → U → ℝ) (p x : E) (u : U) :
-    hjbHamiltonian f ℓ p x u = ⟪p, f x u⟫_ℝ + ℓ x u := rfl
+    hjbHamiltonian f ℓ p x u = ⟪p, f x u⟫_ℝ + ℓ x u := (rfl)
 
 section HilbertHJB
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -305,11 +305,11 @@ def IsHJBSolution (f : E → U → E) (ℓ : E → U → ℝ) (V : E → ℝ) (g
 theorem isHJBSolution_def (f : E → U → E) (ℓ : E → U → ℝ) (V : E → ℝ) (gradV : E → E)
     (uStar : E → U) : IsHJBSolution f ℓ V gradV uStar =
       ((∀ x, HasGradientAt V (gradV x) x) ∧ (∀ x u, 0 ≤ hjbHamiltonian f ℓ (gradV x) x u) ∧
-        (∀ x, hjbHamiltonian f ℓ (gradV x) x (uStar x) = 0)) := rfl
+        (∀ x, hjbHamiltonian f ℓ (gradV x) x (uStar x) = 0)) := (rfl)
 
-@[simp, grind =] theorem isHJBSolution_iff : IsHJBSolution f ℓ V gradV uStar ↔
+@[grind =] theorem isHJBSolution_iff : IsHJBSolution f ℓ V gradV uStar ↔
     (∀ x, HasGradientAt V (gradV x) x) ∧ (∀ x u, 0 ≤ hjbHamiltonian f ℓ (gradV x) x u) ∧
-      (∀ x, hjbHamiltonian f ℓ (gradV x) x (uStar x) = 0) := Iff.rfl
+      (∀ x, hjbHamiltonian f ℓ (gradV x) x (uStar x) = 0) := (Iff.rfl)
 
 /-- An HJB feedback policy `uStar x` globally minimizes `u ↦ hjbHamiltonian f ℓ (gradV x) x u`. -/
 theorem IsHJBSolution.isMinOn_hamiltonian (hsol : IsHJBSolution f ℓ V gradV uStar) (x : E) :
@@ -466,10 +466,10 @@ def lqrRunningCost (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (x : n → ℝ) (u 
   x ⬝ᵥ (Q *ᵥ x) + u ⬝ᵥ (R *ᵥ u)
 
 theorem lqrRunningCost_def (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (x : n → ℝ) (u : m → ℝ) :
-    lqrRunningCost Q R x u = x ⬝ᵥ (Q *ᵥ x) + u ⬝ᵥ (R *ᵥ u) := rfl
+    lqrRunningCost Q R x u = x ⬝ᵥ (Q *ᵥ x) + u ⬝ᵥ (R *ᵥ u) := (rfl)
 
 @[simp, grind =] theorem lqrRunningCost_apply (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
-    (x : n → ℝ) (u : m → ℝ) : lqrRunningCost Q R x u = x ⬝ᵥ (Q *ᵥ x) + u ⬝ᵥ (R *ᵥ u) := rfl
+    (x : n → ℝ) (u : m → ℝ) : lqrRunningCost Q R x u = x ⬝ᵥ (Q *ᵥ x) + u ⬝ᵥ (R *ᵥ u) := (rfl)
 
 /-- State-dependent control-affine dynamics `x, u ↦ A x *ᵥ x + B x *ᵥ u` on `EuclideanSpace`. -/
 def controlAffineDyn (A : (n → ℝ) → Matrix n n ℝ) (B : (n → ℝ) → Matrix n m ℝ)
@@ -478,11 +478,11 @@ def controlAffineDyn (A : (n → ℝ) → Matrix n n ℝ) (B : (n → ℝ) → M
 
 theorem controlAffineDyn_def (A : (n → ℝ) → Matrix n n ℝ) (B : (n → ℝ) → Matrix n m ℝ)
     (x : EuclideanSpace ℝ n) (u : EuclideanSpace ℝ m) :
-    controlAffineDyn A B x u = WithLp.toLp 2 (A x.ofLp *ᵥ x.ofLp + B x.ofLp *ᵥ u.ofLp) := rfl
+    controlAffineDyn A B x u = WithLp.toLp 2 (A x.ofLp *ᵥ x.ofLp + B x.ofLp *ᵥ u.ofLp) := (rfl)
 
 @[simp, grind =] theorem controlAffineDyn_apply (A : (n → ℝ) → Matrix n n ℝ)
     (B : (n → ℝ) → Matrix n m ℝ) (x : EuclideanSpace ℝ n) (u : EuclideanSpace ℝ m) :
-    (controlAffineDyn A B x u).ofLp = A x.ofLp *ᵥ x.ofLp + B x.ofLp *ᵥ u.ofLp := rfl
+    (controlAffineDyn A B x u).ofLp = A x.ofLp *ᵥ x.ofLp + B x.ofLp *ᵥ u.ofLp := (rfl)
 end LQRDefs
 
 section QuadraticGradientCalculus
@@ -710,11 +710,11 @@ noncomputable def areResidual (A : Matrix n n ℝ) (B : Matrix n m ℝ)
 
 theorem areResidual_def (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (P : Matrix n n ℝ) :
-    areResidual A B Q R P = Aᵀ * P + P * A + Q - P * B * R⁻¹ * Bᵀ * P := rfl
+    areResidual A B Q R P = Aᵀ * P + P * A + Q - P * B * R⁻¹ * Bᵀ * P := (rfl)
 
 @[simp, grind =] theorem areResidual_apply (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (P : Matrix n n ℝ) (i j : n) :
-    areResidual A B Q R P i j = (Aᵀ * P + P * A + Q - P * B * R⁻¹ * Bᵀ * P) i j := rfl
+    areResidual A B Q R P i j = (Aᵀ * P + P * A + Q - P * B * R⁻¹ * Bᵀ * P) i j := (rfl)
 
 /-- Symmetry preservation of `OptimalControl.areResidual` when `Q`, `R`, and `P` are symmetric. -/
 theorem isSymm_areResidual (A : Matrix n n ℝ) (B : Matrix n m ℝ)
@@ -735,17 +735,17 @@ noncomputable def sdreResidual (A : (n → ℝ) → Matrix n n ℝ) (B : (n → 
 theorem sdreResidual_def (A : (n → ℝ) → Matrix n n ℝ) (B : (n → ℝ) → Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (P : Matrix n n ℝ) (x : n → ℝ) :
     sdreResidual A B Q R P x =
-      (A x)ᵀ * P + P * (A x) + Q - P * (B x) * R⁻¹ * (B x)ᵀ * P := rfl
+      (A x)ᵀ * P + P * (A x) + Q - P * (B x) * R⁻¹ * (B x)ᵀ * P := (rfl)
 
 @[simp, grind =] theorem sdreResidual_apply (A : (n → ℝ) → Matrix n n ℝ)
     (B : (n → ℝ) → Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (P : Matrix n n ℝ)
     (x : n → ℝ) (i j : n) :
     sdreResidual A B Q R P x i j =
-      ((A x)ᵀ * P + P * (A x) + Q - P * (B x) * R⁻¹ * (B x)ᵀ * P) i j := rfl
+      ((A x)ᵀ * P + P * (A x) + Q - P * (B x) * R⁻¹ * (B x)ᵀ * P) i j := (rfl)
 
 theorem sdreResidual_eq_areResidual (A : (n → ℝ) → Matrix n n ℝ) (B : (n → ℝ) → Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (P : Matrix n n ℝ) (x : n → ℝ) :
-    sdreResidual A B Q R P x = areResidual (A x) (B x) Q R P := rfl
+    sdreResidual A B Q R P x = areResidual (A x) (B x) Q R P := (rfl)
 
 /-- Symmetry preservation of `OptimalControl.sdreResidual` when `Q`, `R`, and `P` are symmetric. -/
 theorem isSymm_sdreResidual (A : (n → ℝ) → Matrix n n ℝ) (B : (n → ℝ) → Matrix n m ℝ)

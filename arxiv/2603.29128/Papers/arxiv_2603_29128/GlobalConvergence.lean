@@ -19,12 +19,11 @@ import Papers.arxiv_2603_29128.ProximalGap
 /-!
 # End-to-End Global Convergence and Complexity Bounds for ADUCA
 
-Formalization of the end-to-end Theorem 5.3 (`\label{thm:global-convergence}`,
-`main.tex:1270-1349`) for online `ADUCA` (`aducaOnlineA`, `aducaOnlineU`, `aducaOnlineV`), its
-explicit $(L + \widehat{L})$ and $(L + \widehat{L}) / \mu$ scaling estimates, the full
-Algorithm 5.1 backtracking + Algorithm 3.1 online pipeline (`theorem_global_convergence_backtrack`),
-and the near-linear convergence guarantee under restricted strong monotonicity
-(`main.tex:1140-1145`).
+Formalization of the end-to-end Theorem 5.3 (`main.tex:1270-1349`) for online `ADUCA`
+(`aducaOnlineA`, `aducaOnlineU`, `aducaOnlineV`), its explicit $(L + \widehat{L})$ and
+$(L + \widehat{L}) / \mu$ scaling estimates, the full Algorithm 2 backtracking + Algorithm 1 online
+pipeline (`theorem_global_convergence_backtrack`), and the near-linear convergence guarantee under
+restricted strong monotonicity (`main.tex:1140-1145`).
 
 ## Main declarations
 
@@ -49,7 +48,7 @@ Read against `main.tex` (`arXiv:2603.29128v1`):
 
 - `main.tex:1140-1145` (Section 4, relaxed conditions):
   `globalDualLipschitz_shiftedOp`, `theorem_global_convergence_restricted_strong_monotone`.
-- `\label{thm:global-convergence}` (`main.tex:1270-1349`):
+- Theorem 5.3 (`main.tex:1270-1349`):
   `aducaUniformGapConst`, `aducaMonotoneIterBound_le`, `aducaDistGoodBound_le`,
   `aducaExcursionGapBound_le`, `theorem_global_convergence`,
   `theorem_global_convergence_of_isBounded`, `theorem_global_convergence_backtrack`.
@@ -317,7 +316,7 @@ private lemma theta_zero_dist_sq_le {m : ℕ} {d : Fin m → ℕ}
   rw [aducaTheta_zero, one_mul, aducaDistConst_def]
   exact le_trans hv_norm (mul_le_mul_of_nonneg_right hcoeff (sq_nonneg _))
 
-/-- **Theorem 5.3** (`\label{thm:global-convergence}`, `main.tex:1270-1349`) for the online
+/-- **Theorem 5.3** (`main.tex:1270-1349`) for the online
 adaptive `ADUCA` algorithm (`aducaOnlineA`, `aducaOnlineU`, `aducaOnlineV`):
 under global monotonicity and solvability, $\mu$-strong convexity of $g$ ($\mu \ge 0$),
 `GlobalDualLipschitz lam F L hatL`, `ValidHyperparams β γ ρ`, and initialization satisfying
@@ -485,9 +484,8 @@ theorem theorem_global_convergence_of_isBounded {m : ℕ} {d : Fin m → ℕ}
     exact le_trans hm (le_max_left _ _)
   exact le_trans (hC_bd (u - u₀)) (mul_le_mul_of_nonneg_left hnorm_le hC_nn)
 
-/-- Full end-to-end pipeline combining Algorithm 5.1 (`backtrackOutputStep`) with online `ADUCA`
-(Algorithm 3.1 + rule `(5.1)`) and Theorem 5.3 (`\label{thm:global-convergence}`,
-`main.tex:1167-1349`). -/
+/-- Full end-to-end pipeline combining Algorithm 2 (`backtrackOutputStep`) with online `ADUCA`
+(Algorithm 1 + rule `(5.1)`) and Theorem 5.3 (`main.tex:1167-1349`). -/
 theorem theorem_global_convergence_backtrack {m : ℕ} {d : Fin m → ℕ}
     {lam : ∀ i : Fin m, Fin (d i) → ℝ} {F : TotalVec d → TotalVec d}
     {gBlock : ∀ i : Fin m, BlockVec d i → EReal}

@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.Rademacher
 # Complex Deformations of Lipschitz Graphs and $L^2$ Bounds for $r_\lambda$
 
 This module formalizes Section 4 (and the setup in Section 1, lines 460–509) of Hernández, Mateu,
-and Prat (`arXiv:2610.20489v1`):
+and Prat (`arXiv:2610.20489v3`):
 
 * The distance $d_\lambda = \mathrm{dist}(\lambda, [-1, 1])$ for
   $\lambda \in \mathbb{C} \setminus [-1, 1]$, its positivity, lower bounds
@@ -35,7 +35,7 @@ and Prat (`arXiv:2610.20489v1`):
   \qquad M(\lambda) = \tan\frac{\omega(\lambda)}{2}.$$
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal
@@ -46,14 +46,14 @@ namespace Papers.arxiv_2610_20489
 
 /-- Distance $d_\lambda = \mathrm{dist}(\lambda, [-1, 1])$ (Section 1, line 508;
 Section 4, line 626). -/
-noncomputable def unitSegmentDist (lam : ℂ) : ℝ :=
+@[expose] noncomputable def unitSegmentDist (lam : ℂ) : ℝ :=
   Metric.infDist lam realUnitSegment
 
 theorem unitSegmentDist_def (lam : ℂ) :
     unitSegmentDist lam = Metric.infDist lam realUnitSegment := rfl
 
 /-- Rotated Lipschitz slope bound $M(\lambda) = \tan(\omega(\lambda) / 2)$ (Section 1, line 497). -/
-noncomputable def graphLipBound (lam : ℂ) : ℝ :=
+@[expose] noncomputable def graphLipBound (lam : ℂ) : ℝ :=
   Real.tan (visualAngle lam / 2)
 
 theorem graphLipBound_def (lam : ℂ) :
@@ -154,7 +154,7 @@ theorem unitSegmentDist_neg_conj (lam : ℂ) :
 /-! ### 2. Complex Deformed Curve $\gamma_\lambda$, Kernel $K_\lambda$, and Form $r_\lambda$ -/
 
 /-- Complex deformed curve $\gamma_\lambda(x) = \lambda x - A(x)$ (Section 1, line 461). -/
-noncomputable def deformedCurve (A : ℝ → ℝ) (lam : ℂ) (x : ℝ) : ℂ :=
+@[expose] noncomputable def deformedCurve (A : ℝ → ℝ) (lam : ℂ) (x : ℝ) : ℂ :=
   lam * (x : ℂ) - (A x : ℂ)
 
 theorem deformedCurve_def (A : ℝ → ℝ) (lam : ℂ) (x : ℝ) :
@@ -162,7 +162,7 @@ theorem deformedCurve_def (A : ℝ → ℝ) (lam : ℂ) (x : ℝ) :
 
 /-- Associated Cauchy kernel $K_\lambda(x, y) = \frac{1}{\gamma_\lambda(x) - \gamma_\lambda(y)}$
 (totalized to $0$ on $x = y$, Section 1, line 464). -/
-noncomputable def deformedCauchyKernel (A : ℝ → ℝ) (lam : ℂ) (x y : ℝ) : ℂ :=
+@[expose] noncomputable def deformedCauchyKernel (A : ℝ → ℝ) (lam : ℂ) (x y : ℝ) : ℂ :=
   if x = y then 0 else 1 / (deformedCurve A lam x - deformedCurve A lam y)
 
 theorem deformedCauchyKernel_def (A : ℝ → ℝ) (lam : ℂ) (x y : ℝ) :
@@ -172,7 +172,7 @@ theorem deformedCauchyKernel_def (A : ℝ → ℝ) (lam : ℂ) (x y : ℝ) :
 /-- Bilinear form $r_\lambda(f, g)$ (Section 1, line 479):
 $r_\lambda(f, g) = \frac{1}{2} \iint_{\mathbb{R}^2}
 K_\lambda(x, y) (f(y) g(x) - f(x) g(y))\,dx\,dy$. -/
-noncomputable def deformedBilinearForm (A : ℝ → ℝ) (lam : ℂ) (f g : ℝ → ℂ) : ℂ :=
+@[expose] noncomputable def deformedBilinearForm (A : ℝ → ℝ) (lam : ℂ) (f g : ℝ → ℂ) : ℂ :=
   (1 / 2 : ℂ) * ∫ p : ℝ × ℝ,
     deformedCauchyKernel A lam p.1 p.2 * (f p.2 * g p.1 - f p.1 * g p.2) ∂(volume.prod volume)
 

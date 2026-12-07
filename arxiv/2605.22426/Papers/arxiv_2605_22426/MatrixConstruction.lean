@@ -53,17 +53,17 @@ formalized in `Papers.arxiv_2605_22426.MatrixDimensions`.
 
 ## Source correspondence
 
-* Section 5.1 (`\label{alg:matrix_construction}`, lines 829–891):
+* Section 5.1 (Algorithm 5.1, lines 829–891):
   `AccessTree.maxNonUnitChildren`, `AccessTree.minFieldSize`, `smallestPrimePowGe`,
   `AccessTree.minPrimePowFieldSize`, `matrixRows`, `childRowLcm`, `matrixCols`, `stepVandermonde`,
   `matrixColAssign`, `matrixGenerator`, `MatrixConstructionOutput`, `matrixBuild`.
-* Section 5.2, Lemma 2 (`\label{Lemma:completness_of_construction_1}`, lines 897–912):
+* Section 5.2, Lemma 2 (lines 897–912):
   `kroneckerIdFin`, `linearIndepOn_col_kronecker_one_prod`, `linearIndepOn_col_kroneckerIdFin`,
   `isUnit_kronecker_one`, `isUnit_kroneckerIdFin`.
-* Section 5.2, Lemma 3 (`\label{Lemma:completness_of_construction_2}`, lines 913–919):
+* Section 5.2, Lemma 3 (lines 913–919):
   `blockDiagProd`, `kroneckerMulBlockDiag`, `kroneckerBlockDiagMul`,
   `isUnit_kronecker_one_mul_blockDiagonal`, `isUnit_kroneckerBlockDiagMul`.
-* Section 5.2, Theorem 4 (`\label{theo: completeness efficient construction}`, lines 921–937):
+* Section 5.2, Theorem 4 (lines 921–937):
   `exists_isUnit_submatrix_of_satisfies`, `exists_set_ncard_and_linearIndepOn_of_satisfies`,
   `rank_matrixGenerator`, `matrixConstructionCode`, `matrixConstructionCode_isComplete`,
   `matrixConstructionCodeOfCardGe_isComplete`, `minPrimePowMatrixCode`,

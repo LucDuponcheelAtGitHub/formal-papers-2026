@@ -9,8 +9,9 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.NumberTheory.DiophantineApproximation.ContinuedFractions
+public import PaperLib.NumberTheory.Analytic.FareyArcs.Defs
 public import Papers.arxiv_2610_15770.Preliminaries
-public import Papers.arxiv_2610_15770.ReductionTools
 public import Papers.arxiv_2610_15770.RepdigitPalindrome
 
 import Mathlib.Tactic.FinCases
@@ -18,6 +19,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2610_15770.ReductionTools
 
 /-!
 # Continued-Fraction Convergents of $\theta = \log_{10} \alpha$ and Dujella–Pethő Reductions

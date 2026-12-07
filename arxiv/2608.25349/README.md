@@ -1,5 +1,7 @@
 # Well and Badly Approximable Sets, and Rapid Winning (`arXiv:2608.25349`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the compiled text of Mumtaz Hussain and David Simmons, *Well and badly approximable sets, and rapid winning* (`arXiv:2608.25349`, `New_file.tex`, lines 1–1526 up to `\end{document}`).
 
 All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms and no `sorry`s. Every declaration is scoped inside `namespace Papers.arxiv_2608_25349` and exported via `Papers/arxiv-2608.25349.lean`.
@@ -73,7 +75,7 @@ This document records verified mathematical discrepancies found in the compiled 
 - **Title**: *Well and badly approximable sets, and rapid winning*
 - **Author(s)**: Mumtaz Hussain, David Simmons
 - **Copyright**: Copyright © 2026 Mumtaz Hussain, David Simmons (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.25349v1 (`arXiv:2608.25349v1`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2608.25349v2 (`arXiv:2608.25349v2`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

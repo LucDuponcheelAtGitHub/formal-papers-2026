@@ -18,7 +18,7 @@ import Mathlib.Basic.Real.Basic
 # Separation I Ordered-Prefix Simplification of the Equal-Sample Oracle Estimator
 
 Formalizes the ordered-prefix reduction of the equal-sample oracle baseline estimator
-`\label{eq:oracle-estimator}` under the Separation I collinear bias configuration
+Eq. (5.1) under the Separation I collinear bias configuration
 (`JMLR-sections/synthetic-experiments.tex`, lines 198–208) under
 standard Lean axioms:
 

@@ -759,7 +759,7 @@ points per color), and `m ≥ n`, with probability at least `1 - ε / 2` over a 
 set `P`, *every* faithful colored storage scheme `Γ` for `P` of size `≤ m` incurs query cost
 `t(P, Γ, Q) ≥ R * φ * (log (n / φ) / log (2m / n))^{d - 1}` with probability at least `1 - ε / 2`
 over a random dominance query `Q ∈ [0, 1]^d`. -/
-public theorem lemma_lower_bound_universal (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
+private lemma lemma_lower_bound_universal_lt (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
     (hε0 : 0 < ε) (hε1 : ε < 1) :
     ∃ (n₀ : ℕ) (R : ℝ), 2 ≤ n₀ ∧ 0 < R ∧
       ∀ (φ n_c m : ℕ), 1 ≤ φ → n₀ ≤ n_c → φ * n_c ≤ m →
@@ -1198,14 +1198,47 @@ public theorem lemma_lower_bound_universal (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
                 (coloredPointColor φ n_c) Γ q : ℝ)} :=
           measure_mono hsub
 
+/-- **Theorem `lem:lower_bound` (universal-over-`Γ` form)** (`main.tex:728-739`):
+For any dimension `d ≥ 1` and `ε > 0`, there exist `n₀ : ℕ` and `R > 0` (depending only on
+`d` and `ε`) such that for any `φ ≥ 1`, `n_c ≥ n₀` (`n = φ * n_c` total points with `n / φ = n_c`
+points per color), and `m ≥ n`, with probability at least `1 - ε / 2` over a random colored point
+set `P`, *every* faithful colored storage scheme `Γ` for `P` of size `≤ m` incurs query cost
+`t(P, Γ, Q) ≥ R * φ * (log (n / φ) / log (2m / n))^{d - 1}` with probability at least `1 - ε / 2`
+over a random dominance query `Q ∈ [0, 1]^d`. -/
+public theorem lemma_lower_bound_universal (d : ℕ) (hd : 1 ≤ d) (ε : ℝ) (hε0 : 0 < ε) :
+    ∃ (n₀ : ℕ) (R : ℝ), 2 ≤ n₀ ∧ 0 < R ∧
+      ∀ (φ n_c m : ℕ), 1 ≤ φ → n₀ ≤ n_c → φ * n_c ≤ m →
+        ∃ GoodP : Set (Fin φ → Fin n_c → (Fin d → ℝ)),
+          MeasurableSet GoodP ∧
+          ENNReal.ofReal (1 - ε / 2) ≤ randColoredPointsMeasure d φ n_c GoodP ∧
+          ∀ {S : Type*} [AddCommSemigroup S], IsFaithfulSemigroup S →
+            ∀ P ∈ GoodP,
+              ∀ (Γ : ColoredStorageScheme (flattenColoredPoints P) (coloredPointColor φ n_c) S),
+                Γ.generators.card ≤ m →
+                ENNReal.ofReal (1 - ε / 2) ≤ unitCubeMeasure d
+                  {q | R * (φ : ℝ) *
+                      (Real.log (n_c : ℝ) /
+                        Real.log (2 * (m : ℝ) / ((φ * n_c : ℕ) : ℝ))) ^ (d - 1) ≤
+                    (coloredQueryCost (flattenColoredPoints P)
+                      (coloredPointColor φ n_c) Γ q : ℝ)} := by
+  let ε' : ℝ := min ε (1 / 2)
+  have hε'0 : 0 < ε' := lt_min hε0 (by norm_num)
+  have hε'1 : ε' < 1 := lt_of_le_of_lt (min_le_right ε (1 / 2)) (by norm_num)
+  obtain ⟨n₀, R, hn₀, hR, huniv⟩ := lemma_lower_bound_universal_lt d hd ε' hε'0 hε'1
+  have hle : ENNReal.ofReal (1 - ε / 2) ≤ ENNReal.ofReal (1 - ε' / 2) :=
+    ENNReal.ofReal_le_ofReal (by linarith [min_le_left ε (1 / 2)])
+  refine ⟨n₀, R, hn₀, hR, fun φ n_c m hφ hnc hm ↦ ?_⟩
+  obtain ⟨GoodP, hGm, hGmeas, hper⟩ := huniv φ n_c m hφ hnc hm
+  exact ⟨GoodP, hGm, le_trans hle hGmeas, fun hfaith P hP Γ hcard ↦
+    le_trans hle (hper hfaith P hP Γ hcard)⟩
+
 /-- **Theorem `lem:lower_bound` (joint `(P, Q)` probability form)** (`main.tex:728-739`):
-For any dimension `d ≥ 1`, `ε ∈ (0, 1)`, faithful semigroup `S`, `φ ≥ 1` colors with
+For any dimension `d ≥ 1`, `ε > 0`, faithful semigroup `S`, `φ ≥ 1` colors with
 `n_c = n / φ ≥ n₀` random points per color in `[0, 1]^d`, and any family of colored storage schemes
 `Γ P` of size `≤ m` (`m ≥ n = φ * n_c`), the lower bound
 `t(P, Γ P, Q) ≥ R * φ * (log (n / φ) / log (2m / n))^{d - 1}` holds with joint probability at least
-`1 - ε` over `(P, Q)`. -/
-public theorem lemma_lower_bound (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
-    (hε0 : 0 < ε) (hε1 : ε < 1) :
+`1 - ε` over `(P, Q)` (without any measurability assumption on `Γ`). -/
+public theorem lemma_lower_bound (d : ℕ) (hd : 1 ≤ d) (ε : ℝ) (hε0 : 0 < ε) :
     ∃ (n₀ : ℕ) (R : ℝ), 2 ≤ n₀ ∧ 0 < R ∧
       ∀ (φ n_c m : ℕ), 1 ≤ φ → n₀ ≤ n_c → φ * n_c ≤ m →
         ∀ {S : Type*} [AddCommSemigroup S], IsFaithfulSemigroup S →
@@ -1217,25 +1250,33 @@ public theorem lemma_lower_bound (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
                 (Real.log (n_c : ℝ) / Real.log (2 * (m : ℝ) / ((φ * n_c : ℕ) : ℝ))) ^ (d - 1) ≤
               (coloredQueryCost (flattenColoredPoints pq.1) (coloredPointColor φ n_c)
                 (Γ pq.1) pq.2 : ℝ)}
-            MeasurableSet E →
             ENNReal.ofReal (1 - ε) ≤
               (randColoredPointsMeasure d φ n_c).prod (unitCubeMeasure d) E := by
-  obtain ⟨n₀, R, hn₀, hR, huniv⟩ := lemma_lower_bound_universal d hd ε hε0 hε1
+  let ε' : ℝ := min ε (1 / 2)
+  have hε'0 : 0 < ε' := lt_min hε0 (by norm_num)
+  have hε'1 : ε' ≤ 1 / 2 := min_le_right ε (1 / 2)
+  obtain ⟨n₀, R, hn₀, hR, huniv⟩ := lemma_lower_bound_universal d hd ε' hε'0
   refine ⟨n₀, R, hn₀, hR, ?_⟩
-  intro φ n_c m hφ hnc hm S _ hfaith Γ hΓcard E hEm
+  intro φ n_c m hφ hnc hm S _ hfaith Γ hΓcard E
   obtain ⟨GoodP, hGoodP_m, hGoodP_meas, hper⟩ := huniv φ n_c m hφ hnc hm
-  rw [Measure.prod_apply hEm]
+  let μP := randColoredPointsMeasure d φ n_c
+  let A := toMeasurable (μP.prod (unitCubeMeasure d)) E
+  have hA_m : MeasurableSet A := measurableSet_toMeasurable _ E
+  have hEA : E ⊆ A := subset_toMeasurable _ E
+  have hμA : μP.prod (unitCubeMeasure d) A = μP.prod (unitCubeMeasure d) E := measure_toMeasurable E
+  rw [← hμA, Measure.prod_apply hA_m]
   calc ENNReal.ofReal (1 - ε)
-      ≤ ENNReal.ofReal ((1 - ε / 2) * (1 - ε / 2)) := by
+      ≤ ENNReal.ofReal (1 - ε') :=
+        ENNReal.ofReal_le_ofReal (by linarith [min_le_left ε (1 / 2)])
+    _ ≤ ENNReal.ofReal ((1 - ε' / 2) * (1 - ε' / 2)) := by
         apply ENNReal.ofReal_le_ofReal; nlinarith
-    _ = ENNReal.ofReal (1 - ε / 2) * ENNReal.ofReal (1 - ε / 2) :=
+    _ = ENNReal.ofReal (1 - ε' / 2) * ENNReal.ofReal (1 - ε' / 2) :=
         ENNReal.ofReal_mul (by linarith)
-    _ ≤ randColoredPointsMeasure d φ n_c GoodP * ENNReal.ofReal (1 - ε / 2) :=
+    _ ≤ μP GoodP * ENNReal.ofReal (1 - ε' / 2) :=
         mul_le_mul_of_nonneg_right hGoodP_meas zero_le
-    _ = ∫⁻ P, GoodP.indicator (fun _ ↦ ENNReal.ofReal (1 - ε / 2)) P
-          ∂(randColoredPointsMeasure d φ n_c) := by
+    _ = ∫⁻ P, GoodP.indicator (fun _ ↦ ENNReal.ofReal (1 - ε' / 2)) P ∂μP := by
         rw [lintegral_indicator_const hGoodP_m, mul_comm]
-    _ ≤ ∫⁻ P, unitCubeMeasure d (Prod.mk P ⁻¹' E) ∂(randColoredPointsMeasure d φ n_c) := by
+    _ ≤ ∫⁻ P, unitCubeMeasure d (Prod.mk P ⁻¹' E) ∂μP := by
         apply lintegral_mono
         intro P
         by_cases hP : P ∈ GoodP
@@ -1243,5 +1284,7 @@ public theorem lemma_lower_bound (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
           exact hper hfaith P hP (Γ P) (hΓcard P)
         · rw [Set.indicator_of_notMem hP]
           exact zero_le
+    _ ≤ ∫⁻ P, unitCubeMeasure d (Prod.mk P ⁻¹' A) ∂μP :=
+        lintegral_mono fun P ↦ measure_mono (Set.preimage_mono hEA)
 
 end Papers.arxiv_2603_11898

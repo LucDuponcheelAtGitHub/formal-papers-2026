@@ -50,10 +50,8 @@ coupling equivalence live in `Papers/arxiv-2610.07404/MixtureCoupling.lean`.
 
 ## Source correspondence
 
-* `\label{lem:planar-cholesky}` (Lemma 6, lines 1598–1821): `planar_cholesky_diagonal`,
-  `planar_cholesky_exists`.
-* `\label{lem:square-root-regularisation}` (Lemma 7, lines 1911–1936):
-  `sqrt_add_le_convex_combination`.
+* Lemma 6 (Section 3.1, lines 1598–1821): `planar_cholesky_diagonal`, `planar_cholesky_exists`.
+* Lemma 7 (Section 3.1, lines 1911–1936): `sqrt_add_le_convex_combination`.
 -/
 
 public section

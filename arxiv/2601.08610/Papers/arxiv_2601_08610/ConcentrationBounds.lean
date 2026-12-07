@@ -21,8 +21,8 @@ import Mathlib.Tactic.IntervalCases
 
 This module formalizes monomial integrability on product probability spaces (`Measure.pi`),
 Chebyshev's and Markov's tail bounds, second-moment concentration inequalities for quadratic and
-bilinear forms (Lemma 6), and the product-measure conditioning inequality from Appendix G.1,
-Appendix I.2, and Appendix J of Guo, Toulis, and Wang (2026),
+bilinear forms (Lemma 10, compiled from Lemma 6), and the product-measure conditioning inequality
+from Appendix G.1, Appendix I.2, and Appendix J of Guo, Toulis, and Wang (2026),
 *Finite-sample Valid Permutation Inference under Multi-way Clustering* (`arXiv:2601.08610v2`).
 
 ## Main declarations
@@ -39,7 +39,7 @@ Appendix I.2, and Appendix J of Guo, Toulis, and Wang (2026),
   `measureReal_abs_quadFormVec_div_ge_le`, `measureReal_quadFormVec_gt_le`,
   `integral_sq_bilinFormVec_eq`, `integral_sq_bilinFormVec_le`,
   `measureReal_abs_bilinFormVec_div_ge_le`, `measureReal_bilinFormVec_gt_le`:
-  Lemma 6:
+  Lemma 10 (source Lemma 6):
   variance bounds and tail inequalities for quadratic forms $u^\top M u$ and bilinear forms
   $u^\top N v$.
 * `measureReal_prod_le_of_section_le`: Product-space conditioning inequality
@@ -47,11 +47,10 @@ Appendix I.2, and Appendix J of Guo, Toulis, and Wang (2026),
 
 ## Source correspondence
 
-* Appendix G.1 (`\label{sec:proof_IPT_power}`, line 1346) and Appendix I.2
-  (`\label{sec:proof_CIPT_power}`, line 1622): `measureReal_prod_le_of_section_le`.
-* Appendix J, Lemma 6:
-  `\label{eq:sym_quad_form}` (`measureReal_abs_quadFormVec_div_ge_le`) and
-  `\label{eq:asym_quad_form}` (`measureReal_abs_bilinFormVec_div_ge_le`).
+* Appendix G.1 (line 1346) and Appendix I.2 (line 1622): `measureReal_prod_le_of_section_le`.
+* Appendix J, Lemma 10 (compiled from Lemma 6 via `\addtocounter{lemma}{4}` at line 1632):
+  Eq. (29) (`measureReal_abs_quadFormVec_div_ge_le`) and
+  Eq. (30) (`measureReal_abs_bilinFormVec_div_ge_le`).
 
 ## Formalization Notes
 
@@ -65,7 +64,7 @@ namespace Papers.arxiv_2601_08610
 open Filter MeasureTheory Matrix
 open scoped ENNReal Finset Matrix
 
-/-! ### 1. Monomial Integration on `Measure.pi`, Chebyshev's Inequality, and Lemma 6 -/
+/-! ### 1. Monomial Integration on `Measure.pi`, Chebyshev's Inequality, and Lemma 10 -/
 
 theorem integrable_id_of_integrable_sq {ν : Measure ℝ} [IsFiniteMeasure ν]
     (hsq : Integrable (fun x : ℝ ↦ x ^ 2) ν) : Integrable (fun x : ℝ ↦ x) ν := by
@@ -170,9 +169,12 @@ theorem integrable_pi_comp_mul_comp {m : ℕ} {ν : Measure ℝ} [IsProbabilityM
   · exact hg_sq
 
 theorem integral_pi_comp_mul_comp {m : ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    {g : ℝ → ℝ} (hg_mean : ∫ x : ℝ, g x ∂ν = 0) (i j : Fin m) :
+    {g : ℝ → ℝ} (hg_meas : Measurable g) (hg_mean : ∫ x : ℝ, g x ∂ν = 0)
+    (hg_sq : Integrable (fun x : ℝ ↦ (g x) ^ 2) ν) (i j : Fin m) :
     (∫ u : Fin m → ℝ, g (u i) * g (u j) ∂(Measure.pi fun _ : Fin m ↦ ν)) =
       if i = j then ∫ x : ℝ, (g x) ^ 2 ∂ν else 0 := by
+  have _ := hg_meas
+  have _ := hg_sq
   have hrew : (fun u : Fin m → ℝ ↦ g (u i) * g (u j)) =
       fun u ↦ ∏ r : Fin m, (g (u r)) ^ ((if r = i then 1 else 0) + (if r = j then 1 else 0)) :=
     funext fun u ↦ (prod_pow_pair_eq_mul (fun r ↦ g (u r)) i j).symm
@@ -196,10 +198,10 @@ theorem integrable_pi_eval_mul_eval {m : ℕ} {ν : Measure ℝ} [IsProbabilityM
   integrable_pi_comp_mul_comp measurable_id hsq i j
 
 theorem integral_pi_eval_mul_eval {m : ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (hmean : ∫ x : ℝ, x ∂ν = 0) (i j : Fin m) :
+    (hmean : ∫ x : ℝ, x ∂ν = 0) (hsq : Integrable (fun x : ℝ ↦ x ^ 2) ν) (i j : Fin m) :
     (∫ u : Fin m → ℝ, u i * u j ∂(Measure.pi fun _ : Fin m ↦ ν)) =
       if i = j then ∫ x : ℝ, x ^ 2 ∂ν else 0 :=
-  integral_pi_comp_mul_comp (g := id) hmean i j
+  integral_pi_comp_mul_comp (g := id) measurable_id hmean hsq i j
 
 theorem integrable_pi_four_eval_of_ne {m : ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (hsq : Integrable (fun x : ℝ ↦ x ^ 2) ν)
@@ -224,10 +226,11 @@ theorem integrable_pi_four_eval_of_ne {m : ℕ} {ν : Measure ℝ} [IsProbabilit
   omega
 
 theorem integral_pi_four_eval_of_ne {m : ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (hmean : ∫ x : ℝ, x ∂ν = 0)
+    (hmean : ∫ x : ℝ, x ∂ν = 0) (hsq : Integrable (fun x : ℝ ↦ x ^ 2) ν)
     {i j i' j' : Fin m} (hij : i ≠ j) (hi'j' : i' ≠ j') :
     (∫ u : Fin m → ℝ, (u i * u j) * (u i' * u j') ∂(Measure.pi fun _ : Fin m ↦ ν)) =
       if (i' = i ∧ j' = j) ∨ (i' = j ∧ j' = i) then (∫ x : ℝ, x ^ 2 ∂ν) ^ 2 else 0 := by
+  have _ := hsq
   have hrew : (fun u : Fin m → ℝ ↦ (u i * u j) * (u i' * u j')) =
       fun u ↦ ∏ r : Fin m,
         (u r) ^ (((if r = i then 1 else 0) + (if r = j then 1 else 0)) +
@@ -267,7 +270,7 @@ theorem integral_pi_four_eval_of_ne {m : ℕ} {ν : Measure ℝ} [IsProbabilityM
     · push Not at hi'
       exact Finset.prod_eq_zero (Finset.mem_univ i') (by simp [hi'.1, hi'.2, hi'j', hmean])
 
-/-- Quadratic form $u^\top M u = \sum_{i, j} u_i M_{ij} u_j$ (Appendix J, Lemma 6). -/
+/-- Quadratic form $u^\top M u = \sum_{i, j} u_i M_{ij} u_j$ (Appendix J, Lemma 10). -/
 def quadFormVec {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (u : Fin m → ℝ) : ℝ :=
   ∑ i : Fin m, ∑ j : Fin m, M i j * (u i * u j)
 
@@ -299,7 +302,7 @@ theorem measurable_quadFormVec {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) :
   exact Finset.measurable_sum Finset.univ fun i _ ↦ Finset.measurable_sum Finset.univ fun j _ ↦
     measurable_const.mul ((measurable_pi_apply i).mul (measurable_pi_apply j))
 
-/-- Bilinear form $u^\top N v = \sum_{i, j} u_i N_{ij} v_j$ (Appendix J, Lemma 6). -/
+/-- Bilinear form $u^\top N v = \sum_{i, j} u_i N_{ij} v_j$ (Appendix J, Lemma 10). -/
 def bilinFormVec {m k : ℕ} (N : Matrix (Fin m) (Fin k) ℝ)
     (u : Fin m → ℝ) (v : Fin k → ℝ) : ℝ :=
   ∑ i : Fin m, ∑ j : Fin k, N i j * (u i * v j)
@@ -345,7 +348,7 @@ theorem integrable_sq_quadFormVec_of_diag_zero {m : ℕ} {ν : Measure ℝ} [IsP
     · exact (integrable_pi_four_eval_of_ne hsq hp hq).const_mul _
 
 /-- Second-moment bound $\mathbb{E}[(u^\top M u)^2] \le 2 (\mathbb{E}[u_1^2])^2 \|M\|_F^2$
-for zero-diagonal $M$ (Lemma 6, line 1658). -/
+for zero-diagonal $M$ (Lemma 10, line 1658). -/
 theorem integral_sq_quadFormVec_le {m : ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (hmean : ∫ x : ℝ, x ∂ν = 0) (hsq : Integrable (fun x : ℝ ↦ x ^ 2) ν)
     {M : Matrix (Fin m) (Fin m) ℝ} (hM : ∀ i : Fin m, M i i = 0) :
@@ -383,7 +386,7 @@ theorem integral_sq_quadFormVec_le {m : ℕ} {ν : Measure ℝ} [IsProbabilityMe
             have h1 := congrArg Prod.fst h; have h2 := congrArg Prod.snd h
             dsimp at h1 h2; rw [← h1, ← h2, hq])
           simp [hq0, hqp, hqp']
-        · rw [integral_const_mul, integral_pi_four_eval_of_ne hmean hp hq]
+        · rw [integral_const_mul, integral_pi_four_eval_of_ne hmean hsq hp hq]
           have hne_swap : p ≠ (p.2, p.1) := fun h ↦ hp (congrArg Prod.fst h)
           by_cases hqp : q = p
           · subst hqp; simp [hne_swap, s2]
@@ -421,8 +424,9 @@ theorem integral_sq_quadFormVec_le {m : ℕ} {ν : Measure ℝ} [IsProbabilityMe
           rw [Fintype.sum_prod_type, ← frobeniusNormSq_transpose, frobeniusNormSq_def]; rfl
         rw [h1, h2]; ring
 
-/-- **Lemma 6, Part 1**. -/
-theorem measureReal_abs_quadFormVec_div_ge_le {m n : ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
+/-- **Lemma 10 (source Lemma 6), Part 1**. -/
+theorem measureReal_abs_quadFormVec_div_ge_le {m n : ℕ} (hn : 0 < n)
+    {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (hmean : ∫ x : ℝ, x ∂ν = 0) (hsq : Integrable (fun x : ℝ ↦ x ^ 2) ν)
     {σ_sq : ℝ} (hσ : (∫ x : ℝ, x ^ 2 ∂ν) ≤ σ_sq)
     {M : Matrix (Fin m) (Fin m) ℝ} (hM : ∀ i : Fin m, M i i = 0)
@@ -430,37 +434,34 @@ theorem measureReal_abs_quadFormVec_div_ge_le {m n : ℕ} {ν : Measure ℝ} [Is
     (Measure.pi fun _ : Fin m ↦ ν).real
         {u : Fin m → ℝ | δ ≤ |quadFormVec M u / (n : ℝ) ^ 2|} ≤
       (2 * σ_sq ^ 2 * frobeniusNormSq M) / ((n : ℝ) ^ 4 * δ ^ 2) := by
-  by_cases hn : n = 0
-  · subst hn
-    have hempty : {u : Fin m → ℝ | δ ≤ |quadFormVec M u / ((0 : ℕ) : ℝ) ^ 2|} = ∅ := by
-      ext u; simp [not_le.mpr hδ]
-    rw [hempty, measureReal_empty]; simp
-  · have hZ_meas : Measurable (fun u : Fin m → ℝ ↦ quadFormVec M u / (n : ℝ) ^ 2) :=
-      (measurable_quadFormVec M).div_const _
-    have hZ_int : Integrable (fun u : Fin m → ℝ ↦ (quadFormVec M u / (n : ℝ) ^ 2) ^ 2)
-        (Measure.pi fun _ : Fin m ↦ ν) := by
-      simp_rw [div_pow]; exact (integrable_sq_quadFormVec_of_diag_zero hsq hM).div_const _
-    have hcheb := measureReal_abs_ge_le_integral_sq_div hZ_meas hZ_int hδ
-    have hint_le : (∫ u : Fin m → ℝ, (quadFormVec M u / (n : ℝ) ^ 2) ^ 2
-        ∂(Measure.pi fun _ : Fin m ↦ ν)) ≤
-        (2 * σ_sq ^ 2 * frobeniusNormSq M) / (n : ℝ) ^ 4 := by
-      simp_rw [div_pow]; rw [integral_div]
-      have h1 := integral_sq_quadFormVec_le hmean hsq hM
-      have hs2_nn : 0 ≤ ∫ x : ℝ, x ^ 2 ∂ν := integral_nonneg fun x ↦ sq_nonneg x
-      have h2 : 2 * (∫ x : ℝ, x ^ 2 ∂ν) ^ 2 * frobeniusNormSq M ≤
-          2 * σ_sq ^ 2 * frobeniusNormSq M :=
-        mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs2_nn hσ 2) (by norm_num))
-          (frobeniusNormSq_nonneg M)
-      have hpow : ((n : ℝ) ^ 2) ^ 2 = (n : ℝ) ^ 4 := by ring
-      rw [hpow]; exact div_le_div_of_nonneg_right (h1.trans h2) (by positivity)
-    calc (Measure.pi fun _ : Fin m ↦ ν).real
-          {u : Fin m → ℝ | δ ≤ |quadFormVec M u / (n : ℝ) ^ 2|}
-        ≤ ((2 * σ_sq ^ 2 * frobeniusNormSq M) / (n : ℝ) ^ 4) / δ ^ 2 :=
-          hcheb.trans (div_le_div_of_nonneg_right hint_le (by positivity))
-      _ = (2 * σ_sq ^ 2 * frobeniusNormSq M) / ((n : ℝ) ^ 4 * δ ^ 2) := div_div _ _ _
+  have _ := hn
+  have hZ_meas : Measurable (fun u : Fin m → ℝ ↦ quadFormVec M u / (n : ℝ) ^ 2) :=
+    (measurable_quadFormVec M).div_const _
+  have hZ_int : Integrable (fun u : Fin m → ℝ ↦ (quadFormVec M u / (n : ℝ) ^ 2) ^ 2)
+      (Measure.pi fun _ : Fin m ↦ ν) := by
+    simp_rw [div_pow]; exact (integrable_sq_quadFormVec_of_diag_zero hsq hM).div_const _
+  have hcheb := measureReal_abs_ge_le_integral_sq_div hZ_meas hZ_int hδ
+  have hint_le : (∫ u : Fin m → ℝ, (quadFormVec M u / (n : ℝ) ^ 2) ^ 2
+      ∂(Measure.pi fun _ : Fin m ↦ ν)) ≤
+      (2 * σ_sq ^ 2 * frobeniusNormSq M) / (n : ℝ) ^ 4 := by
+    simp_rw [div_pow]; rw [integral_div]
+    have h1 := integral_sq_quadFormVec_le hmean hsq hM
+    have hs2_nn : 0 ≤ ∫ x : ℝ, x ^ 2 ∂ν := integral_nonneg fun x ↦ sq_nonneg x
+    have h2 : 2 * (∫ x : ℝ, x ^ 2 ∂ν) ^ 2 * frobeniusNormSq M ≤
+        2 * σ_sq ^ 2 * frobeniusNormSq M :=
+      mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs2_nn hσ 2) (by norm_num))
+        (frobeniusNormSq_nonneg M)
+    have hpow : ((n : ℝ) ^ 2) ^ 2 = (n : ℝ) ^ 4 := by ring
+    rw [hpow]; exact div_le_div_of_nonneg_right (h1.trans h2) (by positivity)
+  calc (Measure.pi fun _ : Fin m ↦ ν).real
+        {u : Fin m → ℝ | δ ≤ |quadFormVec M u / (n : ℝ) ^ 2|}
+      ≤ ((2 * σ_sq ^ 2 * frobeniusNormSq M) / (n : ℝ) ^ 4) / δ ^ 2 :=
+        hcheb.trans (div_le_div_of_nonneg_right hint_le (by positivity))
+    _ = (2 * σ_sq ^ 2 * frobeniusNormSq M) / ((n : ℝ) ^ 4 * δ ^ 2) := div_div _ _ _
 
-theorem measureReal_quadFormVec_gt_le {m n : ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
+theorem measureReal_quadFormVec_gt_le {m n : ℕ} (hn : 0 < n)
+    {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (hmean : ∫ x : ℝ, x ∂ν = 0) (hsq : Integrable (fun x : ℝ ↦ x ^ 2) ν)
     (hσ : (∫ x : ℝ, x ^ 2 ∂ν) ≤ 2)
     {M : Matrix (Fin m) (Fin m) ℝ} (hM : ∀ i : Fin m, M i i = 0)
@@ -472,7 +473,7 @@ theorem measureReal_quadFormVec_gt_le {m n : ℕ} {ν : Measure ℝ} [IsProbabil
       {u : Fin m → ℝ | δ ≤ |quadFormVec M u / (n : ℝ) ^ 2|} :=
     fun u (hu : δ < _) ↦ hu.le.trans (le_abs_self _)
   refine (measureReal_mono hsub).trans ?_
-  have h := measureReal_abs_quadFormVec_div_ge_le (n := n) hmean hsq hσ hM hδ
+  have h := measureReal_abs_quadFormVec_div_ge_le (n := n) hn hmean hsq hσ hM hδ
   have h8 : 2 * (2 : ℝ) ^ 2 * frobeniusNormSq M = 8 * frobeniusNormSq M := by ring
   rwa [h8] at h
 
@@ -531,8 +532,8 @@ theorem integral_sq_bilinFormVec_eq {m k : ℕ} {ν₁ ν₂ : Measure ℝ}
       rw [integral_const_mul,
         integral_prod_mul (fun u : Fin m → ℝ ↦ u a.1 * u b.1)
           (fun v : Fin k → ℝ ↦ v a.2 * v b.2),
-        integral_pi_eval_mul_eval hmean₁ a.1 b.1,
-        integral_pi_eval_mul_eval hmean₂ a.2 b.2]
+        integral_pi_eval_mul_eval hmean₁ hsq₁ a.1 b.1,
+        integral_pi_eval_mul_eval hmean₂ hsq₂ a.2 b.2]
       by_cases hba : b = a
       · subst hba; simp [sq]; ring
       · by_cases h1 : a.1 = b.1
@@ -557,8 +558,8 @@ theorem integral_sq_bilinFormVec_le {m k : ℕ} {ν₁ ν₂ : Measure ℝ}
   exact mul_le_mul_of_nonneg_right
     (mul_le_mul hσ₁ hσ₂ hs2_nn (hs1_nn.trans hσ₁)) (frobeniusNormSq_nonneg N)
 
-/-- **Lemma 6, Part 2**. -/
-theorem measureReal_abs_bilinFormVec_div_ge_le {m k n : ℕ} {ν₁ ν₂ : Measure ℝ}
+/-- **Lemma 10 (source Lemma 6), Part 2**. -/
+theorem measureReal_abs_bilinFormVec_div_ge_le {m k n : ℕ} (hn : 0 < n) {ν₁ ν₂ : Measure ℝ}
     [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
     (hmean₁ : ∫ x : ℝ, x ∂ν₁ = 0) (hsq₁ : Integrable (fun x : ℝ ↦ x ^ 2) ν₁)
     (hmean₂ : ∫ x : ℝ, x ∂ν₂ = 0) (hsq₂ : Integrable (fun x : ℝ ↦ x ^ 2) ν₂)
@@ -568,34 +569,29 @@ theorem measureReal_abs_bilinFormVec_div_ge_le {m k n : ℕ} {ν₁ ν₂ : Meas
     ((Measure.pi fun _ : Fin m ↦ ν₁).prod (Measure.pi fun _ : Fin k ↦ ν₂)).real
         {p : (Fin m → ℝ) × (Fin k → ℝ) | δ ≤ |bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2|} ≤
       (σ₁_sq * σ₂_sq * frobeniusNormSq N) / ((n : ℝ) ^ 4 * δ ^ 2) := by
-  by_cases hn : n = 0
-  · subst hn
-    have hempty : {p : (Fin m → ℝ) × (Fin k → ℝ) |
-        δ ≤ |bilinFormVec N p.1 p.2 / ((0 : ℕ) : ℝ) ^ 2|} = ∅ := by
-      ext p; simp [not_le.mpr hδ]
-    rw [hempty, measureReal_empty]; simp
-  · have hZ_meas : Measurable (fun p : (Fin m → ℝ) × (Fin k → ℝ) ↦
-        bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2) :=
-      (measurable_bilinFormVec_uncurry N).div_const _
-    have hZ_int : Integrable (fun p : (Fin m → ℝ) × (Fin k → ℝ) ↦
-        (bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2) ^ 2)
-        ((Measure.pi fun _ : Fin m ↦ ν₁).prod (Measure.pi fun _ : Fin k ↦ ν₂)) := by
-      simp_rw [div_pow]; exact (integrable_sq_bilinFormVec hsq₁ hsq₂ N).div_const _
-    have hcheb := measureReal_abs_ge_le_integral_sq_div hZ_meas hZ_int hδ
-    have hint_le : (∫ p : (Fin m → ℝ) × (Fin k → ℝ), (bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2) ^ 2
-        ∂((Measure.pi fun _ : Fin m ↦ ν₁).prod (Measure.pi fun _ : Fin k ↦ ν₂))) ≤
-        (σ₁_sq * σ₂_sq * frobeniusNormSq N) / (n : ℝ) ^ 4 := by
-      simp_rw [div_pow]; rw [integral_div]
-      have h1 := integral_sq_bilinFormVec_le hmean₁ hsq₁ hmean₂ hsq₂ hσ₁ hσ₂ N
-      have hpow : ((n : ℝ) ^ 2) ^ 2 = (n : ℝ) ^ 4 := by ring
-      rw [hpow]; exact div_le_div_of_nonneg_right h1 (by positivity)
-    calc ((Measure.pi fun _ : Fin m ↦ ν₁).prod (Measure.pi fun _ : Fin k ↦ ν₂)).real
-          {p : (Fin m → ℝ) × (Fin k → ℝ) | δ ≤ |bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2|}
-        ≤ ((σ₁_sq * σ₂_sq * frobeniusNormSq N) / (n : ℝ) ^ 4) / δ ^ 2 :=
-          hcheb.trans (div_le_div_of_nonneg_right hint_le (by positivity))
-      _ = (σ₁_sq * σ₂_sq * frobeniusNormSq N) / ((n : ℝ) ^ 4 * δ ^ 2) := div_div _ _ _
+  have _ := hn
+  have hZ_meas : Measurable (fun p : (Fin m → ℝ) × (Fin k → ℝ) ↦
+      bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2) :=
+    (measurable_bilinFormVec_uncurry N).div_const _
+  have hZ_int : Integrable (fun p : (Fin m → ℝ) × (Fin k → ℝ) ↦
+      (bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2) ^ 2)
+      ((Measure.pi fun _ : Fin m ↦ ν₁).prod (Measure.pi fun _ : Fin k ↦ ν₂)) := by
+    simp_rw [div_pow]; exact (integrable_sq_bilinFormVec hsq₁ hsq₂ N).div_const _
+  have hcheb := measureReal_abs_ge_le_integral_sq_div hZ_meas hZ_int hδ
+  have hint_le : (∫ p : (Fin m → ℝ) × (Fin k → ℝ), (bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2) ^ 2
+      ∂((Measure.pi fun _ : Fin m ↦ ν₁).prod (Measure.pi fun _ : Fin k ↦ ν₂))) ≤
+      (σ₁_sq * σ₂_sq * frobeniusNormSq N) / (n : ℝ) ^ 4 := by
+    simp_rw [div_pow]; rw [integral_div]
+    have h1 := integral_sq_bilinFormVec_le hmean₁ hsq₁ hmean₂ hsq₂ hσ₁ hσ₂ N
+    have hpow : ((n : ℝ) ^ 2) ^ 2 = (n : ℝ) ^ 4 := by ring
+    rw [hpow]; exact div_le_div_of_nonneg_right h1 (by positivity)
+  calc ((Measure.pi fun _ : Fin m ↦ ν₁).prod (Measure.pi fun _ : Fin k ↦ ν₂)).real
+        {p : (Fin m → ℝ) × (Fin k → ℝ) | δ ≤ |bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2|}
+      ≤ ((σ₁_sq * σ₂_sq * frobeniusNormSq N) / (n : ℝ) ^ 4) / δ ^ 2 :=
+        hcheb.trans (div_le_div_of_nonneg_right hint_le (by positivity))
+    _ = (σ₁_sq * σ₂_sq * frobeniusNormSq N) / ((n : ℝ) ^ 4 * δ ^ 2) := div_div _ _ _
 
-theorem measureReal_bilinFormVec_gt_le {m k n : ℕ} {ν₁ ν₂ : Measure ℝ}
+theorem measureReal_bilinFormVec_gt_le {m k n : ℕ} (hn : 0 < n) {ν₁ ν₂ : Measure ℝ}
     [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
     (hmean₁ : ∫ x : ℝ, x ∂ν₁ = 0) (hsq₁ : Integrable (fun x : ℝ ↦ x ^ 2) ν₁)
     (hmean₂ : ∫ x : ℝ, x ∂ν₂ = 0) (hsq₂ : Integrable (fun x : ℝ ↦ x ^ 2) ν₂)
@@ -608,7 +604,7 @@ theorem measureReal_bilinFormVec_gt_le {m k n : ℕ} {ν₁ ν₂ : Measure ℝ}
       {p : (Fin m → ℝ) × (Fin k → ℝ) | δ ≤ |bilinFormVec N p.1 p.2 / (n : ℝ) ^ 2|} :=
     fun p (hp : δ < _) ↦ hp.le.trans (le_abs_self _)
   refine (measureReal_mono hsub).trans ?_
-  have h := measureReal_abs_bilinFormVec_div_ge_le (n := n) hmean₁ hsq₁ hmean₂ hsq₂ hσ₁ hσ₂ N hδ
+  have h := measureReal_abs_bilinFormVec_div_ge_le (n := n) hn hmean₁ hsq₁ hmean₂ hsq₂ hσ₁ hσ₂ N hδ
   have h4 : (2 : ℝ) * 2 * frobeniusNormSq N = 4 * frobeniusNormSq N := by ring
   rwa [h4] at h
 

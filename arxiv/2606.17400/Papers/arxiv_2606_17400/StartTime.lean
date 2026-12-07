@@ -17,6 +17,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Topology.UniformSpace.Compact
 
 /-!
 # Active-Window Start-Time Optimization and Perturbation Bound
@@ -55,15 +56,15 @@ namespace Papers.arxiv_2606_17400
 open Set MeasureTheory Filter
 open scoped BigOperators
 
-@[expose] public section
+public section
 
 namespace SlotGrid
 
 /-- Strategyproofness in the large (`dfn:SP`, `eq:SP`): no vehicle with true preferred arrival time
 $\theta \in [\theta^-, \theta^+]$ can strictly reduce its continuum decision cost by reporting a
 slot $s_j \in \mathcal{S}_\Delta$ other than $r_\Delta(\theta)$. -/
-def IsStrategyproof {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (c : ScheduleCostBase)
-    (t₀ : ℝ) : Prop :=
+@[expose] def IsStrategyproof {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (t₀ : ℝ) : Prop :=
   ∀ θ ∈ Icc d.thetaMin d.thetaMax, ∀ j < g.M,
     g.decisionCost d c t₀ (g.roundIdx θ).1 θ ≤ g.decisionCost d c t₀ j θ
 
@@ -74,14 +75,14 @@ end SlotGrid
 /-- Sorted schedule delay objective $\int_{\theta^-}^{\theta^+} \nu(\theta)\,
 c(\tilde{\theta}(\theta), a + F(\theta))\,d\theta$ for a continuous target profile $\tilde{\theta}$
 as a function of the active-window start time $a \in \mathbb{R}$ (`eq:a_opt`). -/
-noncomputable def profileStartObj {T : ℝ} (d : DemandDensity T) (c : ScheduleCostBase)
+@[expose] noncomputable def profileStartObj {T : ℝ} (d : DemandDensity T) (c : ScheduleCostBase)
     (θtilde : ℝ → ℝ) (a : ℝ) : ℝ :=
   ∫ θ in d.thetaMin..d.thetaMax, d.nu θ * c.cost (θtilde θ) (a + d.cumArrivalOffset θ)
 
 /-- First-order residual $\Phi_{\tilde{\theta}}(a) = -\int_{\theta^-}^{\theta^+} \nu(\theta)\,
 f'(\tilde{\theta}(\theta) - (a + F(\theta)))\,d\theta = \sum c_t(\tilde{\theta}, \tau^*(a))$
 (`eq:a_FOC`). -/
-noncomputable def profileStartFoc {T : ℝ} (d : DemandDensity T) (c : ScheduleCostBase)
+@[expose] noncomputable def profileStartFoc {T : ℝ} (d : DemandDensity T) (c : ScheduleCostBase)
     (θtilde : ℝ → ℝ) (a : ℝ) : ℝ :=
   ∫ θ in d.thetaMin..d.thetaMax,
     d.nu θ * (-c.profileDeriv (θtilde θ - (a + d.cumArrivalOffset θ)))
@@ -91,12 +92,17 @@ private lemma intervalIntegrable_nu_mul_of_continuousOn {T : ℝ} (d : DemandDen
     IntervalIntegrable (fun θ ↦ d.nu θ * h θ) volume d.thetaMin d.thetaMax :=
   (d.continuousOn_nu.mul hh).intervalIntegrable_of_Icc (le_of_lt d.thetaMin_lt_thetaMax)
 
-/-- Strong monotonicity and global Lipschitz continuity of `profileStartFoc`: for any continuous
-target profile $\tilde{\theta}$, the FOC map $a \mapsto \Phi_{\tilde{\theta}}(a)$ satisfies
-$N \ddot{c}_{\min} (b - a) \le \Phi(b) - \Phi(a) \le N \ddot{c}_{\max} (b - a)$ for $a \le b$. -/
+/-- Strong monotonicity and Lipschitz continuity of `profileStartFoc`: for any continuous target
+profile $\tilde{\theta}$ whose deviations at $a$ and $b$ stay within $[-T, T]$, the FOC map
+satisfies $N \ddot{c}_{\min} (b - a) \le \Phi(b) - \Phi(a) \le N \ddot{c}_{\max} (b - a)$ for
+$a \le b$. -/
 theorem profileStartFoc_sub_bounds {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T)
     {θtilde : ℝ → ℝ} (hcont : ContinuousOn θtilde (Icc d.thetaMin d.thetaMax))
-    {a b : ℝ} (hab : a ≤ b) :
+    {a b : ℝ} (hab : a ≤ b)
+    (ha_mem : ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+      θtilde θ - (a + d.cumArrivalOffset θ) ∈ Icc (-T) T)
+    (hb_mem : ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+      θtilde θ - (b + d.cumArrivalOffset θ) ∈ Icc (-T) T) :
     d.totalMass * c.ddotMin * (b - a) ≤
         profileStartFoc d c.toScheduleCostBase θtilde b -
           profileStartFoc d c.toScheduleCostBase θtilde a ∧
@@ -139,10 +145,10 @@ theorem profileStartFoc_sub_bounds {T : ℝ} (d : DemandDensity T) (c : Schedule
           (c.profileDeriv (θtilde θ - (a + d.cumArrivalOffset θ)) -
             c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ))) := by
       refine intervalIntegral.integral_mono_on hle
-        ((d.intervalIntegrable_nu _ _).mul_const _) hint_mid fun θ _ ↦ ?_
+        ((d.intervalIntegrable_nu _ _).mul_const _) hint_mid fun θ hθ ↦ ?_
       have h1 : θtilde θ - (b + d.cumArrivalOffset θ) ≤ θtilde θ - (a + d.cumArrivalOffset θ) := by
         linarith
-      have hbnd := (c.profileDeriv_sub_bounds h1).1
+      have hbnd := (c.profileDeriv_sub_bounds (hb_mem θ hθ) (ha_mem θ hθ) h1).1
       rw [show (θtilde θ - (a + d.cumArrivalOffset θ)) -
         (θtilde θ - (b + d.cumArrivalOffset θ)) = b - a by ring] at hbnd
       exact mul_le_mul_of_nonneg_left hbnd (d.nu_nonneg θ)
@@ -156,10 +162,10 @@ theorem profileStartFoc_sub_bounds {T : ℝ} (d : DemandDensity T) (c : Schedule
             c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ)))) ≤
         ∫ θ in d.thetaMin..d.thetaMax, d.nu θ * (c.ddotMax * (b - a)) := by
       refine intervalIntegral.integral_mono_on hle hint_mid
-        ((d.intervalIntegrable_nu _ _).mul_const _) fun θ _ ↦ ?_
+        ((d.intervalIntegrable_nu _ _).mul_const _) fun θ hθ ↦ ?_
       have h1 : θtilde θ - (b + d.cumArrivalOffset θ) ≤ θtilde θ - (a + d.cumArrivalOffset θ) := by
         linarith
-      have hbnd := (c.profileDeriv_sub_bounds h1).2
+      have hbnd := (c.profileDeriv_sub_bounds (hb_mem θ hθ) (ha_mem θ hθ) h1).2
       rw [show (θtilde θ - (a + d.cumArrivalOffset θ)) -
         (θtilde θ - (b + d.cumArrivalOffset θ)) = b - a by ring] at hbnd
       exact mul_le_mul_of_nonneg_left hbnd (d.nu_nonneg θ)
@@ -172,75 +178,239 @@ theorem profileStartFoc_sub_bounds {T : ℝ} (d : DemandDensity T) (c : Schedule
 theorem continuous_profileStartFoc {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T)
     {θtilde : ℝ → ℝ} (hcont : ContinuousOn θtilde (Icc d.thetaMin d.thetaMax)) :
     Continuous (profileStartFoc d c.toScheduleCostBase θtilde) := by
+  have hle : d.thetaMin ≤ d.thetaMax := le_of_lt d.thetaMin_lt_thetaMax
+  have hg_cont : ContinuousOn (fun θ ↦ θtilde θ - d.cumArrivalOffset θ)
+      (Icc d.thetaMin d.thetaMax) :=
+    hcont.sub d.continuous_cumArrivalOffset.continuousOn
+  obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn hg_cont
   rw [Metric.continuous_iff]
   intro a ε hε
-  set L := d.totalMass * c.ddotMax + 1
-  have hL : 0 < L := by
-    have := mul_pos d.totalMass_pos c.ddotMax_pos
-    dsimp [L]; linarith
-  refine ⟨ε / L, div_pos hε hL, fun b hba ↦ ?_⟩
+  set R : ℝ := B + |a| + 1
+  have huc : UniformContinuousOn c.profileDeriv (Icc (-R) R) :=
+    isCompact_Icc.uniformContinuousOn_of_continuous c.continuous_profileDeriv.continuousOn
+  set η : ℝ := ε / (d.totalMass + 1)
+  have hη : 0 < η := div_pos hε (by linarith [d.totalMass_pos])
+  obtain ⟨δ₁, hδ₁_pos, hδ₁⟩ := Metric.uniformContinuousOn_iff.mp huc η hη
+  refine ⟨min 1 δ₁, lt_min zero_lt_one hδ₁_pos, fun b hba ↦ ?_⟩
   rw [Real.dist_eq] at hba ⊢
-  have habs : |profileStartFoc d c.toScheduleCostBase θtilde b -
-      profileStartFoc d c.toScheduleCostBase θtilde a| ≤
-      d.totalMass * c.ddotMax * |b - a| := by
-    rcases le_total a b with hab | hba'
-    · have hbnd := profileStartFoc_sub_bounds d c hcont hab
-      have hnn : 0 ≤ d.totalMass * c.ddotMin * (b - a) :=
-        mul_nonneg (mul_nonneg (le_of_lt d.totalMass_pos) (le_of_lt c.ddotMin_pos))
-          (sub_nonneg.mpr hab)
-      rw [abs_of_nonneg (le_trans hnn hbnd.1), abs_of_nonneg (sub_nonneg.mpr hab)]
-      exact hbnd.2
-    · have hbnd := profileStartFoc_sub_bounds d c hcont hba'
-      have hnn : 0 ≤ d.totalMass * c.ddotMin * (a - b) :=
-        mul_nonneg (mul_nonneg (le_of_lt d.totalMass_pos) (le_of_lt c.ddotMin_pos))
-          (sub_nonneg.mpr hba')
-      rw [abs_sub_comm, abs_sub_comm b a, abs_of_nonneg (le_trans hnn hbnd.1),
-        abs_of_nonneg (sub_nonneg.mpr hba')]
-      exact hbnd.2
+  have hba1 : |b - a| ≤ 1 := le_of_lt (lt_of_lt_of_le hba (min_le_left _ _))
+  have hbaδ : |b - a| < δ₁ := lt_of_lt_of_le hba (min_le_right _ _)
+  have hint : ∀ x : ℝ, IntervalIntegrable
+      (fun θ ↦ d.nu θ * (-c.profileDeriv (θtilde θ - (x + d.cumArrivalOffset θ))))
+      volume d.thetaMin d.thetaMax := fun x ↦
+    intervalIntegrable_nu_mul_of_continuousOn d
+      (c.continuous_profileDeriv.comp_continuousOn
+        (hcont.sub (continuousOn_const.add d.continuous_cumArrivalOffset.continuousOn))).neg
+  have hsub : profileStartFoc d c.toScheduleCostBase θtilde b -
+      profileStartFoc d c.toScheduleCostBase θtilde a =
+      ∫ θ in d.thetaMin..d.thetaMax, d.nu θ *
+        (c.profileDeriv (θtilde θ - (a + d.cumArrivalOffset θ)) -
+          c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ))) := by
+    rw [profileStartFoc, profileStartFoc, ← intervalIntegral.integral_sub (hint b) (hint a)]
+    congr 1; ext θ; ring
+  have hint_abs : IntervalIntegrable
+      (fun θ ↦ d.nu θ * |c.profileDeriv (θtilde θ - (a + d.cumArrivalOffset θ)) -
+        c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ))|)
+      volume d.thetaMin d.thetaMax := by
+    refine intervalIntegrable_nu_mul_of_continuousOn d ?_
+    exact ((c.continuous_profileDeriv.comp_continuousOn
+      (hcont.sub (continuousOn_const.add d.continuous_cumArrivalOffset.continuousOn))).sub
+      (c.continuous_profileDeriv.comp_continuousOn
+        (hcont.sub (continuousOn_const.add d.continuous_cumArrivalOffset.continuousOn)))).abs
+  have hpt : ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+      d.nu θ * |c.profileDeriv (θtilde θ - (a + d.cumArrivalOffset θ)) -
+        c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ))| ≤ d.nu θ * η := by
+    intro θ hθ
+    have hBθ : |θtilde θ - d.cumArrivalOffset θ| ≤ B := by
+      simpa [Real.norm_eq_abs] using hB θ hθ
+    have hmem_a : θtilde θ - (a + d.cumArrivalOffset θ) ∈ Icc (-R) R := by
+      rw [show θtilde θ - (a + d.cumArrivalOffset θ) =
+        (θtilde θ - d.cumArrivalOffset θ) - a by ring]
+      have h1 : |(θtilde θ - d.cumArrivalOffset θ) - a| ≤ R := by
+        calc |(θtilde θ - d.cumArrivalOffset θ) - a|
+            ≤ |θtilde θ - d.cumArrivalOffset θ| + |a| := abs_sub _ _
+          _ ≤ B + |a| + 1 := by linarith
+      exact abs_le.mp h1
+    have hmem_b : θtilde θ - (b + d.cumArrivalOffset θ) ∈ Icc (-R) R := by
+      rw [show θtilde θ - (b + d.cumArrivalOffset θ) =
+        (θtilde θ - d.cumArrivalOffset θ) - a - (b - a) by ring]
+      have h1 : |(θtilde θ - d.cumArrivalOffset θ) - a - (b - a)| ≤ R := by
+        calc |(θtilde θ - d.cumArrivalOffset θ) - a - (b - a)|
+            ≤ |(θtilde θ - d.cumArrivalOffset θ) - a| + |b - a| := abs_sub _ _
+          _ ≤ (|θtilde θ - d.cumArrivalOffset θ| + |a|) + 1 := add_le_add (abs_sub _ _) hba1
+          _ ≤ R := by dsimp [R]; linarith
+      exact abs_le.mp h1
+    have hdist : dist (θtilde θ - (a + d.cumArrivalOffset θ))
+        (θtilde θ - (b + d.cumArrivalOffset θ)) < δ₁ := by
+      rw [Real.dist_eq, show (θtilde θ - (a + d.cumArrivalOffset θ)) -
+        (θtilde θ - (b + d.cumArrivalOffset θ)) = b - a by ring]
+      exact hbaδ
+    have hη_lt := hδ₁ _ hmem_a _ hmem_b hdist
+    rw [Real.dist_eq] at hη_lt
+    exact mul_le_mul_of_nonneg_left (le_of_lt hη_lt) (d.nu_nonneg θ)
+  have hint_sub : IntervalIntegrable
+      (fun θ ↦ d.nu θ * (c.profileDeriv (θtilde θ - (a + d.cumArrivalOffset θ)) -
+        c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ))))
+      volume d.thetaMin d.thetaMax :=
+    intervalIntegrable_nu_mul_of_continuousOn d
+      ((c.continuous_profileDeriv.comp_continuousOn
+        (hcont.sub (continuousOn_const.add d.continuous_cumArrivalOffset.continuousOn))).sub
+        (c.continuous_profileDeriv.comp_continuousOn
+          (hcont.sub (continuousOn_const.add d.continuous_cumArrivalOffset.continuousOn))))
   calc |profileStartFoc d c.toScheduleCostBase θtilde b -
         profileStartFoc d c.toScheduleCostBase θtilde a|
-      ≤ d.totalMass * c.ddotMax * |b - a| := habs
-    _ ≤ L * |b - a| := mul_le_mul_of_nonneg_right (by dsimp [L]; linarith) (abs_nonneg _)
-    _ < L * (ε / L) := mul_lt_mul_of_pos_left hba hL
-    _ = ε := mul_div_cancel₀ ε (ne_of_gt hL)
+      ≤ ∫ θ in d.thetaMin..d.thetaMax,
+          |d.nu θ * (c.profileDeriv (θtilde θ - (a + d.cumArrivalOffset θ)) -
+            c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ)))| := by
+        rw [hsub]; exact intervalIntegral.abs_integral_le_integral_abs hle
+    _ = ∫ θ in d.thetaMin..d.thetaMax,
+          d.nu θ * |c.profileDeriv (θtilde θ - (a + d.cumArrivalOffset θ)) -
+            c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ))| := by
+        congr 1; ext θ; rw [abs_mul, abs_of_nonneg (d.nu_nonneg θ)]
+    _ ≤ ∫ θ in d.thetaMin..d.thetaMax, d.nu θ * η :=
+        intervalIntegral.integral_mono_on hle hint_abs ((d.intervalIntegrable_nu _ _).mul_const _)
+          hpt
+    _ = d.totalMass * η := by rw [intervalIntegral.integral_mul_const, d.totalMass_def]
+    _ < (d.totalMass + 1) * η := mul_lt_mul_of_pos_right (by linarith) hη
+    _ = ε := mul_div_cancel₀ ε (by linarith [d.totalMass_pos])
+
+private lemma profileStartFoc_lt_zero_of_lt_min {T : ℝ} (d : DemandDensity T)
+    (c : ScheduleDelayCost T) {θtilde : ℝ → ℝ}
+    (hcont : ContinuousOn θtilde (Icc d.thetaMin d.thetaMax)) {b : ℝ}
+    (hpos : ∀ θ ∈ Icc d.thetaMin d.thetaMax, 0 < θtilde θ - (b + d.cumArrivalOffset θ)) :
+    profileStartFoc d c.toScheduleCostBase θtilde b < 0 := by
+  have hle : d.thetaMin ≤ d.thetaMax := le_of_lt d.thetaMin_lt_thetaMax
+  have hne : (Icc d.thetaMin d.thetaMax).Nonempty := ⟨d.thetaMin, left_mem_Icc.mpr hle⟩
+  have hfp_cont : ContinuousOn (fun θ ↦ c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ)))
+      (Icc d.thetaMin d.thetaMax) :=
+    c.continuous_profileDeriv.comp_continuousOn
+      (hcont.sub (continuousOn_const.add d.continuous_cumArrivalOffset.continuousOn))
+  obtain ⟨θ₀, hθ₀, hmin⟩ := isCompact_Icc.exists_isMinOn hne hfp_cont
+  set δ := c.profileDeriv (θtilde θ₀ - (b + d.cumArrivalOffset θ₀))
+  have hδ_pos : 0 < δ := c.profileDeriv_pos_of_pos d.T_pos (hpos θ₀ hθ₀)
+  have hint : IntervalIntegrable
+      (fun θ ↦ d.nu θ * (-c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ))))
+      volume d.thetaMin d.thetaMax :=
+    intervalIntegrable_nu_mul_of_continuousOn d hfp_cont.neg
+  have hmono : (∫ θ in d.thetaMin..d.thetaMax,
+        d.nu θ * (-c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ)))) ≤
+      ∫ θ in d.thetaMin..d.thetaMax, d.nu θ * (-δ) := by
+    refine intervalIntegral.integral_mono_on hle hint
+      ((d.intervalIntegrable_nu _ _).mul_const _) fun θ hθ ↦ ?_
+    exact mul_le_mul_of_nonneg_left (neg_le_neg (hmin hθ)) (d.nu_nonneg θ)
+  have hconst : (∫ θ in d.thetaMin..d.thetaMax, d.nu θ * (-δ)) = -(d.totalMass * δ) := by
+    rw [intervalIntegral.integral_mul_const, d.totalMass_def]; ring
+  have hneg : -(d.totalMass * δ) < 0 := neg_lt_zero.mpr (mul_pos d.totalMass_pos hδ_pos)
+  dsimp only [profileStartFoc]
+  linarith
+
+private lemma profileStartFoc_pos_of_max_lt {T : ℝ} (d : DemandDensity T)
+    (c : ScheduleDelayCost T) {θtilde : ℝ → ℝ}
+    (hcont : ContinuousOn θtilde (Icc d.thetaMin d.thetaMax)) {b : ℝ}
+    (hneg : ∀ θ ∈ Icc d.thetaMin d.thetaMax, θtilde θ - (b + d.cumArrivalOffset θ) < 0) :
+    0 < profileStartFoc d c.toScheduleCostBase θtilde b := by
+  have hle : d.thetaMin ≤ d.thetaMax := le_of_lt d.thetaMin_lt_thetaMax
+  have hne : (Icc d.thetaMin d.thetaMax).Nonempty := ⟨d.thetaMin, left_mem_Icc.mpr hle⟩
+  have hfp_cont : ContinuousOn (fun θ ↦ -c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ)))
+      (Icc d.thetaMin d.thetaMax) :=
+    (c.continuous_profileDeriv.comp_continuousOn
+      (hcont.sub (continuousOn_const.add d.continuous_cumArrivalOffset.continuousOn))).neg
+  obtain ⟨θ₀, hθ₀, hmin⟩ := isCompact_Icc.exists_isMinOn hne hfp_cont
+  set δ := -c.profileDeriv (θtilde θ₀ - (b + d.cumArrivalOffset θ₀))
+  have hδ_pos : 0 < δ := neg_pos.mpr (c.profileDeriv_neg_of_neg d.T_pos (hneg θ₀ hθ₀))
+  have hint : IntervalIntegrable
+      (fun θ ↦ d.nu θ * (-c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ))))
+      volume d.thetaMin d.thetaMax :=
+    intervalIntegrable_nu_mul_of_continuousOn d hfp_cont
+  have hmono : (∫ θ in d.thetaMin..d.thetaMax, d.nu θ * δ) ≤
+      ∫ θ in d.thetaMin..d.thetaMax,
+        d.nu θ * (-c.profileDeriv (θtilde θ - (b + d.cumArrivalOffset θ))) := by
+    refine intervalIntegral.integral_mono_on hle
+      ((d.intervalIntegrable_nu _ _).mul_const _) hint fun θ hθ ↦ ?_
+    exact mul_le_mul_of_nonneg_left (hmin hθ) (d.nu_nonneg θ)
+  have hconst : (∫ θ in d.thetaMin..d.thetaMax, d.nu θ * δ) = d.totalMass * δ := by
+    rw [intervalIntegral.integral_mul_const, d.totalMass_def]
+  have hpos : 0 < d.totalMass * δ := mul_pos d.totalMass_pos hδ_pos
+  dsimp only [profileStartFoc]
+  linarith
 
 theorem exists_unique_profileStartRoot {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T)
-    {θtilde : ℝ → ℝ} (hcont : ContinuousOn θtilde (Icc d.thetaMin d.thetaMax)) :
+    {θtilde : ℝ → ℝ} (hcont : ContinuousOn θtilde (Icc d.thetaMin d.thetaMax))
+    (hosc : ∀ θ₁ ∈ Icc d.thetaMin d.thetaMax, ∀ θ₂ ∈ Icc d.thetaMin d.thetaMax,
+      |(θtilde θ₁ - d.cumArrivalOffset θ₁) - (θtilde θ₂ - d.cumArrivalOffset θ₂)| ≤ T) :
     ∃! a : ℝ, profileStartFoc d c.toScheduleCostBase θtilde a = 0 := by
   set Φ := profileStartFoc d c.toScheduleCostBase θtilde
   have hΦ_cont : Continuous Φ := continuous_profileStartFoc d c hcont
-  have hpos_slope : 0 < d.totalMass * c.ddotMin := mul_pos d.totalMass_pos c.ddotMin_pos
-  set R := |Φ 0| / (d.totalMass * c.ddotMin) + 1 with hR_def
-  have hR_pos : 0 < R := by
-    have : 0 ≤ |Φ 0| / (d.totalMass * c.ddotMin) := div_nonneg (abs_nonneg _) (le_of_lt hpos_slope)
+  have hle : d.thetaMin ≤ d.thetaMax := le_of_lt d.thetaMin_lt_thetaMax
+  have hne : (Icc d.thetaMin d.thetaMax).Nonempty := ⟨d.thetaMin, left_mem_Icc.mpr hle⟩
+  have hg_cont : ContinuousOn (fun θ ↦ θtilde θ - d.cumArrivalOffset θ)
+      (Icc d.thetaMin d.thetaMax) :=
+    hcont.sub d.continuous_cumArrivalOffset.continuousOn
+  obtain ⟨θ₁, hθ₁, hmin⟩ := isCompact_Icc.exists_isMinOn hne hg_cont
+  obtain ⟨θ₂, hθ₂, hmax⟩ := isCompact_Icc.exists_isMaxOn hne hg_cont
+  set m := θtilde θ₁ - d.cumArrivalOffset θ₁
+  set Mg := θtilde θ₂ - d.cumArrivalOffset θ₂
+  have hmMg : m ≤ Mg := hmin hθ₂
+  have hgap : Mg - m ≤ T := le_trans (le_abs_self _) (hosc θ₂ hθ₂ θ₁ hθ₁)
+  have hmem_of_Icc : ∀ a ∈ Icc m Mg, ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+      θtilde θ - (a + d.cumArrivalOffset θ) ∈ Icc (-T) T := by
+    intro a ha θ hθ
+    have hmθ : m ≤ θtilde θ - d.cumArrivalOffset θ := hmin hθ
+    have hθM : θtilde θ - d.cumArrivalOffset θ ≤ Mg := hmax hθ
+    rw [show θtilde θ - (a + d.cumArrivalOffset θ) = (θtilde θ - d.cumArrivalOffset θ) - a by ring]
+    exact ⟨by linarith [ha.2], by linarith [ha.1]⟩
+  have hlow : Φ m ≤ 0 := by
+    dsimp only [Φ, profileStartFoc]
+    rw [← neg_nonneg, ← intervalIntegral.integral_neg]
+    refine intervalIntegral.integral_nonneg hle fun θ hθ ↦ ?_
+    have hmθ : m ≤ θtilde θ - d.cumArrivalOffset θ := hmin hθ
+    have hdev : 0 ≤ θtilde θ - (m + d.cumArrivalOffset θ) := by linarith
+    have hfp : 0 ≤ c.profileDeriv (θtilde θ - (m + d.cumArrivalOffset θ)) := by
+      simpa [c.profileDeriv_zero] using c.monotone_profileDeriv hdev
+    have hprod : d.nu θ * (-c.profileDeriv (θtilde θ - (m + d.cumArrivalOffset θ))) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (d.nu_nonneg θ) (neg_nonpos.mpr hfp)
     linarith
-  have hmul : d.totalMass * c.ddotMin * R = |Φ 0| + d.totalMass * c.ddotMin := by
-    rw [hR_def, mul_add, mul_div_cancel₀ _ (ne_of_gt hpos_slope), mul_one]
-  have hlow : Φ (-R) ≤ 0 := by
-    have hb := (profileStartFoc_sub_bounds d c hcont (a := -R) (b := 0) (by linarith)).1
-    have habs : Φ 0 ≤ |Φ 0| := le_abs_self (Φ 0)
-    change Φ 0 - Φ (-R) ≥ _ at hb
-    rw [sub_neg_eq_add, zero_add, hmul] at hb
-    linarith
-  have hhigh : 0 ≤ Φ R := by
-    have hb := (profileStartFoc_sub_bounds d c hcont (a := 0) (b := R) (le_of_lt hR_pos)).1
-    have habs : -|Φ 0| ≤ Φ 0 := neg_abs_le (Φ 0)
-    change Φ R - Φ 0 ≥ _ at hb
-    rw [sub_zero, hmul] at hb
-    linarith
-  have hmem : (0 : ℝ) ∈ Icc (Φ (-R)) (Φ R) := ⟨hlow, hhigh⟩
-  obtain ⟨a₀, _, ha₀⟩ := intermediate_value_Icc (by linarith : -R ≤ R) hΦ_cont.continuousOn hmem
+  have hhigh : 0 ≤ Φ Mg := by
+    dsimp only [Φ, profileStartFoc]
+    refine intervalIntegral.integral_nonneg hle fun θ hθ ↦ ?_
+    have hθM : θtilde θ - d.cumArrivalOffset θ ≤ Mg := hmax hθ
+    have hdev : θtilde θ - (Mg + d.cumArrivalOffset θ) ≤ 0 := by linarith
+    have hfp : c.profileDeriv (θtilde θ - (Mg + d.cumArrivalOffset θ)) ≤ 0 := by
+      simpa [c.profileDeriv_zero] using c.monotone_profileDeriv hdev
+    exact mul_nonneg (d.nu_nonneg θ) (neg_nonneg.mpr hfp)
+  obtain ⟨a₀, ha₀_mem, ha₀⟩ :=
+    intermediate_value_Icc hmMg hΦ_cont.continuousOn ⟨hlow, hhigh⟩
   refine ⟨a₀, ha₀, fun b hb ↦ ?_⟩
+  have hb_mem : b ∈ Icc m Mg := by
+    refine ⟨?_, ?_⟩
+    · by_contra hlt
+      push Not at hlt
+      have hpos : ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+          0 < θtilde θ - (b + d.cumArrivalOffset θ) := fun θ hθ ↦ by
+        have hmθ : m ≤ θtilde θ - d.cumArrivalOffset θ := hmin hθ
+        linarith
+      have hΦ_lt := profileStartFoc_lt_zero_of_lt_min d c hcont hpos
+      linarith
+    · by_contra hgt
+      push Not at hgt
+      have hneg : ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+          θtilde θ - (b + d.cumArrivalOffset θ) < 0 := fun θ hθ ↦ by
+        have hθM : θtilde θ - d.cumArrivalOffset θ ≤ Mg := hmax hθ
+        linarith
+      have hΦ_gt := profileStartFoc_pos_of_max_lt d c hcont hneg
+      linarith
   rcases lt_trichotomy b a₀ with hlt | rfl | hgt
-  · have hbnd := (profileStartFoc_sub_bounds d c hcont (le_of_lt hlt)).1
+  · have hbnd := (profileStartFoc_sub_bounds d c hcont (le_of_lt hlt)
+      (hmem_of_Icc b hb_mem) (hmem_of_Icc a₀ ha₀_mem)).1
     change Φ a₀ - Φ b ≥ _ at hbnd
     rw [ha₀, hb, sub_zero] at hbnd
-    exfalso; nlinarith
+    exfalso; nlinarith [mul_pos d.totalMass_pos c.ddotMin_pos]
   · rfl
-  · have hbnd := (profileStartFoc_sub_bounds d c hcont (le_of_lt hgt)).1
+  · have hbnd := (profileStartFoc_sub_bounds d c hcont (le_of_lt hgt)
+      (hmem_of_Icc a₀ ha₀_mem) (hmem_of_Icc b hb_mem)).1
     change Φ b - Φ a₀ ≥ _ at hbnd
     rw [ha₀, hb, sub_zero] at hbnd
-    exfalso; nlinarith
+    exfalso; nlinarith [mul_pos d.totalMass_pos c.ddotMin_pos]
 
 /-- Any root of `profileStartFoc` globally minimizes `profileStartObj` over all $a \in
 \mathbb{R}$. -/
@@ -280,6 +450,26 @@ theorem profileStartObj_ge_of_foc_eq_zero {T : ℝ} (d : DemandDensity T) (c : S
           (a - a₀) := by
       ext θ; ring
     rw [heq, intervalIntegral.integral_mul_const, ← profileStartFoc, hfoc, zero_mul]
+  have hconv_pt : ∀ x y : ℝ, c.profileDeriv x * (y - x) ≤ c.profile y - c.profile x := by
+    intro x y
+    have hint_f : IntervalIntegrable c.profileDeriv volume x y :=
+      c.continuous_profileDeriv.intervalIntegrable x y
+    have hftc : (∫ z in x..y, c.profileDeriv z) = c.profile y - c.profile x :=
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun z _ ↦ c.hasDerivAt_profile z) hint_f
+    rcases le_total x y with hxy | hyx
+    · have hmono : (∫ _z in x..y, c.profileDeriv x) ≤ ∫ z in x..y, c.profileDeriv z :=
+        intervalIntegral.integral_mono_on hxy intervalIntegrable_const hint_f
+          fun z hz ↦ c.monotone_profileDeriv hz.1
+      rw [intervalIntegral.integral_const, smul_eq_mul, hftc] at hmono
+      linarith
+    · have hftc' : (∫ z in y..x, c.profileDeriv z) = c.profile x - c.profile y :=
+        intervalIntegral.integral_eq_sub_of_hasDerivAt (fun z _ ↦ c.hasDerivAt_profile z)
+          hint_f.symm
+      have hmono : (∫ z in y..x, c.profileDeriv z) ≤ ∫ _z in y..x, c.profileDeriv x :=
+        intervalIntegral.integral_mono_on hyx hint_f.symm intervalIntegrable_const
+          fun z hz ↦ c.monotone_profileDeriv hz.2
+      rw [intervalIntegral.integral_const, smul_eq_mul, hftc'] at hmono
+      linarith
   rw [← hlin_zero]
   refine intervalIntegral.integral_mono_on hle ?_ ?_ fun θ _ ↦ ?_
   · refine intervalIntegrable_nu_mul_of_continuousOn d ?_
@@ -292,28 +482,49 @@ theorem profileStartObj_ge_of_foc_eq_zero {T : ℝ} (d : DemandDensity T) (c : S
       (c.continuous_profile.comp_continuousOn
         (hcont.sub (continuousOn_const.add d.continuous_cumArrivalOffset.continuousOn)))
   · refine mul_le_mul_of_nonneg_left ?_ (d.nu_nonneg θ)
-    have htay := (c.profile_taylor_bounds (θtilde θ - (a₀ + d.cumArrivalOffset θ))
-      (θtilde θ - (a + d.cumArrivalOffset θ))).1
+    have hcv := hconv_pt (θtilde θ - (a₀ + d.cumArrivalOffset θ))
+      (θtilde θ - (a + d.cumArrivalOffset θ))
     have hdiff_z : (θtilde θ - (a + d.cumArrivalOffset θ)) -
         (θtilde θ - (a₀ + d.cumArrivalOffset θ)) = -(a - a₀) := by ring
-    rw [hdiff_z] at htay
-    have hnn : 0 ≤ c.ddotMin / 2 * (-(a - a₀)) ^ 2 :=
-      mul_nonneg (div_nonneg (le_of_lt c.ddotMin_pos) (by norm_num)) (sq_nonneg _)
+    rw [hdiff_z] at hcv
     simp only [ScheduleCostBase.cost_def]
     linarith
 
+private lemma id_sub_cumArrivalOffset_osc {T : ℝ} (d : DemandDensity T) :
+    ∀ θ₁ ∈ Icc d.thetaMin d.thetaMax, ∀ θ₂ ∈ Icc d.thetaMin d.thetaMax,
+      |((id : ℝ → ℝ) θ₁ - d.cumArrivalOffset θ₁) - (id θ₂ - d.cumArrivalOffset θ₂)| ≤ T := by
+  intro θ₁ hθ₁ θ₂ hθ₂
+  have h1 : θ₁ ∈ Icc 0 T := ⟨le_trans d.thetaMin_nonneg hθ₁.1, le_trans hθ₁.2 d.thetaMax_le_T⟩
+  have h2 : θ₂ ∈ Icc 0 T := ⟨le_trans d.thetaMin_nonneg hθ₂.1, le_trans hθ₂.2 d.thetaMax_le_T⟩
+  rcases le_total θ₁ θ₂ with hle | hle
+  · have hF := d.monotone_cumArrivalOffset hle
+    have hF0 := d.cumArrivalOffset_nonneg θ₁
+    have hFT := d.cumArrivalOffset_le_T θ₂
+    dsimp only [id]
+    rw [show (θ₁ - d.cumArrivalOffset θ₁) - (θ₂ - d.cumArrivalOffset θ₂) =
+      (d.cumArrivalOffset θ₂ - d.cumArrivalOffset θ₁) - (θ₂ - θ₁) by ring, abs_le]
+    exact ⟨by linarith [h1.1, h2.2, hF], by linarith [hFT, hF0, hle]⟩
+  · have hF := d.monotone_cumArrivalOffset hle
+    have hF0 := d.cumArrivalOffset_nonneg θ₂
+    have hFT := d.cumArrivalOffset_le_T θ₁
+    dsimp only [id]
+    rw [show (θ₁ - d.cumArrivalOffset θ₁) - (θ₂ - d.cumArrivalOffset θ₂) =
+      (θ₁ - θ₂) - (d.cumArrivalOffset θ₁ - d.cumArrivalOffset θ₂) by ring, abs_le]
+    exact ⟨by linarith [hle, hFT, hF0], by linarith [h2.1, h1.2, hF]⟩
+
 /-- Continuous-DSO optimal start time $a_0$ (`eq:a_opt`, `eq:a_FOC`). -/
 noncomputable def contOptStart {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) : ℝ :=
-  (exists_unique_profileStartRoot d c continuousOn_id).choose
+  (exists_unique_profileStartRoot d c continuousOn_id (id_sub_cumArrivalOffset_osc d)).choose
 
 theorem contOptStart_foc {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) :
     profileStartFoc d c.toScheduleCostBase id (contOptStart d c) = 0 :=
-  (exists_unique_profileStartRoot d c continuousOn_id).choose_spec.1
+  (exists_unique_profileStartRoot d c continuousOn_id (id_sub_cumArrivalOffset_osc d)).choose_spec.1
 
 theorem contOptStart_unique {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) {a : ℝ}
     (ha : profileStartFoc d c.toScheduleCostBase id a = 0) :
     a = contOptStart d c :=
-  (exists_unique_profileStartRoot d c continuousOn_id).choose_spec.2 a ha
+  (exists_unique_profileStartRoot d c continuousOn_id
+    (id_sub_cumArrivalOffset_osc d)).choose_spec.2 a ha
 
 theorem contOptStart_le {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) (a : ℝ) :
     profileStartObj d c.toScheduleCostBase id (contOptStart d c) ≤
@@ -324,45 +535,82 @@ theorem contOptStart_le {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T
 $F(\theta) \in [0, T]$ on the support. -/
 theorem contOptStart_mem_Icc {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) :
     contOptStart d c ∈ Icc (-T) T := by
-  have hle : d.thetaMin ≤ d.thetaMax := le_of_lt d.thetaMin_lt_thetaMax
   refine ⟨?_, ?_⟩
   · by_contra hlt
     push Not at hlt
-    have hneg : profileStartFoc d c.toScheduleCostBase id (-T) ≤ 0 := by
-      rw [profileStartFoc, ← neg_nonneg, ← intervalIntegral.integral_neg]
-      refine intervalIntegral.integral_nonneg hle fun θ hθ ↦ ?_
-      have hdev : 0 ≤ θ - (-T + d.cumArrivalOffset θ) := by
-        have h1 : 0 ≤ θ := le_trans d.thetaMin_nonneg hθ.1
-        have h2 : d.cumArrivalOffset θ ≤ T := d.cumArrivalOffset_le_T θ
-        linarith
-      have hfp : 0 ≤ c.profileDeriv (θ - (-T + d.cumArrivalOffset θ)) := by
-        simpa [c.profileDeriv_zero] using c.monotone_profileDeriv hdev
-      have hprod : d.nu θ * (-c.profileDeriv (θ - (-T + d.cumArrivalOffset θ))) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (d.nu_nonneg θ) (neg_nonpos.mpr hfp)
+    have hpos : ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+        0 < id θ - (contOptStart d c + d.cumArrivalOffset θ) := fun θ hθ ↦ by
+      have h1 : 0 ≤ θ := le_trans d.thetaMin_nonneg hθ.1
+      have h2 : d.cumArrivalOffset θ ≤ T := d.cumArrivalOffset_le_T θ
       dsimp only [id]
       linarith
-    have hbnd := (profileStartFoc_sub_bounds d c continuousOn_id (le_of_lt hlt)).1
-    rw [contOptStart_foc] at hbnd
-    have hpos : 0 < d.totalMass * c.ddotMin * (-T - contOptStart d c) :=
-      mul_pos (mul_pos d.totalMass_pos c.ddotMin_pos) (by linarith)
-    linarith
+    have hΦ := profileStartFoc_lt_zero_of_lt_min d c continuousOn_id hpos
+    linarith [contOptStart_foc d c]
   · by_contra hgt
     push Not at hgt
-    have hpos_T : 0 ≤ profileStartFoc d c.toScheduleCostBase id T := by
-      rw [profileStartFoc]
-      refine intervalIntegral.integral_nonneg hle fun θ hθ ↦ ?_
-      have hdev : θ - (T + d.cumArrivalOffset θ) ≤ 0 := by
-        have h1 : θ ≤ T := le_trans hθ.2 d.thetaMax_le_T
-        have h2 : 0 ≤ d.cumArrivalOffset θ := d.cumArrivalOffset_nonneg θ
-        linarith
-      have hfp : c.profileDeriv (θ - (T + d.cumArrivalOffset θ)) ≤ 0 := by
-        simpa [c.profileDeriv_zero] using c.monotone_profileDeriv hdev
-      exact mul_nonneg (d.nu_nonneg θ) (neg_nonneg.mpr hfp)
-    have hbnd := (profileStartFoc_sub_bounds d c continuousOn_id (le_of_lt hgt)).1
-    rw [contOptStart_foc] at hbnd
-    have hpos : 0 < d.totalMass * c.ddotMin * (contOptStart d c - T) :=
-      mul_pos (mul_pos d.totalMass_pos c.ddotMin_pos) (by linarith)
-    linarith
+    have hneg : ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+        id θ - (contOptStart d c + d.cumArrivalOffset θ) < 0 := fun θ hθ ↦ by
+      have h1 : θ ≤ T := le_trans hθ.2 d.thetaMax_le_T
+      have h2 : 0 ≤ d.cumArrivalOffset θ := d.cumArrivalOffset_nonneg θ
+      dsimp only [id]
+      linarith
+    have hΦ := profileStartFoc_pos_of_max_lt d c continuousOn_id hneg
+    linarith [contOptStart_foc d c]
+
+/-- Strict oscillation bound on $[\theta^-, \theta^+]$ around `contOptStart`: there exists $M < T$
+such that $|\theta - (a_0 + F(\theta))| \le M$ for all $\theta \in [\theta^-, \theta^+]$. -/
+theorem contOptStart_gap_lt_T {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) :
+    ∃ M < T, ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+      |θ - (contOptStart d c + d.cumArrivalOffset θ)| ≤ M := by
+  have hle : d.thetaMin ≤ d.thetaMax := le_of_lt d.thetaMin_lt_thetaMax
+  have hne : (Icc d.thetaMin d.thetaMax).Nonempty := ⟨d.thetaMin, left_mem_Icc.mpr hle⟩
+  have hg_cont : ContinuousOn (fun θ ↦ θ - d.cumArrivalOffset θ) (Icc d.thetaMin d.thetaMax) :=
+    continuousOn_id.sub d.continuous_cumArrivalOffset.continuousOn
+  obtain ⟨θ₁, hθ₁, hmin⟩ := isCompact_Icc.exists_isMinOn hne hg_cont
+  obtain ⟨θ₂, hθ₂, hmax⟩ := isCompact_Icc.exists_isMaxOn hne hg_cont
+  set m := θ₁ - d.cumArrivalOffset θ₁
+  set Mg := θ₂ - d.cumArrivalOffset θ₂
+  have hm_le_a : m ≤ contOptStart d c := by
+    by_contra hlt
+    push Not at hlt
+    have hpos : ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+        0 < id θ - (contOptStart d c + d.cumArrivalOffset θ) := fun θ hθ ↦ by
+      have hmθ : m ≤ θ - d.cumArrivalOffset θ := hmin hθ
+      dsimp only [id]; linarith
+    linarith [profileStartFoc_lt_zero_of_lt_min d c continuousOn_id hpos, contOptStart_foc d c]
+  have ha_le_M : contOptStart d c ≤ Mg := by
+    by_contra hgt
+    push Not at hgt
+    have hneg : ∀ θ ∈ Icc d.thetaMin d.thetaMax,
+        id θ - (contOptStart d c + d.cumArrivalOffset θ) < 0 := fun θ hθ ↦ by
+      have hθM : θ - d.cumArrivalOffset θ ≤ Mg := hmax hθ
+      dsimp only [id]; linarith
+    linarith [profileStartFoc_pos_of_max_lt d c continuousOn_id hneg, contOptStart_foc d c]
+  have hlt_T : Mg - m < T := by
+    have h1 : θ₁ ∈ Icc 0 T := ⟨le_trans d.thetaMin_nonneg hθ₁.1, le_trans hθ₁.2 d.thetaMax_le_T⟩
+    have h2 : θ₂ ∈ Icc 0 T := ⟨le_trans d.thetaMin_nonneg hθ₂.1, le_trans hθ₂.2 d.thetaMax_le_T⟩
+    rcases lt_trichotomy θ₁ θ₂ with hlt | heq | hgt
+    · by_cases hgapT : θ₂ - θ₁ < T
+      · have hF := d.monotone_cumArrivalOffset (le_of_lt hlt)
+        dsimp [Mg, m]; linarith
+      · have hθ_eq : θ₂ - θ₁ = T := le_antisymm (by linarith [h1.1, h2.2]) (not_lt.mp hgapT)
+        have hθ1_0 : θ₁ = 0 := by linarith [h1.1, h2.2]
+        have hθ2_T : θ₂ = T := by linarith [h1.1, h2.2]
+        have hF1 : d.cumArrivalOffset θ₁ = 0 := by
+          rw [hθ1_0, d.cumArrivalOffset_zero]
+        have hF2 : d.cumArrivalOffset θ₂ = T := by
+          rw [hθ2_T, d.cumArrivalOffset_T]
+        dsimp [Mg, m]; rw [hF1, hF2, hθ1_0, hθ2_T]; linarith [d.T_pos]
+    · subst heq; dsimp [Mg, m]; linarith [d.T_pos]
+    · have hF0 := d.cumArrivalOffset_nonneg θ₂
+      have hFT := d.cumArrivalOffset_le_T θ₁
+      dsimp [Mg, m]; linarith
+  refine ⟨Mg - m, hlt_T, fun θ hθ ↦ ?_⟩
+  have hmθ : m ≤ θ - d.cumArrivalOffset θ := hmin hθ
+  have hθM : θ - d.cumArrivalOffset θ ≤ Mg := hmax hθ
+  rw [show θ - (contOptStart d c + d.cumArrivalOffset θ) =
+    (θ - d.cumArrivalOffset θ) - contOptStart d c by ring, abs_le]
+  exact ⟨by linarith, by linarith⟩
 
 /-- Slot-based DSO start-time first-order residual
 $\sum_{i=0}^{M-1} \int_{\Gamma^*_\Delta(s_i)} \mu\,c_t(s_i, t)\,dt$, which coincides with
@@ -374,7 +622,11 @@ noncomputable def SlotGrid.slotStartFoc {T : ℝ} (g : SlotGrid T) (d : DemandDe
     d.mu * ∫ t in (g.slotStart d a i)..(g.slotEnd d a i), (-c.profileDeriv (g.slotCenter i - t))
 
 theorem SlotGrid.slotStartFoc_sub_bounds {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) {a b : ℝ} (hab : a ≤ b) :
+    (c : ScheduleDelayCost T) {a b : ℝ} (hab : a ≤ b)
+    (ha_mem : ∀ i < g.M, ∀ u ∈ Icc 0 (g.slotWidth d i),
+      g.slotCenter i - (g.slotStart d a i + u) ∈ Icc (-T) T)
+    (hb_mem : ∀ i < g.M, ∀ u ∈ Icc 0 (g.slotWidth d i),
+      g.slotCenter i - (g.slotStart d b i + u) ∈ Icc (-T) T) :
     d.totalMass * c.ddotMin * (b - a) ≤
         g.slotStartFoc d c.toScheduleCostBase b - g.slotStartFoc d c.toScheduleCostBase a ∧
       g.slotStartFoc d c.toScheduleCostBase b - g.slotStartFoc d c.toScheduleCostBase a ≤
@@ -434,7 +686,8 @@ theorem SlotGrid.slotStartFoc_sub_bounds {T : ℝ} (g : SlotGrid T) (d : DemandD
       _ ≤ ∑ i ∈ Finset.range g.M, d.mu * ∫ u in (0 : ℝ)..(g.slotWidth d i),
             (c.profileDeriv (g.slotCenter i - (g.slotStart d a i + u)) -
               c.profileDeriv (g.slotCenter i - (g.slotStart d b i + u))) := by
-          refine Finset.sum_le_sum fun i _ ↦ ?_
+          refine Finset.sum_le_sum fun i hi ↦ ?_
+          have hiM : i < g.M := Finset.mem_range.mp hi
           have hw := g.slotWidth_nonneg d i
           have hint_mid : IntervalIntegrable
               (fun u ↦ c.profileDeriv (g.slotCenter i - (g.slotStart d a i + u)) -
@@ -449,11 +702,12 @@ theorem SlotGrid.slotStartFoc_sub_bounds {T : ℝ} (g : SlotGrid T) (d : DemandD
                 (c.profileDeriv (g.slotCenter i - (g.slotStart d a i + u)) -
                   c.profileDeriv (g.slotCenter i - (g.slotStart d b i + u))) := by
             refine intervalIntegral.integral_mono_on hw intervalIntegrable_const hint_mid
-              fun u _ ↦ ?_
+              fun u hu ↦ ?_
             have hle_u : g.slotCenter i - (g.slotStart d b i + u) ≤
                 g.slotCenter i - (g.slotStart d a i + u) := by
               simp only [SlotGrid.slotStart_def]; linarith
-            have hbnd := (c.profileDeriv_sub_bounds hle_u).1
+            have hbnd := (c.profileDeriv_sub_bounds (hb_mem i hiM u hu)
+              (ha_mem i hiM u hu) hle_u).1
             have hdiff_u : (g.slotCenter i - (g.slotStart d a i + u)) -
                 (g.slotCenter i - (g.slotStart d b i + u)) = b - a := by
               simp only [SlotGrid.slotStart_def]; ring
@@ -467,7 +721,8 @@ theorem SlotGrid.slotStartFoc_sub_bounds {T : ℝ} (g : SlotGrid T) (d : DemandD
           (c.profileDeriv (g.slotCenter i - (g.slotStart d a i + u)) -
             c.profileDeriv (g.slotCenter i - (g.slotStart d b i + u))))
         ≤ ∑ i ∈ Finset.range g.M, g.slotDemand d i * (c.ddotMax * (b - a)) := by
-          refine Finset.sum_le_sum fun i _ ↦ ?_
+          refine Finset.sum_le_sum fun i hi ↦ ?_
+          have hiM : i < g.M := Finset.mem_range.mp hi
           have hw := g.slotWidth_nonneg d i
           have hint_mid : IntervalIntegrable
               (fun u ↦ c.profileDeriv (g.slotCenter i - (g.slotStart d a i + u)) -
@@ -482,11 +737,12 @@ theorem SlotGrid.slotStartFoc_sub_bounds {T : ℝ} (g : SlotGrid T) (d : DemandD
                   c.profileDeriv (g.slotCenter i - (g.slotStart d b i + u)))) ≤
               ∫ _u in (0 : ℝ)..(g.slotWidth d i), c.ddotMax * (b - a) := by
             refine intervalIntegral.integral_mono_on hw hint_mid intervalIntegrable_const
-              fun u _ ↦ ?_
+              fun u hu ↦ ?_
             have hle_u : g.slotCenter i - (g.slotStart d b i + u) ≤
                 g.slotCenter i - (g.slotStart d a i + u) := by
               simp only [SlotGrid.slotStart_def]; linarith
-            have hbnd := (c.profileDeriv_sub_bounds hle_u).2
+            have hbnd := (c.profileDeriv_sub_bounds (hb_mem i hiM u hu)
+              (ha_mem i hiM u hu) hle_u).2
             have hdiff_u : (g.slotCenter i - (g.slotStart d a i + u)) -
                 (g.slotCenter i - (g.slotStart d b i + u)) = b - a := by
               simp only [SlotGrid.slotStart_def]; ring
@@ -499,70 +755,310 @@ theorem SlotGrid.slotStartFoc_sub_bounds {T : ℝ} (g : SlotGrid T) (d : DemandD
       _ = d.totalMass * c.ddotMax * (b - a) := by
           rw [← Finset.sum_mul, htot]; ring
 
+private lemma cumSlotWidth_succ {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (i : ℕ) :
+    g.cumSlotWidth d (i + 1) = g.cumSlotWidth d i + g.slotWidth d i := by
+  simpa [SlotGrid.slotStart_def, SlotGrid.slotEnd_def] using g.slotEnd_eq_slotStart_add d 0 i
+
+private lemma slotStartFoc_eq_shift {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (a : ℝ) :
+    g.slotStartFoc d c a =
+      ∑ i ∈ Finset.range g.M, d.mu * ∫ u in (0 : ℝ)..(g.slotWidth d i),
+        (-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a)) := by
+  rw [SlotGrid.slotStartFoc]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hc := intervalIntegral.integral_comp_add_left
+    (fun t ↦ -c.profileDeriv (g.slotCenter i - t)) (g.slotStart d a i)
+    (a := (0 : ℝ)) (b := g.slotWidth d i)
+  rw [add_zero, ← g.slotEnd_eq_slotStart_add] at hc
+  rw [← hc]
+  congr 1; refine intervalIntegral.integral_congr fun u _ ↦ ?_
+  simp only [SlotGrid.slotStart_def]; ring_nf
+
+private lemma slotStartFoc_interval {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleDelayCost T) :
+    ∃ m Ms : ℝ, m ≤ Ms ∧
+      (∀ a ∈ Icc m Ms, ∀ i < g.M, ∀ u ∈ Icc 0 (g.slotWidth d i),
+        g.slotCenter i - (g.slotStart d a i + u) ∈ Icc (-T) T) ∧
+      (∀ b < m, g.slotStartFoc d c.toScheduleCostBase b < 0) ∧
+      (∀ b > Ms, 0 < g.slotStartFoc d c.toScheduleCostBase b) ∧
+      g.slotStartFoc d c.toScheduleCostBase m ≤ 0 ∧
+      0 ≤ g.slotStartFoc d c.toScheduleCostBase Ms := by
+  let lows : Finset ℝ := (Finset.range g.M).image
+    (fun i ↦ g.slotCenter i - g.cumSlotWidth d (i + 1))
+  let highs : Finset ℝ := (Finset.range g.M).image
+    (fun i ↦ g.slotCenter i - g.cumSlotWidth d i)
+  have hne_l : lows.Nonempty := ⟨_, Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr g.M_pos, rfl⟩⟩
+  have hne_h : highs.Nonempty := ⟨_, Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr g.M_pos, rfl⟩⟩
+  set m := lows.min' hne_l
+  set Ms := highs.max' hne_h
+  obtain ⟨i₀, hi₀_mem, hi₀_eq⟩ := Finset.mem_image.mp (Finset.min'_mem lows hne_l)
+  obtain ⟨j₀, hj₀_mem, hj₀_eq⟩ := Finset.mem_image.mp (Finset.max'_mem highs hne_h)
+  have hi₀ : i₀ < g.M := Finset.mem_range.mp hi₀_mem
+  have hj₀ : j₀ < g.M := Finset.mem_range.mp hj₀_mem
+  have hcum_nonneg : ∀ k : ℕ, 0 ≤ g.cumSlotWidth d k := by
+    intro k
+    simpa [SlotGrid.cumSlotWidth_eq_cumArrivalOffset] using
+      d.cumArrivalOffset_nonneg (g.slotLeft k)
+  have hcum_le : ∀ k : ℕ, k ≤ g.M → g.cumSlotWidth d k ≤ T := fun k hk ↦
+    calc g.cumSlotWidth d k
+        = d.cumArrivalOffset (g.slotLeft k) := g.cumSlotWidth_eq_cumArrivalOffset d k
+      _ ≤ d.cumArrivalOffset (g.slotLeft g.M) := d.monotone_cumArrivalOffset
+          (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hk) (le_of_lt g.delta_pos))
+      _ = T := by rw [← g.cumSlotWidth_eq_cumArrivalOffset, g.cumSlotWidth_M d]
+  have hcum_mono : Monotone (g.cumSlotWidth d) := fun a b hab ↦ by
+    simpa [SlotGrid.slotStart_def] using g.monotone_slotStart d 0 hab
+  have hm_le : ∀ i < g.M, ∀ u ∈ Icc 0 (g.slotWidth d i),
+      m ≤ g.slotCenter i - (g.cumSlotWidth d i + u) := by
+    intro i hi u hu
+    have hm1 : m ≤ g.slotCenter i - g.cumSlotWidth d (i + 1) :=
+      Finset.min'_le lows _ (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)
+    have hsucc := cumSlotWidth_succ g d i
+    linarith [hu.2]
+  have h_le_Ms : ∀ i < g.M, ∀ u ∈ Icc 0 (g.slotWidth d i),
+      g.slotCenter i - (g.cumSlotWidth d i + u) ≤ Ms := by
+    intro i hi u hu
+    have hM1 : g.slotCenter i - g.cumSlotWidth d i ≤ Ms :=
+      Finset.le_max' highs _ (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)
+    linarith [hu.1]
+  have hmMs : m ≤ Ms := by
+    have := hm_le 0 g.M_pos 0 ⟨le_rfl, g.slotWidth_nonneg d 0⟩
+    have := h_le_Ms 0 g.M_pos 0 ⟨le_rfl, g.slotWidth_nonneg d 0⟩
+    linarith
+  have hgap : Ms - m ≤ T := by
+    have hsi := g.slotCenter_mem_Icc hi₀
+    have hsj := g.slotCenter_mem_Icc hj₀
+    have hci0 := hcum_nonneg (i₀ + 1)
+    have hciT := hcum_le (i₀ + 1) (Nat.succ_le_of_lt hi₀)
+    have hcj0 := hcum_nonneg j₀
+    have hcjT := hcum_le j₀ (le_of_lt hj₀)
+    have hm_eq : m = g.slotCenter i₀ - g.cumSlotWidth d (i₀ + 1) := hi₀_eq.symm
+    have hMs_eq : Ms = g.slotCenter j₀ - g.cumSlotWidth d j₀ := hj₀_eq.symm
+    rw [hm_eq, hMs_eq]
+    rcases le_total i₀ j₀ with hij | hji
+    · rcases eq_or_lt_of_le hij with rfl | hlt
+      · have hsucc := cumSlotWidth_succ g d i₀
+        have hwT : g.slotWidth d i₀ ≤ T := by linarith
+        linarith
+      · have hcmono := hcum_mono (Nat.succ_le_of_lt hlt)
+        linarith [hsi.1, hsj.2]
+    · have hsc := g.strictMono_slotCenter.monotone hji
+      linarith
+  have htot : (∑ i ∈ Finset.range g.M, g.slotDemand d i) = d.totalMass := by
+    rw [g.sum_slotDemand, d.totalMass_def, d.binding_capacity]
+  refine ⟨m, Ms, hmMs, ?_, ?_, ?_, ?_, ?_⟩
+  · intro a ha i hi u hu
+    have h1 := hm_le i hi u hu
+    have h2 := h_le_Ms i hi u hu
+    rw [show g.slotCenter i - (g.slotStart d a i + u) =
+      (g.slotCenter i - (g.cumSlotWidth d i + u)) - a by simp [SlotGrid.slotStart_def]; ring]
+    exact ⟨by linarith [ha.2], by linarith [ha.1]⟩
+  · intro b hb
+    rw [slotStartFoc_eq_shift]
+    have hδ : 0 < c.profileDeriv (m - b) := c.profileDeriv_pos_of_pos g.T_pos (by linarith)
+    calc (∑ i ∈ Finset.range g.M, d.mu * ∫ u in (0 : ℝ)..(g.slotWidth d i),
+            (-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b)))
+        ≤ ∑ i ∈ Finset.range g.M, d.mu * ∫ _u in (0 : ℝ)..(g.slotWidth d i),
+            (-c.profileDeriv (m - b)) := by
+          refine Finset.sum_le_sum fun i hi ↦ ?_
+          have hiM : i < g.M := Finset.mem_range.mp hi
+          refine mul_le_mul_of_nonneg_left ?_ (le_of_lt d.mu_pos)
+          refine intervalIntegral.integral_mono_on (g.slotWidth_nonneg d i) ?_
+            (intervalIntegrable_const (μ := volume)) fun u hu ↦ ?_
+          · exact ((c.continuous_profileDeriv.comp
+              ((continuous_const.sub (continuous_const.add continuous_id)).sub
+                continuous_const)).neg).intervalIntegrable _ _
+          · exact neg_le_neg (c.monotone_profileDeriv (by linarith [hm_le i hiM u hu]))
+      _ = -(d.totalMass * c.profileDeriv (m - b)) := by
+          simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero, SlotGrid.slotWidth_def]
+          have h1 : ∀ i : ℕ, d.mu * (g.slotDemand d i / d.mu * -c.profileDeriv (m - b)) =
+              -(g.slotDemand d i * c.profileDeriv (m - b)) := fun i ↦ by
+            field_simp [ne_of_gt d.mu_pos]
+          simp_rw [h1, Finset.sum_neg_distrib, ← Finset.sum_mul, htot]
+      _ < 0 := neg_lt_zero.mpr (mul_pos d.totalMass_pos hδ)
+  · intro b hb
+    rw [slotStartFoc_eq_shift]
+    have hδ : 0 < -c.profileDeriv (Ms - b) :=
+      neg_pos.mpr (c.profileDeriv_neg_of_neg g.T_pos (by linarith))
+    calc (0 : ℝ) < d.totalMass * (-c.profileDeriv (Ms - b)) := mul_pos d.totalMass_pos hδ
+      _ = ∑ i ∈ Finset.range g.M, d.mu * ∫ _u in (0 : ℝ)..(g.slotWidth d i),
+            (-c.profileDeriv (Ms - b)) := by
+          simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero, SlotGrid.slotWidth_def]
+          have h1 : ∀ i : ℕ, d.mu * (g.slotDemand d i / d.mu * -c.profileDeriv (Ms - b)) =
+              g.slotDemand d i * (-c.profileDeriv (Ms - b)) := fun i ↦ by
+            field_simp [ne_of_gt d.mu_pos]
+          simp_rw [h1, ← Finset.sum_mul, htot]
+      _ ≤ ∑ i ∈ Finset.range g.M, d.mu * ∫ u in (0 : ℝ)..(g.slotWidth d i),
+            (-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b)) := by
+          refine Finset.sum_le_sum fun i hi ↦ ?_
+          have hiM : i < g.M := Finset.mem_range.mp hi
+          refine mul_le_mul_of_nonneg_left ?_ (le_of_lt d.mu_pos)
+          refine intervalIntegral.integral_mono_on (g.slotWidth_nonneg d i)
+            (intervalIntegrable_const (μ := volume)) ?_ fun u hu ↦ ?_
+          · exact ((c.continuous_profileDeriv.comp
+              ((continuous_const.sub (continuous_const.add continuous_id)).sub
+                continuous_const)).neg).intervalIntegrable _ _
+          · exact neg_le_neg (c.monotone_profileDeriv (by linarith [h_le_Ms i hiM u hu]))
+  · rw [slotStartFoc_eq_shift]
+    refine Finset.sum_nonpos fun i hi ↦ ?_
+    have hiM : i < g.M := Finset.mem_range.mp hi
+    refine mul_nonpos_of_nonneg_of_nonpos (le_of_lt d.mu_pos) ?_
+    rw [← neg_nonneg, ← intervalIntegral.integral_neg]
+    refine intervalIntegral.integral_nonneg (g.slotWidth_nonneg d i) fun u hu ↦ ?_
+    have harg : 0 ≤ g.slotCenter i - (g.cumSlotWidth d i + u) - m := by linarith [hm_le i hiM u hu]
+    have hfp : 0 ≤ c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - m) := by
+      simpa [c.profileDeriv_zero] using c.monotone_profileDeriv harg
+    linarith
+  · rw [slotStartFoc_eq_shift]
+    refine Finset.sum_nonneg fun i hi ↦ ?_
+    have hiM : i < g.M := Finset.mem_range.mp hi
+    refine mul_nonneg (le_of_lt d.mu_pos) ?_
+    refine intervalIntegral.integral_nonneg (g.slotWidth_nonneg d i) fun u hu ↦ ?_
+    have harg : g.slotCenter i - (g.cumSlotWidth d i + u) - Ms ≤ 0 := by
+      linarith [h_le_Ms i hiM u hu]
+    have hfp : c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - Ms) ≤ 0 := by
+      simpa [c.profileDeriv_zero] using c.monotone_profileDeriv harg
+    linarith
+
+private lemma continuous_slotStartFoc {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleDelayCost T) :
+    Continuous (g.slotStartFoc d c.toScheduleCostBase) := by
+  have hcum_nonneg : ∀ k : ℕ, 0 ≤ g.cumSlotWidth d k := fun k ↦ by
+    simpa [SlotGrid.cumSlotWidth_eq_cumArrivalOffset] using
+      d.cumArrivalOffset_nonneg (g.slotLeft k)
+  have hcum_le : ∀ k : ℕ, k ≤ g.M → g.cumSlotWidth d k ≤ T := fun k hk ↦
+    calc g.cumSlotWidth d k
+        = d.cumArrivalOffset (g.slotLeft k) := g.cumSlotWidth_eq_cumArrivalOffset d k
+      _ ≤ d.cumArrivalOffset (g.slotLeft g.M) := d.monotone_cumArrivalOffset
+          (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hk) (le_of_lt g.delta_pos))
+      _ = T := by rw [← g.cumSlotWidth_eq_cumArrivalOffset, g.cumSlotWidth_M d]
+  rw [Metric.continuous_iff]
+  intro a ε hε
+  set R : ℝ := T + |a| + 1
+  have huc : UniformContinuousOn c.profileDeriv (Icc (-R) R) :=
+    isCompact_Icc.uniformContinuousOn_of_continuous c.continuous_profileDeriv.continuousOn
+  set η : ℝ := ε / (d.totalMass + 1)
+  have hη : 0 < η := div_pos hε (by linarith [d.totalMass_pos])
+  obtain ⟨δ₁, hδ₁_pos, hδ₁⟩ := Metric.uniformContinuousOn_iff.mp huc η hη
+  refine ⟨min 1 δ₁, lt_min zero_lt_one hδ₁_pos, fun b hba ↦ ?_⟩
+  rw [Real.dist_eq] at hba ⊢
+  have hba1 : |b - a| ≤ 1 := le_of_lt (lt_of_lt_of_le hba (min_le_left _ _))
+  have hbaδ : |b - a| < δ₁ := lt_of_lt_of_le hba (min_le_right _ _)
+  have htot : (∑ i ∈ Finset.range g.M, g.slotDemand d i) = d.totalMass := by
+    rw [g.sum_slotDemand, d.totalMass_def, d.binding_capacity]
+  rw [slotStartFoc_eq_shift, slotStartFoc_eq_shift, ← Finset.sum_sub_distrib]
+  have hterm : ∀ i ∈ Finset.range g.M,
+      |d.mu * (∫ u in (0 : ℝ)..(g.slotWidth d i),
+          -c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b)) -
+        d.mu * (∫ u in (0 : ℝ)..(g.slotWidth d i),
+          -c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a))| ≤
+      g.slotDemand d i * η := by
+    intro i hi
+    have hiM : i < g.M := Finset.mem_range.mp hi
+    have hw := g.slotWidth_nonneg d i
+    have hint : ∀ x : ℝ, IntervalIntegrable
+        (fun u ↦ -c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - x))
+        volume 0 (g.slotWidth d i) := fun x ↦
+      ((c.continuous_profileDeriv.comp
+        ((continuous_const.sub (continuous_const.add continuous_id)).sub
+          continuous_const)).neg).intervalIntegrable _ _
+    rw [← mul_sub, abs_mul, abs_of_pos d.mu_pos,
+      ← intervalIntegral.integral_sub (hint b) (hint a)]
+    have hpt : ∀ u ∈ Icc 0 (g.slotWidth d i),
+        |-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b) -
+          (-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a))| ≤ η := by
+      intro u hu
+      have hsc := g.slotCenter_mem_Icc hiM
+      have hsucc := cumSlotWidth_succ g d i
+      have hcu0 : 0 ≤ g.cumSlotWidth d i + u := by linarith [hcum_nonneg i, hu.1]
+      have hcuT : g.cumSlotWidth d i + u ≤ T := by
+        linarith [hcum_le (i + 1) (Nat.succ_le_of_lt hiM), hu.2]
+      have hbd : |g.slotCenter i - (g.cumSlotWidth d i + u)| ≤ T :=
+        abs_le.mpr ⟨by linarith [hsc.1], by linarith [hsc.2]⟩
+      have hmem_a : g.slotCenter i - (g.cumSlotWidth d i + u) - a ∈ Icc (-R) R := by
+        refine abs_le.mp ?_
+        calc |g.slotCenter i - (g.cumSlotWidth d i + u) - a|
+            ≤ |g.slotCenter i - (g.cumSlotWidth d i + u)| + |a| := abs_sub _ _
+          _ ≤ R := by dsimp [R]; linarith
+      have hmem_b : g.slotCenter i - (g.cumSlotWidth d i + u) - b ∈ Icc (-R) R := by
+        refine abs_le.mp ?_
+        rw [show g.slotCenter i - (g.cumSlotWidth d i + u) - b =
+          (g.slotCenter i - (g.cumSlotWidth d i + u) - a) - (b - a) by ring]
+        calc |g.slotCenter i - (g.cumSlotWidth d i + u) - a - (b - a)|
+            ≤ |g.slotCenter i - (g.cumSlotWidth d i + u) - a| + |b - a| := abs_sub _ _
+          _ ≤ (|g.slotCenter i - (g.cumSlotWidth d i + u)| + |a|) + 1 :=
+              add_le_add (abs_sub _ _) hba1
+          _ ≤ R := by dsimp [R]; linarith
+      have hdist : dist (g.slotCenter i - (g.cumSlotWidth d i + u) - a)
+          (g.slotCenter i - (g.cumSlotWidth d i + u) - b) < δ₁ := by
+        rw [Real.dist_eq, show (g.slotCenter i - (g.cumSlotWidth d i + u) - a) -
+          (g.slotCenter i - (g.cumSlotWidth d i + u) - b) = b - a by ring]
+        exact hbaδ
+      have hη_lt := hδ₁ _ hmem_a _ hmem_b hdist
+      rw [Real.dist_eq] at hη_lt
+      rw [show -c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b) -
+        (-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a)) =
+        -(c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b) -
+          c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a)) by ring,
+        abs_neg, abs_sub_comm]
+      exact le_of_lt hη_lt
+    have hint_abs : IntervalIntegrable
+        (fun u ↦ |-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b) -
+          (-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a))|)
+        volume 0 (g.slotWidth d i) :=
+      ((hint b).sub (hint a)).abs
+    calc d.mu * |∫ u in (0 : ℝ)..(g.slotWidth d i),
+            (-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b) -
+              (-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a)))|
+        ≤ d.mu * ∫ u in (0 : ℝ)..(g.slotWidth d i),
+            |-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b) -
+              (-c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a))| :=
+          mul_le_mul_of_nonneg_left (intervalIntegral.abs_integral_le_integral_abs hw)
+            (le_of_lt d.mu_pos)
+      _ ≤ d.mu * ∫ _u in (0 : ℝ)..(g.slotWidth d i), η :=
+          mul_le_mul_of_nonneg_left
+            (intervalIntegral.integral_mono_on hw hint_abs intervalIntegrable_const hpt)
+            (le_of_lt d.mu_pos)
+      _ = g.slotDemand d i * η := by
+          rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero, SlotGrid.slotWidth_def]
+          field_simp [ne_of_gt d.mu_pos]
+  calc |∑ i ∈ Finset.range g.M,
+          (d.mu * (∫ u in (0 : ℝ)..(g.slotWidth d i),
+              -c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b)) -
+            d.mu * (∫ u in (0 : ℝ)..(g.slotWidth d i),
+              -c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a)))|
+      ≤ ∑ i ∈ Finset.range g.M,
+          |d.mu * (∫ u in (0 : ℝ)..(g.slotWidth d i),
+              -c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - b)) -
+            d.mu * (∫ u in (0 : ℝ)..(g.slotWidth d i),
+              -c.profileDeriv (g.slotCenter i - (g.cumSlotWidth d i + u) - a))| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ i ∈ Finset.range g.M, g.slotDemand d i * η := Finset.sum_le_sum hterm
+    _ = d.totalMass * η := by rw [← Finset.sum_mul, htot]
+    _ < (d.totalMass + 1) * η := mul_lt_mul_of_pos_right (by linarith) hη
+    _ = ε := mul_div_cancel₀ ε (by linarith [d.totalMass_pos])
+
 theorem SlotGrid.exists_unique_slotOptStart {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleDelayCost T) :
     ∃! a : ℝ, g.slotStartFoc d c.toScheduleCostBase a = 0 := by
   set Φ := g.slotStartFoc d c.toScheduleCostBase
-  have hΦ_cont : Continuous Φ := by
-    rw [Metric.continuous_iff]
-    intro a ε hε
-    set L := d.totalMass * c.ddotMax + 1
-    have hL : 0 < L := by
-      have := mul_pos d.totalMass_pos c.ddotMax_pos
-      dsimp [L]; linarith
-    refine ⟨ε / L, div_pos hε hL, fun b hba ↦ ?_⟩
-    rw [Real.dist_eq] at hba ⊢
-    have habs : |Φ b - Φ a| ≤ d.totalMass * c.ddotMax * |b - a| := by
-      rcases le_total a b with hab | hba'
-      · have hbnd := g.slotStartFoc_sub_bounds d c hab
-        have hnn : 0 ≤ d.totalMass * c.ddotMin * (b - a) :=
-          mul_nonneg (mul_nonneg (le_of_lt d.totalMass_pos) (le_of_lt c.ddotMin_pos))
-            (sub_nonneg.mpr hab)
-        rw [abs_of_nonneg (le_trans hnn hbnd.1), abs_of_nonneg (sub_nonneg.mpr hab)]
-        exact hbnd.2
-      · have hbnd := g.slotStartFoc_sub_bounds d c hba'
-        have hnn : 0 ≤ d.totalMass * c.ddotMin * (a - b) :=
-          mul_nonneg (mul_nonneg (le_of_lt d.totalMass_pos) (le_of_lt c.ddotMin_pos))
-            (sub_nonneg.mpr hba')
-        rw [abs_sub_comm, abs_sub_comm b a, abs_of_nonneg (le_trans hnn hbnd.1),
-          abs_of_nonneg (sub_nonneg.mpr hba')]
-        exact hbnd.2
-    calc |Φ b - Φ a| ≤ d.totalMass * c.ddotMax * |b - a| := habs
-      _ ≤ L * |b - a| := mul_le_mul_of_nonneg_right (by dsimp [L]; linarith) (abs_nonneg _)
-      _ < L * (ε / L) := mul_lt_mul_of_pos_left hba hL
-      _ = ε := mul_div_cancel₀ ε (ne_of_gt hL)
-  have hpos_slope : 0 < d.totalMass * c.ddotMin := mul_pos d.totalMass_pos c.ddotMin_pos
-  set R := |Φ 0| / (d.totalMass * c.ddotMin) + 1 with hR_def
-  have hR_pos : 0 < R := by
-    have : 0 ≤ |Φ 0| / (d.totalMass * c.ddotMin) := div_nonneg (abs_nonneg _) (le_of_lt hpos_slope)
-    linarith
-  have hmul : d.totalMass * c.ddotMin * R = |Φ 0| + d.totalMass * c.ddotMin := by
-    rw [hR_def, mul_add, mul_div_cancel₀ _ (ne_of_gt hpos_slope), mul_one]
-  have hlow : Φ (-R) ≤ 0 := by
-    have hb := (g.slotStartFoc_sub_bounds d c (a := -R) (b := 0) (by linarith)).1
-    have habs : Φ 0 ≤ |Φ 0| := le_abs_self (Φ 0)
-    change Φ 0 - Φ (-R) ≥ _ at hb
-    rw [sub_neg_eq_add, zero_add, hmul] at hb
-    linarith
-  have hhigh : 0 ≤ Φ R := by
-    have hb := (g.slotStartFoc_sub_bounds d c (a := 0) (b := R) (le_of_lt hR_pos)).1
-    have habs : -|Φ 0| ≤ Φ 0 := neg_abs_le (Φ 0)
-    change Φ R - Φ 0 ≥ _ at hb
-    rw [sub_zero, hmul] at hb
-    linarith
-  obtain ⟨a₀, _, ha₀⟩ := intermediate_value_Icc (by linarith : -R ≤ R) hΦ_cont.continuousOn
-    ⟨hlow, hhigh⟩
+  have hΦ_cont : Continuous Φ := continuous_slotStartFoc g d c
+  obtain ⟨m, Ms, hmMs, hmem, hlt_m, hgt_M, hlow, hhigh⟩ := slotStartFoc_interval g d c
+  obtain ⟨a₀, ha₀_mem, ha₀⟩ := intermediate_value_Icc hmMs hΦ_cont.continuousOn ⟨hlow, hhigh⟩
   refine ⟨a₀, ha₀, fun b hb ↦ ?_⟩
+  have hb_mem : b ∈ Icc m Ms := by
+    refine ⟨?_, ?_⟩
+    · by_contra hlt; push Not at hlt; linarith [hlt_m b hlt]
+    · by_contra hgt; push Not at hgt; linarith [hgt_M b hgt]
   rcases lt_trichotomy b a₀ with hlt | rfl | hgt
-  · have hbnd := (g.slotStartFoc_sub_bounds d c (le_of_lt hlt)).1
+  · have hbnd := (g.slotStartFoc_sub_bounds d c (le_of_lt hlt) (hmem b hb_mem) (hmem a₀ ha₀_mem)).1
     change Φ a₀ - Φ b ≥ _ at hbnd
     rw [ha₀, hb, sub_zero] at hbnd
-    exfalso; nlinarith
+    exfalso; nlinarith [mul_pos d.totalMass_pos c.ddotMin_pos]
   · rfl
-  · have hbnd := (g.slotStartFoc_sub_bounds d c (le_of_lt hgt)).1
+  · have hbnd := (g.slotStartFoc_sub_bounds d c (le_of_lt hgt) (hmem a₀ ha₀_mem) (hmem b hb_mem)).1
     change Φ b - Φ a₀ ≥ _ at hbnd
     rw [ha₀, hb, sub_zero] at hbnd
-    exfalso; nlinarith
+    exfalso; nlinarith [mul_pos d.totalMass_pos c.ddotMin_pos]
 
 /-- Optimal active-period start time $\tilde{a}$ for the slot-based $\Delta$-DSO problem. -/
 noncomputable def SlotGrid.slotOptStart {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
@@ -587,7 +1083,7 @@ theorem SlotGrid.slotOptStart_le {T : ℝ} (g : SlotGrid T) (d : DemandDensity T
       ∑ i ∈ Finset.range g.M, d.mu * ∫ u in (0 : ℝ)..(g.slotWidth d i),
         c.cost (g.slotCenter i) (g.slotStart d b i + u) := by
     intro b
-    rw [dsoObjective]
+    rw [g.dsoObjective_def]
     have hfin : (∑ i : Fin g.M,
         ∫ t in b..(b + T), c.cost (g.slotCenter i.1) t * g.sortedFlow d b i t) =
         ∑ i : Fin g.M, d.mu * ∫ u in (0 : ℝ)..(g.slotWidth d i.1),
@@ -659,6 +1155,26 @@ theorem SlotGrid.slotOptStart_le {T : ℝ} (g : SlotGrid T) (d : DemandDensity T
       (a := (0 : ℝ)) (b := g.slotWidth d i)
     rw [add_zero, ← g.slotEnd_eq_slotStart_add] at hc
     rw [hc]
+  have hconv_pt : ∀ x y : ℝ, c.profileDeriv x * (y - x) ≤ c.profile y - c.profile x := by
+    intro x y
+    have hint_f : IntervalIntegrable c.profileDeriv volume x y :=
+      c.continuous_profileDeriv.intervalIntegrable x y
+    have hftc : (∫ z in x..y, c.profileDeriv z) = c.profile y - c.profile x :=
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun z _ ↦ c.hasDerivAt_profile z) hint_f
+    rcases le_total x y with hxy | hyx
+    · have hmono : (∫ _z in x..y, c.profileDeriv x) ≤ ∫ z in x..y, c.profileDeriv z :=
+        intervalIntegral.integral_mono_on hxy intervalIntegrable_const hint_f
+          fun z hz ↦ c.monotone_profileDeriv hz.1
+      rw [intervalIntegral.integral_const, smul_eq_mul, hftc] at hmono
+      linarith
+    · have hftc' : (∫ z in y..x, c.profileDeriv z) = c.profile x - c.profile y :=
+        intervalIntegral.integral_eq_sub_of_hasDerivAt (fun z _ ↦ c.hasDerivAt_profile z)
+          hint_f.symm
+      have hmono : (∫ z in y..x, c.profileDeriv z) ≤ ∫ _z in y..x, c.profileDeriv x :=
+        intervalIntegral.integral_mono_on hyx hint_f.symm intervalIntegrable_const
+          fun z hz ↦ c.monotone_profileDeriv hz.2
+      rw [intervalIntegral.integral_const, smul_eq_mul, hftc'] at hmono
+      linarith
   suffices h : 0 ≤ g.dsoObjective c.toScheduleCostBase a (g.sortedFlow d a) -
       g.dsoObjective c.toScheduleCostBase a₀ (g.sortedFlow d a₀) by linarith
   rw [hobj_eq a, hobj_eq a₀, ← Finset.sum_sub_distrib]
@@ -690,15 +1206,13 @@ theorem SlotGrid.slotOptStart_le {T : ℝ} (g : SlotGrid T) (d : DemandDensity T
   refine mul_le_mul_of_nonneg_left ?_ (le_of_lt d.mu_pos)
   refine intervalIntegral.integral_mono_on hw (hint_fp.const_mul _) (hint_a.sub hint_a0)
     fun u _ ↦ ?_
-  have htay := (c.profile_taylor_bounds
+  have hcv := hconv_pt
     (g.slotCenter i - (g.slotStart d a₀ i + u))
-    (g.slotCenter i - (g.slotStart d a i + u))).1
+    (g.slotCenter i - (g.slotStart d a i + u))
   have hdiff_z : (g.slotCenter i - (g.slotStart d a i + u)) -
       (g.slotCenter i - (g.slotStart d a₀ i + u)) = -(a - a₀) := by
     simp only [SlotGrid.slotStart_def]; ring
-  rw [hdiff_z] at htay
-  have hnn : 0 ≤ c.ddotMin / 2 * (-(a - a₀)) ^ 2 :=
-    mul_nonneg (div_nonneg (le_of_lt c.ddotMin_pos) (by norm_num)) (sq_nonneg _)
+  rw [hdiff_z] at hcv
   simp only [ScheduleCostBase.cost_def]
   linarith
 
@@ -818,7 +1332,10 @@ theorem SlotGrid.abs_slotOptStart_sub_contOptStart_le {T : ℝ} (g : SlotGrid T)
     congr 1
     have hc := intervalIntegral.integral_comp_add_left
       (fun t ↦ -c.profileDeriv (g.slotCenter i - t)) a
-      (a := g.cumSlotWidth d i) (b := g.cumSlotWidth d (i + 1))
+      (a := g.cumSlotWidth d i) (b := g.slotWidth d i + g.cumSlotWidth d i)
+    have hsucc : g.cumSlotWidth d (i + 1) = g.slotWidth d i + g.cumSlotWidth d i := by
+      linarith [cumSlotWidth_succ g d i]
+    rw [← hsucc] at hc
     rw [SlotGrid.slotStart_def, SlotGrid.slotEnd_def]
     exact hc.symm
   have hint_nu_cont : ∀ f : ℝ → ℝ, Continuous f → ∀ i : ℕ,
@@ -860,12 +1377,25 @@ theorem SlotGrid.abs_slotOptStart_sub_contOptStart_le {T : ℝ} (g : SlotGrid T)
     have harg : g.slotCenter i - (a₀ + g.delta / 2 + d.cumArrivalOffset θ) ≤
         θ - (a₀ + d.cumArrivalOffset θ) := by linarith [hθ.1]
     exact mul_le_mul_of_nonneg_left (neg_le_neg (c.monotone_profileDeriv harg)) (d.nu_nonneg θ)
+  obtain ⟨m, Ms, _, hmem, hlt_m, hgt_M, _, _⟩ := slotStartFoc_interval g d c
+  have hatilde_mem : atilde ∈ Icc m Ms := by
+    refine ⟨?_, ?_⟩
+    · by_contra hlt; push Not at hlt
+      linarith [hlt_m atilde hlt, g.slotOptStart_foc d c]
+    · by_contra hgt; push Not at hgt
+      linarith [hgt_M atilde hgt, g.slotOptStart_foc d c]
   rw [abs_le]
   constructor
   · by_contra hlt
     push Not at hlt
     have hle_a : atilde ≤ a₀ - g.delta / 2 := by linarith
-    have hbnd := (g.slotStartFoc_sub_bounds d c hle_a).1
+    have h_le_M : a₀ - g.delta / 2 ≤ Ms := by
+      by_contra hgt; push Not at hgt
+      linarith [hgt_M (a₀ - g.delta / 2) hgt]
+    have h_mem_sub : a₀ - g.delta / 2 ∈ Icc m Ms :=
+      ⟨le_trans hatilde_mem.1 hle_a, h_le_M⟩
+    have hbnd := (g.slotStartFoc_sub_bounds d c hle_a (hmem atilde hatilde_mem)
+      (hmem (a₀ - g.delta / 2) h_mem_sub)).1
     rw [g.slotOptStart_foc] at hbnd
     have hpos : 0 < d.totalMass * c.ddotMin * (a₀ - g.delta / 2 - atilde) :=
       mul_pos (mul_pos d.totalMass_pos c.ddotMin_pos) (by linarith)
@@ -873,7 +1403,13 @@ theorem SlotGrid.abs_slotOptStart_sub_contOptStart_le {T : ℝ} (g : SlotGrid T)
   · by_contra hgt
     push Not at hgt
     have hle_a : a₀ + g.delta / 2 ≤ atilde := by linarith
-    have hbnd := (g.slotStartFoc_sub_bounds d c hle_a).1
+    have hm_le : m ≤ a₀ + g.delta / 2 := by
+      by_contra hlt; push Not at hlt
+      linarith [hlt_m (a₀ + g.delta / 2) hlt]
+    have h_mem_add : a₀ + g.delta / 2 ∈ Icc m Ms :=
+      ⟨hm_le, le_trans hle_a hatilde_mem.2⟩
+    have hbnd := (g.slotStartFoc_sub_bounds d c hle_a (hmem (a₀ + g.delta / 2) h_mem_add)
+      (hmem atilde hatilde_mem)).1
     rw [g.slotOptStart_foc] at hbnd
     have hpos : 0 < d.totalMass * c.ddotMin * (atilde - (a₀ + g.delta / 2)) :=
       mul_pos (mul_pos d.totalMass_pos c.ddotMin_pos) (by linarith)

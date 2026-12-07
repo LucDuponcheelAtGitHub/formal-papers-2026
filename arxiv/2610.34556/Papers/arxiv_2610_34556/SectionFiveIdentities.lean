@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Shiu, "Admissible sets of integers
-   in imaginary quadratic fields of class number 1", arXiv:2610.34556,
-   https://arxiv.org/abs/2610.34556. Original paper copyright (c) 2026 the author(s), licensed
+   in imaginary quadratic fields of class number 1", arXiv:2610.34556v2,
+   https://arxiv.org/abs/2610.34556v2. Original paper copyright (c) 2026 Daniel Shiu, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,8 +26,8 @@ import TauCeti.NumberTheory.ArithmeticDirichletSeries.EulerProduct.Logarithm.Ded
 
 This module formalizes the exact Section 5 counts, combinatorial identities, and Mertens subsidiary
 functions from Daniel Shiu's *Admissible sets of integers in imaginary quadratic fields of class
-number 1* (`arXiv:2610.34556`), strictly under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`):
+number 1* (`arXiv:2610.34556v2`), strictly under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`):
 * **Origin disc lattice-point count**: establishes the exact origin norm-disc element count
   $1 + w \cdot \#\{I \neq 0 : \mathcal{N}I < A\}$ ($0 < A$) in principal ideal rings of integers
   with finite unit group (`card_normDiscSet_zero_eq`, `card_strictNormDisc_zero_eq`), together with
@@ -57,20 +57,20 @@ number 1* (`arXiv:2610.34556`), strictly under standard Lean axioms (`propext`, 
   `Papers.arxiv_2610_34556.shiuErrorF_eulerFactor_eq_neg_tsum`,
   `Papers.arxiv_2610_34556.shiuErrorF_eq_neg_tsum`, and
   `Papers.arxiv_2610_34556.shiuAdvantageA_heegnerField_four_at_four`: Mertens subsidiary terms,
-  summability, double-series identity, and exact Table 3 evaluation at $\Delta = -4$, $x = 4$.
+  summability, double-series identity, and exact Figure 8 evaluation at $\Delta = -4$, $x = 4$.
 
 ## Source correspondence
 
-* Section 5 (`admissible_gauss.tex`, lines 310--365): Equation `(6)` (`\label{eq:candidates}`)
+* Section 5 (`admissible_gauss.tex`, lines 310--365): Equation (6)
   candidate count (`card_strictNormDisc_zero_eq`), hypergeometric distribution normalization
   (`hypergeometric_choose_sum`, `hypergeometric_pmf_sum_eq_one`), Mertens error terms $F_K(x)$ and
   $A_K(x)$ (`shiuErrorF`, `summable_shiuErrorF_term`, `shiuErrorF_eq_neg_tsum`,
-  `shiuAdvantageA`), and Figure 8 / Table 3 (`\label{tab:advantage}`) entry at $\Delta = -4$,
+  `shiuAdvantageA`), and Figure 8 (lines 344--364; entry on line 352) at $\Delta = -4$,
   $x = 4$ (`shiuAdvantageA_heegnerField_four_at_four`).
 
 ## Formalization notes
 
-* Section 5 (`admissible_gauss.tex`, line 313 and line 352): in Equation `(6)` (line 313), the
+* Section 5 (`admissible_gauss.tex`, line 313 and line 352): in Equation (6) (line 313), the
   strict origin disc $\{\eta \in \mathcal{O}_K : |\mathcal{N}(\eta)| < A\}$ ($A > 0$) also contains
   $0$, giving exact count $1 + w \sum_{0 \neq I : \mathcal{N}I < A} 1$
   (`card_strictNormDisc_zero_eq`, with disproof `card_strictNormDisc_zero_heegner_four_ne`). In

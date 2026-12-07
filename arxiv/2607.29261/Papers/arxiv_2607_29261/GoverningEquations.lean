@@ -48,9 +48,10 @@ depth-integrated Ekman transport identity from Section 1.1 and Section 2 of Punt
 
 ## Source correspondence
 
-- `manuscript.tex`, Section 1.1 (`\label{Ekman 1}`,
-  `\label{surface BC 1}`, `\label{transport}`, `\label{free slip}`, `\label{stress free}`,
-  `\label{stress free 2}`) and Section 2 (`\label{Ekman complex}`).
+- `manuscript.tex`, Section 1.1 (Eq. (1) at `manuscript.tex:135-140`, Eq. (4) at
+  `manuscript.tex:153-155`, Eq. (5) at `manuscript.tex:161-167`, Eq. (7) at
+  `manuscript.tex:176-178`, Eq. (8) at `manuscript.tex:180-182`, Eq. (9) at
+  `manuscript.tex:184-186`) and Section 2 (Eq. (11) at `manuscript.tex:199-205`).
 -/
 
 public section
@@ -329,7 +330,7 @@ theorem ekmanTransportComplex_eq {H f : ℝ} (hf : f ≠ 0) (hH : 0 < H)
             rw [one_div, inv_mul_cancel_left₀ hne]
     _ = (1 / (I * (f : ℂ))) * (τ - (m (-H) : ℂ) * deriv U (-H)) := by rw [hftc]
 
-/-- Componentwise Ekman transport formula (`\eqref{transport}`):
+/-- Componentwise Ekman transport formula (Section 1.1, Eq. (5), `manuscript.tex:161-167`):
 $\mathrm{M_E} = \frac{1}{f}\bigl((\tau_y, -\tau_x) - m(-H)(v'(-H), -u'(-H))\bigr)$. -/
 theorem ekmanTransportReal_eq {H f τx τy : ℝ} (hf : f ≠ 0) (hH : 0 < H)
     {m ρ u v : ℝ → ℝ}
@@ -386,7 +387,8 @@ theorem ekmanTransport_inner_windStress {H f τx τy : ℝ} (hf : f ≠ 0) (hH :
   rw [ekmanTransportReal_eq hf hH hsol hsurf_x hsurf_y hcont_mu' hcont_mv' hint_u hint_v]
   ring
 
-/-- Under a stress-free bottom condition $(u'(-H), v'(-H)) = (0, 0)$ (`\eqref{stress free}`),
+/-- Under a stress-free bottom condition $(u'(-H), v'(-H)) = (0, 0)$
+(Section 1.1, Eq. (8), `manuscript.tex:180-182`),
 the Ekman transport is strictly perpendicular to the wind stress. -/
 theorem ekmanTransport_perp_of_stressFree {H f τx τy : ℝ} (hf : f ≠ 0) (hH : 0 < H)
     {m ρ u v : ℝ → ℝ}

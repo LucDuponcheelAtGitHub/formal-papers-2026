@@ -32,28 +32,28 @@ Sections 2 and 8). All results in this module are proved under standard Lean axi
 * `detD_two`, `recCoeffDelta_add_recCoeffEta`, `prod_recCoeffDelta_add_recCoeffEta`,
   `recCoeffBeta_add_recCoeffAlpha`, `recCoeffBeta_add_recCoeffAlpha_mul`,
   `prod_recCoeffBeta_add_recCoeffAlpha_mul`: norm-ratio simplifications and products for pure
-  recurrence coefficients (`\eqref{de n r + eta n r-2}`--`\eqref{be r + al r+1 2}`).
+  recurrence coefficients (Eqs. (65)--(69)).
 * `polyP_succ_sub_X_mul_shift_neg`, `polyP_shift_neg_two_sub`, `polyQ_succ_sub_X_mul_shift_two`,
   `polyQ_succ_sub_X_mul_shift_one`, `polyQ_shift_one_sub`, `polyQ_shift_one_sub_norm`,
   `polyP_shift_two_sub`, `polyP_succ_sub_X_mul_shift_one`, `subLeadQ_succ_sub_shift_two`:
   mixed $n, r$-shift polynomial identities (`[GW]` (4.11), (4.14), (4.24), (4.27)).
 * `polyP_pure_recurrence`, `polyP_pure_recurrence_norm`, `polyQ_pure_recurrence`,
   `polyQ_pure_recurrence_norm`, `recipPoly_polyQ_pure_recurrence`,
-  `recipPoly_polyQ_pure_recurrence_norm`: Theorem `\ref{THM degree rec 2j-k}` and Proposition
-  `\ref{Qn-recur}` (`\eqref{P pure n rec}`--`\eqref{Qn-recur}`).
+  `recipPoly_polyQ_pure_recurrence_norm`: Theorem 8 and Proposition
+  2 (Eqs. (54)--(62)).
 * `subLeadP_succ3_sub_one`--`subLeadP_succ3_sub_three`,
   `subLeadQ_succ_sub_one`--`subLeadQ_succ_sub_three`: subleading coefficient recurrences
-  (`\eqref{z^n+2 coeffs in pure n rec rel 1}`--`\eqref{q3 rec rel}`).
+  (Eqs. (76)--(81)).
 * `subLeadP_add_two_sub`--`subLeadQ_mixed_shift_double`, `polyQ_derivative_eval_zero_recurrence`:
   atomic pure-$n$, pure-$r$, and mixed $n, r$ recurrences
-  (`\eqref{p_1 step 2 difference}`--`\eqref{q1_mixed-shift_double-h}`) and Section 8 derivative
+  (Eqs. (95)--(102)) and Section 8 derivative
   recurrence at $z = 0$.
 
 ## Source correspondence
 
-* Section 2 Theorem `\ref{THM degree rec 2j-k}`, Proposition `\ref{Qn-recur}`,
-  `\eqref{de n r + eta n r-2}`--`\eqref{q n+1,1 r - q n,1 r+2}`, Subsection 2.1
-  `\eqref{z^n+2 coeffs in pure n rec rel 1}`--`\eqref{q1_mixed-shift_double-h}`.
+* Section 2 Theorem 8, Proposition 2,
+  Eqs. (65)--(71), Subsection 2.1
+  Eqs. (76)--(102).
 * Section 8 (`GW2.tex` L4578--4579): `polyQ_derivative_eval_zero_recurrence`.
 
 ## Formalization notes
@@ -334,7 +334,7 @@ theorem detD_two {R : Type*} [CommRing R] (w : ℤ → R) (r : ℤ) :
   simp [momentMatD_apply, Fin.isValue]
   ring_nf
 
-/-- Section 2 `\eqref{de n r + eta n r-2}`:
+/-- Section 2 Eq. (65):
 $\delta_n^{(r)} + \eta_n^{(r-2)} = -h_{n+1}^{(r-2)} / h_n^{(r)}$. -/
 theorem recCoeffDelta_add_recCoeffEta (w : ℤ → K) (r : ℤ) (n : ℕ)
     (h1 : detD w (r - 1) n ≠ 0) (h2 : detD w r (n + 1) ≠ 0)
@@ -367,7 +367,7 @@ theorem prod_recCoeffDelta_add_recCoeffEta (w : ℤ → K) (r : ℤ) (n : ℕ)
     have hh : detD w r (n + 1) / detD w r n ≠ 0 := div_ne_zero h2 h1
     field_simp [hw, h1, h2, h3, hh]; rw [pow_succ]; ring
 
-/-- Section 2 `\eqref{be r + al r+1}`:
+/-- Section 2 Eq. (68):
 $\beta_l^{(r)} + \alpha_l^{(r+1)} = -h_{l+1}^{(r+1)} / h_l^{(r)}$. -/
 theorem recCoeffBeta_add_recCoeffAlpha (w : ℤ → K) (r : ℤ) (l : ℕ)
     (h1 : detD w r l ≠ 0) (h2 : detD w r (l + 1) ≠ 0)
@@ -382,7 +382,7 @@ theorem recCoeffBeta_add_recCoeffAlpha (w : ℤ → K) (r : ℤ) (l : ℕ)
   have hh : detD w r (l + 1) / detD w r l ≠ 0 := div_ne_zero h2 h1
   field_simp [h1, h2, h3, h4, hh]; linear_combination hd
 
-/-- Section 2 `\eqref{be r + al r+1 2}`:
+/-- Section 2 Eq. (69):
 $(\beta_{l+1}^{(r+1)} + \alpha_{l+1}^{(r+2)}) (\beta_l^{(r)} + \alpha_l^{(r+1)}) =
 h_{l+2}^{(r+2)} / h_l^{(r)}$. -/
 theorem recCoeffBeta_add_recCoeffAlpha_mul (w : ℤ → K) (r : ℤ) (l : ℕ)
@@ -629,7 +629,7 @@ theorem polyP_succ_sub_X_mul_shift_one (w : ℤ → K) (r : ℤ) (n : ℕ)
   · subst hkn; simp only [↓reduceIte]; have hh := normH_ne_zero hDp20 hDp21; field_simp [hh]; ring
   · simp [hkn]
 
-/-- Subleading shift identity `\eqref{q n+1,1 r - q n,1 r+2}`:
+/-- Subleading shift identity Eq. (71):
 $q_{n+1,1}^{(r)} - q_{n,1}^{(r+2)} = -h_n^{(r+2)} / h_n^{(r)}$. -/
 theorem subLeadQ_succ_sub_shift_two (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hD1 : detD w r (n + 1) ≠ 0) (hD0 : detD w r n ≠ 0) (hDp2 : detD w (r + 2) n ≠ 0) :
@@ -642,13 +642,13 @@ theorem subLeadQ_succ_sub_shift_two (w : ℤ → K) (r : ℤ) (n : ℕ)
 
 end MixedShifts
 
-/-! ### Pure-Degree Third-Order Recurrences (`THM degree rec 2j-k` & Prop `\ref{Qn-recur}`) -/
+/-! ### Pure-Degree Third-Order Recurrences (Theorem 8 & Proposition 2) -/
 
 section PureDegreeRecurrences
 
 variable {K : Type*} [Field K]
 
-/-- Theorem `\ref{THM degree rec 2j-k}` (`\eqref{P pure n rec}`): third-order pure-degree
+/-- Theorem 8 (Eq. (54)): third-order pure-degree
 recurrence for `polyP` in terms of `recCoeffDelta` and `recCoeffEta`. -/
 theorem polyP_pure_recurrence (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr0 : detD w r n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0) (hDr2 : detD w r (n + 2) ≠ 0)
@@ -674,7 +674,7 @@ theorem polyP_pure_recurrence (w : ℤ → K) (r : ℤ) (n : ℕ)
   linear_combination hA + Polynomial.X * hB -
     Polynomial.C (recCoeffDelta w (r - 1) (n + 1)) * hC + Polynomial.X ^ 2 * hD
 
-/-- Norm-ratio form of the pure-degree recurrence `\eqref{P rec rel new}` for `polyP`. -/
+/-- Norm-ratio form of the pure-degree recurrence Eq. (60) for `polyP`. -/
 theorem polyP_pure_recurrence_norm (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr0 : detD w r n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0) (hDr2 : detD w r (n + 2) ≠ 0)
     (hDr3 : detD w r (n + 3) ≠ 0) (hDm10 : detD w (r - 1) n ≠ 0)
@@ -704,7 +704,7 @@ theorem polyP_pure_recurrence_norm (w : ℤ → K) (r : ℤ) (n : ℕ)
   have hc3 := recCoeffDelta_add_recCoeffEta w r n hDm10 hDr1 hDm21 hDr0
   rw [hc1', hc2, hc3] at hrec; simp only [neg_div, map_neg] at hrec; linear_combination hrec
 
-/-- Recurrence-coefficient form of Proposition `\ref{Qn-recur}` (`GW2.tex:1377`) for `polyQ`. -/
+/-- Recurrence-coefficient form of Proposition 2 (`GW2.tex:1377`) for `polyQ`. -/
 theorem polyQ_pure_recurrence (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr0 : detD w r n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0) (hDr2 : detD w r (n + 2) ≠ 0)
     (hDr3 : detD w r (n + 3) ≠ 0) (hDr11 : detD w (r + 1) (n + 1) ≠ 0)
@@ -732,7 +732,7 @@ theorem polyQ_pure_recurrence (w : ℤ → K) (r : ℤ) (n : ℕ)
     (Polynomial.C (recCoeffBeta w (r + 1) (n + 1)) +
       Polynomial.C (recCoeffAlpha w (r + 2) (n + 1))) * Polynomial.X * hD
 
-/-- Proposition `\ref{Qn-recur}` (`\eqref{Qn-recur}`): norm-ratio third-order pure-degree
+/-- Proposition 2 (Eq. (62)): norm-ratio third-order pure-degree
 recurrence for `polyQ`. -/
 theorem polyQ_pure_recurrence_norm (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr0 : detD w r n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0) (hDr2 : detD w r (n + 2) ≠ 0)
@@ -763,7 +763,7 @@ theorem polyQ_pure_recurrence_norm (w : ℤ → K) (r : ℤ) (n : ℕ)
     hmul] at hrec
   simp only [neg_div, map_neg] at hrec; linear_combination hrec
 
-/-- Theorem `\ref{THM degree rec 2j-k}` (`\eqref{Q* pure n rec}`): third-order pure-degree
+/-- Theorem 8 (Eq. (55)): third-order pure-degree
 recurrence for the reciprocal polynomial `recipPoly n (polyQ w r n)`. -/
 theorem recipPoly_polyQ_pure_recurrence (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr0 : detD w r n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0) (hDr2 : detD w r (n + 2) ≠ 0)
@@ -783,7 +783,7 @@ theorem recipPoly_polyQ_pure_recurrence (w : ℤ → K) (r : ℤ) (n : ℕ)
   recipPoly_of_polyQ_recurrence w r n _ _ _
     (polyQ_pure_recurrence w r n hDr0 hDr1 hDr2 hDr3 hDr11 hDr12 hDr20 hDr21 hDr22 hDr31)
 
-/-- Norm-ratio form of the reciprocal pure-degree recurrence `\eqref{Q* pure n rec 1}`. -/
+/-- Norm-ratio form of the reciprocal pure-degree recurrence Eq. (61). -/
 theorem recipPoly_polyQ_pure_recurrence_norm (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr0 : detD w r n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0) (hDr2 : detD w r (n + 2) ≠ 0)
     (hDr3 : detD w r (n + 3) ≠ 0) (hDr11 : detD w (r + 1) (n + 1) ≠ 0)
@@ -816,7 +816,7 @@ section SubLeadRecurrences
 
 variable {K : Type*} [Field K]
 
-/-- Subleading $p_{n,1}$ recurrence `\eqref{z^n+2 coeffs in pure n rec rel 1}`. -/
+/-- Subleading $p_{n,1}$ recurrence Eq. (76). -/
 theorem subLeadP_succ3_sub_one (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr0 : detD w r n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0) (hDr2 : detD w r (n + 2) ≠ 0)
     (hDr3 : detD w r (n + 3) ≠ 0) (hDm10 : detD w (r - 1) n ≠ 0)
@@ -837,7 +837,7 @@ theorem subLeadP_succ3_sub_one (w : ℤ → K) (r : ℤ) (n : ℕ)
   rw [subLeadP_of_le w r (by omega : 1 ≤ n + 3), show n + 3 - 1 = n + 2 by omega]
   linear_combination h
 
-/-- Subleading $p_{n,2}$ recurrence `\eqref{z^n+2 coeffs in pure n rec rel p2}`. -/
+/-- Subleading $p_{n,2}$ recurrence Eq. (77). -/
 theorem subLeadP_succ3_sub_two (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr0 : detD w r n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0) (hDr2 : detD w r (n + 2) ≠ 0)
     (hDr3 : detD w r (n + 3) ≠ 0) (hDm10 : detD w (r - 1) n ≠ 0)
@@ -862,7 +862,7 @@ theorem subLeadP_succ3_sub_two (w : ℤ → K) (r : ℤ) (n : ℕ)
     show n + 3 - 2 = n + 1 by omega, show n + 2 - 1 = n + 1 by omega]
   linear_combination h
 
-/-- Subleading $p_{n,3}$ recurrence `\eqref{z^n coeffs in pure n rec rel 1}`. -/
+/-- Subleading $p_{n,3}$ recurrence Eq. (78). -/
 theorem subLeadP_succ3_sub_three (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr0 : detD w r n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0) (hDr2 : detD w r (n + 2) ≠ 0)
     (hDr3 : detD w r (n + 3) ≠ 0) (hDm10 : detD w (r - 1) n ≠ 0)
@@ -887,7 +887,7 @@ theorem subLeadP_succ3_sub_three (w : ℤ → K) (r : ℤ) (n : ℕ)
     show n + 2 - 2 = n by omega, show n + 1 - 1 = n by omega]
   linear_combination h
 
-/-- Subleading $q_{n,1}$ recurrence `\eqref{q1 rec rel}` (`1 ≤ n`). -/
+/-- Subleading $q_{n,1}$ recurrence Eq. (79) (`1 ≤ n`). -/
 theorem subLeadQ_succ_sub_one (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 1 ≤ n)
     (hDr0 : detD w r (n - 1) ≠ 0) (hDr1 : detD w r n ≠ 0) (hDr2 : detD w r (n + 1) ≠ 0)
     (hDr10 : detD w (r + 1) (n - 1) ≠ 0) (hDr11 : detD w (r + 1) n ≠ 0)
@@ -949,7 +949,7 @@ theorem subLeadQ_succ_sub_two (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 2 ≤ n)
     show m + 2 - 1 = m + 1 by omega, show m + 1 - 1 = m by omega]
   linear_combination h
 
-/-- Subleading $q_{n,3}$ recurrence `\eqref{q3 rec rel}` (`2 ≤ n`). -/
+/-- Subleading $q_{n,3}$ recurrence Eq. (81) (`2 ≤ n`). -/
 theorem subLeadQ_succ_sub_three (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 2 ≤ n)
     (hDr0 : detD w r (n - 2) ≠ 0) (hDr1 : detD w r (n - 1) ≠ 0) (hDr2 : detD w r n ≠ 0)
     (hDr3 : detD w r (n + 1) ≠ 0) (hDr11 : detD w (r + 1) (n - 1) ≠ 0)
@@ -989,7 +989,7 @@ section AtomicAndDeriv
 
 variable {K : Type*} [Field K]
 
-/-- Atomic pure-$n$ difference `\eqref{p_1 step 2 difference}` for `subLeadP` (`1 ≤ n`). -/
+/-- Atomic pure-$n$ difference Eq. (95) for `subLeadP` (`1 ≤ n`). -/
 theorem subLeadP_add_two_sub (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 1 ≤ n)
     (hDr0 : detD w r (n - 1) ≠ 0) (hDr1 : detD w r n ≠ 0) (hDr2 : detD w r (n + 1) ≠ 0)
     (hDr3 : detD w r (n + 2) ≠ 0) (hDm10 : detD w (r - 1) (n - 1) ≠ 0)
@@ -1009,7 +1009,7 @@ theorem subLeadP_add_two_sub (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 1 ≤ n)
     recCoeffDelta_add_recCoeffEta w r m hDm10 hDr1 hDm21 hDr0,
     recCoeffDelta_def, recCoeffDelta_def, show r - 1 - 1 = r - 2 by ring]; ring
 
-/-- Atomic pure-$r$ shift `\eqref{p1q1_pure-r-shift}` for `subLeadQ` (`1 ≤ n`). -/
+/-- Atomic pure-$r$ shift Eq. (98) for `subLeadQ` (`1 ≤ n`). -/
 theorem subLeadQ_shift_one_sub (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 1 ≤ n)
     (hD1 : detD w r n ≠ 0) (hDp1 : detD w (r + 1) n ≠ 0) (hD0 : detD w r (n - 1) ≠ 0) :
     subLeadQ w (r + 1) n 1 - subLeadQ w r n 1 = normH w (r + 1) n / normH w r (n - 1) := by
@@ -1021,7 +1021,7 @@ theorem subLeadQ_shift_one_sub (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 1 ≤ n
   rw [subLeadQ_of_le w (r + 1) (by omega : 1 ≤ m + 1), subLeadQ_of_le w r (by omega : 1 ≤ m + 1),
     show m + 1 - 1 = m by omega]; exact h
 
-/-- Atomic pure-$n$ difference `\eqref{p1q1_pure-n-shift}` for `subLeadQ` (`1 ≤ n`). -/
+/-- Atomic pure-$n$ difference Eq. (96) for `subLeadQ` (`1 ≤ n`). -/
 theorem subLeadQ_succ_sub (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 1 ≤ n)
     (hDr0 : detD w r (n - 1) ≠ 0) (hDr1 : detD w r n ≠ 0) (hDr2 : detD w r (n + 1) ≠ 0)
     (hDr10 : detD w (r + 1) (n - 1) ≠ 0) (hDr11 : detD w (r + 1) n ≠ 0)
@@ -1049,13 +1049,13 @@ theorem subLeadP_shift_two_sub (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 1 ≤ n
   rw [subLeadP_of_le w (r + 2) (by omega : 1 ≤ m + 1), subLeadP_of_le w r (by omega : 1 ≤ m + 1),
     show m + 1 - 1 = m by omega]; exact h
 
-/-- Mixed $n, r$-shift `\eqref{q1_mixed-shift_single-h}` for `subLeadQ`. -/
+/-- Mixed $n, r$-shift Eq. (99) for `subLeadQ`. -/
 theorem subLeadQ_mixed_shift_single (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hD1 : detD w r (n + 1) ≠ 0) (hD0 : detD w r n ≠ 0) (hDp2 : detD w (r + 2) n ≠ 0) :
     subLeadQ w r (n + 1) 1 - subLeadQ w (r + 2) n 1 = -normH w (r + 2) n / normH w r n :=
   subLeadQ_succ_sub_shift_two w r n hD1 hD0 hDp2
 
-/-- Mixed $n, r$-shift `\eqref{p1_mixed-shift_single-h}` (`[GW]` (4.11)) for `subLeadP`. -/
+/-- Mixed $n, r$-shift Eq. (100) (`[GW]` (4.11)) for `subLeadP`. -/
 theorem subLeadP_mixed_shift_single (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hD1 : detD w r (n + 1) ≠ 0) (hD0 : detD w r n ≠ 0) (hDm : detD w (r - 1) n ≠ 0) :
     subLeadP w r (n + 1) 1 - subLeadP w (r - 1) n 1 = -normH w (r - 1) n / normH w r n := by
@@ -1065,7 +1065,7 @@ theorem subLeadP_mixed_shift_single (w : ℤ → K) (r : ℤ) (n : ℕ)
     mul_one, recCoeffDelta_def] at h
   rw [subLeadP_of_le w r (by omega : 1 ≤ n + 1), show n + 1 - 1 = n by omega]; exact h
 
-/-- Mixed $n, r$-shift `\eqref{p1_mixed-shift_double-h}` (`[GW]` (4.14)) for `subLeadP`. -/
+/-- Mixed $n, r$-shift Eq. (101) (`[GW]` (4.14)) for `subLeadP`. -/
 theorem subLeadP_mixed_shift_double (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hD1 : detD w r (n + 1) ≠ 0) (hDp1 : detD w (r + 1) n ≠ 0)
     (hDp21 : detD w (r + 2) (n + 1) ≠ 0) (hDp20 : detD w (r + 2) n ≠ 0) :
@@ -1077,7 +1077,7 @@ theorem subLeadP_mixed_shift_double (w : ℤ → K) (r : ℤ) (n : ℕ)
     mul_one] at h
   rw [subLeadP_of_le w r (by omega : 1 ≤ n + 1), show n + 1 - 1 = n by omega, h]; ring
 
-/-- Mixed $n, r$-shift `\eqref{q1_mixed-shift_double-h}` (`[GW]` (4.27)) for `subLeadQ`. -/
+/-- Mixed $n, r$-shift Eq. (102) (`[GW]` (4.27)) for `subLeadQ`. -/
 theorem subLeadQ_mixed_shift_double (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hD1 : detD w r (n + 1) ≠ 0) (hDp : detD w (r + 1) n ≠ 0)
     (hDm0 : detD w (r - 1) n ≠ 0) (hDm1 : detD w (r - 1) (n + 1) ≠ 0) :

@@ -20,7 +20,7 @@ Core algorithm definitions for the value-axis event merge (`composeChain`, Algor
 `algo:compose_NDLCF`), linear breakpoint and sweep-step complexity bounds, and binary bracketing
 tree evaluation (`Bracketing.evalChain`) for Florian Rascoussier, Romain Billot, Lina Fahed, and
 Christine Solnon, *KAYROS: An Anytime and Exact Solver for the Time-Dependent Vehicle Routing
-Problem with Time Windows - Extended Version* (`arXiv:2609.29597v2`).
+Problem with Time Windows - Extended Version* (`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Problem with Time Windows - Extended Version* (`arXiv:2609.29597v2`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `algo:compose_NDLCF` (`subsec:composition`): `emitPoint`, `MergeEvent`, `MergeEvent.emit`,
     `composeEvents`, `composeChain`, `composeEventCount`, `composeConsumedCount`,
     `Bracketing.evalChain`.

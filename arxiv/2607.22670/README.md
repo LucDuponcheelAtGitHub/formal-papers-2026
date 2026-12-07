@@ -1,6 +1,8 @@
 # Formalization of `arxiv-2607.22670`
 
-**Paper**: Nimai Sarkar and Gobinda Ghosh, *Kernel-Type Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on Time Scales* (`arXiv:2607.22670v2`, `main.tex`, updated 2026-07-28).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+**Paper**: Nimai Sarkar and Gobinda Ghosh, *Kernel-Type Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on Time Scales* (`arXiv:2607.22670v1`, `main.tex`, updated 2026-07-28).
 
 **Umbrella module**: `Papers.arxiv_2607_22670` ([`Papers/arxiv_2607_22670.lean`](Papers/arxiv_2607_22670/)).
 
@@ -19,7 +21,7 @@
 - **Title**: *Kernel-Type Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on Time Scales*
 - **Author(s)**: Nimai Sarkar, Gobinda Ghosh
 - **Copyright**: Copyright © 2026 Nimai Sarkar, Gobinda Ghosh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.22670v2 (`arXiv:2607.22670v2`, submitted 2026-07-06, updated 2026-07-28); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2607.22670v1 (`arXiv:2607.22670v1`, submitted 2026-07-06, updated 2026-07-28); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

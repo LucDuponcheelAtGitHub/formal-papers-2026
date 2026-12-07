@@ -63,7 +63,7 @@ Anchored to Section 10 (`sections/s12_portfolio.tex`):
   `portfolio_correlated_fin2_witness`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
@@ -99,13 +99,13 @@ def portfolioC (n : ℕ) : Matrix (Fin n) (Fin (n + 1)) ℝ :=
   Matrix.of fun r i ↦ Fin.cases (1 : ℝ) (fun j ↦ if r = j then (1 : ℝ) else 0) i
 
 lemma portfolioC_def (n : ℕ) : portfolioC n =
-    Matrix.of fun r i ↦ Fin.cases (1 : ℝ) (fun j ↦ if r = j then (1 : ℝ) else 0) i := rfl
+    Matrix.of fun r i ↦ Fin.cases (1 : ℝ) (fun j ↦ if r = j then (1 : ℝ) else 0) i := by rfl
 
 @[simp, grind =] lemma portfolioC_apply_zero (n : ℕ) (r : Fin n) :
-    portfolioC n r 0 = 1 := rfl
+    portfolioC n r 0 = 1 := by rfl
 
 @[simp, grind =] lemma portfolioC_apply_succ (n : ℕ) (r j : Fin n) :
-    portfolioC n r j.succ = if r = j then 1 else 0 := rfl
+    portfolioC n r j.succ = if r = j then 1 else 0 := by rfl
 
 /-- Budget-column action of `(portfolioC n)ᵀ` is the portfolio weight sum $\mathbf{1}^\top w$. -/
 @[simp] theorem transpose_portfolioC_mulVec_zero (n : ℕ) (w : Fin n → ℝ) :
@@ -120,11 +120,11 @@ lemma portfolioC_def (n : ℕ) : portfolioC n =
 /-- Right-hand side vector $b = (1, 0, \dots, 0)^\top \in \mathbb{R}^{n+1}$ of `eq:portfolio`. -/
 def portfolioB (n : ℕ) : Fin (n + 1) → ℝ := Fin.cases 1 (fun _ ↦ 0)
 
-lemma portfolioB_def (n : ℕ) : portfolioB n = Fin.cases (1 : ℝ) (fun _ ↦ 0) := rfl
+lemma portfolioB_def (n : ℕ) : portfolioB n = Fin.cases (1 : ℝ) (fun _ ↦ 0) := by rfl
 
-@[simp, grind =] lemma portfolioB_zero (n : ℕ) : portfolioB n 0 = 1 := rfl
+@[simp, grind =] lemma portfolioB_zero (n : ℕ) : portfolioB n 0 = 1 := by rfl
 
-@[simp, grind =] lemma portfolioB_succ (n : ℕ) (j : Fin n) : portfolioB n j.succ = 0 := rfl
+@[simp, grind =] lemma portfolioB_succ (n : ℕ) (j : Fin n) : portfolioB n j.succ = 0 := by rfl
 
 /-- Standard long-only probability-simplex portfolio condition:
 $\mathbf{1}^\top w = 1$ and $w_i \ge 0$ for all $i$. -/
@@ -132,10 +132,10 @@ def IsLongOnlyPortfolio {n : ℕ} (w : Fin n → ℝ) : Prop :=
   (∑ i : Fin n, w i = 1) ∧ ∀ i : Fin n, 0 ≤ w i
 
 lemma isLongOnlyPortfolio_def {n : ℕ} (w : Fin n → ℝ) :
-    IsLongOnlyPortfolio w = ((∑ i : Fin n, w i = 1) ∧ ∀ i : Fin n, 0 ≤ w i) := rfl
+    IsLongOnlyPortfolio w = ((∑ i : Fin n, w i = 1) ∧ ∀ i : Fin n, 0 ≤ w i) := by rfl
 
-@[simp, grind =] lemma isLongOnlyPortfolio_iff {n : ℕ} (w : Fin n → ℝ) :
-    IsLongOnlyPortfolio w ↔ (∑ i : Fin n, w i = 1) ∧ ∀ i : Fin n, 0 ≤ w i := Iff.rfl
+@[grind =] lemma isLongOnlyPortfolio_iff {n : ℕ} (w : Fin n → ℝ) :
+    IsLongOnlyPortfolio w ↔ (∑ i : Fin n, w i = 1) ∧ ∀ i : Fin n, 0 ≤ w i := by exact Iff.rfl
 
 /-- Exact feasibility equivalence between `IsFeasibleGI 1 (portfolioC n) (portfolioB n)` and the
 long-only simplex `IsLongOnlyPortfolio`. -/
@@ -160,7 +160,8 @@ theorem feasibleSetGI_portfolio (n : ℕ) :
 /-- Whenever there is at least one asset (`0 < n`), the long-only simplex is nonempty. -/
 theorem portfolio_feasibleSet_nonempty {n : ℕ} (hn : 0 < n) :
     (feasibleSetGI 1 (portfolioC n) (portfolioB n)).Nonempty := by
-  refine ⟨Pi.single ⟨0, hn⟩ 1, (isFeasibleGI_portfolio_iff _).mpr ⟨?_, fun i ↦ ?_⟩⟩
+  refine ⟨Pi.single ⟨0, hn⟩ 1, (mem_feasibleSetGI_iff).mpr
+    ((isFeasibleGI_portfolio_iff _).mpr ⟨?_, fun i ↦ ?_⟩)⟩
   · simp [Pi.single_apply]
   · by_cases hi : i = ⟨0, hn⟩
     · subst hi; simp
@@ -275,7 +276,7 @@ noncomputable def sampleMean {T n : ℕ} (R : Matrix (Fin T) (Fin n) ℝ) (j : F
   (T : ℝ)⁻¹ * ∑ t : Fin T, R t j
 
 lemma sampleMean_def {T n : ℕ} (R : Matrix (Fin T) (Fin n) ℝ) (j : Fin n) :
-    sampleMean R j = (T : ℝ)⁻¹ * ∑ t : Fin T, R t j := rfl
+    sampleMean R j = (T : ℝ)⁻¹ * ∑ t : Fin T, R t j := by rfl
 
 /-- Mean-centered return matrix `R - 1 * sampleMeanᵀ`. -/
 noncomputable def centeredReturns {T n : ℕ} (R : Matrix (Fin T) (Fin n) ℝ) :
@@ -283,10 +284,10 @@ noncomputable def centeredReturns {T n : ℕ} (R : Matrix (Fin T) (Fin n) ℝ) :
   Matrix.of fun t j ↦ R t j - sampleMean R j
 
 lemma centeredReturns_def {T n : ℕ} (R : Matrix (Fin T) (Fin n) ℝ) :
-    centeredReturns R = Matrix.of fun t j ↦ R t j - sampleMean R j := rfl
+    centeredReturns R = Matrix.of fun t j ↦ R t j - sampleMean R j := by rfl
 
 @[simp, grind =] lemma centeredReturns_apply {T n : ℕ} (R : Matrix (Fin T) (Fin n) ℝ)
-    (t : Fin T) (j : Fin n) : centeredReturns R t j = R t j - sampleMean R j := rfl
+    (t : Fin T) (j : Fin n) : centeredReturns R t j = R t j - sampleMean R j := by rfl
 
 /-- Scaled sample covariance matrix $\Sigma = \mathrm{scale} \cdot X^\top X$ where
 $X = \mathrm{centeredReturns}(R)$ (e.g. `scale = ann / T` or `ann / (T - 1)`). -/
@@ -295,7 +296,7 @@ noncomputable def sampleCov {T n : ℕ} (scale : ℝ) (R : Matrix (Fin T) (Fin n
   scale • ((centeredReturns R)ᵀ * centeredReturns R)
 
 lemma sampleCov_def {T n : ℕ} (scale : ℝ) (R : Matrix (Fin T) (Fin n) ℝ) :
-    sampleCov scale R = scale • ((centeredReturns R)ᵀ * centeredReturns R) := rfl
+    sampleCov scale R = scale • ((centeredReturns R)ᵀ * centeredReturns R) := by rfl
 
 /-- Quadratic form identity $w^\top \Sigma w = \mathrm{scale} \cdot \lVert X w \rVert_2^2$. -/
 theorem dotProduct_sampleCov_mulVec {T n : ℕ} (scale : ℝ) (R : Matrix (Fin T) (Fin n) ℝ)
@@ -377,16 +378,16 @@ def dropAssetReturns {T n : ℕ} (R : Matrix (Fin T) (Fin (n + 1)) ℝ) (j₀ : 
     Matrix (Fin T) (Fin n) ℝ := R.submatrix id j₀.succAbove
 
 lemma dropAssetReturns_def {T n : ℕ} (R : Matrix (Fin T) (Fin (n + 1)) ℝ) (j₀ : Fin (n + 1)) :
-    dropAssetReturns R j₀ = R.submatrix id j₀.succAbove := rfl
+    dropAssetReturns R j₀ = R.submatrix id j₀.succAbove := by rfl
 
 @[simp, grind =] lemma dropAssetReturns_apply {T n : ℕ}
     (R : Matrix (Fin T) (Fin (n + 1)) ℝ) (j₀ : Fin (n + 1)) (t : Fin T) (j : Fin n) :
-    dropAssetReturns R j₀ t j = R t (j₀.succAbove j) := rfl
+    dropAssetReturns R j₀ t j = R t (j₀.succAbove j) := by rfl
 
 /-- Sample means commute with dropping asset `j₀`. -/
 @[simp] theorem sampleMean_dropAssetReturns {T n : ℕ}
     (R : Matrix (Fin T) (Fin (n + 1)) ℝ) (j₀ : Fin (n + 1)) (j : Fin n) :
-    sampleMean (dropAssetReturns R j₀) j = sampleMean R (j₀.succAbove j) := rfl
+    sampleMean (dropAssetReturns R j₀) j = sampleMean R (j₀.succAbove j) := by rfl
 
 /-- Centered returns commute with dropping asset `j₀`. -/
 theorem centeredReturns_dropAssetReturns {T n : ℕ}
@@ -433,7 +434,7 @@ def insertZeroPortfolioWeight {n : ℕ} (j₀ : Fin (n + 1)) (w : Fin n → ℝ)
     Fin (n + 1) → ℝ := j₀.insertNth (0 : ℝ) w
 
 lemma insertZeroPortfolioWeight_def {n : ℕ} (j₀ : Fin (n + 1)) (w : Fin n → ℝ) :
-    insertZeroPortfolioWeight j₀ w = j₀.insertNth (0 : ℝ) w := rfl
+    insertZeroPortfolioWeight j₀ w = j₀.insertNth (0 : ℝ) w := by rfl
 
 @[simp] theorem insertZeroPortfolioWeight_self {n : ℕ} (j₀ : Fin (n + 1)) (w : Fin n → ℝ) :
     insertZeroPortfolioWeight j₀ w j₀ = 0 :=
@@ -757,7 +758,7 @@ theorem portfolio_correlated_fin2_witness :
     | infeasible =>
       rw [hrun] at hterm
       have hmem : (![(1 / 2 : ℝ), 1 / 2]) ∈ feasibleSetGI 1 (portfolioC 2) (portfolioB 2) :=
-        hkk0.feasible
+        (mem_feasibleSetGI_iff).mpr hkk0.feasible
       rw [hterm] at hmem; exact False.elim hmem
     | optimal k₀ act₀ x₀ u₀ =>
       rw [hrun] at hterm
@@ -853,6 +854,7 @@ theorem portfolio_correlated_fin2_witness :
     let pDrop : Fin 2 := S0.min' hbad0
     have hpDrop : pDrop = 1 := by simp [pDrop, hS0]
     have hdel_inv := isGIInvariant_delete (Nat.le_refl 2) hinv pDrop
+    rw [deleteCol_def] at hdel_inv
     have hdel_R := isUnit_deleteChaseR (Nat.le_refl 2) hinv hR₁ pDrop
     have hact_eq : (act₁ ∘ pDrop.succAbove) = ![0] := by
       ext q; fin_cases q; simp [hpDrop, act₁]

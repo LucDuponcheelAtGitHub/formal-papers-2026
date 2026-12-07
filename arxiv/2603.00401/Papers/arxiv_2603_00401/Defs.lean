@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liam P. McGuinness, "Genuine certifiable
-   randomness from a black-box", arXiv:2603.00401 (v1), https://arxiv.org/abs/2603.00401.
+   randomness from a black-box", arXiv:2603.00401 (v3), https://arxiv.org/abs/2603.00401.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Born Rule, Non-Separable Quantum States, and Statistical Parameter Estimation
 
 This module formalizes the foundational quantum-mechanical, statistical-estimation, and metric
-definitions and theorems of `arXiv:2603.00401v1` under standard Lean axioms, building on the
+definitions and theorems of `arXiv:2603.00401v3` under standard Lean axioms, building on the
 canonical `PaperLib.LinearAlgebra.QuantumInformation` and
 `PaperLib.Probability.MonteCarlo.Multilevel.Basic` libraries:
 
@@ -73,16 +73,16 @@ canonical `PaperLib.LinearAlgebra.QuantumInformation` and
 ## Source correspondence
 
 - `\label{eq:Born}` and Glossary Definition 7 (Born rule, lines 264, 666–672 of
-  `arXiv:2603.00401v1`): `IsQuantumState`, `bornProb`, `bornProb_eq_inner_adjoint`,
+  `arXiv:2603.00401v3`): `IsQuantumState`, `bornProb`, `bornProb_eq_inner_adjoint`,
   `QuantumMeasurement`, `IsHermitianMeasurement`, `tsum_bornProb_eq_one`, `sum_bornProb_eq_one`,
   `bornProb_le_one`.
-- `\label{item:M1}`, and Remark 1 (lines 269–279 of `arXiv:2603.00401v1`):
+- `\label{item:M1}`, and Remark 1 (lines 269–279 of `arXiv:2603.00401v3`):
   `IsNonEigenstateMeasurement`, `bornProb_eq_one_of_unit_eigenstate`,
   `bornProb_other_eq_zero_of_unit_eigenstate`, `IsOrthogonalProjection`,
   `IsProjectiveMeasurement`, `IsProjectiveMeasurement.isHermitian`,
   `IsProjectiveMeasurement.isNonEigenstateMeasurement_iff_bornProb_lt_one`.
 - Glossary Definition 8 and Remark (Non-separable quantum states, lines 276–279, 452, 675–683 of
-  `arXiv:2603.00401v1`): `IsProductVector`, `IsBipartiteDecomposition`, `IsSeparableQuantumState`,
+  `arXiv:2603.00401v3`): `IsProductVector`, `IsBipartiteDecomposition`, `IsSeparableQuantumState`,
   `IsNonSeparableQuantumState`, `IsIntrinsicallyNonSeparableState`,
   `not_isBipartiteDecomposition_of_prime_finrank`,
   `IsQuantumState.isNonSeparableQuantumState_of_prime_finrank`,
@@ -90,13 +90,13 @@ canonical `PaperLib.LinearAlgebra.QuantumInformation` and
   `nonempty_linearEquiv_tensor_vacuum_right`, `nonempty_linearEquiv_tensor_vacuum_left`,
   `rank_tensor_vacuum_right`, `rank_tensor_vacuum_left`.
 - `\label{def:mse}`, and
-  `\label{ass:1}` (lines 319–345 of `arXiv:2603.00401v1`): `discreteMSE`, `discreteEMSE`,
+  `\label{ass:1}` (lines 319–345 of `arXiv:2603.00401v3`): `discreteMSE`, `discreteEMSE`,
   `discreteNoMeasEMSE`, `measureMSE`, `measureMSE_real_eq_meanSquaredError`, `measureEMSE`,
   `noMeasEMSE`, `IsNoHiddenInfoEstimator`, `isNoHiddenInfoEstimator_const`,
   `measureEMSE_of_isNoHiddenInfoEstimator`, `quantumOutcomeEstimatorKernel`,
   `measureMSE_quantumOutcomeEstimatorKernel`.
 - `\label{ex:1}` (Example 1 and prior variance bound, lines 315–317, 330 of
-  `arXiv:2603.00401v1`): `uniformEuclideanMSE`, `integrable_dist_sq_iff`,
+  `arXiv:2603.00401v3`): `uniformEuclideanMSE`, `integrable_dist_sq_iff`,
   `one_third_le_lintegral_uniformEuclideanMSE`, `lintegral_uniformEuclideanMSE_eq`,
   `lintegral_uniformEuclideanMSE_eq_one_third_iff`, `lintegral_uniformEuclideanMSE_eq_dirac_iff`,
   `lintegral_noMeasEMSE_uniformIco_eq`, `one_third_le_lintegral_noMeasEMSE_uniformIco`,
@@ -108,7 +108,7 @@ canonical `PaperLib.LinearAlgebra.QuantumInformation` and
   `one_third_le_finset_sum_uniformEuclideanMSE`, `finset_sum_uniformEuclideanMSE_eq_one_third_iff`,
   `integral_uniformEuclideanMSE`, `one_third_le_integral_uniformEuclideanMSE`,
   `integral_uniformEuclideanMSE_eq_one_third_iff`, `finset_prior_mse_eq_var_add_bias_sq`.
-- Phase-circle geodesic arc-length geometry (Fig. 1c, lines 308, 353 of `arXiv:2603.00401v1`;
+- Phase-circle geodesic arc-length geometry (Fig. 1c, lines 308, 353 of `arXiv:2603.00401v3`;
   see `Papers/arxiv_2603_00401/README.md` for formalization notes): `circleArcDist`,
   `PhaseCircleArc`, `instDistPhaseCircleArc`, `metricSpacePhaseCircleArc`.
 -/

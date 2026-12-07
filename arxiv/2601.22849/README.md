@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2601.22849`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title:** Robust Rigid Body Assembly via Contact-Implicit Optimal Control with Exact Second-Order Derivatives
 **Authors:** Christian Dietz, Sebastian Albrecht, Gianluca Frison, Moritz Diehl, Armin Nurkanović
 **arXiv:** `arXiv:2601.22849v1` (<https://arxiv.org/abs/2601.22849>)

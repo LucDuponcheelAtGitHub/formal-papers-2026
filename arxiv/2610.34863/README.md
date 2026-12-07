@@ -1,5 +1,7 @@
 # Formalization of *Constructions of Secure Convertible Codes* (`arXiv:2610.34863v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of *Constructions of Secure Convertible Codes* by
 Manasa Suresh B P, Vinayak Ramkumar, and Myna Vajha (`arXiv:2610.34863v1`). All definitions,
 lemmas, corollaries, examples, remarks, theorems, counterexamples, and non-vacuity witnesses are

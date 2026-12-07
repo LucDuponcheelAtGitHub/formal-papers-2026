@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pavel Grinfeld, "A Method for Preserving
-   Geometric Meaning in the Calculus of Variations", arXiv:2608.19496v1,
+   Geometric Meaning in the Calculus of Variations", arXiv:2608.19496v2,
    https://arxiv.org/abs/2608.19496. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes the core Calculus of Moving Surfaces (CMS) operators and analytical foundations from
 Sections 2–4 of Pavel Grinfeld, *A Method for Preserving Geometric Meaning in the Calculus of
-Variations* (`arXiv:2608.19496v1`), on the canonical planar-curve carriers from
+Variations* (`arXiv:2608.19496v2`), on the canonical planar-curve carriers from
 `PaperLib.Geometry.Euclidean.PlanarCurve`:
 
 - Orientation-parametrized unit normal `curveUnitNormal`, mean curvature `curveMeanCurvature`,

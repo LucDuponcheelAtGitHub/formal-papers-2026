@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 /-!
 # Continuum Balance Laws and the BGK H-Theorem
 
-Formalizes Sections 3 and 4 of `arXiv:2602.21384v1`: macroscopic balance laws derived from the
+Formalizes Sections 3 and 4 of `arXiv:2602.21384v2`: macroscopic balance laws derived from the
 Boltzmann/BGK equation, moment decompositions of
 stress, total energy, energy flux, and entropy flux, convective reductions from conservative laws,
 and the BGK H-theorem together
@@ -52,7 +52,7 @@ in `deriv_integratedEntropy_ge_boundary_flux`.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2602.21384v1`), Section 3 (`paper.tex:334–442`,
+- `paper.tex` (`arXiv:2602.21384v2`), Section 3 (`paper.tex:334–442`,
   `\label{eq:balance_law_mass}`–`\label{eq:BGK_entropy_production}`) and Section 4
   (`paper.tex:443–500`, `\label{eq:expression_for_xi}`–`\label{eq:clausius_inequality}`).
 

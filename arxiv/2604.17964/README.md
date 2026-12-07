@@ -1,5 +1,7 @@
 # Mismatch Capacity under Stochastic Decoding (`arXiv:2604.17964v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Francesc Molina** and **Albert Guillén i Fàbregas**, *Mismatch Capacity under Stochastic Decoding* (`arXiv:2604.17964v1`, compiled source `TIT_vsub.tex`, 797 lines).
 
 All definitions, finite-blocklength error-probability bounds, general information-spectrum mismatch capacity formulas, observations, special cases, discrete-memoryless channel (DMC) product-metric theorems (showing unconditionally that the Csiszár–Narayan conjecture holds with equality for mismatched stochastic likelihood decoders), and counterexamples together with sharp repairs for source-statement discrepancies are proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero external megatheorems or conjecture axioms. All declarations live inside `namespace Papers.arxiv_2604_17964`.

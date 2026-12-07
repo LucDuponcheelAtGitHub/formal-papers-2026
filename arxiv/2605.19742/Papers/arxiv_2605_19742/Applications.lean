@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nakamura, "The Privacy Subsidy in
    Glosten-Milgrom: Bid-Ask Spread and Welfare under Flip-Noise Direction Observation",
-   arXiv:2605.19742 (v1), https://arxiv.org/abs/2605.19742. Original paper copyright (c) 2026
+   arXiv:2605.19742 (v4), https://arxiv.org/abs/2605.19742. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2605_19742.Welfare
 /-!
 # Applications to Privacy-Preserving Exchanges and LVR Comparison
 
-This module formalizes Sections 7 and 8 of `arXiv:2605.19742v1`:
+This module formalizes Sections 7 and 8 of `arXiv:2605.19742v4`:
 1. MPC-based matching engines with $\varepsilon$-differentially-private randomized response
    ($\eta = 1 / (1 + e^\varepsilon)$) and all five rows of Table 1.
 2. Secondary RFQ implementations with side-channel direction inference at accuracy $1 - \eta$.
@@ -56,7 +56,7 @@ This module formalizes Sections 7 and 8 of `arXiv:2605.19742v1`:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2605.19742v1`):
+From `main.tex` (`arXiv:2605.19742v4`):
 - : `rrFlipProb`, `rrFlipProb_pos`, `rrFlipProb_le_half`, `rrFlipProb_zero`,
   `bernoulliRandomizedResponse_eq_flipChannel`, `mpcMarket`, `mpcMarket_spread`,
   `mpcMarket_privacySubsidy`, `mpcMarket_breakEven_iff`, `strictAntiOn_rrFlipProb`,

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.05463v1` (BMTA)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 > **Source Refutation Notice**: Two headline results in `arXiv:2608.05463v1` — **Lemma 1**
 > (`lem:contraction`, `Sections/06-Proof_Sketch.tex:16-24`,
 > `Sections/10-Appendix3.tex:287-846`) and **Theorem 1** (`thm:main`,
@@ -10,8 +12,7 @@
 > bounds (`Definitions 1–3`, `Algorithm 1`, `Lemmas 2–8`), counterexamples to the 7 local
 > discrepancies, joint standing-hypothesis non-vacuity, and standard-Lean-axioms disproofs of
 > `Lemma 1` and `Theorem 1` are formalized here; no conditional `(hFalse : ...) → MainThm` wrappers
-> are emitted. See [Refuted Key Results](#refuted-key-results) and
-> [Formalization Notes](#formalization-notes).
+> are emitted. See [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -41,27 +42,6 @@
   `Figures/radio_map_rec_bmta.png`) are empirical NMSE simulation plots and radio-map visuals in
   `Sections/07-Numerical_Experiment.tex`. `Sections/07-Numerical_Experiment.tex` and
   `Sections/08-Conclusion.tex` contain no formal mathematical theorems.
-
-## Refuted Key Results
-
-- **Lemma 1** (`lem:contraction`, `Sections/06-Proof_Sketch.tex:16-24`,
-  `Sections/10-Appendix3.tex:287-846`, `arXiv:2608.05463v1`):
-  Refuted under all standing and local hypotheses by
-  `Papers.arxiv_2608_05463.refute_lem_contraction_all_hypotheses` in
-  [RefutationResults.lean](Papers/arxiv_2608_05463/RefutationResults.lean), with non-degenerate `2 × 2 × 2` standing-system
-  non-vacuity proved in `Papers.arxiv_2608_05463.exists_joint_standing_bmta_instance`.
-- **Theorem 1** (`thm:main`, `Sections/05-Analysis.tex:47-88`, `arXiv:2608.05463v1`):
-  Refuted at `t = 1 > 0` with `100%` lateral slice sampling (`d = n = 2`), repaired Eq. (7)
-  least-squares estimation `basisCoeffLeastSquares`, and zero representation errors by
-  `Papers.arxiv_2608_05463.refute_thm_main_gl_scaling` and
-  `Papers.arxiv_2608_05463.refute_thm_main_stricter_min_stepsize` in
-  [RefutationResults.lean](Papers/arxiv_2608_05463/RefutationResults.lean).
-
-**Downstream dependents**: None beyond the directly refuted Lemma 1 (`lem:contraction`) and
-Theorem 1 (`thm:main`) above; all remaining compiled definitions, algorithm steps, and
-lemmas (`Definitions 1–3`, `Algorithm 1`, `Lemmas 2–8`) are formalized in full (with
-`Eq. (7)`/`Algorithm 1` line 4, `Lemma 2`, `Lemma 5`, `Lemma 6`, and `Lemma 8` proved in
-sharp/repaired form and paired with explicit counterexamples to their printed discrepancies).
 
 ## Formalization Notes
 
@@ -122,6 +102,12 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) against
        remains false even if `max` in the step-size upper bound is tightened to the non-empty `min`
        interval (for `0 < ε_1 ≤ 1/10`) and the `4/3` factor from Lemma 2 is replaced by any
        constant `C_lift : ℝ`.
+
+- **Downstream dependents**: None beyond the directly refuted Lemma 1 (`lem:contraction`) and
+  Theorem 1 (`thm:main`) above; all remaining compiled definitions, algorithm steps, and
+  lemmas (`Definitions 1–3`, `Algorithm 1`, `Lemmas 2–8`) are formalized in full (with
+  `Eq. (7)`/`Algorithm 1` line 4, `Lemma 2`, `Lemma 5`, `Lemma 6`, and `Lemma 8` proved in
+  sharp/repaired form and paired with explicit counterexamples to their printed discrepancies).
 
 ### Local Discrepancies & Repaired Statements
 

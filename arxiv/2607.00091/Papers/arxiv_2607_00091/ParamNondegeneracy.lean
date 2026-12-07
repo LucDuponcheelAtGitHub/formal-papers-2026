@@ -47,8 +47,8 @@ $\mathbb{R}^m$.
 
 Corresponds to `main_34_.tex`:
 
-- `\label{eq:linear_parameterization_2}`: `paramPolyField`.
-- `\label{prop:param_nondegeneracy_2}`, `\label{app:param_nondegeneracy_2}`:
+- Eq. (4): `paramPolyField`.
+- Proposition 3, Appendix B:
   `exists_poly_observabilityDet`, `param_nondegeneracy`.
 
 ## Formalization Notes

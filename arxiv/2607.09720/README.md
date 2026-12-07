@@ -1,13 +1,15 @@
 # Commutator-Based Solutions to $AXA = XAX$ when $A^n = tA^2$
 
-Lean 4 formalization of `arXiv:2607.09720` (submitted 2026-06-27; single staged preprint version in
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2607.09720v1` (submitted 2026-06-27; single staged preprint version in
 `Djordjevic_Dincic_Djuric-Manuscript.tex`), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no custom axioms.
 
 ## Formalization Notes
 
 The notes below record minor statement discrepancies identified while formalizing the compiled
-manuscript `Djordjevic_Dincic_Djuric-Manuscript.tex` (`arXiv:2607.09720`,
+manuscript `Djordjevic_Dincic_Djuric-Manuscript.tex` (`arXiv:2607.09720v1`,
 submitted 2026-06-27). Each item below is accompanied by a machine-checked counterexample on
 `Matrix m m ℂ` in `Papers/arxiv_2607_09720/Errata.lean` satisfying all standing assumptions of the
 corresponding section, together with the amended theorem proved in the main formalization.
@@ -90,9 +92,9 @@ corresponding section, together with the amended theorem proved in the main form
 ### 4. Theorem 3.3 (Section 3.1, lines 728, 747, 770, 844)
 
 - **Manuscript statement**: Defines $R_1(X_{21}) := [\,B_{11}\;\; X_{21} - B_{12}\;\; B_{13}\,]$
-  and writes equations (38)–(40) ($-X_{11} X_{21} = B_{11}$,
+  and writes equations (40)–(42) ($-X_{11} X_{21} = B_{11}$,
   $X_{21} - X_{11} X_{22} = B_{12}$, $-X_{11} X_{23} = B_{13}$) as $X_{11} M = R_1(X_{21})$.
-- **Note**: Rearranging (38)–(40) for $X_{11} [\,X_{21}\;\; X_{22}\;\; X_{23}\,]$
+- **Note**: Rearranging (40)–(42) for $X_{11} [\,X_{21}\;\; X_{22}\;\; X_{23}\,]$
   yields $X_{11} X_{21} = -B_{11}$, $X_{11} X_{22} = X_{21} - B_{12}$, and
   $X_{11} X_{23} = -B_{13}$, so the first and third blocks of $R_1(X_{21})$ require minus signs:
   $R_1(X_{21}) = [\,-B_{11}\;\; X_{21} - B_{12}\;\; -B_{13}\,]$.
@@ -115,7 +117,7 @@ corresponding section, together with the amended theorem proved in the main form
     $X_{22} = (I - X_{21}^- X_{21}) Z_{22}$, $X_{23} = (I - X_{21}^- X_{21}) Z_{23}$,
     $M = [\,X_{21}\;\; X_{22}\;\; X_{23}\,]$, and $X_{11} = [\,0\;\; X_{21}\;\; 0\,] M^- + Z_{11}(I - M M^-)$,
     without retaining the range condition $[\,0\;\; X_{21}\;\; 0\,] = [\,0\;\; X_{21}\;\; 0\,] M^- M$
-    from (37).
+    from (39).
   - *(b)* Corollary 3.1 (lines 922–930) states that the solutions to
     $A_1 X_1 A_1 = X_1 A_1 X_1$ with $A_1^2 = 0$ have $X_{21} = 0$ (with minor symbol typos
     $X_{22}, X_{23}$ vs. $Z_{22}, Z_{23}$ and $M_{32}, M_{33}$ vs. $Z_{32}, Z_{33}$), which covers
@@ -158,7 +160,7 @@ corresponding section, together with the amended theorem proved in the main form
 - **Title**: *Commutator-based Solutions to $AXA = XAX$ when $A^n = tA^2$*
 - **Author(s)**: Bogdan D. Djordjevic, Nebojsa C. Dincic, Mihailo Djuric
 - **Copyright**: Copyright © 2026 Bogdan D. Djordjevic, Nebojsa C. Dincic, Mihailo Djuric (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.09720 (`arXiv:2607.09720`); arXiv math.RA (2026)
+- **Source**: https://arxiv.org/abs/2607.09720 (`arXiv:2607.09720v1`); arXiv math.RA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -190,7 +192,7 @@ statement and a concrete complex-matrix counterexample to the literal text are f
 | Module | Manuscript sections | Main formalized results |
 |:--- |:--- |:--- |
 | `Preliminaries.lean` | §1, §1.1 (Theorem 1.1, Proposition 1.1) | `ybmeSolSet`, `inhomYbmeSolSet`, `commutatorSolSet`, `vec_mul_mul`, `exists_mul_mul_eq_iff_exists_isInnerInverse`, `isInnerInverse_mul_mul_eq_iff_exists`, `pinv_superdiagonalShift_two`, `kronecker_properties` |
-| `CommutatorReduction.lean` | §2, §2.1 (Corollary 2.1, Lemma 2.1, Theorem 2.1, Theorem 2.2, Lemma 2.2, (25)) | Repaired holomorphic invariance (`commutatorSolSet_holomorphic_inv`, `commutatorSolSet_holomorphic_mul`), `necesY`, `core_nilpotent_decomp`, `nil_inv_Syl_left`, `nil_inv_Syl_right`, `hatY₂`, `hatY₃`, `necesY1Y4`, `mem_commutatorSolSet_fromBlocks_iff` |
+| `CommutatorReduction.lean` | §2, §2.1 (Corollary 2.1, Lemma 2.1, Theorem 2.1, Theorem 2.2, Lemma 2.2, (27)) | Repaired holomorphic invariance (`commutatorSolSet_holomorphic_inv`, `commutatorSolSet_holomorphic_mul`), `necesY`, `core_nilpotent_decomp`, `nil_inv_Syl_left`, `nil_inv_Syl_right`, `hatY₂`, `hatY₃`, `necesY1Y4`, `mem_commutatorSolSet_fromBlocks_iff` |
 | `CoupledSystem.lean` | §2.2 (Theorem 2.3) & §5 (Theorem 5.1, Theorem 5.2) | `coupledMatrix`, `coupled_consistent_iff_exists_isInnerInverse`, `coupled_solutions_iff_exists`, `mem_commutatorSolSet_blockDiag_Y_iff`, `singular`, `mem_commutatorSolSet_Y3_zero_iff`, `mem_commutatorSolSet_Y2_zero_iff`, `quad_final`, `quad_final_of_sqc` |
 | `NilpotentSylvester.lean` | §3 (Theorem 3.1, Theorem 3.2, Remark 3.1, Example 3.1) | `prvaSyl`, `th3_2_iff`, `th3_2_particular`, `acca2_iff_mapsTo_ker_range`, `range_pinv_orthogonal_eq_ker`, `ex1_sylvester_iff`, `ex1_particular_eq`, `ex1_particular_sol` |
 | `NilpotentYangBaxter.lean` | §3.1 (Theorem 3.3, Theorem 3.4, Corollary 3.1, Example 3.2) | `exists_nilpStdA_decomp`, `inhomYBMEsol_consistent_iff`, `inhomYBMEsol_params_iff`, `not_exists_sq_eq_superdiagonalShift_two`, `ybme_nil_2_iff`, `ybme_nil_2_zero_branch`, `ybme_nil_2_union_iff`, `ex1_commutatorSolSet_eq_families_iff` |

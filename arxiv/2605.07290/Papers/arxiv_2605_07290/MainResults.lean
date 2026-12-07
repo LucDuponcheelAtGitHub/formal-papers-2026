@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masakazu Kato, Hiroyuki Takamura, Kyouhei
    Wakasa, "A revisit via slicing method on a quadratic semilinear wave equation in two space
-   dimensions", arXiv:2605.07290 (v1), https://arxiv.org/abs/2605.07290. Original paper copyright
+   dimensions", arXiv:2605.07290 (v2), https://arxiv.org/abs/2605.07290. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Order.Filter.AtTopBot.Field
 This module formalizes the main blow-up theorem, the `ℝ≥0∞`-valued lifespan
 upper bound, the zero-0th-moment wave-like blow-up remark, and a concrete
 smooth compactly supported non-vacuity witness from Kato–Takamura–Wakasa, "A revisit via slicing
-method on a quadratic semilinear wave equation in two space dimensions" (`arXiv:2605.07290v1`),
+method on a quadratic semilinear wave equation in two space dimensions" (`arXiv:2605.07290v2`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -47,7 +47,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-* `Japan-Spain_KTW_arxiv_revised.tex` (`arXiv:2605.07290v1`):
+* `Japan-Spain_KTW_arxiv_revised.tex` (`arXiv:2605.07290v2`):
   `\label{thm:main}`, `\label{a}`.
 
 ## Formalization Notes

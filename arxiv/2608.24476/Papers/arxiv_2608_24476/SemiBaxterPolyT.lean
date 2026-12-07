@@ -22,7 +22,7 @@ Depth-bounded nested sparse representation `PolyT` of $\mathbb{Z}[t, v, w]$ (gro
 outer-to-inner by $t$, $v$, and $w$), ring evaluators, formal $v$- and $w$-differentiation,
 $v \mapsto w$ specialization, and exact polynomial division by
 $Q(t, v, w) = t v (v - 1) w (w - 1) - (v w - v - w)$ supporting the Section 5 semi-Baxter
-D-finite recurrence derivation in `arXiv:2608.24476v1`.
+D-finite recurrence derivation in `arXiv:2608.24476v2`.
 
 ## Main declarations
 

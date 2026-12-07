@@ -10,15 +10,18 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_23466.Defs
+public import PaperLib.ModelTheory.Algebra.ValuedFieldDefinability
+public import PaperLib.RingTheory.Perfectoid.TiltField
+public import PaperLib.RingTheory.Valuation.TameField
 
+import Papers.arxiv_2605_23466.Defs
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Factors
 
 /-!
 # Definability via Non-Divisible Value Groups (`arXiv:2605.23466v1`, §3.1)
 
-This module proves Hong's uniform definability theorem (`\label{hong}`, `wine.tex:429-501`)
+This module proves Hong's uniform definability theorem (Theorem 3.1, `wine.tex:429-501`)
 entirely under standard Lean axioms (`0` megatheorems), constructing explicit parameter-free
 $\mathcal{L}_{\mathrm{ring}}$-formulas:
 
@@ -47,7 +50,7 @@ $\mathcal{L}_{\mathrm{ring}}$-formulas:
 ## Source correspondence
 
 - `wine.tex` (`arXiv:2605.23466v1`):
-  - Theorem 3.1 (`\label{hong}`, parts (1) and (2), `wine.tex:429-501`):
+  - Theorem 3.1 (parts (1) and (2), `wine.tex:429-501`):
     `hongUniversalFormula`, `isUniversal_hongUniversalFormula`, `hong_universal`,
     `hongZeroFormula`, `hong_zero_definable`,
     `isZeroDefinable_of_perfectoid_not_isDivisibleValueGroup`.

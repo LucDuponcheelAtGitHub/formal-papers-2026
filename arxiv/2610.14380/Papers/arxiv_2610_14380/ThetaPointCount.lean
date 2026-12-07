@@ -18,6 +18,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
+import Papers.arxiv_2610_14380.ThetaNumericalBounds
 
 /-!
 # Lattice $\ell_p$ Theta Functions, Ball Point-Counting Bounds, and Product Lattices
@@ -40,12 +41,13 @@ and Stephens-Davidowitz, "Lattices with Large Kissing Number from Local Density"
   attainment of the minimum over $\tau > 0$.
 - `closedBallCount_lt_exp_mul_latticeTheta`, `closedBallCount_lt_sInf_exp_mul_latticeTheta`,
   `stdIntLattice`, `latticeTheta_stdIntLattice`,
-  `closedBallCount_stdIntLattice_lt_pow_intPointBoundConst`: `\label{thm:ball_point_count}`,
+  `closedBallCount_stdIntLattice_lt_pow_intPointBoundConst`: Theorem 2.10,
   parts 1 and 2.
-- `existsUnique_znCriticalP`, `znCriticalP`, `intPointBoundConst_lt_two_of_gt_znCriticalP`,
-  `tendsto_intPointBoundConst_atTop_one`: existence and uniqueness of $p_0 \in (2, 3)$ with
-  $c_{p_0} = 2$, $0 < c_p < 2$ for all $p > p_0$ (`\label{thm:ball_point_count}`, part 3), and
-  $\lim_{p \to \infty} c_p = 1$.
+- `existsUnique_znCriticalP`, `znCriticalP`, `znCriticalP_mem_approx`, `abs_znCriticalP_sub_lt`,
+  `intPointBoundConst_lt_two_of_gt_znCriticalP`, `tendsto_intPointBoundConst_atTop_one`: existence
+  and uniqueness of $p_0 \in (2, 3)$ with $c_{p_0} = 2$, numerical enclosure
+  $|p_0 - 2.1397| < 0.00005$, $0 < c_p < 2$ for all $p > p_0$ (Theorem 2.10,
+  part 3), and $\lim_{p \to \infty} c_p = 1$.
 - `blockVec`, `repeatTarget`, `directSumLattice`, `isRankLattice_directSumLattice`,
   `distToLattice_directSumLattice`, `ncard_cvpSet_directSumLattice`,
   `latticeTheta_directSumLattice`, `closedBallCount_directSumLattice_lt`:
@@ -54,11 +56,11 @@ and Stephens-Davidowitz, "Lattices with Large Kissing Number from Local Density"
 
 ## Source correspondence
 
-- `\label{thm:ball_point_count}`, `\label{eq:orthogonal-to-power-theta}`:
+- Theorem 2.10, Equation (1):
   `closedBallCount_lt_sInf_exp_mul_latticeTheta`, `latticeTheta_stdIntLattice`,
   `closedBallCount_stdIntLattice_lt_pow_intPointBoundConst`, `existsUnique_znCriticalP`,
   `intPointBoundConst_lt_two_of_gt_znCriticalP`.
-- `\label{eq:orthogonal_theta_bound}`: `latticeTheta_directSumLattice`,
+- Equation (3): `latticeTheta_directSumLattice`,
   `closedBallCount_directSumLattice_lt`.
 
 ## Formalization Notes
@@ -66,7 +68,7 @@ and Stephens-Davidowitz, "Lattices with Large Kissing Number from Local Density"
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -84,7 +86,8 @@ noncomputable def latticeTheta (p : ℝ) {n : ℕ} (L : Submodule ℤ (Fin n →
 
 /-- Definitional equation for `latticeTheta`. -/
 theorem latticeTheta_def (p : ℝ) {n : ℕ} (L : Submodule ℤ (Fin n → ℝ)) (τ : ℝ) :
-    latticeTheta p L τ = ∑' z : L, Real.exp (-τ * (lpNorm p (z : Fin n → ℝ)) ^ p) := rfl
+    latticeTheta p L τ = ∑' z : L, Real.exp (-τ * (lpNorm p (z : Fin n → ℝ)) ^ p) := by
+  unfold latticeTheta; rfl
 
 /-- The one-dimensional integer Theta series
 $\Theta_p(\mathbb{Z}, \tau) = \sum_{z \in \mathbb{Z}} e^{-\tau |z|^p}$. -/
@@ -93,7 +96,8 @@ noncomputable def intTheta (p τ : ℝ) : ℝ :=
 
 /-- Definitional equation for `intTheta`. -/
 theorem intTheta_def (p τ : ℝ) :
-    intTheta p τ = ∑' z : ℤ, Real.exp (-τ * |(z : ℝ)| ^ p) := rfl
+    intTheta p τ = ∑' z : ℤ, Real.exp (-τ * |(z : ℝ)| ^ p) := by
+  unfold intTheta; rfl
 
 /-- The shifted one-dimensional objective
 $g(p, \tau) = e^{\tau / 2^p} \sum_{z \in \mathbb{Z}} e^{-\tau |z|^p}$. -/
@@ -102,17 +106,19 @@ noncomputable def intShiftedTheta (p τ : ℝ) : ℝ :=
 
 /-- Definitional equation for `intShiftedTheta`. -/
 theorem intShiftedTheta_def (p τ : ℝ) :
-    intShiftedTheta p τ = Real.exp (τ / (2 : ℝ) ^ p) * intTheta p τ := rfl
+    intShiftedTheta p τ = Real.exp (τ / (2 : ℝ) ^ p) * intTheta p τ := by
+  unfold intShiftedTheta; rfl
 
 /-- The constant $c_p = \inf_{\tau > 0} e^{\tau / 2^p} \sum_{z \in \mathbb{Z}} e^{-\tau |z|^p}$
-of `\label{thm:ball_point_count}`. -/
+of Theorem 2.10. -/
 noncomputable def intPointBoundConst (p : ℝ) : ℝ :=
   sInf (Set.range fun τ : {t : ℝ // 0 < t} ↦ intShiftedTheta p τ.1)
 
 /-- Definitional equation for `intPointBoundConst`. -/
 theorem intPointBoundConst_def (p : ℝ) :
     intPointBoundConst p =
-      sInf (Set.range fun τ : {t : ℝ // 0 < t} ↦ intShiftedTheta p τ.1) := rfl
+      sInf (Set.range fun τ : {t : ℝ // 0 < t} ↦ intShiftedTheta p τ.1) := by
+  unfold intPointBoundConst; rfl
 
 /-- The standard integer lattice $\mathbb{Z}^n \subseteq \mathbb{R}^n$. -/
 def stdIntLattice (n : ℕ) : Submodule ℤ (Fin n → ℝ) :=
@@ -120,10 +126,10 @@ def stdIntLattice (n : ℕ) : Submodule ℤ (Fin n → ℝ) :=
 
 /-- Definitional equation for `stdIntLattice`. -/
 theorem stdIntLattice_def (n : ℕ) :
-    stdIntLattice n = colLatticeSubmodule (1 : Matrix (Fin n) (Fin n) ℝ) := rfl
+    stdIntLattice n = colLatticeSubmodule (1 : Matrix (Fin n) (Fin n) ℝ) := by
+  unfold stdIntLattice; rfl
 
 /-- Coordinatewise characterization of `stdIntLattice n`. -/
-@[simp]
 theorem mem_stdIntLattice_iff {n : ℕ} {x : Fin n → ℝ} :
     x ∈ stdIntLattice n ↔ ∀ i : Fin n, ∃ z : ℤ, (z : ℝ) = x i := by
   rw [stdIntLattice_def, mem_colLatticeSubmodule_iff]
@@ -482,11 +488,11 @@ theorem exists_pos_intShiftedTheta_eq_intPointBoundConst {p : ℝ} (hp : 1 ≤ p
 
 end SummabilityAndMin
 
-/-! ### Theorem 2.6 (`thm:ball_point_count`): Point-Counting Bounds and $p_0$ -/
+/-! ### Theorem 2.10 (`thm:ball_point_count`): Point-Counting Bounds and $p_0$ -/
 
 section BallPointCount
 
-/-- Theorem 2.6, part 1 (fixed $\tau > 0$): for any nontrivial lattice $L$, $1 \le p$,
+/-- Theorem 2.10, part 1 (fixed $\tau > 0$): for any nontrivial lattice $L$, $1 \le p$,
 $r \in \mathbb{R}$, and $\tau > 0$, $N_p(L, r) < e^{\tau r^p} \Theta_p(L, \tau)$. -/
 theorem closedBallCount_lt_exp_mul_latticeTheta {p r τ : ℝ} (hp : 1 ≤ p) (hτ : 0 < τ)
     {n : ℕ} {L : Submodule ℤ (Fin n → ℝ)} (hL : IsLattice L) (hne : L ≠ ⊥) :
@@ -548,7 +554,7 @@ theorem closedBallCount_lt_exp_mul_latticeTheta {p r τ : ℝ} (hp : 1 ≤ p) (h
     simp
   rwa [hcancel] at hmul
 
-/-- Theorem 2.6, part 1:
+/-- Theorem 2.10, part 1:
 for any nontrivial lattice $L \subseteq \mathbb{R}^n$, $1 \le p$, and $r > 0$,
 $N_p(L, r) < \min_{\tau > 0} e^{\tau r^p} \Theta_p(L, \tau)$. -/
 theorem closedBallCount_lt_sInf_exp_mul_latticeTheta {p r : ℝ} (hp : 1 ≤ p) (hr : 0 < r) {n : ℕ}
@@ -594,7 +600,7 @@ private lemma tsum_prod_fin_eq_pow {α : Type*} {f : α → ℝ} (hf : Summable 
     simp_rw [hsplit]
     rw [(tsum_mul_tsum_of_summable_norm hf.norm ih.2.norm).symm, ih.1, pow_succ']
 
-/-- Factorization `\label{eq:orthogonal-to-power-theta}`:
+/-- Factorization (Equation (1)):
 $\Theta_p(\mathbb{Z}^n, \tau) = \Theta_p(\mathbb{Z}, \tau)^n$ for $1 \le p$ and $\tau > 0$. -/
 theorem latticeTheta_stdIntLattice {p τ : ℝ} (hp : 1 ≤ p) (hτ : 0 < τ) (n : ℕ) :
     latticeTheta p (stdIntLattice n) τ = (intTheta p τ) ^ n := by
@@ -615,7 +621,7 @@ theorem latticeTheta_stdIntLattice {p τ : ℝ} (hp : 1 ≤ p) (hτ : 0 < τ) (n
     rfl
   rw [hprod, (tsum_prod_fin_eq_pow (summable_intTheta hp hτ) n).1, intTheta_def]
 
-/-- Theorem 2.6, part 2:
+/-- Theorem 2.10, part 2:
 for any $p \ge 1$ and $n \ge 1$, $N_p(\mathbb{Z}^n, n^{1/p} / 2) < c_p^n$. -/
 theorem closedBallCount_stdIntLattice_lt_pow_intPointBoundConst {p : ℝ} (hp : 1 ≤ p)
     {n : ℕ} (hn : 1 ≤ n) :
@@ -636,7 +642,7 @@ theorem closedBallCount_stdIntLattice_lt_pow_intPointBoundConst {p : ℝ} (hp : 
   have hexp_eq : τ₀ * ((n : ℝ) / (2 : ℝ) ^ p) = (n : ℝ) * (τ₀ / (2 : ℝ) ^ p) := by ring
   rwa [hexp_eq] at hlt
 
-/-- Open-ball version of Theorem 2.6, part 2:
+/-- Open-ball version of Theorem 2.10, part 2:
 $N_p^o(\mathbb{Z}^n, n^{1/p} / 2) < c_p^n$ for all $p \ge 1$ and $n \ge 1$. -/
 theorem openBallCount_stdIntLattice_lt_pow_intPointBoundConst {p : ℝ} (hp : 1 ≤ p)
     {n : ℕ} (hn : 1 ≤ n) :
@@ -1012,7 +1018,7 @@ theorem continuousOn_intPointBoundConst : ContinuousOn intPointBoundConst (Set.I
   exact ⟨by linarith, by linarith⟩
 
 /-- **Existence and uniqueness of $p_0 \in (2, 3)$ with $c_{p_0} = 2$**
-(`\label{thm:ball_point_count}`, part 3). -/
+(Theorem 2.10, part 3). -/
 theorem existsUnique_znCriticalP :
     ∃! p₀ : ℝ, 1 ≤ p₀ ∧ intPointBoundConst p₀ = 2 := by
   have hcont : ContinuousOn intPointBoundConst (Set.Icc (2 : ℝ) 3) :=
@@ -1056,7 +1062,40 @@ theorem znCriticalP_mem_Ioo : 2 < znCriticalP ∧ znCriticalP < 3 := by
         (Set.mem_Ici.mpr hspec.1) hge
     linarith [intPointBoundConst_three_lt_two, hspec.2]
 
-/-- Theorem 2.6, part 3:
+private lemma two_lt_intPointBoundConst_pLo : (2 : ℝ) < intPointBoundConst (2.13965 : ℝ) := by
+  obtain ⟨τ₀, hτ₀_pos, hτ₀_eq⟩ :=
+    exists_pos_intShiftedTheta_eq_intPointBoundConst (p := 2.13965) (by norm_num)
+  rw [← hτ₀_eq, intShiftedTheta_def, intTheta_eq_one_add_two_mul_tsum (by norm_num) hτ₀_pos]
+  exact two_lt_shiftedSeries_pLo (summable_intTheta_succ (by norm_num) hτ₀_pos)
+
+private lemma intPointBoundConst_pHi_lt_two : intPointBoundConst (2.13975 : ℝ) < 2 := by
+  have hle : intPointBoundConst (2.13975 : ℝ) ≤ intShiftedTheta 2.13975 1.9265 := by
+    rw [intPointBoundConst_def]
+    exact csInf_le (bddBelow_range_intShiftedTheta 2.13975) ⟨⟨1.9265, by norm_num⟩, rfl⟩
+  have hsh_lt : intShiftedTheta 2.13975 1.9265 < 2 := by
+    rw [intShiftedTheta_def, intTheta_eq_one_add_two_mul_tsum (by norm_num) (by norm_num)]
+    exact shiftedSeries_pHi_lt_two (summable_intTheta_succ (by norm_num) (by norm_num))
+  exact hle.trans_lt hsh_lt
+
+/-- Explicit numerical enclosure of `znCriticalP` (Theorem 2.10, part 3):
+`2.13965 < znCriticalP < 2.13975`. -/
+theorem znCriticalP_mem_approx : (2.13965 : ℝ) < znCriticalP ∧ znCriticalP < 2.13975 := by
+  have hspec := znCriticalP_spec
+  refine ⟨?_, ?_⟩
+  · by_contra hle; push Not at hle
+    linarith [intPointBoundConst_strictAntiOn.antitoneOn (Set.mem_Ici.mpr hspec.1)
+      (Set.mem_Ici.mpr (by norm_num)) hle, two_lt_intPointBoundConst_pLo, hspec.2]
+  · by_contra hge; push Not at hge
+    linarith [intPointBoundConst_strictAntiOn.antitoneOn (Set.mem_Ici.mpr (by norm_num))
+      (Set.mem_Ici.mpr hspec.1) hge, intPointBoundConst_pHi_lt_two, hspec.2]
+
+/-- Decimal approximation of the critical exponent $p_0 \approx 2.1397$
+(Theorem 2.10, part 3): $|p_0 - 2.1397| < 0.00005$. -/
+theorem abs_znCriticalP_sub_lt : |znCriticalP - 2.1397| < 0.00005 := by
+  obtain ⟨hlo, hhi⟩ := znCriticalP_mem_approx
+  exact abs_lt.mpr ⟨by linarith, by linarith⟩
+
+/-- Theorem 2.10, part 3:
 for every $p > p_0$, $0 < c_p < 2$. -/
 theorem intPointBoundConst_lt_two_of_gt_znCriticalP {p : ℝ} (hp : znCriticalP < p) :
     0 < intPointBoundConst p ∧ intPointBoundConst p < 2 := by
@@ -1124,21 +1163,24 @@ def repeatTarget {m : ℕ} (ℓ : ℕ) (t : Fin m → ℝ) : Fin (m * ℓ) → �
   blockVec fun _ : Fin ℓ ↦ t
 
 theorem blockVec_def {m ℓ : ℕ} (y : Fin ℓ → (Fin m → ℝ)) :
-    blockVec y = fun idx ↦ y (finProdFinEquiv.symm idx).2 (finProdFinEquiv.symm idx).1 := rfl
+    blockVec y = fun idx ↦ y (finProdFinEquiv.symm idx).2 (finProdFinEquiv.symm idx).1 := by
+  unfold blockVec; rfl
 
 theorem unBlockVec_def {m ℓ : ℕ} (x : Fin (m * ℓ) → ℝ) (j : Fin ℓ) :
-    unBlockVec x j = fun i ↦ x (finProdFinEquiv (i, j)) := rfl
+    unBlockVec x j = fun i ↦ x (finProdFinEquiv (i, j)) := by
+  unfold unBlockVec; rfl
 
 theorem repeatTarget_def {m : ℕ} (ℓ : ℕ) (t : Fin m → ℝ) :
-    repeatTarget ℓ t = blockVec fun _ : Fin ℓ ↦ t := rfl
+    repeatTarget ℓ t = blockVec fun _ : Fin ℓ ↦ t := by
+  unfold repeatTarget; rfl
 
-@[simp]
 theorem blockVec_apply {m ℓ : ℕ} (y : Fin ℓ → (Fin m → ℝ)) (idx : Fin (m * ℓ)) :
-    blockVec y idx = y (finProdFinEquiv.symm idx).2 (finProdFinEquiv.symm idx).1 := rfl
+    blockVec y idx = y (finProdFinEquiv.symm idx).2 (finProdFinEquiv.symm idx).1 := by
+  unfold blockVec; rfl
 
-@[simp]
 theorem repeatTarget_apply {m ℓ : ℕ} (t : Fin m → ℝ) (idx : Fin (m * ℓ)) :
-    repeatTarget ℓ t idx = t (finProdFinEquiv.symm idx).1 := rfl
+    repeatTarget ℓ t idx = t (finProdFinEquiv.symm idx).1 := by
+  unfold repeatTarget blockVec; rfl
 
 @[simp]
 theorem unBlockVec_blockVec {m ℓ : ℕ} (y : Fin ℓ → (Fin m → ℝ)) :
@@ -1158,19 +1200,22 @@ theorem blockVec_injective {m ℓ : ℕ} : Function.Injective (@blockVec m ℓ) 
 
 @[simp]
 theorem unBlockVec_add {m ℓ : ℕ} (x y : Fin (m * ℓ) → ℝ) (j : Fin ℓ) :
-    unBlockVec (x + y) j = unBlockVec x j + unBlockVec y j := rfl
+    unBlockVec (x + y) j = unBlockVec x j + unBlockVec y j := by
+  unfold unBlockVec; rfl
 
 @[simp]
 theorem unBlockVec_sub {m ℓ : ℕ} (x y : Fin (m * ℓ) → ℝ) (j : Fin ℓ) :
-    unBlockVec (x - y) j = unBlockVec x j - unBlockVec y j := rfl
+    unBlockVec (x - y) j = unBlockVec x j - unBlockVec y j := by
+  unfold unBlockVec; rfl
 
 @[simp]
 theorem unBlockVec_zero {m ℓ : ℕ} (j : Fin ℓ) :
-    unBlockVec (0 : Fin (m * ℓ) → ℝ) j = 0 := rfl
+    unBlockVec (0 : Fin (m * ℓ) → ℝ) j = 0 := by
+  unfold unBlockVec; rfl
 
-@[simp]
 theorem unBlockVec_smul {m ℓ : ℕ} (c : ℤ) (x : Fin (m * ℓ) → ℝ) (j : Fin ℓ) :
-    unBlockVec (c • x) j = c • unBlockVec x j := rfl
+    unBlockVec (c • x) j = c • unBlockVec x j := by
+  unfold unBlockVec; rfl
 
 @[simp]
 theorem unBlockVec_repeatTarget {m ℓ : ℕ} (t : Fin m → ℝ) (j : Fin ℓ) :
@@ -1202,9 +1247,9 @@ def directSumLattice {m : ℕ} (ℓ : ℕ) (L : Submodule ℤ (Fin m → ℝ)) :
   add_mem' := fun hx hy j ↦ L.add_mem (hx j) (hy j)
   smul_mem' := fun c _ hx j ↦ L.smul_mem c (hx j)
 
-@[simp]
 theorem mem_directSumLattice_iff {m ℓ : ℕ} {L : Submodule ℤ (Fin m → ℝ)} {x : Fin (m * ℓ) → ℝ} :
-    x ∈ directSumLattice ℓ L ↔ ∀ j : Fin ℓ, unBlockVec x j ∈ L := Iff.rfl
+    x ∈ directSumLattice ℓ L ↔ ∀ j : Fin ℓ, unBlockVec x j ∈ L := by
+  unfold directSumLattice; rfl
 
 /-- `ℤ`-linear equivalence between `Fin ℓ → L` and `directSumLattice ℓ L`. -/
 def directSumLatticeEquiv {m : ℕ} (ℓ : ℕ) (L : Submodule ℤ (Fin m → ℝ)) :
@@ -1219,20 +1264,21 @@ def directSumLatticeEquiv {m : ℕ} (ℓ : ℕ) (L : Submodule ℤ (Fin m → �
 /-- If `L` is a discrete lattice in `ℝ^m`, then `directSumLattice ℓ L` is a discrete lattice. -/
 theorem isLattice_directSumLattice {m : ℕ} (ℓ : ℕ) {L : Submodule ℤ (Fin m → ℝ)}
     (hL : IsLattice L) : IsLattice (directSumLattice ℓ L) := by
-  have hdiscL : DiscreteTopology L := hL
+  have hdiscL : DiscreteTopology L := (isLattice_def L).mp hL
   have hcont : Continuous (directSumLatticeEquiv ℓ L).symm := by
     refine continuous_pi fun j ↦ Continuous.subtype_mk ?_ _
     refine continuous_pi fun i ↦ ?_
     exact (continuous_apply (finProdFinEquiv (i, j))).comp continuous_subtype_val
-  exact DiscreteTopology.of_continuous_injective hcont (directSumLatticeEquiv ℓ L).symm.injective
+  exact (isLattice_def _).mpr
+    (DiscreteTopology.of_continuous_injective hcont (directSumLatticeEquiv ℓ L).symm.injective)
 
 /-- If `L` is a rank-`r` lattice in `ℝ^m`, then `directSumLattice ℓ L` is a rank-`r * ℓ` lattice
 in `ℝ^{m * ℓ}`. -/
 theorem isRankLattice_directSumLattice {m r ℓ : ℕ} {L : Submodule ℤ (Fin m → ℝ)}
     (hL : IsRankLattice r L) : IsRankLattice (r * ℓ) (directSumLattice ℓ L) := by
-  have hdiscL : DiscreteTopology L := hL.isLattice
+  have hdiscL : DiscreteTopology L := (isLattice_def L).mp hL.isLattice
   have hdisc : DiscreteTopology (directSumLattice ℓ L) :=
-    isLattice_directSumLattice ℓ hL.isLattice
+    (isLattice_def _).mp (isLattice_directSumLattice ℓ hL.isLattice)
   have hfinL : Module.Finite ℤ L := inferInstance
   have hfreeL : Module.Free ℤ L := inferInstance
   have hrank : Module.finrank ℤ (directSumLattice ℓ L) = r * ℓ := by
@@ -1335,8 +1381,12 @@ theorem ncard_cvpSet_directSumLattice {p : ℝ} (hp : 1 ≤ p) {m ℓ : ℕ}
           ← Real.rpow_mul (Nat.cast_nonneg ℓ), one_div_mul_cancel hp0.ne', Real.rpow_one]
       linarith
     · rintro ⟨y, hy, rfl⟩
+      have hy' : ∀ j : Fin ℓ, y j ∈ L ∧ lpNorm p (y j - t) = distToLattice p t L := fun j ↦ by
+        have h := hy j
+        rw [cvpSet_def] at h
+        exact h
       refine ⟨fun j ↦ ?_, ?_⟩
-      · rw [unBlockVec_blockVec]; exact (hy j).1
+      · rw [unBlockVec_blockVec]; exact (hy' j).1
       · rw [distToLattice_directSumLattice hp hL t]
         have hpow : (lpNorm p (blockVec y - repeatTarget ℓ t)) ^ p =
             ((ℓ : ℝ) ^ (1 / p) * distToLattice p t L) ^ p := by
@@ -1345,7 +1395,7 @@ theorem ncard_cvpSet_directSumLattice {p : ℝ} (hp : 1 ≤ p) {m ℓ : ℕ}
             ← Real.rpow_mul (Nat.cast_nonneg ℓ), one_div_mul_cancel hp0.ne', Real.rpow_one]
           simp only [unBlockVec_sub, unBlockVec_blockVec, unBlockVec_repeatTarget]
           have hterm : ∀ j : Fin ℓ, (lpNorm p (y j - t)) ^ p = (distToLattice p t L) ^ p :=
-            fun j ↦ by rw [(hy j).2]
+            fun j ↦ by rw [(hy' j).2]
           simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         have hnn_rhs : 0 ≤ (ℓ : ℝ) ^ (1 / p) * distToLattice p t L :=
           mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg ℓ) _) (distToLattice_nonneg p t L)
@@ -1381,7 +1431,7 @@ theorem latticeTheta_directSumLattice {p τ : ℝ} (hp : 1 ≤ p) (hτ : 0 < τ)
     rw [lpNorm_rpow_blockVec hp0, Finset.mul_sum, Real.exp_sum]
   rw [hprod, (tsum_prod_fin_eq_pow hs ℓ).1, latticeTheta_def]
 
-/-- Equation `\label{eq:orthogonal_theta_bound}`:
+/-- Equation (3):
 for any nontrivial lattice $L \subseteq \mathbb{R}^m$, $1 \le p$, $r > 0$, and $\ell \ge 1$,
 $N_p(L^\ell, r) < \min_{\tau > 0} e^{\tau r^p} \Theta_p(L, \tau)^\ell$. -/
 theorem closedBallCount_directSumLattice_lt {p r : ℝ} (hp : 1 ≤ p) (hr : 0 < r) {m ℓ : ℕ}

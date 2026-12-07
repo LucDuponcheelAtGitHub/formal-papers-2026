@@ -61,12 +61,12 @@ Products"* (`arXiv:2605.23120v2`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 2.2 (`\label{sec:preliminaries}`, Quadratic and Bilinear Forms):
-  * `\label{rem:terminology}`: `mem_mHull_iff_mem_orthogonal_top_restrict`,
+* Section 2.2 (Quadratic and Bilinear Forms):
+  * Remark 2.7: `mem_mHull_iff_mem_orthogonal_top_restrict`,
     `mHull_eq_map_orthogonal_top_restrict`, `mHull_eq_radical_restrict`,
     `isMLCD_iff_nondegenerate_restrict`.
-  * `\label{lem:hyperbolic_completion}`: `exists_hyperbolic_partner`, `exists_hyperbolic_plane`.
-  * `\label{lem:orth_basis}`: `exists_congruent_diagonal`,
+  * Lemma 2.8: `exists_hyperbolic_partner`, `exists_hyperbolic_plane`.
+  * Lemma 2.9: `exists_congruent_diagonal`,
     `exists_orthogonal_basis_of_nondegenerate`.
   * Discriminant classification: `typeDiagMatrix`, `exists_congruent_typeMatrix`,
     `isCongruent_iff_quadraticChar_det_eq`, `isCongruent_iff_bilinForm_equivalent`,
@@ -277,7 +277,7 @@ theorem mHull_eq_map_orthogonal_top_restrict {n : ℕ}
   · rintro ⟨hx, horth⟩
     exact ⟨⟨x, hx⟩, horth, rfl⟩
 
-/-- Remark `\ref{rem:terminology}`: for symmetric `M`, `mHull M C` equals the radical
+/-- Remark 2.7: for symmetric `M`, `mHull M C` equals the radical
 `LinearMap.ker ((Matrix.toBilin' M).restrict C)` embedded into `Fin n → F`. -/
 theorem mHull_eq_radical_restrict {n : ℕ} {M : Matrix (Fin n) (Fin n) F}
     (hM : Mᵀ = M) (C : LinearCode F (Fin n)) :
@@ -287,7 +287,7 @@ theorem mHull_eq_radical_restrict {n : ℕ} {M : Matrix (Fin n) (Fin n) F}
   rw [← LinearMap.BilinForm.orthogonal_top_eq_ker hRefl]
   exact mHull_eq_map_orthogonal_top_restrict M C
 
-/-- Remark `\ref{rem:terminology}`: for symmetric `M`, `C` is `M`-LCD if and only if the
+/-- Remark 2.7: for symmetric `M`, `C` is `M`-LCD if and only if the
 restricted bilinear form `(Matrix.toBilin' M).restrict C` is nondegenerate. -/
 theorem isMLCD_iff_nondegenerate_restrict {n : ℕ} {M : Matrix (Fin n) (Fin n) F}
     (hM : Mᵀ = M) (C : LinearCode F (Fin n)) :
@@ -385,7 +385,7 @@ theorem exists_congruent_diagonal {n : ℕ} (h2 : (2 : F) ≠ 0)
     exact Finset.prod_ne_zero_iff.mp hdet i (Finset.mem_univ i)
   exact ⟨Pᵀ, d, hQ_unit, hd, hQMQ⟩
 
-/-- Existence of an orthogonal basis for `M.toBilin'` (Lemma `\ref{lem:orth_basis}`): over a
+/-- Existence of an orthogonal basis for `M.toBilin'` (Lemma 2.9): over a
 field with `2 ≠ 0`, every symmetric invertible matrix `M` admits a basis `b` of `Fin n → F`
 that is `M.toBilin'`-orthogonal with nonzero diagonal entries `M.toBilin' (b i) (b i) ≠ 0`. -/
 theorem exists_orthogonal_basis_of_nondegenerate {n : ℕ} (h2 : (2 : F) ≠ 0)

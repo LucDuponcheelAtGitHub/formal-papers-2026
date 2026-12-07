@@ -1,5 +1,7 @@
 # Separation Logic for Verifying Physical Collisions of CNC Programs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Yeonseok Lee, *"Separation Logic for Verifying Physical Collisions of CNC Programs"* (`arXiv:2605.10437v1`).
 
 Every definition, inference rule, compilation soundness proof, case study, concurrent adequacy theorem, and 5-axis kinematic result in `main.tex` is formalized inside `namespace Papers.arxiv_2605_10437` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, and zero megatheorems. Five edge-case discrepancies identified during formalization (in the general `G01` postcondition, the desugared `G01` clearing loop, total vs. footprint-local operational semantics for the Frame Rule, the trailing `V_cut` clearing loop in sequential compilation, and the 5-axis `G01` material-removal rule) are documented collegially in [`## Formalization Notes`](#formalization-notes), each paired with a compiling counterexample theorem and a sharp repaired theorem.

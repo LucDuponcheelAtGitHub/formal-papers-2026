@@ -1,5 +1,7 @@
 # Three-Dimensional Affine Spatial Logics (`arXiv:2603.16308`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Adam Trybus, *"Three-Dimensional Affine Spatial Logics"*
 (`arXiv:2603.16308`), proving every compiled definition, proposition, corollary, and theorem of
 the paper unconditionally under standard Lean axioms.
@@ -9,7 +11,7 @@ the paper unconditionally under standard Lean axioms.
 - **Title**: *Three-Dimensional Affine Spatial Logics*
 - **Author(s)**: Adam Trybus
 - **Copyright**: Copyright © 2026 Adam Trybus (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.16308 (`arXiv:2603.16308`)
+- **Source**: https://arxiv.org/abs/2603.16308 (`arXiv:2603.16308v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

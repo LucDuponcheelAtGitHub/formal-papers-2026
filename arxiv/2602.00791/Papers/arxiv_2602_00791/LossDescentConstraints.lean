@@ -41,7 +41,7 @@ Corresponds to `example_paper.tex` (`Proposition 4.9`) and `appendix.tex`
   See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -58,6 +58,7 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P) {M : Mixi
 
 /-- Repaired `Γ₁` parameter of `Proposition 4.9` matching `min(φ̂_i π̂_i)` and the exact
 `(1 - ρ̃_B)⁻¹` resolvent row bound. -/
+@[expose]
 def lossGamma1 (Γ₂ : ℝ) : ℝ :=
   1 + (2048 / 3) * (Γ₂ * kappa7Sharp S R_B) / ((m : ℝ) * (1 - rhoTildeB S R_B))
 
@@ -76,6 +77,7 @@ lemma one_lt_lossGamma1 (hB : rhoTildeB S R_B < 1) {Γ₂ : ℝ} (hΓ₂ : 1 < �
 
 /-- Repaired sporadic threshold `τ̂'_B` of `Proposition 4.9` with
 `min(φ̂_i π̂_i) / (max(φ̂_i) Γ₁ Γ₃)`. -/
+@[expose]
 def tauHatSharpB (Γ₁ Γ₃ : ℝ) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let maxB := Finset.univ.sup' Finset.univ_nonempty fun e : Fin m × Fin m ↦ M.B e.1 e.2
@@ -93,6 +95,7 @@ lemma tauHatSharpB_def (Γ₁ Γ₃ : ℝ) : tauHatSharpB G S Γ₁ Γ₃ =
       ((wMin * Matrix.minVecEntry (piHat S)) / (phiMax * Matrix.maxVecEntry (piHat S))) := rfl
 
 /-- Repaired threshold probability `r̂'_B = (1 + √max(0, 1 - τ̂'_B)) / 2` in `[1/2, 1)`. -/
+@[expose]
 def rHatSharpB (Γ₁ Γ₃ : ℝ) : ℝ :=
   (1 + Real.sqrt (max 0 (1 - tauHatSharpB G S Γ₁ Γ₃))) / 2
 
@@ -129,6 +132,7 @@ lemma rHatSharpB_mem_Ico {Γ₁ Γ₃ : ℝ} (hΓ₁ : 0 < Γ₁) (hΓ₃ : 0 < 
 
 /-- Total quadratic-in-`η_max` coefficient in `gamma0Sharp - (psi0VecSharp ᵥ* R) ⬝ᵥ gammaVecSharp`
 under the `H₀ = lrBoundSharp / √2` cap. -/
+@[expose]
 def quadLossCoeffSharp : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let H0 := lrBoundSharp S R_A R_B / Real.sqrt 2
@@ -194,6 +198,7 @@ lemma quadLossCoeffSharp_pos (hA : rhoTildeA S R_A < 1) (hB : rhoTildeB S R_B < 
   positivity
 
 /-- Remaining linear descent factor `(m^2 / 2) (1 - 1 / Γ₁) (1 / Γ₃) min(φ̂_i π̂_i)`. -/
+@[expose]
 def remCoeff (Γ₂ Γ₃ : ℝ) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   ((m : ℝ) ^ 2 / 2) * (1 - 1 / lossGamma1 S R_B Γ₂) * (1 / Γ₃) *
@@ -205,6 +210,7 @@ lemma remCoeff_def (Γ₂ Γ₃ : ℝ) : remCoeff S R_B Γ₂ Γ₃ =
       Matrix.minVecEntry (fun i ↦ phiHat S i * piHat S i) := rfl
 
 /-- Repaired learning-rate bound for `Proposition 4.9`. -/
+@[expose]
 def lrBoundLossSharp (Γ₂ Γ₃ : ℝ) : ℝ :=
   min (lrBoundSharp S R_A R_B / Real.sqrt 2)
     (remCoeff S R_B Γ₂ Γ₃ / (4 * Γ₂ * quadLossCoeffSharp G S R_A R_B))
@@ -214,6 +220,7 @@ lemma lrBoundLossSharp_def (Γ₂ Γ₃ : ℝ) : lrBoundLossSharp G S R_A R_B Γ
       (remCoeff S R_B Γ₂ Γ₃ / (4 * Γ₂ * quadLossCoeffSharp G S R_A R_B)) := rfl
 
 /-- Descent slope factor `q = (1 - 1 / Γ₂) remCoeff` of `Proposition 4.9`. -/
+@[expose]
 def qSharp (Γ₂ Γ₃ : ℝ) : ℝ := (1 - 1 / Γ₂) * remCoeff S R_B Γ₂ Γ₃
 
 lemma qSharp_def (Γ₂ Γ₃ : ℝ) :

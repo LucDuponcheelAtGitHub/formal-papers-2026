@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sebastiano Cominelli, Régis Cottereau,
    Sergey Gavrilyuk, Bruno Lombard, Fabien Petitpas, "Strongly non-linear continuous model for
    wave propagation in 2D granular media: derivation and hyperbolicity analysis",
-   arXiv:2610.31738 (v1), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
+   arXiv:2610.31738 (v2), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import TauCeti.Analysis.Complex.Sqrt
 Repaired eigenvectors and linear independence of `A(U)` (Appendix A), `Ã(U)` characteristic
 polynomial factorization and zero-eigenvector discontinuity (Appendix B), `A₁₁(U)` and `B₁₁(U)`
 eigenstructures (Appendix C), five counterexample disproofs, and a 3-contact hexagonal joint
-non-vacuity witness for `arXiv:2610.31738v1`.
+non-vacuity witness for `arXiv:2610.31738v2`.
 
 ## Main declarations
 - `Papers.«arxiv-2610.31738».jacobianA_mulVec_appAR1Repaired`,
@@ -65,7 +65,7 @@ non-vacuity witness for `arXiv:2610.31738v1`.
 - `Papers.«arxiv-2610.31738».nonvacuity_hexagonal_3contact_state`: joint non-vacuity witness.
 
 ## Source correspondence
-- `main_text.tex` (`arXiv:2610.31738v1`), lines 637–661, 828, and
+- `main_text.tex` (`arXiv:2610.31738v2`), lines 637–661, 828, and
   1085–1255.
 
 ## Formalization notes

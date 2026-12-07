@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Holographic Black Hole Entropy and JT Gravity Laplace Transform
 
-Formalization of Section 4.3.1 of `arXiv:2608.02743v1`
+Formalization of Section 4.3.1 of `arXiv:2608.02743v2`
 (`erratic_draft_revised.tex`):
 
 * AdS-Schwarzschild implicit horizon relation (`d ≥ 3`), strict monotonicity and bijection on
@@ -34,7 +34,7 @@ Formalization of Section 4.3.1 of `arXiv:2608.02743v1`
 ## Source correspondence
 
 * `erratic_draft_revised.tex`: `\label{gdso1}`, `\label{jtex}` (Sec. 4.3.1).
-* Reference version: `arXiv:2608.02743v1`.
+* Reference version: `arXiv:2608.02743v2`.
 
 ## Formalization Notes
 

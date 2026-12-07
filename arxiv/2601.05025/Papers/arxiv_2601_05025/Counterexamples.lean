@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Groh, "Spectral Properties of $
-   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v1,
-   https://arxiv.org/abs/2601.05025v1. Original paper copyright (c) 2026 the author(s), licensed
+   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v2,
+   https://arxiv.org/abs/2601.05025v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,8 +24,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Section 3 (Part 4): $C_0(X, \mathbb{C})$ Order Infrastructure and Zabczyk's Remark 3.7(i)
 
 This module equips Mathlib's commutative $C^*$-algebra `C₀(X, ℂ)` with its pointwise
-`StarOrderedRing` structure and formalizes Remark 3.7(i) (`\label{ex:remarks}`,
-`ams-sec3.tex:388-390`) of `arXiv:2601.05025` by Ulrich Groh:
+`StarOrderedRing` structure and formalizes Remark 3.7(i) (`ams-sec3.tex:388-390`) of
+`arXiv:2601.05025` by Ulrich Groh:
 
 * **Pointwise `StarOrderedRing` and discrete non-unitality on $C_0(X, \mathbb{C})$**
   (`instStarOrderedRingZeroAtInftyComplex`, `zeroAtInftyEvalCLM`,
@@ -39,7 +39,7 @@ This module equips Mathlib's commutative $C^*$-algebra `C₀(X, ℂ)` with its p
   in Theorem 3.3(i).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,8 +90,8 @@ def zeroAtInftyEvalCLM {X : Type*} [TopologicalSpace X] (x : X) : C₀(X, ℂ) �
 
 @[simp]
 theorem zeroAtInftyEvalCLM_apply {X : Type*} [TopologicalSpace X] (x : X) (f : C₀(X, ℂ)) :
-    zeroAtInftyEvalCLM x f = f x :=
-  ZeroAtInftyContinuousMap.evalCLM_apply ℂ x f
+    zeroAtInftyEvalCLM x f = f x := by
+  exact ZeroAtInftyContinuousMap.evalCLM_apply ℂ x f
 
 /-- On any infinite discrete index type `I`, the $C^*$-algebra `C₀(I, ℂ)` has no left (hence no
 two-sided) multiplicative unit. -/
@@ -384,7 +384,7 @@ def zabczykOp (t : ℝ≥0) : C₀(ZabczykIndex, ℂ) →L[ℂ] C₀(ZabczykInde
 
 @[simp]
 theorem zabczykOp_apply (t : ℝ≥0) (f : C₀(ZabczykIndex, ℂ)) (n : ℕ) (k : Fin (n + 1)) :
-    zabczykOp t f ⟨n, k⟩ = ∑ m : Fin (n + 1), zabczykKernel (t : ℝ) n k m * f ⟨n, m⟩ :=
+    zabczykOp t f ⟨n, k⟩ = ∑ m : Fin (n + 1), zabczykKernel (t : ℝ) n k m * f ⟨n, m⟩ := by
   rfl
 
 private lemma norm_zabczykOp_le (t : ℝ≥0) : ‖zabczykOp t‖ ≤ Real.exp (t : ℝ) := by
@@ -510,7 +510,7 @@ def zabczykSemigroup : StronglyContinuousSemigroup C₀(ZabczykIndex, ℂ) where
 
 @[simp]
 theorem zabczykSemigroup_apply (t : ℝ≥0) (f : C₀(ZabczykIndex, ℂ)) :
-    zabczykSemigroup t f = zabczykOp t f :=
+    zabczykSemigroup t f = zabczykOp t f := by
   rfl
 
 theorem isComplexLinear_zabczykSemigroup : zabczykSemigroup.IsComplexLinear := by
@@ -991,7 +991,7 @@ def zabczykResolventCLM (lam : ℂ) : C₀(ZabczykIndex, ℂ) →L[ℂ] C₀(Zab
 @[simp]
 theorem zabczykResolventCLM_apply (lam : ℂ) (f : C₀(ZabczykIndex, ℂ)) (n : ℕ) (k : Fin (n + 1)) :
     zabczykResolventCLM lam f ⟨n, k⟩ =
-      ∑ m : Fin (n + 1), zabczykResKernel lam n k m * f ⟨n, m⟩ :=
+      ∑ m : Fin (n + 1), zabczykResKernel lam n k m * f ⟨n, m⟩ := by
   rfl
 
 private lemma zabczykBlock_right_inv {lam : ℂ} (hlam : 0 < lam.re) (f : C₀(ZabczykIndex, ℂ))

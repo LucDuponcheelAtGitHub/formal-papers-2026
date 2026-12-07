@@ -947,8 +947,8 @@ def publicKey {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq) :
 /-- Block `0` (`β_{i1}`) formula of `betaBlock`. -/
 theorem betaBlock_first {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq) (i : Fin l) :
     sk.betaBlock i (firstIdx hq) =
-      sk.baseSub i + dupRows (sk.tau i) + ∑ k : Fin (q - 2), sk.randShare i k * sk.delta k := by
-  simp only [betaBlock, firstIdx, ↓reduceDIte]
+      sk.baseSub i + dupRows (sk.tau i) + ∑ k : Fin (q - 2), sk.randShare i k * sk.delta k :=
+  (by simp only [betaBlock, firstIdx, ↓reduceDIte] : sk.betaBlock i (firstIdx hq) = _)
 
 /-- Middle block (`β_{ij}`, `j = 2, ..., q - 1`) formula of `betaBlock`. -/
 theorem betaBlock_mid {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
@@ -956,6 +956,7 @@ theorem betaBlock_mid {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
     sk.betaBlock i (midToFull hq k) = sk.randShare i k * (sk.gamma k).val := by
   have hne : k.val + 1 ≠ 0 := Nat.succ_ne_zero _
   have hlt : k.val + 1 < q - 1 := by omega
+  change SecretParams.betaBlock sk i (midToFull hq k) = _
   simp only [betaBlock, midToFull, hne, hlt, ↓reduceDIte, Nat.add_sub_cancel, Fin.eta]
 
 /-- Last block (`β_{iq}`) formula of `betaBlock`. -/
@@ -964,6 +965,7 @@ theorem betaBlock_last {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
       ∑ k : Fin (q - 2), sk.randShare i k * sk.lam k := by
   have hne : q - 1 ≠ 0 := by omega
   have hlt : ¬ (q - 1 < q - 1) := Nat.lt_irrefl _
+  change SecretParams.betaBlock sk i (lastIdx (by omega)) = _
   simp only [betaBlock, lastIdx, hne, hlt, ↓reduceDIte]
 
 /-- Repaired Transformation 4 session-key blocks `ϖ_j`:
@@ -986,8 +988,9 @@ def buildSession {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
 /-- Block `0` (`ϖ₁`) of `buildSessionBlocks`. -/
 theorem buildSessionBlocks_first {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
     (ϖ₁ ϖ_q : SquareMatrix m) :
-    sk.buildSessionBlocks ϖ₁ ϖ_q (firstIdx hq) = ϖ₁ := by
-  simp only [buildSessionBlocks, firstIdx, ↓reduceDIte]
+    sk.buildSessionBlocks ϖ₁ ϖ_q (firstIdx hq) = ϖ₁ :=
+  (by simp only [buildSessionBlocks, firstIdx, ↓reduceDIte] :
+    sk.buildSessionBlocks ϖ₁ ϖ_q (firstIdx hq) = _)
 
 /-- Middle block (`ϖ_j`) of `buildSessionBlocks`. -/
 theorem buildSessionBlocks_mid {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
@@ -996,6 +999,7 @@ theorem buildSessionBlocks_mid {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m
       (sk.gamma k).inv * (sk.lam k * ϖ_q + sk.delta k * ϖ₁) := by
   have hne : k.val + 1 ≠ 0 := Nat.succ_ne_zero _
   have hlt : k.val + 1 < q - 1 := by omega
+  change SecretParams.buildSessionBlocks sk ϖ₁ ϖ_q (midToFull hq k) = _
   simp only [buildSessionBlocks, midToFull, hne, hlt, ↓reduceDIte, Nat.add_sub_cancel, Fin.eta]
 
 /-- Last block (`ϖ_q`) of `buildSessionBlocks`. -/
@@ -1004,6 +1008,7 @@ theorem buildSessionBlocks_last {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams 
     sk.buildSessionBlocks ϖ₁ ϖ_q (lastIdx (by omega)) = ϖ_q := by
   have hne : q - 1 ≠ 0 := by omega
   have hlt : ¬ (q - 1 < q - 1) := Nat.lt_irrefl _
+  change SecretParams.buildSessionBlocks sk ϖ₁ ϖ_q (lastIdx (by omega)) = _
   simp only [buildSessionBlocks, lastIdx, hne, hlt, ↓reduceDIte]
 
 /-- Literal Transformation 4 / Eq. (22) session-key blocks as printed in the source paper:
@@ -1062,8 +1067,9 @@ theorem buildSessionLiteral_eq_stackBlocks {m l q : ℕ} {hq : 2 ≤ q} (sk : Se
 /-- Block `0` (`ϖ₁`) of `buildSessionBlocksLiteral`. -/
 theorem buildSessionBlocksLiteral_first {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
     (ϖ₁ ϖ_q : SquareMatrix m) :
-    sk.buildSessionBlocksLiteral ϖ₁ ϖ_q (firstIdx hq) = ϖ₁ := by
-  simp only [buildSessionBlocksLiteral, firstIdx, ↓reduceDIte]
+    sk.buildSessionBlocksLiteral ϖ₁ ϖ_q (firstIdx hq) = ϖ₁ :=
+  (by simp only [buildSessionBlocksLiteral, firstIdx, ↓reduceDIte] :
+    sk.buildSessionBlocksLiteral ϖ₁ ϖ_q (firstIdx hq) = _)
 
 /-- Middle block (`ϖ_j`) of `buildSessionBlocksLiteral`. -/
 theorem buildSessionBlocksLiteral_mid {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
@@ -1072,6 +1078,7 @@ theorem buildSessionBlocksLiteral_mid {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretP
       ((sk.gamma k).val * ϖ_q + sk.delta k * ϖ₁) * (sk.lam k)⁻¹ := by
   have hne : k.val + 1 ≠ 0 := Nat.succ_ne_zero _
   have hlt : k.val + 1 < q - 1 := by omega
+  change SecretParams.buildSessionBlocksLiteral sk ϖ₁ ϖ_q (midToFull hq k) = _
   simp only [buildSessionBlocksLiteral, midToFull, hne, hlt, ↓reduceDIte,
     Nat.add_sub_cancel, Fin.eta]
 
@@ -1081,6 +1088,7 @@ theorem buildSessionBlocksLiteral_last {m l q : ℕ} {hq : 2 ≤ q} (sk : Secret
     sk.buildSessionBlocksLiteral ϖ₁ ϖ_q (lastIdx (by omega)) = ϖ_q := by
   have hne : q - 1 ≠ 0 := by omega
   have hlt : ¬ (q - 1 < q - 1) := Nat.lt_irrefl _
+  change SecretParams.buildSessionBlocksLiteral sk ϖ₁ ϖ_q (lastIdx (by omega)) = _
   simp only [buildSessionBlocksLiteral, lastIdx, hne, hlt, ↓reduceDIte]
 
 /-- Expansion of `sk.sessionKey`. -/
@@ -1143,8 +1151,11 @@ theorem verifySignatureBool_eq_true_iff {m l q t : ℕ} {Nonce : Type*} (hq : 1 
     (B : Fin l → ShareMatrix m q) (msgHash : Fin l → Word m)
     (sessionHash : Fin t → SquareMatrix m) (sig : Signature m l q t Nonce) :
     verifySignatureBool hq B msgHash sessionHash sig = true ↔
-      verifySignature hq B msgHash sessionHash sig := by
-  simp only [verifySignatureBool, verifySignature, Bool.and_eq_true, decide_eq_true_eq]
+      verifySignature hq B msgHash sessionHash sig :=
+  (by
+    simp only [verifySignatureBool, verifySignature, Bool.and_eq_true, decide_eq_true_eq] :
+    verifySignatureBool hq B msgHash sessionHash sig = true ↔
+      verifySignature hq B msgHash sessionHash sig)
 
 /-- `verifySignatureStrongBool` reflects `verifySignatureStrong`. -/
 theorem verifySignatureStrongBool_eq_true_iff {m l q t : ℕ} {Nonce : Type*} (hq : 1 ≤ q)
@@ -1153,7 +1164,7 @@ theorem verifySignatureStrongBool_eq_true_iff {m l q t : ℕ} {Nonce : Type*} (h
     verifySignatureStrongBool hq B msgHash sessionHash sig = true ↔
       verifySignatureStrong hq B msgHash sessionHash sig := by
   simp only [verifySignatureStrongBool, verifySignatureStrong, Bool.and_eq_true,
-    verifySignatureBool_eq_true_iff, decide_eq_true_eq]
+    verifySignatureBool_eq_true_iff hq B msgHash sessionHash sig, decide_eq_true_eq]
 
 /-- Unfolding characterization of `verifySignature`. -/
 theorem verifySignature_iff {m l q t : ℕ} {Nonce : Type*} (hq : 1 ≤ q)
@@ -1161,8 +1172,8 @@ theorem verifySignature_iff {m l q t : ℕ} {Nonce : Type*} (hq : 1 ≤ q)
     (sessionHash : Fin t → SquareMatrix m) (sig : Signature m l q t Nonce) :
     verifySignature hq B msgHash sessionHash sig ↔
       (∀ v : Fin t, lastSessionBlock hq (sig.psi v) = sessionHash v) ∧
-      (∀ v : Fin t, ∀ i : Fin l, evalSubMatrix (B i) (sig.x i) ᵥ* sig.psi v = msgHash i) :=
-  Iff.rfl
+      (∀ v : Fin t, ∀ i : Fin l, evalSubMatrix (B i) (sig.x i) ᵥ* sig.psi v = msgHash i)
+    := by rfl
 
 /-- Unfolding characterization of `verifySignatureStrong`. -/
 theorem verifySignatureStrong_iff {m l q t : ℕ} {Nonce : Type*} (hq : 1 ≤ q)
@@ -1170,7 +1181,7 @@ theorem verifySignatureStrong_iff {m l q t : ℕ} {Nonce : Type*} (hq : 1 ≤ q)
     (sessionHash : Fin t → SquareMatrix m) (sig : Signature m l q t Nonce) :
     verifySignatureStrong hq B msgHash sessionHash sig ↔
       verifySignature hq B msgHash sessionHash sig ∧
-      (∀ v₁ v₂ : Fin t, ∀ i : Fin l, B i * sig.psi v₁ = B i * sig.psi v₂) :=
-  Iff.rfl
+      (∀ v₁ v₂ : Fin t, ∀ i : Fin l, B i * sig.psi v₁ = B i * sig.psi v₂)
+    := by rfl
 
 end Papers.arxiv_2601_07071

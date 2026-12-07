@@ -42,7 +42,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Equivalence of Rescaling Criteria on Two-Weight and $L$-Weight Toy Models
 
-Formalizes Appendix C of `arXiv:2602.19799v1` under standard
+Formalizes Appendix C of `arXiv:2602.19799v2` under standard
 Lean axioms: exact gradient and Hessian formulas, canonical `ℓ₂` operator-norm and condition-number
 identifications (`Matrix.l2CondNumber`, `Matrix.IsHermitian.spectralCondNumber`), explicit `argmin`
 equivalences along positive rescaling orbits for all four Appendix C criteria on two-weight and

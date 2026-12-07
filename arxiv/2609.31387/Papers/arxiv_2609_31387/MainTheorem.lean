@@ -8,9 +8,11 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See README.md. -/
 
+public import PaperLib.GroupTheory.BoundedConjugacy.Basic
 public import PaperLib.GroupTheory.Nilpotent.Hypercenter
 public import PaperLib.GroupTheory.PGroup.ExtraspecialPlusMinus
-public import Papers.arxiv_2609_31387.Preliminaries
+
+import Papers.arxiv_2609_31387.Preliminaries
 
 /-!
 # Order Bounds for Centerless BFC Groups, Hypercentral Quotients, and Extraspecial Witnesses
@@ -44,7 +46,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-- **Main proof steps (`sec:main`, Steps 1–4)**:
+- **Main proof steps (Section 3, Steps 1–4)**:
   - Step 1:
     `Papers.arxiv_2609_31387.isNilpotent_centralizer_commutator`,
     `Papers.arxiv_2609_31387.nilpotencyClass_centralizer_commutator_le_two`,
@@ -58,26 +60,26 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     `Papers.arxiv_2609_31387.step3_finite_and_natCard_center_centralizer_le`.
   - Step 4:
     `Papers.arxiv_2609_31387.step4_exists_sub_center_and_relIndex`.
-- **Main theorem and finiteness corollary (`thm:main`, `cor:finite`)**:
+- **Main theorem and finiteness corollary (Theorem 1, Corollary 2)**:
   `Papers.arxiv_2609_31387.finite_and_natCard_lt_of_center_eq_bot`,
   `Papers.arxiv_2609_31387.finite_and_natCard_le_of_center_eq_bot`,
   `Papers.arxiv_2609_31387.finite_of_center_eq_bot`,
   `Papers.arxiv_2609_31387.exists_natCard_le_of_center_eq_bot`.
-- **Extraspecial $p$-group sharpness family (`ex:extraspecial-intro`)**:
+- **Extraspecial $p$-group sharpness family (Example 3)**:
   `Papers.arxiv_2609_31387.isNBFC_prime_of_isExtraspecialPGroup`,
   `Papers.arxiv_2609_31387.ncard_conjClass_le_prime_of_isExtraspecialPGroup`,
   `Papers.arxiv_2609_31387.index_center_eq_pow_of_isExtraspecialPGroup`,
   `Papers.arxiv_2609_31387.exists_extraspecial_isNBFC_of_prime`,
   `Papers.arxiv_2609_31387.unbounded_natCard_and_index_center_of_isNBFC`,
   `Papers.arxiv_2609_31387.hypercenter_eq_top_of_isExtraspecialPGroup`.
-- **Hypercentral quotient corollary (`cor:hyper`)**:
+- **Hypercentral quotient corollary (Corollary 4)**:
   `Papers.arxiv_2609_31387.center_quotient_hypercenter_eq_bot`,
   `Papers.arxiv_2609_31387.index_hypercenter_lt`.
 
 ## Source correspondence
 
 - `centerless-bfc-en_1.tex` (`arXiv:2609.31387v1`):
-  - `\label{sec:main}` (Steps 1–4):
+  - Section 3 (Steps 1–4):
     `Papers.arxiv_2609_31387.isNilpotent_centralizer_commutator`,
     `Papers.arxiv_2609_31387.nilpotencyClass_centralizer_commutator_le_two`,
     `Papers.arxiv_2609_31387.finiteIndex_centralizer_commutator`,
@@ -87,20 +89,20 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     `Papers.arxiv_2609_31387.step2_relIndex_le_rpow`,
     `Papers.arxiv_2609_31387.step3_finite_and_natCard_center_centralizer_le`,
     `Papers.arxiv_2609_31387.step4_exists_sub_center_and_relIndex`.
-  - `\label{thm:main}`:
+  - Theorem 1:
     `Papers.arxiv_2609_31387.finite_and_natCard_lt_of_center_eq_bot`,
     `Papers.arxiv_2609_31387.finite_and_natCard_le_of_center_eq_bot`.
-  - `\label{cor:finite}`:
+  - Corollary 2:
     `Papers.arxiv_2609_31387.finite_of_center_eq_bot`,
     `Papers.arxiv_2609_31387.exists_natCard_le_of_center_eq_bot`.
-  - `\label{ex:extraspecial-intro}`:
+  - Example 3:
     `Papers.arxiv_2609_31387.isNBFC_prime_of_isExtraspecialPGroup`,
     `Papers.arxiv_2609_31387.ncard_conjClass_le_prime_of_isExtraspecialPGroup`,
     `Papers.arxiv_2609_31387.index_center_eq_pow_of_isExtraspecialPGroup`,
     `Papers.arxiv_2609_31387.exists_extraspecial_isNBFC_of_prime`,
     `Papers.arxiv_2609_31387.unbounded_natCard_and_index_center_of_isNBFC`,
     `Papers.arxiv_2609_31387.hypercenter_eq_top_of_isExtraspecialPGroup`.
-  - `\label{cor:hyper}`:
+  - Corollary 4:
     `Papers.arxiv_2609_31387.center_quotient_hypercenter_eq_bot`,
     `Papers.arxiv_2609_31387.index_hypercenter_lt`.
 

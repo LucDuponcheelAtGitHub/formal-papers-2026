@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_31811.Defs
 
 This module formalizes Section 4 (*An extremal zero-score configuration*,
 `sections/obstruction.tex:1–74`) of John Fairfax-Ball, *"The stacking number of a tree"*
-(`arXiv:2609.31811v1`):
+(`arXiv:2609.31811v2`):
 
 - The extremal rooted configuration $C_r$ (`obstructionConfig`, Equation (12)) and its mass formula
   $\mathrm{pebblingSize}(C_r) = E_T(r) - 1$ (`pebblingSize_obstructionConfig`);

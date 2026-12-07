@@ -1,5 +1,7 @@
 # Parabolic Distance in $\mathbb{F}_q^2$: A Sharp Exponent and New Results
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in Dao Nguyen Van Anh, Steven Senger, Dung The Tran, and Le Anh Vinh, *"Parabolic distance in $\mathbb F_q^2$: a sharp exponent and new results"* (`arXiv:2603.21292`).
 
 ## Formalization Notes
@@ -35,7 +37,7 @@ The notes below record two compiled-source statement discrepancies encountered w
 - **Title**: *Parabolic distance in $\mathbb F_q^2$: a sharp exponent and new results*
 - **Author(s)**: Dao Nguyen Van Anh, Steven Senger, Dung The Tran, Le Anh Vinh
 - **Copyright**: Copyright © 2026 Dao Nguyen Van Anh, Steven Senger, Dung The Tran, Le Anh Vinh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.21292 (`arXiv:2603.21292`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2603.21292 (`arXiv:2603.21292v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

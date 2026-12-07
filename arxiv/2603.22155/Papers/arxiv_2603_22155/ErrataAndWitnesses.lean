@@ -56,8 +56,8 @@ Read against `arXiv.tex` (`arXiv:2603.22155v2`):
 - `witness_rampagePlus_root_finding`: joint satisfiability of Section 3.1 (Theorems 1–3:
   `thm:esramp_cocoercive`, `thm:es_ramp_general`, `thm:rampage_plus_alpha_monotone`).
 - `witness_variational_inequality`: joint satisfiability of Section 3.2 and Appendix E.2
-  (Theorem 4 `thm:cp_ramp_monotone`, Corollary 4.1 `cor:best_iterate_gap`, Theorem 10
-  `thm:cp_rmp_monotone`, Corollary 10.1 `cor:cp_rmp_gap`).
+  (Theorem 4 `thm:cp_ramp_monotone`, Corollary 1 `cor:best_iterate_gap`, Theorem 10
+  `thm:cp_rmp_monotone`, Corollary 2 `cor:cp_rmp_gap`).
 - `witness_minmax_deterministic`, `witness_minmax_stochastic`: joint satisfiability of Section 3.3
   and Appendix E.3 (Theorems 5–6 `thm:ergodic_esramp`, `thm:sfo_ergodic_rampage_plus`;
   Theorems 11–12 `thm:ergodic_esrmp`, `thm:sfo_ergodic_rampage`).

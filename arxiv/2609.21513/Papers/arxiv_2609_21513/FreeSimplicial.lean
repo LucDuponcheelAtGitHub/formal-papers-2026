@@ -38,7 +38,7 @@ and the inductive simplicial extension theorem for resolutions.
   projectivity with respect to continuous surjections (`isCtsEpi`).
 * `Papers.arxiv_2609_21513.BasedFreeSimplicialObj` and
   `Papers.arxiv_2609_21513.BasedFreeSimplicialObj.IsFiniteType`: based free simplicial objects
-  (`X_n ≅ F(⨆_{m ≤ n} ⨆_{σ ∈ D(n, m)} S_m^σ)`) and the finite-type condition (`\label{def:free}`).
+  (`X_n ≅ F(⨆_{m ≤ n} ⨆_{σ ∈ D(n, m)} S_m^σ)`) and the finite-type condition (Definition 3.2).
 * `Papers.arxiv_2609_21513.RelativeFreeExtension`: relative free extensions `A_• ⟶ B_•`
   (`B_n ≅ A_n ⨿ F(⨆_{m ≤ n} ⨆_{σ ∈ D(n, m)} T_m^σ)`).
 * `Papers.arxiv_2609_21513.matchingObjC` and `Papers.arxiv_2609_21513.matchingMapC`: the full
@@ -50,25 +50,25 @@ and the inductive simplicial extension theorem for resolutions.
   `Papers.arxiv_2609_21513.epiMonoFactorization_unique`: existence and uniqueness of the epi-mono
   factorization in `SimplexCategory`.
 * `Papers.arxiv_2609_21513.relative_lifting`: relative projective lifting along `A ⨿ F(S)`
-  (`\label{cor:relative}`).
+  (Corollary 2.4).
 * `Papers.arxiv_2609_21513.BasedFreeSimplicialObj.toRelativeFreeExtension`: every based free
   simplicial object `X` yields a relative free extension `constTerminal ⟶ X`.
 * `Papers.arxiv_2609_21513.simplicial_extension`: inductive extension of a simplicial morphism
   `a : A_• ⟶ Y_•` over `α : G ⟶ H` along a relative free extension `A_• ⟶ B_•` into a resolution
-  `Y_• → H` (`\label{lem:extension}`).
+  `Y_• → H` (Lemma 3.3).
 
 ## Source correspondence
 
 * `Continuous_Comparison_revised4.tex` (`arXiv:2609.21513v2`):
-  - Section 1 (`D(n, m)`, `\eqref{eq:partition}`): `SimplexSurj`, `ContinuousResolutionCat`.
-  - Section 2 (`\label{prop:projective}`, `\label{cor:relative}`):
+  - Section 1 (`D(n, m)`, Equation (1)): `SimplexSurj`, `ContinuousResolutionCat`.
+  - Section 2 (Proposition 2.3, Corollary 2.4):
     `ContinuousResolutionCat.freeObj_projective`, `relative_lifting`.
-  - Section 4 (`\label{def:free}`, `\label{lem:extension}`):
+  - Section 3 (Definition 3.2, Lemma 3.3):
     `BasedFreeSimplicialObj`, `BasedFreeSimplicialObj.IsFiniteType`, `RelativeFreeExtension`,
     `BasedFreeSimplicialObj.toRelativeFreeExtension`, `simplicial_extension`.
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Simplicial Opposite
 
@@ -79,10 +79,12 @@ universe u v w
 section SimplexFactorization
 
 /-- Actual order-preserving surjections `D(n, m) = Sur_Δ([n], [m])` in `SimplexCategory`. -/
+@[expose]
 def SimplexSurj (n m : ℕ) : Type :=
   { σ : ⦋n⦌ ⟶ ⦋m⦌ // Function.Surjective σ.toOrderHom }
 
 /-- Actual order-preserving injections `[q] ↪ [m]` in `SimplexCategory`. -/
+@[expose]
 def SimplexMono (q m : ℕ) : Type :=
   { ι : ⦋q⦌ ⟶ ⦋m⦌ // Function.Injective ι.toOrderHom }
 
@@ -108,12 +110,15 @@ lemma SimplexMono.le {q m : ℕ} (ι : SimplexMono q m) : q ≤ m := by
   simp only [Fintype.card_fin] at h; omega
 
 /-- The identity surjection `𝟙 ⦋n⦌` in `D(n, n)`. -/
+@[expose]
 def SimplexSurj.id (n : ℕ) : SimplexSurj n n := ⟨𝟙 ⦋n⦌, Function.surjective_id⟩
 
 /-- The identity injection `𝟙 ⦋n⦌` on `[n]`. -/
+@[expose]
 def SimplexMono.id (n : ℕ) : SimplexMono n n := ⟨𝟙 ⦋n⦌, Function.injective_id⟩
 
 /-- Composition of simplicial surjections. -/
+@[expose]
 def SimplexSurj.comp {n m k : ℕ} (σ : SimplexSurj n m) (τ : SimplexSurj m k) : SimplexSurj n k :=
   ⟨σ.1 ≫ τ.1, τ.2.comp σ.2⟩
 
@@ -127,12 +132,14 @@ lemma SimplexSurj.eq_id {n : ℕ} (σ : SimplexSurj n n) : σ = SimplexSurj.id n
   exact SimplexCategory.eq_id_of_epi σ.1
 
 /-- The elementary degeneracy `SimplexCategory.σ i : ⦋n + 1⦌ ⟶ ⦋n⦌` as a `SimplexSurj`. -/
+@[expose]
 def SimplexSurj.ofSimplexSigma {n : ℕ} (i : Fin (n + 1)) : SimplexSurj (n + 1) n :=
   ⟨SimplexCategory.σ i, SimplexCategory.epi_iff_surjective.mp inferInstance⟩
 
 /-- Constructive epi-mono factorization `(q, ρ, ι)` of a morphism `θ : ⦋n⦌ ⟶ ⦋m⦌` in
 `SimplexCategory`, obtained by enumerating `im(θ) ⊆ Fin (m + 1)` in increasing order via
 `Finset.orderIsoOfFin`. -/
+@[expose]
 def epiMonoFactorization {n m : ℕ} (θ : ⦋n⦌ ⟶ ⦋m⦌) :
     (q : ℕ) × SimplexSurj n q × SimplexMono q m :=
   let S : Finset (Fin (m + 1)) := Finset.univ.image θ.toOrderHom
@@ -224,7 +231,7 @@ section CategoricalFramework
 characteristic zero and pro-`p` groups uniformly: an underlying group functor `forgetGrp`, a
 zero/terminal object `1`, finite coproducts and limits preserved by `forgetGrp`, and free objects
 `freeObj S` satisfying the finite partition coproduct law and projectivity with respect to
-surjective morphisms (`\label{prop:projective}`). -/
+surjective morphisms (Proposition 2.3). -/
 structure ContinuousResolutionCat (C : Type u) [Category.{v, u} C] :
     Type (max u (max v w) + 1) where
   /-- Underlying abstract group functor. -/
@@ -310,7 +317,7 @@ structure ContinuousResolutionCat (C : Type u) [Category.{v, u} C] :
   /-- `freeObjCongr e` maps `freeGen s` to `freeGen (e s)`. -/
   freeObjCongr_gen {S T : Type w} (e : S ≃ T) (s : S) :
     forgetGrp.map (freeObjCongr e).hom (freeGen s) = freeGen (e s)
-  /-- Binary partition isomorphism `F(S₁ ⊕ S₂) ≅ F(S₁) ⨿ F(S₂)` (`\eqref{eq:partition}`). -/
+  /-- Binary partition isomorphism `F(S₁ ⊕ S₂) ≅ F(S₁) ⨿ F(S₂)` (Equation (1)). -/
   freeObjSumIso (S₁ S₂ : Type w) : freeObj (S₁ ⊕ S₂) ≅ coprodObj (freeObj S₁) (freeObj S₂)
   /-- `freeObjSumIso` maps `freeGen (Sum.inl s₁)` via `coprodInl`. -/
   freeObjSumIso_inl (S₁ S₂ : Type w) (s₁ : S₁) :
@@ -321,14 +328,14 @@ structure ContinuousResolutionCat (C : Type u) [Category.{v, u} C] :
     forgetGrp.map (freeObjSumIso S₁ S₂).hom (freeGen (Sum.inr s₂)) =
       forgetGrp.map (coprodInr (freeObj S₁) (freeObj S₂)) (freeGen s₂)
   /-- Finite indexed partition isomorphism `F(∐_{j : ι} S j) ≅ ∐_{j : ι} F(S j)`
-  (`\eqref{eq:partition}`). -/
+  (Equation (1)). -/
   freeObjSigmaIso {ι : Type w} [Finite ι] (S : ι → Type w) :
     freeObj (Σ j : ι, S j) ≅ finCoprodObj (fun j ↦ freeObj (S j))
   /-- `freeObjSigmaIso` maps `freeGen ⟨j, s⟩` via `finCoprodι`. -/
   freeObjSigmaIso_gen {ι : Type w} [Finite ι] (S : ι → Type w) (j : ι) (s : S j) :
     forgetGrp.map (freeObjSigmaIso S).hom (freeGen ⟨j, s⟩) =
       forgetGrp.map (finCoprodι (fun j ↦ freeObj (S j)) j) (freeGen s)
-  /-- Projectivity of `freeObj S` against surjective morphisms (`\label{prop:projective}`). -/
+  /-- Projectivity of `freeObj S` against surjective morphisms (Proposition 2.3). -/
   freeObj_projective {S : Type w} {U V : C} (q : U ⟶ V)
     (hq : Function.Surjective (forgetGrp.map q)) (f : freeObj S ⟶ V) :
     ∃ f' : freeObj S ⟶ U, f' ≫ q = f
@@ -371,6 +378,7 @@ lemma freeObjSigmaIso_inv_gen {ι : Type w} [Finite ι] (S : ι → Type w) (j :
     GrpCat.id_apply]
 
 /-- Functorial isomorphism on binary coproducts `A₁ ⨿ B₁ ≅ A₂ ⨿ B₂`. -/
+@[expose]
 def coprodCongr {A₁ A₂ B₁ B₂ : C} (eA : A₁ ≅ A₂) (eB : B₁ ≅ B₂) :
     CStr.coprodObj A₁ B₁ ≅ CStr.coprodObj A₂ B₂ where
   hom := CStr.coprodDesc (eA.hom ≫ CStr.coprodInl A₂ B₂) (eB.hom ≫ CStr.coprodInr A₂ B₂)
@@ -405,6 +413,7 @@ private lemma coprodInr_desc_assoc {A B X Y : C} (f : A ⟶ X) (g : B ⟶ X) (h 
   rw [← Category.assoc, CStr.coprodInr_desc]
 
 /-- Associativity isomorphism `A ⨿ (B ⨿ D) ≅ (A ⨿ B) ⨿ D` for binary coproducts. -/
+@[expose]
 def coprodAssocIso (A B D : C) :
     CStr.coprodObj A (CStr.coprodObj B D) ≅ CStr.coprodObj (CStr.coprodObj A B) D where
   hom := CStr.coprodDesc
@@ -447,6 +456,7 @@ lemma coprodAssocIso_inv (A B D : C) :
         (CStr.coprodInr B D ≫ CStr.coprodInr A (CStr.coprodObj B D)) := rfl
 
 /-- Left unit isomorphism `1 ⨿ X ≅ X` for `terminalObj`. -/
+@[expose]
 def terminalCoprodIso (X : C) : CStr.coprodObj CStr.terminalObj X ≅ X where
   hom := CStr.coprodDesc (CStr.isInitial.to X) (𝟙 X)
   inv := CStr.coprodInr CStr.terminalObj X
@@ -456,7 +466,7 @@ def terminalCoprodIso (X : C) : CStr.coprodObj CStr.terminalObj X ≅ X where
 
 end ContinuousResolutionCat
 
-/-- **Corollary `\ref{cor:relative}` (Relative lifting):**
+/-- **Corollary 2.4 (Relative lifting):**
 Given a binary coproduct `A ⨿ F(S)`, a continuous epimorphism `q : U ↠ V`, and morphisms
 `a : A ⟶ U` and `f : A ⨿ F(S) ⟶ V` satisfying `a ≫ q = f|_A`, there exists a lift
 `f' : A ⨿ F(S) ⟶ U` extending `a` with `f' ≫ q = f`. -/
@@ -484,7 +494,7 @@ free simplicial object or relative free extension. -/
 abbrev FreeBasisIdx (S : ℕ → Type w) (n : ℕ) : Type w :=
   Σ (p : {m : ℕ // m ≤ n}) (_ : SimplexSurj n p.1), S p.1
 
-/-- **Definition `\ref{def:free}` (Based free simplicial object):**
+/-- **Definition 3.2 (Based free simplicial object):**
 A simplicial object `X` in `C` equipped with sets `S m` of nondegenerate free generators and
 isomorphisms `X _⦋n⦌ ≅ F(∐_{m ≤ n} ∐_{σ ∈ D(n, m)} S_m^σ)` compatible with simplicial operators via
 their epi-mono factorization. -/
@@ -506,8 +516,9 @@ structure BasedFreeSimplicialObj (X : SimplicialObject C) : Type (max u (max v w
           (CStr.forgetGrp.map (basisIso m).inv
             (CStr.freeGen ⟨⟨m, le_rfl⟩, SimplexSurj.id m, e⟩)))
 
-/-- A based free simplicial object is of **finite type** (`\label{def:free}`) if each `S_m` is
+/-- A based free simplicial object is of **finite type** (Definition 3.2) if each `S_m` is
 finite. -/
+@[expose]
 def BasedFreeSimplicialObj.IsFiniteType {X : SimplicialObject C}
     (hX : BasedFreeSimplicialObj CStr X) : Prop :=
   ∀ m : ℕ, Finite (hX.S m)
@@ -515,9 +526,9 @@ def BasedFreeSimplicialObj.IsFiniteType {X : SimplicialObject C}
 @[simp]
 lemma BasedFreeSimplicialObj.isFiniteType_iff {X : SimplicialObject C}
     (hX : BasedFreeSimplicialObj CStr X) :
-    hX.IsFiniteType CStr ↔ ∀ m : ℕ, Finite (hX.S m) := Iff.rfl
+    hX.IsFiniteType CStr ↔ ∀ m : ℕ, Finite (hX.S m) := by rfl
 
-/-- **Relative free extension (Section 4):**
+/-- **Relative free extension (Section 3):**
 A simplicial morphism `aInc : A ⟶ B` in `C` equipped with relative nondegenerate generators `T m`
 and decompositions `B_n ≅ A_n ⨿ F(∐_{m ≤ n} ∐_{σ ∈ D(n, m)} T_m^σ)` compatible with `aInc` and
 simplicial operators via epi-mono factorization. -/
@@ -551,12 +562,14 @@ structure RelativeFreeExtension {A B : SimplicialObject C} (aInc : A ⟶ B) :
 abbrev constTerminal : SimplicialObject C := (SimplicialObject.const C).obj CStr.terminalObj
 
 /-- The canonical terminal simplicial morphism `constTerminal ⟶ X`. -/
+@[expose]
 def constTerminalTo (X : SimplicialObject C) : constTerminal CStr ⟶ X where
   app n := CStr.isInitial.to (X.obj n)
   naturality _ _ _ := CStr.isInitial.hom_ext _ _
 
 /-- Every based free simplicial object `X` yields a relative free extension
 `constTerminal ⟶ X`. -/
+@[expose]
 def BasedFreeSimplicialObj.toRelativeFreeExtension {X : SimplicialObject C}
     (hX : BasedFreeSimplicialObj CStr X) :
     RelativeFreeExtension CStr (constTerminalTo CStr X) where
@@ -1246,8 +1259,8 @@ private theorem simplicialExtensionSucc {C : Type u} [Category.{v, u} C]
       obtain rfl : n = d := by omega
       rw [← hlift_iP i, Category.assoc, huNext_iP]; exact hv_degen i
 
-/-- **Lemma `\ref{lem:extension}` (Simplicial extension):**
-Let `aInc : A ⟶ B.left` be a relative free extension (`\label{def:free}`), `Y_• → H` a resolution
+/-- **Lemma 3.3 (Simplicial extension):**
+Let `aInc : A ⟶ B.left` be a relative free extension (Definition 3.2), `Y_• → H` a resolution
 (`IsResolution`), and `α : B.right ⟶ Y.right` a morphism. Every simplicial morphism
 `a : A ⟶ Y.left` over `α` extends to an augmented simplicial morphism `u : B ⟶ Y` over `α`. -/
 theorem simplicial_extension {C : Type u} [Category.{v, u} C]

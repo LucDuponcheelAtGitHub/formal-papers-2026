@@ -55,11 +55,11 @@ measure of $\arctan(1/2)$ is at most $8.585166$* (`arXiv:2608.19782v1`).
 ## Source correspondence
 
 `main.tex` (`arXiv:2608.19782v1`):
-- Quadratic binomial expansion (lines 183--196, Eq. (190)): `binomSumZ`, `binomProdTHat`,
+- Quadratic binomial expansion (lines 183--196, line 190): `binomSumZ`, `binomProdTHat`,
   `coeffA_eq_sum_binomProdTHat`.
 - Lemma 2 (lines 178--235): `dvd_binomProdTHat_of_mem_primeSet`,
   `coprime_den_coeffA_of_mem_primeSet`, `dvd_num_coeffA_of_mem_primeSet`.
-- Lemma 3 arithmetic part and $(\star\star\star)$ (`\label{eq:lemma3}`, lines 241--266) and simple
+- Lemma 3 arithmetic part and $(\star\star\star)$ (Eq. (21), lines 241--266) and simple
   pole scaling (line 352): `exists_int_seventeen_zpow_coeffA_div_prime`,
   `exists_int_seventeen_mul_reducedLcm_coeffA_div`,
   `not_exists_int_inv_phiProd_mul_coeffA_zero_one`,
@@ -93,7 +93,7 @@ measure of $\arctan(1/2)$ is at most $8.585166$* (`arXiv:2608.19782v1`).
    $4n - 2(n_1 + n_2) - j$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_19782
 
@@ -104,6 +104,7 @@ open Complex Polynomial
 /-- The terminating hypergeometric-type integer binomial sum
 $Z(n, m, j) = \sum_{n_0 = 0}^{3n - j} (-2)^{n_0} \binom{2n + 2m}{n_0} \binom{6n - j - n_0}{3n}$
 for $j \le 3n$, and $0$ for $j > 3n$. -/
+@[expose]
 def binomSumZ (n m : ℕ) (j : ℤ) : ℤ :=
   if 3 * (n : ℤ) < j then 0
   else ∑ n₀ ∈ Finset.range ((3 * (n : ℤ) - j).toNat + 1),
@@ -132,6 +133,7 @@ theorem binomSumZ_of_le {n m : ℕ} {j : ℤ} (hj : j ≤ 3 * (n : ℤ)) :
 
 /-- The weighted integer binomial product
 $\hat{T}(n, n_1, n_2, j) = \binom{2n}{n_1} \binom{2n}{n_2} Z(n, n_1 + n_2, j)$. -/
+@[expose]
 def binomProdTHat (n n₁ n₂ : ℕ) (j : ℤ) : ℤ :=
   ((2 * n).choose n₁ : ℤ) * ((2 * n).choose n₂ : ℤ) * binomSumZ n (n₁ + n₂) j
 

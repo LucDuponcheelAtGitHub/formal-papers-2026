@@ -813,6 +813,18 @@ private lemma bo_term_eval (k : Fin 8) :
       forbProdFixedCount Quaternion.binaryOctahedralSubgroup (2 * o)
         (boEquiv (boRepIdx.get k)) = 48 := fun k o ho ↦ by
     rw [← ho, forbProdFixedCount_two_mul_orderOf, Quaternion.fintypeCard_binaryOctahedralSubgroup]
+  have hL3 : Nat.lucas 3 = 4 := by
+    rw [show 3 = 1 + 2 from rfl, Nat.lucas_add_two, Nat.lucas_one, Nat.lucas_two]
+  have hL4 : Nat.lucas 4 = 7 := by
+    rw [show 4 = 2 + 2 from rfl, Nat.lucas_add_two, Nat.lucas_two, hL3]
+  have hL5 : Nat.lucas 5 = 11 := by
+    rw [show 5 = 3 + 2 from rfl, Nat.lucas_add_two, hL3, hL4]
+  have hL6 : Nat.lucas 6 = 18 := by
+    rw [show 6 = 4 + 2 from rfl, Nat.lucas_add_two, hL4, hL5]
+  have hL7 : Nat.lucas 7 = 29 := by
+    rw [show 7 = 5 + 2 from rfl, Nat.lucas_add_two, hL5, hL6]
+  have hL8 : Nat.lucas 8 = 47 := by
+    rw [show 8 = 6 + 2 from rfl, Nat.lucas_add_two, hL6, hL7]
   have hk : ∀ z : Fin 8, z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3 ∨ z = 4 ∨ z = 5 ∨ z = 6 ∨ z = 7 := by
     decide
   rcases hk k with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -824,31 +836,31 @@ private lemma bo_term_eval (k : Fin 8) :
       (h2ord 1 2 h), h, Nat.lucas_two]; norm_num
   · have h := bo_orderOf_rep 2; dsimp only at h
     rw [prod_divisors_six _ h (hf 2 1 2 (by decide)) (hf 2 2 6 (by decide)) (hf 2 3 2 (by decide))
-      (h2ord 2 3 h), h, lucas_three]; norm_num
+      (h2ord 2 3 h), h, hL3]; norm_num
   · have h := bo_orderOf_rep 3; dsimp only at h
     rw [prod_divisors_eight _ h (hf 3 1 2 (by decide)) (hf 3 2 8 (by decide))
       (bo_fixedCount_two_mul_of_pow_twelve 3 (n := 2) (by decide) (by decide))
-      (h2ord 3 4 h), h, lucas_four]; norm_num
+      (h2ord 3 4 h), h, hL4]; norm_num
   · have h := bo_orderOf_rep 4; dsimp only at h
     rw [prod_divisors_eight _ h (hf 4 1 0 (by decide)) (hf 4 2 4 (by decide))
       (bo_fixedCount_two_mul_of_pow_twelve 4 (n := 2) (by decide) (by decide))
-      (h2ord 4 4 h), h, lucas_four]; norm_num
+      (h2ord 4 4 h), h, hL4]; norm_num
   · have h := bo_orderOf_rep 5; dsimp only at h
     rw [prod_divisors_twelve _ h (hf 5 1 0 (by decide)) (hf 5 2 6 (by decide))
       (hf 5 3 18 (by decide)) (hf 5 4 6 (by decide))
       (bo_fixedCount_two_mul_of_pow_twelve 5 (n := 3) (by decide) (by decide)) (h2ord 5 6 h)
-      (by decide), h, lucas_six]; norm_num
+      (by decide), h, hL6]; norm_num
   · have h := bo_orderOf_rep 6; dsimp only at h
     rw [prod_divisors_sixteen _ h (hf 6 1 0 (by decide)) (hf 6 2 8 (by decide))
       (hf 6 4 8 (by decide))
       (bo_fixedCount_two_mul_of_pow_twelve 6 (n := 4) (by decide) (by decide))
-      (h2ord 6 8 h) (by decide), h, lucas_eight]
+      (h2ord 6 8 h) (by decide), h, hL8]
     norm_num
   · have h := bo_orderOf_rep 7; dsimp only at h
     rw [prod_divisors_sixteen _ h (hf 7 1 0 (by decide)) (hf 7 2 8 (by decide))
       (hf 7 4 8 (by decide))
       (bo_fixedCount_two_mul_of_pow_twelve 7 (n := 4) (by decide) (by decide))
-      (h2ord 7 8 h) (by decide), h, lucas_eight]
+      (h2ord 7 8 h) (by decide), h, hL8]
     norm_num
 
 /-- Exact evaluation of the first moment for the binary octahedral group

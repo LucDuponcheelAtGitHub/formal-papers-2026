@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rahul Chandelkar, Samrath Singh Chadha,
-   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v1),
+   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v2),
    https://arxiv.org/abs/2609.30817. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Algebra.Group.Submonoid.Defs
 import Mathlib.Tactic.Linarith
 
 /-!
-# Canonical Joint Spectral Radius and Digraph SCC Bridge (`arXiv:2609.30817v1`)
+# Canonical Joint Spectral Radius and Digraph SCC Bridge (`arXiv:2609.30817v2`)
 
 Connects the paper's `SpectralAtMostOne` and `CycleHubProperty` conditions to the canonical
 `Matrix.jointSpectralRadius` (`PaperLib.LinearAlgebra.Matrix.JointSpectralRadius`) and

@@ -1277,114 +1277,69 @@ theorem exists_radial_dirichlet_ball_const_neg (hN : 0 < N) {p C R : ℝ} (hp : 
   exact ⟨_, hsh.1, hu_cd2.sub contDiffOn_const, hu_cd1.sub contDiffOn_const, hsh.2.1, hsh.2.2.1,
     hsh.2.2.2.1, hu_conv.add_const (-U R), hsh.2.2.2.2⟩
 /-- **Remark 3.5 (classical radial subsolution for continuous forcing)**: If $f \in C([0, R])$
-satisfies $-\frac{p-1}{(p r)^{p/(p-1)}} < f(r)$ on $(0, R]$, there exists a radial
-$C^2(\overline{B_R})$ classical and viscosity subsolution of $-\lambda_i(D^2 u) + |Du|^p = f(|x|)$
-in $B_R$ for all $1 < i \le N$ ($0 < i.1$), and also for $i = 1$ ($N \ge 2$) whenever a
-$C^1([0, R])$ minorant $g \le f$ above the threshold satisfies Proposition 3.4(b) or (c). -/
+satisfies $-\frac{p-1}{(p r)^{p/(p-1)}} < f(r)$ on $(0, R)$, there exists a radial
+$C^2(B_R) \cap C^1(\overline{B_R})$ classical and viscosity subsolution of
+$-\lambda_i(D^2 u) + |Du|^p = f(|x|)$ in $B_R$ for all $1 < i \le N$ ($0 < i.1$), and also for
+$i = 1$ ($N \ge 2$) whenever a $C^1([0, R])$ minorant $g \le f$ above the threshold on $(0, R)$
+satisfies Proposition 3.4(b) or (c). -/
 theorem exists_classical_subsolution_continuous (hN : 0 < N) {p R : ℝ} (hp : 1 < p) (hR : 0 < R)
     {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 R))
-    (hmin : ∀ r ∈ Ioc 0 R, radialGammaMin p r < f r) :
+    (hmin : ∀ r ∈ Ioo 0 R, radialGammaMin p r < f r) :
     (∃ U : ℝ → ℝ, let u : EuclideanSpace ℝ (Fin N) → ℝ := fun x ↦ U ‖x‖
-      U 0 = 0 ∧ ContDiffOn ℝ 2 u (closedBall 0 R) ∧
+      U 0 = 0 ∧ ContDiffOn ℝ 2 u (ball 0 R) ∧ ContDiffOn ℝ 1 u (closedBall 0 R) ∧
       ∀ i : Fin N, 0 < i.1 →
         (∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin N)) R,
           eigOp i p 0 (fun z ↦ f ‖z‖) x (u x) (∇ u x) (TauCeti.hessianOperator u x) ≤ 0) ∧
         Viscosity.IsSubsolutionOn (ball 0 R) (eigOp i p 0 (fun z ↦ f ‖z‖)) u) ∧
-    (∀ g : ℝ → ℝ, ContDiffOn ℝ 1 g (Icc 0 R) → (∀ r ∈ Ioc 0 R, radialGammaMin p r < g r) →
+    (∀ g : ℝ → ℝ, ContDiffOn ℝ 1 g (Icc 0 R) → (∀ r ∈ Ioo 0 R, radialGammaMin p r < g r) →
       (∀ r ∈ Icc 0 R, g r ≤ f r) →
       ((∀ r ∈ Icc 0 R, g r ≤ 0 ∧ derivWithin g (Icc 0 R) r ≤ 0) ∨
         (∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Icc 0 R, g r = C)) → 2 ≤ N →
       ∃ U : ℝ → ℝ, let u : EuclideanSpace ℝ (Fin N) → ℝ := fun x ↦ U ‖x‖
-        U 0 = 0 ∧ ContDiffOn ℝ 2 u (closedBall 0 R) ∧
+        U 0 = 0 ∧ ContDiffOn ℝ 2 u (ball 0 R) ∧ ContDiffOn ℝ 1 u (closedBall 0 R) ∧
         (∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin N)) R,
           eigOp ⟨0, hN⟩ p 0 (fun z ↦ f ‖z‖) x (u x) (∇ u x) (TauCeti.hessianOperator u x) ≤ 0) ∧
         Viscosity.IsSubsolutionOn (ball 0 R) (eigOp ⟨0, hN⟩ p 0 (fun z ↦ f ‖z‖)) u) := by
-  have hp0 : 0 < p := zero_lt_one.trans hp; have hp1 : 0 < p - 1 := sub_pos.mpr hp
+  have hp0 : 0 < p := zero_lt_one.trans hp
   constructor
-  · obtain ⟨r_m, _, hr_m⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hR.le) hf
-    set m := f r_m; set B : ℝ := |m| + 2
-    set δ : ℝ := min (R / 2) (((p - 1) / B) ^ ((p - 1) / p) / p)
-    have hδ_pos : 0 < δ := lt_min (half_pos hR) (by positivity)
-    have hδ_lt : δ < R := lt_of_le_of_lt (min_le_left _ _) (half_lt_self hR)
-    obtain ⟨r_e, hr_e_mem, hr_e⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hδ_lt.le)
-      ((hf.mono (Icc_subset_Icc hδ_pos.le le_rfl)).sub fun r hr ↦
-        (continuousAt_radialGammaMin hp (lt_of_lt_of_le hδ_pos hr.1)).continuousWithinAt)
-    set η : ℝ := min ((f r_e - radialGammaMin p r_e) / 2) (1 / 2)
-    have hη_pos : 0 < η := lt_min (half_pos (sub_pos.mpr
-      (hmin r_e ⟨lt_of_lt_of_le hδ_pos hr_e_mem.1, hr_e_mem.2⟩))) (by norm_num)
-    let fC : C(Icc (0 : ℝ) R, ℝ) := ⟨fun x ↦ f x.1 - η,
-      (hf.comp_continuous continuous_subtype_val fun x ↦ x.2).sub continuous_const⟩
-    obtain ⟨P, hP⟩ := exists_polynomial_near_continuousMap 0 R fC (η / 2) (half_pos hη_pos)
-    let g : ℝ → ℝ := fun r ↦ P.eval r
-    have hg_near : ∀ r ∈ Icc 0 R, |g r - (f r - η)| < η / 2 := fun r hr ↦ by
-      simpa [g, fC, Real.norm_eq_abs] using lt_of_le_of_lt
-        (ContinuousMap.norm_coe_le_norm (P.toContinuousMapOn (Icc 0 R) - fC) ⟨r, hr⟩) hP
-    have hg_le : ∀ r ∈ Icc 0 R, g r ≤ f r := fun r hr ↦ by linarith [(abs_lt.mp (hg_near r hr)).2]
-    have hg_gt : ∀ r ∈ Ioc 0 R, radialGammaMin p r < g r := fun r hr ↦ by
-      have hgr := (abs_lt.mp (hg_near r (Ioc_subset_Icc_self hr))).1
-      by_cases hrd : δ ≤ r
-      · have hre_le : f r_e - radialGammaMin p r_e ≤ f r - radialGammaMin p r := hr_e ⟨hrd, hr.2⟩
-        linarith [min_le_left ((f r_e - radialGammaMin p r_e) / 2) (1 / 2)]
-      · push Not at hrd
-        have h1 : p * r < ((p - 1) / B) ^ ((p - 1) / p) := lt_of_lt_of_le
-          (mul_lt_mul_of_pos_left hrd hp0) ((mul_le_mul_of_nonneg_left (min_le_right _ _)
-            hp0.le).trans_eq (mul_div_cancel₀ _ hp0.ne'))
-        have hpr_lt : (p * r) ^ (p / (p - 1)) < (p - 1) / B :=
-          (Real.rpow_lt_rpow (mul_pos hp0 hr.1).le h1 (div_pos hp0 hp1)).trans_eq (by
-            rw [← Real.rpow_mul (by positivity),
-              show (p - 1) / p * (p / (p - 1)) = 1 by field_simp [hp0.ne', hp1.ne'], Real.rpow_one])
-        have hgam_lt : radialGammaMin p r < -B := by
-          rw [radialGammaMin_def, neg_div, neg_lt_neg_iff]
-          exact (lt_div_iff₀ (Real.rpow_pos_of_pos (mul_pos hp0 hr.1) _)).mpr
-            (by rwa [← lt_div_iff₀' (by positivity : 0 < B)])
-        have : m ≤ f r := hr_m (Ioc_subset_Icc_self hr)
-        linarith [neg_abs_le m, min_le_right ((f r_e - radialGammaMin p r_e) / 2) (1 / 2)]
-    have hg_cd : ContDiff ℝ ⊤ g := by
-      have hge : g = fun r ↦ ∑ k ∈ P.support, P.coeff k * r ^ k :=
-        funext fun r ↦ P.eval_eq_sum
-      rw [hge]; exact ContDiff.sum fun k _ ↦ contDiff_const.mul (contDiff_id.pow k)
-    have hcont_sub : ContinuousAt (fun r ↦ g r - radialGammaMin p r) R :=
-      hg_cd.continuous.continuousAt.sub (continuousAt_radialGammaMin hp hR)
-    obtain ⟨ε₁, hε₁, hball₁⟩ := Metric.mem_nhds_iff.mp
-      ((hcont_sub.eventually (Ioi_mem_nhds (sub_pos.mpr (hg_gt R ⟨hR, le_rfl⟩)))).mono
-        fun _ hr ↦ sub_pos.mp hr)
-    let R₁ := R + ε₁ / 2; have hR₁_gt : R < R₁ := by dsimp [R₁]; linarith
-    have hR₁_pos : 0 < R₁ := hR.trans hR₁_gt
-    have hg_min1 : ∀ r ∈ Ioo 0 R₁, radialGammaMin p r < g r := fun r hr ↦ by
-      by_cases hrR : r ≤ R
-      · exact hg_gt r ⟨hr.1, hrR⟩
-      · exact hball₁ (by
-          rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (by linarith)]
-          have : r < R + ε₁ / 2 := hr.2; linarith)
-    have hg_minR1 : radialGammaMin p R₁ ≤ g R₁ := le_of_lt (hball₁ (by
-      rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (by dsimp [R₁]; linarith)]
-      dsimp [R₁]; linarith))
-    obtain ⟨_, hs_cd1, hs0, hs_d0, hs_dIoo, _, _⟩ :=
-      radialProfile_subtop_open hp hR₁_pos (hg_cd.of_le le_top).contDiffOn hg_min1 hg_minR1
+  · obtain ⟨g, hg_cd, hg_min, hg_le⟩ :=
+      radialGammaMin_exists_contDiff1_minorant hp hR hf hmin
+    have hg_minR : radialGammaMin p R ≤ g R := by
+      have hne : (𝓝[Ioo (0 : ℝ) R] R).NeBot := mem_closure_iff_nhdsWithin_neBot.mp
+        (by rw [closure_Ioo hR.ne]; exact right_mem_Icc.mpr hR.le)
+      have hge := ge_of_tendsto (((hg_cd.continuousOn R (right_mem_Icc.mpr hR.le)).mono
+        Ioo_subset_Icc_self).sub (continuousAt_radialGammaMin hp hR).continuousWithinAt)
+        (eventually_nhdsWithin_of_forall fun r hr ↦ sub_nonneg.mpr (hg_min r hr).le)
+      simp only [Pi.sub_apply] at hge; linarith
+    obtain ⟨hs_cont, hs_cd1, hs0, hs_d0, hs_dIoo, hU_cd1, hU_dIcc⟩ :=
+      radialProfile_subtop_open hp hR hg_cd hg_min hg_minR
     set s := radialSlope p g; set U : ℝ → ℝ := fun r ↦ ∫ t in (0 : ℝ)..r, s t
     obtain ⟨hU_cd2, hu_cd2, _, hU_dIoo, hU0_Ici, hU20⟩ :=
-      contDiff2_integral_Ico (N := N) hR₁_pos hs_cd1 hs0 hs_d0
-    refine ⟨U, by simp [U], hu_cd2.mono (closedBall_subset_ball hR₁_gt), fun i hi0 ↦ ?_⟩
+      contDiff2_integral_Ico (N := N) hR hs_cd1 hs0 hs_d0
+    have hu_cd1 := contDiffOn_one_radial_closedBall (N := N) hR hU_cd1
+      (((hU_dIcc 0 (left_mem_Icc.mpr hR.le)).derivWithin (uniqueDiffOn_Icc hR 0
+        (left_mem_Icc.mpr hR.le))).trans hs0)
+    refine ⟨U, by simp [U], hu_cd2, hu_cd1, fun i hi0 ↦ ?_⟩
     have hcl : ∀ x ∈ ball (0 : E N) R, eigOp i p 0 (fun z ↦ f ‖z‖) x (U ‖x‖)
         (∇ (fun z ↦ U ‖z‖) x) (hessianOperator (fun z ↦ U ‖z‖) x) ≤ 0 := fun x hx ↦ by
       have hnx : ‖x‖ < R := mem_ball_zero_iff.mp hx
       have hfg : g ‖x‖ ≤ f ‖x‖ := hg_le ‖x‖ ⟨norm_nonneg x, hnx.le⟩
       rcases eq_or_ne x 0 with rfl | hx0
-      · have h0 := radial_eigOp_at_zero (i := i) hp0 hR₁_pos hU_cd2 hU0_Ici hU20
+      · have h0 := radial_eigOp_at_zero (i := i) hp0 hR hU_cd2 hU0_Ici hU20
         simp only [eigOp_apply, zero_mul, add_zero] at h0 ⊢; linarith
-      · have ⟨hgr, he⟩ := radial_hess_norm_grad_ne hx0 (hnx.trans hR₁_gt) hU_cd2 hU_dIoo
+      · have ⟨hgr, he⟩ := radial_hess_norm_grad_ne hx0 hnx hU_cd2 hU_dIoo
         have he_ge : s ‖x‖ / ‖x‖ ≤ eigVal i (hessianOperator (fun z ↦ U ‖z‖) x) := by
           rw [he i]
           split_ifs with h1 h2 h3 <;> first | omega | exact le_rfl | exact le_of_not_ge h1
-        have hgam := (hs_dIoo ‖x‖ ⟨norm_pos_iff.mpr hx0, hnx.trans hR₁_gt⟩).2.2
+        have hgam := (hs_dIoo ‖x‖ ⟨norm_pos_iff.mpr hx0, hnx⟩).2.2
         rw [radialGamma_def, show -s ‖x‖ / ‖x‖ = -(s ‖x‖ / ‖x‖) by ring] at hgam
         have hgr' : ‖∇ (fun z ↦ U ‖z‖) x‖ = |s ‖x‖| := hgr
         simp only [eigOp_apply, zero_mul, add_zero, hgr']; linarith
-    exact ⟨hcl, (Viscosity.isSubsolutionOn_iff_classical isOpen_ball
-      (hu_cd2.mono (ball_subset_ball hR₁_gt.le)) (isDegenerateElliptic_eigOp i p 0 _)).mpr hcl⟩
+    exact ⟨hcl, (Viscosity.isSubsolutionOn_iff_classical isOpen_ball hu_cd2
+      (isDegenerateElliptic_eigOp i p 0 _)).mpr hcl⟩
   · intro g hg_cd hg_min hg_le hg_bc hN2
-    obtain ⟨U, hU0, hu_cd2, _, hB, hC⟩ :=
-      exists_radial_C2_closed_subtop (N := N) hN hp hR hg_cd hg_min
+    obtain ⟨U, hU0, hu_cd2, hu_cd1, _, _, hB, hC⟩ :=
+      exists_radial_C2_open_C1_closed_subtop (N := N) hN hp hR hg_cd hg_min
     have hsol0 : ∀ x ∈ ball (0 : E N) R, eigOp ⟨0, hN⟩ p 0 (fun z ↦ g ‖z‖) x (U ‖x‖)
         (∇ (fun z ↦ U ‖z‖) x) (hessianOperator (fun z ↦ U ‖z‖) x) = 0 := by
       rcases hg_bc with hb | hc
@@ -1395,8 +1350,8 @@ theorem exists_classical_subsolution_continuous (hN : 0 < N) {p R : ℝ} (hp : 1
       have h0 := hsol0 x hx
       have hfg := hg_le ‖x‖ ⟨norm_nonneg x, (mem_ball_zero_iff.mp hx).le⟩
       simp only [eigOp_apply, zero_mul, add_zero] at h0 ⊢; linarith
-    exact ⟨U, hU0, hu_cd2, hcl, (Viscosity.isSubsolutionOn_iff_classical isOpen_ball
-      (hu_cd2.mono ball_subset_closedBall) (isDegenerateElliptic_eigOp ⟨0, hN⟩ p 0 _)).mpr hcl⟩
+    exact ⟨U, hU0, hu_cd2, hu_cd1, hcl, (Viscosity.isSubsolutionOn_iff_classical isOpen_ball hu_cd2
+      (isDegenerateElliptic_eigOp ⟨0, hN⟩ p 0 _)).mpr hcl⟩
 /-- **Remark 3.5 (classical quadratic supersolution)**: If $f(x) \le M$ ($M \ge 0$) on $B_R(0)$,
 then $u(x) = -\frac{M}{2}\|x\|^2$ is a smooth classical and viscosity supersolution of
 $-\lambda_i(D^2 u) + |Du|^p = f(x)$ on $B_R(0)$ for every $i \in \mathrm{Fin}\,N$. -/

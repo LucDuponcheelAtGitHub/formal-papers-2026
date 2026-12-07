@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 Mathematical formalization of Remark 3.3 and the symmetry-consistent scaling analysis in
 Appendix A of Hao Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global
-Neural Operator for Hyperbolic Conservation Laws* (`arXiv:2606.18221v1`), proved under the standard
+Neural Operator for Hyperbolic Conservation Laws* (`arXiv:2606.18221v2`), proved under the standard
 Lean axioms:
 
 1. **Two-parameter primitive and conserved scaling actions**: `scalePrim1D`, `scaleCons1D`,

@@ -63,8 +63,8 @@ This module formalizes Section 4 of Maryam Bajalan, Peter Boyvalenkov, and Ferru
 
 ## Source correspondence
 
-- Equation `\eqref{rho-map}`: `coordMap`.
-- Gram matrix Lemma (Section 4): `trace_mul_eq_dotProduct_traceMatrix`.
+- Equation (11): `coordMap`.
+- Gram matrix Lemma (Lemma 4.1, Section 4): `trace_mul_eq_dotProduct_traceMatrix`.
 - Self-dual basis definition and Seroussi–Lempel existence criterion (`\cite{Seroussi1980}`):
   `IsSelfDualBasis`, `isSelfDualBasis_iff`, `IsSelfDualBasis.reindex`,
   `IsSelfDualBasis.trace_mul_eq_dotProduct`, `exists_isSelfDualBasis_iff`,
@@ -73,11 +73,11 @@ This module formalizes Section 4 of Maryam Bajalan, Peter Boyvalenkov, and Ferru
   `gf4SelfDualBasis_zero`, `gf4SelfDualBasis_one`, `trace_gf4_mul_self`,
   `trace_gf4_sq_mul_sq`, `trace_gf4_mul_sq`, `trace_gf4_sq_mul`,
   `isSelfDualBasis_gf4SelfDualBasis`.
-- Corollary (Section 4): `exists_basis_trace_mul_eq_dotProduct`.
-- Equation `\eqref{ma12}`, trace inner product, and trace dual: `rho`, `traceInner`, `traceDual`.
-- Lemma `\ref{ma35}`: `traceInner_eq_sum_dotProduct_traceMatrix`,
+- Corollary 4.2 (Section 4): `exists_basis_trace_mul_eq_dotProduct`.
+- Equation (12), trace inner product, and trace dual: `rho`, `traceInner`, `traceDual`.
+- Lemma 4.3: `traceInner_eq_sum_dotProduct_traceMatrix`,
   `traceInner_eq_dotProduct_blockDiagGram`.
-- Theorem `\ref{ma15}`: `piMinDist_rho_map_eq_arrayMinHammingDist`,
+- Theorem 4.4: `piMinDist_rho_map_eq_arrayMinHammingDist`,
   `rho_map_traceDual_eq_euclideanDual`, `exists_rho_dual_preserving`,
   `traceDual_eq_euclideanDual_of_blockSize_one`, `traceDual_eq_euclideanDual_self`.
 

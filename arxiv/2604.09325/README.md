@@ -1,5 +1,7 @@
 # A Reduced-Order Model for Parametrized Optimal Transport Problems (`arXiv:2604.09325v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A reduced-order model for parametrized Optimal Transport problems* by
 Elise Bonnet-Weill, Virginie Ehrlacher, and Luca Nenna (`arXiv:2604.09325v1`).
 

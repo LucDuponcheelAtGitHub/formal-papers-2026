@@ -49,9 +49,9 @@ This module formalizes Appendix D (`app:proof_main_theorem_2`,
 
 Corresponds to `main_34_.tex`:
 
-- `\label{app:proof_main_theorem_2}`, Steps 1–7: `nonsticking_of_block_sojourn_bound`.
-- `\label{app:proof_main_theorem_2}`, final paragraph deducing `\label{eq:ipe_scalar_2}` and
-  `\label{eq:main_ipe_2}` from `\label{eq:main_nonsticking_2}`: `affine_ipe_of_nonsticking`.
+- Appendix D, Steps 1–7: `nonsticking_of_block_sojourn_bound`.
+- Appendix D, final paragraph deducing Eq. (2) and
+  Corollary 5 (Eq. (6)) from Theorem 4 (Eq. (5)): `affine_ipe_of_nonsticking`.
 
 ## Formalization Notes
 

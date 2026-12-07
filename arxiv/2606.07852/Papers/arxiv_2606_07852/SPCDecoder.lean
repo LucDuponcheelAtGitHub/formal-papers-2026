@@ -23,7 +23,7 @@ public import TauCeti.InformationTheory.Coding.Matrix
 # I.I.D. Pure-State Channels, SPC Specialization, and Affine Filtering + GE Decoder
 
 This module formalizes Section 4 (lines 21–336 of `affine_spc_decoder.tex`) of
-`arXiv:2606.07852v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+`arXiv:2606.07852v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **I.I.D. pure-state channel seed & tensor factorization**: `iidSeedSingle`, `iidSeedState`,
    normalization (`sum_norm_sq_iidSeedSingle_eq_one`, `sum_norm_sq_iidSeedState_eq_one`),

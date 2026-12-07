@@ -53,7 +53,7 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 - `Cullen_and_Woodall_numbers_in_Padovan_and_Perrin_sequences.tex`
-  (§2.1 `\label{eq:binet_perrin}`): bilateral
+  (§2.1, Lemmas 2.1–2.5 and 2.10–2.11): bilateral
   Binet formulas for $R_n$ and $P_n$, exponential growth bounds $P_n \ge \alpha^{n-2}$ and
   $R_n - 1 > \alpha^{n-1}$, Sokhuma addition formulas, doubling recurrences for $R_{\pm 7 \cdot
   2^k}$, and bilateral index-shifting identities for sequences satisfying $U_{n+3} = U_{n+1} +

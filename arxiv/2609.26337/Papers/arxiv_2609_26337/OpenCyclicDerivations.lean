@@ -26,27 +26,25 @@ $\alpha$-equivalence (`AlphaEquiv`) and polarized induction-hypothesis replaceme
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».CycDerivableFrom`: Existence of a finite cyclic derivation of a
+- `Papers.arxiv_2609_26337.CycDerivableFrom`: Existence of a finite cyclic derivation of a
   conclusion sequent from a set of allowed bud sequents whose internal infinite branches satisfy
   the global trace condition.
-- `Papers.«arxiv-2609.26337».CycDerivableFrom.trans`: Grafting of open cyclic derivations at all
+- `Papers.arxiv_2609_26337.CycDerivableFrom.trans`: Grafting of open cyclic derivations at all
   unassigned buds while preserving the global trace condition.
-- `Papers.«arxiv-2609.26337».RuleApp.isCycProvable_of_premises`: Preservation of cyclic
+- `Papers.arxiv_2609_26337.RuleApp.isCycProvable_of_premises`: Preservation of cyclic
   provability across every concrete rule application.
-- `Papers.«arxiv-2609.26337».PureFOProves`, `Papers.«arxiv-2609.26337».AlphaEquiv`: Finite
+- `Papers.arxiv_2609_26337.PureFOProves`, `Papers.arxiv_2609_26337.AlphaEquiv`: Finite
   bud-free $\mathrm{SC}_{\mathrm{FO}}$-derivability and syntactic $\alpha$-equivalence.
-- `Papers.«arxiv-2609.26337».alphaEquiv_substIH_simulSubst`,
-  `Papers.«arxiv-2609.26337».AlphaEquiv.substIH`,
-  `Papers.«arxiv-2609.26337».AlphaEquiv.pureFOProves`: Compatibility of $\alpha$-equivalence with
+- `Papers.arxiv_2609_26337.alphaEquiv_substIH_simulSubst`,
+  `Papers.arxiv_2609_26337.AlphaEquiv.substIH`,
+  `Papers.arxiv_2609_26337.AlphaEquiv.pureFOProves`: Compatibility of $\alpha$-equivalence with
   simultaneous substitution, polarized induction-hypothesis replacement, and cut-free
   $\mathrm{SC}_{\mathrm{FO}}$-derivations.
 
 ## Source correspondence
 
-- `relation-finitary-cyclic.tex`:
-  `\label{sec:relation-calculi}`, `\label{lem:ind-derivable-in-cyc}`,
-  `\label{thm:ind-thm-is-cyc-thm}`.
-- `app-relation.tex`: `\label{app:relation-calculi}`.
+- `relation-finitary-cyclic.tex`: Section 8, Lemma 8.1, Theorem 8.2.
+- `app-relation.tex`: Appendix E.
 
 ## Formalization notes
 
@@ -710,7 +708,7 @@ theorem CycDerivableFrom.step {B : Set FOIDSequent} (app : RuleApp)
 provable in $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$, then `app.conclusion` is provable in
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$. -/
 theorem RuleApp.isCycProvable_of_premises (app : RuleApp)
-    (hprems : ∀ (tag : PremTag) (S' : FOIDSequent),
+    (hprems : ∀ (tag : PremTag) S',
       app.premSequent tag = some S' → S'.IsCycProvable) :
     app.conclusion.IsCycProvable := by
   rw [← cycDerivableFrom_empty_iff]
@@ -730,7 +728,7 @@ inductive PureFODeriv : FOIDSequent → Type
 def PureFOProves (S : FOIDSequent) : Prop := Nonempty (PureFODeriv S)
 
 @[simp]
-theorem pureFOProves_iff (S : FOIDSequent) : PureFOProves S ↔ Nonempty (PureFODeriv S) := Iff.rfl
+theorem pureFOProves_iff (S : FOIDSequent) : PureFOProves S ↔ Nonempty (PureFODeriv S) := by rfl
 
 /-- Every finite bud-free $\mathrm{SC}_{\mathrm{FO}}$-derivation yields a finitary
 $\mathrm{SC}_{\mathrm{FO(ID)}}$-proof. -/
@@ -1346,14 +1344,14 @@ private theorem alphaEquiv_substIH_and_simulSubst (PSet : Finset PredSym)
 /-- Commutation up to `AlphaEquiv` between polarized induction-hypothesis replacement and any
 simultaneous substitution fixing the free object symbols of the induction hypotheses. -/
 theorem alphaEquiv_substIH_simulSubst (PSet : Finset PredSym)
-    (ihOf : (Q : PredSym) → IndHyp Q) (pol : Bool) (φ : FOFormula) (σ : ObjSym → FOTerm)
+    (ihOf : ∀ Q : PredSym, IndHyp Q) (pol : Bool) (φ : FOFormula) (σ : ObjSym → FOTerm)
     (hσ : ∀ z ∈ PSet.biUnion (fun Q ↦ (ihOf Q).freeObjs), σ z = .var z) :
     AlphaEquiv ((φ.substIHByPolarity PSet ihOf pol).simulSubst σ)
       ((φ.simulSubst σ).substIHByPolarity PSet ihOf pol) :=
   (alphaEquiv_substIH_and_simulSubst PSet ihOf φ.complexity).1 φ pol σ le_rfl hσ
 
 /-- Polarized induction-hypothesis replacement preserves syntactic $\alpha$-equivalence. -/
-theorem AlphaEquiv.substIH (PSet : Finset PredSym) (ihOf : (Q : PredSym) → IndHyp Q)
+theorem AlphaEquiv.substIH (PSet : Finset PredSym) (ihOf : ∀ Q : PredSym, IndHyp Q)
     (pol : Bool) {φ₁ φ₂ : FOFormula} (h : AlphaEquiv φ₁ φ₂) :
     AlphaEquiv (φ₁.substIHByPolarity PSet ihOf pol) (φ₂.substIHByPolarity PSet ihOf pol) :=
   (alphaEquiv_substIH_and_simulSubst PSet ihOf φ₁.complexity).2 pol le_rfl h

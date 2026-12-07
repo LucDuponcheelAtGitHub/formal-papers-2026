@@ -49,9 +49,12 @@ from-`L_C` re-execution loop in Algorithm 2 (`main.tex:291-295`).
 - `Papers.arxiv_2601_00418.totalRelayFieldOps_isBigO`: `O(N · D)`
 - `Papers.arxiv_2601_00418.clientStorageFieldElements_isBigO`: `O(D)`
 - `Papers.arxiv_2601_00418.communicationBits_isBigO`: `O(N · D · log p)` for `p ≥ 2`
-- `Papers.arxiv_2601_00418.algorithm2FromLCDecryptOps_eq`:
-  exact closed form `N * (N + 1) / 2 * D`, showing quadratic `N` scaling when re-executing
-  from `L_C` rather than relaying `L^(i-1)`
+- `Papers.arxiv_2601_00418.algorithm2FromLCDecryptOps_eq`,
+  `Papers.arxiv_2601_00418.algorithm2FromLCDecryptOps_gt_totalRelayFieldOps`,
+  `Papers.arxiv_2601_00418.algorithm2FromLCDecryptOps_isBigO`:
+  exact closed form `N * (N + 1) / 2 * D`, strict separation from `totalRelayFieldOps` for
+  `N ≥ 8, D ≥ 1`, and `O(N^2 · D)` scaling when re-executing from `L_C` rather than relaying
+  `L^(i-1)`
 -/
 
 public section
@@ -224,5 +227,51 @@ theorem communicationBits_isBigO :
     _ ≤ (4 * ((N : ℝ) * (D : ℝ))) * (2 * (Real.log (p : ℝ) / Real.log 2)) :=
         mul_le_mul_of_nonneg_left hbits_le (by positivity)
     _ = 8 / Real.log 2 * ((N : ℝ) * (D : ℝ) * Real.log (p : ℝ)) := by ring
+
+/-- For `N ≥ 8` and `D ≥ 1`, Algorithm 2's literal from-`L_C` re-execution loop (`main.tex:291-295`)
+performs strictly more decryption operations than the entire linear relay chain of Section 5.5. -/
+theorem algorithm2FromLCDecryptOps_gt_totalRelayFieldOps {N D : ℕ}
+    (hN : 8 ≤ N) (hD : 1 ≤ D) :
+    totalRelayFieldOps N D < algorithm2FromLCDecryptOps N D := by
+  rw [totalRelayFieldOps_eq, algorithm2FromLCDecryptOps_eq]
+  have hlt : 4 * N < N * (N + 1) / 2 := by
+    have heven : 2 ∣ N * (N + 1) := (Nat.even_mul_succ_self N).two_dvd
+    have hdiv : 2 * (N * (N + 1) / 2) = N * (N + 1) := Nat.mul_div_cancel' heven
+    have hmul : 8 * N < N * (N + 1) := by nlinarith
+    omega
+  calc
+    4 * (N * D) = (4 * N) * D := by ring
+    _ < (N * (N + 1) / 2) * D := Nat.mul_lt_mul_of_pos_right hlt hD
+
+/-- Algorithm 2's literal from-`L_C` decryption count scales as `O(N^2 · D)` (`main.tex:291-295`),
+contrasting with the `O(N · D)` relay model of Section 5.5 (`totalRelayFieldOps_isBigO`). -/
+theorem algorithm2FromLCDecryptOps_isBigO :
+    (fun x : ℕ × ℕ => (algorithm2FromLCDecryptOps x.1 x.2 : ℝ)) =O[atTop]
+      (fun x : ℕ × ℕ => (x.1 : ℝ) ^ 2 * (x.2 : ℝ)) := by
+  refine IsBigO.of_bound 1 ?_
+  have hmem : ∀ᶠ x : ℕ × ℕ in atTop, (1 : ℕ) ≤ x.1 := by
+    rw [Filter.eventually_atTop]
+    exact ⟨(1, 0), fun x hx => hx.1⟩
+  filter_upwards [hmem] with x hN
+  rcases x with ⟨N, D⟩
+  dsimp only at hN ⊢
+  rw [algorithm2FromLCDecryptOps_eq, Real.norm_of_nonneg (by positivity),
+    Real.norm_of_nonneg (by positivity)]
+  have hdiv : ((N * (N + 1) / 2 * D : ℕ) : ℝ) ≤ ((N * (N + 1) : ℕ) : ℝ) / 2 * (D : ℝ) := by
+    push_cast
+    have hle : ((N * (N + 1) / 2 : ℕ) : ℝ) ≤ (N * (N + 1) : ℝ) / 2 := by
+      have : 2 * (N * (N + 1) / 2) ≤ N * (N + 1) := Nat.mul_div_le (N * (N + 1)) 2
+      have hcast : (2 : ℝ) * ((N * (N + 1) / 2 : ℕ) : ℝ) ≤ (N * (N + 1) : ℝ) := by
+        exact_mod_cast this
+      linarith
+    exact mul_le_mul_of_nonneg_right hle (by positivity)
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hquad : (N : ℝ) * ((N : ℝ) + 1) / 2 ≤ (N : ℝ) ^ 2 := by nlinarith
+  calc
+    ((N * (N + 1) / 2 * D : ℕ) : ℝ)
+        ≤ ((N * (N + 1) : ℕ) : ℝ) / 2 * (D : ℝ) := hdiv
+    _ = ((N : ℝ) * ((N : ℝ) + 1) / 2) * (D : ℝ) := by push_cast; ring
+    _ ≤ (N : ℝ) ^ 2 * (D : ℝ) := mul_le_mul_of_nonneg_right hquad (by positivity)
+    _ = 1 * ((N : ℝ) ^ 2 * (D : ℝ)) := by ring
 
 end Papers.arxiv_2601_00418

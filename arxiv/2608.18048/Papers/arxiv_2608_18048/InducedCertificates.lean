@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,29 +11,29 @@ module
 -/
 
 public import Papers.arxiv_2608_18048.KikuchiMatrices
-public import Papers.arxiv_2608_18048.ReadKChernoff
+import Papers.arxiv_2608_18048.ReadKChernoff
 public import Papers.arxiv_2608_18048.TraceMethod
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Existence of Induced 2-XOR Spectral Certificates (Lemma 4.10)
+# Existence of Induced 2-XOR Spectral Certificates (Lemma 4.12)
 
-This module formalizes Lemma 4.10 of `arXiv:2608.18048` under
-standard Lean axioms, in both a sharp no-double-edge form (for the odd-$k$ partitions
+This module formalizes Lemma 4.12 of `arXiv:2608.18048v1` under
+standard Lean axioms, in both the exact no-double-edge form (for the odd-$k$ partitions
 $\mathcal{H}'$ and $\mathcal{H}''$) and a general form (allowing opposing pairs
 $(S, T), (T, S) \in \mathcal{B}$, as in `evenInducedTwoXOR`).
 
 ## Main declarations
 
-- `exists_induced_spectral_certificate_whp_of_no_double_edges`: Lemma 4.10 under
+- `exists_induced_spectral_certificate_whp_of_no_double_edges`: Lemma 4.12 under
   `(S, T) ∈ φ.pairs → (T, S) ∉ φ.pairs`.
-- `exists_induced_spectral_certificate_whp`: general Lemma 4.10 for arbitrary `InducedTwoXOR H`.
+- `exists_induced_spectral_certificate_whp`: general Lemma 4.12 for arbitrary `InducedTwoXOR H`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`), Section 4.1 & Section 4.3,
-  Lemma 4.10 (`\label{lem:inducedspecnorm}`, lines 600–603, 673–686).
+- `main.tex` (`arXiv:2608.18048v1`), Section 4.1 & Section 4.3,
+  Lemma 4.12 (lines 600–603, 673–686).
 -/
 
 public section
@@ -44,60 +44,129 @@ namespace Papers.arxiv_2608_18048
 open Finset MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped BigOperators ENNReal NNReal Matrix.Norms.L2Operator
 
-private lemma half_le_log_two_ic : (1 / 2 : ℝ) ≤ Real.log 2 := by
-  have h1 : (Real.exp (1 / 2) : ℝ) ≤ 2 := by
-    have hsq : Real.exp (1 / 2) ^ 2 = Real.exp 1 := by
-      rw [← Real.exp_nat_mul]; norm_num
-    have hlt : Real.exp 1 ≤ 4 := by linarith [Real.exp_one_lt_d9]
-    nlinarith [Real.exp_pos (1 / 2)]
+private lemma five_ninths_le_log_two_ic : (5 / 9 : ℝ) ≤ Real.log 2 := by
+  have h1 : Real.exp (2 / 3 : ℝ) ≤ 2 := by
+    have h3 : Real.exp (2 / 3 : ℝ) ^ 3 = Real.exp 2 := by rw [← Real.exp_nat_mul]; norm_num
+    have hlt : Real.exp 1 < 2.72 := by linarith [Real.exp_one_lt_d9]
+    have h2 : Real.exp 2 < 8 := by
+      rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+      nlinarith [Real.exp_pos 1]
+    nlinarith [Real.exp_pos (2 / 3), sq_nonneg (Real.exp (2 / 3 : ℝ) - 2)]
   have h2 := Real.log_le_log (Real.exp_pos _) h1
-  rwa [Real.log_exp] at h2
-
-private lemma two_pow_neg_two_mul_ceil_le_ic {n k : ℕ} (hn2 : 2 ≤ n) (hk1 : 1 ≤ k) :
-    ((1 / 2 : ℝ) ^ (2 * ⌈(k : ℝ) * Real.log (n : ℝ)⌉₊)) ≤ (n : ℝ) ^ (-((4 / 3 : ℝ) * (k : ℝ))) := by
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
-  have hlog_pos : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn2)
-  have hlog2 : (2 / 3 : ℝ) ≤ Real.log 2 := by
-    have h1 : Real.exp (2 / 3) ≤ 2 := by
-      have h3 : Real.exp (2 / 3) ^ 3 = Real.exp 2 := by rw [← Real.exp_nat_mul]; norm_num
-      have hlt : Real.exp 1 < 2.72 := by linarith [Real.exp_one_lt_d9]
-      have h2 : Real.exp 2 < 8 := by
-        rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
-        nlinarith [Real.exp_pos 1]
-      nlinarith [Real.exp_pos (2 / 3), sq_nonneg (Real.exp (2 / 3) - 2)]
-    have h2 := Real.log_le_log (Real.exp_pos _) h1
-    rwa [Real.log_exp] at h2
-  have hceil : (k : ℝ) * Real.log (n : ℝ) ≤ (⌈(k : ℝ) * Real.log (n : ℝ)⌉₊ : ℝ) := Nat.le_ceil _
-  have hexp_eq : ((1 / 2 : ℝ) ^ (2 * ⌈(k : ℝ) * Real.log (n : ℝ)⌉₊)) =
-      Real.exp (-(2 * (⌈(k : ℝ) * Real.log (n : ℝ)⌉₊ : ℝ) * Real.log 2)) := by
-    rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, inv_pow, ← Real.exp_log (pow_pos (by norm_num) _),
-      ← Real.exp_neg, Real.log_pow, Nat.cast_mul, Nat.cast_ofNat]
-  rw [hexp_eq, Real.rpow_def_of_pos hn_pos]
-  refine Real.exp_le_exp.mpr ?_
-  have hmul : (4 / 3 : ℝ) * (k : ℝ) * Real.log (n : ℝ) ≤
-      2 * (⌈(k : ℝ) * Real.log (n : ℝ)⌉₊ : ℝ) * Real.log 2 := by
-    have h1 : ((k : ℝ) * Real.log (n : ℝ)) * (2 / 3 : ℝ) ≤
-        (⌈(k : ℝ) * Real.log (n : ℝ)⌉₊ : ℝ) * Real.log 2 :=
-      mul_le_mul hceil hlog2 (by positivity) (by positivity)
-    linarith
+  rw [Real.log_exp] at h2
   linarith
 
-/-- **Lemma 4.10 (`\label{lem:inducedspecnorm}`, no-double-edge form)**: for any induced $2$-XOR
+private lemma exp_four_thirds_mul_le_four_mul {u : ℝ} (hu : u ∈ Set.Icc (5 / 9 : ℝ) (10 / 9 : ℝ)) :
+    Real.exp ((4 / 3 : ℝ) * u) ≤ 4 * u := by
+  have hexp_inv : ∀ t : ℝ, t < 1 → Real.exp t ≤ (1 - t)⁻¹ := fun t ht ↦ by
+    have h1 : 1 - t ≤ Real.exp (-t) := by linarith [Real.add_one_le_exp (-t)]
+    calc Real.exp t = (Real.exp (-t))⁻¹ := by rw [Real.exp_neg, inv_inv]
+      _ ≤ (1 - t)⁻¹ := inv_anti₀ (by linarith) h1
+  have hL : Real.exp (20 / 27 : ℝ) ≤ 20 / 9 := by
+    have hstep : Real.exp (5 / 54 : ℝ) ≤ 54 / 49 := by
+      simpa [show (1 - (5 / 54 : ℝ))⁻¹ = 54 / 49 by norm_num] using
+        hexp_inv (5 / 54) (by norm_num)
+    calc Real.exp (20 / 27 : ℝ) = Real.exp (5 / 54 : ℝ) ^ 8 := by
+          rw [← Real.exp_nat_mul]; congr 1; norm_num
+      _ ≤ (54 / 49 : ℝ) ^ 8 := pow_le_pow_left₀ (Real.exp_pos _).le hstep 8
+      _ ≤ 20 / 9 := by norm_num
+  have hR : Real.exp (40 / 27 : ℝ) ≤ 40 / 9 := by
+    have hstep : Real.exp (13 / 432 : ℝ) ≤ 432 / 419 := by
+      simpa [show (1 - (13 / 432 : ℝ))⁻¹ = 432 / 419 by norm_num] using
+        hexp_inv (13 / 432) (by norm_num)
+    have h13 : Real.exp (13 / 27 : ℝ) ≤ (432 / 419 : ℝ) ^ 16 := by
+      calc Real.exp (13 / 27 : ℝ) = Real.exp (13 / 432 : ℝ) ^ 16 := by
+            rw [← Real.exp_nat_mul]; congr 1; norm_num
+        _ ≤ (432 / 419 : ℝ) ^ 16 := pow_le_pow_left₀ (Real.exp_pos _).le hstep 16
+    calc Real.exp (40 / 27 : ℝ) = Real.exp 1 * Real.exp (13 / 27 : ℝ) := by
+          rw [← Real.exp_add]; congr 1; norm_num
+      _ ≤ 2.7182818286 * (432 / 419 : ℝ) ^ 16 :=
+          mul_le_mul Real.exp_one_lt_d9.le h13 (Real.exp_pos _).le (by norm_num)
+      _ ≤ 40 / 9 := by norm_num
+  let a : ℝ := (10 / 9 - u) / (5 / 9)
+  let b : ℝ := (u - 5 / 9) / (5 / 9)
+  have ha : 0 ≤ a := by dsimp [a]; linarith [hu.2]
+  have hb : 0 ≤ b := by dsimp [b]; linarith [hu.1]
+  have hab : a + b = 1 := by dsimp [a, b]; ring
+  have hconv := convexOn_exp.2 (Set.mem_univ (20 / 27 : ℝ)) (Set.mem_univ (40 / 27 : ℝ)) ha hb hab
+  have hx_eq : a • (20 / 27 : ℝ) + b • (40 / 27 : ℝ) = (4 / 3 : ℝ) * u := by
+    dsimp [a, b]; ring
+  have hrhs_eq : a • (20 / 9 : ℝ) + b • (40 / 9 : ℝ) = 4 * u := by
+    dsimp [a, b]; ring
+  rw [hx_eq] at hconv
+  calc Real.exp ((4 / 3 : ℝ) * u) ≤ a • Real.exp (20 / 27 : ℝ) + b • Real.exp (40 / 27 : ℝ) :=
+        hconv
+    _ ≤ a • (20 / 9 : ℝ) + b • (40 / 9 : ℝ) := by
+        simp only [smul_eq_mul]; gcongr
+    _ = 4 * u := hrhs_eq
+
+private lemma induced_trace_markov_bound {n k r : ℕ} (hn2 : 2 ≤ n) (hk1 : 1 ≤ k)
+    (hr_def : r = max 1 ⌊(9 / 5 : ℝ) * ((k : ℝ) * Real.log (n : ℝ))⌋₊)
+    {C0 t_thr : ℝ}
+    (hratio_sq : (2 * C0 / t_thr) ^ 2 ≤ (r : ℝ) / (4 * ((k : ℝ) * Real.log (n : ℝ)))) :
+    (n : ℝ) ^ k * (2 * C0) ^ (2 * r) / t_thr ^ (2 * r) ≤
+      (n : ℝ) ^ (-((1 / 3 : ℝ) * (k : ℝ))) := by
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
+  let x : ℝ := (k : ℝ) * Real.log (n : ℝ)
+  have hx_ge : (5 / 9 : ℝ) ≤ x := by
+    have hk1r : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
+    nlinarith [five_ninths_le_log_two_ic.trans
+      (Real.log_le_log (by norm_num) (by exact_mod_cast hn2 : (2 : ℝ) ≤ (n : ℝ)))]
+  have hx_pos : 0 < x := by linarith
+  have hfloor_ge1 : 1 ≤ ⌊(9 / 5 : ℝ) * x⌋₊ := Nat.floor_pos.mpr (by linarith)
+  have hr_eq : r = ⌊(9 / 5 : ℝ) * x⌋₊ := by rw [hr_def, max_eq_right hfloor_ge1]
+  have hr_pos : (0 : ℝ) < (r : ℝ) := by
+    have : (1 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr_eq ▸ hfloor_ge1
+    linarith
+  have hr_le : (r : ℝ) ≤ (9 / 5 : ℝ) * x := hr_eq ▸ Nat.floor_le (by positivity)
+  have hr_ge : (9 / 5 : ℝ) * x ≤ 2 * (r : ℝ) := by
+    have h1 : (9 / 5 : ℝ) * x < (r : ℝ) + 1 := hr_eq ▸ Nat.lt_floor_add_one _
+    have h2 : (1 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr_eq ▸ hfloor_ge1
+    linarith
+  have hu_mem : x / (r : ℝ) ∈ Set.Icc (5 / 9 : ℝ) (10 / 9 : ℝ) := by
+    refine ⟨(le_div_iff₀ hr_pos).mpr (by linarith), (div_le_iff₀ hr_pos).mpr (by linarith)⟩
+  have hexp_u := exp_four_thirds_mul_le_four_mul hu_mem
+  have hbase : (r : ℝ) / (4 * x) ≤ Real.exp (-(4 / 3 : ℝ) * (x / (r : ℝ))) := by
+    have h4u_pos : 0 < 4 * (x / (r : ℝ)) := by positivity
+    have hinv := inv_anti₀ (Real.exp_pos _) hexp_u
+    rw [← Real.exp_neg] at hinv
+    calc (r : ℝ) / (4 * x) = (4 * (x / (r : ℝ)))⁻¹ := by field_simp
+      _ ≤ Real.exp (-((4 / 3 : ℝ) * (x / (r : ℝ)))) := hinv
+      _ = Real.exp (-(4 / 3 : ℝ) * (x / (r : ℝ))) := by congr 1; ring
+  have hpow_r : ((2 * C0 / t_thr) ^ 2) ^ r ≤ (n : ℝ) ^ (-((4 / 3 : ℝ) * (k : ℝ))) := by
+    calc ((2 * C0 / t_thr) ^ 2) ^ r
+        ≤ ((r : ℝ) / (4 * x)) ^ r :=
+          pow_le_pow_left₀ (sq_nonneg _) hratio_sq r
+      _ ≤ (Real.exp (-(4 / 3 : ℝ) * (x / (r : ℝ)))) ^ r :=
+          pow_le_pow_left₀ (by positivity) hbase r
+      _ = Real.exp ((r : ℝ) * (-(4 / 3 : ℝ) * (x / (r : ℝ)))) := by rw [← Real.exp_nat_mul]
+      _ = Real.exp (-((4 / 3 : ℝ) * (k : ℝ)) * Real.log (n : ℝ)) := by
+          congr 1; dsimp [x]; field_simp [hr_pos.ne']
+      _ = (n : ℝ) ^ (-((4 / 3 : ℝ) * (k : ℝ))) := by
+          rw [Real.rpow_def_of_pos hn_pos]; congr 1; ring
+  calc (n : ℝ) ^ k * (2 * C0) ^ (2 * r) / t_thr ^ (2 * r)
+      = (n : ℝ) ^ k * ((2 * C0 / t_thr) ^ 2) ^ r := by
+        rw [div_pow, div_pow, ← pow_mul, ← pow_mul]; ring
+    _ ≤ (n : ℝ) ^ k * (n : ℝ) ^ (-((4 / 3 : ℝ) * (k : ℝ))) :=
+        mul_le_mul_of_nonneg_left hpow_r (by positivity)
+    _ = (n : ℝ) ^ (-((1 / 3 : ℝ) * (k : ℝ))) := by
+        rw [← Real.rpow_natCast (n : ℝ) k, ← Real.rpow_add hn_pos]; congr 1; ring
+
+/-- **Lemma 4.12 (no-double-edge form)**: for any induced $2$-XOR
 instance $\phi$ with $|\mathcal{S}| \le n^{-\delta} |\mathcal{H}|$ and no opposing pair
 $(S, T), (T, S) \in \mathcal{B}$ (satisfied by the odd-$k$ partitions $\mathcal{H}'$ and
 $\mathcal{H}''$), there exists a deterministic subset `keep` such that
 `zeroPadSubmatrix keep (inducedAdjMatrix φ (b ω))` is an induced $(\gamma, \delta / 5)$-spectral
 certificate with failure probability at most $n^{-k / 3}$ under
-$\gamma \ge n^{-\delta / 2}$ and $8 \sqrt{k \log n} \le n^{\delta / 20}$. -/
+$\gamma \ge n^{-\delta / 2}$ and $4 \sqrt{k \log n} \le n^{\delta / 20}$. -/
 theorem exists_induced_spectral_certificate_whp_of_no_double_edges {Ω : Type*} [MeasurableSpace Ω]
     {P_meas : Measure Ω} {n k : ℕ} (hk1 : 1 ≤ k) (hn2 : 2 ≤ n)
     {H : Finset (Fin k → Fin n)} (φ : InducedTwoXOR H) {b : Ω → (Fin k → Fin n) → ℝ}
     (hSR : IsSemirandomKXOR P_meas H b) {γ δ : ℝ} (hδ0 : 0 < δ)
     (hnd : ∀ S T : List (Fin n), (S, T) ∈ φ.pairs → (T, S) ∉ φ.pairs)
     (hvars : (φ.vars.card : ℝ) ≤ (n : ℝ) ^ (-δ) * (H.card : ℝ))
-    (hvars_nk : φ.vars.card ≤ n ^ k)
     (hγ : (n : ℝ) ^ (-δ / 2) ≤ γ)
-    (hlog : 8 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ (δ / 20)) :
+    (hlog : 4 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ (δ / 20)) :
     ∃ keep : Finset ↥φ.vars,
       P_meas.real {ω | ¬ IsInducedSpectralCertificateAt φ (b ω) γ (δ / 5) keep} ≤
         (n : ℝ) ^ (-((1 / 3 : ℝ) * (k : ℝ))) := by
@@ -106,6 +175,15 @@ theorem exists_induced_spectral_certificate_whp_of_no_double_edges {Ω : Type*} 
   have : IsProbabilityMeasure P_meas := hProb
   have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
   have hlog_pos : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn2)
+  have hvars_nk : φ.vars.card ≤ n ^ k := by
+    have hH_nk : (H.card : ℝ) ≤ (n : ℝ) ^ k := by
+      exact_mod_cast (Finset.card_le_univ H).trans_eq (by simp [Fintype.card_fin])
+    have hnd_le1 : (n : ℝ) ^ (-δ) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast (by omega : 1 ≤ n)) (by linarith)
+    have hle : (φ.vars.card : ℝ) ≤ ((n ^ k : ℕ) : ℝ) := by
+      push_cast
+      exact hvars.trans ((mul_le_of_le_one_left (Nat.cast_nonneg _) hnd_le1).trans hH_nk)
+    exact_mod_cast hle
   let A1 : Matrix ↥φ.vars ↥φ.vars ℝ := inducedAdjMatrix φ (fun _ ↦ 1)
   have hA1_symm : A1.IsSymm := inducedAdjMatrix_isSymm φ (fun _ ↦ 1)
   have habs_eq : ∀ ω, (∀ U ∈ H, b ω U = 1 ∨ b ω U = -1) →
@@ -155,9 +233,9 @@ theorem exists_induced_spectral_certificate_whp_of_no_double_edges {Ω : Type*} 
     let Γ : Ω → Matrix ↥φ.vars ↥φ.vars ℝ := fun ω ↦
       Matrix.diagonal s_diag * zeroPadSubmatrix keep (inducedAdjMatrix φ (b ω)) *
         Matrix.diagonal s_diag
-    let r : ℕ := ⌈(k : ℝ) * Real.log (n : ℝ)⌉₊
+    let r : ℕ := max 1 ⌊(9 / 5 : ℝ) * ((k : ℝ) * Real.log (n : ℝ))⌋₊
     let ℓ : ℕ := 2 * r
-    have hr_ge1 : 1 ≤ r := Nat.ceil_pos.mpr (by positivity)
+    have hr_ge1 : 1 ≤ r := le_max_left 1 _
     let StepA := ↥φ.vars × Bool
     let next : ↥φ.vars → StepA → ↥φ.vars := fun _ a ↦ a.1
     let active : ↥φ.vars → StepA → Prop := fun u a ↦
@@ -283,45 +361,42 @@ theorem exists_induced_spectral_certificate_whp_of_no_double_edges {Ω : Type*} 
               (inv_nonneg.mpr (rowL1Norm_nonneg _ u)) (by positivity)
           _ = (n : ℝ) ^ (-δ / 2) := one_mul _
       · rw [Finset.sum_eq_zero fun a _ ↦ by simp [w, active, huk]]; positivity
-    let C0 : ℝ := Real.sqrt (ℓ : ℝ) * (n : ℝ) ^ (-δ / 4)
-    have hℓ_le : (ℓ : ℝ) ≤ 4 * (k : ℝ) * Real.log (n : ℝ) := by
-      have hr1 : (r : ℝ) < (k : ℝ) * Real.log (n : ℝ) + 1 := Nat.ceil_lt_add_one (by positivity)
-      have hkl : (1 / 2 : ℝ) ≤ (k : ℝ) * Real.log (n : ℝ) := by
+    let C0 : ℝ := Real.sqrt (r : ℝ) * (n : ℝ) ^ (-δ / 4)
+    have hℓ2 : (ℓ : ℝ) / 2 = (r : ℝ) := by dsimp only [ℓ]; push_cast; ring
+    have hr_le : (r : ℝ) ≤ 4 * ((k : ℝ) * Real.log (n : ℝ)) := by
+      have hx_ge : (5 / 9 : ℝ) ≤ (k : ℝ) * Real.log (n : ℝ) := by
         have hk1r : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
-        nlinarith [half_le_log_two_ic.trans
+        nlinarith [five_ninths_le_log_two_ic.trans
           (Real.log_le_log (by norm_num) (by exact_mod_cast hn2 : (2 : ℝ) ≤ (n : ℝ)))]
-      have hℓr : (ℓ : ℝ) = 2 * (r : ℝ) := by dsimp only [ℓ]; push_cast; ring
-      have hr_le : (r : ℝ) ≤ 2 * ((k : ℝ) * Real.log (n : ℝ)) := by
-        by_cases hx : (k : ℝ) * Real.log (n : ℝ) ≤ 1
-        · have : r ≤ 1 := Nat.ceil_le.mpr (by simpa using hx)
-          have : (r : ℝ) ≤ 1 := by exact_mod_cast this
-          linarith
-        · linarith
+      have hr_eq : r = ⌊(9 / 5 : ℝ) * ((k : ℝ) * Real.log (n : ℝ))⌋₊ :=
+        max_eq_right (Nat.floor_pos.mpr (by linarith))
+      have h1 : (r : ℝ) ≤ (9 / 5 : ℝ) * ((k : ℝ) * Real.log (n : ℝ)) :=
+        hr_eq ▸ Nat.floor_le (by positivity)
       linarith
-    have hsq_le : Real.sqrt (ℓ : ℝ) ≤ 2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) := by
-      calc Real.sqrt (ℓ : ℝ) ≤ Real.sqrt (4 * ((k : ℝ) * Real.log (n : ℝ))) :=
-        Real.sqrt_le_sqrt (by linarith)
+    have hsq_le : Real.sqrt (r : ℝ) ≤ 2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) := by
+      calc Real.sqrt (r : ℝ) ≤ Real.sqrt (4 * ((k : ℝ) * Real.log (n : ℝ))) :=
+            Real.sqrt_le_sqrt hr_le
         _ = 2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) := by
             rw [Real.sqrt_mul (by norm_num), show Real.sqrt 4 = 2 by
               rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    have hpair_c : (1 : ℝ) * ((ℓ : ℝ) * (n : ℝ) ^ (-δ / 2)) ≤ C0 ^ 2 := by
+    have hpair_c : (1 : ℝ) * (((ℓ : ℝ) / 2) * (n : ℝ) ^ (-δ / 2)) ≤ C0 ^ 2 := by
       dsimp only [C0]
-      rw [mul_pow, Real.sq_sqrt (by positivity),
+      rw [hℓ2, mul_pow, Real.sq_sqrt (by positivity),
         ← Real.rpow_natCast ((n : ℝ) ^ (-δ / 4)) 2, ← Real.rpow_mul hn_pos.le]
       have hrew : (-δ / 4) * (2 : ℕ) = -δ / 2 := by push_cast; ring
       rw [hrew, one_mul]
-    have hsingle_c : (ℓ : ℝ) * (n : ℝ) ^ (-δ / 2) ≤ C0 := by
-      have h1 : (ℓ : ℝ) * (n : ℝ) ^ (-δ / 2) = C0 ^ 2 := by
+    have hsingle_c : ((ℓ : ℝ) / 2) * (n : ℝ) ^ (-δ / 2) ≤ C0 := by
+      have h1 : ((ℓ : ℝ) / 2) * (n : ℝ) ^ (-δ / 2) = C0 ^ 2 := by
         dsimp only [C0]
-        rw [mul_pow, Real.sq_sqrt (by positivity),
+        rw [hℓ2, mul_pow, Real.sq_sqrt (by positivity),
           ← Real.rpow_natCast ((n : ℝ) ^ (-δ / 4)) 2, ← Real.rpow_mul hn_pos.le]
         have hrew : (-δ / 4) * (2 : ℕ) = -δ / 2 := by push_cast; ring
         rw [hrew]
       have hC_le1 : C0 ≤ 1 := by
         have hnd_le : (n : ℝ) ^ (δ / 20) * (n : ℝ) ^ (-δ / 4) ≤ 1 := by
           rw [← Real.rpow_add hn_pos]
-          exact Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast (by omega : 1 ≤
-            n)) (by linarith)
+          exact Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast (by omega : 1 ≤ n))
+            (by linarith)
         calc C0 ≤ (2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) * (n : ℝ) ^ (-δ / 4) :=
               mul_le_mul_of_nonneg_right hsq_le (by positivity)
           _ ≤ (n : ℝ) ^ (δ / 20) * (n : ℝ) ^ (-δ / 4) :=
@@ -336,7 +411,7 @@ theorem exists_induced_spectral_certificate_whp_of_no_double_edges {Ω : Type*} 
       simp_rw [htr_eq]
       have hcard_le : (Fintype.card ↥φ.vars : ℝ) ≤ (n : ℝ) ^ k := by
         rw [Fintype.card_coe]; exact_mod_cast hvars_nk
-      exact (expected_trace_bound_single hIndep_b (fun U : ↥H ↦ hLaw_b U.1 U.2) next w cl
+      exact (expected_trace_bound_single_half hIndep_b (fun U : ↥H ↦ hLaw_b U.1 U.2) next w cl
         (fun u a ↦ by
           dsimp only [w]; split_ifs
           · exact inv_nonneg.mpr (rowL1Norm_nonneg _ u)
@@ -344,17 +419,24 @@ theorem exists_induced_spectral_certificate_whp_of_no_double_edges {Ω : Type*} 
         (by positivity) hB_fresh hB_reuse hpair_c hsingle_c).trans
         (mul_le_mul_of_nonneg_right hcard_le (by positivity))
     let t_thr : ℝ := (n : ℝ) ^ (-δ / 5)
-    have h2C0_le : 2 * C0 ≤ (1 / 2 : ℝ) * t_thr := by
-      have hpow : (n : ℝ) ^ (δ / 20) * (n : ℝ) ^ (-δ / 4) = (n : ℝ) ^ (-δ / 5) := by
-        rw [← Real.rpow_add hn_pos]; congr 1; ring
-      dsimp only [C0, t_thr]
-      calc 2 * (Real.sqrt (ℓ : ℝ) * (n : ℝ) ^ (-δ / 4))
-          ≤ 2 * ((2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) * (n : ℝ) ^ (-δ / 4)) := by gcongr
-        _ = (1 / 2 : ℝ) * (8 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) * (n : ℝ) ^ (-δ / 4) := by
-          ring
-        _ ≤ (1 / 2 : ℝ) * (n : ℝ) ^ (δ / 20) * (n : ℝ) ^ (-δ / 4) := by gcongr
-        _ = (1 / 2 : ℝ) * ((n : ℝ) ^ (δ / 20) * (n : ℝ) ^ (-δ / 4)) := by ring
-        _ = (1 / 2 : ℝ) * (n : ℝ) ^ (-δ / 5) := by rw [hpow]
+    have hratio_sq : (2 * C0 / t_thr) ^ 2 ≤ (r : ℝ) / (4 * ((k : ℝ) * Real.log (n : ℝ))) := by
+      have hpow : (n : ℝ) ^ (-δ / 4) / (n : ℝ) ^ (-δ / 5) = ((n : ℝ) ^ (δ / 20))⁻¹ := by
+        rw [← Real.rpow_sub hn_pos, ← Real.rpow_neg hn_pos.le]; congr 1; ring
+      have hle : 2 * C0 / t_thr ≤
+          Real.sqrt (r : ℝ) / (2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) := by
+        have h1 : 2 * C0 / t_thr = 2 * Real.sqrt (r : ℝ) / (n : ℝ) ^ (δ / 20) := by
+          dsimp only [C0, t_thr]; rw [mul_div_assoc, mul_div_assoc, hpow]; ring
+        rw [h1]
+        calc 2 * Real.sqrt (r : ℝ) / (n : ℝ) ^ (δ / 20)
+            ≤ 2 * Real.sqrt (r : ℝ) / (4 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) :=
+              div_le_div_of_nonneg_left (by positivity) (by positivity) hlog
+          _ = Real.sqrt (r : ℝ) / (2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) := by ring
+      calc (2 * C0 / t_thr) ^ 2
+          ≤ (Real.sqrt (r : ℝ) / (2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)))) ^ 2 :=
+            pow_le_pow_left₀ (by positivity) hle 2
+        _ = (r : ℝ) / (4 * ((k : ℝ) * Real.log (n : ℝ))) := by
+            rw [div_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
+            norm_num
     have hΓ_symm : ∀ ω, (Γ ω).IsSymm := fun ω ↦ by
       ext u v
       have hA_symm := (IsSymm_zeroPadSubmatrix keep (inducedAdjMatrix_isSymm φ (b ω))).apply v u
@@ -409,19 +491,7 @@ theorem exists_induced_spectral_certificate_whp_of_no_double_edges {Ω : Type*} 
     have hmarkov_tail : P_meas.real {ω | t_thr ≤ ‖Γ ω‖} ≤ (n : ℝ) ^ (-((1 / 3 : ℝ) * (k : ℝ))) := by
       have hm := measureReal_norm_ge_le_of_expected_trace hΓ_symm hr_ge1
         (show 0 < t_thr by positivity) hΓ_int htrace_le
-      refine hm.trans ?_
-      rw [show (n : ℝ) ^ k * (2 * C0) ^ ℓ / t_thr ^ ℓ = (n : ℝ) ^ k * (2 * C0 / t_thr) ^ ℓ by
-        rw [div_pow]; ring]
-      have hratio : 2 * C0 / t_thr ≤ 1 / 2 := (div_le_iff₀ (by positivity)).mpr (by linarith)
-      have h2l := two_pow_neg_two_mul_ceil_le_ic hn2 hk1
-      calc (n : ℝ) ^ k * (2 * C0 / t_thr) ^ ℓ
-          ≤ (n : ℝ) ^ k * (1 / 2 : ℝ) ^ ℓ :=
-            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hratio ℓ) (by positivity)
-        _ ≤ (n : ℝ) ^ k * (n : ℝ) ^ (-((4 / 3 : ℝ) * (k : ℝ))) :=
-            mul_le_mul_of_nonneg_left h2l (by positivity)
-        _ = (n : ℝ) ^ (-((1 / 3 : ℝ) * (k : ℝ))) := by
-            rw [← Real.rpow_natCast (n : ℝ) k, ← Real.rpow_add hn_pos]
-            congr 1; ring
+      exact hm.trans (induced_trace_markov_bound hn2 hk1 rfl hratio_sq)
     refine ⟨keep, ?_⟩
     have hae_signs : P_meas.real {ω | ¬ ∀ U ∈ H, b ω U = 1 ∨ b ω U = -1} = 0 := by
       have h0 : P_meas {ω | ¬ ∀ U ∈ H, b ω U = 1 ∨ b ω U = -1} = 0 :=
@@ -499,10 +569,10 @@ theorem exists_induced_spectral_certificate_whp_of_no_double_edges {Ω : Type*} 
       ext ω; simp [hcert ω]
     rw [hmt, measureReal_empty]; positivity
 
-/-- **Lemma 4.10 (`\label{lem:inducedspecnorm}`, general form)**: for ANY induced $2$-XOR
+/-- **Lemma 4.12 (general form)**: for ANY induced $2$-XOR
 instance $\phi$ (including those with opposing pairs $(S, T), (T, S) \in \mathcal{B}$, such as
 `evenInducedTwoXOR`), if $|\mathcal{S}| \le n^{-\delta} |\mathcal{H}|$,
-$\gamma \ge n^{-\delta / 2}$, and $192 \sqrt{k \log n} \le n^{\delta / 20}$, then there exists a
+$\gamma \ge n^{-\delta / 2}$, and $96 \sqrt{k \log n} \le n^{\delta / 20}$, then there exists a
 deterministic subset `keep` such that `zeroPadSubmatrix keep (inducedAdjMatrix φ (b ω))` is an
 induced $(\gamma, \delta / 5)$-spectral certificate with failure probability at most
 $n^k \exp(-n^{\delta / 2} / 288) + n^{-k / 3}$. -/
@@ -511,9 +581,8 @@ theorem exists_induced_spectral_certificate_whp {Ω : Type*} [MeasurableSpace Ω
     {H : Finset (Fin k → Fin n)} (φ : InducedTwoXOR H) {b : Ω → (Fin k → Fin n) → ℝ}
     (hSR : IsSemirandomKXOR P_meas H b) {γ δ : ℝ} (hδ0 : 0 < δ)
     (hvars : (φ.vars.card : ℝ) ≤ (n : ℝ) ^ (-δ) * (H.card : ℝ))
-    (hvars_nk : φ.vars.card ≤ n ^ k)
     (hγ : (n : ℝ) ^ (-δ / 2) ≤ γ)
-    (hlog : 192 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ (δ / 20)) :
+    (hlog : 96 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ (δ / 20)) :
     ∃ keep : Finset ↥φ.vars,
       P_meas.real {ω | ¬ IsInducedSpectralCertificateAt φ (b ω) γ (δ / 5) keep} ≤
         (n : ℝ) ^ k * Real.exp (-(n : ℝ) ^ (δ / 2) / 288) +
@@ -523,6 +592,15 @@ theorem exists_induced_spectral_certificate_whp {Ω : Type*} [MeasurableSpace Ω
   have : IsProbabilityMeasure P_meas := hProb
   have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
   have hlog_pos : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn2)
+  have hvars_nk : φ.vars.card ≤ n ^ k := by
+    have hH_nk : (H.card : ℝ) ≤ (n : ℝ) ^ k := by
+      exact_mod_cast (Finset.card_le_univ H).trans_eq (by simp [Fintype.card_fin])
+    have hnd_le1 : (n : ℝ) ^ (-δ) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast (by omega : 1 ≤ n)) (by linarith)
+    have hle : (φ.vars.card : ℝ) ≤ ((n ^ k : ℕ) : ℝ) := by
+      push_cast
+      exact hvars.trans ((mul_le_of_le_one_left (Nat.cast_nonneg _) hnd_le1).trans hH_nk)
+    exact_mod_cast hle
   let A1 : Matrix ↥φ.vars ↥φ.vars ℝ := inducedAdjMatrix φ (fun _ ↦ 1)
   have hA1_symm : A1.IsSymm := inducedAdjMatrix_isSymm φ (fun _ ↦ 1)
   have hA1_nn : ∀ S T : ↥φ.vars, 0 ≤ A1 S T := fun S T ↦ by
@@ -565,9 +643,9 @@ theorem exists_induced_spectral_certificate_whp {Ω : Type*} [MeasurableSpace Ω
     let Γ : Ω → Matrix ↥φ.vars ↥φ.vars ℝ := fun ω ↦
       Matrix.diagonal s_diag * zeroPadSubmatrix keep (inducedAdjMatrix φ (b ω)) *
         Matrix.diagonal s_diag
-    let r : ℕ := ⌈(k : ℝ) * Real.log (n : ℝ)⌉₊
+    let r : ℕ := max 1 ⌊(9 / 5 : ℝ) * ((k : ℝ) * Real.log (n : ℝ))⌋₊
     let ℓ : ℕ := 2 * r
-    have hr_ge1 : 1 ≤ r := Nat.ceil_pos.mpr (by positivity)
+    have hr_ge1 : 1 ≤ r := le_max_left 1 _
     -- Step 1: Per-row `K = 1` read-`K` Chernoff showing `D_diag u ≤ 6 * rowL1Norm A(φ) u` w.h.p.
     have hrow_tail :
         P_meas.real {ω | ¬ ∀ u ∈ keep,
@@ -914,52 +992,70 @@ theorem exists_induced_spectral_certificate_whp {Ω : Type*} [MeasurableSpace Ω
               (inv_nonneg.mpr (rowL1Norm_nonneg _ u)) (by positivity)
           _ = 16 * (n : ℝ) ^ (-δ / 2) := by ring
       · rw [Finset.sum_eq_zero fun a _ ↦ by simp [w, active, huk]]; positivity
-    let C0 : ℝ := 4 * Real.sqrt (ℓ : ℝ) * (n : ℝ) ^ (-δ / 4)
-    have hℓ_le : (ℓ : ℝ) ≤ 4 * (k : ℝ) * Real.log (n : ℝ) := by
-      have hr1 : (r : ℝ) < (k : ℝ) * Real.log (n : ℝ) + 1 := Nat.ceil_lt_add_one (by positivity)
-      have hkl : (1 / 2 : ℝ) ≤ (k : ℝ) * Real.log (n : ℝ) := by
+    let C0 : ℝ := 4 * Real.sqrt (r : ℝ) * (n : ℝ) ^ (-δ / 4)
+    have hℓ2 : (ℓ : ℝ) / 2 = (r : ℝ) := by dsimp only [ℓ]; push_cast; ring
+    have hr_le : (r : ℝ) ≤ 4 * ((k : ℝ) * Real.log (n : ℝ)) := by
+      have hx_ge : (5 / 9 : ℝ) ≤ (k : ℝ) * Real.log (n : ℝ) := by
         have hk1r : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
-        nlinarith [half_le_log_two_ic.trans
+        nlinarith [five_ninths_le_log_two_ic.trans
           (Real.log_le_log (by norm_num) (by exact_mod_cast hn2 : (2 : ℝ) ≤ (n : ℝ)))]
-      have hℓr : (ℓ : ℝ) = 2 * (r : ℝ) := by dsimp only [ℓ]; push_cast; ring
-      have hr_le : (r : ℝ) ≤ 2 * ((k : ℝ) * Real.log (n : ℝ)) := by
-        by_cases hx : (k : ℝ) * Real.log (n : ℝ) ≤ 1
-        · have : r ≤ 1 := Nat.ceil_le.mpr (by simpa using hx)
-          have : (r : ℝ) ≤ 1 := by exact_mod_cast this
-          linarith
-        · linarith
+      have hr_eq : r = ⌊(9 / 5 : ℝ) * ((k : ℝ) * Real.log (n : ℝ))⌋₊ :=
+        max_eq_right (Nat.floor_pos.mpr (by linarith))
+      have h1 : (r : ℝ) ≤ (9 / 5 : ℝ) * ((k : ℝ) * Real.log (n : ℝ)) :=
+        hr_eq ▸ Nat.floor_le (by positivity)
       linarith
-    have hsq_le : Real.sqrt (ℓ : ℝ) ≤ 2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) := by
-      calc Real.sqrt (ℓ : ℝ) ≤ Real.sqrt (4 * ((k : ℝ) * Real.log (n : ℝ))) :=
-        Real.sqrt_le_sqrt (by linarith)
+    have hsq_le : Real.sqrt (r : ℝ) ≤ 2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) := by
+      calc Real.sqrt (r : ℝ) ≤ Real.sqrt (4 * ((k : ℝ) * Real.log (n : ℝ))) :=
+            Real.sqrt_le_sqrt hr_le
         _ = 2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) := by
             rw [Real.sqrt_mul (by norm_num), show Real.sqrt 4 = 2 by
               rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
     let t_thr : ℝ := (1 / 6 : ℝ) * (n : ℝ) ^ (-δ / 5)
-    have h2C0_le : 2 * C0 ≤ (1 / 2 : ℝ) * t_thr := by
-      have hpow : (n : ℝ) ^ (δ / 20) * (n : ℝ) ^ (-δ / 4) = (n : ℝ) ^ (-δ / 5) := by
-        rw [← Real.rpow_add hn_pos]; congr 1; ring
-      dsimp only [C0, t_thr]
-      calc 2 * (4 * Real.sqrt (ℓ : ℝ) * (n : ℝ) ^ (-δ / 4))
-          ≤ 2 * (4 * (2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) * (n : ℝ) ^ (-δ / 4)) := by gcongr
-        _ = (1 / 12 : ℝ) * (192 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) * (n : ℝ) ^ (-δ / 4) := by
+    have hratio_sq : (2 * C0 / t_thr) ^ 2 ≤ (r : ℝ) / (4 * ((k : ℝ) * Real.log (n : ℝ))) := by
+      have hpow : (n : ℝ) ^ (-δ / 4) / (n : ℝ) ^ (-δ / 5) = ((n : ℝ) ^ (δ / 20))⁻¹ := by
+        rw [← Real.rpow_sub hn_pos, ← Real.rpow_neg hn_pos.le]; congr 1; ring
+      have hle : 2 * C0 / t_thr ≤
+          Real.sqrt (r : ℝ) / (2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) := by
+        have h1 : 2 * C0 / t_thr = 48 * Real.sqrt (r : ℝ) / (n : ℝ) ^ (δ / 20) := by
+          dsimp only [C0, t_thr]
+          rw [show 2 * (4 * Real.sqrt (r : ℝ) * (n : ℝ) ^ (-δ / 4)) /
+              ((1 / 6 : ℝ) * (n : ℝ) ^ (-δ / 5)) =
+            48 * Real.sqrt (r : ℝ) * ((n : ℝ) ^ (-δ / 4) / (n : ℝ) ^ (-δ / 5)) by ring, hpow]
           ring
-        _ ≤ (1 / 12 : ℝ) * (n : ℝ) ^ (δ / 20) * (n : ℝ) ^ (-δ / 4) := by gcongr
-        _ = (1 / 2 : ℝ) * ((1 / 6 : ℝ) * (n : ℝ) ^ (-δ / 5)) := by rw [mul_assoc, hpow]; ring
-    have hpair_c : (1 : ℝ) * ((ℓ : ℝ) * (16 * (n : ℝ) ^ (-δ / 2))) ≤ C0 ^ 2 := by
+        rw [h1]
+        calc 48 * Real.sqrt (r : ℝ) / (n : ℝ) ^ (δ / 20)
+            ≤ 48 * Real.sqrt (r : ℝ) / (96 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) :=
+              div_le_div_of_nonneg_left (by positivity) (by positivity) hlog
+          _ = Real.sqrt (r : ℝ) / (2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) := by ring
+      calc (2 * C0 / t_thr) ^ 2
+          ≤ (Real.sqrt (r : ℝ) / (2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)))) ^ 2 :=
+            pow_le_pow_left₀ (by positivity) hle 2
+        _ = (r : ℝ) / (4 * ((k : ℝ) * Real.log (n : ℝ))) := by
+            rw [div_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
+            norm_num
+    have hpair_c : (1 : ℝ) * (((ℓ : ℝ) / 2) * (16 * (n : ℝ) ^ (-δ / 2))) ≤ C0 ^ 2 := by
       dsimp only [C0]
-      rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity),
+      rw [hℓ2, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
         ← Real.rpow_natCast ((n : ℝ) ^ (-δ / 4)) 2, ← Real.rpow_mul hn_pos.le]
       have hrew : (-δ / 4) * (2 : ℕ) = -δ / 2 := by push_cast; ring
       rw [hrew]; linarith
-    have hsingle_c : (ℓ : ℝ) * (16 * (n : ℝ) ^ (-δ / 2)) ≤ C0 := by
+    have hsingle_c : ((ℓ : ℝ) / 2) * (16 * (n : ℝ) ^ (-δ / 2)) ≤ C0 := by
       have hC_le1 : C0 ≤ 1 := by
-        have hnd : (n : ℝ) ^ (-δ / 5) ≤ 1 :=
-          Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast (by omega : 1 ≤ n)) (by linarith)
-        dsimp only [t_thr] at h2C0_le; linarith
-      have h1 : (ℓ : ℝ) * (16 * (n : ℝ) ^ (-δ / 2)) = C0 ^ 2 := by
+        have hnd : (n : ℝ) ^ (δ / 20) * (n : ℝ) ^ (-δ / 4) ≤ 1 := by
+          rw [← Real.rpow_add hn_pos]
+          exact Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast (by omega : 1 ≤ n))
+            (by linarith)
+        calc C0 ≤ 4 * (2 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) * (n : ℝ) ^ (-δ / 4) := by
+              dsimp only [C0]; gcongr
+          _ = (8 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) * (n : ℝ) ^ (-δ / 4) := by ring
+          _ ≤ (96 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) * (n : ℝ) ^ (-δ / 4) := by
+              have := Real.sqrt_nonneg ((k : ℝ) * Real.log (n : ℝ))
+              gcongr; norm_num
+          _ ≤ (n : ℝ) ^ (δ / 20) * (n : ℝ) ^ (-δ / 4) := by gcongr
+          _ ≤ 1 := hnd
+      have h1 : ((ℓ : ℝ) / 2) * (16 * (n : ℝ) ^ (-δ / 2)) = C0 ^ 2 := by
         dsimp only [C0]
-        rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity),
+        rw [hℓ2, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
           ← Real.rpow_natCast ((n : ℝ) ^ (-δ / 4)) 2, ← Real.rpow_mul hn_pos.le]
         have hrew : (-δ / 4) * (2 : ℕ) = -δ / 2 := by push_cast; ring
         rw [hrew]; ring
@@ -971,7 +1067,7 @@ theorem exists_induced_spectral_certificate_whp {Ω : Type*} [MeasurableSpace Ω
       simp_rw [htr_eq]
       have hcard_le : (Fintype.card ↥φ.vars : ℝ) ≤ (n : ℝ) ^ k := by
         rw [Fintype.card_coe]; exact_mod_cast hvars_nk
-      exact (expected_trace_bound_single hIndep_b (fun U : ↥H ↦ hLaw_b U.1 U.2) next w cl
+      exact (expected_trace_bound_single_half hIndep_b (fun U : ↥H ↦ hLaw_b U.1 U.2) next w cl
         (fun u a ↦ by
           dsimp only [w]; split_ifs
           · exact inv_nonneg.mpr (rowL1Norm_nonneg _ u)
@@ -1047,19 +1143,7 @@ theorem exists_induced_spectral_certificate_whp {Ω : Type*} [MeasurableSpace Ω
     have hmarkov_tail : P_meas.real {ω | t_thr ≤ ‖Γ ω‖} ≤ (n : ℝ) ^ (-((1 / 3 : ℝ) * (k : ℝ))) := by
       have hm := measureReal_norm_ge_le_of_expected_trace hΓ_symm hr_ge1
         (show 0 < t_thr by positivity) hΓ_int htrace_le
-      refine hm.trans ?_
-      rw [show (n : ℝ) ^ k * (2 * C0) ^ ℓ / t_thr ^ ℓ = (n : ℝ) ^ k * (2 * C0 / t_thr) ^ ℓ by
-        rw [div_pow]; ring]
-      have hratio : 2 * C0 / t_thr ≤ 1 / 2 := (div_le_iff₀ (by positivity)).mpr (by linarith)
-      have h2l := two_pow_neg_two_mul_ceil_le_ic hn2 hk1
-      calc (n : ℝ) ^ k * (2 * C0 / t_thr) ^ ℓ
-          ≤ (n : ℝ) ^ k * (1 / 2 : ℝ) ^ ℓ :=
-            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hratio ℓ) (by positivity)
-        _ ≤ (n : ℝ) ^ k * (n : ℝ) ^ (-((4 / 3 : ℝ) * (k : ℝ))) :=
-            mul_le_mul_of_nonneg_left h2l (by positivity)
-        _ = (n : ℝ) ^ (-((1 / 3 : ℝ) * (k : ℝ))) := by
-            rw [← Real.rpow_natCast (n : ℝ) k, ← Real.rpow_add hn_pos]
-            congr 1; ring
+      exact hm.trans (induced_trace_markov_bound hn2 hk1 rfl hratio_sq)
     refine ⟨keep, ?_⟩
     have hae_signs : P_meas.real {ω | ¬ ∀ U ∈ H, b ω U = 1 ∨ b ω U = -1} = 0 := by
       have h0 : P_meas {ω | ¬ ∀ U ∈ H, b ω U = 1 ∨ b ω U = -1} = 0 :=

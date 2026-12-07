@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Nat.Squarefree
 Formalizes the lower bound for `∑_{a ∈ 𝒜(b)} τ(a) / a` (Lemma 3.4), the upper bound for
 `∑_{a ∈ 𝒜(b)} W(a) / a` (Lemma 3.5), and the resulting Cauchy–Schwarz lower bound for
 `∑_{a ∈ 𝒜(b)} L(a) / a` (eq. (3.5)) from Jeremy Schlitt, *Multiplication tables for integers
-with restricted prime factors* (`arXiv:2603.19212v1`).
+with restricted prime factors* (`arXiv:2603.19212v2`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ with restricted prime factors* (`arXiv:2603.19212v1`).
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`):
 - Lemma 3.4: `exists_blockSquarefree_tau_lower`,
   `blockSquarefree_tau_lower_of_sq_bound`
 - Lemma 3.5: `exists_blockSquarefree_closeDivisorPairs_upper`,

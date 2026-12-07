@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -31,9 +31,9 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 /-!
 # Drifting-Relevance Block Cancellation and Almost-Sure Invertibility
 
-This module formalizes Parts 1–2 of Section 5.4 (`\label{sec-drifting}`, `\label{thm-drifting}`)
+This module formalizes Parts 1–2 of Section 5.4 (Theorem 5.3)
 of Michael Bücker's "The price of a weak shadow variable: inference under nonignorable missingness
-as relevance vanishes" (`arXiv:2610.14695v1`):
+as relevance vanishes" (`arXiv:2610.14695v3`):
 
 - **Drifting-relevance empirical objects & exact block cancellation**: sample design matrix
   $\hat M_n$, missing-sieve mean $\hat v_n$, and representer weight
@@ -67,7 +67,7 @@ theorem relevanceScaleMatrix_inv_transpose_mulVec {d₁ d₂ : ℕ}
 
 section DriftingEmpirical
 
-/-- Local-to-zero relevance sequence $\rho_n = c / \sqrt{n}$ (`\label{thm-drifting}`). -/
+/-- Local-to-zero relevance sequence $\rho_n = c / \sqrt{n}$ (Theorem 5.3). -/
 @[expose] noncomputable def driftingRho (c : ℝ) (n : ℕ) : ℝ := c / Real.sqrt (n : ℝ)
 
 theorem driftingRho_def (c : ℝ) (n : ℕ) : driftingRho c n = c / Real.sqrt (n : ℝ) := rfl
@@ -229,7 +229,7 @@ private lemma drifting_block_split_sum {n : ℕ} (c : ℝ) (w S ν k : ℕ → �
        exact Finset.sum_congr rfl fun i _ ↦ by ring
   rw [hsplit, ← hinv]; ring
 
-/-- **Exact block cancellation** (`\label{sec-drifting}`): for `0 < n`, `hatM_n` and `hatv_n`
+/-- **Exact block cancellation** (Section 5.4): for `0 < n`, `hatM_n` and `hatv_n`
 factor through `D(n^{-1/2}) = relevanceScaleMatrix d₁ d₂ (√n)⁻¹`, so `n^{-1/2}` cancels
 identically in `hatq_n = [A_n, Ψ_n]⁻¹ᵀ *ᵥ (hatv₀_n, Φ_n)`. -/
 theorem drifting_block_cancellation {Ω : Type*} {d₁ d₂ : ℕ} (c : ℝ)
@@ -459,7 +459,7 @@ theorem isUnit_fromCols_iff_orthonormalComplement {d₁ d₂ : ℕ}
     _ ↔ IsUnit (U_perpᵀ * B) := and_iff_right hAtA_unit
 
 /-- Covariance matrix $\Omega := \mathrm{var}\{\mathrm{vec}(R a \nu k^{\mathrm{T}})\}$
-on column-stacked indices `Fin d₂ × (Fin d₁ ⊕ Fin d₂)` (`\label{thm-drifting}`). -/
+on column-stacked indices `Fin d₂ × (Fin d₁ ⊕ Fin d₂)` (Theorem 5.3). -/
 @[expose] noncomputable def driftingCovMatrix {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
     (P : Measure Ω) (R : Ω → ℝ) (a : Ω → Fin d₁ ⊕ Fin d₂ → ℝ) (ν : Ω → ℝ)
     (k : Ω → Fin d₂ → ℝ) :

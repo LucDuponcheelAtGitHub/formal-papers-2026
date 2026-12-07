@@ -65,15 +65,14 @@ delay and its structure in 1D swarmalators"* (`arXiv:2605.11713v1`), under stand
 
 ## Source correspondence
 
-- Section II (`\eqref{eq:x_dot}`–`\eqref{eq:theta_dot}`, `\eqref{eq:avevel}`, `\eqref{eq:Spm}`):
+- Section II (Eqs. (3)–(6)):
   `SwarmState`, `CircleSwarmState`, `toCircleState`, `sineDelayRHS`, `sineDelayZeroFreqRHS`,
   `isStepLipschitz_sineDelayRHS`, `existsUnique_global_sineDelaySol`, `nodeSpeed`, `meanSpeed`,
   `spatialPhaseMeanField`, `spatialPhaseOrderParam`.
 - Section III.A: `twoClusterState`, `spatialPhaseOrderParam_twoClusterState`, `meanSpeed_const`,
   `phaseWaveState`, `spatialPhaseOrderParam_phaseWaveState`, `uniformGridState`,
   `spatialPhaseOrderParam_uniformGridState`.
-- Appendix A (`\eqref{eq:x_dynamics}`–`\eqref{eq:theta_dynamics}`) and Appendix B
-  (`\eqref{eq:existence_sym1}`–`\eqref{eq:existence_sym2}`): `cosineDelayRHS`, `symmDelayRHS`,
+- Appendix A (Eqs. (A1)–(A2)) and Appendix B (Eqs. (B1)–(B2)): `cosineDelayRHS`, `symmDelayRHS`,
   `isStepLipschitz_cosineDelayRHS`, `isStepLipschitz_symmDelayRHS`,
   `existsUnique_global_cosineDelaySol`, `existsUnique_global_symmDelaySol`.
 
@@ -82,7 +81,7 @@ delay and its structure in 1D swarmalators"* (`arXiv:2605.11713v1`), under stand
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_11713
 
@@ -98,6 +97,7 @@ abbrev CircleSwarmState (N : ℕ) :=
   (Fin N → AddCircle (2 * Real.pi)) × (Fin N → AddCircle (2 * Real.pi))
 
 /-- Canonical quotient projection from `SwarmState N` to `CircleSwarmState N`. -/
+@[expose]
 noncomputable def toCircleState (N : ℕ) (s : SwarmState N) : CircleSwarmState N :=
   (fun i ↦ (s.1 i : AddCircle (2 * Real.pi)), fun i ↦ (s.2 i : AddCircle (2 * Real.pi)))
 
@@ -134,6 +134,7 @@ section VectorFields
 
 /-- Asymmetric sine-delayed 1D swarmalator vector field with velocities $v$ and frequencies
 $\omega$. -/
+@[expose]
 noncomputable def sineDelayRHS (N : ℕ) (v ω : Fin N → ℝ) (J K : ℝ)
     (cur del : SwarmState N) : SwarmState N :=
   (fun i ↦ v i + (J / (N : ℝ)) *
@@ -162,6 +163,7 @@ theorem sineDelayRHS_def (N : ℕ) (v ω : Fin N → ℝ) (J K : ℝ) (cur del :
         ∑ j : Fin N, Real.sin (del.2 j - cur.2 i) * Real.cos (cur.1 j - cur.1 i) := rfl
 
 /-- Zero-frequency specialization of `sineDelayRHS` ($v_i = \omega_i = 0$). -/
+@[expose]
 noncomputable def sineDelayZeroFreqRHS (N : ℕ) (J K : ℝ) (cur del : SwarmState N) : SwarmState N :=
   sineDelayRHS N 0 0 J K cur del
 
@@ -182,6 +184,7 @@ theorem sineDelayZeroFreqRHS_def (N : ℕ) (J K : ℝ) (cur del : SwarmState N) 
   simp [sineDelayZeroFreqRHS]
 
 /-- Alternative asymmetric 1D swarmalator vector field with delay in the cosine factors. -/
+@[expose]
 noncomputable def cosineDelayRHS (N : ℕ) (J K : ℝ) (cur del : SwarmState N) : SwarmState N :=
   (fun i ↦ (J / (N : ℝ)) *
      ∑ j : Fin N, Real.sin (cur.1 j - cur.1 i) * Real.cos (del.2 j - cur.2 i),
@@ -207,6 +210,7 @@ theorem cosineDelayRHS_def (N : ℕ) (J K : ℝ) (cur del : SwarmState N) :
       ∑ j : Fin N, Real.sin (cur.2 j - cur.2 i) * Real.cos (del.1 j - cur.1 i) := rfl
 
 /-- Symmetrically delayed 1D swarmalator vector field with delay in both sine and cosine. -/
+@[expose]
 noncomputable def symmDelayRHS (N : ℕ) (J K : ℝ) (cur del : SwarmState N) : SwarmState N :=
   (fun i ↦ (J / (N : ℝ)) *
      ∑ j : Fin N, Real.sin (del.1 j - cur.1 i) * Real.cos (del.2 j - cur.2 i),
@@ -367,6 +371,7 @@ theorem shift_two_pi_rel_eq {N : ℕ} {β : Type*} (f : (Fin N → ℝ) → β)
 
 /-- Lift a $2\pi$-periodic map on `Fin N → ℝ` to `Fin N → AddCircle (2 * Real.pi)` via
 `Quotient.liftOn'`. -/
+@[expose]
 noncomputable def liftCircleCoords {N : ℕ} {β : Type*} (f : (Fin N → ℝ) → β)
     (hf : ∀ (x : Fin N → ℝ) (k : Fin N → ℤ), f (fun i ↦ x i + 2 * Real.pi * (k i : ℝ)) = f x)
     (c : Fin N → AddCircle (2 * Real.pi)) : β :=
@@ -403,6 +408,7 @@ theorem liftCircleCoords_congr {N : ℕ} {β : Type*} {f₁ f₂ : (Fin N → �
   simp only [liftCircleCoords_coe, h]
 
 /-- Lift a $2\pi$-periodic function on `SwarmState N` to `CircleSwarmState N`. -/
+@[expose]
 noncomputable def liftCircleState {N : ℕ} {β : Type*} (f : SwarmState N → β)
     (hf : ∀ (s : SwarmState N) (kx kθ : Fin N → ℤ),
       f (fun i ↦ s.1 i + 2 * Real.pi * (kx i : ℝ),
@@ -446,6 +452,7 @@ theorem liftCircleState_congr {N : ℕ} {β : Type*} {f₁ f₂ : SwarmState N �
 
 /-- Lift a $2\pi$-periodic vector field on `SwarmState N` to `CircleSwarmState N` via
 `Quotient.liftOn'` on each coordinate block. -/
+@[expose]
 noncomputable def liftCircleSwarmMap (N : ℕ) (F : SwarmState N → SwarmState N → SwarmState N)
     (hF : ∀ (cur del : SwarmState N) (kx kθ mx mθ : Fin N → ℤ),
       F (fun i ↦ cur.1 i + 2 * Real.pi * (kx i : ℝ), fun i ↦ cur.2 i + 2 * Real.pi * (kθ i : ℝ))
@@ -481,6 +488,7 @@ theorem liftCircleSwarmMap_def (N : ℕ) (F : SwarmState N → SwarmState N → 
   simp only [liftCircleSwarmMap, liftCircleState_coe]
 
 /-- Induced torus vector field for `sineDelayRHS` on `CircleSwarmState N`. -/
+@[expose]
 noncomputable def circleSineDelayRHS (N : ℕ) (v ω : Fin N → ℝ) (J K : ℝ)
     (cur del : CircleSwarmState N) : SwarmState N :=
   liftCircleSwarmMap N (sineDelayRHS N v ω J K) (sineDelayRHS_shift_two_pi_int N v ω J K) cur del
@@ -499,6 +507,7 @@ theorem circleSineDelayRHS_def (N : ℕ) (v ω : Fin N → ℝ) (J K : ℝ)
   liftCircleSwarmMap_toCircleState N _ _ cur del
 
 /-- Induced torus vector field for `sineDelayZeroFreqRHS` on `CircleSwarmState N`. -/
+@[expose]
 noncomputable def circleSineDelayZeroFreqRHS (N : ℕ) (J K : ℝ)
     (cur del : CircleSwarmState N) : SwarmState N :=
   circleSineDelayRHS N 0 0 J K cur del
@@ -515,6 +524,7 @@ theorem circleSineDelayZeroFreqRHS_def (N : ℕ) (J K : ℝ) (cur del : CircleSw
   circleSineDelayRHS_toCircleState N 0 0 J K cur del
 
 /-- Induced torus vector field for `cosineDelayRHS` on `CircleSwarmState N`. -/
+@[expose]
 noncomputable def circleCosineDelayRHS (N : ℕ) (J K : ℝ)
     (cur del : CircleSwarmState N) : SwarmState N :=
   liftCircleSwarmMap N (cosineDelayRHS N J K) (cosineDelayRHS_shift_two_pi_int N J K) cur del
@@ -532,6 +542,7 @@ theorem circleCosineDelayRHS_def (N : ℕ) (J K : ℝ) (cur del : CircleSwarmSta
   liftCircleSwarmMap_toCircleState N _ _ cur del
 
 /-- Induced torus vector field for `symmDelayRHS` on `CircleSwarmState N`. -/
+@[expose]
 noncomputable def circleSymmDelayRHS (N : ℕ) (J K : ℝ)
     (cur del : CircleSwarmState N) : SwarmState N :=
   liftCircleSwarmMap N (symmDelayRHS N J K) (symmDelayRHS_shift_two_pi_int N J K) cur del
@@ -726,6 +737,7 @@ end WellPosedness
 section ObservablesAndStates
 
 /-- Euclidean speed $\sqrt{\dot{x}_i^2 + \dot{\theta}_i^2}$ of a single swarmalator. -/
+@[expose]
 noncomputable def nodeSpeed (vx vθ : ℝ) : ℝ := Real.sqrt (vx ^ 2 + vθ ^ 2)
 
 /-- Definitional unfolding of `nodeSpeed`. -/
@@ -735,6 +747,7 @@ theorem nodeSpeed_def (vx vθ : ℝ) : nodeSpeed vx vθ = Real.sqrt (vx ^ 2 + v�
 @[simp] theorem nodeSpeed_zero : nodeSpeed 0 0 = 0 := by simp [nodeSpeed]
 
 /-- Population mean speed $V = N^{-1} \sum_{i=1}^N \sqrt{\dot{x}_i^2 + \dot{\theta}_i^2}$. -/
+@[expose]
 noncomputable def meanSpeed (N : ℕ) (vel : SwarmState N) : ℝ :=
   (N : ℝ)⁻¹ * ∑ i : Fin N, nodeSpeed (vel.1 i) (vel.2 i)
 
@@ -759,6 +772,7 @@ theorem meanSpeed_const {N : ℕ} (hn : 0 < N) (ω₁ ω₂ : ℝ) :
     inv_mul_cancel_left₀ hN, nodeSpeed_def]
 
 /-- Complex spatial-phase mean field $N^{-1} \sum_{j=1}^N e^{\iota(x_j + \sigma \theta_j)}$. -/
+@[expose]
 noncomputable def spatialPhaseMeanField (N : ℕ) (s : SwarmState N) (sign : ℝ) : ℂ :=
   Dynamics.kuramotoMeanField N (fun j ↦ s.1 j + sign * s.2 j)
 
@@ -773,6 +787,7 @@ theorem spatialPhaseMeanField_def (N : ℕ) (s : SwarmState N) (sign : ℝ) :
 
 /-- Scalar spatial-phase order parameter
 $S_{\sigma} = \left|N^{-1} \sum_{j=1}^N e^{\iota(x_j + \sigma \theta_j)}\right|$. -/
+@[expose]
 noncomputable def spatialPhaseOrderParam (N : ℕ) (s : SwarmState N) (sign : ℝ) : ℝ :=
   Dynamics.kuramotoOrderParam N (fun j ↦ s.1 j + sign * s.2 j)
 
@@ -847,6 +862,7 @@ theorem spatialPhaseOrderParam_eq_one_of_linear_corr {N : ℕ} (hn : 0 < N)
     rw [spatialPhaseOrderParam_def, hfun, Dynamics.kuramotoOrderParam_const hn c]
 
 /-- Two-cluster $\pi$-state configuration $x_j = x_s + \chi_j$, $\theta_j = \theta_s + \chi_j$. -/
+@[expose]
 def twoClusterState (N : ℕ) (xs θs : ℝ) (χ : Fin N → ℝ) : SwarmState N :=
   (fun j ↦ xs + χ j, fun j ↦ θs + χ j)
 
@@ -922,6 +938,7 @@ private lemma sum_fin_exp_two_pi_mul_div_eq_zero {N : ℕ} {k : ℤ} (hk : ¬ (N
     rw [hterm]; exact hgeom.resolve_right (sub_ne_zero.mpr hz_ne)
 
 /-- Phase wave state $x_j = \theta_j = 2\pi j / N$. -/
+@[expose]
 noncomputable def phaseWaveState (N : ℕ) : SwarmState N :=
   (fun j : Fin N ↦ 2 * Real.pi * (j : ℝ) / (N : ℝ),
    fun j : Fin N ↦ 2 * Real.pi * (j : ℝ) / (N : ℝ))
@@ -963,6 +980,7 @@ theorem spatialPhaseOrderParam_phaseWaveState {N : ℕ} (hN : 3 ≤ N) :
       (Or.inr rfl) fun j ↦ by simp [phaseWaveState_fst, phaseWaveState_snd]
 
 /-- Uniform $M \times M$ lattice state $(2\pi a / M, 2\pi b / M)$ via `finProdFinEquiv.symm`. -/
+@[expose]
 noncomputable def uniformGridState (M : ℕ) : SwarmState (M * M) :=
   (fun j ↦ 2 * Real.pi * ((finProdFinEquiv.symm j).1 : ℝ) / (M : ℝ),
    fun j ↦ 2 * Real.pi * ((finProdFinEquiv.symm j).2 : ℝ) / (M : ℝ))

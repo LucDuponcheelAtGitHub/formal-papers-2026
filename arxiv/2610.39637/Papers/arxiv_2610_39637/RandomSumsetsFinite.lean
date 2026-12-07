@@ -70,9 +70,9 @@ Section 12 (`sections/integers_B.tex`) of Shisheng Li and Yong Su,
   * Lines 532–535, 575–598: random subset model, `w_U(x)`, `S_F`, events `E_{BC}`, `E_⊕`, `E_+`,
     `E_F`, `E_k`, `E_{<ω}`, analyticity/universal measurability, and invariance under finite
     modifications.
-  * `\label{IB:thm:finite}` (lines 627–634, 744–754): `thm_finite`, `thm_finite_card`,
+  * Theorem 12.3 (lines 627–634, 744–754): `thm_finite`, `thm_finite_card`,
     `thm_finite_all`, `thm_finite_thick`.
-  * `\label{IB:lem:BC}` (lines 724–738): `lem_BC`, `lem_BC_nat`.
+  * Lemma 12.9 (lines 724–738): `lem_BC`, `lem_BC_nat`.
 
 ## Formalization Notes
 
@@ -1191,13 +1191,6 @@ theorem prob_eq_one_iff_ae {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 theorem prob_eq_zero_iff_ae {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {E : Set Ω} :
     μ E = 0 ↔ ∀ᵐ ω ∂μ, ω ∉ E :=
   measure_eq_zero_iff_ae_notMem
-
-/-- For any null-measurable event `E` in a probability space, `μ E ∈ {0, 1}` iff either `E` holds
-`μ`-almost everywhere or `Eᶜ` holds `μ`-almost everywhere. -/
-theorem prob_mem_zero_one_iff_ae {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {E : Set Ω} (hE : NullMeasurableSet E μ) :
-    μ E ∈ ({0, 1} : Set ℝ≥0∞) ↔ (∀ᵐ ω ∂μ, ω ∉ E) ∨ (∀ᵐ ω ∂μ, ω ∈ E) := by
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, prob_eq_zero_iff_ae, prob_eq_one_iff_ae hE]
 
 end EventsAndMeasurability
 

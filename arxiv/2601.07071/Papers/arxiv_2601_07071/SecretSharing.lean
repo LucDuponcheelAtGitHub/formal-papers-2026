@@ -162,7 +162,7 @@ theorem publicKey_mul_sessionKey {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams
 theorem sharedSecret_independent_of_hq {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
     (ϖ₁ ϖ_q1 ϖ_q2 : SquareMatrix m) (i : Fin l) :
     sk.publicKey i * sk.sessionKey ϖ₁ ϖ_q1 = sk.publicKey i * sk.sessionKey ϖ₁ ϖ_q2 := by
-  rw [publicKey_mul_sessionKey, publicKey_mul_sessionKey]
+  rw [publicKey_mul_sessionKey sk, publicKey_mul_sessionKey sk]
 
 /-- Bijectivity of the shared secret `Sᵢ = (R_{i1} + dupRows τᵢ) ϖ₁` whenever `ϖ₁ ∈ GL_m(𝔽₂)`. -/
 theorem sharedSecret_isUnit_diffMat {m l q : ℕ} {hq : 2 ≤ q} (sk : SecretParams m l q hq)
@@ -203,7 +203,7 @@ theorem sessionBlock_mid_distinct_of_isUnit_lam {m l q : ℕ} {hq : 2 ≤ q}
   simp only [← Matrix.mul_assoc, u.inv_val, Matrix.one_mul] at h3
   exact hne h3
 
-/-! ### Case-1 Counterexamples to Literal Transformation 4 / Eq. (22) and Line 389 -/
+/-! ### Counterexamples to Literal Transformation 4 / Eq. (22) and Line 389 -/
 
 /-- Counterexample to printed Transformation 4 (lines 364, 368) and Eq. (22) (lines 385–386):
 even when `m = 2, l = 1, q = 3` and every matrix `ω₁, γ₂, λ₂, ϖ₁, ϖ_q(h₁), ϖ_q(h₂)` is
@@ -526,6 +526,19 @@ theorem linetureROMScheme_keyGen_eq {m l q t : ℕ} {M Nonce : Type} (hq : 2 ≤
   cases heq
   rfl
 
+/-- Secret keys in the support of `linetureROMScheme.keyGen` lie in `skDist.support`. -/
+theorem linetureROMScheme_keyGen_mem_support {m l q t : ℕ} {M Nonce : Type} (hq : 2 ≤ q)
+    (skDist : PMF (SecretParams m l q hq))
+    (ϖ₁Dist : PMF (GL (Fin m) (ZMod 2)))
+    (nonceDist : PMF (Fin t → Nonce))
+    {pk : Fin l → ShareMatrix m q} {sk : SecretParams m l q hq}
+    (hkeys : (pk, sk) ∈ (linetureROMScheme (M := M) hq skDist ϖ₁Dist nonceDist).keyGen.support) :
+    sk ∈ skDist.support := by
+  simp only [linetureROMScheme, PMF.mem_support_map_iff] at hkeys
+  obtain ⟨sk', hsk', heq⟩ := hkeys
+  cases heq
+  exact hsk'
+
 /-- Keys in the support of `linetureROMSchemeStrong.keyGen` satisfy `pk = sk.publicKey`. -/
 theorem linetureROMSchemeStrong_keyGen_eq {m l q t : ℕ} {M Nonce : Type} (hq : 2 ≤ q)
     (skDist : PMF (SecretParams m l q hq))
@@ -539,6 +552,20 @@ theorem linetureROMSchemeStrong_keyGen_eq {m l q t : ℕ} {M Nonce : Type} (hq :
   obtain ⟨sk', _, heq⟩ := hkeys
   cases heq
   rfl
+
+/-- Secret keys in the support of `linetureROMSchemeStrong.keyGen` lie in `skDist.support`. -/
+theorem linetureROMSchemeStrong_keyGen_mem_support {m l q t : ℕ} {M Nonce : Type} (hq : 2 ≤ q)
+    (skDist : PMF (SecretParams m l q hq))
+    (ϖ₁Dist : PMF (GL (Fin m) (ZMod 2)))
+    (nonceDist : PMF (Fin t → Nonce))
+    {pk : Fin l → ShareMatrix m q} {sk : SecretParams m l q hq}
+    (hkeys : (pk, sk) ∈
+      (linetureROMSchemeStrong (M := M) hq skDist ϖ₁Dist nonceDist).keyGen.support) :
+    sk ∈ skDist.support := by
+  simp only [linetureROMSchemeStrong, PMF.mem_support_map_iff] at hkeys
+  obtain ⟨sk', hsk', heq⟩ := hkeys
+  cases heq
+  exact hsk'
 
 /-- Every signature produced by `linetureROMScheme.sign` induces bijective shared-secret maps
 `Bᵢ ψᵥ` for all `v` and `i`. -/
@@ -844,5 +871,50 @@ theorem nondegenerateSecretParams_topEval_rightInv :
   all_goals
     simp only [Fin.sum_univ_two, Fin.sum_univ_three, nondegenerateSecretParams]
     decide
+
+/-- Explicit public kernel matrix `K = stackBlocks ![0, matA, 1]` for `nondegenerateSecretParams`,
+satisfying `lastSessionBlock K = 1` and `∀ i, nondegenerateSecretParams.publicKey i * K = 0`. -/
+theorem nondegenerateSecretParams_kernel :
+    let K : SessionMatrix 2 3 := stackBlocks ![0, Matrix.of ![![0, 1], ![1, 1]], 1]
+    lastSessionBlock (by decide) K = 1 ∧
+    ∀ i : Fin 2, nondegenerateSecretParams.publicKey i * K = 0 := by
+  intro K
+  refine ⟨?_, fun i ↦ ?_⟩
+  · rw [lastSessionBlock_stackBlocks]
+    have h2 : lastIdx (by decide : 1 ≤ 3) = 2 := Fin.ext (lastIdx_val _)
+    rw [h2]
+    rfl
+  · let eK : Fin 3 → SquareMatrix 2 := ![0, Matrix.of ![![1, 0], ![1, 1]], 1]
+    have hKeq : nondegenerateSecretParams.omega.val * K = stackBlocks eK := by
+      ext p c
+      obtain ⟨j, r⟩ := p
+      rw [SecretParams.omega_val, Matrix.mul_apply, Fintype.sum_prod_type]
+      simp only [blockDiagOmega_apply, stackBlocks_apply, K, eK]
+      fin_cases j <;> fin_cases r <;> fin_cases c <;>
+        simp only [Fin.sum_univ_three, Fin.sum_univ_two, nondegenerateSecretParams] <;> decide
+    rw [SecretParams.publicKey_apply, Matrix.mul_assoc, hKeq, SecretParams.beta_eq_concatShares,
+      concatShares_mul_stackBlocks, Fin.sum_univ_three]
+    have hblk1 : nondegenerateSecretParams.betaBlock i 1 =
+        nondegenerateSecretParams.randShare i 0 * (nondegenerateSecretParams.gamma 0).val := by
+      have hm : (1 : Fin 3) = midToFull (by decide) 0 :=
+        Fin.ext (by simp only [midToFull_val]; rfl)
+      rw [hm, nondegenerateSecretParams.betaBlock_mid]
+    have hblk2 : nondegenerateSecretParams.betaBlock i 2 =
+        nondegenerateSecretParams.randShare i 0 * nondegenerateSecretParams.lam 0 := by
+      have hl : (2 : Fin 3) = lastIdx (by decide) :=
+        Fin.ext (by simp only [lastIdx_val]; rfl)
+      rw [hl, nondegenerateSecretParams.betaBlock_last, Fin.sum_univ_one]
+    have he0 : eK 0 = 0 := rfl
+    have he1 : eK 1 = Matrix.of ![![1, 0], ![1, 1]] := rfl
+    have he2 : eK 2 = 1 := rfl
+    rw [he0, he1, he2, Matrix.mul_zero, zero_add, Matrix.mul_one, hblk1, hblk2, Matrix.mul_assoc]
+    have hgl : (nondegenerateSecretParams.gamma 0).val * Matrix.of ![![1, 0], ![1, 1]] =
+        nondegenerateSecretParams.lam 0 := by
+      ext r c
+      fin_cases r <;> fin_cases c <;>
+        simp only [nondegenerateSecretParams, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
+          Matrix.cons_val_zero, Matrix.cons_val_one] <;> decide
+    rw [hgl]
+    exact matrix_add_self _
 
 end Papers.arxiv_2601_07071

@@ -25,8 +25,8 @@ import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 /-!
 # Epidemiological and Molecular Dynamics Case Studies (`arXiv:2604.22055v1`)
 
-Formalizes Section 5.2 (`\label{C2}`, two-strain SIR epidemiological inverse problem) and
-Section 5.3 (`\label{C3}`, tetrahedral molecular configuration manifold) of `arXiv:2604.22055v1`:
+Formalizes Section 5.2 (Case Study C2, two-strain SIR epidemiological inverse problem) and
+Section 5.3 (Case Study C3, tetrahedral molecular configuration manifold) of `arXiv:2604.22055v1`:
 
 1. **Section 5.2 (`sir*`)**: Governing ODE vector field `sirVectorField` on `ℝ⁴`, reported
    incidence observation `sirOutput`, strain-swap involutions `sirSwapState` and `sirSwapParams`,
@@ -75,7 +75,7 @@ Section 5.3 (`\label{C3}`, tetrahedral molecular configuration manifold) of `arX
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), `\label{C3}`.
+  (`arXiv:2604.22055v1`), Sections 5.2–5.3 (Case Studies C2 and C3).
 
 ## Formalization Notes
 

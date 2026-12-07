@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyou Xu, Bo Zhou, "Positive discrepancy of
-   graphs far from Turán graphs", arXiv:2610.02681 (v2), https://arxiv.org/abs/2610.02681v2. Original
+   graphs far from Turán graphs", arXiv:2610.02681 (v1), https://arxiv.org/abs/2610.02681v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.LinearAlgebra.Trace.Idempotent
 # Matrix Bridges, Ordered Eigenvalues, Spectral Parts, and Subspace Trace Helpers
 
 This module provides paper-specific matrix bridges on top of canonical `Mathlib`, `TauCeti`, and
-`PaperLib` carriers for `arXiv:2610.02681v2`, proved entirely under standard Lean axioms:
+`PaperLib` carriers for `arXiv:2610.02681v1`, proved entirely under standard Lean axioms:
 
 * **Bridges for canonical matrix carriers** (`SimpleGraph.allOnesMatrix`, `Matrix.frobInner`,
   `PaperLib.Matrix.frobNorm`, `Matrix.l2OpNorm`, `Matrix.IsHermitian.posPart`,
@@ -65,7 +65,7 @@ theorem allOnesMatrix_eq_vecMulVec (V : Type*) :
   ext i j
   simp [Matrix.vecMulVec_apply]
 
-theorem isHermitian_allOnesMatrix {V : Type*} :
+private theorem isHermitian_allOnesMatrix {V : Type*} :
     (SimpleGraph.allOnesMatrix V ℝ).IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr (SimpleGraph.isSymm_allOnesMatrix V ℝ)
 
@@ -99,12 +99,12 @@ theorem frobInner_eq_trace_transpose_mul {V : Type*} [Fintype V] (M M' : Matrix 
   rw [Matrix.frobInner_def, Matrix.trace_mul_comm M M'ᵀ, ← Matrix.trace_transpose,
     Matrix.transpose_mul, Matrix.transpose_transpose]
 
-theorem frobInner_eq_trace_mul_of_isSymm_left {V : Type*} [Fintype V]
+private theorem frobInner_eq_trace_mul_of_isSymm_left {V : Type*} [Fintype V]
     {M M' : Matrix V V ℝ} (hM : M.IsSymm) :
     Matrix.frobInner M M' = (M * M').trace := by
   rw [frobInner_eq_trace_transpose_mul, hM.eq]
 
-theorem frobInner_eq_trace_mul {V : Type*} [Fintype V]
+private theorem frobInner_eq_trace_mul {V : Type*} [Fintype V]
     {M M' : Matrix V V ℝ} (hM' : M'.IsSymm) :
     Matrix.frobInner M M' = (M * M').trace := by
   rw [Matrix.frobInner_def, hM'.eq]
@@ -181,11 +181,6 @@ theorem frobNorm_submatrix_le {U V : Type*} [Fintype U] [Fintype V]
       _ ≤ ∑ q : V × V, (M q.1 q.2) ^ 2 :=
           Finset.sum_le_univ_sum_of_nonneg fun _ ↦ sq_nonneg _
   simpa [Real.sqrt_sq (PaperLib.Matrix.frobNorm_nonneg _)] using Real.sqrt_le_sqrt hsq
-
-theorem l2OpNorm_eq_norm_toEuclideanCLM {V : Type*} [Fintype V] [DecidableEq V]
-    (M : Matrix V V ℝ) :
-    Matrix.l2OpNorm M = ‖Matrix.toEuclideanCLM (n := V) (𝕜 := ℝ) M‖ := by
-  rfl
 
 section L2OpNormAPI
 

@@ -84,30 +84,30 @@ formula from Section 8 (`lines 1256–1265`) of Amit et al.,
 
 `main.tex` (`arXiv:2610.12912v1`):
 - Section 7:
-  - `\label{lem:divisibility}`: `minimalPeriod_forbProdPerm_dvd_of_iterate_eq`.
-  - `\label{lem:poss_lengths}`: `minimalPeriod_forbProdPerm_dvd_two_mul_orderOf`.
-  - `\label{lem:Ldg_formula}`, `\label{eq:L_even_d}`:
+  - Lemma 7.2: `minimalPeriod_forbProdPerm_dvd_of_iterate_eq`.
+  - Lemma 7.3: `minimalPeriod_forbProdPerm_dvd_two_mul_orderOf`.
+  - Lemma 7.4, Equation (7.6):
     `forbProdFixedCount_two_mul_eq_card_centralizer`,
     `forbProdFixedCount_two_mul_eq_sum_characterTable_mul_star`,
     `forbProdFixedCount_two_mul_eq_sum_normSq_characterTable`.
-  - `\label{lem:Ldg_formula}`, `\label{eq:L_odd_d}`:
+  - Lemma 7.4, Equation (7.7):
     `forbProdFixedCount_two_mul_add_one_eq_squareRootCount`,
     `forbProdFixedCount_two_mul_add_one_eq_sum_frobeniusSchurIndicatorRow`
     (with `TauCeti.frobeniusSchurIndicatorRow_eq_inv_mul_sum_characterTable` identifying the
     Frobenius–Schur indicator row directly from `TauCeti.characterTable`).
-  - `\label{thm:num_of_cycles_prod}`:
+  - Theorem 7.5:
     `mul_permCycleLengthCount_forbProdPerm_eq_sum_moebius`,
     `permCycleLengthCount_forbProdPerm_eq_inv_mul_sum_moebius`.
-  - `\label{eq:subsetcontainment}`:
+  - Equation (7.18):
     `forbQuot_sub_forbProd_merrifieldSimmonsIndex_eq_card_mem`,
     `mulEquiv_forbProdDigraph_merrifieldSimmonsIndex`,
     `mulEquiv_forbQuotDigraph_merrifieldSimmonsIndex`,
     `forbProdDigraph_merrifieldSimmonsIndex_of_isConj`,
     `forbQuotDigraph_merrifieldSimmonsIndex_of_isConj`.
-  - `\label{eq:idiffinlucas}`:
+  - Equation (7.17):
     `forbProdDigraph_merrifieldSimmonsIndex_eq_prod_divisors`,
     `forbQuot_sub_forbProd_merrifieldSimmonsIndex_eq`.
-  - `\label{thm:expthm}`, `\label{eq:expecG}`:
+  - Theorem 7.6, Equation (7.15):
     `momentSum_one_eq_sum_conjClasses_rep`,
     `momentSum_one_eq_sum_conjClasses`.
 - Section 8 (`lines 1256–1265`):
@@ -120,7 +120,7 @@ formula from Section 8 (`lines 1256–1265`) of Amit et al.,
 None.
 -/
 
-@[expose] public section
+public section
 
 
 namespace Papers.arxiv_2610_12912
@@ -145,7 +145,8 @@ theorem minimalPeriod_forbProdPerm_dvd_two_mul_orderOf {G : Type*} [Group G] (g 
 
 /-- The fixed-point count `L(d, g) := #{x ∈ G | (forbProdPerm G g)^[d] x = x}` for the `d`-th
 iterate of the product-forbiddance permutation `forbProdPerm G g`. -/
-noncomputable def forbProdFixedCount (G : Type*) [Group G] [Fintype G] (d : ℕ) (g : G) : ℕ := by
+@[expose] noncomputable def forbProdFixedCount (G : Type*) [Group G] [Fintype G] (d : ℕ) (g : G) :
+    ℕ := by
   classical exact #{x : G | (forbProdPerm G g)^[d] x = x}
 
 /-- Definitional characterization of `forbProdFixedCount`. -/

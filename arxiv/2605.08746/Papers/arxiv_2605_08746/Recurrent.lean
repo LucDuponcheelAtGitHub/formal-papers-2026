@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Hazelden, Laura Driscoll, Eli
    Shlizerman, Eric Shea-Brown, "The Global Empirical NTK: Self-Referential Bias and
-   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v1),
+   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v2),
    https://arxiv.org/abs/2605.08746. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 
 This module formalizes the discrete-time recurrent global-state carrier, backward time-shift
 operator, global implicit recurrent constraint, sequential unrolling equivalence, and
-multi-fixed-point recurrent weight construction of `arXiv:2605.08746v1` under standard Lean
+multi-fixed-point recurrent weight construction of `arXiv:2605.08746v2` under standard Lean
 axioms:
 
 1. **Canonical Recurrent Global-State Space (`RecurrentSpace`) and Time-Shift Operator**:
@@ -75,7 +75,7 @@ axioms:
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v1`),
+Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v2`),
 Section 3.1.1 and Appendix A.2.1:
 - `\label{subsec:recglobal}` and `\label{eqn:frec}` (`main_arxiv.tex:219-232`):
   `RecurrentSpace`, `subdiagShift`, `timeShiftDown`, `recurrentFlattenEquiv_timeShiftDown`,

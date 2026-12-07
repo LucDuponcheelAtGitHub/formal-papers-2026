@@ -1,5 +1,7 @@
 # An Eventown Result for Multisets (`arXiv:2610.21636v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *An Eventown Result for Multisets* by Anirban Banerjee and Abisek Dewan
 (`arXiv:2610.21636v1`). Every definition, lemma, theorem, and extremal-family characterization in
 the paper is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),

@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2610.00939v1` — *Counterexamples to $R$-Superlinear Convergence of Cyclic Steepest Descent*
+# Formalization of `arXiv:2610.00939v2` — *Counterexamples to $R$-Superlinear Convergence of Cyclic Steepest Descent*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Counterexamples to $R$-Superlinear Convergence of Cyclic Steepest Descent*
 - **Authors**: Yu Li and Qihang Wang
 - **Copyright**: Copyright © 2026 Yu Li and Qihang Wang (retained under the Creative Commons Attribution 4.0 International License)
-- **Source**: [https://arxiv.org/abs/2610.00939](https://arxiv.org/abs/2610.00939) (`arXiv:2610.00939v1`, 2026-10-15; local LaTeX source in `main.tex`)
+- **Source**: [https://arxiv.org/abs/2610.00939](https://arxiv.org/abs/2610.00939) (`arXiv:2610.00939v2`, 2026-10-15; local LaTeX source in `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical deed [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), full legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided "as-is" and without warranties of any kind, as set forth in Section 5 of the `CC BY 4.0` legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2610_00939.lean` and `Papers/arxiv_2610_00939/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from `arXiv:2610.00939v1`, translating its mathematical definitions, statements, and proofs into machine-checked Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.

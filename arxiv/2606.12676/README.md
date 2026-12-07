@@ -1,5 +1,7 @@
 # A Calculus of Apartness over Separoids (`arXiv:2606.12676`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Faruk Alpay and Baris Basaran, *"A Calculus of Apartness over Separoids: Effective Convex Representation, Stratified Conservativity, and the Complexity of Entailment"* (`arXiv:2606.12676v1`). All 34 core definitions, lemmas, propositions, theorems, and corollaries (together with the worked examples and formalizable remarks) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), including an unconditional proof of the Strausz–Bracho dimension `|E| - 1` representation theorem used in Theorem 4.17.
 
 ## Source & Attribution

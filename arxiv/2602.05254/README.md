@@ -1,5 +1,7 @@
 # Algebraic Capsets (`arXiv:2602.05254`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Cassie Grace and José Felipe Voloch, *Algebraic capsets*
 (`arXiv:2602.05254`).
 
@@ -88,7 +90,7 @@ counterexamples and verified counterparts.
 - **Title**: *Algebraic capsets*
 - **Authors**: Cassie Grace and José Felipe Voloch
 - **Copyright**: Copyright © 2026 Cassie Grace and José Felipe Voloch (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2602.05254 (`arXiv:2602.05254`, `arXiv math.CO`, dated `2026-03-09` in `SOURCE_LICENSE.txt`)
+- **Source**: https://arxiv.org/abs/2602.05254 (`arXiv:2602.05254v2`, `arXiv math.CO`, dated `2026-03-09` in `SOURCE_LICENSE.txt`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Per Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode), the original work and this adaptation are provided as-is, without warranties or representations of any kind.
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2602_05254.lean` and `Papers/arxiv_2602_05254/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`merged.tex`). No endorsement by or affiliation with the original authors or copyright holders is implied.

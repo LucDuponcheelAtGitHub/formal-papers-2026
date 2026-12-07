@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2610.33262v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Fangyuan Lin, Noah Krever, Jakub Černý, and Lily Xu, *"Not All Mislabels Are Equal: Efficient Task-Aware Auditing with Confidence Sequences"*, [`arXiv:2610.33262v2`](https://arxiv.org/abs/2610.33262) (`stat.ME`, 2026), constructed strictly inside `namespace Papers.arxiv_2610_33262` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

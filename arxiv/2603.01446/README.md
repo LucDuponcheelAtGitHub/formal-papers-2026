@@ -1,13 +1,15 @@
-# Non-Archimedean Tarski-Maligranda Inequalities (`arXiv:2603.01446v1`)
+# Non-Archimedean Tarski-Maligranda Inequalities (`arXiv:2603.01446v2`)
 
-Formalization in Lean 4 (`v4.36.0`) of K. Mahesh Krishna, *Non-Archimedean Tarski-Maligranda Inequalities* (`arXiv:2603.01446v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s or imported megatheorems.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of K. Mahesh Krishna, *Non-Archimedean Tarski-Maligranda Inequalities* (`arXiv:2603.01446v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s or imported megatheorems.
 
 ## Source & Attribution
 
 - **Title**: Non-Archimedean Tarski-Maligranda Inequalities
 - **Author**: K. Mahesh Krishna (School of Mathematics and Natural Sciences, Chanakya University Global Campus, Bengaluru, India)
 - **Copyright**: Copyright © 2026 K. Mahesh Krishna (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2603.01446v1 (`arXiv:2603.01446v1`, `math.FA`, staged e-print dated `2026-05-11` in `SOURCE_LICENSE.txt` and `MALIGRANDA.tex`)
+- **Source**: https://arxiv.org/abs/2603.01446v2 (`arXiv:2603.01446v2`, `math.FA`, staged e-print dated `2026-05-11` in `SOURCE_LICENSE.txt` and `MALIGRANDA.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical deed https://creativecommons.org/licenses/by/4.0/ and full legal code https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The original paper is provided on an "as-is" and "as-available" basis without warranties or representations of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2603_01446/` and `Papers/arxiv_2603_01446.lean`, together with `README.md`, are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2603.01446v1`. No endorsement by, or affiliation with, the original author is implied.

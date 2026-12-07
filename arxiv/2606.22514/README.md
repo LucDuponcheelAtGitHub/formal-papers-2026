@@ -1,5 +1,7 @@
 # PI-DOSnet: A Physics-Informed Deep Operator-Splitting Network for Evolution Partial Differential Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical architecture, physics-informed loss functionals, iterative long-time inference criterion, von Neumann linear stability analysis, low-order Taylor approximation error bounds, and analytical benchmark PDE identities from Jizu Huang, Yue Qian, and Tao Zhou, *PI-DOSnet: A Physics-Informed Deep Operator-Splitting Network for Evolution Partial Differential Equations* (`arXiv:2606.22514v1`).
 
 ## Formalization Notes

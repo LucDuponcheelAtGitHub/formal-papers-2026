@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Alexandrov, "Duck hunting with
-   quantum mechanics", arXiv:2608.00579 (v1), https://arxiv.org/abs/2608.00579v1. Original paper
+   quantum mechanics", arXiv:2608.00579 (v3), https://arxiv.org/abs/2608.00579v3. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ This module evaluates the purely imaginary complex-branch $\alpha$- and $\beta$-
 in the central-diamond no-fold regime (`IsNoFoldDiamond A B`, `|A| + |B| < 1`), proves the
 third-kind Legendre addition identity and residue conservation `I_β_im - I_α_im = π B`, and
 establishes the negative-`A` symmetry from Section 2.4 and Appendix D of
-`main.tex` (`arXiv:2608.00579v1`, lines 374–376, 1017):
+`main.tex` (`arXiv:2608.00579v3`, lines 374–376, 1017):
 
 1. `rsjNfpDiamondAlphaImag_eq_legendre` and `rsjNfpDiamondBetaImag_eq_legendre`: exact Legendre
    evaluations at `k_α = √(rsjKAlphaSq A B) ∈ (0, 1)`.

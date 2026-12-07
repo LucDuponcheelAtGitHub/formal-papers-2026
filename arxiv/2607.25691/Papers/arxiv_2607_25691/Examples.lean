@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuerong Bian, Xu Xu,
 "Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces",
-arXiv:2607.25691 (v1), https://arxiv.org/abs/2607.25691v1. Original paper copyright (c) 2026
+arXiv:2607.25691 (v2), https://arxiv.org/abs/2607.25691v2. Original paper copyright (c) 2026
 Yuerong Bian, Xu Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ Constructs the standard $6$-valent triangular lattice `intGridSurface` on `â„¤ Ã
 piecewise hyperbolic metrics, non-constant $\ell^2$ perturbed initial conformal factors, and an
 explicit degenerate conformal factor yielding a generalized piecewise hyperbolic metric, jointly
 witnessing all hypotheses of the short-time existence, short-time uniqueness, and long-time
-existence theorems (`arXiv:2607.25691v1`).
+existence theorems (`arXiv:2607.25691v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ existence theorems (`arXiv:2607.25691v1`).
 ## Source correspondence
 
 Provides concrete infinite-surface models and non-vacuity benchmarks for Yuerong Bian and Xu Xu,
-*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v1`:
+*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v2`:
 - Section 1.1 (`IsInfTriangulatedSurface`, `vertexDegree`, `IsPHMetric`, `hyperCombCurvature`,
   `IsHyperUniformlyNondegenerate`):
   `intGridSurface`, `intGridEquilateralPHMetric`, `intGridPerturbedInit`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonino Favano, Mohammadamin Baniasadi,
    Ian Zieder, Luca Barletta, Alex Dytso, "The Binomial Channel: On Capacity, Optimal Inputs,
-   and Beta-Binomial Approximation", arXiv:2607.02683 (v1), https://arxiv.org/abs/2607.02683v1.
+   and Beta-Binomial Approximation", arXiv:2607.02683 (v2), https://arxiv.org/abs/2607.02683v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ capacity upper bound (Theorem 3, Section V-A and Appendix F), upper-bound differ
 capacity gap bounds (Proposition 6, Section V-C), and exact $C(n) = \frac{1}{2}
 \log\frac{n\pi}{2e} + o(1)$ and $\exp(C(n)) = \Theta(\sqrt{n})$ scaling for Favano,
 Baniasadi, Zieder, Barletta, and Dytso, *The Binomial Channel: On Capacity, Optimal Inputs, and
-Beta-Binomial Approximation* (`arXiv:2607.02683v1`), formalized under standard Lean axioms.
+Beta-Binomial Approximation* (`arXiv:2607.02683v2`), formalized under standard Lean axioms.
 -/
 
 public section

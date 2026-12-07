@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talitha Nauta, Richard Pates, "Computing
-   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v1),
+   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v2),
    https://arxiv.org/abs/2603.05239, DOI: https://doi.org/10.1109/LCSYS.2026.3700680. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2603_05239.BehavioralHankel
 public import Papers.arxiv_2603_05239.StateSpaceSRG
 
+import Papers.arxiv_2603_05239.AvailableStorageKYP
 import PaperLib.Optimization.Conic.SProcedure
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import TauCeti.LinearAlgebra.Matrix.DotProduct
@@ -22,10 +23,10 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 /-!
 # Data-Driven Gain LMIs and Scaled Relative Graphs from Noise-Free Trajectories
 
-Formalizes Section III (`sec:trajectories`, Theorem 2 `thm:LMIs_extended`, equations
-`eq:LMI_max_extended` and `eq:LMI_min_extended`, and Remarks 1–2) of Talitha Nauta and Richard
-Pates, *Computing Scaled Relative Graphs of Discrete-time LTI Systems from Data*,
-`arXiv:2603.05239v1`.
+Formalizes Section III (`sections/results.tex:172-252`, Theorem 2 at
+`sections/results.tex:221-238`, Eqs. (29) and (32) at `sections/results.tex:223-235`, and
+Remarks 2–3 at `sections/results.tex:245-252`) of Talitha Nauta and Richard Pates, *Computing
+Scaled Relative Graphs of Discrete-time LTI Systems from Data*, `arXiv:2603.05239v2`.
 
 ## Main declarations
 
@@ -39,24 +40,28 @@ Pates, *Computing Scaled Relative Graphs of Discrete-time LTI Systems from Data*
   `exists_symm_dataMaxGainLMI_iff`, `exists_symm_dataMinGainLMI_iff`: exact equivalences between
   data-driven and state-space gain LMIs (`Koch22`, Theorems 1 & 5, Remarks 1 & 8).
 - `iSup_maxGain_truncL2Op_eq_dataLMI`, `iInf_minGain_truncL2Op_eq_dataLMI`,
-  `maxGain_l2Op_eq_dataLMI`, `minGain_l2Op_eq_dataLMI`: Theorem 2 (`thm:LMIs_extended`).
-- `setLimit_linearSRG_truncL2Op_eq_dataLMI`, `closure_linearSRG_l2Op_eq_dataLMI`: Remark 1
-  output-shifted data-driven SRG formulas.
+  `maxGain_l2Op_eq_dataLMI`, `minGain_l2Op_eq_dataLMI`: Theorem 2 (`sections/results.tex:221-238`).
+- `setLimit_linearSRG_truncL2Op_eq_dataLMI`, `closure_linearSRG_l2Op_eq_dataLMI`: Remark 2
+  output-shifted data-driven SRG formulas (`sections/results.tex:245-247`).
 - `iSup_maxGain_truncL2Op_eq_dataLMI_stateDim`, `iInf_minGain_truncL2Op_eq_dataLMI_stateDim`,
   `maxGain_l2Op_eq_dataLMI_stateDim`, `minGain_l2Op_eq_dataLMI_stateDim`,
   `setLimit_linearSRG_truncL2Op_eq_dataLMI_stateDim`,
-  `closure_linearSRG_l2Op_eq_dataLMI_stateDim`: Remark 2 state-dimension lag upper bound `l = n`.
+  `closure_linearSRG_l2Op_eq_dataLMI_stateDim`: Remark 3 state-dimension lag upper bound `l = n`
+  (`sections/results.tex:249-252`).
 - `exists_dataDrivenSRG_witness`: minimal two-state joint non-vacuity and sharpness witness.
 
 ## Source correspondence
 
-Corresponds to Section III (`sec:trajectories`, Theorem 2 `thm:LMIs_extended`, and Remarks 1–2) of
-Talitha Nauta and Richard Pates, *Computing Scaled Relative Graphs of Discrete-time LTI Systems
-from Data*, `arXiv:2603.05239v1`.
+Corresponds to Section III (`sections/results.tex:172-252`, Theorem 2 at
+`sections/results.tex:221-238`, and Remarks 2–3 at `sections/results.tex:245-252`) of Talitha
+Nauta and Richard Pates, *Computing Scaled Relative Graphs of Discrete-time LTI Systems from Data*,
+`arXiv:2603.05239v2`.
 
 ## Formalization Notes
 
-None.
+The Remark 3 specializations (`*_stateDim`, setting `l = n`) carry the explicit non-degeneracy
+hypothesis `1 ≤ n`, matching Definition 4 (`sections/results.tex:193`), which defines lag
+over `l ∈ {1, 2, 3, ...}`.
 -/
 
 public section
@@ -70,7 +75,7 @@ namespace Papers.arxiv_2603_05239
 
 section DataGainLMIs
 
-/-- Data-driven maximum-gain LMI matrix (`eq:LMI_max_extended`):
+/-- Data-driven maximum-gain LMI matrix (Eq. (29), `sections/results.tex:223`):
 `Ξ_+ᵀ P Ξ_+ - Ξᵀ P Ξ + Y_Ξᵀ Y_Ξ - γ² U_Ξᵀ U_Ξ`. -/
 def dataMaxGainLMI {m : ℕ} (u y : ℕ → Fin m → ℝ) (l N : ℕ)
     (P : Matrix ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ)
@@ -86,7 +91,7 @@ theorem dataMaxGainLMI_def {m : ℕ} (u y : ℕ → Fin m → ℝ) (l N : ℕ)
       (dataXiPlus u y l N)ᵀ * P * dataXiPlus u y l N - (dataXi u y l N)ᵀ * P * dataXi u y l N +
         (dataYXi y l N)ᵀ * dataYXi y l N - (γ ^ 2) • ((dataUXi u l N)ᵀ * dataUXi u l N) := by rfl
 
-/-- Data-driven minimum-gain LMI matrix (`eq:LMI_min_extended`):
+/-- Data-driven minimum-gain LMI matrix (Eq. (32), `sections/results.tex:230`):
 `Ξ_+ᵀ P Ξ_+ - Ξᵀ P Ξ - Y_Ξᵀ Y_Ξ + ζ² U_Ξᵀ U_Ξ`. -/
 def dataMinGainLMI {m : ℕ} (u y : ℕ → Fin m → ℝ) (l N : ℕ)
     (P : Matrix ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ)
@@ -210,7 +215,8 @@ theorem exists_stateReconstruct_of_isLagUpperBound {n m l : ℕ}
         x (k + l) = M *ᵥ extendedStateVec u y l (k + l) := by
   let O := observabilityBlockMat sys.A sys.C l
   have hinj : Function.Injective O.mulVec :=
-    (Matrix.rank_eq_card_iff_mulVec_injective O).mp (hlag.2.trans (Fintype.card_fin n).symm)
+    (Matrix.rank_eq_card_iff_mulVec_injective O).mp
+      (((isLagUpperBound_iff sys.A sys.C l).mp hlag).2.trans (Fintype.card_fin n).symm)
   have hPos : (Oᵀ * O).PosDef := Matrix.PosDef.conjTranspose_mul_self O hinj
   have hdet : IsUnit (Oᵀ * O).det := (Matrix.isUnit_iff_isUnit_det _).mp hPos.isUnit
   let L : Matrix (Fin n) (Fin l × Fin m) ℝ := (Oᵀ * O)⁻¹ * Oᵀ
@@ -618,7 +624,7 @@ private lemma transpose_mul_mul_isSymm {R C : Type*} [Fintype R] {P : Matrix R R
   rw [Matrix.IsSymm]
   simp only [Matrix.transpose_mul, Matrix.transpose_transpose, hP.eq, Matrix.mul_assoc]
 
-private lemma transpose_mul_mul_posSemidef {R C : Type*} [Fintype R] [Finite C]
+private lemma transpose_mul_mul_posSemidef {R C : Type*} [Fintype R]
     {P : Matrix R R ℝ} (hP : P.PosSemidef) (M : Matrix R C ℝ) : (Mᵀ * P * M).PosSemidef := by
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using hP.conjTranspose_mul_mul_same M
 
@@ -672,7 +678,7 @@ private lemma zeroPadLeft_traj {n m : ℕ} (sys : StateSpaceSystem n m) (l : ℕ
   intro uPad
   have hx_lo : ∀ t ≤ l, stateSeq sys 0 uPad t = 0 := by
     intro t ht; induction t with
-    | zero => rfl
+    | zero => simp [stateSeq_zero]
     | succ t ih => rw [stateSeq_succ, ih (by omega)]; simp [uPad, show t < l by omega]
   have hy_lo : ∀ t < l, outputSeq sys 0 uPad t = 0 := fun t ht ↦ by
     rw [outputSeq_apply, hx_lo t (le_of_lt ht)]; simp [uPad, ht]
@@ -717,7 +723,8 @@ private lemma telescope_data_dissipation {n m l N : ℕ} (sys : StateSpaceSystem
         extendedStateVec uPad yPad l (k + l) ⬝ᵥ (P *ᵥ extendedStateVec uPad yPad l (k + l)) +
         q * (outputSeq sys 0 u₀ k ⬝ᵥ outputSeq sys 0 u₀ k) + r * (u₀ k ⬝ᵥ u₀ k) ≤ 0 := fun k ↦ by
     obtain ⟨α, hXi, hXiP, hU, hY⟩ := exists_dataXi_mulVec_eq sys hCtrl hx hy hPE
-      (stateSeq sys 0 uPad) uPad yPad k (fun _ ↦ rfl) (fun t ↦ outputSeq_apply sys 0 uPad t)
+      (stateSeq sys 0 uPad) uPad yPad k (fun _ ↦ stateSeq_succ sys 0 uPad _)
+      (fun t ↦ outputSeq_apply sys 0 uPad t)
     have h := hData α
     have hu_k : uPad (k + l) = u₀ k := by simp [uPad, show ¬ (k + l < l) by omega]
     have hy_k : yPad (k + l) = outputSeq sys 0 u₀ k := hy_hi k
@@ -818,7 +825,10 @@ private lemma invSystem_real_traj {n m : ℕ} {sys : StateSpaceSystem n m} (hD :
     abel
   intro k
   induction k with
-  | zero => exact ⟨rfl, step 0 rfl⟩
+  | zero =>
+    have h0 : stateSeq sys 0 (outputSeq sys.invSystem 0 y) 0 = stateSeq sys.invSystem 0 y 0 := by
+      simp [stateSeq_zero]
+    exact ⟨h0, step 0 h0⟩
   | succ k ih =>
     have hsucc : stateSeq sys 0 (outputSeq sys.invSystem 0 y) (k + 1) =
         stateSeq sys.invSystem 0 y (k + 1) := by
@@ -866,7 +876,8 @@ private lemma exists_posSemidef_minGainLMI_of_truncGain {n m : ℕ} (sys : State
       Finset.sum_congr rfl fun k _ ↦ by rw [(invSystem_real_traj hD y k).2]
     rw [hy_eq] at h; rwa [inv_pow, sq_abs, inv_mul_eq_div, le_div_iff₀ hζ2, mul_comm]
   obtain ⟨Ptilde, hPtilde, hLMI_inv⟩ :=
-    exists_posSemidef_maxGainLMI_of_truncGain sys.invSystem (isMinimal_invSystem hD hmin).1
+    exists_posSemidef_maxGainLMI_of_truncGain sys.invSystem
+      ((StateSpaceSystem.isMinimal_iff sys.invSystem).mp (isMinimal_invSystem hD hmin)).1
       (|ζ|⁻¹) hInvGain
   obtain ⟨P, hP, hLMI_abs⟩ :=
     (minGainLMI_iff_maxGainLMI_invSystem hD hζ_abs).mpr ⟨Ptilde, hPtilde, hLMI_inv⟩
@@ -946,11 +957,12 @@ theorem exists_posSemidef_dataMaxGainLMI_iff {n m l N : ℕ} (sys : StateSpaceSy
   constructor
   · rintro ⟨P_ext, hPext, hData⟩
     have hPsymm := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hPext).1
-    refine exists_posSemidef_maxGainLMI_of_truncGain sys hmin.1 γ fun K u₀ ↦ ?_
+    refine exists_posSemidef_maxGainLMI_of_truncGain sys
+      ((StateSpaceSystem.isMinimal_iff sys).mp hmin).1 γ fun K u₀ ↦ ?_
     let uPad : ℕ → Fin m → ℝ := fun t ↦ if t < l then 0 else u₀ (t - l)
     let ξK := extendedStateVec uPad (outputSeq sys 0 uPad) l (K + l)
-    have htel := telescope_data_dissipation sys hmin.1 hx hy hPE P_ext 1 (-(γ ^ 2))
-      (dataMaxGainLMI_dissipation hPsymm hData) u₀ K
+    have htel := telescope_data_dissipation sys ((StateSpaceSystem.isMinimal_iff sys).mp hmin).1
+      hx hy hPE P_ext 1 (-(γ ^ 2)) (dataMaxGainLMI_dissipation hPsymm hData) u₀ K
     have hV_nn : 0 ≤ ξK ⬝ᵥ (P_ext *ᵥ ξK) :=
       (Matrix.posSemidef_iff_dotProduct_mulVec.mp hPext).2 ξK
     simp only [one_mul, neg_mul, ← sub_eq_add_neg, Finset.sum_sub_distrib,
@@ -981,8 +993,8 @@ theorem exists_posSemidef_dataMinGainLMI_iff {n m l N : ℕ} (sys : StateSpaceSy
     refine exists_posSemidef_minGainLMI_of_truncGain sys hmin ζ fun K u₀ ↦ ?_
     let uPad : ℕ → Fin m → ℝ := fun t ↦ if t < l then 0 else u₀ (t - l)
     let ξK := extendedStateVec uPad (outputSeq sys 0 uPad) l (K + l)
-    have htel := telescope_data_dissipation sys hmin.1 hx hy hPE P_ext (-1) (ζ ^ 2)
-      (dataMinGainLMI_dissipation hPsymm hData) u₀ K
+    have htel := telescope_data_dissipation sys ((StateSpaceSystem.isMinimal_iff sys).mp hmin).1
+      hx hy hPE P_ext (-1) (ζ ^ 2) (dataMinGainLMI_dissipation hPsymm hData) u₀ K
     have hV_nn : 0 ≤ ξK ⬝ᵥ (P_ext *ᵥ ξK) :=
       (Matrix.posSemidef_iff_dotProduct_mulVec.mp hPext).2 ξK
     simp only [neg_mul, one_mul, Finset.sum_add_distrib, Finset.sum_neg_distrib,
@@ -1009,8 +1021,9 @@ theorem exists_symm_dataMaxGainLMI_iff {n m l N : ℕ} (sys : StateSpaceSystem n
         P_ss.IsSymm ∧ (-maxGainLMI sys P_ss γ).PosSemidef) := by
   constructor
   · rintro ⟨P_ext, hPsymm, hData⟩
-    refine exists_symm_maxGainLMI_of_l2Gain sys hmin.1 γ fun u₀ hu hy₀ ↦ ?_
-    linarith [l2_supply_of_data_dissipation sys hmin.1 hx hy hPE P_ext 1 (-(γ ^ 2))
+    have hCtrl := ((StateSpaceSystem.isMinimal_iff sys).mp hmin).1
+    refine exists_symm_maxGainLMI_of_l2Gain sys hCtrl γ fun u₀ hu hy₀ ↦ ?_
+    linarith [l2_supply_of_data_dissipation sys hCtrl hx hy hPE P_ext 1 (-(γ ^ 2))
       (dataMaxGainLMI_dissipation hPsymm hData) hu hy₀]
   · rintro ⟨P_ss, hPsymm, hLMI⟩
     obtain ⟨M, hM⟩ := dataMaxGainLMI_pullback sys hlag hx hy hPsymm hLMI
@@ -1032,8 +1045,9 @@ theorem exists_symm_dataMinGainLMI_iff {n m l N : ℕ} (sys : StateSpaceSystem n
         P_ss.IsSymm ∧ (-minGainLMI sys P_ss ζ).PosSemidef) := by
   constructor
   · rintro ⟨P_ext, hPsymm, hData⟩
-    refine exists_symm_minGainLMI_of_l2Gain sys hmin.1 ζ fun u₀ hu hy₀ ↦ ?_
-    linarith [l2_supply_of_data_dissipation sys hmin.1 hx hy hPE P_ext (-1) (ζ ^ 2)
+    have hCtrl := ((StateSpaceSystem.isMinimal_iff sys).mp hmin).1
+    refine exists_symm_minGainLMI_of_l2Gain sys hCtrl ζ fun u₀ hu hy₀ ↦ ?_
+    linarith [l2_supply_of_data_dissipation sys hCtrl hx hy hPE P_ext (-1) (ζ ^ 2)
       (dataMinGainLMI_dissipation hPsymm hData) hu hy₀]
   · rintro ⟨P_ss, hPsymm, hLMI⟩
     obtain ⟨M, hM⟩ := dataMinGainLMI_pullback sys hlag hx hy hPsymm hLMI
@@ -1041,11 +1055,11 @@ theorem exists_symm_dataMinGainLMI_iff {n m l N : ℕ} (sys : StateSpaceSystem n
 
 end LMIEquivalences
 
-/-! ### Section 4: Theorem 2 (`thm:LMIs_extended`) and Remarks 1–2 -/
+/-! ### Section 4: Theorem 2 (`sections/results.tex:221-238`) and Remarks 2–3 -/
 
 section Theorem2AndRemarks
 
-/-- **Theorem 2 (`thm:LMIs_extended`, part 1 — truncated maximum gain)**:
+/-- **Theorem 2 (part 1 — truncated maximum gain, `sections/results.tex:221-228`)**:
 `lim_{τ → ∞} maxGain(T^τ)` equals `inf {γ ≥ 0 | ∃ P ⪰ 0, dataMaxGainLMI u y l N P γ ⪯ 0}`. -/
 theorem iSup_maxGain_truncL2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
     {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
@@ -1060,10 +1074,10 @@ theorem iSup_maxGain_truncL2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSyste
   rw [iSup_maxGain_truncL2Op_eq sys hmin]
   exact iInf_congr fun γ ↦ by rw [exists_posSemidef_dataMaxGainLMI_iff sys hmin hlag hx hy hPE γ]
 
-/-- **Theorem 2 (`thm:LMIs_extended`, part 2 — truncated minimum gain)**:
+/-- **Theorem 2 (part 2 — truncated minimum gain, `sections/results.tex:221-235`)**:
 `lim_{τ → ∞} minGain(T^τ)` equals `sup {ζ ≥ 0 | ∃ P ⪰ 0, dataMinGainLMI u y l N P ζ ⪯ 0}`. -/
 theorem iInf_minGain_truncL2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
     (hlag : IsLagUpperBound sys.A sys.C l)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
@@ -1072,10 +1086,10 @@ theorem iInf_minGain_truncL2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSyste
       ⨆ (ζ : ℝ≥0) (_ : ∃ P : Matrix ((Fin l × Fin m) ⊕ (Fin l × Fin m))
           ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ,
         P.PosSemidef ∧ (-dataMinGainLMI u y l N P ζ).PosSemidef), (ζ : ℝ≥0∞) := by
-  rw [iInf_minGain_truncL2Op_eq sys hm hmin]
+  rw [iInf_minGain_truncL2Op_eq sys hmin]
   exact iSup_congr fun ζ ↦ by rw [exists_posSemidef_dataMinGainLMI_iff sys hmin hlag hx hy hPE ζ]
 
-/-- **Theorem 2 (`thm:LMIs_extended`, part 3 — infinite-horizon maximum gain)**:
+/-- **Theorem 2 (part 3 — infinite-horizon maximum gain, `sections/results.tex:221-238`)**:
 `maxGain(T)` equals `inf {γ ≥ 0 | ∃ P = Pᵀ, dataMaxGainLMI u y l N P γ ⪯ 0}`. -/
 theorem maxGain_l2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
     {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
@@ -1090,10 +1104,10 @@ theorem maxGain_l2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
   rw [maxGain_l2Op_eq sys hmin]
   exact iInf_congr fun γ ↦ by rw [exists_symm_dataMaxGainLMI_iff sys hmin hlag hx hy hPE γ]
 
-/-- **Theorem 2 (`thm:LMIs_extended`, part 4 — infinite-horizon minimum gain)**:
+/-- **Theorem 2 (part 4 — infinite-horizon minimum gain, `sections/results.tex:221-238`)**:
 `minGain(T)` equals `sup {ζ ≥ 0 | ∃ P = Pᵀ, dataMinGainLMI u y l N P ζ ⪯ 0}`. -/
 theorem minGain_l2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
     (hlag : IsLagUpperBound sys.A sys.C l)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
@@ -1102,7 +1116,7 @@ theorem minGain_l2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
       ⨆ (ζ : ℝ≥0) (_ : ∃ P : Matrix ((Fin l × Fin m) ⊕ (Fin l × Fin m))
           ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ,
         P.IsSymm ∧ (-dataMinGainLMI u y l N P ζ).PosSemidef), (ζ : ℝ≥0∞) := by
-  rw [minGain_l2Op_eq sys hm hmin]
+  rw [minGain_l2Op_eq sys hmin]
   exact iSup_congr fun ζ ↦ by rw [exists_symm_dataMinGainLMI_iff sys hmin hlag hx hy hPE ζ]
 
 private lemma shiftOutput_output_eq {n m N : ℕ} (sys : StateSpaceSystem n m)
@@ -1114,8 +1128,9 @@ private lemma shiftOutput_output_eq {n m N : ℕ} (sys : StateSpaceSystem n m)
       Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
     abel
 
-/-- **Remark 1 (truncated maximum gain of `T^τ - α I`)**: replacing `y_k` by `y_k - α • u_k` in the
-data matrices computes `lim_{τ → ∞} maxGain(T^τ - α I)`. -/
+/-- **Remark 2 (truncated maximum gain of `T^τ - α I`, `sections/results.tex:245-247`)**:
+replacing `y_k` by `y_k - α • u_k` in the data matrices computes
+`lim_{τ → ∞} maxGain(T^τ - α I)`. -/
 theorem iSup_maxGain_truncL2Op_sub_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
     {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
     (hlag : IsLagUpperBound sys.A sys.C l)
@@ -1129,13 +1144,15 @@ theorem iSup_maxGain_truncL2Op_sub_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceS
         P.PosSemidef ∧ (-dataMaxGainLMI u (fun k ↦ y k - α • u k) l N P γ).PosSemidef),
         (γ : ℝ≥0∞) := by
   simp_rw [← truncL2Op_shiftOutput sys _ α]
-  exact iSup_maxGain_truncL2Op_eq_dataLMI (sys.shiftOutput α) (isMinimal_shiftOutput hmin α) hlag
-    hx (shiftOutput_output_eq sys hy α) hPE
+  exact iSup_maxGain_truncL2Op_eq_dataLMI (sys.shiftOutput α) (isMinimal_shiftOutput hmin α)
+    (by simpa [isLagUpperBound_iff] using hlag) (by simpa using hx)
+    (shiftOutput_output_eq sys hy α) hPE
 
-/-- **Remark 1 (truncated minimum gain of `T^τ - α I`)**: replacing `y_k` by `y_k - α • u_k` in the
-data matrices computes `lim_{τ → ∞} minGain(T^τ - α I)`. -/
+/-- **Remark 2 (truncated minimum gain of `T^τ - α I`, `sections/results.tex:245-247`)**:
+replacing `y_k` by `y_k - α • u_k` in the data matrices computes
+`lim_{τ → ∞} minGain(T^τ - α I)`. -/
 theorem iInf_minGain_truncL2Op_sub_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
     (hlag : IsLagUpperBound sys.A sys.C l)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
@@ -1147,11 +1164,12 @@ theorem iInf_minGain_truncL2Op_sub_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceS
         P.PosSemidef ∧ (-dataMinGainLMI u (fun k ↦ y k - α • u k) l N P ζ).PosSemidef),
         (ζ : ℝ≥0∞) := by
   simp_rw [← truncL2Op_shiftOutput sys _ α]
-  exact iInf_minGain_truncL2Op_eq_dataLMI (sys.shiftOutput α) hm (isMinimal_shiftOutput hmin α)
-    hlag hx (shiftOutput_output_eq sys hy α) hPE
+  exact iInf_minGain_truncL2Op_eq_dataLMI (sys.shiftOutput α) (isMinimal_shiftOutput hmin α)
+    (by simpa [isLagUpperBound_iff] using hlag) (by simpa using hx)
+    (shiftOutput_output_eq sys hy α) hPE
 
-/-- **Remark 1 (infinite-horizon maximum gain of `T - α I`)**: replacing `y_k` by `y_k - α • u_k`
-in the data matrices computes `maxGain(T - α I)`. -/
+/-- **Remark 2 (infinite-horizon maximum gain of `T - α I`, `sections/results.tex:245-247`)**:
+replacing `y_k` by `y_k - α • u_k` in the data matrices computes `maxGain(T - α I)`. -/
 theorem maxGain_l2Op_sub_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
     {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
     (hlag : IsLagUpperBound sys.A sys.C l)
@@ -1163,13 +1181,14 @@ theorem maxGain_l2Op_sub_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
           ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ,
         P.IsSymm ∧ (-dataMaxGainLMI u (fun k ↦ y k - α • u k) l N P γ).PosSemidef), (γ : ℝ≥0∞) := by
   rw [← l2Op_shiftOutput sys α]
-  exact maxGain_l2Op_eq_dataLMI (sys.shiftOutput α) (isMinimal_shiftOutput hmin α) hlag hx
+  exact maxGain_l2Op_eq_dataLMI (sys.shiftOutput α) (isMinimal_shiftOutput hmin α)
+    (by simpa [isLagUpperBound_iff] using hlag) (by simpa using hx)
     (shiftOutput_output_eq sys hy α) hPE
 
-/-- **Remark 1 (infinite-horizon minimum gain of `T - α I`)**: replacing `y_k` by `y_k - α • u_k`
-in the data matrices computes `minGain(T - α I)`. -/
+/-- **Remark 2 (infinite-horizon minimum gain of `T - α I`, `sections/results.tex:245-247`)**:
+replacing `y_k` by `y_k - α • u_k` in the data matrices computes `minGain(T - α I)`. -/
 theorem minGain_l2Op_sub_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
     (hlag : IsLagUpperBound sys.A sys.C l)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
@@ -1179,14 +1198,15 @@ theorem minGain_l2Op_sub_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
           ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ,
         P.IsSymm ∧ (-dataMinGainLMI u (fun k ↦ y k - α • u k) l N P ζ).PosSemidef), (ζ : ℝ≥0∞) := by
   rw [← l2Op_shiftOutput sys α]
-  exact minGain_l2Op_eq_dataLMI (sys.shiftOutput α) hm (isMinimal_shiftOutput hmin α) hlag hx
+  exact minGain_l2Op_eq_dataLMI (sys.shiftOutput α) (isMinimal_shiftOutput hmin α)
+    (by simpa [isLagUpperBound_iff] using hlag) (by simpa using hx)
     (shiftOutput_output_eq sys hy α) hPE
 
-/-- **Data-Driven SRG Characterization of `lim_{τ → ∞} SRG(T^τ)` (Theorem 2 + Remark 1 +
+/-- **Data-Driven SRG Characterization of `lim_{τ → ∞} SRG(T^τ)` (Theorem 2 + Remark 2 +
 Corollary 1)**: expresses `lim_{τ → ∞} SRG(T^τ)` purely from a single noise-free trajectory
 `(u_k, y_k)_{k=0}^{N-1}` via output-shifted data LMIs with `P ⪰ 0`. -/
 theorem setLimit_linearSRG_truncL2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
     (hlag : IsLagUpperBound sys.A sys.C l)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
@@ -1201,16 +1221,16 @@ theorem setLimit_linearSRG_truncL2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpac
           ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ,
           P.PosSemidef ∧ (-dataMaxGainLMI u (fun k ↦ y k - α • u k) l N P γ).PosSemidef),
           (γ : ℝ≥0∞)) := by
-  rw [setLimit_linearSRG_truncL2Op sys hm]
+  rw [setLimit_linearSRG_truncL2Op sys]
   exact iInter_congr fun α ↦ by
-    rw [iInf_minGain_truncL2Op_sub_eq_dataLMI sys hm hmin hlag hx hy hPE α,
+    rw [iInf_minGain_truncL2Op_sub_eq_dataLMI sys hmin hlag hx hy hPE α,
       iSup_maxGain_truncL2Op_sub_eq_dataLMI sys hmin hlag hx hy hPE α]
 
-/-- **Data-Driven SRG Characterization of `cl SRG(T)` (Theorem 2 + Remark 1 + Corollary 1)**:
+/-- **Data-Driven SRG Characterization of `cl SRG(T)` (Theorem 2 + Remark 2 + Corollary 1)**:
 expresses `cl SRG(T)` purely from a single noise-free trajectory `(u_k, y_k)_{k=0}^{N-1}` via
 output-shifted data LMIs with symmetric `P`. -/
 theorem closure_linearSRG_l2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hmin : sys.IsMinimal)
     (hlag : IsLagUpperBound sys.A sys.C l)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
@@ -1225,13 +1245,14 @@ theorem closure_linearSRG_l2Op_eq_dataLMI {n m l N : ℕ} (sys : StateSpaceSyste
           ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ,
           P.IsSymm ∧ (-dataMaxGainLMI u (fun k ↦ y k - α • u k) l N P γ).PosSemidef),
           (γ : ℝ≥0∞)) := by
-  rw [closure_linearSRG_l2Op sys hm]
+  rw [closure_linearSRG_l2Op sys]
   exact iInter_congr fun α ↦ by
-    rw [minGain_l2Op_sub_eq_dataLMI sys hm hmin hlag hx hy hPE α,
+    rw [minGain_l2Op_sub_eq_dataLMI sys hmin hlag hx hy hPE α,
       maxGain_l2Op_sub_eq_dataLMI sys hmin hlag hx hy hPE α]
 
-/-- **Remark 2 (`l = n` specialization for truncated maximum gain)**:
-for `1 ≤ n`, choosing `l = n` requires persistency of excitation of order `2 * n + 1`. -/
+/-- **Remark 3 (`l = n` specialization for truncated maximum gain,
+`sections/results.tex:249-252`)**: for `1 ≤ n`, choosing `l = n` requires persistency of
+excitation of order `2 * n + 1`. -/
 theorem iSup_maxGain_truncL2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpaceSystem n m)
     {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hmin : sys.IsMinimal)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
@@ -1241,11 +1262,12 @@ theorem iSup_maxGain_truncL2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpa
       ⨅ (γ : ℝ≥0) (_ : ∃ P : Matrix ((Fin n × Fin m) ⊕ (Fin n × Fin m))
           ((Fin n × Fin m) ⊕ (Fin n × Fin m)) ℝ,
         P.PosSemidef ∧ (-dataMaxGainLMI u y n N P γ).PosSemidef), (γ : ℝ≥0∞) :=
-  iSup_maxGain_truncL2Op_eq_dataLMI sys hmin (isLagUpperBound_stateDim hn hmin.2) hx hy hPE
+  iSup_maxGain_truncL2Op_eq_dataLMI sys hmin
+    (isLagUpperBound_stateDim hn ((StateSpaceSystem.isMinimal_iff sys).mp hmin).2) hx hy hPE
 
-/-- **Remark 2 (`l = n` specialization for truncated minimum gain)**. -/
+/-- **Remark 3 (`l = n` specialization for truncated minimum gain)**. -/
 theorem iInf_minGain_truncL2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hmin : sys.IsMinimal)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
     (hPE : IsPersistentlyExciting u N (n + n + 1)) :
@@ -1253,9 +1275,10 @@ theorem iInf_minGain_truncL2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpa
       ⨆ (ζ : ℝ≥0) (_ : ∃ P : Matrix ((Fin n × Fin m) ⊕ (Fin n × Fin m))
           ((Fin n × Fin m) ⊕ (Fin n × Fin m)) ℝ,
         P.PosSemidef ∧ (-dataMinGainLMI u y n N P ζ).PosSemidef), (ζ : ℝ≥0∞) :=
-  iInf_minGain_truncL2Op_eq_dataLMI sys hm hmin (isLagUpperBound_stateDim hn hmin.2) hx hy hPE
+  iInf_minGain_truncL2Op_eq_dataLMI sys hmin
+    (isLagUpperBound_stateDim hn ((StateSpaceSystem.isMinimal_iff sys).mp hmin).2) hx hy hPE
 
-/-- **Remark 2 (`l = n` specialization for infinite-horizon maximum gain)**. -/
+/-- **Remark 3 (`l = n` specialization for infinite-horizon maximum gain)**. -/
 theorem maxGain_l2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpaceSystem n m)
     {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hmin : sys.IsMinimal)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
@@ -1265,11 +1288,12 @@ theorem maxGain_l2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpaceSystem n
       ⨅ (γ : ℝ≥0) (_ : ∃ P : Matrix ((Fin n × Fin m) ⊕ (Fin n × Fin m))
           ((Fin n × Fin m) ⊕ (Fin n × Fin m)) ℝ,
         P.IsSymm ∧ (-dataMaxGainLMI u y n N P γ).PosSemidef), (γ : ℝ≥0∞) :=
-  maxGain_l2Op_eq_dataLMI sys hmin (isLagUpperBound_stateDim hn hmin.2) hx hy hPE
+  maxGain_l2Op_eq_dataLMI sys hmin
+    (isLagUpperBound_stateDim hn ((StateSpaceSystem.isMinimal_iff sys).mp hmin).2) hx hy hPE
 
-/-- **Remark 2 (`l = n` specialization for infinite-horizon minimum gain)**. -/
+/-- **Remark 3 (`l = n` specialization for infinite-horizon minimum gain)**. -/
 theorem minGain_l2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hmin : sys.IsMinimal)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
     (hPE : IsPersistentlyExciting u N (n + n + 1)) :
@@ -1277,11 +1301,12 @@ theorem minGain_l2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpaceSystem n
       ⨆ (ζ : ℝ≥0) (_ : ∃ P : Matrix ((Fin n × Fin m) ⊕ (Fin n × Fin m))
           ((Fin n × Fin m) ⊕ (Fin n × Fin m)) ℝ,
         P.IsSymm ∧ (-dataMinGainLMI u y n N P ζ).PosSemidef), (ζ : ℝ≥0∞) :=
-  minGain_l2Op_eq_dataLMI sys hm hmin (isLagUpperBound_stateDim hn hmin.2) hx hy hPE
+  minGain_l2Op_eq_dataLMI sys hmin
+    (isLagUpperBound_stateDim hn ((StateSpaceSystem.isMinimal_iff sys).mp hmin).2) hx hy hPE
 
-/-- **Remark 2 (`l = n` specialization for `lim_{τ → ∞} SRG(T^τ)`)**. -/
+/-- **Remark 3 (`l = n` specialization for `lim_{τ → ∞} SRG(T^τ)`)**. -/
 theorem setLimit_linearSRG_truncL2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hmin : sys.IsMinimal)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
     (hPE : IsPersistentlyExciting u N (n + n + 1)) :
@@ -1295,11 +1320,12 @@ theorem setLimit_linearSRG_truncL2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : St
           ((Fin n × Fin m) ⊕ (Fin n × Fin m)) ℝ,
           P.PosSemidef ∧ (-dataMaxGainLMI u (fun k ↦ y k - α • u k) n N P γ).PosSemidef),
           (γ : ℝ≥0∞)) :=
-  setLimit_linearSRG_truncL2Op_eq_dataLMI sys hm hmin (isLagUpperBound_stateDim hn hmin.2) hx hy hPE
+  setLimit_linearSRG_truncL2Op_eq_dataLMI sys hmin
+    (isLagUpperBound_stateDim hn ((StateSpaceSystem.isMinimal_iff sys).mp hmin).2) hx hy hPE
 
-/-- **Remark 2 (`l = n` specialization for `cl SRG(T)`)**. -/
+/-- **Remark 3 (`l = n` specialization for `cl SRG(T)`)**. -/
 theorem closure_linearSRG_l2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpaceSystem n m)
-    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hm : 0 < m) (hmin : sys.IsMinimal)
+    {x : ℕ → Fin n → ℝ} {u y : ℕ → Fin m → ℝ} (hn : 1 ≤ n) (hmin : sys.IsMinimal)
     (hx : ∀ k < N, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k)
     (hy : ∀ k < N, y k = sys.C *ᵥ x k + sys.D *ᵥ u k)
     (hPE : IsPersistentlyExciting u N (n + n + 1)) :
@@ -1313,7 +1339,8 @@ theorem closure_linearSRG_l2Op_eq_dataLMI_stateDim {n m N : ℕ} (sys : StateSpa
           ((Fin n × Fin m) ⊕ (Fin n × Fin m)) ℝ,
           P.IsSymm ∧ (-dataMaxGainLMI u (fun k ↦ y k - α • u k) n N P γ).PosSemidef),
           (γ : ℝ≥0∞)) :=
-  closure_linearSRG_l2Op_eq_dataLMI sys hm hmin (isLagUpperBound_stateDim hn hmin.2) hx hy hPE
+  closure_linearSRG_l2Op_eq_dataLMI sys hmin
+    (isLagUpperBound_stateDim hn ((StateSpaceSystem.isMinimal_iff sys).mp hmin).2) hx hy hPE
 
 end Theorem2AndRemarks
 
@@ -1363,6 +1390,7 @@ theorem exists_dataDrivenSRG_witness :
       Finset.sum_range_succ, Finset.sum_range_one]
     ext i; fin_cases i <;> simp [sys, Matrix.mulVec, Matrix.mul_apply, dotProduct]
   have hLag2 : IsLagUpperBound sys.A sys.C 2 := by
+    rw [isLagUpperBound_iff]
     refine ⟨by decide, ?_⟩
     have hinj : Function.Injective (observabilityBlockMat sys.A sys.C 2).mulVec := fun x₁ x₂ h ↦ by
       ext i; fin_cases i
@@ -1371,9 +1399,9 @@ theorem exists_dataDrivenSRG_witness :
           congrFun h (1, 0)
     exact ((Matrix.rank_eq_card_iff_mulVec_injective _).mpr hinj).trans (Fintype.card_fin 2)
   have hObs : Matrix.IsObservable sys.A sys.C := isObservable_of_isLagUpperBound hLag2
-  have hmin : sys.IsMinimal := ⟨hCtrl, hObs⟩
+  have hmin : sys.IsMinimal := (StateSpaceSystem.isMinimal_iff sys).mpr ⟨hCtrl, hObs⟩
   have hNotLag1 : ¬ IsLagUpperBound sys.A sys.C 1 := by
-    rintro ⟨_, hrank⟩
+    intro h1; obtain ⟨_, hrank⟩ := (isLagUpperBound_iff sys.A sys.C 1).mp h1
     have hinj : Function.Injective (observabilityBlockMat sys.A sys.C 1).mulVec :=
       (Matrix.rank_eq_card_iff_mulVec_injective _).mp (by simpa using hrank)
     have h1 := congrFun (hinj (by
@@ -1397,19 +1425,19 @@ theorem exists_dataDrivenSRG_witness :
     · simpa [show i.1 + (4 - i.1) = 4 by omega] using hvj
     · intro k _ hki; simp [show k.1 + (4 - i.1) ≠ 4 from fun h ↦ hki (Fin.ext (by omega))]
     · exact fun h ↦ False.elim (h (Finset.mem_univ i))
-  have hx : ∀ k < 9, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k := fun _ _ ↦ rfl
+  have hx : ∀ k < 9, x (k + 1) = sys.A *ᵥ x k + sys.B *ᵥ u k := fun k _ ↦ stateSeq_succ sys x₀ u k
   have hy : ∀ k < 9, y k = sys.C *ᵥ x k + sys.D *ᵥ u k := fun k _ ↦ outputSeq_apply sys x₀ u k
-  have hMaxLMI_one : (-maxGainLMI sys 1 1).PosSemidef := by
-    refine (neg_symm_posSemidef_iff (maxGainLMI_isSymm Matrix.isSymm_one 1)).mpr fun v ↦ ?_
-    rw [← Sum.elim_comp_inl_inr v, quadForm_maxGainLMI_eq]
-    simp [sys, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; linarith
-  have hMinLMI_neg_one : (-minGainLMI sys (-1) 1).PosSemidef := by
-    refine (neg_symm_posSemidef_iff (minGainLMI_isSymm Matrix.isSymm_one.neg 1)).mpr fun v ↦ ?_
-    rw [← Sum.elim_comp_inl_inr v, quadForm_minGainLMI_eq]
-    simp [sys, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; linarith
-  have htrunc_le : (⨆ τ : ℕ, maxGain (truncL2Op sys (τ + 1))) ≤ 1 := by
-    rw [iSup_maxGain_truncL2Op_eq sys hmin]
-    exact iInf₂_le (1 : ℝ≥0) ⟨1, Matrix.PosSemidef.one, by simpa using hMaxLMI_one⟩
+  have hMaxLMI_one : (-maxGainLMI sys 1 1).PosSemidef :=
+    (neg_symm_posSemidef_iff (maxGainLMI_isSymm Matrix.isSymm_one 1)).mpr fun v ↦ by
+      rw [← Sum.elim_comp_inl_inr v, quadForm_maxGainLMI_eq]
+      simp [sys, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; linarith
+  have hMinLMI_neg_one : (-minGainLMI sys (-1) 1).PosSemidef :=
+    (neg_symm_posSemidef_iff (minGainLMI_isSymm Matrix.isSymm_one.neg 1)).mpr fun v ↦ by
+      rw [← Sum.elim_comp_inl_inr v, quadForm_minGainLMI_eq]
+      simp [sys, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; linarith
+  have htrunc_le : (⨆ τ : ℕ, maxGain (truncL2Op sys (τ + 1))) ≤ 1 :=
+    (iSup_maxGain_truncL2Op_eq sys hmin).symm ▸
+      iInf₂_le (1 : ℝ≥0) ⟨1, Matrix.PosSemidef.one, by simpa using hMaxLMI_one⟩
   let g : ℕ → Fin 1 → ℂ := fun k ↦ if k < 1 then (fun _ ↦ 1) else 0
   have hg_sum : Summable (fun k : ℕ ↦ ∑ i : Fin 1, ‖g k i‖ ^ 2) :=
     summable_trunc_vec (τ := 1) (fun _ _ ↦ (1 : ℂ))
@@ -1419,56 +1447,52 @@ theorem exists_dataDrivenSRG_witness :
       rw [mem_truncatedL2Seqℂ_iff]; intro k hk; ext i; simp [g, show k ≠ 0 by omega]
     let uℂ : (truncL2Op sys 3).domain := ⟨l2SeqOfVec g hg_sum, hg_mem⟩
     have hu_norm : ‖(uℂ : L2Seqℂ 1)‖ = 1 := by
-      rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, one_pow,
-        ← truncIncl_apply 1 3 uℂ, norm_truncIncl_apply 1 3 uℂ, norm_sq_truncatedL2Seq_eq 3 uℂ,
-        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
-      simp [uℂ, g, l2SeqToVec_apply]
+      have hsq := norm_sq_truncatedL2Seq_eq 3 (⟨uℂ.1, hg_mem⟩ : TruncatedL2Seqℂ 1 3)
+      rw [← Submodule.norm_coe ⟨uℂ.1, hg_mem⟩, Finset.sum_range_succ, Finset.sum_range_succ,
+        Finset.sum_range_one] at hsq
+      nlinarith [norm_nonneg (uℂ : L2Seqℂ 1), show ‖(uℂ : L2Seqℂ 1)‖ ^ 2 = 1 by
+        simpa [uℂ, g, l2SeqToVec_apply] using hsq]
     have hy_norm : ‖truncL2Op sys 3 uℂ‖ = 1 := by
       rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, one_pow, norm_sq_truncL2Op_apply,
         Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
       simp [sys, uℂ, g, Matrix.mulVec, Matrix.mul_apply, dotProduct]
-    have hu_ne : (uℂ : L2Seqℂ 1) ≠ 0 := by rw [← norm_ne_zero_iff, hu_norm]; exact one_ne_zero
-    simpa [hu_norm, hy_norm] using le_maxGain hu_ne
+    simpa [hu_norm, hy_norm] using
+      le_maxGain (by rw [← norm_ne_zero_iff, hu_norm]; exact one_ne_zero : (uℂ : L2Seqℂ 1) ≠ 0)
   have htrunc_min : (⨅ τ : ℕ, minGain (truncL2Op sys (τ + 1))) = 0 := by
     refine le_antisymm ((iInf_le _ 0).trans ?_) bot_le
     have hg_mem : l2SeqOfVec g hg_sum ∈ TruncatedL2Seqℂ 1 1 := by
       rw [mem_truncatedL2Seqℂ_iff]; intro k hk; ext i; simp [g, show k ≠ 0 by omega]
     let uℂ : (truncL2Op sys 1).domain := ⟨l2SeqOfVec g hg_sum, hg_mem⟩
     have hu_norm : ‖(uℂ : L2Seqℂ 1)‖ = 1 := by
-      rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, one_pow,
-        ← truncIncl_apply 1 1 uℂ, norm_truncIncl_apply 1 1 uℂ, norm_sq_truncatedL2Seq_eq 1 uℂ,
-        Finset.sum_range_one]
-      simp [uℂ, g, l2SeqToVec_apply]
+      have hsq := norm_sq_truncatedL2Seq_eq 1 (⟨uℂ.1, hg_mem⟩ : TruncatedL2Seqℂ 1 1)
+      rw [← Submodule.norm_coe ⟨uℂ.1, hg_mem⟩, Finset.sum_range_one] at hsq
+      nlinarith [norm_nonneg (uℂ : L2Seqℂ 1), show ‖(uℂ : L2Seqℂ 1)‖ ^ 2 = 1 by
+        simpa [uℂ, g, l2SeqToVec_apply] using hsq]
     have hy_norm : ‖truncL2Op sys 1 uℂ‖ = 0 := by
-      rw [← sq_eq_sq₀ (norm_nonneg _) le_rfl, zero_pow two_ne_zero, norm_sq_truncL2Op_apply,
-        Finset.sum_range_one]
+      rw [← sq_eq_sq₀ (norm_nonneg _) le_rfl, zero_pow two_ne_zero, norm_sq_truncL2Op_apply]
       simp [sys]
-    have hu_ne : (uℂ : L2Seqℂ 1) ≠ 0 := by rw [← norm_ne_zero_iff, hu_norm]; exact one_ne_zero
-    simpa [hu_norm, hy_norm] using minGain_le hu_ne
-  have hl2_max_le : maxGain (l2Op sys) ≤ 1 := by
-    rw [maxGain_l2Op_eq sys hmin]
-    exact iInf₂_le (1 : ℝ≥0) ⟨1, Matrix.isSymm_one, by simpa using hMaxLMI_one⟩
-  have hl2_min_ge : (1 : ℝ≥0∞) ≤ minGain (l2Op sys) := by
-    rw [minGain_l2Op_eq sys (by decide) hmin]
-    exact le_iSup₂ (f := fun (ζ : ℝ≥0)
+    simpa [hu_norm, hy_norm] using minGain_le (u := uℂ)
+      (by rw [← norm_ne_zero_iff, hu_norm]; exact one_ne_zero)
+  have hl2_max_le : maxGain (l2Op sys) ≤ 1 :=
+    (maxGain_l2Op_eq sys hmin).symm ▸
+      iInf₂_le (1 : ℝ≥0) ⟨1, Matrix.isSymm_one, by simpa using hMaxLMI_one⟩
+  have hl2_min_ge : (1 : ℝ≥0∞) ≤ minGain (l2Op sys) :=
+    (minGain_l2Op_eq sys hmin).symm ▸ le_iSup₂ (f := fun (ζ : ℝ≥0)
       (_ : ∃ P : Matrix (Fin 2) (Fin 2) ℝ, P.IsSymm ∧ (-minGainLMI sys P ζ).PosSemidef) ↦
         (ζ : ℝ≥0∞)) (1 : ℝ≥0) ⟨-1, Matrix.isSymm_one.neg, by simpa using hMinLMI_neg_one⟩
   have hl2_min_le_max : minGain (l2Op sys) ≤ maxGain (l2Op sys) := by
     have hl2_ne_bot : (l2Op sys).domain ≠ ⊥ := fun hbot ↦
       not_finiteDimensional_l2Op_domain sys (by decide) (by rw [hbot]; infer_instance)
     obtain ⟨u₀, hu₀⟩ := exists_unit_mem_of_ne_bot hl2_ne_bot
-    have hu₀_ne : (u₀ : L2Seqℂ 1) ≠ 0 := by rw [← norm_ne_zero_iff, hu₀]; exact one_ne_zero
-    exact (minGain_le hu₀_ne).trans (le_maxGain hu₀_ne)
+    exact (minGain_le (by rw [← norm_ne_zero_iff, hu₀]; exact one_ne_zero)).trans
+      (le_maxGain (by rw [← norm_ne_zero_iff, hu₀]; exact one_ne_zero))
   refine ⟨sys, x, u, y, hmin, hx0_ne, hSysLag, hLag2, hx, hy, hPE, ?_, ?_, ?_, ?_⟩
   · rw [← iSup_maxGain_truncL2Op_eq_dataLMI sys hmin hLag2 hx hy hPE]
     exact le_antisymm htrunc_le htrunc_ge
-  · rw [← iInf_minGain_truncL2Op_eq_dataLMI sys (by decide) hmin hLag2 hx hy hPE]
-    exact htrunc_min
+  · rw [← iInf_minGain_truncL2Op_eq_dataLMI sys hmin hLag2 hx hy hPE]; exact htrunc_min
   · rw [← maxGain_l2Op_eq_dataLMI sys hmin hLag2 hx hy hPE]
     exact le_antisymm hl2_max_le (hl2_min_ge.trans hl2_min_le_max)
-  · rw [← minGain_l2Op_eq_dataLMI sys (by decide) hmin hLag2 hx hy hPE]
+  · rw [← minGain_l2Op_eq_dataLMI sys hmin hLag2 hx hy hPE]
     exact le_antisymm (hl2_min_le_max.trans hl2_max_le) hl2_min_ge
-
 end BenchmarkWitness
-
 end Papers.arxiv_2603_05239

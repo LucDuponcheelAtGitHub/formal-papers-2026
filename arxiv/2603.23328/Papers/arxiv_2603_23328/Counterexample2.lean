@@ -55,10 +55,10 @@ Vector Flows Conjecture* (`arXiv:2603.23328` / `arXiv:2603.23328v1`), under stan
 
 ## Source correspondence
 
-- `\label{sec:ce2}` (13 pruned great-circle triples, full induced triple structure on the 36-point
-  set, impossibility of a nowhere-zero $5$-flow labeling, disproof of `\label{conj2}`, and
-  existence of a nowhere-zero $6$-flow labeling attaining $\pm 5$) together with the mod-$k$ flow
-  observation in the final remarks: `ce2Triple`, `ce2Triple_isEquidistantGreatCircleTriple`,
+- Section 3.2 (*Counterexample 2*, 13 pruned great-circle triples, full induced triple structure on
+  the 36-point set, impossibility of a nowhere-zero $5$-flow labeling, disproof of Conjecture 1.2,
+  and existence of a nowhere-zero $6$-flow labeling attaining $\pm 5$) together with the mod-$k$
+  flow observation in the final remarks: `ce2Triple`, `ce2Triple_isEquidistantGreatCircleTriple`,
   `ce2UnorderedTriples`, `mem_ce2UnorderedTriples_iff`, `card_ce2UnorderedTriples`,
   `ce2SphereTriples_ncard`, `not_exists_ce2_zmod5_flow`,
   `not_exists_isSphereNowhereZeroKFlowOn_counterexample2Set_five`,

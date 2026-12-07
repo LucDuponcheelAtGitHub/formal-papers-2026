@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Meddaugh, Elyssa Stephens,
-   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v1),
+   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v2),
    https://arxiv.org/abs/2608.28845. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.Topology.Connected.TautCover
 /-!
 # Preliminaries for Bi-Shadowing on Connected Graphoids
 
-Paper-specific preliminaries for `arXiv:2608.28845v1` (*Shadowing and inverse shadowing in
+Paper-specific preliminaries for `arXiv:2608.28845v2` (*Shadowing and inverse shadowing in
 spaces retractable onto graphs* by Jonathan Meddaugh and Elyssa Stephens), building on the reusable
 dynamical systems and continuum-topology modules in `PaperLib`:
 
@@ -38,7 +38,7 @@ dynamical systems and continuum-topology modules in `PaperLib`:
 ## Source correspondence
 
 - Compiled source: `Genericity_of_Shadowing_2-UpdatedforArxive.tex`
-  (`arXiv:2608.28845v1`, Section 2):
+  (`arXiv:2608.28845v2`, Section 2):
   - Retraction approximation lemma (, Lemma 2.1, lines 158–160):
     `Papers.arxiv_2608_28845.graphoidApproximationLemma`
   - Pattern of $f$ with respect to $\mathcal{U}$ (Definition 2.2, lines 167–169):

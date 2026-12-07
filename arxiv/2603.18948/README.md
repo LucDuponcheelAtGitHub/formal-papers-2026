@@ -1,5 +1,7 @@
 # Improvement on the Erdős–Kleitman Conjecture via the KKL Theorem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gennian Ge, Jialuo Wang, and Zixiang Xu, *"Improvement on the Erdős-Kleitman conjecture via the KKL theorem"* (`arXiv:2603.18948v1`).
 
 ## Source & Attribution

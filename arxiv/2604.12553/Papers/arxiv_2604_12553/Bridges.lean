@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Junyao Pan, "A note on the horizontal class transposition group", arXiv:2604.12553,
-https://arxiv.org/abs/2604.12553. Original paper copyright (c) 2026 the author(s), licensed under
+Junyao Pan, "A note on the horizontal class transposition group", arXiv:2604.12553v1,
+https://arxiv.org/abs/2604.12553v1. Original paper copyright (c) 2026 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -11,7 +11,7 @@ README.md. -/
 public import Papers.arxiv_2604_12553.Preliminaries
 
 /-!
-# Bridges, Single-Log Bridges, and Transitivity (`arXiv:2604.12553`)
+# Bridges, Single-Log Bridges, and Transitivity (`arXiv:2604.12553v1`)
 
 This module develops bridges, single-log bridges, bridge piers, and bridge-mediated
 transitivity for the canonical prefix subgroups `ctPrefixN` and `ctPrefixPk` acting on
@@ -72,19 +72,19 @@ transitivity for the canonical prefix subgroups `ctPrefixN` and `ctPrefixPk` act
 ## Source correspondence
 
 - `CT-5.tex`:
-  - `\label{pan2-3}`: `exists_isBridge`.
-  - `\label{pan2-4}`: `remark_pan2_4_left`, `remark_pan2_4_right`,
+  - Proposition 2.6: `exists_isBridge`.
+  - Remark 2.7: `remark_pan2_4_left`, `remark_pan2_4_right`,
     `isLeftSingleBridgePier_iff`, `isRightSingleBridgePier_iff`.
-  - `\label{pan2-5}`: `prop_pan2_5_left`, `prop_pan2_5_right`,
+  - Proposition 2.8: `prop_pan2_5_left`, `prop_pan2_5_right`,
     `at_most_one_isRightSingleBridgePier`.
-  - `\label{pan2-6}`: `lemma_pan2_6` (via `isPretransitive_of_block_bridges`).
+  - Lemma 2.9: `lemma_pan2_6` (via `isPretransitive_of_block_bridges`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_12553
 
@@ -95,7 +95,7 @@ open Equiv Equiv.Perm
 /-- The `p ^ k`-block `pkBlock n p k j` is a **bridge** between `nBlock n p i` and
 `nBlock n p (i + 1)` if `i + 1 < p`, `j < lcmUpTo n / p ^ (k - 1)`, and `pkBlock n p k j`
 intersects both `nBlock n p i` and `nBlock n p (i + 1)`. -/
-def IsBridge (n p k i j : ℕ) : Prop :=
+@[expose] def IsBridge (n p k i j : ℕ) : Prop :=
   i + 1 < p ∧ j < lcmUpTo n / p ^ (k - 1) ∧
     (pkBlock n p k j ∩ nBlock n p i).Nonempty ∧
     (pkBlock n p k j ∩ nBlock n p (i + 1)).Nonempty
@@ -118,7 +118,7 @@ theorem isBridge_iff (n p k i j : ℕ) :
 /-- `pkBlock n p k j` is a **left single-log bridge** of `nBlock n p i` and
 `nBlock n p (i + 1)` if it is a bridge meeting `nBlock n p i` in `1` element and
 `nBlock n p (i + 1)` in `p ^ k - 1` elements. -/
-def IsLeftSingleLogBridge (n p k i j : ℕ) : Prop :=
+@[expose] def IsLeftSingleLogBridge (n p k i j : ℕ) : Prop :=
   IsBridge n p k i j ∧
     Set.ncard (pkBlock n p k j ∩ nBlock n p i) = 1 ∧
     Set.ncard (pkBlock n p k j ∩ nBlock n p (i + 1)) = p ^ k - 1
@@ -141,7 +141,7 @@ theorem isLeftSingleLogBridge_iff (n p k i j : ℕ) :
 /-- `pkBlock n p k j` is a **right single-log bridge** of `nBlock n p i` and
 `nBlock n p (i + 1)` if it is a bridge meeting `nBlock n p i` in `p ^ k - 1` elements and
 `nBlock n p (i + 1)` in `1` element. -/
-def IsRightSingleLogBridge (n p k i j : ℕ) : Prop :=
+@[expose] def IsRightSingleLogBridge (n p k i j : ℕ) : Prop :=
   IsBridge n p k i j ∧
     Set.ncard (pkBlock n p k j ∩ nBlock n p i) = p ^ k - 1 ∧
     Set.ncard (pkBlock n p k j ∩ nBlock n p (i + 1)) = 1
@@ -163,7 +163,7 @@ theorem isRightSingleLogBridge_iff (n p k i j : ℕ) :
 
 /-- `x : Fin (lcmUpTo n * p)` is a **left single bridge pier** if it is the unique element in
 `pkBlock n p k j ∩ nBlock n p i` for some left single-log bridge `(i, j)`. -/
-def IsLeftSingleBridgePier (n p k : ℕ) (x : Fin (lcmUpTo n * p)) : Prop :=
+@[expose] def IsLeftSingleBridgePier (n p k : ℕ) (x : Fin (lcmUpTo n * p)) : Prop :=
   ∃ i j : ℕ, IsLeftSingleLogBridge n p k i j ∧ x ∈ pkBlock n p k j ∩ nBlock n p i
 
 /-- Definitional unfolding of `IsLeftSingleBridgePier`. -/
@@ -180,7 +180,7 @@ theorem isLeftSingleBridgePier_iff_exists (n p k : ℕ) (x : Fin (lcmUpTo n * p)
 
 /-- `x : Fin (lcmUpTo n * p)` is a **right single bridge pier** if it is the unique element in
 `pkBlock n p k j ∩ nBlock n p (i + 1)` for some right single-log bridge `(i, j)`. -/
-def IsRightSingleBridgePier (n p k : ℕ) (x : Fin (lcmUpTo n * p)) : Prop :=
+@[expose] def IsRightSingleBridgePier (n p k : ℕ) (x : Fin (lcmUpTo n * p)) : Prop :=
   ∃ i j : ℕ, IsRightSingleLogBridge n p k i j ∧ x ∈ pkBlock n p k j ∩ nBlock n p (i + 1)
 
 /-- Definitional unfolding of `IsRightSingleBridgePier`. -/

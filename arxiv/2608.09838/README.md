@@ -1,5 +1,7 @@
 # Bijectivity Analysis of Rational T-Spline Surfaces via Bernstein Representations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Jia-Xuan Li, Ying-Ying Yu, Ya-Shu Liu, Xin Li, Ye Ji, Chun-Gang Zhu
 - **Source**: `arXiv:2608.09838v1` (2026-08-10; `jssc-module.tex`)
 - **Lean module**: `Papers.arxiv_2608_09838` (`Papers/arxiv_2608_09838.lean`)

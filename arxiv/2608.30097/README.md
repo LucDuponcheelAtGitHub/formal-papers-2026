@@ -1,5 +1,7 @@
 # Prime and Touchard Congruences of Mixed-Type Bell Numbers (`arXiv:2608.30097v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All entries below apply to compiled LaTeX in `Mixed_bellModularv1.tex` (`arXiv:2608.30097v1`). Each entry documents a statement discrepancy in the preprint together with a formal Lean 4 counterexample and a proved adjusted formulation under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2608_30097`.

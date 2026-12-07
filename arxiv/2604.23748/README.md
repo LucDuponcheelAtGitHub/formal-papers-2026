@@ -1,5 +1,7 @@
 # Enforcing TSP-Optimality in Fair Vehicle Routing by Cutting Planes (`arXiv:2604.23748v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of the mathematical formulations, cutting-plane validity theorems, and illustrative examples in Bart van Rossum, Rui Chen, and Andrea Lodi, *Enforcing TSP-Optimality in Fair Vehicle Routing by Cutting Planes* (`arXiv:2604.23748v1`, submitted `2026-04-26`).
 
 All definitions and theorems are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms or megatheorems.

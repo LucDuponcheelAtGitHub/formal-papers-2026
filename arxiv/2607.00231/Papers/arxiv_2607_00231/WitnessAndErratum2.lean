@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Joint Non-Vacuity Witness and Erratum 2 Counterexample
 
 Explicit $(1/2)$-Hölder, strictly nonvanishing Laurent-polynomial weight `witnessWeight` on the
-unit circle verifying **Verified Erratum 2** (`\eqref{g-ratio}` at `GW2.tex:4513`) and jointly
+unit circle verifying **Verified Erratum 2** (Eq. (274) at `GW2.tex:4513`) and jointly
 witnessing all main `IsYRHPSolution`, `matrixY_origin_nondegeneracy`, `IsXRHPSolution`, and
 Section 8 recurrence hypotheses, following Gharakhloo and Witte (`arXiv:2607.00231v1`). All
 results are proved under standard Lean axioms.
@@ -34,7 +34,7 @@ results are proved under standard Lean axioms.
   coefficients `{-4 ↦ 2, -3 ↦ 1, -2 ↦ 3, -1 ↦ 1, 0 ↦ 16, 1 ↦ 2, 2 ↦ 1, 3 ↦ 1, 4 ↦ 1, 5 ↦ 1}`.
 * `circleMoment_witnessWeight`, `witnessWeight_holder`, `witnessWeight_norm_ge_three`: exact
   unit-circle moments, `(1 / 2)`-Hölder continuity, and lower bound `3 ≤ ‖witnessWeight ζ‖`.
-* `erratum2_gRatio_counterexample`: refutation of the misprinted index `2m` in `\eqref{g-ratio}`
+* `erratum2_gRatio_counterexample`: refutation of the misprinted index `2m` in Eq. (274)
   (`GW2.tex:4513`) while all relevant `detD` determinants are nonzero and `IsYRHPSolution` holds.
 * `joint_nonvacuity_witness`: simultaneous satisfaction of `IsYRHPSolution` (`m = 1, 2`),
   `matrixY_origin_nondegeneracy` (`m = 1, 2`), Section 8 recurrence hypotheses, and
@@ -42,11 +42,11 @@ results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 8 `\eqref{g-ratio}` (`GW2.tex:4513`), Section 1 `\ref{thm P}`, `\ref{thm Q}`.
+* Section 8 Eq. (274) (`GW2.tex:4513`), Section 1 Theorems 3 and 5.
 
 ## Formalization notes
 
-* Section 8 `\eqref{g-ratio}` (`GW2.tex:4513`): the printed formula writes
+* Section 8 Eq. (274) (`GW2.tex:4513`): the printed formula writes
   $\mathfrak{g}_{2m-1}^{(r)} / \mathfrak{g}_{2m-2}^{(r)} = \delta_{2m}^{(r)} + \eta_{2m}^{(r-2)}$
   with `2m` in place of `2m - 2` on the right-hand side; `erratum2_gRatio_counterexample`
   disproves the printed formula at `m = 1, r = 0` (`13 / 48 ≠ 5611 / 17066`).
@@ -409,7 +409,7 @@ section Erratum2AndJointWitness
 
 /-- Concrete verification of Erratum 2 on `witnessWeight` at `m = 1, r = 0`: every `detD` entry
 appearing in both the repaired identity `gCoeff_div_gCoeff_two_mul_sub_two` and the printed
-`\eqref{g-ratio}` (`GW2.tex:4513`) is nonzero, `IsYRHPSolution witnessWeight 1 0` holds, the
+Eq. (274) (`GW2.tex:4513`) is nonzero, `IsYRHPSolution witnessWeight 1 0` holds, the
 repaired ratio equals `13 / 48`, and the printed formula with `2m` gives `5611 / 17066 ≠ 13 / 48`.
 -/
 theorem witnessWeight_erratum2_gRatio :
@@ -480,9 +480,9 @@ theorem witnessWeight_erratum2_gRatio :
     hY1, hrep, hlhs, hrhs, ?_⟩
   rw [hlhs, hrhs]; norm_num
 
-/-- **Verified Erratum 2 (`\eqref{g-ratio}`, `GW2.tex:4513`)**: there exists a $(1/2)$-Hölder,
+/-- **Verified Erratum 2 (Eq. (274), `GW2.tex:4513`)**: there exists a $(1/2)$-Hölder,
 strictly nonvanishing (`3 ≤ ‖w ζ‖`) unit-circle weight `w` for which `IsYRHPSolution w 1 0`
-holds and every determinant appearing in `\eqref{g-ratio}` (both repaired and printed) is
+holds and every determinant appearing in Eq. (274) (both repaired and printed) is
 nonzero, yet `gCoeff (circleMoment w) 0 (2 * 1 - 1) / gCoeff (circleMoment w) 0 (2 * 1 - 2) ≠
 recCoeffDelta (circleMoment w) 0 (2 * 1) + recCoeffEta (circleMoment w) (0 - 2) (2 * 1)`. -/
 theorem erratum2_gRatio_counterexample :
@@ -511,14 +511,14 @@ theorem erratum2_gRatio_counterexample :
 
 /-- **Joint Non-Vacuity Witness**: `witnessWeight` is `(1/2)`-Hölder continuous and strictly
 nonvanishing on `Metric.sphere 0 1`, and simultaneously satisfies:
-1. `IsYRHPSolution` (`\ref{thm P}`) at `(m = 1, r = 0)` and `(m = 2, r = 0)`;
+1. `IsYRHPSolution` (Theorem 3) at `(m = 1, r = 0)` and `(m = 2, r = 0)`;
 2. `matrixY_origin_nondegeneracy` (`Y_{33}(0) ≠ 0` and the `2 × 2` origin determinant `≠ 0`) at
    `(m = 1, r = 0)` and `(m = 2, r = 0)`;
 3. All Section 8 determinant nonvanishing hypotheses (`matrixPsi_eq_matrixPsiPoly`,
    `matrixY_succ_eq_matrixPsiPoly_mul`, `rhp_four_term_recurrence`, `rhp_aux_equation`,
    `polyP_pure_recurrence_even_of_rhp` at `m = 1, r = 0`, and
    `section8_circDetD_dodgson_from_polyQ_deriv` at `n = 3, r = 0`);
-4. `IsXRHPSolution` (`\ref{thm Q}`) at `(m = 1, s = 0)` and `(m = 2, s = 0)`. -/
+4. `IsXRHPSolution` (Theorem 5) at `(m = 1, s = 0)` and `(m = 2, s = 0)`. -/
 theorem joint_nonvacuity_witness :
     (∃ H : ℝ, ∀ ζ ∈ sphere (0 : ℂ) 1, ∀ η ∈ sphere (0 : ℂ) 1,
       ‖witnessWeight ζ - witnessWeight η‖ ≤ H * ‖ζ - η‖ ^ ((1 : ℝ) / 2)) ∧

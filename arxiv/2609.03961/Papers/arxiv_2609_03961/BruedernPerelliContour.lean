@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,13 +9,15 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.NumberTheory.RiemannHypothesis.Generalized
 public import Mathlib.NumberTheory.DirichletCharacter.GaussSum
-public import Papers.arxiv_2609_03961.BruedernPerelliCahenMellin
+public import Mathlib.NumberTheory.LSeries.Dirichlet
 public import Papers.arxiv_2609_03961.BruedernPerelliDefs
 
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaBounds
 import PaperLib.NumberTheory.LFunctions.DirichletBounds
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+import Papers.arxiv_2609_03961.BruedernPerelliCahenMellin
 import Papers.arxiv_2609_03961.BruedernPerelliMeanSquare
 import TauCeti.Analysis.Contour.Curve.Rectangle
 import TauCeti.Analysis.Contour.Residue.Cycle
@@ -38,7 +40,7 @@ standard Lean axioms, deriving the Dirichlet character contour formula for `abel
 
 ## Source correspondence
 
-Section 6 (`sec:three`, `\eqref{eq:S-tilde}`, `\eqref{eq:S-star}`) of `arXiv:2609.03961`.
+Section 6 (Equations (6.1) and (6.3)) of `arXiv:2609.03961v1`.
 
 ## Formalization Notes
 

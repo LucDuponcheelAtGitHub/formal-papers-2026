@@ -1,5 +1,7 @@
 # Near-Optimal Encodings of Cardinality Constraints
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *Near-Optimal Encodings of Cardinality Constraints* by
 Andrew Krapivin, Benjamin Przybocki, and Bernardo Subercaseaux (`arXiv:2603.28954`), proving all
 theoretical definitions, lemmas, theorems, and corollaries unconditionally under standard Lean

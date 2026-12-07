@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ to `regionOfExistence`, and formalizes the $\beta = 0$ equal-volume multiplicati
 coefficients $Q_{r,s} = \lambda^r \mu^s e^{-(v(r+s))^{2/3}}$ (normalized to $1$ on monomers),
 verifying all structural assumptions with $m_\infty(z, w) = \max(\lambda z, \mu w)$,
 $\mathcal{E} = [0, 1/\lambda] \times [0, 1/\mu]$, and boundary mass-loss pinning, for Jens Scholten,
-*Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v1`.
+*Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ $\mathcal{E} = [0, 1/\lambda] \times [0, 1/\mu]$, and boundary mass-loss pinning
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
@@ -234,6 +234,7 @@ theorem mem_regionOfExistence_of_levelSumRatioLimit_lt_one {Q : ℕ × ℕ → �
 
 /-- Equal-volume multiplicative partition coefficients $Q_{r,s}$: normalized to $1$ on $(1, 0)$ and
 $(0, 1)$, and $\lambda^r \mu^s e^{-(v(r+s))^{2/3}}$ for $r + s \ge 2$. -/
+@[expose]
 noncomputable def multiplicativeQ (lam mu v : ℝ) (p : ℕ × ℕ) : ℝ :=
   if p = (1, 0) ∨ p = (0, 1) then 1
   else lam ^ p.1 * mu ^ p.2 * Real.exp (-((v * ((p.1 + p.2 : ℕ) : ℝ)) ^ ((2 : ℝ) / 3)))
@@ -753,6 +754,7 @@ theorem multiplicativeCoeff {lam mu v : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hv
 
 /-- General two-volume multiplicative partition coefficients $Q_{r,s}$: normalized to $1$ on
 $(1, 0)$ and $(0, 1)$, and $\lambda^r \mu^s e^{-(v_1 r + v_2 s)^{2/3}}$ for $r + s \ge 2$. -/
+@[expose]
 noncomputable def multiplicativeQGeneral (lam mu v₁ v₂ : ℝ) (p : ℕ × ℕ) : ℝ :=
   if p = (1, 0) ∨ p = (0, 1) then 1
   else lam ^ p.1 * mu ^ p.2 * Real.exp (-((v₁ * (p.1 : ℝ) + v₂ * (p.2 : ℝ)) ^ ((2 : ℝ) / 3)))

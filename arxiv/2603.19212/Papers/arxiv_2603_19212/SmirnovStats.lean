@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Multinomial.Sampling
 # Generalized Smirnov Statistics
 
 Formalizes Section 6, Lemma 6.1 of Jeremy Schlitt,
-*Multiplication tables for integers with restricted prime factors* (`arXiv:2603.19212v1`).
+*Multiplication tables for integers with restricted prime factors* (`arXiv:2603.19212v2`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ Formalizes Section 6, Lemma 6.1 of Jeremy Schlitt,
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`):
 - Eq. `\label{def Qk}` & `P[B] = k! Vol(S_k(u, v))`: `smirnovProb_eq_factorial_mul_volume`
 - Lemma 6.1(i) (`\label{order stats lem}`, Daniels 1945): `smirnovProb_eq_daniels` (repaired),
   `smirnovProb_one_eq`, `smirnovProb_one_asymp`, `smirnovProb_counterexample_printed_daniels`
@@ -44,7 +44,7 @@ Formalizes Section 6, Lemma 6.1 of Jeremy Schlitt,
 
 ## Formalization Notes
 
-Lemma 6.1(i) in `arXiv:2603.19212v1` prints `(w / v) (1 + 1 / v) ^ (k - 1)` in place of Daniels'
+Lemma 6.1(i) in `arXiv:2603.19212v2` prints `(w / v) (1 + 1 / v) ^ (k - 1)` in place of Daniels'
 formula `(w / v) (1 + u / v) ^ (k - 1)` for `k - v < u ≤ 1`. They agree at `u = 1` (the only case
 used in the paper) and differ at `k = 2, u = 1 / 2, v = 2` (`5 / 16 ≠ 3 / 8`).
 -/

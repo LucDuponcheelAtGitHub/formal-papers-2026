@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Colin Rogers, Sandra Carillo,
    "Ermakov-Painleve' II Symmetry Reduction of a Class of Moving Boundary Problems for a
-   Reciprocal Extended mKdV Equation", arXiv:2608.00681 (v1), https://arxiv.org/abs/2608.00681.
+   Reciprocal Extended mKdV Equation", arXiv:2608.00681 (v2), https://arxiv.org/abs/2608.00681.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Reciprocal Bäcklund Transformation for the Extended mKdV Equation
 
-Formalization of Section 2 (Equations `(2.3)`–`(2.6)`) of Rogers and Carillo (`arXiv:2608.00681v1`):
+Formalization of Section 2 (Equations `(2.3)`–`(2.6)`) of Rogers and Carillo (`arXiv:2608.00681v2`):
 the reciprocal transformation linking the reciprocal extended mKdV equation `(2.1)` with nonlinear
 source potential `(2.2)` to the extended mKdV evolution equation `(2.6)`.
 
@@ -58,7 +58,7 @@ source potential `(2.2)` to the extended mKdV evolution equation `(2.6)`.
 
 ## Source correspondence
 
-* `Colin-San-22ago.tex` (`arXiv:2608.00681v1`, Section 2):
+* `Colin-San-22ago.tex` (`arXiv:2608.00681v2`, Section 2):
   * Equation `(2.3)`: `IsReciprocalPotentialOn`, `isReciprocalExtendedMKdVSol_of_potential`.
   * Equation `(2.4)`: `reciprocalDensity`, `dt_eq_reciprocal_flux`.
   * Equation `(2.5)`: `dy_eq_reciprocalDensity`, `dt_eq_neg_reciprocalDensity_rhs`.

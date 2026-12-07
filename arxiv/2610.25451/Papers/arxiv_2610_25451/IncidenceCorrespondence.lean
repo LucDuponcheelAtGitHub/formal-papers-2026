@@ -47,15 +47,15 @@ Voronoi cell and edge correspondences, and degree-four failure under role collap
 
 ## Source correspondence
 
-- `hexagones_boundary.tex` (`arXiv:2610.25451`), Section "Global
-  endpoint incidence" (`\label{thm:incidence}` and following remark): all main declarations above.
+- `hexagones_boundary.tex` (`arXiv:2610.25451`), Section 6 ("Global endpoint incidence",
+  Theorem 6.1 and Remark 6.2, `hexagones_boundary.tex:122-136`): all main declarations above.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_25451
 
@@ -63,13 +63,17 @@ section StaggeredToTriangular
 
 /-- Map from staggered-row cell coordinates `(x, y)` to Eisenstein triangular lattice
 coordinates `(x + ⌊(y + 1) / 2⌋, y)`. -/
+@[expose]
 def staggeredToTri (p : ℤ × ℤ) : ℤ × ℤ :=
   (p.1 + (p.2 + 1) / 2, p.2)
 
-theorem staggeredToTri_def (p : ℤ × ℤ) : staggeredToTri p = (p.1 + (p.2 + 1) / 2, p.2) := rfl
-@[simp] theorem staggeredToTri_mk (x y : ℤ) : staggeredToTri (x, y) = (x + (y + 1) / 2, y) := rfl
-@[simp] theorem staggeredToTri_fst (p : ℤ × ℤ) : (staggeredToTri p).1 = p.1 + (p.2 + 1) / 2 := rfl
-@[simp] theorem staggeredToTri_snd (p : ℤ × ℤ) : (staggeredToTri p).2 = p.2 := rfl
+theorem staggeredToTri_def (p : ℤ × ℤ) :
+    staggeredToTri p = (p.1 + (p.2 + 1) / 2, p.2) := by rfl
+@[simp] theorem staggeredToTri_mk (x y : ℤ) :
+    staggeredToTri (x, y) = (x + (y + 1) / 2, y) := by rfl
+@[simp] theorem staggeredToTri_fst (p : ℤ × ℤ) :
+    (staggeredToTri p).1 = p.1 + (p.2 + 1) / 2 := by rfl
+@[simp] theorem staggeredToTri_snd (p : ℤ × ℤ) : (staggeredToTri p).2 = p.2 := by rfl
 
 /-- Evaluation of `staggeredToTri` on even rows `y % 2 = 0`. -/
 theorem staggeredToTri_even (x y : ℤ) (hy : y % 2 = 0) :
@@ -85,13 +89,17 @@ theorem staggeredToTri_odd (x y : ℤ) (hy : y % 2 = 1) :
 
 /-- Inverse map from Eisenstein triangular lattice coordinates `(u, v)` to staggered-row cell
 coordinates `(u - ⌊(v + 1) / 2⌋, v)`. -/
+@[expose]
 def triToStaggered (q : ℤ × ℤ) : ℤ × ℤ :=
   (q.1 - (q.2 + 1) / 2, q.2)
 
-theorem triToStaggered_def (q : ℤ × ℤ) : triToStaggered q = (q.1 - (q.2 + 1) / 2, q.2) := rfl
-@[simp] theorem triToStaggered_mk (u v : ℤ) : triToStaggered (u, v) = (u - (v + 1) / 2, v) := rfl
-@[simp] theorem triToStaggered_fst (q : ℤ × ℤ) : (triToStaggered q).1 = q.1 - (q.2 + 1) / 2 := rfl
-@[simp] theorem triToStaggered_snd (q : ℤ × ℤ) : (triToStaggered q).2 = q.2 := rfl
+theorem triToStaggered_def (q : ℤ × ℤ) :
+    triToStaggered q = (q.1 - (q.2 + 1) / 2, q.2) := by rfl
+@[simp] theorem triToStaggered_mk (u v : ℤ) :
+    triToStaggered (u, v) = (u - (v + 1) / 2, v) := by rfl
+@[simp] theorem triToStaggered_fst (q : ℤ × ℤ) :
+    (triToStaggered q).1 = q.1 - (q.2 + 1) / 2 := by rfl
+@[simp] theorem triToStaggered_snd (q : ℤ × ℤ) : (triToStaggered q).2 = q.2 := by rfl
 
 @[simp] theorem triToStaggered_staggeredToTri (p : ℤ × ℤ) :
     triToStaggered (staggeredToTri p) = p := by rcases p with ⟨x, y⟩; simp
@@ -101,17 +109,18 @@ theorem triToStaggered_def (q : ℤ × ℤ) : triToStaggered q = (q.1 - (q.2 + 1
 
 /-- Bijection between staggered-row cell coordinates and Eisenstein triangular lattice
 coordinates. -/
+@[expose]
 def staggeredToTriEquiv : (ℤ × ℤ) ≃ (ℤ × ℤ) where
   toFun := staggeredToTri
   invFun := triToStaggered
   left_inv := triToStaggered_staggeredToTri
   right_inv := staggeredToTri_triToStaggered
 
-theorem staggeredToTriEquiv_def : ⇑staggeredToTriEquiv = staggeredToTri := rfl
-@[simp] theorem staggeredToTriEquiv_apply (p : ℤ × ℤ) : staggeredToTriEquiv p = staggeredToTri p :=
-  rfl
+theorem staggeredToTriEquiv_def : ⇑staggeredToTriEquiv = staggeredToTri := by rfl
+@[simp] theorem staggeredToTriEquiv_apply (p : ℤ × ℤ) :
+    staggeredToTriEquiv p = staggeredToTri p := by rfl
 @[simp] theorem staggeredToTriEquiv_symm_apply (q : ℤ × ℤ) :
-    staggeredToTriEquiv.symm q = triToStaggered q := rfl
+    staggeredToTriEquiv.symm q = triToStaggered q := by rfl
 
 /-- `staggeredToTri` carries the parity-dependent `neighborOffset` steps to the six uniform
 unit steps of the Eisenstein triangular lattice. -/
@@ -162,6 +171,7 @@ section CellVoronoiEdges
 
 /-- The six counterclockwise Voronoi directed dual edges surrounding triangular lattice cell `p`,
 indexed so `0..5` match local cell records `e_1..e_6`. -/
+@[expose]
 def cellHexEdge (p : ℤ × ℤ) (i : Fin 6) : ProbabilityTheory.HexDirEdge :=
   match i with
   | 0 => ProbabilityTheory.hexEdge1 p
@@ -178,15 +188,20 @@ theorem cellHexEdge_def (p : ℤ × ℤ) (i : Fin 6) :
       | 2 => ProbabilityTheory.hexEdge3 p
       | 3 => ProbabilityTheory.hexEdge4 p
       | 4 => ProbabilityTheory.hexEdge5 p
-      | 5 => ProbabilityTheory.hexEdge0 p := rfl
+      | 5 => ProbabilityTheory.hexEdge0 p := by rfl
 
-@[simp] theorem cellHexEdge_zero (p : ℤ × ℤ) : cellHexEdge p 0 = ProbabilityTheory.hexEdge1 p := rfl
-@[simp] theorem cellHexEdge_one (p : ℤ × ℤ) : cellHexEdge p 1 = ProbabilityTheory.hexEdge2 p := rfl
-@[simp] theorem cellHexEdge_two (p : ℤ × ℤ) : cellHexEdge p 2 = ProbabilityTheory.hexEdge3 p := rfl
+@[simp] theorem cellHexEdge_zero (p : ℤ × ℤ) :
+    cellHexEdge p 0 = ProbabilityTheory.hexEdge1 p := by rfl
+@[simp] theorem cellHexEdge_one (p : ℤ × ℤ) :
+    cellHexEdge p 1 = ProbabilityTheory.hexEdge2 p := by rfl
+@[simp] theorem cellHexEdge_two (p : ℤ × ℤ) :
+    cellHexEdge p 2 = ProbabilityTheory.hexEdge3 p := by rfl
 @[simp] theorem cellHexEdge_three (p : ℤ × ℤ) :
-    cellHexEdge p 3 = ProbabilityTheory.hexEdge4 p := rfl
-@[simp] theorem cellHexEdge_four (p : ℤ × ℤ) : cellHexEdge p 4 = ProbabilityTheory.hexEdge5 p := rfl
-@[simp] theorem cellHexEdge_five (p : ℤ × ℤ) : cellHexEdge p 5 = ProbabilityTheory.hexEdge0 p := rfl
+    cellHexEdge p 3 = ProbabilityTheory.hexEdge4 p := by rfl
+@[simp] theorem cellHexEdge_four (p : ℤ × ℤ) :
+    cellHexEdge p 4 = ProbabilityTheory.hexEdge5 p := by rfl
+@[simp] theorem cellHexEdge_five (p : ℤ × ℤ) :
+    cellHexEdge p 5 = ProbabilityTheory.hexEdge0 p := by rfl
 
 @[simp] theorem hexLeft_cellHexEdge (p : ℤ × ℤ) (i : Fin 6) :
     ProbabilityTheory.hexLeft (cellHexEdge p i) = p := by
@@ -289,7 +304,7 @@ def abcBipartiteGraph : SimpleGraph RoleVertex :=
 theorem abcBipartiteGraph_def :
     abcBipartiteGraph =
       SimpleGraph.fromEdgeSet
-        (Set.range fun t : (ℤ × ℤ) × Fin 6 ↦ edgeRecordSym2 (cellRecord t.1.1 t.1.2 t.2)) :=
+        (Set.range fun t : (ℤ × ℤ) × Fin 6 ↦ edgeRecordSym2 (cellRecord t.1.1 t.1.2 t.2)) := by
   rfl
 
 @[simp] theorem abcBipartiteGraph_adj_iff (u v : RoleVertex) :
@@ -320,6 +335,7 @@ theorem abcBipartiteGraph_colorable : abcBipartiteGraph.Colorable 2 := by
   cases hru : u.role <;> cases hrv : v.role <;> simp_all
 
 /-- Map from role-qualified vertices to dual vertices of the hexagonal Voronoi tiling. -/
+@[expose]
 def roleVertexToHexVertex (w : RoleVertex) : ProbabilityTheory.HexVertex :=
   match w.role with
   | .point => (staggeredToTri w.coord, false)
@@ -328,15 +344,16 @@ def roleVertexToHexVertex (w : RoleVertex) : ProbabilityTheory.HexVertex :=
 theorem roleVertexToHexVertex_def (w : RoleVertex) :
     roleVertexToHexVertex w = match w.role with
       | .point => (staggeredToTri w.coord, false)
-      | .tail => (staggeredToTri w.coord - (1, 1), true) := rfl
+      | .tail => (staggeredToTri w.coord - (1, 1), true) := by rfl
 
 @[simp] theorem roleVertexToHexVertex_point (p : ℤ × ℤ) :
-    roleVertexToHexVertex (pointVertex p) = (staggeredToTri p, false) := rfl
+    roleVertexToHexVertex (pointVertex p) = (staggeredToTri p, false) := by rfl
 
 @[simp] theorem roleVertexToHexVertex_tail (p : ℤ × ℤ) :
-    roleVertexToHexVertex (tailVertex p) = (staggeredToTri p - (1, 1), true) := rfl
+    roleVertexToHexVertex (tailVertex p) = (staggeredToTri p - (1, 1), true) := by rfl
 
 /-- Inverse map from dual hexagonal vertices to role-qualified vertices. -/
+@[expose]
 def hexVertexToRoleVertex (z : ProbabilityTheory.HexVertex) : RoleVertex :=
   match z with
   | (q, false) => pointVertex (triToStaggered q)
@@ -345,13 +362,13 @@ def hexVertexToRoleVertex (z : ProbabilityTheory.HexVertex) : RoleVertex :=
 theorem hexVertexToRoleVertex_def (z : ProbabilityTheory.HexVertex) :
     hexVertexToRoleVertex z = match z with
       | (q, false) => pointVertex (triToStaggered q)
-      | (q, true) => tailVertex (triToStaggered (q + (1, 1))) := rfl
+      | (q, true) => tailVertex (triToStaggered (q + (1, 1))) := by rfl
 
 @[simp] theorem hexVertexToRoleVertex_false (q : ℤ × ℤ) :
-    hexVertexToRoleVertex (q, false) = pointVertex (triToStaggered q) := rfl
+    hexVertexToRoleVertex (q, false) = pointVertex (triToStaggered q) := by rfl
 
 @[simp] theorem hexVertexToRoleVertex_true (q : ℤ × ℤ) :
-    hexVertexToRoleVertex (q, true) = tailVertex (triToStaggered (q + (1, 1))) := rfl
+    hexVertexToRoleVertex (q, true) = tailVertex (triToStaggered (q + (1, 1))) := by rfl
 
 @[simp] theorem hexVertexToRoleVertex_roleVertexToHexVertex (w : RoleVertex) :
     hexVertexToRoleVertex (roleVertexToHexVertex w) = w := by
@@ -366,19 +383,21 @@ theorem hexVertexToRoleVertex_def (z : ProbabilityTheory.HexVertex) :
   rcases z with ⟨q, _ | _⟩ <;> simp
 
 /-- Explicit bijection between `RoleVertex` and `ProbabilityTheory.HexVertex`. -/
+@[expose]
 def roleVertexToHexVertexEquiv : RoleVertex ≃ ProbabilityTheory.HexVertex where
   toFun := roleVertexToHexVertex
   invFun := hexVertexToRoleVertex
   left_inv := hexVertexToRoleVertex_roleVertexToHexVertex
   right_inv := roleVertexToHexVertex_hexVertexToRoleVertex
 
-theorem roleVertexToHexVertexEquiv_def : ⇑roleVertexToHexVertexEquiv = roleVertexToHexVertex := rfl
+theorem roleVertexToHexVertexEquiv_def :
+    ⇑roleVertexToHexVertexEquiv = roleVertexToHexVertex := by rfl
 
 @[simp] theorem roleVertexToHexVertexEquiv_apply (w : RoleVertex) :
-    roleVertexToHexVertexEquiv w = roleVertexToHexVertex w := rfl
+    roleVertexToHexVertexEquiv w = roleVertexToHexVertex w := by rfl
 
 @[simp] theorem roleVertexToHexVertexEquiv_symm_apply (z : ProbabilityTheory.HexVertex) :
-    roleVertexToHexVertexEquiv.symm z = hexVertexToRoleVertex z := rfl
+    roleVertexToHexVertexEquiv.symm z = hexVertexToRoleVertex z := by rfl
 
 private lemma cellHexEdge_endpoints (p : ℤ × ℤ) (i : Fin 6) :
     s((cellHexEdge p i).1, ProbabilityTheory.hexTarget (cellHexEdge p i)) =
@@ -487,13 +506,13 @@ def abcToHexGraphIso : abcBipartiteGraph ≃g ProbabilityTheory.hexGraph where
 
 theorem abcToHexGraphIso_def :
     (abcToHexGraphIso : RoleVertex → ProbabilityTheory.HexVertex) =
-      roleVertexToHexVertexEquiv := rfl
+      roleVertexToHexVertexEquiv := by rfl
 
 @[simp] theorem abcToHexGraphIso_apply (w : RoleVertex) :
-    abcToHexGraphIso w = roleVertexToHexVertexEquiv w := rfl
+    abcToHexGraphIso w = roleVertexToHexVertexEquiv w := by rfl
 
 @[simp] theorem abcToHexGraphIso_symm_apply (z : ProbabilityTheory.HexVertex) :
-    abcToHexGraphIso.symm z = roleVertexToHexVertexEquiv.symm z := rfl
+    abcToHexGraphIso.symm z = roleVertexToHexVertexEquiv.symm z := by rfl
 
 /-- The explicit three-element neighbor finset of a role-qualified vertex `w` in
 `abcBipartiteGraph`. -/
@@ -507,7 +526,7 @@ theorem abcNeighbors_def (w : RoleVertex) :
     abcNeighbors w = (incidentEdgeRecords w).image fun e ↦
       match w.role with
       | .point => tailVertex e.tail
-      | .tail => pointVertex e.point := rfl
+      | .tail => pointVertex e.point := by rfl
 
 @[simp] theorem mem_abcNeighbors_iff (w u : RoleVertex) :
     u ∈ abcNeighbors w ↔ abcBipartiteGraph.Adj w u := by
@@ -575,21 +594,25 @@ instance instFintypeAbcBipartiteGraphNeighborSet (w : RoleVertex) :
   Fintype.ofFinset (abcNeighbors w) fun _ ↦ mem_abcNeighbors_iff w _
 
 @[simp] theorem abcBipartiteGraph_neighborFinset (w : RoleVertex) :
-    abcBipartiteGraph.neighborFinset w = abcNeighbors w := by ext u; simp
+    abcBipartiteGraph.neighborFinset w = abcNeighbors w := by
+  ext u
+  exact (SimpleGraph.mem_neighborFinset _ w u).trans (mem_abcNeighbors_iff w u).symm
 
 @[simp] theorem abcBipartiteGraph_degree (w : RoleVertex) :
     abcBipartiteGraph.degree w = 3 := by
-  rw [← SimpleGraph.card_neighborFinset_eq_degree, abcBipartiteGraph_neighborFinset,
-    card_abcNeighbors]
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, abcBipartiteGraph_neighborFinset w,
+    card_abcNeighbors w]
 
 /-- The neighbor set of `w` in `abcBipartiteGraph` coincides with `(abcNeighbors w : Set _)`. -/
 theorem abcBipartiteGraph_neighborSet_eq (w : RoleVertex) :
-    abcBipartiteGraph.neighborSet w = (abcNeighbors w : Set RoleVertex) := by ext u; simp
+    abcBipartiteGraph.neighborSet w = (abcNeighbors w : Set RoleVertex) := by
+  ext u
+  exact (SimpleGraph.mem_neighborSet _ w u).trans (mem_abcNeighbors_iff w u).symm
 
 /-- Every role-qualified vertex has exactly three neighbors in `abcBipartiteGraph`. -/
 theorem abcBipartiteGraph_neighborSet_ncard (w : RoleVertex) :
     (abcBipartiteGraph.neighborSet w).ncard = 3 := by
-  rw [abcBipartiteGraph_neighborSet_eq, Set.ncard_coe_finset, card_abcNeighbors]
+  rw [abcBipartiteGraph_neighborSet_eq w, Set.ncard_coe_finset, card_abcNeighbors w]
 
 /-- Cell `c` is incident to role-qualified vertex `w` if and only if the dual embedding of `w`
 lies in the unit Voronoi cell of `staggeredToTri c`. -/
@@ -643,14 +666,15 @@ theorem mem_incidentCells_iff_hexEmbed_mem_voronoi (w : RoleVertex) (c : ℤ × 
 
 /-- Predicate asserting that an ordered `EdgeRecord` arises as one of the six local records of
 some hexagonal cell `(x, y)`. -/
+@[expose]
 def IsHexEdgeRecord (e : EdgeRecord) : Prop :=
   ∃ (x y : ℤ) (i : Fin 6), cellRecord x y i = e
 
 theorem isHexEdgeRecord_def (e : EdgeRecord) :
-    IsHexEdgeRecord e = ∃ (x y : ℤ) (i : Fin 6), cellRecord x y i = e := rfl
+    IsHexEdgeRecord e = ∃ (x y : ℤ) (i : Fin 6), cellRecord x y i = e := by rfl
 
 theorem isHexEdgeRecord_iff (e : EdgeRecord) :
-    IsHexEdgeRecord e ↔ ∃ (x y : ℤ) (i : Fin 6), cellRecord x y i = e := Iff.rfl
+    IsHexEdgeRecord e ↔ ∃ (x y : ℤ) (i : Fin 6), cellRecord x y i = e := by rfl
 
 /-- The set of cells generating `cellRecord x₀ y₀ i₀` equals the two-element pair consisting of
 `(x₀, y₀)` and its neighbor across side `i₀`. -/
@@ -886,7 +910,7 @@ noncomputable def abcEdgeEquiv :
     (Classical.choose_spec ((mem_abcBipartiteGraph_edgeSet_iff s.1).mp s.2)).2
 
 @[simp] theorem abcEdgeEquiv_apply_val (e : {e : EdgeRecord // IsHexEdgeRecord e}) :
-    (abcEdgeEquiv e : Sym2 RoleVertex) = edgeRecordSym2 e.1 := rfl
+    (abcEdgeEquiv e : Sym2 RoleVertex) = edgeRecordSym2 e.1 := by rfl
 
 /-- Explicit bijection between realized hexagonal edge records and edges of
 `ProbabilityTheory.hexGraph`. -/
@@ -905,11 +929,12 @@ noncomputable def abcEdgeToHexEdgeEquiv :
       right_inv := fun t ↦ Subtype.ext <| by simp [Sym2.map_map] }
 
 @[simp] theorem abcEdgeToHexEdgeEquiv_cellRecord (x y : ℤ) (i : Fin 6) :
-    (abcEdgeToHexEdgeEquiv ⟨cellRecord x y i, x, y, i, rfl⟩ :
-      Sym2 ProbabilityTheory.HexVertex) =
+    (abcEdgeToHexEdgeEquiv
+      ⟨cellRecord x y i, (isHexEdgeRecord_iff _).mpr ⟨x, y, i, rfl⟩⟩ :
+        Sym2 ProbabilityTheory.HexVertex) =
         s((cellHexEdge (staggeredToTri (x, y)) i).1,
-          ProbabilityTheory.hexTarget (cellHexEdge (staggeredToTri (x, y)) i)) :=
-  edgeRecordSym2_map_roleVertexToHexVertex x y i
+          ProbabilityTheory.hexTarget (cellHexEdge (staggeredToTri (x, y)) i)) := by
+  exact edgeRecordSym2_map_roleVertexToHexVertex x y i
 
 /-- `dualSeg e` lies in unit Voronoi cell `triangularVoronoiCell 1 q` iff `q` is `hexLeft e` or
 `hexRight e`. -/
@@ -1021,7 +1046,7 @@ def unqualifiedCellGraph (x y : ℤ) : SimpleGraph (ℤ × ℤ) :=
 theorem unqualifiedCellGraph_def (x y : ℤ) :
     unqualifiedCellGraph x y =
       SimpleGraph.fromEdgeSet
-        (Set.range fun i : Fin 6 ↦ s((cellRecord x y i).point, (cellRecord x y i).tail)) :=
+        (Set.range fun i : Fin 6 ↦ s((cellRecord x y i).point, (cellRecord x y i).tail)) := by
   rfl
 
 @[simp] theorem unqualifiedCellGraph_adj_iff (x y : ℤ) (p q : ℤ × ℤ) :
@@ -1042,7 +1067,7 @@ def unqualifiedCellSelfNeighbors (x y : ℤ) : Finset (ℤ × ℤ) :=
 theorem unqualifiedCellSelfNeighbors_def (x y : ℤ) :
     unqualifiedCellSelfNeighbors x y =
       if y % 2 = 0 then {(x, y + 1), (x - 1, y + 1), (x - 1, y - 1), (x, y - 1)}
-      else {(x + 1, y + 1), (x, y + 1), (x, y - 1), (x + 1, y - 1)} := rfl
+      else {(x + 1, y + 1), (x, y + 1), (x, y - 1), (x + 1, y - 1)} := by rfl
 
 /-- Evaluation of `unqualifiedCellSelfNeighbors` on even rows. -/
 theorem unqualifiedCellSelfNeighbors_even (x y : ℤ) (hy : y % 2 = 0) :

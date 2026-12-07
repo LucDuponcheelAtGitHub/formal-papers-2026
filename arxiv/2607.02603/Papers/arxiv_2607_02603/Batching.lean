@@ -15,7 +15,6 @@ public import CslibFrontier.Probability.Product
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Papers.arxiv_2607_02603.Background
-public import Papers.arxiv_2607_02603.ModularRoots
 public import Papers.arxiv_2607_02603.RSC
 
 import CslibFrontier.Probability.PMF.Bind
@@ -28,6 +27,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Papers.arxiv_2607_02603.Counterexample
+import Papers.arxiv_2607_02603.ModularRoots
 
 /-!
 # Batched Stable Coloring and RBSC (Section 4.2, Theorems 2 and 3)
@@ -234,7 +234,11 @@ noncomputable def innerNodes {A : Matrix V V ℕ} (E : EdgePartition A)
 theorem mem_innerNodes {A : Matrix V V ℕ} (E : EdgePartition A) (k : Fin E.numBatches) (i : V) :
     i ∈ innerNodes E k ↔ ∀ j : V, A i j ≠ 0 → (i, j) ∈ E.batch k := by
   classical
-  simp [innerNodes]
+  calc
+    i ∈ innerNodes E k ↔
+        i ∈ Finset.univ.filter (fun x : V ↦ ∀ j : V, A x j ≠ 0 → (x, j) ∈ E.batch k) := by
+      rw [innerNodes]
+    _ ↔ ∀ j : V, A i j ≠ 0 → (i, j) ∈ E.batch k := by simp
 
 /-- Definition 5 (Boundary nodes, `def:inner-boundary`, `main.tex:336-338`): boundary nodes are
 `B = V \ ⋃_k V_k`. -/
@@ -246,7 +250,10 @@ noncomputable def boundaryNodes {A : Matrix V V ℕ} (E : EdgePartition A) : Fin
 theorem mem_boundaryNodes {A : Matrix V V ℕ} (E : EdgePartition A) (i : V) :
     i ∈ boundaryNodes E ↔ ∀ k : Fin E.numBatches, i ∉ innerNodes E k := by
   classical
-  simp [boundaryNodes]
+  calc
+    i ∈ boundaryNodes E ↔ i ∈ Finset.univ \ Finset.univ.biUnion (innerNodes E) := by
+      rw [boundaryNodes]
+    _ ↔ ∀ k : Fin E.numBatches, i ∉ innerNodes E k := by simp
 
 /-- Structural property (`main.tex:340-343`): under Footnote 1 (every node has at least one outgoing
 edge), the inner-node sets `V_1, ..., V_{N_b}` are pairwise disjoint. -/
@@ -394,6 +401,19 @@ theorem card_sub_blocks_batchInitPartition {A : Matrix V V ℕ} (E : EdgePartiti
     rw [hbot, blocks_bot, Nat.card_eq_fintype_card, hne, Finset.card_empty]
     omega
 
+/-- When batch `k` has at most one inner node (`|V_k| ≤ 1`), its initial partition `H_k^0` is
+already the discrete partition `⊥`. -/
+theorem batchInitPartition_eq_bot_of_card_le_one {A : Matrix V V ℕ} (E : EdgePartition A)
+    (k : Fin E.numBatches) (hk : (innerNodes E k).card ≤ 1) :
+    batchInitPartition E k = ⊥ := by
+  ext i j
+  change (i = j ∨ (i ∈ innerNodes E k ∧ j ∈ innerNodes E k)) ↔ i = j
+  constructor
+  · rintro (rfl | ⟨hi, hj⟩)
+    · rfl
+    · exact Finset.card_le_one.mp hk i hi j hj
+  · exact Or.inl
+
 /-- Merged global partition (`eq:merge`, `main.tex:379-384`): collects blocks `B ∈ H_k` contained
 in `V_k` for each batch `k`, and places every boundary node in its own singleton block. -/
 def mergePartitions {A : Matrix V V ℕ} (E : EdgePartition A)
@@ -478,6 +498,15 @@ noncomputable def batchedRoundPMF (A : Matrix V V ℕ) (E : EdgePartition A)
   (Cslib.Probability.PMF.pi fun k : Fin E.numBatches ↦
     rscPMF (restrictMatrix A (E.batch k)) q hcard (batchInitPartition E k)).map
     (mergePartitions E hout)
+
+/-- On a trivial batch with `|V_k| ≤ 1`, `rscPMF` returns `⊥` deterministically with no further
+refinement needed. -/
+theorem rscPMF_batchInitPartition_of_card_le_one {A : Matrix V V ℕ} (E : EdgePartition A)
+    (k : Fin E.numBatches) (q : ℕ) (hcard : Fintype.card V ≤ 2 ^ q)
+    (hk : (innerNodes E k).card ≤ 1) :
+    rscPMF (restrictMatrix A (E.batch k)) q hcard (batchInitPartition E k) = PMF.pure ⊥ := by
+  rw [batchInitPartition_eq_bot_of_card_le_one E k hk]
+  exact rscPMF_of_isStableColoring _ _ _ (isStableColoring_bot _)
 
 /-- Union bound for a finite family of bad events under a product `PMF`. -/
 private theorem toOuterMeasure_pi_exists_le_sum {ι : Type*} [Fintype ι]
@@ -925,14 +954,14 @@ section RBSCComplexity
 
 variable {V : Type*} [Fintype V]
 
-/-- Expected single-iteration operation count of RSC executed on batch `k` with `n_k` active
-inner nodes and `m_k` edges (`main.tex:983`). -/
+/-- Incremental active-node single-iteration operation count of RSC executed on batch `k` with
+`n_k = |V_k|` active inner nodes and `m_k` edges (`main.tex:983`). -/
 noncomputable def rscBatchIterWork (n_k m_k q k_blocks : ℕ) : ℝ :=
   expectedRejectionDraws k_blocks q * ((n_k : ℝ) + (n_k : ℝ) * (log2Ceil n_k : ℝ)) +
     ((m_k : ℝ) + (n_k : ℝ) + (n_k : ℝ) * (log2Ceil n_k : ℝ))
 
-/-- Exact expected operation count of RSC invoked on batch `(V, A|_{E_k})` with active inner-node
-count `n_k` starting from partition `H` (`main.tex:983`). -/
+/-- Incremental active-node expected operation count of RSC invoked on batch `(V, A|_{E_k})`
+with `n_k = |V_k|` active inner nodes starting from partition `H` (`main.tex:983`). -/
 noncomputable def rscBatchExpectedTime (A_k : Matrix V V ℕ) (n_k q : ℕ)
     (hcard : Fintype.card V ≤ 2 ^ q) (H : Setoid V) : ℝ :=
   rscBatchIterWork n_k (nonzeroCount A_k) q (blocks H) +
@@ -1028,15 +1057,16 @@ theorem rscBatchExpectedTime_le (A : Matrix V V ℕ) [Nonempty V] (E : EdgeParti
   have h := hmain (Fintype.card V - blocks (batchInitPartition E k)) (batchInitPartition E k) rfl
   rwa [hmax] at h
 
-/-- Expected operation count of a single outer iteration of Algorithm 2 (RBSC, `main.tex:983`):
-edge partitioning (`m`), inner-node discovery (`m + n`), `N_b` batch invocations of RSC,
+/-- Expected operation count of a single outer iteration of Algorithm 2 (RBSC, `main.tex:453, 983`):
+edge partitioning (`m`), inner-node discovery (`m + n`), batch invocations of `RSC` on nontrivial
+batches (`|V_k| ≥ 2`, skipping trivial `|V_k| ≤ 1` batches where `H_k^0 = ⊥` is already discrete),
 `O(n)` partition updates, and quotient graph construction (`n * m`). -/
 noncomputable def rbscOuterRoundCost (A : Matrix V V ℕ) (E : EdgePartition A) (q : ℕ)
     (hcard : Fintype.card V ≤ 2 ^ q) : ℝ :=
   (nonzeroCount A : ℝ) + ((nonzeroCount A : ℝ) + (Fintype.card V : ℝ)) +
     (∑ k : Fin E.numBatches,
-      rscBatchExpectedTime (restrictMatrix A (E.batch k)) (innerNodes E k).card q hcard
-        (batchInitPartition E k)) +
+      if (innerNodes E k).card ≤ 1 then (0 : ℝ)
+      else rscExpectedTime (restrictMatrix A (E.batch k)) q hcard (batchInitPartition E k)) +
     (Fintype.card V : ℝ) + (Fintype.card V : ℝ) * (nonzeroCount A : ℝ)
 
 /-- Bound on a single outer iteration of Algorithm 2 (`main.tex:983`):
@@ -1054,42 +1084,37 @@ theorem rbscOuterRoundCost_le (A : Matrix V V ℕ) [Nonempty V] (E : EdgePartiti
   set m := nonzeroCount A
   have hfor :
       ∑ k : Fin E.numBatches,
-        rscBatchExpectedTime (restrictMatrix A (E.batch k)) (innerNodes E k).card q hcard
-          (batchInitPartition E k) ≤
+        (if (innerNodes E k).card ≤ 1 then (0 : ℝ)
+         else rscExpectedTime (restrictMatrix A (E.batch k)) q hcard (batchInitPartition E k)) ≤
         ((n : ℝ) + 1) * (m : ℝ) + 6 * (n : ℝ) ^ 2 * (log2Ceil n : ℝ) := by
     have hpt : ∀ k : Fin E.numBatches,
-        rscBatchExpectedTime (restrictMatrix A (E.batch k)) (innerNodes E k).card q hcard
-          (batchInitPartition E k) ≤
+        (if (innerNodes E k).card ≤ 1 then (0 : ℝ)
+         else rscExpectedTime (restrictMatrix A (E.batch k)) q hcard (batchInitPartition E k)) ≤
           ((n : ℝ) + 1) * ((E.batch k).card : ℝ) +
             6 * ((innerNodes E k).card : ℝ) * ((n : ℝ) * (log2Ceil n : ℝ)) := by
       intro k
-      have hb := rscBatchExpectedTime_le A E k hq hn hcard
       set n_k := (innerNodes E k).card
       set m_k := (E.batch k).card
-      have hnk_le : n_k ≤ n := Finset.card_le_univ _
-      have hlog_le : log2Ceil n_k ≤ log2Ceil n := log2Ceil_mono hnk_le
-      have hmax_le : ((max n_k 1 : ℕ) : ℝ) ≤ (n : ℝ) + 1 := by
-        exact_mod_cast (show max n_k 1 ≤ n + 1 by omega)
-      have hterm1 : ((max n_k 1 : ℕ) : ℝ) * (m_k : ℝ) ≤ ((n : ℝ) + 1) * (m_k : ℝ) :=
-        mul_le_mul_of_nonneg_right hmax_le (Nat.cast_nonneg _)
-      have hterm2 :
-          ((max n_k 1 : ℕ) : ℝ) * (6 * (n_k : ℝ) * (log2Ceil n_k : ℝ)) ≤
-            6 * (n_k : ℝ) * ((n : ℝ) * (log2Ceil n : ℝ)) := by
-        by_cases h0 : n_k = 0
-        · simp [h0]
-        · have hmax_eq : max n_k 1 = n_k := by omega
-          rw [hmax_eq]
-          have hnk_real : (n_k : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr hnk_le
-          have hlog_real : (log2Ceil n_k : ℝ) ≤ (log2Ceil n : ℝ) := Nat.cast_le.mpr hlog_le
-          have hprod : (n_k : ℝ) * (log2Ceil n_k : ℝ) ≤ (n : ℝ) * (log2Ceil n : ℝ) :=
-            mul_le_mul hnk_real hlog_real (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-          have := mul_le_mul_of_nonneg_left hprod (show 0 ≤ 6 * (n_k : ℝ) by positivity)
-          linarith
-      linarith
+      by_cases hk : n_k ≤ 1
+      · simp only [n_k, hk, ↓reduceIte]
+        positivity
+      · simp only [n_k, hk, ↓reduceIte]
+        have hb := rscExpectedTime_le_gap (restrictMatrix A (E.batch k)) hq hn hcard
+          (batchInitPartition E k)
+        rw [nonzeroCount_restrictMatrix_batch E k] at hb
+        have hsub := card_sub_blocks_batchInitPartition E k
+        have hgap : Fintype.card V - blocks (batchInitPartition E k) + 1 = n_k := by omega
+        rw [hgap] at hb
+        have hnk_le : n_k ≤ n := Finset.card_le_univ _
+        have hnk_real : (n_k : ℝ) ≤ (n : ℝ) + 1 := by
+          exact_mod_cast (show n_k ≤ n + 1 by omega)
+        have hterm1 : (n_k : ℝ) * (m_k : ℝ) ≤ ((n : ℝ) + 1) * (m_k : ℝ) :=
+          mul_le_mul_of_nonneg_right hnk_real (Nat.cast_nonneg _)
+        linarith
     calc
       ∑ k : Fin E.numBatches,
-          rscBatchExpectedTime (restrictMatrix A (E.batch k)) (innerNodes E k).card q hcard
-            (batchInitPartition E k)
+          (if (innerNodes E k).card ≤ 1 then (0 : ℝ)
+           else rscExpectedTime (restrictMatrix A (E.batch k)) q hcard (batchInitPartition E k))
           ≤ ∑ k : Fin E.numBatches,
               (((n : ℝ) + 1) * ((E.batch k).card : ℝ) +
                 6 * ((innerNodes E k).card : ℝ) * ((n : ℝ) * (log2Ceil n : ℝ))) :=
@@ -1329,40 +1354,6 @@ theorem thm_rbsc_space_le (A : Matrix V V ℕ) (hout : ∀ i : V, ∃ j : V, A i
 theorem rbscExpectedTime_nonneg (A : Matrix V V ℕ) (hout : ∀ i : V, ∃ j : V, A i j ≠ 0)
     (q : ℕ) (hcard : Fintype.card V ≤ 2 ^ q) {M_b : ℕ} (hMb : 1 ≤ M_b) :
     0 ≤ rbscExpectedTime A hout q hcard hMb := by
-  have hbatch_nn : ∀ {W : Type _} [Fintype W] (B : Matrix W W ℕ) (n_k : ℕ)
-      (hc : Fintype.card W ≤ 2 ^ q) (K : Setoid W),
-      0 ≤ rscBatchExpectedTime B n_k q hc K := by
-    intro W _ B n_k hc K
-    suffices hs : ∀ d : ℕ, ∀ L : Setoid W, Fintype.card W - blocks L = d →
-        0 ≤ rscBatchExpectedTime B n_k q hc L from
-      hs (Fintype.card W - blocks K) K rfl
-    intro d
-    induction d using Nat.strong_induction_on with
-    | ind d ih =>
-      intro L hd
-      classical
-      rw [rscBatchExpectedTime]
-      have : NeZero (2 ^ q) := ⟨by positivity⟩
-      rw [tsum_fintype]
-      have hw : 0 ≤ rscBatchIterWork n_k (nonzeroCount B) q (blocks L) := by
-        unfold rscBatchIterWork
-        have := expectedRejectionDraws_nonneg (blocks L) q
-        positivity
-      have hsum : 0 ≤ ∑ v : Quotient L ↪ ZMod (2 ^ q),
-          (uniformBlockEmb L q hc v).toReal *
-            @dite _ (refineStep B q L v = L) (Classical.propDecidable _)
-              (fun _ ↦ (0 : ℝ))
-              (fun _ ↦ rscBatchExpectedTime B n_k q hc (refineStep B q L v)) := by
-        refine Finset.sum_nonneg fun v _ ↦ mul_nonneg ENNReal.toReal_nonneg ?_
-        by_cases hv : refineStep B q L v = L
-        · simp only [hv, ↓reduceDIte, le_refl]
-        · simp only [hv, ↓reduceDIte]
-          have hlt : refineStep B q L v < L := lt_of_le_of_ne (refineStep_le B q L v) hv
-          have hblt : blocks L < blocks (refineStep B q L v) := blocks_lt_of_lt hlt
-          have hble : blocks (refineStep B q L v) ≤ Fintype.card W := by
-            simpa only [Nat.card_eq_fintype_card] using blocks_le_card (refineStep B q L v)
-          exact ih _ (by omega) _ rfl
-      linarith
   suffices h : ∀ (n : ℕ) {W : Type _} [Fintype W] (hnW : Fintype.card W = n)
       (B : Matrix W W ℕ) (hbout : ∀ i : W, ∃ j : W, B i j ≠ 0)
       (hc : Fintype.card W ≤ 2 ^ q),
@@ -1378,9 +1369,12 @@ theorem rbscExpectedTime_nonneg (A : Matrix V V ℕ) (hout : ∀ i : V, ∃ j : 
     have hround : 0 ≤ rbscOuterRoundCost B E q hc := by
       unfold rbscOuterRoundCost
       have hs : 0 ≤ ∑ k : Fin E.numBatches,
-          rscBatchExpectedTime (restrictMatrix B (E.batch k)) (innerNodes E k).card q hc
-            (batchInitPartition E k) :=
-        Finset.sum_nonneg fun k _ ↦ hbatch_nn _ _ _ _
+          (if (innerNodes E k).card ≤ 1 then (0 : ℝ)
+           else rscExpectedTime (restrictMatrix B (E.batch k)) q hc (batchInitPartition E k)) := by
+        refine Finset.sum_nonneg fun k _ ↦ ?_
+        split_ifs
+        · exact le_rfl
+        · exact rscExpectedTime_nonneg _ q hc _
       positivity
     split_ifs with h1
     · linarith

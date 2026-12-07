@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2610_39637.AdmissibleTranslates
+public import Papers.arxiv_2610_39637.Defs
 
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Ring.Parity
@@ -21,7 +22,7 @@ import Mathlib.Data.Nat.Log
 # Strictness of the Sandwich Bounds for Admissible Translates on $\mathbb{Z}$
 
 This module formalizes the strictness constructions at the end of Section 3 (`sections/groups.tex`,
-Proposition `\label{G:prop:strict}`) of Shisheng Li and Yong Su, *Solutions to several problems on
+Proposition 3.7) of Shisheng Li and Yong Su, *Solutions to several problems on
 infinite sumset configurations* (`arXiv:2610.39637v1`), proving under standard Lean axioms that both
 inclusions in $R(A) \subseteq T(A) \subseteq A + 2G$ can be strict on $G = \mathbb{Z}$:
 
@@ -55,10 +56,10 @@ inclusions in $R(A) \subseteq T(A) \subseteq A + 2G$ can be strict on $G = \math
 ## Source correspondence
 
 * `sections/groups.tex`:
-  * Proposition `\label{G:prop:strict}`(i) (lines 204–222): `strictExampleOne`, `prop_strict_i`.
+  * Proposition 3.7(i) (lines 204–222): `strictExampleOne`, `prop_strict_i`.
   * Bounded-interval upper Banach density claim (lines 226–233):
     `upperBanachDensity_int_le_of_interval_ncard_le`.
-  * Proposition `\label{G:prop:strict}`(ii) (lines 208–210, 224–243): `strictExampleTwoX`,
+  * Proposition 3.7(ii) (lines 208–210, 224–243): `strictExampleTwoX`,
     `strictExampleTwo`, `strictExampleTwoX_interval_ncard_le`,
     `upperBanachDensity_strictExampleTwoX`, `prop_strict_ii`, and combined `prop_strict`.
 
@@ -67,7 +68,7 @@ inclusions in $R(A) \subseteq T(A) \subseteq A + 2G$ can be strict on $G = \math
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Pointwise Topology
@@ -102,6 +103,7 @@ private lemma twoSubgroup_int_subset_admissibleTranslates {A : Set ℤ}
 
 /-- The subset $A = 2\mathbb{Z} \cup \{3^n : n \ge 1\} \subseteq \mathbb{Z}$ showing that the upper
 inclusion $T(A) \subseteq A + 2\mathbb{Z}$ can be strict. -/
+@[expose]
 def strictExampleOne : Set ℤ :=
   (AddCommGroup.twoSubgroup ℤ : Set ℤ) ∪ {x : ℤ | ∃ n ∈ posNatSet, x = (3 : ℤ) ^ n}
 
@@ -277,6 +279,7 @@ theorem upperBanachDensity_int_le_of_interval_ncard_le {Y : Set ℤ} {L c : ℕ}
 /-! ### Part (ii): `X = {2^i + 2^j + 1 : 1 ≤ i < j}` and `A = 2ℤ ∪ X` -/
 
 /-- The sparse odd set $X = \{2^i + 2^j + 1 : 1 \le i < j\} \subseteq \mathbb{Z}$. -/
+@[expose]
 def strictExampleTwoX : Set ℤ :=
   {x : ℤ | ∃ i j : ℕ, i ∈ posNatSet ∧ i < j ∧ x = (2 : ℤ) ^ i + (2 : ℤ) ^ j + 1}
 
@@ -293,6 +296,7 @@ lemma mem_strictExampleTwoX_iff {x : ℤ} :
 
 /-- The subset $A = 2\mathbb{Z} \cup X \subseteq \mathbb{Z}$ showing that the lower inclusion
 $R(A) \subseteq T(A)$ can be strict. -/
+@[expose]
 def strictExampleTwo : Set ℤ :=
   (AddCommGroup.twoSubgroup ℤ : Set ℤ) ∪ strictExampleTwoX
 
@@ -505,8 +509,8 @@ theorem prop_strict_ii :
         have hij : i ≠ j := fun h ↦ hne (by rw [h])
         right
         rcases lt_or_gt_of_ne hij with hlt | hgt
-        · exact ⟨i, j, hi, hlt, rfl⟩
-        · exact ⟨j, i, hj, hgt, by ring⟩
+        · exact mem_strictExampleTwoX_iff.mpr ⟨i, j, hi, hlt, rfl⟩
+        · exact mem_strictExampleTwoX_iff.mpr ⟨j, i, hj, hgt, by ring⟩
     refine Set.eq_univ_of_forall fun x ↦ ?_
     rcases Int.even_or_odd x with hx | hx
     · exact hev (mem_twoSubgroup_int_iff.mpr hx)

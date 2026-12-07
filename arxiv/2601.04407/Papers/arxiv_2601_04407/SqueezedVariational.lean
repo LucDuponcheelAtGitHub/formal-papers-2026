@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Parseval
 /-!
 # Squeezed Vacuum Variational Bound and Ground-State Energy Approximation
 
-Formalizes Section 6.8 of `arXiv:2601.04407v1`:
+Formalizes Section 6.8 of `arXiv:2601.04407v3`:
 - Genuine `L²(ℝ^M)` squeezed vacuum wavefunctions, harmonic and cosine expectations, and the
   harmonic-oscillator quadratic form domain `IsHarmonicFormDomain`.
 - Variational upper bound `multimodeGroundStateEnergy_le_squeezedVarEnergy`, exact free-oscillator

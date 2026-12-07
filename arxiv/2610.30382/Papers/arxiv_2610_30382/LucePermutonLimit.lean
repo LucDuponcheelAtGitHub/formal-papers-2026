@@ -13,8 +13,6 @@ module
 public import Papers.arxiv_2610_30382.Defs
 public import Papers.arxiv_2610_30382.ExponentialAndLuce
 public import PaperLib.Probability.Permuton.Empirical
-import all Papers.arxiv_2610_30382.Defs
-import all Papers.arxiv_2610_30382.ExponentialAndLuce
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -1187,7 +1185,7 @@ theorem luce_empiricalPermuton_integral_tendstoInProb
       funext fun n ↦ funext fun σ ↦
         permuton_measureReal_Ioc_prod_Ioc (empiricalPermuton σ) ha0.1 ha_le hb0.1 hb_le
     rw [hfn_eq, permuton_measureReal_Ioc_prod_Ioc μ ha0.1 ha_le hb0.1 hb_le]
-    exact hcomb
+    simpa [μ] using hcomb
   have hstep_conv : @TendstoInProbConst (fun n ↦ Equiv.Perm (Fin (n + 1))) (fun _ ↦ ⊤)
       (fun n ↦ luceMeasure (θ n))
       (fun n σ ↦ ∑ i : Fin K, ∑ j : Fin K, c i j * (empiricalPermuton σ).toMeasure.real (Q i j))

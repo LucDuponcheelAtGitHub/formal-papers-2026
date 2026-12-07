@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muskan Khaneja, Prasant Singh, "Minimum
-   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v1),
-   https://arxiv.org/abs/2609.04916v1. Public domain dedication under CC0 1.0
+   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v2),
+   https://arxiv.org/abs/2609.04916v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import TauCeti.LinearAlgebra.LinearIndependent.Fin
 
 This module develops the theory of alternating $2$-vectors $\xi \in \bigwedge^2 V$ needed in
 Section 4 of Muskan Khaneja and Prasant Singh, *Minimum Schubert Codewords and Second-Minimum
-Grassmann Codewords* (`arXiv:2609.04916v1`):
+Grassmann Codewords* (`arXiv:2609.04916v2`):
 
 1. **Contraction and bivector support**: `bivectorContract` ($\beta \mapsto \beta \lrcorner \xi$),
    skew-symmetry, vanishing criterion (`bivectorContract_eq_zero_iff`), `bivectorSupport`,

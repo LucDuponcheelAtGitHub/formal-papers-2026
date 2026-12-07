@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Power-Law `X^(2)` Self-Similar Solutions and Section 5.3 Repairs
 
 This module formalizes the power-law `X^(2)` scaling solutions from Section 5 of Manjit Singh and
-Radhika (`arXiv:2607.02534`, `\eqref{eq:uphys}`–`\eqref{eq:wphys}`), proving:
+Radhika (`arXiv:2607.02534`, Eq. (109)–(110)), proving:
 
 1. **Repaired exact solution**: for `γ = 0`, `E₀ = 0`, `p ∉ {0, 1, 1/2}`, `(ν + 3) p + 2 ≠ 0`,
    `0 < A` with `A ^ p = -C₀ p / (2 K₀ ((ν + 3) p + 2))`, the power-law thermal profile
@@ -35,10 +35,11 @@ Radhika (`arXiv:2607.02534`, `\eqref{eq:uphys}`–`\eqref{eq:wphys}`), proving:
    `u(z, t) = A (z² / t)^(1/p)` and
    `w(z, t) = C₁ z^((p+1)/p) + C₂ z^(1/p) t + D z^(2/p - 1) t^(2 - 1/p)`, are invariant under
    `vecX2 p`, and satisfy both `SolvesThermoelasticDiv` and `SolvesThermoelastic`.
-2. **Counterexamples for the four printed discrepancies in `\eqref{eq:uphys}`–`\eqref{eq:wphys}`**:
+2. **Counterexamples for the printed discrepancies in Eq. (109)–(110)**:
    - Printed `A^p = -C₀ p / (2 K₀ (p + 1)(p + 2))` vs true `-C₀ p / (2 K₀ ((ν + 3) p + 2))`
      (`powerX2_printedAPow_iff_eq`, `powerX2_printedA_fails_redOde`).
-   - Omitted `E₀ G''` term (`powerX2_nonzero_E0_fails_redOde`).
+   - Omitted coupling and elastic conditions `γ = 0` (`powerX2_nonzero_gamma_fails_redOde`) and
+     `E₀ = 0` (`powerX2_nonzero_E0_fails_redOde`).
    - Printed time exponent `t^(1/p)` vs true `t` in the `C₂` mode (`powerX2_printedW_mode2_fails`).
    - Printed time exponent `t` vs true `t^(2 - 1/p)` in the `D` coupling mode
      (`powerX2_printedW_mode3_fails`).
@@ -53,6 +54,7 @@ Radhika (`arXiv:2607.02534`, `\eqref{eq:uphys}`–`\eqref{eq:wphys}`), proving:
   `Papers.arxiv_2607_02534.powerX2Repaired_solvesThermoelastic`.
 * `Papers.arxiv_2607_02534.powerX2_printedAPow_iff_eq`,
   `Papers.arxiv_2607_02534.powerX2_printedA_fails_redOde`,
+  `Papers.arxiv_2607_02534.powerX2_nonzero_gamma_fails_redOde`,
   `Papers.arxiv_2607_02534.powerX2_nonzero_E0_fails_redOde`,
   `Papers.arxiv_2607_02534.powerX2_printedW_mode2_fails`,
   `Papers.arxiv_2607_02534.powerX2_printedW_mode3_fails`.
@@ -60,10 +62,10 @@ Radhika (`arXiv:2607.02534`, `\eqref{eq:uphys}`–`\eqref{eq:wphys}`), proving:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.02534`, Section 5):
-  - `\eqref{eq:uphys}`–`\eqref{eq:wphys}` (`main.tex:1779-1821`).
+  - Eq. (109)–(110) (`main.tex:1779-1821`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +77,7 @@ open Set Topology
 section PowerX2Repaired
 
 /-- Power-law thermal similarity ansatz `F(s) = A * s ^ (2 / p)`. -/
-def powerX2AnsatzF (A p s : ℝ) : ℝ := A * s ^ (2 / p)
+@[expose] def powerX2AnsatzF (A p s : ℝ) : ℝ := A * s ^ (2 / p)
 
 @[simp] theorem powerX2AnsatzF_apply (A p s : ℝ) :
     powerX2AnsatzF A p s = A * s ^ (2 / p) := rfl
@@ -86,16 +88,16 @@ def powerX2TrueAPow (C₀ K₀ ν p : ℝ) : ℝ := -C₀ * p / (2 * K₀ * ((ν
 /-- Positive principal branch `A = (-C₀ * p / (2 * K₀ * ((ν + 3) * p + 2))) ^ (1 / p)`. -/
 def powerX2TrueA (C₀ K₀ ν p : ℝ) : ℝ := (powerX2TrueAPow C₀ K₀ ν p) ^ (1 / p)
 
-/-- Printed amplitude formula in `\eqref{eq:uphys}`: `-C₀ * p / (2 * K₀ * (p + 1) * (p + 2))`. -/
+/-- Printed amplitude formula in Eq. (109): `-C₀ * p / (2 * K₀ * (p + 1) * (p + 2))`. -/
 def powerX2PrintedAPow (C₀ K₀ p : ℝ) : ℝ := -C₀ * p / (2 * K₀ * (p + 1) * (p + 2))
 
 /-- Thermoelastic coupling coefficient `D = 2 * β * A * p / (ρ * (2 * p - 1) * (p - 1))`
-(matches `\eqref{eq:wphys}` verbatim when `E₀ = 0`). -/
+(matches Eq. (110) verbatim when `E₀ = 0`). -/
 def powerX2CoeffD (ρ β A p : ℝ) : ℝ := 2 * β * A * p / (ρ * (2 * p - 1) * (p - 1))
 
 /-- Repaired three-mode displacement similarity profile `G(s)` solving `RedOdeX2` at `E₀ = 0`:
 `C₁ * s ^ ((p + 1) / p) + C₂ * s ^ (1 / p) + D * s ^ (2 / p - 1)`. -/
-def powerX2RepairedG (ρ β A C₁ C₂ p s : ℝ) : ℝ :=
+@[expose] def powerX2RepairedG (ρ β A C₁ C₂ p s : ℝ) : ℝ :=
   C₁ * s ^ ((p + 1) / p) + C₂ * s ^ (1 / p) + powerX2CoeffD ρ β A p * s ^ (2 / p - 1)
 
 @[simp] theorem powerX2RepairedG_apply (ρ β A C₁ C₂ p s : ℝ) :
@@ -107,7 +109,7 @@ def powerX2RepairedG (ρ β A C₁ C₂ p s : ℝ) : ℝ :=
 def powerX2RepairedW (C₁ C₂ D p z t : ℝ) : ℝ :=
   C₁ * z ^ ((p + 1) / p) + C₂ * z ^ (1 / p) * t + D * z ^ (2 / p - 1) * t ^ (2 - 1 / p)
 
-/-- Literal printed physical displacement formula `\eqref{eq:wphys}`:
+/-- Literal printed physical displacement formula Eq. (110):
 `C₁ * z ^ ((p + 1) / p) + C₂ * z ^ (1 / p) * t ^ (1 / p) + D * z ^ (2 / p - 1) * t`. -/
 def powerX2PrintedW (C₁ C₂ D p z t : ℝ) : ℝ :=
   C₁ * z ^ ((p + 1) / p) + C₂ * z ^ (1 / p) * t ^ (1 / p) + D * z ^ (2 / p - 1) * t
@@ -499,7 +501,7 @@ theorem powerX2_printedAPow_iff_eq {C₀ K₀ ν p : ℝ} (hC₀ : C₀ ≠ 0) (
     · linarith
   · linear_combination (-C₀ * p * (2 * K₀)) * (-h)
 
-/-- Concrete counterexample for `\eqref{eq:uphys}`: at `C₀ = -1, K₀ = 1, ν = 1, p = 2, γ = 0`,
+/-- Concrete counterexample for Eq. (109): at `C₀ = -1, K₀ = 1, ν = 1, p = 2, γ = 0`,
 the printed `A = (1 / 12) ^ (1 / 2)` fails the first reduced ODE of `RedOdeX2` at `s = 1`
 (whereas `A_true = (1 / 10) ^ (1 / 2)` solves it). -/
 theorem powerX2_printedA_fails_redOde :
@@ -583,7 +585,33 @@ theorem powerX2_nonzero_E0_fails_redOde :
   rw [hd2] at h02 h12
   linarith
 
-/-- Concrete counterexample for `\eqref{eq:wphys}` (`C₂` mode): at `p = 2, C₀ = -1, K₀ = 1, ν = 1,
+/-- Omitted decoupling condition `γ = 0`: for `C₀ = -10, K₀ = 1, E₀ = 0, ν = 1, ρ = 1, β = 0,
+p = 2, A = 1, C₁ = 0, C₂ = 1`, the homogeneous mode `G(s) = s ^ (1 / 2)` with `F(s) = s` solves
+`RedOdeX2` at `s = 1` iff `γ = 0`. -/
+theorem powerX2_nonzero_gamma_fails_redOde (γ : ℝ) :
+    RedOdeX2 (-10) 1 0 1 γ 1 0 2 (powerX2AnsatzF 1 2) (powerX2RepairedG 1 0 1 0 1 2) 1 ↔
+      γ = 0 := by
+  have hAp : (1 : ℝ) ^ (2 : ℝ) = powerX2TrueAPow (-10) 1 1 2 := by
+    norm_num [powerX2TrueAPow]
+  have h0 := powerX2Repaired_solves_redOdeX2 (C₀ := -10) (K₀ := 1) (ν := 1) (ρ := 1) (β := 0)
+    (A := 1) (C₁ := 0) (C₂ := 1) (p := 2) (s := 1) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) zero_lt_one hAp zero_lt_one
+  constructor
+  · intro hγ
+    have h01 := (redOdeX2_iff (-10) 1 0 1 0 1 0 2 _ _ 1).mp h0 |>.1
+    have hγ1 := (redOdeX2_iff (-10) 1 0 1 γ 1 0 2 _ _ 1).mp hγ |>.1
+    have hG1 : powerX2RepairedG 1 0 1 0 1 2 1 = 1 := by
+      simp [powerX2RepairedG, powerX2CoeffD]
+    have hdG1 : deriv (powerX2RepairedG 1 0 1 0 1 2) 1 = 1 / 2 := by
+      rw [(deriv_powerX2RepairedG_eq (ρ := 1) (β := 0) (A := 1) (C₁ := 0) (C₂ := 1)
+        (p := 2) zero_lt_one).deriv]
+      simp [powerX2CoeffD]
+    rw [hG1, hdG1] at h01 hγ1
+    linarith
+  · rintro rfl
+    exact h0
+
+/-- Concrete counterexample for Eq. (110) (`C₂` mode): at `p = 2, C₀ = -1, K₀ = 1, ν = 1,
 C₁ = 0, C₂ = 1, D = 0, β = 0, E₀ = 0, ρ = 1`, `A = (1 / 10)^(1/2)` satisfies `A^2 = 1/10 =
 powerX2TrueAPow (-1) 1 1 2`; the repaired displacement `z^(1/2) * t` solves `SolvesThermoelastic`,
 whereas the printed `z^(1/2) * t^(1/2)` fails at `(1, 1)`. -/
@@ -627,7 +655,7 @@ theorem powerX2_printedW_mode2_fails :
   rw [hwtt] at h2
   norm_num at h2
 
-/-- Concrete counterexample for `\eqref{eq:wphys}` (`D` coupling mode): at `p = 2, β = 1, A = 1,
+/-- Concrete counterexample for Eq. (110) (`D` coupling mode): at `p = 2, β = 1, A = 1,
 C₀ = -10, K₀ = 1, ν = 1, ρ = 1, E₀ = 0, C₁ = C₂ = 0`, `D = 4 / 3`, the repaired displacement
 `(4 / 3) t ^ (3 / 2)` solves `SolvesThermoelastic`, whereas the printed linear-in-`t` term
 `powerX2PrintedW 0 0 (4 / 3) 2 z t = (4 / 3) t` violates `SolvesThermoelastic` at `(1, 1)`. -/

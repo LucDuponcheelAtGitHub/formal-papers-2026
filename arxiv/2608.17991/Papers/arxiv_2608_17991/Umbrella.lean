@@ -58,14 +58,19 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside
   convergence under both $\mathcal{H}_{\mathcal{D}_\theta}$ and $\mathcal{H}_{\mathcal{D}_0}$
   (`rakotchFIF_weightedAttractor_and_graph`, `rakotchFIF_dim_one`), and a bivariate non-Banach
   witness (`exists_bivariate_nonBanach_rakotchFIF`).
-- `Papers.arxiv_2608_17991.AlphaFractal` (Section 4): generalized multivariate $\alpha$-fractal
-  operators (`AgreesOnCorners`, `AgreesOnCubeBoundary`, `alphaVerticalMap`, `alphaIFSMap`,
-  `alphaRBOperator`), Matkowski and Rakotch $\alpha$-fractal theorems
+- `Papers.arxiv_2608_17991.AlphaFractalGlobal` & `Papers.arxiv_2608_17991.AlphaFractal`
+  (Section 4): generalized multivariate $\alpha$-fractal operators (`AgreesOnCorners`,
+  `AgreesOnCubeBoundary`, `alphaVerticalMap`, `alphaVerticalMapOnIcc`, `alphaIFSMap`,
+  `alphaIFSMapOnIcc`, `alphaRBOperator`), Matkowski and Rakotch $\alpha$-fractal theorems both on
+  the compact strip $I^q \times K$ (`existsUnique_alphaMatkowskiFractal_onIcc`,
+  `existsUnique_alphaMatkowskiFractal_dim_one_onIcc`, `alphaRakotch_attractor_eq_graph_onIcc`,
+  `alphaRakotch_attractor_dim_one_onIcc`) and globally on $I^q \times \mathbb{R}$
   (`existsUnique_alphaMatkowskiFractal`, `existsUnique_alphaMatkowskiFractal_dim_one`,
   `alphaRakotch_attractor_eq_graph`, `alphaRakotch_attractor_dim_one`), constant, variable-scaling,
   and rational perturbation families (`constScalePerturb`, `varScalePerturb`, `ratIdPerturb`,
-  `ratInvPerturb`), and a joint bivariate nonlinear witness
-  (`exists_bivariate_nonlinear_alphaRakotch_witness`).
+  `ratInvPerturb`, `ratIdPerturbOnIcc`, `ratInvPerturbOnIcc`), and joint bivariate nonlinear
+  witnesses (`exists_bivariate_nonlinear_alphaRakotch_witness`,
+  `exists_bivariate_nonlinear_alphaRakotch_onIcc_witness`).
 - `Papers.arxiv_2608_17991.InvariantMeasure` (Section 5): the Monge–Kantorovich dual functional
   and Kantorovich–Rubinstein / optimal-coupling identifications (`mongeKantorovichDist_eq_dist`,
   `exists_isCoupling_dist_eq_integral`), the IFS Markov operator (`ifsMarkovMeasure`,
@@ -85,7 +90,8 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside
   `Papers.arxiv_2608_17991.Contractions`, `Papers.arxiv_2608_17991.Grid`.
 - Section 3 (`Fractal Interpolation Functions`): `Papers.arxiv_2608_17991.Grid`,
   `Papers.arxiv_2608_17991.FractalInterpolation`.
-- Section 4 (`Generalized Multivariate \alpha-Fractal Functions`): `AlphaFractal`.
+- Section 4 (`Generalized Multivariate \alpha-Fractal Functions`): `AlphaFractalGlobal`,
+  `AlphaFractal`.
 - Section 5 (`Invariant Measures for Rakotch Contractions`): `InvariantMeasure` and end-to-end
   FIF graph
   corollaries below.

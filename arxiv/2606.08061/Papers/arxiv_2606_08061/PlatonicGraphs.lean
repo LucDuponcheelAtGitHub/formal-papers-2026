@@ -54,7 +54,7 @@ gaps `τ²` for the three non-bipartite Platonic graphs on their canonical carri
 ## Source correspondence
 
 Corresponds to Table 1 (`\label{table}`, `Cheeger.tex:736,744,746`) and Figure 2
-(`\label{fig:graphs}`, `graphs_table.tex:40-66,167-280`) of `arXiv:2606.08061v1`.
+(`\label{fig:graphs}`, `graphs_table.tex:40-66,167-280`) of `arXiv:2606.08061v2`.
 
 ## Formalization Notes
 

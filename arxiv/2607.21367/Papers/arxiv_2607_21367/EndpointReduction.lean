@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinshi Fu, Li Gao, Sang-Jun Park, "A
-   solution to 2-copy distillability of Werner states", arXiv:2607.21367 (v1),
+   solution to 2-copy distillability of Werner states", arXiv:2607.21367 (v3),
    https://arxiv.org/abs/2607.21367. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ import Mathlib.Data.Matrix.Basis
 # Endpoint Block-Operator Reduction for 2-Copy Distillability of Werner States
 
 This module formalizes Section 3.1 of *A solution to 2-copy distillability of Werner states*
-(`arXiv:2607.21367v1`) by Jinshi Fu, Li Gao, and Sang-Jun Park:
+(`arXiv:2607.21367v3`) by Jinshi Fu, Li Gao, and Sang-Jun Park:
 * The Hilbert space $\mathcal{K} = M_d(\mathbb{C}) \oplus M_d(\mathbb{C})$ represented by
   `MatPair d`, equipped with the Hilbert–Schmidt inner product `innerK`, squared norm `normSqK`,
   Cauchy–Schwarz inequality `complex_normSq_innerK_le`, and Hilbert–Schmidt orthonormal pairs

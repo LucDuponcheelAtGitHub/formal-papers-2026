@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2605_09085.Basic
+import Papers.arxiv_2605_09085.UnifiedObjective
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
@@ -21,13 +22,15 @@ public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 
 /-!
 # Continuous-Space Comparison Kernels and Training Losses for CTEM
 
 Formalizes the Gaussian and spherical comparison kernels (`eq:omega-continuous-choices`), their
 Monte Carlo training losses (`eq:continuous-training-losses`), the change-of-variables reductions
-(`app:continuous-loss`), the thin spherical shell limit (`eq:appendix-fixed-radius-reduction`),
+(`app:continuous-loss`), the singular Markov kernel and measure-level Theorem 1 reduction for
+`continuousSphericalLoss`, the thin spherical shell limit (`eq:appendix-fixed-radius-reduction`),
 and the effective comparison scale relation (`app:gauss-vs-sphere`).
 
 ## Main declarations
@@ -38,8 +41,14 @@ and the effective comparison scale relation (`app:gauss-vs-sphere`).
   `Papers.arxiv_2605_09085.continuousGaussianLoss_eq_sampleObjective`,
   `Papers.arxiv_2605_09085.empiricalGaussianLoss`.
 - `Papers.arxiv_2605_09085.sphericalUniformMeasure`,
+  `Papers.arxiv_2605_09085.sphericalUniformMeasure_map_neg`,
   `Papers.arxiv_2605_09085.sphericalInnerExpectation`,
   `Papers.arxiv_2605_09085.continuousSphericalLoss`,
+  `Papers.arxiv_2605_09085.sphericalComparisonKernel`,
+  `Papers.arxiv_2605_09085.sphericalComparisonMeasure`,
+  `Papers.arxiv_2605_09085.sphericalComparisonMeasure_measurePreserving_swap`,
+  `Papers.arxiv_2605_09085.continuousSphericalLoss_eq_sampleObjectiveOn`,
+  `Papers.arxiv_2605_09085.continuous_spherical_ctem_objective`,
   `Papers.arxiv_2605_09085.empiricalSphericalLoss`,
   `Papers.arxiv_2605_09085.tendsto_sphericalShellAverage`,
   `Papers.arxiv_2605_09085.integral_sphericalUniformMeasure_neg`.
@@ -55,7 +64,12 @@ and the effective comparison scale relation (`app:gauss-vs-sphere`).
 
 ## Formalization Notes
 
-None.
+- The spherical comparison weight in `eq:omega-continuous-choices` and `eq:appendix-sphere-weight`
+  involves a formal Dirac delta on `‖z - z'‖ = 2ε`. We formalize both (1) the exact singular
+  spherical Markov kernel `sphericalComparisonKernel` and its swap-invariant composition-product
+  measure `sphericalComparisonMeasure`, proving the measure-level Theorem 1 reduction
+  `continuous_spherical_ctem_objective`, and (2) the thin open spherical shell limit
+  `tendsto_sphericalShellAverage` as `δ → 0⁺` for continuous `f`.
 -/
 
 public section
@@ -63,7 +77,7 @@ public section
 namespace Papers.arxiv_2605_09085
 
 open MeasureTheory Filter Topology
-open scoped Pointwise
+open scoped Pointwise ProbabilityTheory
 
 section Gaussian
 
@@ -150,6 +164,11 @@ private lemma standardGaussianDensity_eq_prod (d : ℕ) (ξ : EuclideanSpace ℝ
   simp only [stdNormal1D, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin]
   congr 1; rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]; congr 1; ring
+
+theorem measurable_standardGaussianDensity (d : ℕ) : Measurable (standardGaussianDensity d) := by
+  unfold standardGaussianDensity
+  have hnorm : Continuous (fun ξ : EuclideanSpace ℝ (Fin d) ↦ ‖ξ‖) := continuous_norm
+  fun_prop
 
 theorem integrable_standardGaussianDensity (d : ℕ) : Integrable (standardGaussianDensity d) := by
   let emb := (MeasurableEquiv.toLp 2 (Fin d → ℝ)).measurableEmbedding
@@ -417,51 +436,61 @@ private def sphereNegHomeomorph (d : ℕ) :
   continuous_toFun := continuous_subtype_val.neg.subtype_mk _
   continuous_invFun := continuous_subtype_val.neg.subtype_mk _
 
+/-- Antipodal map invariance of `sphericalUniformMeasure d` under `u ↦ -u`. -/
+theorem sphericalUniformMeasure_map_neg (d : ℕ) :
+    Measure.map (fun u : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+        (⟨-(u : EuclideanSpace ℝ (Fin d)),
+          by simp [norm_neg, mem_sphere_zero_iff_norm.mp u.2]⟩ :
+          Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1))
+      (sphericalUniformMeasure d) =
+      sphericalUniformMeasure d := by
+  refine Measure.ext fun s hs ↦ ?_
+  change Measure.map (sphereNegHomeomorph d) (sphericalUniformMeasure d) s =
+    sphericalUniformMeasure d s
+  rw [(sphereNegHomeomorph d).measurableEmbedding.map_apply,
+    sphericalUniformMeasure_def, smul_apply, smul_apply,
+    volume.toSphere_apply' ((sphereNegHomeomorph d).measurable hs),
+    volume.toSphere_apply' hs]
+  congr 2
+  have himg : ((↑) '' (sphereNegHomeomorph d ⁻¹' s) : Set (EuclideanSpace ℝ (Fin d))) =
+      (-1 : ℝ) • ((↑) '' s : Set (EuclideanSpace ℝ (Fin d))) := by
+    ext x
+    simp only [Set.mem_image, Set.mem_preimage, Set.mem_smul_set, neg_one_smul]
+    constructor
+    · rintro ⟨u, hu, rfl⟩
+      exact ⟨-(u : EuclideanSpace ℝ (Fin d)), ⟨sphereNegHomeomorph d u, hu, rfl⟩, by simp⟩
+    · rintro ⟨y, ⟨u, hu, rfl⟩, rfl⟩
+      refine ⟨sphereNegHomeomorph d u, ?_, rfl⟩
+      have hinv : sphereNegHomeomorph d (sphereNegHomeomorph d u) = u :=
+        (sphereNegHomeomorph d).left_inv u
+      rw [hinv]; exact hu
+  rw [himg]
+  have hcomm : Set.Ioo (0 : ℝ) 1 • ((-1 : ℝ) • ((↑) '' s : Set (EuclideanSpace ℝ (Fin d)))) =
+      (-1 : ℝ) • (Set.Ioo (0 : ℝ) 1 • ((↑) '' s : Set (EuclideanSpace ℝ (Fin d)))) := by
+    ext x
+    simp only [Set.mem_smul_set]
+    constructor
+    · rintro ⟨r, hr, _, ⟨y, hy, rfl⟩, hxeq⟩
+      exact ⟨r • y, ⟨r, hr, y, hy, rfl⟩, by
+        dsimp only at hxeq ⊢; rw [smul_smul, mul_comm, ← smul_smul] at hxeq; exact hxeq⟩
+    · rintro ⟨_, ⟨r, hr, y, hy, rfl⟩, hxeq⟩
+      exact ⟨r, hr, (-1 : ℝ) • y, ⟨y, hy, rfl⟩, by
+        dsimp only at hxeq ⊢; rw [smul_smul, mul_comm, ← smul_smul] at hxeq; exact hxeq⟩
+  rw [hcomm, volume.addHaar_smul (-1 : ℝ)]
+  simp
+
 /-- Antipodal invariance of the uniform spherical measure under `u ↦ -u`. -/
 theorem integral_sphericalUniformMeasure_neg (d : ℕ)
     (g : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 → ℝ) :
     ∫ u, g ⟨-(u : EuclideanSpace ℝ (Fin d)),
         by simp [norm_neg, mem_sphere_zero_iff_norm.mp u.2]⟩ ∂(sphericalUniformMeasure d) =
       ∫ u, g u ∂(sphericalUniformMeasure d) := by
-  have hmap : Measure.map (sphereNegHomeomorph d) (sphericalUniformMeasure d) =
-      sphericalUniformMeasure d := by
-    refine Measure.ext fun s hs ↦ ?_
-    rw [(sphereNegHomeomorph d).measurableEmbedding.map_apply,
-      sphericalUniformMeasure_def, smul_apply, smul_apply,
-      volume.toSphere_apply' ((sphereNegHomeomorph d).measurable hs),
-      volume.toSphere_apply' hs]
-    congr 2
-    have himg : ((↑) '' (sphereNegHomeomorph d ⁻¹' s) : Set (EuclideanSpace ℝ (Fin d))) =
-        (-1 : ℝ) • ((↑) '' s : Set (EuclideanSpace ℝ (Fin d))) := by
-      ext x
-      simp only [Set.mem_image, Set.mem_preimage, Set.mem_smul_set, neg_one_smul]
-      constructor
-      · rintro ⟨u, hu, rfl⟩
-        exact ⟨-(u : EuclideanSpace ℝ (Fin d)), ⟨sphereNegHomeomorph d u, hu, rfl⟩, by simp⟩
-      · rintro ⟨y, ⟨u, hu, rfl⟩, rfl⟩
-        refine ⟨sphereNegHomeomorph d u, ?_, rfl⟩
-        have hinv : sphereNegHomeomorph d (sphereNegHomeomorph d u) = u :=
-          (sphereNegHomeomorph d).left_inv u
-        rw [hinv]; exact hu
-    rw [himg]
-    have hcomm : Set.Ioo (0 : ℝ) 1 • ((-1 : ℝ) • ((↑) '' s : Set (EuclideanSpace ℝ (Fin d)))) =
-        (-1 : ℝ) • (Set.Ioo (0 : ℝ) 1 • ((↑) '' s : Set (EuclideanSpace ℝ (Fin d)))) := by
-      ext x
-      simp only [Set.mem_smul_set]
-      constructor
-      · rintro ⟨r, hr, _, ⟨y, hy, rfl⟩, hxeq⟩
-        exact ⟨r • y, ⟨r, hr, y, hy, rfl⟩, by
-          dsimp only at hxeq ⊢; rw [smul_smul, mul_comm, ← smul_smul] at hxeq; exact hxeq⟩
-      · rintro ⟨_, ⟨r, hr, y, hy, rfl⟩, hxeq⟩
-        exact ⟨r, hr, (-1 : ℝ) • y, ⟨y, hy, rfl⟩, by
-          dsimp only at hxeq ⊢; rw [smul_smul, mul_comm, ← smul_smul] at hxeq; exact hxeq⟩
-    rw [hcomm, volume.addHaar_smul (-1 : ℝ)]
-    simp
+  have hmap : Measure.map (sphereNegHomeomorph d).toMeasurableEquiv (sphericalUniformMeasure d) =
+      sphericalUniformMeasure d :=
+    sphericalUniformMeasure_map_neg d
   have hcomp := integral_map_equiv (μ := sphericalUniformMeasure d)
     (sphereNegHomeomorph d).toMeasurableEquiv g
-  have hmap' : Measure.map (sphereNegHomeomorph d).toMeasurableEquiv (sphericalUniformMeasure d) =
-      sphericalUniformMeasure d := hmap
-  rw [hmap'] at hcomp
+  rw [hmap] at hcomp
   exact hcomp.symm
 
 /-- Inner expectation `𝔼_{u ~ Unif(𝕊^{d-1})}[ctemPointwiseLoss f z (z - 2 ε u)]`. -/
@@ -496,6 +525,252 @@ noncomputable def continuousSphericalLoss (d : ℕ) (ε : ℝ)
 lemma continuousSphericalLoss_def (d : ℕ) (ε : ℝ) (ρ f : EuclideanSpace ℝ (Fin d) → ℝ) :
     continuousSphericalLoss d ε ρ f = ∫ z, ρ z * sphericalInnerExpectation d ε f z := by
   unfold continuousSphericalLoss; rfl
+
+private instance isFiniteMeasure_sphericalUniformMeasure (d : ℕ) :
+    IsFiniteMeasure (sphericalUniformMeasure d) := by
+  refine ⟨?_⟩
+  rw [sphericalUniformMeasure_def, smul_apply, smul_eq_mul]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _)
+
+/-- Singular spherical comparison kernel mapping `z` to the pushforward of
+`sphericalUniformMeasure d` under `u ↦ z - (2 * ε) • u`
+(`eq:omega-continuous-choices`, `eq:appendix-sphere-weight`). -/
+noncomputable def sphericalComparisonKernel (d : ℕ) (ε : ℝ) :
+    ProbabilityTheory.Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)) where
+  toFun z := (sphericalUniformMeasure d).map
+    (fun u : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+      z - (2 * ε) • (u : EuclideanSpace ℝ (Fin d)))
+  measurable' := by
+    refine Measure.measurable_of_measurable_coe _ fun s hs ↦ ?_
+    have hcont : Continuous (fun p : EuclideanSpace ℝ (Fin d) ×
+        Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+        p.1 - (2 * ε) • (p.2 : EuclideanSpace ℝ (Fin d))) := by fun_prop
+    have hmeas : Measurable (fun p : EuclideanSpace ℝ (Fin d) ×
+        Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+        ((fun q : EuclideanSpace ℝ (Fin d) ×
+          Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+          q.1 - (2 * ε) • (q.2 : EuclideanSpace ℝ (Fin d))) ⁻¹' s).indicator
+          (fun _ ↦ (1 : ENNReal)) p) :=
+      Measurable.indicator measurable_const (hcont.measurable hs)
+    have hfn : (fun z : EuclideanSpace ℝ (Fin d) ↦
+        ((sphericalUniformMeasure d).map (fun u : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+          z - (2 * ε) • (u : EuclideanSpace ℝ (Fin d)))) s) =
+        fun z ↦ ∫⁻ u, ((fun q : EuclideanSpace ℝ (Fin d) ×
+          Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+          q.1 - (2 * ε) • (q.2 : EuclideanSpace ℝ (Fin d))) ⁻¹' s).indicator
+          (fun _ ↦ (1 : ENNReal)) (z, u)
+          ∂(sphericalUniformMeasure d) := by
+      ext z
+      have hcu : Measurable (fun u : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+          z - (2 * ε) • (u : EuclideanSpace ℝ (Fin d))) := by fun_prop
+      rw [Measure.map_apply hcu hs, ← lintegral_indicator_one (hcu hs)]
+      rfl
+    rw [hfn]
+    exact hmeas.lintegral_prod_right'
+
+lemma sphericalComparisonKernel_apply (d : ℕ) (ε : ℝ) (z : EuclideanSpace ℝ (Fin d)) :
+    sphericalComparisonKernel d ε z =
+      (sphericalUniformMeasure d).map
+        (fun u : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+          z - (2 * ε) • (u : EuclideanSpace ℝ (Fin d))) := by
+  unfold sphericalComparisonKernel; rfl
+
+instance isMarkovKernel_sphericalComparisonKernel (d : ℕ) [NeZero d] (ε : ℝ) :
+    ProbabilityTheory.IsMarkovKernel (sphericalComparisonKernel d ε) where
+  isProbabilityMeasure z := by
+    rw [sphericalComparisonKernel_apply]
+    have hcu : Measurable (fun u : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+        z - (2 * ε) • (u : EuclideanSpace ℝ (Fin d))) := by fun_prop
+    exact ⟨by rw [Measure.map_apply hcu MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+
+/-- Singular spherical comparison measure `volume ⊗ₘ sphericalComparisonKernel d ε` on
+`EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)` representing
+`ω_ε^{sphere}(z, z') dz dz'`. -/
+noncomputable def sphericalComparisonMeasure (d : ℕ) (ε : ℝ) :
+    Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :=
+  (volume : Measure (EuclideanSpace ℝ (Fin d))) ⊗ₘ sphericalComparisonKernel d ε
+
+private lemma sphericalComparisonMeasure_apply (d : ℕ) [NeZero d] (ε : ℝ)
+    {t : Set (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))} (ht : MeasurableSet t) :
+    sphericalComparisonMeasure d ε t =
+      ∫⁻ z : EuclideanSpace ℝ (Fin d),
+        ∫⁻ u : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1,
+          t.indicator (fun _ ↦ (1 : ENNReal)) (z, z - (2 * ε) • (u : EuclideanSpace ℝ (Fin d)))
+            ∂(sphericalUniformMeasure d) ∂volume := by
+  rw [sphericalComparisonMeasure, Measure.compProd_apply ht]
+  refine lintegral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+  dsimp only
+  have hcu : Measurable (fun u : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
+      z - (2 * ε) • (u : EuclideanSpace ℝ (Fin d))) := by fun_prop
+  rw [sphericalComparisonKernel_apply, Measure.map_apply hcu (measurable_prodMk_left ht),
+    ← lintegral_indicator_one (hcu (measurable_prodMk_left ht))]
+  refine lintegral_congr_ae (Filter.Eventually.of_forall fun u ↦ ?_)
+  by_cases h : (z, z - (2 * ε) • (u : EuclideanSpace ℝ (Fin d))) ∈ t <;> simp [h]
+
+/-- The singular spherical comparison measure `sphericalComparisonMeasure d ε` is invariant under
+swapping `(z, z')`, combining Lebesgue translation invariance with antipodal symmetry of
+`sphericalUniformMeasure d`. -/
+theorem sphericalComparisonMeasure_measurePreserving_swap (d : ℕ) [NeZero d] (ε : ℝ) :
+    MeasurePreserving Prod.swap
+      (sphericalComparisonMeasure d ε) (sphericalComparisonMeasure d ε) := by
+  let E := EuclideanSpace ℝ (Fin d)
+  let S := Metric.sphere (0 : E) 1
+  refine ⟨measurable_swap, Measure.ext fun s hs ↦ ?_⟩
+  rw [Measure.map_apply measurable_swap hs]
+  have hmeas_swap : Measurable (fun p : E × S ↦
+      (Prod.swap ⁻¹' s).indicator (fun _ ↦ (1 : ENNReal))
+        (p.1, p.1 - (2 * ε) • (p.2 : E))) :=
+    measurable_const.indicator
+      ((by fun_prop : Continuous (fun p : E × S ↦
+        (p.1, p.1 - (2 * ε) • (p.2 : E)))).measurable (measurable_swap hs))
+  have hswap1 : sphericalComparisonMeasure d ε (Prod.swap ⁻¹' s) =
+      ∫⁻ u : S, ∫⁻ z : E, s.indicator (fun _ ↦ (1 : ENNReal))
+        (z - (2 * ε) • (u : E), z) ∂volume ∂(sphericalUniformMeasure d) := by
+    rw [sphericalComparisonMeasure_apply d ε (measurable_swap hs),
+      lintegral_lintegral_swap hmeas_swap.aemeasurable]
+    refine lintegral_congr_ae (Filter.Eventually.of_forall fun u ↦ ?_)
+    refine lintegral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+    by_cases h : (z - (2 * ε) • (u : E), z) ∈ s <;> simp [h]
+  have htrans : ∀ u : S,
+      (∫⁻ z : E, s.indicator (fun _ ↦ (1 : ENNReal)) (z - (2 * ε) • (u : E), z) ∂volume) =
+        ∫⁻ z' : E, s.indicator (fun _ ↦ (1 : ENNReal))
+          (z', z' + (2 * ε) • (u : E)) ∂volume := by
+    intro u
+    have hsub := lintegral_sub_right_eq_self (μ := (volume : Measure E))
+      (fun z' ↦ s.indicator (fun _ ↦ (1 : ENNReal)) (z', z' + (2 * ε) • (u : E)))
+      ((2 * ε) • (u : E))
+    simpa only [sub_add_cancel] using hsub
+  have hneg_map :
+      (∫⁻ u : S, ∫⁻ z' : E, s.indicator (fun _ ↦ (1 : ENNReal))
+          (z', z' + (2 * ε) • (u : E)) ∂volume ∂(sphericalUniformMeasure d)) =
+        ∫⁻ u : S, ∫⁻ z' : E, s.indicator (fun _ ↦ (1 : ENNReal))
+          (z', z' - (2 * ε) • (u : E)) ∂volume ∂(sphericalUniformMeasure d) := by
+    let negS : S → S := fun u ↦
+      ⟨-(u : E), mem_sphere_zero_iff_norm.mpr (by rw [norm_neg, mem_sphere_zero_iff_norm.mp u.2])⟩
+    have hneg_meas : Measurable negS := by fun_prop
+    have hbody_meas : Measurable (fun u : S ↦
+        ∫⁻ z' : E, s.indicator (fun _ ↦ (1 : ENNReal))
+          (z', z' - (2 * ε) • (u : E)) ∂volume) := by
+      have hm : Measurable (fun p : S × E ↦ s.indicator (fun _ ↦ (1 : ENNReal))
+          (p.2, p.2 - (2 * ε) • (p.1 : E))) :=
+        measurable_const.indicator
+          ((by fun_prop : Continuous (fun p : S × E ↦
+            (p.2, p.2 - (2 * ε) • (p.1 : E)))).measurable hs)
+      exact hm.lintegral_prod_right'
+    have hmap_eq := lintegral_map hbody_meas hneg_meas (μ := sphericalUniformMeasure d)
+    rw [sphericalUniformMeasure_map_neg d] at hmap_eq
+    refine (lintegral_congr_ae (Filter.Eventually.of_forall fun u ↦ ?_)).trans hmap_eq.symm
+    refine lintegral_congr_ae (Filter.Eventually.of_forall fun z' ↦ ?_)
+    have hpt : z' + (2 * ε) • (u : E) = z' - (2 * ε) • (negS u : E) := by
+      simp [negS, smul_neg, sub_neg_eq_add]
+    dsimp only
+    rw [hpt]
+  have hmeas_orig : Measurable (fun p : E × S ↦
+      s.indicator (fun _ ↦ (1 : ENNReal)) (p.1, p.1 - (2 * ε) • (p.2 : E))) :=
+    measurable_const.indicator
+      ((by fun_prop : Continuous (fun p : E × S ↦
+        (p.1, p.1 - (2 * ε) • (p.2 : E)))).measurable hs)
+  rw [hswap1]
+  simp_rw [htrans]
+  rw [hneg_map, ← lintegral_lintegral_swap hmeas_orig.aemeasurable,
+    sphericalComparisonMeasure_apply d ε hs]
+
+private lemma integrable_fst_sphericalComparisonMeasure (d : ℕ) [NeZero d] (ε : ℝ)
+    {ρ : EuclideanSpace ℝ (Fin d) → ℝ} (hρ : Measurable ρ) (hint : Integrable ρ volume) :
+    Integrable (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦ ρ p.1)
+      (sphericalComparisonMeasure d ε) := by
+  rw [sphericalComparisonMeasure]
+  refine (Measure.integrable_compProd_iff (f := fun p : EuclideanSpace ℝ (Fin d) ×
+      EuclideanSpace ℝ (Fin d) ↦ ρ p.1)
+      (hρ.comp measurable_fst).aestronglyMeasurable).mpr ?_
+  refine ⟨Filter.Eventually.of_forall fun z ↦ integrable_const (ρ z), ?_⟩
+  simpa [integral_const, measureReal_def, measure_univ, smul_eq_mul] using hint.norm
+
+/-- `continuousSphericalLoss` coincides with `sampleObjectiveOn` against the singular spherical
+comparison measure `sphericalComparisonMeasure d ε`. -/
+theorem continuousSphericalLoss_eq_sampleObjectiveOn (d : ℕ) [NeZero d] (ε : ℝ)
+    {ρ f : EuclideanSpace ℝ (Fin d) → ℝ} (hρ : Measurable ρ) (hf : Measurable f)
+    (hint : Integrable ρ volume) :
+    continuousSphericalLoss d ε ρ f =
+      sampleObjectiveOn (sphericalComparisonMeasure d ε) ρ f := by
+  let E := EuclideanSpace ℝ (Fin d)
+  have htanh : Measurable Real.tanh := by
+    have h : Real.tanh = fun x ↦ (Real.exp x - Real.exp (-x)) / (Real.exp x + Real.exp (-x)) :=
+      funext Real.tanh_eq
+    rw [h]
+    exact (Real.measurable_exp.sub (Real.measurable_exp.comp measurable_neg)).div
+      (Real.measurable_exp.add (Real.measurable_exp.comp measurable_neg))
+  have hmeas_sample : Measurable (fun p : E × E ↦ sampleIntegrandOn ρ f p.1 p.2) := by
+    simp only [sampleIntegrandOn_def, ctemPointwiseLoss_apply, modelTransform_apply]
+    exact (((htanh.comp (((hf.comp measurable_fst).sub
+      (hf.comp measurable_snd)).div_const 2)).sub measurable_const).pow_const 2).mul
+      (hρ.comp measurable_fst)
+  have hint_sample : Integrable (fun p : E × E ↦ sampleIntegrandOn ρ f p.1 p.2)
+      (sphericalComparisonMeasure d ε) := by
+    refine Integrable.mono'
+      ((integrable_fst_sphericalComparisonMeasure d ε hρ hint).norm.const_mul 4)
+      hmeas_sample.aestronglyMeasurable (Filter.Eventually.of_forall fun p ↦ ?_)
+    rw [sampleIntegrandOn_apply, norm_mul, Real.norm_eq_abs,
+      abs_of_nonneg (ctemPointwiseLoss_nonneg f p.1 p.2)]
+    exact mul_le_mul_of_nonneg_right (ctemPointwiseLoss_le_four f p.1 p.2) (norm_nonneg (ρ p.1))
+  rw [sampleObjectiveOn_def, sphericalComparisonMeasure, Measure.integral_compProd hint_sample,
+    continuousSphericalLoss_def]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+  simp only [sampleIntegrandOn_apply, integral_mul_const]
+  rw [mul_comm (∫ z', ctemPointwiseLoss f z z' ∂(sphericalComparisonKernel d ε z)) (ρ z)]
+  congr 1
+  have hcu : Measurable (fun u : Metric.sphere (0 : E) 1 ↦ z - (2 * ε) • (u : E)) := by fun_prop
+  have hloss_meas : Measurable (fun z' : E ↦ ctemPointwiseLoss f z z') := by
+    simp only [ctemPointwiseLoss_apply, modelTransform_apply]
+    exact ((htanh.comp ((measurable_const.sub hf).div_const 2)).sub
+      measurable_const).pow_const 2
+  rw [sphericalComparisonKernel_apply,
+    integral_map hcu.aemeasurable hloss_meas.aestronglyMeasurable,
+    sphericalInnerExpectation_apply]
+
+/-- **Singular-measure Theorem 1 for spherical CTEM**: under `d ≥ 1`, measurable non-negative
+integrable density `ρ`, and measurable `f`, the singular spherical oracle objective equals
+`2 * continuousSphericalLoss d ε ρ f + oracleObjectiveShiftOn (sphericalComparisonMeasure d ε) ρ`.
+-/
+theorem continuous_spherical_ctem_objective (d : ℕ) [NeZero d] (ε : ℝ)
+    {ρ : EuclideanSpace ℝ (Fin d) → ℝ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
+    (hρ : Measurable ρ) (hf : Measurable f) (hρ_nonneg : ∀ z, 0 ≤ ρ z)
+    (hint : Integrable ρ volume) :
+    oracleObjectiveOn (sphericalComparisonMeasure d ε) ρ f =
+      2 * continuousSphericalLoss d ε ρ f +
+        oracleObjectiveShiftOn (sphericalComparisonMeasure d ε) ρ := by
+  rw [continuousSphericalLoss_eq_sampleObjectiveOn d ε hρ hf hint]
+  exact computable_ctem_objectiveOn (sphericalComparisonMeasure_measurePreserving_swap d ε)
+    f hρ hf hρ_nonneg (integrable_fst_sphericalComparisonMeasure d ε hρ hint)
+
+/-- Minimizing the singular spherical oracle objective is equivalent to minimizing
+`continuousSphericalLoss`. -/
+theorem continuous_spherical_minimizer_iff (d : ℕ) [NeZero d] (ε : ℝ)
+    {ρ f g : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hρ : Measurable ρ) (hf : Measurable f) (hg : Measurable g)
+    (hρ_nonneg : ∀ z, 0 ≤ ρ z) (hint : Integrable ρ volume) :
+    oracleObjectiveOn (sphericalComparisonMeasure d ε) ρ f ≤
+        oracleObjectiveOn (sphericalComparisonMeasure d ε) ρ g ↔
+      continuousSphericalLoss d ε ρ f ≤ continuousSphericalLoss d ε ρ g := by
+  rw [continuous_spherical_ctem_objective d ε f hρ hf hρ_nonneg hint,
+    continuous_spherical_ctem_objective d ε g hρ hg hρ_nonneg hint]
+  constructor <;> intro h <;> linarith
+
+/-- Zero-loss characterization for the singular spherical oracle objective under `volume`-a.e.
+strictly positive density `ρ`. -/
+theorem continuous_spherical_oracleObjective_eq_zero_iff (d : ℕ) [NeZero d] (ε : ℝ)
+    {ρ : EuclideanSpace ℝ (Fin d) → ℝ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
+    (hρ : Measurable ρ) (hf : Measurable f) (hρ_nonneg : ∀ z, 0 ≤ ρ z)
+    (hρ_pos_ae : ∀ᵐ z ∂volume, 0 < ρ z) (hint : Integrable ρ volume) :
+    oracleObjectiveOn (sphericalComparisonMeasure d ε) ρ f = 0 ↔
+      ∀ᵐ p ∂(sphericalComparisonMeasure d ε),
+        f p.1 - Real.log (ρ p.1) = f p.2 - Real.log (ρ p.2) := by
+  have hpos : ∀ᵐ p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)
+      ∂(sphericalComparisonMeasure d ε), 0 < ρ p.1 :=
+    Measure.ae_compProd_of_ae_fst (sphericalComparisonKernel d ε)
+      (measurableSet_lt measurable_const hρ) hρ_pos_ae
+  exact oracleObjectiveOn_eq_zero_iff_ae (sphericalComparisonMeasure_measurePreserving_swap d ε)
+    f hρ hf hρ_nonneg hpos (integrable_fst_sphericalComparisonMeasure d ε hρ hint)
 
 /-- Empirical mini-batch spherical CTEM training loss (`eq:continuous-training-losses`). -/
 noncomputable def empiricalSphericalLoss {d B M : ℕ} (ε : ℝ)
@@ -564,11 +839,21 @@ def sphericalShell (d : ℕ) (ε δ : ℝ) (z : EuclideanSpace ℝ (Fin d)) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {z' | 2 * ε - δ < ‖z - z'‖ ∧ ‖z - z'‖ < 2 * ε + δ}
 
+lemma sphericalShell_def (d : ℕ) (ε δ : ℝ) (z : EuclideanSpace ℝ (Fin d)) :
+    sphericalShell d ε δ z = {z' | 2 * ε - δ < ‖z - z'‖ ∧ ‖z - z'‖ < 2 * ε + δ} := by
+  unfold sphericalShell; rfl
+
 /-- Normalized average of `ctemPointwiseLoss f z z'` over `sphericalShell d ε δ z`. -/
 noncomputable def sphericalShellAverage (d : ℕ) (ε δ : ℝ)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (z : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (volume.real (sphericalShell d ε δ z))⁻¹ *
     ∫ z' in sphericalShell d ε δ z, ctemPointwiseLoss f z z'
+
+lemma sphericalShellAverage_def (d : ℕ) (ε δ : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
+    sphericalShellAverage d ε δ f = fun z ↦
+      (volume.real (sphericalShell d ε δ z))⁻¹ *
+        ∫ z' in sphericalShell d ε δ z, ctemPointwiseLoss f z z' := by
+  unfold sphericalShellAverage; rfl
 
 private noncomputable def radialInterval (ε δ : ℝ) : Set (Set.Ioi (0 : ℝ)) :=
   {r | 2 * ε - δ < (r : ℝ) ∧ (r : ℝ) < 2 * ε + δ}
@@ -746,7 +1031,7 @@ private lemma sphericalShellAverage_eq_radialAverage (d : ℕ) {ε δ : ℝ}
 `ε > 0`, the normalized average of `ctemPointwiseLoss f z z'` over the thin spherical shell
 `2 * ε - δ < ‖z - z'‖ < 2 * ε + δ` converges to `sphericalInnerExpectation d ε f z` as
 `δ → 0⁺`. -/
-theorem tendsto_sphericalShellAverage (d : ℕ) [NeZero d] {ε : ℝ} (hε : 0 < ε)
+theorem tendsto_sphericalShellAverage (d : ℕ) {ε : ℝ} (hε : 0 < ε)
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : Continuous f)
     (z : EuclideanSpace ℝ (Fin d)) :
     Filter.Tendsto (fun δ ↦ sphericalShellAverage d ε δ f z)

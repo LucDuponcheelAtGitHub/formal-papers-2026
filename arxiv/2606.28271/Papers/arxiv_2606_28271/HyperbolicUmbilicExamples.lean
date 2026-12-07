@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,8 +16,8 @@ public import Papers.arxiv_2606_28271.CatastropheSeriesAndWick
 public import Papers.arxiv_2606_28271.UmbilicCatastrophes
 public import Papers.arxiv_2606_28271.SwallowtailAndUmbilic
 public import Papers.arxiv_2606_28271.HyperbolicBerryHowls
-public import Papers.arxiv_2606_28271.RootLocalization
 
+import Papers.arxiv_2606_28271.RootLocalization
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -34,8 +34,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Hyperbolic Umbilic ($D_4^+$) Regulation, Collinearity, and Regions 1--4
 
-This module completes Section 6.3 (`\label{fig:hyperbolic_unfolding}`,
-`\label{fig:hyperoblic_unfolding_Borel}`, `\label{fig:hyperbolic_pade}`) of `arXiv:2606.28271v1`
+This module completes Section 6.3 (Figure 13) of `arXiv:2606.28271v2`
 under standard Lean axioms: unboundedness and naive phase-rotation divergence of the real $D_4^+$
 phase on $\mathbb{R}^2$, quartic $(u^4 + v^4) / L$ analytic stabilization, existence of a global
 real minimum auxiliary saddle with $\mathrm{Im}(t_{\mathrm{aux}}(L)) \to +\infty$, fold caustic
@@ -68,11 +67,10 @@ Regions 1--4, and complete complex-saddle Borel localization for all four $z = 1
 
 ## Source correspondence
 
-- Section 6.3 (`\label{eq:hyperbolic-integral2d}`, `\label{eq:hyperbolic-potential}`,
-  `main.tex` lines 1277--1318): unboundedness of $D_4^+$, $(u^4 + v^4) / L$ regulator, auxiliary
-  real minimum, and higher-order Stokes collinearity transitions (`line 1294`).
-- `\label{fig:hyperbolic_unfolding}`, `\label{fig:hyperoblic_unfolding_Borel}`,
-  `\label{fig:hyperbolic_pade}` (`main.tex` lines 1322--1513): fold caustic degeneracy, Borel-plane
+- Section 6.3, Eqs. (60) and (61) (`main.tex` lines 1277--1318): unboundedness of $D_4^+$,
+  $(u^4 + v^4) / L$ regulator, auxiliary real minimum, and higher-order Stokes collinearity
+  transitions (`line 1294`).
+- Figure 13 (`main.tex` lines 1322--1513): fold caustic degeneracy, Borel-plane
   `southEastRule` theorems across Regions 1--4, and complete $z = 1$ Padé complex saddle analysis.
 -/
 
@@ -1121,11 +1119,18 @@ theorem exists_hyperbolic_all_regions_configurations :
       southEastRule t K n₀ (Sum.inl 3) = 0 ∧
       {i : Fin 4 | IsRelevantWeight (southEastRule t K n₀ (Sum.inl i))} = {0, 1}) ∧
     (∃ (t : Fin 4 ⊕ Unit → ℂ) (K : (Fin 4 ⊕ Unit) → (Fin 4 ⊕ Unit) → ℤ) (n₀ : Fin 4 ⊕ Unit → ℤ),
+      (t (Sum.inr ())).re = 0 ∧ (t (Sum.inl 0)).re = 0 ∧ (t (Sum.inl 1)).re = 0 ∧
+      (t (Sum.inl 2)).re < 0 ∧ 0 < (t (Sum.inl 3)).re ∧
+      n₀ (Sum.inl 3) = 0 ∧ K (Sum.inr ()) (Sum.inl 3) ≠ 0 ∧
       {i : Fin 4 | IsRelevantWeight (southEastRule t K n₀ (Sum.inl i))} = {0, 1, 3}) ∧
     (∃ (t : Fin 4 ⊕ Unit → ℂ) (K : (Fin 4 ⊕ Unit) → (Fin 4 ⊕ Unit) → ℤ) (n₀ : Fin 4 ⊕ Unit → ℤ),
-      K (Sum.inl 1) (Sum.inl 3) ≠ 0 ∧
+      (t (Sum.inr ())).re = 0 ∧ (∀ i : Fin 4, n₀ (Sum.inl i) = 0) ∧
+      K (Sum.inr ()) (Sum.inl 1) ≠ 0 ∧ K (Sum.inl 1) (Sum.inl 3) ≠ 0 ∧
+      ¬ IsStrictSouthEast (t (Sum.inl 1)) (t (Sum.inl 3)) ∧
       {i : Fin 4 | IsRelevantWeight (southEastRule t K n₀ (Sum.inl i))} = {1}) ∧
     (∃ (t : Fin 4 ⊕ Unit → ℂ) (K : (Fin 4 ⊕ Unit) → (Fin 4 ⊕ Unit) → ℤ) (n₀ : Fin 4 ⊕ Unit → ℤ),
+      (t (Sum.inr ())).re = 0 ∧ (∀ i : Fin 4, n₀ (Sum.inl i) = 0) ∧
+      K (Sum.inr ()) (Sum.inl 1) ≠ 0 ∧ K (Sum.inr ()) (Sum.inl 3) ≠ 0 ∧
       K (Sum.inl 1) (Sum.inl 3) ≠ 0 ∧
       {i : Fin 4 | IsRelevantWeight (southEastRule t K n₀ (Sum.inl i))} = {1, 3}) := by
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -1195,7 +1200,8 @@ theorem exists_hyperbolic_all_regions_configurations :
       (fin4_cases_2d (by norm_num [t]) (by norm_num [t]) (by norm_num [t]) (by norm_num [t]))
       (by rw [isStrictSouthEast_iff]; norm_num [t]) (by decide) hsteep (by decide) (by decide)
       (by decide) rfl rfl
-    exact ⟨t, K, n₀, h2.2.2.2.2⟩
+    exact ⟨t, K, n₀, by norm_num [t], by norm_num [t], by norm_num [t], by norm_num [t],
+      by norm_num [t], rfl, by decide, h2.2.2.2.2⟩
   · let t : Fin 4 ⊕ Unit → ℂ := Sum.elim
       ![-(14 / 10 : ℂ) + (11 / 10 : ℂ) * Complex.I, (14 / 10 : ℂ) + (11 / 10 : ℂ) * Complex.I,
         -(4 / 10 : ℂ) - (16 / 10 : ℂ) * Complex.I, (4 / 10 : ℂ) - (16 / 10 : ℂ) * Complex.I]
@@ -1227,7 +1233,8 @@ theorem exists_hyperbolic_all_regions_configurations :
       (fin4_cases_2d (by norm_num [t]) (by norm_num [t]) (by norm_num [t]) (by norm_num [t]))
       (by rw [isStrictSouthEast_iff]; norm_num [t]) (by decide) (by decide) hsteep (by decide)
       (fin4_cases_2d rfl rfl rfl rfl)
-    exact ⟨t, K, n₀, by decide, h3.2.2.2.2⟩
+    exact ⟨t, K, n₀, by norm_num [t], fin4_cases_2d rfl rfl rfl rfl, by decide, by decide,
+      fun hse ↦ by have := hse.1; norm_num [t] at this, h3.2.2.2.2⟩
   · let t : Fin 4 ⊕ Unit → ℂ := Sum.elim
       ![-(4 / 10 : ℂ) - (11 / 10 : ℂ) * Complex.I, (4 / 10 : ℂ) - (11 / 10 : ℂ) * Complex.I,
         -(13 / 10 : ℂ) + (8 / 10 : ℂ) * Complex.I, (13 / 10 : ℂ) + (8 / 10 : ℂ) * Complex.I]
@@ -1262,7 +1269,8 @@ theorem exists_hyperbolic_all_regions_configurations :
       (by rw [isStrictSouthEast_iff]; norm_num [t]) (by decide)
       (by rw [isStrictSouthEast_iff]; norm_num [t]) (by decide) hsteep (by decide)
       (fin4_cases_2d rfl rfl rfl rfl)
-    exact ⟨t, K, n₀, by decide, h4.2.2.2.2⟩
+    exact ⟨t, K, n₀, by norm_num [t], fin4_cases_2d rfl rfl rfl rfl, by decide, by decide,
+      by decide, h4.2.2.2.2⟩
 
 /-- **Exact $z = 1$ Parameter Real-Saddle Witness (`fig:hyperbolic_pade`)**: at the four
 explicit Borel--Padé parameter triples `(x, y, 1)` used in `main.tex` line 1512,

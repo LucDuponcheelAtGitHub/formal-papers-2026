@@ -1,5 +1,7 @@
 # Bohr Phenomenon for Analytic and Harmonic Mappings on Shifted Disks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vasudevarao Allu, Raju Biswas, and Rajib Mandal, *"Bohr phenomenon for analytic and harmonic mappings on shifted disks"*, `arXiv:2603.16834v1` (`arXiv:2603.16834`, submitted 2026-03-17).
 
 ## Formalization Notes

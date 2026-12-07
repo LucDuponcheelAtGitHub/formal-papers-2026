@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,7 +10,9 @@ module
 -/
 
 public import Papers.arxiv_2610_16010.IntervalCertificates
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -21,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 This module proves real-analysis enclosure soundness theorems under standard Lean axioms for the
 primitive `ScaledInterval` operations, Horner polynomial evaluators, certified `exp(-x)`
 evaluators, and certified `log(1 + u)` / `log(1 + u) - u` evaluators defined in
-`Papers.«arxiv-2610.16010».IntervalCertificates`:
+`Papers.arxiv_2610_16010.IntervalCertificates`:
 
 1. Primitive `ScaledInterval` helper soundness (`mem_siOfFrac`, `mem_siPoint`, `mem_siDivNat`,
    `mem_siScaleInt`, `mem_siPow2Pow`) and Horner polynomial evaluation/differentiation
@@ -33,22 +35,22 @@ evaluators, and certified `log(1 + u)` / `log(1 + u) - u` evaluators defined in
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.16010».mem_siOfFrac`, `Papers.«arxiv-2610.16010».mem_siPoint`,
-  `Papers.«arxiv-2610.16010».mem_siDivNat`, `Papers.«arxiv-2610.16010».mem_siScaleInt`,
-  `Papers.«arxiv-2610.16010».mem_siPow2Pow`.
-* `Papers.«arxiv-2610.16010».evalPoly`, `Papers.«arxiv-2610.16010».polyDeriv`,
-  `Papers.«arxiv-2610.16010».mem_siPolyHorner`, `Papers.«arxiv-2610.16010».forall₂_siPolyDeriv`,
-  `Papers.«arxiv-2610.16010».hasDerivAt_evalPoly`.
-* `Papers.«arxiv-2610.16010».mem_expNegSI`, `Papers.«arxiv-2610.16010».mem_expNegPointSI`,
-  `Papers.«arxiv-2610.16010».mem_expNegIntervalSI_of_nonneg`,
-  `Papers.«arxiv-2610.16010».mem_expNegIntervalSI`.
-* `Papers.«arxiv-2610.16010».mem_log1pAtanhSI`, `Papers.«arxiv-2610.16010».mem_log1pSubSI`,
-  `Papers.«arxiv-2610.16010».log_two_mem_SI`.
+* `Papers.arxiv_2610_16010.mem_siOfFrac`, `Papers.arxiv_2610_16010.mem_siPoint`,
+  `Papers.arxiv_2610_16010.mem_siDivNat`, `Papers.arxiv_2610_16010.mem_siScaleInt`,
+  `Papers.arxiv_2610_16010.mem_siPow2Pow`.
+* `Papers.arxiv_2610_16010.evalPoly`, `Papers.arxiv_2610_16010.polyDeriv`,
+  `Papers.arxiv_2610_16010.mem_siPolyHorner`, `Papers.arxiv_2610_16010.forall₂_siPolyDeriv`,
+  `Papers.arxiv_2610_16010.hasDerivAt_evalPoly`.
+* `Papers.arxiv_2610_16010.mem_expNegSI`, `Papers.arxiv_2610_16010.mem_expNegPointSI`,
+  `Papers.arxiv_2610_16010.mem_expNegIntervalSI_of_nonneg`,
+  `Papers.arxiv_2610_16010.mem_expNegIntervalSI`.
+* `Papers.arxiv_2610_16010.mem_log1pAtanhSI`, `Papers.arxiv_2610_16010.mem_log1pSubSI`,
+  `Papers.arxiv_2610_16010.log_two_mem_SI`.
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`), Section 6 (`\label{outputs}`)
-and Section 7 (`\label{numerics}`): soundness of the elementary interval-arithmetic primitives
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`), Section 6
+and Section 7: soundness of the elementary interval-arithmetic primitives
 underlying the numerical verifications.
 
 ## Formalization notes

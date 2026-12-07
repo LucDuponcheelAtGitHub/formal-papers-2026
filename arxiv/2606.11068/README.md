@@ -1,10 +1,12 @@
 # The Frog Model on $\mathbb{Z}$ with Random Discrete Weibull Lifetimes and Biased Nearest-Neighbour Random Walks (`arXiv:2606.11068`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`module` system) formalization of the frog model on $\mathbb{Z}$ with particle-wise random discrete Weibull lifetimes and biased nearest-neighbour random walks.
 
 ## Formalization Notes
 
-- **Source**: J. H. Ramírez-González and Fabio Prates Machado, *The Frog Model on $\mathbb{Z}$ with Random Discrete Weibull Lifetimes and Biased Nearest-Neighbour Random Walks*, `arXiv:2606.11068` (`2026-06-09`).
+- **Source**: J. H. Ramírez-González and Fabio Prates Machado, *The Frog Model on $\mathbb{Z}$ with Random Discrete Weibull Lifetimes and Biased Nearest-Neighbour Random Walks*, `arXiv:2606.11068v1` (`2026-06-09`).
 
 None.
 

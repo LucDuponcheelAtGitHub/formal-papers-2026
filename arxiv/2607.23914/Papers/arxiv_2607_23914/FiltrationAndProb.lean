@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Apratim Dey, "The Phase Transition in
-   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v1),
+   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v2),
    https://arxiv.org/abs/2607.23914. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Measurable orthogonal decomposition
 $\hat v_{k-1} = \rho_{k-1} v_0 + \sqrt{1 - \rho_{k-1}^2} e_{k-1}$,
 the natural streaming filtration $\mathcal{F}_k = \sigma(\hat v_0, X_0, \dots, X_{k-1})$, and
 convergence in probability across varying probability spaces for Apratim Dey, *The Phase Transition
-in Online PCA Depends on $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v1`).
+in Online PCA Depends on $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v2`).
 
 ## Main declarations
 

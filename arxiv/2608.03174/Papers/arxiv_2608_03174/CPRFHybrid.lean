@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,8 +41,8 @@ every valid-length `x` with `F.eval κ msk x` is computationally indistinguishab
 experiment answering authorized `x` (`f(x) = 1`) with `F.eval κ msk x` and lazily caching fresh
 uniform outputs `y ← {0, 1}^{outLen κ}` for distinct unauthorized `x` (`f(x) = 0`).
 
-This reusable multi-challenge hybrid lemma powers Hop 1 (`Env → Env₁`) of Lemma 16
-(`Undetectability.lean`) and the `Env → Env₃` transfer inside Lemma 15 (`AdaptiveRobustness.lean`).
+This reusable multi-challenge hybrid lemma powers Hop 1 (`Env → Env₁`) of Lemma 17
+(`Undetectability.lean`) and the `Env → Env₃` transfer inside Lemma 16 (`AdaptiveRobustness.lean`).
 
 ## Main definitions
 
@@ -204,7 +204,9 @@ theorem eval_cprfMultiRealHandler (F : ConstrainedPRF) (κ : ℕ) (msk : List Bo
     ProbComp.eval (cprfMultiRealHandler F κ msk req u) =
       if req.2.length = F.inLen κ then PMF.pure (F.eval κ msk req.2, ())
       else PMF.pure ([], ()) := by
-  unfold cprfMultiRealHandler; split_ifs <;> simp [pmf_norm]
+  change ProbComp.eval (if req.2.length = F.inLen κ then
+    pure (F.eval κ msk req.2, ()) else pure ([], ())) = _
+  split_ifs <;> simp [pmf_norm]
 
 /-- Ideal multi-challenge CPRF oracle handler: answers authorized valid-length queries with
 `F.eval κ msk x`, and lazily caches fresh uniform `y ← {0,1}^{outLen κ}` for each distinct

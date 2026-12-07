@@ -12,6 +12,7 @@ module
 
 public import Papers.lipics_itcs_2026_81.ResXor
 public import Papers.lipics_itcs_2026_81.Closure
+public import Papers.lipics_itcs_2026_81.SubspaceTransversal
 public import Mathlib.Data.Finset.SymmDiff
 
 /-!

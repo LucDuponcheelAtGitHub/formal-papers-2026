@@ -1,5 +1,7 @@
 # On the Optimality of Antithetic Randomization for Cross-Validation (`arXiv:2608.08089`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, lemmas, propositions,
 examples, and theorems of Srijan Chattopadhyay, Sifan Liu, and Snigdha Panigrahi, *"On the
 optimality of antithetic randomization for cross-validation"* (`arXiv:2608.08089`). All mathematical
@@ -18,7 +20,7 @@ axioms.
 - **Title**: *On the optimality of antithetic randomization for cross-validation*
 - **Author(s)**: Srijan Chattopadhyay, Sifan Liu, Snigdha Panigrahi
 - **Copyright**: Copyright © 2026 Srijan Chattopadhyay, Sifan Liu, Snigdha Panigrahi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.08089 (`arXiv:2608.08089`); arXiv math.ST (2026)
+- **Source**: https://arxiv.org/abs/2608.08089 (`arXiv:2608.08089v1`); arXiv math.ST (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

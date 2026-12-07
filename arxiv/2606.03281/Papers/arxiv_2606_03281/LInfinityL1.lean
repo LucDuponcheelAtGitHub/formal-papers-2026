@@ -21,7 +21,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 
 Formalization of the $\ell_1$-target parallel-pair preserver results from Section 2 of Arpita
 Mal, *Linear maps in $\mathcal{L}(\ell_p, \mathcal{Y})$
-preserving parallel and TEA pairs* (`arXiv:2606.03281v4`).
+preserving parallel and TEA pairs* (`arXiv:2606.03281v1`).
 
 ## Main declarations
 

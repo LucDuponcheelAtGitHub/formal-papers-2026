@@ -1,5 +1,7 @@
 # Joint Source-Channel-Generation Coding: From Distortion-oriented Reconstruction to Semantic-consistent Generation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Two minor repairable discrepancies were identified in `JSCGC-arxiv.tex` (`arXiv:2601.12808v1`). Both are formally counterexampled under standard Lean axioms and amended without affecting any downstream results.

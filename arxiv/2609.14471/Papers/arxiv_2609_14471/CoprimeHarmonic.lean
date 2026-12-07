@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import PaperLib.NumberTheory.SmoothNumbers.DivisorTotient
 import Mathlib.Data.Nat.Squarefree
 
 /-!
-# Sieve Divisor Sums, Coprime Harmonic Sums, and Local Euler Factors for `arXiv:2609.14471v4`
+# Sieve Divisor Sums, Coprime Harmonic Sums, and Local Euler Factors for `arXiv:2609.14471v2`
 
 This module formalizes the sieve-weight divisor identities, the truncated
 coprime harmonic sum $L_X(d)$, the
@@ -60,13 +60,13 @@ Section 6 of `conditional_paper_v4.tex`.
   for all $\ell \ge 1$ and $p \ge 2$ (`localFactorTheta_le`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_14471
 
 open scoped BigOperators
 
-/-! ### Sieve-weight sums `\label{lambda sums}` -/
+/-! ### Sieve-weight sums (Lemma 6.2) -/
 
 private lemma sum_divisors_moebius_div_eq {k : ℕ} :
     (∑ d ∈ k.divisors, (ArithmeticFunction.moebius (k / d) : ℝ)) =
@@ -241,7 +241,7 @@ theorem sum_sieveLambda_two_mul_div_eq_floor {ℓ : ℕ} (hℓ : 1 ≤ ℓ) {X :
 
 /-- The truncated harmonic sum with coprimality condition
 $L_X(d) := \sum_{X \le n \le 2X,\, (n, d) = 1} \frac{1}{n}$. -/
-noncomputable def coprimeHarmonicSum (X : ℝ) (d : ℕ) : ℝ :=
+@[expose] noncomputable def coprimeHarmonicSum (X : ℝ) (d : ℕ) : ℝ :=
   ∑ n ∈ (Finset.Icc (max 1 ⌈X⌉₊) ⌊2 * X⌋₊).filter (Nat.Coprime · d), (n : ℝ)⁻¹
 
 /-- Definitional expansion of `coprimeHarmonicSum`. -/
@@ -570,7 +570,7 @@ and $\widetilde{\gamma}(\kappa)$ -/
 
 /-- The triple-divisor reciprocal sum
 $\gamma(\kappa) = \sum_{1 \le d \le 8 T^3,\, \kappa \mid d} \frac{\rho_T(d)}{d}$. -/
-noncomputable def gammaSum (T : ℝ) (κ : ℕ) : ℝ :=
+@[expose] noncomputable def gammaSum (T : ℝ) (κ : ℕ) : ℝ :=
   ∑ d ∈ (Finset.Icc 1 ⌊8 * T ^ 3⌋₊).filter (κ ∣ ·), (tripleDivisorRho T d : ℝ) / (d : ℝ)
 
 /-- Definitional expansion of `gammaSum`. -/
@@ -587,7 +587,7 @@ theorem gammaSum_nonneg (T : ℝ) (κ : ℕ) : 0 ≤ gammaSum T κ :=
 /-- The local Euler factor
 $\Xi_\ell(p) := \frac{1}{p^{\ell+2}} \left[\binom{\ell+2}{2}(p-1)^2 + (\ell+2)(p-1) + 1\right]$.
 -/
-noncomputable def localFactorXi (ℓ p : ℕ) : ℝ :=
+@[expose] noncomputable def localFactorXi (ℓ p : ℕ) : ℝ :=
   (((ℓ + 2).choose 2 : ℝ) * ((p : ℝ) - 1) ^ 2 +
     ((ℓ + 2 : ℕ) : ℝ) * ((p : ℝ) - 1) + 1) / (p : ℝ) ^ (ℓ + 2)
 
@@ -674,7 +674,7 @@ theorem localFactorXi_le_one (ℓ p : ℕ) : localFactorXi ℓ p ≤ 1 := by
 /-- The multiplicative Euler-product approximant
 $\widetilde{\gamma}(\kappa) := (\log 2)^3 \prod_{p \mid \kappa} \Xi_{\nu_p(\kappa)}(p)$
 (defined to be $0$ at $\kappa = 0$). -/
-noncomputable def gammaApprox (κ : ℕ) : ℝ :=
+@[expose] noncomputable def gammaApprox (κ : ℕ) : ℝ :=
   if κ = 0 then 0
   else (Real.log 2) ^ 3 * ∏ p ∈ κ.primeFactors, localFactorXi (κ.factorization p) p
 
@@ -758,7 +758,7 @@ theorem gammaApprox_two_mul_of_odd {κ : ℕ} (hκ : Odd κ) :
 
 /-- The local Euler factor
 $\Theta_\ell(p) := \binom{\ell+2}{2} + \frac{\ell+2}{p-1} + \frac{1}{(p-1)^2}$. -/
-noncomputable def localFactorTheta (ℓ p : ℕ) : ℝ :=
+@[expose] noncomputable def localFactorTheta (ℓ p : ℕ) : ℝ :=
   ((ℓ + 2).choose 2 : ℝ) + ((ℓ + 2 : ℕ) : ℝ) / ((p : ℝ) - 1) + 1 / ((p : ℝ) - 1) ^ 2
 
 /-- Definitional expansion of `localFactorTheta`. -/

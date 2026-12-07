@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep
    Demirkol Ozkaya, Ilker Inam, "On a Diophantine Equation with Jacobsthal and Fibonacci
-   Numbers", arXiv:2607.20763, https://arxiv.org/abs/2607.20763, DOI:
+   Numbers", arXiv:2607.20763v1, https://arxiv.org/abs/2607.20763, DOI:
    https://doi.org/10.15672/hujms.1823402. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2607_20763.LogBounds
 /-!
 # Dujella–Pethő Index Reduction ($k \le 110$, $l \le 114$, $m \le 236$)
 
-Sequential Dujella–Pethő continued-fraction reduction (Section 4 of `arXiv:2607.20763`) from
+Sequential Dujella–Pethő continued-fraction reduction (Section 4 of `arXiv:2607.20763v1`) from
 `max_index_lt_bound_of_le` ($m < 5.93 \times 10^{42}$, which uses
 `PaperLib.NumberField.matveev_linearForm_log`) to $k \le 110$, $l \le 114$, and $m \le 236$ for all
 positive-integer solutions $(k, l, m, n)$ of $F_k F_l F_m = J_n$; the linear-form and $\varepsilon$

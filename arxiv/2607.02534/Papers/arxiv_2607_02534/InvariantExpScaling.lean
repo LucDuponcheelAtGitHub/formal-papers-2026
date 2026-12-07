@@ -30,14 +30,14 @@ This module formalizes the first part of Section 5 of Manjit Singh and Radhika (
 covering the exponential-class `X^(1)` logarithmic ansatz and leading-order outer asymptotic
 similarity profiles:
 
-1. **Specialized ODE system `\eqref{eq:ode1s}`–`\eqref{eq:ode2s}`** (`SpecializedOdeX1`) and its
+1. **Specialized ODE system Eq. (91)–(92)** (`SpecializedOdeX1`) and its
    parameter mismatch against the Section 4 `RedOdeX1` reduction at `p = q = 1`.
-2. **Logarithmic ansatz `F(s) = a ln s`**: algebraic-differential reduction (`\eqref{eq:ode1-red}`–
-   `\eqref{eq:ode2-red}`), scaling balance `a = 2` (`\eqref{eq:ode1-a2}`–`\eqref{eq:ode2-a2}`), and
-   first-order Euler reduction at `α = 1` (`\eqref{eq:ode3}`).
-3. **Explicit solution `\eqref{eq:G-solution}`** (`expX1OuterG`), far-field decay iff `σ < 1`,
-   exact non-vanishing residual of `\eqref{eq:ode1-a2}` at `σ = 1/2`, outer profile reconstruction
-   `\eqref{profiles1}`, and the `ν`-independence of the elastic equation (`ν = 1, 2`).
+2. **Logarithmic ansatz `F(s) = a ln s`**: algebraic-differential reduction (Eq. (93)–(94)),
+   scaling balance `a = 2` (Eq. (95)–(96)), and
+   first-order Euler reduction at `α = 1` (Eq. (97)).
+3. **Explicit solution Eq. (98)** (`expX1OuterG`), far-field decay iff `σ < 1`,
+   exact non-vanishing residual of Eq. (95) at `σ = 1/2`, outer profile reconstruction
+   Eq. (99), and the `ν`-independence of the elastic equation (`ν = 1, 2`).
 
 ## Main declarations
 
@@ -46,26 +46,27 @@ similarity profiles:
   `specializedOdeX1_log_ansatz_iff`, `specializedOdeX1_a2_iff`, `specializedOdeX1_a2_alpha1_iff`.
 * `Papers.arxiv_2607_02534.expX1OuterG`, `expX1OuterG_solves_ode3`, `expX1OuterG_tendsto_zero`,
   `expX1OuterG_at_one_tendsto`, `expX1OuterG_not_solves_ode1_all`, `expX1_outer_profiles`,
-  `expX1_outer_radial_diffusion_const`, `expX1_conclusion_u_mismatch`.
+  `expX1OuterG_shifted_ode2_iff`, `expX1_outer_radial_diffusion_const`,
+  `expX1_conclusion_u_mismatch`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.02534`, Section 5):
-  - `\eqref{eq:ode1s}`–`\eqref{eq:ode2s}`: `SpecializedOdeX1`.
-  - `\eqref{eq:ode1-red}`–`\eqref{eq:ode3}`, `\eqref{eq:G-solution}`, `\eqref{profiles1}`:
+  - Eq. (91)–(92): `SpecializedOdeX1`.
+  - Eq. (93)–(97), Eq. (98), Eq. (99):
     `specializedOdeX1_log_ansatz_iff`, `expX1OuterG`, `expX1OuterG_solves_ode3`,
     `expX1OuterG_tendsto_zero`, `expX1OuterG_not_solves_ode1_all`, `expX1_outer_profiles`,
-    `expX1_outer_radial_diffusion_const`.
+    `expX1OuterG_shifted_ode2_iff`, `expX1_outer_radial_diffusion_const`.
 
 ## Formalization Notes
 
 * At `main.tex:1436-1463`, `p = q = 1` gives `α = 1/2`, `δ = 3/2`, `σ = 3/2`, and `r = -2/3` in
-  `RedOdeX1`, whereas `\eqref{eq:ode1s}`–`\eqref{eq:ode2s}` set `r = 1`, `δ = 0` and treat
+  `RedOdeX1`, whereas Eq. (91)–(92) set `r = 1`, `δ = 0` and treat
   `(α, σ)` as free parameters (`specializedOdeX1_vs_redOdeX1_param_mismatch`).
-* In `\eqref{eq:G-solution}`, `σ ≠ -1` is implicitly required alongside `σ ≠ 0`.
+* In Eq. (98), `σ ≠ -1` is implicitly required alongside `σ ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +77,7 @@ open Filter Set Topology
 /-! ### 1. Exponential `X^(1)` Logarithmic Ansatz and Outer Similarity Solutions -/
 section ExpX1Outer
 
-/-- Specialized reduced ODE system `\eqref{eq:ode1s}`–`\eqref{eq:ode2s}` studied in Section 5
+/-- Specialized reduced ODE system Eq. (91)–(92) studied in Section 5
 of `main.tex` with `β = γ = ρ = K₀ = E₀ = C₀ = 1`, `ν = 1`, `r = 1`, `δ = 0`, and parameters
 `(α, σ)`. -/
 def SpecializedOdeX1 (α σ : ℝ) (F G : ℝ → ℝ) (s : ℝ) : Prop :=
@@ -128,7 +129,7 @@ private lemma exp_mul_log_eq_rpow {a y : ℝ} (hy : 0 < y) :
   rw [Real.rpow_def_of_pos hy, mul_comm]
 
 /-- Equivalence between `SpecializedOdeX1 α σ (fun y ↦ a * Real.log y) G s` and the
-algebraic-differential system `\eqref{eq:ode1-red}`–`\eqref{eq:ode2-red}` for `0 < s`. -/
+algebraic-differential system Eq. (93)–(94) for `0 < s`. -/
 theorem specializedOdeX1_log_ansatz_iff {a α σ s : ℝ} {G : ℝ → ℝ} (hs : 0 < s)
     (hG2 : DifferentiableAt ℝ (deriv G) s) :
     SpecializedOdeX1 α σ (fun y ↦ a * Real.log y) G s ↔
@@ -177,8 +178,8 @@ theorem specializedOdeX1_log_ansatz_iff {a α σ s : ℝ} {G : ℝ → ℝ} (hs 
       _ = _ := h1
   · linarith
 
-/-- Specialization of `\eqref{eq:ode1-red}`–`\eqref{eq:ode2-red}` at `a = 2`
-(`\eqref{eq:ode1-a2}`–`\eqref{eq:ode2-a2}`). -/
+/-- Specialization of Eq. (93)–(94) at `a = 2`
+(Eq. (95)–(96)). -/
 theorem specializedOdeX1_a2_iff {α σ s : ℝ} {G : ℝ → ℝ} (hs : 0 < s)
     (hG2 : DifferentiableAt ℝ (deriv G) s) :
     SpecializedOdeX1 α σ (fun y ↦ 2 * Real.log y) G s ↔
@@ -190,8 +191,8 @@ theorem specializedOdeX1_a2_iff {α σ s : ℝ} {G : ℝ → ℝ} (hs : 0 < s)
     show (2 : ℝ) - 2 = 0 by ring, Real.rpow_zero]
   constructor <;> rintro ⟨h1, h2⟩ <;> refine ⟨?_, ?_⟩ <;> linarith
 
-/-- At `a = 2`, `α = 1`, and `σ ≠ 0`, the second ODE `\eqref{eq:ode2-a2}` reduces to the
-first-order linear Euler equation `\eqref{eq:ode3}`: `-2 * s * G' + (σ - 1) * G = 2 / (σ * s)`. -/
+/-- At `a = 2`, `α = 1`, and `σ ≠ 0`, the second ODE Eq. (96) reduces to the
+first-order linear Euler equation Eq. (97): `-2 * s * G' + (σ - 1) * G = 2 / (σ * s)`. -/
 theorem specializedOdeX1_a2_alpha1_iff {σ s : ℝ} {G : ℝ → ℝ} (hσ : σ ≠ 0) (hs : 0 < s)
     (hG2 : DifferentiableAt ℝ (deriv G) s) :
     SpecializedOdeX1 1 σ (fun y ↦ 2 * Real.log y) G s ↔
@@ -209,9 +210,9 @@ theorem specializedOdeX1_a2_alpha1_iff {σ s : ℝ} {G : ℝ → ℝ} (hσ : σ 
     have hσs : σ * (2 / (σ * s)) = 2 / s := by field_simp [hσ, hs.ne']
     rw [hσs] at hmul; linarith
 
-/-- Explicit general solution `\eqref{eq:G-solution}` of `\eqref{eq:ode3}`:
+/-- Explicit general solution Eq. (98) of Eq. (97):
 `G(s) = 2 / (σ * (σ + 1)) * s⁻¹ + C₁ * s ^ ((σ - 1) / 2)`. -/
-def expX1OuterG (σ C₁ s : ℝ) : ℝ :=
+@[expose] def expX1OuterG (σ C₁ s : ℝ) : ℝ :=
   2 / (σ * (σ + 1)) * s⁻¹ + C₁ * s ^ ((σ - 1) / 2)
 
 @[simp] theorem expX1OuterG_apply (σ C₁ s : ℝ) :
@@ -234,7 +235,7 @@ theorem differentiableAt_expX1OuterG {σ C₁ s : ℝ} (hs : 0 < s) :
   (hasDerivAt_expX1OuterG hs).differentiableAt
 
 /-- For `σ ≠ 0`, `σ + 1 ≠ 0`, and `0 < s`, `expX1OuterG σ C₁` satisfies the first-order
-reduced ODE `\eqref{eq:ode3}` and the second-order reduced ODE `\eqref{eq:ode2s}` at `α = 1`,
+reduced ODE Eq. (97) and the second-order reduced ODE Eq. (92) at `α = 1`,
 `F(s) = 2 * Real.log s`. -/
 theorem expX1OuterG_solves_ode3 {σ C₁ s : ℝ} (hσ : σ ≠ 0) (hσ1 : σ + 1 ≠ 0) (hs : 0 < s) :
     -2 * s * deriv (expX1OuterG σ C₁) s + (σ - 1) * expX1OuterG σ C₁ s = 2 / (σ * s) ∧
@@ -313,7 +314,7 @@ theorem expX1OuterG_at_one_tendsto {C₁ : ℝ} :
   simpa using (tendsto_inv_atTop_zero (𝕜 := ℝ)).add tendsto_const_nhds
 
 /-- At `α = 1` and `σ = 1 / 2`, no integration constant `C₁` makes `expX1OuterG (1 / 2) C₁` solve
-`\eqref{eq:ode1-a2}` identically on `(0, ∞)`, demonstrating that `\eqref{profiles1}` is a
+Eq. (95) identically on `(0, ∞)`, demonstrating that Eq. (99) is a
 leading-order outer asymptotic similarity profile rather than an exact solution. -/
 theorem expX1OuterG_not_solves_ode1_all (C₁ : ℝ) :
     ¬ ∀ s : ℝ, 0 < s →
@@ -352,7 +353,7 @@ theorem expX1OuterG_not_solves_ode1_all (C₁ : ℝ) :
 
 /-- For general radial parameter `ν` (covering both cylindrical `ν = 1` and spherical `ν = 2`),
 the radial diffusion operator `s ^ (-ν) * (s ^ ν * e ^ (2 ln s) * (2 ln s)')'` reduces to the
-subdominant constant `2 * (ν + 1)` (while the elastic equation `\eqref{eq:ode2s}` is completely
+subdominant constant `2 * (ν + 1)` (while the elastic equation Eq. (92) is completely
 independent of `ν`). -/
 theorem expX1_outer_radial_diffusion_const {ν s : ℝ} (hs : 0 < s) :
     s ^ (-ν) * deriv (fun y ↦ y ^ ν * Real.exp (2 * Real.log y) *
@@ -375,10 +376,10 @@ theorem expX1_outer_radial_diffusion_const {ν s : ℝ} (hs : 0 < s) :
   calc s ^ (-ν) * (2 * ((ν + 1) * s ^ ν)) = 2 * (ν + 1) * (s ^ (-ν) * s ^ ν) := by ring
     _ = 2 * (ν + 1) := by rw [hpow, mul_one]
 
-/-- Outer profile formulas `\eqref{profiles1}` at `α = 1`, `σ = 1 / 2`, `C₁ = 0`:
+/-- Outer profile formulas Eq. (99) at `α = 1`, `σ = 1 / 2`, `C₁ = 0`:
 `F(s) = 2 ln s + F₀` and `G(s) = 8 / (3 s)` reconstruct
 `u(z, t) = 2 ln z - 2 ln t + F₀` and `w(z, t) = (8 / 3) * t ^ (3 / 2) / z` for `0 < z, 0 < t`,
-and `(2 ln s, expX1OuterG (1 / 2) 0)` solves `\eqref{eq:ode2s}` identically on `(0, ∞)`. -/
+and `(2 ln s, expX1OuterG (1 / 2) 0)` solves Eq. (92) identically on `(0, ∞)`. -/
 theorem expX1_outer_profiles {F₀ z t : ℝ} (hz : 0 < z) (ht : 0 < t) :
     let s := z * t ^ (-1 : ℝ)
     2 * Real.log s + F₀ = 2 * Real.log z - 2 * Real.log t + F₀ ∧
@@ -402,8 +403,86 @@ theorem expX1_outer_profiles {F₀ z t : ℝ} (hz : 0 < z) (ht : 0 < t) :
         = (8 / 3 : ℝ) * (t ^ (1 / 2 : ℝ) * t) / z := by ring
       _ = (8 / 3 : ℝ) * t ^ (3 / 2 : ℝ) / z := by rw [htp]
 
+/-- For `σ = 1 / 2`, `α = 1`, `F(s) = 2 * Real.log s + F₀`, and
+`G(s) = expX1OuterG (1 / 2) C₁ s = 8 / (3 s) + C₁ s ^ (-1 / 4)` (`0 < s`), the elastic
+reduced ODE Eq. (92) holds iff `F₀ = 0 ∨ C₁ = 0`. Thus retaining a nonzero shift `F₀` with
+`C₁ ≠ 0` (`main.tex:1598`) fails Eq. (92), whereas setting `C₁ = 0` (`main.tex:1603`) restores
+Eq. (92) for any shift `F₀`. -/
+theorem expX1OuterG_shifted_ode2_iff {F₀ C₁ s : ℝ} (hs : 0 < s) :
+    ((1 / 2 : ℝ) * (1 / 2 - 1) * expX1OuterG (1 / 2) C₁ s -
+        1 * s * (2 * (1 / 2) - 1 - 1) * deriv (expX1OuterG (1 / 2) C₁) s +
+        1 ^ 2 * s ^ 2 * deriv (deriv (expX1OuterG (1 / 2) C₁)) s =
+      deriv (fun y ↦ Real.exp (2 * Real.log y + F₀) * deriv (expX1OuterG (1 / 2) C₁) y) s +
+        deriv (fun y ↦ 2 * Real.log y + F₀) s) ↔
+      F₀ = 0 ∨ C₁ = 0 := by
+  have hode := (expX1OuterG_solves_ode3 (σ := (1 / 2 : ℝ)) (C₁ := C₁)
+    (by norm_num) (by norm_num) hs).2
+  have hflux_has : HasDerivAt
+      (fun y ↦ Real.exp (2 * Real.log y) * deriv (expX1OuterG (1 / 2) C₁) y)
+      (-(3 * C₁ / 16) * s ^ (-(1 / 4 : ℝ))) s := by
+    have hev : (fun y ↦ Real.exp (2 * Real.log y) * deriv (expX1OuterG (1 / 2) C₁) y) =ᶠ[nhds s]
+        fun y ↦ -(8 / 3 : ℝ) - (C₁ / 4) * y ^ (3 / 4 : ℝ) := by
+      filter_upwards [Ioi_mem_nhds hs] with y hy
+      rw [exp_mul_log_eq_rpow hy, Real.rpow_two,
+        (hasDerivAt_expX1OuterG (σ := (1 / 2 : ℝ)) (C₁ := C₁) hy).deriv]
+      have hy_ne : y ≠ 0 := hy.ne'
+      have hterm1 : y ^ 2 * (-(2 / ((1 / 2 : ℝ) * (1 / 2 + 1))) * y⁻¹ ^ 2) = -(8 / 3 : ℝ) := by
+        field_simp [hy_ne]; norm_num
+      have hy_pow : y ^ 2 * y ^ (((1 / 2 : ℝ) - 1) / 2 - 1) = y ^ (3 / 4 : ℝ) := by
+        rw [← Real.rpow_two, ← Real.rpow_add hy]; congr 1; norm_num
+      calc y ^ 2 * (-(2 / ((1 / 2 : ℝ) * (1 / 2 + 1))) * y⁻¹ ^ 2 +
+              C₁ * (((1 / 2 - 1) / 2) * y ^ (((1 / 2 : ℝ) - 1) / 2 - 1)))
+          = y ^ 2 * (-(2 / ((1 / 2 : ℝ) * (1 / 2 + 1))) * y⁻¹ ^ 2) +
+              C₁ * ((1 / 2 - 1) / 2) * (y ^ 2 * y ^ (((1 / 2 : ℝ) - 1) / 2 - 1)) := by ring
+        _ = -(8 / 3 : ℝ) - (C₁ / 4) * y ^ (3 / 4 : ℝ) := by rw [hterm1, hy_pow]; ring
+    have hd : HasDerivAt (fun y : ℝ ↦ -(8 / 3 : ℝ) - (C₁ / 4) * y ^ (3 / 4 : ℝ))
+        (0 - (C₁ / 4) * ((3 / 4 : ℝ) * s ^ (3 / 4 - 1 : ℝ))) s :=
+      (hasDerivAt_const s _).sub
+        ((Real.hasDerivAt_rpow_const (Or.inl hs.ne')).const_mul (C₁ / 4))
+    refine (hd.congr_of_eventuallyEq hev).congr_deriv ?_
+    rw [show (3 / 4 - 1 : ℝ) = -(1 / 4 : ℝ) by norm_num]; ring
+  have hflux0 : deriv (fun y ↦ Real.exp (2 * Real.log y) * deriv (expX1OuterG (1 / 2) C₁) y) s =
+      -(3 * C₁ / 16) * s ^ (-(1 / 4 : ℝ)) := hflux_has.deriv
+  have hfluxF0 :
+      deriv (fun y ↦ Real.exp (2 * Real.log y + F₀) * deriv (expX1OuterG (1 / 2) C₁) y) s =
+        Real.exp F₀ * (-(3 * C₁ / 16) * s ^ (-(1 / 4 : ℝ))) := by
+    have hfn : (fun y ↦ Real.exp (2 * Real.log y + F₀) * deriv (expX1OuterG (1 / 2) C₁) y) =
+        fun y ↦ Real.exp F₀ * (Real.exp (2 * Real.log y) * deriv (expX1OuterG (1 / 2) C₁) y) := by
+      ext y; rw [Real.exp_add]; ring
+    rw [hfn]
+    exact (hflux_has.const_mul (Real.exp F₀)).deriv
+  have hdF : deriv (fun y ↦ 2 * Real.log y + F₀) s = 2 / s :=
+    ((hasDerivAt_mul_log_const hs).add_const F₀).deriv
+  have hlhs_eq :
+      (1 / 2 : ℝ) * (1 / 2 - 1) * expX1OuterG (1 / 2) C₁ s -
+          1 * s * (2 * (1 / 2) - 1 - 1) * deriv (expX1OuterG (1 / 2) C₁) s +
+          1 ^ 2 * s ^ 2 * deriv (deriv (expX1OuterG (1 / 2) C₁)) s =
+        -(3 * C₁ / 16) * s ^ (-(1 / 4 : ℝ)) + 2 / s := by
+    have heq :
+        (1 / 2 : ℝ) * (1 / 2 - 1) * expX1OuterG (1 / 2) C₁ s -
+            1 * s * (2 * (1 / 2) - 1 - 1) * deriv (expX1OuterG (1 / 2) C₁) s +
+            1 ^ 2 * s ^ 2 * deriv (deriv (expX1OuterG (1 / 2) C₁)) s =
+          (1 / 2 : ℝ) * (1 / 2 - 1) * expX1OuterG (1 / 2) C₁ s -
+            (2 * (1 / 2) - 2) * s * deriv (expX1OuterG (1 / 2) C₁) s +
+            s ^ 2 * deriv (deriv (expX1OuterG (1 / 2) C₁)) s := by ring
+    rw [heq, hode, hflux0]
+  rw [hlhs_eq, hfluxF0, hdF]
+  have hs_pow_pos : 0 < s ^ (-(1 / 4 : ℝ)) := Real.rpow_pos_of_pos hs _
+  constructor
+  · intro h
+    have hmul : (Real.exp F₀ - 1) * C₁ * s ^ (-(1 / 4 : ℝ)) = 0 := by
+      linear_combination (16 / 3 : ℝ) * h
+    have hzero : (Real.exp F₀ - 1) * C₁ = 0 :=
+      (mul_eq_zero.mp hmul).resolve_right hs_pow_pos.ne'
+    rcases mul_eq_zero.mp hzero with hexp | hC1
+    · left; exact Real.exp_injective (by linarith [Real.exp_zero] : Real.exp F₀ = Real.exp 0)
+    · right; exact hC1
+  · rintro (rfl | rfl)
+    · rw [Real.exp_zero, one_mul]
+    · ring
+
 /-- In Section 7 (`main.tex:2084`), the exponential outer thermal profile is printed as
-`2 ln (z / t) - 2 t² / z²` instead of `2 ln z - 2 ln t + F₀` (`\eqref{profiles1}`): the two
+`2 ln (z / t) - 2 t² / z²` instead of `2 ln z - 2 ln t + F₀` (Eq. (99)): the two
 agree at `(z, t)` with `0 < z, 0 < t` iff `F₀ = -2 * t ^ 2 / z ^ 2` (so they disagree as
 constant-shift profiles on `{z > 0, t > 0}`). -/
 theorem expX1_conclusion_u_mismatch {F₀ z t : ℝ} (hz : 0 < z) (ht : 0 < t) :

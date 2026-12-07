@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-# Combined Parameter-State Reduced-Basis Surrogate Model (`arXiv:2605.19896v1`)
+# Combined Parameter-State Reduced-Basis Surrogate Model (`arXiv:2605.19896v2`)
 
 Formalization of the combined parameter-state reduced-basis (RB) reduced-order model (ROM) from
 Section 3.2 and its exact snapshot reproduction properties for
 Section 4.1 (`\eqref{eq:tr_compliance_cond}`) of *Adaptive Reduced-Basis Trust-Region Methods for
-Defect Identification in Elastic Materials* (`arXiv:2605.19896v1`) under standard Lean axioms.
+Defect Identification in Elastic Materials* (`arXiv:2605.19896v2`) under standard Lean axioms.
 
 ## Main declarations
 

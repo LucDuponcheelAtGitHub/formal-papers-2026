@@ -18,8 +18,8 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Quasi-Locally Averaged Fundamental Solution: Double-Integral Representation
 
-Formalizes radial `L¹` integrability and normalization (`\label{35-04}`), joint integrability of
-the double-averaging integrand, and the double-integral representation (`\label{35-e-12}`) from
+Formalizes radial `L¹` integrability and normalization (Eq. (2)), joint integrability of
+the double-averaging integrand, and the double-integral representation (Eq. (16)) from
 `35-eng.tex` (`arXiv:2603.28235v1`), together with shared radial
 weight and kernel bounds reused by `AveragedGreenBasic.lean`.
 
@@ -31,13 +31,13 @@ All proofs in this module use only standard Lean axioms.
   `Papers.«arxiv-2603.28235».integral_kernelOfWeight_norm_eq_one`,
   `Papers.«arxiv-2603.28235».integral_radial_eq_sphereArea_mul`,
   `Papers.«arxiv-2603.28235».integral_radial_eq_sphereArea_mul_radialDomain`:
-  radial `L¹` integrability, normalization (`\label{35-04}`), and polar-coordinate formulas.
+  radial `L¹` integrability, normalization (Eq. (2)), and polar-coordinate formulas.
 * `Papers.«arxiv-2603.28235».integrable_deformedGreen_prod`,
   `Papers.«arxiv-2603.28235».deformedGreen_eq_radial`,
   `Papers.«arxiv-2603.28235».deformedGreen_eq_double_integral`,
   `Papers.«arxiv-2603.28235».deformedGreenRadial_eq_double_integral`,
   `Papers.«arxiv-2603.28235».deformedGreenRadial_even`:
-  joint integrability and double-integral representation (`\label{35-e-12}`).
+  joint integrability and double-integral representation (Eq. (16)).
 -/
 
 public section
@@ -193,7 +193,7 @@ lemma sphereArea_sq_mul_prod_weight {n : ℕ} {ν : ℝ} {w : ℝ → ℝ}
       (sphereArea n * ∫ s in radialDomain, ρ s) ^ 2 by ring,
     hnorm, one_pow, one_mul]
 
-/-! ### Section 1: Radial integrability & `L¹` normalization (`\label{35-04}`) -/
+/-! ### Section 1: Radial integrability & `L¹` normalization (Eq. (2)) -/
 
 /-- General polar-coordinate formula for an integrable radial function on `ℝⁿ` (`n ≥ 1`):
 `∫_{ℝⁿ} f(‖y‖) dy = S_{n - 1} * ∫_{0}^{∞} s^(n - 1) f(s) ds`. -/
@@ -249,7 +249,7 @@ theorem integrable_kernelOfWeight_norm {n : ℕ} (hn : 1 ≤ n) {ν : ℝ} (hν 
     exact (kernelOfWeight_of_notMem fun hm ↦
       hy (mem_ball_zero_iff.mpr (mem_radialDomain.mp hm).2)).symm
 
-/-- `L¹` normalization on `ℝⁿ` (`\label{35-04}`): for `n ≥ 1`, `ν ≥ 0`, and a normalized radial
+/-- `L¹` normalization on `ℝⁿ` (Eq. (2)): for `n ≥ 1`, `ν ≥ 0`, and a normalized radial
 weight `w`, `∫_{ℝⁿ} ω(‖y‖) dy = 1`. -/
 theorem integral_kernelOfWeight_norm_eq_one {n : ℕ} (hn : 1 ≤ n) {ν : ℝ} (hν : 0 ≤ ν)
     {w : ℝ → ℝ} (hw : IsNormalizedRadialWeight n ν w) :
@@ -258,7 +258,7 @@ theorem integral_kernelOfWeight_norm_eq_one {n : ℕ} (hn : 1 ≤ n) {ν : ℝ} 
   rwa [integral_radial_eq_sphereArea_mul_radialDomain hn
     (integrable_kernelOfWeight_norm hn hν hw_int hw_nn) (fun _ ht ↦ kernelOfWeight_of_notMem ht)]
 
-/-! ### Section 2: Joint integrability & double-integral representation (`\label{35-e-12}`) -/
+/-! ### Section 2: Joint integrability & double-integral representation (Eq. (16)) -/
 
 /-- Extracts `0 ≤ ν` from the standing condition `0 < ν ∨ (n ≠ 2 ∧ ν = 0)`. -/
 lemma hnu_nonneg {n : ℕ} {ν : ℝ} (hν : 0 < ν ∨ (n ≠ 2 ∧ ν = 0)) : 0 ≤ ν :=
@@ -703,7 +703,7 @@ theorem integrable_deformedGreen_prod {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
     (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hw₀_lt) hw₀_lt))
 
-/-- **Double-integral representation (`\label{35-e-12}`)**: for `n ≥ 1`, `w ∈ L_{1,+}(0, 1/2)`,
+/-- **Double-integral representation (Eq. (16))**: for `n ≥ 1`, `w ∈ L_{1,+}(0, 1/2)`,
 and `ν > 0` (or `n ≠ 2` and `ν = 0`),
 `G_{n, ω}(x) = S_{n - 1}^2 ∫_0^{1/2} ∫_0^{1/2} s^(n - 1) t^(n - 1) ω(s) ω(t) k_n(‖x‖, s, t) dt ds`.
 -/
@@ -855,7 +855,7 @@ theorem deformedGreen_eq_radial {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     deformedGreen_eq_double_integral hn hν hw hw_nn (‖x‖ • firstBasisVec n hn),
     norm_smul, norm_firstBasisVec, mul_one, Real.norm_of_nonneg (norm_nonneg x)]
 
-/-- Double-integral representation of `deformedGreenRadial` for `r ≥ 0` (`\label{35-e-12}`). -/
+/-- Double-integral representation of `deformedGreenRadial` for `r ≥ 0` (Eq. (16)). -/
 theorem deformedGreenRadial_eq_double_integral {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : 0 < ν ∨ (n ≠ 2 ∧ ν = 0)) {w : ℝ → ℝ}
     (hw : IntegrableOn w radialDomain volume)

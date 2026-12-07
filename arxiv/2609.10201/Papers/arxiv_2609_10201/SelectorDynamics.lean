@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Diana Vieira Fernandes and Carlos Santos Silva, "Distributed Vector Assembly via Selector-Anchored
-Diffusion with Local Innovation", arXiv:2609.10201 (v1), https://arxiv.org/abs/2609.10201v1.
+Diffusion with Local Innovation", arXiv:2609.10201 (v2), https://arxiv.org/abs/2609.10201v2.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.Symmetric
 Formalizes the selector-partition model, orthogonal block embeddings and projectors, assembled
 decision vectors, Laplacian diffusion operator, stacked D+LI inner-loop dynamics, warm-start
 coupling, and inner/outer estimation error recurrences from Sections II–IV of
-`arXiv:2609.10201v1`.
+`arXiv:2609.10201v2`.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ coupling, and inner/outer estimation error recurrences from Sections II–IV of
 
 ## Source correspondence
 
-- `arXiv_version_1.tex` (`arXiv:2609.10201v1`):
+- `arXiv_version_1.tex` (`arXiv:2609.10201v2`):
   - Section III.A (`eq:selector_partition`, `eq:assembled_vector`): `SelectorPartition`,
     `selectorMat`, `blockProj`, `selectorMat_transpose_mul_self`,
     `selectorMat_transpose_mul_of_ne`, `sum_blockProj`, `assembleVec`.

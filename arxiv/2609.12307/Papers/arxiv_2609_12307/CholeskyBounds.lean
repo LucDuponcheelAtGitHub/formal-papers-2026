@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Demmel, Greg Henry, Igor Kozachenko,
    Julien Langou, Xiaoye Sherry Li, Jason Riedy, Jackson Vanover, "How to grade the accuracy of
-   the BLAS", arXiv:2609.12307 (v3), https://arxiv.org/abs/2609.12307. Original paper copyright (c)
+   the BLAS", arXiv:2609.12307 (v1), https://arxiv.org/abs/2609.12307. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Formalization of Theorem 1 (`\label{eqn:CholBndC}`, `\label{eqn:CholBndA}`), backward-to-forward
 solve error bridges, the Grade `C` to Grade `A` diagonal scaling upgrade, and a joint non-vacuity
 witness on a non-diagonal ill-conditioned `Fin 2` SPD matrix for Section 8 of Demmel et al.,
-"How to grade the accuracy of the BLAS" (`arXiv:2609.12307v3`), proved under standard Lean axioms.
+"How to grade the accuracy of the BLAS" (`arXiv:2609.12307v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ witness on a non-diagonal ill-conditioned `Fin 2` SPD matrix for Section 8 of De
 
 ## Source correspondence
 
-- `main_v3_long-version.tex` (`arXiv:2609.12307v3`), Section 8
+- `main_v3_long-version.tex` (`arXiv:2609.12307v1`), Section 8
   (`\label{sec:LUQRChol}`), lines 2615–2662 and 2850–2862: Theorem 1 (`\label{eqn:CholBndC}`,
   `\label{eqn:CholBndA}`), ill-conditioned `Dhat Bᵀ B Dhat` example, and Grade `C` to `A` scaling.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "The Class
-   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v2),
+   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v1),
    https://arxiv.org/abs/2609.02389. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Fin.VecNotation
 # Facial Triangles, Opposite Vertices, Vertex Links, and Blocker Noncrossing
 
 This module develops the facial structure of spherical `RotationMap`s of maximal planar graphs
-(`arXiv:2609.02389v2`, under standard Lean axioms):
+(`arXiv:2609.02389v1`, under standard Lean axioms):
 
 * Every face cycle of a finite maximal planar triangulation has length `3`
   (`minimalPeriod_facePerm_eq_three`).
@@ -44,7 +44,7 @@ This module develops the facial structure of spherical `RotationMap`s of maximal
 ## Source correspondence
 
 Formalizes the facial-triangle, link, and blocker-noncrossing prerequisites used in Section 3,
-Section 4, and Appendix D of `arXiv:2609.02389v2`.
+Section 4, and Appendix D of `arXiv:2609.02389v1`.
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chenjie Zhong, Zhipeng Li, Shangzhi Xu,
    Xiaohu Li, Luodan Zhang, Jianjun Yuan, "A Globally Convergent Variational Framework for Mode
-   Number Detection via Spectral Cutting Curves", arXiv:2601.01343 (v1),
+   Number Detection via Spectral Cutting Curves", arXiv:2601.01343 (v3),
    https://arxiv.org/abs/2601.01343. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,7 +56,7 @@ Documents and resolves the unweighted Euclidean Fejér-monotonicity discrepancy 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2601.01343v1`):
+* `main.tex` (`arXiv:2601.01343v3`):
   * Eq. `(\ref{iteration})` (lines 295–296) & Theorem 2 (`(\ref{expand_inequality})`–
     `(\ref{decreasing})`, lines 409–518).
 

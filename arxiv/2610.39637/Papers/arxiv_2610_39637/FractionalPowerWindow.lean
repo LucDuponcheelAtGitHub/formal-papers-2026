@@ -50,8 +50,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `sections/integers_B.tex` (`\eqref{IB:eq:window}`,
-  `\eqref{IB:eq:tail}`, lines 419–500).
+* `sections/integers_B.tex` ((25),
+  (26), lines 419–500).
 
 ## Formalization Notes
 

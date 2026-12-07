@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas R. Harvey, "What Neural Network
-   Field Theory Can and Cannot Realise on a Computer", arXiv:2608.21523 (v1),
+   Field Theory Can and Cannot Realise on a Computer", arXiv:2608.21523 (v2),
    https://arxiv.org/abs/2608.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the single-feature and width-`N` moment calculations for the random
 cosine network `f_N(x) = √(2 K₀ / N) ∑_{i=1}^N cos(wᵢ x + bᵢ)` with `wᵢ ~ ρ` and
-`bᵢ ~ U[0, 2π]` (Section 4 and Appendix B of Thomas R. Harvey, `arXiv:2608.21523v1`).
+`bᵢ ~ U[0, 2π]` (Section 4 and Appendix B of Thomas R. Harvey, `arXiv:2608.21523v2`).
 
 ## Main declarations
 

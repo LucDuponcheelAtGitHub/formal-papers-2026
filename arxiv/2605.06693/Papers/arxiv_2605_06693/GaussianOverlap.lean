@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irshadullah Khan, Bilal Khan, "A
    Quadratic-Form Representation of the Scalar Casimir Trace from Codimension-Three Riesz
-   Reduction", arXiv:2605.06693 (v1), https://arxiv.org/abs/2605.06693. Original paper copyright
+   Reduction", arXiv:2605.06693 (v2), https://arxiv.org/abs/2605.06693. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 
 Formalization of the flat Green-energy estimates (Section 8.4, Appendix D) and the strict
 log-concavity of Gaussian interval overlaps (Appendix C, `lem:gaussian-interval-log-concavity`) of
-`arXiv:2605.06693v1` (*A Quadratic-Form Representation of the Scalar Casimir Trace from
+`arXiv:2605.06693v2` (*A Quadratic-Form Representation of the Scalar Casimir Trace from
 Codimension-Three Riesz Reduction*):
 - Nonnegativity, bounded-domain ball estimate, and $a^5$ scaling of `flatGreenEnergy` ($\Delta_D$),
   together with deterministic reference energy evaluations `refCellGreenEnergy`, `aspectRefEnergy`,
@@ -49,7 +49,7 @@ Codimension-Three Riesz Reduction*):
 
 ## Source correspondence
 
-Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
+Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v2`):
 - Section 8.4:
   `flatGreenEnergy_le_of_subset_ball`, `flatGreenEnergy_smul`, `refCellGreenEnergy_eq`,
   `aspectRefEnergy_eq`, `cubeRefEnergy_eq` (reference-cell flat Green energies).

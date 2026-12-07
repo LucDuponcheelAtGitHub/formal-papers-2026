@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guglielmo Vesco, "Why Is Nicomachus'
-   Identity Special?", arXiv:2608.15294 (v1), https://arxiv.org/abs/2608.15294. Original paper
+   Identity Special?", arXiv:2608.15294 (v2), https://arxiv.org/abs/2608.15294. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Faulhaber Polynomials and Global Uniqueness of Nicomachus' Identity
 
 This module formalizes Section 4 of Guglielmo Vesco, *"Why Is Nicomachus' Identity Special?"*
-(`arXiv:2608.15294v1`), proving that among positive integers $s, r \ge 1$, the power-sum identity
+(`arXiv:2608.15294v2`), proving that among positive integers $s, r \ge 1$, the power-sum identity
 $S_s(N) = S_1(N)^r$ holds for all $N \ge 1$ if and only if $(s, r) = (1, 1)$ (the trivial
 identity) or $(s, r) = (3, 2)$ (Nicomachus' identity).
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shengbao Wang,
 "Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness",
-arXiv:2610.10596 (v1), https://arxiv.org/abs/2610.10596.
+arXiv:2610.10596 (v2), https://arxiv.org/abs/2610.10596.
 Original paper copyright (c) 2026 Shengbao Wang, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.EquivFin
 Formalization of Subsection 3.3 (`\label{sec:correspondence}`, Table `\label{tab:correspondence}`,
 and Algorithm 1 `\label{alg:standard}`) of Shengbao Wang,
 *Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness*
-(`main.tex`, `arXiv:2610.10596v1`):
+(`main.tex`, `arXiv:2610.10596v2`):
 
 1. **Initialization after settling `s`** (`dijkstraInitDist`, `dijkstraInitDist_eq_frontierDist`,
    `dijkstraInitDist_eq_top_of_mem_invisibleSet`, `dijkstraInitDist_ne_top_of_mem_frontierSet`).
@@ -53,7 +53,7 @@ and Algorithm 1 `\label{alg:standard}`) of Shengbao Wang,
   `dijkstraAlgRun_correct`, `dijkstraAlgRun_eq_dijkstraDist`.
 
 ## Source correspondence
-In `main.tex` (`arXiv:2610.10596v1`):
+In `main.tex` (`arXiv:2610.10596v2`):
 - Subsection 3.3 (`\label{sec:correspondence}`, Table `\label{tab:correspondence}`,
   Algorithm 1 `\label{alg:standard}`):
   - Initialization (lines 1–5): `dijkstraInitDist`, `dijkstraInitDist_eq_frontierDist`,

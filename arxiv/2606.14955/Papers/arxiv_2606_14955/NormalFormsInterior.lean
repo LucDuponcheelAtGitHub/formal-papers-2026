@@ -30,12 +30,11 @@ This module completes Appendix A(iii) and **Proposition 5.6** of Blackwood, Nik,
 - `IsPerkoSaddleNodeAtZero`: reduced center-manifold saddle-node predicate of Perko
   (`[Pe01, Theorem 1, Section 2.11]`, even leading jet order `m ≥ 2` with `ψ⁽ʲ⁾(0) = 0` for `j < m`
   and `ψ⁽ᵐ⁾(0) ≠ 0`), bridged from `Dynamics.IsSaddleNodeAtZero` (`m = 2`).
-- **Appendix A(iii)**: Translated and diagonalized normal form `\eqref{eq:E3_Trafo_1}`--
-  `\eqref{eq:saddle node E3}`, quadratic jet identity
-  `α_{2,0} = (a + b)² x₃⋆ (y₃⋆)² L''_{g⋆}(y₃⋆) / (2 ν₂³)` (`appendixA_eqE3`), and exact center-curve
-  factorization `ψ_{E3}(x̄) = W(x̄) · L_{g⋆}(y(x̄))` proving one-sided flow `ψ_{E3}(x̄) > 0` on
-  `𝓝[≠] 0` and `IsPerkoSaddleNodeAtZero ψ_{E3}` (`m ∈ {2, 4}`) unconditionally under strict
-  concavity of `L_{g⋆}` on `(0, y_C]` (`appendixA_eqE3_general`).
+- **Appendix A(iii)**: Translated and diagonalized normal form Eqs. (A.7)--(A.9), quadratic jet
+  identity `α_{2,0} = (a + b)² x₃⋆ (y₃⋆)² L''_{g⋆}(y₃⋆) / (2 ν₂³)` (`appendixA_eqE3`), and exact
+  center-curve factorization `ψ_{E3}(x̄) = W(x̄) · L_{g⋆}(y(x̄))` proving one-sided flow
+  `ψ_{E3}(x̄) > 0` on `𝓝[≠] 0` and `IsPerkoSaddleNodeAtZero ψ_{E3}` (`m ∈ {2, 4}`) unconditionally
+  under strict concavity of `L_{g⋆}` on `(0, y_C]` (`appendixA_eqE3_general`).
 - **Proposition 5.6 (`prop_sn`)**: Unified saddle-node characterization of `B` at `g = g₁`, `C` at
   `g = g₀`, and `E₃⋆` at `g = g⋆` under the exact standing hypotheses of `arXiv:2606.14955`.
 -/
@@ -65,7 +64,6 @@ theorem isPerkoSaddleNodeAtZero_def (ψ : ℝ → ℝ) :
         (∀ j < m, iteratedDeriv j ψ 0 = 0) ∧ iteratedDeriv m ψ 0 ≠ 0) :=
   rfl
 
-@[simp]
 theorem isPerkoSaddleNodeAtZero_iff {ψ : ℝ → ℝ} :
     IsPerkoSaddleNodeAtZero ψ ↔
       ∃ m : ℕ, 2 ≤ m ∧ Even m ∧ ContDiffAt ℝ m ψ 0 ∧
@@ -87,7 +85,7 @@ theorem IsPerkoSaddleNodeAtZero.of_isSaddleNodeAtZero {V : Type*} [AddCommGroup 
 /-! ### 2. Appendix A(iii): Normal Form at `E₃⋆ = (x₃⋆, y₃⋆)` at `g = g⋆` -/
 
 /-- Nonzero stable eigenvalue `ν₂ = tr J(E₃⋆) = -x₃⋆ γ - y₃⋆(b + δ d (y₃⋆)^{δ - 1}) < 0`
-at `E₃⋆ = (K(y₃⋆), y₃⋆)` (`\label{app:proofs}`, line 1217). -/
+at `E₃⋆ = (K(y₃⋆), y₃⋆)` (Appendix A(iii), `june.tex:1217`). -/
 @[expose] def eigenvalueE3Nu2 (p : ModelParams) (y₃ : ℝ) : ℝ :=
   -coralNullcline p y₃ * p.γ - y₃ * (p.b + p.δ * p.d * y₃ ^ (p.δ - 1))
 
@@ -96,7 +94,6 @@ theorem eigenvalueE3Nu2_def (p : ModelParams) (y₃ : ℝ) :
       -coralNullcline p y₃ * p.γ - y₃ * (p.b + p.δ * p.d * y₃ ^ (p.δ - 1)) :=
   rfl
 
-@[simp]
 theorem eigenvalueE3Nu2_apply (p : ModelParams) (y₃ : ℝ) :
     eigenvalueE3Nu2 p y₃ =
       -coralNullcline p y₃ * p.γ - y₃ * (p.b + p.δ * p.d * y₃ ^ (p.δ - 1)) :=
@@ -112,7 +109,7 @@ theorem eigenvalueE3Nu2_neg {p : ModelParams} (h : GeneralAssumptions p)
     add_pos h.b_pos (mul_pos (mul_pos h.δ_pos h.d_pos) hpow)
   nlinarith [h.γ_pos, hx₃, hy₃.1, hfac]
 
-/-- Coefficient `κ = x₃⋆ γ / ((a + b) y₃⋆)` in `\eqref{eq:E3_Trafo_2}` (`june.tex`, line 1233). -/
+/-- Coefficient `κ = x₃⋆ γ / ((a + b) y₃⋆)` in Eq. (A.8) (`june.tex`, line 1233). -/
 @[expose] def normalKappaE3 (p : ModelParams) (y₃ : ℝ) : ℝ :=
   coralNullcline p y₃ * p.γ / ((p.a + p.b) * y₃)
 
@@ -120,12 +117,11 @@ theorem normalKappaE3_def (p : ModelParams) (y₃ : ℝ) :
     normalKappaE3 p y₃ = coralNullcline p y₃ * p.γ / ((p.a + p.b) * y₃) :=
   rfl
 
-@[simp]
 theorem normalKappaE3_apply (p : ModelParams) (y₃ : ℝ) :
     normalKappaE3 p y₃ = coralNullcline p y₃ * p.γ / ((p.a + p.b) * y₃) :=
   rfl
 
-/-- Coefficient `σ = -(b + δ d (y₃⋆)^{δ - 1}) / (a + b)` in `\eqref{eq:E3_Trafo_2}`
+/-- Coefficient `σ = -(b + δ d (y₃⋆)^{δ - 1}) / (a + b)` in Eq. (A.8)
 (`june.tex`, line 1233). -/
 @[expose] def normalSigmaE3 (p : ModelParams) (y₃ : ℝ) : ℝ :=
   -(p.b + p.δ * p.d * y₃ ^ (p.δ - 1)) / (p.a + p.b)
@@ -134,12 +130,11 @@ theorem normalSigmaE3_def (p : ModelParams) (y₃ : ℝ) :
     normalSigmaE3 p y₃ = -(p.b + p.δ * p.d * y₃ ^ (p.δ - 1)) / (p.a + p.b) :=
   rfl
 
-@[simp]
 theorem normalSigmaE3_apply (p : ModelParams) (y₃ : ℝ) :
     normalSigmaE3 p y₃ = -(p.b + p.δ * p.d * y₃ ^ (p.δ - 1)) / (p.a + p.b) :=
   rfl
 
-/-- Determinant `Δ = σ - κ = ν₂ / ((a + b) y₃⋆) < 0` of `\eqref{eq:E3_Trafo_2}`
+/-- Determinant `Δ = σ - κ = ν₂ / ((a + b) y₃⋆) < 0` of Eq. (A.8)
 (`june.tex`, line 1233). -/
 @[expose] def normalDeltaE3 (p : ModelParams) (y₃ : ℝ) : ℝ :=
   normalSigmaE3 p y₃ - normalKappaE3 p y₃
@@ -148,7 +143,6 @@ theorem normalDeltaE3_def (p : ModelParams) (y₃ : ℝ) :
     normalDeltaE3 p y₃ = normalSigmaE3 p y₃ - normalKappaE3 p y₃ :=
   rfl
 
-@[simp]
 theorem normalDeltaE3_apply (p : ModelParams) (y₃ : ℝ) :
     normalDeltaE3 p y₃ = normalSigmaE3 p y₃ - normalKappaE3 p y₃ :=
   rfl
@@ -167,7 +161,7 @@ theorem normalDeltaE3_neg {p : ModelParams} (h : GeneralAssumptions p)
   exact div_neg_of_neg_of_pos (eigenvalueE3Nu2_neg h hy₃) (mul_pos h.a_add_b_pos hy₃.1)
 
 /-- Forward linear diagonalizing map `(x̄, ȳ) = (X - κ Y, -X + σ Y)` at `E₃⋆`
-(`\eqref{eq:E3_Trafo_2}`). -/
+(Eq. (A.8)). -/
 @[expose] def normalCoordsFwdE3 (p : ModelParams) (y₃ : ℝ) (X : ℝ × ℝ) : ℝ × ℝ :=
   (X.1 - normalKappaE3 p y₃ * X.2, -X.1 + normalSigmaE3 p y₃ * X.2)
 
@@ -176,14 +170,13 @@ theorem normalCoordsFwdE3_def (p : ModelParams) (y₃ : ℝ) (X : ℝ × ℝ) :
       (X.1 - normalKappaE3 p y₃ * X.2, -X.1 + normalSigmaE3 p y₃ * X.2) :=
   rfl
 
-@[simp]
 theorem normalCoordsFwdE3_apply (p : ModelParams) (y₃ X Y : ℝ) :
     normalCoordsFwdE3 p y₃ (X, Y) =
       (X - normalKappaE3 p y₃ * Y, -X + normalSigmaE3 p y₃ * Y) :=
   rfl
 
 /-- Inverse linear diagonalizing map `(X, Y) = ((σ x̄ + κ ȳ) / Δ, (x̄ + ȳ) / Δ)` at `E₃⋆`
-(`\eqref{eq:E3_Trafo_2}`). -/
+(Eq. (A.8)). -/
 @[expose] def normalCoordsInvE3 (p : ModelParams) (y₃ : ℝ) (q : ℝ × ℝ) : ℝ × ℝ :=
   ((normalSigmaE3 p y₃ * q.1 + normalKappaE3 p y₃ * q.2) / normalDeltaE3 p y₃,
     (q.1 + q.2) / normalDeltaE3 p y₃)
@@ -194,7 +187,6 @@ theorem normalCoordsInvE3_def (p : ModelParams) (y₃ : ℝ) (q : ℝ × ℝ) :
         (q.1 + q.2) / normalDeltaE3 p y₃) :=
   rfl
 
-@[simp]
 theorem normalCoordsInvE3_apply (p : ModelParams) (y₃ x y : ℝ) :
     normalCoordsInvE3 p y₃ (x, y) =
       ((normalSigmaE3 p y₃ * x + normalKappaE3 p y₃ * y) / normalDeltaE3 p y₃,
@@ -214,7 +206,7 @@ theorem normalCoordsFwdE3_normalCoordsInvE3 {p : ModelParams} (h : GeneralAssump
     · field_simp [hsk]
       ring
 
-/-- Center component `P_{E3}(x̄, ȳ)` of the time-rescaled normal form `\eqref{eq:saddle node E3_1}`
+/-- Center component `P_{E3}(x̄, ȳ)` of the time-rescaled normal form Eq. (A.9a)
 at `E₃⋆` (`τ = ν₂ t`). -/
 @[expose] def normalFieldPE3 (p : ModelParams) (y₃ : ℝ) (q : ℝ × ℝ) : ℝ :=
   let pStar := p.withGrazing (gStar p)
@@ -231,7 +223,6 @@ theorem normalFieldPE3_def (p : ModelParams) (y₃ : ℝ) (q : ℝ × ℝ) :
         eigenvalueE3Nu2 p y₃ :=
   rfl
 
-@[simp]
 theorem normalFieldPE3_apply (p : ModelParams) (y₃ x y : ℝ) :
     normalFieldPE3 p y₃ (x, y) =
       (normalCoordsFwdE3 p y₃
@@ -242,7 +233,7 @@ theorem normalFieldPE3_apply (p : ModelParams) (y₃ x y : ℝ) :
   rfl
 
 /-- Hyperbolic component `Q_{E3}(x̄, ȳ) = ȳ_τ - ȳ` of the time-rescaled normal form
-`\eqref{eq:saddle node E3_2}` at `E₃⋆` (`τ = ν₂ t`). -/
+Eq. (A.9b) at `E₃⋆` (`τ = ν₂ t`). -/
 @[expose] def normalFieldQE3 (p : ModelParams) (y₃ : ℝ) (q : ℝ × ℝ) : ℝ :=
   let pStar := p.withGrazing (gStar p)
   let X := normalCoordsInvE3 p y₃ q
@@ -258,7 +249,6 @@ theorem normalFieldQE3_def (p : ModelParams) (y₃ : ℝ) (q : ℝ × ℝ) :
         eigenvalueE3Nu2 p y₃ - q.2 :=
   rfl
 
-@[simp]
 theorem normalFieldQE3_apply (p : ModelParams) (y₃ x y : ℝ) :
     normalFieldQE3 p y₃ (x, y) =
       (normalCoordsFwdE3 p y₃
@@ -269,7 +259,7 @@ theorem normalFieldQE3_apply (p : ModelParams) (y₃ x y : ℝ) :
   rfl
 
 /-- Quadratic coefficient `α_{2,0} = ((a + b)² x₃⋆ (y₃⋆)² / (2 ν₂³)) L''(y₃⋆)` in
-`\eqref{eq:saddle node E3_1}` (`june.tex`, line 1318). -/
+Eq. (A.9a) (`june.tex`, line 1318). -/
 @[expose] def normalCoeffE3Alpha20 (p : ModelParams) (y₃ : ℝ) : ℝ :=
   ((p.a + p.b) ^ 2 * coralNullcline p y₃ * y₃ ^ 2 / (2 * (eigenvalueE3Nu2 p y₃) ^ 3)) *
     reducedLSecondDeriv (p.withGrazing (gStar p)) y₃
@@ -280,7 +270,6 @@ theorem normalCoeffE3Alpha20_def (p : ModelParams) (y₃ : ℝ) :
         reducedLSecondDeriv (p.withGrazing (gStar p)) y₃ :=
   rfl
 
-@[simp]
 theorem normalCoeffE3Alpha20_apply (p : ModelParams) (y₃ : ℝ) :
     normalCoeffE3Alpha20 p y₃ =
       ((p.a + p.b) ^ 2 * coralNullcline p y₃ * y₃ ^ 2 / (2 * (eigenvalueE3Nu2 p y₃) ^ 3)) *
@@ -393,7 +382,7 @@ private lemma contDiff_normalCoordsFwdE3_order (n : ℕ) (p : ModelParams) (y₃
     (contDiff_fst.neg.add (contDiff_const.mul contDiff_snd))
 
 /-- Origin vanishing, zero Jacobian, and `Cⁿ` regularity of `(P_{E3}, Q_{E3})` at `(0, 0)`
-(`\eqref{eq:saddle node E3}`). -/
+(Eq. (A.9)). -/
 theorem normalFieldE3_jet_props_order (n : ℕ) {p : ModelParams} (h : GeneralAssumptions p)
     (hgStar : g1 p < gStar p) {y₃ : ℝ} (hy₃ : y₃ ∈ Ioo (0 : ℝ) (yC p))
     (hL : reducedL (p.withGrazing (gStar p)) y₃ = 0)
@@ -589,7 +578,7 @@ theorem normalFieldE3_jet_props_order (n : ℕ) {p : ModelParams} (h : GeneralAs
   exact ⟨hP0, hP_fd, hP_c2, hQ0, hQ_fd, hQ_c2⟩
 
 /-- Origin vanishing, zero Jacobian, and `C²` regularity of `(P_{E3}, Q_{E3})` at `(0, 0)`
-(`\eqref{eq:saddle node E3}`). -/
+(Eq. (A.9)). -/
 theorem normalFieldE3_jet_props {p : ModelParams} (h : GeneralAssumptions p)
     (hgStar : g1 p < gStar p) {y₃ : ℝ} (hy₃ : y₃ ∈ Ioo (0 : ℝ) (yC p))
     (hL : reducedL (p.withGrazing (gStar p)) y₃ = 0)
@@ -602,7 +591,7 @@ theorem normalFieldE3_jet_props {p : ModelParams} (h : GeneralAssumptions p)
       ContDiffAt ℝ 2 (normalFieldQE3 p y₃) (0, 0) :=
   normalFieldE3_jet_props_order 2 h hgStar hy₃ hL hL'
 
-/-- Exact quadratic jet of `P_{E3}(x̄, 0)` at `0` (`\eqref{eq:saddle node E3_1}`,
+/-- Exact quadratic jet of `P_{E3}(x̄, 0)` at `0` (Eq. (A.9a),
 `june.tex`, line 1318): `iteratedDeriv 2 (fun x ↦ P_{E3}(x, 0)) 0 = 2 * α_{2,0}`. -/
 theorem iteratedDeriv_two_normalFieldPE3_zero {p : ModelParams} (h : GeneralAssumptions p)
     (hgStar : g1 p < gStar p) {y₃ : ℝ} (hy₃ : y₃ ∈ Ioo (0 : ℝ) (yC p))
@@ -1015,7 +1004,7 @@ private lemma iteratedDeriv_four_comp_reducedL_of_vanish {p : ModelParams} {y₃
     rw [hd1.deriv.deriv.deriv_eq, hd2.deriv.deriv_eq, hd3.deriv_eq, hg₃_d0.deriv]
   exact ⟨hg_c4, hg0, hg1_0, hg2_0, hg3_0, hg4_0⟩
 
-/-- **Appendix A(iii) (`\label{app:proofs}`, strict-concavity theorem)**: Under `(GA)`,
+/-- **Appendix A(iii) (strict-concavity theorem)**: Under `(GA)`,
 `g₁ < g⋆`, and strict concavity of `L_{g⋆}` on `(0, y_C]`, at the unique critical interior
 equilibrium `E₃⋆ = (K(y₃⋆), y₃⋆)` (`L_{g⋆}(y₃⋆) = L'_{g⋆}(y₃⋆) = 0`), the `C⁴` center-manifold
 reduced vector field `ψ_{E3}(x̄) = P_{E3}(x̄, φ_{E3}(x̄))` satisfies:
@@ -1340,9 +1329,9 @@ theorem appendixA_eqE3_general {p : ModelParams} (h : GeneralAssumptions p)
 /-- **Proposition 5.6**: Under `(GA)`, each nonhyperbolic equilibrium is a
 saddle-node point at its bifurcation threshold in the sense of Perko (`[Pe01, Sec. 2.11]`):
 - **(i)** The macroalgae-only state `B = (x_B, 0)` at `g = g₁`, provided `δ = k ∈ ℕ` and
-  `\eqref{ndB}` holds (`m = 2`, both `Dynamics.IsSaddleNodeAtZero` and
+  Eq. (5.4) holds (`m = 2`, both `Dynamics.IsSaddleNodeAtZero` and
   `IsPerkoSaddleNodeAtZero`);
-- **(ii)** The coral-only state `C = (0, y_C)` at `g = g₀`, provided `\eqref{ndC}` holds
+- **(ii)** The coral-only state `C = (0, y_C)` at `g = g₀`, provided Eq. (5.5) holds
   (`m = 2`, both `Dynamics.IsSaddleNodeAtZero` and `IsPerkoSaddleNodeAtZero`);
 - **(iii)** The unique interior equilibrium `E₃⋆ = (K(y₃⋆), y₃⋆)` at `g = g⋆`, whenever `g⋆ > g₁`
   and `L_{g⋆}` is strictly concave on `(0, y_C]` (`IsPerkoSaddleNodeAtZero`, one-sided positive
@@ -1403,6 +1392,39 @@ theorem prop_sn {p : ModelParams} (h : GeneralAssumptions p) :
       linarith
     by_contra hne
     exact (hstrict_max y' ⟨hy'.1.le, hy'.2.le⟩ hne).ne htilde_y'
+
+/-- **Counterexample to quadratic order `m = 2` in Appendix A(iii) / Proposition 5.6(iii)
+(`june.tex`, lines 896, 1321)**: At `quarticTangencyParams` (`δ = 3`, `y₃⋆ = 1/4`), `(GA)`,
+`g₁ < g⋆`, and `StrictConcaveOn ℝ (Ioc 0 y_C) L_{g⋆}` all hold, yet `α_{2,0} = 0` and
+`ψ''_{E3}(0) = 0`, so `Dynamics.IsSaddleNodeAtZero` (`m = 2`) fails while `IsPerkoSaddleNodeAtZero`
+holds at order `m = 4`. -/
+theorem appendixA_eqE3_quartic_tangency_counterexample :
+    let p := quarticTangencyParams
+    let h := saddlenode_quartic_tangency_counterexample
+    let hjet := normalFieldE3_jet_props_order 4 h.1 h.2.1 h.2.2.2.2.1 h.2.2.2.2.2.1 h.2.2.2.2.2.2.1
+    let φ_E3 := implicitCenterGraph (fun q ↦ q.2 + normalFieldQE3 p (1 / 4) q) 4
+      (hasFDerivAt_snd_add hjet.2.2.2.2.1) (contDiffAt_snd.add hjet.2.2.2.2.2) (by norm_num)
+    let ψ_E3 : ℝ → ℝ := fun x ↦ normalFieldPE3 p (1 / 4) (x, φ_E3 x)
+    normalCoeffE3Alpha20 p (1 / 4) = 0 ∧
+      iteratedDeriv 2 ψ_E3 0 = 0 ∧
+      ¬ Dynamics.IsSaddleNodeAtZero (LinearMap.range (LinearMap.inl ℝ ℝ ℝ)) ψ_E3 ∧
+      IsPerkoSaddleNodeAtZero ψ_E3 ∧
+      (∀ᶠ x in 𝓝[≠] (0 : ℝ), 0 < ψ_E3 x) := by
+  intro p h hjet φ_E3 ψ_E3
+  have hL''0 : reducedLSecondDeriv (p.withGrazing (gStar p)) (1 / 4) = 0 :=
+    h.2.2.2.2.2.2.2.1
+  have halpha0 : normalCoeffE3Alpha20 p (1 / 4) = 0 := by
+    rw [normalCoeffE3Alpha20_apply, hL''0, mul_zero]
+  have hE3 := appendixA_eqE3_general h.1 h.2.1 h.2.2.2.1 h.2.2.2.2.1
+    h.2.2.2.2.2.1 h.2.2.2.2.2.2.1
+  have hψ2 : iteratedDeriv 2 ψ_E3 0 = 0 := by
+    rw [hE3.2.2.2.1, halpha0, mul_zero]
+  have hnot_sn2 :
+      ¬ Dynamics.IsSaddleNodeAtZero (LinearMap.range (LinearMap.inl ℝ ℝ ℝ)) ψ_E3 := by
+    intro hsn
+    rcases hsn with ⟨_, _, _, _, hne⟩
+    exact hne hψ2
+  exact ⟨halpha0, hψ2, hnot_sn2, hE3.2.2.2.2.2.1, hE3.2.2.2.2.1⟩
 
 end
 

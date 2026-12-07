@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2609.01529v1` — *Multiplicative comparisons of Rényi entropies for weighted Bernoulli sums*
+# Formalization of `arXiv:2609.01529v2` — *Multiplicative comparisons of Rényi entropies for weighted Bernoulli sums*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Jiange Li, *Multiplicative comparisons of
-Rényi entropies for weighted Bernoulli sums* (`arXiv:2609.01529v1`), verified in Lean with standard
+Rényi entropies for weighted Bernoulli sums* (`arXiv:2609.01529v2`), verified in Lean with standard
 axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s or external megatheorem
 axioms.
 
 ## Formalization Notes
 
 No mathematical or statement-level divergences from the source paper. All definitions, lemmas,
-theorems, open-conjecture formulations, and quantitative remarks in `arXiv:2609.01529v1` are
+theorems, open-conjecture formulations, and quantitative remarks in `arXiv:2609.01529v2` are
 formalized in standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -17,7 +19,7 @@ formalized in standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 - **Author(s)**: Jiange Li
 - **Copyright / Public-Domain Dedication**: Dedicated to the public domain by the author under the
   CC0 1.0 Universal Public Domain Dedication (`Copyright © 2026 Jiange Li` waived under CC0 1.0).
-- **Source**: https://arxiv.org/abs/2609.01529 (`arXiv:2609.01529v1`, 2026-09-19; LaTeX source in
+- **Source**: https://arxiv.org/abs/2609.01529 (`arXiv:2609.01529v2`, 2026-09-19; LaTeX source in
   `main.tex`).
 - **Source Paper License**: Creative Commons CC0 1.0 Universal (CC0 1.0) Public Domain Dedication —
   https://creativecommons.org/publicdomain/zero/1.0/ (legal code:

@@ -1,13 +1,15 @@
 # Periodic Analogs of Multiple Black Holes Solutions
 
-Formalization in Lean 4 of Omar E. Ortiz and Javier Peraza, *Periodic Analogs of Multiple Black Holes Solutions* (`arXiv:2602.22501v1`, `double_periodic_Kerr.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Omar E. Ortiz and Javier Peraza, *Periodic Analogs of Multiple Black Holes Solutions* (`arXiv:2602.22501v2`, `double_periodic_Kerr.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Periodic Analogs of Multiple Black Holes Solutions*
 - **Author(s)**: Omar E. Ortiz, Javier Peraza
 - **Copyright**: Copyright © 2026 Omar E. Ortiz, Javier Peraza (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.22501 (`arXiv:2602.22501v1`); arXiv gr-qc (2026)
+- **Source**: https://arxiv.org/abs/2602.22501 (`arXiv:2602.22501v2`); arXiv gr-qc (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,7 +64,7 @@ Canonical upstream carriers and theorems reused directly:
 
 ## Formalization Notes
 
-The following discrepancies were observed in the compiled source text `double_periodic_Kerr.tex` (`arXiv:2602.22501v1`, *Periodic Analogs of Multiple Black Holes Solutions* by Omar E. Ortiz and Javier Peraza) during formalization. Each entry records the exact source location, compares the literal printed expression with the consistent mathematical form, and cites a standalone formal counterexample or disproof theorem verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The following discrepancies were observed in the compiled source text `double_periodic_Kerr.tex` (`arXiv:2602.22501v2`, *Periodic Analogs of Multiple Black Holes Solutions* by Omar E. Ortiz and Javier Peraza) during formalization. Each entry records the exact source location, compares the literal printed expression with the consistent mathematical form, and cites a standalone formal counterexample or disproof theorem verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Horizon null generator sign under `+2 W dt dφ`, `W = η Ω` (`double_periodic_Kerr.tex:130, 139, 270`)**:
    - *Literal text*: `:130` (`Eq. (1)`) writes $ds^2 = -V\,dt^2 + 2 W\,dt\,d\phi + \eta\,d\phi^2 + e^{2u}(d\rho^2 + dz^2)$, `:139` (`Eq. (3)`) writes $W = \eta\,\Omega$, and `:270` states that $\chi = \partial_t + \Omega_H \partial_\phi$ is a null generator of the horizon.

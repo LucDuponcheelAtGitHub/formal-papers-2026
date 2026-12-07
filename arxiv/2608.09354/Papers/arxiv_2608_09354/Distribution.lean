@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Tselishchev, "A new example of
    crystalline-type measure with unit masses and an application to tiling of the real line by
-   translates of a function", arXiv:2608.09354v5, https://arxiv.org/abs/2608.09354. Original paper
+   translates of a function", arXiv:2608.09354v1, https://arxiv.org/abs/2608.09354. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Tempered Distributions and Support Characterization for `arXiv:2608.09354v5`
+# Tempered Distributions and Support Characterization for `arXiv:2608.09354v1`
 
 Construction of the Dirac comb `δ_Λ` (`deltaLambda : 𝓢'(ℝ, ℂ)`) and the right-hand side spectral
 distribution `rhsDistribution : 𝓢'(ℝ, ℂ)` of Theorem 1.1 (`\label{thm:cryst}`), unconditional
@@ -47,7 +47,7 @@ compactly supported Fourier transform.
 
 ## Source correspondence
 
-From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v5`):
+From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v1`):
 * Section 1.1 (lines 199–218): `deltaLambda` (`δ_Λ`).
 * Theorem 1.1 (`\label{thm:cryst}`, lines 220–237) and Section 2.1 (lines 285–292):
   `rhsDistribution`, `summable_rhsTerm`, and `dsupport_rhsDistribution_eq_spectrumS`.

@@ -26,11 +26,11 @@ import Papers.arxiv_2609_14471.ShortIntervalExpSum
 import TauCeti.NumberTheory.SumPrimeReciprocals
 
 /-!
-# Erratum 4 Counterexamples to Proposition 6.11 (`arXiv:2609.14471`)
+# Erratum 4 Counterexamples to Proposition 6.4 (`arXiv:2609.14471`)
 
-Explicit counterexamples disproving the $q_3^\varepsilon$ upper bound claimed in Proposition 6.11
+Explicit counterexamples disproving the $q_3^\varepsilon$ upper bound claimed in Proposition 6.4
 of Qijun Gu and Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted
-primes (`arXiv:2609.14471v4`, `conditional_paper_v4.tex`, lines
+primes (`arXiv:2609.14471v2`, `conditional_paper_v4.tex`, lines
 1243–1251), under all hypotheses ($1 \le Q \le R$, $q_1 \le R$, $q_2 \le Q$, $q_3 = 1 \le R$,
 $q_1, q_2$ squarefree, $q_1 q_2 q_3$ odd, pairwise coprime, $q_{\mathrm{full}} \mid q_3$).
 
@@ -41,7 +41,7 @@ $q_1, q_2$ squarefree, $q_1 q_2 q_3$ odd, pairwise coprime, $q_{\mathrm{full}} \
 
 ## Source correspondence & errata
 
-- `conditional_paper_v4.tex`, Section 6C (lines 1243–1251).
+- `conditional_paper_v4.tex`, Section 6 (lines 1243–1251).
 - Taking $q_2 = q_3 = 1$, $Q = K$ (or $2K$), $R = K q_1$ (or $2 K q_1$), and squarefree odd $q_1$
   with prime factors $> K$ and $\frac{1}{4} < \varphi(q_1)/q_1 \le \frac{1}{2}$ yields
   $q_1 |E_2^{(i)}(q_1, 1, 1)| \gg 1$ while $(q_1/R)^\theta + (q_2/Q)^\theta \ll K^{-\theta} \to 0$.
@@ -700,7 +700,7 @@ private lemma counterexample_from_factor {θ ε C : ℝ} (c a : ℝ) (hθ0 : 0 <
     exact hlhs_le.trans_lt ((div_lt_div_of_pos_right hlt_main hq₁_pos).trans_le herr_ge)
 
 /-- Erratum 4 counterexample to the $q_3^\varepsilon$ upper bound claimed for
-$E_2^{(1)}(q_1, q_2, q_3)$ in Proposition 6.11: no constant
+$E_2^{(1)}(q_1, q_2, q_3)$ in Proposition 6.4: no constant
 $C(\theta, \varepsilon) > 0$ can bound $|E_2^{(1)}|$ by
 $C \frac{q_3^\varepsilon}{q_1 q_2 q_3} ((q_1/R)^\theta + (q_2/Q)^\theta)$ uniformly over all
 admissible tuples. -/
@@ -745,7 +745,7 @@ theorem coeffSErrTwo_bound_counterexample {θ ε : ℝ} (hθ0 : 0 < θ) :
     rw [coeffSErrTwo_eq_truncOne_sub, htrunc, hmain]; ring
 
 /-- Erratum 4 counterexample to the $q_3^\varepsilon$ upper bound claimed for
-$E_2^{(2)}(q_1, q_2, q_3)$ in Proposition 6.11: no constant
+$E_2^{(2)}(q_1, q_2, q_3)$ in Proposition 6.4: no constant
 $C(\theta, \varepsilon) > 0$ can bound $|E_2^{(2)}|$ by
 $C \frac{q_3^\varepsilon}{q_1 q_2 q_3} ((q_1/R)^\theta + (q_2/Q)^\theta)$ uniformly over all
 admissible odd tuples. -/

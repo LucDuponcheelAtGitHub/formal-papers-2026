@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_00690.PolyTimeHelpers
@@ -21,27 +22,33 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Tactic.PolyTime
 
 /-!
-# Polynomial-Time Canonical Plan Generators (`arXiv:2602.00690`, Section 5)
+# Polynomial-Time Canonical Plan Generators (`arXiv:2602.00690v1`, Section 5)
 
 This module defines and certifies polynomial-time computability of the fixed-depth tuple
 enumerators and canonical head/tail/plan generators used in Lemmas 10, 12, and 13 and Algorithm 1
-of Rosenke and Scheibner (`arXiv:2602.00690`).
+of Rosenke and Scheibner (`arXiv:2602.00690v1`).
 
 ## Main definitions
 
 * `listPow`, `listPowBounded12`: fixed-depth Cartesian tuple enumerators.
 * `dominatingP4s`: polynomial-time enumeration of all dominating induced `P₄`s.
-* `buildHeadStroke`, `generateHeadsSup`: canonical head candidate generator.
+* `buildHeadStroke`, `generateHeadsSupWithOrder`, `generateHeadsSup`: canonical head candidate
+  generators (parameterized by an arbitrary color ordering `ord` or canonical `<`).
 * `buildTailStep`, `buildTailRec`, `generateTails`: maximal canonical tail superset generator `T_s`.
-* `generateHeadsAndTails`, `generateHeads`: generators for `P_s` and `H_s`.
+* `generateHeadsAndTailsWithOrder`, `generateHeadsAndTails`, `generateHeadsWithOrder`,
+  `generateHeads`: generators for `P_s` and `H_s` (for any color ordering `ord` or `<`).
 
 ## Main results
 
-* `computableInPolyTime_dominatingP4s`, `computableInPolyTime_generateHeadsSup`,
-  `computableInPolyTime_generateTails`, `computableInPolyTime_generateHeadsAndTails`,
+* `computableInPolyTime_dominatingP4s`, `computableInPolyTime_generateHeadsSupWithOrder`,
+  `computableInPolyTime_generateHeadsSup`, `computableInPolyTime_generateTails`,
+  `computableInPolyTime_generateHeadsAndTailsWithOrder`,
+  `computableInPolyTime_generateHeadsAndTails`, `computableInPolyTime_generateHeadsWithOrder`,
   `computableInPolyTime_generateHeads`: uniform polynomial-time computability certificates.
 * `length_buildTailRec`, `buildTailRec_getElem`, `mem_generateTails_iff`,
-  `mem_generateHeadsSup_iff`, `mem_generateHeadsAndTails_iff`, `mem_generateHeads_iff`:
+  `mem_generateHeadsSupWithOrder_iff`, `mem_generateHeadsSup_iff`,
+  `mem_generateHeadsAndTailsWithOrder_iff`, `mem_generateHeadsAndTails_iff`,
+  `mem_generateHeadsWithOrder_iff`, `mem_generateHeads_iff`:
   semantic characterizations for Section 5 correctness proofs.
 -/
 
@@ -291,10 +298,11 @@ def buildHeadStroke (inst : PaintingInstance) (D : List ℕ) (col : ℕ) : Encod
   (inst.graph.distinctVertices.filter fun v ↦
     D.contains v || decide (templateColor inst v = col), col)
 
-/-- Superset generator for `(12, <)`-canonical heads of length-`s` plans (using template colors). -/
-def generateHeadsSup (inst : PaintingInstance) (s : ℕ) : List EncodedPlan :=
-  let cols := usedColorsSorted inst
-  let c := cols.length
+/-- Superset generator for `(12, ≺)`-canonical heads of length-`s` plans for any color ordering
+`ord` of the template colors. -/
+def generateHeadsSupWithOrder (inst : PaintingInstance) (ord : List ℕ) (s : ℕ) :
+    List EncodedPlan :=
+  let c := ord.length
   let p4s := dominatingP4s inst.graph
   if decide (s < c) || decide (c + 12 < s) then
     []
@@ -304,10 +312,14 @@ def generateHeadsSup (inst : PaintingInstance) (s : ℕ) : List EncodedPlan :=
     let r := c + 12 - s
     let hlen := s - 12
     p4s.flatMap fun D ↦
-      (((listPowBounded12 cols r).map fun R ↦
-          cols.filter fun col ↦ !(R.contains col)).filter fun F ↦
+      (((listPowBounded12 ord r).map fun R ↦
+          ord.filter fun col ↦ !(R.contains col)).filter fun F ↦
             decide (F.length = hlen)).map fun F ↦
               F.map (buildHeadStroke inst D)
+
+/-- Superset generator for `(12, <)`-canonical heads of length-`s` plans (using template colors). -/
+def generateHeadsSup (inst : PaintingInstance) (s : ℕ) : List EncodedPlan :=
+  generateHeadsSupWithOrder inst (usedColorsSorted inst) s
 
 /-- One backward BFS expansion step constructing a maximal tail stroke for `(color, seed)`. -/
 def buildTailStep (inst : PaintingInstance) (p : ℕ × ℕ) (acc : EncodedPlan) : EncodedPlan :=
@@ -321,7 +333,7 @@ def buildTailRec (inst : PaintingInstance) : ℕ → List (ℕ × ℕ) → Encod
   | k + 1, pairs =>
     pairs.head?.elim [] fun p ↦ buildTailStep inst p (buildTailRec inst k (pairs.drop 1))
 
-/-- Superset generator `T_s` of maximal `(12, <)`-canonical tails for length-`s` plans
+/-- Superset generator `T_s` of maximal `(12, ≺)`-canonical tails for length-`s` plans
 (Lemma 12, `lem:tails`). -/
 def generateTails (inst : PaintingInstance) (s : ℕ) : List EncodedPlan :=
   let m := if decide (s ≤ 12) then s else 12
@@ -331,16 +343,28 @@ def generateTails (inst : PaintingInstance) (s : ℕ) : List EncodedPlan :=
     (listPowBounded12 V m).map fun vs ↦
       buildTailRec inst 12 (cs.zip vs)
 
+/-- Exact generator `P_s` of all maximal `(12, ≺)`-canonical plans of length `s` for any color
+ordering `ord` of the template colors (Lemma 13, `lem:heads_and_tails`). -/
+def generateHeadsAndTailsWithOrder (inst : PaintingInstance) (ord : List ℕ) (s : ℕ) :
+    List EncodedPlan :=
+  ((generateHeadsSupWithOrder inst ord s).flatMap fun H ↦
+    (generateTails inst s).map fun T ↦ H ++ T).filter (isValidPlanBool inst)
+
 /-- Exact generator `P_s` of all maximal `(12, <)`-canonical plans of length `s` using template
 colors (Lemma 13, `lem:heads_and_tails`). -/
 def generateHeadsAndTails (inst : PaintingInstance) (s : ℕ) : List EncodedPlan :=
-  ((generateHeadsSup inst s).flatMap fun H ↦
-    (generateTails inst s).map fun T ↦ H ++ T).filter (isValidPlanBool inst)
+  generateHeadsAndTailsWithOrder inst (usedColorsSorted inst) s
+
+/-- Exact generator `H_s` of all `(12, ≺)`-canonical heads of length-`s` plans for any color
+ordering `ord` of the template colors (Lemma 10, `lem:heads`). -/
+def generateHeadsWithOrder (inst : PaintingInstance) (ord : List ℕ) (s : ℕ) :
+    List EncodedPlan :=
+  (generateHeadsAndTailsWithOrder inst ord s).map fun P ↦ P.take (P.length - 12)
 
 /-- Exact generator `H_s` of all `(12, <)`-canonical heads of length-`s` plans using template
 colors (Lemma 10, `lem:heads`). -/
 def generateHeads (inst : PaintingInstance) (s : ℕ) : List EncodedPlan :=
-  (generateHeadsAndTails inst s).map fun P ↦ P.take (P.length - 12)
+  generateHeadsWithOrder inst (usedColorsSorted inst) s
 
 /-- `buildHeadStroke` is uniformly polynomial-time. -/
 private theorem computableInPolyTime_buildHeadStroke_comp {γ : Type} {enc : γ ↪ List Bool}
@@ -371,86 +395,91 @@ private theorem computableInPolyTime_buildHeadStroke_comp {γ : Type} {enc : γ 
     exact ComputableInPolyTime.bool_or' h1 h2
   exact ComputableInPolyTime.pair (enc := encEncodedStroke) harea hcol
 
-/-- `generateHeadsSup` is uniformly polynomial-time. -/
-theorem computableInPolyTime_generateHeadsSup :
-    ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ generateHeadsSup p.1 p.2)
-      (encPair encPaintingInstance encNat) encEncodedPlanList := by
-  unfold generateHeadsSup
-  let encP := encPair encPaintingInstance encNat
-  have hinst : ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ p.1)
+/-- `generateHeadsSupWithOrder` is uniformly polynomial-time in `(inst, ord, s)`. -/
+theorem computableInPolyTime_generateHeadsSupWithOrder :
+    ComputableInPolyTime
+      (fun p : (PaintingInstance × List ℕ) × ℕ ↦ generateHeadsSupWithOrder p.1.1 p.1.2 p.2)
+      (encPair (encPair encPaintingInstance (encList encNat)) encNat) encEncodedPlanList := by
+  unfold generateHeadsSupWithOrder
+  let encOrd := encPair encPaintingInstance (encList encNat)
+  let encP := encPair encOrd encNat
+  have hfst : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ p.1) encP encOrd :=
+    ComputableInPolyTime.fst encOrd encNat
+  have hinst : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ p.1.1)
       encP encPaintingInstance :=
-    ComputableInPolyTime.fst encPaintingInstance encNat
-  have hs : ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ p.2) encP encNat :=
-    ComputableInPolyTime.snd encPaintingInstance encNat
-  have hG : ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ p.1.graph) encP encGraph :=
-    encPaintingInstance_graph_polyTime hinst
-  have hcols : ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ usedColorsSorted p.1)
+    (ComputableInPolyTime.fst encPaintingInstance (encList encNat)).comp hfst
+  have hcols : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ p.1.2)
       encP (encList encNat) :=
-    computableInPolyTime_usedColorsSorted.comp hinst
-  have hc : ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ (usedColorsSorted p.1).length)
+    (ComputableInPolyTime.snd encPaintingInstance (encList encNat)).comp hfst
+  have hs : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ p.2) encP encNat :=
+    ComputableInPolyTime.snd encOrd encNat
+  have hG : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ p.1.1.graph)
+      encP encGraph :=
+    encPaintingInstance_graph_polyTime hinst
+  have hc : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ p.1.2.length)
       encP encNat :=
     ComputableInPolyTime.unary_to_binary.comp ((ComputableInPolyTime.length_list encNat).comp hcols)
-  have hp4s : ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ dominatingP4s p.1.graph)
+  have hp4s : ComputableInPolyTime
+      (fun p : (PaintingInstance × List ℕ) × ℕ ↦ dominatingP4s p.1.1.graph)
       encP (encList (encList encNat)) :=
     computableInPolyTime_dominatingP4s.comp hG
   have hcond1 : ComputableInPolyTime
-      (fun p : PaintingInstance × ℕ ↦
-        decide (p.2 < (usedColorsSorted p.1).length) ||
-          decide ((usedColorsSorted p.1).length + 12 < p.2))
+      (fun p : (PaintingInstance × List ℕ) × ℕ ↦
+        decide (p.2 < p.1.2.length) || decide (p.1.2.length + 12 < p.2))
       encP encBool :=
     ComputableInPolyTime.bool_or'
       (ComputableInPolyTime.binary_lt' hs hc)
       (ComputableInPolyTime.binary_lt'
         (ComputableInPolyTime.binary_add' hc (ComputableInPolyTime.const 12)) hs)
-  have hcond2 : ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ decide (p.2 ≤ 12))
-      encP encBool :=
+  have hcond2 : ComputableInPolyTime
+      (fun p : (PaintingInstance × List ℕ) × ℕ ↦ decide (p.2 ≤ 12)) encP encBool :=
     ComputableInPolyTime.binary_le' hs (ComputableInPolyTime.const 12)
   have hbranch2 : ComputableInPolyTime
-      (fun p : PaintingInstance × ℕ ↦ if (dominatingP4s p.1.graph).isEmpty then [] else [[]])
+      (fun p : (PaintingInstance × List ℕ) × ℕ ↦
+        if (dominatingP4s p.1.1.graph).isEmpty then [] else [[]])
       encP encEncodedPlanList :=
     ComputableInPolyTime.ite'
       ((ComputableInPolyTime.listIsEmpty' (encList encNat)).comp hp4s)
       (ComputableInPolyTime.const []) (ComputableInPolyTime.const [[]])
   have hbranch3 : ComputableInPolyTime
-      (fun p : PaintingInstance × ℕ ↦
-        (dominatingP4s p.1.graph).flatMap fun D ↦
-          (((listPowBounded12 (usedColorsSorted p.1)
-                ((usedColorsSorted p.1).length + 12 - p.2)).map fun R ↦
-              (usedColorsSorted p.1).filter fun col ↦ !(R.contains col)).filter fun F ↦
+      (fun p : (PaintingInstance × List ℕ) × ℕ ↦
+        (dominatingP4s p.1.1.graph).flatMap fun D ↦
+          (((listPowBounded12 p.1.2 (p.1.2.length + 12 - p.2)).map fun R ↦
+              p.1.2.filter fun col ↦ !(R.contains col)).filter fun F ↦
                 decide (F.length = p.2 - 12)).map fun F ↦
-                  F.map (buildHeadStroke p.1 D))
+                  F.map (buildHeadStroke p.1.1 D))
       encP encEncodedPlanList := by
     refine ComputableInPolyTime.flatMapWithInput hp4s ?_
     let encQ := encPair encP (encList encNat)
-    have hinstQ : ComputableInPolyTime (fun q : (PaintingInstance × ℕ) × List ℕ ↦ q.1.1)
+    have hinstQ : ComputableInPolyTime
+        (fun q : ((PaintingInstance × List ℕ) × ℕ) × List ℕ ↦ q.1.1.1)
         encQ encPaintingInstance :=
       hinst.comp (ComputableInPolyTime.fst encP (encList encNat))
-    have hsQ : ComputableInPolyTime (fun q : (PaintingInstance × ℕ) × List ℕ ↦ q.1.2)
-        encQ encNat :=
+    have hsQ : ComputableInPolyTime
+        (fun q : ((PaintingInstance × List ℕ) × ℕ) × List ℕ ↦ q.1.2) encQ encNat :=
       hs.comp (ComputableInPolyTime.fst encP (encList encNat))
     have hcolsQ : ComputableInPolyTime
-        (fun q : (PaintingInstance × ℕ) × List ℕ ↦ usedColorsSorted q.1.1)
+        (fun q : ((PaintingInstance × List ℕ) × ℕ) × List ℕ ↦ q.1.1.2)
         encQ (encList encNat) :=
       hcols.comp (ComputableInPolyTime.fst encP (encList encNat))
     have hcQ : ComputableInPolyTime
-        (fun q : (PaintingInstance × ℕ) × List ℕ ↦ (usedColorsSorted q.1.1).length)
+        (fun q : ((PaintingInstance × List ℕ) × ℕ) × List ℕ ↦ q.1.1.2.length)
         encQ encNat :=
       hc.comp (ComputableInPolyTime.fst encP (encList encNat))
     have hrQ : ComputableInPolyTime
-        (fun q : (PaintingInstance × ℕ) × List ℕ ↦ (usedColorsSorted q.1.1).length + 12 - q.1.2)
+        (fun q : ((PaintingInstance × List ℕ) × ℕ) × List ℕ ↦ q.1.1.2.length + 12 - q.1.2)
         encQ encNat :=
       ComputableInPolyTime.binary_sub'
         (ComputableInPolyTime.binary_add' hcQ (ComputableInPolyTime.const 12)) hsQ
     have hpowQ : ComputableInPolyTime
-        (fun q : (PaintingInstance × ℕ) × List ℕ ↦
-          listPowBounded12 (usedColorsSorted q.1.1) ((usedColorsSorted q.1.1).length + 12 - q.1.2))
+        (fun q : ((PaintingInstance × List ℕ) × ℕ) × List ℕ ↦
+          listPowBounded12 q.1.1.2 (q.1.1.2.length + 12 - q.1.2))
         encQ (encList (encList encNat)) :=
       computableInPolyTime_listPowBounded12_comp hcolsQ hrQ
     have hmapF : ComputableInPolyTime
-        (fun q : (PaintingInstance × ℕ) × List ℕ ↦
-          (listPowBounded12 (usedColorsSorted q.1.1)
-              ((usedColorsSorted q.1.1).length + 12 - q.1.2)).map fun R ↦
-            (usedColorsSorted q.1.1).filter fun col ↦ !(R.contains col))
+        (fun q : ((PaintingInstance × List ℕ) × ℕ) × List ℕ ↦
+          (listPowBounded12 q.1.1.2 (q.1.1.2.length + 12 - q.1.2)).map fun R ↦
+            q.1.1.2.filter fun col ↦ !(R.contains col))
         encQ (encList (encList encNat)) := by
       refine ComputableInPolyTime.mapWithInput hpowQ ?_
       let encR := encPair encQ (encList encNat)
@@ -462,14 +491,12 @@ theorem computableInPolyTime_generateHeadsSup :
             (ComputableInPolyTime.fst encR encNat))
           (ComputableInPolyTime.snd encR encNat))
     have hfiltF : ComputableInPolyTime
-        (fun q : (PaintingInstance × ℕ) × List ℕ ↦
-          ((listPowBounded12 (usedColorsSorted q.1.1)
-              ((usedColorsSorted q.1.1).length + 12 - q.1.2)).map fun R ↦
-            (usedColorsSorted q.1.1).filter fun col ↦ !(R.contains col)).filter fun F ↦
+        (fun q : ((PaintingInstance × List ℕ) × ℕ) × List ℕ ↦
+          ((listPowBounded12 q.1.1.2 (q.1.1.2.length + 12 - q.1.2)).map fun R ↦
+            q.1.1.2.filter fun col ↦ !(R.contains col)).filter fun F ↦
               decide (F.length = q.1.2 - 12))
         encQ (encList (encList encNat)) := by
       refine ComputableInPolyTime.filterWithInput hmapF ?_
-      let encR := encPair encQ (encList encNat)
       exact ComputableInPolyTime.decide_eq'
         (ComputableInPolyTime.unary_to_binary.comp
           ((ComputableInPolyTime.length_list encNat).comp
@@ -489,6 +516,27 @@ theorem computableInPolyTime_generateHeadsSup :
       (ComputableInPolyTime.snd encR encNat)
   exact ComputableInPolyTime.ite' hcond1 (ComputableInPolyTime.const [])
     (ComputableInPolyTime.ite' hcond2 hbranch2 hbranch3)
+
+/-- Helper specializing a `(inst, ord, s)` polynomial-time generator to `usedColorsSorted inst`. -/
+private theorem computableInPolyTime_withUsedColors
+    {f : (PaintingInstance × List ℕ) × ℕ → List EncodedPlan}
+    (hf : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ f p)
+      (encPair (encPair encPaintingInstance (encList encNat)) encNat) encEncodedPlanList) :
+    ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ f ((p.1, usedColorsSorted p.1), p.2))
+      (encPair encPaintingInstance encNat) encEncodedPlanList := by
+  have h1 : ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ (p.1, usedColorsSorted p.1))
+      (encPair encPaintingInstance encNat) (encPair encPaintingInstance (encList encNat)) :=
+    ComputableInPolyTime.pair (ComputableInPolyTime.fst encPaintingInstance encNat)
+      (computableInPolyTime_usedColorsSorted.comp
+        (ComputableInPolyTime.fst encPaintingInstance encNat))
+  exact hf.comp'
+    (ComputableInPolyTime.pair h1 (ComputableInPolyTime.snd encPaintingInstance encNat))
+
+/-- `generateHeadsSup` is uniformly polynomial-time. -/
+theorem computableInPolyTime_generateHeadsSup :
+    ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ generateHeadsSup p.1 p.2)
+      (encPair encPaintingInstance encNat) encEncodedPlanList :=
+  computableInPolyTime_withUsedColors computableInPolyTime_generateHeadsSupWithOrder
 
 /-- `buildTailStep` is uniformly polynomial-time. -/
 private theorem computableInPolyTime_buildTailStep :
@@ -656,23 +704,37 @@ theorem computableInPolyTime_generateTails :
     (ComputableInPolyTime.pair
       (enc := encPair encPaintingInstance (encList (encPair encNat encNat))) hinstR hzipR)
 
-/-- `generateHeadsAndTails` is uniformly polynomial-time. -/
-theorem computableInPolyTime_generateHeadsAndTails :
-    ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ generateHeadsAndTails p.1 p.2)
-      (encPair encPaintingInstance encNat) encEncodedPlanList := by
-  unfold generateHeadsAndTails
-  let encP := encPair encPaintingInstance encNat
-  have hinst : ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ p.1)
+/-- `generateHeadsAndTailsWithOrder` is uniformly polynomial-time in `(inst, ord, s)`. -/
+theorem computableInPolyTime_generateHeadsAndTailsWithOrder :
+    ComputableInPolyTime
+      (fun p : (PaintingInstance × List ℕ) × ℕ ↦ generateHeadsAndTailsWithOrder p.1.1 p.1.2 p.2)
+      (encPair (encPair encPaintingInstance (encList encNat)) encNat) encEncodedPlanList := by
+  unfold generateHeadsAndTailsWithOrder
+  let encOrd := encPair encPaintingInstance (encList encNat)
+  let encP := encPair encOrd encNat
+  have hfst : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ p.1) encP encOrd :=
+    ComputableInPolyTime.fst encOrd encNat
+  have hinst : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ p.1.1)
       encP encPaintingInstance :=
-    ComputableInPolyTime.fst encPaintingInstance encNat
+    (ComputableInPolyTime.fst encPaintingInstance (encList encNat)).comp hfst
+  have hs : ComputableInPolyTime (fun p : (PaintingInstance × List ℕ) × ℕ ↦ p.2) encP encNat :=
+    ComputableInPolyTime.snd encOrd encNat
   have hcomb : ComputableInPolyTime
-      (fun p : PaintingInstance × ℕ ↦
-        (generateHeadsSup p.1 p.2).flatMap fun H ↦ (generateTails p.1 p.2).map fun T ↦ H ++ T)
+      (fun p : (PaintingInstance × List ℕ) × ℕ ↦
+        (generateHeadsSupWithOrder p.1.1 p.1.2 p.2).flatMap fun H ↦
+          (generateTails p.1.1 p.2).map fun T ↦ H ++ T)
       encP encEncodedPlanList := by
-    refine ComputableInPolyTime.flatMapWithInput computableInPolyTime_generateHeadsSup ?_
+    refine ComputableInPolyTime.flatMapWithInput computableInPolyTime_generateHeadsSupWithOrder ?_
     let encQ := encPair encP encEncodedPlan
-    refine ComputableInPolyTime.mapWithInput
-      (computableInPolyTime_generateTails.comp (ComputableInPolyTime.fst encP encEncodedPlan)) ?_
+    have htails : ComputableInPolyTime
+        (fun q : ((PaintingInstance × List ℕ) × ℕ) × EncodedPlan ↦
+          generateTails q.1.1.1 q.1.2)
+        encQ encEncodedPlanList :=
+      computableInPolyTime_generateTails.comp'
+        (ComputableInPolyTime.pair
+          (hinst.comp (ComputableInPolyTime.fst encP encEncodedPlan))
+          (hs.comp (ComputableInPolyTime.fst encP encEncodedPlan)))
+    refine ComputableInPolyTime.mapWithInput htails ?_
     exact ComputableInPolyTime.listAppend'
       ((ComputableInPolyTime.snd encP encEncodedPlan).comp
         (ComputableInPolyTime.fst encQ encEncodedPlan))
@@ -682,21 +744,36 @@ theorem computableInPolyTime_generateHeadsAndTails :
       (hinst.comp (ComputableInPolyTime.fst encP encEncodedPlan))
       (ComputableInPolyTime.snd encP encEncodedPlan))
 
-/-- `generateHeads` is uniformly polynomial-time. -/
-theorem computableInPolyTime_generateHeads :
-    ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ generateHeads p.1 p.2)
-      (encPair encPaintingInstance encNat) encEncodedPlanList := by
-  unfold generateHeads
-  let encP := encPair encPaintingInstance encNat
-  refine ComputableInPolyTime.mapWithInput computableInPolyTime_generateHeadsAndTails ?_
+/-- `generateHeadsAndTails` is uniformly polynomial-time. -/
+theorem computableInPolyTime_generateHeadsAndTails :
+    ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ generateHeadsAndTails p.1 p.2)
+      (encPair encPaintingInstance encNat) encEncodedPlanList :=
+  computableInPolyTime_withUsedColors computableInPolyTime_generateHeadsAndTailsWithOrder
+
+/-- `generateHeadsWithOrder` is uniformly polynomial-time in `(inst, ord, s)`. -/
+theorem computableInPolyTime_generateHeadsWithOrder :
+    ComputableInPolyTime
+      (fun p : (PaintingInstance × List ℕ) × ℕ ↦ generateHeadsWithOrder p.1.1 p.1.2 p.2)
+      (encPair (encPair encPaintingInstance (encList encNat)) encNat) encEncodedPlanList := by
+  unfold generateHeadsWithOrder
+  let encOrd := encPair encPaintingInstance (encList encNat)
+  let encP := encPair encOrd encNat
+  refine ComputableInPolyTime.mapWithInput computableInPolyTime_generateHeadsAndTailsWithOrder ?_
   let encQ := encPair encP encEncodedPlan
   have hlen : ComputableInPolyTime
-      (fun q : (PaintingInstance × ℕ) × EncodedPlan ↦ q.2.length - 12) encQ encUnary :=
+      (fun q : ((PaintingInstance × List ℕ) × ℕ) × EncodedPlan ↦ q.2.length - 12)
+      encQ encUnary :=
     ComputableInPolyTime.unary_sub'
       ((ComputableInPolyTime.length_list encEncodedStroke).comp
         (ComputableInPolyTime.snd encP encEncodedPlan))
       (ComputableInPolyTime.const 12)
   exact ComputableInPolyTime.listTakeWithInput (ComputableInPolyTime.snd encP encEncodedPlan) hlen
+
+/-- `generateHeads` is uniformly polynomial-time. -/
+theorem computableInPolyTime_generateHeads :
+    ComputableInPolyTime (fun p : PaintingInstance × ℕ ↦ generateHeads p.1 p.2)
+      (encPair encPaintingInstance encNat) encEncodedPlanList :=
+  computableInPolyTime_withUsedColors computableInPolyTime_generateHeadsWithOrder
 
 /-! ### Semantic characterizations of the generators -/
 
@@ -780,21 +857,20 @@ theorem mem_generateTails_iff {inst : PaintingInstance} {s : ℕ} {T : EncodedPl
     listPowBounded12_eq _ (Nat.min_le_right s 12), List.mem_flatMap]
   simp only [List.mem_map]
 
-/-- Membership characterization of `generateHeadsSup`. -/
-theorem mem_generateHeadsSup_iff {inst : PaintingInstance} {s : ℕ} {H : EncodedPlan} :
-    H ∈ generateHeadsSup inst s ↔
-      let cols := usedColorsSorted inst
-      let c := cols.length
+/-- Membership characterization of `generateHeadsSupWithOrder`. -/
+theorem mem_generateHeadsSupWithOrder_iff {inst : PaintingInstance} {ord : List ℕ} {s : ℕ}
+    {H : EncodedPlan} :
+    H ∈ generateHeadsSupWithOrder inst ord s ↔
+      let c := ord.length
       c ≤ s ∧ s ≤ c + 12 ∧
         ((s ≤ 12 ∧ dominatingP4s inst.graph ≠ [] ∧ H = []) ∨
           (12 < s ∧ ∃ D ∈ dominatingP4s inst.graph,
-            ∃ R ∈ listPow (c + 12 - s) cols,
-              let F := cols.filter fun col ↦ !(R.contains col)
+            ∃ R ∈ listPow (c + 12 - s) ord,
+              let F := ord.filter fun col ↦ !(R.contains col)
               F.length = s - 12 ∧ F.map (buildHeadStroke inst D) = H)) := by
-  unfold generateHeadsSup
+  unfold generateHeadsSupWithOrder
   dsimp only
-  set cols := usedColorsSorted inst
-  set c := cols.length
+  set c := ord.length
   by_cases hout : s < c ∨ c + 12 < s
   · have hcond : (decide (s < c) || decide (c + 12 < s)) = true := by
       rcases hout with h | h <;> simp [h]
@@ -823,20 +899,53 @@ theorem mem_generateHeadsSup_iff {inst : PaintingInstance} {s : ℕ} {H : Encode
       · rintro ⟨D, hD, R, hR, hFlen, rfl⟩
         exact ⟨D, hD, _, ⟨⟨R, hR, rfl⟩, hFlen⟩, rfl⟩
 
+/-- Membership characterization of `generateHeadsSup`. -/
+theorem mem_generateHeadsSup_iff {inst : PaintingInstance} {s : ℕ} {H : EncodedPlan} :
+    H ∈ generateHeadsSup inst s ↔
+      let cols := usedColorsSorted inst
+      let c := cols.length
+      c ≤ s ∧ s ≤ c + 12 ∧
+        ((s ≤ 12 ∧ dominatingP4s inst.graph ≠ [] ∧ H = []) ∨
+          (12 < s ∧ ∃ D ∈ dominatingP4s inst.graph,
+            ∃ R ∈ listPow (c + 12 - s) cols,
+              let F := cols.filter fun col ↦ !(R.contains col)
+              F.length = s - 12 ∧ F.map (buildHeadStroke inst D) = H)) :=
+  mem_generateHeadsSupWithOrder_iff
+
+/-- Membership characterization of `generateHeadsAndTailsWithOrder`. -/
+theorem mem_generateHeadsAndTailsWithOrder_iff {inst : PaintingInstance} {ord : List ℕ} {s : ℕ}
+    {P : EncodedPlan} :
+    P ∈ generateHeadsAndTailsWithOrder inst ord s ↔
+      (∃ H ∈ generateHeadsSupWithOrder inst ord s, ∃ T ∈ generateTails inst s, H ++ T = P) ∧
+        isValidPlanBool inst P = true := by
+  unfold generateHeadsAndTailsWithOrder
+  simp only [List.mem_filter, List.mem_flatMap, List.mem_map]
+
+/-- `generateHeadsAndTails` specializes `generateHeadsAndTailsWithOrder` to `usedColorsSorted`. -/
+theorem generateHeadsAndTails_eq (inst : PaintingInstance) (s : ℕ) :
+    generateHeadsAndTails inst s =
+      generateHeadsAndTailsWithOrder inst (usedColorsSorted inst) s := by rfl
+
 /-- Membership characterization of `generateHeadsAndTails`. -/
 theorem mem_generateHeadsAndTails_iff {inst : PaintingInstance} {s : ℕ} {P : EncodedPlan} :
     P ∈ generateHeadsAndTails inst s ↔
       (∃ H ∈ generateHeadsSup inst s, ∃ T ∈ generateTails inst s, H ++ T = P) ∧
-        isValidPlanBool inst P = true := by
-  unfold generateHeadsAndTails
-  simp only [List.mem_filter, List.mem_flatMap, List.mem_map]
+        isValidPlanBool inst P = true :=
+  mem_generateHeadsAndTailsWithOrder_iff
+
+/-- Membership characterization of `generateHeadsWithOrder`. -/
+theorem mem_generateHeadsWithOrder_iff {inst : PaintingInstance} {ord : List ℕ} {s : ℕ}
+    {H : EncodedPlan} :
+    H ∈ generateHeadsWithOrder inst ord s ↔
+      ∃ P ∈ generateHeadsAndTailsWithOrder inst ord s, P.take (P.length - 12) = H := by
+  unfold generateHeadsWithOrder
+  exact List.mem_map
 
 /-- Membership characterization of `generateHeads`. -/
 theorem mem_generateHeads_iff {inst : PaintingInstance} {s : ℕ} {H : EncodedPlan} :
     H ∈ generateHeads inst s ↔
-      ∃ P ∈ generateHeadsAndTails inst s, P.take (P.length - 12) = H := by
-  unfold generateHeads
-  exact List.mem_map
+      ∃ P ∈ generateHeadsAndTails inst s, P.take (P.length - 12) = H :=
+  mem_generateHeadsWithOrder_iff
 
 end CanonicalGenerators
 

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Labouriau, "Weak Moment Methods for
-   Statistical Inference: with an Application to Robust Estimation", arXiv:2604.23619 (v1),
-   https://arxiv.org/abs/2604.23619v1. Original paper copyright (c) 2026 the author(s), licensed
+   Statistical Inference: with an Application to Robust Estimation", arXiv:2604.23619 (v2),
+   https://arxiv.org/abs/2604.23619v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 
 This module formalizes Section 2 of R. Labouriau,
 *"Weak Moment Methods for Statistical Inference: with an Application to Robust Estimation"*
-(`arXiv:2604.23619v1`), together with the shared weak-moment score, influence-function, and
+(`arXiv:2604.23619v2`), together with the shared weak-moment score, influence-function, and
 generalized method of moments (GMM) definitions used across the paper, under standard Lean
 axioms.
 

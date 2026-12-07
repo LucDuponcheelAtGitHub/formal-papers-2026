@@ -12,12 +12,12 @@ module
 
 public import Mathlib.Probability.Independence.InfinitePi
 public import Papers.arxiv_2601_17175.OvershootFramework
-public import Papers.arxiv_2601_17175.StoppedExpectation
 public import TauCeti.Probability.Distributions.Rademacher.Basic
 
 import Mathlib.Probability.ConditionalExpectation
 import Mathlib.Probability.Martingale.Convergence
 import Mathlib.Probability.Martingale.OptionalStopping
+import Papers.arxiv_2601_17175.StoppedExpectation
 
 /-!
 # On When a Martingale Has $\limsup +\infty$ Almost Surely (Section 4)

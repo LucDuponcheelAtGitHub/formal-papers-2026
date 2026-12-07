@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Garreth Kemp, Sanjaye Ramgoolam,
-   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v1),
-   https://arxiv.org/abs/2603.05259v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v2),
+   https://arxiv.org/abs/2603.05259v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,10 +28,10 @@ import Mathlib.Tactic.Linarith
 
 Formalization of Section 8.1.2 (`n = 10`, 42 irreducible representations) of Garreth Kemp and
 Sanjaye Ramgoolam, *Gauge-string duality, monomial bases and graph determinants*
-(`arXiv:2603.05259v1`), working directly in `MonoidAlgebra ℚ (Equiv.Perm (Fin 10))` and
+(`arXiv:2603.05259v2`), working directly in `MonoidAlgebra ℚ (Equiv.Perm (Fin 10))` and
 `Subalgebra.center ℚ (MonoidAlgebra ℚ (Equiv.Perm (Fin 10)))`.
 
-## Main declarations & source correspondence (`PaperV6.tex`, `arXiv:2603.05259v1`)
+## Main declarations & source correspondence (`PaperV6.tex`, `arXiv:2603.05259v2`)
 
 * Partition enumeration and degeneracy graph (lines 1196--1293): `s10Part`, `s10Part_bijective`,
   `s10Graph`, `s10Graph_thresholdSet_cards`, `mem_s10Graph_monomialExponents`,

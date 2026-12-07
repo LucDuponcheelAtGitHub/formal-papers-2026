@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna,
-"Non-Archimedean Tarski-Maligranda Inequalities", arXiv:2603.01446v1 (2026-05-11 e-print),
+"Non-Archimedean Tarski-Maligranda Inequalities", arXiv:2603.01446v2 (2026-05-11 e-print),
 https://arxiv.org/abs/2603.01446v1. Original paper copyright (c) 2026 K. Mahesh Krishna,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Dimension.Finite
 
 Formalization of the 2-adic and odd-prime $p$-adic specializations of the non-Archimedean
 Tarski-Maligranda inequalities from Section 2 of K. Mahesh Krishna,
-*Non-Archimedean Tarski-Maligranda Inequalities* (`arXiv:2603.01446v1`), together with
+*Non-Archimedean Tarski-Maligranda Inequalities* (`arXiv:2603.01446v2`), together with
 infinite-dimensional non-Archimedean Banach space witnesses on $C(\mathbb{Z}_p, \mathbb{Q}_p)$,
 the universal separation between Maligranda's Archimedean inequality and non-Archimedean normed
 spaces (Abstract), and characteristic-$2$ sharpness on $\mathbb{F}_2$.
@@ -65,7 +65,7 @@ All declarations live in `namespace Papers.arxiv_2603_01446`:
 
 ## Source correspondence
 
-* `arXiv:2603.01446v1` (`MALIGRANDA.tex`, Abstract line 84 and Section 2, lines 210–234):
+* `arXiv:2603.01446v2` (`MALIGRANDA.tex`, Abstract line 84 and Section 2, lines 210–234):
   * Example 2.2 (2-adic case, lines 210–221):
     `Papers.arxiv_2603_01446.norm_two_padic_two`,
     `Papers.arxiv_2603_01446.two_div_norm_two_padic_two`,

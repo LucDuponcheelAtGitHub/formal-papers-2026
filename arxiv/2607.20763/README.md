@@ -1,6 +1,8 @@
-# On a Diophantine Equation with Jacobsthal and Fibonacci Numbers (`arXiv:2607.20763`)
+# On a Diophantine Equation with Jacobsthal and Fibonacci Numbers (`arXiv:2607.20763v1`)
 
-Lean 4 formalization of Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep Demirkol Ozkaya, and Ilker Inam, *"On a Diophantine Equation with Jacobsthal and Fibonacci Numbers"* (`arXiv:2607.20763`, DOI: `10.15672/hujms.1823402`, compiled source `Hjms-arxiv.tex`), establishing that $(k, l, m, n) = (5, 7, 8, 12)$ is the unique positive-integer solution to
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep Demirkol Ozkaya, and Ilker Inam, *"On a Diophantine Equation with Jacobsthal and Fibonacci Numbers"* (`arXiv:2607.20763v1`, DOI: `10.15672/hujms.1823402`, compiled source `Hjms-arxiv.tex`), establishing that $(k, l, m, n) = (5, 7, 8, 12)$ is the unique positive-integer solution to
 
 $$F_k F_l F_m = J_n$$
 
@@ -8,13 +10,13 @@ for $2 < k < l < m$, together with the complete classification of all positive-i
 
 ## Formalization Notes
 
-Formalization notes for Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep Demirkol Ozkaya, and Ilker Inam, *"On a Diophantine Equation with Jacobsthal and Fibonacci Numbers"* (`arXiv:2607.20763`, DOI: `10.15672/hujms.1823402`, compiled source `Hjms-arxiv.tex`).
+Formalization notes for Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep Demirkol Ozkaya, and Ilker Inam, *"On a Diophantine Equation with Jacobsthal and Fibonacci Numbers"* (`arXiv:2607.20763v1`, DOI: `10.15672/hujms.1823402`, compiled source `Hjms-arxiv.tex`).
 
 Theorem 2.1, Lemma 3.2, Lemma 3.3, Lemma 4.1, and Lemma 4.2 hold as stated. The discrepancies recorded below comprise typographical omissions in Section 3's height and Matveev linear-form definitions (`Hjms-arxiv.tex`, line 105) and intermediate algebraic, numerical, and sign discrepancies in Section 4 (`Hjms-arxiv.tex`, lines 105, 108–109). Every Lean counterexample below compiles strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without invoking `PaperLib.NumberField.matveev_linearForm_log`.
 
 ---
 
-### 1. Section 3 Height Definitions (`\label{e:h}` and Rational Height, `Hjms-arxiv.tex`, line 105)
+### 1. Section 3 Height Definitions (Eq. (3.1) and Rational Height, `Hjms-arxiv.tex`, line 105)
 
 - **Printed text**:
   1. Equation `(3.1)` defines the logarithmic height of an algebraic number $\alpha$ of degree $d$ with minimal polynomial leading coefficient $c_0 > 0$ and conjugates $\alpha^{(i)}$ by
@@ -31,7 +33,7 @@ Theorem 2.1, Lemma 3.2, Lemma 3.3, Lemma 4.1, and Lemma 4.2 hold as stated. The 
 
 ---
 
-### 2. Theorem 3.1 Missing `- 1` in $\Lambda$ (`\label{t:M}`, `Hjms-arxiv.tex`, line 105)
+### 2. Theorem 3.1 Missing `- 1` in $\Lambda$ (`Hjms-arxiv.tex`, line 105)
 
 - **Printed text**: Theorem 3.1 defines $\Lambda := \alpha_1^{b_1}\cdots\alpha_t^{b_t}$ and asserts
   $$\log |\Lambda| > -1.4 \times 30^{t+3} \times t^{4.5} \times D^2(1 + \log D)(1 + \log B) A_1 \cdots A_t.$$
@@ -74,7 +76,7 @@ Theorem 2.1, Lemma 3.2, Lemma 3.3, Lemma 4.1, and Lemma 4.2 hold as stated. The 
   3. Sets $M = 6.13 \times 10^{43}$ and evaluates Lemma 3.3 at $p_{92}/q_{92}$ ($0$-based `p91`/`q91`, with $q_{91} = 76717122954194627742532516113798302944300109$), claiming $q_{91} > 6M$ and $\varepsilon = 0.284374 > 0$.
 - **Discrepancy & repair**:
   1. In the $\Gamma_1$ displays: (a) for $\Gamma_1 > 0$ (which holds on $(5, 7, 8, 12)$), $1 - e^{\Gamma_1} < 0 < \Gamma_1$ (the true inequality uses $e^{\Gamma_1} - 1$); (b) for $\Gamma_1 < 0$, $e^{\Gamma_1} - 1 < 0 \ne |e^{\Gamma_1} - 1|$, $|\Lambda_1| < 1/2$ is unverified for $k \le 3$, and $|e^{\Gamma_1} - 1| < 1/2$ does not imply $e^{|\Gamma_1|} - 1 < 1/2$ or $|\Gamma_1| < 1/2$ (false e.g. at $\Gamma_1 = \log(3/5)$); (c) $|e^{\Gamma_1} - 1| < 10.73\,\alpha^{-2k}$ does not imply $2|e^{\Gamma_1} - 1| < 1.5 \cdot 10.73\,\alpha^{-2k}$ (e.g. at $k = 5$, $\Gamma_1 = \log(1 + 9\varphi^{-10})$).
-  2. Applying Lemma 3.2 (`\label{Lem}`, $l = 3$) to $H = 2^3 \cdot (17.46 \times 10^{36}) = 1.3968 \times 10^{38}$ yields $3m < 2^3 H (\log H)^3$, i.e. $m < 2.53 \times 10^{44}$, strictly larger than $2.94 \times 10^{43}$ (the printed $2.94 \times 10^{43} \approx \frac{1}{3} \cdot 2^3(17.46 \times 10^{36})(\log(17.46 \times 10^{36}))^3$ omits $2^3$ inside $H$).
+  2. Applying Lemma 3.2 ($l = 3$) to $H = 2^3 \cdot (17.46 \times 10^{36}) = 1.3968 \times 10^{38}$ yields $3m < 2^3 H (\log H)^3$, i.e. $m < 2.53 \times 10^{44}$, strictly larger than $2.94 \times 10^{43}$ (the printed $2.94 \times 10^{43} \approx \frac{1}{3} \cdot 2^3(17.46 \times 10^{36})(\log(17.46 \times 10^{36}))^3$ omits $2^3$ inside $H$).
   3. With $M = 6.13 \times 10^{43}$, $q_{91} > 6M$ fails ($6M = 3.678 \times 10^{44} > q_{91}$) and $\varepsilon = \|\mu_1 q_{91}\| - M \|\tau q_{91}\| < 0.2$ (whereas $0.284374 \approx \|\mu_1 q_{91}\|$ omits $-M \|\tau q_{91}\|$).
   - **Formalization**: [`Reduction.lean`](Papers/arxiv_2607_20763/Reduction.lean) proves $|\Gamma_1| < 1.5 |e^{\Gamma_1} - 1|$ cleanly whenever $|e^{\Gamma_1} - 1| < 1/3$ ($4 \le k$, handling $k \le 3$ directly), and derives $M_1 = 1.2351 \times 10^{43}$ directly from Lemma 4.2 ($m < 5.93 \times 10^{42}$) and Lemma 4.1 (`linearFormOne_pos_and_lt`, `stepOne_eps_gt`, `reduced_k_le_of_le`), yielding $6M_1 < q_{91}$, $\varepsilon_1 > 0.26$, and $k \le 110$.
 - **Lean witnesses** ([`MainTheorem.lean`](Papers/arxiv_2607_20763/MainTheorem.lean)):
@@ -130,7 +132,7 @@ Theorem 2.1, Lemma 3.2, Lemma 3.3, Lemma 4.1, and Lemma 4.2 hold as stated. The 
 - **Title**: *On a Diophantine Equation with Jacobsthal and Fibonacci Numbers*
 - **Author(s)**: Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep Demirkol Ozkaya, Ilker Inam
 - **Copyright**: Copyright © 2026 Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep Demirkol Ozkaya, Ilker Inam (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.20763 (`arXiv:2607.20763`); DOI: https://doi.org/10.15672/hujms.1823402; Published (math.NT, DOI 10.15672/hujms.1823402)
+- **Source**: https://arxiv.org/abs/2607.20763 (`arXiv:2607.20763v1`); DOI: https://doi.org/10.15672/hujms.1823402; Published (math.NT, DOI 10.15672/hujms.1823402)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -140,7 +142,7 @@ Theorem 2.1, Lemma 3.2, Lemma 3.3, Lemma 4.1, and Lemma 4.2 hold as stated. The 
 All compiled mathematical statements and Section 4 reduction arguments in `Hjms-arxiv.tex` are formalized inside `namespace Papers.arxiv_2607_20763` with zero `sorry`s on top of canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Nat.fib`, `Nat.jacobsthal`, `Real.goldenRatio`, `Real.goldenConj`, `IntermediateField.adjoin ℚ {Real.goldenRatio}`, `NumberField.absLogHeight₁`, `dujellaPethoEps`).
 
 - **Standard-Lean-axiom components**: All foundational preliminaries, Binet/growth/height bounds, Guzmán Sánchez–Luca elimination (`guzmanSanchezLuca_bound`), Dujella–Pethő lemma (`dujellaPetho_convergent_bound`), certified logarithm and convergent bounds (`LogBounds.lean`), finite search up to $m \le 236$ (`FiniteCheck.lean`), $\Lambda_i$ Binet bounds and nonvanishing (`abs_lambda*`, `lambda*_ne_zero`), reduced linear-form and $\varepsilon$ bounds (`linearForm*_pos_and_lt`, `step*_eps_gt*`), concrete solution witnesses (`isFibProdJacobsthal_5_7_8_12`, `fib_five_mul_fib_seven_mul_fib_eight_eq_jacobsthal_twelve`), and all Sections 3–4 formalization notes counterexamples (`goldenRatio_not_root_charPoly_typo` and `erratum_*`) use strictly standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) or fewer.
-- **Section 3–4 formalization notes & repairs**: Typographical omissions in the printed height definitions (`Eq. (3.1)` and $h(p/q)$) and Theorem 3.1 (`\label{t:M}`, missing `- 1` in $\Lambda$), as well as intermediate displayed bounds, continued-fraction convergent choices, and reversed inequality signs in Section 4 of `Hjms-arxiv.tex`, are amended in the formalization while leaving Theorem 2.1, Lemma 3.2, Lemma 3.3, Lemma 4.1, and Lemma 4.2 intact; see [Formalization Notes](#formalization-notes) for details and verified counterexamples.
+- **Section 3–4 formalization notes & repairs**: Typographical omissions in the printed height definitions (`Eq. (3.1)` and $h(p/q)$) and Theorem 3.1 (missing `- 1` in $\Lambda$), as well as intermediate displayed bounds, continued-fraction convergent choices, and reversed inequality signs in Section 4 of `Hjms-arxiv.tex`, are amended in the formalization while leaving Theorem 2.1, Lemma 3.2, Lemma 3.3, Lemma 4.1, and Lemma 4.2 intact; see [Formalization Notes](#formalization-notes) for details and verified counterexamples.
 
 ## Module Map & Paper Correspondence
 
@@ -148,9 +150,9 @@ Modules directory: [`Papers/arxiv_2607_20763/`](Papers/arxiv_2607_20763/) (`Pape
 
 | Module | Key Declarations | Source Correspondence (`Hjms-arxiv.tex`) |
 |:--- |:--- |:--- |
-| [`Preliminaries.lean`](Papers/arxiv_2607_20763/Preliminaries.lean) | `fib_eq_binet`, `jacobsthal_eq_closed_form`, `IsFibProdJacobsthal`, `goldenRatio_zpow_sub_two_le_fib_cast`, `fib_cast_le_goldenRatio_zpow_sub_one`, `two_zpow_sub_two_le_jacobsthal_cast`, `jacobsthal_cast_le_two_zpow_sub_one`, `index_linear_bounds`, `index_lt_three_mul`, `guzmanSanchezLuca_bound`, `dujellaPetho_convergent_bound`, `goldenField`, `finrank_goldenField`, `two_mul_absLogHeight₁_*` | Eq. `(1.1)`, Eq. `(1.2)`, Eq. `(2.1)`, Eqs. `(3.1)`–`(3.4)` (applied via Mathlib/TauCeti `NumberField.absLogHeight₁` inside `two_mul_absLogHeight₁_*`, repairing missing absolute values in Eq. `(3.1)` and $h(p/q)$), Lemma 3.2, Lemma 3.3, `(4.3)`–`(4.6)`, Lemma 4.1 (`\label{l:m}`, `(4.7)`–`(4.11)`), and $n < 3m$ |
-| [`MatveevBounds.lean`](Papers/arxiv_2607_20763/MatveevBounds.lean) | `lambdaOne`, `lambdaTwo`, `lambdaThree`, `abs_lambdaOne_le`, `abs_lambdaTwo_lt`, `abs_lambdaThree_lt`, `lambdaOne_ne_zero`, `lambdaTwo_ne_zero`, `lambdaThree_ne_zero`, `stepOne_fib_index_bound`, `stepTwo_fib_index_bound`, `stepThree_fib_index_bound`, `max_index_lt_bound_of_le`, `max_index_lt_bound` | Theorem 3.1 (`\label{t:M}`, repairing missing `- 1` in $\Lambda$ via `PaperLib.Real.mulLinearFormSubOne`), Eqs. `(4.1)`–`(4.2)` and `(4.12)`–`(4.22)`, and Lemma 4.2 (`\label{lem:bo}`: $m < 5.93 \times 10^{42}$) |
+| [`Preliminaries.lean`](Papers/arxiv_2607_20763/Preliminaries.lean) | `fib_eq_binet`, `jacobsthal_eq_closed_form`, `IsFibProdJacobsthal`, `goldenRatio_zpow_sub_two_le_fib_cast`, `fib_cast_le_goldenRatio_zpow_sub_one`, `two_zpow_sub_two_le_jacobsthal_cast`, `jacobsthal_cast_le_two_zpow_sub_one`, `index_linear_bounds`, `index_lt_three_mul`, `guzmanSanchezLuca_bound`, `dujellaPetho_convergent_bound`, `goldenField`, `finrank_goldenField`, `two_mul_absLogHeight₁_*` | Eq. `(1.1)`, Eq. `(1.2)`, Eq. `(2.1)`, Eqs. `(3.1)`–`(3.4)` (applied via Mathlib/TauCeti `NumberField.absLogHeight₁` inside `two_mul_absLogHeight₁_*`, repairing missing absolute values in Eq. `(3.1)` and $h(p/q)$), Lemma 3.2, Lemma 3.3, `(4.3)`–`(4.6)`, Lemma 4.1 (Eqs. `(4.7)`–`(4.11)`), and $n < 3m$ |
+| [`MatveevBounds.lean`](Papers/arxiv_2607_20763/MatveevBounds.lean) | `lambdaOne`, `lambdaTwo`, `lambdaThree`, `abs_lambdaOne_le`, `abs_lambdaTwo_lt`, `abs_lambdaThree_lt`, `lambdaOne_ne_zero`, `lambdaTwo_ne_zero`, `lambdaThree_ne_zero`, `stepOne_fib_index_bound`, `stepTwo_fib_index_bound`, `stepThree_fib_index_bound`, `max_index_lt_bound_of_le`, `max_index_lt_bound` | Theorem 3.1 (repairing missing `- 1` in $\Lambda$ via `PaperLib.Real.mulLinearFormSubOne`), Eqs. `(4.1)`–`(4.2)` and `(4.12)`–`(4.22)`, and Lemma 4.2 ($m < 5.93 \times 10^{42}$) |
 | [`LogBounds.lean`](Papers/arxiv_2607_20763/LogBounds.lean) | `log2Hi`, `log3Hi`, `log5Hi`, `logPhiHi`, `abs_log_*_sub_hi`, `p91`, `q91`, `p92`, `q92`, `p93`, `q93`, `distInt_tau_q91_lt`, `distInt_tau_q92_lt`, `distInt_tau_q93_lt`, `fibLogApprox`, `fibLogTable`, `abs_log_fib_sub_le` | Certified $10^{-100}$ logarithm bounds, continued-fraction convergents of $\tau = \log 2 / \log \varphi$, and $10^{-60}$ approximations to $\log F_k$ ($1 \le k \le 114$) |
 | [`FiniteCheck.lean`](Papers/arxiv_2607_20763/FiniteCheck.lean) | `isFibProdJacobsthal_iff_of_ordered_le_236`, `unique_strict_of_le_236`, `goldenRatio_not_root_charPoly_typo` | Section 4 bounded search ($1 \le k \le l \le m \le 236$) and Section 4 characteristic-polynomial misprint witness |
-| [`Reduction.lean`](Papers/arxiv_2607_20763/Reduction.lean) | `tau`, `muOne`, `muTwo`, `muThree`, `gammaOne`, `gammaTwo`, `gammaThree`, `linearFormOne_pos_and_lt`, `linearFormTwo_pos_and_lt`, `linearFormThree_pos_and_lt`, `stepOne_eps_gt`, `stepTwo_eps_gt_q91`, `stepTwo_eps_gt_q92`, `stepThree_eps_gt_q93`, `stepThree_eps_gt_q92`, `reduced_k_le_of_le`, `reduced_l_le_of_le`, `reduced_m_le_of_le`, `reduced_m_le` | Section 4 Dujella–Pethő reduction ($k \le 110$ (`\label{n-m}`, Eq. `(4.23)`), $l \le 114$, $m \le 236$) |
+| [`Reduction.lean`](Papers/arxiv_2607_20763/Reduction.lean) | `tau`, `muOne`, `muTwo`, `muThree`, `gammaOne`, `gammaTwo`, `gammaThree`, `linearFormOne_pos_and_lt`, `linearFormTwo_pos_and_lt`, `linearFormThree_pos_and_lt`, `stepOne_eps_gt`, `stepTwo_eps_gt_q91`, `stepTwo_eps_gt_q92`, `stepThree_eps_gt_q93`, `stepThree_eps_gt_q92`, `reduced_k_le_of_le`, `reduced_l_le_of_le`, `reduced_m_le_of_le`, `reduced_m_le` | Section 4 Dujella–Pethő reduction ($k \le 110$, Eq. `(4.23)`, $l \le 114$, $m \le 236$) |
 | [`MainTheorem.lean`](Papers/arxiv_2607_20763/MainTheorem.lean) | `isFibProdJacobsthal_5_7_8_12`, `fib_five_mul_fib_seven_mul_fib_eight_eq_jacobsthal_twelve`, `main_theorem`, `existsUnique_main_theorem`, `fib_mul_fib_mul_fib_eq_jacobsthal_iff`, `isFibProdJacobsthal_iff_of_ordered`, `isFibProdJacobsthal_iff_all`, `erratum_*` | Theorem 2.1, complete positive-integer solution classification (18 ordered / 58 unordered tuples), and Sections 3–4 formalization notes counterexamples |

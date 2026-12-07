@@ -45,7 +45,7 @@ Supports Section 2.1 and Section 2.4 of
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators DirectSum
 
@@ -64,7 +64,7 @@ variable {V : Type u}
 /-- The interior of a vertex cover `W` in `H`: vertices `v ∈ W` all of whose `H`-neighbors also
 lie in `W`. Deleting a subset `s ⊆ W` preserves the vertex-cover property if and only if `s` is an
 independent set contained in `interiorVertexCover H W`. -/
-noncomputable def interiorVertexCover (H : SimpleGraph V) (W : Finset V) : Finset V := by
+@[expose] noncomputable def interiorVertexCover (H : SimpleGraph V) (W : Finset V) : Finset V := by
   classical
   exact W.filter fun v ↦ ∀ u, u ∉ W → ¬ H.Adj v u
 
@@ -159,7 +159,7 @@ theorem isVertexCover_sdiff_iff [DecidableEq V] {H : SimpleGraph V} {W : Finset 
 /-- Complement bijection identifying `InvalidKoszulSubset (indicatorFinsupp W) (H.coverIdeal k) p`
 with `ValidKoszulSubset (indicatorFinsupp univ) (H₀.edgeIdeal k) (W₀.card - p)`, where
 `W₀ = interiorVertexCover H W` and `H₀ = H.comap Subtype.val`. -/
-noncomputable def invalidCoverEquivValidEdge {k : Type u} [Field k] [DecidableEq V]
+@[expose] noncomputable def invalidCoverEquivValidEdge {k : Type u} [Field k] [DecidableEq V]
     {H : SimpleGraph V} {W : Finset V} (hW : H.IsVertexCover (W : Set V))
     {p : ℕ} (hp : p ≤ (interiorVertexCover H W).card) :
     InvalidKoszulSubset (indicatorFinsupp W) (H.coverIdeal k) p ≃
@@ -270,7 +270,7 @@ universe u
 
 /-- Orientation sign `(-1)^{∑_{x ∈ s} #{y < x}}` on a finite subset `s` of a finite linearly
 ordered type `V₀`. -/
-noncomputable def orientSign {V₀ k : Type*} [Field k] [Fintype V₀] [LinearOrder V₀]
+@[expose] noncomputable def orientSign {V₀ k : Type*} [Field k] [Fintype V₀] [LinearOrder V₀]
     (s : Finset V₀) : k :=
   (-1 : k) ^ (∑ x ∈ s, (Finset.univ.filter (fun y : V₀ ↦ y < x)).card)
 

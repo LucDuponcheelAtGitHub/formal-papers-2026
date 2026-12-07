@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuexing Lu, "DisCo Algebra: Why
-   Disintegration and Combination Are Not Inverses", arXiv:2610.15006v1,
-   https://arxiv.org/abs/2610.15006v1. Original paper copyright (c) 2026 the author(s), licensed
+   Disintegration and Combination Are Not Inverses", arXiv:2610.15006v3,
+   https://arxiv.org/abs/2610.15006v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2610_15006.Disintegration
 # Probability Cooperad, Symmetric Group Action, Counit, and Coassociativity
 
 Formalizes Section 6 (Definition 6.1, counit, and coassociativity) of Xuexing Lu, *DisCo Algebra:
-Why Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006v1`, `Disco___1.tex`), under
+Why Disintegration and Combination Are Not Inverses* (`arXiv:2610.15006v3`, `Disco___1.tex`), under
 standard Lean axioms:
 
 * Symmetric group action `permAct` on `ProbCube n`, coordinate permutation on partitions

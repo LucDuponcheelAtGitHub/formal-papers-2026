@@ -61,11 +61,11 @@ Lean axioms:
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2608.15779v1`):
-- Definition 1.1 (`\label{def:G-local-distortion}`, lines 201–209):
+- Definition 1.1 (lines 201–209):
   `IsLocalEmbedding`, `localDistortion`, `localEDistortion`, `IsLocalIsometry`.
 - Remark after Definition 1.1 (lines 211–213):
   `isLocalEmbedding_top_iff_isBiLipschitzDistortion`, `isLocalIsometry_top_iff_isometry`.
-- Example 1.2 (`\label[example]{example:equilateral}`, lines 217–220):
+- Example 1.2 (lines 217–220):
   `exists_localIsometry_equilateralBasis_of_ncard_neighborSet_le`,
   `exists_localIsometry_equilateralBasis_of_degree_le`,
   `exists_isLocalIsometry_equilateralBasis_of_degree_le`,
@@ -104,7 +104,7 @@ theorem isLocalEmbedding_def (G : SimpleGraph X) (D : ℝ) (f : X → Y) :
   rfl
 
 /-- Logical characterization of `IsLocalEmbedding`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLocalEmbedding_iff {G : SimpleGraph X} {D : ℝ} {f : X → Y} :
     IsLocalEmbedding G D f ↔
       1 ≤ D ∧ ∃ r : ℝ, 0 < r ∧ ∀ ⦃x y : X⦄, G.Adj x y →
@@ -142,7 +142,7 @@ theorem isLocalIsometry_def (G : SimpleGraph X) (f : X → Y) :
   rfl
 
 /-- Edgewise distance-preservation characterization of `IsLocalIsometry`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLocalIsometry_iff {G : SimpleGraph X} {f : X → Y} :
     IsLocalIsometry G f ↔ ∀ ⦃x y : X⦄, G.Adj x y → dist (f x) (f y) = dist x y := by
   rfl

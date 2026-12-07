@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep
    Demirkol Ozkaya, Ilker Inam, "On a Diophantine Equation with Jacobsthal and Fibonacci
-   Numbers", arXiv:2607.20763, https://arxiv.org/abs/2607.20763, DOI:
+   Numbers", arXiv:2607.20763v1, https://arxiv.org/abs/2607.20763, DOI:
    https://doi.org/10.15672/hujms.1823402. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.NumberTheory.Height.Rat
 
 This module formalizes the foundational identities, height estimates, analytic elimination lemmas,
 and quadratic-field nonvanishing properties used in the solution of the Diophantine equation
-$F_k F_l F_m = J_n$ (`arXiv:2607.20763`):
+$F_k F_l F_m = J_n$ (`arXiv:2607.20763v1`):
 
 - Closed-form Binet expressions for Fibonacci and Jacobsthal numbers and the solution predicate
   `IsFibProdJacobsthal` (`fib_eq_binet`, `jacobsthal_eq_closed_form`, `IsFibProdJacobsthal`).
@@ -93,7 +93,7 @@ TauCeti's `Rat.mulHeight₁_intCast_div_*`; both printed omissions are witnessed
 Sections 3–4 errata.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_20763
 
@@ -112,7 +112,7 @@ theorem jacobsthal_eq_closed_form (n : ℕ) :
   linarith
 
 /-- Positive-integer solution predicate for $F_k F_l F_m = J_n$. -/
-def IsFibProdJacobsthal (k l m n : ℕ) : Prop :=
+@[expose] def IsFibProdJacobsthal (k l m n : ℕ) : Prop :=
   0 < k ∧ 0 < l ∧ 0 < m ∧ 0 < n ∧ Nat.fib k * Nat.fib l * Nat.fib m = Nat.jacobsthal n
 
 /-- Unfolding characterization of `IsFibProdJacobsthal`. -/
@@ -610,8 +610,8 @@ theorem guzmanSanchezLuca_bound {l : ℕ} (hl : 1 ≤ l) {H L : ℝ}
     linarith
 
 /-- Distance from a real number $x$ to the nearest integer,
-$\|x\| = |x - \operatorname{round}(x)|$. -/
-noncomputable def distInt (x : ℝ) : ℝ :=
+$\|x\| = |x - \mathrm{round}(x)|$. -/
+@[expose] noncomputable def distInt (x : ℝ) : ℝ :=
   |x - round x|
 
 /-- Definitional equality for `distInt`. -/
@@ -653,7 +653,7 @@ theorem distInt_add_le (x y : ℝ) : distInt (x + y) ≤ distInt x + distInt y :
   exact abs_add_le _ _
 
 /-- The Dujella–Pethő reduction margin $\varepsilon = \|\mu q\| - M \|\tau q\|$. -/
-noncomputable def dujellaPethoEps (M : ℕ) (τ μ : ℝ) (q : ℕ) : ℝ :=
+@[expose] noncomputable def dujellaPethoEps (M : ℕ) (τ μ : ℝ) (q : ℕ) : ℝ :=
   distInt (μ * q) - M * distInt (τ * q)
 
 /-- Definitional equality for `dujellaPethoEps`. -/

@@ -1,5 +1,7 @@
 # NEPv Approach for Optimization on Stiefel Manifold with the $(2,1)$-norm Regularization (`arXiv:2609.26675v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Formalizing Ren-Cang Li, Li Wang, Lei-Hong Zhang, and Zhaojun Bai, *NEPv Approach for Optimization on Stiefel Manifold with the $(2,1)$-norm Regularization* (`arXiv:2609.26675v1`, `NEPvL21rep.tex`) surfaced five mathematical discrepancies between compiled statements in the preprint and the formal theorems under the paper's stated assumptions. Each item below is accompanied by a machine-checked counterexample under all standing hypotheses and a formally proved sharp statement.

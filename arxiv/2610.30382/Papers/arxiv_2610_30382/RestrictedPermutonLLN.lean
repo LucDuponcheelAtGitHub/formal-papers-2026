@@ -15,7 +15,6 @@ public import PaperLib.Probability.IncreasingSubsequence.Asymptotics
 public import Papers.arxiv_2610_30382.AppendixLemmas
 public import Papers.arxiv_2610_30382.Defs
 public import Papers.arxiv_2610_30382.VariationalBridge
-import all Papers.arxiv_2610_30382.Defs
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Prod

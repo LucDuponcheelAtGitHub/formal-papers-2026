@@ -1,5 +1,7 @@
 # Scaling Weisfeiler-Leman Expressiveness Analysis to Massive Graphs with GPUs (`arXiv:2607.02603v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of the mathematical definitions, lemmas, algorithms, and theorems in
 *Scaling Weisfeiler-Leman Expressiveness Analysis to Massive Graphs with GPUs* (`arXiv:2607.02603v1`).
@@ -24,8 +26,8 @@ uniformly at `q = 64` (see [Formalization Notes](#formalization-notes)).
 
 ## Module Structure & Upstream Reuse
 
-All declarations live in `namespace Papers.arxiv_2607_02603` and are re-exported from
-`Papers/arxiv_2607_02603.lean`.
+All declarations live in `namespace Papers.arxiv_2607_02603` across the leaf modules listed below
+(no umbrella module).
 
 | Module | Contents |
 | :--- | :--- |
@@ -86,11 +88,14 @@ Upstream mathematical carriers reused directly:
      every row sum `≤ 2^32`, loopless, and every vertex having an outgoing edge per Footnote 1),
      the 8-vertex weighted graph `Papers.arxiv_2607_02603.counterexampleGraph` (a directed path
      `0 → 1 → ... → 6` with edge weight `2^32` feeding into a symmetric weight-`1` 2-cycle `6 ↔ 7`)
-     undergoes five sequential refinement steps each stalling with exact probability `1 / (2^32 + 1)`,
-     so Algorithm 1 and single-batch Algorithm 2 fail to return any stable coloring with probability
-     strictly greater than `10⁻⁹` (`≈ 1.164 × 10⁻⁹`). These counterexamples are proved under
-     standard Lean axioms in `Papers.arxiv_2607_02603.thm_rsc_literal_counterexample` and
-     `Papers.arxiv_2607_02603.thm_batch_correct_literal_counterexample`.
+     undergoes five sequential refinement steps each stalling with exact probability `1 / (2^32 + 1)`.
+     Consequently, `rscPMF` (Algorithm 1, `alg:rsc`) fails to return any stable coloring (and hence
+     fails to return the coarsest stable coloring) with probability strictly greater than `10⁻⁹`
+     (`≈ 1.164 × 10⁻⁹`), and for an arbitrary edge partition `E`, the merged partition from one
+     randomized batched round (`batchedRoundPMF`) with `singleBatchPartition` likewise fails to be
+     a stable coloring with probability strictly greater than `10⁻⁹`. These counterexamples are
+     proved under standard Lean axioms in `Papers.arxiv_2607_02603.thm_rsc_literal_counterexample`
+     and `Papers.arxiv_2607_02603.thm_batch_correct_literal_counterexample`.
    - **Sharp repairs**:
      - Per-iteration guarantee: `Papers.arxiv_2607_02603.rsc_single_step_stall_prob_le` proves
        the exact per-iteration failure bound `≤ (5 / 3) * 2^(-q/2) ≤ 10⁻⁹`.
@@ -103,16 +108,36 @@ Upstream mathematical carriers reused directly:
        and `Papers.arxiv_2607_02603.thm_batch_correct_prob_le_ten_neg_nine_of_precision` show
        that the overall error probability is at most `10⁻⁹` whenever
        `(n - 1) * (5 / 3) * 2^(-q/2) ≤ 10⁻⁹`.
-2. **Clarified hypotheses and scope**:
-   - Appendix Lemma 1 (`lem:group`, `main.tex:890-892`) is proved for all `t : ℕ` (including
-     `t = 0`, which arises in the proof of Theorem 1 when block-weight differences are odd) and for
-     roots in `R^k` (`(ZMod (2^q))^k`, matching the proof in `main.tex:895-917`).
+2. **Theorem 3 batched cost model (`thm:rbsc-complexity`, `main.tex:453, 468-472, 983`)**:
+   - In `Papers/arxiv_2607_02603/Batching.lean`, `rbscOuterRoundCost` and `rbscExpectedTime` charge
+     the literal full-`n` `rscExpectedTime` (`RSC(V, A|_{E_k}, H_k^0)`) on every nontrivial batch
+     (`|V_k| ≥ 2`), while skipping trivial batches (`|V_k| ≤ 1`). When `|V_k| ≤ 1`,
+     `batchInitPartition_eq_bot_of_card_le_one` shows `H_k^0 = ⊥` is already discrete and stable,
+     and `rscPMF_batchInitPartition_of_card_le_one` shows `rscPMF` returns `PMF.pure ⊥`
+     deterministically (contributing only singleton blocks to `H` without invoking `RSC`).
+   - Skipping trivial `|V_k| ≤ 1` batches is both semantically exact and required under full-`n`
+     charging for the `O(n^2 m)` bound of Theorem 3 (`thm_rbsc_expected_time_le_n2m`,
+     `thm_rsc_and_rbsc_isBigO`) to hold across arbitrary batch sizes `M_b ≥ 1`: without skipping
+     trivial batches, `M_b = 2` (`N_b = ⌈m/2⌉`) can execute `Θ(n)` outer rounds each containing
+     `Θ(m)` trivial `|V_k| ≤ 1` batches, yielding `Θ(n^2 m log n)` (whereas `M_b = 1` forces
+     `|V_k| ≤ 1` for every batch under Footnote 1 and therefore terminates in `1` outer round in
+     `O(n m log n) ≤ O(n^2 m)` time).
+   - For completeness, `rscBatchIterWork`, `rscBatchExpectedTime`, and `rscBatchExpectedTime_le`
+     also formalize the incremental active-node (`n_k = |V_k|`) vector-update model noted in
+     `main.tex:983`.
+3. **Clarified hypotheses and scope**:
+   - Appendix Lemma 1 (`lem:group`, `main.tex:890-892`) has two minor typos in the source
+     (`t ≥ 1` instead of `t : ℕ`—since `t = 0` occurs in the proof of Theorem 1 when block-weight
+     differences are odd—and "roots in `R`" instead of `R^k`, as used in `main.tex:895-917`).
+     `Papers.arxiv_2607_02603.lemma_group` proves the full result for all `t : ℕ` and roots in
+     `(ZMod (2^q))^k`, while `witness_lemma_group` also witnesses `1 ≤ t`.
    - Following Footnote 1 (`main.tex:333-335`), batched refinement and RBSC take the standing
      positive-outdegree hypothesis `∀ i, ∃ j, A i j ≠ 0`, and `isStableColoring_add_one_iff`
      verifies that `A ↦ A + I` preserves the set of stable colorings.
    - Expected worst-case time complexity bounds are proved unconditionally
      (`thm_rsc_expected_time_le`, `thm_rbsc_expected_time_le`) and specialized to `O(nm)` and
-     `O(n^2 m)` under the paper's presentation assumption `n ⌈log₂ n⌉ ≤ m` (`main.tex:886`) via
-     `thm_rsc_expected_time_le_nm`, `thm_rbsc_expected_time_le_n2m`, and `thm_rsc_and_rbsc_isBigO`.
+     `O(n^2 m)` under `[Nonempty V]` and the paper's sparse-regime presentation assumption
+     `n ⌈log₂ n⌉ ≤ m` (`main.tex:886`) via `thm_rsc_expected_time_le_nm`,
+     `thm_rbsc_expected_time_le_n2m`, and `thm_rsc_and_rbsc_isBigO`.
    - Section 5 (`main.tex:475-800`, GPU benchmarks) and Appendix B (`main.tex:987-996`, CUDA/C++
      implementation details) are empirical/engineering descriptions without formal theorem claims.

@@ -22,7 +22,7 @@ This module formalizes the first half of Section 6 ("Representation of derivativ
 Chebyshev polynomial of the second kind in terms of Chebyshev polynomials of the second kind")
 and the closing abstract display formula of Dmitrishin, Gray, and Stokolos, *Reciprocal Polynomials
 with Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second Kind*
-(`arXiv:2602.19132v1`), in Lean with standard axioms:
+(`arXiv:2602.19132v2`), in Lean with standard axioms:
 
 1. **General Chebyshev-II expansion of $(1 - z^2)^s U_N^{(s)}(z)$**: polynomial identities over
    `ℝ[X]` and `ℂ[X]` in both binomial and factorial forms, together with pointwise rational
@@ -48,7 +48,7 @@ with Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of the Se
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Abstract (line 53) and
+* `main.tex` (`arXiv:2602.19132v2`), Abstract (line 53) and
   Section 6 (lines 585–646):
   - `\label{thm5}`, Eq. `\label{eqn10}`, line 622, and Abstract line 53 (lines 589–624):
     `one_sub_X_sq_pow_mul_iterate_derivative_chebyshevU`,

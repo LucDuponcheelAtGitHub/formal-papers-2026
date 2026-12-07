@@ -1,5 +1,7 @@
 # Renormalisation of Inhomogeneous Random Graphs (`arXiv:2607.12459v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Renormalisation of Inhomogeneous Random Graphs* by Luca Avena, Diego Garlaschelli, Rajat Subhra Hazra, and Frank den Hollander (`arXiv:2607.12459v1`, 2026-07-14; compiled source `RIHRG-final-14072026.tex`, lines 1–1700).
 
 ## Source & Attribution
@@ -16,13 +18,12 @@ Lean 4 formalization of *Renormalisation of Inhomogeneous Random Graphs* by Luca
 
 - Every compiled definition, lemma, theorem, and corollary in `RIHRG-final-14072026.tex` (13 numbered results plus Remark 8 on relative entropy monotonicity under greedy aggregation) is formalized in Lean 4 inside `namespace Papers.arxiv_2607_12459`.
 - All proofs use only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
-- Three genuine mathematical discrepancies identified in `arXiv:2607.12459v1` (`lem:entrbd2`, `cor:product-light`, and `thm2` / `lem:approx1` / `lem:approx2`) are documented in [Formalization Notes](#formalization-notes), each accompanied by a formal counterexample and a sharp repaired theorem verified on non-degenerate intended-domain witnesses.
+- Three genuine mathematical discrepancies identified in `arXiv:2607.12459v1` (`lem:entrbd2`, `cor:product-light`, and the missing lower-tail regularity in `thm2` / off-diagonal `lem:approx1`–`lem:approx2`) are documented in [Formalization Notes](#formalization-notes), accompanied by formal counterexamples (to literal `lem:entrbd2`, unrepaired `cor:product-light`, and unrepaired `thm2` / `lem:approx2`) and sharp repaired theorems verified on non-degenerate intended-domain witnesses.
 
 ## Module Map
 
 | Module | Contents |
 | --- | --- |
-| `Papers.arxiv_2607_12459` | Umbrella re-exporting all 12 submodules |
 | `Papers.arxiv_2607_12459.Model` | Loopy inhomogeneous random graph ensembles (`Sym2 V → Bool`), exponential connection intensities, greedy aggregation, and iterated renormalisation pushforward laws (Sections 1.2–1.3, 2.1) |
 | `Papers.arxiv_2607_12459.RelativeEntropy` | Edge and self-loop marginal laws, finite Boolean product KL tensorization, specific relative entropies `S^{≠}`, `S^{=}`, `Δ = S^{≠} + S^{=}`, and greedy contraction (Section 2.2, Remark 8) |
 | `Papers.arxiv_2607_12459.Invariance` | Invariance lemmas `leminv`, `lemstable`, and `lemER` (Sections 1.3, 3.1) |
@@ -34,7 +35,7 @@ Lean 4 formalization of *Renormalisation of Inhomogeneous Random Graphs* by Luca
 | `Papers.arxiv_2607_12459.StableCoupling` | Quantile coupling on `(ℕ → ℝ, unifSeqMeasure)` and Appendix A lemmas `lem:ht.coupling`, `lem:ht.negmom`, `lem:ht.graph-laws` |
 | `Papers.arxiv_2607_12459.HeavyTailedBounds` | Three-region `L¹` convergence estimates for the heavy-tailed edge and self-loop kernels (Section 3.4) |
 | `Papers.arxiv_2607_12459.HeavyTailed` | Lemmas `lem:approx1`, `lem:approx2`, repaired Theorem `thm2` under `HasPolyLowerTail`, and intended-domain Pareto witness `thm2_pareto_witness` (Sections 1.4, 3.4) |
-| `Papers.arxiv_2607_12459.HeavyTailedCounterexample` | Explicit logarithmic-cusp heavy-tailed measure disproving unrepaired `thm2`, `lem:approx1`, and `lem:approx2` uniformly over all couplings |
+| `Papers.arxiv_2607_12459.HeavyTailedCounterexample` | Explicit logarithmic-cusp heavy-tailed measure directly disproving unrepaired `thm2` and `lem:approx2` uniformly over all couplings |
 
 ## Correspondence to Compiled Source
 
@@ -49,8 +50,8 @@ Lean 4 formalization of *Renormalisation of Inhomogeneous Random Graphs* by Luca
 | Remark 8 (Section 1.5) | `klDiv_greedyRenorm_le` |
 | Lemma `lem:entrbd1` (L706–718) | `toReal_binaryKL_expConnProb_le_entrbd1Kernel`, `specificEdgeKL_le_edgeEntrbd1`, `specificLoopKL_le_loopEntrbd1` |
 | Lemma `lem:entrbd2` (L750–767) | `abs_toReal_binaryKL_expConnProb_sub_le_entrbd2Kernel`, `abs_specificEdgeKL_sub_le_edgeEntrbd2`, `abs_specificLoopKL_sub_le_loopEntrbd2` (repaired); `entrbd2KernelMin_counterexample`, `edgeEntrbd2Min_counterexample`, `loopEntrbd2Min_counterexample` |
-| Lemma `lem:approx1` (L1039–1053) | `lem_approx1_edge`, `lem_approx1_loop` (repaired under `HasPolyLowerTail`) |
-| Lemma `lem:approx2` (L1324–1339) | `lem_approx2_edge`, `lem_approx2_loop` (repaired under `HasPolyLowerTail`) |
+| Lemma `lem:approx1` (L1039–1053) | `lem_approx1_edge` (repaired under `HasPolyLowerTail`), `lem_approx1_loop` |
+| Lemma `lem:approx2` (L1324–1339) | `lem_approx2_edge` (repaired under `HasPolyLowerTail`), `lem_approx2_loop` |
 | Lemma `lem:ht.coupling` (L1413–1438) | `lem_ht_coupling_i`, `lem_ht_coupling_ii_quantile`, `lem_ht_coupling_iii`, `lem_ht_coupling_iii_eval` |
 | Lemma `lem:ht.negmom` (L1454–1473) | `lem_ht_negmom`, `integral_rpow_neg_stdPosStableMeasure` |
 | Lemma `lem:ht.graph-laws` (L1510–1539) | `lem_ht_graph_laws`, `lem_ht_graph_laws_bind` |
@@ -62,11 +63,11 @@ Source: Luca Avena, Diego Garlaschelli, Rajat Subhra Hazra, Frank den Hollander,
 ### 1. Minimum instead of maximum in Lemma `lem:entrbd2` (Section 2.3, L763 & L782)
 
 - **Location**: `RIHRG-final-14072026.tex`, Section 2.3 (`ss.pertrelentr`), Lemma `lem:entrbd2`, display `(\heartsuit_2)` (line 763) and proof (line 782).
-- **Discrepancy**: The first term of the perturbation kernel $\zeta(a, b, c)$ is written with a minimum ($\wedge$) rather than a maximum ($\vee$):
-  $$\frac{\mathrm{e}^c}{\mathrm{e}^c - 1}\Big((\mathrm{e}^{-a} - \mathrm{e}^{-c})^2 \wedge (\mathrm{e}^{-b} - \mathrm{e}^{-c})^2\Big).$$
+- **Discrepancy**: The first term of the perturbation kernel $\zeta(a, b, c)$ in $(\heartsuit_2)$ (line 763) is written with a minimum ($\wedge$) rather than a maximum ($\vee$):
+  $$\frac{1}{c}\Big(\mathrm{e}^{-(a \wedge c)}[1 \wedge |a - c|] \wedge \mathrm{e}^{-(b \wedge c)}[1 \wedge |b - c|]\Big).$$
   In the proof (line 782), the two-sided bound
   $$-\frac{(V - \tilde U)^2}{1 - V} \le (1 - U)\log\frac{1 - U}{1 - V} - (1 - \tilde U)\log\frac{1 - \tilde U}{1 - V} + (U - \tilde U) \le \frac{(V - U)^2}{1 - V}$$
-  yields an upper bound on the absolute value with $\max((V - U)^2, (V - \tilde U)^2)$, not $\min((V - U)^2, (V - \tilde U)^2)$.
+  yields an upper bound on the absolute value with $\max((V - U)^2, (V - \tilde U)^2)$ (and hence $\vee$ in the displayed first term of $\zeta(a, b, c)$), not $\min((V - U)^2, (V - \tilde U)^2)$.
 - **Counterexample**: Setting $b = c = 2^{-13}$ and $a = 1$ makes the $\min$ term vanish while $|H(\mathrm{Ber}(1-\mathrm{e}^{-a}) \mid \mathrm{Ber}(1-\mathrm{e}^{-c})) - H(\mathrm{Ber}(1-\mathrm{e}^{-b}) \mid \mathrm{Ber}(1-\mathrm{e}^{-c}))| > 5/2 > 2 > \zeta_{\min}(1, c, c)$. Formalized in `Papers/arxiv_2607_12459/EntropyBounds.lean` as `entrbd2KernelMin_counterexample`, `edgeEntrbd2Min_counterexample`, and `loopEntrbd2Min_counterexample` (on `Fin 2`).
 - **Repair**: Replacing $\wedge$ by $\max$ (`entrbd2Kernel`, `edgeEntrbd2`, `loopEntrbd2`) makes Lemma `lem:entrbd2` hold unconditionally (`abs_toReal_binaryKL_expConnProb_sub_le_entrbd2Kernel`, `abs_specificEdgeKL_sub_le_edgeEntrbd2`, `abs_specificLoopKL_sub_le_loopEntrbd2`) and preserves all downstream arguments in Section 3.4.
 
@@ -79,11 +80,11 @@ Source: Luca Avena, Diego Garlaschelli, Rajat Subhra Hazra, Frank den Hollander,
   2. Symmetric measurable intensities $g^{\neq}(x, y) = x^2 + 1$ if $x = y$ and $\max(0, xy - 1)$ otherwise, with $g^{=}(x) = \max(0, x - 1)$, satisfy all hypotheses of `cor:product-light`, yet $q^{\neq} = q^{=} = 0$ and the expected specific relative entropy equals $\infty$ for every block size $m \ge 2$ and every $L \ge \ell$, falsifying both $(\Box)$ and the convergence conclusion of `thm1` (`cor_product_light_unrepaired_counterexample`).
 - **Repair**: Adding $0 < \mathbb{E}_X[g^{\neq}(X_1, X_1')]$ repairs the general corollary (`cor_product_light`). Both the exact product-kernel case $K^{\neq} = 0$ (`cor_product_light_exact`) and the power-law clause $\mathbb{P}(X_1 > x) \sim A x^{-\alpha}$ with $\alpha > \beta$ (`cor_product_light_powerLaw`, for arbitrary $K^{\neq} \ge 0$) hold unconditionally without this extra hypothesis, as verified on the Pareto witness `cor_product_light_pareto_witness`.
 
-### 3. Missing lower-tail regularity near `0` in Theorem `thm2` and Lemmas `lem:approx1`–`lem:approx2` (Section 1.4, L414–430 & Section 3.4, L1039–1369)
+### 3. Missing lower-tail regularity near `0` in Theorem `thm2` and off-diagonal `lem:approx1`–`lem:approx2` (Section 1.4, L414–430 & Section 3.4, L1039–1369)
 
 - **Location**: `RIHRG-final-14072026.tex`, Section 1.4 (`ss.theorems`), Theorem `thm2` (lines 414–430), and Section 3.4 (`ss.thmheavy`), Lemmas `lem:approx1` (lines 1039–1053, proof lines 1220–1255) and `lem:approx2` (lines 1324–1339, proof lines 1360–1369).
-- **Discrepancy**: Theorem `thm2` assumes only the upper-tail asymptotic $\mathbb{P}(X_1 > x) \sim A x^{-\alpha}$ as $x \to \infty$, absolute continuity of the law of $X_1$, and the perturbation bounds $(\blacksquare)$, without any control on the lower tail $\mathbb{P}(X_1 \le t)$ as $t \downarrow 0$. In the relative-entropy bounds of Section 3.4, the inverse intensity terms $1 / \hat{g}^{(\ell)}_{IJ}$ require uniform integrability of negative powers of the rescaled block-power weights $\hat{X}^{(\ell)}_I$, which fails if $X_1$ has a sufficiently heavy logarithmic cusp near $0$.
+- **Discrepancy**: Theorem `thm2` assumes only the upper-tail asymptotic $\mathbb{P}(X_1 > x) \sim A x^{-\alpha}$ as $x \to \infty$, absolute continuity of the law of $X_1$, and the perturbation bounds $(\blacksquare)$, without any control on the lower tail $\mathbb{P}(X_1 \le t)$ as $t \downarrow 0$. In the relative-entropy bounds of Section 3.4 (`entrbd1Kernel` and `entrbd2Kernel`), the reciprocal term $1 / c_{IJ}^{\neq} = 1 / (\delta Y_I Y_J)$ always has finite expectation by Lemma `lem:ht.negmom`, whereas controlling the large-target exponentially damped term $\mathrm{e}^{-B \hat{X}^{(\ell)}_I \hat{X}^{(\ell)}_J} (\delta Y_I Y_J)$ on $\{c_{IJ}^{\neq} > M\}$ when one endpoint weight is large and the other is near $0$ (bounded in `HeavyTailedBounds.lean` by $C(1 + (\hat{X}^{(\ell)}_I)^{-1} + (\hat{X}^{(\ell)}_J)^{-1})$ and mirrored by the lower bound $c\,\mathrm{e}^{-a} - 2 \le D_{\mathrm{KL}}(\mathrm{Ber}(1-\mathrm{e}^{-a}) \parallel \mathrm{Ber}(1-\mathrm{e}^{-c}))$ in `HeavyTailedCounterexample.lean`) requires uniform integrability of negative moments of the rescaled block-power weights $\hat{X}^{(\ell)}_I$. This fails if $X_1$ has a sufficiently heavy logarithmic cusp near $0$.
 - **Counterexample**: Let $\mu$ (`logCuspHeavyMeasure` in `Papers/arxiv_2607_12459/HeavyTailedCounterexample.lean`) be the absolutely continuous probability measure on $(0, \infty)$ with density $(2 x (\log x)^2)^{-1}$ on $(0, \mathrm{e}^{-1})$ and $\frac{1}{4} x^{-3/2}$ on $[1, \infty)$. Then $\mu$ satisfies every literal hypothesis of `thm2` with $\alpha = 1/2 < \beta = 1$, $A = 1/2$, $B = C = K^{\neq} = K^{=} = 1$, $g^{\neq}(x, y) = xy$, and $g^{=}(x) = x$, yet for every block size $m \ge 2$, every scale $\ell \in \mathbb{N}$, every $\delta > 0$, $\eta \ge 0$, and every coupling $(X, Y)$ of i.i.d. $\mu$-distributed weights with i.i.d. standard positive $(1/2)$-stable weights,
   $$\sup_{L \ge \ell} \mathbb{E}\!\left[\Delta\Big(P(G^{(\ell)}[X]), P(G_{\ell, 1/2, \delta, \eta}[Y])\Big)\right] = \infty$$
-  (`iSup_lintegral_totalSpecificKLENNReal_logCusp_eq_top` and `thm2_unrepaired_counterexample`).
-- **Repair**: Imposing polynomial lower-tail regularity near $0$, namely $\mathbb{P}(X_1 \le x) \le C_0 x^\kappa$ on $(0, \delta_0]$ for some $\kappa, \delta_0, C_0 > 0$ (`HasPolyLowerTail μ κ`, automatically satisfied whenever $X_1$ is bounded away from $0$ or has a bounded density near $0$), yields uniform negative moments of the rescaled block-power weights (`eventually_integrable_and_integral_rpow_neg_rescaledBlockPowerLaw`) and restores Lemmas `lem:approx1` (`lem_approx1_edge`, `lem_approx1_loop`), `lem:approx2` (`lem_approx2_edge`, `lem_approx2_loop`), and Theorem `thm2` (`thm2`, `thm2_of_nonneg`), verified on the intended-domain Pareto witness `thm2_pareto_witness`.
+  (`iSup_lintegral_totalSpecificKLENNReal_logCusp_eq_top` and `thm2_unrepaired_counterexample`). Because $g^{\neq}(x, y) = xy$ and $g^{=}(x) = x$ are exact product intensities, the renormalised and block-power models coincide identically on this witness (so the `lem:approx1` discrepancy is identically $0$), and `thm2_unrepaired_counterexample` directly refutes unrepaired `thm2` and `lem:approx2` uniformly over all couplings (unrepaired `lem:approx1` fails similarly on `logCuspHeavyMeasure` for nonzero bounded perturbations such as $g^{\neq}(x, y) = xy + 1$).
+- **Repair**: Imposing polynomial lower-tail regularity near $0$, namely $\mathbb{P}(X_1 \le x) \le C_0 x^\kappa$ on $(0, \delta_0]$ for some $\kappa, \delta_0, C_0 > 0$ (`HasPolyLowerTail μ κ`, automatically satisfied whenever $X_1$ is bounded away from $0$ or has a bounded density near $0$), yields uniform negative moments of the rescaled block-power weights (`eventually_integrable_and_integral_rpow_neg_rescaledBlockPowerLaw`) and restores the off-diagonal approximation lemmas `lem_approx1_edge` and `lem_approx2_edge`, as well as Theorem `thm2` (`thm2`, `thm2_of_nonneg`), verified on the intended-domain Pareto witness `thm2_pareto_witness`; the self-loop lemmas `lem_approx1_loop` and `lem_approx2_loop` hold unconditionally without `HasPolyLowerTail`.

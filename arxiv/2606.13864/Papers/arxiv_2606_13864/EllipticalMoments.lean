@@ -64,7 +64,7 @@ standard Lean axioms.
 ## Source correspondence
 
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
-  * Section 4.1 & Appendix A (lines 829–836, `\label{eq:VC}`): elliptical sampling $E(0, \Sigma,
+  * Section 4.1 & Appendix A (lines 829–836, Eq. (6)): elliptical sampling $E(0, \Sigma,
     \kappa)$, Browne–Shapiro (1986) asymptotic covariance of $\mathrm{vec}(\hat{\Sigma})$, and
     radial kurtosis cancellation $P_C V_{\hat{\Sigma}} P_C' = V_C$.
 

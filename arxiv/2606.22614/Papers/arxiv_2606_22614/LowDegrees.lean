@@ -23,32 +23,32 @@ import Mathlib.Tactic.Ring
 
 Formalization of the minimum-degree bound, degree-$2$ and degree-$3$ counts, degree-$4$
 extremum characterization, and the $3$-row OEIS `A052913` vertex-count recurrence from
-Section `\label{sec:degrees}` of Chakshu Gupta, *Height functions on the $m \times n$ Miura-ori
-flip graph: degree sequence and diameter* (`arXiv:2606.22614v1`).
+Section 3 of Chakshu Gupta, *Height functions on the $m \times n$ Miura-ori
+flip graph: degree sequence and diameter* (`arXiv:2606.22614v2`).
 
 ## Main declarations
 
-- **Minimum degree (`\label{lem:mindeg}`)**:
+- **Minimum degree (Lemma 3.1)**:
   `Papers.«arxiv-2606.22614».exists_strictLocalMax_and_strictLocalMin`,
   `Papers.«arxiv-2606.22614».two_le_degree_heightFlipGraph`,
   `Papers.«arxiv-2606.22614».degree_heightFlipGraph_standard_eq_two`,
   `Papers.«arxiv-2606.22614».two_le_degree_miuraOrigamiFlipGraph`,
   `Papers.«arxiv-2606.22614».exists_degree_two_miuraOrigamiFlipGraph`,
   `Papers.«arxiv-2606.22614».not_exists_degree_two_miuraOrigamiFlipGraph_one_three`.
-- **Degree-2 vertices (`\label{thm:deg2}`)**:
+- **Degree-2 vertices (Theorem 3.2)**:
   `Papers.«arxiv-2606.22614».degree_eq_two_iff_cornerGradient`,
   `Papers.«arxiv-2606.22614».card_degree_two_heightFlipGraph`,
   `Papers.«arxiv-2606.22614».card_degree_two_miuraOrigamiFlipGraph`.
-- **Degree-3 count (`\label{thm:deg3}`)**:
+- **Degree-3 count (Theorem 3.3)**:
   `Papers.«arxiv-2606.22614».degree_eq_three_iff`,
   `Papers.«arxiv-2606.22614».card_degree_three_heightFlipGraph`,
   `Papers.«arxiv-2606.22614».card_degree_three_miuraOrigamiFlipGraph`.
-- **Degree-4 characterization (`\label{thm:deg4}`)**:
+- **Degree-4 characterization (Theorem 3.4)**:
   `Papers.«arxiv-2606.22614».degree_eq_four_iff_two_min_two_max`,
   `Papers.«arxiv-2606.22614».not_cone_not_antiCone_of_degree_four`,
   `Papers.«arxiv-2606.22614».degree_miuraOrigamiFlipGraph_eq_four_iff_two_min_two_max`,
   `Papers.«arxiv-2606.22614».not_cone_not_antiCone_of_degree_miuraOrigamiFlipGraph_eq_four`.
-- **Three-row vertex count (`\label{rem:vertexcount}`, OEIS `A052913`)**:
+- **Three-row vertex count (Remark 3.13, OEIS `A052913`)**:
   `Papers.«arxiv-2606.22614».isStraightLastCol`,
   `Papers.«arxiv-2606.22614».straightCountThree`,
   `Papers.«arxiv-2606.22614».bentCountThree`,
@@ -57,13 +57,13 @@ flip graph: degree sequence and diameter* (`arXiv:2606.22614v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:degrees}`):
-  `\label{lem:mindeg}`, `\label{thm:deg2}`, `\label{thm:deg3}`, `\label{thm:deg4}`,
-  `\label{rem:vertexcount}`.
+- `main.tex` (`arXiv:2606.22614v2`, Section 3):
+  Lemma 3.1, Theorem 3.2, Theorem 3.3, Theorem 3.4,
+  Remark 3.13.
 
 ## Formalization notes
 
-- On the `1 × 3` strip (`m * n = 3`), Lemma `\label{lem:mindeg}`'s claim that degree `2` occurs
+- On the `1 × 3` strip (`m * n = 3`), Lemma 3.1's claim that degree `2` occurs
   in $\mathrm{OFG}(M_{m,n})$ fails (`\mathrm{OFG}(M_{1,3}) \cong K_4` is `3`-regular; see
   `not_exists_degree_two_miuraOrigamiFlipGraph_one_three`). Degree `2` attainment holds for all
   `m, n ≥ 2` on `OrigamiFlatFold.miuraOrigamiFlipGraph` and for all `m * n ≥ 3` on
@@ -126,14 +126,14 @@ lemma two_le_card_strictLocalExtremaSet {m n : ℕ} (hmn : 2 ≤ m * n)
   have h2 := one_le_card_strictLocalMinSet hm hn h
   omega
 
-/-- **Minimum degree (`\label{lem:mindeg}` on `heightFlipGraph`)**: for `3 ≤ m * n`, every
+/-- **Minimum degree (Lemma 3.1 on `heightFlipGraph`)**: for `3 ≤ m * n`, every
 vertex in `Combinatorics.Grid.heightFlipGraph` has degree at least `2`. -/
 theorem two_le_degree_heightFlipGraph {m n : ℕ} (hmn : 3 ≤ m * n) (h : RectGridHeightFn m n) :
     2 ≤ (heightFlipGraph m n).degree h := by
   rw [degree_heightFlipGraph_eq_card_strictLocalExtremaSet hmn]
   exact two_le_card_strictLocalExtremaSet (by omega) h
 
-/-- **Minimum degree attainment (`\label{lem:mindeg}` on `heightFlipGraph`)**: for all
+/-- **Minimum degree attainment (Lemma 3.1 on `heightFlipGraph`)**: for all
 `3 ≤ m * n`, the standard gradient `(i, j) ↦ i + j` has degree `2` in
 `Combinatorics.Grid.heightFlipGraph`. -/
 theorem degree_heightFlipGraph_standard_eq_two {m n : ℕ} (hmn : 3 ≤ m * n) :
@@ -201,7 +201,7 @@ theorem degree_heightFlipGraph_standard_eq_two {m n : ℕ} (hmn : 3 ≤ m * n) :
     card_strictLocalExtremaSet_eq (by omega), hmax, hmin]
   simp only [Finset.card_singleton]
 
-/-- **Minimum degree (`\label{lem:mindeg}` on `miuraOrigamiFlipGraph`)**: for `2 ≤ m` and
+/-- **Minimum degree (Lemma 3.1 on `miuraOrigamiFlipGraph`)**: for `2 ≤ m` and
 `2 ≤ n`, every vertex in `OrigamiFlatFold.miuraOrigamiFlipGraph` has degree at least `2`. -/
 theorem two_le_degree_miuraOrigamiFlipGraph {R : Type*} [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] {α₁ α₂ : R} (h1 : 0 < α₁) (h2 : α₁ < α₂)
@@ -211,7 +211,7 @@ theorem two_le_degree_miuraOrigamiFlipGraph {R : Type*} [AddCommGroup R] [Linear
   rw [degree_miuraOrigamiFlipGraph_eq_heightFlipGraph h1 h2 (Or.inl ⟨hm, hn⟩)]
   exact two_le_degree_heightFlipGraph (by nlinarith) _
 
-/-- **Minimum degree attainment (`\label{lem:mindeg}` on `miuraOrigamiFlipGraph`)**: for
+/-- **Minimum degree attainment (Lemma 3.1 on `miuraOrigamiFlipGraph`)**: for
 `2 ≤ m` and `2 ≤ n`, `OrigamiFlatFold.miuraOrigamiFlipGraph` has a vertex of degree `2`. -/
 theorem exists_degree_two_miuraOrigamiFlipGraph {R : Type*} [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] {α₁ α₂ : R} (h1 : 0 < α₁) (h2 : α₁ < α₂)
@@ -223,7 +223,7 @@ theorem exists_degree_two_miuraOrigamiFlipGraph {R : Type*} [AddCommGroup R] [Li
     ← miuraOriEquivHeightFn_apply, Equiv.apply_symm_apply]
   exact degree_heightFlipGraph_standard_eq_two (by nlinarith)
 
-/-- **Erratum witness (`\label{lem:mindeg}` at `1 × 3`)**: on the `1 × 3` strip (`m * n = 3`),
+/-- **Erratum witness (Lemma 3.1 at `1 × 3`)**: on the `1 × 3` strip (`m * n = 3`),
 `OrigamiFlatFold.miuraOrigamiFlipGraph` is `3`-regular (`K₄`), so no vertex has degree `2`. -/
 theorem not_exists_degree_two_miuraOrigamiFlipGraph_one_three {R : Type*} [AddCommGroup R]
     [LinearOrder R] (α₁ α₂ : R) :
@@ -265,7 +265,7 @@ lemma card_filter_degree_miuraOrigamiFlipGraph_eq {R : Type*} [AddCommGroup R] [
       exact hh.2
     · rw [← miuraOriEquivHeightFn_apply, Equiv.apply_symm_apply]
 
-/-- **Degree-2 characterization (`\label{thm:deg2}`)**: for `m, n ≥ 2`, a height function has
+/-- **Degree-2 characterization (Theorem 3.2)**: for `m, n ≥ 2`, a height function has
 degree `2` if and only if it is one of the four corner gradients `cornerGradient m n b₁ b₂`. -/
 theorem degree_eq_two_iff_cornerGradient {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
     (h : RectGridHeightFn m n) :
@@ -298,7 +298,7 @@ theorem degree_eq_two_iff_cornerGradient {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ 
     have hqc := isCornerCell_cornerVertex m n (by omega) (by omega) b₁ b₂
     simp only [hqc, ↓reduceIte]
 
-/-- **Degree-2 count (`\label{thm:deg2}` on `heightFlipGraph`)**: for `m, n ≥ 2`, there are
+/-- **Degree-2 count (Theorem 3.2 on `heightFlipGraph`)**: for `m, n ≥ 2`, there are
 exact `4` vertices of degree `2`. -/
 theorem card_degree_two_heightFlipGraph {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) :
     (Finset.univ.filter fun h : RectGridHeightFn m n ↦
@@ -313,7 +313,7 @@ theorem card_degree_two_heightFlipGraph {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n
   rw [heq, Finset.card_image_of_injective _ (cornerGradient_injective hm hn)]
   decide
 
-/-- **Degree-2 count (`\label{thm:deg2}` on `miuraOrigamiFlipGraph`)**: for `m, n ≥ 2`,
+/-- **Degree-2 count (Theorem 3.2 on `miuraOrigamiFlipGraph`)**: for `m, n ≥ 2`,
 `OrigamiFlatFold.miuraOrigamiFlipGraph` has exactly `4` vertices of degree `2`. -/
 theorem card_degree_two_miuraOrigamiFlipGraph {R : Type*} [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] {α₁ α₂ : R} (h1 : 0 < α₁) (h2 : α₁ < α₂)
@@ -337,7 +337,7 @@ private lemma coneKappa_eq_two_iff {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (q 
     · simp only [hc, hne, ↓reduceIte]
       decide
 
-/-- **Degree-3 characterization (`\label{thm:deg3}`)**: for `m, n ≥ 2`, a height function has
+/-- **Degree-3 characterization (Theorem 3.3)**: for `m, n ≥ 2`, a height function has
 degree `3` if and only if it is a cone `coneHeightFn q` or anti-cone `antiConeHeightFn q` at
 some non-corner boundary edge cell `q`. -/
 theorem degree_eq_three_iff {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (h : RectGridHeightFn m n) :
@@ -386,7 +386,7 @@ lemma coneHeightFn_ne_antiConeHeightFn_of_isNonCornerEdgeCell {m n : ℕ} (hm : 
   have hk2 : coneKappa q = 2 := (coneKappa_eq_two_iff hm hn q).mpr hq
   omega
 
-/-- **Degree-3 count (`\label{thm:deg3}` on `heightFlipGraph`)**: for `m, n ≥ 2`, there are
+/-- **Degree-3 count (Theorem 3.3 on `heightFlipGraph`)**: for `m, n ≥ 2`, there are
 exactly `4 * (m + n - 4)` vertices of degree `3`. -/
 theorem card_degree_three_heightFlipGraph {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) :
     (Finset.univ.filter fun h : RectGridHeightFn m n ↦
@@ -420,7 +420,7 @@ theorem card_degree_three_heightFlipGraph {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤
     card_nonCornerEdgeCells hm hn]
   omega
 
-/-- **Degree-3 count (`\label{thm:deg3}` on `miuraOrigamiFlipGraph`)**: for `m, n ≥ 2`,
+/-- **Degree-3 count (Theorem 3.3 on `miuraOrigamiFlipGraph`)**: for `m, n ≥ 2`,
 `OrigamiFlatFold.miuraOrigamiFlipGraph` has exactly `4 * (m + n - 4)` vertices of degree `3`. -/
 theorem card_degree_three_miuraOrigamiFlipGraph {R : Type*} [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] {α₁ α₂ : R} (h1 : 0 < α₁) (h2 : α₁ < α₂)
@@ -436,7 +436,7 @@ private lemma coneKappa_ne_three {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (q : 
   rw [coneKappa_eq hm hn q]
   split_ifs <;> omega
 
-/-- **Degree-4 characterization (`\label{thm:deg4}` on `heightFlipGraph`)**: for `m, n ≥ 2`, a
+/-- **Degree-4 characterization (Theorem 3.4 on `heightFlipGraph`)**: for `m, n ≥ 2`, a
 height function has degree `4` if and only if it has `2` strict local minima and `2` strict local
 maxima. -/
 theorem degree_eq_four_iff_two_min_two_max {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
@@ -483,7 +483,7 @@ theorem not_cone_not_antiCone_of_degree_four {m n : ℕ} (hm : 2 ≤ m) (hn : 2 
   · rw [heq, strictLocalMinSet_antiConeHeightFn, Finset.card_singleton] at hmin2
     omega
 
-/-- **Degree-4 characterization (`\label{thm:deg4}` on `miuraOrigamiFlipGraph`)**: for
+/-- **Degree-4 characterization (Theorem 3.4 on `miuraOrigamiFlipGraph`)**: for
 `m, n ≥ 2`, a vertex of `OrigamiFlatFold.miuraOrigamiFlipGraph` has degree `4` iff its height
 function has `2` strict local minima and `2` strict local maxima. -/
 theorem degree_miuraOrigamiFlipGraph_eq_four_iff_two_min_two_max {R : Type*} [AddCommGroup R]
@@ -989,7 +989,7 @@ theorem bentCountThree_add_two (n : ℕ) :
     ← straightCountThree_succ, ← bentCountThree_succ]
   ring
 
-/-- **OEIS `A052913` linear recurrence (`\label{rem:vertexcount}`)**: for every `1 ≤ n`,
+/-- **OEIS `A052913` linear recurrence (Remark 3.13)**: for every `1 ≤ n`,
 `C(n + 2) + 2 * C(n) = 5 * C(n + 1)`, where `C(n) = Fintype.card (RectGridHeightFn 3 n)`. -/
 theorem card_rectGridHeightFn_three_recurrence {n : ℕ} (hn : 1 ≤ n) :
     Fintype.card (RectGridHeightFn 3 (n + 2)) + 2 * Fintype.card (RectGridHeightFn 3 n) =
@@ -1001,7 +1001,7 @@ theorem card_rectGridHeightFn_three_recurrence {n : ℕ} (hn : 1 ≤ n) :
     straightCountThree_add_two k, bentCountThree_add_two k]
   ring
 
-/-- **Three-row vertex count (`\label{rem:vertexcount}`, OEIS `A052913`)**: initial counts
+/-- **Three-row vertex count (Remark 3.13, OEIS `A052913`)**: initial counts
 `(4, 18, 82, 374, 1706)` for `n = 1, 2, 3, 4, 5` together with the linear recurrence
 `a(n + 2) + 2 a(n) = 5 a(n + 1)` for all `1 ≤ n`. -/
 theorem card_rectGridHeightFn_three :

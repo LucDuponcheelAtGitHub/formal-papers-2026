@@ -1,5 +1,7 @@
 # Making Every Number from 1 to $N$ Under a Fixed Cycle of $+$, $\times$, $-$, $\div$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Sean Lesmana and Theodore Tjugiarto**, *"Making Every Number from 1 to $N$ Under a Fixed Cycle of $+$, $\times$, $-$, $\div$"* (`arXiv:2610.10095v2` / `arXiv:2610.10095`).
 
 ## Formalization Notes

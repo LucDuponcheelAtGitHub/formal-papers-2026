@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2604_25829.P5ThreeConnectedCases
 
 /-!
-# Structural Minor Helpers and Subcase 2.2 (Branch A) of `Proposition \ref{3conP_5ind}`
+# Structural Minor Helpers and Subcase 2.2 (Branch A) of Proposition 4.4
 
 Formalizes the reusable induced-component, cut-closure, and minor helpers together with **Branch A**
-(`G.Adj (x 0) b`, `main.tex:1171-1187`) of **Subcase 2.2** of **Proposition 4.4
-(`\label{3conP_5ind}`)** under standard Lean axioms:
+(`G.Adj (x 0) b`, `main.tex:1171-1187`) of **Subcase 2.2** of **Proposition 4.4** under standard
+Lean axioms:
 * `indCompSet`, `connected_of_ncard_lt_of_isVertexConnected`, `cutCompSet_of_closed_outside`,
   `not_closed_outside_of_ncard_le_two`.
 * `not_k33_three_sing_vs_conn`, `not_k33_singletons`, `not_k5_three_sing_two_conn`.

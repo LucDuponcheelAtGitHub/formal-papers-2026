@@ -21,11 +21,11 @@ import Mathlib.Tactic.FinCases
 
 Formalization of the 4×4 Sudoku arena and its two worked game examples from Section 4
 (`\label{sec:sudoku}`, lines 519–639) of Waddington, Gheorghiu, and Pym (*Inferentialist Game
-Semantics*, `arXiv:2607.13855v1`). All results are proved under standard Lean axioms.
+Semantics*, `arXiv:2607.13855v2`). All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arxiv__2_.tex` (`arXiv:2607.13855v1`), Section 4:
+- `arxiv__2_.tex` (`arXiv:2607.13855v2`), Section 4:
   - States, legality, completeness, accessibility (lines 534–541): `SudokuState`,
     `SudokuState.IsLegal`, `SudokuState.IsComplete`, `SudokuState.Accessible`,
     `SudokuState.isComplete_iff_no_accessible`.

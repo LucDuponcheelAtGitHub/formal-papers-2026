@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2603_19212.SmirnovStats
 
 Formalizes Lemma 6.2 and the exact coordinate-slicing formula for
 the constrained simplex `smirnovRegion k 1 v` in Jeremy Schlitt, *Multiplication tables for
-integers with restricted prime factors* (`arXiv:2603.19212v1`).
+integers with restricted prime factors* (`arXiv:2603.19212v2`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ integers with restricted prime factors* (`arXiv:2603.19212v1`).
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`):
 - Section 6, Lemma 6.2: `exists_strongBarrierEvent_asymp`,
   `exists_strongBarrierRegion_volume_asymp`
 -/

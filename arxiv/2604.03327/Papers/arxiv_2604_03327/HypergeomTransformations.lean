@@ -50,7 +50,7 @@ evaluation of Guillera's Ramanujan-type series (Lemma 2, Eq. (2.2), Section 2 of
 
 ## Source correspondence
 
-Used to establish Lemma 2 (Eq. (2.2), Section 2 of `arXiv:2604.03327v1`) unconditionally
+Used to establish Lemma 2 (Eq. (2.2), Section 2 of `arXiv:2604.03327v2`) unconditionally
 from standard Lean axioms without external axioms or unproved hypotheses.
 -/
 

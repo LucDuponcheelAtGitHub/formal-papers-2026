@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -31,7 +31,7 @@ Formalization of empirical cross-entropy Hessian collapse on canonical `Optimiza
 simplex vector convergence to canonical `Pi.single` targets, coordinate-wise binary cross-entropy
 (BCE) reduction via `Real.sigmoid`, and linear, nonlinear multi-class, and imperfect-reconstruction
 sharpness witnesses in *Beyond Quadratic Loss: The Stability Phase Diagram of Adam*
-(`arXiv:2609.18314v1`), proved under standard Lean axioms:
+(`arXiv:2609.18314v2`), proved under standard Lean axioms:
 
 1. **Empirical cross-entropy Hessian collapse**: empirical-average operator norm bound
    `l2_opNorm_hessianMatrix_empiricalCrossEntropy_le`, vector-to-target equivalence
@@ -62,7 +62,7 @@ sharpness witnesses in *Beyond Quadratic Loss: The Stability Phase Diagram of Ad
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{lem:hessian-collapse}` & `\label{proof:hessian-collapse}`:
   `l2_opNorm_hessianMatrix_empiricalCrossEntropy_le`, `tendsto_softmax_piSingle_iff`,
   `hessian_collapse_tendsto_zero`, `hessian_collapse_of_tendsto_piSingle`,

@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Integral.DivergenceTheorem.CompactSupport
 
 Mathematical formalization of the 1D and 2D ideal-gas compressible Euler systems from Sections 4.4,
 4.6, and 4.7 of Hao Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global Neural Operator for
-Hyperbolic Conservation Laws* (`arXiv:2606.18221v1`), proved under standard Lean axioms:
+Hyperbolic Conservation Laws* (`arXiv:2606.18221v2`), proved under standard Lean axioms:
 
 1. **Conserved state vectors, sound speeds, flow speeds, and Mach numbers (§4.4, §4.6)**:
    `eulerConsVec1D`, `eulerConsVec2D`, `soundSpeed1D`, `soundSpeed2D`, `flowSpeed2D`,

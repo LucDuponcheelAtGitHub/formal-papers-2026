@@ -13,7 +13,7 @@ module
 
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Papers.arxiv_2603_10483.SnellLaw
+import Papers.arxiv_2603_10483.SnellLaw
 
 /-!
 # Domain Admissibility, Refracting Ovals, and Near-Field Refractor Definitions
@@ -52,12 +52,12 @@ Refractive Index Material*, `arXiv:2603.10483v1`.
 
 ## Source correspondence
 
-* `\label{Section 1}` (standing conditions `(A0-1)`, `(A0-2)`, `(B0-1)`, `(B0-2)`):
+* `Section 1` (standing conditions `(A0-1)`, `(A0-2)`, `(B0-1)`, `(B0-2)`):
   `truncatedCone`, `IsRayTargetUnique`, `AdmissibleDomainsLtNegOne`, `AdmissibleDomainsGtNegOne`.
-* `\label{3.1}`, `\label{def3.1}`, `\label{3.2}`, `\label{3.3}`, `\label{def3.2}`:
+* `(3.1)`, `Definition 3.1`, `(3.2)`, `(3.3)`, `Definition 3.2`:
   `ovalCapThreshold`, `ovalProfileLtNegOne`, `refractingOvalLtNegOne`, `IsSupportingOvalLtNegOne`,
   `IsNearFieldRefractorLtNegOne`, `refractorMapLtNegOne`, `traceMapLtNegOne`.
-* `\label{def3.3}`, `\label{3.4}`, `\label{3.5}`, `\label{def3.4}`:
+* `Definition 3.3`, `(3.4)`, `(3.5)`, `Definition 3.4`:
   `ovalProfileGtNegOne`, `refractingOvalGtNegOne`, `IsSupportingOvalGtNegOne`,
   `IsNearFieldRefractorGtNegOne`, `refractorMapGtNegOne`, `traceMapGtNegOne`.
 -/
@@ -352,7 +352,6 @@ theorem isSupportingOvalLtNegOne_def {n : ℕ} (κ : ℝ)
         ρ x₀ = ovalProfileLtNegOne κ (x₀ : EuclideanSpace ℝ (Fin n)) P b := by
   rw [IsSupportingOvalLtNegOne]
 
-@[simp]
 theorem isSupportingOvalLtNegOne_iff {n : ℕ} {κ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}
@@ -386,7 +385,6 @@ theorem isNearFieldRefractorLtNegOne_def {n : ℕ} (κ r₀ : ℝ)
         ∀ x₀ ∈ closure Ω, ∃ P ∈ closure D, ∃ b : ℝ, IsSupportingOvalLtNegOne κ Ω ρ x₀ P b := by
   rw [IsNearFieldRefractorLtNegOne]
 
-@[simp]
 theorem isNearFieldRefractorLtNegOne_iff {n : ℕ} {κ r₀ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {D : Set (EuclideanSpace ℝ (Fin n))}
@@ -532,7 +530,6 @@ theorem isSupportingOvalGtNegOne_def {n : ℕ} (κ : ℝ)
         ρ x₀ = ovalProfileGtNegOne κ (x₀ : EuclideanSpace ℝ (Fin n)) P b := by
   rw [IsSupportingOvalGtNegOne]
 
-@[simp]
 theorem isSupportingOvalGtNegOne_iff {n : ℕ} {κ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}
@@ -564,7 +561,6 @@ theorem isNearFieldRefractorGtNegOne_def {n : ℕ} (κ r₀ : ℝ)
         ∀ x₀ ∈ closure Ω, ∃ P ∈ closure D, ∃ b : ℝ, IsSupportingOvalGtNegOne κ Ω ρ x₀ P b := by
   rw [IsNearFieldRefractorGtNegOne]
 
-@[simp]
 theorem isNearFieldRefractorGtNegOne_iff {n : ℕ} {κ r₀ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {D : Set (EuclideanSpace ℝ (Fin n))}

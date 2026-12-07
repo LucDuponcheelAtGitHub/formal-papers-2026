@@ -1,5 +1,7 @@
 # Prescribed–Energy Connecting Orbits for Quasilinear Conservative Systems (`arXiv:2606.22031`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Renan J. S. Isneri** and **Piero Montecchiari**, *"Prescribed–energy connecting orbits for quasilinear conservative systems"*, `arXiv:2606.22031` (`arXiv:2606.22031v1`), *Journal of Differential Equations* (2026), DOI: https://doi.org/10.1016/j.jde.2026.114667.
 
 ## Formalization Notes

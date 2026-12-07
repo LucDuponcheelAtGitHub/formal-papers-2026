@@ -1,5 +1,7 @@
 # On the Strength of Connectedness of Unions of Random Graphs (`arXiv:2602.02166`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mindaugas Bloznelis, *On the strength of connectedness of unions of random
 graphs* (`arXiv:2602.02166`).
 
@@ -89,7 +91,7 @@ paper's random-graph carriers.
 - **Title**: *On the strength of connectedness of unions of random graphs*
 - **Author(s)**: Mindaugas Bloznelis
 - **Copyright**: Copyright © 2026 Mindaugas Bloznelis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.02166 (`arXiv:2602.02166`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2602.02166 (`arXiv:2602.02166v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

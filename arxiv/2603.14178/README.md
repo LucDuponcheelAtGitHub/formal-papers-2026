@@ -1,5 +1,7 @@
 # Formalization of *A fractional variational problem on a continuous-discrete time scale: coercivity and weak solvability*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Hafida Abbas, Abdelhalim Azzouz, Gauhar Rahman, Khidir Shaib Mohamed
 - **Title**: *A fractional variational problem on a continuous-discrete time scale: coercivity and weak solvability*
 - **Source**: `arXiv:2603.14178v2` (2026-11-18, `math.AP`; v1 submitted 2026-11-16), <https://arxiv.org/abs/2603.14178>

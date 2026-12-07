@@ -1,18 +1,20 @@
 # Sampling Discretization of the Uniform Norm for Hyperbolic-Cross Trigonometric Polynomials (`arXiv:2610.07679`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Sampling discretization of the uniform norm for hyperbolic-cross trigonometric polynomials*
 - **Author(s)**: Feng Dai, Andriy Prymak
 - **Copyright**: Copyright © 2026 Feng Dai, Andriy Prymak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.07679v2 (`arXiv:2610.07679v2`); arXiv math.NA (2026) (`Uniform_discretization_version2.tex`)
+- **Source**: https://arxiv.org/abs/2610.07679v1 (`arXiv:2610.07679v1`); arXiv math.NA (2026) (`Uniform_discretization_version2.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint (`Uniform_discretization_version2.tex`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory formalizes in Lean 4 the mathematical definitions, lemmas, propositions, theorems, corollaries, and proofs of `Uniform_discretization_version2.tex` (`arXiv:2610.07679v2`). All declarations live strictly in `namespace Papers.arxiv_2610_07679` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (such as `AddCircle (2 * Real.pi)` for the $1$-torus $\mathbb{T}$, normalized Haar probability measure `MeasureTheory.addHaarMeasure`, Fourier monomials `_root_.fourier`, `AddCircle.trigPolySubspace`, `AddCircle.valleePoussinKernel`, and `ProbabilityTheory.iIndepFun`). Every formalized result is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes in Lean 4 the mathematical definitions, lemmas, propositions, theorems, corollaries, and proofs of `Uniform_discretization_version2.tex` (`arXiv:2610.07679v1`). All declarations live strictly in `namespace Papers.arxiv_2610_07679` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (such as `AddCircle (2 * Real.pi)` for the $1$-torus $\mathbb{T}$, normalized Haar probability measure `MeasureTheory.addHaarMeasure`, Fourier monomials `_root_.fourier`, `AddCircle.trigPolySubspace`, `AddCircle.valleePoussinKernel`, and `ProbabilityTheory.iIndepFun`). Every formalized result is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Inventory
 
@@ -50,6 +52,6 @@ This directory formalizes in Lean 4 the mathematical definitions, lemmas, propos
 
 ## Formalization Notes
 
-Target source: `Uniform_discretization_version2.tex` (`arXiv:2610.07679v2`).
+Target source: `Uniform_discretization_version2.tex` (`arXiv:2610.07679v1`).
 
 - **Implicit bounded-operator convention in Lemma 3.1 (`smolyak_combination_identity`)**: The source text states Lemma 3.1 for linear operators $P_j : C(\mathbb{T}) \to C(\mathbb{T})$. In Lean, `smolyak_combination_identity` makes explicit the standard analytical convention that each $P_j$ is continuous linear (`C(Torus1, ℂ) →L[ℂ] C(Torus1, ℂ)`), which ensures that the coordinatewise tensor extensions $P_{\nu_i}^{(i)}$ map $C(\mathbb{T}^d, \mathbb{C})$ into $C(\mathbb{T}^d, \mathbb{C})$ and commute. The formalization also generalizes the dimension hypothesis $d \ge 2$ to $d \ge 1$.

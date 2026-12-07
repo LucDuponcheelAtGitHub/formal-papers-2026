@@ -20,7 +20,7 @@ import Papers.arxiv_2609_30173.ExactPenalty
 # Explicit AC Power-Flow Hessians and Second-Order Lagrange Taylor Expansion
 
 Exact second-order derivatives of the lifted AC power-flow equality constraints `tildeG` and
-pairwise quadratic-form bounds for `arXiv:2609.30173v1`, proved under standard Lean axioms:
+pairwise quadratic-form bounds for `arXiv:2609.30173v2`, proved under standard Lean axioms:
 
 1. **Explicit Hessian matrices**: symmetric rank-1 self-admittance Hessians `selfActiveHessian`,
    `selfReactiveHessian`, pairwise branch Hessians `pairActiveHessian`, `pairReactiveHessian`,
@@ -41,7 +41,7 @@ pairwise quadratic-form bounds for `arXiv:2609.30173v1`, proved under standard L
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - Appendix A.3 (`main.tex:1981-2055`), `\label{eq:cross-quad}`: `selfActiveHessian`,
   `selfReactiveHessian`, `pairActiveHessian`, `pairReactiveHessian`, `tildeGHessian`,

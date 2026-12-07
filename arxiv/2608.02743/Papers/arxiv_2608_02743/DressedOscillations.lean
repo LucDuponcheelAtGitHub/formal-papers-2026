@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 /-!
 # Dressed Resolvents and Rapid Macroscopic Oscillations in the Density of States
 
-Formalization of Section 1.2 eq (1.13) and Section 2.3 (`arXiv:2608.02743v1`,
+Formalization of Section 1.2 eq (1.13) and Section 2.3 (`arXiv:2608.02743v2`,
 `erratic_draft_revised.tex`):
 - Section 1.2 eq (1.13): exact evaluation showing that the printed imaginary
   cosine argument `cos(2π i N̄ - 2 i φ)` evaluates to `cosh(2π N̄ - 2φ)` on real `N̄, φ`,

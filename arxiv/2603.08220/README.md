@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.08220v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Caveats on formulating finite elasto-plasticity in curvilinear
 coordinates* by Giuliano Pretti, Robert E. Bird, William M. Coombs, and Charles E. Augarde
 (`arXiv:2603.08220v1`, `math.NA`). All declarations reside strictly in `namespace

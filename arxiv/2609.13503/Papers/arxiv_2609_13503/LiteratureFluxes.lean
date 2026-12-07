@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sai Shruthi Srinivasan, Siva Nadarajah, "A
    Kinetic Energy Preserving and Entropy Conserving Two-Point Flux for Multi-species
-   Compressible Flow", arXiv:2609.13503 (v1), https://arxiv.org/abs/2609.13503v1. Original paper
+   Compressible Flow", arXiv:2609.13503 (v2), https://arxiv.org/abs/2609.13503v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 This module formalizes the two entropy-conserving multi-species two-point numerical fluxes from
 the literature analyzed in Section 1 (`introduction.tex:45-112`) of Srinivasan and Nadarajah
-(`arXiv:2609.13503v1`), together with their consistency, symmetry, Tadmor shuffle entropy
+(`arXiv:2609.13503v2`), together with their consistency, symmetry, Tadmor shuffle entropy
 conservation (EC), failure of Jameson kinetic energy preservation (KEP), and **Remark 1**:
 
 1. **Chandrashekar Multi-Species Flux $\mathbf{f}^{\text{MS}_{\text{CH}}}$**

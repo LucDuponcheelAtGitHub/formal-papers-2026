@@ -1,24 +1,26 @@
-# Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy (`arXiv:2603.11523v1`)
+# Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy (`arXiv:2603.11523v2`)
 
-Lean 4 formalization of Mingen Pan, *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v1`), compiled from `usenix.tex` (lines 1–1325 up to `\end{document}`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mingen Pan, *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v2`), compiled from `usenix.tex` (lines 1–1325 up to `\end{document}`).
 
 ## Source & Attribution
 
 - **Title**: *Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy*
 - **Author(s)**: Mingen Pan
 - **Copyright**: Copyright © 2026 Mingen Pan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.11523 (`arXiv:2603.11523v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2603.11523 (`arXiv:2603.11523v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Coverage
 
-- **Mathematical Coverage & Scope Boundaries**: Formalizes the mathematical definitions, constructions, lemmas, propositions, theorems, and corollaries in Sections 1–5 and Appendices A–D of `arXiv:2603.11523v1` (Section 6 consists of empirical experiments and runtime plots rather than mathematical theorems), subject to the following exact mathematical boundaries:
+- **Mathematical Coverage & Scope Boundaries**: Formalizes the mathematical definitions, constructions, lemmas, propositions, theorems, and corollaries in Sections 1–5 and Appendices A–D of `arXiv:2603.11523v2` (Section 6 consists of empirical experiments and runtime plots rather than mathematical theorems), subject to the following exact mathematical boundaries:
   - *$\mathcal{L}_2$ vs. $\mathcal{L}_1$ $P$-optimality*: $\mathrm{URP}(P, Q^*)$ is strictly $P$-optimal in worst-case $\mathcal{L}_2$ risk (`urp_optRecon_pOptimal_dist`, `urp_optRecon_pOptimal_freq`), whereas the asymptotic $\mathcal{L}_1$ $P$-optimality claims (`eq:urp_p_optimal`, `eq:urp_l1_optimal`, and `usenix.tex:507–509, 535–537`) fail for asymmetric $P$ (`erratum_p_optimality_l1_asymmetric_counterexample`); [`StrictLowerBound.lean`](Papers/arxiv_2603_11523/StrictLowerBound.lean) establishes the universal $\mathcal{L}_1$ strict lower bounds directly via `simplexLAN_worstDistL1Loss_lower_bound` and `simplexLAN_worstFreqL1Loss_lower_bound`.
   - *Exact `Proposition 1` achievability*: The universal finite-$n$ $\mathcal{L}_2$ and unconditional asymptotic $\mathcal{L}_1$ lower bounds in `proposition1_strict_l2_optimality` hold for all $d \ge 2, n \ge 1, \varepsilon > 0$, while exact `=` achievability holds whenever $d \le e^\varepsilon + 1$ or $k^* = d / (e^\varepsilon + 1) \in \mathbb{N}$ (`erratum_prop1_nonintegral_kStar_counterexample` disproves exact equality for non-integral $k^*$).
   - *Unconditional non-regular asymptotic $\mathcal{L}_1$ lower bounds*: Combining local asymptotic normality (`hasLAN_freqSimplex`, `HasLAN`), Hájek–Le Cam local asymptotic minimaxity (`localAsymptoticMinimax_bowlShaped`, `localAsymptoticMinimax_min_bowlShaped`), and non-i.i.d. Berry–Esseen conditional smoothing (`ConditionalBerryEsseen.lean`), the universal minimax asymptotic $\mathcal{L}_1$ lower bounds (`universal_distL1Loss_asymptotic_lower_bound`, `universal_distL1Loss_asymptotic_lower_bound_kOne`, `universal_freqL1Loss_asymptotic_lower_bound`, `universal_freqL1Loss_asymptotic_lower_bound_kOne`, and `proposition1_strict_l2_optimality`) hold **unconditionally across all arbitrary estimator sequences** `est : (n : ℕ) → (Fin n → Fin m) → Fin d → ℝ` without assuming local regularity, unbiasedness, linearity, or URP structure. (Local pointwise Cramér–Rao `cramerRao_distL1_asymptotic_lower_bound` at a fixed $\theta$ retains `IsLocallyRegularDistEst`, and `universal_urp_freqL1Loss_asymptotic_lower_bound*` provide exact convergence limits for URP linear estimators.)
-- **Source Discrepancies**: Nine mathematical discrepancies in `arXiv:2603.11523v1` discovered during formalization are documented with repaired theorems and 11 compiling genuine-carrier counterexamples in [Formalization Notes](#formalization-notes) and [`Counterexamples.lean`](Papers/arxiv_2603_11523/Counterexamples.lean).
+- **Source Discrepancies**: Nine mathematical discrepancies in `arXiv:2603.11523v2` discovered during formalization are documented with repaired theorems and 11 compiling genuine-carrier counterexamples in [Formalization Notes](#formalization-notes) and [`Counterexamples.lean`](Papers/arxiv_2603_11523/Counterexamples.lean).
 
 ## Canonical Shared Carriers
 
@@ -60,13 +62,13 @@ All declarations live strictly in `namespace Papers.arxiv_2603_11523` and are re
 
 ## Formalization Notes
 
-This document records mathematical discrepancies identified in Mingen Pan, *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v1`, compiled source `usenix.tex` lines 1–1325) under the paper's standing assumptions ($d \ge 2$, $n \ge 1$, $\varepsilon > 0$), together with compiling genuine-carrier counterexamples in [`Counterexamples.lean`](Papers/arxiv_2603_11523/Counterexamples.lean) and sharp repaired theorems.
+This document records mathematical discrepancies identified in Mingen Pan, *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v2`, compiled source `usenix.tex` lines 1–1325) under the paper's standing assumptions ($d \ge 2$, $n \ge 1$, $\varepsilon > 0$), together with compiling genuine-carrier counterexamples in [`Counterexamples.lean`](Papers/arxiv_2603_11523/Counterexamples.lean) and sharp repaired theorems.
 
 ---
 
 ### 1. Missing $d$ in Proposition 1 and $\pi$ vs. $\sqrt{\pi}$ Denominator in Asymptotic $L_1$ Risk
 
-- **Source location (`arXiv:2603.11523v1`)**: `usenix.tex` lines 96, 99 (`Proposition 1`); line 615 (`thm:optimized_l1_l2`); line 643 (`cor:l1_l2_k=1`).
+- **Source location (`arXiv:2603.11523v2`)**: `usenix.tex` lines 96, 99 (`Proposition 1`); line 615 (`thm:optimized_l1_l2`); line 643 (`cor:l1_l2_k=1`).
 - **Discrepancy**:
   1. `Proposition 1` (`usenix.tex:96, 99`) states $\mathcal{L}_1^*(n) \approx \sqrt{\frac{2 \mathcal{L}_2^*(n)}{\pi}}$, omitting the dimension factor $d$ inside the square root. Because coordinate-sum $L_1$ loss sums $d$ coordinates whose coordinate variances sum to $\mathcal{L}_2^*(n)$, symmetric equalization gives $\lim_{n \to \infty} \sqrt{n}\,\mathcal{L}_1^*(n) = \sqrt{\frac{2 d (n \mathcal{L}_2^*(n))}{\pi}}$ (matching `cor:l1_to_l2`, `usenix.tex:422-428`).
   2. `thm:optimized_l1_l2` (`usenix.tex:615`) and `cor:l1_l2_k=1` (`usenix.tex:643`) print $\pi$ instead of $\sqrt{\pi}$ in the denominator of the closed-form asymptotic $\mathcal{L}_1^*(n)$ expressions for both frequency and distribution estimation.
@@ -79,7 +81,7 @@ This document records mathematical discrepancies identified in Mingen Pan, *"Str
 
 ### 2. Sign of $\theta\theta^T$ in `thm:L2_fisher`
 
-- **Source location (`arXiv:2603.11523v1`)**: `usenix.tex` line 458 (`thm:L2_fisher`; contrast Appendix B.1 `usenix.tex:952, 987` and `eq:urp_p_optimal` `usenix.tex:465, 487`, which use $-\theta\theta^T$).
+- **Source location (`arXiv:2603.11523v2`)**: `usenix.tex` line 458 (`thm:L2_fisher`; contrast Appendix B.1 `usenix.tex:952, 987` and `eq:urp_p_optimal` `usenix.tex:465, 487`, which use $-\theta\theta^T$).
 - **Discrepancy**: Line 458 prints $L_2^\downarrow(P, \theta, n) = \frac{1}{n}\mathrm{Tr}(\mathscr{I}_U^{-1} + \theta\theta^T)$ instead of $\frac{1}{n}\mathrm{Tr}(\mathscr{I}_U^{-1} - \theta\theta^T)$.
 - **Counterexample**: `erratum_thm_L2_fisher_plus_sign_counterexample` (`Counterexamples.lean`): at $d = 2$, $n = 1$, $\varepsilon = \ln 2$, `subsetSelectionMatrix 2 (Real.log 2) 1` is an $\varepsilon$-LDP mechanism with injective `P.mulVec` whose unbiased estimator attains `distL2Loss` $= 9/2 < 11/2 = \mathrm{Tr}(\mathscr{I}_U^{-1} + \theta\theta^T)$ at uniform $\theta = (\frac{1}{2}, \frac{1}{2})$.
 - **Repaired theorems**: `fisherConstrainedInv`, `distL2LowerBound`, `cramerRao_var_ge`, `cramerRao_distL2_lower_bound` ([`FisherOptimality.lean`](Papers/arxiv_2603_11523/FisherOptimality.lean)).
@@ -88,7 +90,7 @@ This document records mathematical discrepancies identified in Mingen Pan, *"Str
 
 ### 3. Omitted Symmetry Hypothesis in `thm:constant_support_optimality` and `thm:optimized_urp_reconstruction`, and Missing $d$ in $\overline{P}^{-1}$
 
-- **Source location (`arXiv:2603.11523v1`)**: `usenix.tex` lines 560–563, 1057 (`thm:constant_support_optimality`); lines 573–578, 1074 (`thm:optimized_urp_reconstruction`); line 1061 (Appendix B.4 formula for $\overline{P}^{-1}$).
+- **Source location (`arXiv:2603.11523v2`)**: `usenix.tex` lines 560–563, 1057 (`thm:constant_support_optimality`); lines 573–578, 1074 (`thm:optimized_urp_reconstruction`); line 1061 (Appendix B.4 formula for $\overline{P}^{-1}$).
 - **Discrepancy**:
   1. `thm:constant_support_optimality` and `thm:optimized_urp_reconstruction` implicitly assume row symmetry $S^T P = (p^* - q^*) I_d + q^* J_d$ (or apply URP symmetrization): among general asymmetric extremal mechanisms with constant support $k_o \equiv k$, neither the closed-form symmetric reconstruction $Q^*$ nor worst-case Fisher optimality over mixed-support mechanisms with equal $(\sum_o p_o, k_{\mathrm{avg}})$ need hold, because $\mathrm{Tr}(\mathscr{I}_U^{-1})$ (convex/Schur-convex under symmetrization) differs from $\mathscr{I}_U$ when `fisherUnconstrained P (1/d)` is not a circulant/symmetric $a I + b J$ matrix.
   2. Line 1061 writes $\overline{P}^{-1} = \frac{1}{(e^\varepsilon - 1)k + d} P_O^{-1}$, omitting a factor of $d$ (and assuming $p_o > 0$); under $\theta = \frac{1}{d}\mathbf{1}$, $\overline{P}_o = \frac{p_o ((e^\varepsilon - 1)k + d)}{d}$, so $(\overline{P}_o)^{-1} = \frac{d}{p_o ((e^\varepsilon - 1)k + d)}$.
@@ -99,7 +101,7 @@ This document records mathematical discrepancies identified in Mingen Pan, *"Str
 
 ### 4. Sign Error in `lem:var_lb` (Eq. `eq:var_fx_as_k`) and Eq. `eq:l2_k`
 
-- **Source location (`arXiv:2603.11523v1`)**: `usenix.tex` line 607 (`lem:var_lb` / Eq. `eq:var_fx_as_k`) and line 1200 (Eq. `eq:l2_k`).
+- **Source location (`arXiv:2603.11523v2`)**: `usenix.tex` line 607 (`lem:var_lb` / Eq. `eq:var_fx_as_k`) and line 1200 (Eq. `eq:l2_k`).
 - **Discrepancy**: Both displays print $+$ instead of $-$ before the $f(x)$-linear term $\frac{k^2(e^\varepsilon - 1) + k(2d - e^\varepsilon - 1) + d - d^2}{n k (d - k)(e^\varepsilon - 1)} f(x)$ (and the corresponding constant in $\mathcal{L}_2$).
 - **Counterexample**: `erratum_lem_var_lb_plus_sign_counterexample` (`Counterexamples.lean`): for `subsetSelectionOSCMechanism` at $d = 3, k = 1, n = 1, \varepsilon = \ln 2$ and $X = (0)$, the true coordinate variance at $x = 0$ is $4 \ne 2$ and the true worst-case frequency $L_2$ risk is $10 \ne 8$.
 - **Repaired theorems**: `oscVarConst`, `oscVarSlope`, `oscFreqL2Loss`, `OSCMechanism.var_freq_eq`, and `OSCMechanism.worstFreqL2Loss_eq` ([`OptimalSymmetric.lean`](Papers/arxiv_2603_11523/OptimalSymmetric.lean)).
@@ -108,7 +110,7 @@ This document records mathematical discrepancies identified in Mingen Pan, *"Str
 
 ### 5. Optimistic $\alpha_+$ vs. Conservative $\alpha_-$ in `cor:l1_l2_deviation`
 
-- **Source location (`arXiv:2603.11523v1`)**: `usenix.tex` lines 628–633 (`cor:l1_l2_deviation`) and lines 1222–1226 (Appendix B.7).
+- **Source location (`arXiv:2603.11523v2`)**: `usenix.tex` lines 628–633 (`cor:l1_l2_deviation`) and lines 1222–1226 (Appendix B.7).
 - **Discrepancy**: Evaluating the rounding deviation at $\Delta k = +1/2$ yields $\alpha_+$ (`oscDeviationAlphaPlus`), which holds at the exact half-integer midpoint $k^* = m + 1/2$ when minimizing over $\{m, m + 1\}$ (since $L_2(k^* + 1/2) < L_2(k^* - 1/2)$), whereas for an arbitrary nearest integer $k$ satisfying $|k - k^*| \le 1/2$ (including when the unique nearest integer is $< k^*$), the sharp worst-case bound is governed by $\Delta k = -1/2$, i.e., $\alpha_-$ (`oscDeviationAlphaMinus`).
 - **Counterexample**: `erratum_cor_l1_l2_deviation_alphaPlus_counterexample` (`Counterexamples.lean`): at $d = 10, n = 1, \varepsilon = \ln(57/10)$, $k^* = 100/67$ satisfies $e^\varepsilon + 1 \le d$ and unique nearest integer $k = 1$ ($|1 - k^*| = 33/67 \le 1/2$), yet both Subset Selection $k = 1$ and $\min(L_2(1), L_2(2))$ strictly exceed $\mathcal{L}_2^*(1)(1 + \alpha_+)$.
 - **Repaired theorems**: `oscDeviationAlphaMinus`, `oscFreqL2Loss_le_optimal_mul_one_add_alphaMinus`, and `oscFreqL2Loss_midpoint_min_eq` ([`OptimalSymmetric.lean`](Papers/arxiv_2603_11523/OptimalSymmetric.lean)); `deviation_near_optimal_achievable` ([`OptimalityAchievability.lean`](Papers/arxiv_2603_11523/OptimalityAchievability.lean)).
@@ -117,7 +119,7 @@ This document records mathematical discrepancies identified in Mingen Pan, *"Str
 
 ### 6. Prior vs. Conditional Mixture Weights in `thm:cms_equivalance` and `cor:cms_var`
 
-- **Source location (`arXiv:2603.11523v1`)**: `usenix.tex` lines 697–698 (`thm:cms_equivalance`) and line 709 (`cor:cms_var`; Appendix D lines 1277–1294).
+- **Source location (`arXiv:2603.11523v2`)**: `usenix.tex` lines 697–698 (`thm:cms_equivalance`) and line 709 (`cor:cms_var`; Appendix D lines 1277–1294).
 - **Discrepancy**: When $d' \bmod B \ne 0$, conditioning an OCMS response on the input $x$ weights the high-capacity sub-configuration $S^{(1)}$ ($k_1 = \lfloor d'/B \rfloor + 1$) by the conditional probability
   $$w_1 = \frac{(d' \bmod B)\big((\lfloor d'/B \rfloor + 1)(e^\varepsilon - 1) + d'\big)}{d'(e^\varepsilon + B - 1)}$$
   (`ocmsHighWeight dp B ε`) rather than the prior bucket fraction $(d' \bmod B)/B$, which agrees with $w_1$ if and only if $B \mid d'$ or $\varepsilon = 0$.
@@ -128,7 +130,7 @@ This document records mathematical discrepancies identified in Mingen Pan, *"Str
 
 ### 7. Hash-Range Rounding Error in `cor:cms_deviation`
 
-- **Source location (`arXiv:2603.11523v1`)**: `usenix.tex` line 717 (`cor:cms_deviation`).
+- **Source location (`arXiv:2603.11523v2`)**: `usenix.tex` line 717 (`cor:cms_deviation`).
 - **Discrepancy**: `cor:cms_deviation` asserts the $(1 + \alpha)(1 + \beta)$ factor (where $\alpha$ corresponds to deviation $\Delta = 1$) for $B = \mathrm{round}(1 + e^\varepsilon)$. While $\Delta = 1$ holds when $B = 1 + e^\varepsilon$ is an integer, rounding $1 + e^\varepsilon$ to an integer $B$ introduces an additional shift $|d'/B - d'/(1+e^\varepsilon)| \le \frac{d'}{2 B (e^\varepsilon + 1)}$, requiring $\Delta = \frac{d'}{2 B (e^\varepsilon + 1)} + 1$ (`ocmsAlphaDelta`) in general.
 - **Counterexample**: `erratum_cor_cms_deviation_rounded_B_counterexample` (`Counterexamples.lean`): at $d = 100, d' = 101, B = 4, \varepsilon = \ln(11/4), n = 1$, we have $|B - (e^\varepsilon + 1)| = 1/4 \le 1/2$ and $e^\varepsilon + 1 < d$, yet the exact OCMS worst-case frequency $L_2$ risk strictly exceeds $\mathcal{L}_2^*(1)(1 + \alpha)(1 + \beta)$.
 - **Repaired theorems**: `ocmsAlphaDelta`, `ocms_worstFreqL2Loss_le_alpha`, `ocms_worstFreqL2Loss_le_rounded`, `ocms_asymptotic_freqL1Loss_le` ([`CountMeanSketch.lean`](Papers/arxiv_2603_11523/CountMeanSketch.lean)).
@@ -137,7 +139,7 @@ This document records mathematical discrepancies identified in Mingen Pan, *"Str
 
 ### 8. Non-Integral $k^*$ Strict-Equality Limitation in `Proposition 1`
 
-- **Source location (`arXiv:2603.11523v1`)**: `usenix.tex` lines 87–99 (`Proposition 1`; contrast lines 620–624, which impose integrality of $k^*$).
+- **Source location (`arXiv:2603.11523v2`)**: `usenix.tex` lines 87–99 (`Proposition 1`; contrast lines 620–624, which impose integrality of $k^*$).
 - **Discrepancy**: In the $d \ge e^\varepsilon + 1$ regime, `Proposition 1` asserts strict equality $\mathcal{L}_2^{\mathrm{opt}}(n) = \mathcal{L}_2^*(n)$ (and the corresponding asymptotic $\mathcal{L}_1$ equality) without requiring $k^* = \frac{d}{e^\varepsilon + 1} \in \mathbb{N}$. When $k^* \notin \mathbb{N}$, the universal lower bounds $\mathcal{L}_2^*(n)$ (all unbiased estimators) and $\sqrt{2 d n \mathcal{L}_2^*(n)/\pi}$ (all arbitrary distribution and frequency estimators) still hold, and exact equality holds whenever $d \le e^\varepsilon + 1$ or $k^* \in \mathbb{N}$, whereas strict equality fails in general when $k^* \notin \mathbb{N}$.
 - **Counterexample**: `erratum_prop1_nonintegral_kStar_counterexample` (`Counterexamples.lean`): at $d = 3$ and $\varepsilon = \ln(3/2)$, we have $e^\varepsilon + 1 = 5/2 \le 3$ and $k^* = 6/5 \notin \mathbb{N}$, giving `optimalFreqL2Star 3 n (Real.log (3/2)) = 94 / (3 * n)` and `optimalDistL2Star 3 n (Real.log (3/2)) = 32 / n`. Yet for every $n \ge 1$, finite $m$, $\varepsilon$-LDP mechanism $M$, and unbiased estimator, `worstFreqL2Loss ≥ 32 / n > 94 / (3 * n)` and `worstDistL2Loss ≥ (98/3) / n > 32 / n`, and every arbitrary distribution estimator sequence satisfies `liminf √n * worstDistL1Loss ≥ 14 / √π > √(192 / π) = √(2 * 3 * (1 * optimalDistL2Star 3 1 ε) / π)`, with exact equality achieved by $k = 1$ Subset Selection.
 - **Repaired theorems**: `proposition1_strict_l2_optimality`, `strict_optimality_kStar_achievable`, `strict_optimality_kOne_achievable` ([`OptimalityAchievability.lean`](Papers/arxiv_2603_11523/OptimalityAchievability.lean)); `optimalFreqL2Star_le_worstFreqL2Loss`, `optimalDistL2Star_le_worstDistL2Loss`, `universal_distL1Loss_asymptotic_lower_bound`, `universal_freqL1Loss_asymptotic_lower_bound`, `universal_urp_freqL1Loss_asymptotic_lower_bound` ([`StrictLowerBound.lean`](Papers/arxiv_2603_11523/StrictLowerBound.lean)).
@@ -146,7 +148,7 @@ This document records mathematical discrepancies identified in Mingen Pan, *"Str
 
 ### 9. Failure of Asymptotic $\mathcal{L}_1$ $P$-Optimality Claims for Asymmetric Mechanisms
 
-- **Source location (`arXiv:2603.11523v1`)**: `usenix.tex` lines 439–441 (`Definition 6`), 465–468 (`eq:urp_p_optimal`, $\mathcal{L}_1$ part), 504 (`eq:urp_l1_optimal`), 507–509, and 535–537 (and `usenix.tex:543`, `1003–1018`). (Additionally, `Definition 6` writes $\mathrm{URP}(P, Q^*) \in \mathcal{R}(P)$ whereas $\mathrm{URP}(P, Q^*)$ enlarges the output alphabet to $\mathfrak{S}_d \times [m]$.)
+- **Source location (`arXiv:2603.11523v2`)**: `usenix.tex` lines 439–441 (`Definition 6`), 465–468 (`eq:urp_p_optimal`, $\mathcal{L}_1$ part), 504 (`eq:urp_l1_optimal`), 507–509, and 535–537 (and `usenix.tex:543`, `1003–1018`). (Additionally, `Definition 6` writes $\mathrm{URP}(P, Q^*) \in \mathcal{R}(P)$ whereas $\mathrm{URP}(P, Q^*)$ enlarges the output alphabet to $\mathfrak{S}_d \times [m]$.)
 - **Discrepancy**: While $\mathrm{URP}(P, Q^*)$ is strictly $P$-optimal in worst-case $\mathcal{L}_2$ loss (`urp_optRecon_pOptimal_dist`, `urp_optRecon_pOptimal_freq`) and achieves $L_2^\downarrow(P, \frac{1}{d}\mathbf{1}, n)$, the analogous $\mathcal{L}_1$ claims (`eq:urp_p_optimal` for $\mathcal{L}_1$, `eq:urp_l1_optimal`, and the asymptotic $\mathcal{L}_1$ $P$-optimality theorems at `usenix.tex:507–509, 535–537`) fail for general asymmetric mechanisms $P$. Because $\sum_x \sqrt{\mathrm{Var}_x(\theta)}$ is concave rather than linear in the coordinate variances, uniform random permutation equalizes all coordinate variances to the average trace, which can strictly increase $\sum_x \sqrt{\frac{2}{\pi}\mathrm{Var}_x}$ above both the Cramér–Rao bound at $\frac{1}{d}\mathbf{1}$ and the worst-case asymptotic $\mathcal{L}_1$ risk of the unpermuted estimator $\mathrm{LN}(P, Q^*) \in \mathcal{R}(P)$.
 - **Counterexample**: `erratum_p_optimality_l1_asymmetric_counterexample` (`Counterexamples.lean`, using `pAsym3` and `qAsym3`): at $d = m = 3$ and $\varepsilon = \ln 3$ with
   $$P = \frac{1}{25}\begin{pmatrix} 15 & 5 & 5 \\ 5 & 11 & 9 \\ 5 & 9 & 11 \end{pmatrix}, \qquad Q^* = P^{-1} = \frac{1}{2}\begin{pmatrix} 4 & -1 & -1 \\ -1 & 14 & -11 \\ -1 & -11 & 14 \end{pmatrix},$$

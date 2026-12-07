@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vidya S, Prasanna Poojary, Bilal Ahmad
    Rather, Vadiraja Bhatta G R, "Metric Bases of Barycentric and Matching Subdivisions of
-   Zero-Divisor Graphs", arXiv:2609.09896 (v3), https://arxiv.org/abs/2609.09896v3. Original
+   Zero-Divisor Graphs", arXiv:2609.09896 (v1), https://arxiv.org/abs/2609.09896v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import PaperLib.Combinatorics.VertexSpan.Metric
 # Counting, Independence, and Row-Obstruction Lemmas in `BS(Γ(ℤ/(pq)ℤ))`
 
 Formalizes the preparatory lemmas of Section 2 (`sec-2`) of *Metric Bases of Barycentric and
-Matching Subdivisions of Zero-Divisor Graphs* (`arXiv:2609.09896v3`) on canonical
+Matching Subdivisions of Zero-Divisor Graphs* (`arXiv:2609.09896v1`) on canonical
 `SimpleGraph.zeroDivisorGraph (ZMod (p * q))` and `SimpleGraph.barycentricSubdivision` carriers
 under standard Lean axioms:
 
@@ -42,7 +42,7 @@ under standard Lean axioms:
 ## Source correspondence
 
 * `zero_divisor_subdivision_metric_dimension_v3.tex`
-  (`arXiv:2609.09896v3`, Section 2, L191–270):
+  (`arXiv:2609.09896v1`, Section 2, L191–270):
   * `\label{lemma1}`: `lemma1`.
   * `\label{lemma-mid-set}`: `lemma_mid_set`.
   * `\label{lemma-IND}`: `lemma_IND`.

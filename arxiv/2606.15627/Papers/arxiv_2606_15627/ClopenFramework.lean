@@ -62,14 +62,14 @@ structure ClopenFramework (n D delta : ℕ) where
   hn : 1 ≤ n
   hD : 1 ≤ D
   hdelta : 1 ≤ delta
-  /-- Clopen marker-region equivalence relation on `F(2^{ℤ^n})`. -/
-  E : addFreePart Bool (Fin n → ℤ) → addFreePart Bool (Fin n → ℤ) → Prop
+  /-- Clopen marker-region equivalence relation on `F(2^{ℤ^n})` as a set of pairs. -/
+  rel : Set (addFreePart Bool (Fin n → ℤ) × addFreePart Bool (Fin n → ℤ))
   /-- Locally constant map assigning each point its relative marker-region rectangle. -/
   reg : addFreePart Bool (Fin n → ℤ) → Combinatorics.Grid.GenIntRect n
-  E_equiv : Equivalence E
-  E_closed : IsClosed {p : addFreePart Bool (Fin n → ℤ) × addFreePart Bool (Fin n → ℤ) | E p.1 p.2}
-  E_shift_clopen : ∀ g : Fin n → ℤ, IsClopen {x | E x (freeShift g x)}
-  E_sub_sameOrbit : ∀ x y, E x y → SameOrbit x y
+  rel_equiv : Equivalence fun x y ↦ (x, y) ∈ rel
+  rel_closed : IsClosed rel
+  rel_shift_clopen : ∀ g : Fin n → ℤ, IsClopen {x | (x, freeShift g x) ∈ rel}
+  rel_sub_sameOrbit : ∀ x y, (x, y) ∈ rel → SameOrbit x y
   reg_locallyConstant : IsLocallyConstant reg
   zero_mem_reg : ∀ x, (0 : Fin n → ℤ) ∈ (reg x).toSet
   reg_nondegen : ∀ x, (reg x).IsNondegen
@@ -77,7 +77,7 @@ structure ClopenFramework (n D delta : ℕ) where
   reg_shift : ∀ x, ∀ g ∈ (reg x).toSet,
     (reg (freeShift g x)).lower = (reg x).lower - g ∧
     (reg (freeShift g x)).upper = (reg x).upper - g
-  E_freeShift_iff : ∀ x g, E x (freeShift g x) ↔ g ∈ (reg x).toSet
+  rel_freeShift_iff : ∀ x g, (x, freeShift g x) ∈ rel ↔ g ∈ (reg x).toSet
   /-- Number of clopen slices in the separated partition of canonical corners. -/
   K : ℕ
   /-- `(delta + 1)`-separated clopen partition of `{z | (reg z).lower = 0}`. -/
@@ -105,18 +105,18 @@ theorem exists_clopenFramework {n D delta : ℕ} (hn : 1 ≤ n) (hD : 1 ≤ D) (
     hn := hn
     hD := hD
     hdelta := hdelta
-    E := E
+    rel := {p | E p.1 p.2}
     reg := reg
-    E_equiv := hE_equiv
-    E_closed := hE_closed
-    E_shift_clopen := hE_shift
-    E_sub_sameOrbit := hE_orb
+    rel_equiv := hE_equiv
+    rel_closed := hE_closed
+    rel_shift_clopen := hE_shift
+    rel_sub_sameOrbit := hE_orb
     reg_locallyConstant := hlc
     zero_mem_reg := h0
     reg_nondegen := hnd
     reg_sideLen := hlen
     reg_shift := hsh
-    E_freeShift_iff := hiff
+    rel_freeShift_iff := hiff
     K := K
     X := X
     X_clopen := hX_clop
@@ -128,6 +128,31 @@ theorem exists_clopenFramework {n D delta : ℕ} (hn : 1 ≤ n) (hD : 1 ≤ D) (
 namespace ClopenFramework
 
 variable {n D delta : ℕ} (F : ClopenFramework n D delta)
+
+/-- The marker-region equivalence relation `F.E x y` associated to `F.rel`. -/
+def E (x y : addFreePart Bool (Fin n → ℤ)) : Prop :=
+  (x, y) ∈ F.rel
+
+lemma E_def (x y : addFreePart Bool (Fin n → ℤ)) :
+    F.E x y = ((x, y) ∈ F.rel) := by
+  unfold E; rfl
+
+lemma E_equiv : Equivalence F.E :=
+  F.rel_equiv
+
+lemma E_closed :
+    IsClosed {p : addFreePart Bool (Fin n → ℤ) × addFreePart Bool (Fin n → ℤ) | F.E p.1 p.2} :=
+  F.rel_closed
+
+lemma E_shift_clopen (g : Fin n → ℤ) : IsClopen {x | F.E x (freeShift g x)} :=
+  F.rel_shift_clopen g
+
+lemma E_sub_sameOrbit (x y : addFreePart Bool (Fin n → ℤ)) (h : F.E x y) : SameOrbit x y :=
+  F.rel_sub_sameOrbit x y h
+
+lemma E_freeShift_iff (x : addFreePart Bool (Fin n → ℤ)) (g : Fin n → ℤ) :
+    F.E x (freeShift g x) ↔ g ∈ (F.reg x).toSet :=
+  F.rel_freeShift_iff x g
 
 /-- Canonical least corner `x_R` of the marker region containing `x`. -/
 def cornerOf (x : addFreePart Bool (Fin n → ℤ)) : addFreePart Bool (Fin n → ℤ) :=

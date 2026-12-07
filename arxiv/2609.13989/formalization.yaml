@@ -13,17 +13,17 @@ sources:
     authors:
       - "Rahul Barthwal"
       - "Lilu Sahu"
-    id: "https://arxiv.org/abs/2609.13989v1"
+    id: "https://arxiv.org/abs/2609.13989v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2609.13989v1"
+    url: "https://arxiv.org/abs/2609.13989v2"
     source_category: "arxiv"
     arxiv: "2609.13989"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.AP (2026)"
 
 related_formalizations:

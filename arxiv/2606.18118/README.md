@@ -1,5 +1,7 @@
 # Programming with Chebfun. Case Study: Richards Equation (`arXiv:2606.18118v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, operator linearizations, convergence theory, exact infiltration solutions, accuracy-order estimators, and saturated–unsaturated regularity analysis in Nicolae Suciu's *"Programming with Chebfun. Case study: Richards equation"* (`arXiv:2606.18118v3`).
 
 ## Formalization Notes

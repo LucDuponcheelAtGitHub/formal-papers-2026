@@ -62,7 +62,7 @@ autoparatopisms*), proved under standard Lean axioms inside `namespace Papers.ar
   `canRecoverKey_iff_orbitClosure`, `canRecoverKey_iff_eq_univ_of_thetaCriticalSet`,
   `IsIndispensableIn`, `canRecoverKey_replace_same_orbit`,
   `not_isIndispensableIn_of_same_orbit_mem`.
-- Example `\label{ejemplo:nuevoEsquemaComparticion}` (lines 616--645): `ex41Theta`,
+- Example 4.1 (lines 616--645): `ex41Theta`,
   `ex41Entries`, `order5Rep_zero_mem_fixedLatinSquares_ex41Theta`,
   `ex41Partial_mem_thetaCriticalSets`, `filledCellCount_ex41Partial`.
 - Bank director and four employees example (lines 651--724): `ex42Theta`, `ex42AltSquare`,

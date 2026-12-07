@@ -23,6 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.RingTheory.Polynomial.Content
 
 /-!
@@ -32,8 +33,12 @@ Defines the polynomial Gál sums `galSum` ($S$) and `galSumSigma` ($S_\sigma$) a
 functions `gammaSup`, `gammaSupSqf`, `gammaSupSqfSigma` from Section 3 of Hossain
 (`arXiv:2609.18452v3`), proves prime-indicator injectivity and the prime-factor product identities
 for $\sqrt{|(A, B)| / |[A, B]|}$ and $(|(A, B)| / |[A, B]|)^\sigma$ on monic squarefree
-polynomials, and establishes the tensorized $2 \times 2$ $\ell^p \to \ell^{p'}$ operator norm and
-bilinear bounds (`tensor_lp_lqp_norm_le`, `tensor_bilinear_le`) consumed by `GalSumUpper.lean`.
+polynomials, establishes the tensorized $2 \times 2$ $\ell^p \to \ell^{p'}$ operator norm and
+bilinear bounds (`tensor_lp_lqp_norm_le`, `tensor_bilinear_le`) consumed by `GalSumUpper.lean`,
+and provides elementary iterated-logarithm, harmonic-sum, and binomial-tail helpers
+(`exists_large_N`, `log_le_two_sqrt`, `sum_Icc_inv_le_log_add_one`, `log_add_two_le_sum_Icc_inv`,
+`sum_Icc_inv_sq_le_two`, `sum_Icc_log_div_sq_le_four`, `sum_choose_le_exp`) shared across the
+Section 3 resonator modules.
 -/
 
 public section
@@ -1013,5 +1018,193 @@ theorem twoByTwo_lp_lqp_sharp {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1 / 10
   · exact hordered u₀ u₁ hu₀ hle
   · simpa only [add_comm] using hordered u₁ u₀ hu₁ hle
 
+/-! ### 4. Elementary Iterated-Log, Harmonic-Sum, and Binomial-Tail Helpers -/
+
+section ElementaryHelpers
+
+/-- Threshold `N₀` ensuring `N`, `ln N`, `ln₂ N`, `ln₃ N` exceed `max M 2`. -/
+theorem exists_large_N (M : ℝ) :
+    ∃ N₀ : ℕ, ∀ N ≥ N₀,
+      (1 : ℝ) < (N : ℝ) ∧ 1 < Real.log N ∧ 1 < Real.log (Real.log N) ∧
+        max M 2 ≤ Real.log (Real.log (Real.log N)) ∧
+        Real.exp (Real.log (Real.log (Real.log N))) = Real.log (Real.log N) ∧
+        Real.exp (Real.log (Real.log N)) = Real.log N ∧
+        Real.exp (Real.log N) = (N : ℝ) := by
+  set m : ℝ := max M 2
+  refine ⟨Nat.ceil (Real.exp (Real.exp (Real.exp m))) + 1, fun N hN ↦ ?_⟩
+  have hN_ge : Real.exp (Real.exp (Real.exp m)) ≤ (N : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast (by omega : Nat.ceil _ ≤ N))
+  have hN_pos : (0 : ℝ) < (N : ℝ) := lt_of_lt_of_le (Real.exp_pos _) hN_ge
+  have hL₁_ge : Real.exp (Real.exp m) ≤ Real.log N :=
+    (Real.le_log_iff_exp_le hN_pos).mpr hN_ge
+  have hL₁_pos : 0 < Real.log N := lt_of_lt_of_le (Real.exp_pos _) hL₁_ge
+  have hL₂_ge : Real.exp m ≤ Real.log (Real.log N) :=
+    (Real.le_log_iff_exp_le hL₁_pos).mpr hL₁_ge
+  have hL₂_pos : 0 < Real.log (Real.log N) := lt_of_lt_of_le (Real.exp_pos _) hL₂_ge
+  have hL₃_ge : m ≤ Real.log (Real.log (Real.log N)) :=
+    (Real.le_log_iff_exp_le hL₂_pos).mpr hL₂_ge
+  have hm2 : 2 ≤ m := le_max_right M 2
+  have hexp2 : (1 : ℝ) < Real.exp m := by
+    linarith [Real.add_one_lt_exp (by linarith : m ≠ 0)]
+  have hexp_exp2 : (1 : ℝ) < Real.exp (Real.exp m) := by
+    linarith [Real.add_one_lt_exp (by linarith : Real.exp m ≠ 0)]
+  have hexp_exp_exp2 : (1 : ℝ) < Real.exp (Real.exp (Real.exp m)) := by
+    linarith [Real.add_one_lt_exp (by linarith : Real.exp (Real.exp m) ≠ 0)]
+  exact ⟨by linarith, by linarith, by linarith, hL₃_ge,
+    Real.exp_log hL₂_pos, Real.exp_log hL₁_pos, Real.exp_log hN_pos⟩
+
+/-- Elementary bound `ln x ≤ 2 √x` for `x > 0`. -/
+theorem log_le_two_sqrt {x : ℝ} (hx : 0 < x) : Real.log x ≤ 2 * Real.sqrt x := by
+  have hs : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx
+  have h1 : Real.log (Real.sqrt x) ≤ Real.sqrt x - 1 := Real.log_le_sub_one_of_pos hs
+  have h2 : Real.log x = 2 * Real.log (Real.sqrt x) := by
+    rw [show x = Real.sqrt x ^ 2 from (Real.sq_sqrt hx.le).symm, Real.log_pow]; norm_num
+  linarith
+
+/-- Upper bound `∑_{k=1}^K 1/k ≤ ln K + 1`. -/
+theorem sum_Icc_inv_le_log_add_one {K : ℕ} (hK : 1 ≤ K) :
+    ∑ k ∈ Finset.Icc 1 K, ((k : ℝ))⁻¹ ≤ Real.log K + 1 := by
+  induction K, hK using Nat.le_induction with
+  | base => simp
+  | succ m hm ih =>
+    have hins : Finset.Icc 1 (m + 1) = insert (m + 1) (Finset.Icc 1 m) := by
+      ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+    rw [hins, Finset.sum_insert (by simp)]
+    have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
+    have hm1_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
+    have hlog := Real.log_le_sub_one_of_pos (div_pos hm_pos hm1_pos)
+    rw [Real.log_div hm_pos.ne' hm1_pos.ne'] at hlog
+    have hstep : (m : ℝ) / ((m + 1 : ℕ) : ℝ) - 1 = -(((m + 1 : ℕ) : ℝ))⁻¹ := by
+      push_cast; field_simp; ring
+    linarith
+
+/-- Lower bound `ln(K + 2) ≤ ∑_{k=1}^{K+1} 1/k`. -/
+theorem log_add_two_le_sum_Icc_inv (K : ℕ) :
+    Real.log ((K + 2 : ℕ) : ℝ) ≤ ∑ k ∈ Finset.Icc 1 (K + 1), ((k : ℝ))⁻¹ := by
+  induction K with
+  | zero =>
+    simp only [zero_add, Finset.Icc_self, Finset.sum_singleton, Nat.cast_one, inv_one]
+    have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
+    norm_num at h ⊢; linarith
+  | succ m ih =>
+    have hins : Finset.Icc 1 (m + 2) = insert (m + 2) (Finset.Icc 1 (m + 1)) := by
+      ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+    rw [hins, Finset.sum_insert (by simp)]
+    have hm2_pos : (0 : ℝ) < ((m + 2 : ℕ) : ℝ) := by positivity
+    have hm3_pos : (0 : ℝ) < ((m + 3 : ℕ) : ℝ) := by positivity
+    have hlog := Real.log_le_sub_one_of_pos (div_pos hm3_pos hm2_pos)
+    rw [Real.log_div hm3_pos.ne' hm2_pos.ne'] at hlog
+    have hstep : ((m + 3 : ℕ) : ℝ) / ((m + 2 : ℕ) : ℝ) - 1 = (((m + 2 : ℕ) : ℝ))⁻¹ := by
+      push_cast; field_simp; ring
+    linarith
+
+/-- Elementary bound `∑_{k=1}^K 1/k^2 ≤ 2`. -/
+theorem sum_Icc_inv_sq_le_two (K : ℕ) :
+    ∑ k ∈ Finset.Icc 1 K, ((k : ℝ) ^ 2)⁻¹ ≤ 2 := by
+  have hmain : ∀ m : ℕ, 1 ≤ m → ∑ k ∈ Finset.Icc 1 m, ((k : ℝ) ^ 2)⁻¹ ≤ 2 - ((m : ℝ))⁻¹ := by
+    intro m hm
+    induction m, hm using Nat.le_induction with
+    | base => norm_num
+    | succ k hk ih =>
+      have hins : Finset.Icc 1 (k + 1) = insert (k + 1) (Finset.Icc 1 k) := by
+        ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+      rw [hins, Finset.sum_insert (by simp)]
+      have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+      have hk1_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
+      have hstep : (((k + 1 : ℕ) : ℝ) ^ 2)⁻¹ ≤ ((k : ℝ))⁻¹ - (((k + 1 : ℕ) : ℝ))⁻¹ := by
+        have hdiff : ((k : ℝ))⁻¹ - (((k + 1 : ℕ) : ℝ))⁻¹ =
+            ((k : ℝ) * ((k + 1 : ℕ) : ℝ))⁻¹ := by
+          push_cast; field_simp; ring
+        rw [hdiff]
+        exact inv_anti₀ (mul_pos hk_pos hk1_pos) (by push_cast; nlinarith)
+      linarith
+  rcases Nat.eq_zero_or_pos K with rfl | hK
+  · simp
+  · have hpos : (0 : ℝ) ≤ ((K : ℝ))⁻¹ := by positivity
+    linarith [hmain K hK]
+
+/-- Elementary bound `∑_{k=1}^K (ln k)/k^2 ≤ 4`. -/
+theorem sum_Icc_log_div_sq_le_four (K : ℕ) :
+    ∑ k ∈ Finset.Icc 1 K, Real.log (k : ℝ) / (k : ℝ) ^ 2 ≤ 4 := by
+  have hmain : ∀ m : ℕ, 1 ≤ m →
+      ∑ k ∈ Finset.Icc 1 m, Real.log (k : ℝ) / (k : ℝ) ^ 2 ≤ 4 - 4 / Real.sqrt (m : ℝ) := by
+    intro m hm
+    induction m, hm using Nat.le_induction with
+    | base => simp
+    | succ k hk ih =>
+      have hins : Finset.Icc 1 (k + 1) = insert (k + 1) (Finset.Icc 1 k) := by
+        ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+      rw [hins, Finset.sum_insert (by simp)]
+      have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+      have hk1_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
+      have hsk_pos : 0 < Real.sqrt (k : ℝ) := Real.sqrt_pos.mpr hk_pos
+      have hsk1_pos : 0 < Real.sqrt ((k + 1 : ℕ) : ℝ) := Real.sqrt_pos.mpr hk1_pos
+      have hsk_le : Real.sqrt (k : ℝ) ≤ Real.sqrt ((k + 1 : ℕ) : ℝ) :=
+        Real.sqrt_le_sqrt (by push_cast; linarith)
+      have hdiff_sq : Real.sqrt ((k + 1 : ℕ) : ℝ) ^ 2 - Real.sqrt (k : ℝ) ^ 2 = 1 := by
+        rw [Real.sq_sqrt hk1_pos.le, Real.sq_sqrt hk_pos.le]; push_cast; ring
+      have hsq : Real.sqrt ((k + 1 : ℕ) : ℝ) * Real.sqrt ((k + 1 : ℕ) : ℝ) =
+          ((k + 1 : ℕ) : ℝ) := Real.mul_self_sqrt hk1_pos.le
+      have hlog_le : Real.log ((k + 1 : ℕ) : ℝ) / ((k + 1 : ℕ) : ℝ) ^ 2 ≤
+          2 / (((k + 1 : ℕ) : ℝ) * Real.sqrt ((k + 1 : ℕ) : ℝ)) := by
+        calc Real.log ((k + 1 : ℕ) : ℝ) / ((k + 1 : ℕ) : ℝ) ^ 2
+          _ ≤ (2 * Real.sqrt ((k + 1 : ℕ) : ℝ)) / ((k + 1 : ℕ) : ℝ) ^ 2 :=
+              div_le_div_of_nonneg_right (log_le_two_sqrt hk1_pos) (sq_nonneg _)
+          _ = 2 / (((k + 1 : ℕ) : ℝ) * Real.sqrt ((k + 1 : ℕ) : ℝ)) := by
+              field_simp [hk1_pos.ne', hsk1_pos.ne']; nlinarith
+      have htele : 2 / (((k + 1 : ℕ) : ℝ) * Real.sqrt ((k + 1 : ℕ) : ℝ)) ≤
+          4 / Real.sqrt (k : ℝ) - 4 / Real.sqrt ((k + 1 : ℕ) : ℝ) := by
+        have hsum_pos : 0 < Real.sqrt ((k + 1 : ℕ) : ℝ) + Real.sqrt (k : ℝ) := by positivity
+        have hsub : 4 / Real.sqrt (k : ℝ) - 4 / Real.sqrt ((k + 1 : ℕ) : ℝ) =
+            4 / (Real.sqrt (k : ℝ) * Real.sqrt ((k + 1 : ℕ) : ℝ) *
+              (Real.sqrt ((k + 1 : ℕ) : ℝ) + Real.sqrt (k : ℝ))) := by
+          field_simp [hsk_pos.ne', hsk1_pos.ne', hsum_pos.ne']; nlinarith
+        rw [hsub, div_le_div_iff₀ (by positivity) (by positivity)]
+        nlinarith [mul_le_mul_of_nonneg_right hsk_le hsk1_pos.le]
+      linarith
+  rcases Nat.eq_zero_or_pos K with rfl | hK
+  · simp
+  · have hpos : 0 ≤ 4 / Real.sqrt (K : ℝ) := by positivity
+    linarith [hmain K hK]
+
+/-- Binomial tail bound `∑_{j ≤ ⌊Θ⌋} C(M, j) ≤ exp(Θ (ln(M/Θ) + 1))`. -/
+theorem sum_choose_le_exp {M : ℕ} {Θ : ℝ} (hΘ : 0 < Θ) (hΘM : Θ ≤ (M : ℝ)) :
+    ∑ j ∈ Finset.range (Nat.floor Θ + 1), (M.choose j : ℝ) ≤
+      Real.exp (Θ * (Real.log ((M : ℝ) / Θ) + 1)) := by
+  have hM_pos : (0 : ℝ) < (M : ℝ) := lt_of_lt_of_le hΘ hΘM
+  set x : ℝ := Θ / (M : ℝ)
+  have hx_pos : 0 < x := div_pos hΘ hM_pos
+  have hx_le : x ≤ 1 := (div_le_one hM_pos).mpr hΘM
+  set t : ℕ := Nat.floor Θ
+  have ht_le_Θ : (t : ℝ) ≤ Θ := Nat.floor_le hΘ.le
+  have ht_le_M : t ≤ M := Nat.floor_le_of_le hΘM
+  have hstep1 : x ^ t * ∑ j ∈ Finset.range (t + 1), (M.choose j : ℝ) ≤ Real.exp Θ := by
+    rw [Finset.mul_sum]
+    calc ∑ j ∈ Finset.range (t + 1), x ^ t * (M.choose j : ℝ)
+      _ ≤ ∑ j ∈ Finset.range (t + 1), (M.choose j : ℝ) * x ^ j := by
+          refine Finset.sum_le_sum fun j hj ↦ ?_
+          rw [Finset.mem_range] at hj; rw [mul_comm]
+          exact mul_le_mul_of_nonneg_left
+            (pow_le_pow_of_le_one hx_pos.le hx_le (by omega)) (Nat.cast_nonneg _)
+      _ ≤ ∑ j ∈ Finset.range (M + 1), (M.choose j : ℝ) * x ^ j :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega))
+            fun j _ _ ↦ by positivity
+      _ = (x + 1) ^ M := by
+          rw [add_pow]; refine Finset.sum_congr rfl fun j _ ↦ by simp [mul_comm]
+      _ ≤ (Real.exp x) ^ M := pow_le_pow_left₀ (by linarith) (Real.add_one_le_exp x) M
+      _ = Real.exp ((M : ℝ) * x) := by rw [← Real.exp_nat_mul]
+      _ = Real.exp Θ := by rw [show (M : ℝ) * x = Θ from mul_div_cancel₀ Θ hM_pos.ne']
+  have hinv : (x ^ t)⁻¹ = Real.exp ((t : ℝ) * Real.log ((M : ℝ) / Θ)) := by
+    rw [← inv_pow, show x⁻¹ = (M : ℝ) / Θ by simp [x],
+      Real.exp_nat_mul, Real.exp_log (div_pos hM_pos hΘ)]
+  have hle_exp : ∑ j ∈ Finset.range (t + 1), (M.choose j : ℝ) ≤
+      Real.exp ((t : ℝ) * Real.log ((M : ℝ) / Θ) + Θ) := by
+    rw [Real.exp_add, ← hinv]
+    exact (le_inv_mul_iff₀ (pow_pos hx_pos t)).mpr hstep1
+  refine hle_exp.trans (Real.exp_le_exp.mpr ?_)
+  have hlog_nn : 0 ≤ Real.log ((M : ℝ) / Θ) := Real.log_nonneg ((one_le_div hΘ).mpr hΘM)
+  nlinarith
+
+end ElementaryHelpers
 
 end Papers.arxiv_2609_18452

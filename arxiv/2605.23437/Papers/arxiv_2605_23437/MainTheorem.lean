@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács,
-"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$", arXiv:2605.23437 (v1),
+"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$", arXiv:2605.23437 (v2),
 https://arxiv.org/abs/2605.23437. Original paper copyright (c) 2026 Benedek Kovács, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,11 +15,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Prime.Infinite
 
 /-!
-# Superlinear Lower Bound for Line-Free Sets in $\mathbb{F}_p^3$ (`arXiv:2605.23437v1`)
+# Superlinear Lower Bound for Line-Free Sets in $\mathbb{F}_p^3$ (`arXiv:2605.23437v2`)
 
 Completes the line-freeness proof, real cardinality estimates, superlinear lower bound on
 $r_p(\mathbb{F}_p^3)$, and complementary upper bound on $a_2(3, p)$ from Benedek Kovács,
-*"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$"* (`arXiv:2605.23437v1`),
+*"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$"* (`arXiv:2605.23437v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -47,7 +47,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2605.23437v1`):
+- `main.tex` (`arXiv:2605.23437v2`):
   - Theorem 1.3 (`\label{thm:mainthm}`, lines 83–85) and Corollary 1.5 (lines 92–94).
   - Section 2 proof: small-prime hypercube check (line 127), five-case line-freeness analysis
     (lines 154–176), Figure 1 (`\label{fig:finalset}`, lines 179–185), and real parameter /

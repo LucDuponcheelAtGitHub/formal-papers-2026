@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfredo Alegría, "Non-Stationary
    Covariance Functions for Spatial Data on Linear Networks", arXiv:2602.15328,
-   https://arxiv.org/abs/2602.15328v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2602.15328v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,7 +43,7 @@ and almost-surely positive density `0 < g(Z)` so that zero totalization defaults
 Section 3.1 (`\label{erfc}`, lines 378–402), Section 4.1
 (`\label{prop:stochastic}`, `\eqref{stochastic}`, lines 472–480), and Appendix B (`\label{app2}`,
 `\eqref{eq3}`, lines 724–735) of Alfredo Alegría, *Non-Stationary Covariance Functions for Spatial
-Data on Linear Networks* (`arXiv:2602.15328v1`, `main.tex`).
+Data on Linear Networks* (`arXiv:2602.15328v2`, `main.tex`).
 
 ## Formalization Notes
 

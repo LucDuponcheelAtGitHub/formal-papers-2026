@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Benfenati, "A Relaxed Gradient
-   Step Denoiser for Splitting Methods in Poisson Inverse Problems", arXiv:2607.26864 (v1),
+   Step Denoiser for Splitting Methods in Poisson Inverse Problems", arXiv:2607.26864 (v2),
    https://arxiv.org/abs/2607.26864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Formalizes Sections 1, 2.2, and 4 (`\eqref{eq:GSD}`, `\eqref{eq:GSD2}`, `\eqref{
 GSD Convergence Corollary, Remarks 1–2, primal and
 dual residual convergence, sampled consecutive FNE margin `m_k(α)`, and the multi-dimensional
 smooth-ICNN intended-domain inhabitation witness) of Alessandro Benfenati, *A Relaxed Gradient Step
-Denoiser for Splitting Methods in Poisson Inverse Problems*, `arXiv:2607.26864v1`:
+Denoiser for Splitting Methods in Poisson Inverse Problems*, `arXiv:2607.26864v2`:
 
 - **Gradient Step Denoisers (`\eqref{eq:GSD}`, `\eqref{eq:GSD2}`, `\eqref{eq:GSDrel}`, `L173–183`,
   `L292–307`)**:
@@ -71,7 +71,7 @@ Denoiser for Splitting Methods in Poisson Inverse Problems*, `arXiv:2607.26864v1
 
 ## Source correspondence
 
-Read against `ARXIV.tex` (`arXiv:2607.26864v1`):
+Read against `ARXIV.tex` (`arXiv:2607.26864v2`):
 - `\label{eq:GSD}` (`L173–176`), `\label{eq:GSD2}` (`L179–183`), `\label{eq:GSDrel}` (`L293–307`):
   `gsdOp`, `relaxedGsdOp`, `relaxedGsdOp_eq_convexComb`, `sub_relaxedGsdOp`.
 - `\label{lem:FNE}` (`L310–341`): `isFirmlyNonexpansive_relaxedGsdOp`,

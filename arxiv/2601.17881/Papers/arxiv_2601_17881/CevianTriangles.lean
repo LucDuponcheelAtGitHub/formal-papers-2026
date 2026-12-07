@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_17881.YffPoints
 # Cevian Triangle Areas and the Yff Area Formula (Section 11)
 
 Formalization of Section 11 (*Cevian Triangles*) of Rabinowitz and García Capitán,
-*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v1`), proving under
+*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v2`), proving under
 standard Lean axioms:
 
 * Lemma 11.1 (The Common Angle Theorem): `commonAngleTriangleC`, `commonAngle_area_C`,
@@ -28,7 +28,7 @@ standard Lean axioms:
   $[D_1 E_1 F_1] = [D_2 E_2 F_2] = u^3 / (2R)$.
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 11, Lemma 11.1 (Common Angle Theorem): `commonAngle_area_C`, `commonAngle_area_A`,
     `commonAngle_area_B`.
   - Section 11, Theorem 11.2: `cevianTriangle`, `cevianTriangle_area`,

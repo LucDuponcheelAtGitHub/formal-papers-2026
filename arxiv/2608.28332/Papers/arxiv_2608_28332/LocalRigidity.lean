@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yotam Svoray, "The Algebraicity Problem for
-   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v6,
+   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v2,
    https://arxiv.org/abs/2608.28332. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 Formalizes prime-ideal local rigidity at prime-power coincidences, norm and conjugate bounds on
 witnessing primes, modulo-`p` minimal-polynomial factorization and Kummer–Dedekind total
 ramification, and obstructions for algebraic-integer units, quadratic Pisot numbers, and Salem
-numbers (`arXiv:2608.28332v6`), verified under standard Lean axioms.
+numbers (`arXiv:2608.28332v2`), verified under standard Lean axioms.
 
 ## Main declarations
 

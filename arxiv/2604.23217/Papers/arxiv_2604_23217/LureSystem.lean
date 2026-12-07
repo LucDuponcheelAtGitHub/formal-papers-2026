@@ -10,12 +10,10 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors or copyright holders is implied. See README.md. -/
 
-public import PaperLib.Analysis.ODE.ControlBarrier
 public import PaperLib.Dynamics.HybridSystem.TimeDomain
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.Matrix
-
-import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Continuous-Time Lur'e Systems, Incremental Sector Bounds, Attacks, and Sampling Schedules
@@ -65,16 +63,17 @@ synchronously sampled measurements under attacks [extended version]"* (`arXiv:26
 
 ## Source correspondence
 
-- `main-v1.tex`, Section 3 (`\label{eq:standard-system-form}`, `\label{as:nonlinearity}`,
-  `\label{eq:incremental-sector-condition}`, `\label{as:attack}`, `\label{as:sampling}`).
+- `main-v1.tex`, Section 3 (Eq. `(1)`, Assumption 1 / Eq. `(3)`, Assumption 2, Assumption 3).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped NNReal
 
 namespace Papers.arxiv_2604_23217
+
+open PaperLib
 
 /-! ### 1. Incremental Sector Condition (Assumption 1) -/
 
@@ -83,7 +82,7 @@ section SectorCondition
 /-- Componentwise incremental sector condition on `EuclideanSpace ℝ (Fin Nc)` (Assumption 1):
 $\phi(m)_i = \phi_i(m_i)$ where each $\phi_i : \mathbb{R} \to \mathbb{R}$ satisfies
 $0 \le (\phi_i(a) - \phi_i(b)) / (a - b) \le \zeta_i$ for all $a \neq b$, with $\zeta_i > 0$. -/
-def IsIncrementalSectorBounded {Nc : ℕ}
+@[expose] def IsIncrementalSectorBounded {Nc : ℕ}
     (φ : EuclideanSpace ℝ (Fin Nc) → EuclideanSpace ℝ (Fin Nc))
     (ζ : Fin Nc → ℝ) : Prop :=
   ∃ φi : Fin Nc → ℝ → ℝ,
@@ -100,7 +99,7 @@ lemma isIncrementalSectorBounded_def {Nc : ℕ}
           0 ≤ (φi i a - φi i b) / (a - b) ∧ (φi i a - φi i b) / (a - b) ≤ ζ i) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isIncrementalSectorBounded_iff {Nc : ℕ}
     {φ : EuclideanSpace ℝ (Fin Nc) → EuclideanSpace ℝ (Fin Nc)} {ζ : Fin Nc → ℝ} :
     IsIncrementalSectorBounded φ ζ ↔
@@ -196,7 +195,7 @@ section AttackAssumption
 /-- Sensor attack model (Assumption 2): strictly fewer than half of the sensors are under attack
 ($2 N_a < N_c$), and there is a constant subset $S_{\mathrm{atk}} \subseteq \mathrm{Fin}\,N_c$ of
 size at most $N_a$ outside which $a_i(t) = 0$ for all $t \ge 0$. -/
-def IsAttackBounded (Nc Na : ℕ) (a : ℝ → EuclideanSpace ℝ (Fin Nc)) : Prop :=
+@[expose] def IsAttackBounded (Nc Na : ℕ) (a : ℝ → EuclideanSpace ℝ (Fin Nc)) : Prop :=
   2 * Na < Nc ∧ ∃ S_atk : Finset (Fin Nc), S_atk.card ≤ Na ∧
     ∀ i ∉ S_atk, ∀ t : ℝ, 0 ≤ t → a t i = 0
 
@@ -206,7 +205,7 @@ lemma isAttackBounded_def (Nc Na : ℕ) (a : ℝ → EuclideanSpace ℝ (Fin Nc)
         ∀ i ∉ S_atk, ∀ t : ℝ, 0 ≤ t → a t i = 0) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isAttackBounded_iff {Nc Na : ℕ} {a : ℝ → EuclideanSpace ℝ (Fin Nc)} :
     IsAttackBounded Nc Na a ↔
       2 * Na < Nc ∧ ∃ S_atk : Finset (Fin Nc), S_atk.card ≤ Na ∧
@@ -222,7 +221,7 @@ section SamplingSchedule
 /-- Nonuniform synchronous sampling schedule (Assumption 3): $t_0 = 0$, strictly increasing,
 diverging to $+\infty$, with $t_{k+1} - t_k \in [\underline{T}, \bar{T}]$ for some
 $0 \le \underline{T} < \bar{T}$. -/
-def IsBoundedSamplingSchedule (t : ℕ → ℝ) (Tmin Tmax : ℝ) : Prop :=
+@[expose] def IsBoundedSamplingSchedule (t : ℕ → ℝ) (Tmin Tmax : ℝ) : Prop :=
   Dynamics.IsEventSchedule t ∧ StrictMono t ∧ Tendsto t atTop atTop ∧
     0 ≤ Tmin ∧ Tmin < Tmax ∧ ∀ k : ℕ, Tmin ≤ t (k + 1) - t k ∧ t (k + 1) - t k ≤ Tmax
 
@@ -232,7 +231,7 @@ lemma isBoundedSamplingSchedule_def (t : ℕ → ℝ) (Tmin Tmax : ℝ) :
         0 ≤ Tmin ∧ Tmin < Tmax ∧ ∀ k : ℕ, Tmin ≤ t (k + 1) - t k ∧ t (k + 1) - t k ≤ Tmax) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isBoundedSamplingSchedule_iff {t : ℕ → ℝ} {Tmin Tmax : ℝ} :
     IsBoundedSamplingSchedule t Tmin Tmax ↔
       Dynamics.IsEventSchedule t ∧ StrictMono t ∧ Tendsto t atTop atTop ∧
@@ -240,14 +239,14 @@ lemma isBoundedSamplingSchedule_iff {t : ℕ → ℝ} {Tmin Tmax : ℝ} :
   Iff.rfl
 
 /-- The most recent sampling instant $t_k \le s$ for $s \ge 0$, using `Dynamics.activeEpoch`. -/
-noncomputable def sampleTime (t : ℕ → ℝ) (s : ℝ) : ℝ :=
+@[expose] noncomputable def sampleTime (t : ℕ → ℝ) (s : ℝ) : ℝ :=
   t (Dynamics.activeEpoch t s)
 
 lemma sampleTime_def (t : ℕ → ℝ) (s : ℝ) :
     sampleTime t s = t (Dynamics.activeEpoch t s) := rfl
 
 /-- Elapsed time $\tau(s) = s - t_k$ since the most recent sampling instant. -/
-noncomputable def samplingElapsed (t : ℕ → ℝ) (s : ℝ) : ℝ :=
+@[expose] noncomputable def samplingElapsed (t : ℕ → ℝ) (s : ℝ) : ℝ :=
   s - sampleTime t s
 
 lemma samplingElapsed_def (t : ℕ → ℝ) (s : ℝ) :
@@ -343,7 +342,7 @@ end SamplingSchedule
 section LurePlant
 
 /-- Internal nonlinearity input $m(t) = C x(t) + u(t) + d(t)$ in (1). -/
-noncomputable def lureMeasuredInput {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
+@[expose] noncomputable def lureMeasuredInput {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (u d x : ℝ → EuclideanSpace ℝ (Fin Nc)) (t : ℝ) : EuclideanSpace ℝ (Fin Nc) :=
   Matrix.toEuclideanLin C (x t) + u t + d t
 
@@ -352,7 +351,7 @@ lemma lureMeasuredInput_def {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
     lureMeasuredInput C u d x t = Matrix.toEuclideanLin C (x t) + u t + d t := rfl
 
 /-- Corrupted sensor output $y(t) = m(t) + a(t) + \eta(t)$ in (1). -/
-noncomputable def lureOutput {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
+@[expose] noncomputable def lureOutput {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (u d a η x : ℝ → EuclideanSpace ℝ (Fin Nc)) (t : ℝ) : EuclideanSpace ℝ (Fin Nc) :=
   lureMeasuredInput C u d x t + a t + η t
 
@@ -362,7 +361,7 @@ lemma lureOutput_def {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
 
 /-- Continuous-time Lur'e-type plant trajectory $x : \mathbb{R}_{\ge 0} \to \mathbb{R}^{N_c}$
 satisfying $\dot{x}(t) = A x(t) + B \phi(C x(t) + u(t) + d(t))$ for all $t \ge 0$. -/
-def IsLurePlantTrajectory {Nc : ℕ} (A B C : Matrix (Fin Nc) (Fin Nc) ℝ)
+@[expose] def IsLurePlantTrajectory {Nc : ℕ} (A B C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (φ : EuclideanSpace ℝ (Fin Nc) → EuclideanSpace ℝ (Fin Nc))
     (u d x : ℝ → EuclideanSpace ℝ (Fin Nc)) : Prop :=
   ContinuousOn x (Ici 0) ∧
@@ -384,7 +383,7 @@ lemma isLurePlantTrajectory_def {Nc : ℕ} (A B C : Matrix (Fin Nc) (Fin Nc) ℝ
             (Ici t) t) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isLurePlantTrajectory_iff {Nc : ℕ} {A B C : Matrix (Fin Nc) (Fin Nc) ℝ}
     {φ : EuclideanSpace ℝ (Fin Nc) → EuclideanSpace ℝ (Fin Nc)}
     {u d x : ℝ → EuclideanSpace ℝ (Fin Nc)} :

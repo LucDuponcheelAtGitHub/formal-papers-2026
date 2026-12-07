@@ -1,6 +1,8 @@
 # Threshold Rules for the Classical Prophet Inequality (`arXiv:2605.19871`)
 
-Complete Lean 4 formalization of Jiechen Zhang, *"Threshold Rules for the Classical Prophet Inequality"* (`arXiv:2605.19871`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Jiechen Zhang, *"Threshold Rules for the Classical Prophet Inequality"* (`arXiv:2605.19871v3`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
 
 ## Formalization Notes
 

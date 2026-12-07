@@ -62,12 +62,12 @@ second-order elliptic expansions, and compact-manifold counterexamples on the un
 
 ## Source correspondence
 
-* Section 3.1 (`\eqref{e35d}` and Taylor expansion lines 655–662):
+* Section 3.1 (semi-discrete functional and Taylor expansion,
+  `diffeoequivariance_new.tex:625-662`):
   `semiDiscreteEnergyPhaseFunctional_eq_integral_frobenius`,
   `hasDerivAt_mvfderiv_of_isFreezingSolution`, `isLittleO_mvfderiv_apply_of_isFreezingSolution`,
   `isLittleO_mvfderiv_of_isFreezingSolution`.
-* Section 3.2, Item (3) (`\eqref{eq:energybased}`, `\eqref{eq:phaseenergy}`,
-  `\eqref{eq:phaseenergy2}`, `\eqref{eq:elliptic}`, lines 924–937):
+* Section 3.2, Item (3) (Eqs. (3.9)–(3.11), `diffeoequivariance_new.tex:891-937`):
   `hasDerivAt_energyPhaseFunctional`, `energyPhaseFunctional_stationary_iff`,
   `energyPhaseConstraint_eq_zero_of_isLocalMin`, `hasDerivAt_energyPhaseConstraint`,
   `energyPhaseHiddenFunc_eq_zero_of_isFreezingSolution`,
@@ -75,21 +75,21 @@ second-order elliptic expansions, and compact-manifold counterexamples on the un
   `energyPhaseHiddenFunc_real_eq`, `energyPhaseHiddenFunc_real_eq_zero_iff_of_constraint`,
   `ellipseOnCircle`, `exists_energyPhaseConstraint_ellipseOnCircle_ne_zero`,
   `exists_smooth_vectorField_energyPhaseHiddenFunc_drift_ne`.
-* Section 3.2, Item (4) (`\eqref{eq:semidiscrete}`, `\eqref{eq:summarize}`, lines 938–951):
+* Section 3.2, Item (4) (Eq. (3.12) and summary display, `diffeoequivariance_new.tex:938-965`):
   `semiDiscreteEnergyPhaseFunctional_add_smul`, `hasDerivAt_semiDiscreteEnergyPhaseFunctional`,
   `semiDiscreteEnergyPhaseFunctional_stationary_iff`,
   `semiDiscreteEnergyPhaseFunctional_le_of_eq_zero`, `semiDiscreteEnergyPhaseFunc_real_eq`.
 
 ## Formalization Notes
 
-In `arXiv:2607.06536v1`, Section 3.2, Item (3), `\eqref{eq:elliptic}` (lines 924–930) writes
-`\eqref{eq:phaseenergy2}` in zero-first-order-derivative form
-$[\partial_x v^\top \partial_x v]\,\Delta_M \mu = a\,\mu + b$. Expanding `\eqref{eq:phaseenergy2}`
+In `arXiv:2607.06536v1`, Section 3.2, Item (3), Eq. (3.11) (`diffeoequivariance_new.tex:924-930`)
+writes Eq. (3.10) in zero-first-order-derivative form
+$[\partial_x v^\top \partial_x v]\,\Delta_M \mu = a\,\mu + b$. Expanding Eq. (3.10)
 on $M = \mathbb{R}$ (`energyPhaseHiddenFunc_real_eq`) exhibits the first-order drift term
-$3\langle \partial_x v, \partial_x^2 v\rangle\,\partial_x \mu$, which vanishes when
-`\eqref{eq:phaseenergy}` holds (`energyPhaseHiddenFunc_real_eq_zero_iff_of_constraint`), whereas
+$3\langle \partial_x v, \partial_x^2 v\rangle\,\partial_x \mu$, which vanishes when Eq. (3.9) holds
+(`energyPhaseHiddenFunc_real_eq_zero_iff_of_constraint`), whereas
 on $S^1$ for `ellipseOnCircle`, `exists_smooth_vectorField_energyPhaseHiddenFunc_drift_ne` proves
-nonzero dependence on the first derivative of $\mu$. Likewise `\eqref{eq:semidiscrete}` carries
+nonzero dependence on the first derivative of $\mu$. Likewise Eq. (3.12) carries
 the first-order term $2\,\Delta t\,\langle \partial_x v, \partial_x^2 v\rangle\,\partial_x \mu$
 (`semiDiscreteEnergyPhaseFunc_real_eq`).
 -/

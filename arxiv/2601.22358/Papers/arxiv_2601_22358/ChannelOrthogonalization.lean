@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx, "Capacity of
-   Two-User Wireless Systems Aided by Movable Signals", arXiv:2601.22358 (v1),
+   Two-User Wireless Systems Aided by Movable Signals", arXiv:2601.22358 (v2),
    https://arxiv.org/abs/2601.22358. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Algebra.Ring.GeomSum
 
 This module formalizes the geometric-series factorization, Dirichlet-kernel sine-ratio identity,
 and exact channel-orthogonalization conditions for two-user line-of-sight ULA systems aided by
-movable signals (`arXiv:2601.22358v1`, Section 3.1 and Section 5).
+movable signals (`arXiv:2601.22358v2`, Section 3.1 and Section 5).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ movable signals (`arXiv:2601.22358v1`, Section 3.1 and Section 5).
 
 - `main.tex`, Section `\label{sec:mac}`, Eqs. `\eqref{eq:hh1}`,
   `\eqref{eq:hh2}`, `\eqref{eq:hh3}`, `\eqref{eq:f}`, `\eqref{eq:f-neq}`, and Section 5
-  (`arXiv:2601.22358v1`).
+  (`arXiv:2601.22358v2`).
 
 ## Formalization Notes
 

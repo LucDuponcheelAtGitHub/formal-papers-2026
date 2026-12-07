@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from:
    Moses Charikar, Prasanna Ramakrishnan, Kangning Wang,
    "An Exposition of Five Candidates Suffice for a Majority",
-   arXiv:2606.14666 (v1), https://arxiv.org/abs/2606.14666.
+   arXiv:2606.14666 (v2), https://arxiv.org/abs/2606.14666.
    Original paper copyright (c) 2026 Moses Charikar, Prasanna Ramakrishnan, Kangning Wang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalization under standard Lean axioms of the recursive stability constant $c^*$, alternating
 Taylor bounds on $\exp(-x)$, the recurrence sequence $\alpha_{\mathrm{rec}}$, and its upper bound
 $\alpha_{\mathrm{rec}}(k) \le c^* / k$ from Section 3 of Moses Charikar, Prasanna Ramakrishnan,
-and Kangning Wang, *An Exposition of Five Candidates Suffice for a Majority* (`arXiv:2606.14666v1`,
+and Kangning Wang, *An Exposition of Five Candidates Suffice for a Majority* (`arXiv:2606.14666v2`,
 `main.tex`, lines 399–415).
 
 ## Main declarations

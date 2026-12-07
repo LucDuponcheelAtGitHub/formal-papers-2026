@@ -22,12 +22,12 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
 /-!
 # Independent Increments of the Drift Estimator and Brownian Time-Change Representation
 
-Joint Gaussianity, exact nested covariance `Cov(ξ_N, ξ_{N'}) = v_{N ∨ N'}` (`eq:covxi`), pairwise
-and mutual independence of non-overlapping increments of `θ̂^{(N)}` (`Theorem \ref{th:indincr}`),
+Joint Gaussianity, exact nested covariance `Cov(ξ_N, ξ_{N'}) = v_{N ∨ N'}` (Eq. (4.7)), pairwise
+and mutual independence of non-overlapping increments of `θ̂^{(N)}` (Theorem 4.8),
 monotone vanishing of `v_N` and sequence-space law equivalence with standard Brownian motion
-sampled along `(v_N)_{N ≥ 1}` (`Corollary \ref{co:tcbm}`), the resulting moment-free proof of
-strong consistency (`Remark \ref{re:secondproof}`), and the contrast with strongly dependent
-observed process increments (`Remark \ref{re:indincrcomment}`) for `arXiv:2609.16976`.
+sampled along `(v_N)_{N ≥ 1}` (Corollary 4.9), the resulting moment-free proof of
+strong consistency (Remark 4.10), and the contrast with strongly dependent
+observed process increments (Remark 4.11) for `arXiv:2609.16976`.
 
 ## Main declarations
 
@@ -53,15 +53,15 @@ observed process increments (`Remark \ref{re:indincrcomment}`) for `arXiv:2609.1
 
 ## Source correspondence
 
-* `Theorem \ref{th:indincr}` (`manuscript.tex:1013-1069`, `eq:covxi`):
+* Theorem 4.8 (`manuscript.tex:1013-1069`, Eq. (4.7)):
   `driftErrorSeq`, `truncMatrix`, `isGaussianProcess_driftErrorSeq`, `cov_driftErrorSeq`,
   `integral_mul_driftErrorSeq`, `cov_thetaHat_incr_eq_zero`, `indepFun_thetaHat_incr`,
   `iIndepFun_thetaHat_incr`.
-* `Corollary \ref{co:tcbm}` (`manuscript.tex:1071-1096`): `variance_driftErrorSeq_sub`,
+* Corollary 4.9 (`manuscript.tex:1071-1096`): `variance_driftErrorSeq_sub`,
   `thetaVariance_antitone`, `exists_brownian_timeChange_law`.
-* `Remark \ref{re:secondproof}` (`manuscript.tex:1098-1104`): `measurableSet_tendsto_zero`,
+* Remark 4.10 (`manuscript.tex:1098-1104`): `measurableSet_tendsto_zero`,
   `ae_tendsto_thetaHat_of_brownian_timeChange`.
-* `Remark \ref{re:indincrcomment}` (`manuscript.tex:1106-1113`):
+* Remark 4.11 (`manuscript.tex:1106-1113`):
   `cov_observed_incr_pos_of_longMemory`, `not_indepFun_observed_incr_of_longMemory`.
 -/
 
@@ -74,7 +74,7 @@ namespace Papers.arxiv_2609_16976
 
 section IndependentIncrementsTheorem
 
-/-- Centered drift estimator sequence `ξ_N = θ̂^{(N)} - θ` (`Theorem \ref{th:indincr}`). -/
+/-- Centered drift estimator sequence `ξ_N = θ̂^{(N)} - θ` (Theorem 4.8). -/
 noncomputable def driftErrorSeq {Ω : Type*} {m : ℕ} (θ α h : ℝ) (H : Fin m → ℝ)
     (B : Fin m → ℝ≥0 → Ω → ℝ) (N : ℕ) (ω : Ω) : ℝ :=
   thetaHat h H N (gridSample h N (driftedMmfbmProcess θ α B) ω) - θ
@@ -93,7 +93,7 @@ lemma driftErrorSeq_apply {Ω : Type*} {m : ℕ} (θ α h : ℝ) (H : Fin m → 
   rfl
 
 /-- Nested truncation matrix `J = (I_{N₂}, 0_{N₂ × (N₃ - N₂)}) ∈ ℝ^{N₂ × N₃}` for `N₂ ≤ N₃`
-(`Theorem \ref{th:indincr}`). -/
+(Theorem 4.8). -/
 def truncMatrix (N₂ N₃ : ℕ) : Matrix (Fin N₂) (Fin N₃) ℝ :=
   Matrix.of fun i j ↦ if i.1 = j.1 then 1 else 0
 
@@ -120,7 +120,7 @@ theorem truncMatrix_mulVec_of_le {N₂ N₃ : ℕ} (hN : N₂ ≤ N₃) (v : Fin
     simp [hne]
   · simp
 
-/-- `J Z^{(N₃)} = Z^{(N₂)}` for `N₂ ≤ N₃` (`Theorem \ref{th:indincr}`). -/
+/-- `J Z^{(N₃)} = Z^{(N₂)}` for `N₂ ≤ N₃` (Theorem 4.8). -/
 theorem truncMatrix_mulVec_gridSample {Ω : Type*} {N₂ N₃ : ℕ} (hN : N₂ ≤ N₃)
     (h : ℝ) (Z : ℝ≥0 → Ω → ℝ) (ω : Ω) :
     truncMatrix N₂ N₃ *ᵥ gridSample h N₃ Z ω = gridSample h N₂ Z ω := by
@@ -128,14 +128,14 @@ theorem truncMatrix_mulVec_gridSample {Ω : Type*} {N₂ N₃ : ℕ} (hN : N₂ 
   ext i
   simp [gridSample_apply]
 
-/-- `J T_{N₃} = T_{N₂}` for `N₂ ≤ N₃` (`Theorem \ref{th:indincr}`). -/
+/-- `J T_{N₃} = T_{N₂}` for `N₂ ≤ N₃` (Theorem 4.8). -/
 theorem truncMatrix_mulVec_obsTimeVec {N₂ N₃ : ℕ} (hN : N₂ ≤ N₃) (h : ℝ) :
     truncMatrix N₂ N₃ *ᵥ obsTimeVec h N₃ = obsTimeVec h N₂ := by
   rw [truncMatrix_mulVec_of_le hN]
   ext i
   simp [obsTimeVec_apply]
 
-/-- `J Γ_{H, N₃} Jᵀ = Γ_{H, N₂}` for `N₂ ≤ N₃` (`Theorem \ref{th:indincr}`). -/
+/-- `J Γ_{H, N₃} Jᵀ = Γ_{H, N₂}` for `N₂ ≤ N₃` (Theorem 4.8). -/
 theorem truncMatrix_mul_mmfbmCovMatrix_mul_transpose {N₂ N₃ : ℕ} (hN : N₂ ≤ N₃)
     (h : ℝ) {m : ℕ} (H : Fin m → ℝ) :
     truncMatrix N₂ N₃ * mmfbmCovMatrix h H N₃ * (truncMatrix N₂ N₃)ᵀ = mmfbmCovMatrix h H N₂ := by
@@ -164,7 +164,7 @@ theorem truncMatrix_mul_mmfbmCovMatrix_mul_transpose {N₂ N₃ : ℕ} (hN : N�
   · intro b _ hb; simp [hb]
   · simp
 
-/-- `Cov(U^{(N₃)}, U^{(N₂)}) = Γ_{H, N₃} Jᵀ` for `N₂ ≤ N₃` (`Theorem \ref{th:indincr}`). -/
+/-- `Cov(U^{(N₃)}, U^{(N₂)}) = Γ_{H, N₃} Jᵀ` for `N₂ ≤ N₃` (Theorem 4.8). -/
 theorem cov_gridSample_mmfbmProcess {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) {h : ℝ} (hh : 0 ≤ h)
@@ -235,7 +235,7 @@ lemma measurable_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     driftedMmfbmProcess_apply, mmfbmProcess_apply]
   fun_prop
 
-/-- **Theorem `th:indincr` (Joint Gaussianity)**: `(ξ_{k+1})_{k : ℕ}` is a Gaussian process on
+/-- **Theorem 4.8 (Joint Gaussianity)**: `(ξ_{k+1})_{k : ℕ}` is a Gaussian process on
 `(Ω, P)`. -/
 theorem isGaussianProcess_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -267,7 +267,7 @@ theorem isGaussianProcess_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : �
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Finset.restrict_def, gridSample_apply, mul_assoc]
 
-/-- **Theorem `th:indincr` (Joint Gaussianity on `N ≥ 1`)**: `(ξ_N)_{N ≥ 1}` is a Gaussian process
+/-- **Theorem 4.8 (Joint Gaussianity on `N ≥ 1`)**: `(ξ_N)_{N ≥ 1}` is a Gaussian process
 on `(Ω, P)`. -/
 theorem isGaussianProcess_driftErrorSeq_ge_one {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ}
@@ -292,7 +292,7 @@ lemma memLp_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < 
   have hsub : N - 1 + 1 = N := Nat.sub_add_cancel hN
   simpa [hsub] using (hgp.hasGaussianLaw_eval (N - 1)).memLp_two
 
-/-- **Theorem `th:indincr` (Zero mean)**: `E[ξ_N] = 0` for all `N ≥ 1`. -/
+/-- **Theorem 4.8 (Zero mean)**: `E[ξ_N] = 0` for all `N ≥ 1`. -/
 theorem integral_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) {h : ℝ} (hh : 0 < h) (θ α : ℝ)
@@ -318,7 +318,7 @@ theorem integral_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm :
   exact Finset.sum_eq_zero fun i _ ↦ by
     rw [integral_const_mul, mmfbmProcess_integral_eval hB, mul_zero]
 
-/-- **Theorem `th:indincr` (`eq:covxi`, ordered case)**: for `1 ≤ N₂ ≤ N₃`,
+/-- **Theorem 4.8 (Eq. (4.7), ordered case)**: for `1 ≤ N₂ ≤ N₃`,
 `Cov(ξ_{N₃}, ξ_{N₂}) = v_{N₃}`. -/
 theorem cov_driftErrorSeq_of_le {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -379,7 +379,7 @@ theorem cov_driftErrorSeq_of_le {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm 
       inv_mul_cancel₀ (infoScalar_pos hh hm hH hN₂).ne']
   rw [hmat_assoc, hu₂_dot, mul_one, thetaVariance_def, div_eq_mul_inv]
 
-/-- **Theorem `th:indincr` (`eq:covxi`)**: `Cov(ξ_N, ξ_{N'}) = v_{N ∨ N'}` for all `N, N' ≥ 1`. -/
+/-- **Theorem 4.8 (Eq. (4.7))**: `Cov(ξ_N, ξ_{N'}) = v_{N ∨ N'}` for all `N, N' ≥ 1`. -/
 theorem cov_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) {h : ℝ} (hh : 0 < h) (θ α : ℝ)
@@ -392,7 +392,7 @@ theorem cov_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < 
   · rw [max_eq_right hle, covariance_comm]
     exact cov_driftErrorSeq_of_le hm hH hB hh θ α hN hle
 
-/-- **Theorem `th:indincr` (`eq:covxi`, expectation form)**:
+/-- **Theorem 4.8 (Eq. (4.7), expectation form)**:
 `E[ξ_N ξ_{N'}] = v_{N ∨ N'}` for all `N, N' ≥ 1`. -/
 theorem integral_mul_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -408,7 +408,7 @@ theorem integral_mul_driftErrorSeq {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (
     integral_driftErrorSeq hm hH hB hh θ α hN', mul_zero, sub_zero] at hcov
   exact hcov
 
-/-- **Theorem `th:indincr` (Uncorrelatedness of centered increments)**:
+/-- **Theorem 4.8 (Uncorrelatedness of centered increments)**:
 for `1 ≤ N₁ ≤ N₂ ≤ N₃ ≤ N₄`, `Cov(ξ_{N₄} - ξ_{N₃}, ξ_{N₂} - ξ_{N₁}) = 0`. -/
 theorem cov_driftErrorSeq_incr_eq_zero {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -429,7 +429,7 @@ theorem cov_driftErrorSeq_incr_eq_zero {Ω : Type*} [MeasurableSpace Ω] {m : �
     max_eq_left hN₂₃, max_eq_left (hN₁₂.trans hN₂₃)]
   ring
 
-/-- **Theorem `th:indincr` (Uncorrelatedness of estimator increments)**:
+/-- **Theorem 4.8 (Uncorrelatedness of estimator increments)**:
 for `1 ≤ N₁ ≤ N₂ ≤ N₃ ≤ N₄`, `Cov(θ̂^{(N₄)} - θ̂^{(N₃)}, θ̂^{(N₂)} - θ̂^{(N₁)}) = 0`. -/
 theorem cov_thetaHat_incr_eq_zero {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -450,7 +450,7 @@ theorem cov_thetaHat_incr_eq_zero {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (h
   rw [h1, h2]
   exact cov_driftErrorSeq_incr_eq_zero hm hH hB hh θ α hN₁ hN₁₂ hN₂₃ hN₃₄
 
-/-- **Theorem `th:indincr` (Mutual independence of centered increments)**:
+/-- **Theorem 4.8 (Mutual independence of centered increments)**:
 for any finite collection of non-overlapping intervals `1 ≤ a_i ≤ b_i` with `b_i ≤ a_j` for
 `i < j`, the increments `(ξ_{b_i} - ξ_{a_i})_{i : Fin k}` are mutually independent. -/
 theorem iIndepFun_driftErrorSeq_incr {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
@@ -498,7 +498,7 @@ theorem iIndepFun_driftErrorSeq_incr {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
   · exact cov_driftErrorSeq_incr_eq_zero hm hH hB hh θ α
       (ha j).1 (ha j).2 (hdisj j i hgt) (ha i).2
 
-/-- **Theorem `th:indincr` (Mutual independence of estimator increments)**:
+/-- **Theorem 4.8 (Mutual independence of estimator increments)**:
 for any finite collection of non-overlapping intervals `1 ≤ a_i ≤ b_i` with `b_i ≤ a_j` for
 `i < j`, the increments `(θ̂^{(b_i)} - θ̂^{(a_i)})_{i : Fin k}` are mutually independent. -/
 theorem iIndepFun_thetaHat_incr {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
@@ -517,7 +517,7 @@ theorem iIndepFun_thetaHat_incr {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm 
   rw [heq]
   exact iIndepFun_driftErrorSeq_incr hm hH hB hh θ α a b ha hdisj
 
-/-- **Theorem `th:indincr` (Pairwise independence of centered increments)**:
+/-- **Theorem 4.8 (Pairwise independence of centered increments)**:
 for `1 ≤ N₁ ≤ N₂ ≤ N₃ ≤ N₄`, `ξ_{N₄} - ξ_{N₃}` and `ξ_{N₂} - ξ_{N₁}` are independent. -/
 theorem indepFun_driftErrorSeq_incr {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -537,7 +537,7 @@ theorem indepFun_driftErrorSeq_incr {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} 
   exact (iIndepFun_driftErrorSeq_incr hm hH hB hh θ α a b ha hdisj).indepFun
     (show (1 : Fin 2) ≠ 0 by decide)
 
-/-- **Theorem `th:indincr` (Pairwise independence of estimator increments)**:
+/-- **Theorem 4.8 (Pairwise independence of estimator increments)**:
 for `1 ≤ N₁ ≤ N₂ ≤ N₃ ≤ N₄`, `θ̂^{(N₄)} - θ̂^{(N₃)}` and `θ̂^{(N₂)} - θ̂^{(N₁)}` are
 independent. -/
 theorem indepFun_thetaHat_incr {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
@@ -640,7 +640,7 @@ end IndependentIncrementsTheorem
 
 section BrownianTimeChangeAndSecondProof
 
-/-- **Corollary `co:tcbm` (Increment variance identity)**: for `1 ≤ N₁ ≤ N₂`,
+/-- **Corollary 4.9 (Increment variance identity)**: for `1 ≤ N₁ ≤ N₂`,
 `Var(ξ_{N₂} - ξ_{N₁}) = v_{N₁} - v_{N₂}`. -/
 theorem variance_driftErrorSeq_sub {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -706,7 +706,7 @@ theorem infoScalar_mono {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     h22, h21, h12, h11] at hquad_nn
   linarith
 
-/-- **Corollary `co:tcbm` (Monotonicity of `v_N`)**: for `1 ≤ N₁ ≤ N₂`,
+/-- **Corollary 4.9 (Monotonicity of `v_N`)**: for `1 ≤ N₁ ≤ N₂`,
 `thetaVariance h H N₂ α ≤ thetaVariance h H N₁ α`. -/
 theorem thetaVariance_antitone {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N₁ N₂ : ℕ} (hN₁ : 1 ≤ N₁) (hN : N₁ ≤ N₂)
@@ -723,7 +723,7 @@ lemma thetaVariance_nonneg_of_pos {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   rw [thetaVariance_def]
   exact div_nonneg (sq_nonneg α) (infoScalar_pos hh hm hH hN).le
 
-/-- **Corollary `co:tcbm`**: the variance sequence `(v_N)_{N ≥ 1}` is nonincreasing with
+/-- **Corollary 4.9**: the variance sequence `(v_N)_{N ≥ 1}` is nonincreasing with
 `v_N → 0`, and there exists a probability space `(Ω_W, P_W)` and a standard Brownian motion
 `W : ℝ≥0 → Ω_W → ℝ` starting identically at `0` with continuous paths such that
 `(θ̂^{(N)} - θ)_{N ≥ 1}` has the exact same law on `ℕ → ℝ` (product σ-algebra) as
@@ -804,7 +804,7 @@ theorem exists_brownian_timeChange_law {Ω : Type*} [MeasurableSpace Ω] {m : �
   rw [Measure.map_congr hpath_ae, hlaw₁, ← hlaw₂]
 
 /-- Measurability of the convergence-to-zero set `{x : ℕ → ℝ | Tendsto x atTop (𝓝 0)}` in the
-product σ-algebra on `ℕ → ℝ` (`Remark \ref{re:secondproof}`). -/
+product σ-algebra on `ℕ → ℝ` (Remark 4.10). -/
 theorem measurableSet_tendsto_zero :
     MeasurableSet {x : ℕ → ℝ | Tendsto x atTop (𝓝 0)} := by
   have heq : {x : ℕ → ℝ | Tendsto x atTop (𝓝 0)} =
@@ -829,9 +829,9 @@ theorem measurableSet_tendsto_zero :
   rw [hset]
   exact measurableSet_ball.preimage (measurable_pi_apply k)
 
-/-- **Remark `re:secondproof`**: second, moment-free proof of strong consistency `θ̂^{(N)} → θ`
+/-- **Remark 4.10**: second, moment-free proof of strong consistency `θ̂^{(N)} → θ`
 almost surely as `N → ∞`, deduced directly from the sequence-space Brownian time-change law
-identity (`Corollary \ref{co:tcbm}`) and path continuity of Brownian motion at `0`. -/
+identity (Corollary 4.9) and path continuity of Brownian motion at `0`. -/
 theorem ae_tendsto_thetaHat_of_brownian_timeChange {Ω : Type*} [MeasurableSpace Ω]
     {m : ℕ} (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H)
     {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω} (hB : IsMultiMixedFbmFamily H B P)
@@ -882,8 +882,8 @@ end BrownianTimeChangeAndSecondProof
 
 section DependentDataContrastAndWitness
 
-/-- **Remark `re:indincrcomment` (Positive lag-1 increment covariance of observed process)**:
-under `Assumption \ref{as:main}` (`H_r ∈ (1/2, 1)`) and `α ≠ 0`, consecutive increments
+/-- **Remark 4.11 (Positive lag-1 increment covariance of observed process)**:
+under Assumption 2.1 (`H_r ∈ (1/2, 1)`) and `α ≠ 0`, consecutive increments
 `Z(t_2) - Z(t_1)` and `Z(t_1) - Z(t_0)` of the observed process are strictly positively
 correlated (`Cov > 0`), in contrast to the uncorrelated/independent increments of `θ̂^{(N)}`. -/
 theorem cov_observed_incr_pos_of_longMemory {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
@@ -934,8 +934,8 @@ theorem cov_observed_incr_pos_of_longMemory {Ω : Type*} [MeasurableSpace Ω] {m
   have hα2 : 0 < α * α := mul_self_pos.mpr hα
   nlinarith
 
-/-- **Remark `re:indincrcomment` (Non-independence of observed increments)**:
-under `Assumption \ref{as:main}` and `α ≠ 0`, consecutive increments `Z(t_2) - Z(t_1)` and
+/-- **Remark 4.11 (Non-independence of observed increments)**:
+under Assumption 2.1 and `α ≠ 0`, consecutive increments `Z(t_2) - Z(t_1)` and
 `Z(t_1) - Z(t_0)` of the observed process are not independent. -/
 theorem not_indepFun_observed_incr_of_longMemory {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : IsLongMemoryHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ}
@@ -1022,8 +1022,8 @@ private lemma exists_measurable_isFractionalBrownianMotion {H : ℝ} (hH0 : 0 < 
     exact hX_cont ω
   exact ⟨P, hP, Y, hY_meas, hX_fbm.congr hY_mod hY_cont⟩
 
-/-- Unconditional nontrivial witness inhabiting `Theorem \ref{th:indincr}`,
-`Corollary \ref{co:tcbm}`, `Remark \ref{re:secondproof}`, and `Remark \ref{re:indincrcomment}`
+/-- Unconditional nontrivial witness inhabiting Theorem 4.8,
+Corollary 4.9, Remark 4.10, and Remark 4.11
 simultaneously. -/
 theorem exists_witness_independentIncrements :
     ∃ (h : ℝ) (m : ℕ) (H : Fin m → ℝ) (θ α : ℝ),

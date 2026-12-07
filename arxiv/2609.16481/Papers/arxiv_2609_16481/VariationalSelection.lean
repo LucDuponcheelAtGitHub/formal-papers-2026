@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zhibo Cheng, Yuchao He, Sunan Wang, Yonghui Xia, "Finite inverse nodal problems for singular
 weighted Sturm--Liouville equations: variational selection and spectral matching",
-arXiv:2609.16481 (v1), https://arxiv.org/abs/2609.16481. Original paper copyright (c) 2026
+arXiv:2609.16481 (v2), https://arxiv.org/abs/2609.16481. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ nonlinearity signs, boundary behavior, exact subinterval zero counts, and the ma
 identity, and the $L^p_w$--$L^{2p^\dagger}_w$ norm identity under standard Lean axioms, from
 Zhibo Cheng, Yuchao He, Sunan
 Wang, and Yonghui Xia, *Finite inverse nodal problems for singular weighted Sturm--Liouville
-equations: variational selection and spectral matching* (`arXiv:2609.16481v1`,
+equations: variational selection and spectral matching* (`arXiv:2609.16481v2`,
 `radial_inverse_nodal260916.tex`).
 
 ## Main declarations
@@ -48,7 +48,7 @@ equations: variational selection and spectral matching* (`arXiv:2609.16481v1`,
 ## Source correspondence & errata
 
 Corresponds to `radial_inverse_nodal260916.tex`
-(`arXiv:2609.16481v1`), Section 4 (`\label{sec:variational}`, lines 1643--1842).
+(`arXiv:2609.16481v2`), Section 4 (`\label{sec:variational}`, lines 1643--1842).
 Source discrepancies: None.
 -/
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Stephen Fiske, "Dynamic Level
-   Sets", arXiv:2602.22530 (v1), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
+   Sets", arXiv:2602.22530 (v2), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2602_22530.MinskySelfModifiable
 
 This module proves the dynamical-system comparison theorems, de Leeuw–Moore–Shannon–Shapiro
 probabilistic Turing machine escape results, and Shannon perfect secrecy theorems across Sections
-4 and 6–8 of Michael Stephen Fiske, *Dynamic Level Sets* (`arXiv:2602.22530v1`):
+4 and 6–8 of Michael Stephen Fiske, *Dynamic Level Sets* (`arXiv:2602.22530v2`):
 
 1. **Dynamical and Computational Separations (Sections 4 & 7)**:
    - Computable parametric family separation (`realization_ne_parametric_of_computable`,

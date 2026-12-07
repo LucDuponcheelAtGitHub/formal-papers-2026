@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Operational Dispatch Model and Affinely Adaptive Robust Counterpart
 
 This module formalizes Section 4 ("Operational Model") and Appendix B.2 ("Proof of
-Proposition 3 (AARC derivation)") of *Robust Optimization for Green Ammonia Production*,
+Proposition 4.1 (AARC derivation)") of *Robust Optimization for Green Ammonia Production*,
 establishing the rolling-horizon operational dispatch formulation, affine and stage-wise affine
 decision rules, the ellipsoidal--box forecast-error uncertainty set, epigraph and generic linear
 constraint representations, the exact affinely adaptive robust counterpart (AARC) equivalence,
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2606_08335
 
 open scoped Matrix MatrixOrder
 
-@[expose] public section
+public section
 
 /-! ### Operational index, rolling-horizon parameters, and affine rule structures -/
 
@@ -78,17 +78,17 @@ structure OperationalData (T : ℕ) where
   wH2Init : ℝ
   /-- Installed capacities `K_k` fixed from the strategic design problem. -/
   K : Component → ℝ
-  /-- Hourly battery retention factor `\delta_b`. -/
+  /-- Yearly battery degradation factor `\delta_b`. -/
   deltaB : ℝ
   /-- Annual electrolyzer efficiency degradation factor `\delta_e`. -/
   deltaE : ℝ
   /-- Strategic horizon year index `y` for degradation scaling `\delta_e^y`. -/
   yearIdx : ℕ
-  /-- Hours per year (`8760`) for annual production target scaling. -/
+  /-- Hours per year (`8760`) for hourly capacity scaling. -/
   hoursYear : ℝ
   /-- Battery round-trip efficiency `\eta_{\mathrm{RTE}}`. -/
   etaRTE : ℝ
-  /-- Haber-Bosch heat-recovery efficiency `\eta_{\mathrm{heat}}`. -/
+  /-- Battery heat-loss efficiency `\eta_{\mathrm{heat}}`. -/
   etaHeat : ℝ
   /-- Maximum fractional state of charge `S^{\max}_b` of the battery. -/
   sBMax : ℝ
@@ -118,11 +118,11 @@ structure OperationalData (T : ℕ) where
   lambdaHBMin : ℝ
   /-- Haber-Bosch electric heater ratio `\lambda^e_{\mathrm{HB}}`. -/
   lambdaHBE : ℝ
-  /-- Battery energy-to-power ratio `k_b`. -/
+  /-- Battery storage reward coefficient `k_B` in the rolling-horizon objective. -/
   kB : ℝ
-  /-- Hydrogen storage duration ratio `k_h`. -/
+  /-- Hydrogen storage reward coefficient `k_H` in the rolling-horizon objective. -/
   kH : ℝ
-  /-- Big-`M` grid power import bound `M_{\mathrm{grid}}`. -/
+  /-- Grid-import penalty `M_{\mathrm{grid}}` in the rolling-horizon objective. -/
   mGrid : ℝ
   /-- Joint forecast-error covariance matrix `\Sigma` over `(source, t)`. -/
   sigma : Matrix (OperationalIndex T) (OperationalIndex T) ℝ
@@ -172,9 +172,9 @@ structure StageWiseAffineRule (T : ℕ) where
 structure GenericConstraint (T : ℕ) where
   /-- Nominal capacity coefficient vector `\bar{a}_l`. -/
   aBar : Component → ℝ
-  /-- Solar capacity uncertainty sensitivity `\Delta\psi_{l,\mathrm{solar}}`. -/
+  /-- Epigraph indicator `\delta^\psi_l` (`1` for the epigraph objective row, `0` otherwise). -/
   deltaPsi : ℝ
-  /-- Wind capacity uncertainty sensitivity `\Delta e_{l,\mathrm{wind}}`. -/
+  /-- Energy-balance indicator `\delta^e_l` (`1` / signed for energy balance, `0` otherwise). -/
   deltaE : ℝ
   /-- Hour index `t` at which the uncertainty perturbation acts. -/
   tEnergy : Fin T
@@ -284,8 +284,8 @@ theorem OperationalNominalFeasible_def {T : ℕ} (D : OperationalData T)
       (∀ t : Fin T, D.lambdaHBMin * D.K .hb / D.hoursYear ≤ V.w .nh3 t) ∧
       (∀ t : Fin T, D.lambdaHBMin * D.K .hb / (D.hoursYear * D.phiENH3) + D.lambdaHBE * D.K .hb ≤
         V.x .hb t + V.x .bOutHB t) ∧
-      ((∀ i t, 0 ≤ V.x i t) ∧ (∀ j t, 0 ≤ V.w j t) ∧ (∀ t, 0 ≤ V.xGrid t)) := by
-  rw [OperationalNominalFeasible]
+      ((∀ i t, 0 ≤ V.x i t) ∧ (∀ j t, 0 ≤ V.w j t) ∧ (∀ t, 0 ≤ V.xGrid t)) :=
+  (Iff.rfl : OperationalNominalFeasible D vSolar vWind V ↔ _)
 
 /-- Rolling-horizon operational objective rewarding ammonia production and battery/hydrogen
 storage inventories throughout the horizon while penalizing external grid electricity imports. -/
@@ -297,13 +297,13 @@ noncomputable def operationalObjective {T : ℕ} (D : OperationalData T) (V : Op
 theorem operationalObjective_def {T : ℕ} (D : OperationalData T) :
     operationalObjective D = fun V ↦ ∑ t : Fin T,
       (V.w .nh3 t + D.kB * V.x .bStore t + D.kH * V.w .h2Store t - D.mGrid * V.xGrid t) := by
-  ext V; rw [operationalObjective]
+  ext V; exact (by rw [operationalObjective] : operationalObjective D V = _)
 
 @[simp, grind =]
 theorem operationalObjective_apply {T : ℕ} (D : OperationalData T) (V : OperationalVars T) :
     operationalObjective D V = ∑ t : Fin T,
       (V.w .nh3 t + D.kB * V.x .bStore t + D.kH * V.w .h2Store t - D.mGrid * V.xGrid t) := by
-  rw [operationalObjective]
+  exact (by rw [operationalObjective] : operationalObjective D V = _)
 
 /-- Minimum nonnegative grid electricity import required to satisfy the operational energy balance
 at time `t` under realized capacity factors `(vSolar, vWind)`. -/
@@ -315,14 +315,14 @@ theorem minRequiredGridIntake_def {T : ℕ} (D : OperationalData T) (vSolar vWin
     (x : ElecFlow → Fin T → ℝ) :
     minRequiredGridIntake D vSolar vWind x = fun t ↦
       max 0 ((∑ i ∈ outflowSet, x i t) - (vSolar t * D.K .solar + vWind t * D.K .wind)) := by
-  ext t; rw [minRequiredGridIntake]
+  ext t; exact (by rw [minRequiredGridIntake] : minRequiredGridIntake D vSolar vWind x t = _)
 
 @[simp, grind =]
 theorem minRequiredGridIntake_apply {T : ℕ} (D : OperationalData T) (vSolar vWind : Fin T → ℝ)
     (x : ElecFlow → Fin T → ℝ) (t : Fin T) :
     minRequiredGridIntake D vSolar vWind x t =
       max 0 ((∑ i ∈ outflowSet, x i t) - (vSolar t * D.K .solar + vWind t * D.K .wind)) := by
-  rw [minRequiredGridIntake]
+  exact (by rw [minRequiredGridIntake] : minRequiredGridIntake D vSolar vWind x t = _)
 
 /-- Satisfying both the operational energy-balance inequality and nonnegativity `0 ≤ xg` at time
 `t` is equivalent to `minRequiredGridIntake D vSolar vWind x t ≤ xg`. -/
@@ -343,13 +343,13 @@ noncomputable def FullAffineRule.evalX {T : ℕ} (rule : FullAffineRule T)
 theorem FullAffineRule.evalX_def {T : ℕ} (rule : FullAffineRule T) :
     rule.evalX = fun u i t ↦
       rule.zX i t + ∑ idx : OperationalIndex T, rule.vX i t idx * u idx := by
-  ext u i t; rw [FullAffineRule.evalX]
+  ext u i t; exact (by rw [FullAffineRule.evalX] : rule.evalX u i t = _)
 
 @[simp, grind =]
 theorem FullAffineRule.evalX_apply {T : ℕ} (rule : FullAffineRule T)
     (u : OperationalIndex T → ℝ) (i : ElecFlow) (t : Fin T) :
     rule.evalX u i t = rule.zX i t + ∑ idx : OperationalIndex T, rule.vX i t idx * u idx := by
-  rw [FullAffineRule.evalX]
+  exact (by rw [FullAffineRule.evalX] : rule.evalX u i t = _)
 
 /-- Evaluates the mass-flow affine decision rule `z_w + V_w u` at perturbation `u`. -/
 noncomputable def FullAffineRule.evalW {T : ℕ} (rule : FullAffineRule T)
@@ -359,13 +359,13 @@ noncomputable def FullAffineRule.evalW {T : ℕ} (rule : FullAffineRule T)
 theorem FullAffineRule.evalW_def {T : ℕ} (rule : FullAffineRule T) :
     rule.evalW = fun u j t ↦
       rule.zW j t + ∑ idx : OperationalIndex T, rule.vW j t idx * u idx := by
-  ext u j t; rw [FullAffineRule.evalW]
+  ext u j t; exact (by rw [FullAffineRule.evalW] : rule.evalW u j t = _)
 
 @[simp, grind =]
 theorem FullAffineRule.evalW_apply {T : ℕ} (rule : FullAffineRule T)
     (u : OperationalIndex T → ℝ) (j : MassFlow) (t : Fin T) :
     rule.evalW u j t = rule.zW j t + ∑ idx : OperationalIndex T, rule.vW j t idx * u idx := by
-  rw [FullAffineRule.evalW]
+  exact (by rw [FullAffineRule.evalW] : rule.evalW u j t = _)
 
 /-- Embeds a stage-wise affine policy into `FullAffineRule T` by setting off-stage entries of
 `V_x` and `V_w` (`t' ≠ t`) to zero. -/
@@ -379,11 +379,13 @@ def StageWiseAffineRule.toFull {T : ℕ} (sw : StageWiseAffineRule T) : FullAffi
 
 @[simp]
 theorem StageWiseAffineRule.toFull_zX {T : ℕ} (sw : StageWiseAffineRule T) :
-    sw.toFull.zX = sw.zX := by rw [StageWiseAffineRule.toFull]
+    sw.toFull.zX = sw.zX := by
+  exact (by rw [StageWiseAffineRule.toFull] : sw.toFull.zX = _)
 
 @[simp]
 theorem StageWiseAffineRule.toFull_zW {T : ℕ} (sw : StageWiseAffineRule T) :
-    sw.toFull.zW = sw.zW := by rw [StageWiseAffineRule.toFull]
+    sw.toFull.zW = sw.zW := by
+  exact (by rw [StageWiseAffineRule.toFull] : sw.toFull.zW = _)
 
 /-- Stage-wise electricity evaluation recovers `z_i^t + V_x^{(i,t),(s,t)} u_s^t +
 V_x^{(i,t),(w,t)} u_w^t`. -/
@@ -391,7 +393,7 @@ theorem StageWiseAffineRule.toFull_evalX {T : ℕ} (sw : StageWiseAffineRule T)
     (u : OperationalIndex T → ℝ) (i : ElecFlow) (t : Fin T) :
     sw.toFull.evalX u i t =
       sw.zX i t + sw.vXSolar i t * u (.solar, t) + sw.vXWind i t * u (.wind, t) := by
-  rw [FullAffineRule.evalX_apply, StageWiseAffineRule.toFull, Fintype.sum_prod_type]
+  rw [FullAffineRule.evalX_apply sw.toFull, StageWiseAffineRule.toFull, Fintype.sum_prod_type]
   simp only [sum_operationalSource, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
     ite_true]
   ring
@@ -402,7 +404,7 @@ theorem StageWiseAffineRule.toFull_evalW {T : ℕ} (sw : StageWiseAffineRule T)
     (u : OperationalIndex T → ℝ) (j : MassFlow) (t : Fin T) :
     sw.toFull.evalW u j t =
       sw.zW j t + sw.vWSolar j t * u (.solar, t) + sw.vWWind j t * u (.wind, t) := by
-  rw [FullAffineRule.evalW_apply, StageWiseAffineRule.toFull, Fintype.sum_prod_type]
+  rw [FullAffineRule.evalW_apply sw.toFull, StageWiseAffineRule.toFull, Fintype.sum_prod_type]
   simp only [sum_operationalSource, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
     ite_true]
   ring
@@ -422,11 +424,13 @@ theorem forecastVec_def {T : ℕ} (D : OperationalData T) :
 
 @[simp, grind =]
 theorem forecastVec_solar {T : ℕ} (D : OperationalData T) (t : Fin T) :
-    forecastVec D (.solar, t) = D.vBarSolar t := by rw [forecastVec]
+    forecastVec D (.solar, t) = D.vBarSolar t := by
+  exact (by rw [forecastVec] : forecastVec D (.solar, t) = _)
 
 @[simp, grind =]
 theorem forecastVec_wind {T : ℕ} (D : OperationalData T) (t : Fin T) :
-    forecastVec D (.wind, t) = D.vBarWind t := by rw [forecastVec]
+    forecastVec D (.wind, t) = D.vBarWind t := by
+  exact (by rw [forecastVec] : forecastVec D (.wind, t) = _)
 
 /-- Operational ellipsoidal--box uncertainty set `\mathcal{U}` intersecting the capacity-factor
 box `[-\overline{v}, 1 - \overline{v}]` with the centered covariance ellipsoid of radius `Ω`. -/
@@ -436,11 +440,11 @@ def operationalUncertaintySet {T : ℕ} (D : OperationalData T) : Set (Operation
 theorem operationalUncertaintySet_def {T : ℕ} (D : OperationalData T) :
     operationalUncertaintySet D =
       Optimization.ellipsoidalBoxSet D.sigma D.omega (-forecastVec D) (1 - forecastVec D) := by
-  rw [operationalUncertaintySet]
+  exact (by rw [operationalUncertaintySet] : operationalUncertaintySet D = _)
 
 /-- Membership in `operationalUncertaintySet D` is equivalent to `0 ≤ \overline{v} + u ≤ 1`
 coordinate-wise together with `u ∈ Optimization.ellipsoidSet D.sigma D.omega`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_operationalUncertaintySet_iff {T : ℕ} {D : OperationalData T}
     {u : OperationalIndex T → ℝ} :
     u ∈ operationalUncertaintySet D ↔
@@ -499,7 +503,8 @@ theorem operationalEpigraphObjective_def {T : ℕ} (D : OperationalData T)
     (rule : FullAffineRule T) (xGrid : Fin T → ℝ) :
     operationalEpigraphObjective D rule xGrid =
       fun u ↦ operationalObjective D (rule.toOperationalVars xGrid u) := by
-  ext u; rw [operationalEpigraphObjective]
+  ext u
+  exact (by rw [operationalEpigraphObjective] : operationalEpigraphObjective D rule xGrid u = _)
 
 @[simp, grind =]
 theorem operationalEpigraphObjective_apply {T : ℕ} (D : OperationalData T)
@@ -507,7 +512,10 @@ theorem operationalEpigraphObjective_apply {T : ℕ} (D : OperationalData T)
     operationalEpigraphObjective D rule xGrid u = ∑ t : Fin T,
       (rule.evalW u .nh3 t + D.kB * rule.evalX u .bStore t +
         D.kH * rule.evalW u .h2Store t - D.mGrid * xGrid t) := by
-  rw [operationalEpigraphObjective, operationalObjective_apply, FullAffineRule.toOperationalVars]
+  exact (by
+    rw [operationalEpigraphObjective, operationalObjective_apply,
+      FullAffineRule.toOperationalVars] :
+    operationalEpigraphObjective D rule xGrid u = _)
 
 /-- Epigraph reformulation: when `operationalUncertaintySet D` is nonempty, the worst-case
 objective over `u ∈ operationalUncertaintySet D` is attained and satisfies `min_{u ∈ U} f(u) ≥ ψ`
@@ -562,7 +570,7 @@ theorem dotProduct_constraintKSource {T : ℕ} (D : OperationalData T) (t : Fin 
   simp only [dotProduct, Fintype.sum_prod_type, sum_operationalSource, constraintKSource_solar,
     constraintKSource_wind, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-/-- Left-hand side of the generic operational constraint `(21)` evaluated at perturbation `u`:
+/-- Left-hand side of the generic operational constraint `(20)` evaluated at perturbation `u`:
 `\overline{a}_l^\top K + δ_l^ψ ψ + δ_l^e u^\top K_{\mathrm{source}}^t + d_{x,l}^\top x(u) +
 d_{w,l}^\top w(u)`. -/
 noncomputable def genericConstraintLHS {T : ℕ} (D : OperationalData T) (rule : FullAffineRule T)
@@ -577,7 +585,7 @@ theorem genericConstraintLHS_def {T : ℕ} (D : OperationalData T) (rule : FullA
       C.aBar ⬝ᵥ D.K + C.deltaPsi * psi + C.deltaE * (u ⬝ᵥ constraintKSource D C.tEnergy) +
         (∑ i : ElecFlow, ∑ t : Fin T, C.dX i t * rule.evalX u i t) +
         (∑ j : MassFlow, ∑ t : Fin T, C.dW j t * rule.evalW u j t) := by
-  ext u; rw [genericConstraintLHS]
+  ext u; exact (by rw [genericConstraintLHS] : genericConstraintLHS D rule psi C u = _)
 
 @[simp, grind =]
 theorem genericConstraintLHS_apply {T : ℕ} (D : OperationalData T) (rule : FullAffineRule T)
@@ -586,7 +594,7 @@ theorem genericConstraintLHS_apply {T : ℕ} (D : OperationalData T) (rule : Ful
       C.aBar ⬝ᵥ D.K + C.deltaPsi * psi + C.deltaE * (u ⬝ᵥ constraintKSource D C.tEnergy) +
         (∑ i : ElecFlow, ∑ t : Fin T, C.dX i t * rule.evalX u i t) +
         (∑ j : MassFlow, ∑ t : Fin T, C.dW j t * rule.evalW u j t) := by
-  rw [genericConstraintLHS]
+  exact (by rw [genericConstraintLHS] : genericConstraintLHS D rule psi C u = _)
 
 /-- Constant term `c_l = \overline{a}_l^\top K + δ_l^ψ ψ + d_{x,l}^\top z_x + d_{w,l}^\top z_w`
 in the AARC derivation (Appendix B.2). -/
@@ -602,7 +610,7 @@ theorem constraintConstTerm_def {T : ℕ} (D : OperationalData T) (rule : FullAf
       C.aBar ⬝ᵥ D.K + C.deltaPsi * psi +
         (∑ i : ElecFlow, ∑ t : Fin T, C.dX i t * rule.zX i t) +
         (∑ j : MassFlow, ∑ t : Fin T, C.dW j t * rule.zW j t) := by
-  rw [constraintConstTerm]
+  exact (by rw [constraintConstTerm] : constraintConstTerm D rule psi C = _)
 
 /-- Uncertainty coefficient vector `q_l = δ_l^e K_{\mathrm{source}}^t + V_x^\top d_{x,l} +
 V_w^\top d_{w,l}` in the AARC derivation (Appendix B.2). -/
@@ -617,7 +625,7 @@ theorem constraintUncertCoeff_def {T : ℕ} (D : OperationalData T) (rule : Full
     constraintUncertCoeff D rule C = fun idx ↦ C.deltaE * constraintKSource D C.tEnergy idx +
       (∑ i : ElecFlow, ∑ t : Fin T, C.dX i t * rule.vX i t idx) +
       (∑ j : MassFlow, ∑ t : Fin T, C.dW j t * rule.vW j t idx) := by
-  ext idx; rw [constraintUncertCoeff]
+  ext idx; exact (by rw [constraintUncertCoeff] : constraintUncertCoeff D rule C idx = _)
 
 @[simp, grind =]
 theorem constraintUncertCoeff_apply {T : ℕ} (D : OperationalData T) (rule : FullAffineRule T)
@@ -625,7 +633,7 @@ theorem constraintUncertCoeff_apply {T : ℕ} (D : OperationalData T) (rule : Fu
     constraintUncertCoeff D rule C idx = C.deltaE * constraintKSource D C.tEnergy idx +
       (∑ i : ElecFlow, ∑ t : Fin T, C.dX i t * rule.vX i t idx) +
       (∑ j : MassFlow, ∑ t : Fin T, C.dW j t * rule.vW j t idx) := by
-  rw [constraintUncertCoeff]
+  exact (by rw [constraintUncertCoeff] : constraintUncertCoeff D rule C idx = _)
 
 /-- Linear decomposition `genericConstraintLHS D rule psi C u = c_l + q_l ⬝ᵥ u` from Appendix B.2.
 -/
@@ -662,7 +670,7 @@ theorem genericConstraintLHS_eq_const_add_dotProduct {T : ℕ} (D : OperationalD
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hx, hw, hdot]; ring
 
-/-- Robust feasibility of a generic operational constraint `(21)` across all forecast errors in
+/-- Robust feasibility of a generic operational constraint `(20)` across all forecast errors in
 `operationalUncertaintySet D`. -/
 def GenericConstraintRobustFeasible {T : ℕ} (D : OperationalData T) (rule : FullAffineRule T)
     (psi : ℝ) (C : GenericConstraint T) : Prop :=
@@ -671,10 +679,10 @@ def GenericConstraintRobustFeasible {T : ℕ} (D : OperationalData T) (rule : Fu
 theorem GenericConstraintRobustFeasible_def {T : ℕ} (D : OperationalData T)
     (rule : FullAffineRule T) (psi : ℝ) (C : GenericConstraint T) :
     GenericConstraintRobustFeasible D rule psi C ↔
-      ∀ u ∈ operationalUncertaintySet D, genericConstraintLHS D rule psi C u ≤ C.b := by
-  rw [GenericConstraintRobustFeasible]
+      ∀ u ∈ operationalUncertaintySet D, genericConstraintLHS D rule psi C u ≤ C.b :=
+  (Iff.rfl : GenericConstraintRobustFeasible D rule psi C ↔ _)
 
-/-- Instantiation of `GenericConstraint T` for the epigraph objective constraint `(20)` with
+/-- Instantiation of `GenericConstraint T` for the epigraph objective constraint `(19)` with
 `δ_l^ψ = 1` and `δ_l^e = 0` (for horizon `0 < T` supplying `tEnergy := ⟨0, hT⟩`). -/
 noncomputable def epigraphGenericConstraint {T : ℕ} (hT : 0 < T) (D : OperationalData T)
     (xGrid : Fin T → ℝ) : GenericConstraint T where
@@ -763,9 +771,9 @@ theorem energyBalance_iff_genericConstraintRobustFeasible {T : ℕ} (D : Operati
   rw [ha, hx]
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
-/-! ### Proposition 3: Affinely Adaptive Robust Counterpart (AARC) -/
+/-! ### Proposition 4.1: Affinely Adaptive Robust Counterpart (AARC) -/
 
-/-- Affinely adaptive robust counterpart (`(22)`) of a generic operational constraint `(21)` with
+/-- Affinely adaptive robust counterpart (`(21)`) of a generic operational constraint `(20)` with
 `L = -forecastVec D` and `U = 1 - forecastVec D`. -/
 def AARCFeasible {T : ℕ} (D : OperationalData T) (rule : FullAffineRule T) (psi : ℝ)
     (C : GenericConstraint T) : Prop :=
@@ -783,13 +791,13 @@ theorem AARCFeasible_def {T : ℕ} (D : OperationalData T) (rule : FullAffineRul
           (1 - forecastVec D) ⬝ᵥ β - (-forecastVec D) ⬝ᵥ α +
           D.omega *
             ‖WithLp.toLp 2 (CFC.sqrt D.sigma *ᵥ (constraintUncertCoeff D rule C - β + α))‖ ≤
-            C.b := by
-  rw [AARCFeasible]
+            C.b :=
+  (Iff.rfl : AARCFeasible D rule psi C ↔ _)
 
-/-- **Proposition 3 (AARC derivation)**: for positive-semidefinite covariance `D.sigma`,
+/-- **Proposition 4.1 (AARC derivation)**: for positive-semidefinite covariance `D.sigma`,
 robustness parameter `0 ≤ D.omega`, and point forecasts satisfying `0 ≤ forecastVec D ≤ 1` (so
 `L = -forecastVec D ≤ 0 ≤ 1 - forecastVec D = U`), the generic operational robust constraint
-`(21)` holds over `operationalUncertaintySet D` if and only if the second-order cone AARC `(22)`
+`(20)` holds over `operationalUncertaintySet D` if and only if the second-order cone AARC `(21)`
 holds for some nonnegative auxiliary multipliers `α, β ≥ 0`. -/
 theorem proposition_3_aarc_iff {T : ℕ} {D : OperationalData T} (hSigma : D.sigma.PosSemidef)
     (hOmega : 0 ≤ D.omega) (hv0 : 0 ≤ forecastVec D) (hv1 : forecastVec D ≤ 1)

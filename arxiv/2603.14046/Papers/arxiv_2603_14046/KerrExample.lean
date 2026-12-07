@@ -35,7 +35,7 @@ Force-free Electromagnetic Fields* (`arXiv:2603.14046v1`, `Arxiv_macro.tex` line
 * Exact covariant derivative projections `kerrBL_cov_s_s`, `kerrBL_cov_alpha_alpha`,
   `kerrBL_cov_diag_diff`, `kerrBL_cov_cross_sum`, and non-shear-freeness `kerrBL_not_shearFree`.
 * Equipartition rotation domain `kerrBLRotDomain`, angle `kerrBLRotAngle`, equipartition theorem
-  `kerrBL_rotated_equipartition`, and counterexample to the printed sign in eq. (5)/(423)
+  `kerrBL_rotated_equipartition`, and counterexample to the printed sign in Eq. (7) / line 423
   (`errata_kerr_printed_rotangle_not_equipartition`).
 * Post-rotation non-vanishing shear (`kerrBL_rotated_shear_nonzero`), general non-involutivity
   (`kerrBL_rotated_not_both_involutive`), and explicit connected witness showing neither `(l, ŝ)`
@@ -537,7 +537,7 @@ theorem kerrBL_not_shearFree (U : Opens E4) (M a : ℝ) (hU : (U : Set E4) ⊆ k
       (sub_eq_zero.mpr (heq x))
   · exact kerrBL_cov_cross_ne_zero U M a hU f hf x hM ha (hf0 x.1 x.2) hcos (hcross x)
 
-/-! ### 3. Equipartition Rotation Angle, Eq. (5)/(423) Sign Erratum, Non-Involutivity -/
+/-! ### 3. Equipartition Rotation Angle, Line 423 Sign Discrepancy, Non-Involutivity -/
 
 /-- Open Kerr Boyer--Lindquist rotation domain avoiding $\cos\theta = 0$ and $a = 0$. -/
 def kerrBLRotDomain (M a : ℝ) : Opens E4 where
@@ -546,7 +546,7 @@ def kerrBLRotDomain (M a : ℝ) : Opens E4 where
     ((continuous_const.mul (EuclideanSpace.proj 1 : E4 →L[ℝ] ℝ).continuous).mul
       (Real.continuous_cos.comp (EuclideanSpace.proj 2 : E4 →L[ℝ] ℝ).continuous))
 
-@[simp, grind =] theorem mem_kerrBLRotDomain_iff (M a : ℝ) (y : E4) :
+@[grind =] theorem mem_kerrBLRotDomain_iff (M a : ℝ) (y : E4) :
     y ∈ kerrBLRotDomain M a ↔ y ∈ kerrBLDomain M a ∧ 4 * a * y 1 * Real.cos (y 2) ≠ 0 := Iff.rfl
 theorem kerrBLRotDomain_subset (M a : ℝ) : (kerrBLRotDomain M a : Set E4) ⊆ kerrBLDomain M a :=
   fun _ hy ↦ hy.1
@@ -570,7 +570,7 @@ def kerrBLRotAngle (a : ℝ) (y : E4) : ℝ :=
     kerrBLRotAngle a y = (1 / 2 : ℝ) * Real.arctan ((3 * (y 1) ^ 2 - a ^ 2 * Real.cos (y 2) ^ 2) /
       (4 * a * y 1 * Real.cos (y 2))) := by rfl
 
-/-- Printed Example 2 rotation angle with opposite numerator sign (for erratum counterexample). -/
+/-- Printed Example 2 rotation angle (`Arxiv_macro.tex` line 423) with opposite numerator sign. -/
 def kerrBLPrintedAngle (a : ℝ) (y : E4) : ℝ :=
   (1 / 2 : ℝ) * Real.arctan ((a ^ 2 * Real.cos (y 2) ^ 2 - 3 * (y 1) ^ 2) /
     (4 * a * y 1 * Real.cos (y 2)))
@@ -836,7 +836,7 @@ def kerrBLRotPosDomain : Opens E4 where
   is_open' := (isOpen_lt continuous_const (EuclideanSpace.proj 1 : E4 →L[ℝ] ℝ).continuous).inter
     (isOpen_Ioo.preimage (EuclideanSpace.proj 2 : E4 →L[ℝ] ℝ).continuous)
 
-@[simp, grind =] theorem mem_kerrBLRotPosDomain_iff (y : E4) :
+@[grind =] theorem mem_kerrBLRotPosDomain_iff (y : E4) :
     y ∈ kerrBLRotPosDomain ↔ 2 < y 1 ∧ y 2 ∈ Set.Ioo 0 (Real.pi / 2) := Iff.rfl
 
 theorem kerrBLRotPosDomain_subset : (kerrBLRotPosDomain : Set E4) ⊆ kerrBLRotDomain 1 1 := by

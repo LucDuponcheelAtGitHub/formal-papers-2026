@@ -1,5 +1,7 @@
 # Reconstruction and Symmetry of Two-Token Graphs (`arXiv:2610.14135v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Reconstruction and Symmetry of Two-Token Graphs* (`arXiv:2610.14135v1`, `Reconstruction_and_Symmetry_of_Two_Token_Graphs.tex`), covering every definition, construction, lemma, proposition, corollary, theorem, and sharpness example in the paper.
 
 ## Source & Attribution

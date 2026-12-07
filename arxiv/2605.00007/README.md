@@ -1,5 +1,7 @@
 # Mean-Field Path-Integral Diffusion: From Samples to Interacting Agents (`arXiv:2605.00007v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael Chertkov's preprint *Mean-Field Path-Integral Diffusion: From Samples to Interacting Agents* (`arXiv:2605.00007v1`, compiled source `mf_arXiv02_23_26.tex`, dated `2026-02-23`), proved entirely under standard Lean axioms.
 
 ## Source & Attribution

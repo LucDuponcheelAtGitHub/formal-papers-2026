@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import Papers.arxiv_2606_22406.Landscape
 import TauCeti.Probability.Distributions.Gaussian.Transforms
 
 /-!
-# Asymptotic Counterexample to Lemma 4 and Equilibrium Characterization (`arXiv:2606.22406v1`)
+# Asymptotic Counterexample to Lemma 4 and Equilibrium Characterization (`arXiv:2606.22406v2`)
 
 Formalizes an asymptotic counterexample under standard Lean axioms showing that Lemma 4
-(, `AttentionLearningv6.tex:238-240`) and the two-point equilibrium claim
+(`AttentionLearningv6.tex:238-240`) and the two-point equilibrium claim
 `Λ = {ξ_d, -ξ_d}` (`AttentionLearningv6.tex:471`) fail even as `R_m → ∞` and `N_m → ∞` with
 bounded parameters `β = 2`, `θ_d = 2` in every dimension `d ≥ 1` (and every `d ≥ 2` for
 spurious equilibria on `S^{d-1}`).
@@ -49,7 +49,7 @@ spurious equilibria on `S^{d-1}`).
 ## Source correspondence
 
 * `AttentionLearningv6.tex`:
-  - Lemma 4 (, lines 238–240) and equilibrium characterization (line 471),
+  - Lemma 4 (lines 238–240) and equilibrium characterization (line 471),
     refuted asymptotically by `counterexample_lemma4_asymptotic_reduced_deriv_neg`,
     `counterexample_lemma4_asymptotic_any_reduced_profile`, and
     `counterexample_equilibriumSet_ne_pair`.

@@ -56,7 +56,7 @@ Flows Conjecture* (`arXiv:2603.23328` / `arXiv:2603.23328v1`), under standard Le
 
 ## Source correspondence
 
-- `\label{sec:Introduction}`, and Tutte's cubic $5$-flow
+- Section 1 (*Introduction*, Conjectures 1.1--1.3), and Tutte's cubic $5$-flow
   conjecture implication (`gp2-1.tex` lines 147--170): `Sphere2`, `IsEquidistantGreatCircleTriple`,
   `isEquidistantGreatCircleTriple_iff_sum_eq_zero`, `IsSphereNowhereZeroKFlowOn`,
   `IsSphereNowhereZeroKFlow`, `JainSphereNZ5FlowConjecture`,

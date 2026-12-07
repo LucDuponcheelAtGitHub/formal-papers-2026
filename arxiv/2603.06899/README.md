@@ -1,5 +1,7 @@
 # Formalization of *A Gauss–Newton Method with No Additional PDE Solves Beyond Gradient Evaluation for Large-Scale PDE-Constrained Inverse Problems* (`arXiv:2603.06899v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Gradient-Only Gauss–Newton (GOGN) method, its global convergence theory under Wolfe line searches, Tikhonov–Helmholtz smoothing regularizers, $N \times N$ Sherman–Morrison–Woodbury subspace updates, and Gaussian receiver-weighted full-waveform inversion (FWI) data misfits.
 
 ## Source & Attribution

@@ -20,7 +20,7 @@ public import Papers.arxiv_2610_37931.GenHyperbolicPoly
 This module formalizes the $(p, q)$-reduced hyperbolic polynomials
 $\widehat{X}_n^{\langle p, q \rangle}(\mathsf{X}, \mathsf{Y})$ in Section 3 of Bishal Deb,
 *Generalised hyperbolic polynomials: combinatorial interpretation and real-rootedness*
-(`arXiv:2610.37931v2`).
+(`arXiv:2610.37931v1`).
 
 Given $p, q \ge 2$ and $n \ge 0$, let $r_n \in \{0, \dots, p - 1\}$ and
 $s_n \in \{0, \dots, q - 1\}$ be the unique remainders satisfying
@@ -64,7 +64,7 @@ derivation $p \partial_{\mathsf{X}} + q \partial_{\mathsf{Y}}$.
 
 ## Source correspondence
 
-From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v2`, Section 3):
+From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v1`, Section 3):
 * `\label{prop.realrooted}` and `\label{eq.Xhat.recurrences}`: `GenHyperbolic.reducedHypPoly`,
   `GenHyperbolic.reducedHypPoly_succ_pos_pos`, `GenHyperbolic.reducedHypPoly_succ_zero_pos`,
   `GenHyperbolic.reducedHypPoly_succ_pos_zero`, `GenHyperbolic.reducedHypPoly_succ_zero_zero`,

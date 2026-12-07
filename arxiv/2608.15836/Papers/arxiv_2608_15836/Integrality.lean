@@ -32,7 +32,7 @@ of Section 3) of `arXiv:2608.15836` over an arbitrary linearly ordered field `K`
 ## Main results
 
 * `incrementalConstraintMatrix_ghouilaHouri`: Ghouila--Houri row signing for the constraint matrix
-  of (`\label{mod03c}`--`\label{mod03}`).
+  of (Eqs. (4)–(5)).
 * `incrementalConstraintMatrix_isTotallyUnimodular`: `Matrix.IsTotallyUnimodular` for the
   incremental constraint matrix.
 * `exists_optimal_extremePoint_of_nonneg_le`: any minimizer of a linear functional over a
@@ -53,7 +53,7 @@ section TotalUnimodularity
 
 variable {K : Type*} [Field K] [LinearOrder K]
 
-/-- Constraint matrix of the inner incremental constraints (`\label{mod03c}`--`\label{mod03}`)
+/-- Constraint matrix of the inner incremental constraints (Eqs. (4)–(5))
 for a fixed binary first-stage vector `x`. Rows `inl i` encode `∑_j y_{ij} = 1` and row `inr ()`
 encodes `∑_{ij} x_{ij} y_{ij} ≥ r`. -/
 def incrementalConstraintMatrix (inst : RRRSInstance K) (x : ItemIdx inst → K) :
@@ -138,7 +138,7 @@ private theorem mem_range_signType_cast_int {z : ℤ} :
     · exact ⟨SignType.pos, rfl⟩
     · exact ⟨SignType.neg, rfl⟩
 
-/-- The constraint matrix of (`\label{mod03c}`--`\label{mod03}`) is totally unimodular
+/-- The constraint matrix of (Eqs. (4)–(5)) is totally unimodular
 (Section 2 of `arXiv:2608.15836`). -/
 theorem incrementalConstraintMatrix_isTotallyUnimodular (inst : RRRSInstance K)
     (x : ItemIdx inst → K) :

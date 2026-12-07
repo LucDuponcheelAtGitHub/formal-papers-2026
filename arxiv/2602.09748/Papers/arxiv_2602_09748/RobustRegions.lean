@@ -20,7 +20,7 @@ public import Papers.arxiv_2602_09748.RobustCounterfactuals
 Formalization of Section 5.2 (Classification Regions under Robust Counterfactual Queries: relaxed
 and strict RCF uncertainty sets, induced regions, and the `N₁ = N₂` touching-point reformulation)
 of Daan Otto, Jannis Kurtz, Dick den Hertog, and Ilker Birbil, *Linear Model Extraction via Factual
-and Counterfactual Queries* (`arXiv:2602.09748v1`), verified under standard Lean axioms (see
+and Counterfactual Queries* (`arXiv:2602.09748v2`), verified under standard Lean axioms (see
 `Papers.arxiv_2602_09748.PerspectiveBounds` for Lemma 16 and Corollary 17):
 
 1. **Relaxed and strict RCF uncertainty sets**: defines `rcfUncertaintySet` and
@@ -56,7 +56,7 @@ and Counterfactual Queries* (`arXiv:2602.09748v1`), verified under standard Lean
 
 ## Source correspondence
 
-Anchored to `preprint_version.tex` (`arXiv:2602.09748v1`):
+Anchored to `preprint_version.tex` (`arXiv:2602.09748v2`):
 Section 5.2 (`preprint_version.tex:592-635, 656`), uncertainty sets and regions
 (`\label{eq:RCF_J0}`–`\label{eq:RCF_sg}`, `preprint_version.tex:596-635`), and the `N₁ = N₂`
 touching-point reformulation (`preprint_version.tex:656`).

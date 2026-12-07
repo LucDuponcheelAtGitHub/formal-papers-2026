@@ -52,17 +52,15 @@ form.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2609.27120v1`,
-Section `\label{sec:unification}`):
-- Proposition `\label{prop:exponent-selection}` (i)–(iv): `unanimity_preservation_iff`,
+In `main.tex` (`arXiv:2609.27120v1`, Section 6):
+- Proposition 15 (i)–(iv): `unanimity_preservation_iff`,
   `neutral_boundary_iff`, `external_bayesian_iff`, `individualwise_bayesian_iff`.
 - Accidental satisfaction and failure of $W^*_1$ at external Bayesianity:
   `unanimity_uniformWeight`, `external_bayesian_const_likelihood`,
   `individualwise_bayesian_const_likelihood`, `dbciOperator_fails_external_bayesian`.
-- Proposition `\label{thm:kl-opt}` (pointwise order invariance) and Remark
-  `\label{rem:aggregation}`: `expFamilyWeight_le_iff_mul_le_of_nonneg`,
-  `aggregation_breaks_invariance`.
-- Remark `\label{rem:clr}`: `clr`, `clr_def`, `clr_apply`, `clr_sum_eq_zero`, `clr_smul_pos`,
+- Proposition 13 (pointwise order invariance) and Remark 16:
+  `expFamilyWeight_le_iff_mul_le_of_nonneg`, `aggregation_breaks_invariance`.
+- Remark 17: `clr`, `clr_def`, `clr_apply`, `clr_sum_eq_zero`, `clr_smul_pos`,
   `clr_normalizeWeight`, `clr_uniformWeight`, `clr_expFamilyWeight`, `clr_dbciOperator`,
   `clr_geoMean`.
 
@@ -71,7 +69,7 @@ Section `\label{sec:unification}`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -460,6 +458,7 @@ variable {X : Type*}
 
 /-- Centred log-ratio map $\mathrm{clr}(p)(x) = \log p(x) - \frac{1}{|X|} \sum_{y \in X} \log p(y)$
 on a finite outcome space $X$. -/
+@[expose]
 def clr [Fintype X] (p : X → ℝ) (x : X) : ℝ :=
   Real.log (p x) - (∑ y : X, Real.log (p y)) / Fintype.card X
 

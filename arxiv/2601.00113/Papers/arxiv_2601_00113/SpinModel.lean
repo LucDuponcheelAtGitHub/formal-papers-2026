@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sherwin Kouchekian, Razvan Teodorescu, "The
    Lagrangian and symplectic structures of the Kuramoto oscillator model", arXiv:2601.00113
-   (v1), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Generalized Spin Kuramoto Model on `ℝ³` and Global Synchronization Dynamics
 
 This module formalizes Section 3 and Section 3.1 of Kouchekian and Teodorescu
-(`arXiv:2601.00113v1`), covering the generalized mean-field spin Kuramoto equations on `ℝ³`
+(`arXiv:2601.00113v2`), covering the generalized mean-field spin Kuramoto equations on `ℝ³`
 (`thm_extended`, `eq_12`), norm and coplanarity invariance, equivalence to the angular Kuramoto
 model on planar unit spins, order-parameter dynamics (`global`, `solution`, `critical`),
 asymptotic equilibria expansions, equal-frequency monotonicity, and spin-flip kink dynamics

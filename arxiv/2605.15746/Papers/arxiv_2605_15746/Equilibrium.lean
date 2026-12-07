@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nakamura, "The Privacy Subsidy: Kyle's
-   $λ$ under Noise-Perturbed Order-Flow Observation", arXiv:2605.15746 (v1),
+   $λ$ under Noise-Perturbed Order-Flow Observation", arXiv:2605.15746 (v5),
    https://arxiv.org/abs/2605.15746. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

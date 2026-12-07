@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar A. Valenzuela Nuncio, "Compactness via
-   Consistency Properties", arXiv:2609.26509v1, https://arxiv.org/abs/2609.26509. Original paper
+   Consistency Properties", arXiv:2609.26509v2, https://arxiv.org/abs/2609.26509. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.SetTheory.Cardinal.HasCardinalLT
 /-!
 # Sharp Converses, Global Characterization, and Intended-Domain Witness
 
-Establishes the sharp converse directions of Theorem 4 (Compactness) of `arXiv:2609.26509v1`,
+Establishes the sharp converse directions of Theorem 4 (Compactness) of `arXiv:2609.26509v2`,
 combines them with Theorem 4 into a global three-way characterization for regular cardinals `κ`,
 and constructs an unconditional joint intended-domain witness at `(κ, lam, μ) = (ℵ₀, ℵ₁, ℵ₂)`.
 
@@ -37,7 +37,7 @@ and constructs an unconditional joint intended-domain witness at `(κ, lam, μ) 
 
 ## Source correspondence
 
-- Compiled source: `main_1_.tex` (`arXiv:2609.26509v1`),
+- Compiled source: `main_1_.tex` (`arXiv:2609.26509v2`),
   Section 2, Theorem 4 (Compactness). See `README.md#formalization-notes` for formalization notes.
 -/
 

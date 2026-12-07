@@ -22,29 +22,28 @@ in cycle normal form via subgraph-based trace manifolds and induction-ordered tr
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».CycPreProof.isAncestor_of_isAncestor_of_depth_le`,
-  `Papers.«arxiv-2609.26337».CycPreProof.ancestors_comparable`: Tree-ancestor linearity in the
+- `Papers.arxiv_2609_26337.CycPreProof.isAncestor_of_isAncestor_of_depth_le`,
+  `Papers.arxiv_2609_26337.CycPreProof.ancestors_comparable`: Tree-ancestor linearity in the
   finite derivation tree of a cyclic pre-proof.
-- `Papers.«arxiv-2609.26337».structLeCounterexample`,
-  `Papers.«arxiv-2609.26337».structLe_not_antisymm`,
-  `Papers.«arxiv-2609.26337».structLe_not_trans`: Concrete cyclic proof in cycle normal form
+- `Papers.arxiv_2609_26337.structLeCounterexample`,
+  `Papers.arxiv_2609_26337.structLe_not_antisymm`,
+  `Papers.arxiv_2609_26337.structLe_not_trans`: Concrete cyclic proof in cycle normal form
   witnessing that structural connectivity $\le_{\mathcal{P}}$ is neither antisymmetric nor
   transitive.
-- `Papers.«arxiv-2609.26337».prop_traceManifold_iff_orderedTraceManifold`: Equivalence between
+- `Papers.arxiv_2609_26337.prop_traceManifold_iff_orderedTraceManifold`: Equivalence between
   existence of a subgraph-based trace manifold and existence of an ordered trace manifold with
   respect to some induction order.
-- `Papers.«arxiv-2609.26337».thm_orderedTraceManifold_sound`,
-  `Papers.«arxiv-2609.26337».thm_traceManifold_sound`: Every cyclic pre-proof in cycle normal form
+- `Papers.arxiv_2609_26337.thm_orderedTraceManifold_sound`,
+  `Papers.arxiv_2609_26337.thm_traceManifold_sound`: Every cyclic pre-proof in cycle normal form
   admitting an ordered trace manifold or a trace manifold satisfies the trace condition and is a
   cyclic proof.
 
 ## Source correspondence
 
-- `generic-calculus.tex`: `\label{sec:generic-calculus}` (lines
-  46–50).
-- `app-generic-calculuc.tex`: `\label{app:generic-calculus}` (lines
-  337–423: basic cycles, structural connectivity, trace manifolds, induction orders, ordered trace
-  manifolds, equivalence, and cyclic proof soundness).
+- `generic-calculus.tex`: Section 5 (lines 46–50).
+- `app-generic-calculuc.tex`: Appendix B.3 (lines 337–423: basic cycles, structural
+  connectivity, trace manifolds, induction orders, ordered trace manifolds, equivalence, and
+  cyclic proof soundness).
 
 ## Formalization notes
 
@@ -215,7 +214,7 @@ private theorem exCaseApp_premSequent (tag : PremTag) :
     exCaseApp.premSequent tag =
       if tag = .caseRule exRuleP then some exSeqP else none := by
   cases tag with
-  | unary | left | right => rfl
+  | unary | left | right => simp [exCaseApp, RuleApp.premSequent]
   | caseRule r =>
     change (if hr : r ∈ exDefP ∧ r.headPred = exPredP then
       some (casePremise exDefP ∅ ∅ Fin.elim0 r hr.2 []) else none) = _
@@ -669,7 +668,7 @@ theorem prop_traceManifold_iff_orderedTraceManifold (P : CycPreProof Node) :
       Finset.mem_filter.mpr ⟨Finset.mem_univ b, hb⟩
     let compOf : Node → Finset Node := elimComp TM buds
     let ord : InductionOrder P :=
-      { le := fun b₁ b₂ ↦ b₂ ∈ buds ∧ b₁ ∈ compOf b₂
+      { leSet := { p | p.2 ∈ buds ∧ p.1 ∈ compOf p.2 }
         le_refl := fun b hb ↦ ⟨memBuds hb, (elimComp_props TM buds hbuds (memBuds hb)).1⟩
         le_trans := fun _ _ _ ⟨hb₂, h12⟩ ⟨hb₃, h23⟩ ↦
           ⟨hb₃, (elimComp_laminar TM buds hbuds hb₂ hb₃

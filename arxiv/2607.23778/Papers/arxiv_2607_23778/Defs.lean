@@ -13,6 +13,7 @@ module
 public import Mathlib.Combinatorics.Hypergraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.MeasureTheory.Function.ConditionalLExpectation
 public import Mathlib.Probability.Process.HittingTime
 public import TauCeti.Combinatorics.Hypergraph.Basic
 import Mathlib.Data.Multiset.AddSub
@@ -92,8 +93,8 @@ theorem toHypergraph_vertexSet (M : MatchingModel V) :
 /-- A finset is an edge of `M.toHypergraph` iff it belongs to `M.edges`. -/
 @[simp]
 theorem coe_mem_toHypergraph_edgeSet (M : MatchingModel V) {e : Finset V} :
-    (e : Set V) ∈ M.toHypergraph.edgeSet ↔ e ∈ M.edges := by
-  simp [toHypergraph]
+    (e : Set V) ∈ M.toHypergraph.edgeSet ↔ e ∈ M.edges :=
+  ⟨fun ⟨_e', (he' : _e' ∈ M.edges), heq⟩ => Finset.coe_inj.1 heq ▸ he', fun he => ⟨e, he, rfl⟩⟩
 
 /-- Every hyperedge in `M.toHypergraph` is nonempty. -/
 theorem toHypergraph_nonempty_edges (M : MatchingModel V) :
@@ -106,9 +107,8 @@ theorem toHypergraph_nonempty_edges (M : MatchingModel V) :
 def ofSimpleGraph (G : SimpleGraph V) [DecidableRel G.Adj]
     (μ : V → ℝ) (hμ_pos : ∀ v, 0 < μ v) (hμ_sum : ∑ v : V, μ v = 1) : MatchingModel V where
   edges := G.toUniformHypergraph.edges
-  nonempty_edges e he := by
-    have hcard : e.card = 2 := G.toUniformHypergraph.edge_card e he
-    exact Finset.card_pos.1 (by omega)
+  nonempty_edges e he :=
+    Finset.card_pos.1 (by have hcard := G.toUniformHypergraph.edge_card e he; omega)
   arrivalRate := μ
   arrivalRate_pos := hμ_pos
   arrivalRate_sum := hμ_sum
@@ -121,20 +121,16 @@ theorem ofSimpleGraph_toHypergraph (G : SimpleGraph V) [DecidableRel G.Adj]
   cases h : (ofSimpleGraph G μ hμ_pos hμ_sum).toHypergraph
   cases h' : G.toUniformHypergraph.toHypergraph
   congr 1
-  · have h1 : (ofSimpleGraph G μ hμ_pos hμ_sum).toHypergraph.vertexSet = Set.univ := by rfl
+  · have h1 : (ofSimpleGraph G μ hμ_pos hμ_sum).toHypergraph.vertexSet = Set.univ := rfl
     have h2 : G.toUniformHypergraph.toHypergraph.vertexSet = Set.univ :=
       TauCeti.UniformHypergraph.toHypergraph_vertexSet _
-    rw [← h1, h] at h2
-    rw [h'] at h2
-    exact h2.symm
+    rw [← h1, h, h'] at h2; exact h2.symm
   · have h1 : (ofSimpleGraph G μ hμ_pos hμ_sum).toHypergraph.edgeSet =
-        {e | ∃ f ∈ G.toUniformHypergraph.edges, (f : Set V) = e} := by rfl
+        {e | ∃ f ∈ G.toUniformHypergraph.edges, (f : Set V) = e} := rfl
     have h2 : G.toUniformHypergraph.toHypergraph.edgeSet =
         {e | ∃ f ∈ G.toUniformHypergraph.edges, (f : Set V) = e} :=
       TauCeti.UniformHypergraph.toHypergraph_edgeSet _
-    rw [← h1, h] at h2
-    rw [h'] at h2
-    exact h2.symm
+    rw [← h1, h, h'] at h2; exact h2.symm
 
 /-- A pair `{u, v}` is an edge of `ofSimpleGraph G` iff `G.Adj u v`. -/
 @[simp]
@@ -171,7 +167,7 @@ theorem edgeCard_cast_pos (M : MatchingModel V) (e : M.Edge) : (0 : ℝ) < (M.ed
 
 /-- Every hyperedge has cardinality at most `Fintype.card V`. -/
 theorem edgeCard_le_card (M : MatchingModel V) (e : M.Edge) : M.edgeCard e ≤ Fintype.card V :=
-  Finset.card_le_univ e.1
+  Finset.card_le_univ (e : M.Edge).1
 
 /-- `M.edgeCard e` equals the cardinality of the underlying vertex finset `e.1`. -/
 theorem edgeCard_eq_card (M : MatchingModel V) (e : M.Edge) : M.edgeCard e = e.1.card := by rfl
@@ -281,14 +277,16 @@ theorem sum_incPair_eq_sum_edges {β : Type*} [AddCommMonoid β] (M : MatchingMo
     (f : M.IncPair → β) :
     ∑ p : M.IncPair, f p =
       ∑ e : M.Edge, ∑ p ∈ Finset.univ.filter (fun p : M.IncPair => p.edge = e), f p := by
-  rw [← Finset.sum_fiberwise_of_maps_to (g := IncPair.edge) (fun _ _ => Finset.mem_univ _)]
+  rw [← Finset.sum_fiberwise_of_maps_to (g := IncPair.edge (M := M))
+    (fun _ _ => Finset.mem_univ _)]
 
 /-- Partitioning a sum over `M.IncPair` by vertex. -/
 theorem sum_incPair_eq_sum_vertices {β : Type*} [AddCommMonoid β] (M : MatchingModel V)
     (f : M.IncPair → β) :
     ∑ p : M.IncPair, f p =
       ∑ v : V, ∑ p ∈ Finset.univ.filter (fun p : M.IncPair => p.vertex = v), f p := by
-  rw [← Finset.sum_fiberwise_of_maps_to (g := IncPair.vertex) (fun _ _ => Finset.mem_univ _)]
+  rw [← Finset.sum_fiberwise_of_maps_to (g := IncPair.vertex (M := M))
+    (fun _ _ => Finset.mem_univ _)]
 
 /-- The vertex-hyperedge incidence matrix `A = (A_{v, e})_{v ∈ V, e ∈ E}` (`main.tex:211`),
 where `A_{v, e} = 1` if `v ∈ e` and `0` otherwise. -/
@@ -304,14 +302,19 @@ theorem incidenceMatrix_apply (M : MatchingModel V) (v : V) (e : M.Edge) :
 `(A *ᵥ lam) v = ∑ e ∈ univ with v ∈ e, lam e`. -/
 theorem incidenceMatrix_mulVec (M : MatchingModel V) (lam : M.Edge → ℝ) (v : V) :
     M.incidenceMatrix.mulVec lam v =
-      ∑ e ∈ Finset.univ.filter (fun e : M.Edge => v ∈ e.1), lam e := by
-  simp [Matrix.mulVec, dotProduct, Finset.sum_filter]
+      ∑ e ∈ Finset.univ.filter (fun e : M.Edge => v ∈ e.1), lam e :=
+  calc M.incidenceMatrix.mulVec lam v
+      = ∑ e : M.Edge, M.incidenceMatrix v e * lam e := rfl
+    _ = ∑ e ∈ Finset.univ.filter (fun e : M.Edge => v ∈ e.1), lam e := by
+        simp [incidenceMatrix, Finset.sum_filter]
 
 /-- Transpose action of `M.incidenceMatrix` on a vector `y : V → ℝ`:
 `(y ᵥ* A) e = ∑ v ∈ e, y v`. -/
 theorem vecMul_incidenceMatrix (M : MatchingModel V) (y : V → ℝ) (e : M.Edge) :
-    Matrix.vecMul y M.incidenceMatrix e = ∑ v ∈ e.1, y v := by
-  simp [Matrix.vecMul, dotProduct]
+    Matrix.vecMul y M.incidenceMatrix e = ∑ v ∈ e.1, y v :=
+  calc Matrix.vecMul y M.incidenceMatrix e
+      = ∑ v : V, y v * M.incidenceMatrix v e := rfl
+    _ = ∑ v ∈ e.1, y v := by simp [incidenceMatrix]
 
 end MatchingModel
 
@@ -370,7 +373,7 @@ def IsTypeMatching {V : Type*} [Fintype V] [DecidableEq V]
 theorem isTypeMatching_iff {V : Type*} [Fintype V] [DecidableEq V]
     (M : MatchingModel V) (e : M.Edge) (m : BufferState V) :
     IsTypeMatching M e m ↔ ∀ v : V, (m v).card = if v ∈ e.1 then 1 else 0 :=
-  Iff.rfl
+  by rfl
 
 /-- A matching `m` is admissible for buffer `B` if `m_v ≤ B_v` for every class `v`
 (`main.tex:157`). -/
@@ -487,17 +490,19 @@ structure GeneralPolicyRun {V : Type u} [Fintype V] [DecidableEq V]
   buffer_step : ∀ (t : ℕ) (ω : Ω),
     AdmissibleStep M (arrivalBuffer (buffer t ω) (arrival (t + 1) ω) (t + 1)) (buffer (t + 1) ω)
 
-/-- A general policy run is stabilizing if the expected clearing time `E[τ_T]` is finite for every
-`T ≥ 0` (`main.tex:181-185`). -/
+/-- A general policy run is stabilizing if the conditional expected clearing time
+`E[τ_T | ℋ_T]` is almost surely finite for every `T ≥ 0` (`main.tex:181-185`). -/
 def GeneralPolicyRun.IsStabilizing {V : Type*} [Fintype V] [DecidableEq V]
     {M : MatchingModel V} {B₀ : BufferState V} (r : GeneralPolicyRun M B₀) : Prop :=
-  ∀ T : ℕ, ∫⁻ ω, ENat.toENNReal (clearingTime r.buffer T ω) ∂r.P < ∞
+  ∀ T : ℕ, ∀ᵐ ω ∂r.P,
+    r.P⁻[fun ω' => ENat.toENNReal (clearingTime r.buffer T ω') | r.hist T] ω < ∞
 
 /-- Characterization of `GeneralPolicyRun.IsStabilizing`. -/
 theorem GeneralPolicyRun.isStabilizing_iff {V : Type*} [Fintype V] [DecidableEq V]
     {M : MatchingModel V} {B₀ : BufferState V} (r : GeneralPolicyRun M B₀) :
-    r.IsStabilizing ↔ ∀ T : ℕ, ∫⁻ ω, ENat.toENNReal (clearingTime r.buffer T ω) ∂r.P < ∞ :=
-  Iff.rfl
+    r.IsStabilizing ↔ ∀ T : ℕ, ∀ᵐ ω ∂r.P,
+      r.P⁻[fun ω' => ENat.toENNReal (clearingTime r.buffer T ω') | r.hist T] ω < ∞ :=
+  by rfl
 
 /-- A general matching policy on `M` specifies an execution for every initial buffer state `B₀`
 (`main.tex:161-186`). -/
@@ -513,7 +518,7 @@ def IsStabilizable {V : Type*} [Fintype V] [DecidableEq V] (M : MatchingModel V)
 /-- Characterization of `IsStabilizable`. -/
 theorem isStabilizable_iff {V : Type*} [Fintype V] [DecidableEq V] (M : MatchingModel V) :
     IsStabilizable M ↔ ∃ Φ : GeneralPolicy M, ∀ B₀ : BufferState V, (Φ.run B₀).IsStabilizing :=
-  Iff.rfl
+  by rfl
 
 /-- Definition 2.3 (`main.tex:193-203`): a general policy run is size-based if the transition law
 of buffer sizes at step `t + 1` depends only on the past buffer size trajectory and `A_{t+1}`. -/
@@ -609,7 +614,7 @@ theorem admissibleAssignedStep_iff {V : Type*} [Fintype V] [DecidableEq V] (M : 
         (∀ q : M.IncPair, X' q ≤ if q = p then X q + {t} else X q) ∧
         ∀ q : M.IncPair,
           (X' q).card + m q.edge = (X q).card + if q = p then 1 else 0 :=
-  Iff.rfl
+  by rfl
 
 /-- An assignment rate `ν = (ν_{v, e})_{(v, e) ∈ G}` for `M` (`main.tex:230-236`, Definition 3.2):
 `ν_{v, e} ≥ 0` and `∑_{e ∋ v} ν_{v, e} = μ_v` for every vertex `v ∈ V`. -/
@@ -625,7 +630,7 @@ theorem isAssignmentRate_iff {V : Type*} [Fintype V] [DecidableEq V]
       (∀ p : M.IncPair, 0 ≤ ν p) ∧
       ∀ v : V, ∑ p ∈ Finset.univ.filter (fun p : M.IncPair => p.vertex = v), ν p =
         M.arrivalRate v :=
-  Iff.rfl
+  by rfl
 
 /-- Nonnegativity of every coordinate of an assignment rate. -/
 theorem IsAssignmentRate.nonneg {V : Type*} [Fintype V] [DecidableEq V]
@@ -686,7 +691,7 @@ def IsSupport {V : Type*} [Fintype V] [DecidableEq V]
 theorem isSupport_iff {V : Type*} [Fintype V] [DecidableEq V]
     (M : MatchingModel V) (U : Finset M.IncPair) :
     IsSupport M U ↔ ∀ e : M.Edge, ∃ v : V, ∃ hv : v ∈ e.1, (⟨v, e, hv⟩ : M.IncPair) ∉ U :=
-  Iff.rfl
+  by rfl
 
 /-- The empty set `∅` is always a support (since every hyperedge is nonempty). -/
 theorem isSupport_empty {V : Type*} [Fintype V] [DecidableEq V] (M : MatchingModel V) :
@@ -723,7 +728,7 @@ theorem onlCond_iff {V : Type*} [Fintype V] [DecidableEq V] (M : MatchingModel V
       ∀ U : Finset M.IncPair, IsSupport M U →
         ∃ ν : M.IncPair → ℝ, IsAssignmentRate M ν ∧
           ∀ p ∈ U, ν p < edgeRate ν p.edge / (M.edgeCard p.edge : ℝ) :=
-  Iff.rfl
+  by rfl
 
 /-- A reduced assigned count state `c ∈ ℕ^G` satisfying `min_{v ∈ e} c_{v, e} = 0` for every
 hyperedge `e ∈ E` (`main.tex:260-262`). -/
@@ -770,14 +775,11 @@ def support (c : ReducedState M) : Finset M.IncPair :=
 @[simp]
 theorem mem_support (c : ReducedState M) (p : M.IncPair) :
     p ∈ c.support ↔ 0 < c.count p := by
-  simp [support]
+  change p ∈ Finset.univ.filter (fun q : M.IncPair => 0 < c.count q) ↔ _; simp
 
 /-- The support of any reduced state is a support in the sense of Definition 3.3. -/
 theorem support_isSupport (c : ReducedState M) : IsSupport M c.support := by
-  intro e
-  obtain ⟨v, hv, h0⟩ := c.exists_zero e
-  refine ⟨v, hv, ?_⟩
-  simp [h0]
+  intro e; obtain ⟨v, hv, h0⟩ := c.exists_zero e; exact ⟨v, hv, by simp [h0]⟩
 
 /-- Total number of items `‖c‖₁ = ∑_{(v, e) ∈ G} c_{v, e}` in reduced state `c`. -/
 def l1Norm (c : ReducedState M) : ℕ := ∑ p : M.IncPair, c.count p
@@ -788,7 +790,7 @@ theorem l1Norm_eq_sum (c : ReducedState M) : c.l1Norm = ∑ p : M.IncPair, c.cou
 /-- `l1Norm 0 = 0`. -/
 @[simp]
 theorem l1Norm_zero (M : MatchingModel V) : (0 : ReducedState M).l1Norm = 0 := by
-  simp [l1Norm]
+  rw [l1Norm_eq_sum]; exact Finset.sum_eq_zero fun p _ => zero_count M p
 
 /-- `l1Norm c` equals the sum of `c.count p` over `c.support`. -/
 theorem l1Norm_eq_sum_support (c : ReducedState M) :
@@ -802,12 +804,8 @@ theorem l1Norm_eq_sum_support (c : ReducedState M) :
 /-- `l1Norm c = 0` iff `c = 0`. -/
 theorem l1Norm_eq_zero_iff (c : ReducedState M) : c.l1Norm = 0 ↔ c = 0 := by
   constructor
-  · intro h
-    ext p
-    have h0 := Finset.sum_eq_zero_iff.1 h p (Finset.mem_univ p)
-    exact h0
-  · rintro rfl
-    simp [l1Norm]
+  · intro h; ext p; exact (Finset.sum_eq_zero_iff.1 h p (Finset.mem_univ p) : c.count p = 0)
+  · rintro rfl; simp [l1Norm]
 
 /-- Edge count sum `c_e = ∑_{v ∈ e} c_{v, e}` (`main.tex:422`). -/
 def edgeSum (c : ReducedState M) (e : M.Edge) : ℕ :=
@@ -821,12 +819,12 @@ theorem edgeSum_eq_sum (c : ReducedState M) (e : M.Edge) :
 @[simp]
 theorem edgeSum_zero (M : MatchingModel V) (e : M.Edge) :
     (0 : ReducedState M).edgeSum e = 0 := by
-  simp [edgeSum]
+  rw [edgeSum_eq_sum]; exact Finset.sum_eq_zero fun p _ => zero_count M p
 
 /-- `c.edgeSum e = 0` iff every incidence pair on `e` has count `0`. -/
 theorem edgeSum_eq_zero_iff (c : ReducedState M) (e : M.Edge) :
     c.edgeSum e = 0 ↔ ∀ p ∈ Finset.univ.filter (fun p : M.IncPair => p.edge = e), c.count p = 0 :=
-  Finset.sum_eq_zero_iff
+  by rw [edgeSum_eq_sum c]; exact Finset.sum_eq_zero_iff
 
 /-- Reduce an arbitrary nonnegative count vector `f : M.IncPair → ℕ` by subtracting
 `min_{v ∈ e} f_{v, e}` on each hyperedge `e`. -/
@@ -886,7 +884,9 @@ theorem assignMatchFlag_le (c : ReducedState M) (p q : M.IncPair) (hqe : q.edge 
 theorem assignMatchFlag_le_one (c : ReducedState M) (p : M.IncPair) :
     c.assignMatchFlag p ≤ 1 := by
   unfold assignMatchFlag
-  split_ifs <;> omega
+  by_cases h : ∀ q : M.IncPair, q.edge = p.edge → q ≠ p → 0 < c.count q
+  · rw [ite_eq_left h]
+  · rw [ite_eq_right h]; exact Nat.zero_le 1
 
 /-- Explicit coordinate formula for `assignStep c p`. -/
 theorem assignStep_count (c : ReducedState M) (p q : M.IncPair) :
@@ -991,14 +991,14 @@ noncomputable def lyapunovPlus {V : Type*} [Fintype V] [DecidableEq V]
 theorem lyapunovPlus_nonneg {V : Type*} [Fintype V] [DecidableEq V]
     (M : MatchingModel V) (c : M.IncPair → ℝ) : 0 ≤ lyapunovPlus M c := by
   unfold lyapunovPlus
-  exact mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ =>
+  exact mul_nonneg (by norm_num) (Finset.sum_nonneg fun (e : M.Edge) _ =>
     Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
 
 /-- `L_+(0) = 0`. -/
 @[simp]
 theorem lyapunovPlus_zero {V : Type*} [Fintype V] [DecidableEq V] (M : MatchingModel V) :
     lyapunovPlus M 0 = 0 := by
-  simp [lyapunovPlus]
+  rw [lyapunovPlus, Finset.sum_eq_zero fun (e : M.Edge) _ => by simp, mul_zero]
 
 /-- Equivalent variance-form identity for a single edge's contribution to `L_+`:
 `(1/4) ∑_{p, q ∈ A_e} (c_p - c_q)^2 = (1/2)|e| ∑_{p ∈ A_e} c_p^2 - (1/2) (∑_{p ∈ A_e} c_p)^2`. -/
@@ -1045,7 +1045,7 @@ theorem lyapunovPlus_shift_edge {V : Type*} [Fintype V] [DecidableEq V]
     lyapunovPlus M (fun p => if p.edge = e₀ then c p - δ else c p) = lyapunovPlus M c := by
   unfold lyapunovPlus
   congr 1
-  refine Finset.sum_congr rfl fun e _ => ?_
+  refine Finset.sum_congr rfl fun (e : M.Edge) _ => ?_
   refine Finset.sum_congr rfl fun p hp => ?_
   refine Finset.sum_congr rfl fun q hq => ?_
   have hpe : p.edge = e := (Finset.mem_filter.1 hp).2
@@ -1123,7 +1123,7 @@ theorem lyapunovPlusState_eq {V : Type*} [Fintype V] [DecidableEq V]
 /-- `lyapunovPlusState M c ≥ 0`. -/
 theorem lyapunovPlusState_nonneg {V : Type*} [Fintype V] [DecidableEq V]
     (M : MatchingModel V) (c : ReducedState M) : 0 ≤ lyapunovPlusState M c :=
-  lyapunovPlus_nonneg M _
+  lyapunovPlus_nonneg M (fun p => (c.count p : ℝ))
 
 /-- `lyapunovPlusState M 0 = 0`. -/
 @[simp]
@@ -1224,17 +1224,19 @@ structure OnlineAssignmentRun {V : Type u} [Fintype V] [DecidableEq V]
   buffer_step : ∀ (t : ℕ) (ω : Ω),
     AdmissibleAssignedStep M (buffer t ω) (assigned (t + 1) ω) (t + 1) (buffer (t + 1) ω)
 
-/-- An online assignment run is stabilizing if the expected clearing time `E[τ_T]` is finite for
-every `T ≥ 0` (`main.tex:242-246`). -/
+/-- An online assignment run is stabilizing if the conditional expected clearing time
+`E[τ_T | ℋ_T]` is almost surely finite for every `T ≥ 0` (`main.tex:242-246`). -/
 def OnlineAssignmentRun.IsStabilizing {V : Type*} [Fintype V] [DecidableEq V]
     {M : MatchingModel V} {X₀ : AssignedBuffer M} (r : OnlineAssignmentRun M X₀) : Prop :=
-  ∀ T : ℕ, ∫⁻ ω, ENat.toENNReal (clearingTime r.buffer T ω) ∂r.P < ∞
+  ∀ T : ℕ, ∀ᵐ ω ∂r.P,
+    r.P⁻[fun ω' => ENat.toENNReal (clearingTime r.buffer T ω') | r.hist T] ω < ∞
 
 /-- Characterization of `OnlineAssignmentRun.IsStabilizing`. -/
 theorem OnlineAssignmentRun.isStabilizing_iff {V : Type*} [Fintype V] [DecidableEq V]
     {M : MatchingModel V} {X₀ : AssignedBuffer M} (r : OnlineAssignmentRun M X₀) :
-    r.IsStabilizing ↔ ∀ T : ℕ, ∫⁻ ω, ENat.toENNReal (clearingTime r.buffer T ω) ∂r.P < ∞ :=
-  Iff.rfl
+    r.IsStabilizing ↔ ∀ T : ℕ, ∀ᵐ ω ∂r.P,
+      r.P⁻[fun ω' => ENat.toENNReal (clearingTime r.buffer T ω') | r.hist T] ω < ∞ :=
+  by rfl
 
 /-- An online assignment policy specifies an online assignment run for every initial assigned
 buffer state `X₀` (`main.tex:238-246`). -/
@@ -1250,7 +1252,7 @@ def IsOnlineStabilizable {V : Type*} [Fintype V] [DecidableEq V] (M : MatchingMo
 theorem isOnlineStabilizable_iff {V : Type*} [Fintype V] [DecidableEq V] (M : MatchingModel V) :
     IsOnlineStabilizable M ↔
       ∃ Φ : OnlineAssignmentPolicy M, ∀ X₀ : AssignedBuffer M, (Φ.run X₀).IsStabilizing :=
-  Iff.rfl
+  by rfl
 
 /-! ### Reassignment rates and general-policy criterion `(eq:gencond)` (Section 4) -/
 
@@ -1324,7 +1326,7 @@ theorem isLiteralReassignmentRate_iff {V : Type*} [Fintype V] [DecidableEq V]
       (∀ t : ReassignTriple M, 0 ≤ γ t) ∧
       (∀ t : ReassignTriple M, t.srcPair ∉ U → γ t = 0) ∧
       ∀ v : V, ∑ t ∈ Finset.univ.filter (fun t : ReassignTriple M => t.vertex = v), γ t = 1 :=
-  Iff.rfl
+  by rfl
 
 /-- Repaired reassignment rate adapted to support `U` (`main.tex:494-510`):
 `γ ≥ 0`, `γ_{v, e, e'} = 0` for `(v, e) ∉ U`, and global sub-probability normalization
@@ -1343,7 +1345,7 @@ theorem isReassignmentRate_iff {V : Type*} [Fintype V] [DecidableEq V]
       (∀ t : ReassignTriple M, 0 ≤ γ t) ∧
       (∀ t : ReassignTriple M, t.srcPair ∉ U → γ t = 0) ∧
       ∑ t : ReassignTriple M, γ t ≤ 1 :=
-  Iff.rfl
+  by rfl
 
 /-- The zero tuple is always a valid repaired reassignment rate adapted to any support `U`. -/
 theorem isReassignmentRate_zero {V : Type*} [Fintype V] [DecidableEq V]
@@ -1436,7 +1438,7 @@ theorem literalGenCond_iff {V : Type*} [Fintype V] [DecidableEq V] (M : Matching
           ∀ p ∈ U, α * ν p + (1 - α) * netReassignment γ p <
             (α * edgeRate ν p.edge + (1 - α) * edgeNetReassignment γ p.edge) /
               (M.edgeCard p.edge : ℝ) :=
-  Iff.rfl
+  by rfl
 
 /-- Repaired condition `(eq:gencond)` (`main.tex:541-548`) with global sub-probability reassignment
 rates `IsReassignmentRate M U γ`. -/
@@ -1457,7 +1459,7 @@ theorem genCond_iff {V : Type*} [Fintype V] [DecidableEq V] (M : MatchingModel V
           ∀ p ∈ U, α * ν p + (1 - α) * netReassignment γ p <
             (α * edgeRate ν p.edge + (1 - α) * edgeNetReassignment γ p.edge) /
               (M.edgeCard p.edge : ℝ) :=
-  Iff.rfl
+  by rfl
 
 /-! ### Incidence-matrix criterion `(eq:inccond)` and graph criterion `NCOND` (Sections 5–6) -/
 
@@ -1473,7 +1475,7 @@ theorem incCond_iff {V : Type*} [Fintype V] [DecidableEq V] (M : MatchingModel V
       Function.Surjective M.incidenceMatrix.mulVecLin ∧
       ∃ lam : M.Edge → ℝ, (∀ e : M.Edge, 0 < lam e) ∧
         M.incidenceMatrix.mulVec lam = M.arrivalRate :=
-  Iff.rfl
+  by rfl
 
 /-- Graph stability criterion `NCOND` (`main.tex:253-256, 754-756, 791`): for every nonempty
 independent set `I` of a finite simple graph `G`, `μ(I) < μ(N(I))`. -/
@@ -1488,8 +1490,7 @@ theorem nCond_iff {V : Type*} [Fintype V]
     NCond G μ ↔
       ∀ I : Finset V, I.Nonempty → G.IsIndepSet (I : Set V) →
         ∑ u ∈ I, μ u < ∑ v ∈ Finset.univ.filter (fun v : V => ∃ u ∈ I, G.Adj u v), μ v :=
-  Iff.rfl
+  by rfl
 
 end Papers.arxiv_2607_23778
-
 end

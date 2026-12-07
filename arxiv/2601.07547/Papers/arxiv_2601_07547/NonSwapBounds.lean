@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wentu Song, Kui Cai, Tony Q. S. Quek, "On
    the Sequence Reconstruction Problem for the Single-Deletion Two-Substitution Channel",
-   arXiv:2601.07547 (v1), https://arxiv.org/abs/2601.07547. Original paper copyright (c) 2026
+   arXiv:2601.07547 (v2), https://arxiv.org/abs/2601.07547. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ $\big|B^{\mathrm{DS}}_{1,2}(\bm x, \bm x')\big| \le (q^2 - 1) n^2 - (3q^2 + 5q -
 for all non-adjacent-swap sequence pairs $(\bm x, \bm x') \in \Sigma_q^n \times \Sigma_q^n$ with
 $d_{\mathrm{H}}(\bm x, \bm x') \ge 2$ from Sections III.C and IV.A–C of Wentu Song, Kui Cai, and
 Tony Q. S. Quek, *On the Sequence Reconstruction Problem for the Single-Deletion Two-Substitution
-Channel*, `arXiv:2601.07547v1`, combining with Section III.B (`OneSidedSwap.lean`) under standard
+Channel*, `arXiv:2601.07547v2`, combining with Section III.B (`OneSidedSwap.lean`) under standard
 Lean axioms.
 
 ## Main declarations

@@ -16,14 +16,14 @@ import PaperLib.LinearAlgebra.End.RankOne
 import TauCeti.LinearAlgebra.Unimodular
 
 /-!
-# Annihilating Functionals and Trivial Double Commutators with Transvections (`arXiv:2609.17006v1`)
+# Annihilating Functionals and Trivial Double Commutators with Transvections (`arXiv:2609.17006v2`)
 
 This module formalizes the annihilating linear functional construction, its dimension-$2$ sharpness,
 the main trivial double commutator theorem with nonidentity rank-one transvections, its unimodular
 and `LinearEquiv.transvections` refinements, the affirmative unipotence consequence for
 Problem 10.46 of the *Kourovka Notebook* over nonzero commutative rings with identity, and concrete
 witnesses over $\mathbb{Z}/6\mathbb{Z}$ from Ihechukwu Chinyere, *Unipotence of a double commutator
-with transvections* (`arXiv:2609.17006v1`).
+with transvections* (`arXiv:2609.17006v2`).
 
 Given any nonzero commutative ring $R$ with identity, an $R$-module $V$ equipped with a basis $b$
 admitting at least three distinct indices $i, j, k$, and $\sigma \in \mathrm{GL}_R(V)$, we first

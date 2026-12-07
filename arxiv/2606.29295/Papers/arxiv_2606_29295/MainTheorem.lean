@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Damele, "A Schur--Zassenhaus Theorem
-   for Finite Skew Braces", arXiv:2606.29295, https://arxiv.org/abs/2606.29295. Public domain
+   for Finite Skew Braces", arXiv:2606.29295v2, https://arxiv.org/abs/2606.29295. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -432,7 +432,7 @@ private lemma set_eq_of_subset_of_natCard_eq {α : Type*} [Finite α] {S T : Set
   ext x
   rw [← Set.mem_toFinset, heq, Set.mem_toFinset]
 
-/-- **Theorem A (`\label{MainTheorem}`)**: Let `B` be a finite skew left brace and let `I` be an
+/-- **Theorem A**: Let `B` be a finite skew left brace and let `I` be an
 ideal of `B`. If `|I|` and `|B/I|` are coprime, then `I` admits a complement `H` in `B`. -/
 theorem mainTheorem {B : Type*} [SkewLeftBrace B] [Finite B] (I : SkewLeftBrace.Ideal B)
     (hcop : (Nat.card I).Coprime (Nat.card (B ⧸ I.toAddSubgroup))) :

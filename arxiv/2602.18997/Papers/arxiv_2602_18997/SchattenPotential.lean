@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Danil Akhtiamov, Reza Ghane, Omead
    Pooladzandi, Babak Hassibi, "Implicit Bias and Convergence of Matrix Stochastic Mirror
-   Descent", arXiv:2602.18997 (v1), https://arxiv.org/abs/2602.18997. Original paper copyright
+   Descent", arXiv:2602.18997 (v2), https://arxiv.org/abs/2602.18997. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 # Schatten-`p` Regularized Mirror Potentials for Matrix SMD
 
 Formalization of Examples 3 and 4 from *Implicit Bias and Convergence of Matrix Stochastic Mirror
-Descent* (`arXiv:2602.18997v1`): strong convexity, differentiability, global `C²` smoothness for
+Descent* (`arXiv:2602.18997v2`): strong convexity, differentiability, global `C²` smoothness for
 `p ≥ 2` (Example 3), and the nonsingularity characterization of `C²` smoothness and bounded
 Hessians on Bregman sublevel sets for `1 < p < 2` (Example 4).
 

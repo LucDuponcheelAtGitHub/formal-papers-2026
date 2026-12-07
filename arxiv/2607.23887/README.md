@@ -1,5 +1,7 @@
 # A Face-Isolation Proof of the Two-Variable Gaussian Moments Conjecture (`arXiv:2607.23887`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Michael Wilson, *A face-isolation proof of the two-variable Gaussian Moments Conjecture* (`arXiv:2607.23887`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope
@@ -28,7 +30,7 @@ Complete, `sorry`-free Lean 4 formalization of Michael Wilson, *A face-isolation
 - **Title**: *A face-isolation proof of the two-variable Gaussian Moments Conjecture*
 - **Author / Creator**: Michael Wilson
 - **Copyright**: Copyright © 2026 Michael Wilson
-- **Source**: https://arxiv.org/abs/2607.23887 (`arXiv:2607.23887`)
+- **Source**: https://arxiv.org/abs/2607.23887 (`arXiv:2607.23887v1`)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Warranty Disclaimer**: The original work and this adaptation are provided as-is without warranties of any kind (see CC BY 4.0 Section 5, https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Adaptation / Modification Notice**: This directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from the original LaTeX preprint by translating its mathematical definitions, theorem statements, and proofs into machine-checked Lean 4 code.

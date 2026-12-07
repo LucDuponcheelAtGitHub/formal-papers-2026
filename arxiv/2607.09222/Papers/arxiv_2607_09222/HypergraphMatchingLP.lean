@@ -60,7 +60,7 @@ Formalizes the first half of Section 4 (`main/hypergraph_matching.tex`, lines 1�
   lines 21–28): `cliqueLP`, `sum_le_matchingNumber_of_mem_cliqueLP`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_09222
 
@@ -79,6 +79,7 @@ theorem isMatching_singleton_iff {G : UniformHypergraph k V} {e : Finset V} :
 
 /-- The **matching number** of a uniform hypergraph `G`: the maximum cardinality of a matching
 `M ⊆ G.edges`. -/
+@[expose]
 noncomputable def matchingNumber (G : UniformHypergraph k V) : ℕ := by
   classical
   exact (G.edges.powerset.filter G.IsMatching).sup Finset.card
@@ -149,6 +150,7 @@ theorem matchingNumber_eq_zero_iff {G : UniformHypergraph k V} :
 
 /-- A subcollection `K ⊆ G.edges` is an **intersecting family** if every pair of hyperedges in `K`
 has nonempty intersection. -/
+@[expose]
 def IsIntersectingFamily (G : UniformHypergraph k V) (K : Finset (Finset V)) : Prop :=
   K ⊆ G.edges ∧ ∀ e ∈ K, ∀ f ∈ K, ((e : Set V) ∩ (f : Set V)).Nonempty
 
@@ -182,6 +184,7 @@ theorem IsIntersectingFamily.exists_mem_inter {G : UniformHypergraph k V}
 
 /-- A finite vertex set `S : Finset V` is a **hitting set** for a hyperedge family `K` if `S`
 intersects every hyperedge `e ∈ K`. -/
+@[expose]
 def IsHittingSet (K : Finset (Finset V)) (S : Finset V) : Prop :=
   ∀ e ∈ K, ((e : Set V) ∩ (S : Set V)).Nonempty
 
@@ -238,6 +241,7 @@ variable {k : ℕ} {V : Type*}
 
 /-- The standard linear programming relaxation for maximum hypergraph matching on `G`, in the
 edge-variable space `G.edges → ℝ`. -/
+@[expose]
 def matchingLPRelaxation (G : UniformHypergraph k V) : Set (G.edges → ℝ) :=
   {x | (∀ e : G.edges, 0 ≤ x e) ∧
     ∀ v : V, (∑ e : G.edges, Set.indicator {e : G.edges | v ∈ e.1} x e) ≤ 1}
@@ -334,6 +338,7 @@ theorem bddAbove_sum_matchingLPRelaxation (hk : 1 ≤ k) (G : UniformHypergraph 
     _ = (Fintype.card G.edges : ℝ) := by simp
 
 /-- The `{0, 1}` incidence vector of an edge collection `M : Finset (Finset V)` on `G.edges`. -/
+@[expose]
 noncomputable def matchingVec (G : UniformHypergraph k V) (M : Finset (Finset V)) :
     G.edges → ℝ :=
   Set.indicator {e : G.edges | e.1 ∈ M} 1
@@ -501,6 +506,7 @@ theorem sSup_sum_integerHull_eq_matchingNumber (hk : 1 ≤ k) (G : UniformHyperg
 
 /-- The clique-strengthened matching LP relaxation of `G`, obtained by adding all
 intersecting-family inequalities `∑ e ∈ K, x e ≤ 1` to `matchingLPRelaxation G`. -/
+@[expose]
 def cliqueLP (G : UniformHypergraph k V) : Set (G.edges → ℝ) :=
   matchingLPRelaxation G ∩
     {x | ∀ K : Finset (Finset V), IsIntersectingFamily G K →

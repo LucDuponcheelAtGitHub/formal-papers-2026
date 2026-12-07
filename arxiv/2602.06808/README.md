@@ -1,12 +1,14 @@
 # Dynamical Low-Rank Approximation for the Semiclassical Schrödinger Equation with Uncertainties
 
-Lean 4 formalization of **arXiv:2602.06808v1** (*Dynamical low-rank approximation for the semiclassical Schrödinger equation with uncertainties*, by Liu Liu, Limin Xu, and Zhenyi Zhu).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **arXiv:2602.06808v2** (*Dynamical low-rank approximation for the semiclassical Schrödinger equation with uncertainties*, by Liu Liu, Limin Xu, and Zhenyi Zhu).
 
 All declarations live in `namespace Papers.arxiv_2602_06808` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record three minor statement and sign discrepancies noted in **arXiv:2602.06808v1** (*Dynamical low-rank approximation for the semiclassical Schrödinger equation with uncertainties*, Liu Liu, Limin Xu, and Zhenyi Zhu) during Lean 4 formalization, together with their amended formulations and formal witness theorems in `namespace Papers.arxiv_2602_06808`.
+The notes below record three minor statement and sign discrepancies noted in **arXiv:2602.06808v2** (*Dynamical low-rank approximation for the semiclassical Schrödinger equation with uncertainties*, Liu Liu, Limin Xu, and Zhenyi Zhu) during Lean 4 formalization, together with their amended formulations and formal witness theorems in `namespace Papers.arxiv_2602_06808`.
 
 ---
 
@@ -58,10 +60,10 @@ The notes below record three minor statement and sign discrepancies noted in **a
 - **Title**: *Dynamical low-rank approximation for the semiclassical Schrödinger equation with uncertainties*
 - **Author(s)**: Liu Liu, Limin Xu, Zhenyi Zhu
 - **Copyright**: Copyright © 2026 Liu Liu, Limin Xu, Zhenyi Zhu (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2602.06808> (`arXiv:2602.06808v1`, February 2026); `arXiv math.NA (2026)`
+- **Source**: <https://arxiv.org/abs/2602.06808> (`arXiv:2602.06808v2`, February 2026); `arXiv math.NA (2026)`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from `arXiv:2602.06808v1`. Mathematical definitions, statements, and proofs have been translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from `arXiv:2602.06808v2`. Mathematical definitions, statements, and proofs have been translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Boundaries
 
@@ -72,7 +74,7 @@ The notes below record three minor statement and sign discrepancies noted in **a
   - **Observables, conservation & computational complexity** (`DLR.tex` §2.4, `Numerical.tex` §3.1–§3.2): multiplicative separable potentials $V(x,\xi) = V_1(x) V_2(\xi)$, degree-of-freedom dominance bounds $r(N_x + N_\xi + r) < N_x N_\xi$ and $r(N_x + N_\xi + r) < K N_x$, particle density $\rho(t,x,\xi) = |\psi(t,x,\xi)|^2$ and current density $j(t,x,\xi) = \varepsilon\,\mathrm{Im}(\bar{\psi}\nabla_x\psi)$, pointwise quantum continuity equation $\partial_t \rho + \nabla_x \cdot j = 0$, closed-form low-rank expectations $\mathbb{E}[\rho]$ and $\mathbb{E}[j]$, relative $L^2$ error metrics, and the smooth benchmark potentials from Section 3.
   - **Matrix dynamical low-rank background & integrators** (`Appendix.tex`, Theorem A.1, Lemma A.1 & Algorithms 3–4): Stiefel manifold and matrix tangent projector $P(Y)Z = Z V V^{\mathsf{T}} - U U^{\mathsf{T}} Z V V^{\mathsf{T}} + U U^{\mathsf{T}} Z$ bridged to canonical `PaperLib` matrix carriers, forward and converse matrix $K/S/L$ splitting characterizations, projector-splitting integrator (Algorithm 3), and unconventional integrator (Algorithm 4) with thin-QR gauge invariance, rank-$r$ exactness, and first-order consistency.
 - **Excluded empirical material**: Floating-point simulation tables, spatial/collocation grid discretizations, and empirical plots in Section 3 (`Numerical.tex`) are non-theorem numerical benchmarks; all analytical definitions, conservation laws, error functionals, storage-complexity bounds, and benchmark potentials from Section 3 are formalized.
-- **Formalization notes**: Three minor mathematical/typographical statement discrepancies in `arXiv:2602.06808v1` are documented in `## Formalization Notes` together with formal counterexample and repair theorems.
+- **Formalization notes**: Three minor mathematical/typographical statement discrepancies in `arXiv:2602.06808v2` are documented in `## Formalization Notes` together with formal counterexample and repair theorems.
 
 ## Module Map
 

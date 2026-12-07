@@ -36,36 +36,37 @@ Jaan Kristjan Kaasik, *A note on attaining diameter two properties in Lipschitz-
   `Papers.arxiv_2604_05569.unitOscillationPath_def`: piecewise-affine path from `0 : ℝ` to
   `1 : ℝ` traversing `0 → 1 → 0 → 1` with image `[0, 1]` and total variation `3`.
 * `Papers.arxiv_2604_05569.erratum_lemma_molecule_in_slice_counterexample`: counterexample to
-  the stated form of `\label{lemma:molecule_in_slice}`, satisfying all stated hypotheses on the
+  the stated form of Lemma 2.1 (`main.tex:153-209`), satisfying all stated hypotheses on the
   complete length space `Fin 2 → ℝ` while violating the lower bound on `⟨f, m_{u,v}⟩`.
 * `Papers.arxiv_2604_05569.erratum_path_length_ball_cover_counterexample`: counterexample to
-  the ball-cover path-length bound in the proof of `\label{thm:ASD2P_main}` on `ℝ`.
+  the ball-cover path-length bound in the proof of Theorem 2.2 (`main.tex:265-274`, `282-287`)
+  on `ℝ`.
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2, `\label{lemma:molecule_in_slice}` (lines 153–209):
+  * Section 2, Lemma 2.1 (lines 153–209):
     `Papers.arxiv_2604_05569.erratum_lemma_molecule_in_slice_counterexample`.
-  * Section 2, `\label{thm:ASD2P_main}` (lines 265–274 and 282–287):
+  * Section 2, Theorem 2.2 (lines 265–274 and 282–287):
     `Papers.arxiv_2604_05569.erratum_path_length_ball_cover_counterexample`.
 
 ## Formalization Notes
 
 Two statement discrepancies in `main.tex` are witnessed here:
 
-1. **Backtracking paths in `\label{lemma:molecule_in_slice}` (lines 153–209)**: the hypothesis
+1. **Backtracking paths in Lemma 2.1 (lines 153–209)**: the hypothesis
    `d(x, u) < d(x, v)` does not force `u` to precede `v` along `γ`, so
    `d(x, u) + d(u, v) + d(v, y) ≤ L(γ)` can fail. On `Fin 2 → ℝ` with the supremum metric,
    `x = (0, 0)`, `y = (10, 5)`, `u = (5, 5)`, `v = (1, 6)`, `ε = 1 / 10`, `r = 4`,
    `f p = -(p 0)`, and the piecewise-affine path `x → v → u → y` of length `15`, every
    hypothesis holds while `⟨f, m_{u,v}⟩ = -1 ≤ -1 / 2 = 1 - (15 - 9) / 4`.
-2. **Covering a rectifiable path by open balls (`\label{thm:ASD2P_main}`, lines 265–274 and
+2. **Covering a rectifiable path by open balls (Theorem 2.2, lines 265–274 and
    282–287)**: `Im γ ⊆ ⋃ p ∈ F, B(p, R)` does not imply `L(γ) ≤ ∑ p ∈ F, diam(B(p, R))`. On `ℝ`,
    the oscillating path `0 → 1 → 0 → 1` has range `[0, 1] ⊆ B(1 / 2, 3 / 5)` and length `3`,
    strictly exceeding `diam(B(1 / 2, 3 / 5)) = 6 / 5`.
 -/
 
-@[expose] public section
+public section
 
 open Metric Set
 
@@ -130,7 +131,7 @@ private lemma range_concat_subset {X : Type*} [TopologicalSpace X] {n : ℕ}
       (hF (Fin.last n))
 
 /-- The norm-one pointed Lipschitz functional `p ↦ -(p 0)` on `(Fin 2 → ℝ, 0)`. -/
-noncomputable def negFirstCoordLipZero : LipZeroMap (Fin 2 → ℝ) 0 ℝ :=
+@[expose] noncomputable def negFirstCoordLipZero : LipZeroMap (Fin 2 → ℝ) 0 ℝ :=
   LipZeroMap.mkOfIsLipschitz (fun p : Fin 2 → ℝ ↦ -(p 0))
     (by
       refine Metric.isLipschitz_iff_exists_real.mpr ⟨1, zero_le_one, fun p q ↦ ?_⟩
@@ -157,7 +158,7 @@ theorem negFirstCoordLipZero_apply (p : Fin 2 → ℝ) :
 
 /-- Ordered vertices `x = (0, 0)`, `v = (1, 6)`, `u = (5, 5)`, `y = (10, 5)` in `Fin 2 → ℝ`
 for the backtracking path witness. -/
-def backtrackVertices : Fin 4 → (Fin 2 → ℝ) :=
+@[expose] def backtrackVertices : Fin 4 → (Fin 2 → ℝ) :=
   ![fun _ ↦ 0, ![1, 6], ![5, 5], ![10, 5]]
 
 /-- Equational unfolding of `Papers.arxiv_2604_05569.backtrackVertices`. -/
@@ -167,7 +168,7 @@ theorem backtrackVertices_def :
 
 /-- Piecewise-affine path in `Fin 2 → ℝ` from `fun _ ↦ 0` to `![10, 5]` visiting
 `![1, 6]` before `![5, 5]`. -/
-noncomputable def backtrackPath : Path (fun _ : Fin 2 ↦ (0 : ℝ)) ![10, 5] :=
+@[expose] noncomputable def backtrackPath : Path (fun _ : Fin 2 ↦ (0 : ℝ)) ![10, 5] :=
   Path.concat backtrackVertices
     (fun k ↦ Path.segment (backtrackVertices k.castSucc) (backtrackVertices k.succ))
 
@@ -293,7 +294,7 @@ theorem erratum_lemma_molecule_in_slice_counterexample :
     norm_num [ε, r]
 
 /-- Ordered vertices `0, 1, 0, 1` in `ℝ` for the oscillating path witness. -/
-def unitOscillationVertices : Fin 4 → ℝ :=
+@[expose] def unitOscillationVertices : Fin 4 → ℝ :=
   ![0, 1, 0, 1]
 
 /-- Equational unfolding of `Papers.arxiv_2604_05569.unitOscillationVertices`. -/
@@ -302,7 +303,7 @@ theorem unitOscillationVertices_def :
   rfl
 
 /-- Piecewise-affine path in `ℝ` from `0` to `1` traversing `0 → 1 → 0 → 1`. -/
-noncomputable def unitOscillationPath : Path (0 : ℝ) 1 :=
+@[expose] noncomputable def unitOscillationPath : Path (0 : ℝ) 1 :=
   Path.concat unitOscillationVertices
     (fun k ↦ Path.segment (unitOscillationVertices k.castSucc) (unitOscillationVertices k.succ))
 

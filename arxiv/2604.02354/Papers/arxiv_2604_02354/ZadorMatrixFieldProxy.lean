@@ -15,7 +15,6 @@ public import PaperLib.InformationTheory.VectorQuantization.Defs
 public import PaperLib.InformationTheory.VectorQuantization.HypercubeConstant
 public import PaperLib.InformationTheory.VectorQuantization.Mahalanobis
 public import PaperLib.InformationTheory.VectorQuantization.ZadorLower
-public import Papers.arxiv_2604_02354.BregmanDefs
 public import Papers.arxiv_2604_02354.VoronoiHessian
 public import Papers.arxiv_2604_02354.ZadorBregmanProxy
 public import Papers.arxiv_2604_02354.ZadorBregmanProxyAsymptotics
@@ -23,16 +22,18 @@ public import Papers.arxiv_2604_02354.ZadorBregmanStep5
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Papers.arxiv_2604_02354.BregmanDefs
 import Papers.arxiv_2604_02354.Firewall
 
 /-!
 # Matrix-Field Proxy Asymptotics and Uniform Firewall (`Section 6`, `Steps 1–5`)
 
 Develops the hypercube proxy machinery, operator-norm continuity modulus
-(`continuous_toEuclideanCLM_matrix`), uniform ellipticity firewall, and `P` versus `P_m` normalized
-distortion control for the quadratic matrix-field dissimilarity `H_S(ξ, a) = ⟪ξ - a, S(a)(ξ - a)⟫`
-of Section 6 (`thm:ZadorFields`, `Zador_Article.tex:2446-2512`) of Boutoille and Pagès (*Zador
-Theorem for optimal quantization with respect to Bregman divergences*, `arXiv:2604.02354`).
+(`continuous_toEuclideanCLM_matrix`), compact-escape matrix-field firewall, and `P` versus `P_m`
+normalized distortion control for the quadratic matrix-field dissimilarity `H_S(ξ, a) =
+⟪ξ - a, S(a)(ξ - a)⟫` of Section 6 (`thm:ZadorFields`, `Zador_Article.tex:2446-2512`) of Boutoille
+and Pagès (*Zador Theorem for optimal quantization with respect to Bregman divergences*,
+`arXiv:2604.02354`).
 -/
 
 public section
@@ -434,17 +435,125 @@ theorem exists_cell_cover_of_mem_boxClosed' (x0 : EuclideanSpace ℝ (Fin d)) {L
     _ = Real.sqrt d * (L / (2 * (k : ℝ))) := by
       rw [Real.sqrt_mul (Nat.cast_nonneg d), Real.sqrt_sq (by positivity)]
 
-/-- **Uniform Matrix-Field Firewall Lemma**: under uniform lower ellipticity
-`c_ell * ‖v‖^2 ≤ ⟪v, (S x) v⟫` on `U` (`c_ell > 0`), for every compact `K_env ⊆ U` and
-`0 < ϖ < s / 2`, there is a uniform cardinality bound `ν` and finite codebooks
+/-- **Uniform Lower Ellipticity on Compact Subsets**: since `S` is continuous and pointwise
+positive definite on `U`, `S` automatically satisfies uniform lower ellipticity on every compact
+subset `K ⊆ U`. -/
+theorem exists_uniform_ellipticity_on_compact {U K : Set (EuclideanSpace ℝ (Fin d))}
+    {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
+    (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
+    (hKcomp : IsCompact K) (hKU : K ⊆ U) :
+    ∃ c_K : ℝ, 0 < c_K ∧ ∀ x ∈ K, ∀ v : EuclideanSpace ℝ (Fin d),
+      c_K * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ := by
+  by_cases hKne : K.Nonempty
+  · by_cases hd : 0 < d
+    · let S₁ : Set (EuclideanSpace ℝ (Fin d)) := Metric.sphere 0 1
+      let e₀ : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (Pi.single ⟨0, hd⟩ (1 : ℝ))
+      have he₀_mem : e₀ ∈ S₁ := by
+        rw [Metric.mem_sphere, dist_zero_right, EuclideanSpace.norm_eq]
+        simp [e₀, Pi.single_apply]
+      have hS₁_comp : IsCompact S₁ := isCompact_sphere 0 1
+      let f : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ :=
+        fun p ↦ ⟪p.2, (S p.1).toEuclideanLin p.2⟫_ℝ
+      have hf_cont : ContinuousOn f (K ×ˢ S₁) := by
+        have h1 : ContinuousOn (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦
+            Matrix.toEuclideanCLM (𝕜 := ℝ) (S p.1)) (K ×ˢ S₁) :=
+          continuous_toEuclideanCLM_matrix.comp_continuousOn
+            ((hS_cont.mono hKU).comp continuousOn_fst fun _ h ↦ h.1)
+        have h2 : ContinuousOn (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦
+            (S p.1).toEuclideanLin p.2) (K ×ˢ S₁) :=
+          (h1.clm_apply continuousOn_snd).congr fun _ _ ↦ by simp
+        exact continuousOn_snd.inner h2
+      obtain ⟨⟨x₀, v₀⟩, hx₀v₀, hmin⟩ :=
+        (hKcomp.prod hS₁_comp).exists_isMinOn ⟨(hKne.some, e₀), hKne.some_mem, he₀_mem⟩ hf_cont
+      have hv₀_norm : ‖v₀‖ = 1 := by simpa [S₁, Metric.mem_sphere, dist_zero_right] using hx₀v₀.2
+      have hv₀_ne : v₀ ≠ 0 := fun h ↦ by simp [h] at hv₀_norm
+      have hcK_pos : 0 < f (x₀, v₀) := by
+        dsimp only [f]
+        rw [← dotProduct_mulVec_eq_inner_toEuclideanLin]
+        exact (Matrix.posDef_iff_dotProduct_mulVec.mp (hPos x₀ (hKU hx₀v₀.1))).2
+          (fun h ↦ hv₀_ne (WithLp.ofLp_injective 2 h))
+      refine ⟨f (x₀, v₀), hcK_pos, fun x hx v ↦ ?_⟩
+      by_cases hv : v = 0
+      · simp [hv]
+      · have hvn : 0 < ‖v‖ := norm_pos_iff.mpr hv
+        let w : EuclideanSpace ℝ (Fin d) := (‖v‖⁻¹) • v
+        have hw_mem : w ∈ S₁ := by
+          rw [Metric.mem_sphere, dist_zero_right, norm_smul, Real.norm_eq_abs,
+            abs_of_pos (inv_pos.mpr hvn), inv_mul_cancel₀ hvn.ne']
+        have hle : f (x₀, v₀) ≤ f (x, w) := hmin (Set.mk_mem_prod hx hw_mem)
+        dsimp only [f, w] at hle
+        rw [map_smul, real_inner_smul_left, real_inner_smul_right, ← mul_assoc] at hle
+        have hmul := mul_le_mul_of_nonneg_right hle (sq_nonneg ‖v‖)
+        have hcancel : ‖v‖⁻¹ * ‖v‖⁻¹ * ⟪v, (S x).toEuclideanLin v⟫_ℝ * ‖v‖ ^ 2 =
+            ⟪v, (S x).toEuclideanLin v⟫_ℝ := by
+          field_simp [hvn.ne']
+        exact hmul.trans_eq hcancel
+    · have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd
+      subst hd0
+      refine ⟨1, zero_lt_one, fun _ _ v ↦ ?_⟩
+      have hv0 : v = 0 := Subsingleton.elim v 0
+      simp [hv0]
+  · rw [Set.not_nonempty_iff_eq_empty] at hKne
+    exact ⟨1, zero_lt_one, fun _ hx ↦ absurd (hKne ▸ hx) (Set.notMem_empty _)⟩
+
+/-- Uniform lower ellipticity on an open set `U` implies boundary/infinity escape control for
+`matrixFieldCost S` outside compact subsets of `U`. -/
+theorem matrixFieldEscapeControl_of_elliptic {U : Set (EuclideanSpace ℝ (Fin d))}
+    (hU : IsOpen U) {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
+    {c_ell : ℝ} (hc_ell : 0 < c_ell)
+    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
+      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ) :
+    ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x := by
+  intro K hKcomp hKU
+  by_cases hKne : K.Nonempty
+  · obtain ⟨ρ, hρ_pos, hKthick_U⟩ : ∃ ρ : ℝ, 0 < ρ ∧ Metric.cthickening ρ K ⊆ U := by
+      by_cases hUc : Uᶜ.Nonempty
+      · obtain ⟨x_m, hx_m, hmin⟩ :=
+          hKcomp.exists_isMinOn hKne (Metric.continuous_infDist_pt Uᶜ).continuousOn
+        have hinf_pos : 0 < Metric.infDist x_m Uᶜ :=
+          (hU.isClosed_compl.notMem_iff_infDist_pos hUc).mp
+            (Set.notMem_compl_iff.mpr (hKU hx_m))
+        refine ⟨Metric.infDist x_m Uᶜ / 3, by positivity, fun y hy ↦ ?_⟩
+        have hinf_lt : Metric.infEDist y K < ENNReal.ofReal (2 * (Metric.infDist x_m Uᶜ / 3)) :=
+          (Metric.mem_cthickening_iff.mp hy).trans_lt
+            ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr (by linarith))
+        obtain ⟨ξ, hξK, hed⟩ := Metric.infEDist_lt_iff.mp hinf_lt
+        rw [edist_dist] at hed
+        have hdist : dist y ξ < 2 * (Metric.infDist x_m Uᶜ / 3) :=
+          (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mp hed
+        by_contra hyU
+        have hle : Metric.infDist ξ Uᶜ ≤ dist ξ y := Metric.infDist_le_dist_of_mem hyU
+        have h1 : Metric.infDist x_m Uᶜ ≤ Metric.infDist ξ Uᶜ := hmin hξK
+        rw [dist_comm] at hle
+        linarith
+      · rw [Set.not_nonempty_iff_eq_empty, Set.compl_empty_iff] at hUc
+        exact ⟨1, zero_lt_one, by simp [hUc]⟩
+    refine ⟨Metric.cthickening ρ K, hKcomp.cthickening, hKthick_U, c_ell * ρ ^ 2,
+      by positivity, fun ξ hξK x ⟨hxU, hxK'⟩ ↦ ?_⟩
+    have hlt : ρ < ‖ξ - x‖ := by
+      by_contra hle; push Not at hle
+      exact hxK' (Metric.closedBall_subset_cthickening hξK ρ
+        (by simpa [Metric.mem_closedBall, dist_eq_norm, norm_sub_rev] using hle))
+    rw [matrixFieldCost_def]
+    exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hρ_pos.le hlt.le 2) hc_ell.le).trans
+      (hellip x hxU (ξ - x))
+  · rw [Set.not_nonempty_iff_eq_empty] at hKne
+    exact ⟨∅, isCompact_empty, Set.empty_subset U, 1, zero_lt_one,
+      fun _ hξ ↦ absurd (hKne ▸ hξ) (Set.notMem_empty _)⟩
+
+/-- **Uniform Matrix-Field Firewall Lemma**: for continuous pointwise positive-definite `S` on `U`,
+every compact `K_env ⊆ U` satisfying boundary/infinity escape control outside some compact
+`K' ⊆ U`, and `0 < ϖ < s / 2`, there is a uniform cardinality bound `ν` and finite codebooks
 `γ(c) ⊆ boxClosed c s` such that points in `contractedBox c s ϖ` always prefer a codeword in
 `γ(c)` over any point in `U \ interior (boxClosed c s)`. -/
 theorem exists_uniform_matrixField_firewall {U K_env : Set (EuclideanSpace ℝ (Fin d))}
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
-    (hS_cont : ContinuousOn S U) (hKenv_comp : IsCompact K_env) (hKenv_sub : K_env ⊆ U)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
+    (hKenv_comp : IsCompact K_env) (hKenv_sub : K_env ⊆ U)
+    (hesc_Kenv : ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+      ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K_env, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     {s ϖ : ℝ} (hϖ : 0 < ϖ) (hϖs : ϖ < s / 2) :
     ∃ (γ : EuclideanSpace ℝ (Fin d) → Finset (EuclideanSpace ℝ (Fin d))) (ν : ℕ),
       ∀ c : EuclideanSpace ℝ (Fin d), boxClosed c s ⊆ K_env →
@@ -453,6 +562,11 @@ theorem exists_uniform_matrixField_firewall {U K_env : Set (EuclideanSpace ℝ (
             ∃ a ∈ γ c, matrixFieldCost S ξ a ≤ matrixFieldCost S ξ x := by
   classical
   have hs_ϖ : 0 < s - 2 * ϖ := by linarith
+  obtain ⟨K', hK'_comp, hK'_sub, c_esc, hc_esc, hesc⟩ := hesc_Kenv
+  obtain ⟨c_K', hc_K', hK'_ellip⟩ :=
+    exists_uniform_ellipticity_on_compact hS_cont hPos hK'_comp hK'_sub
+  let c_fw : ℝ := min (c_K' * ϖ ^ 2) c_esc
+  have hc_fw : 0 < c_fw := lt_min (mul_pos hc_K' (pow_pos hϖ 2)) hc_esc
   obtain ⟨M_K, hMK_pos, hMK_le⟩ : ∃ M_K : ℝ, 0 < M_K ∧
       ∀ y ∈ K_env, ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (S y)‖ ≤ M_K := by
     by_cases hne : K_env.Nonempty
@@ -464,18 +578,18 @@ theorem exists_uniform_matrixField_firewall {U K_env : Set (EuclideanSpace ℝ (
     · rw [Set.not_nonempty_iff_eq_empty] at hne
       exact ⟨1, zero_lt_one, fun _ hy ↦ absurd (hne ▸ hy) (Set.notMem_empty _)⟩
   let R_num : ℝ := Real.sqrt M_K * (Real.sqrt d * ((s - 2 * ϖ) / 2)) /
-    (Real.sqrt c_ell * ϖ)
+    Real.sqrt c_fw
   obtain ⟨k₀, hk₀⟩ := exists_nat_gt R_num
   let k_w : ℕ := max 1 k₀
   have hkw1 : 1 ≤ k_w := le_max_left 1 k₀
   have hkw_pos : (0 : ℝ) < k_w := by exact_mod_cast hkw1
-  have hrad_le : M_K * (Real.sqrt d * ((s - 2 * ϖ) / (2 * (k_w : ℝ)))) ^ 2 ≤ c_ell * ϖ ^ 2 := by
+  have hrad_le : M_K * (Real.sqrt d * ((s - 2 * ϖ) / (2 * (k_w : ℝ)))) ^ 2 ≤ c_fw := by
     have hgt : R_num < k_w := hk₀.trans_le (Nat.cast_le.mpr (le_max_right 1 k₀))
     have h1 : Real.sqrt M_K * (Real.sqrt d * ((s - 2 * ϖ) / 2)) ≤
-        (k_w : ℝ) * (Real.sqrt c_ell * ϖ) :=
+        (k_w : ℝ) * Real.sqrt c_fw :=
       ((div_lt_iff₀ (by positivity)).mp hgt).le
     have hdiv : Real.sqrt M_K * (Real.sqrt d * ((s - 2 * ϖ) / (2 * (k_w : ℝ)))) ≤
-        Real.sqrt c_ell * ϖ := by
+        Real.sqrt c_fw := by
       rw [show Real.sqrt M_K * (Real.sqrt d * ((s - 2 * ϖ) / (2 * (k_w : ℝ)))) =
           Real.sqrt M_K * (Real.sqrt d * ((s - 2 * ϖ) / 2)) / (k_w : ℝ) by ring,
         div_le_iff₀ hkw_pos]
@@ -483,8 +597,8 @@ theorem exists_uniform_matrixField_firewall {U K_env : Set (EuclideanSpace ℝ (
     calc M_K * (Real.sqrt d * ((s - 2 * ϖ) / (2 * (k_w : ℝ)))) ^ 2
       _ = (Real.sqrt M_K * (Real.sqrt d * ((s - 2 * ϖ) / (2 * (k_w : ℝ))))) ^ 2 := by
           conv_rhs => rw [mul_pow, Real.sq_sqrt hMK_pos.le]
-      _ ≤ (Real.sqrt c_ell * ϖ) ^ 2 := pow_le_pow_left₀ (by positivity) hdiv 2
-      _ = c_ell * ϖ ^ 2 := by rw [mul_pow, Real.sq_sqrt hc_ell.le]
+      _ ≤ (Real.sqrt c_fw) ^ 2 := pow_le_pow_left₀ (by positivity) hdiv 2
+      _ = c_fw := Real.sq_sqrt hc_fw.le
   let γ : EuclideanSpace ℝ (Fin d) → Finset (EuclideanSpace ℝ (Fin d)) := fun c ↦
     let c_ϖ := c + WithLp.toLp 2 (fun _ ↦ ϖ)
     (Finset.univ : Finset (Fin d → Fin k_w)).image (cellCenter c_ϖ (s - 2 * ϖ) k_w)
@@ -506,7 +620,9 @@ theorem exists_uniform_matrixField_firewall {U K_env : Set (EuclideanSpace ℝ (
   let a := cellCenter c_ϖ (s - 2 * ϖ) k_w idx
   have ha_mem : a ∈ γ c := Finset.mem_image_of_mem _ (Finset.mem_univ idx)
   have ha_Kenv : a ∈ K_env := hc_Kenv (hsub_box ha_mem)
-  have hcost_a : matrixFieldCost S ξ a ≤ c_ell * ϖ ^ 2 := by
+  have hξ_Kenv : ξ ∈ K_env :=
+    hc_Kenv (contractedBox_subset_boxClosed c s hϖ.le hξ)
+  have hcost_a : matrixFieldCost S ξ a ≤ c_fw := by
     have h1 : matrixFieldCost S ξ a ≤ M_K * ‖ξ - a‖ ^ 2 := by
       rw [matrixFieldCost_def, ← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]
       exact (le_abs_self _).trans ((abs_real_inner_le_norm _ _).trans
@@ -516,25 +632,29 @@ theorem exists_uniform_matrixField_firewall {U K_env : Set (EuclideanSpace ℝ (
             (norm_nonneg _)).trans_eq (by ring))))
     exact h1.trans ((mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (norm_nonneg _) hdist 2) hMK_pos.le).trans hrad_le)
-  have hnorm_ge : ϖ ≤ ‖ξ - x‖ := by
-    rw [interior_boxClosed_eq] at hx_not_int
-    have hex_out : ∃ i : Fin d, x i ≤ c i ∨ c i + s ≤ x i := by
-      by_contra hall; push Not at hall
-      exact hx_not_int fun i ↦ hall i
-    obtain ⟨i, hi_out⟩ := hex_out
-    have hξi := hξ i
-    simp only [Set.mem_Icc, PiLp.add_apply] at hξi
-    have habs_ge : ϖ ≤ |ξ i - x i| := by
-      rcases hi_out with hle | hge
-      · exact (le_abs_self _).trans' (by linarith [hξi.1])
-      · rw [abs_sub_comm]; exact (le_abs_self _).trans' (by linarith [hξi.2])
-    have hi_norm : |ξ i - x i| ≤ ‖ξ - x‖ := by
-      simpa [PiLp.sub_apply, Real.norm_eq_abs] using PiLp.norm_apply_le (ξ - x) i
-    exact habs_ge.trans hi_norm
-  have hcost_x : c_ell * ϖ ^ 2 ≤ matrixFieldCost S ξ x := by
-    rw [matrixFieldCost_def]
-    exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hϖ.le hnorm_ge 2) hc_ell.le).trans
-      (hellip x hxU (ξ - x))
+  have hcost_x : c_fw ≤ matrixFieldCost S ξ x := by
+    by_cases hxK' : x ∈ K'
+    · have hnorm_ge : ϖ ≤ ‖ξ - x‖ := by
+        rw [interior_boxClosed_eq] at hx_not_int
+        have hex_out : ∃ i : Fin d, x i ≤ c i ∨ c i + s ≤ x i := by
+          by_contra hall; push Not at hall
+          exact hx_not_int fun i ↦ hall i
+        obtain ⟨i, hi_out⟩ := hex_out
+        have hξi := hξ i
+        simp only [Set.mem_Icc, PiLp.add_apply] at hξi
+        have habs_ge : ϖ ≤ |ξ i - x i| := by
+          rcases hi_out with hle | hge
+          · exact (le_abs_self _).trans' (by linarith [hξi.1])
+          · rw [abs_sub_comm]; exact (le_abs_self _).trans' (by linarith [hξi.2])
+        have hi_norm : |ξ i - x i| ≤ ‖ξ - x‖ := by
+          simpa [PiLp.sub_apply, Real.norm_eq_abs] using PiLp.norm_apply_le (ξ - x) i
+        exact habs_ge.trans hi_norm
+      have hcost_K' : c_K' * ϖ ^ 2 ≤ matrixFieldCost S ξ x := by
+        rw [matrixFieldCost_def]
+        exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hϖ.le hnorm_ge 2) hc_K'.le).trans
+          (hK'_ellip x hxK' (ξ - x))
+      exact (min_le_left _ _).trans hcost_K'
+    · exact (min_le_right _ _).trans (hesc ξ hξ_Kenv x ⟨hxU, hxK'⟩)
   exact ⟨a, ha_mem, hcost_a.trans hcost_x⟩
 
 private lemma step1_cell_matrixField_le_mahalanobis {U K_env : Set (EuclideanSpace ℝ (Fin d))}
@@ -934,15 +1054,14 @@ private lemma contractedBox_mahalanobis_le_matrixField {d : ℕ} (hd : 1 ≤ d) 
   rw [Real.rpow_add hs_ϖ, Real.rpow_natCast]; ring
 
 /-- **Steps 2–4 (Matrix-Field Proxy Lower Bound)**: asymptotic `liminf` lower bound for
-`proxyMeasure P x0 L m` under uniform lower ellipticity on `U`. -/
+`proxyMeasure P x0 L m` under boundary/infinity escape control for `K_env`. -/
 theorem le_liminf_proxy_matrixFieldOptQuantDistortion {d : ℕ} (hd : 1 ≤ d)
     {r : ℝ} (hr : 0 < r) {U K K_env : Set (EuclideanSpace ℝ (Fin d))}
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
     (hKenv_comp : IsCompact K_env) (hKenv_sub : K_env ⊆ U)
+    (hesc_Kenv : ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+      ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K_env, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P] (hPac : P ≪ volume)
     (hPK : P Kᶜ = 0) (x0 : EuclideanSpace ℝ (Fin d)) {L : ℝ} (hL : 0 < L)
     (hKbox : K ⊆ boxClosed x0 L) {m : ℕ} (hm : 1 ≤ m)
@@ -998,8 +1117,8 @@ theorem le_liminf_proxy_matrixFieldOptQuantDistortion {d : ℕ} (hd : 1 ≤ d)
     intro ϖ hϖ hϖs η _ hη1
     have h1η : 0 ≤ 1 - η := by linarith
     let s_ϖ : ℝ := s - 2 * ϖ; have hs_ϖ : 0 < s_ϖ := by linarith
-    obtain ⟨γ, ν, hγ_spec⟩ := exists_uniform_matrixField_firewall hS_cont hKenv_comp hKenv_sub
-      hc_ell hellip hϖ hϖs
+    obtain ⟨γ, ν, hγ_spec⟩ := exists_uniform_matrixField_firewall hS_cont hPos hKenv_comp hKenv_sub
+      hesc_Kenv hϖ hϖs
     have hK0_ex : ∃ K₀ : ℕ, 1 ≤ K₀ ∧ ∀ j (hj : j ∈ I_pos), ∀ k ≥ K₀,
         (1 - η) * Q_r * (S_minus j).det ^ (r / (2 * (d : ℝ))) ≤ (k : ℝ) ^ (r / (d : ℝ)) *
           realOptQuantizationDistortion (dist_S j hj) (unitCubeMeasure d) Set.univ r k := by

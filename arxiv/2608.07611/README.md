@@ -1,5 +1,7 @@
 # Two-Cut Coherence of Quintic Forms: Lifting Separations and Second-Derivative Completeness (`arXiv:2608.07611`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of all definitions, lemmas, propositions, theorems, and
 corollaries of Karthik Sheshadri's paper *Two-Cut Coherence of Quintic Forms: Lifting Separations
 and Second-Derivative Completeness* (`arXiv:2608.07611`).
@@ -12,7 +14,7 @@ module [`Papers/arxiv_2608_07611.lean`](Papers/arxiv_2608_07611/).
 - **Title**: *Two-Cut Coherence of Quintic Forms: Lifting Separations and Second-Derivative Completeness*
 - **Author(s)**: Karthik Sheshadri
 - **Copyright**: Copyright © 2026 Karthik Sheshadri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.07611 (`arXiv:2608.07611`)
+- **Source**: https://arxiv.org/abs/2608.07611 (`arXiv:2608.07611v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

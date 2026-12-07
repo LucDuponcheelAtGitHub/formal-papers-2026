@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Koch, Akhilesh P. Nandan,
    "Generalized saddle-node ghosts and their composite structures in dynamical systems",
-   arXiv:2604.05194 (v1), https://arxiv.org/abs/2604.05194v1. Original paper copyright (c) 2026
+   arXiv:2604.05194 (v3), https://arxiv.org/abs/2604.05194v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 Formalization of the five main-text applied dynamical-system models from Sections 2.3, 2.4.2, and
 2.4.3 of D. Koch and A. P. Nandan (*Generalized saddle-node ghosts and their composite structures
-in dynamical systems*, `arXiv:2604.05194v1`):
+in dynamical systems*, `arXiv:2604.05194v3`):
 
 1. **Bieg et al. (2024) coral-macroalgae (`biegCoralField`)**: origin extinction
    (`biegCoralField_extinction_eq`) and macroalgae-dominated axial equilibrium with positive
@@ -51,7 +51,7 @@ in dynamical systems*, `arXiv:2604.05194v1`):
 
 ## Source correspondence
 
-* D. Koch and A. P. Nandan, `arXiv:2604.05194v1` (2026), Sections 2.3, 2.4.2, and 2.4.3.
+* D. Koch and A. P. Nandan, `arXiv:2604.05194v3` (2026), Sections 2.3, 2.4.2, and 2.4.3.
 
 ## Formalization Notes
 

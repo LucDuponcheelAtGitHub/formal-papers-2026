@@ -33,8 +33,7 @@ Geometry, and Inference"* (`arXiv:2602.13871`):
      `cgpPosteriorCov`, posterior measure `cgpPosteriorLaw`, regular
      conditional distribution `cgp_condDistrib_eq_posteriorLaw`, and conditional expectation
      `cgp_condMean_eq_posteriorMean`.
-2. **Theorem 1 (`\label{thm:cgp_qp_classical}`, `\label{eq:quad_form}`–`\label{eq:normal_eq}`) and
-   Section 7.2–7.3 / 12.1 — CGP =
+2. **Theorem 1 (`MainMain.tex:161-194`, Eq. (2)–(6)) and Section 7.2–7.3 / 12.1 — CGP =
    Classical Quadratic Form (MAP)**:
    - Quadratic MAP displacement objective `mapDispObjective`, negative log-posterior
      `negLogPosteriorObjective`, strict positivity of `mapHessianQ` on `Range(K)`, unique MAP
@@ -54,7 +53,7 @@ Geometry, and Inference"* (`arXiv:2602.13871`):
      `svd_factorization_cov_eq`, and posterior/RKHS invariance `square_root_posterior_invariance`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +74,7 @@ def weightedNormSq (A : Matrix ι ι ℝ) (v : EuclideanSpace ℝ ι) : ℝ :=
 
 /-- Unfolding equation for `weightedNormSq`. -/
 theorem weightedNormSq_def (A : Matrix ι ι ℝ) (v : EuclideanSpace ℝ ι) :
-    weightedNormSq A v = v.ofLp ⬝ᵥ (A *ᵥ v.ofLp) := rfl
+    weightedNormSq A v = v.ofLp ⬝ᵥ (A *ᵥ v.ofLp) := by rfl
 
 /-- Zero-matrix evaluation `weightedNormSq 0 v = 0`. -/
 @[simp]
@@ -281,7 +280,7 @@ def cgpGain [DecidableEq κ] (K : Matrix ι ι ℝ) (H : Matrix κ ι ℝ) (R : 
 /-- Equality between `cgpGain K H R` and `ProbabilityTheory.kalmanFilterGain H R K`. -/
 @[simp]
 theorem cgpGain_eq_kalmanFilterGain [DecidableEq κ] (K : Matrix ι ι ℝ) (H : Matrix κ ι ℝ)
-    (R : Matrix κ κ ℝ) : cgpGain K H R = kalmanFilterGain H R K := rfl
+    (R : Matrix κ κ ℝ) : cgpGain K H R = kalmanFilterGain H R K := by rfl
 
 /-- **CGP Posterior Mean**
 `m_post := m + K Hᵀ (H K Hᵀ + R)⁻¹ (y - H m)`. -/
@@ -292,7 +291,7 @@ def cgpPosteriorMean [DecidableEq ι] [DecidableEq κ] (m : EuclideanSpace ℝ �
 /-- Unfolding equation for `cgpPosteriorMean`. -/
 theorem cgpPosteriorMean_def [DecidableEq ι] [DecidableEq κ] (m : EuclideanSpace ℝ ι)
     (K : Matrix ι ι ℝ) (H : Matrix κ ι ℝ) (R : Matrix κ κ ℝ) (y : EuclideanSpace ℝ κ) :
-    cgpPosteriorMean m K H R y = m + (cgpGain K H R).toEuclideanLin (y - H.toEuclideanLin m) :=
+    cgpPosteriorMean m K H R y = m + (cgpGain K H R).toEuclideanLin (y - H.toEuclideanLin m) := by
   rfl
 
 /-- **CGP Posterior Covariance**
@@ -304,7 +303,7 @@ def cgpPosteriorCov [DecidableEq κ] (K : Matrix ι ι ℝ) (H : Matrix κ ι �
 /-- Unfolding equation for `cgpPosteriorCov`. -/
 theorem cgpPosteriorCov_def [DecidableEq κ] (K : Matrix ι ι ℝ) (H : Matrix κ ι ℝ)
     (R : Matrix κ κ ℝ) :
-    cgpPosteriorCov K H R = K - cgpGain K H R * H * K :=
+    cgpPosteriorCov K H R = K - cgpGain K H R * H * K := by
   rfl
 
 /-- Equality between `cgpPosteriorCov K H R` and `ProbabilityTheory.kalmanMeasUpdateCov H R K`. -/
@@ -432,7 +431,7 @@ theorem mapHessianQ_pos_on_range {K : Matrix ι ι ℝ} (H : Matrix κ ι ℝ) {
 
 /-- **Section 7.3 — Algebraic Expansion of Negative Log-Posterior into `mapDispObjective`**:
 writing `g = m + x` and `d = y - H m` yields `negLogPosteriorObjective K H R m y (m + x) =
-mapDispObjective K H R m y x` (`\label{eq:quad_form}`–`\label{eq:c_def}`). -/
+mapDispObjective K H R m y x` (`MainMain.tex:169-184`, Eq. (2)–(5)). -/
 theorem negLogPosteriorObjective_eq_mapDispObjective (K : Matrix ι ι ℝ) (H : Matrix κ ι ℝ)
     {R : Matrix κ κ ℝ} (hR : R.PosDef) (m : EuclideanSpace ℝ ι) (y : EuclideanSpace ℝ κ)
     (x : EuclideanSpace ℝ ι) :
@@ -582,7 +581,7 @@ theorem cgpPosteriorCov_eq_inv_hessian_of_posDef {K : Matrix ι ι ℝ} (H : Mat
   rw [cgpPosteriorCov_eq_kalmanMeasUpdateCov, mapHessianQ, pinv_eq_inv_of_posDef hK]
   exact kalmanMeasUpdateCov_eq_inv_precision H hK hR
 
-/-- **Theorem 1 (`\label{thm:cgp_qp_classical}`, `\label{eq:quad_form}`–`\label{eq:normal_eq}`) —
+/-- **Theorem 1 (`MainMain.tex:161-194`, Eq. (2)–(6)) —
 CGP = Classical Quadratic Form (MAP)**:
 1. The CGP posterior displacement `x_star := m_post - m` belongs to `Range(K)`.
 2. `x_star` satisfies the subspace-projected normal equation `P_K (Q x_star) = -P_K q`
@@ -662,11 +661,11 @@ theorem cgp_eq_qp_classical {K : Matrix ι ι ℝ} (H : Matrix κ ι ℝ) {R : M
     linarith [hdiff x hx]
   · rw [cgp_condMean_eq_posteriorMean, add_sub_cancel]
 
-/-- **Singular Boundary Witness for `\label{eq:normal_eq}`**: on `ℝ²` with singular prior covariance
-`K = diag(1, 0)`, `R = I₂`, `H = [[1, 1], [0, 1]]`, `m = 0`, and `y = (2, 0)ᵀ`, the CGP posterior
-displacement `x_star = (1, 0)ᵀ` uniquely minimizes `mapDispObjective` on `Range(K)` and satisfies
-the projected normal equation `P_K (Q x_star) = -P_K q`, while `(Q x_star + q)_1 = -1 ≠ 0` outside
-`Range(K)`. -/
+/-- **Singular Boundary Witness for Eq. (6) (`MainMain.tex:188-191`)**: on `ℝ²` with singular prior
+covariance `K = diag(1, 0)`, `R = I₂`, `H = [[1, 1], [0, 1]]`, `m = 0`, and `y = (2, 0)ᵀ`, the CGP
+posterior displacement `x_star = (1, 0)ᵀ` uniquely minimizes `mapDispObjective` on `Range(K)` and
+satisfies the projected normal equation `P_K (Q x_star) = -P_K q`, while `(Q x_star + q)_1 = -1 ≠ 0`
+outside `Range(K)`. -/
 theorem singular_cov_ambient_normal_eq_counterexample :
     let K : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 0]
     let H : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, 1]
@@ -903,13 +902,13 @@ instance instInnerProductSpace (hK : K.PosSemidef) :
 /-- Inner product formula `⟪u, v⟫_{ℋ_K} = uᵀ K† v`. -/
 @[simp]
 theorem inner_eq_pinv (u v : DiscreteKernelSpace hK) :
-    ⟪u, v⟫_ℝ = ⟪u.val, K.pinv.toEuclideanLin v.val⟫_ℝ := rfl
+    ⟪u, v⟫_ℝ = ⟪u.val, K.pinv.toEuclideanLin v.val⟫_ℝ := by rfl
 
 /-- Squared RKHS norm formula `‖u‖_{ℋ_K}² = uᵀ K† u`. -/
 @[simp]
 theorem norm_sq_eq_weightedNormSq_pinv (u : DiscreteKernelSpace hK) :
     ‖u‖ ^ 2 = weightedNormSq K.pinv u.val := by
-  rw [← real_inner_self_eq_norm_sq, inner_eq_pinv, weightedNormSq_eq_inner]
+  rw [← real_inner_self_eq_norm_sq, inner_eq_pinv u u, weightedNormSq_eq_inner K.pinv u.val]
 
 instance instFiniteDimensional (hK : K.PosSemidef) :
     FiniteDimensional ℝ (DiscreteKernelSpace hK) :=

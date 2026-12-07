@@ -39,7 +39,7 @@ Appendix Section A.3.1 (`appendix/sec_a.tex`, lines 385–507, `arXiv:2606.02830
   `sigmoidDeriv_concentration_hasLaw`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped BigOperators NNReal Topology
@@ -194,17 +194,17 @@ def mlpPreAct (φ : ℝ → ℝ) (d : ℕ → ℕ) (W : (l : ℕ) → Fin (d (l 
 /-- Unfolding lemma for `mlpPreAct`. -/
 lemma mlpPreAct_def (φ : ℝ → ℝ) (d : ℕ → ℕ) (W : (l : ℕ) → Fin (d (l + 1)) → Fin (d l) → ℝ)
     (l : ℕ) (x : Fin (d 0) → ℝ) (i : Fin (d (l + 1))) :
-    mlpPreAct φ d W l x i = ∑ j : Fin (d l), W l i j * mlpAct φ d W l x j := rfl
+    mlpPreAct φ d W l x i = ∑ j : Fin (d l), W l i j * mlpAct φ d W l x j := by rfl
 
 /-- Base-layer identity `mlpAct φ d W 0 x = x`. -/
 @[simp] lemma mlpAct_zero (φ : ℝ → ℝ) (d : ℕ → ℕ)
     (W : (l : ℕ) → Fin (d (l + 1)) → Fin (d l) → ℝ) (x : Fin (d 0) → ℝ) :
-    mlpAct φ d W 0 x = x := rfl
+    mlpAct φ d W 0 x = x := by rfl
 
 /-- Recursive step `mlpAct φ d W (l + 1) x i = φ (mlpPreAct φ d W l x i)`. -/
 @[simp] lemma mlpAct_succ (φ : ℝ → ℝ) (d : ℕ → ℕ) (W : (l : ℕ) → Fin (d (l + 1)) → Fin (d l) → ℝ)
     (l : ℕ) (x : Fin (d 0) → ℝ) (i : Fin (d (l + 1))) :
-    mlpAct φ d W (l + 1) x i = φ (mlpPreAct φ d W l x i) := rfl
+    mlpAct φ d W (l + 1) x i = φ (mlpPreAct φ d W l x i) := by rfl
 
 /-- Scalar output logit `h(x; W_0) = W^{(L+1)} a^{(L)}` of a depth-`L` MLP. -/
 def mlpLogit (φ : ℝ → ℝ) (d : ℕ → ℕ) (L : ℕ)
@@ -215,7 +215,7 @@ def mlpLogit (φ : ℝ → ℝ) (d : ℕ → ℕ) (L : ℕ)
 /-- Unfolding lemma for `mlpLogit`. -/
 lemma mlpLogit_def (φ : ℝ → ℝ) (d : ℕ → ℕ) (L : ℕ)
     (W : (l : ℕ) → Fin (d (l + 1)) → Fin (d l) → ℝ) (W_out : Fin (d L) → ℝ) (x : Fin (d 0) → ℝ) :
-    mlpLogit φ d L W W_out x = ∑ j : Fin (d L), W_out j * mlpAct φ d W L x j := rfl
+    mlpLogit φ d L W W_out x = ∑ j : Fin (d L), W_out j * mlpAct φ d W L x j := by rfl
 
 /-- Flat index type covering all scalar weights of a depth-`L` MLP (`l < L` hidden layers plus
 output layer `W_out`). -/
@@ -233,19 +233,19 @@ def weightFamily {Ω : Type*} {d : ℕ → ℕ} (L : ℕ)
 lemma weightFamily_def {Ω : Type*} {d : ℕ → ℕ} (L : ℕ)
     (W : (l : ℕ) → Fin (d (l + 1)) → Fin (d l) → Ω → ℝ) (W_out : Fin (d L) → Ω → ℝ) :
     weightFamily L W W_out = fun idx ↦ match idx with
-      | Sum.inl ⟨l, i, j⟩ => W l.1 i j | Sum.inr j => W_out j := rfl
+      | Sum.inl ⟨l, i, j⟩ => W l.1 i j | Sum.inr j => W_out j := by rfl
 
 /-- Evaluation of `weightFamily` at a hidden-layer weight index. -/
 @[simp] lemma weightFamily_inl {Ω : Type*} {d : ℕ → ℕ} (L : ℕ)
     (W : (l : ℕ) → Fin (d (l + 1)) → Fin (d l) → Ω → ℝ)
     (W_out : Fin (d L) → Ω → ℝ) (l : Fin L) (i : Fin (d (l.1 + 1))) (j : Fin (d l.1)) :
-    weightFamily L W W_out (Sum.inl ⟨l, i, j⟩) = W l.1 i j := rfl
+    weightFamily L W W_out (Sum.inl ⟨l, i, j⟩) = W l.1 i j := by rfl
 
 /-- Evaluation of `weightFamily` at an output-layer weight index. -/
 @[simp] lemma weightFamily_inr {Ω : Type*} {d : ℕ → ℕ} (L : ℕ)
     (W : (l : ℕ) → Fin (d (l + 1)) → Fin (d l) → Ω → ℝ)
     (W_out : Fin (d L) → Ω → ℝ) (j : Fin (d L)) :
-    weightFamily L W W_out (Sum.inr j) = W_out j := rfl
+    weightFamily L W W_out (Sum.inr j) = W_out j := by rfl
 
 private lemma mlpAct_congr (φ : ℝ → ℝ) (d : ℕ → ℕ)
     {W₁ W₂ : (l : ℕ) → Fin (d (l + 1)) → Fin (d l) → ℝ}
@@ -740,9 +740,10 @@ theorem lipschitzWith_deriv_sigmoid :
   · exact NNReal.coe_le_coe.mp (by
       simpa [Real.norm_eq_abs, NNReal.coe_mk] using abs_iteratedDeriv_two_sigmoid_le z)
 
-/-- **Proposition 6 (`appendix/sec_a.tex`, lines 499–507)** on `gaussianReal m v`: sub-Gaussian
-concentration of `deriv Real.sigmoid` around its mean with rate `54 / v`. -/
-theorem sigmoidDeriv_concentration_gaussianReal (m : ℝ) (v : ℝ≥0) {δ : ℝ} (hδ : 0 ≤ δ) :
+/-- **Proposition 6 (`appendix/sec_a.tex`, lines 499–507)** on `gaussianReal m v` (`v > 0`):
+sub-Gaussian concentration of `deriv Real.sigmoid` around its mean with rate `54 / v`. -/
+theorem sigmoidDeriv_concentration_gaussianReal (m : ℝ) (v : ℝ≥0) (hv : 0 < v)
+    {δ : ℝ} (hδ : 0 ≤ δ) :
     (gaussianReal m v).real
         {z | δ ≤ |deriv Real.sigmoid z - ∫ z', deriv Real.sigmoid z' ∂gaussianReal m v|} ≤
       2 * Real.exp (-54 * δ ^ 2 / (v : ℝ)) := by
@@ -752,14 +753,13 @@ theorem sigmoidDeriv_concentration_gaussianReal (m : ℝ) (v : ℝ≥0) {δ : �
   refine htail.trans_eq (congrArg (2 * Real.exp ·) ?_)
   simp only [NNReal.coe_mk, div_pow, one_pow, show (6 * √3) ^ 2 = 108 by
     rw [mul_pow, Real.sq_sqrt (by norm_num)]; norm_num]
-  by_cases hv : (v : ℝ) = 0
-  · simp [hv]
-  · field_simp [hv]; ring
+  have hv_ne : (v : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr hv.ne'
+  field_simp [hv_ne]; ring
 
 /-- **Proposition 6 (`appendix/sec_a.tex`, lines 499–507)** for any random variable `Z` with law
-`gaussianReal m v` under `P`. -/
+`gaussianReal m v` (`v > 0`) under `P`. -/
 theorem sigmoidDeriv_concentration_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {Z : Ω → ℝ} {m : ℝ} {v : ℝ≥0} (hZ : HasLaw Z (gaussianReal m v) P)
+    {Z : Ω → ℝ} {m : ℝ} {v : ℝ≥0} (hZ : HasLaw Z (gaussianReal m v) P) (hv : 0 < v)
     {δ : ℝ} (hδ : 0 ≤ δ) :
     P.real {x | δ ≤ |deriv Real.sigmoid (Z x) - ∫ x', deriv Real.sigmoid (Z x') ∂P|} ≤
       2 * Real.exp (-54 * δ ^ 2 / (v : ℝ)) := by
@@ -770,7 +770,7 @@ theorem sigmoidDeriv_concentration_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P :
     measurableSet_le measurable_const
       ((continuous_deriv_sigmoid.sub continuous_const).abs.measurable)
   rw [hZ.measureReal_eq hmeas_set]
-  exact sigmoidDeriv_concentration_gaussianReal m v hδ
+  exact sigmoidDeriv_concentration_gaussianReal m v hv hδ
 
 end SigmoidConcentration
 

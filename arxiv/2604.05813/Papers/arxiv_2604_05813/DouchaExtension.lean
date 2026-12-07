@@ -47,7 +47,7 @@ formalizing M. Doucha, *Universal and homogeneous structures on the Urysohn and 
 Israel J. Math. **218** (2017), no. 1, 299–330, Theorem 2.8 & Lemma 2.10.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 

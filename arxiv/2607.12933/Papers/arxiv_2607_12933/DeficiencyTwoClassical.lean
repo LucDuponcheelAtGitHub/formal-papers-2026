@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.Card
 # Classicality of `(n - 2)`-MOQLS and Deficiency-Two MOLS Non-Existence
 
 This module formalizes the main classicality theorem for deficiency-two sets of mutually
-orthogonal quantum Latin squares (`arXiv:2607.12933v1`, Theorem `thm:n-2`, lines 101–103 and
+orthogonal quantum Latin squares (`arXiv:2607.12933v2`, Theorem `thm:n-2`, lines 101–103 and
 272–311) together with the order-`4` sharpness equality `M(4) = 1` and the Section 5 bridge to
 projective planes and `7` MOLS of order `10`:
 
@@ -40,7 +40,7 @@ projective planes and `7` MOLS of order `10`:
 
 All declarations are proved unconditionally under standard Lean axioms.
 
-## Source correspondence (`arXiv:2607.12933v1`)
+## Source correspondence (`arXiv:2607.12933v2`)
 
 - Section 1 & Section 3, Theorem `thm:n-2` (`large_sets_of_MOQLS.tex`, lines 101–103, 272–311):
   `exists_family_weight_one_reduction_pinned`, `isClassicalFamily_of_card_sub_two`,

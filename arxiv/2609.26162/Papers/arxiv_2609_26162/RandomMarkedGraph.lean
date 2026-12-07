@@ -40,18 +40,17 @@ permutation invariance.
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162`, `v1`):
-  - Section 2 (`\label{sec_main_res}`, lines 208–242): `Edge`, `GraphConfig`, `graphMeasure`,
+  - Section 2 (lines 208–242): `Edge`, `GraphConfig`, `graphMeasure`,
     `vertexMark`, `edgeState`, `edgeWeight`, `randomGraph`, `edgeCostFn`, `edgeCostMeasure`,
     `mastCost`, `mstCost`.
-  - Section 5 (`\label{var_bound_ax_max}`, `\label{sekshi}`, `\label{sekshi2}`):
-    `variance_le_sum_delete_sq`, `permConfig`, `measurePreserving_permConfig`.
+  - Section 5: `variance_le_sum_delete_sq`, `permConfig`, `measurePreserving_permConfig`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,10 +67,10 @@ section ProductSpace
 abbrev Edge (n : ℕ) : Type := {e : Sym2 (Fin n) // ¬ e.IsDiag}
 
 /-- Constructs an `Edge n` from two distinct vertices `u ≠ v`. -/
-def mkEdge {n : ℕ} (u v : Fin n) (h : u ≠ v) : Edge n :=
+@[expose] def mkEdge {n : ℕ} (u v : Fin n) (h : u ≠ v) : Edge n :=
   ⟨s(u, v), Sym2.mk_isDiag_iff.not.mpr h⟩
 
-@[simp] theorem mkEdge_val {n : ℕ} (u v : Fin n) (h : u ≠ v) : (mkEdge u v h).1 = s(u, v) := rfl
+@[simp] theorem mkEdge_val {n : ℕ} (u v : Fin n) (h : u ≠ v) : (mkEdge u v h).1 = s(u, v) := by rfl
 
 theorem mkEdge_swap {n : ℕ} (u v : Fin n) (h : u ≠ v) : mkEdge v u h.symm = mkEdge u v h :=
   Subtype.ext Sym2.eq_swap
@@ -85,7 +84,7 @@ theorem card_edge (n : ℕ) : Fintype.card (Edge n) = n.choose 2 := by
   simpa [Fintype.card_fin] using Sym2.card_subtype_not_diag (α := Fin n)
 
 /-- Fiber type over `Fin n ⊕ Edge n`: `S` at vertices and `Bool × ℝ` at edges. -/
-def GraphFiber (S : Type) (n : ℕ) : Fin n ⊕ Edge n → Type
+@[expose] def GraphFiber (S : Type) (n : ℕ) : Fin n ⊕ Edge n → Type
   | .inl _ => S
   | .inr _ => Bool × ℝ
 
@@ -103,7 +102,8 @@ def bernoulliBoolMeasure (p : ℝ) : Measure Bool :=
   ENNReal.ofReal p • Measure.dirac true + ENNReal.ofReal (1 - p) • Measure.dirac false
 
 theorem bernoulliBoolMeasure_def (p : ℝ) : bernoulliBoolMeasure p =
-    ENNReal.ofReal p • Measure.dirac true + ENNReal.ofReal (1 - p) • Measure.dirac false := rfl
+    ENNReal.ofReal p • Measure.dirac true + ENNReal.ofReal (1 - p) • Measure.dirac false := by
+  rfl
 
 /-- `bernoulliBoolMeasure p` is always a finite measure. -/
 instance instIsFiniteMeasureBernoulliBoolMeasure (p : ℝ) :
@@ -131,18 +131,18 @@ theorem isProbabilityMeasure_bernoulliBoolMeasure {p : ℝ} (hp : p ∈ Set.Icc 
   simp [measureReal_def, sub_nonneg.mpr hp.2]
 
 /-- Coordinate measures for the canonical marked random graph product space. -/
-def graphCoordMeasure {n : ℕ} {S : Type} [MeasurableSpace S] (μX : Measure S) (μW : Measure ℝ)
-    (pEdge : Edge n → ℝ) : ∀ i : Fin n ⊕ Edge n, Measure (GraphFiber S n i)
+@[expose] def graphCoordMeasure {n : ℕ} {S : Type} [MeasurableSpace S] (μX : Measure S)
+    (μW : Measure ℝ) (pEdge : Edge n → ℝ) : ∀ i : Fin n ⊕ Edge n, Measure (GraphFiber S n i)
   | .inl _ => μX
   | .inr e => (bernoulliBoolMeasure (pEdge e)).prod μW
 
 @[simp] theorem graphCoordMeasure_inl {n : ℕ} {S : Type} [MeasurableSpace S] (μX : Measure S)
     (μW : Measure ℝ) (pEdge : Edge n → ℝ) (v : Fin n) :
-    graphCoordMeasure μX μW pEdge (.inl v) = μX := rfl
+    graphCoordMeasure μX μW pEdge (.inl v) = μX := by rfl
 
 @[simp] theorem graphCoordMeasure_inr {n : ℕ} {S : Type} [MeasurableSpace S] (μX : Measure S)
     (μW : Measure ℝ) (pEdge : Edge n → ℝ) (e : Edge n) :
-    graphCoordMeasure μX μW pEdge (.inr e) = (bernoulliBoolMeasure (pEdge e)).prod μW := rfl
+    graphCoordMeasure μX μW pEdge (.inr e) = (bernoulliBoolMeasure (pEdge e)).prod μW := by rfl
 
 /-- Each coordinate measure is a probability measure when `μX, μW` are and `pEdge e ∈ [0, 1]`. -/
 theorem isProbabilityMeasure_graphCoordMeasure {n : ℕ} {S : Type} [MeasurableSpace S]
@@ -155,13 +155,13 @@ theorem isProbabilityMeasure_graphCoordMeasure {n : ℕ} {S : Type} [MeasurableS
       (isProbabilityMeasure_bernoulliBoolMeasure (hp e)) inferInstance
 
 /-- Canonical product probability measure on `GraphConfig n S`. -/
-def graphMeasure {n : ℕ} {S : Type} [MeasurableSpace S] (μX : Measure S) (μW : Measure ℝ)
+@[expose] def graphMeasure {n : ℕ} {S : Type} [MeasurableSpace S] (μX : Measure S) (μW : Measure ℝ)
     (pEdge : Edge n → ℝ) : Measure (GraphConfig n S) :=
   Measure.pi (graphCoordMeasure μX μW pEdge)
 
 theorem graphMeasure_def {n : ℕ} {S : Type} [MeasurableSpace S] (μX : Measure S) (μW : Measure ℝ)
     (pEdge : Edge n → ℝ) : graphMeasure μX μW pEdge = Measure.pi (graphCoordMeasure μX μW pEdge) :=
-  rfl
+  by rfl
 
 /-- `graphMeasure μX μW pEdge` is a probability measure when `μX, μW` are and `pEdge e ∈ [0, 1]`. -/
 theorem isProbabilityMeasure_graphMeasure {n : ℕ} {S : Type} [MeasurableSpace S]
@@ -178,25 +178,27 @@ end ProductSpace
 section Observables
 
 /-- Random mark `X_v` of vertex `v`. -/
-def vertexMark {n : ℕ} {S : Type} (ω : GraphConfig n S) (v : Fin n) : S := ω (.inl v)
+@[expose] def vertexMark {n : ℕ} {S : Type} (ω : GraphConfig n S) (v : Fin n) : S := ω (.inl v)
 
 /-- Definitional unfolding of `vertexMark`. -/
 theorem vertexMark_def {n : ℕ} {S : Type} (ω : GraphConfig n S) (v : Fin n) :
-    vertexMark ω v = ω (.inl v) := rfl
+    vertexMark ω v = ω (.inl v) := by rfl
 
 /-- Random Bernoulli state `Z(e)` of edge `e`. -/
-def edgeState {n : ℕ} {S : Type} (ω : GraphConfig n S) (e : Edge n) : Bool := (ω (.inr e)).1
+@[expose] def edgeState {n : ℕ} {S : Type} (ω : GraphConfig n S) (e : Edge n) : Bool :=
+  (ω (.inr e)).1
 
 /-- Definitional unfolding of `edgeState`. -/
 theorem edgeState_def {n : ℕ} {S : Type} (ω : GraphConfig n S) (e : Edge n) :
-    edgeState ω e = (ω (.inr e)).1 := rfl
+    edgeState ω e = (ω (.inr e)).1 := by rfl
 
 /-- Random weight `W(e)` of edge `e`. -/
-def edgeWeight {n : ℕ} {S : Type} (ω : GraphConfig n S) (e : Edge n) : ℝ := (ω (.inr e)).2
+@[expose] def edgeWeight {n : ℕ} {S : Type} (ω : GraphConfig n S) (e : Edge n) : ℝ :=
+  (ω (.inr e)).2
 
 /-- Definitional unfolding of `edgeWeight`. -/
 theorem edgeWeight_def {n : ℕ} {S : Type} (ω : GraphConfig n S) (e : Edge n) :
-    edgeWeight ω e = (ω (.inr e)).2 := rfl
+    edgeWeight ω e = (ω (.inr e)).2 := by rfl
 
 @[fun_prop] theorem measurable_vertexMark {n : ℕ} {S : Type} [MeasurableSpace S] (v : Fin n) :
     Measurable (fun ω : GraphConfig n S ↦ vertexMark ω v) := measurable_pi_apply (Sum.inl v)
@@ -210,13 +212,13 @@ theorem edgeWeight_def {n : ℕ} {S : Type} (ω : GraphConfig n S) (e : Edge n) 
   measurable_snd.comp (measurable_pi_apply (Sum.inr e))
 
 /-- Realized random graph `G ⊆ K_n` on configuration `ω`. -/
-def randomGraph {n : ℕ} {S : Type} (ω : GraphConfig n S) : SimpleGraph (Fin n) where
+@[expose] def randomGraph {n : ℕ} {S : Type} (ω : GraphConfig n S) : SimpleGraph (Fin n) where
   Adj u v := ∃ h : u ≠ v, edgeState ω (mkEdge u v h) = true
   symm := ⟨fun u v ⟨h, he⟩ ↦ ⟨h.symm, by rw [mkEdge_swap]; exact he⟩⟩
   loopless := ⟨fun _ ⟨h, _⟩ ↦ h rfl⟩
 
 @[simp] theorem randomGraph_adj {n : ℕ} {S : Type} (ω : GraphConfig n S) (u v : Fin n) :
-    (randomGraph ω).Adj u v ↔ ∃ h : u ≠ v, edgeState ω (mkEdge u v h) = true := Iff.rfl
+    (randomGraph ω).Adj u v ↔ ∃ h : u ≠ v, edgeState ω (mkEdge u v h) = true := by rfl
 
 theorem randomGraph_adj_of_ne {n : ℕ} {S : Type} (ω : GraphConfig n S) {u v : Fin n}
     (h : u ≠ v) : (randomGraph ω).Adj u v ↔ edgeState ω (mkEdge u v h) = true :=
@@ -225,7 +227,7 @@ theorem randomGraph_adj_of_ne {n : ℕ} {S : Type} (ω : GraphConfig n S) {u v :
 /-- Adjacency in `randomGraph ω` is decidable. -/
 instance instDecidableRelRandomGraphAdj {n : ℕ} {S : Type} (ω : GraphConfig n S) :
     DecidableRel (randomGraph ω).Adj := fun u v ↦
-  if h : u = v then isFalse fun ⟨hne, _⟩ ↦ hne h
+  if h : u = v then isFalse fun hadj ↦ ((randomGraph_adj ω u v).mp hadj).1 h
   else decidable_of_iff (edgeState ω (mkEdge u v h) = true) (randomGraph_adj_of_ne ω h).symm
 
 @[fun_prop] theorem measurable_randomGraph {n : ℕ} {S : Type} [MeasurableSpace S] :
@@ -278,7 +280,7 @@ def edgeCostMeasure {S : Type} [MeasurableSpace S] (μX : Measure S) (μW : Meas
 
 theorem edgeCostMeasure_def {S : Type} [MeasurableSpace S] (μX : Measure S) (μW : Measure ℝ)
     (r : S → S → ℝ) : edgeCostMeasure μX μW r =
-      ((μX.prod μX).prod μW).map (fun q ↦ r q.1.1 q.1.2 * q.2) := rfl
+      ((μX.prod μX).prod μW).map (fun q ↦ r q.1.1 q.1.2 * q.2) := by rfl
 
 /-- `edgeCostMeasure μX μW r` is a probability measure. -/
 theorem isProbabilityMeasure_edgeCostMeasure {S : Type} [MeasurableSpace S]
@@ -292,7 +294,7 @@ theorem isProbabilityMeasure_edgeCostMeasure {S : Type} [MeasurableSpace S]
   exact (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr inferInstance
 
 /-- Equivalence splitting `GraphConfig n S` into `(edgeState, (vertexMark, edgeWeight))`. -/
-def splitConfig (n : ℕ) (S : Type) [MeasurableSpace S] :
+@[expose] def splitConfig (n : ℕ) (S : Type) [MeasurableSpace S] :
     GraphConfig n S ≃ᵐ (Edge n → Bool) × ((Fin n → S) × (Edge n → ℝ)) :=
   (MeasurableEquiv.sumPiEquivProdPi (GraphFiber S n)).trans <|
     ((MeasurableEquiv.refl (Fin n → S)).prodCongr
@@ -302,7 +304,7 @@ def splitConfig (n : ℕ) (S : Type) [MeasurableSpace S] :
         MeasurableEquiv.prodAssoc
 
 @[simp] theorem splitConfig_apply {n : ℕ} {S : Type} [MeasurableSpace S] (ω : GraphConfig n S) :
-    splitConfig n S ω = (edgeState ω, (vertexMark ω, edgeWeight ω)) := rfl
+    splitConfig n S ω = (edgeState ω, (vertexMark ω, edgeWeight ω)) := by rfl
 
 /-- Maximum cost $\chi_n(\omega)$ of a spanning tree of the largest component of `randomGraph ω`. -/
 def mastCost {n : ℕ} {S : Type} (r : S → S → ℝ) (ω : GraphConfig n S) : ℝ :=
@@ -310,7 +312,7 @@ def mastCost {n : ℕ} {S : Type} (r : S → S → ℝ) (ω : GraphConfig n S) :
 
 /-- Definitional unfolding of `mastCost`. -/
 theorem mastCost_def {n : ℕ} {S : Type} (r : S → S → ℝ) (ω : GraphConfig n S) :
-    mastCost r ω = maxSpanningTreeCost (randomGraph ω) (edgeCostFn r ω) := rfl
+    mastCost r ω = maxSpanningTreeCost (randomGraph ω) (edgeCostFn r ω) := by rfl
 
 /-- Minimum cost $\tau_n(\omega)$ of a spanning tree of the largest component of `randomGraph ω`. -/
 def mstCost {n : ℕ} {S : Type} (r : S → S → ℝ) (ω : GraphConfig n S) : ℝ :=
@@ -318,7 +320,7 @@ def mstCost {n : ℕ} {S : Type} (r : S → S → ℝ) (ω : GraphConfig n S) : 
 
 /-- Definitional unfolding of `mstCost`. -/
 theorem mstCost_def {n : ℕ} {S : Type} (r : S → S → ℝ) (ω : GraphConfig n S) :
-    mstCost r ω = minSpanningTreeCost (randomGraph ω) (edgeCostFn r ω) := rfl
+    mstCost r ω = minSpanningTreeCost (randomGraph ω) (edgeCostFn r ω) := by rfl
 
 /-- Measurability of `mastCost r` when `Function.uncurry r` is measurable. -/
 theorem measurable_mastCost {n : ℕ} {S : Type} [MeasurableSpace S] {r : S → S → ℝ}
@@ -637,10 +639,11 @@ def permEdge {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Edge n) where
   right_inv e := Subtype.ext <| by simp [Sym2.map_map]
 
 @[simp] theorem permEdge_mkEdge {n : ℕ} (σ : Equiv.Perm (Fin n)) {u v : Fin n} (h : u ≠ v) :
-    permEdge σ (mkEdge u v h) = mkEdge (σ u) (σ v) (σ.injective.ne h) := Subtype.ext rfl
+    permEdge σ (mkEdge u v h) = mkEdge (σ u) (σ v) (σ.injective.ne h) := by
+  exact Subtype.ext rfl
 
 @[simp] theorem permEdge_symm {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    (permEdge σ).symm = permEdge σ.symm := rfl
+    (permEdge σ).symm = permEdge σ.symm := by rfl
 
 /-- Measurable automorphism of `GraphConfig n S` induced by a vertex permutation `σ`. -/
 def permConfig {n : ℕ} {S : Type} [MeasurableSpace S] (σ : Equiv.Perm (Fin n)) :
@@ -670,15 +673,15 @@ def permConfig {n : ℕ} {S : Type} [MeasurableSpace S] (σ : Equiv.Perm (Fin n)
 
 @[simp] theorem vertexMark_permConfig {n : ℕ} {S : Type} [MeasurableSpace S]
     (σ : Equiv.Perm (Fin n)) (ω : GraphConfig n S) (v : Fin n) :
-    vertexMark (permConfig σ ω) v = vertexMark ω (σ.symm v) := rfl
+    vertexMark (permConfig σ ω) v = vertexMark ω (σ.symm v) := by rfl
 
 @[simp] theorem edgeState_permConfig {n : ℕ} {S : Type} [MeasurableSpace S]
     (σ : Equiv.Perm (Fin n)) (ω : GraphConfig n S) (e : Edge n) :
-    edgeState (permConfig σ ω) e = edgeState ω (permEdge σ.symm e) := rfl
+    edgeState (permConfig σ ω) e = edgeState ω (permEdge σ.symm e) := by rfl
 
 @[simp] theorem edgeWeight_permConfig {n : ℕ} {S : Type} [MeasurableSpace S]
     (σ : Equiv.Perm (Fin n)) (ω : GraphConfig n S) (e : Edge n) :
-    edgeWeight (permConfig σ ω) e = edgeWeight ω (permEdge σ.symm e) := rfl
+    edgeWeight (permConfig σ ω) e = edgeWeight ω (permEdge σ.symm e) := by rfl
 
 /-- Adjacency in `randomGraph (permConfig σ ω)` pulls back along `σ.symm`. -/
 theorem randomGraph_permConfig_adj {n : ℕ} {S : Type} [MeasurableSpace S]

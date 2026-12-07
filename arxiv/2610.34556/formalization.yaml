@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2610.34556"
-  description: "Lean 4 formalization of \"Admissible sets of integers in imaginary quadratic fields of class number 1\" (arXiv:2610.34556)."
+  description: "Lean 4 formalization of \"Admissible sets of integers in imaginary quadratic fields of class number 1\" (arXiv:2610.34556v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -19,11 +19,12 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2610.34556"
+    url: "https://arxiv.org/abs/2610.34556v2"
     source_category: "arxiv"
     arxiv: "2610.34556"
-    submitted_date: "2026-11-02"
-    updated_date: "2026-11-03"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-25"
+    updated_date: "2026-11-02"
 
 classification:
   arxiv:

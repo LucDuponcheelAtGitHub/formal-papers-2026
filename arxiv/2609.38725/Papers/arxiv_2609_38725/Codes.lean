@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_38725.Defs
 # Operational Joint and Separate Source–Channel Code Models and Nonasymptotic Bounds
 
 Operational coding structures and non-asymptotic achievability/converse bound formulas for
-`arXiv:2609.38725v1` under standard Lean axioms:
+`arXiv:2609.38725v2` under standard Lean axioms:
 
 1. **Non-asymptotic achievability and converse kernels**: `achievabilityKernel`,
    `altAchievabilityKernel`, `nonasymptoticAchievabilityBound`, `conditionalConverseTerm`, and
@@ -48,7 +48,7 @@ Operational coding structures and non-asymptotic achievability/converse bound fo
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section II-C, Problem Formulation (Table `\label{tab:parameters}`, $(d, \epsilon, n, k)$ codes),
 - Section III–IV non-asymptotic bound expressions, and
 - Section V separate coding architecture.

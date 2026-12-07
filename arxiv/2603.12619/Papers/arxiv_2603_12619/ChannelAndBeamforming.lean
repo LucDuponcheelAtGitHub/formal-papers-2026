@@ -58,40 +58,49 @@ in RIS-Aided mMIMO"* (`arXiv:2603.12619v1`, Section IV `L461–669`).
 
 Corresponds to `p141_SPIM_IRS_v3_TWC_revision.tex`
 (`arXiv:2603.12619v1`, Section IV, L461–669):
-- Section IV-A, Eq. (18)–(21) (`\label{channelModels}`, L462–476): `ulaSteeringVector`,
+- Section IV-A, Eq. (18)–(21) (L462–476): `ulaSteeringVector`,
   `norm_ulaSteeringVector_apply`, `normSq_sum_ulaSteeringVector`, `upaSteeringVector`,
   `norm_upaSteeringVector_apply`, `normSq_sum_upaSteeringVector`, `svUplinkChannelBR`,
   `svUplinkChannelRU`.
-- Section IV-A.1, Eq. (22)–(27) (`\label{receivedPilot}`, L483–523) and Algorithm 1
-  (`\label{alg:OMP}`, L592–607): `bsDictionary`, `hasConstantModulus_bsDictionary`,
+- Section IV-A.1, Eq. (22)–(27) (L483–523) and Algorithm 1 (L592–607):
+  `bsDictionary`, `hasConstantModulus_bsDictionary`,
   `pilotEffectiveMatrix`, `collectedPilots`, `collectedPilots_col_eq_receivedPilot`, `l20Norm`,
   `l20Norm_eq_sum_ite`, `sparseRecoveryObj`, `l20Norm_mul_le_left`,
   `l20Norm_mul_le_card_rowSupport`, `ompColumnEnergy`, `ompColumnEnergy_eq_row_normSq`,
   `ompSelectCol`, `ompSelectCol_spec`, `ompResidualUpdate`, `ompResidual_orth_of_eq_R`.
-- Section IV-A.2, Eq. (28)–(29) (`\label{Fi_Ai_Bi}`, L572–584):
+- Section IV-A.2, Eq. (28)–(29) (L572–584):
   `selectionMatrix`, `hasConstantModulus_mul_selectionMatrix`,
   `selectionMatrix_conjTranspose_mul_self`, `basebandUnnormalized`, `basebandNormalized`,
   `hasHybridPower_basebandNormalized`, `hybridBeamformer`.
-- Section IV-B, Eq. (30)–(33) (`\label{opt_RIS1}`, L617–645): `logb_det_fd_le_jensen_trace`,
+- Section IV-B, Eq. (30)–(33) (L617–645): `logb_det_fd_le_jensen_trace`,
   `sum_sq_singularValues_le_cascaded_trace`, `logb_det_fd_le_cascaded_trace_bound`,
   `risQuadraticMatrix`, `posSemidef_risQuadraticMatrix`, `isHermitian_risQuadraticMatrix`,
   `re_trace_cascaded_eq_quadForm`, `risQuadForm_coord_decomp_re`, `risCoordOptPhase`,
   `risQuadForm_update_le_update_opt`, `risQuantizePhase`,
   `risQuantizePhase_mem_risDiscretePhaseSet`, `risQuantizePhase_eq_floor_of_mem_Ico`.
-- Section IV-B.1, Eq. (34) (`\label{receiver1}`, L650–654) and Algorithm 2 (`\label{alg:SPIM}`,
-  L656–668): `receiverStrength`, `spimTopKIndices`, `spimTopKIndices_card`,
+- Section IV-B.1, Eq. (34) (L650–654) and Algorithm 2 (L656–668):
+  `receiverStrength`, `spimTopKIndices`, `spimTopKIndices_card`,
   `spimTopKIndices_spec`, `algSPIMStep`, `algSPIMStep_spec`.
 
 ## Formalization Notes
 
-- **Eq. (33) (`\label{opt_RIS3}`, L637–641) and inline subproblem at L643**: expanding
+- **Algorithm 1 Step 5 (L603)**: the pseudocode writes
+  `R_res = R - A_bar ((A_barᴴ A_bar)† A_barᴴ R_res)` with `R_res` rather than `R` on the
+  right-hand side. Orthogonality `A_barᴴ * R_next = 0` holds when projecting `R`
+  (`ompResidual_orth_of_eq_R`, at `R_res = R`), and fails for general intermediate `R_res ≠ R`
+  (`ompResidualUpdate_not_orth_ne_R` in `ErrataWitnesses.lean`).
+- **Eq. (33) (L637–641) and inline subproblem at L643**: expanding
   `ψᴴ Q ψ = ∑_{m₁, m₂} e^{-j ψ_{m₁}} Q_{m₁, m₂} e^{j ψ_{m₂}}` yields exponents
   `e^{j (ψ_{m₂} - ψ_{m₁})}` and coordinate cross-term
   `2 Re{ e^{-j ψ_m} ∑_{j ≠ m} Q_{m, j} e^{j ψ_j} }`, whereas Eq. (33) and L643 write the
   conjugated exponents `e^{j (ψ_{m₁} - ψ_{m₂})}` and
   `2 Re{ e^{j ψ_m} ∑_{j ≠ m} Q_{m, j} e^{-j ψ_j} }`. Repaired in `risQuadForm_coord_decomp_re`
   and `risQuadForm_update_le_update_opt` (counterexample in `ErrataWitnesses.lean`).
-- **Inline prose after Eq. (31) (`\label{upperBound_RIS}`, L630)**: the inequality in Step (b) of
+- **Discrete RIS phase quantization (L644)**: `risQuantizePhase` wraps the bin index modulo
+  `2^Δ` so negative angles from `Complex.arg` (`(-π, 0)`) still land in `risDiscretePhaseSet Δ`
+  (`risQuantizePhase_mem_risDiscretePhaseSet`), agreeing with the literal floor expression on
+  `[0, 2π)` (`risQuantizePhase_eq_floor_of_mem_Ico`).
+- **Inline prose after Eq. (31) (L630)**: the inequality in Step (b) of
   Eq. (31) (`∑_{k=1}^{N_S} λ_k² ≤ Tr(H Hᴴ)`) is valid (`sum_sq_singularValues_le_cascaded_trace`),
   while the prose justification on L630 writes `≤` backward between `∑_{n=1}^{rank(Σ)} λ_n²` and
   `∑_{n=1}^{N_S} λ_n²`.
@@ -327,6 +336,13 @@ noncomputable def ompResidualUpdate {N K T : ℕ} (R : Matrix (Fin N) (Fin T) �
     (A_bar : Matrix (Fin N) (Fin K) ℂ) (R_res : Matrix (Fin N) (Fin T) ℂ) :
     Matrix (Fin N) (Fin T) ℂ :=
   R - A_bar * ((A_barᴴ * A_bar).pinv * A_barᴴ * R_res)
+
+/-- Definitional expansion of `ompResidualUpdate`. -/
+theorem ompResidualUpdate_def {N K T : ℕ} (R : Matrix (Fin N) (Fin T) ℂ)
+    (A_bar : Matrix (Fin N) (Fin K) ℂ) (R_res : Matrix (Fin N) (Fin T) ℂ) :
+    ompResidualUpdate R A_bar R_res =
+      R - A_bar * ((A_barᴴ * A_bar).pinv * A_barᴴ * R_res) :=
+  rfl
 
 private lemma pinv_conjTranspose_mul_self_mul_conjTranspose {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℂ) :

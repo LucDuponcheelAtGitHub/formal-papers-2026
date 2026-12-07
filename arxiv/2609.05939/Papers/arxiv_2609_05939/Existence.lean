@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 /-!
 # Existence and Uniqueness of the IMEX Numerical Solution (`arXiv:2609.05939`)
 
-This module formalizes Lemma `\label{lemma: num_existence}` (existence and uniqueness of the
+This module formalizes Lemma 3.2 (`main.tex:850-929`, existence and uniqueness of the
 numerical solution for the IMEX predictor--corrector step) from Barthwal and Ghorai, *"A
 structure-preserving implicit-explicit method for a hyperbolic approximation of fourth-order PDEs"*
 (`arXiv:2609.05939`), under standard Lean axioms.
@@ -27,7 +27,7 @@ structure-preserving implicit-explicit method for a hyperbolic approximation of 
 ## Main declarations
 
 * `Papers.arxiv_2609_05939.HomogeneousPredictorStep`: homogeneous predictor equations
-  `\label{eq:exist_system}`.
+  Eq. (3.4a)–(3.4e) (`main.tex:856-863`).
 * `Papers.arxiv_2609_05939.PredictorUnknown`,
   `Papers.arxiv_2609_05939.predictorLinMap`,
   `Papers.arxiv_2609_05939.predictorRhs`: finite-dimensional linear operator for the implicit
@@ -41,12 +41,12 @@ structure-preserving implicit-explicit method for a hyperbolic approximation of 
   `Papers.arxiv_2609_05939.predictorLinMap_bijective`: invertibility of the predictor operator.
 * `Papers.arxiv_2609_05939.predictorStep_existsUnique`,
   `Papers.arxiv_2609_05939.imexStep_existsUnique`,
-  `Papers.arxiv_2609_05939.imexStep_next_existsUnique`: Lemma `\label{lemma: num_existence}`.
+  `Papers.arxiv_2609_05939.imexStep_next_existsUnique`: Lemma 3.2 (`main.tex:850-929`).
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{lemma: num_existence}` (L850–929): `HomogeneousPredictorStep`, `predictorLinMap`,
+  * Lemma 3.2 (`main.tex:850-929`): `HomogeneousPredictorStep`, `predictorLinMap`,
     `homogeneousPredictor_q_identity`, `homogeneousPredictor_w_identity`,
     `homogeneousPredictor_energy_id`, `homogeneousPredictor_eq_zero`, `predictorStep_existsUnique`,
     `imexStep_existsUnique`, `imexStep_next_existsUnique`.
@@ -65,26 +65,26 @@ namespace Papers.arxiv_2609_05939
 
 /-! ### Homogeneous Predictor System and Existence/Uniqueness -/
 
-/-- Homogeneous predictor system (`\label{eq:exist_system}`, `main.tex` L858–863) obtained by
-setting the right-hand side of the implicit predictor equations `\label{eq:semi-imp}` to zero. -/
+/-- Homogeneous predictor system (Eq. (3.4a)–(3.4e), `main.tex:856-863`) obtained by
+setting the right-hand side of the implicit predictor equations Eq. (3.1a)–(3.1e) to zero. -/
 structure HomogeneousPredictorStep {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
     (Un Ustar : GridState d N) : Prop where
-  /-- `\label{eq:h_null}`: `u^*_j / Δt = 0`. -/
+  /-- Eq. (3.4a): `u^*_j / Δt = 0`. -/
   h_null : ∀ j : Fin d → ZMod N, Ustar.u j / S.dt = 0
-  /-- `\label{eq:psi_null}`: `ψ^*_j / Δt = -(1/ε)(w^*_j + (1 - ε)(∇_h^- · q^*)_j)`. -/
+  /-- Eq. (3.4b): `ψ^*_j / Δt = -(1/ε)(w^*_j + (1 - ε)(∇_h^- · q^*)_j)`. -/
   ψ_null : ∀ j : Fin d → ZMod N,
     Ustar.ψ j / S.dt = -(1 / S.eps) * (Ustar.w j + (1 - S.eps) * divBwd S.dx Ustar.q j)
-  /-- `\label{eq:q_null}`:
+  /-- Eq. (3.4c):
   `q^*_j / Δt = -(1/ε)(q^*_j / M(u^n_j) + (1 - ε)(∇_h^+ ψ^*)_j - r (Δ_h q^*)_j)`. -/
   q_null : ∀ j : Fin d → ZMod N,
     (1 / S.dt) • Ustar.q j =
       -(1 / S.eps) •
         ((1 / P.M (Un.u j)) • Ustar.q j + (1 - S.eps) • gradFwd S.dx Ustar.ψ j -
           S.r • vecLaplacian S.dx Ustar.q j)
-  /-- `\label{eq:w_null}`: `w^*_j / Δt = (1/ε)(ψ^*_j + s (Δ_h w^*)_j)`. -/
+  /-- Eq. (3.4d): `w^*_j / Δt = (1/ε)(ψ^*_j + s (Δ_h w^*)_j)`. -/
   w_null : ∀ j : Fin d → ZMod N,
     Ustar.w j / S.dt = (1 / S.eps) * (Ustar.ψ j + S.s * laplacian S.dx Ustar.w j)
-  /-- `\label{eq:p_null}`: `p^*_j / Δt = 0`. -/
+  /-- Eq. (3.4e): `p^*_j / Δt = 0`. -/
   p_null : ∀ j : Fin d → ZMod N, (1 / S.dt) • Ustar.p j = 0
 
 /-- Unknown tuple `(\psi^*, \mathbf{q}^*, w^*)` of the reduced implicit predictor linear
@@ -144,8 +144,7 @@ lemma predictorLinMap_apply {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
          (1 / S.eps) •
            ((1 / P.M (Un.u j)) • x.2.1 j + (1 - S.eps) • gradFwd S.dx x.1 j -
              S.r • vecLaplacian S.dx x.2.1 j),
-       fun j ↦ x.2.2 j / S.dt - (1 / S.eps) * (x.1 j + S.s * laplacian S.dx x.2.2 j)) := by
-  rfl
+       fun j ↦ x.2.2 j / S.dt - (1 / S.eps) * (x.1 j + S.s * laplacian S.dx x.2.2 j)) := by rfl
 
 /-- Right-hand side of the implicit predictor linear system in `(\psi^*, \mathbf{q}^*, w^*)`. -/
 noncomputable def predictorRhs {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
@@ -163,8 +162,7 @@ lemma predictorRhs_def {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
        fun j ↦ (1 / S.dt) • Un.q j -
          ((1 - S.eps) / S.eps) • gradFwd S.dx (fun k ↦ P.pressure (Un.u k)) j,
        fun j ↦ Un.w j / S.dt +
-         (1 / S.eps) * (S.gamma * (1 - S.eps) * divBwd S.dx Un.p j)) := by
-  rfl
+         (1 / S.eps) * (S.gamma * (1 - S.eps) * divBwd S.dx Un.p j)) := by rfl
 
 /-- The implicit predictor step `PredictorStep` is equivalent to `u^* = u^n`, `p^* = p^n`, and
 `predictorLinMap P S Un (ψ^*, q^*, w^*) = predictorRhs P S Un`. -/
@@ -237,7 +235,7 @@ theorem predictorStep_iff_predictorLinMap {d N : ℕ} (P : ModelParams) (S : Sch
       linarith [show (Ustar.w j - Un.w j) / S.dt = Ustar.w j / S.dt - Un.w j / S.dt by ring]
     · intro j; rw [hp]; simp
 
-/-- Homogeneous $\mathbf{q}^*$-energy identity (`\label{eq: q_update}`, `main.tex` L893–903). -/
+/-- Homogeneous $\mathbf{q}^*$-energy identity (Eq. (3.8), `main.tex` L893–903). -/
 theorem homogeneousPredictor_q_identity {d N : ℕ} [NeZero N] {P : ModelParams}
     {S : SchemeParams d N} {Un Ustar : GridState d N}
     (h : HomogeneousPredictorStep P S Un Ustar) :
@@ -287,7 +285,7 @@ theorem homogeneousPredictor_q_identity {d N : ℕ} [NeZero N] {P : ModelParams}
   rw [hlhs, hrhs, discreteInner_gradFwd_eq_neg_divBwd, discreteVecInner_laplacian_self] at hinner
   linarith
 
-/-- Homogeneous $w^*$-energy identity (`\label{w_update}`, `main.tex` L907–912). -/
+/-- Homogeneous $w^*$-energy identity (Eq. (3.9), `main.tex` L907–912). -/
 theorem homogeneousPredictor_w_identity {d N : ℕ} [NeZero N] {P : ModelParams}
     {S : SchemeParams d N} {Un Ustar : GridState d N}
     (h : HomogeneousPredictorStep P S Un Ustar) :
@@ -323,7 +321,7 @@ theorem homogeneousPredictor_w_identity {d N : ℕ} [NeZero N] {P : ModelParams}
   rw [hlhs, hrhs, discreteInner_laplacian_self] at hinner
   linarith
 
-/-- Full homogeneous predictor energy-dissipation identity (`\label{q_update}` and `main.tex`
+/-- Full homogeneous predictor energy-dissipation identity (Eq. (3.10) and `main.tex`
 L920–923): the weighted norm squared of `q^*`, `w^*`, `ψ^*` plus dissipation terms sums to zero. -/
 theorem homogeneousPredictor_energy_id {d N : ℕ} [NeZero N] {P : ModelParams}
     {S : SchemeParams d N} {Un Ustar : GridState d N}
@@ -367,7 +365,7 @@ theorem homogeneousPredictor_energy_id {d N : ℕ} [NeZero N] {P : ModelParams}
             rw [← Finset.mul_sum]; ring
   linarith
 
-/-- Any solution to the homogeneous predictor system `\label{eq:exist_system}` is identically zero
+/-- Any solution to the homogeneous predictor system Eq. (3.4) is identically zero
 whenever the discrete mobility is strictly positive (`∀ j, 0 < P.M (Un.u j)`). -/
 theorem homogeneousPredictor_eq_zero {d N : ℕ} {P : ModelParams} {S : SchemeParams d N}
     {Un Ustar : GridState d N} (hM : ∀ j : Fin d → ZMod N, 0 < P.M (Un.u j))
@@ -472,7 +470,7 @@ theorem predictorLinMap_bijective {d N : ℕ} {P : ModelParams} {S : SchemeParam
   exact ⟨hinj, hsurj⟩
 
 /-- Existence and uniqueness of the implicit predictor state `Ustar`
-(`\label{lemma: num_existence}`, first part): assuming `∀ j, 0 < P.M (Un.u j)`, there exists a
+(Lemma 3.2, first part): assuming `∀ j, 0 < P.M (Un.u j)`, there exists a
 unique `Ustar` solving `PredictorStep P S Un Ustar`. -/
 theorem predictorStep_existsUnique {d N : ℕ} {P : ModelParams} {S : SchemeParams d N}
     {Un : GridState d N} (hgamma : S.gamma = P.gamma)
@@ -493,7 +491,7 @@ theorem predictorStep_existsUnique {d N : ℕ} {P : ModelParams} {S : SchemePara
     · exact congrFun (congrArg (fun t ↦ t.2.2) heq) j
     · exact congrArg (fun v : EuclideanSpace ℝ (Fin d) ↦ v α) (congrFun hp j)
 
-/-- Lemma `\label{lemma: num_existence}` (`main.tex` L850–929): given `Un` with strictly positive
+/-- Lemma 3.2 (`main.tex` L850–929): given `Un` with strictly positive
 discrete mobility `∀ j, 0 < P.M (Un.u j)`, the full IMEX predictor--corrector step admits a unique
 pair `(Ustar, Unext)` satisfying `ImexStep P S Un Ustar Unext`. -/
 theorem imexStep_existsUnique {d N : ℕ} {P : ModelParams} {S : SchemeParams d N}
@@ -507,7 +505,7 @@ theorem imexStep_existsUnique {d N : ℕ} {P : ModelParams} {S : SchemeParams d 
   subst h1
   exact Prod.ext rfl (correctorStep_unique hcorr')
 
-/-- Corollary of Lemma `\label{lemma: num_existence}`: the updated state `U^{n+1}` produced by
+/-- Corollary of Lemma 3.2: the updated state `U^{n+1}` produced by
 `ImexStep` exists and is unique. -/
 theorem imexStep_next_existsUnique {d N : ℕ} {P : ModelParams} {S : SchemeParams d N}
     {Un : GridState d N} (hgamma : S.gamma = P.gamma)

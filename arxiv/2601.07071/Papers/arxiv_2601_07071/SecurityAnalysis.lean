@@ -40,9 +40,10 @@ Formalizes Section 5 (and Tables 3–4) of Gennady Khalimov and Yevgen Kotukh,
 3. **Tables 3 and 4 byte-cost and security-bit checks (lines 543–646)**:
    exact verification of the consistent rows plus explicit refutations of the arithmetic typos
    in Table 3 row `(8, 8, 4, 2)` and Table 4 rows `(8, 8, 3, 5)` and `(16, 8, 3, 3)`.
-4. **Case-2 formal refutations of LINEture's claimed unforgeability (Abstract, §3.2, §5, §6)**:
+4. **Formal cryptanalytic refutations of LINEture's claimed unforgeability (Abstract, §3.2, §5,
+   §6)**:
    * `exists_public_kernel_matrix`: every honest public key `B` admits a public-key-determined
-     kernel matrix `K = stackTopBot K_top Iₘ` with `Bᵢ K = 0` for all `i`.
+     kernel matrix `K = stackTopBot K_top Iₘ` with `Bᵢ K = 0` for all `i` (an `𝔽₂` linear system).
    * `single_signature_difference_kernel`: closed-form formula `K = (ψ₁ - ψ₂)(ψ₁_q - ψ₂_q)⁻¹`
      requiring zero secret keys and zero linear-system search.
    * `universal_forgery_from_kernel_and_base`: deterministic polynomial-time universal forgery
@@ -50,10 +51,24 @@ Formalizes Section 5 (and Tables 3–4) of Gennady Khalimov and Yevgen Kotukh,
      (`verifySignatureStrong`) checks for any message and any `t` session keys.
    * `lineture_eufCma_break` and `lineture_strong_eufCma_break`: a `CallBounded 1 (t + 1)`
      `ROMSignature.Forger` wins `ROMSignature.eufCmaGame` with probability `1` on BOTH
-     `linetureROMScheme` and `linetureROMSchemeStrong`.
-   * `keyOnly_direct_linear_forgery` and `lineture_ufCma0_break`: key-only (0-signing-query)
-     forgeries winning `ROMSignature.ufCma0Game` with probability `1`, plus a concrete
-     non-degenerate full-row-rank direct linear-solve forgery on `nondegenerateSecretParams`.
+     `linetureROMScheme` and `linetureROMSchemeStrong` using only the `𝔽₂` linear kernel solve
+     `findPublicKernelMatrix`.
+   * `keyOnly_direct_linear_forgery`, `lineture_directLinear_ufCma0_break`,
+     `lineture_directLinear_ufCma0_break_example`, `keyOnly_direct_linear_strong_forgery`,
+     `lineture_directLinear_strong_ufCma0_break`, and
+     `lineture_directLinear_strong_ufCma0_break_example`: polynomial-time explicit `𝔽₂`
+     linear-algebra key-only (0-signing-query) forgeries winning `ROMSignature.ufCma0Game` with
+     probability `1` on BOTH `linetureROMScheme` and `linetureROMSchemeStrong` whenever `U_top`
+     admits a right inverse (generic for `l ≤ m(q - 1)`), witnessed on
+     `nondegenerateSecretParams` with zero `Classical.choose`.
+   * `lineture_ufCma0_break`: query-model (`CallBounded 0 (t + 1)`) key-only forgery winning
+     `ROMSignature.ufCma0Game` with probability `1` for arbitrary `(m, l, q, t)` on both
+     `linetureROMScheme` and `linetureROMSchemeStrong`; because `Cslib`'s `ROMSignature.ufCma0Game`
+     bounds queries without bounding runtime, `findBijectiveBaseSession` uses non-constructive
+     `Classical.choose` over the nonlinear determinantal predicate
+     `∃ ψ₀, ∀ i, IsUnit (subDiffMat (Bᵢ ψ₀))` (so this establishes query-model breakability rather
+     than an asymptotically poly-time break for arbitrary `l`, while random sampling remains
+     practical for small `l ≤ 16`).
 
 ## Main results
 
@@ -68,6 +83,8 @@ Formalizes Section 5 (and Tables 3–4) of Gennady Khalimov and Yevgen Kotukh,
   attacks.
 * `Papers.arxiv_2601_07071.lineture_eufCma_break`,
   `Papers.arxiv_2601_07071.lineture_strong_eufCma_break`,
+  `Papers.arxiv_2601_07071.lineture_directLinear_ufCma0_break`,
+  `Papers.arxiv_2601_07071.lineture_directLinear_strong_ufCma0_break`,
   `Papers.arxiv_2601_07071.lineture_ufCma0_break`: formal probability-1 EUF-CMA and UF-CMA0
   refutations of LINEture's claimed forgery security.
 -/
@@ -352,7 +369,7 @@ theorem table4_arithmetic_discrepancies :
   simp only [secretEqualitySecurityBits]
   decide
 
-/-! ### Part 4: Case-2 Formal Cryptanalytic Refutations of Claimed Unforgeability -/
+/-! ### Part 4: Formal Cryptanalytic Refutations of Claimed Unforgeability -/
 
 /-- Public-key linear kernel predicate: `K_top` solves `Bᵢ · stackTopBot K_top Iₘ = 0`
 (equivalently `Bᵢ^{top} K_top = Bᵢ^{bot}` over `𝔽₂`) for every `i ∈ Fin l`. -/
@@ -558,20 +575,14 @@ private lemma isCostBounded_liftHashQueryFin_signing {M Nonce Sig : Type} {m l :
         (liftHashQueryFin (Sig := Sig) (m := m) (l := l) qs) 0
   | 0, _ => OracleComp.IsCostBounded.pure Fin.elim0 0
   | k + 1, qs => by
-    have h1 : OracleComp.IsCostBounded ROMSignature.signingCost
+    have hq0 : OracleComp.IsCostBounded ROMSignature.signingCost
         (OracleComp.query
           (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce) Sig (LinetureDigest m l))
-          (Sum.inr (qs 0))) 0 :=
-      OracleComp.IsCostBounded.query (Sum.inr (qs 0))
-    have h2 : ∀ head : LinetureDigest m l, OracleComp.IsCostBounded ROMSignature.signingCost
-        (do
-          let tail ← liftHashQueryFin (Sig := Sig) (m := m) (l := l) (fun i : Fin k ↦ qs i.succ)
-          return (Fin.cons head tail : Fin (k + 1) → LinetureDigest m l)) 0 := fun head ↦ by
-      have ht := isCostBounded_liftHashQueryFin_signing (Sig := Sig) (m := m) (l := l)
-        (fun i : Fin k ↦ qs i.succ)
-      simpa only [add_zero] using ht.bind fun tail ↦
+          (Sum.inr (qs 0))) 0 := OracleComp.IsCostBounded.query _
+    simpa only [liftHashQueryFin, add_zero] using hq0.bind fun head ↦
+      (isCostBounded_liftHashQueryFin_signing (Sig := Sig) (m := m) (l := l)
+        (fun i : Fin k ↦ qs i.succ)).bind fun tail ↦
         OracleComp.IsCostBounded.pure (Fin.cons head tail : Fin (k + 1) → LinetureDigest m l) 0
-    simpa only [liftHashQueryFin, add_zero] using h1.bind h2
 
 private lemma isCostBounded_liftHashQueryFin_hash {M Nonce Sig : Type} {m l : ℕ} :
     ∀ {k : ℕ} (qs : Fin k → LinetureQuery M Nonce),
@@ -579,20 +590,14 @@ private lemma isCostBounded_liftHashQueryFin_hash {M Nonce Sig : Type} {m l : �
         (liftHashQueryFin (Sig := Sig) (m := m) (l := l) qs) k
   | 0, _ => OracleComp.IsCostBounded.pure Fin.elim0 0
   | k + 1, qs => by
-    have h1 : OracleComp.IsCostBounded ROMSignature.hashCost
+    have hq0 : OracleComp.IsCostBounded ROMSignature.hashCost
         (OracleComp.query
           (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce) Sig (LinetureDigest m l))
-          (Sum.inr (qs 0))) 1 :=
-      OracleComp.IsCostBounded.query (Sum.inr (qs 0))
-    have h2 : ∀ head : LinetureDigest m l, OracleComp.IsCostBounded ROMSignature.hashCost
-        (do
-          let tail ← liftHashQueryFin (Sig := Sig) (m := m) (l := l) (fun i : Fin k ↦ qs i.succ)
-          return (Fin.cons head tail : Fin (k + 1) → LinetureDigest m l)) k := fun head ↦ by
-      have ht := isCostBounded_liftHashQueryFin_hash (Sig := Sig) (m := m) (l := l)
-        (fun i : Fin k ↦ qs i.succ)
-      simpa only [add_zero] using ht.bind fun tail ↦
+          (Sum.inr (qs 0))) 1 := OracleComp.IsCostBounded.query _
+    simpa only [liftHashQueryFin, add_zero, Nat.add_comm 1 k] using hq0.bind fun head ↦
+      (isCostBounded_liftHashQueryFin_hash (Sig := Sig) (m := m) (l := l)
+        (fun i : Fin k ↦ qs i.succ)).bind fun tail ↦
         OracleComp.IsCostBounded.pure (Fin.cons head tail : Fin (k + 1) → LinetureDigest m l) 0
-    simpa only [liftHashQueryFin, Nat.add_comm 1 k] using h1.bind h2
 
 private lemma pmf_bool_true_eq_one_of_support {p : PMF Bool}
     (h : ∀ b ∈ p.support, b = true) : p true = 1 := by
@@ -602,6 +607,46 @@ private lemma pmf_bool_true_eq_one_of_support {p : PMF Bool}
   have hsum : p true + p false = 1 := by
     simpa only [tsum_fintype, Fintype.sum_bool] using p.tsum_coe
   rwa [hfalse, add_zero] at hsum
+
+private lemma isCostBounded_msgAndSessHash_signing {M Nonce Sig : Type} {m l t : ℕ}
+    (m₁ : M) (r' : Fin t → Nonce)
+    (cont : LinetureDigest m l → (Fin t → LinetureDigest m l) → M × Sig) :
+    OracleComp.IsCostBounded ROMSignature.signingCost
+      (do
+        let dMsg ← OracleComp.query
+          (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce) Sig (LinetureDigest m l))
+          (Sum.inr (LinetureQuery.msgHash m₁))
+        let dSess ← liftHashQueryFin (Sig := Sig)
+          (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)
+        return cont dMsg dSess) 0 := by
+  have hq0 : OracleComp.IsCostBounded ROMSignature.signingCost
+      (OracleComp.query
+        (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce) Sig (LinetureDigest m l))
+        (Sum.inr (LinetureQuery.msgHash m₁))) 0 := OracleComp.IsCostBounded.query _
+  simpa only [add_zero] using hq0.bind fun dMsg ↦
+    (isCostBounded_liftHashQueryFin_signing (Sig := Sig) (m := m) (l := l)
+      (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)).bind fun dSess ↦
+      OracleComp.IsCostBounded.pure (cont dMsg dSess) 0
+
+private lemma isCostBounded_msgAndSessHash_hash {M Nonce Sig : Type} {m l t : ℕ}
+    (m₁ : M) (r' : Fin t → Nonce)
+    (cont : LinetureDigest m l → (Fin t → LinetureDigest m l) → M × Sig) :
+    OracleComp.IsCostBounded ROMSignature.hashCost
+      (do
+        let dMsg ← OracleComp.query
+          (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce) Sig (LinetureDigest m l))
+          (Sum.inr (LinetureQuery.msgHash m₁))
+        let dSess ← liftHashQueryFin (Sig := Sig)
+          (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)
+        return cont dMsg dSess) (t + 1) := by
+  have hq0 : OracleComp.IsCostBounded ROMSignature.hashCost
+      (OracleComp.query
+        (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce) Sig (LinetureDigest m l))
+        (Sum.inr (LinetureQuery.msgHash m₁))) 1 := OracleComp.IsCostBounded.query _
+  simpa only [add_zero, Nat.add_comm 1 t] using hq0.bind fun dMsg ↦
+    (isCostBounded_liftHashQueryFin_hash (Sig := Sig) (m := m) (l := l)
+      (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)).bind fun dSess ↦
+      OracleComp.IsCostBounded.pure (cont dMsg dSess) 0
 
 /-- Deterministic 1-signing-query linear-algebra EUF-CMA forger against LINEture
 (`Cslib.Crypto.Protocols.ROMSignature.Forger`): requests 1 signature on `m₀`, extracts `ψ₀`,
@@ -627,71 +672,139 @@ theorem linetureLinearForger_callBounded {m l q t : ℕ} {M Nonce : Type}
     (hq : 2 ≤ q) (ht : 1 ≤ t) (m₀ m₁ : M) (r' : Fin t → Nonce) :
     (linetureLinearForger (m := m) (l := l) hq ht m₀ m₁ r').CallBounded 1 (t + 1) := by
   intro pk _
-  constructor
-  · have hsign : OracleComp.IsCostBounded ROMSignature.signingCost
-        (OracleComp.query
-          (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
-            (Signature m l q t Nonce) (LinetureDigest m l))
-          (Sum.inl m₀)) 1 :=
-      OracleComp.IsCostBounded.query (Sum.inl m₀)
-    have hmsg : OracleComp.IsCostBounded ROMSignature.signingCost
-        (OracleComp.query
-          (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
-            (Signature m l q t Nonce) (LinetureDigest m l))
-          (Sum.inr (LinetureQuery.msgHash m₁))) 0 :=
-      OracleComp.IsCostBounded.query (Sum.inr (LinetureQuery.msgHash m₁))
-    have hrest : ∀ sig₀ : Signature m l q t Nonce, OracleComp.IsCostBounded
-        ROMSignature.signingCost
+  let mkOut : Signature m l q t Nonce → LinetureDigest m l → (Fin t → LinetureDigest m l) →
+      M × Signature m l q t Nonce := fun sig₀ dMsg dSess ↦
+    (m₁, forgeFromKernelAndBase (by omega) pk (findPublicKernelMatrix pk)
+      (sig₀.psi ⟨0, ht⟩) dMsg.1 (fun v ↦ (dSess v).2) r')
+  refine ⟨?_, ?_⟩
+  · have hq0 : OracleComp.IsCostBounded ROMSignature.signingCost
+        (OracleComp.query (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
+          (Signature m l q t Nonce) (LinetureDigest m l)) (Sum.inl m₀)) 1 :=
+      OracleComp.IsCostBounded.query _
+    simpa only [linetureLinearForger, add_zero] using hq0.bind fun sig₀ ↦
+      isCostBounded_msgAndSessHash_signing m₁ r' (mkOut sig₀)
+  · have hq0 : OracleComp.IsCostBounded ROMSignature.hashCost
+        (OracleComp.query (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
+          (Signature m l q t Nonce) (LinetureDigest m l)) (Sum.inl m₀)) 0 :=
+      OracleComp.IsCostBounded.query _
+    simpa only [linetureLinearForger, zero_add] using hq0.bind fun sig₀ ↦
+      isCostBounded_msgAndSessHash_hash m₁ r' (mkOut sig₀)
+
+private lemma msgAndSessHash_support_spec {m l q t : ℕ} {hq : 2 ≤ q} {M Nonce : Type}
+    [DecidableEq M] [DecidableEq Nonce]
+    (scheme : ROMSignature.Scheme (Fin l → ShareMatrix m q) (SecretParams m l q hq) M
+      (Signature m l q t Nonce) (LinetureQuery M Nonce) (LinetureDigest m l))
+    (sk : SecretParams m l q hq) (m₁ : M) (r' : Fin t → Nonce)
+    (cache₀ : List (LinetureQuery M Nonce × LinetureDigest m l)) (signed₀ : List M)
+    {dMsg : LinetureDigest m l} {cache₁ : List (LinetureQuery M Nonce × LinetureDigest m l)}
+    {signed₁ : List M}
+    {dSess : Fin t → LinetureDigest m l}
+    {cache : List (LinetureQuery M Nonce × LinetureDigest m l)} {signed : List M}
+    (hdMsg : (dMsg, cache₁, signed₁) ∈
+      (StateT.run
+        (fun state ↦
+          (ROMSignature.oracle (LinetureDigest m l) (LinetureQuery.msgHash m₁) state.1).bind
+            fun answer ↦ PMF.pure (answer.1, answer.2, state.2))
+        (cache₀, signed₀)).support)
+    (hdSess : (dSess, cache, signed) ∈
+      ((OracleComp.interpret (ROMSignature.handler scheme sk)
+        (liftHashQueryFin (Sig := Signature m l q t Nonce)
+          (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁))).run
+        (cache₁, signed₁)).support) :
+    signed = signed₀ ∧
+    cache.lookup (LinetureQuery.msgHash m₁) = some dMsg ∧
+    (∀ v : Fin t, cache.lookup (LinetureQuery.sessionHash (r' v) m₁) = some (dSess v)) := by
+  dsimp only [StateT.run] at hdMsg
+  simp only [PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hdMsg
+  obtain ⟨⟨dMsg', cache1'⟩, hdMsg', hpair1⟩ := hdMsg
+  cases hpair1
+  have hmsgLook := ROMSignature.lookup_of_mem_support_oracle hdMsg'
+  have hsessSpec := liftHashQueryFin_support_spec scheme sk
+    (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁) cache1' signed₀ hdSess
+  exact ⟨hsessSpec.1, hsessSpec.2.1 (LinetureQuery.msgHash m₁) dMsg' hmsgLook, hsessSpec.2.2⟩
+
+private lemma msgAndSessHash_forged_spec {m l q t : ℕ} {hq : 2 ≤ q} {M Nonce : Type}
+    [DecidableEq M] [DecidableEq Nonce]
+    (scheme : ROMSignature.Scheme (Fin l → ShareMatrix m q) (SecretParams m l q hq) M
+      (Signature m l q t Nonce) (LinetureQuery M Nonce) (LinetureDigest m l))
+    (sk : SecretParams m l q hq) (m₁ : M) (r' : Fin t → Nonce)
+    (cont : LinetureDigest m l → (Fin t → LinetureDigest m l) → M × Signature m l q t Nonce)
+    (cache₀ : List (LinetureQuery M Nonce × LinetureDigest m l)) (signed₀ : List M)
+    {msig : M × Signature m l q t Nonce}
+    {cache : List (LinetureQuery M Nonce × LinetureDigest m l)} {signed : List M}
+    (hforged : (msig, cache, signed) ∈
+      ((OracleComp.interpret (ROMSignature.handler scheme sk)
         (do
-          let dMsg ← OracleComp.query
-            (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
-              (Signature m l q t Nonce) (LinetureDigest m l))
-            (Sum.inr (LinetureQuery.msgHash m₁))
-          let dSess ← liftHashQueryFin (Sig := Signature m l q t Nonce)
-            (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)
-          return (m₁, forgeFromKernelAndBase (by omega) pk (findPublicKernelMatrix pk)
-            (sig₀.psi ⟨0, ht⟩) dMsg.1 (fun v ↦ (dSess v).2) r')) 0 := fun sig₀ ↦ by
-      have hb := hmsg.bind fun (dMsg : LinetureDigest m l) ↦
-        (isCostBounded_liftHashQueryFin_signing
-          (Sig := Signature m l q t Nonce) (m := m) (l := l)
-          (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)).bind fun dSess ↦
-          OracleComp.IsCostBounded.pure
-            (m₁, forgeFromKernelAndBase (by omega) pk (findPublicKernelMatrix pk)
-              (sig₀.psi ⟨0, ht⟩) dMsg.1 (fun v ↦ (dSess v).2) r') 0
-      simpa only [add_zero] using hb
-    simpa only [linetureLinearForger, add_zero] using hsign.bind hrest
-  · have hsign : OracleComp.IsCostBounded ROMSignature.hashCost
-        (OracleComp.query
-          (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
-            (Signature m l q t Nonce) (LinetureDigest m l))
-          (Sum.inl m₀)) 0 :=
-      OracleComp.IsCostBounded.query (Sum.inl m₀)
-    have hmsg : OracleComp.IsCostBounded ROMSignature.hashCost
-        (OracleComp.query
-          (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
-            (Signature m l q t Nonce) (LinetureDigest m l))
-          (Sum.inr (LinetureQuery.msgHash m₁))) 1 :=
-      OracleComp.IsCostBounded.query (Sum.inr (LinetureQuery.msgHash m₁))
-    have hrest : ∀ sig₀ : Signature m l q t Nonce, OracleComp.IsCostBounded
-        ROMSignature.hashCost
-        (do
-          let dMsg ← OracleComp.query
-            (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
-              (Signature m l q t Nonce) (LinetureDigest m l))
-            (Sum.inr (LinetureQuery.msgHash m₁))
-          let dSess ← liftHashQueryFin (Sig := Signature m l q t Nonce)
-            (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)
-          return (m₁, forgeFromKernelAndBase (by omega) pk (findPublicKernelMatrix pk)
-            (sig₀.psi ⟨0, ht⟩) dMsg.1 (fun v ↦ (dSess v).2) r')) (t + 1) := fun sig₀ ↦ by
-      have hb := hmsg.bind fun (dMsg : LinetureDigest m l) ↦
-        (isCostBounded_liftHashQueryFin_hash
-          (Sig := Signature m l q t Nonce) (m := m) (l := l)
-          (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)).bind fun dSess ↦
-          OracleComp.IsCostBounded.pure
-            (m₁, forgeFromKernelAndBase (by omega) pk (findPublicKernelMatrix pk)
-              (sig₀.psi ⟨0, ht⟩) dMsg.1 (fun v ↦ (dSess v).2) r') 0
-      simpa only [add_zero, Nat.add_comm 1 t] using hb
-    simpa only [linetureLinearForger, zero_add] using hsign.bind hrest
+          let dMsg ← OracleComp.query (Sum.inr (LinetureQuery.msgHash m₁))
+          let dSess ← liftHashQueryFin (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)
+          return cont dMsg dSess)).run (cache₀, signed₀)).support) :
+    ∃ dMsg dSess,
+      msig = cont dMsg dSess ∧
+      signed = signed₀ ∧
+      cache.lookup (LinetureQuery.msgHash m₁) = some dMsg ∧
+      (∀ v : Fin t, cache.lookup (LinetureQuery.sessionHash (r' v) m₁) = some (dSess v)) := by
+  simp only [OracleComp.interpret_bind, OracleComp.interpret_query, OracleComp.interpret_pure,
+    StateT.run_bind, StateT.run_pure, ROMSignature.handler,
+    Cslib.Probability.PMF.monad_bind_eq_bind, Cslib.Probability.PMF.monad_pure_eq_pure,
+    PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hforged
+  obtain ⟨⟨dMsg, cache₁, signed₁⟩, hdMsg, ⟨dSess, cache₂, signed₂⟩, hdSess, hfin⟩ := hforged
+  cases hfin
+  have hsessSpec := msgAndSessHash_support_spec scheme sk m₁ r' cache₀ signed₀ hdMsg hdSess
+  exact ⟨dMsg, dSess, rfl, hsessSpec.1, hsessSpec.2.1, hsessSpec.2.2⟩
+
+private lemma verify_eq_true_of_cached_core {m l q t : ℕ} {hq : 2 ≤ q} {M Nonce : Type}
+    [DecidableEq M] [DecidableEq Nonce]
+    (skDist : PMF (SecretParams m l q hq))
+    (ϖ₁Dist : PMF (GL (Fin m) (ZMod 2)))
+    (nonceDist : PMF (Fin t → Nonce))
+    (pk : Fin l → ShareMatrix m q) (m₁ : M) (r' : Fin t → Nonce)
+    (sig : Signature m l q t Nonce)
+    (dMsg : LinetureDigest m l) (dSess : Fin t → LinetureDigest m l)
+    (cache : List (LinetureQuery M Nonce × LinetureDigest m l))
+    {ver : Bool} {cacheV : List (LinetureQuery M Nonce × LinetureDigest m l)}
+    (strong : Bool)
+    (hnonce : sig.nonce = r')
+    (hmsg : cache.lookup (LinetureQuery.msgHash m₁) = some dMsg)
+    (hsess : ∀ v : Fin t, cache.lookup (LinetureQuery.sessionHash (r' v) m₁) = some (dSess v))
+    (hver : (ver, cacheV) ∈ ((OracleComp.interpret (ROMSignature.oracle (LinetureDigest m l))
+      ((if strong then linetureROMSchemeStrong hq skDist ϖ₁Dist nonceDist
+        else linetureROMScheme hq skDist ϖ₁Dist nonceDist).verify pk m₁ sig)).run cache).support)
+    (hvalid : if strong then verifySignatureStrong (by omega) pk dMsg.1 (fun v ↦ (dSess v).2) sig
+      else verifySignature (by omega) pk dMsg.1 (fun v ↦ (dSess v).2) sig) :
+    ver = true := by
+  have hver' : (ver, cacheV) ∈ ((OracleComp.interpret (ROMSignature.oracle (LinetureDigest m l))
+      (do
+        let md ← OracleComp.query (LinetureQuery.msgHash m₁)
+        let sds ← queryFin (fun i : Fin t ↦ LinetureQuery.sessionHash (sig.nonce i) m₁)
+        return if strong then
+          verifySignatureStrongBool (by omega) pk md.1 (fun i ↦ (sds i).2) sig
+        else verifySignatureBool (by omega) pk md.1 (fun i ↦ (sds i).2) sig)).run
+      cache).support := by
+    cases strong
+    · simpa only [Bool.false_eq_true, ↓reduceIte, linetureROMScheme_verify_eq] using hver
+    · simpa only [↓reduceIte, linetureROMSchemeStrong_verify_eq] using hver
+  simp only [OracleComp.interpret_bind, OracleComp.interpret_query, OracleComp.interpret_pure,
+    StateT.run_bind, StateT.run_pure, Cslib.Probability.PMF.monad_bind_eq_bind,
+    Cslib.Probability.PMF.monad_pure_eq_pure] at hver'
+  rw [ROMSignature.run_oracle_of_lookup_eq_some hmsg, PMF.pure_bind, hnonce,
+    run_interpret_queryFin_of_cached (Q := LinetureQuery M Nonce)
+      (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁) dSess cache hsess,
+    PMF.pure_bind, PMF.mem_support_pure_iff] at hver'
+  cases hver'
+  cases strong
+  · exact (verifySignatureBool_eq_true_iff _ _ _ _ _).mpr hvalid
+  · exact (verifySignatureStrongBool_eq_true_iff _ _ _ _ _).mpr hvalid
+
+private lemma scheme_keyGen_eq {m l q t : ℕ} {M Nonce : Type}
+    (hq : 2 ≤ q) (skDist : PMF (SecretParams m l q hq))
+    (ϖ₁Dist : PMF (GL (Fin m) (ZMod 2))) (nonceDist : PMF (Fin t → Nonce))
+    (strong : Bool) {pk : Fin l → ShareMatrix m q} {sk : SecretParams m l q hq}
+    (hkeys : (pk, sk) ∈ (if strong then linetureROMSchemeStrong (M := M) hq skDist ϖ₁Dist nonceDist
+      else linetureROMScheme (M := M) hq skDist ϖ₁Dist nonceDist).keyGen.support) :
+    pk = sk.publicKey := by
+  cases strong
+  · exact linetureROMScheme_keyGen_eq hq skDist ϖ₁Dist nonceDist hkeys
+  · exact linetureROMSchemeStrong_keyGen_eq hq skDist ϖ₁Dist nonceDist hkeys
 
 private lemma eufCma_support_true_core {m l q t : ℕ} {M Nonce : Type}
     [DecidableEq M] [DecidableEq Nonce]
@@ -711,18 +824,13 @@ private lemma eufCma_support_true_core {m l q t : ℕ} {M Nonce : Type}
     Cslib.Probability.PMF.monad_bind_eq_bind, Cslib.Probability.PMF.monad_pure_eq_pure,
     PMF.pure_bind, PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hb
   obtain ⟨⟨pk, sk⟩, hkeys, ⟨⟨msg, sig⟩, cache, signed⟩, hforged, ⟨ver, cacheV⟩, hver, rfl⟩ := hb
-  have hpk : pk = sk.publicKey := by
-    cases strong
-    · exact linetureROMScheme_keyGen_eq hq skDist ϖ₁Dist nonceDist hkeys
-    · exact linetureROMSchemeStrong_keyGen_eq hq skDist ϖ₁Dist nonceDist hkeys
+  have hpk : pk = sk.publicKey := scheme_keyGen_eq hq skDist ϖ₁Dist nonceDist strong hkeys
   subst hpk
   simp only [OracleComp.interpret_bind, OracleComp.interpret_query, OracleComp.interpret_pure,
     StateT.run_bind, StateT.run_pure, ROMSignature.handler,
     Cslib.Probability.PMF.monad_bind_eq_bind, Cslib.Probability.PMF.monad_pure_eq_pure,
     PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hforged
-  obtain ⟨⟨sig₀, cache₀, signed₀⟩, hsign₀, ⟨dMsg, cache₁, signed₁⟩, hdMsg,
-    ⟨dSess, cache₂, signed₂⟩, hdSess, hfin⟩ := hforged
-  cases hfin
+  obtain ⟨⟨sig₀, cache₀, signed₀⟩, hsign₀, hrest⟩ := hforged
   -- Step 1: Extract `ψ₀` and `signed₀ = [m₀]` from the single signing query.
   dsimp only [StateT.run] at hsign₀
   simp only [PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hsign₀
@@ -735,52 +843,27 @@ private lemma eufCma_support_true_core {m l q t : ℕ} {M Nonce : Type}
     · exact linetureROMSchemeStrong_sign_bijective hq skDist ϖ₁Dist nonceDist sk m₀ coins [] hsig0'
         ⟨0, ht⟩
   -- Step 2: Track oracle cache entries across `dMsg` and `dSess`.
-  dsimp only [StateT.run] at hdMsg
-  simp only [PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hdMsg
-  obtain ⟨⟨dMsg', cache1'⟩, hdMsg', hpair1⟩ := hdMsg
-  cases hpair1
-  have hmsgLook := ROMSignature.lookup_of_mem_support_oracle hdMsg'
-  have hsessSpec := liftHashQueryFin_support_spec scheme sk
-    (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁) cache1' [m₀] hdSess
-  have hmsgLook₂ := hsessSpec.2.1 (LinetureQuery.msgHash m₁) dMsg' hmsgLook
-  dsimp only at hmsgLook₂ hsessSpec
+  obtain ⟨⟨dMsg, cache₁, signed₁⟩, hdMsg, ⟨dSess, cache₂, signed₂⟩, hdSess, hfin⟩ := hrest
+  cases hfin
+  obtain ⟨hsigned, hmsgLook₂, hsessSpec⟩ :=
+    msgAndSessHash_support_spec scheme sk m₁ r' cache0' [m₀] hdMsg hdSess
   -- Step 3: Evaluate `scheme.verify` on the memoized cache.
   have hKspec := findPublicKernelMatrix_spec sk
   have hforge := universal_forgery_from_kernel_and_base (by omega) sk.publicKey
     (findPublicKernelMatrix sk.publicKey) (sig0'.psi ⟨0, ht⟩) hKspec.1 hKspec.2 hψ₀Bijective
-    dMsg'.1 (fun v ↦ (dSess v).2) r'
+    dMsg.1 (fun v ↦ (dSess v).2) r'
   have hfresh : [m₀].contains m₁ = false := by
     simp [hne]
   dsimp only at hver ⊢
-  rw [hsessSpec.1, hfresh]
+  rw [hsigned, hfresh]
   simp only [Bool.not_false, Bool.and_true]
   cases strong
-  · simp only [scheme, Bool.false_eq_true, ↓reduceIte] at hver
-    rw [linetureROMScheme_verify_eq] at hver
-    simp only [OracleComp.interpret_bind, OracleComp.interpret_query, OracleComp.interpret_pure,
-      StateT.run_bind, StateT.run_pure, Cslib.Probability.PMF.monad_bind_eq_bind,
-      Cslib.Probability.PMF.monad_pure_eq_pure] at hver
-    rw [ROMSignature.run_oracle_of_lookup_eq_some hmsgLook₂, PMF.pure_bind] at hver
-    dsimp only [forgeFromKernelAndBase] at hver
-    rw [run_interpret_queryFin_of_cached (Q := LinetureQuery M Nonce)
-        (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁) dSess cache hsessSpec.2.2,
-      PMF.pure_bind, PMF.mem_support_pure_iff] at hver
-    cases hver
-    exact (verifySignatureBool_eq_true_iff _ _ _ _ _).mpr hforge.1
-  · simp only [scheme, ↓reduceIte] at hver
-    rw [linetureROMSchemeStrong_verify_eq] at hver
-    simp only [OracleComp.interpret_bind, OracleComp.interpret_query, OracleComp.interpret_pure,
-      StateT.run_bind, StateT.run_pure, Cslib.Probability.PMF.monad_bind_eq_bind,
-      Cslib.Probability.PMF.monad_pure_eq_pure] at hver
-    rw [ROMSignature.run_oracle_of_lookup_eq_some hmsgLook₂, PMF.pure_bind] at hver
-    dsimp only [forgeFromKernelAndBase] at hver
-    rw [run_interpret_queryFin_of_cached (Q := LinetureQuery M Nonce)
-        (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁) dSess cache hsessSpec.2.2,
-      PMF.pure_bind, PMF.mem_support_pure_iff] at hver
-    cases hver
-    exact (verifySignatureStrongBool_eq_true_iff _ _ _ _ _).mpr hforge.2
+  · exact verify_eq_true_of_cached_core skDist ϖ₁Dist nonceDist sk.publicKey m₁ r' _ dMsg dSess
+      cache false rfl hmsgLook₂ hsessSpec hver hforge.1
+  · exact verify_eq_true_of_cached_core skDist ϖ₁Dist nonceDist sk.publicKey m₁ r' _ dMsg dSess
+      cache true rfl hmsgLook₂ hsessSpec hver hforge.2
 
-/-- **Case-2 Refutation of LINEture Signature Forgery Security (Table 1 verification)**:
+/-- **EUF-CMA Refutation of LINEture Signature Forgery Security (Table 1 verification)**:
 For EVERY dimension `(m, l, q, t)` with `q ≥ 2, t ≥ 1`, EVERY key and coin distribution, and
 EVERY pair of distinct messages `m₁ ≠ m₀`, `linetureLinearForger` makes `1` signing query and
 `t + 1` hash queries and wins `Cslib.Crypto.Protocols.ROMSignature.eufCmaGame` on
@@ -796,7 +879,7 @@ theorem lineture_eufCma_break {m l q t : ℕ} {M Nonce : Type}
   pmf_bool_true_eq_one_of_support
     (eufCma_support_true_core hq ht hne r' skDist ϖ₁Dist nonceDist false)
 
-/-- **Case-2 Refutation of Strengthened LINEture (`S₁ = ⋯ = S_t`)**:
+/-- **EUF-CMA Refutation of Strengthened LINEture (`S₁ = ⋯ = S_t`)**:
 Even when the verifier enforces full shared-secret equality `Bᵢ ψ_{v₁} = Bᵢ ψ_{v₂}` (Section 5,
 line 426), the same `1`-signing-query `linetureLinearForger` wins `ROMSignature.eufCmaGame` with
 probability **1**. -/
@@ -910,8 +993,390 @@ theorem keyOnly_direct_linear_forgery_example (msgHash : Fin 2 → Word 2)
   exact ⟨fun _ ↦ 0, R, hR, keyOnly_direct_linear_forgery (by decide)
     nondegenerateSecretParams.publicKey (fun _ ↦ 0) R hR msgHash sessionHash nonce⟩
 
-/-- Public-key-only selector of a bijective base session matrix `ψ₀` (guaranteed to exist for
-every honest public key via `sk.sessionKey 1 0`). -/
+private lemma pmf_bind_congr {α β : Type*} (p : PMF α) {f g : α → PMF β}
+    (h : ∀ a ∈ p.support, f a = g a) : p.bind f = p.bind g := by
+  ext b
+  simp only [PMF.bind_apply]
+  refine tsum_congr fun a ↦ ?_
+  by_cases ha : a ∈ p.support
+  · rw [h a ha]
+  · rw [PMF.mem_support_iff, not_not] at ha
+    simp only [ha, zero_mul]
+
+private lemma ufCma0Game_eq_handler_bind {PK SK M Sig Query Digest : Type}
+    [DecidableEq Query] [Fintype Digest] [Nonempty Digest]
+    (scheme : ROMSignature.Scheme PK SK M Sig Query Digest)
+    (forger : ROMSignature.Forger PK M Sig Query Digest) :
+    ROMSignature.ufCma0Game scheme forger = (do
+      let keys ← scheme.keyGen
+      let s ← forger.coins
+      let forged ← (OracleComp.interpret (ROMSignature.handler scheme keys.2)
+        (forger.forge keys.1 s)).run ([], [])
+      let ⟨⟨msg, sig⟩, cache, signed⟩ := forged
+      let verified ← (OracleComp.interpret (ROMSignature.oracle Digest)
+        (scheme.verify keys.1 msg sig)).run cache
+      return (verified.1 && signed.isEmpty)) := by
+  unfold ROMSignature.ufCma0Game
+  simp only [Cslib.Probability.PMF.monad_bind_eq_bind]
+  refine pmf_bind_congr _ fun keys _ ↦ ?_
+  refine pmf_bind_congr _ fun s _ ↦ ?_
+  rw [ROMSignature.eval_world_worldRealize_liftOracleForger,
+    ← ROMSignature.runWith_world_runLoggedForger_liftOracleForger]
+  simp only [Cslib.Probability.PMF.monad_bind_eq_bind, PMF.bind_map]
+  refine pmf_bind_congr _ fun ⟨⟨msig, pairs⟩, cache⟩ _ ↦ ?_
+  refine pmf_bind_congr _ fun verified _ ↦ ?_
+  simp only [Cslib.Probability.PMF.monad_pure_eq_pure, List.isEmpty_map]
+
+private lemma scheme_keyGen_mem_support {m l q t : ℕ} {M Nonce : Type}
+    (hq : 2 ≤ q) (skDist : PMF (SecretParams m l q hq))
+    (ϖ₁Dist : PMF (GL (Fin m) (ZMod 2))) (nonceDist : PMF (Fin t → Nonce))
+    (strong : Bool) {pk : Fin l → ShareMatrix m q} {sk : SecretParams m l q hq}
+    (hkeys : (pk, sk) ∈ (if strong then linetureROMSchemeStrong (M := M) hq skDist ϖ₁Dist nonceDist
+      else linetureROMScheme (M := M) hq skDist ϖ₁Dist nonceDist).keyGen.support) :
+    sk ∈ skDist.support := by
+  cases strong
+  · exact linetureROMScheme_keyGen_mem_support hq skDist ϖ₁Dist nonceDist hkeys
+  · exact linetureROMSchemeStrong_keyGen_mem_support hq skDist ϖ₁Dist nonceDist hkeys
+
+private lemma ufCma0_msgAndSessHash_break_core {m l q t : ℕ} {M Nonce : Type}
+    [DecidableEq M] [DecidableEq Nonce]
+    (hq : 2 ≤ q) (m₁ : M) (r' : Fin t → Nonce)
+    (skDist : PMF (SecretParams m l q hq))
+    (ϖ₁Dist : PMF (GL (Fin m) (ZMod 2)))
+    (nonceDist : PMF (Fin t → Nonce))
+    (strong : Bool)
+    (mkSig : (Fin l → ShareMatrix m q) → (Fin l → Word m) → (Fin t → SquareMatrix m) →
+      Signature m l q t Nonce)
+    (hnonce : ∀ pk msgHash sessHash, (mkSig pk msgHash sessHash).nonce = r')
+    (hvalid : ∀ sk ∈ skDist.support, ∀ msgHash sessHash,
+      if strong then verifySignatureStrong (by omega) sk.publicKey msgHash sessHash
+        (mkSig sk.publicKey msgHash sessHash)
+      else verifySignature (by omega) sk.publicKey msgHash sessHash
+        (mkSig sk.publicKey msgHash sessHash)) :
+    let scheme := if strong then linetureROMSchemeStrong hq skDist ϖ₁Dist nonceDist
+      else linetureROMScheme hq skDist ϖ₁Dist nonceDist
+    let forger : ROMSignature.Forger (Fin l → ShareMatrix m q) M (Signature m l q t Nonce)
+        (LinetureQuery M Nonce) (LinetureDigest m l) := {
+      Coins := Unit
+      coins := PMF.pure ()
+      forge := fun pk _ ↦ do
+        let dMsg ← OracleComp.query (Sum.inr (LinetureQuery.msgHash m₁))
+        let dSess ← liftHashQueryFin (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)
+        return (m₁, mkSig pk dMsg.1 (fun v ↦ (dSess v).2))
+    }
+    ROMSignature.ufCma0Game scheme forger true = 1 := by
+  intro scheme forger
+  rw [ufCma0Game_eq_handler_bind scheme forger]
+  refine pmf_bool_true_eq_one_of_support fun b hb ↦ ?_
+  simp only [forger, Cslib.Probability.PMF.monad_bind_eq_bind,
+    Cslib.Probability.PMF.monad_pure_eq_pure, PMF.pure_bind, PMF.mem_support_bind_iff,
+    PMF.mem_support_pure_iff] at hb
+  obtain ⟨⟨pk, sk⟩, hkeys, ⟨⟨msg, sig⟩, cache, signed⟩, hforged, ⟨ver, cacheV⟩, hver, rfl⟩ := hb
+  have hskMem : sk ∈ skDist.support :=
+    scheme_keyGen_mem_support hq skDist ϖ₁Dist nonceDist strong hkeys
+  have hpk : pk = sk.publicKey := scheme_keyGen_eq hq skDist ϖ₁Dist nonceDist strong hkeys
+  subst hpk
+  obtain ⟨dMsg, dSess, hmsig, hsigned, hmsgLook₂, hsessSpec⟩ :=
+    msgAndSessHash_forged_spec scheme sk m₁ r'
+      (fun dMsg dSess ↦ (m₁, mkSig sk.publicKey dMsg.1 (fun v ↦ (dSess v).2)))
+      [] [] hforged
+  cases hmsig
+  rw [hsigned]
+  simp only [List.isEmpty_nil, Bool.and_true]
+  exact verify_eq_true_of_cached_core skDist ϖ₁Dist nonceDist sk.publicKey m₁ r' _ dMsg dSess
+    cache strong (hnonce sk.publicKey dMsg.1 (fun v ↦ (dSess v).2)) hmsgLook₂ hsessSpec hver
+    (hvalid sk hskMem dMsg.1 (fun v ↦ (dSess v).2))
+
+/-- Explicit linear-algebra (`Classical.choose`-free in `forge`) key-only (0-signing-query)
+`ROMSignature.Forger` against Table 1 LINEture (`linetureROMScheme`), parameterized by a choice
+vector `x` and a public-key right-inverse solver `rightInvSolver` for the `[l × m(q - 1)]`
+top-block evaluation matrix `U_top` (`U_top * R = 1`, solvable in polynomial time via `𝔽₂`
+Gaussian elimination whenever `rank(U_top) = l`, generic for `l ≤ m(q - 1)`). -/
+noncomputable def linetureDirectLinearKeyOnlyForger {m l q t : ℕ} {M Nonce : Type}
+    (hq : 1 ≤ q) (x : Fin l → Word m)
+    (rightInvSolver : (Fin l → ShareMatrix m q) →
+      Matrix (Fin (q - 1) × Fin m) (Fin l) (ZMod 2))
+    (m₁ : M) (r' : Fin t → Nonce) :
+    ROMSignature.Forger (Fin l → ShareMatrix m q) M (Signature m l q t Nonce)
+      (LinetureQuery M Nonce) (LinetureDigest m l) where
+  Coins := Unit
+  coins := PMF.pure ()
+  forge := fun pk _ ↦ do
+    let dMsg ← OracleComp.query (Sum.inr (LinetureQuery.msgHash m₁))
+    let dSess ← liftHashQueryFin (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)
+    let R := rightInvSolver pk
+    let Ubot : Matrix (Fin l) (Fin m) (ZMod 2) :=
+      Matrix.of fun i c ↦ evalSubMatrix (lastShareBlock hq (pk i)) (x i) c
+    let Ymsg : Matrix (Fin l) (Fin m) (ZMod 2) := Matrix.of dMsg.1
+    return (m₁, {
+      x := x
+      psi := fun v ↦ stackTopBot (R * (Ymsg + Ubot * (dSess v).2)) (dSess v).2
+      nonce := r'
+    })
+
+/-- Query complexity of `linetureDirectLinearKeyOnlyForger`: `0` signing queries and `t + 1` hash
+queries. -/
+theorem linetureDirectLinearKeyOnlyForger_callBounded {m l q t : ℕ} {M Nonce : Type}
+    (hq : 1 ≤ q) (x : Fin l → Word m)
+    (rightInvSolver : (Fin l → ShareMatrix m q) →
+      Matrix (Fin (q - 1) × Fin m) (Fin l) (ZMod 2))
+    (m₁ : M) (r' : Fin t → Nonce) :
+    (linetureDirectLinearKeyOnlyForger (m := m) (l := l) hq x rightInvSolver m₁ r').CallBounded
+      0 (t + 1) := by
+  intro pk _
+  let mkOut : LinetureDigest m l → (Fin t → LinetureDigest m l) → M × Signature m l q t Nonce :=
+    fun dMsg dSess ↦
+      (m₁, {
+        x := x
+        psi := fun v ↦ stackTopBot
+          (rightInvSolver pk * (Matrix.of dMsg.1 +
+            (Matrix.of fun i c ↦ evalSubMatrix (lastShareBlock hq (pk i)) (x i) c) *
+              (dSess v).2))
+          (dSess v).2
+        nonce := r'
+      })
+  exact ⟨isCostBounded_msgAndSessHash_signing m₁ r' mkOut,
+    isCostBounded_msgAndSessHash_hash m₁ r' mkOut⟩
+
+/-- **Polynomial-time linear-algebra key-only (`UF-CMA0`) break of Table 1 LINEture**:
+Whenever `rightInvSolver` returns a right inverse `R` of the `[l × m(q - 1)]` public matrix
+`U_top` (`U_top * R = 1`) on the support of `skDist`, the `Classical.choose`-free `0`-signing-query
+forger `linetureDirectLinearKeyOnlyForger` wins `ROMSignature.ufCma0Game` on `linetureROMScheme`
+with probability **1** using purely explicit `𝔽₂` linear algebra. -/
+theorem lineture_directLinear_ufCma0_break {m l q t : ℕ} {M Nonce : Type}
+    [DecidableEq M] [DecidableEq Nonce]
+    (hq : 2 ≤ q) (x : Fin l → Word m)
+    (rightInvSolver : (Fin l → ShareMatrix m q) →
+      Matrix (Fin (q - 1) × Fin m) (Fin l) (ZMod 2))
+    (m₁ : M) (r' : Fin t → Nonce)
+    (skDist : PMF (SecretParams m l q hq))
+    (ϖ₁Dist : PMF (GL (Fin m) (ZMod 2)))
+    (nonceDist : PMF (Fin t → Nonce))
+    (hR : ∀ sk ∈ skDist.support,
+      (Matrix.of fun i p ↦ evalSubMatrix (topShareBlocks (by omega) (sk.publicKey i)) (x i) p) *
+        rightInvSolver sk.publicKey = 1) :
+    ROMSignature.ufCma0Game (linetureROMScheme hq skDist ϖ₁Dist nonceDist)
+      (linetureDirectLinearKeyOnlyForger (by omega) x rightInvSolver m₁ r') true = 1 :=
+  ufCma0_msgAndSessHash_break_core hq m₁ r' skDist ϖ₁Dist nonceDist false
+    (fun pk msgHash sessHash ↦ {
+      x := x
+      psi := fun v ↦ stackTopBot (rightInvSolver pk * (Matrix.of msgHash +
+        (Matrix.of fun i c ↦ evalSubMatrix (lastShareBlock (by omega) (pk i)) (x i) c) *
+          sessHash v)) (sessHash v)
+      nonce := r'
+    })
+    (fun _ _ _ ↦ rfl)
+    (fun sk hsk msgHash sessHash ↦
+      keyOnly_direct_linear_forgery (by omega) sk.publicKey x
+        (rightInvSolver sk.publicKey) (hR sk hsk) msgHash sessHash r')
+
+/-- Explicit `Classical.choose`-free `ROMSignature.ufCma0Game` break with probability `1` on
+`nondegenerateSecretParams` (`m = 2, l = 2, q = 3`): zero signing queries and zero
+`Classical.choose`. -/
+theorem lineture_directLinear_ufCma0_break_example {t : ℕ} {M Nonce : Type}
+    [DecidableEq M] [DecidableEq Nonce] (m₁ : M) (r' : Fin t → Nonce)
+    (ϖ₁Dist : PMF (GL (Fin 2) (ZMod 2))) (nonceDist : PMF (Fin t → Nonce)) :
+    let R : Matrix (Fin (3 - 1) × Fin 2) (Fin 2) (ZMod 2) :=
+      Matrix.of fun (j, r) c ↦ if j = 1 ∧ r = c then 1 else 0
+    ROMSignature.ufCma0Game
+      (linetureROMScheme (by decide) (PMF.pure nondegenerateSecretParams) ϖ₁Dist nonceDist)
+      (linetureDirectLinearKeyOnlyForger (by decide) (fun _ ↦ 0) (fun _ ↦ R) m₁ r') true =
+      1 := by
+  intro R
+  refine lineture_directLinear_ufCma0_break (by decide) (fun _ ↦ 0) (fun _ ↦ R) m₁ r'
+    (PMF.pure nondegenerateSecretParams) ϖ₁Dist nonceDist ?_
+  intro sk hsk
+  rw [PMF.support_pure, Set.mem_singleton_iff] at hsk
+  subst hsk
+  exact nondegenerateSecretParams_topEval_rightInv
+
+/-- **Direct linear-algebra key-only forgery against Strengthened LINEture (`S₁ = ⋯ = S_t`)**:
+Given ONLY a public kernel matrix `K` (`Bᵢ K = 0`, `lastSessionBlock K = Iₘ`) and a right
+inverse `R` of `U_top` (`U_top * R = 1`), setting
+`ψ'_v = stackTopBot (R * Y_msg) 0 + K * sessionHash v` produces a valid signature passing BOTH
+Table 1 (`verifySignature`) AND strengthened shared-secret equality (`verifySignatureStrong`)
+with zero signing queries and zero `Classical.choose`. -/
+theorem keyOnly_direct_linear_strong_forgery {m l q t : ℕ} {Nonce : Type*} (hq : 1 ≤ q)
+    (B : Fin l → ShareMatrix m q) (x : Fin l → Word m)
+    (K : SessionMatrix m q)
+    (hKlast : lastSessionBlock hq K = 1)
+    (hKker : ∀ i : Fin l, B i * K = 0)
+    (R : Matrix (Fin (q - 1) × Fin m) (Fin l) (ZMod 2))
+    (hR : (Matrix.of fun i p ↦ evalSubMatrix (topShareBlocks hq (B i)) (x i) p) * R = 1)
+    (msgHash : Fin l → Word m) (sessionHash : Fin t → SquareMatrix m)
+    (nonce : Fin t → Nonce) :
+    let Ymsg : Matrix (Fin l) (Fin m) (ZMod 2) := Matrix.of msgHash
+    let sig : Signature m l q t Nonce := {
+      x := x
+      psi := fun v ↦ stackTopBot (R * Ymsg) 0 + K * sessionHash v
+      nonce := nonce
+    }
+    verifySignature hq B msgHash sessionHash sig ∧
+    verifySignatureStrong hq B msgHash sessionHash sig := by
+  intro Ymsg sig
+  have hshared : ∀ v : Fin t, ∀ i : Fin l,
+      B i * sig.psi v = B i * stackTopBot (R * Ymsg) 0 := by
+    intro v i
+    change B i * (stackTopBot (R * Ymsg) 0 + K * sessionHash v) =
+      B i * stackTopBot (R * Ymsg) 0
+    rw [Matrix.mul_add, ← Matrix.mul_assoc, hKker i, Matrix.zero_mul, add_zero]
+  have hver : verifySignature hq B msgHash sessionHash sig := by
+    rw [verifySignature_iff]
+    refine ⟨fun v ↦ ?_, fun v i ↦ ?_⟩
+    · change lastSessionBlock hq (stackTopBot (R * Ymsg) 0 + K * sessionHash v) = sessionHash v
+      rw [lastSessionBlock_add, lastSessionBlock_stackTopBot, zero_add,
+        lastSessionBlock_mul_right, hKlast, Matrix.one_mul]
+    · rw [← evalSubMatrix_mul, hshared v i, mul_stackTopBot hq, Matrix.mul_zero, add_zero,
+        evalSubMatrix_mul]
+      let Utop : Matrix (Fin l) (Fin (q - 1) × Fin m) (ZMod 2) :=
+        Matrix.of fun r p ↦ evalSubMatrix (topShareBlocks hq (B r)) (x r) p
+      funext c
+      have h1 : (evalSubMatrix (topShareBlocks hq (B i)) (x i) ᵥ* (R * Ymsg)) c =
+          ((Utop * R) * Ymsg) i c := by
+        rw [Matrix.mul_assoc]
+        simp only [Matrix.vecMul, dotProduct, Matrix.mul_apply, Utop, Matrix.of_apply]
+      have hUR : Utop * R = 1 := hR
+      rw [h1, hUR, Matrix.one_mul]
+      rfl
+  refine ⟨hver, ?_⟩
+  rw [verifySignatureStrong_iff]
+  exact ⟨hver, fun v₁ v₂ i ↦ by rw [hshared v₁ i, hshared v₂ i]⟩
+
+/-- Explicit linear-algebra (`Classical.choose`-free in `forge`) key-only (0-signing-query)
+`ROMSignature.Forger` against BOTH Table 1 (`linetureROMScheme`) AND strengthened LINEture
+(`linetureROMSchemeStrong`), parameterized by a choice vector `x`, a public kernel solver
+`kernelSolver` (`Bᵢ K = 0`, `K_q = Iₘ`), and a right-inverse solver `rightInvSolver` for
+`U_top` (`U_top * R = 1`). -/
+noncomputable def linetureDirectLinearStrongKeyOnlyForger {m l q t : ℕ} {M Nonce : Type}
+    (x : Fin l → Word m)
+    (kernelSolver : (Fin l → ShareMatrix m q) → SessionMatrix m q)
+    (rightInvSolver : (Fin l → ShareMatrix m q) →
+      Matrix (Fin (q - 1) × Fin m) (Fin l) (ZMod 2))
+    (m₁ : M) (r' : Fin t → Nonce) :
+    ROMSignature.Forger (Fin l → ShareMatrix m q) M (Signature m l q t Nonce)
+      (LinetureQuery M Nonce) (LinetureDigest m l) where
+  Coins := Unit
+  coins := PMF.pure ()
+  forge := fun pk _ ↦ do
+    let dMsg ← OracleComp.query (Sum.inr (LinetureQuery.msgHash m₁))
+    let dSess ← liftHashQueryFin (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)
+    let K := kernelSolver pk
+    let R := rightInvSolver pk
+    let Ymsg : Matrix (Fin l) (Fin m) (ZMod 2) := Matrix.of dMsg.1
+    return (m₁, {
+      x := x
+      psi := fun v ↦ stackTopBot (R * Ymsg) 0 + K * (dSess v).2
+      nonce := r'
+    })
+
+/-- Query complexity of `linetureDirectLinearStrongKeyOnlyForger`: `0` signing queries and `t + 1`
+hash queries. -/
+theorem linetureDirectLinearStrongKeyOnlyForger_callBounded {m l q t : ℕ} {M Nonce : Type}
+    (x : Fin l → Word m)
+    (kernelSolver : (Fin l → ShareMatrix m q) → SessionMatrix m q)
+    (rightInvSolver : (Fin l → ShareMatrix m q) →
+      Matrix (Fin (q - 1) × Fin m) (Fin l) (ZMod 2))
+    (m₁ : M) (r' : Fin t → Nonce) :
+    (linetureDirectLinearStrongKeyOnlyForger (m := m) (l := l) x kernelSolver
+      rightInvSolver m₁ r').CallBounded 0 (t + 1) := by
+  intro pk _
+  let mkOut : LinetureDigest m l → (Fin t → LinetureDigest m l) → M × Signature m l q t Nonce :=
+    fun dMsg dSess ↦
+      (m₁, {
+        x := x
+        psi := fun v ↦ stackTopBot (rightInvSolver pk * Matrix.of dMsg.1) 0 +
+          kernelSolver pk * (dSess v).2
+        nonce := r'
+      })
+  exact ⟨isCostBounded_msgAndSessHash_signing m₁ r' mkOut,
+    isCostBounded_msgAndSessHash_hash m₁ r' mkOut⟩
+
+/-- **Polynomial-time linear-algebra key-only (`UF-CMA0`) break of BOTH Table 1 and Strengthened
+LINEture**: whenever `kernelSolver` solves the public kernel system `Bᵢ K = 0, K_q = Iₘ` and
+`rightInvSolver` solves `U_top * R = 1` on `skDist.support`, the `Classical.choose`-free
+`0`-signing-query forger `linetureDirectLinearStrongKeyOnlyForger` wins `ROMSignature.ufCma0Game`
+with probability **1** on BOTH `linetureROMScheme` and `linetureROMSchemeStrong`. -/
+theorem lineture_directLinear_strong_ufCma0_break {m l q t : ℕ} {M Nonce : Type}
+    [DecidableEq M] [DecidableEq Nonce]
+    (hq : 2 ≤ q) (x : Fin l → Word m)
+    (kernelSolver : (Fin l → ShareMatrix m q) → SessionMatrix m q)
+    (rightInvSolver : (Fin l → ShareMatrix m q) →
+      Matrix (Fin (q - 1) × Fin m) (Fin l) (ZMod 2))
+    (m₁ : M) (r' : Fin t → Nonce)
+    (skDist : PMF (SecretParams m l q hq))
+    (ϖ₁Dist : PMF (GL (Fin m) (ZMod 2)))
+    (nonceDist : PMF (Fin t → Nonce))
+    (hK : ∀ sk ∈ skDist.support,
+      lastSessionBlock (by omega) (kernelSolver sk.publicKey) = 1 ∧
+      ∀ i : Fin l, sk.publicKey i * kernelSolver sk.publicKey = 0)
+    (hR : ∀ sk ∈ skDist.support,
+      (Matrix.of fun i p ↦ evalSubMatrix (topShareBlocks (by omega) (sk.publicKey i)) (x i) p) *
+        rightInvSolver sk.publicKey = 1) :
+    ROMSignature.ufCma0Game (linetureROMScheme hq skDist ϖ₁Dist nonceDist)
+      (linetureDirectLinearStrongKeyOnlyForger x kernelSolver rightInvSolver m₁ r')
+      true = 1 ∧
+    ROMSignature.ufCma0Game (linetureROMSchemeStrong hq skDist ϖ₁Dist nonceDist)
+      (linetureDirectLinearStrongKeyOnlyForger x kernelSolver rightInvSolver m₁ r')
+      true = 1 := by
+  have hgame : ∀ (strong : Bool),
+      ROMSignature.ufCma0Game
+        (if strong then linetureROMSchemeStrong hq skDist ϖ₁Dist nonceDist
+          else linetureROMScheme hq skDist ϖ₁Dist nonceDist)
+        (linetureDirectLinearStrongKeyOnlyForger x kernelSolver rightInvSolver m₁ r')
+        true = 1 := fun strong ↦
+    ufCma0_msgAndSessHash_break_core hq m₁ r' skDist ϖ₁Dist nonceDist strong
+      (fun pk msgHash sessHash ↦ {
+        x := x
+        psi := fun v ↦ stackTopBot (rightInvSolver pk * Matrix.of msgHash) 0 +
+          kernelSolver pk * sessHash v
+        nonce := r'
+      })
+      (fun _ _ _ ↦ rfl)
+      (fun sk hsk msgHash sessHash ↦ by
+        have hKsk := hK sk hsk
+        have hforge := keyOnly_direct_linear_strong_forgery (by omega) sk.publicKey x
+          (kernelSolver sk.publicKey) hKsk.1 hKsk.2 (rightInvSolver sk.publicKey) (hR sk hsk)
+          msgHash sessHash r'
+        cases strong
+        · exact hforge.1
+        · exact hforge.2)
+  exact ⟨hgame false, hgame true⟩
+
+/-- Explicit `Classical.choose`-free `ROMSignature.ufCma0Game` break with probability `1` against
+BOTH Table 1 (`linetureROMScheme`) and strengthened LINEture (`linetureROMSchemeStrong`) on
+`nondegenerateSecretParams` (`m = 2, l = 2, q = 3`). -/
+theorem lineture_directLinear_strong_ufCma0_break_example {t : ℕ} {M Nonce : Type}
+    [DecidableEq M] [DecidableEq Nonce] (m₁ : M) (r' : Fin t → Nonce)
+    (ϖ₁Dist : PMF (GL (Fin 2) (ZMod 2))) (nonceDist : PMF (Fin t → Nonce)) :
+    let K : SessionMatrix 2 3 := stackBlocks ![0, Matrix.of ![![0, 1], ![1, 1]], 1]
+    let R : Matrix (Fin (3 - 1) × Fin 2) (Fin 2) (ZMod 2) :=
+      Matrix.of fun (j, r) c ↦ if j = 1 ∧ r = c then 1 else 0
+    ROMSignature.ufCma0Game
+      (linetureROMScheme (by decide) (PMF.pure nondegenerateSecretParams) ϖ₁Dist nonceDist)
+      (linetureDirectLinearStrongKeyOnlyForger (fun _ ↦ 0) (fun _ ↦ K) (fun _ ↦ R)
+        m₁ r') true = 1 ∧
+    ROMSignature.ufCma0Game
+      (linetureROMSchemeStrong (by decide) (PMF.pure nondegenerateSecretParams) ϖ₁Dist nonceDist)
+      (linetureDirectLinearStrongKeyOnlyForger (fun _ ↦ 0) (fun _ ↦ K) (fun _ ↦ R)
+        m₁ r') true = 1 := by
+  intro K R
+  refine lineture_directLinear_strong_ufCma0_break (by decide) (fun _ ↦ 0) (fun _ ↦ K)
+    (fun _ ↦ R) m₁ r' (PMF.pure nondegenerateSecretParams) ϖ₁Dist nonceDist
+    (fun sk hsk ↦ by
+      rw [PMF.support_pure, Set.mem_singleton_iff] at hsk
+      subst hsk
+      exact nondegenerateSecretParams_kernel)
+    (fun sk hsk ↦ by
+      rw [PMF.support_pure, Set.mem_singleton_iff] at hsk
+      subst hsk
+      exact nondegenerateSecretParams_topEval_rightInv)
+
+/-- Non-constructive query-model selector of a bijective base session matrix `ψ₀` (guaranteed to
+exist for every honest public key via `sk.sessionKey 1 0`). Because
+`∃ ψ₀, ∀ i : Fin l, IsUnit (subDiffMat (B i * ψ₀))` is a simultaneous determinantal predicate over
+`𝔽₂` rather than a linear system, `findBijectiveBaseSession` uses `Classical.choose` and is not
+reduced to polynomial-time computation for arbitrary `l` (though random sampling remains practical
+for small `l ≤ 16`). -/
 noncomputable def findBijectiveBaseSession {m l q : ℕ} (B : Fin l → ShareMatrix m q) :
     SessionMatrix m q := by
   classical
@@ -932,7 +1397,10 @@ private lemma findBijectiveBaseSession_spec {m l q : ℕ} {hq : 2 ≤ q}
   rw [hdef]
   exact Classical.choose_spec hex
 
-/-- Key-only (0-signing-query) `ROMSignature.Forger` against LINEture (`CallBounded 0 (t + 1)`). -/
+/-- Query-model key-only (0-signing-query) `ROMSignature.Forger` against LINEture
+(`CallBounded 0 (t + 1)`). Uses `findPublicKernelMatrix` (`𝔽₂` linear system) together with
+the non-constructive `findBijectiveBaseSession` selector in `Cslib`'s query-bounded-only
+`ROMSignature.ufCma0Game` (which imposes no runtime bound on `Forger`). -/
 noncomputable def linetureKeyOnlyForger {m l q t : ℕ} {M Nonce : Type}
     (hq : 2 ≤ q) (m₁ : M) (r' : Fin t → Nonce) :
     ROMSignature.Forger (Fin l → ShareMatrix m q) M (Signature m l q t Nonce)
@@ -951,49 +1419,23 @@ theorem linetureKeyOnlyForger_callBounded {m l q t : ℕ} {M Nonce : Type}
     (hq : 2 ≤ q) (m₁ : M) (r' : Fin t → Nonce) :
     (linetureKeyOnlyForger (m := m) (l := l) hq m₁ r').CallBounded 0 (t + 1) := by
   intro pk _
-  constructor
-  · have hmsg : OracleComp.IsCostBounded ROMSignature.signingCost
-        (OracleComp.query
-          (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
-            (Signature m l q t Nonce) (LinetureDigest m l))
-          (Sum.inr (LinetureQuery.msgHash m₁))) 0 :=
-      OracleComp.IsCostBounded.query (Sum.inr (LinetureQuery.msgHash m₁))
-    have hb := hmsg.bind fun (dMsg : LinetureDigest m l) ↦
-      (isCostBounded_liftHashQueryFin_signing
-        (Sig := Signature m l q t Nonce) (m := m) (l := l)
-        (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)).bind fun dSess ↦
-        OracleComp.IsCostBounded.pure
-          (m₁, forgeFromKernelAndBase (by omega) pk (findPublicKernelMatrix pk)
-            (findBijectiveBaseSession pk) dMsg.1 (fun v ↦ (dSess v).2) r') 0
-    simpa only [linetureKeyOnlyForger, add_zero] using hb
-  · have hmsg : OracleComp.IsCostBounded ROMSignature.hashCost
-        (OracleComp.query
-          (spec := ROMSignature.ForgerSpec M (LinetureQuery M Nonce)
-            (Signature m l q t Nonce) (LinetureDigest m l))
-          (Sum.inr (LinetureQuery.msgHash m₁))) 1 :=
-      OracleComp.IsCostBounded.query (Sum.inr (LinetureQuery.msgHash m₁))
-    have hb := hmsg.bind fun (dMsg : LinetureDigest m l) ↦
-      (isCostBounded_liftHashQueryFin_hash
-        (Sig := Signature m l q t Nonce) (m := m) (l := l)
-        (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁)).bind fun dSess ↦
-        OracleComp.IsCostBounded.pure
-          (m₁, forgeFromKernelAndBase (by omega) pk (findPublicKernelMatrix pk)
-            (findBijectiveBaseSession pk) dMsg.1 (fun v ↦ (dSess v).2) r') 0
-    simpa only [linetureKeyOnlyForger, add_zero, Nat.add_comm 1 t] using hb
+  let mkOut : LinetureDigest m l → (Fin t → LinetureDigest m l) → M × Signature m l q t Nonce :=
+    fun dMsg dSess ↦
+      (m₁, forgeFromKernelAndBase (by omega) pk (findPublicKernelMatrix pk)
+        (findBijectiveBaseSession pk) dMsg.1 (fun v ↦ (dSess v).2) r')
+  exact ⟨isCostBounded_msgAndSessHash_signing m₁ r' mkOut,
+    isCostBounded_msgAndSessHash_hash m₁ r' mkOut⟩
 
-private lemma pmf_bind_congr {α β : Type*} (p : PMF α) {f g : α → PMF β}
-    (h : ∀ a ∈ p.support, f a = g a) : p.bind f = p.bind g := by
-  ext b
-  simp only [PMF.bind_apply]
-  refine tsum_congr fun a ↦ ?_
-  by_cases ha : a ∈ p.support
-  · rw [h a ha]
-  · rw [PMF.mem_support_iff, not_not] at ha
-    simp only [ha, zero_mul]
-
-/-- **Case-2 Key-Only (`UF-CMA0`) Refutation of LINEture**:
-`linetureKeyOnlyForger` makes **0** signing queries and wins `ROMSignature.ufCma0Game` on
-`linetureROMScheme` (and `linetureROMSchemeStrong`) with probability **1**. -/
+/-- **Query-model Key-Only (`UF-CMA0`) Refutation of LINEture**:
+`linetureKeyOnlyForger` (`CallBounded 0 (t + 1)`) makes **0** signing queries and wins
+`Cslib`'s query-bounded-only `ROMSignature.ufCma0Game` on both `linetureROMScheme` and
+`linetureROMSchemeStrong` with probability **1** for arbitrary `(m, l, q, t)` (`2 ≤ q`).
+Note that `findBijectiveBaseSession` uses unbounded `Classical.choose` on the nonlinear
+determinantal predicate `∃ ψ₀, ∀ i, IsUnit (subDiffMat (Bᵢ ψ₀))`, so this theorem captures
+query-model key-only breakability (and practical sampling for small `l ≤ 16`) rather than an
+asymptotically polynomial-time key-only break for general `l` (contrast the polynomial-time
+refutations `lineture_eufCma_break`, `lineture_strong_eufCma_break`,
+`lineture_directLinear_ufCma0_break`, and `lineture_directLinear_strong_ufCma0_break`). -/
 theorem lineture_ufCma0_break {m l q t : ℕ} {M Nonce : Type}
     [DecidableEq M] [DecidableEq Nonce]
     (hq : 2 ≤ q) (m₁ : M) (r' : Fin t → Nonce)
@@ -1005,87 +1447,23 @@ theorem lineture_ufCma0_break {m l q t : ℕ} {M Nonce : Type}
     ROMSignature.ufCma0Game (linetureROMSchemeStrong hq skDist ϖ₁Dist nonceDist)
       (linetureKeyOnlyForger hq m₁ r') true = 1 := by
   have hgame : ∀ (strong : Bool),
-      let scheme := if strong then linetureROMSchemeStrong hq skDist ϖ₁Dist nonceDist
-        else linetureROMScheme hq skDist ϖ₁Dist nonceDist
-      ROMSignature.ufCma0Game scheme (linetureKeyOnlyForger hq m₁ r') true = 1 := by
-    intro strong scheme
-    have hrew : ROMSignature.ufCma0Game scheme (linetureKeyOnlyForger hq m₁ r') = (do
-        let keys ← scheme.keyGen
-        let s ← (linetureKeyOnlyForger hq m₁ r').coins
-        let forged ← (OracleComp.interpret (ROMSignature.handler scheme keys.2)
-          ((linetureKeyOnlyForger hq m₁ r').forge keys.1 s)).run ([], [])
-        let ⟨⟨msg, sig⟩, cache, signed⟩ := forged
-        let verified ← (OracleComp.interpret (ROMSignature.oracle (LinetureDigest m l))
-          (scheme.verify keys.1 msg sig)).run cache
-        return (verified.1 && signed.isEmpty)) := by
-      unfold ROMSignature.ufCma0Game
-      simp only [Cslib.Probability.PMF.monad_bind_eq_bind]
-      refine pmf_bind_congr _ fun keys _ ↦ ?_
-      refine pmf_bind_congr _ fun s _ ↦ ?_
-      rw [ROMSignature.eval_world_worldRealize_liftOracleForger,
-        ← ROMSignature.runWith_world_runLoggedForger_liftOracleForger]
-      simp only [Cslib.Probability.PMF.monad_bind_eq_bind, PMF.bind_map]
-      refine pmf_bind_congr _ fun ⟨⟨msig, pairs⟩, cache⟩ _ ↦ ?_
-      refine pmf_bind_congr _ fun verified _ ↦ ?_
-      simp only [Cslib.Probability.PMF.monad_pure_eq_pure, List.isEmpty_map]
-    rw [hrew]
-    refine pmf_bool_true_eq_one_of_support fun b hb ↦ ?_
-    simp only [linetureKeyOnlyForger, Cslib.Probability.PMF.monad_bind_eq_bind,
-      Cslib.Probability.PMF.monad_pure_eq_pure, PMF.pure_bind, PMF.mem_support_bind_iff,
-      PMF.mem_support_pure_iff] at hb
-    obtain ⟨⟨pk, sk⟩, hkeys, ⟨⟨msg, sig⟩, cache, signed⟩, hforged, ⟨ver, cacheV⟩, hver, rfl⟩ := hb
-    have hpk : pk = sk.publicKey := by
-      cases strong
-      · exact linetureROMScheme_keyGen_eq hq skDist ϖ₁Dist nonceDist hkeys
-      · exact linetureROMSchemeStrong_keyGen_eq hq skDist ϖ₁Dist nonceDist hkeys
-    subst hpk
-    simp only [OracleComp.interpret_bind, OracleComp.interpret_query, OracleComp.interpret_pure,
-      StateT.run_bind, StateT.run_pure, ROMSignature.handler,
-      Cslib.Probability.PMF.monad_bind_eq_bind, Cslib.Probability.PMF.monad_pure_eq_pure,
-      PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hforged
-    obtain ⟨⟨dMsg, cache₁, signed₁⟩, hdMsg, ⟨dSess, cache₂, signed₂⟩, hdSess, hfin⟩ := hforged
-    cases hfin
-    dsimp only [StateT.run] at hdMsg
-    simp only [PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hdMsg
-    obtain ⟨⟨dMsg', cache1'⟩, hdMsg', hpair1⟩ := hdMsg
-    cases hpair1
-    have hmsgLook := ROMSignature.lookup_of_mem_support_oracle hdMsg'
-    have hsessSpec := liftHashQueryFin_support_spec scheme sk
-      (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁) cache1' [] hdSess
-    have hmsgLook₂ := hsessSpec.2.1 (LinetureQuery.msgHash m₁) dMsg' hmsgLook
-    dsimp only at hmsgLook₂ hsessSpec
-    have hKspec := findPublicKernelMatrix_spec sk
-    have hBaseSpec := findBijectiveBaseSession_spec sk
-    have hforge := universal_forgery_from_kernel_and_base (by omega) sk.publicKey
-      (findPublicKernelMatrix sk.publicKey) (findBijectiveBaseSession sk.publicKey)
-      hKspec.1 hKspec.2 hBaseSpec dMsg'.1 (fun v ↦ (dSess v).2) r'
-    rw [hsessSpec.1]
-    simp only [List.isEmpty_nil, Bool.and_true]
-    cases strong
-    · simp only [scheme, Bool.false_eq_true, ↓reduceIte] at hver
-      rw [linetureROMScheme_verify_eq] at hver
-      simp only [OracleComp.interpret_bind, OracleComp.interpret_query, OracleComp.interpret_pure,
-        StateT.run_bind, StateT.run_pure, Cslib.Probability.PMF.monad_bind_eq_bind,
-        Cslib.Probability.PMF.monad_pure_eq_pure] at hver
-      rw [ROMSignature.run_oracle_of_lookup_eq_some hmsgLook₂, PMF.pure_bind] at hver
-      dsimp only [forgeFromKernelAndBase] at hver
-      rw [run_interpret_queryFin_of_cached (Q := LinetureQuery M Nonce)
-          (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁) dSess cache hsessSpec.2.2,
-        PMF.pure_bind, PMF.mem_support_pure_iff] at hver
-      cases hver
-      exact (verifySignatureBool_eq_true_iff _ _ _ _ _).mpr hforge.1
-    · simp only [scheme, ↓reduceIte] at hver
-      rw [linetureROMSchemeStrong_verify_eq] at hver
-      simp only [OracleComp.interpret_bind, OracleComp.interpret_query, OracleComp.interpret_pure,
-        StateT.run_bind, StateT.run_pure, Cslib.Probability.PMF.monad_bind_eq_bind,
-        Cslib.Probability.PMF.monad_pure_eq_pure] at hver
-      rw [ROMSignature.run_oracle_of_lookup_eq_some hmsgLook₂, PMF.pure_bind] at hver
-      dsimp only [forgeFromKernelAndBase] at hver
-      rw [run_interpret_queryFin_of_cached (Q := LinetureQuery M Nonce)
-          (fun v : Fin t ↦ LinetureQuery.sessionHash (r' v) m₁) dSess cache hsessSpec.2.2,
-        PMF.pure_bind, PMF.mem_support_pure_iff] at hver
-      cases hver
-      exact (verifySignatureStrongBool_eq_true_iff _ _ _ _ _).mpr hforge.2
+      ROMSignature.ufCma0Game
+        (if strong then linetureROMSchemeStrong hq skDist ϖ₁Dist nonceDist
+          else linetureROMScheme hq skDist ϖ₁Dist nonceDist)
+        (linetureKeyOnlyForger hq m₁ r') true = 1 := fun strong ↦
+    ufCma0_msgAndSessHash_break_core hq m₁ r' skDist ϖ₁Dist nonceDist strong
+      (fun pk msgHash sessHash ↦ forgeFromKernelAndBase (by omega) pk
+        (findPublicKernelMatrix pk) (findBijectiveBaseSession pk) msgHash sessHash r')
+      (fun _ _ _ ↦ rfl)
+      (fun sk _ msgHash sessHash ↦ by
+        have hKspec := findPublicKernelMatrix_spec sk
+        have hBaseSpec := findBijectiveBaseSession_spec sk
+        have hforge := universal_forgery_from_kernel_and_base (by omega) sk.publicKey
+          (findPublicKernelMatrix sk.publicKey) (findBijectiveBaseSession sk.publicKey)
+          hKspec.1 hKspec.2 hBaseSpec msgHash sessHash r'
+        cases strong
+        · exact hforge.1
+        · exact hforge.2)
   exact ⟨hgame false, hgame true⟩
 
 end Papers.arxiv_2601_07071

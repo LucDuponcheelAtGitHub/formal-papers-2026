@@ -1,26 +1,28 @@
 # Dependently Typed Model Composition for Matching Logic
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Dependently Typed Model Composition for Matching Logic* by Ádám Kurucz,
-Péter Bereczky, and Dániel Horpácsi (`arXiv:2609.34892`), verified under standard Lean axioms
+Péter Bereczky, and Dániel Horpácsi (`arXiv:2609.34892v1`), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) and zero custom axioms.
 
 ## Formalization Notes
 
 Source: Ádám Kurucz, Péter Bereczky, and Dániel Horpácsi, *Dependently Typed Model Composition
-for Matching Logic*, `arXiv:2609.34892` (submitted 2026-09-28; EPTCS 452, 2026, pp. 191–216,
+for Matching Logic*, `arXiv:2609.34892v1` (submitted 2026-09-28; EPTCS 452, 2026, pp. 191–216,
 DOI: `10.4204/EPTCS.452.13`).
 
-Below are two mathematical discrepancies identified while formalizing the compiled LaTeX source
-(`main.tex`), together with their Lean counterexamples on carriers
-satisfying all standing assumptions of the paper and the amended formulations proved in Lean with
-standard axioms.
+Below are four mathematical clarifications and local repairs identified while formalizing the
+compiled LaTeX source (`main.tex`), together with their mechanized Lean counterexamples on
+carriers satisfying all standing assumptions of the paper and the amended formulations proved in
+Lean with standard Lean axioms.
 
 ---
 
 ### 1. Symbol-Preimage Check in Pattern Unlifting (`unlift`, Appendix C)
 
-- **Source location**: `arXiv:2609.34892`, Appendix C (*The `unlift` function*, `main.tex` lines
-  879–883 and 916–924): Definition *Unlifting patterns* (`unlift`) and Proposition 6 (*Partial
+- **Source location**: `arXiv:2609.34892v1`, Appendix C (*The `unlift` function*, `main.tex` lines
+  874–907 and 916–924): Definition 12 (*Unlifting patterns*, `unlift`) and Proposition 2 (*Partial
   isomorphism for patterns*).
 - **Note**:
   In the application branch of `unlift` for `(H : Σ₁ ≼ Σ)` (`main.tex` lines 879–883),
@@ -59,16 +61,16 @@ standard axioms.
 
 ### 2. Equivariance of `app_agree` in `Gluable` and Addition Compatibility in Section 3.5 (`G_M`)
 
-- **Source location**: `arXiv:2609.34892`, Section 3.3 (`main.tex` lines 931–942, `Gluable` /
-  `app_agree`), Section 3.4 (Proposition 5, `main.tex` lines 1053–1055), Section 3.5
+- **Source location**: `arXiv:2609.34892v1`, Section 3.3 (`main.tex` lines 931–942, Definition 13,
+  `Gluable` / `app_agree`), Section 3.4 (Proposition 3, `main.tex` lines 1053–1055), Section 3.5
   (`main.tex` lines 1134–1154 and 1174, `G_M : Gluable Σ₁ Σ₂ M₁ M₂`), and
   Appendix F (`main.tex` lines 1294–1299 and 1322).
 - **Note**:
-  1. In Definition *Gluable models* (`main.tex` line 938), `app_agree` is written with type
+  1. In Definition 13 (*Gluable models*, `main.tex` line 938), `app_agree` is written with type
      isomorphism `app M₁ σ₁ xs ≅ app M₂ σ₂ xs` rather than equality of subsets after transporting
      arguments and outputs along the shared-sort carrier equivalences `carrier_agree`. A mere
      subset bijection (which holds between any two singleton subsets `{a₁}` and `{a₂}` regardless
-     of whether `carrier_agree a₁ = a₂`) is insufficient for Proposition 5 (*Gluing preserves
+     of whether `carrier_agree a₁ = a₂`) is insufficient for Proposition 3 (*Gluing preserves
      satisfaction*, `main.tex` line 1054).
   2. In the concrete example of Section 3.5 (`main.tex` lines 1137–1152 and 1174), `M₁` interprets
      `(nat, plus)` on `(ℕ, +)` (`0, 1, 2, …`) while `M₂` interprets `(pos, add)` on `(ℕ⁺, +)`
@@ -88,7 +90,9 @@ standard axioms.
 - **Lean counterexamples**:
   - `Papers.arxiv_2609_34892.exists_untyped_app_bijection_violates_satisfaction`
     (`Papers/arxiv_2609_34892/ModelGluing.lean`): shows that untyped subset bijections
-    `↥(M₁.app σ₁ xs₁) ≃ ↥(M₂.app σ₂ …)` do not preserve theory satisfaction under model gluing.
+    `↥(M₁.app σ₁ xs₁) ≃ ↥(M₂.app σ₂ …)` do not preserve theory satisfaction under model gluing
+    even when the glued carrier maps `e₁` and `e₂` are coherent with `carrierAgree` on shared
+    sorts.
   - `Papers.arxiv_2609_34892.natEquivPNat_not_intertwining_plus_add`,
     `Papers.arxiv_2609_34892.no_equiv_intertwines_plus_add`,
     `Papers.arxiv_2609_34892.exModel_plus_add_subset_equiv`, and
@@ -115,13 +119,58 @@ standard axioms.
        completely unmodified, unifying `nat` and `pos` into `num` via `natEquivPNat` while keeping
        `plus` and `add` as distinct symbols (`exGluedModelSeparatePlusAdd_satisfies_exCombinedTheory`).
 
+---
+
+### 3. Model-Order Carrier Equivalence in Valuation Unlifting (`deval`, Definition 16)
+
+- **Source location**: `arXiv:2609.34892v1`, Section 3.4 (*Satisfaction*, `main.tex` lines
+  1041–1047): Definition 16 (*Unlifting valuations*).
+- **Note**:
+  Definition 16 states `unlift^eval` over arbitrary models `M₁ : Model Σ₁` and `M : Model Σ`
+  assuming only a signature-order witness `H : Σ₁ ⪯ Σ`, relying on the implicit carrier
+  simplification of Appendix D (`main.tex` lines 981–1018), which holds only when `M` is a glued
+  model constructed from `M₁`.
+- **Formalized statement**:
+  `Papers.arxiv_2609_34892.unliftValuation` (`Papers/arxiv_2609_34892/ModelGluing.lean`) is
+  parameterized by an explicit model-order witness `HM : ModelLe H M₁ M` supplying the sort
+  carrier equivalences `M₁.carrier s ≃ M.carrier (H.sortPartial.toFun s)` and symbol
+  commutation, and is instantiated automatically on glued models via `unliftValuationLeft` and
+  `unliftValuationRight`.
+
+---
+
+### 4. Overlap-Agreement Conditions in Specification-Based Extension (`CompatibleExtendable`, Appendix G)
+
+- **Source location**: `arXiv:2609.34892v1`, Appendix G (*Thoughts on model extension*,
+  `main.tex` lines 1382–1393).
+- **Note**:
+  In Appendix G (`main.tex` lines 1382–1393), the literal `Extendable` record snippet relaxes the
+  no-junk conditions of Definition 8 (`main.tex` lines 697–714) by supplying external families
+  `EV_ext`, `SV_ext`, `args_ext`, and `ret_ext`, while omitting the four overlap-agreement fields
+  (`EV_agree`, `SV_agree`, `args_agree`, `ret_agree` from `main.tex` lines 705–706 and 711–712)
+  and writing `UnitedSort` on line 1392 in place of `UnitedSorts`. Without overlap agreement on
+  shared sorts and symbols, the extended signature `extendSig G` need not admit a right-hand
+  signature embedding `sig₂ ≼ extendSig G` or commutativity.
+- **Lean counterexample**:
+  - `Papers.arxiv_2609_34892.exists_extendable_isEmpty_sigLe_right`
+    (`Papers/arxiv_2609_34892/Examples.lean`): exhibits non-degenerate signatures `sig₁`, `sig₂`
+    (with inhabited sorts and symbols and infinite `EV`/`SV` supplies) and an `Extendable`
+    witness `G` sharing a symbol with mismatched parameter lists, proving
+    `IsEmpty (SigLe sig₂ (extendSig G))`.
+- **Formalized statement**:
+  `Papers.arxiv_2609_34892.Extendable` (`Papers/arxiv_2609_34892/ModelExtension.lean`) preserves
+  the literal fields of `main.tex` lines 1382–1393 (supporting `extendSig` and `sigLeExtendLeft`),
+  while `Papers.arxiv_2609_34892.CompatibleExtendable` supplies `evAgree`, `svAgree`, `argsAgree`,
+  and `retAgree` so that `sigLeExtendRight`, `extendSigComm`, `ExtendableModel`, `extendM`,
+  `extendT`, and `extendM_satisfies_extendT` hold unconditionally.
+
 ## Source & Attribution
 
 - **Title**: *Dependently Typed Model Composition for Matching Logic*
 - **Author(s)**: Ádám Kurucz, Péter Bereczky, Dániel Horpácsi
 - **Copyright**: Copyright © 2026 Á. Kurucz, P. Bereczky & D. Horpácsi (Ádám Kurucz, Péter
   Bereczky, Dániel Horpácsi; retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.34892 (`arXiv:2609.34892`, submitted 2026-09-28);
+- **Source**: https://arxiv.org/abs/2609.34892 (`arXiv:2609.34892v1`, submitted 2026-09-28);
   DOI: https://doi.org/10.4204/EPTCS.452.13; EPTCS 452, 2026, pp. 191–216
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -135,7 +184,7 @@ standard axioms.
 ## Mathematical Scope
 
 This formalization covers all definitions, lemmas, propositions, examples, diagrams, and appendices
-of `arXiv:2609.34892` under standard Lean axioms inside `namespace Papers.arxiv_2609_34892`,
+of `arXiv:2609.34892v1` under standard Lean axioms inside `namespace Papers.arxiv_2609_34892`,
 with zero imported custom axioms:
 
 - **Intrinsically sorted, locally nameless matching $\mu$-logic (`Syntax.lean`, `Semantics.lean`)**:
@@ -158,8 +207,8 @@ with zero imported custom axioms:
   - Partial isomorphisms `PartialIso` (`to_inj`, reflexivity, transitivity, Schröder–Bernstein
     antisymmetry up to `Equiv`, `inlPartial`, `inrPartial`) and signature equivalence `SigEquiv`.
   - Combinability witnesses `Combinable`, disjoint-union combinability `defaultSum`, composite
-    signature `combine`, commutativity `combine_comm`, associativity `combine_assoc`, idempotence
-    `combine_idem`, induced signature order `SigLe` (with bottom element `emptySignatureSigLe`),
+    signature `combine`, commutativity `combineComm`, associativity `combineAssoc`, idempotence
+    `combineIdem`, induced signature order `SigLe` (with bottom element `emptySignatureSigLe`),
     and constituent upper-bound embeddings `sigLeLeft`, `sigLeRight`, and `combine_greater`.
 - **Syntax lifting, partial unlifting, and merged theories (`SyntaxLifting.lean`)**:
   - Recursive pattern lifting `lift` along `H : SigLe sig₁ sig`, partial inverse `unlift`, the
@@ -174,13 +223,14 @@ with zero imported custom axioms:
     non-existence of a partial-isomorphism inverse across a non-trivial outside sort), and pattern
     evaluation commutation `eval_lift_eq_image`.
   - Gluable models `Gluable`, disjoint-union model gluing `defaultSumGluable`, glued model
-    `combineM`, commutativity `combineM_comm`, and the main theorem `combineM_satisfies_combineT`
+    `combineM`, commutativity `combineMComm`, and the main theorem `combineM_satisfies_combineT`
     (together with two-way conservativity `combineM_satisfies_combineT_iff`).
 - **Model extension and worked arithmetic/C-boolean example (`ModelExtension.lean`,
   `Examples.lean`)**:
   - Specification-based extension `Extendable`, `extendSig`, `CompatibleExtendable`,
     `ExtendableModel`, `extendM`, and satisfaction preservation `extendM_satisfies_extendT`, plus
-    the gluing-based reduction of model extension.
+    the gluing-based reduction of model extension and the necessity counterexample
+    `exists_extendable_isEmpty_sigLe_right`.
   - Complete formalization of the arithmetic/boolean/C-boolean example (`exSig₁`, `exSig₂`,
     `exModel₁`, `exModel₂`, `exCombinable`, `exTheory₁`, `exTheory₂`), explicit semantic
     evaluations, constituent satisfaction proofs, deduplicated 3-axiom merged theory
@@ -199,8 +249,8 @@ to the underlying `Combinable` embeddings on `sigLeLeft G` and `sigLeRight G`).
 |:--- |:--- |:--- |
 | Section 2 (syntax), Appendix A | `Papers/arxiv_2609_34892/Syntax.lean` | `In`, `inMap`, `inMapR`, `HList`, `HList.mapMoveEquiv`, `Signature`, `emptySignature`, `Pattern`, `PatternList`, `fvEV`/`fvSV`, `freshEV`/`freshSV`, substitutions, `lnSumZeroPattern` |
 | Section 2 (semantics) | `Papers/arxiv_2609_34892/Semantics.lean` | `Model`, `Model.appExt`, `Valuation`, `updateEV`/`updateSV`, `lfpSet`, `eval`, binder-opening theorems, `Theory`, `SatisfiesPattern`, `SatisfiesTheory` |
-| Section 3, Section 3.1 | `Papers/arxiv_2609_34892/SignatureCombination.lean` | `PartialIso`, `PartialIso.to_inj`, `SigEquiv`, `Combinable`, `defaultSum`, `combine`, `combine_comm`, `combine_assoc`, `combine_idem`, `SigLe`, `combine_greater` |
+| Section 3, Section 3.1 | `Papers/arxiv_2609_34892/SignatureCombination.lean` | `PartialIso`, `PartialIso.to_inj`, `SigEquiv`, `Combinable`, `defaultSum`, `combine`, `combineComm`, `combineAssoc`, `combineIdem`, `SigLe`, `combine_greater` |
 | Section 3.2, Appendices B–C, Section 3.4 (`combineT`) | `Papers/arxiv_2609_34892/SyntaxLifting.lean` | `lift`, `unlift`, `patternPartialIso`, `closedPatternPartialIso`, `combineT`, `combineT_eq_unlift_set` |
-| Section 3.3, Section 3.4, Appendices D–E | `Papers/arxiv_2609_34892/ModelGluing.lean` | `ModelEquiv`, `ModelLe`, `unliftValuation`, `no_valuation_partialIso_of_outside_sort`, `eval_lift_eq_image`, `Gluable`, `combineM`, `combineM_comm`, `combineM_satisfies_combineT` |
+| Section 3.3, Section 3.4, Appendices D–E | `Papers/arxiv_2609_34892/ModelGluing.lean` | `ModelEquiv`, `ModelLe`, `unliftValuation`, `no_valuation_partialIso_of_outside_sort`, `eval_lift_eq_image`, `Gluable`, `combineM`, `combineMComm`, `combineM_satisfies_combineT` |
 | Appendix G | `Papers/arxiv_2609_34892/ModelExtension.lean` | `Extendable`, `extendSig`, `CompatibleExtendable`, `ExtendableModel`, `extendM`, `extendT`, `extendM_satisfies_extendT`, concrete integer extension |
 | Section 3.5, Appendices F–G | `Papers/arxiv_2609_34892/Examples.lean` | `exSig₁`, `exSig₂`, `exModel₁`, `exModel₂`, `exCombinable`, `exTheory₁`, `exTheory₂`, evaluations, `combineT_exTheory_eq`, formalization notes counterexamples, `exGluable`, `exGluableSeparatePlusAdd`, gluing-based extension |

@@ -42,7 +42,7 @@ Winfree oscillator models.
 
 ## Source correspondence
 
-* `main_v2.tex` (`arXiv:2605.01695v2`, Section 1.1 & Section 1.3):
+* `main_v2.tex` (`arXiv:2605.01695v1`, Section 1.1 & Section 1.3):
   - Eqs. (2)–(3): `IsFirstOrderWinfreeSol`, `firstOrderWinfreeSol`.
   - Eqs. (4), (6): `IsInertialWinfreeSol`, `inertialWinfreeSol`.
   - Eq. (5): `orderParam`, `partialOrderParam`, `orderParam_eq_add_compl`.

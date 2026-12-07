@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-Eddine Fahssi, "The limits of Schur
-   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v1,
+   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v2,
    https://arxiv.org/abs/2605.24349v1. Original paper copyright (c) 2026 Nour-Eddine Fahssi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Data.Matrix.Basic
 /-!
 # Core Definitions for Schur Multipliers and $q$-Permanent Conversions
 
-This module defines the paper-specific spaces and operators for `arXiv:2605.24349v1` inside
+This module defines the paper-specific spaces and operators for `arXiv:2605.24349v2` inside
 `namespace Papers.arxiv_2605_24349`, reusing canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers (`Matrix.qPermanent`, `Matrix.permanent`, `Matrix.det`, `Matrix.hadamard`,
 `Matrix.IsLowerHessenberg`, `Equiv.Perm.invLength`, and `DihedralGroup`).
@@ -60,7 +60,7 @@ carriers (`Matrix.qPermanent`, `Matrix.permanent`, `Matrix.det`, `Matrix.hadamar
 
 ## Source correspondence
 
-Corresponds to `q-permanent.tex` (`arXiv:2605.24349v1`):
+Corresponds to `q-permanent.tex` (`arXiv:2605.24349v2`):
 * Section 1 (`\label{conv0}`, `\label{gen}`, `\label{dil}`, Notations, L153--184):
   `σTrace`, `diagProd`, `cpowMatrix`, `IsDetConverter`, `IsPermConverter`, `IsGeneralConverter`.
 * Section 3 (`\label{Rn}`, `\label{Sn}`, L326--333):

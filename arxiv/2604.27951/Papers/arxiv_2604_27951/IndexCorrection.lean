@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 
 This module formalizes the second half of Section 2 of Jules Flin,
 *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections*
-(`arXiv:2604.27951`), computing the winding index $\mathrm{Ind}(G) = 1 - \alpha$, introducing
+(`arXiv:2604.27951v2`), computing the winding index $\mathrm{Ind}(G) = 1 - \alpha$, introducing
 the correction factor $\varepsilon_\alpha(t)$ and corrected coefficient
 $\widetilde{G}(t) = \varepsilon_\alpha(t) G(t)$, constructing a globally continuous logarithm
 $\log \widetilde{G}(t)$ with matching limits at $\pm\infty$, and reducing the discontinuous BVP
@@ -33,38 +33,38 @@ $\psi_\pm(z) = o(|z|)$.
 * `curveIndex`, `curveIndex_add`: index
   $\mathrm{Ind}(f) = \frac{1}{2\pi}[\arg f]_{-\infty}^{+\infty}$ and its additivity under
   multiplication.
-* `arg_bvpCoeffG_atTop`, `arg_bvpCoeffG_atBot`, `index_bvpCoeffG_eq_one_sub_alpha`: computation of
+* `arg_bvpCoeffGAtTop`, `arg_bvpCoeffGAtBot`, `index_bvpCoeffG_eq_one_sub_alpha`: computation of
   the limiting arguments $\pm\pi(1 - \alpha)$ of $G(\pm\infty)$ and $\mathrm{Ind}(G) = 1 - \alpha$.
 * `correctionFactor`, `correctedCoeffGTilde`, `continuousLogGTilde`: the correction factor
   $\varepsilon_\alpha(t) = \exp(i(\alpha - 1)(2\arctan t + \pi))$, corrected symbol
   $\widetilde{G}(t) = \varepsilon_\alpha(t) G(t)$, and globally continuous determination
   $\log \widetilde{G}(t)$ with $\log \widetilde{G}(-\infty) = \log \widetilde{G}(+\infty)$
-  (Proposition `prop:logGtilde`).
-* `psiPos`, `psiNeg`, `continuous_bvp`: Proposition `prop:bvp_cont` showing analyticity of
+  (Proposition 2.9).
+* `psiPos`, `psiNeg`, `continuous_bvp`: Proposition 2.10 showing analyticity of
   $\psi_\pm$ on the open upper/lower half-planes, continuity up to $\mathbb{R}$, and
   $\psi_+(t) = \widetilde{G}(t)\psi_-(t)$.
-* `psiPos_sublinear_growth`, `psiNeg_sublinear_growth`: Lemma `lemma:growth` proving
+* `psiPos_sublinear_growth`, `psiNeg_sublinear_growth`: Lemma 2.11 proving
   $\psi_\pm(z) = o(|z|)$ as $|z| \to \infty$ in their respective half-planes.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (Section 2, lines 259--349):
 
-* Line 260 & Proposition (Index of $G$, line 265): `curveIndex`, `curveIndex_add`,
+* Line 260 & Proposition 2.7 (lines 265--272): `curveIndex`, `curveIndex_add`,
   `index_bvpCoeffG_eq_one_sub_alpha`.
-* `\label{eq:eps_alpha_explicit}`, `\label{prop:logGtilde}`:
+* Equations (11)--(12) & Proposition 2.9 (lines 295--314):
   `correctionFactor`, `correctedCoeffGTilde`, `continuousLogGTilde`,
   `exp_continuousLogGTilde`, `continuous_continuousLogGTilde`,
   `tendsto_continuousLogGTilde_atTop`, `tendsto_continuousLogGTilde_atBot`.
-* `\label{prop:bvp_cont}`, `\label{eq:bvp_cont}`: `psiPos`, `psiNeg`, `continuous_bvp`.
-* `\label{lemma:growth}`: `psiPos_sublinear_growth`, `psiNeg_sublinear_growth`.
+* Proposition 2.10 & Equation (13) (lines 323--332): `psiPos`, `psiNeg`, `continuous_bvp`.
+* Lemma 2.11 (lines 340--349): `psiPos_sublinear_growth`, `psiNeg_sublinear_growth`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,7 +80,7 @@ section IndexOfG
 /-- Index $\mathrm{Ind}(f) = \frac{1}{2\pi}(\theta(+\infty) - \theta(-\infty))$ of a nonvanishing
 continuous curve on $\mathbb{R}$ with continuous argument endpoints $\theta(-\infty)$ and
 $\theta(+\infty)$. -/
-def curveIndex (θMinus θPlus : ℝ) : ℝ := (θPlus - θMinus) / (2 * Real.pi)
+@[expose] def curveIndex (θMinus θPlus : ℝ) : ℝ := (θPlus - θMinus) / (2 * Real.pi)
 
 /-- Additivity of the index under pointwise multiplication (addition of continuous arguments):
 $\mathrm{Ind}(f g) = \mathrm{Ind}(f) + \mathrm{Ind}(g)$. -/
@@ -99,10 +99,10 @@ def bvpCoeffGAtBot (rPos rNeg : ℝ) : ℂ :=
   -(((rNeg : ℂ) - Complex.I) / ((rPos : ℂ) - Complex.I))
 
 lemma bvpCoeffGAtTop_def (rPos rNeg : ℝ) :
-    bvpCoeffGAtTop rPos rNeg = -(((rNeg : ℂ) + Complex.I) / ((rPos : ℂ) + Complex.I)) := rfl
+    bvpCoeffGAtTop rPos rNeg = -(((rNeg : ℂ) + Complex.I) / ((rPos : ℂ) + Complex.I)) := by rfl
 
 lemma bvpCoeffGAtBot_def (rPos rNeg : ℝ) :
-    bvpCoeffGAtBot rPos rNeg = -(((rNeg : ℂ) - Complex.I) / ((rPos : ℂ) - Complex.I)) := rfl
+    bvpCoeffGAtBot rPos rNeg = -(((rNeg : ℂ) - Complex.I) / ((rPos : ℂ) - Complex.I)) := by rfl
 
 lemma bvpCoeffGAtTop_re_im (rPos rNeg : ℝ) :
     (bvpCoeffGAtTop rPos rNeg).re = -(1 + rPos * rNeg) / (rPos ^ 2 + 1) ∧
@@ -274,10 +274,10 @@ def correctionFactorArg (α t : ℝ) : ℝ :=
 lemma correctionFactor_def (α t : ℝ) :
     correctionFactor α t =
       Complex.exp (Complex.I * ((α - 1 : ℝ) : ℂ) * ((2 * Real.arctan t + Real.pi : ℝ) : ℂ)) :=
-  rfl
+  by rfl
 
 lemma correctionFactorArg_def (α t : ℝ) :
-    correctionFactorArg α t = (α - 1) * (2 * Real.arctan t + Real.pi) := rfl
+    correctionFactorArg α t = (α - 1) * (2 * Real.arctan t + Real.pi) := by rfl
 
 lemma correctionFactor_eq_exp_arg (α t : ℝ) :
     correctionFactor α t = Complex.exp (Complex.I * (correctionFactorArg α t : ℂ)) := by
@@ -334,12 +334,12 @@ theorem index_correctionFactor (α : ℝ) :
   ring
 
 /-- Corrected boundary coefficient $\widetilde{G}(t) = \varepsilon_\alpha(t) G(t)$
-(`Label: eq:G_tilde`). -/
+(Equation (12)). -/
 def correctedCoeffGTilde (rPos rNeg mu1 mu2 t : ℝ) : ℂ :=
   correctionFactor (vwAlpha rPos rNeg) t * bvpCoeffG rPos rNeg mu1 mu2 t
 
 /-- Globally continuous logarithm $\log \widetilde{G}(t)$ on $\mathbb{R}$
-(`Label: prop:logGtilde`):
+(Proposition 2.9):
 $\log \widetilde{G}(t) := \log |G(t)| + i(\arg G(t) + (\alpha - 1)(2\arctan t + \pi))$. -/
 def continuousLogGTilde (rPos rNeg mu1 mu2 t : ℝ) : ℂ :=
   (Real.log ‖bvpCoeffG rPos rNeg mu1 mu2 t‖ : ℂ) +
@@ -348,13 +348,13 @@ def continuousLogGTilde (rPos rNeg mu1 mu2 t : ℝ) : ℂ :=
 
 lemma correctedCoeffGTilde_def (rPos rNeg mu1 mu2 t : ℝ) :
     correctedCoeffGTilde rPos rNeg mu1 mu2 t =
-      correctionFactor (vwAlpha rPos rNeg) t * bvpCoeffG rPos rNeg mu1 mu2 t := rfl
+      correctionFactor (vwAlpha rPos rNeg) t * bvpCoeffG rPos rNeg mu1 mu2 t := by rfl
 
 lemma continuousLogGTilde_def (rPos rNeg mu1 mu2 t : ℝ) :
     continuousLogGTilde rPos rNeg mu1 mu2 t =
       (Real.log ‖bvpCoeffG rPos rNeg mu1 mu2 t‖ : ℂ) +
         Complex.I * ((Complex.arg (bvpCoeffG rPos rNeg mu1 mu2 t) +
-          correctionFactorArg (vwAlpha rPos rNeg) t : ℝ) : ℂ) := rfl
+          correctionFactorArg (vwAlpha rPos rNeg) t : ℝ) : ℂ) := by rfl
 
 /-- Exponential identity $\exp(\log \widetilde{G}(t)) = \widetilde{G}(t)$ for all
 $t \in \mathbb{R}$. -/
@@ -396,9 +396,9 @@ def logGTildeLimit (rPos rNeg : ℝ) : ℂ :=
 lemma logGTildeLimit_def (rPos rNeg : ℝ) :
     logGTildeLimit rPos rNeg =
       (Real.log (Real.sqrt (1 + rNeg ^ 2) / Real.sqrt (1 + rPos ^ 2)) : ℂ) +
-        Complex.I * ((-(Real.pi * (1 - vwAlpha rPos rNeg)) : ℝ) : ℂ) := rfl
+        Complex.I * ((-(Real.pi * (1 - vwAlpha rPos rNeg)) : ℝ) : ℂ) := by rfl
 
-/-- Proposition `prop:logGtilde` (right infinity):
+/-- Proposition 2.9 (right infinity):
 $\lim_{t \to +\infty} \log \widetilde{G}(t) = \log \widetilde{G}(\infty)$. -/
 theorem tendsto_continuousLogGTilde_atTop {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2) :
@@ -425,7 +425,7 @@ theorem tendsto_continuousLogGTilde_atTop {rPos rNeg mu1 mu2 : ℝ}
     ((tendsto_const_nhds (x := Complex.I)).mul
       (Complex.continuous_ofReal.tendsto _ |>.comp harg_lim))
 
-/-- Proposition `prop:logGtilde` (left infinity):
+/-- Proposition 2.9 (left infinity):
 $\lim_{t \to -\infty} \log \widetilde{G}(t) = \log \widetilde{G}(\infty)$, matching $+\infty$. -/
 theorem tendsto_continuousLogGTilde_atBot {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2) :
@@ -462,7 +462,7 @@ theorem tendsto_continuousLogGTilde_atBot {rPos rNeg mu1 mu2 : ℝ}
       (Complex.continuous_ofReal.tendsto _ |>.comp harg_lim))
 
 /-- Equality of left and right limits of $\widetilde{G}$ and $\log \widetilde{G}$ at $\pm\infty$
-(`Proposition prop:logGtilde`). -/
+(Proposition 2.9). -/
 theorem tendsto_correctedCoeffGTilde_both_infinities {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2) :
     Tendsto (correctedCoeffGTilde rPos rNeg mu1 mu2) atTop
@@ -478,7 +478,7 @@ theorem tendsto_correctedCoeffGTilde_both_infinities {rPos rNeg mu1 mu2 : ℝ}
 end CorrectionAndLog
 
 /-! ### 3. Continuous BVP and Growth Estimate
-(Proposition `prop:bvp_cont` and Lemma `lemma:growth`) -/
+(Proposition 2.10 and Lemma 2.11) -/
 
 section ContinuousBVPAndGrowth
 
@@ -489,20 +489,21 @@ def psiPos (rPos rNeg : ℝ) (πPos : Measure ℝ) (z : ℂ) : ℂ :=
 
 /-- Lower-half-plane sectionally analytic function
 $\psi_-(z) := e^{2\pi i(1 - \alpha)} (z - i)^{1 - \alpha} \varphi_-(z)$
-(choosing the continuous branch of $(z - i)^{1 - \alpha}$ on $\{\mathrm{Im}(z) \le 0\}$
-whose argument tends to $2\pi(1 - \alpha)$ as $\mathrm{Re}(z) \to -\infty$). -/
+using the principal branch of $(z - i)^{1 - \alpha}$ on $\{\mathrm{Im}(z) \le 0\}$ (so the factor
+$e^{2\pi i(1 - \alpha)} (z - i)^{1 - \alpha}$ has argument $2\pi(1 - \alpha)$ as
+$\mathrm{Re}(z) \to +\infty$ and $\pi(1 - \alpha)$ as $\mathrm{Re}(z) \to -\infty$). -/
 def psiNeg (rPos rNeg : ℝ) (πNeg : Measure ℝ) (z : ℂ) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I * ((1 - vwAlpha rPos rNeg : ℝ) : ℂ)) *
     (z - Complex.I) ^ ((1 - vwAlpha rPos rNeg : ℝ) : ℂ) * varphiNeg πNeg z
 
 lemma psiPos_def (rPos rNeg : ℝ) (πPos : Measure ℝ) (z : ℂ) :
     psiPos rPos rNeg πPos z =
-      (z + Complex.I) ^ ((1 - vwAlpha rPos rNeg : ℝ) : ℂ) * varphiPos πPos z := rfl
+      (z + Complex.I) ^ ((1 - vwAlpha rPos rNeg : ℝ) : ℂ) * varphiPos πPos z := by rfl
 
 lemma psiNeg_def (rPos rNeg : ℝ) (πNeg : Measure ℝ) (z : ℂ) :
     psiNeg rPos rNeg πNeg z =
       Complex.exp (2 * Real.pi * Complex.I * ((1 - vwAlpha rPos rNeg : ℝ) : ℂ)) *
-        (z - Complex.I) ^ ((1 - vwAlpha rPos rNeg : ℝ) : ℂ) * varphiNeg πNeg z := rfl
+        (z - Complex.I) ^ ((1 - vwAlpha rPos rNeg : ℝ) : ℂ) * varphiNeg πNeg z := by rfl
 
 lemma add_I_mem_slitPlane_of_im_nonneg {z : ℂ} (hz : 0 ≤ z.im) :
     z + Complex.I ∈ Complex.slitPlane := by
@@ -529,7 +530,7 @@ private lemma norm_cpow_ofReal_of_ne_zero {w : ℂ} (hw : w ≠ 0) (r : ℝ) :
     ofReal_im, mul_zero, sub_zero, Real.rpow_def_of_pos (norm_pos_iff.mpr hw), mul_comm]
 
 /-- Analyticity of $\psi_+$ on $\{\mathrm{Im}(z) > 0\}$ and continuity on
-$\{\mathrm{Im}(z) \ge 0\}$ (Proposition `prop:bvp_cont`). -/
+$\{\mathrm{Im}(z) \ge 0\}$ (Proposition 2.10). -/
 theorem differentiableOn_and_continuousOn_psiPos (rPos rNeg : ℝ)
     {πPos : Measure ℝ} [IsFiniteMeasure πPos]
     (hsuppPos : ∀ᵐ u ∂πPos, u ∈ posAxis) :
@@ -551,7 +552,7 @@ theorem differentiableOn_and_continuousOn_psiPos (rPos rNeg : ℝ)
     exact hdiff1.continuousAt.continuousWithinAt
 
 /-- Analyticity of $\psi_-$ on $\{\mathrm{Im}(z) < 0\}$ and continuity on
-$\{\mathrm{Im}(z) \le 0\}$ (Proposition `prop:bvp_cont`). -/
+$\{\mathrm{Im}(z) \le 0\}$ (Proposition 2.10). -/
 theorem differentiableOn_and_continuousOn_psiNeg (rPos rNeg : ℝ)
     {πNeg : Measure ℝ} [IsFiniteMeasure πNeg]
     (hsuppNeg : ∀ᵐ u ∂πNeg, u ∈ negAxis) :
@@ -616,7 +617,7 @@ theorem real_cpow_add_I_eq_correctionFactor_mul_cpow_sub_I (α t : ℝ) :
     Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_ofNat]
   ring
 
-/-- Proposition `prop:bvp_cont` (Continuous BVP boundary condition): for all $t \in \mathbb{R}$,
+/-- Proposition 2.10 (Continuous BVP boundary condition): for all $t \in \mathbb{R}$,
 $$\psi_+(t) = \widetilde{G}(t)\,\psi_-(t).$$ -/
 theorem continuous_bvp {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2)
     {πMeasure : Measure (ℝ × ℝ)} [IsFiniteMeasure πMeasure]
@@ -633,7 +634,7 @@ theorem continuous_bvp {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg m
     real_cpow_add_I_eq_correctionFactor_mul_cpow_sub_I]
   ring
 
-/-- Lemma `lemma:growth` (upper half-plane): $\psi_+(z) = o(|z|)$ as $|z| \to \infty$ in
+/-- Lemma 2.11 (upper half-plane): $\psi_+(z) = o(|z|)$ as $|z| \to \infty$ in
 $\{\mathrm{Im}(z) \ge 0\}$. -/
 theorem psiPos_sublinear_growth {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2)
     {πPos : Measure ℝ} [IsFiniteMeasure πPos]
@@ -654,8 +655,9 @@ theorem psiPos_sublinear_growth {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rP
       simpa using norm_add_le (z : ℂ) Complex.I
     have hrpow : ‖(z : ℂ) + Complex.I‖ ^ (1 - α) ≤ (‖(z : ℂ)‖ + 1) ^ (1 - α) :=
       Real.rpow_le_rpow (norm_nonneg _) hnorm_le (by linarith [hα.2])
-    have hphi : ‖varphiPos πPos z‖ ≤ πPos.real univ :=
-      norm_lateralLaplacePos_le hsuppPos (by
+    have hphi : ‖varphiPos πPos z‖ ≤ πPos.real univ := by
+      rw [varphiPos_def]
+      exact norm_lateralLaplacePos_le hsuppPos (by
         simp only [mul_re, I_re, zero_mul, I_im, one_mul, zero_sub, Left.neg_nonpos_iff]
         exact z.2)
     exact mul_le_mul hrpow hphi (norm_nonneg _) (by positivity)
@@ -681,7 +683,7 @@ theorem psiPos_sublinear_growth {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rP
       simpa using tendsto_const_nhds.mul (tendsto_rpow_neg_atTop hα.1)
     exact hlim_r.comp (tendsto_comap (f := fun z : {z : ℂ // 0 ≤ z.im} ↦ ‖(z : ℂ)‖))
 
-/-- Lemma `lemma:growth` (lower half-plane): $\psi_-(z) = o(|z|)$ as $|z| \to \infty$ in
+/-- Lemma 2.11 (lower half-plane): $\psi_-(z) = o(|z|)$ as $|z| \to \infty$ in
 $\{\mathrm{Im}(z) \le 0\}$. -/
 theorem psiNeg_sublinear_growth {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rPos rNeg mu1 mu2)
     {πNeg : Measure ℝ} [IsFiniteMeasure πNeg]
@@ -706,8 +708,9 @@ theorem psiNeg_sublinear_growth {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurrent rP
       simpa using norm_sub_le (z : ℂ) Complex.I
     have hrpow : ‖(z : ℂ) - Complex.I‖ ^ (1 - α) ≤ (‖(z : ℂ)‖ + 1) ^ (1 - α) :=
       Real.rpow_le_rpow (norm_nonneg _) hnorm_le (by linarith [hα.2])
-    have hphi : ‖varphiNeg πNeg z‖ ≤ πNeg.real univ :=
-      norm_lateralLaplaceNeg_le hsuppNeg (by
+    have hphi : ‖varphiNeg πNeg z‖ ≤ πNeg.real univ := by
+      rw [varphiNeg_def]
+      exact norm_lateralLaplaceNeg_le hsuppNeg (by
         simp only [mul_re, I_re, zero_mul, I_im, one_mul, zero_sub, Left.nonneg_neg_iff]
         exact z.2)
     exact mul_le_mul hrpow hphi (norm_nonneg _) (by positivity)

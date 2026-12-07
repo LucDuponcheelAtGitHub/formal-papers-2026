@@ -24,47 +24,45 @@ Adjacent-vertex-distinguishing (AVD) total coloring bounds for direct and lexico
    `χ''_a(G × H) ≤ Δ(G × H) + 2` for all finite bipartite `G` and finite `H`.
 3. **Lexicographic product**: for finite bipartite `G` with a perfect matching and nontrivial finite
    Type 1 `H` (`H.totalGraph.Colorable (H.maxDegree + 1)`), constructs `lexProdAvdColoring` with
-   `Δ(G ∘ H) + 3` colors via Kőnig edge colorings and `LatinSquare.antiCirculantEntry (k + 2)`,
+   `Δ(G ∘ H) + 3` colors via Kőnig edge colorings and `antiCirculantEntry (k + 2)`,
    proves the AVD property, and deduces AVDTCC, witnessed on $K_2 \circ P_3$.
 
 ## Main declarations
 
-- **Direct product**: `SimpleGraph.IsBipartite.tensorProd_left`,
-  `SimpleGraph.IsBipartite.tensorProd_right`,
-  `SimpleGraph.IsBipartite.avdTotalChromaticNumber_tensorProd_le`,
-  `SimpleGraph.IsBipartite.avdTotalChromaticNumber_tensorProd_right_le`,
-  `SimpleGraph.avdTotalChromaticNumber_tensorProd_le_of_connected_card_ge_three`.
-- **Matching & coloring**: `SimpleGraph.Subgraph.IsPerfectMatching.partner`,
-  `SimpleGraph.IsBipartiteWith.ncard_eq_of_isPerfectMatching`, `SimpleGraph.lexProdSliceEmbed`,
-  `SimpleGraph.lexProdCrossJoinColor`, `SimpleGraph.lexProdEdgeLabeling`,
-  `SimpleGraph.lexProdAvdColoring`, `SimpleGraph.isAvdTotalColoring_lexProdAvdColoring`.
-- **Lexicographic AVDTCC & witnesses**:
-  `SimpleGraph.avdTotalColorable_lexProd_of_isBipartite_perfectMatching`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_lexProd_of_colorable`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_lexProd`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_lexProd_of_balanced`,
-  `SimpleGraph.avdTotalChromaticNumber_top_fin_two_tensorProd_top_fin_three_le`,
-  `SimpleGraph.isPerfectMatching_top_fin_two`, `SimpleGraph.isTotalType_one_pathGraph_three`,
-  `SimpleGraph.avdTotalColorable_top_fin_two_lexProd_pathGraph_three`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_top_fin_two_lexProd_pathGraph_three`.
+- **Direct product**: `IsBipartite.tensorProd_left`, `IsBipartite.tensorProd_right`,
+  `IsBipartite.avdTotalChromaticNumber_tensorProd_le`,
+  `IsBipartite.avdTotalChromaticNumber_tensorProd_right_le`,
+  `avdTotalChromaticNumber_tensorProd_le_of_connected_card_ge_three`.
+- **Matching & coloring**: `Subgraph.IsPerfectMatching.partner`,
+  `IsBipartiteWith.ncard_eq_of_isPerfectMatching`, `lexProdSliceEmbed`, `lexProdCrossJoinColor`,
+  `lexProdEdgeLabeling`, `lexProdAvdColoring`, `isAvdTotalColoring_lexProdAvdColoring`.
+- **Lexicographic AVDTCC & witnesses**: `avdTotalColorable_lexProd_of_isBipartite_perfectMatching`,
+  `satisfiesAvdTotalColoringConjecture_lexProd_of_colorable`,
+  `satisfiesAvdTotalColoringConjecture_lexProd`,
+  `satisfiesAvdTotalColoringConjecture_lexProd_of_balanced`,
+  `avdTotalChromaticNumber_top_fin_two_tensorProd_top_fin_three_le`,
+  `isPerfectMatching_top_fin_two`, `isTotalType_one_pathGraph_three`,
+  `avdTotalColorable_top_fin_two_lexProd_pathGraph_three`,
+  `satisfiesAvdTotalColoringConjecture_top_fin_two_lexProd_pathGraph_three`.
 
 ## Source correspondence
 
-`AVD_total_coloring_of_Product.tex` (`arXiv:2609.03411`, Section 4):
-- `\label{Theorem 4.1}`: `SimpleGraph.IsBipartite.avdTotalChromaticNumber_le_maxDegree_add_two`.
-- `\label{Theorem 4.2}`: `SimpleGraph.IsBipartite.tensorProd_left`,
-  `SimpleGraph.IsBipartite.tensorProd_right`,
-  `SimpleGraph.IsBipartite.avdTotalChromaticNumber_tensorProd_le`,
-  `SimpleGraph.avdTotalChromaticNumber_tensorProd_le_of_connected_card_ge_three`.
-- `\label{Claim 3}`: `SimpleGraph.lexProdEdgeLabeling`, `SimpleGraph.lexProdAvdColoring`,
-  `SimpleGraph.isAvdTotalColoring_lexProdAvdColoring`.
-- `\label{Theorem 4.3}`: `SimpleGraph.avdTotalColorable_lexProd_of_isBipartite_perfectMatching`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_lexProd`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_lexProd_of_balanced`.
+`AVD_total_coloring_of_Product.tex` (`arXiv:2609.03411v1`, Section 4, lines 530–760):
+- Theorem 4.1 (`AVD_total_coloring_of_Product.tex:532-534`):
+  `SimpleGraph.IsBipartite.avdTotalChromaticNumber_le_maxDegree_add_two`.
+- Theorem 4.2 (`AVD_total_coloring_of_Product.tex:538-540`): `IsBipartite.tensorProd_left`,
+  `IsBipartite.tensorProd_right`, `IsBipartite.avdTotalChromaticNumber_tensorProd_le`,
+  `avdTotalChromaticNumber_tensorProd_le_of_connected_card_ge_three`.
+- Claim 3 (`AVD_total_coloring_of_Product.tex:720-760`): `lexProdEdgeLabeling`,
+  `lexProdAvdColoring`, `isAvdTotalColoring_lexProdAvdColoring`.
+- Theorem 4.3 (`AVD_total_coloring_of_Product.tex:543-545`):
+  `avdTotalColorable_lexProd_of_isBipartite_perfectMatching`,
+  `satisfiesAvdTotalColoringConjecture_lexProd`,
+  `satisfiesAvdTotalColoringConjecture_lexProd_of_balanced`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_03411
 
@@ -117,7 +115,7 @@ section MatchingPartner
 variable {V : Type*} {G : SimpleGraph V}
 
 /-- The unique vertex matched to `v` by a perfect matching `M`. -/
-noncomputable def Subgraph.IsPerfectMatching.partner {M : G.Subgraph}
+@[expose] noncomputable def Subgraph.IsPerfectMatching.partner {M : G.Subgraph}
     (hM : M.IsPerfectMatching) (v : V) : V := (Subgraph.isPerfectMatching_iff.mp hM v).choose
 
 /-- Definitional expansion of `Subgraph.IsPerfectMatching.partner`. -/
@@ -157,7 +155,7 @@ section LexProdConstruction
 
 /-- Embedding of the `(k + 2)`-symbol Latin-square palette into `(Fin m × Fin k) ⊕ Fin 2`
 sending `< k` to slice `(i, r)` and `k, k + 1` to the auxiliary pair `Fin 2`. -/
-def lexProdSliceEmbed (m k : ℕ) (i : Fin m) : Fin (k + 2) ↪ (Fin m × Fin k) ⊕ Fin 2 where
+@[expose] def lexProdSliceEmbed (m k : ℕ) (i : Fin m) : Fin (k + 2) ↪ (Fin m × Fin k) ⊕ Fin 2 where
   toFun r := if hr : r.val < k then Sum.inl (i, ⟨r.val, hr⟩) else Sum.inr ⟨r.val - k, by omega⟩
   inj' r₁ r₂ h := by
     dsimp only at h
@@ -194,7 +192,7 @@ variable {V W : Type*} [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGr
 
 /-- Cross-fiber join edge color for a directed base adjacency `hG : G.Adj u v` (`u ∈ X`, `v ∈ Y`),
 using `antiCirculantEntry` on matching edges and `ψ` on non-matching edges. -/
-noncomputable def lexProdCrossJoinColor {u v : V} (a b : W) (hG : G.Adj u v) :
+@[expose] noncomputable def lexProdCrossJoinColor {u v : V} (a b : W) (hG : G.Adj u v) :
     (Fin G.maxDegree × Fin (Fintype.card W)) ⊕ Fin 2 :=
   let _ : DecidableRel M.Adj := Classical.decRel M.Adj
   if M.Adj u v then
@@ -246,7 +244,7 @@ private lemma lexProdPairEdgeColor_symm (x y : V × W) (h : (G.lexProd H).Adj x 
 
 /-- Edge labeling of `G.lexProd H` into `Fin (H.maxDegree + 1) ⊕ (Fin G.maxDegree × Fin k) ⊕ Fin 2`
 combining `φ` inside `H`-fibers and `lexProdCrossJoinColor` across distinct fibers. -/
-noncomputable def lexProdEdgeLabeling :
+@[expose] noncomputable def lexProdEdgeLabeling :
     (G.lexProd H).EdgeLabeling
       (Fin (H.maxDegree + 1) ⊕ (Fin G.maxDegree × Fin (Fintype.card W)) ⊕ Fin 2) :=
   EdgeLabeling.mk
@@ -446,6 +444,7 @@ private lemma lexProdTotal_valid_inr_inr (hM : M.IsPerfectMatching)
 
 /-- Explicit proper total coloring of `G.lexProd H` over
 `Fin (H.maxDegree + 1) ⊕ (Fin G.maxDegree × Fin (Fintype.card W)) ⊕ Fin 2`. -/
+@[expose]
 noncomputable def lexProdAvdColoring (hM : M.IsPerfectMatching) (hθ : G.IsProperEdgeColoring θ)
     (hψ : (completeBipartiteGraph W W).IsProperEdgeColoring ψ) :
     (G.lexProd H).totalGraph.Coloring

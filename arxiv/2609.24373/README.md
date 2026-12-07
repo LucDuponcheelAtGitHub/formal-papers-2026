@@ -1,5 +1,7 @@
 # `arxiv-2609.24373` — How to Construct High Barrycades
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`)
 formalization of:
 
@@ -22,7 +24,7 @@ None.
 - **Author(s)**: Jakub Binięda, Michał Dębski, Grzegorz Gutowski, Mateusz Milewski
 - **Copyright**: \Copyright{Jakub Binięda, Michał Dębski, Grzegorz Gutowski, and Mateusz Milewski}
   (Copyright © 2026 the authors)
-- **Source**: https://arxiv.org/abs/2609.24373 (`arXiv:2609.24373`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.24373 (`arXiv:2609.24373v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

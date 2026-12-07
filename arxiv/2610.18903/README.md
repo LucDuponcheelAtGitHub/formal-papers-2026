@@ -1,5 +1,7 @@
 # The Diagonal of a Regular Pentagon
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Dan McQuillan's geometric proof (*"The Diagonal of a Regular Pentagon"*, `arXiv:2610.18903v1`) that the diagonal of a unit regular pentagon has length equal to the golden ratio $\varphi = \frac{1 + \sqrt{5}}{2}$, and that the diagonal-to-side ratio of any regular pentagon equals $\varphi$.
 
 ## Formalization Notes

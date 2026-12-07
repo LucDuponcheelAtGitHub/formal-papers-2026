@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Greedy Selection Algorithm, Guarantees, and Inexact Analysis (`arXiv:2606.14648v1`)
 
-Lean 4 formalization under standard Lean axioms of Sections 4.1–4.3, Appendices C.5 and C.8, and
-Appendix E of Pedro Chumpitaz-Flores, My Duong, Juan S. Borrero,
+Lean 4 formalization under standard Lean axioms of Sections 4.1–4.3, Appendices D.5 and D.8, and
+Appendix G of Pedro Chumpitaz-Flores, My Duong, Juan S. Borrero,
 and Kaixun Hua, *Which Directions Matter? Sparse Design for Affine Robust Optimization*
 (`arXiv:2606.14648v1`, <https://arxiv.org/abs/2606.14648v1>).
 
@@ -60,17 +60,14 @@ and Kaixun Hua, *Which Directions Matter? Sparse Design for Affine Robust Optimi
 
 ## Source correspondence
 
-`arXiv:2606.14648v1`: Section 4.1 (`content/1_Method.tex`, `\eqref{eq:F}`, Proposition
-`\ref{prop:submod}`) & Appendix C.5 (`content/0_appendix_theo_1.tex`);
-Section 4.2 (`\label{sec:alg}`, Algorithm `\ref{alg:greedy}`, Remark `\ref{rmk:greedy-maxgap}`);
-Section 4.3 (Theorem `\ref{thm:greedy}`, Remark `\ref{rmk:selection-vs-cert}`) & Appendix C.8;
-Appendix E (`content/0_appendix_theo_2.tex`, Assumption `\ref{asp:inexact}`,
-Theorem `\ref{thm:greedy-inexact}`, Remark `\ref{rmk:oracle-to-rhoeps}`, and certified stopping
-rule).
+`arXiv:2606.14648v1`: Section 4.1 (`content/1_Method.tex`, Equation (9), Proposition 4.1) &
+Appendix D.5 (`content/0_appendix_theo_1.tex`); Section 4.2 (Algorithm 1, Remark 4.2); Section 4.3
+(Theorem 4.5, Remark 4.7) & Appendix D.8; Appendix G (`content/0_appendix_theo_2.tex`,
+Assumption G.1, Theorem G.2, Remark G.3, Equation (14), and certified stopping rule).
 
 ## Formalization Notes
 
-- **Post-insertion stopping check in `arXiv:2606.14648v1`, Algorithm `\ref{alg:greedy}`
+- **Post-insertion stopping check in `arXiv:2606.14648v1`, Section 4.2, Algorithm 1
   (`content/1_Method.tex`, lines 471–472)**: Line 8 updates $S \gets S \cup \{i_t\}$ before line 9
   tests $\Delta_S(s_t) = 0$ and zero marginal gains in $F$, where $s_t = q(x_t)$ comes from a
   minimizer $x_t \in \mathrm{Argmin}_{x \in X} \Phi_S(x)$ of the *pre-insertion* subset $S$
@@ -774,10 +771,12 @@ theorem exists_fin_two_greedy_witness :
       linarith [(abs_le.mpr ⟨by norm_num [tPos]; linarith, by norm_num [tPos]; linarith⟩ :
         |x 0 - tPos 0| ≤ 3 / 5)]
   have hcov_T0 : supportCoverage witnessProb.d T {0} = 3 / 5 := by
+    rw [supportCoverage_def]
     change (T.card : ℝ)⁻¹ * ∑ s ∈ T, dirSupport witnessDict {0} s = 3 / 5
     rw [Finset.card_pair htNe, Finset.sum_pair htNe, dirSupport_witnessDict_greedy_singleton,
       dirSupport_witnessDict_greedy_singleton]; norm_num [tNeg, tPos]
   have hcov_T1 : supportCoverage witnessProb.d T {1} = 9 / 10 := by
+    rw [supportCoverage_def]
     change (T.card : ℝ)⁻¹ * ∑ s ∈ T, dirSupport witnessDict {1} s = 9 / 10
     rw [Finset.card_pair htNe, Finset.sum_pair htNe, dirSupport_witnessDict_greedy_singleton,
       dirSupport_witnessDict_greedy_singleton]; norm_num [tNeg, tPos]

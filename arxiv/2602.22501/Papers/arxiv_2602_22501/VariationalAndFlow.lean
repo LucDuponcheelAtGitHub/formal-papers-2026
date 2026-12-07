@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omar E. Ortiz, Javier Peraza, "Periodic
-   Analogs of Multiple Black Holes Solutions", arXiv:2602.22501 (v1),
-   https://arxiv.org/abs/2602.22501v1. Original paper copyright (c) 2026 the author(s), licensed
+   Analogs of Multiple Black Holes Solutions", arXiv:2602.22501 (v2),
+   https://arxiv.org/abs/2602.22501v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Formalizes the boundary conditions, initial seed constructions, parabolic flow decomposition, and
 spectral/collocation grid in Sections 3–4 (`double_periodic_Kerr.tex:405-445, 476-516, 529-639`)
-of Ortiz and Peraza (`arXiv:2602.22501v1`):
+of Ortiz and Peraza (`arXiv:2602.22501v2`):
 
 * Multi-horizon Dirichlet/Neumann axis constants and outer twist boundary profile (`:406-445`).
 * Double periodic Schwarzschild potential (`Eq. (38)`, `:503-516`), binary and

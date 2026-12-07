@@ -1,5 +1,7 @@
 # Greedy Multi-Path Block Verification for Faster Decoding in Speculative Sampling (`arXiv:2602.16961v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing example_paper.tex (`arXiv:2602.16961v2`, Rahul Thomas, David Hidary, Arka Pal). For each item, the formalization provides both a compiling counterexample on genuine finite-vocabulary full-support autoregressive distributions and the repaired formal statement proved under standard Lean axioms.

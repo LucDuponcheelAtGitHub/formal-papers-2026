@@ -42,13 +42,13 @@ decompositions of fractional inequalities:
 ## Source correspondence
 
 Formalizes Section 3.3 (`main/sampling_distributions.tex`,
-lines 30–86, `\label{subsec:derivation-DAG}`) of `arXiv:2607.09222v1`:
+lines 30–86) of `arXiv:2607.09222v1`:
 
 - Derivation DAG structure and fractional inequalities (lines 33–63):
   `DerivationDAG`, `DerivationDAG.nodeVec`, `DerivationDAG.fracC`, `DerivationDAG.fracDelta`,
   `DerivationDAG.c_le_fracC`, `DerivationDAG.δ_le_fracDelta`,
   `DerivationDAG.sum_wt_lt_of_not_heavy`.
-- Path decomposition of fractional cuts (`\label{lem:decomposition_into_paths}`, lines 65–86):
+- Path decomposition of fractional cuts (Lemma 9, lines 65–86):
   `pathWeight`, `DerivationDAG.pathsTo`, `DerivationDAG.fracC_eq_sum_pathsTo`,
   `DerivationDAG.fracDelta_eq_sum_pathsTo`.
 -/
@@ -134,7 +134,7 @@ lemma nodeVec_sink (D : DerivationDAG A t) (i : m) :
 /-- At a non-sink node `0 < D.rank v`, `D.nodeVec v j = (D.c v j : ℝ)`. -/
 lemma nodeVec_of_rank_pos (D : DerivationDAG A t) {v : D.V} (hv : 0 < D.rank v) :
     D.nodeVec v = fun j ↦ (D.c v j : ℝ) :=
-  dite_eq_right hv.ne'
+  dite_eq_right (hv.ne' : D.rank v ≠ 0)
 
 /-- Componentwise derivation bound rewritten in terms of `D.nodeVec`. -/
 lemma c_le_sum_nodeVec (D : DerivationDAG A t) {v : D.V} (hv : 0 < D.rank v) (j : n) :

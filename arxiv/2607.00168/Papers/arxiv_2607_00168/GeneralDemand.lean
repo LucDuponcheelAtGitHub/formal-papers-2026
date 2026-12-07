@@ -18,15 +18,19 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 
 /-!
 # General Inverse Demand and Multi-Firm Extensions
 
-Formalization of Sections 4.2 and 5 (`\label{app:general-demand}`,
-and `\label{fig:sim-paths}`) of Tong and Manea
-(`arXiv:2607.00168v1`):
+Formalization of Sections 4.2 and 5 (`main.tex`, lines 462–526, and Figures 1–2) of Tong and
+Manea (`arXiv:2607.00168v1`):
 
 1. **General sustainability characterization**:
    - `generalVal2NoExp_eq_half_totalIndustryRevenue` and `generalExogCapPoolingDiff_eq` express
@@ -47,9 +51,16 @@ and `\label{fig:sim-paths}`) of Tong and Manea
    - Isoelastic demand $P(Q) = A Q^{-1/\varepsilon}$ (`localDemandElasticity_isoelasticInvDemand`,
      `generalExogCapPoolingDiff_isoelastic_pos_iff`) yields constant elasticity $\varepsilon$ and
      the parameter-free sustainability condition $\varepsilon > 1$.
-   - Logit demand $P(Q) = a/(1 + kQ)$ (`localDemandElasticity_logitInvDemand`,
-     `generalExogCapPoolingDiff_logit_pos`) has $\varepsilon_D(Q) = 1 + 1/(kQ) > 1$ everywhere on
-     $Q > 0$, making pooling unconditionally sustainable.
+   - Figures 1–2 rational "Logit" demand $P(Q) = a/(1 + kQ)$ (`strictConvexOn_logitInvDemand`,
+     `localDemandElasticity_logitInvDemand`, `generalExogCapPoolingDiff_logit_pos`) is strictly
+     convex with $\varepsilon_D(Q) = 1 + 1/(kQ) > 1$ everywhere on $Q > 0$, making pooling
+     unconditionally sustainable.
+   - Ceiling-saturating binary logit demand $P(Q) = p_0 + \beta^{-1}\ln((M - Q)/Q)$
+     (`saturatingLogitInvDemand`, `strictConcaveOn_saturatingLogitInvDemand_right`,
+     `generalExogCapPoolingDiff_saturatingLogit_pos`,
+     `generalExogCapPoolingDiff_saturatingLogit_neg`) captures the S-shaped maturing market of
+     Section 5 (`main.tex`, line 493), whose price drop steepens toward the ceiling $M$ and whose
+     pooling gain reverses sign between early and near-saturation outputs.
    - Convex exponential demand $P(Q) = a e^{-\beta Q}$ (`localDemandElasticity_convexInvDemand`,
      `generalExogCapPoolingDiff_convex_pos_of_lt`, `generalExogCapPoolingDiff_convex_neg_of_gt`)
      has $\varepsilon_D(Q) = 1/(\beta Q)$, making pooling sustainable when $2K\eta(2K) \le 1/\beta$
@@ -75,8 +86,13 @@ and `\label{fig:sim-paths}`) of Tong and Manea
 - `Papers.arxiv_2607_00168.generalExogCapPoolingDiff_linear_pos_iff`
 - `Papers.arxiv_2607_00168.localDemandElasticity_isoelasticInvDemand`
 - `Papers.arxiv_2607_00168.generalExogCapPoolingDiff_isoelastic_pos_iff`
+- `Papers.arxiv_2607_00168.strictConvexOn_logitInvDemand`
 - `Papers.arxiv_2607_00168.localDemandElasticity_logitInvDemand`
 - `Papers.arxiv_2607_00168.generalExogCapPoolingDiff_logit_pos`
+- `Papers.arxiv_2607_00168.strictConcaveOn_saturatingLogitInvDemand_right`
+- `Papers.arxiv_2607_00168.localDemandElasticity_saturatingLogitInvDemand`
+- `Papers.arxiv_2607_00168.generalExogCapPoolingDiff_saturatingLogit_pos`
+- `Papers.arxiv_2607_00168.generalExogCapPoolingDiff_saturatingLogit_neg`
 - `Papers.arxiv_2607_00168.localDemandElasticity_convexInvDemand`
 - `Papers.arxiv_2607_00168.generalExogCapPoolingDiff_convex_pos_of_lt`
 - `Papers.arxiv_2607_00168.generalExogCapPoolingDiff_convex_neg_of_gt`
@@ -87,19 +103,24 @@ and `\label{fig:sim-paths}`) of Tong and Manea
 
 ## Source correspondence
 
-- `\label{app:general-demand}`, `\label{app:proof-prop-general-threshold}`
-  (`main.tex`, lines 462–483 and 693–697): general inverse demand
+- Section 4.2 and Proposition 7 (`main.tex`, lines 462–483 and 693–697): general inverse demand
   sustainability characterization and elasticity criteria.
-- `\label{sec:numerical-general}`, `\label{fig:sim-competition}`
-  (`main.tex`, lines 485–526): isoelastic, logit, and convex
-  inverse demand specifications and multi-firm Cournot competition.
+- Section 5 and Figures 1–2 (`main.tex`, lines 485–526; `fig_sim_paths.png`,
+  `fig_sim_competition.png`): isoelastic, logit, and convex inverse demand specifications and
+  multi-firm Cournot competition.
 
 ## Formalization Notes
 
-None.
+- Section 5 (`main.tex`, line 493) describes the "Logit (maturing market)" benchmark qualitatively
+  as an S-shaped, saturating market whose marginal price drop steepens toward a ceiling, whereas
+  Figures 1 and 2 (`fig_sim_paths.png` and `fig_sim_competition.png`, `main.tex`, lines 500–523)
+  plot the rational curve $P(Q) = a/(1 + kQ)$ under the label "Logit". We formalize both:
+  `logitInvDemand` covers the explicit Figure 1–2 rational formula (strictly convex and globally
+  elastic), while `saturatingLogitInvDemand` covers the S-shaped ceiling-saturating binary logit
+  inverse demand matching the Section 5 prose.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_00168
 
@@ -158,7 +179,8 @@ theorem generalExogCapPoolingDiff_neg_iff (P : ℝ → ℝ) {δ : ℝ} (hδ : 0 
 
 /-- Symmetric two-period firm payoff $V^R(K)$ under general inverse demand $P$ in the exogenous
 period-1 capacity, no-expansion benchmark for regime $R \in \{P, F\}$. -/
-noncomputable def generalExogCapVal (P : ℝ → ℝ) (c₁ δ : ℝ) (η : ℝ → ℝ) (r : Regime) (K : ℝ) : ℝ :=
+@[expose] noncomputable def generalExogCapVal
+    (P : ℝ → ℝ) (c₁ δ : ℝ) (η : ℝ → ℝ) (r : Regime) (K : ℝ) : ℝ :=
   P (2 * K * η 0) * (K * η 0) - (c₁ / 2) * K ^ 2 +
     δ * generalVal2NoExp P (regimeProductivity η r K) K
 
@@ -477,17 +499,17 @@ theorem generalExogCapPoolingDiff_isoelastic_two_pos {A δ K : ℝ} {η : ℝ �
     0 < generalExogCapPoolingDiff (isoelasticInvDemand A 2) δ η K :=
   (generalExogCapPoolingDiff_isoelastic_pos_iff hA two_pos hδ hK hη0 hη).mpr one_lt_two
 
-/-! ### Logit (Saturating) Inverse Demand -/
+/-! ### Rational "Logit" Inverse Demand (Figures 1 and 2 Formula) -/
 
-/-- Logit inverse demand $P(Q) = \frac{a}{1 + kQ}$ is strictly positive for $a, k > 0$ and
-$Q \ge 0$. -/
+/-- Figures 1–2 rational "Logit" inverse demand $P(Q) = \frac{a}{1 + kQ}$ is strictly positive
+for $a, k > 0$ and $Q \ge 0$. -/
 theorem logitInvDemand_pos {a k Q : ℝ} (ha : 0 < a) (hk : 0 < k) (hQ : 0 ≤ Q) :
     0 < logitInvDemand a k Q := by
   rw [logitInvDemand_apply]
   exact div_pos ha (add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hk.le hQ))
 
-/-- Logit inverse demand $P(Q) = \frac{a}{1 + kQ}$ is strictly decreasing on $[0, \infty)$ for
-$a, k > 0$. -/
+/-- Figures 1–2 rational "Logit" inverse demand $P(Q) = \frac{a}{1 + kQ}$ is strictly decreasing
+on $[0, \infty)$ for $a, k > 0$. -/
 theorem strictAntiOn_logitInvDemand {a k : ℝ} (ha : 0 < a) (hk : 0 < k) :
     StrictAntiOn (logitInvDemand a k) (Set.Ici 0) := by
   intro x hx y hy hxy
@@ -497,7 +519,8 @@ theorem strictAntiOn_logitInvDemand {a k : ℝ} (ha : 0 < a) (hk : 0 < k) :
     add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hk.le hx_nonneg)
   exact div_lt_div_of_pos_left ha hden_pos (by linarith [mul_lt_mul_of_pos_left hxy hk])
 
-/-- Derivative of logit inverse demand $P(Q) = \frac{a}{1 + kQ}$ whenever $1 + kQ \neq 0$. -/
+/-- Derivative of Figures 1–2 rational "Logit" inverse demand $P(Q) = \frac{a}{1 + kQ}$ whenever
+$1 + kQ \neq 0$. -/
 theorem hasDerivAt_logitInvDemand (a k Q : ℝ) (hne : 1 + k * Q ≠ 0) :
     HasDerivAt (logitInvDemand a k) (-a * k / (1 + k * Q) ^ 2) Q := by
   rw [logitInvDemand_def]
@@ -506,8 +529,32 @@ theorem hasDerivAt_logitInvDemand (a k Q : ℝ) (hne : 1 + k * Q ≠ 0) :
   convert (hasDerivAt_const Q a).fun_div hden hne using 1
   ring
 
-/-- Local demand elasticity of logit inverse demand $P(Q) = \frac{a}{1 + kQ}$ equals
-$1 + \frac{1}{kQ}$ for $a, k, Q > 0$. -/
+/-- Figures 1–2 rational "Logit" inverse demand $P(Q) = \frac{a}{1 + kQ}$ is strictly convex
+on $[0, \infty)$ for $a, k > 0$ (no inflection point or market ceiling). -/
+theorem strictConvexOn_logitInvDemand {a k : ℝ} (ha : 0 < a) (hk : 0 < k) :
+    StrictConvexOn ℝ (Set.Ici (0 : ℝ)) (logitInvDemand a k) := by
+  refine StrictMonoOn.strictConvexOn_of_deriv (convex_Ici (0 : ℝ)) ?_ ?_
+  · rw [logitInvDemand_def]
+    refine ContinuousOn.div continuousOn_const
+      (continuousOn_const.add (continuousOn_const.mul continuousOn_id)) fun Q hQ ↦ ?_
+    exact (add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hk.le hQ)).ne'
+  · rw [interior_Ici]
+    intro x hx y hy hxy
+    have hx_pos : 0 < x := hx
+    have hy_pos : 0 < y := hy
+    have hx_den : 0 < 1 + k * x := add_pos zero_lt_one (mul_pos hk hx_pos)
+    have hy_den : 0 < 1 + k * y := add_pos zero_lt_one (mul_pos hk hy_pos)
+    rw [(hasDerivAt_logitInvDemand a k x hx_den.ne').deriv,
+      (hasDerivAt_logitInvDemand a k y hy_den.ne').deriv]
+    have hmul_lt : k * x < k * y := mul_lt_mul_of_pos_left hxy hk
+    have hden_lt : (1 + k * x) ^ 2 < (1 + k * y) ^ 2 := by nlinarith
+    have hdiv : a * k / (1 + k * y) ^ 2 < a * k / (1 + k * x) ^ 2 :=
+      div_lt_div_of_pos_left (mul_pos ha hk) (sq_pos_of_pos hx_den) hden_lt
+    simp only [neg_mul, neg_div]
+    linarith
+
+/-- Local demand elasticity of Figures 1–2 rational "Logit" inverse demand
+$P(Q) = \frac{a}{1 + kQ}$ equals $1 + \frac{1}{kQ}$ for $a, k, Q > 0$. -/
 theorem localDemandElasticity_logitInvDemand {a k Q : ℝ}
     (ha : 0 < a) (hk : 0 < k) (hQ : 0 < Q) :
     localDemandElasticity (logitInvDemand a k) Q = 1 + 1 / (k * Q) := by
@@ -517,16 +564,17 @@ theorem localDemandElasticity_logitInvDemand {a k Q : ℝ}
   field_simp [ha.ne', hk.ne', hQ.ne', hden]
   ring
 
-/-- Logit inverse demand is strictly elastic ($\varepsilon_D(Q) > 1$) at every positive output
-$Q > 0$ for $a, k > 0$. -/
+/-- Figures 1–2 rational "Logit" inverse demand is strictly elastic ($\varepsilon_D(Q) > 1$) at
+every positive output $Q > 0$ for $a, k > 0$. -/
 theorem one_lt_localDemandElasticity_logitInvDemand {a k Q : ℝ}
     (ha : 0 < a) (hk : 0 < k) (hQ : 0 < Q) :
     1 < localDemandElasticity (logitInvDemand a k) Q := by
   rw [localDemandElasticity_logitInvDemand ha hk hQ]
   exact lt_add_of_pos_right 1 (one_div_pos.mpr (mul_pos hk hQ))
 
-/-- Under logit inverse demand $P(Q) = \frac{a}{1 + kQ}$, data pooling is unconditionally
-sustainable for all $a, k, \delta, K > 0$ and strictly increasing non-negative learning curves. -/
+/-- Under Figures 1–2 rational "Logit" inverse demand $P(Q) = \frac{a}{1 + kQ}$, data pooling is
+unconditionally sustainable in the exogenous-capacity benchmark for all $a, k, \delta, K > 0$ and
+strictly increasing non-negative learning curves. -/
 theorem generalExogCapPoolingDiff_logit_pos {a k δ K : ℝ} {η : ℝ → ℝ}
     (ha : 0 < a) (hk : 0 < k) (hδ : 0 < δ) (hK : 0 < K) (hη0 : 0 ≤ η 0)
     (hη : StrictMonoOn η (Set.Ici 0)) :
@@ -546,6 +594,204 @@ theorem generalExogCapPoolingDiff_logit_pos {a k δ K : ℝ} {η : ℝ → ℝ}
       one_lt_localDemandElasticity_logitInvDemand ha hk hQ_pos⟩
     rw [hderiv.deriv]
     exact div_neg_of_neg_of_pos (by nlinarith) (sq_pos_of_pos hden_pos)
+
+/-! ### Ceiling-Saturating Binary Logit Inverse Demand (Section 5 Prose) -/
+
+/-- `saturatingLogitInvDemand` inverts the S-shaped direct binary logit demand curve
+$Q(P) = \frac{M}{1 + e^{\beta (P - p_0)}}$ on $(0, M)$. -/
+theorem saturatingLogitInvDemand_eq_logit_inverse {M p₀ β Q : ℝ}
+    (hβ : 0 < β) (hQ0 : 0 < Q) (hQM : Q < M) :
+    M / (1 + Real.exp (β * (saturatingLogitInvDemand M p₀ β Q - p₀))) = Q := by
+  rw [saturatingLogitInvDemand_apply]
+  have harg : β * (p₀ + 1 / β * Real.log ((M - Q) / Q) - p₀) = Real.log ((M - Q) / Q) := by
+    field_simp [hβ.ne']
+    ring
+  have hpos : 0 < (M - Q) / Q := div_pos (sub_pos.mpr hQM) hQ0
+  rw [harg, Real.exp_log hpos]
+  field_simp [hQ0.ne']
+  ring
+
+/-- Ceiling-saturating binary logit inverse demand is strictly positive on $(0, Q_{\mathrm{choke}})$
+where $Q_{\mathrm{choke}} = \frac{M}{1 + e^{-\beta p_0}} < M$. -/
+theorem saturatingLogitInvDemand_pos {M p₀ β Q : ℝ}
+    (hβ : 0 < β) (hQ0 : 0 < Q) (hQlt : Q < M / (1 + Real.exp (-β * p₀))) :
+    0 < saturatingLogitInvDemand M p₀ β Q := by
+  rw [saturatingLogitInvDemand_apply]
+  have hden_pos : 0 < 1 + Real.exp (-β * p₀) := add_pos zero_lt_one (Real.exp_pos _)
+  have hQM_mul : Q * (1 + Real.exp (-β * p₀)) < M := (lt_div_iff₀ hden_pos).mp hQlt
+  have hexp_lt : Real.exp (-β * p₀) < (M - Q) / Q := by
+    rw [lt_div_iff₀ hQ0]
+    linarith
+  have hlog : -β * p₀ < Real.log ((M - Q) / Q) := by
+    simpa [Real.log_exp] using Real.log_lt_log (Real.exp_pos _) hexp_lt
+  have hmul : -p₀ < (1 / β) * Real.log ((M - Q) / Q) := by
+    rw [one_div, ← div_eq_inv_mul, lt_div_iff₀ hβ]
+    linarith
+  linarith
+
+/-- Ceiling-saturating binary logit inverse demand is strictly decreasing on $(0, M)$ for
+$M, \beta > 0$. -/
+theorem strictAntiOn_saturatingLogitInvDemand {M p₀ β : ℝ} (hM : 0 < M) (hβ : 0 < β) :
+    StrictAntiOn (saturatingLogitInvDemand M p₀ β) (Set.Ioo 0 M) := by
+  intro x hx y hy hxy
+  simp only [saturatingLogitInvDemand_apply]
+  have hratio_pos : 0 < (M - y) / y := div_pos (sub_pos.mpr hy.2) hy.1
+  have hratio_lt : (M - y) / y < (M - x) / x := by
+    rw [div_lt_div_iff₀ hy.1 hx.1]
+    nlinarith
+  have hlog_lt : Real.log ((M - y) / y) < Real.log ((M - x) / x) :=
+    Real.log_lt_log hratio_pos hratio_lt
+  linarith [mul_lt_mul_of_pos_left hlog_lt (one_div_pos.mpr hβ)]
+
+/-- Derivative of ceiling-saturating binary logit inverse demand on $(0, M)$:
+$P'(Q) = -\frac{M}{\beta Q (M - Q)}$. -/
+theorem hasDerivAt_saturatingLogitInvDemand {M p₀ β Q : ℝ}
+    (hβ : 0 < β) (hQ : Q ∈ Set.Ioo 0 M) :
+    HasDerivAt (saturatingLogitInvDemand M p₀ β) (-M / (β * Q * (M - Q))) Q := by
+  rw [saturatingLogitInvDemand_def]
+  have hnum : HasDerivAt (fun x : ℝ ↦ M - x) (-1) Q := by
+    simpa using (hasDerivAt_const Q M).fun_sub (hasDerivAt_id Q)
+  have hrat : HasDerivAt (fun x : ℝ ↦ (M - x) / x) ((-1 * Q - (M - Q) * 1) / Q ^ 2) Q :=
+    hnum.fun_div (hasDerivAt_id Q) hQ.1.ne'
+  have hlog_ne : (M - Q) / Q ≠ 0 := (div_pos (sub_pos.mpr hQ.2) hQ.1).ne'
+  have hlog := hrat.log hlog_ne
+  have hfull := (hlog.const_mul (1 / β)).const_add p₀
+  convert hfull using 1
+  have hMQ : M - Q ≠ 0 := (sub_pos.mpr hQ.2).ne'
+  field_simp [hβ.ne', hQ.1.ne', hMQ]
+  ring
+
+/-- On $(0, M/2]$, the slope $P'(Q)$ of ceiling-saturating binary logit inverse demand is strictly
+increasing (early convex regime). -/
+theorem strictMonoOn_deriv_saturatingLogitInvDemand_left {M p₀ β : ℝ}
+    (hM : 0 < M) (hβ : 0 < β) :
+    StrictMonoOn (deriv (saturatingLogitInvDemand M p₀ β)) (Set.Ioc 0 (M / 2)) := by
+  intro x hx y hy hxy
+  have hx_mem : x ∈ Set.Ioo 0 M := ⟨hx.1, hx.2.trans_lt (by linarith)⟩
+  have hy_mem : y ∈ Set.Ioo 0 M := ⟨hy.1, hy.2.trans_lt (by linarith)⟩
+  rw [(hasDerivAt_saturatingLogitInvDemand hβ hx_mem).deriv,
+    (hasDerivAt_saturatingLogitInvDemand hβ hy_mem).deriv]
+  have hx_den : 0 < β * x * (M - x) := mul_pos (mul_pos hβ hx.1) (sub_pos.mpr hx_mem.2)
+  have hprod_lt : x * (M - x) < y * (M - y) := by
+    have h1 : (y - M / 2) ^ 2 < (x - M / 2) ^ 2 := by
+      have : 0 ≤ M / 2 - y := sub_nonneg.mpr hy.2
+      nlinarith
+    nlinarith
+  have hden_lt : β * x * (M - x) < β * y * (M - y) := by nlinarith
+  have hdiv : M / (β * y * (M - y)) < M / (β * x * (M - x)) :=
+    div_lt_div_of_pos_left hM hx_den hden_lt
+  simp only [neg_div]
+  linarith
+
+/-- On $[M/2, M)$, the slope $P'(Q)$ of ceiling-saturating binary logit inverse demand is strictly
+decreasing: each additional unit depresses price more sharply as the ceiling $M$ approaches. -/
+theorem strictAntiOn_deriv_saturatingLogitInvDemand_right {M p₀ β : ℝ}
+    (hM : 0 < M) (hβ : 0 < β) :
+    StrictAntiOn (deriv (saturatingLogitInvDemand M p₀ β)) (Set.Ico (M / 2) M) := by
+  intro x hx y hy hxy
+  have hx_mem : x ∈ Set.Ioo 0 M := ⟨(half_pos hM).trans_le hx.1, hx.2⟩
+  have hy_mem : y ∈ Set.Ioo 0 M := ⟨(half_pos hM).trans_le hy.1, hy.2⟩
+  rw [(hasDerivAt_saturatingLogitInvDemand hβ hx_mem).deriv,
+    (hasDerivAt_saturatingLogitInvDemand hβ hy_mem).deriv]
+  have hy_den : 0 < β * y * (M - y) := mul_pos (mul_pos hβ hy_mem.1) (sub_pos.mpr hy.2)
+  have hprod_lt : y * (M - y) < x * (M - x) := by
+    have h1 : (x - M / 2) ^ 2 < (y - M / 2) ^ 2 := by
+      have : 0 ≤ x - M / 2 := sub_nonneg.mpr hx.1
+      nlinarith
+    nlinarith
+  have hden_lt : β * y * (M - y) < β * x * (M - x) := by nlinarith
+  have hdiv : M / (β * x * (M - x)) < M / (β * y * (M - y)) :=
+    div_lt_div_of_pos_left hM hy_den hden_lt
+  simp only [neg_div]
+  linarith
+
+/-- On $[M/2, M)$, ceiling-saturating binary logit inverse demand is strictly concave, matching the
+saturating upper branch of the S-curve in Section 5 (`main.tex`, line 493). -/
+theorem strictConcaveOn_saturatingLogitInvDemand_right {M p₀ β : ℝ}
+    (hM : 0 < M) (hβ : 0 < β) :
+    StrictConcaveOn ℝ (Set.Ico (M / 2) M) (saturatingLogitInvDemand M p₀ β) := by
+  refine StrictAntiOn.strictConcaveOn_of_deriv (convex_Ico (M / 2) M) ?_ ?_
+  · intro Q hQ
+    have hQ_mem : Q ∈ Set.Ioo 0 M := ⟨(half_pos hM).trans_le hQ.1, hQ.2⟩
+    exact (hasDerivAt_saturatingLogitInvDemand hβ hQ_mem).continuousAt.continuousWithinAt
+  · rw [interior_Ico]
+    exact (strictAntiOn_deriv_saturatingLogitInvDemand_right hM hβ).mono Set.Ioo_subset_Ico_self
+
+/-- Local demand elasticity of ceiling-saturating binary logit inverse demand on $(0, M)$ equals
+$\frac{(M - Q)(\beta p_0 + \ln((M - Q)/Q))}{M}$. -/
+theorem localDemandElasticity_saturatingLogitInvDemand {M p₀ β Q : ℝ}
+    (hM : 0 < M) (hβ : 0 < β) (hQ : Q ∈ Set.Ioo 0 M) :
+    localDemandElasticity (saturatingLogitInvDemand M p₀ β) Q =
+      (M - Q) * (β * p₀ + Real.log ((M - Q) / Q)) / M := by
+  rw [localDemandElasticity_apply, (hasDerivAt_saturatingLogitInvDemand hβ hQ).deriv,
+    saturatingLogitInvDemand_apply]
+  have hMQ : M - Q ≠ 0 := (sub_pos.mpr hQ.2).ne'
+  field_simp [hM.ne', hβ.ne', hQ.1.ne', hMQ]
+
+/-- Under ceiling-saturating binary logit inverse demand, data pooling is sustainable when the
+induced output interval $(2K\eta(K), 2K\eta(2K)) \subseteq (0, Q_{\mathrm{choke}})$ lies in the
+early elastic region $\varepsilon_D > 1$. -/
+theorem generalExogCapPoolingDiff_saturatingLogit_pos {M p₀ β δ K : ℝ} {η : ℝ → ℝ}
+    (hM : 0 < M) (hβ : 0 < β) (hδ : 0 < δ) (hK : 0 < K) (hη0 : 0 ≤ η 0)
+    (hη : StrictMonoOn η (Set.Ici 0))
+    (hchoke : 2 * K * η (2 * K) < M / (1 + Real.exp (-β * p₀)))
+    (hel : ∀ Q ∈ Set.Ioo (2 * K * η K) (2 * K * η (2 * K)),
+      M < (M - Q) * (β * p₀ + Real.log ((M - Q) / Q))) :
+    0 < generalExogCapPoolingDiff (saturatingLogitInvDemand M p₀ β) δ η K := by
+  obtain ⟨hQF_pos, _⟩ := output_interval_bounds hK hη0 hη
+  have hden_pos : 0 < 1 + Real.exp (-β * p₀) := add_pos zero_lt_one (Real.exp_pos _)
+  have hchoke_lt_M : M / (1 + Real.exp (-β * p₀)) < M :=
+    div_lt_self hM (lt_add_of_pos_right 1 (Real.exp_pos _))
+  refine generalExogCapPoolingDiff_pos_of_elastic
+    (saturatingLogitInvDemand M p₀ β) hδ hK hη0 hη ?_ ?_
+  · intro Q hQ
+    have hQ_mem : Q ∈ Set.Ioo 0 M :=
+      ⟨hQF_pos.trans_le hQ.1, hQ.2.trans_lt (hchoke.trans hchoke_lt_M)⟩
+    exact (hasDerivAt_saturatingLogitInvDemand (p₀ := p₀) hβ
+      hQ_mem).continuousAt.continuousWithinAt
+  · intro Q hQ
+    have hQ_pos : 0 < Q := hQF_pos.trans hQ.1
+    have hQ_choke : Q < M / (1 + Real.exp (-β * p₀)) := hQ.2.trans hchoke
+    have hQ_mem : Q ∈ Set.Ioo 0 M := ⟨hQ_pos, hQ_choke.trans hchoke_lt_M⟩
+    have hderiv := hasDerivAt_saturatingLogitInvDemand (p₀ := p₀) hβ hQ_mem
+    refine ⟨hderiv.differentiableAt, saturatingLogitInvDemand_pos hβ hQ_pos hQ_choke, ?_, ?_⟩
+    · rw [hderiv.deriv]
+      exact div_neg_of_neg_of_pos (neg_lt_zero.mpr hM)
+        (mul_pos (mul_pos hβ hQ_pos) (sub_pos.mpr hQ_mem.2))
+    · rw [localDemandElasticity_saturatingLogitInvDemand hM hβ hQ_mem]
+      exact (lt_div_iff₀ hM).mpr (by simpa [one_mul] using hel Q hQ)
+
+/-- Under ceiling-saturating binary logit inverse demand, data pooling is NOT sustainable when the
+induced output interval $(2K\eta(K), 2K\eta(2K)) \subseteq (0, Q_{\mathrm{choke}})$ lies in the
+maturing inelastic region $\varepsilon_D < 1$ near the market ceiling. -/
+theorem generalExogCapPoolingDiff_saturatingLogit_neg {M p₀ β δ K : ℝ} {η : ℝ → ℝ}
+    (hM : 0 < M) (hβ : 0 < β) (hδ : 0 < δ) (hK : 0 < K) (hη0 : 0 ≤ η 0)
+    (hη : StrictMonoOn η (Set.Ici 0))
+    (hchoke : 2 * K * η (2 * K) < M / (1 + Real.exp (-β * p₀)))
+    (hinel : ∀ Q ∈ Set.Ioo (2 * K * η K) (2 * K * η (2 * K)),
+      (M - Q) * (β * p₀ + Real.log ((M - Q) / Q)) < M) :
+    generalExogCapPoolingDiff (saturatingLogitInvDemand M p₀ β) δ η K < 0 := by
+  obtain ⟨hQF_pos, _⟩ := output_interval_bounds hK hη0 hη
+  have hchoke_lt_M : M / (1 + Real.exp (-β * p₀)) < M :=
+    div_lt_self hM (lt_add_of_pos_right 1 (Real.exp_pos _))
+  refine generalExogCapPoolingDiff_neg_of_inelastic
+    (saturatingLogitInvDemand M p₀ β) hδ hK hη0 hη ?_ ?_
+  · intro Q hQ
+    have hQ_mem : Q ∈ Set.Ioo 0 M :=
+      ⟨hQF_pos.trans_le hQ.1, hQ.2.trans_lt (hchoke.trans hchoke_lt_M)⟩
+    exact (hasDerivAt_saturatingLogitInvDemand (p₀ := p₀) hβ
+      hQ_mem).continuousAt.continuousWithinAt
+  · intro Q hQ
+    have hQ_pos : 0 < Q := hQF_pos.trans hQ.1
+    have hQ_choke : Q < M / (1 + Real.exp (-β * p₀)) := hQ.2.trans hchoke
+    have hQ_mem : Q ∈ Set.Ioo 0 M := ⟨hQ_pos, hQ_choke.trans hchoke_lt_M⟩
+    have hderiv := hasDerivAt_saturatingLogitInvDemand (p₀ := p₀) hβ hQ_mem
+    refine ⟨hderiv.differentiableAt, saturatingLogitInvDemand_pos hβ hQ_pos hQ_choke, ?_, ?_⟩
+    · rw [hderiv.deriv]
+      exact div_neg_of_neg_of_pos (neg_lt_zero.mpr hM)
+        (mul_pos (mul_pos hβ hQ_pos) (sub_pos.mpr hQ_mem.2))
+    · rw [localDemandElasticity_saturatingLogitInvDemand hM hβ hQ_mem]
+      exact (div_lt_iff₀ hM).mpr (by simpa [one_mul] using hinel Q hQ)
 
 /-! ### Convex (Exponential Capacity-Limited) Inverse Demand -/
 
@@ -694,7 +940,7 @@ theorem cournotPeriod2SymEqMulti_isSymCournot (n : ℕ) (a b c₂ η K₁ K₂ :
 
 /-- Symmetric $n$-firm period-2 Cournot best response to $n - 1$ rivals choosing
 $K_{\mathrm{rival}}$ subject to the irreversibility constraint $K_{i,2} \ge K_1$. -/
-noncomputable def cournotPeriod2BRMulti (n : ℕ) (a b c₂ η K₁ K_rival : ℝ) : ℝ :=
+@[expose] noncomputable def cournotPeriod2BRMulti (n : ℕ) (a b c₂ η K₁ K_rival : ℝ) : ℝ :=
   max K₁ ((η * (a - ((n : ℝ) - 1) * b * η * K_rival) + c₂ * K₁) / (2 * b * η ^ 2 + c₂))
 
 /-- Definitional equality for `cournotPeriod2BRMulti`. -/
@@ -723,7 +969,7 @@ theorem cournotPeriod2BRMulti_fixedPoint (n : ℕ) (a b c₂ η K₁ : ℝ)
 
 /-- Per-firm reduced period-2 payoff $K \eta (a - n b K \eta)$ in the $n$-firm exogenous period-1
 capacity, no-expansion benchmark. -/
-def cournotVal2MultiNoExp (n : ℕ) (a b η K : ℝ) : ℝ :=
+@[expose] def cournotVal2MultiNoExp (n : ℕ) (a b η K : ℝ) : ℝ :=
   K * η * (a - (n : ℝ) * b * K * η)
 
 /-- Definitional equality for `cournotVal2MultiNoExp`. -/
@@ -745,7 +991,7 @@ theorem cournotVal2MultiNoExp_two (a b η K : ℝ) :
 
 /-- Period-0 pooling payoff difference $U^P - U^F$ in the $n$-firm exogenous period-1 capacity,
 no-expansion benchmark. -/
-def exogCapPoolingDiffMultiNoExp (n : ℕ) (a b δ : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
+@[expose] def exogCapPoolingDiffMultiNoExp (n : ℕ) (a b δ : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   δ * (cournotVal2MultiNoExp n a b (η ((n : ℝ) * K)) K - cournotVal2MultiNoExp n a b (η K) K)
 
 /-- Definitional equality for `exogCapPoolingDiffMultiNoExp`. -/
@@ -860,13 +1106,77 @@ theorem saturating_isoelastic_two_sustainable {A δ K : ℝ} (hA : 0 < A) (hδ :
     (by rw [saturatingLearningCurve_zero]; exact zero_lt_one)
     strictMonoOn_saturatingLearningCurve
 
-/-- Benchmark verification: under $\eta_{\mathrm{sat}}$, logit demand $P(Q) = \frac{a}{1 + kQ}$
-yields strictly sustainable data pooling for all $a, k, \delta, K > 0$. -/
+/-- Benchmark verification: under $\eta_{\mathrm{sat}}$, Figures 1–2 rational "Logit" demand
+$P(Q) = \frac{a}{1 + kQ}$ yields strictly sustainable data pooling for all $a, k, \delta, K > 0$. -/
 theorem saturating_logit_sustainable {a k δ K : ℝ}
     (ha : 0 < a) (hk : 0 < k) (hδ : 0 < δ) (hK : 0 < K) :
     0 < generalExogCapPoolingDiff (logitInvDemand a k) δ saturatingLearningCurve K :=
   generalExogCapPoolingDiff_logit_pos ha hk hδ hK saturatingLearningCurve_nonneg_zero
     strictMonoOn_saturatingLearningCurve
+
+/-- Benchmark verification: under $\eta_{\mathrm{sat}}$ and ceiling-saturating binary logit
+demand `saturatingLogitInvDemand 12 2 1`, pooling is strictly sustainable in the early market
+($K = 1/4$) and strictly unsustainable in the maturing ceiling-approaching regime ($K = 2$). -/
+theorem saturating_saturatingLogit_regime_split {δ : ℝ} (hδ : 0 < δ) :
+    0 < generalExogCapPoolingDiff (saturatingLogitInvDemand 12 2 1) δ
+        saturatingLearningCurve (1 / 4) ∧
+      generalExogCapPoolingDiff (saturatingLogitInvDemand 12 2 1) δ
+        saturatingLearningCurve 2 < 0 := by
+  have hexp1 : 2 < Real.exp (1 : ℝ) :=
+    by linarith [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
+  have hexp2 : 4 < Real.exp (2 : ℝ) := by
+    have h2 : Real.exp (2 : ℝ) = Real.exp 1 * Real.exp 1 := by
+      rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+    nlinarith
+  have hexpm2 : Real.exp (-(1 : ℝ) * 2) < 1 / 4 := by
+    rw [neg_one_mul, Real.exp_neg, inv_eq_one_div, div_lt_div_iff₀ (Real.exp_pos _) (by norm_num)]
+    linarith
+  have hchoke_gt : (48 / 5 : ℝ) < 12 / (1 + Real.exp (-(1 : ℝ) * 2)) := by
+    have hden_pos : 0 < 1 + Real.exp (-(1 : ℝ) * 2) := by positivity
+    exact (lt_div_iff₀ hden_pos).mpr (by linarith)
+  constructor
+  · refine generalExogCapPoolingDiff_saturatingLogit_pos (by norm_num) one_pos hδ
+      (by norm_num) saturatingLearningCurve_nonneg_zero strictMonoOn_saturatingLearningCurve
+      ?_ ?_
+    · have hval : 2 * (1 / 4 : ℝ) * saturatingLearningCurve (2 * (1 / 4)) = 2 / 3 := by
+        simp only [saturatingLearningCurve_apply]
+        norm_num
+      linarith
+    · intro Q hQ
+      have hval1 : 2 * (1 / 4 : ℝ) * saturatingLearningCurve (1 / 4) = 3 / 5 := by
+        simp only [saturatingLearningCurve_apply]
+        norm_num
+      have hval2 : 2 * (1 / 4 : ℝ) * saturatingLearningCurve (2 * (1 / 4)) = 2 / 3 := by
+        simp only [saturatingLearningCurve_apply]
+        norm_num
+      have hQ1 : 3 / 5 < Q := hval1 ▸ hQ.1
+      have hQ2 : Q < 2 / 3 := hval2 ▸ hQ.2
+      have hlog_pos : 0 < Real.log ((12 - Q) / Q) := by
+        refine Real.log_pos ?_
+        rw [one_lt_div (by linarith)]
+        linarith
+      nlinarith
+  · refine generalExogCapPoolingDiff_saturatingLogit_neg (by norm_num) one_pos hδ
+      (by norm_num) saturatingLearningCurve_nonneg_zero strictMonoOn_saturatingLearningCurve
+      ?_ ?_
+    · have hval : 2 * (2 : ℝ) * saturatingLearningCurve (2 * 2) = 36 / 5 := by
+        simp only [saturatingLearningCurve_apply]
+        norm_num
+      linarith
+    · intro Q hQ
+      have hval1 : 2 * (2 : ℝ) * saturatingLearningCurve 2 = 20 / 3 := by
+        simp only [saturatingLearningCurve_apply]
+        norm_num
+      have hval2 : 2 * (2 : ℝ) * saturatingLearningCurve (2 * 2) = 36 / 5 := by
+        simp only [saturatingLearningCurve_apply]
+        norm_num
+      have hQ1 : 20 / 3 < Q := hval1 ▸ hQ.1
+      have hQ2 : Q < 36 / 5 := hval2 ▸ hQ.2
+      have hlog_neg : Real.log ((12 - Q) / Q) < 0 := by
+        refine Real.log_neg (div_pos (by linarith) (by linarith)) ?_
+        rw [div_lt_one (by linarith)]
+        linarith
+      nlinarith
 
 /-- Benchmark verification: under $\eta_{\mathrm{sat}}$ and convex demand $P(Q) = a e^{-\beta Q}$,
 pooling is sustainable when $2K \eta_{\mathrm{sat}}(2K) \le 1/\beta$ and unsustainable when

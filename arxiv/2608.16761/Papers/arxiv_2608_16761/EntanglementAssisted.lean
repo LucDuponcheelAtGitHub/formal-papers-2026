@@ -16,7 +16,7 @@ public import Papers.arxiv_2608_16761.RankAnalysis
 /-!
 # Non-Binary Entanglement-Assisted QC-QLDPC Codes (Section III)
 
-This module formalizes Section III (`\label{Sec.3}`, `main.tex:469-635`) of
+This module formalizes Section III (`main.tex:469-635`) of
 *Non-Binary Quasi-Cyclic LDPC Codes with Entanglement Assistance* (`arXiv:2608.16761v1`) by
 Pavan Kumar and Shayan Srinivasa Garani:
 
@@ -33,21 +33,20 @@ Pavan Kumar and Shayan Srinivasa Garani:
      $\mathcal{C}_2 = \ker(H_2)$, the required number of ebits is
      $c = \mathrm{rank}_{\mathbb{F}_q}(H_1 H_2^T)$ and the logical qudit dimension is
      $|\iota| - \mathrm{rank}(H_1) - \mathrm{rank}(H_2) + \mathrm{rank}(H_1 H_2^T)$.
-2. **Theorem 3 (`\label{theorem3}`, `main.tex:483-503`) and Example 1 (`main.tex:504-507`)**:
+2. **Theorem 3 (`main.tex:483-503`) and Example 1 (`main.tex:504-507`)**:
    - `thetaMatrix`, `mul_transpose_disjoint_blockRowSubmatrix`,
      `rank_mul_transpose_disjoint_blockRowSubmatrix`: for any two block-disjoint submatrices
      $H_1, H_2$ of $\mathbf{A}_M \in \mathcal{C}_A$ with $\ell_1 \ge 1$ and $\ell_2 \ge 1$
      distinct block-rows, every $r \times r$ block of $H_1 H_2^T$ equals
      $\Theta = [a_u a_v]_{0 \le u,v \le r-1}$ and $c = \mathrm{rank}_{\mathbb{F}_q}(H_1 H_2^T) = 1$
-     (Equation (11)).
+     (Equation (13)).
    - `theorem3_eaqecc_from_pair`: the resulting non-binary EA-QC-QLDPC code has parameters
      $[[r^2, r^2 - 2r - (r - 1)(\ell_1 + \ell_2 - 2) + 1; 1]]_q$, and the unassisted portion of its
      overall Tanner graph `(Matrix.fromRows H₁ H₂).tannerGraph` is $4$-cycle-free and has girth
      $> 4$.
    - `example1_eaqecc_r7`: concrete instantiation for $r = 7$, $\ell_1 = \ell_2 = 3$ over any
      field of characteristic $2$ (such as $\mathbb{F}_8$), yielding an $[[49, 12; 1]]_8$ code.
-3. **Lemma 2 (`\label{L}`, `main.tex:509-568`) and Theorem 4 (`\label{theorem4}`,
-   `main.tex:569-629`)**:
+3. **Lemma 2 (`main.tex:509-568`) and Theorem 4 (`main.tex:569-629`)**:
    - `matrixL`, `lemma2_rank_matrixL`: for an odd prime $r$ with $\mathrm{char}(\mathbb{F}_q)
      \nmid r$ and $a_i \in \mathbb{F}_q \setminus \{0\}$, the $r \times r$ matrix
      $L = [(r \delta_{i,j} - 1) a_j]$ has $\mathrm{rank}_{\mathbb{F}_q}(L) = r - 1$.
@@ -55,11 +54,13 @@ Pavan Kumar and Shayan Srinivasa Garani:
      `rank_mul_transpose_self_blockRowSubmatrix`, `theorem4_eaqecc_from_single_code`: for a single
      classical non-binary QC-LDPC code $C = \ker(H)$ with $\ell$ distinct block-rows from
      $\mathbf{A}_M \in \mathcal{C}_A$ ($1 \le \ell$ and $2\ell < r$), $H H^T$ has diagonal blocks
-     $D_r$ and off-diagonal blocks $\Theta$ (Equation (12)), row-reduces to the block
-     upper-triangular matrix with diagonal blocks $(D_r, L, \ldots, L)$ (Equation (13)), and has
+     $D_r$ and off-diagonal blocks $\Theta$ (Equation (14)), row-reduces to the block
+     upper-triangular matrix with diagonal blocks $(D_r, L, \ldots, L)$ (Equation (15)), and has
      rank $r + (\ell - 1)(r - 1)$, yielding a non-binary EA-QC-QLDPC code
      `TauCeti.cssEAQECC C` with parameters
-     $[[r^2, (r - 1)(r - \ell + 1); r + (\ell - 1)(r - 1)]]_q$ and Tanner graph girth $> 4$.
+     $[[r^2, (r - 1)(r - \ell + 1); r + (\ell - 1)(r - 1)]]_q$ and Tanner graph extended girth
+     $> 4$ (and `SimpleGraph.girth > 4` for $\ell \ge 2$, while at $\ell = 1$ the Tanner graph
+     is acyclic).
 -/
 
 public section
@@ -197,8 +198,7 @@ theorem rank_mul_transpose_add_finrank_inf [Fintype ρ₁] [Fintype ρ₂]
     Matrix.finrank_generatedBy] at hrn
   exact hrn
 
-/-- **Galindo et al. (2019, Theorem 4) — Entanglement bits formula** (`\label{ebitseq}`,
-`main.tex:486-491`):
+/-- **Galindo et al. (2019, Theorem 4) — Entanglement bits formula** (`main.tex:486-491`):
 For two classical linear codes $\mathcal{C}_1 = \ker(H_1)$ and $\mathcal{C}_2 = \ker(H_2)$ over
 $\mathbb{F}_q$, the number of pre-shared ebits required by `twoCodeCSSEAQECC C₁ C₂` is
 $$c = \mathrm{rank}_{\mathbb{F}_q}(H_1 H_2^T).$$ -/
@@ -277,8 +277,8 @@ section Theorem3
 variable {r ℓ₁ ℓ₂ : ℕ} {F : Type*}
 
 /-- The $r \times r$ rank-$1$ matrix $\Theta = [a_u a_v]_{0 \le u,v \le r-1}$ appearing as every
-block $T_{i,j}$ of $H_1 H_2^T$ in Equation (11) (`\label{ebitseq}`, `main.tex:493-500`) and as every
-off-diagonal block of $H H^T$ in Equation (12) (`main.tex:590-597`). -/
+block $T_{i,j}$ of $H_1 H_2^T$ in Equation (13) (`main.tex:493-500`) and as every off-diagonal
+block of $H H^T$ in Equation (14) (`main.tex:590-597`). -/
 def thetaMatrix [Mul F] (a : ZMod r → F) : Matrix (ZMod r) (ZMod r) F :=
   Matrix.of fun u v ↦ a u * a v
 
@@ -288,7 +288,7 @@ theorem thetaMatrix_apply [Mul F] (a : ZMod r → F) (u v : ZMod r) :
     thetaMatrix a u v = a u * a v := by
   rfl
 
-/-- **Equation (11), block structure** (`\label{ebitseq}`, `main.tex:489-501`):
+/-- **Equation (13), block structure** (`main.tex:489-501`):
 When $H_1 = \mathrm{blockRowSubmatrix}\ a\ M\ f_1$ and
 $H_2 = \mathrm{blockRowSubmatrix}\ a\ M\ f_2$ have no block-rows in common
 ($f_1(i) \ne f_2(j)$ for all $i, j$), every $(i, j)$-block $T_{i,j}$ of $H_1 H_2^T$ equals
@@ -306,7 +306,7 @@ theorem mul_transpose_disjoint_blockRowSubmatrix [Fact (Nat.Prime r)] [Field F]
     remark1_dotProduct_row_blockMatrixAM a hM]
   simp [hdisj i j, thetaMatrix_apply]
 
-/-- **Equation (11), exact rank** (`\label{ebitseq}`, `main.tex:489-502`):
+/-- **Equation (13), exact rank** (`main.tex:489-502`):
 When $\ell_1 \ge 1$, $\ell_2 \ge 1$, $a_u \ne 0$ for all $u \in \mathbb{Z}_r$, and $H_1, H_2$ have
 no block-rows in common,
 $$c = \mathrm{rank}_{\mathbb{F}_q}(H_1 H_2^T) = 1.$$ -/
@@ -354,7 +354,16 @@ def fromRowsBlockRowSubmatrixTannerIso [Zero F]
     rintro (⟨m₁, v₁⟩ | (⟨i₁, u₁⟩ | ⟨j₁, u₁⟩)) (⟨m₂, v₂⟩ | (⟨i₂, u₂⟩ | ⟨j₂, u₂⟩)) <;>
       simp
 
-/-- **Theorem 3** (`\label{theorem3}`, `main.tex:483-503`):
+/-- Underlying vertex equivalence of `fromRowsBlockRowSubmatrixTannerIso`. -/
+theorem fromRowsBlockRowSubmatrixTannerIso_apply [Zero F]
+    (a : ZMod r → F) (M : Matrix (ZMod r) (ZMod r) (ZMod r))
+    (f₁ : Fin ℓ₁ → ZMod r) (f₂ : Fin ℓ₂ → ZMod r) :
+    (fromRowsBlockRowSubmatrixTannerIso a M f₁ f₂).toEquiv =
+      Equiv.sumCongr (Equiv.refl (ZMod r × ZMod r))
+        (Equiv.sumProdDistrib (Fin ℓ₁) (Fin ℓ₂) (ZMod r)).symm := by
+  rfl
+
+/-- **Theorem 3** (`main.tex:483-503`):
 Let $H_1 = \mathrm{blockRowSubmatrix}\ a\ M\ f_1$ and
 $H_2 = \mathrm{blockRowSubmatrix}\ a\ M\ f_2$ be the parity-check matrices of two non-binary
 classical QC-LDPC codes $\mathcal{C}_1 = \ker(H_1)$ and $\mathcal{C}_2 = \ker(H_2)$, consisting of
@@ -441,8 +450,9 @@ theorem theorem3_eaqecc_from_pair [Fact (Nat.Prime r)] (hr : 3 ≤ r) [Field F]
 /-- **Example 1** (`main.tex:504-507`):
 For $r = 7$, $H_1 = [D^{\mathrm{mod}(ij, 7)}]_{0 \le i \le 2, 0 \le j \le 6}$ ($\ell_1 = 3$) and
 $H_2 = [D^{\mathrm{mod}(ij, 7)}]_{4 \le i \le 6, 0 \le j \le 6}$ ($\ell_2 = 3$) over any field $F$
-of characteristic $2$ (such as $\mathbb{F}_8$), Theorem 3 yields a non-binary EA-QC-QLDPC code with
-parameters $[[49, 12; 1]]$ and unassisted Tanner graph girth $> 4$. -/
+of characteristic $2$ (such as $\mathbb{F}_8$) with nonzero entries $a_u \in F \setminus \{0\}$,
+Theorem 3 yields a non-binary EA-QC-QLDPC code with parameters $[[49, 12; 1]]_8$ and unassisted
+Tanner graph girth $> 4$. -/
 theorem example1_eaqecc_r7 [Field F] [CharP F 2]
     {a : ZMod 7 → F} (ha : ∀ u, a u ≠ 0) :
     let f₁ : Fin 3 → ZMod 7 := fun i ↦ (i.val : ZMod 7)
@@ -475,7 +485,7 @@ section Lemma2AndTheorem4
 
 variable {r ℓ : ℕ} {F : Type*}
 
-/-- The $r \times r$ matrix $L$ from **Lemma 2** (`\label{L}`, `main.tex:510-516`, `620-626`), with
+/-- The $r \times r$ matrix $L$ from **Lemma 2** (`main.tex:510-516`, `620-626`), with
 diagonal entries $(r - 1) a_i$ and off-diagonal entries $-a_j$ in column $j$:
 $$L_{i,j} = \begin{cases}
   (r - 1) a_j, & \text{if } i = j, \\
@@ -498,9 +508,10 @@ theorem matrixL_apply_eq_sub [Ring F] (a : ZMod r → F) (i j : ZMod r) :
   · simp [h]
   · simp [h]
 
-/-- **Lemma 2** (`\label{L}`, `main.tex:509-568`):
-Let $r$ be an odd prime, $\mathrm{char}(\mathbb{F}_q) \nmid r$, and $a_i \in \mathbb{F}_q \setminus
-\{0\}$ for all $0 \le i \le r - 1$. Then
+/-- **Lemma 2** (`main.tex:509-568`):
+Let $r$ be an odd prime, with standing hypotheses $\mathrm{char}(\mathbb{F}_q) \nmid r$
+(`main.tex:241`) and $a_i \in \mathbb{F}_q \setminus \{0\}$ (`main.tex:110`, omitted in the local
+statement at `main.tex:517`) for all $0 \le i \le r - 1$. Then
 $$\mathrm{rank}_{\mathbb{F}_q}(L) = r - 1.$$ -/
 theorem lemma2_rank_matrixL [Fact (Nat.Prime r)] [Field F] (hrF : (r : F) ≠ 0)
     {a : ZMod r → F} (ha : ∀ i, a i ≠ 0) :
@@ -578,7 +589,7 @@ theorem rank_matrixL_of_char_dvd [NeZero r] [Field F] (hrF : (r : F) = 0)
   rw [Matrix.rank_eq_finrank_span_row, hspan, finrank_span_singleton hw_ne]
 
 /-- **Counterexample to the characteristic-dividing-$r$ remark in the proof of Lemma 2**
-(`\label{L}`, `main.tex:567`, `arXiv:2608.16761v1`; see `README.md#formalization-notes`):
+(`main.tex:567`, `arXiv:2608.16761v1`; see `README.md#formalization-notes`):
 For any odd prime $r \ge 3$ and field $F$ with $\mathrm{char}(F) \mid r$ (for instance $r = 3$,
 $F = \mathbb{F}_3$), if $a_j \in F \setminus \{0\}$ for all $j$, then
 $\mathrm{rank}_F(L) = 1 \ne r - 1$. Thus the standing hypothesis $\mathrm{char}(\mathbb{F}_q)
@@ -589,8 +600,21 @@ theorem lemma2_rank_matrixL_char_dvd_counterexample [Fact (Nat.Prime r)] (hr : 3
   have h1 : (matrixL a).rank = 1 := rank_matrixL_of_char_dvd hrF ⟨0, ha 0⟩
   exact ⟨h1, by omega⟩
 
+/-- **Necessity of the nonzero hypothesis $a_i \ne 0$ in Lemma 2**
+(`main.tex:110, 517`, `arXiv:2608.16761v1`; see `README.md#formalization-notes`):
+When $a = 0$, the matrix `matrixL 0` is zero and therefore has rank `0 ≠ r - 1` whenever
+`2 ≤ r`. Thus Lemma 2 implicitly requires the standing condition $a_i \in \mathbb{F}_q \setminus
+\{0\}$ (`main.tex:110`, omitted in `main.tex:517`). -/
+theorem lemma2_rank_matrixL_zero_eq_zero [NeZero r] [Field F] (hr : 2 ≤ r) :
+    (matrixL (0 : ZMod r → F)).rank = 0 ∧ (matrixL (0 : ZMod r → F)).rank ≠ r - 1 := by
+  have hzero : matrixL (0 : ZMod r → F) = 0 := by
+    ext i j
+    simp [matrixL_apply]
+  rw [hzero, Matrix.rank_zero]
+  exact ⟨rfl, by omega⟩
+
 /-- The $r \times r$ diagonal matrix $D_r = \mathrm{diag}(r a_0^2, r a_1^2, \ldots, r a_{r-1}^2)$
-appearing as every diagonal block of $H H^T$ in Equation (12) (`main.tex:598-605`). -/
+appearing as every diagonal block of $H H^T$ in Equation (14) (`main.tex:598-605`). -/
 def diagDrMatrix [Semiring F] (a : ZMod r → F) : Matrix (ZMod r) (ZMod r) F :=
   Matrix.diagonal fun u ↦ (r : F) * (a u) ^ 2
 
@@ -600,7 +624,7 @@ theorem diagDrMatrix_apply [Semiring F] (a : ZMod r → F) (u v : ZMod r) :
     diagDrMatrix a u v = if u = v then (r : F) * (a u) ^ 2 else 0 := by
   rfl
 
-/-- **Equation (12)** (`main.tex:582-605`):
+/-- **Equation (14)** (`main.tex:582-605`):
 For $H = \mathrm{blockRowSubmatrix}\ a\ M\ f$ with $\ell$ distinct block-rows from
 $\mathbf{A}_M \in \mathcal{C}_A$, the $(\ell r) \times (\ell r)$ matrix $H H^T$ has diagonal blocks
 $D_r = \mathrm{diag}(r a_0^2, \ldots, r a_{r-1}^2)$ and off-diagonal blocks
@@ -620,7 +644,7 @@ theorem mul_transpose_self_blockRowSubmatrix [Fact (Nat.Prime r)] [Field F]
     simp [diagDrMatrix_apply]
   · simp [h, hf.ne h, thetaMatrix_apply]
 
-/-- **Equation (13)** (`\label{hht}`, `main.tex:606-627`):
+/-- **Equation (15)** (`main.tex:606-627`):
 Performing the row operation
 $$R_u^{(v)} \longleftarrow a_u^{-1} R_u^{(v)} - r^{-1} \sum_{w=0}^{r-1} a_w^{-1} R_w^{(0)}$$
 on block-rows $1 \le v \le \ell - 1$ of $H H^T$ annihilates all off-diagonal blocks ($v' \ne v$)
@@ -810,7 +834,7 @@ theorem rank_mul_transpose_self_blockRowSubmatrix [Fact (Nat.Prime r)] [Field F]
     corollary1_rank_submatrix_blockMatrixAM hℓ hrF ha hM hf] at hrn
   exact hrn
 
-/-- **Theorem 4** (`\label{theorem4}`, `main.tex:569-629`):
+/-- **Theorem 4** (`main.tex:569-629`):
 Let $C = \ker(H)$ be a classical non-binary QC-LDPC code with parity-check matrix
 $H = \mathrm{blockRowSubmatrix}\ a\ M\ f$ containing $\ell$ ($1 \le \ell$ and $2\ell < r$) distinct
 block-rows from $\mathbf{A}_M \in \mathcal{C}_A$ over $\mathbb{F}_q$ with
@@ -821,7 +845,10 @@ $\mathrm{char}(\mathbb{F}_q) \nmid r$. Then the single-code non-binary EA-QC-QLD
 3. Required pre-shared ebits: `eaqeccEbits (cssEAQECC C) = r + (ℓ - 1) * (r - 1)`,
    realizing the parameters $[[r^2, (r - 1)(r - \ell + 1); r + (\ell - 1)(r - 1)]]_q$,
 4. The Tanner graph `H.tannerGraph` of $C$ has no $4$-cycles and has extended girth
-   `4 < H.tannerGraph.egirth` (and `4 < H.tannerGraph.girth` whenever $2 \le \ell$). -/
+   `4 < H.tannerGraph.egirth` for all $\ell \ge 1$ (and `4 < H.tannerGraph.girth` whenever
+   $2 \le \ell$; at $\ell = 1$, `H.tannerGraph` is acyclic with `egirth = ⊤ > 4`, whereas Mathlib's
+   `ℕ`-valued `SimpleGraph.girth` totalizes `⊤` to `0`, see `theorem4_ell_one_tannerGraph_acyclic`).
+-/
 theorem theorem4_eaqecc_from_single_code [Fact (Nat.Prime r)] [Field F]
     (hℓ : 1 ≤ ℓ) (h2ℓ : 2 * ℓ < r) (hrF : (r : F) ≠ 0)
     {a : ZMod r → F} (ha : ∀ u, a u ≠ 0)
@@ -859,6 +886,23 @@ theorem theorem4_eaqecc_from_single_code [Fact (Nat.Prime r)] [Field F]
     have : Nontrivial (Fin ℓ) := Fin.nontrivial_iff_two_le.mpr h2
     exact four_lt_girth_blockRowSubmatrix hr ha hM hf
   exact ⟨hcard_qudits, hdim, hebits, hegirth, hgirth⟩
+
+/-- **Single-block-row ($\ell = 1$) Tanner graph behavior in Theorem 4** (`main.tex:570`):
+When $\ell = 1$, each column of $H = \mathrm{blockRowSubmatrix}\ a\ M\ f$ has weight at most $1$, so
+`H.tannerGraph` is acyclic (`IsAcyclic`), its extended girth is `egirth = ⊤ > 4`, and Mathlib's
+`ℕ`-valued `SimpleGraph.girth` totalizes `⊤` to `0`. -/
+theorem theorem4_ell_one_tannerGraph_acyclic [Zero F]
+    (a : ZMod r → F) (M : Matrix (ZMod r) (ZMod r) (ZMod r)) (f : Fin 1 → ZMod r) :
+    let H := blockRowSubmatrix a M f
+    H.tannerGraph.IsAcyclic ∧
+      H.tannerGraph.egirth = ⊤ ∧
+      4 < H.tannerGraph.egirth ∧
+      H.tannerGraph.girth = 0 := by
+  refine ⟨isAcyclic_blockRowSubmatrix_of_subsingleton a M f,
+    egirth_blockRowSubmatrix_eq_top_of_subsingleton a M f, ?_,
+    girth_blockRowSubmatrix_eq_zero_of_subsingleton a M f⟩
+  rw [egirth_blockRowSubmatrix_eq_top_of_subsingleton]
+  exact WithTop.coe_lt_top 4
 
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩

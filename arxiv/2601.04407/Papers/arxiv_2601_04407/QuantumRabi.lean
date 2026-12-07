@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,12 +31,12 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalizes QRM parity-sector tridiagonalization, dressed operators, Stassi-Nori dephasing
 protection (matrix and $L^2(\mathbb{R})$), unprotected relaxation, Jaynes-Cummings vacuum Rabi
-splitting, and the Koch dispersive shift (`arXiv:2601.04407v1`, Secs. 3.4–3.5, 8.4–8.6, 9.4–9.5,
+splitting, and the Koch dispersive shift (`arXiv:2601.04407v3`, Secs. 3.4–3.5, 8.4–8.6, 9.4–9.5,
 11.1–11.3).
 
 ## Formalization Notes
 
-In `arXiv:2601.04407v1` (with concrete witnesses in `Papers.arxiv_2601_04407.Errata`):
+In `arXiv:2601.04407v3` (with concrete witnesses in `Papers.arxiv_2601_04407.Errata`):
 1. `\label{prop:qrm_tridiagonal}` uses the $\hat{\sigma}_z$ parity basis of Secs. 8.6 & 11.1
    (rather than $|\pm\rangle$, which are swapped by $\hat{\Pi}$ and coupled by $\hat{\sigma}_z$).
 2. `\label{eq:one_exc_shifts}` reverses the signs of the one-excitation dispersive shifts

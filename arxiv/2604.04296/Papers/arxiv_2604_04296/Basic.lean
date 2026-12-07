@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Klazar, "Thomassen's proof and
-   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v1),
+   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v4),
    https://arxiv.org/abs/2604.04296. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Topology.PL.Map
 # Core Plane Topology and Piecewise-Linear Curve Definitions
 
 Foundational definitions and structural API for Martin Klazar's formalization of Thomassen's
-and Filippov's proofs of the Weak Jordan Theorem (`arXiv:2604.04296v1`, Section 1):
+and Filippov's proofs of the Weak Jordan Theorem (`arXiv:2604.04296v4`, Section 1):
 
 - The Euclidean plane `Plane` (`EuclideanSpace ℝ (Fin 2)`) with coordinate projections `coordX`,
   `coordY`, point constructor `planePt`, and isometric identification `planeHomeoComplex` with `ℂ`.

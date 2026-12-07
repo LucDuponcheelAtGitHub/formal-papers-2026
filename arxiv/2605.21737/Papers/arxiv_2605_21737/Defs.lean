@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Probability.Independence.Integration
 # Core Definitions and Probabilistic Foundations for Steinhaus Subset Sums
 
 This module provides the shared probabilistic infrastructure for our formalization of
-Max Wenqiang Xu's paper *Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737`):
+Max Wenqiang Xu's paper *Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737v2`):
 
 1. **Product structure of `TauCeti.haarProb (ℕ → Circle)` and general Steinhaus RMFs**:
    identification `haarProb_nat_circle_eq_infinitePi` of the Haar probability measure on
@@ -63,9 +63,9 @@ Max Wenqiang Xu's paper *Escaping Chaos in Random Multiplicative Functions* (`ar
 ## Source correspondence
 
 Corresponds to Section 1 (Steinhaus random multiplicative function setup, complex Gaussian law
-$\mathcal{CN}(0, 1)$ in `\label{eqn: nice}`, and Heuristic Bernoulli indicator model $a(n)$ and
+$\mathcal{CN}(0, 1)$ in Equation (2), and Heuristic Bernoulli indicator model $a(n)$ and
 centered weights $w(n) = a(n) - \rho$) and Section 2 (concentration identities for
-$\sum_{n=1}^N w(n)^2$) of `arXiv:2605.21737` (`main.tex`).
+$\sum_{n=1}^N w(n)^2$) of `arXiv:2605.21737v2` (`main.tex`).
 
 ## Formalization Notes
 

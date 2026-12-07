@@ -20,11 +20,10 @@ import TauCeti.Analysis.Matrix.QuadraticBounds
 # Semi-Discrete 1D Allen-Cahn Dynamics, Snapshot Tensors, POD Galerkin ROM, and SDRERO
 
 Formalization of Section 4 (Numerical Approach: Section 4.1 Uncontrolled State Dynamics, Section 4.2
-Construction of Tensor Data, and Section 4.4 Reduced Order Model & Algorithm 3 `\label{alg:sdrero}`)
+Construction of Tensor Data, and Section 4.4 Reduced Order Model & Algorithm 3)
 of Jiang and Navasca (2026), `arXiv:2605.21885`:
 
-1. **Semi-discrete 1D Allen-Cahn full-order model (`\label{1dAC}`, `\label{1dACb}`,
-   `\label{linear_system_1d_a}`)**:
+1. **Semi-discrete 1D Allen-Cahn full-order model (Eq. (14), Eq. (15), Eq. (16))**:
    `ReducedOrderModel.discreteDiffusion1D`, `ReducedOrderModel.allenCahnReactionDiag`,
    `ReducedOrderModel.allenCahnMatrix`, `ReducedOrderModel.allenCahnFullDyn`,
    symmetry `ReducedOrderModel.isSymm_allenCahnMatrix`, homogeneous Neumann finite-difference
@@ -43,7 +42,7 @@ of Jiang and Navasca (2026), `arXiv:2605.21885`:
    `ReducedOrderModel.galerkin_dotProduct_eq`, quadratic running-cost invariance
    `ReducedOrderModel.galerkin_runningCost_eq`, and positive-definiteness preservation
    `ReducedOrderModel.posDef_galerkinCostMatrix`.
-4. **Reduced-order SDRE forward-Euler rollout (Algorithm 3 `\label{alg:sdrero}`, lines 350-369)**:
+4. **Reduced-order SDRE forward-Euler rollout (Algorithm 3, lines 350-369)**:
    `ReducedOrderModel.sdreroFeedbackGain`, `ReducedOrderModel.sdreroEulerStep`,
    `ReducedOrderModel.sdreroRollout`, `ReducedOrderModel.sdreroTerminalCost`, discrete-time
    Lyapunov energy contraction `ReducedOrderModel.sdrero_euler_step_lyapunov_decay`, and concrete
@@ -72,32 +71,32 @@ of Jiang and Navasca (2026), `arXiv:2605.21885`:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2605.21885`, dated 2026-05-21):
-* Section 4.1, Eq. `\label{1dAC}` (lines 269-273) & Section 4.4, Eq. `\label{linear_system_1d_a}`
+* Section 4.1, Eq. (14) (lines 269-273) & Section 4.4, Eq. (16)
   (lines 328-343): `ReducedOrderModel.discreteDiffusion1D`,
   `ReducedOrderModel.allenCahnReactionDiag`, `ReducedOrderModel.allenCahnMatrix`,
   `ReducedOrderModel.allenCahnFullDyn`, `ReducedOrderModel.allenCahnMatrix_mulVec_apply`,
   `ReducedOrderModel.dotProduct_discreteDiffusion1D_mulVec_nonpos`.
-* Section 4.2, Eq. `\label{1dACb}` (lines 275-282): `ReducedOrderModel.snapshotTensor`,
+* Section 4.2, Eq. (15) (lines 275-282): `ReducedOrderModel.snapshotTensor`,
   `ReducedOrderModel.snapshotTensor_idx3`, `ReducedOrderModel.mat3_snapshotTensor_apply`.
 * Section 4.4, POD & Reduced Order Model (lines 344-349):
   `ReducedOrderModel.podFactorProd`, `ReducedOrderModel.rank_podFactorProd_le`,
   `ReducedOrderModel.galerkinMatrix`, `ReducedOrderModel.galerkinInputMatrix`,
   `ReducedOrderModel.galerkin_residual_orthogonal`, `ReducedOrderModel.posDef_galerkinCostMatrix`.
-* Section 4.4, Algorithm 3 `\label{alg:sdrero}` (lines 350-369):
+* Section 4.4, Algorithm 3 (lines 350-369):
   `ReducedOrderModel.sdreroFeedbackGain`, `ReducedOrderModel.sdreroEulerStep`,
   `ReducedOrderModel.sdreroRollout`, `ReducedOrderModel.sdreroTerminalCost`,
   `ReducedOrderModel.sdrero_euler_step_lyapunov_decay`.
 
-See `Papers/arxiv_2605_21885/README.md` for formalization notes.
+See `README.md` for formalization notes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_21885.ReducedOrderModel
 
 open scoped Matrix
 
-/-! ### 1. Semi-Discrete 1D Allen-Cahn Operator (`\label{1dAC}`, `\label{linear_system_1d_a}`) -/
+/-! ### 1. Semi-Discrete 1D Allen-Cahn Operator (Eq. (14), Eq. (16)) -/
 
 section SemiDiscreteAllenCahn
 
@@ -107,10 +106,10 @@ noncomputable def discreteDiffusion1D (ν h : ℝ) (d : ℕ) : Matrix (Fin d) (F
   -(ν / h ^ 2) • Matrix.neumannLaplacian1D d
 
 theorem discreteDiffusion1D_def (ν h : ℝ) (d : ℕ) :
-    discreteDiffusion1D ν h d = -(ν / h ^ 2) • Matrix.neumannLaplacian1D d := rfl
+    discreteDiffusion1D ν h d = -(ν / h ^ 2) • Matrix.neumannLaplacian1D d := (rfl)
 
-/-- Diagonal nonlinear reaction matrix `(1 / (2 * ξ^2)) • (1 - diag(v_i^2))` in Eq.
-`\label{linear_system_1d_a}` (lines 330-341). -/
+/-- Diagonal nonlinear reaction matrix `(1 / (2 * ξ^2)) • (1 - diag(v_i^2))` in Eq. (16)
+(lines 330-341). -/
 noncomputable def allenCahnReactionDiag {d : ℕ} (ξ : ℝ) (v : Fin d → ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (1 / (2 * ξ ^ 2)) •
@@ -120,26 +119,26 @@ theorem allenCahnReactionDiag_def {d : ℕ} (ξ : ℝ) (v : Fin d → ℝ) :
     allenCahnReactionDiag ξ v =
       (1 / (2 * ξ ^ 2)) •
         ((1 : Matrix (Fin d) (Fin d) ℝ) - Matrix.diagonal fun i ↦ v i ^ 2) :=
-  rfl
+  (rfl)
 
 /-- State-dependent semi-discrete 1D Allen-Cahn system matrix
-`A(v) = -(ν / h^2) Δ_N + (1 / (2 ξ^2)) (I_d - D_d(v))` from Eq. `\label{linear_system_1d_a}`. -/
+`A(v) = -(ν / h^2) Δ_N + (1 / (2 ξ^2)) (I_d - D_d(v))` from Eq. (16). -/
 noncomputable def allenCahnMatrix {d : ℕ} (ν ξ h : ℝ) (v : Fin d → ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   discreteDiffusion1D ν h d + allenCahnReactionDiag ξ v
 
 theorem allenCahnMatrix_def {d : ℕ} (ν ξ h : ℝ) (v : Fin d → ℝ) :
-    allenCahnMatrix ν ξ h v = discreteDiffusion1D ν h d + allenCahnReactionDiag ξ v := rfl
+    allenCahnMatrix ν ξ h v = discreteDiffusion1D ν h d + allenCahnReactionDiag ξ v := (rfl)
 
 /-- Full-order controlled semi-discrete Allen-Cahn vector field
-`A(v) *ᵥ v + B *ᵥ u` (Eq. `\label{1dACb}`, `\label{linear_system_1d_a}`). -/
+`A(v) *ᵥ v + B *ᵥ u` (Eq. (15), Eq. (16)). -/
 noncomputable def allenCahnFullDyn {d m : ℕ} (ν ξ h : ℝ) (B : Matrix (Fin d) (Fin m) ℝ)
     (v : Fin d → ℝ) (u : Fin m → ℝ) : Fin d → ℝ :=
   allenCahnMatrix ν ξ h v *ᵥ v + B *ᵥ u
 
 theorem allenCahnFullDyn_def {d m : ℕ} (ν ξ h : ℝ) (B : Matrix (Fin d) (Fin m) ℝ)
     (v : Fin d → ℝ) (u : Fin m → ℝ) :
-    allenCahnFullDyn ν ξ h B v u = allenCahnMatrix ν ξ h v *ᵥ v + B *ᵥ u := rfl
+    allenCahnFullDyn ν ξ h B v u = allenCahnMatrix ν ξ h v *ᵥ v + B *ᵥ u := (rfl)
 
 /-- `allenCahnMatrix ν ξ h v` is symmetric for every state `v : Fin d → ℝ`. -/
 theorem isSymm_allenCahnMatrix {d : ℕ} (ν ξ h : ℝ) (v : Fin d → ℝ) :
@@ -205,17 +204,17 @@ def snapshotTensor (snapshots : Fin K → Fin J → Fin I → ℝ) : TensorCP.Te
   fun θ ↦ snapshots (θ 2) (θ 1) (θ 0)
 
 theorem snapshotTensor_def (snapshots : Fin K → Fin J → Fin I → ℝ) :
-    snapshotTensor snapshots = fun θ ↦ snapshots (θ 2) (θ 1) (θ 0) := rfl
+    snapshotTensor snapshots = fun θ ↦ snapshots (θ 2) (θ 1) (θ 0) := (rfl)
 
 @[simp, grind =] theorem snapshotTensor_idx3 (snapshots : Fin K → Fin J → Fin I → ℝ)
     (i : Fin I) (j : Fin J) (k : Fin K) :
-    snapshotTensor snapshots (TensorCP.idx3 i j k) = snapshots k j i := rfl
+    snapshotTensor snapshots (TensorCP.idx3 i j k) = snapshots k j i := (rfl)
 
 /-- Mode-3 matricization of `snapshotTensor snapshots` places vectorized snapshot trajectory `k`
 in row `k`. -/
-@[simp, grind =] theorem mat3_snapshotTensor_apply (snapshots : Fin K → Fin J → Fin I → ℝ)
+@[grind =] theorem mat3_snapshotTensor_apply (snapshots : Fin K → Fin J → Fin I → ℝ)
     (k : Fin K) (p : Fin J × Fin I) :
-    TensorCP.mat3 (snapshotTensor snapshots) k p = snapshots k p.1 p.2 := rfl
+    TensorCP.mat3 (snapshotTensor snapshots) k p = snapshots k p.1 p.2 := (rfl)
 
 end SnapshotTensor
 
@@ -240,13 +239,13 @@ def podFactorProd (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) �
   X * Yᵀ
 
 theorem podFactorProd_def (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) :
-    podFactorProd X Y = X * Yᵀ := rfl
+    podFactorProd X Y = X * Yᵀ := (rfl)
 
 /-- The CP spatial-temporal product `X * Yᵀ` has matrix rank at most the CP rank `R`. -/
 theorem rank_podFactorProd_le (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) :
     (podFactorProd X Y).rank ≤ R := by
   calc (podFactorProd X Y).rank
-      = (X * Yᵀ).rank := rfl
+      = (X * Yᵀ).rank := (rfl)
     _ ≤ X.rank := Matrix.rank_mul_le_left X Yᵀ
     _ ≤ R := by simpa using X.rank_le_card_width
 
@@ -258,7 +257,7 @@ def galerkinMatrix (P : Matrix (Fin d) (Fin r) ℝ) (A : (Fin d → ℝ) → Mat
 
 theorem galerkinMatrix_def (P : Matrix (Fin d) (Fin r) ℝ)
     (A : (Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ) (v_red : Fin r → ℝ) :
-    galerkinMatrix P A v_red = Pᵀ * A (P *ᵥ v_red) * P := rfl
+    galerkinMatrix P A v_red = Pᵀ * A (P *ᵥ v_red) * P := (rfl)
 
 /-- Galerkin-projected reduced-order input matrix `B_red(v_red) = Pᵀ * B(P *ᵥ v_red)`
 (line 348). -/
@@ -269,7 +268,7 @@ def galerkinInputMatrix (P : Matrix (Fin d) (Fin r) ℝ)
 
 theorem galerkinInputMatrix_def (P : Matrix (Fin d) (Fin r) ℝ)
     (B : (Fin d → ℝ) → Matrix (Fin d) (Fin m) ℝ) (v_red : Fin r → ℝ) :
-    galerkinInputMatrix P B v_red = Pᵀ * B (P *ᵥ v_red) := rfl
+    galerkinInputMatrix P B v_red = Pᵀ * B (P *ᵥ v_red) := (rfl)
 
 /-- Galerkin-projected quadratic state-cost matrix `Q_red = Pᵀ * Q * P`. -/
 def galerkinCostMatrix (P : Matrix (Fin d) (Fin r) ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) :
@@ -277,7 +276,7 @@ def galerkinCostMatrix (P : Matrix (Fin d) (Fin r) ℝ) (Q : Matrix (Fin d) (Fin
   Pᵀ * Q * P
 
 theorem galerkinCostMatrix_def (P : Matrix (Fin d) (Fin r) ℝ) (Q : Matrix (Fin d) (Fin d) ℝ) :
-    galerkinCostMatrix P Q = Pᵀ * Q * P := rfl
+    galerkinCostMatrix P Q = Pᵀ * Q * P := (rfl)
 
 /-- Symmetry preservation under Galerkin projection: if `(A (P *ᵥ v_red)).IsSymm`, then
 `(galerkinMatrix P A v_red).IsSymm`. -/
@@ -358,7 +357,7 @@ theorem galerkin_residual_orthogonal {P : Matrix (Fin d) (Fin r) ℝ} (hP : Pᵀ
 
 end GalerkinROM
 
-/-! ### 4. Reduced-Order SDRE Forward-Euler Rollout (Algorithm 3 `\label{alg:sdrero}`) -/
+/-! ### 4. Reduced-Order SDRE Forward-Euler Rollout (Algorithm 3) -/
 
 section AlgorithmSDRERO
 
@@ -372,18 +371,17 @@ noncomputable def sdreroFeedbackGain (B : Matrix (Fin r) (Fin m) ℝ)
 
 theorem sdreroFeedbackGain_def (B : Matrix (Fin r) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (PiMat : Matrix (Fin r) (Fin r) ℝ) :
-    sdreroFeedbackGain B R PiMat = -R⁻¹ * Bᵀ * PiMat := rfl
+    sdreroFeedbackGain B R PiMat = -R⁻¹ * Bᵀ * PiMat := (rfl)
 
 /-- One forward-Euler closed-loop state update
-`x_{i+1} = (1 + Δt • (A_i + B_i * K_i)) *ᵥ x_i` from Algorithm 3 (`\label{alg:sdrero}`,
-line 361). -/
+`x_{i+1} = (1 + Δt • (A_i + B_i * K_i)) *ᵥ x_i` from Algorithm 3 (line 361). -/
 def sdreroEulerStep (Δt : ℝ) (A : Matrix (Fin r) (Fin r) ℝ) (B : Matrix (Fin r) (Fin m) ℝ)
     (K : Matrix (Fin m) (Fin r) ℝ) (x : Fin r → ℝ) : Fin r → ℝ :=
   ((1 : Matrix (Fin r) (Fin r) ℝ) + Δt • (A + B * K)) *ᵥ x
 
 theorem sdreroEulerStep_def (Δt : ℝ) (A : Matrix (Fin r) (Fin r) ℝ) (B : Matrix (Fin r) (Fin m) ℝ)
     (K : Matrix (Fin m) (Fin r) ℝ) (x : Fin r → ℝ) :
-    sdreroEulerStep Δt A B K x = ((1 : Matrix (Fin r) (Fin r) ℝ) + Δt • (A + B * K)) *ᵥ x := rfl
+    sdreroEulerStep Δt A B K x = ((1 : Matrix (Fin r) (Fin r) ℝ) + Δt • (A + B * K)) *ᵥ x := (rfl)
 
 /-- Multi-step forward-Euler rollout `(x_0, ..., x_n)` generated by time-dependent reduced
 matrices `(A_i, B_i, K_i)`. -/
@@ -395,21 +393,20 @@ def sdreroRollout (Δt : ℝ) (A : ℕ → Matrix (Fin r) (Fin r) ℝ)
 
 @[simp, grind =] theorem sdreroRollout_zero (Δt : ℝ) (A : ℕ → Matrix (Fin r) (Fin r) ℝ)
     (B : ℕ → Matrix (Fin r) (Fin m) ℝ) (K : ℕ → Matrix (Fin m) (Fin r) ℝ)
-    (x₀ : Fin r → ℝ) : sdreroRollout Δt A B K x₀ 0 = x₀ := rfl
+    (x₀ : Fin r → ℝ) : sdreroRollout Δt A B K x₀ 0 = x₀ := (rfl)
 
 @[simp, grind =] theorem sdreroRollout_succ (Δt : ℝ) (A : ℕ → Matrix (Fin r) (Fin r) ℝ)
     (B : ℕ → Matrix (Fin r) (Fin m) ℝ) (K : ℕ → Matrix (Fin m) (Fin r) ℝ)
     (x₀ : Fin r → ℝ) (i : ℕ) :
     sdreroRollout Δt A B K x₀ (i + 1) =
-      sdreroEulerStep Δt (A i) (B i) (K i) (sdreroRollout Δt A B K x₀ i) := rfl
+      sdreroEulerStep Δt (A i) (B i) (K i) (sdreroRollout Δt A B K x₀ i) := (rfl)
 
-/-- Terminal quadratic cost `J = xᵀ *ᵥ (Π *ᵥ x)` from Algorithm 3 (`\label{alg:sdrero}`,
-line 364). -/
+/-- Terminal quadratic cost `J = xᵀ *ᵥ (Π *ᵥ x)` from Algorithm 3 (line 364). -/
 def sdreroTerminalCost (PiMat : Matrix (Fin r) (Fin r) ℝ) (x : Fin r → ℝ) : ℝ :=
   x ⬝ᵥ (PiMat *ᵥ x)
 
 theorem sdreroTerminalCost_def (PiMat : Matrix (Fin r) (Fin r) ℝ) (x : Fin r → ℝ) :
-    sdreroTerminalCost PiMat x = x ⬝ᵥ (PiMat *ᵥ x) := rfl
+    sdreroTerminalCost PiMat x = x ⬝ᵥ (PiMat *ᵥ x) := (rfl)
 
 private lemma dotProduct_mulVec_symm_local {n : Type*} [Fintype n] {M : Matrix n n ℝ}
     (hM : M.IsSymm) (x y : n → ℝ) : x ⬝ᵥ (M *ᵥ y) = y ⬝ᵥ (M *ᵥ x) := by
@@ -481,6 +478,8 @@ theorem exists_allenCahn_galerkin_sdrero_witness :
       (Q : Matrix (Fin 3) (Fin 3) ℝ) (R PiMat : Matrix (Fin 2) (Fin 2) ℝ) (x₀ : Fin 2 → ℝ),
       Pᵀ * P = 1 ∧
       (galerkinCostMatrix P Q).PosDef ∧
+      R.PosDef ∧
+      PiMat.PosDef ∧
       OptimalControl.sdreResidual
         (galerkinMatrix P (allenCahnMatrix 1 1 1))
         (galerkinInputMatrix P B)
@@ -535,7 +534,14 @@ theorem exists_allenCahn_galerkin_sdrero_witness :
   have hQpos : (galerkinCostMatrix P Q).PosDef := by
     open scoped ComplexOrder in
     exact posDef_galerkinCostMatrix hP (Matrix.PosDef.one.smul (by norm_num))
-  refine ⟨P, B, Q, R, PiMat, x₀, hP, hQpos, hsdre, hx₀, ?_⟩
+  have hRpos : R.PosDef := by
+    open scoped ComplexOrder in
+    exact Matrix.PosDef.one
+  have hPipos : PiMat.PosDef := by
+    open scoped ComplexOrder in
+    refine Matrix.PosDef.diagonal fun i ↦ ?_
+    fin_cases i <;> norm_num
+  refine ⟨P, B, Q, R, PiMat, x₀, hP, hQpos, hRpos, hPipos, hsdre, hx₀, ?_⟩
   dsimp only
   simp [sdreroTerminalCost_def, sdreroEulerStep_def, sdreroFeedbackGain_def, hAred_eq, hBred_eq,
     R, PiMat, x₀, Matrix.mulVec, dotProduct, Fin.sum_univ_two]

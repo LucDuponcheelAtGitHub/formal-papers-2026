@@ -54,7 +54,7 @@ Letting $\varepsilon = (n + 1)^{-1} \to 0^+$ via dominated convergence produces 
 for every $f \in C_b^2(\mathbb{H}_+)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -945,7 +945,7 @@ end AuxDensityFlux
 /-- Non-vacuity witness for `IsBasicAdjointMeasureTriple`: the explicit symmetric stationary
 triple `(symmetricStationaryMeasure, symmetricLateralMeasurePos, symmetricLateralMeasureNeg)`
 satisfies the $C_b^2(\mathbb{H}_+)$ Basic Adjoint Relationship for
-$(\mu_1, \mu_2, r_+, r_-) = (0, -1, -1, 1)$ (`Proposition prop:ex`). -/
+$(\mu_1, \mu_2, r_+, r_-) = (0, -1, -1, 1)$ (Proposition 3.7). -/
 theorem symmetricStationaryMeasure_isBasicAdjointMeasureTriple :
     IsBasicAdjointMeasureTriple (-1) 1 0 (-1)
       symmetricStationaryMeasure symmetricLateralMeasurePos symmetricLateralMeasureNeg := by
@@ -1061,7 +1061,7 @@ theorem symmetricStationaryMeasure_isBasicAdjointMeasureTriple :
     exact hs
   -- Limit 1: Interior integral
   have hmeas_sym : Measurable (fun p : ℝ × ℝ ↦ symmetricDensity p.1 p.2) := by
-    unfold symmetricDensity
+    simp only [symmetricDensity_def]
     exact Measurable.ite (measurableSet_lt measurable_const measurable_snd) (by fun_prop)
       measurable_const
   have hlim_int : Tendsto
@@ -1070,7 +1070,7 @@ theorem symmetricStationaryMeasure_isBasicAdjointMeasureTriple :
       atTop (𝓝 (∫ p : ℝ × ℝ, Lf p ∂symmetricStationaryMeasure)) := by
     have htarget : (∫ p : ℝ × ℝ, Lf p ∂symmetricStationaryMeasure) =
         ∫ p : ℝ × ℝ, Lf p * (symmetricDensity p.1 p.2 : ℂ) := by
-      rw [symmetricStationaryMeasure,
+      rw [symmetricStationaryMeasure_def,
         integral_withDensity_eq_integral_toReal_smul hmeas_sym.ennreal_ofReal
           (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
       refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
@@ -1199,7 +1199,7 @@ theorem symmetricStationaryMeasure_isBasicAdjointMeasureTriple :
   have heq0 := tendsto_nhds_unique hlim_tot hlim_zero
   -- Rewrite the boundary integral difference as ∫ bPos ∂πPos + ∫ bNeg ∂πNeg
   have hlat_meas : Measurable (fun u : ℝ ↦ symmetricLateralDensity u) := by
-    unfold symmetricLateralDensity
+    simp only [symmetricLateralDensity_def]
     exact Measurable.ite (measurableSet_singleton 0) measurable_const (by fun_prop)
   have hlat_nn : ∀ u : ℝ, 0 ≤ symmetricLateralDensity u := fun u ↦ by
     rw [symmetricLateralDensity_def]
@@ -1213,7 +1213,7 @@ theorem symmetricStationaryMeasure_isBasicAdjointMeasureTriple :
       (Eventually.of_forall fun u ↦ ?_)
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hlat_nn u)]
     exact mul_le_mul_of_nonneg_right
-      (hfv_bd (u, 0) (by simp [upperHalfPlane2D])) (hlat_nn u)
+      (hfv_bd (u, 0) (mem_upperHalfPlane2D_iff.mpr le_rfl)) (hlat_nn u)
   have hInt_b2 : Integrable
       (fun u : ℝ ↦ ((if 0 < u then (1 : ℂ) else -1) * fu (u, 0)) *
         (symmetricLateralDensity u : ℂ)) volume := by
@@ -1228,7 +1228,7 @@ theorem symmetricStationaryMeasure_isBasicAdjointMeasureTriple :
     have hsgn : ‖if 0 < u then (1 : ℂ) else -1‖ = 1 := by split_ifs <;> simp
     rw [hsgn, one_mul]
     exact mul_le_mul_of_nonneg_right
-      (hfu_bd (u, 0) (by simp [upperHalfPlane2D])) (hlat_nn u)
+      (hfu_bd (u, 0) (mem_upperHalfPlane2D_iff.mpr le_rfl)) (hlat_nn u)
   have hInt_diff : Integrable
       (fun u : ℝ ↦ fv (u, 0) * (symmetricLateralDensity u : ℂ) -
         ((if 0 < u then (1 : ℂ) else -1) * fu (u, 0)) *
@@ -1249,7 +1249,7 @@ theorem symmetricStationaryMeasure_isBasicAdjointMeasureTriple :
             ((if 0 < u then (1 : ℂ) else -1) * fu (u, 0)) *
               (symmetricLateralDensity u : ℂ)) =
         ∫ u : ℝ, bPos u ∂symmetricLateralMeasurePos := by
-      rw [symmetricLateralMeasurePos,
+      rw [symmetricLateralMeasurePos_def,
         integral_withDensity_eq_integral_toReal_smul hlat_meas.ennreal_ofReal
           (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top),
         posAxis_def, Measure.restrict_congr_set Ioi_ae_eq_Ici.symm]
@@ -1262,7 +1262,7 @@ theorem symmetricStationaryMeasure_isBasicAdjointMeasureTriple :
             ((if 0 < u then (1 : ℂ) else -1) * fu (u, 0)) *
               (symmetricLateralDensity u : ℂ)) =
         ∫ u : ℝ, bNeg u ∂symmetricLateralMeasureNeg := by
-      rw [symmetricLateralMeasureNeg,
+      rw [symmetricLateralMeasureNeg_def,
         integral_withDensity_eq_integral_toReal_smul hlat_meas.ennreal_ofReal
           (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top),
         negAxis_def]

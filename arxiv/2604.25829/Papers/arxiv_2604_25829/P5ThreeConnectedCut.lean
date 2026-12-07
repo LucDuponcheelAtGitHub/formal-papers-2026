@@ -16,10 +16,10 @@ public import Papers.arxiv_2604_25829.P5SeparatingTriangle
 public import Papers.arxiv_2604_25829.P5Triangulations
 
 /-!
-# Separating-Triangle Decomposition and Claim 4.5 (`Proposition \ref{3conP_5ind}`)
+# Separating-Triangle Decomposition and Claim 4.5 (Proposition 4.4)
 
-Formalizes the structural foundation and **Claim 4.5 (`\label{Clm2indP3}`)** of
-**Proposition 4.4 (`\label{3conP_5ind}`)** (`main.tex:1067-1103`) under standard Lean axioms:
+Formalizes the structural foundation and **Claim 4.5** of
+**Proposition 4.4** (`main.tex:1067-1103`) under standard Lean axioms:
 * `cutCompSet` and `two_components_of_three_cut`: component vertex-set partition of `G \ X` for any
   separating $3$-cut `X` of a finite $3$-connected topologically planar graph.
 * `mkInducedP5Absurd`, `mkHasInducedPathThree`, `mkHasInducedPathFour`, and
@@ -28,7 +28,7 @@ Formalizes the structural foundation and **Claim 4.5 (`\label{Clm2indP3}`)** of
 * `subregions_of_common_neighbor`: facial-region decomposition subdividing component `H₂` at a
   common neighbor `w` of a separating triangle `{x 0, x 1, x 2}` into three subregions `R 0, R 1,
   R 2` via Wagner planarity ($K_5$ minor exclusion + `obs1`/`obs2`).
-* **`claim_two_indPathThree_of_card_ge_three` (`Claim \ref{Clm2indP3}`, `main.tex:1079-1101`)**,
+* **`claim_two_indPathThree_of_card_ge_three` (Claim 4.5, `main.tex:1079-1101`)**,
   `no_both_components_ge_three`, and `component_eq_one_of_all_three_indPathThree`.
 
 ## Main declarations
@@ -42,7 +42,7 @@ Formalizes the structural foundation and **Claim 4.5 (`\label{Clm2indP3}`)** of
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829, Section 4):
-* Lines 1079–1103 (`Claim \ref{Clm2indP3}`): `claim_two_indPathThree_of_card_ge_three`,
+* Lines 1079–1103 (Claim 4.5): `claim_two_indPathThree_of_card_ge_three`,
   `no_both_components_ge_three`.
 * Lines 1110, 1173, 1189: `component_eq_one_of_all_three_indPathThree`.
 
@@ -713,11 +713,11 @@ theorem subregions_of_common_neighbor {V : Type*} [Finite V] {G : SimpleGraph V}
 
 end CommonNeighborSubregions
 
-/-! ### 3. Claim 4.5 (`\label{Clm2indP3}`, `main.tex:1079-1103`) and Corollaries -/
+/-! ### 3. Claim 4.5 (`main.tex:1079-1103`) and Corollaries -/
 
 section ClaimOne
 
-/-- **Claim `\ref{Clm2indP3}` (`main.tex:1079-1101`)**: if `X = {x 0, x 1, x 2}` is a separating
+/-- **Claim 4.5 (`main.tex:1079-1101`)**: if `X = {x 0, x 1, x 2}` is a separating
 triangle of a finite $3$-connected $P_5^{\mathrm{ind}}$-free topologically planar graph `G` and
 component `H` of `G \ X` has `3 ≤ (cutCompSet G X H).ncard`, then at least two vertices of `X`
 start an induced $P_3$ into `H`. -/

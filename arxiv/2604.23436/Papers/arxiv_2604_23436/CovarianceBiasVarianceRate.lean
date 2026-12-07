@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoxuan Wang, Xinchen Du, Sen Na,
    "Inference of Online Newton Methods with Nesterov's Accelerated Sketching", arXiv:2604.23436
-   (v1), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 This module formalizes the spectral diagonalization, four-point stationary martingale moment
 vanishing, four-fold index-reduction, and scalar bias rate lemmas for **Lemma B.11**
-(`\label{appen:A4:lem3}`, `appendix.tex:1663–1779`) of Wang–Du–Na (`arXiv:2604.23436v1`), proved
+(`\label{appen:A4:lem3}`, `appendix.tex:1663–1779`) of Wang–Du–Na (`arXiv:2604.23436v2`), proved
 under standard Lean axioms.
 
 ## Source correspondence

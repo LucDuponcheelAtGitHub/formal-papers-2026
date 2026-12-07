@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Nikandish,
-   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v1),
+   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v2),
    https://arxiv.org/abs/2609.22769. Original paper copyright (c) 2026 R. Nikandish,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.RingTheory.Ideal.Prod
 
 This module formalizes the general graph-theoretic and ideal-theoretic foundations of
 R. Nikandish, *Annihilating-Ideal Graphs and Orthogonality Graphs over $\mathbb{F}_2$*
-(`arXiv:2609.22769v1`), covering the Behboodi–Rakeei annihilating-ideal graph of a commutative
+(`arXiv:2609.22769v2`), covering the Behboodi–Rakeei annihilating-ideal graph of a commutative
 ring (recalled from `PaperLib.RingTheory.Ideal.Annihilating` via
 `CommRing.annihilatingIdealGraph` and `RingEquiv.annihilatingIdealGraphIso`), weakly perfect simple
 graphs ($\chi(G) = \omega_{\mathrm{ext}}(G)$ using `G.ecliqueNum` in `ℕ∞`), reduced-ring

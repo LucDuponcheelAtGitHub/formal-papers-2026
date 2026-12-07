@@ -39,7 +39,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the exact mass-balance flux-source identity, the Gaussian heat-kernel
 integrals and boundary flux, the exact `Real.lambertWM1` balance root, and the long-time
 logarithmic boundary asymptotics for diffusive spreading in the quartic (`k = 4`) free-boundary
-problem (`arXiv:2605.29958v1`, Sec. 3.5.2 and Appendix D).
+problem (`arXiv:2605.29958v2`, Sec. 3.5.2 and Appendix D).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ problem (`arXiv:2605.29958v1`, Sec. 3.5.2 and Appendix D).
 
 * Sec. 3.5.2 (`eq:k4_spreading`, `eq:k4_Lspreading`) and Appendix D (`eq:app_mass_balance`,
   `eq:app_gaussian`, `eq:app_source_integral`, `eq:app_flux`, `eq:app_balance`, `eq:app_result`)
-  of `arXiv:2605.29958v1`.
+  of `arXiv:2605.29958v2`.
 
 ## Formalization Notes
 

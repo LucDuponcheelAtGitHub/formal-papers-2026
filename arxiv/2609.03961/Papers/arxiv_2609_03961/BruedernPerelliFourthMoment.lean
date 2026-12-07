@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 This module establishes measurability of `majorArcs`/`minorArcs`, fourth-power integrability of
 `majorArcApprox` ($\tilde S^*(\alpha; N)$), and the fourth-moment bounds on $[0, 1]$ and
 $\mathfrak{m}(Q)$ used in Section 6 (`sec:three`) of Nicolas Robles, Alexandru Zaharescu, and Dirk
-Zeindler, *On the exponential sum over squarefree integers* (`arXiv:2609.03961`), in Lean with
+Zeindler, *On the exponential sum over squarefree integers* (`arXiv:2609.03961v1`), in Lean with
 standard axioms.
 
 ## Main declarations

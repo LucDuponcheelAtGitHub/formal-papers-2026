@@ -22,7 +22,7 @@ source-first reordering (`thm:fixed`, Theorem 7), eq. (8) posterior value repres
 (`fixed_value_eq`, `fixed_total_value_eq`), and Appendix G boundaries (`arXiv:2610.12211v1`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open scoped BigOperators
 open Finset InformationTheory
@@ -53,20 +53,20 @@ namespace FixedProto
 variable {Θ Y J Z : Type*}
 
 /-- Forget request tags to view a `FixedProto` as an unlabelled `Proto`. -/
-def toProto : FixedProto Θ Y J Z → Proto Θ Y Z
+@[expose] def toProto : FixedProto Θ Y J Z → Proto Θ Y Z
   | .stop y => .stop y | .verify y f => .verify y fun a ↦ toProto (f a)
   | .call _ K f => .call K fun z ↦ toProto (f z) | .rand μ f => .rand μ fun z ↦ toProto (f z)
 
-@[simp] lemma toProto_stop (y : Y) : (stop y : FixedProto Θ Y J Z).toProto = .stop y := rfl
+@[simp] lemma toProto_stop (y : Y) : (stop y : FixedProto Θ Y J Z).toProto = .stop y := by rfl
 @[simp] lemma toProto_verify (y : Y) (f : Bool → FixedProto Θ Y J Z) :
-    (verify y f).toProto = .verify y fun a ↦ (f a).toProto := rfl
+    (verify y f).toProto = .verify y fun a ↦ (f a).toProto := by rfl
 @[simp] lemma toProto_call (r : J) (K : DiscreteChannel Θ Z) (f : Z → FixedProto Θ Y J Z) :
-    (call r K f).toProto = .call K fun z ↦ (f z).toProto := rfl
+    (call r K f).toProto = .call K fun z ↦ (f z).toProto := by rfl
 @[simp] lemma toProto_rand (μ : PMF Z) (f : Z → FixedProto Θ Y J Z) :
-    (rand μ f).toProto = .rand μ fun z ↦ (f z).toProto := rfl
+    (rand μ f).toProto = .rand μ fun z ↦ (f z).toProto := by rfl
 
 /-- Compliance of `FixedProto` with bank `B` from source history `tr` (ignoring target queries). -/
-def RespectsBank (B : FixedBank Θ J Z) : List (J × Z) → FixedProto Θ Y J Z → Prop
+@[expose] def RespectsBank (B : FixedBank Θ J Z) : List (J × Z) → FixedProto Θ Y J Z → Prop
   | _, .stop _ => True
   | tr, .verify _ f => RespectsBank B tr (f true) ∧ RespectsBank B tr (f false)
   | tr, .call r K f =>
@@ -87,7 +87,7 @@ variable (B : FixedBank Θ J Z) (tr : List (J × Z))
 end
 
 /-- Source-only predicate: a `FixedProto` makes no target `.verify` queries. -/
-def IsSourceOnly : FixedProto Θ Y J Z → Prop
+@[expose] def IsSourceOnly : FixedProto Θ Y J Z → Prop
   | .stop _ => True | .verify _ _ => False | .call _ _ f | .rand _ f => ∀ z, IsSourceOnly (f z)
 
 @[simp] lemma isSourceOnly_stop (y : Y) : (stop y : FixedProto Θ Y J Z).IsSourceOnly := trivial
@@ -99,7 +99,7 @@ def IsSourceOnly : FixedProto Θ Y J Z → Prop
     (rand μ f).IsSourceOnly ↔ ∀ z, (f z).IsSourceOnly := Iff.rfl
 
 /-- Restrict all auxiliary request labels appearing in a `FixedProto` to the subset `S`. -/
-def CallsSubset (S : Finset J) : FixedProto Θ Y J Z → Prop
+@[expose] def CallsSubset (S : Finset J) : FixedProto Θ Y J Z → Prop
   | .stop _ => True | .verify _ f => CallsSubset S (f true) ∧ CallsSubset S (f false)
   | .call r _ f => r ∈ S ∧ ∀ z, CallsSubset S (f z) | .rand _ f => ∀ z, CallsSubset S (f z)
 
@@ -667,22 +667,22 @@ def FixedProto.leafVal {Θ Y J Z : Type*} [Fintype Θ] [Fintype Y] [Fintype Z]
 
 @[simp] lemma FixedProto.leafVal_stop {Θ Y J Z : Type*} [Fintype Θ] [Fintype Y] [Fintype Z]
     (f : Θ → Y → Bool) (n : ℕ) (y : Y) (w : Θ → ℝ) :
-    (FixedProto.stop y : FixedProto Θ Y J Z).leafVal f n w = coverageVal f n w := rfl
+    (FixedProto.stop y : FixedProto Θ Y J Z).leafVal f n w = coverageVal f n w := by rfl
 
 @[simp] lemma FixedProto.leafVal_verify {Θ Y J Z : Type*} [Fintype Θ] [Fintype Y] [Fintype Z]
     (f : Θ → Y → Bool) (n : ℕ) (y : Y) (g : Bool → FixedProto Θ Y J Z) (w : Θ → ℝ) :
-    (FixedProto.verify y g : FixedProto Θ Y J Z).leafVal f n w = 0 := rfl
+    (FixedProto.verify y g : FixedProto Θ Y J Z).leafVal f n w = 0 := by rfl
 
 @[simp] lemma FixedProto.leafVal_call {Θ Y J Z : Type*} [Fintype Θ] [Fintype Y] [Fintype Z]
     (f : Θ → Y → Bool) (n : ℕ) (req : J) (K : DiscreteChannel Θ Z)
     (g : Z → FixedProto Θ Y J Z) (w : Θ → ℝ) :
     (FixedProto.call req K g).leafVal f n w =
-      ∑ z : Z, (g z).leafVal f n fun θ ↦ w θ * (K θ z).toReal := rfl
+      ∑ z : Z, (g z).leafVal f n fun θ ↦ w θ * (K θ z).toReal := by rfl
 
 @[simp] lemma FixedProto.leafVal_rand {Θ Y J Z : Type*} [Fintype Θ] [Fintype Y] [Fintype Z]
     (f : Θ → Y → Bool) (n : ℕ) (μ : PMF Z) (g : Z → FixedProto Θ Y J Z) (w : Θ → ℝ) :
     (FixedProto.rand μ g).leafVal f n w =
-      ∑ z : Z, (g z).leafVal f n fun θ ↦ w θ * (μ z).toReal := rfl
+      ∑ z : Z, (g z).leafVal f n fun θ ↦ w θ * (μ z).toReal := by rfl
 
 /-- Optimal coverage under total cap `C`, leaving `C - m` verifications after `m` calls. -/
 def FixedProto.totalLeafVal {Θ Y J Z : Type*} [Fintype Θ] [Fintype Y] [Fintype Z]
@@ -693,7 +693,7 @@ section Leaves
 variable {Θ Y J : Type*} {Z : Type u}
 
 /-- Transcript leaves of a source-only protocol tree. -/
-def SourceLeaf : FixedProto Θ Y J Z → Type u
+@[expose] def SourceLeaf : FixedProto Θ Y J Z → Type u
   | .stop _ => PUnit.{u + 1} | .verify _ _ => PEmpty.{u + 1}
   | .call _ _ g | .rand _ g => Σ z : Z, SourceLeaf (g z)
 
@@ -706,12 +706,12 @@ instance instFintypeSourceLeaf [Fintype Z] : ∀ σ : FixedProto Θ Y J Z, Finty
       (fun z ↦ instFintypeSourceLeaf (g z)) inferInstance
 
 /-- Number of auxiliary calls along a source-only transcript leaf. -/
-def SourceLeaf.callDepth : ∀ {σ : FixedProto Θ Y J Z}, SourceLeaf σ → ℕ
+@[expose] def SourceLeaf.callDepth : ∀ {σ : FixedProto Θ Y J Z}, SourceLeaf σ → ℕ
   | .stop _, _ => 0 | .verify _ _, ℓ => ℓ.elim | .call _ _ _, ⟨_, ℓ⟩ => 1 + ℓ.callDepth
   | .rand _ _, ⟨_, ℓ⟩ => ℓ.callDepth
 
 /-- Conditional likelihood $P(Z_\sigma = \ell \mid \Theta = \theta)$ of leaf `ℓ`. -/
-def SourceLeaf.likelihood : ∀ {σ : FixedProto Θ Y J Z}, SourceLeaf σ → Θ → ℝ
+@[expose] def SourceLeaf.likelihood : ∀ {σ : FixedProto Θ Y J Z}, SourceLeaf σ → Θ → ℝ
   | .stop _, _, _ => 1 | .verify _ _, ℓ, _ => ℓ.elim
   | .call _ K _, ⟨z, ℓ⟩, θ => (K θ z).toReal * ℓ.likelihood θ
   | .rand μ _, ⟨z, ℓ⟩, θ => (μ z).toReal * ℓ.likelihood θ
@@ -723,7 +723,7 @@ lemma SourceLeaf.likelihood_nonneg :
       mul_nonneg ENNReal.toReal_nonneg (SourceLeaf.likelihood_nonneg ℓ θ)
 
 /-- Marginal probability $P(Z_\sigma = \ell)$ of source-only leaf `ℓ` under prior `q`. -/
-def leafProb [Fintype Θ] (q : PMF Θ) {σ : FixedProto Θ Y J Z} (ℓ : SourceLeaf σ) : ℝ :=
+@[expose] def leafProb [Fintype Θ] (q : PMF Θ) {σ : FixedProto Θ Y J Z} (ℓ : SourceLeaf σ) : ℝ :=
   ∑ θ : Θ, (q θ).toReal * ℓ.likelihood θ
 
 lemma leafProb_nonneg [Fintype Θ] (q : PMF Θ) {σ : FixedProto Θ Y J Z} (ℓ : SourceLeaf σ) :
@@ -731,7 +731,8 @@ lemma leafProb_nonneg [Fintype Θ] (q : PMF Θ) {σ : FixedProto Θ Y J Z} (ℓ 
   sum_nonneg fun θ _ ↦ mul_nonneg ENNReal.toReal_nonneg (ℓ.likelihood_nonneg θ)
 
 /-- Posterior $q(\cdot \mid Z_\sigma = \ell)$ on `Θ` at leaf `ℓ` (defaulting to `q` if null). -/
-def condPrior [Fintype Θ] (q : PMF Θ) {σ : FixedProto Θ Y J Z} (ℓ : SourceLeaf σ) : PMF Θ :=
+@[expose] def condPrior [Fintype Θ] (q : PMF Θ) {σ : FixedProto Θ Y J Z} (ℓ : SourceLeaf σ) :
+    PMF Θ :=
   if h : 0 < leafProb q ℓ then
     weightPMF (fun θ ↦ (q θ).toReal * ℓ.likelihood θ)
       (fun θ ↦ mul_nonneg ENNReal.toReal_nonneg (ℓ.likelihood_nonneg θ)) h
@@ -1146,6 +1147,7 @@ theorem two_mul_lt_h2 {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1 / 2) :
     (show 0 < 2 * p by linarith) (by ring)
   simp only [smul_eq_mul, mul_zero, zero_add, Real.binEntropy_zero, Real.binEntropy_two_inv] at hcc
   rw [show 2 * p * 2⁻¹ = p by ring] at hcc
+  rw [binEntropyBase2_def]
   exact (lt_div_iff₀ (Real.log_pos (by norm_num))).mpr hcc
 
 private lemma fin3_targetOnly_eq_zero {Z : Type*} [Fintype Z] {p c : ℝ}

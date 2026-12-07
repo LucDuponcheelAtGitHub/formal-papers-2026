@@ -1,5 +1,7 @@
 # LINEture: novel signature cryptosystem (`arXiv:2601.07071v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Gennady Khalimov and Yevgen Kotukh, *"LINEture: novel signature
 cryptosystem"* (`arXiv:2601.07071v1`), proved entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -54,26 +56,52 @@ intended-domain witness `Papers.arxiv_2601_07071.nonvacuity_lineture_honest`.
   `Papers.arxiv_2601_07071.lineture_eufCma_break`,
   `Papers.arxiv_2601_07071.lineture_strong_eufCma_break`,
   `Papers.arxiv_2601_07071.lineture_eufCma_exceeds_claimed_bounds`,
-  `Papers.arxiv_2601_07071.lineture_ufCma0_break`,
   `Papers.arxiv_2601_07071.exists_public_kernel_matrix`,
   `Papers.arxiv_2601_07071.single_signature_difference_kernel`,
   `Papers.arxiv_2601_07071.universal_forgery_from_kernel_and_base`,
-  `Papers.arxiv_2601_07071.keyOnly_direct_linear_forgery`, and
-  `Papers.arxiv_2601_07071.keyOnly_direct_linear_forgery_example`. The source claims exponential
-  forgery secrecy ($C_{\psi,t} = t m^2$, $C_{x,t} = m l (t - 1)$, $C_{S,t} = 2 m^2 l (t - 1)$,
+  `Papers.arxiv_2601_07071.keyOnly_direct_linear_forgery`,
+  `Papers.arxiv_2601_07071.keyOnly_direct_linear_forgery_example`,
+  `Papers.arxiv_2601_07071.lineture_directLinear_ufCma0_break`,
+  `Papers.arxiv_2601_07071.lineture_directLinear_ufCma0_break_example`,
+  `Papers.arxiv_2601_07071.keyOnly_direct_linear_strong_forgery`,
+  `Papers.arxiv_2601_07071.lineture_directLinear_strong_ufCma0_break`,
+  `Papers.arxiv_2601_07071.lineture_directLinear_strong_ufCma0_break_example`, and
+  `Papers.arxiv_2601_07071.lineture_ufCma0_break`. The source claims exponential forgery secrecy
+  ($C_{\psi,t} = t m^2$, $C_{x,t} = m l (t - 1)$, $C_{S,t} = 2 m^2 l (t - 1)$,
   $C_{\psi,t} = t m^2 (q - 1)$) requiring brute-force search. In fact, every honest public key $B$
-  admits a publicly solvable kernel matrix $K = \begin{bmatrix} K_{\mathrm{top}} \\ I_m \end{bmatrix}$
-  with $B_i K = 0$ (and closed form $K = (\psi_1 - \psi_2)(\psi_{1,q} - \psi_{2,q})^{-1}$ from a
-  single signature with invertible difference), which together with any base session key $\psi_0$
-  yields universal forgeries passing both Table 1 verification (`verifySignature`) and strengthened
-  shared-secret equality verification (`verifySignatureStrong`, Section 5). In
-  `Cslib.Crypto.Protocols.ROMSignature`, `Papers.arxiv_2601_07071.linetureLinearForger`
-  (`CallBounded 1 (t + 1)`) wins `eufCmaGame` with probability `1` on both `linetureROMScheme` and
-  `linetureROMSchemeStrong` for all $q \ge 2, t \ge 1$ (strictly exceeding every bound $2^{-k}$,
-  $k \ge 1$), and `Papers.arxiv_2601_07071.linetureKeyOnlyForger` (`CallBounded 0 (t + 1)`) wins
-  `ufCma0Game` with probability `1` with zero signing queries (alongside a direct linear-system
-  forgery whenever the $[l \times m(q - 1)]$ evaluation matrix $U_{\mathrm{top}}$ has full row rank,
-  witnessed explicitly on `Papers.arxiv_2601_07071.nondegenerateSecretParams`).
+  admits a publicly solvable $\mathbb{F}_2$-linear kernel matrix
+  $K = \begin{bmatrix} K_{\mathrm{top}} \\ I_m \end{bmatrix}$ with $B_i K = 0$ (and closed form
+  $K = (\psi_1 - \psi_2)(\psi_{1,q} - \psi_{2,q})^{-1}$ from a single signature with invertible
+  difference), which together with any base session key $\psi_0$ yields polynomial-time universal
+  forgeries passing both Table 1 verification (`verifySignature`) and strengthened shared-secret
+  equality verification (`verifySignatureStrong`, Section 5). In
+  `Cslib.Crypto.Protocols.ROMSignature`:
+  1. `Papers.arxiv_2601_07071.linetureLinearForger` (`CallBounded 1 (t + 1)`) wins `eufCmaGame`
+     with probability `1` on both `linetureROMScheme` and `linetureROMSchemeStrong` for all
+     $q \ge 2, t \ge 1$ using only the $\mathbb{F}_2$ linear kernel solve `findPublicKernelMatrix`
+     (strictly exceeding every bound $2^{-k}$, $k \ge 1$).
+  2. With **zero** signing queries, whenever the $[l \times m(q - 1)]$ evaluation matrix
+     $U_{\mathrm{top}}$ admits a right inverse $R$ (a pure $\mathbb{F}_2$ linear system generic
+     for $l \le m(q - 1)$, covering all parameter rows of Tables 3 and 4),
+     `Papers.arxiv_2601_07071.linetureDirectLinearKeyOnlyForger` (`CallBounded 0 (t + 1)`) wins
+     `ufCma0Game` on `linetureROMScheme` with probability `1` via explicit linear algebra
+     (`lineture_directLinear_ufCma0_break`, witnessed on
+     `Papers.arxiv_2601_07071.nondegenerateSecretParams` without `Classical.choose` in
+     `lineture_directLinear_ufCma0_break_example`), and combining $R$ with a public kernel matrix
+     $K$ via $\psi'_v = \mathrm{stackTopBot}(R Y_{\mathrm{msg}}, 0) + K \varpi_q(h_v)$ gives
+     `Papers.arxiv_2601_07071.linetureDirectLinearStrongKeyOnlyForger` (`CallBounded 0 (t + 1)`),
+     which wins `ufCma0Game` with probability `1` on **both** `linetureROMScheme` and
+     `linetureROMSchemeStrong` (`lineture_directLinear_strong_ufCma0_break`, witnessed without
+     `Classical.choose` in `lineture_directLinear_strong_ufCma0_break_example`).
+  3. For arbitrary `(m, l, q, t)` (`2 ≤ q`) and both `linetureROMScheme` and
+     `linetureROMSchemeStrong`, `Papers.arxiv_2601_07071.linetureKeyOnlyForger`
+     (`CallBounded 0 (t + 1)`) wins `Cslib`'s query-bounded-only `ufCma0Game` with probability `1`
+     (`lineture_ufCma0_break`). Because `Cslib`'s `ROMSignature.ufCma0Game` imposes no runtime
+     bound on `Forger` and `findBijectiveBaseSession` uses `Classical.choose` over the nonlinear
+     determinantal predicate $\exists \psi_0,\, \forall i,\, \mathrm{IsUnit}(\mathrm{subDiffMat}(B_i \psi_0))$,
+     `lineture_ufCma0_break` establishes query-model key-only breakability (with random sampling
+     of $\psi_0$ remaining practical for small $l \le 16$) rather than an asymptotically
+     polynomial-time key-only break for arbitrary $l$.
 
 Downstream results not formalized (depend on the refuted Section 3.3 factorization secrecy and
 Section 5 unforgeability claims): Section 5 overall security claim (Section 5, following Table 4,
@@ -164,7 +192,7 @@ theorems and sharp repairs proved in this package:
 | `Defs.lean` | §§3.1–3.3, §4, Table 1, Eqs. (3)–(11), (20)–(22) | `Word`, `SubMatrix`, `ShareMatrix`, `SessionMatrix`, `evalSubMatrix`, `evalSubMatrix_eq_affine`, `evalSubMatrix_mul`, `bijective_evalSubMatrix_iff`, `blockDiagOmegaGL`, `rho1`–`rho6`, `transform1`, `SecretParams`, `Signature`, `verifySignature`, `verifySignatureStrong` |
 | `Factorization.lean` | §3.3, Transformation 1, Example 1 / Table 2, Eqs. (12)–(14), `GL_m(𝔽₂)` bounds | `transform1_bijective`, `transform1_inv_repaired`, `eq12_literal_counterexample`, `eq14_literal_counterexample`, `public_inversion_without_factorization`, `example1_table2_verified`, `card_GL_ZMod2`, `card_GL_ZMod2_le_pow`, `card_GL_ZMod2_gt_pow_sub_two`, `factorization_memory_le_table` |
 | `SecretSharing.lean` | §§3.1–3.2, §4, Table 1, Transformations 2–4, Eqs. (5)–(9), (20)–(22) | `eq5_eq6_blockTranspose`, `eq5_literalTranspose_counterexample`, `sharedSecret_reconstruct`, `singleKey_verify_correct`, `sessionKey_lastBlock_eq`, `eq20_eq21_repaired`, `publicKey_mul_sessionKey`, `sharedSecret_independent_of_hq`, `sharedSecret_isUnit_diffMat`, `sessionKey_distinct_of_hq_ne`, `transform4_literal_counterexample`, `sessionBlock_mid_eq_when_lam_zero`, `honestSign`, `linetureROMScheme`, `linetureROMSchemeStrong`, `linetureROMScheme_correct`, `linetureROMSchemeStrong_correct`, `nonvacuity_lineture_honest` |
-| `SecurityAnalysis.lean` | §5, Tables 3–4, Abstract & §6 refutations | `fixedSessionCollision_prob`, `randomVectorCollision_prob`, `randomSecretCollision_prob`, `reliability_condition_iff`, `sessionKeyGuess_prob`, `databaseCollision_prob`, `analytical_uncertainty_two_keys`, `analytical_complexity_reduced_omega`, `singleSessionFactorizationsEquiv`, `table3_consistent_rows_verified`, `table3_row1_discrepancy`, `table4_arithmetic_discrepancies`, `exists_public_kernel_matrix`, `single_signature_difference_kernel`, `universal_forgery_from_kernel_and_base`, `linetureLinearForger_callBounded`, `lineture_eufCma_break`, `lineture_strong_eufCma_break`, `lineture_eufCma_exceeds_claimed_bounds`, `keyOnly_direct_linear_forgery`, `keyOnly_direct_linear_forgery_example`, `linetureKeyOnlyForger_callBounded`, `lineture_ufCma0_break` |
+| `SecurityAnalysis.lean` | §5, Tables 3–4, Abstract & §6 refutations | `fixedSessionCollision_prob`, `randomVectorCollision_prob`, `randomSecretCollision_prob`, `reliability_condition_iff`, `sessionKeyGuess_prob`, `databaseCollision_prob`, `analytical_uncertainty_two_keys`, `analytical_complexity_reduced_omega`, `singleSessionFactorizationsEquiv`, `table3_consistent_rows_verified`, `table3_row1_discrepancy`, `table4_arithmetic_discrepancies`, `exists_public_kernel_matrix`, `single_signature_difference_kernel`, `universal_forgery_from_kernel_and_base`, `linetureLinearForger_callBounded`, `lineture_eufCma_break`, `lineture_strong_eufCma_break`, `lineture_eufCma_exceeds_claimed_bounds`, `keyOnly_direct_linear_forgery`, `keyOnly_direct_linear_forgery_example`, `linetureDirectLinearKeyOnlyForger_callBounded`, `lineture_directLinear_ufCma0_break`, `lineture_directLinear_ufCma0_break_example`, `keyOnly_direct_linear_strong_forgery`, `linetureDirectLinearStrongKeyOnlyForger_callBounded`, `lineture_directLinear_strong_ufCma0_break`, `lineture_directLinear_strong_ufCma0_break_example`, `linetureKeyOnlyForger_callBounded`, `lineture_ufCma0_break` |
 
 ## Upstream Library Reuse
 

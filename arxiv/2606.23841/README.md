@@ -1,5 +1,7 @@
 # Computational Framework for Bézier Distributions (`arXiv:2606.23841v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, optimization reformulations, approximation guarantees, first-order algorithms, convolution identities, and stochastic shortest-path pruning conditions in Esteban Leiva, Andrés L. Medaglia, and Luis F. Zuluaga, *"Computational Framework for Bézier Distributions"* (`arXiv:2606.23841v1`), proved under standard Lean axioms.
 
 ## Source & Attribution
@@ -31,14 +33,13 @@ Sections 6 and 7 report Python software APIs (`bezierv`) and empirical runtime/a
 | Source Section / Item | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2 | `Papers/arxiv_2606_23841/BezierCurve.lean` | `bezierPoly`, `bezierCoord`, `bezierCurve`, `controlDiff`, `deriv_bezierCoord`, `bezierParametricPdf`, `bezierPoly_injective` |
-| Sections 2.1 & 3.1 | `Papers/arxiv_2606_23841/BezierDistribution.lean` | `bezierValidSet`, `bezierMonotoneSet`, `bezierParamInv`, `bezierMonotoneSet_subset_bezierValidSet`, `counterexample_mem_bezierValidSet_diff_bezierMonotoneSet` |
-| Sections 2.1, 3 & 5 | `Papers/arxiv_2606_23841/BezierConvolution.lean` | `bezierMeasure`, `bezierCdf`, `bezierPdf`, `hasDerivAt_bezierCdf`, `bezierQuantile`, `cdf_add_indepFun_bezier_eq_real_integral`, `bezierMseObj` |
+| Sections 2.1 & 3.1 | `Papers/arxiv_2606_23841/BezierDistribution.lean` | `bezierValidSet`, `bezierMonotoneSet`, `strictMonoOn_bezierCoord_snd`, `bezierParamInv`, `bezierMonotoneSet_subset_bezierValidSet`, `counterexample_mem_bezierValidSet_diff_bezierMonotoneSet` |
+| Sections 2.1, 3 & 5 | `Papers/arxiv_2606_23841/BezierConvolution.lean` | `bezierMeasure`, `bezierCdf`, `bezierPdf`, `hasDerivAt_bezierCdf`, `bezierQuantile`, `bezierCdf_bezierQuantile`, `bezierQuantile_bezierCdf`, `map_volume_Icc_bezierQuantile_eq_bezierMeasure`, `cdf_add_indepFun_bezier_eq_real_integral`, `bezierMseObj` |
 | Section 3.1 | `Papers/arxiv_2606_23841/MonotoneApproximation.lean` | `bernsteinSampleCoords`, `bernsteinSampleCoords_mem_and_sSup_norm_sub_le`, `abs_bezierMseObj_sub_le`, `sInf_bezierRestrictedMseFeasibleSet_le_bezierMseObj_add` |
 | Section 3.1 & 7.3 | `Papers/arxiv_2606_23841/MonotoneApproximationWitness.lean` | `bezierCurvatureBound_counterexample`, `bezierPdfLipschitzRatio_counterexample`, `counterexample_bernsteinSampleCoords_rate`, `counterexample_mse_gap_witness` |
 | Section 3.2 | `Papers/arxiv_2606_23841/IsotonicProjection.lean` | `isotonicBoxSet`, `monotoneEndpointSet`, `metricProj_monotoneEndpointProdSet`, `isMinOn_isotonicEndpointBoxSet_extendEndpoints_iff`, `metricProj_monotoneEndpointSet_eq_extendEndpoints` |
 | Section 3.3 | `Papers/arxiv_2606_23841/ProjectedGradientFitting.lean` | `empiricalQuantileCoords`, `bezierFixedXMseObj`, `bezierFixedXMseGrad`, `bezierFixedXMseHessian`, `bezierFixedXMseSmoothConst`, `hasLipschitzGrad_bezierFixedXMseObj` |
-| Section 3.3 | `Papers/arxiv_2606_23841/ProjectedGradientConvergence.lean` | `bezierPgdStep`, `bezierPgdIter`, `bezierFixedXMseObj_bezierPgdIter_sub_le`, `bezierFixedXMseObj_bezierPgdIter_sub_le_eps`, `bezierFixedXMse_fin2_witness` |
+| Section 3.3 | `Papers/arxiv_2606_23841/ProjectedGradientConvergence.lean` | `bezierPgdStep`, `bezierPgdStep_eq_extendEndpoints`, `bezierPgdIter`, `bezierFixedXMseObj_bezierPgdIter_sub_le`, `bezierFixedXMseObj_bezierPgdIter_sub_le_eps`, `bezierFixedXMse_fin2_witness` |
 | Section 4.1 | `Papers/arxiv_2606_23841/MaximumLikelihoodRelativeSmooth.lean` | `bezierSimplexNllObj`, `not_lipschitz_bezierSimplexNllGrad`, `IsRelativelySmoothOn`, `burgBarrier`, `isRelativelySmoothOn_posSimplex_bezierSimplexNllObj` |
 | Section 4.1 | `Papers/arxiv_2606_23841/PrimalGradientMle.lean` | `mleDualPhi`, `existsUnique_mleLagrangeMultiplier`, `mlePrimalGradStep`, `mlePrimalGradIter`, `isMinOn_mleBregmanSubproblemObj`, `bezierSimplexNllObj_mlePrimalGradIter_sub_le` |
 | Section 8 | `Papers/arxiv_2606_23841/ReliableShortestPath.lean` | `pathCost`, `pathTravelTime`, `IsIndepBezierTravelTime`, `IsAlphaReliablePath`, `IsShortestAlphaReliablePath`, `not_isAlphaReliablePath_append_of_optimistic_lt` |
-| Root export | `Papers/arxiv_2606_23841.lean` | Imports all formalization modules under `Papers.arxiv_2606_23841` |

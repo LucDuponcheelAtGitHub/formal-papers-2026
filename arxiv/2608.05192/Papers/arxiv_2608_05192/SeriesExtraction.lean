@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arjun Kumar Rathie, Feng Qi, Dongkyu Lim,
    "Extensions of several famous combinatorial identities via hypergeometric functions",
-   arXiv:2608.05192 (v1), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
+   arXiv:2608.05192 (v2), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import PaperLib.Analysis.SpecialFunctions.Hypergeometric.ComplexTransform
 # Power-Series Coefficient Extraction and Contiguous `₂F₂` / `₁F₂` Decompositions
 
 This module provides the analytic power-series Cauchy-product machinery and contiguous
-hypergeometric decompositions used throughout Rathie, Qi, and Lim (`arXiv:2608.05192v1`):
+hypergeometric decompositions used throughout Rathie, Qi, and Lim (`arXiv:2608.05192v2`):
 
 1. Power-series coefficient uniqueness (`powerSeries_coeff_eq_of_hasSum`), Cauchy-product expansion
    of `exp (-x / 2) * ∑' m, c m * x ^ m / m!` (`hasSum_exp_neg_half_mul_series`), and even/odd

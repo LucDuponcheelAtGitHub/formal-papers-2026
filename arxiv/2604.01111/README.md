@@ -1,5 +1,7 @@
 # Further results on modularity in evolution algebras (`arXiv:2604.01111`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Manuel Ladra and Andrés Pérez-Rodríguez, *Further results on modularity in evolution algebras* (`arXiv:2604.01111`). All definitions, intermediate results, examples, remarks, propositions, and theorems in Sections 2, 3, and 4 of `modularity_evolution.tex` are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), including direct proofs of the cited prerequisites from Anquela (`[An_94, Theorem 2.2]`), Ladra–Páez-Guillán–Pérez-Rodríguez (`[LPP_25]`), Ladra–Pérez-Rodríguez (`[LP_25_regular]`), Camacho–Khudoyberdiyev–Omirov (`[CKO_19]`), and García-Martínez–Pérez-Rodríguez (`[GP_25_complete]`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Manuel Ladra and Andrés Pérez-Rodríguez, *Further 
 - **Title**: *Further results on modularity in evolution algebras*
 - **Author(s)**: Manuel Ladra, Andrés Pérez-Rodríguez
 - **Copyright**: Copyright © 2026 Manuel Ladra, Andrés Pérez-Rodríguez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.01111 (`arXiv:2604.01111`); arXiv math.RA (2026)
+- **Source**: https://arxiv.org/abs/2604.01111 (`arXiv:2604.01111v1`); arXiv math.RA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

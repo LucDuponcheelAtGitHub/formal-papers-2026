@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 /-!
 # Discrete Bourgain–Morrey Spaces: Linear and Nonlinear Difference Equations
 
-This module formalizes Subsections 7.4, 7.5, and 7.6 of Villegas Acuña (`arXiv:2602.00322v1`)
+This module formalizes Subsections 7.4, 7.5, and 7.6 of Villegas Acuña (`arXiv:2602.00322v2`)
 under standard Lean axioms:
 
 * **Subsection 7.4 (Linear convolution-type difference equations)**:

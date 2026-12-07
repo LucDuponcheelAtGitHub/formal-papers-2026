@@ -32,7 +32,7 @@ Random Walks on $[0, 1]$* (`arXiv:2608.02103v2`), under standard Lean axioms:
   countability of `monnaExceptionalSet` ($N_p$), and bijection `monnaMap_bijOn_compl`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -87,7 +87,7 @@ def monnaInt (x : ℤ_[p]) : I :=
 
 /-- Unfolding formula for the real value of `monnaInt`. -/
 theorem monnaInt_def (x : ℤ_[p]) :
-    (monnaInt p x : ℝ) = ∑' i : ℕ, (x.digit i : ℝ) * (p : ℝ) ^ (-(i + 1 : ℤ)) := rfl
+    (monnaInt p x : ℝ) = ∑' i : ℕ, (x.digit i : ℝ) * (p : ℝ) ^ (-(i + 1 : ℤ)) := by rfl
 
 private lemma summable_natCast_mul_pow (a : ℕ → ℕ) :
     Summable fun i : ℕ ↦ (a i : ℤ_[p]) * (p : ℤ_[p]) ^ i := by
@@ -208,7 +208,7 @@ def monnaMap (x : ℚ_[p]) : ℝ :=
 theorem monnaMap_def (x : ℚ_[p]) :
     monnaMap p x = (p : ℝ) ^ (-x.valuation).toNat *
       (monnaInt p ⟨(p : ℚ_[p]) ^ (-x.valuation).toNat * x,
-        norm_pow_toNat_neg_valuation_mul_le_one p x⟩ : ℝ) := rfl
+        norm_pow_toNat_neg_valuation_mul_le_one p x⟩ : ℝ) := by rfl
 
 /-- `monnaMap p x` is always non-negative. -/
 theorem monnaMap_nonneg (x : ℚ_[p]) : 0 ≤ monnaMap p x :=
@@ -360,7 +360,7 @@ def monnaDigit (t : ℝ) (i : ℕ) : ℕ := ⌊t * (p : ℝ) ^ (i + 1)⌋₊ % p
 omit [Fact p.Prime] in
 /-- Definitional unfolding of `monnaDigit`. -/
 theorem monnaDigit_def (t : ℝ) (i : ℕ) :
-    monnaDigit p t i = ⌊t * (p : ℝ) ^ (i + 1)⌋₊ % p := rfl
+    monnaDigit p t i = ⌊t * (p : ℝ) ^ (i + 1)⌋₊ % p := by rfl
 
 /-- Every greedy base-`p` digit is strictly less than `p`. -/
 lemma monnaDigit_lt (t : ℝ) (i : ℕ) : monnaDigit p t i < p :=
@@ -373,7 +373,7 @@ def monnaIntInv (y : I) : ℤ_[p] :=
 
 /-- Definitional unfolding of `monnaIntInv`. -/
 theorem monnaIntInv_def (y : I) : monnaIntInv p y = if (y : ℝ) = 1 then -1
-    else ∑' i : ℕ, (monnaDigit p (y : ℝ) i : ℤ_[p]) * (p : ℤ_[p]) ^ i := rfl
+    else ∑' i : ℕ, (monnaDigit p (y : ℝ) i : ℤ_[p]) * (p : ℤ_[p]) ^ i := by rfl
 
 private lemma sum_monnaDigit_eq_floor_div {t : ℝ} (_ht0 : 0 ≤ t) (ht1 : t < 1) (k : ℕ) :
     (∑ i ∈ Finset.range k, (monnaDigit p t i : ℝ) * (p : ℝ) ^ (-(i + 1 : ℤ))) =
@@ -728,7 +728,7 @@ def padicRevDigits (k a : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `padicRevDigits`. -/
 theorem padicRevDigits_def (k a : ℕ) :
-    padicRevDigits p k a = ∑ i ∈ Finset.range k, (a : ℤ_[p]).digit i * p ^ (k - 1 - i) := rfl
+    padicRevDigits p k a = ∑ i ∈ Finset.range k, (a : ℤ_[p]).digit i * p ^ (k - 1 - i) := by rfl
 
 /-- On `a < p ^ M`, `monnaInt p a` equals `padicRevDigits p M a / p ^ M`. -/
 lemma monnaInt_natCast_eq_div {b M : ℕ} (hb : b < p ^ M) :
@@ -985,7 +985,7 @@ def padicIntAddSubgroup : AddSubgroup ℚ_[p] :=
 
 /-- Definitional unfolding of `padicIntAddSubgroup`. -/
 theorem padicIntAddSubgroup_def :
-    padicIntAddSubgroup p = (PadicInt.Coe.ringHom (p := p)).toAddMonoidHom.range := rfl
+    padicIntAddSubgroup p = (PadicInt.Coe.ringHom (p := p)).toAddMonoidHom.range := by rfl
 
 /-- Membership in `padicIntAddSubgroup p` is equivalent to `‖x‖ ≤ 1`. -/
 theorem mem_padicIntAddSubgroup_iff {x : ℚ_[p]} :
@@ -1041,7 +1041,7 @@ def monnaQuot (q : ℚ_[p] ⧸ padicIntAddSubgroup p) : ℕ :=
 /-- Definitional unfolding of `monnaQuot`. -/
 theorem monnaQuot_def (q : ℚ_[p] ⧸ padicIntAddSubgroup p) :
     monnaQuot p q =
-      Nat.floor (sInf (monnaMap p '' {x : ℚ_[p] | (x : ℚ_[p] ⧸ padicIntAddSubgroup p) = q})) :=
+      Nat.floor (sInf (monnaMap p '' {x : ℚ_[p] | (x : ℚ_[p] ⧸ padicIntAddSubgroup p) = q})) := by
   rfl
 
 /-- Evaluation of `monnaQuot` on a canonical coset $p^{-M} a + z + \mathbb{Z}_p$ (`a < p^M`). -/
@@ -1123,7 +1123,7 @@ def monnaQuotEquiv : (ℚ_[p] ⧸ padicIntAddSubgroup p) ≃ ℕ :=
 
 /-- Underlying function of `monnaQuotEquiv` is `monnaQuot`. -/
 @[simp] theorem monnaQuotEquiv_apply (q : ℚ_[p] ⧸ padicIntAddSubgroup p) :
-    monnaQuotEquiv p q = monnaQuot p q := rfl
+    monnaQuotEquiv p q = monnaQuot p q := by rfl
 
 end QuotientBijection
 

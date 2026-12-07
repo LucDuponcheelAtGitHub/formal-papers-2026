@@ -142,11 +142,23 @@ theorem exists_isMinTriangleWeight_of_hasTriangle {V W : Type*} [Finite V]
 @[ext]
 structure TripartiteGraph (X Y Z : Type*) where
   /-- Edges between parts `X` and `Y`. -/
-  adjXY : X → Y → Prop
+  edgesXY : Set (X × Y)
   /-- Edges between parts `Y` and `Z`. -/
-  adjYZ : Y → Z → Prop
+  edgesYZ : Set (Y × Z)
   /-- Edges between parts `X` and `Z`. -/
-  adjXZ : X → Z → Prop
+  edgesXZ : Set (X × Z)
+
+/-- Adjacency between parts `X` and `Y` in a tripartite graph. -/
+@[expose] def TripartiteGraph.adjXY {X Y Z : Type*} (H : TripartiteGraph X Y Z)
+    (x : X) (y : Y) : Prop := (x, y) ∈ H.edgesXY
+
+/-- Adjacency between parts `Y` and `Z` in a tripartite graph. -/
+@[expose] def TripartiteGraph.adjYZ {X Y Z : Type*} (H : TripartiteGraph X Y Z)
+    (y : Y) (z : Z) : Prop := (y, z) ∈ H.edgesYZ
+
+/-- Adjacency between parts `X` and `Z` in a tripartite graph. -/
+@[expose] def TripartiteGraph.adjXZ {X Y Z : Type*} (H : TripartiteGraph X Y Z)
+    (x : X) (z : Z) : Prop := (x, z) ∈ H.edgesXZ
 
 /-- Existence of an unweighted triangle `(x, y, z) ∈ X × Y × Z` in a tripartite graph `H`. -/
 @[expose] def TripartiteGraph.HasTriangle {X Y Z : Type*} (H : TripartiteGraph X Y Z) : Prop :=
@@ -166,30 +178,30 @@ structure TripartiteGraph (X Y Z : Type*) where
 /-- Induced tripartite graph on three vertex subsets `X, Y, Z ⊆ V` of a simple graph `G`. -/
 @[expose] def inducedTripartite {V : Type*} (G : SimpleGraph V) (X Y Z : Finset V) :
     TripartiteGraph X Y Z where
-  adjXY x y := G.Adj x.1 y.1
-  adjYZ y z := G.Adj y.1 z.1
-  adjXZ x z := G.Adj x.1 z.1
+  edgesXY := { p | G.Adj p.1.1 p.2.1 }
+  edgesYZ := { p | G.Adj p.1.1 p.2.1 }
+  edgesXZ := { p | G.Adj p.1.1 p.2.1 }
 
 /-- Filtered tripartite graph of Lemma 1 (`lem:one-weight-fix`): keeps `(y, z) ∈ Y × Z` only when
 `w + wtY y + wtZ z = t`. -/
 @[expose] def TripartiteGraph.filterYZ {X Y Z W : Type*} [AddCommMonoid W]
     (H : TripartiteGraph X Y Z) (w : W) (wtY : Y → W) (wtZ : Z → W) (t : W) :
     TripartiteGraph X Y Z where
-  adjXY := H.adjXY
-  adjYZ y z := H.adjYZ y z ∧ w + wtY y + wtZ z = t
-  adjXZ := H.adjXZ
+  edgesXY := H.edgesXY
+  edgesYZ := { p | H.adjYZ p.1 p.2 ∧ w + wtY p.1 + wtZ p.2 = t }
+  edgesXZ := H.edgesXZ
 
 theorem TripartiteGraph.filterYZ_adjXY {X Y Z W : Type*} [AddCommMonoid W]
     (H : TripartiteGraph X Y Z) (w : W) (wtY : Y → W) (wtZ : Z → W) (t : W) (x : X) (y : Y) :
-    (H.filterYZ w wtY wtZ t).adjXY x y ↔ H.adjXY x y := Iff.rfl
+    (H.filterYZ w wtY wtZ t).adjXY x y ↔ H.adjXY x y := by rfl
 
 theorem TripartiteGraph.filterYZ_adjYZ {X Y Z W : Type*} [AddCommMonoid W]
     (H : TripartiteGraph X Y Z) (w : W) (wtY : Y → W) (wtZ : Z → W) (t : W) (y : Y) (z : Z) :
-    (H.filterYZ w wtY wtZ t).adjYZ y z ↔ H.adjYZ y z ∧ w + wtY y + wtZ z = t := Iff.rfl
+    (H.filterYZ w wtY wtZ t).adjYZ y z ↔ H.adjYZ y z ∧ w + wtY y + wtZ z = t := by rfl
 
 theorem TripartiteGraph.filterYZ_adjXZ {X Y Z W : Type*} [AddCommMonoid W]
     (H : TripartiteGraph X Y Z) (w : W) (wtY : Y → W) (wtZ : Z → W) (t : W) (x : X) (z : Z) :
-    (H.filterYZ w wtY wtZ t).adjXZ x z ↔ H.adjXZ x z := Iff.rfl
+    (H.filterYZ w wtY wtZ t).adjXZ x z ↔ H.adjXZ x z := by rfl
 
 /-- Number of ordered triangles `(x, y, z) ∈ X × Y × Z` in a finite tripartite graph. -/
 @[expose] noncomputable def TripartiteGraph.triangleCount {X Y Z : Type*}
@@ -206,8 +218,9 @@ theorem TripartiteGraph.triangleCount_eq_card {X Y Z : Type*}
     H.triangleCount = ((Finset.univ : Finset (X × Y × Z)).filter fun p =>
       H.adjXY p.1 p.2.1 ∧ H.adjYZ p.2.1 p.2.2 ∧ H.adjXZ p.1 p.2.2).card := by
   unfold TripartiteGraph.triangleCount
-  congr 1
-  exact Finset.filter_congr_decidable _ _ _
+  exact congrArg Finset.card (Finset.filter_congr_decidable
+    (Finset.univ : Finset (X × Y × Z))
+    (fun p => H.adjXY p.1 p.2.1 ∧ H.adjYZ p.2.1 p.2.2 ∧ H.adjXZ p.1 p.2.2) _)
 
 /-- Number of ordered target-`t` triangles `(x, y, z) ∈ X × Y × Z` in a finite tripartite graph. -/
 @[expose] noncomputable def TripartiteGraph.targetTriangleCount {X Y Z W : Type*}
@@ -230,8 +243,10 @@ theorem TripartiteGraph.targetTriangleCount_eq_card {X Y Z W : Type*}
       H.adjXY p.1 p.2.1 ∧ H.adjYZ p.2.1 p.2.2 ∧ H.adjXZ p.1 p.2.2 ∧
         wtX p.1 + wtY p.2.1 + wtZ p.2.2 = t).card := by
   unfold TripartiteGraph.targetTriangleCount
-  congr 1
-  exact Finset.filter_congr_decidable _ _ _
+  exact congrArg Finset.card (Finset.filter_congr_decidable
+    (Finset.univ : Finset (X × Y × Z))
+    (fun p => H.adjXY p.1 p.2.1 ∧ H.adjYZ p.2.1 p.2.2 ∧ H.adjXZ p.1 p.2.2 ∧
+      wtX p.1 + wtY p.2.1 + wtZ p.2.2 = t) _)
 
 /-! ### Unordered Zero-Weight Triangles (Counting) and Subgraph Patterns -/
 
@@ -378,6 +393,20 @@ theorem rpow_mul_log_div_sq_mono {α β : ℝ} (hα : 2 ≤ α) (hβ : 0 ≤ β)
     (Real.rpow_le_rpow (by linarith) hlog_le hβ)
     (by positivity)
     (by positivity)
+
+/-- Counterexample for Footnote 1 (`main.tex:387`): the source text writes `α, β ≥ 0`, whereas
+`α ≥ 2` is necessary for `n^α (log n + 1)^β / n^2` to be nondecreasing on `n ≥ 1`. For any
+`α < 2` and `β = 0` (in particular `α = 1, β = 0`), the value strictly decreases from `a = 1`
+to `b = 2`. -/
+theorem rpow_mul_log_div_sq_not_mono_of_lt_two {α : ℝ} (hα : α < 2) :
+    ((2 : ℕ) : ℝ) ^ α * (Real.log ((2 : ℕ) : ℝ) + 1) ^ (0 : ℝ) / ((2 : ℕ) : ℝ) ^ 2 <
+      ((1 : ℕ) : ℝ) ^ α * (Real.log ((1 : ℕ) : ℝ) + 1) ^ (0 : ℝ) / ((1 : ℕ) : ℝ) ^ 2 := by
+  simp only [Nat.cast_ofNat, Real.rpow_zero, mul_one, Nat.cast_one, Real.one_rpow, one_pow,
+    div_one]
+  have hlt : (2 : ℝ) ^ α < (2 : ℝ) ^ (2 : ℝ) :=
+    Real.rpow_lt_rpow_of_exponent_lt (by norm_num) hα
+  have h4 : (2 : ℝ) ^ (2 : ℝ) = 4 := by norm_num
+  linarith
 
 /-- Polynomial-exponent upper bound on matrix multiplication time (Remark in Section 1,
 `main.tex:355-363`, and Section 4 "Sparse Graphs", `main.tex:535`): `MM(n) = O(n^ω)` for `ω ≥ 2`. -/

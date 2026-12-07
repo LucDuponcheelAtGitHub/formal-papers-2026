@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ warm-started branch-and-price-and-cut nodes (`BpcNode`, `posDualCuts`, `filterCr
 `branchPriceAndCutSteps`) built directly over `step1CGAndCuts` and `fireDemandHeuristicWithCuts`,
 exact optimality and finite node-count convergence (`branchPriceAndCutWithCuts_optimal_and_finite`,
 `branchPriceAndCut_optimal_and_finite`, Theorem 3), and a fractional-root benchmark
-(`exists_nonlinear_fractional_root_benchmark`, `arXiv:2605.04510v1`, Sections 5.2–5.5,
+(`exists_nonlinear_fractional_root_benchmark`, `arXiv:2605.04510v2`, Sections 5.2–5.5,
 Appendix B.10 (EC.2.10)) under standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ Appendix B.10 (EC.2.10)) under standard Lean axioms.
 
 Corresponds to Section 5.5 (Algorithm 2, Theorem 3) and Appendix B.10 (EC.2.10, Proof of
 Theorem 3) together with the nonlinear-cost branching discussion (`main.tex:651, 730`) of
-`main.tex` (`arXiv:2605.04510v1`).
+`main.tex` (`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

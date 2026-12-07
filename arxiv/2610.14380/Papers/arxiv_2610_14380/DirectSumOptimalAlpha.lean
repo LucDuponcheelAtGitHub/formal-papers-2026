@@ -44,14 +44,14 @@ $\kappa_p(n) \ge \Omega(\alpha_p^n)$.
 - `one_lt_alphaOptimal`, `tendsto_alphaOptimal_atTop_two`,
   `maxKissingNumber_eventually_ge_alphaOptimal_pow`: $\alpha_p > 1$,
   $\lim_{p \to \infty} \alpha_p = 2$, and $\kappa_p(n) \ge \Omega(\alpha_p^n)$ for all $p > 2$
-  (`\label{thm:last-one}`, `\label{thm:kn-lower-bounds-main}` item 2).
+  (Corollary 5.8, Theorem 1.1(2)).
 
 ## Source correspondence
 
-- `\label{lem: directsumshortbound}`: `latticeTheta_two_hadamardCheckerboard_eq`,
+- Lemma 5.6: `latticeTheta_two_hadamardCheckerboard_eq`,
   `latticeTheta_hadamardCheckerboard_le`
-- `\label{lem:chosen tau bound}`: `alphaDirectSum_pow_ge`
-- `\label{thm:last-one}`, `\label{thm:kn-lower-bounds-main}` (item 2): `one_lt_alphaOptimal`,
+- Lemma 5.7: `alphaDirectSum_pow_ge`
+- Corollary 5.8, Theorem 1.1(2): `one_lt_alphaOptimal`,
   `tendsto_alphaOptimal_atTop_two`, `maxKissingNumber_eventually_ge_alphaOptimal_pow`
 
 ## Formalization Notes
@@ -59,7 +59,7 @@ $\kappa_p(n) \ge \Omega(\alpha_p^n)$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -307,7 +307,9 @@ theorem alphaDirectSum_pow_ge {p : ℝ} (hp : 2 < p) {k : ℕ} (hk : 1 ≤ k) :
       _ = (intTheta 2 (Real.log (m : ℝ))) ^ m := by
           rw [hσ_eq, latticeTheta_stdIntLattice (by norm_num) (Real.log_pos hm_gt1) m]
       _ ≤ (1 + 2 / ((m : ℝ) - 1)) ^ m :=
-          pow_le_pow_left₀ (tsum_nonneg fun _ ↦ (Real.exp_pos _).le) hθ_int_le m
+          pow_le_pow_left₀
+            (by rw [intTheta_def]; exact tsum_nonneg fun _ ↦ (Real.exp_pos _).le)
+            hθ_int_le m
       _ ≤ 9 := one_add_two_div_sub_one_pow_le_nine hm2
   have hexp_τm : Real.exp (τ * (m : ℝ)) = (m : ℝ) ^ μ := by
     have hmul : τ * (m : ℝ) = μ * Real.log (m : ℝ) := by
@@ -353,7 +355,8 @@ noncomputable def alphaOptimal (p : ℝ) : ℝ :=
 
 /-- Definitional equation for `alphaOptimal`. -/
 theorem alphaOptimal_def (p : ℝ) :
-    alphaOptimal p = sSup (Set.range (alphaDirectSum p)) := rfl
+    alphaOptimal p = sSup (Set.range (alphaDirectSum p)) := by
+  unfold alphaOptimal; rfl
 
 /-- Universal packing upper bound `alphaDirectSum p k ≤ 2` for every `1 ≤ p` and `k`. -/
 theorem alphaDirectSum_le_two {p : ℝ} (hp : 1 ≤ p) (k : ℕ) :

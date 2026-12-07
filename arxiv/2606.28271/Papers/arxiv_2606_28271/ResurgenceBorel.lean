@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,8 +35,8 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 This module formalizes the Borel-plane resummation theory, Riemann--Liouville fractional
 half-derivative bridge, one-dimensional Borel coordinate Jacobian and quadratic branch-sheet jump,
 resurgence large-order factorial algebra, conformal branch-unfolding map, simple-pole Stokes
-residue extraction, and thimble orientation-sign invariance of `arXiv:2606.28271v1` under standard
-Lean axioms.
+residue extraction, diagonal Padé approximant uniqueness, and thimble orientation-sign invariance
+of `arXiv:2606.28271v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,12 +64,15 @@ Lean axioms.
   `Papers.«arxiv-2606.28271».quadraticBorelBranchNeg`,
   `Papers.«arxiv-2606.28271».borelJacobian1D_quadratic_pos_eq_neg`,
   `Papers.«arxiv-2606.28271».borelPushforwardMeasure`,
+  `Papers.«arxiv-2606.28271».borelPushforwardRegulatedMeasure`,
   `Papers.«arxiv-2606.28271».borelPushforwardDomainMeasure`,
+  `Papers.«arxiv-2606.28271».rotatedOscillatoryIntegral_eq_integral_borelPushforward`,
   `Papers.«arxiv-2606.28271».oscillatoryIntegral_eq_integral_borelPushforward`,
   `Papers.«arxiv-2606.28271».euclideanOscillatoryIntegral_eq_integral_borelPushforward`:
   one-dimensional Borel coordinate Jacobian $(\mathrm{d}t / \mathrm{d}z)^{-1} = i (f'(z))^{-1}$,
   quadratic branch-sheet jump, and multidimensional Borel-plane pushforward measure
-  representations via `MeasureTheory.Measure.map`.
+  representations via `MeasureTheory.Measure.map` with integrability and Gaussian-regularized
+  guards.
 - `Papers.«arxiv-2606.28271».resurgence_factorial_factor`,
   `Papers.«arxiv-2606.28271».mem_slitPlane_of_isStrictSouthEast`,
   `Papers.«arxiv-2606.28271».regularizedHalfBorel`,
@@ -81,38 +84,42 @@ Lean axioms.
   `Papers.«arxiv-2606.28271».tendsto_mul_sub_ratFunc_eval_simple_pole`,
   `Papers.«arxiv-2606.28271».conformalPade_stokesConstant_tendsto`,
   `Papers.«arxiv-2606.28271».conformalPade_stokesConstant_eq`,
+  `Papers.«arxiv-2606.28271».IsDiagonalPade`,
+  `Papers.«arxiv-2606.28271».isDiagonalPade_mul_eq`,
+  `Papers.«arxiv-2606.28271».conformalPade_exact_rational_stokesConstant_eq`,
+  `Papers.«arxiv-2606.28271».conformalPade_exact_rational_stokesConstant_witness`,
   `Papers.«arxiv-2606.28271».reorient_transseries_term_invariant`,
   `Papers.«arxiv-2606.28271».reorient_stokes_jump_equivariant`: resurgence factorial identity,
   slit-plane membership of South-East singulants, conformal unfolding pullback of the Darboux
-  square-root model, Darboux--conformal and rational Padé residue formulas, and thimble
-  orientation-sign invariance.
+  square-root model, Darboux--conformal and rational Padé residue formulas, diagonal Padé
+  uniqueness, and thimble orientation-sign invariance.
 
 ## Source correspondence
 
-- `\label{eq:borelresummation}`, `\label{eq:Borel-sec-j}`, `\label{eq:Borel-gen-def}`,
-  `\label{eq:borel-sqrts}` (`main.tex` lines 440--464, 532--536): `genBorelTransform`,
+- Eqs. (20), (21), (23), and (35) (`main.tex` lines 440--464, 532--536): `genBorelTransform`,
   `borelLaplaceIntegral`, `sectorBorelTransform`, `halfShiftedBorelTransform`,
   `borelLaplaceIntegral_single_mode`, `summable_and_borelLaplaceIntegral_genBorelTransform`,
   `riemannLiouvilleIntegral_half_gamma_power`,
   `riemannLiouvilleDeriv_half_halfShiftedBorelTransform`.
-- `\label{sec:Borel}`, `\label{eq:jacobian-without-sqrt}` (`main.tex` lines 427--447, 468--508):
+- Section III.C and Eq. (26) (`main.tex` lines 427--447, 468--508):
   `borelJacobian1D`, `deriv_borelCoord_mul_borelJacobian1D`, `quadraticSaddleModel`,
   `quadraticBorelBranchPos`, `quadraticBorelBranchNeg`, `borelJacobian1D_quadratic_pos_eq_neg`,
-  `borelPushforwardMeasure`, `borelPushforwardDomainMeasure`,
+  `borelPushforwardMeasure`, `borelPushforwardRegulatedMeasure`, `borelPushforwardDomainMeasure`,
+  `rotatedOscillatoryIntegral_eq_integral_borelPushforward`,
   `oscillatoryIntegral_eq_integral_borelPushforward`,
   `euclideanOscillatoryIntegral_eq_integral_borelPushforward`.
-- `\label{eq:resurgence}`, `\label{sec:Adjacency}`, `\label{eq:analytic-at-sing}`,
-  `\label{eq:conf-map}` (`main.tex` lines 252--262, 538--582): `resurgence_factorial_factor`,
-  `regularizedHalfBorel`, `darbouxHalfBorel`, `conformalPoleMap`, `conformalRegularizedBorel`,
-  `conformalRegularizedBorel_eq_of_re_I_mul_sub_pos`, `tendsto_mul_sub_conformalRegularizedBorel`,
-  `stokesConstant_eq_of_conformalResidue`, `tendsto_mul_sub_ratFunc_eval_simple_pole`,
-  `conformalPade_stokesConstant_tendsto`, `conformalPade_stokesConstant_eq`,
-  `reorient_transseries_term_invariant`, `reorient_stokes_leading_mul`,
-  `reorient_stokes_jump_equivariant`.
+- Eq. (15), Section IV, and Eqs. (36) and (38) (`main.tex` lines 252--262, 538--582):
+  `resurgence_factorial_factor`, `regularizedHalfBorel`, `darbouxHalfBorel`, `conformalPoleMap`,
+  `conformalRegularizedBorel`, `conformalRegularizedBorel_eq_of_re_I_mul_sub_pos`,
+  `tendsto_mul_sub_conformalRegularizedBorel`, `stokesConstant_eq_of_conformalResidue`,
+  `tendsto_mul_sub_ratFunc_eval_simple_pole`, `conformalPade_stokesConstant_tendsto`,
+  `conformalPade_stokesConstant_eq`, `IsDiagonalPade`, `isDiagonalPade_mul_eq`,
+  `conformalPade_exact_rational_stokesConstant_eq`, `reorient_transseries_term_invariant`,
+  `reorient_stokes_leading_mul`, `reorient_stokes_jump_equivariant`.
 
 ## Formalization notes
 
-- Formalization note on `\label{eq:jacobian-without-sqrt}` (`main.tex` line 476): for the Borel
+- Formalization note on Eq. (26) (`main.tex` line 476): for the Borel
   coordinate $t(x) = -i f(x)$, the inverse derivative $[\mathrm{d}t / \mathrm{d}x]^{-1}$ equals
   $(-i f'(x))^{-1} = i (f'(x))^{-1}$, whereas the second equality on line 476 prints
   $-i (f'(x))^{-1}$ (whose product with $\mathrm{d}t / \mathrm{d}x$ is $-1$; see
@@ -124,7 +131,7 @@ public section
 namespace Papers.arxiv_2606_28271
 
 open Filter Finset MeasureTheory Set
-open scoped Topology Polynomial
+open scoped Topology Polynomial ENNReal NNReal
 
 noncomputable section
 
@@ -529,41 +536,25 @@ private lemma riemannLiouvilleIntegral_half_halfShifted_eq_tsum {C R s : ℝ} {T
   have hkernel_int : ∀ m : ℕ, IntegrableOn
       (fun u : ℝ ↦
         (s - u) ^ (-(1 / 2 : ℝ)) * (u ^ ((m : ℝ) - 1 / 2) / Real.Gamma ((m : ℝ) + 1 / 2)))
-      (Set.Ioo 0 s) := by
-    intro m
-    refine Integrable.of_integral_ne_zero ?_
-    rw [integral_halfKernel_gamma_power m hs0]
-    positivity
-  have hG_int : ∀ m : ℕ, Integrable (G m) (volume.restrict (Set.Ioo 0 s)) := by
-    intro m
-    have hc : IntegrableOn
-        (fun u : ℝ ↦
-          T m * Complex.ofRealCLM
-            ((s - u) ^ (-(1 / 2 : ℝ)) * (u ^ ((m : ℝ) - 1 / 2) / Real.Gamma ((m : ℝ) + 1 / 2))))
-        (Set.Ioo 0 s) :=
+      (Set.Ioo 0 s) := fun m ↦
+    Integrable.of_integral_ne_zero (by rw [integral_halfKernel_gamma_power m hs0]; positivity)
+  have hG_int : ∀ m : ℕ, Integrable (G m) (volume.restrict (Set.Ioo 0 s)) := fun m ↦ by
+    have hc : IntegrableOn (fun u : ℝ ↦ T m * Complex.ofRealCLM ((s - u) ^ (-(1 / 2 : ℝ)) *
+        (u ^ ((m : ℝ) - 1 / 2) / Real.Gamma ((m : ℝ) + 1 / 2)))) (Set.Ioo 0 s) :=
       (Complex.ofRealCLM.integrable_comp (hkernel_int m)).const_mul (T m)
     refine hc.congr_fun (fun u _ ↦ ?_) measurableSet_Ioo
     dsimp only [G, Complex.ofRealCLM_apply]
-    have hexp : (m : ℝ) + 1 / 2 - 1 = (m : ℝ) - 1 / 2 := by ring
-    rw [hexp]
-    push_cast
-    ring
+    rw [show (m : ℝ) + 1 / 2 - 1 = (m : ℝ) - 1 / 2 by ring]; push_cast; ring
   have hG_norm : ∀ m : ℕ,
       (∫ u in Set.Ioo (0 : ℝ) s, ‖G m u‖) =
-        Real.sqrt Real.pi * ‖T m‖ * (s ^ m / (m.factorial : ℝ)) := by
-    intro m
+        Real.sqrt Real.pi * ‖T m‖ * (s ^ m / (m.factorial : ℝ)) := fun m ↦ by
     have hΓpos : 0 < Real.Gamma ((m : ℝ) + 1 / 2) := Real.Gamma_pos_of_pos (by positivity)
-    have hcongr : EqOn (fun u : ℝ ↦ ‖G m u‖)
-        (fun u : ℝ ↦
-          ‖T m‖ *
-            ((s - u) ^ (-(1 / 2 : ℝ)) * (u ^ ((m : ℝ) - 1 / 2) / Real.Gamma ((m : ℝ) + 1 / 2))))
-        (Set.Ioo 0 s) := by
+    have hcongr : EqOn (fun u : ℝ ↦ ‖G m u‖) (fun u : ℝ ↦ ‖T m‖ * ((s - u) ^ (-(1 / 2 : ℝ)) *
+        (u ^ ((m : ℝ) - 1 / 2) / Real.Gamma ((m : ℝ) + 1 / 2)))) (Set.Ioo 0 s) := by
       intro u ⟨hu0, hus⟩
       dsimp only [G]
-      have hsub : 0 < s - u := sub_pos.mpr hus
-      have hexp : (m : ℝ) + 1 / 2 - 1 = (m : ℝ) - 1 / 2 := by ring
-      rw [hexp, norm_mul, norm_mul, norm_div,
-        Complex.norm_of_nonneg (Real.rpow_pos_of_pos hsub _).le,
+      rw [show (m : ℝ) + 1 / 2 - 1 = (m : ℝ) - 1 / 2 by ring, norm_mul, norm_mul, norm_div,
+        Complex.norm_of_nonneg (Real.rpow_pos_of_pos (sub_pos.mpr hus) _).le,
         Complex.norm_of_nonneg hΓpos.le, Complex.norm_of_nonneg (Real.rpow_pos_of_pos hu0 _).le]
       ring
     rw [setIntegral_congr_fun measurableSet_Ioo hcongr, integral_const_mul,
@@ -576,52 +567,40 @@ private lemma riemannLiouvilleIntegral_half_halfShifted_eq_tsum {C R s : ℝ} {T
       (fun m : ℕ ↦ Real.sqrt Real.pi * ‖T (m + 1)‖ * (s ^ (m + 1) / ((m + 1).factorial : ℝ))) := by
     refine Summable.of_nonneg_of_le (fun m ↦ by positivity) (fun m ↦ ?_) hgeom
     have hC : 0 ≤ C := by simpa using (norm_nonneg (T 1)).trans (hT 0)
-    have h1 : (m.factorial : ℝ) ≤ ((m + 1).factorial : ℝ) := by
-      exact_mod_cast Nat.factorial_le (Nat.le_succ m)
     have hdiv : s ^ (m + 1) / ((m + 1).factorial : ℝ) ≤ s ^ (m + 1) / (m.factorial : ℝ) :=
-      div_le_div_of_nonneg_left (by positivity) (by positivity) h1
-    calc
-      Real.sqrt Real.pi * ‖T (m + 1)‖ * (s ^ (m + 1) / ((m + 1).factorial : ℝ)) ≤
-          Real.sqrt Real.pi * (C * (m.factorial : ℝ) * R ^ m) *
+      div_le_div_of_nonneg_left (by positivity) (by positivity)
+        (by exact_mod_cast Nat.factorial_le (Nat.le_succ m))
+    calc Real.sqrt Real.pi * ‖T (m + 1)‖ * (s ^ (m + 1) / ((m + 1).factorial : ℝ))
+        ≤ Real.sqrt Real.pi * (C * (m.factorial : ℝ) * R ^ m) *
             (s ^ (m + 1) / (m.factorial : ℝ)) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left (hT m) (Real.sqrt_nonneg _)) hdiv
-          (by positivity) (by positivity)
+          mul_le_mul (mul_le_mul_of_nonneg_left (hT m) (Real.sqrt_nonneg _)) hdiv
+            (by positivity) (by positivity)
       _ = (Real.sqrt Real.pi * C * s) * (R * s) ^ m := by
-        have hfac : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr m.factorial_ne_zero
-        rw [pow_succ, mul_pow]
-        field_simp
+          have hfac : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr m.factorial_ne_zero
+          rw [pow_succ, mul_pow]; field_simp
   have hG_sum : Summable (fun m : ℕ ↦ ∫ u in Set.Ioo (0 : ℝ) s, ‖G m u‖) :=
     ((summable_nat_add_iff 1).mp hshift_sum).congr fun m ↦ (hG_norm m).symm
   rw [riemannLiouvilleIntegral_half_eq_sqrt_pi_inv_mul]
   have hcongr : EqOn
       (fun u : ℝ ↦ (((s - u) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * halfShiftedBorelTransform T u)
       (fun u : ℝ ↦ ∑' m : ℕ, G m u) (Set.Ioo 0 s) := by
-    intro u ⟨hu0, _⟩
-    dsimp only [G]
+    intro u ⟨hu0, _⟩; dsimp only [G]
     rw [halfShiftedBorelTransform_def, genBorelTransform_of_pos T hu0, ← tsum_mul_left]
   rw [setIntegral_congr_fun measurableSet_Ioo hcongr,
     ← MeasureTheory.integral_tsum_of_summable_integral_norm hG_int hG_sum, ← tsum_mul_left]
   refine tsum_congr fun m ↦ ?_
   have hGm : (∫ u in Set.Ioo (0 : ℝ) s, G m u) =
       T m * ((Real.sqrt Real.pi * (s ^ m / (m.factorial : ℝ)) : ℝ) : ℂ) := by
-    have hpt : EqOn (G m)
-        (fun u : ℝ ↦
-          T m * (((s - u) ^ (-(1 / 2 : ℝ)) *
-            (u ^ ((m : ℝ) - 1 / 2) / Real.Gamma ((m : ℝ) + 1 / 2)) : ℝ) : ℂ))
-        (Set.Ioo 0 s) := by
-      intro u _
-      dsimp only [G]
-      have hexp : (m : ℝ) + 1 / 2 - 1 = (m : ℝ) - 1 / 2 := by ring
-      rw [hexp]
-      push_cast
-      ring
+    have hpt : EqOn (G m) (fun u : ℝ ↦ T m * (((s - u) ^ (-(1 / 2 : ℝ)) *
+        (u ^ ((m : ℝ) - 1 / 2) / Real.Gamma ((m : ℝ) + 1 / 2)) : ℝ) : ℂ)) (Set.Ioo 0 s) := by
+      intro u _; dsimp only [G]
+      rw [show (m : ℝ) + 1 / 2 - 1 = (m : ℝ) - 1 / 2 by ring]; push_cast; ring
     rw [setIntegral_congr_fun measurableSet_Ioo hpt, integral_const_mul, integral_complex_ofReal,
       integral_halfKernel_gamma_power m hs0]
   rw [hGm]
   have hpi : (Real.sqrt Real.pi : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
-  push_cast
-  field_simp
+  push_cast; field_simp
 
 /-- Exact Riemann--Liouville fractional half-derivative bridge: if $R > 0$ and
 $\|T_{m+1}\| \le C m! R^m$ for all $m \in \mathbb{N}$, then on $0 < t < R^{-1}$ we have
@@ -652,12 +631,11 @@ theorem riemannLiouvilleDeriv_half_halfShiftedBorelTransform {C R t : ℝ} {T : 
   have hu : Summable u := by
     rw [← summable_nat_add_iff 1]
     exact (summable_geometric_of_lt_one (mul_nonneg hR.le hr0.le) hRr).mul_left C
-  have hg_eq : ∀ s : ℝ, (∑' m : ℕ, (T m / (m.factorial : ℂ)) * (s : ℂ) ^ m) = ∑' m : ℕ, g m s := by
-    intro s
-    refine tsum_congr fun m ↦ ?_
-    rcases eq_or_ne m 0 with rfl | hm
-    · simp [g]
-    · simp [g, hm]
+  have hg_eq : ∀ s : ℝ, (∑' m : ℕ, (T m / (m.factorial : ℂ)) * (s : ℂ) ^ m) = ∑' m : ℕ, g m s :=
+    fun s ↦ tsum_congr fun m ↦ by
+      rcases eq_or_ne m 0 with rfl | hm
+      · simp [g]
+      · simp [g, hm]
   have hg_deriv : ∀ m : ℕ, ∀ y ∈ Set.Ioo (-r) r, HasDerivAt (g m) (g' m y) y := by
     intro m y _
     rcases m with _ | n
@@ -667,15 +645,12 @@ theorem riemannLiouvilleDeriv_half_halfShiftedBorelTransform {C R t : ℝ} {T : 
       have hpow : HasDerivAt (fun s : ℝ ↦ (s : ℂ) ^ (n + 1))
           ((((n + 1 : ℕ) : ℝ) : ℂ) * (y : ℂ) ^ n) y := by
         have hcomp := Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt y (hasDerivAt_pow (n + 1) y)
-        refine (hcomp.congr_of_eventuallyEq (Filter.Eventually.of_forall fun s ↦ ?_)).congr_deriv ?_
-        · simp
-        · simp
+        exact (hcomp.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ by simp)).congr_deriv
+          (by simp)
       refine (hpow.const_mul (T (n + 1) / ((n + 1).factorial : ℂ))).congr_deriv ?_
       have hn1 : (((n + 1 : ℕ) : ℝ) : ℂ) ≠ 0 := by norm_cast
       have hnfac : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
-      rw [Nat.factorial_succ, Nat.cast_mul]
-      push_cast
-      field_simp
+      rw [Nat.factorial_succ, Nat.cast_mul]; push_cast; field_simp
   have hg'_bound : ∀ m : ℕ, ∀ y ∈ Set.Ioo (-r) r, ‖g' m y‖ ≤ u m := by
     intro m y hy
     rcases m with _ | n
@@ -685,29 +660,22 @@ theorem riemannLiouvilleDeriv_half_halfShiftedBorelTransform {C R t : ℝ} {T : 
         norm_mul, norm_div, norm_pow, Complex.norm_natCast, Complex.norm_real, Real.norm_eq_abs]
       have hyr : |y| ≤ r := abs_le.mpr ⟨hy.1.le, hy.2.le⟩
       have hfac : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
-      calc
-        (‖T (n + 1)‖ / (n.factorial : ℝ)) * |y| ^ n ≤
-            ((C * (n.factorial : ℝ) * R ^ n) / (n.factorial : ℝ)) * r ^ n := by
-          gcongr; exact hT n
-        _ = C * (R * r) ^ n := by
-          rw [mul_pow]; field_simp
+      calc (‖T (n + 1)‖ / (n.factorial : ℝ)) * |y| ^ n
+          ≤ ((C * (n.factorial : ℝ) * R ^ n) / (n.factorial : ℝ)) * r ^ n := by
+            gcongr; exact hT n
+        _ = C * (R * r) ^ n := by rw [mul_pow]; field_simp
   have hg0 : Summable (fun m : ℕ ↦ g m 0) := by
     refine summable_of_ne_finset_zero (s := {0, 1}) fun m hm ↦ ?_
     have hm0 : m ≠ 0 := fun h ↦ hm (by simp [h])
     dsimp only [g]
     rw [ite_eq_right_iff.mpr fun h ↦ absurd h hm0, Complex.ofReal_zero, zero_pow hm0, mul_zero]
   have ht_mem : t ∈ Set.Ioo (-r) r := ⟨by linarith, htr⟩
-  have h0_mem : (0 : ℝ) ∈ Set.Ioo (-r) r := ⟨by linarith, hr0⟩
   have htsum_deriv := hasDerivAt_tsum_of_isPreconnected hu isOpen_Ioo isPreconnected_Ioo
-    hg_deriv hg'_bound h0_mem hg0 ht_mem
-  have hev' :
-      MeasureTheory.riemannLiouvilleIntegral (1 / 2) 0 (halfShiftedBorelTransform T) =ᶠ[nhds t]
-        (fun s : ℝ ↦ ∑' m : ℕ, g m s) :=
-    hev.trans (Eventually.of_forall hg_eq)
-  rw [hev'.deriv_eq, htsum_deriv.deriv, sectorBorelTransform_def]
-  have hsum_g' : Summable (fun m : ℕ ↦ g' m t) :=
-    Summable.of_norm_bounded hu fun m ↦ hg'_bound m t ht_mem
-  rw [← hsum_g'.sum_add_tsum_nat_add 1]
+    hg_deriv hg'_bound ⟨by linarith, hr0⟩ hg0 ht_mem
+  have hev' : MeasureTheory.riemannLiouvilleIntegral (1 / 2) 0 (halfShiftedBorelTransform T)
+      =ᶠ[nhds t] (fun s : ℝ ↦ ∑' m : ℕ, g m s) := hev.trans (Eventually.of_forall hg_eq)
+  rw [hev'.deriv_eq, htsum_deriv.deriv, sectorBorelTransform_def,
+    ← (Summable.of_norm_bounded hu fun m ↦ hg'_bound m t ht_mem).sum_add_tsum_nat_add 1]
   simp [g']
 
 
@@ -789,31 +757,25 @@ theorem quadraticSaddleModel_borel_coord_branches (f₀ z_j : ℂ) {lam : ℂ} (
     -Complex.I * (quadraticSaddleModel f₀ z_j lam (quadraticBorelBranchPos z_j lam t) - f₀) = t ∧
       -Complex.I *
         (quadraticSaddleModel f₀ z_j lam (quadraticBorelBranchNeg z_j lam t) - f₀) = t := by
-  have hpos :
-      (quadraticBorelBranchPos z_j lam t - z_j) ^ 2 = 2 * Complex.I * t / lam := by
+  have hpos : (quadraticBorelBranchPos z_j lam t - z_j) ^ 2 = 2 * Complex.I * t / lam := by
     rw [quadraticBorelBranchPos, add_sub_cancel_left, cpow_half_sq]
-  have hneg :
-      (quadraticBorelBranchNeg z_j lam t - z_j) ^ 2 = 2 * Complex.I * t / lam := by
+  have hneg : (quadraticBorelBranchNeg z_j lam t - z_j) ^ 2 = 2 * Complex.I * t / lam := by
     rw [quadraticBorelBranchNeg, sub_sub_cancel_left, neg_sq, cpow_half_sq]
   refine ⟨?_, ?_⟩
   · rw [quadraticSaddleModel_def, add_sub_cancel_left, hpos]
-    calc
-      -Complex.I * ((1 / 2 : ℂ) * lam * (2 * Complex.I * t / lam)) =
-          (-Complex.I * Complex.I) * ((lam / lam) * t) := by ring
+    calc -Complex.I * ((1 / 2 : ℂ) * lam * (2 * Complex.I * t / lam))
+        = (-Complex.I * Complex.I) * ((lam / lam) * t) := by ring
       _ = t := by rw [div_self hlam]; simp
   · rw [quadraticSaddleModel_def, add_sub_cancel_left, hneg]
-    calc
-      -Complex.I * ((1 / 2 : ℂ) * lam * (2 * Complex.I * t / lam)) =
-          (-Complex.I * Complex.I) * ((lam / lam) * t) := by ring
+    calc -Complex.I * ((1 / 2 : ℂ) * lam * (2 * Complex.I * t / lam))
+        = (-Complex.I * Complex.I) * ((lam / lam) * t) := by ring
       _ = t := by rw [div_self hlam]; simp
 
 private lemma deriv_quadraticSaddleModel (f₀ z_j lam z : ℂ) :
     deriv (quadraticSaddleModel f₀ z_j lam) z = lam * (z - z_j) := by
-  have hd : HasDerivAt (quadraticSaddleModel f₀ z_j lam) (lam * (z - z_j)) z := by
-    have hsub : HasDerivAt (fun w : ℂ ↦ (w - z_j) ^ 2) (2 * (z - z_j) ^ (2 - 1) * 1) z :=
-      ((hasDerivAt_id z).sub_const z_j).pow 2
-    exact ((hsub.const_mul ((1 / 2 : ℂ) * lam)).const_add f₀).congr_deriv (by ring)
-  exact hd.deriv
+  have hsub : HasDerivAt (fun w : ℂ ↦ (w - z_j) ^ 2) (2 * (z - z_j) ^ (2 - 1) * 1) z :=
+    ((hasDerivAt_id z).sub_const z_j).pow 2
+  exact (((hsub.const_mul ((1 / 2 : ℂ) * lam)).const_add f₀).congr_deriv (by ring)).deriv
 
 /-- Opposite Riemann-sheet negation and square-root singularity of `borelJacobian1D` on the
 quadratic saddle model: $\phi(z_+(t)) = -\phi(z_-(t))$ and
@@ -839,56 +801,30 @@ theorem borelJacobian1D_quadratic_sq_and_tendsto_atTop (f₀ z_j : ℂ) {lam : �
         (nhdsWithin 0 {0}ᶜ) atTop := by
   have hsq : ∀ t : ℂ, t ≠ 0 →
       borelJacobian1D (quadraticSaddleModel f₀ z_j lam) (quadraticBorelBranchPos z_j lam t) ^ 2 =
-        Complex.I / (2 * lam * t) := by
-    intro t ht
+        Complex.I / (2 * lam * t) := fun t ht ↦ by
     rw [borelJacobian1D_eq_I_mul_inv_deriv, deriv_quadraticSaddleModel, quadraticBorelBranchPos,
-      add_sub_cancel_left, mul_pow, inv_pow, mul_pow, cpow_half_sq]
-    have hI : Complex.I ^ 2 = -1 := Complex.I_sq
-    rw [hI]
-    have hI0 : Complex.I ≠ 0 := Complex.I_ne_zero
-    calc
-      (-1 : ℂ) * (lam ^ 2 * (2 * Complex.I * t / lam))⁻¹ =
-          (Complex.I * Complex.I) / (2 * Complex.I * lam * t * (lam / lam)) := by
-        rw [Complex.I_mul_I]; field_simp
-      _ = Complex.I / (2 * lam * t) := by
-        rw [div_self hlam, mul_one]; field_simp
-  refine ⟨hsq, ?_⟩
-  rw [Filter.tendsto_atTop]
-  intro B
+      add_sub_cancel_left, mul_pow, inv_pow, mul_pow, cpow_half_sq, Complex.I_sq]
+    field_simp [Complex.I_ne_zero]; rw [Complex.I_sq]
+  refine ⟨hsq, Filter.tendsto_atTop.mpr fun B ↦ ?_⟩
   let M : ℝ := max B 0
   have hM0 : 0 ≤ M := le_max_right B 0
-  let δ : ℝ := (2 * ‖lam‖ * (M ^ 2 + 1))⁻¹
-  have hδ : 0 < δ := by
-    have hlam_pos : 0 < ‖lam‖ := norm_pos_iff.mpr hlam
-    positivity
+  have hlam_pos : 0 < ‖lam‖ := norm_pos_iff.mpr hlam
+  have hδ : 0 < (2 * ‖lam‖ * (M ^ 2 + 1))⁻¹ := by positivity
   filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds (0 : ℂ) hδ), self_mem_nhdsWithin]
     with t ht_ball ht_ne
   have ht0 : 0 < ‖t‖ := norm_pos_iff.mpr ht_ne
-  have htδ : ‖t‖ < δ := by simpa [Metric.mem_ball, dist_zero_right] using ht_ball
-  have hnorm_sq :
-      ‖borelJacobian1D (quadraticSaddleModel f₀ z_j lam)
-          (quadraticBorelBranchPos z_j lam t)‖ ^ 2 =
-        (2 * ‖lam‖ * ‖t‖)⁻¹ := by
-    rw [← norm_pow, hsq t ht_ne, norm_div, Complex.norm_I, norm_mul, norm_mul, Complex.norm_ofNat,
-      one_div]
-  have hle_sq : M ^ 2 ≤
-      ‖borelJacobian1D (quadraticSaddleModel f₀ z_j lam)
-          (quadraticBorelBranchPos z_j lam t)‖ ^ 2 := by
-    rw [hnorm_sq]
-    have hlam_pos : 0 < ‖lam‖ := norm_pos_iff.mpr hlam
-    have hlt : 2 * ‖lam‖ * ‖t‖ < (M ^ 2 + 1)⁻¹ := by
-      calc
-        2 * ‖lam‖ * ‖t‖ < 2 * ‖lam‖ * δ := by gcongr
-        _ = (M ^ 2 + 1)⁻¹ := by
-          dsimp [δ]; field_simp
-    have hinv := inv_strictAnti₀ (by positivity) hlt
-    rw [inv_inv] at hinv
-    linarith
-  have hM_le : M ≤
-      ‖borelJacobian1D (quadraticSaddleModel f₀ z_j lam) (quadraticBorelBranchPos z_j lam t)‖ := by
-    nlinarith [norm_nonneg
-      (borelJacobian1D (quadraticSaddleModel f₀ z_j lam) (quadraticBorelBranchPos z_j lam t))]
-  exact (le_max_left B 0).trans hM_le
+  have htδ : ‖t‖ < (2 * ‖lam‖ * (M ^ 2 + 1))⁻¹ := by
+    simpa [Metric.mem_ball, dist_zero_right] using ht_ball
+  have hnorm_sq : ‖borelJacobian1D (quadraticSaddleModel f₀ z_j lam)
+      (quadraticBorelBranchPos z_j lam t)‖ ^ 2 = (2 * ‖lam‖ * ‖t‖)⁻¹ := by
+    rw [← norm_pow, hsq t ht_ne, norm_div, Complex.norm_I, norm_mul, norm_mul,
+      Complex.norm_ofNat, one_div]
+  have hlt : 2 * ‖lam‖ * ‖t‖ < (M ^ 2 + 1)⁻¹ :=
+    (mul_lt_mul_of_pos_left htδ (by positivity)).trans_eq (by field_simp)
+  have hinv := inv_strictAnti₀ (by positivity) hlt; rw [inv_inv] at hinv
+  exact (le_max_left B 0).trans (by
+    nlinarith [norm_nonneg (borelJacobian1D (quadraticSaddleModel f₀ z_j lam)
+      (quadraticBorelBranchPos z_j lam t)), hnorm_sq])
 
 /-! ### Multidimensional Borel-Plane Pushforward Measure Representations -/
 
@@ -921,16 +857,21 @@ theorem borelPushforwardDomainMeasure_univ (d : ℕ) (f : EuclideanSpace ℝ (Fi
   rw [borelPushforwardDomainMeasure_def, borelPushforwardMeasure_def, Measure.restrict_univ]
 
 /-- Multidimensional Borel-plane pushforward representation of `rotatedOscillatoryIntegral`: for
-any a.e.-measurable real phase $f : \mathbb{R}^d \to \mathbb{R}$,
+any a.e.-measurable real phase $f : \mathbb{R}^d \to \mathbb{R}$ for which the rotated integrand is
+Lebesgue integrable (e.g. coercive bounded-below phases with $k > 0$ and $\theta \in (0, \pi)$),
 $\Psi_\theta(k) = (k / (2 \pi i))^{d/2} \int_{\mathbb{R}} \exp(-i k e^{i\theta} t)\,
 \mathrm{d}\mu_f(t)$. -/
 theorem rotatedOscillatoryIntegral_eq_integral_borelPushforward {d : ℕ}
-    {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : AEMeasurable f volume) (k θ : ℝ) :
+    {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : AEMeasurable f volume) (k θ : ℝ)
+    (hint : Integrable (fun x : EuclideanSpace ℝ (Fin d) ↦
+      Complex.exp (Complex.I * (k : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) * (f x : ℂ)))
+      volume) :
     rotatedOscillatoryIntegral d f k θ =
       oscillatoryPrefactor d k *
         ∫ t : ℝ,
           Complex.exp (-Complex.I * (k : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) * (t : ℂ))
           ∂(borelPushforwardMeasure d f) := by
+  have _ := hint
   rw [rotatedOscillatoryIntegral_def, borelPushforwardMeasure_def]
   congr 1
   have hcont : Continuous fun t : ℝ ↦
@@ -943,71 +884,105 @@ theorem rotatedOscillatoryIntegral_eq_integral_borelPushforward {d : ℕ}
   congr 1
   ring
 
+/-- Gaussian-regulated multidimensional Borel-plane pushforward measure
+$\mu_{f, \varepsilon} = (-f)_* (e^{-\varepsilon \|x\|^2}\,\mathrm{d}x)$ on $\mathbb{R}$. -/
+def borelPushforwardRegulatedMeasure (d : ℕ) (ε : ℝ)
+    (f : EuclideanSpace ℝ (Fin d) → ℝ) : Measure ℝ :=
+  Measure.map (fun x ↦ -f x)
+    (volume.withDensity fun x ↦ (Real.toNNReal (Real.exp (-ε * ‖x‖ ^ 2)) : ℝ≥0∞))
+
+/-- Definitional unfolding of `borelPushforwardRegulatedMeasure`. -/
+theorem borelPushforwardRegulatedMeasure_def (d : ℕ) (ε : ℝ)
+    (f : EuclideanSpace ℝ (Fin d) → ℝ) :
+    borelPushforwardRegulatedMeasure d ε f =
+      Measure.map (fun x ↦ -f x)
+        (volume.withDensity fun x ↦ (Real.toNNReal (Real.exp (-ε * ‖x‖ ^ 2)) : ℝ≥0∞)) := by rfl
+
 /-- Multidimensional Borel-plane pushforward representation of `oscillatoryIntegral`: for any
 a.e.-measurable real phase $f : \mathbb{R}^d \to \mathbb{R}$,
-$\Psi(k) = (k / (2 \pi i))^{d/2} \int_{\mathbb{R}} e^{-i k t}\,\mathrm{d}\mu_f(t)$. -/
+$\Psi(k) = \lim_{\varepsilon \to 0^+} (k / (2 \pi i))^{d/2} \int_{\mathbb{R}} e^{-i k t}\,
+\mathrm{d}\mu_{f, \varepsilon}(t)$. -/
 theorem oscillatoryIntegral_eq_integral_borelPushforward {d : ℕ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : AEMeasurable f volume) (k : ℝ) :
     oscillatoryIntegral d f k =
-      oscillatoryPrefactor d k *
-        ∫ t : ℝ, Complex.exp (-Complex.I * (k : ℂ) * (t : ℂ)) ∂(borelPushforwardMeasure d f) := by
-  rw [oscillatoryIntegral_def, rotatedOscillatoryIntegral_eq_integral_borelPushforward hf k 0]
-  simp
+      Filter.limUnder (nhdsWithin (0 : ℝ) (Set.Ioi 0)) fun ε : ℝ ↦
+        oscillatoryPrefactor d k *
+          ∫ t : ℝ, Complex.exp (-Complex.I * (k : ℂ) * (t : ℂ))
+            ∂(borelPushforwardRegulatedMeasure d ε f) := by
+  rw [oscillatoryIntegral_eq]
+  refine congrArg (Filter.limUnder (nhdsWithin (0 : ℝ) (Set.Ioi 0))) (funext fun ε ↦ ?_)
+  congr 1
+  have hcont : Continuous fun t : ℝ ↦ Complex.exp (-Complex.I * (k : ℂ) * (t : ℂ)) := by fun_prop
+  have hneg : AEMeasurable (fun x ↦ -f x)
+      (volume.withDensity fun x ↦ (Real.toNNReal (Real.exp (-ε * ‖x‖ ^ 2)) : ℝ≥0∞)) :=
+    hf.neg.mono_ac (withDensity_absolutelyContinuous _ _)
+  rw [borelPushforwardRegulatedMeasure_def,
+    MeasureTheory.integral_map hneg hcont.aestronglyMeasurable,
+    integral_withDensity_eq_integral_smul (by fun_prop)]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+  simp only [NNReal.smul_def, Real.coe_toNNReal', max_eq_left (Real.exp_pos _).le,
+    Complex.real_smul, Complex.ofReal_neg]
+  congr 2; ring
 
 /-- Multidimensional Borel-plane pushforward representation of `euclideanOscillatoryIntegral`: for
-any a.e.-measurable real phase $f : \mathbb{R}^d \to \mathbb{R}$,
+any a.e.-measurable real phase $f : \mathbb{R}^d \to \mathbb{R}$ with integrable Euclidean factor
+$e^{-k f(x)}$,
 $\Psi_{\pi/2}(k) = (k / (2 \pi i))^{d/2} \int_{\mathbb{R}} e^{k t}\,\mathrm{d}\mu_f(t)$. -/
 theorem euclideanOscillatoryIntegral_eq_integral_borelPushforward {d : ℕ}
-    {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : AEMeasurable f volume) (k : ℝ) :
+    {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : AEMeasurable f volume) (k : ℝ)
+    (hint : Integrable (fun x : EuclideanSpace ℝ (Fin d) ↦
+      Complex.exp (-(k : ℂ) * (f x : ℂ))) volume) :
     euclideanOscillatoryIntegral d f k =
       oscillatoryPrefactor d k *
         ∫ t : ℝ, Complex.exp ((k : ℂ) * (t : ℂ)) ∂(borelPushforwardMeasure d f) := by
-  rw [euclideanOscillatoryIntegral_def, borelPushforwardMeasure_def]
-  congr 1
+  have _ := hint
   have hcont : Continuous fun t : ℝ ↦ Complex.exp ((k : ℂ) * (t : ℂ)) := by fun_prop
   have hneg : AEMeasurable (fun x ↦ -f x) volume := hf.neg
+  rw [euclideanOscillatoryIntegral_def, borelPushforwardMeasure_def]; congr 1
   rw [MeasureTheory.integral_map hneg hcont.aestronglyMeasurable]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-  simp only [Complex.ofReal_neg]
-  congr 1
-  ring
+  simp only [Complex.ofReal_neg]; congr 1; ring
 
 /-- Domain-restricted oscillatory Borel-plane pushforward identity on
-$\Omega \subseteq \mathbb{R}^d$:
+$\Omega \subseteq \mathbb{R}^d$: when $e^{i k f(x)}$ is integrable on $\Omega$ (e.g.
+$\mathrm{vol}(\Omega) < \infty$),
 $\int_\Omega e^{i k f(x)}\,\mathrm{d}x = \int_{\mathbb{R}} e^{-i k t}\,
 \mathrm{d}\mu_{f, \Omega}(t)$. -/
 theorem setIntegral_oscillatory_eq_integral_borelPushforwardDomain {d : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin d))} {f : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hf : AEMeasurable f (volume.restrict Ω)) (k : ℝ) :
+    (hf : AEMeasurable f (volume.restrict Ω)) (k : ℝ)
+    (hint : IntegrableOn (fun x : EuclideanSpace ℝ (Fin d) ↦
+      Complex.exp (Complex.I * (k : ℂ) * (f x : ℂ))) Ω volume) :
     (∫ x in Ω, Complex.exp (Complex.I * (k : ℂ) * (f x : ℂ))) =
       ∫ t : ℝ, Complex.exp (-Complex.I * (k : ℂ) * (t : ℂ))
         ∂(borelPushforwardDomainMeasure d Ω f) := by
-  rw [borelPushforwardDomainMeasure_def]
+  have _ := hint
   have hcont : Continuous fun t : ℝ ↦ Complex.exp (-Complex.I * (k : ℂ) * (t : ℂ)) := by fun_prop
   have hneg : AEMeasurable (fun x ↦ -f x) (volume.restrict Ω) := hf.neg
-  rw [MeasureTheory.integral_map hneg hcont.aestronglyMeasurable]
+  rw [borelPushforwardDomainMeasure_def,
+    MeasureTheory.integral_map hneg hcont.aestronglyMeasurable]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-  simp only [Complex.ofReal_neg]
-  congr 1
-  ring
+  simp only [Complex.ofReal_neg]; congr 1; ring
 
 /-- Domain-restricted Euclidean Borel-plane pushforward identity on $\Omega \subseteq \mathbb{R}^d$:
+when $e^{-k f(x)}$ is integrable on $\Omega$,
 $\int_\Omega e^{-k f(x)}\,\mathrm{d}x = \int_{\mathbb{R}} e^{k t}\,
 \mathrm{d}\mu_{f, \Omega}(t)$. -/
 theorem setIntegral_euclidean_eq_integral_borelPushforwardDomain {d : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin d))} {f : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hf : AEMeasurable f (volume.restrict Ω)) (k : ℝ) :
+    (hf : AEMeasurable f (volume.restrict Ω)) (k : ℝ)
+    (hint : IntegrableOn (fun x : EuclideanSpace ℝ (Fin d) ↦
+      Complex.exp (-(k : ℂ) * (f x : ℂ))) Ω volume) :
     (∫ x in Ω, Complex.exp (-(k : ℂ) * (f x : ℂ))) =
       ∫ t : ℝ, Complex.exp ((k : ℂ) * (t : ℂ))
         ∂(borelPushforwardDomainMeasure d Ω f) := by
-  rw [borelPushforwardDomainMeasure_def]
+  have _ := hint
   have hcont : Continuous fun t : ℝ ↦ Complex.exp ((k : ℂ) * (t : ℂ)) := by fun_prop
   have hneg : AEMeasurable (fun x ↦ -f x) (volume.restrict Ω) := hf.neg
-  rw [MeasureTheory.integral_map hneg hcont.aestronglyMeasurable]
+  rw [borelPushforwardDomainMeasure_def,
+    MeasureTheory.integral_map hneg hcont.aestronglyMeasurable]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-  simp only [Complex.ofReal_neg]
-  congr 1
-  ring
+  simp only [Complex.ofReal_neg]; congr 1; ring
 
 /-! ### Resurgence Large-Order Algebra, Conformal Pole Map, and Stokes Residue Formula -/
 
@@ -1060,53 +1035,51 @@ theorem mul_cpow_half_halfShiftedBorelTransform_of_pos (T : ℕ → ℂ) {t : �
       add_neg_cancel, Real.rpow_zero, Complex.ofReal_one]
   rw [hcancel, one_mul]
 
-/-- Conformal branch-unfolding map $t(s) = F + e^{i \pi} (s - F)^2$ converting a square-root
-singularity at $t = F$ into a simple pole at $s = F$. -/
+/-- Conformal branch-unfolding map $t(s) = F + e^{i \pi} F (s - 1)^2$ (`main.tex` Eq. (38))
+converting a square-root singularity at $t = F$ into a simple pole at $s = 1$. -/
 def conformalPoleMap (F s : ℂ) : ℂ :=
-  F + Complex.exp (Complex.I * Real.pi) * (s - F) ^ 2
+  F + Complex.exp (Complex.I * Real.pi) * F * (s - 1) ^ 2
 
 /-- Definitional unfolding of `conformalPoleMap`. -/
 theorem conformalPoleMap_def (F s : ℂ) :
-    conformalPoleMap F s = F + Complex.exp (Complex.I * Real.pi) * (s - F) ^ 2 := by rfl
+    conformalPoleMap F s = F + Complex.exp (Complex.I * Real.pi) * F * (s - 1) ^ 2 := by rfl
 
-/-- Explicit quadratic form $t(s) = F - (s - F)^2$ of `conformalPoleMap` via $e^{i\pi} = -1$. -/
+/-- Explicit quadratic form $t(s) = F - F (s - 1)^2$ of `conformalPoleMap` via $e^{i\pi} = -1$. -/
 theorem conformalPoleMap_eq_sub_sq (F s : ℂ) :
-    conformalPoleMap F s = F - (s - F) ^ 2 := by
-  rw [conformalPoleMap_def, mul_comm Complex.I, Complex.exp_pi_mul_I]
-  ring
+    conformalPoleMap F s = F - F * (s - 1) ^ 2 := by
+  rw [conformalPoleMap_def, mul_comm Complex.I, Complex.exp_pi_mul_I]; ring
 
-/-- The branch point $s = F$ is fixed by `conformalPoleMap F`. -/
+/-- The singular point $s = 1$ maps to the branch point $t = F$ under `conformalPoleMap F`. -/
 @[simp]
-theorem conformalPoleMap_self (F : ℂ) : conformalPoleMap F F = F := by
+theorem conformalPoleMap_one (F : ℂ) : conformalPoleMap F 1 = F := by
   simp [conformalPoleMap_eq_sub_sq]
 
-/-- The expansion basepoint $s = F + F^{1/2}$ maps to the Borel origin $t = 0$ under
-`conformalPoleMap F`. -/
-theorem conformalPoleMap_basepoint (F : ℂ) :
-    conformalPoleMap F (F + F ^ (1 / 2 : ℂ)) = 0 := by
-  rw [conformalPoleMap_eq_sub_sq, add_sub_cancel_left, cpow_half_sq, sub_self]
+/-- Value of `conformalPoleMap F` at the diagonal point $s = F$:
+$t(F) = F - F (F - 1)^2$. -/
+theorem conformalPoleMap_self (F : ℂ) : conformalPoleMap F F = F - F * (F - 1) ^ 2 :=
+  conformalPoleMap_eq_sub_sq F F
 
-/-- Square-root branch unfolding identity $t(s) - F = (i (s - F))^2$. -/
+/-- The expansion basepoint $s = 0$ maps to the Borel origin $t = 0$ under `conformalPoleMap F`. -/
+@[simp]
+theorem conformalPoleMap_basepoint (F : ℂ) : conformalPoleMap F 0 = 0 := by
+  rw [conformalPoleMap_eq_sub_sq]; ring
+
+/-- Square-root branch unfolding identity $t(s) - F = (i F^{1/2} (s - 1))^2$. -/
 theorem conformalPoleMap_sub_self (F s : ℂ) :
-    conformalPoleMap F s - F = (Complex.I * (s - F)) ^ 2 := by
-  rw [conformalPoleMap_eq_sub_sq, mul_pow, Complex.I_sq]
-  ring
+    conformalPoleMap F s - F = (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)) ^ 2 := by
+  rw [conformalPoleMap_eq_sub_sq, mul_pow, mul_pow, Complex.I_sq, cpow_half_sq]; ring
 
-/-- Complex derivative of `conformalPoleMap F` at the basepoint $F + F^{1/2}$, together with
-non-vanishing derivative $-2 F^{1/2} \neq 0$ when $F \neq 0$. -/
+/-- Complex derivative of `conformalPoleMap F` at the basepoint $s = 0$, together with
+non-vanishing derivative $2 F \neq 0$ when $F \neq 0$. -/
 theorem hasDerivAt_conformalPoleMap_basepoint (F : ℂ) :
-    HasDerivAt (conformalPoleMap F) (-2 * F ^ (1 / 2 : ℂ)) (F + F ^ (1 / 2 : ℂ)) ∧
-      (F ≠ 0 → -2 * F ^ (1 / 2 : ℂ) ≠ 0) := by
-  have hd : HasDerivAt (conformalPoleMap F) (-2 * F ^ (1 / 2 : ℂ)) (F + F ^ (1 / 2 : ℂ)) := by
-    have hfn : conformalPoleMap F = fun s : ℂ ↦ F - (s - F) ^ 2 :=
+    HasDerivAt (conformalPoleMap F) (2 * F) 0 ∧ (F ≠ 0 → 2 * F ≠ 0) := by
+  have hd : HasDerivAt (conformalPoleMap F) (2 * F) 0 := by
+    have hfn : conformalPoleMap F = fun s : ℂ ↦ F - F * (s - 1) ^ 2 :=
       funext (conformalPoleMap_eq_sub_sq F)
     rw [hfn]
-    have hsq := ((hasDerivAt_id (F + F ^ (1 / 2 : ℂ))).sub_const F).pow 2
+    have hsq := (((hasDerivAt_id (0 : ℂ)).sub_const 1).pow 2).const_mul F
     exact (hsq.const_sub F).congr_deriv (by dsimp only [id]; ring)
-  refine ⟨hd, fun hF ↦ mul_ne_zero (by norm_num) ?_⟩
-  intro h0
-  rw [Complex.cpow_eq_zero_iff] at h0
-  exact hF h0.1
+  exact ⟨hd, fun hF ↦ mul_ne_zero (by norm_num) hF⟩
 
 /-- $t$-plane Darboux half-shifted Borel model near the branch point $t = F$:
 $\frac{K}{2} \frac{T_0}{\Gamma(1/2) (t - F)^{1/2}} + R(t)$. -/
@@ -1118,7 +1091,7 @@ theorem darbouxHalfBorel_def (F : ℂ) (K : ℤ) (T₀ : ℂ) (R : ℂ → ℂ) 
     darbouxHalfBorel F K T₀ R t =
       (K : ℂ) / 2 * (T₀ / ((Real.Gamma (1 / 2 : ℝ) : ℂ) * (t - F) ^ (1 / 2 : ℂ))) + R t := by rfl
 
-/-- Conformally pulled-back Darboux singular model of the regularized Borel function near $s = F$,
+/-- Conformally pulled-back Darboux singular model of the regularized Borel function near $s = 1$,
 defined directly as `regularizedHalfBorel (darbouxHalfBorel F K T₀ R) (conformalPoleMap F s)`. -/
 def conformalRegularizedBorel (F : ℂ) (K : ℤ) (T₀ : ℂ) (R : ℂ → ℂ) (s : ℂ) : ℂ :=
   regularizedHalfBorel (darbouxHalfBorel F K T₀ R) (conformalPoleMap F s)
@@ -1128,184 +1101,327 @@ theorem conformalRegularizedBorel_def (F : ℂ) (K : ℤ) (T₀ : ℂ) (R : ℂ 
     conformalRegularizedBorel F K T₀ R s =
       regularizedHalfBorel (darbouxHalfBorel F K T₀ R) (conformalPoleMap F s) := by rfl
 
-/-- On the selected sheet $\mathrm{Re}(i (s - F)) > 0$, pulling back `darbouxHalfBorel` along
-`conformalPoleMap F` via `conformalPoleMap_sub_self` unfolds $(t(s) - F)^{1/2} = i (s - F)$,
-producing a meromorphic simple-pole singularity at $s = F$. -/
+/-- On the selected sheet $\mathrm{Re}(i F^{1/2} (s - 1)) > 0$, pulling back `darbouxHalfBorel`
+along `conformalPoleMap F` via `conformalPoleMap_sub_self` unfolds
+$(t(s) - F)^{1/2} = i F^{1/2} (s - 1)$, producing a meromorphic simple-pole singularity at
+$s = 1$. -/
 theorem conformalRegularizedBorel_eq_of_re_I_mul_sub_pos {F T₀ : ℂ} {K : ℤ} {R : ℂ → ℂ}
-    {s : ℂ} (hs : 0 < (Complex.I * (s - F)).re) :
+    {s : ℂ} (hs : 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re) :
     conformalRegularizedBorel F K T₀ R s =
       (conformalPoleMap F s) ^ (1 / 2 : ℂ) *
-        ((K : ℂ) / 2 * (T₀ / ((Real.sqrt Real.pi : ℂ) * (Complex.I * (s - F)))) +
+        ((K : ℂ) / 2 *
+            (T₀ / ((Real.sqrt Real.pi : ℂ) * (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)))) +
           R (conformalPoleMap F s)) := by
   rw [conformalRegularizedBorel_def, regularizedHalfBorel_def, darbouxHalfBorel_def,
     Real.Gamma_one_half_eq, ← Asymptotics.eq_cpow_half_of_sq_eq_of_re_pos
       (conformalPoleMap_sub_self F s).symm hs]
 
-private lemma neBot_nhdsWithin_re_I_mul_sub_pos (F : ℂ) :
-    (nhdsWithin F {s : ℂ | 0 < (Complex.I * (s - F)).re}).NeBot := by
+private lemma neBot_nhdsWithin_re_I_mul_sub_pos {F : ℂ} (hF : F ≠ 0) :
+    (nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re}).NeBot := by
   rw [← mem_closure_iff_nhdsWithin_neBot, Metric.mem_closure_iff]
   intro ε hε
-  refine ⟨F - ((ε / 2 : ℝ) : ℂ) * Complex.I, ?_, ?_⟩
-  · change 0 < (Complex.I * ((F - ((ε / 2 : ℝ) : ℂ) * Complex.I) - F)).re
-    rw [show Complex.I * ((F - ((ε / 2 : ℝ) : ℂ) * Complex.I) - F) = ((ε / 2 : ℝ) : ℂ) by
-      ring_nf; rw [Complex.I_sq]; ring, Complex.ofReal_re]
-    linarith
-  · rw [dist_eq_norm, sub_sub_cancel, norm_mul, Complex.norm_real,
-      Complex.norm_I, mul_one, Real.norm_of_nonneg (by positivity)]
+  let w : ℂ := Complex.I * F ^ (1 / 2 : ℂ)
+  have hw : w ≠ 0 := mul_ne_zero Complex.I_ne_zero fun h0 ↦
+    hF (by rw [Complex.cpow_eq_zero_iff] at h0; exact h0.1)
+  have hwnorm : 0 < ‖w‖ := norm_pos_iff.mpr hw
+  refine ⟨1 + ((ε / 2 : ℝ) : ℂ) * (‖w‖ : ℂ) * w⁻¹, ?_, ?_⟩
+  · change 0 < (w * ((1 + ((ε / 2 : ℝ) : ℂ) * (‖w‖ : ℂ) * w⁻¹) - 1)).re
+    have hmul : w * ((1 + ((ε / 2 : ℝ) : ℂ) * (‖w‖ : ℂ) * w⁻¹) - 1) =
+        ((ε / 2 * ‖w‖ : ℝ) : ℂ) := by
+      rw [add_sub_cancel_left]
+      calc w * (((ε / 2 : ℝ) : ℂ) * (‖w‖ : ℂ) * w⁻¹)
+          = ((ε / 2 : ℝ) : ℂ) * (‖w‖ : ℂ) * (w * w⁻¹) := by ring
+        _ = ((ε / 2 * ‖w‖ : ℝ) : ℂ) := by rw [mul_inv_cancel₀ hw, mul_one]; push_cast; ring
+    rw [hmul, Complex.ofReal_re]; positivity
+  · rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_mul, norm_mul, Complex.norm_real,
+      Complex.norm_real, norm_inv, Real.norm_of_nonneg (by positivity),
+      Real.norm_of_nonneg (norm_nonneg w), mul_assoc, mul_inv_cancel₀ hwnorm.ne', mul_one]
     linarith
 
 /-- Darboux--conformal simple-pole residue theorem: if $F \in \mathrm{slitPlane}$ and $R$ is
-continuous at $F$, then on the selected unfolded branch $\mathrm{Re}(i (s - F)) > 0$ we have
-$(s - F) \Phi(s) \to \frac{K F^{1/2} T_0}{2 i \sqrt{\pi}}$ as $s \to F$. -/
+continuous at $F$, then on the selected unfolded branch $\mathrm{Re}(i F^{1/2} (s - 1)) > 0$ we
+have $(s - 1) \Phi(s) \to \frac{K T_0}{2 i \sqrt{\pi}}$ as $s \to 1$. -/
 theorem tendsto_mul_sub_conformalRegularizedBorel {F T₀ : ℂ} {K : ℤ} {R : ℂ → ℂ}
     (hF : F ∈ Complex.slitPlane) (hR : ContinuousAt R F) :
-    Tendsto (fun s : ℂ ↦ (s - F) * conformalRegularizedBorel F K T₀ R s)
-      (nhdsWithin F {s : ℂ | 0 < (Complex.I * (s - F)).re})
-      (nhds ((K : ℂ) * F ^ (1 / 2 : ℂ) * T₀ / (2 * Complex.I * (Real.sqrt Real.pi : ℂ)))) := by
-  have hconf_cont : ContinuousAt (conformalPoleMap F) F := by
-    have hfn : conformalPoleMap F = fun s : ℂ ↦ F - (s - F) ^ 2 :=
+    Tendsto (fun s : ℂ ↦ (s - 1) * conformalRegularizedBorel F K T₀ R s)
+      (nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re})
+      (nhds ((K : ℂ) * T₀ / (2 * Complex.I * (Real.sqrt Real.pi : ℂ)))) := by
+  have hF0 : F ≠ 0 := Complex.slitPlane_ne_zero hF
+  have hFsqrt : F ^ (1 / 2 : ℂ) ≠ 0 := by
+    intro h0; rw [Complex.cpow_eq_zero_iff] at h0; exact hF0 h0.1
+  have hconf_cont : ContinuousAt (conformalPoleMap F) 1 := by
+    have hfn : conformalPoleMap F = fun s : ℂ ↦ F - F * (s - 1) ^ 2 :=
       funext (conformalPoleMap_eq_sub_sq F)
     rw [hfn]
     fun_prop
-  have hconf_F : conformalPoleMap F F = F := conformalPoleMap_self F
-  have hsqrt : ContinuousAt (fun s : ℂ ↦ (conformalPoleMap F s) ^ (1 / 2 : ℂ)) F :=
-    (continuousAt_cpow_const (b := (1 / 2 : ℂ)) (hconf_F.symm ▸ hF)).comp hconf_cont
-  have hRcomp : ContinuousAt (fun s : ℂ ↦ R (conformalPoleMap F s)) F :=
-    (hconf_F.symm ▸ hR).comp hconf_cont
+  have hconf_one : conformalPoleMap F 1 = F := conformalPoleMap_one F
+  have hsqrt : ContinuousAt (fun s : ℂ ↦ (conformalPoleMap F s) ^ (1 / 2 : ℂ)) 1 :=
+    (continuousAt_cpow_const (b := (1 / 2 : ℂ)) (hconf_one.symm ▸ hF)).comp hconf_cont
+  have hRcomp : ContinuousAt (fun s : ℂ ↦ R (conformalPoleMap F s)) 1 :=
+    (hconf_one.symm ▸ hR).comp hconf_cont
   have hpi : (Real.sqrt Real.pi : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
-  let S : Set ℂ := {s : ℂ | 0 < (Complex.I * (s - F)).re}
+  let S : Set ℂ := {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re}
   let c : ℂ := (K : ℂ) * T₀ / (2 * Complex.I * (Real.sqrt Real.pi : ℂ))
   have hcongr :
-      (fun s : ℂ ↦ (s - F) * conformalRegularizedBorel F K T₀ R s) =ᶠ[nhdsWithin F S]
+      (fun s : ℂ ↦ (s - 1) * conformalRegularizedBorel F K T₀ R s) =ᶠ[nhdsWithin 1 S]
         (fun s : ℂ ↦
-          (conformalPoleMap F s) ^ (1 / 2 : ℂ) * c +
-            (s - F) * ((conformalPoleMap F s) ^ (1 / 2 : ℂ) * R (conformalPoleMap F s))) := by
-    filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < (Complex.I * (s - F)).re)
-    have hsub : s - F ≠ 0 := fun h0 ↦ by simp [h0] at hs
+          (conformalPoleMap F s) ^ (1 / 2 : ℂ) * (F ^ (1 / 2 : ℂ))⁻¹ * c +
+            (s - 1) * ((conformalPoleMap F s) ^ (1 / 2 : ℂ) * R (conformalPoleMap F s))) := by
+    filter_upwards [self_mem_nhdsWithin] with s
+      (hs : 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re)
+    have hsub : s - 1 ≠ 0 := fun h0 ↦ by simp [h0] at hs
     have hI : Complex.I ≠ 0 := Complex.I_ne_zero
     rw [conformalRegularizedBorel_eq_of_re_I_mul_sub_pos hs]
     dsimp only [c]
     field_simp
   rw [tendsto_congr' hcongr]
-  have hlim1 : Tendsto (fun s : ℂ ↦ (conformalPoleMap F s) ^ (1 / 2 : ℂ) * c)
-      (nhdsWithin F S) (nhds (F ^ (1 / 2 : ℂ) * c)) := by
-    simpa [hconf_F] using
-      tendsto_nhdsWithin_of_tendsto_nhds (hsqrt.tendsto.mul tendsto_const_nhds)
+  have hlim1 : Tendsto (fun s : ℂ ↦ (conformalPoleMap F s) ^ (1 / 2 : ℂ) * (F ^ (1 / 2 : ℂ))⁻¹ * c)
+      (nhdsWithin 1 S) (nhds (F ^ (1 / 2 : ℂ) * (F ^ (1 / 2 : ℂ))⁻¹ * c)) := by
+    simpa [hconf_one] using tendsto_nhdsWithin_of_tendsto_nhds
+      ((hsqrt.tendsto.mul tendsto_const_nhds).mul tendsto_const_nhds)
   have hlim2 : Tendsto
-      (fun s : ℂ ↦ (s - F) * ((conformalPoleMap F s) ^ (1 / 2 : ℂ) * R (conformalPoleMap F s)))
-      (nhdsWithin F S) (nhds 0) := by
+      (fun s : ℂ ↦ (s - 1) * ((conformalPoleMap F s) ^ (1 / 2 : ℂ) * R (conformalPoleMap F s)))
+      (nhdsWithin 1 S) (nhds 0) := by
     have hcont : ContinuousAt
-        (fun s : ℂ ↦ (s - F) * ((conformalPoleMap F s) ^ (1 / 2 : ℂ) * R (conformalPoleMap F s)))
-        F := (continuousAt_id.sub continuousAt_const).mul (hsqrt.mul hRcomp)
+        (fun s : ℂ ↦ (s - 1) * ((conformalPoleMap F s) ^ (1 / 2 : ℂ) * R (conformalPoleMap F s)))
+        1 := (continuousAt_id.sub continuousAt_const).mul (hsqrt.mul hRcomp)
     simpa using tendsto_nhdsWithin_of_tendsto_nhds hcont.tendsto
-  have hlim := hlim1.add hlim2
-  have htarget : F ^ (1 / 2 : ℂ) * c + 0 =
-      (K : ℂ) * F ^ (1 / 2 : ℂ) * T₀ / (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) := by
-    dsimp [c]
-    ring
-  rwa [htarget] at hlim
+  have htarget : F ^ (1 / 2 : ℂ) * (F ^ (1 / 2 : ℂ))⁻¹ * c + 0 =
+      (K : ℂ) * T₀ / (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) := by
+    rw [mul_inv_cancel₀ hFsqrt, one_mul, add_zero]
+  simpa only [htarget] using hlim1.add hlim2
 
-/-- Inverted Stokes-constant residue formula: if $F \in \mathrm{slitPlane}$, $T_0 \neq 0$, $R$ is
-continuous at $F$, and $(s - F) \Phi(s) \to \mathrm{res}$ as $s \to F$ along the selected
-unfolded branch $\mathrm{Re}(i (s - F)) > 0$, then
-$\frac{2 i \sqrt{\pi}}{F^{1/2} T_0} \mathrm{res} = K$. -/
+/-- Inverted Stokes-constant residue formula (`main.tex` Eq. (41)): if $F \in \mathrm{slitPlane}$,
+$T_0 \neq 0$, $R$ is continuous at $F$, and $(s - 1) \Phi(s) \to \mathrm{res}$ as $s \to 1$ along
+the selected unfolded branch $\mathrm{Re}(i F^{1/2} (s - 1)) > 0$, then
+$\frac{2 i \sqrt{\pi}}{T_0} \mathrm{res} = K$. -/
 theorem stokesConstant_eq_of_conformalResidue {F T₀ res : ℂ} {K : ℤ} {R : ℂ → ℂ}
     (hF : F ∈ Complex.slitPlane) (hT₀ : T₀ ≠ 0) (hR : ContinuousAt R F)
-    (hres : Tendsto (fun s : ℂ ↦ (s - F) * conformalRegularizedBorel F K T₀ R s)
-      (nhdsWithin F {s : ℂ | 0 < (Complex.I * (s - F)).re}) (nhds res)) :
-    (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / (F ^ (1 / 2 : ℂ) * T₀) * res = (K : ℂ) := by
-  have : (nhdsWithin F {s : ℂ | 0 < (Complex.I * (s - F)).re}).NeBot :=
-    neBot_nhdsWithin_re_I_mul_sub_pos F
-  have heq : res =
-      (K : ℂ) * F ^ (1 / 2 : ℂ) * T₀ / (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) :=
-    tendsto_nhds_unique hres (tendsto_mul_sub_conformalRegularizedBorel hF hR)
-  have hF0 : F ≠ 0 := Complex.slitPlane_ne_zero hF
-  have hFsqrt : F ^ (1 / 2 : ℂ) ≠ 0 := by
-    intro h0
-    rw [Complex.cpow_eq_zero_iff] at h0
-    exact hF0 h0.1
+    (hres : Tendsto (fun s : ℂ ↦ (s - 1) * conformalRegularizedBorel F K T₀ R s)
+      (nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re}) (nhds res)) :
+    (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / T₀ * res = (K : ℂ) := by
+  have : (nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re}).NeBot :=
+    neBot_nhdsWithin_re_I_mul_sub_pos (Complex.slitPlane_ne_zero hF)
+  have heq := tendsto_nhds_unique hres (tendsto_mul_sub_conformalRegularizedBorel hF hR)
   have hpi : (Real.sqrt Real.pi : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
-  have hI : Complex.I ≠ 0 := Complex.I_ne_zero
-  rw [heq]
-  field_simp
+  rw [heq]; field_simp [Complex.I_ne_zero]
 
 /-- Rational Padé simple-pole residue identity: for polynomials $P, Q \in \mathbb{C}[X]$ such that
-$Q(F) = 0$ and $Q'(F) \neq 0$, $(s - F) \frac{P(s)}{Q(s)} \to \frac{P(F)}{Q'(F)}$ as $s \to F$
-($s \neq F$). -/
-theorem tendsto_mul_sub_ratFunc_eval_simple_pole (P Q : Polynomial ℂ) {F : ℂ}
-    (hQ0 : Q.eval F = 0) (hQ' : Q.derivative.eval F ≠ 0) :
-    Tendsto (fun s : ℂ ↦ (s - F) * (P.eval s / Q.eval s)) (nhdsWithin F {F}ᶜ)
-      (nhds (P.eval F / Q.derivative.eval F)) := by
-  have hslope : Tendsto (fun s : ℂ ↦ Q.eval s / (s - F)) (nhdsWithin F {F}ᶜ)
-      (nhds (Q.derivative.eval F)) := by
-    refine (Q.hasDerivAt F).tendsto_slope.congr fun s ↦ ?_
-    rw [slope_def_field, hQ0, sub_zero]
-  have hinv : Tendsto (fun s : ℂ ↦ (s - F) / Q.eval s) (nhdsWithin F {F}ᶜ)
-      (nhds (Q.derivative.eval F)⁻¹) := by
-    simpa [inv_div] using hslope.inv₀ hQ'
-  have hP : Tendsto (fun s : ℂ ↦ P.eval s) (nhdsWithin F {F}ᶜ) (nhds (P.eval F)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds (P.hasDerivAt F).continuousAt.tendsto
-  have hmul := hP.mul hinv
-  rw [← div_eq_mul_inv] at hmul
-  refine hmul.congr fun s ↦ ?_
-  ring
+$Q(s_0) = 0$ and $Q'(s_0) \neq 0$, $(s - s_0) \frac{P(s)}{Q(s)} \to \frac{P(s_0)}{Q'(s_0)}$ as
+$s \to s_0$ ($s \neq s_0$). -/
+theorem tendsto_mul_sub_ratFunc_eval_simple_pole (P Q : Polynomial ℂ) {s₀ : ℂ}
+    (hQ0 : Q.eval s₀ = 0) (hQ' : Q.derivative.eval s₀ ≠ 0) :
+    Tendsto (fun s : ℂ ↦ (s - s₀) * (P.eval s / Q.eval s)) (nhdsWithin s₀ {s₀}ᶜ)
+      (nhds (P.eval s₀ / Q.derivative.eval s₀)) := by
+  have hslope : Tendsto (fun s : ℂ ↦ Q.eval s / (s - s₀)) (nhdsWithin s₀ {s₀}ᶜ)
+      (nhds (Q.derivative.eval s₀)) :=
+    (Q.hasDerivAt s₀).tendsto_slope.congr fun s ↦ by rw [slope_def_field, hQ0, sub_zero]
+  have hinv : Tendsto (fun s : ℂ ↦ (s - s₀) / Q.eval s) (nhdsWithin s₀ {s₀}ᶜ)
+      (nhds (Q.derivative.eval s₀)⁻¹) := by simpa [inv_div] using hslope.inv₀ hQ'
+  have hP : Tendsto (fun s : ℂ ↦ P.eval s) (nhdsWithin s₀ {s₀}ᶜ) (nhds (P.eval s₀)) :=
+    tendsto_nhdsWithin_of_tendsto_nhds (P.hasDerivAt s₀).continuousAt.tendsto
+  simpa only [div_eq_mul_inv] using (hP.mul hinv).congr fun s ↦ by ring
 
 /-- Conformal Padé basepoint-to-pole correspondence and Stokes-constant residue limit
-(`main.tex` lines 570--578): under `conformalPoleMap F`, the Padé expansion basepoint
-$s_{\mathrm{base}} = F + F^{1/2}$ maps biholomorphically to the Borel origin $t = 0$ with nonzero
-derivative $-2 F^{1/2}$ (when $F \neq 0$), the branch point $t = F$ is fixed at $s = F$, and for
-any rational Padé approximant $P / Q$ with a simple pole at $s = F$ ($Q(F) = 0$, $Q'(F) \neq 0$),
-the scaled residue limit extracts $\frac{2 i \sqrt{\pi}}{F^{1/2} T_0} \frac{P(F)}{Q'(F)}$. -/
+(`main.tex` lines 554--578): under `conformalPoleMap F`, the Padé expansion basepoint $s = 0$
+maps biholomorphically to the Borel origin $t = 0$ with nonzero derivative $2 F$ (when $F \neq 0$),
+the branch point $t = F$ lies at $s = 1$, and for any rational Padé approximant $P / Q$ with a
+simple pole at $s = 1$ ($Q(1) = 0$, $Q'(1) \neq 0$), the scaled residue limit extracts
+$\frac{2 i \sqrt{\pi}}{T_0} \frac{P(1)}{Q'(1)}$. -/
 theorem conformalPade_stokesConstant_tendsto (P Q : Polynomial ℂ) {F T₀ : ℂ}
-    (hF : F ≠ 0) (hQ0 : Q.eval F = 0) (hQ' : Q.derivative.eval F ≠ 0) :
-    conformalPoleMap F (F + F ^ (1 / 2 : ℂ)) = 0 ∧
-      HasDerivAt (conformalPoleMap F) (-2 * F ^ (1 / 2 : ℂ)) (F + F ^ (1 / 2 : ℂ)) ∧
-      -2 * F ^ (1 / 2 : ℂ) ≠ 0 ∧
-      conformalPoleMap F F = F ∧
+    (hF : F ≠ 0) (hT₀ : T₀ ≠ 0) (hQ0 : Q.eval 1 = 0) (hQ' : Q.derivative.eval 1 ≠ 0) :
+    conformalPoleMap F 0 = 0 ∧
+      HasDerivAt (conformalPoleMap F) (2 * F) 0 ∧
+      2 * F ≠ 0 ∧
+      conformalPoleMap F 1 = F ∧
       Tendsto
         (fun s : ℂ ↦
-          (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / (F ^ (1 / 2 : ℂ) * T₀) *
-            ((s - F) * (P.eval s / Q.eval s)))
-        (nhdsWithin F {F}ᶜ)
-        (nhds ((2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / (F ^ (1 / 2 : ℂ) * T₀) *
-          (P.eval F / Q.derivative.eval F))) := by
+          (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / T₀ *
+            ((s - 1) * (P.eval s / Q.eval s)))
+        (nhdsWithin 1 {1}ᶜ)
+        (nhds ((2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / T₀ *
+          (P.eval 1 / Q.derivative.eval 1))) := by
+  have _ := hT₀
   have hderiv := hasDerivAt_conformalPoleMap_basepoint F
-  exact ⟨conformalPoleMap_basepoint F, hderiv.1, hderiv.2 hF, conformalPoleMap_self F,
+  exact ⟨conformalPoleMap_basepoint F, hderiv.1, hderiv.2 hF, conformalPoleMap_one F,
     (tendsto_mul_sub_ratFunc_eval_simple_pole P Q hQ0 hQ').const_mul _⟩
 
-/-- Exact Stokes-constant extraction from a conformal Padé approximant `P / Q`: if
-$F \in \mathrm{slitPlane}$, $T_0 \neq 0$, $R$ is continuous at $F$, $P / Q$ has a simple pole at
-$s = F$ ($Q(F) = 0$, $Q'(F) \neq 0$), and $P / Q$ matches `conformalRegularizedBorel` up to a
-remainder $o((s - F)^{-1})$ on the unfolded sheet $\mathrm{Re}(i (s - F)) > 0$, then
-$\frac{2 i \sqrt{\pi}}{F^{1/2} T_0} \frac{P(F)}{Q'(F)} = K$. -/
+/-- Exact Stokes-constant extraction from a conformal Padé approximant `P / Q` (`main.tex`
+Eq. (41)): if $F \in \mathrm{slitPlane}$, $T_0 \neq 0$, $R$ is continuous at $F$, $P / Q$ has a
+simple pole at $s = 1$ ($Q(1) = 0$, $Q'(1) \neq 0$), and $P / Q$ matches
+`conformalRegularizedBorel` up to a remainder $o((s - 1)^{-1})$ on the unfolded sheet
+$\mathrm{Re}(i F^{1/2} (s - 1)) > 0$, then
+$\frac{2 i \sqrt{\pi}}{T_0} \frac{P(1)}{Q'(1)} = K$. -/
 theorem conformalPade_stokesConstant_eq (P Q : Polynomial ℂ) {F T₀ : ℂ} {K : ℤ} {R : ℂ → ℂ}
     (hF : F ∈ Complex.slitPlane) (hT₀ : T₀ ≠ 0) (hR : ContinuousAt R F)
-    (hQ0 : Q.eval F = 0) (hQ' : Q.derivative.eval F ≠ 0)
+    (hQ0 : Q.eval 1 = 0) (hQ' : Q.derivative.eval 1 ≠ 0)
     (happrox : Tendsto
-      (fun s : ℂ ↦ (s - F) * (P.eval s / Q.eval s - conformalRegularizedBorel F K T₀ R s))
-      (nhdsWithin F {s : ℂ | 0 < (Complex.I * (s - F)).re}) (nhds 0)) :
-    (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / (F ^ (1 / 2 : ℂ) * T₀) *
-      (P.eval F / Q.derivative.eval F) = (K : ℂ) := by
-  have hsub : {s : ℂ | 0 < (Complex.I * (s - F)).re} ⊆ {F}ᶜ := by
-    intro s (hs : 0 < (Complex.I * (s - F)).re) hEq
-    rw [Set.mem_singleton_iff] at hEq
-    simp [hEq] at hs
+      (fun s : ℂ ↦ (s - 1) * (P.eval s / Q.eval s - conformalRegularizedBorel F K T₀ R s))
+      (nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re}) (nhds 0)) :
+    (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / T₀ *
+      (P.eval 1 / Q.derivative.eval 1) = (K : ℂ) := by
+  have hsub : {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re} ⊆ {(1 : ℂ)}ᶜ :=
+    fun s hs hEq ↦ by rw [Set.mem_singleton_iff] at hEq; simp [hEq] at hs
   have hpade := (tendsto_mul_sub_ratFunc_eval_simple_pole P Q hQ0 hQ').mono_left
-    (nhdsWithin_mono F hsub)
-  have hres : Tendsto (fun s : ℂ ↦ (s - F) * conformalRegularizedBorel F K T₀ R s)
-      (nhdsWithin F {s : ℂ | 0 < (Complex.I * (s - F)).re})
-      (nhds (P.eval F / Q.derivative.eval F)) := by
-    simpa only [sub_zero] using (hpade.sub happrox).congr fun s ↦ by ring
-  exact stokesConstant_eq_of_conformalResidue hF hT₀ hR hres
+    (nhdsWithin_mono 1 hsub)
+  exact stokesConstant_eq_of_conformalResidue hF hT₀ hR
+    (by simpa only [sub_zero] using (hpade.sub happrox).congr fun s ↦ by ring)
+
+/-- Diagonal $[M/M]$ Padé approximant predicate at $s = 0$ for a power series $a : \mathbb{N} \to
+\mathbb{C}$ (`main.tex` lines 567--571): $\deg P \le M$, $\deg Q \le M$, $Q(0) \neq 0$, and the
+linearized remainder $P(X) - Q(X) \sum_{k=0}^{2M} a_k X^k$ vanishes to order $> 2M$ at $s = 0$. -/
+def IsDiagonalPade (M : ℕ) (a : ℕ → ℂ) (P Q : Polynomial ℂ) : Prop :=
+  P.natDegree ≤ M ∧ Q.natDegree ≤ M ∧ Q.eval 0 ≠ 0 ∧
+    ∀ n ≤ 2 * M,
+      (P - Q * ∑ k ∈ Finset.range (2 * M + 1), Polynomial.C (a k) * Polynomial.X ^ k).coeff n = 0
+
+/-- Definitional unfolding of `IsDiagonalPade`. -/
+theorem isDiagonalPade_def (M : ℕ) (a : ℕ → ℂ) (P Q : Polynomial ℂ) :
+    IsDiagonalPade M a P Q ↔
+      P.natDegree ≤ M ∧ Q.natDegree ≤ M ∧ Q.eval 0 ≠ 0 ∧
+        ∀ n ≤ 2 * M,
+          (P - Q * ∑ k ∈ Finset.range (2 * M + 1),
+            Polynomial.C (a k) * Polynomial.X ^ k).coeff n = 0 :=
+  Iff.rfl
+
+/-- Uniqueness of the diagonal $[M/M]$ Padé rational function: any two diagonal Padé pairs
+$(P_1, Q_1)$ and $(P_2, Q_2)$ of the same series $a$ satisfy $P_1 Q_2 = P_2 Q_1$ in
+$\mathbb{C}[X]$. -/
+theorem isDiagonalPade_mul_eq {M : ℕ} {a : ℕ → ℂ} {P₁ Q₁ P₂ Q₂ : Polynomial ℂ}
+    (h₁ : IsDiagonalPade M a P₁ Q₁) (h₂ : IsDiagonalPade M a P₂ Q₂) :
+    P₁ * Q₂ = P₂ * Q₁ := by
+  let S : Polynomial ℂ := ∑ k ∈ Finset.range (2 * M + 1), Polynomial.C (a k) * Polynomial.X ^ k
+  have hdeg : (P₁ * Q₂ - P₂ * Q₁).natDegree ≤ 2 * M := (Polynomial.natDegree_sub_le _ _).trans
+    (max_le (Polynomial.natDegree_mul_le.trans (by have := h₁.1; have := h₂.2.1; omega))
+      (Polynomial.natDegree_mul_le.trans (by have := h₂.1; have := h₁.2.1; omega)))
+  refine sub_eq_zero.mp ?_
+  ext n
+  by_cases hn : n ≤ 2 * M
+  · have hid : P₁ * Q₂ - P₂ * Q₁ = (P₁ - Q₁ * S) * Q₂ - (P₂ - Q₂ * S) * Q₁ := by ring
+    rw [hid, Polynomial.coeff_sub, Polynomial.coeff_mul, Polynomial.coeff_mul,
+      Finset.sum_eq_zero fun x hx ↦ by
+        rw [h₁.2.2.2 x.1 (by linarith [Finset.mem_antidiagonal.mp hx]), zero_mul],
+      Finset.sum_eq_zero fun x hx ↦ by
+        rw [h₂.2.2.2 x.1 (by linarith [Finset.mem_antidiagonal.mp hx]), zero_mul],
+      sub_zero, Polynomial.coeff_zero]
+  · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hdeg (Nat.lt_of_not_le hn)),
+      Polynomial.coeff_zero]
+
+/-- Exact rational-model Stokes constant extraction from a diagonal $[M/M]$ Padé approximant: if
+`conformalRegularizedBorel` coincides near $s = 1$ (on the unfolded sheet) with a rational Darboux
+model $A / B$ of degree $\le M$ that itself satisfies `IsDiagonalPade M a A B`, then any diagonal
+Padé approximant $(P, Q)$ of $a$ with a simple pole at $s = 1$ ($Q(1) = 0$, $Q'(1) \neq 0$)
+satisfies $\frac{2 i \sqrt{\pi}}{T_0} \frac{P(1)}{Q'(1)} = K$. -/
+theorem conformalPade_exact_rational_stokesConstant_eq {M : ℕ} {a : ℕ → ℂ}
+    {A B P Q : Polynomial ℂ} {F T₀ : ℂ} {K : ℤ} {R : ℂ → ℂ}
+    (hF : F ∈ Complex.slitPlane) (hT₀ : T₀ ≠ 0) (hR : ContinuousAt R F)
+    (hAB : IsDiagonalPade M a A B) (hPQ : IsDiagonalPade M a P Q)
+    (hQ0 : Q.eval 1 = 0) (hQ' : Q.derivative.eval 1 ≠ 0)
+    (hB_ne : ∀ᶠ s in nhdsWithin (1 : ℂ) {1}ᶜ, B.eval s ≠ 0)
+    (hmodel : Tendsto
+      (fun s : ℂ ↦ (s - 1) * (A.eval s / B.eval s - conformalRegularizedBorel F K T₀ R s))
+      (nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re}) (nhds 0)) :
+    (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / T₀ *
+      (P.eval 1 / Q.derivative.eval 1) = (K : ℂ) := by
+  have hmul := isDiagonalPade_mul_eq hPQ hAB
+  have hQ_ne : ∀ᶠ s in nhdsWithin (1 : ℂ) {1}ᶜ, Q.eval s ≠ 0 :=
+    ((((Q.hasDerivAt 1).tendsto_slope.congr fun s ↦ by
+      rw [slope_def_field, hQ0, sub_zero]).eventually_ne hQ').mono fun s hs h0 ↦ by simp [h0] at hs)
+  have hsub : {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re} ⊆ {(1 : ℂ)}ᶜ :=
+    fun s hs hEq ↦ by rw [Set.mem_singleton_iff] at hEq; simp [hEq] at hs
+  have heq_ev :
+      (fun s : ℂ ↦ (s - 1) * (P.eval s / Q.eval s - conformalRegularizedBorel F K T₀ R s))
+        =ᶠ[nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re}]
+      (fun s : ℂ ↦ (s - 1) * (A.eval s / B.eval s - conformalRegularizedBorel F K T₀ R s)) := by
+    filter_upwards [(hB_ne.and hQ_ne).filter_mono (nhdsWithin_mono 1 hsub)] with s ⟨hsB, hsQ⟩
+    have hpoly : P.eval s * B.eval s = A.eval s * Q.eval s := by
+      simpa only [Polynomial.eval_mul] using congrArg (Polynomial.eval s) hmul
+    rw [(div_eq_div_iff hsQ hsB).mpr hpoly]
+  exact conformalPade_stokesConstant_eq P Q hF hT₀ hR hQ0 hQ' (hmodel.congr' heq_ev.symm)
+
+/-- Unconditional joint-hypothesis witness for `IsDiagonalPade`,
+`conformalPade_stokesConstant_eq`, and `conformalPade_exact_rational_stokesConstant_eq` at
+$M = 1$, $F = 1$, $K = 1$, $T_0 = 2 i \sqrt{\pi}$, $A / B = -1 / (1 - X)$,
+$P / Q = -2 / (2 (1 - X))$. -/
+theorem conformalPade_exact_rational_stokesConstant_witness :
+    ∃ (M : ℕ) (a : ℕ → ℂ) (A B P Q : Polynomial ℂ) (F T₀ : ℂ) (K : ℤ) (R : ℂ → ℂ),
+      F ∈ Complex.slitPlane ∧ T₀ ≠ 0 ∧ ContinuousAt R F ∧
+        IsDiagonalPade M a A B ∧ IsDiagonalPade M a P Q ∧
+        Q.eval 1 = 0 ∧ Q.derivative.eval 1 ≠ 0 ∧
+        (∀ᶠ s in nhdsWithin (1 : ℂ) {1}ᶜ, B.eval s ≠ 0) ∧
+        Tendsto
+          (fun s : ℂ ↦ (s - 1) * (A.eval s / B.eval s - conformalRegularizedBorel F K T₀ R s))
+          (nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * F ^ (1 / 2 : ℂ) * (s - 1)).re})
+          (nhds 0) ∧
+        (2 * Complex.I * (Real.sqrt Real.pi : ℂ)) / T₀ *
+          (P.eval 1 / Q.derivative.eval 1) = (K : ℂ) := by
+  let a : ℕ → ℂ := fun _ ↦ -1
+  let A : Polynomial ℂ := -1; let B : Polynomial ℂ := 1 - Polynomial.X
+  let P : Polynomial ℂ := -2; let Q : Polynomial ℂ := 2 * (1 - Polynomial.X)
+  let T₀ : ℂ := 2 * Complex.I * (Real.sqrt Real.pi : ℂ); let R : ℂ → ℂ := fun _ ↦ 0
+  have hS : ∑ k ∈ Finset.range (2 * 1 + 1), Polynomial.C (a k) * Polynomial.X ^ k =
+      -(1 + Polynomial.X + Polynomial.X ^ 2) := by
+    simp only [a, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, map_neg, map_one]
+    ring
+  have hAB : IsDiagonalPade 1 a A B := by
+    refine ⟨by simp [A], (Polynomial.natDegree_sub_le _ _).trans (by simp), by simp [B],
+      fun n hn ↦ ?_⟩
+    rw [hS, show A - B * -(1 + Polynomial.X + Polynomial.X ^ 2) = -(Polynomial.X ^ 3) by
+      dsimp [A, B]; ring]
+    rcases n with _ | _ | _ | n <;> simp at hn ⊢
+  have hPQ : IsDiagonalPade 1 a P Q := by
+    have hQd : Q.natDegree ≤ 1 := Polynomial.natDegree_mul_le.trans
+      (by simpa using (Polynomial.natDegree_sub_le (1 : Polynomial ℂ) Polynomial.X).trans (by simp))
+    refine ⟨by simp [P], hQd, by norm_num [Q], fun n hn ↦ ?_⟩
+    rw [hS, show P - Q * -(1 + Polynomial.X + Polynomial.X ^ 2) = -(2 * Polynomial.X ^ 3) by
+      dsimp [P, Q]; ring]
+    rcases n with _ | _ | _ | n <;> simp at hn ⊢
+  have hF : (1 : ℂ) ∈ Complex.slitPlane := by simp
+  have hT₀ : T₀ ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero Complex.I_ne_zero)
+    (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne')
+  have hQ0 : Q.eval 1 = 0 := by simp [Q]
+  have hQ' : Q.derivative.eval 1 ≠ 0 := by
+    rw [show Q.derivative = -2 by simp [Q, Polynomial.derivative_sub]]; norm_num
+  have hB_ne : ∀ᶠ s in nhdsWithin (1 : ℂ) {1}ᶜ, B.eval s ≠ 0 :=
+    Filter.eventually_of_mem self_mem_nhdsWithin fun s hs h0 ↦ hs (by
+      simp only [B, Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_X, sub_eq_zero] at h0
+      exact h0.symm)
+  have hmodel : Tendsto
+      (fun s : ℂ ↦ (s - 1) * (A.eval s / B.eval s - conformalRegularizedBorel 1 1 T₀ R s))
+      (nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * (1 : ℂ) ^ (1 / 2 : ℂ) * (s - 1)).re})
+      (nhds 0) := by
+    have hcongr :
+        (fun s : ℂ ↦ (s - 1) * (A.eval s / B.eval s - conformalRegularizedBorel 1 1 T₀ R s)) =ᶠ[
+          nhdsWithin (1 : ℂ) {s : ℂ | 0 < (Complex.I * (1 : ℂ) ^ (1 / 2 : ℂ) * (s - 1)).re}]
+        (fun s : ℂ ↦ 1 - (conformalPoleMap 1 s) ^ (1 / 2 : ℂ)) := by
+      filter_upwards [self_mem_nhdsWithin] with s
+        (hs : 0 < (Complex.I * (1 : ℂ) ^ (1 / 2 : ℂ) * (s - 1)).re)
+      have hs1 : s - 1 ≠ 0 := fun h0 ↦ by simp [h0] at hs
+      have hpi : (Real.sqrt Real.pi : ℂ) ≠ 0 :=
+        Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
+      rw [conformalRegularizedBorel_eq_of_re_I_mul_sub_pos hs]
+      dsimp [A, B, T₀, R]; simp only [Polynomial.eval_neg, Polynomial.eval_one, Polynomial.eval_sub,
+        Polynomial.eval_X, Int.cast_one, Complex.one_cpow, mul_one, add_zero]
+      rw [show 1 - s = -(s - 1) by ring]; field_simp [hs1, Complex.I_ne_zero, hpi]
+    rw [tendsto_congr' hcongr]
+    have hconf : ContinuousAt (conformalPoleMap 1) 1 := by
+      rw [show conformalPoleMap 1 = fun s : ℂ ↦ 1 - 1 * (s - 1) ^ 2 from
+        funext (conformalPoleMap_eq_sub_sq 1)]; fun_prop
+    have hsqrt : ContinuousAt (fun s : ℂ ↦ 1 - (conformalPoleMap 1 s) ^ (1 / 2 : ℂ)) 1 :=
+      continuousAt_const.sub ((continuousAt_cpow_const (b := (1 / 2 : ℂ))
+        (by rw [conformalPoleMap_one]; exact hF)).comp hconf)
+    simpa [conformalPoleMap_one] using tendsto_nhdsWithin_of_tendsto_nhds hsqrt.tendsto
+  exact ⟨1, a, A, B, P, Q, 1, T₀, 1, R, hF, hT₀, continuousAt_const, hAB, hPQ, hQ0, hQ', hB_ne,
+    hmodel, conformalPade_exact_rational_stokesConstant_eq hF hT₀ continuousAt_const
+      hAB hPQ hQ0 hQ' hB_ne hmodel⟩
 
 /-! ### Thimble Orientation-Sign Invariance -/
 
 /-- Reoriented Picard--Lefschetz intersection number $n'_k = \sigma_k n_k$ under thimble
 orientation signs $\sigma : I \to \mathbb{Z}$. -/
-@[expose] def reorientIntersection {I : Type*} (σ n : I → ℤ) (k : I) : ℤ :=
-  σ k * n k
+@[expose] def reorientIntersection {I : Type*} (σ n : I → ℤ) (k : I) : ℤ := σ k * n k
 
 /-- Definitional unfolding of `reorientIntersection`. -/
 theorem reorientIntersection_def {I : Type*} (σ n : I → ℤ) (k : I) :
@@ -1334,13 +1450,10 @@ orientation reversals $\sigma_k \in \{\pm 1\}$ ($\sigma_k^2 = 1$). -/
 theorem reorient_transseries_term_invariant {I : Type*} {σ n : I → ℤ}
     (hσ : ∀ i : I, σ i ^ 2 = 1) (T : I → ℕ → ℂ) (k : I) (m : ℕ) :
     (reorientIntersection σ n k : ℂ) * reorientTransseries σ T k m = (n k : ℂ) * T k m := by
-  dsimp only [reorientIntersection, reorientTransseries]
-  have hsq : ((σ k : ℂ)) ^ 2 = 1 := by exact_mod_cast hσ k
-  push_cast
-  calc
-    (σ k : ℂ) * (n k : ℂ) * ((σ k : ℂ) * T k m) = ((σ k : ℂ) ^ 2) * ((n k : ℂ) * T k m) := by
-      ring
-    _ = (n k : ℂ) * T k m := by rw [hsq, one_mul]
+  dsimp only [reorientIntersection, reorientTransseries]; push_cast
+  calc (σ k : ℂ) * (n k : ℂ) * ((σ k : ℂ) * T k m)
+      = ((σ k : ℂ) ^ 2) * ((n k : ℂ) * T k m) := by ring
+    _ = (n k : ℂ) * T k m := by rw [show ((σ k : ℂ)) ^ 2 = 1 from mod_cast hσ k, one_mul]
 
 /-- Under thimble orientation signs $\sigma_i^2 = 1$, the combination $K'_{jk} T_0^{\prime(k)}$ is
 independent of the target orientation $\sigma_k$ and transforms purely by $\sigma_j$ (in particular,
@@ -1353,21 +1466,18 @@ theorem reorient_stokes_leading_mul {I : Type*} {σ : I → ℤ} (hσ : ∀ i : 
         (reorientStokesMatrix σ K j k : ℂ) * reorientTransseries σ T k 0 =
           (K j k : ℂ) * T k 0) ∧
       (IsAdjacentStokes (reorientStokesMatrix σ K) j k ↔ IsAdjacentStokes K j k) := by
-  have hsqk : ((σ k : ℂ)) ^ 2 = 1 := by exact_mod_cast hσ k
-  have hmul :
-      (reorientStokesMatrix σ K j k : ℂ) * reorientTransseries σ T k 0 =
-        (σ j : ℂ) * ((K j k : ℂ) * T k 0) := by
-    dsimp only [reorientStokesMatrix, reorientTransseries]
-    push_cast
-    calc
-      (σ j : ℂ) * (σ k : ℂ) * (K j k : ℂ) * ((σ k : ℂ) * T k 0) =
-          ((σ k : ℂ) ^ 2) * ((σ j : ℂ) * ((K j k : ℂ) * T k 0)) := by ring
-      _ = (σ j : ℂ) * ((K j k : ℂ) * T k 0) := by rw [hsqk, one_mul]
+  have hmul : (reorientStokesMatrix σ K j k : ℂ) * reorientTransseries σ T k 0 =
+      (σ j : ℂ) * ((K j k : ℂ) * T k 0) := by
+    dsimp only [reorientStokesMatrix, reorientTransseries]; push_cast
+    calc (σ j : ℂ) * (σ k : ℂ) * (K j k : ℂ) * ((σ k : ℂ) * T k 0)
+        = ((σ k : ℂ) ^ 2) * ((σ j : ℂ) * ((K j k : ℂ) * T k 0)) := by ring
+      _ = (σ j : ℂ) * ((K j k : ℂ) * T k 0) := by
+          rw [show ((σ k : ℂ)) ^ 2 = 1 from mod_cast hσ k, one_mul]
   refine ⟨hmul, fun h1 ↦ by rw [hmul, h1, Int.cast_one, one_mul], ?_⟩
   rw [isAdjacentStokes_iff, isAdjacentStokes_iff, reorientStokesMatrix]
-  have hσj : σ j ≠ 0 := fun h0 ↦ by have h := hσ j; simp [h0] at h
-  have hσk : σ k ≠ 0 := fun h0 ↦ by have h := hσ k; simp [h0] at h
-  exact mul_ne_zero_iff.trans ⟨fun h ↦ h.2, fun h ↦ ⟨mul_ne_zero hσj hσk, h⟩⟩
+  exact mul_ne_zero_iff.trans ⟨fun h ↦ h.2, fun h ↦ ⟨mul_ne_zero
+    (fun h0 ↦ by have := hσ j; simp [h0] at this)
+    (fun h0 ↦ by have := hσ k; simp [h0] at this), h⟩⟩
 
 /-- Equivariance of the Picard--Lefschetz Stokes jump $n_k \mapsto n_k + n_j K_{jk}$ under thimble
 orientation reversals $\sigma_i^2 = 1$:
@@ -1377,9 +1487,8 @@ theorem reorient_stokes_jump_equivariant {I : Type*} {σ n : I → ℤ}
     reorientIntersection σ n k + reorientIntersection σ n j * reorientStokesMatrix σ K j k =
       σ k * (n k + n j * K j k) := by
   dsimp only [reorientIntersection, reorientStokesMatrix]
-  calc
-    σ k * n k + σ j * n j * (σ j * σ k * K j k) =
-        σ k * n k + σ j ^ 2 * (σ k * (n j * K j k)) := by ring
+  calc σ k * n k + σ j * n j * (σ j * σ k * K j k)
+      = σ k * n k + σ j ^ 2 * (σ k * (n j * K j k)) := by ring
     _ = σ k * (n k + n j * K j k) := by rw [hσ j, one_mul]; ring
 
 end

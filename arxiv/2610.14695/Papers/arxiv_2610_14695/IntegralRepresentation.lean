@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,24 +29,24 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Integral Representation and Tail Dichotomy for the Tilt Functional
 
-This module formalizes Section 3.3 (`\label{sec-integral}`), Section 3.4 part 1
-(`\label{cor-atom}`), and Appendix `\label{bounded-outcome}` (`\label{cor-atom-s}`, including
+This module formalizes Section 3.3, Section 3.4 part 1
+(Corollary 3.5), and Appendix C.1 (Appendix Corollary C.1, including
 the `Uniform(0, 1)` example) of Michael Bücker's "The price of a weak shadow variable: inference
-under nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v1`) under standard Lean
+under nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v3`) under standard Lean
 axioms:
 
 - **Tilt ratio, tilted variance, and bridge to `TiltDecomposition`**:
   `tiltRatio`, `tiltedVariance`, `log_tiltRatio_eq_cgf`, `tiltRatio_neg_piZeroWeightedLaw_one`,
   and `tiltedVariance_eq_iteratedDeriv_two_cgf`.
-- **Integral representation** (`\label{thm-integral}`, `\label{eq-integral}`):
+- **Integral representation** (Theorem 3.2, eq. (10)):
   `integral_rep_log_tiltRatio`.
-- **Gaussian and variance-sandwich corollaries** (`\label{cor-gaussian}`, `\label{cor-sandwich}`):
+- **Gaussian and variance-sandwich corollaries** (Corollary 3.3, Corollary 3.4):
   `tiltedVariance_gaussianReal`, `log_tiltRatio_gaussianReal`, and `log_tiltRatio_sandwich`.
-- **Atom-at-the-supremum dichotomy and power-law tails** (`\label{cor-atom}`,
-  `\label{cor-atom-s}`): `essSup_ereal_eq_of_ae_le_of_atom`,
+- **Atom-at-the-supremum dichotomy and power-law tails** (Corollary 3.5,
+  Appendix Corollary C.1): `essSup_ereal_eq_of_ae_le_of_atom`,
   `tendsto_log_tiltRatio_atTop_of_atom`, `tendsto_log_tiltRatio_atBot_of_atom`,
   `tendsto_mgf_powerLaw_tail`, and `log_tiltRatio_powerLaw_asymptotic`.
-- **Binary and `Uniform(0, 1)` specializations** (`\label{cor-atom}`, `\label{cor-atom-s}`):
+- **Binary and `Uniform(0, 1)` specializations** (Corollary 3.5, Appendix Corollary C.1):
   `hasDerivAt_log_tiltRatio_bernoulli`, `strictMonoOn_log_tiltRatio_bernoulli`,
   `log_tiltRatio_bernoulli_lt`, `log_tiltRatio_bernoulli_exp_rate`, `mgf_uniform01`,
   `log_tiltRatio_uniform01`, and `tendsto_log_tiltRatio_uniform01_sub`.
@@ -228,7 +228,7 @@ end TiltRatioAndVariance
 
 section IntegralRepresentation
 
-/-- **Theorem (Integral representation)** (`\label{thm-integral}`, `\label{eq-integral}`):
+/-- **Theorem (Integral representation)** (Theorem 3.2, eq. (10)):
 if `[0, 2T]` lies in the interior of `integrableExpSet W Q`, then
 $\log \Lambda(T) = \int_0^T (T - s)\{4 \mathrm{var}_{2s}(W) - 2 \mathrm{var}_s(W)\}\,ds$.
 -/
@@ -316,7 +316,7 @@ theorem integral_rep_log_tiltRatio {Ω : Type*} [MeasurableSpace Ω] {Q : Measur
   rw [hneg, hftc, hf0, hf'0, sub_self, zero_mul, sub_zero, mul_zero, sub_zero, sub_neg_eq_add,
     zero_add, sub_zero, hlog]
 
-/-- **Corollary (Gaussian case, tilted variance)** (`\label{cor-gaussian}`):
+/-- **Corollary (Gaussian case, tilted variance)** (Corollary 3.3):
 if $W \sim \mathcal{N}(\mu, v)$, then $\mathrm{var}_s(W) = v$ for all $s \in \mathbb{R}$. -/
 theorem tiltedVariance_gaussianReal {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
     {W : Ω → ℝ} {μ : ℝ} {v : ℝ≥0} (hW : HasLaw W (gaussianReal μ v) Q) (s : ℝ) :
@@ -349,7 +349,7 @@ theorem tiltedVariance_gaussianReal {Ω : Type*} [MeasurableSpace Ω] {Q : Measu
   rw [tiltedVariance_eq_iteratedDeriv_two_cgf hs_mem, iteratedDeriv_succ, iteratedDeriv_one,
     hderiv, hd2.deriv]
 
-/-- **Corollary (Gaussian case, tilt ratio)** (`\label{cor-gaussian}`):
+/-- **Corollary (Gaussian case, tilt ratio)** (Corollary 3.3):
 if $W \sim \mathcal{N}(\mu, v)$, then $\log \Lambda(T) = v T^2$ for all $T \in \mathbb{R}$. -/
 theorem log_tiltRatio_gaussianReal {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
     {W : Ω → ℝ} {μ : ℝ} {v : ℝ≥0} (hW : HasLaw W (gaussianReal μ v) Q) (T : ℝ) :
@@ -362,7 +362,7 @@ theorem log_tiltRatio_gaussianReal {Ω : Type*} [MeasurableSpace Ω] {Q : Measur
     congr 1; ring
   rw [hrat, Real.log_exp]
 
-/-- **Corollary (Sandwich)** (`\label{cor-sandwich}`):
+/-- **Corollary (Sandwich)** (Corollary 3.4):
 if $v_- \le \mathrm{var}_s(W) \le v_+$ for all $s \in [0, 2T]$, then
 $(2 v_- - v_+) T^2 \le \log \Lambda(T) \le (2 v_+ - v_-) T^2$. -/
 theorem log_tiltRatio_sandwich {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
@@ -500,8 +500,8 @@ theorem tendsto_exp_neg_mul_mgf_atTop_of_atom {Ω : Type*} [MeasurableSpace Ω] 
   rw [hint_ind] at htend
   rwa [heq]
 
-/-- **Corollary (An atom at the essential supremum, upper tail)** (`\label{cor-atom}`,
-`\label{cor-atom-s}`): if $W \le M_W$ a.e. and $p := Q(W = M_W) > 0$, then
+/-- **Corollary (An atom at the essential supremum, upper tail)** (Corollary 3.5,
+Appendix Corollary C.1): if $W \le M_W$ a.e. and $p := Q(W = M_W) > 0$, then
 $\log \Lambda(T) \to -\log p$ as $T \to \infty$. -/
 theorem tendsto_log_tiltRatio_atTop_of_atom {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
     [IsProbabilityMeasure Q] {W : Ω → ℝ} (hW : AEMeasurable W Q) {M_W : ℝ}
@@ -545,8 +545,8 @@ theorem tendsto_log_tiltRatio_atTop_of_essSup_atom {Ω : Type*} [MeasurableSpace
     exact EReal.coe_le_coe_iff.mp hω
   exact tendsto_log_tiltRatio_atTop_of_atom hW hW_le hp
 
-/-- **Corollary (An atom at the essential infimum, lower tail)** (`\label{cor-atom}`,
-`\label{cor-atom-s}`): if $m_W \le W$ a.e. and $p_- := Q(W = m_W) > 0$, then
+/-- **Corollary (An atom at the essential infimum, lower tail)** (Corollary 3.5,
+Appendix Corollary C.1): if $m_W \le W$ a.e. and $p_- := Q(W = m_W) > 0$, then
 $\log \Lambda(T) \to -\log p_-$ as $T \to -\infty$. -/
 theorem tendsto_log_tiltRatio_atBot_of_atom {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
     [IsProbabilityMeasure Q] {W : Ω → ℝ} (hW : AEMeasurable W Q) {m_W : ℝ}
@@ -656,7 +656,7 @@ private lemma integrableOn_rpow_mul_exp_neg_mul_Ioi {α t : ℝ} (hα : -1 < α)
   rw [Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg hu.le α) (Real.exp_pos _).le), mul_comm]
   exact mul_le_mul_of_nonneg_right hle (Real.rpow_nonneg hu.le α)
 
-/-- **Watson's lemma tail asymptotic for the MGF** (`\label{cor-atom-s}`):
+/-- **Watson's lemma tail asymptotic for the MGF** (Appendix Corollary C.1):
 if $W$ has density $f$ supported below $M_W$ with $f(x) / (M_W - x)^\alpha \to c > 0$ as
 $x \uparrow M_W$ ($\alpha > -1$), then
 $e^{-t M_W} E[e^{tW}] / \{c \Gamma(\alpha + 1) t^{-(\alpha + 1)}\} \to 1$ as $t \to \infty$. -/
@@ -888,7 +888,7 @@ theorem tendsto_mgf_powerLaw_tail {Ω : Type*} [MeasurableSpace Ω] {Q : Measure
   rw [heq_int t, hsplit_h, Real.dist_eq, abs_lt]
   exact ⟨by linarith, by linarith⟩
 
-/-- **Logarithmic power-law asymptotic** (`\label{cor-atom}`, `\label{cor-atom-s}`):
+/-- **Logarithmic power-law asymptotic** (Corollary 3.5, Appendix Corollary C.1):
 under the hypotheses of `tendsto_mgf_powerLaw_tail`,
 $\log \Lambda(T) - (\alpha + 1)\log(T/2) \to -\log(c\,\Gamma(\alpha + 1))$ as $T \to \infty$. -/
 theorem log_tiltRatio_powerLaw_asymptotic {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
@@ -997,7 +997,7 @@ theorem bounded_log_tiltRatio_powerLaw_sub {Ω : Type*} [MeasurableSpace Ω] {Q 
   linarith [habs, hdist]
 
 /-- Divergence $\log \Lambda(T) \to \infty$ as $T \to \infty$ in the no-atom power-law tail
-regime (`\label{cor-atom}`, `\label{cor-atom-s}`). -/
+regime (Corollary 3.5, Appendix Corollary C.1). -/
 theorem tendsto_log_tiltRatio_powerLaw_atTop {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
     [IsProbabilityMeasure Q] {W : Ω → ℝ} (hW : AEMeasurable W Q) {f : ℝ → ℝ} {M_W α c : ℝ}
     (hα : -1 < α) (hc : 0 < c)
@@ -1110,7 +1110,7 @@ private lemma hasDerivAt_cgf_bernoulli {p t : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
     simpa only [zero_add] using (hasDerivAt_const t (1 - p)).fun_add he
   simpa only [bernoulliTiltedProb_apply] using hd_in.log hpos.ne'
 
-/-- Derivative of $\log \Lambda(T)$ in the binary $\{0, 1\}$ case (`\label{cor-atom-s}`):
+/-- Derivative of $\log \Lambda(T)$ in the binary $\{0, 1\}$ case (Appendix Corollary C.1):
 $(\log \Lambda)'(T) = 2 (p_{2T} - p_T)$ where $p_t = p e^t / (1 - p + p e^t)$. -/
 theorem hasDerivAt_log_tiltRatio_bernoulli {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
     [IsProbabilityMeasure Q] {W : Ω → ℝ} (hW : AEMeasurable W Q)
@@ -1138,7 +1138,7 @@ theorem hasDerivAt_log_tiltRatio_bernoulli {Ω : Type*} [MeasurableSpace Ω] {Q 
   convert hsub using 1; ring
 
 /-- Strict monotonicity of $\log \Lambda(T)$ on $[0, \infty)$ in the binary $\{0, 1\}$ case
-(`\label{cor-atom}`, `\label{cor-atom-s}`). -/
+(Corollary 3.5, Appendix Corollary C.1). -/
 theorem strictMonoOn_log_tiltRatio_bernoulli {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
     [IsProbabilityMeasure Q] {W : Ω → ℝ} (hW : AEMeasurable W Q)
     (hW_bin : ∀ᵐ ω ∂Q, W ω = 0 ∨ W ω = 1)
@@ -1171,7 +1171,7 @@ theorem strictAntiOn_log_tiltRatio_bernoulli {Ω : Type*} [MeasurableSpace Ω] {
     linarith
 
 /-- In the binary $\{0, 1\}$ case with $0 < p < 1$, $\log \Lambda(T) < -\log p$ for all
-$T \ge 0$, so the limit $-\log p$ is approached strictly from below (`\label{cor-atom-s}`). -/
+$T \ge 0$, so the limit $-\log p$ is approached strictly from below (Appendix Corollary C.1). -/
 theorem log_tiltRatio_bernoulli_lt {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
     [IsProbabilityMeasure Q] {W : Ω → ℝ} (hW : AEMeasurable W Q)
     (hW_bin : ∀ᵐ ω ∂Q, W ω = 0 ∨ W ω = 1)
@@ -1199,8 +1199,8 @@ theorem log_tiltRatio_bernoulli_lt {Ω : Type*} [MeasurableSpace Ω] {Q : Measur
   rw [← Real.log_inv]
   exact Real.log_lt_log hpos hrat_lt
 
-/-- Exact exponential convergence rate in the binary $\{0, 1\}$ case (`\label{cor-atom}`,
-`\label{cor-atom-s}`):
+/-- Exact exponential convergence rate in the binary $\{0, 1\}$ case (Corollary 3.5,
+Appendix Corollary C.1):
 $(\log \Lambda(T) - (-\log p)) / (-2 p^{-1}(1 - p) e^{-T}) \to 1$ as $T \to \infty$. -/
 theorem log_tiltRatio_bernoulli_exp_rate {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
     [IsProbabilityMeasure Q] {W : Ω → ℝ} (hW : AEMeasurable W Q)
@@ -1271,7 +1271,7 @@ theorem isProbabilityMeasure_uniform01 :
     IsProbabilityMeasure (volume.restrict (Set.Ioc (0 : ℝ) 1)) :=
   ⟨by simp⟩
 
-/-- Moment-generating function of `Uniform(0, 1)` (`\label{bounded-outcome}`):
+/-- Moment-generating function of `Uniform(0, 1)` (Appendix C.1):
 $M(t) = (e^t - 1) / t$ for $t \ne 0$. -/
 theorem mgf_uniform01 {t : ℝ} (ht : t ≠ 0) :
     mgf id (volume.restrict (Set.Ioc (0 : ℝ) 1)) t = (exp t - 1) / t := by
@@ -1307,8 +1307,8 @@ theorem tiltRatio_uniform01 {T : ℝ} (hT : T ≠ 0) :
   rw [hsq]
   field_simp [hT, hexp_ne]
 
-/-- Exact logarithmic tilt ratio of `Uniform(0, 1)` (`\label{sec-dichotomy}`,
-`\label{bounded-outcome}`):
+/-- Exact logarithmic tilt ratio of `Uniform(0, 1)` (Section 3.4,
+Appendix C.1):
 $\log \Lambda(T) = \log\{(e^T + 1) T / (2 (e^T - 1))\}$ for $T > 0$. -/
 theorem log_tiltRatio_uniform01 {T : ℝ} (hT : 0 < T) :
     Real.log (tiltRatio id (volume.restrict (Set.Ioc (0 : ℝ) 1)) T) =
@@ -1316,7 +1316,7 @@ theorem log_tiltRatio_uniform01 {T : ℝ} (hT : 0 < T) :
   rw [tiltRatio_uniform01 hT.ne']
 
 /-- Asymptotic tracking $\log \Lambda(T) - \log(T / 2) \to 0$ as $T \to \infty$ for
-`Uniform(0, 1)` (`\label{sec-dichotomy}`, `\label{bounded-outcome}`). -/
+`Uniform(0, 1)` (Section 3.4, Appendix C.1). -/
 theorem tendsto_log_tiltRatio_uniform01_sub :
     Tendsto (fun T ↦ Real.log (tiltRatio id (volume.restrict (Set.Ioc (0 : ℝ) 1)) T) -
       Real.log (T / 2)) atTop (𝓝 0) := by
@@ -1354,7 +1354,7 @@ theorem tendsto_log_tiltRatio_uniform01_sub :
   exact congrArg Real.log hinner
 
 /-- Unbounded divergence $\log \Lambda(T) \to \infty$ as $T \to \infty$ for `Uniform(0, 1)`
-(`\label{sec-dichotomy}`, `\label{bounded-outcome}`). -/
+(Section 3.4, Appendix C.1). -/
 theorem tendsto_log_tiltRatio_uniform01_atTop :
     Tendsto (fun T ↦ Real.log (tiltRatio id (volume.restrict (Set.Ioc (0 : ℝ) 1)) T))
       atTop atTop := by

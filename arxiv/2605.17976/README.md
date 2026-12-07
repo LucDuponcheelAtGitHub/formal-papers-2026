@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2605.17976v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Unleashing LLMs in Bayesian Optimization: Preference-Guided Framework for Scientific Discovery**
 
 Lean 4 formalization of the mathematical theory of LLM-Guided Bayesian Optimization (LGBO) from `arXiv:2605.17976v1` (ICLR 2026), verified completely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms or `sorry`.

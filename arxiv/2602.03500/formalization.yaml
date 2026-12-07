@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2602.03500"
     source_category: "arxiv"
     arxiv: "2602.03500"
+    arxiv_version: "v1"
     submitted_date: "2026-02-03"
     updated_date: "2026-02-04"
 

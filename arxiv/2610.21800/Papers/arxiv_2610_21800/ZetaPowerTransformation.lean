@@ -32,15 +32,13 @@ This module formalizes **Theorem 2.3** and **Corollaries 2.4–2.7** of Bansal
    across the $k$-th order pole at $s = 1$.
 3. **Theorem 2.3**: evaluation of the generalized Riemann $\Xi$-integral via Titchmarsh's
    identity, yielding `zetaPower_integral_eq_numberFieldHInt` for
-   `numberFieldHInt K k x = -\mathcal{H}_{K, k}(x)` (the exact negative of eq. `\eqref{New W}` of
-   `arXiv:2610.21800v2`; negating both sides gives eq. `\eqref{Extended trans formula}` verbatim
-   since `-((-8)^k / (2\pi)) = (-8)^{k-1} \cdot 4 / \pi`), together with the auxiliary modular
-   relation `zetaPower_transformation` for the positive-sign partner `numberFieldH`.
+   `numberFieldHInt K k x = \mathcal{H}_{K, k}(x)` (Eq. (1.15) and Eq. (2.3) of
+   `arXiv:2610.21800v2` verbatim), together with the auxiliary modular relation
+   `zetaPower_transformation` for the positive-sign partner `numberFieldH`.
 4. **Corollaries 2.4–2.7**: specializations to $k = 1$ (number-field Jacobi theta transformation
-   and Hardy's classical identity for $K = \mathbb{Q}$, written via
-   `jacobiThetaH1 α - √α - √β = -\mathcal{H}_1(α)`) and $k = 2$ (number-field Ramanujan–Koshliakov
-   formula and Dixit's classical identity for $K = \mathbb{Q}$, written via
-   `ramanujanKoshliakovH2 x = -\mathcal{H}_2(x)`).
+   and Hardy's classical identity for $K = \mathbb{Q}$ in terms of `jacobiThetaH1`) and $k = 2$
+   (number-field Ramanujan–Koshliakov formula and Dixit's classical identity for $K = \mathbb{Q}$
+   in terms of `ramanujanKoshliakovH2`).
 
 ## Main declarations
 
@@ -62,20 +60,19 @@ This module formalizes **Theorem 2.3** and **Corollaries 2.4–2.7** of Bansal
 
 ## Source correspondence
 
-* `Number_field_extension_of_Ramanujan_id._Bansal.tex`:
-  - Eq. `\eqref{Half integral value}`: `verticalLineIntegral_omega_pow_eq_seriesTermH`
-  - Eq. `\eqref{After T infinity}`: `verticalLineIntegral_omega_pow_shift`
-  - Theorem `\ref{Theorem Number field analogue Id 2nd paper}`, eqs. `\eqref{One side with beta}`,
-    `\eqref{Extended trans formula}`: `zetaPower_integral_eq_numberFieldHInt`,
-    `zetaPower_transformation`
-  - Corollary `\ref{Case k=1 mt2}`: `numberFieldH_one_eq`, `numberFieldHInt_one_eq`,
+* `Number_field_extension_of_Ramanujan_id._Bansal.tex` (`arXiv:2610.21800v2`):
+  - Eq. (4.11) (`...:655`): `verticalLineIntegral_omega_pow_eq_seriesTermH`
+  - Eq. (4.10) (`...:651`): `verticalLineIntegral_omega_pow_shift`
+  - Theorem 2.3 (`...:321–334`), Eq. (2.3) (`...:323`), Eq. (4.12) (`...:667`):
+    `zetaPower_integral_eq_numberFieldHInt`, `zetaPower_transformation`
+  - Corollary 2.4 (`...:336–345`): `numberFieldH_one_eq`, `numberFieldHInt_one_eq`,
     `numberField_jacobi_theta_transformation`
-  - Corollary `\ref{F=Q, k=1}`, eq. `\eqref{Jacobi relation}`: `numberFieldH_rat_one_eq`,
+  - Corollary 2.5 (`...:347–349`), Eq. (1.3) (`...:142`): `numberFieldH_rat_one_eq`,
     `numberFieldHInt_rat_one_eq`, `jacobi_theta_transformation_and_integral`
-  - Corollary `\ref{Gen Koshliakov Formula}`, eq. `\eqref{Extended number field RK formula}`:
-    `numberFieldHInt_two_eq`, `numberField_koshliakov_formula`
-  - Corollary `\ref{Gen Koshliakov Formula by Dixit}`, eq. `\eqref{Extended Koshliakov formula}`:
-    `numberFieldHInt_rat_two_eq`, `dixit_extended_ramanujan_koshliakov`
+  - Corollary 2.6 (`...:352–362`), Eq. (2.4) (`...:354`): `numberFieldHInt_two_eq`,
+    `numberField_koshliakov_formula`
+  - Corollary 2.7 (`...:365–367`), Eq. (1.4) (`...:155`): `numberFieldHInt_rat_two_eq`,
+    `dixit_extended_ramanujan_koshliakov`
 -/
 
 public section
@@ -248,7 +245,8 @@ private lemma omega_pow_cpow_factor (K : Type*) [Field K] [NumberField K] (k : �
     _ = -Complex.log ((seriesArgH K k (y⁻¹ ^ 2) n : ℝ) : ℂ) * s := by rw [hlog_c]
     _ = Complex.log ((seriesArgH K k (y⁻¹ ^ 2) n : ℝ) : ℂ) * -s := by ring
 
-/-- Eq. `\eqref{Half integral value}`: for $k \ge 1$, $\delta > 0$, and $y > 0$,
+/-- Eq. (4.11) (`Number_field_extension_of_Ramanujan_id._Bansal.tex:655`): for $k \ge 1$,
+$\delta > 0$, and $y > 0$,
 $\frac{1}{2\pi i}\int_{(1+\delta)} \Omega_K^k(s) y^s\,ds = S_{K, k}(y^{-2})$. -/
 theorem verticalLineIntegral_omega_pow_eq_seriesTermH (K : Type*) [Field K] [NumberField K]
     (k : ℕ) (hk : 1 ≤ k) {δ y : ℝ} (hδ : 0 < δ) (hy : 0 < y) :
@@ -493,8 +491,9 @@ private lemma omega_pow_shift_core (K : Type*) [Field K] [NumberField K] (k : �
   rw [hv_two, hres, hv_half] at hshift
   linear_combination -hshift
 
-/-- Eq. `\eqref{After T infinity}` combined with `\eqref{Half integral value}`: vertical contour
-shift of $\Omega_K^k(s) y^s$ from $\mathrm{Re}(s) = \frac{1}{2}$ across the $k$-th order pole at
+/-- Eq. (4.10) combined with Eq. (4.11)
+(`Number_field_extension_of_Ramanujan_id._Bansal.tex:651–656`): vertical contour shift of
+$\Omega_K^k(s) y^s$ from $\mathrm{Re}(s) = \frac{1}{2}$ across the $k$-th order pole at
 $s = 1$. -/
 theorem verticalLineIntegral_omega_pow_shift (K : Type*) [Field K] [NumberField K]
     (k : ℕ) (hk : 1 ≤ k) {y : ℝ} (hy : 0 < y) :
@@ -507,7 +506,7 @@ theorem verticalLineIntegral_omega_pow_shift (K : Type*) [Field K] [NumberField 
 private lemma titchmarsh_omega_eval (K : Type*) [Field K] [NumberField K]
     (k : ℕ) (hk : 1 ≤ k) {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (hαβ : α * β = 1) :
     numberFieldHInt K k (β : ℂ) =
-      (((-8 : ℝ) ^ k / (2 * Real.pi) : ℝ) : ℂ) *
+      ((4 * (-8 : ℝ) ^ (k - 1) / Real.pi : ℝ) : ℂ) *
         ∫ t in Set.Ioi (0 : ℝ),
           generalizedRiemannXi K ((t / 2 : ℝ) : ℂ) ^ k / ((1 + t ^ 2 : ℝ) : ℂ) ^ k *
             Complex.cos ((t / 2 * Real.log α : ℝ) : ℂ) := by
@@ -635,7 +634,7 @@ private lemma titchmarsh_omega_eval (K : Type*) [Field K] [NumberField K]
   have hH_eq :
       (2 * Real.pi : ℂ) / (α : ℂ) ^ (1 / 2 : ℂ) *
           ((-1 : ℂ) ^ k * (seriesTermH K k (((α : ℂ)⁻¹) ^ 2) - residueTermH K k (α : ℂ))) =
-        (2 * Real.pi : ℂ) * (-1 : ℂ) ^ k * numberFieldHInt K k (β : ℂ) := by
+        -(2 * Real.pi : ℂ) * (-1 : ℂ) ^ k * numberFieldHInt K k (β : ℂ) := by
     rw [div_eq_mul_inv, hsqrt_inv, hβ_eq, ← hα_eq, numberFieldHInt_def]
     ring
   rw [hH_eq] at htitch
@@ -644,42 +643,43 @@ private lemma titchmarsh_omega_eval (K : Type*) [Field K] [NumberField K]
   have hneg1_sq : ((-1 : ℂ) ^ k) ^ 2 = 1 := by
     rw [pow_two, ← mul_pow]
     norm_num
-  have hconst : ((-1 : ℂ) ^ k * (8 : ℂ) ^ k) / (2 * Real.pi : ℂ) =
-      (((-8 : ℝ) ^ k / (2 * Real.pi) : ℝ) : ℂ) := by
-    rw [← mul_pow]
+  have hconst : -((-1 : ℂ) ^ k * (8 : ℂ) ^ k) / (2 * Real.pi : ℂ) =
+      ((4 * (-8 : ℝ) ^ (k - 1) / Real.pi : ℝ) : ℂ) := by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+    simp only [Nat.succ_sub_one, pow_succ]
     push_cast
-    norm_num
-  have hmul := congrArg (fun z : ℂ ↦ (-1 : ℂ) ^ k / (2 * Real.pi : ℂ) * z) htitch
+    rw [show (-8 : ℂ) ^ m = (-1 : ℂ) ^ m * (8 : ℂ) ^ m by rw [← mul_pow]; norm_num]
+    ring
+  have hmul := congrArg (fun z : ℂ ↦ -((-1 : ℂ) ^ k) / (2 * Real.pi : ℂ) * z) htitch
   calc numberFieldHInt K k (β : ℂ)
-      = (-1 : ℂ) ^ k / (2 * Real.pi : ℂ) *
-          ((2 * Real.pi : ℂ) * (-1 : ℂ) ^ k * numberFieldHInt K k (β : ℂ)) := by
-        have : (-1 : ℂ) ^ k / (2 * Real.pi : ℂ) * ((2 * Real.pi : ℂ) * (-1 : ℂ) ^ k) = 1 := by
+      = -((-1 : ℂ) ^ k) / (2 * Real.pi : ℂ) *
+          (-(2 * Real.pi : ℂ) * (-1 : ℂ) ^ k * numberFieldHInt K k (β : ℂ)) := by
+        have : -((-1 : ℂ) ^ k) / (2 * Real.pi : ℂ) *
+            (-(2 * Real.pi : ℂ) * (-1 : ℂ) ^ k) = 1 := by
           field_simp [hpi0]
           exact hneg1_sq
         rw [← mul_assoc, this, one_mul]
-    _ = (-1 : ℂ) ^ k / (2 * Real.pi : ℂ) *
+    _ = -((-1 : ℂ) ^ k) / (2 * Real.pi : ℂ) *
           ((8 : ℂ) ^ k * ∫ t in Set.Ioi (0 : ℝ),
             generalizedRiemannXi K ((t / 2 : ℝ) : ℂ) ^ k / ((1 + t ^ 2 : ℝ) : ℂ) ^ k *
               Complex.cos ((t / 2 * Real.log α : ℝ) : ℂ)) := hmul.symm
-    _ = ((-1 : ℂ) ^ k * (8 : ℂ) ^ k) / (2 * Real.pi : ℂ) *
+    _ = -((-1 : ℂ) ^ k * (8 : ℂ) ^ k) / (2 * Real.pi : ℂ) *
           ∫ t in Set.Ioi (0 : ℝ),
             generalizedRiemannXi K ((t / 2 : ℝ) : ℂ) ^ k / ((1 + t ^ 2 : ℝ) : ℂ) ^ k *
               Complex.cos ((t / 2 * Real.log α : ℝ) : ℂ) := by ring
     _ = _ := by rw [hconst]
 
-/-- **Theorem 2.3** (`\label{Theorem Number field analogue Id 2nd paper}`, eqs.
-`\eqref{Extended trans formula}`, `\eqref{One side with beta}`): for any number field $K$,
-integer $k \ge 1$, and positive reals $\alpha, \beta$ with $\alpha\beta = 1$,
-`numberFieldHInt K k α = numberFieldHInt K k β = ((-8)^k / (2\pi)) \int_0^\infty
-\frac{\Xi_K^k(t/2)}{(1 + t^2)^k}\cos(\frac{t}{2}\log\alpha)\,dt$. Since
-`numberFieldHInt K k x = -\mathcal{H}_{K, k}(x)` relative to eq. `\eqref{New W}` of
-`arXiv:2610.21800v2` and `-((-8)^k / (2\pi)) = (-8)^{k-1} \cdot 4 / \pi`, negating both sides
-recovers eq. `\eqref{Extended trans formula}` verbatim. -/
+/-- **Theorem 2.3** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:321–334`, Eq. (2.3),
+Eq. (4.12)): for any number field $K$, integer $k \ge 1$, and positive reals $\alpha, \beta$ with
+$\alpha\beta = 1$,
+$$\mathcal{H}_{K, k}(\alpha) = \mathcal{H}_{K, k}(\beta) =
+\frac{4 (-8)^{k-1}}{\pi} \int_0^\infty
+\frac{\Xi_K^k(t/2)}{(1 + t^2)^k}\cos\!\left(\frac{t}{2}\log\alpha\right) dt.$$ -/
 theorem zetaPower_integral_eq_numberFieldHInt (K : Type*) [Field K] [NumberField K]
     (k : ℕ) (hk : 1 ≤ k) {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (hαβ : α * β = 1) :
     numberFieldHInt K k (α : ℂ) = numberFieldHInt K k (β : ℂ) ∧
       numberFieldHInt K k (α : ℂ) =
-        (((-8 : ℝ) ^ k / (2 * Real.pi) : ℝ) : ℂ) *
+        ((4 * (-8 : ℝ) ^ (k - 1) / Real.pi : ℝ) : ℂ) *
           ∫ t in Set.Ioi (0 : ℝ),
             generalizedRiemannXi K ((t / 2 : ℝ) : ℂ) ^ k / ((1 + t ^ 2 : ℝ) : ℂ) ^ k *
               Complex.cos ((t / 2 * Real.log α : ℝ) : ℂ) := by
@@ -702,21 +702,21 @@ theorem zetaPower_integral_eq_numberFieldHInt (K : Type*) [Field K] [NumberField
 
 /-- Auxiliary modular transformation for the positive-sign partner `numberFieldH K k x =
 \sqrt{x} S_{K, k}(x^2) + R_1^{(k)}(x)/\sqrt{x}` and its residue-shifted relation to
-`numberFieldHInt K k x = -\mathcal{H}_{K, k}(x)` and the generalized Riemann $\Xi$-integral. -/
+`numberFieldHInt K k x = \mathcal{H}_{K, k}(x)` and the generalized Riemann $\Xi$-integral. -/
 theorem zetaPower_transformation (K : Type*) [Field K] [NumberField K]
     (k : ℕ) (hk : 1 ≤ k) {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (hαβ : α * β = 1) :
     numberFieldH K k (α : ℂ) = numberFieldH K k (β : ℂ) ∧
-      numberFieldH K k (α : ℂ) -
-          (residueTermH K k (α : ℂ) / (α : ℂ) ^ (1 / 2 : ℂ) +
-           residueTermH K k (β : ℂ) / (β : ℂ) ^ (1 / 2 : ℂ)) =
-        (((-8 : ℝ) ^ k / (2 * Real.pi) : ℝ) : ℂ) *
+      (residueTermH K k (α : ℂ) / (α : ℂ) ^ (1 / 2 : ℂ) +
+         residueTermH K k (β : ℂ) / (β : ℂ) ^ (1 / 2 : ℂ)) -
+        numberFieldH K k (α : ℂ) =
+        ((4 * (-8 : ℝ) ^ (k - 1) / Real.pi : ℝ) : ℂ) *
           ∫ t in Set.Ioi (0 : ℝ),
             generalizedRiemannXi K ((t / 2 : ℝ) : ℂ) ^ k / ((1 + t ^ 2 : ℝ) : ℂ) ^ k *
               Complex.cos ((t / 2 * Real.log α : ℝ) : ℂ) := by
   have hdiff (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (hab : a * b = 1) :
-      numberFieldH K k (a : ℂ) -
-          (residueTermH K k (a : ℂ) / (a : ℂ) ^ (1 / 2 : ℂ) +
-           residueTermH K k (b : ℂ) / (b : ℂ) ^ (1 / 2 : ℂ)) =
+      (residueTermH K k (a : ℂ) / (a : ℂ) ^ (1 / 2 : ℂ) +
+         residueTermH K k (b : ℂ) / (b : ℂ) ^ (1 / 2 : ℂ)) -
+        numberFieldH K k (a : ℂ) =
         numberFieldHInt K k (a : ℂ) := by
     have hb_eq : (a : ℂ)⁻¹ = (b : ℂ) := by
       rw [← Complex.ofReal_inv, inv_eq_of_mul_eq_one_right hab]
@@ -732,7 +732,7 @@ theorem zetaPower_transformation (K : Type*) [Field K] [NumberField K]
   have hd1 := hdiff α β hα hβ hαβ
   have hd2 := hdiff β α hβ hα (by linarith)
   refine ⟨?_, hd1.trans hHInt_int⟩
-  linear_combination hd1 - hd2 + hHInt_eq
+  linear_combination -(hd1 - hd2 + hHInt_eq)
 
 /-! ### 4. Corollaries 2.4 and 2.5: $k = 1$ and the Jacobi Theta Transformation -/
 
@@ -757,37 +757,35 @@ theorem numberFieldH_one_eq (K : Type*) [Field K] [NumberField K] {x : ℝ} (hx 
     ring
   rw [← Complex.ofReal_div, hreal]
 
-/-- Closed form of `numberFieldHInt K 1 x = -\mathcal{H}_{K, 1}(x)` for positive real $x$
-(Corollary 2.4 of `arXiv:2610.21800v2`, negated sign convention). -/
+/-- Closed form of `numberFieldHInt K 1 x = \mathcal{H}_{K, 1}(x)` for positive real $x$
+(Corollary 2.4, `Number_field_extension_of_Ramanujan_id._Bansal.tex:343`, `arXiv:2610.21800v2`).
+-/
 theorem numberFieldHInt_one_eq (K : Type*) [Field K] [NumberField K] {x : ℝ} (hx : 0 < x) :
     numberFieldHInt K 1 (x : ℂ) =
-      (Real.sqrt x : ℂ) * seriesTermH K 1 ((x : ℂ) ^ 2) -
-        ((Real.sqrt (absDiscr K) * dedekindZetaResidueH K /
-          ((2 * Real.pi) ^ nrComplexPlaces K * Real.sqrt x) : ℝ) : ℂ) := by
+      (Real.sqrt x : ℂ) *
+        (((Real.sqrt (absDiscr K) * dedekindZetaResidueH K /
+            ((2 * Real.pi) ^ nrComplexPlaces K * x) : ℝ) : ℂ) -
+          seriesTermH K 1 ((x : ℂ) ^ 2)) := by
   rw [numberFieldHInt_def, cpow_half_of_nonneg' hx.le, ← Complex.ofReal_inv,
-    residueTermH_one K (inv_pos.mpr hx), mul_sub]
-  congr 1
+    residueTermH_one K (inv_pos.mpr hx)]
+  congr 2
   have hreal :
-      Real.sqrt x * (Real.sqrt (absDiscr K) * x⁻¹ * dedekindZetaResidueH K /
-          (2 * Real.pi) ^ nrComplexPlaces K) =
+      Real.sqrt (absDiscr K) * x⁻¹ * dedekindZetaResidueH K /
+          (2 * Real.pi) ^ nrComplexPlaces K =
         Real.sqrt (absDiscr K) * dedekindZetaResidueH K /
-          ((2 * Real.pi) ^ nrComplexPlaces K * Real.sqrt x) := by
-    have hsx : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr hx).ne'
-    field_simp [hx.ne', hsx]
-    rw [Real.sq_sqrt hx.le]
+          ((2 * Real.pi) ^ nrComplexPlaces K * x) := by
     ring
-  rw [← Complex.ofReal_mul, hreal]
+  rw [hreal]
 
-/-- **Corollary 2.4**: number-field Jacobi theta transformation and
-generalized Riemann $\Xi$-integral representation. Since `numberFieldHInt K 1 x =
--\mathcal{H}_{K, 1}(x)`, negating both sides of the third conjunct recovers Corollary 2.4 of
-`arXiv:2610.21800v2` verbatim with prefactor $+4/\pi$. -/
+/-- **Corollary 2.4** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:336–345`,
+`arXiv:2610.21800v2`): number-field Jacobi theta transformation and generalized Riemann
+$\Xi$-integral representation. -/
 theorem numberField_jacobi_theta_transformation (K : Type*) [Field K] [NumberField K]
     {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (hαβ : α * β = 1) :
     numberFieldH K 1 (α : ℂ) = numberFieldH K 1 (β : ℂ) ∧
       numberFieldHInt K 1 (α : ℂ) = numberFieldHInt K 1 (β : ℂ) ∧
       numberFieldHInt K 1 (α : ℂ) =
-        (-(4 / Real.pi) : ℂ) *
+        ((4 / Real.pi : ℝ) : ℂ) *
           ∫ t in Set.Ioi (0 : ℝ),
             generalizedRiemannXi K ((t / 2 : ℝ) : ℂ) / ((1 + t ^ 2 : ℝ) : ℂ) *
               Complex.cos ((t / 2 * Real.log α : ℝ) : ℂ) := by
@@ -795,10 +793,7 @@ theorem numberField_jacobi_theta_transformation (K : Type*) [Field K] [NumberFie
   obtain ⟨hHInt_eq, hHInt_int⟩ := zetaPower_integral_eq_numberFieldHInt K 1 le_rfl hα hβ hαβ
   refine ⟨hH, hHInt_eq, ?_⟩
   rw [hHInt_int]
-  simp only [pow_one]
-  congr 1
-  push_cast
-  ring
+  simp only [Nat.sub_self, pow_zero, mul_one, pow_one]
 
 private lemma seriesTermH_rat_one_eq {x : ℝ} (hx : 0 < x) :
     seriesTermH ℚ 1 ((x : ℂ) ^ 2) =
@@ -830,60 +825,60 @@ private lemma seriesTermH_rat_one_eq {x : ℝ} (hx : 0 < x) :
   ring
 
 /-- Rational specialization of the positive-sign partner `numberFieldH ℚ 1 x` to the classical
-positive Jacobi theta sum `jacobiThetaH1 x = \sqrt{x} + (\sqrt{x})⁻¹ - \mathcal{H}_1(x)`. -/
+positive Jacobi theta sum. -/
 theorem numberFieldH_rat_one_eq {x : ℝ} (hx : 0 < x) :
-    numberFieldH ℚ 1 (x : ℂ) = (jacobiThetaH1 x : ℂ) := by
+    numberFieldH ℚ 1 (x : ℂ) =
+      ((Real.sqrt x * (1 + 2 * ∑' n : ℕ, Real.exp (-Real.pi * ((n + 1 : ℕ) : ℝ) ^ 2 * x ^ 2)) :
+          ℝ) : ℂ) := by
   rw [numberFieldH_one_eq ℚ hx, seriesTermH_rat_one_eq hx, absDiscr_rat, dedekindZetaResidueH_rat,
-    nrComplexPlaces_rat, jacobiThetaH1_def]
+    nrComplexPlaces_rat]
   simp only [one_mul, mul_one, pow_zero, div_one]
   push_cast
   ring
 
-/-- Rational specialization of `numberFieldHInt ℚ 1 x = -\mathcal{H}_1(x)` expressed in terms of
-`jacobiThetaH1 x` as `jacobiThetaH1 x - \sqrt{x} - (\sqrt{x})⁻¹` (Corollary 2.5). -/
+/-- Rational specialization of `numberFieldHInt ℚ 1 x = \mathcal{H}_{\mathbb{Q}, 1}(x)` to
+Hardy's Jacobi theta function `jacobiThetaH1 x = \mathcal{H}_1(x)` (Corollary 2.5). -/
 theorem numberFieldHInt_rat_one_eq {x : ℝ} (hx : 0 < x) :
-    numberFieldHInt ℚ 1 (x : ℂ) =
-      ((jacobiThetaH1 x - Real.sqrt x - (Real.sqrt x)⁻¹ : ℝ) : ℂ) := by
+    numberFieldHInt ℚ 1 (x : ℂ) = (jacobiThetaH1 x : ℂ) := by
   rw [numberFieldHInt_one_eq ℚ hx, seriesTermH_rat_one_eq hx, absDiscr_rat,
     dedekindZetaResidueH_rat, nrComplexPlaces_rat, jacobiThetaH1_def]
   simp only [Real.sqrt_one, mul_one, pow_zero, one_mul, one_div]
   push_cast
   ring
 
-/-- **Corollary 2.5** (`\label{F=Q, k=1}`, eq. `\eqref{Jacobi relation}`): Jacobi's theta
-transformation and Hardy's Riemann $\Xi$-integral representation for $\alpha\beta = 1$. Since
-`jacobiThetaH1 α - \sqrt{α} - \sqrt{β} = -\mathcal{H}_1(α)` relative to the paper's
-$\mathcal{H}_1(x) = \sqrt{x}(x^{-1} - 2\sum_{n=1}^\infty e^{-\pi n^2 x^2})$, negating both sides
-of the second conjunct recovers eq. `\eqref{Jacobi relation}` verbatim with prefactor $+4/\pi$. -/
+/-- **Corollary 2.5** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:347–349`, Eq. (1.3) at
+`...:142–144`, `arXiv:2610.21800v2`): Jacobi's theta transformation and Hardy's Riemann
+$\Xi$-integral representation for $\alpha\beta = 1$:
+$$\mathcal{H}_1(\alpha) = \mathcal{H}_1(\beta) =
+\frac{4}{\pi}\int_0^\infty \frac{\Xi(t/2)}{1 + t^2}\cos\!\left(\frac{t}{2}\log\alpha\right) dt.$$
+-/
 theorem jacobi_theta_transformation_and_integral {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hαβ : α * β = 1) :
     jacobiThetaH1 α = jacobiThetaH1 β ∧
-      ((jacobiThetaH1 α - Real.sqrt α - Real.sqrt β : ℝ) : ℂ) =
-        (-(4 / Real.pi) : ℂ) *
+      (jacobiThetaH1 α : ℂ) =
+        ((4 / Real.pi : ℝ) : ℂ) *
           ∫ t in Set.Ioi (0 : ℝ),
             generalizedRiemannXi ℚ ((t / 2 : ℝ) : ℂ) / ((1 + t ^ 2 : ℝ) : ℂ) *
               Complex.cos ((t / 2 * Real.log α : ℝ) : ℂ) := by
-  obtain ⟨hH, _, hInt⟩ := numberField_jacobi_theta_transformation ℚ hα hβ hαβ
-  rw [numberFieldH_rat_one_eq hα, numberFieldH_rat_one_eq hβ] at hH
+  obtain ⟨_, hHInt, hInt⟩ := numberField_jacobi_theta_transformation ℚ hα hβ hαβ
+  rw [numberFieldHInt_rat_one_eq hα, numberFieldHInt_rat_one_eq hβ] at hHInt
   rw [numberFieldHInt_rat_one_eq hα] at hInt
-  have hsqrt_inv : (Real.sqrt α)⁻¹ = Real.sqrt β :=
-    inv_eq_of_mul_eq_one_right (by rw [← Real.sqrt_mul hα.le, hαβ, Real.sqrt_one])
-  rw [hsqrt_inv] at hInt
-  exact ⟨Complex.ofReal_injective hH, hInt⟩
+  exact ⟨Complex.ofReal_injective hHInt, hInt⟩
 
 /-! ### 5. Corollaries 2.6 and 2.7: $k = 2$ and the Ramanujan–Koshliakov Formula -/
 
-/-- Closed form of `numberFieldHInt K 2 x = -\mathcal{H}_{K, 2}(x)` for positive real $x$
-(Corollary 2.6 of `arXiv:2610.21800v2`, negated sign convention). -/
+/-- Closed form of `numberFieldHInt K 2 x = \mathcal{H}_{K, 2}(x)` for positive real $x$
+(Corollary 2.6, `Number_field_extension_of_Ramanujan_id._Bansal.tex:359–360`, `arXiv:2610.21800v2`).
+-/
 theorem numberFieldHInt_two_eq (K : Type*) [Field K] [NumberField K] {x : ℝ} (hx : 0 < x) :
     numberFieldHInt K 2 (x : ℂ) =
-      (Real.sqrt x : ℂ) * seriesTermH K 2 ((x : ℂ) ^ 2) -
-        ((absDiscr K * dedekindZetaResidueH K ^ 2 /
-            ((2 * Real.pi) ^ (2 * nrComplexPlaces K) * Real.sqrt x) : ℝ) : ℂ) *
-          (2 * eulerKroneckerConst K +
-            Complex.log ((absDiscr K / (Real.pi ^ Module.finrank ℚ K * x) : ℝ) : ℂ) -
-            (Module.finrank ℚ K : ℂ) * (Real.eulerMascheroniConstant : ℂ) -
-            2 * ((nrRealPlaces K + nrComplexPlaces K : ℕ) : ℂ) * Complex.log 2) := by
+      ((absDiscr K * dedekindZetaResidueH K ^ 2 /
+          ((2 * Real.pi) ^ (2 * nrComplexPlaces K) * Real.sqrt x) : ℝ) : ℂ) *
+        (2 * (NumberField.eulerKroneckerConstant K : ℂ) +
+          Complex.log ((absDiscr K / (Real.pi ^ Module.finrank ℚ K * x) : ℝ) : ℂ) -
+          (Module.finrank ℚ K : ℂ) * (Real.eulerMascheroniConstant : ℂ) -
+          2 * ((nrRealPlaces K + nrComplexPlaces K : ℕ) : ℂ) * Complex.log 2) -
+        (Real.sqrt x : ℂ) * seriesTermH K 2 ((x : ℂ) ^ 2) := by
   rw [numberFieldHInt_def, cpow_half_of_nonneg' hx.le, ← Complex.ofReal_inv,
     residueTermH_two K (inv_pos.mpr hx), mul_sub, ← mul_assoc]
   congr 1
@@ -901,17 +896,17 @@ theorem numberFieldHInt_two_eq (K : Type*) [Field K] [NumberField K] {x : ℝ} (
     field_simp [hx.ne']
   rw [← Complex.ofReal_mul, hpref, hlogarg]
 
-/-- **Corollary 2.6** (`\label{Gen Koshliakov Formula}`, eq.
-`\eqref{Extended number field RK formula}`): number-field Ramanujan–Koshliakov transformation and
-generalized Riemann $\Xi$-integral representation. Since `numberFieldHInt K 2 x =
--\mathcal{H}_{K, 2}(x)`, negating both sides of the second conjunct recovers eq.
-`\eqref{Extended number field RK formula}` of `arXiv:2610.21800v2` verbatim with prefactor
-$-32/\pi$. -/
+/-- **Corollary 2.6** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:352–362`, Eq. (2.4),
+`arXiv:2610.21800v2`): number-field Ramanujan–Koshliakov transformation and generalized Riemann
+$\Xi$-integral representation:
+$$\mathcal{H}_{K, 2}(\alpha) = \mathcal{H}_{K, 2}(\beta) =
+-\frac{32}{\pi}\int_0^\infty \frac{\Xi_K^2(t/2)}{(1 + t^2)^2}
+\cos\!\left(\frac{t}{2}\log\alpha\right) dt.$$ -/
 theorem numberField_koshliakov_formula (K : Type*) [Field K] [NumberField K]
     {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (hαβ : α * β = 1) :
     numberFieldHInt K 2 (α : ℂ) = numberFieldHInt K 2 (β : ℂ) ∧
       numberFieldHInt K 2 (α : ℂ) =
-        ((32 / Real.pi : ℝ) : ℂ) *
+        ((-32 / Real.pi : ℝ) : ℂ) *
           ∫ t in Set.Ioi (0 : ℝ),
             generalizedRiemannXi K ((t / 2 : ℝ) : ℂ) ^ 2 / ((1 + t ^ 2 : ℝ) : ℂ) ^ 2 *
               Complex.cos ((t / 2 * Real.log α : ℝ) : ℂ) := by
@@ -920,7 +915,7 @@ theorem numberField_koshliakov_formula (K : Type*) [Field K] [NumberField K]
   rw [hInt]
   congr 1
   congr 1
-  ring
+  norm_num
 
 private lemma seriesTermH_rat_two_eq {x : ℝ} (hx : 0 < x) :
     seriesTermH ℚ 2 ((x : ℂ) ^ 2) =
@@ -947,14 +942,13 @@ private lemma seriesTermH_rat_two_eq {x : ℝ} (hx : 0 < x) :
   push_cast
   ring
 
-/-- Rational specialization of `numberFieldHInt ℚ 2 x = -\mathcal{H}_{\mathbb{Q}, 2}(x)` to the
-negated Ramanujan–Koshliakov function `ramanujanKoshliakovH2 x = -\mathcal{H}_2(x)`
-(Corollary 2.7 of `arXiv:2610.21800v2`). -/
+/-- Rational specialization of `numberFieldHInt ℚ 2 x = \mathcal{H}_{\mathbb{Q}, 2}(x)` to the
+Ramanujan–Koshliakov function `ramanujanKoshliakovH2 x = \mathcal{H}_2(x)` (Corollary 2.7). -/
 theorem numberFieldHInt_rat_two_eq {x : ℝ} (hx : 0 < x) :
     numberFieldHInt ℚ 2 (x : ℂ) = (ramanujanKoshliakovH2 x : ℂ) := by
   rw [numberFieldHInt_two_eq ℚ hx, seriesTermH_rat_two_eq hx, absDiscr_rat,
     dedekindZetaResidueH_rat, nrRealPlaces_rat, nrComplexPlaces_rat, Module.finrank_self ℚ,
-    eulerKroneckerConst_rat, ramanujanKoshliakovH2_def]
+    NumberField.eulerKroneckerConstant_rat, ramanujanKoshliakovH2_def]
   simp only [one_pow, mul_one, mul_zero, pow_zero, one_mul, pow_one, add_zero, Nat.cast_one]
   have hlog :
       Complex.log ((1 / (Real.pi * x) : ℝ) : ℂ) - 2 * Complex.log 2 =
@@ -992,16 +986,17 @@ theorem numberFieldHInt_rat_two_eq {x : ℝ} (hx : 0 < x) :
   push_cast
   ring
 
-/-- **Corollary 2.7** (`\label{Gen Koshliakov Formula by Dixit}`, eq.
-`\eqref{Extended Koshliakov formula}`): Dixit's extended Ramanujan–Koshliakov formula for
-$\alpha, \beta > 0$ with $\alpha\beta = 1$. Since `ramanujanKoshliakovH2 x = -\mathcal{H}_2(x)`,
-negating both sides of the second conjunct recovers eq. `\eqref{Extended Koshliakov formula}` of
-`arXiv:2610.21800v2` verbatim with prefactor $-32/\pi$. -/
+/-- **Corollary 2.7** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:365–367`, Eq. (1.4) at
+`...:155–157`, `arXiv:2610.21800v2`): Dixit's extended Ramanujan–Koshliakov formula for
+$\alpha, \beta > 0$ with $\alpha\beta = 1$:
+$$\mathcal{H}_2(\alpha) = \mathcal{H}_2(\beta) =
+-\frac{32}{\pi}\int_0^\infty \frac{\Xi^2(t/2)}{(1 + t^2)^2}
+\cos\!\left(\frac{t}{2}\log\alpha\right) dt.$$ -/
 theorem dixit_extended_ramanujan_koshliakov {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hαβ : α * β = 1) :
     (ramanujanKoshliakovH2 α : ℂ) = (ramanujanKoshliakovH2 β : ℂ) ∧
       (ramanujanKoshliakovH2 α : ℂ) =
-        ((32 / Real.pi : ℝ) : ℂ) *
+        ((-32 / Real.pi : ℝ) : ℂ) *
           ∫ t in Set.Ioi (0 : ℝ),
             generalizedRiemannXi ℚ ((t / 2 : ℝ) : ℂ) ^ 2 / ((1 + t ^ 2 : ℝ) : ℂ) ^ 2 *
               Complex.cos ((t / 2 * Real.log α : ℝ) : ℂ) := by

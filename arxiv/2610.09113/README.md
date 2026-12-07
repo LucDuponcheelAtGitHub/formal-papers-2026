@@ -1,5 +1,7 @@
 # Finite-dimensional normed spaces without small-norm hyperplane projections (`arXiv:2610.09113`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Tomasz Kobos's preprint *"Finite-dimensional normed
 spaces without small-norm hyperplane projections"*.
 
@@ -10,7 +12,7 @@ spaces without small-norm hyperplane projections"*.
 - **Copyright**: Copyright © 2026 Tomasz Kobos (retained under the Creative Commons Attribution
   4.0 International license)
 - **Source**: [https://arxiv.org/abs/2610.09113](https://arxiv.org/abs/2610.09113)
-  (`arXiv:2610.09113`, 2026-10-06, `arXiv math.FA`; compiled LaTeX source file
+  (`arXiv:2610.09113v1`, 2026-10-06, `arXiv math.FA`; compiled LaTeX source file
   `UniformLowerBoundVer2.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)

@@ -1,16 +1,18 @@
 # Graph-Based ECG Synthesis with Activation-Consistency Certification and Diagnostics-Aware Morphology Curation
 
-Lean 4 formalization of the mathematical framework, Bellman activation-consistency certificates, heart-torso volume-conductor forward pipeline, solver backends, and diagnostics-aware curation metrics from Yongjun Yoo, *Graph-Based ECG Synthesis with Activation-Consistency Certification and Diagnostics-Aware Morphology Curation* (`arXiv:2606.26580v1`, `arXiv:2606.26580v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical framework, Bellman activation-consistency certificates, heart-torso volume-conductor forward pipeline, solver backends, and diagnostics-aware curation metrics from Yongjun Yoo, *Graph-Based ECG Synthesis with Activation-Consistency Certification and Diagnostics-Aware Morphology Curation* (`arXiv:2606.26580v2`, `arXiv:2606.26580v2`).
 
 ## Formalization Notes
 
-The notes below record a mathematical statement discrepancy identified while formalizing Yongjun Yoo, *Graph-Based ECG Synthesis with Activation-Consistency Certification and Diagnostics-Aware Morphology Curation* (`arXiv:2606.26580v1`, `arXiv:2606.26580v1`), together with a compiling counterexample and sharp amended statements.
+The notes below record a mathematical statement discrepancy identified while formalizing Yongjun Yoo, *Graph-Based ECG Synthesis with Activation-Consistency Certification and Diagnostics-Aware Morphology Curation* (`arXiv:2606.26580v2`, `arXiv:2606.26580v2`), together with a compiling counterexample and sharp amended statements.
 
 ### 1. Two-Sided Bellman Comparison Bound (`thm:comparison`, `eq:comparison`, and `prop:supp_affine_comparison`)
 
 #### Compiled source statement
 
-In `arXiv:2606.26580v1`, `sections/02_methods.tex` (Theorem 2, Eq. `\label{eq:comparison}`) and `sections/s1_proofs.tex` (lines 230–237) state:
+In `arXiv:2606.26580v2`, `sections/02_methods.tex` (Theorem 2, Eq. `\label{eq:comparison}`) and `sections/s1_proofs.tex` (lines 230–237) state:
 
 > Let $x \in X$ satisfy $\delta_{\mathrm{Bell}}(x) \le \delta$, and assume the greedy predecessor graph of $x$ is acyclic. Then $\|x - T\|_\infty \le m_{\max} \cdot \delta$, where $m_{\max}$ is the maximum greedy depth of $x$.
 
@@ -50,7 +52,7 @@ Scaling by $\alpha > 0$ and shifting by $\beta \in \mathbb{R}$ similarly refutes
 - **Title**: *Graph-Based ECG Synthesis with Activation-Consistency Certification and Diagnostics-Aware Morphology Curation*
 - **Author(s)**: Yongjun Yoo
 - **Copyright**: Copyright © 2026 Yongjun Yoo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.26580 (`arXiv:2606.26580v1`, `arXiv:2606.26580v1`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2606.26580 (`arXiv:2606.26580v2`, `arXiv:2606.26580v2`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

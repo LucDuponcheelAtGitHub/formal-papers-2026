@@ -15,12 +15,12 @@ public import Papers.arxiv_2607_05345.Defs
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# Symmetric Two-State Continuous-Time Flip Semigroup Witness (`arXiv:2607.05345v1`)
+# Symmetric Two-State Continuous-Time Flip Semigroup Witness (`arXiv:2607.05345v2`)
 
 Concrete non-degenerate continuous-time two-state flip semigroup on `Bool` witnessing
 `Papers.arxiv_2607_05345.IsGeneratorAlgebra` with sharp Poincaré constant $2$, Bakry–Émery
 curvature $2$, and initial sub-commutation constant $\psi(0) = 1$, for Francesco Pedrotti and
-Justin Salez, *The local product condition implies cutoff* (`arXiv:2607.05345v1`).
+Justin Salez, *The local product condition implies cutoff* (`arXiv:2607.05345v2`).
 
 ## Main declarations
 
@@ -36,8 +36,8 @@ Justin Salez, *The local product condition implies cutoff* (`arXiv:2607.05345v1`
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2607.05345v1`):
-* Section 1 standing assumptions (lines 90–95) and Section 2 definitions (`\label{def:PI}`,
+In `main.tex` (`arXiv:2607.05345v2`):
+* Section 1 standing assumptions (lines 90–95) and Section 2 definitions (Eq. (3),
   lines 179, 253, 275, 283): non-degenerate finite-state
   realization of `IsGeneratorAlgebra`, `poincareConst`, `subCommConst`, `HasCurvatureBound`, and
   `bakryEmeryCurvature`.
@@ -47,7 +47,7 @@ In `main.tex` (`arXiv:2607.05345v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal Topology ProbabilityTheory
@@ -61,9 +61,9 @@ $\frac{1}{2}(1 - e^{-2 \max(t, 0)})$ and keeping $b$ unchanged with complementar
 noncomputable def boolFlipSemigroup (t : ℝ) : Kernel Bool Bool :=
   boolFlipKernel ((1 - Real.exp (-2 * max t 0)) / 2)
 lemma boolFlipSemigroup_def (t : ℝ) :
-    boolFlipSemigroup t = boolFlipKernel ((1 - Real.exp (-2 * max t 0)) / 2) := rfl
+    boolFlipSemigroup t = boolFlipKernel ((1 - Real.exp (-2 * max t 0)) / 2) := by rfl
 @[simp, grind =] lemma boolFlipSemigroup_apply (t : ℝ) (b : Bool) :
-    boolFlipSemigroup t b = boolFlipKernel ((1 - Real.exp (-2 * max t 0)) / 2) b := rfl
+    boolFlipSemigroup t b = boolFlipKernel ((1 - Real.exp (-2 * max t 0)) / 2) b := by rfl
 
 private lemma boolFlipRate_bounds (t : ℝ) :
     0 ≤ (1 - Real.exp (-2 * max t 0)) / 2 ∧ (1 - Real.exp (-2 * max t 0)) / 2 ≤ 1 := by
@@ -78,7 +78,7 @@ noncomputable def boolUniformMeasure : Measure Bool :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac false + (1 / 2 : ℝ≥0∞) • Measure.dirac true
 lemma boolUniformMeasure_def :
     boolUniformMeasure =
-      (1 / 2 : ℝ≥0∞) • Measure.dirac false + (1 / 2 : ℝ≥0∞) • Measure.dirac true := rfl
+      (1 / 2 : ℝ≥0∞) • Measure.dirac false + (1 / 2 : ℝ≥0∞) • Measure.dirac true := by rfl
 
 /-- `boolUniformMeasure` is a probability measure on `Bool`. -/
 instance instIsProbabilityMeasureBoolUniformMeasure :
@@ -91,9 +91,10 @@ instance instIsProbabilityMeasureBoolUniformMeasure :
 
 /-- Continuous-time flip generator $(L f)(b) = f(\neg b) - f(b)$ on `Bool`. -/
 def boolFlipGenerator (f : Bool → ℝ) (b : Bool) : ℝ := f (!b) - f b
-lemma boolFlipGenerator_def (f : Bool → ℝ) : boolFlipGenerator f = fun b ↦ f (!b) - f b := rfl
+lemma boolFlipGenerator_def (f : Bool → ℝ) :
+    boolFlipGenerator f = fun b ↦ f (!b) - f b := by rfl
 @[simp, grind =] lemma boolFlipGenerator_apply (f : Bool → ℝ) (b : Bool) :
-    boolFlipGenerator f b = f (!b) - f b := rfl
+    boolFlipGenerator f b = f (!b) - f b := by rfl
 
 /-- `boolFlipSemigroup` is a continuous-time Markov semigroup on `Bool`. -/
 theorem isMarkovSemigroup_boolFlipSemigroup : IsMarkovSemigroup boolFlipSemigroup := by
@@ -169,14 +170,14 @@ theorem isGeneratorAlgebra_boolFlipSemigroup :
     obtain ⟨M, hM⟩ := (isBoundedMeasurable_of_bool u).exists_abs_le
     exact memLp_top_of_bound Measurable.of_discrete.aestronglyMeasurable M
       (Eventually.of_forall fun b ↦ (Real.norm_eq_abs _).trans_le (hM b))
+  rw [isGeneratorAlgebra_iff]
   refine ⟨isMarkovSemigroup_boolFlipSemigroup, inferInstance,
     fun t _ ↦ invariant_boolFlipSemigroup_boolUniformMeasure t,
     fun f _ ↦ ⟨Measurable.of_discrete, hmemLp_bool f⟩,
     fun f _ ↦ ⟨Measurable.of_discrete, (hmemLp_bool (boolFlipGenerator f)).mono_exponent le_top,
       ?_⟩,
     fun _ _ _ _ ↦ Algebra.mem_top,
-    fun g _ ε hε ↦ ⟨g, Algebra.mem_top, by simp [ENNReal.ofReal_pos.mpr hε]⟩,
-    fun f _ ↦ hmemLp_bool (carreDuChamp boolFlipGenerator f)⟩
+    fun g _ ε hε ↦ ⟨g, Algebra.mem_top, by simp [ENNReal.ofReal_pos.mpr hε]⟩⟩
   let φ : ℝ → ℝ := fun t ↦ (1 - Real.exp (-2 * t)) / (2 * t) - 1
   have hφ_tend : Tendsto φ (𝓝[>] 0) (𝓝 0) := by
     have hd : HasDerivAt (fun t : ℝ ↦ Real.exp (-2 * t)) (-2) 0 := by
@@ -244,9 +245,10 @@ theorem exists_not_carreDuChamp_boolFlipGenerator_ae_zero :
 theorem bakryEmeryCurvature_boolFlipGenerator :
     bakryEmeryCurvature boolFlipGenerator boolUniformMeasure ⊤ = ((2 : ℝ) : EReal) := by
   refine le_antisymm (bakryEmeryCurvature_le_iff.mpr fun κ hκ ↦ ?_)
-    (coe_le_bakryEmeryCurvature fun f _ ↦ Eventually.of_forall fun b ↦ ?_)
+    (coe_le_bakryEmeryCurvature (hasCurvatureBound_iff.mpr fun f _ ↦
+      Eventually.of_forall fun b ↦ ?_))
   · let f : Bool → ℝ := fun b ↦ if b then 1 else 0
-    have hae := hκ f Algebra.mem_top
+    have hae := hasCurvatureBound_iff.mp hκ f Algebra.mem_top
     rw [Filter.Eventually, mem_ae_iff] at hae
     have hfalse : κ * carreDuChamp boolFlipGenerator f false ≤
         iterCarreDuChamp boolFlipGenerator f false := by
@@ -297,8 +299,10 @@ theorem poincareConst_boolFlipGenerator :
       Bool.not_false, Bool.not_true, hhalf, ← ENNReal.ofReal_mul (by norm_num),
       ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_add (by positivity) (by positivity)]
     congr 1; ring
-  refine le_antisymm (sSup_le fun c hc ↦ ?_) (le_poincareConst_iff.mpr fun f _ ↦ ?_)
-  · have h1 := hc (fun b ↦ if b then 1 else 0) Algebra.mem_top
+  refine le_antisymm ?_ (le_poincareConst_iff.mpr fun f _ ↦ ?_)
+  · rw [poincareConst_def]
+    refine sSup_le fun c hc ↦ ?_
+    have h1 := hc (fun b ↦ if b then 1 else 0) Algebra.mem_top
     rw [hev, hΓ] at h1; norm_num at h1
     have h4 : ENNReal.ofReal (1 / 4 : ℝ) = (4 : ℝ≥0∞)⁻¹ := by
       rw [one_div, ENNReal.ofReal_inv_of_pos (by norm_num), ENNReal.ofReal_ofNat]

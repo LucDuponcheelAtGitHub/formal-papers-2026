@@ -31,7 +31,7 @@ normalization theorems (`ATrans.tex` Section 3.1, `prop:casesUndecidable`, lines
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 3.1, lines 695--703).
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 3.1, lines 695--703).
 
 ## Formalization Notes
 

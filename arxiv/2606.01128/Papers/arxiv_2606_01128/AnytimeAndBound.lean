@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tehila Dahan, Bassel Hamoud, Roie Reshef,
    Martin Jaggi, Kfir Y. Levy, "Local MixVR: Breaking the Communication-Sample Dependence in
-   Distributed Learning", arXiv:2606.01128, https://arxiv.org/abs/2606.01128. Original paper
+   Distributed Learning", arXiv:2606.01128v1, https://arxiv.org/abs/2606.01128. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,14 +12,14 @@ module
 -/
 
 public import Papers.arxiv_2606_01128.Defs
-public import Papers.arxiv_2606_01128.Smoothness
+import Papers.arxiv_2606_01128.Smoothness
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Anytime averaging and descent bounds (`arXiv:2606.01128`, Lemmas C.3 & D.1)
+# Anytime averaging and descent bounds (`arXiv:2606.01128v1`, Lemmas C.3 & D.1)
 
 This module proves the pathwise anytime-averaging bound (**Lemma C.3**, `lem:anytime`,
 `main.tex:779-852`), its co-coercive refinement for convex `L`-smooth objectives, and the

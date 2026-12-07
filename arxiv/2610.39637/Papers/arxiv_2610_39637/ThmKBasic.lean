@@ -16,11 +16,16 @@ public import PaperLib.Dynamics.Ergodic.FurstenbergCorrespondence
 public import Mathlib.Algebra.Group.AddChar
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.MeasureTheory.Group.Circle
 public import Mathlib.MeasureTheory.Measure.Support
 
+import Mathlib.Algebra.Module.CharacterModule
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.MeasureTheory.Group.Integral
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
+import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.Metrizable.Urysohn
 
@@ -30,16 +35,17 @@ import Mathlib.Topology.Metrizable.Urysohn
 Formalizes Subsection 2.3 (`sections/thmK.tex`, lines 204–340) of Shisheng Li and Yong Su,
 *Solutions to several problems on infinite sumset configurations* (`arXiv:2610.39637v1`), proved
 unconditionally under standard Lean axioms on canonical `Mathlib` and `PaperLib` carriers:
-Lemma `\label{K:lem:folner-grow}`, generic-point facts `\label{K:G1}`–`\label{K:G4}`,
+Lemma 2.5, generic-point facts (G1)–(G4),
 `IsBoundedMeasurable` (including `IsBoundedMeasurable.norm_integral_le`), $L^2$ Cauchy–Schwarz,
-double-average vanishing, `IsWeaklyMixingFunction`, and Lemma `\label{K:lem:wiener}` parts (a)–(d).
+double-average vanishing, `IsWeaklyMixingFunction`, the compact dual group `DualGroup Γ`,
+the Bochner–Herglotz spectral measure `spectralMeasure ν f`, and Lemma 2.6 parts (a)–(d).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory Set
 open scoped ComplexConjugate ENNReal InnerProductSpace Topology
@@ -64,11 +70,8 @@ theorem norm_folnerSumAvg_sq_le [SeminormedAddCommGroup E] [NormedSpace ℝ E] (
 theorem folnerRelDensity_eq_folnerSumAvg (F : Finset ι) (A : Set ι) :
     AddCommGroup.folnerRelDensity F A = folnerSumAvg F (A.indicator fun _ ↦ (1 : ℝ)) :=
   (folnerSumAvg_indicator_one F A).symm
-theorem folnerSumAvg_ofReal (F : Finset ι) (f : ι → ℝ) :
-    folnerSumAvg F (fun i ↦ ((f i : ℝ) : ℂ)) = ((folnerSumAvg F f : ℝ) : ℂ) := by
-  simp [folnerSumAvg_def, Complex.ofReal_sum]
-theorem folnerSumAvg_comm {κ : Type*} [AddCommMonoid E] [Module ℝ E] (F : Finset ι) (H : Finset κ)
-    (g : ι → κ → E) : folnerSumAvg F (fun i ↦ folnerSumAvg H (fun j ↦ g i j)) =
+private lemma folnerSumAvg_comm {κ : Type*} [AddCommMonoid E] [Module ℝ E] (F : Finset ι)
+    (H : Finset κ) (g : ι → κ → E) : folnerSumAvg F (fun i ↦ folnerSumAvg H (fun j ↦ g i j)) =
       folnerSumAvg H (fun j ↦ folnerSumAvg F (fun i ↦ g i j)) := by
   simp only [folnerSumAvg_def, ← Finset.smul_sum]; rw [Finset.sum_comm, smul_comm]
 theorem folnerSumAvg_mul_conj_folnerSumAvg (H : Finset ι) (a : ι → ℂ) :
@@ -83,7 +86,7 @@ theorem folnerSumAvg_image_add_right {Γ : Type*} [AddGroup Γ] [DecidableEq Γ]
     folnerSumAvg (F.image (· + c)) f = folnerSumAvg F (fun γ ↦ f (γ + c)) := by
   rw [folnerSumAvg_def, folnerSumAvg_def, Finset.sum_image fun _ _ _ _ h ↦ add_right_cancel h,
     Finset.card_image_of_injective _ (add_left_injective c)]
-theorem folnerSumAvg_comp_sub {Γ : Type*} [AddGroup Γ] [AddCommMonoid E] [Module ℝ E]
+private lemma folnerSumAvg_comp_sub {Γ : Type*} [AddGroup Γ] [AddCommMonoid E] [Module ℝ E]
     (F : Finset Γ) (f : Γ → E) (δ : Γ) : folnerSumAvg F (fun γ ↦ f (γ - δ)) =
       folnerSumAvg (F.map (Equiv.addRight (-δ)).toEmbedding) f := by
   simp [folnerSumAvg_def, sub_eq_add_neg]
@@ -94,7 +97,7 @@ end FolnerSumAvgProps
 section FolnerSeqProps
 variable {Γ : Type*} [AddCommGroup Γ]
 
-theorem isFolnerSeq_card_pos {Φ : ℕ → Finset Γ} (hΦ : AddCommGroup.IsFolnerSeq Φ) (N : ℕ) :
+private lemma isFolnerSeq_card_pos {Φ : ℕ → Finset Γ} (hΦ : AddCommGroup.IsFolnerSeq Φ) (N : ℕ) :
     (0 : ℝ) < (Φ N).card := Nat.cast_pos.mpr (hΦ.nonempty N).card_pos
 theorem isFolnerSeq_image_add_const [DecidableEq Γ] {Φ : ℕ → Finset Γ}
     (hΦ : AddCommGroup.IsFolnerSeq Φ) (h : Γ) :
@@ -159,8 +162,8 @@ theorem tendsto_folnerSumAvg_shift_sub {E : Type*} [NormedAddCommGroup E] [Norme
   have hlim := (tendsto_folner_sdiff_div hΦ g).const_mul (2 * B); rw [mul_zero] at hlim
   exact squeeze_zero (fun _ ↦ norm_nonneg _)
     (fun N ↦ norm_folnerSumAvg_shift_sub_le (Φ N) (hΦ.nonempty N) f hB g) hlim
-theorem tendsto_folnerSumAvg_add_right_sub {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {Φ : ℕ → Finset Γ} (hΦ : AddCommGroup.IsFolnerSeq Φ) (f : Γ → E) {B : ℝ}
+private lemma tendsto_folnerSumAvg_add_right_sub {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {Φ : ℕ → Finset Γ} (hΦ : AddCommGroup.IsFolnerSeq Φ) (f : Γ → E) {B : ℝ}
     (hB : ∀ γ, ‖f γ‖ ≤ B) (g : Γ) :
     Tendsto (fun N ↦ folnerSumAvg (Φ N) (fun γ ↦ f (γ + g)) - folnerSumAvg (Φ N) f)
       atTop (𝓝 0) := by
@@ -390,14 +393,6 @@ theorem closure_orbit_subset_of_mem_closure_orbit [ContinuousConstVAdd Γ Y] {w 
   have hx' := image_closure_subset_closure_image (f := (γ +ᵥ ·))
     (s := Set.range fun δ : Γ ↦ δ +ᵥ w) (continuous_const_vadd γ) ⟨x, hx, rfl⟩
   refine closure_mono ?_ hx'; rintro _ ⟨_, ⟨δ, rfl⟩, rfl⟩; exact ⟨γ + δ, add_vadd γ δ w⟩
-/-- Fact `(G4)`: for an ergodic probability measure on a compact metrizable `Γ`-system, every
-Følner sequence admits a subsequence along which `ν`-almost every point is generic. -/
-theorem lem_generic_subseq_ae [CompactSpace Y] [TopologicalSpace.MetrizableSpace Y]
-    [MeasurableSpace Y] [BorelSpace Y] [ContinuousConstVAdd Γ Y] (ν : Measure Y)
-    [IsProbabilityMeasure ν] [ErgodicVAdd Γ Y ν] {Φ : ℕ → Finset Γ}
-    (hΦ : AddCommGroup.IsFolnerSeq Φ) :
-    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ᵐ y ∂ν, IsFolnerGeneric ν (Φ ∘ φ) y :=
-  MeasureTheory.exists_subseq_ae_isFolnerGeneric ν hΦ
 end GenericGroup
 
 /-! ### 4. Bounded measurable complex functions -/
@@ -405,6 +400,7 @@ end GenericGroup
 section BoundedMeasurable
 /-- A complex-valued function `f : Y → ℂ` is bounded measurable if it is measurable and uniformly
 bounded in norm. -/
+@[expose]
 def IsBoundedMeasurable {Y : Type*} [MeasurableSpace Y] (f : Y → ℂ) : Prop :=
   Measurable f ∧ ∃ C : ℝ, ∀ y, ‖f y‖ ≤ C
 theorem isBoundedMeasurable_def {Y : Type*} [MeasurableSpace Y] (f : Y → ℂ) :
@@ -540,6 +536,7 @@ theorem integral_norm_add_sq_le {f g : Y → ℂ} (hf : MemLp f 2 μ) (hg : MemL
     ((hf2.const_mul _).add (hg2.const_mul _)) (.of_forall fun y ↦ ?_)
   nlinarith [norm_add_le (f y) (g y), sq_nonneg (‖f y‖ - ‖g y‖), norm_nonneg (f y + g y)]
 /-- Koopman matrix coefficient / self-correlation `⟨v ∘ T^β, v⟩_μ = ∫ v(β +ᵥ y) conj(v y) dμ`. -/
+@[expose]
 noncomputable def koopmanCorr [VAdd Γ Y] (μ : Measure Y) (v : Y → ℂ) (β : Γ) : ℂ :=
   ∫ y, v (β +ᵥ y) * conj (v y) ∂μ
 theorem koopmanCorr_def [VAdd Γ Y] (μ : Measure Y) (v : Y → ℂ) (β : Γ) :
@@ -638,6 +635,7 @@ end WienerAB
 section WeakMixingDefs
 /-- A function `v : Y → ℂ` is weakly mixing for `(Y, μ)` under `Γ` if its Koopman self-correlations
 have vanishing Cesàro averages along every Følner sequence in `Γ`. -/
+@[expose]
 def IsWeaklyMixingFunction (Γ : Type*) [AddCommGroup Γ] {Y : Type*} [MeasurableSpace Y]
     [AddAction Γ Y] (μ : Measure Y) (v : Y → ℂ) : Prop :=
   ∀ Θ : ℕ → Finset Γ, AddCommGroup.IsFolnerSeq Θ →
@@ -670,6 +668,7 @@ variable {Γ Y : Type*} [AddCommGroup Γ] [MeasurableSpace Y] [AddAction Γ Y]
   [MeasurableConstVAdd Γ Y]
 
 /-- Twisted Koopman linear isometry `V_γ = conj(ψ γ) • U_γ` on `Lp ℂ 2 ν`. -/
+@[expose]
 noncomputable def twistedKoopmanIsometry (ν : Measure Y) [VAddInvariantMeasure Γ Y ν]
     (ψ : AddChar Γ Circle) (γ : Γ) : Lp ℂ 2 ν →ₗᵢ[ℂ] Lp ℂ 2 ν where
   toLinearMap := conj (ψ γ : ℂ) •
@@ -965,5 +964,473 @@ theorem lem_wiener_d (ν : Measure Y) [SigmaFinite ν] [VAddInvariantMeasure Γ 
       atTop (𝓝 0) :=
   (isWeaklyMixingFunction_of_ortho_eigenfunction ν hf hortho).tendsto_corr_memLp hf hg hΘ
 end WienerCDAndWeakMixing
+
+/-! ### 7. Compact dual group `DualGroup` and Bochner–Herglotz spectral measure `σ_f` -/
+
+section SpectralMeasure
+
+/-- The closed subgroup of homomorphisms `Γ → Circle` inside the product space `Γ → Circle`. -/
+@[expose]
+def dualGroupSubgroup (Γ : Type*) [AddCommGroup Γ] : Subgroup (Γ → Circle) where
+  carrier := {ψ : Γ → Circle | ψ 0 = 1 ∧ ∀ a b : Γ, ψ (a + b) = ψ a * ψ b}
+  mul_mem' {ψ₁ ψ₂} h₁ h₂ :=
+    ⟨by simp [h₁.1, h₂.1], fun a b ↦ by simp [h₁.2, h₂.2, mul_mul_mul_comm]⟩
+  one_mem' := ⟨rfl, fun _ _ ↦ (one_mul 1).symm⟩
+  inv_mem' {ψ} h := ⟨by simp [h.1], fun a b ↦ by simp [h.2, mul_comm]⟩
+
+/-- The Pontryagin dual group `Γ̂` of a discrete abelian group `Γ`, realized as the compact
+closed subgroup of homomorphisms `Γ → Circle` inside `Γ → Circle`. -/
+abbrev DualGroup (Γ : Type*) [AddCommGroup Γ] : Type _ := ↥(dualGroupSubgroup Γ)
+
+theorem isClosed_dualGroupSubgroup (Γ : Type*) [AddCommGroup Γ] :
+    IsClosed (dualGroupSubgroup Γ : Set (Γ → Circle)) := by
+  have heq : (dualGroupSubgroup Γ : Set (Γ → Circle)) =
+      {ψ : Γ → Circle | ψ 0 = 1} ∩
+        ⋂ a : Γ, ⋂ b : Γ, {ψ : Γ → Circle | ψ (a + b) = ψ a * ψ b} := by
+    ext ψ; simp [dualGroupSubgroup]
+  rw [heq]
+  refine (isClosed_eq (continuous_apply 0) continuous_const).inter <|
+    isClosed_iInter fun a ↦ isClosed_iInter fun b ↦
+      isClosed_eq (continuous_apply (a + b)) ((continuous_apply a).mul (continuous_apply b))
+
+instance instCompactSpaceDualGroup (Γ : Type*) [AddCommGroup Γ] :
+    CompactSpace (DualGroup Γ) :=
+  isCompact_iff_compactSpace.mp (isClosed_dualGroupSubgroup Γ).isCompact
+
+instance instSecondCountableTopologyDualGroup (Γ : Type*) [AddCommGroup Γ] [Countable Γ] :
+    SecondCountableTopology (DualGroup Γ) :=
+  TopologicalSpace.Subtype.secondCountableTopology (dualGroupSubgroup Γ : Set (Γ → Circle))
+
+instance instBorelSpaceDualGroup (Γ : Type*) [AddCommGroup Γ] [Countable Γ] :
+    BorelSpace (DualGroup Γ) :=
+  Subtype.borelSpace _
+
+/-- View an element `ψ : DualGroup Γ` as an additive character `AddChar Γ Circle`. -/
+@[expose]
+def DualGroup.toAddChar {Γ : Type*} [AddCommGroup Γ] (ψ : DualGroup Γ) : AddChar Γ Circle where
+  toFun := ψ.1
+  map_zero_eq_one' := ψ.2.1
+  map_add_eq_mul' := ψ.2.2
+
+/-- View an additive character `ψ : AddChar Γ Circle` as an element of `DualGroup Γ`. -/
+@[expose]
+def DualGroup.ofAddChar {Γ : Type*} [AddCommGroup Γ] (ψ : AddChar Γ Circle) : DualGroup Γ :=
+  ⟨ψ, ψ.map_zero_eq_one, ψ.map_add_eq_mul⟩
+
+@[simp]
+lemma DualGroup.toAddChar_ofAddChar {Γ : Type*} [AddCommGroup Γ] (ψ : AddChar Γ Circle) :
+    (DualGroup.ofAddChar ψ).toAddChar = ψ := rfl
+
+@[simp]
+lemma DualGroup.ofAddChar_toAddChar {Γ : Type*} [AddCommGroup Γ] (ψ : DualGroup Γ) :
+    DualGroup.ofAddChar ψ.toAddChar = ψ := rfl
+
+lemma DualGroup.continuous_eval {Γ : Type*} [AddCommGroup Γ] (γ : Γ) :
+    Continuous (fun ψ : DualGroup Γ ↦ (ψ.1 γ : ℂ)) :=
+  continuous_subtype_val.comp ((continuous_apply γ).comp continuous_subtype_val)
+
+private lemma DualGroup.map_neg {Γ : Type*} [AddCommGroup Γ] (ψ : DualGroup Γ) (γ : Γ) :
+    ψ.1 (-γ) = (ψ.1 γ)⁻¹ := by
+  have h := ψ.2.2 (-γ) γ
+  rw [neg_add_cancel, ψ.2.1] at h
+  exact eq_inv_of_mul_eq_one_left h.symm
+
+private lemma DualGroup.conj_apply {Γ : Type*} [AddCommGroup Γ] (ψ : DualGroup Γ) (γ : Γ) :
+    conj (ψ.1 γ : ℂ) = (ψ.1 (-γ) : ℂ) := by
+  rw [DualGroup.map_neg, Circle.coe_inv_eq_conj]
+
+private noncomputable def ratAddCircleToReal : AddCircle (1 : ℚ) →+ AddCircle (1 : ℝ) :=
+  QuotientAddGroup.lift (AddSubgroup.zmultiples (1 : ℚ))
+    ((QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℝ))).comp (Rat.castHom ℝ))
+    (fun q hq ↦ by
+      rcases AddSubgroup.mem_zmultiples_iff.mp hq with ⟨k, rfl⟩
+      change (QuotientAddGroup.mk ((k • (1 : ℚ) : ℚ) : ℝ) : AddCircle (1 : ℝ)) = 0
+      rw [AddCircle.coe_eq_zero_iff]
+      exact ⟨k, by simp⟩)
+
+private lemma exists_dualGroup_apply_ne_one {Γ : Type*} [AddCommGroup Γ] {a : Γ} (ha : a ≠ 0) :
+    ∃ ψ : DualGroup Γ, ψ.1 a ≠ 1 := by
+  obtain ⟨c, hc⟩ := CharacterModule.exists_character_apply_ne_zero_of_ne_zero ha
+  refine ⟨⟨fun γ ↦ AddCircle.toCircle (ratAddCircleToReal (c γ)), ?_, ?_⟩, ?_⟩
+  · simp [map_zero]
+  · intro x y; simp [map_add, AddCircle.toCircle_add]
+  · intro h1
+    apply hc
+    have h0 : ratAddCircleToReal (c a) = 0 :=
+      AddCircle.injective_toCircle one_ne_zero (h1.trans AddCircle.toCircle_zero.symm)
+    rcases QuotientAddGroup.mk_surjective (c a) with ⟨q, hq⟩
+    rw [← hq] at h0 ⊢
+    change (QuotientAddGroup.mk (q : ℝ) : AddCircle (1 : ℝ)) = 0 at h0
+    rcases (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp h0 with ⟨k, hk⟩
+    have hkq : (k : ℚ) = q := Rat.cast_injective (α := ℝ) (by simpa using hk)
+    exact (AddCircle.coe_eq_zero_iff (1 : ℚ)).mpr ⟨k, by simp [hkq]⟩
+
+private lemma continuous_finsetSum_complex {X ι : Type*} [TopologicalSpace X] (s : Finset ι)
+    {f : ι → X → ℂ} (hf : ∀ i ∈ s, Continuous (f i)) :
+    Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using continuous_const
+  | insert a s ha ih =>
+    have heq : (fun x ↦ ∑ i ∈ insert a s, f i x) = f a + fun x ↦ ∑ i ∈ s, f i x := by
+      ext x; simp [Finset.sum_insert ha]
+    rw [heq]
+    exact (hf a (Finset.mem_insert_self _ _)).add
+      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
+private lemma integral_dualGroup_haar {Γ : Type*} [AddCommGroup Γ] [Countable Γ] (γ : Γ)
+    [Decidable (γ = 0)] :
+    ∫ ψ : DualGroup Γ, (ψ.1 γ : ℂ)
+      ∂(Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts (DualGroup Γ))) =
+      if γ = 0 then 1 else 0 := by
+  set m : Measure (DualGroup Γ) :=
+    Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts (DualGroup Γ))
+  have : IsProbabilityMeasure m :=
+    ⟨by rw [← TopologicalSpace.PositiveCompacts.coe_top]; exact Measure.haarMeasure_self⟩
+  split_ifs with hγ
+  · subst hγ
+    have heq : (fun ψ : DualGroup Γ ↦ (ψ.1 0 : ℂ)) = fun _ ↦ (1 : ℂ) :=
+      funext fun ψ ↦ by rw [ψ.2.1]; rfl
+    rw [heq, integral_const]; simp
+  · obtain ⟨χ, hχ⟩ := exists_dualGroup_apply_ne_one hγ
+    have hinv := MeasureTheory.integral_mul_left_eq_self (μ := m)
+      (fun ψ : DualGroup Γ ↦ (ψ.1 γ : ℂ)) χ
+    have hmul : (fun ψ : DualGroup Γ ↦ ((χ * ψ).1 γ : ℂ)) =
+        fun ψ : DualGroup Γ ↦ (χ.1 γ : ℂ) * (ψ.1 γ : ℂ) :=
+      funext fun ψ ↦ Circle.coe_mul (χ.1 γ) (ψ.1 γ)
+    rw [hmul, integral_const_mul] at hinv
+    have hne : (χ.1 γ : ℂ) - 1 ≠ 0 :=
+      sub_ne_zero.mpr fun h ↦ hχ (Subtype.ext h)
+    have h0 : ((χ.1 γ : ℂ) - 1) * ∫ ψ : DualGroup Γ, (ψ.1 γ : ℂ) ∂m = 0 := by
+      rw [sub_mul, one_mul, hinv, sub_self]
+    exact (mul_eq_zero.mp h0).resolve_left hne
+
+private lemma exists_spectralMeasure {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
+    [MeasurableSpace Y] [AddAction Γ Y] [MeasurableConstVAdd Γ Y]
+    {ν : Measure Y} [VAddInvariantMeasure Γ Y ν] {f : Y → ℂ} (hf : MemLp f 2 ν) :
+    ∃ σ : Measure (DualGroup Γ), IsFiniteMeasure σ ∧
+      ∀ γ : Γ, ∫ ψ : DualGroup Γ, (ψ.1 γ : ℂ) ∂σ = koopmanCorr ν f γ := by
+  classical
+  obtain ⟨Φ, hΦ⟩ := AddCommGroup.exists_isFolnerSeq (G := Γ)
+  set m : Measure (DualGroup Γ) :=
+    Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts (DualGroup Γ))
+  have : IsProbabilityMeasure m :=
+    ⟨by rw [← TopologicalSpace.PositiveCompacts.coe_top]; exact Measure.haarMeasure_self⟩
+  set D : ℕ → DualGroup Γ → ℝ := fun N ψ ↦
+    ((Φ N).card : ℝ)⁻¹ * ∫ y, ‖∑ γ ∈ Φ N, conj (ψ.1 γ : ℂ) * f (γ +ᵥ y)‖ ^ 2 ∂ν
+  have hD_nonneg : ∀ N ψ, 0 ≤ D N ψ := fun N ψ ↦
+    mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (integral_nonneg fun _ ↦ sq_nonneg _)
+  have hD_expand : ∀ N (ψ : DualGroup Γ), ((D N ψ : ℝ) : ℂ) =
+      (((Φ N).card : ℂ)⁻¹) *
+        ∑ γ ∈ Φ N, ∑ δ ∈ Φ N, (ψ.1 (δ - γ) : ℂ) * koopmanCorr ν f (γ - δ) := fun N ψ ↦ by
+    simp only [D, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_natCast]
+    congr 1
+    rw [integral_normSq_sum hf (Φ N) (fun γ ↦ conj (ψ.1 γ : ℂ))]
+    refine Finset.sum_congr rfl fun γ _ ↦ Finset.sum_congr rfl fun δ _ ↦ ?_
+    rw [starRingEnd_self_apply, DualGroup.conj_apply, ← Circle.coe_mul, ← ψ.2.2,
+      neg_add_eq_sub]
+  have hD_cont : ∀ N, Continuous (D N) := fun N ↦ by
+    have hC : Continuous (fun ψ : DualGroup Γ ↦ ((D N ψ : ℝ) : ℂ)) := by
+      have heq : (fun ψ : DualGroup Γ ↦ ((D N ψ : ℝ) : ℂ)) =
+          fun ψ ↦ (((Φ N).card : ℂ)⁻¹) *
+            ∑ γ ∈ Φ N, ∑ δ ∈ Φ N, (ψ.1 (δ - γ) : ℂ) * koopmanCorr ν f (γ - δ) :=
+        funext (hD_expand N)
+      rw [heq]
+      refine continuous_const.mul (continuous_finsetSum_complex _ fun γ _ ↦
+        continuous_finsetSum_complex _ fun δ _ ↦
+          (DualGroup.continuous_eval (δ - γ)).mul continuous_const)
+    exact (Complex.continuous_re.comp hC).congr fun ψ ↦ Complex.ofReal_re (D N ψ)
+  have hD_int_eval : ∀ N (β : Γ),
+      ∫ ψ : DualGroup Γ, (ψ.1 β : ℂ) * ((D N ψ : ℝ) : ℂ) ∂m =
+        (((Φ N ∩ (Φ N).image (β + ·)).card : ℝ) / ((Φ N).card : ℝ) : ℂ) *
+          koopmanCorr ν f β := fun N β ↦ by
+    have heq : (fun ψ : DualGroup Γ ↦ (ψ.1 β : ℂ) * ((D N ψ : ℝ) : ℂ)) =
+        fun ψ ↦ (((Φ N).card : ℂ)⁻¹) *
+          ∑ γ ∈ Φ N, ∑ δ ∈ Φ N, koopmanCorr ν f (γ - δ) * (ψ.1 (β + (δ - γ)) : ℂ) := by
+      funext ψ
+      rw [hD_expand N ψ, mul_left_comm, Finset.mul_sum]
+      congr 1
+      refine Finset.sum_congr rfl fun γ _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun δ _ ↦ ?_
+      rw [ψ.2.2 β (δ - γ), Circle.coe_mul]
+      ring
+    rw [heq, integral_const_mul]
+    rw [integral_finsetSum _ fun γ _ ↦ integrable_finsetSum _ fun δ _ ↦
+      ((DualGroup.continuous_eval (β + (δ - γ))).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)).const_mul _]
+    have hsum : (∑ γ ∈ Φ N, ∫ ψ : DualGroup Γ,
+        ∑ δ ∈ Φ N, koopmanCorr ν f (γ - δ) * (ψ.1 (β + (δ - γ)) : ℂ) ∂m) =
+        ((Φ N ∩ (Φ N).image (β + ·)).card : ℂ) * koopmanCorr ν f β := by
+      have hterm : ∀ γ ∈ Φ N, (∫ ψ : DualGroup Γ,
+          ∑ δ ∈ Φ N, koopmanCorr ν f (γ - δ) * (ψ.1 (β + (δ - γ)) : ℂ) ∂m) =
+          if γ ∈ (Φ N).image (β + ·) then koopmanCorr ν f β else 0 := fun γ _ ↦ by
+        rw [integral_finsetSum _ fun δ _ ↦
+          ((DualGroup.continuous_eval (β + (δ - γ))).integrable_of_hasCompactSupport
+            (HasCompactSupport.of_compactSpace _)).const_mul _]
+        have hinner : ∀ δ ∈ Φ N, (∫ ψ : DualGroup Γ,
+            koopmanCorr ν f (γ - δ) * (ψ.1 (β + (δ - γ)) : ℂ) ∂m) =
+            if δ = γ - β then koopmanCorr ν f β else 0 := fun δ _ ↦ by
+          rw [integral_const_mul, integral_dualGroup_haar]
+          have hiff : β + (δ - γ) = 0 ↔ δ = γ - β := by
+            constructor <;> intro h
+            · rw [← sub_eq_zero]
+              calc δ - (γ - β) = β + (δ - γ) := by abel
+                _ = 0 := h
+            · rw [h]; abel
+          split_ifs with h1 h2 h2
+          · have hsub : γ - δ = β := by rw [h2, sub_sub_cancel]
+            rw [hsub, mul_one]
+          · exact (h2 (hiff.mp h1)).elim
+          · exact (h1 (hiff.mpr h2)).elim
+          · rw [mul_zero]
+        rw [Finset.sum_congr rfl hinner, Finset.sum_ite_eq']
+        have hmem : γ - β ∈ Φ N ↔ γ ∈ (Φ N).image (β + ·) := by
+          simp only [Finset.mem_image]
+          exact ⟨fun h ↦ ⟨γ - β, h, add_sub_cancel β γ⟩,
+            fun ⟨δ, hδ, hdeq⟩ ↦ by rwa [← hdeq, add_sub_cancel_left]⟩
+        by_cases hm : γ ∈ (Φ N).image (β + ·)
+        · have hm' : γ - β ∈ Φ N := hmem.mpr hm
+          simp only [hm, hm', ↓reduceIte]
+        · have hm' : γ - β ∉ Φ N := mt hmem.mp hm
+          simp only [hm, hm', ↓reduceIte]
+      rw [Finset.sum_congr rfl hterm, Finset.sum_ite, Finset.sum_const_zero, add_zero,
+        Finset.sum_const, nsmul_eq_mul]
+      have hfilt : (Φ N).filter (fun γ ↦ γ ∈ (Φ N).image (β + ·)) =
+          Φ N ∩ (Φ N).image (β + ·) := by
+        ext γ; simp [Finset.mem_filter, Finset.mem_inter]
+      rw [hfilt]
+    rw [hsum, Complex.ofReal_natCast, Complex.ofReal_natCast]
+    ring
+  have hD_int_real : ∀ N, ∫ ψ : DualGroup Γ, D N ψ ∂m = ∫ y, ‖f y‖ ^ 2 ∂ν := fun N ↦ by
+    have h0 := hD_int_eval N 0
+    have hlhs : ∫ ψ : DualGroup Γ, (ψ.1 0 : ℂ) * ((D N ψ : ℝ) : ℂ) ∂m =
+        ((∫ ψ : DualGroup Γ, D N ψ ∂m : ℝ) : ℂ) := by
+      rw [← integral_complex_ofReal]
+      congr 1; funext ψ; rw [ψ.2.1]; simp
+    have hcard : (Φ N ∩ (Φ N).image ((0 : Γ) + ·)).card = (Φ N).card := by
+      have : (Φ N).image ((0 : Γ) + ·) = Φ N := by ext x; simp
+      rw [this, Finset.inter_self]
+    have hcpos : ((Φ N).card : ℂ) ≠ 0 := by
+      exact_mod_cast (Nat.cast_pos (α := ℝ).mpr (hΦ.nonempty N).card_pos).ne'
+    have hcorr0 : koopmanCorr ν f (0 : Γ) = ((∫ y, ‖f y‖ ^ 2 ∂ν : ℝ) : ℂ) := by
+      rw [koopmanCorr_def, ← integral_complex_ofReal]
+      congr 1; funext y; rw [zero_vadd, Complex.mul_conj', Complex.ofReal_pow]
+    rw [hlhs, hcard, Complex.ofReal_natCast, div_self hcpos, one_mul, hcorr0] at h0
+    exact Complex.ofReal_injective h0
+  set C : NNReal := Real.toNNReal (∫ y, ‖f y‖ ^ 2 ∂ν)
+  have hD_int_ofReal : ∀ N, ∫⁻ ψ : DualGroup Γ, ENNReal.ofReal (D N ψ) ∂m = (C : ℝ≥0∞) :=
+    fun N ↦ by
+      have hInt : Integrable (D N) m :=
+        (hD_cont N).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+      rw [← ofReal_integral_eq_lintegral_ofReal hInt (.of_forall (hD_nonneg N)), hD_int_real N]
+      simp [C, ENNReal.ofReal]
+  let μs : ℕ → FiniteMeasure (DualGroup Γ) := fun N ↦
+    ⟨m.withDensity (fun ψ ↦ ENNReal.ofReal (D N ψ)),
+      ⟨by rw [withDensity_apply _ .univ, setLIntegral_univ, hD_int_ofReal N]
+          exact ENNReal.coe_lt_top⟩⟩
+  have hmass : ∀ N, (μs N).mass ≤ C := fun N ↦ by
+    change (ENNReal.toNNReal ((μs N : Measure (DualGroup Γ)) Set.univ)) ≤ C
+    have huniv : (μs N : Measure (DualGroup Γ)) Set.univ = (C : ℝ≥0∞) := by
+      change m.withDensity (fun ψ ↦ ENNReal.ofReal (D N ψ)) Set.univ = (C : ℝ≥0∞)
+      rw [withDensity_apply _ .univ, setLIntegral_univ, hD_int_ofReal N]
+    rw [huniv, ENNReal.toNNReal_coe]
+  obtain ⟨σ, -, hσ_cl⟩ :=
+    (isCompact_setOfPred_finiteMeasure_le_of_compactSpace (DualGroup Γ) C).exists_mapClusterPt
+      (f := atTop) (u := μs) (Filter.tendsto_principal.mpr (Eventually.of_forall hmass))
+  refine ⟨(σ : Measure (DualGroup Γ)), inferInstance, fun β ↦ ?_⟩
+  let gβ : BoundedContinuousFunction (DualGroup Γ) ℂ :=
+    BoundedContinuousFunction.mkOfBound ⟨fun ψ ↦ (ψ.1 β : ℂ), DualGroup.continuous_eval β⟩ 2
+      fun ψ₁ ψ₂ ↦ by
+        calc dist (ψ₁.1 β : ℂ) (ψ₂.1 β : ℂ)
+            ≤ ‖(ψ₁.1 β : ℂ)‖ + ‖(ψ₂.1 β : ℂ)‖ := dist_le_norm_add_norm _ _
+          _ = 1 + 1 := by simp
+          _ = 2 := by norm_num
+  have hcont_eval : Continuous (fun μ : FiniteMeasure (DualGroup Γ) ↦
+      ∫ ψ : DualGroup Γ, gβ ψ ∂(μ : Measure (DualGroup Γ))) :=
+    continuous_iff_continuousAt.mpr fun μ ↦
+      (FiniteMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ).mp tendsto_id gβ
+  have hcl_val : ClusterPt (∫ ψ : DualGroup Γ, gβ ψ ∂(σ : Measure (DualGroup Γ)))
+      (Filter.map (fun N ↦ ∫ ψ : DualGroup Γ, gβ ψ ∂(μs N : Measure (DualGroup Γ))) atTop) := by
+    simpa [Filter.map_map, Function.comp_def] using
+      hσ_cl.map hcont_eval.continuousAt tendsto_map
+  have hμs_val : ∀ N, ∫ ψ : DualGroup Γ, gβ ψ ∂(μs N : Measure (DualGroup Γ)) =
+      (((Φ N ∩ (Φ N).image (β + ·)).card : ℝ) / ((Φ N).card : ℝ) : ℂ) *
+        koopmanCorr ν f β := fun N ↦ by
+    change ∫ ψ : DualGroup Γ, (ψ.1 β : ℂ) ∂(m.withDensity fun ψ ↦ ENNReal.ofReal (D N ψ)) = _
+    rw [integral_withDensity_eq_integral_toReal_smul
+      ((hD_cont N).measurable.ennreal_ofReal) (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+    have heq : (fun ψ : DualGroup Γ ↦ (ENNReal.ofReal (D N ψ)).toReal • (ψ.1 β : ℂ)) =
+        fun ψ ↦ (ψ.1 β : ℂ) * ((D N ψ : ℝ) : ℂ) := by
+      funext ψ
+      rw [ENNReal.toReal_ofReal (hD_nonneg N ψ), Complex.real_smul, mul_comm]
+    rw [heq, hD_int_eval N β]
+  have htend : Tendsto (fun N ↦ ∫ ψ : DualGroup Γ, gβ ψ ∂(μs N : Measure (DualGroup Γ)))
+      atTop (𝓝 (koopmanCorr ν f β)) := by
+    simp_rw [hμs_val]
+    have h1 := ((AddCommGroup.isFolnerSeq_iff_card_inter_image.mp hΦ).2 β)
+    have h2 := (Complex.continuous_ofReal.tendsto 1).comp h1
+    simpa using h2.mul_const (koopmanCorr ν f β)
+  exact eq_of_nhds_neBot (hcl_val.neBot.mono (inf_le_inf_left _ htend))
+
+/-- The Bochner–Herglotz spectral measure `σ_f` on the compact dual group `DualGroup Γ` associated
+to a function `f ∈ L^2(ν)` (and `0` outside `L^2(ν)`), satisfying
+`∫ ψ, (ψ.1 γ : ℂ) ∂(spectralMeasure ν f) = ∫ y, f (γ +ᵥ y) * conj (f y) ∂ν` for all `γ : Γ`. -/
+noncomputable def spectralMeasure {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
+    [MeasurableSpace Y] [AddAction Γ Y] [MeasurableConstVAdd Γ Y]
+    (ν : Measure Y) [VAddInvariantMeasure Γ Y ν] (f : Y → ℂ) : Measure (DualGroup Γ) :=
+  by
+    classical
+    exact if hf : MemLp f 2 ν then Classical.choose (exists_spectralMeasure hf) else 0
+
+instance instIsFiniteMeasureSpectralMeasure {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
+    [MeasurableSpace Y] [AddAction Γ Y] [MeasurableConstVAdd Γ Y]
+    (ν : Measure Y) [VAddInvariantMeasure Γ Y ν] (f : Y → ℂ) :
+    IsFiniteMeasure (spectralMeasure (Γ := Γ) ν f) := by
+  classical
+  unfold spectralMeasure
+  split_ifs with hf
+  · exact (Classical.choose_spec (exists_spectralMeasure hf)).1
+  · infer_instance
+
+/-- Bochner–Herglotz Fourier identity for the spectral measure `σ_f`:
+`∫ ψ, ψ(γ) dσ_f(ψ) = ⟨U_γ f, f⟩ = ∫ y, f(γ +ᵥ y) * conj (f y) dν`. -/
+theorem integral_spectralMeasure_apply {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
+    [MeasurableSpace Y] [AddAction Γ Y] [MeasurableConstVAdd Γ Y]
+    (ν : Measure Y) [VAddInvariantMeasure Γ Y ν] {f : Y → ℂ} (hf : MemLp f 2 ν) (γ : Γ) :
+    ∫ ψ : DualGroup Γ, (ψ.1 γ : ℂ) ∂spectralMeasure (Γ := Γ) ν f =
+      ∫ y, f (γ +ᵥ y) * conj (f y) ∂ν := by
+  classical
+  unfold spectralMeasure
+  simp only [hf, ↓reduceDIte]
+  exact (Classical.choose_spec (exists_spectralMeasure hf)).2 γ
+
+/-- Total mass of the spectral measure: `σ_f(Γ̂) = ‖f‖₂²`. -/
+theorem spectralMeasure_univ {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
+    [MeasurableSpace Y] [AddAction Γ Y] [MeasurableConstVAdd Γ Y]
+    (ν : Measure Y) [VAddInvariantMeasure Γ Y ν] {f : Y → ℂ} (hf : MemLp f 2 ν) :
+    (spectralMeasure (Γ := Γ) ν f Set.univ).toReal = ∫ y, ‖f y‖ ^ 2 ∂ν := by
+  have h0 := integral_spectralMeasure_apply (Γ := Γ) ν hf 0
+  have hlhs : ∫ ψ : DualGroup Γ, (ψ.1 0 : ℂ) ∂spectralMeasure (Γ := Γ) ν f =
+      (((spectralMeasure (Γ := Γ) ν f Set.univ).toReal : ℝ) : ℂ) := by
+    have heq : (fun ψ : DualGroup Γ ↦ (ψ.1 0 : ℂ)) = fun _ ↦ (1 : ℂ) :=
+      funext fun ψ ↦ by rw [ψ.2.1]; rfl
+    rw [heq, integral_const, Complex.real_smul, mul_one, Measure.real_def]
+  have hrhs : ∫ y, f ((0 : Γ) +ᵥ y) * conj (f y) ∂ν =
+      ((∫ y, ‖f y‖ ^ 2 ∂ν : ℝ) : ℂ) := by
+    rw [← integral_complex_ofReal]
+    congr 1; funext y; rw [zero_vadd, Complex.mul_conj', Complex.ofReal_pow]
+  rw [hlhs, hrhs] at h0
+  exact Complex.ofReal_injective h0
+
+/-- Wiener's lemma, part (c) (Lemma 2.6(c), spectral measure atom formula): for every `f ∈ L^2(ν)`
+and `ψ ∈ Γ̂`, `σ_f({ψ}) = ‖P_ψ f‖²`. -/
+theorem lem_wiener_c {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
+    [MeasurableSpace Y] [AddAction Γ Y] [MeasurableConstVAdd Γ Y]
+    (ν : Measure Y) [VAddInvariantMeasure Γ Y ν] {f : Y → ℂ} (hf : MemLp f 2 ν)
+    (ψ : DualGroup Γ) :
+    (spectralMeasure (Γ := Γ) ν f {ψ}).toReal =
+      ‖(koopmanEigenspace ν ψ.toAddChar).starProjection (hf.toLp f)‖ ^ 2 := by
+  classical
+  obtain ⟨Φ, hΦ⟩ := AddCommGroup.exists_isFolnerSeq (G := Γ)
+  have hlim1 := lem_wiener_c_atom (Γ := Γ) ν hf ψ.toAddChar hΦ
+  set σ : Measure (DualGroup Γ) := spectralMeasure (Γ := Γ) ν f
+  have havg : ∀ N, folnerSumAvg (Φ N)
+        (fun γ ↦ conj ((ψ.toAddChar γ : Circle) : ℂ) * ∫ y, f (γ +ᵥ y) * conj (f y) ∂ν) =
+      ∫ ψ' : DualGroup Γ,
+        folnerSumAvg (Φ N) (fun γ ↦ ((ψ' * ψ⁻¹).1 γ : ℂ)) ∂σ := fun N ↦ by
+    have hstep : ∀ γ : Γ,
+        conj ((ψ.toAddChar γ : Circle) : ℂ) * ∫ y, f (γ +ᵥ y) * conj (f y) ∂ν =
+          ∫ ψ' : DualGroup Γ, ((ψ' * ψ⁻¹).1 γ : ℂ) ∂σ := fun γ ↦ by
+      rw [← integral_spectralMeasure_apply (Γ := Γ) ν hf γ, ← integral_const_mul]
+      congr 1; funext ψ'
+      change conj (ψ.1 γ : ℂ) * (ψ'.1 γ : ℂ) = ((ψ'.1 γ * (ψ.1 γ)⁻¹ : Circle) : ℂ)
+      rw [Circle.coe_mul, Circle.coe_inv_eq_conj, mul_comm]
+    simp_rw [hstep, folnerSumAvg_def]
+    symm
+    rw [integral_smul]
+    congr 1
+    exact integral_finsetSum (Φ N) fun γ _ ↦
+      ((DualGroup.continuous_eval γ).mul continuous_const).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _) |>.congr (.of_forall fun ψ' ↦ by
+          change (ψ'.1 γ : ℂ) * conj (ψ.1 γ : ℂ) = ((ψ'.1 γ * (ψ.1 γ)⁻¹ : Circle) : ℂ)
+          rw [Circle.coe_mul, Circle.coe_inv_eq_conj])
+  have hlim2 : Tendsto (fun N ↦ ∫ ψ' : DualGroup Γ,
+        folnerSumAvg (Φ N) (fun γ ↦ ((ψ' * ψ⁻¹).1 γ : ℂ)) ∂σ)
+      atTop (𝓝 (((σ {ψ}).toReal : ℝ) : ℂ)) := by
+    have hind : ∫ ψ' : DualGroup Γ, ({ψ} : Set (DualGroup Γ)).indicator (fun _ ↦ (1 : ℂ)) ψ' ∂σ =
+        (((σ {ψ}).toReal : ℝ) : ℂ) := by
+      rw [integral_indicator_const (1 : ℂ) (isClosed_singleton.measurableSet),
+        Complex.real_smul, mul_one, Measure.real_def]
+    rw [← hind]
+    refine tendsto_integral_of_dominated_convergence (fun _ ↦ (1 : ℝ)) (fun N ↦ ?_)
+      (integrable_const (1 : ℝ)) (fun N ↦ .of_forall fun ψ' ↦ ?_) (.of_forall fun ψ' ↦ ?_)
+    · have hcont : Continuous (fun ψ' : DualGroup Γ ↦
+          folnerSumAvg (Φ N) (fun γ ↦ ((ψ' * ψ⁻¹).1 γ : ℂ))) := by
+        simp only [folnerSumAvg_def]
+        exact continuous_const.smul (continuous_finsetSum_complex _ fun γ _ ↦
+          ((DualGroup.continuous_eval γ).mul continuous_const).congr fun ψ' ↦ by
+            change (ψ'.1 γ : ℂ) * conj (ψ.1 γ : ℂ) = ((ψ'.1 γ * (ψ.1 γ)⁻¹ : Circle) : ℂ)
+            rw [Circle.coe_mul, Circle.coe_inv_eq_conj])
+      exact hcont.aestronglyMeasurable
+    · rw [folnerSumAvg_def, norm_smul, Real.norm_eq_abs, abs_inv,
+        abs_of_nonneg (Nat.cast_nonneg _)]
+      have hc : (0 : ℝ) < (Φ N).card := Nat.cast_pos.mpr (hΦ.nonempty N).card_pos
+      calc ((Φ N).card : ℝ)⁻¹ * ‖∑ γ ∈ Φ N, ((ψ' * ψ⁻¹).1 γ : ℂ)‖
+          ≤ ((Φ N).card : ℝ)⁻¹ * ∑ γ ∈ Φ N, ‖((ψ' * ψ⁻¹).1 γ : ℂ)‖ :=
+            mul_le_mul_of_nonneg_left (norm_sum_le _ _) (inv_nonneg.mpr hc.le)
+        _ = 1 := by simp [hc.ne']
+    · have hw := lem_wiener_a_addChar hΦ (ψ' * ψ⁻¹).toAddChar
+      have hiff : (ψ' * ψ⁻¹).toAddChar = 1 ↔ ψ' = ψ := by
+        constructor
+        · intro h1
+          have : ψ' * ψ⁻¹ = 1 := by
+            apply Subtype.ext; funext γ
+            have := congrArg (fun φ : AddChar Γ Circle ↦ φ γ) h1
+            exact this
+          exact mul_inv_eq_one.mp this
+        · rintro rfl; ext γ; simp [DualGroup.toAddChar]
+      have hval : (if (ψ' * ψ⁻¹).toAddChar = 1 then (1 : ℂ) else 0) =
+          ({ψ} : Set (DualGroup Γ)).indicator (fun _ ↦ (1 : ℂ)) ψ' := by
+        split_ifs with h1
+        · rw [hiff.mp h1, Set.indicator_of_mem (Set.mem_singleton ψ)]
+        · rw [Set.indicator_of_notMem (Set.notMem_singleton_iff.mpr (mt hiff.mpr h1))]
+      rw [hval] at hw
+      exact hw
+  simp_rw [havg] at hlim1
+  exact Complex.ofReal_injective (tendsto_nhds_unique hlim2 hlim1)
+
+/-- Wiener's lemma, part (c) (Lemma 2.6(c), atomless characterization): `σ_f` has no atoms
+if and only if `f` is orthogonal to every `L^2(ν)` group Koopman eigenfunction. -/
+theorem lem_wiener_c_spectral_no_atoms_iff {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
+    [MeasurableSpace Y] [AddAction Γ Y] [MeasurableConstVAdd Γ Y]
+    (ν : Measure Y) [VAddInvariantMeasure Γ Y ν] {f : Y → ℂ} (hf : MemLp f 2 ν) :
+    (∀ ψ : DualGroup Γ, spectralMeasure (Γ := Γ) ν f {ψ} = 0) ↔
+      ∀ h : Y → ℂ, MemLp h 2 ν → IsGroupEigenfunction (Γ := Γ) ν h →
+        ∫ y, f y * conj (h y) ∂ν = 0 := by
+  rw [← lem_wiener_c_no_atoms_iff ν hf]
+  constructor
+  · intro hno ψ
+    have h0 := hno (DualGroup.ofAddChar ψ)
+    have hsq := lem_wiener_c ν hf (DualGroup.ofAddChar ψ)
+    rw [h0, ENNReal.toReal_zero, DualGroup.toAddChar_ofAddChar] at hsq
+    exact norm_eq_zero.mp (sq_eq_zero_iff.mp hsq.symm)
+  · intro hproj ψ
+    have hsq := lem_wiener_c ν hf ψ
+    rw [hproj ψ.toAddChar, norm_zero, zero_pow two_ne_zero] at hsq
+    exact (ENNReal.toReal_eq_zero_iff _).mp hsq |>.resolve_right (measure_ne_top _ _)
+
+/-- Wiener's lemma, part (d) (Lemma 2.6(d), spectral measure form): if `σ_f` has no atoms, then
+`𝔼_{β ∈ Θ_M} |⟨U_β f, g⟩| → 0` for every `g ∈ L^2(ν)` and every Følner sequence `Θ`. -/
+theorem lem_wiener_d_spectral {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
+    [MeasurableSpace Y] [AddAction Γ Y] [MeasurableConstVAdd Γ Y]
+    (ν : Measure Y) [SigmaFinite ν] [VAddInvariantMeasure Γ Y ν] {f g : Y → ℂ} (hf : MemLp f 2 ν)
+    (hnoatom : ∀ ψ : DualGroup Γ, spectralMeasure (Γ := Γ) ν f {ψ} = 0)
+    (hg : MemLp g 2 ν) {Θ : ℕ → Finset Γ} (hΘ : AddCommGroup.IsFolnerSeq Θ) :
+    Tendsto (fun M ↦ folnerSumAvg (Θ M) (fun β ↦ ‖∫ y, f (β +ᵥ y) * conj (g y) ∂ν‖))
+      atTop (𝓝 0) :=
+  lem_wiener_d ν hf ((lem_wiener_c_spectral_no_atoms_iff ν hf).mp hnoatom) hg hΘ
+
+end SpectralMeasure
 
 end Papers.arxiv_2610_39637

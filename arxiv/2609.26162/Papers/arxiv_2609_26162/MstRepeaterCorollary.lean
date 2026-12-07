@@ -8,15 +8,18 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.MstWeak
+public import Papers.arxiv_2609_26162.GraphConnectivity
+public import Papers.arxiv_2609_26162.RandomMarkedGraph
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Papers.arxiv_2609_26162.MstLightSubgraph
+import Papers.arxiv_2609_26162.MstWeak
 
 /-!
 # MST Repeater Corollary (`arXiv:2609.26162`, Corollary 3 / Example 2)
 
-Formalization of Example 2, Corollary 3 (`\label{cor_mst_repeat}`), and the Section 11 proof
+Formalization of Example 2, Corollary 3 (lines 409–425), and the Section 11 proof
 (`cor_mst_repeat`) of Ghurumuruhan Ganesan, *"Extremal Spanning Trees of Random Marked Graphs with
 Independent Edge Weights"* (`arXiv:2609.26162v1`), together with the literal `(2.12)`
 counterexample (`cor_mst_repeat_literal_gn_counterexample`).
@@ -31,14 +34,12 @@ counterexample (`cor_mst_repeat_literal_gn_counterexample`).
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`):
-  - Section 2, Example 2 & Corollary 3 (`\label{cor_mst_repeat}`, `\label{disco}`,
-    `\label{trimsa}`, lines 409–426, `(2.26)`–`(2.27)`).
-  - Section 11 (`\label{sec_pf_cor_mst}`, lines 2019–2038, `\label{thilsa}`): proof of
-    Corollary 3.
+  - Section 2, Example 2 & Corollary 3 (lines 409–426, eqs. `(2.26)`–`(2.27)`).
+  - Section 11 (lines 2019–2038): proof of Corollary 3.
 
 ## Formalization notes
 
-In `arXiv:2609.26162v1`, Example 2 (`\label{cor_mst_repeat}`, lines 409–425) cites `(2.12)`
+In `arXiv:2609.26162v1`, Example 2 (lines 409–425) cites `(2.12)`
 (`P(X_i = 0) = g_n = 1 - P(X_i = 1)`) with `g_n = o(1)` to *"install as many repeaters as
 possible"* (line 415) while bounding `E[r^2(x, X_1)] ≤ 1 + h_n^2 g_n` (line 2025). Under literal
 `(2.12)` with `g_n = o(1)`, `P(X_i = 1) → 1` and `(2.26)`–`(2.27)` fail

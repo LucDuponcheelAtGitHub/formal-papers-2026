@@ -27,19 +27,19 @@ sequent whose literal search tree fails `HasTraceCondition` under every schedule
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».LiteralDef26ScheduleElem`: Literal Definition 26 schedule elements
+- `Papers.arxiv_2609_26337.LiteralDef26ScheduleElem`: Literal Definition 26 schedule elements
   with syntactic rule-head/body pairs for `(case)`/`(def R)`.
-- `Papers.«arxiv-2609.26337».litSearchPathCtx`,
-  `Papers.«arxiv-2609.26337».LiteralDef26Node`,
-  `Papers.«arxiv-2609.26337».literalDef26SearchTree`: Search tree constructed from literal
+- `Papers.arxiv_2609_26337.litSearchPathCtx`,
+  `Papers.arxiv_2609_26337.LiteralDef26Node`,
+  `Papers.arxiv_2609_26337.literalDef26SearchTree`: Search tree constructed from literal
   Definition 26 (`app-completeness.tex` lines 19 and 129–138).
-- `Papers.«arxiv-2609.26337».literal_def26_schedule_counterexample`: Valid sequent whose literal
+- `Papers.arxiv_2609_26337.literal_def26_schedule_counterexample`: Valid sequent whose literal
   search tree fails `HasTraceCondition` for every schedule.
 
 ## Source correspondence
 
-- `app-completeness.tex`: Schedule definition (lines 13–22, esp.
-  line 19) and `\label{def:search-tree}` (lines 26–152, esp. lines 116–138).
+- `app-completeness.tex`: Schedule definition (Definition D.1, lines 13–22, esp. line 19) and
+  Search Tree (Definition D.2, lines 26–152, esp. lines 116–138).
 
 ## Formalization notes
 
@@ -396,7 +396,8 @@ private theorem litErr_valid : litErrSequent.IsWfValid := by
   rcases (hasGoodJustification_iff _ _ _).mp hjust with ⟨Node, J, hroot, hgood⟩
   have hstep := J.step_valid J.root (hgood.1 J.root)
   rw [hroot] at hstep
-  generalize hs : ({ α | ∃ m, J.edge J.root m ∧ J.label m = α } : Set (Fact D)) = ch at hstep
+  generalize hs : ({ α | ∃ m, (J.root, m) ∈ J.edgeSet ∧ J.label m = α } : Set (Fact D)) =
+    ch at hstep
   cases hstep with
   | paramAtom _ hnot _ => exact hnot litErrPredP _ rfl hPdef
   | @defAtomTrue _ _ ψ _ hder =>
@@ -947,7 +948,7 @@ private theorem litErr_trace_after_top_or_eq {app : RuleApp} {tag : PremTag}
   · rcases htr with ⟨_, rfl⟩; exact h1
   · rcases htr with ⟨_, rfl⟩; exact h1
   case eqL.unary =>
-    rcases htr with ⟨_, _, φ, hφ₁, rfl⟩
+    rcases htr with ⟨_, _, φ, _, _, hφ₁, rfl⟩
     rcases substPair_eq_top_or_eq (hφ₁ ▸ h1) with rfl | ⟨u, v, rfl⟩
     · exact Or.inl rfl
     · exact Or.inr ⟨_, _, rfl⟩

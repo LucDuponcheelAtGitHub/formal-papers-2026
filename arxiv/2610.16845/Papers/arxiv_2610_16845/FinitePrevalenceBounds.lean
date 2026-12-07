@@ -373,7 +373,8 @@ lemma deterministicStableOracleRisk_smul (A : FeatureScaling) {q c σSq s r : �
     deterministicStableOracleRisk A q (c * σSq) (c * s) (c * r) M =
       c * deterministicStableOracleRisk A q σSq s r M := by
   rw [deterministicStableOracleRisk_def, deterministicStableOracleRisk_def]
-  exact sInf_risk_smul A hq0 hq1 hc hσ hs hr M (Set.Icc 0 1) ⟨le_rfl, zero_le_one⟩
+  exact sInf_risk_smul A hq0 hq1 hc hσ hs hr M (Set.Ico 0 (commonBlockStabRate 1 A q))
+    ⟨le_rfl, commonBlockStabRate_pos_uncond 1 A q⟩
 
 lemma deterministicOracleRisk_le_deterministicStableOracleRisk (A : FeatureScaling)
     {q σSq s r : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hσ : 0 ≤ σSq) (hs : 0 ≤ s) (hr : 0 ≤ r)
@@ -384,7 +385,7 @@ lemma deterministicOracleRisk_le_deterministicStableOracleRisk (A : FeatureScali
       {x : ℝ | ∃ α ≥ 0, ∃ k ≤ M, x = deterministicRareRisk A q σSq s r α k} :=
     ⟨0, by rintro _ ⟨α, -, k, -, rfl⟩; exact deterministicRareRisk_nonneg A hq0 hq1 hσ hs hr α k⟩
   apply le_csInf
-  · exact ⟨_, 0, ⟨le_rfl, zero_le_one⟩, 0, Nat.zero_le M, rfl⟩
+  · exact ⟨_, 0, ⟨le_rfl, commonBlockStabRate_pos_uncond 1 A q⟩, 0, Nat.zero_le M, rfl⟩
   · rintro _ ⟨α, hα, k, hk, rfl⟩; exact csInf_le hbdd ⟨α, hα.1, k, hk, rfl⟩
 
 /-! ### Elementary Exponential Inequalities -/
@@ -1323,9 +1324,11 @@ private lemma deterministic_rare_unit_gap {q s' : ℝ} {M : ℕ}
   have hS_le : deterministicStableOracleRisk .standardized q 1 s' 1 M ≤ finiteUpperS q τ := by
     rw [deterministicStableOracleRisk_def]
     have hbdd := riskSet_bddBelow .standardized hq0.le (by linarith only [hq1]) zero_le_one hs'0
-      zero_le_one M (Set.Icc 0 1)
-    refine (csInf_le hbdd ⟨alphaS τ, alphaS_mem_Icc (by linarith only [hτ1]), M, le_rfl, rfl⟩).trans
-      ?_
+      zero_le_one M (Set.Ico 0 (commonBlockStabRate 1 .standardized q))
+    have hαS : alphaS τ ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 .standardized q) :=
+      Icc_zero_one_subset_Ico_commonBlockStabRate_one .standardized hq0.le
+        (by linarith only [hq1]) (alphaS_mem_Icc (by linarith only [hτ1]))
+    refine (csInf_le hbdd ⟨alphaS τ, hαS, M, le_rfl, rfl⟩).trans ?_
     exact deterministicRareRisk_standardized_le_finiteUpperS hq0 hq1 hτ1 rfl hs'0 hs'1
       zero_le_one le_rfl
   rw [deltaRare_def]
@@ -1346,8 +1349,11 @@ private lemma deterministic_common_unit_gap {q r' : ℝ} {M : ℕ}
   have hU_le : deterministicStableOracleRisk .unscaled q 1 1 r' M ≤ finiteUpperU q τ := by
     rw [deterministicStableOracleRisk_def]
     have hbdd := riskSet_bddBelow .unscaled hq0.le (by linarith only [hq1]) zero_le_one zero_le_one
-      hr'0 M (Set.Icc 0 1)
-    refine (csInf_le hbdd ⟨alphaU q τ, alphaU_mem_Icc hq0 hq1 hτ1, M, le_rfl, rfl⟩).trans ?_
+      hr'0 M (Set.Ico 0 (commonBlockStabRate 1 .unscaled q))
+    have hαU : alphaU q τ ∈ Set.Ico (0 : ℝ) (commonBlockStabRate 1 .unscaled q) :=
+      Icc_zero_one_subset_Ico_commonBlockStabRate_one .unscaled hq0.le
+        (by linarith only [hq1]) (alphaU_mem_Icc hq0 hq1 hτ1)
+    refine (csInf_le hbdd ⟨alphaU q τ, hαU, M, le_rfl, rfl⟩).trans ?_
     exact deterministicRareRisk_unscaled_le_finiteUpperU hq0 hq1 hτ1 rfl zero_le_one le_rfl
       hr'0 hr'1
   rw [deltaCommon_def]

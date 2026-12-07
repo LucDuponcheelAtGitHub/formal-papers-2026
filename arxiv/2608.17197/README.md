@@ -1,5 +1,7 @@
 # `arxiv-2608.17197`: Sufficient Conditions for Strong Natural Boundaries involving Lacunary Sequences
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rafael Reno S. Cantuba, *Sufficient Conditions for Strong Natural
 Boundaries involving Lacunary Sequences* (`arXiv:2608.17197`, `main.tex`),
 compiled strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with
@@ -12,15 +14,16 @@ formalized in full. Corollary 3.2 is repaired after accounting for the
 missing `r^{n_k}` denominator factor prior to taking `r → 1⁻`, while the literal statements of
 Lemma 4.1, Lemma 4.2, Lemma 5.2,
 and the zero-density disjunct of Theorem 6.1 (`main.tex:298-299`) are refuted under all standing
-hypotheses (`## Refuted Key Results` and `## Formalization Notes`).
+hypotheses (see `## Formalization Notes`).
 
 ## Formalization Notes
 
 Notes on statement discrepancies encountered when formalizing Rafael Reno S. Cantuba,
 *Sufficient Conditions for Strong Natural Boundaries involving Lacunary Sequences*
 (`arXiv:2608.17197`), based on `main.tex`. All refutations and
-counterexamples below are proved under all standing hypotheses of the paper using only standard
-Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and standing-hypothesis joint
+counterexamples below retain every standing hypothesis of the paper (`StrictMono n`, `∀ k, 0 < n k`,
+`HasUnitDiscConvergence a n`, and nonvanishing `∀ k, a k ≠ 0`) and are proved using only standard
+Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Standing-hypothesis joint
 satisfiability is witnessed by `Papers.arxiv_2608_17197.standingHypotheses_nonempty`.
 
 ### Repaired Statement Discrepancy
@@ -67,52 +70,17 @@ satisfiability is witnessed by `Papers.arxiv_2608_17197.standingHypotheses_nonem
 - **Counterexample and formalization**: `Papers.arxiv_2608_17197.mainTheorem_literal_refuted` (`ZeroDensityCounterexample.lean`), proved under all standing hypotheses (including `∀ k, a k ≠ 0`).
 - **Sound counterpart**: The zero-harmonic-density branch of Theorem 6.1 holds without qualification and is formalized in full as `Papers.arxiv_2608_17197.hasStrongNaturalBoundary_of_hasZeroHarmonicDensity` (`MainTheorem.lean`).
 
+- **Downstream results not formalized (depend on refuted Lemmas 4.1, 4.2, and 5.2)**: positive proofs of Lemmas 4.1, 4.2, and 5.2, and the zero-density disjunct of Theorem 6.1 (`main.tex:298-299`) are omitted because those statements are false under the standing hypotheses; the sound zero-harmonic-density branch of Theorem 6.1 is proved in full as `Papers.arxiv_2608_17197.hasStrongNaturalBoundary_of_hasZeroHarmonicDensity`.
+
 ## Source & Attribution
 
 - **Title**: *Sufficient Conditions for Strong Natural Boundaries involving Lacunary Sequences*
 - **Author(s)**: Rafael Reno S. Cantuba
 - **Copyright**: Copyright © 2026 Rafael Reno S. Cantuba (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.17197 (`arXiv:2608.17197`); arXiv math.CA (2026)
+- **Source**: https://arxiv.org/abs/2608.17197 (`arXiv:2608.17197v1`); arXiv math.CA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-All refutations below retain every standing hypothesis (`StrictMono n`, `∀ k, 0 < n k`,
-`HasUnitDiscConvergence a n`, and nonvanishing `∀ k, a k ≠ 0`) and are proved using only standard
-Lean axioms. Joint satisfiability of the standing hypotheses is witnessed by
-`Papers.arxiv_2608_17197.standingHypotheses_nonempty`.
-
-- **Lemma 4.1 / Nazarov–Turán Lemma** (`main.tex:184-188`, `arXiv:2608.17197`): formally refuted by
-  `Papers.arxiv_2608_17197.turanLem_refuted` (fails at `K = 1` for `0 < δ < π` because the
-  normalized Lebesgue integral on the right lacks a `π / δ` normalization factor). See `## Formalization Notes`.
-- **Lemma 4.2** (`main.tex:192-196`,
-  `arXiv:2608.17197`): formally refuted by `Papers.arxiv_2608_17197.nTuranLem_refuted` (`K₀` is
-  quantified independently of `r ∈ (0, 1)`, failing for `f(z) = z / (1 + iz)^2` as `r → 1⁻`).
-  See `## Formalization Notes`.
-- **Lemma 5.2** (`main.tex:285-286`,
-  `arXiv:2608.17197`): formally refuted by `Papers.arxiv_2608_17197.zdLem_refuted` using the
-  zero-density block series `f(z) = ∑_{m=1}^∞ (3/2)^m z^{10m^3} (1 - z)^{2m}`, which satisfies
-  all standing hypotheses and has `1` as a weak regular point despite unbounded coefficients. See
-  `## Formalization Notes`.
-- **Theorem 6.1 (literal disjunctive statement)** (`main.tex:298-299`,
-  `arXiv:2608.17197`): formally refuted by
-  `Papers.arxiv_2608_17197.mainTheorem_literal_refuted` via the same block series, which has
-  zero density and unbounded coefficients yet admits `1` as a weak regular point. See `## Formalization Notes`.
-- Downstream results not formalized (depend on refuted Lemmas 4.1, 4.2, and 5.2):
-  positive proofs of Lemmas 4.1, 4.2, and 5.2,
-  and the zero-density disjunct of Theorem 6.1 (`main.tex:298-299`) are omitted because those
-  statements are false under the standing hypotheses; the sound zero-harmonic-density branch of
-  Theorem 6.1 is proved in full as
-  `Papers.arxiv_2608_17197.hasStrongNaturalBoundary_of_hasZeroHarmonicDensity`.
-
-In addition, **Corollary 3.2** (`main.tex:133-138`, `arXiv:2608.17197`) omits `r^{n_k}` in the
-fixed-`r` denominator prior to letting `r → 1⁻`; the literal fixed-`r` statement is refuted by
-`Papers.arxiv_2608_17197.coeffCor_literal_refuted` (and `coeffCor_fixed_r_counterexample`),
-while repaired fixed-`r` and radius-uniform bounds are proved as
-`Papers.arxiv_2608_17197.coeff_norm_le_sup_iotaMeasure` and
-`Papers.arxiv_2608_17197.coeff_norm_le_sup_arc`. See `## Formalization Notes`.
 
 ## Modules
 

@@ -32,7 +32,7 @@ by D. Russell Luke, Titus Pinta, and Qinyu Yan), formalized under standard Lean 
   superderivatives (`normDirSubderiv`, `normDirSuperderiv`), directional differentiability
   (`IsDirDiffAt`), radial directional differentiability (`HasRadialDirDerivAt`), and finite
   directional and normalized directional derivatives (`dirDeriv`, `normDirDeriv`), together with
-  the elementary chain of inequalities `\eqref{eq: eleme ineqs}`.
+  the elementary chain of inequalities (Eq. (11)).
 - Basic descent sets (`descentSetOn`, `descentSet`, `smoothDescentSetOn`), Basic Descent sequences
   (`IsBDSequenceOn`, `IsBDSequence`, `ConvergesFinitelyOn`, `ConvergesFinitely`), geodesic $C^1$
   regularity and local uniform Lipschitz gradients (`IsGeodesicallyC1Along`, `IsGeodesicallyC1On`,
@@ -77,21 +77,21 @@ by D. Russell Luke, Titus Pinta, and Qinyu Yan), formalized under standard Lean 
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- `\label{eq: model prb}` & lines 184–185: `ofRealFn`, `argminOn`, `argmin`, `minValOn`,
+- Eq. (1) & lines 184–185: `ofRealFn`, `argminOn`, `argmin`, `minValOn`,
   `IsLocalMinimizer`.
-- `\label{alg: BD}` & `\label{e:descent set}`: `descentSetOn`, `descentSet`, `IsBDSequenceOn`,
+- Algorithm 1 & Eq. (20): `descentSetOn`, `descentSet`, `IsBDSequenceOn`,
   `IsBDSequence`, `ConvergesFinitelyOn`, `ConvergesFinitely`.
-- `\label{de: geod slp/dir devt/norm dir devt}`: `geodesicSubslope`, `geodesicSuperslope`,
+- Definition 2.1: `geodesicSubslope`, `geodesicSuperslope`,
   `dirSubderiv`, `dirSuperderiv`, `IsDirSubdiffAt`, `IsDirSuperdiffAt`, `normDirSubderiv`,
   `normDirSuperderiv`, `IsDirDiffAt`, `HasRadialDirDerivAt`, `dirDeriv`, `normDirDeriv`.
-- `\label{eq: eleme ineqs}`: `dirSubderiv_le_geodesicSubslope`,
+- Eq. (11): `dirSubderiv_le_geodesicSubslope`,
   `geodesicSubslope_le_geodesicSuperslope`, `geodesicSuperslope_le_dirSuperderiv`,
   `elementary_deriv_chain`.
-- `\label{eq: L-gradient}` & `\label{eq: L-smooth}`: `IsGeodesicallyC1Along`,
+- Eq. (22) & Eq. (24): `IsGeodesicallyC1Along`,
   `IsGeodesicallyC1On`, `HasLocalUniformLipschitzGradOn`, `IsLocallyLSmoothOn`.
-- `\label{d:steepness}`, `\label{as: BD assm}`: `steepness`, `steepnessReal`,
+- Definition 3.8, Assumption 3.9: `steepness`, `steepnessReal`,
   `IsPolyakLojasiewiczOn`, `IsSufficientDecreaseSeq`, `IsStableBDSeq`, `IsStepSquareBoundSeq`.
-- `\label{eq: sd condition}`, `\label{eq: abs error}`:
+- Eq. (36), Eq. (42):
   `smoothDescentSetOn`, `stepAlpha`, `stepBeta`, `feasibleStepInterval`, `admissibleStepInterval`,
   `IsSteepestDescentStep`, `IsRelApproxSteepestStep`, `steepestAbsError`.
 
@@ -143,7 +143,7 @@ def argminOn {G : Type*} (U : Set G) (f : G → WithTop ℝ) : Set G :=
 theorem argminOn_def {G : Type*} (U : Set G) (f : G → WithTop ℝ) :
     argminOn U f = {x ∈ U ∩ effDom f | ∀ y ∈ U, f x ≤ f y} := by rfl
 
-@[simp] theorem mem_argminOn_iff {G : Type*} {U : Set G} {f : G → WithTop ℝ} {x : G} :
+theorem mem_argminOn_iff {G : Type*} {U : Set G} {f : G → WithTop ℝ} {x : G} :
     x ∈ argminOn U f ↔ (x ∈ U ∧ x ∈ effDom f) ∧ ∀ y ∈ U, f x ≤ f y := by rfl
 
 /-- Characterization of `argminOn` for a finite-valued function `ofRealFn f`. -/
@@ -158,14 +158,14 @@ def argmin {G : Type*} (f : G → WithTop ℝ) : Set G :=
 theorem argmin_def {G : Type*} (f : G → WithTop ℝ) :
     argmin f = argminOn univ f := by rfl
 
-@[simp] theorem mem_argmin_iff {G : Type*} {f : G → WithTop ℝ} {x : G} :
+theorem mem_argmin_iff {G : Type*} {f : G → WithTop ℝ} {x : G} :
     x ∈ argmin f ↔ x ∈ effDom f ∧ ∀ y : G, f x ≤ f y := by
-  simp [argmin_def]
+  simp [argmin_def, mem_argminOn_iff]
 
 /-- Characterization of `argmin` for a finite-valued function `ofRealFn f`. -/
 theorem mem_argmin_ofRealFn_iff {G : Type*} {f : G → ℝ} {x : G} :
     x ∈ argmin (ofRealFn f) ↔ ∀ y : G, f x ≤ f y := by
-  simp [argmin_def]
+  simp [argmin_def, mem_argminOn_iff]
 
 /-- The infimum `inf_{x ∈ U} f(x)` of a real-valued function `f : G → ℝ` on `U` (equal to the
 attained minimum value `min_U(f)` whenever `argminOn U (ofRealFn f)` is nonempty). -/
@@ -204,7 +204,7 @@ theorem isLocalMinimizer_def {G : Type*} [MetricSpace G] (f : G → WithTop ℝ)
     IsLocalMinimizer f xBar =
       (xBar ∈ effDom f ∧ ∃ r > 0, ∀ y ∈ closedBall xBar r, f xBar ≤ f y) := by rfl
 
-@[simp] theorem isLocalMinimizer_iff {G : Type*} [MetricSpace G] {f : G → WithTop ℝ} {xBar : G} :
+theorem isLocalMinimizer_iff {G : Type*} [MetricSpace G] {f : G → WithTop ℝ} {xBar : G} :
     IsLocalMinimizer f xBar ↔
       xBar ∈ effDom f ∧ ∃ r > 0, ∀ y ∈ closedBall xBar r, f xBar ≤ f y := by rfl
 
@@ -279,7 +279,7 @@ def IsDirSubdiffAt (f : G → WithTop ℝ) (x : G) (γ : CenteredGeodesic G x) :
   x ∈ effDom f ∧ dirSubderiv f x γ = geodesicSubslope f x γ ∧
     dirSubderiv f x γ ≠ ⊥ ∧ dirSubderiv f x γ ≠ ⊤
 
-@[simp] theorem isDirSubdiffAt_iff {f : G → WithTop ℝ} {x : G} {γ : CenteredGeodesic G x} :
+theorem isDirSubdiffAt_iff {f : G → WithTop ℝ} {x : G} {γ : CenteredGeodesic G x} :
     IsDirSubdiffAt f x γ ↔
       x ∈ effDom f ∧ dirSubderiv f x γ = geodesicSubslope f x γ ∧
         dirSubderiv f x γ ≠ ⊥ ∧ dirSubderiv f x γ ≠ ⊤ := by rfl
@@ -290,7 +290,7 @@ def IsDirSuperdiffAt (f : G → WithTop ℝ) (x : G) (γ : CenteredGeodesic G x)
   x ∈ effDom f ∧ dirSuperderiv f x γ = geodesicSuperslope f x γ ∧
     dirSuperderiv f x γ ≠ ⊥ ∧ dirSuperderiv f x γ ≠ ⊤
 
-@[simp] theorem isDirSuperdiffAt_iff {f : G → WithTop ℝ} {x : G} {γ : CenteredGeodesic G x} :
+theorem isDirSuperdiffAt_iff {f : G → WithTop ℝ} {x : G} {γ : CenteredGeodesic G x} :
     IsDirSuperdiffAt f x γ ↔
       x ∈ effDom f ∧ dirSuperderiv f x γ = geodesicSuperslope f x γ ∧
         dirSuperderiv f x γ ≠ ⊥ ∧ dirSuperderiv f x γ ≠ ⊤ := by rfl
@@ -319,7 +319,7 @@ def IsDirDiffAt (f : G → WithTop ℝ) (x : G) (γ : CenteredGeodesic G x) : Pr
   x ∈ effDom f ∧ dirSuperderiv f x γ = dirSubderiv f x γ ∧
     dirSubderiv f x γ ≠ ⊥ ∧ dirSubderiv f x γ ≠ ⊤
 
-@[simp] theorem isDirDiffAt_iff {f : G → WithTop ℝ} {x : G} {γ : CenteredGeodesic G x} :
+theorem isDirDiffAt_iff {f : G → WithTop ℝ} {x : G} {γ : CenteredGeodesic G x} :
     IsDirDiffAt f x γ ↔
       x ∈ effDom f ∧ dirSuperderiv f x γ = dirSubderiv f x γ ∧
         dirSubderiv f x γ ≠ ⊥ ∧ dirSubderiv f x γ ≠ ⊤ := by rfl
@@ -330,7 +330,7 @@ def HasRadialDirDerivAt (f : G → WithTop ℝ) (x : G) (γ : CenteredGeodesic G
   x ∈ effDom f ∧ geodesicSuperslope f x γ = geodesicSubslope f x γ ∧
     geodesicSubslope f x γ ≠ ⊥ ∧ geodesicSubslope f x γ ≠ ⊤
 
-@[simp] theorem hasRadialDirDerivAt_iff {f : G → WithTop ℝ} {x : G}
+theorem hasRadialDirDerivAt_iff {f : G → WithTop ℝ} {x : G}
     {γ : CenteredGeodesic G x} :
     HasRadialDirDerivAt f x γ ↔
       x ∈ effDom f ∧ geodesicSuperslope f x γ = geodesicSubslope f x γ ∧
@@ -352,28 +352,28 @@ noncomputable def normDirDeriv (f : G → WithTop ℝ) (x : G) (γ : CenteredGeo
 theorem normDirDeriv_def (f : G → WithTop ℝ) (x : G) (γ : CenteredGeodesic G x) :
     normDirDeriv f x γ = dirDeriv f x γ / dist (γ 0) (γ 1) := by rfl
 
-/-- First inequality of `\eqref{eq: eleme ineqs}`: `d⁻ f(x)[γ] ≤ S⁻ f(x)[γ]`. -/
+/-- First inequality of Eq. (11): `d⁻ f(x)[γ] ≤ S⁻ f(x)[γ]`. -/
 theorem dirSubderiv_le_geodesicSubslope (f : G → WithTop ℝ) (x : G)
     (γ : CenteredGeodesic G x) :
     dirSubderiv f x γ ≤ geodesicSubslope f x γ := by
   rw [dirSubderiv_def, liminf_eq]
   exact sSup_le fun _ ha ↦ ha.self_of_nhds
 
-/-- Second inequality of `\eqref{eq: eleme ineqs}`: `S⁻ f(x)[γ] ≤ S⁺ f(x)[γ]`. -/
+/-- Second inequality of Eq. (11): `S⁻ f(x)[γ] ≤ S⁺ f(x)[γ]`. -/
 theorem geodesicSubslope_le_geodesicSuperslope (f : G → WithTop ℝ) (x : G)
     (γ : CenteredGeodesic G x) :
     geodesicSubslope f x γ ≤ geodesicSuperslope f x γ := by
   have : (𝓝[>] (0 : ℝ)).NeBot := nhdsWithin_Ioi_neBot le_rfl
   exact liminf_le_limsup
 
-/-- Third inequality of `\eqref{eq: eleme ineqs}`: `S⁺ f(x)[γ] ≤ d⁺ f(x)[γ]`. -/
+/-- Third inequality of Eq. (11): `S⁺ f(x)[γ] ≤ d⁺ f(x)[γ]`. -/
 theorem geodesicSuperslope_le_dirSuperderiv (f : G → WithTop ℝ) (x : G)
     (γ : CenteredGeodesic G x) :
     geodesicSuperslope f x γ ≤ dirSuperderiv f x γ := by
   rw [dirSuperderiv_def, limsup_eq]
   exact le_sInf fun _ ha ↦ ha.self_of_nhds
 
-/-- Full elementary chain `\eqref{eq: eleme ineqs}`:
+/-- Full elementary chain (Eq. (11)):
 `d⁻ f(x)[γ] ≤ S⁻ f(x)[γ] ≤ S⁺ f(x)[γ] ≤ d⁺ f(x)[γ]`. -/
 theorem elementary_deriv_chain (f : G → WithTop ℝ) (x : G) (γ : CenteredGeodesic G x) :
     dirSubderiv f x γ ≤ geodesicSubslope f x γ ∧
@@ -470,22 +470,22 @@ theorem descentSetOn_def (U : Set G) (f : G → WithTop ℝ) (x : G) :
     descentSetOn U f x =
       {y ∈ U | y ≠ x ∧ normDirSubderiv f x (CenteredGeodesic.ofEndpoint x y) < 0} := by rfl
 
-@[simp] theorem mem_descentSetOn_iff {U : Set G} {f : G → WithTop ℝ} {x y : G} :
+theorem mem_descentSetOn_iff {U : Set G} {f : G → WithTop ℝ} {x y : G} :
     y ∈ descentSetOn U f x ↔
       y ∈ U ∧ y ≠ x ∧ normDirSubderiv f x (CenteredGeodesic.ofEndpoint x y) < 0 := by rfl
 
 /-- Global descent set `\mathcal{D}(x) := {y ∈ G \ {x} | D⁻ f(x)[γ_{[x,y]}] < 0}`
-(`\eqref{e:descent set}`). -/
+(Eq. (20)). -/
 def descentSet (f : G → WithTop ℝ) (x : G) : Set G :=
   descentSetOn univ f x
 
 theorem descentSet_def (f : G → WithTop ℝ) (x : G) :
     descentSet f x = descentSetOn univ f x := by rfl
 
-@[simp] theorem mem_descentSet_iff {f : G → WithTop ℝ} {x y : G} :
+theorem mem_descentSet_iff {f : G → WithTop ℝ} {x y : G} :
     y ∈ descentSet f x ↔
       y ≠ x ∧ normDirSubderiv f x (CenteredGeodesic.ofEndpoint x y) < 0 := by
-  simp [descentSet_def]
+  simp [descentSet_def, mem_descentSetOn_iff]
 
 /-- Smooth constrained descent set `\mathcal{D}(x) := {y ∈ U \ {x} | Df(x)[γ_{[x,y]}] < 0}`
 used in Section 4. -/
@@ -496,7 +496,7 @@ theorem smoothDescentSetOn_def (U : Set G) (f : G → ℝ) (x : G) :
     smoothDescentSetOn U f x =
       {y ∈ U | y ≠ x ∧ normDirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) < 0} := by rfl
 
-@[simp] theorem mem_smoothDescentSetOn_iff {U : Set G} {f : G → ℝ} {x y : G} :
+theorem mem_smoothDescentSetOn_iff {U : Set G} {f : G → ℝ} {x y : G} :
     y ∈ smoothDescentSetOn U f x ↔
       y ∈ U ∧ y ≠ x ∧ normDirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) < 0 := by rfl
 
@@ -511,18 +511,18 @@ def IsBDSequenceOn (U : Set G) (f : G → WithTop ℝ) (x y : ℕ → G) (lam : 
       x (k + 1) = uniqueGeodesic (x k) (y k) (lam k)) ∨
     (descentSetOn U f (x k) = ∅ ∧ x (k + 1) = x k)
 
-@[simp] theorem isBDSequenceOn_iff {U : Set G} {f : G → WithTop ℝ} {x y : ℕ → G} {lam : ℕ → ℝ} :
+theorem isBDSequenceOn_iff {U : Set G} {f : G → WithTop ℝ} {x y : ℕ → G} {lam : ℕ → ℝ} :
     IsBDSequenceOn U f x y lam ↔
       ∀ k : ℕ,
         (y k ∈ descentSetOn U f (x k) ∧ lam k ∈ Ioc (0 : ℝ) 1 ∧
           x (k + 1) = uniqueGeodesic (x k) (y k) (lam k)) ∨
         (descentSetOn U f (x k) = ∅ ∧ x (k + 1) = x k) := by rfl
 
-/-- Unconstrained Basic Descent sequence (`\label{alg: BD}` on `G`). -/
+/-- Unconstrained Basic Descent sequence (Algorithm 1 on `G`). -/
 def IsBDSequence (f : G → WithTop ℝ) (x y : ℕ → G) (lam : ℕ → ℝ) : Prop :=
   IsBDSequenceOn univ f x y lam
 
-@[simp] theorem isBDSequence_iff {f : G → WithTop ℝ} {x y : ℕ → G} {lam : ℕ → ℝ} :
+theorem isBDSequence_iff {f : G → WithTop ℝ} {x y : ℕ → G} {lam : ℕ → ℝ} :
     IsBDSequence f x y lam ↔ IsBDSequenceOn univ f x y lam := by rfl
 
 end BasicDescent
@@ -533,7 +533,7 @@ section FiniteConvergence
 def ConvergesFinitelyOn {G : Type*} (U : Set G) (x : ℕ → G) (xBar : G) : Prop :=
   xBar ∈ U ∧ ∃ K : ℕ, ∀ k ≥ K, x k = xBar
 
-@[simp] theorem convergesFinitelyOn_iff {G : Type*} {U : Set G} {x : ℕ → G} {xBar : G} :
+theorem convergesFinitelyOn_iff {G : Type*} {U : Set G} {x : ℕ → G} {xBar : G} :
     ConvergesFinitelyOn U x xBar ↔ xBar ∈ U ∧ ∃ K : ℕ, ∀ k ≥ K, x k = xBar := by rfl
 
 /-- Finite convergence of a sequence `(x^k)` to `xBar : G`. -/
@@ -562,14 +562,14 @@ def IsGeodesicallyC1On (U : Set G) (f : G → ℝ) : Prop :=
   ContinuousOn f U ∧
     ∀ x ∈ U, ∀ y ∈ U, x ≠ y → IsGeodesicallyC1Along f (CenteredGeodesic.ofEndpoint x y)
 
-@[simp] theorem isGeodesicallyC1On_iff {U : Set G} {f : G → ℝ} :
+theorem isGeodesicallyC1On_iff {U : Set G} {f : G → ℝ} :
     IsGeodesicallyC1On U f ↔
       ContinuousOn f U ∧
         ∀ x ∈ U, ∀ y ∈ U, x ≠ y → IsGeodesicallyC1Along f (CenteredGeodesic.ofEndpoint x y) := by
   rfl
 
 /-- `f` has *local uniform Lipschitz gradient along geodesics* on `U` with constant `L > 0`
-(`\eqref{eq: L-gradient}`). -/
+(Eq. (22)). -/
 def HasLocalUniformLipschitzGradOn (U : Set G) (L : ℝ) (f : G → ℝ) : Prop :=
   0 < L ∧ IsGeodesicallyC1On U f ∧
     ∀ x ∈ U, ∀ y ∈ U, ∀ t ∈ Ico (0 : ℝ) 1, ∀ s ∈ Ico (0 : ℝ) 1,
@@ -579,7 +579,7 @@ def HasLocalUniformLipschitzGradOn (U : Set G) (L : ℝ) (f : G → ℝ) : Prop 
           (CenteredGeodesic.ofEndpoint (uniqueGeodesic x y s) y)| ≤
         L * dist (uniqueGeodesic x y t) (uniqueGeodesic x y s)
 
-@[simp] theorem hasLocalUniformLipschitzGradOn_iff {U : Set G} {L : ℝ} {f : G → ℝ} :
+theorem hasLocalUniformLipschitzGradOn_iff {U : Set G} {L : ℝ} {f : G → ℝ} :
     HasLocalUniformLipschitzGradOn U L f ↔
       0 < L ∧ IsGeodesicallyC1On U f ∧
         ∀ x ∈ U, ∀ y ∈ U, ∀ t ∈ Ico (0 : ℝ) 1, ∀ s ∈ Ico (0 : ℝ) 1,
@@ -589,12 +589,12 @@ def HasLocalUniformLipschitzGradOn (U : Set G) (L : ℝ) (f : G → ℝ) : Prop 
               (CenteredGeodesic.ofEndpoint (uniqueGeodesic x y s) y)| ≤
             L * dist (uniqueGeodesic x y t) (uniqueGeodesic x y s) := by rfl
 
-/-- `f` is *locally `L`-smooth* on `U` (`\eqref{eq: L-smooth}`). -/
+/-- `f` is *locally `L`-smooth* on `U` (Eq. (24)). -/
 def IsLocallyLSmoothOn (U : Set G) (L : ℝ) (f : G → ℝ) : Prop :=
   0 < L ∧ ∀ x ∈ U, ∀ y ∈ U,
     f y - f x ≤ dirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) + L / 2 * dist x y ^ 2
 
-@[simp] theorem isLocallyLSmoothOn_iff {U : Set G} {L : ℝ} {f : G → ℝ} :
+theorem isLocallyLSmoothOn_iff {U : Set G} {L : ℝ} {f : G → ℝ} :
     IsLocallyLSmoothOn U L f ↔
       0 < L ∧ ∀ x ∈ U, ∀ y ∈ U,
         f y - f x ≤
@@ -623,54 +623,54 @@ theorem steepnessReal_def (f : G → ℝ) (x : G) :
   ENNReal.toReal_nonneg
 
 /-- Polyak-Łojasiewicz (PŁ) property of `f` on `U` at `xStar` with exponent `p` and constant `C > 0`
-(`\eqref{eq: PL}`). Stated in `ℝ≥0∞` so `|D|f(x) = +∞` is handled without totalization loss. -/
+(Eq. (28)). Stated in `ℝ≥0∞` so `|D|f(x) = +∞` is handled without totalization loss. -/
 def IsPolyakLojasiewiczOn (U : Set G) (p C : ℝ) (f : G → ℝ) (xStar : G) : Prop :=
   0 < C ∧ ∀ x ∈ U, ENNReal.ofReal (C * (f x - f xStar)) ≤ steepness f x ^ (2 / (p - 1))
 
-@[simp] theorem isPolyakLojasiewiczOn_iff {U : Set G} {p C : ℝ} {f : G → ℝ} {xStar : G} :
+theorem isPolyakLojasiewiczOn_iff {U : Set G} {p C : ℝ} {f : G → ℝ} {xStar : G} :
     IsPolyakLojasiewiczOn U p C f xStar ↔
       0 < C ∧ ∀ x ∈ U, ENNReal.ofReal (C * (f x - f xStar)) ≤ steepness f x ^ (2 / (p - 1)) := by
   rfl
 
-/-- Sufficient decrease condition `\eqref{eq: BD assm suff descent}` relative to steepness:
+/-- Sufficient decrease condition (Eq. (8)) relative to steepness:
 `f(x^{k+1}) - f(x^k) ≤ -(1/δ) |D|f(x^k)^{2/(p-1)}` with finite steepness at each iterate. -/
 def IsSufficientDecreaseSeq (p δ : ℝ) (f : G → ℝ) (x : ℕ → G) : Prop :=
   0 < δ ∧ ∀ k : ℕ, steepness f (x k) ≠ ⊤ ∧
     f (x (k + 1)) - f (x k) ≤ -(1 / δ) * steepnessReal f (x k) ^ (2 / (p - 1))
 
-@[simp] theorem isSufficientDecreaseSeq_iff {p δ : ℝ} {f : G → ℝ} {x : ℕ → G} :
+theorem isSufficientDecreaseSeq_iff {p δ : ℝ} {f : G → ℝ} {x : ℕ → G} :
     IsSufficientDecreaseSeq p δ f x ↔
       0 < δ ∧ ∀ k : ℕ, steepness f (x k) ≠ ⊤ ∧
         f (x (k + 1)) - f (x k) ≤ -(1 / δ) * steepnessReal f (x k) ^ (2 / (p - 1)) := by rfl
 
-/-- Iterate stability condition `\eqref{e:suff iterate descent}`:
+/-- Iterate stability condition (Eq. (9)):
 `d(x^{k+1}, x^k) ≤ (1/√δ) |D|f(x^k)^{1/(p-1)}` in `ℝ≥0∞`. -/
 def IsStableBDSeq (p δ : ℝ) (f : G → ℝ) (x : ℕ → G) : Prop :=
   0 < δ ∧ ∀ k : ℕ,
     ENNReal.ofReal (dist (x (k + 1)) (x k)) ≤
       ENNReal.ofReal (1 / Real.sqrt δ) * steepness f (x k) ^ (1 / (p - 1))
 
-@[simp] theorem isStableBDSeq_iff {p δ : ℝ} {f : G → ℝ} {x : ℕ → G} :
+theorem isStableBDSeq_iff {p δ : ℝ} {f : G → ℝ} {x : ℕ → G} :
     IsStableBDSeq p δ f x ↔
       0 < δ ∧ ∀ k : ℕ,
         ENNReal.ofReal (dist (x (k + 1)) (x k)) ≤
           ENNReal.ofReal (1 / Real.sqrt δ) * steepness f (x k) ^ (1 / (p - 1)) := by rfl
 
-/-- Squared step-length bound `\eqref{eq: BD assm sl}`:
+/-- Squared step-length bound (Eq. (29)):
 `d(x^k, x^{k+1})^2 ≤ (1/δ) |D|f(x^k)^{2/(p-1)}` in `ℝ≥0∞`. -/
 def IsStepSquareBoundSeq (p δ : ℝ) (f : G → ℝ) (x : ℕ → G) : Prop :=
   0 < δ ∧ ∀ k : ℕ,
     ENNReal.ofReal (dist (x k) (x (k + 1)) ^ 2) ≤
       ENNReal.ofReal (1 / δ) * steepness f (x k) ^ (2 / (p - 1))
 
-@[simp] theorem isStepSquareBoundSeq_iff {p δ : ℝ} {f : G → ℝ} {x : ℕ → G} :
+theorem isStepSquareBoundSeq_iff {p δ : ℝ} {f : G → ℝ} {x : ℕ → G} :
     IsStepSquareBoundSeq p δ f x ↔
       0 < δ ∧ ∀ k : ℕ,
         ENNReal.ofReal (dist (x k) (x (k + 1)) ^ 2) ≤
           ENNReal.ofReal (1 / δ) * steepness f (x k) ^ (2 / (p - 1)) := by rfl
 
 /-- Lower step-scaling bound `α(x, y) := -((2 + L)/(2δ)) |D|f(x)^{2/(p-1)} / df(x)[γ_{[x,y]}]`
-(`\eqref{eq: sd condition}`). -/
+(Eq. (36)). -/
 noncomputable def stepAlpha (p L δ : ℝ) (f : G → ℝ) (x y : G) : ℝ :=
   -((2 + L) / (2 * δ)) *
     (steepnessReal f x ^ (2 / (p - 1)) / dirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y))
@@ -682,26 +682,26 @@ theorem stepAlpha_def (p L δ : ℝ) (f : G → ℝ) (x y : G) :
           dirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y)) := by rfl
 
 /-- Upper step-scaling bound `β(x, y) := |D|f(x)^{1/(p-1)} / (√δ d(x, y))`
-(`\eqref{eq: sd condition}`). -/
+(Eq. (36)). -/
 noncomputable def stepBeta (p δ : ℝ) (f : G → ℝ) (x y : G) : ℝ :=
   steepnessReal f x ^ (1 / (p - 1)) / (Real.sqrt δ * dist x y)
 
 theorem stepBeta_def (p δ : ℝ) (f : G → ℝ) (x y : G) :
     stepBeta p δ f x y = steepnessReal f x ^ (1 / (p - 1)) / (Real.sqrt δ * dist x y) := by rfl
 
-/-- Feasible step-scaling interval `I_fea := [α(x, y), β(x, y)]` (`\eqref{eq: sd condition}`). -/
+/-- Feasible step-scaling interval `I_fea := [α(x, y), β(x, y)]` (Eq. (36)). -/
 noncomputable def feasibleStepInterval (p L δ : ℝ) (f : G → ℝ) (x y : G) : Set ℝ :=
   Icc (stepAlpha p L δ f x y) (stepBeta p δ f x y)
 
 theorem feasibleStepInterval_def (p L δ : ℝ) (f : G → ℝ) (x y : G) :
     feasibleStepInterval p L δ f x y = Icc (stepAlpha p L δ f x y) (stepBeta p δ f x y) := by rfl
 
-@[simp] theorem mem_feasibleStepInterval_iff {p L δ : ℝ} {f : G → ℝ} {x y : G} {lam : ℝ} :
+theorem mem_feasibleStepInterval_iff {p L δ : ℝ} {f : G → ℝ} {x y : G} {lam : ℝ} :
     lam ∈ feasibleStepInterval p L δ f x y ↔
       stepAlpha p L δ f x y ≤ lam ∧ lam ≤ stepBeta p δ f x y := by rfl
 
 /-- Admissible step-scaling interval `I_ad := (0, 1] ∩ [α(x, y), β(x, y)]`
-(`\eqref{eq: admissable lambda}`). -/
+(Eq. (10)). -/
 noncomputable def admissibleStepInterval (p L δ : ℝ) (f : G → ℝ) (x y : G) : Set ℝ :=
   Ioc (0 : ℝ) 1 ∩ feasibleStepInterval p L δ f x y
 
@@ -709,35 +709,35 @@ theorem admissibleStepInterval_def (p L δ : ℝ) (f : G → ℝ) (x y : G) :
     admissibleStepInterval p L δ f x y =
       Ioc (0 : ℝ) 1 ∩ feasibleStepInterval p L δ f x y := by rfl
 
-@[simp] theorem mem_admissibleStepInterval_iff {p L δ : ℝ} {f : G → ℝ} {x y : G} {lam : ℝ} :
+theorem mem_admissibleStepInterval_iff {p L δ : ℝ} {f : G → ℝ} {x y : G} {lam : ℝ} :
     lam ∈ admissibleStepInterval p L δ f x y ↔
       (0 < lam ∧ lam ≤ 1) ∧ stepAlpha p L δ f x y ≤ lam ∧ lam ≤ stepBeta p δ f x y := by rfl
 
-/-- `y` is a *steepest descent step* from `x` at radius `ρ` (`\eqref{eq: steepest descent}`(b)):
+/-- `y` is a *steepest descent step* from `x` at radius `ρ` (Eq. (39)(b)):
 `d(x, y) = ρ`, `|D|f(x) < +∞`, and `Df(x)[γ_{[x,y]}] = -|D|f(x)`. -/
 def IsSteepestDescentStep (f : G → ℝ) (x y : G) (ρ : ℝ) : Prop :=
   dist x y = ρ ∧ steepness f x ≠ ⊤ ∧
     normDirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) = -steepnessReal f x
 
-@[simp] theorem isSteepestDescentStep_iff {f : G → ℝ} {x y : G} {ρ : ℝ} :
+theorem isSteepestDescentStep_iff {f : G → ℝ} {x y : G} {ρ : ℝ} :
     IsSteepestDescentStep f x y ρ ↔
       dist x y = ρ ∧ steepness f x ≠ ⊤ ∧
         normDirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) = -steepnessReal f x := by
   rfl
 
 /-- `y` is a *relative approximate steepest descent step* from `x` with rate `r` at radius `ρ`
-(`\eqref{eq: rel error}`). -/
+(Eq. (41)). -/
 def IsRelApproxSteepestStep (f : G → ℝ) (x y : G) (r ρ : ℝ) : Prop :=
   dist x y = ρ ∧ steepness f x ≠ ⊤ ∧
     normDirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) = -r * steepnessReal f x
 
-@[simp] theorem isRelApproxSteepestStep_iff {f : G → ℝ} {x y : G} {r ρ : ℝ} :
+theorem isRelApproxSteepestStep_iff {f : G → ℝ} {x y : G} {r ρ : ℝ} :
     IsRelApproxSteepestStep f x y r ρ ↔
       dist x y = ρ ∧ steepness f x ≠ ⊤ ∧
         normDirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) = -r * steepnessReal f x := by
   rfl
 
-/-- Absolute steepest-descent error `ε := Df(x)[γ_{[x,y]}] + |D|f(x)` (`\eqref{eq: abs error}`). -/
+/-- Absolute steepest-descent error `ε := Df(x)[γ_{[x,y]}] + |D|f(x)` (Eq. (42)). -/
 noncomputable def steepestAbsError (f : G → ℝ) (x y : G) : ℝ :=
   normDirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) + steepnessReal f x
 

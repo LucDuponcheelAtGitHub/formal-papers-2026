@@ -21,38 +21,37 @@ import Mathlib.Tactic.Ring
 /-!
 # Zygmund Regularity Upper Bound and Loss of $C^1$ under Non-Cancellation
 
-This module formalizes the second half of Section 5 (`\label{sec:negative}`) of Ugail and
+This module formalizes the second half of Section 5 (Section 5.5) of Ugail and
 Carriazo (`arXiv:2607.05446v1`):
 
-* `Papers.«arxiv-2607.05446».isZygmundWith_of_dyadic_secondDiff`: dyadic characterization of the
-  Zygmund class $\Lambda_*(\mathbb{R})$ (`\label{lem:dyadiczyg}`), establishing the constant $8C$
+* `Papers.arxiv_2607_05446.isZygmundWith_of_dyadic_secondDiff`: dyadic characterization of the
+  Zygmund class $\Lambda_*(\mathbb{R})$ (Lemma 5.9), establishing the constant $8C$
   on $0 < h < 1$ and global `Real.IsZygmund` membership.
-* `Papers.«arxiv-2607.05446».central_zygmund_upper_bound`: Zygmund upper bound
-  (`\label{thm:zygmund}`), proving uniform boundedness of $h^k = \Delta e^k$ via
+* `Papers.arxiv_2607_05446.central_zygmund_upper_bound`: Zygmund upper bound
+  (Theorem 5.10), proving uniform boundedness of $h^k = \Delta e^k$ via
   $\Delta S = D_2 \Delta$ and the contractivity of $D_2(1/16)$, membership of the central limit $Z$
   in `Real.IsZygmund`, the $O(|h| \log(1/|h|))$ modulus of continuity, and the $O(k)$ upper bound
   on scaled central first differences.
-* `Papers.«arxiv-2607.05446».abs_detail_sub_two_forcing_le`: uniform detail-remainder bound
-  $|\alpha_i^{k+1} - 2 F_i^k| \le K_0 / 4$ (`\label{cor:detailbound}`).
-* `Papers.«arxiv-2607.05446».HasLocalNonCancellation`,
-  `Papers.«arxiv-2607.05446».hasLocalNonCancellation_of_localDom`,
-  `Papers.«arxiv-2607.05446».central_limit_not_contDiff_one`: local signed non-cancellation
-  (`\label{def:noncancel}`, `\label{eq:localdom}`), $\Theta(k)$ linear growth of scaled central
+* `Papers.arxiv_2607_05446.abs_detail_sub_two_forcing_le`: uniform detail-remainder bound
+  $|\alpha_i^{k+1} - 2 F_i^k| \le K_0 / 4$ (Corollary 5.11).
+* `Papers.arxiv_2607_05446.HasLocalNonCancellation`,
+  `Papers.arxiv_2607_05446.hasLocalNonCancellation_of_localDom`,
+  `Papers.arxiv_2607_05446.central_limit_not_contDiff_one`: local signed non-cancellation
+  (Definition 5.12, Eq. (32)), $\Theta(k)$ linear growth of scaled central
   first differences, and failure of $C^1$ regularity $Z \notin C^1(\mathbb{R})$
-  (`\label{thm:nonC1}`).
-* `Papers.«arxiv-2607.05446».collinear_horizontal_degenerate`: exact vanishing of the noncommutative
+  (Theorem 5.13).
+* `Papers.arxiv_2607_05446.collinear_horizontal_degenerate`: exact vanishing of the noncommutative
   correction and collapse to the Euclidean four-point limit when the horizontal control points lie
-  on a line through the origin (`\label{rem:generic}`).
+  on a line through the origin (Remark 5.16).
 
 ## Source correspondence
 
-* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`,
-  `\label{sec:negative}`): `\label{lem:dyadiczyg}`, `\label{thm:zygmund}`,
-  `\label{cor:detailbound}`, `\label{def:noncancel}`, `\label{eq:localdom}`, `\label{thm:nonC1}`,
-  `\label{rem:generic}`.
+* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`, Section 5.5):
+  Lemma 5.9, Theorem 5.10, Corollary 5.11, Definition 5.12, Eq. (32), Theorem 5.13, and
+  Remark 5.16.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_05446
 
@@ -60,7 +59,7 @@ open Filter Topology
 
 noncomputable section
 
-/-! ### Dyadic characterization of the Zygmund class (`\label{lem:dyadiczyg}`) -/
+/-! ### Dyadic characterization of the Zygmund class (Lemma 5.9) -/
 
 /-- One-step interpolation difference bound from level-$k$ second differences. -/
 private lemma abs_dyadicInterp_succ_sub_le_of_secondDiff {z : ℕ → ℤ → ℝ} {C : ℝ}
@@ -310,7 +309,7 @@ private lemma abs_secondDiff_dyadicInterp_le {u : ℤ → ℝ} {D : ℝ} (hD : 0
     (dyadicInterp k u (x + h) - (u i + (θ + η) * (u (i + 1) - u i)))
     (dyadicInterp k u (x - h) - (u i + (θ - η) * (u (i + 1) - u i)))]
 
-/-- Dyadic characterization of the Zygmund class (`\label{lem:dyadiczyg}`): if
+/-- Dyadic characterization of the Zygmund class (Lemma 5.9): if
 $Z \in C^0(\mathbb{R})$ interpolates dyadic arrays $z^k_i = Z(i \cdot 2^{-k})$ whose second
 differences satisfy $|z^k_{i+2} - 2 z^k_{i+1} + z^k_i| \le C \cdot 2^{-k}$ for all $k \ge 0$, then
 $|\Delta_h^2 Z(x)| \le 8 C h$ for all $0 < h < 1$, and when $Z$ is bounded by $B_Z$ on $\mathbb{R}$,
@@ -404,7 +403,7 @@ theorem isZygmundWith_of_dyadic_secondDiff {Z : ℝ → ℝ} {z : ℕ → ℤ �
           mul_le_mul hmax hh1 (by norm_num) (by positivity)
   exact ⟨hsmall, hzyg_with, hzyg_with.isZygmund⟩
 
-/-! ### Zygmund upper bound (`\label{thm:zygmund}`) and detail bound (`\label{cor:detailbound}`) -/
+/-! ### Zygmund upper bound (Theorem 5.10) and detail bound (Corollary 5.11) -/
 
 /-- Scaled central second differences
 $h_i^k = \Delta e_i^k = 2^k(z_{i+2}^k - 2 z_{i+1}^k + z_i^k)$. -/
@@ -413,7 +412,7 @@ def scaledCentralSecondDiff (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : 
 
 /-- Definitional unfolding of `scaledCentralSecondDiff`. -/
 theorem scaledCentralSecondDiff_def (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) :
-    scaledCentralSecondDiff ω P₀ k i = fwdDiff (scaledCentralDiff ω P₀ k) i := rfl
+    scaledCentralSecondDiff ω P₀ k i = fwdDiff (scaledCentralDiff ω P₀ k) i := by rfl
 
 /-- Explicit expression for $h_i^k = 2^k (z_{i+2}^k - 2 z_{i+1}^k + z_i^k)$. -/
 theorem scaledCentralSecondDiff_eq (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) :
@@ -425,7 +424,7 @@ theorem scaledCentralSecondDiff_eq (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ
   ring
 
 /-- Intertwined second-difference recursion $h^{k+1} = D_2(\omega) h^k + \Delta \hat{g}^{k+1}$
-(`\label{eq:hrecursion}`). -/
+(Eq. (28)). -/
 theorem scaled_central_secondDiff_recursion (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (n : ℤ) :
     scaledCentralSecondDiff ω P₀ (k + 1) n =
       diff2Op ω (scaledCentralSecondDiff ω P₀ k) n + fwdDiff (altForcing ω P₀ k) n := by
@@ -456,13 +455,13 @@ private lemma abs_fwdDiff_altForcing_le {ω : ℝ} {P₀ : ℤ → ExpHeis3} {M_
       hF k (i + 1), hF k i]
 
 /-- Uniform bound $|h_i^k| \le K_0$ on scaled central second differences via $D_2(1/16)$
-contractivity (`\label{eq:seconddiffbound}`). -/
+contractivity (Eq. (25)). -/
 theorem scaled_central_secondDiff_bounded {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ}
     (h : SmallnessHyp P₀ C ε₀) :
     ∃ K₀ : ℝ, 0 ≤ K₀ ∧ ∀ (k : ℕ) (i : ℤ),
       |scaledCentralSecondDiff (1 / 16) P₀ k i| ≤ K₀ := by
-  obtain ⟨_, _, _, _, _, ⟨M_star, hM_nonneg, hF_bd⟩, _, _⟩ :=
-    scaled_correction_tendsto_uniformly h
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, ⟨M_star, hM_nonneg, hF_bd⟩, _, _⟩ :=
+    scaled_correction_tendsto_uniformly (1 / 16) (by norm_num) h
   let K₀ : ℝ := dglContractConst * (4 * C) + 4 * dglContractConst * M_star / (1 - dglContractRate)
   have hrate0 : 0 ≤ dglContractRate := dglContractRate_mem_Ioo.1.le
   have hrate1 : dglContractRate < 1 := dglContractRate_mem_Ioo.2
@@ -574,7 +573,7 @@ theorem scaled_central_secondDiff_bounded {P₀ : ℤ → ExpHeis3} {C ε₀ : �
   dsimp [K₀]
   linarith
 
-/-- Zygmund upper bound (`\label{thm:zygmund}`): under `SmallnessHyp`, the central limit $Z$
+/-- Zygmund upper bound (Theorem 5.10): under `SmallnessHyp`, the central limit $Z$
 satisfies $|z_{i+2}^k - 2 z_{i+1}^k + z_i^k| \le K_0 2^{-k}$, belongs to the Zygmund class
 $\Lambda_*(\mathbb{R})$ (`Real.IsZygmund Z`, with $|\Delta_h^2 Z(x)| \le 8 K_0 h$ for $0 < h < 1$),
 has $O(|h| \log(1/|h|))$ modulus of continuity, and satisfies the uniform $O(k)$ upper bound
@@ -682,7 +681,7 @@ theorem central_zygmund_upper_bound {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ}
   exact ⟨Z, K₀, B_Z, M_zyg, C_log, hK₀_nonneg, hBZ_nonneg, hM_zyg_nonneg, hC_log_nonneg,
     hZ_cont, hZ_unif, hd2_z, hsmall, hzyg_with, hzyg, hmod, hOk⟩
 
-/-- Bounded detail remainder (`\label{cor:detailbound}`):
+/-- Bounded detail remainder (Corollary 5.11):
 $|\alpha_i^{k+1} - 2 F_i^k| \le K_0 / 4$ uniformly in $i, k$. -/
 theorem abs_detail_sub_two_forcing_le {P₀ : ℤ → ExpHeis3} {K₀ : ℝ}
     (hh : ∀ (k : ℕ) (i : ℤ), |scaledCentralSecondDiff (1 / 16) P₀ k i| ≤ K₀)
@@ -700,14 +699,14 @@ theorem abs_detail_sub_two_forcing_le {P₀ : ℤ → ExpHeis3} {K₀ : ℝ}
   linarith [abs_add_le (scaledCentralSecondDiff (1 / 16) P₀ k i)
     (scaledCentralSecondDiff (1 / 16) P₀ k (i - 1)), hh k i, hh k (i - 1)]
 
-/-! ### Local non-cancellation (`\label{def:noncancel}`) and loss of $C^1$ (`\label{thm:nonC1}`) -/
+/-! ### Local non-cancellation (Definition 5.12) and loss of $C^1$ (Theorem 5.13) -/
 
 /-- Level-$k$ dyadic address $i_k = \lfloor t_0 2^k \rfloor$ tracking $t_0 \in \mathbb{R}$. -/
 def dyadicAddress (t₀ : ℝ) (k : ℕ) : ℤ :=
   ⌊t₀ * (2 : ℝ) ^ k⌋
 
 /-- Definitional unfolding of `dyadicAddress`. -/
-theorem dyadicAddress_def (t₀ : ℝ) (k : ℕ) : dyadicAddress t₀ k = ⌊t₀ * (2 : ℝ) ^ k⌋ := rfl
+theorem dyadicAddress_def (t₀ : ℝ) (k : ℕ) : dyadicAddress t₀ k = ⌊t₀ * (2 : ℝ) ^ k⌋ := by rfl
 
 /-- Dyadic address binary branching: $i_{k+1} \in \{2 i_k, 2 i_k + 1\}$. -/
 theorem dyadicAddress_succ_cases (t₀ : ℝ) (k : ℕ) :
@@ -731,9 +730,9 @@ def reconSign (t₀ : ℝ) (j : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `reconSign`. -/
 theorem reconSign_def (t₀ : ℝ) (j : ℕ) :
-    reconSign t₀ j = if Even (dyadicAddress t₀ j) then 1 else -1 := rfl
+    reconSign t₀ j = if Even (dyadicAddress t₀ j) then 1 else -1 := by rfl
 
-/-- Single-step pathwise detail reconstruction (`\label{eq:onestep}`):
+/-- Single-step pathwise detail reconstruction (Eq. (34)):
 $e_{i_{j+1}}^{j+1} = e_{i_j}^j + \epsilon_{j+1} \alpha_{i_j}^{j+1}$. -/
 theorem scaledCentralDiff_dyadicAddress_step (P₀ : ℤ → ExpHeis3) (t₀ : ℝ) (j : ℕ) :
     scaledCentralDiff (1 / 16) P₀ (j + 1) (dyadicAddress t₀ (j + 1)) =
@@ -763,9 +762,10 @@ theorem scaledCentralDiff_dyadicAddress_eq (P₀ : ℤ → ExpHeis3) (t₀ : ℝ
     rw [scaledCentralDiff_dyadicAddress_step, ih, Finset.sum_range_succ]
     ring
 
-/-- Local signed non-cancellation condition (`\label{def:noncancel}`) at $t_0 \in \mathbb{R}$:
+/-- Local signed non-cancellation condition (Definition 5.12) at $t_0 \in \mathbb{R}$:
 $f(t_0) \ne 0$ and $\liminf_{k \to \infty} \frac{1}{k}
 \left|\sum_{j=1}^k \epsilon_j \alpha_{i_{j-1}}^j\right| > 0$. -/
+@[expose]
 def HasLocalNonCancellation (P₀ : ℤ → ExpHeis3) (X Y : ℝ → ℝ) (t₀ : ℝ) : Prop :=
   forcingLimitFn X Y t₀ ≠ 0 ∧
     ∃ c > 0, ∃ K : ℕ, ∀ k ≥ K,
@@ -774,7 +774,7 @@ def HasLocalNonCancellation (P₀ : ℤ → ExpHeis3) (X Y : ℝ → ℝ) (t₀ 
           reconSign t₀ (j + 1) * pairDetail (1 / 16) P₀ j (dyadicAddress t₀ j)|
 
 /-- Pathwise second-difference-scale remainder $r_i^m = \frac{1}{8}(e_{i+1}^m - e_{i-1}^m)$
-(`\label{eq:localdom}`). -/
+(Eq. (32)). -/
 def localPathRemainder (P₀ : ℤ → ExpHeis3) (m : ℕ) (i : ℤ) : ℝ :=
   (1 / 8) * (scaledCentralDiff (1 / 16) P₀ m (i + 1) - scaledCentralDiff (1 / 16) P₀ m (i - 1))
 
@@ -782,9 +782,9 @@ def localPathRemainder (P₀ : ℤ → ExpHeis3) (m : ℕ) (i : ℤ) : ℝ :=
 theorem localPathRemainder_def (P₀ : ℤ → ExpHeis3) (m : ℕ) (i : ℤ) :
     localPathRemainder P₀ m i =
       (1 / 8) * (scaledCentralDiff (1 / 16) P₀ m (i + 1) -
-        scaledCentralDiff (1 / 16) P₀ m (i - 1)) := rfl
+        scaledCentralDiff (1 / 16) P₀ m (i - 1)) := by rfl
 
-/-- Sufficient condition (`\label{eq:localdom}`) for `HasLocalNonCancellation`: if along the
+/-- Sufficient condition (Eq. (32)) for `HasLocalNonCancellation`: if along the
 dyadic path $i_j = \lfloor t_0 2^j \rfloor$ the local remainder stays strictly below
 $2 |f(t_0)|$ and the signed forcing $\epsilon_{j+1} f(t_0)$ eventually has constant sign, then
 `HasLocalNonCancellation` holds. -/
@@ -1035,7 +1035,7 @@ theorem collinear_horizontal_degenerate
         (heisIter ω k P₀ i).y * (heisIter ω k P₀ j).x = 0 := by
     intro k
     induction k with
-    | zero => exact hcol
+    | zero => simp only [heisIter_zero]; exact hcol
     | succ k ih =>
       have hstep : heisIter ω (k + 1) P₀ = heisSubdivOp ω (heisIter ω k P₀) :=
         heisIter_succ ω k P₀
@@ -1081,7 +1081,7 @@ theorem collinear_horizontal_degenerate
       (heisIter ω k P₀ i).z = ((fourPointOp ω)^[k] (fun j ↦ (P₀ j).z)) i := by
     intro k
     induction k with
-    | zero => intro i; rfl
+    | zero => intro i; simp [heisIter_zero]
     | succ k ih =>
       intro i
       have hstep : heisIter ω (k + 1) P₀ = heisSubdivOp ω (heisIter ω k P₀) :=

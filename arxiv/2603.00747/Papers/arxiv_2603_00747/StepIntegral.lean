@@ -39,7 +39,8 @@ namespace Papers.arxiv_2603_00747
     quasimeasureStepIntegral τ k 0 = 0 := by simp [quasimeasureStepIntegral_def]
 
 @[simp] theorem quasimeasureStepIntegral_zero_measure {d : ℕ} (k : ℕ) (f : DyadicVec d → ℂ) :
-    quasimeasureStepIntegral (0 : Quasimeasure d) k f = 0 := by simp [quasimeasureStepIntegral_def]
+    quasimeasureStepIntegral (0 : Quasimeasure d) k f = 0 := by
+  simp [quasimeasureStepIntegral_def, Quasimeasure.onCube_def, Quasimeasure.zero_toBox]
 
 theorem quasimeasureStepIntegral_add {d : ℕ} (τ : Quasimeasure d) (k : ℕ) (f g : DyadicVec d → ℂ) :
     quasimeasureStepIntegral τ k (fun x ↦ f x + g x) =

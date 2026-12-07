@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Euler and Navier–Stokes–Fourier Closures and Selection Criteria
 
 Formalizes Section 6 (`paper.tex:777–935`) and the Appendix A Euler solvability Remark
-(`paper.tex:1243–1245`) of `arXiv:2602.21384v1`: zeroth-order Euler closures, non-uniqueness
+(`paper.tex:1243–1245`) of `arXiv:2602.21384v2`: zeroth-order Euler closures, non-uniqueness
 counterexamples and Remark 10 pressure/traceless analysis, first-order BGK entropy production
 asymptotic, Onsager linear irreversible thermodynamic selection, Remark 11 non-linear
 counterexample, Rajagopal–Srinivasa primal/dual maximum entropy production selection, Remark 12
@@ -47,7 +47,7 @@ first-order Chapman–Enskog equation.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2602.21384v1`), Section 6 and Appendix A Remark
+- `paper.tex` (`arXiv:2602.21384v2`), Section 6 and Appendix A Remark
   (`paper.tex:1243–1245`).
 
 ## Formalization Notes

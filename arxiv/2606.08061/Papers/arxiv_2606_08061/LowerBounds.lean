@@ -21,7 +21,7 @@ public import Papers.arxiv_2606_08061.Basic
 # Lower Bounds for the Second Largest Spectral Gap and Ramanujan Graphs
 
 This module formalizes Section 5 and the Ramanujan graph
-characterization (`\eqref{eq:Ramanujan}`) from Beers–Mulas–Petr (`arXiv:2606.08061v1`) under
+characterization (`\eqref{eq:Ramanujan}`) from Beers–Mulas–Petr (`arXiv:2606.08061v2`) under
 standard Lean axioms:
 
 1. **Subset-quotient lower bound (`lowerBoundSubsetQuotient`)**:
@@ -62,7 +62,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Section 1 (`\eqref{eq:Ramanujan}`, `Cheeger.tex:112-125`) and Section 5
-(`\label{section:lower}`, `Cheeger.tex:769-952`) of `Cheeger.tex` (`arXiv:2606.08061v1`):
+(`\label{section:lower}`, `Cheeger.tex:769-952`) of `Cheeger.tex` (`arXiv:2606.08061v2`):
 - `\label{thm:lower}`, and Remark 5.7.
 
 ## Formalization Notes

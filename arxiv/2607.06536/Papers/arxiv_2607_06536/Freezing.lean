@@ -56,15 +56,17 @@ solutions of the original evolution equation and solutions of the Freezing PDE s
   theorem and joint $C^1$ regularity of $(t, y) \mapsto g(t)^{-1}(y)$.
 * `Papers.arxiv_2607_06536.mvfderiv_diffeo_comp_eq`,
   `Papers.arxiv_2607_06536.IsFreezingSolution.isReducedFreezingSolution`,
+  `Papers.arxiv_2607_06536.isFreezingSolution_of_isEvolutionSolution_on`,
   `Papers.arxiv_2607_06536.isFreezingSolution_of_isEvolutionSolution`,
+  `Papers.arxiv_2607_06536.isEvolutionSolution_of_isFreezingSolution_on`,
   `Papers.arxiv_2607_06536.isEvolutionSolution_of_isFreezingSolution`: Freezing spatial chain
   rule, reduced-solution projection, and two-way equivalence between evolution and Freezing
   solutions.
 
 ## Source correspondence
 
-* Section 1 & Section 2.1 (`\eqref{e1}`–`\eqref{e12}`, Remarks `\ref{rem1}`–`\ref{rem2}`,
-  Example `\ref{ex2}`, `\eqref{eq:dynsyst}`): `diffeoActionLinearEquiv_one`,
+* Section 1 & Section 2.1 (Eqs. (1.1)–(1.4), Eqs. (2.1)–(2.16), Remarks 2.1–2.2,
+  Example 2.3, `diffeoequivariance_new.tex:105-468`): `diffeoActionLinearEquiv_one`,
   `diffeoActionLinearEquiv_mul`, `diffeoActionLinearEquiv_inv`, `contMDiff_nemytskiiOperator`,
   `nemytskiiOperator_diffeoAction`, `isDiffeoEquivariant_nemytskiiOperator`,
   `isEvolutionSolution_nemytskiiOperator_iff`, `isEvolutionSolution_nemytskiiOperator_of_flow`,
@@ -72,10 +74,11 @@ solutions of the original evolution equation and solutions of the Freezing PDE s
   `tangentMap_equivariant_diffeoAction`, `hasMFDerivAt_diffeoAction_time`,
   `hasMFDerivAt_diffeoAction_tangentLift`, `curveVelocityLift_diffeoAction_eq`,
   `manifoldNemytskiiField_diffeoAction`, `isManifoldDiffeoEquivariant_manifoldNemytskiiField`.
-* Section 2.2 (`\eqref{e12a}`, `\eqref{e12b}`, `\eqref{e37a}`–`\eqref{e37c}`):
+* Section 2.2 (Eqs. (2.17)–(2.21), `diffeoequivariance_new.tex:485-532`):
   `hasMFDerivAt_diffeomorph_symm_time`, `contMDiffOn_diffeomorph_symm`,
   `mvfderiv_diffeo_comp_eq`, `IsFreezingSolution.isReducedFreezingSolution`,
-  `isFreezingSolution_of_isEvolutionSolution`, `isEvolutionSolution_of_isFreezingSolution`.
+  `isFreezingSolution_of_isEvolutionSolution_on`, `isFreezingSolution_of_isEvolutionSolution`,
+  `isEvolutionSolution_of_isFreezingSolution_on`, `isEvolutionSolution_of_isFreezingSolution`.
 
 ## Formalization Notes
 
@@ -620,16 +623,17 @@ theorem IsFreezingSolution.isReducedFreezingSolution {n : ℕ∞ω}
     IsReducedFreezingSolution I F v μ u₀ S := by
   rw [isFreezingSolution_iff] at hsol
   rw [isReducedFreezingSolution_iff]
-  exact ⟨hsol.1, fun t ht x ↦ (hsol.2.2 t ht x).1⟩
+  exact ⟨hsol.1, fun t ht x ↦ ⟨(hsol.2.2 t ht x).1, (hsol.2.2 t ht x).2.2.1⟩⟩
 
-/-- **Forward Freezing theorem**: if `u` solves the evolution equation $\partial_t u = F(u)$ on an
-open time set `S` for a $\mathrm{Diff}^n(M)$-equivariant operator `F`, and `g` is a jointly $C^1$
-family of diffeomorphisms with `g 0 = 1`, then `(v, g, μ)` with `v t x = u t (g t x)` and
-`μ t x = (∂_x g(t, x))⁻¹ (∂_t g(t, x))` solves the Freezing system. -/
-theorem isFreezingSolution_of_isEvolutionSolution {n : ℕ∞ω} (hn : n ≠ 0)
-    {F : (M → V) → (M → V)} (hF : IsDiffeoEquivariant I M n V F)
+/-- **Forward Freezing theorem on an equivariant domain**: if `u` solves $\partial_t u = F(u)$
+on an open time set `S` with `u t ∈ D` for all `t ∈ S`, `F` is `Diff^n(M)`-equivariant on `D`,
+and `g` is a jointly $C^1$ family of diffeomorphisms with `g 0 = 1`, then `(v, g, μ)` with
+`v t x = u t (g t x)` and `μ t x = (∂_x g(t, x))⁻¹ (∂_t g(t, x))` solves the Freezing system. -/
+theorem isFreezingSolution_of_isEvolutionSolution_on {n : ℕ∞ω} (hn : n ≠ 0)
+    {D : Set (M → V)} {F : (M → V) → (M → V)} (hF : IsDiffeoEquivariantOn I M n V D F)
     {u : ℝ → M → V} {u₀ : M → V} {S : Set ℝ} (hS : IsOpen S)
     (hu_sol : IsEvolutionSolution F u u₀ S)
+    (hu_mem : ∀ t ∈ S, u t ∈ D)
     (hu_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) 1
       (fun p : ℝ × M ↦ u p.1 p.2) (S ×ˢ Set.univ))
     {g : ℝ → M ≃ₘ^n⟮I, I⟯ M}
@@ -662,10 +666,13 @@ theorem isFreezingSolution_of_isEvolutionSolution {n : ℕ∞ω} (hn : n ≠ 0)
     have hg_mf : HasMFDerivAt 𝓘(ℝ, ℝ) I (fun s ↦ g s x) t
         ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv I I (g t) x μtx)) := by
       rwa [hL]
-    refine ⟨?_, hg_mf⟩
     have hu_prod : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V)
         (fun p : ℝ × M ↦ u p.1 p.2) (t, g t x) :=
       (hu_smooth.contMDiffAt (hS_open.mem_nhds ⟨ht, mem_univ _⟩)).mdifferentiableAt one_ne_zero
+    have hgx_md : MDifferentiableAt I I (g t) x := (g t).mdifferentiable hn x
+    have hvx_md : MDifferentiableAt I 𝓘(ℝ, V) (fun y ↦ u t (g t y)) x :=
+      (hu_prod.comp (g t x) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)).comp x hgx_md
+    refine ⟨?_, hg_mf, hvx_md, hgx_md⟩
     have hpair_at : HasMFDerivAt 𝓘(ℝ, ℝ) (𝓘(ℝ, ℝ).prod I) (fun s ↦ (s, g s x)) t
         ((1 : ℝ →L[ℝ] ℝ).smulRight (((1 : ℝ), mfderiv I I (g t) x μtx) :
           TangentSpace (𝓘(ℝ, ℝ).prod I) (t, g t x))) := by
@@ -681,8 +688,10 @@ theorem isFreezingSolution_of_isEvolutionSolution {n : ℕ∞ω} (hn : n ≠ 0)
       rw [mvfderiv_eq_fderiv]
       change fderiv ℝ (fun s ↦ u s (g t x)) t (1 : ℝ) = _
       rw [fderiv_apply_one_eq_deriv, (hu_sol.2 t ht (g t x)).deriv]
-      rw [isDiffeoEquivariant_iff_comp] at hF
-      exact congrFun (hF (g t) (u t)).symm x
+      rw [isDiffeoEquivariantOn_iff] at hF
+      have heq := congrFun (hF (g t)⁻¹ (u t) (hu_mem t ht)) x
+      rw [diffeoAction_inv, diffeoAction_inv] at heq
+      exact heq.symm
     have h_dx : mvfderiv I (fun y ↦ u t y) (g t x) (mfderiv I I (g t) x μtx) =
         mvfderiv I (fun y ↦ u t (g t y)) x μtx := by
       have hchain := mvfderiv_diffeo_comp_eq hn (g t) (u t) x
@@ -691,15 +700,44 @@ theorem isFreezingSolution_of_isEvolutionSolution {n : ℕ∞ω} (hn : n ≠ 0)
     rw [hsplit, h_dt, h_dx] at hderiv_raw
     exact hderiv_raw
 
-/-- **Converse Freezing theorem**: if `(v, g, μ)` is a Freezing solution on an open time set `S`
-with `v` and `g` jointly $C^1$, and `F` is $\mathrm{Diff}^n(M)$-equivariant, then
-`u t := diffeoAction (g t) (v t)` solves the original evolution equation. -/
-theorem isEvolutionSolution_of_isFreezingSolution [CompleteSpace E] [IsManifold I 1 M]
-    [BoundarylessManifold I M] {n : ℕ∞ω} (hn : n ≠ 0)
+/-- **Forward Freezing theorem**: if `u` solves the evolution equation $\partial_t u = F(u)$ on an
+open time set `S` for a $\mathrm{Diff}^n(M)$-equivariant operator `F`, and `g` is a jointly $C^1$
+family of diffeomorphisms with `g 0 = 1`, then `(v, g, μ)` with `v t x = u t (g t x)` and
+`μ t x = (∂_x g(t, x))⁻¹ (∂_t g(t, x))` solves the Freezing system. -/
+theorem isFreezingSolution_of_isEvolutionSolution {n : ℕ∞ω} (hn : n ≠ 0)
     {F : (M → V) → (M → V)} (hF : IsDiffeoEquivariant I M n V F)
+    {u : ℝ → M → V} {u₀ : M → V} {S : Set ℝ} (hS : IsOpen S)
+    (hu_sol : IsEvolutionSolution F u u₀ S)
+    (hu_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) 1
+      (fun p : ℝ × M ↦ u p.1 p.2) (S ×ˢ Set.univ))
+    {g : ℝ → M ≃ₘ^n⟮I, I⟯ M}
+    (hg_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) I 1
+      (fun p : ℝ × M ↦ g p.1 p.2) (S ×ˢ Set.univ))
+    (hg0 : g 0 = 1) :
+    IsFreezingSolution I F
+      (fun t x ↦ u t (g t x))
+      g
+      (fun t x ↦ ((g t).mfderivToContinuousLinearEquiv hn x).symm
+        (curveVelocity I (fun s ↦ g s x) t))
+      u₀ S := by
+  rw [isDiffeoEquivariant_iff] at hF
+  have hFon : IsDiffeoEquivariantOn I M n V Set.univ F := by
+    rw [isDiffeoEquivariantOn_iff]
+    exact fun g' u' _ ↦ hF g' u'
+  exact isFreezingSolution_of_isEvolutionSolution_on hn hFon hS hu_sol (fun _ _ ↦ mem_univ _)
+    hu_smooth hg_smooth hg0
+
+/-- **Converse Freezing theorem on an equivariant domain**: if `(v, g, μ)` is a Freezing solution
+on an open time set `S` with `v` and `g` jointly $C^1$, `v t ∈ D` for all `t ∈ S`, and `F` is
+`Diff^n(M)`-equivariant on `D`, then `u t := diffeoAction (g t) (v t)` solves the original
+evolution equation. -/
+theorem isEvolutionSolution_of_isFreezingSolution_on [CompleteSpace E] [IsManifold I 1 M]
+    [BoundarylessManifold I M] {n : ℕ∞ω} (hn : n ≠ 0)
+    {D : Set (M → V)} {F : (M → V) → (M → V)} (hF : IsDiffeoEquivariantOn I M n V D F)
     {v : ℝ → M → V} {g : ℝ → M ≃ₘ^n⟮I, I⟯ M}
     {μ : ℝ → (x : M) → TangentSpace I x} {u₀ : M → V} {S : Set ℝ} (hS : IsOpen S)
     (hv_sol : IsFreezingSolution I F v g μ u₀ S)
+    (hv_mem : ∀ t ∈ S, v t ∈ D)
     (hv_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) 1
       (fun p : ℝ × M ↦ v p.1 p.2) (S ×ˢ Set.univ))
     (hg_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) I 1
@@ -711,7 +749,7 @@ theorem isEvolutionSolution_of_isFreezingSolution [CompleteSpace E] [IsManifold 
   · rw [hv_sol.2.1, hv_sol.1, diffeoAction_one]
   · have hS_open : IsOpen (S ×ˢ (Set.univ : Set M)) := hS.prod isOpen_univ
     have hginv := hasMFDerivAt_diffeomorph_symm_time hn hS hg_smooth μ
-      (fun s hs y ↦ (hv_sol.2.2 s hs y).2) ht x
+      (fun s hs y ↦ (hv_sol.2.2 s hs y).2.1) ht x
     have hv_prod : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V)
         (fun p : ℝ × M ↦ v p.1 p.2) (t, (g t).symm x) :=
       (hv_smooth.contMDiffAt (hS_open.mem_nhds ⟨ht, mem_univ _⟩)).mdifferentiableAt one_ne_zero
@@ -734,11 +772,32 @@ theorem isEvolutionSolution_of_isFreezingSolution [CompleteSpace E] [IsManifold 
         -mvfderiv I (v t) ((g t).symm x) (μ t ((g t).symm x)) :=
       map_neg _ _
     have h_eqv : F (v t) ((g t).symm x) = F (diffeoAction (g t) (v t)) x := by
-      rw [isDiffeoEquivariant_iff] at hF
-      rw [← diffeoAction_apply (g t) (F (v t)) x, ← hF (g t) (v t)]
+      rw [isDiffeoEquivariantOn_iff] at hF
+      rw [← diffeoAction_apply (g t) (F (v t)) x, ← hF (g t) (v t) (hv_mem t ht)]
     change HasDerivAt (fun s ↦ diffeoAction (g s) (v s) x) _ t at hderiv_raw
     rw [hsplit, h_dt, h_dx, add_neg_cancel_right, h_eqv] at hderiv_raw
     exact hderiv_raw
+
+/-- **Converse Freezing theorem**: if `(v, g, μ)` is a Freezing solution on an open time set `S`
+with `v` and `g` jointly $C^1$, and `F` is $\mathrm{Diff}^n(M)$-equivariant, then
+`u t := diffeoAction (g t) (v t)` solves the original evolution equation. -/
+theorem isEvolutionSolution_of_isFreezingSolution [CompleteSpace E] [IsManifold I 1 M]
+    [BoundarylessManifold I M] {n : ℕ∞ω} (hn : n ≠ 0)
+    {F : (M → V) → (M → V)} (hF : IsDiffeoEquivariant I M n V F)
+    {v : ℝ → M → V} {g : ℝ → M ≃ₘ^n⟮I, I⟯ M}
+    {μ : ℝ → (x : M) → TangentSpace I x} {u₀ : M → V} {S : Set ℝ} (hS : IsOpen S)
+    (hv_sol : IsFreezingSolution I F v g μ u₀ S)
+    (hv_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) 1
+      (fun p : ℝ × M ↦ v p.1 p.2) (S ×ˢ Set.univ))
+    (hg_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) I 1
+      (fun p : ℝ × M ↦ g p.1 p.2) (S ×ˢ Set.univ)) :
+    IsEvolutionSolution F (fun t ↦ diffeoAction (g t) (v t)) u₀ S := by
+  rw [isDiffeoEquivariant_iff] at hF
+  have hFon : IsDiffeoEquivariantOn I M n V Set.univ F := by
+    rw [isDiffeoEquivariantOn_iff]
+    exact fun g' u' _ ↦ hF g' u'
+  exact isEvolutionSolution_of_isFreezingSolution_on hn hFon hS hv_sol (fun _ _ ↦ mem_univ _)
+    hv_smooth hg_smooth
 
 end TwoWayEquivalence
 

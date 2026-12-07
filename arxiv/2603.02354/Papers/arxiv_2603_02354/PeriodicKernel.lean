@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandru F. Radu, "Uniqueness in Lorentz
-   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v2, https://arxiv.org/abs/2603.02354.
+   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v1, https://arxiv.org/abs/2603.02354.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,32 +20,32 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 # Whole-Space and Periodic 2D Oseen Tensor Kernels and Lemma 2.1
 
 This module constructs the whole-space two-dimensional Oseen tensor kernel `oseenKernel2D`
-and its `ℤ²`-periodization `periodicOseenKernel` (`\label{eq:kernel-form}`), establishes the
-pointwise `(‖x‖ + √t)⁻³` scale-invariant bound (`\label{eq:Oseen-pointwise}`) and `t⁻¹/²`
-`L¹(ℝ²)` bound, and proves Lemma 2.1 (`\label{lem:Kper-bounds}`):
+and its `ℤ²`-periodization `periodicOseenKernel` (`Eq. (8)` / `eq:kernel-form`), establishes the
+pointwise `(‖x‖ + √t)⁻³` scale-invariant bound (`Eq. (13)` / `eq:Oseen-pointwise`) and `t⁻¹/²`
+`L¹(ℝ²)` bound, and proves Lemma 2.1 (`lem:Kper-bounds`):
 `‖K_{per}(t)‖_{L¹(𝕋²)} ≤ C t⁻¹/²` and `‖K_{per}(t)‖_{L∞(𝕋²)} ≤ C (1 + t⁻³/²)`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.02354».oseenKernel2D`,
-  `Papers.«arxiv-2603.02354».measurable_oseenKernel2D`,
-  `Papers.«arxiv-2603.02354».exists_abs_oseenKernel2D_le`,
-  `Papers.«arxiv-2603.02354».integrable_oseenKernel2D`,
-  `Papers.«arxiv-2603.02354».exists_integral_abs_oseenKernel2D_le`:
+* `Papers.arxiv_2603_02354.oseenKernel2D`,
+  `Papers.arxiv_2603_02354.measurable_oseenKernel2D`,
+  `Papers.arxiv_2603_02354.exists_abs_oseenKernel2D_le`,
+  `Papers.arxiv_2603_02354.integrable_oseenKernel2D`,
+  `Papers.arxiv_2603_02354.exists_integral_abs_oseenKernel2D_le`:
   the whole-space 2D Oseen tensor kernel, its `(‖x‖ + √t)⁻³` pointwise decay
-  (`\label{eq:Oseen-pointwise}`), and its `t⁻¹/²` `L¹(ℝ²)` bound.
-* `Papers.«arxiv-2603.02354».periodicOseenKernel`,
-  `Papers.«arxiv-2603.02354».integrable_periodicOseenKernel`,
-  `Papers.«arxiv-2603.02354».exists_periodicOseenKernel_bounds`:
-  the periodic 2D Oseen kernel (`\label{eq:kernel-form}`), its integrability, and its
-  `L¹(𝕋²) ≤ C t⁻¹/²` and `L∞(𝕋²) ≤ C (1 + t⁻³/²)` bounds (`\label{lem:Kper-bounds}`).
+  (`Eq. (13)` / `eq:Oseen-pointwise`), and its `t⁻¹/²` `L¹(ℝ²)` bound.
+* `Papers.arxiv_2603_02354.periodicOseenKernel`,
+  `Papers.arxiv_2603_02354.integrable_periodicOseenKernel`,
+  `Papers.arxiv_2603_02354.exists_periodicOseenKernel_bounds`:
+  the periodic 2D Oseen kernel (`Eq. (8)` / `eq:kernel-form`), its integrability, and its
+  `L¹(𝕋²) ≤ C t⁻¹/²` and `L∞(𝕋²) ≤ C (1 + t⁻³/²)` bounds (Lemma 2.1, `lem:Kper-bounds`).
 
 ## Source correspondence
 
 * `Uniqueness_in_Lorentz_Spaces_of_the_2d_NSE_tex_file.tex`
-  (`arXiv:2603.02354v2`, Section 2.2–2.3):
-  * `\label{eq:kernel-form}`: `periodicOseenKernel`.
-  * `\label{lem:Kper-bounds}`, `\label{eq:Oseen-pointwise}`:
+  (`arXiv:2603.02354v1`, Section 2.2–2.3):
+  * `Eq. (8)` (`eq:kernel-form`): `periodicOseenKernel`.
+  * Lemma 2.1 (`lem:Kper-bounds`), `Eq. (13)` (`eq:Oseen-pointwise`):
     `oseenKernel2D`, `exists_abs_oseenKernel2D_le`, `exists_integral_abs_oseenKernel2D_le`,
     `exists_periodicOseenKernel_bounds`.
 
@@ -69,8 +69,9 @@ private lemma norm_single_vec2 (i : Fin 2) :
     ‖(EuclideanSpace.single i (1 : ℝ) : Vec2)‖ = 1 := by
   simp
 
-/-- The whole-space 2D Oseen tensor kernel (`\label{eq:kernel-form}`):
+/-- The whole-space 2D Oseen tensor kernel (`Eq. (8)` / `eq:kernel-form`):
 `K_{jkl}(x, t) = δ_{jk} ∂_l W_t(x) + ∫_t^∞ ∂_l ∂_j ∂_k W_s(x) ds` for `j, k, l ∈ Fin 2`. -/
+@[nolint defsWithUnderscore]
 def oseenKernel2D (j k l : Fin 2) (t : ℝ) (x : Vec2) : ℝ :=
   (if j = k then fderiv ℝ (TauCeti.heatKernel t) x (EuclideanSpace.single l 1) else 0) +
     ∫ s in Ioi t, iteratedFDeriv ℝ 3 (TauCeti.heatKernel s) x
@@ -158,7 +159,7 @@ theorem measurable_oseenKernel2D (j k l : Fin 2) {t : ℝ} (ht : 0 < t) :
   exact (stronglyMeasurable_oseenKernel2DPos j k l).measurable.comp
     (measurable_const.prodMk measurable_id)
 
-/-- Pointwise scale-invariant bound for the 2D Oseen kernel (`\label{eq:Oseen-pointwise}`):
+/-- Pointwise scale-invariant bound for the 2D Oseen kernel (`Eq. (13)` / `eq:Oseen-pointwise`):
 there exists `C > 0` such that `|oseenKernel2D j k l t x| ≤ C * (‖x‖ + √t) ^ (-3 : ℝ)` for all
 `j, k, l`, `t > 0`, and `x ∈ ℝ²`. -/
 theorem exists_abs_oseenKernel2D_le :
@@ -420,10 +421,11 @@ theorem exists_integral_abs_oseenKernel2D_le :
         simpa only [integral_const_mul] using hmono
     _ = C₁ * t ^ (-1 / 2 : ℝ) := by rw [hscale]; simp only [C₁]; ring
 
-/-! ### Section 2: Periodic 2D Oseen kernel and Lemma 2.1 (`\label{lem:Kper-bounds}`) -/
+/-! ### Section 2: Periodic 2D Oseen kernel and Lemma 2.1 (`lem:Kper-bounds`) -/
 
 /-- The periodic 2D Oseen tensor kernel `K_{per, jkl}(x, t) = ∑_{n ∈ ℤ²} K_{jkl}(rep(x) + n, t)`
-on `𝕋²` (`\label{eq:kernel-form}`). -/
+on `𝕋²` (`Eq. (8)` / `eq:kernel-form`). -/
+@[nolint defsWithUnderscore]
 def periodicOseenKernel (j k l : Fin 2) (t : ℝ) (x : Torus2) : ℝ :=
   periodize2D (oseenKernel2D j k l t) x
 
@@ -437,7 +439,7 @@ theorem integrable_periodicOseenKernel (j k l : Fin 2) {t : ℝ} (ht : 0 < t) :
     Integrable (periodicOseenKernel j k l t) μT2 :=
   integrable_periodize2D (measurable_oseenKernel2D j k l ht) (integrable_oseenKernel2D j k l ht)
 
-/-- **Lemma 2.1** (`\label{lem:Kper-bounds}`): for `t > 0`, the periodic 2D Oseen kernel satisfies
+/-- **Lemma 2.1** (`lem:Kper-bounds`): for `t > 0`, the periodic 2D Oseen kernel satisfies
 `‖K_{per}(t)‖_{L¹(𝕋²)} ≤ C t⁻¹/²` and `‖K_{per}(t)‖_{L∞(𝕋²)} ≤ C (1 + t⁻³/²)` uniformly in
 `j, k, l ∈ Fin 2` and `x ∈ 𝕋²`. -/
 theorem exists_periodicOseenKernel_bounds :

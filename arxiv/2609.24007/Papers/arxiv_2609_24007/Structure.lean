@@ -22,7 +22,7 @@ import TauCeti.RingTheory.Jacobson.Basic
 /-!
 # Algebraic Structure of Quantum Complete Intersections
 
-This module formalizes the remaining assertions of `lem:structure` in Section 2.1 of Weiheng Xia,
+This module formalizes the remaining assertions of Lemma 2.1 in Section 2.1 of Weiheng Xia,
 *"The Auslander--Reiten conjecture for quantum complete intersections"*, `arXiv:2609.24007v1`:
 locality, the Frobenius functional extracting the top PBW monomial `x^ω`, two-sided
 self-injectivity, the `j`-th coordinate `ℤ`-grading `deg_j(x_i) = δ_{ij}`, and diagonal `k`-algebra
@@ -32,21 +32,21 @@ automorphisms `δ_λ(x_i) = λ_i x_i` preserving every coordinate grading.
 
 * `Papers.arxiv_2609_24007.qciAugmentation`, `Papers.arxiv_2609_24007.isUnit_qciAlg_iff`,
   `Papers.arxiv_2609_24007.isLocalRing_qciAlg`: augmentation `A →ₐ[k] k`, characterization of
-  units, and locality of `QCIAlg k a q` (`lem:structure`).
+  units, and locality of `QCIAlg k a q` (Lemma 2.1).
 * `Papers.arxiv_2609_24007.qciFrobeniusFunctional`,
   `Papers.arxiv_2609_24007.isFrobeniusFunctional_qciFrobeniusFunctional`,
   `Papers.arxiv_2609_24007.isQuasiFrobenius_qciAlg`,
   `Papers.arxiv_2609_24007.isSelfInjective_qciAlg`: Frobenius functional extracting `x^ω`,
-  nondegeneracy, and two-sided self-injectivity (`lem:structure`).
+  nondegeneracy, and two-sided self-injectivity (Lemma 2.1).
 * `Papers.arxiv_2609_24007.qciCoordPiece`, `Papers.arxiv_2609_24007.qciCoordGradedAlgebra`:
-  the `j`-th coordinate `ℤ`-grading `deg_j(x_i) = δ_{ij}` (`lem:structure`).
+  the `j`-th coordinate `ℤ`-grading `deg_j(x_i) = δ_{ij}` (Lemma 2.1).
 * `Papers.arxiv_2609_24007.qciDiagAut`, `Papers.arxiv_2609_24007.qciDiagAut_mem_coordPiece`,
   `Papers.arxiv_2609_24007.qciDiagAut_single_apply_of_mem_coordPiece`: diagonal `k`-algebra
-  automorphisms `δ_λ` preserving every coordinate grading (`lem:structure`).
+  automorphisms `δ_λ` preserving every coordinate grading (Lemma 2.1).
 
 ## Source correspondence
 
-* Section 2.1 (`\label{lem:structure}`, L145--149 & L173--184): `qciAugmentation`,
+* Section 2.1, Lemma 2.1: `qciAugmentation`,
   `isUnit_qciAlg_iff`, `isLocalRing_qciAlg`, `qciFrobeniusFunctional`,
   `isFrobeniusFunctional_qciFrobeniusFunctional`, `isQuasiFrobenius_qciAlg`,
   `isSelfInjective_qciAlg`, `qciCoordPiece`, `qciGen_mem_coordPiece`, `qciCoordGradedAlgebra`,
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2609_24007
 
 universe u
 
-/-! ### 1. Locality, Frobenius Functional, and Self-Injectivity (`lem:structure`) -/
+/-! ### 1. Locality, Frobenius Functional, and Self-Injectivity (Lemma 2.1) -/
 
 section LocalAndFrobenius
 
@@ -88,7 +88,7 @@ theorem coe_qciCompExp {c : ℕ} {a : Fin c → ℕ} (α : QCIExp a) (i : Fin c)
 variable (k : Type u) [Field k] {c : ℕ} (a : Fin c → ℕ) (q : Fin c → Fin c → kˣ)
 
 /-- Augmentation homomorphism `ε : QCIAlg k a q →ₐ[k] k` sending every generator `x_i` to `0`
-(`A / J ≅ k` in `lem:structure`). -/
+(`A / J ≅ k` in Lemma 2.1). -/
 noncomputable def qciAugmentation (ha : ∀ i : Fin c, 2 ≤ a i) : QCIAlg k a q →ₐ[k] k :=
   qciLift (fun _ ↦ 0)
     (fun i ↦ zero_pow (Nat.ne_of_gt (lt_of_lt_of_le zero_lt_two (ha i))))
@@ -234,14 +234,14 @@ theorem isUnit_qciAlg_iff (ha : ∀ i : Fin c, 2 ≤ a i) (x : QCIAlg k a q) :
     rw [heq]
     exact (u.isUnit.map (algebraMap k (QCIAlg k a q))).mul hunit1
 
-/-- **Locality of `QCIAlg k a q`** (`lem:structure`): `A(a, q)` is a local ring. -/
+/-- **Locality of `QCIAlg k a q`** (Lemma 2.1): `A(a, q)` is a local ring. -/
 theorem isLocalRing_qciAlg (ha : ∀ i : Fin c, 2 ≤ a i) : IsLocalRing (QCIAlg k a q) := by
   have : Nontrivial (QCIAlg k a q) := nontrivial_qciAlg k a q ha
   refine IsLocalRing.of_nonunits_add fun x y hx hy ↦ ?_
   rw [mem_nonunits_iff, isUnit_qciAlg_iff k a q ha, not_not] at hx hy ⊢
   rw [map_add, hx, hy, add_zero]
 
-/-- **Frobenius Functional on `QCIAlg k a q`** (`lem:structure`): the linear map `ℓ : A →ₗ[k] k`
+/-- **Frobenius Functional on `QCIAlg k a q`** (Lemma 2.1): the linear map `ℓ : A →ₗ[k] k`
 extracting the coordinate of the top PBW monomial `x^ω` (`ω_i = a_i - 1`). -/
 noncomputable def qciFrobeniusFunctional (ha : ∀ i : Fin c, 2 ≤ a i) :
     QCIAlg k a q →ₗ[k] k :=
@@ -255,7 +255,7 @@ theorem qciFrobeniusFunctional_monomial (ha : ∀ i : Fin c, 2 ≤ a i) (α : QC
     Module.Basis.repr_self, Finsupp.single_apply, eq_comm]
 
 /-- Diagonal pairing identity `(x^α * x^{ω - β}) ℓ = κ(α, ω - α) δ_{α, β}` from the proof of
-`lem:structure`. -/
+Lemma 2.1. -/
 theorem qciFrobeniusFunctional_monomial_mul_comp (ha : ∀ i : Fin c, 2 ≤ a i) (α β : QCIExp a) :
     qciFrobeniusFunctional k a q ha
         (qciMonomial k a q α.1 * qciMonomial k a q (qciCompExp β).1) =
@@ -296,7 +296,7 @@ theorem qciFrobeniusFunctional_monomial_mul_comp (ha : ∀ i : Fin c, 2 ≤ a i)
         qciFrobeniusFunctional_monomial, ite_eq_right_iff.mpr fun h ↦ absurd h hnot, smul_zero]
     · simp
 
-/-- **`qciFrobeniusFunctional` is a Frobenius functional** (`lem:structure`). -/
+/-- **`qciFrobeniusFunctional` is a Frobenius functional** (Lemma 2.1). -/
 theorem isFrobeniusFunctional_qciFrobeniusFunctional (ha : ∀ i : Fin c, 2 ≤ a i) :
     (qciFrobeniusFunctional k a q ha).IsFrobeniusFunctional := by
   classical
@@ -323,21 +323,21 @@ theorem isFrobeniusFunctional_qciFrobeniusFunctional (ha : ∀ i : Fin c, 2 ≤ 
   rw [hsingle, mul_eq_zero] at hval
   exact hval.resolve_right (Units.ne_zero _)
 
-/-- **Quasi-Frobenius / Self-Injective Structure** (`lem:structure`): `QCIAlg k a q` is
+/-- **Quasi-Frobenius / Self-Injective Structure** (Lemma 2.1): `QCIAlg k a q` is
 quasi-Frobenius and in particular two-sided self-injective. -/
 theorem isQuasiFrobenius_qciAlg (ha : ∀ i : Fin c, 2 ≤ a i) :
     Ring.IsQuasiFrobenius (QCIAlg k a q) := by
   have : FiniteDimensional k (QCIAlg k a q) := finiteDimensional_qciAlg k a q ha
   exact (isFrobeniusFunctional_qciFrobeniusFunctional k a q ha).isQuasiFrobenius
 
-/-- Two-sided self-injectivity of `QCIAlg k a q` (`lem:structure`). -/
+/-- Two-sided self-injectivity of `QCIAlg k a q` (Lemma 2.1). -/
 theorem isSelfInjective_qciAlg (ha : ∀ i : Fin c, 2 ≤ a i) :
     Ring.IsSelfInjective (QCIAlg k a q) := by
   exact (isQuasiFrobenius_qciAlg k a q ha).toIsSelfInjective
 
 end LocalAndFrobenius
 
-/-! ### 2. Coordinate `ℤ`-Gradings and Diagonal Automorphisms (`lem:structure`) -/
+/-! ### 2. Coordinate `ℤ`-Gradings and Diagonal Automorphisms (Lemma 2.1) -/
 
 section GradingsAndDiagAut
 
@@ -363,7 +363,7 @@ theorem one_mem_qciCoordPiece_zero (ha : ∀ i : Fin c, 0 < a i) (j : Fin c) :
   exact h0 ▸ Submodule.subset_span ⟨qciZeroExp a ha, hd, rfl⟩
 
 /-- Degree assignment `deg_j(x_i) = δ_{ij}` for canonical generators in the `j`-th coordinate
-grading (`lem:structure`). -/
+grading (Lemma 2.1). -/
 theorem qciGen_mem_coordPiece (ha : ∀ i : Fin c, 2 ≤ a i) (j i : Fin c) :
     qciGen k a q i ∈ qciCoordPiece k a q j (if i = j then 1 else 0) := by
   have h1 : qciMonomial k a q (qciSingleExp a ha i).1 = qciGen k a q i := by simp
@@ -443,7 +443,7 @@ noncomputable def qciCoordDecomposition (ha : ∀ i : Fin c, 2 ≤ a i) (j : Fin
     conv_lhs => rw [hb, qciCoordDecomposeAux, Module.Basis.constr_basis]
     rw [DirectSum.lof_eq_of]
 
-/-- **Coordinate `ℤ`-Grading Structure** (`lem:structure`): for every generator index `j : Fin c`,
+/-- **Coordinate `ℤ`-Grading Structure** (Lemma 2.1): for every generator index `j : Fin c`,
 `qciCoordPiece k a q j` makes `QCIAlg k a q` an internally `ℤ`-graded `k`-algebra. -/
 @[instance_reducible]
 noncomputable def qciCoordGradedAlgebra (ha : ∀ i : Fin c, 2 ≤ a i) (j : Fin c) :
@@ -481,7 +481,7 @@ theorem qciDiagAlgHom_comp (lam mu : Fin c → kˣ) :
   simp [smul_smul, Pi.mul_apply, mul_comm]
 
 /-- **Diagonal `k`-Algebra Automorphism** `δ_λ : QCIAlg k a q ≃ₐ[k] QCIAlg k a q` sending
-`x_i ↦ λ_i x_i` (`lem:structure`). -/
+`x_i ↦ λ_i x_i` (Lemma 2.1). -/
 noncomputable def qciDiagAut (lam : Fin c → kˣ) :
     QCIAlg k a q ≃ₐ[k] QCIAlg k a q :=
   AlgEquiv.ofAlgHom
@@ -555,7 +555,7 @@ theorem qciDiagAut_monomial (lam : Fin c → kˣ) (α : Fin c → ℕ) :
         Units.val_pow_eq_pow_val, smul_mul_smul_comm]
   rw [hprod (List.finRange c) (List.nodup_finRange c), Fin.prod_univ_def]
 
-/-- **Coordinate Grading Preservation by Diagonal Automorphisms** (`lem:structure`): every diagonal
+/-- **Coordinate Grading Preservation by Diagonal Automorphisms** (Lemma 2.1): every diagonal
 automorphism `δ_λ` preserves every coordinate grading `qciCoordPiece k a q j`. -/
 theorem qciDiagAut_mem_coordPiece (lam : Fin c → kˣ) (j : Fin c) {d : ℤ} {x : QCIAlg k a q}
     (hx : x ∈ qciCoordPiece k a q j d) :
@@ -577,7 +577,7 @@ theorem qciDiagAut_mem_coordPiece_iff (lam : Fin c → kˣ) (j : Fin c) {d : ℤ
   rwa [← qciDiagAut_symm, AlgEquiv.symm_apply_apply] at h'
 
 /-- Single-coordinate diagonal scaling `δ_{j, t}` (`t ∈ kˣ`) acts on `qciCoordPiece k a q j d` as
-scalar multiplication by `t^d` (used in the proof of `prop:diagonal`). -/
+scalar multiplication by `t^d` (used in the proof of Proposition 3.2). -/
 theorem qciDiagAut_single_apply_of_mem_coordPiece
     (j : Fin c) (t : kˣ) {d : ℤ} {b : QCIAlg k a q} (hb : b ∈ qciCoordPiece k a q j d) :
     qciDiagAut k a q (Function.update 1 j t) b = (t ^ d : kˣ) • b := by

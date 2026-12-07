@@ -46,7 +46,7 @@ Gauss--Legendre polynomials $F_i^n$ (Corollary 3.2).
 
 ## Source correspondence
 
-* Compiled source `GL-dual-basis.tex` (`arXiv:2606.11355v1`):
+* Compiled source `GL-dual-basis.tex` (`arXiv:2606.11355v2`):
   - `\label{E:Def-omega_i}`: `glWeight_eq_closed_form`.
   - `\label{E:L^n_i-G^n_i}`: `lagrangeNodePoly_eq_glWeight_mul_quotient`.
   - `\label{L:Base-G}`: `poly_eq_sum_glAuxPoly`, `linearIndependent_glAuxPoly`,

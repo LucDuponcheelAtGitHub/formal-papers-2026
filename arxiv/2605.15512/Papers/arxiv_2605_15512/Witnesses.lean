@@ -29,7 +29,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 # Concrete Non-Vacuity Witnesses and Corollary 1 Counterexample
 
 Concrete non-degenerate instantiations and Corollary 1 counterexample for
-*Auto-Conditioned Frank-Wolfe Algorithms* (`arXiv:2605.15512v1`), proved under standard Lean
+*Auto-Conditioned Frank-Wolfe Algorithms* (`arXiv:2605.15512v2`), proved under standard Lean
 axioms:
 
 1. **2D cross-polytope witness (`witness_crossPolytope_all_hypotheses`)**: on
@@ -51,7 +51,7 @@ axioms:
 
 ## Source correspondence
 
-- `unified.tex` (`arXiv:2605.15512v1`): `\label{cond:sub}`, `\label{cor:nonconvex}`,
+- `unified.tex` (`arXiv:2605.15512v2`): `\label{cond:sub}`, `\label{cor:nonconvex}`,
   `\label{lem:fw-sub}`, `\label{lem:mp-sub}`, `\label{lem:pairwise-sub}`, `\label{lem:away-sub}`,
   `\label{thm:accelerate}`, `\label{def:mdw}`, `\label{def:geo-strong-convexity}`.
 -/

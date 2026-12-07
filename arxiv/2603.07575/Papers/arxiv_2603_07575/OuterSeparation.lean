@@ -19,7 +19,7 @@ $n \in \mathbb{N}$, their contracting similarity maps
 `Papers.arxiv_2603_07575.cantorvalAmbientOpen` ($V_l \supseteq H_l$) whose outer piece images
 $\phi_p(V_l)$ are pairwise disjoint subsets of $V_l \setminus I_l$, from Section 3 of
 Dmytro Karvatskyi, *Topological, metric and fractal properties of one family of self-similar sets*
-(`arXiv:2603.07575v1`).
+(`arXiv:2603.07575v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Dmytro Karvatskyi, *Topological, metric and fractal properties of one family of 
 
 ## Source correspondence
 
-- `arXiv:2603.07575v1`, Section 3, `\label{LM3}`:
+- `arXiv:2603.07575v2`, Section 3, `\label{LM3}`:
   `Papers.arxiv_2603_07575.cantorvalOuterMap`,
   `Papers.arxiv_2603_07575.cantorvalOuterMap_apply_eq_div_add`,
   `Papers.arxiv_2603_07575.cantorvalAmbientOpen`,

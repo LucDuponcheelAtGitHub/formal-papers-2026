@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andrey Mikhovich, "Continuous Comparison of Free Simplicial Prounipotent and Pro-p Resolutions",
-arXiv:2609.21513 (v1), https://arxiv.org/abs/2609.21513. Original paper copyright (c) 2026 Andrey
+arXiv:2609.21513 (v2), https://arxiv.org/abs/2609.21513. Original paper copyright (c) 2026 Andrey
 Mikhovich, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -11,7 +11,7 @@ original author is implied. See README.md. -/
 public import Mathlib.Algebra.Category.Grp.Basic
 public import Mathlib.AlgebraicTopology.SimplicialObject.Basic
 public import Mathlib.GroupTheory.QuotientGroup.Basic
-public import Mathlib.Tactic.Group
+import Mathlib.Tactic.Group
 public import Mathlib.Topology.Algebra.Group.Basic
 
 /-!
@@ -25,46 +25,46 @@ topological closedness properties for compact Hausdorff (profinite / pro-`p`) gr
 
 ## Main definitions
 
-* `Papers.«arxiv-2609.21513».augHom`: the degree-`0` augmentation morphism `Y _⦋0⦌ ⟶ Y.right`.
-* `Papers.«arxiv-2609.21513».fullMatchingSubgroup`: the subgroup of compatible `(m + 2)`-tuples of
+* `Papers.arxiv_2609_21513.augHom`: the degree-`0` augmentation morphism `Y _⦋0⦌ ⟶ Y.right`.
+* `Papers.arxiv_2609_21513.fullMatchingSubgroup`: the subgroup of compatible `(m + 2)`-tuples of
   codimension-one faces in `Fin (m + 2) → Y _⦋m⦌` defining `M_{m+1} Y`.
-* `Papers.«arxiv-2609.21513».fullMatchingObj` and `Papers.«arxiv-2609.21513».matchingMap`: the full
+* `Papers.arxiv_2609_21513.fullMatchingObj` and `Papers.arxiv_2609_21513.matchingMap`: the full
   matching object `M_n Y` (`M_0 Y = H`, `M_1 Y = Y_0 ×_H Y_0`, and `M_n Y` for `n ≥ 2`) and the
   matching map `b_n : Y_n ⟶ M_n Y`.
-* `Papers.«arxiv-2609.21513».simplicialKernelObj` and
-  `Papers.«arxiv-2609.21513».simplicialKernelMap`: the simplicial kernel `Z_{-1} Y = H`,
+* `Papers.arxiv_2609_21513.simplicialKernelObj` and
+  `Papers.arxiv_2609_21513.simplicialKernelMap`: the simplicial kernel `Z_{-1} Y = H`,
   `Z_n Y = M_{n+1} Y` and boundary `d^{(n)} = b_{n+1}`.
-* `Papers.«arxiv-2609.21513».IsResolution`: an augmented simplicial group whose matching maps
+* `Papers.arxiv_2609_21513.IsResolution`: an augmented simplicial group whose matching maps
   `d^{(n)}` (`n ≥ -1`) are all surjective.
-* `Papers.«arxiv-2609.21513».mooreChain`, `Papers.«arxiv-2609.21513».mooreCycle`,
-  `Papers.«arxiv-2609.21513».mooreBoundary`, `Papers.«arxiv-2609.21513».MooreHomotopy`: the
+* `Papers.arxiv_2609_21513.mooreChain`, `Papers.arxiv_2609_21513.mooreCycle`,
+  `Papers.arxiv_2609_21513.mooreBoundary`, `Papers.arxiv_2609_21513.MooreHomotopy`: the
   augmented Moore complex and its homotopy groups `π_n(Y_• → H) = C_n Y / B_n Y`.
-* `Papers.«arxiv-2609.21513».hornFill`: the finite horn-filling recursion `x^{(0)}, …, x^{(n+1)}`.
-* `Papers.«arxiv-2609.21513».keuneEquiv` and `Papers.«arxiv-2609.21513».keuneMulEquiv`: Keune's
+* `Papers.arxiv_2609_21513.hornFill`: the finite horn-filling recursion `x^{(0)}, …, x^{(n+1)}`.
+* `Papers.arxiv_2609_21513.keuneEquiv` and `Papers.arxiv_2609_21513.keuneMulEquiv`: Keune's
   natural bijection and group isomorphism `π_n(Y_• → H) ≃* Z_n Y ⧸ im d^{(n)}`.
 
 ## Main results
 
-* `Papers.«arxiv-2609.21513».range_gammaHom_inf_simplicialKernelRange` and
-  `Papers.«arxiv-2609.21513».simplicialKernel_eq_gammaHom_mul_range`: the coset comparison
+* `Papers.arxiv_2609_21513.range_gammaHom_inf_simplicialKernelRange` and
+  `Papers.arxiv_2609_21513.simplicialKernel_eq_gammaHom_mul_range`: the coset comparison
   identities `γ_n(C_n Y) ∩ D_n Y = γ_n(B_n Y)` and `Z_n Y = γ_n(C_n Y) D_n Y`
-  (`\eqref{eq:coset-comparison}`).
-* `Papers.«arxiv-2609.21513».keuneEquiv_naturality`: naturality of Keune's isomorphism with
-  respect to morphisms of augmented simplicial groups (`\label{prop:keune-simplicial-kernel}`).
-* `Papers.«arxiv-2609.21513».surjective_simplicialKernelMap_iff_subsingleton_mooreHomotopy`:
+  (Equation (3)).
+* `Papers.arxiv_2609_21513.keuneEquiv_naturality`: naturality of Keune's isomorphism with
+  respect to morphisms of augmented simplicial groups (Proposition 3.1).
+* `Papers.arxiv_2609_21513.surjective_simplicialKernelMap_iff_subsingleton_mooreHomotopy`:
   `d^{(n)}` is surjective if and only if `π_n(Y_• → H)` vanishes
-  (`\label{prop:keune-simplicial-kernel}`).
-* `Papers.«arxiv-2609.21513».isClosed_simplicialKernelRange_of_compactSpace`: in the compact
+  (Proposition 3.1).
+* `Papers.arxiv_2609_21513.isClosed_simplicialKernelRange_of_compactSpace`: in the compact
   Hausdorff (profinite / pro-`p`) case, `im d^{(n)}` is closed in `Z_n Y`
-  (`\label{prop:keune-simplicial-kernel}`).
+  (Proposition 3.1).
 
 ## Source correspondence
 
-* `Continuous_Comparison_revised4__1_.tex` (`arXiv:2609.21513v1`):
+* `Continuous_Comparison_revised4.tex` (`arXiv:2609.21513v2`):
   - Section 3, paragraphs 1–3 (`M_n Y`, `b_n`, `Z_n Y`, `d^{(n)}`, resolution):
     `fullMatchingSubgroup`, `fullMatchingObj`, `matchingMap`, `simplicialKernelObj`,
     `simplicialKernelMap`, `IsResolution`.
-  - Section 3 (`\label{prop:keune-simplicial-kernel}`, `\eqref{eq:coset-comparison}`):
+  - Section 3 (Proposition 3.1, Equation (3)):
     `mooreChain`, `mooreCycle`, `mooreBoundary`, `MooreHomotopy`, `gammaHom`, `hornFill`,
     `range_gammaHom_inf_simplicialKernelRange`, `simplicialKernel_eq_gammaHom_mul_range`,
     `keuneEquiv`, `keuneMulEquiv`, `keuneEquiv_naturality`,
@@ -72,7 +72,7 @@ topological closedness properties for compact Hausdorff (profinite / pro-`p`) gr
     `isClosed_simplicialKernelRange_of_compactSpace`.
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Simplicial Opposite
 
@@ -85,6 +85,7 @@ section MatchingAndKernels
 variable (Y : SimplicialObject.Augmented GrpCat.{u})
 
 /-- The degree-`0` augmentation morphism `ε : Y _⦋0⦌ ⟶ Y.right`. -/
+@[expose]
 def augHom : Y.left _⦋0⦌ ⟶ Y.right :=
   Y.hom.app (op ⦋0⦌)
 
@@ -102,6 +103,7 @@ lemma augHom_δ_zero (x : Y.left _⦋1⦌) :
 /-- For `m : ℕ`, the subgroup of `(m + 2)`-tuples `(y_0, …, y_{m+1}) ∈ (Y _⦋m⦌)^{m+2}` satisfying
 the matching compatibility equations (`ε(y_0) = ε(y_1)` for `m = 0`, and `d_i y_j = d_{j-1} y_i`
 for `i < j` when `m ≥ 1`). This realizes `M_{m+1} Y = Z_m Y`. -/
+@[expose]
 def fullMatchingSubgroup : (m : ℕ) → Subgroup (Fin (m + 2) → Y.left _⦋m⦌)
   | 0 =>
     { carrier := { y | augHom Y (y 0) = augHom Y (y 1) }
@@ -149,11 +151,13 @@ lemma faces_mem_fullMatchingSubgroup :
 
 /-- The full matching object `M_n Y` for `n : ℕ`: `M_0 Y = H` and `M_{m+1} Y` is the group of
 compatible `(m + 2)`-tuples of `m`-simplices. -/
+@[expose]
 def fullMatchingObj : ℕ → GrpCat.{u}
   | 0 => Y.right
   | m + 1 => GrpCat.of (fullMatchingSubgroup Y m)
 
 /-- The matching map `b_n : Y _⦋n⦌ ⟶ M_n Y` (`b_0 = ε`, `b_{m+1} = (d_0, …, d_{m+1})`). -/
+@[expose]
 def matchingMap : (n : ℕ) → (Y.left _⦋n⦌ ⟶ fullMatchingObj Y n)
   | 0 => augHom Y
   | m + 1 =>
@@ -172,6 +176,7 @@ abbrev simplicialKernelMap (n : ℕ) : Y.left _⦋n + 1⦌ ⟶ simplicialKernelO
 
 /-- An augmented simplicial group `Y_• → H` is a **resolution** if `b_0 : Y_0 → H` and every
 simplicial kernel boundary `d^{(n)} : Y_{n+1} → Z_n Y` (`n ≥ 0`) are surjective. -/
+@[expose]
 def IsResolution : Prop :=
   Function.Surjective (augHom Y) ∧ ∀ n : ℕ, Function.Surjective (simplicialKernelMap Y n)
 
@@ -252,6 +257,7 @@ variable (Y : SimplicialObject.Augmented GrpCat.{u})
 
 /-- The normalized Moore chain subgroup `N_{m+1} Y = ⋂_{i=0}^{m} ker d_i ≤ Y _⦋m + 1⦌`
 for `m ≥ 0`. -/
+@[expose]
 def mooreChain (m : ℕ) : Subgroup (Y.left _⦋m + 1⦌) :=
   ⨅ i : Fin (m + 1), (Y.left.δ i.castSucc).hom.ker
 
@@ -261,6 +267,7 @@ lemma mem_mooreChain_iff {m : ℕ} {x : Y.left _⦋m + 1⦌} :
 
 /-- The augmented Moore cycle subgroup `C_n Y ≤ Y _⦋n⦌` (`C_0 Y = ker ε`,
 `C_n Y = ⋂_{i=0}^n ker d_i` for `n ≥ 1`). -/
+@[expose]
 def mooreCycle : (n : ℕ) → Subgroup (Y.left _⦋n⦌)
   | 0 => (augHom Y).hom.ker
   | m + 1 => ⨅ i : Fin (m + 2), (Y.left.δ i).hom.ker
@@ -293,6 +300,7 @@ lemma δ_last_mem_mooreCycle (n : ℕ) {x : Y.left _⦋n + 1⦌} (hx : x ∈ moo
     rw [hsimx, hxi, map_one]
 
 /-- The Moore boundary subgroup `B_n Y = d_{n+1}(N_{n+1} Y) ≤ C_n Y`. -/
+@[expose]
 def mooreBoundary (n : ℕ) : Subgroup (mooreCycle Y n) :=
   ((mooreChain Y n).map (Y.left.δ (Fin.last (n + 1))).hom).subgroupOf (mooreCycle Y n)
 
@@ -322,6 +330,7 @@ abbrev MooreHomotopy (n : ℕ) : Type u :=
   mooreCycle Y n ⧸ mooreBoundary Y n
 
 /-- The canonical embedding `γ_n : C_n Y →* Z_n Y` sending `c ↦ (1, …, 1, c)`. -/
+@[expose]
 def gammaHom (n : ℕ) : mooreCycle Y n →* simplicialKernelObj Y n where
   toFun c :=
     ⟨fun i : Fin (n + 2) ↦ if i = Fin.last (n + 1) then c.1 else 1, by
@@ -360,10 +369,11 @@ lemma gammaHom_injective (n : ℕ) : Function.Injective (gammaHom Y n) := by
   simpa using hlast
 
 /-- The image subgroup `D_n Y = im d^{(n)} ≤ Z_n Y`. -/
+@[expose]
 def simplicialKernelRange (n : ℕ) : Subgroup (simplicialKernelObj Y n) :=
   (simplicialKernelMap Y n).hom.range
 
-/-- **First coset comparison identity (`\eqref{eq:coset-comparison}`):**
+/-- **First coset comparison identity (Equation (3)):**
 `γ_n(C_n Y) ∩ D_n Y = γ_n(B_n Y)`. -/
 theorem range_gammaHom_inf_simplicialKernelRange (n : ℕ) :
     (gammaHom Y n).range ⊓ simplicialKernelRange Y n = (mooreBoundary Y n).map (gammaHom Y n) := by
@@ -512,7 +522,7 @@ lemma hornFill_residual_mem_mooreCycle (n : ℕ) (z : simplicialKernelObj Y n) :
       exact hsimx
     rw [h_match, h_sim, δ_hornFill Y (m + 1) z i, mul_inv_cancel]
 
-/-- **Second coset comparison identity (`\eqref{eq:coset-comparison}`):**
+/-- **Second coset comparison identity (Equation (3)):**
 `Z_n Y = γ_n(C_n Y) D_n Y`. -/
 theorem simplicialKernel_eq_gammaHom_mul_range (n : ℕ) (z : simplicialKernelObj Y n) :
     ∃ (c : mooreCycle Y n) (d : simplicialKernelObj Y n),
@@ -534,6 +544,7 @@ theorem simplicialKernel_eq_gammaHom_mul_range (n : ℕ) (z : simplicialKernelOb
     simp [hi, x, hj]
 
 /-- The setoid of left cosets `z D_n Y` of `D_n Y = im d^{(n)}` in `Z_n Y`. -/
+@[expose]
 def simplicialKernelCosetSetoid (n : ℕ) : Setoid (simplicialKernelObj Y n) :=
   QuotientGroup.leftRel (simplicialKernelRange Y n)
 
@@ -546,6 +557,7 @@ abbrev SimplicialKernelQuotient (n : ℕ) : Type u :=
   Quotient (simplicialKernelCosetSetoid Y n)
 
 /-- The canonical left-coset projection `Z_n Y → Z_n Y / im d^{(n)}`. -/
+@[expose]
 def simplicialKernelQuotientMk (n : ℕ) (z : simplicialKernelObj Y n) :
     SimplicialKernelQuotient Y n :=
   @Quotient.mk (simplicialKernelObj Y n) (simplicialKernelCosetSetoid Y n) z
@@ -554,6 +566,7 @@ instance instOneSimplicialKernelQuotient (n : ℕ) : One (SimplicialKernelQuotie
   one := simplicialKernelQuotientMk Y n 1
 
 /-- Keune's map `c B_n Y ↦ γ_n(c) D_n Y` from `π_n(Y_• → H)` to `Z_n Y / im d^{(n)}`. -/
+@[expose]
 def keuneToQuotient (n : ℕ) : MooreHomotopy Y n → SimplicialKernelQuotient Y n :=
   Quotient.lift (fun c ↦ simplicialKernelQuotientMk Y n (gammaHom Y n c)) fun c₁ c₂ hrel ↦ by
     apply @Quotient.sound _ (simplicialKernelCosetSetoid Y n)
@@ -566,9 +579,10 @@ def keuneToQuotient (n : ℕ) : MooreHomotopy Y n → SimplicialKernelQuotient Y
     rw [← range_gammaHom_inf_simplicialKernelRange Y n] at hmem
     simpa [map_mul, map_inv] using hmem.2
 
-/-- **Keune's bijection (`\label{prop:keune-simplicial-kernel}`):**
+/-- **Keune's bijection (Proposition 3.1):**
 for every `n ≥ 0`, `c B_n Y ↦ γ_n(c) D_n Y` is a bijection
 `π_n(Y_• → H) ≃ Z_n Y / im d^{(n)}`. -/
+@[expose]
 noncomputable def keuneEquiv (n : ℕ) : MooreHomotopy Y n ≃ SimplicialKernelQuotient Y n where
   toFun := keuneToQuotient Y n
   invFun q :=
@@ -681,7 +695,7 @@ noncomputable def instGroupSimplicialKernelQuotient (n : ℕ) :
           (keuneEquiv Y n).symm a) = keuneEquiv Y n 1
       simp }
 
-/-- **Keune's natural group isomorphism (`\label{prop:keune-simplicial-kernel}`):**
+/-- **Keune's natural group isomorphism (Proposition 3.1):**
 `π_n(Y_• → H) ≃* Z_n Y / im d^{(n)}`. -/
 noncomputable def keuneMulEquiv (n : ℕ) :
     @MulEquiv (MooreHomotopy Y n) (SimplicialKernelQuotient Y n) _
@@ -772,7 +786,7 @@ def mapSimplicialKernelQuotient {X Y : SimplicialObject.Augmented GrpCat.{u}} (f
       mapFullMatchingObj f (n + 1) (simplicialKernelMap X n x) at hnat
     rw [hnat, hx, map_mul, map_inv]
 
-/-- **Naturality of Keune's isomorphism (`\label{prop:keune-simplicial-kernel}`).** -/
+/-- **Naturality of Keune's isomorphism (Proposition 3.1).** -/
 theorem keuneEquiv_naturality {X Y : SimplicialObject.Augmented GrpCat.{u}} (f : X ⟶ Y) (n : ℕ)
     (q : MooreHomotopy X n) :
     keuneEquiv Y n (mapMooreHomotopy f n q) =
@@ -798,7 +812,7 @@ theorem keuneEquiv_naturality {X Y : SimplicialObject.Augmented GrpCat.{u}} (f :
       simp only [gammaHom_apply]
       split_ifs <;> simp
 
-/-- **Surjectivity criterion (`\label{prop:keune-simplicial-kernel}`):**
+/-- **Surjectivity criterion (Proposition 3.1):**
 `d^{(n)} : Y_{n+1} → Z_n Y` is surjective if and only if `π_n(Y_• → H)` vanishes. -/
 theorem surjective_simplicialKernelMap_iff_subsingleton_mooreHomotopy (n : ℕ) :
     Function.Surjective (simplicialKernelMap Y n) ↔ Subsingleton (MooreHomotopy Y n) := by
@@ -824,7 +838,7 @@ theorem surjective_simplicialKernelMap_iff_subsingleton_mooreHomotopy (n : ℕ) 
     exact ⟨x⁻¹, by rw [map_inv, hx, inv_inv]⟩
 
 /-- In the compact Hausdorff (profinite / pro-`p`) case, `im d^{(n)}` is closed in `Z_n Y`
-(`\label{prop:keune-simplicial-kernel}`). -/
+(Proposition 3.1). -/
 theorem isClosed_simplicialKernelRange_of_compactSpace (n : ℕ)
     [TopologicalSpace (Y.left _⦋n + 1⦌)] [CompactSpace (Y.left _⦋n + 1⦌)]
     [TopologicalSpace (simplicialKernelObj Y n)] [T2Space (simplicialKernelObj Y n)]

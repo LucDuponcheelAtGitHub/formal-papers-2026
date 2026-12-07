@@ -33,7 +33,7 @@ This module establishes:
 1. **Proposition 3.4(a) boundary-regularity counterexample**:
    `not_exists_radial_C2_closed_of_open_strict_bound` shows that the literal open-interval
    hypothesis $-\frac{p-1}{(p r)^{p/(p-1)}} < f(r)$ for $r \in (0, R)$ in Proposition 3.4(a)
-   (`\label{4marprop2}`, `BirGalIsh2026v14.tex:1913-1929`) does **not** guarantee a radial
+   (`BirGalIsh2026v14.tex:1913-1929`) does **not** guarantee a radial
    $C^2(\overline{B_R})$ solution when $f(R) = -\frac{p-1}{(p R)^{p/(p-1)}}$ (repaired in
    `Papers.arxiv_2608_02198.RadialExistence` by proving both the sharp
    $C^2(B_R) \cap C^1(\overline{B_R})$ theorem on $(0, R)$ and the $C^2(\overline{B_R})$ theorem
@@ -46,7 +46,7 @@ This module establishes:
 ## Source correspondence
 
 Corresponds to `BirGalIsh2026v14.tex` (`arXiv:2608.02198`),
-Proposition 3.4 (`\label{4marprop2}`, lines 1913–1929) and joint instantiations of Theorems 1.1,
+Proposition 3.4 (lines 1913–1929) and joint instantiations of Theorems 1.1,
 5.7, Propositions 1.2, 4.3, 5.12, 5.14, 5.15, 5.16, and Corollary 5.18.
 
 ## Axioms
@@ -132,9 +132,9 @@ private lemma radialGamma_strict_gt_min {p r z : ℝ} (hp : 1 < p) (hr : 0 < r)
       rw [hderiv_eq, lt_div_iff₀ (sub_pos.mpr hgt), zero_mul] at hdc_pos
       linarith
 
-/-- **Erratum counterexample to Proposition 3.4(a)** (`\label{4marprop2}`,
-`BirGalIsh2026v14.tex:1913-1929`): for every $N \ge 3$, intermediate index $0 < i < N - 1$
-(1-indexed $1 < i < N$), $p > 1$, and $R > 0$, the constant forcing
+/-- **Erratum counterexample to Proposition 3.4(a)** (`BirGalIsh2026v14.tex:1913-1929`):
+for every $N \ge 3$, intermediate index $0 < i < N - 1$ (1-indexed $1 < i < N$), $p > 1$,
+and $R > 0$, the constant forcing
 $f(r) = -\frac{p - 1}{(p R)^{p/(p-1)}}$ belongs to $C^1([0, R])$ and satisfies the stated
 open-interval strict bound $-\frac{p - 1}{(p r)^{p/(p-1)}} < f(r)$ for all $r \in (0, R)$,
 yet there is **no** radial solution $u \in C^2(\overline{B_R})$ of

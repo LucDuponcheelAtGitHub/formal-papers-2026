@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Title: A Non-Autonomous Model for Parabolic Implosion
 Authors: Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
-Source: arXiv:2601.16311 (v3), https://arxiv.org/abs/2601.16311
+Source: arXiv:2601.16311 (v1), https://arxiv.org/abs/2601.16311
 Copyright: Copyright (c) 2026 Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License URL: https://creativecommons.org/licenses/by/4.0/
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 This module establishes the fourth- and third-order trigonometric Taylor bounds and proves
 additive non-autonomous parabolic implosion (`ρ = 1`) for cubic and paired `1 / N^2` perturbation
-regimes in `arXiv:2601.16311v3`.
+regimes in `arXiv:2601.16311v1`.
 
 ## Main declarations
 

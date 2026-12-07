@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damian Siejwa, "Closure operators on
-   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v1),
+   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v2),
    https://arxiv.org/abs/2607.25674. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import «Papers».arxiv_2607_25674.JoinBiIdeals
 
 This module formalizes Section 6 (`\label{applications}`, `main.tex:706-746`) of Damian Siejwa,
 *Closure operators on semilattice-ordered semigroups and spectrality of induced operations*
-(`arXiv:2607.25674v1`):
+(`arXiv:2607.25674v2`):
 
 1. Spectral spaces `DjClosedSpace S` (`X_dj`), `JoinRadicalClosedSpace S` (`X_{√[∨]}`), and
    `JoinBiIdealClosedSpace S` (`X_ℬ`), inclusions `X_ℬ ⊆ X_dj ⊆ X_{√[∨]}`, and spectrality of
@@ -49,7 +49,7 @@ This module formalizes Section 6 (`\label{applications}`, `main.tex:706-746`) of
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25674v1`), Section 6
+- `main.tex` (`arXiv:2607.25674v2`), Section 6
   (`\label{applications}`, `main.tex:706-746`):
   - Spaces `X_dj`, `X_{√[∨]}`, `X_ℬ` (`main.tex:707`): `DjClosedSpace`, `JoinRadicalClosedSpace`,
     `JoinBiIdealClosedSpace`.

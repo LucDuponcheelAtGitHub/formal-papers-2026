@@ -1,5 +1,7 @@
 # Heteroclinic Connections Between Finite-Amplitude Periodic Orbits Emerging from a Codimension Two Singularity (`arXiv:2602.05680`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains the Lean 4 formalization of **Thomas J. Bridges, David J. B. Lloyd, Daniel J. Ratliff, and Patrick Sprenger**, *"Heteroclinic connections between finite-amplitude periodic orbits emerging from a codimension two singularity"* (`arXiv:2602.05680v1`, `Heteroclinics_BLRS_2025.tex`), together with reusable operator-pencil Jordan-chain foundations in `PaperLib/Analysis/Fredholm/PencilJordanChain.lean`.
 
 ## Source & Attribution

@@ -2,14 +2,14 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zeyi Xu and Long Chen, "Adaptive Accelerated Gradient Descent Methods for Convex Optimization",
-arXiv:2601.19013 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
+arXiv:2601.19013v2 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
 Zeyi Xu and Long Chen, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2601_19013.PerturbedDescent
-public import Papers.arxiv_2601_19013.AcceleratedIdentity
+import Papers.arxiv_2601_19013.PerturbedDescent
+import Papers.arxiv_2601_19013.AcceleratedIdentity
 public import Papers.arxiv_2601_19013.OuterSchedule
 
 /-!
@@ -17,7 +17,7 @@ public import Papers.arxiv_2601_19013.OuterSchedule
 
 Concrete counterexamples on `EuclideanSpace ℝ (Fin 1)` for four statement discrepancies in the
 compiled source of Zeyi Xu and Long Chen, *Adaptive Accelerated Gradient Descent Methods for
-Convex Optimization* (`arXiv:2601.19013`, 2026-02-08). Each witness constructs a smooth quadratic
+Convex Optimization* (`arXiv:2601.19013v2`, 2026-02-08). Each witness constructs a smooth quadratic
 potential, verifies every standing hypothesis of the source statement, and proves the strict
 negation of the unpatched inequality using standard Lean axioms only.
 
@@ -35,12 +35,12 @@ negation of the unpatched inequality using standard Lean axioms only.
 
 ## Source correspondence
 
-Anchored to `arXiv:2601.19013` (`arXiv:2601.19013`, 2026-02-08):
+Anchored to `arXiv:2601.19013v2` (`arXiv:2601.19013v2`, 2026-02-08):
 
-- `appendix_AGD_identity.tex` (`\label{lem:single_inner_iter_conv}`, lines 108–122):
+- `appendix_AGD_identity.tex` (Lemma 4.4, lines 108–122):
   `lem_single_inner_iter_mu0_gt_eps_counterexample`.
-- `section_HNAG.tex` (`\label{thm:conv-ex1-ode-NAG}`, lines 288–296) and
-  `appendix_AGD_identity.tex` (`\label{thm:conv-ex1-ode-NAG-composite}`, part 1):
+- `section_HNAG.tex` (Theorem 3.2, lines 288–296) and
+  `appendix_AGD_identity.tex` (Theorem 4.7, part 1):
   `thm_conv_convex_s0_counterexample`, `thm_conv_convex_small_E0_counterexample`.
 - `section_HNAG.tex` (lines 165–167) and `appendix_AGD_identity.tex` (lines 185–187):
   `unclamped_effective_radius_counterexample`.
@@ -140,8 +140,10 @@ theorem lem_single_inner_iter_mu0_gt_eps_counterexample :
     let R : ℝ := 1
     let x₀ : EuclideanSpace ℝ (Fin 1) := 0
     let y₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 10
-    let x₁ : EuclideanSpace ℝ (Fin 1) := hnagStepX α₀ L₀ g x₀ y₀
-    let y₁ : EuclideanSpace ℝ (Fin 1) := hnagStepY α₀ μ₀ g x₁ y₀
+    let x₁ : EuclideanSpace ℝ (Fin 1) :=
+      (1 / (α₀ + 1)) • x₀ + (α₀ / (α₀ + 1)) • y₀ - (1 / (L₀ * (α₀ + 1))) • g x₀
+    let y₁ : EuclideanSpace ℝ (Fin 1) :=
+      (α₀ / (α₀ + 1)) • x₁ + (1 / (α₀ + 1)) • y₀ - (α₀ / (μ₀ * (α₀ + 1))) • g x₁
     let b₁ : ℝ := gdPerturbOne L₀ f g x₀ x₁
     let b₂Eff : ℝ := -(1 / (2 * L₀)) * ‖g x₀‖ ^ 2 +
       (α₀ * μ₀ / 2) * ((1 - ε / μ₀) * R ^ 2 - (1 + α₀) * ‖x₁ - y₁‖ ^ 2)
@@ -149,22 +151,27 @@ theorem lem_single_inner_iter_mu0_gt_eps_counterexample :
       (α₀ * μ₀ / 2) * (R ^ 2 - (1 + α₀) * ‖x₁ - y₁‖ ^ 2)
     let p₀Eff : ℝ := cumPerturbFrom (fun _ ↦ (1 + α₀)⁻¹) (fun _ ↦ b₁ + b₂Eff) 0 1
     let p₀Full : ℝ := cumPerturbFrom (fun _ ↦ (1 + α₀)⁻¹) (fun _ ↦ b₁ + b₂Full) 0 1
+    let E : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
+      fun μ x y ↦ f x - f xStar + (μ / 2) * ‖y - xStar‖ ^ 2
     ConvexOn ℝ univ f ∧ TauCeti.HasLipschitzGrad L f g ∧ IsMinOn f univ xStar ∧
       (0 < ε ∧ ε < l ∧ l < L ∧ l ≤ L₀ ∧ L₀ ≤ r * L ∧ ε < μ₀) ∧
       (‖x₀ - xStar‖ ≤ R ∧ ‖x₁ - xStar‖ ≤ R) ∧
       (b₁ ≤ 0 ∧ b₂Eff ≤ 0 ∧ b₂Full ≤ 0 ∧ p₀Eff ≤ 0 ∧ p₀Full ≤ 0) ∧
-      ((1 + Real.sqrt (ε / (r * L)))⁻¹) ^ 1 * hnagLyapunov f xStar ε x₀ y₀ + (ε / 2) * R ^ 2 <
-        hnagLyapunov f xStar ε x₁ y₁ := by
-  intro f g xStar L r ε l L₀ μ₀ α₀ R x₀ y₀ x₁ y₁ b₁ b₂Eff b₂Full p₀Eff p₀Full
+      ((1 + Real.sqrt (ε / (r * L)))⁻¹) ^ 1 * E ε x₀ y₀ + (ε / 2) * R ^ 2 < E ε x₁ y₁ := by
+  intro f g xStar L r ε l L₀ μ₀ α₀ R x₀ y₀ x₁ y₁ b₁ b₂Eff b₂Full p₀Eff p₀Full E
+  have hx₁_imex : x₁ = hnagStepX α₀ L₀ g x₀ y₀ := by rw [hnagStepX_apply]
+  have hy₁_imex : y₁ = hnagStepY α₀ μ₀ g x₁ y₀ := by rw [hnagStepY_apply]
+  have hE_eq : ∀ μ x y, E μ x y = hnagLyapunov f xStar μ x y := fun _ _ _ ↦ by
+    rw [hnagLyapunov_apply]
   have hα₀ : α₀ = 1 / 10 := by
     dsimp only [α₀, μ₀, L₀]
     rw [show (1 : ℝ) / 100 = (1 / 10 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   have hy₀_norm : ‖y₀‖ = 10 := by dsimp only [y₀]; rw [norm_single_fin1]; norm_num
   have hx₁_eq : x₁ = (1 / 11 : ℝ) • y₀ := by
-    dsimp only [x₁, g, x₀, L₀]
+    rw [hx₁_imex]; dsimp only [g, x₀, L₀]
     rw [hnagStepX_apply, hα₀, smul_zero, zero_add, smul_zero, sub_zero]; congr 1; norm_num
   have hy₁_eq : y₁ = (10 / 11 : ℝ) • y₀ := by
-    dsimp only [y₁, g, μ₀]
+    rw [hy₁_imex]; dsimp only [g, μ₀]
     rw [hnagStepY_apply, hα₀, show (1 / 10 : ℝ) / (1 / 10 + 1) = 1 / 11 by norm_num,
       show (1 : ℝ) / (1 / 10 + 1) = 10 / 11 by norm_num,
       show (1 / 10 : ℝ) / (1 * (1 / 10 + 1)) = 1 / 11 by norm_num]
@@ -190,10 +197,11 @@ theorem lem_single_inner_iter_mu0_gt_eps_counterexample :
   have hp₀Full : p₀Full ≤ 0 := by
     dsimp only [p₀Full]; rw [cumPerturbFrom_succ, cumPerturbFrom_zero, zero_add]
     exact mul_nonpos_of_nonneg_of_nonpos hinv_nn (by linarith)
-  have hE₀ : hnagLyapunov f xStar ε x₀ y₀ = 1 / 200 := by
-    dsimp only [f, xStar, ε, x₀]; rw [hnagLyapunov_apply, sub_zero, hy₀_norm, norm_zero]; norm_num
-  have hE₁ : hnagLyapunov f xStar ε x₁ y₁ = 101 / 242 := by
-    dsimp only [f, xStar, ε]
+  have hE₀ : E ε x₀ y₀ = 1 / 200 := by
+    rw [hE_eq]; dsimp only [f, xStar, ε, x₀]
+    rw [hnagLyapunov_apply, sub_zero, hy₀_norm, norm_zero]; norm_num
+  have hE₁ : E ε x₁ y₁ = 101 / 242 := by
+    rw [hE_eq]; dsimp only [f, xStar, ε]
     rw [hnagLyapunov_apply, sub_zero, hx₁_norm, hy₁_norm, norm_zero]; norm_num
   have hrate_le : ((1 + Real.sqrt (ε / (r * L)))⁻¹) ^ 1 ≤ 1 := by
     rw [pow_one]; exact inv_le_one_of_one_le₀ (by linarith [Real.sqrt_nonneg (ε / (r * L))])
@@ -223,16 +231,19 @@ theorem thm_conv_convex_s0_counterexample :
     let x₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 1
     let y₀ : EuclideanSpace ℝ (Fin 1) := x₀
     let μ₀ : ℝ := ε₀
+    let E : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
+      fun μ x y ↦ f x - f xStar + (μ / 2) * ‖y - xStar‖ ^ 2
     ConvexOn ℝ univ f ∧ TauCeti.HasLipschitzGrad 1 f g ∧ IsMinOn f univ xStar ∧
-      0 < hnagLyapunov f xStar μ₀ x₀ y₀ ∧ ‖x₀ - xStar‖ ≤ R ∧
+      0 < E μ₀ x₀ y₀ ∧ ‖x₀ - xStar‖ ≤ R ∧
       ∀ C : ℝ, 0 < C →
-        (R ^ 2 + 1) / (C * (0 : ℝ) + (Real.sqrt ε₀)⁻¹) ^ 2 <
-          hnagLyapunov f xStar μ₀ x₀ y₀ / hnagLyapunov f xStar μ₀ x₀ y₀ := by
-  intro f g xStar R ε₀ x₀ y₀ μ₀
+        (R ^ 2 + 1) / (C * (0 : ℝ) + (Real.sqrt ε₀)⁻¹) ^ 2 < E μ₀ x₀ y₀ / E μ₀ x₀ y₀ := by
+  intro f g xStar R ε₀ x₀ y₀ μ₀ E
+  have hE_eq : ∀ μ x y, E μ x y = hnagLyapunov f xStar μ x y := fun _ _ _ ↦ by
+    rw [hnagLyapunov_apply]
   have hx₀_norm : ‖x₀‖ = 1 := by dsimp only [x₀]; rw [norm_single_fin1]; norm_num
-  have hE₀ : hnagLyapunov f xStar μ₀ x₀ y₀ = 5 / 8 := by
-    dsimp only [f, xStar, μ₀, ε₀, y₀]; rw [hnagLyapunov_apply, sub_zero, hx₀_norm, norm_zero]
-    norm_num
+  have hE₀ : E μ₀ x₀ y₀ = 5 / 8 := by
+    rw [hE_eq]; dsimp only [f, xStar, μ₀, ε₀, y₀]
+    rw [hnagLyapunov_apply, sub_zero, hx₀_norm, norm_zero]; norm_num
   have hsqrt : Real.sqrt ε₀ = 1 / 2 := by
     dsimp only [ε₀]
     rw [show (1 / 4 : ℝ) = (1 / 2 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
@@ -262,23 +273,29 @@ theorem thm_conv_convex_small_E0_counterexample :
     let α₀ : ℝ := Real.sqrt (μ₀ / L₀)
     let x₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 1
     let y₀ : EuclideanSpace ℝ (Fin 1) := 0
-    let x₁ : EuclideanSpace ℝ (Fin 1) := hnagStepX α₀ L₀ g x₀ y₀
-    let y₁ : EuclideanSpace ℝ (Fin 1) := hnagStepY α₀ μ₀ g x₁ y₀
+    let x₁ : EuclideanSpace ℝ (Fin 1) :=
+      (1 / (α₀ + 1)) • x₀ + (α₀ / (α₀ + 1)) • y₀ - (1 / (L₀ * (α₀ + 1))) • g x₀
+    let y₁ : EuclideanSpace ℝ (Fin 1) :=
+      (α₀ / (α₀ + 1)) • x₁ + (1 / (α₀ + 1)) • y₀ - (α₀ / (μ₀ * (α₀ + 1))) • g x₁
     let b₁ : ℝ := gdPerturbOne L₀ f g x₀ x₁
     let b₂ : ℝ := -(1 / (2 * L₀)) * ‖g x₀‖ ^ 2 +
       (α₀ * μ₀ / 2) * ((1 - ε₀ / μ₀) * R ^ 2 - (1 + α₀) * ‖x₁ - y₁‖ ^ 2)
     let p₀ : ℝ := cumPerturbFrom (fun _ ↦ (1 + α₀)⁻¹) (fun _ ↦ b₁ + b₂) 0 1
+    let E : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
+      fun μ x y ↦ f x - f xStar + (μ / 2) * ‖y - xStar‖ ^ 2
     ConvexOn ℝ univ f ∧ TauCeti.HasLipschitzGrad L f g ∧ IsMinOn f univ xStar ∧
       (‖x₀ - xStar‖ ≤ R ∧ ‖x₁ - xStar‖ ≤ R) ∧
       (b₁ ≤ 0 ∧ b₂ ≤ 0 ∧ p₀ ≤ 0) ∧
-      0 < hnagLyapunov f xStar μ₀ x₀ y₀ ∧
-      (∀ C : ℝ, 0 < C →
-        (R ^ 2 + 1) / (C * (1 : ℝ) + (Real.sqrt ε₀)⁻¹) ^ 2 <
-          hnagLyapunov f xStar μ₀ x₁ y₁ / hnagLyapunov f xStar μ₀ x₀ y₀) ∧
-      (∀ C : ℝ, 0 < C →
-        (R ^ 2 + 1) / (C * (1 : ℝ) + (Real.sqrt ε₀)⁻¹) ^ 2 <
-          hnagLyapunov f xStar (stageEps ε₀ 1) x₁ y₁ / hnagLyapunov f xStar μ₀ x₀ y₀) := by
-  intro f g xStar L R ε₀ L₀ μ₀ α₀ x₀ y₀ x₁ y₁ b₁ b₂ p₀
+      0 < E μ₀ x₀ y₀ ∧
+      (∀ C : ℝ, 0 < C → (R ^ 2 + 1) / (C * (1 : ℝ) + (Real.sqrt ε₀)⁻¹) ^ 2 <
+        E μ₀ x₁ y₁ / E μ₀ x₀ y₀) ∧
+      (∀ C : ℝ, 0 < C → (R ^ 2 + 1) / (C * (1 : ℝ) + (Real.sqrt ε₀)⁻¹) ^ 2 <
+        E (stageEps ε₀ 1) x₁ y₁ / E μ₀ x₀ y₀) := by
+  intro f g xStar L R ε₀ L₀ μ₀ α₀ x₀ y₀ x₁ y₁ b₁ b₂ p₀ E
+  have hx₁_imex : x₁ = hnagStepX α₀ L₀ g x₀ y₀ := by rw [hnagStepX_apply]
+  have hy₁_imex : y₁ = hnagStepY α₀ μ₀ g x₁ y₀ := by rw [hnagStepY_apply]
+  have hE_eq : ∀ μ x y, E μ x y = hnagLyapunov f xStar μ x y := fun _ _ _ ↦ by
+    rw [hnagLyapunov_apply]
   have hf_eq : f = fun z : EuclideanSpace ℝ (Fin 1) ↦ ((1 / 10000 : ℝ) / 2) * ‖z‖ ^ 2 := by
     ext z; dsimp only [f]; norm_num
   have hconv : ConvexOn ℝ univ f := hf_eq ▸ scaledQuad_convexOn (by norm_num)
@@ -287,10 +304,10 @@ theorem thm_conv_convex_small_E0_counterexample :
   have hα₀ : α₀ = 1 := by dsimp only [α₀, μ₀, L₀]; norm_num
   have hx₀_norm : ‖x₀‖ = 1 := by dsimp only [x₀]; rw [norm_single_fin1]; norm_num
   have hx₁_eq : x₁ = (9999 / 20000 : ℝ) • x₀ := by
-    dsimp only [x₁, g, L₀, y₀]
+    rw [hx₁_imex]; dsimp only [g, L₀, y₀]
     rw [hnagStepX_apply, hα₀, smul_zero, add_zero, smul_smul, ← sub_smul]; congr 1; norm_num
   have hy₁_eq : y₁ = ((9999 / 20000 : ℝ) ^ 2) • x₀ := by
-    dsimp only [y₁, g, μ₀, y₀]
+    rw [hy₁_imex]; dsimp only [g, μ₀, y₀]
     rw [hnagStepY_apply, hα₀, smul_zero, add_zero, smul_smul, ← sub_smul, hx₁_eq, smul_smul]
     congr 1; norm_num
   have hx₁_norm : ‖x₁‖ = 9999 / 20000 := by
@@ -309,15 +326,15 @@ theorem thm_conv_convex_small_E0_counterexample :
   have hp₀ : p₀ ≤ 0 := by
     dsimp only [p₀]; rw [cumPerturbFrom_succ, cumPerturbFrom_zero, zero_add]
     exact mul_nonpos_of_nonneg_of_nonpos (by rw [hα₀]; positivity) (by linarith)
-  have hE₀ : hnagLyapunov f xStar μ₀ x₀ y₀ = 1 / 20000 := by
-    dsimp only [f, xStar, μ₀, y₀]; rw [hnagLyapunov_apply, sub_zero, hx₀_norm, norm_zero]
-    norm_num
-  have hE₁_ge : (1 / 50 : ℝ) ≤ hnagLyapunov f xStar μ₀ x₁ y₁ := by
-    dsimp only [f, xStar, μ₀]
+  have hE₀ : E μ₀ x₀ y₀ = 1 / 20000 := by
+    rw [hE_eq]; dsimp only [f, xStar, μ₀, y₀]
+    rw [hnagLyapunov_apply, sub_zero, hx₀_norm, norm_zero]; norm_num
+  have hE₁_ge : (1 / 50 : ℝ) ≤ E μ₀ x₁ y₁ := by
+    rw [hE_eq]; dsimp only [f, xStar, μ₀]
     rw [hnagLyapunov_apply, sub_zero, hx₁_norm, hy₁_norm, norm_zero]; norm_num
-  have hE₁_half_ge : (1 / 100 : ℝ) ≤ hnagLyapunov f xStar (stageEps ε₀ 1) x₁ y₁ := by
+  have hE₁_half_ge : (1 / 100 : ℝ) ≤ E (stageEps ε₀ 1) x₁ y₁ := by
     have heps1 : stageEps ε₀ 1 = 1 / 2 := by rw [stageEps_succ, stageEps_zero]
-    rw [heps1]; dsimp only [f, xStar]
+    rw [hE_eq, heps1]; dsimp only [f, xStar]
     rw [hnagLyapunov_apply, sub_zero, hx₁_norm, hy₁_norm, norm_zero]; norm_num
   have hrhs_lt_two : ∀ C : ℝ, 0 < C → (R ^ 2 + 1) / (C * (1 : ℝ) + (Real.sqrt ε₀)⁻¹) ^ 2 < 2 := by
     intro C hC; dsimp only [R, ε₀]
@@ -349,27 +366,36 @@ theorem unclamped_effective_radius_counterexample :
     let α : ℝ := Real.sqrt (μ_k / L_k)
     let x₀ : EuclideanSpace ℝ (Fin 1) := 0
     let y₀ : EuclideanSpace ℝ (Fin 1) := 0
-    let x₁ : EuclideanSpace ℝ (Fin 1) := hnagStepX α L_k g x₀ y₀
-    let y₁ : EuclideanSpace ℝ (Fin 1) := hnagStepY α μ_k g x₁ y₀
+    let x₁ : EuclideanSpace ℝ (Fin 1) :=
+      (1 / (α + 1)) • x₀ + (α / (α + 1)) • y₀ - (1 / (L_k * (α + 1))) • g x₀
+    let y₁ : EuclideanSpace ℝ (Fin 1) :=
+      (α / (α + 1)) • x₁ + (1 / (α + 1)) • y₀ - (α / (μ_k * (α + 1))) • g x₁
     let R_k_sq : ℝ := (1 - μ / μ_k) * R ^ 2
     let b₁ : ℝ := gdPerturbOne L_k f g x₀ x₁
     let b₂ : ℝ := -(1 / (2 * L_k)) * ‖g x₀‖ ^ 2 +
       (α * μ_k / 2) * (R_k_sq - (1 + α) * ‖x₁ - y₁‖ ^ 2)
-    let lhs : ℝ := (1 + α) * hnagLyapunov f xStar μ_k x₁ y₁ - hnagLyapunov f xStar μ_k x₀ y₀
+    let E : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
+      fun μ' x y ↦ f x - f xStar + (μ' / 2) * ‖y - xStar‖ ^ 2
+    let lhs : ℝ := (1 + α) * E μ_k x₁ y₁ - E μ_k x₀ y₀
     StrongConvexOn univ μ f ∧ TauCeti.HasLipschitzGrad L f g ∧ IsMinOn f univ xStar ∧
       (0 < μ_k ∧ μ_k < μ) ∧ (‖x₀ - xStar‖ ≤ R ∧ ‖x₁ - xStar‖ ≤ R) ∧
       (x₁ = 0 ∧ y₁ = 0) ∧ (R_k_sq < 0 ∧ b₁ + b₂ < 0 ∧ lhs = 0 ∧ b₁ + b₂ < lhs) := by
-  intro f g xStar μ L R μ_k L_k α x₀ y₀ x₁ y₁ R_k_sq b₁ b₂ lhs
+  intro f g xStar μ L R μ_k L_k α x₀ y₀ x₁ y₁ R_k_sq b₁ b₂ E lhs
+  have hx₁_imex : x₁ = hnagStepX α L_k g x₀ y₀ := by rw [hnagStepX_apply]
+  have hy₁_imex : y₁ = hnagStepY α μ_k g x₁ y₀ := by rw [hnagStepY_apply]
+  have hE_eq : ∀ μ' x y, E μ' x y = hnagLyapunov f xStar μ' x y := fun _ _ _ ↦ by
+    rw [hnagLyapunov_apply]
   have hα_pos : 0 < α := by dsimp only [α, μ_k, L_k]; positivity
-  have hx₁ : x₁ = 0 := by dsimp only [x₁, g, x₀, y₀]; rw [hnagStepX_apply]; simp
-  have hy₁ : y₁ = 0 := by dsimp only [y₁, g, y₀]; rw [hnagStepY_apply, hx₁]; simp
+  have hx₁ : x₁ = 0 := by rw [hx₁_imex]; dsimp only [g, x₀, y₀]; rw [hnagStepX_apply]; simp
+  have hy₁ : y₁ = 0 := by rw [hy₁_imex]; dsimp only [g, y₀]; rw [hnagStepY_apply, hx₁]; simp
   have hRk : R_k_sq = -1 := by dsimp only [R_k_sq, μ, μ_k, R]; norm_num
   have hb₁ : b₁ = 0 := by
     dsimp only [b₁, f, g, x₀]; rw [gdPerturbOne_apply, hx₁, scaledQuad_bregmanDivergence]; simp
   have hb₂ : b₂ = -(α / 4) := by
     dsimp only [b₂, g, L_k, x₀, μ_k]; rw [hRk, hx₁, hy₁]; simp; ring
   have hlhs : lhs = 0 := by
-    dsimp only [lhs, f, xStar, x₀, y₀]; rw [hx₁, hy₁, hnagLyapunov_apply]; simp
+    dsimp only [lhs]; rw [hE_eq, hE_eq]; dsimp only [f, xStar, x₀, y₀]
+    rw [hx₁, hy₁, hnagLyapunov_apply]; simp
   have hsum_neg : b₁ + b₂ < 0 := by rw [hb₁, hb₂]; linarith
   exact ⟨scaledQuad_strongConvexOn 1, unitQuad_hasLipschitzGrad le_rfl,
     scaledQuad_isMinOn zero_le_one, by dsimp only [μ_k, μ]; norm_num,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rahul Chandelkar, Samrath Singh Chadha,
-   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v1),
+   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v2),
    https://arxiv.org/abs/2609.30817. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 
 /-!
-# Subexponential Growth and Spectral Quadratic Mortality (`arXiv:2609.30817v1`)
+# Subexponential Growth and Spectral Quadratic Mortality (`arXiv:2609.30817v2`)
 
 Defines the subexponential word-growth condition `SpectralAtMostOne` (`∀ c > 1, ∃ K ≥ 0, ...`),
 proves it from monoid finiteness (`finite_products_spectral`), deduces local diagonal binary

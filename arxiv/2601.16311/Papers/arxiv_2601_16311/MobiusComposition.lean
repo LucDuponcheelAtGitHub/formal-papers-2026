@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Title: A Non-Autonomous Model for Parabolic Implosion
 Authors: Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
-Source: arXiv:2601.16311 (v3), https://arxiv.org/abs/2601.16311
+Source: arXiv:2601.16311 (v1), https://arxiv.org/abs/2601.16311
 Copyright: Copyright (c) 2026 Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License URL: https://creativecommons.org/licenses/by/4.0/
@@ -20,7 +20,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 /-!
 # Möbius Transformations, Composition Recurrences, and Uniform Convergence
 
-Foundational Section 2 infrastructure for `arXiv:2601.16311v3` (*A Non-Autonomous Model for
+Foundational Section 2 infrastructure for `arXiv:2601.16311v1` (*A Non-Autonomous Model for
 Parabolic Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas).
 
 We represent Möbius transformations on the Riemann sphere `OnePoint ℂ` via the canonical
@@ -56,7 +56,7 @@ general compact uniform convergence and non-convergence criteria for sequences o
 
 ## Source correspondence
 
-`arXiv:2601.16311v3`, Section 2 (`sec:compositionoflineartransformations`):
+`arXiv:2601.16311v1`, Section 2 (`sec:compositionoflineartransformations`):
 
 * `generalFormComposition`: `\label{generalFormComposition}`, Eqs. (2)–(3).
 * `recursivePoly_composition`: `\label{lem:recursivepoly}`.

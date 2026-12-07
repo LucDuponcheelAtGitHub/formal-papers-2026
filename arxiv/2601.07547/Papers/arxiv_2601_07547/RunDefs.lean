@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wentu Song, Kui Cai, Tony Q. S. Quek, "On
    the Sequence Reconstruction Problem for the Single-Deletion Two-Substitution Channel",
-   arXiv:2601.07547 (v1), https://arxiv.org/abs/2601.07547. Original paper copyright (c) 2026
+   arXiv:2601.07547 (v2), https://arxiv.org/abs/2601.07547. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ This module formalizes Observation 1 (Eqs. (6)–(7), `\label{eq1-Obsv-1}` and
 `\label{eq2-Obsv-1}`), Observation 2, run decompositions of $q$-ary words, and Remark 1 from
 Section II.B of Wentu Song, Kui Cai, and Tony Q. S. Quek, *On the
 Sequence Reconstruction Problem for the Single-Deletion Two-Substitution Channel*,
-`arXiv:2601.07547v1`, under standard Lean axioms.
+`arXiv:2601.07547v2`, under standard Lean axioms.
 
 ## Main declarations
 

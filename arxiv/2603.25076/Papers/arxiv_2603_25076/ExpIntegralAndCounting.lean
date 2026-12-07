@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artur Kawalec, "Analytical continuation of
-   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076,
-   https://arxiv.org/abs/2603.25076. Original paper copyright (c) 2026 the author(s), licensed
+   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076v2,
+   https://arxiv.org/abs/2603.25076v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,10 +18,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Exponential Integrals, Prime Counting, and Eq (13) (`arXiv:2603.25076`)
+# Exponential Integrals, Prime Counting, and Eq (13) (`arXiv:2603.25076v2`)
 
 This module formalizes Eq (4)–(10) and Eq (13) from Sections 1–2 of Artur Kawalec, *Analytical
-continuation of prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076`):
+continuation of prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076v2`):
 
 - **Eq (4)–(5)**: the slit-plane contour representation $E_1(z) = \int_0^\infty
   \frac{e^{-(z+t)}}{z+t}\,dt$ for $z \in \mathbb{C} \setminus (-\infty, 0]$ and its alternating

@@ -25,7 +25,7 @@ import Mathlib.Probability.Independence.InfinitePi
 
 Concrete counterexample establishing why the printed pairwise-independence phrasing of Assumption 7
 in Feng Zhu, Robert W. Heath Jr., and Aritra Mitra, *High-Probability Convergence of SGD via
-Batched Updates* (`arXiv:2609.12765v4`, `main_v4.tex:606–608`) requires mutual independence across
+Batched Updates* (`arXiv:2609.12765v1`, `main_v4.tex:606–608`) requires mutual independence across
 agent processes (`iIndepFun (fun i ω t ↦ ξ i t ω) P`) as invoked in the proof of Theorem 3
 (`main_v4.tex:678–680`) and formalized in `Federated.lean`.
 
@@ -49,7 +49,7 @@ violates the Theorem 3 bound for every constant `c : ℝ` once `r` is sufficient
 
 ## Source correspondence
 
-From `main_v4.tex` (`arXiv:2609.12765v4`):
+From `main_v4.tex` (`arXiv:2609.12765v1`):
 
 * Assumption 7 (`main_v4.tex:606–608, 678–680`) and Theorem 3 / Eq. (36)
   (`main_v4.tex:655–660`):

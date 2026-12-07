@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from:
    Moses Charikar, Prasanna Ramakrishnan, Kangning Wang,
    "An Exposition of Five Candidates Suffice for a Majority",
-   arXiv:2606.14666 (v1), https://arxiv.org/abs/2606.14666.
+   arXiv:2606.14666 (v2), https://arxiv.org/abs/2606.14666.
    Original paper copyright (c) 2026 Moses Charikar, Prasanna Ramakrishnan, Kangning Wang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2606_14666.Election
 
 Formalization of the concrete election examples and diagrammatic profiles (Figure 1 and Figure 2)
 from Moses Charikar, Prasanna Ramakrishnan, and Kangning Wang, *An Exposition of Five Candidates
-Suffice for a Majority* (`arXiv:2606.14666v1`, `main.tex` and
+Suffice for a Majority* (`arXiv:2606.14666v2`, `main.tex` and
 `diagram-together.tex`).
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Pasteka, "One one type of
-   ud-preserving mapping", arXiv:2603.18121 (v1), https://arxiv.org/abs/2603.18121. Original
+   ud-preserving mapping", arXiv:2603.18121 (v3), https://arxiv.org/abs/2603.18121. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,6 +12,7 @@ module
 
 public import PaperLib.NumberTheory.Equidistribution.BuckDensity
 public import PaperLib.NumberTheory.Equidistribution.CantorSeries
+public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 
@@ -21,21 +22,22 @@ import Mathlib.Data.Nat.ModEq
 /-!
 # Cantor Digit-Permutation Mappings and Simultaneous Cycle Congruences
 
-This module formalizes Section 1 and the foundational mapping, cylinder-oscillation, perturbation,
-and cyclic-permutation congruence machinery of Section 2 of Milan Paštéka, *On one type of
-ud-preserving mapping* (`arXiv:2603.18121v1`). Given a sequence of radices $m : \mathbb{N} \to
-\mathbb{N}$ with $2 \le m_i$ and a coordinatewise family of permutations
-$\pi_j \in \mathrm{Perm}(\mathrm{Fin}(m_j))$, the mapping $T_{\boldsymbol{\pi}} : [0, 1] \to [0, 1]$
-(`udPermMap`) applies $\pi_j$ to each canonical Cantor digit $b_j(\alpha)$ and re-evaluates the
-mixed-radix Cantor series.
+This module formalizes Section 1 and the foundational mapping, irrational unicity,
+cylinder-oscillation, perturbation, and cyclic-permutation congruence machinery of Section 2 of
+Milan Paštéka, *On one type of ud-preserving mapping* (`arXiv:2603.18121v3`). Given a sequence of
+radices $m : \mathbb{N} \to \mathbb{N}$ with $2 \le m_i$ and a coordinatewise family of
+permutations $\pi_j \in \mathrm{Perm}(\mathrm{Fin}(m_j))$, the mapping
+$T_{\boldsymbol{\pi}} : [0, 1] \to [0, 1]$ (`udPermMap`) applies $\pi_j$ to each canonical Cantor
+digit $b_j(\alpha)$ and re-evaluates the mixed-radix Cantor series.
 
 ## Main declarations
 
 - Section 1 Buck measure density criteria: `arithProg_buckMeasurable_and_density`,
   `buckMeasurable_of_disjoint_iUnion_univ`, `isBuckEquidistributedModOne_iff_subintervals`.
-- Cantor expansion and digit-permutation mapping: `cantor_expansion_exists_unique`,
-  `applyPermDigit`, `udPermMap`, `udPermMap_mem_Icc`, `udPermMap_refl`,
-  `udPermMap_eq_sum_add_tail`.
+- Cantor expansion, irrational condition `(c)` unicity, and digit-permutation mapping:
+  `cantor_expansion_exists_unique`, `cantor_expansion_frequently_lt_pred_of_irrational`,
+  `cantorDigit_eq_of_irrational_of_cantorSeriesSum_eq`, `applyPermDigit`, `udPermMap`,
+  `udPermMap_mem_Icc`, `udPermMap_refl`, `udPermMap_eq_sum_add_tail`.
 - Symbolic Cantor cylinders, oscillation, and continuity off Cantor rationals:
   `exists_associated_digits_cantorCylinder`, `abs_udPermMap_sub_le_of_mem_cantorCylinder`,
   `continuousAt_udPermMap_of_frequently_pos`.
@@ -48,33 +50,37 @@ mixed-radix Cantor series.
 
 ## Source correspondence
 
-Corresponds to `buckudtiterations.tex` (`arXiv:2603.18121v1`):
-- Section 1, Eq. `\label{remind}` (L128–131): `arithProg_buckMeasurable_and_density`.
-- Section 1, Point 1 `\label{krit1}` (L133–139): `buckMeasurable_of_disjoint_iUnion_univ`.
-- Section 1, Point 2 `\label{krit2}` (L145–152): `isBuckEquidistributedModOne_iff_subintervals`.
-- Section 2, Eq. `\label{cantor}` and condition (c) (L161–168): `cantor_expansion_exists_unique`.
-- Section 2, definition of $T_{\boldsymbol{\pi}}$ (L170–181): `applyPermDigit`, `udPermMap`,
+Corresponds to `Buckudtiterationsnew.tex` (`arXiv:2603.18121v3`):
+- Section 1, Eq. (1) (L136–139): `arithProg_buckMeasurable_and_density`.
+- Section 2, Eq. (2) and condition (c) (L153–160):
+  `cantor_expansion_exists_unique`.
+- Section 2, Point 1 (L168–170):
+  `cantor_expansion_frequently_lt_pred_of_irrational`,
+  `cantorDigit_eq_of_irrational_of_cantorSeriesSum_eq`.
+- Section 2, definition of $T_{\boldsymbol{\pi}}$ (L172–183): `applyPermDigit`, `udPermMap`,
   `udPermMap_mem_Icc`, `udPermMap_refl`, `udPermMap_eq_sum_add_tail`.
-- Section 2, Point 3 (L188–195): `exists_associated_digits_cantorCylinder`.
-- Section 2, Point 4 repaired (L197–198): `abs_udPermMap_sub_le_of_mem_cantorCylinder`,
+- Section 2, Point 2 repaired (L185–186): `abs_udPermMap_sub_le_of_mem_cantorCylinder`,
   `continuousAt_udPermMap_of_frequently_pos`.
-- Section 2, Eq. (4) (L205–208): `Equiv.Perm.cycleType`,
+- Section 2, Point 3 (L200–206): `buckMeasurable_of_disjoint_iUnion_univ`.
+- Section 2, Point 4 (L209–216): `isBuckEquidistributedModOne_iff_subintervals`.
+- Section 2, Point 5 (L222–225): `exists_associated_digits_cantorCylinder`.
+- Section 2, Eq. (5) (L248–250): `Equiv.Perm.cycleType`,
   `existsUnique_modEq_of_cycleType_eq_singleton`.
-- Section 2, Point 5 `\label{simult}` (L210–215): `simultaneous_cycle_congruence`.
-- Section 2, Eq. `\label{class}` (L218–221): `setOf_simultaneous_cycle_eq_arithProg`.
-- Section 2, Point 6 (L223–227): `infinite_simultaneous_cycle_buckMeasurable_zero`.
+- Section 2, Point 7 (L252–257): `simultaneous_cycle_congruence`.
+- Section 2, Eq. (6) (L259–263): `setOf_simultaneous_cycle_eq_arithProg`.
+- Section 2, Point 8 (L265–270): `infinite_simultaneous_cycle_buckMeasurable_zero`.
 
 ## Formalization Notes
 
-In `buckudtiterations.tex` (`arXiv:2603.18121v1`), Point 4 (L197–198) deduces from the cylinder
-characterization of Point 3 that $T_{\boldsymbol{\pi}}$ is uniformly continuous on $[0, 1]$ with
-respect to the Euclidean topology. While $T_{\boldsymbol{\pi}}$ has uniform oscillation at most
-$1 / B_n$ on every depth-$n$ cylinder $I_j^{(n)}$ (`abs_udPermMap_sub_le_of_mem_cantorCylinder`) and
-is continuous at every $\alpha \in [0, 1)$ having infinitely many nonzero Cantor digits
-(`continuousAt_udPermMap_of_frequently_pos`), adjacent cylinders meet at Cantor-rational points
-$k / B_n \in (0, 1)$ where Euclidean jumps occur under full-length cyclic permutations (formalized
-in `Papers/arxiv_2603_18121/ErrataCounterexamples.lean` and documented in
-`README.md#formalization-notes`).
+In `Buckudtiterationsnew.tex` (`arXiv:2603.18121v3`), Point 2 (L185–186) deduces from the
+definition of $T_{\boldsymbol{\pi}}$ that $T_{\boldsymbol{\pi}}$ is uniformly continuous on
+$[0, 1]$ with respect to the Euclidean topology. While $T_{\boldsymbol{\pi}}$ has uniform
+oscillation at most $1 / B_n$ on every depth-$n$ cylinder $I_j^{(n)}$
+(`abs_udPermMap_sub_le_of_mem_cantorCylinder`) and is continuous at every $\alpha \in [0, 1)$
+having infinitely many nonzero Cantor digits (`continuousAt_udPermMap_of_frequently_pos`), adjacent
+cylinders meet at Cantor-rational points $k / B_n \in (0, 1)$ where Euclidean jumps occur under
+full-length cyclic permutations (formalized in `Papers/arxiv_2603_18121/ErrataCounterexamples.lean`
+and documented in `README.md#formalization-notes`).
 -/
 
 public section
@@ -134,6 +140,42 @@ theorem cantor_expansion_exists_unique {m : ℕ → ℕ} (hm : ∀ i, 2 ≤ m i)
   have hdig := (Real.cantorDigit_eq_of_cantorSeriesSum_eq hm hd hfreq).2
   rw [hsum] at hdig
   exact funext fun j ↦ (hdig j).symm
+
+/-- For any irrational `α` and any Cantor series expansion `d` of `α` with `d j < m j` for all
+`j`, the expansion `d` satisfies condition `(c)` (`d j < m j - 1` infinitely often). -/
+theorem cantor_expansion_frequently_lt_pred_of_irrational {m : ℕ → ℕ} (hm : ∀ i, 2 ≤ m i)
+    {α : ℝ} (hα : Irrational α) {d : ℕ → ℕ} (hd : ∀ j, d j < m j)
+    (hsum : Real.cantorSeriesSum m d = α) :
+    ∃ᶠ j in Filter.atTop, d j < m j - 1 := by
+  by_contra hnot
+  rw [Filter.not_frequently, Filter.eventually_atTop] at hnot
+  obtain ⟨N, hN⟩ := hnot
+  have htail :
+      (∑' k : ℕ, (d (N + k) : ℝ) / (Real.cantorBaseProd m (N + k + 1) : ℝ)) =
+        (1 : ℝ) / (Real.cantorBaseProd m N : ℝ) := by
+    rw [← Real.tsum_cantor_tail_max hm N]
+    refine tsum_congr fun k ↦ ?_
+    have hk : d (N + k) = m (N + k) - 1 := by
+      have h1 := hd (N + k)
+      have h2 := hN (N + k) (Nat.le_add_right N k)
+      omega
+    rw [hk]
+  have hα_rat : α = ((∑ j ∈ Finset.range N,
+      (d j : ℚ) / (Real.cantorBaseProd m (j + 1) : ℚ) +
+      1 / (Real.cantorBaseProd m N : ℚ) : ℚ) : ℝ) := by
+    rw [← hsum, Real.cantorSeriesSum_eq_sum_add_tail hm hd N, htail]
+    push_cast
+    rfl
+  exact hα ⟨_, hα_rat.symm⟩
+
+/-- For an irrational `α`, any Cantor series expansion `d` of `α` with `d j < m j` places
+`α ∈ [0, 1)` and agrees coordinatewise with `Real.cantorDigit m α`. -/
+theorem cantorDigit_eq_of_irrational_of_cantorSeriesSum_eq {m : ℕ → ℕ} (hm : ∀ i, 2 ≤ m i)
+    {α : ℝ} (hα : Irrational α) {d : ℕ → ℕ} (hd : ∀ j, d j < m j)
+    (hsum : Real.cantorSeriesSum m d = α) :
+    α ∈ Set.Ico (0 : ℝ) 1 ∧ ∀ j, Real.cantorDigit m α j = d j := by
+  have hfreq := cantor_expansion_frequently_lt_pred_of_irrational hm hα hd hsum
+  simpa [hsum] using Real.cantorDigit_eq_of_cantorSeriesSum_eq hm hd hfreq
 
 /-- Applies the `j`-th coordinate permutation `π j : Equiv.Perm (Fin (m j))` to a natural-number
 digit `d`, returning `d` unchanged outside `{0, ..., m j - 1}`. -/

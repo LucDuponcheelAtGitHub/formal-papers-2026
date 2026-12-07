@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,10 +26,10 @@ import TauCeti.Analysis.Fourier.SineSeries
 import TauCeti.Analysis.PDE.Spectrum.Sequence
 
 /-!
-# 1D Benchmark Domain and Equal-Variance Kernels (`arXiv:2601.06681v1`)
+# 1D Benchmark Domain and Equal-Variance Kernels (`arXiv:2601.06681v2`)
 
 This module formalizes the one-dimensional benchmark habitat and equal-variance dispersal kernels
-from Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`), proved under standard Lean axioms:
+from Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`), proved under standard Lean axioms:
 
 - `intervalHalfWidthDomain L`: the symmetric interval domain $\Omega = (-L, L) \subset
   \mathbb{R}$, verifying boundedness, nonemptiness, $C^{2,\alpha}$ and $C^{1,1}$ boundary

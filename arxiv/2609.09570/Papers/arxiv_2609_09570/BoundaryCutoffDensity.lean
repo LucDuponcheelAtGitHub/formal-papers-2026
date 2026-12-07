@@ -25,7 +25,7 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Lipschitz
 # Boundary Cutoff Approximation and Density of Compact-Support Admissible Displacements
 
 Formalizes Part `(v)` of Paolo Piersanti's *On the feasible set of a membrane shell under
-confinement. Smooth inactive admissible displacements are dense* (`arXiv:2609.09570v1`), proving
+confinement. Smooth inactive admissible displacements are dense* (`arXiv:2609.09570v2`), proving
 that $\bm{U}_M^{(2)}(\omega)$ is dense in $\bm{U}_M^{(1)}(\omega)$ with respect to the
 $H^1(\omega) \times H^1(\omega) \times L^2(\omega)$ norm:
 
@@ -66,7 +66,7 @@ $H^1(\omega) \times H^1(\omega) \times L^2(\omega)$ norm:
 ## Source correspondence
 
 Corresponds to Part `(v)`, cutoff properties, membership, and $L^2$ convergence
-(lines 216--302 of `paper.tex`, `arXiv:2609.09570v1`).
+(lines 216--302 of `paper.tex`, `arXiv:2609.09570v2`).
 -/
 
 public section

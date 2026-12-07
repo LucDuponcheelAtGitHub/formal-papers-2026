@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ plane `cutSlitPlane 1` (`\label{prop:Gp-hypergeom}`, `\label{lem:reduced-hyperge
 `\label{lem:Gp-infty}` (`\eqref{eq:Gp-infty}`, `\eqref{eq:Fp-zero}`) for $\mathcal G_p(u)$ as
 $|u| \to \infty$ in $\mathbb{C} \setminus [\zeta_c^2, \infty)$ and for
 $F_p(\eta) := \eta^{-1} \mathcal G_p(1/\eta)$ as $\eta \to 0$ outside $[0, \zeta_c^{-2}]$ in
-Section `\ref{sec:regime-2}` of `arXiv:2603.23424v1`.
+Section `\ref{sec:regime-2}` of `arXiv:2603.23424v2`.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Section `\ref{sec:regime-2}` of `arXiv:2603.23424v1`.
 
 ## Source correspondence
 
-* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v1`) and
+* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v2`) and
   Section `\ref{sec:univalence}` (`sections/univalence.tex`):
   `\label{prop:Gp-hypergeom}`, `\label{lem:reduced-hypergeom-data}`,
   `\label{lem:xi-one-exponents}`, `\label{lem:Gp-infty}` (`\eqref{eq:Gp-infty}`,

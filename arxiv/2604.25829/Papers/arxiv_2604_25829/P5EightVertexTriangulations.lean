@@ -16,10 +16,10 @@ public import Papers.arxiv_2604_25829.Triangulations
 public import PaperLib.Computability.Complexity.PlanarThreeColoring.Templates
 
 /-!
-# Eight-Vertex $P_5^{\mathrm{ind}}$-Free Planar Triangulations (`Figure \ref{fig:8trnoP5}`)
+# Eight-Vertex $P_5^{\mathrm{ind}}$-Free Planar Triangulations (Figure 4)
 
 Formalizes the six $8$-vertex $P_5^{\mathrm{ind}}$-free planar triangulations drawn in
-`Figure \ref{fig:8trnoP5}` (`main.tex:844-976`) under standard Lean axioms:
+Figure 4 (`main.tex:844-976`) under standard Lean axioms:
 * Parametric straight-line planar drawing verifier `isPlanarDrawing_graphOfDirEdges` and boolean
   $P_5^{\mathrm{ind}}$-freeness certificate `isInducedSubgraphFree_pathFive_of_noPathFiveB`.
 * Explicit $8$-vertex graphs `triangulation8A` through `triangulation8F` (`18` edges each), their
@@ -30,7 +30,7 @@ Formalizes the six $8$-vertex $P_5^{\mathrm{ind}}$-free planar triangulations dr
   `{triangulation8A, triangulation8C, triangulation8D, triangulation8E, triangulation8F}`.
 * Petal presentation `triangulation8APetal : SimpleGraph (Fin 2 ⊕ Fin 6)` of `triangulation8A`,
   induced petal embeddings `joinK2PathEmbedTriangulation8APetal`, and $P_5^{\mathrm{ind}}$-freeness
-  of `binaryPetalAmalgam triangulation8APetal (joinK2Path 4)` for `Theorem \ref{P_5}`.
+  of `binaryPetalAmalgam triangulation8APetal (joinK2Path 4)` for Theorem 1.4.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Formalizes the six $8$-vertex $P_5^{\mathrm{ind}}$-free planar triangulations dr
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829, Section 4):
-* Lines 844–976 (`Figure \ref{fig:8trnoP5}`): `triangulation8A`–`triangulation8F`,
+* Lines 844–976 (Figure 4): `triangulation8A`–`triangulation8F`,
   `isTopologicallyPlanar_fig4Triangulation`, `isInducedSubgraphFree_pathFive_fig4Triangulation`,
   `triangulation8BIsoA`, `nonempty_iso_fig4Triangulation_iff`.
 * Lines 1204–1208 (extremal $P_5^{\mathrm{ind}}$-free family petals): `triangulation8APetal`,
@@ -53,7 +53,7 @@ Corresponds to `main.tex` (arXiv:2604.25829, Section 4):
 
 ## Formalization notes
 
-None (note that the 2nd panel `triangulation8B` in `Figure \ref{fig:8trnoP5}` is isomorphic to the
+None (note that the 2nd panel `triangulation8B` in Figure 4 is isomorphic to the
 1st panel `triangulation8A` via `triangulation8BIsoA`, giving `5` distinct isomorphism classes on
 `8` vertices; neither Lemma 4.2 nor Theorem 1.4 asserts `6` non-isomorphic classes).
 -/
@@ -258,7 +258,7 @@ theorem isInducedSubgraphFree_pathFive_of_noPathFiveB {n : ℕ} (G : SimpleGraph
 
 end ParametricHelpers
 
-/-! ### 2. The Six Triangulations of `Figure \ref{fig:8trnoP5}` (`main.tex:844-976`) -/
+/-! ### 2. The Six Triangulations of Figure 4 (`main.tex:844-976`) -/
 
 section FigureFourGraphs
 
@@ -292,37 +292,37 @@ section FigureFourGraphs
   [(0, 1), (0, 2), (0, 3), (0, 5), (0, 7), (1, 2), (1, 3), (1, 5), (1, 6), (2, 3), (3, 6),
    (3, 7), (4, 5), (4, 6), (4, 7), (5, 6), (5, 7), (6, 7)]
 
-/-- 1st panel of `Figure \ref{fig:8trnoP5}` (`main.tex:847-868`). -/
+/-- 1st panel of Figure 4 (`main.tex:847-868`). -/
 @[expose] def triangulation8A : SimpleGraph (Fin 8) := graphOfDirEdges dirEdges8A (by decide)
 
 instance instDecidableRelTriangulation8AAdj : DecidableRel triangulation8A.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (dirEdgesAdjB dirEdges8A u v = true))
 
-/-- 2nd panel of `Figure \ref{fig:8trnoP5}` (`main.tex:870-891`). -/
+/-- 2nd panel of Figure 4 (`main.tex:870-891`). -/
 @[expose] def triangulation8B : SimpleGraph (Fin 8) := graphOfDirEdges dirEdges8B (by decide)
 
 instance instDecidableRelTriangulation8BAdj : DecidableRel triangulation8B.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (dirEdgesAdjB dirEdges8B u v = true))
 
-/-- 3rd panel of `Figure \ref{fig:8trnoP5}` (`main.tex:893-914`). -/
+/-- 3rd panel of Figure 4 (`main.tex:893-914`). -/
 @[expose] def triangulation8C : SimpleGraph (Fin 8) := graphOfDirEdges dirEdges8C (by decide)
 
 instance instDecidableRelTriangulation8CAdj : DecidableRel triangulation8C.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (dirEdgesAdjB dirEdges8C u v = true))
 
-/-- 4th panel of `Figure \ref{fig:8trnoP5}` (`main.tex:916-937`). -/
+/-- 4th panel of Figure 4 (`main.tex:916-937`). -/
 @[expose] def triangulation8D : SimpleGraph (Fin 8) := graphOfDirEdges dirEdges8D (by decide)
 
 instance instDecidableRelTriangulation8DAdj : DecidableRel triangulation8D.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (dirEdgesAdjB dirEdges8D u v = true))
 
-/-- 5th panel of `Figure \ref{fig:8trnoP5}` (`main.tex:939-957`). -/
+/-- 5th panel of Figure 4 (`main.tex:939-957`). -/
 @[expose] def triangulation8E : SimpleGraph (Fin 8) := graphOfDirEdges dirEdges8E (by decide)
 
 instance instDecidableRelTriangulation8EAdj : DecidableRel triangulation8E.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (dirEdgesAdjB dirEdges8E u v = true))
 
-/-- 6th panel of `Figure \ref{fig:8trnoP5}` (`main.tex:959-975`). -/
+/-- 6th panel of Figure 4 (`main.tex:959-975`). -/
 @[expose] def triangulation8F : SimpleGraph (Fin 8) := graphOfDirEdges dirEdges8F (by decide)
 
 instance instDecidableRelTriangulation8FAdj : DecidableRel triangulation8F.Adj :=
@@ -483,7 +483,7 @@ theorem nonempty_iso_fig4Triangulation_iff (i j : Fin 5) :
 
 end FigureFourGraphs
 
-/-! ### 3. Petal Presentation of `triangulation8A` for `Theorem \ref{P_5}` -/
+/-! ### 3. Petal Presentation of `triangulation8A` for Theorem 1.4 -/
 
 section Triangulation8APetal
 

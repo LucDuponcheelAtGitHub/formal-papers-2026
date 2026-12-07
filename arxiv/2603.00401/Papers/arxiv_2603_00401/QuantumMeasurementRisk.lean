@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liam P. McGuinness, "Genuine certifiable
-   randomness from a black-box", arXiv:2603.00401 (v1), https://arxiv.org/abs/2603.00401.
+   randomness from a black-box", arXiv:2603.00401 (v3), https://arxiv.org/abs/2603.00401.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 # Quantum Measurement Risk Functionals and Equatorial Optimality
 
 This module formalizes the general quantum measurement risk functionals and Theorem 2 Part (1)
-(`\label{th:CRLB}`--(1)) from `arXiv:2603.00401v1` under standard Lean axioms:
+(`\label{th:CRLB}`--(1)) from `arXiv:2603.00401v3` under standard Lean axioms:
 
 1. **General POVM/Kraus quantum measurement expected mean squared error functionals**:
    - Arbitrary-Hilbert-space quantum measurement risk functionals (`krausContinuousRandEMSE`,
@@ -81,7 +81,7 @@ This module formalizes the general quantum measurement risk functionals and Theo
 
 - `\label{ass:1}`, and Theorem 2
   Part (1) (`\label{th:CRLB}`--(1), lines 337–345, 393–397, 415, 529–537, 591, 598–614 of
-  `arXiv:2603.00401v1`): general POVM/Kraus risk functionals, NV readout optimality
+  `arXiv:2603.00401v3`): general POVM/Kraus risk functionals, NV readout optimality
   (`thm2_part1_nvReadout_continuous_randomized`, `thm2_part1_nvReadout_discrete_randomized`),
   measure-theoretic `quantumOutcomeEstimatorKernel` risk bridge
   (`measureEMSE_withDensity_quantumOutcomeEstimatorKernel_eq`,

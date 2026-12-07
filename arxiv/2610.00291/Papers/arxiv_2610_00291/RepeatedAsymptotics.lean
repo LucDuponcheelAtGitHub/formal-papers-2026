@@ -24,8 +24,10 @@ Enough: Accuracy-Constrained Thermodynamic Costs of Binary Classification* (`arX
   `isEncoder_liftInitEncoder`, `encoderMass_liftInitEncoder`, `encoderContrast_liftInitEncoder`.
 - Sample-size monotonicity: `bayesFloor_repeatedBSCChannel_antitone`,
   `taskOptTransport_repeatedBSCChannel_antitone`, `infoOptTransport_repeatedBSCChannel_antitone`.
-- Non-monotonicity of the representation gap between $n = 2$ and $n = 3$ at $\nu = 1/5$,
-  $\varepsilon = 1/5$: `repeatedBSCChannel_gap_not_monotone_two_three`.
+- Non-monotonicity of the representation gap at $\nu = 1/5$, $\varepsilon = 1/5$:
+  `repeatedBSCChannel_gap_not_monotone_two_three` ($n = 2$ vs. $n = 3$ increase),
+  `repeatedBSCChannel_gap_not_monotone_three_four` ($n = 3$ vs. $n = 4$ decrease), and
+  `repeatedBSCChannel_gap_not_monotone` ($\neg\mathrm{Monotone} \wedge \neg\mathrm{Antitone}$).
 - Majority-thinning comparison bounds and $n \to \infty$ convergence to direct-observation optima:
   `tendsto_bayesFloor_repeatedBSCChannel`, `half_sub_le_taskOptTransport`,
   `directInfoOptCost_le_infoOptTransport`, `one_sub_two_mul_bayesFloor_mul_le_confidenceFrontier`,
@@ -36,17 +38,18 @@ Enough: Accuracy-Constrained Thermodynamic Costs of Binary Classification* (`arX
 
 In `main.tex` (`arXiv:2610.00291v1`):
 
-- Section 6.3 (`Sample dependence and limiting behavior`): monotonicity of $q_{T,n}$ and $q_{I,n}$
-  in $n$, non-monotonicity of $q_{T,n} - q_{I,n}$ ($n = 2$ vs. $n = 3$ at
-  $\nu = 0.2, \varepsilon = 0.2$), and convergence $q_{T,n}(\varepsilon) \to 1/2 - \varepsilon$ and
-  $q_{I,n}(\varepsilon) \to q_\varepsilon$ as $n \to \infty$.
+- Section 6.3 (`Sample dependence and limiting behavior`) and Section 11 (`Limitations`):
+  monotonicity of $q_{T,n}$ and $q_{I,n}$ in $n$, non-monotonicity of $q_{T,n} - q_{I,n}$
+  ($n = 2, 3, 4$ at $\nu = 0.2, \varepsilon = 0.2$), and convergence
+  $q_{T,n}(\varepsilon) \to 1/2 - \varepsilon$ and $q_{I,n}(\varepsilon) \to q_\varepsilon$ as
+  $n \to \infty$.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -162,11 +165,11 @@ def liftInitEncoder {n : ℕ} (k : (Fin n → Bool) → ℝ) (x : Fin (n + 1) �
 
 /-- Definitional expansion of `liftInitEncoder`. -/
 lemma liftInitEncoder_def {n : ℕ} (k : (Fin n → Bool) → ℝ) (x : Fin (n + 1) → Bool) :
-    liftInitEncoder k x = k (Fin.init x) := rfl
+    liftInitEncoder k x = k (Fin.init x) := by rfl
 
 /-- Lifting an encoder via `Fin.init` preserves `IsEncoder`. -/
 theorem isEncoder_liftInitEncoder {n : ℕ} {k : (Fin n → Bool) → ℝ} (hk : IsEncoder k) :
-    IsEncoder (liftInitEncoder k) := fun x ↦ hk (Fin.init x)
+    IsEncoder (liftInitEncoder k) := isEncoder_iff.mpr fun x ↦ isEncoder_iff.mp hk (Fin.init x)
 
 private def snocBool {n : ℕ} (x₀ : Fin n → Bool) (b : Bool) : Fin (n + 1) → Bool :=
   Fin.snoc (α := fun _ ↦ Bool) x₀ b
@@ -187,7 +190,7 @@ private def snocBoolEquiv (n : ℕ) : (Fin n → Bool) × Bool ≃ (Fin (n + 1) 
   right_inv x := Fin.snoc_init_self x
 
 private lemma snocBoolEquiv_apply (n : ℕ) (p : (Fin n → Bool) × Bool) :
-    snocBoolEquiv n p = snocBool p.1 p.2 := rfl
+    snocBoolEquiv n p = snocBool p.1 p.2 := by rfl
 
 private lemma toReal_repeatedBSCChannel_snoc (n : ℕ) (ν : ℝ) (hν0 : 0 ≤ ν) (hν1 : ν ≤ 1)
     (y : Bool) (x₀ : Fin n → Bool) (b : Bool) :
@@ -329,7 +332,7 @@ private lemma psi_three_point_two_quarter_gt :
   let xTop : Fin 3 → Bool := fun _ ↦ true
   obtain ⟨hwTop, hsTop⟩ := three_point_two_allTrue_stats
   let kQuarter : (Fin 3 → Bool) → ℝ := fun x ↦ if x = xTop then 25 / 26 else 0
-  have hkQuarter : IsEncoder kQuarter := fun x ↦ by
+  have hkQuarter : IsEncoder kQuarter := isEncoder_iff.mpr fun x ↦ by
     dsimp [kQuarter]; split_ifs <;> constructor <;> norm_num
   have hmass : encoderMass W₃ kQuarter = 1 / 4 := by
     rw [encoderMass_single_asymp, hwTop]; norm_num
@@ -441,6 +444,7 @@ theorem repeatedBSCChannel_gap_not_monotone_two_three :
     have hq'_lt : q' < 1 / 4 := lt_of_le_of_ne hq'_mem.2 fun heq ↦ by
       rw [heq] at hq'_eq; linarith [psi_three_point_two_quarter_gt]
     have hle : infoOptTransport W₃ (1 / 5) ≤ q' := by
+      rw [infoOptTransport_def]
       refine csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ ⟨⟨hq'_mem.1, hq'_mem.2.trans (by norm_num)⟩, ?_⟩
       rw [minTargetInfo_eq_rateDistortion hsymm₃ hr₃_le (by norm_num), hq'_eq]
     exact hle.trans_lt hq'_lt
@@ -569,6 +573,7 @@ theorem half_sub_le_taskOptTransport {D : Type*} [Fintype D]
     1 / 2 - ε ≤ taskOptTransport W ε := by
   have hne : {q ∈ Icc (0 : ℝ) (1 / 2) | 1 / 2 - ε ≤ confidenceFrontier W q}.Nonempty :=
     ⟨1 / 2, ⟨by norm_num, le_rfl⟩, by rw [confidenceFrontier_half h, bayesFloor_def] at *; linarith⟩
+  rw [taskOptTransport_def]
   refine le_csInf hne fun q hq ↦ ?_
   have hle := confidenceFrontier_le_self W hq.1.1 (hq.1.2.trans (by norm_num)); linarith [hq.2]
 
@@ -588,6 +593,189 @@ theorem directInfoOptCost_le_infoOptTransport {D : Type*} [Fintype D]
   exact directInfoOptCost_le_of_rateDistortion_le ⟨(bayesFloor_nonneg W).trans hε_lo, hε_hi⟩
     hqI_mem hle
 
+private lemma directInfoBoundary_nine_fortieths_lt :
+    directInfoBoundary (9 / 40) < rateDistortion (1 / 5) := by
+  have h3 := log_bounds_of_two_pow_sub_asymp (r := 3) (x := 1 / 4) 2
+  have h31 := log_bounds_of_two_pow_sub_asymp (r := 31 / 32) (x := 1 / 32) 0
+  have h11 := log_bounds_of_two_pow_sub_asymp (r := 11 / 12) (x := 1 / 12) 0
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h3 h31 h11
+  norm_num at h3 h31 h11
+  have hlog9_40 : Real.log (9 / 40) = 2 * Real.log 3 - 3 * Real.log 2 - Real.log 5 := by
+    rw [show (9 / 40 : ℝ) = (3 : ℝ) ^ (2 : ℕ) / ((2 : ℝ) ^ (3 : ℕ) * 5) by norm_num,
+      Real.log_div (by positivity) (by positivity), Real.log_mul (by positivity) (by norm_num),
+      Real.log_pow, Real.log_pow]; norm_num; ring
+  have hlog31_40 : Real.log (31 / 40) = Real.log (31 / 32) + 2 * Real.log 2 - Real.log 5 := by
+    rw [show (31 / 40 : ℝ) = (31 / 32) * (2 : ℝ) ^ (2 : ℕ) / 5 by norm_num,
+      Real.log_div (by positivity) (by norm_num), Real.log_mul (by norm_num) (by positivity),
+      Real.log_pow]; norm_num
+  have hlog9_20 : Real.log (9 / 20) = 2 * Real.log 3 - 2 * Real.log 2 - Real.log 5 := by
+    rw [show (9 / 20 : ℝ) = (3 : ℝ) ^ (2 : ℕ) / ((2 : ℝ) ^ (2 : ℕ) * 5) by norm_num,
+      Real.log_div (by positivity) (by positivity), Real.log_mul (by positivity) (by norm_num),
+      Real.log_pow, Real.log_pow]; norm_num; ring
+  have hlog11_20 : Real.log (11 / 20) = Real.log (11 / 12) + Real.log 3 - Real.log 5 := by
+    rw [show (11 / 20 : ℝ) = (11 / 12) * 3 / 5 by norm_num,
+      Real.log_div (by positivity) (by norm_num), Real.log_mul (by norm_num) (by norm_num)]
+  have hphi : directInfoBoundary (9 / 40) =
+      -(9 / 40 : ℝ) * Real.log (9 / 40) - (31 / 40 : ℝ) * Real.log (31 / 40) +
+        (1 / 2 : ℝ) * ((9 / 20 : ℝ) * Real.log (9 / 20) +
+          (11 / 20 : ℝ) * Real.log (11 / 20)) := by
+    rw [directInfoBoundary_def, binEntropy_eq_neg_mul_log_asymp, binEntropy_eq_neg_mul_log_asymp]
+    norm_num; ring
+  rw [hphi, hlog9_40, hlog31_40, hlog9_20, hlog11_20]
+  linarith [rateDistortion_one_fifth_bounds_asymp.1, Real.log_two_gt_d9, Real.log_two_lt_d9,
+    Real.log_five_gt_d9, Real.log_five_lt_d9, h3.1, h3.2, h31.1, h31.2, h11.1, h11.2]
+
+private lemma sum_obsWeight_hammingCount_mul_asymp {n : ℕ} {ν : ℝ}
+    (hν0 : 0 ≤ ν) (hν1 : ν ≤ 1) (f : ℕ → ℝ) :
+    (∑ x : Fin n → Bool, obsWeight (repeatedBSCChannel n ν hν0 hν1) x * f (hammingCount x)) =
+      ∑ j ∈ Finset.range (n + 1), binomCountWeight n ν j * f j := by
+  have hmap : ∀ x ∈ (Finset.univ : Finset (Fin n → Bool)),
+      hammingCount x ∈ Finset.range (n + 1) :=
+    fun x _ ↦ Finset.mem_range.mpr (Nat.lt_succ_of_le (hammingCount_le x))
+  rw [← Finset.sum_fiberwise_of_maps_to hmap]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  have hconst : ∀ x ∈ Finset.univ.filter (fun x : Fin n → Bool ↦ hammingCount x = j),
+      obsWeight (repeatedBSCChannel n ν hν0 hν1) x * f (hammingCount x) =
+        obsWeight (repeatedBSCChannel n ν hν0 hν1) x * f j := fun x hx ↦ by
+    rw [(Finset.mem_filter.mp hx).2]
+  rw [Finset.sum_congr rfl hconst, ← Finset.sum_mul, sum_obsWeight_hammingCount_eq]
+
+private lemma sum_obsWeight_mul_postScore_hammingCount_mul_asymp {n : ℕ} {ν : ℝ}
+    (hν0 : 0 ≤ ν) (hν1 : ν ≤ 1) (f : ℕ → ℝ) :
+    (∑ x : Fin n → Bool, obsWeight (repeatedBSCChannel n ν hν0 hν1) x *
+        postScore (repeatedBSCChannel n ν hν0 hν1) x * f (hammingCount x)) =
+      ∑ j ∈ Finset.range (n + 1),
+        ((binomLikeOne n ν j - binomLikeZero n ν j) / 2) * f j := by
+  have hmap : ∀ x ∈ (Finset.univ : Finset (Fin n → Bool)),
+      hammingCount x ∈ Finset.range (n + 1) :=
+    fun x _ ↦ Finset.mem_range.mpr (Nat.lt_succ_of_le (hammingCount_le x))
+  rw [← Finset.sum_fiberwise_of_maps_to hmap]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  have hconst : ∀ x ∈ Finset.univ.filter (fun x : Fin n → Bool ↦ hammingCount x = j),
+      obsWeight (repeatedBSCChannel n ν hν0 hν1) x *
+          postScore (repeatedBSCChannel n ν hν0 hν1) x * f (hammingCount x) =
+        (((1 - ν) ^ j * ν ^ (n - j) - ν ^ j * (1 - ν) ^ (n - j)) / 2) * f j := by
+    intro x hx
+    have hxj := (Finset.mem_filter.mp hx).2
+    rw [obsWeight_mul_postScore, toReal_repeatedBSCChannel_true,
+      toReal_repeatedBSCChannel_false, hxj]
+  rw [Finset.sum_congr rfl hconst, Finset.sum_const, card_filter_hammingCount_eq, nsmul_eq_mul,
+    binomLikeOne_def, binomLikeZero_def]
+  ring
+
+/-- **Section 6.3 decrease of the representation gap between $n = 3$ and $n = 4$**:
+at $\nu = 1/5$ and $\varepsilon = 1/5$, $q_{T,4} = 393/1250$ and
+$9/40 < q_{1/5} \le q_{I,4}$, so $q_{T,4} - q_{I,4} < q_{T,3} - q_{I,3}$. -/
+theorem repeatedBSCChannel_gap_not_monotone_three_four :
+    let W₃ := repeatedBSCChannel 3 (1 / 5) (by norm_num) (by norm_num)
+    let W₄ := repeatedBSCChannel 4 (1 / 5) (by norm_num) (by norm_num)
+    taskOptTransport W₄ (1 / 5) = 393 / 1250 ∧ 9 / 40 < infoOptTransport W₄ (1 / 5) ∧
+      taskOptTransport W₄ (1 / 5) - infoOptTransport W₄ (1 / 5) <
+        taskOptTransport W₃ (1 / 5) - infoOptTransport W₃ (1 / 5) := by
+  intro W₃ W₄
+  have h23 := repeatedBSCChannel_gap_not_monotone_two_three
+  have h2 := repeatedBSCChannel_point_two_at_point_two
+  have hsymm₄ := isSymmBinaryExperiment_repeatedBSCChannel (n := 4) (ν := 1 / 5)
+    (by norm_num) (by norm_num) (by norm_num)
+  have hr₄_le : bayesFloor W₄ ≤ 1 / 5 := by
+    have hanti := bayesFloor_repeatedBSCChannel_antitone (1 / 5) (by norm_num) (by norm_num)
+      (by norm_num : 2 ≤ 4); linarith [h2.2.2.2.1]
+  let f₄ : ℕ → ℝ := fun j ↦ if j = 4 then 1 else if j = 3 then 1 / 2 else 0
+  let k₄ : (Fin 4 → Bool) → ℝ := fun x ↦ f₄ (hammingCount x)
+  have hk₄ : IsEncoder k₄ := isEncoder_iff.mpr fun x ↦ by
+    dsimp [k₄, f₄]; split_ifs <;> constructor <;> norm_num
+  have hmass₄ : encoderMass W₄ k₄ = 393 / 1250 := by
+    rw [encoderMass_def, sum_obsWeight_hammingCount_mul_asymp (by norm_num) (by norm_num) f₄]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, binomCountWeight_def,
+      binomLikeOne_def, binomLikeZero_def, f₄]
+    norm_num
+  have hcontr₄ : encoderContrast W₄ k₄ = 3 / 10 := by
+    rw [encoderContrast_def,
+      sum_obsWeight_mul_postScore_hammingCount_mul_asymp (by norm_num) (by norm_num) f₄]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, binomLikeOne_def, binomLikeZero_def,
+      f₄]
+    norm_num
+  let xTop : Fin 4 → Bool := fun _ ↦ true
+  have hcTop : hammingCount xTop = 4 := by simp [hammingCount_def, xTop]
+  have hwTop : obsWeight W₄ xTop = 257 / 1250 := by
+    rw [obsWeight_repeatedBSCChannel, hcTop]; norm_num
+  have hsTop : postScore W₄ xTop = 255 / 257 := by
+    rw [postScore_repeatedBSCChannel (by norm_num) (by norm_num), hcTop, binomCountScore_def,
+      binomLikeOne_def, binomLikeZero_def]; norm_num
+  have hqT₄ : taskOptTransport W₄ (1 / 5) = 393 / 1250 := by
+    obtain ⟨hqT₄_mem, hqT₄_eq⟩ :=
+      taskOptTransport_mem_and_eq hsymm₄ hr₄_le (by norm_num)
+    refine le_antisymm ?_ ?_
+    · let K₄ := encoderChannel k₄ hk₄
+      have hK₄_feas : K₄ ∈ taskFeasible W₄ (1 / 5) := by
+        rw [mem_taskFeasible_iff, bayesRisk_encoderChannel, bayesRiskKernel_def, hcontr₄]
+        norm_num
+      rw [taskOptTransport_eq_sInf_taskFeasible hsymm₄ hr₄_le (by norm_num)]
+      refine csInf_le ⟨0, ?_⟩
+        ⟨K₄, hK₄_feas, by rw [encoderProb_encoderChannel, hmass₄]⟩
+      rintro _ ⟨K, _, rfl⟩; exact encoderMass_nonneg W₄ (isEncoder_encoderProb K)
+    · by_contra hlt; push Not at hlt
+      let kStar := thresholdKernel W₄ (scoreOrder W₄) (taskOptTransport W₄ (1 / 5))
+      have hkStar :=
+        isEncoder_thresholdKernel W₄ (scoreOrder W₄) (taskOptTransport W₄ (1 / 5))
+      have hmass := encoderMass_thresholdKernel W₄ (scoreOrder W₄) hqT₄_mem.1
+        (hqT₄_mem.2.trans (by norm_num))
+      have hcontr : encoderContrast W₄ kStar = 3 / 10 := by
+        rw [encoderContrast_thresholdKernel_scoreOrder, hqT₄_eq]; norm_num
+      have hscore_le :
+          ∀ x : Fin 4 → Bool, x ≠ xTop → postScore W₄ x ≤ 15 / 17 := fun x hx ↦ by
+        have hj_lt : hammingCount x < 4 := lt_of_le_of_ne (hammingCount_le x) fun heq ↦
+          hx (eq_allTrue_of_hammingCount_eq_asymp heq)
+        rw [postScore_repeatedBSCChannel (by norm_num) (by norm_num), binomCountScore_def,
+          binomLikeOne_def, binomLikeZero_def]
+        generalize hammingCount x = j at hj_lt ⊢
+        interval_cases j <;> simp only [Nat.choose] <;> norm_num
+      have hcontr_ub : encoderContrast W₄ kStar ≤
+          obsWeight W₄ xTop * postScore W₄ xTop * kStar xTop +
+            (15 / 17) * (taskOptTransport W₄ (1 / 5) - obsWeight W₄ xTop * kStar xTop) := by
+        rw [encoderContrast_def, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ xTop)]
+        have hrest_le :
+            (∑ x ∈ Finset.univ.erase xTop, obsWeight W₄ x * postScore W₄ x * kStar x) ≤
+              (15 / 17) * ∑ x ∈ Finset.univ.erase xTop, obsWeight W₄ x * kStar x := by
+          rw [Finset.mul_sum]; refine Finset.sum_le_sum fun x hx ↦ ?_
+          calc obsWeight W₄ x * postScore W₄ x * kStar x
+              = postScore W₄ x * (obsWeight W₄ x * kStar x) := by ring
+            _ ≤ (15 / 17) * (obsWeight W₄ x * kStar x) :=
+                mul_le_mul_of_nonneg_right (hscore_le x (Finset.mem_erase.mp hx).1)
+                  (mul_nonneg (obsWeight_nonneg W₄ x) (hkStar.nonneg x))
+        rw [encoderMass_def, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ xTop)] at hmass
+        linarith
+      rw [hwTop, hsTop, hcontr] at hcontr_ub
+      have hk_le : kStar xTop ≤ 1 := hkStar.le_one xTop; linarith
+  have hqI_dir_gt : 9 / 40 < directInfoOptCost (1 / 5) := by
+    have hmem := directInfoOptCost_mem_Ioo (ε := 1 / 5) (by norm_num) (by norm_num)
+    by_contra hle; push Not at hle
+    have hmono := directInfoBoundary_strictMonoOn.monotoneOn
+      ⟨hmem.1.le, hmem.2.le⟩ ⟨by norm_num, by norm_num⟩ hle
+    rw [directInfoBoundary_directInfoOptCost ⟨by norm_num, by norm_num⟩] at hmono
+    linarith [directInfoBoundary_nine_fortieths_lt]
+  have hqI₄_gt : 9 / 40 < infoOptTransport W₄ (1 / 5) :=
+    hqI_dir_gt.trans_le (directInfoOptCost_le_infoOptTransport hsymm₄ hr₄_le (by norm_num))
+  exact ⟨hqT₄, hqI₄_gt, by linarith [h23.1, h23.2.1]⟩
+
+/-- **Section 6.3 and Section 11 full non-monotonicity of the gap $q_{T,n} - q_{I,n}$**:
+at $\nu = 1/5$ and $\varepsilon = 1/5$, the transport gap increases from $n = 2$ to $n = 3$
+and decreases from $n = 3$ to $n = 4$; hence $n \mapsto q_{T,n}(1/5) - q_{I,n}(1/5)$ is neither
+monotone nor antitone. -/
+theorem repeatedBSCChannel_gap_not_monotone :
+    let gap : ℕ → ℝ := fun n ↦
+      taskOptTransport (repeatedBSCChannel n (1 / 5) (by norm_num) (by norm_num)) (1 / 5) -
+        infoOptTransport (repeatedBSCChannel n (1 / 5) (by norm_num) (by norm_num)) (1 / 5)
+    ¬ Monotone gap ∧ ¬ Antitone gap ∧ gap 2 < gap 3 ∧ gap 4 < gap 3 := by
+  intro gap
+  have h23 := repeatedBSCChannel_gap_not_monotone_two_three
+  have h34 := repeatedBSCChannel_gap_not_monotone_three_four
+  refine ⟨fun hmono ↦ ?_, fun hanti ↦ ?_, h23.2.2, h34.2.2⟩
+  · have := hmono (by norm_num : 3 ≤ 4)
+    linarith [h34.2.2]
+  · have := hanti (by norm_num : 2 ≤ 3)
+    linarith [h23.2.2]
+
 /-- Majority-thinning lower bound on the contrast frontier for any informative symmetric experiment:
 $A_*(q) \ge (1 - 2 r) q$ for $q \in [0, 1 / 2]$. -/
 theorem one_sub_two_mul_bayesFloor_mul_le_confidenceFrontier {D : Type*} [Fintype D]
@@ -595,7 +783,7 @@ theorem one_sub_two_mul_bayesFloor_mul_le_confidenceFrontier {D : Type*} [Fintyp
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1 / 2) :
     (1 - 2 * bayesFloor W) * q ≤ confidenceFrontier W q := by
   let kThin : D → ℝ := fun d ↦ (2 * q) * bayesOptimalEncoder W d
-  have hkThin : IsEncoder kThin := fun d ↦
+  have hkThin : IsEncoder kThin := isEncoder_iff.mpr fun d ↦
     ⟨mul_nonneg (by linarith) ((isEncoder_bayesOptimalEncoder W).nonneg d), by
       calc (2 * q) * bayesOptimalEncoder W d ≤ 1 * 1 :=
             mul_le_mul (by linarith) ((isEncoder_bayesOptimalEncoder W).le_one d)
@@ -645,6 +833,7 @@ theorem taskOptTransport_le_half_sub_div {D : Type*} [Fintype D]
   have hA : 1 / 2 - ε ≤ confidenceFrontier W q₀ := by
     have hmul : (1 - 2 * bayesFloor W) * q₀ = 1 / 2 - ε := mul_div_cancel₀ _ hden.ne'
     linarith [one_sub_two_mul_bayesFloor_mul_le_confidenceFrontier h hq₀0 hq₀_half]
+  rw [taskOptTransport_def]
   exact csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ ⟨⟨hq₀0, hq₀_half⟩, hA⟩
 
 /-- **Section 6.3 asymptotic task-transport convergence**: for fixed $0 < \nu < 1 / 2$ and
@@ -703,8 +892,9 @@ theorem tendsto_infoOptTransport_repeatedBSCChannel {ν ε : ℝ} (hν0 : 0 < ν
     have hsymm := isSymmBinaryExperiment_repeatedBSCChannel hn hν0 hν1
     have hmin := minTargetInfo_eq_rateDistortion hsymm hlt.le hε1.le
     have hpsi_ge := bscFrontier_bayesFloor_le_infoFrontier hsymm hq'_Icc.1 hq'_Icc.2
-    have hqI_le : infoOptTransport (repeatedBSCChannel n ν hν0.le hν_le) ε ≤ q' :=
-      csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ ⟨hq'_Icc, by linarith⟩
+    have hqI_le : infoOptTransport (repeatedBSCChannel n ν hν0.le hν_le) ε ≤ q' := by
+      rw [infoOptTransport_def]
+      exact csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ ⟨hq'_Icc, by linarith⟩
     exact hqI_le.trans_lt (by dsimp [q']; linarith [min_le_left b (1 / 2)])
 
 end SampleDependenceAndAsymptotics

@@ -1,5 +1,7 @@
 # Enumerating Separable Derangements (`arXiv:2608.27583`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Robert Dougherty-Bliss, Alejandro B. Galván, Michaela A. Polley, and
 David Shuster, *Enumerating separable derangements* (`arXiv:2608.27583`, source file
 `paper_draft_2.tex`), built on canonical `PatternPerm`,
@@ -11,7 +13,7 @@ polynomial-time Turing machine (`Computability.ComputableInPolyTime`) carriers.
 - **Title**: *Enumerating separable derangements*
 - **Author(s)**: Robert Dougherty-Bliss, Alejandro B. Galván, Michaela A. Polley (written as Michaela Polley in `paper_draft_2.tex`), David Shuster
 - **Copyright**: Copyright © 2026 Robert Dougherty-Bliss, Alejandro B. Galván, Michaela A. Polley, David Shuster (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.27583 (`arXiv:2608.27583`); arXiv math.CO; staged source `paper_draft_2.tex` (toplevel in `00README.json`, dated `2026-08-27` in `SOURCE_LICENSE.txt`; no `arxiv_metadata.json` or `vN` version suffix is recorded in `SOURCE_LICENSE.txt`).
+- **Source**: https://arxiv.org/abs/2608.27583 (`arXiv:2608.27583v1`); arXiv math.CO; staged source `paper_draft_2.tex` (toplevel in `00README.json`, dated `2026-08-27` in `SOURCE_LICENSE.txt`; no `arxiv_metadata.json` or `vN` version suffix is recorded in `SOURCE_LICENSE.txt`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

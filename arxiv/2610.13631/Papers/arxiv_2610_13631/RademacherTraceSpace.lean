@@ -20,8 +20,7 @@ public import Papers.arxiv_2610_13631.DPAlgorithm
 # Finite Rademacher Trace Probability Space
 
 Constructs the finite `T`-round product Rademacher (`± σ`) noise probability space used to build
-explicit multi-round non-vacuity witnesses for Theorem
-`\label{thm:ergodic_convergence_dp_fed_dro}` on the Section `\label{sec:pump}` industrial pump
+explicit multi-round non-vacuity witnesses for Theorem 3 on the Section 7.1 industrial pump
 experiment at full horizon `T = 150`.
 
 ## Main declarations
@@ -38,15 +37,14 @@ experiment at full horizon `T = 150`.
 
 ## Source correspondence
 
-- `main.tex`, Theorem `\label{thm:ergodic_convergence_dp_fed_dro}`
-  (lines 600–624) and Section `\label{sec:pump}` (lines 720–733).
+- `main.tex`, Theorem 3 (lines 600–624) and Section 7.1 (lines 720–733).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators Matrix Matrix.Norms.Frobenius
@@ -68,6 +66,7 @@ abbrev RademacherTraceSpace (G K P T : ℕ) : Type :=
   Fin T → RademacherRoundSpace G K P
 
 /-- Single-round uniform Rademacher probability measure on `RademacherRoundSpace G K P`. -/
+@[expose]
 noncomputable def rademacherRoundMeasure (G K P : ℕ) :
     Measure (RademacherRoundSpace G K P) :=
   (Measure.pi fun _ : Fin G ↦ Measure.pi fun _ : Fin K × Fin P ↦ fairBoolMeasure).prod
@@ -79,6 +78,7 @@ instance isProbabilityMeasure_rademacherRoundMeasure (G K P : ℕ) :
   infer_instance
 
 /-- `T`-round i.i.d. uniform Rademacher probability measure on `RademacherTraceSpace G K P T`. -/
+@[expose]
 noncomputable def rademacherTraceMeasure (G K P T : ℕ) :
     Measure (RademacherTraceSpace G K P T) :=
   Measure.pi fun _ : Fin T ↦ rademacherRoundMeasure G K P
@@ -90,6 +90,7 @@ instance isProbabilityMeasure_rademacherTraceMeasure (G K P T : ℕ) :
 
 /-- Bounded `± σ_{M,g}` Rademacher matrix perturbation sequence extracted from
 `ω : RademacherTraceSpace G K P T`. -/
+@[expose]
 def rademacherXi {G K P T : ℕ} (σ_M : Fin G → ℝ) (ω : RademacherTraceSpace G K P T) :
     ℕ → Fin G → Matrix (Fin K) (Fin P) ℝ
   | t => if h : t < T then
@@ -98,6 +99,7 @@ def rademacherXi {G K P T : ℕ} (σ_M : Fin G → ℝ) (ω : RademacherTraceSpa
 
 /-- Bounded `± σ_{λ,g}` Rademacher scalar perturbation sequence extracted from
 `ω : RademacherTraceSpace G K P T`. -/
+@[expose]
 def rademacherZeta {G K P T : ℕ} (σ_lam : Fin G → ℝ) (ω : RademacherTraceSpace G K P T) :
     ℕ → Fin G → ℝ
   | t => if h : t < T then fun g ↦ σ_lam g * rademacherBool ((ω ⟨t, h⟩).2 g) else 0

@@ -1,20 +1,22 @@
 # Distribution Estimation with Side Information
 
-Formalization in Lean 4 of **Haricharan Balasundaram and Andrew Thangaraj**, *"Distribution Estimation with Side Information"*, `arXiv:2601.08535v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of **Haricharan Balasundaram and Andrew Thangaraj**, *"Distribution Estimation with Side Information"*, `arXiv:2601.08535v2`.
 
 ## Source & Attribution
 
 - **Title**: Distribution Estimation with Side Information
 - **Author(s)**: Haricharan Balasundaram, Andrew Thangaraj
 - **Copyright**: Copyright © 2026 Haricharan Balasundaram, Andrew Thangaraj (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2601.08535 (`arXiv:2601.08535v1`)
+- **Source**: https://arxiv.org/abs/2601.08535 (`arXiv:2601.08535v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is licensed "as-is" without warranties or representations of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2601_08535/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2601.08535v1`, translating and formalizing the paper's mathematical definitions, lemmas, theorems, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2601_08535/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2601.08535v2`, translating and formalizing the paper's mathematical definitions, lemmas, theorems, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every formalizable mathematical definition, lemma, theorem, and analytical claim in Sections II, III, IV, and VI of `arXiv:2601.08535v1` is formalized on canonical `EuclideanSpace ℝ (Fin d)`, `Convex.probSimplex (Fin d)`, `Convex.probSimplexInt (Fin d)`, `Convex.simplexBarycenter (Fin d)`, `Metric.closedBall`, `ProbabilityTheory.IsProbDist`, `ProbabilityTheory.prodTypeDist`, `ProbabilityTheory.estimatorRisk`, `ProbabilityTheory.minimaxRisk`, `MeasureTheory.tvDist`, `InformationTheory.hellingerAffinity`, `InformationTheory.discreteKLDiv`, `ProbabilityTheory.hypercubeFlip`, and `hammingDist` carriers inside `namespace Papers.arxiv_2601_08535` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero open-conjecture hypotheses:
+Every formalizable mathematical definition, lemma, theorem, and analytical claim in Sections II, III, IV, and VI of `arXiv:2601.08535v2` is formalized on canonical `EuclideanSpace ℝ (Fin d)`, `Convex.probSimplex (Fin d)`, `Convex.probSimplexInt (Fin d)`, `Convex.simplexBarycenter (Fin d)`, `Metric.closedBall`, `ProbabilityTheory.IsProbDist`, `ProbabilityTheory.prodTypeDist`, `ProbabilityTheory.estimatorRisk`, `ProbabilityTheory.minimaxRisk`, `MeasureTheory.tvDist`, `InformationTheory.hellingerAffinity`, `InformationTheory.discreteKLDiv`, `ProbabilityTheory.hypercubeFlip`, and `hammingDist` carriers inside `namespace Papers.arxiv_2601_08535` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero open-conjecture hypotheses:
 
 - **Section II (Notation and Preliminaries)**: finite-alphabet probability distributions on the simplex $\mathcal{D}_d$, i.i.d. sample distribution $\pi^{\otimes n}$, occurrence counts $N_S$ and $N_i$, frequency sets $S_l$ and profiles $\phi_l$, deterministic and randomized Markov-kernel minimax squared $\ell_2$ risk equivalence (`ProbabilityTheory.minimaxRisk`), expected squared $\ell_2$ risk identity $\mathbb{E}_\pi[\|\pi - \hat\pi^{\mathrm{emp}}(X^n)\|^2] = (1 - \|\pi\|^2)/n$ and $R(\hat\pi^{\mathrm{emp}}) = (1 - 1/d)/n$ for the empirical estimator (Theorem II.1, together with the pointwise-vs-worst-case strict separation for non-uniform $\pi$), the Section II-B remark add-$\sqrt{n}/d$ minimax equalizer estimator with constant risk $(1 - 1/d)/(\sqrt{n} + 1)^2$, frequency-restricted loss $Q_l$ and its exact oracle–estimator decomposition (eq. (8)), and the $O(1/n)$ mean-squared error bound for the modified Good–Turing total-mass estimator $\hat M_l = \frac{l+1}{n-l}\phi_{l+1}$ (Theorem II.2, eq. (9)).
 - **Section III-A & Sections VI-A, VI-B (Model 1 — Local Side Information: Upper Bound and Le Cam Lower Bound)**: local $\ell_2$-neighborhood $B(\pi^{(0)}, \Delta)$, the linear shrinkage / interpolation estimator $\hat\pi^{(\mathrm{ip})} = \alpha \hat\pi^{\mathrm{emp}} + (1 - \alpha)\pi^{(0)}$, its worst-case and minimax risk bounds $\min(\Delta^2, \frac{1 - (\|\pi^{(0)}\| - \Delta)^2}{n})$ for $\Delta \le \|\pi^{(0)}\|$ and sharp clipped form $\min(\Delta^2, \frac{1 - \max(\|\pi^{(0)}\| - \Delta, 0)^2}{n})$ for all $\Delta \ge 0$ (Theorem III.1, eq. (14)), Le Cam's two-point minimax lower bound (Lemma VI.1), the probability mass rearrangement lemma in both non-strict and strict `>` forms on closed and open simplices (Lemma VI.2), and the dimension-free minimax lower bound $R^*(\pi^{(0)}, \Delta) \ge \min(\Delta^2/32, \Delta/(100 n)) e^{-4/5}$ (Theorem III.2, eq. (15)).
@@ -23,7 +25,7 @@ Every formalizable mathematical definition, lemma, theorem, and analytical claim
 
 ## Section-to-Module Mapping
 
-| Paper section (`arXiv:2601.08535v1`) | Lean module | Key declarations (in `Papers.arxiv_2601_08535`) |
+| Paper section (`arXiv:2601.08535v2`) | Lean module | Key declarations (in `Papers.arxiv_2601_08535`) |
 | :--- | :--- | :--- |
 | Section II-A (lines 51–60) | `Papers/arxiv_2601_08535/SimplexCounts.lean` | `mem_probSimplex_iff_isProbDist`, `mem_probSimplexInt_iff_pos_and_isProbDist`, `norm_sq_eq_sum_sq`, `dist_sq_eq_sum_sq_sub`, `subsetMass`, `setCount`, `symbolCount`, `freqSet`, `profileCount` |
 | Section II-A (eqs. (1)–(2), lines 61–66) | `Papers/arxiv_2601_08535/IIDRisk.lean` | `sampleProb`, `iidExpect`, `iidExpect_mul_of_update_eq`, `iidExpect_sq_symbolCount_sub`, `estimatorL2Risk`, `worstCaseL2Risk`, `minimaxL2Risk`, `minimaxL2Risk_probSimplexInt_eq_probSimplex`, `sampleKernel`, `sqL2Loss`, `minimaxRisk_sampleKernel_eq_ofReal_minimaxL2Risk`, `exists_intendedDomain_iidRisk_witness` |
@@ -42,17 +44,17 @@ Every formalizable mathematical definition, lemma, theorem, and analytical claim
 
 ## Formalization Notes
 
-The following statement and intermediate-step discrepancies were identified while formalizing `arXiv:2601.08535v1` (`main.tex`). In each case, a verified counterexample under standard Lean axioms and the corresponding sharp or verbatim theorem are included in `Papers/arxiv_2601_08535/`.
+The following statement and intermediate-step discrepancies were identified while formalizing `arXiv:2601.08535v2` (`main.tex`). In each case, a verified counterexample under standard Lean axioms and the corresponding sharp or verbatim theorem are included in `Papers/arxiv_2601_08535/`.
 
 ### 1. Theorem II.1 (eq. (4)) — Pointwise vs. Worst-Case Empirical Risk
 
-- **Compiled source location**: `main.tex:76–82` (`arXiv:2601.08535v1`, Section II-B, Theorem II.1, eq. (4)).
+- **Compiled source location**: `main.tex:76–82` (`arXiv:2601.08535v2`, Section II-B, Theorem II.1, eq. (4)).
 - **Statement in source**: For a distribution $\pi$ and the empirical estimator $\hat\pi^{\mathrm{emp}}$, eq. (4) writes $R^* \le R(\hat\pi^{\mathrm{emp}}) = \mathbb{E}[\|\pi - \hat\pi^{\mathrm{emp}}(X^n)\|^2] = \frac{1 - \|\pi\|^2}{n}$.
 - **Clarification & verified counterexample** (`Papers/arxiv_2601_08535/EmpiricalEstimator.lean`): The pointwise expected squared $\ell_2$ risk equals $(1 - \|\pi\|^2)/n$ (`Papers.arxiv_2601_08535.estimatorL2Risk_empiricalEstimator`), while the worst-case risk over $\mathcal{D}_d$ equals $R(\hat\pi^{\mathrm{emp}}) = \max_{\pi \in \mathcal{D}_d} (1 - \|\pi\|^2)/n = (1 - 1/d)/n$ (`Papers.arxiv_2601_08535.worstCaseL2Risk_probSimplexInt_empiricalEstimator`, giving `Papers.arxiv_2601_08535.minimaxL2Risk_probSimplexInt_le_empiricalEstimator`). For every non-uniform $\pi \in \mathcal{D}_d$, the pointwise risk is strictly smaller than the worst-case risk (`Papers.arxiv_2601_08535.estimatorL2Risk_empiricalEstimator_lt_worstCaseL2Risk_of_ne_simplexBarycenter`, witnessed concretely at $\pi = (1/4, 3/4) \in \mathcal{D}_2$ by `Papers.arxiv_2601_08535.exists_counterexample_thm_kamath_ub_pointwise_eq_worstCase`).
 
 ### 2. Theorem III.1 (eq. (14)) and Section VI-A Equation (27b) when $\Delta > \|\pi^{(0)}\|$
 
-- **Compiled source location**: `main.tex:158–164` and `323–330` (`arXiv:2601.08535v1`, Section III-A, Theorem III.1 eq. (14) and Section VI-A, eq. (27)).
+- **Compiled source location**: `main.tex:158–164` and `323–330` (`arXiv:2601.08535v2`, Section III-A, Theorem III.1 eq. (14) and Section VI-A, eq. (27)).
 - **Statement in source**: For any center distribution $\pi^{(0)} \in \mathcal{D}_d$, radius $\Delta \le 1$, and interpolation parameter $\alpha = \frac{n \Delta^2}{n \Delta^2 + 1 - (\|\pi^{(0)}\| - \Delta)^2}$,
   $$R(\pi^{(0)}, \Delta, \hat\pi^{(\mathrm{ip})}) \le \min \left(\Delta^2, \frac{1 - (\|\pi^{(0)}\| - \Delta)^2}{n}\right).$$
   In Section VI-A (lines 327–330), step (27b) deduces $\|\pi\|^2 \ge (\|\pi^{(0)}\| - \Delta)^2$ for $\pi \in B(\pi^{(0)}, \Delta)$ from the reverse triangle inequality $\|\pi\| \ge \|\pi^{(0)}\| - \Delta$.
@@ -62,7 +64,7 @@ The following statement and intermediate-step discrepancies were identified whil
 
 ### 3. Section VI-F Equation (51) and Line 585: Conditional vs. Unnormalized Partition Mass
 
-- **Compiled source location**: `main.tex:585`, `591–602` (eq. (51)), `228–231` (eqs. (22)–(23)), and `234–241` (Theorem III.6, eq. (24)) (`arXiv:2601.08535v1`).
+- **Compiled source location**: `main.tex:585`, `591–602` (eq. (51)), `228–231` (eqs. (22)–(23)), and `234–241` (Theorem III.6, eq. (24)) (`arXiv:2601.08535v2`).
 - **Statement in source**: The two-level estimator on partition $A \sqcup B = [d]$ is defined in eqs. (22)–(23) as $\hat\pi^{(l, A)} = \frac{l+1}{\max(1, N_A - l)} \frac{\phi_{l+1}^A}{\phi_l^A}$ (with $\hat M_l^A = \phi_l^A \hat\pi^{(l, A)} = \frac{l+1}{\max(1, N_A - l)} \phi_{l+1}^A$). Section VI-F line 585 bounds $\mathbb{E}[\phi_l^A (\pi_l^{(\mathrm{or}), A} - \hat\pi_l^A)^2] \le \mathbb{E}[(M_l^A - \hat M_l^A)^2]$, and eq. (51) invokes Theorem II.2 conditioned on $N_A = n_A \ge l + 1$ to write $\mathbb{E}[(M_l^A - \hat M_l^A)^2 \mid N_A = n_A] \le \frac{c_l}{n_A} \le \frac{2 c_l}{n_A + 1}$, where $M_l^A = \sum_{i \in S_l^A} \pi_i = \phi_l^A \pi^{(\mathrm{or}, A)}$.
 - **Clarification & verified counterexamples** (`Papers/arxiv_2601_08535/TwoLevelGoodTuring.lean`, `Papers/arxiv_2601_08535/TwoLevelSynthetic.lean`): Conditioned on $N_A = n_A$ samples falling in $A$, those $n_A$ samples are drawn i.i.d. from the conditional distribution $\pi_i^{(A)} = \pi_i / \pi_A$ ($i \in A$), so $\hat M_l^A$ estimates $M_l^A / \pi_A$ rather than the unnormalized mass $M_l^A$. Consequently, the unscaled conditional MSE $\mathbb{E}[(M_0^A - \hat M_0^A)^2 \mid N_A = m]$ in eq. (51) stays bounded away from $0$ rather than decaying as $O(1/m)$. (Additionally, in the $N_A \le l$ branch of eq. (51), the bound $\le n_A$ holds for $l \ge 1$; at $l = 0, n_A = 0$, the error is $1 \le 40 / (n_A + 1) \le 2 c_0 / (n_A + 1)$, so the total-probability bound remains valid for all $l \ge 0$.)
   - **Samplewise and conditional-MSE counterexamples**: `Papers.arxiv_2601_08535.exists_counterexample_unscaled_subGoodTuring` witnesses the samplewise factor-of-$\pi_A$ discrepancy on $\pi = (1/8, 1/8, 3/4) \in \mathcal{D}_3$. For every $m \ge 1$, `Papers.arxiv_2601_08535.iidExpect_condDist_sq_unscaled_subGoodTuring_syntheticTwoLevelDist_ge` shows the unscaled conditional MSE on `syntheticTwoLevelDist (4 * m)` with $A = [2m]$ ($\pi_A = 1/4$) is at least $9/64$, yielding `Papers.arxiv_2601_08535.exists_counterexample_unscaled_subGoodTuring_condMSE` ($m = 1000$, $2 c_0 / (m + 1) = 120 / 1001 < 9 / 64$) and `Papers.arxiv_2601_08535.exists_counterexample_unscaled_subGoodTuring_condMSE_forall` (for every candidate constant $c_0 \in \mathbb{R}$).
@@ -70,7 +72,7 @@ The following statement and intermediate-step discrepancies were identified whil
 
 ### 4. Section VI-D Intermediate Proof Steps (Lines 525–543) vs. Verbatim Theorem III.4
 
-- **Compiled source location**: `main.tex:521–543` (Section VI-D) and `185–191` (Section III-A, Theorem III.4, eq. (17)) (`arXiv:2601.08535v1`).
+- **Compiled source location**: `main.tex:521–543` (Section VI-D) and `185–191` (Section III-A, Theorem III.4, eq. (17)) (`arXiv:2601.08535v2`).
 - **Statement in source**: For $\theta^{(g)} = \sqrt{\pi^{(0)}} + \tau g$ and $\pi^{(g)} = (\theta^{(g)})^2 / (1 + \tau^2)$ with $\|g\| = 1$ and $g \perp \sqrt{\pi^{(0)}}$, Section VI-D line 526 writes $\|\pi^{(g_{\max})} - \pi^{(-g_{\max})}\|^2 \ge 16 \tau^2 \frac{1 - \|\pi^{(0)}\|^2}{d - 1}$ (omitting $\frac{1}{(1+\tau^2)^2}$); lines 530–536 deduce $d_{\mathrm{TV}}((\pi^{(g_{\max})})^{\otimes n}, (\pi^{(-g_{\max})})^{\otimes n}) \le \sqrt{n}\tau$ (omitting a factor of $2$ relative to $2\sqrt{n}\tau$); and line 541 substitutes $\tau = \min(\Delta/\sqrt{12}, \frac{1}{2\sqrt{n}})$ into the TV Le Cam bound to write $R^*(\pi^{(0)}, \Delta) \ge \max_{0 \le \tau \le \Delta/\sqrt{12}} 2 \tau^2 \frac{1 - \|\pi^{(0)}\|^2}{d - 1}(1 - \sqrt{n}\tau)$.
 - **Verified counterexample & verbatim proof** (`Papers/arxiv_2601_08535/SqrtCoordLowerBound.lean`):
   - **Counterexample to intermediate steps**: `Papers.arxiv_2601_08535.exists_counterexample_section_vid_tv_and_lecam_step` instantiates $d = 2$, $\pi^{(0)} = \mathrm{Unif}[2] \in \mathcal{D}_2$, $\Delta = 1$, $g_{\max} = (-1/\sqrt{2}, 1/\sqrt{2})$, and $\tau = 1/\sqrt{12}$, proving simultaneously that $\|\pi^{(g_{\max})} - \pi^{(-g_{\max})}\|^2 = \frac{96}{169} < \frac{2}{3} = 16\tau^2 \frac{1-\|\pi^{(0)}\|^2}{d-1}$, $d_{\mathrm{TV}}(\pi^{(g_{\max})}, \pi^{(-g_{\max})}) = \frac{24}{13\sqrt{12}} > \tau$ at $n = 1$, and at $n = 3$ the TV Le Cam two-point quantity falls strictly below both $2\tau^2 \frac{1-\|\pi^{(0)}\|^2}{d-1}(1 - \sqrt{3}\tau) = \frac{1}{24}$ and $\frac{1-\|\pi^{(0)}\|^2}{d-1}\min(\frac{\Delta^2}{12}, \frac{1}{12}) = \frac{1}{24}$.
@@ -78,7 +80,7 @@ The following statement and intermediate-step discrepancies were identified whil
 
 ### 5. Explicit Non-Degeneracy Hypotheses in Theorems III.2–III.4, III.6, and Equation (25)
 
-- **Compiled source location**: `main.tex:55`, `137`, `168–190`, `234–251` (`arXiv:2601.08535v1`).
+- **Compiled source location**: `main.tex:55`, `137`, `168–190`, `234–251` (`arXiv:2601.08535v2`).
 - **Clarification**: In Lean, standard non-degeneracy and totalization-guard hypotheses left tacit in the prose statements of Theorems III.2–III.4, Theorem III.6, and eq. (25) are stated explicitly:
   - **Theorems III.2 (`LeCamLowerBound.lean`) and III.4 (`SqrtCoordLowerBound.lean`)**: `d ≥ 2` (for `d = 1`, the simplex is a singleton with zero minimax risk and `d - 1` vanishes in Theorem III.4), `n > 0` (guarding division by `100 n` and `4 n`), and `0 ≤ Δ ≤ 1` (radius nonnegativity and the Model 1 convention `Δ ≤ 1` from `main.tex:137`).
   - **Theorem III.3 (`AssouadUniformBound.lean`, `AssouadPairwise.lean`)**: `d ≥ 2` (since `d = 1` has zero minimax risk) and `Δ ≥ 0` (radius nonnegativity), alongside the paper's explicit `n ≥ d` (`main.tex:177`), without restricting `Δ ≤ 1`.

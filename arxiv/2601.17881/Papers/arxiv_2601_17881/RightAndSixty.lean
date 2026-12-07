@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_17881.YffPoints
 # Yff Point Concurrences and Perpendicularities in Right and $60^\circ$ Triangles
 
 Formalization of Sections 2 and 3 of Rabinowitz and García Capitán,
-*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v1`), establishing:
+*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v2`), establishing:
 - **Theorem 2.1**: In a right triangle $ABC$ with right angle at $B$,
   the lines $A Y_2$, $C Y_1$, and $X_8 X_{20}$ are concurrent
   (`rightTriangle_AY2_CY1_X8X20_baryDet3`, `rightTriangle_AY2_CY1_X8X20_existsUnique`,
@@ -35,7 +35,7 @@ Formalization of Sections 2 and 3 of Rabinowitz and García Capitán,
   `sixtyDegreeC_AY1_BY2_X3X8_concurrent`).
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 2, Theorem 2.1: `rightTriangle_AY2_CY1_X8X20_baryDet3`,
     `rightTriangle_AY2_CY1_X8X20_existsUnique`, `rightTriangle_AY2_CY1_X8X20_concurrent`.
   - Section 2, Theorem 2.2 (`30-60-90-X8X21`): `schifflerCenter_mem_eulerLine`,

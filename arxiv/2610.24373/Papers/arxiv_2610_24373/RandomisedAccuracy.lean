@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Ali Farzin, Yuen-Man Pun, Philipp
    Braun, Iman Shames, "Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
-   Variance-Free Gradient Estimation", arXiv:2610.24373v2, https://arxiv.org/abs/2610.24373v2.
+   Variance-Free Gradient Estimation", arXiv:2610.24373v1, https://arxiv.org/abs/2610.24373v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 # Gradient Estimation Accuracy, Sample Complexity Separation, and Max-of-Quadratics
 
 Formalization of Section 5.2, Remark 5,
-and the non-differentiable max-of-quadratics analysis in Section 6.3 of `arXiv:2610.24373v2`:
+and the non-differentiable max-of-quadratics analysis in Section 6.3 of `arXiv:2610.24373v1`:
 
 1. **Theorem 11(i) (`thm:accuracy`), Gaussian and unit-sphere sample complexity**:
    non-asymptotic and `\mu \to 0` sharp sample-complexity lower bounds `(d + 1) / \delta^2`

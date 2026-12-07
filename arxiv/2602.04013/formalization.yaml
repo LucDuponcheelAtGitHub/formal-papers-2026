@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2602.04013"
     source_category: "arxiv"
     arxiv: "2602.04013"
+    arxiv_version: "v1"
     doi: "10.1016/j.ipl.2026.106668"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

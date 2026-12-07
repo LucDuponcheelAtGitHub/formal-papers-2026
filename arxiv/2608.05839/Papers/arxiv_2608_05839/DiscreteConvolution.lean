@@ -56,13 +56,13 @@ on U-Nets for inverse imaging problems* (`arXiv:2608.05839v1`):
 ## Source correspondence
 
 * `main.tex` (Section 2):
-  - `\eqref{aa_eq:discconvn}` and padding modes: `zeroPadGrid`, `circPadGrid`, `discConvZero`,
+  - Eq. (4) (`aa_eq:discconvn`) and padding modes: `zeroPadGrid`, `circPadGrid`, `discConvZero`,
     `discConvCirc`.
-  - `\label{aa_ex:localizingkernel}`: `discConvZero_sampleGrid_eq_of_support_subset`,
+  - Example 1 (`aa_ex:localizingkernel`): `discConvZero_sampleGrid_eq_of_support_subset`,
     `discConvZero_sampleGrid_eq_of_continuous_support_closedOmega`,
     `discConvCirc_sampleGrid_eq_of_periodic`, `norm_gridPoint_le_of_mem_centeredBoxFinset`,
     `tendsto_receptiveField_radius_zero`.
-  - `\eqref{aa_eq:cnnconvlayer}` and bias reduction: `multiChannelConvZero`,
+  - Eq. (5) (`aa_eq:cnnconvlayer`) and bias reduction: `multiChannelConvZero`,
     `multiChannelConvCirc`, `convBlockZero`, `convBlockBiasZero`, `convBlockCirc`,
     `convBlockBiasCirc`, `convBlockBiasZero_eq_convBlockZero_snoc`,
     `convBlockBiasCirc_eq_convBlockCirc_snoc`.

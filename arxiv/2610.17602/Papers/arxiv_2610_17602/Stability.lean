@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Order.Filter.AtTopBot.Archimedean
 
 This module formalizes the induced-subgraph reduction to `moc`, the main asymptotic theorem for
 `moc`-stable graph sequences (`\label{generalization}`), and the matched-cliques prism non-example
-from Byrne, Sherwood, and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v1`), under
+from Byrne, Sherwood, and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `revised.tex` (`arXiv:2610.17602v1`, lines 242–249, 399–403): `\label{generalization}` and the
+- `revised.tex` (`arXiv:2610.17602v2`, lines 242–249, 399–403): `\label{generalization}` and the
   matched-cliques prism non-example (line 248).
 -/
 

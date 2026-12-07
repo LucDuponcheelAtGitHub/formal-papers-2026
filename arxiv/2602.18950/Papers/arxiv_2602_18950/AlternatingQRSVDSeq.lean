@@ -11,6 +11,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import Papers.arxiv_2602_18950.Defs
 public import Papers.arxiv_2602_18950.HouseholderQR
 
 import Mathlib.Order.Filter.AtTopBot.CountablyGenerated

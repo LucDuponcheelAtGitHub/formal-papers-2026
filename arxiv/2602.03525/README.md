@@ -1,5 +1,7 @@
 # ZOR filters: fast and smaller than fuse filters (`arXiv:2602.03525v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, deterministic peeling algorithm,
 correctness and invariance properties, probabilistic false-positive analysis, space-overhead lower
 bounds, and constrained auxiliary-fingerprint optimization in Antoine Limasset's *ZOR filters: fast

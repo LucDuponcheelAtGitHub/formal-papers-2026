@@ -1,5 +1,7 @@
 # Universal Rendezvous of Anonymous Agents with Footprints (`arXiv:2608.08981`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bibhuti Das, *"Universal Rendezvous of Anonymous Agents with Footprints"*
 (`arXiv:2608.08981`), verified strictly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s.
@@ -9,7 +11,7 @@ Lean 4 formalization of Bibhuti Das, *"Universal Rendezvous of Anonymous Agents 
 - **Title**: *Universal Rendezvous of Anonymous Agents with Footprints*
 - **Author(s)**: Bibhuti Das
 - **Copyright**: Copyright © 2026 Bibhuti Das (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.08981 (`arXiv:2608.08981`)
+- **Source**: https://arxiv.org/abs/2608.08981 (`arXiv:2608.08981v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,40 +31,12 @@ Mathlib's `SimpleGraph`), and addresses every compiled claim in `main.tex`:
   (`\label{th:nonsym}`, `main.tex:263-265`), for which we prove both a concrete counterexample on
   `P₃` (`lemma_nonsym_counterexample`) and the sharp repaired rendezvous theorem
   (`lemma_nonsym_repaired` / `lemma_nonsym_repaired_canonical`).
-- **Refuted unconditionally under standard Lean axioms (see `## Refuted Key Results`):**
+- **Refuted unconditionally under standard Lean axioms (see `## Formalization Notes`):**
   Lemma 2.2, Theorem 2.1, and Corollary 2.1 are false in the
   stated model. Not only does `AlgorithmFootprint` fail on feasible symmetric instances for every
   path encoding (`lemma_sym_refuted`, `theorem_univ_refuted`), but in fact **no** deterministic
   anonymous rendezvous algorithm is universal across all connected instances in the footprint model
   (`corollary_no_universal_algorithm`).
-
-## Refuted Key Results
-
-All refutations below hold under **all** standing model hypotheses (finite connected simple graphs
-on `Fin 6`—and their `ULift` images in every universe `u`—with distinct bases, finite port
-labelings, simultaneous start, synchronous rounds, unbounded memory, and permanent footprints) and
-are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
-
-- **Lemma 2.2 (`\label{th:sym}`, `main.tex:290-292`, `arXiv:2608.08981`)**: Disproved by
-  `Papers.arxiv_2608_08981.lemma_sym_refuted`. On the connected, feasible, symmetric 6-vertex
-  triangular prism `prism1Instance 0 1`, for every path encoding `enc : PortPath → List Bool`,
-  `algorithmFootprint enc` never achieves rendezvous.
-- **Theorem 2.1 (`\label{univ}`, `main.tex:299-302`, `arXiv:2608.08981`)**: Disproved by
-  `Papers.arxiv_2608_08981.theorem_univ_refuted`. For every universe `u` and every path encoding
-  `enc : PortPath → List Bool`, `¬ IsUniversal.{u} (algorithmFootprint enc)`.
-- **Corollary 2.1 (`main.tex:310-312`, `arXiv:2608.08981`)**: Disproved directly by
-  `Papers.arxiv_2608_08981.corollary_no_universal_algorithm`. For every universe `u`,
-  `¬ ∃ alg : Algorithm, IsUniversal.{u} alg`: no deterministic anonymous algorithm is universal for
-  the class of all connected instances in the model with footprints.
-
-**Standing-hypothesis non-vacuity witness:**
-`Papers.arxiv_2608_08981.nonvacuity_feasible_symmetric` certifies that the class of feasible,
-connected, symmetric instances is genuinely inhabited (by `prism1Instance 0 1`, with explicit
-3-round witness algorithm in `prism1_feasible`).
-
-**Downstream results not formalized (depend on refuted Lemma 2.2 / Theorem 2.1):** None —
-every compiled claim in `main.tex` is directly formalized, repaired, or refuted (Corollary 2.1 is
-independently refuted for all algorithms rather than omitted).
 
 ## Formalization Notes
 
@@ -97,6 +71,10 @@ independently refuted for all algorithms rather than omitted).
    other) and `π'` is a length-`α` extension of a shortest path between the bases.
 
 3. **Lemma 2.2 (`\label{th:sym}`, `main.tex:290-292`), Theorem 2.1 (`\label{univ}`, `main.tex:299-302`), and Corollary 2.1 (`main.tex:310-312`, `arXiv:2608.08981`)**:
+   All three refutations below hold under **all** standing model hypotheses (finite connected simple
+   graphs on `Fin 6`—and their `ULift` images in every universe `u`—with distinct bases, finite port
+   labelings, simultaneous start, synchronous rounds, unbounded memory, and permanent footprints) and
+   are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
    - In `main.tex:253` and `main.tex:295`, the argument appeals to Proposition 2.1 to conclude that
      some footprint label `F_y` differs between the two agents during the execution of
      `AlgorithmFootprint`. Proposition 2.1 guarantees an asymmetry in an *isolated* parallel run
@@ -109,11 +87,16 @@ independently refuted for all algorithms rather than omitted).
      `{1, 3, 5}` (agent B) symmetrically under the fixed-point-free involution `swap01`, marking
      all 6 vertices before port `2` is ever traversed; once all vertices are marked with identical
      histories and distinct positions, `InvPortGraph6.all_marked_never_meet` prevents rendezvous at
-     every subsequent round (`lemma_sym_refuted`, `theorem_univ_refuted`).
-   - More strongly, the same trapping mechanism refutes Corollary 2.1 for **all** deterministic
-     anonymous algorithms (`corollary_no_universal_algorithm`). Given any algorithm `alg`, let `a`
-     be the first port taken from the initial stay-only history, and let `b ≠ a` be the first port
-     distinct from `a` taken after exploring along `a`. Before `b` is taken, `alg` only visits
+     every subsequent round. This disproves Lemma 2.2 for every `enc : PortPath → List Bool`
+     (`Papers.arxiv_2608_08981.lemma_sym_refuted`) and Theorem 2.1 for every universe `u` and every
+     `enc : PortPath → List Bool`, showing `¬ IsUniversal.{u} (algorithmFootprint enc)`
+     (`Papers.arxiv_2608_08981.theorem_univ_refuted`).
+   - More strongly, the same trapping mechanism disproves Corollary 2.1 directly for **all**
+     deterministic anonymous algorithms: for every universe `u`,
+     `¬ ∃ alg : Algorithm, IsUniversal.{u} alg`
+     (`Papers.arxiv_2608_08981.corollary_no_universal_algorithm`). Given any algorithm `alg`, let
+     `a` be the first port taken from the initial stay-only history, and let `b ≠ a` be the first
+     port distinct from `a` taken after exploring along `a`. Before `b` is taken, `alg` only visits
      `{0, 1, 2, 3}` with `posB = swap01 posA` and identical histories, so `posA ∈ {0, 2}`. If
      `posA = 0`, evaluating `alg` on `prism1Instance a b` sends `(0, 1) → (4, 5)` via port `b`,
      marking all 6 vertices identically; if `posA = 2`, evaluating `alg` on `prism2Instance a b`
@@ -121,6 +104,13 @@ independently refuted for all algorithms rather than omitted).
      sends `(2, 3) → (4, 5)` via port `b`, again marking all 6 vertices identically and trapping the
      agents forever. Lifting both 6-vertex families via `Instance.ulift` yields the refutation in
      every universe `u`.
+   - **Standing-hypothesis non-vacuity witness:**
+     `Papers.arxiv_2608_08981.nonvacuity_feasible_symmetric` certifies that the class of feasible,
+     connected, symmetric instances is genuinely inhabited (by `prism1Instance 0 1`, with explicit
+     3-round witness algorithm in `prism1_feasible`).
+   - **Downstream results not formalized:** None — every compiled claim in `main.tex` is directly
+     formalized, repaired, or refuted (Corollary 2.1 is independently refuted for all algorithms
+     rather than omitted).
 
 ## Module Index & Source Mapping
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jaehwan Kim, "Three-sign cancellation hypernumber systems and associator curvature",
-arXiv:2602.21207 (v2), https://arxiv.org/abs/2602.21207. Original paper copyright (c) 2026
+arXiv:2602.21207 (v1), https://arxiv.org/abs/2602.21207. Original paper copyright (c) 2026
 Jaehwan Kim, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2602_21207.ThreeSignAdd
 
 This module formalizes Section 4 (`\label{sec:assoc}`), Theorem `\label{thm:intro-defect}`, and the
 non-reversibility observation of Remark `\label{rem:canonical-hypergroup}` from Jaehwan Kim,
-*Three-sign cancellation hypernumber systems and associator curvature* (`arXiv:2602.21207v2`).
+*Three-sign cancellation hypernumber systems and associator curvature* (`arXiv:2602.21207v1`).
 
 ## Main declarations
 
@@ -114,7 +114,7 @@ Mapping against `main_submission_v2.tex`:
 
 ## Formalization notes
 
-- `\label{lem:assoc-permutation}` (`arXiv:2602.21207v2`, lines 2181–2208): the statement asserts
+- `\label{lem:assoc-permutation}` (`arXiv:2602.21207v1`, lines 2181–2208): the statement asserts
   that associativity at a triple `(x, y, z)` implies associativity at every permutation
   `(x', y', z')` of `(x, y, z)`. Under commutativity alone, only reversal symmetry
   `IsAssocAt x y z ↔ IsAssocAt z y x` holds in general (`isAssocAt_rev_iff`); in the proof text,

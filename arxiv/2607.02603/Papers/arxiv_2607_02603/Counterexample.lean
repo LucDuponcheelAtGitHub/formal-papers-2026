@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2607_02603.Background
-public import Papers.arxiv_2607_02603.ModularRoots
 public import Papers.arxiv_2607_02603.RSC
 
 import CslibFrontier.Probability.PMF.Event
@@ -22,6 +21,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2607_02603.ModularRoots
 
 /-!
 # Counterexample to the Literal Overall `10⁻⁹` Error Bound in Theorem 1

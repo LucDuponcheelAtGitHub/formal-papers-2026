@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Ponniah, "The Capacity of the
-   Relay Channel", arXiv:2609.15709 (v1), https://arxiv.org/abs/2609.15709. Original paper
+   Relay Channel", arXiv:2609.15709 (v2), https://arxiv.org/abs/2609.15709. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ counterexamples to the literal uncentered marginal typicality formula
 ## Source correspondence
 
 Formalizes the marginal typicality results of Section 2 (Theorem 2 and Corollaries 3–4) of
-`arXiv:2609.15709v1` (`typicalsequences.tex`).
+`arXiv:2609.15709v2` (`typicalsequences.tex`).
 -/
 
 @[expose] public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaibhav Upadhyay, Siddhartha Ganguly,
    Debasish Chatterjee, "Exact Solutions to a Class of Constrained Optimal Control Problems via
-   Lossless Convexification for Digital Control", arXiv:2607.12109,
+   Lossless Convexification for Digital Control", arXiv:2607.12109v1,
    https://arxiv.org/abs/2607.12109, DOI: https://doi.org/10.1016/j.automatica.2026.113169.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,8 +24,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # 3-DoF Planetary Landing Benchmarks
 
 Formalizes the 3-DoF planetary powered-descent optimal control problems (Cases I, Fuel, and II)
-from the numerical experiments section of `arXiv:2607.12109` (Case IV sinusoidal disturbance
-infeasibility is in `Papers.«arxiv-2607.12109».DisturbedLanding`):
+from the numerical experiments section of `arXiv:2607.12109v1` (Case IV sinusoidal disturbance
+infeasibility is in `Papers.arxiv_2607_12109.DisturbedLanding`):
 
 1. **LTI Planetary Landing Model**: state and actuation matrices `landingA` (`landingA ^ 2 = 0`,
    `exp (t • landingA) = 1 + t • landingA`), Mars gravity `landingGravity`, 45-degree glide-slope
@@ -72,20 +72,20 @@ infeasibility is in `Papers.«arxiv-2607.12109».DisturbedLanding`):
 
 ## Source correspondence
 
-Anchored to `Numerics.tex` (`arXiv:2607.12109`):
-- `\label{sec:num_exp}`, `\label{eq:powdes_sys}`–`\label{eq:planar_constraint}`:
+Anchored to `Numerics.tex` (`arXiv:2607.12109v1`):
+- Section 4, Eq. (50)–Eq. (52):
   `landingA`, `landingB`, `landingGravity`, `landingSubspace`, `landingRF`, `landingX0CaseI`.
-- `\label{subsec:energy_opt}`, `\label{eq:energy_des_certain}`:
+- Section 4.1, Eq. (53):
   `landingEnergyCaseI`, `landingEnergyCaseI_isRegular`, `landingEnergyCaseI_feasible`,
   `landingEnergyCaseI_csip_recovery`.
-- `\label{subsec:fuelopt_disturbed}`, `\label{eq:powdes_certain}`:
+- Section 4.2, Eq. (54):
   `landingFuel`, `landingFuel_isRegular`, `landingFuel_feasible`, `landingFuel_csip_recovery`.
-- `\label{subsec:energy_active_control}`, `\label{eq:energy_des_active}`:
+- Section 4.3, Eq. (55):
   `landingX0CaseII`, `landingEnergyCaseII`, `landingEnergyCaseII_isRegular`,
   `landingEnergyCaseII_feasible`, `landingEnergyCaseII_csip_recovery`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped Matrix
@@ -98,6 +98,7 @@ section LandingSystem
 
 /-- Continuous-time state matrix `A ∈ ℝ^{6 × 6}` for 3-DoF planetary landing (`r' = v`, `v' = 0`).
 -/
+@[expose]
 def landingA : Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.of fun i j ↦ if i.1 + 3 = j.1 then 1 else 0
 
@@ -109,6 +110,7 @@ theorem landingA_apply (i j : Fin 6) :
     landingA i j = if i.1 + 3 = j.1 then 1 else 0 := rfl
 
 /-- Actuation matrix `B ∈ ℝ^{6 × 3}` mapping thrust `u ∈ ℝ³` to velocity derivative (`v' = u`). -/
+@[expose]
 def landingB : Matrix (Fin 6) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i.1 = j.1 + 3 then 1 else 0
 
@@ -120,6 +122,7 @@ theorem landingB_apply (i : Fin 6) (j : Fin 3) :
     landingB i j = if i.1 = j.1 + 3 then 1 else 0 := rfl
 
 /-- Packs position `r : Fin 3 → ℝ` and velocity `v : Fin 3 → ℝ` into `EuclideanSpace ℝ (Fin 6)`. -/
+@[expose]
 noncomputable def landingState (r v : Fin 3 → ℝ) : EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2 (fun i : Fin 6 ↦ if h : i.1 < 3 then r ⟨i.1, h⟩ else v ⟨i.1 - 3, by omega⟩)
 
@@ -139,6 +142,7 @@ theorem landingState_def (r v : Fin 3 → ℝ) :
 theorem landingState_zero_zero : landingState 0 0 = 0 := by ext i; fin_cases i <;> simp
 
 /-- Constant gravitational drift `-g = (0, 0, 0, 0, -3.71, 0) ∈ ℝ⁶`. -/
+@[expose]
 noncomputable def landingGravity : EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2 (fun i : Fin 6 ↦ if i = 4 then (-3.71 : ℝ) else 0)
 
@@ -150,6 +154,7 @@ theorem landingGravity_ofLp (i : Fin 6) :
     landingGravity.ofLp i = if i = 4 then (-3.71 : ℝ) else 0 := rfl
 
 /-- Admissible 45-degree planar descent subspace `𝕏 = {x ∈ ℝ⁶ | x₀ = x₁}` (`r₁ = r₂`). -/
+@[expose]
 def landingSubspace : Submodule ℝ (EuclideanSpace ℝ (Fin 6)) where
   carrier := { x : EuclideanSpace ℝ (Fin 6) | x 0 = x 1 }
   zero_mem' := rfl
@@ -167,6 +172,7 @@ theorem mem_landingSubspace_iff {x : EuclideanSpace ℝ (Fin 6)} :
     x ∈ landingSubspace ↔ x 0 = x 1 := Iff.rfl
 
 /-- Affine terminal constraint map `r_F = id` enforcing `(r(T), v(T)) = (0, 0)`. -/
+@[expose]
 noncomputable def landingRF : EuclideanSpace ℝ (Fin 6) →ᵃ[ℝ] EuclideanSpace ℝ (Fin 6) :=
   AffineMap.id ℝ (EuclideanSpace ℝ (Fin 6))
 
@@ -201,17 +207,23 @@ theorem landingSubspace_ne_top : landingSubspace ≠ ⊤ := by
   rw [mem_landingSubspace_iff] at hmem; norm_num at hmem
 
 /-- Initial position `r₀ = (400, 400, 300)` for Case I, Fuel, and Case IV. -/
+@[expose]
 def landingR0CaseI : Fin 3 → ℝ := ![400, 400, 300]
 /-- Initial velocity `v₀ = (-10, -10, -75)` for Case I, Fuel, and Case IV. -/
+@[expose]
 def landingV0CaseI : Fin 3 → ℝ := ![-10, -10, -75]
 /-- Initial state `x₀ = (400, 400, 300, -10, -10, -75)` for Case I, Fuel, and Case IV. -/
+@[expose]
 noncomputable def landingX0CaseI : EuclideanSpace ℝ (Fin 6) :=
   landingState landingR0CaseI landingV0CaseI
 /-- Initial position `r₀ = (400, 400, 700)` for Case II. -/
+@[expose]
 def landingR0CaseII : Fin 3 → ℝ := ![400, 400, 700]
 /-- Initial velocity `v₀ = (-10, -10, -105)` for Case II. -/
+@[expose]
 def landingV0CaseII : Fin 3 → ℝ := ![-10, -10, -105]
 /-- Initial state `x₀ = (400, 400, 700, -10, -10, -105)` for Case II. -/
+@[expose]
 noncomputable def landingX0CaseII : EuclideanSpace ℝ (Fin 6) :=
   landingState landingR0CaseII landingV0CaseII
 
@@ -223,6 +235,7 @@ theorem landingV0CaseII_def : landingV0CaseII = ![-10, -10, -105] := rfl
 theorem landingX0CaseII_def : landingX0CaseII = landingState landingR0CaseII landingV0CaseII := rfl
 
 /-- Shared constructor for the 3-DoF planetary landing OCPs (`T = 22`, `ρ₂ = 10`). -/
+@[expose]
 noncomputable def landingOCP (rho1 : ℝ) (c : ℝ → ℝ) : AnnularLinearOCP 6 3 6 1 where
   T := 22
   A := landingA
@@ -239,10 +252,13 @@ noncomputable def landingOCP (rho1 : ℝ) (c : ℝ → ℝ) : AnnularLinearOCP 6
   cF := 0
 
 /-- Energy-optimal planetary landing OCP, Case I (`T = 22, ρ₁ = 2, ρ₂ = 10, c(s) = s²`). -/
+@[expose]
 noncomputable def landingEnergyCaseI : AnnularLinearOCP 6 3 6 1 := landingOCP 2 (· ^ 2)
 /-- Fuel-optimal planetary landing OCP (`T = 22, ρ₁ = 2, ρ₂ = 10, c(s) = s`). -/
+@[expose]
 noncomputable def landingFuel : AnnularLinearOCP 6 3 6 1 := landingOCP 2 id
 /-- Energy-optimal planetary landing OCP, Case II (`T = 22, ρ₁ = 6.3, ρ₂ = 10, c(s) = s²`). -/
+@[expose]
 noncomputable def landingEnergyCaseII : AnnularLinearOCP 6 3 6 1 := landingOCP 6.3 (· ^ 2)
 
 theorem landingEnergyCaseI_def : landingEnergyCaseI = landingOCP 2 (· ^ 2) := rfl
@@ -353,18 +369,22 @@ end LandingSystem
 section TwoPhaseFeasibility
 
 /-- First-phase constant net acceleration `(-2 r₀ - 33 v₀) / 242` on `[0, 11)`. -/
+@[expose]
 noncomputable def landingTwoPhaseAccelPlus (r0 v0 : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i ↦ (-2 * r0 i - 33 * v0 i) / 242
 
 /-- Second-phase constant net acceleration `(2 r₀ + 11 v₀) / 242` on `[11, 22]`. -/
+@[expose]
 noncomputable def landingTwoPhaseAccelMinus (r0 v0 : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i ↦ (2 * r0 i + 11 * v0 i) / 242
 
 /-- First-phase constant thrust vector `g + (-2 r₀ - 33 v₀) / 242`. -/
+@[expose]
 noncomputable def landingTwoPhaseControlPlus (r0 v0 : Fin 3 → ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (fun i ↦ (if i = 1 then (3.71 : ℝ) else 0) + landingTwoPhaseAccelPlus r0 v0 i)
 
 /-- Second-phase constant thrust vector `g + (2 r₀ + 11 v₀) / 242`. -/
+@[expose]
 noncomputable def landingTwoPhaseControlMinus (r0 v0 : Fin 3 → ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (fun i ↦ (if i = 1 then (3.71 : ℝ) else 0) + landingTwoPhaseAccelMinus r0 v0 i)
 
@@ -386,6 +406,7 @@ theorem landingTwoPhaseControlMinus_def (r0 v0 : Fin 3 → ℝ) :
 
 /-- Two-phase discrete parameter `(α, β) : ParamSpace 3 (2 * M)` switching at midpoint `k = M`,
 with constant slack `β_k = s_val`. -/
+@[expose]
 noncomputable def landingTwoPhaseParam (r0 v0 : Fin 3 → ℝ) (M : ℕ) (s_val : ℝ) :
     ParamSpace 3 (2 * M) :=
   (fun k : Fin (2 * M) ↦

@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahesh Godavarti, "Convergence of
-   Differential Entropies -- II", arXiv:2602.13493 (v1), https://arxiv.org/abs/2602.13493v1.
+   Differential Entropies -- II", arXiv:2602.13493 (v2), https://arxiv.org/abs/2602.13493v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Counterexample to the Moving-Exponent Godavarti–Hero Conjecture
 
 Formalizes Section 5 of Mahesh Godavarti,
-*Convergence of Differential Entropies -- II* (`arXiv:2602.13493v1`):
+*Convergence of Differential Entropies -- II* (`arXiv:2602.13493v2`):
 
 * `GodavartiHeroMovingExponentConjecture`, `godavartiHeroMovingExponentConjecture_def`,
   `godavartiHeroMovingExponentConjecture_iff`: formal statement of the moving-exponent
@@ -89,7 +89,7 @@ open scoped ENNReal NNReal
 
 universe u
 
-/-- **Godavarti–Hero moving-exponent conjecture** (Section 5 of `arXiv:2602.13493v1`): if `{f_n}`
+/-- **Godavarti–Hero moving-exponent conjecture** (Section 5 of `arXiv:2602.13493v2`): if `{f_n}`
 and `f` are Lebesgue probability densities on `E` with `H(f)` finite, `f_n → f` almost
 everywhere, and `sup_n ∫ x, f_n(x) |log f_n(x)|^{α_n} < ∞` for a strictly decreasing sequence
 `α_n ↓ 1`, then `H(f_n) → H(f)`. -/
@@ -572,7 +572,7 @@ theorem godavarti_hero_counterexample :
     tendsto_shannonDiffEntropy_ghCounterDensity.2⟩
 
 /-- **Refutation of the Godavarti–Hero moving-exponent conjecture** (Section 5 of
-`arXiv:2602.13493v1`). -/
+`arXiv:2602.13493v2`). -/
 theorem not_godavartiHeroMovingExponentConjecture :
     ¬ GodavartiHeroMovingExponentConjecture.{0} := by
   intro hconj

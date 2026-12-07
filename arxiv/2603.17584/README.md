@@ -1,14 +1,16 @@
-# A Dynamic Mechanism for Prevalence of Triangles in Competitive Networks (`arXiv:2603.17584v1`)
+# A Dynamic Mechanism for Prevalence of Triangles in Competitive Networks (`arXiv:2603.17584v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record two mathematical statement discrepancies identified in the compiled LaTeX source of M. N. Mooij, M. Baudena, A. S. von der Heydt, L. Miele, and I. Kryven, *"A dynamic mechanism for prevalence of triangles in competitive networks"* ([`arXiv:2603.17584v1`](https://arxiv.org/abs/2603.17584), `main.tex`, lines 73–808). Both items are verified by compiling Lean 4 counterexamples on finite simple graphs satisfying all standing assumptions of the paper and are paired with sharp amended theorems.
+The notes below record two mathematical statement discrepancies identified in the compiled LaTeX source of M. N. Mooij, M. Baudena, A. S. von der Heydt, L. Miele, and I. Kryven, *"A dynamic mechanism for prevalence of triangles in competitive networks"* ([`arXiv:2603.17584v2`](https://arxiv.org/abs/2603.17584), `main.tex`, lines 73–808). Both items are verified by compiling Lean 4 counterexamples on finite simple graphs satisfying all standing assumptions of the paper and are paired with sharp amended theorems.
 
 ---
 
 ### 1. Disconnected equality characterization and non-edgeless condition in Lemma 3
 
-- **Source location**: Section 2.1 ("Universal bounds for critical coupling"), Lemma 3, lines 325–332 of `main.tex` (`arXiv:2603.17584v1`).
+- **Source location**: Section 2.1 ("Universal bounds for critical coupling"), Lemma 3, lines 325–332 of `main.tex` (`arXiv:2603.17584v2`).
 - **Source statement**:
   > *Let $G$ be a simple graph on $n$ vertices, and let $\tau_{\mathrm c}(G)$ denote the critical coupling. Then $\tau_{\mathrm c}(G) \le 1$. If $G$ is connected, the equality is attained if and only if $G \cong K_n$. If $G$ is not connected, the equality is attained if and only if every connected component of $G$ is a complete graph $K_{n_i}$ with $n_i \ge 2$.*
 - **Discrepancies**:
@@ -32,7 +34,7 @@ The notes below record two mathematical statement discrepancies identified in th
 
 ### 2. Critical coupling infimum set and pitchfork/spectral loss of feasibility in Equation (5)
 
-- **Source location**: Section 2, Equation (5), lines 150–153 of `main.tex` (`arXiv:2603.17584v1`).
+- **Source location**: Section 2, Equation (5), lines 150–153 of `main.tex` (`arXiv:2603.17584v2`).
 - **Source statement**:
   > *We define the critical coupling $\tau_{\text{c}}$ as the smallest value of $\tau > 0$ for which at least one component of the fixed point $x_i^*(\tau)$ is zero, which corresponds to at least one extinction.*
   > $$\tau_{\text{c}} = \inf_{\tau > 0} \{ x_i^*(\tau) = 0,\; i \in \{1, \dots, n\} \}.$$
@@ -53,7 +55,7 @@ The notes below record two mathematical statement discrepancies identified in th
 - **Title**: *A dynamic mechanism for prevalence of triangles in competitive networks*
 - **Author(s)**: M. N. Mooij, M. Baudena, A. S. von der Heydt, L. Miele, I. Kryven
 - **Copyright**: Copyright © 2026 M. N. Mooij, M. Baudena, A. S. von der Heydt, L. Miele, I. Kryven (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.17584 (`arXiv:2603.17584v1`); arXiv physics.soc-ph (2026)
+- **Source**: https://arxiv.org/abs/2603.17584 (`arXiv:2603.17584v2`); arXiv physics.soc-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,7 +64,7 @@ The notes below record two mathematical statement discrepancies identified in th
 
 ## Scope & Formalization Overview
 
-This directory contains a formalization in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework and theorems in M. N. Mooij, M. Baudena, A. S. von der Heydt, L. Miele, and I. Kryven, *"A dynamic mechanism for prevalence of triangles in competitive networks"* ([`arXiv:2603.17584v1`](https://arxiv.org/abs/2603.17584); compiled LaTeX source `main.tex`, lines 73–808). All paper-specific definitions, lemmas, theorems, and local instances live inside `namespace Papers.arxiv_2603_17584`.
+This directory contains a formalization in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework and theorems in M. N. Mooij, M. Baudena, A. S. von der Heydt, L. Miele, and I. Kryven, *"A dynamic mechanism for prevalence of triangles in competitive networks"* ([`arXiv:2603.17584v2`](https://arxiv.org/abs/2603.17584); compiled LaTeX source `main.tex`, lines 73–808). All paper-specific definitions, lemmas, theorems, and local instances live inside `namespace Papers.arxiv_2603_17584`.
 
 ### Formalized Scope vs. Empirical / Numerical Sections
 

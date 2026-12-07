@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manh Tuan Hoang, "A Mathematical Study of
    an SIS Epidemic Model: Global Asymptotic Stability Analysis and Construction of Nonstandard
-   Numerical Schemes", arXiv:2609.29567, https://arxiv.org/abs/2609.29567. Original paper
+   Numerical Schemes", arXiv:2609.29567v1, https://arxiv.org/abs/2609.29567v1. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module completes the proof of Theorem 2.2 from Section 2 of Manh Tuan
 Hoang, *A Mathematical Study of an SIS Epidemic Model: Global Asymptotic Stability Analysis and
-Construction of Nonstandard Numerical Schemes* (`arXiv:2609.29567`): whenever $\mathcal{R}_0 > 1$,
+Construction of Nonstandard Numerical Schemes* (`arXiv:2609.29567v1`): whenever $\mathcal{R}_0 > 1$,
 the unique positive disease-endemic equilibrium $E_* = (S_*, I_*)$ is globally asymptotically
 stable for every trajectory with $S(0) \ge 0$ and $I(0) > 0$.
 
@@ -47,7 +47,7 @@ stable for every trajectory with $S(0) \ge 0$ and $I(0) > 0$.
 ## Source correspondence
 
 - Compiled source: `Hoang_BookChapter_August2026.tex`
-  (`arXiv:2609.29567`), Section 2, Theorem 2.2 (`\label{Theorem2}`, lines 290–321).
+  (`arXiv:2609.29567v1`), Section 2, Theorem 2.2 (lines 290–321).
 
 ## Formalization Notes
 
@@ -463,13 +463,15 @@ private lemma strictMonoOn_deePsi {p : SISParams} (hR0 : 1 < basicReproNumber p)
   have hinv : (deeIN p).1 / satDenom p.b N₂ < (deeIN p).1 / satDenom p.b N₁ :=
     div_lt_div_of_pos_left hIstar hden1 hden_lt
   have hrew : ∀ N, deePsi p N = satRatio p.b N - (deeIN p).1 / satDenom p.b N := fun N ↦ by
-    dsimp [deePsi, satRatio]; ring
+    dsimp only [deePsi]; rw [satRatio_apply]; ring
   rw [hrew N₁, hrew N₂]
   linarith
 
 private lemma continuousOn_satDenom_Ici {b : ℝ} :
     ContinuousOn (satDenom b) (Ici 0) := by
-  unfold satDenom
+  have heq : satDenom b = fun N ↦ 1 + b * N + Real.sqrt (1 + 2 * b * N) :=
+    funext (satDenom_apply b)
+  rw [heq]
   exact (continuousOn_const.add (continuousOn_const.mul continuousOn_id)).add
     (Real.continuous_sqrt.comp_continuousOn
       (continuousOn_const.add (continuousOn_const.mul continuousOn_id)))
@@ -727,13 +729,13 @@ theorem tendsto_dee_of_one_lt_basicReproNumber {p : SISParams}
     have hden_cont : ContinuousOn (fun u : ℝ × ℝ ↦ satDenom p.b u.2) K :=
       continuousOn_satDenom_Ici.comp continuousOn_snd fun u hu ↦ hK_N_nonneg u hu
     have hfst : ContinuousOn (fun u : ℝ × ℝ ↦ (sisINField p u).1) K := by
-      unfold sisINField
+      rw [sisINField_def]
       exact (((continuousOn_const.mul (continuousOn_snd.sub continuousOn_fst)).mul
         continuousOn_fst).div hden_cont fun u hu ↦
           satDenom_ne_zero p.b_pos (hK_N_nonneg u hu)).sub
         (continuousOn_const.mul continuousOn_fst)
     have hsnd : ContinuousOn (fun u : ℝ × ℝ ↦ (sisINField p u).2) K := by
-      unfold sisINField
+      rw [sisINField_def]
       exact (continuousOn_const.sub (continuousOn_const.mul continuousOn_snd)).sub
         (continuousOn_const.mul continuousOn_fst)
     exact hfst.prodMk hsnd
@@ -817,7 +819,7 @@ theorem isGloballyAsymptoticallyStable_dee {p : SISParams}
     (isLocallyAsymptoticallyStable_dee hR0).isLyapunovStable,
     fun _ hx hx0 ↦ tendsto_dee_of_one_lt_basicReproNumber hR0 hx hx0.1.1 hx0.2⟩
 
-/-- **Theorem 2.2** (`\label{Theorem2}`, full positive-infectious quadrant): when
+/-- **Theorem 2.2** (full positive-infectious quadrant): when
 `1 < basicReproNumber p`, `dee p = (S_*, I_*)` is globally asymptotically stable in
 `{x ∈ nonnegQuadrant | 0 < x.2}` for `sisField p`. -/
 theorem isGloballyAsymptoticallyStable_nonnegQuadrant_posI_dee {p : SISParams}
@@ -828,7 +830,7 @@ theorem isGloballyAsymptoticallyStable_nonnegQuadrant_posI_dee {p : SISParams}
     (isLocallyAsymptoticallyStable_dee hR0).isLyapunovStable,
     fun _ hx hx0 ↦ tendsto_dee_of_one_lt_basicReproNumber hR0 hx hx0.1.1 hx0.2⟩
 
-/-- **Theorem 2.2** (`\label{Theorem2}`, `(I, N)` coordinates): when `1 < basicReproNumber p`,
+/-- **Theorem 2.2** (`(I, N)` coordinates): when `1 < basicReproNumber p`,
 `deeIN p = (I_*, N_*)` is globally asymptotically stable in
 `{y ∈ feasibleRegionIN p | 0 < y.1}` for `sisINField p`. -/
 theorem isGloballyAsymptoticallyStableIN_dee {p : SISParams}

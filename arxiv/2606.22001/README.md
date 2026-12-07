@@ -1,5 +1,7 @@
 # Formalization of arXiv:2606.22001v1 — *Evolutionary Entropy Shapes Reproductive Lifespan in Age-Structured Populations*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Two minor statements in `evolutionary_entropy.tex` (`arXiv:2606.22001v1`) require slight boundary

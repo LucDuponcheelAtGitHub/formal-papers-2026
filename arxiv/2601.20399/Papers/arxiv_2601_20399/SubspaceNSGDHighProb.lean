@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaku Omiya, Pierre-Louis Poirion, Akiko
    Takeda, "Convergence Analysis of Randomized Subspace Normalized SGD under Heavy-Tailed
-   Noise", arXiv:2601.20399 (v1), https://arxiv.org/abs/2601.20399. Original paper copyright (c)
+   Noise", arXiv:2601.20399 (v2), https://arxiv.org/abs/2601.20399. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ High-probability convergence theorem for Randomized Subspace Normalized SGD unde
 (`p`-BCM) noise (`high:minibatch-RNSGD-prob` / `app:high:minibatch-RNSGD-prob`), effective-rank
 identity for the synthetic diagonal spectrum (`eq:spectrum`), and joint non-vacuity benchmark for
 RS-SGD, RS-NSGD, and RS-NGD under standard Lean axioms for the formalization of
-`arXiv:2601.20399v1`.
+`arXiv:2601.20399v2`.
 
 ## Main declarations
 

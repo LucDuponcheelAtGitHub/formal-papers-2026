@@ -1,5 +1,7 @@
 # Suppressing Low-Frequency Cancellation Errors in Far-Field Computation with the MFIE, Müller, and Multitrace Müller Integral Equations (`arXiv:2608.08314v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chien V. Le and Kristof Cools, *Suppressing Low-Frequency Cancellation Errors in Far-Field Computation with the MFIE, Müller, and Multitrace Müller Integral Equations* (`arXiv:2608.08314v1`), covering all analytical formulations, quasi-Helmholtz projector rescalings, low-frequency block scaling and conditioning theorems, stabilized far-field evaluations, static-extraction and hyper-singularity cancellation mechanisms, and complexity estimates in Sections I–V. (Section VI reports numerical GMRES experiments and radiation-pattern plots.)
 
 ## Source & Attribution

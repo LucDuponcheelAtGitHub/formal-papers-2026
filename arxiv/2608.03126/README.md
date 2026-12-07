@@ -1,5 +1,7 @@
 # A note on relativistic kinetic Schauder estimates (`arXiv:2608.03126`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Weinan Wang,
 *A note on relativistic kinetic Schauder estimates* (`arXiv:2608.03126`, `2026-08-04`).
 
@@ -19,7 +21,7 @@ Notes on routine formalization details:
 - **Author**: Weinan Wang (Department of Mathematics, University of Oklahoma)
 - **Copyright**: Copyright © 2026 Weinan Wang (retained under CC BY 4.0; no explicit copyright
   line is printed in `0803.tex`)
-- **Source**: <https://arxiv.org/abs/2608.03126> (`arXiv:2608.03126`, `2026-08-04`; staged at
+- **Source**: <https://arxiv.org/abs/2608.03126> (`arXiv:2608.03126v1`, `2026-08-04`; staged at
   `0803.tex` and `SOURCE_LICENSE.txt`; no separate
   `arxiv_metadata.json` version suffix is present in the staged folder)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),

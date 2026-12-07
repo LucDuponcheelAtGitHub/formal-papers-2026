@@ -36,7 +36,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Cylindrical Reduction, Bendixson Exclusion, and Uniqueness of Periodic Orbits
 
 This module completes Lemma 1 of Castañeda and
-Rebollo-Perdomo (`arXiv:2610.09176v2`) by proving that for `0 < μ ≤ 588 / 6575`,
+Rebollo-Perdomo (`arXiv:2610.09176v1`) by proving that for `0 < μ ≤ 588 / 6575`,
 `Papers.arxiv_2610_09176.hurwitzFamilyField μ e` has **no** non-constant periodic orbits other
 than `Papers.arxiv_2610_09176.innerPeriodicCircle` (`γ₁`) and
 `Papers.arxiv_2610_09176.outerPeriodicCircle` (`γ₂`).
@@ -74,7 +74,7 @@ Following Section 3 (, pp. 8–9) of the source preprint:
 
 ## Source correspondence
 
-- Source file: `version-final-v2.tex` (`arXiv:2610.09176v2`).
+- Source file: `version-final-v2.tex` (`arXiv:2610.09176v1`).
 - Lemma 1 (, lines 333–342) and Section 3 (,
   lines 659–691): `eq_inner_or_outer_of_isNonconstPeriodicOrbit` and `lemma_propiedades_dinamicas`.
 

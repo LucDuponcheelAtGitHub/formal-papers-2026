@@ -47,8 +47,7 @@ of Keita Ishizuka, *"The Closure of LCD-to-GI Reductions via Generalized Inner P
   `Papers.arxiv_2605_23120.quadraticChar_neg_one_of_card_mod_four_eq_three`,
   `Papers.arxiv_2605_23120.giReducibleCount_eq_of_card_mod_four_eq_one`,
   `Papers.arxiv_2605_23120.typeLCDCount_neg_one_eq_lcdCount_of_not`: congruence-mod-`4`
-  specializations (`\label{thm:enumeration_main}`, and
-  `\label{thm:Lepsilon}`).
+  specializations (Theorem 6.3 and Theorem B.4).
 * `Papers.arxiv_2605_23120.giReducibleCount_zmod2_four_two`,
   `Papers.arxiv_2605_23120.giReducibleCount_zmod3_three_one`,
   `Papers.arxiv_2605_23120.giReducibleCount_zmod3_four_two`,
@@ -123,7 +122,7 @@ private theorem ringChar_eq_two_of_card_eq_two_pow {F : Type*} [Field F] [Fintyp
   · exact absurd (CharP.cast_eq_zero_iff F 0 2 |>.mp (by simpa using h2)) (by decide)
 
 /-- Closed-form enumeration of GI-reducible `[n, k]_q` codes (`1 ≤ k ≤ n`) over a finite field of
-characteristic `2` (`\label{cor:char2}` together with Appendix A.3). -/
+characteristic `2` (Corollary 4.4 together with Appendix A.3). -/
 theorem giReducibleCount_even_eq {F : Type*} [Field F] [Fintype F]
     (hchar : ringChar F = 2) {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
     giReducibleCount F n k =
@@ -346,8 +345,8 @@ theorem quadraticChar_neg_one_of_card_mod_four_eq_three {F : Type*} [Field F] [F
   quadraticChar_neg_one_iff_not_isSquare.mpr fun hsq =>
     (FiniteField.isSquare_neg_one_iff.mp hsq) hmod
 
-/-- Mod-`4` specialization (`q ≡ 1 (mod 4)`, `\label{app:type_epsilon}` and
-`\label{thm:enumeration_main}`): when `Fintype.card F % 4 = 1`, `χ(-1) = 1` and
+/-- Mod-`4` specialization (`q ≡ 1 (mod 4)`, Appendix B and
+Theorem 6.3): when `Fintype.card F % 4 = 1`, `χ(-1) = 1` and
 `L^{χ(-1)}(n - 2, k - 1, q)` equals Carlet's standard LCD count `lcdCount F (n - 2) (k - 1)`. -/
 theorem giReducibleCount_eq_of_card_mod_four_eq_one {F : Type*} [Field F] [Fintype F]
     (hF : ringChar F ≠ 2) (hmod : Fintype.card F % 4 = 1) {n k : ℕ} (hk1 : 1 ≤ k) :

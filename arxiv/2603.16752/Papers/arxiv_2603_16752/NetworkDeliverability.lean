@@ -31,10 +31,11 @@ formalized under standard Lean axioms.
   reserve deliverability slack lower bound, congestion-driven reserve undeliverability under
   cut bottlenecks, and deliverability restoration via transmission headroom or local reserves.
 - `fiveBusInc`, `fiveBusPtdf`, `fiveBusGenBus`, `fiveBusGrid`, `fiveBusForecast`,
-  `isKclConsistentPTDF_fiveBus`, `fiveBusDswSchedule`, `fiveBusDswSchedule_undeliverable`,
-  `fiveBusCcgSchedule`, `worstCaseRtValue_fiveBusCcgSchedule`: exact five-bus DC-OPF benchmark
-  with Laplacian inverse entries over `1 / 11`, showing `DSW` reserve undeliverability under
-  cut congestion and zero-violation restoration under `CCG`.
+  `isKclConsistentPTDF_fiveBus`, `fiveBusDswSchedule`, `isDaOptimal_fiveBusDswSchedule`,
+  `fiveBusDswSchedule_undeliverable`, `fiveBusCcgSchedule`, `worstCaseRtValue_fiveBusCcgSchedule`,
+  `isAroOptimal_fiveBusCcgSchedule`: exact five-bus DC-OPF benchmark with Laplacian inverse
+  entries over `1 / 11`, showing `DSW` day-ahead optimality and reserve undeliverability under
+  cut congestion vs. zero-violation restoration and global ARO optimality under `CCG`.
 - `twoBusCurtailInc`, `twoBusCurtailGrid`, `twoBusCurtailForecast`, `twoBusNoCurtailSchedule`,
   `twoBusCurtailSchedule`, `curtailment_eliminates_rt_violation`: two-bus witness showing how
   adjusting day-ahead dispatch increases recourse transmission headroom $f^{\max} - \dot{f}^e$
@@ -42,20 +43,21 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` and `5bus.tex`
-(`arXiv:2603.16752v1`):
+From `main.tex` and `5bus.tex` (`arXiv:2603.16752v3`):
 - Section II-A: DC-OPF PTDF and generator incidence balance.
-- Section IV-B & `5bus.tex`: modified IEEE 5-bus system
-  comparing `DSW` and `CCG` reserve deliverability.
-- Section IV-C: DA energy-dispatch curtailment creating
-  recourse transmission headroom $f^{\max} - \dot{f}^e$.
+- Section IV-B & `5bus.tex`: modified IEEE 5-bus system comparing `DSW` and `CCG` reserve
+  deliverability (`fiveBusGrid` uses an exact stylized rational parameterization matching the
+  source topology, generator cost ordering, DA congestion profile, and DSW vs. CCG behavior).
+- Section IV-C: DA energy-dispatch curtailment creating recourse transmission headroom
+  $f^{\max} - \dot{f}^e$.
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` for details on the componentwise violation-penalty vector
+and stylized 5-bus rational parameterization.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set
@@ -76,8 +78,8 @@ structure LineIncidence (N L : Type*) where
 /-- Kirchhoff's Current Law (KCL) consistency for a power grid's PTDF matrix with respect to
 directed line incidence `inc`: for every balanced nodal net injection vector `P` (`∑ n, P n = 0`),
 the net branch outflow induced by `grid.ptdf *ᵥ P` at each bus `n` equals `P n`. -/
-def IsKclConsistentPTDF {N L G : Type*} [Fintype N] [Fintype L] [Fintype G] [DecidableEq N]
-    (grid : PowerGrid N L G) (inc : LineIncidence N L) : Prop :=
+@[expose] def IsKclConsistentPTDF {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
+    [DecidableEq N] (grid : PowerGrid N L G) (inc : LineIncidence N L) : Prop :=
   ∀ P : N → ℝ, (∑ n, P n = 0) →
     (-ElectricalNetwork.directedIncidenceMatrix inc.fromBus inc.toBus) *ᵥ (grid.ptdf *ᵥ P) = P
 
@@ -95,7 +97,7 @@ lemma isKclConsistentPTDF_iff {N L G : Type*} [Fintype N] [Fintype L] [Fintype G
       ∀ P : N → ℝ, (∑ n, P n = 0) → ∀ n : N,
         ∑ l : L, ((if n = inc.fromBus l then (1 : ℝ) else 0) -
           (if n = inc.toBus l then 1 else 0)) * (grid.ptdf *ᵥ P) l = P n := by
-  rw [isKclConsistentPTDF_def]
+  rw [isKclConsistentPTDF_def grid inc]
   refine forall₂_congr fun P _ ↦ ?_
   rw [funext_iff]
   refine forall_congr' fun n ↦ ?_
@@ -126,7 +128,7 @@ theorem isKclConsistentPTDF_of_slackReducedPTDF {N L G : Type*}
 
 /-- Generator-to-bus incidence consistency: each generator `g : G` injects all of its active
 power output at a unique assigned bus `busOf g : N`. -/
-def IsGenAtBus {N L G : Type*} [Fintype N] [Fintype L] [Fintype G] [DecidableEq N]
+@[expose] def IsGenAtBus {N L G : Type*} [Fintype N] [Fintype L] [Fintype G] [DecidableEq N]
     (grid : PowerGrid N L G) (busOf : G → N) : Prop :=
   grid.genBus = ElectricalNetwork.assignmentMatrix busOf
 
@@ -163,7 +165,7 @@ private lemma sum_genBus_mulVec {N L G : Type*} [Fintype N] [Fintype L] [Fintype
 
 /-- Available real-time transmission headroom for power transfer out of bus subset `S` into `Sᶜ`
 under day-ahead schedule `x`. -/
-def cutHeadroom {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [DecidableEq N]
+@[expose] def cutHeadroom {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [DecidableEq N]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) (inc : LineIncidence N L)
     (x : DayAheadSchedule G) (S : Finset N) : ℝ :=
   ∑ l : L,
@@ -189,7 +191,7 @@ lemma cutHeadroom_apply {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G] [D
 
 /-- Total real-time upward generation and line-flow violation slack across generators in `Sᶜ`
 and cut lines between `S` and `Sᶜ`. -/
-def cutSlack {L G N : Type*} [Fintype L] [Fintype G] [DecidableEq N]
+@[expose] def cutSlack {L G N : Type*} [Fintype L] [Fintype G] [DecidableEq N]
     (inc : LineIncidence N L) (busOf : G → N) (y : RealTimeRecourse L G)
     (S : Finset N) : ℝ :=
   (∑ g : G, if busOf g ∉ S then y.slackGenUp g else 0) +
@@ -230,26 +232,45 @@ private lemma sum_cut_flow_eq {N L : Type*} [Fintype L] [DecidableEq N]
   simp only [Finset.sum_ite_eq']
   by_cases h1 : inc.fromBus l ∈ S <;> by_cases h2 : inc.toBus l ∈ S <;> simp [h1, h2]
 
-private lemma cutSlack_le_totalSlack {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
-    [DecidableEq N] {grid : PowerGrid N L G} {fc : DemandForecast N K}
-    {x : DayAheadSchedule G} {ξ : N → ℝ} {y : RealTimeRecourse L G}
-    (inc : LineIncidence N L) (busOf : G → N) (S : Finset N)
-    (hy : IsRtFeasible grid fc x ξ y) :
-    cutSlack inc busOf y S ≤
-      (∑ g, y.slackGenUp g) + (∑ g, y.slackGenDown g) +
-        (∑ l, y.slackLineUp l) + (∑ l, y.slackLineDown l) := by
-  rw [cutSlack_apply, Finset.sum_add_distrib]
-  have h1 : (∑ g : G, if busOf g ∉ S then y.slackGenUp g else 0) ≤ ∑ g, y.slackGenUp g :=
-    Finset.sum_le_sum fun g _ ↦ by by_cases h : busOf g ∈ S <;> simp [h, hy.slackGenUpNonneg g]
-  have h2 : (∑ l : L, if inc.fromBus l ∈ S ∧ inc.toBus l ∉ S then y.slackLineUp l else 0) ≤
-      ∑ l, y.slackLineUp l :=
-    Finset.sum_le_sum fun l _ ↦ by
-      by_cases h : inc.fromBus l ∈ S ∧ inc.toBus l ∉ S <;> simp [h, hy.slackLineUpNonneg l]
-  have h3 : (∑ l : L, if inc.fromBus l ∉ S ∧ inc.toBus l ∈ S then y.slackLineDown l else 0) ≤
-      ∑ l, y.slackLineDown l :=
-    Finset.sum_le_sum fun l _ ↦ by
-      by_cases h : inc.fromBus l ∉ S ∧ inc.toBus l ∈ S <;> simp [h, hy.slackLineDownNonneg l]
-  linarith [Finset.univ.sum_nonneg fun g _ ↦ hy.slackGenDownNonneg g]
+private lemma mul_cutSlack_le_rtPenalty {N L G : Type*}
+    [Fintype N] [Fintype L] [Fintype G] [DecidableEq N]
+    {grid : PowerGrid N L G} (inc : LineIncidence N L) (busOf : G → N)
+    (y : RealTimeRecourse L G) (S : Finset N) {cMin : ℝ} (hc0 : 0 ≤ cMin)
+    (hcGen : ∀ g, cMin ≤ grid.violPenaltyGenUp g)
+    (hcLineUp : ∀ l, cMin ≤ grid.violPenaltyLineUp l)
+    (hcLineDn : ∀ l, cMin ≤ grid.violPenaltyLineDown l)
+    (hGenUpNn : ∀ g, 0 ≤ y.slackGenUp g) (hGenDnNn : ∀ g, 0 ≤ y.slackGenDown g)
+    (hLineUpNn : ∀ l, 0 ≤ y.slackLineUp l) (hLineDnNn : ∀ l, 0 ≤ y.slackLineDown l)
+    (hPenDnNn : ∀ g, 0 ≤ grid.violPenaltyGenDown g) :
+    cMin * cutSlack inc busOf y S ≤ rtPenalty grid y := by
+  rw [cutSlack_apply, rtPenalty_apply, mul_add, Finset.mul_sum, Finset.mul_sum]
+  have hGenUp : ∑ g : G, cMin * (if busOf g ∉ S then y.slackGenUp g else 0) ≤
+      ∑ g, grid.violPenaltyGenUp g * y.slackGenUp g := by
+    refine Finset.sum_le_sum fun g _ ↦ ?_
+    split_ifs <;>
+      first
+      | exact mul_le_mul_of_nonneg_right (hcGen g) (hGenUpNn g)
+      | (rw [mul_zero]; exact mul_nonneg (hc0.trans (hcGen g)) (hGenUpNn g))
+  have hLine : ∑ l : L, cMin *
+        ((if inc.fromBus l ∈ S ∧ inc.toBus l ∉ S then y.slackLineUp l else 0) +
+         (if inc.fromBus l ∉ S ∧ inc.toBus l ∈ S then y.slackLineDown l else 0)) ≤
+      (∑ l, grid.violPenaltyLineUp l * y.slackLineUp l) +
+        (∑ l, grid.violPenaltyLineDown l * y.slackLineDown l) := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun l _ ↦ ?_
+    rw [mul_add]
+    refine add_le_add ?_ ?_
+    · split_ifs
+      · exact mul_le_mul_of_nonneg_right (hcLineUp l) (hLineUpNn l)
+      · rw [mul_zero]
+        exact mul_nonneg (hc0.trans (hcLineUp l)) (hLineUpNn l)
+    · split_ifs
+      · exact mul_le_mul_of_nonneg_right (hcLineDn l) (hLineDnNn l)
+      · rw [mul_zero]
+        exact mul_nonneg (hc0.trans (hcLineDn l)) (hLineDnNn l)
+  have hGenDn : 0 ≤ ∑ g : G, grid.violPenaltyGenDown g * y.slackGenDown g :=
+    Finset.sum_nonneg fun g _ ↦ mul_nonneg (hPenDnNn g) (hGenDnNn g)
+  linarith
 
 /-- **General cut-set reserve deliverability slack lower bound**: across any bus cut `S : Finset N`,
 the total real-time violation slack on generators in `Sᶜ` and cut lines between `S` and `Sᶜ` is
@@ -319,22 +340,53 @@ theorem rtValue_pos_of_cut_bottleneck {N L G K : Type*}
     {grid : PowerGrid N L G} {fc : DemandForecast N K}
     {inc : LineIncidence N L} {busOf : G → N}
     (hkcl : IsKclConsistentPTDF grid inc) (hgen : IsGenAtBus grid busOf)
-    (hviol : 0 < grid.violPenalty) (x : DayAheadSchedule G) (ξ : N → ℝ) (S : Finset N)
+    (hviol : (∀ g, 0 < grid.violPenaltyGenUp g) ∧ (∀ g, 0 < grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 < grid.violPenaltyLineUp l) ∧ (∀ l, 0 < grid.violPenaltyLineDown l))
+    (x : DayAheadSchedule G) (ξ : N → ℝ) (S : Finset N)
     (hbottleneck : (∑ g : G, if busOf g ∉ S then x.resUp g else 0) +
       cutHeadroom grid fc inc x S < ∑ n ∈ Sᶜ, ξ n) :
     0 < rtValue grid fc x ξ := by
+  classical
+  let sPos : Finset ℝ :=
+    Finset.univ.image grid.violPenaltyGenUp ∪
+      Finset.univ.image grid.violPenaltyLineUp ∪
+      Finset.univ.image grid.violPenaltyLineDown
+  have hsPos : sPos.Nonempty := by
+    obtain ⟨g₀⟩ := ‹Nonempty G›
+    exact ⟨grid.violPenaltyGenUp g₀,
+      Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_image_of_mem _ (Finset.mem_univ g₀)))⟩
+  set cMin : ℝ := sPos.min' hsPos
+  have hcPos : 0 < cMin := by
+    rw [Finset.lt_min'_iff]
+    intro c hc
+    rcases Finset.mem_union.mp hc with hc12 | hc3
+    · rcases Finset.mem_union.mp hc12 with hc1 | hc2
+      · rcases Finset.mem_image.mp hc1 with ⟨g, _, rfl⟩; exact hviol.1 g
+      · rcases Finset.mem_image.mp hc2 with ⟨l, _, rfl⟩; exact hviol.2.2.1 l
+    · rcases Finset.mem_image.mp hc3 with ⟨l, _, rfl⟩; exact hviol.2.2.2 l
+  have hcGen : ∀ g, cMin ≤ grid.violPenaltyGenUp g := fun g ↦
+    Finset.min'_le _ _ (Finset.mem_union_left _ (Finset.mem_union_left _
+      (Finset.mem_image_of_mem _ (Finset.mem_univ g))))
+  have hcLineUp : ∀ l, cMin ≤ grid.violPenaltyLineUp l := fun l ↦
+    Finset.min'_le _ _ (Finset.mem_union_left _ (Finset.mem_union_right _
+      (Finset.mem_image_of_mem _ (Finset.mem_univ l))))
+  have hcLineDn : ∀ l, cMin ≤ grid.violPenaltyLineDown l := fun l ↦
+    Finset.min'_le _ _ (Finset.mem_union_right _
+      (Finset.mem_image_of_mem _ (Finset.mem_univ l)))
   set deficit : ℝ := (∑ n ∈ Sᶜ, ξ n) -
     (∑ g : G, if busOf g ∉ S then x.resUp g else 0) - cutHeadroom grid fc inc x S
   have hdefPos : 0 < deficit := by simp only [deficit]; linarith
-  have hPenPos : 0 < grid.violPenalty * deficit := mul_pos hviol hdefPos
+  have hPenPos : 0 < cMin * deficit := mul_pos hcPos hdefPos
   obtain ⟨y₀, hy₀⟩ := complete_recourse_nonempty grid fc x ξ
-  have hLeInf : grid.violPenalty * deficit ≤ rtValue grid fc x ξ := by
+  have hLeInf : cMin * deficit ≤ rtValue grid fc x ξ := by
     rw [rtValue_apply]
     refine le_csInf ⟨rtPenalty grid y₀, y₀, hy₀, rfl⟩ ?_
     rintro _ ⟨y, hy, rfl⟩
-    rw [rtPenalty_apply]
-    refine mul_le_mul_of_nonneg_left ?_ hviol.le
-    exact (cut_slack_lower_bound hkcl hgen hy S).trans (cutSlack_le_totalSlack inc busOf S hy)
+    refine (mul_le_mul_of_nonneg_left (cut_slack_lower_bound hkcl hgen hy S) hcPos.le).trans ?_
+    exact mul_cutSlack_le_rtPenalty inc busOf y S hcPos.le hcGen hcLineUp hcLineDn
+      hy.slackGenUpNonneg hy.slackGenDownNonneg hy.slackLineUpNonneg hy.slackLineDownNonneg
+      (fun g ↦ (hviol.2.1 g).le)
   exact hPenPos.trans_le hLeInf
 
 /-- **Congestion-driven reserve undeliverability**: whenever a bus cut `S` has net out-of-`S`
@@ -346,17 +398,23 @@ theorem undeliverable_of_cut_bottleneck {N L G K : Type*}
     {grid : PowerGrid N L G} {fc : DemandForecast N K}
     {inc : LineIncidence N L} {busOf : G → N}
     (hkcl : IsKclConsistentPTDF grid inc) (hgen : IsGenAtBus grid busOf)
-    (hviol : 0 < grid.violPenalty) (x : DayAheadSchedule G) {ξ : N → ℝ}
+    (hviol : (∀ g, 0 < grid.violPenaltyGenUp g) ∧ (∀ g, 0 < grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 < grid.violPenaltyLineUp l) ∧ (∀ l, 0 < grid.violPenaltyLineDown l))
+    (x : DayAheadSchedule G) {ξ : N → ℝ}
     (hξ : ξ ∈ uncertaintySet fc) (S : Finset N)
     (hbottleneck : (∑ g : G, if busOf g ∉ S then x.resUp g else 0) +
       cutHeadroom grid fc inc x S < ∑ n ∈ Sᶜ, ξ n) :
     0 < rtValue grid fc x ξ ∧ 0 < worstCaseRtValue grid fc x := by
   have hrt : 0 < rtValue grid fc x ξ :=
     rtValue_pos_of_cut_bottleneck hkcl hgen hviol x ξ S hbottleneck
+  have hviolNn : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l) :=
+    ⟨fun g ↦ (hviol.1 g).le, fun g ↦ (hviol.2.1 g).le,
+      fun l ↦ (hviol.2.2.1 l).le, fun l ↦ (hviol.2.2.2 l).le⟩
   have hle : rtValue grid fc x ξ ≤ worstCaseRtValue grid fc x := by
     rw [worstCaseRtValue_apply]
     exact le_csSup ((isCompact_uncertaintySet fc).image
-      (continuous_rtValue grid fc x hviol.le)).bddAbove ⟨ξ, hξ, rfl⟩
+      (continuous_rtValue grid fc x hviolNn)).bddAbove ⟨ξ, hξ, rfl⟩
   exact ⟨hrt, hrt.trans_le hle⟩
 
 /-- **Deliverability restoration via headroom and local reserve**: if a recourse redispatch `pRec`
@@ -366,7 +424,9 @@ balances `aggError ξ` within scheduled upward and downward reserves and its net
 theorem deliverable_of_headroom_and_local_reserve {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
-    (x : DayAheadSchedule G) (ξ : N → ℝ) (hviol : 0 ≤ grid.violPenalty)
+    (x : DayAheadSchedule G) (ξ : N → ℝ)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
     (pRec : G → ℝ) (hbal : (∑ g, pRec g) = aggError ξ)
     (hup : ∀ g, pRec g ≤ x.resUp g) (hdn : ∀ g, -pRec g ≤ x.resDown g)
     (hflowUp : ∀ l, (grid.ptdf *ᵥ (grid.genBus *ᵥ pRec - ξ)) l ≤
@@ -389,7 +449,9 @@ theorem deliverable_of_nodal_reserve {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G] [Fintype K] [Nonempty K]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
     (x : DayAheadSchedule G) (ξ : N → ℝ)
-    (hx : IsDaFeasible grid fc x) (hviol : 0 ≤ grid.violPenalty)
+    (hx : IsDaFeasible grid fc x)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
     (pRec : G → ℝ) (hnodal : grid.genBus *ᵥ pRec = ξ)
     (hbal : (∑ g, pRec g) = aggError ξ)
     (hup : ∀ g, pRec g ≤ x.resUp g) (hdn : ∀ g, -pRec g ≤ x.resDown g) :
@@ -405,7 +467,9 @@ theorem deliverable_of_nodal_reserve {N L G K : Type*}
 private lemma worstCaseRtValue_eq_zero_of_forall {N L G K : Type*}
     [Fintype N] [Fintype L] [Fintype G] [Nonempty G] [Fintype K] [Nonempty K]
     {grid : PowerGrid N L G} {fc : DemandForecast N K} {x : DayAheadSchedule G}
-    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1) (hviol : 0 ≤ grid.violPenalty)
+    (h0 : 0 < fc.reliability) (h1 : fc.reliability < 1)
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
     (hzero : ∀ ξ ∈ uncertaintySet fc, rtValue grid fc x ξ = 0) :
     worstCaseRtValue grid fc x = 0 := by
   obtain ⟨ξ₀, hξ₀⟩ := uncertaintySet_nonempty fc h0 h1
@@ -422,13 +486,13 @@ private lemma worstCaseRtValue_eq_zero_of_forall {N L G K : Type*}
 /-- Directed transmission incidence for the modified IEEE 5-bus network (`5bus.tex`), with
 zero-based bus indices `0, 1, 2, 3, 4` corresponding to buses `1, 2, 3, 4, 5` and six lines
 `0: 1-2`, `1: 1-4`, `2: 1-5`, `3: 2-3`, `4: 3-4`, `5: 4-5`. -/
-def fiveBusInc : LineIncidence (Fin 5) (Fin 6) where
+@[expose] def fiveBusInc : LineIncidence (Fin 5) (Fin 6) where
   fromBus := ![0, 0, 0, 1, 2, 3]
   toBus := ![1, 3, 4, 2, 3, 4]
 
 /-- Exact DC-OPF PTDF matrix for the 5-bus network with unit line susceptances and slack bus `0`
 (bus 1), computed from the reduced Laplacian inverse over `1 / 11`. -/
-def fiveBusPtdf : Matrix (Fin 6) (Fin 5) ℝ :=
+@[expose] def fiveBusPtdf : Matrix (Fin 6) (Fin 5) ℝ :=
   Matrix.of fun l n ↦ match l, n with
     | 0, 0 => 0 | 0, 1 => -8 / 11 | 0, 2 => -5 / 11 | 0, 3 => -2 / 11 | 0, 4 => -1 / 11
     | 1, 0 => 0 | 1, 1 => -2 / 11 | 1, 2 => -4 / 11 | 1, 3 => -6 / 11 | 1, 4 => -3 / 11
@@ -492,19 +556,24 @@ theorem fiveBusPtdf_eq_slackReducedPTDF :
 
 /-- Generator bus assignment for the 5-bus network (`5bus.tex`): conventional generators at buses
 1, 3, 4, and 5 (`0, 2, 3, 4` in `Fin 5`). -/
-def fiveBusGenBus : Fin 4 → Fin 5 := ![0, 2, 3, 4]
+@[expose] def fiveBusGenBus : Fin 4 → Fin 5 := ![0, 2, 3, 4]
 
-/-- Power grid parameters for the illustrative 5-bus system (`5bus.tex` and Section IV-B). -/
-def fiveBusGrid : PowerGrid (Fin 5) (Fin 6) (Fin 4) where
+/-- Power grid parameters for the illustrative 5-bus system (`5bus.tex` and Section IV-B):
+unit susceptances with slack bus `0` (bus 1), conventional generators at buses `1, 3, 4, 5`
+with most expensive energy unit at bus 3 (`g = 1`) and cheapest at bus 5 (`g = 3`). -/
+@[expose] def fiveBusGrid : PowerGrid (Fin 5) (Fin 6) (Fin 4) where
   ptdf := fiveBusPtdf
   genBus := ElectricalNetwork.assignmentMatrix fiveBusGenBus
-  lineMax := ![5, 13 / 11, 27 / 11, 5, 5, 40 / 11]
+  lineMax := ![5, 24 / 11, 27 / 11, 5, 5, 51 / 11]
   genMin := ![0, 0, 0, 0]
   genMax := ![10, 10, 10, 10]
-  costEnergy := ![20, 10, 30, 50]
-  costResUp := ![10, 15, 10, 5]
-  costResDown := ![5, 5, 5, 5]
-  violPenalty := 1000
+  costEnergy := ![20, 50, 30, 10]
+  costResUp := ![10, 8, 10, 5]
+  costResDown := ![10, 15, 10, 5]
+  violPenaltyGenUp := fun _ ↦ 1000
+  violPenaltyGenDown := fun _ ↦ 1000
+  violPenaltyLineUp := fun _ ↦ 1000
+  violPenaltyLineDown := fun _ ↦ 1000
 
 /-- KCL consistency of `fiveBusGrid` with respect to `fiveBusInc`. -/
 theorem isKclConsistentPTDF_fiveBus : IsKclConsistentPTDF fiveBusGrid fiveBusInc := by
@@ -520,7 +589,7 @@ theorem isGenAtBus_fiveBus : IsGenAtBus fiveBusGrid fiveBusGenBus := rfl
 
 /-- Net demand forecast and wind forecast-error scenario sample for the 5-bus benchmark
 ($\alpha = 0.95$, with wind plants at buses 3 and 5). -/
-def fiveBusForecast : DemandForecast (Fin 5) (Fin 4) where
+@[expose] def fiveBusForecast : DemandForecast (Fin 5) (Fin 4) where
   nominal := ![0, 3, 5, 3, 0]
   scenarios := ![
     ![0, 0, -2, 0,  0],
@@ -608,16 +677,17 @@ theorem boxUpper_fiveBusForecast : boxUpper fiveBusForecast = ![0, 0, 2, 0, 0] :
        exact Finset.le_sup' (f := fun k ↦ fiveBusForecast.scenarios k 4) (Finset.mem_univ 0)]
 
 /-- Day-ahead `DSW` schedule for the 5-bus benchmark: generator at bus 5 (`3 : Fin 4`) supplies
-all upward reserve (`resUp 3 = 2`), while line `1-5` is congested and lines `1-4`, `4-5` have
-only `1 / 11` headroom. -/
-def fiveBusDswSchedule : DayAheadSchedule (Fin 4) where
-  gen := ![2, 2, 1, 6]
+all reserves (`resUp 3 = 2`, `resDown 3 = 2`), while line `1-5` is congested and lines `1-4`,
+`4-5` have only `1 / 11` headroom. -/
+@[expose] def fiveBusDswSchedule : DayAheadSchedule (Fin 4) where
+  gen := ![4, 0, 0, 7]
   resUp := ![0, 0, 0, 2]
-  resDown := ![0, 2, 0, 1]
+  resDown := ![0, 0, 0, 2]
 
 private lemma isDaFeasible_fiveBus_of_resUp {ru₁ ru₃ : ℝ} (hsum : ru₁ + ru₃ = 2)
-    (h1 : 0 ≤ ru₁ ∧ ru₁ ≤ 8) (h3 : 0 ≤ ru₃ ∧ ru₃ ≤ 4) :
-    IsDaFeasible fiveBusGrid fiveBusForecast ⟨![2, 2, 1, 6], ![0, ru₁, 0, ru₃], ![0, 2, 0, 1]⟩ := by
+    (h1 : 0 ≤ ru₁ ∧ ru₁ ≤ 10) (h3 : 0 ≤ ru₃ ∧ ru₃ ≤ 3) :
+    IsDaFeasible fiveBusGrid fiveBusForecast
+      ⟨![4, 0, 0, 7], ![0, ru₁, 0, ru₃], ![0, 0, 0, 2]⟩ := by
   rw [isDaFeasible_iff, reqResUp_fiveBusForecast, reqResDown_fiveBusForecast]
   refine ⟨by simp [fiveBusForecast, Fin.sum_univ_four, Fin.sum_univ_five]; norm_num,
     by simp [Fin.sum_univ_four]; linarith, by simp [Fin.sum_univ_four],
@@ -635,6 +705,62 @@ theorem isDaFeasible_fiveBusDswSchedule :
     IsDaFeasible fiveBusGrid fiveBusForecast fiveBusDswSchedule :=
   isDaFeasible_fiveBus_of_resUp (by norm_num) (by norm_num) (by norm_num)
 
+private lemma fiveBusGrid_violPenalty_pos :
+    (∀ g, 0 < fiveBusGrid.violPenaltyGenUp g) ∧
+      (∀ g, 0 < fiveBusGrid.violPenaltyGenDown g) ∧
+      (∀ l, 0 < fiveBusGrid.violPenaltyLineUp l) ∧
+      (∀ l, 0 < fiveBusGrid.violPenaltyLineDown l) :=
+  ⟨fun _ ↦ by norm_num [fiveBusGrid], fun _ ↦ by norm_num [fiveBusGrid],
+   fun _ ↦ by norm_num [fiveBusGrid], fun _ ↦ by norm_num [fiveBusGrid]⟩
+
+private lemma fiveBusGrid_violPenalty_nonneg :
+    (∀ g, 0 ≤ fiveBusGrid.violPenaltyGenUp g) ∧
+      (∀ g, 0 ≤ fiveBusGrid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ fiveBusGrid.violPenaltyLineUp l) ∧
+      (∀ l, 0 ≤ fiveBusGrid.violPenaltyLineDown l) :=
+  ⟨fun _ ↦ by norm_num [fiveBusGrid], fun _ ↦ by norm_num [fiveBusGrid],
+   fun _ ↦ by norm_num [fiveBusGrid], fun _ ↦ by norm_num [fiveBusGrid]⟩
+
+private lemma fiveBus_da_flow_line2_bound {x' : DayAheadSchedule (Fin 4)}
+    (hx' : IsDaFeasible fiveBusGrid fiveBusForecast x') :
+    2 * x'.gen 1 + 3 * x'.gen 2 + 7 * x'.gen 3 ≤ 49 := by
+  have hL := hx'.lineFlowLower 2
+  simp [daFlow_apply, fiveBusGrid, fiveBusPtdf, fiveBusGenBus, fiveBusForecast,
+    Matrix.mulVec, dotProduct, Fin.sum_univ_four, Fin.sum_univ_five] at hL
+  linarith
+
+/-- Global day-ahead (`DSW`) optimality of `fiveBusDswSchedule` (cost `170`). -/
+theorem isDaOptimal_fiveBusDswSchedule :
+    IsDaOptimal fiveBusGrid fiveBusForecast fiveBusDswSchedule := by
+  rw [isDaOptimal_iff]
+  refine ⟨isDaFeasible_fiveBusDswSchedule, fun x' hx' ↦ ?_⟩
+  have hCost0 : daCost fiveBusGrid fiveBusDswSchedule = 170 := by
+    simp [daCost_apply, fiveBusGrid, fiveBusDswSchedule, Fin.sum_univ_four]; norm_num
+  have hBal : x'.gen 0 + x'.gen 1 + x'.gen 2 + x'.gen 3 = 11 := by
+    have h := hx'.powerBalance
+    simp [fiveBusForecast, Fin.sum_univ_four, Fin.sum_univ_five] at h
+    linarith
+  have hUpReq : 2 ≤ x'.resUp 0 + x'.resUp 1 + x'.resUp 2 + x'.resUp 3 := by
+    have h := hx'.resUpReq
+    rw [reqResUp_fiveBusForecast] at h
+    simpa [Fin.sum_univ_four] using h
+  have hDnReq : 2 ≤ x'.resDown 0 + x'.resDown 1 + x'.resDown 2 + x'.resDown 3 := by
+    have h := hx'.resDownReq
+    rw [reqResDown_fiveBusForecast] at h
+    simpa [Fin.sum_univ_four] using h
+  have hFlow2 := fiveBus_da_flow_line2_bound hx'
+  have hg1 : 0 ≤ x'.gen 1 := hx'.genNonneg 1
+  have hg2 : 0 ≤ x'.gen 2 := hx'.genNonneg 2
+  have hrUp := hx'.resUpNonneg
+  have hrDn := hx'.resDownNonneg
+  have hCostX' : daCost fiveBusGrid x' =
+      (20 * x'.gen 0 + 50 * x'.gen 1 + 30 * x'.gen 2 + 10 * x'.gen 3) +
+      (10 * x'.resUp 0 + 8 * x'.resUp 1 + 10 * x'.resUp 2 + 5 * x'.resUp 3) +
+      (10 * x'.resDown 0 + 15 * x'.resDown 1 + 10 * x'.resDown 2 + 5 * x'.resDown 3) := by
+    simp [daCost_apply, fiveBusGrid, Fin.sum_univ_four]
+  rw [hCost0, hCostX']
+  linarith [hrUp 0, hrUp 1, hrUp 2, hrUp 3, hrDn 0, hrDn 1, hrDn 2, hrDn 3]
+
 /-- Exact DA congestion profile of `fiveBusDswSchedule`: line `1-5` (`2 : Fin 6`) is at its thermal
 limit while lines `1-4` (`1 : Fin 6`) and `4-5` (`5 : Fin 6`) are near-congested with `1 / 11`
 headroom. -/
@@ -650,7 +776,7 @@ theorem fiveBusDswSchedule_da_congestion :
 /-- Worst-case deployment scenario `![0, 0, 2, 0, -1]` for `fiveBusDswSchedule`, representing a
 negative Wind 1 forecast error (positive net demand error `+2`) at bus 3 and an opposite-sign
 error `-1` at bus 5. -/
-def fiveBusWorstCaseError : Fin 5 → ℝ := ![0, 0, 2, 0, -1]
+@[expose] def fiveBusWorstCaseError : Fin 5 → ℝ := ![0, 0, 2, 0, -1]
 
 /-- Membership of `fiveBusWorstCaseError` in `uncertaintySet fiveBusForecast`. -/
 theorem fiveBusWorstCaseError_mem_uncertaintySet :
@@ -692,15 +818,15 @@ theorem fiveBusDswSchedule_undeliverable :
       rw [hCompl]; simp [fiveBusWorstCaseError]
     linarith
   exact ⟨hGlobal, undeliverable_of_cut_bottleneck isKclConsistentPTDF_fiveBus isGenAtBus_fiveBus
-    (by norm_num [fiveBusGrid]) fiveBusDswSchedule fiveBusWorstCaseError_mem_uncertaintySet
+    fiveBusGrid_violPenalty_pos fiveBusDswSchedule fiveBusWorstCaseError_mem_uncertaintySet
     {4} hBottleneck⟩
 
-/-- Day-ahead `CCG` schedule for the 5-bus benchmark: retains the same DA energy dispatch
-`![2, 2, 1, 6]` while shifting upward reserve to bus 3 (`resUp = ![0, 2, 0, 0]`). -/
-def fiveBusCcgSchedule : DayAheadSchedule (Fin 4) where
-  gen := ![2, 2, 1, 6]
+/-- Day-ahead `CCG` schedule for the 5-bus benchmark: retains the exact same DA energy dispatch
+`![4, 0, 0, 7]` while shifting upward reserve to bus 3 (`resUp = ![0, 2, 0, 0]`). -/
+@[expose] def fiveBusCcgSchedule : DayAheadSchedule (Fin 4) where
+  gen := ![4, 0, 0, 7]
   resUp := ![0, 2, 0, 0]
-  resDown := ![0, 2, 0, 1]
+  resDown := ![0, 0, 0, 2]
 
 /-- Day-ahead feasibility of `fiveBusCcgSchedule`. -/
 theorem isDaFeasible_fiveBusCcgSchedule :
@@ -712,9 +838,10 @@ reserve undeliverability across the entire uncertainty set `uncertaintySet fiveB
 theorem worstCaseRtValue_fiveBusCcgSchedule :
     worstCaseRtValue fiveBusGrid fiveBusForecast fiveBusCcgSchedule = 0 := by
   refine worstCaseRtValue_eq_zero_of_forall (by norm_num [fiveBusForecast])
-    (by norm_num [fiveBusForecast]) (by norm_num [fiveBusGrid]) fun ξ hξ ↦ ?_
-  rw [mem_uncertaintySet_iff, boxLower_fiveBusForecast, boxUpper_fiveBusForecast] at hξ
-  rcases hξ with ⟨_, hLo, hHi⟩
+    (by norm_num [fiveBusForecast]) fiveBusGrid_violPenalty_nonneg fun ξ hξ ↦ ?_
+  rw [mem_uncertaintySet_iff, reqResDown_fiveBusForecast, reqResUp_fiveBusForecast,
+    boxLower_fiveBusForecast, boxUpper_fiveBusForecast] at hξ
+  rcases hξ with ⟨⟨hAggLo, _⟩, hLo, hHi⟩
   have h0 : ξ 0 = 0 := le_antisymm (by simpa using hHi 0) (by simpa using hLo 0)
   have h1 : ξ 1 = 0 := le_antisymm (by simpa using hHi 1) (by simpa using hLo 1)
   have h2Lo : -2 ≤ ξ 2 := by simpa using hLo 2
@@ -722,14 +849,131 @@ theorem worstCaseRtValue_fiveBusCcgSchedule :
   have h3 : ξ 3 = 0 := le_antisymm (by simpa using hHi 3) (by simpa using hLo 3)
   have h4Lo : -1 ≤ ξ 4 := by simpa using hLo 4
   have h4Hi : ξ 4 ≤ 0 := by simpa using hHi 4
-  let pRec : Fin 4 → ℝ := ![0, ξ 2, 0, ξ 4]
-  refine deliverable_of_nodal_reserve fiveBusGrid fiveBusForecast fiveBusCcgSchedule ξ
-    isDaFeasible_fiveBusCcgSchedule (by norm_num [fiveBusGrid]) pRec
-    (by ext n; fin_cases n <;> simp [pRec, fiveBusGrid, fiveBusGenBus, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_four, h0, h1, h3])
-    (by simp [pRec, aggError_apply, Fin.sum_univ_four, Fin.sum_univ_five, h0, h1, h3])
-    (fun g ↦ by fin_cases g <;> simp [pRec, fiveBusCcgSchedule] <;> linarith)
-    (fun g ↦ by fin_cases g <;> simp [pRec, fiveBusCcgSchedule] <;> linarith)
+  have hAgg24 : -2 ≤ ξ 2 + ξ 4 := by
+    simpa [aggError_apply, Fin.sum_univ_five, h0, h1, h3] using hAggLo
+  let pRec : Fin 4 → ℝ := ![0, max (ξ 2) 0, 0, min (ξ 2) 0 + ξ 4]
+  have hpRecNeg3 : -(min (ξ 2) 0 + ξ 4) ≤ 2 := by
+    by_cases h2 : 0 ≤ ξ 2
+    · rw [min_eq_right h2]; linarith
+    · rw [min_eq_left (le_of_not_ge h2)]; linarith
+  have hDiff2 : max (ξ 2) 0 - ξ 2 = -min (ξ 2) 0 := by
+    by_cases h2 : 0 ≤ ξ 2
+    · rw [max_eq_left h2, min_eq_right h2, sub_self, neg_zero]
+    · rw [max_eq_right (le_of_not_ge h2), min_eq_left (le_of_not_ge h2), zero_sub]
+  have hInj : fiveBusGrid.genBus *ᵥ pRec - ξ =
+      ![0, 0, -min (ξ 2) 0, 0, min (ξ 2) 0] := by
+    ext n
+    fin_cases n <;>
+      simp [pRec, fiveBusGrid, fiveBusGenBus, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+        h0, h1, h3, hDiff2]
+  have haLo : 0 ≤ -min (ξ 2) 0 := by linarith [min_le_right (ξ 2) 0]
+  have haHi : -min (ξ 2) 0 ≤ 2 := by linarith [le_min h2Lo (by norm_num : (-2 : ℝ) ≤ 0)]
+  refine deliverable_of_headroom_and_local_reserve fiveBusGrid fiveBusForecast fiveBusCcgSchedule ξ
+    fiveBusGrid_violPenalty_nonneg pRec
+    (by
+      simp [pRec, aggError_apply, Fin.sum_univ_four, Fin.sum_univ_five, h0, h1, h3]
+      linarith [max_add_min (ξ 2) 0])
+    (fun g ↦ by
+      fin_cases g <;> dsimp [pRec, fiveBusCcgSchedule] <;>
+        first | exact le_rfl | exact max_le h2Hi (by norm_num) | linarith [min_le_right (ξ 2) 0])
+    (fun g ↦ by
+      fin_cases g <;> dsimp [pRec, fiveBusCcgSchedule] <;>
+        first | exact neg_nonpos.mpr (le_max_right _ _) | linarith [hpRecNeg3])
+    (fun l ↦ by
+      rw [hInj]
+      fin_cases l <;>
+        simp [daFlow_apply, fiveBusGrid, fiveBusPtdf, fiveBusGenBus, fiveBusCcgSchedule,
+          fiveBusForecast, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Fin.sum_univ_five] <;>
+        linarith)
+    (fun l ↦ by
+      rw [hInj]
+      fin_cases l <;>
+        simp [daFlow_apply, fiveBusGrid, fiveBusPtdf, fiveBusGenBus, fiveBusCcgSchedule,
+          fiveBusForecast, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Fin.sum_univ_five] <;>
+        linarith)
+
+/-- Global two-stage ARO optimality of `fiveBusCcgSchedule` (total cost `176`, with zero worst-case
+real-time penalty and unchanged energy schedule `![4, 0, 0, 7]` relative to `fiveBusDswSchedule`),
+certified via the dual extreme scenario `fiveBusForecast.scenarios 3 = ![0, 0, 2, 0, 0]`. -/
+theorem isAroOptimal_fiveBusCcgSchedule :
+    IsAroOptimal fiveBusGrid fiveBusForecast fiveBusCcgSchedule := by
+  rw [isAroOptimal_iff]
+  refine ⟨⟨isDaFeasible_fiveBusCcgSchedule,
+      fun ξ _ ↦ complete_recourse_nonempty fiveBusGrid fiveBusForecast fiveBusCcgSchedule ξ⟩,
+    fun x' hx' ↦ ?_⟩
+  let ξ₀ : Fin 5 → ℝ := fiveBusForecast.scenarios 3
+  have hξ₀ : ξ₀ ∈ uncertaintySet fiveBusForecast := by
+    rw [mem_uncertaintySet_iff, reqResUp_fiveBusForecast, reqResDown_fiveBusForecast,
+      boxLower_fiveBusForecast, boxUpper_fiveBusForecast]
+    refine ⟨⟨by simp [aggError_apply, ξ₀, fiveBusForecast, Fin.sum_univ_five],
+        by simp [aggError_apply, ξ₀, fiveBusForecast, Fin.sum_univ_five]⟩,
+      fun n ↦ ?_, fun n ↦ ?_⟩
+    · fin_cases n <;> dsimp <;> norm_num [ξ₀, fiveBusForecast]
+    · fin_cases n <;> dsimp <;> norm_num [ξ₀, fiveBusForecast]
+  let π : DualMultipliers (Fin 6) (Fin 4) :=
+    ⟨7, 0, ![0, 0, 11, 0, 0, 0], ![7, 5, 4, 0], 0⟩
+  have hπ : IsRtDualFeasible fiveBusGrid π := by
+    rw [isRtDualFeasible_iff]
+    refine ⟨fun g ↦ ?_, fun l ↦ ?_, fun l ↦ ?_, fun l ↦ ?_, fun l ↦ ?_,
+      fun g ↦ ?_, fun g ↦ ?_, fun g ↦ ?_, fun g ↦ ?_⟩
+    · fin_cases g <;>
+        simp [π, fiveBusGrid, fiveBusPtdf, fiveBusGenBus, Matrix.mul_apply,
+          ElectricalNetwork.assignmentMatrix_apply, Matrix.mulVec, dotProduct,
+          Fin.sum_univ_five, Fin.sum_univ_six] <;>
+        norm_num
+    · simp [π]
+    · simp [π, fiveBusGrid]
+    · fin_cases l <;> simp [π]
+    · fin_cases l <;> simp [π, fiveBusGrid]; norm_num
+    · fin_cases g <;> simp [π]
+    · fin_cases g <;> simp [π, fiveBusGrid] <;> norm_num
+    · simp [π]
+    · simp [π, fiveBusGrid]
+  have hDualLeRt : rtDualObj fiveBusGrid fiveBusForecast x' ξ₀ π ≤
+      rtValue fiveBusGrid fiveBusForecast x' ξ₀ :=
+    le_rtValue_of_isRtDualFeasible hπ
+  have hRtLeWc : rtValue fiveBusGrid fiveBusForecast x' ξ₀ ≤
+      worstCaseRtValue fiveBusGrid fiveBusForecast x' := by
+    rw [worstCaseRtValue_apply]
+    exact le_csSup ((isCompact_uncertaintySet fiveBusForecast).image
+      (continuous_rtValue fiveBusGrid fiveBusForecast x' fiveBusGrid_violPenalty_nonneg)).bddAbove
+      ⟨ξ₀, hξ₀, rfl⟩
+  have hCcgCost : daCost fiveBusGrid fiveBusCcgSchedule +
+      worstCaseRtValue fiveBusGrid fiveBusForecast fiveBusCcgSchedule = 176 := by
+    rw [worstCaseRtValue_fiveBusCcgSchedule, add_zero]
+    simp [daCost_apply, fiveBusGrid, fiveBusCcgSchedule, Fin.sum_univ_four]
+    norm_num
+  have hDualForm : rtDualObj fiveBusGrid fiveBusForecast x' ξ₀ π =
+      2 * x'.gen 1 + 3 * x'.gen 2 + 7 * x'.gen 3 - 39 -
+        7 * x'.resUp 0 - 5 * x'.resUp 1 - 4 * x'.resUp 2 := by
+    simp [rtDualObj_apply, π, ξ₀, aggError_apply, daFlow_apply, fiveBusGrid, fiveBusPtdf,
+      fiveBusGenBus, fiveBusForecast, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+      Fin.sum_univ_five, Fin.sum_univ_six]
+    ring
+  have hCostX' : daCost fiveBusGrid x' =
+      (20 * x'.gen 0 + 50 * x'.gen 1 + 30 * x'.gen 2 + 10 * x'.gen 3) +
+      (10 * x'.resUp 0 + 8 * x'.resUp 1 + 10 * x'.resUp 2 + 5 * x'.resUp 3) +
+      (10 * x'.resDown 0 + 15 * x'.resDown 1 + 10 * x'.resDown 2 + 5 * x'.resDown 3) := by
+    simp [daCost_apply, fiveBusGrid, Fin.sum_univ_four]
+  have hBal : x'.gen 0 + x'.gen 1 + x'.gen 2 + x'.gen 3 = 11 := by
+    have h := hx'.1.powerBalance
+    simp [fiveBusForecast, Fin.sum_univ_four, Fin.sum_univ_five] at h
+    linarith
+  have hUpReq : 2 ≤ x'.resUp 0 + x'.resUp 1 + x'.resUp 2 + x'.resUp 3 := by
+    have h := hx'.1.resUpReq
+    rw [reqResUp_fiveBusForecast] at h
+    simpa [Fin.sum_univ_four] using h
+  have hDnReq : 2 ≤ x'.resDown 0 + x'.resDown 1 + x'.resDown 2 + x'.resDown 3 := by
+    have h := hx'.1.resDownReq
+    rw [reqResDown_fiveBusForecast] at h
+    simpa [Fin.sum_univ_four] using h
+  have hFlow2 := fiveBus_da_flow_line2_bound hx'.1
+  have hg1 : 0 ≤ x'.gen 1 := hx'.1.genNonneg 1
+  have hg2 : 0 ≤ x'.gen 2 := hx'.1.genNonneg 2
+  have hrUp := hx'.1.resUpNonneg
+  have hrDn := hx'.1.resDownNonneg
+  rw [hCcgCost]
+  linarith [hDualLeRt, hRtLeWc, hrUp 0, hrUp 1, hrUp 2, hrUp 3, hrDn 0, hrDn 1, hrDn 2, hrDn 3]
 
 /-! ### 4. Two-Bus Energy-Curtailment Transmission-Headroom Witness (Section IV-C) -/
 
@@ -740,7 +984,7 @@ def twoBusCurtailInc : LineIncidence (Fin 2) (Fin 1) where
 
 /-- Two-bus power grid witnessing how DA energy-dispatch curtailment creates recourse transmission
 headroom (`fmax - daFlow`) to eliminate RT line violations. -/
-def twoBusCurtailGrid : PowerGrid (Fin 2) (Fin 1) (Fin 2) where
+@[expose] def twoBusCurtailGrid : PowerGrid (Fin 2) (Fin 1) (Fin 2) where
   ptdf := Matrix.of fun _ n ↦ if n = 0 then 0 else -1
   genBus := ElectricalNetwork.assignmentMatrix ![0, 1]
   lineMax := ![10]
@@ -749,7 +993,10 @@ def twoBusCurtailGrid : PowerGrid (Fin 2) (Fin 1) (Fin 2) where
   costEnergy := ![0, 20]
   costResUp := ![5, 5]
   costResDown := ![5, 5]
-  violPenalty := 1000
+  violPenaltyGenUp := fun _ ↦ 1000
+  violPenaltyGenDown := fun _ ↦ 1000
+  violPenaltyLineUp := fun _ ↦ 1000
+  violPenaltyLineDown := fun _ ↦ 1000
 
 /-- KCL consistency of `twoBusCurtailGrid` with respect to `twoBusCurtailInc`. -/
 theorem isKclConsistentPTDF_twoBusCurtail :
@@ -881,6 +1128,20 @@ theorem curtailment_eliminates_rt_violation :
           daFlow twoBusCurtailGrid twoBusCurtailForecast twoBusCurtailSchedule 0 ∧
       0 < worstCaseRtValue twoBusCurtailGrid twoBusCurtailForecast twoBusNoCurtailSchedule ∧
       worstCaseRtValue twoBusCurtailGrid twoBusCurtailForecast twoBusCurtailSchedule = 0 := by
+  have hViolPos :
+      (∀ g, 0 < twoBusCurtailGrid.violPenaltyGenUp g) ∧
+        (∀ g, 0 < twoBusCurtailGrid.violPenaltyGenDown g) ∧
+        (∀ l, 0 < twoBusCurtailGrid.violPenaltyLineUp l) ∧
+        (∀ l, 0 < twoBusCurtailGrid.violPenaltyLineDown l) :=
+    ⟨fun _ ↦ by norm_num [twoBusCurtailGrid], fun _ ↦ by norm_num [twoBusCurtailGrid],
+     fun _ ↦ by norm_num [twoBusCurtailGrid], fun _ ↦ by norm_num [twoBusCurtailGrid]⟩
+  have hViolNn :
+      (∀ g, 0 ≤ twoBusCurtailGrid.violPenaltyGenUp g) ∧
+        (∀ g, 0 ≤ twoBusCurtailGrid.violPenaltyGenDown g) ∧
+        (∀ l, 0 ≤ twoBusCurtailGrid.violPenaltyLineUp l) ∧
+        (∀ l, 0 ≤ twoBusCurtailGrid.violPenaltyLineDown l) :=
+    ⟨fun _ ↦ by norm_num [twoBusCurtailGrid], fun _ ↦ by norm_num [twoBusCurtailGrid],
+     fun _ ↦ by norm_num [twoBusCurtailGrid], fun _ ↦ by norm_num [twoBusCurtailGrid]⟩
   have hDaNo : IsDaFeasible twoBusCurtailGrid twoBusCurtailForecast twoBusNoCurtailSchedule :=
     isDaFeasible_twoBusCurtail_of_gen (by norm_num) (by norm_num)
   have hDaYes : IsDaFeasible twoBusCurtailGrid twoBusCurtailForecast twoBusCurtailSchedule :=
@@ -915,11 +1176,11 @@ theorem curtailment_eliminates_rt_violation :
         daFlow_apply, twoBusNoCurtailSchedule, twoBusCurtailForecast, Matrix.mulVec,
         dotProduct, ξwc]
     exact (undeliverable_of_cut_bottleneck isKclConsistentPTDF_twoBusCurtail rfl
-      (by norm_num [twoBusCurtailGrid]) twoBusNoCurtailSchedule hξMem {0} hBottleneck).2
+      hViolPos twoBusNoCurtailSchedule hξMem {0} hBottleneck).2
   have hWorstZero :
       worstCaseRtValue twoBusCurtailGrid twoBusCurtailForecast twoBusCurtailSchedule = 0 := by
     refine worstCaseRtValue_eq_zero_of_forall (by norm_num [twoBusCurtailForecast])
-      (by norm_num [twoBusCurtailForecast]) (by norm_num [twoBusCurtailGrid]) fun ξ hξ ↦ ?_
+      (by norm_num [twoBusCurtailForecast]) hViolNn fun ξ hξ ↦ ?_
     rw [mem_uncertaintySet_iff, boxLower_twoBusCurtailForecast,
       boxUpper_twoBusCurtailForecast] at hξ
     rcases hξ with ⟨_, hLo, hHi⟩
@@ -928,7 +1189,7 @@ theorem curtailment_eliminates_rt_violation :
     have h1Hi : ξ 1 ≤ 2 := by simpa using hHi 1
     let pRec : Fin 2 → ℝ := ![ξ 1, 0]
     refine deliverable_of_headroom_and_local_reserve twoBusCurtailGrid twoBusCurtailForecast
-      twoBusCurtailSchedule ξ (by norm_num [twoBusCurtailGrid]) pRec
+      twoBusCurtailSchedule ξ hViolNn pRec
       (by simp [pRec, aggError_apply, Fin.sum_univ_two, h0])
       (fun g ↦ by fin_cases g <;> simp [pRec, twoBusCurtailSchedule]; linarith)
       (fun g ↦ by fin_cases g <;> simp [pRec, twoBusCurtailSchedule]; linarith)

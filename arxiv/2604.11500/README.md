@@ -1,5 +1,7 @@
 # Reparametrizing the Relativistic Kepler Equation: A Bridge to Levi-Civita-Type Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alberto Boscaggin and Walter Dambrosio, *Reparametrizing the relativistic Kepler equation: a bridge to Levi-Civita-type models* (`arXiv:2604.11500v1`, submitted 2026-04-13, updated 2026-04-14), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
 
 ## Formalization Notes

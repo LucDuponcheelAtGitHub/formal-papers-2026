@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness or
-   uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright (c)
+   uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,26 +26,26 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 # Primal-Dual Multiplier Existence, Regularity, and Closed Graph of ASM Outputs
 
 Establishes nonemptiness of conic KKT multipliers and adjoint state outputs via joint penalization,
-local boundedness of primal-dual solutions (`\label{prop:locboundp}`), the Lagrangian value
-identity (`\label{eq:eqsvalfunct}`), and closed-graph / local boundedness regularity of `multMap`,
-`primalDualSol`, and `asmOutputSet` for `arXiv:2603.26503` (2026-04-22 snapshot) under standard
-Lean axioms.
+local boundedness of primal-dual solutions (Proposition 4.6, `paper.tex:750–752`), the Lagrangian
+value identity (Remark 4.7, Eq. (4.6), `paper.tex:773–783`), and closed-graph / local boundedness
+regularity of `multMap`, `primalDualSol`, and `asmOutputSet` for `arXiv:2603.26503` (2026-04-22
+snapshot) under standard Lean axioms.
 
 ## Main declarations
 
 - `nonempty_multMap_of_hasRCQ`, `nonempty_primalDualSol_of_standingAssumptions`,
   `nonempty_asmOutputSet_of_standingAssumptions`: existence of KKT multipliers and ASM outputs.
 - `isLocallyBoundedMap_primalDualSol`, `hasClosedGraph_multMap`,
-  `hasClosedGraph_primalDualSol`: local boundedness and closed-graph regularity (`prop:locboundp`).
+  `hasClosedGraph_primalDualSol`: local boundedness and closed-graph regularity (Proposition 4.6).
 - `isLocallyBoundedMap_asmOutputSet`, `hasClosedGraph_asmOutputSet`: Marchaud regularity of
   `asmOutputSet`.
-- `valueFun_eq_lagrangian_of_mem_primalDualSol`: Lagrangian value identity (`eq:eqsvalfunct`).
+- `valueFun_eq_lagrangian_of_mem_primalDualSol`: Lagrangian value identity (Remark 4.7, Eq. (4.6)).
 
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{prop:locboundp}`, `\label{eq:eqsvalfunct}`, `\label{eq:clarkesubdiffvf}`,
-    `\label{theo:main}`.
+  - Proposition 4.6 (`paper.tex:750–752`), Remark 4.7 / Equation (4.6) (`paper.tex:773–783`),
+    Equation (4.7) (`paper.tex:822–824`), Theorem 4.9 (`paper.tex:833–845`).
 -/
 
 public section
@@ -323,7 +323,7 @@ private lemma exists_clarke_kkt_and_asm_of_joint {n q m : ℕ}
   rw [heq_sum, ← toJoint_neg, neg_zero]
 
 /-- Existence of a KKT Lagrange multiplier at any primal solution under `StandingAssumptions`
-(`prop:locboundp`). -/
+(Proposition 4.6, `paper.tex:750–752`). -/
 theorem nonempty_multMap_of_hasRCQ {n q m : ℕ} {P : ParamConicProgram n q m}
     {O : Real.OMinimalStructure} {D_F : JointSpace n q → Set (JointSpace n q)}
     (h : StandingAssumptions P O D_F) {θ : EuclideanSpace ℝ (Fin q)}
@@ -352,7 +352,7 @@ theorem nonempty_multMap_of_hasRCQ {n q m : ℕ} {P : ParamConicProgram n q m}
     Set.mem_singleton _, hadj_x⟩
 
 /-- Nonemptiness of the primal-dual solution map `P.primalDualSol D_F` under
-`StandingAssumptions` (`prop:locboundp`). -/
+`StandingAssumptions` (Proposition 4.6, `paper.tex:750–752`). -/
 theorem nonempty_primalDualSol_of_standingAssumptions {n q m : ℕ}
     {P : ParamConicProgram n q m} {O : Real.OMinimalStructure}
     {D_F : JointSpace n q → Set (JointSpace n q)}
@@ -366,7 +366,7 @@ theorem nonempty_primalDualSol_of_standingAssumptions {n q m : ℕ}
   exact ⟨hx, hlam⟩
 
 /-- Nonemptiness of the adjoint state output set `P.asmOutputSet D_F` under
-`StandingAssumptions` (`prop:locboundp`, `theo:main`). -/
+`StandingAssumptions` (Proposition 4.6, `paper.tex:750–752`, Theorem 4.9, `paper.tex:833–845`). -/
 theorem nonempty_asmOutputSet_of_standingAssumptions {n q m : ℕ}
     {P : ParamConicProgram n q m} {O : Real.OMinimalStructure}
     {D_F : JointSpace n q → Set (JointSpace n q)}
@@ -397,9 +397,9 @@ theorem nonempty_asmOutputSet_of_standingAssumptions {n q m : ℕ}
   exact Set.mem_add.mpr ⟨g.fst, hgfst, (partialFDerivX P.conC x θ).adjoint lam,
     Set.mem_singleton _, hadj_x⟩
 
-/-- Lagrangian value identity along primal-dual KKT solutions (`eq:eqsvalfunct`):
-for all `(x, λ) ∈ P.primalDualSol D_F θ`, `P.valueFun θ = P.objF (toJoint x θ)` and
-`P.objF (toJoint x θ) = P.lagrangian x λ θ`. -/
+/-- Lagrangian value identity along primal-dual KKT solutions (Remark 4.7, Eq. (4.6),
+`paper.tex:773–783`): for all `(x, λ) ∈ P.primalDualSol D_F θ`,
+`P.valueFun θ = P.objF (toJoint x θ)` and `P.objF (toJoint x θ) = P.lagrangian x λ θ`. -/
 theorem valueFun_eq_lagrangian_of_mem_primalDualSol {n q m : ℕ}
     {P : ParamConicProgram n q m} {D_F : JointSpace n q → Set (JointSpace n q)}
     {θ : EuclideanSpace ℝ (Fin q)} {x : EuclideanSpace ℝ (Fin n)}
@@ -460,7 +460,8 @@ private lemma isLocallyBoundedMap_convexHull_partialField {n q : ℕ}
       (fun p : Eucl n × Eucl q ↦ _root_.convexHull ℝ (partialField D_F p.1 p.2)) :=
   (isLocallyBoundedMap_partialField hbdd).convexHull
 
-/-- Local boundedness of the primal-dual solution map `P.primalDualSol D_F` (`prop:locboundp`). -/
+/-- Local boundedness of the primal-dual solution map `P.primalDualSol D_F` (Proposition 4.6,
+`paper.tex:750–752`). -/
 theorem isLocallyBoundedMap_primalDualSol {n q m : ℕ} {P : ParamConicProgram n q m}
     {D_F : JointSpace n q → Set (JointSpace n q)}
     (hbdd_DF : IsLocallyBoundedMap D_F)
@@ -650,7 +651,7 @@ theorem hasClosedGraph_multMap {n q m : ℕ} {P : ParamConicProgram n q m}
         (Eventually.of_forall hmem_k)
     exact Set.mem_add.mpr ⟨_, hmem_lim, _, Set.mem_singleton _, neg_add_cancel _⟩
 
-/-- Closed-graph regularity of `P.primalDualSol D_F` (`prop:locboundp`). -/
+/-- Closed-graph regularity of `P.primalDualSol D_F` (Proposition 4.6, `paper.tex:750–752`). -/
 theorem hasClosedGraph_primalDualSol {n q m : ℕ} {P : ParamConicProgram n q m}
     {D_F : JointSpace n q → Set (JointSpace n q)}
     (hF_cont : Continuous P.objF) (hbdd_DF : IsLocallyBoundedMap D_F)

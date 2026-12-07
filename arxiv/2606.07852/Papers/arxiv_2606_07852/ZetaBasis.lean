@@ -23,7 +23,7 @@ public import TauCeti.InformationTheory.Coding.Basic
 # Dual-Coset Zeta Basis and Diagonalization of Affine Filtering POVM Elements
 
 Formalization of Section 3.4 (and coset-shift covariance of `zetaVec` from Section 3.5) of
-`arXiv:2606.07852v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+`arXiv:2606.07852v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - Shift action `multiQuditX_mulVec_unnormCharVec`, `multiQuditX_mulVec_charVec`, and dual-coset
   vanishing (`lem: povm dual cosets`).

@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Authors: Masashi Aiki and Mitsuo Higaki.
 Title: "Lyapunov Unstable Motion Bifurcating from a Circular Vortex Filament",
-arXiv:2604.15655 (v1), https://arxiv.org/abs/2604.15655.
+arXiv:2604.15655 (v2), https://arxiv.org/abs/2604.15655.
 Copyright © 2026 Masashi Aiki and Mitsuo Higaki, retained under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/,
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ import Mathlib.Geometry.Euclidean.Angle.Unoriented.CrossProduct
 This module develops the finite-dimensional $\mathbb{R}^3$ (`EuclideanSpace ℝ (Fin 3)`)
 vector calculus, axial rotation group $Q_z^\alpha$, circular filament profile and Frenet–Serret
 frame curves, and pointwise perturbation algebra underlying the bifurcation analysis of circular
-vortex filaments under the Localized Induction Equation (`arXiv:2604.15655v1`).
+vortex filaments under the Localized Induction Equation (`arXiv:2604.15655v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ vortex filaments under the Localized Induction Equation (`arXiv:2604.15655v1`).
 
 ## Source correspondence
 
-Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v1`):
+Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v2`):
 - Orbit manifold `\label{def.Sigma}` and screw ansatz `\label{ansatz.screw}`:
   `VortexFilament.axialRot`, `VortexFilament.circleProfileCurve`,
   `VortexFilament.axialRot_circleProfileCurve`,

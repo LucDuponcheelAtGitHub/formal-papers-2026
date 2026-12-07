@@ -582,6 +582,7 @@ lemma coverageVal_sourceFiberPMF {d k J : ℕ} (T : Matrix (Fin k) (Fin d) (ZMod
     rw [Finset.inter_eq_left.mpr hL₀_sub, hL₀_card, hI_card, Nat.cast_min, Nat.cast_add,
       Nat.cast_one, min_mul_of_nonneg _ _ (by positivity), mul_inv_cancel₀ hM_pos.ne',
       min_comm] at hcov
+    rw [← coverageVal_def]
     exact hcov ▸ sum_cov_le_coverageVal uniqAcc n _ ⟨L₀, hL₀_card ▸ min_le_left _ _⟩
 
 lemma coverageVal_sourceFiberPMF_of_rank {d k J : ℕ} {T : Matrix (Fin k) (Fin d) (ZMod 2)}

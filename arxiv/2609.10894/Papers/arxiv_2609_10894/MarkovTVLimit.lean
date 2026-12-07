@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -76,11 +76,11 @@ of cokernel universality for random matrices over finite local rings
 
 ## Source correspondence
 
-* `ErgodicUniversalityFinal.tex`, Section 2:
-  * `\label{lem:totvar}` and `\label{eqn:xn}`: `oneStepMarkovPrefix`, `extendMarkovLaw`,
-    `probTvDist_extendMarkovPrefix_le`, `extendMarkovPrefix_oneStepMarkovPrefix`,
+* `ErgodicUniversalityFinal.tex` (`arXiv:2609.10894v1`), Section 2:
+  * Lemma 1 (lines 256–283) and Equation (2.3) (lines 308–313): `oneStepMarkovPrefix`,
+    `extendMarkovLaw`, `probTvDist_extendMarkovPrefix_le`, `extendMarkovPrefix_oneStepMarkovPrefix`,
     `probTvDist_extendMarkovLaw_succ_le`.
-  * `\label{thm:xinf}`: `probTvDist_le_of_cauchy_and_cylinder_agree`,
+  * Theorem 2 / Equation (2.4) (lines 316–323): `probTvDist_le_of_cauchy_and_cylinder_agree`,
     `tendsto_probTvDist_of_cauchy_and_cylinder_agree`, `tendsto_probTvDist_extendMarkovLaw`.
   * Section 2.1 Corollaries (marginal TV convergence and almost-sure ergodic averages):
     `tendsto_probTvDist_pow_comp_of_exists_pos_diag`,
@@ -92,7 +92,7 @@ of cokernel universality for random matrices over finite local rings
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,6 +111,7 @@ variable {S : Type*}
 into a path `ℕ → S` agreeing with `p.1` on `{0, …, n}` and taking `p.2 (k - n)` for `k ≥ n + 1`.
 When `p.2 0 = p.1 (Fin.last n)`, it also satisfies `splicePrefixTail n p (k + n) = p.2 k` for all
 `k : ℕ`. -/
+@[expose]
 def splicePrefixTail (n : ℕ) (p : (Fin (n + 1) → S) × (ℕ → S)) (k : ℕ) : S :=
   if h : k < n + 1 then p.1 ⟨k, h⟩ else p.2 (k - n)
 
@@ -152,6 +153,7 @@ theorem measurable_splicePrefixTail (n : ℕ) :
 
 /-- Markov kernel extending a finite prefix `w : Fin (n + 1) → S` into a full path `ℕ → S` by
 running `κ` starting from the final prefix state `w (Fin.last n)`. -/
+@[expose]
 def extendMarkovKernel (κ : Kernel S S) [IsMarkovKernel κ] (n : ℕ) :
     Kernel (Fin (n + 1) → S) (ℕ → S) :=
   (Kernel.id ×ₖ
@@ -189,6 +191,7 @@ theorem extendMarkovKernel_apply (κ : Kernel S S) [IsMarkovKernel κ] (n : ℕ)
 
 /-- Extend a `(n + 1)`-coordinate prefix law `μ : Measure (Fin (n + 1) → S)` to a full path-space
 measure on `ℕ → S` via Markov transitions governed by `κ` from step `n` onward. -/
+@[expose]
 def extendMarkovPrefix (κ : Kernel S S) [IsMarkovKernel κ] {n : ℕ}
     (μ : Measure (Fin (n + 1) → S)) : Measure (ℕ → S) :=
   extendMarkovKernel κ n ∘ₘ μ
@@ -213,6 +216,7 @@ instance instIsProbabilityMeasureExtendMarkovPrefix (κ : Kernel S S) [IsMarkovK
 
 /-- Given a path-space measure `μ : Measure (ℕ → S)` and a horizon `n : ℕ`, replace the future
 beyond time `n` by Markov transitions under `κ` started from coordinate `n`. -/
+@[expose]
 def extendMarkovLaw (κ : Kernel S S) [IsMarkovKernel κ] (μ : Measure (ℕ → S)) (n : ℕ) :
     Measure (ℕ → S) :=
   extendMarkovPrefix κ (μ.map (prefixProj S (n + 1)))
@@ -236,6 +240,7 @@ instance instIsProbabilityMeasureExtendMarkovLaw (κ : Kernel S S) [IsMarkovKern
 
 /-- Markov kernel extending a prefix `w : Fin (n + 1) → S` by one transition step of `κ` out of
 `w (Fin.last n)` into `Fin (n + 2) → S`. -/
+@[expose]
 def oneStepMarkovKernel (κ : Kernel S S) (n : ℕ) :
     Kernel (Fin (n + 1) → S) (Fin (n + 2) → S) :=
   (Kernel.id ×ₖ
@@ -274,6 +279,7 @@ theorem oneStepMarkovKernel_apply (κ : Kernel S S) [IsMarkovKernel κ] (n : ℕ
   rfl
 
 /-- Extend a `(n + 1)`-coordinate prefix law `μ` by one `κ`-transition step to `Fin (n + 2) → S`. -/
+@[expose]
 def oneStepMarkovPrefix (κ : Kernel S S) {n : ℕ}
     (μ : Measure (Fin (n + 1) → S)) : Measure (Fin (n + 2) → S) :=
   oneStepMarkovKernel κ n ∘ₘ μ
@@ -678,6 +684,7 @@ theorem markovChainLaw_absolutelyContinuous_of_isIrreducible {κ : Kernel S S} [
 omit [MeasurableSpace S] [MeasurableSingletonClass S] in
 /-- The `1`-indexed Cesàro ergodic convergence event
 `{ω | (N : ℝ)⁻¹ * ∑ k ∈ range N, f (ω (k + 1)) → c}` on path space `ℕ → S`. -/
+@[expose]
 def cesaroEvent (f : S → ℝ) (c : ℝ) : Set (ℕ → S) :=
   {ω : ℕ → S |
     Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹ * ∑ k ∈ Finset.range N, f (ω (k + 1))) atTop (𝓝 c)}
@@ -1138,7 +1145,8 @@ to `π` as `i → ∞`, then the coordinate marginals `X_inf.map (fun ω ↦ ω 
 `probTvDist` to `π`. -/
 theorem tendsto_probTvDist_map_eval_of_tendsto_probTvDist {S : Type*} [MeasurableSpace S]
     {X : ℕ → Measure (ℕ → S)} [∀ n, IsProbabilityMeasure (X n)]
-    {X_inf : Measure (ℕ → S)} {π : Measure S}
+    {X_inf : Measure (ℕ → S)} [IsProbabilityMeasure X_inf]
+    {π : Measure S} [IsProbabilityMeasure π]
     (hX : Tendsto (fun n : ℕ ↦ probTvDist (X n) X_inf) atTop (𝓝 0))
     (hstep : ∀ n : ℕ, Tendsto (fun i : ℕ ↦ probTvDist ((X n).map (fun ω ↦ ω i)) π)
       atTop (𝓝 0)) :
@@ -1152,14 +1160,27 @@ theorem tendsto_probTvDist_map_eval_of_tendsto_probTvDist {S : Type*} [Measurabl
   refine ⟨I, fun i hi ↦ ?_⟩
   have hi_lt : probTvDist ((X n).map (fun ω ↦ ω i)) π < ε / 2 := by
     simpa [Real.dist_eq, abs_of_nonneg (probTvDist_nonneg _ _)] using hI i hi
-  have hdp : probTvDist (X_inf.map (fun ω ↦ ω i)) ((X n).map (fun ω ↦ ω i)) ≤
-      probTvDist (X n) X_inf := by
-    rw [probTvDist_comm]
-    exact probTvDist_map_le (measurable_pi_apply i) (X n) X_inf
-  have htri : probTvDist (X_inf.map (fun ω ↦ ω i)) π ≤
-      probTvDist (X_inf.map (fun ω ↦ ω i)) ((X n).map (fun ω ↦ ω i)) +
-        probTvDist ((X n).map (fun ω ↦ ω i)) π :=
-    probTvDist_triangle _ _ _
+  have : IsProbabilityMeasure (X_inf.map (fun ω ↦ ω i)) :=
+    (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply i).aemeasurable).mpr inferInstance
+  have : IsProbabilityMeasure ((X n).map (fun ω ↦ ω i)) :=
+    (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply i).aemeasurable).mpr inferInstance
+  have hle : probTvDist (X_inf.map (fun ω ↦ ω i)) π ≤
+      probTvDist (X n) X_inf + probTvDist ((X n).map (fun ω ↦ ω i)) π := by
+    rw [probTvDist_eq_iSup_abs_measureReal_sub]
+    refine ciSup_le fun B ↦ ?_
+    by_cases hB : MeasurableSet B
+    · rw [ciSup_pos hB]
+      have h1 : |(X_inf.map (fun ω ↦ ω i)).real B - ((X n).map (fun ω ↦ ω i)).real B| ≤
+          probTvDist (X n) X_inf := by
+        rw [abs_sub_comm, measureReal_def, measureReal_def,
+          Measure.map_apply (measurable_pi_apply i) hB,
+          Measure.map_apply (measurable_pi_apply i) hB]
+        exact abs_measureReal_sub_le_probTvDist (X n) X_inf (hB.preimage (measurable_pi_apply i))
+      have h2 : |((X n).map (fun ω ↦ ω i)).real B - π.real B| ≤
+          probTvDist ((X n).map (fun ω ↦ ω i)) π :=
+        abs_measureReal_sub_le_probTvDist ((X n).map (fun ω ↦ ω i)) π hB
+      exact (abs_sub_le _ _ _).trans (add_le_add h1 h2)
+    · simp [hB, add_nonneg (probTvDist_nonneg _ _) (probTvDist_nonneg _ _)]
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (probTvDist_nonneg _ _)]
   linarith
 

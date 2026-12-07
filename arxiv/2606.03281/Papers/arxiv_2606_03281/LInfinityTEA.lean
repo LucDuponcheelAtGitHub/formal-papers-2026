@@ -17,11 +17,11 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import TauCeti.Analysis.Normed.Lp.Basic
 
 /-!
-# Real $\ell_\infty^2$ and TEA Pair Preservers (`arXiv:2606.03281v4`, Sec. 2)
+# Real $\ell_\infty^2$ and TEA Pair Preservers (`arXiv:2606.03281v1`, Sec. 2)
 
 This module formalizes the remaining Section 2 results of Arpita Mal,
 *Linear maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs*
-(`arXiv:2606.03281v4`): real $\ell_\infty^2 \to \ell_1^m / \ell_1$ parallel and TEA pair
+(`arXiv:2606.03281v1`): real $\ell_\infty^2 \to \ell_1^m / \ell_1$ parallel and TEA pair
 preservers, non-injective TEA pair preservers,
 zero-operator characterizations into strictly convex and $\ell_1$ targets,
 and the real $\ell_\infty^2 \to \mathcal{Y}$ TEA pair preserver classification.

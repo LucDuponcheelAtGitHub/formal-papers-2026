@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2609_05368.CayleyQuotient
+public import Papers.arxiv_2609_05368.ExplicitCharBase
 import Mathlib.LinearAlgebra.Pi
 
 /-!
@@ -33,7 +34,8 @@ from `arXiv:2609.05368v1` under standard Lean axioms.
   `sparsestCut_le_two_mul_maxAvgCycleDist_mul_glSDP`,
   `sparsestCut_div_glSDP_le_two_mul_avgCycleDist`.
 - Explicit algorithm, prime spaces & optimality: `prodAddChar`, `prodAddCharEquiv`,
-  `explicitKernelCut`, `prime_vec_sparsestCut_div_glSDP_le_avgCycleDist`,
+  `explicitMinTuple`, `explicitMinChar`, `explicitKernelCut`,
+  `prime_vec_sparsestCut_div_glSDP_le_avgCycleDist`,
   `prime_vec_sparsestCut_div_glSDP_le_add_one_div_four`, `f2SqCycle_sparsestCut_div_glSDP_gt`,
   `sSup_semimetric_cyclicAvg_ratio`, `sSup_glFeasible_cyclicAvg_ratio`.
 
@@ -66,7 +68,7 @@ $\frac{2}{2 - 1} \alpha(2) = 1 \ne \frac{2 + 1}{4} = \frac{3}{4}$, witnessed on 
 all primes $p$, and `prime_vec_sparsestCut_div_glSDP_le_add_one_div_four` holds for $p \ge 3$.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators NNRat
 
@@ -173,8 +175,8 @@ theorem maxAvgCycleDist_zero : maxAvgCycleDist (0 : Multiset Γ) = 0 := by
   classical simp [maxAvgCycleDist_def]
 
 /-- `avgCycleDist r` is nonnegative for every `r : ℕ`. -/
-theorem avgCycleDist_nonneg (r : ℕ) : 0 ≤ avgCycleDist r :=
-  mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _)
+theorem avgCycleDist_nonneg (r : ℕ) : 0 ≤ avgCycleDist r := by
+  rw [avgCycleDist_def]; positivity
 
 /-- `maxAvgCycleDist S` is nonnegative for every multiset `S`. -/
 theorem maxAvgCycleDist_nonneg (S : Multiset Γ) : 0 ≤ maxAvgCycleDist S := by
@@ -232,7 +234,7 @@ noncomputable def cyclicAvgMultiset (S : Multiset Γ) : Multiset Γ :=
 /-- Definitional unfolding of `cyclicAvgMultiset`. -/
 theorem cyclicAvgMultiset_def (S : Multiset Γ) :
     cyclicAvgMultiset S = S.bind fun s ↦ ((S.map addOrderOf).prod / addOrderOf s) •
-      ((Finset.range (addOrderOf s)).val.map fun l ↦ l • s) := rfl
+      ((Finset.range (addOrderOf s)).val.map fun l ↦ l • s) := by rfl
 
 /-- The cardinality of `cyclicAvgMultiset S` equals `S.card * (S.map addOrderOf).prod`. -/
 @[simp, grind =]
@@ -254,7 +256,7 @@ noncomputable def nonZeroMultMultiset (S : Multiset Γ) (p : ℕ) : Multiset Γ 
 
 /-- Definitional unfolding of `nonZeroMultMultiset`. -/
 theorem nonZeroMultMultiset_def (S : Multiset Γ) (p : ℕ) :
-    nonZeroMultMultiset S p = S.bind fun s ↦ (Finset.Ico 1 p).val.map fun l ↦ l • s := rfl
+    nonZeroMultMultiset S p = S.bind fun s ↦ (Finset.Ico 1 p).val.map fun l ↦ l • s := by rfl
 
 /-- Cardinality of `nonZeroMultMultiset S p` equals `S.card * (p - 1)`. -/
 @[simp, grind =]
@@ -369,7 +371,7 @@ noncomputable def cyclicAvgGraph (S : Multiset Γ) (hS_ne : S ≠ 0) : RegularMu
 /-- Definitional unfolding of `cyclicAvgGraph`. -/
 theorem cyclicAvgGraph_def (S : Multiset Γ) (hS_ne : S ≠ 0) :
     cyclicAvgGraph S hS_ne = cayleyMultigraph (cyclicAvgMultiset S)
-      (cyclicAvgMultiset_ne_zero hS_ne) (isSymmMultiset_cyclicAvgMultiset S) := rfl
+      (cyclicAvgMultiset_ne_zero hS_ne) (isSymmMultiset_cyclicAvgMultiset S) := by rfl
 
 /-- Ergonomic cyclically averaged graph `hS.cyclicAvgGraph` for `hS : IsValidCayleyMultiset S`. -/
 noncomputable def IsValidCayleyMultiset.cyclicAvgGraph {S : Multiset Γ}
@@ -563,18 +565,18 @@ private lemma sInf_metric_ratio_le_mul [Nontrivial Γ] {P : (Γ → Γ → ℝ) 
 /-- Goemans–Linial SDP comparison under full cyclic averaging:
 $\mathrm{GL}(G^\sharp) \le \rho(S) \cdot \mathrm{GL}(G)$. -/
 theorem glSDP_cyclicAvgGraph_le [Nontrivial Γ] {S : Multiset Γ} (hS_ne : S ≠ 0)
-    (hS_symm : IsSymmMultiset S) :
-    (cyclicAvgGraph S hS_ne).glSDP ≤
-      maxAvgCycleDist S * (cayleyMultigraph S hS_ne hS_symm).glSDP :=
-  sInf_metric_ratio_le_mul isGLFeasible_cutMetric (fun hd ↦ hd.isSemimetric) _ _
+    (hS_symm : IsSymmMultiset S) : (cyclicAvgGraph S hS_ne).glSDP ≤
+      maxAvgCycleDist S * (cayleyMultigraph S hS_ne hS_symm).glSDP := by
+  rw [RegularMultigraph.glSDP_def, RegularMultigraph.glSDP_def]
+  exact sInf_metric_ratio_le_mul isGLFeasible_cutMetric (fun hd ↦ hd.isSemimetric) _ _
     (maxAvgCycleDist_nonneg S) (metricNumerator_cyclicAvgGraph_le hS_ne hS_symm)
 
 /-- Semimetric relaxation comparison under full cyclic averaging. -/
 theorem metricRelaxation_cyclicAvgGraph_le [Nontrivial Γ] {S : Multiset Γ} (hS_ne : S ≠ 0)
-    (hS_symm : IsSymmMultiset S) :
-    (cyclicAvgGraph S hS_ne).metricRelaxation ≤
-      maxAvgCycleDist S * (cayleyMultigraph S hS_ne hS_symm).metricRelaxation :=
-  sInf_metric_ratio_le_mul (fun A ↦ (isGLFeasible_cutMetric A).isSemimetric) id _ _
+    (hS_symm : IsSymmMultiset S) : (cyclicAvgGraph S hS_ne).metricRelaxation ≤
+      maxAvgCycleDist S * (cayleyMultigraph S hS_ne hS_symm).metricRelaxation := by
+  rw [RegularMultigraph.metricRelaxation_def, RegularMultigraph.metricRelaxation_def]
+  exact sInf_metric_ratio_le_mul (fun A ↦ (isGLFeasible_cutMetric A).isSemimetric) id _ _
     (maxAvgCycleDist_nonneg S) (metricNumerator_cyclicAvgGraph_le hS_ne hS_symm)
 
 /-- Ergonomic Goemans–Linial SDP averaging bound for `hS : IsValidCayleyMultiset S`. -/
@@ -604,7 +606,7 @@ noncomputable def charMoveProb (S : Multiset Γ) (χ : AddChar Γ ℂ) : ℝ :=
 /-- Definitional unfolding of `charMoveProb`. -/
 theorem charMoveProb_def (S : Multiset Γ) (χ : AddChar Γ ℂ) :
     charMoveProb S χ = (1 / (S.card : ℝ)) *
-      (S.map fun s ↦ @ite ℝ (χ s ≠ 1) (Classical.propDecidable _) 1 0).sum := rfl
+      (S.map fun s ↦ @ite ℝ (χ s ≠ 1) (Classical.propDecidable _) 1 0).sum := by rfl
 
 /-- `charMoveProb S χ` is nonnegative. -/
 theorem charMoveProb_nonneg (S : Multiset Γ) (χ : AddChar Γ ℂ) : 0 ≤ charMoveProb S χ :=
@@ -706,7 +708,7 @@ theorem cutNumerator_charKer {S : Multiset Γ} (hS_ne : S ≠ 0) (hS_symm : IsSy
     · simp only [hs, ne_eq, not_true_eq_false, ↓reduceIte, mul_zero]
       simp_rw [show ∀ x : Γ, cutMetric (charKer χ : Set Γ) x (x + s) = 0 from fun x ↦ by
         have hiff : (x ∈ (charKer χ : Set Γ)) ↔ (x + s ∈ (charKer χ : Set Γ)) := by
-          change χ x = 1 ↔ χ (x + s) = 1; rw [χ.map_add_eq_mul, hs, mul_one]
+          simp only [SetLike.mem_coe, mem_charKer_iff, χ.map_add_eq_mul, hs, mul_one]
         by_cases hx : x ∈ (charKer χ : Set Γ)
         · simp [cutMetric_apply, hx, hiff.mp hx]
         · have hxs : x + s ∉ (charKer χ : Set Γ) := fun h ↦ hx (hiff.mpr h)
@@ -715,8 +717,8 @@ theorem cutNumerator_charKer {S : Multiset Γ} (hS_ne : S ≠ 0) (hS_symm : IsSy
       simp_rw [show ∀ x : Γ, cutMetric (charKer χ : Set Γ) x (x + s) =
           cutInd (charKer χ : Set Γ) x + cutInd (charKer χ : Set Γ) (x + s) from fun x ↦ by
         by_cases hx : x ∈ (charKer χ : Set Γ)
-        · have hxs : x + s ∉ (charKer χ : Set Γ) := by
-            change χ (x + s) ≠ 1; rw [χ.map_add_eq_mul, show χ x = 1 from hx, one_mul]; exact hs
+        · have hxs : x + s ∉ (charKer χ : Set Γ) :=
+            by simpa [mem_charKer_iff, χ.map_add_eq_mul, mem_charKer_iff.mp hx] using hs
           simp [cutMetric_apply, hx, hxs]
         · by_cases hxs : x + s ∈ (charKer χ : Set Γ) <;> simp [cutMetric_apply, hx, hxs],
         Finset.sum_add_distrib, sum_add_right_eq (cutInd (charKer χ : Set Γ)) s, sum_cutInd]
@@ -905,7 +907,7 @@ noncomputable def prodAddChar (a : ∀ j : Fin k, ZMod (n j)) :
 /-- Pointwise evaluation of `prodAddChar`. -/
 @[simp, grind =]
 theorem prodAddChar_apply (a x : ∀ j : Fin k, ZMod (n j)) :
-    prodAddChar a x = ∏ j : Fin k, ZMod.stdAddChar (a j * x j) := rfl
+    prodAddChar a x = ∏ j : Fin k, ZMod.stdAddChar (a j * x j) := by rfl
 
 /-- At `a = 0`, `prodAddChar 0` is the trivial character `1`. -/
 @[simp, grind =]
@@ -941,7 +943,7 @@ noncomputable def prodAddCharEquiv :
 /-- Applying `prodAddCharEquiv` coincides with `prodAddChar`. -/
 @[simp, grind =]
 theorem prodAddCharEquiv_apply (a : ∀ j : Fin k, ZMod (n j)) :
-    prodAddCharEquiv a = prodAddChar a := rfl
+    prodAddCharEquiv a = prodAddChar a := by rfl
 
 /-- `prodAddChar a = 1` if and only if `a = 0`. -/
 @[simp, grind =]
@@ -963,7 +965,7 @@ noncomputable def decompAddChar (e : Γ ≃+ ∀ j : Fin k, ZMod (n j))
 /-- Pointwise evaluation of `decompAddChar`. -/
 @[simp, grind =]
 theorem decompAddChar_apply (e : Γ ≃+ ∀ j : Fin k, ZMod (n j))
-    (a : ∀ j : Fin k, ZMod (n j)) (x : Γ) : decompAddChar e a x = prodAddChar a (e x) := rfl
+    (a : ∀ j : Fin k, ZMod (n j)) (x : Γ) : decompAddChar e a x = prodAddChar a (e x) := by rfl
 
 /-- `decompAddChar e a = 1` if and only if `a = 0`. -/
 @[simp, grind =]
@@ -993,25 +995,216 @@ theorem erase_zero_nonempty_of_valid (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) {S 
       ⟨fun hy0 ↦ hxy (e.injective (hx0.trans hy0.symm)), Finset.mem_univ _⟩⟩
   · exact ⟨e x, Finset.mem_erase.mpr ⟨hx0, Finset.mem_univ _⟩⟩
 
-/-- Minimizing nontrivial character `χ_star` selected from the explicit cyclic decomposition `e`. -/
+/-- Coordinate list of a tuple `v : ∀ j : Fin k, ZMod (n j)`. -/
+@[expose] def tupleToNatList (v : ∀ j : Fin k, ZMod (n j)) : List ℕ :=
+  List.ofFn fun j ↦ (v j).val
+
+omit [∀ j, NeZero (n j)] in
+@[simp, grind =]
+theorem length_tupleToNatList (v : ∀ j : Fin k, ZMod (n j)) : (tupleToNatList v).length = k := by
+  simp [tupleToNatList]
+
+omit [∀ j, NeZero (n j)] in
+@[grind =]
+theorem getD_tupleToNatList (v : ∀ j : Fin k, ZMod (n j)) (j : ℕ) (hj : j < k) :
+    (tupleToNatList v).getD j 0 = (v ⟨j, hj⟩).val := by simp [tupleToNatList, hj]
+
+/-- Reconstruct a tuple in `∀ j : Fin k, ZMod (n j)` from a coordinate list. -/
+@[expose] def natListToTuple (n : Fin k → ℕ) (l : List ℕ) : ∀ j : Fin k, ZMod (n j) :=
+  fun j ↦ (l.getD j.1 0 : ZMod (n j))
+
+@[simp, grind =]
+theorem natListToTuple_tupleToNatList (v : ∀ j : Fin k, ZMod (n j)) :
+    natListToTuple n (tupleToNatList v) = v := by ext j; simp [natListToTuple, tupleToNatList]
+
+omit [∀ j, NeZero (n j)] in
+theorem tupleToNatList_natListToTuple (l : List ℕ) (hlen : l.length = k)
+    (hlt : ∀ j : Fin k, l.getD j.1 0 < n j) :
+    tupleToNatList (natListToTuple n l) = l := by
+  apply List.ext_getElem
+  · simp [tupleToNatList, hlen]
+  · intro i hi1 hi2
+    simp only [tupleToNatList, List.getElem_ofFn, natListToTuple]
+    have hik : i < k := by simpa [hlen] using hi2
+    have hval : ((l.getD i 0 : ZMod (n ⟨i, hik⟩)).val) = l.getD i 0 := by
+      rw [ZMod.val_natCast, Nat.mod_eq_of_lt (hlt ⟨i, hik⟩)]
+    rw [hval]
+    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi2]
+
+/-- Exact characterization `prodAddChar a x = 1 ↔ prodCharEqOneBool N (List.ofFn n) ... = true`. -/
+theorem prodAddChar_eq_one_iff_prodCharEqOneBool (a x : ∀ j : Fin k, ZMod (n j)) :
+    prodAddChar a x = 1 ↔
+      prodCharEqOneBool (List.ofFn n).prod (List.ofFn n)
+        (tupleToNatList a) (tupleToNatList x) = true := by
+  have hN_eq : (List.ofFn n).prod = ∏ j : Fin k, n j := List.prod_ofFn
+  have hN_pos : 0 < ∏ j : Fin k, n j :=
+    Finset.prod_pos fun j _ ↦ Nat.pos_of_ne_zero (NeZero.ne (n j))
+  have hdot : prodCharDot (List.ofFn n).prod (List.ofFn n)
+      (tupleToNatList a) (tupleToNatList x) =
+      ∑ j : Fin k, (a j).val * (x j).val * ((∏ i, n i) / n j) := by
+    rw [prodCharDot_def, List.length_ofFn, Finset.sum_range, hN_eq]
+    exact Finset.sum_congr rfl fun j _ ↦ by simp [tupleToNatList]
+  have hexp : prodAddChar a x = Complex.exp (2 * Real.pi * Complex.I *
+      ((∑ j : Fin k, (a j).val * (x j).val * ((∏ i, n i) / n j) : ℕ) : ℂ) /
+      ((∏ i, n i : ℕ) : ℂ)) := by
+    rw [prodAddChar_apply]
+    have hterm : ∀ j : Fin k, ZMod.stdAddChar (a j * x j) =
+        Complex.exp (2 * Real.pi * Complex.I *
+          (((a j).val * (x j).val * ((∏ i, n i) / n j) : ℕ) : ℂ) /
+          ((∏ i, n i : ℕ) : ℂ)) := fun j ↦ by
+      have hcast : (a j * x j : ZMod (n j)) = (((a j).val * (x j).val : ℤ) : ZMod (n j)) := by
+        push_cast; simp
+      rw [hcast, ZMod.stdAddChar_coe]
+      have hmul_div : (n j : ℂ) * (((∏ i, n i) / n j : ℕ) : ℂ) = ((∏ i, n i : ℕ) : ℂ) := by
+        exact_mod_cast Nat.mul_div_cancel' (Finset.dvd_prod_of_mem _ (Finset.mem_univ j))
+      have hnj_ne : (n j : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne (n j))
+      have hN_ne : ((∏ i, n i : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN_pos.ne'
+      congr 1; rw [div_eq_div_iff hnj_ne (by simpa using hN_ne)]; push_cast at hmul_div ⊢
+      rw [← hmul_div]; ring
+    simp_rw [hterm, ← Complex.exp_sum, ← Finset.sum_div, ← Finset.mul_sum]
+    congr 2; push_cast; rfl
+  rw [prodCharEqOneBool_def, hdot, hN_eq, decide_eq_true_eq, hexp, Complex.exp_eq_one_iff]
+  set M := ∑ j : Fin k, (a j).val * (x j).val * ((∏ i, n i) / n j)
+  set N := ∏ i : Fin k, n i
+  constructor
+  · rintro ⟨m, hm⟩
+    have hm' : ((M : ℂ) / (N : ℂ)) = (m : ℂ) := by
+      apply mul_left_cancel₀ (by simp [Real.pi_ne_zero, Complex.I_ne_zero] :
+        (2 : ℂ) * Real.pi * Complex.I ≠ 0)
+      calc (2 : ℂ) * Real.pi * Complex.I * ((M : ℂ) / (N : ℂ))
+            = (2 : ℂ) * Real.pi * Complex.I * (M : ℂ) / (N : ℂ) := by ring
+        _ = (2 : ℂ) * Real.pi * Complex.I * (m : ℂ) := by rw [hm]; ring
+    have hMN : (M : ℝ) = (m : ℝ) * (N : ℝ) :=
+      (div_eq_iff (Nat.cast_ne_zero.mpr hN_pos.ne')).mp
+        (by simpa using congrArg Complex.re hm')
+    have hm_nonneg : (0 : ℤ) ≤ m := by
+      by_contra hlt; have : (M : ℝ) < 0 := hMN ▸ mul_neg_of_neg_of_pos
+        (Int.cast_lt_zero.mpr (lt_of_not_ge hlt)) (Nat.cast_pos.mpr hN_pos)
+      linarith [Nat.cast_nonneg (α := ℝ) M]
+    lift m to ℕ using hm_nonneg
+    exact Nat.mod_eq_zero_of_dvd ⟨m, by rw [show M = m * N by exact_mod_cast hMN, mul_comm]⟩
+  · intro hmod
+    obtain ⟨m, hm⟩ := Nat.dvd_of_mod_eq_zero hmod
+    refine ⟨(m : ℤ), ?_⟩
+    have hN_ne : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN_pos.ne'
+    have hMN : (M : ℂ) = (N : ℂ) * (m : ℂ) := by exact_mod_cast hm
+    calc (2 : ℂ) * Real.pi * Complex.I * (M : ℂ) / (N : ℂ)
+        = (2 * Real.pi * Complex.I) * ((M : ℂ) / (N : ℂ)) := by ring
+      _ = ((m : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by
+        rw [hMN, mul_div_cancel_left₀ _ hN_ne]; push_cast; ring
+
+/-- Computable count of generators `s ∈ S` with `prodAddChar a s ≠ 1`. -/
+@[expose] def prodCharMoveCount (n : Fin k → ℕ) (S : Multiset (∀ j : Fin k, ZMod (n j)))
+    (a : ∀ j : Fin k, ZMod (n j)) : ℕ :=
+  let moduli := List.ofFn n; let N := moduli.prod; let aL := tupleToNatList a
+  S.countP fun x ↦ !(prodCharEqOneBool N moduli aL (tupleToNatList x))
+
+theorem prodCharMoveCount_def (n : Fin k → ℕ) (S : Multiset (∀ j : Fin k, ZMod (n j)))
+    (a : ∀ j : Fin k, ZMod (n j)) :
+    prodCharMoveCount n S a =
+      S.countP fun x ↦ !(prodCharEqOneBool (List.ofFn n).prod (List.ofFn n)
+        (tupleToNatList a) (tupleToNatList x)) := by rfl
+
+theorem prodCharMoveCount_eq (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) (S : Multiset Γ)
+    (a : ∀ j : Fin k, ZMod (n j)) :
+    (prodCharMoveCount n (S.map e) a : ℝ) / (S.card : ℝ) =
+      charMoveProb S (decompAddChar e a) := by
+  classical
+  rw [charMoveProb_def, prodCharMoveCount]
+  have hsum : (S.map fun s ↦ if decompAddChar e a s ≠ 1 then (1 : ℝ) else 0).sum =
+      (((S.map e).countP fun x ↦
+        !(prodCharEqOneBool (List.ofFn n).prod (List.ofFn n)
+          (tupleToNatList a) (tupleToNatList x))) : ℝ) := by
+    induction S using Multiset.induction_on with
+    | empty => simp
+    | cons s S ih =>
+      have heq : decompAddChar e a s = 1 ↔
+          prodCharEqOneBool (List.ofFn n).prod (List.ofFn n)
+            (tupleToNatList a) (tupleToNatList (e s)) = true :=
+        decompAddChar_apply e a s ▸ prodAddChar_eq_one_iff_prodCharEqOneBool a (e s)
+      simp only [Multiset.map_cons, Multiset.sum_cons, Multiset.countP_cons]
+      by_cases h1 : decompAddChar e a s = 1
+      · simp only [ne_eq, h1, not_true_eq_false, ↓reduceIte, heq.mp h1, Bool.not_true,
+          Bool.false_eq_true, ih, zero_add, add_zero]
+      · have hb : prodCharEqOneBool (List.ofFn n).prod (List.ofFn n)
+            (tupleToNatList a) (tupleToNatList (e s)) = false :=
+          Bool.eq_false_iff.mpr (mt heq.mpr h1)
+        simp only [ne_eq, h1, not_false_eq_true, ↓reduceIte, hb, Bool.not_false, ih,
+          Nat.cast_add, Nat.cast_one]; ring
+  rw [← hsum, one_div, inv_mul_eq_div]
+  exact congrArg (· / (S.card : ℝ))
+    (congrArg Multiset.sum (Multiset.map_congr rfl fun _ _ ↦ by split_ifs <;> rfl))
+
+/-- Two ≤ `(List.ofFn n).prod` whenever `Γ` admits a valid Cayley multiset. -/
+theorem two_le_prod_ofFn_of_valid (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) {S : Multiset Γ}
+    (hS : IsValidCayleyMultiset S) : 2 ≤ (List.ofFn n).prod := by
+  have hnt : Nontrivial (∀ j : Fin k, ZMod (n j)) :=
+    @Function.Injective.nontrivial _ _ hS.nontrivial _ e.injective
+  have hcard : 2 ≤ Fintype.card (∀ j : Fin k, ZMod (n j)) := @Fintype.one_lt_card _ _ hnt
+  rwa [Fintype.card_pi, Finset.prod_congr rfl fun j _ ↦ ZMod.card (n j),
+    ← List.prod_ofFn] at hcard
+
+/-- Computable minimizing nontrivial frequency tuple on `∀ j : Fin k, ZMod (n j)`. -/
+@[expose] def explicitMinTuple (n : Fin k → ℕ) (S : Multiset (∀ j : Fin k, ZMod (n j))) :
+    ∀ j : Fin k, ZMod (n j) :=
+  let moduli := List.ofFn n
+  let idx := argminRange
+    (fun i ↦ prodCharMoveCount n S (natListToTuple n (mixedRadixDecode moduli i)))
+    1 (moduli.prod - 1)
+  natListToTuple n (mixedRadixDecode moduli idx)
+
+theorem explicitMinTuple_def (n : Fin k → ℕ) (S : Multiset (∀ j : Fin k, ZMod (n j))) :
+    explicitMinTuple n S = natListToTuple n (mixedRadixDecode (List.ofFn n)
+      (argminRange (fun i ↦ prodCharMoveCount n S
+        (natListToTuple n (mixedRadixDecode (List.ofFn n) i))) 1 ((List.ofFn n).prod - 1))) := by
+  rfl
+
+/-- Minimizing nontrivial character `χ_star` selected computably from `e` via `explicitMinTuple`. -/
 noncomputable def explicitMinChar (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) (S : Multiset Γ)
-    (hS : IsValidCayleyMultiset S) : AddChar Γ ℂ :=
-  decompAddChar e <| Classical.choose <| Finset.exists_min_image
-    ((Finset.univ : Finset (∀ j : Fin k, ZMod (n j))).erase 0)
-    (fun a ↦ charMoveProb S (decompAddChar e a)) (erase_zero_nonempty_of_valid e hS)
+    (_hS : IsValidCayleyMultiset S) : AddChar Γ ℂ :=
+  decompAddChar e (explicitMinTuple n (S.map e))
+
+theorem explicitMinChar_def (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) (S : Multiset Γ)
+    (hS : IsValidCayleyMultiset S) :
+    explicitMinChar e S hS = decompAddChar e (explicitMinTuple n (S.map e)) := by rfl
 
 /-- Explicit kernel cut `charKer (explicitMinChar e S hS)` from enumerating product characters. -/
 noncomputable def explicitKernelCut (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) (S : Multiset Γ)
     (hS : IsValidCayleyMultiset S) : Set Γ :=
   (charKer (explicitMinChar e S hS) : Set Γ)
 
+theorem mem_explicitKernelCut_iff (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) (S : Multiset Γ)
+    (hS : IsValidCayleyMultiset S) (x : Γ) :
+    x ∈ explicitKernelCut e S hS ↔ explicitMinChar e S hS x = 1 := by exact mem_charKer_iff
+
 /-- `explicitMinChar e S hS` is nontrivial (`≠ 1`). -/
 theorem explicitMinChar_ne_one (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) {S : Multiset Γ}
     (hS : IsValidCayleyMultiset S) : explicitMinChar e S hS ≠ 1 := by
-  have hmem := (Classical.choose_spec <| Finset.exists_min_image
-    ((Finset.univ : Finset (∀ j : Fin k, ZMod (n j))).erase 0)
-    (fun a ↦ charMoveProb S (decompAddChar e a)) (erase_zero_nonempty_of_valid e hS)).1
-  rw [explicitMinChar, ne_eq, decompAddChar_eq_one_iff]; exact (Finset.mem_erase.mp hmem).1
+  have h2 := two_le_prod_ofFn_of_valid e hS
+  have hpos : ∀ m ∈ List.ofFn n, 0 < m := fun m hm ↦ by
+    obtain ⟨j, _, rfl⟩ := List.mem_ofFn.mp hm; exact Nat.pos_of_ne_zero (NeZero.ne (n j))
+  set moduli := List.ofFn n
+  set idx := argminRange
+    (fun i ↦ prodCharMoveCount n (S.map e) (natListToTuple n (mixedRadixDecode moduli i)))
+    1 (moduli.prod - 1)
+  obtain ⟨h1, hlt, _⟩ := argminRange_spec
+    (fun i ↦ prodCharMoveCount n (S.map e) (natListToTuple n (mixedRadixDecode moduli i)))
+    1 (moduli.prod - 1)
+  have hlt' : idx < moduli.prod := by have := hlt (by omega); omega
+  rw [explicitMinChar, ne_eq, decompAddChar_eq_one_iff, explicitMinTuple]
+  intro hzero
+  have hlist : tupleToNatList (natListToTuple n (mixedRadixDecode moduli idx)) =
+      tupleToNatList (0 : ∀ j : Fin k, ZMod (n j)) := congrArg tupleToNatList hzero
+  rw [tupleToNatList_natListToTuple _ (by simp [moduli]) fun j ↦ by
+      simpa [moduli] using getD_mixedRadixDecode_lt moduli idx j.1 hpos (by simp [moduli])] at hlist
+  have hzero_list : tupleToNatList (0 : ∀ j : Fin k, ZMod (n j)) =
+      List.replicate moduli.length 0 :=
+    List.ext_getElem (by simp [tupleToNatList, moduli]) fun i _ _ ↦ by simp [tupleToNatList]
+  rw [hzero_list] at hlist
+  have henc := congrArg (mixedRadixEncode moduli) hlist
+  rw [mixedRadixEncode_mixedRadixDecode moduli idx hpos hlt', ← mixedRadixDecode_zero moduli,
+    mixedRadixEncode_mixedRadixDecode moduli 0 hpos (by omega)] at henc
+  omega
 
 /-- `explicitMinChar e S hS` minimizes `charMoveProb S` over all nontrivial characters on `Γ`. -/
 theorem explicitMinChar_min (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) {S : Multiset Γ}
@@ -1019,10 +1212,42 @@ theorem explicitMinChar_min (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) {S : Multise
     charMoveProb S (explicitMinChar e S hS) ≤ charMoveProb S χ := by
   obtain ⟨a, rfl⟩ := decompAddChar_surjective e χ
   have ha0 : a ≠ 0 := fun h0 ↦ hχ ((decompAddChar_eq_one_iff e).mpr h0)
-  exact (Classical.choose_spec <| Finset.exists_min_image
-    ((Finset.univ : Finset (∀ j : Fin k, ZMod (n j))).erase 0)
-    (fun b ↦ charMoveProb S (decompAddChar e b)) (erase_zero_nonempty_of_valid e hS)).2 a
-    (Finset.mem_erase.mpr ⟨ha0, Finset.mem_univ a⟩)
+  have h2 := two_le_prod_ofFn_of_valid e hS
+  have hpos : ∀ m ∈ List.ofFn n, 0 < m := fun m hm ↦ by
+    obtain ⟨j, _, rfl⟩ := List.mem_ofFn.mp hm; exact Nat.pos_of_ne_zero (NeZero.ne (n j))
+  set moduli := List.ofFn n
+  set aL := tupleToNatList a
+  have haL_len : aL.length = moduli.length := by simp [aL, tupleToNatList, moduli]
+  have haL_lt : ∀ j < moduli.length, aL.getD j 0 < moduli.getD j 0 := by
+    intro j hj
+    have hjk : j < k := by simpa [moduli] using hj
+    simp only [aL, tupleToNatList, moduli, List.getD_eq_getElem?_getD,
+      List.getElem?_ofFn, hjk, ↓reduceDIte, Option.getD_some]
+    exact ZMod.val_lt (a ⟨j, hjk⟩)
+  set ja := mixedRadixEncode moduli aL
+  have hja_lt : ja < moduli.prod := mixedRadixEncode_lt_prod moduli aL hpos haL_len haL_lt
+  have hja_ne0 : ja ≠ 0 := by
+    intro h0
+    have hdec := congrArg (mixedRadixDecode moduli) h0
+    rw [mixedRadixDecode_mixedRadixEncode moduli aL haL_len haL_lt,
+      mixedRadixDecode_zero] at hdec
+    apply ha0; ext j
+    have hj := congrArg (fun l : List ℕ ↦ l.getD j.1 0) hdec
+    simp only [aL, tupleToNatList, moduli, List.length_ofFn, List.getD_eq_getElem?_getD,
+      List.getElem?_ofFn, j.isLt, ↓reduceDIte, List.getElem?_replicate, Option.getD_some] at hj
+    exact ZMod.val_injective (n j) (by simpa using hj)
+  have hja_ge1 : 1 ≤ ja := Nat.one_le_iff_ne_zero.mpr hja_ne0
+  have hja_lt' : ja < 1 + (moduli.prod - 1) := by omega
+  obtain ⟨_, _, hmin⟩ := argminRange_spec
+    (fun i ↦ prodCharMoveCount n (S.map e) (natListToTuple n (mixedRadixDecode moduli i)))
+    1 (moduli.prod - 1)
+  have hcnt := hmin ja hja_ge1 hja_lt'
+  have hdec_a : natListToTuple n (mixedRadixDecode moduli ja) = a := by
+    rw [mixedRadixDecode_mixedRadixEncode moduli aL haL_len haL_lt]
+    exact natListToTuple_tupleToNatList a
+  rw [hdec_a] at hcnt
+  rw [explicitMinChar, ← prodCharMoveCount_eq e S, ← prodCharMoveCount_eq e S a]
+  exact div_le_div_of_nonneg_right (Nat.cast_le.mpr hcnt) (Nat.cast_nonneg _)
 
 /-- `explicitKernelCut e S hS` is a nontrivial cut in `Γ`. -/
 theorem isNontrivialCut_explicitKernelCut (e : Γ ≃+ ∀ j : Fin k, ZMod (n j)) {S : Multiset Γ}
@@ -1124,7 +1349,7 @@ theorem prime_vec_sparsestCut_div_glSDP_le_of_five_le {p k : ℕ} [Fact p.Prime]
     prime_vec_sparsestCut_div_glSDP_le_add_one_div_four (by omega) hS hconn⟩
 
 /-- Standard two-generator multiset `{e₀, e₁}` on `Fin 2 → ZMod 2` ($p = 2$). -/
-def f2SqCycleMultiset : Multiset (Fin 2 → ZMod 2) :=
+@[expose] def f2SqCycleMultiset : Multiset (Fin 2 → ZMod 2) :=
   Pi.single (0 : Fin 2) (1 : ZMod 2) ::ₘ Pi.single (1 : Fin 2) (1 : ZMod 2) ::ₘ 0
 
 /-- `f2SqCycleMultiset` is a valid loopless symmetric Cayley generator multiset. -/
@@ -1244,9 +1469,8 @@ theorem sSup_semimetric_cyclicAvg_ratio {r : ℕ} [NeZero r] (hr : 2 ≤ r) :
     ⟨cutMetric (halfCircleZMod r), (isGLFeasible_cutMetric _).isSemimetric,
       (expect_cutMetric_halfCircleZMod_one hr).2,
       (cutMetric_halfCircleZMod_cyclicAvg_ratio hr).symm⟩
-  refine le_antisymm (csSup_le ⟨avgCycleDist r, hd₀_mem⟩ ?_) (le_csSup ⟨avgCycleDist r, ?_⟩ hd₀_mem)
-  · rintro q ⟨d, hd, hden, rfl⟩; exact semimetric_cyclicAvg_ratio_le hd hden
-  · rintro q ⟨d, hd, hden, rfl⟩; exact semimetric_cyclicAvg_ratio_le hd hden
+  refine le_antisymm (csSup_le ⟨_, hd₀_mem⟩ ?_) (le_csSup ⟨avgCycleDist r, ?_⟩ hd₀_mem) <;>
+    · rintro q ⟨d, hd, hden, rfl⟩; exact semimetric_cyclicAvg_ratio_le hd hden
 
 /-- Exact supremum of the cyclic averaging ratio over Goemans–Linial feasible metrics on
 `ZMod r` (`2 ≤ r`). -/
@@ -1261,9 +1485,8 @@ theorem sSup_glFeasible_cyclicAvg_ratio {r : ℕ} [NeZero r] (hr : 2 ≤ r) :
     ⟨cutMetric (halfCircleZMod r), isGLFeasible_cutMetric _,
       (expect_cutMetric_halfCircleZMod_one hr).2,
       (cutMetric_halfCircleZMod_cyclicAvg_ratio hr).symm⟩
-  refine le_antisymm (csSup_le ⟨avgCycleDist r, hd₀_mem⟩ ?_) (le_csSup ⟨avgCycleDist r, ?_⟩ hd₀_mem)
-  · rintro q ⟨d, hd, hden, rfl⟩; exact semimetric_cyclicAvg_ratio_le hd.isSemimetric hden
-  · rintro q ⟨d, hd, hden, rfl⟩; exact semimetric_cyclicAvg_ratio_le hd.isSemimetric hden
+  refine le_antisymm (csSup_le ⟨_, hd₀_mem⟩ ?_) (le_csSup ⟨avgCycleDist r, ?_⟩ hd₀_mem) <;>
+    · rintro q ⟨d, hd, hden, rfl⟩; exact semimetric_cyclicAvg_ratio_le hd.isSemimetric hden
 
 end AlphaOptimal
 

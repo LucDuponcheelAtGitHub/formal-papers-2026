@@ -1,13 +1,15 @@
 # Large Sets of Mutually Orthogonal Quantum Latin Squares
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Large sets of mutually orthogonal quantum Latin squares* by Simeon Ball
-and Robin Simoens (`arXiv:2607.12933v1`), inside `namespace Papers.arxiv_2607_12933`.
+and Robin Simoens (`arXiv:2607.12933v2`), inside `namespace Papers.arxiv_2607_12933`.
 
 ## Formalization Notes
 
 The notes below record two compiled-source statement discrepancies and edge-case clarifications
 encountered while formalizing Simeon Ball and Robin Simoens, *Large sets of mutually orthogonal
-quantum Latin squares* (`arXiv:2607.12933v1`, `large_sets_of_MOQLS.tex`), together with their
+quantum Latin squares* (`arXiv:2607.12933v2`, `large_sets_of_MOQLS.tex`), together with their
 compiling counterexample and formalization repairs under standard Lean axioms.
 
 ### 1. Multiplication Order in the Slope Square $\Phi^{(m)}$ Over Non-Commutative Frobenius Rings
@@ -80,7 +82,7 @@ compiling counterexample and formalization repairs under standard Lean axioms.
 - **Title**: *Large sets of mutually orthogonal quantum Latin squares*
 - **Author(s)**: Simeon Ball, Robin Simoens
 - **Copyright**: Copyright © 2026 Simeon Ball, Robin Simoens (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.12933 (`arXiv:2607.12933`, formalized version `arXiv:2607.12933v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2607.12933 (`arXiv:2607.12933`, formalized version `arXiv:2607.12933v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -88,7 +90,7 @@ compiling counterexample and formalization repairs under standard Lean axioms.
 ## Scope & Conditional Hypotheses
 
 - **Unconditional main results and supporting theorems**: Every new theorem, lemma, construction,
-  corollary, and example of `arXiv:2607.12933v1` — together with the classical literature results
+  corollary, and example of `arXiv:2607.12933v2` — together with the classical literature results
   invoked in its proofs — is proved unconditionally in `Papers.arxiv_2607_12933` and its
   supporting `PaperLib` modules:
   - Classicality of $(n - 1)$-MOQLS of order $n$ and $M(n) \le n - 2$

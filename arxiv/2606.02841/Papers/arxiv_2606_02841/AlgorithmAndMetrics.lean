@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2606_02841.CoherentMatrices
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
 # Coherence Regularization Algorithm (`Coh`) and Interpretability Metrics
@@ -66,8 +66,7 @@ metrics of `arXiv:2606.02841v1`:
 
 ## Source correspondence
 
-* `main.tex`, Section 4 (`\label{sec:alg}`, Algorithm 1
-  `\label{alg:coh}`, lines 335--377) & Appendix A (`\label{sec:ap}`, lines 624--675).
+* `main.tex`, Section 4 (Algorithm 1, lines 335--377) & Appendix A (lines 624--675).
 * `main.tex`, Section 5.1 (lines 406--439).
 -/
 
@@ -664,18 +663,23 @@ theorem compScore_eq_one_iff [NeZero K] (hK : 2 ≤ K) (label : Fin m → Fin K)
     exact le_antisymm (maxComponentActivation_le_sum label hc_nonneg)
       (hk ▸ componentActivation_le_maxComponentActivation label c k)
 
-/-- If every component has uniform activation $\frac{1}{K} \sum_i c_i$, then the component score
-is $0$. -/
-theorem compScore_eq_zero_of_uniform [NeZero K] (label : Fin m → Fin K) {c : Fin m → ℝ}
-    (hc_pos : 0 < ∑ i : Fin m, c i)
+/-- For $K \ge 2$, if every component has uniform activation $\frac{1}{K} \sum_i c_i$, then the
+component score is $0$. -/
+theorem compScore_eq_zero_of_uniform [NeZero K] (hK : 2 ≤ K) (label : Fin m → Fin K)
+    {c : Fin m → ℝ} (hc_pos : 0 < ∑ i : Fin m, c i)
     (hunif : ∀ k : Fin K, componentActivation label c k = (∑ i : Fin m, c i) / (K : ℝ)) :
     compScore label c = 0 := by
+  have hK_ne : (K : ℝ) - 1 ≠ 0 := by
+    have : (2 : ℝ) ≤ (K : ℝ) := Nat.ofNat_le_cast.mpr hK
+    linarith
   have hmax : maxComponentActivation label c = (∑ i : Fin m, c i) / (K : ℝ) := by
     refine le_antisymm
       (Finset.sup'_le Finset.univ_nonempty (componentActivation label c)
         (fun k _ ↦ le_of_eq (hunif k)))
       (div_le_maxComponentActivation label c)
-  rw [compScore, hmax, div_right_comm, div_self (ne_of_gt hc_pos), sub_self, mul_zero]
+  rw [compScore, mul_eq_zero,
+    or_iff_right (div_ne_zero (Nat.cast_ne_zero.mpr (NeZero.ne K)) hK_ne),
+    hmax, div_right_comm, div_self (ne_of_gt hc_pos), sub_self]
 
 /-- For $K \ge 2$ and positive total activation $\sum_i c_i > 0$, the component score vanishes iff
 every component has uniform activation $\frac{1}{K} \sum_i c_i$. -/
@@ -683,7 +687,7 @@ theorem compScore_eq_zero_iff [NeZero K] (hK : 2 ≤ K) (label : Fin m → Fin K
     (hc_pos : 0 < ∑ i : Fin m, c i) :
     compScore label c = 0 ↔
       ∀ k : Fin K, componentActivation label c k = (∑ i : Fin m, c i) / (K : ℝ) := by
-  refine ⟨fun h ↦ ?_, compScore_eq_zero_of_uniform label hc_pos⟩
+  refine ⟨fun h ↦ ?_, compScore_eq_zero_of_uniform hK label hc_pos⟩
   have hK_real : (2 : ℝ) ≤ (K : ℝ) := Nat.ofNat_le_cast.mpr hK
   have hK_ne : (K : ℝ) ≠ 0 := by linarith
   have hK_sub_ne : (K : ℝ) - 1 ≠ 0 := by linarith
@@ -782,16 +786,16 @@ theorem mrl180_eq_one_of_single_angle {θ : Fin m → ℝ} {c : Fin m → ℝ}
   rw [mrl180_eq_mrl_two_mul]
   exact mrl_eq_one_of_single_angle hc_nonneg hc_pos (fun i hi ↦ by rw [hθ i hi])
 
-/-- Antipodal cancellation in standard $\mathrm{MRL}$: a feature firing with equal weights $a$ at
-antipodal angles $\theta_0$ and $\theta_0 + \pi$ has $\mathrm{MRL} = 0$. -/
-theorem mrl_antipodal_pair_eq_zero (θ₀ a : ℝ) :
+/-- Antipodal cancellation in standard $\mathrm{MRL}$: a feature firing with equal positive weights
+$a > 0$ at antipodal angles $\theta_0$ and $\theta_0 + \pi$ has $\mathrm{MRL} = 0$. -/
+theorem mrl_antipodal_pair_eq_zero (θ₀ : ℝ) {a : ℝ} (ha : 0 < a) :
     mrl ![θ₀, θ₀ + Real.pi] ![a, a] = 0 := by
   rw [mrl, Fin.sum_univ_two, Fin.sum_univ_two]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   have hexp : Complex.exp (((θ₀ + Real.pi : ℝ) : ℂ) * Complex.I) =
       -Complex.exp ((θ₀ : ℂ) * Complex.I) := by
     push_cast; rw [add_mul, Complex.exp_add, Complex.exp_pi_mul_I, mul_neg_one]
-  rw [hexp, mul_neg, add_neg_cancel, norm_zero, zero_div]
+  rw [hexp, mul_neg, add_neg_cancel, norm_zero, div_eq_iff (by linarith : a + a ≠ 0), zero_mul]
 
 /-- Antipodal selectivity in $\mathrm{MRL}_{180}$: a feature firing with equal positive weights
 $a > 0$ at antipodal angles $\theta_0$ and $\theta_0 + \pi$ achieves $\mathrm{MRL}_{180} = 1$. -/

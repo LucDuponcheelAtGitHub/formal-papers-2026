@@ -1,6 +1,8 @@
-# Formalization of `arXiv:2602.19760v7`
+# Formalization of `arXiv:2602.19760v3`
 
-Lean 4 formalization of Erich Novak and Friedrich Pillichshammer, *Extreme $L_p$ discrepancy, numerical integration and the curse of dimensionality* (`arXiv:2602.19760v7`, `tractvscurse_v7.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Erich Novak and Friedrich Pillichshammer, *Extreme $L_p$ discrepancy, numerical integration and the curse of dimensionality* (`arXiv:2602.19760v3`, `tractvscurse_v7.tex`).
 
 ## Scope
 
@@ -9,7 +11,7 @@ Lean 4 formalization of Erich Novak and Friedrich Pillichshammer, *Extreme $L_p$
 
 ## Formalization Notes
 
-- **Endpoint $p = \infty$ extreme discrepancy (`tractvscurse_v7.tex`, Section 2, `arXiv:2602.19760v7`):** In Section 2, the paper writes $L_{\infty,N}^{\mathrm{ext}}(\mathcal{P}) := \sup_{(\boldsymbol{a},\boldsymbol{b}) \in \mathbb{D}_d} |\Delta_{\mathcal{P}}([\boldsymbol{a},\boldsymbol{b}))|$ using a pointwise supremum over $\mathbb{D}_d$, while the proof of Theorem 2 (`thm:main`, Section 3) identifies $e(Q_{\mathcal{P},\mathcal{A}}; F_{d,1})$ with the essential supremum $\|\Delta_{\mathcal{P},\mathcal{A}}\|_{L_\infty(\mathbb{D}_d)}$. When a point $\boldsymbol{x}_k \in [0, 1)^d$ has a zero coordinate $x_{k,j} = 0$, the half-open test boxes $[\boldsymbol{a},\boldsymbol{b})$ with $a_j = 0$ form a Lebesgue-null hyperplane on which $\mathbf{1}_{[\boldsymbol{a},\boldsymbol{b})}(\boldsymbol{x}_k)$ jumps, so the pointwise supremum can strictly exceed the $L_\infty(\mathbb{D}_d)$ essential supremum and $e(Q_{\mathcal{P},\mathcal{A}}; F_{d,1})$. In `Papers/arxiv-2602.19760/EndpointDiscrepancy.lean`, we prove two explicit counterexamples in $[0, 1)^d$ (`exists_weighted_boundary_duality_gap` in 1D with $x_0 = 0, c_0 = 2$ giving $1 < 2$, and `exists_qmc_boundary_duality_gap` in 2D with distinct QMC points $x_0 = (0, 1/2), x_1 = (1/2, 1/2)$ giving $1/2 < 1$), formalize the sharp interior repair showing equality `worstCaseError d 1 pts weights = extremeLpDiscrepancy ⊤ pts weights = pointwiseLinfExtremeDiscrepancy pts weights` for all $\mathcal{P} \subseteq (0, 1)^d$ (`extremeLpDiscrepancy_top_eq_pointwiseLinf`, `worstCaseError_one_eq_pointwiseLinf_of_mem_Ioo`, and non-vacuity witness `exists_interior_pointSet_agreement`), and use the $L_\infty(\mathbb{D}_d)$ essential-supremum discrepancy `extremeLpDiscrepancy ⊤` throughout `Duality.lean` so Theorem 2, Corollary 1, and Corollary 2 hold cleanly for all $\mathcal{P} \subseteq [0, 1)^d$.
+- **Endpoint $p = \infty$ extreme discrepancy (`tractvscurse_v7.tex`, Section 2, `arXiv:2602.19760v3`):** In Section 2, the paper writes $L_{\infty,N}^{\mathrm{ext}}(\mathcal{P}) := \sup_{(\boldsymbol{a},\boldsymbol{b}) \in \mathbb{D}_d} |\Delta_{\mathcal{P}}([\boldsymbol{a},\boldsymbol{b}))|$ using a pointwise supremum over $\mathbb{D}_d$, while the proof of Theorem 2 (`thm:main`, Section 3) identifies $e(Q_{\mathcal{P},\mathcal{A}}; F_{d,1})$ with the essential supremum $\|\Delta_{\mathcal{P},\mathcal{A}}\|_{L_\infty(\mathbb{D}_d)}$. When a point $\boldsymbol{x}_k \in [0, 1)^d$ has a zero coordinate $x_{k,j} = 0$, the half-open test boxes $[\boldsymbol{a},\boldsymbol{b})$ with $a_j = 0$ form a Lebesgue-null hyperplane on which $\mathbf{1}_{[\boldsymbol{a},\boldsymbol{b})}(\boldsymbol{x}_k)$ jumps, so the pointwise supremum can strictly exceed the $L_\infty(\mathbb{D}_d)$ essential supremum and $e(Q_{\mathcal{P},\mathcal{A}}; F_{d,1})$. In `Papers/arxiv-2602.19760/EndpointDiscrepancy.lean`, we prove two explicit counterexamples in $[0, 1)^d$ (`exists_weighted_boundary_duality_gap` in 1D with $x_0 = 0, c_0 = 2$ giving $1 < 2$, and `exists_qmc_boundary_duality_gap` in 2D with distinct QMC points $x_0 = (0, 1/2), x_1 = (1/2, 1/2)$ giving $1/2 < 1$), formalize the sharp interior repair showing equality `worstCaseError d 1 pts weights = extremeLpDiscrepancy ⊤ pts weights = pointwiseLinfExtremeDiscrepancy pts weights` for all $\mathcal{P} \subseteq (0, 1)^d$ (`extremeLpDiscrepancy_top_eq_pointwiseLinf`, `worstCaseError_one_eq_pointwiseLinf_of_mem_Ioo`, and non-vacuity witness `exists_interior_pointSet_agreement`), and use the $L_\infty(\mathbb{D}_d)$ essential-supremum discrepancy `extremeLpDiscrepancy ⊤` throughout `Duality.lean` so Theorem 2, Corollary 1, and Corollary 2 hold cleanly for all $\mathcal{P} \subseteq [0, 1)^d$.
 
 ## Source & Attribution
 
@@ -25,7 +27,7 @@ Lean 4 formalization of Erich Novak and Friedrich Pillichshammer, *Extreme $L_p$
 
 | Module | Role |
 |---|---|
-| `Papers/arxiv-2602.19760.lean` | Public root export re-exporting all nine modules for `arXiv:2602.19760v7`. |
+| `Papers/arxiv-2602.19760.lean` | Public root export re-exporting all nine modules for `arXiv:2602.19760v3`. |
 | `Papers/arxiv-2602.19760/Defs.lean` | Simplex domain $\mathbb{D}_d$, half-open boxes, local and extreme $L_p$ discrepancies, box operator $T_d$, space $F_{d,q}$, box norm, quadrature error, minimal errors/discrepancies, and complexity functions. |
 | `Papers/arxiv-2602.19760/Duality.lean` | Exact initial extreme $L_p$ discrepancy, norm/boundary/$L_q$ properties of $T_d$ (Remarks 1–2), Theorem 2 (`thm:main`), Corollary 1 (`cor1`), Proposition 3 (`pr:wc:fct`), and Corollary 2 (`cor2`). |
 | `Papers/arxiv-2602.19760/EndpointDiscrepancy.lean` | Pointwise $L_\infty$ extreme discrepancy (`pointwiseLinfExtremeDiscrepancy`), interior $(0, 1)^d$ agreement, non-vacuity witness, and 1D weighted / 2D distinct-point QMC boundary counterexamples. |
@@ -38,7 +40,7 @@ Lean 4 formalization of Erich Novak and Friedrich Pillichshammer, *Extreme $L_p$
 
 ## Verification Status
 
-Built and audited against `arXiv:2602.19760v7` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, passing scoped `lake build`, `runLinter --no-build`, `module-system`, static hygiene checks, and dual-pass audits.
+Built and audited against `arXiv:2602.19760v3` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, passing scoped `lake build`, `runLinter --no-build`, `module-system`, static hygiene checks, and dual-pass audits.
 
 ## Paper-to-Lean Fidelity Table
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas R. Harvey, "What Neural Network
-   Field Theory Can and Cannot Realise on a Computer", arXiv:2608.21523 (v1),
+   Field Theory Can and Cannot Realise on a Computer", arXiv:2608.21523 (v2),
    https://arxiv.org/abs/2608.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 
 This module formalizes Steps 1 and 2 of the proof of Theorem 2.1 (`\label{thm:main}`) in
 Appendix A (`\label{app:proof}`) of Thomas R. Harvey, *What Neural Network Field Theory Can and
-Cannot Realise on a Computer* (`arXiv:2608.21523v1`).
+Cannot Realise on a Computer* (`arXiv:2608.21523v2`).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from: Ivan Kaygorodov, Abror Khudoyberdiyev, Zarina
 Shermatova,
 "Quasi-derivations of Block Lie algebras $\mathcal{B}(q)$",
-arXiv:2610.12481 (v1), https://arxiv.org/abs/2610.12481.
+arXiv:2610.12481 (v2), https://arxiv.org/abs/2610.12481.
 Original paper copyright (c) 2026 the author(s), licensed under CC0 1.0
 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties
 (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
@@ -36,7 +36,7 @@ three per-shift uniqueness engines (shifts `(0, 0)`, `(0, b)` with `b ≠ 0`, an
 
 ## Source correspondence
 
-* `QdBq.tex` (`arXiv:2610.12481v1`):
+* `QdBq.tex` (`arXiv:2610.12481v2`):
   - General constraint (`QdBq.tex:215-218`): `qder_coeff_constraint`.
   - Remark (`QdBq.tex:220-222`): `homogeneousComp`, `isQuasiDerivationWith_homogeneousComp`.
   - Per-shift elimination steps in Theorems 7, 8, 9 (`QdBq.tex:240-585`):

@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 Formalizes all necessity counterexamples, the combined necessity theorems for the real and complex
 Cartwright–McMullen characterizations, the nonnegative order-reparametrization rigidity theorem,
 and the Aczél–Erdős non-existence corollary for positive Hamel bases from *Characterizations of
-fractional operators via integral transforms* (`arXiv:2604.00714v1`) by Daniel Cao Labora and Marc
+fractional operators via integral transforms* (`arXiv:2604.00714v2`) by Daniel Cao Labora and Marc
 Jornet, proved in Lean with standard Lean axioms.
 
 ## Main declarations

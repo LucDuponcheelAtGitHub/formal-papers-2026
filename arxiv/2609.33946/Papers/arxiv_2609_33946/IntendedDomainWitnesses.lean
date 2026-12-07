@@ -36,7 +36,7 @@ Cutting Plane Algorithm for Chance-Constrained Programs with Finite Support* (`a
   `exists_nondegenerate_recourseShiftedCut_witness_fin_two`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -188,6 +188,7 @@ theorem exists_nondegenerate_submodularCut_witness_fin_three :
     · fin_cases k <;> norm_num [β_feas, βbar, rβ, Prod.snd_sum, Fin.sum_univ_two]
   have hfeas_det :
       IsDetEquivFeasible X (fun ω ↦ nonRecourseScenarioSet A (b ω)) p ε x_feas β_feas := by
+    simp only [isDetEquivFeasible_iff, mem_nonRecourseScenarioSet_iff]
     refine ⟨by norm_num [X, x_feas], fun ω ↦ by fin_cases ω <;> simp [β_feas], fun ω h0 k ↦ ?_,
       by norm_num [p, β_feas, ε, Fin.sum_univ_three]⟩
     fin_cases k
@@ -277,6 +278,7 @@ theorem exists_nondegenerate_modularCut_witness_fin_three :
       norm_num [x_feas, xbar, rx, Prod.fst_sum, Fin.sum_univ_two]
     · fin_cases k <;> norm_num [β_feas, βbar, rβ, Prod.snd_sum, Fin.sum_univ_two]
   have hfeas_det : IsDetEquivFeasible X P_scen p ε x_feas β_feas := by
+    simp only [isDetEquivFeasible_iff, P_scen, mem_nonRecourseScenarioSet_iff]
     refine ⟨by norm_num [X, x_feas], fun ω ↦ by fin_cases ω <;> simp [β_feas], fun ω h0 k ↦ ?_,
       by norm_num [p, β_feas, ε, Fin.sum_univ_three]⟩
     fin_cases k
@@ -285,7 +287,7 @@ theorem exists_nondegenerate_modularCut_witness_fin_three :
     · norm_num [β_feas] at h0
     · norm_num [P_scen, A, x_feas, b]
   have hcut := modularIntersectionCut_valid_and_violated (X := X) (P_scen := P_scen) hp_nn
-    hmin.1 hlt hnn hrep hqbar0
+    (isMinimalProbCover_iff.mp hmin).1 hlt hnn hrep hqbar0
   exact ⟨X, P_scen, p, ε, K, xbar, βbar, P, rx, rβ, φ, x_feas, β_feas, hp_prob,
     by norm_num [p, Fin.sum_univ_three], by norm_num [ε], by norm_num [ε], by norm_num [p],
     hmin, hlt, hnn, hrep, hqbar0, hfeas_P, hfeas_det, hcut.1, hcut.2⟩
@@ -417,7 +419,7 @@ theorem exists_nondegenerate_recourseShiftedCut_witness_fin_two :
     have hmul : t * (r 0 - r 1) = -2 := by simp [t, div_mul_cancel₀ _ hr_neg.ne]
     rw [hmul] at ht
     fin_cases ω <;> norm_num [rhs] at ht
-  have hα_dual : α ∈ dualCone (C : Set (Fin 2 → ℝ)) := fun r hr ↦ by
+  have hα_dual : α ∈ dualCone (C : Set (Fin 2 → ℝ)) := mem_dualCone_iff.mpr fun r hr ↦ by
     change 0 ≤ r 0 - r 1 at hr
     have hdot : α ⬝ᵥ r = r 0 - r 1 := by
       simp [α, dotProduct, Fin.sum_univ_two, sub_eq_add_neg]
@@ -500,6 +502,7 @@ theorem exists_nondegenerate_recourseShiftedCut_witness_fin_two :
   have hfeas_G :
       (x_feas, β_feas) ∈ recourseChanceSet Xbar (fun ω ↦ recourseScenarioSet (T ω) (W ω) (rhs ω))
         p ε := by
+    rw [mem_recourseChanceSet_iff, isDetEquivFeasible_iff]
     refine ⟨fun j ↦ by fin_cases j <;> norm_num [x_feas], fun ω ↦ by fin_cases ω <;> simp [β_feas],
       fun ω h0 ↦ ?_, by norm_num [p, β_feas, ε, Fin.sum_univ_two]⟩
     fin_cases ω

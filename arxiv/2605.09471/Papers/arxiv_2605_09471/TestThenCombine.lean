@@ -42,9 +42,9 @@ concentration lemma in `Papers/arxiv_2605_09471/TestThenCombineDefs.lean`:
 ## Source correspondence
 
 - `JMLR-sections/adaptable-config.tex`:
-  - `\label{eq:test-then-combine}`: `testThenCombineThreshold`, `testThenCombineSet`,
+  - Eq. (4.8): `testThenCombineThreshold`, `testThenCombineSet`,
     `testThenCombineEstimator`, `measurable_testThenCombineEstimator`.
-  - `\label{thm:adaptation-test-then-combine}`:
+  - Theorem 23:
     `testThenCombine_unscaled_threshold_counterexample`,
     `testThenCombine_missing_log_kappa_counterexample`, `testThenCombineCalibScale`,
     `testThenCombineCalibSep`, `testThenCombineCalibMSEConst`,
@@ -53,16 +53,18 @@ concentration lemma in `Papers/arxiv_2605_09471/TestThenCombineDefs.lean`:
 ## Formalization notes
 
 See `Papers/arxiv_2605_09471/TestThenCombineDefs.lean` for notes on
-`\label{lemma:minimizer-iff-bias-1}` and `\mathcal{P}'`. In `\label{eq:test-then-combine}` and
-`\label{thm:adaptation-test-then-combine}` (`adaptable-config.tex:635,640-650`), the source omits
+Lemma 20 and `\mathcal{P}'`. In Eq. (4.8) and
+Theorem 23 (`adaptable-config.tex:635,640-650`), the source omits
 (a) the threshold multiplier `c₁(Cτ) ≥ 9` (`testThenCombine_unscaled_threshold_counterexample` at
-`thr_scale = 1`, `d = 100`, `n = ![2, 2]`),
+`thr_scale = 1`, `d = 100`, `n = ![2, 2]`, `τ = 1 / 10`, satisfying `d * τ^2 / n₀ = 1 / 2 ≤ 1`) and
 (b) the `√(log (n₀ ∨ n_k))` factor in the separation constant `κ`
-(`testThenCombine_missing_log_kappa_counterexample` at `κ = 3 * √α`), and (c) the small-noise
-condition `d * τ^2 / n₀ ≤ 1` needed for the `log(m * N_total / (d * τ^2))` lower bound on `α`
-when `τ` grows with `m`. The repaired theorems `testThenCombine_recovery_prob_ge` and
-`testThenCombine_mse_le` supply explicit calibrated `testThenCombineCalibScale` and
-`testThenCombineCalibSep` and prove both results under standard Lean axioms.
+(`testThenCombine_missing_log_kappa_counterexample` at `κ = 3 * √α` with `25 ≤ N`, satisfying
+`h ∈ [0, 1]^1` and `d * τ^2 / n₀ ≤ 1`). In Theorem 23, `testThenCombine_mse_le` also carries the
+standing target-noise assumption `d * τ^2 / n₀ ≤ 1` from `setup_v3.tex:69` explicitly as `hqual`
+so that `log(m * N_total / (d * τ^2))` is well-calibrated for the lower bound on `α`. The repaired
+theorems `testThenCombine_recovery_prob_ge` and `testThenCombine_mse_le` supply explicit calibrated
+`testThenCombineCalibScale` and `testThenCombineCalibSep` and prove both results under standard
+Lean axioms.
 -/
 
 public section
@@ -98,7 +100,7 @@ theorem testThenCombineThreshold_apply (thr_scale : ℝ) (d n₀ n_k : ℕ) (τ 
       thr_scale * τ * Real.sqrt ((d : ℝ) * α * Real.log (max (n₀ : ℝ) (n_k : ℝ)) /
         (min (n₀ : ℝ) (n_k : ℝ))) := by rfl
 
-/-- Data-driven surviving domain set `\widehat S` (`\label{eq:test-then-combine}`,
+/-- Data-driven surviving domain set `\widehat S` (Eq. (4.8),
 `adaptable-config.tex:635`). -/
 def testThenCombineSet (thr_scale : ℝ) (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ α : ℝ)
     (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) : Finset (Fin (m + 1)) :=
@@ -139,7 +141,7 @@ theorem succ_mem_testThenCombineSet_iff (thr_scale : ℝ) (d m : ℕ) (n : Fin (
   · obtain rfl := Fin.succ_injective _ hjk; exact (Finset.mem_filter.mp hj).2
 
 /-- Elimination-based test-then-combine estimator `\widehat \theta_0`
-(`\label{eq:test-then-combine}`, `adaptable-config.tex:635`). -/
+(Eq. (4.8), `adaptable-config.tex:635`). -/
 def testThenCombineEstimator (thr_scale : ℝ) (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ α : ℝ)
     (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   oracleSubsetWeightedEstimator n (testThenCombineSet thr_scale d m n τ α ω) ω
@@ -296,36 +298,41 @@ private lemma separatedTransferClass_diff_norm_tail {d m : ℕ} (hd : 1 ≤ d)
   rw [hβ2]; dsimp [nmin]; field_simp [hnmin_pos.ne', hτ.ne']; ring
 
 /-- **Note witness A**: with literal unscaled threshold (`thr_scale = 1`),
-`α = 1`, `Cτ = 1`, `τ = 1`, `m = 1`, `d = 100`, `n = ![2, 2]`, `S = Finset.univ`, `h = 0`, and
-independent `N(0, (1/2) I)` coordinate means, `‖ω 1 - ω 0‖^2 ~ χ²_100` has mean `100` and
-variance `200` while the squared threshold is `50 * log 2 < 35`, so Chebyshev forces recovery
-probability below `1 - 1 / 2^100`. -/
+`α = 1`, `Cτ = 1`, `τ = 1 / 10`, `m = 1`, `d = 100`, `n = ![2, 2]` (so `d * τ^2 / n₀ = 1 / 2 ≤ 1`),
+`S = Finset.univ`, `h = 0 ∈ [0, 1]^1`, and independent `N(0, (1/200) I)` coordinate means,
+`100 * ‖ω 1 - ω 0‖^2 ~ χ²_100` has mean `100` and variance `200` while `100` times the squared
+threshold is `50 * log 2 < 35`, so Chebyshev forces recovery probability below `1 - 1 / 2^100`. -/
 theorem testThenCombine_unscaled_threshold_counterexample :
     let n : Fin 2 → ℕ := ![2, 2]
     let S : Finset (Fin 2) := Finset.univ
     let h : Fin 1 → ℝ := 0
+    let τ : ℝ := 1 / 10
     let P : Measure (Fin 2 → EuclideanSpace ℝ (Fin 100)) :=
       Measure.pi fun _ ↦ multivariateGaussian 0
-        ((1 / 2 : ℝ) • (1 : Matrix (Fin 100) (Fin 100) ℝ))
-    h ∈ configSetH 100 1 S n 1 ∧
-      P ∈ separatedTransferClass 100 1 S h n 1 1 3 ∧
-      P.real {ω | testThenCombineSet 1 100 1 n 1 1 ω = S} <
+        ((1 / 200 : ℝ) • (1 : Matrix (Fin 100) (Fin 100) ℝ))
+    (∀ k : Fin 1, 0 ≤ h k ∧ h k ≤ 1) ∧
+      ((100 : ℝ) * τ ^ 2 / (n 0 : ℝ) ≤ 1) ∧
+      h ∈ configSetH 100 1 S n τ ∧
+      P ∈ separatedTransferClass 100 1 S h n τ 1 3 ∧
+      P.real {ω | testThenCombineSet 1 100 1 n τ 1 ω = S} <
         1 - (1 : ℝ) / (n 0 : ℝ) ^ ((1 : ℝ) * (100 : ℝ)) := by
-  intro n S h P
-  have hh_mem : h ∈ configSetH 100 1 S n 1 := by
+  intro n S h τ P
+  have hh_unit : ∀ k : Fin 1, 0 ≤ h k ∧ h k ≤ 1 := fun _ ↦ ⟨le_rfl, zero_le_one⟩
+  have hqual : (100 : ℝ) * τ ^ 2 / (n 0 : ℝ) ≤ 1 := by norm_num [n, τ]
+  have hh_mem : h ∈ configSetH 100 1 S n τ := by
     rw [mem_configSetH_iff, ite_eq_right_iff.mpr fun h0 ↦ absurd h0 (by decide)]
     exact ⟨{0}, 0, (mem_configSetH_T_iff _ _ _ _ _ _ _ _).mpr ⟨Finset.mem_singleton_self 0,
       ⟨Finset.subset_univ _, fun hs ↦ absurd (hs (Finset.mem_univ 1)) (by decide)⟩, le_rfl,
       by positivity, fun k ↦ ⟨le_rfl, fun hk ↦ absurd hk (by simp), fun _ ↦ rfl,
         fun hn ↦ absurd (Finset.mem_univ k.succ) hn⟩⟩⟩
-  have hP_sep : P ∈ separatedTransferClass 100 1 S h n 1 1 3 := by
+  have hP_sep : P ∈ separatedTransferClass 100 1 S h n τ 1 3 := by
     rw [show P = Measure.pi fun k : Fin 2 ↦
-        multivariateGaussian 0 ((1 ^ 2 / (n k : ℝ)) • (1 : Matrix (Fin 100) (Fin 100) ℝ)) from
-      congrArg Measure.pi (funext fun k ↦ by fin_cases k <;> norm_num [n])]
-    exact pi_multivariateGaussian_mem_separatedTransferClass zero_lt_one (by norm_num)
+        multivariateGaussian 0 ((τ ^ 2 / (n k : ℝ)) • (1 : Matrix (Fin 100) (Fin 100) ℝ)) from
+      congrArg Measure.pi (funext fun k ↦ by fin_cases k <;> norm_num [n, τ])]
+    exact pi_multivariateGaussian_mem_separatedTransferClass (by norm_num [τ]) (by norm_num)
       (by norm_num) (fun k ↦ by fin_cases k <;> decide) (fun _ _ ↦ by simp [h])
       (fun k hk ↦ absurd (Finset.mem_univ k.succ) hk)
-  let gcov : Matrix (Fin 100) (Fin 100) ℝ := (1 / 2 : ℝ) • 1
+  let gcov : Matrix (Fin 100) (Fin 100) ℝ := (1 / 200 : ℝ) • 1
   have hgcov_psd : gcov.PosSemidef := Matrix.PosSemidef.one.smul (by norm_num)
   have hlaw_eval : ∀ k : Fin 2, HasLaw (fun ω ↦ ω k) (multivariateGaussian 0 gcov) P := fun k ↦
     ⟨(measurable_pi_apply k).aemeasurable, (measurePreserving_eval _ k).map_eq⟩
@@ -339,21 +346,37 @@ theorem testThenCombine_unscaled_threshold_counterexample :
         TauCeti.Probability.map_add_smul_multivariateGaussian 0 hgcov_psd 0 (-1)]
       simp [gcov]⟩
   have hlaw_diff : HasLaw (fun ω ↦ ω 1 - ω 0)
-      (multivariateGaussian 0 (1 : Matrix (Fin 100) (Fin 100) ℝ)) P := by
+      (multivariateGaussian 0 ((1 / 100 : ℝ) • (1 : Matrix (Fin 100) (Fin 100) ℝ))) P := by
     have hadd := (((iIndepFun_of_mem_separatedTransferClass hP_sep).indepFun
       (by decide : (1 : Fin 2) ≠ 0)).comp measurable_id measurable_neg).hasLaw_add
       (hlaw_eval 1) hlaw_neg0
     rwa [TauCeti.Probability.multivariateGaussian_conv_multivariateGaussian 0 0 hgcov_psd hgcov_psd,
-      add_zero, show gcov + gcov = 1 by dsimp [gcov]; rw [← add_smul]; norm_num] at hadd
-  have hlaw_sq : HasLaw (fun ω ↦ ‖ω 1 - ω 0‖ ^ 2)
-      (TauCeti.Probability.chiSquaredMeasure 100) P :=
-    ⟨((measurable_pi_apply 1).sub (measurable_pi_apply 0)).norm.pow_const 2 |>.aemeasurable, by
-      rw [show (fun ω : Fin 2 → EuclideanSpace ℝ (Fin 100) ↦ ‖ω 1 - ω 0‖ ^ 2) =
-          (fun x : EuclideanSpace ℝ (Fin 100) ↦ ∑ i : Fin 100, (x i) ^ 2) ∘ (fun ω ↦ ω 1 - ω 0)
-          by ext ω; rw [Function.comp_apply, EuclideanSpace.norm_sq_eq]
-             exact Finset.sum_congr rfl fun i _ ↦ by simp [Real.norm_eq_abs, sq_abs],
+      add_zero, show gcov + gcov = (1 / 100 : ℝ) • 1 by
+        dsimp [gcov]; rw [← add_smul]; norm_num] at hadd
+  have hdiff_cov_psd : ((1 / 100 : ℝ) • (1 : Matrix (Fin 100) (Fin 100) ℝ)).PosSemidef :=
+    Matrix.PosSemidef.one.smul (by norm_num)
+  have hlaw_scaled : HasLaw (fun ω ↦ (10 : ℝ) • (ω 1 - ω 0))
+      (multivariateGaussian 0 (1 : Matrix (Fin 100) (Fin 100) ℝ)) P :=
+    ⟨((measurable_pi_apply 1).sub (measurable_pi_apply 0)).const_smul (10 : ℝ) |>.aemeasurable, by
+      rw [show (fun ω : Fin 2 → EuclideanSpace ℝ (Fin 100) ↦ (10 : ℝ) • (ω 1 - ω 0)) =
+          (fun z ↦ (0 : EuclideanSpace ℝ (Fin 100)) + (10 : ℝ) • z) ∘ (fun ω ↦ ω 1 - ω 0) by
+          ext ω; simp,
         ← AEMeasurable.map_map_of_aemeasurable (by fun_prop) hlaw_diff.aemeasurable,
-        hlaw_diff.map_eq, TauCeti.Probability.multivariateGaussian_one_eq_map_pi,
+        hlaw_diff.map_eq,
+        TauCeti.Probability.map_add_smul_multivariateGaussian 0 hdiff_cov_psd 0 10]
+      simp only [zero_add, smul_smul]; norm_num⟩
+  have hlaw_sq : HasLaw (fun ω ↦ 100 * ‖ω 1 - ω 0‖ ^ 2)
+      (TauCeti.Probability.chiSquaredMeasure 100) P :=
+    ⟨(((measurable_pi_apply 1).sub (measurable_pi_apply 0)).norm.pow_const 2).const_mul 100
+        |>.aemeasurable, by
+      rw [show (fun ω : Fin 2 → EuclideanSpace ℝ (Fin 100) ↦ 100 * ‖ω 1 - ω 0‖ ^ 2) =
+          (fun x : EuclideanSpace ℝ (Fin 100) ↦ ∑ i : Fin 100, (x i) ^ 2) ∘
+            (fun ω ↦ (10 : ℝ) • (ω 1 - ω 0)) by
+          ext ω; rw [Function.comp_apply, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun i _ ↦ by
+            simp only [PiLp.smul_apply, smul_eq_mul, Real.norm_eq_abs, sq_abs]; ring,
+        ← AEMeasurable.map_map_of_aemeasurable (by fun_prop) hlaw_scaled.aemeasurable,
+        hlaw_scaled.map_eq, TauCeti.Probability.multivariateGaussian_one_eq_map_pi,
         Measure.map_map (by fun_prop) (by fun_prop),
         show ((fun x : EuclideanSpace ℝ (Fin 100) ↦ ∑ i : Fin 100, (x i) ^ 2) ∘
           (WithLp.toLp 2 : (Fin 100 → ℝ) → EuclideanSpace ℝ (Fin 100))) =
@@ -361,16 +384,18 @@ theorem testThenCombine_unscaled_threshold_counterexample :
       simp only [WithLp.ofLp_zero, Pi.zero_apply]
       rw [TauCeti.Probability.map_sum_sq_pi_gaussianReal (v := (1 : ℝ≥0))]
       simp only [NNReal.coe_one, one_mul, Measure.map_id', Fintype.card_fin, Nat.cast_ofNat]⟩
-  have hthr_lt : testThenCombineThreshold 1 100 2 2 1 1 ^ 2 < 35 := by
-    rw [testThenCombineThreshold_apply, one_mul, one_mul, mul_one, max_self, min_self,
-      Real.sq_sqrt (by positivity)]; linarith [Real.log_two_lt_d9]
-  have hsub_cheb : {ω | testThenCombineSet 1 100 1 n 1 1 ω = S} ⊆
-      {ω | (65 : ℝ) ≤ |‖ω 1 - ω 0‖ ^ 2 - 100|} := fun ω hω ↦ by
-    have h1 := (succ_mem_testThenCombineSet_iff 1 100 1 n 1 1 ω 0).mp (hω ▸ Finset.mem_univ 1)
+  have hthr_lt : 100 * testThenCombineThreshold 1 100 2 2 τ 1 ^ 2 < 35 := by
+    rw [testThenCombineThreshold_apply, one_mul, mul_pow, max_self, min_self,
+      Real.sq_sqrt (by positivity), show τ = 1 / 10 from rfl]
+    linarith [Real.log_two_lt_d9]
+  have hsub_cheb : {ω | testThenCombineSet 1 100 1 n τ 1 ω = S} ⊆
+      {ω | (65 : ℝ) ≤ |100 * ‖ω 1 - ω 0‖ ^ 2 - 100|} := fun ω hω ↦ by
+    have h1 := (succ_mem_testThenCombineSet_iff 1 100 1 n τ 1 ω 0).mp (hω ▸ Finset.mem_univ 1)
     simp only [n, Fin.succ_zero_eq_one, Matrix.cons_val_zero, Matrix.cons_val_one] at h1
-    have hsq := pow_le_pow_left₀ (norm_nonneg _) h1 2
+    have hsq := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) h1 2)
+      (by norm_num : (0 : ℝ) ≤ 100)
     rw [Set.mem_ofPred_eq, le_abs]; right; linarith
-  have hP_le : P.real {ω | testThenCombineSet 1 100 1 n 1 1 ω = S} ≤ (200 : ℝ) / 65 ^ 2 := by
+  have hP_le : P.real {ω | testThenCombineSet 1 100 1 n τ 1 ω = S} ≤ (200 : ℝ) / 65 ^ 2 := by
     have _ := TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure (k := 100) (by norm_num)
     have hcheb := meas_ge_le_variance_div_sq (μ := TauCeti.Probability.chiSquaredMeasure 100)
       (by rw [TauCeti.Probability.chiSquaredMeasure_eq_gammaMeasure (by norm_num)]
@@ -381,8 +406,8 @@ theorem testThenCombine_unscaled_threshold_counterexample :
       TauCeti.Probability.integral_id_chiSquaredMeasure (by norm_num),
       TauCeti.Probability.variance_id_chiSquaredMeasure (by norm_num)] at hcheb
     refine (measureReal_mono hsub_cheb (measure_ne_top P _)).trans ?_
-    rw [show {ω : Fin 2 → EuclideanSpace ℝ (Fin 100) | (65 : ℝ) ≤ |‖ω 1 - ω 0‖ ^ 2 - 100|} =
-        (fun ω ↦ ‖ω 1 - ω 0‖ ^ 2) ⁻¹' {x : ℝ | (65 : ℝ) ≤ |x - 100|} from rfl,
+    rw [show {ω : Fin 2 → EuclideanSpace ℝ (Fin 100) | (65 : ℝ) ≤ |100 * ‖ω 1 - ω 0‖ ^ 2 - 100|} =
+        (fun ω ↦ 100 * ‖ω 1 - ω 0‖ ^ 2) ⁻¹' {x : ℝ | (65 : ℝ) ≤ |x - 100|} from rfl,
       measureReal_def, ← Measure.map_apply_of_aemeasurable hlaw_sq.aemeasurable
         (measurableSet_le measurable_const (by fun_prop)), hlaw_sq.map_eq]
     exact (ENNReal.toReal_le_of_le_ofReal (by positivity) hcheb).trans_eq (by norm_num)
@@ -391,35 +416,46 @@ theorem testThenCombine_unscaled_threshold_counterexample :
       show (100 : ℝ) = ((100 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
     exact div_le_div_of_nonneg_left zero_le_one zero_lt_two
       (by simpa using pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by decide : 1 ≤ 100))
-  exact ⟨hh_mem, hP_sep, hP_le.trans_lt (by norm_num at *; linarith)⟩
+  exact ⟨hh_unit, hqual, hh_mem, hP_sep, hP_le.trans_lt (by norm_num at *; linarith)⟩
 
-/-- **Note witness B (`\label{thm:adaptation-test-then-combine}`,
+/-- **Note witness B (Theorem 23,
 `adaptable-config.tex:640-650`)**: for every `thr_scale > 0`, using literal separation
 `κ = 3 * √α` (at `α = 1, d = 1, m = 1, τ = 1, Cτ = 1`) without the `√(log(n₀ ∨ n_k))` factor
-fails at `S = {0}` when `n = ![N, N]` is large. -/
+fails at `S = {0}` when `n = ![N, N]` is large (`25 ≤ N`, ensuring `h ∈ [0, 1]^1` and
+`d * τ^2 / n₀ ≤ 1`). -/
 theorem testThenCombine_missing_log_kappa_counterexample :
     ∀ thr_scale : ℝ, 0 < thr_scale →
-      ∃ N : ℕ, 3 ≤ N ∧
+      ∃ N : ℕ, 25 ≤ N ∧
         let n : Fin 2 → ℕ := ![N, N]
         let S : Finset (Fin 2) := {0}
         let h : Fin 1 → ℝ := fun _ ↦ 5 / Real.sqrt N
-        h ∈ configSetH 1 1 S n 1 ∧
+        (∀ k : Fin 1, 0 ≤ h k ∧ h k ≤ 1) ∧
+          ((1 : ℝ) * (1 : ℝ) ^ 2 / (n 0 : ℝ) ≤ 1) ∧
+          h ∈ configSetH 1 1 S n 1 ∧
           ∃ P ∈ separatedTransferClass 1 1 S h n 1 1 3,
             P.real {ω | testThenCombineSet thr_scale 1 1 n 1 1 ω = S} <
               1 - (1 : ℝ) / (n 0 : ℝ) ^ ((1 : ℝ) * (1 : ℝ)) := by
   intro thr_scale hts
   obtain ⟨M, hM⟩ := exists_nat_gt (Real.exp ((8 / thr_scale) ^ 2))
-  let N : ℕ := max 3 M; have hN3 : 3 ≤ N := le_max_left 3 M
+  let N : ℕ := max 25 M; have hN25 : 25 ≤ N := le_max_left 25 M
   have hN_pos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hthr_ge8 : 8 ≤ thr_scale * Real.sqrt (Real.log N) := by
     have hlogN : (8 / thr_scale) ^ 2 ≤ Real.log N := by
       rw [← Real.log_exp ((8 / thr_scale) ^ 2)]
-      exact (Real.log_lt_log (Real.exp_pos _) (hM.trans_le (by exact_mod_cast le_max_right 3 M))).le
+      exact (Real.log_lt_log (Real.exp_pos _)
+        (hM.trans_le (by exact_mod_cast le_max_right 25 M))).le
     have hsqrt : 8 / thr_scale ≤ Real.sqrt (Real.log N) := by
       rw [← Real.sqrt_sq (by positivity : 0 ≤ 8 / thr_scale)]; exact Real.sqrt_le_sqrt hlogN
     exact (show (8 : ℝ) = thr_scale * (8 / thr_scale) by field_simp [hts.ne']).trans_le
       (mul_le_mul_of_nonneg_left hsqrt hts.le)
-  refine ⟨N, hN3, ?_⟩; intro n S h
+  refine ⟨N, hN25, ?_⟩; intro n S h
+  have hh_unit : ∀ k : Fin 1, 0 ≤ h k ∧ h k ≤ 1 := fun _ ↦ by
+    refine ⟨by positivity, (div_le_one (Real.sqrt_pos.mpr hN_pos)).mpr ?_⟩
+    exact ((Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 5)).symm.trans (by norm_num) :
+      (5 : ℝ) = Real.sqrt 25) ▸ Real.sqrt_le_sqrt (by exact_mod_cast hN25)
+  have hqual : (1 : ℝ) * (1 : ℝ) ^ 2 / (n 0 : ℝ) ≤ 1 := by
+    rw [div_le_one (by exact_mod_cast (by simp [n]; omega : 0 < n 0))]
+    exact_mod_cast (by simp [n]; omega : 1 ≤ n 0)
   have hh_mem : h ∈ configSetH 1 1 S n 1 := by
     rw [mem_configSetH_iff, ite_eq_left_iff.mpr fun hne ↦ absurd rfl hne]
     intro _; simp only [h, n, Matrix.cons_val_zero, Nat.cast_one, one_mul,
@@ -472,10 +508,11 @@ theorem testThenCombine_missing_log_kappa_counterexample :
       rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]; nlinarith
     rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_div_iff₀ (Real.exp_pos 2) (by norm_num)]; linarith
   have h23_le : (2 / 3 : ℝ) ≤ 1 - (1 : ℝ) / (n 0 : ℝ) ^ ((1 : ℝ) * (1 : ℝ)) := by
-    have hn0_ge : (3 : ℝ) ≤ n 0 := by exact_mod_cast (by simpa [n] using hN3 : 3 ≤ n 0)
+    have hn0_ge : (3 : ℝ) ≤ n 0 := by
+      exact_mod_cast (by simpa [n] using (by omega : 3 ≤ N) : 3 ≤ n 0)
     simp only [one_mul, Real.rpow_one]
     linarith [div_le_div_of_nonneg_left zero_le_one (by norm_num : (0 : ℝ) < 3) hn0_ge]
-  refine ⟨hh_mem, P, hP_sep, ((measureReal_mono hsub_ev (measure_ne_top P _)).trans
+  refine ⟨hh_unit, hqual, hh_mem, P, hP_sep, ((measureReal_mono hsub_ev (measure_ne_top P _)).trans
     hP_norm).trans_lt ?_⟩
   rw [show 2 * 2 * Real.exp (-(4 / Real.sqrt N) ^ 2 / (2 * (2 / Real.sqrt N) ^ 2)) =
       4 * Real.exp (-2) by rw [show (2 : ℝ) * 2 = 4 by norm_num]; congr 2; rw [div_pow, div_pow,
@@ -646,7 +683,7 @@ private lemma prob_testThenCombineSet_ne_le {d m : ℕ} (hd : 1 ≤ d) {n : Fin 
     ((measureReal_iUnion_fintype_le (μ := P) _).trans
       ((Finset.sum_le_sum fun k _ ↦ hk_term k).trans_eq (by simp [div_eq_mul_inv])))
 
-/-- **Repaired high-probability identification (`\label{thm:adaptation-test-then-combine}`,
+/-- **Repaired high-probability identification (Theorem 23,
 `adaptable-config.tex:640-644`)**: for `1 ≤ d`, `2 ≤ n₀`, `1 ≤ α`, `h ∈ configSetH d m S n τ`,
 and `P ∈ separatedTransferClass d m S h n τ Cτ κ` with `testThenCombineCalibSep m n Cτ α ≤ κ`,
 `P {testThenCombineSet (testThenCombineCalibScale Cτ) ... ω = S} ≥ 1 - m / n₀ ^ (α * d)`. -/
@@ -797,7 +834,7 @@ private lemma integral_indicator_sq_le {Ω : Type*} [MeasurableSpace Ω] {P : Me
   rwa [show (fun ω ↦ E.indicator g ω) = fun ω ↦ f ω * g ω from
     funext fun ω ↦ by by_cases hω : ω ∈ E <;> simp [f, hω]]
 
-/-- **Repaired MSE adaptation bound (`\label{thm:adaptation-test-then-combine}`,
+/-- **Repaired MSE adaptation bound (Theorem 23,
 `adaptable-config.tex:645-649`)**: under `1 ≤ d`, `1 ≤ m`, `2 ≤ n₀`, `h ∈ configSetH d m S n τ`,
 `d * τ² / n₀ ≤ 1`, `α ≥ max (4 * log(m * N_total / (d * τ²)) / (d * log n₀)) 1`,
 `testThenCombineCalibSep m n Cτ α ≤ κ`, and `P ∈ separatedTransferClass d m S h n τ Cτ κ`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastian M. Cioabă, Abhay Jayarajan, M.
    Rajesh Kannan, Rahul Roy, "Maximizing the algebraic connectivity of graphs of given order and
-   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v1),
+   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v2),
    https://arxiv.org/abs/2608.09879. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 /-!
-# Extremal Algebraic Connectivity and Graph Subset Counting (`arXiv:2608.09879v1`)
+# Extremal Algebraic Connectivity and Graph Subset Counting (`arXiv:2608.09879v2`)
 
 This module defines the extremal algebraic connectivity $\alpha(n, m)$ and develops the subset
 neighborhood, edge-cut, induced-edge, and degree-set counting identities used in the proof of
-Kolokolnikov's conjecture (`arXiv:2608.09879v1`).
+Kolokolnikov's conjecture (`arXiv:2608.09879v2`).
 
 ## Main declarations
 

@@ -1,13 +1,15 @@
 # Graphs with Long Pseudosimilarity Chains under Consecutive Vertex Deletions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Sergey Ivanov
-- **Source**: `arXiv:2609.00394v2` (`Long_Pseudosimilarity_Chains_Ivanov_v2.tex`)
+- **Source**: `arXiv:2609.00394v1` (`Long_Pseudosimilarity_Chains_Ivanov_v2.tex`)
 - **Umbrella Module**: `Papers.arxiv_2609_00394` (`Papers/arxiv_2609_00394.lean`)
 - **Axiom Footprint**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture or preprint hypotheses.
 
 ## Scope & Overview
 
-This directory formalizes the mathematical definitions, constructions, examples, lemmas, theorems, and corollaries of Sergey Ivanov, *Graphs with Long Pseudosimilarity Chains under Consecutive Vertex Deletions* (`arXiv:2609.00394v2`), inside `namespace Papers.arxiv_2609_00394` under standard Lean axioms:
+This directory formalizes the mathematical definitions, constructions, examples, lemmas, theorems, and corollaries of Sergey Ivanov, *Graphs with Long Pseudosimilarity Chains under Consecutive Vertex Deletions* (`arXiv:2609.00394v1`), inside `namespace Papers.arxiv_2609_00394` under standard Lean axioms:
 
 - **Active pseudosimilarity chains, depth, and the $n - 7$ upper bound (Section 2)**: recursive vertex-deletion sequences in which each deleted vertex possesses a pseudosimilar mate in the current induced subgraph, the graph parameter $\mathrm{psd}(G)$, the extremal function $\mathrm{PS}(n) = \max_{|V(G)| = n} \mathrm{psd}(G)$, and the upper bound $\mathrm{PS}(n) \le n - 7$ deduced from the classical eight-vertex lower bound for pseudosimilar pairs.
 - **Sliding-gap removal-similarity and join padding (Sections 2 & 5)**: removal-similarity of gap endpoints along a broken cyclic automorphism orbit (`Lemma 2.2`) and preservation of pseudosimilarity and active chains under joining with a complete graph $K_t$ when intermediate stages have no universal vertices (`Lemma 5.3`).
@@ -44,7 +46,7 @@ Sections 7 and 9 contain qualitative discussion and concluding remarks, and Sect
 ## Formalization Notes
 
 - **Author**: Sergey Ivanov
-- **Source**: `arXiv:2609.00394v2` (`https://arxiv.org/abs/2609.00394`)
+- **Source**: `arXiv:2609.00394v1` (`https://arxiv.org/abs/2609.00394`)
 
 None.
 
@@ -53,7 +55,7 @@ None.
 - **Title**: *Graphs with Long Pseudosimilarity Chains under Consecutive Vertex Deletions*
 - **Author(s)**: Sergey Ivanov
 - **Copyright**: Copyright © 2026 Sergey Ivanov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.00394 (`arXiv:2609.00394v2`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.00394 (`arXiv:2609.00394v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

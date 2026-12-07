@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jichao Jiang, Cristian McGee, El Houcine
    Bergou, HanQin Cai, Aritra Dutta, "TACO: Ternary Absolute-max Column-wise One-sparse
-   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v1), https://arxiv.org/abs/2610.02199.
+   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v2), https://arxiv.org/abs/2610.02199.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import PaperLib.Analysis.Matrix.MatrixSign.PolarFactor
 
 This module formalizes Muon's local steepest-descent optimality (`Muonlocal_minimization_problem`),
 the Muon optimizer proxy (`eq:muon-proxy`), and the continuation separation theorem (`thm:muon-sep`)
-of `arXiv:2610.02199v1`.
+of `arXiv:2610.02199v2`.
 
 ## Main declarations
 

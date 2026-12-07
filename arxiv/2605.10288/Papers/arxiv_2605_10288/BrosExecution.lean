@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Hengrui Zhang, Boao Kong, Engao Zhang, and Kun Yuan, "BROS: Bias-Corrected Randomized
-   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v1),
+   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v2),
    https://arxiv.org/abs/2605.10288. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ under Assumptions 1–3 (`\label{as:A1}`–`\label{as:A3}`,
 deterministic projected operators and operator-noise conditional moment bounds (`detH`, `detJ`,
 `HNoise`, `JNoise`), and the inductive proof of $L^2(P)$ (`MemLp · 2 P`) regularity for all
 iterates and lifted stochastic directions from *BROS: Bias-Corrected Randomized Subspaces for
-Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v1`).
+Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v2`).
 
 ## Formalization Notes
 

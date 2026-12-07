@@ -1,5 +1,7 @@
 # Solvability in the Sense of Sequences for Fourth-Order Operators with Drift (`arXiv:2606.31922v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vitali Vougalter, *"Solvability in the sense of sequences for certain non-Fredholm operators with a drift and Laplace and bi-Laplace operators"* (`arXiv:2606.31922v1`). All definitions, intermediate estimates, and main theorems (Theorems 1.1–1.4) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

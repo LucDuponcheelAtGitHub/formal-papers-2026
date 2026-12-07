@@ -290,32 +290,32 @@ private lemma step1CexZ_sub_one_odd (M : ℕ) [NeZero M] {g : ZMod M → ℝ} (h
   rw [hu, hw, hψ1, hψ2]; ring
 
 /-- Bulk constant `c = 90828 / 1235` for the counterexample preimage `gOdd`. -/
-noncomputable def step1Cex_c : ℝ := 90828 / 1235
+noncomputable def step1CexC : ℝ := 90828 / 1235
 
-/-- Unfolding identity for `step1Cex_c`. -/
-lemma step1Cex_c_def : step1Cex_c = 90828 / 1235 := by rfl
+/-- Unfolding identity for `step1CexC`. -/
+lemma step1CexC_def : step1CexC = 90828 / 1235 := by rfl
 
-private noncomputable def step1Cex_a : ℝ := 134676 / 1235
+private noncomputable def step1CexA : ℝ := 134676 / 1235
 
 /-- Midpoint boundary constant `d = 72036 / 1235` for the counterexample preimage `gOdd`. -/
-noncomputable def step1Cex_d : ℝ := 72036 / 1235
+noncomputable def step1CexD : ℝ := 72036 / 1235
 
-/-- Unfolding identity for `step1Cex_d`. -/
-lemma step1Cex_d_def : step1Cex_d = 72036 / 1235 := by rfl
+/-- Unfolding identity for `step1CexD`. -/
+lemma step1CexD_def : step1CexD = 72036 / 1235 := by rfl
 
 /-- Odd-reflection piecewise-linear Padé preimage `gOdd` on `ZMod (2 * k)`. -/
-noncomputable def step1Cex_gOdd (k : ℕ) (p : ZMod (2 * k)) : ℝ :=
+noncomputable def step1CexGOdd (k : ℕ) (p : ZMod (2 * k)) : ℝ :=
   let j := p.val
   let M : ℝ := ((2 * k : ℕ) : ℝ)
-  if j = 0 then -step1Cex_a * M
-  else if j = 1 then step1Cex_a * M
-  else if j < k then step1Cex_c * M - (20 * (j : ℝ) - 10) / M
-  else if j = k then step1Cex_d * M
-  else if j = k + 1 then -step1Cex_d * M
-  else -step1Cex_c * M + 20 - (20 * (j : ℝ) - 10) / M
+  if j = 0 then -step1CexA * M
+  else if j = 1 then step1CexA * M
+  else if j < k then step1CexC * M - (20 * (j : ℝ) - 10) / M
+  else if j = k then step1CexD * M
+  else if j = k + 1 then -step1CexD * M
+  else -step1CexC * M + 20 - (20 * (j : ℝ) - 10) / M
 
 /-- Localized symmetric first-difference gauge `ψ₁` supported near `j = k`. -/
-noncomputable def step1Cex_psi1 (k : ℕ) (p : ZMod (2 * k)) : ℝ :=
+noncomputable def step1CexPsi1 (k : ℕ) (p : ZMod (2 * k)) : ℝ :=
   let j := p.val
   let M : ℝ := ((2 * k : ℕ) : ℝ)
   if j = k - 1 ∨ j = k + 3 then -(435 / 247 : ℝ) * M
@@ -323,16 +323,16 @@ noncomputable def step1Cex_psi1 (k : ℕ) (p : ZMod (2 * k)) : ℝ :=
   else if j = k + 1 then (99383 / 2470 : ℝ) * M
   else 0
 
-/-- Pointwise unfolding formula for `step1Cex_psi1`. -/
-lemma step1Cex_psi1_apply (k : ℕ) (p : ZMod (2 * k)) :
-    step1Cex_psi1 k p =
+/-- Pointwise unfolding formula for `step1CexPsi1`. -/
+lemma step1CexPsi1_apply (k : ℕ) (p : ZMod (2 * k)) :
+    step1CexPsi1 k p =
       if p.val = k - 1 ∨ p.val = k + 3 then -(435 / 247 : ℝ) * ((2 * k : ℕ) : ℝ)
       else if p.val = k ∨ p.val = k + 2 then (98071 / 9880 : ℝ) * ((2 * k : ℕ) : ℝ)
       else if p.val = k + 1 then (99383 / 2470 : ℝ) * ((2 * k : ℕ) : ℝ)
       else 0 := by rfl
 
 /-- Localized odd-reflection second-difference gauge `ψ₂` supported near `0` and `k`. -/
-noncomputable def step1Cex_psi2 (k : ℕ) (p : ZMod (2 * k)) : ℝ :=
+noncomputable def step1CexPsi2 (k : ℕ) (p : ZMod (2 * k)) : ℝ :=
   let j := p.val
   let M : ℝ := ((2 * k : ℕ) : ℝ)
   if j = 0 then (1105339176 / 7626125 : ℝ) * M
@@ -345,9 +345,9 @@ noncomputable def step1Cex_psi2 (k : ℕ) (p : ZMod (2 * k)) : ℝ :=
   else if j = 2 * k - 1 then -(88534593 / 15252250 : ℝ) * M
   else 0
 
-/-- Pointwise unfolding formula for `step1Cex_psi2`. -/
-lemma step1Cex_psi2_apply (k : ℕ) (p : ZMod (2 * k)) :
-    step1Cex_psi2 k p =
+/-- Pointwise unfolding formula for `step1CexPsi2`. -/
+lemma step1CexPsi2_apply (k : ℕ) (p : ZMod (2 * k)) :
+    step1CexPsi2 k p =
       if p.val = 0 then (1105339176 / 7626125 : ℝ) * ((2 * k : ℕ) : ℝ)
       else if p.val = 1 then -(1105339176 / 7626125 : ℝ) * ((2 * k : ℕ) : ℝ)
       else if p.val = 2 then (88534593 / 15252250 : ℝ) * ((2 * k : ℕ) : ℝ)
@@ -359,19 +359,19 @@ lemma step1Cex_psi2_apply (k : ℕ) (p : ZMod (2 * k)) :
       else 0 := by rfl
 
 /-- Residual `z₀ = step1CexZ v - δₓ⁺ ψ₁ - δₓₓ ψ₂` bounded by `O(1)` in the bulk. -/
-noncomputable def step1Cex_z0 (k : ℕ) [NeZero (2 * k)] (p : ZMod (2 * k)) : ℝ :=
+noncomputable def step1CexZ0 (k : ℕ) [NeZero (2 * k)] (p : ZMod (2 * k)) : ℝ :=
   let h := spatialStep 1 (2 * k)
-  let v := fun q ↦ padeOperator h (step1Cex_gOdd k) q - 1
-  step1CexZ (2 * k) v p - forwardDiffX h (step1Cex_psi1 k) p -
-    secondDiffX h (step1Cex_psi2 k) p
+  let v := fun q ↦ padeOperator h (step1CexGOdd k) q - 1
+  step1CexZ (2 * k) v p - forwardDiffX h (step1CexPsi1 k) p -
+    secondDiffX h (step1CexPsi2 k) p
 
-/-- Equational unfolding lemma for `step1Cex_z0`. -/
-lemma step1Cex_z0_apply (k : ℕ) [NeZero (2 * k)] (p : ZMod (2 * k)) :
-    step1Cex_z0 k p =
+/-- Equational unfolding lemma for `step1CexZ0`. -/
+lemma step1CexZ0_apply (k : ℕ) [NeZero (2 * k)] (p : ZMod (2 * k)) :
+    step1CexZ0 k p =
       step1CexZ (2 * k)
-        (fun q ↦ padeOperator (spatialStep 1 (2 * k)) (step1Cex_gOdd k) q - 1) p -
-        forwardDiffX (spatialStep 1 (2 * k)) (step1Cex_psi1 k) p -
-        secondDiffX (spatialStep 1 (2 * k)) (step1Cex_psi2 k) p := by rfl
+        (fun q ↦ padeOperator (spatialStep 1 (2 * k)) (step1CexGOdd k) q - 1) p -
+        forwardDiffX (spatialStep 1 (2 * k)) (step1CexPsi1 k) p -
+        secondDiffX (spatialStep 1 (2 * k)) (step1CexPsi2 k) p := by rfl
 
 private lemma zmod_val_eq_of_cast {M : ℕ} {x : ZMod M} {b : ℕ} (hb : b < M)
     (heq : (b : ZMod M) = x) : x.val = b := by
@@ -399,13 +399,13 @@ private lemma zmod_val_two_sub {M : ℕ} (hM : 3 ≤ M) (p : ZMod M) :
     rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self, zero_add, Nat.cast_ofNat,
       ZMod.natCast_zmod_val]
 
-private lemma step1Cex_gOdd_odd {k : ℕ} (hk : 2 ≤ k) :
-    IsOddRefl (2 * k) (step1Cex_gOdd k) := by
+private lemma step1CexGOdd_odd {k : ℕ} (hk : 2 ≤ k) :
+    IsOddRefl (2 * k) (step1CexGOdd k) := by
   intro p; have : NeZero (2 * k) := ⟨by omega⟩
   have hlt := ZMod.val_lt p
   have hv := zmod_val_one_sub (by omega : 2 ≤ 2 * k) p
   have hM : ((2 * k : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  dsimp only [step1Cex_gOdd]
+  dsimp only [step1CexGOdd]
   rcases (by omega : p.val = 0 ∨ p.val = 1 ∨ (2 ≤ p.val ∧ p.val < k) ∨ p.val = k ∨
       p.val = k + 1 ∨ k + 2 ≤ p.val) with
     h0 | h1 | ⟨h2l, h2r⟩ | hk0 | hk1 | hk2
@@ -440,12 +440,12 @@ private lemma step1Cex_gOdd_odd {k : ℕ} (hk : 2 ≤ k) :
       show ¬ (p.val < k) by omega, show p.val ≠ k by omega, show p.val ≠ k + 1 by omega, ↓reduceIte]
     rw [Nat.cast_sub (by omega)]; push_cast; field_simp; ring
 
-private lemma step1Cex_psi1_symm {k : ℕ} (hk : 8 ≤ k) (p : ZMod (2 * k)) :
-    step1Cex_psi1 k (2 - p) = step1Cex_psi1 k p := by
+private lemma step1CexPsi1_symm {k : ℕ} (hk : 8 ≤ k) (p : ZMod (2 * k)) :
+    step1CexPsi1 k (2 - p) = step1CexPsi1 k p := by
   have : NeZero (2 * k) := ⟨by omega⟩
   have hlt := ZMod.val_lt p
   have hv := zmod_val_two_sub (by omega : 3 ≤ 2 * k) p
-  dsimp only [step1Cex_psi1]
+  dsimp only [step1CexPsi1]
   by_cases hp : p.val ≤ 2
   · have hv' : (2 - p).val = 2 - p.val := by rw [hv]; simp [hp]
     rw [hv']
@@ -471,12 +471,12 @@ private lemma step1Cex_psi1_symm {k : ℕ} (hk : 8 ≤ k) (p : ZMod (2 * k)) :
         · have hn6 : 2 * k + 2 - p.val ≠ k + 1 := by omega
           simp [h5, hn6]
 
-private lemma step1Cex_psi2_odd {k : ℕ} (hk : 8 ≤ k) :
-    IsOddRefl (2 * k) (step1Cex_psi2 k) := by
+private lemma step1CexPsi2_odd {k : ℕ} (hk : 8 ≤ k) :
+    IsOddRefl (2 * k) (step1CexPsi2 k) := by
   intro p; have : NeZero (2 * k) := ⟨by omega⟩
   have hlt := ZMod.val_lt p
   have hv := zmod_val_one_sub (by omega : 2 ≤ 2 * k) p
-  dsimp only [step1Cex_psi2]
+  dsimp only [step1CexPsi2]
   rcases (by omega : p.val = 0 ∨ p.val = 1 ∨ p.val = 2 ∨ p.val = k - 1 ∨ p.val = k ∨
       p.val = k + 1 ∨ p.val = k + 2 ∨ p.val = 2 * k - 1 ∨
       (p.val ≠ 0 ∧ p.val ≠ 1 ∧ p.val ≠ 2 ∧ p.val ≠ k - 1 ∧ p.val ≠ k ∧
@@ -535,15 +535,15 @@ private lemma step1Cex_psi2_odd {k : ℕ} (hk : 8 ≤ k) :
       h.2.2.2.2.2.2.2]
 
 /-- Antisymmetric reflection relation `z₀(1 - p) = -2 - z₀(p)`. -/
-lemma step1Cex_z0_odd {k : ℕ} [NeZero (2 * k)] (hk : 8 ≤ k) (p : ZMod (2 * k)) :
-    step1Cex_z0 k (1 - p) = -2 - step1Cex_z0 k p := by
-  have hz := step1CexZ_sub_one_odd (2 * k) (step1Cex_gOdd_odd (by omega : 2 ≤ k)) p
-  have h1 := oddRefl_forwardDiffX_of_symm (h := spatialStep 1 (2 * k)) (step1Cex_psi1_symm hk) p
-  have h2 := oddRefl_secondDiffX (spatialStep 1 (2 * k)) (step1Cex_psi2_odd hk) p
-  simp only [step1Cex_z0] at hz ⊢
+lemma step1CexZ0_odd {k : ℕ} [NeZero (2 * k)] (hk : 8 ≤ k) (p : ZMod (2 * k)) :
+    step1CexZ0 k (1 - p) = -2 - step1CexZ0 k p := by
+  have hz := step1CexZ_sub_one_odd (2 * k) (step1CexGOdd_odd (by omega : 2 ≤ k)) p
+  have h1 := oddRefl_forwardDiffX_of_symm (h := spatialStep 1 (2 * k)) (step1CexPsi1_symm hk) p
+  have h2 := oddRefl_secondDiffX (spatialStep 1 (2 * k)) (step1CexPsi2_odd hk) p
+  simp only [step1CexZ0] at hz ⊢
   linarith
 
-/-- Local five-point stencil expression for `step1Cex_z0`. -/
+/-- Local five-point stencil expression for `step1CexZ0`. -/
 noncomputable def stencilZ0
     (h gm2 gm1 g0 gp1 gp2 a0 a1 bm b0 bp : ℝ) : ℝ :=
   let u_m1 := gm2 / 12 + (5 / 6 : ℝ) * gm1 + g0 / 12;
@@ -571,108 +571,108 @@ lemma stencilZ0_apply (h gm2 gm1 g0 gp1 gp2 a0 a1 bm b0 bp : ℝ) :
       (-1 : ℝ) + u_0 - w_0 + (1 / 20 : ℝ) * (adv_uu - (h ^ 2 / 2) * adv_wu - w_0) -
         (a1 - a0) / h - (bm - 2 * b0 + bp) / h ^ 2 := by rfl
 
-/-- Expresses `step1Cex_z0 k p` via `stencilZ0`. -/
-lemma step1Cex_z0_eq_stencilZ0 (k : ℕ) [NeZero (2 * k)] (p : ZMod (2 * k)) :
+/-- Expresses `step1CexZ0 k p` via `stencilZ0`. -/
+lemma step1CexZ0_eq_stencilZ0 (k : ℕ) [NeZero (2 * k)] (p : ZMod (2 * k)) :
     let h := spatialStep 1 (2 * k)
-    let g := step1Cex_gOdd k
-    let ψ₁ := step1Cex_psi1 k
-    let ψ₂ := step1Cex_psi2 k
-    step1Cex_z0 k p =
+    let g := step1CexGOdd k
+    let ψ₁ := step1CexPsi1 k
+    let ψ₂ := step1CexPsi2 k
+    step1CexZ0 k p =
       stencilZ0 h (g (p - 2)) (g (p - 1)) (g p) (g (p + 1)) (g (p + 2))
         (ψ₁ p) (ψ₁ (p + 1)) (ψ₂ (p - 1)) (ψ₂ p) (ψ₂ (p + 1)) := by
   intro h g ψ₁ ψ₂
   dsimp only [h, g, ψ₁, ψ₂]
   have hh_ne : spatialStep 1 (2 * k) ≠ 0 := (spatialStep_pos zero_lt_one (2 * k)).ne'
-  have hz := step1CexZ_sub_one_eq (2 * k) (step1Cex_gOdd k) p
+  have hz := step1CexZ_sub_one_eq (2 * k) (step1CexGOdd k) p
   have hz' := eq_sub_iff_add_eq.mpr hz
   have hpade : ∀ q : ZMod (2 * k),
-      padeOperator (spatialStep 1 (2 * k)) (step1Cex_gOdd k) q =
-        step1Cex_gOdd k (q - 1) / 12 + (5 / 6 : ℝ) * step1Cex_gOdd k q +
-          step1Cex_gOdd k (q + 1) / 12 := fun q ↦ by
+      padeOperator (spatialStep 1 (2 * k)) (step1CexGOdd k) q =
+        step1CexGOdd k (q - 1) / 12 + (5 / 6 : ℝ) * step1CexGOdd k q +
+          step1CexGOdd k (q + 1) / 12 := fun q ↦ by
     simp only [padeOperator_apply, secondDiffX_eq_threePoint]; field_simp; ring
   have h1m1 : p - 1 + 1 = p := sub_add_cancel p 1
   have h1m2 : p - 1 - 1 = p - 2 := by ring
   have h1p1 : p + 1 - 1 = p := add_sub_cancel_right p 1
   have h1p2 : p + 1 + 1 = p + 2 := by ring
-  rw [step1Cex_z0_apply, hz']
+  rw [step1CexZ0_apply, hz']
   simp only [stencilZ0, advectionPsi_apply, centerDiffX_apply, forwardDiffX_apply,
     secondDiffX_eq_threePoint, hpade, h1m1, h1m2, h1p1, h1p2]
   field_simp; ring
 
-/-- Evaluation of `step1Cex_gOdd` in the interior range `2 ≤ p.val < k`. -/
-lemma step1Cex_gOdd_eval_val {k : ℕ} (p : ZMod (2 * k))
+/-- Evaluation of `step1CexGOdd` in the interior range `2 ≤ p.val < k`. -/
+lemma step1CexGOdd_eval_val {k : ℕ} (p : ZMod (2 * k))
     (hp1 : 2 ≤ p.val) (hp2 : p.val < k) :
-    step1Cex_gOdd k p =
-      step1Cex_c * ((2 * k : ℕ) : ℝ) - (20 * (p.val : ℝ) - 10) / ((2 * k : ℕ) : ℝ) := by
-  dsimp only [step1Cex_gOdd]
+    step1CexGOdd k p =
+      step1CexC * ((2 * k : ℕ) : ℝ) - (20 * (p.val : ℝ) - 10) / ((2 * k : ℕ) : ℝ) := by
+  dsimp only [step1CexGOdd]
   simp only [show p.val ≠ 0 by omega, show p.val ≠ 1 by omega, hp2, ↓reduceIte]
 
-/-- Evaluation of `step1Cex_gOdd` at an interior natural index `2 ≤ m < k`. -/
-lemma step1Cex_gOdd_eval_nat {k : ℕ} (hk : 8 ≤ k) (m : ℕ) (hm1 : 2 ≤ m) (hm2 : m < k) :
-    step1Cex_gOdd k (m : ZMod (2 * k)) =
-      step1Cex_c * ((2 * k : ℕ) : ℝ) - (20 * (m : ℝ) - 10) / ((2 * k : ℕ) : ℝ) := by
+/-- Evaluation of `step1CexGOdd` at an interior natural index `2 ≤ m < k`. -/
+lemma step1CexGOdd_eval_nat {k : ℕ} (hk : 8 ≤ k) (m : ℕ) (hm1 : 2 ≤ m) (hm2 : m < k) :
+    step1CexGOdd k (m : ZMod (2 * k)) =
+      step1CexC * ((2 * k : ℕ) : ℝ) - (20 * (m : ℝ) - 10) / ((2 * k : ℕ) : ℝ) := by
   have hv : ((m : ZMod (2 * k))).val = m := zmod_val_eq_of_cast (by omega) rfl
-  rw [step1Cex_gOdd_eval_val _ (by omega) (by omega), hv]
+  rw [step1CexGOdd_eval_val _ (by omega) (by omega), hv]
 
-private lemma step1Cex_gOdd_eval_zero (k : ℕ) :
-    step1Cex_gOdd k 0 = -step1Cex_a * ((2 * k : ℕ) : ℝ) := by
-  simp [step1Cex_gOdd]
+private lemma step1CexGOdd_eval_zero (k : ℕ) :
+    step1CexGOdd k 0 = -step1CexA * ((2 * k : ℕ) : ℝ) := by
+  simp [step1CexGOdd]
 
-private lemma step1Cex_gOdd_eval_one {k : ℕ} (hk : 8 ≤ k) :
-    step1Cex_gOdd k 1 = step1Cex_a * ((2 * k : ℕ) : ℝ) := by
+private lemma step1CexGOdd_eval_one {k : ℕ} (hk : 8 ≤ k) :
+    step1CexGOdd k 1 = step1CexA * ((2 * k : ℕ) : ℝ) := by
   have hv : (1 : ZMod (2 * k)).val = 1 := zmod_val_eq_of_cast (by omega) (by push_cast; rfl)
-  dsimp only [step1Cex_gOdd]; rw [hv]; simp
+  dsimp only [step1CexGOdd]; rw [hv]; simp
 
-/-- Evaluation of `step1Cex_gOdd` at the midpoint index `k`. -/
-lemma step1Cex_gOdd_eval_k {k : ℕ} (hk : 8 ≤ k) :
-    step1Cex_gOdd k (k : ZMod (2 * k)) = step1Cex_d * ((2 * k : ℕ) : ℝ) := by
+/-- Evaluation of `step1CexGOdd` at the midpoint index `k`. -/
+lemma step1CexGOdd_eval_k {k : ℕ} (hk : 8 ≤ k) :
+    step1CexGOdd k (k : ZMod (2 * k)) = step1CexD * ((2 * k : ℕ) : ℝ) := by
   have hv : ((k : ZMod (2 * k))).val = k := zmod_val_eq_of_cast (by omega) rfl
-  dsimp only [step1Cex_gOdd]; rw [hv]
+  dsimp only [step1CexGOdd]; rw [hv]
   simp [show k ≠ 0 by omega, show k ≠ 1 by omega]
 
-private lemma step1Cex_gOdd_neg_nat {k : ℕ} (hk : 8 ≤ k) (m : ℕ) (hm1 : 1 ≤ m) (hm2 : m + 1 < k) :
-    step1Cex_gOdd k (-(m : ZMod (2 * k))) =
-      -step1Cex_c * ((2 * k : ℕ) : ℝ) + (20 * ((m + 1 : ℕ) : ℝ) - 10) / ((2 * k : ℕ) : ℝ) := by
+private lemma step1CexGOdd_neg_nat {k : ℕ} (hk : 8 ≤ k) (m : ℕ) (hm1 : 1 ≤ m) (hm2 : m + 1 < k) :
+    step1CexGOdd k (-(m : ZMod (2 * k))) =
+      -step1CexC * ((2 * k : ℕ) : ℝ) + (20 * ((m + 1 : ℕ) : ℝ) - 10) / ((2 * k : ℕ) : ℝ) := by
   rw [show -(m : ZMod (2 * k)) = 1 - ((m + 1 : ℕ) : ZMod (2 * k)) by push_cast; ring,
-    step1Cex_gOdd_odd (by omega), step1Cex_gOdd_eval_nat hk (m + 1) (by omega) hm2]
+    step1CexGOdd_odd (by omega), step1CexGOdd_eval_nat hk (m + 1) (by omega) hm2]
   ring
 
-/-- Evaluation of `step1Cex_gOdd` at `k + 1`. -/
-lemma step1Cex_gOdd_k_add_one {k : ℕ} (hk : 8 ≤ k) :
-    step1Cex_gOdd k ((k : ZMod (2 * k)) + 1) = -step1Cex_d * ((2 * k : ℕ) : ℝ) := by
+/-- Evaluation of `step1CexGOdd` at `k + 1`. -/
+lemma step1CexGOdd_k_add_one {k : ℕ} (hk : 8 ≤ k) :
+    step1CexGOdd k ((k : ZMod (2 * k)) + 1) = -step1CexD * ((2 * k : ℕ) : ℝ) := by
   have h1 : (k : ZMod (2 * k)) + 1 = 1 - (k : ZMod (2 * k)) := by
     have hz : ((2 * k : ℕ) : ZMod (2 * k)) = 0 := ZMod.natCast_self (2 * k)
     push_cast at hz; linear_combination hz
-  rw [h1, step1Cex_gOdd_odd (by omega), step1Cex_gOdd_eval_k hk]; ring
+  rw [h1, step1CexGOdd_odd (by omega), step1CexGOdd_eval_k hk]; ring
 
-/-- Evaluation of `step1Cex_gOdd` at `k + 2`. -/
-lemma step1Cex_gOdd_k_add_two {k : ℕ} (hk : 8 ≤ k) :
-    step1Cex_gOdd k ((k : ZMod (2 * k)) + 2) =
-      -step1Cex_c * ((2 * k : ℕ) : ℝ) + (20 * ((k - 1 : ℕ) : ℝ) - 10) / ((2 * k : ℕ) : ℝ) := by
+/-- Evaluation of `step1CexGOdd` at `k + 2`. -/
+lemma step1CexGOdd_k_add_two {k : ℕ} (hk : 8 ≤ k) :
+    step1CexGOdd k ((k : ZMod (2 * k)) + 2) =
+      -step1CexC * ((2 * k : ℕ) : ℝ) + (20 * ((k - 1 : ℕ) : ℝ) - 10) / ((2 * k : ℕ) : ℝ) := by
   have h1 : (k : ZMod (2 * k)) + 2 = 1 - ((k - 1 : ℕ) : ZMod (2 * k)) := by
     have hz : ((2 * k : ℕ) : ZMod (2 * k)) = 0 := ZMod.natCast_self (2 * k)
     rw [Nat.cast_sub (by omega), Nat.cast_one]; push_cast at hz; linear_combination hz
-  rw [h1, step1Cex_gOdd_odd (by omega), step1Cex_gOdd_eval_nat hk (k - 1) (by omega) (by omega)]
+  rw [h1, step1CexGOdd_odd (by omega), step1CexGOdd_eval_nat hk (k - 1) (by omega) (by omega)]
   ring
 
-/-- Vanishing criterion for `step1Cex_psi1` away from `{k - 1, ..., k + 3}`. -/
-lemma step1Cex_psi1_zero_of {k : ℕ} {p : ZMod (2 * k)}
+/-- Vanishing criterion for `step1CexPsi1` away from `{k - 1, ..., k + 3}`. -/
+lemma step1CexPsi1_zero_of {k : ℕ} {p : ZMod (2 * k)}
     (h1 : p.val ≠ k - 1) (h2 : p.val ≠ k) (h3 : p.val ≠ k + 1)
     (h4 : p.val ≠ k + 2) (h5 : p.val ≠ k + 3) :
-    step1Cex_psi1 k p = 0 := by
-  dsimp only [step1Cex_psi1]; simp [h1, h2, h3, h4, h5]
+    step1CexPsi1 k p = 0 := by
+  dsimp only [step1CexPsi1]; simp [h1, h2, h3, h4, h5]
 
-/-- Vanishing criterion for `step1Cex_psi2` away from its 8-point support. -/
-lemma step1Cex_psi2_zero_of {k : ℕ} {p : ZMod (2 * k)}
+/-- Vanishing criterion for `step1CexPsi2` away from its 8-point support. -/
+lemma step1CexPsi2_zero_of {k : ℕ} {p : ZMod (2 * k)}
     (h1 : p.val ≠ 0) (h2 : p.val ≠ 1) (h3 : p.val ≠ 2) (h4 : p.val ≠ k - 1)
     (h5 : p.val ≠ k) (h6 : p.val ≠ k + 1) (h7 : p.val ≠ k + 2) (h8 : p.val ≠ 2 * k - 1) :
-    step1Cex_psi2 k p = 0 := by
-  dsimp only [step1Cex_psi2]; simp [h1, h2, h3, h4, h5, h6, h7, h8]
+    step1CexPsi2 k p = 0 := by
+  dsimp only [step1CexPsi2]; simp [h1, h2, h3, h4, h5, h6, h7, h8]
 
-/-- Exact bulk identity `step1Cex_z0 k p = -1` for `4 ≤ p.val ≤ k - 3`. -/
-lemma step1Cex_z0_bulk {k : ℕ} [NeZero (2 * k)] (hk : 8 ≤ k) {p : ZMod (2 * k)}
+/-- Exact bulk identity `step1CexZ0 k p = -1` for `4 ≤ p.val ≤ k - 3`. -/
+lemma step1CexZ0_bulk {k : ℕ} [NeZero (2 * k)] (hk : 8 ≤ k) {p : ZMod (2 * k)}
     (hp1 : 4 ≤ p.val) (hp2 : p.val ≤ k - 3) :
-    step1Cex_z0 k p = -1 := by
+    step1CexZ0 k p = -1 := by
   have hM : ((2 * k : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hh : spatialStep 1 (2 * k) = 1 / ((2 * k : ℕ) : ℝ) := spatialStep_apply 1 (2 * k)
   have hvm2 : (p - 2).val = p.val - 2 := zmod_val_eq_of_cast (by omega) (by
@@ -683,39 +683,39 @@ lemma step1Cex_z0_bulk {k : ℕ} [NeZero (2 * k)] (hk : 8 ≤ k) {p : ZMod (2 * 
     rw [Nat.cast_add, Nat.cast_one, ZMod.natCast_zmod_val])
   have hvp2 : (p + 2).val = p.val + 2 := zmod_val_eq_of_cast (by omega) (by
     rw [Nat.cast_add, Nat.cast_ofNat, ZMod.natCast_zmod_val])
-  have hψ1_0 : step1Cex_psi1 k p = 0 :=
-    step1Cex_psi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
-  have hψ1_1 : step1Cex_psi1 k (p + 1) = 0 :=
-    step1Cex_psi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
-  have hψ2_m : step1Cex_psi2 k (p - 1) = 0 :=
-    step1Cex_psi2_zero_of (by omega) (by omega) (by omega) (by omega)
+  have hψ1_0 : step1CexPsi1 k p = 0 :=
+    step1CexPsi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
+  have hψ1_1 : step1CexPsi1 k (p + 1) = 0 :=
+    step1CexPsi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
+  have hψ2_m : step1CexPsi2 k (p - 1) = 0 :=
+    step1CexPsi2_zero_of (by omega) (by omega) (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega)
-  have hψ2_0 : step1Cex_psi2 k p = 0 :=
-    step1Cex_psi2_zero_of (by omega) (by omega) (by omega) (by omega)
+  have hψ2_0 : step1CexPsi2 k p = 0 :=
+    step1CexPsi2_zero_of (by omega) (by omega) (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega)
-  have hψ2_p : step1Cex_psi2 k (p + 1) = 0 :=
-    step1Cex_psi2_zero_of (by omega) (by omega) (by omega) (by omega)
+  have hψ2_p : step1CexPsi2 k (p + 1) = 0 :=
+    step1CexPsi2_zero_of (by omega) (by omega) (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega)
-  rw [step1Cex_z0_eq_stencilZ0, hh, hψ1_0, hψ1_1, hψ2_m, hψ2_0, hψ2_p,
-    step1Cex_gOdd_eval_val (p - 2) (by rw [hvm2]; omega) (by rw [hvm2]; omega),
-    step1Cex_gOdd_eval_val (p - 1) (by rw [hvm1]; omega) (by rw [hvm1]; omega),
-    step1Cex_gOdd_eval_val p (by omega) (by omega),
-    step1Cex_gOdd_eval_val (p + 1) (by rw [hvp1]; omega) (by rw [hvp1]; omega),
-    step1Cex_gOdd_eval_val (p + 2) (by rw [hvp2]; omega) (by rw [hvp2]; omega),
+  rw [step1CexZ0_eq_stencilZ0, hh, hψ1_0, hψ1_1, hψ2_m, hψ2_0, hψ2_p,
+    step1CexGOdd_eval_val (p - 2) (by rw [hvm2]; omega) (by rw [hvm2]; omega),
+    step1CexGOdd_eval_val (p - 1) (by rw [hvm1]; omega) (by rw [hvm1]; omega),
+    step1CexGOdd_eval_val p (by omega) (by omega),
+    step1CexGOdd_eval_val (p + 1) (by rw [hvp1]; omega) (by rw [hvp1]; omega),
+    step1CexGOdd_eval_val (p + 2) (by rw [hvp2]; omega) (by rw [hvp2]; omega),
     hvm2, hvm1, hvp1, hvp2, Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
   push_cast
   dsimp only [stencilZ0]
   field_simp; ring
 
-/-- Exact reflected bulk identity `step1Cex_z0 k p = -1` for `k + 4 ≤ p.val ≤ 2 * k - 3`. -/
-lemma step1Cex_z0_reflected_bulk {k : ℕ} [NeZero (2 * k)] (hk : 8 ≤ k) {p : ZMod (2 * k)}
+/-- Exact reflected bulk identity `step1CexZ0 k p = -1` for `k + 4 ≤ p.val ≤ 2 * k - 3`. -/
+lemma step1CexZ0_reflected_bulk {k : ℕ} [NeZero (2 * k)] (hk : 8 ≤ k) {p : ZMod (2 * k)}
     (hp1 : k + 4 ≤ p.val) (hp2 : p.val ≤ 2 * k - 3) :
-    step1Cex_z0 k p = -1 := by
+    step1CexZ0 k p = -1 := by
   have hv := zmod_val_one_sub (by omega : 2 ≤ 2 * k) p
   have hv' : (1 - p).val = 2 * k + 1 - p.val := by
     rw [hv]; simp only [show ¬ (p.val ≤ 1) by omega, ↓reduceIte]
-  have hb := step1Cex_z0_bulk hk (p := 1 - p) (by omega) (by omega)
-  have hodd := step1Cex_z0_odd hk (1 - p)
+  have hb := step1CexZ0_bulk hk (p := 1 - p) (by omega) (by omega)
+  have hodd := step1CexZ0_odd hk (1 - p)
   rw [sub_sub_cancel] at hodd
   linarith
 
@@ -724,11 +724,11 @@ private lemma zmod_neg_val {k : ℕ} (m : ℕ) (hm1 : 1 ≤ m) (hm2 : m < 2 * k)
   apply zmod_val_eq_of_cast (by omega)
   rw [Nat.cast_sub (by omega), ZMod.natCast_self, zero_sub]
 
-private lemma step1Cex_psi2_neg_one {k : ℕ} (hk : 8 ≤ k) :
-    step1Cex_psi2 k (-((1 : ℕ) : ZMod (2 * k))) =
+private lemma step1CexPsi2_neg_one {k : ℕ} (hk : 8 ≤ k) :
+    step1CexPsi2 k (-((1 : ℕ) : ZMod (2 * k))) =
       -(88534593 / 15252250 : ℝ) * ((2 * k : ℕ) : ℝ) := by
   have hm1 : (-((1 : ℕ) : ZMod (2 * k))).val = 2 * k - 1 := zmod_neg_val 1 (by omega) (by omega)
-  dsimp only [step1Cex_psi2]; rw [hm1]
+  dsimp only [step1CexPsi2]; rw [hm1]
   simp [show 2 * k - 1 ≠ 0 by omega, show 2 * k - 1 ≠ 1 by omega,
     show 2 * k - 1 ≠ 2 by omega, show 2 * k - 1 ≠ k - 1 by omega,
     show 2 * k - 1 ≠ k by omega, show 2 * k - 1 ≠ k + 1 by omega,
@@ -740,103 +740,103 @@ private lemma exists_nonneg_two_mul_sub_1000 {k : ℕ} (hk : 500 ≤ k) :
     sub_nonneg.mpr (by exact_mod_cast (by omega : 1000 ≤ 2 * k)), by ring⟩
 
 /-- Left-patch residual bound `|z₀(-2)| ≤ M`. -/
-lemma step1Cex_z0_patch_m2 {k : ℕ} [NeZero (2 * k)] (hk : 500 ≤ k) :
-    |step1Cex_z0 k (-2 : ZMod (2 * k))| ≤ 1 * ((2 * k : ℕ) : ℝ) := by
+lemma step1CexZ0_patch_m2 {k : ℕ} [NeZero (2 * k)] (hk : 500 ≤ k) :
+    |step1CexZ0 k (-2 : ZMod (2 * k))| ≤ 1 * ((2 * k : ℕ) : ℝ) := by
   have hh : spatialStep 1 (2 * k) = 1 / ((2 * k : ℕ) : ℝ) := spatialStep_apply 1 (2 * k)
   have hM_pos : (0 : ℝ) < ((2 * k : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
   have hM_ne : ((2 * k : ℕ) : ℝ) ≠ 0 := hM_pos.ne'
-  rw [step1Cex_z0_eq_stencilZ0, hh]
+  rw [step1CexZ0_eq_stencilZ0, hh]
   rw [show (-2 : ZMod (2 * k)) - 2 = -((4 : ℕ) : ZMod (2 * k)) by push_cast; ring,
     show (-2 : ZMod (2 * k)) - 1 = -((3 : ℕ) : ZMod (2 * k)) by push_cast; ring,
     show (-2 : ZMod (2 * k)) = -((2 : ℕ) : ZMod (2 * k)) by push_cast; ring,
     show -((2 : ℕ) : ZMod (2 * k)) + 1 = -((1 : ℕ) : ZMod (2 * k)) by push_cast; ring,
     show -((2 : ℕ) : ZMod (2 * k)) + 2 = (0 : ZMod (2 * k)) by push_cast; ring]
-  rw [step1Cex_gOdd_neg_nat (by omega) 4 (by omega) (by omega),
-    step1Cex_gOdd_neg_nat (by omega) 3 (by omega) (by omega),
-    step1Cex_gOdd_neg_nat (by omega) 2 (by omega) (by omega),
-    step1Cex_gOdd_neg_nat (by omega) 1 (by omega) (by omega),
-    step1Cex_gOdd_eval_zero k]
+  rw [step1CexGOdd_neg_nat (by omega) 4 (by omega) (by omega),
+    step1CexGOdd_neg_nat (by omega) 3 (by omega) (by omega),
+    step1CexGOdd_neg_nat (by omega) 2 (by omega) (by omega),
+    step1CexGOdd_neg_nat (by omega) 1 (by omega) (by omega),
+    step1CexGOdd_eval_zero k]
   have hm2 : (-((2 : ℕ) : ZMod (2 * k))).val = 2 * k - 2 := zmod_neg_val 2 (by omega) (by omega)
   have hm1 : (-((1 : ℕ) : ZMod (2 * k))).val = 2 * k - 1 := zmod_neg_val 1 (by omega) (by omega)
   have hm3 : (-((3 : ℕ) : ZMod (2 * k))).val = 2 * k - 3 := zmod_neg_val 3 (by omega) (by omega)
-  have hψ1_m2 : step1Cex_psi1 k (-((2 : ℕ) : ZMod (2 * k))) = 0 :=
-    step1Cex_psi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
-  have hψ1_m1 : step1Cex_psi1 k (-((1 : ℕ) : ZMod (2 * k))) = 0 :=
-    step1Cex_psi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
-  have hψ2_m3 : step1Cex_psi2 k (-((3 : ℕ) : ZMod (2 * k))) = 0 :=
-    step1Cex_psi2_zero_of (by omega) (by omega) (by omega) (by omega)
+  have hψ1_m2 : step1CexPsi1 k (-((2 : ℕ) : ZMod (2 * k))) = 0 :=
+    step1CexPsi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
+  have hψ1_m1 : step1CexPsi1 k (-((1 : ℕ) : ZMod (2 * k))) = 0 :=
+    step1CexPsi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
+  have hψ2_m3 : step1CexPsi2 k (-((3 : ℕ) : ZMod (2 * k))) = 0 :=
+    step1CexPsi2_zero_of (by omega) (by omega) (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega)
-  have hψ2_m2 : step1Cex_psi2 k (-((2 : ℕ) : ZMod (2 * k))) = 0 :=
-    step1Cex_psi2_zero_of (by omega) (by omega) (by omega) (by omega)
+  have hψ2_m2 : step1CexPsi2 k (-((2 : ℕ) : ZMod (2 * k))) = 0 :=
+    step1CexPsi2_zero_of (by omega) (by omega) (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega)
-  rw [hψ1_m2, hψ1_m1, hψ2_m3, hψ2_m2, step1Cex_psi2_neg_one (by omega)]
+  rw [hψ1_m2, hψ1_m1, hψ2_m3, hψ2_m2, step1CexPsi2_neg_one (by omega)]
   simp only [Nat.reduceAdd, Nat.cast_ofNat]
-  dsimp only [stencilZ0, step1Cex_c, step1Cex_a]
+  dsimp only [stencilZ0, step1CexC, step1CexA]
   obtain ⟨t, ht, hm⟩ := exists_nonneg_two_mul_sub_1000 hk
   rw [abs_le]
   constructor <;> · rw [← sub_nonneg]; field_simp [hM_ne]; rw [hm]; ring_nf; positivity
 
 /-- Left-patch residual bound `|z₀(-1)| ≤ 20 M`. -/
-lemma step1Cex_z0_patch_m1 {k : ℕ} [NeZero (2 * k)] (hk : 500 ≤ k) :
-    |step1Cex_z0 k (-1 : ZMod (2 * k))| ≤ 20 * ((2 * k : ℕ) : ℝ) := by
+lemma step1CexZ0_patch_m1 {k : ℕ} [NeZero (2 * k)] (hk : 500 ≤ k) :
+    |step1CexZ0 k (-1 : ZMod (2 * k))| ≤ 20 * ((2 * k : ℕ) : ℝ) := by
   have hh : spatialStep 1 (2 * k) = 1 / ((2 * k : ℕ) : ℝ) := spatialStep_apply 1 (2 * k)
   have hM_pos : (0 : ℝ) < ((2 * k : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
   have hM_ne : ((2 * k : ℕ) : ℝ) ≠ 0 := hM_pos.ne'
-  rw [step1Cex_z0_eq_stencilZ0, hh]
+  rw [step1CexZ0_eq_stencilZ0, hh]
   rw [show (-1 : ZMod (2 * k)) - 2 = -((3 : ℕ) : ZMod (2 * k)) by push_cast; ring,
     show (-1 : ZMod (2 * k)) - 1 = -((2 : ℕ) : ZMod (2 * k)) by push_cast; ring,
     show (-1 : ZMod (2 * k)) = -((1 : ℕ) : ZMod (2 * k)) by push_cast; ring,
     show -((1 : ℕ) : ZMod (2 * k)) + 1 = (0 : ZMod (2 * k)) by push_cast; ring,
     show -((1 : ℕ) : ZMod (2 * k)) + 2 = (1 : ZMod (2 * k)) by push_cast; ring]
-  rw [step1Cex_gOdd_neg_nat (by omega) 3 (by omega) (by omega),
-    step1Cex_gOdd_neg_nat (by omega) 2 (by omega) (by omega),
-    step1Cex_gOdd_neg_nat (by omega) 1 (by omega) (by omega),
-    step1Cex_gOdd_eval_zero k, step1Cex_gOdd_eval_one (by omega)]
+  rw [step1CexGOdd_neg_nat (by omega) 3 (by omega) (by omega),
+    step1CexGOdd_neg_nat (by omega) 2 (by omega) (by omega),
+    step1CexGOdd_neg_nat (by omega) 1 (by omega) (by omega),
+    step1CexGOdd_eval_zero k, step1CexGOdd_eval_one (by omega)]
   have hm2 : (-((2 : ℕ) : ZMod (2 * k))).val = 2 * k - 2 := zmod_neg_val 2 (by omega) (by omega)
   have hm1 : (-((1 : ℕ) : ZMod (2 * k))).val = 2 * k - 1 := zmod_neg_val 1 (by omega) (by omega)
-  have hψ1_m1 : step1Cex_psi1 k (-((1 : ℕ) : ZMod (2 * k))) = 0 :=
-    step1Cex_psi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
-  have hψ1_0 : step1Cex_psi1 k 0 = 0 := by
-    dsimp only [step1Cex_psi1]; simp [show 0 ≠ k - 1 by omega, show 0 ≠ k by omega]
-  have hψ2_m2 : step1Cex_psi2 k (-((2 : ℕ) : ZMod (2 * k))) = 0 :=
-    step1Cex_psi2_zero_of (by omega) (by omega) (by omega) (by omega)
+  have hψ1_m1 : step1CexPsi1 k (-((1 : ℕ) : ZMod (2 * k))) = 0 :=
+    step1CexPsi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
+  have hψ1_0 : step1CexPsi1 k 0 = 0 := by
+    dsimp only [step1CexPsi1]; simp [show 0 ≠ k - 1 by omega, show 0 ≠ k by omega]
+  have hψ2_m2 : step1CexPsi2 k (-((2 : ℕ) : ZMod (2 * k))) = 0 :=
+    step1CexPsi2_zero_of (by omega) (by omega) (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega)
-  have hψ2_0 : step1Cex_psi2 k 0 = (1105339176 / 7626125 : ℝ) * ((2 * k : ℕ) : ℝ) := by
-    simp [step1Cex_psi2]
-  rw [hψ1_m1, hψ1_0, hψ2_m2, step1Cex_psi2_neg_one (by omega), hψ2_0]
+  have hψ2_0 : step1CexPsi2 k 0 = (1105339176 / 7626125 : ℝ) * ((2 * k : ℕ) : ℝ) := by
+    simp [step1CexPsi2]
+  rw [hψ1_m1, hψ1_0, hψ2_m2, step1CexPsi2_neg_one (by omega), hψ2_0]
   simp only [Nat.reduceAdd, Nat.cast_ofNat]
-  dsimp only [stencilZ0, step1Cex_c, step1Cex_a]
+  dsimp only [stencilZ0, step1CexC, step1CexA]
   obtain ⟨t, ht, hm⟩ := exists_nonneg_two_mul_sub_1000 hk
   rw [abs_le]
   constructor <;> · rw [← sub_nonneg]; field_simp [hM_ne]; rw [hm]; ring_nf; positivity
 
 /-- Left-patch residual bound `|z₀(0)| ≤ 40 M`. -/
-lemma step1Cex_z0_patch_0 {k : ℕ} [NeZero (2 * k)] (hk : 500 ≤ k) :
-    |step1Cex_z0 k (0 : ZMod (2 * k))| ≤ 40 * ((2 * k : ℕ) : ℝ) := by
+lemma step1CexZ0_patch_0 {k : ℕ} [NeZero (2 * k)] (hk : 500 ≤ k) :
+    |step1CexZ0 k (0 : ZMod (2 * k))| ≤ 40 * ((2 * k : ℕ) : ℝ) := by
   have hh : spatialStep 1 (2 * k) = 1 / ((2 * k : ℕ) : ℝ) := spatialStep_apply 1 (2 * k)
   have hM_pos : (0 : ℝ) < ((2 * k : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
   have hM_ne : ((2 * k : ℕ) : ℝ) ≠ 0 := hM_pos.ne'
-  rw [step1Cex_z0_eq_stencilZ0, hh]
+  rw [step1CexZ0_eq_stencilZ0, hh]
   rw [show (0 : ZMod (2 * k)) - 2 = -((2 : ℕ) : ZMod (2 * k)) by push_cast; ring,
     show (0 : ZMod (2 * k)) - 1 = -((1 : ℕ) : ZMod (2 * k)) by push_cast; ring,
     show (0 : ZMod (2 * k)) + 1 = (1 : ZMod (2 * k)) by ring,
     show (0 : ZMod (2 * k)) + 2 = ((2 : ℕ) : ZMod (2 * k)) by push_cast; ring]
-  rw [step1Cex_gOdd_neg_nat (by omega) 2 (by omega) (by omega),
-    step1Cex_gOdd_neg_nat (by omega) 1 (by omega) (by omega),
-    step1Cex_gOdd_eval_zero k, step1Cex_gOdd_eval_one (by omega),
-    step1Cex_gOdd_eval_nat (by omega) 2 (by omega) (by omega)]
+  rw [step1CexGOdd_neg_nat (by omega) 2 (by omega) (by omega),
+    step1CexGOdd_neg_nat (by omega) 1 (by omega) (by omega),
+    step1CexGOdd_eval_zero k, step1CexGOdd_eval_one (by omega),
+    step1CexGOdd_eval_nat (by omega) 2 (by omega) (by omega)]
   have h1 : (1 : ZMod (2 * k)).val = 1 := zmod_val_eq_of_cast (by omega) (by push_cast; rfl)
-  have hψ1_0 : step1Cex_psi1 k 0 = 0 := by
-    dsimp only [step1Cex_psi1]; simp [show 0 ≠ k - 1 by omega, show 0 ≠ k by omega]
-  have hψ1_1 : step1Cex_psi1 k 1 = 0 :=
-    step1Cex_psi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
-  have hψ2_0 : step1Cex_psi2 k 0 = (1105339176 / 7626125 : ℝ) * ((2 * k : ℕ) : ℝ) := by
-    simp [step1Cex_psi2]
-  have hψ2_1 : step1Cex_psi2 k 1 = -(1105339176 / 7626125 : ℝ) * ((2 * k : ℕ) : ℝ) := by
-    dsimp only [step1Cex_psi2]; rw [h1]; simp
-  rw [hψ1_0, hψ1_1, step1Cex_psi2_neg_one (by omega), hψ2_0, hψ2_1]
+  have hψ1_0 : step1CexPsi1 k 0 = 0 := by
+    dsimp only [step1CexPsi1]; simp [show 0 ≠ k - 1 by omega, show 0 ≠ k by omega]
+  have hψ1_1 : step1CexPsi1 k 1 = 0 :=
+    step1CexPsi1_zero_of (by omega) (by omega) (by omega) (by omega) (by omega)
+  have hψ2_0 : step1CexPsi2 k 0 = (1105339176 / 7626125 : ℝ) * ((2 * k : ℕ) : ℝ) := by
+    simp [step1CexPsi2]
+  have hψ2_1 : step1CexPsi2 k 1 = -(1105339176 / 7626125 : ℝ) * ((2 * k : ℕ) : ℝ) := by
+    dsimp only [step1CexPsi2]; rw [h1]; simp
+  rw [hψ1_0, hψ1_1, step1CexPsi2_neg_one (by omega), hψ2_0, hψ2_1]
   simp only [Nat.reduceAdd, Nat.cast_ofNat]
-  dsimp only [stencilZ0, step1Cex_c, step1Cex_a]
+  dsimp only [stencilZ0, step1CexC, step1CexA]
   obtain ⟨t, ht, hm⟩ := exists_nonneg_two_mul_sub_1000 hk
   rw [abs_le]
   constructor <;> · rw [← sub_nonneg]; field_simp [hM_ne]; rw [hm]; ring_nf; positivity

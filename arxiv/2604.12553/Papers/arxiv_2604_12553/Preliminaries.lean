@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Junyao Pan, "A note on the horizontal class transposition group", arXiv:2604.12553,
-https://arxiv.org/abs/2604.12553. Original paper copyright (c) 2026 the author(s), licensed under
+Junyao Pan, "A note on the horizontal class transposition group", arXiv:2604.12553v1,
+https://arxiv.org/abs/2604.12553v1. Original paper copyright (c) 2026 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -14,7 +14,7 @@ public import PaperLib.GroupTheory.SpecificGroups.ClassTransposition
 import Mathlib.Tactic.Linarith
 
 /-!
-# Preliminaries on Horizontal Class Transposition Groups (`arXiv:2604.12553`)
+# Preliminaries on Horizontal Class Transposition Groups (`arXiv:2604.12553v1`)
 
 This module develops the arithmetic, restriction-group, and synchronous-action preliminaries
 used to prove `CT_{(n)} ≃* Perm (Fin (lcmUpTo n))` for `n > 3`:
@@ -71,18 +71,18 @@ used to prove `CT_{(n)} ≃* Perm (Fin (lcmUpTo n))` for `n > 3`:
 ## Source correspondence
 
 - `CT-5.tex`:
-  - `\label{pan2-1}`: `lemma_pan2_1_block`, `lemma_pan2_1_prefix`.
-  - `\label{pan2-2}`: `lemma_pan2_2`, `lemma_pan2_2_mul`.
-  - `\label{pan2-22}`: `lemma_pan2_22`.
-  - `\label{pan1-3}`: `fact_pan1_3`.
-  - `\label{pan2-222}`: structural invariants and canonical subgroups on `Fin (lcmUpTo n * p)`.
+  - Lemma 2.1: `lemma_pan2_1_block`, `lemma_pan2_1_prefix`.
+  - Lemma 2.2: `lemma_pan2_2`, `lemma_pan2_2_mul`.
+  - Lemma 2.3: `lemma_pan2_22`.
+  - Fact 2.4: `fact_pan1_3`.
+  - Declaration 2.5: structural invariants and canonical subgroups on `Fin (lcmUpTo n * p)`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_12553
 
@@ -91,7 +91,7 @@ open Equiv Equiv.Perm
 /-! ### 1. Least common multiple `lcmUpTo n` -/
 
 /-- The least common multiple of the integers `2, 3, ..., n` (`1` when `n ≤ 1`). -/
-def lcmUpTo (n : ℕ) : ℕ :=
+@[expose] def lcmUpTo (n : ℕ) : ℕ :=
   (Finset.Icc 2 n).lcm id
 
 /-- Definitional unfolding of `lcmUpTo`. -/
@@ -422,7 +422,7 @@ theorem even_lcmUpTo_of_three_lt {n : ℕ} (hn : 3 < n) : Even (lcmUpTo n) :=
 /-! ### 4. Canonical prefix subgroups, synchronous swaps, and block transitivity -/
 
 /-- The prefix restriction subgroup `CT^{[p]}_N` transported onto `Fin (lcmUpTo n * p)`. -/
-def ctPrefixN (n p : ℕ) (hp : 0 < p) : Subgroup (Perm (Fin (lcmUpTo n * p))) :=
+@[expose] def ctPrefixN (n p : ℕ) (hp : 0 < p) : Subgroup (Perm (Fin (lcmUpTo n * p))) :=
   (prefixRestrictGroup (lcmUpTo n) p hp).map
     (finCongr (mul_comm p (lcmUpTo n))).permCongrHom.toMonoidHom
 
@@ -449,7 +449,7 @@ noncomputable def ctPrefixNMulEquivPerm (n p : ℕ) (hp : 0 < p) :
 
 /-- The prefix restriction subgroup `CT^{[M]}_{p^k}` transported onto `Fin (lcmUpTo n * p)`,
 where `M = lcmUpTo n / p ^ (k - 1)`. -/
-def ctPrefixPk (n p k : ℕ) (hk : 1 ≤ k) (hdvd : p ^ (k - 1) ∣ lcmUpTo n)
+@[expose] def ctPrefixPk (n p k : ℕ) (hk : 1 ≤ k) (hdvd : p ^ (k - 1) ∣ lcmUpTo n)
     (hM : 0 < lcmUpTo n / p ^ (k - 1)) : Subgroup (Perm (Fin (lcmUpTo n * p))) :=
   (prefixRestrictGroup (p ^ k) (lcmUpTo n / p ^ (k - 1)) hM).map
     (finCongr (lcmUpTo_mul_prime_eq_of_dvd hk hdvd)).permCongrHom.toMonoidHom
@@ -481,7 +481,7 @@ noncomputable def ctPrefixPkMulEquivPerm (n p k : ℕ) (hk : 1 ≤ k)
 
 /-- Synchronous swap `ω_{s₁(N), s₂(N)}` on `Fin (lcmUpTo n * p)` interchanging
 `i * lcmUpTo n + s₁` and `i * lcmUpTo n + s₂` simultaneously across all `0 ≤ i < p`. -/
-def omegaN (n p : ℕ) (s₁ s₂ : Fin (lcmUpTo n)) : Perm (Fin (lcmUpTo n * p)) :=
+@[expose] def omegaN (n p : ℕ) (s₁ s₂ : Fin (lcmUpTo n)) : Perm (Fin (lcmUpTo n * p)) :=
   (finCongr (mul_comm p (lcmUpTo n))).permCongrHom (syncSwap (lcmUpTo n) p s₁ s₂)
 
 /-- Definitional unfolding of `omegaN`. -/
@@ -636,7 +636,7 @@ theorem ctPrefixN_eq_closure_omegaN (n p : ℕ) (hp : 0 < p) :
 /-- Synchronous swap `ω_{r₁(p^k), r₂(p^k)}` on `Fin (lcmUpTo n * p)` interchanging
 `j * p ^ k + r₁` and `j * p ^ k + r₂` simultaneously across all `0 ≤ j < lcmUpTo n / p ^ (k - 1)`.
 -/
-def omegaPk (n p k : ℕ) (hk : 1 ≤ k) (hdvd : p ^ (k - 1) ∣ lcmUpTo n)
+@[expose] def omegaPk (n p k : ℕ) (hk : 1 ≤ k) (hdvd : p ^ (k - 1) ∣ lcmUpTo n)
     (r₁ r₂ : Fin (p ^ k)) : Perm (Fin (lcmUpTo n * p)) :=
   (finCongr (lcmUpTo_mul_prime_eq_of_dvd hk hdvd)).permCongrHom
     (syncSwap (p ^ k) (lcmUpTo n / p ^ (k - 1)) r₁ r₂)
@@ -822,7 +822,7 @@ theorem ctPrefixPk_eq_closure_omegaPk (n p k : ℕ) (hk : 1 ≤ k)
     exact ⟨syncSwap (p ^ k) (lcmUpTo n / p ^ (k - 1)) r₁ r₂, ⟨r₁, r₂, rfl⟩, rfl⟩
 
 /-- The `i`-th `lcmUpTo n`-block inside `Fin (lcmUpTo n * p)`. -/
-def nBlock (n p i : ℕ) : Set (Fin (lcmUpTo n * p)) :=
+@[expose] def nBlock (n p i : ℕ) : Set (Fin (lcmUpTo n * p)) :=
   {x | i * lcmUpTo n ≤ x.1 ∧ x.1 < (i + 1) * lcmUpTo n}
 
 /-- Definitional unfolding of `nBlock`. -/
@@ -854,7 +854,7 @@ theorem mem_nBlock_div {n p : ℕ} (x : Fin (lcmUpTo n * p)) :
   ⟨Nat.div_lt_of_lt_mul x.isLt, mem_nBlock_iff_div.mpr rfl⟩
 
 /-- The `j`-th `p ^ k`-block inside `Fin (lcmUpTo n * p)`. -/
-def pkBlock (n p k j : ℕ) : Set (Fin (lcmUpTo n * p)) :=
+@[expose] def pkBlock (n p k j : ℕ) : Set (Fin (lcmUpTo n * p)) :=
   {x | j * p ^ k ≤ x.1 ∧ x.1 < (j + 1) * p ^ k}
 
 /-- Definitional unfolding of `pkBlock`. -/

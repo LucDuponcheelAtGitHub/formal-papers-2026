@@ -59,18 +59,18 @@ of the Feit–Thompson Odd Order theorem `Group.isSolvable_of_odd_natCard` (deri
 ## Source correspondence
 
 `main.tex` (`arXiv:2610.12912v1`), Section 6:
-- `\label{thm:symmetricgroups}`: `centerCard_perm_fin`,
+- Theorem 6.3: `centerCard_perm_fin`,
   `choose_two_le_involutionCount_perm_fin`, `isProductDominant_perm_fin_of_ge_six`,
   `isProductDominant_eventually_perm_fin`.
-- `\label{thm:simplegroups}`: `centerCard_of_isNonabelianSimple`,
+- Theorem 6.4: `centerCard_of_isNonabelianSimple`,
   `card_le_factorial_involutionCount_of_isNonabelianSimple`,
   `isProductDominant_of_isNonabelianSimple_of_card_ge`,
   `exists_card_le_isProductDominant_of_isNonabelianSimple`,
   `isProductDominant_eventually_of_isNonabelianSimple`.
-- `\label{thm:oddgroups}`: `involutionCount_eq_zero_of_odd_card`,
+- Theorem 6.5: `involutionCount_eq_zero_of_odd_card`,
   `isQuotientDominant_of_odd_card_ge`, `exists_card_le_isQuotientDominant_of_odd_card`,
   `isQuotientDominant_eventually_of_odd_card`.
-- `\label{thm:abeliangroups}`: `card_eq_card_range_sq_mul_involutionCount_add_one`,
+- Theorem 6.6: `card_eq_card_range_sq_mul_involutionCount_add_one`,
   `forbProdSum_eq_of_commGroup`, `forbQuotSum_le_involutionCount_add`,
   `forbPPSum_add_forbQQSum_le_of_commGroup`,
   `forbQuotSum_lt_forbProdSum_of_six_le_card_range_sq`,
@@ -83,7 +83,7 @@ of the Feit–Thompson Odd Order theorem `Group.isSolvable_of_odd_natCard` (deri
 None.
 -/
 
-@[expose] public section
+public section
 
 
 namespace Papers.arxiv_2610_12912

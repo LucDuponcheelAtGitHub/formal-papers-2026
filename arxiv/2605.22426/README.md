@@ -1,5 +1,7 @@
 # Monotone Erasure Codes (`arXiv:2605.22426v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Monotone Erasure Codes** by Vivien Bammert, Annalisa Cimatti, Orestis
 Alpos, Giuliano Losa, and Christian Cachin (`arXiv:2605.22426v1`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,11 +11,12 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 The notes below record five minor statement discrepancies observed while formalizing Vivien Bammert,
 Annalisa Cimatti, Orestis Alpos, Giuliano Losa, and Christian Cachin, *"Monotone Erasure Codes"*,
 `arXiv:2605.22426v1` (`mec.arxiv.tex`), together with the corresponding compiling counterexamples
-and amended theorems in `namespace Papers.arxiv_2605_22426`.
+and amended theorems, as well as the trace-level vs. pointwise-injective hash modeling in `GAVID`
+and `GAVID-H`, in `namespace Papers.arxiv_2605_22426`.
 
 ---
 
-### 1. Section 5.2, Theorem 5 (`\label{theo:size_of_matrix}`, `mec.arxiv.tex` lines 941–943 vs. line 971)
+### 1. Section 5.2, Theorem 5 (`mec.arxiv.tex` lines 941–943 vs. line 971)
 
 - **Compiled source (`arXiv:2605.22426v1`, Section 5.2, page 10, lines 941–943)**:
   Theorem 5 states that the matrix $M_T$ returned by Algorithm 5.1 has $k$ rows and
@@ -48,7 +51,7 @@ and amended theorems in `namespace Papers.arxiv_2605_22426`.
 
 ---
 
-### 2. Section 6.2, Corollary 8 (`\label{Corollary: Upper bound on overhead}`, `mec.arxiv.tex` lines 1128–1135)
+### 2. Section 6.2, Corollary 8 (`mec.arxiv.tex` lines 1128–1135)
 
 - **Compiled source (`arXiv:2605.22426v1`, Section 6.2, page 12, lines 1128–1135)**:
   Corollary 8 states that the overhead $\beta$ of an $[m, k]$-linear monotone erasure code for a
@@ -76,7 +79,7 @@ and amended theorems in `namespace Papers.arxiv_2605_22426`.
 
 ---
 
-### 3. Section 7.3, Lemma 9 (`\label{lemma:cost_preserving}`, `mec.arxiv.tex` lines 1569–1575)
+### 3. Section 7.3, Lemma 9 (`mec.arxiv.tex` lines 1569–1575)
 
 - **Compiled source (`arXiv:2605.22426v1`, Section 7.3, page 16, lines 1569–1571)**:
   Lemma 9 states that for a partitioned access tree with root threshold $t$ and $r$ subtrees
@@ -127,7 +130,7 @@ and amended theorems in `namespace Papers.arxiv_2605_22426`.
 
 ---
 
-### 5. Section 8.4, Theorem 13 (`\label{theo:GAVID}`, `mec.arxiv.tex` line 1994)
+### 5. Section 8.4, Theorem 13 (`mec.arxiv.tex` line 1994)
 
 - **Compiled source (`arXiv:2605.22426v1`, Section 8.4, page 20, lines 1993–1995)**:
   Theorem 13 states *"Given an $[m, k]$-linear monotone erasure code for a quorum system
@@ -145,12 +148,49 @@ and amended theorems in `namespace Papers.arxiv_2605_22426`.
   an explicit $[4, 3]$ Reed–Solomon threshold code over `ZMod 5` on `Fin 4` ($f = 1$, quorum size
   $q = 3$, kernel size $2$) that is complete for $\mathcal{Q}$ (`thresholdAccessStructure (Fin 4) 3`)
   yet is insufficient for every kernel $K \in \mathcal{K}$ (`thresholdAccessStructure (Fin 4) 2`),
-  exhibiting a valid fair execution where all honest servers complete dispersal, an honest 2-server
-  kernel stores fragments, and retrieval outputs `none`.
+  certifying pointwise-injective hashes (`∀ p, Function.Injective (proto.hash p)`), an honest
+  dealer (`proto.dealer ∉ ex.corrupted`), and `TraceCollisionFree ex` on a valid fair execution
+  where all honest servers complete dispersal, an honest 2-server kernel stores fragments, and
+  retrieval outputs `none`.
 - **Amended statements**:
-  `gavid_isGavidScheme_on_trace`, `gavid_isGavidScheme`, and `linearGavid_isGavidScheme`
-  (`Gavid.lean`) prove that $\mathsf{GAVID}$ satisfies Termination, Agreement, Availability, and
-  Correctness whenever the underlying monotone erasure code is complete for `kernelSystem 𝒬`.
+  `gavid_isGavidScheme_on_trace`, `gavid_isGavidScheme_traceCollisionFree`, `gavid_isGavidScheme`,
+  `linearGavid_isGavidScheme_on_trace`, and `linearGavid_isGavidScheme` (`Gavid.lean`) prove that
+  $\mathsf{GAVID}$ satisfies Termination, Agreement, Availability, and Correctness whenever the
+  underlying monotone erasure code is complete for `kernelSystem 𝒬`.
+
+---
+
+### 6. Sections 8.3–8.4, Collision-Resistant Hash Modeling in `GAVID` and `GAVID-H` (`mec.arxiv.tex` lines 1862, 1993–2026, 2051–2057)
+
+- **Note**:
+  Protocol `GAVID` and `GAVID-H` assume a collision-resistant hash function $H$ (for finite
+  bit-length $|H|$, $H$ cannot be globally injective on arbitrary inputs, only collision-free on
+  the values evaluated during an execution).
+- **Trace-level vs. pointwise-injective theorems**:
+  - `GavidExec.IsActiveFile` (`Gavid.lean`) and `GavidHExec.IsActiveFile`
+    (`GavidMerkleBroadcast.lean`) record the trace-active files evaluated during an execution
+    (`proto.dealerInput` when `proto.dealer ∉ ex.corrupted`, together with each `readyFile`
+    decoded by an honest server when sending `ready` in `readySent_trigger`).
+  - `TraceCollisionFree` (`Gavid.lean`) and `MerkleTraceCollisionFree` (`GavidMerkleBroadcast.lean`)
+    restrict collision-freedom to those trace-active files and the fragments/fingerprints accepted
+    during dispersal or retrieval in `ex`, without assuming global injectivity of `proto.hash`,
+    `proto.verifyVec`, `proto.leafHash`, `proto.nodeHash`, or `proto.rootHash`. This yields
+    `gavid_isGavidScheme_on_trace`, `gavid_isGavidScheme_traceCollisionFree`,
+    `linearGavid_isGavidScheme_on_trace`, `gavidH_isGavidScheme_on_trace`,
+    `gavidH_isGavidScheme_traceCollisionFree`, and `linearGavidH_isGavidScheme_on_trace` (as well
+    as `gavidBroadcast_isReliableBroadcast`).
+  - `exists_gavidExec_finiteDigest_nonInjective` (`Gavid.lean`) and
+    `exists_gavidHExec_finiteDigest_nonInjective` (`GavidMerkleBroadcast.lean`) exhibit concrete
+    `n = 4` (`f = 1`) `[24, 6]` linear `GAVID` and `GAVID-H` instances over a compressing finite
+    digest type (`Digest = Fin 32`, `File = Fin 6 → ZMod 2`, `|Digest| = 32 < 64 = |File|`) where
+    `proto.verifyVec` / `proto.rootHash`, every `hash p` / `leafHash i`, and `nodeHash` all fail
+    injectivity, yet `TraceCollisionFree` / `MerkleTraceCollisionFree` and the trace-level
+    security theorems hold non-vacuously.
+  - The trace-free corollaries `gavid_isGavidScheme`, `linearGavid_isGavidScheme`,
+    `gavidH_isGavidScheme`, and `linearGavidH_isGavidScheme` instantiate collision-resistance via
+    pointwise injectivity of `hash` / `leafHash` and `nodeHash` (an idealization valid over infinite
+    digest types) and follow immediately from the trace-level theorems via
+    `traceCollisionFree_of_injective` and `merkleTraceCollisionFree_of_injective`.
 
 ## Source & Attribution
 
@@ -179,8 +219,9 @@ programs.
 Five minor statement discrepancies in `arXiv:2605.22426v1` (reduced vs. unreduced rational
 denominators in Theorem 5, fixed-`k` rounding vs. variable-`k` optimality in Corollary 8, zero
 subtree weights in Lemma 9, a typographical negation in the displayed availability formula of
-Section 8.1, and `𝒬` vs. `kernelSystem 𝒬` in Theorem 13) are documented with compiling
-counterexamples and sharp amended theorems in `## Formalization Notes`.
+Section 8.1, and `𝒬` vs. `kernelSystem 𝒬` in Theorem 13) and the trace-collision-free vs.
+pointwise-injective hash modeling in `GAVID`/`GAVID-H` are documented with compiling witnesses
+and sharp theorems in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
@@ -194,7 +235,7 @@ counterexamples and sharp amended theorems in `## Formalization Notes`.
 | **§6.2**: Fragment-Count & Storage-Overhead Bounds (Theorem 7 & Corollary 8) | `OverheadBounds.lean` | `minAccessSize`, `uniformCeilingCode`, `lppTotalFrags_bounds_of_isLppOptimal`, `exists_complete_code_totalFrags_bounds`, `lppOptimal_overhead_le_threshold_bound`, `exists_complete_code_overhead_lt_threshold_bound_add`, `odd_k_overhead_gt_threshold_bound` |
 | **§7 & §7.1**: Partitioned Access Structures (Definition 7), Example 3, Uniform Assignment & Example 4 (Figure 3) | `PartitionedAccess.lean` | `IsFullPartitionedTree`, `AccessTree.IsBalanced`, `AccessTree.padToDepth`, `mem_toAccessStructure_gate_iff_of_isPartitioned`, `twoLevelOrgTree`, `stellarOrgTree`, `uniformRatWeight`, `isLppFeasible_uniformRatWeight`, `example4Tree`, `exists_example4_reduced_code_lt_uniform` |
 | **§7.3**: Recursive `(LPP)` Decomposition (Lemma 9) & Threshold-Bin LP Closed Form (Lemma 10) | `FragmentAssignment.lean` | `IsThresholdBinFeasible`, `IsThresholdBinOptimal`, `decompose_lpp_gate`, `lemma9_subproblem_optimal_of_pos`, `lemma9_optimal_iff_reduced`, `lemma9_zero_weight_counterexample`, `binsCutoff`, `binsOptVec`, `isThresholdBinOptimal_binsOptVec` |
-| **§7.2 & §7.3**: Fragment Assignment Algorithm `FA` (Algorithm 2), Example 5 (Figure 4) & Partitioned Optimality (Theorem 11) | `OptimalPartitionedCode.lean` | `FaOutput`, `faAlgorithm`, `faAlgorithm_gate_disjoint_node_formula`, `faAlgorithm_padToDepth`, `example5Tree`, `faAlgorithm_example5Tree`, `faRatSol`, `isLppOptimal_faRatSol`, `faCode`, `faCode_optimal_parameters`, `optimal_parameters_fullPartitioned_balanced` |
+| **§7.2 & §7.3**: Fragment Assignment Algorithm `FA` (Algorithm 2), Example 5 (Figure 5) & Partitioned Optimality (Theorem 11) | `OptimalPartitionedCode.lean` | `FaOutput`, `faAlgorithm`, `faAlgorithm_gate_disjoint_node_formula`, `faAlgorithm_padToDepth`, `example5Tree`, `faAlgorithm_example5Tree`, `faRatSol`, `isLppOptimal_faRatSol`, `faCode`, `faCode_optimal_parameters`, `optimal_parameters_fullPartitioned_balanced` |
 | **§8.1**: Byzantine Quorum Systems, Kernel Systems & Reliable Sets (Definition 8) | `ByzantineQuorums.lean` | `IsFailProneSystem`, `canonicalFailProne`, `IsByzantineQuorumSystem`, `availability_nonempty_inter_discrepancy`, `IsKernel`, `kernelSystem`, `IsReliableSet`, `minimalReliableSystem`, `exists_reliableSet_not_quorum_fin10` |
-| **§8.2–§8.4**: Abstract GAVID (Definition 9), `Disperse`/`Retrieve` (Algorithms 3 & 4), Lemma 12 & Theorem 13 | `Gavid.lean` | `DispersalRun`, `IsGavidScheme`, `GavidProtocol`, `GavidExec`, `exists_gavidExec_honest`, `TraceCollisionFree`, `gavid_ready_unique_verifyVec`, `gavid_isGavidScheme_on_trace`, `gavid_isGavidScheme`, `linearGavid_isGavidScheme`, `gavid_quorum_only_incomplete_counterexample` |
-| **§8.4 & §8.5**: Complexity Analysis, Merkle-Authenticated `GAVID-H` & Byzantine Reliable Broadcast | `GavidMerkleBroadcast.lean` | `gavidDisperseCommBits_eq`, `gavidStorageBits_eq`, `merkleRoot`, `merkleFingerprint`, `merkleVerify_self`, `eq_of_merkleVerify`, `GavidHProtocol`, `GavidHExec`, `exists_gavidHExec_honest`, `gavidH_ready_unique_root`, `gavidH_isGavidScheme`, `linearGavidH_isGavidScheme`, `gavidHDisperseCommBits_eq`, `gavidHDisperseCommBits_lt_gavid`, `IsByzantineReliableBroadcast`, `gavidBroadcast_isReliableBroadcast` |
+| **§8.2–§8.4**: Abstract GAVID (Definition 9), `Disperse`/`Retrieve` (Algorithms 3 & 4), Lemma 12 & Theorem 13 | `Gavid.lean` | `DispersalRun`, `IsGavidScheme`, `GavidProtocol`, `GavidExec`, `GavidExec.IsActiveFile`, `exists_gavidExec_honest`, `TraceCollisionFree`, `gavid_ready_unique_verifyVec`, `gavid_isGavidScheme_on_trace`, `gavid_isGavidScheme_traceCollisionFree`, `gavid_isGavidScheme`, `linearGavid_isGavidScheme_on_trace`, `linearGavid_isGavidScheme`, `exists_gavidExec_finiteDigest_nonInjective`, `gavid_quorum_only_incomplete_counterexample` |
+| **§8.4 & §8.5**: Complexity Analysis, Merkle-Authenticated `GAVID-H` & Byzantine Reliable Broadcast | `GavidMerkleBroadcast.lean` | `gavidDisperseCommBits_eq`, `gavidStorageBits_eq`, `merkleRoot`, `merkleFingerprint`, `merkleVerify_self`, `eq_of_merkleVerify`, `GavidHProtocol`, `GavidHExec`, `GavidHExec.IsActiveFile`, `exists_gavidHExec_honest`, `gavidH_ready_unique_root`, `MerkleTraceCollisionFree`, `gavidH_isGavidScheme_on_trace`, `gavidH_isGavidScheme_traceCollisionFree`, `gavidH_isGavidScheme`, `linearGavidH_isGavidScheme_on_trace`, `linearGavidH_isGavidScheme`, `exists_gavidHExec_finiteDigest_nonInjective`, `gavidHDisperseCommBits_eq`, `gavidHDisperseCommBits_lt_gavid`, `IsByzantineReliableBroadcast`, `gavidBroadcastOutput`, `gavidBroadcast_isReliableBroadcast` |

@@ -85,8 +85,8 @@ Invariant of Alternating Knots and Links* (`arXiv:2608.06372`,
 ## Source correspondence
 
 Corresponds to `p19_grmat_17d.tex` (`arXiv:2608.06372`):
-* Corollary 3.5 (`\label{cor:cwrk-sq}`, lines 897–917) and Remark 2.9 (`\label{rem:vertex-order}`,
-  lines 658–674): `two_mul_cbLink_eq_squarefreeExtract_trace_of_presents`,
+* Corollary 3.5 (lines 897–917) and Remark 2.9 (lines 658–674):
+  `two_mul_cbLink_eq_squarefreeExtract_trace_of_presents`,
   `two_mul_cwLink_eq_squarefreeExtract_trace_of_presents`,
   `two_mul_cwr_eq_squarefreeExtract_trace_of_presents`,
   `cwrRat_eq_div_two_mul_squarefreeExtract_trace_of_presents`,
@@ -95,15 +95,15 @@ Corresponds to `p19_grmat_17d.tex` (`arXiv:2608.06372`):
   `squarefreeExtract_trace_whiteWeightedAdjMatrix_fin_eq`,
   `two_mul_cwr_eq_squarefreeExtract_trace_fin_of_presents`,
   `cwrRat_eq_div_two_mul_squarefreeExtract_trace_fin_of_presents`.
-* Definition 4.1 (`\label{def:lambda}`, lines 962–972): `logDetSeries`, `logDetSeries_def`,
+* Definition 4.1 (lines 962–972): `logDetSeries`, `logDetSeries_def`,
   `logDetSeries_eq_neg_logOf_det`, `coeff_zero_det_one_sub_vertexVarMatrix_mul`,
   `constantCoeff_det_one_sub_eq_one`, `constantCoeff_logDetSeries`.
-* Lemma 4.2 (`\label{lem:logdet-trace}`, lines 974–997): `logDetSeries_eq_traceGeneratingSeries`,
+* Lemma 4.2 (lines 974–997): `logDetSeries_eq_traceGeneratingSeries`,
   `coeff_logDetSeries_zero`, `coeff_logDetSeries`, `coeff_logDetSeries_of_one_le`,
   `derivative_logDetSeries`.
 * Coefficientwise power-series squarefree extraction (lines 999–1003): `squarefreePowerSeries`,
   `squarefreePowerSeries_def`, `coeff_squarefreePowerSeries`.
-* Theorem 4.3 (`\label{thm:logdet-main}`, lines 1004–1034): `cycleGeneratingPoly`,
+* Theorem 4.3 (lines 1004–1034): `cycleGeneratingPoly`,
   `cycleGeneratingPoly_natDegree_le`,
   `squarefreePowerSeries_logDetSeries_eq_coe_cycleGeneratingPoly`,
   `squarefreePowerSeries_logDetSeries_map_eq_coe_map_cycleGeneratingPoly`,
@@ -112,15 +112,15 @@ Corresponds to `p19_grmat_17d.tex` (`arXiv:2608.06372`):
   `coeff_squarefreePowerSeries_logDetSeries_two`,
   `coeff_squarefreePowerSeries_logDetSeries_of_three_le`,
   `coeff_squarefreePowerSeries_logDetSeries_eq_zero_of_card_lt`.
-* Corollary 4.5 (`\label{cor:cwr-logdet}`, lines 1056–1081): `blackLogDetPoly`, `whiteLogDetPoly`,
+* Corollary 4.5 (lines 1056–1081): `blackLogDetPoly`, `whiteLogDetPoly`,
   `blackSquarefreeLogDetSeries`, `whiteSquarefreeLogDetSeries`,
   `cwrRat_eq_half_coeff_squarefree_logDet`, `evenExpHalf_coeff_two_squarefree_logDet`,
   `cwr_eq_of_squarefree_logDet_eq`, `cwrTrimmed_eq_of_squarefree_logDet_eq`,
   `cwrTrimmed_eq_iff_squarefree_logDet_eq`.
-* Corollary 4.6 (`\label{cor:wrp}`, lines 1083–1106): `eval_one_blackLogDetPoly`,
+* Corollary 4.6 (lines 1083–1106): `eval_one_blackLogDetPoly`,
   `eval_one_whiteLogDetPoly`, `wrpSet_eq_eval_one_logDetPoly`,
   `wrp_eq_eval_one_logDetPoly_of_presents`.
-* Remark 4.7 (`\label{rem:role-of-x}`, lines 1108–1127):
+* Remark 4.7 (lines 1108–1127):
   `eval_one_logDetSeries_eq_traceGeneratingSeries`,
   `eval_one_logDetSeries_eq_neg_logOf_charpolyRev`,
   `eval_one_logDetSeries_eq_neg_logOf_det`, `coeff_eval_one_logDetSeries`.

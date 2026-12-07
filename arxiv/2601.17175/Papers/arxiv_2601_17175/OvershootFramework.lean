@@ -195,7 +195,6 @@ theorem crossingEvent_def (M : ℕ → Ω → ℝ) (T : Ω → WithTop ℕ) (h :
     crossingEvent M T h n = {ω | (n : WithTop ℕ) ≤ T ω ∧ h < M n ω ∧ M (n - 1) ω ≤ h} := by
   rfl
 
-@[simp]
 theorem mem_crossingEvent {M : ℕ → Ω → ℝ} {T : Ω → WithTop ℕ} {h : ℝ} {n : ℕ} {ω : Ω} :
     ω ∈ crossingEvent M T h n ↔ (n : WithTop ℕ) ≤ T ω ∧ h < M n ω ∧ M (n - 1) ω ≤ h :=
   Iff.rfl

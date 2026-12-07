@@ -1,5 +1,7 @@
 # Containments of Tensor Network Varieties (`arXiv:2601.19805v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Sofía Garzón Mora and Christian Haase, *Containments of Tensor Network Varieties*, using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

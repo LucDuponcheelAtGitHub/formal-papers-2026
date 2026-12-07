@@ -38,7 +38,7 @@ dissipation for general and linear-damping dissipative perturbations.
   `Papers.arxiv_2604_21101.variational_sbp_single`,
   `Papers.arxiv_2604_21101.variational_sbp_global`:
   single-interval and global telescoping matrix and $L^2$-variational summation-by-parts
-  identities (Lemma `thm:sbp`).
+  identities (Lemma 1).
 * `Papers.arxiv_2604_21101.single_rollout_kinetic_increment`,
   `Papers.arxiv_2604_21101.discrete_energy_preservation_single`,
   `Papers.arxiv_2604_21101.discrete_energy_preservation`,
@@ -46,35 +46,35 @@ dissipation for general and linear-damping dissipative perturbations.
   `Papers.arxiv_2604_21101.discrete_energy_preservation_projected`,
   `Papers.arxiv_2604_21101.discrete_energy_preservation_const_forcing`:
   exact discrete energy preservation across $N$ rollouts for conservative, projected, and constant
-  forcing (Theorem `thm:energy_preservation` and accompanying remarks).
+  forcing (Theorem 2 and Remarks 2–3).
 * `Papers.arxiv_2604_21101.dissipative_eq_iff_ansatz`,
   `Papers.arxiv_2604_21101.discrete_energy_dissipation`,
   `Papers.arxiv_2604_21101.discrete_energy_dissipation_of_ansatz`,
   `Papers.arxiv_2604_21101.discrete_energy_dissipation_projected`,
   `Papers.arxiv_2604_21101.discrete_energy_dissipation_linear_damping`:
-  equivalence between the trajectory ansatz on `nHat` and `\eqref{eqn:hamiltonianMortar4}`, and
+  equivalence between the trajectory ansatz on `nHat` and Eq. (15), and
   non-positivity of total discrete energy variation under dissipative bilinear forcing
-  (Theorem `thm:dissipative`, linear-damping specialization, and projected remark).
+  (Theorem 3, linear-damping specialization, and Remark 5).
 
 ## Source notes
 
 * `main_ncs.tex` (`arXiv:2604.21101v1`):
-  * Section 4 (`\label{thm:sbp}`, `\eqref{eqn:SumByParts}`, `\eqref{eqn:SumByPartsGlobal}`):
+  * Section 4 (Lemma 1, Eqs. (4)–(5)):
     the interior cell-difference sum runs over `Fin (M - 1)` (indices `0 .. M - 2`) and the
     right-hand boundary pairing is the mortar difference `lambdaRight * v_M - lambdaLeft * v_0`.
-  * Section 4 & Appendix C.2 (`\label{thm:energy_preservation}`, lines 233–238, 603–663):
+  * Section 4 & Appendix C.2 (Theorem 2, lines 233–238, 603–663):
     the exact discrete potential work is
     $\sum_{k=0}^{M-1} V'(u_{i,k}) \int_{t_{i,k}}^{t_{i,k+1}} J_i(t)\,\mathrm{d}t$ (or with
     `cellAvgProj` for general $V'(u) \notin \mathcal{Q}_h^i$, line 642), which simplifies to the
     mortar difference for constant forcing (line 646).
-  * Section 4 & Appendix C.3 (`\label{thm:dissipative}`, lines 246–259, 665–709):
+  * Section 4 & Appendix C.3 (Theorem 3, lines 246–259, 665–709):
     general positive-semidefinite bilinear form $a_i$, linear damping example
-    $a_i(p, q) = \beta_i (p, q)_{L^2}$ (line 670), and projected forcing remark (lines 707–709);
-    matching `(J_i', q) - (N, q) = 0` with `\eqref{eqn:hamiltonianMortar4}` requires
+    $a_i(p, q) = \beta_i (p, q)_{L^2}$ (line 670), and Remark 5 (lines 707–709);
+    matching `(J_i', q) - (N, q) = 0` with Eq. (15) requires
     `(N, q) = -a_i(π J, q) + (V'(u), q)` rather than the printed signs at lines 253 and 672.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -129,9 +129,9 @@ structure RolloutTrajectory where
   lambda_cont : ∀ (i : ℕ) (hi : i + 1 < N),
     lambdaLeft ⟨i + 1, hi⟩ = lambdaRight ⟨i, by omega⟩
 
-/-! ### Discrete and Variational Summation by Parts (`thm:sbp`) -/
+/-! ### Discrete and Variational Summation by Parts (Lemma 1) -/
 
-/-- Single-interval discrete summation-by-parts formula (`thm:sbp`, Eq. `\eqref{eqn:SumByParts}`):
+/-- Single-interval discrete summation-by-parts formula (Lemma 1, Eq. (4)):
 for any solution of the mixed Galerkin flux equation and any `v ∈ V_h^i`,
 `v^T M_V J + ∑_{k=0}^{M-2} (u_k - u_{k+1}) v_{k+1} + u_{M-1} v_M - u_0 v_0 =
   lambdaRight * v_M - lambdaLeft * v_0`. -/
@@ -188,8 +188,8 @@ theorem fin_sum_telescope {N : ℕ} (hN : 0 < N) (a b : Fin N → ℝ)
     rw [hlast2, hprev, hc]
     ring
 
-/-- Global multi-rollout discrete summation-by-parts formula (`thm:sbp`,
-Eq. `\eqref{eqn:SumByPartsGlobal}`): summing `discrete_sbp_single` across `N` rollouts telescopes
+/-- Global multi-rollout discrete summation-by-parts formula (Lemma 1,
+Eq. (5)): summing `discrete_sbp_single` across `N` rollouts telescopes
 the interior interface mortars to `lambda_{N-1,N} v_{N-1,M} - lambda_{0,0} v_{0,0}`. -/
 theorem discrete_sbp_global (traj : RolloutTrajectory)
     (vHat : Fin traj.N → Fin (traj.grid.M + 1) → ℝ)
@@ -222,8 +222,8 @@ theorem discrete_sbp_global (traj : RolloutTrajectory)
     (fun i ↦ traj.lambdaRight i * vHat i (Fin.last traj.grid.M))
     (fun i hi ↦ by rw [traj.lambda_cont i hi, hv_cont i hi])
 
-/-- Single-interval continuous `L^2`-variational summation-by-parts formula (`thm:sbp`,
-Eq. `\eqref{eqn:SumByParts}`) written directly with the integral `∫_a^b J(t) v(t) dt`. -/
+/-- Single-interval continuous `L^2`-variational summation-by-parts formula (Lemma 1,
+Eq. (4)) written directly with the integral `∫_a^b J(t) v(t) dt`. -/
 theorem variational_sbp_single (g : UniformGrid)
     {jHat : Fin (g.M + 1) → ℝ} {uHat : Fin g.M → ℝ}
     {lambdaLeft lambdaRight : ℝ} {nHat : Fin g.M → ℝ}
@@ -239,8 +239,8 @@ theorem variational_sbp_single (g : UniformGrid)
   rw [massV_inner g jHat vHat]
   exact discrete_sbp_single g.hM hstep vHat
 
-/-- Global multi-rollout continuous `L^2`-variational summation-by-parts formula (`thm:sbp`,
-Eq. `\eqref{eqn:SumByPartsGlobal}`) telescoping across `N` rollouts. -/
+/-- Global multi-rollout continuous `L^2`-variational summation-by-parts formula (Lemma 1,
+Eq. (5)) telescoping across `N` rollouts. -/
 theorem variational_sbp_global (traj : RolloutTrajectory)
     (vHat : Fin traj.N → Fin (traj.grid.M + 1) → ℝ)
     (hv_cont : ∀ (i : ℕ) (hi : i + 1 < traj.N),
@@ -260,7 +260,7 @@ theorem variational_sbp_global (traj : RolloutTrajectory)
   simp_rw [massV_inner traj.grid]
   exact discrete_sbp_global traj vHat hv_cont
 
-/-! ### Discrete Energy Preservation (`thm:energy_preservation`) -/
+/-! ### Discrete Energy Preservation (Theorem 2) -/
 
 private lemma dotProduct_l2ProjToP0_incidence (g : UniformGrid) (jHat : Fin (g.M + 1) → ℝ) :
     dotProduct (g.l2ProjToP0 jHat) (incidenceMatrix g.M *ᵥ jHat) =
@@ -306,7 +306,7 @@ theorem single_rollout_kinetic_increment (g : UniformGrid)
   linarith
 
 /-- Single-rollout discrete energy preservation for conservative forcing `N_{i,k} = dV (u_{i,k})`
-(Theorem `thm:energy_preservation`, Eq. `\eqref{eqn:nonlinear-discrete-energy-1}`). -/
+(Theorem 2, Eq. (6)). -/
 theorem discrete_energy_preservation_single (g : UniformGrid) (dV : ℝ → ℝ)
     {jHat : Fin (g.M + 1) → ℝ} {uHat : Fin g.M → ℝ}
     {lambdaLeft lambdaRight : ℝ} {nHat : Fin g.M → ℝ}
@@ -330,7 +330,7 @@ private lemma rollout_kinetic_telescope (traj : RolloutTrajectory) :
     (fun i hi ↦ by rw [traj.j_cont i hi])).symm
 
 /-- Global multi-rollout discrete energy preservation across `N` rollouts for conservative
-forcing `N_{i,k} = dV (u_{i,k})` (Theorem `thm:energy_preservation`):
+forcing `N_{i,k} = dV (u_{i,k})` (Theorem 2):
 `[‖J‖^2 / 2]_{t_0}^{t_N} - ∑_i ∑_k V'(u_{i,k}) ∫_{t_{i,k}}^{t_{i,k+1}} J_i(t) dt = 0`. -/
 theorem discrete_energy_preservation (traj : RolloutTrajectory) (dV : ℝ → ℝ)
     (hcons : ∀ (i : Fin traj.N) (k : Fin traj.grid.M), traj.nHat i k = dV (traj.uHat i k)) :
@@ -346,9 +346,13 @@ theorem discrete_energy_preservation (traj : RolloutTrajectory) (dV : ℝ → �
 
 /-- Piecewise constant cell-average projection `Π_Q : L^1([a, b]) → Q_h^i` mapping a forcing
 function `f` to its cell averages `h⁻¹ ∫_{t_{i,k}}^{t_{i,k+1}} f(t) dt`
-(`main_ncs.tex`, Remark at line 642). -/
+(`main_ncs.tex`, Remark 2 at line 642). -/
 def cellAvgProj (g : UniformGrid) (f : ℝ → ℝ) : Fin g.M → ℝ :=
   fun k ↦ g.step⁻¹ * ∫ t in g.node k.castSucc..g.node k.succ, f t
+
+theorem cellAvgProj_apply (g : UniformGrid) (f : ℝ → ℝ) (k : Fin g.M) :
+    cellAvgProj g f k = g.step⁻¹ * ∫ t in g.node k.castSucc..g.node k.succ, f t := by
+  unfold cellAvgProj; rfl
 
 /-- `L^2`-orthogonality of `cellAvgProj` on each subinterval against `dgP_0` test functions. -/
 theorem cellAvgProj_l2_orthog_cell (g : UniformGrid) (f : ℝ → ℝ) (qHat : Fin g.M → ℝ)
@@ -360,7 +364,7 @@ theorem cellAvgProj_l2_orthog_cell (g : UniformGrid) (f : ℝ → ℝ) (qHat : F
   simp only [cellAvgProj]
   field_simp [g.step_pos.ne']
 
-/-- Projected discrete energy preservation (`main_ncs.tex`, Remark at line 642): if the momentum
+/-- Projected discrete energy preservation (`main_ncs.tex`, Remark 2 at line 642): if the momentum
 equation holds against the piecewise-constant projection `Π_Q f_i` on every rollout,
 `(J_i', q) = (Π_Q f_i, q)` for all `q ∈ Q_h^i`, then
 `[‖J‖^2 / 2]_{t_0}^{t_N} - ∑_{i,k} (Π_Q f_i)_k ∫_{t_{i,k}}^{t_{i,k+1}} J_i(t) dt = 0`. -/
@@ -385,7 +389,7 @@ theorem discrete_energy_preservation_projected (traj : RolloutTrajectory)
   linarith
 
 /-- Exact Hamiltonian preservation for constant forcing `V'(u) ≡ c` (e.g. uniform gravity /
-linear potential `V(u) = c u`, `main_ncs.tex`, Remark at line 646): the total impulse equals
+linear potential `V(u) = c u`, `main_ncs.tex`, Remark 3 at line 646): the total impulse equals
 the mortar difference `λ_{N-1,N} - λ_{0,0}`, so
 `(J_{N-1,M}^2 - J_{0,0}^2) / 2 - c (λ_{N-1,N} - λ_{0,0}) = 0`. -/
 theorem discrete_energy_preservation_const_forcing (traj : RolloutTrajectory) (c : ℝ)
@@ -429,15 +433,14 @@ theorem discrete_energy_preservation_const_forcing (traj : RolloutTrajectory) (c
     rw [fin_sum_telescope traj.hN traj.lambdaLeft traj.lambdaRight traj.lambda_cont]
   linarith [hpres, htot_imp]
 
-/-! ### Discrete Energy Dissipation (`thm:dissipative`) -/
+/-! ### Discrete Energy Dissipation (Theorem 3) -/
 
 /-- Equivalence between the trajectory nonlinearity ansatz on `traj.nHat`
 `(N_i, q) = -a_i(π J_i, q) + (V'(u_i), q)` (linked via `traj.step_eq`) and the dissipative
 momentum equation `(J_i', q) + a_i(π J_i, q) - (V'(u_i), q) = 0`
-(`\eqref{eqn:hamiltonianMortar4}`, `main_ncs.tex:675-679`). Note that under
-`\eqref{eq:mixedGalerkin}` (`(J_i', q) - (N_i, q) = 0`), the printed signs `+ a_i` at
-`main_ncs.tex:253` and `- (V'(u), q)` at `main_ncs.tex:672` are reversed relative to
-`\eqref{eqn:hamiltonianMortar4}`. -/
+(Eq. (15), `main_ncs.tex:675-679`). Note that under Eq. (2) (`(J_i', q) - (N_i, q) = 0`), the
+printed signs `+ a_i` at `main_ncs.tex:253` and `- (V'(u), q)` at `main_ncs.tex:672` are reversed
+relative to Eq. (15). -/
 theorem dissipative_eq_iff_ansatz (traj : RolloutTrajectory) (dV : ℝ → ℝ)
     (a : Fin traj.N → (Fin traj.grid.M → ℝ) → (Fin traj.grid.M → ℝ) → ℝ) :
     (∀ (i : Fin traj.N) (q : Fin traj.grid.M → ℝ),
@@ -456,8 +459,8 @@ theorem dissipative_eq_iff_ansatz (traj : RolloutTrajectory) (dV : ℝ → ℝ)
   · have hmom := congrArg (dotProduct q) (traj.step_eq i).momentum_eq
     linarith [h i q]
 
-/-- Global discrete energy dissipation inequality across `N` rollouts (`thm:dissipative`,
-Eq. `\eqref{ine:energy-dissipation}`): if `a_i` is positive semidefinite on `Q_h^i` and
+/-- Global discrete energy dissipation inequality across `N` rollouts (Theorem 3,
+Eq. (16)): if `a_i` is positive semidefinite on `Q_h^i` and
 `(J_i', q) + a_i(π J_i, q) - (V'(u_i), q) = 0`, then
 `∑_{i=0}^{N-1} δE_i = -∑_{i=0}^{N-1} a_i(π J_i, π J_i) ≤ 0`. -/
 theorem discrete_energy_dissipation (traj : RolloutTrajectory) (dV : ℝ → ℝ)

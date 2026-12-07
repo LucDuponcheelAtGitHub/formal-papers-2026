@@ -40,7 +40,7 @@ Supports `appendix.tex` (`Lemmas B.2(iii), B.4, B.5(i)-(ii)`).
 None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

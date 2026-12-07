@@ -45,7 +45,7 @@ Supports Section 2.4 (`[DHV]` polarization reduction) of
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators DirectSum
 
@@ -63,7 +63,7 @@ variable {V : Type*}
 
 /-- The polarized cover graph `G^{\mathrm{pol}}_t` on vertex set `V × Fin t`: `(u, i)` and `(v, j)`
 are adjacent if and only if `G.Adj u v` and `i.val + j.val < t`. -/
-def polarizedCoverGraph (G : SimpleGraph V) (t : ℕ) : SimpleGraph (V × Fin t) where
+@[expose] def polarizedCoverGraph (G : SimpleGraph V) (t : ℕ) : SimpleGraph (V × Fin t) where
   Adj p q := G.Adj p.1 q.1 ∧ p.2.val + q.2.val < t
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, Nat.add_comm _ _ ▸ h.2⟩⟩
   loopless := ⟨fun p h ↦ G.loopless.irrefl p.1 h.1⟩
@@ -75,7 +75,7 @@ lemma polarizedCoverGraph_adj (G : SimpleGraph V) (t : ℕ) (p q : V × Fin t) :
 
 /-- Canonical equivalence identifying `MvPolynomial.PolarVar (fun _ : V ↦ t)` with `V × Fin t`
 whenever `1 ≤ t`. -/
-def polarVarFinEquiv {V : Type*} {t : ℕ} (ht : 1 ≤ t) :
+@[expose] def polarVarFinEquiv {V : Type*} {t : ℕ} (ht : 1 ≤ t) :
     MvPolynomial.PolarVar (fun _ : V ↦ t) ≃ V × Fin t where
   toFun p := (p.1, ⟨p.2.val, by
     have h1 := p.2.isLt

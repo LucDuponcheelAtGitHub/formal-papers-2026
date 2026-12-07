@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -16,12 +16,15 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import Papers.arxiv_2604_00226.ConstrainedRockafellians
 public import Papers.arxiv_2604_00226.CorruptedCalculus
 public import Papers.arxiv_2604_00226.CorruptedFormulation
 public import Papers.arxiv_2604_00226.FiniteDimensionalLp
 public import Papers.arxiv_2604_00226.PerturbationSpaces
+public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
-public import Papers.arxiv_2604_00226.WeakStrongGamma
+public import Papers.arxiv_2604_00226.SmoothingStability
+public import Papers.arxiv_2604_00226.UncorruptedObjectives
 
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -31,15 +34,15 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 import Papers.arxiv_2604_00226.CorruptedOptimality
 import Papers.arxiv_2604_00226.CorruptedPullback
 import Papers.arxiv_2604_00226.FiniteDimensionalCase
-import Papers.arxiv_2604_00226.Preliminaries
+import Papers.arxiv_2604_00226.WeakStrongGamma
 
 /-!
 # Section 5.1: Non-Degenerate Joint-Hypothesis Witness
 
 This module constructs an explicit unconditional non-degenerate joint-hypothesis non-vacuity
 witness `witness_finiteDimensionalCase` for the Section 5.1 specializations of Antil, Bustos,
-Carney, and Venegas (`arXiv:2604.00226v1`, `Preprint.tex`,
-`\label{subsec:finite-dimensional case}`), simultaneously instantiating:
+Carney, and Venegas (`arXiv:2604.00226v2`, `Preprint.tex`, Section 5.1), simultaneously
+instantiating:
 
 * `Papers.«arxiv-2604.00226».compact_embeddings_of_le`,
 * `Papers.«arxiv-2604.00226».exists_minimizer_smoothedCorruptedObj_finiteDim_of_isBounded`,
@@ -574,7 +577,7 @@ conjugate exponent `3 / 2` with `q' = 3` and nontrivial quadratic penalty `H_opt
 weak-strong `Γ`-convergence on paper domains
 (`weakStrongGamma_smoothedCorruptedRockafellian_finiteDim_paperDomains`), with unified quadratic
 loss `g u = u ^ 2` and nontrivial disjoint enrichment subspaces `S_ρ` and `S_η`. -/
-theorem witness_finiteDimensionalCase :
+theorem witness_finiteDimensionalCase : (
     have : Fact (1 ≤ (3 : ℝ≥0∞)) := ⟨by norm_num⟩
     have : Fact (1 ≤ ((3 : ℝ≥0∞) / 2)) :=
       ⟨ENNReal.le_div_iff_mul_le (Or.inr (by norm_num)) (Or.inl (by norm_num)) |>.mpr
@@ -683,7 +686,7 @@ theorem witness_finiteDimensionalCase :
           ((Submodule.span ℝ {ρ} : Set (Lp ℝ 2 μ)) ∩
             {t | ρ_n n + t ∈ probDensitySet μ 2})
           (Submodule.span ℝ {idT, η_n n} : Set (Lp (EuclideanSpace ℝ (Fin 2)) 3 μ)))
-        (smoothedRockafellianOn Z_ad ℙ μ 2 3 chenMangasarianKernel 1 2 f₀ g s) := by
+        (smoothedRockafellianOn Z_ad ℙ μ 2 3 chenMangasarianKernel 1 2 f₀ g s)) := by
   have h3 : Fact (1 ≤ (3 : ℝ≥0∞)) := ⟨by norm_num⟩
   have h32 : Fact (1 ≤ ((3 : ℝ≥0∞) / 2)) :=
     ⟨ENNReal.le_div_iff_mul_le (Or.inr (by norm_num)) (Or.inl (by norm_num)) |>.mpr (by norm_num)⟩

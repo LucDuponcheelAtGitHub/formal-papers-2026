@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Chapman–Enskog Equations of State and First-Order Clausius–Duhem Identity
 
-Section 5 (`\label{sec:EoS}`, `paper.tex:504–776`) of `arXiv:2602.21384v1`: Knudsen scaling,
+Section 5 (`\label{sec:EoS}`, `paper.tex:504–776`) of `arXiv:2602.21384v2`: Knudsen scaling,
 Remark 7, Proposition 1, Propositions 2–3 $\mathcal{O}(\mathrm{Kn}^2)$ closures with a joint
 non-vacuity witness, caloric/thermal/ideal-gas EoS, Stokes' hypothesis, Remark 9, and Theorem 1.
 
@@ -48,7 +48,7 @@ non-vacuity witness, caloric/thermal/ideal-gas EoS, Stokes' hypothesis, Remark 9
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2602.21384v1`), Section 5 (`\label{sec:EoS}`, Remark 7, Propositions 1–3,
+- `paper.tex` (`arXiv:2602.21384v2`), Section 5 (`\label{sec:EoS}`, Remark 7, Propositions 1–3,
   Remark 9, Theorem 1 `\label{prop:RSConstraint}`).
 
 ## Formalization Notes

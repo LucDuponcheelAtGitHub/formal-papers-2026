@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stefan Weltge and Konrad Zyhalko,
-"On the number of finite additive 2-bases", arXiv:2605.19449 (v1),
-https://arxiv.org/abs/2605.19449v1. Original paper copyright (c) 2026 Stefan Weltge and
+"On the number of finite additive 2-bases", arXiv:2605.19449 (v2),
+https://arxiv.org/abs/2605.19449v2. Original paper copyright (c) 2026 Stefan Weltge and
 Konrad Zyhalko, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
 Section 5). Modifications: mathematical statements and proofs translated and formalized
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 
 This module formalizes the probabilistic analysis of uniformly random subsets of initial intervals
 $\{0, 1, \dots, n\}$ and their sumsets $X + X$ from Stefan Weltge and Konrad Zyhalko,
-*On the number of finite additive 2-bases* (`arXiv:2605.19449v1`).
+*On the number of finite additive 2-bases* (`arXiv:2605.19449v2`).
 
 Given pairwise disjoint $2$-element subsets $B_i \subseteq u$ of a finite set $u$, a uniformly
 random subset $X \subseteq u$ fails to contain each $B_i$ with probability $3/4$, and these

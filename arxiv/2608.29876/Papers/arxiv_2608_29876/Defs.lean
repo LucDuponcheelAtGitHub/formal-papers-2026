@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thi Anh Thu Doan, Dinh-Thi Nguyen, "Local
    Density Approximation and Other Limit Regimes for a Homogeneous Bose Gas with Repulsive
-   Three-Body Interactions in Low-Dimensional Space", arXiv:2608.29876v3,
-   https://arxiv.org/abs/2608.29876v3, DOI: https://doi.org/10.1007/s10013-026-00811-z. Original
+   Three-Body Interactions in Low-Dimensional Space", arXiv:2608.29876v1,
+   https://arxiv.org/abs/2608.29876v1, DOI: https://doi.org/10.1007/s10013-026-00811-z. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

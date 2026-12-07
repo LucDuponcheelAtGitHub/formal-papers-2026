@@ -31,7 +31,7 @@ residues at every negative odd integer
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L45-L50`).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Real Set Topology
 open scoped BigOperators Interval

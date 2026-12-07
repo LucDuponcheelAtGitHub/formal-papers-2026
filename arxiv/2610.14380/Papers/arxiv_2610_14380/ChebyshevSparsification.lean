@@ -38,16 +38,16 @@ Kissing Number from Local Density", arXiv:2610.14380 (2026-10-09).
   `uniformZModMeasure q n`.
 - `variance_orthoCount`: variance `(G / q) * (1 - 1 / q)` of `orthoCount h` for
   pairwise linearly independent `h`.
-- `chebyshev_concentration`, `chebyshev_concentration_lt`:
-  Chebyshev lower-tail concentration bounds (`lem:chebyshev`).
-- `chebyshev_concentration_paired`: paired-vector Chebyshev bound (`s = 2` case in
-  `lem:sparsification-25`).
+- Lemma A.2: `integral_orthoCount`, `variance_orthoCount`,
+  `chebyshev_concentration`, `chebyshev_concentration_lt`.
+- Proposition 2.11 (the `s = 2` paired concentration bound):
+  `chebyshev_concentration_paired`.
 
 ## Source correspondence
 
-- `\label{lem:chebyshev}`: `integral_orthoCount`, `variance_orthoCount`,
+- Lemma A.2: `integral_orthoCount`, `variance_orthoCount`,
   `chebyshev_concentration`, `chebyshev_concentration_lt`.
-- `\label{lem:sparsification-25}` (the `s = 2` paired concentration bound):
+- Proposition 2.11 (the `s = 2` paired concentration bound):
   `chebyshev_concentration_paired`.
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ Kissing Number from Local Density", arXiv:2610.14380 (2026-10-09).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -69,7 +69,8 @@ def orthoCount {q n G : ℕ} (h : Fin G → (Fin n → ZMod q)) (a : Fin n → Z
 
 /-- Definitional equation for `orthoCount`. -/
 lemma orthoCount_def {q n G : ℕ} (h : Fin G → (Fin n → ZMod q)) (a : Fin n → ZMod q) :
-    orthoCount h a = (Finset.univ.filter fun i : Fin G ↦ dotProduct (h i) a = 0).card := rfl
+    orthoCount h a = (Finset.univ.filter fun i : Fin G ↦ dotProduct (h i) a = 0).card := by
+  unfold orthoCount; rfl
 
 /-- Cardinality of the orthogonal hyperplane `{a : Fin n → ZMod q | dotProduct v a = 0}` times
 `q` equals `q ^ n` whenever `v ≠ 0` and `q` is prime. -/
@@ -181,7 +182,8 @@ noncomputable def uniformZModMeasure (q n : ℕ) : Measure (Fin n → ZMod q) :=
 
 /-- Definitional equation for `uniformZModMeasure`. -/
 lemma uniformZModMeasure_def (q n : ℕ) :
-    uniformZModMeasure q n = ((q : ENNReal) ^ n)⁻¹ • Measure.count := rfl
+    uniformZModMeasure q n = ((q : ENNReal) ^ n)⁻¹ • Measure.count := by
+  unfold uniformZModMeasure; rfl
 
 instance instIsProbabilityMeasureUniformZModMeasure (q n : ℕ) [NeZero q] :
     IsProbabilityMeasure (uniformZModMeasure q n) := by
@@ -408,7 +410,7 @@ theorem chebyshev_concentration_lt {q n G : ℕ} [Fact q.Prime]
     field_simp [hqpos.ne', hδ.ne', hGpos.ne']
   exact (h1.trans_lt hstrict).trans_eq heq
 
-/-- Paired-vector Chebyshev concentration (`\label{lem:sparsification-25}`, case $s = 2$):
+/-- Paired-vector Chebyshev concentration (Proposition 2.11, case $s = 2$):
 if `h : Fin G → (Fin n → ZMod q)` pairs into opposite pairs `h (σ i) = -h i` that are otherwise
 pairwise linearly independent modulo an odd prime `q`, then for `0 < G` and `0 < δ`,
 $\Pr[X \le (1 - \delta) G / q] < \frac{2 q}{\delta^2 G}$. -/

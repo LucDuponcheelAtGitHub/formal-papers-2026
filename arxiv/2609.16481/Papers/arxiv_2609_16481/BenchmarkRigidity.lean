@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zhibo Cheng, Yuchao He, Sunan Wang, Yonghui Xia, "Finite inverse nodal problems for singular
 weighted Sturm--Liouville equations: variational selection and spectral matching",
-arXiv:2609.16481 (v1), https://arxiv.org/abs/2609.16481. Original paper copyright (c) 2026
+arXiv:2609.16481 (v2), https://arxiv.org/abs/2609.16481. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ Radon--Riesz convergence in $L^p_w(0, R)$ ($p > n / 2$), and local $C^2$ near-be
 uniqueness and spectral-matching rigidity in the Hilbert regime $p = 2$, $n \in \{2, 3\}$ under
 standard Lean axioms, from Zhibo Cheng, Yuchao He, Sunan Wang, and Yonghui Xia, *Finite inverse
 nodal problems for singular weighted Sturm--Liouville equations: variational selection and
-spectral matching* (`arXiv:2609.16481v1`,
+spectral matching* (`arXiv:2609.16481v2`,
 `radial_inverse_nodal260916.tex`).
 
 ## Main declarations
@@ -53,7 +53,7 @@ spectral matching* (`arXiv:2609.16481v1`,
 ## Source correspondence & errata
 
 Corresponds to `radial_inverse_nodal260916.tex`
-(`arXiv:2609.16481v1`), Section 6 (`\label{thm:benchmark}`, lines 1925--2408) and Section 7
+(`arXiv:2609.16481v2`), Section 6 (`\label{thm:benchmark}`, lines 1925--2408) and Section 7
 (`\label{thm:near-matching-unique}`, lines 2706--2779). Source discrepancies: None.
 -/
 

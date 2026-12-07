@@ -20,10 +20,10 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Independence.InfinitePi
 
 /-!
-# Source Discrepancy Counterexamples for `arXiv:2607.10773v1`
+# Source Discrepancy Counterexamples for `arXiv:2607.10773v2`
 
 This module provides compiling counterexamples on the canonical carriers of `Defs` and
-`Autocorrelation` for three mathematical discrepancies in Tang and Zhou (`arXiv:2607.10773v1`):
+`Autocorrelation` for three mathematical discrepancies in Tang and Zhou (`arXiv:2607.10773v2`):
 
 1. **Erratum 1 (Lemma 2.1, `\label{integral}`)**: for fixed $s = 1/2$, $\delta = 1/2$, and
    $\gamma = 1/4 \in \mathbb{T}$, `erratum1Seq` ($1/4$ at squares and $0$ elsewhere) satisfies

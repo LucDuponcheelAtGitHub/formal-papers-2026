@@ -57,22 +57,22 @@ Pandey, Singh, Katiyar, and Som (`arXiv:2608.17991v1`), proved under standard Le
 
 ## Source correspondence
 
-- Vertical maps, IFS branches, and operator $T$ (`\label{Fi}`, lines
+- Vertical maps, IFS branches, and operator $T$ (Eqs. (4)–(6), lines
   350–376): `SatisfiesCornerJoinUp`, `SatisfiesSubcellGluing`, `satisfiesSubcellGluing_of_dim_one`,
   `fifIFSMap`, `fifEuclidIFSMap`, `fifWeightedIFSMap`, `fifRawOp`, `fifRBOperator`.
-- Grid interpolation lemma (`\label{operator}`, lines 377–403): `fifRBOperator_mem_gridInterpSet`,
+- Grid interpolation lemma (Lemma 1, lines 377–403): `fifRBOperator_mem_gridInterpSet`,
   `fifRBToGrid`, `fifRBSelfCorner`, `fifRBSelfGrid`, `fifRBOperator_dim_one_mem_gridInterpSet`.
-- Matkowski FIF theorem (`\label{Matkowski}`, lines 405–464): `IsVerticalPhiContraction`,
+- Matkowski FIF theorem (Theorem 3.1, lines 405–464): `IsVerticalPhiContraction`,
   `existsUnique_matkowskiFIF`, `matkowskiFIF`, `graphSet_matkowskiFIF_eq_iUnion`,
   `existsUnique_matkowskiFIF_dim_one`.
-- Rakotch FIF and attractor theorem (`\label{rakotchthoerem}`, lines 465–535):
+- Rakotch FIF and attractor theorem (Theorem 3.2, lines 465–535):
   `IsHorizontalLipschitzVerticalRakotch`, `isRakotchContractionWith_fifWeightedIFSMap`,
   `rakotchFIF_weightedAttractor_and_graph`, `rakotchFIF_dim_one`,
   `exists_bivariate_nonBanach_rakotchFIF`.
 
 ## Formalization Notes
 
-- In Section 3 (`\label{Fi}`, lines 350–403 of
+- In Section 3 (Eq. (4) and Lemma 1, lines 350–403 of
   `arXiv:2608.17991v1`), corner join-up suffices unconditionally when $q = 1$
   (`satisfiesSubcellGluing_of_dim_one`), whereas for $q \ge 2$ adjacent subcells meet along
   $(q - 1)$-dimensional faces containing non-corner boundary points; see
@@ -509,7 +509,7 @@ theorem coe_iterate_fifRBSelfGrid (hG : IsGridPartition N xNode)
 end MultivariateGridInvariance
 
 /-- **Univariate Read–Bajraktarević Operator** ($q = 1$), requiring no subcell gluing hypothesis. -/
-noncomputable def fifRBOperator_dim_one {N : Fin 1 → ℕ}
+noncomputable def fifRBOperatorDimOne {N : Fin 1 → ℕ}
     {xNode : ∀ k : Fin 1, Fin (N k + 1) → unitInterval}
     {u uInv : ∀ k : Fin 1, Fin (N k) → unitInterval → unitInterval} {μ : ∀ k : Fin 1, Fin (N k) → ℝ}
     {zData : NodeIndex N → ℝ} {F : CellIndex N → UnitCube 1 → ℝ → ℝ}
@@ -524,7 +524,7 @@ theorem fifRBOperator_dim_one_mem_gridInterpSet {N : Fin 1 → ℕ}
     {zData : NodeIndex N → ℝ} {F : CellIndex N → UnitCube 1 → ℝ → ℝ}
     (hG : IsGridPartition N xNode) (hS : IsSubintervalSystem xNode u uInv μ)
     (hF : SatisfiesCornerJoinUp zData F) (f : cornerInterpSet zData) :
-    fifRBOperator_dim_one hG hS hF f ∈ gridInterpSet xNode zData :=
+    fifRBOperatorDimOne hG hS hF f ∈ gridInterpSet xNode zData :=
   fifRBOperator_mem_gridInterpSet hG hS hF (satisfiesSubcellGluing_of_dim_one hG hS hF) f
 
 /-- Subdivision count $N = (2, 2)$ for the uniform $2 \times 2$ dyadic grid on $I^2$. -/
@@ -957,7 +957,7 @@ theorem existsUnique_matkowskiFIF_dim_one {N : Fin 1 → ℕ}
     (hG : IsGridPartition N xNode) (hS : IsSubintervalSystem xNode u uInv μ)
     (hF : SatisfiesCornerJoinUp zData F) (hV : IsVerticalPhiContraction φ F) :
     ∃! fStar : C(UnitCube 1, ℝ),
-      (∃ hf : fStar ∈ cornerInterpSet zData, fifRBOperator_dim_one hG hS hF ⟨fStar, hf⟩ = fStar) ∧
+      (∃ hf : fStar ∈ cornerInterpSet zData, fifRBOperatorDimOne hG hS hF ⟨fStar, hf⟩ = fStar) ∧
         fStar ∈ gridInterpSet xNode zData ∧
         graphSet fStar = ⋃ idx : CellIndex N, fifIFSMap u F idx '' graphSet fStar := by
   have hGlue := satisfiesSubcellGluing_of_dim_one hG hS hF

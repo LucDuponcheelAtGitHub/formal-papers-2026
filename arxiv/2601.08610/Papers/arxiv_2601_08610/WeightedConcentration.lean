@@ -46,7 +46,7 @@ Permutation Inference under Multi-way Clustering* (`arXiv:2601.08610v2`).
 
 ## Source correspondence
 
-* Appendix G.1 (`\label{sec:proof_IPT_power}`, lines 1321–1332, 1343, 1415) and Appendix I.2:
+* Appendix G.1 (lines 1321–1332, 1343, 1415) and Appendix I.2:
   Applications of Lemma A7 and Corollary 8 / Lemma A8 of
   Wen et al. (2025).
 
@@ -105,7 +105,7 @@ theorem integral_pi_sq_weighted_sum_comp_eq {m : ℕ} {ν : Measure ℝ} [IsProb
         (∫ u : Fin m → ℝ, (a i * a j) * (g (u i) * g (u j))
           ∂(Measure.pi fun _ : Fin m ↦ ν)) =
           if j = i then (∫ x : ℝ, (g x) ^ 2 ∂ν) * (a i) ^ 2 else 0 := fun j ↦ by
-      rw [integral_const_mul, integral_pi_comp_mul_comp hg_mean i j]
+      rw [integral_const_mul, integral_pi_comp_mul_comp hg_meas hg_mean hg_sq i j]
       by_cases hji : j = i
       · subst hji; simp [sq]; ring
       · have hij : i ≠ j := Ne.symm hji; simp [hij, hji]

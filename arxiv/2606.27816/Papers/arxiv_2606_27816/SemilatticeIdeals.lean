@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Manuilov, "On ideals in the
-   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v2,
-   https://arxiv.org/abs/2606.27816v2. Original paper copyright (c) 2026 the author(s), licensed
+   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v1,
+   https://arxiv.org/abs/2606.27816v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -17,11 +17,11 @@ public import Mathlib.Topology.Separation.Hausdorff
 # Possibly-Empty Ideals in Join-Semilattices and Their Product Topology
 
 This file formalizes Section 3 ("Ideals in semilattices") of Vladimir Manuilov,
-*On ideals in the semilattice of coarse equivalence classes of metrics*, `arXiv:2606.27816v2`,
+*On ideals in the semilattice of coarse equivalence classes of metrics*, `arXiv:2606.27816v1`,
 under standard Lean axioms.
 
 Unlike `Order.Ideal L` in Mathlib (which requires every ideal to be nonempty), Section 3 of
-`arXiv:2606.27816v2` works with the set `I(L)` of all downward-closed join-subsemilattices of a
+`arXiv:2606.27816v1` works with the set `I(L)` of all downward-closed join-subsemilattices of a
 join-semilattice `L`, explicitly including the empty ideal `∅ ∈ I(L)` so that `I(L)` forms a
 closed subspace of `{0, 1}^L` and `∅` becomes an isolated point when `L` has a bottom element.
 Restricting to nonempty ideals recovers `Order.Ideal L` up to canonical order isomorphism
@@ -88,7 +88,7 @@ Restricting to nonempty ideals recovers `Order.Ideal L` up to canonical order is
 
 ## Formalization notes
 
-* In the proof of Lemma 3.4 (`corona-metrics.tex`, line 348, `arXiv:2606.27816v2`), for a basic
+* In the proof of Lemma 3.4 (`corona-metrics.tex`, line 348, `arXiv:2606.27816v1`), for a basic
   open neighborhood `U_{α₁,...,αₙ; β₁,...,βₘ}(F)` with `αᵢ ∈ F` and `βⱼ ∉ F`, the witness `γ` is
   written as the meet `γ = α₁ ∧ ⋯ ∧ αₙ`, which ensures `γ ∈ F` by downward closure and
   `βⱼ ∉ F_γ`, but does not ensure `αᵢ ∈ F_γ` (`αᵢ ≤ γ`) when `n ≥ 2`: whenever `¬ a ≤ b` in a
@@ -98,7 +98,7 @@ Restricting to nonempty ideals recovers `Order.Ideal L` up to canonical order is
   every `i`, and still prevents `βⱼ ≤ γ` (`βⱼ ∈ F_γ`) by downward closure of `F`. Consequently,
   density of principal ideals in `I(L) \ {∅}` holds for every join-semilattice `L` without
   requiring meets (`Order.SemilatticeIdeal.subset_closure_range_principal`).
-* On line 352 (`corona-metrics.tex`, `arXiv:2606.27816v2`), the remark states "If `a ⪯ b` then
+* On line 352 (`corona-metrics.tex`, `arXiv:2606.27816v1`), the remark states "If `a ⪯ b` then
   `F_b ⊂ F_a`". Since `F_a = {c ∈ L : c ⪯ a}`, `a ≤ b` implies the forward inclusion `F_a ⊆ F_b`
   (`Order.SemilatticeIdeal.principal_le_principal_iff`), whereas `F_b ⊆ F_a` fails whenever `a < b`
   (`Order.SemilatticeIdeal.not_principal_subset_of_lt`,

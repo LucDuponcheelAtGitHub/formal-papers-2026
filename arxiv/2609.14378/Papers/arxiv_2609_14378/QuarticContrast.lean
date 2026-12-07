@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stephen Wiggins, "From Transition-State
    Geometry to Gap Times: What Lagrangian Betweenness Measures in Chemical Reaction Dynamics",
-   arXiv:2609.14378 (v1), https://arxiv.org/abs/2609.14378. Original paper copyright (c) 2026
+   arXiv:2609.14378 (v2), https://arxiv.org/abs/2609.14378. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ for both the 1-DOF hyperbolic subsystem and the full 2-DOF quartic energy sectio
 (`\label{sec:benchmarks}`), together with the general local flattening theorem as `δ → 0⁺` and
 its Section 4.2 application (`\label{sec:floquetcheck}`, Eq. 527) on the coupled periodic-orbit
 energy section `E = 1 / 2`, from Stephen Wiggins, *From Transition-State Geometry to Gap Times:
-What Lagrangian Betweenness Measures in Chemical Reaction Dynamics* (`arXiv:2609.14378v1`), under
+What Lagrangian Betweenness Measures in Chemical Reaction Dynamics* (`arXiv:2609.14378v2`), under
 standard Lean axioms.
 
 ## Source correspondence

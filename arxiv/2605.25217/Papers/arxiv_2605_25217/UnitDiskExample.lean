@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Camil Belhadjoudja, "Backstepping
    Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping
-   Characteristics", arXiv:2605.25217 (v1), https://arxiv.org/abs/2605.25217. Original paper
+   Characteristics", arXiv:2605.25217 (v3), https://arxiv.org/abs/2605.25217. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Unit Disk Example, Finite-Time Compatibility Modifier, and Theorem 2 Errata
 
 This module formalizes Section 5 ("Example", lines 856–1040) of Belhadjoudja
-(`arXiv:2605.25217v1`) together with compiling counterexamples documenting two hypotheses omitted
+(`arXiv:2605.25217v3`) together with compiling counterexamples documenting two hypotheses omitted
 from Theorem 2 (line 850) and the kernel regularity claim (lines 785–786).
 
 ## Main declarations
@@ -59,7 +59,7 @@ from Theorem 2 (line 850) and the kernel regularity claim (lines 785–786).
 
 ## Source correspondence
 
-* `Paper_1.tex` (`arXiv:2605.25217v1`):
+* `Paper_1.tex` (`arXiv:2605.25217v3`):
   - Section 5 (lines 856–987, Eq. (48)): `unitDisk2D`, `diagVel2D`,
     `unitDiskNonTrapping2D`, `unitDisk_maxTransitTime`, `unitDisk_recirculationPoint`,
     `unitDisk_upstreamCurve`, `unitDisk_backsteppingKernel_exp`, `unitDiskFeedbackKernel_exp`.

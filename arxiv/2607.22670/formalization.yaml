@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2607.22670"
-  description: "Lean 4 formalization of \"Kernel-Type Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on Time Scales\" (arXiv:2607.22670v2)."
+  description: "Lean 4 formalization of \"Kernel-Type Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on Time Scales\" (arXiv:2607.22670v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -14,16 +14,17 @@ sources:
     authors:
       - "Nimai Sarkar"
       - "Gobinda Ghosh"
-    id: "https://arxiv.org/abs/2607.22670v2"
+    id: "https://arxiv.org/abs/2607.22670v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2607.22670v2"
+    url: "https://arxiv.org/abs/2607.22670v1"
     source_category: "arxiv"
-    arxiv: "2607.22670v2"
+    arxiv: "2607.22670"
+    arxiv_version: "v1"
     submitted_date: "2026-07-06"
     updated_date: "2026-07-28"
 

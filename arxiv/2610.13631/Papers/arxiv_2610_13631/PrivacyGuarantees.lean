@@ -83,16 +83,13 @@ A.3, and A.6 of
 
 ## Source correspondence
 
-- `main.tex`, Section `\label{sec:privacy}` (lines 384–513),
-  Lemma `\label{lem:sensitivity_Mg}` (lines 388–401, Appendix `\label{app:proof_lem_sens_M}`
-  lines 927–1013), Lemma `\label{lem:sensitivity_lambda}` (lines 406–424, Appendix
-  `\label{app:proof_lem_sens_lambda}` lines 1015–1088), Theorem `\label{thm:dp_client_update}`
-  (lines 431–470), and Theorem `\label{thm:composition}` (lines 484–511, Appendix
-  `\label{app:proof_comp_theorem}` lines 2084–2601).
+- `main.tex`, Section 5 (lines 384–513), Lemma 1 (lines 388–401, Appendix A.2
+  lines 927–1013), Lemma 2 (lines 406–424, Appendix A.3 lines 1015–1088), Theorem 1
+  (lines 431–470), and Theorem 2 (lines 484–511, Appendix A.6 lines 2084–2601).
 
 ## Formalization Notes
 
-- Theorem 1 (`\label{thm:dp_client_update}`, lines 431–470 of `arXiv:2610.13631v1`) states
+- Theorem 1 (lines 431–470 of `arXiv:2610.13631v1`) states
   `(ε_M, δ_M)`- and `(ε_lam, δ_lam)`-differential privacy for the standard calibrated Gaussian noise
   scales `σ_{M,g}` and `σ_{lam,g}` while omitting the Dwork–Roth Theorem 3.22 regime assumptions
   `ε_M ≤ 1` and `ε_lam ≤ 1` (together with `δ_M < 1` and `δ_lam < 1`). As shown in
@@ -517,7 +514,7 @@ private lemma sum_fin2_fin1 (f : Fin 2 × Fin 1 → ℝ) :
   rw [← Finset.univ_product_univ, Finset.sum_product, Fin.sum_univ_two,
     Fin.sum_univ_one, Fin.sum_univ_one]
 
-/-- **Counterexample to unguarded Theorem 1 (`\label{thm:dp_client_update}`, `λ̃_g^t` release)**:
+/-- **Counterexample to unguarded Theorem 1 (`λ̃_g^t` release)**:
 at `K = 2, P = 1, N_g = 2, r_g = 0, κ = 2, γ = 1, ν_g = 1, L = 1` with `ε_lam = 5` and
 `δ_lam = 1 / 2`, there exist adjacent `1`-normalized datasets `D_g, D_g'` whose
 `dpClientLamMechanism` output distributions fail `(5, 1 / 2)`-indistinguishability. -/
@@ -626,7 +623,7 @@ private lemma map_linear_proj_multivariateGaussian {ι : Type*} [Fintype ι] [De
   · ring
   · ext; simp only [mul_one]; rfl
 
-/-- **Counterexample to unguarded Theorem 1 (`\label{thm:dp_client_update}`, `M̃_g^t` release)**:
+/-- **Counterexample to unguarded Theorem 1 (`M̃_g^t` release)**:
 at `K = 2, P = 1, N_g = 1, κ = 1, γ = 1, ρ = 1, η_g = 1, L = 1` with `ε_M = 5` and `δ_M = 1 / 2`,
 there exist adjacent `1`-normalized datasets `D_g, D_g'` whose `dpClientMMechanism` output
 distributions fail `(5, 1 / 2)`-indistinguishability. -/
@@ -1087,7 +1084,7 @@ private lemma roundKernel_quadratic_logMoment_bound {K P N_g T : ℕ} [NeZero K]
     _ = ENNReal.ofReal (((ε_M ^ 2 + ε_lam ^ 2) / (4 * Real.log (1.25 / δ))) * τ * (τ + 1)) := by
           rw [← ENNReal.ofReal_mul hτ.le]; congr 1; ring
 
-/-- **Theorem 2 (`\label{thm:composition}`, pairwise adaptive composition)**: for all
+/-- **Theorem 2 (pairwise adaptive composition)**: for all
 `ε_M, ε_lam > 0`, `δ ∈ (0, 1]`, and `δ_bar ∈ (0, 1]`, the $T$-round adaptive client transcript
 distributions `dpClientAdaptiveChain` under adjacent `L`-normalized local datasets `D_g, D_g'`
 are `(composedPrivacyEps T ε_M ε_lam δ δ_bar, δ_bar)`-indistinguishable. -/
@@ -1144,8 +1141,8 @@ theorem isApproxIndistinguishable_dpClientAdaptiveChain {K P N_g T : ℕ} [NeZer
     (composedPrivacyEps T ε_M ε_lam δ δ_bar) δ_bar _ _
   rwa [← heps_eq]
 
-/-- **Theorem 2 (`\label{thm:composition}`, full `IsDifferentiallyPrivate` on normalized
-datasets)**: for all `ε_M, ε_lam > 0`, `δ ∈ (0, 1]`, and `δ_bar ∈ (0, 1]`, the $T$-round adaptive
+/-- **Theorem 2 (full `IsDifferentiallyPrivate` on normalized datasets)**: for all
+`ε_M, ε_lam > 0`, `δ ∈ (0, 1]`, and `δ_bar ∈ (0, 1]`, the $T$-round adaptive
 client transcript release `dpClientAdaptiveChain` is
 `(composedPrivacyEps T ε_M ε_lam δ δ_bar, δ_bar)`-differentially private on
 `Fin N_g → NormalizedSample e L K`. -/

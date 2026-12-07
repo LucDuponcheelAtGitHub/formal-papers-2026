@@ -22,11 +22,11 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Refractor-Level Fresnel Bounds, Regular-Point Continuity, and Pointwise Convergence
 
 This module formalizes the pointwise and regular-set theorems of Section 4.2 (*Properties of the
-Fresnel coefficients*: `\label{prop4.1}`, `\label{prop4.2}`, `\label{rem4.3}`, `\label{lem4.1}`,
-and `\label{thm4.1}` parts (a)–(c)) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem
+Fresnel coefficients*: `Proposition 4.1`, `Proposition 4.2`, `Remark 4.3`, `Lemma 4.1`,
+and `Theorem 4.1` parts (a)–(c)) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem
 With Loss of Energy in Negative Refractive Index Material*, `arXiv:2603.10483v1`, across both
 regimes $\kappa < -1$ and $-1 < \kappa < 0$, under standard Lean axioms. Integral semicontinuity
-(`\label{4.15}`) and the Section 5 Borel refractor measure theory are proved in
+(`(4.15)`) and the Section 5 Borel refractor measure theory are proved in
 `Papers.arxiv_2603_10483.RefractorMeasure`.
 
 ## Main declarations
@@ -40,7 +40,7 @@ regimes $\kappa < -1$ and $-1 < \kappa < 0$, under standard Lean axioms. Integra
   transmission bounds $0 \le r_{\mathcal{R}}(x) \le C_\varepsilon < 1$ and
   $1 - C_\varepsilon \le t_{\mathcal{R}}(x) \le 1$ on $\overline{\Omega} \setminus E$, together
   with refractor-level counterexamples to the unamended bounds $C_\varepsilon < t_{\mathcal{R}}(x)
-  < 1$ (`\label{prop4.1}`).
+  < 1$ (`Proposition 4.1`).
 * `Papers.arxiv_2603_10483.continuousOn_refractorUnitNormal_of_lt_neg_one`,
   `Papers.arxiv_2603_10483.continuousOn_refractorReflection_of_lt_neg_one`,
   `Papers.arxiv_2603_10483.continuousOn_refractorTransmission_of_lt_neg_one`,
@@ -51,24 +51,24 @@ regimes $\kappa < -1$ and $-1 < \kappa < 0$, under standard Lean axioms. Integra
   `Papers.arxiv_2603_10483.aestronglyMeasurable_refractorTransmission_of_lt_neg_one`,
   `Papers.arxiv_2603_10483.aestronglyMeasurable_refractorReflection_of_gt_neg_one`,
   `Papers.arxiv_2603_10483.aestronglyMeasurable_refractorTransmission_of_gt_neg_one`: continuity
-  outside `refractorSingularSet` (`\label{prop4.2}`) and spherical measurability (`\label{rem4.3}`).
+  outside `refractorSingularSet` (`Proposition 4.2`) and spherical measurability (`Remark 4.3`).
 * `Papers.arxiv_2603_10483.tendsto_refractorTransmission_of_lt_neg_one`,
   `Papers.arxiv_2603_10483.exists_subseq_tendsto_refractorTransmission_of_lt_neg_one`,
   `Papers.arxiv_2603_10483.tendsto_refractorTransmission_of_gt_neg_one`,
   `Papers.arxiv_2603_10483.exists_subseq_tendsto_refractorTransmission_of_gt_neg_one`,
   `Papers.arxiv_2603_10483.indicator_refractorTransmission_limits_lt_neg_one`,
   `Papers.arxiv_2603_10483.indicator_refractorTransmission_limits_gt_neg_one`: pointwise
-  transmission convergence (`\label{lem4.1}`) and indicator `limsup` / `liminf` identities
-  (`\label{4.12}`–`\label{4.14}`).
+  transmission convergence (`Lemma 4.1`) and indicator `limsup` / `liminf` identities
+  `(4.12)`–`(4.14)`.
 
 ## Source correspondence
 
-* `\label{prop4.1}`: `refractor_fresnel_bounds_lt_neg_one`,
+* `Proposition 4.1`: `refractor_fresnel_bounds_lt_neg_one`,
   `exists_refractor_fresnel_bounds_lt_neg_one`, `refractor_fresnel_bounds_gt_neg_one`,
   `exists_refractor_fresnel_bounds_gt_neg_one`, `counterexample_prop4_1_refractor_lower`,
   `counterexample_prop4_1_refractor_upper` (showing $1 - C_\varepsilon \le t_{\mathcal{R}}(x)
   \le 1$ rather than $C_\varepsilon < t_{\mathcal{R}}(x) < 1$).
-* `\label{prop4.2}`, `\label{rem4.3}`: `continuousOn_refractorUnitNormal_of_lt_neg_one`,
+* `Proposition 4.2`, `Remark 4.3`: `continuousOn_refractorUnitNormal_of_lt_neg_one`,
   `continuousOn_refractorReflection_of_lt_neg_one`,
   `continuousOn_refractorTransmission_of_lt_neg_one`,
   `aestronglyMeasurable_refractorReflection_of_lt_neg_one`,
@@ -78,7 +78,7 @@ regimes $\kappa < -1$ and $-1 < \kappa < 0$, under standard Lean axioms. Integra
   `continuousOn_refractorTransmission_of_gt_neg_one`,
   `aestronglyMeasurable_refractorReflection_of_gt_neg_one`,
   `aestronglyMeasurable_refractorTransmission_of_gt_neg_one`.
-* `\label{lem4.1}`, `\label{4.12}`, `\label{4.13}`, `\label{4.14}`:
+* `Lemma 4.1`, `(4.12)`, `(4.13)`, `(4.14)`:
   `tendsto_refractorTransmission_of_lt_neg_one`,
   `exists_subseq_tendsto_refractorTransmission_of_lt_neg_one`,
   `tendsto_refractorTransmission_of_gt_neg_one`,
@@ -246,7 +246,7 @@ private lemma indicator_one_mul_limsup_liminf {α : Type*} (F : ℕ → Set α) 
       hev.mono fun k hk ↦ by simp [χ, hk]
     rw [limsup_congr hp0, limsup_const, Set.indicator_of_notMem hyG, zero_mul]
 
-/-! ### Section 2: Uniform Fresnel bounds on near-field refractors (`\label{prop4.1}`) -/
+/-! ### Section 2: Uniform Fresnel bounds on near-field refractors (`Proposition 4.1`) -/
 
 private lemma ray_inner_le_one {n : ℕ} (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)
     (u : EuclideanSpace ℝ (Fin n)) :
@@ -316,8 +316,8 @@ private lemma refractor_fresnel_pointwise_of_scalar {n : ℕ} {κ z₁ z₂ A_pa
   rw [fresnelTransmissionCoeff_def] at hsc
   exact hsc
 
-/-- Proposition 4.1 (`\label{prop4.1}`) for $\kappa < -1$: for any $\varepsilon > 0$ satisfying the
-Remark 2.1 cone-ray margin `\label{2.6}`, $C_\varepsilon = \mathrm{fresnelUpperBound}\;\kappa\;z_1\;
+/-- Proposition 4.1 for $\kappa < -1$: for any $\varepsilon > 0$ satisfying the
+Remark 2.1 cone-ray margin `(2.6)`, $C_\varepsilon = \mathrm{fresnelUpperBound}\;\kappa\;z_1\;
 z_2\;A_\parallel\;A_\perp\;(\kappa^{-1} + \varepsilon)$ satisfies $0 \le C_\varepsilon < 1$, and at
 every regular point $x \in \overline{\Omega} \setminus E$,
 $0 \le r_{\mathcal{R}}(x) \le C_\varepsilon$ and $1 - C_\varepsilon \le t_{\mathcal{R}}(x) \le 1$.
@@ -374,8 +374,8 @@ theorem exists_refractor_fresnel_bounds_lt_neg_one {n : ℕ} {κ τ r₀ z₁ z�
     fun x hx P hP r hr₁ hr₂ ↦ (hmargin x hx P hP r hr₁ hr₂).2
   exact ⟨ε, hε_pos, hε_le, hC_nn, hC_lt, fun x hx ↦ ⟨(hb x hx).2.2.1, (hb x hx).2.2.2⟩⟩
 
-/-- Proposition 4.1 (`\label{prop4.1}`) for $-1 < \kappa < 0$: for any $\varepsilon > 0$ satisfying
-the Remark 2.1 cone-ray margin `\label{2.7}`, $C_\varepsilon = \mathrm{fresnelUpperBound}\;\kappa\;
+/-- Proposition 4.1 for $-1 < \kappa < 0$: for any $\varepsilon > 0$ satisfying
+the Remark 2.1 cone-ray margin `(2.7)`, $C_\varepsilon = \mathrm{fresnelUpperBound}\;\kappa\;
 z_1\;z_2\;A_\parallel\;A_\perp\;(\kappa + \varepsilon)$ satisfies $0 \le C_\varepsilon < 1$, and at
 every regular point $x \in \overline{\Omega} \setminus E$,
 $0 \le r_{\mathcal{R}}(x) \le C_\varepsilon$ and $1 - C_\varepsilon \le t_{\mathcal{R}}(x) \le 1$.
@@ -431,8 +431,8 @@ theorem exists_refractor_fresnel_bounds_gt_neg_one {n : ℕ} {κ τ r₀ z₁ z�
     fun x hx P hP r hr₁ hr₂ ↦ (hmargin x hx P hP r hr₁ hr₂).2
   exact ⟨ε, hε_pos, hε_le, hC_nn, hC_lt, fun x hx ↦ ⟨(hb x hx).2.2.1, (hb x hx).2.2.2⟩⟩
 
-/-! ### Section 3: Continuity outside the singular set (`\label{prop4.2}`) and measurability
-(`\label{rem4.3}`) -/
+/-! ### Section 3: Continuity outside the singular set (`Proposition 4.2`) and measurability
+(`Remark 4.3`) -/
 
 private lemma ovalUnitNormal_eq_of_pos {n : ℕ} {κ : ℝ}
     {x : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1}
@@ -552,7 +552,7 @@ theorem continuousOn_refractorUnitNormal_of_lt_neg_one {n : ℕ} {κ τ r₀ : �
   rw [h_eq_0]
   exact hunit_lim.congr fun j ↦ (h_eq_j j).symm
 
-/-- Proposition 4.2 (`\label{prop4.2}`) for $\kappa < -1$: $r_{\mathcal{R}}$ is continuous on
+/-- Proposition 4.2 for $\kappa < -1$: $r_{\mathcal{R}}$ is continuous on
 $\overline{\Omega} \setminus E$. -/
 theorem continuousOn_refractorReflection_of_lt_neg_one {n : ℕ} {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -589,7 +589,7 @@ theorem continuousOn_refractorReflection_of_lt_neg_one {n : ℕ} {κ τ r₀ z�
     (fun y _ ↦ by rw [refractorReflection_def, refractedRayDir_def])
     (by rw [refractorReflection_def, refractedRayDir_def])
 
-/-- Proposition 4.2 (`\label{prop4.2}`) for $\kappa < -1$: $t_{\mathcal{R}}$ is continuous on
+/-- Proposition 4.2 for $\kappa < -1$: $t_{\mathcal{R}}$ is continuous on
 $\overline{\Omega} \setminus E$. -/
 theorem continuousOn_refractorTransmission_of_lt_neg_one {n : ℕ} {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -606,7 +606,7 @@ theorem continuousOn_refractorTransmission_of_lt_neg_one {n : ℕ} {κ τ r₀ z
   rw [heq]
   exact continuousOn_const.sub (continuousOn_refractorReflection_of_lt_neg_one hadm hρ hz₁ hz₂)
 
-/-- Remark 4.3 (`\label{rem4.3}`) for $\kappa < -1$: spherical `AEStronglyMeasurable` regularity of
+/-- Remark 4.3 for $\kappa < -1$: spherical `AEStronglyMeasurable` regularity of
 $r_{\mathcal{R}}$ on $\overline{\Omega}$ and $\Omega$. -/
 theorem aestronglyMeasurable_refractorReflection_of_lt_neg_one {n : ℕ}
     {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
@@ -624,7 +624,7 @@ theorem aestronglyMeasurable_refractorReflection_of_lt_neg_one {n : ℕ}
     (measure_refractorSingularSet_eq_zero_of_lt_neg_one hadm hρ)
     (continuousOn_refractorReflection_of_lt_neg_one hadm hρ hz₁ hz₂)
 
-/-- Remark 4.3 (`\label{rem4.3}`) for $\kappa < -1$: spherical `AEStronglyMeasurable` regularity of
+/-- Remark 4.3 for $\kappa < -1$: spherical `AEStronglyMeasurable` regularity of
 $t_{\mathcal{R}}$ on $\overline{\Omega}$ and $\Omega$. -/
 theorem aestronglyMeasurable_refractorTransmission_of_lt_neg_one {n : ℕ}
     {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
@@ -712,7 +712,7 @@ theorem continuousOn_refractorUnitNormal_of_gt_neg_one {n : ℕ} {κ τ r₀ : �
   rw [h_eq_0]
   exact hunit_lim.congr fun j ↦ (h_eq_j j).symm
 
-/-- Proposition 4.2 (`\label{prop4.2}`) for $-1 < \kappa < 0$: $r_{\mathcal{R}}$ is continuous on
+/-- Proposition 4.2 for $-1 < \kappa < 0$: $r_{\mathcal{R}}$ is continuous on
 $\overline{\Omega} \setminus E$. -/
 theorem continuousOn_refractorReflection_of_gt_neg_one {n : ℕ} {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -749,7 +749,7 @@ theorem continuousOn_refractorReflection_of_gt_neg_one {n : ℕ} {κ τ r₀ z�
     (fun y _ ↦ by rw [refractorReflection_def, refractedRayDir_def])
     (by rw [refractorReflection_def, refractedRayDir_def])
 
-/-- Proposition 4.2 (`\label{prop4.2}`) for $-1 < \kappa < 0$: $t_{\mathcal{R}}$ is continuous on
+/-- Proposition 4.2 for $-1 < \kappa < 0$: $t_{\mathcal{R}}$ is continuous on
 $\overline{\Omega} \setminus E$. -/
 theorem continuousOn_refractorTransmission_of_gt_neg_one {n : ℕ} {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -766,7 +766,7 @@ theorem continuousOn_refractorTransmission_of_gt_neg_one {n : ℕ} {κ τ r₀ z
   rw [heq]
   exact continuousOn_const.sub (continuousOn_refractorReflection_of_gt_neg_one hadm hρ hz₁ hz₂)
 
-/-- Remark 4.3 (`\label{rem4.3}`) for $-1 < \kappa < 0$: spherical `AEStronglyMeasurable` regularity
+/-- Remark 4.3 for $-1 < \kappa < 0$: spherical `AEStronglyMeasurable` regularity
 of $r_{\mathcal{R}}$ on $\overline{\Omega}$ and $\Omega$. -/
 theorem aestronglyMeasurable_refractorReflection_of_gt_neg_one {n : ℕ}
     {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
@@ -784,7 +784,7 @@ theorem aestronglyMeasurable_refractorReflection_of_gt_neg_one {n : ℕ}
     (measure_refractorSingularSet_eq_zero_of_gt_neg_one hadm hρ)
     (continuousOn_refractorReflection_of_gt_neg_one hadm hρ hz₁ hz₂)
 
-/-- Remark 4.3 (`\label{rem4.3}`) for $-1 < \kappa < 0$: spherical `AEStronglyMeasurable` regularity
+/-- Remark 4.3 for $-1 < \kappa < 0$: spherical `AEStronglyMeasurable` regularity
 of $t_{\mathcal{R}}$ on $\overline{\Omega}$ and $\Omega$. -/
 theorem aestronglyMeasurable_refractorTransmission_of_gt_neg_one {n : ℕ}
     {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
@@ -802,10 +802,10 @@ theorem aestronglyMeasurable_refractorTransmission_of_gt_neg_one {n : ℕ}
     (measure_refractorSingularSet_eq_zero_of_gt_neg_one hadm hρ)
     (continuousOn_refractorTransmission_of_gt_neg_one hadm hρ hz₁ hz₂)
 
-/-! ### Section 4: Pointwise convergence (`\label{lem4.1}`) and indicator limits
-(`\label{4.12}`–`\label{4.14}`) -/
+/-! ### Section 4: Pointwise convergence (`Lemma 4.1`) and indicator limits
+`(4.12)`–`(4.14)` -/
 
-/-- Strengthened Lemma 4.1 (`\label{lem4.1}`) for $\kappa < -1$: if $\rho_k \to \rho_0$ pointwise on
+/-- Strengthened Lemma 4.1 for $\kappa < -1$: if $\rho_k \to \rho_0$ pointwise on
 $\overline{\Omega}$ with $0 < C_1 \le \rho_k(x) \le r_0$, then at every $y \in \overline{\Omega}$
 outside the combined singular set $E = E(\rho_0) \cup \bigcup_k E(\rho_k)$, the full sequences of
 unit normals, reflection coefficients, and transmission coefficients converge to those of $\rho_0$.
@@ -918,7 +918,7 @@ theorem tendsto_refractorTransmission_of_lt_neg_one {n : ℕ}
         ← refractorTransmission_def]
     simpa only [ht_lim_t] using h
 
-/-- Subsequence formulation of Lemma 4.1 (`\label{lem4.1}`) for $\kappa < -1$. -/
+/-- Subsequence formulation of Lemma 4.1 for $\kappa < -1$. -/
 theorem exists_subseq_tendsto_refractorTransmission_of_lt_neg_one {n : ℕ}
     {κ τ r₀ C₁ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -939,7 +939,7 @@ theorem exists_subseq_tendsto_refractorTransmission_of_lt_neg_one {n : ℕ}
   ⟨id, strictMono_id,
     (tendsto_refractorTransmission_of_lt_neg_one hadm hρ hC₁_pos hρ_lb hlim hz₁ hz₂ hy).2.2⟩
 
-/-- Strengthened Lemma 4.1 (`\label{lem4.1}`) for $-1 < \kappa < 0$: full-sequence convergence of
+/-- Strengthened Lemma 4.1 for $-1 < \kappa < 0$: full-sequence convergence of
 unit normals, reflection coefficients, and transmission coefficients outside the combined singular
 set. -/
 theorem tendsto_refractorTransmission_of_gt_neg_one {n : ℕ}
@@ -1049,7 +1049,7 @@ theorem tendsto_refractorTransmission_of_gt_neg_one {n : ℕ}
         ← refractorTransmission_def]
     simpa only [ht_lim_t] using h
 
-/-- Subsequence formulation of Lemma 4.1 (`\label{lem4.1}`) for $-1 < \kappa < 0$. -/
+/-- Subsequence formulation of Lemma 4.1 for $-1 < \kappa < 0$. -/
 theorem exists_subseq_tendsto_refractorTransmission_of_gt_neg_one {n : ℕ}
     {κ τ r₀ C₂ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
@@ -1070,7 +1070,7 @@ theorem exists_subseq_tendsto_refractorTransmission_of_gt_neg_one {n : ℕ}
   ⟨id, strictMono_id,
     (tendsto_refractorTransmission_of_gt_neg_one hadm hρ hC₂_pos hρ_lb hlim hz₁ hz₂ hy).2.2⟩
 
-/-- Theorem 4.1(a)–(c) (`\label{4.12}`, `\label{4.13}`, `\label{4.14}`, `\label{thm4.1}`) for
+/-- Theorem 4.1(a)–(c) (`(4.12)`–`(4.14)`, `Theorem 4.1`) for
 $\kappa < -1$: pointwise `limsup` and `liminf` identities and upper bound for
 $\chi_{\mathcal{T}_{\mathcal{R}_k}(K)}(y) t_k(y)$ when $K \subseteq \overline{D}$ is compact. -/
 theorem indicator_refractorTransmission_limits_lt_neg_one {n : ℕ}
@@ -1112,7 +1112,7 @@ theorem indicator_refractorTransmission_limits_lt_neg_one {n : ℕ}
     (traceMapLtNegOne κ Ω D ρ₀ K) (fun k ↦ (ht_bounds k).1) (fun k ↦ (ht_bounds k).2)
     ht_lim y (@hls_sub y)
 
-/-- Theorem 4.1(a)–(c) (`\label{4.12}`, `\label{4.13}`, `\label{4.14}`, `\label{thm4.1}`) for
+/-- Theorem 4.1(a)–(c) (`(4.12)`–`(4.14)`, `Theorem 4.1`) for
 $-1 < \kappa < 0$. -/
 theorem indicator_refractorTransmission_limits_gt_neg_one {n : ℕ}
     {κ τ r₀ C₂ z₁ z₂ A_par A_perp : ℝ}
@@ -1153,7 +1153,7 @@ theorem indicator_refractorTransmission_limits_gt_neg_one {n : ℕ}
     (traceMapGtNegOne κ Ω D ρ₀ K) (fun k ↦ (ht_bounds k).1) (fun k ↦ (ht_bounds k).2)
     ht_lim y (@hls_sub y)
 
-/-! ### Section 5: Refractor-level counterexamples to Proposition 4.1 (`\label{prop4.1}`) -/
+/-! ### Section 5: Refractor-level counterexamples to Proposition 4.1 -/
 
 private lemma single_oval_refractor_witness_lt_neg_one :
     ∃ (Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1))
@@ -1354,13 +1354,13 @@ private lemma single_oval_refractor_witness_lt_neg_one :
   rw [hm_eq, hx₀_inner]
 
 /-- Refractor-level counterexample in $\mathbb{R}^2$ refuting the lower inequality
-$C_\varepsilon < t_{\mathcal{R}}(x)$ in Proposition 4.1 (`\label{prop4.1}`,
-`manuscript.tex:705-708`): under the full standing admissibility conditions
-(`AdmissibleDomainsLtNegOne`), the Remark 2.1 ray-margin condition (`\label{2.6}`), and
-`IsNearFieldRefractorLtNegOne`, at a regular interior point $x \in \Omega \setminus E$ with
-$\kappa = -2$, $z_1 = 1$, $z_2 = 10$, and $A_\parallel = A_\perp = 1$, we have
-$t_{\mathcal{R}}(x) = 40 / 121 < 1 / 2$ and $r_{\mathcal{R}}(x) = 81 / 121 > 1 / 2$ (so no
-constant $C$ can satisfy $r_{\mathcal{R}}(x) \le C < t_{\mathcal{R}}(x)$). -/
+$C_\varepsilon < t_{\mathcal{R}}(x)$ in Proposition 4.1 (`manuscript.tex:705-708`): under the
+full standing admissibility conditions (`AdmissibleDomainsLtNegOne`), the Remark 2.1 ray-margin
+condition (`(2.6)`), and `IsNearFieldRefractorLtNegOne`, at a regular interior point
+$x \in \Omega \setminus E$ with $\kappa = -2$, $z_1 = 1$, $z_2 = 10$, and
+$A_\parallel = A_\perp = 1$, we have $t_{\mathcal{R}}(x) = 40 / 121 < 1 / 2$ and
+$r_{\mathcal{R}}(x) = 81 / 121 > 1 / 2$ (so no constant $C$ can satisfy
+$r_{\mathcal{R}}(x) \le C < t_{\mathcal{R}}(x)$). -/
 theorem counterexample_prop4_1_refractor_lower :
     ∃ (κ τ r₀ z₁ z₂ A_par A_perp : ℝ)
       (Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1))
@@ -1388,9 +1388,9 @@ theorem counterexample_prop4_1_refractor_lower :
     norm_num
 
 /-- Refractor-level counterexample in $\mathbb{R}^2$ refuting the strict upper inequality
-$t_{\mathcal{R}}(x) < 1$ in Proposition 4.1 (`\label{prop4.1}`, `manuscript.tex:705-708`): under
+$t_{\mathcal{R}}(x) < 1$ in Proposition 4.1 (`manuscript.tex:705-708`): under
 the full standing admissibility conditions (`AdmissibleDomainsLtNegOne`), the Remark 2.1
-ray-margin condition (`\label{2.6}`), and `IsNearFieldRefractorLtNegOne`, at a regular interior
+ray-margin condition (`(2.6)`), and `IsNearFieldRefractorLtNegOne`, at a regular interior
 point $x \in \Omega \setminus E$ with $\kappa = -2$ and matched impedances
 $z_1 = z_2 = 1$, $A_\parallel = A_\perp = 1$, we have $t_{\mathcal{R}}(x) = 1$ and
 $r_{\mathcal{R}}(x) = 0$. -/

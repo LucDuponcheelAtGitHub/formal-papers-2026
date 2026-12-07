@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2606.27260`: Conjecture About Arbitrary Even-Order Convexity of $w$-Optimization of the Split CIF
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Conjecture About Arbitrary Even-Order Convexity of $w$-Optimization of the Split CIF*
 - **Author**: Hao Li (李颢)
-- **Source**: `arXiv:2606.27260` (2026-06-25; formalized from the staged LaTeX source `LI_Hao_CAEOCWO.tex`, lines 1–297 up to `\end{document}`; `arxiv_metadata.json` is not present in the staged archive)
+- **Source**: `arXiv:2606.27260v1` (2026-06-25; formalized from the staged LaTeX source `LI_Hao_CAEOCWO.tex`, lines 1–297 up to `\end{document}`; `arxiv_metadata.json` is not present in the staged archive)
 - **Umbrella Lean module**: `Papers.arxiv_2606_27260` ([`Papers/arxiv-2606.27260.lean`](Papers/arxiv_2606_27260/))
 - **Axiom profile**: standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only; zero `sorry`s and zero external axioms.
 

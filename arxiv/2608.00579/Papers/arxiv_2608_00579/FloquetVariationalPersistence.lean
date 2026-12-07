@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Alexandrov, "Duck hunting with
-   quantum mechanics", arXiv:2608.00579 (v1), https://arxiv.org/abs/2608.00579v1. Original paper
+   quantum mechanics", arXiv:2608.00579 (v3), https://arxiv.org/abs/2608.00579v3. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.ODE.ScalarLinear
 # Variational Floquet Multiplier, Seed Calibration, Balance Law & Phase-Locking Persistence
 
 This module resolves the dynamical variational identities and parameter-persistence results from
-Sections 4.2–4.5 and Appendix A of `main.tex` (`arXiv:2608.00579v1`):
+Sections 4.2–4.5 and Appendix A of `main.tex` (`arXiv:2608.00579v3`):
 
 1. **Linearized torus flow & variational Floquet exponent** (`main.tex:498, 518, 563–565`):
    for `Y(t) = rsjTorusVec A B ω t φ₀` and `N(t) = Y(t) 0 ^ 2 + Y(t) 1 ^ 2`, differentiating

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason P. Smith, Celia Hacker, Jānis
    Lazovskis, Florian Unger, Keith M. Smith, Daniela Egas Santander, "Higher-order rich clubs
-   and configuration models on general directed hypergraphs", arXiv:2609.01624 (v1),
-   https://arxiv.org/abs/2609.01624v1. Original paper copyright (c) 2026 the author(s), licensed
+   and configuration models on general directed hypergraphs", arXiv:2609.01624 (v2),
+   https://arxiv.org/abs/2609.01624v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -71,9 +71,9 @@ the filtration cardinality is at least `2` and constant across draws.
 
 ## Source correspondence
 
-- `arXiv:2609.01624v1`, Section 3 (`preliminaries.tex:256, 292-296, 322-326, 347-353`): undirected
+- `arXiv:2609.01624v2`, Section 3 (`preliminaries.tex:256, 292-296, 322-326, 347-353`): undirected
   configuration model, graph density, normalized rich club curve, and edge-count ratio.
-- `arXiv:2609.01624v1`, Section 5.1 (`generalized_richclub.tex:40, 126-127`): specialization of
+- `arXiv:2609.01624v2`, Section 5.1 (`generalized_richclub.tex:40, 126-127`): specialization of
   the breadth-`1` general configuration model to undirected simple graphs.
 -/
 

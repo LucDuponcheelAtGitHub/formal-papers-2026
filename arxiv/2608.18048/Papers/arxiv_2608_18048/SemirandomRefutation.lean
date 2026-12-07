@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2608_18048.SpectralRefutation
 /-!
 # Sherali–Adams Refutation of Semirandom $k$-XOR (Theorem 4.2) and $k = 1$ Counterexample
 
-This module formalizes Section 4.2 of `arXiv:2608.18048` under standard Lean axioms:
+This module formalizes Section 4.2 of `arXiv:2608.18048v1` under standard Lean axioms:
 
 1. **Theorem 4.2**: `semirandom_xor_refutation_whp` proves
    that for any $k \ge 2$, any semirandom $k$-XOR instance with
@@ -41,8 +41,8 @@ This module formalizes Section 4.2 of `arXiv:2608.18048` under standard Lean axi
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`), Section 4 & Section 4.2,
-  Theorem 4.2 (`\label{theorem:semirandomxor}`, lines 490–492, 604–629).
+- `main.tex` (`arXiv:2608.18048v1`), Section 4 & Section 4.2,
+  Theorem 4.2 (lines 490–492, 604–629).
 -/
 
 public section
@@ -75,15 +75,15 @@ Theorem 4.2, covering both even and odd $k \ge 2$. -/
 
 private lemma log_ind_odd_aux {n k : ℕ} {δ : ℝ} (hk3 : 3 ≤ k) (hn2 : 2 ≤ n)
     (hlog_plain : 16384 * (k : ℝ) ^ 4 * (Real.log (n : ℝ)) ^ 3 ≤ (n : ℝ) ^ (δ / 18)) :
-    8 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ ((δ / 3) / 20) := by
+    4 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ ((δ / 3) / 20) := by
   have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
   have hlog_ge : (1 / 2 : ℝ) ≤ Real.log (n : ℝ) :=
     half_le_log_two_sr.trans (Real.log_le_log (by norm_num) (by exact_mod_cast hn2))
   have hlog_pos : 0 < Real.log (n : ℝ) := lt_of_lt_of_le (by norm_num) hlog_ge
-  have hpow10 : (8 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 10 ≤
+  have hpow10 : (4 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 10 ≤
       ((n : ℝ) ^ ((δ / 3) / 20)) ^ 10 := by
-    have hL : (8 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 10 =
-        8 ^ 10 * (k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5 := by
+    have hL : (4 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 10 =
+        4 ^ 10 * (k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5 := by
       rw [mul_pow, show (Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 10 =
         ((Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 2) ^ 5 by ring,
         Real.sq_sqrt (by positivity)]; ring
@@ -91,7 +91,7 @@ private lemma log_ind_odd_aux {n k : ℕ} {δ : ℝ} (hk3 : 3 ≤ k) (hn2 : 2 �
       rw [← Real.rpow_natCast _ 3, ← Real.rpow_mul hn_pos.le,
         ← Real.rpow_natCast _ 10, ← Real.rpow_mul hn_pos.le]
       congr 1; push_cast; ring
-    have hstep : 8 ^ 10 * (k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5 ≤
+    have hstep : 4 ^ 10 * (k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5 ≤
         (16384 * (k : ℝ) ^ 4 * (Real.log (n : ℝ)) ^ 3) ^ 3 := by
       have hk7 : (2187 : ℝ) ≤ (k : ℝ) ^ 7 := by
         have hk_r : (3 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk3
@@ -99,13 +99,13 @@ private lemma log_ind_odd_aux {n k : ℕ} {δ : ℝ} (hk3 : 3 ≤ k) (hn2 : 2 �
       have hl4 : (1 / 16 : ℝ) ≤ (Real.log (n : ℝ)) ^ 4 := by
         have := pow_le_pow_left₀ (by norm_num) hlog_ge 4; norm_num at this; exact this
       have hkl7 : (1 : ℝ) ≤ (k : ℝ) ^ 7 * (Real.log (n : ℝ)) ^ 4 := by nlinarith
-      have hconst : (8 : ℝ) ^ 10 ≤ (16384 : ℝ) ^ 3 := by norm_num
-      have h1 : 8 ^ 10 * (k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5 ≤
+      have hconst : (4 : ℝ) ^ 10 ≤ (16384 : ℝ) ^ 3 := by norm_num
+      have h1 : 4 ^ 10 * (k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5 ≤
           16384 ^ 3 * ((k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5) *
             ((k : ℝ) ^ 7 * (Real.log (n : ℝ)) ^ 4) := by
         have hnn : 0 ≤ (k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5 := by positivity
-        calc 8 ^ 10 * (k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5
-            = 8 ^ 10 * ((k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5) * 1 := by ring
+        calc 4 ^ 10 * (k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5
+            = 4 ^ 10 * ((k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5) * 1 := by ring
           _ ≤ 16384 ^ 3 * ((k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5) *
               ((k : ℝ) ^ 7 * (Real.log (n : ℝ)) ^ 4) := by gcongr
       have h2 : 16384 ^ 3 * ((k : ℝ) ^ 5 * (Real.log (n : ℝ)) ^ 5) *
@@ -169,19 +169,18 @@ private lemma semirandom_refute_ind_piece {Ω : Type*} [MeasurableSpace Ω] {n k
     (hk2 : 2 ≤ k) (hn2 : 2 ≤ n) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hδ0 : 0 < δ)
     (hsub : H_sub ⊆ H) (hSR : IsSemirandomKXOR P_meas H b)
     (hγ_ind_odd : (n : ℝ) ^ (-(δ / 3) / 2) ≤ γ / 2)
-    (hlog_ind_odd : 8 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ ((δ / 3) / 20))
+    (hlog_ind_odd : 4 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ ((δ / 3) / 20))
     (hscale_ind_odd : 5 / (2 * (γ / 2)) ≤ (n : ℝ) ^ (((δ / 3) / 5) / 2))
     (hδ_ind_lt : (5 / 2 : ℝ) * (n : ℝ) ^ (-((δ / 3) / 5)) < γ / 2)
     (φ : InducedTwoXOR H_sub)
     (hnd : ∀ S T : List (Fin n), (S, T) ∈ φ.pairs → (T, S) ∉ φ.pairs)
-    (hvc : (φ.vars.card : ℝ) ≤ (n : ℝ) ^ (-(δ / 3)) * (H_sub.card : ℝ))
-    (hvnk : φ.vars.card ≤ n ^ k) :
+    (hvc : (φ.vars.card : ℝ) ≤ (n : ℝ) ^ (-(δ / 3)) * (H_sub.card : ℝ)) :
     P_meas.real {ω | ¬ ∀ D : Ω[Fin n] → ℝ,
       IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
         |pseudoExpect D (xorPoly H_sub (b ω))| ≤ γ * (H_sub.card : ℝ)} ≤
     (n : ℝ) ^ (-((1 / 3 : ℝ) * (k : ℝ))) := by
   obtain ⟨keep, htail⟩ := exists_induced_spectral_certificate_whp_of_no_double_edges
-    (by omega) hn2 φ (isSemirandomKXOR_subset hsub hSR) (by positivity) hnd hvc hvnk
+    (by omega) hn2 φ (isSemirandomKXOR_subset hsub hSR) (by positivity) hnd hvc
     hγ_ind_odd hlog_ind_odd
   have hs : {ω | ¬ ∀ D : Ω[Fin n] → ℝ,
       IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
@@ -534,7 +533,7 @@ private lemma semirandom_refute_Q_piece {Ω : Type*} [MeasurableSpace Ω] {n k :
   exact (measureReal_mono hs).trans
     ((measureReal_union_le _ _).trans (by rw [h0, zero_add]; exact htail'))
 
-private lemma semirandom_refute_P_piece {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ} [NeZero k]
+private lemma semirandom_refute_P_piece {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ}
     {P_meas : Measure Ω} [IsProbabilityMeasure P_meas]
     {H H_P : Finset (Fin k → Fin n)}
     {pk_P : Finset ((Fin ((k - 1) / 2) → Fin n) × (Fin ((k - 1) / 2) → Fin n))}
@@ -550,7 +549,6 @@ private lemma semirandom_refute_P_piece {Ω : Type*} [MeasurableSpace Ω] {n k :
     (hrefute_ind : ∀ (φ : InducedTwoXOR H_P),
       (∀ S T : List (Fin n), (S, T) ∈ φ.pairs → (T, S) ∉ φ.pairs) →
       (φ.vars.card : ℝ) ≤ (n : ℝ) ^ (-(δ / 3)) * (H_P.card : ℝ) →
-      φ.vars.card ≤ n ^ k →
       P_meas.real {ω | ¬ ∀ D : Ω[Fin n] → ℝ,
         IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
           |pseudoExpect D (xorPoly H_P (b ω))| ≤ γ * (H_P.card : ℝ)} ≤
@@ -596,25 +594,6 @@ private lemma semirandom_refute_P_piece {Ω : Type*} [MeasurableSpace Ω] {n k :
           linarith
       _ ≤ (n : ℝ) ^ (-(δ / 3)) * (H_P.card : ℝ) :=
           mul_le_mul_of_nonneg_right hheavy_coef (Nat.cast_nonneg _)
-  have hvnk : φ.vars.card ≤ n ^ k := by
-    have h1 : φ.vars.card ≤ pk_P.card + n :=
-      oddPairInducedTwoXOR_vars_card_le hk_odd hk3 H_P pk_P _
-    have h2 : pk_P.card ≤ n ^ (k - 1) := by
-      have : pk_P.card ≤ Fintype.card ((Fin ((k - 1) / 2) → Fin n) × (Fin ((k - 1) / 2) →
-        Fin n)) :=
-        Finset.card_le_univ _
-      rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin,
-        ← pow_add] at this
-      have hexp : (k - 1) / 2 + (k - 1) / 2 = k - 1 := by obtain ⟨m, rfl⟩ := hk_odd; omega
-      rw [hexp] at this; exact this
-    have h3 : n ≤ n ^ (k - 1) := by
-      have := Nat.pow_le_pow_right (by omega : 1 ≤ n) (by omega : 1 ≤ k - 1)
-      rwa [pow_one] at this
-    have h4 : pk_P.card + n ≤ n ^ k := by
-      calc pk_P.card + n ≤ 2 * n ^ (k - 1) := by omega
-        _ ≤ n * n ^ (k - 1) := Nat.mul_le_mul_right _ hn2
-        _ = n ^ k := by rw [← pow_succ', show k - 1 + 1 = k by omega]
-    exact h1.trans h4
   have hmono : {ω | ¬ ∀ D : Ω[Fin n] → ℝ,
         IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
           |pseudoExpect D (xorPoly H_P (b ω))| ≤
@@ -623,7 +602,7 @@ private lemma semirandom_refute_P_piece {Ω : Type*} [MeasurableSpace Ω] {n k :
         IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
           |pseudoExpect D (xorPoly H_P (b ω))| ≤ γ * (H_P.card : ℝ)} :=
     fun _ hω hgood ↦ hω fun D hD ↦ (hgood D hD).trans (le_max_right _ _)
-  exact (measureReal_mono hmono).trans (hrefute_ind φ hnd hvc hvnk)
+  exact (measureReal_mono hmono).trans (hrefute_ind φ hnd hvc)
 
 private lemma four_max_le_two {γ S c₁ c₂ c₃ c₄ : ℝ} (hγ : 0 ≤ γ)
     (h1 : 0 ≤ c₁) (h2 : 0 ≤ c₂) (h3 : 0 ≤ c₃) (h4 : 0 ≤ c₄)
@@ -661,7 +640,6 @@ private lemma semirandom_refute_LR_piece {Ω : Type*} [MeasurableSpace Ω] {n k 
     (hrefute_ind : ∀ (φ : InducedTwoXOR H_sub),
       (∀ S T : List (Fin n), (S, T) ∈ φ.pairs → (T, S) ∉ φ.pairs) →
       (φ.vars.card : ℝ) ≤ (n : ℝ) ^ (-(δ / 3)) * (H_sub.card : ℝ) →
-      φ.vars.card ≤ n ^ k →
       P_meas.real {ω | ¬ ∀ D : Ω[Fin n] → ℝ,
         IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
           |pseudoExpect D (xorPoly H_sub (b ω))| ≤ γ * (H_sub.card : ℝ)} ≤
@@ -704,18 +682,6 @@ private lemma semirandom_refute_LR_piece {Ω : Type*} [MeasurableSpace Ω] {n k 
         (3 / γ) * (n : ℝ) ^ (-(1 / 2 : ℝ) - δ)) * (H_sub.card : ℝ) := by linarith
       _ ≤ (n : ℝ) ^ (-(δ / 3)) * (H_sub.card : ℝ) :=
           mul_le_mul_of_nonneg_right hheavy_coef (Nat.cast_nonneg _)
-  have hvnk : φ.vars.card ≤ n ^ k := by
-    have h2 : pk.card ≤ n ^ ((k + 1) / 2) := by
-      have : pk.card ≤ Fintype.card ((Fin ((k - 1) / 2) → Fin n) × Fin n) := Finset.card_le_univ _
-      rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at this
-      have hexp : (k - 1) / 2 + 1 = (k + 1) / 2 := by omega
-      rw [← pow_succ, hexp] at this; exact this
-    have h3 : n ^ ((k - 1) / 2) ≤ n ^ ((k + 1) / 2) := Nat.pow_le_pow_right (by omega) (by omega)
-    have h4 : pk.card + n ^ ((k - 1) / 2) ≤ n ^ ((k + 1) / 2 + 1) := by
-      calc pk.card + n ^ ((k - 1) / 2) ≤ 2 * n ^ ((k + 1) / 2) := by omega
-        _ ≤ n * n ^ ((k + 1) / 2) := Nat.mul_le_mul_right _ hn2
-        _ = n ^ ((k + 1) / 2 + 1) := by rw [pow_succ']
-    exact hcard_u.trans (h4.trans (Nat.pow_le_pow_right (by omega) (by omega)))
   have hmono : {ω | ¬ ∀ D : Ω[Fin n] → ℝ,
         IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
           |pseudoExpect D (xorPoly H_sub (b ω))| ≤
@@ -724,7 +690,7 @@ private lemma semirandom_refute_LR_piece {Ω : Type*} [MeasurableSpace Ω] {n k 
         IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
           |pseudoExpect D (xorPoly H_sub (b ω))| ≤ γ * (H_sub.card : ℝ)} :=
     fun _ hω hgood ↦ hω fun D hD ↦ (hgood D hD).trans (le_max_right _ _)
-  exact (measureReal_mono hmono).trans (hrefute_ind φ hnd hvc hvnk)
+  exact (measureReal_mono hmono).trans (hrefute_ind φ hnd hvc)
 
 private lemma semirandom_xor_refutation_whp_even {Ω : Type*} [MeasurableSpace Ω]
     {P_meas : Measure Ω} {n k : ℕ} (hk2 : 2 ≤ k) (hk_even : Even k) (hn2 : 2 ≤ n)
@@ -774,18 +740,15 @@ private lemma semirandom_xor_refutation_whp_even {Ω : Type*} [MeasurableSpace �
     calc (φ.vars.card : ℝ) ≤ (n : ℝ) ^ (k / 2) := h1
       _ = (n : ℝ) ^ (-δ) * (n : ℝ) ^ ((k : ℝ) / 2 + δ) := h2
       _ ≤ (n : ℝ) ^ (-δ) * (H.card : ℝ) := mul_le_mul_of_nonneg_left hH (by positivity)
-  have hvars_nk : φ.vars.card ≤ n ^ k :=
-    (card_vars_evenInducedTwoXOR_le hk_even H).trans
-      (Nat.pow_le_pow_right (by omega) (Nat.div_le_self k 2))
   have hγ_ind : (n : ℝ) ^ (-δ / 2) ≤ γ := by
     have h1 : (n : ℝ) ^ (-δ / 2) ≤ (n : ℝ) ^ (-δ / 36) :=
       Real.rpow_le_rpow_of_exponent_le hn1 (by linarith)
     linarith [show (0 : ℝ) ≤ (n : ℝ) ^ (-δ / 36) by positivity]
-  have hlog_ind : 192 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ (δ / 20) := by
-    have hpow4 : (192 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 4 ≤
+  have hlog_ind : 96 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ (δ / 20) := by
+    have hpow4 : (96 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 4 ≤
       ((n : ℝ) ^ (δ / 20)) ^ 4 := by
-      have hL : (192 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 4 =
-          192 ^ 4 * (k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2 := by
+      have hL : (96 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 4 =
+          96 ^ 4 * (k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2 := by
         rw [mul_pow, show (Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 4 =
           ((Real.sqrt ((k : ℝ) * Real.log (n : ℝ))) ^ 2) ^ 2 by ring,
           Real.sq_sqrt (by positivity)]; ring
@@ -793,7 +756,7 @@ private lemma semirandom_xor_refutation_whp_even {Ω : Type*} [MeasurableSpace �
         rw [← Real.rpow_natCast _ 3, ← Real.rpow_mul hn_pos.le,
           ← Real.rpow_natCast _ 4, ← Real.rpow_mul hn_pos.le]
         exact Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num; linarith)
-      have hstep : 192 ^ 4 * (k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2 ≤
+      have hstep : 96 ^ 4 * (k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2 ≤
           (16384 * (k : ℝ) ^ 4 * (Real.log (n : ℝ)) ^ 3) ^ 3 := by
         have hk10 : (1024 : ℝ) ≤ (k : ℝ) ^ 10 := by
           have hk_r : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk2
@@ -802,13 +765,13 @@ private lemma semirandom_xor_refutation_whp_even {Ω : Type*} [MeasurableSpace �
         have hl7 : (1 / 128 : ℝ) ≤ (Real.log (n : ℝ)) ^ 7 := by
           have := pow_le_pow_left₀ (by norm_num) hlog_ge 7; norm_num at this; exact this
         have hkl_prod : (8 : ℝ) ≤ (k : ℝ) ^ 10 * (Real.log (n : ℝ)) ^ 7 := by nlinarith
-        have hconst : (192 : ℝ) ^ 4 ≤ (16384 : ℝ) ^ 3 * 8 := by norm_num
-        have h1 : 192 ^ 4 * (k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2 ≤
+        have hconst : (96 : ℝ) ^ 4 ≤ (16384 : ℝ) ^ 3 * 8 := by norm_num
+        have h1 : 96 ^ 4 * (k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2 ≤
             16384 ^ 3 * ((k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2) *
               ((k : ℝ) ^ 10 * (Real.log (n : ℝ)) ^ 7) := by
           have hnn : 0 ≤ (k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2 := by positivity
-          calc 192 ^ 4 * (k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2
-              = 192 ^ 4 * ((k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2) := by ring
+          calc 96 ^ 4 * (k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2
+              = 96 ^ 4 * ((k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2) := by ring
             _ ≤ (16384 ^ 3 * 8) * ((k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2) := by gcongr
             _ = 16384 ^ 3 * ((k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2) * 8 := by ring
             _ ≤ 16384 ^ 3 * ((k : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 2) *
@@ -822,7 +785,7 @@ private lemma semirandom_xor_refutation_whp_even {Ω : Type*} [MeasurableSpace �
     have := pow_lt_pow_left₀ hlt (by positivity) (by norm_num : 4 ≠ 0)
     linarith
   obtain ⟨keep, htail⟩ := exists_induced_spectral_certificate_whp (by omega) hn2 φ hSR hδ0
-    hvars hvars_nk hγ_ind hlog_ind
+    hvars hγ_ind hlog_ind
   have hsub : {ω | ¬ ∀ D : Ω[Fin n] → ℝ,
       IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
         |pseudoExpect D (xorPoly H (b ω))| ≤ 2 * γ * (H.card : ℝ)} ⊆
@@ -1025,7 +988,7 @@ theorem semirandom_xor_refutation_whp {Ω : Type*} [MeasurableSpace Ω] {P_meas 
           fun ω x ↦ by
       rw [← hun1, xorPoly_union_disjoint hdisj1, ← hun2, xorPoly_union_disjoint hdisj2,
         ← hun3, xorPoly_union_disjoint hdisj3]; ring
-    have hlog_ind_odd : 8 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ ((δ / 3) / 20) :=
+    have hlog_ind_odd : 4 * Real.sqrt ((k : ℝ) * Real.log (n : ℝ)) ≤ (n : ℝ) ^ ((δ / 3) / 20) :=
       log_ind_odd_aux hk3 hn2 hlog_plain
     have hγ_ind_odd : (n : ℝ) ^ (-(δ / 3) / 2) ≤ γ / 2 := by
       have h1 : (n : ℝ) ^ (-(δ / 3) / 2) ≤ (n : ℝ) ^ (-δ / 36) :=
@@ -1065,14 +1028,13 @@ theorem semirandom_xor_refutation_whp {Ω : Type*} [MeasurableSpace Ω] {P_meas 
     have hrefute_ind : ∀ (H_sub : Finset (Fin k → Fin n)) (hsub : H_sub ⊆ H)
         (φ : InducedTwoXOR H_sub)
         (hnd : ∀ S T : List (Fin n), (S, T) ∈ φ.pairs → (T, S) ∉ φ.pairs)
-        (hvc : (φ.vars.card : ℝ) ≤ (n : ℝ) ^ (-(δ / 3)) * (H_sub.card : ℝ))
-        (hvnk : φ.vars.card ≤ n ^ k),
+        (hvc : (φ.vars.card : ℝ) ≤ (n : ℝ) ^ (-(δ / 3)) * (H_sub.card : ℝ)),
         P_meas.real {ω | ¬ ∀ D : Ω[Fin n] → ℝ,
           IsLocalPseudoDist (semirandomRefutationRoundsBound k γ δ) D →
             |pseudoExpect D (xorPoly H_sub (b ω))| ≤ γ * (H_sub.card : ℝ)} ≤
         (n : ℝ) ^ (-((1 / 3 : ℝ) * (k : ℝ))) :=
-      fun _ hsub φ hnd hvc hvnk ↦ semirandom_refute_ind_piece (by omega) hn2 hγ0 (by linarith)
-        hδ0 hsub hSR hγ_ind_odd hlog_ind_odd hscale_ind_odd hδ_ind_lt φ hnd hvc hvnk
+      fun _ hsub φ hnd hvc ↦ semirandom_refute_ind_piece (by omega) hn2 hγ0 (by linarith)
+        hδ0 hsub hSR hγ_ind_odd hlog_ind_odd hscale_ind_odd hδ_ind_lt φ hnd hvc
     have hn_d18 : (10 : ℝ) ≤ (n : ℝ) ^ (δ / 18) := by
       have hk_r : (3 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk3
       have hk4_ge : (81 : ℝ) ≤ (k : ℝ) ^ 4 := by
@@ -1144,7 +1106,7 @@ theorem semirandom_xor_refutation_whp {Ω : Type*} [MeasurableSpace Ω] {P_meas 
       · push Not at hsm
         exact semirandom_refute_P_piece hk_odd hk3 hn2 hγ0 hH hheavy_coef hcard_P hcov_P hsm
           (hrefute_ind H_P hsub_P)
-    -- Bound for `H_Q` (Lemma 4.7 sharp `δ'/4` + Lemma 4.6):
+    -- Bound for `H_Q` (Lemma 4.8 sharp `δ'/4` + Lemma 4.7):
     have htail_Q : P_meas.real (Bad H_Q (max ((γ / 3) * (H.card : ℝ)) (γ * (H_Q.card : ℝ)))) ≤
         1 / (n : ℝ) ^ 2 + (n : ℝ) ^ (k - 1) * Real.exp (-(n : ℝ) ^ ((35 / 72 : ℝ) * δ) / 24) +
           1 / (n : ℝ) := by

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -37,16 +37,16 @@ Re-exports `WeakSolution` and `SectorCalculus` for downstream interaction module
 
 ## Source correspondence
 
-* `\label{RP}`, `\label{main_thm}` — Riemann problem
+* Eq. (4), Theorem 3.1 — Riemann problem
   verification across all classical and delta-shock regimes.
-* `\label{weak_form}`, `\label{wkfm_2}` — weak solution identities.
+* Eqs. (30a)–(30b) — weak solution identities.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,7 +87,7 @@ theorem isLocallyBoundedCurveWeight_riemannDelta {σ : ℝ → ℝ} (hσ : Conti
     exact ⟨M, hM0, fun t ht ↦ hM t ht.2⟩
 
 /-- Locally finite signed Radon measure associated with the first Riemann component `v`. -/
-def riemannSolVMeasure {σ : ℝ → ℝ} (hσ : Continuous σ) {vMinus vPlus : ℝ}
+@[expose] def riemannSolVMeasure {σ : ℝ → ℝ} (hσ : Continuous σ) {vMinus vPlus : ℝ}
     (hvMinus : 0 ≤ vMinus) (hvPlus : 0 ≤ vPlus) :
     LocallyFiniteRadonMeasure ClosedUpperHalfPlane :=
   radonOfSpacetimeFun (riemannSolV σ vMinus vPlus)
@@ -102,7 +102,7 @@ theorem riemannSolVMeasure_def {σ : ℝ → ℝ} (hσ : Continuous σ) {vMinus 
 /-- Locally finite signed Radon measure associated with the second Riemann component `w`,
 including the singular Dirac curve mass along `x = contactCurve2 0 vPlus (rescaledTime σ t)`
 in the `δS` regime `vMinus = 0 < vPlus`. -/
-def riemannSolWMeasure {σ : ℝ → ℝ} (hσ : Continuous σ) (vMinus wMinus : ℝ) {vPlus : ℝ}
+@[expose] def riemannSolWMeasure {σ : ℝ → ℝ} (hσ : Continuous σ) (vMinus wMinus : ℝ) {vPlus : ℝ}
     (wPlus : ℝ) (hvPlus : 0 ≤ vPlus) :
     LocallyFiniteRadonMeasure ClosedUpperHalfPlane :=
   radonOfSpacetimeFun (riemannSolWReg σ vMinus wMinus vPlus wPlus)

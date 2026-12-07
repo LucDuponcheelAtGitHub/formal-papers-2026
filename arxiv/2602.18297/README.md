@@ -1,11 +1,13 @@
 # Analyzing and Improving Chain-of-Thought Monitorability Through Information Theory (`arXiv:2602.18297v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the information-theoretic definitions, bounds, refinement guarantees, estimator analysis, and counterexamples from *"Analyzing and Improving Chain-of-Thought Monitorability Through Information Theory"* (`arXiv:2602.18297v2`).
 
 ## Formalization Scope & Status
 
 - **Verification status**: All sound mathematical definitions, lemmas, propositions, corollaries, algorithms, and counterexamples compiled in `arXiv:2602.18297v2` (Sections 2–3 and Appendices B.2.2, H–J) are formalized in Lean 4 strictly inside `namespace Papers.arxiv_2602_18297` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorems.
-- **Refuted source claims** (see [Formalization Notes](#formalization-notes) and **Refuted Key Results** below):
+- **Refuted source claims** (see [Formalization Notes](#formalization-notes)):
   1. **Corollary J.3 Part 2 (`cor:bias_variance` Part 2, `content/appendix.tex:2796`)** — claiming that the variance of the per-rollout estimator $\hat{I}_i$ decreases as $K$ increases at rate $O(1/K)$ — is **false** under the paper's standing and positivity assumptions. A concrete counterexample with full kernel support, $I(O; Z \mid X) > 0$, and positive uplift $\delta > 0$ is proved to have strictly increasing variance from $K = 1$ to $K = 2$ and uniform lower bound $\mathrm{Var}(\hat{I}_i) \ge \frac{1}{32}(\log(9/5))^2$ for all $K \ge 2$ (`InfoNCEVariance.lean`). No downstream paper result depends on this claim, and we additionally formalize an Efron–Stein $O(1/K)$ bound on the conditional variance of the *group average* $\bar{I}_K$ given a fixed prompt.
   2. **Appendix I.1 Remark I.3 converse (`content/appendix.tex:1934–1936`)** — claiming equivalence between $H_\pi(Y \mid X) > T_\alpha$ and positive uplift $\delta > 0$ — is **disproved** on a `Fin 3` instance (`not_forall_fanoThreshold_lt_of_uplift_pos` and `exists_positive_uplift_with_condEntropy_le_fanoThreshold` in `VInformationAndFano.lean`), while its sound forward implication is proved (`uplift_pos_of_fanoThreshold_lt`).
 - **Empirical & non-theorem sections**: Sections 4–5 (`Experiments and Results`, `Conclusion`), Appendices A–G (outside Algorithm 1 in B.2.2), and Appendices K–N consist exclusively of empirical LLM evaluations, completion transcripts, hyperparameters, related-work summaries, compute disclosures, and LLM usage notes, containing no mathematical theorems, lemmas, propositions, corollaries, or proofs.
@@ -19,11 +21,6 @@ Lean 4 formalization of the information-theoretic definitions, bounds, refinemen
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Corollary J.3 Part 2 (`\label{cor:bias_variance}`, `content/appendix.tex:2796`, `arXiv:2602.18297v2`)**: Claims that the variance of the per-rollout estimator $\hat{I}_i$ decreases as $K$ increases at rate $O(1/K)$. Disproved under all standing and local positivity hypotheses under standard Lean axioms (`InfoNCEVariance.lean`, logged in [Formalization Notes](#formalization-notes)) by `Papers.arxiv_2602_18297.not_forall_inv_K_rate_miEstVariance`, `Papers.arxiv_2602_18297.not_forall_antitone_miEstVariance`, `Papers.arxiv_2602_18297.not_inv_K_rate_miEstVariance`, `Papers.arxiv_2602_18297.not_antitone_miEstVariance`, `Papers.arxiv_2602_18297.miEstVariance_one_lt_two`, and `Papers.arxiv_2602_18297.miEstVariance_lower_bound`, with standing-hypothesis non-vacuity `Papers.arxiv_2602_18297.exists_standing_nonvacuity_for_bias_variance` on `Papers.arxiv_2602_18297.biasVarianceCounterexamplePolicy` and `Papers.arxiv_2602_18297.biasVarianceCounterexampleMonitor` (for comparison, the within-group average satisfies `Papers.arxiv_2602_18297.variance_groupAvgMIEst_le_div_K`). Dependent downstream claims in `arXiv:2602.18297v2`: none (zero downstream claims depend on Corollary J.3 Part 2; every remaining compiled claim is formalized).
-- **Appendix I.1 Remark I.3 converse (`content/appendix.tex:1934–1936`, `arXiv:2602.18297v2`)**: Claims that $H_\pi(Y \mid X) > T_\alpha$ is equivalent to positive uplift ($\delta > 0$). Disproved on `Fin 3` under standard Lean axioms (`VInformationAndFano.lean`, logged in [Formalization Notes](#formalization-notes)) by `Papers.arxiv_2602_18297.not_forall_fanoThreshold_lt_of_uplift_pos` and `Papers.arxiv_2602_18297.exists_positive_uplift_with_condEntropy_le_fanoThreshold` (witnessing $\alpha_{\mathrm{CoT}} = 7/10 \in [1/3, 1]$ and $\delta = 1/10 > 0$ with $H_\pi(Y \mid X) \le T_{7/10}$), while the sound forward direction is proved in `Papers.arxiv_2602_18297.uplift_pos_of_fanoThreshold_lt`. Dependent downstream claims in `arXiv:2602.18297v2`: none (zero downstream claims depend on the Remark I.3 converse; every remaining compiled claim is formalized).
 
 ## Module Map
 
@@ -71,7 +68,7 @@ Usman Anwar, Tim Bakker, Dana Kianfar, Cristina Pinneri, and Christos Louizos,
 *"Analyzing and Improving Chain-of-Thought Monitorability Through Information Theory"*
 (`arXiv:2602.18297v2`).
 
-### 1. Refuted Key Claim: Corollary J.3 Part 2 (`\label{cor:bias_variance}` Part 2)
+### 1. Corollary J.3 Part 2 (`\label{cor:bias_variance}` Part 2)
 
 - **Compiled source location**: `content/appendix.tex:2796` (`arXiv:2602.18297v2`, Appendix J.2), Corollary J.3, item 2:
   *"Variance of $\hat{I}_i$ decreases as $K$ increases, with the rate $O(1/K)$."*
@@ -88,7 +85,7 @@ Usman Anwar, Tim Bakker, Dana Kianfar, Cristina Pinneri, and Christos Louizos,
     - `Papers.arxiv_2602_18297.miEstVariance_lower_bound`: for every $K \ge 2$ and $i \in \{0, \dots, K-1\}$, $\mathrm{Var}(\hat{I}_i) \ge \frac{1}{32}(\log(9/5))^2 > 0$.
     - `Papers.arxiv_2602_18297.not_inv_K_rate_miEstVariance` and `Papers.arxiv_2602_18297.not_antitone_miEstVariance` (together with universal quantified forms `Papers.arxiv_2602_18297.not_forall_inv_K_rate_miEstVariance` and `Papers.arxiv_2602_18297.not_forall_antitone_miEstVariance`).
 - **Downstream impact & valid related bound**:
-  - Corollary J.3 Part 2 has **zero downstream mathematical dependents** in `arXiv:2602.18297v2`; Corollary J.2 and Corollary J.3 Part 1 (downward bias and $\mathbb{E}[\hat{I}_i] \le \log K$) remain valid and are proved in `ObjectivesAndInfoNCE.lean` (`expectedMIEst_le_cmi`, `expectedMIEst_le_log_card`).
+  - Corollary J.3 Part 2 has **zero downstream mathematical dependents** in `arXiv:2602.18297v2` (every remaining compiled claim is formalized); Corollary J.2 and Corollary J.3 Part 1 (downward bias and $\mathbb{E}[\hat{I}_i] \le \log K$) remain valid and are proved in `ObjectivesAndInfoNCE.lean` (`expectedMIEst_le_cmi`, `expectedMIEst_le_log_card`).
   - Furthermore, for a fixed prompt $x$ and uniform lower-bounded kernel $\pi(o \mid x, z) \ge c > 0$, the within-group conditional variance of the **group average** $\bar{I}_K = \frac{1}{K}\sum_{i=1}^K \hat{I}_i$ (rather than an individual rollout $\hat{I}_i$) does satisfy an $O(1/K)$ upper bound via the Efron–Stein inequality (`Papers.arxiv_2602_18297.variance_groupAvgMIEst_le_div_K`).
 
 ### 2. Converse Equivalence in Appendix I.1 Remark I.3 (`content/appendix.tex:1934–1936`)
@@ -101,3 +98,4 @@ Usman Anwar, Tim Bakker, Dana Kianfar, Cristina Pinneri, and Christos Louizos,
 - **Lean counterexample & disproof** (`Papers/arxiv_2602_18297/VInformationAndFano.lean`):
   - `Papers.arxiv_2602_18297.exists_positive_uplift_with_condEntropy_le_fanoThreshold` constructs a concrete policy on `Unit × Bool × Fin 3` with $g(o, x) = \delta_o$, achieving $\alpha = \mathrm{Acc}(m_g^\pi) = 7/10 \in [1/3, 1]$, $\alpha_{\mathrm{Prompt}} = 3/5$, and strictly positive uplift $\delta = 1/10 > 0$, while $H_\pi(Y \mid X) = h_b(3/5) < \log 2 < T_{7/10}$.
   - `Papers.arxiv_2602_18297.not_forall_fanoThreshold_lt_of_uplift_pos` states the negated universal form under $\alpha = \mathrm{Acc}(m_g^\pi) \in [1/|\mathcal{Y}|, 1]$ and $\delta > 0$.
+- **Downstream impact**: Zero downstream claims in `arXiv:2602.18297v2` depend on the Remark I.3 converse; every remaining compiled claim is formalized.

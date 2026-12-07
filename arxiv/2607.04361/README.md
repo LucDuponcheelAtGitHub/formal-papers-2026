@@ -1,5 +1,7 @@
 # Approximate Feedback Linearization for a Nonlinear Hyperbolic PDE Class — Part I: Volterra Truncation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Miroslav Krstic, *Approximate Feedback Linearization for a Nonlinear Hyperbolic PDE Class — Part I: Volterra Truncation* (`arXiv:2607.04361v1`), proving every theorem, proposition, lemma, corollary, and supporting operator/well-posedness estimate in the paper under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -15,14 +17,14 @@ Lean 4 formalization of Miroslav Krstic, *Approximate Feedback Linearization for
 ## Overview
 
 The paper studies boundary stabilization of the nonlinear hyperbolic Volterra PDE
-$$u_t(x, t) = u_x(x, t) + F[u](x, t), \qquad u(1, t) = U(t), \qquad u(x, 0) = u_0(x),$$
-where $F[u](x) = \sum_{n=2}^\infty \int_{T_n(x)} f_n(x, \xi)\, u^{\otimes n}(\xi)\, d\xi$ on the ordered simplices $T_n(x) = \{\xi \in \mathbb{R}^n : 0 \le \xi_n \le \dots \le \xi_1 \le x\}$. Replacing the exact infinite Volterra backstepping feedback $U(t) = K[u(\cdot, t)](1)$ by its finite order-$N$ truncation $U(t) = K_N[u(\cdot, t)](1)$ introduces a boundary residual $b(t) = K_N[u](1) - K[u](1)$ in the transport target system $w_t = w_x$.
+$$u_t(x, t) = u_x(x, t) + F\lbrack u\rbrack(x, t), \qquad u(1, t) = U(t), \qquad u(x, 0) = u_0(x),$$
+where $F\lbrack u\rbrack(x) = \sum_{n=2}^\infty \int_{T_n(x)} f_n(x, \xi)\, u^{\otimes n}(\xi)\, d\xi$ on the ordered simplices $T_n(x) = \{\xi \in \mathbb{R}^n : 0 \le \xi_n \le \dots \le \xi_1 \le x\}$. Replacing the exact infinite Volterra backstepping feedback $U(t) = K\lbrack u(\cdot, t)\rbrack(1)$ by its finite order-$N$ truncation $U(t) = K_N\lbrack u(\cdot, t)\rbrack(1)$ introduces a boundary residual $b(t) = K_N\lbrack u\rbrack(1) - K\lbrack u\rbrack(1)$ in the transport target system $w_t = w_x$.
 
 Rather than importing the $L^2(T_n(x))$ controller-kernel slice bound (Proposition 1) or the mild-level backstepping target identity as axioms, this formalization proves both from first principles directly from Assumption 1 (`PlantAssump`) and the repaired Appendix A kernel recursion (`controllerKernel`), establishing both Theorem 1 ($L^\infty$ stability) and Theorem 2 ($L^2$ stability via the truncated transformation $\mathcal{T}_N = I - K_N$) completely under standard Lean axioms.
 
 ## Modules
 
-All declarations are exported by `Papers/arxiv_2607_04361.lean` inside `namespace Papers.arxiv_2607_04361`:
+All declarations are defined across the modules under `Papers/arxiv_2607_04361/` inside `namespace Papers.arxiv_2607_04361`:
 
 | Module | Role |
 |---|---|
@@ -86,3 +88,9 @@ Every numbered item in `Trunc-Aut-14.tex` (`arXiv:2607.04361v1`) is formalized:
   2. Equation `eq:Bdef` (`Trunc-Aut-14.tex:1057-1061`) applies the permutation-summation operator $D_j^{n-m+1,m}$ only to $k_{n-m+1}$ while keeping $f_m(s, \xi_{n-m+1}, \dots, \xi_n)$ fixed outside the shuffle sum. As proved in `Papers.arxiv_2607_04361.paperUnshuffledK3_fails_order3_cancellation` (`AppendixAErratum.lean`) on the constant quadratic plant `constQuadPlant` ($f_2 \equiv 1$, $f_n \equiv 0$ for $n \ne 2$, satisfying `PlantAssump constQuadPlant 1 1`), omitting the two cross-shuffles at $(n, m, j) = (3, 2, 1)$ changes $\int_{T_3(1)} k_3(1, \xi)\, d\xi$ from $-1/80$ to $-1/120$ and leaves a nonzero order-$c^3$ backstepping transport residual $-c^3/40 \ne 0$ at $x = 1$ for every nonzero constant profile $u_0 \equiv c$.
 
   In `BacksteppingKernels.lean`, `couplingOp` repairs `eq:Bdef` by summing over all $(p - 1 - j, m)$-shuffles $(S, T)$ of $\{i \in \mathrm{Fin}\, n : j \le i\}$ applied jointly to $k_{n-m+1}$ and $f_m$, and `controllerKernel` sums over $2 \le m \le n - 1$. Under this repair, `AppendixAErratum.lean` confirms exact third-order transport cancellation (`order3TransportResidual = 0`), `KernelSliceBound.lean` establishes Proposition 1 (`controllerKernel_simplexL2Norm_sq_le`), `TargetIdentity.lean` proves the mild-level target-system identity (`backsteppingT_ae_eq_transportSol` and `backsteppingT_eq_transportSol`), and `SupNormStability.lean` and `L2Stability.lean` complete Theorems 1 and 2 in full.
+
+- **Explicit Proposition 1 constants (`VolterraOperators.lean`, `KernelSliceBound.lean`, `SupNormStability.lean`, `L2Stability.lean`)**:
+  Because Proposition 1 (`prop:L2bound`, `Trunc-Aut-14.tex:142-153`) is proved from first principles (`controllerKernel_simplexL2Norm_sq_le`, `exists_controllerKernel_L2_bound`) rather than axiomatized, Lemmas 1–19 and Theorems 1–2 (`main_sup_stability`, `main_l2_stability`) instantiate the Proposition 1 constants $(D_K, C_K, \Upsilon_K)$ directly at the explicit proved positive formulas `controllerDK D_f = D_f`, `controllerCK D_f rho_f = (4 * D_f + 2) / rho_f`, and `controllerUpsilonK = 1`.
+
+- **Measurability and ball-scoped uniqueness (`BacksteppingKernels.lean`, `SupNormStability.lean`, `L2Stability.lean`)**:
+  `PlantAssump` (`ass:fnbound`, `Trunc-Aut-14.tex:132-138`) specifies a jointly Borel measurable representative `Measurable (Function.uncurry (f n))` satisfying $|f_n(x, \xi)| \le n!\, D_f / \rho_f^{n-1}$ pointwise on $T_n(x)$ for $x \in [0, 1]$, ensuring the 1D characteristic integrals defining $k_n$ in Appendix A are well-defined and measurable. In Theorems 1 and 2 (`main_sup_stability`, `main_l2_stability`), global uniqueness is explicitly scoped to canonical mild solutions remaining in the closed ball of radius $r_0$, matching the contraction-mapping domain in Lemmas 8 and 13 and the proofs of Theorems 1 and 2 (`Trunc-Aut-14.tex:557, 609, 985`).

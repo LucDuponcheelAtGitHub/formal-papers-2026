@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shucheng Kang, Heng Yang, "Local
    Second-Order Limit Dynamics of the Alternating Direction Method of Multipliers for
-   Semidefinite Programming", arXiv:2602.20103 (v1), https://arxiv.org/abs/2602.20103. Original
+   Semidefinite Programming", arXiv:2602.20103 (v3), https://arxiv.org/abs/2602.20103. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 This module formalizes the elementary affine-hull and relative-interior lemmas of Section 7.2
 together with the subspace Lebesgue measure, proper-subspace nullity, infinite measure of
 full-dimensional convex cones, and polynomial determinant zero-set nullity used in Section 8.2 of
-Kang & Yang (`arXiv:2602.20103v1`).
+Kang & Yang (`arXiv:2602.20103v3`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Kang & Yang (`arXiv:2602.20103v1`).
 Formalizes Section 7.2 (`lem:mdvZ-range:ri-aff-1`, `lem:mdvZ-range:ri-aff-2`,
 `lem:mdvZ-range:ri-aff-3`) and Section 8.2 (`eq:mdvZ-continuity:Lebesgue-measure-L` and supporting
 measure lemmas for `prop:mdvZ-continuity:measure-zero` and
-`prop:mdvZ-continuity:coneC-divide-coneT`) of Kang & Yang (`arXiv:2602.20103v1`).
+`prop:mdvZ-continuity:coneC-divide-coneT`) of Kang & Yang (`arXiv:2602.20103v3`).
 
 ## Formalization Notes
 

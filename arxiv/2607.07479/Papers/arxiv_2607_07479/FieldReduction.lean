@@ -20,7 +20,7 @@ This module formalizes Section 4 (`Constructions from evasive and scattered subs
 N. Alfarano, Alessandro Neri, and Beatrice Toesca, *Combinatorial constructions of Schubert subspace
 codes* (`arXiv:2607.07479`):
 
-1. **Field-reduction families (`SubspaceCode.lambdaFamily`, `SubspaceCode.fieldReductionCode`)**:
+1. **Field-reduction families (`lambdaFamily`, `fieldReductionCode`)**:
    for a field extension $E / F$, an $E$-vector space $V_E$, an $F$-linear equivalence
    $\psi : V_E \simeq_F W$, and an $F$-subspace $\mathcal{U} \le V_E$, we define
    $\Lambda_{\ell, \mathcal{U}} = \{A \le_E V_E : \dim_E A = \ell \text{ and }
@@ -29,15 +29,14 @@ codes* (`arXiv:2607.07479`):
    $U = \psi(\mathcal{U})$, together with membership characterizations, cardinality preservation
    `ncard_fieldReductionCode`, and the $\ell$-scattered equivalence
    `mem_lambdaFamily_iff_le_of_isHScattered`.
-2. **General field-reduction construction (`SubspaceCode.isLTIntersectingSet_fieldReductionCode`)**:
+2. **General field-reduction construction (`isLTIntersectingSet_fieldReductionCode`)**:
    whenever $[E : F] = k$ is finite and $1 \le \ell$, `fieldReductionCode E ψ 𝒰 ℓ` is an
    $(\ell, (\ell - 1)k)$-intersecting set in dimension $\ell k$ with respect to
    $\mathcal{U}.\mathrm{map}\,\psi$ of size $|\Lambda_{\ell, \mathcal{U}}|$, together with the
    coordinate-space specialization `isLTIntersectingSet_fieldReductionCode_equiv` along
    `Projectivization.fieldReductionEquiv b r`.
 3. **$h$-scattered span rigidity and exact cardinality
-   (`SubspaceCode.isHScattered_finrank_span_eq`,
-   `SubspaceCode.ncard_fieldReductionCode_eq_qBinom_of_isHScattered`)**:
+   (`isHScattered_finrank_span_eq`, `ncard_fieldReductionCode_eq_qBinom_of_isHScattered`)**:
    when $\mathcal{U}$ is $h$-scattered with $1 \le h \le \dim_E V_E$ and $\dim_F \mathcal{U} = u$,
    the map $A \mapsto (A|_F) \cap \mathcal{U}$ defines an explicit bijection from
    $\Lambda_{h, \mathcal{U}}$ to the $h$-dimensional $F$-subspaces of $\mathcal{U}$
@@ -45,8 +44,8 @@ codes* (`arXiv:2607.07479`):
    $|\mathcal{S}_{h, U}| = \binom{u}{h}_q$ (and at $h = 1$, a $(1, 0)$-intersecting set of size
    $\binom{u}{1}_q$).
 4. **Upper bound for field-reduction parameters
-   (`SubspaceCode.ncard_mul_qBinom_le_of_isLTIntersectingSet_fieldReduction`,
-   `SubspaceCode.ncard_le_qBinom_mul_div_of_isLTIntersectingSet_fieldReduction`)**:
+   (`ncard_mul_qBinom_le_of_isLTIntersectingSet_fieldReduction`,
+   `ncard_le_qBinom_mul_div_of_isLTIntersectingSet_fieldReduction`)**:
    for $1 \le h, k$, $\dim_F V = rk$, $\dim_F U = u$, and any $(h, (h - 1)k)$-intersecting
    set $\mathcal{S}$ of $hk$-dimensional subspaces with respect to $U$,
    $$|\mathcal{S}| \le \binom{u}{h}_q \frac{\binom{rk - h}{(h - 1)(k - 1)}_q}
@@ -60,73 +59,67 @@ codes* (`arXiv:2607.07479`):
 
 ## Main declarations
 
-- `SubspaceCode.lambdaFamily`, `SubspaceCode.lambdaFamily_def`,
-  `SubspaceCode.mem_lambdaFamily_iff`, `SubspaceCode.fieldReductionCode`,
-  `SubspaceCode.fieldReductionCode_def`, `SubspaceCode.mem_fieldReductionCode_iff`,
-  `SubspaceCode.ncard_fieldReductionCode`, `SubspaceCode.mem_lambdaFamily_iff_le_of_isHScattered`:
-  the field-reduction families $\Lambda_{\ell, \mathcal{U}}$ and $\mathcal{S}_{\ell, U}$.
-- `SubspaceCode.isLTIntersectingSet_fieldReductionCode`,
-  `SubspaceCode.isLTIntersectingSet_fieldReductionCode_equiv`: general field-reduction construction
-  of $(\ell, (\ell - 1)k)$-intersecting sets.
-- `SubspaceCode.isHScattered_finrank_span_eq`,
-  `SubspaceCode.lambdaFamilyEquivSubmoduleOfIsHScattered`,
-  `SubspaceCode.lambdaFamilyEquivSubmoduleOfIsHScattered_apply`,
-  `SubspaceCode.lambdaFamilyEquivSubmoduleOfIsHScattered_symm_apply`,
-  `SubspaceCode.ncard_lambdaFamily_eq_qBinom_of_isHScattered`,
-  `SubspaceCode.ncard_fieldReductionCode_eq_qBinom_of_isHScattered`,
-  `SubspaceCode.fieldReductionCode_isLTIntersectingSet_and_ncard_of_isHScattered`,
-  `SubspaceCode.ncard_fieldReductionCode_one_eq_qBinom`: $h$-scattered span rigidity, explicit
-  bijection, exact size $\binom{u}{h}_q$, and the $h = 1$ specialization.
-- `SubspaceCode.ncard_mul_qBinom_le_of_isLTIntersectingSet_fieldReduction`,
-  `SubspaceCode.ncard_le_qBinom_mul_div_of_isLTIntersectingSet_fieldReduction`,
-  `SubspaceCode.ncard_le_qBinom_one_of_isLTIntersectingSet_fieldReduction`: integer and real
-  quotient upper bounds for $(h, (h - 1)k)$-intersecting sets of $hk$-spaces and the $h = 1$
+- `lambdaFamily`, `lambdaFamily_def`, `mem_lambdaFamily_iff`, `fieldReductionCode`,
+  `fieldReductionCode_def`, `mem_fieldReductionCode_iff`, `ncard_fieldReductionCode`,
+  `mem_lambdaFamily_iff_le_of_isHScattered`: the field-reduction families
+  $\Lambda_{\ell, \mathcal{U}}$ and $\mathcal{S}_{\ell, U}$.
+- `isLTIntersectingSet_fieldReductionCode`, `isLTIntersectingSet_fieldReductionCode_equiv`:
+  general field-reduction construction of $(\ell, (\ell - 1)k)$-intersecting sets.
+- `isHScattered_finrank_span_eq`, `lambdaFamilyEquivSubmoduleOfIsHScattered`,
+  `lambdaFamilyEquivSubmoduleOfIsHScattered_apply`,
+  `lambdaFamilyEquivSubmoduleOfIsHScattered_symm_apply`,
+  `ncard_lambdaFamily_eq_qBinom_of_isHScattered`,
+  `ncard_fieldReductionCode_eq_qBinom_of_isHScattered`,
+  `fieldReductionCode_isLTIntersectingSet_and_ncard_of_isHScattered`,
+  `ncard_fieldReductionCode_one_eq_qBinom`: $h$-scattered span rigidity, explicit bijection, exact
+  size $\binom{u}{h}_q$, and the $h = 1$ specialization.
+- `ncard_mul_qBinom_le_of_isLTIntersectingSet_fieldReduction`,
+  `ncard_le_qBinom_mul_div_of_isLTIntersectingSet_fieldReduction`,
+  `ncard_le_qBinom_one_of_isLTIntersectingSet_fieldReduction`: integer and real quotient
+  upper bounds for $(h, (h - 1)k)$-intersecting sets of $hk$-spaces and the $h = 1$
   specialization.
-- `SubspaceCode.fieldReductionCode_stdFieldSubspace_galoisField_two_two`,
-  `SubspaceCode.maxLTIntersectingCard_zmod_two_fin_six_two_three_one_zero`: concrete binary
-  constructions and optimality witnesses over `ZMod 2` and `GaloisField 2 2`.
+- `fieldReductionCode_stdFieldSubspace_galoisField_two_two`,
+  `maxLTIntersectingCard_zmod_two_fin_six_two_three_one_zero`: concrete binary constructions and
+  optimality witnesses over `ZMod 2` and `GaloisField 2 2`.
 
 ## Source correspondence
 
 - `combinatorial_constructions_Schubert.tex`
   (Section 4):
-  - Definitions of $\Lambda_{\ell, \mathcal{U}}$ and $\mathcal{S}_{\ell, U}$:
-    `SubspaceCode.lambdaFamily`, `SubspaceCode.fieldReductionCode`,
-    `SubspaceCode.ncard_fieldReductionCode`,
-    `SubspaceCode.mem_lambdaFamily_iff_le_of_isHScattered`.
-  - `\label{prop:field_reduction_general}`:
-    `SubspaceCode.isLTIntersectingSet_fieldReductionCode`,
-    `SubspaceCode.isLTIntersectingSet_fieldReductionCode_equiv`.
-  - `\label{lem:h_subspace_spans_h}`:
-    `SubspaceCode.isHScattered_finrank_span_eq`.
-  - `\label{thm:h_scattered_size}`:
-    `SubspaceCode.lambdaFamilyEquivSubmoduleOfIsHScattered`,
-    `SubspaceCode.ncard_lambdaFamily_eq_qBinom_of_isHScattered`,
-    `SubspaceCode.ncard_fieldReductionCode_eq_qBinom_of_isHScattered`,
-    `SubspaceCode.fieldReductionCode_isLTIntersectingSet_and_ncard_of_isHScattered`.
-  - Remark following `\label{thm:h_scattered_size}` ($h = 1$):
-    `SubspaceCode.ncard_fieldReductionCode_one_eq_qBinom`.
-  - `\label{prop:field_reduction_upper_bound}`:
-    `SubspaceCode.ncard_mul_qBinom_le_of_isLTIntersectingSet_fieldReduction`,
-    `SubspaceCode.ncard_le_qBinom_mul_div_of_isLTIntersectingSet_fieldReduction`.
-  - Remark following `\label{prop:field_reduction_upper_bound}` ($h = 1$):
-    `SubspaceCode.ncard_le_qBinom_one_of_isLTIntersectingSet_fieldReduction`.
+  - Definitions of $\Lambda_{\ell, \mathcal{U}}$ and $\mathcal{S}_{\ell, U}$ (lines 1326–1334):
+    `lambdaFamily`, `fieldReductionCode`, `ncard_fieldReductionCode`,
+    `mem_lambdaFamily_iff_le_of_isHScattered`.
+  - Proposition 4.2 (lines 1336–1339):
+    `isLTIntersectingSet_fieldReductionCode`, `isLTIntersectingSet_fieldReductionCode_equiv`.
+  - Lemma 4.3 (lines 1358–1362): `isHScattered_finrank_span_eq`.
+  - Theorem 4.4 (lines 1378–1384): `lambdaFamilyEquivSubmoduleOfIsHScattered`,
+    `ncard_lambdaFamily_eq_qBinom_of_isHScattered`,
+    `ncard_fieldReductionCode_eq_qBinom_of_isHScattered`,
+    `fieldReductionCode_isLTIntersectingSet_and_ncard_of_isHScattered`.
+  - Remark 4.5 (lines 1402–1408, $h = 1$): `ncard_fieldReductionCode_one_eq_qBinom`.
+  - Proposition 4.6 (lines 1410–1422):
+    `ncard_mul_qBinom_le_of_isLTIntersectingSet_fieldReduction`,
+    `ncard_le_qBinom_mul_div_of_isLTIntersectingSet_fieldReduction`.
+  - Remark 4.7 (lines 1460–1464, $h = 1$):
+    `ncard_le_qBinom_one_of_isLTIntersectingSet_fieldReduction`.
 
 ## Formalization Notes
 
-- **Formalization note on `\label{lem:h_subspace_spans_h}` and `\label{thm:h_scattered_size}`**:
+- **Formalization note on Lemma 4.3 and Theorem 4.4 (Section 4, lines 1318, 1358–1384)**:
   Section 4 introduces $h$-scattered subspaces only for $1 \le h < r$, whereas both results
   remain valid for $h = r$ (and the counting bijection holds for all $h \le \dim_E V_E$).
-- **Formalization note on the proof of `\label{prop:field_reduction_upper_bound}`**:
+- **Formalization note on the proof of Proposition 4.6 (Section 4, line 1437)**:
   the intermediate quotient intersection bound $(h - 1)k - h$ in the source proof equals $-1$
   when $h = 1$ or $k = 1$, where $\mathbb{N}$-subtraction would truncate to $0$; our proof
   handles the uniform dimension identity $h + (h - 1)(k - 1) = (h - 1)k + 1$ directly on
   intermediate subspaces $X \le Y \le S$ without forming $(h - 1)k - h$.
 -/
 
-@[expose] public section
+public section
 
-namespace SubspaceCode
+namespace Papers.arxiv_2607_07479
+
+open SubspaceCode
 
 /-! ### 1. Field-Reduction Families $\Lambda_{\ell, \mathcal{U}}$ and $\mathcal{S}_{\ell, U}$ -/
 
@@ -135,7 +128,7 @@ section LambdaFamily
 /-- The family $\Lambda_{\ell, \mathcal{U}}$ of finite-dimensional $\ell$-dimensional $E$-subspaces
 $A \le V_E$ meeting a fixed $F$-subspace $\mathcal{U} \le V_E$ in a finite-dimensional $F$-subspace
 of $F$-dimension exactly $\ell$. -/
-def lambdaFamily (E : Type*) {F V_E : Type*} [Field F] [Field E] [Algebra F E]
+@[expose] def lambdaFamily (E : Type*) {F V_E : Type*} [Field F] [Field E] [Algebra F E]
     [AddCommGroup V_E] [Module F V_E] [Module E V_E] [IsScalarTower F E V_E]
     (𝒰 : Submodule F V_E) (ℓ : ℕ) : Set (Submodule E V_E) :=
   {A : Submodule E V_E |
@@ -143,7 +136,7 @@ def lambdaFamily (E : Type*) {F V_E : Type*} [Field F] [Field E] [Algebra F E]
       Module.Finite F ↥((A.restrictScalars F) ⊓ 𝒰) ∧
       Module.finrank F ↥((A.restrictScalars F) ⊓ 𝒰) = ℓ}
 
-/-- Definitional expansion of `SubspaceCode.lambdaFamily`. -/
+/-- Definitional expansion of `lambdaFamily`. -/
 theorem lambdaFamily_def (E : Type*) {F V_E : Type*} [Field F] [Field E] [Algebra F E]
     [AddCommGroup V_E] [Module F V_E] [Module E V_E] [IsScalarTower F E V_E]
     (𝒰 : Submodule F V_E) (ℓ : ℕ) :
@@ -157,7 +150,7 @@ theorem lambdaFamily_def (E : Type*) {F V_E : Type*} [Field F] [Field E] [Algebr
 variable {F E V_E : Type*} [Field F] [Field E] [Algebra F E]
   [AddCommGroup V_E] [Module F V_E] [Module E V_E] [IsScalarTower F E V_E]
 
-/-- Membership characterization for `SubspaceCode.lambdaFamily`. -/
+/-- Membership characterization for `lambdaFamily`. -/
 @[simp, grind =]
 theorem mem_lambdaFamily_iff {𝒰 : Submodule F V_E} {ℓ : ℕ} {A : Submodule E V_E} :
     A ∈ lambdaFamily E 𝒰 ℓ ↔
@@ -185,13 +178,13 @@ section FieldReductionCode
 
 /-- The field-reduced subspace code $\mathcal{S}_{\ell, U}$ obtained by applying
 `Projectivization.fieldReductionSubmodule ψ` to every $E$-subspace in `lambdaFamily E 𝒰 ℓ`. -/
-def fieldReductionCode (E : Type*) {F V_E W : Type*} [Field F] [Field E] [Algebra F E]
+@[expose] def fieldReductionCode (E : Type*) {F V_E W : Type*} [Field F] [Field E] [Algebra F E]
     [AddCommGroup V_E] [Module F V_E] [Module E V_E] [IsScalarTower F E V_E]
     [AddCommGroup W] [Module F W]
     (ψ : V_E ≃ₗ[F] W) (𝒰 : Submodule F V_E) (ℓ : ℕ) : Set (Submodule F W) :=
   (Projectivization.fieldReductionSubmodule (E := E) ψ) '' lambdaFamily E 𝒰 ℓ
 
-/-- Definitional expansion of `SubspaceCode.fieldReductionCode`. -/
+/-- Definitional expansion of `fieldReductionCode`. -/
 theorem fieldReductionCode_def (E : Type*) {F V_E W : Type*} [Field F] [Field E] [Algebra F E]
     [AddCommGroup V_E] [Module F V_E] [Module E V_E] [IsScalarTower F E V_E]
     [AddCommGroup W] [Module F W]
@@ -204,7 +197,7 @@ variable {F E V_E W : Type*} [Field F] [Field E] [Algebra F E]
   [AddCommGroup V_E] [Module F V_E] [Module E V_E] [IsScalarTower F E V_E]
   [AddCommGroup W] [Module F W]
 
-/-- Membership characterization for `SubspaceCode.fieldReductionCode`. -/
+/-- Membership characterization for `fieldReductionCode`. -/
 @[simp, grind =]
 theorem mem_fieldReductionCode_iff {ψ : V_E ≃ₗ[F] W} {𝒰 : Submodule F V_E} {ℓ : ℕ}
     {S : Submodule F W} :
@@ -313,9 +306,9 @@ theorem isHScattered_finrank_span_eq {F E V_E : Type*} [Field F] [Field E] [Alge
 sending an $E$-subspace $A \in \Lambda_{h, \mathcal{U}}$ to $(A|_F) \cap \mathcal{U}$ (viewed as
 a submodule of $\mathcal{U}$) and an $h$-dimensional $F$-subspace $X \le \mathcal{U}$ to its
 $E$-span $\langle X \rangle_E$. -/
-noncomputable def lambdaFamilyEquivSubmoduleOfIsHScattered {F E V_E : Type*} [Field F] [Field E]
-    [Algebra F E] [FiniteDimensional F E] [AddCommGroup V_E] [Module F V_E] [Module E V_E]
-    [IsScalarTower F E V_E] [FiniteDimensional E V_E] {h : ℕ} {𝒰 : Submodule F V_E}
+@[expose] noncomputable def lambdaFamilyEquivSubmoduleOfIsHScattered {F E V_E : Type*}
+    [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [AddCommGroup V_E] [Module F V_E]
+    [Module E V_E] [IsScalarTower F E V_E] [FiniteDimensional E V_E] {h : ℕ} {𝒰 : Submodule F V_E}
     (h𝒰 : Projectivization.IsHScattered E h 𝒰) (hhV : h ≤ Module.finrank E V_E) :
     lambdaFamily E 𝒰 h ≃ {X : Submodule F 𝒰 // Module.finrank F X = h} where
   toFun A :=
@@ -767,4 +760,4 @@ theorem maxLTIntersectingCard_zmod_two_fin_six_two_three_one_zero :
 
 end ConcreteWitnesses
 
-end SubspaceCode
+end Papers.arxiv_2607_07479

@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.Floor
 
 Mathematical formalization (under standard Lean axioms) of Section 4.3, Remark 3.3, and Appendix
 B.3.3 of Hao Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global Neural Operator for Hyperbolic
-Conservation Laws* (`arXiv:2606.18221v1`):
+Conservation Laws* (`arXiv:2606.18221v2`):
 
 1. **1D shallow-water system**: `sweGravity` ($g = 9.80665$), `SWEPrim1D`, `SWECons1D`, `IsWet`
    ($h > 0$), `swePrimConsEquiv`, `sweFlux`, `sweFluxPrim`, and `IsClassicalSWE1D` bridged to

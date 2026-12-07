@@ -28,7 +28,7 @@ probability space, builds a centered Rademacher product measure from
 `TauCeti.Probability.rademacherMeasure`, and specializes the DAG path-lifting theory to layered
 fully-connected ReLU networks (LFCNs) from Arthur Lebeurrier, Titouan Vayer, and Rémi Gribonval,
 *Path-conditioned training: a principled way to rescale ReLU neural networks*
-(`arXiv:2602.19799v1`), proved under standard Lean axioms.
+(`arXiv:2602.19799v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

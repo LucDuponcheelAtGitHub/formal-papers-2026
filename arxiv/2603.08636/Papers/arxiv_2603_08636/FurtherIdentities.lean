@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitaly M. Khamitov, Dmitriy Dmitrishin,
    Alexander Stokolos, Daniel Gray, "Convolved Numbers of $k$-sections of the Fibonacci
-   Sequence: Properties, Consequences", arXiv:2603.08636v1, https://arxiv.org/abs/2603.08636.
+   Sequence: Properties, Consequences", arXiv:2603.08636v2, https://arxiv.org/abs/2603.08636.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2603_08636.DifferentialRecurrence
 /-!
 # Further Identities, Small-Index Closed Forms, and Source Discrepancy Counterexamples
 
-This module completes the formalization of Sections 4 and 6 of `arXiv:2603.08636v1`
+This module completes the formalization of Sections 4 and 6 of `arXiv:2603.08636v2`
 (`Sequences__1_.tex`), establishing:
 1. Low-order specializations ($s = 1, 2$) for $F_n^{(s)}$ and $\Phi_{n,k}^{(s)}$, the combined
    recurrence (`Sequences__1_.tex:360`), and the polynomial formulas for $\Phi_{3,1}^{(s)}$,
@@ -45,7 +45,7 @@ All results are proved unconditionally under standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes Section 4 lines 332–361, 411–417, and Section 6 lines 516–626 of `arXiv:2603.08636v1`
+Formalizes Section 4 lines 332–361, 411–417, and Section 6 lines 516–626 of `arXiv:2603.08636v2`
 (`Sequences__1_.tex`).
 -/
 

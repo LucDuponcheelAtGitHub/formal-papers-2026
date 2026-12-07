@@ -43,7 +43,7 @@ Lean axioms:
   pullbacks `monnaPullbackLIE`, `monnaPullbackRealLIE`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -492,8 +492,9 @@ theorem monnaMap_monnaMapInv {y : ℝ} (hy : 0 ≤ y) : monnaMap p (monnaMapInv 
     mul_div_cancel₀ _ (pow_ne_zero _ (hp0 p).ne')]
 
 omit [Fact p.Prime] in
-private lemma measurable_monnaDigit (i : ℕ) : Measurable (fun t : ℝ ↦ monnaDigit p t i) :=
-  (measurable_from_nat (f := fun n ↦ n % p)).comp
+private lemma measurable_monnaDigit (i : ℕ) : Measurable (fun t : ℝ ↦ monnaDigit p t i) := by
+  simp_rw [monnaDigit_def]
+  exact (measurable_from_nat (f := fun n ↦ n % p)).comp
     (Nat.measurable_floor.comp (measurable_id.mul measurable_const))
 
 /-- `monnaIntInv p` is measurable. -/
@@ -614,6 +615,9 @@ def monnaMod0MeasureIso : TauCeti.Mod0MeasureIso ℤ_[p] I (padicIntHaar p) volu
   left_inv_ae := monnaIntInv_monnaInt_ae p
   right_inv_ae := Filter.Eventually.of_forall (monnaInt_monnaIntInv p)
 
+/-- Underlying forward map of `monnaMod0MeasureIso` is `monnaInt`. -/
+theorem monnaMod0MeasureIso_toFun : (monnaMod0MeasureIso p).toFun = monnaInt p := by rfl
+
 /-- Mod-zero measure isomorphism between `(ℤ_[p], padicIntHaar p)` and
 `(ℝ, volume.restrict (Set.Icc 0 1))`. -/
 def monnaRealMod0MeasureIso :
@@ -656,7 +660,25 @@ theorem monnaPullbackLIE_def :
     monnaPullbackLIE p = MeasureTheory.Lp.compMeasurePreservingₗᵢEquiv ℂ
       (monnaMod0MeasureIso p).measurePreserving
       (monnaMod0MeasureIso p).measurePreserving_invFun
-      (monnaMod0MeasureIso p).right_inv_ae := rfl
+      (monnaMod0MeasureIso p).right_inv_ae := by rfl
+
+/-- Pointwise a.e. action of `monnaPullbackLIE`. -/
+theorem monnaPullbackLIE_coeFn (u : Lp ℂ 2 (volume : Measure I)) :
+    (monnaPullbackLIE p u : ℤ_[p] → ℂ) =ᵐ[padicIntHaar p] (u : I → ℂ) ∘ monnaInt p := by
+  rw [monnaPullbackLIE_def]
+  exact MeasureTheory.Lp.coeFn_compMeasurePreservingₗᵢEquiv ℂ
+    (monnaMod0MeasureIso p).measurePreserving
+    (monnaMod0MeasureIso p).measurePreserving_invFun
+    (monnaMod0MeasureIso p).right_inv_ae u
+
+/-- Pointwise a.e. action of `(monnaPullbackLIE p).symm`. -/
+theorem monnaPullbackLIE_symm_coeFn (v : Lp ℂ 2 (padicIntHaar p)) :
+    ((monnaPullbackLIE p).symm v : I → ℂ) =ᵐ[volume] (v : ℤ_[p] → ℂ) ∘ monnaIntInv p := by
+  rw [monnaPullbackLIE_def]
+  exact MeasureTheory.Lp.coeFn_compMeasurePreservingₗᵢEquiv_symm ℂ
+    (monnaMod0MeasureIso p).measurePreserving
+    (monnaMod0MeasureIso p).measurePreserving_invFun
+    (monnaMod0MeasureIso p).right_inv_ae v
 
 /-- Unitary (linear isometric) pullback equivalence `L²(ℝ_+) ≃ₗᵢ[ℂ] L²(ℚ_[p])` induced by
 `monnaMap` (`Remark isometry`). -/

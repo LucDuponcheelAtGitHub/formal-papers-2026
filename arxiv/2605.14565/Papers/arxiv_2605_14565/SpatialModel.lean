@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. T. Korley, "A Bayesian Longitudinal
-   Spatial Normative Model for Individualized Brain Deviation Mapping", arXiv:2605.14565 (v1),
+   Spatial Normative Model for Individualized Brain Deviation Mapping", arXiv:2605.14565 (v2),
    https://arxiv.org/abs/2605.14565. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 This module formalizes the foundational definitions, conditional autoregressive (CAR) spatial
 precision matrix, posterior and predictive algebraic operators, deviation summaries, and
 hierarchical Gaussian model assumptions of J. T. Korley, *A Bayesian Longitudinal Spatial
-Normative Model for Individualized Brain Deviation Mapping* (`arXiv:2605.14565v1`), under standard
+Normative Model for Individualized Brain Deviation Mapping* (`arXiv:2605.14565v2`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -59,7 +59,7 @@ Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2605.14565v1`):
+From `main.tex` (`arXiv:2605.14565v2`):
 
 - `\label{eq:scalar_model}` (`main.tex:301-321`): `normativeScalarResponse`, `NormativeHierarchy`.
 - `\label{eq:Qrho}` (`main.tex:323-329`, `1659-1684`): `degreeMatrix`, `carPrecision`,

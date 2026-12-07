@@ -53,9 +53,8 @@ Hausdorff measure `surfaceMeasure`, positivity and compact finiteness of `surfac
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), `\label{thm:tubular_convergence}` proof
-  (normal coordinate disintegration and Gaussian normal integral), and `\label{sec:pt}` /
-  `\label{thm:jacobian_gram}` (change of variables under `S`).
+  (`arXiv:2604.22055v1`), Theorem 4.2 proof (normal coordinate disintegration and Gaussian
+  normal integral), and Section 4.2 / Theorem 4.3 (change of variables under `S`).
 
 ## Formalization Notes
 
@@ -702,13 +701,13 @@ theorem isFiniteMeasure_surfaceMeasure_of_isCompact
     IsFiniteMeasure (surfaceMeasure n m (implicitManifold ξ)) :=
   ⟨surfaceMeasure_univ_lt_top hξ hM_comp⟩
 
-/-- On a nonempty compact regular implicit manifold `M` with continuous potential `V`,
-`targetMeasure V ξ` is a probability measure. -/
-theorem isProbabilityMeasure_targetMeasure
+/-- On a nonempty regular implicit manifold `M` with continuous potential `V` whose Boltzmann
+weight `exp (-V)` is `surfaceMeasure`-integrable, `targetMeasure V ξ` is a probability measure. -/
+theorem isProbabilityMeasure_targetMeasure_of_integrable
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : Continuous V) :
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty) (hV : Continuous V)
+    (hint : Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ))) :
     IsProbabilityMeasure (targetMeasure V ξ) := by
   rw [targetMeasure_def]
   have hw_meas : Measurable (targetWeight V) := by
@@ -721,18 +720,31 @@ theorem isProbabilityMeasure_targetMeasure
       ext q; simp [(targetWeight_pos V q).ne']
     rw [hsupp]
     exact surfaceMeasure_univ_pos hξ hM
-  · obtain ⟨q_min, _, hq_min⟩ := hM_comp.exists_isMinOn hM hV.continuousOn
-    let C_max : ℝ≥0∞ := ENNReal.ofReal (Real.exp (-V q_min))
-    have hle : ∫⁻ q, targetWeight V q ∂(surfaceMeasure n m (implicitManifold ξ)) ≤
-        ∫⁻ _q, C_max ∂(surfaceMeasure n m (implicitManifold ξ)) := by
-      rw [surfaceMeasure_def]
-      refine setLIntegral_mono' (isClosed_implicitManifold hξ.smooth.continuous).measurableSet
-        fun q hq ↦ ?_
-      rw [targetWeight_def]
-      exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (neg_le_neg (hq_min hq)))
-    rw [lintegral_const] at hle
-    exact (lt_of_le_of_lt hle
-      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (surfaceMeasure_univ_lt_top hξ hM_comp))).ne
+  · have hfin := (hasFiniteIntegral_iff_ofReal
+        (Filter.Eventually.of_forall fun _ ↦ (Real.exp_pos _).le)).mp hint.hasFiniteIntegral
+    simpa only [targetWeight_def, Real.norm_of_nonneg (Real.exp_pos _).le] using hfin.ne
+
+/-- On a nonempty compact regular implicit manifold `M` with continuous potential `V`,
+`targetMeasure V ξ` is a probability measure. -/
+theorem isProbabilityMeasure_targetMeasure
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : Continuous V) :
+    IsProbabilityMeasure (targetMeasure V ξ) := by
+  have : IsFiniteMeasure (surfaceMeasure n m (implicitManifold ξ)) :=
+    isFiniteMeasure_surfaceMeasure_of_isCompact hξ hM_comp
+  obtain ⟨q_min, _, hq_min⟩ := hM_comp.exists_isMinOn hM hV.continuousOn
+  have hexp_meas : Measurable (fun q ↦ Real.exp (-V q)) :=
+    Real.measurable_exp.comp hV.neg.measurable
+  have hint : Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ)) := by
+    refine (integrable_const (Real.exp (-V q_min))).mono' hexp_meas.aestronglyMeasurable ?_
+    rw [surfaceMeasure_def]
+    refine (ae_restrict_iff' (isClosed_implicitManifold hξ.smooth.continuous).measurableSet).mpr
+      (Filter.Eventually.of_forall fun q hq ↦ ?_)
+    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    exact Real.exp_le_exp.mpr (neg_le_neg (hq_min hq))
+  exact isProbabilityMeasure_targetMeasure_of_integrable hξ hM hV hint
 
 end SliceIntegrationAndSurfaceMeasure
 

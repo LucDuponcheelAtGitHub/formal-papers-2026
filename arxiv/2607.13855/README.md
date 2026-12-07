@@ -1,10 +1,12 @@
 # Inferentialist Game Semantics (Extended Abstract) (arXiv:2607.13855)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Inferentialist Game Semantics (Extended Abstract)*
 - **Author(s)**: Joaquim T. Waddington, Alexander V. Gheorghiu, David J. Pym
-- **Source**: arXiv:2607.13855v1 (`https://arxiv.org/abs/2607.13855`, submitted 2026-07-22)
+- **Source**: arXiv:2607.13855v2 (`https://arxiv.org/abs/2607.13855`, submitted 2026-07-22)
 - **Copyright**: Copyright (c) 2026 the author(s)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0,
   `https://creativecommons.org/licenses/by/4.0/`), provided without warranties (see
@@ -17,7 +19,7 @@
 ## Overview
 
 This directory contains a complete Lean 4 formalization of Waddington, Gheorghiu, and Pym,
-*Inferentialist Game Semantics (Extended Abstract)* (`arXiv:2607.13855v1`). The paper develops an
+*Inferentialist Game Semantics (Extended Abstract)* (`arXiv:2607.13855v2`). The paper develops an
 inferentialist Hyland–Ong-style dialogue game semantics grounded in atomic arenas (sets of finite
 atomic trees) rather than proof-theoretic bases of atomic rules, proves its exact adequacy with
 respect to Sandqvist's base-extension semantics (B-eS), illustrates the framework on a `4 × 4`
@@ -50,7 +52,7 @@ intuitionistic propositional formulas.
 The paper uses LIPIcs section-scoped numbering (`2.1`..`C.3`) sharing a single counter per section
 across definitions, remarks, lemmas, theorems, and corollaries:
 
-| Source Item (`arXiv:2607.13855v1`) | Lean Declaration(s) | Module |
+| Source Item (`arXiv:2607.13855v2`) | Lean Declaration(s) | Module |
 | :--- | :--- | :--- |
 | Definition 2.1 — Base rule & level | `BaseRule`, `BaseRule.mk`, `BaseRule.premisses`, `BaseRule.conclusion`, `BaseRule.atom`, `BaseRule.level` | `BaseRule.lean` |
 | Definition 2.2 — Base & extension | `Base`, `Base.Extends`, `Base.IsAtMostLevel`, `Base.atoms` | `BaseRule.lean` |

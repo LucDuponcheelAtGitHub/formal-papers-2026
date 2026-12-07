@@ -46,9 +46,9 @@ and concrete non-vacuity witnesses on `DihedralGroup 3`, `ZMod 7`, and `Multipli
 
 `main.tex` (`arXiv:2610.12912v1`),
 Section 2:
-- `\label{eq:mptq_prob_cond}`: `isProductDominant_iff_measureReal`.
-- `\label{eq:probv1}`: `Group.measureReal_lt_gt_of_cantelli`.
-- `\label{thm:dom_ineq}` and `\label{eq:dom_ineq}`: `dom_ineq`,
+- Equation (2.1): `isProductDominant_iff_measureReal`.
+- Equation (2.5): `Group.measureReal_lt_gt_of_cantelli`.
+- Theorem 1.3 and Equation (1.9): `dom_ineq`,
   `isProductDominant_of_dom_ineq`, `isQuotientDominant_of_dom_ineq`.
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ Section 2:
 None.
 -/
 
-@[expose] public section
+public section
 
 
 namespace Papers.arxiv_2610_12912

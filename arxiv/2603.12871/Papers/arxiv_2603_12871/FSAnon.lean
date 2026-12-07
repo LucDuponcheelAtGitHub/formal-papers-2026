@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Schadt, Christoph Coijanovic,
-   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871,
+   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871v1,
    https://arxiv.org/abs/2603.12871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,6 +16,8 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 import CslibFrontier.Computability.Probabilistic.Oracle.Composition
+import CslibFrontier.Computability.Probabilistic.Oracle.Traverse
+import CslibFrontier.Crypto.Game.HiddenBit
 import CslibFrontier.Languages.Probabilistic.Norm
 import CslibFrontier.Languages.Probabilistic.Oracle.Norm
 import CslibFrontier.Probability.PMF.Bind
@@ -28,7 +30,7 @@ import CslibFrontier.Tactic.PPT
 
 This module formalizes the complete hybrid security proof of FoSAM's receiver-message
 unlinkability / key-privacy (`FS-ANON`) from Section 6.2 of
-*FoSAM: Forward Secret Messaging in Ad-Hoc Networks* (`arXiv:2603.12871`, `main.tex:750–825`).
+*FoSAM: Forward Secret Messaging in Ad-Hoc Networks* (`arXiv:2603.12871v1`, `main.tex:750–825`).
 
 ## Main definitions
 
@@ -36,28 +38,29 @@ unlinkability / key-privacy (`FS-ANON`) from Section 6.2 of
   the original `FS-ANON` game for `fosamKePKE`.
 * `Papers.arxiv_2603_12871.fsAnonGame1`, `fsAnonGame1At`: Game 1 (`game:1`, `main.tex:754–762`),
   replacing `(K, C) ← HIBE.Enc(pk_b, id)` with `(K, C) ←^R K^FS × C^FS` via `H.sampleKC`.
-* `Papers.arxiv_2603_12871.fsAnonToPRHIDAdv`: the uniform strict oracle-PPT `PR-HID-CPA`
-  reduction adversary (`main.tex:784–816`), flipping a random challenge slot `b ←^R {0, 1}` so
-  that real `PR-HID-CPA` reproduces Game 0 identically and random `PR-HID-CPA` reproduces
-  Game 1 identically.
+* `Papers.arxiv_2603_12871.fsAnonToPRHIDAdv`, `fsAnonToPRHIDAdvAt`: the uniform strict oracle-PPT
+  `PR-HID-CPA` reduction adversaries (`main.tex:784–816`), flipping a random challenge slot
+  `b ←^R {0, 1}` so that real `PR-HID-CPA` reproduces Game 0 identically and random `PR-HID-CPA`
+  reproduces Game 1 identically.
 
 ## Main results
 
 * `Papers.arxiv_2603_12871.lemma_1_guessingAdvantage_eq_zero` and `lemma_1_negligible`:
   **Lemma 1** (`lemma:1`, `main.tex:764–771`) — every adversary's winning advantage in Game 1
   is identically `0`, hence negligible.
-* `Papers.arxiv_2603_12871.isPPT_fsAnonToPRHIDAdv`: the reduction adversary is uniform strict
-  oracle PPT (`PRHIDAdversary.IsPPT`).
+* `Papers.arxiv_2603_12871.isPPT_fsAnonToPRHIDAdv`, `isPPT_fsAnonToPRHIDAdvAt`: the reduction
+  adversaries are uniform strict oracle PPT (`PRHIDAdversary.IsPPT`).
 * `Papers.arxiv_2603_12871.eval_prHIDCPAGame_fsAnonToPRHIDAdv`: exact distribution equalities
   relating the `PR-HID-CPA` worlds (`bit = false` / `bit = true`) to Game 0 and Game 1.
-* `Papers.arxiv_2603_12871.lemma_0_1_indistinguishable`: **Lemma 2** (`lemma:0-1`,
-  `main.tex:773–817`) — no PPT adversary can distinguish Game 0 and Game 1 when the HIBE is
-  `PR-HID-CPA` secure.
+* `Papers.arxiv_2603_12871.lemma_0_1_indistinguishable`, `lemma_0_1_at_indistinguishable`:
+  **Lemma 2** (`lemma:0-1`, `main.tex:773–817`) — no PPT adversary can distinguish Game 0 and
+  Game 1 when the HIBE is `PR-HID-CPA` secure.
 * `Papers.arxiv_2603_12871.theorem_1_fosam_isFSAnon`: **Theorem 1** (`main.tex:819–825`) —
   given a `PR-HID-CPA` secure HIBE, FoSAM's asymmetric ratchet is `FS-ANON` secret (for any
   depth schedule `depth` with `∀ n, 1 ≤ depth n`).
 * `Papers.arxiv_2603_12871.theorem_fosam_isFSAnonAt`: multi-epoch generalization for every
-  `tChal < tBreak < totalEpochs D` (`main.tex:356, 815`).
+  polynomial-time depth schedule `depth` and epochs `tChal < tBreak ≤ totalEpochs (depth n)`
+  (`main.tex:356, 815`).
 -/
 
 public section
@@ -114,14 +117,14 @@ is distributed as a fair coin (`PMF.uniformOfFintype Bool`). -/
 theorem eval_fsAnonGame1At (H : HIBE) (E : SymCipher) (depth : ℕ → ℕ)
     (tBreak : ℕ) (A : FSAnonAdversary) (n : ℕ) :
     ProbComp.eval (fsAnonGame1At H E depth tBreak A n) = PMF.uniformOfFintype Bool := by
-  rw [fsAnonGame1At, Experiment.eval_guessBit]
+  rw [fsAnonGame1At, Experiment.eval_guessBit (fun _ => fsAnonTrial1At H E depth tBreak A n)]
   exact Game.uniform_bool_bind_map_beq_const _
 
 /-- In Game 1, every adversary succeeds with probability exactly `1 / 2`. -/
 theorem succProbability_fsAnonGame1At (H : HIBE) (E : SymCipher) (depth : ℕ → ℕ)
     (tBreak : ℕ) (A : FSAnonAdversary) (n : ℕ) :
     Game.succProbability (ProbComp.eval (fsAnonGame1At H E depth tBreak A n)) = 1 / 2 := by
-  rw [eval_fsAnonGame1At]
+  rw [eval_fsAnonGame1At H E depth tBreak A n]
   apply NNReal.coe_injective
   simp [Game.succProbability, PMF.uniformOfFintype_apply, ENNReal.toNNReal_ofNat]
 
@@ -131,7 +134,7 @@ theorem lemma_1_at_guessingAdvantage_eq_zero (H : HIBE) (E : SymCipher) (depth :
     (tBreak : ℕ) (A : FSAnonAdversary) (n : ℕ) :
     Game.guessingAdvantage (ProbComp.eval (fsAnonGame1At H E depth tBreak A n)) = 0 := by
   apply NNReal.coe_injective
-  rw [Game.coe_guessingAdvantage, succProbability_fsAnonGame1At]
+  rw [Game.coe_guessingAdvantage, succProbability_fsAnonGame1At H E depth tBreak A n]
   norm_num
 
 /-- **Lemma 1** (`lemma:1`, `main.tex:764–771`): the winning advantage of any adversary `A` in
@@ -209,6 +212,45 @@ noncomputable def fsAnonToPRHIDAdv (H : HIBE) (E : SymCipher) (A : FSAnonAdversa
     (idChal : EpochId) (ids : List EpochId)
     (skLimit encLimit : ℕ → ℕ) : PRHIDAdversary where
   run := fsAnonToPRHIDRun H E A idChal ids skLimit encLimit
+
+/-- Body of the `PR-HID-CPA` reduction adversary for `n`-dependent epoch schedule
+`(idChal n, ids n)`. -/
+noncomputable def fsAnonToPRHIDRunAt (H : HIBE) (E : SymCipher) (A : FSAnonAdversary)
+    (idChal : ℕ → EpochId) (ids : ℕ → List EpochId)
+    (skLimit encLimit : ℕ → ℕ) (n : ℕ) (pkChal : List Bool) :
+    WordOracleComp PRHIDOp Bool :=
+  fsAnonToPRHIDRun H E A (idChal n) (ids n) skLimit encLimit n pkChal
+
+/-- The `PR-HID-CPA` reduction adversary for `n`-dependent epoch schedule `(idChal, ids)`. -/
+noncomputable def fsAnonToPRHIDAdvAt (H : HIBE) (E : SymCipher) (A : FSAnonAdversary)
+    (idChal : ℕ → EpochId) (ids : ℕ → List EpochId)
+    (skLimit encLimit : ℕ → ℕ) : PRHIDAdversary where
+  run := fsAnonToPRHIDRunAt H E A idChal ids skLimit encLimit
+
+theorem queryStackOracle_eq_mapM (limit : ℕ) (ids : List EpochId) :
+    queryStackOracle limit ids =
+      encList encBits <$> ids.mapM fun eid => List.take limit <$>
+        ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+          (PRHIDOp.uskGen, eid) := by
+  induction ids with
+  | nil => simp [queryStackOracle]
+  | cons eid rest ih =>
+    simp only [queryStackOracle, List.mapM_cons, ih, map_eq_bind_pure_comp, bind_assoc,
+      pure_bind, Function.comp_def, encList_cons, encBits_apply]
+
+/-- Querying `queryStackOracle` over an efficiently computed list of epoch identities is uniform
+strict oracle PPT. -/
+theorem isOraclePPTOn_queryStackOracle_list {α : Type} {input : α ↪ List Bool}
+    {limit : α → ℕ} {ids : α → List EpochId}
+    (hlimit : ComputableInPolyTime limit input encUnary)
+    (hids : ComputableInPolyTime ids input (encList encBits)) :
+    IsOraclePPTOn (Operation := PRHIDOp) input encBits
+      (fun a => queryStackOracle (limit a) (ids a)) := by
+  have hmapM := IsOraclePPTOn.mapM_query_take (Operation := PRHIDOp) PRHIDOp.uskGen hids hlimit
+  have henc : ComputableInPolyTime (encList encBits) (encList encBits) encBits :=
+    ComputableInPolyTime.id'.encoding_comp
+  exact (hmapM.map henc).congr fun a State oracle s => by
+    rw [queryStackOracle_eq_mapM]
 
 /-! ### Uniform Strict Oracle-PPT Proof for `fsAnonToPRHIDAdv` -/
 
@@ -483,6 +525,184 @@ theorem isPPT_fsAnonToPRHIDAdv {H : HIBE} {E : SymCipher} {A : FSAnonAdversary}
   simp only [fsAnonToPRHIDAdv, fsAnonToPRHIDRun, map_eq_bind_pure_comp, Function.comp_def,
     ProbOracleComp.sample_bind, ProbOracleComp.sample_pure, bind_assoc, pure_bind]
 
+/-- `fsAnonToPRHIDAdvAt` is uniform strict oracle PPT (`PRHIDAdversary.IsPPT`) whenever `H`, `E`,
+`A` are PPT and `idChal`, `ids`, `skLimit`, `encLimit` are polynomial-time computable in `n`. -/
+theorem isPPT_fsAnonToPRHIDAdvAt {H : HIBE} {E : SymCipher} {A : FSAnonAdversary}
+    {idChal : ℕ → EpochId} {ids : ℕ → List EpochId} {skLimit encLimit : ℕ → ℕ}
+    (hH : H.IsPPT) (hE : E.IsPPT) (hA : A.IsPPT)
+    (hidChal : ComputableInPolyTime idChal encUnary encBits)
+    (hids : ComputableInPolyTime ids encUnary (encList encBits))
+    (hskLim : ComputableInPolyTime skLimit encUnary encUnary)
+    (hencLim : ComputableInPolyTime encLimit encUnary encUnary) :
+    (fsAnonToPRHIDAdvAt H E A idChal ids skLimit encLimit).IsPPT := by
+  have hUnifBool : IsPPTOn (encPair encUnary encBits) encBool
+      (fun _ : ℕ × List Bool => ProbComp.uniform Bool) :=
+    (by ppt : IsPPTOn encUnit encBool (fun _ : Unit => ProbComp.uniform Bool)).preprocess
+      (ComputableInPolyTime.const ())
+  have hStep1 : IsOraclePPTOn (Operation := PRHIDOp) (encPair encUnary encBits) encBool
+      (fun _ => ProbOracleComp.sample (ProbComp.uniform Bool)) :=
+    hUnifBool.isOraclePPTOn
+  have hStep2 : IsOraclePPTOn (Operation := PRHIDOp)
+      (encPair (encPair encUnary encBits) encBool) encBits
+      (fun p => queryStackOracle (skLimit p.1.1) (ids p.1.1)) :=
+    isOraclePPTOn_queryStackOracle_list (hskLim.comp (by polytime)) (hids.comp (by polytime))
+  have hStep3 : IsOraclePPTOn (Operation := PRHIDOp)
+      (encPair (encPair (encPair encUnary encBits) encBool) encBits)
+      (encPair encBits encBits)
+      (fun p => ProbOracleComp.sample (H.keyGen p.1.1.1)) :=
+    (hH.keyGen.preprocess (by polytime)).isOraclePPTOn
+  have hStep4 : IsOraclePPTOn (Operation := PRHIDOp)
+      (encPair (encPair (encPair (encPair encUnary encBits) encBool) encBits)
+        (encPair encBits encBits)) encBits
+      (fun p => ProbOracleComp.sample
+        (encKeyStack <$> skGenStack H p.1.1.1.1 p.2.2 (ids p.1.1.1.1))) := by
+    have hprep : ComputableInPolyTime
+        (fun p : (((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool) =>
+          (p.1.1.1.1, (p.2.2, ids p.1.1.1.1)))
+        (encPair (encPair (encPair (encPair encUnary encBits) encBool) encBits)
+          (encPair encBits encBits))
+        (encPair encUnary (encPair encBits (encList encBits))) := by
+      let eIn := encPair (encPair (encPair (encPair encUnary encBits) encBool) encBits)
+        (encPair encBits encBits)
+      have hp1 : ComputableInPolyTime
+          (fun p : (((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool) =>
+            p.1.1.1.1) eIn encUnary := by polytime
+      have hp2 : ComputableInPolyTime
+          (fun p : (((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool) =>
+            p.2.2) eIn encBits := by polytime
+      exact hp1.prod (hp2.prod (hids.comp hp1))
+    exact ((isPPTOn_skGenStack_list hH).preprocess hprep).isOraclePPTOn
+  have hStep5 : IsOraclePPTOn (Operation := PRHIDOp)
+      (encPair
+        (encPair (encPair (encPair (encPair encUnary encBits) encBool) encBits)
+          (encPair encBits encBits))
+        encBits)
+      (encPair encBits encBits)
+      (fun p => ProbOracleComp.sample (A.choose p.1.1.1.1.1
+        (if p.1.1.1.2 then p.1.2.1 else p.1.1.1.1.2)
+        (if p.1.1.1.2 then p.1.1.1.1.2 else p.1.2.1))) := by
+    have hprep : ComputableInPolyTime
+        (fun p : ((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+            List Bool =>
+          (p.1.1.1.1.1,
+            (if p.1.1.1.2 then p.1.2.1 else p.1.1.1.1.2,
+              if p.1.1.1.2 then p.1.1.1.1.2 else p.1.2.1)))
+        (encPair
+          (encPair (encPair (encPair (encPair encUnary encBits) encBool) encBits)
+            (encPair encBits encBits))
+          encBits)
+        (encPair encUnary (encPair encBits encBits)) := by
+      polytime
+    exact (hA.choose.preprocess hprep).isOraclePPTOn
+  have hStep6 : IsOraclePPTOn (Operation := PRHIDOp)
+      (encPair
+        (encPair
+          (encPair (encPair (encPair (encPair encUnary encBits) encBool) encBits)
+            (encPair encBits encBits))
+          encBits)
+        (encPair encBits encBits))
+      encBits
+      (fun p => List.take (encLimit p.1.1.1.1.1.1) <$>
+        ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+          (PRHIDOp.enc, idChal p.1.1.1.1.1.1)) :=
+    IsOraclePPTOn.query_take PRHIDOp.enc (hidChal.comp (by polytime)) (hencLim.comp (by polytime))
+  let e7 := encPair
+    (encPair
+      (encPair
+        (encPair (encPair (encPair (encPair encUnary encBits) encBool) encBits)
+          (encPair encBits encBits))
+        encBits)
+      (encPair encBits encBits))
+    encBits
+  have hStep7 : IsOraclePPTOn (Operation := PRHIDOp) e7 encBits
+      (fun p => ProbOracleComp.sample
+        (E.encrypt p.1.1.1.1.1.1.1 (E.kdf p.1.1.1.1.1.1.1 (unframe p.2)) p.1.2.1)) := by
+    have hn : ComputableInPolyTime
+        (fun p : ((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+            List Bool) × (List Bool × List Bool)) × List Bool => p.1.1.1.1.1.1.1)
+        e7 encUnary := by polytime
+    have hk : ComputableInPolyTime
+        (fun p : ((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+            List Bool) × (List Bool × List Bool)) × List Bool =>
+          E.kdf p.1.1.1.1.1.1.1 (unframe p.2))
+        e7 encBits :=
+      hE.kdf.comp (hn.prod (by polytime))
+    have hm : ComputableInPolyTime
+        (fun p : ((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+            List Bool) × (List Bool × List Bool)) × List Bool => p.1.2.1)
+        e7 encBits := by polytime
+    exact (hE.encrypt.preprocess (hn.prod (hk.prod hm))).isOraclePPTOn
+  let e8 := encPair e7 encBits
+  have hStep8 : IsOraclePPTOn (Operation := PRHIDOp) e8 encBool
+      (fun p => (· == p.1.1.1.1.1.1.2) <$>
+        ProbOracleComp.sample (A.guess p.1.1.1.1.1.1.1.1
+          p.1.1.2.2
+          (encPair encBits encBits (dropFrame p.1.2, p.2))
+          (if p.1.1.1.1.1.1.2 then p.1.1.1.2 else p.1.1.1.1.1.2)
+          (if p.1.1.1.1.1.1.2 then p.1.1.1.1.1.2 else p.1.1.1.2))) := by
+    have hguess : IsOraclePPTOn (Operation := PRHIDOp) e8 encBool
+        (fun p => ProbOracleComp.sample (A.guess p.1.1.1.1.1.1.1.1
+          p.1.1.2.2
+          (encPair encBits encBits (dropFrame p.1.2, p.2))
+          (if p.1.1.1.1.1.1.2 then p.1.1.1.2 else p.1.1.1.1.1.2)
+          (if p.1.1.1.1.1.1.2 then p.1.1.1.1.1.2 else p.1.1.1.2))) := by
+      have hc : ComputableInPolyTime
+          (fun p : (((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+              List Bool) × (List Bool × List Bool)) × List Bool) × List Bool =>
+            encPair encBits encBits (dropFrame p.1.2, p.2))
+          e8 encBits :=
+        (by polytime : ComputableInPolyTime
+          (fun p : (((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+              List Bool) × (List Bool × List Bool)) × List Bool) × List Bool =>
+            (dropFrame p.1.2, p.2))
+          e8 (encPair encBits encBits)).encoding_comp
+      have hn : ComputableInPolyTime
+          (fun p : (((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+              List Bool) × (List Bool × List Bool)) × List Bool) × List Bool =>
+            p.1.1.1.1.1.1.1.1) e8 encUnary := by polytime
+      have hst : ComputableInPolyTime
+          (fun p : (((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+              List Bool) × (List Bool × List Bool)) × List Bool) × List Bool =>
+            p.1.1.2.2) e8 encBits := by polytime
+      have hsk0 : ComputableInPolyTime
+          (fun p : (((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+              List Bool) × (List Bool × List Bool)) × List Bool) × List Bool =>
+            if p.1.1.1.1.1.1.2 then p.1.1.1.2 else p.1.1.1.1.1.2) e8 encBits := by polytime
+      have hsk1 : ComputableInPolyTime
+          (fun p : (((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+              List Bool) × (List Bool × List Bool)) × List Bool) × List Bool =>
+            if p.1.1.1.1.1.1.2 then p.1.1.1.1.1.2 else p.1.1.1.2) e8 encBits := by polytime
+      exact (hA.guess.preprocess (hn.prod (hst.prod (hc.prod (hsk0.prod hsk1))))).isOraclePPTOn
+    have hbeq : ComputableInPolyTime
+        (fun q : ((((((((ℕ × List Bool) × Bool) × List Bool) × (List Bool × List Bool)) ×
+            List Bool) × (List Bool × List Bool)) × List Bool) × List Bool) × Bool =>
+          q.2 == q.1.1.1.1.1.1.1.2)
+        (encPair e8 encBool) encBool := by
+      polytime
+    exact hguess.map_with hbeq
+  have hChain : IsOraclePPTOn (Operation := PRHIDOp) (encPair encUnary encBits) encBool
+      (fun a => do
+        let b ← ProbOracleComp.sample (ProbComp.uniform Bool)
+        let skChal ← queryStackOracle (skLimit a.1) (ids a.1)
+        let otherKeys ← ProbOracleComp.sample (H.keyGen a.1)
+        let skOther ← ProbOracleComp.sample (encKeyStack <$> skGenStack H a.1 otherKeys.2 (ids a.1))
+        let choice ← ProbOracleComp.sample (A.choose a.1
+          (if b then otherKeys.1 else a.2) (if b then a.2 else otherKeys.1))
+        let kcEnc ← List.take (encLimit a.1) <$>
+          ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+            (PRHIDOp.enc, idChal a.1)
+        let cDem ← ProbOracleComp.sample (E.encrypt a.1 (E.kdf a.1 (unframe kcEnc)) choice.1)
+        (· == b) <$> ProbOracleComp.sample (A.guess a.1 choice.2
+          (encPair encBits encBits (dropFrame kcEnc, cDem))
+          (if b then skOther else skChal) (if b then skChal else skOther))) :=
+    hStep1.bind_with <| hStep2.bind_with <| hStep3.bind_with <| hStep4.bind_with <|
+      hStep5.bind_with <| hStep6.bind_with <| hStep7.bind_with hStep8
+  rw [PRHIDAdversary.isPPT_iff]
+  refine hChain.congr fun ⟨n, pkChal⟩ State oracle s => ?_
+  simp only [fsAnonToPRHIDAdvAt, fsAnonToPRHIDRunAt, fsAnonToPRHIDRun, map_eq_bind_pure_comp,
+    Function.comp_def, ProbOracleComp.sample_bind, ProbOracleComp.sample_pure, bind_assoc,
+    pure_bind]
+
 /-! ### Polynomial Length Bounds on Honest Oracle Replies -/
 
 private theorem length_le_foldr_max :
@@ -624,6 +844,143 @@ theorem exists_oracle_reply_limits {H : HIBE} (hH : H.IsPPT)
       exact hlen.trans (Nat.mul_le_mul hC hpowDe)
   exact ⟨fun n => Csk * (n + 1) ^ Dsk, fun n => Ce * (n + 1) ^ De,
     computableInPolyTime_polyBound Csk Dsk, computableInPolyTime_polyBound Ce De,
+    hskBound, hencBound⟩
+
+private theorem computableInPolyTime_depth_polyBound {depth : ℕ → ℕ}
+    (hDepth : ComputableInPolyTime depth encUnary encUnary) (c d : ℕ) :
+    ComputableInPolyTime (fun n : ℕ => c * (n + depth n + 1) ^ d) encUnary encUnary := by
+  have h1 : ComputableInPolyTime (fun n : ℕ => n + depth n + 1) encUnary encUnary :=
+    ComputableInPolyTime.unary_add'
+      (ComputableInPolyTime.unary_add' ComputableInPolyTime.id' hDepth)
+      (ComputableInPolyTime.const 1)
+  have hpow : ComputableInPolyTime (fun n : ℕ => (n + depth n + 1) ^ d) encUnary encUnary :=
+    (ComputableInPolyTime.unary_pow d).comp h1
+  exact ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const c) hpow
+
+/-- From `H.IsPPT`, extract unary polynomial-time reply-length limits `skLimit` and `encLimit`
+that uniformly bound every honest `USKGen` reply on `stackIds (depth n) tBreak` and every honest
+`Enc` reply (real or random) on `epochId (depth n) tChal` across arbitrary `depth`. -/
+theorem exists_oracle_reply_limits_at {H : HIBE} (hH : H.IsPPT)
+    {depth : ℕ → ℕ} (hDepth : ComputableInPolyTime depth encUnary encUnary)
+    (tChal tBreak : ℕ) (hlt : tChal < tBreak)
+    (htBreak : ∀ n, tBreak ≤ totalEpochs (depth n)) :
+    ∃ (skLimit encLimit : ℕ → ℕ),
+      ComputableInPolyTime skLimit encUnary encUnary ∧
+      ComputableInPolyTime encLimit encUnary encUnary ∧
+      (∀ n pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
+        ∀ eid ∈ stackIds (depth n) tBreak, ∀ key ∈ (ProbComp.eval (H.skGen n msk eid)).support,
+          (encPair encBits encBits key).length ≤ skLimit n) ∧
+      (∀ n pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
+        (∀ kc ∈ (ProbComp.eval (H.enc n pk (epochId (depth n) tChal))).support,
+          (encPair encBits encBits kc).length ≤ encLimit n) ∧
+        (∀ kc ∈ (ProbComp.eval (H.sampleKC n)).support,
+          (encPair encBits encBits kc).length ≤ encLimit n)) := by
+  obtain ⟨ck, dk, hkeyLen⟩ := hH.keyGen.length_le
+  obtain ⟨cs, ds, hskLen⟩ := hH.skGen.length_le
+  obtain ⟨ce, de, hencLen⟩ := hH.enc.length_le
+  obtain ⟨cr, dr, hrandLen⟩ := hH.sampleKC.length_le
+  have hpk_le : ∀ n pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
+      pk.length ≤ ck * (n + 1) ^ dk := by
+    intro n pk msk hmem
+    have h1 := hkeyLen n (pk, msk) hmem
+    have h2 : pk.length ≤ (encPair encBits encBits (pk, msk)).length := by enc_len
+    have h3 : (encUnary n).length = n := by enc_len
+    rw [h3] at h1
+    exact h2.trans h1
+  have hmsk_le : ∀ n pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
+      msk.length ≤ ck * (n + 1) ^ dk := by
+    intro n pk msk hmem
+    have h1 := hkeyLen n (pk, msk) hmem
+    have h2 : msk.length ≤ (encPair encBits encBits (pk, msk)).length := by enc_len
+    have h3 : (encUnary n).length = n := by enc_len
+    rw [h3] at h1
+    exact h2.trans h1
+  let B : ℕ := 2 * ck + 6
+  let Csk : ℕ := cs * B ^ ds
+  let Dsk : ℕ := (dk + 1) * ds
+  let Ce : ℕ := ce * B ^ de + cr
+  let De : ℕ := max ((dk + 1) * de) dr
+  have hskBound : ∀ n pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
+      ∀ eid ∈ stackIds (depth n) tBreak, ∀ key ∈ (ProbComp.eval (H.skGen n msk eid)).support,
+        (encPair encBits encBits key).length ≤ Csk * (n + depth n + 1) ^ Dsk := by
+    intro n pk msk hkm eid heid key hkey
+    have hlen := hskLen (n, msk, eid) key hkey
+    have hmsk := hmsk_le n pk msk hkm
+    have heid' : eid.length ≤ depth n := stackIds_length_mem_le (depth n) tBreak eid heid
+    let N := n + depth n + 1
+    have hNpos : 1 ≤ N := by omega
+    have hpow_pos : 1 ≤ N ^ dk := Nat.one_le_pow _ _ hNpos
+    have hbase : (encPair encUnary (encPair encBits encBits) (n, msk, eid)).length + 1 ≤
+        B * N ^ (dk + 1) := by
+      have henc : (encPair encUnary (encPair encBits encBits) (n, msk, eid)).length =
+          2 * n + 1 + (2 * msk.length + 1 + eid.length) := by
+        simp [encBits_apply]
+      rw [henc, pow_succ]
+      have h1 : N ≤ N ^ dk * N := by
+        simpa only [one_mul] using Nat.mul_le_mul_right N hpow_pos
+      have hn : n ≤ N ^ dk * N := (by omega : n ≤ N).trans h1
+      have hd : depth n ≤ N ^ dk * N := (by omega : depth n ≤ N).trans h1
+      have h1' : 1 ≤ N ^ dk * N := hNpos.trans h1
+      have h2 : ck * (n + 1) ^ dk ≤ ck * (N ^ dk * N) := by
+        have hp1 : (n + 1) ^ dk ≤ N ^ dk := Nat.pow_le_pow_left (by omega) dk
+        have hp2 : N ^ dk ≤ N ^ dk * N := Nat.le_mul_of_pos_right _ hNpos
+        exact Nat.mul_le_mul_left ck (hp1.trans hp2)
+      dsimp only [B]
+      nlinarith
+    have hstep := mul_pow_le_of_base_le (c := cs) (d := ds) hbase
+    rw [← pow_mul] at hstep
+    exact hlen.trans hstep
+  have hencBound : ∀ n pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
+      (∀ kc ∈ (ProbComp.eval (H.enc n pk (epochId (depth n) tChal))).support,
+        (encPair encBits encBits kc).length ≤ Ce * (n + depth n + 1) ^ De) ∧
+      (∀ kc ∈ (ProbComp.eval (H.sampleKC n)).support,
+        (encPair encBits encBits kc).length ≤ Ce * (n + depth n + 1) ^ De) := by
+    intro n pk msk hkm
+    let N := n + depth n + 1
+    have hNpos : 1 ≤ N := by omega
+    have hpow_pos : 1 ≤ N ^ dk := Nat.one_le_pow _ _ hNpos
+    constructor
+    · intro kc hkc
+      have hlen := hencLen (n, pk, epochId (depth n) tChal) kc hkc
+      have hpk := hpk_le n pk msk hkm
+      have hidLen : (epochId (depth n) tChal).length ≤ depth n :=
+        epochId_length_le (Nat.lt_of_lt_of_le hlt (htBreak n))
+      have hbase : (encPair encUnary (encPair encBits encBits)
+            (n, pk, epochId (depth n) tChal)).length + 1 ≤
+          B * N ^ (dk + 1) := by
+        have henc : (encPair encUnary (encPair encBits encBits)
+              (n, pk, epochId (depth n) tChal)).length =
+            2 * n + 1 + (2 * pk.length + 1 + (epochId (depth n) tChal).length) := by
+          simp [encBits_apply]
+        rw [henc, pow_succ]
+        have h1 : N ≤ N ^ dk * N := by
+          simpa only [one_mul] using Nat.mul_le_mul_right N hpow_pos
+        have hn : n ≤ N ^ dk * N := (by omega : n ≤ N).trans h1
+        have hd : depth n ≤ N ^ dk * N := (by omega : depth n ≤ N).trans h1
+        have h1' : 1 ≤ N ^ dk * N := hNpos.trans h1
+        have h2 : ck * (n + 1) ^ dk ≤ ck * (N ^ dk * N) := by
+          have hp1 : (n + 1) ^ dk ≤ N ^ dk := Nat.pow_le_pow_left (by omega) dk
+          have hp2 : N ^ dk ≤ N ^ dk * N := Nat.le_mul_of_pos_right _ hNpos
+          exact Nat.mul_le_mul_left ck (hp1.trans hp2)
+        dsimp only [B]
+        nlinarith
+      have hstep := mul_pow_le_of_base_le (c := ce) (d := de) hbase
+      rw [← pow_mul] at hstep
+      have hpowDe : N ^ ((dk + 1) * de) ≤ N ^ De :=
+        Nat.pow_le_pow_right hNpos (le_max_left _ _)
+      have hC : ce * B ^ de ≤ Ce := Nat.le_add_right _ _
+      exact hlen.trans (hstep.trans (Nat.mul_le_mul hC hpowDe))
+    · intro kc hkc
+      have hlen := hrandLen n kc hkc
+      have h3 : (encUnary n).length = n := by enc_len
+      rw [h3] at hlen
+      have hpowN : (n + 1) ^ dr ≤ N ^ dr := Nat.pow_le_pow_left (by omega) dr
+      have hpowDe : N ^ dr ≤ N ^ De := Nat.pow_le_pow_right hNpos (le_max_right _ _)
+      have hC : cr ≤ Ce := Nat.le_add_left _ _
+      exact hlen.trans (Nat.mul_le_mul hC (hpowN.trans hpowDe))
+  exact ⟨fun n => Csk * (n + depth n + 1) ^ Dsk, fun n => Ce * (n + depth n + 1) ^ De,
+    computableInPolyTime_depth_polyBound hDepth Csk Dsk,
+    computableInPolyTime_depth_polyBound hDepth Ce De,
     hskBound, hencBound⟩
 
 /-! ### Exact Distribution Simulation Lemmas -/
@@ -878,35 +1235,101 @@ theorem eval_prHIDCPAGame_fsAnonToPRHIDAdv
     · simp only [↓reduceIte]
       pmf_swap
 
+/-- Simulation lemma for `fsAnonToPRHIDAdvAt`: matches `eval_prHIDCPAGame_fsAnonToPRHIDAdv`
+pointwise at every security parameter `n`. -/
+theorem eval_prHIDCPAGame_fsAnonToPRHIDAdvAt
+    {H : HIBE} {E : SymCipher} {depth : ℕ → ℕ}
+    (hDel : H.DelegationInvariant depth)
+    (A : FSAnonAdversary)
+    {tChal tBreak n : ℕ} {idChal : ℕ → EpochId} {ids : ℕ → List EpochId}
+    (htBreak : tBreak ≤ totalEpochs (depth n))
+    (hIdChal : epochId (depth n) tChal = idChal n)
+    (hIds : stackIds (depth n) tBreak = ids n)
+    (hAdm : ∀ q ∈ ids n, ¬ (q <+: idChal n))
+    {skLimit encLimit : ℕ → ℕ}
+    (hskLim : ∀ pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
+      ∀ eid ∈ ids n, ∀ key ∈ (ProbComp.eval (H.skGen n msk eid)).support,
+        (encPair encBits encBits key).length ≤ skLimit n)
+    (hencLim : ∀ pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
+      (∀ kc ∈ (ProbComp.eval (H.enc n pk (idChal n))).support,
+        (encPair encBits encBits kc).length ≤ encLimit n) ∧
+      (∀ kc ∈ (ProbComp.eval (H.sampleKC n)).support,
+        (encPair encBits encBits kc).length ≤ encLimit n))
+    (bit : Bool) :
+    ProbComp.eval (prHIDCPAGame H
+      (fsAnonToPRHIDAdvAt H E A idChal ids skLimit encLimit) bit n) =
+    if bit then
+      ProbComp.eval (fsAnonGame1At H E depth tBreak A n)
+    else
+      ProbComp.eval (fsAnonGame0At H E depth tChal tBreak A n) := by
+  have hEq :
+      ProbComp.eval (prHIDCPAGame H (fsAnonToPRHIDAdvAt H E A idChal ids skLimit encLimit) bit n) =
+      ProbComp.eval
+        (prHIDCPAGame H (fsAnonToPRHIDAdv H E A (idChal n) (ids n) skLimit encLimit) bit n) := by
+    simp only [eval_prHIDCPAGame, fsAnonToPRHIDAdvAt, fsAnonToPRHIDAdv, fsAnonToPRHIDRunAt,
+      fsAnonToPRHIDRun]
+  rw [hEq]
+  exact eval_prHIDCPAGame_fsAnonToPRHIDAdv (E := E) hDel A htBreak hIdChal hIds hAdm hskLim
+    hencLim bit
+
 /-! ### Lemma 2 (`lemma:0-1`, `main.tex:773–817`) and Theorem 1 (`main.tex:819–825`) -/
 
-/-- **Lemma 2 (generalized epochs)**: for any tree depth `D` and epochs `tChal < tBreak` with
-`tBreak ≤ totalEpochs D`, if `H` is `PR-HID-CPA` secure, delegation-invariant, and PPT, and
-`E` is PPT, then no PPT adversary can distinguish `fsAnonGame0At` and `fsAnonGame1At`. -/
+/-- **Lemma 2 (generalized epochs & depth schedules)**: for any polynomial-time tree-depth
+schedule `depth` and epochs `tChal < tBreak` with `∀ n, tBreak ≤ totalEpochs (depth n)`, if `H`
+is `PR-HID-CPA` secure, delegation-invariant, and PPT, and `E` is PPT, then no PPT adversary can
+distinguish `fsAnonGame0At` and `fsAnonGame1At`. -/
 theorem lemma_0_1_at_indistinguishable
-    {H : HIBE} {E : SymCipher} {D tChal tBreak : ℕ}
+    {H : HIBE} {E : SymCipher} {depth : ℕ → ℕ} {tChal tBreak : ℕ}
+    (hDepth : ComputableInPolyTime depth encUnary encUnary)
     (hPR : H.IsPRHIDCPA)
-    (hDel : H.DelegationInvariant (fun _ => D))
+    (hDel : H.DelegationInvariant depth)
     (hH : H.IsPPT) (hE : E.IsPPT)
-    (hlt : tChal < tBreak) (htBreak : tBreak ≤ totalEpochs D) :
+    (hlt : tChal < tBreak) (htBreak : ∀ n, tBreak ≤ totalEpochs (depth n)) :
     Game.Indistinguishable
-      (fun A n => ProbComp.eval (fsAnonGame0At H E (fun _ => D) tChal tBreak A n))
-      (fun A n => ProbComp.eval (fsAnonGame1At H E (fun _ => D) tBreak A n))
+      (fun A n => ProbComp.eval (fsAnonGame0At H E depth tChal tBreak A n))
+      (fun A n => ProbComp.eval (fsAnonGame1At H E depth tBreak A n))
       FSAnonAdversary.IsPPT := by
   intro A hA
-  set idChal := epochId D tChal
-  set ids := stackIds D tBreak
-  have hAdm : ∀ q ∈ ids, ¬ (q <+: idChal) := fun q hq => not_prefix_of_mem_stackIds hlt hq
+  let idChal : ℕ → EpochId := fun n => epochId (depth n) tChal
+  let ids : ℕ → List EpochId := fun n =>
+    if tBreak < totalEpochs (depth n) then stackIds (depth n) tBreak else []
+  have hidChal : ComputableInPolyTime idChal encUnary encBits :=
+    (computableInPolyTime_fastEpochId hDepth).comp
+      (ComputableInPolyTime.id'.prod (ComputableInPolyTime.const tChal))
+  have hids0 : ComputableInPolyTime
+      (fun n => if tBreak < totalEpochs (depth n) then stackIds (depth n) tBreak else [])
+      encUnary (encList encBits) :=
+    (computableInPolyTime_fastStackIds hDepth).comp
+      (ComputableInPolyTime.id'.prod (ComputableInPolyTime.const tBreak))
+  have hids : ComputableInPolyTime ids encUnary (encList encBits) := by
+    have heq : ids = fun n =>
+        if tBreak < totalEpochs (depth n) then stackIds (depth n) tBreak else [] := rfl
+    rw [heq]
+    exact hids0
   obtain ⟨skLimit, encLimit, hskLimPPT, hencLimPPT, hskLim, hencLim⟩ :=
-    exists_oracle_reply_limits hH idChal ids
-  let A' := fsAnonToPRHIDAdv H E A idChal ids skLimit encLimit
-  have hA' : A'.IsPPT := isPPT_fsAnonToPRHIDAdv hH hE hA hskLimPPT hencLimPPT
+    exists_oracle_reply_limits_at hH hDepth tChal tBreak hlt htBreak
+  let A' := fsAnonToPRHIDAdvAt H E A idChal ids skLimit encLimit
+  have hA' : A'.IsPPT :=
+    isPPT_fsAnonToPRHIDAdvAt hH hE hA hidChal hids hskLimPPT hencLimPPT
   have hneg := (H.isPRHIDCPA_iff).mp hPR A' hA'
   refine negligible_of_le hneg fun n => le_of_eq ?_
-  have h0 := eval_prHIDCPAGame_fsAnonToPRHIDAdv (E := E) (depth := fun _ => D) hDel A
-    htBreak rfl rfl hAdm (hskLim n) (hencLim n) false
-  have h1 := eval_prHIDCPAGame_fsAnonToPRHIDAdv (E := E) (depth := fun _ => D) hDel A
-    htBreak rfl rfl hAdm (hskLim n) (hencLim n) true
+  have hIds_eq : stackIds (depth n) tBreak = ids n := by
+    dsimp only [ids]
+    split_ifs with hltTot
+    · rfl
+    · have heq : tBreak = totalEpochs (depth n) := le_antisymm (htBreak n) (Nat.le_of_not_lt hltTot)
+      rw [heq, stackIds_totalEpochs]
+  have hAdm : ∀ q ∈ ids n, ¬ (q <+: idChal n) := fun q hq =>
+    not_prefix_of_mem_stackIds hlt (hIds_eq.symm ▸ hq)
+  have hskLim_n : ∀ pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
+      ∀ eid ∈ ids n, ∀ key ∈ (ProbComp.eval (H.skGen n msk eid)).support,
+        (encPair encBits encBits key).length ≤ skLimit n :=
+    fun pk msk hkm eid heid key hkey =>
+      hskLim n pk msk hkm eid (hIds_eq.symm ▸ heid) key hkey
+  have h0 := eval_prHIDCPAGame_fsAnonToPRHIDAdvAt (E := E) (depth := depth) (tChal := tChal)
+    (n := n) hDel A (htBreak n) rfl hIds_eq hAdm hskLim_n (hencLim n) false
+  have h1 := eval_prHIDCPAGame_fsAnonToPRHIDAdvAt (E := E) (depth := depth) (tChal := tChal)
+    (n := n) hDel A (htBreak n) rfl hIds_eq hAdm hskLim_n (hencLim n) true
   simp only [Bool.false_eq_true, ↓reduceIte] at h0 h1
   dsimp only
   rw [← h0, ← h1]
@@ -970,25 +1393,27 @@ theorem theorem_1_fosam_isFSAnon
       rw [fsAnonGame1, succProbability_fsAnonGame1At]; norm_num]
   rfl
 
-/-- **Multi-Epoch `FS-ANON` Theorem** (`main.tex:356, 815, 819–825`): for every tree depth `D`
-and every challenge epoch `tChal < tBreak ≤ totalEpochs D`, `fosamKePKE H E (fun _ => D)` is
-forward-secret anonymous at `(tChal, tBreak)`. -/
+/-- **Multi-Epoch `FS-ANON` Theorem** (`main.tex:356, 815, 819–825`): for every polynomial-time
+tree-depth schedule `depth` and every challenge/break-in epoch pair `tChal < tBreak` with
+`∀ n, tBreak ≤ totalEpochs (depth n)`, `fosamKePKE H E depth` is forward-secret anonymous at
+`(tChal, tBreak)`. -/
 theorem theorem_fosam_isFSAnonAt
-    {H : HIBE} {E : SymCipher} {D tChal tBreak : ℕ}
+    {H : HIBE} {E : SymCipher} {depth : ℕ → ℕ} {tChal tBreak : ℕ}
+    (hDepth : ComputableInPolyTime depth encUnary encUnary)
     (hPR : H.IsPRHIDCPA)
-    (hDel : H.DelegationInvariant (fun _ => D))
+    (hDel : H.DelegationInvariant depth)
     (hH : H.IsPPT) (hE : E.IsPPT)
-    (hlt : tChal < tBreak) (htBreak : tBreak ≤ totalEpochs D) :
-    (fosamKePKE H E (fun _ => D)).IsFSAnonAt tChal tBreak := by
+    (hlt : tChal < tBreak) (htBreak : ∀ n, tBreak ≤ totalEpochs (depth n)) :
+    (fosamKePKE H E depth).IsFSAnonAt tChal tBreak := by
   rw [KePKE.isFSAnonAt_iff]
   intro A hA
-  have h01 := lemma_0_1_at_indistinguishable hPR hDel hH hE hlt htBreak A hA
+  have h01 := lemma_0_1_at_indistinguishable hDepth hPR hDel hH hE hlt htBreak A hA
   refine negligible_of_le h01 fun n => le_of_eq ?_
   apply NNReal.coe_injective
   dsimp only
   rw [Game.coe_guessingAdvantage, Game.coe_advantage,
     show (1 : ℝ) / 2 =
-        (Game.succProbability (ProbComp.eval (fsAnonGame1At H E (fun _ => D) tBreak A n)) : ℝ) by
+        (Game.succProbability (ProbComp.eval (fsAnonGame1At H E depth tBreak A n)) : ℝ) by
       rw [succProbability_fsAnonGame1At]; norm_num]
   rfl
 

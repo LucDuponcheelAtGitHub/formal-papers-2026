@@ -1,5 +1,7 @@
 # Secure Estimator Design for Lur'e-Type Systems with Nonuniformly and Synchronously Sampled Measurements under Attacks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Julian Gootzen and Michelle S. Chong, *"Secure estimator design for Lur'e-type systems with nonuniformly and synchronously sampled measurements under attacks [extended version]"*, `arXiv:2604.23217v1` (`main-v1.tex`).
 
 ## Formalization Notes
@@ -23,12 +25,20 @@ The following discrepancies were identified while formalizing `main-v1.tex` (`ar
    - **Lean witnesses**: `Papers.arxiv_2604_23217.not_eq_lmiCond2Raw_schur_example` exhibits a $2 \times 2$ counterexample $P_2 A P_2^{-1} A^T P_2 \neq A^T P_2 A$; `not_posSemidef_neg_lmiCond2`, `not_posSemidef_neg_lmiCond3`, `not_posSemidef_neg_r1_add_r2`, and `not_posSemidef_neg_r1_add_r3` prove non-PSD infeasibility for every `Nonempty ι`, `0 < Tmax`, and `P2.PosDef`.
    - **Amended formalization**: `Papers.arxiv_2604_23217.lmiCombined1` and `lmiCombined2` combine $Q_1 - Q_2$ with $R_1 + \bar{T} R_2$ and $R_1 + \bar{T} R_3$ (so $-\mu_d I$ from $Q_2$ dominates $\bar{T} P_2$), with Schur complements `q1_sub_q2_add_r1_add_r2_negDef` and `q1_sub_q2_add_r1_add_r3_negDef`, convex interpolation `exists_eps_kappa_convex_neg_combined`, Theorems 1–2 (`thm_coupled_system`, `thm_multi_observer`), and joint feasibility witness `joint_lmiCombined_posDef` / `distFlow_witness_voltage_iss`.
 
-4. **Sign of `C_i x` in customer squared-voltage equations (`Section 5.1–5.2, Eqs. (17)–(18)`, `main-v1.tex` lines 510 and 517)**
+4. **Regularity and initial-state hypotheses in Theorems 1–2 (`Section 4.3, Theorems 1–2`, `main-v1.tex` lines 337–359, 416–422)**
+   - **Note**: Classical ODE flow integration in $V_2$ (`lyapV2Epoch`) via the Fundamental Theorem of Calculus and finiteness of the interval sup-norm `‖(δ, d, w')‖_{[0, t]}` (`Real.sSup` in Lean, which returns `0` on unbounded sets) require `u` and `d` to be continuous on `[0, ∞)`. In addition, Eq. `(13)` writes the initial error in terms of `|x̃(0)| ∈ ℝ^{N_c}` (`main-v1.tex` line 421: *"all initial conditions $\tilde{x}(0) \in \mathbb{R}^{N_c}$"*), corresponding to a common observer initialization $\hat{x}^S(0) = \hat{x}_0$ across all $S \in \{\bar{\mathcal{O}}, \underline{\mathcal{O}}\}$; without equal initialization, `|x(0) - \hat{x}(0)| = 0` at the initially selected observer can mask an arbitrarily large initial error on the unique attack-free super-observer.
+   - **Formalization**: `thm_coupled_system`, `thm_multi_observer_general`, `thm_multi_observer`, and `distFlowVoltageSq_estimate_iss` include explicit `ContinuousOn u_in (Ici 0)` and `ContinuousOn d (Ici 0)` hypotheses (with `bddAbove_tripleVecNorm_of_sampled` proving boundedness without continuity of `a` or `η`). `thm_coupled_system` matches Theorem 1 without assuming `2 * Na < Nc`. `thm_multi_observer` matches Eq. `(13)` under `∀ o, xhat o 0 = xhat₀`, while `thm_multi_observer_general` removes that restriction using `‖\tilde{z}(0)‖`.
+
+5. **DistFlow indexing and boundary guard (`Section 5.1, Eq. (16)`, `main-v1.tex` lines 472–507)**
+   - **Note**: Eq. `(16)` (`main-v1.tex` line 504) prints `\operatorname{diag}(X'_0, X'_1, \dots, X'_N)` whereas Table 1 (`main-v1.tex` line 536) indexes the $N_c$ customers as $1, \dots, N_c$ (with no $X'_0$). Similarly, line 479 writes $\beta'_j(\rho_{j+1}, q_{c,j+1})$ (where $j + 1$ exceeds $N_c$ at $j = N_c$, and line 485 writes $R'_i, X'_i$ instead of the branch index).
+   - **Amended formalization**: `Papers.arxiv_2604_23217.distFlowCMatrix` indexes `Xp i` over `i : Fin Nc`, and `Papers.arxiv_2604_23217.downstreamDisturbanceOBar` evaluates `betaPrime Rp Xp (j.1 + 1)` with an explicit `j.1 + 1 < Nc` boundary guard (returning `0` at the terminal node).
+
+6. **Sign of `C_i x` in customer squared-voltage equations (`Section 5.1–5.2, Eqs. (17)–(18)`, `main-v1.tex` lines 510 and 517)**
    - **Note**: Eq. `(17)` prints $v_i^2(t) = C_i x(t) - o_i(\rho(t), q_c(t)) + v_0'^2(t)$ (and Eq. `(18)` prints $+C_i \hat{x}(t)$). Under the Lur'e input definition $m_i(t) = C_i x(t) + u_i(t)$ with $m_i(t) = \bar{v}^2 - v_i^2(t)$ and $u_i(t) = \bar{v}^2 - v_0'^2(t) + o_i(\rho(t), q_c(t))$, consistency requires $v_i^2(t) = -C_i x(t) - o_i(\rho(t), q_c(t)) + v_0'^2(t)$ (matching $C$ in Eq. `(16)` having nonpositive entries).
    - **Lean witness**: `Papers.arxiv_2604_23217.not_eq_lureMeasuredInput_of_eq17_posSign` proves that the printed $+C_i x$ sign implies $(C x(t))_i = 0$ whenever $\bar{v}^2 - v_i^2(t) = (C x(t) + u(t))_i$.
    - **Amended formalization**: `Papers.arxiv_2604_23217.distFlowVoltageSq` defines $v_i^2(t) = -(C x(t))_i - o_i + v_0'^2(t)$, verified in `distFlow_droop_isLurePlantTrajectory` and `distFlowVoltageSq_estimate_iss`.
 
-5. **Fifth customer reactive-power saturation limit (`Section 5.2, line 552`, `main-v1.tex`)**
+7. **Fifth customer reactive-power saturation limit (`Section 5.2, line 552`, `main-v1.tex`)**
    - **Note**: Using $\bar{s}_5 = 3600\text{ VA}$ and $\rho_{g,5} = 3000\text{ W}$ from Table 1, the formula $\bar{q}_5 = \sqrt{\bar{s}_5^2 - \rho_{g,5}^2}$ evaluates to $\sqrt{3960000} = 600\sqrt{11} \approx 1989.97\text{ VAr}$, whereas line 552 prints $1900.0$.
    - **Lean witness**: `Papers.arxiv_2604_23217.lvTableQBar_five_ne_1900` proves `lvTableQBar 4 = Real.sqrt 3960000`, `1989 < lvTableQBar 4 < 1990`, and `lvTableQBar 4 ≠ 1900`.
    - **Amended formalization**: `Papers.arxiv_2604_23217.lvTableQBar` uses the exact square-root formula, and `lvTable_droop_sector_one` proves the $\zeta = 1$ incremental sector condition for all five customers in Table 1.
@@ -55,14 +65,13 @@ All definitions, theorems, and counterexamples live in `namespace Papers.arxiv_2
 
 | File | Paper Sections / Equations | Key Declarations |
 | --- | --- | --- |
-| [`Papers/arxiv-2604.23217.lean`](Papers/arxiv_2604_23217/) | Top-level entry point | Public re-export of all paper modules |
 | [`LureSystem.lean`](Papers/arxiv_2604_23217/LureSystem.lean) | Sec. 3, Eqs. `(1)`–`(4)`, Assumptions 1–3 | `IsIncrementalSectorBounded`, `IsAttackBounded`, `IsBoundedSamplingSchedule`, `IsLurePlantTrajectory` |
 | [`MatrixSpectral.lean`](Papers/arxiv_2604_23217/MatrixSpectral.lean) | Sec. 4.3 & App. A matrix tools | `posDef_fromBlocks₂₂_iff`, `blockMat`, `blockMat_schur_posDef_iff`, `exists_eps_kappa_convex_neg_of_hermitian` |
 | [`MatrixInequalities.lean`](Papers/arxiv_2604_23217/MatrixInequalities.lean) | Sec. 4.3 Eqs. `(10)`–`(12)`, App. A `Q₁`–`Q₇`, `R₁`–`R₃`, Eq. `(38)` | `lmiCond1`, `lmiCombined1`, `lmiCombined2`, `q1Mat`–`q7Mat`, `r1Mat`–`r3Mat`, `q1_sub_q2_negSemidef` |
 | [`MultiObserver.lean`](Papers/arxiv_2604_23217/MultiObserver.lean) | Sec. 4.1–4.3, Eqs. `(5)`–`(7)` | `SuperObserver`, `SubObserver`, `IsMultiObserverTrajectory`, `consistencyMeasure`, `selectedEstimate`, `selectedEstimate_err_le` |
 | [`CombinedLmiSchur.lean`](Papers/arxiv_2604_23217/CombinedLmiSchur.lean) | Thm. 1 / App. A combined LMI Schur reductions | `q1_sub_q2_add_r1_add_r2_negDef`, `q1_sub_q2_add_r1_add_r3_negDef`, `exists_eps_kappa_convex_neg_combined` |
-| [`LyapunovDerivative.lean`](Papers/arxiv_2604_23217/LyapunovDerivative.lean) | App. A (`eq:candidate-lyap-U`–`eq:V3dot`) | `lyapV1`, `lyapV2Epoch`, `lyapV3Epoch`, `lyapUEpoch`, `lyapUEpoch_jump_le`, `lyapUEpoch_hasDerivWithinAt_and_bound`, `lyapUEpoch_le_affine_exp_Icc` |
+| [`LyapunovDerivative.lean`](Papers/arxiv_2604_23217/LyapunovDerivative.lean) | App. A, Eqs. `(22)`–`(35)` | `lyapV1`, `lyapV2Epoch`, `lyapV3Epoch`, `lyapUEpoch`, `lyapUEpoch_jump_le`, `lyapUEpoch_hasDerivWithinAt_and_bound`, `lyapUEpoch_le_affine_exp_Icc` |
 | [`LmiBlockRestriction.lean`](Papers/arxiv_2604_23217/LmiBlockRestriction.lean) | Thm. 2 block restriction & LMI counterexamples | `posDef_neg_lmiCombined1_single`, `posDef_neg_lmiCombined2_single`, `not_posSemidef_neg_*`, `not_eq_lmiCond2Raw_schur_example` |
-| [`StabilityProof.lean`](Papers/arxiv_2604_23217/StabilityProof.lean) | Thm. 1 (`thm:coupled-system`), Thm. 2 (`prop:multi-observer`, Eq. `(13)`) | `thm_coupled_system`, `thm_multi_observer_general`, `thm_multi_observer` |
+| [`StabilityProof.lean`](Papers/arxiv_2604_23217/StabilityProof.lean) | Sec. 4.3, Theorems 1–2, Eqs. `(9)`, `(13)` | `thm_coupled_system`, `thm_multi_observer_general`, `thm_multi_observer` |
 | [`PowerGridCaseStudy.lean`](Papers/arxiv_2604_23217/PowerGridCaseStudy.lean) | Sec. 5, Eqs. `(14)`–`(18)`, Table 1 (`Nc = 5`), periodic schedule | `droopNonlinearity_sector_one_iff`, `distFlow_droop_isLurePlantTrajectory`, `distFlowVoltageSq_estimate_iss`, `lvTable_droop_sector_one`, `isBoundedSamplingSchedule_periodic8` |
 | [`PowerGridWitness.lean`](Papers/arxiv_2604_23217/PowerGridWitness.lean) | Joint LMI feasibility & concrete DistFlow witness | `l2_opNorm_le_of_blockDiag`, `joint_lmiCombined_posDef`, `witness_joint_lmi_posDef`, `distFlow_witness_voltage_iss`, `distFlow_table1_system_ready` |

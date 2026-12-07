@@ -1,18 +1,20 @@
 # Improving Robustness of Tabular Retrieval via Representational Stability
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Improving Robustness of Tabular Retrieval via Representational Stability*
 - **Author(s)**: Kushal Raj Bhandari, Adarsh Singh, Jianxi Gao, Soham Dan, Vivek Gupta
 - **Copyright**: Copyright © 2026 Kushal Raj Bhandari, Adarsh Singh, Jianxi Gao, Soham Dan, Vivek Gupta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.24040 (`arXiv:2604.24040v1`); arXiv cs.CL (2026)
+- **Source**: https://arxiv.org/abs/2604.24040 (`arXiv:2604.24040v2`); arXiv cs.CL (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes the mathematical framework, definitions, assumption, theorem, propositions, corollary, adapter architecture, loss functions, and evaluation metrics of `arXiv:2604.24040v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This directory formalizes the mathematical framework, definitions, assumption, theorem, propositions, corollary, adapter architecture, loss functions, and evaluation metrics of `arXiv:2604.24040v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 & Appendix A (`Paper/MainPaper/motivation_and_problem_setup.tex`, `Paper/Appendix/dataset_and_embedding_models.tex`, Table 4)**: Rectangular table carrier `Table` (with row/column permutations and transpose), the four serialization categories (`SerializationCategory`) and seventeen formats (`SerializationFormat`), view embeddings `z_s(T) = f(\mathrm{ser}_s(T)) \in \mathbb{R}^d`, and finite serialization families.
 - **Section 3 & Appendix D (`Paper/MainPaper/mathematical_framework.tex`, `Paper/Appendix/centroid_theoritical.tex`)**:

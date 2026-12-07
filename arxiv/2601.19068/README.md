@@ -1,5 +1,7 @@
 # Linear Turán Number of the 3-Graph $P_5$ (`arXiv:2601.19068v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Chaoliang Tang, Hehui Wu, and Junchi Zhang, *"The linear Turán number of the 3-graph $P_5$"* (`arXiv:2601.19068v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical hypergraph carriers from `TauCeti.UniformHypergraph`, `PaperLib.Combinatorics.Hypergraph.LinearTuran`, `PaperLib.Combinatorics.Hypergraph.Saturation`, and `PaperLib.Combinatorics.Hypergraph.LinearPathTuran`.
 
 ## Formalization Notes

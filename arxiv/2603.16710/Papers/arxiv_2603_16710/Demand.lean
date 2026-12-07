@@ -53,35 +53,35 @@ Models via Geometric Programming* (`arXiv:2603.16710v1`).
 
 ## Source correspondence
 
-- `\label{Eq_monocentric_and_commute_demand_1}`: `rawGaussianDemandLiteral` (literal print) and
+- Eq. (18b): `rawGaussianDemandLiteral` (literal print) and
   `rawGaussianDemand2D` (two-dimensional `(x_\theta, y_\theta)` form).
-- `\label{Eq_monocentric_and_commute_demand_2}`: `integral4`, `scaledDemand`,
+- Eq. (18d): `integral4`, `scaledDemand`,
   `integral4_scaledDemand_eq`, `total_scaledDemand_eq_D`.
-- `\label{Tab_monocentric_and_commute_demand_density_function_parameter}`: `GaussianDemandParams`,
+- Table 3: `GaussianDemandParams`,
   `monocentricDemandParams`, `commuteDemandParams`.
-- `\label{Eq_chessboard_demand_equation_set}`: `ChessboardParams`, `ChessboardRates`,
+- Eq. (19): `ChessboardParams`, `ChessboardRates`,
   `ChessboardRates.SatisfiesSystem`, `satisfiesSystem_iff_eq_repaired`.
-- `\label{Eq_chessboard_demand_solution}`: `printedChessboardSolution`,
+- Eq. (20): `printedChessboardSolution`,
   `repairedChessboardSolution`, `printedChessboardSolution_not_satisfiesSystem`,
   `paperChessboardParams_printed_not_satisfiesSystem`.
 
 ## Formalization Notes
 
 Two statement discrepancies occur in Appendix B of `arXiv:2603.16710v1`:
-1. In `\label{Eq_monocentric_and_commute_demand_1}`, both squared terms in the exponent print
+1. In Eq. (18b), both squared terms in the exponent print
    `x_\theta` instead of `(x_\theta, y_\theta)`, and the column header `\bar{\beta}_{2}` in
-   `\label{Tab_monocentric_and_commute_demand_density_function_parameter}` stands for
+   Table 3 stands for
    `\bar{\beta}_{o2}`.
-2. In `\label{Eq_chessboard_demand_solution}`, the denominators carry a factor
+2. In Eq. (20), the denominators carry a factor
    `(2 - \rho_{H\to H})`, which violates the last equation
    `R_H \lambda_{H\to H} / \lambda_{bo,H} = \rho_{H\to H}` of
-   `\label{Eq_chessboard_demand_equation_set_2}` whenever `\rho_{H\to H} \notin \{1, 2\}`
+   Eq. (19h) whenever `\rho_{H\to H} \notin \{1, 2\}`
    (including the study value `\rho_{H\to H} = 0.9`). See
    `printedChessboardSolution_not_satisfiesSystem`,
    `paperChessboardParams_printed_not_satisfiesSystem`, and `satisfiesSystem_iff_eq_repaired`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16710
 
@@ -124,7 +124,7 @@ structure GaussianDemandParams : Type where
 
 /-- Monocentric demand parameters from the parameter table for a `10 × 10` km city, centering
 both origin and destination Gaussian peaks at `(5, 5)`. -/
-noncomputable def monocentricDemandParams : GaussianDemandParams where
+@[expose] noncomputable def monocentricDemandParams : GaussianDemandParams where
   alpha1 := 0.0016
   alpha2 := 0.065
   alpha31 := 0.5
@@ -157,6 +157,7 @@ noncomputable def monocentricDemandParams : GaussianDemandParams where
 
 /-- Commute demand parameters from the parameter table for a `10 × 10` km city, placing the
 origin peak near `(2, 8)` and the destination peak near `(8, 2)`. -/
+@[expose]
 noncomputable def commuteDemandParams : GaussianDemandParams where
   alpha1 := 0.00044
   alpha2 := 0.70
@@ -189,6 +190,7 @@ noncomputable def commuteDemandParams : GaussianDemandParams where
 @[simp] theorem commuteDemandParams_betaBarD2 : commuteDemandParams.betaBarD2 = 0 := rfl
 
 /-- Single-endpoint two-component Gaussian factor at coordinates `(x, y)`. -/
+@[expose]
 noncomputable def gaussianEndpointFactor
     (a1 a2 a31 a32 a41 a42 b1 b2 bBar1 bBar2 x y : ℝ) : ℝ :=
   a1 + a2 * (Real.exp (-(a31 * x - b1) ^ 2 - (a41 * y - bBar1) ^ 2) +
@@ -220,6 +222,7 @@ theorem gaussianEndpointFactor_pos
 /-- Literal unnormalized Gaussian demand density `\lambda'(x_o, y_o, x_d, y_d)` as printed in
 the heterogeneous demand formula, where both squared terms in each factor evaluate at `x_\theta`.
 -/
+@[expose]
 noncomputable def rawGaussianDemandLiteral (p : GaussianDemandParams) :
     ℝ → ℝ → ℝ → ℝ → ℝ :=
   fun xo _ xd _ ↦
@@ -242,6 +245,7 @@ theorem rawGaussianDemandLiteral_def (p : GaussianDemandParams) (xo yo xd yd : �
 
 /-- Two-dimensional unnormalized Gaussian demand density `\lambda'(x_o, y_o, x_d, y_d)` using
 spatial coordinates `(x_\theta, y_\theta)` for `\theta \in \{o, d\}`. -/
+@[expose]
 noncomputable def rawGaussianDemand2D (p : GaussianDemandParams) (xo yo xd yd : ℝ) : ℝ :=
   gaussianEndpointFactor p.alpha1 p.alpha2 p.alpha31 p.alpha32 p.alpha41 p.alpha42
     p.betaO1 p.betaO2 p.betaBarO1 p.betaBarO2 xo yo *
@@ -264,6 +268,7 @@ theorem rawGaussianDemand2D_def (p : GaussianDemandParams) (xo yo xd yd : ℝ) :
 theorem rawGaussianDemandLiteral_continuous (p : GaussianDemandParams) :
     Continuous (fun q : ℝ × ℝ × ℝ × ℝ ↦
       rawGaussianDemandLiteral p q.1 q.2.1 q.2.2.1 q.2.2.2) := by
+  cases p
   unfold rawGaussianDemandLiteral gaussianEndpointFactor
   fun_prop
 
@@ -271,6 +276,7 @@ theorem rawGaussianDemandLiteral_continuous (p : GaussianDemandParams) :
 theorem rawGaussianDemand2D_continuous (p : GaussianDemandParams) :
     Continuous (fun q : ℝ × ℝ × ℝ × ℝ ↦
       rawGaussianDemand2D p q.1 q.2.1 q.2.2.1 q.2.2.2) := by
+  cases p
   unfold rawGaussianDemand2D gaussianEndpointFactor
   fun_prop
 
@@ -293,6 +299,7 @@ theorem rawGaussianDemand2D_pos {p : GaussianDemandParams}
     (gaussianEndpointFactor_pos h1 h2 _ _ _ _ _ _ _ _ _ _)
 
 /-- Fourfold iterated interval integral of `f` over `[0, R]^4`. -/
+@[expose]
 noncomputable def integral4 (R : ℝ) (f : ℝ → ℝ → ℝ → ℝ → ℝ) : ℝ :=
   ∫ xo in (0 : ℝ)..R, ∫ yo in (0 : ℝ)..R, ∫ xd in (0 : ℝ)..R, ∫ yd in (0 : ℝ)..R,
     f xo yo xd yd
@@ -311,6 +318,7 @@ theorem integral4_const_mul (R c : ℝ) (f : ℝ → ℝ → ℝ → ℝ → ℝ
 
 /-- Proportionally scaled demand density `\lambda(x_o, y_o, x_d, y_d)` normalized to total
 demand `D` over `[0, R]^4`. -/
+@[expose]
 noncomputable def scaledDemand (D R : ℝ) (f : ℝ → ℝ → ℝ → ℝ → ℝ)
     (xo yo xd yd : ℝ) : ℝ :=
   D / integral4 R f * f xo yo xd yd
@@ -558,6 +566,7 @@ structure ChessboardRates : Type where
   lamAlL : ℝ
 
 /-- The nine-equation chessboard passenger transfer system. -/
+@[expose]
 def ChessboardRates.SatisfiesSystem (r : ChessboardRates) (p : ChessboardParams) : Prop :=
   r.lamBoH = p.areaH * r.lamHH + p.areaL * r.lamHL ∧
   r.lamBoL = p.areaH * r.lamLH + p.areaL * r.lamLL ∧
@@ -580,9 +589,10 @@ theorem ChessboardRates.satisfiesSystem_iff (r : ChessboardRates) (p : Chessboar
       p.areaH * r.lamAlH + p.areaL * r.lamAlL = p.demand ∧
       p.areaH * r.lamBoH / p.demand = p.rhoH ∧
       p.areaH * r.lamAlH / p.demand = p.rhoH ∧
-      p.areaH * r.lamHH / r.lamBoH = p.rhoHH := Iff.rfl
+      p.areaH * r.lamHH / r.lamBoH = p.rhoHH := by rfl
 
 /-- Componentwise nonnegativity of a chessboard rate tuple. -/
+@[expose]
 def ChessboardRates.Nonneg (r : ChessboardRates) : Prop :=
   0 ≤ r.lamHH ∧ 0 ≤ r.lamHL ∧ 0 ≤ r.lamLH ∧ 0 ≤ r.lamLL ∧
   0 ≤ r.lamBoH ∧ 0 ≤ r.lamBoL ∧ 0 ≤ r.lamAlH ∧ 0 ≤ r.lamAlL
@@ -591,10 +601,11 @@ def ChessboardRates.Nonneg (r : ChessboardRates) : Prop :=
 theorem ChessboardRates.nonneg_iff (r : ChessboardRates) :
     r.Nonneg ↔
       0 ≤ r.lamHH ∧ 0 ≤ r.lamHL ∧ 0 ≤ r.lamLH ∧ 0 ≤ r.lamLL ∧
-      0 ≤ r.lamBoH ∧ 0 ≤ r.lamBoL ∧ 0 ≤ r.lamAlH ∧ 0 ≤ r.lamAlL := Iff.rfl
+      0 ≤ r.lamBoH ∧ 0 ≤ r.lamBoL ∧ 0 ≤ r.lamAlH ∧ 0 ≤ r.lamAlL := by rfl
 
 /-- The solution printed in Appendix B with `(2 - \rho_{H\to H})` factors in the denominators,
 paired with the region boarding and alighting densities determined by `D, R_H, R_L, \rho_H`. -/
+@[expose]
 noncomputable def printedChessboardSolution (p : ChessboardParams) : ChessboardRates where
   lamHH := p.demand * p.rhoH / (p.areaH ^ 2 * (2 - p.rhoHH))
   lamHL := p.demand * p.rhoH * (1 - p.rhoHH) / (p.areaH * p.areaL * (2 - p.rhoHH))
@@ -643,6 +654,7 @@ theorem printedChessboardSolution_def (p : ChessboardParams) :
     (printedChessboardSolution p).lamAlL = p.demand * (1 - p.rhoH) / p.areaL := rfl
 
 /-- The unique exact solution to the chessboard passenger transfer equation set. -/
+@[expose]
 noncomputable def repairedChessboardSolution (p : ChessboardParams) : ChessboardRates where
   lamHH := p.demand * p.rhoH * p.rhoHH / p.areaH ^ 2
   lamHL := p.demand * p.rhoH * (1 - p.rhoHH) / (p.areaH * p.areaL)
@@ -876,10 +888,12 @@ theorem printedChessboardSolution_not_satisfiesSystem (p : ChessboardParams)
     (hD : p.demand ≠ 0) (hRH : p.areaH ≠ 0) (hRL : p.areaL ≠ 0)
     (hρH : p.rhoH ≠ 0) (hρHH1 : p.rhoHH ≠ 1) (hρHH2 : p.rhoHH ≠ 2) :
     ¬ (printedChessboardSolution p).SatisfiesSystem p :=
-  printedChessboardSolution_any_bo_al_not_satisfiesSystem rfl hD hRH hRL hρH hρHH1 hρHH2
+  printedChessboardSolution_any_bo_al_not_satisfiesSystem
+    (p := p) rfl hD hRH hRL hρH hρHH1 hρHH2
 
 /-- Concrete study parameters for the chessboard demand model on the `10 × 10` km city
 (`R_H + R_L = 100 = 10^2`, `D = 50000`, `\rho_H = \rho_{H\to H} = 0.9`). -/
+@[expose]
 noncomputable def paperChessboardParams : ChessboardParams where
   demand := 50000
   areaH := 50

@@ -32,7 +32,7 @@ This module formalizes Sections 3.2 and 4.5 of *Lozenge Tiling by Computing Dist
 - the sharp repaired **Theorem `thm:dc`** (`tilingEquivCongruentDC`, `main.tex:421-428, 936`):
   an exact bijection between solutions of `Tiling(R, X₁, X₂)` and additive-constant classes of
   mod-3-congruent integer solutions of $DC(R, X_1, X_2)$, together with the edge-difference
-  reconstruction rule (`tilingEquivCongruentDC_edge_iff`, `main.tex:430`);
+  reconstruction rule (`congruent_dc_edge_not_overlapped_iff`, `main.tex:430`);
 - the flooring lemma (`nonempty_tiling_iff_nonempty_dc`) showing that unconstrained DC feasibility
   is nevertheless identical to tilability;
 - the **Absorbing Cycles Corollary** (`tilable_iff_no_neg_cycle`, `main.tex:947-952`), proved

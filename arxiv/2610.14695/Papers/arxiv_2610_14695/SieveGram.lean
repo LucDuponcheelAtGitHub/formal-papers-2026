@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,10 +22,9 @@ import Mathlib.Probability.Independence.Integration
 # Retained Sieve Gram Conditioning and Projection Coefficient Bounds
 
 This module formalizes the Gram matrix conditioning and projection coefficient bounds from
-Section 5.5 (`\label{sec-sieve-bias}`, `\label{prp-sievebias}`) and Appendix
-`\label{sieve-misspecification}` (`\label{prp-sieve-s}`) of Michael Bücker's "The price of a weak
-shadow variable: inference under nonignorable missingness as relevance vanishes"
-(`arXiv:2610.14695v1`):
+Section 5.5 (Proposition 5.1) and Appendix C.11 (Appendix Proposition C.1) of Michael Bücker's
+"The price of a weak shadow variable: inference under nonignorable missingness as relevance
+vanishes" (`arXiv:2610.14695v3`):
 
 - **Retained sieve objects**: `RetainedIdx`, `retainedSieve`, `retainedGramMatrix`,
   `retainedCrossVec`, `projCoeff`, `retainedSignalGram`, `noiseGram`, and `retainedNoiseGram`.
@@ -600,7 +599,7 @@ theorem projCoeff_bound_and_nonZ_order {Ω : Type*} {d₁ d₂ : ℕ} [Measurabl
     _ ≤ C_α * |ρ| := by have := abs_nonneg ρ; dsimp [C_α]; nlinarith
 
 /-- When `b₀` is orthogonal to `S · k`, the non-`Z` projection block `α(ρ)` vanishes
-identically for all `ρ ∈ [-1, 1]` (`\label{prp-sieve-s}`). -/
+identically for all `ρ ∈ [-1, 1]` (Appendix Proposition C.1). -/
 theorem projCoeff_nonZ_eq_zero_of_orthog {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
     {P : Measure Ω} [IsFiniteMeasure P] (hd₁ : 0 < d₁) {S ν : Ω → ℝ}
     {b₀ : Ω → Fin d₁ → ℝ} {k : Ω → Fin d₂ → ℝ} (j₀ : Fin d₂)
@@ -631,7 +630,7 @@ theorem projCoeff_nonZ_eq_zero_of_orthog {Ω : Type*} {d₁ d₂ : ℕ} [Measura
   exact congrFun (dotProduct_self_eq_zero.mp (by nlinarith))
 
 /-- When `S` is centered and independent of `(b₀, k)`, the non-`Z` projection block `α(ρ)`
-vanishes identically for all `ρ ∈ [-1, 1]` (`\label{prp-sievebias}`, `\label{prp-sieve-s}`). -/
+vanishes identically for all `ρ ∈ [-1, 1]` (Proposition 5.1, Appendix Proposition C.1). -/
 theorem projCoeff_nonZ_eq_zero_of_indep {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
     {P : Measure Ω} [IsFiniteMeasure P] (hd₁ : 0 < d₁) {S ν : Ω → ℝ}
     {b₀ : Ω → Fin d₁ → ℝ} {k : Ω → Fin d₂ → ℝ} (j₀ : Fin d₂)

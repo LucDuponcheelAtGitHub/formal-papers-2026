@@ -8,8 +8,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Moser, "Jacob's ladders and wander from
    Hardy-Littlewood integral (1918) to the $\zeta$-Platonic cube form of equivalent of the
-   Fermat-Wiles theorem", arXiv:2610.37723, https://arxiv.org/abs/2610.37723. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Fermat-Wiles theorem", arXiv:2610.37723v1, https://arxiv.org/abs/2610.37723v1. Original paper
+   copyright (c) 2026 Jan Moser, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,16 +18,17 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Papers.arxiv_2610_37723.GramGrid
-public import Papers.arxiv_2610_37723.HardyLittlewoodEvolution
 
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2610_37723.HardyLittlewoodEvolution
+import Papers.arxiv_2610_37723.JacobsLadder
 
 /-!
 # Rectangular Signals $\mathcal{A}_2(n)$ and Sum Asymptotics
 
 This module formalizes the rectangular-signal constructions and Section 4.1 sum asymptotic
-(eqs. (4.7)–(4.10)) of Jan Moser's preprint `arXiv:2610.37723` (`JL83.tex`) without extra
+(eqs. (4.7)–(4.10)) of Jan Moser's preprint `arXiv:2610.37723v1` (`JL83.tex`) without extra
 paper-level assumptions on canonical `Mathlib` and `PaperLib` carriers (`hardyZ`,
 `RiemannZeta.zetaMeanSq`, `RiemannZeta.jacobsLadderRevStep`, and `MeasureTheory.volume` on
 $\mathbb{R}^2$).

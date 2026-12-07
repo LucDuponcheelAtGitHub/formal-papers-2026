@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -52,7 +52,7 @@ discrete metric identities.
 
 ## Source correspondence
 
-* `6_sbp_curvilinear.tex` (`\label{sec:sbp_curvilinear}`, Theorem
+* `6_sbp_curvilinear.tex` (Section 6, Theorem 6.1,
   lines 84–87): `sbpCurvilinearVol_entropy_eq`, `sbpCurvilinearEntropyFlux`,
   `sbpCurvilinear_entropy_balance_eq`, `sbpCurvilinear_entropy_stable`,
   `sbpCurvilinear_entropy_conservative`, `sbpCurvilinear_jacobian_entropy_stable`,
@@ -63,7 +63,7 @@ discrete metric identities.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -435,7 +435,7 @@ theorem sbpCurvilinearVol_entropy_eq {p : ℕ} {Y : Set (Fin n → ℝ)} (α : �
   linarith
 
 /-- Total outward boundary numerical entropy flux `1ᵀ Rᵀ B F̃^{num}` on a curvilinear element. -/
-noncomputable def sbpCurvilinearEntropyFlux (α : ℝ) (bndNode : Fin Nb → Fin N)
+@[expose] noncomputable def sbpCurvilinearEntropyFlux (α : ℝ) (bndNode : Fin Nb → Fin N)
     (bW : Fin Nb → ℝ) (nRef : Fin d → Fin Nb → ℝ) (metric : Fin d → Fin d → Fin N → ℝ)
     (ω : (Fin n → ℝ) → (Fin n → ℝ))
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ)) (F : Fin d → (Fin n → ℝ) → ℝ)

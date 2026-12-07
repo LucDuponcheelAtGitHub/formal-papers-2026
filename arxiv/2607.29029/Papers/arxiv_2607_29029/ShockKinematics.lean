@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -63,9 +63,9 @@ The regime `0 < vMinus`, `0 < vMid`, `vMid < vPlus` encompasses:
 
 ## Source correspondence
 
-* `\label{Sect3.1}`, `\label{Sol_Case1}` — Case 1 (`0 < vMinus < vMid < vPlus`) and boundary
-  `0 < vMinus = vMid < vPlus`.
-* `\label{R1(-)}`, `\label{R_1}` —
+* Section 3 (Case 1) and Case 1 post-interaction solution (`main.tex`, line 367) — Case 1
+  (`0 < vMinus < vMid < vPlus`) and boundary `0 < vMinus = vMid < vPlus`.
+* Eq. (12), Eq. (19) —
   Case 2 (`0 < vMid < vMinus`, `vMid < vPlus`), curved shock penetration ODE, Subcase 2.1, and
   Subcase 2.2.
 

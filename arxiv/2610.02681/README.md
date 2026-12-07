@@ -1,21 +1,23 @@
-# Positive Discrepancy of Graphs Far from Turán Graphs (`arXiv:2610.02681v2`)
+# Positive Discrepancy of Graphs Far from Turán Graphs (`arXiv:2610.02681v1`)
 
-Lean 4 formalization of Leyou Xu and Bo Zhou, *Positive discrepancy of graphs far from Turán graphs*, `arXiv:2610.02681v2` (`turan_discrepancy-2.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Leyou Xu and Bo Zhou, *Positive discrepancy of graphs far from Turán graphs*, `arXiv:2610.02681v1` (`turan_discrepancy-2.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Positive discrepancy of graphs far from Turán graphs*
 - **Author(s)**: Leyou Xu, Bo Zhou
 - **Copyright**: Copyright © 2026 Leyou Xu, Bo Zhou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.02681 (`arXiv:2610.02681v2`, staged source `turan_discrepancy-2.tex`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2610.02681 (`arXiv:2610.02681v1`, staged source `turan_discrepancy-2.tex`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-1. **Lower bound $1 \le d$ in the introductory sparse branch (`turan_discrepancy-2.tex:99-109`, `arXiv:2610.02681v2`)**: In Section 1 (*Introduction*), the unnumbered quotation of Räty, Sudakov, and Tomon (*Trans. Amer. Math. Soc.* 379 (2026), 2111–2140, Theorem 1.2) writes the first piecewise regime as $d \le n^{2/3}$, omitting the lower bound $1 \le d$ present in Räty–Sudakov–Tomon (2026), Theorem 1.2. Without $1 \le d$, for every constant $c > 0$ and threshold $N \ge 2$, a single-edge graph $G$ on $n = 2k^2 \ge \max\{N, 3\}$ vertices ($k > 1/c$) has positive average degree $d = 2/n = 1/k^2 \in (0, n^{2/3}]$ and positive discrepancy $\disc^+(G) = 1 - \binom{n}{2}^{-1} \le 1 < 2ck = c\, d^{1/2} n$. We record a compiling counterexample (`Papers.arxiv_2610_02681.intro_raty_sudakov_tomon_omitted_lower_bound_counterexample` and `Papers.arxiv_2610_02681.not_intro_raty_sudakov_tomon_without_one_le`, proved under standard Lean axioms in `Papers/arxiv_2610_02681/IntroLiterature.lean`) and formalize `Papers.arxiv_2610_02681.intro_raty_sudakov_tomon_discrepancy` with the hypothesis `1 ≤ G.averageDegree` ($1 \le d$) restored. None of the main results or proofs of Xu and Zhou in `arXiv:2610.02681v2` depend on this introductory quotation.
-2. **Typographical duplication in Conjectures 1 and 2 (`turan_discrepancy-2.tex:115-116`, `132-133`, `arXiv:2610.02681v2`)**: In Section 1 (*Introduction*), Conjecture 1 and Conjecture 2 contain a minor LaTeX typographical duplication (`Let $\eps>0>0$` and `$\eps>0$-far`, consistent with `\eps` accidentally expanded to `\eps>0`). `Papers.arxiv_2610_02681.RatySudakovTomonPositiveDiscrepancyFarFromTuranConjecture` (`raty_sudakov_tomon_conjecture_one`) and `Papers.arxiv_2610_02681.RatySudakovTomonSecondEigenvalueFarFromTuranConjecture` (`raty_sudakov_tomon_conjecture_two`) formalize the intended hypothesis `ε > 0` and `IsEpsFarFromEveryTuran G ε`, matching Theorem 1.2, Corollary 1.3, and Conjectures 8.1–8.2 of Räty–Sudakov–Tomon (2026).
+1. **Lower bound $1 \le d$ in Theorem 1.1 (`turan_discrepancy-2.tex:99-109`, `arXiv:2610.02681v1`)**: In Section 1 (*Introduction*), Theorem 1.1 (quoting Räty, Sudakov, and Tomon, *Trans. Amer. Math. Soc.* 379 (2026), 2111–2140, Theorem 1.2) writes the first piecewise regime as $d \le n^{2/3}$, omitting the lower bound $1 \le d$ present in Räty–Sudakov–Tomon (2026), Theorem 1.2. Without $1 \le d$, for every constant $c > 0$ and threshold $N \ge 2$, a single-edge graph $G$ on $n = 2k^2 \ge \max\{N, 3\}$ vertices ($k > 1/c$) has positive average degree $d = 2/n = 1/k^2 \in (0, n^{2/3}]$ and positive discrepancy $\mathrm{disc}^+(G) = 1 - \binom{n}{2}^{-1} \le 1 < 2ck = c\, d^{1/2} n$. We record a compiling counterexample (`Papers.arxiv_2610_02681.intro_raty_sudakov_tomon_omitted_lower_bound_counterexample` and `Papers.arxiv_2610_02681.not_intro_raty_sudakov_tomon_without_one_le`, proved under standard Lean axioms in `Papers/arxiv_2610_02681/IntroLiterature.lean`) and formalize `Papers.arxiv_2610_02681.intro_raty_sudakov_tomon_discrepancy` with the hypothesis `1 ≤ G.averageDegree` ($1 \le d$) restored. None of the main results or proofs of Xu and Zhou in `arXiv:2610.02681v1` depend on this introductory quotation.
+2. **Typographical duplication in Conjectures 1 and 2 (`turan_discrepancy-2.tex:115-116`, `132-133`, `arXiv:2610.02681v1`)**: In Section 1 (*Introduction*), Conjecture 1 and Conjecture 2 contain a minor LaTeX typographical duplication (`Let $\eps>0>0$` and `$\eps>0$-far`, consistent with `\eps` accidentally expanded to `\eps>0`). `Papers.arxiv_2610_02681.RatySudakovTomonPositiveDiscrepancyFarFromTuranConjecture` (`raty_sudakov_tomon_conjecture_one`) and `Papers.arxiv_2610_02681.RatySudakovTomonSecondEigenvalueFarFromTuranConjecture` (`raty_sudakov_tomon_conjecture_two`) formalize the intended hypothesis `ε > 0` and `IsEpsFarFromEveryTuran G ε`, matching Theorem 1.2, Corollary 1.3, and Conjectures 8.1–8.2 of Räty–Sudakov–Tomon (2026).
 
 ## Module Map
 
@@ -40,22 +42,22 @@ Lean 4 formalization of Leyou Xu and Bo Zhou, *Positive discrepancy of graphs fa
 
 ## Source Item Map (19 Compiled Items)
 
-1. Section 1, unnumbered theorem (`turan_discrepancy-2.tex` L99–109, citing Räty–Sudakov–Tomon 2026 Theorem 1.2) -> `IntroLiterature.intro_raty_sudakov_tomon_discrepancy` (repaired with `1 ≤ d`; counterexample `intro_raty_sudakov_tomon_omitted_lower_bound_counterexample`, `not_intro_raty_sudakov_tomon_without_one_le`).
-2. Section 1, Conjecture 1 (`\label{c1}`, L115–120) -> `MainResults.RatySudakovTomonPositiveDiscrepancyFarFromTuranConjecture`, `MainResults.raty_sudakov_tomon_conjecture_one`.
-3. Section 1, Conjecture 2 (`\label{c2}`, L132–134) -> `MainResults.RatySudakovTomonSecondEigenvalueFarFromTuranConjecture`, `MainResults.raty_sudakov_tomon_conjecture_two`.
-4. Section 1, Theorem 1.2 (`\label{thm:discrepancy}`, L145–148) -> `MainResults.exists_pos_positiveDiscrepancy_ge_of_isEpsFarFromEveryTuran`.
-5. Section 1, Corollary 1.3 (`\label{cor:eigenvalue}`, L155–158) -> `MainResults.exists_pos_graphSecondEigenvalue_ge_of_isEpsFarFromEveryTuran`.
-6. Section 2, Lemma 2.1 (`\label{weyl}`, L237–239) -> `MatrixPreliminaries.leastEigenvalue_sub_ge_weyl`.
-7. Section 2, Lemma 2.2 (`\label{lem:rounding}`, L249–264) -> `MatrixPreliminaries.frobInner_sub_frobNorm_sq_le_of_rounding`.
-8. Section 2, Lemma 2.3 (`\label{lem:positivepart}`, L268–274) -> `MatrixPreliminaries.posPartEnergy` and associated lemmas (`frobInner_sub_frobNorm_sq_eq_posSquareEnergy_iff`, `contDiff_posPartEnergy_selfAdjoint`, `hasFDerivAt_posPartEnergy_selfAdjoint`, `hasDerivAt_posPartEnergy_sub_diagonal_update`).
-9. Section 2, Lemma 2.4 (`\label{lem:regular}`, L282–289) -> `RegularGraphSpectral.regular_*` lemmas.
-10. Section 3.1, Lemma 3.1 (`\label{lem:obstruction}`, L314–342) -> `StructuralPartition.not_exists_deltaFull_deltaFull_deltaEmpty_of_leastEigenvalue_ge`.
-11. Section 3.1, Lemma 3.2 (`\label{lem:editing}`, L348–383) -> `BalancedCliques.clusterEditDist_le_three_mul_sqrt_card_mul_inducedP3Count`.
-12. Section 3.1, Proposition 3.3 (`\label{prop:lowrank}`, L390–395) -> `SpectralCompression.exists_lowRank_posSemidef_approx`.
-13. Section 3.1, Lemma 3.4 (`\label{lem:partition}`, L403–413) -> `StructuralPartition.exists_equipartition_few_exceptional_of_lowRank_posSemidef_approx`.
-14. Section 3.1, Theorem 3.5 (`\label{thm:structure}`, L418–481) -> `StructureTheorem.exists_card_threshold_clusterEditDist_le`.
-15. Section 3.2, Lemma 3.6 (`\label{lem:balance}`, L490–526) -> `BalancedCliques.balancedClusterEditDist_le_of_clusterEditDist_le`.
-16. Section 4.1, Lemma 4.1 (`\label{lem:degrees}`, L534–550) -> `DiscrepancyCertificate.sum_abs_degree_sub_averageDegree_le`.
-17. Section 4.1, Lemma 4.2 (`\label{lem:certificate}`, L555–596) -> `DiscrepancyCertificate.exists_diag_posSemidef_certificate`.
-18. Appendix A, Lemma A.1 (`\label{lem:compression}`, L721–755) -> `SpectralTail.eigTailSum_compression`.
-19. Appendix A, Lemma A.2 (`\label{lem:tail}`, L766–812) -> `SpectralTail.eigTailSum_tail_le`.
+1. Section 1, Theorem 1.1 (`turan_discrepancy-2.tex` L99–109, citing Räty–Sudakov–Tomon 2026 Theorem 1.2) -> `IntroLiterature.intro_raty_sudakov_tomon_discrepancy` (repaired with `1 ≤ d`; counterexample `intro_raty_sudakov_tomon_omitted_lower_bound_counterexample`, `not_intro_raty_sudakov_tomon_without_one_le`).
+2. Section 1, Conjecture 1 (L115–120) -> `MainResults.RatySudakovTomonPositiveDiscrepancyFarFromTuranConjecture`, `MainResults.raty_sudakov_tomon_conjecture_one`.
+3. Section 1, Conjecture 2 (L132–134) -> `MainResults.RatySudakovTomonSecondEigenvalueFarFromTuranConjecture`, `MainResults.raty_sudakov_tomon_conjecture_two`.
+4. Section 1, Theorem 1.2 (L145–148) -> `MainResults.exists_pos_positiveDiscrepancy_ge_of_isEpsFarFromEveryTuran`.
+5. Section 1, Corollary 1.3 (L155–158) -> `MainResults.exists_pos_graphSecondEigenvalue_ge_of_isEpsFarFromEveryTuran`.
+6. Section 2, Lemma 2.1 (L237–239) -> `MatrixPreliminaries.leastEigenvalue_sub_ge_weyl`.
+7. Section 2, Lemma 2.2 (L249–264) -> `MatrixPreliminaries.frobInner_sub_frobNorm_sq_le_of_rounding`.
+8. Section 2, Lemma 2.3 (L268–274) -> `MatrixPreliminaries.posPartEnergy` and associated lemmas (`frobInner_sub_frobNorm_sq_eq_posSquareEnergy_iff`, `contDiff_posPartEnergy_selfAdjoint`, `hasFDerivAt_posPartEnergy_selfAdjoint`, `hasDerivAt_posPartEnergy_sub_diagonal_update`).
+9. Section 2, Lemma 2.4 (L282–289) -> `RegularGraphSpectral.regular_*` lemmas.
+10. Section 3.1, Lemma 3.1 (L314–342) -> `StructuralPartition.not_exists_deltaFull_deltaFull_deltaEmpty_of_leastEigenvalue_ge`.
+11. Section 3.1, Lemma 3.2 (L348–383) -> `BalancedCliques.clusterEditDist_le_three_mul_sqrt_card_mul_inducedP3Count`.
+12. Section 3.1, Proposition 3.3 (L390–395) -> `SpectralCompression.exists_lowRank_posSemidef_approx`.
+13. Section 3.1, Lemma 3.4 (L403–413) -> `StructuralPartition.exists_equipartition_few_exceptional_of_lowRank_posSemidef_approx`.
+14. Section 3.1, Theorem 3.5 (L418–481) -> `StructureTheorem.exists_card_threshold_clusterEditDist_le`.
+15. Section 3.2, Lemma 3.6 (L490–526) -> `BalancedCliques.balancedClusterEditDist_le_of_clusterEditDist_le`.
+16. Section 4.1, Lemma 4.1 (L534–550) -> `DiscrepancyCertificate.sum_abs_degree_sub_averageDegree_le`.
+17. Section 4.1, Lemma 4.2 (L555–596) -> `DiscrepancyCertificate.exists_diag_posSemidef_certificate`.
+18. Appendix A, Lemma A.1 (L721–755) -> `SpectralTail.eigTailSum_compression`.
+19. Appendix A, Lemma A.2 (L766–812) -> `SpectralTail.eigTailSum_tail_le`.

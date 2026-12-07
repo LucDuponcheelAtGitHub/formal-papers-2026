@@ -1,5 +1,7 @@
 # Extrapolating from Regularised Solutions for Solving Ill-Conditioned Linear Systems in Machine Learning
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Disha Hegde, Jon Cockayne, Chris. J. Oates
 - **Preprint**: [arXiv:2606.30328](https://arxiv.org/abs/2606.30328) (`arXiv:2606.30328v1`)
 - **Lean namespace**: `Papers.arxiv_2606_30328`

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Gripaios, "Millicharged particles and
-   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v1),
+   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v2),
    https://arxiv.org/abs/2610.26092. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.RingTheory.MvPolynomial.Homogeneous
 
 This module formalizes the $m < 4$ direction of the rationality criterion (lines 265–269) of
 Ben Gripaios, *Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem*
-(`arXiv:2610.26092v1`), under standard Lean axioms: schemes rational over `Spec K` for a field `K`
+(`arXiv:2610.26092v2`), under standard Lean axioms: schemes rational over `Spec K` for a field `K`
 are irreducible (`irreducibleSpace_of_isRationalOver`), while $\mathbb{P}^n_K$ is integral and
 rational (`isIntegral_projectiveSpace`, `isRationalOver_projectiveSpace`); $X_1$ is empty
 (`isEmpty_affineOrbitScheme_one`); for $m \ge 2$, each $\sigma \in S_m$ defines a closed immersion
@@ -49,7 +49,7 @@ proving $X_2, X_3$ are reducible and $X_m$ is not rational for $1 \le m < 4$
 
 ## Source correspondence
 
-* `millicharge.tex` (`arXiv:2610.26092v1`), lines 265–269.
+* `millicharge.tex` (`arXiv:2610.26092v2`), lines 265–269.
 -/
 
 public section

@@ -27,7 +27,7 @@ $-\zeta'/\zeta$, proving Littlewood's conditional bound `selbergS1_isBigO_log_of
 Complex.selbergS1 =O[atTop] Real.log` under `RiemannHypothesis`.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Real Set Topology
 open scoped BigOperators Interval

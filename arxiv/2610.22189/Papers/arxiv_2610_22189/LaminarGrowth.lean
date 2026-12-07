@@ -48,7 +48,7 @@ Appendix B.2 of
 See `Papers/arxiv_2610_22189/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,12 +79,12 @@ private lemma l1NormW_eq_norm_toLp (v : Fin 8 → ℝ) : l1NormW v = ‖WithLp.t
   rw [l1NormW_eq_sum, PiLp.norm_eq_of_L1]; simp [Real.norm_eq_abs]
 
 /-- For any wellbore geometry with constant pipe inclination (`θ_p'(z) = 0` on `[0, 1]`, e.g.,
-vertical wells or `table1WellboreGeometry`) and linear laminar viscous drags `laminarViscousDrag`,
+vertical or horizontal wells) and linear laminar viscous drags `laminarViscousDrag`,
 `G.pdeRiemannSource` is jointly continuous, globally `ℓ^1`-Lipschitz, and satisfies the global
-linear growth condition . -/
+linear growth condition. -/
 theorem pdeRiemannSource_linearGrowth_of_straight_laminar (G : WellboreGeometry)
     (n₁ n₂ : ℕ) (kFricP kFricA kFricB : ℝ)
-    (hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0) :
+    (hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, HasDerivWithinAt G.θp 0 (Icc 0 1) z) :
     let Dp := laminarViscousDrag G.Ap G.dHydP kFricP
     let Da := laminarViscousDrag G.Aa G.dHydA kFricA
     let Db := laminarViscousDrag G.Ab G.dHydB kFricB
@@ -103,7 +103,7 @@ theorem pdeRiemannSource_linearGrowth_of_straight_laminar (G : WellboreGeometry)
   have hAs := G.hAs_c1.continuousOn; have hAa := G.hAa_c1.continuousOn
   have hAb := G.hAb_c1.continuousOn; have hdp := G.hdp_c1.continuousOn
   have hdai := G.hdai_c1.continuousOn; have hdao := G.hdao_c1.continuousOn
-  have hdb := G.hdb_c1.continuousOn; have hθp := G.hθp_c1.continuousOn
+  have hdb := G.hdb_c1.continuousOn; have hθp := G.hθp_cont
   have hdAp := G.hAp_c1.continuousOn_derivWithin hu le_rfl
   have hdAi := G.hAi_c1.continuousOn_derivWithin hu le_rfl
   have hdAs := G.hAs_c1.continuousOn_derivWithin hu le_rfl
@@ -215,7 +215,7 @@ theorem pdeRiemannSource_linearGrowth_of_straight_laminar (G : WellboreGeometry)
             G.dp z ^ 2) + G.Aa z * (G.dai z / (G.dao z + G.dai z) *
           (G.Aa z * kFricA * ((G.LMatrix z *ᵥ w) 3 / G.Aa z - G.annulusClingingFactor z *
             (G.LMatrix z *ᵥ w) 7) / (G.dao z - G.dai z) ^ 2))) / (G.As z * G.ρs) = _
-      rw [hθp_flat z hz]; dsimp only [cX, cp, ca, aiw]; ring
+      rw [(hθp_flat z hz).derivWithin (hu z hz)]; dsimp only [cX, cp, ca, aiw]; ring
   have hsym : ∀ (m : Fin 8) (X : FrBDIdx n₁ n₂ → ℝ) (w : Fin 8 → ℝ) (z : ℝ),
       G.pdeRiemannSource Dp Da Db X w z m =
         G.pdeRiemannSource Dp Da Db X w z ⟨m.1 % 4, by omega⟩ := fun m _ _ _ ↦ by
@@ -568,12 +568,11 @@ theorem pdeRiemannSource_linearGrowth_of_straight_laminar (G : WellboreGeometry)
 /-- Concrete global well-posedness of the offshore drilling PDE-ODE interconnection with
 constant pipe inclination (`θ_p'(z) = 0`), laminar viscous drags, locally Lipschitz
 Coulomb-Stribeck law `μ`, and any affine boundary map `linearBoundaryMap Hmat Bmat` (including
-both `G.openPipeBoundaryMap` and `G.closedPipeBoundaryMap`, ,
-). -/
+both `G.openPipeBoundaryMap` and `G.closedPipeBoundaryMap`). -/
 theorem global_wellPosedness_of_straight_laminar (G : WellboreGeometry)
     {n₁ n₂ : ℕ} (R : KelvinVoigtRheology n₁ n₂) (kFricP kFricA kFricB : ℝ)
     (Hmat : Matrix (Fin 8) (Fin 8) ℝ) (Bmat : Matrix (Fin 8) (Fin 3) ℝ)
-    (hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0)
+    (hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, HasDerivWithinAt G.θp 0 (Icc 0 1) z)
     (hμ_lip : ∀ M ≥ 0, ∃ L_μ ≥ 0, ∀ z ∈ Icc (0 : ℝ) 1, ∀ v₁ v₂,
       |v₁| ≤ M → |v₂| ≤ M → |R.μ v₁ z - R.μ v₂ z| ≤ L_μ * |v₁ - v₂|)
     {U : ℝ → Fin 3 → ℝ} (hU_cont : ContinuousOn U (Ici 0))

@@ -29,7 +29,7 @@ kernel `mk : MemoryKernel p`, without assuming $0 < b_0$):
    $C_0$-semigroup (`HasGrowthBound 0 M`) on a complex Banach space, and in particular any
    complex-linear $C_0$-contraction semigroup, $i\omega \in \sigma(A)$ if and only if
    $i\omega \in \sigma_{\mathrm{ap}}(A)$.
-2. **Weyl-sequence component vanishing (Lemmas `\label{iR:vn,qn,etan}`–`\label{iR:psin,Psin}`)**:
+2. **Weyl-sequence component vanishing (Lemmas 3.7–3.12)**:
    for any unit-norm sequence $U_n \in \mathcal{D}(\mathcal{A}_2)$ satisfying
    $(i\omega I - \mathcal{A}_2) U_n \to 0$ in $\mathcal{H}_2$ ($\omega \neq 0$), proves
    sequentially that $v_n, q_n, \int_0^\infty g'(s)\|\eta_{nx}(s)\|^2\,\mathrm{d}s,
@@ -57,22 +57,22 @@ kernel `mk : MemoryKernel p`, without assuming $0 < b_0$):
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{Thm:SpectralApprox}` (L1237–1246, repaired): `spectralApprox_imag_axis`,
+  - `Lemma 3.6` (L1237–1246, repaired): `spectralApprox_imag_axis`,
     `spectralApprox_imag_axis_contraction`.
-  - `\label{iR:vn,qn,etan}` (L1270–1292): `tendsto_norm_v_zero`, `tendsto_norm_q_zero`,
+  - `Lemma 3.7` (L1270–1292): `tendsto_norm_v_zero`, `tendsto_norm_q_zero`,
     `tendsto_integral_neg_g'_eta_zero`, `tendsto_integral_g'_eta_zero`,
     `tendsto_norm_eta_sq_zero`, `tendsto_norm_eta_zero`, `tendsto_integral_g_eta_zero`.
-  - `\label{iR:thetan}` (L1293–1305): `tendsto_norm_theta_deriv_zero`, `tendsto_norm_theta_zero`.
-  - `\label{iR:un}` (L1306–1327): `tendsto_norm_u_val_zero`, `tendsto_norm_u_deriv_zero`.
-  - `\label{iR:Phin}` (L1328–1348): `tendsto_norm_varphi_val_zero`, `tendsto_norm_Phi_zero`.
-  - `\label{iR:varphin}` (L1349–1365): `tendsto_norm_varphi_deriv_add_psi_zero`.
-  - `\label{iR:psin,Psin}` (L1366–1409): `tendsto_norm_psi_deriv_and_Psi_deriv_zero`,
+  - `Lemma 3.8` (L1293–1305): `tendsto_norm_theta_deriv_zero`, `tendsto_norm_theta_zero`.
+  - `Lemma 3.9` (L1306–1327): `tendsto_norm_u_val_zero`, `tendsto_norm_u_deriv_zero`.
+  - `Lemma 3.10` (L1328–1348): `tendsto_norm_varphi_val_zero`, `tendsto_norm_Phi_zero`.
+  - `Lemma 3.11` (L1349–1365): `tendsto_norm_varphi_deriv_add_psi_zero`.
+  - `Lemma 3.12` (L1366–1409): `tendsto_norm_psi_deriv_and_Psi_deriv_zero`,
     `tendsto_norm_psi_deriv_zero`, `tendsto_norm_Psi_deriv_zero`, `tendsto_norm_Psi_zero`.
   - Step 1 conclusion (L1410): `imag_mem_resolventSet_memoryOp`.
 
 ## Formalization notes
 
-* Lemma `\label{Thm:SpectralApprox}` (L1237–1246) asserts
+* `Lemma 3.6` (L1237–1246) asserts
   $\sigma(\mathcal{A}) \cap i\mathbb{R} = \sigma_{\mathrm{ap}}(\mathcal{A}) \cap i\mathbb{R}$ for
   an arbitrary $C_0$-semigroup on a reflexive Banach space without assuming uniform boundedness,
   which is false in general (witnessed by the unilateral right-shift semigroup on
@@ -243,14 +243,14 @@ private lemma imag_tendsto_res_comp {p : BridgeParameters} {mk : MemoryKernel p}
 
 end Helpers
 
-/-! ### 3. Weyl-Sequence Lemmas (`\label{iR:vn,qn,etan}`–`\label{iR:psin,Psin}`) -/
+/-! ### 3. Weyl-Sequence Lemmas (Lemma 3.7–Lemma 3.12) -/
 
 section WeylLemmas
 
 variable {p : BridgeParameters} {mk : MemoryKernel p} {ω : ℝ}
   {U : ℕ → (memoryOp p mk).domain}
 
-/-- Lemma `\label{iR:vn,qn,etan}`, eq. `\eqref{limit:vn}`: $\|v_n\|_{L^2} \to 0$. -/
+/-- `Lemma 3.7`, `eq. (173)`: $\|v_n\|_{L^2} \to 0$. -/
 theorem tendsto_norm_v_zero
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -268,7 +268,7 @@ theorem tendsto_norm_v_zero
   rw [le_inv_mul_iff₀ p.hγ]
   linarith
 
-/-- Lemma `\label{iR:vn,qn,etan}`, eq. `\eqref{limit:qn}`: $\|q_n\|_{L^2} \to 0$. -/
+/-- `Lemma 3.7`, `eq. (174)`: $\|q_n\|_{L^2} \to 0$. -/
 theorem tendsto_norm_q_zero
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -286,7 +286,7 @@ theorem tendsto_norm_q_zero
   rw [le_inv_mul_iff₀ p.hσ]
   linarith
 
-/-- Lemma `\label{iR:vn,qn,etan}`, eq. `\eqref{limit:g'}` (nonnegative sign):
+/-- `Lemma 3.7`, `eq. (175)` (nonnegative sign):
 $\int_0^\infty (-g'(s))\|\eta_{nx}(s)\|^2\,\mathrm{d}s \to 0$. -/
 theorem tendsto_integral_neg_g'_eta_zero
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
@@ -304,7 +304,7 @@ theorem tendsto_integral_neg_g'_eta_zero
     mul_nonneg p.hσ.le (sq_nonneg _)
   linarith
 
-/-- Lemma `\label{iR:vn,qn,etan}`, eq. `\eqref{limit:g'}`:
+/-- `Lemma 3.7`, `eq. (175)`:
 $\int_0^\infty g'(s)\|\eta_{nx}(s)\|^2\,\mathrm{d}s \to 0$. -/
 theorem tendsto_integral_g'_eta_zero
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
@@ -318,7 +318,7 @@ theorem tendsto_integral_g'_eta_zero
   rw [← integral_neg]
   congr 1; ext s; ring
 
-/-- Lemma `\label{iR:vn,qn,etan}`, eq. `\eqref{limit:g}` in norm-squared form:
+/-- `Lemma 3.7`, `eq. (176)` in norm-squared form:
 $\|\eta_n\|_{L_g^2(\mathbb{R}^+; H_0^1)}^2 \to 0$. -/
 theorem tendsto_norm_eta_sq_zero
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
@@ -346,7 +346,7 @@ theorem tendsto_norm_eta_sq_zero
     field_simp [mk.hg.decayRate_pos.ne']
   linarith
 
-/-- Lemma `\label{iR:vn,qn,etan}`: $\|\eta_n\|_{L_g^2(\mathbb{R}^+; H_0^1)} \to 0$. -/
+/-- `Lemma 3.7`: $\|\eta_n\|_{L_g^2(\mathbb{R}^+; H_0^1)} \to 0$. -/
 theorem tendsto_norm_eta_zero
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -354,7 +354,7 @@ theorem tendsto_norm_eta_zero
     Tendsto (fun n ↦ ‖(U n : MemoryPhaseSpace p mk).η‖) atTop (𝓝 0) :=
   imag_tendsto_zero_of_sq (fun _ ↦ norm_nonneg _) (tendsto_norm_eta_sq_zero hnorm htend)
 
-/-- Lemma `\label{iR:vn,qn,etan}`, eq. `\eqref{limit:g}` in integral form:
+/-- `Lemma 3.7`, `eq. (176)` in integral form:
 $\int_0^\infty g(s)\|\eta_{nx}(s)\|^2\,\mathrm{d}s \to 0$. -/
 theorem tendsto_integral_g_eta_zero
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
@@ -366,7 +366,7 @@ theorem tendsto_integral_g_eta_zero
     norm_sq_eq_integral_pastHistorySpace mk.hg.aestronglyMeasurable_Ioi mk.hg.ae_nonneg_Ioi
       (U n : MemoryPhaseSpace p mk).η
 
-/-- Lemma `\label{iR:thetan}`, eq. `\eqref{limit:thetan}`: $\|\theta_{nx}\|_{L^2} \to 0$. -/
+/-- `Lemma 3.8`, `eq. (177)`: $\|\theta_{nx}\|_{L^2} \to 0$. -/
 theorem tendsto_norm_theta_deriv_zero
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -399,7 +399,7 @@ theorem tendsto_norm_theta_deriv_zero
           ‖(ω : ℂ) * Complex.I * (p.τ : ℂ) + (p.σ : ℂ)‖ * ‖(U n : MemoryPhaseSpace p mk).q‖ := by
         rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg p.hτ.le]
 
-/-- Corollary of Lemma `\label{iR:thetan}` via Poincaré's inequality:
+/-- Corollary of `Lemma 3.8` via Poincaré's inequality:
 $\|\theta_n\|_{L^2} \to 0$. -/
 theorem tendsto_norm_theta_zero
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
@@ -412,7 +412,7 @@ theorem tendsto_norm_theta_zero
   rw [← memDomθH1_val (U n)]
   simpa only [H1ZeroGrad.norm_eq_norm_deriv] using H1ZeroGrad.norm_val_le (memDomθH1 (U n))
 
-/-- First step of Lemma `\label{iR:un}`: $\|u_n\|_{L^2} \to 0$. -/
+/-- First step of `Lemma 3.9`: $\|u_n\|_{L^2} \to 0$. -/
 theorem tendsto_norm_u_val_zero (hω : ω ≠ 0)
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -443,7 +443,7 @@ theorem tendsto_norm_u_val_zero (hω : ω ≠ 0)
   refine imag_tendsto_zero_of_le_mul |ω|⁻¹ (fun _ ↦ norm_nonneg _) (fun n ↦ ?_) hmul
   rw [le_inv_mul_iff₀ hω_pos]
 
-/-- Lemma `\label{iR:un}`, eq. `\eqref{limit:un}`: $\|u_{nx}\|_{L^2} \to 0$. -/
+/-- `Lemma 3.9`, `eq. (178)`: $\|u_{nx}\|_{L^2} \to 0$. -/
 theorem tendsto_norm_u_deriv_zero (hω : ω ≠ 0)
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -488,7 +488,7 @@ theorem tendsto_norm_u_deriv_zero (hω : ω ≠ 0)
   rw [inner_sub_left]
   linear_combination -hip
 
-/-- First step of Lemma `\label{iR:Phin}`: $\|\varphi_n\|_{L^2} \to 0$. -/
+/-- First step of `Lemma 3.10`: $\|\varphi_n\|_{L^2} \to 0$. -/
 theorem tendsto_norm_varphi_val_zero (hω : ω ≠ 0)
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -537,7 +537,7 @@ theorem tendsto_norm_varphi_val_zero (hω : ω ≠ 0)
   rw [imag_ibp_zeroGrad_zeroMean (memDomUxH1 (U n)), memDomUxH1_val] at hip
   linear_combination hip
 
-/-- Lemma `\label{iR:Phin}`, eq. `\eqref{limit:Phin}`: $\|\Phi_n\|_{L^2} \to 0$. -/
+/-- `Lemma 3.10`, `eq. (179)`: $\|\Phi_n\|_{L^2} \to 0$. -/
 theorem tendsto_norm_Phi_zero (hω : ω ≠ 0)
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -566,7 +566,7 @@ theorem tendsto_norm_Phi_zero (hω : ω ≠ 0)
     _ = |ω| * ‖(U n : MemoryPhaseSpace p mk).φ.val‖ + ‖(F n).φ.val‖ := by
         rw [norm_smul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
 
-/-- Lemma `\label{iR:varphin}`, eq. `\eqref{limit:varphin}`:
+/-- `Lemma 3.11`, `eq. (181)`:
 $\|\varphi_{nx} + \psi_n\|_{L^2} \to 0$. -/
 theorem tendsto_norm_varphi_deriv_add_psi_zero (hω : ω ≠ 0)
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
@@ -633,7 +633,7 @@ theorem tendsto_norm_varphi_deriv_add_psi_zero (hω : ω ≠ 0)
   rw [← hw_val]
   simpa only [H1ZeroGrad.norm_eq_norm_deriv] using H1ZeroGrad.norm_val_le (w n)
 
-/-- Lemma `\label{iR:psin,Psin}`, eqs. `\eqref{limit:psin}` and `\eqref{limit:Psin}`:
+/-- `Lemma 3.12`, `eq. (182)` and `eq. (183)`:
 $\|\psi_{nx}\|_{L^2} \to 0$ and $\|\Psi_{nx}\|_{L^2} \to 0$. -/
 theorem tendsto_norm_psi_deriv_and_Psi_deriv_zero (hω : ω ≠ 0)
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
@@ -651,7 +651,7 @@ theorem tendsto_norm_psi_deriv_and_Psi_deriv_zero (hω : ω ≠ 0)
     fun n ↦ by
       simpa only [hnorm n, mul_one] using
         MemoryPhaseSpace.norm_ψ_val_le (U n : MemoryPhaseSpace p mk)
-  -- Step 1 (`\eqref{eq:Psin,psin}`): inner product of eq. (7) with `ψ_n` yields `⟪Ψ_n, ψ_n⟫ → 0`.
+  -- Step 1 (`eq. (185)`): inner product of eq. (7) with `ψ_n` yields `⟪Ψ_n, ψ_n⟫ → 0`.
   have hθ := tendsto_norm_theta_zero hnorm htend
   have hq := tendsto_norm_q_zero hnorm htend
   have hΦ := tendsto_norm_Phi_zero hω hnorm htend
@@ -690,7 +690,7 @@ theorem tendsto_norm_psi_deriv_and_Psi_deriv_zero (hω : ω ≠ 0)
     simp only [mul_zero] at hmul
     refine hmul.congr fun n ↦ ?_
     rw [← mul_assoc, inv_mul_cancel₀ hmC, one_mul]
-  -- Step 2 (`\eqref{eq:psin}`): inner product of eq. (6) with `ψ_n` yields `‖ψ_{nx}‖ → 0`.
+  -- Step 2 (`L1375–1378`): inner product of eq. (6) with `ψ_n` yields `‖ψ_{nx}‖ → 0`.
   have hη := tendsto_norm_eta_zero hnorm htend
   have hIη : Tendsto (fun n ↦
       ‖(pastHistoryIntegralCLM mk.hg.integrableOn mk.hg.ae_nonneg_Ioi
@@ -755,7 +755,7 @@ theorem tendsto_norm_psi_deriv_and_Psi_deriv_zero (hω : ω ≠ 0)
           rw [norm_smul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
   exact ⟨hψx, hΨx⟩
 
-/-- Projection of Lemma `\label{iR:psin,Psin}`: $\|\psi_{nx}\|_{L^2} \to 0$. -/
+/-- Projection of `Lemma 3.12`: $\|\psi_{nx}\|_{L^2} \to 0$. -/
 theorem tendsto_norm_psi_deriv_zero (hω : ω ≠ 0)
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -763,7 +763,7 @@ theorem tendsto_norm_psi_deriv_zero (hω : ω ≠ 0)
     Tendsto (fun n ↦ ‖(U n : MemoryPhaseSpace p mk).ψ.deriv‖) atTop (𝓝 0) :=
   (tendsto_norm_psi_deriv_and_Psi_deriv_zero hω hnorm htend).1
 
-/-- Projection of Lemma `\label{iR:psin,Psin}`: $\|\Psi_{nx}\|_{L^2} \to 0$. -/
+/-- Projection of `Lemma 3.12`: $\|\Psi_{nx}\|_{L^2} \to 0$. -/
 theorem tendsto_norm_Psi_deriv_zero (hω : ω ≠ 0)
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)
     (htend : Tendsto (fun n ↦ ((ω : ℂ) * Complex.I) • (U n : MemoryPhaseSpace p mk) -
@@ -771,7 +771,7 @@ theorem tendsto_norm_Psi_deriv_zero (hω : ω ≠ 0)
     Tendsto (fun n ↦ ‖(memDomΨH1 (U n)).deriv‖) atTop (𝓝 0) :=
   (tendsto_norm_psi_deriv_and_Psi_deriv_zero hω hnorm htend).2
 
-/-- Corollary of Lemma `\label{iR:psin,Psin}` via Poincaré's inequality:
+/-- Corollary of `Lemma 3.12` via Poincaré's inequality:
 $\|\Psi_n\|_{L^2} \to 0$. -/
 theorem tendsto_norm_Psi_zero (hω : ω ≠ 0)
     (hnorm : ∀ n, ‖(U n : MemoryPhaseSpace p mk)‖ = 1)

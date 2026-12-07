@@ -22,8 +22,8 @@ import Mathlib.Analysis.Asymptotics.Lemmas
 /-!
 # Section 5: Equality Constraint and Morozov Regularization in Hilbert Spaces
 
-Formalization of Section `\ref{sect:concrete-frameworks}` (compiled `.tex` lines 1166–1294) of
-`arXiv:2608.27106` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Formalization of Section 5 (compiled `.tex` lines 1166–1294) of `arXiv:2608.27106v1` under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 - **Equality constraint (`H_{f^δ} = i_{\{f^δ\}}`)**:
@@ -53,11 +53,11 @@ Formalization of Section `\ref{sect:concrete-frameworks}` (compiled `.tex` lines
   `accPDHG_morozov_stopping_rule_isBigO`.
 
 ## Source correspondence
-- Subsection 5.1: Algorithm `\ref{Condat-Vu-al-4}`, dual update `v^{k+1}` of accelerated PDHG,
+- Subsection 5.1: Algorithm 3 (L1183), dual update `v^{k+1}` of accelerated PDHG,
   and verification of `(A7)`, `(A7')`, `(A8)`.
-- Subsection 5.2: `\eqref{morozov-reg}`, conjugate and subdifferential of `i_{closedBall f^δ δ}`,
-  verification of `(A7)`, `(A7')`, `(A8)` with `C = 2`, Algorithm `\ref{Condat-Vu-alg-6}`,
-  and instantiated convergence/stopping-rule estimates.
+- Subsection 5.2: Eq. (12) (Morozov regularization), conjugate and subdifferential of
+  `i_{closedBall f^δ δ}`, verification of `(A7)`, `(A7')`, `(A8)` with `C = 2`, Algorithm 4
+  (L1261), and instantiated convergence/stopping-rule estimates.
 -/
 
 public section

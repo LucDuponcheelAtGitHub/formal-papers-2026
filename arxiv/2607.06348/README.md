@@ -1,5 +1,7 @@
 # Physics-Informed Neural Embeddings of PDE Solution Families
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, identities, functional inequalities, PDE stability estimates, and spectral perturbation bounds in *Physics-Informed Neural Embeddings of PDE Solution Families* (`arXiv:2607.06348v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -35,13 +37,17 @@ Lean 4 formalization of the mathematical definitions, identities, functional ine
      `singularModeCounterexample_quotient_dx_ge` and `singularModeCounterexample_residual_le`, and
      the formal negation `not_singular_time_h1_stability_bound`.
    - The unweighted parabolic `H¹_x` stability estimate on the full cylinder
-     `D = (xMin, xMax) × (0, T)`,
+     `D = (xMin, xMax) × (0, T)` assuming only domain-local `C²` regularity on
+     `[xMin, xMax] × [0, T]` (`ContDiffOn ℝ 2`),
      `‖∂_x(ψ - ψ̂)‖_{L²(D)} ≤ K_{H¹} (√ε + √ε̂)` (`burgers_parabolic_h1_stability`), proved from
      first principles via spatial integration by parts and an exponential integrating factor with
      explicit constant `parabolicH1Const ν T M_ψ M_ψhat_x`, together with the resulting
      unconditional quotient and PCA eigenvalue perturbation bounds on every positive-time window
      `D_τ = (xMin, xMax) × (τ, T)` (`0 < τ < T`, with factor `K_{H¹} / (1 - e^{-τ})`:
-     `quotientFactor_l2_le_burgers_window` and `eigenvalue_perturbation_bound`).
+     `quotientFactor_l2_le_burgers_window` and `eigenvalue_perturbation_bound` for fixed viscosity
+     `ν > 0`, and `quotientFactor_l2_le_burgers_window_param` and
+     `eigenvalue_perturbation_bound_param` for parametric viscosity `ν(ω) ≥ ν_min > 0` over a
+     finite parameter measure space `(Ω, μ_Ω)` matching Appendix D, line 880).
    - The full-cylinder `[0, T]` space-time Hardy bound controlling the singular weight down to
      `t = 0` via the mixed derivative `∂_t ∂_x z`:
      `‖∂_x z / (1 - e^{-t})‖_{L²(D)} ≤ (2 T / (1 - e^{-T})) ‖∂_t ∂_x z‖_{L²(D)}`
@@ -57,8 +63,11 @@ Lean 4 formalization of the mathematical definitions, identities, functional ine
    440–445 omits the outer sample sum `∑_{l=1}^M` over `x_l^ν` and the factor `1 / (2π)` from the
    definition `C^(Q)_{ij} = ∑_{l=1}^M ∑_{k ∈ Q} (1 / (2π)) H̃^i(k, x_l^ν) H̃^j(-k, x_l^ν)` at lines
    389–395. In [`LatentSpectral.lean`](Papers/arxiv_2607_06348/LatentSpectral.lean), `riemannDFT` and `riemannCovariance`
-   include the uniform step `2π / N`, and `shellPower_shellCovariance_eq_sum` proves the exact
-   identity `shellPower (shellCovariance H Q) = ∑ y, ∑ k ∈ Q, ∑ i, (1 / (2π)) ‖riemannDFT H k y i‖²`
+   include the uniform step `2π / N`, `shellCovariance_isHermitian` and
+   `shellCovariance_eq_complex_of_neg_mem` confirm real symmetry and exactness of `Complex.re` in
+   `shellCovariance` for any symmetric shell `Q = -Q`, and `shellPower_shellCovariance_eq_sum`
+   proves the exact identity
+   `shellPower (shellCovariance H Q) = ∑ y, ∑ k ∈ Q, ∑ i, (1 / (2π)) ‖riemannDFT H k y i‖²`
    using `riemannDFT_neg_eq_star`.
 
 ## Source & Attribution
@@ -77,7 +86,6 @@ All mathematical claims and proofs in Sections 3.2–3.4 and Appendices C–D of
 
 ## Module Map
 
-- [`Papers/arxiv_2607_06348.lean`](Papers/arxiv_2607_06348/): Root umbrella importing all submodules in `namespace Papers.arxiv_2607_06348`.
 - [`Papers/arxiv_2607_06348/LatentSpectral.lean`](Papers/arxiv_2607_06348/LatentSpectral.lean):
   - Hard-enforcement spatial boundary factor `g(x)`, first-order temporal factor `1 - e^{-t}`, second-order wave temporal factor `1 - e^{-t^2}`, multihead neural ansatzes, and exact boundary/initial value and initial time-derivative satisfaction (Section 3.2.2, Appendix C).
   - Linear-head identifiability `H = (W⁻¹ Ŵ) Ĥ`, covariant transformation of sample means and centered latent vectors, empirical covariance congruence `C = A Ĉ Aᵀ`, characteristic polynomial and sorted eigenvalue invariance under orthogonal changes of basis, and equivalence of vanishing Frobenius penalty `‖W Wᵀ - I‖_F^2 + ‖Wᵀ W - I‖_F^2 = 0` with orthogonality (Sections 3.2.2–3.3).
@@ -91,9 +99,8 @@ All mathematical claims and proofs in Sections 3.2–3.4 and Appendices C–D of
   - Viscous Burgers PDE residual `R(ψ) = ψ_t + ψ ψ_x - ν ψ_{xx}`, squared `L²(D)` residual energy `ε = ‖R(ψ)‖_{L²(D)}²`, and vector-valued `L²` triangle inequality (Section 3.3, Appendix D).
   - Formal counterexample `ψ_{k,c}(x, t) = c sin(k x) t exp(-k^2 t)` refuting the singular-time `H¹_x` bound on `Ω × (0, T)` down to `t = 0` (`not_singular_time_h1_stability_bound`).
 - [`Papers/arxiv_2607_06348/BurgersStability.lean`](Papers/arxiv_2607_06348/BurgersStability.lean):
-  - First-principles unweighted parabolic `H¹_x` stability estimate `‖∂_x(ψ - ψ̂)‖_{L²((xMin, xMax) × (0, T))} ≤ K_{H¹} (√ε + √ε̂)` with explicit `K_{H¹} = parabolicH1Const ν T M_ψ M_ψhat_x`, unconditional positive-time window quotient bound on `(xMin, xMax) × (τ, T)` (`0 < τ < T`), and full-cylinder `[0, T]` temporal Hardy bound `‖∂_x z / (1 - e^{-t})‖_{L²(D)} ≤ (2 T / (1 - e^{-T})) ‖∂_t ∂_x z‖_{L²(D)}`.
+  - First-principles unweighted parabolic `H¹_x` stability estimate `‖∂_x(ψ - ψ̂)‖_{L²((xMin, xMax) × (0, T))} ≤ K_{H¹} (√ε + √ε̂)` with explicit `K_{H¹} = parabolicH1Const ν T M_ψ M_ψhat_x`, unconditional positive-time window quotient bound on `(xMin, xMax) × (τ, T)` (`0 < τ < T`), parametric-viscosity extension over `(Ω, μ_Ω)` (`ν(ω) ≥ ν_min > 0`), and full-cylinder `[0, T]` temporal Hardy bound `‖∂_x z / (1 - e^{-t})‖_{L²(D)} ≤ (2 T / (1 - e^{-T})) ‖∂_t ∂_x z‖_{L²(D)}`.
 - [`Papers/arxiv_2607_06348/EigenvaluePerturbation.lean`](Papers/arxiv_2607_06348/EigenvaluePerturbation.lean):
   - Continuum empirical covariance matrix `C_{i j} = ∫ H^i H^j dν`, symmetry, positive semidefiniteness, and congruence identity `A Ĉ Aᵀ = C(A Ĥ)` (Appendix D).
   - Rank-one outer-product operator norm bound `‖u ⊗ v‖₂ ≤ ‖u‖₂ ‖v‖₂` and continuum covariance perturbation inequality `‖C - A Ĉ Aᵀ‖₂ ≤ (‖H‖_{L²(D)} + ‖A Ĥ‖_{L²(D)}) ‖H - A Ĥ‖_{L²(D)}` (Appendix D).
-  - Spectral similarity between `A Ĉ Aᵀ` and `Ĉ^{1/2} Aᵀ A Ĉ^{1/2}`, Weyl eigenvalue perturbation bound `|λ_k(A Ĉ Aᵀ) - λ_k(Ĉ)| ≤ ‖Aᵀ A - I‖₂ ‖Ĉ‖₂`, unconditional end-to-end PCA eigenvalue error bounds on positive-time windows `(xMin, xMax) × (τ, T)` and via full-cylinder space-time Hardy, and a genuine non-zero perturbation instantiation (`W ≠ W_hat`, `z ≠ 0`, `C ≠ C_hat`) on `n = 2`.
-- `## Formalization Notes`: Formalization notes and statement discrepancies.
+  - Spectral similarity between `A Ĉ Aᵀ` and `Ĉ^{1/2} Aᵀ A Ĉ^{1/2}`, Weyl eigenvalue perturbation bound `|λ_k(A Ĉ Aᵀ) - λ_k(Ĉ)| ≤ ‖Aᵀ A - I‖₂ ‖Ĉ‖₂`, unconditional end-to-end PCA eigenvalue error bounds on positive-time windows `(xMin, xMax) × (τ, T)` (for both fixed `ν > 0` and parametric `ν(ω) ≥ ν_min > 0`) and via full-cylinder space-time Hardy, and a genuine non-zero perturbation instantiation (`W ≠ W_hat`, `z ≠ 0`, `C ≠ C_hat`) on `n = 2`.

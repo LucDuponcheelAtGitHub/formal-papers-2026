@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -39,10 +39,10 @@ matrices over finite commutative rings.
 
 ## Source correspondence
 
-* Supports the dual-character and coset-concentration estimates in the proof of
-  `\label{eqn:dtvtinequality}` in Section 2 of Nikita Lvov, *A dynamic point of view on
-  universality for random matrices over finite local rings* (`arXiv:2609.10894`), proved under
-  standard Lean axioms.
+* Supports the dual-character and coset-concentration estimates in the proof of Equation (2.2)
+  (lines 233–253) in Section 2 of Nikita Lvov, *A dynamic point of view on universality for
+  random matrices over finite local rings* (`arXiv:2609.10894v1`), proved under standard Lean
+  axioms.
 -/
 
 public section
@@ -166,7 +166,8 @@ private lemma piSumEquiv_symm_apply {R ι α β : Type*} (e : α ⊕ β ≃ ι)
     (piSumEquiv e).symm p i = Sum.elim p.1 p.2 (e.symm i) :=
   rfl
 
-private lemma exists_card_le_and_pi_coset_le {R : Type*} [AddCommGroup R] [Finite R]
+/-- Subgroup-tower counting and product-measure coset bound for any finite abelian group `R`. -/
+theorem exists_card_le_and_pi_coset_le {R : Type*} [AddCommGroup R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R] (ξ : Measure R) [IsProbabilityMeasure ξ]
     {η : ℝ} (hη1 : η ≤ 1)
     (hη : ∀ (H : AddSubgroup R), H ≠ ⊤ → ∀ c : R, ξ.real ((c + ·) '' (H : Set R)) ≤ 1 - η) :

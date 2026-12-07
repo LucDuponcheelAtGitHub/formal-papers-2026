@@ -17,11 +17,13 @@ import Mathlib.Tactic.FinCases
 # Error Recurrence, Order of Convergence, and `2 × 2` Counterexample
 
 This module formalizes the error recurrence `e_k = A⁻¹ - X_k` from the second half of the proof
-of Theorem 1 in Cordero and Torregrosa, *Improving the efficiency of a
+of Theorem 2.1 (`ex_article.tex:108-175`) in Cordero and Torregrosa, *Improving the efficiency of a
 Hyperpower method for approximating inverse matrices* (`arXiv:2609.04433v1`), establishes
 unconditional fourth-order convergence for all matrix sizes `n` and sixth-order convergence in the
-balanced scalar-residual regime, and constructs an explicit `2 × 2` counterexample showing that
-sixth-order error decay `N(e_{k+1}) ≤ C N(e_k)⁶` does not hold unconditionally for `n ≥ 2`.
+balanced scalar-residual regime (including `1 × 1` real-residual matrices), and constructs explicit
+`2 × 2` counterexamples showing that (1) sixth-order error decay `N(e_{k+1}) ≤ C N(e_k)⁶` does not
+hold unconditionally for `n ≥ 2`, and (2) the literal `σ < 1` residual threshold does not guarantee
+convergence to `A⁻¹`.
 
 ## Main declarations
 
@@ -30,26 +32,34 @@ sixth-order error decay `N(e_{k+1}) ≤ C N(e_k)⁶` does not hold unconditional
 - `Papers.arxiv_2609_04433.norm_ctmError_ctmStep_le_fourth_order` and
   `Papers.arxiv_2609_04433.norm_ctmError_ctmSeq_succ_le_fourth_order`: unconditional
   fourth-order error decay `N(e_{k+1}) ≤ (2 N(A)³ + N(A)³ σ²) N(e_k)⁴` for all `n`.
-- `Papers.arxiv_2609_04433.norm_ctmError_ctmStep_le_sixth_order_of_balanced`: exact sixth-order
-  bound `N(e_{k+1}) ≤ N(A)⁵ N(e_k)⁶` when `ν_k I = R_k²` (and for `1 × 1` real-residual matrices).
+- `Papers.arxiv_2609_04433.norm_ctmError_ctmStep_le_sixth_order_of_balanced` and
+  `Papers.arxiv_2609_04433.norm_ctmError_ctmStep_le_sixth_order_of_real_scalar`: exact
+  sixth-order bound `N(e_{k+1}) ≤ N(A)⁵ N(e_k)⁶` when `ν_k I = R_k²` (and for scalar real
+  residuals / `1 × 1` real-residual matrices).
 - `Papers.arxiv_2609_04433.exists_fin_two_fourth_order_lower_bound`: explicit `2 × 2` family
   `X₀ = diag(1 - ε, 1 - ε / 2)` for `A = I₂` with `N(I₂ - A X₀) = ε < (1 / 3)^(1 / 3)` satisfying
   `N(e₁) > (1 / 8) N(e₀)⁴ > (1 + N(A)⁵) N(e₀)⁶`.
+- `Papers.arxiv_2609_04433.exists_fin_two_diverges_of_norm_lt_one`: explicit `2 × 2` example
+  with `N(I₂ - A X₀) = 4 / 5 < 1` whose CTM iterates fail to converge to `A⁻¹`.
 
 ## Source correspondence
 
-- Proof of Theorem 1 (`\label{thm:bigthm}`, error recurrence): `mul_ctmError_eq_ctmResidual`,
+- Proof of Theorem 2.1 (`ex_article.tex:154-175`, error recurrence): `mul_ctmError_eq_ctmResidual`,
   `ctmError_eq_inv_mul_ctmResidual`, `ctmError_ctmStep_eq`,
   `norm_ctmError_ctmStep_le_fourth_order`, `norm_ctmError_ctmSeq_succ_le_fourth_order`,
-  `norm_ctmError_ctmStep_le_sixth_order_of_balanced`.
+  `norm_ctmError_ctmStep_le_sixth_order_of_balanced`,
+  `norm_ctmError_ctmStep_le_sixth_order_of_real_scalar`.
 
 ## Formalization Notes
 
-In `ex_article.tex` (Theorem 1), the proof estimates
+In `ex_article.tex:154-175` (Theorem 2.1), the proof estimates
 `‖ν_k A e_k - (A e_k)³‖ = ‖(ν_k I - R_k²) R_k‖` as `o(‖e_k‖³)` to conclude `‖e_{k+1}‖ ≤ C ‖e_k‖⁶`.
 While `ν_k ≤ N(R_k)²`, the scalar multiple `ν_k I` does not cancel `R_k²` when `n ≥ 2` and `R_k²`
 is not a scalar matrix of norm `N(R_k)²`; `exists_fin_two_fourth_order_lower_bound` proves that
-`N(e₁) = Θ(N(e₀)⁴)` on `X₀ = diag(1 - ε, 1 - ε / 2)`. See `README.md#formalization-notes`.
+`N(e₁) = Θ(N(e₀)⁴)` on `X₀ = diag(1 - ε, 1 - ε / 2)`. Likewise,
+`exists_fin_two_diverges_of_norm_lt_one` shows that the literal `σ < 1` threshold in Theorem 2.1
+(`ex_article.tex:109`) is insufficient for convergence without `3 σ³ < 1`. See
+`README.md#formalization-notes`.
 -/
 
 public section
@@ -238,6 +248,32 @@ theorem norm_ctmError_ctmStep_le_sixth_order_of_balanced (N : AlgebraNorm ℂ (M
     mul_le_mul hν_le hmul (apply_nonneg N _) (by positivity)
   linarith [show (N A ^ 2 * N e ^ 2) * (N e * (N A * N e) ^ 3) = N A ^ 5 * N e ^ 6 by ring]
 
+/-- Whenever `N 1 = 1` and the residual is a real scalar multiple of the identity
+(`ctmResidual A X = (r : ℂ) • 1`, covering in particular `1 × 1` real-residual matrices), the
+balancing condition `(ctmAccel N A X : ℂ) • 1 = (ctmResidual A X)²` holds and hence the exact
+sixth-order error bound `N(e_{k+1}) ≤ N(A)⁵ N(e_k)⁶` applies. -/
+theorem norm_ctmError_ctmStep_le_sixth_order_of_real_scalar
+    (N : AlgebraNorm ℂ (Matrix n n ℂ)) (hN1 : N 1 = 1)
+    (A : Matrix n n ℂ) (hu : IsUnit A) (X : Matrix n n ℂ) (r : ℝ)
+    (hR : ctmResidual A X = (r : ℂ) • (1 : Matrix n n ℂ)) :
+    N (ctmError A hu (ctmStep N A X)) ≤ N A ^ 5 * N (ctmError A hu X) ^ 6 := by
+  refine norm_ctmError_ctmStep_le_sixth_order_of_balanced N A hu X ?_
+  have hRY : ctmPredictorResidual A X = ((r ^ 2 : ℝ) : ℂ) • (1 : Matrix n n ℂ) := by
+    rw [ctmPredictorResidual_eq_sq, hR, sq, smul_mul_smul_comm, one_mul, ← sq]
+    push_cast
+    rfl
+  have hν : ctmAccel N A X = r ^ 2 := by
+    rw [ctmAccel_def, hR, hRY, map_smul_eq_mul, map_smul_eq_mul, hN1, mul_one, mul_one,
+      Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
+    by_cases hr : r = 0
+    · simp [hr]
+    · have hr2 : r ^ 2 ≠ 0 := pow_ne_zero 2 hr
+      field_simp [hr2]
+  rw [hν, hR]
+  conv_rhs => rw [sq, smul_mul_smul_comm, one_mul, ← sq]
+  push_cast
+  rfl
+
 end OrderOfConvergence
 
 section CounterexampleFinTwo
@@ -343,6 +379,159 @@ theorem exists_fin_two_fourth_order_lower_bound {ε : ℝ} (hε0 : 0 < ε) (hε1
     linarith
   · rw [hnorm_e₀]
     linarith
+
+/-- Concrete `2 × 2` counterexample showing that the literal `σ < 1` threshold in Theorem 2.1
+(`ex_article.tex:108-110`) does not guarantee convergence to `A⁻¹`: for `A = I₂`,
+`N := linftyAlgebraNorm`, and `X₀ = (1 - (4 / 5) i) I₂`, the initial residual satisfies
+`N(I₂ - A X₀) = 4 / 5 < 1` (violating `3 σ³ < 1`), yet `N(R_k) > 1` for all `k ≥ 1` and
+`ctmSeq N A X₀` does not converge to `A⁻¹ = I₂`. -/
+theorem exists_fin_two_diverges_of_norm_lt_one :
+    let N : AlgebraNorm ℂ (Matrix (Fin 2) (Fin 2) ℂ) := linftyAlgebraNorm
+    let A : Matrix (Fin 2) (Fin 2) ℂ := 1
+    let X₀ : Matrix (Fin 2) (Fin 2) ℂ :=
+      (1 - (4 / 5 : ℂ) * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ)
+    N (ctmResidual A X₀) = 4 / 5 ∧
+      N (ctmResidual A X₀) < 1 ∧
+      (∀ k : ℕ, 1 ≤ k → 1 < N (ctmResidual A (ctmSeq N A X₀ k))) ∧
+      ¬ Filter.Tendsto (ctmSeq N A X₀) Filter.atTop (nhds 1) := by
+  intro N A X₀
+  have hN_apply : ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
+      N M = @Norm.norm _ Matrix.linftyOpNormedRing.toNorm M := fun _ ↦ rfl
+  have hnorm_one : N (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
+    have hdiag : (1 : Matrix (Fin 2) (Fin 2) ℂ) = Matrix.diagonal ![(1 : ℂ), 1] := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp
+    rw [hN_apply, hdiag, Matrix.linfty_opNorm_diagonal, Pi.norm_def, Finset.univ_fin2]
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      nnNorm_one, max_self, Finset.sup_insert, Finset.sup_singleton, NNReal.coe_one]
+  have hR₀ : ctmResidual A X₀ = ((4 / 5 : ℂ) * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    rw [ctmResidual_def]
+    simp only [A, X₀, one_mul, sub_smul]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  have hnorm_R₀ : N (ctmResidual A X₀) = 4 / 5 := by
+    rw [hR₀, map_smul_eq_mul, hnorm_one, mul_one, norm_mul, Complex.norm_I, mul_one]
+    norm_num
+  have hRY₀ : ctmPredictorResidual A X₀ =
+      ((-16 / 25 : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    rw [ctmPredictorResidual_eq_sq, hR₀, sq, smul_mul_smul_comm, one_mul]
+    have hsq : ((4 / 5 : ℂ) * Complex.I) * ((4 / 5 : ℂ) * Complex.I) =
+        ((-16 / 25 : ℝ) : ℂ) := by
+      calc ((4 / 5 : ℂ) * Complex.I) * ((4 / 5 : ℂ) * Complex.I)
+          = (16 / 25 : ℂ) * (Complex.I * Complex.I) := by ring
+        _ = (16 / 25 : ℂ) * (-1) := by rw [Complex.I_mul_I]
+        _ = ((-16 / 25 : ℝ) : ℂ) := by push_cast; ring
+    rw [hsq]
+  have hν₀ : ctmAccel N A X₀ = 16 / 25 := by
+    rw [ctmAccel_def, hnorm_R₀, hRY₀, map_smul_eq_mul, hnorm_one, mul_one,
+      Complex.norm_real, Real.norm_eq_abs]
+    norm_num
+  have hR₁ : ctmResidual A (ctmSeq N A X₀ 1) =
+      ((16896 / 15625 : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    rw [ctmSeq_succ, ctmSeq_zero, ctmResidual_ctmStep_eq, hν₀, hR₀]
+    have hp2 : (((4 / 5 : ℂ) * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ^ 2 =
+        ((-16 / 25 : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+      rw [sq, smul_mul_smul_comm, one_mul]
+      have hsq : ((4 / 5 : ℂ) * Complex.I) * ((4 / 5 : ℂ) * Complex.I) =
+          ((-16 / 25 : ℝ) : ℂ) := by
+        calc ((4 / 5 : ℂ) * Complex.I) * ((4 / 5 : ℂ) * Complex.I)
+            = (16 / 25 : ℂ) * (Complex.I * Complex.I) := by ring
+          _ = (16 / 25 : ℂ) * (-1) := by rw [Complex.I_mul_I]
+          _ = ((-16 / 25 : ℝ) : ℂ) := by push_cast; ring
+      rw [hsq]
+    have hp4 : (((4 / 5 : ℂ) * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ^ 4 =
+        ((256 / 625 : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+      have hpow : (((4 / 5 : ℂ) * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ^ 4 =
+          ((((4 / 5 : ℂ) * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ^ 2) ^ 2 := by
+        rw [← pow_mul]
+      rw [hpow, hp2, sq, smul_mul_smul_comm, one_mul]
+      push_cast
+      norm_num
+    rw [hp2, hp4, smul_smul, smul_smul, ← add_smul]
+    congr 1
+    push_cast
+    norm_num
+  let r : ℕ → ℝ := Nat.rec (16896 / 15625) (fun _ x ↦ x ^ 6)
+  have hr_gt_one : ∀ m : ℕ, 1 < r m := by
+    intro m
+    induction m with
+    | zero => dsimp [r]; norm_num
+    | succ m ih => exact one_lt_pow₀ ih (by decide)
+  have hRk_form : ∀ m : ℕ,
+      ctmResidual A (ctmSeq N A X₀ (m + 1)) =
+        Complex.ofReal (r m) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    intro m
+    induction m with
+    | zero => exact hR₁
+    | succ m ih =>
+      rw [ctmSeq_succ, ctmResidual_ctmStep_eq]
+      have hRYm : ctmPredictorResidual A (ctmSeq N A X₀ (m + 1)) =
+          Complex.ofReal (r m ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+        rw [ctmPredictorResidual_eq_sq, ih, sq, smul_mul_smul_comm, one_mul, ← sq]
+        push_cast
+        rfl
+      have hm_pos : 0 < r m := lt_trans zero_lt_one (hr_gt_one m)
+      have hνm : ctmAccel N A (ctmSeq N A X₀ (m + 1)) = r m ^ 2 := by
+        rw [ctmAccel_def, ih, hRYm, map_smul_eq_mul, map_smul_eq_mul, hnorm_one, mul_one, mul_one,
+          Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg (le_of_lt hm_pos),
+          Real.norm_of_nonneg (sq_nonneg (r m))]
+        have hrm2 : r m ^ 2 ≠ 0 := pow_ne_zero 2 (ne_of_gt hm_pos)
+        field_simp [hrm2]
+      rw [hνm, ih]
+      have hp2 : (Complex.ofReal (r m) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ^ 2 =
+          Complex.ofReal (r m ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+        rw [sq, smul_mul_smul_comm, one_mul, ← sq]; push_cast; rfl
+      have hp4 : (Complex.ofReal (r m) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ^ 4 =
+          Complex.ofReal (r m ^ 4) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+        have hpow : (Complex.ofReal (r m) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ^ 4 =
+            ((Complex.ofReal (r m) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ^ 2) ^ 2 := by
+          rw [← pow_mul]
+        rw [hpow, hp2, sq, smul_mul_smul_comm, one_mul]
+        push_cast
+        ring_nf
+      rw [hp2, hp4, smul_smul, smul_smul, ← add_smul]
+      have hcoeff : -Complex.ofReal (r m ^ 2) * Complex.ofReal (r m ^ 2) +
+          (1 + Complex.ofReal (r m ^ 2)) * Complex.ofReal (r m ^ 4) =
+          Complex.ofReal (r (m + 1)) := by
+        dsimp [r]
+        push_cast
+        ring
+      rw [hcoeff]
+  have hnorm_ge : ∀ k : ℕ, 1 ≤ k → 1 < N (ctmResidual A (ctmSeq N A X₀ k)) := by
+    intro k hk
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hk)
+    rw [hRk_form m, map_smul_eq_mul, hnorm_one, mul_one, Complex.norm_real,
+      Real.norm_of_nonneg (le_of_lt (lt_trans zero_lt_one (hr_gt_one m)))]
+    exact hr_gt_one m
+  refine ⟨hnorm_R₀, by linarith, hnorm_ge, ?_⟩
+  intro hlim
+  have hcont00 : Continuous (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ M 0 0) :=
+    (continuous_apply 0).comp (continuous_apply 0)
+  have h00 : Filter.Tendsto (fun k ↦ ctmSeq N A X₀ k 0 0) Filter.atTop
+      (nhds ((1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0)) :=
+    hcont00.continuousAt.tendsto.comp hlim
+  have hres00 : Filter.Tendsto (fun k ↦ (ctmResidual A (ctmSeq N A X₀ k)) 0 0)
+      Filter.atTop (nhds 0) := by
+    have hsub : Filter.Tendsto (fun k ↦ (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 - ctmSeq N A X₀ k 0 0)
+        Filter.atTop (nhds ((1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 -
+          (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0)) :=
+      tendsto_const_nhds.sub h00
+    rw [sub_self] at hsub
+    refine hsub.congr fun k ↦ ?_
+    simp [A, ctmResidual_def]
+  have hnorm00 : Filter.Tendsto (fun k ↦ ‖(ctmResidual A (ctmSeq N A X₀ k)) 0 0‖)
+      Filter.atTop (nhds 0) := by
+    rw [← norm_zero (E := ℂ)]
+    exact continuous_norm.continuousAt.tendsto.comp hres00
+  have hge1 : ∀ᶠ k in Filter.atTop, (1 : ℝ) ≤ ‖(ctmResidual A (ctmSeq N A X₀ k)) 0 0‖ := by
+    refine Filter.eventually_atTop.mpr ⟨1, fun k hk ↦ ?_⟩
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hk)
+    rw [hRk_form m]
+    simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one, Complex.norm_real,
+      Real.norm_of_nonneg (le_of_lt (lt_trans zero_lt_one (hr_gt_one m)))]
+    exact le_of_lt (hr_gt_one m)
+  have h1le0 : (1 : ℝ) ≤ 0 := ge_of_tendsto hnorm00 hge1
+  linarith
 
 end CounterexampleFinTwo
 

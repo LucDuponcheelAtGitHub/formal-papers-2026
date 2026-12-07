@@ -889,7 +889,7 @@ theorem wrsmLossIcc_zero (Q : ℝ → Matrix Ω Ω ℝ) (p : ℝ → Ω → ℝ)
     (s sTil : ℝ → Ω → Ω → ℝ) (T : ℝ) :
     wrsmLossIcc Q p s sTil 0 T = wrsmLoss Q p s sTil T := by rfl
 
-/-- General-rate cubic remainder term `L_3` on `[t₀, T]` (`\label{eq:L3_general}` LHS). -/
+/-- General-rate cubic remainder term `L_3` on `[t₀, T]` (`main.tex:775-777`, LHS). -/
 noncomputable def cubicRemainderLossGeneralIcc (Q : ℝ → Matrix Ω Ω ℝ) (p : ℝ → Ω → ℝ)
     (s sTil : ℝ → Ω → Ω → ℝ) (t₀ T : ℝ) : ℝ :=
   ∫ t in t₀..T,
@@ -911,8 +911,8 @@ theorem cubicRemainderLossGeneral_def (Q : ℝ → Matrix Ω Ω ℝ) (p : ℝ �
     (s sTil : ℝ → Ω → Ω → ℝ) (T : ℝ) :
     cubicRemainderLossGeneral Q p s sTil T = cubicRemainderLossGeneralIcc Q p s sTil 0 T := by rfl
 
-/-- Exit-routed general-rate cubic remainder term on `[t₀, T]` (`\label{eq:L3_general}` RHS,
-`\label{lemma:L3_formulate}` Case 3). -/
+/-- Exit-routed general-rate cubic remainder term on `[t₀, T]` (`main.tex:775-777`, RHS,
+`Lemma E.13`, Case 3). -/
 noncomputable def cubicRemainderLossExitIcc (Q : ℝ → Matrix Ω Ω ℝ) (p : ℝ → Ω → ℝ)
     (s sTil : ℝ → Ω → Ω → ℝ) (t₀ T : ℝ) : ℝ :=
   ∫ t in t₀..T,
@@ -925,8 +925,8 @@ theorem cubicRemainderLossExitIcc_def (Q : ℝ → Matrix Ω Ω ℝ) (p : ℝ �
       ∑ y : Ω, p t y * ∑ x ∈ Finset.univ.erase y,
         Q t y x * (|s t x y - sTil t x y| ^ 3 / (s t x y) ^ 3) := by rfl
 
-/-- Uniform-rate cubic remainder term on `[t₀, T]` (`\label{eq:L3_uniform}`,
-`\label{lemma:L3_formulate}` Case 2). -/
+/-- Uniform-rate cubic remainder term on `[t₀, T]` (`main.tex:774`,
+`Lemma E.13`, Case 2). -/
 noncomputable def cubicRemainderLossUniformIcc (S : Type*) [Fintype S] [DecidableEq S]
     (d : ℕ) (β : ℝ → ℝ) (p : ℝ → (Fin d → S) → ℝ)
     (s sTil : ℝ → (Fin d → S) → (Fin d → S) → ℝ) (t₀ T : ℝ) : ℝ :=

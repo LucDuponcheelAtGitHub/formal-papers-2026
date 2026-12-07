@@ -33,12 +33,11 @@ Sections 1 and 3 of Bansal (`arXiv:2610.21800`) under standard Lean axioms:
 
 ## Source correspondence
 
-* `Number_field_extension_of_Ramanujan_id._Bansal.tex`:
-  - Eqs. `\eqref{Dedekind zeta functional equation}`, `\eqref{xi function}`, `\eqref{Xi_F(t)}`:
+* `Number_field_extension_of_Ramanujan_id._Bansal.tex` (`arXiv:2610.21800v2`):
+  - Eqs. (1.6), (1.9), (1.10) (`...:174–195`):
     `completedDedekindZetaOmega_one_sub`, `entireXi_eq_mul_omega`, `generalizedRiemannXi_eq_formula`
-  - Lemma `\ref{Series defn of Lambda_F}`, eq. `\eqref{Asymm fnal eqn for Dedekind zeta}`:
-    `dedekindZetaCont_asymm_funcEq`
-  - Eq. `\eqref{Generalized Lambda}` convergence and contour independence:
+  - Lemma 3.1 (`...:381–387`), Eq. (3.3) (`...:383`): `dedekindZetaCont_asymm_funcEq`
+  - Eq. (1.21) (`...:269`) convergence and contour independence:
     `exists_norm_lambdaIntegrand_le_strip`, `integrable_lambdaIntegrand`,
     `numberFieldLambda_indep_delta`
 -/
@@ -156,7 +155,7 @@ theorem completedDedekindZeta_eq_mul_omega (K : Type*) [Field K] [NumberField K]
   field_simp [h4ne, pow_ne_zero (nrRealPlaces K) hpine,
     pow_ne_zero (nrComplexPlaces K) (pow_ne_zero 2 hpine)]
 
-/-- Functional equation `\eqref{Dedekind zeta functional equation}`:
+/-- Functional equation Eq. (1.6) (`Number_field_extension_of_Ramanujan_id._Bansal.tex:174`):
 $\Omega_K(1 - s) = \Omega_K(s)$ off $\mathbb{Z}$. -/
 theorem completedDedekindZetaOmega_one_sub (K : Type*) [Field K] [NumberField K]
     {s : ℂ} (hs : ∀ n : ℤ, s ≠ n) :
@@ -168,8 +167,8 @@ theorem completedDedekindZetaOmega_one_sub (K : Type*) [Field K] [NumberField K]
   rw [← completedDedekindZeta_eq_mul_omega K h1s_neg, ← completedDedekindZeta_eq_mul_omega K hs_neg,
     completedDedekindZeta_one_sub]
 
-/-- Relation `\eqref{xi function}`: $\xi_K(s) = \frac{1}{2} s(s - 1)\Omega_K(s)$ off
-$-\mathbb{N} \cup \{1\}$. -/
+/-- Relation Eq. (1.9) (`Number_field_extension_of_Ramanujan_id._Bansal.tex:189`):
+$\xi_K(s) = \frac{1}{2} s(s - 1)\Omega_K(s)$ off $-\mathbb{N} \cup \{1\}$. -/
 theorem entireXi_eq_mul_omega (K : Type*) [Field K] [NumberField K]
     {s : ℂ} (hs0 : ∀ n : ℕ, s ≠ -(n : ℂ)) (hs1 : s ≠ 1) :
     entireXi K s = (1 / 2 : ℂ) * s * (s - 1) * completedDedekindZetaOmega K s := by
@@ -212,8 +211,8 @@ theorem generalizedRiemannXi_im_eq_zero (K : Type*) [Field K] [NumberField K] (t
     NumberField.dedekindXi_criticalLine_im_eq_zero t]
   ring
 
-/-- Explicit formula `\eqref{Xi_F(t)}` for the generalized Riemann $\Xi$-function on $\mathbb{R}$.
--/
+/-- Explicit formula Eq. (1.10) (`Number_field_extension_of_Ramanujan_id._Bansal.tex:193`) for the
+generalized Riemann $\Xi$-function on $\mathbb{R}$. -/
 theorem generalizedRiemannXi_eq_formula (K : Type*) [Field K] [NumberField K] (t : ℝ) :
     generalizedRiemannXi K (t : ℂ) =
       (-(1 / 8 : ℂ) - (t : ℂ) ^ 2 / 2) *
@@ -259,9 +258,9 @@ private lemma inv_Gamma_eq_Gamma_one_sub_mul_sin {z : ℂ} (hz : ∀ m : ℕ, 1 
     rw [mul_inv_cancel₀ hGz, mul_div_assoc', ← mul_assoc, Complex.Gamma_mul_Gamma_one_sub,
       div_mul_cancel₀ _ hsin, div_self hpi]
 
-/-- **Lemma 3.1** (`\label{Series defn of Lambda_F}`, eq.
-`\eqref{Asymm fnal eqn for Dedekind zeta}`): asymmetric functional equation for $\zeta_K(s)$, valid
-for $s \in \mathbb{C} \setminus (\{0\} \cup \mathbb{Z}_{\ge 1})$. -/
+/-- **Lemma 3.1** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:381–387`, Eq. (3.3)):
+asymmetric functional equation for $\zeta_K(s)$, valid for
+$s \in \mathbb{C} \setminus (\{0\} \cup \mathbb{Z}_{\ge 1})$. -/
 theorem dedekindZetaCont_asymm_funcEq (K : Type*) [Field K] [NumberField K]
     {s : ℂ} (hs : ∀ n : ℕ, s ≠ (n : ℂ)) :
     dedekindZetaCont K s =

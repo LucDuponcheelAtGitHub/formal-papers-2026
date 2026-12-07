@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. N. Mooij, M. Baudena, A. S. von der
    Heydt, L. Miele, I. Kryven, "A dynamic mechanism for prevalence of triangles in competitive
-   networks", arXiv:2603.17584 (v1), https://arxiv.org/abs/2603.17584. Original paper copyright
+   networks", arXiv:2603.17584 (v2), https://arxiv.org/abs/2603.17584. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Logic.Relation
 
 This module formalizes the clustering optimization problem, degree-preserving perpendicular and
 crosswise double-edge-swap rewiring operations (and their full switch-graph irreducibility), and
-null-model excess statistics from Sections 2.2 and 2.3 of `arXiv:2603.17584v1`.
+null-model excess statistics from Sections 2.2 and 2.3 of `arXiv:2603.17584v2`.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Formalizes Section 2.2 (`\label{sec:numerical}`, Equations (6)–(7), `fig:rewir
 Greenhill's switch-connectivity theorem) and the statistical comparison definitions of Section 2.3
 (`\label{sec:real_world_networks}`) of M. N. Mooij, M. Baudena, A. S. von der Heydt, L. Miele,
 and I. Kryven, "A dynamic mechanism for prevalence of triangles in competitive networks",
-`arXiv:2603.17584v1`.
+`arXiv:2603.17584v2`.
 -/
 
 @[expose] public section
@@ -70,7 +70,7 @@ section ClusteringOptimization
 
 variable {V : Type*} [Fintype V]
 
-/-- Compatibility of `SimpleGraph.vertexClusteringCoeff` with Equation (6) of `arXiv:2603.17584v1`:
+/-- Compatibility of `SimpleGraph.vertexClusteringCoeff` with Equation (6) of `arXiv:2603.17584v2`:
 `C_i = 2 * T_i / (d_i * (d_i - 1))` for `d_i ≥ 2` and `0` for `d_i < 2`, where `T_i` is the number
 of edges in the neighborhood of `i`. -/
 theorem vertexClusteringCoeff_eq_paper_formula (G : SimpleGraph V) [DecidableRel G.Adj] (i : V) :
@@ -86,14 +86,14 @@ theorem vertexClusteringCoeff_eq_paper_formula (G : SimpleGraph V) [DecidableRel
     simp only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sub h1, Nat.cast_one]
   · exact G.vertexClusteringCoeff_eq_zero_of_degree_le_one (by omega)
 
-/-- Compatibility of `SimpleGraph.localClusteringCoeff` with Equation (6) of `arXiv:2603.17584v1`:
+/-- Compatibility of `SimpleGraph.localClusteringCoeff` with Equation (6) of `arXiv:2603.17584v2`:
 `C(G) = (∑ i, C_i) / n`. -/
 theorem localClusteringCoeff_eq_avg (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.localClusteringCoeff = (∑ i : V, G.vertexClusteringCoeff i) / (Fintype.card V : ℝ) :=
   SimpleGraph.localClusteringCoeff_def G
 
 /-- The set of all simple graphs on `V` sharing the exact degree sequence of `G` (Equation (7)
-in `arXiv:2603.17584v1`). -/
+in `arXiv:2603.17584v2`). -/
 def degreeConstrainedEnsemble (G : SimpleGraph V) [DecidableRel G.Adj] : Set (SimpleGraph V) :=
   {G' : SimpleGraph V | ∀ v : V, (G'.neighborSet v).ncard = G.degree v}
 
@@ -120,7 +120,7 @@ theorem finite_degreeConstrainedEnsemble (G : SimpleGraph V) [DecidableRel G.Adj
     (degreeConstrainedEnsemble G).Finite :=
   Set.toFinite _
 
-/-- Existence of a minimizer `arg min_{G'} C(G')` in Equation (7) of `arXiv:2603.17584v1`. -/
+/-- Existence of a minimizer `arg min_{G'} C(G')` in Equation (7) of `arXiv:2603.17584v2`. -/
 theorem exists_min_localClusteringCoeff_degreeConstrained (G : SimpleGraph V)
     [DecidableRel G.Adj] :
     ∃ G_min ∈ degreeConstrainedEnsemble G,
@@ -140,7 +140,7 @@ theorem exists_min_localClusteringCoeff_degreeConstrained (G : SimpleGraph V)
   obtain ⟨rfl⟩ := Subsingleton.elim instG' (Classical.decRel G'.Adj)
   exact h1
 
-/-- Existence of a maximizer `arg max_{G'} C(G')` in Equation (7) of `arXiv:2603.17584v1`. -/
+/-- Existence of a maximizer `arg max_{G'} C(G')` in Equation (7) of `arXiv:2603.17584v2`. -/
 theorem exists_max_localClusteringCoeff_degreeConstrained (G : SimpleGraph V)
     [DecidableRel G.Adj] :
     ∃ G_max ∈ degreeConstrainedEnsemble G,
@@ -209,7 +209,7 @@ section Rewiring
 variable {V : Type*}
 
 /-- Validity condition for a perpendicular double-edge-swap rewiring replacing `{i, j}` and
-`{k, l}` by `{i, k}` and `{j, l}` (`fig:rewire_method` in `arXiv:2603.17584v1`):
+`{k, l}` by `{i, k}` and `{j, l}` (`fig:rewire_method` in `arXiv:2603.17584v2`):
 `i, j, k, l` are pairwise distinct, `{i, j}` and `{k, l}` are edges, and `{i, k}` and `{j, l}`
 are non-edges. -/
 def IsValidPerpRewire (G : SimpleGraph V) (i j k l : V) : Prop :=
@@ -232,7 +232,7 @@ theorem isValidPerpRewire_iff (G : SimpleGraph V) (i j k l : V) :
   Iff.rfl
 
 /-- Validity condition for a crosswise double-edge-swap rewiring replacing `{i, j}` and
-`{k, l}` by `{i, l}` and `{j, k}` (`fig:rewire_method` in `arXiv:2603.17584v1`). -/
+`{k, l}` by `{i, l}` and `{j, k}` (`fig:rewire_method` in `arXiv:2603.17584v2`). -/
 def IsValidCrossRewire (G : SimpleGraph V) (i j k l : V) : Prop :=
   i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ j ≠ k ∧ j ≠ l ∧ k ≠ l ∧
     G.Adj i j ∧ G.Adj k l ∧ ¬ G.Adj i l ∧ ¬ G.Adj j k
@@ -1021,7 +1021,7 @@ private theorem perpRewireReachable_of_degree_eq_fin :
     rwa [hmap1, hmap2] at hreach'
 
 /-- **Irreducibility of the double-edge-swap switch graph** (Greenhill 2015, cited in Section 2.2
-of `arXiv:2603.17584v1`): any two finite simple graphs on `V` with the same degree sequence are
+of `arXiv:2603.17584v2`): any two finite simple graphs on `V` with the same degree sequence are
 reachable from one another by a finite sequence of valid perpendicular double-edge-swap rewirings.
 -/
 theorem perpRewireReachable_of_degree_eq {V : Type*} [Fintype V]
@@ -1070,7 +1070,7 @@ theorem ensembleMean_def {M : ℕ} (f : Fin M → ℝ) :
   rfl
 
 /-- Clustering excess `ΔC = C_real - C_conf` relative to a degree-preserving configuration-model
-ensemble (Section 2.3, `fig:real_world` in `arXiv:2603.17584v1`). -/
+ensemble (Section 2.3, `fig:real_world` in `arXiv:2603.17584v2`). -/
 noncomputable def clusteringExcess {M : ℕ} (cReal : ℝ) (cConf : Fin M → ℝ) : ℝ :=
   cReal - ensembleMean cConf
 
@@ -1080,7 +1080,7 @@ theorem clusteringExcess_def {M : ℕ} (cReal : ℝ) (cConf : Fin M → ℝ) :
   rfl
 
 /-- Critical coupling excess `Δτ_c = τ_{c,real} - τ_{c,conf}` relative to a degree-preserving
-configuration-model ensemble (Section 2.3, `fig:real_world` in `arXiv:2603.17584v1`). -/
+configuration-model ensemble (Section 2.3, `fig:real_world` in `arXiv:2603.17584v2`). -/
 noncomputable def criticalCouplingExcess {M : ℕ} (tauReal : ℝ) (tauConf : Fin M → ℝ) : ℝ :=
   tauReal - ensembleMean tauConf
 

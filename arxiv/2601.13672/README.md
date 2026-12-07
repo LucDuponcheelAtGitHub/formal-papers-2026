@@ -1,5 +1,7 @@
 # Formalization of *The norm of the Hilbert matrix operator on Bergman spaces* (`arXiv:2601.13672v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of Guanlong Bao, Liu Tian, and Hasi Wulan, *"The norm of the Hilbert matrix operator on Bergman spaces"* (`arXiv:2601.13672v1`, `BTW2026arXiv.tex`), verifying Karapetrović's conjecture $\|\mathcal{H}\|_{A_\alpha^p(\mathbb{D})} = \pi / \sin((\alpha + 2)\pi / p)$ on both the $\alpha(p)$-band and $p(\alpha)$-curve regions of the paper under standard Lean axioms.
 
 ## Formalization Notes

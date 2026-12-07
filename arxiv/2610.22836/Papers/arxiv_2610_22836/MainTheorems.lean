@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo Tan, Zhen Zhang, Qing-Long Zhou, "Metric
-   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v1),
+   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v2),
    https://arxiv.org/abs/2610.22836. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 This module combines all dyadic energy, Mellin localization, third-derivative frequency, and
 gap mean-square estimates to prove the three main theorems of Bo Tan, Zhen Zhang, and Qing-Long
 Zhou, *Metric Poissonian Pair Correlation Property Part 1: The Case $n + \log n$*
-(`arXiv:2610.22836v1`):
+(`arXiv:2610.22836v2`):
 
 1. **Proposition 3.1**:
    `Papers.arxiv_2610_22836.exists_mean_square_smoothPairCorrelation_le`, proving that for every

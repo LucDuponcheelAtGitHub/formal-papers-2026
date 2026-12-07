@@ -118,7 +118,7 @@ theorem EdgeEditCost.eval_of_mem_of_mem {G : SimpleGraph V} {H : SimpleGraph W}
     (he : e ∈ G.edgeSet) (hf : f ∈ H.edgeSet) :
     cE.eval e f = cE.sub e f := by
   classical
-  simp [EdgeEditCost.eval, he, hf]
+  exact (by simp [EdgeEditCost.eval, he, hf] : cE.eval e f = cE.sub e f)
 
 @[simp]
 theorem EdgeEditCost.eval_of_mem_of_notMem {G : SimpleGraph V} {H : SimpleGraph W}
@@ -126,7 +126,7 @@ theorem EdgeEditCost.eval_of_mem_of_notMem {G : SimpleGraph V} {H : SimpleGraph 
     (he : e ∈ G.edgeSet) (hf : f ∉ H.edgeSet) :
     cE.eval e f = cE.del e := by
   classical
-  simp [EdgeEditCost.eval, he, hf]
+  exact (by simp [EdgeEditCost.eval, he, hf] : cE.eval e f = cE.del e)
 
 @[simp]
 theorem EdgeEditCost.eval_of_notMem_of_mem {G : SimpleGraph V} {H : SimpleGraph W}
@@ -134,7 +134,7 @@ theorem EdgeEditCost.eval_of_notMem_of_mem {G : SimpleGraph V} {H : SimpleGraph 
     (he : e ∉ G.edgeSet) (hf : f ∈ H.edgeSet) :
     cE.eval e f = cE.ins f := by
   classical
-  simp [EdgeEditCost.eval, he, hf]
+  exact (by simp [EdgeEditCost.eval, he, hf] : cE.eval e f = cE.ins f)
 
 @[simp]
 theorem EdgeEditCost.eval_of_notMem_of_notMem {G : SimpleGraph V} {H : SimpleGraph W}
@@ -142,7 +142,7 @@ theorem EdgeEditCost.eval_of_notMem_of_notMem {G : SimpleGraph V} {H : SimpleGra
     (he : e ∉ G.edgeSet) (hf : f ∉ H.edgeSet) :
     cE.eval e f = 0 := by
   classical
-  simp [EdgeEditCost.eval, he, hf]
+  exact (by simp [EdgeEditCost.eval, he, hf] : cE.eval e f = 0)
 
 /-- For any non-edge `e ∉ E(G)`, the edit cost `cE.eval e f` depends only on `f` and equals
 `cE.insCost f`. -/
@@ -287,20 +287,17 @@ theorem nodeEditCost_eq_sum (cV : V → W → ℝ≥0) (φ : V ≃ W) :
 /-- Semantic sum formula for `edgeEditCost`. -/
 theorem edgeEditCost_eq_sum {G : SimpleGraph V} {H : SimpleGraph W}
     (cE : EdgeEditCost G H) (φ : V ≃ W) :
-    edgeEditCost cE φ = ∑ e ∈ potEdges V, cE.eval e (Sym2.map φ e) := by
-  rfl
+    edgeEditCost cE φ = ∑ e ∈ potEdges V, cE.eval e (Sym2.map φ e) := by rfl
 
 /-- Semantic additive split of `inducedEditCost`. -/
 theorem inducedEditCost_eq_add {G : SimpleGraph V} {H : SimpleGraph W}
     (cV : V → W → ℝ≥0) (cE : EdgeEditCost G H) (φ : V ≃ W) :
-    inducedEditCost cV cE φ = nodeEditCost cV φ + edgeEditCost cE φ := by
-  rfl
+    inducedEditCost cV cE φ = nodeEditCost cV φ + edgeEditCost cE φ := by rfl
 
 /-- Semantic infimum formula for `ged`. -/
 theorem ged_eq_iInf (G : SimpleGraph V) (H : SimpleGraph W)
     (cV : V → W → ℝ≥0) (cE : EdgeEditCost G H) :
-    ged G H cV cE = ⨅ φ : V ≃ W, inducedEditCost cV cE φ := by
-  rfl
+    ged G H cV cE = ⨅ φ : V ≃ W, inducedEditCost cV cE φ := by rfl
 
 /-- `ged` is invariant under relabeling vertices of `G` and `H` by equivalences `eV` and `eW`. -/
 theorem ged_comap_equiv {V' W' : Type*} [Fintype V']
@@ -352,7 +349,7 @@ theorem ged_comap_equiv {V' W' : Type*} [Fintype V']
 theorem ged_le_inducedEditCost {G : SimpleGraph V} {H : SimpleGraph W}
     (cV : V → W → ℝ≥0) (cE : EdgeEditCost G H) (φ : V ≃ W) :
     ged G H cV cE ≤ inducedEditCost cV cE φ :=
-  ciInf_le (OrderBot.bddBelow _) φ
+  ciInf_le (OrderBot.bddBelow (Set.range (inducedEditCost cV cE))) φ
 
 /-- Characterization of lower bounds on `ged` when `|V| = |W|`. -/
 theorem le_ged_iff [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W}

@@ -1,5 +1,7 @@
 # On the Rate of Convergence to Steady State in a Linear Chromatography Model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the rate of convergence to steady state in a linear chromatography
 model* (`arXiv:2605.15973v1`) by Joaquín Menacho, Marta Pellicer, and J. Solà-Morales. All
 definitions, lemmas, propositions, theorems, remarks, and repaired formalization notes counterexamples in

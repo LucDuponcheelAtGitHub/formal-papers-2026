@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoxuan Wang, Xinchen Du, Sen Na,
    "Inference of Online Newton Methods with Nesterov's Accelerated Sketching", arXiv:2604.23436
-   (v1), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 Formalizes Appendix B.6 Claim (c) (`appendix.tex:991, 1178–1237`), Theorem 4.3
 (`\label{thm:asymptotic_normality}`, `main.tex:454–467`), and Proposition 4.4
 (`\label{prop:covariance_comparison}`, `main.tex:469–495`, `appendix.tex:1390–1403`) of
-Wang–Du–Na (`arXiv:2604.23436v1`), proved under standard Lean axioms:
+Wang–Du–Na (`arXiv:2604.23436v2`), proved under standard Lean axioms:
 
 1. **Claim (c)** (`tendsto_measureReal_errorTermI3_zero`): $\mathcal{I}_{3,t} \xrightarrow{p} 0$.
 2. **Theorem 4.3** (`asymptotic_normality_onlineNewton`): $\Sigma^\star \succeq 0$, Lyapunov

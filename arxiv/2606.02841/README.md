@@ -1,14 +1,16 @@
 # Learning Coherent Representations: A Topological Approach to Interpretability
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, proofs, coherence regularizer objective, and
 interpretability metrics from `arXiv:2606.02841v1`.
 
 ## Formalization Notes
 
-Two mathematical statements in `main.tex` (`arXiv:2606.02841v1`) are
-not holding as written under the paper's standing assumptions. Both are repairable: for each
-item we commit a formal counterexample under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`) together with the sharp amended statement and all downstream results.
+Two mathematical statements in `main.tex` (`arXiv:2606.02841v1`) do not hold as written under
+the paper's standing assumptions. Both are repairable: for each item we provide a formal
+counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) together
+with the sharp amended statement and all downstream results.
 
 ### 1. Existence of Linear/Affine Extensions on Convex Hulls (Definition 3.4 & Remark 3.5)
 
@@ -49,21 +51,36 @@ item we commit a formal counterexample under standard Lean axioms (`propext`, `C
   `arXiv:2606.02841v1`.
 - **Source statement**: *"The result generalizes immediately to $K$-Lipschitz barycentric maps,
   yielding a $K\epsilon^{1/2}$-interleaving."*
-- **Issue**: When $K > 1$, the forward Lipschitz inequality yields
-  $\|\Phi(r_1) - \Phi(r_2)\|_2 \le 2(K t + \epsilon^{1/2})$, which scales the filtration parameter
-  $t$ multiplicatively by $K$ rather than shifting it additively by $K\epsilon^{1/2}$. Even when
-  $\epsilon = 0$ (so $K\epsilon^{1/2} = 0$), an additive $0$-interleaving need not exist.
-- **Formal counterexample**: In `Papers/arxiv_2606_02841/InterleavingTheorem.lean`, the $2 \times 4$
-  matrix `Papers.arxiv_2606_02841.remarkCounterexampleMatrix`
-  $= \begin{pmatrix} 1 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 \end{pmatrix}$ under $L^1$ normalization
-  satisfies all standing and local hypotheses: it is admissible
-  (`isAdmissibleMatrix_remarkCounterexampleMatrix`), $0$-coherent
-  (`isEpsCoherent_remarkCounterexampleMatrix`), and $\sqrt{2}$-Lipschitz
-  (`isBarycentricLipschitz_remarkCounterexampleMatrix`). Nevertheless,
-  `Papers.arxiv_2606_02841.counterexample_remark_kLipschitz_interleaving` proves under standard
-  Lean axioms that $\mathrm{VR}(\mathcal{R}, d_2)$ and $\mathrm{VR}(\mathcal{C}, d_2)$ admit no
-  $\delta$-interleaving for any $\delta < 1 - \sqrt{2}/2$ (in particular, not for
-  $\delta = K \epsilon^{1/2} = 0$).
+- **Issue**: Both branches $K > 1$ and $0 \le K < 1$ fail under the literal $K\epsilon^{1/2}$
+  additive interleaving formula:
+  1. When $K > 1$, the forward Lipschitz inequality yields
+     $\|\Phi(r_1) - \Phi(r_2)\|_2 \le 2(K t + \epsilon^{1/2})$, which scales the filtration parameter
+     $t$ multiplicatively by $K$ rather than shifting it additively by $K\epsilon^{1/2}$. Even when
+     $\epsilon = 0$ (so $K\epsilon^{1/2} = 0$), an additive $0$-interleaving need not exist.
+  2. When $0 \le K < 1$, the snapping and covering bounds in Propositions 3.9 and 3.10 still
+     contribute $\epsilon^{1/2}$ (not $K\epsilon^{1/2}$), so even when $K = 0$ and $\epsilon > 0$
+     an additive $0$-interleaving need not exist.
+- **Formal counterexamples**: In `Papers/arxiv_2606_02841/InterleavingTheorem.lean`:
+  1. For $K > 1$, the $2 \times 4$ matrix `Papers.arxiv_2606_02841.remarkCounterexampleMatrix`
+     $= \begin{pmatrix} 1 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 \end{pmatrix}$ under $L^1$ normalization
+     satisfies all standing and local hypotheses: it is admissible
+     (`isAdmissibleMatrix_remarkCounterexampleMatrix`), $0$-coherent
+     (`isEpsCoherent_remarkCounterexampleMatrix`), and $\sqrt{2}$-Lipschitz
+     (`isBarycentricLipschitz_remarkCounterexampleMatrix`). Nevertheless,
+     `Papers.arxiv_2606_02841.counterexample_remark_kLipschitz_interleaving` proves under standard
+     Lean axioms that $\mathrm{VR}(\mathcal{R}, d_2)$ and $\mathrm{VR}(\mathcal{C}, d_2)$ admit no
+     $\delta$-interleaving for any $\delta < 1 - \sqrt{2}/2$ (in particular, not for
+     $\delta = K \epsilon^{1/2} = 0$).
+  2. For $0 \le K < 1$, the $2 \times 2$ matrix
+     `Papers.arxiv_2606_02841.remarkZeroLipschitzCounterexampleMatrix`
+     $= \begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix}$ under $L^1$ normalization is admissible
+     (`isAdmissibleMatrix_remarkZeroLipschitzCounterexampleMatrix`), $(8/9)$-coherent
+     (`isEpsCoherent_remarkZeroLipschitzCounterexampleMatrix`), and $0$-Lipschitz
+     (`isBarycentricLipschitz_zero_remarkZeroLipschitzCounterexampleMatrix`), so
+     $K\epsilon^{1/2} = 0$, yet
+     `Papers.arxiv_2606_02841.counterexample_remark_kLipschitz_zero_interleaving` proves that
+     $\mathrm{VR}(\mathcal{R}, d_2)$ and $\mathrm{VR}(\mathcal{C}, d_2)$ admit no
+     $\delta$-interleaving for any $\delta < \sqrt{2}/4$ (in particular, not for $\delta = 0$).
 - **Adjusted formulations**:
   1. For $0 \le K \le 1$, $K$-Lipschitz barycentric maps are $1$-Lipschitz and yield an additive
      $\epsilon^{1/2}$-interleaving
@@ -83,16 +100,18 @@ item we commit a formal counterexample under standard Lean axioms (`propext`, `C
 - **Source**: https://arxiv.org/abs/2606.02841 (`arXiv:2606.02841v1`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
 All mathematical definitions, propositions, lemmas, theorems, algorithmic loss constructions, and
 interpretability metrics in `arXiv:2606.02841v1` (Sections 2--4, Section 5.1, and Appendices A, C,
 D, E, and F) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`), with no external axiom extensions. Two source discrepancies in Definition 3.4 /
-Remark 3.5 and Remark 3.13 are formally analyzed with counterexamples and adjusted formulations (see
-`## Formalization Notes`):
+`Quot.sound`), with no external axiom extensions. Explicit `[NeZero m]`, `[NeZero n]`,
+`[NeZero K]`, `2 ≤ K`, and positive-weight (`0 < a`) hypotheses make explicit the paper's
+implicit positive matrix dimensions, multi-component counts, and non-zero activation denominators.
+Two source discrepancies in Definition 3.4 / Remark 3.5 and Remark 3.13 are formally analyzed with
+counterexamples and adjusted formulations (see `## Formalization Notes`):
 
 1. **Core Definitions on Canonical Carriers** (`Defs.lean`):
    - Filtered simplicial complexes (`FilteredSimplicialComplex`), Vietoris--Rips complexes and
@@ -150,11 +169,13 @@ Remark 3.5 and Remark 3.13 are formally analyzed with counterexamples and adjust
    - Theorem 3.12 (`coherent_vietorisRips_areInterleaved`,
      `coherent_vietorisRips_areInterleaved_of_snappingMaps`,
      `coherent_vietorisRips_areInterleaved_of_affineExt`).
-   - Remark 3.13 formal counterexample (`counterexample_remark_kLipschitz_interleaving` on
-     `remarkCounterexampleMatrix`, disproving the literal additive $K\epsilon^{1/2}$-interleaving
-     claim for $K > 1$; see `## Formalization Notes`) and adjusted formulations for $0 \le K \le 1$
-     (`coherent_vietorisRips_areInterleaved_of_kLipschitz_le_one`) and $K \ge 1$
-     (`coherent_vietorisRips_areAffineInterleaved_of_kLipschitz`,
+   - Remark 3.13 formal counterexamples (`counterexample_remark_kLipschitz_interleaving` on
+     `remarkCounterexampleMatrix` for $K > 1$ and
+     `counterexample_remark_kLipschitz_zero_interleaving` on
+     `remarkZeroLipschitzCounterexampleMatrix` for $0 \le K < 1$, disproving the literal additive
+     $K\epsilon^{1/2}$-interleaving claim; see `## Formalization Notes`) and adjusted
+     formulations for $0 \le K \le 1$ (`coherent_vietorisRips_areInterleaved_of_kLipschitz_le_one`)
+     and $K \ge 1$ (`coherent_vietorisRips_areAffineInterleaved_of_kLipschitz`,
      `areAffineInterleaved_remarkCounterexampleMatrix`).
    - Concrete non-degenerate witnesses (`coherentWitnessMatrix` with $\epsilon = 3/2 > 0$,
      the identity matrix $I_n$ with $\epsilon = 0$, and the 2D softmax Proposition E.1 witness).
@@ -187,5 +208,5 @@ experimental evaluations and are outside the scope of mathematical formalization
 | Core structures & predicates | `Papers.arxiv_2606_02841.Defs` | `FilteredSimplicialComplex`, `vietorisRipsFiltration`, `InterleavingData`, `AffineInterleavingData`, `IsAdmissibleMatrix`, `IsProbVec`, `NormalizationKernel`, `IsAffineRowBarycenterExt`, `IsEpsCoherent`, `IsBarycentricLipschitz` |
 | Section 2, Appendix C, Appendix F | `Papers.arxiv_2606_02841.Preliminaries` | `contiguous_realizationMap_homotopic`, `metricAreInterleaved`, `finsetMetricAreInterleaved`, `finsetMetricAreAffineInterleaved`, `dowkerRowComplex`, `dowkerColComplex`, `iSup_dowkerColWitnessSubcomplex_eq` |
 | Section 3, Appendix D, Appendix E | `Papers.arxiv_2606_02841.CoherentMatrices` | `l1NormalizationKernel`, `softmaxNormalizationKernel`, `sqL1NormalizationKernel`, `isMinOn_rowFrechetObjective_colConvexHull`, `isBarycentricLipschitz_iff_exists_affine_lipschitzOn`, `not_exists_isAffineRowBarycenterExt_noAffineExtCounterexampleMatrix`, `norm_rowBarycenter_sub_colVec_snapping_le`, `norm_rowVec_sub_rowRoundtrip_le`, `norm_rowBarycenter_sub_le_of_kernelLipschitz`, `isKernelL2ToL1Lipschitz_softmax_two` |
-| Section 3 Theorem 3.12, Remark 3.13 & Appendix D | `Papers.arxiv_2606_02841.InterleavingTheorem` | `coherent_vietorisRips_areInterleaved`, `coherent_vietorisRips_areInterleaved_of_affineExt`, `counterexample_remark_kLipschitz_interleaving`, `coherent_vietorisRips_areInterleaved_of_kLipschitz_le_one`, `coherent_vietorisRips_areAffineInterleaved_of_kLipschitz`, `areInterleaved_coherentWitnessMatrix`, `areInterleaved_one` |
+| Section 3 Theorem 3.12, Remark 3.13 & Appendix D | `Papers.arxiv_2606_02841.InterleavingTheorem` | `coherent_vietorisRips_areInterleaved`, `coherent_vietorisRips_areInterleaved_of_affineExt`, `counterexample_remark_kLipschitz_interleaving`, `counterexample_remark_kLipschitz_zero_interleaving`, `coherent_vietorisRips_areInterleaved_of_kLipschitz_le_one`, `coherent_vietorisRips_areAffineInterleaved_of_kLipschitz`, `areInterleaved_coherentWitnessMatrix`, `areInterleaved_one` |
 | Section 4, Appendix A, Section 5.1 | `Papers.arxiv_2606_02841.AlgorithmAndMetrics` | `meanPairwiseRowDist`, `meanPairwiseColDist`, `rowCovering_eq_sq_norm_sub_two_inner_add_sum`, `topKMean`, `cohLoss`, `algCoh`, `cohLoss_unitScale_eq_zero_iff_isEpsCoherent`, `compScore`, `mrl`, `mrl180`, `isFeatureActive` |

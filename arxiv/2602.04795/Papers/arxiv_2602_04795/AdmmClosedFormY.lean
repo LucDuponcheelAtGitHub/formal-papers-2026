@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Vu Thanh, Nicolas Gillis,
-   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v1),
+   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v3),
    https://arxiv.org/abs/2602.04795. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.PosDef
 Formalization under standard Lean axioms of the closed-form spectral proximal update for the
 auxiliary symmetric matrix variable `Y` and the dual multiplier update in Section 3.2 of
 Olivier Vu Thanh and Nicolas Gillis,
-*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v1`).
+*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Olivier Vu Thanh and Nicolas Gillis,
 
 ## Source correspondence
 
-- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v1`, Section 3.2):
+- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v3`, Section 3.2):
   - Spectral log-det proximal operator and closed-form ADMM `Y`-update: `phiGammaPlus`,
     `PhiGammaPlus`, `posDef_PhiGammaPlus`, `PhiGammaPlus_mul_self_sub_mul`,
     `smul_inv_PhiGammaPlus`, `isStrictMinOn_logDetProx_PhiGammaPlus`, `admmYUpdate`,

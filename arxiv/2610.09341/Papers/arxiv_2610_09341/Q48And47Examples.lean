@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Lu, Kenneth R. Brown, "Building codes
-   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v1),
+   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v2),
    https://arxiv.org/abs/2610.09341. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2610_09341.SubspaceComplement
 # Worked Examples: `Q_{48}` Parameters, Transversal Pattern, and `[[47, 3, 3]]` Obstruction
 
 Formalizes the concrete code examples and Appendix C.5 computations of Lu and Brown
-(`arXiv:2610.09341v1`) using standard Lean axioms:
+(`arXiv:2610.09341v2`) using standard Lean axioms:
 
 1. **Worked Example and `Q_{48}` parameters (`\label{eq:exp-chiS}`, `\label{tab:exp-labelmap}`)**:
    connects `colIndicator_fg48Matrix_append` (`\chi_S(u, w) = w_1 + w_2 + w_1 w_2`) to the full
@@ -32,7 +32,7 @@ Formalizes the concrete code examples and Appendix C.5 computations of Lu and Br
    `\label{table:exp-block-weights}`, `IsSingleQubitTransversalCCZ`, `AdmitsTTdagCCZ`,
    `RealizesLogicalCCZ`, and single-qubit diagonal Clifford witness `q48CliffordCorrection`.
 3. **Example 3.7 (`\label{prop:exp-nonnative47}`)**:
-   Note that `arXiv:2610.09341v1` cites the `[[47, 3, 3]]` code of Jacinto et al.
+   Note that `arXiv:2610.09341v2` cites the `[[47, 3, 3]]` code of Jacinto et al.
    (`[jacintoCompactFactories2026]`) in Example 3.7 without printing its `9 \times 47` generator
    matrix in the source TeX. Here we formalize an explicit projective `s = 6` `[[47, 3, 3]]` CH
    witness (`p47Pts`, `s47Matrix`, `k47Matrix`, `q47CSSCode`) on the affine-4-flat complement
@@ -83,7 +83,7 @@ Formalizes the concrete code examples and Appendix C.5 computations of Lu and Br
 
 ## Source correspondence
 
-* `arXiv:2610.09341v1`:
+* `arXiv:2610.09341v2`:
   * Section 3.1 (`sections/expedited_criterion.tex`): `\label{eq:exp-graphind}`,
     `\label{eq:exp-chiS}`, `\label{tab:exp-labelmap}`.
   * Section 3.2 (`sections/expedited_criterion.tex`, lines 336–405): Example 3.7
@@ -1013,7 +1013,7 @@ private def k47Bool (i : Fin 3) (j : Fin 47) : Bool :=
 
 /-- The 47 nonzero points of the affine-4-flat complement
 `P = {v ∈ 𝔽₂⁶ \ {0} | ¬(v₀ = 1 ∧ v₁ = 1)}` used in the explicit `[[47, 3, 3]]` CH witness for
-Example 3.7 (`\label{prop:exp-nonnative47}`). Note that `arXiv:2610.09341v1` cites
+Example 3.7 (`\label{prop:exp-nonnative47}`). Note that `arXiv:2610.09341v2` cites
 `[jacintoCompactFactories2026]` for the `[[47, 3, 3]]` code without printing its `9 × 47` generator
 matrix in the source TeX. -/
 def p47Pts (j : Fin 47) : Fin 6 → ZMod 2 :=

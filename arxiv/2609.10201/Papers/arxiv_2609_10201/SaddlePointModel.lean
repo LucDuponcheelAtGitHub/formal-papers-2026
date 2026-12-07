@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Diana Vieira Fernandes and Carlos Santos Silva, "Distributed Vector Assembly via Selector-Anchored
-Diffusion with Local Innovation", arXiv:2609.10201 (v1), https://arxiv.org/abs/2609.10201v1.
+Diffusion with Local Innovation", arXiv:2609.10201 (v2), https://arxiv.org/abs/2609.10201v2.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Experiment C: Non-Potential Saddle-Point Outer Map on Unequal Blocks
 
 Formalizes Section VI.D (`subsec:exp_saddle`) and Appendix H.5 (`app:experiment_c_details`) of
-`arXiv:2609.10201v1` under standard Lean axioms, verifying the unequal block partition
+`arXiv:2609.10201v2` under standard Lean axioms, verifying the unequal block partition
 $(6, 3, 4, 3)$, minimum-hop-distance bus ownership, global Lipschitz continuity of the primal-dual
 saddle-point map, the two-time-scale small-gain condition ($q_{15} < 1$), and the non-existence of
 a scalar potential.
@@ -37,7 +37,7 @@ a scalar potential.
 
 ## Source correspondence
 
-- `arXiv_version_1.tex` (`arXiv:2609.10201v1`):
+- `arXiv_version_1.tex` (`arXiv:2609.10201v2`):
   Section VI.D (`subsec:exp_saddle`) and Appendix H.5 (`app:experiment_c_details`).
 
 ## Formalization Notes

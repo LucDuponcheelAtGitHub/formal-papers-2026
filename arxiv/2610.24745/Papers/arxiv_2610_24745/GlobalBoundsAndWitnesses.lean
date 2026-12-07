@@ -28,11 +28,11 @@ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Minimizing
 Formalization of Remark 1.10 (`\label{rem5}`) items (1) and (3) — uniform global gradient bounds
 under `O(·)` oscillation growth and nonexistence of entire solutions whenever `f(x₀, 0_{x₀}) ≠ 0`
 — together with end-to-end joint intended-domain instantiations on the concrete non-constant
-Euclidean PDE witnesses in regimes (i)–(v) for `arXiv:2610.24745v1` (*Interior gradient estimates
+Euclidean PDE witnesses in regimes (i)–(v) for `arXiv:2610.24745v2` (*Interior gradient estimates
 for mean curvature equations on Riemannian manifolds*, by Weiyang Li and Fanheng Xu), under
 standard Lean axioms.
 
-## Main declarations and source correspondence (`arXiv:2610.24745v1`)
+## Main declarations and source correspondence (`arXiv:2610.24745v2`)
 
 All declarations live in `Papers.«arxiv-2610.24745»`:
 - Remark 1.10(1) (`\label{rem5}` item (1), L1049–1081):

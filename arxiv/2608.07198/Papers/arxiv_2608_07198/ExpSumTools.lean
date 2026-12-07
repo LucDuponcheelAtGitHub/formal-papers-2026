@@ -15,12 +15,12 @@ public import PaperLib.NumberTheory.Analytic.FareyArcs.Defs
 public import PaperLib.NumberTheory.Analytic.FareyArcs.ReciprocalSum
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2608_07198.DivisorTools
 
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.NumberTheory.Harmonic.Bounds
+import Papers.arxiv_2608_07198.DivisorTools
 
 /-!
 # Exponential Sum Estimates and Dirichlet Rational Approximation

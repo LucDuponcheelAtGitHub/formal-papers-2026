@@ -45,39 +45,48 @@ Eltawil, *"Boosting Spectral Efficiency via Spatial Path Index Modulation in RIS
   `muRISVectorAsWritten_apply`, `muRISVectorRepaired`, `muRISVectorRepaired_apply`,
   `muRISQuadMatrix`, `muRISQuadMatrix_def`, `muRIS_quadForm_eq_normSq`,
   `muRIS_trace_outer_eq_quadForm`, `MURSINRThreshold`, `MURISQuadFeasible`, `MURISSDRFeasible`,
-  `muRIS_sinr_iff_quadFeasible`, `muRIS_sdr_equiv_sinr`, `muRIS_sdr_witness_two_by_two`.
+  `murISSDRFeasible_rank_eq_one`, `muRIS_sinr_iff_quadFeasible`, `muRIS_sdr_equiv_sinr`,
+  `muRIS_sdr_witness_two_by_two`.
 
 ## Source correspondence
 
 Corresponds to `p141_SPIM_IRS_v3_TWC_revision.tex`
 (`arXiv:2603.12619v1`):
-- Section V, Eq. (35)–(36) (`\label{sigModel_MU}`, L684–692), L706, and L1150–1152:
+- Section V, Eq. (35)–(36) (L684–692), L706, and L1150–1152:
   `HasCombinerConstantModulus`, `integral_normSq_combiner_noise_eq`, `muReceivedSignal`,
   `muBasebandSignal`, `muBasebandSignal_eq_signal_add_iui_add_noise`, `muSINR`, `muGamma`.
-- Section V, Lemma 3 (`\label{lemma3}`, Eq. (37) `\label{SE_7}`, L700–707) and Appendix C
-  Eq. (58)–(67) (`\label{proofT2}`, L1135–1190): `seSPIMMU`, `muAPMMI`, `muSpatialMIIntegrand`,
+- Section V, Lemma 3 (Eq. (37), L700–707) and Appendix C Eq. (58)–(67) (L1135–1190):
+  `seSPIMMU`, `muAPMMI`, `muSpatialMIIntegrand`,
   `muSpatialMIIntegrand_eq_logb_div`, `muSpatialMI`, `muSpatialMI_eq_integral_sub`,
   `muSpatialMI_ge_lowerBound`, `muTotalMIBound_add_bias_eq_seSPIMMU`,
   `seSPIMMU_le_total_mi_sub_bias`, `seSPIMMU_one_eq`.
-- Section V-A, Eq. (38)–(43) (`\label{channelModelsMU}`, L719–759):
+- Section V-A, Eq. (38)–(43) (L719–759):
   `muUplinkChannelBR`, `muUplinkChannelRU`, `muStackedChannelRU`, `muStackedPilotVec`,
   `muPilotBasisMatrix`, `muCollectedPilots`, `muStackedChannelRU_mulVec`,
   `muCollectedPilots_col_eq_sum`, `muDictionaryBS`, `muBlockSelectionMatrix`,
   `hasConstantModulus_muDictionaryBS_mul_blockSelection`, `muReceiverTopK_spec`.
-- Section V-B, Eq. (44)–(46) (`\label{opt_RIS_MU}`,
-  L764–791): `muRISVectorAsWritten`, `muRISVectorRepaired`, `dotProduct_muRISVectorRepaired`,
+- Section V-B, Eq. (44)–(46) (L764–791):
+  `muRISVectorAsWritten`, `muRISVectorRepaired`, `dotProduct_muRISVectorRepaired`,
   `muRISQuadMatrix`, `muRIS_quadForm_eq_normSq`, `muRIS_trace_outer_eq_quadForm`,
-  `MURSINRThreshold`, `MURISQuadFeasible`, `MURISSDRFeasible`, `muRIS_sinr_iff_quadFeasible`,
-  `muRIS_sdr_equiv_sinr`, `muRIS_sdr_witness_two_by_two`.
+  `MURSINRThreshold`, `MURISQuadFeasible`, `MURISSDRFeasible`, `murISSDRFeasible_rank_eq_one`,
+  `muRIS_sinr_iff_quadFeasible`, `muRIS_sdr_equiv_sinr`, `muRIS_sdr_witness_two_by_two`.
 
 ## Formalization Notes
 
-In Section V-B (L772–790), the quadratic reformulation Eq. (45) and SDR
-equivalence Eq. (46) exhibit three statement discrepancies:
-(1) `z_{u₁,u₂,i}` at L772 uses `H_{RU, u₂}` instead of `H_{RU, u₁}`,
-(2) `diag{c_{u₁,i}ᴴ H_{RU}} H_{BR} A_i b_{u₂,i}` yields `ψᵀ z` rather than `ψᴴ z` (missing
-conjugation on `z`), and (3) placing `+ σ_n²` inside `∑_{u' ≠ u}` gives `(U - 1) σ_n²` instead
-of `U σ_n²`. Using `muRISVectorRepaired` and `(U : ℝ) * σSq` restores `muRIS_sdr_equiv_sinr`.
+- **Multi-user RIS SDR (Section V-B, L772–790)**: the quadratic reformulation Eq. (45) and SDR
+  equivalence Eq. (46) exhibit three statement discrepancies:
+  (1) `z_{u₁,u₂,i}` at L772 uses `H_{RU, u₂}` instead of `H_{RU, u₁}`,
+  (2) `diag{c_{u₁,i}ᴴ H_{RU}} H_{BR} A_i b_{u₂,i}` yields `ψᵀ z` rather than `ψᴴ z` (missing
+  conjugation on `z`), and (3) placing `+ σ_n²` inside `∑_{u' ≠ u}` gives `(U - 1) σ_n²` instead
+  of `U σ_n²`. Using `muRISVectorRepaired` and `(U : ℝ) * σSq` restores `muRIS_sdr_equiv_sinr`.
+- **Unit symbol norm & SDR rank**: Section V-B (L772) drops the symbol scalars `s_{u'}` present in
+  Lemma 3 (L706) under the Section II unit-symbol-power convention (`‖s u'‖ = 1` in
+  `muRIS_sinr_iff_quadFeasible` and `muRIS_sdr_equiv_sinr`). In Eq. (46) (L788), `MURISSDRFeasible`
+  states `Θ.rank ≤ 1` so the equivalence holds uniformly for all `M : ℕ`, coinciding with
+  `Θ.rank = 1` for every `M ≥ 1` (`murISSDRFeasible_rank_eq_one`).
+- **Multi-user receiver metric (L758)**: the inline formula writes `|c̃_{u,i,ℓ} y_{u,i}|` without
+  the Hermitian transpose `ᴴ` shown in single-user Eq. (34) (L651); `muReceiverTopK_spec` uses
+  `receiverStrength` (`star c ⬝ᵥ y`).
 -/
 
 public section
@@ -98,7 +107,7 @@ variable {NBar N N_RF : ℕ}
 def HasCombinerConstantModulus {U : ℕ} (c : Fin U → Fin NBar → ℂ) : Prop :=
   ∀ (u : Fin U) (n : Fin NBar), ‖c u n‖ = (Real.sqrt NBar)⁻¹
 
-@[simp, grind =]
+@[grind =]
 theorem hasCombinerConstantModulus_iff {U : ℕ} (c : Fin U → Fin NBar → ℂ) :
     HasCombinerConstantModulus c ↔ ∀ (u : Fin U) (n : Fin NBar), ‖c u n‖ = (Real.sqrt NBar)⁻¹ :=
   Iff.rfl
@@ -643,7 +652,7 @@ def MURSINRThreshold (U S : ℕ) (σSq : ℝ) (c : Fin S → Fin U → Fin NBar 
   ∀ (i : Fin S) (u : Fin U), κ u ≤ muSINR U σSq (c i)
     (fun u' ↦ cascadedChannel (H_RU u') (risPhaseMatrixComplex v) H_BR) (A i) (b i) s u
 
-@[simp, grind =]
+@[grind =]
 theorem murSINRThreshold_iff (U S : ℕ) (σSq : ℝ) (c : Fin S → Fin U → Fin NBar → ℂ)
     (H_RU : Fin U → Matrix (Fin NBar) (Fin M) ℂ) (H_BR : Matrix (Fin M) (Fin N) ℂ)
     (A : Fin S → Matrix (Fin N) (Fin N_RF) ℂ) (b : Fin S → Fin U → Fin N_RF → ℂ)
@@ -666,7 +675,7 @@ def MURISQuadFeasible (U S : ℕ) (σSq : ℝ) (c : Fin S → Fin U → Fin NBar
     κ u * (∑ u' ∈ Finset.univ.erase u, (star v ⬝ᵥ Z u' *ᵥ v).re + (U : ℝ) * σSq) ≤
       (star v ⬝ᵥ Z u *ᵥ v).re
 
-@[simp, grind =]
+@[grind =]
 theorem muRISQuadFeasible_iff (U S : ℕ) (σSq : ℝ) (c : Fin S → Fin U → Fin NBar → ℂ)
     (H_RU : Fin U → Matrix (Fin NBar) (Fin M) ℂ) (H_BR : Matrix (Fin M) (Fin N) ℂ)
     (A : Fin S → Matrix (Fin N) (Fin N_RF) ℂ) (b : Fin S → Fin U → Fin N_RF → ℂ)
@@ -693,7 +702,7 @@ def MURISSDRFeasible (U S : ℕ) (σSq : ℝ) (c : Fin S → Fin U → Fin NBar 
       κ u * (∑ u' ∈ Finset.univ.erase u, (Z u' * Θ).trace.re + (U : ℝ) * σSq) ≤
         (Z u * Θ).trace.re
 
-@[simp, grind =]
+@[grind =]
 theorem muRISSDRFeasible_iff (U S : ℕ) (σSq : ℝ) (c : Fin S → Fin U → Fin NBar → ℂ)
     (H_RU : Fin U → Matrix (Fin NBar) (Fin M) ℂ) (H_BR : Matrix (Fin M) (Fin N) ℂ)
     (A : Fin S → Matrix (Fin N) (Fin N_RF) ℂ) (b : Fin S → Fin U → Fin N_RF → ℂ)
@@ -706,6 +715,29 @@ theorem muRISSDRFeasible_iff (U S : ℕ) (σSq : ℝ) (c : Fin S → Fin U → F
           κ u * (∑ u' ∈ Finset.univ.erase u, (Z u' * Θ).trace.re + (U : ℝ) * σSq) ≤
             (Z u * Θ).trace.re :=
   Iff.rfl
+
+/-- Whenever `0 < M`, unit-diagonal SDR feasibility implies exact rank `Θ.rank = 1`. -/
+theorem murISSDRFeasible_rank_eq_one (hM : 0 < M) {U S : ℕ} {σSq : ℝ}
+    {c : Fin S → Fin U → Fin NBar → ℂ} {H_RU : Fin U → Matrix (Fin NBar) (Fin M) ℂ}
+    {H_BR : Matrix (Fin M) (Fin N) ℂ} {A : Fin S → Matrix (Fin N) (Fin N_RF) ℂ}
+    {b : Fin S → Fin U → Fin N_RF → ℂ} {κ : Fin U → ℝ} {Θ : Matrix (Fin M) (Fin M) ℂ}
+    (h : MURISSDRFeasible U S σSq c H_RU H_BR A b κ Θ) : Θ.rank = 1 := by
+  let m₀ : Fin M := ⟨0, hM⟩
+  let v₀ : Fin M → ℂ := Θ.col m₀
+  have hv₀_ne : v₀ ≠ 0 := by
+    intro h0
+    have h1 : v₀ m₀ = 0 := congrFun h0 m₀
+    have h2 : v₀ m₀ = 1 := h.2.2.1 m₀
+    exact zero_ne_one (h1.symm.trans h2)
+  have hv₀_mem : v₀ ∈ LinearMap.range Θ.mulVecLin := by
+    rw [Matrix.range_mulVecLin]
+    exact Submodule.subset_span (Set.mem_range_self m₀)
+  have h1_le : 1 ≤ Θ.rank := by
+    calc 1 = Module.finrank ℂ (Submodule.span ℂ {v₀}) := (finrank_span_singleton hv₀_ne).symm
+      _ ≤ Module.finrank ℂ (LinearMap.range Θ.mulVecLin) :=
+            Submodule.finrank_mono (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hv₀_mem))
+      _ = Θ.rank := rfl
+  exact le_antisymm h.2.1 h1_le
 
 private lemma normSq_smul_eq_quadForm (v : Fin M → ℂ) (c : Fin NBar → ℂ)
     (H_RU : Matrix (Fin NBar) (Fin M) ℂ) (H_BR : Matrix (Fin M) (Fin N) ℂ)

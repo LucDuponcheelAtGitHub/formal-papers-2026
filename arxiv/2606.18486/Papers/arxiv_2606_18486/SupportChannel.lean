@@ -57,7 +57,7 @@ Separoid Information: Rate--Distortion Reconstruction of Convex Apartness Scenes
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.18486v1`), Sections 4, 7, and 8,
-  Equation `\label{eq:margin}`, and the Radon witness characterization in `\label{sec:objective}`.
+  Eq. (10) (`main.tex:426`), and the Radon witness characterization in Section 7 (`main.tex:461`).
 
 ## Formalization Notes
 
@@ -100,6 +100,13 @@ theorem vertex_mem_siteBody {E J : Type*} {d : ℕ} (V : PolytopeScene E J d)
 noncomputable def polytopeApartnessTable {E J : Type*} {d : ℕ} [Fintype E] [DecidableEq E]
     [Fintype J] [Nonempty J] (V : PolytopeScene E J d) : ApartnessTable E :=
   sceneApartnessTable fun e ↦ (siteBody V e : Set (EuclideanSpace ℝ (Fin d)))
+
+/-- Definitional unfolding of `polytopeApartnessTable`. -/
+theorem polytopeApartnessTable_def {E J : Type*} {d : ℕ} [Fintype E] [DecidableEq E]
+    [Fintype J] [Nonempty J] (V : PolytopeScene E J d) :
+    polytopeApartnessTable V =
+      sceneApartnessTable fun e ↦ (siteBody V e : Set (EuclideanSpace ℝ (Fin d))) := by
+  rw [polytopeApartnessTable]
 
 end PolytopeBodies
 
@@ -180,12 +187,26 @@ noncomputable def groupSupport {E J : Type*} {d : ℕ} (V : PolytopeScene E J d)
     (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   A.sup' hA fun a ↦ siteSupport V a u
 
+/-- Definitional unfolding of `groupSupport`. -/
+theorem groupSupport_def {E J : Type*} {d : ℕ} (V : PolytopeScene E J d)
+    [Fintype J] [Nonempty J] (A : Finset E) (hA : A.Nonempty)
+    (u : EuclideanSpace ℝ (Fin d)) :
+    groupSupport V A hA u = A.sup' hA fun a ↦ siteSupport V a u := by
+  rw [groupSupport]
+
 /-- Signed separation margin `s_{A,B}(u) = -h_A(u) - h_B(-u)` between non-empty site groups `A`
 and `B` along direction `u`. -/
 noncomputable def signedMargin {E J : Type*} {d : ℕ} (V : PolytopeScene E J d)
     [Fintype J] [Nonempty J] {A B : Finset E} (hA : A.Nonempty) (hB : B.Nonempty)
     (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   -groupSupport V A hA u - groupSupport V B hB (-u)
+
+/-- Definitional unfolding of `signedMargin`. -/
+theorem signedMargin_def {E J : Type*} {d : ℕ} (V : PolytopeScene E J d)
+    [Fintype J] [Nonempty J] {A B : Finset E} (hA : A.Nonempty) (hB : B.Nonempty)
+    (u : EuclideanSpace ℝ (Fin d)) :
+    signedMargin V hA hB u = -groupSupport V A hA u - groupSupport V B hB (-u) := by
+  rw [signedMargin]
 
 /-- Swapping the two groups and negating the direction leaves the signed margin invariant. -/
 theorem signedMargin_swap_neg {E J : Type*} {d : ℕ} (V : PolytopeScene E J d)

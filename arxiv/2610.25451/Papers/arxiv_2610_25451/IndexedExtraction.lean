@@ -10,46 +10,54 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_25451.BoundaryCycles
+public import Papers.arxiv_2610_25451.IndexedAlgebraic
+
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Indexed Boundary-Cycle Extraction Algorithm and Complexity
 
 Formalization of the four-stage indexed boundary-cycle extraction algorithm and its exact
-termination, unique cycle enumeration, and linear time and space bounds $O(n + b) = O(n)$ for
-$n = |R|$ selected cells and $b = |E_\partial(R)| \le 6n$ surviving boundary records.
+termination, ordered simple-cycle enumeration (up to cyclic rotation and reversal), and expected
+linear time and worst-case linear space bounds $O(n + b) = O(n)$ for $n = |R|$ selected cells
+and $b = |E_\partial(R)| \le 6n$ surviving boundary records.
 
 ## Main declarations
 
 - `toggleRecord`, `toggleCellRecords`, `indexedDictionaryStage`, `indexedDictionaryWithTrace`,
   `indexedDictionaryStage_eq_boundaryRecords`, `card_indexedDictionaryStage_le`,
-  `indexedDictionaryWithTrace_ops`, `indexedDictionaryWithTrace_peak`: Stages 1--2 (generating six
-  records per cell, maintaining a symmetric-difference dictionary keyed by four endpoint integers,
-  and recording executed operations and peak live dictionary cardinality).
-- `endpointIncidenceIndex`, `activeEndpoints`, `insertEdgeIncidence`, `buildEndpointIndex`,
-  `endpointIndexEntries`, `otherEndpoint`, `otherIncidentEdge`, `otherIncidentEdgeFromTable`:
-  Stage 3 (building the precomputed role-qualified endpoint incidence table of total size `2b`
-  in `2b` insertions, with unique continuation edge lookup).
-- `stepBoundaryEdgeFromTable`, `traceLoopWithTable`, `extractCyclesFromTable`,
-  `runIndexedExtractionPipeline`, `runIndexedExtraction`, `runIndexedExtraction_partition`,
-  `runIndexedExtraction_bijection_boundaryCycleDecomposition`, `indexedTotalOperations`,
-  `indexedPeakSpace`, `indexedTotalOperations_le_linear`, `indexedPeakSpace_le_linear`,
-  `extractIndexedCycles_terminates_and_exact`: Stage 4 and Theorem,
-  connecting Stages 1--4 end-to-end with genuine execution step and space counters and proving
-  termination, exact partitioning into `boundaryCycleDecomposition R`, and $O(n + b) = O(n)$
-  time and space bounds.
+  `indexedDictionaryWithTrace_ops`, `indexedDictionaryWithTrace_peak`: algebraic Stages 1--2
+  specification.
+- `endpointIncidenceIndex`, `insertEdgeIncidence`, `buildEndpointIndex`,
+  `endpointIndexEntries`, `otherIncidentEdge`, `otherIncidentEdgeFromTable`: algebraic Stage 3
+  specification and unique continuation edge lookup (building on `activeEndpoints`,
+  `otherEndpoint` from `HashExtraction`).
+- `stepBoundaryEdgeFromTable`, `traceLoopWithTable`, `traceIndexedCycle`,
+  `extractIndexedCycles`, `runIndexedExtraction`, `extractCyclesFromTable`: ordered Stage 4
+  cycle traversal outputting each cycle as an ordered `List EdgeRecord` forming an `IsCycle` walk
+  in `boundaryGraph R`, in exact bijection up to cyclic rotation and reversal (`CyclicRevEquiv`)
+  with `boundaryCycleDecomposition R`.
+- `runIndexedExtractionPipeline`, `indexedDictionaryOps`, `indexedIncidenceOps`,
+  `indexedTraversalOps`, `indexedTotalOperations`, `indexedPeakSpace`: computable 4-stage
+  hash-bucket pipeline tracking primitive operations and simultaneous live memory across all
+  stages.
+- `runIndexedExtractionPipeline_cycles_eq`, `indexedDictionaryOps_eq`, `indexedIncidenceOps_eq`,
+  `indexedTraversalOps_eq`, `indexedTotalOperations_eq`, `indexedTotalOperations_le_linear`,
+  `runIndexedExtractionPipeline_correct`, `indexedPeakSpace_le_linear`,
+  `indexedTotalOperations_expected_le_linear`, `exists_universalHashFamilies`,
+  `extractIndexedCycles_terminates_and_exact`: Theorem 8.1 establishing termination, ordered
+  cycle bijection up to cyclic rotation and reversal, exact collision-free and deterministic $O(n)$
+  space/operation bounds, and expected $O(n + b) = O(n)$ execution time under any universal hash
+  family (with an explicit Carter--Wegman instantiation).
 
 ## Source correspondence
 
-- `hexagones_boundary.tex` (`arXiv:2610.25451`), Section "Indexed
-  extraction and complexity": all declarations above.
-
-## Formalization Notes
-
-None.
+- `hexagones_boundary.tex` (`arXiv:2610.25451`), Section "Indexed extraction and complexity"
+  (Theorem 8.1): all declarations above.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_25451
 
@@ -61,7 +69,7 @@ def toggleRecord (S : Finset EdgeRecord) (e : EdgeRecord) : Finset EdgeRecord :=
   if e ∈ S then S.erase e else insert e S
 
 theorem toggleRecord_def (S : Finset EdgeRecord) (e : EdgeRecord) :
-    toggleRecord S e = if e ∈ S then S.erase e else insert e S := rfl
+    toggleRecord S e = if e ∈ S then S.erase e else insert e S := by rfl
 
 @[simp] theorem mem_toggleRecord_iff (S : Finset EdgeRecord) (e x : EdgeRecord) :
     x ∈ toggleRecord S e ↔ (x ∈ S ↔ x ≠ e) := by
@@ -82,7 +90,7 @@ theorem card_toggleRecord_le (S : Finset EdgeRecord) (e : EdgeRecord) :
   rw [toggleRecord_def]
   split_ifs with he
   · exact (Finset.card_erase_le).trans (Nat.le_succ _)
-  · exact (Finset.card_insert_le _ _).trans (by omega)
+  · exact (Finset.card_insert_le e S).trans (by omega)
 
 /-- Stage 1--2 processing of a single cell $(x, y)$: generate its six ordered records and toggle
 each in the symmetric-difference dictionary. -/
@@ -111,7 +119,7 @@ private lemma foldl_toggleRecord_of_nodup {L : List EdgeRecord} (hnd : L.Nodup)
   have hnd : ((List.finRange 6).map (cellRecord c.1 c.2)).Nodup :=
     (List.nodup_finRange 6).map (cellRecord_injective_side c.1 c.2)
   rw [hmap, foldl_toggleRecord_of_nodup hnd]
-  simp [mem_cellRecordsFinset_iff]
+  simp [mem_cellRecordsFinset_iff (e := x)]
 
 theorem card_toggleCellRecords_le (S : Finset EdgeRecord) (c : ℤ × ℤ) :
     (toggleCellRecords S c).card ≤ S.card + 6 := by
@@ -265,1221 +273,1192 @@ theorem indexedDictionaryWithTrace_peak (cells : List (ℤ × ℤ)) :
 
 end DictionaryCancellationStage
 
-section IncidenceIndexAndTraversal
+section ExecutablePipelineAndTheorem81
 
-/-- Stage 3 role-qualified endpoint incidence index mapping each role-qualified vertex $w$ to
-its incident surviving boundary records. -/
-def endpointIncidenceIndex (E : Finset EdgeRecord) (w : RoleVertex) : Finset EdgeRecord :=
-  E.filter fun e ↦ w ∈ edgeRecordSym2 e
-
-theorem endpointIncidenceIndex_def (E : Finset EdgeRecord) (w : RoleVertex) :
-    endpointIncidenceIndex E w = E.filter fun e ↦ w ∈ edgeRecordSym2 e := rfl
-
-/-- Active role-qualified endpoints appearing on at least one record in `E`. -/
-def activeEndpoints (E : Finset EdgeRecord) : Finset RoleVertex :=
-  E.biUnion fun e ↦ {pointVertex e.point, tailVertex e.tail}
-
-theorem mem_activeEndpoints_iff (E : Finset EdgeRecord) (w : RoleVertex) :
-    w ∈ activeEndpoints E ↔ ∃ e ∈ E, w ∈ edgeRecordSym2 e := by
-  simp only [activeEndpoints, Finset.mem_biUnion, Finset.mem_insert, Finset.mem_singleton,
-    mem_edgeRecordSym2_iff]
-
-/-- Single Stage 3 incidence-list insertion of edge `e` at endpoint `u`, incrementing executed
-insertions by `1`. -/
-def insertEndpointEntry (u : RoleVertex) (e : EdgeRecord)
-    (st : (RoleVertex → Finset EdgeRecord) × ℕ) : (RoleVertex → Finset EdgeRecord) × ℕ :=
-  (fun w ↦ if w = u then insert e (st.1 w) else st.1 w, st.2 + 1)
-
-/-- Insert surviving edge `e` into the incidence lists of both its point and tail vertices. -/
-def insertEdgeIncidence (e : EdgeRecord)
-    (st : (RoleVertex → Finset EdgeRecord) × ℕ) : (RoleVertex → Finset EdgeRecord) × ℕ :=
-  insertEndpointEntry (pointVertex e.point) e (insertEndpointEntry (tailVertex e.tail) e st)
-
-private lemma insertEdgeIncidence_fst_apply (e : EdgeRecord)
-    (st : (RoleVertex → Finset EdgeRecord) × ℕ) (w : RoleVertex) :
-    (insertEdgeIncidence e st).1 w =
-      if w ∈ edgeRecordSym2 e then insert e (st.1 w) else st.1 w := by
-  simp only [insertEdgeIncidence, insertEndpointEntry, mem_edgeRecordSym2_iff]
-  by_cases hp : w = pointVertex e.point <;> by_cases ht : w = tailVertex e.tail
-  · exfalso; exact pointVertex_ne_tailVertex e.point e.tail (hp.symm.trans ht)
-  · simp [hp]
-  · simp [ht]
-  · simp [hp, ht]
-
-/-- Left-commutativity of `insertEdgeIncidence` for `Multiset.foldr` over surviving edges. -/
-theorem insertEdgeIncidence_leftComm : LeftCommutative insertEdgeIncidence :=
-  ⟨fun e₁ e₂ st ↦ by
-    apply Prod.ext
-    · funext w
-      simp only [insertEdgeIncidence_fst_apply]
-      split_ifs with h1 h2 h2
-      · exact Finset.insert_comm e₁ e₂ (st.1 w)
-      · rfl
-      · rfl
-      · rfl
-    · simp only [insertEdgeIncidence, insertEndpointEntry]⟩
-
-/-- Stage 3 construction: fold over surviving records `E`, inserting each record into its two
-role-qualified endpoint lists and returning `(incidenceTable, executedInsertions)`. -/
-def buildEndpointIndex (E : Finset EdgeRecord) : (RoleVertex → Finset EdgeRecord) × ℕ :=
-  let _ := insertEdgeIncidence_leftComm
-  E.val.foldr insertEdgeIncidence (fun _ ↦ ∅, 0)
-
-theorem buildEndpointIndex_apply (E : Finset EdgeRecord) (w : RoleVertex) :
-    (buildEndpointIndex E).1 w = endpointIncidenceIndex E w := by
-  induction E using Finset.induction_on with
-  | empty => simp [buildEndpointIndex, endpointIncidenceIndex]
-  | @insert e E he ih =>
-    let _ := insertEdgeIncidence_leftComm
-    rw [buildEndpointIndex, Finset.insert_val_of_notMem he, Multiset.foldr_cons,
-      insertEdgeIncidence_fst_apply]
-    change (if w ∈ edgeRecordSym2 e then insert e ((buildEndpointIndex E).1 w)
-      else (buildEndpointIndex E).1 w) = endpointIncidenceIndex (insert e E) w
-    rw [ih, endpointIncidenceIndex_def, endpointIncidenceIndex_def]
-    ext x
-    by_cases hw : w ∈ edgeRecordSym2 e
-    · simp only [hw, ↓reduceIte, Finset.mem_insert, Finset.mem_filter]
-      exact ⟨by rintro (rfl | h); exacts [⟨Or.inl rfl, hw⟩, ⟨Or.inr h.1, h.2⟩],
-        by rintro ⟨rfl | h1, h2⟩; exacts [Or.inl rfl, Or.inr ⟨h1, h2⟩]⟩
-    · simp only [hw, ↓reduceIte, Finset.mem_filter, Finset.mem_insert]
-      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨Or.inr h1, h2⟩, fun ⟨h1, h2⟩ ↦
-        h1.elim (fun heq ↦ absurd (heq ▸ h2) hw) (fun hE ↦ ⟨hE, h2⟩)⟩
-
-theorem buildEndpointIndex_ops (E : Finset EdgeRecord) :
-    (buildEndpointIndex E).2 = 2 * E.card := by
-  induction E using Finset.induction_on with
-  | empty => simp [buildEndpointIndex]
-  | @insert e E he ih =>
-    let _ := insertEdgeIncidence_leftComm
-    rw [buildEndpointIndex, Finset.insert_val_of_notMem he, Multiset.foldr_cons]
-    have hstep : ∀ st : (RoleVertex → Finset EdgeRecord) × ℕ,
-        (insertEdgeIncidence e st).2 = st.2 + 2 := fun st ↦ by
-      simp [insertEdgeIncidence, insertEndpointEntry]
-    change (insertEdgeIncidence e (buildEndpointIndex E)).2 = 2 * (insert e E).card
-    rw [hstep, ih, Finset.card_insert_of_notMem he]
-    omega
-
-/-- Total number of stored entries across all active endpoint incidence lists of `E`. -/
-def endpointIndexEntries (E : Finset EdgeRecord) (tbl : RoleVertex → Finset EdgeRecord) : ℕ :=
-  ∑ w ∈ activeEndpoints E, (tbl w).card
-
-/-- Double counting proves the Stage 3 incidence table stores exact size `2 * E.card`. -/
-theorem endpointIndexEntries_buildEndpointIndex (E : Finset EdgeRecord) :
-    endpointIndexEntries E (buildEndpointIndex E).1 = 2 * E.card := by
-  classical
-  rw [endpointIndexEntries]
-  have hsum : ∑ w ∈ activeEndpoints E, ((buildEndpointIndex E).1 w).card =
-      ∑ w ∈ activeEndpoints E, ∑ e ∈ E, (if w ∈ edgeRecordSym2 e then 1 else 0) := by
-    refine Finset.sum_congr rfl fun w _ ↦ ?_
-    rw [buildEndpointIndex_apply, endpointIncidenceIndex_def, Finset.card_filter]
-  rw [hsum, Finset.sum_comm]
-  have hinner : ∀ e ∈ E,
-      (∑ w ∈ activeEndpoints E, if w ∈ edgeRecordSym2 e then 1 else 0) = 2 := by
-    intro e he
-    have hsub : ({pointVertex e.point, tailVertex e.tail} : Finset RoleVertex) ⊆
-        activeEndpoints E := by
-      intro w hw
-      rw [mem_activeEndpoints_iff]
-      exact ⟨e, he, (mem_edgeRecordSym2_iff w e).mpr (by simpa using hw)⟩
-    have hflt : (activeEndpoints E).filter (fun w ↦ w ∈ edgeRecordSym2 e) =
-        {pointVertex e.point, tailVertex e.tail} := by
-      ext w
-      rw [Finset.mem_filter, mem_edgeRecordSym2_iff]
-      constructor
-      · exact fun h ↦ by simpa using h.2
-      · intro hw
-        exact ⟨hsub hw, by simpa using hw⟩
-    rw [← Finset.sum_filter, hflt, Finset.sum_const, smul_eq_mul, mul_one,
-      Finset.card_pair (pointVertex_ne_tailVertex e.point e.tail)]
-  rw [Finset.sum_congr rfl hinner, Finset.sum_const, smul_eq_mul, mul_comm]
-
-/-- On $E = E_\partial(R)$, `endpointIncidenceIndex` coincides with `boundaryIncidentRecords R`. -/
-theorem endpointIncidenceIndex_eq_boundaryIncidentRecords (R : Finset (ℤ × ℤ)) (w : RoleVertex) :
-    endpointIncidenceIndex (boundaryRecords R) w = boundaryIncidentRecords R w := by
-  ext e
-  rw [endpointIncidenceIndex_def, Finset.mem_filter, mem_boundaryIncidentRecords_iff]
-
-/-- Every vertex has either `0` or `2` entries in `endpointIncidenceIndex (boundaryRecords R)`. -/
-theorem card_endpointIncidenceIndex_zero_or_two (R : Finset (ℤ × ℤ)) (w : RoleVertex) :
-    (endpointIncidenceIndex (boundaryRecords R) w).card = 0 ∨
-      (endpointIncidenceIndex (boundaryRecords R) w).card = 2 := by
-  rw [endpointIncidenceIndex_eq_boundaryIncidentRecords,
-    ← boundaryGraph_degree_eq_card_incidentRecords]
-  exact boundaryGraph_degree_zero_or_two R w
-
-/-- The opposite role-qualified endpoint of an `EdgeRecord` from vertex `w`. -/
-def otherEndpoint (e : EdgeRecord) (w : RoleVertex) : RoleVertex :=
-  if w = pointVertex e.point then tailVertex e.tail else pointVertex e.point
-
-theorem otherEndpoint_point (e : EdgeRecord) :
-    otherEndpoint e (pointVertex e.point) = tailVertex e.tail := by
-  simp [otherEndpoint]
-
-theorem otherEndpoint_tail (e : EdgeRecord) :
-    otherEndpoint e (tailVertex e.tail) = pointVertex e.point := by
-  simp [otherEndpoint, Ne.symm (pointVertex_ne_tailVertex e.point e.tail)]
-
-theorem otherEndpoint_mem_edgeRecordSym2 {e : EdgeRecord} {w : RoleVertex}
-    (hw : w ∈ edgeRecordSym2 e) :
-    otherEndpoint e w ∈ edgeRecordSym2 e ∧
-      s(w, otherEndpoint e w) = edgeRecordSym2 e := by
-  rw [mem_edgeRecordSym2_iff] at hw
-  rcases hw with rfl | rfl
-  · rw [otherEndpoint_point]
-    exact ⟨by simp, rfl⟩
-  · rw [otherEndpoint_tail]
-    exact ⟨by simp, by rw [edgeRecordSym2_def, Sym2.eq_swap]⟩
-
-/-- Query a prebuilt endpoint incidence table `tbl` for the other boundary record at vertex `w`
-distinct from `e`. -/
-noncomputable def otherIncidentEdgeFromTable (tbl : RoleVertex → Finset EdgeRecord)
-    (w : RoleVertex) (e : EdgeRecord) : EdgeRecord := by
-  classical
-  exact if h : ((tbl w).erase e).Nonempty then h.choose else e
-
-/-- The unique other incident boundary record at vertex `w` distinct from `e`. -/
-noncomputable def otherIncidentEdge (R : Finset (ℤ × ℤ)) (w : RoleVertex) (e : EdgeRecord) :
-    EdgeRecord :=
-  otherIncidentEdgeFromTable (endpointIncidenceIndex (boundaryRecords R)) w e
-
-theorem otherIncidentEdgeFromTable_buildEndpointIndex (R : Finset (ℤ × ℤ)) (w : RoleVertex)
-    (e : EdgeRecord) :
-    otherIncidentEdgeFromTable (buildEndpointIndex (boundaryRecords R)).1 w e =
-      otherIncidentEdge R w e := by
-  have hfun : (buildEndpointIndex (boundaryRecords R)).1 =
-      endpointIncidenceIndex (boundaryRecords R) :=
-    funext (buildEndpointIndex_apply (boundaryRecords R))
-  rw [otherIncidentEdge, hfun]
-
-/-- At any boundary vertex `w` incident to `e ∈ boundaryRecords R`, `otherIncidentEdge R w e` is
-the unique other boundary record incident to `w`. -/
-theorem otherIncidentEdge_spec {R : Finset (ℤ × ℤ)} {w : RoleVertex} {e : EdgeRecord}
-    (he : e ∈ boundaryRecords R) (hw : w ∈ edgeRecordSym2 e) :
-    otherIncidentEdge R w e ∈ boundaryRecords R ∧
-    w ∈ edgeRecordSym2 (otherIncidentEdge R w e) ∧
-    otherIncidentEdge R w e ≠ e ∧
-    ∀ e' ∈ boundaryRecords R, w ∈ edgeRecordSym2 e' → e' ≠ e →
-      e' = otherIncidentEdge R w e := by
-  classical
-  have hmem_idx : e ∈ endpointIncidenceIndex (boundaryRecords R) w := by
-    rw [endpointIncidenceIndex_def, Finset.mem_filter]; exact ⟨he, hw⟩
-  have hcard2 : (endpointIncidenceIndex (boundaryRecords R) w).card = 2 := by
-    rcases card_endpointIncidenceIndex_zero_or_two R w with h0 | h2
-    · exact absurd h0 (Finset.card_ne_zero.mpr ⟨e, hmem_idx⟩)
-    · exact h2
-  have herase_card : ((endpointIncidenceIndex (boundaryRecords R) w).erase e).card = 1 := by
-    rw [Finset.card_erase_of_mem hmem_idx, hcard2]
-  have hne : ((endpointIncidenceIndex (boundaryRecords R) w).erase e).Nonempty :=
-    Finset.card_pos.mp (by omega)
-  simp only [otherIncidentEdge, otherIncidentEdgeFromTable, hne, ↓reduceDIte]
-  have hch_mem : hne.choose ∈ endpointIncidenceIndex (boundaryRecords R) w :=
-    (Finset.mem_erase.mp hne.choose_spec).2
-  have hch_ne : hne.choose ≠ e := (Finset.mem_erase.mp hne.choose_spec).1
-  have hch_filt := Finset.mem_filter.mp hch_mem
-  refine ⟨hch_filt.1, hch_filt.2, hch_ne, fun e' he' hw' hne' ↦ ?_⟩
-  rw [Finset.card_eq_one] at herase_card
-  obtain ⟨u, hu⟩ := herase_card
-  have h1 : hne.choose ∈ ({u} : Finset EdgeRecord) := hu ▸ hne.choose_spec
-  have h2 : e' ∈ ({u} : Finset EdgeRecord) := by
-    rw [← hu, Finset.mem_erase, endpointIncidenceIndex_def, Finset.mem_filter]
-    exact ⟨hne', he', hw'⟩
-  rw [Finset.mem_singleton] at h1 h2
-  exact h2.trans h1.symm
-
-/-- Single directed boundary step querying a prebuilt endpoint table `tbl`. -/
-noncomputable def stepBoundaryEdgeFromTable (tbl : RoleVertex → Finset EdgeRecord)
-    (w : RoleVertex) (e : EdgeRecord) : RoleVertex × EdgeRecord :=
-  let w' := otherEndpoint e w
-  (w', otherIncidentEdgeFromTable tbl w' e)
-
-/-- Single directed boundary step in Stage 4: advance across edge `e` from vertex `w` to
-`w' = otherEndpoint e w`, then select `otherIncidentEdge R w' e`. -/
-noncomputable def stepBoundaryEdge (R : Finset (ℤ × ℤ)) (w : RoleVertex) (e : EdgeRecord) :
-    RoleVertex × EdgeRecord :=
-  stepBoundaryEdgeFromTable (endpointIncidenceIndex (boundaryRecords R)) w e
-
-theorem stepBoundaryEdgeFromTable_buildEndpointIndex (R : Finset (ℤ × ℤ)) (w : RoleVertex)
-    (e : EdgeRecord) :
-    stepBoundaryEdgeFromTable (buildEndpointIndex (boundaryRecords R)).1 w e =
-      stepBoundaryEdge R w e := by
-  simp only [stepBoundaryEdgeFromTable, stepBoundaryEdge,
-    otherIncidentEdgeFromTable_buildEndpointIndex]
-  rfl
-
-/-- Relationship between `stepBoundaryEdge` and `ProbabilityTheory.bdryNext` on dual boundary
-edges. -/
-theorem stepBoundaryEdge_eq_bdryNext_or_bdryPrev {R : Finset (ℤ × ℤ)}
-    {d : ProbabilityTheory.HexDirEdge}
-    (hd : d ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri)) :
-    stepBoundaryEdge R (roleVertexToHexVertexEquiv.symm d.1) (hexDirEdgeToBoundaryRecord d) =
-      (roleVertexToHexVertexEquiv.symm
-          (ProbabilityTheory.bdryNext (R.image staggeredToTri) d).1,
-        hexDirEdgeToBoundaryRecord
-          (ProbabilityTheory.bdryNext (R.image staggeredToTri) d)) := by
-  set D := R.image staggeredToTri
-  set e := hexDirEdgeToBoundaryRecord d
-  have heR : e ∈ boundaryRecords R := hexDirEdgeToBoundaryRecord_mem_boundaryRecords hd
-  have hsym := edgeRecordSym2_hexDirEdgeToBoundaryRecord hd
-  have hw0 : roleVertexToHexVertexEquiv.symm d.1 ∈ edgeRecordSym2 e := by
-    rw [hsym]; exact Sym2.mem_mk_left _ _
-  have hw1 : roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d) ∈
-      edgeRecordSym2 e := by
-    rw [hsym]; exact Sym2.mem_mk_right _ _
-  have hw_ne : roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d) ≠
-      roleVertexToHexVertexEquiv.symm d.1 := by
-    intro heq
-    have h1 := roleVertexToHexVertexEquiv.symm.injective heq
-    rw [ProbabilityTheory.hexTarget_def] at h1
-    exact ProbabilityTheory.hexGraph.loopless.irrefl d.1 ⟨d.2, h1⟩
-  have hother_w : otherEndpoint e (roleVertexToHexVertexEquiv.symm d.1) =
-      roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d) := by
-    obtain ⟨_, hseq⟩ := otherEndpoint_mem_edgeRecordSym2 hw0
-    rw [hsym, Sym2.eq_iff] at hseq
-    rcases hseq with ⟨_, h2⟩ | ⟨h1, _⟩
-    · exact h2
-    · exact absurd h1 hw_ne.symm
-  set d' := ProbabilityTheory.bdryNext D d
-  have hd' : d' ∈ ProbabilityTheory.bdryEdges D := ProbabilityTheory.bdryNext_mem hd
-  have he'R : hexDirEdgeToBoundaryRecord d' ∈ boundaryRecords R :=
-    hexDirEdgeToBoundaryRecord_mem_boundaryRecords hd'
-  have hsym' := edgeRecordSym2_hexDirEdgeToBoundaryRecord hd'
-  have hw1' : roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d) ∈
-      edgeRecordSym2 (hexDirEdgeToBoundaryRecord d') := by
-    rw [hsym', ← ProbabilityTheory.bdryNext_source D d]
-    exact Sym2.mem_mk_left _ _
-  have he'_ne : hexDirEdgeToBoundaryRecord d' ≠ e := by
-    intro heq
-    have hbij : (boundaryRecordEquivBdryEdges R).symm ⟨d', hd'⟩ =
-        (boundaryRecordEquivBdryEdges R).symm ⟨d, hd⟩ := Subtype.ext heq
-    have hd_eq : d' = d :=
-      congrArg Subtype.val ((boundaryRecordEquivBdryEdges R).symm.injective hbij)
-    have hsrc : (ProbabilityTheory.bdryNext D d).1 = d.1 := congrArg Prod.fst hd_eq
-    rw [ProbabilityTheory.bdryNext_source] at hsrc
-    exact hw_ne (congrArg roleVertexToHexVertexEquiv.symm hsrc)
-  obtain ⟨_, _, _, huniq⟩ := otherIncidentEdge_spec heR hw1
-  have h2 := huniq (hexDirEdgeToBoundaryRecord d') he'R hw1' he'_ne
-  rw [← ProbabilityTheory.bdryNext_source D d] at h2
-  rw [stepBoundaryEdge]
-  dsimp only [stepBoundaryEdgeFromTable]
-  rw [hother_w, ← ProbabilityTheory.bdryNext_source D d]
-  exact Prod.ext rfl h2.symm
-
-/-- Iterating `stepBoundaryEdge` for `k` steps starting at `d` follows `(bdryNext D)^[k] d`. -/
-theorem stepBoundaryEdge_iterate {R : Finset (ℤ × ℤ)} {d : ProbabilityTheory.HexDirEdge}
-    (hd : d ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri)) (k : ℕ) :
-    (fun p : RoleVertex × EdgeRecord ↦ stepBoundaryEdge R p.1 p.2)^[k]
-        (roleVertexToHexVertexEquiv.symm d.1, hexDirEdgeToBoundaryRecord d) =
-      (roleVertexToHexVertexEquiv.symm
-          ((ProbabilityTheory.bdryNext (R.image staggeredToTri))^[k] d).1,
-        hexDirEdgeToBoundaryRecord
-          ((ProbabilityTheory.bdryNext (R.image staggeredToTri))^[k] d)) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply']
-    exact stepBoundaryEdge_eq_bdryNext_or_bdryPrev (ProbabilityTheory.bdryNext_iterate_mem hd k)
-
-/-- Instrumented Stage 4 cycle trace querying prebuilt endpoint table `tbl`, returning
-`(tracedEdges, executedStepCount)`. -/
-noncomputable def traceLoopWithTable (tbl : RoleVertex → Finset EdgeRecord) (w₀ : RoleVertex) :
-    ℕ → RoleVertex × EdgeRecord → Finset EdgeRecord × ℕ
-  | 0, _ => (∅, 0)
-  | fuel + 1, (w, e) =>
-    let next := stepBoundaryEdgeFromTable tbl w e
-    if next.1 = w₀ then ({e}, 1)
-    else
-      let rest := traceLoopWithTable tbl w₀ fuel next
-      (insert e rest.1, rest.2 + 1)
-
-/-- Auxiliary loop tracing a Stage 4 boundary cycle starting from `(w₀, e₀)` via repeated
-`stepBoundaryEdge` steps until the starting vertex `w₀` is reached again (returning to the start
-without repeating `e₀`), bounded by `(boundaryRecords R).card + 1` steps for termination. -/
-noncomputable def traceLoopAux (R : Finset (ℤ × ℤ)) (w₀ : RoleVertex) (fuel : ℕ)
-    (p : RoleVertex × EdgeRecord) : Finset EdgeRecord :=
-  (traceLoopWithTable (endpointIncidenceIndex (boundaryRecords R)) w₀ fuel p).1
-
-/-- The set of surviving edge records traversed by one Stage 4 cycle trace from `e₀` by
-iterating `stepBoundaryEdge` from `(pointVertex e₀.point, e₀)` until returning to
-`pointVertex e₀.point`. -/
-noncomputable def traceIndexedCycleEdges (R : Finset (ℤ × ℤ)) (e₀ : EdgeRecord) :
-    Finset EdgeRecord := by
-  classical
-  exact if e₀ ∈ boundaryRecords R then
-    traceLoopAux R (pointVertex e₀.point) (boundaryRecords R).card (pointVertex e₀.point, e₀)
+/-- Unified end-to-end computable 4-stage indexed extraction pipeline using hash functions
+`hEdge` and `hVtx`, returning `(cycles, dictionaryOps, incidenceOps, traversalOps, peakSpace)`
+where `cycles : List (List EdgeRecord)` is the ordered list of traced cycles and `peakSpace`
+bounds simultaneous live entries across all active data structures in every stage. -/
+@[expose]
+def runIndexedExtractionPipeline (cells : List (ℤ × ℤ))
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    (hVtx : RoleVertex → Fin (hashBucketCount cells)) :
+    List (List EdgeRecord) × ℕ × ℕ × ℕ × ℕ :=
+  if cells.isEmpty then ([], 0, 0, 0, 0)
   else
-    ∅
+    let dictRes := dictStageHash hEdge cells
+    let idxRes := buildEndpointIndexHash hVtx dictRes.1
+    let cycRes := extractCyclesHash hEdge hVtx idxRes.1 dictRes.1
+    let peakSpace := max dictRes.2.2 (max idxRes.2.2 cycRes.2.2)
+    (cycRes.1, dictRes.2.1, idxRes.2.1, cycRes.2.1, peakSpace)
 
-private lemma stepBoundaryEdge_eq_bdryPrev_rev {R : Finset (ℤ × ℤ)}
-    {d : ProbabilityTheory.HexDirEdge}
-    (hd : d ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri)) :
-    stepBoundaryEdge R
-        (roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d))
-        (hexDirEdgeToBoundaryRecord d) =
-      (roleVertexToHexVertexEquiv.symm
-          (ProbabilityTheory.hexTarget
-            (ProbabilityTheory.bdryPrev (R.image staggeredToTri) d)),
-        hexDirEdgeToBoundaryRecord
-          (ProbabilityTheory.bdryPrev (R.image staggeredToTri) d)) := by
-  set D := R.image staggeredToTri
-  set e := hexDirEdgeToBoundaryRecord d
-  have heR : e ∈ boundaryRecords R := hexDirEdgeToBoundaryRecord_mem_boundaryRecords hd
-  have hsym := edgeRecordSym2_hexDirEdgeToBoundaryRecord hd
-  have hw_tgt : roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d) ∈
-      edgeRecordSym2 e := by
-    rw [hsym]; exact Sym2.mem_mk_right _ _
-  have hw_src : roleVertexToHexVertexEquiv.symm d.1 ∈ edgeRecordSym2 e := by
-    rw [hsym]; exact Sym2.mem_mk_left _ _
-  have hw_ne : roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d) ≠
-      roleVertexToHexVertexEquiv.symm d.1 := by
-    intro heq
-    have h1 := roleVertexToHexVertexEquiv.symm.injective heq
-    rw [ProbabilityTheory.hexTarget_def] at h1
-    exact ProbabilityTheory.hexGraph.loopless.irrefl d.1 ⟨d.2, h1⟩
-  have hother_w : otherEndpoint e
-      (roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d)) =
-      roleVertexToHexVertexEquiv.symm d.1 := by
-    obtain ⟨_, hseq⟩ := otherEndpoint_mem_edgeRecordSym2 hw_tgt
-    rw [hsym, Sym2.eq_iff] at hseq
-    rcases hseq with ⟨h1, _⟩ | ⟨_, h2⟩
-    · exact absurd h1 hw_ne
-    · exact h2
-  set d' := ProbabilityTheory.bdryPrev D d
-  have hd' : d' ∈ ProbabilityTheory.bdryEdges D := ProbabilityTheory.bdryPrev_mem hd
-  have he'R : hexDirEdgeToBoundaryRecord d' ∈ boundaryRecords R :=
-    hexDirEdgeToBoundaryRecord_mem_boundaryRecords hd'
-  have hsym' := edgeRecordSym2_hexDirEdgeToBoundaryRecord hd'
-  have hnext_d' : ProbabilityTheory.bdryNext D d' = d :=
-    ProbabilityTheory.bdryNext_bdryPrev hd
-  have htgt_d' : ProbabilityTheory.hexTarget d' = d.1 := by
-    rw [← ProbabilityTheory.bdryNext_source D d', hnext_d']
-  have hw_src' : roleVertexToHexVertexEquiv.symm d.1 ∈
-      edgeRecordSym2 (hexDirEdgeToBoundaryRecord d') := by
-    rw [hsym', ← htgt_d']
-    exact Sym2.mem_mk_right _ _
-  have he'_ne : hexDirEdgeToBoundaryRecord d' ≠ e := by
-    intro heq
-    have hbij : (boundaryRecordEquivBdryEdges R).symm ⟨d', hd'⟩ =
-        (boundaryRecordEquivBdryEdges R).symm ⟨d, hd⟩ := Subtype.ext heq
-    have hd_eq : d' = d :=
-      congrArg Subtype.val ((boundaryRecordEquivBdryEdges R).symm.injective hbij)
-    have hsrc : d'.1 = d.1 := congrArg Prod.fst hd_eq
-    rw [← htgt_d'] at hsrc
-    exact ProbabilityTheory.hexGraph.loopless.irrefl d'.1
-      ⟨d'.2, by rw [← ProbabilityTheory.hexTarget_def]; exact hsrc.symm⟩
-  obtain ⟨_, _, _, huniq⟩ := otherIncidentEdge_spec heR hw_src
-  have h2 := huniq (hexDirEdgeToBoundaryRecord d') he'R hw_src' he'_ne
-  rw [stepBoundaryEdge]
-  dsimp only [stepBoundaryEdgeFromTable]
-  rw [hother_w]
-  refine Prod.ext ?_ h2.symm
-  rw [htgt_d']
+/-- Stage 1--2 executed dictionary operation count from `runIndexedExtractionPipeline`. -/
+@[expose]
+def indexedDictionaryOps (cells : List (ℤ × ℤ))
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells)) : ℕ :=
+  if cells.isEmpty then 0 else (dictStageHash hEdge cells).2.1
 
-private lemma traceLoopWithTable_fuel_ge {R : Finset (ℤ × ℤ)} {d₀ : ProbabilityTheory.HexDirEdge}
-    (hd₀ : d₀ ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri))
-    {k : ℕ} (hk : ProbabilityTheory.bdryOrbitLen (R.image staggeredToTri) d₀ ≤ k) :
-    let D := R.image staggeredToTri
-    traceLoopWithTable (endpointIncidenceIndex (boundaryRecords R))
-        (roleVertexToHexVertexEquiv.symm d₀.1) k
-        (roleVertexToHexVertexEquiv.symm d₀.1, hexDirEdgeToBoundaryRecord d₀) =
-      ((bdryOrbitFinset D d₀).image hexDirEdgeToBoundaryRecord,
-        ProbabilityTheory.bdryOrbitLen D d₀) := by
-  intro D
-  set N := ProbabilityTheory.bdryOrbitLen D d₀
-  have hNpos : 0 < N := (ProbabilityTheory.bdryOrbitLen_spec hd₀).1
-  have hres : ∀ f : ℕ, ∀ m < N, N - m ≤ f →
-      traceLoopWithTable (endpointIncidenceIndex (boundaryRecords R))
-          (roleVertexToHexVertexEquiv.symm d₀.1) f
-          (roleVertexToHexVertexEquiv.symm ((ProbabilityTheory.bdryNext D)^[m] d₀).1,
-            hexDirEdgeToBoundaryRecord ((ProbabilityTheory.bdryNext D)^[m] d₀)) =
-        (((Finset.Ico m N).image fun j ↦
-            hexDirEdgeToBoundaryRecord ((ProbabilityTheory.bdryNext D)^[j] d₀)),
-          N - m) := by
-    intro f
-    induction f with
-    | zero => intro m hm hle; omega
-    | succ f ihf =>
-      intro m hm hle
-      dsimp only [traceLoopWithTable]
-      have hdm : (ProbabilityTheory.bdryNext D)^[m] d₀ ∈ ProbabilityTheory.bdryEdges D :=
-        ProbabilityTheory.bdryNext_iterate_mem hd₀ m
-      rw [show stepBoundaryEdgeFromTable (endpointIncidenceIndex (boundaryRecords R))
-            (roleVertexToHexVertexEquiv.symm ((ProbabilityTheory.bdryNext D)^[m] d₀).1)
-            (hexDirEdgeToBoundaryRecord ((ProbabilityTheory.bdryNext D)^[m] d₀)) =
-          stepBoundaryEdge R
-            (roleVertexToHexVertexEquiv.symm ((ProbabilityTheory.bdryNext D)^[m] d₀).1)
-            (hexDirEdgeToBoundaryRecord ((ProbabilityTheory.bdryNext D)^[m] d₀)) from rfl,
-        stepBoundaryEdge_eq_bdryNext_or_bdryPrev hdm]
-      have hstep : ProbabilityTheory.bdryNext D ((ProbabilityTheory.bdryNext D)^[m] d₀) =
-          (ProbabilityTheory.bdryNext D)^[m + 1] d₀ :=
-        (Function.iterate_succ_apply' (ProbabilityTheory.bdryNext D) m d₀).symm
-      rw [hstep]
-      by_cases hm1 : m + 1 = N
-      · have hend : ((ProbabilityTheory.bdryNext D)^[N] d₀).1 = d₀.1 := by
-          rw [(ProbabilityTheory.bdryOrbitLen_spec hd₀).2.1]
-        rw [hm1, hend]
-        simp only [↓reduceIte, Prod.mk.injEq]
-        refine ⟨?_, by omega⟩
-        ext x
-        simp only [Finset.mem_singleton, Finset.mem_image, Finset.mem_Ico]
-        constructor
-        · rintro rfl; exact ⟨m, by omega, rfl⟩
-        · rintro ⟨j, hj, rfl⟩; have hj_eq : j = m := by omega
-          subst hj_eq; rfl
-      · have hm1_lt : m + 1 < N := by omega
-        have hne : roleVertexToHexVertexEquiv.symm
-            ((ProbabilityTheory.bdryNext D)^[m + 1] d₀).1 ≠
-            roleVertexToHexVertexEquiv.symm d₀.1 := by
-          intro heq
-          have hsrc := roleVertexToHexVertexEquiv.symm.injective heq
-          have hdir := ProbabilityTheory.bdryEdges_source_inj
-            (ProbabilityTheory.bdryNext_iterate_mem hd₀ (m + 1)) hd₀ hsrc
-          have heq_idx : m + 1 = 0 := ProbabilityTheory.bdryOrbit_injOn hd₀
-            hm1_lt (Set.mem_Iio.mpr hNpos) (by simpa using hdir)
-          omega
-        simp only [hne, ↓reduceIte]
-        rw [ihf (m + 1) hm1_lt (by omega)]
-        refine Prod.ext ?_ (by omega)
-        ext x
-        simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_Ico]
-        constructor
-        · rintro (rfl | ⟨j, hj, rfl⟩)
-          · exact ⟨m, by omega, rfl⟩
-          · exact ⟨j, by omega, rfl⟩
-        · rintro ⟨j, hj, rfl⟩
-          rcases eq_or_lt_of_le hj.1 with rfl | hgt
-          · exact Or.inl rfl
-          · exact Or.inr ⟨j, by omega, rfl⟩
-  have hfin := hres k 0 hNpos (by omega)
-  simp only [Function.iterate_zero_apply, Nat.sub_zero, Nat.Ico_zero_eq_range] at hfin
-  rw [hfin, bdryOrbitFinset_def, Finset.image_image]
-  rfl
-
-private lemma traceLoopWithTable_fuel_ge_rev {R : Finset (ℤ × ℤ)}
-    {d₀ : ProbabilityTheory.HexDirEdge}
-    (hd₀ : d₀ ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri))
-    {k : ℕ} (hk : ProbabilityTheory.bdryOrbitLen (R.image staggeredToTri) d₀ ≤ k) :
-    let D := R.image staggeredToTri
-    traceLoopWithTable (endpointIncidenceIndex (boundaryRecords R))
-        (roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d₀)) k
-        (roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d₀),
-          hexDirEdgeToBoundaryRecord d₀) =
-      ((bdryOrbitFinset D d₀).image hexDirEdgeToBoundaryRecord,
-        ProbabilityTheory.bdryOrbitLen D d₀) := by
-  intro D
-  set N := ProbabilityTheory.bdryOrbitLen D d₀
-  have hNpos : 0 < N := (ProbabilityTheory.bdryOrbitLen_spec hd₀).1
-  have hNcyc : (ProbabilityTheory.bdryNext D)^[N] d₀ = d₀ :=
-    (ProbabilityTheory.bdryOrbitLen_spec hd₀).2.1
-  have hprev_mem : ∀ j : ℕ,
-      (ProbabilityTheory.bdryPrev D)^[j] d₀ ∈ ProbabilityTheory.bdryEdges D := by
-    intro j
-    induction j with
-    | zero => exact hd₀
-    | succ j ih => rw [Function.iterate_succ_apply']; exact ProbabilityTheory.bdryPrev_mem ih
-  have hprev_next : ∀ j ≤ N,
-      (ProbabilityTheory.bdryPrev D)^[j] d₀ = (ProbabilityTheory.bdryNext D)^[N - j] d₀ := by
-    intro j hj
-    induction j with
-    | zero => simp [hNcyc]
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', ih (Nat.le_of_succ_le hj)]
-      have hsucc : N - j = (N - (j + 1)) + 1 := by omega
-      rw [hsucc, Function.iterate_succ_apply', ProbabilityTheory.bdryPrev_bdryNext
-        (ProbabilityTheory.bdryNext_iterate_mem hd₀ (N - (j + 1)))]
-  have hres : ∀ f : ℕ, ∀ m < N, N - m ≤ f →
-      traceLoopWithTable (endpointIncidenceIndex (boundaryRecords R))
-          (roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d₀)) f
-          (roleVertexToHexVertexEquiv.symm
-              (ProbabilityTheory.hexTarget ((ProbabilityTheory.bdryPrev D)^[m] d₀)),
-            hexDirEdgeToBoundaryRecord ((ProbabilityTheory.bdryPrev D)^[m] d₀)) =
-        (((Finset.Ico m N).image fun j ↦
-            hexDirEdgeToBoundaryRecord ((ProbabilityTheory.bdryPrev D)^[j] d₀)),
-          N - m) := by
-    intro f
-    induction f with
-    | zero => intro m hm hle; omega
-    | succ f ihf =>
-      intro m hm hle
-      dsimp only [traceLoopWithTable]
-      rw [show stepBoundaryEdgeFromTable (endpointIncidenceIndex (boundaryRecords R))
-            (roleVertexToHexVertexEquiv.symm
-              (ProbabilityTheory.hexTarget ((ProbabilityTheory.bdryPrev D)^[m] d₀)))
-            (hexDirEdgeToBoundaryRecord ((ProbabilityTheory.bdryPrev D)^[m] d₀)) =
-          stepBoundaryEdge R
-            (roleVertexToHexVertexEquiv.symm
-              (ProbabilityTheory.hexTarget ((ProbabilityTheory.bdryPrev D)^[m] d₀)))
-            (hexDirEdgeToBoundaryRecord ((ProbabilityTheory.bdryPrev D)^[m] d₀)) from rfl,
-        stepBoundaryEdge_eq_bdryPrev_rev (hprev_mem m)]
-      have hstep : ProbabilityTheory.bdryPrev D ((ProbabilityTheory.bdryPrev D)^[m] d₀) =
-          (ProbabilityTheory.bdryPrev D)^[m + 1] d₀ :=
-        (Function.iterate_succ_apply' (ProbabilityTheory.bdryPrev D) m d₀).symm
-      rw [hstep]
-      by_cases hm1 : m + 1 = N
-      · have hprevN : (ProbabilityTheory.bdryPrev D)^[N] d₀ = d₀ := by
-          simpa using hprev_next N le_rfl
-        rw [hm1, hprevN]
-        simp only [↓reduceIte, Prod.mk.injEq]
-        refine ⟨?_, by omega⟩
-        ext x
-        simp only [Finset.mem_singleton, Finset.mem_image, Finset.mem_Ico]
-        constructor
-        · rintro rfl; exact ⟨m, by omega, rfl⟩
-        · rintro ⟨j, hj, rfl⟩; have hj_eq : j = m := by omega
-          subst hj_eq; rfl
-      · have hm1_lt : m + 1 < N := by omega
-        have hne : roleVertexToHexVertexEquiv.symm
-            (ProbabilityTheory.hexTarget ((ProbabilityTheory.bdryPrev D)^[m + 1] d₀)) ≠
-            roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d₀) := by
-          intro heq
-          have htgt := roleVertexToHexVertexEquiv.symm.injective heq
-          have hdm1 := hprev_mem (m + 1)
-          have hnext_eq :
-              (ProbabilityTheory.bdryNext D ((ProbabilityTheory.bdryPrev D)^[m + 1] d₀)).1 =
-                (ProbabilityTheory.bdryNext D d₀).1 := by
-            rw [ProbabilityTheory.bdryNext_source, ProbabilityTheory.bdryNext_source, htgt]
-          have hdir := ProbabilityTheory.bdryEdges_source_inj
-            (ProbabilityTheory.bdryNext_mem hdm1) (ProbabilityTheory.bdryNext_mem hd₀) hnext_eq
-          have hdir' : (ProbabilityTheory.bdryPrev D)^[m + 1] d₀ = d₀ := by
-            have h1 := congrArg (ProbabilityTheory.bdryPrev D) hdir
-            rwa [ProbabilityTheory.bdryPrev_bdryNext hdm1,
-              ProbabilityTheory.bdryPrev_bdryNext hd₀] at h1
-          rw [hprev_next (m + 1) (le_of_lt hm1_lt)] at hdir'
-          have h0 := (ProbabilityTheory.bdryOrbitLen_spec hd₀).1
-          have heq_idx : N - (m + 1) = 0 := ProbabilityTheory.bdryOrbit_injOn hd₀
-            (by omega : N - (m + 1) < N) (Set.mem_Iio.mpr h0) (by simpa using hdir')
-          omega
-        simp only [hne, ↓reduceIte]
-        rw [ihf (m + 1) hm1_lt (by omega)]
-        refine Prod.ext ?_ (by omega)
-        ext x
-        simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_Ico]
-        constructor
-        · rintro (rfl | ⟨j, hj, rfl⟩)
-          · exact ⟨m, by omega, rfl⟩
-          · exact ⟨j, by omega, rfl⟩
-        · rintro ⟨j, hj, rfl⟩
-          rcases eq_or_lt_of_le hj.1 with rfl | hgt
-          · exact Or.inl rfl
-          · exact Or.inr ⟨j, by omega, rfl⟩
-  have hfin := hres k 0 hNpos (by omega)
-  simp only [Function.iterate_zero_apply, Nat.sub_zero] at hfin
-  rw [hfin]
-  refine Prod.ext ?_ rfl
-  ext e
-  simp only [Finset.mem_image, Finset.mem_Ico, mem_bdryOrbitFinset_iff]
-  constructor
-  · rintro ⟨j, ⟨_, hjN⟩, rfl⟩
-    rw [hprev_next j (le_of_lt hjN)]
-    by_cases hj0 : j = 0
-    · subst hj0; rw [Nat.sub_zero, hNcyc]; exact ⟨d₀, ⟨0, hNpos, rfl⟩, rfl⟩
-    · exact ⟨(ProbabilityTheory.bdryNext D)^[N - j] d₀, ⟨N - j, by omega, rfl⟩, rfl⟩
-  · rintro ⟨d, ⟨i, hiN, rfl⟩, rfl⟩
-    by_cases hi0 : i = 0
-    · subst hi0; refine ⟨0, ⟨le_rfl, hNpos⟩, ?_⟩; simp
-    · refine ⟨N - i, ⟨Nat.zero_le _, by omega⟩, ?_⟩
-      rw [hprev_next (N - i) (by omega), Nat.sub_sub_self (le_of_lt hiN)]
-
-private lemma traceLoopWithTable_point_eq {R : Finset (ℤ × ℤ)} {e₀ : EdgeRecord}
-    (he₀ : e₀ ∈ boundaryRecords R) :
-    traceLoopWithTable (endpointIncidenceIndex (boundaryRecords R))
-        (pointVertex e₀.point) (boundaryRecords R).card (pointVertex e₀.point, e₀) =
-      ((bdryOrbitFinset (R.image staggeredToTri) (boundaryRecordToHexDirEdge R e₀)).image
-          hexDirEdgeToBoundaryRecord,
-        ProbabilityTheory.bdryOrbitLen (R.image staggeredToTri)
-          (boundaryRecordToHexDirEdge R e₀)) := by
-  classical
-  set D := R.image staggeredToTri
-  set d₀ := boundaryRecordToHexDirEdge R e₀
-  have hd₀ : d₀ ∈ ProbabilityTheory.bdryEdges D := boundaryRecordToHexDirEdge_mem_bdryEdges he₀
-  have hsub : bdryOrbitFinset D d₀ ⊆ ProbabilityTheory.bdryEdges D :=
-    bdryOrbitFinset_subset_bdryEdges hd₀
-  have hN_card : ProbabilityTheory.bdryOrbitLen D d₀ = (bdryOrbitFinset D d₀).card := by
-    rw [bdryOrbitFinset_def, Finset.card_image_of_injOn]
-    · simp
-    · intro i hi j hj heq
-      rw [Finset.mem_coe, Finset.mem_range] at hi hj
-      exact ProbabilityTheory.bdryOrbit_injOn hd₀ hi hj heq
-  have hcard_le : ProbabilityTheory.bdryOrbitLen D d₀ ≤ (boundaryRecords R).card := by
-    rw [hN_card]
-    calc (bdryOrbitFinset D d₀).card ≤ (ProbabilityTheory.bdryEdges D).card :=
-          Finset.card_le_card hsub
-      _ = (boundaryRecords R).card := (Fintype.card_coe _ ▸ Fintype.card_coe _ ▸
-          Fintype.card_congr (boundaryRecordEquivBdryEdges R).symm)
-  have he₀_eq : hexDirEdgeToBoundaryRecord d₀ = e₀ :=
-    congrArg Subtype.val ((boundaryRecordEquivBdryEdges R).left_inv ⟨e₀, he₀⟩)
-  have hsym := edgeRecordSym2_hexDirEdgeToBoundaryRecord hd₀
-  rw [he₀_eq] at hsym
-  have hpt : pointVertex e₀.point = roleVertexToHexVertexEquiv.symm d₀.1 ∨
-      pointVertex e₀.point = roleVertexToHexVertexEquiv.symm (ProbabilityTheory.hexTarget d₀) := by
-    have hmem : pointVertex e₀.point ∈ edgeRecordSym2 e₀ := by simp
-    rw [hsym, Sym2.mem_iff] at hmem
-    exact hmem
-  rcases hpt with hp | hp
-  · rw [hp, ← he₀_eq]
-    exact traceLoopWithTable_fuel_ge hd₀ hcard_le
-  · rw [hp, ← he₀_eq]
-    exact traceLoopWithTable_fuel_ge_rev hd₀ hcard_le
-
-theorem traceIndexedCycleEdges_eq_orbit {R : Finset (ℤ × ℤ)} {e₀ : EdgeRecord}
-    (he₀ : e₀ ∈ boundaryRecords R) :
-    traceIndexedCycleEdges R e₀ =
-      (bdryOrbitFinset (R.image staggeredToTri) (boundaryRecordToHexDirEdge R e₀)).image
-        hexDirEdgeToBoundaryRecord := by
-  simp only [traceIndexedCycleEdges, he₀, ↓reduceIte, traceLoopAux,
-    traceLoopWithTable_point_eq he₀]
-
-private lemma traceLoopWithTable_eq_orbit_and_card {R : Finset (ℤ × ℤ)} {e₀ : EdgeRecord}
-    (he₀ : e₀ ∈ boundaryRecords R) :
-    traceLoopWithTable (buildEndpointIndex (boundaryRecords R)).1
-        (pointVertex e₀.point) (boundaryRecords R).card (pointVertex e₀.point, e₀) =
-      (traceIndexedCycleEdges R e₀, (traceIndexedCycleEdges R e₀).card) := by
-  classical
-  have hfun : (buildEndpointIndex (boundaryRecords R)).1 =
-      endpointIncidenceIndex (boundaryRecords R) :=
-    funext (buildEndpointIndex_apply (boundaryRecords R))
-  set D := R.image staggeredToTri
-  set d₀ := boundaryRecordToHexDirEdge R e₀
-  have hd₀ : d₀ ∈ ProbabilityTheory.bdryEdges D := boundaryRecordToHexDirEdge_mem_bdryEdges he₀
-  have hsub : bdryOrbitFinset D d₀ ⊆ ProbabilityTheory.bdryEdges D :=
-    bdryOrbitFinset_subset_bdryEdges hd₀
-  have hN_card : ProbabilityTheory.bdryOrbitLen D d₀ = (bdryOrbitFinset D d₀).card := by
-    rw [bdryOrbitFinset_def, Finset.card_image_of_injOn]
-    · simp
-    · intro i hi j hj heq
-      rw [Finset.mem_coe, Finset.mem_range] at hi hj
-      exact ProbabilityTheory.bdryOrbit_injOn hd₀ hi hj heq
-  have himg_card : ((bdryOrbitFinset D d₀).image hexDirEdgeToBoundaryRecord).card =
-      ProbabilityTheory.bdryOrbitLen D d₀ := by
-    rw [Finset.card_image_of_injOn, ← hN_card]
-    intro d₁ hd₁ d₂ hd₂ heq
-    have h1 := hsub (Finset.mem_coe.mp hd₁)
-    have h2 := hsub (Finset.mem_coe.mp hd₂)
-    have hbij : (boundaryRecordEquivBdryEdges R).symm ⟨d₁, h1⟩ =
-        (boundaryRecordEquivBdryEdges R).symm ⟨d₂, h2⟩ := Subtype.ext heq
-    exact congrArg Subtype.val ((boundaryRecordEquivBdryEdges R).symm.injective hbij)
-  rw [hfun, traceLoopWithTable_point_eq he₀, traceIndexedCycleEdges_eq_orbit he₀, himg_card]
-
-theorem mem_traceIndexedCycleEdges_self {R : Finset (ℤ × ℤ)} {e₀ : EdgeRecord}
-    (he₀ : e₀ ∈ boundaryRecords R) :
-    e₀ ∈ traceIndexedCycleEdges R e₀ := by
-  rw [traceIndexedCycleEdges_eq_orbit he₀, Finset.mem_image]
-  refine ⟨boundaryRecordToHexDirEdge R e₀,
-    mem_bdryOrbitFinset_self (boundaryRecordToHexDirEdge_mem_bdryEdges he₀), ?_⟩
-  exact congrArg Subtype.val ((boundaryRecordEquivBdryEdges R).left_inv ⟨e₀, he₀⟩)
-
-theorem traceIndexedCycleEdges_subset {R : Finset (ℤ × ℤ)} {e₀ : EdgeRecord}
-    (he₀ : e₀ ∈ boundaryRecords R) :
-    traceIndexedCycleEdges R e₀ ⊆ boundaryRecords R := by
-  rw [traceIndexedCycleEdges_eq_orbit he₀]
-  intro e he
-  rw [Finset.mem_image] at he
-  obtain ⟨d, hd_orb, rfl⟩ := he
-  exact hexDirEdgeToBoundaryRecord_mem_boundaryRecords
-    (bdryOrbitFinset_subset_bdryEdges (boundaryRecordToHexDirEdge_mem_bdryEdges he₀) hd_orb)
-
-/-- Stage 4 outer loop: repeatedly select an unused boundary record, trace its simple cycle,
-mark all edges of that cycle used, and collect the traced cycles. -/
-noncomputable def extractIndexedCycles (R : Finset (ℤ × ℤ)) :
-    (U : Finset EdgeRecord) → U ⊆ boundaryRecords R → List (Finset EdgeRecord)
-  | U, hsub =>
-    if hU : U.Nonempty then
-      have he₀ : hU.choose ∈ boundaryRecords R := hsub hU.choose_spec
-      have _hlt : (U \ traceIndexedCycleEdges R hU.choose).card < U.card :=
-        Finset.card_lt_card
-          ⟨Finset.sdiff_subset, fun h ↦
-            (Finset.mem_sdiff.mp (h hU.choose_spec)).2 (mem_traceIndexedCycleEdges_self he₀)⟩
-      traceIndexedCycleEdges R hU.choose ::
-        extractIndexedCycles R (U \ traceIndexedCycleEdges R hU.choose)
-          (Finset.sdiff_subset.trans hsub)
-    else
-      []
-termination_by U => U.card
-
-/-- Complete Stage 4 cycle extraction starting from all surviving boundary records
-$E_\partial(R)$. -/
-noncomputable def runIndexedExtraction (R : Finset (ℤ × ℤ)) : List (Finset EdgeRecord) :=
-  extractIndexedCycles R (boundaryRecords R) Finset.Subset.rfl
-
-private lemma boundaryRecordToHexDirEdge_hexDirEdgeToBoundaryRecord {R : Finset (ℤ × ℤ)}
-    {d : ProbabilityTheory.HexDirEdge}
-    (hd : d ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri)) :
-    boundaryRecordToHexDirEdge R (hexDirEdgeToBoundaryRecord d) = d :=
-  congrArg Subtype.val ((boundaryRecordEquivBdryEdges R).right_inv ⟨d, hd⟩)
-
-theorem traceIndexedCycleEdges_eq_of_mem {R : Finset (ℤ × ℤ)} {e₀ e₁ : EdgeRecord}
-    (he₀ : e₀ ∈ boundaryRecords R) (he₁ : e₁ ∈ traceIndexedCycleEdges R e₀) :
-    traceIndexedCycleEdges R e₁ = traceIndexedCycleEdges R e₀ := by
-  have he₁R : e₁ ∈ boundaryRecords R := traceIndexedCycleEdges_subset he₀ he₁
-  rw [traceIndexedCycleEdges_eq_orbit he₀, Finset.mem_image] at he₁
-  obtain ⟨d, hd_orb, rfl⟩ := he₁
-  have hd₀ : boundaryRecordToHexDirEdge R e₀ ∈
-      ProbabilityTheory.bdryEdges (R.image staggeredToTri) :=
-    boundaryRecordToHexDirEdge_mem_bdryEdges he₀
-  have hd : d ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri) :=
-    bdryOrbitFinset_subset_bdryEdges hd₀ hd_orb
-  rw [traceIndexedCycleEdges_eq_orbit he₁R, traceIndexedCycleEdges_eq_orbit he₀,
-    boundaryRecordToHexDirEdge_hexDirEdgeToBoundaryRecord hd,
-    bdryOrbitFinset_eq_of_mem hd₀ hd_orb]
-
-theorem traceIndexedCycleEdges_disjoint_of_notMem {R : Finset (ℤ × ℤ)} {e₀ e₁ : EdgeRecord}
-    (he₀ : e₀ ∈ boundaryRecords R) (he₁ : e₁ ∈ boundaryRecords R)
-    (hnot : e₁ ∉ traceIndexedCycleEdges R e₀) :
-    Disjoint (traceIndexedCycleEdges R e₀) (traceIndexedCycleEdges R e₁) := by
-  rw [Finset.disjoint_left]
-  intro x hx₀ hx₁
-  have h0 := traceIndexedCycleEdges_eq_of_mem he₀ hx₀
-  have h1 := traceIndexedCycleEdges_eq_of_mem he₁ hx₁
-  have heq : traceIndexedCycleEdges R e₁ = traceIndexedCycleEdges R e₀ := h1.symm.trans h0
-  exact hnot (heq ▸ mem_traceIndexedCycleEdges_self he₁)
-
-private lemma extractIndexedCycles_spec (R : Finset (ℤ × ℤ))
-    (U : Finset EdgeRecord) (hsub : U ⊆ boundaryRecords R)
-    (hinv : ∀ e ∈ U, traceIndexedCycleEdges R e ⊆ U) :
-    (∀ C ∈ extractIndexedCycles R U hsub, C ⊆ U ∧ C.Nonempty ∧
-      ∀ e ∈ C, C = traceIndexedCycleEdges R e) ∧
-    (extractIndexedCycles R U hsub).Pairwise Disjoint ∧
-    ∀ e ∈ U, ∃! C ∈ extractIndexedCycles R U hsub, e ∈ C := by
-  induction hn : U.card using Nat.strong_induction_on generalizing U with
-  | ind m ih =>
-    unfold extractIndexedCycles
-    split_ifs with hU
-    · set e₀ := hU.choose
-      have he₀U : e₀ ∈ U := hU.choose_spec
-      have he₀R : e₀ ∈ boundaryRecords R := hsub he₀U
-      set C₀ := traceIndexedCycleEdges R e₀
-      have hC₀U : C₀ ⊆ U := hinv e₀ he₀U
-      have hC₀_ne : C₀.Nonempty := ⟨e₀, mem_traceIndexedCycleEdges_self he₀R⟩
-      set U' := U \ C₀
-      have hsub' : U' ⊆ boundaryRecords R := Finset.sdiff_subset.trans hsub
-      have hlt : U'.card < m := by
-        rw [← hn]
-        exact Finset.card_lt_card
-          ⟨Finset.sdiff_subset, fun h ↦
-            (Finset.mem_sdiff.mp (h he₀U)).2 (mem_traceIndexedCycleEdges_self he₀R)⟩
-      have hinv' : ∀ x ∈ U', traceIndexedCycleEdges R x ⊆ U' := by
-        intro x hx
-        rw [Finset.mem_sdiff] at hx
-        intro y hy
-        rw [Finset.mem_sdiff]
-        refine ⟨hinv x hx.1 hy, fun hyC₀ ↦ ?_⟩
-        exact Finset.disjoint_left.mp
-          (traceIndexedCycleEdges_disjoint_of_notMem he₀R (hsub hx.1) hx.2) hyC₀ hy
-      obtain ⟨h1, h2, h3⟩ := ih U'.card hlt U' hsub' hinv' rfl
-      refine ⟨?_, ?_, ?_⟩
-      · intro C hC
-        rw [List.mem_cons] at hC
-        rcases hC with rfl | hC'
-        · exact ⟨hC₀U, hC₀_ne, fun e he ↦ (traceIndexedCycleEdges_eq_of_mem he₀R he).symm⟩
-        · obtain ⟨hsubC, hneC, horbC⟩ := h1 C hC'
-          exact ⟨hsubC.trans Finset.sdiff_subset, hneC, horbC⟩
-      · rw [List.pairwise_cons]
-        refine ⟨fun C hC ↦ Finset.disjoint_left.mpr fun x hx₀ hxC ↦ ?_, h2⟩
-        exact (Finset.mem_sdiff.mp ((h1 C hC).1 hxC)).2 hx₀
-      · intro e heU
-        by_cases heC₀ : e ∈ C₀
-        · refine ⟨C₀, ⟨List.mem_cons_self, heC₀⟩, ?_⟩
-          rintro C ⟨hC, heC⟩
-          rw [List.mem_cons] at hC
-          rcases hC with rfl | hC'
-          · rfl
-          · exact absurd heC₀ (Finset.mem_sdiff.mp ((h1 C hC').1 heC)).2
-        · have heU' : e ∈ U' := Finset.mem_sdiff.mpr ⟨heU, heC₀⟩
-          obtain ⟨C', ⟨hC'mem, heC'⟩, hC'uniq⟩ := h3 e heU'
-          refine ⟨C', ⟨List.mem_cons_of_mem _ hC'mem, heC'⟩, ?_⟩
-          rintro C ⟨hC, heC⟩
-          rw [List.mem_cons] at hC
-          rcases hC with rfl | hC''
-          · exact absurd heC heC₀
-          · exact hC'uniq C ⟨hC'', heC⟩
-    · rw [Finset.not_nonempty_iff_eq_empty] at hU
-      subst hU
-      simp
-
-/-- **Stage 4 exact cycle partition**: `runIndexedExtraction R` terminates and partitions
-`boundaryRecords R` into nonempty, pairwise-disjoint edge-record sets. -/
-theorem runIndexedExtraction_partition (R : Finset (ℤ × ℤ)) :
-    (∀ C ∈ runIndexedExtraction R, C ⊆ boundaryRecords R ∧ C.Nonempty ∧
-      ∀ e ∈ C, C = traceIndexedCycleEdges R e) ∧
-    (runIndexedExtraction R).Pairwise Disjoint ∧
-    ∀ e ∈ boundaryRecords R, ∃! C ∈ runIndexedExtraction R, e ∈ C :=
-  extractIndexedCycles_spec R (boundaryRecords R) Finset.Subset.rfl
-    (fun _ he ↦ traceIndexedCycleEdges_subset he)
-
-/-- Surviving boundary edge-record set belonging to a cycle `c` in `boundaryGraph R`. -/
-noncomputable def cycleEdgeRecordSet (R : Finset (ℤ × ℤ))
-    (c : Σ w : RoleVertex, (boundaryGraph R).Walk w w) : Finset EdgeRecord := by
-  classical
-  exact (boundaryRecords R).filter fun e ↦ edgeRecordSym2 e ∈ c.2.edgeSet
-
-private lemma traceIndexedCycleEdges_eq_cycleEdgeRecordSet {R : Finset (ℤ × ℤ)} {e₀ : EdgeRecord}
-    (he₀ : e₀ ∈ boundaryRecords R) :
-    ∃! c ∈ boundaryCycleDecomposition R,
-      traceIndexedCycleEdges R e₀ = cycleEdgeRecordSet R c := by
-  classical
-  set D := R.image staggeredToTri
-  set d₀ := boundaryRecordToHexDirEdge R e₀
-  have hd₀ : d₀ ∈ ProbabilityTheory.bdryEdges D := boundaryRecordToHexDirEdge_mem_bdryEdges he₀
-  obtain ⟨rep, ⟨hrep_mem, hd₀_orb⟩, _⟩ := existsUnique_bdryOrbitRep_mem D hd₀
-  have hrep_bdry := bdryOrbitReps_mem_bdryEdges D hrep_mem
-  let c₀ : Σ w : RoleVertex, (boundaryGraph R).Walk w w :=
-    ⟨roleVertexToHexVertexEquiv.symm rep.1, boundaryWalkFromDirEdge R rep hrep_bdry⟩
-  have hc₀_mem : c₀ ∈ boundaryCycleDecomposition R := by
-    rw [boundaryCycleDecomposition_def, List.mem_map]
-    exact ⟨⟨rep, hrep_mem⟩, List.mem_attach _ _, rfl⟩
-  have horb_eq : bdryOrbitFinset D d₀ = bdryOrbitFinset D rep :=
-    bdryOrbitFinset_eq_of_mem hrep_bdry hd₀_orb
-  have hset_eq : traceIndexedCycleEdges R e₀ = cycleEdgeRecordSet R c₀ := by
-    ext e
-    rw [traceIndexedCycleEdges_eq_orbit he₀, Finset.mem_image, cycleEdgeRecordSet,
-      Finset.mem_filter]
-    dsimp only [c₀]
-    rw [boundaryWalkFromDirEdge_edgeSet_eq R rep hrep_bdry]
-    constructor
-    · rintro ⟨d, hd_orb, rfl⟩
-      rw [horb_eq] at hd_orb
-      exact ⟨hexDirEdgeToBoundaryRecord_mem_boundaryRecords
-        (bdryOrbitFinset_subset_bdryEdges hrep_bdry hd_orb), ⟨d, hd_orb, rfl⟩⟩
-    · rintro ⟨_, d, hd_orb, heq⟩
-      rw [← horb_eq] at hd_orb
-      exact ⟨d, hd_orb, edgeRecordSym2_injective heq⟩
-  refine ⟨c₀, ⟨hc₀_mem, hset_eq⟩, ?_⟩
-  rintro c ⟨hc_mem, hceq⟩
-  have he₀_c : edgeRecordSym2 e₀ ∈ c.2.edgeSet := by
-    have hmem : e₀ ∈ cycleEdgeRecordSet R c := hceq ▸ mem_traceIndexedCycleEdges_self he₀
-    rw [cycleEdgeRecordSet, Finset.mem_filter] at hmem
-    exact hmem.2
-  have he₀_c₀ : edgeRecordSym2 e₀ ∈ c₀.2.edgeSet := by
-    have hmem : e₀ ∈ cycleEdgeRecordSet R c₀ := hset_eq ▸ mem_traceIndexedCycleEdges_self he₀
-    rw [cycleEdgeRecordSet, Finset.mem_filter] at hmem
-    exact hmem.2
-  have hs : edgeRecordSym2 e₀ ∈ (boundaryGraph R).edgeSet := by
-    rw [boundaryGraph_def, SimpleGraph.edgeSet_fromEdgeSet]
-    exact ⟨⟨e₀, he₀, rfl⟩, not_isDiag_edgeRecordSym2 e₀⟩
-  exact (existsUnique_cycle_mem_edgeSet R hs).unique ⟨hc_mem, he₀_c⟩ ⟨hc₀_mem, he₀_c₀⟩
-
-private lemma exists_edge_mem_cycle {R : Finset (ℤ × ℤ)}
-    {c : Σ w : RoleVertex, (boundaryGraph R).Walk w w} (hc : c.2.IsCycle) :
-    ∃ s, s ∈ c.2.edges := by
-  have hpos := hc.three_le_length
-  rw [← SimpleGraph.Walk.length_edges] at hpos
-  cases he : c.2.edges with
-  | nil => rw [he] at hpos; simp at hpos
-  | cons s _ => exact ⟨s, by simp⟩
-
-/-- Every cycle extracted by `runIndexedExtraction R` corresponds uniquely to a simple cycle in
-`boundaryCycleDecomposition R`, and conversely. -/
-theorem runIndexedExtraction_bijection_boundaryCycleDecomposition (R : Finset (ℤ × ℤ)) :
-    (∀ C ∈ runIndexedExtraction R, ∃! c ∈ boundaryCycleDecomposition R,
-      C = cycleEdgeRecordSet R c) ∧
-    (∀ c ∈ boundaryCycleDecomposition R, ∃! C ∈ runIndexedExtraction R,
-      C = cycleEdgeRecordSet R c) := by
-  classical
-  obtain ⟨hpart_sub, _, hpart_uniq⟩ := runIndexedExtraction_partition R
-  have hfirst : ∀ C ∈ runIndexedExtraction R, ∃! c ∈ boundaryCycleDecomposition R,
-      C = cycleEdgeRecordSet R c := by
-    intro C hC
-    obtain ⟨hC_sub, ⟨e₀, he₀C⟩, hC_orb⟩ := hpart_sub C hC
-    have he₀R : e₀ ∈ boundaryRecords R := hC_sub he₀C
-    rw [hC_orb e₀ he₀C]
-    exact traceIndexedCycleEdges_eq_cycleEdgeRecordSet he₀R
-  refine ⟨hfirst, ?_⟩
-  intro c hc
-  obtain ⟨s, hs_mem⟩ := exists_edge_mem_cycle (boundaryCycleDecomposition_isCycle R c hc)
-  have hs_edgeSet : s ∈ c.2.edgeSet := SimpleGraph.Walk.mem_edgeSet.mpr hs_mem
-  have hs_graph : s ∈ (boundaryGraph R).edgeSet := c.2.edges_subset_edgeSet hs_mem
-  rw [boundaryGraph_def, SimpleGraph.edgeSet_fromEdgeSet] at hs_graph
-  rcases hs_graph.1 with ⟨e₀, he₀R, rfl⟩
-  obtain ⟨C₀, ⟨hC₀_mem, he₀C₀⟩, hC₀_uniq⟩ := hpart_uniq e₀ he₀R
-  obtain ⟨c', ⟨hc'mem, hC₀_c'⟩, _⟩ := hfirst C₀ hC₀_mem
-  have he₀_c' : edgeRecordSym2 e₀ ∈ c'.2.edgeSet := by
-    have hm : e₀ ∈ cycleEdgeRecordSet R c' := hC₀_c' ▸ he₀C₀
-    rw [cycleEdgeRecordSet, Finset.mem_filter] at hm
-    exact hm.2
-  have hceq : c' = c := (existsUnique_cycle_mem_edgeSet R
-    (c.2.edges_subset_edgeSet hs_mem)).unique ⟨hc'mem, he₀_c'⟩ ⟨hc, hs_edgeSet⟩
-  subst hceq
-  refine ⟨C₀, ⟨hC₀_mem, hC₀_c'⟩, ?_⟩
-  rintro C ⟨hC_mem, hC_c⟩
-  have he₀C : e₀ ∈ C := by
-    rw [hC_c, cycleEdgeRecordSet, Finset.mem_filter]
-    exact ⟨he₀R, hs_edgeSet⟩
-  exact hC₀_uniq C ⟨hC_mem, he₀C⟩
-
-/-- The number of cycles extracted by `runIndexedExtraction R` equals
-`(boundaryCycleDecomposition R).length`. -/
-theorem runIndexedExtraction_length_eq (R : Finset (ℤ × ℤ)) :
-    (runIndexedExtraction R).length = (boundaryCycleDecomposition R).length := by
-  classical
-  obtain ⟨hpart_sub, hpart_disj, _⟩ := runIndexedExtraction_partition R
-  obtain ⟨hfirst, hsecond⟩ := runIndexedExtraction_bijection_boundaryCycleDecomposition R
-  have hnd_run : (runIndexedExtraction R).Nodup := by
-    refine hpart_disj.imp_of_mem fun hC₁ _ hdisj heq ↦ ?_
-    subst heq
-    obtain ⟨e, he⟩ := (hpart_sub _ hC₁).2.1
-    exact Finset.disjoint_left.mp hdisj he he
-  have hnd_cyc : (boundaryCycleDecomposition R).Nodup := by
-    refine (boundaryCycleDecomposition_pairwise_disjoint_edges R).imp_of_mem
-      fun hc₁ _ hdisj heq ↦ ?_
-    subst heq
-    obtain ⟨s, hs⟩ := exists_edge_mem_cycle (boundaryCycleDecomposition_isCycle R _ hc₁)
-    exact Set.disjoint_left.mp hdisj (SimpleGraph.Walk.mem_edgeSet.mpr hs)
-      (SimpleGraph.Walk.mem_edgeSet.mpr hs)
-  have hle1 : (runIndexedExtraction R).length ≤ (boundaryCycleDecomposition R).length := by
-    rw [← List.toFinset_card_of_nodup hnd_run, ← List.toFinset_card_of_nodup hnd_cyc]
-    refine Finset.card_le_card_of_injOn (fun C ↦ if h : C ∈ runIndexedExtraction R then
-      (hfirst C h).choose else ⟨pointVertex (0, 0), .nil⟩) ?_ ?_
-    · intro C hC
-      have hC' : C ∈ runIndexedExtraction R := List.mem_toFinset.mp (Finset.mem_coe.mp hC)
-      simp only [hC', ↓reduceDIte, Finset.mem_coe, List.mem_toFinset]
-      exact (hfirst C hC').choose_spec.1.1
-    · intro C₁ hC₁ C₂ hC₂ heq
-      have hC₁' : C₁ ∈ runIndexedExtraction R := List.mem_toFinset.mp (Finset.mem_coe.mp hC₁)
-      have hC₂' : C₂ ∈ runIndexedExtraction R := List.mem_toFinset.mp (Finset.mem_coe.mp hC₂)
-      simp only [hC₁', hC₂', ↓reduceDIte] at heq
-      have h1 := (hfirst C₁ hC₁').choose_spec.1.2
-      have h2 := (hfirst C₂ hC₂').choose_spec.1.2
-      rw [heq] at h1
-      exact h1.trans h2.symm
-  have hle2 : (boundaryCycleDecomposition R).length ≤ (runIndexedExtraction R).length := by
-    rw [← List.toFinset_card_of_nodup hnd_cyc, ← List.toFinset_card_of_nodup hnd_run]
-    refine Finset.card_le_card_of_injOn (fun c ↦ if h : c ∈ boundaryCycleDecomposition R then
-      (hsecond c h).choose else ∅) ?_ ?_
-    · intro c hc
-      have hc' : c ∈ boundaryCycleDecomposition R := List.mem_toFinset.mp (Finset.mem_coe.mp hc)
-      simp only [hc', ↓reduceDIte, Finset.mem_coe, List.mem_toFinset]
-      exact (hsecond c hc').choose_spec.1.1
-    · intro c₁ hc₁ c₂ hc₂ heq
-      have hc₁' : c₁ ∈ boundaryCycleDecomposition R :=
-        List.mem_toFinset.mp (Finset.mem_coe.mp hc₁)
-      have hc₂' : c₂ ∈ boundaryCycleDecomposition R :=
-        List.mem_toFinset.mp (Finset.mem_coe.mp hc₂)
-      simp only [hc₁', hc₂', ↓reduceDIte] at heq
-      have h1 := (hsecond c₁ hc₁').choose_spec.1.2
-      have h2 := (hsecond c₂ hc₂').choose_spec.1.2
-      have hset : cycleEdgeRecordSet R c₁ = cycleEdgeRecordSet R c₂ :=
-        h1.symm.trans (heq.trans h2)
-      obtain ⟨s, hs⟩ := exists_edge_mem_cycle (boundaryCycleDecomposition_isCycle R c₁ hc₁')
-      have hs_graph : s ∈ (boundaryGraph R).edgeSet := c₁.2.edges_subset_edgeSet hs
-      rw [boundaryGraph_def, SimpleGraph.edgeSet_fromEdgeSet] at hs_graph
-      rcases hs_graph.1 with ⟨e₀, he₀R, rfl⟩
-      have he₀_1 : e₀ ∈ cycleEdgeRecordSet R c₁ := by
-        rw [cycleEdgeRecordSet, Finset.mem_filter]
-        exact ⟨he₀R, SimpleGraph.Walk.mem_edgeSet.mpr hs⟩
-      have he₀_2 : e₀ ∈ cycleEdgeRecordSet R c₂ := hset ▸ he₀_1
-      rw [cycleEdgeRecordSet, Finset.mem_filter] at he₀_2
-      exact (existsUnique_cycle_mem_edgeSet R (c₁.2.edges_subset_edgeSet hs)).unique
-        ⟨hc₁', SimpleGraph.Walk.mem_edgeSet.mpr hs⟩ ⟨hc₂', he₀_2.2⟩
-  exact le_antisymm hle1 hle2
-
-/-- Instrumented Stage 4 outer loop querying prebuilt endpoint table `tbl`, returning
-`(extractedCycles, executedTraversalAndMarkingOps)`. -/
-noncomputable def extractCyclesFromTable (tbl : RoleVertex → Finset EdgeRecord)
-    (maxFuel : ℕ) (U : Finset EdgeRecord) : List (Finset EdgeRecord) × ℕ :=
-  if hU : U.Nonempty then
-    let e₀ := hU.choose
-    let res := traceLoopWithTable tbl (pointVertex e₀.point) maxFuel (pointVertex e₀.point, e₀)
-    let stepOps := res.2 + res.1.card
-    let U' := if e₀ ∈ res.1 then U \ res.1 else U.erase e₀
-    have _hlt : U'.card < U.card := by
-      dsimp only [U']
-      split_ifs with hmem
-      · exact Finset.card_lt_card
-          ⟨Finset.sdiff_subset, fun h ↦ (Finset.mem_sdiff.mp (h hU.choose_spec)).2 hmem⟩
-      · exact Finset.card_erase_lt_of_mem hU.choose_spec
-    let tail := extractCyclesFromTable tbl maxFuel U'
-    (res.1 :: tail.1, stepOps + tail.2)
-  else
-    ([], 0)
-termination_by U.card
-
-private lemma extractCyclesFromTable_spec (R : Finset (ℤ × ℤ))
-    (U : Finset EdgeRecord) (hsub : U ⊆ boundaryRecords R)
-    (hinv : ∀ e ∈ U, traceIndexedCycleEdges R e ⊆ U) :
-    (extractCyclesFromTable (buildEndpointIndex (boundaryRecords R)).1
-        (boundaryRecords R).card U).1 = extractIndexedCycles R U hsub ∧
-    (extractCyclesFromTable (buildEndpointIndex (boundaryRecords R)).1
-        (boundaryRecords R).card U).2 = 2 * U.card ∧
-    ((extractCyclesFromTable (buildEndpointIndex (boundaryRecords R)).1
-        (boundaryRecords R).card U).1.map Finset.card).sum = U.card := by
-  induction hn : U.card using Nat.strong_induction_on generalizing U with
-  | ind m ih =>
-    unfold extractCyclesFromTable extractIndexedCycles
-    split_ifs with hU
-    · set e₀ := hU.choose
-      have he₀U : e₀ ∈ U := hU.choose_spec
-      have he₀R : e₀ ∈ boundaryRecords R := hsub he₀U
-      set C₀ := traceIndexedCycleEdges R e₀
-      have hloop := traceLoopWithTable_eq_orbit_and_card he₀R
-      have hmem : e₀ ∈ C₀ := mem_traceIndexedCycleEdges_self he₀R
-      have hC₀U : C₀ ⊆ U := hinv e₀ he₀U
-      set U' := U \ C₀
-      have hsub' : U' ⊆ boundaryRecords R := Finset.sdiff_subset.trans hsub
-      have hlt : U'.card < m := by
-        rw [← hn]
-        exact Finset.card_lt_card
-          ⟨Finset.sdiff_subset, fun h ↦ (Finset.mem_sdiff.mp (h he₀U)).2 hmem⟩
-      have hinv' : ∀ x ∈ U', traceIndexedCycleEdges R x ⊆ U' := by
-        intro x hx
-        rw [Finset.mem_sdiff] at hx
-        intro y hy
-        rw [Finset.mem_sdiff]
-        refine ⟨hinv x hx.1 hy, fun hyC₀ ↦ ?_⟩
-        exact Finset.disjoint_left.mp
-          (traceIndexedCycleEdges_disjoint_of_notMem he₀R (hsub hx.1) hx.2) hyC₀ hy
-      have htail := ih U'.card hlt U' hsub' hinv' rfl
-      have hcard_split : U'.card + C₀.card = U.card := by
-        rw [← Finset.card_union_of_disjoint disjoint_sdiff_self_left,
-          Finset.sdiff_union_of_subset hC₀U]
-      have hloop' :
-          traceLoopWithTable (buildEndpointIndex (boundaryRecords R)).1
-            (pointVertex e₀.point) (boundaryRecords R).card (pointVertex e₀.point, e₀) =
-          (C₀, C₀.card) := hloop
-      have hU'_eq : (if e₀ ∈
-          (traceLoopWithTable (buildEndpointIndex (boundaryRecords R)).1
-            (pointVertex e₀.point) (boundaryRecords R).card (pointVertex e₀.point, e₀)).1 then
-          U \ (traceLoopWithTable (buildEndpointIndex (boundaryRecords R)).1
-            (pointVertex e₀.point) (boundaryRecords R).card (pointVertex e₀.point, e₀)).1
-          else U.erase e₀) = U' := by
-        rw [hloop']
-        simp [hmem, U']
-      dsimp only
-      rw [hU'_eq, hloop']
-      dsimp only
-      refine ⟨congrArg (C₀ :: ·) htail.1, ?_, ?_⟩
-      · rw [htail.2.1]; omega
-      · simp only [List.map_cons, List.sum_cons, htail.2.2]; omega
-    · rw [Finset.not_nonempty_iff_eq_empty] at hU
-      subst hU
-      simp only [Finset.card_empty] at hn
-      subst hn
-      simp
-
-/-- Unified end-to-end 4-stage indexed extraction pipeline returning
-`(cycles, dictionaryOps, incidenceOps, traversalOps, peakSpace)` from a list of cells. -/
-noncomputable def runIndexedExtractionPipeline (cells : List (ℤ × ℤ)) :
-    List (Finset EdgeRecord) × ℕ × ℕ × ℕ × ℕ :=
-  let dictRes := indexedDictionaryWithTrace cells
-  let idxRes := buildEndpointIndex dictRes.1
-  let cycRes := extractCyclesFromTable idxRes.1 dictRes.1.card dictRes.1
-  let peakSpace :=
-    max dictRes.2.2
-      (endpointIndexEntries dictRes.1 idxRes.1 + (cycRes.1.map Finset.card).sum)
-  (cycRes.1, dictRes.2.1, idxRes.2, cycRes.2, peakSpace)
-
-/-- Stage 1--2 executed dictionary operation count from `indexedDictionaryWithTrace`. -/
-def indexedDictionaryOps (cells : List (ℤ × ℤ)) : ℕ :=
-  (indexedDictionaryWithTrace cells).2.1
-
-/-- Stage 3 executed endpoint-incidence insertion count from `buildEndpointIndex`. -/
-def indexedIncidenceOps (cells : List (ℤ × ℤ)) : ℕ :=
-  (buildEndpointIndex (indexedDictionaryWithTrace cells).1).2
+/-- Stage 3 executed endpoint-incidence insertion count from `runIndexedExtractionPipeline`. -/
+@[expose]
+def indexedIncidenceOps (cells : List (ℤ × ℤ))
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    (hVtx : RoleVertex → Fin (hashBucketCount cells)) : ℕ :=
+  if cells.isEmpty then 0 else (buildEndpointIndexHash hVtx (dictStageHash hEdge cells).1).2.1
 
 /-- Stage 4 executed boundary-cycle traversal and edge-marking count from
-`extractCyclesFromTable`. -/
-noncomputable def indexedTraversalOps (cells : List (ℤ × ℤ)) : ℕ :=
-  let dict := (indexedDictionaryWithTrace cells).1
-  (extractCyclesFromTable (buildEndpointIndex dict).1 dict.card dict).2
+`runIndexedExtractionPipeline`. -/
+@[expose]
+def indexedTraversalOps (cells : List (ℤ × ℤ))
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    (hVtx : RoleVertex → Fin (hashBucketCount cells)) : ℕ :=
+  if cells.isEmpty then 0
+  else
+    let surviving := (dictStageHash hEdge cells).1
+    let idxTbl := (buildEndpointIndexHash hVtx surviving).1
+    (extractCyclesHash hEdge hVtx idxTbl surviving).2.1
 
 /-- Total executed primitive operations across Stages 1--4 of `runIndexedExtractionPipeline`. -/
-noncomputable def indexedTotalOperations (cells : List (ℤ × ℤ)) : ℕ :=
-  indexedDictionaryOps cells + indexedIncidenceOps cells + indexedTraversalOps cells
+@[expose]
+def indexedTotalOperations (cells : List (ℤ × ℤ))
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    (hVtx : RoleVertex → Fin (hashBucketCount cells)) : ℕ :=
+  indexedDictionaryOps cells hEdge + indexedIncidenceOps cells hEdge hVtx +
+    indexedTraversalOps cells hEdge hVtx
 
-/-- Peak live entries across Stages 1--4 of `runIndexedExtractionPipeline` (max of live Stages 1--2
-dictionary peak and Stages 3--4 endpoint-index entries plus output cycle edges). -/
-noncomputable def indexedPeakSpace (cells : List (ℤ × ℤ)) : ℕ :=
-  (runIndexedExtractionPipeline cells).2.2.2.2
+/-- Peak simultaneous live space across Stages 1--4 of `runIndexedExtractionPipeline`. -/
+@[expose]
+def indexedPeakSpace (cells : List (ℤ × ℤ))
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    (hVtx : RoleVertex → Fin (hashBucketCount cells)) : ℕ :=
+  (runIndexedExtractionPipeline cells hEdge hVtx).2.2.2.2
 
-theorem runIndexedExtractionPipeline_cycles_eq {cells : List (ℤ × ℤ)} (hnd : cells.Nodup) :
-    (runIndexedExtractionPipeline cells).1 = runIndexedExtraction cells.toFinset := by
-  have hdict : (indexedDictionaryWithTrace cells).1 = boundaryRecords cells.toFinset := by
-    rw [indexedDictionaryWithTrace_fst, indexedDictionaryStage_eq_boundaryRecords hnd]
-  simp only [runIndexedExtractionPipeline, runIndexedExtraction]
-  rw [hdict]
-  exact (extractCyclesFromTable_spec cells.toFinset (boundaryRecords cells.toFinset)
-    Finset.Subset.rfl (fun _ he ↦ traceIndexedCycleEdges_subset he)).1
+private lemma stepBoundaryEdge_invariant {R : Finset (ℤ × ℤ)} {w : RoleVertex} {e : EdgeRecord}
+    (he : e ∈ boundaryRecords R) (hw : w ∈ edgeRecordSym2 e) :
+    (stepBoundaryEdge R w e).1 = otherEndpoint e w ∧
+    (stepBoundaryEdge R w e).2 ∈ boundaryRecords R ∧
+    otherEndpoint e w ∈ edgeRecordSym2 (stepBoundaryEdge R w e).2 ∧
+    (stepBoundaryEdge R w e).2 ≠ e := by
+  have hw' := (otherEndpoint_mem_edgeRecordSym2 hw).1
+  obtain ⟨h1, h2, h3, _⟩ := otherIncidentEdge_spec he hw'
+  rw [stepBoundaryEdge_fst, stepBoundaryEdge_snd]
+  exact ⟨rfl, h1, h2, h3⟩
 
-theorem indexedDictionaryOps_eq (cells : List (ℤ × ℤ)) :
-    indexedDictionaryOps cells = 6 * cells.length :=
-  indexedDictionaryWithTrace_ops cells
+private lemma extractCyclesHash_correct_and_bounds {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    (hne : cells ≠ [])
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    (hVtx : RoleVertex → Fin (hashBucketCount cells)) :
+    let R := cells.toFinset
+    let B := boundaryRecords R
+    let V₀ := activeEndpoints B
+    let surviving := (dictStageHash hEdge cells).1
+    let idxRes := buildEndpointIndexHash hVtx surviving
+    let cycRes := extractCyclesHash hEdge hVtx idxRes.1 surviving
+    (∀ C ∈ cycRes.1, ∃ e₀ ∈ B, C = traceIndexedCycle R e₀) ∧
+    (cycRes.1.map List.toFinset).Pairwise Disjoint ∧
+    (∀ x ∈ B, ∃! C ∈ cycRes.1, x ∈ C) ∧
+    cycRes.2.1 ≤ ∑ e ∈ B,
+      (2 * (B.filter fun e' ↦ hEdge e' = hEdge e).card +
+       (V₀.filter fun v' ↦ hVtx v' = hVtx (pointVertex e.point)).card +
+       (V₀.filter fun v' ↦ hVtx v' = hVtx (tailVertex e.tail)).card + 9) ∧
+    cycRes.2.2 ≤ 54 * cells.length := by
+  classical
+  let R := cells.toFinset
+  let B := boundaryRecords R
+  let V₀ := activeEndpoints B
+  let surviving := (dictStageHash hEdge cells).1
+  let idxRes := buildEndpointIndexHash hVtx surviving
+  have hsurv_nd : surviving.Nodup := dictStageHash_surviving_nodup hEdge cells
+  have hsurv_fin : surviving.toFinset = B := dictStageHash_surviving_toFinset hEdge hnd
+  have hsurv_len : surviving.length = B.card := dictStageHash_surviving_length hEdge hnd
+  have hidx_wf : idxRes.1.WellFormed hVtx := buildEndpointIndexHash_wellFormed hVtx hsurv_nd
+  have hidx_sub : idxRes.1.keyFinset ⊆ V₀ := by
+    rw [buildEndpointIndexHash_keyFinset hVtx hsurv_nd hsurv_fin]
+    exact Finset.Subset.rfl
+  have hidx_look : ∀ w, ((idxRes.1.lookupCost hVtx w).1.getD []).Nodup ∧
+      ((idxRes.1.lookupCost hVtx w).1.getD []).toFinset = B.filter fun e ↦ w ∈ edgeRecordSym2 e :=
+    buildEndpointIndexHash_lookup hVtx hsurv_nd hsurv_fin
+  have hloop_fn : ∀ e₀ ∈ B,
+      (traceLoopHash hVtx idxRes.1 (pointVertex e₀.point) surviving.length
+          (pointVertex e₀.point, e₀)).1 = traceIndexedCycle R e₀ ∧
+      (traceLoopHash hVtx idxRes.1 (pointVertex e₀.point) surviving.length
+          (pointVertex e₀.point, e₀)).2 ≤
+        ((traceIndexedCycle R e₀).map fun x ↦
+          (V₀.filter fun v' ↦ hVtx v' = hVtx (pointVertex x.point)).card +
+          (V₀.filter fun v' ↦ hVtx v' = hVtx (tailVertex x.tail)).card + 5).sum := by
+    intro e₀ he₀
+    have hspec := traceLoopHash_eq_and_cost_le hVtx R V₀ idxRes.1 hidx_wf hidx_sub hidx_look
+      (stepBoundaryEdge R) stepBoundaryEdge_invariant
+      (traceLoopAux R) (traceLoopAux_zero R) (traceLoopAux_succ R)
+      (pointVertex e₀.point) surviving.length (pointVertex e₀.point) e₀ he₀ (by simp)
+    have hcyc_eq : traceLoopAux R (pointVertex e₀.point) surviving.length
+        (pointVertex e₀.point, e₀) = traceIndexedCycle R e₀ := by
+      rw [traceIndexedCycle_eq_traceLoopAux he₀, hsurv_len]
+    simpa [hcyc_eq] using hspec
+  have hspec := extractCyclesHashAux_spec hEdge hVtx R V₀ idxRes.1
+    surviving.length (hashBucketCount cells + idxRes.1.entryCount + idxRes.1.totalListSize)
+    surviving.length (traceIndexedCycle R)
+    (fun e₀ he₀ ↦ (hloop_fn e₀ he₀).1) (fun e₀ he₀ ↦ (hloop_fn e₀ he₀).2)
+    (fun e₀ _ ↦ traceIndexedCycle_nodup R e₀)
+    (fun e₀ he₀ ↦ mem_traceIndexedCycle_self he₀)
+    (fun e₀ he₀ ↦ traceIndexedCycleEdges_def R e₀ ▸ traceIndexedCycleEdges_subset he₀)
+    (fun e₀ he₀ e₁ he₁ ↦ by
+      rw [← traceIndexedCycleEdges_def R e₁, ← traceIndexedCycleEdges_def R e₀]
+      exact traceIndexedCycleEdges_eq_of_mem he₀
+        (traceIndexedCycleEdges_def R e₀ ▸ List.mem_toFinset.mpr he₁))
+    surviving (BucketMap.empty (hashBucketCount cells)) 0 hsurv_nd
+    (fun x hx ↦ by
+      have hxb : x ∈ B := by rw [← hsurv_fin, List.mem_toFinset]; exact hx
+      exact hxb)
+    (BucketMap.wellFormed_empty hEdge) (by simp [BucketMap.keyFinset_empty])
+    (by simp [BucketMap.keyFinset_empty]) (by simp [BucketMap.keyFinset_empty])
+    (fun x hx ↦ Or.inr ⟨x, List.mem_toFinset.mp (hsurv_fin ▸ hx),
+      List.mem_toFinset.mpr (mem_traceIndexedCycle_self hx)⟩)
+  have hm_eq : hashBucketCount cells = 6 * cells.length := hashBucketCount_eq_of_ne_nil hne
+  have hB_card : B.card ≤ 6 * cells.length :=
+    (card_boundaryRecords_le R).trans (Nat.mul_le_mul_left 6 (List.toFinset_card_le cells))
+  have hidx_pk : surviving.length +
+      (hashBucketCount cells + idxRes.1.entryCount + idxRes.1.totalListSize) ≤
+      hashBucketCount cells + 5 * surviving.length :=
+    buildEndpointIndexHash_peak_le hVtx hsurv_nd
+  refine ⟨?_, hspec.2.2.1, ?_, ?_, ?_⟩
+  · intro C hC; obtain ⟨e₀, he₀, rfl⟩ := hspec.1 C hC; exact ⟨e₀, (Finset.mem_sdiff.mp he₀).1, rfl⟩
+  · intro x hx
+    exact hspec.2.2.2.1 x (by rw [BucketMap.keyFinset_empty, Finset.sdiff_empty]; exact hx)
+  · refine hspec.2.2.2.2.1.trans ?_
+    rw [hsurv_fin, BucketMap.keyFinset_empty, Finset.sdiff_empty, ← Finset.sum_add_distrib]
+    dsimp only [B, R, V₀]
+    refine Finset.sum_le_sum fun e _ ↦ by omega
+  · have hcyc_pk := hspec.2.2.2.2.2
+    rw [extractCyclesHash_peak_eq] at hcyc_pk
+    dsimp only [B, R, surviving, idxRes] at hsurv_len hB_card hidx_pk hcyc_pk
+    exact hcyc_pk.trans (by omega)
 
-theorem indexedIncidenceOps_eq {cells : List (ℤ × ℤ)} (hnd : cells.Nodup) :
-    indexedIncidenceOps cells = 2 * (boundaryRecords cells.toFinset).card := by
-  have hdict : (indexedDictionaryWithTrace cells).1 = boundaryRecords cells.toFinset := by
-    rw [indexedDictionaryWithTrace_fst, indexedDictionaryStage_eq_boundaryRecords hnd]
-  rw [indexedIncidenceOps, hdict, buildEndpointIndex_ops]
+/-- **Pipeline correctness and deterministic $O(n)$ simultaneous live space**: for every
+duplicate-free `cells` and arbitrary hash functions `hEdge, hVtx`, `runIndexedExtractionPipeline`
+computes `boundaryRecords cells.toFinset`, outputs ordered duplicate-free `IsCycle` walks in
+`boundaryGraph cells.toFinset` in 1-to-1 correspondence modulo cyclic rotation and reversal with
+`boundaryCycleDecomposition cells.toFinset`, and uses at most `54 * cells.length` simultaneous
+live entries across all active data structures. -/
+theorem runIndexedExtractionPipeline_correct {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    (hVtx : RoleVertex → Fin (hashBucketCount cells)) :
+    (dictStageHash hEdge cells).1.toFinset = boundaryRecords cells.toFinset ∧
+    (∀ C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+      C.Nodup ∧ ∃ (w : RoleVertex) (p : (boundaryGraph cells.toFinset).Walk w w),
+        p.IsCycle ∧ p.edges = C.map edgeRecordSym2) ∧
+    (∀ C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+      ∃! c ∈ boundaryCycleDecomposition cells.toFinset,
+        CyclicRevEquiv (C.map edgeRecordSym2) c.2.edges) ∧
+    (∀ c ∈ boundaryCycleDecomposition cells.toFinset,
+      ∃! C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+        CyclicRevEquiv (C.map edgeRecordSym2) c.2.edges) ∧
+    (runIndexedExtractionPipeline cells hEdge hVtx).1.length =
+      (boundaryCycleDecomposition cells.toFinset).length ∧
+    indexedPeakSpace cells hEdge hVtx ≤ 54 * cells.length := by
+  classical
+  have hdict : (dictStageHash hEdge cells).1.toFinset = boundaryRecords cells.toFinset :=
+    dictStageHash_surviving_toFinset hEdge hnd
+  refine ⟨hdict, ?_⟩
+  by_cases hem : cells = []
+  · subst hem
+    simp only [List.toFinset_nil]
+    have hb : boundaryCycleDecomposition (∅ : Finset (ℤ × ℤ)) = [] := by
+      rw [List.eq_nil_iff_forall_not_mem]
+      intro c hc
+      obtain ⟨s, hs⟩ := exists_edge_mem_cycle (boundaryCycleDecomposition_isCycle _ c hc)
+      have hsg := c.2.edges_subset_edgeSet hs
+      rw [boundaryGraph_def, SimpleGraph.edgeSet_fromEdgeSet] at hsg
+      rcases hsg.1 with ⟨e, he, _⟩
+      rw [Finset.mem_coe, mem_boundaryRecords_iff_count_odd] at he
+      have hcard : (cellRecordMultiset (∅ : Finset (ℤ × ℤ))).card = 0 := by
+        simp [card_cellRecordMultiset]
+      rw [Multiset.card_eq_zero.mp hcard] at he
+      simp at he
+    simp only [runIndexedExtractionPipeline, List.isEmpty_nil, ↓reduceIte, indexedPeakSpace, hb]
+    exact ⟨fun _ hC ↦ absurd hC List.not_mem_nil,
+      fun _ hC ↦ absurd hC List.not_mem_nil,
+      fun _ hc ↦ absurd hc List.not_mem_nil,
+      rfl, Nat.zero_le _⟩
+  · have hisEm : cells.isEmpty = false := by
+      cases cells with | nil => exact absurd rfl hem | cons _ _ => rfl
+    obtain ⟨hC_orb, hC_disj, hC_part, _, hcyc_pk⟩ :=
+      extractCyclesHash_correct_and_bounds hnd hem hEdge hVtx
+    have hpipe_cyc : (runIndexedExtractionPipeline cells hEdge hVtx).1 =
+        (extractCyclesHash hEdge hVtx (buildEndpointIndexHash hVtx (dictStageHash hEdge cells).1).1
+          (dictStageHash hEdge cells).1).1 := by
+      simp [runIndexedExtractionPipeline, hisEm]
+    have hfirst : ∀ C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+        ∃! c ∈ boundaryCycleDecomposition cells.toFinset,
+          CyclicRevEquiv (C.map edgeRecordSym2) c.2.edges := by
+      intro C hC
+      rw [hpipe_cyc] at hC
+      exact bdryCycle_cyclicRevEquiv_of_mem_edgeSet C (hC_orb C hC)
+    have hwalks : ∀ C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+        C.Nodup ∧ ∃ (w : RoleVertex) (p : (boundaryGraph cells.toFinset).Walk w w),
+          p.IsCycle ∧ p.edges = C.map edgeRecordSym2 := by
+      intro C hC
+      rw [hpipe_cyc] at hC
+      obtain ⟨e₀, he₀, rfl⟩ := hC_orb C hC
+      exact ⟨traceIndexedCycle_nodup _ e₀, traceIndexedCycle_isCycle_walk he₀⟩
+    have hsecond : ∀ c ∈ boundaryCycleDecomposition cells.toFinset,
+        ∃! C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+          CyclicRevEquiv (C.map edgeRecordSym2) c.2.edges := by
+      intro c hc
+      obtain ⟨s, hs_mem⟩ := exists_edge_mem_cycle (boundaryCycleDecomposition_isCycle _ c hc)
+      have hs_edgeSet : s ∈ c.2.edgeSet := SimpleGraph.Walk.mem_edgeSet.mpr hs_mem
+      have hs_graph : s ∈ (boundaryGraph cells.toFinset).edgeSet := c.2.edges_subset_edgeSet hs_mem
+      rw [boundaryGraph_def, SimpleGraph.edgeSet_fromEdgeSet] at hs_graph
+      rcases hs_graph.1 with ⟨e₀, he₀R, rfl⟩
+      obtain ⟨C₀, ⟨hC₀_mem, he₀C₀⟩, hC₀_uniq⟩ := hC_part e₀ he₀R
+      rw [← hpipe_cyc] at hC₀_mem
+      obtain ⟨c', ⟨hc'mem, hC₀_c'⟩, _⟩ := hfirst C₀ hC₀_mem
+      have he₀_c' : edgeRecordSym2 e₀ ∈ c'.2.edgeSet := by
+        rw [SimpleGraph.Walk.mem_edgeSet, ← hC₀_c'.mem_iff, List.mem_map]
+        exact ⟨e₀, he₀C₀, rfl⟩
+      have hceq : c' = c := (existsUnique_cycle_mem_edgeSet _
+        (c.2.edges_subset_edgeSet hs_mem)).unique ⟨hc'mem, he₀_c'⟩ ⟨hc, hs_edgeSet⟩
+      subst hceq
+      refine ⟨C₀, ⟨hC₀_mem, hC₀_c'⟩, ?_⟩
+      rintro C ⟨hC_mem, hC_c⟩
+      have he₀C : e₀ ∈ C := by
+        have hm : edgeRecordSym2 e₀ ∈ C.map edgeRecordSym2 := hC_c.mem_iff.mpr hs_mem
+        rw [List.mem_map] at hm
+        rcases hm with ⟨e', he', heq⟩
+        exact (edgeRecordSym2_injective heq) ▸ he'
+      rw [hpipe_cyc] at hC_mem
+      exact hC₀_uniq C ⟨hC_mem, he₀C⟩
+    have hlen : (runIndexedExtractionPipeline cells hEdge hVtx).1.length =
+        (boundaryCycleDecomposition cells.toFinset).length := by
+      have hnd_run : (runIndexedExtractionPipeline cells hEdge hVtx).1.Nodup := by
+        rw [hpipe_cyc]
+        refine (List.Pairwise.of_map List.toFinset (fun _ _ h ↦ h) hC_disj).imp_of_mem
+          fun hC₁ _ hdisj heq ↦ ?_
+        subst heq
+        obtain ⟨e₀, he₀, hC₁eq⟩ := hC_orb _ hC₁
+        have he₀_mem : e₀ ∈ _ := hC₁eq ▸ mem_traceIndexedCycle_self he₀
+        exact Finset.disjoint_left.mp hdisj
+          (List.mem_toFinset.mpr he₀_mem) (List.mem_toFinset.mpr he₀_mem)
+      have hnd_cyc : (boundaryCycleDecomposition cells.toFinset).Nodup := by
+        refine (boundaryCycleDecomposition_pairwise_disjoint_edges _).imp_of_mem
+          fun hc₁ _ hdisj heq ↦ ?_
+        subst heq
+        obtain ⟨s, hs⟩ := exists_edge_mem_cycle (boundaryCycleDecomposition_isCycle _ _ hc₁)
+        exact Set.disjoint_left.mp hdisj (SimpleGraph.Walk.mem_edgeSet.mpr hs)
+          (SimpleGraph.Walk.mem_edgeSet.mpr hs)
+      have hle1 : (runIndexedExtractionPipeline cells hEdge hVtx).1.length ≤
+          (boundaryCycleDecomposition cells.toFinset).length := by
+        rw [← List.toFinset_card_of_nodup hnd_run, ← List.toFinset_card_of_nodup hnd_cyc]
+        refine Finset.card_le_card_of_injOn (fun C ↦
+          if h : C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1 then
+            (hfirst C h).choose else ⟨pointVertex (0, 0), .nil⟩) ?_ ?_
+        · intro C hC
+          have hC' : C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1 :=
+            List.mem_toFinset.mp (Finset.mem_coe.mp hC)
+          simp only [hC', ↓reduceDIte, Finset.mem_coe, List.mem_toFinset]
+          exact (hfirst C hC').choose_spec.1.1
+        · intro C₁ hC₁ C₂ hC₂ heq
+          have hC₁' : C₁ ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1 :=
+            List.mem_toFinset.mp (Finset.mem_coe.mp hC₁)
+          have hC₂' : C₂ ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1 :=
+            List.mem_toFinset.mp (Finset.mem_coe.mp hC₂)
+          simp only [hC₁', hC₂', ↓reduceDIte] at heq
+          have h1 := (hfirst C₁ hC₁').choose_spec.1.2
+          have h2 := (hfirst C₂ hC₂').choose_spec.1.2
+          rw [heq] at h1
+          have hsym := (h1.trans h2.symm).toFinset_eq
+          have hC₁'' : C₁ ∈ _ := hpipe_cyc ▸ hC₁'
+          have hC₂'' : C₂ ∈ _ := hpipe_cyc ▸ hC₂'
+          obtain ⟨e₀, he₀, hC₁eq⟩ := hC_orb C₁ hC₁''
+          have he₀₁ : e₀ ∈ C₁ := hC₁eq ▸ mem_traceIndexedCycle_self he₀
+          have hm : edgeRecordSym2 e₀ ∈ (C₂.map edgeRecordSym2).toFinset :=
+            hsym ▸ List.mem_toFinset.mpr (List.mem_map.mpr ⟨e₀, he₀₁, rfl⟩)
+          rw [List.mem_toFinset, List.mem_map] at hm
+          rcases hm with ⟨e', he', heq'⟩
+          have he₀₂ : e₀ ∈ C₂ := (edgeRecordSym2_injective heq') ▸ he'
+          exact hC_part e₀ he₀ |>.unique ⟨hC₁'', he₀₁⟩ ⟨hC₂'', he₀₂⟩
+      have hle2 : (boundaryCycleDecomposition cells.toFinset).length ≤
+          (runIndexedExtractionPipeline cells hEdge hVtx).1.length := by
+        rw [← List.toFinset_card_of_nodup hnd_cyc, ← List.toFinset_card_of_nodup hnd_run]
+        refine Finset.card_le_card_of_injOn (fun c ↦
+          if h : c ∈ boundaryCycleDecomposition cells.toFinset then
+            (hsecond c h).choose else []) ?_ ?_
+        · intro c hc
+          have hc' : c ∈ boundaryCycleDecomposition cells.toFinset :=
+            List.mem_toFinset.mp (Finset.mem_coe.mp hc)
+          simp only [hc', ↓reduceDIte, Finset.mem_coe, List.mem_toFinset]
+          exact (hsecond c hc').choose_spec.1.1
+        · intro c₁ hc₁ c₂ hc₂ heq
+          have hc₁' : c₁ ∈ boundaryCycleDecomposition cells.toFinset :=
+            List.mem_toFinset.mp (Finset.mem_coe.mp hc₁)
+          have hc₂' : c₂ ∈ boundaryCycleDecomposition cells.toFinset :=
+            List.mem_toFinset.mp (Finset.mem_coe.mp hc₂)
+          simp only [hc₁', hc₂', ↓reduceDIte] at heq
+          have h1 := (hsecond c₁ hc₁').choose_spec.1.2
+          have h2 := (hsecond c₂ hc₂').choose_spec.1.2
+          have hcyc : CyclicRevEquiv c₁.2.edges c₂.2.edges :=
+            h1.symm.trans (by rw [heq]; exact h2)
+          obtain ⟨s, hs⟩ := exists_edge_mem_cycle (boundaryCycleDecomposition_isCycle _ c₁ hc₁')
+          exact (existsUnique_cycle_mem_edgeSet _ (c₁.2.edges_subset_edgeSet hs)).unique
+            ⟨hc₁', SimpleGraph.Walk.mem_edgeSet.mpr hs⟩
+            ⟨hc₂', SimpleGraph.Walk.mem_edgeSet.mpr (hcyc.mem_iff.mp hs)⟩
+      exact le_antisymm hle1 hle2
+    have hpk : indexedPeakSpace cells hEdge hVtx ≤ 54 * cells.length := by
+      have hm_eq : hashBucketCount cells = 6 * cells.length := hashBucketCount_eq_of_ne_nil hem
+      have hdict_pk := dictStageHash_peak_le hEdge cells
+      have hidx_pk :=
+        buildEndpointIndexHash_peak_le hVtx (dictStageHash_surviving_nodup hEdge cells)
+      have hsurv_len := dictStageHash_surviving_length hEdge hnd
+      have hb_le : (boundaryRecords cells.toFinset).card ≤ 6 * cells.length :=
+        (card_boundaryRecords_le _).trans (Nat.mul_le_mul_left 6 (List.toFinset_card_le cells))
+      simp only [indexedPeakSpace, runIndexedExtractionPipeline, hisEm, Bool.false_eq_true,
+        ↓reduceIte]
+      omega
+    exact ⟨hwalks, hfirst, hsecond, hlen, hpk⟩
 
-theorem indexedTraversalOps_eq {cells : List (ℤ × ℤ)} (hnd : cells.Nodup) :
-    indexedTraversalOps cells = 2 * (boundaryRecords cells.toFinset).card := by
-  have hdict : (indexedDictionaryWithTrace cells).1 = boundaryRecords cells.toFinset := by
-    rw [indexedDictionaryWithTrace_fst, indexedDictionaryStage_eq_boundaryRecords hnd]
-  rw [indexedTraversalOps, hdict]
-  exact (extractCyclesFromTable_spec cells.toFinset (boundaryRecords cells.toFinset)
-    Finset.Subset.rfl (fun _ he ↦ traceIndexedCycleEdges_subset he)).2.1
+private lemma card_boundaryRecords_empty :
+    (boundaryRecords (∅ : Finset (ℤ × ℤ))).card = 0 := by
+  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+  intro e he
+  rw [mem_boundaryRecords_iff_count_odd] at he
+  have h0 : (cellRecordMultiset (∅ : Finset (ℤ × ℤ))).card = 0 := by
+    simp [card_cellRecordMultiset]
+  rw [Multiset.card_eq_zero.mp h0] at he
+  simp at he
 
-theorem indexedTotalOperations_eq {cells : List (ℤ × ℤ)} (hnd : cells.Nodup) :
-    indexedTotalOperations cells =
-      6 * cells.length + 4 * (boundaryRecords cells.toFinset).card := by
-  rw [indexedTotalOperations, indexedDictionaryOps_eq, indexedIncidenceOps_eq hnd,
-    indexedTraversalOps_eq hnd]
+/-- The ordered cycles output by `runIndexedExtractionPipeline` are in exact 1-to-1 bijection
+modulo cyclic rotation and reversal (`CyclicRevEquiv`) with the algebraic specification
+`runIndexedExtraction cells.toFinset`, have equal cycle count, and induce the exact same set of
+cycle edge-sets. -/
+theorem runIndexedExtractionPipeline_cycles_eq {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    (hVtx : RoleVertex → Fin (hashBucketCount cells)) :
+    (∀ C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+      ∃! C' ∈ runIndexedExtraction cells.toFinset, CyclicRevEquiv C C') ∧
+    (∀ C' ∈ runIndexedExtraction cells.toFinset,
+      ∃! C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1, CyclicRevEquiv C C') ∧
+    (runIndexedExtractionPipeline cells hEdge hVtx).1.length =
+      (runIndexedExtraction cells.toFinset).length ∧
+    ((runIndexedExtractionPipeline cells hEdge hVtx).1.map List.toFinset).toFinset =
+      ((runIndexedExtraction cells.toFinset).map List.toFinset).toFinset := by
+  classical
+  set R := cells.toFinset
+  have hpipe := (runIndexedExtractionPipeline_correct hnd hEdge hVtx).2
+  have hwalks := hpipe.1
+  have hlen_pipe := hpipe.2.2.2.1
+  obtain ⟨halg_mem, _, halg_part⟩ := runIndexedExtraction_partition R
+  have hbij1 : ∀ C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+      ∃! C' ∈ runIndexedExtraction R, CyclicRevEquiv C C' := by
+    intro C hC
+    by_cases hem : cells = []
+    · subst hem; simp [runIndexedExtractionPipeline] at hC
+    · have hisEm : cells.isEmpty = false := by
+        cases cells with | nil => exact absurd rfl hem | cons _ _ => rfl
+      have hspec := extractCyclesHash_correct_and_bounds hnd hem hEdge hVtx
+      have hpipe_cyc : (runIndexedExtractionPipeline cells hEdge hVtx).1 =
+          (extractCyclesHash hEdge hVtx
+            (buildEndpointIndexHash hVtx (dictStageHash hEdge cells).1).1
+            (dictStageHash hEdge cells).1).1 := by
+        simp [runIndexedExtractionPipeline, hisEm]
+      obtain ⟨e₀, he₀R, hCeq⟩ := hspec.1 C (hpipe_cyc ▸ hC)
+      have he₀C : e₀ ∈ C := hCeq ▸ mem_traceIndexedCycle_self he₀R
+      obtain ⟨C', ⟨hC'mem, he₀C'⟩, hC'uniq⟩ := halg_part e₀ he₀R
+      obtain ⟨_, _, _, e₁, he₁C', hC'eq, _⟩ := halg_mem C' hC'mem
+      have he₁R : e₁ ∈ boundaryRecords R :=
+        (halg_mem C' hC'mem).1 (List.mem_toFinset.mpr he₁C')
+      have hC_C' : CyclicRevEquiv C C' := by
+        rw [hCeq, hC'eq]
+        exact traceIndexedCycle_cyclicRevEquiv_of_mem he₁R (hC'eq ▸ he₀C')
+      refine ⟨C', ⟨hC'mem, hC_C'⟩, ?_⟩
+      rintro C'' ⟨hC''mem, hC_C''⟩
+      exact hC'uniq C'' ⟨hC''mem, hC_C''.mem_iff.mp he₀C⟩
+  have hbij2 : ∀ C' ∈ runIndexedExtraction R,
+      ∃! C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1, CyclicRevEquiv C C' := by
+    intro C' hC'
+    obtain ⟨_, _, _, e₀, he₀C', hC'eq, _⟩ := halg_mem C' hC'
+    have he₀R : e₀ ∈ boundaryRecords R := (halg_mem C' hC').1 (List.mem_toFinset.mpr he₀C')
+    by_cases hem : cells = []
+    · subst hem
+      have hmem := he₀R
+      dsimp only [R] at hmem
+      rw [List.toFinset_nil, mem_boundaryRecords_iff_count_odd] at hmem
+      have h0 : (cellRecordMultiset (∅ : Finset (ℤ × ℤ))).card = 0 := by
+        simp [card_cellRecordMultiset]
+      rw [Multiset.card_eq_zero.mp h0] at hmem
+      simp at hmem
+    · have hisEm : cells.isEmpty = false := by
+        cases cells with | nil => exact absurd rfl hem | cons _ _ => rfl
+      have hspec := extractCyclesHash_correct_and_bounds hnd hem hEdge hVtx
+      have hpipe_cyc : (runIndexedExtractionPipeline cells hEdge hVtx).1 =
+          (extractCyclesHash hEdge hVtx
+            (buildEndpointIndexHash hVtx (dictStageHash hEdge cells).1).1
+            (dictStageHash hEdge cells).1).1 := by
+        simp [runIndexedExtractionPipeline, hisEm]
+      obtain ⟨C, ⟨hCmem, he₀C⟩, hCuniq⟩ := hspec.2.2.1 e₀ he₀R
+      obtain ⟨e₁, he₁R, hCeq⟩ := hspec.1 C hCmem
+      have hC_C' : CyclicRevEquiv C C' := by
+        rw [hCeq, hC'eq]
+        exact (traceIndexedCycle_cyclicRevEquiv_of_mem he₁R (hCeq ▸ he₀C)).symm
+      refine ⟨C, ⟨hpipe_cyc ▸ hCmem, hC_C'⟩, ?_⟩
+      rintro C₁ ⟨hC₁mem, hC₁_C'⟩
+      exact hCuniq C₁ ⟨hpipe_cyc ▸ hC₁mem, hC₁_C'.mem_iff.mpr he₀C'⟩
+  have hlen : (runIndexedExtractionPipeline cells hEdge hVtx).1.length =
+      (runIndexedExtraction R).length :=
+    hlen_pipe.trans (runIndexedExtraction_length_eq R).symm
+  have hsets : ((runIndexedExtractionPipeline cells hEdge hVtx).1.map List.toFinset).toFinset =
+      ((runIndexedExtraction R).map List.toFinset).toFinset := by
+    ext S
+    simp only [List.mem_toFinset, List.mem_map]
+    constructor
+    · rintro ⟨C, hC, rfl⟩
+      obtain ⟨C', ⟨hC', hCC'⟩, _⟩ := hbij1 C hC
+      exact ⟨C', hC', hCC'.toFinset_eq.symm⟩
+    · rintro ⟨C', hC', rfl⟩
+      obtain ⟨C, ⟨hC, hCC'⟩, _⟩ := hbij2 C' hC'
+      exact ⟨C, hC, hCC'.toFinset_eq⟩
+  exact ⟨hbij1, hbij2, hlen, hsets⟩
+
+private lemma foldl_toggleRecordHash_ops_eq_of_injOn {m : ℕ}
+    (hEdge : EdgeRecord → Fin m) (S : Finset EdgeRecord) (hinj : Set.InjOn hEdge S)
+    (rs : List EdgeRecord) (hrs : ∀ e ∈ rs, e ∈ S)
+    (tbl : BucketMap EdgeRecord Unit m) (ops peak : ℕ)
+    (hwf : tbl.WellFormed hEdge) (hsub : tbl.keyFinset ⊆ S) :
+    let res := rs.foldl (toggleRecordHash hEdge) (tbl, ops, peak)
+    res.1.WellFormed hEdge ∧ res.1.keyFinset ⊆ S ∧ res.2.1 = ops + 2 * rs.length := by
+  induction rs generalizing tbl ops peak with
+  | nil => exact ⟨hwf, hsub, by simp⟩
+  | cons e rest ih =>
+    have heS : e ∈ S := hrs e List.mem_cons_self
+    have hcost : (tbl.toggleCost hEdge e).2 = 2 :=
+      BucketMap.toggleCost_eq_two_of_injOn hwf hsub hinj heS
+    have hwf' : (tbl.toggleCost hEdge e).1.WellFormed hEdge :=
+      BucketMap.toggleCost_wellFormed hEdge hwf e
+    have hsub' : (tbl.toggleCost hEdge e).1.keyFinset ⊆ S := by
+      rw [BucketMap.toggleCost_keyFinset hEdge hwf e]
+      split_ifs
+      · exact Finset.Subset.trans (Finset.erase_subset _ _) hsub
+      · exact Finset.insert_subset_iff.mpr ⟨heS, hsub⟩
+    have hih := ih (fun x hx ↦ hrs x (List.mem_cons_of_mem _ hx))
+      (tbl.toggleCost hEdge e).1 (ops + (tbl.toggleCost hEdge e).2)
+      (max peak (m + (tbl.toggleCost hEdge e).1.entryCount)) hwf' hsub'
+    rw [List.foldl_cons, List.length_cons, toggleRecordHash_eq]
+    refine ⟨hih.1, hih.2.1, ?_⟩
+    rw [hih.2.2, hcost]
+    omega
+
+private lemma foldl_toggleCellRecordsHash_ops_eq_of_injOn {m : ℕ}
+    (hEdge : EdgeRecord → Fin m) (cells : List (ℤ × ℤ))
+    (hinj : Set.InjOn hEdge (candidateEdgeRecords cells))
+    (L : List (ℤ × ℤ)) (hL : ∀ c ∈ L, c ∈ cells)
+    (tbl : BucketMap EdgeRecord Unit m) (ops peak : ℕ)
+    (hwf : tbl.WellFormed hEdge) (hsub : tbl.keyFinset ⊆ candidateEdgeRecords cells) :
+    let res := L.foldl (toggleCellRecordsHash hEdge) (tbl, ops, peak)
+    res.1.WellFormed hEdge ∧ res.1.keyFinset ⊆ candidateEdgeRecords cells ∧
+      res.2.1 = ops + 12 * L.length := by
+  induction L generalizing tbl ops peak with
+  | nil => exact ⟨hwf, hsub, by simp⟩
+  | cons c rest ih =>
+    have hc : c ∈ cells := hL c List.mem_cons_self
+    have hcell_eq : toggleCellRecordsHash hEdge (tbl, ops, peak) c =
+        ((List.finRange 6).map (cellRecord c.1 c.2)).foldl (toggleRecordHash hEdge)
+          (tbl, ops, peak) :=
+      toggleCellRecordsHash_eq hEdge (tbl, ops, peak) c
+    have hrs : ∀ e ∈ (List.finRange 6).map (cellRecord c.1 c.2),
+        e ∈ candidateEdgeRecords cells := by
+      intro e he
+      rw [List.mem_map] at he
+      rcases he with ⟨i, _, rfl⟩
+      rw [mem_candidateEdgeRecords_iff]
+      refine ⟨c, hc, ?_⟩
+      rw [mem_cellRecordsFinset_iff]
+      exact ⟨i, rfl⟩
+    have hcell := foldl_toggleRecordHash_ops_eq_of_injOn hEdge (candidateEdgeRecords cells) hinj
+      ((List.finRange 6).map (cellRecord c.1 c.2)) hrs tbl ops peak hwf hsub
+    rw [← hcell_eq] at hcell
+    have hlen6 : ((List.finRange 6).map (cellRecord c.1 c.2)).length = 6 := by simp
+    rcases heq : toggleCellRecordsHash hEdge (tbl, ops, peak) c with ⟨tbl', ops', peak'⟩
+    rw [heq] at hcell
+    have hres := ih (fun x hx ↦ hL x (List.mem_cons_of_mem _ hx)) tbl' ops' peak'
+      hcell.1 hcell.2.1
+    rw [List.foldl_cons, heq, List.length_cons]
+    refine ⟨hres.1, hres.2.1, ?_⟩
+    dsimp only at hcell hres ⊢
+    rw [hres.2.2, hcell.2.2, hlen6]
+    omega
+
+/-- Exact Stages 1--2 operation count under collision-free edge hashing on
+`candidateEdgeRecords cells`: `18 * cells.length + (boundaryRecords cells.toFinset).card`. -/
+theorem indexedDictionaryOps_eq {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    {hEdge : EdgeRecord → Fin (hashBucketCount cells)}
+    (hinjE : Set.InjOn hEdge (candidateEdgeRecords cells)) :
+    indexedDictionaryOps cells hEdge =
+      18 * cells.length + (boundaryRecords cells.toFinset).card := by
+  by_cases hem : cells = []
+  · subst hem
+    simp [indexedDictionaryOps, card_boundaryRecords_empty]
+  · have hisEm : cells.isEmpty = false := by
+      cases cells with | nil => exact absurd rfl hem | cons _ _ => rfl
+    have hspec := foldl_toggleCellRecordsHash_ops_eq_of_injOn hEdge cells hinjE cells
+      (fun _ hc ↦ hc) (BucketMap.empty (hashBucketCount cells)) 0 (hashBucketCount cells)
+      (BucketMap.wellFormed_empty hEdge) (by simp [BucketMap.keyFinset_empty])
+    have hm_eq : hashBucketCount cells = 6 * cells.length := hashBucketCount_eq_of_ne_nil hem
+    have hsurv_len : (dictStageHash hEdge cells).1.length = (boundaryRecords cells.toFinset).card :=
+      dictStageHash_surviving_length hEdge hnd
+    simp only [indexedDictionaryOps, hisEm, Bool.false_eq_true, ↓reduceIte, dictStageHash_ops_eq]
+    dsimp only at hspec
+    rw [hspec.2.2, hsurv_len, hm_eq]
+    omega
+
+private lemma foldl_insertEdgeIncidenceHash_ops_eq_of_injOn {m : ℕ}
+    (hVtx : RoleVertex → Fin m) (V₀ : Finset RoleVertex) (hinj : Set.InjOn hVtx V₀)
+    (es : List EdgeRecord)
+    (hes : ∀ e ∈ es, pointVertex e.point ∈ V₀ ∧ tailVertex e.tail ∈ V₀)
+    (tbl : BucketMap RoleVertex (List EdgeRecord) m) (ops : ℕ)
+    (hwf : tbl.WellFormed hVtx) (hsub : tbl.keyFinset ⊆ V₀) :
+    let res := es.foldl (insertEdgeIncidenceHash hVtx) (tbl, ops)
+    res.1.WellFormed hVtx ∧ res.1.keyFinset ⊆ V₀ ∧ res.2 = ops + 4 * es.length := by
+  induction es generalizing tbl ops with
+  | nil => exact ⟨hwf, hsub, by simp⟩
+  | cons e rest ih =>
+    have he := hes e List.mem_cons_self
+    have hc1 : (tbl.pushListCost hVtx (pointVertex e.point) e).2 = 2 :=
+      BucketMap.pushListCost_eq_two_of_injOn hwf hsub hinj he.1 e
+    have hwf1 : (tbl.pushListCost hVtx (pointVertex e.point) e).1.WellFormed hVtx :=
+      BucketMap.pushListCost_wellFormed hVtx hwf (pointVertex e.point) e
+    have hsub1 : (tbl.pushListCost hVtx (pointVertex e.point) e).1.keyFinset ⊆ V₀ := by
+      rw [BucketMap.pushListCost_keyFinset hVtx hwf (pointVertex e.point) e]
+      exact Finset.insert_subset_iff.mpr ⟨he.1, hsub⟩
+    have hc2 :
+        ((tbl.pushListCost hVtx (pointVertex e.point) e).1.pushListCost hVtx
+          (tailVertex e.tail) e).2 = 2 :=
+      BucketMap.pushListCost_eq_two_of_injOn hwf1 hsub1 hinj he.2 e
+    have hwf2 :
+        ((tbl.pushListCost hVtx (pointVertex e.point) e).1.pushListCost hVtx
+          (tailVertex e.tail) e).1.WellFormed hVtx :=
+      BucketMap.pushListCost_wellFormed hVtx hwf1 (tailVertex e.tail) e
+    have hsub2 :
+        ((tbl.pushListCost hVtx (pointVertex e.point) e).1.pushListCost hVtx
+          (tailVertex e.tail) e).1.keyFinset ⊆ V₀ := by
+      rw [BucketMap.pushListCost_keyFinset hVtx hwf1 (tailVertex e.tail) e]
+      exact Finset.insert_subset_iff.mpr ⟨he.2, hsub1⟩
+    have hih := ih (fun x hx ↦ hes x (List.mem_cons_of_mem _ hx))
+      ((tbl.pushListCost hVtx (pointVertex e.point) e).1.pushListCost hVtx
+        (tailVertex e.tail) e).1
+      (ops + (tbl.pushListCost hVtx (pointVertex e.point) e).2 +
+        ((tbl.pushListCost hVtx (pointVertex e.point) e).1.pushListCost hVtx
+          (tailVertex e.tail) e).2)
+      hwf2 hsub2
+    rw [List.foldl_cons, List.length_cons, insertEdgeIncidenceHash_eq]
+    refine ⟨hih.1, hih.2.1, ?_⟩
+    dsimp only
+    rw [hih.2.2, hc1, hc2]
+    omega
+
+/-- Exact Stage 3 endpoint-incidence operation count under collision-free vertex hashing on
+`activeEndpoints (boundaryRecords cells.toFinset)`: `4 * (boundaryRecords cells.toFinset).card`. -/
+theorem indexedIncidenceOps_eq {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    {hVtx : RoleVertex → Fin (hashBucketCount cells)}
+    (hinjV : Set.InjOn hVtx (activeEndpoints (boundaryRecords cells.toFinset))) :
+    indexedIncidenceOps cells hEdge hVtx = 4 * (boundaryRecords cells.toFinset).card := by
+  by_cases hem : cells = []
+  · subst hem
+    simp [indexedIncidenceOps, card_boundaryRecords_empty]
+  · have hisEm : cells.isEmpty = false := by
+      cases cells with | nil => exact absurd rfl hem | cons _ _ => rfl
+    have hsurv_fin := dictStageHash_surviving_toFinset hEdge hnd
+    have hsurv_len := dictStageHash_surviving_length hEdge hnd
+    have hes : ∀ e ∈ (dictStageHash hEdge cells).1,
+        pointVertex e.point ∈ activeEndpoints (boundaryRecords cells.toFinset) ∧
+        tailVertex e.tail ∈ activeEndpoints (boundaryRecords cells.toFinset) := by
+      intro e he
+      have heB : e ∈ boundaryRecords cells.toFinset := hsurv_fin ▸ List.mem_toFinset.mpr he
+      exact ⟨(mem_activeEndpoints_iff _ _).mpr
+          ⟨e, heB, (pointVertex_mem_edgeRecordSym2_iff _ _).mpr rfl⟩,
+        (mem_activeEndpoints_iff _ _).mpr
+          ⟨e, heB, (tailVertex_mem_edgeRecordSym2_iff _ _).mpr rfl⟩⟩
+    have hspec := foldl_insertEdgeIncidenceHash_ops_eq_of_injOn hVtx
+      (activeEndpoints (boundaryRecords cells.toFinset)) hinjV (dictStageHash hEdge cells).1 hes
+      (BucketMap.empty (hashBucketCount cells)) 0 (BucketMap.wellFormed_empty hVtx)
+      (by simp [BucketMap.keyFinset_empty])
+    simp only [indexedIncidenceOps, hisEm, Bool.false_eq_true, ↓reduceIte,
+      buildEndpointIndexHash_ops_eq]
+    dsimp only at hspec
+    rw [hspec.2.2, hsurv_len]
+    omega
+
+private lemma foldl_insertUnitCost_ops_eq_of_injOn {m : ℕ}
+    (hEdge : EdgeRecord → Fin m) (S : Finset EdgeRecord) (hinj : Set.InjOn hEdge S)
+    (L : List EdgeRecord) (hL : ∀ e ∈ L, e ∈ S)
+    (tbl : BucketMap EdgeRecord Unit m) (ops : ℕ)
+    (hwf : tbl.WellFormed hEdge) (hsub : tbl.keyFinset ⊆ S) :
+    let res := L.foldl (fun (st : BucketMap EdgeRecord Unit m × ℕ) (e : EdgeRecord) ↦
+      let r := st.1.insertUnitCost hEdge e; (r.1, st.2 + r.2)) (tbl, ops)
+    res.1.WellFormed hEdge ∧ res.1.keyFinset = tbl.keyFinset ∪ L.toFinset ∧
+      res.2 = ops + 2 * L.length := by
+  induction L generalizing tbl ops with
+  | nil => exact ⟨hwf, by simp, by simp⟩
+  | cons e rest ih =>
+    have heS : e ∈ S := hL e List.mem_cons_self
+    have hcost : (tbl.insertUnitCost hEdge e).2 = 2 :=
+      BucketMap.insertUnitCost_eq_two_of_injOn hwf hsub hinj heS
+    have hwf' : (tbl.insertUnitCost hEdge e).1.WellFormed hEdge :=
+      BucketMap.insertUnitCost_wellFormed hEdge hwf e
+    have hkey' : (tbl.insertUnitCost hEdge e).1.keyFinset = insert e tbl.keyFinset :=
+      BucketMap.insertUnitCost_keyFinset hEdge hwf e
+    have hsub' : (tbl.insertUnitCost hEdge e).1.keyFinset ⊆ S := by
+      rw [hkey']
+      exact Finset.insert_subset_iff.mpr ⟨heS, hsub⟩
+    have ih_res := ih (fun x hx ↦ hL x (List.mem_cons_of_mem _ hx))
+      (tbl.insertUnitCost hEdge e).1 (ops + (tbl.insertUnitCost hEdge e).2) hwf' hsub'
+    rw [List.foldl_cons, List.length_cons, List.toFinset_cons]
+    refine ⟨ih_res.1, ?_, ?_⟩
+    · dsimp only at ih_res ⊢
+      rw [ih_res.2.1, hkey']
+      ext x
+      simp [Finset.mem_insert, Finset.mem_union, or_comm]
+    · dsimp only at ih_res ⊢
+      rw [ih_res.2.2, hcost]
+      omega
+
+private lemma extractCyclesHashAux_ops_eq_of_injOn {m : ℕ}
+    (hEdge : EdgeRecord → Fin m) (hVtx : RoleVertex → Fin m)
+    (R : Finset (ℤ × ℤ)) (S : Finset EdgeRecord) (hinjE : Set.InjOn hEdge S)
+    (hBS : boundaryRecords R ⊆ S)
+    (idxTbl : BucketMap RoleVertex (List EdgeRecord) m)
+    (survivingLen idxSpace maxFuel : ℕ)
+    (hfuel : ∀ e ∈ boundaryRecords R, 1 ≤ maxFuel)
+    (hcyc_eq : ∀ e₀ ∈ boundaryRecords R,
+      (traceLoopHash hVtx idxTbl (pointVertex e₀.point) maxFuel (pointVertex e₀.point, e₀)).1 =
+        traceIndexedCycle R e₀)
+    (rem : List EdgeRecord) (used : BucketMap EdgeRecord Unit m) (outLen : ℕ)
+    (hrem_sub : ∀ x ∈ rem, x ∈ boundaryRecords R)
+    (hused_wf : used.WellFormed hEdge)
+    (hused_sub : used.keyFinset ⊆ boundaryRecords R)
+    (hused_closed : ∀ x ∈ used.keyFinset, (traceIndexedCycle R x).toFinset ⊆ used.keyFinset)
+    (hcov : ∀ x ∈ boundaryRecords R,
+      x ∈ used.keyFinset ∨ ∃ y ∈ rem, x ∈ (traceIndexedCycle R y).toFinset) :
+    let res := extractCyclesHashAux hEdge hVtx idxTbl survivingLen idxSpace maxFuel
+      rem used outLen
+    res.2.1 = 2 * rem.length + 2 * (boundaryRecords R \ used.keyFinset).card +
+      (res.1.map fun C ↦
+        match C with
+        | [] => 0
+        | e₀ :: _ =>
+          (traceLoopHash hVtx idxTbl (pointVertex e₀.point) maxFuel
+            (pointVertex e₀.point, e₀)).2).sum := by
+  induction rem generalizing used outLen with
+  | nil =>
+    have hempty : boundaryRecords R \ used.keyFinset = ∅ := by
+      rw [Finset.eq_empty_iff_forall_notMem]
+      intro x hx
+      rw [Finset.mem_sdiff] at hx
+      rcases hcov x hx.1 with hxU | ⟨y, hy, _⟩
+      · exact hx.2 hxU
+      · exact absurd hy List.not_mem_nil
+    rw [extractCyclesHashAux_nil]
+    simp [hempty]
+  | cons e₀ rest ih =>
+    have he₀B : e₀ ∈ boundaryRecords R := hrem_sub e₀ List.mem_cons_self
+    have he₀S : e₀ ∈ S := hBS he₀B
+    have hmem_cost : (used.memCost hEdge e₀).2 = 2 :=
+      BucketMap.memCost_eq_two_of_injOn hused_wf (hused_sub.trans hBS) hinjE he₀S
+    have hmem_iff : (used.memCost hEdge e₀).1 = true ↔ e₀ ∈ used.keyFinset :=
+      used.memCost_fst_iff hEdge hused_wf e₀
+    rw [extractCyclesHashAux_cons]
+    dsimp only
+    split_ifs with hmem
+    · have he₀U : e₀ ∈ used.keyFinset := hmem_iff.mp hmem
+      have hcov' : ∀ x ∈ boundaryRecords R,
+          x ∈ used.keyFinset ∨ ∃ y ∈ rest, x ∈ (traceIndexedCycle R y).toFinset := by
+        intro x hxB
+        rcases hcov x hxB with hxU | ⟨y, hy, hxy⟩
+        · exact Or.inl hxU
+        · rcases List.mem_cons.mp hy with hy_eq | hy'
+          · exact Or.inl (hused_closed e₀ he₀U (hy_eq ▸ hxy))
+          · exact Or.inr ⟨y, hy', hxy⟩
+      have htail := ih used outLen (fun x hx ↦ hrem_sub x (List.mem_cons_of_mem _ hx))
+        hused_wf hused_sub hused_closed hcov'
+      simp only [List.length_cons, hmem_cost]
+      rw [htail]
+      omega
+    · have he₀U : e₀ ∉ used.keyFinset := fun h ↦ hmem (hmem_iff.mpr h)
+      set cycRes := traceLoopHash hVtx idxTbl (pointVertex e₀.point) maxFuel
+        (pointVertex e₀.point, e₀)
+      have hcyc_1 : cycRes.1 = traceIndexedCycle R e₀ := hcyc_eq e₀ he₀B
+      have hcyc_nd : cycRes.1.Nodup := hcyc_1 ▸ traceIndexedCycle_nodup R e₀
+      have hcyc_sub : cycRes.1.toFinset ⊆ boundaryRecords R :=
+        hcyc_1 ▸ (traceIndexedCycleEdges_def R e₀ ▸ traceIndexedCycleEdges_subset he₀B)
+      have hcyc_head : ∃ tl, cycRes.1 = e₀ :: tl := by
+        obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp (hfuel e₀ he₀B))
+        dsimp only [cycRes]
+        rw [hk]
+        exact traceLoopHash_succ_head hVtx idxTbl (pointVertex e₀.point) k (pointVertex e₀.point) e₀
+      have hcyc_disj : Disjoint cycRes.1.toFinset used.keyFinset := by
+        rw [Finset.disjoint_left]
+        intro x hxC hxU
+        have hx_cyc : x ∈ traceIndexedCycle R e₀ := hcyc_1 ▸ List.mem_toFinset.mp hxC
+        have heq_edges : traceIndexedCycleEdges R x = traceIndexedCycleEdges R e₀ :=
+          traceIndexedCycleEdges_eq_of_mem he₀B
+            (traceIndexedCycleEdges_def R e₀ ▸ List.mem_toFinset.mpr hx_cyc)
+        have he₀_in_x : e₀ ∈ (traceIndexedCycle R x).toFinset := by
+          rw [← traceIndexedCycleEdges_def R x, heq_edges, traceIndexedCycleEdges_def R e₀,
+            List.mem_toFinset]
+          exact mem_traceIndexedCycle_self he₀B
+        exact he₀U (hused_closed x hxU he₀_in_x)
+      have hmark := foldl_insertUnitCost_ops_eq_of_injOn hEdge S hinjE cycRes.1
+        (fun x hx ↦ hBS (hcyc_sub (List.mem_toFinset.mpr hx))) used 0 hused_wf
+        (hused_sub.trans hBS)
+      set markRes := cycRes.1.foldl (fun (st : BucketMap EdgeRecord Unit m × ℕ) (e : EdgeRecord) ↦
+        let r := st.1.insertUnitCost hEdge e; (r.1, st.2 + r.2)) (used, 0)
+      have hmark_sub : markRes.1.keyFinset ⊆ boundaryRecords R := by
+        rw [hmark.2.1]
+        exact Finset.union_subset hused_sub hcyc_sub
+      have hmark_closed : ∀ x ∈ markRes.1.keyFinset,
+          (traceIndexedCycle R x).toFinset ⊆ markRes.1.keyFinset := by
+        intro x hx y hy
+        rw [hmark.2.1, Finset.mem_union] at hx ⊢
+        rcases hx with hxU | hxC
+        · exact Or.inl (hused_closed x hxU hy)
+        · have hx_cyc : x ∈ traceIndexedCycle R e₀ := hcyc_1 ▸ List.mem_toFinset.mp hxC
+          have heq_edges : traceIndexedCycleEdges R x = traceIndexedCycleEdges R e₀ :=
+            traceIndexedCycleEdges_eq_of_mem he₀B
+              (traceIndexedCycleEdges_def R e₀ ▸ List.mem_toFinset.mpr hx_cyc)
+          have hyC : y ∈ cycRes.1.toFinset := by
+            rw [hcyc_1, ← traceIndexedCycleEdges_def R e₀, ← heq_edges,
+              traceIndexedCycleEdges_def R x]
+            exact hy
+          exact Or.inr hyC
+      have hcov' : ∀ x ∈ boundaryRecords R,
+          x ∈ markRes.1.keyFinset ∨ ∃ y ∈ rest, x ∈ (traceIndexedCycle R y).toFinset := by
+        intro x hxB
+        rcases hcov x hxB with hxU | ⟨y, hy, hxy⟩
+        · exact Or.inl (hmark.2.1 ▸ Finset.mem_union_left _ hxU)
+        · rcases List.mem_cons.mp hy with rfl | hy'
+          · exact Or.inl (hmark.2.1 ▸ Finset.mem_union_right _ (hcyc_1 ▸ hxy))
+          · exact Or.inr ⟨y, hy', hxy⟩
+      have htail := ih markRes.1 (outLen + cycRes.1.length)
+        (fun x hx ↦ hrem_sub x (List.mem_cons_of_mem _ hx))
+        hmark.1 hmark_sub hmark_closed hcov'
+      have hcard_split :
+          (boundaryRecords R \ markRes.1.keyFinset).card + cycRes.1.length =
+            (boundaryRecords R \ used.keyFinset).card := by
+        rw [← List.toFinset_card_of_nodup hcyc_nd, hmark.2.1]
+        have hdisj_sdiff : Disjoint (boundaryRecords R \ (used.keyFinset ∪ cycRes.1.toFinset))
+            cycRes.1.toFinset :=
+          Finset.disjoint_left.mpr fun _ hx1 hx2 ↦
+            (Finset.mem_sdiff.mp hx1).2 (Finset.mem_union_right _ hx2)
+        have hunion : (boundaryRecords R \ (used.keyFinset ∪ cycRes.1.toFinset)) ∪
+            cycRes.1.toFinset = boundaryRecords R \ used.keyFinset := by
+          ext x
+          simp only [Finset.mem_union, Finset.mem_sdiff]
+          constructor
+          · rintro (⟨hxB, hxnot⟩ | hxC)
+            · exact ⟨hxB, fun hxU ↦ hxnot (Or.inl hxU)⟩
+            · exact ⟨hcyc_sub hxC, Finset.disjoint_left.mp hcyc_disj hxC⟩
+          · rintro ⟨hxB, hxU⟩
+            by_cases hxC : x ∈ cycRes.1.toFinset
+            · exact Or.inr hxC
+            · exact Or.inl ⟨hxB, fun h ↦ h.elim hxU hxC⟩
+        rw [← Finset.card_union_of_disjoint hdisj_sdiff, hunion]
+      rcases hcyc_head with ⟨tl, htl⟩
+      have hmatch :
+          (match cycRes.1 with
+          | [] => 0
+          | e₁ :: _ =>
+            (traceLoopHash hVtx idxTbl (pointVertex e₁.point) maxFuel
+              (pointVertex e₁.point, e₁)).2) = cycRes.2 := by
+        rw [htl]
+      simp only [List.length_cons, List.map_cons, List.sum_cons, hmem_cost, hmark.2.2, hmatch]
+      rw [htail]
+      omega
+
+/-- Exact Stage 4 boundary-cycle traversal and marking operation count under collision-free edge
+hashing on `candidateEdgeRecords cells`: `4 * (boundaryRecords cells.toFinset).card` (for membership
+tests and edge marking) plus the executed `traceLoopHash` traversal steps across all extracted
+cycles. -/
+theorem indexedTraversalOps_eq {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    {hEdge : EdgeRecord → Fin (hashBucketCount cells)}
+    (hVtx : RoleVertex → Fin (hashBucketCount cells))
+    (hinjE : Set.InjOn hEdge (candidateEdgeRecords cells)) :
+    indexedTraversalOps cells hEdge hVtx =
+      4 * (boundaryRecords cells.toFinset).card +
+        ((runIndexedExtractionPipeline cells hEdge hVtx).1.map fun C ↦
+          match C with
+          | [] => 0
+          | e₀ :: _ =>
+            (traceLoopHash hVtx
+              (buildEndpointIndexHash hVtx (dictStageHash hEdge cells).1).1
+              (pointVertex e₀.point) (dictStageHash hEdge cells).1.length
+              (pointVertex e₀.point, e₀)).2).sum := by
+  by_cases hem : cells = []
+  · subst hem
+    simp [indexedTraversalOps, runIndexedExtractionPipeline, card_boundaryRecords_empty]
+  · have hisEm : cells.isEmpty = false := by
+      cases cells with | nil => exact absurd rfl hem | cons _ _ => rfl
+    set R := cells.toFinset
+    set B := boundaryRecords R
+    set surviving := (dictStageHash hEdge cells).1
+    set idxTbl := (buildEndpointIndexHash hVtx surviving).1
+    have hsurv_nd : surviving.Nodup := dictStageHash_surviving_nodup hEdge cells
+    have hsurv_fin : surviving.toFinset = B := dictStageHash_surviving_toFinset hEdge hnd
+    have hsurv_len : surviving.length = B.card := dictStageHash_surviving_length hEdge hnd
+    have hidx_wf : idxTbl.WellFormed hVtx := buildEndpointIndexHash_wellFormed hVtx hsurv_nd
+    have hidx_sub : idxTbl.keyFinset ⊆ activeEndpoints B := by
+      rw [buildEndpointIndexHash_keyFinset hVtx hsurv_nd hsurv_fin]
+      exact Finset.Subset.rfl
+    have hidx_look : ∀ w, ((idxTbl.lookupCost hVtx w).1.getD []).Nodup ∧
+        ((idxTbl.lookupCost hVtx w).1.getD []).toFinset =
+          B.filter fun e ↦ w ∈ edgeRecordSym2 e :=
+      buildEndpointIndexHash_lookup hVtx hsurv_nd hsurv_fin
+    have hcyc_eq : ∀ e₀ ∈ B,
+        (traceLoopHash hVtx idxTbl (pointVertex e₀.point) surviving.length
+            (pointVertex e₀.point, e₀)).1 = traceIndexedCycle R e₀ := by
+      intro e₀ he₀
+      have hspec := traceLoopHash_eq_and_cost_le hVtx R (activeEndpoints B) idxTbl hidx_wf
+        hidx_sub hidx_look (stepBoundaryEdge R) stepBoundaryEdge_invariant
+        (traceLoopAux R) (traceLoopAux_zero R) (traceLoopAux_succ R)
+        (pointVertex e₀.point) surviving.length (pointVertex e₀.point) e₀ he₀
+        ((pointVertex_mem_edgeRecordSym2_iff _ _).mpr rfl)
+      rw [hspec.1, traceIndexedCycle_eq_traceLoopAux he₀, hsurv_len]
+    have hfuel : ∀ e ∈ B, 1 ≤ surviving.length := by
+      intro e he
+      rw [hsurv_len]
+      exact Finset.card_pos.mpr ⟨e, he⟩
+    have haux := extractCyclesHashAux_ops_eq_of_injOn hEdge hVtx R (candidateEdgeRecords cells)
+      hinjE (boundaryRecords_subset_candidateEdgeRecords cells) idxTbl surviving.length
+      (hashBucketCount cells + idxTbl.entryCount + idxTbl.totalListSize) surviving.length
+      hfuel hcyc_eq surviving (BucketMap.empty (hashBucketCount cells)) 0
+      (fun x hx ↦ by
+        have hx' : x ∈ surviving.toFinset := List.mem_toFinset.mpr hx
+        have hx'' : x ∈ B := hsurv_fin ▸ hx'
+        exact hx'')
+      (BucketMap.wellFormed_empty hEdge) (by simp [BucketMap.keyFinset_empty])
+      (by simp [BucketMap.keyFinset_empty])
+      (fun x hx ↦ Or.inr ⟨x, List.mem_toFinset.mp (hsurv_fin ▸ hx),
+        List.mem_toFinset.mpr (mem_traceIndexedCycle_self hx)⟩)
+    simp only [indexedTraversalOps, runIndexedExtractionPipeline, hisEm, Bool.false_eq_true,
+      ↓reduceIte, extractCyclesHash_eq] at haux ⊢
+    rw [BucketMap.keyFinset_empty, Finset.sdiff_empty] at haux
+    dsimp only [B, R, surviving, idxTbl] at haux hsurv_len ⊢
+    rw [haux, show 2 * (dictStageHash hEdge cells).1.length +
+      2 * (boundaryRecords cells.toFinset).card =
+      4 * (boundaryRecords cells.toFinset).card by omega]
+    rfl
+
+/-- Exact total Stages 1--4 operation count under collision-free edge and vertex hashing. -/
+theorem indexedTotalOperations_eq {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    {hEdge : EdgeRecord → Fin (hashBucketCount cells)}
+    {hVtx : RoleVertex → Fin (hashBucketCount cells)}
+    (hinjE : Set.InjOn hEdge (candidateEdgeRecords cells))
+    (hinjV : Set.InjOn hVtx (activeEndpoints (boundaryRecords cells.toFinset))) :
+    indexedTotalOperations cells hEdge hVtx =
+      18 * cells.length + 9 * (boundaryRecords cells.toFinset).card +
+        ((runIndexedExtractionPipeline cells hEdge hVtx).1.map fun C ↦
+          match C with
+          | [] => 0
+          | e₀ :: _ =>
+            (traceLoopHash hVtx
+              (buildEndpointIndexHash hVtx (dictStageHash hEdge cells).1).1
+              (pointVertex e₀.point) (dictStageHash hEdge cells).1.length
+              (pointVertex e₀.point, e₀)).2).sum := by
+  rw [indexedTotalOperations, indexedDictionaryOps_eq hnd hinjE,
+    indexedIncidenceOps_eq hnd hEdge hinjV, indexedTraversalOps_eq hnd hVtx hinjE]
   omega
 
-/-- Linear $O(n + b) = O(n)$ operation bound for the executed four-stage indexed algorithm. -/
-theorem indexedTotalOperations_le_linear {cells : List (ℤ × ℤ)} (hnd : cells.Nodup) :
-    indexedTotalOperations cells ≤ 30 * cells.length := by
-  rw [indexedTotalOperations_eq hnd]
-  have hb := card_boundaryRecords_le cells.toFinset
-  have hcard : cells.toFinset.card ≤ cells.length := List.toFinset_card_le cells
-  omega
+private lemma sum_length_eq_card_of_disjoint_partition {α : Type*} [DecidableEq α]
+    (L : List (List α)) (B : Finset α)
+    (hnd : ∀ C ∈ L, C.Nodup) (hdisj : (L.map List.toFinset).Pairwise Disjoint)
+    (hsub : ∀ C ∈ L, C.toFinset ⊆ B) (hcov : ∀ x ∈ B, ∃ C ∈ L, x ∈ C) :
+    (L.map List.length).sum = B.card := by
+  have hlen : ∀ (M : List (List α)), (∀ C ∈ M, C.Nodup) →
+      (M.map List.toFinset).Pairwise Disjoint →
+      (M.foldr (fun C (s : Finset α) ↦ C.toFinset ∪ s) (∅ : Finset α)).card =
+        (M.map List.length).sum := by
+    intro M
+    induction M with
+    | nil => intro _ _; simp
+    | cons C rest ih =>
+      intro hndM hdisjM
+      rw [List.foldr_cons, List.map_cons, List.sum_cons]
+      rw [List.map_cons, List.pairwise_cons] at hdisjM
+      have hdisj_u :
+          Disjoint C.toFinset (rest.foldr (fun C' (s : Finset α) ↦ C'.toFinset ∪ s) ∅) := by
+        rw [Finset.disjoint_left]
+        intro x hxC hxU
+        have hx_ex : ∃ C' ∈ rest, x ∈ C'.toFinset := by
+          clear hdisjM ih hndM hsub hcov
+          induction rest with
+          | nil => simp at hxU
+          | cons C' rest' ih' =>
+            rw [List.foldr_cons, Finset.mem_union] at hxU
+            rcases hxU with hxC' | hxR'
+            · exact ⟨C', List.mem_cons_self, hxC'⟩
+            · obtain ⟨C'', hC'', hx''⟩ := ih' hxR'
+              exact ⟨C'', List.mem_cons_of_mem _ hC'', hx''⟩
+        rcases hx_ex with ⟨C', hC', hxC'⟩
+        exact Finset.disjoint_left.mp (hdisjM.1 C'.toFinset (List.mem_map.mpr ⟨C', hC', rfl⟩))
+          hxC hxC'
+      rw [Finset.card_union_of_disjoint hdisj_u,
+        List.toFinset_card_of_nodup (hndM C List.mem_cons_self),
+        ih (fun C' hC' ↦ hndM C' (List.mem_cons_of_mem _ hC')) hdisjM.2]
+  have hunion : L.foldr (fun C (s : Finset α) ↦ C.toFinset ∪ s) ∅ = B := by
+    ext x
+    constructor
+    · intro hx
+      clear hcov hlen
+      induction L with
+      | nil => simp at hx
+      | cons C rest ih =>
+        rw [List.foldr_cons, Finset.mem_union] at hx
+        rcases hx with hxC | hxR
+        · exact hsub C List.mem_cons_self hxC
+        · exact ih (fun C' hC' ↦ hnd C' (List.mem_cons_of_mem _ hC'))
+            (List.pairwise_cons.mp hdisj).2 (fun C' hC' ↦ hsub C' (List.mem_cons_of_mem _ hC'))
+            hxR
+    · intro hxB
+      obtain ⟨C, hC, hxC⟩ := hcov x hxB
+      clear hnd hdisj hsub hcov hlen
+      induction L with
+      | nil => exact absurd hC List.not_mem_nil
+      | cons C' rest ih =>
+        rw [List.foldr_cons, Finset.mem_union]
+        rcases List.mem_cons.mp hC with rfl | hC'
+        · exact Or.inl (List.mem_toFinset.mpr hxC)
+        · exact Or.inr (ih hC')
+  rw [← hlen L hnd hdisj, hunion]
 
-/-- Linear $O(n)$ peak-space bound for the executed four-stage indexed algorithm. -/
-theorem indexedPeakSpace_le_linear {cells : List (ℤ × ℤ)} (hnd : cells.Nodup) :
-    indexedPeakSpace cells ≤ 18 * cells.length := by
-  have hdict : (indexedDictionaryWithTrace cells).1 = boundaryRecords cells.toFinset := by
-    rw [indexedDictionaryWithTrace_fst, indexedDictionaryStage_eq_boundaryRecords hnd]
-  have hpeak : (indexedDictionaryWithTrace cells).2.2 ≤ 6 * cells.length :=
-    indexedDictionaryWithTrace_peak cells
-  have hspec := extractCyclesFromTable_spec cells.toFinset (boundaryRecords cells.toFinset)
-    Finset.Subset.rfl (fun _ he ↦ traceIndexedCycleEdges_subset he)
-  have hentry : endpointIndexEntries (boundaryRecords cells.toFinset)
-      (buildEndpointIndex (boundaryRecords cells.toFinset)).1 =
-      2 * (boundaryRecords cells.toFinset).card :=
-    endpointIndexEntries_buildEndpointIndex _
-  have hb := card_boundaryRecords_le cells.toFinset
-  have hcard : cells.toFinset.card ≤ cells.length := List.toFinset_card_le cells
-  rw [indexedPeakSpace, runIndexedExtractionPipeline]
-  dsimp only
-  rw [hdict, hentry, hspec.2.2]
-  omega
+/-- Deterministic linear $O(n + b) = O(n)$ operation bound under collision-free edge and vertex
+hashing (`≤ 18 * n + 14 * b ≤ 102 * n`). -/
+theorem indexedTotalOperations_le_linear {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    {hEdge : EdgeRecord → Fin (hashBucketCount cells)}
+    {hVtx : RoleVertex → Fin (hashBucketCount cells)}
+    (hinjE : Set.InjOn hEdge (candidateEdgeRecords cells))
+    (hinjV : Set.InjOn hVtx (activeEndpoints (boundaryRecords cells.toFinset))) :
+    indexedTotalOperations cells hEdge hVtx ≤ 102 * cells.length := by
+  rw [indexedTotalOperations_eq hnd hinjE hinjV]
+  by_cases hem : cells = []
+  · subst hem
+    simp [runIndexedExtractionPipeline, card_boundaryRecords_empty]
+  · have hisEm : cells.isEmpty = false := by
+      cases cells with | nil => exact absurd rfl hem | cons _ _ => rfl
+    set R := cells.toFinset
+    set B := boundaryRecords R
+    set surviving := (dictStageHash hEdge cells).1
+    set idxTbl := (buildEndpointIndexHash hVtx surviving).1
+    have hsurv_nd : surviving.Nodup := dictStageHash_surviving_nodup hEdge cells
+    have hsurv_fin : surviving.toFinset = B := dictStageHash_surviving_toFinset hEdge hnd
+    have hsurv_len : surviving.length = B.card := dictStageHash_surviving_length hEdge hnd
+    have hidx_wf : idxTbl.WellFormed hVtx := buildEndpointIndexHash_wellFormed hVtx hsurv_nd
+    have hidx_sub : idxTbl.keyFinset ⊆ activeEndpoints B := by
+      rw [buildEndpointIndexHash_keyFinset hVtx hsurv_nd hsurv_fin]
+      exact Finset.Subset.rfl
+    have hidx_look : ∀ w, ((idxTbl.lookupCost hVtx w).1.getD []).Nodup ∧
+        ((idxTbl.lookupCost hVtx w).1.getD []).toFinset =
+          B.filter fun e ↦ w ∈ edgeRecordSym2 e :=
+      buildEndpointIndexHash_lookup hVtx hsurv_nd hsurv_fin
+    have hspec := extractCyclesHash_correct_and_bounds hnd hem hEdge hVtx
+    have hpipe_cyc : (runIndexedExtractionPipeline cells hEdge hVtx).1 =
+        (extractCyclesHash hEdge hVtx idxTbl surviving).1 := by
+      simp [runIndexedExtractionPipeline, hisEm]
+      rfl
+    have hcyc_le :
+        ((runIndexedExtractionPipeline cells hEdge hVtx).1.map fun C ↦
+          match C with
+          | [] => 0
+          | e₀ :: _ =>
+            (traceLoopHash hVtx idxTbl (pointVertex e₀.point) surviving.length
+              (pointVertex e₀.point, e₀)).2).sum ≤
+          5 * ((runIndexedExtractionPipeline cells hEdge hVtx).1.map List.length).sum := by
+      rw [← List.sum_map_mul_left]
+      refine List.Forall₂.sum_le_sum ?_
+      rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+      refine List.forall₂_same.mpr ?_
+      intro C hC
+      obtain ⟨e₀, he₀, hCeq⟩ := hspec.1 C (hpipe_cyc ▸ hC)
+      have hloop1 :
+          (traceLoopHash hVtx idxTbl (pointVertex e₀.point) surviving.length
+            (pointVertex e₀.point, e₀)).1 = C := by
+        have ht := traceLoopHash_eq_and_cost_le hVtx R (activeEndpoints B) idxTbl hidx_wf
+          hidx_sub hidx_look (stepBoundaryEdge R) stepBoundaryEdge_invariant
+          (traceLoopAux R) (traceLoopAux_zero R) (traceLoopAux_succ R)
+          (pointVertex e₀.point) surviving.length (pointVertex e₀.point) e₀ he₀
+          ((pointVertex_mem_edgeRecordSym2_iff _ _).mpr rfl)
+        dsimp only [R] at ht
+        rw [ht.1, hsurv_len, ← traceIndexedCycle_eq_traceLoopAux he₀, ← hCeq]
+      have hpos : 0 < surviving.length := by
+        rw [hsurv_len]; exact Finset.card_pos.mpr ⟨e₀, he₀⟩
+      obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hpos)
+      have hC_head : ∃ tl, C = e₀ :: tl := by
+        rw [← hloop1, hk]
+        exact traceLoopHash_succ_head hVtx idxTbl (pointVertex e₀.point) k (pointVertex e₀.point) e₀
+      rcases hC_head with ⟨tl, rfl⟩
+      have hV₀_cov : ∀ e ∈ B, ∀ w ∈ edgeRecordSym2 e, w ∈ activeEndpoints B := fun e he w hw ↦
+        (mem_activeEndpoints_iff B w).mpr ⟨e, he, hw⟩
+      have hbound := traceLoopHash_cost_le_five_mul hVtx R (activeEndpoints B) idxTbl
+        hidx_wf hidx_sub hinjV hV₀_cov hidx_look (stepBoundaryEdge R) stepBoundaryEdge_invariant
+        (pointVertex e₀.point) surviving.length (pointVertex e₀.point) e₀ he₀
+        ((pointVertex_mem_edgeRecordSym2_iff _ _).mpr rfl)
+      rw [hloop1] at hbound
+      exact hbound
+    have hsum_len :
+        ((runIndexedExtractionPipeline cells hEdge hVtx).1.map List.length).sum = B.card := by
+      refine sum_length_eq_card_of_disjoint_partition _ B ?_ (hpipe_cyc ▸ hspec.2.1) ?_ ?_
+      · intro C hC
+        obtain ⟨e₀, _, rfl⟩ := hspec.1 C (hpipe_cyc ▸ hC)
+        exact traceIndexedCycle_nodup R e₀
+      · intro C hC
+        obtain ⟨e₀, he₀, rfl⟩ := hspec.1 C (hpipe_cyc ▸ hC)
+        exact traceIndexedCycleEdges_def R e₀ ▸ traceIndexedCycleEdges_subset he₀
+      · intro x hxB
+        obtain ⟨C, ⟨hC, hxC⟩, _⟩ := hspec.2.2.1 x hxB
+        exact ⟨C, hpipe_cyc ▸ hC, hxC⟩
+    have hb_le : B.card ≤ 6 * cells.length :=
+      (card_boundaryRecords_le R).trans (Nat.mul_le_mul_left 6 (List.toFinset_card_le cells))
+    rw [hsum_len] at hcyc_le
+    dsimp only [B, R, surviving, idxTbl] at hcyc_le hb_le ⊢
+    change 18 * cells.length + 9 * (boundaryRecords cells.toFinset).card +
+      ((runIndexedExtractionPipeline cells hEdge hVtx).1.map fun C ↦
+        match C with
+        | [] => 0
+        | e₀ :: _ =>
+          (traceLoopHash hVtx (buildEndpointIndexHash hVtx (dictStageHash hEdge cells).1).1
+            (pointVertex e₀.point) (dictStageHash hEdge cells).1.length
+            (pointVertex e₀.point, e₀)).2).sum ≤ 102 * cells.length
+    omega
 
-/-- **Indexed extraction correctness and complexity**: for every
-duplicate-free list of selected cells `cells` (`R = cells.toFinset`), the unified four-stage
-pipeline `runIndexedExtractionPipeline cells` terminates, computes `boundaryRecords R` exactly,
-extracts cycles identical to `runIndexedExtraction R` in one-to-one correspondence with
-`boundaryCycleDecomposition R`, and executes in at most `30 * cells.length` ($O(n + b) = O(n)$)
-primitive operations and `18 * cells.length` ($O(n)$) peak space. -/
+theorem indexedPeakSpace_le_linear {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+    (hVtx : RoleVertex → Fin (hashBucketCount cells)) :
+    indexedPeakSpace cells hEdge hVtx ≤ 54 * cells.length :=
+  (runIndexedExtractionPipeline_correct hnd hEdge hVtx).2.2.2.2.2
+
+/-- **Expected linear time**: for every duplicate-free `cells` and any independent universal hash
+families `hEdge` and `hVtx`, `runIndexedExtractionPipeline` executes in expected
+$O(n + b) = O(n)$ primitive operations (`≤ 30 * n + 30 * b ≤ 210 * n`). -/
+theorem indexedTotalOperations_expected_le_linear {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
+    {cells : List (ℤ × ℤ)} (hnd : cells.Nodup)
+    {hEdge : Ω₁ → EdgeRecord → Fin (hashBucketCount cells)}
+    {hVtx : Ω₂ → RoleVertex → Fin (hashBucketCount cells)}
+    (hunivE : IsUniversalOn (candidateEdgeRecords cells) (hashBucketCount cells) hEdge)
+    (hunivV : IsUniversalOn (candidateRoleVertices cells) (hashBucketCount cells) hVtx) :
+    expectedNat (fun ω : Ω₁ × Ω₂ ↦ indexedTotalOperations cells (hEdge ω.1) (hVtx ω.2)) ≤
+      30 * (cells.length : ℝ) + 30 * ((boundaryRecords cells.toFinset).card : ℝ) ∧
+    expectedNat (fun ω : Ω₁ × Ω₂ ↦ indexedTotalOperations cells (hEdge ω.1) (hVtx ω.2)) ≤
+      210 * (cells.length : ℝ) := by
+  have hΩ₁ := hunivE.nonempty
+  have hΩ₂ := hunivV.nonempty
+  by_cases hem : cells = []
+  · subst hem
+    have hzero : (fun ω : Ω₁ × Ω₂ ↦ indexedTotalOperations [] (hEdge ω.1) (hVtx ω.2)) =
+        (fun _ ↦ 0) := by
+      funext ω; simp [indexedTotalOperations, indexedDictionaryOps, indexedIncidenceOps,
+        indexedTraversalOps]
+    rw [hzero, expectedNat_const]
+    simp
+  · have hisEm : cells.isEmpty = false := by
+      cases cells with | nil => exact absurd rfl hem | cons _ _ => rfl
+    have h1 := dictStageHash_expected_ops_le hnd hem hunivE
+    have h2 := buildEndpointIndexHash_expected_ops_le (hEdge := hEdge) hnd hem hΩ₁ hunivV
+    have h3 := extractCyclesHash_expected_ops_le hem hunivE hunivV
+      (fun ω : Ω₁ × Ω₂ ↦ indexedTraversalOps cells (hEdge ω.1) (hVtx ω.2))
+      (fun ω ↦ by
+        simp only [indexedTraversalOps, hisEm, Bool.false_eq_true, ↓reduceIte]
+        exact (extractCyclesHash_correct_and_bounds hnd hem (hEdge ω.1) (hVtx ω.2)).2.2.2.1)
+    have hdict_eq : (fun ω : Ω₁ × Ω₂ ↦ indexedDictionaryOps cells (hEdge ω.1)) =
+        (fun ω : Ω₁ × Ω₂ ↦ (dictStageHash (hEdge ω.1) cells).2.1) := by
+      funext ω; simp [indexedDictionaryOps, hisEm]
+    have hinc_eq : (fun ω : Ω₁ × Ω₂ ↦ indexedIncidenceOps cells (hEdge ω.1) (hVtx ω.2)) =
+        (fun ω : Ω₁ × Ω₂ ↦
+          (buildEndpointIndexHash (hVtx ω.2) (dictStageHash (hEdge ω.1) cells).1).2.1) := by
+      funext ω; simp [indexedIncidenceOps, hisEm]
+    have hsum :
+        expectedNat (fun ω : Ω₁ × Ω₂ ↦ indexedTotalOperations cells (hEdge ω.1) (hVtx ω.2)) ≤
+          30 * (cells.length : ℝ) + 30 * ((boundaryRecords cells.toFinset).card : ℝ) := by
+      simp only [indexedTotalOperations]
+      rw [expectedNat_add, expectedNat_add, hdict_eq,
+        expectedNat_prod_left (fun ω₁ ↦ (dictStageHash (hEdge ω₁) cells).2.1), hinc_eq]
+      linarith
+    refine ⟨hsum, hsum.trans ?_⟩
+    have hb_le : ((boundaryRecords cells.toFinset).card : ℝ) ≤ 6 * (cells.length : ℝ) := by
+      exact_mod_cast (card_boundaryRecords_le cells.toFinset).trans
+        (Nat.mul_le_mul_left 6 (List.toFinset_card_le cells))
+    linarith
+
+/-- Explicit Carter--Wegman universal hash family construction over prime fields for both the
+edge dictionary and endpoint incidence index on `cells`. -/
+theorem exists_universalHashFamilies (cells : List (ℤ × ℤ)) :
+    ∃ (p₁ p₂ : ℕ) (_hp₁ : Nat.Prime p₁) (_hp₂ : Nat.Prime p₂),
+      IsUniversalOn (candidateEdgeRecords cells) (hashBucketCount cells)
+        (fun ω : CWSeed p₁ ↦ fun e ↦ cwHash p₁ (hashBucketCount cells)
+          (hashBucketCount_pos cells) ω (edgeRecordCode e)) ∧
+      IsUniversalOn (candidateRoleVertices cells) (hashBucketCount cells)
+        (fun ω : CWSeed p₂ ↦ fun v ↦ cwHash p₂ (hashBucketCount cells)
+          (hashBucketCount_pos cells) ω (roleVertexCode v)) := by
+  obtain ⟨p₁, hp₁, hU₁⟩ := exists_cwHash_isUniversalOn (candidateEdgeRecords cells)
+    edgeRecordCode (fun _ _ _ _ h ↦ edgeRecordCode_injective h) (hashBucketCount_pos cells)
+  obtain ⟨p₂, hp₂, hU₂⟩ := exists_cwHash_isUniversalOn (candidateRoleVertices cells)
+    roleVertexCode (fun _ _ _ _ h ↦ roleVertexCode_injective h) (hashBucketCount_pos cells)
+  exact ⟨p₁, p₂, hp₁, hp₂, hU₁, hU₂⟩
+
+/-- **Theorem 8.1 (Indexed extraction correctness and complexity)**: for every duplicate-free list
+of selected cells `cells` (`R = cells.toFinset`):
+1. Algebraic specification (`runIndexedExtraction R`) and executable hash-table pipeline
+   (`runIndexedExtractionPipeline cells hEdge hVtx`) compute `boundaryRecords R` exactly and
+   output each boundary cycle in `boundaryCycleDecomposition R` as an ordered duplicate-free
+   `IsCycle` edge sequence, in exact 1-to-1 bijection up to cyclic rotation and reversal
+   (`CyclicRevEquiv`).
+2. For all hash functions `hEdge, hVtx`, simultaneous live space across all active data structures
+   is deterministically $O(n)$ (`≤ 54 * cells.length`).
+3. There exist explicit computable Carter--Wegman universal hash families (and for any universal
+   hash families `hEdge, hVtx`), expected total operations across Stages 1--4 are $O(n + b) = O(n)$
+   (`≤ 30 * n + 30 * b ≤ 210 * n`). -/
 theorem extractIndexedCycles_terminates_and_exact {cells : List (ℤ × ℤ)} (hnd : cells.Nodup) :
     indexedDictionaryStage cells = boundaryRecords cells.toFinset ∧
-    (runIndexedExtractionPipeline cells).1 = runIndexedExtraction cells.toFinset ∧
-    (∀ C ∈ (runIndexedExtractionPipeline cells).1,
+    (∀ C ∈ runIndexedExtraction cells.toFinset,
       ∃! c ∈ boundaryCycleDecomposition cells.toFinset,
-        C = cycleEdgeRecordSet cells.toFinset c) ∧
+        CyclicRevEquiv (C.map edgeRecordSym2) c.2.edges) ∧
     (∀ c ∈ boundaryCycleDecomposition cells.toFinset,
-      ∃! C ∈ (runIndexedExtractionPipeline cells).1,
-        C = cycleEdgeRecordSet cells.toFinset c) ∧
-    (runIndexedExtractionPipeline cells).1.length =
+      ∃! C ∈ runIndexedExtraction cells.toFinset,
+        CyclicRevEquiv (C.map edgeRecordSym2) c.2.edges) ∧
+    (runIndexedExtraction cells.toFinset).length =
       (boundaryCycleDecomposition cells.toFinset).length ∧
-    indexedTotalOperations cells ≤ 30 * cells.length ∧
-    indexedPeakSpace cells ≤ 18 * cells.length := by
-  have hcyc := runIndexedExtractionPipeline_cycles_eq hnd
-  rw [hcyc]
+    (∀ (hEdge : EdgeRecord → Fin (hashBucketCount cells))
+        (hVtx : RoleVertex → Fin (hashBucketCount cells)),
+      (∀ C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+        C.Nodup ∧ ∃ (w : RoleVertex) (p : (boundaryGraph cells.toFinset).Walk w w),
+          p.IsCycle ∧ p.edges = C.map edgeRecordSym2) ∧
+      (∀ C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+        ∃! c ∈ boundaryCycleDecomposition cells.toFinset,
+          CyclicRevEquiv (C.map edgeRecordSym2) c.2.edges) ∧
+      (∀ c ∈ boundaryCycleDecomposition cells.toFinset,
+        ∃! C ∈ (runIndexedExtractionPipeline cells hEdge hVtx).1,
+          CyclicRevEquiv (C.map edgeRecordSym2) c.2.edges) ∧
+      (runIndexedExtractionPipeline cells hEdge hVtx).1.length =
+        (boundaryCycleDecomposition cells.toFinset).length ∧
+      indexedPeakSpace cells hEdge hVtx ≤ 54 * cells.length) ∧
+    ∃ (p₁ p₂ : ℕ) (_ : Nat.Prime p₁) (_ : Nat.Prime p₂),
+      let hEdge : CWSeed p₁ → EdgeRecord → Fin (hashBucketCount cells) :=
+        fun ω e ↦ cwHash p₁ (hashBucketCount cells) (hashBucketCount_pos cells) ω
+          (edgeRecordCode e)
+      let hVtx : CWSeed p₂ → RoleVertex → Fin (hashBucketCount cells) :=
+        fun ω v ↦ cwHash p₂ (hashBucketCount cells) (hashBucketCount_pos cells) ω
+          (roleVertexCode v)
+      expectedNat (fun ω : CWSeed p₁ × CWSeed p₂ ↦
+          indexedTotalOperations cells (hEdge ω.1) (hVtx ω.2)) ≤
+        30 * (cells.length : ℝ) + 30 * ((boundaryRecords cells.toFinset).card : ℝ) ∧
+      expectedNat (fun ω : CWSeed p₁ × CWSeed p₂ ↦
+          indexedTotalOperations cells (hEdge ω.1) (hVtx ω.2)) ≤
+        210 * (cells.length : ℝ) := by
+  obtain ⟨p₁, p₂, hp₁, hp₂, hU₁, hU₂⟩ := exists_universalHashFamilies cells
+  have hexp := indexedTotalOperations_expected_le_linear hnd hU₁ hU₂
   exact ⟨indexedDictionaryStage_eq_boundaryRecords hnd,
-    rfl,
     (runIndexedExtraction_bijection_boundaryCycleDecomposition cells.toFinset).1,
     (runIndexedExtraction_bijection_boundaryCycleDecomposition cells.toFinset).2,
     runIndexedExtraction_length_eq cells.toFinset,
-    indexedTotalOperations_le_linear hnd,
-    indexedPeakSpace_le_linear hnd⟩
+    fun hEdge hVtx ↦ (runIndexedExtractionPipeline_correct hnd hEdge hVtx).2,
+    p₁, p₂, hp₁, hp₂, hexp.1, hexp.2⟩
 
-end IncidenceIndexAndTraversal
+end ExecutablePipelineAndTheorem81
 
 end Papers.arxiv_2610_25451
+

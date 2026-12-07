@@ -12,17 +12,21 @@ module
 -/
 
 public import Mathlib.Basic.Real.Sign
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Papers.arxiv_2606_20304.ConjugacyModel
+public import Papers.arxiv_2606_20304.Defs
+public import Papers.arxiv_2606_20304.OperationalCost
 
+import Papers.arxiv_2606_20304.ConjugacyModel
 import TauCeti.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Quadratic and Cubic Penalized Conjugacy Diagonal Updates
 
-Exact analytical updates, optimality characterizations, well-conditioning, conjugacy shrinkage, and
-concrete `Fin 2` witnesses for the quadratic `(p, z) = (1, 0)` and cubic `(p, z) = (1, 1)`
-penalized diagonal Hessian conjugacy models (`arXiv:2606.20304`, Sections 1–2).
+Exact analytical updates, optimality characterizations, well-conditioning, conjugacy shrinkage,
+operational `OpProg` implementations, and concrete `Fin 2` witnesses for the quadratic
+`(p, z) = (1, 0)` and cubic `(p, z) = (1, 1)` penalized diagonal Hessian conjugacy models
+(`arXiv:2606.20304`, Sections 1–2).
 
 ## Main declarations
 
@@ -69,19 +73,21 @@ penalized diagonal Hessian conjugacy models (`arXiv:2606.20304`, Sections 1–2)
   `Papers.arxiv_2606_20304.eq_cubicUpdateMat_of_isDiag_isMinOn`: analytical cubic update vector and
   two-branch diagonal matrix, first-order optimality satisfaction, and unique global diagonal
   minimality.
+* `quadUpdateCoreProg`, `quadUpdateCoreProg_run`, `cubicUpdateCoreProg`,
+  `cubicUpdateCoreProg_run`: operational `OpProg` implementations of `quadUpdateVec` and
+  `cubicUpdateVec` with exact operation, storage, and oracle counts.
 * `finTwo_quadUpdateMat_witness`, `finTwo_cubicUpdateMat_witness`:
   concrete non-degenerate `Fin 2` witnesses verifying the closed-form updates, optimality
   equations, positivity, and unique diagonal minimality.
 
 ## Source correspondence
 
-* `DMADFO.tex`, Section 1 (lines 359, 374) and Section 2
-  (`\label{diagonal}`, lines 519–520, 574–642):
+* `DMADFO.tex`, Section 1 (Eq. (1.1), lines 359, 374) and Section 2 (lines 519–520, 574–642):
   - `DMADFO.tex:359, 374` (`d_k = -P_k^{-1} g_k`, `d_k^T g_k < 0`) ->
     `Papers.arxiv_2606_20304.quasiNewtonDir`, `Papers.arxiv_2606_20304.quasiNewtonDir_descent`
   - `DMADFO.tex:519-520` (symmetric orthogonal matrix inverse equals itself) ->
     `Papers.arxiv_2606_20304.psiFrob_eq_phiFrob_of_orthogonal`
-  - `\eqref{system1}`, `\eqref{system2}`, `\eqref{pk1final2}` (lines 574–592) ->
+  - Eq. (2.12)–Eq. (2.14) (lines 574–592) ->
     `Papers.arxiv_2606_20304.quadCoeffMatrix`, `Papers.arxiv_2606_20304.quadCoeffMatrix_posDef`,
     `Papers.arxiv_2606_20304.quadCoeffMatrix_inv_eq`, `Papers.arxiv_2606_20304.quadUpdateVec`,
     `quadUpdateVec_solves_system2`, `quadUpdateVec_solves_system1`,
@@ -91,8 +97,7 @@ penalized diagonal Hessian conjugacy models (`arXiv:2606.20304`, Sections 1–2)
   - `DMADFO.tex:545` (conjugacy shrinkage as `μ → ∞` in the quadratic model) ->
     `inner_tau_quadUpdateVec`, `abs_inner_tau_quadUpdateVec_le`,
     `Papers.arxiv_2606_20304.tendsto_inner_tau_quadUpdateVec_atTop`
-  - `\eqref{gamma}`, `\eqref{cubicFOC}`, `\eqref{equationgamma}`, `\eqref{sign}`,
-    `\eqref{cubicsolution}`, `\eqref{pcubicfinal}`, `\eqref{Pcubicfinal}` (lines 595–639) ->
+  - Eq. (2.15)–Eq. (2.21) (lines 595–639) ->
     `cubicEta`, `cubicDisc`, `cubicGammaSol`,
     `cubicScalarResidual`, `strictMono_cubicScalarResidual`,
     `sign_cubicGammaSol_eq`, `cubicGammaSol_solves_equation`,
@@ -103,7 +108,7 @@ penalized diagonal Hessian conjugacy models (`arXiv:2606.20304`, Sections 1–2)
     `Papers.arxiv_2606_20304.eq_cubicUpdateMat_of_isDiag_isMinOn`
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -129,7 +134,7 @@ section QuasiNewtonAndOrthogonal
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Quasi-Newton search direction `d = -P⁻¹ g` on `EuclideanSpace ℝ ι`. -/
-noncomputable def quasiNewtonDir (P : Matrix ι ι ℝ) (g : EuclideanSpace ℝ ι) :
+@[expose] noncomputable def quasiNewtonDir (P : Matrix ι ι ℝ) (g : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (-(P⁻¹ *ᵥ g.ofLp))
 
@@ -192,6 +197,7 @@ variable {ι : Type*} [DecidableEq ι]
 
 /-- Quadratic-model first-order optimality coefficient matrix
 `I + (mu / (1 + rho)) * (τ ⊗ τ)` for `tau : EuclideanSpace ℝ ι`. -/
+@[expose]
 noncomputable def quadCoeffMatrix (rho mu : ℝ) (tau : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   1 + (mu / (1 + rho)) • Matrix.vecMulVec tau.ofLp tau.ofLp
 
@@ -214,9 +220,9 @@ theorem isSymm_quadCoeffMatrix (rho mu : ℝ) (tau : EuclideanSpace ℝ ι) :
   ext i j
   simp [eq_comm, mul_comm]
 
-/-- When `0 ≤ rho` and `0 ≤ mu`, `quadCoeffMatrix rho mu tau` is positive definite for any finite
-index type `ι`. -/
-theorem quadCoeffMatrix_posDef [Finite ι] {rho mu : ℝ} (hrho : 0 ≤ rho) (hmu : 0 ≤ mu)
+/-- When `0 ≤ rho` and `0 ≤ mu`, `quadCoeffMatrix rho mu tau` is positive definite for any index
+type `ι` with `DecidableEq ι`. -/
+theorem quadCoeffMatrix_posDef {rho mu : ℝ} (hrho : 0 ≤ rho) (hmu : 0 ≤ mu)
     (tau : EuclideanSpace ℝ ι) :
     (quadCoeffMatrix rho mu tau).PosDef := by
   rw [quadCoeffMatrix_def]
@@ -283,6 +289,7 @@ theorem quadCoeffMatrix_inv_eq [Fintype ι] [DecidableEq ι] {rho mu : ℝ} (hrh
   rw [hcoeff]
 
 /-- Analytical quadratic conjugacy update vector `p_{k+1}^{(2)}` for `(p, z) = (1, 0)`. -/
+@[expose]
 noncomputable def quadUpdateVec [Fintype ι] (rho mu : ℝ) (pCurr tau : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   bVec rho pCurr - ((mu * ⟪tau, bVec rho pCurr⟫_ℝ) / (mu * ‖tau‖ ^ 2 + rho + 1)) • tau
@@ -398,7 +405,7 @@ theorem isMinOn_penaltyObj_quadUpdateVec [Fintype ι] {rho mu : ℝ} (hrho : 0 �
     (quadUpdateVec_solves_system2 hrho hmu.le pCurr tau)
 
 /-- Analytical quadratic conjugacy diagonal matrix update `P_{k+1}^{(2)}` for `(p, z) = (1, 0)`. -/
-noncomputable def quadUpdateMat [Fintype ι] [DecidableEq ι] (rho mu : ℝ)
+@[expose] noncomputable def quadUpdateMat [Fintype ι] [DecidableEq ι] (rho mu : ℝ)
     (pCurr tau : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   bDiag rho pCurr - ((mu * ⟪tau, bVec rho pCurr⟫_ℝ) / (mu * ‖tau‖ ^ 2 + rho + 1)) • tDiag tau
 
@@ -514,7 +521,7 @@ end QuadUpdate
 section CubicScalar
 
 /-- Scalar cubic-model residual function `η |γ| γ + γ - s`. -/
-noncomputable def cubicScalarResidual (eta s gamma : ℝ) : ℝ :=
+@[expose] noncomputable def cubicScalarResidual (eta s gamma : ℝ) : ℝ :=
   eta * |gamma| * gamma + gamma - s
 
 /-- Definitional unfolding of `cubicScalarResidual`. -/
@@ -545,7 +552,7 @@ section CubicModel
 variable {ι : Type*} [Fintype ι]
 
 /-- Scalar cubic parameter `η_k = (mu / (1 + rho)) * ‖tau‖ ^ 2`. -/
-noncomputable def cubicEta (rho mu : ℝ) (tau : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] noncomputable def cubicEta (rho mu : ℝ) (tau : EuclideanSpace ℝ ι) : ℝ :=
   (mu / (1 + rho)) * ‖tau‖ ^ 2
 
 /-- Definitional unfolding of `cubicEta`. -/
@@ -561,7 +568,7 @@ theorem cubicEta_nonneg {rho mu : ℝ} (hrho : 0 ≤ rho) (hmu : 0 ≤ mu)
   exact mul_nonneg (div_nonneg hmu (by linarith)) (sq_nonneg _)
 
 /-- Cubic-model discriminant `Δ_k = 1 + 4 * cubicEta rho mu tau * |⟪tau, b⟫_ℝ|`. -/
-noncomputable def cubicDisc (rho mu : ℝ) (tau b : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] noncomputable def cubicDisc (rho mu : ℝ) (tau b : EuclideanSpace ℝ ι) : ℝ :=
   1 + 4 * cubicEta rho mu tau * |⟪tau, b⟫_ℝ|
 
 /-- Definitional unfolding of `cubicDisc`. -/
@@ -589,7 +596,7 @@ private lemma one_add_sqrt_cubicDisc_pos {rho mu : ℝ} (hrho : 0 ≤ rho) (hmu 
 /-- Numerically stable closed-form root
 `γ_k^{sol} = Real.sign ⟪tau, b⟫_ℝ * (2 * |⟪tau, b⟫_ℝ| / (1 + √Δ_k))`
 of the cubic-penalty scalar conjugacy equation. -/
-noncomputable def cubicGammaSol (rho mu : ℝ) (tau b : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] noncomputable def cubicGammaSol (rho mu : ℝ) (tau b : EuclideanSpace ℝ ι) : ℝ :=
   Real.sign ⟪tau, b⟫_ℝ * (2 * |⟪tau, b⟫_ℝ| / (1 + Real.sqrt (cubicDisc rho mu tau b)))
 
 /-- Definitional unfolding of `cubicGammaSol`. -/
@@ -691,7 +698,7 @@ theorem existsUnique_cubicGammaSol {rho mu : ℝ} (hrho : 0 ≤ rho) (hmu : 0 �
     fun _ hgamma ↦ eq_cubicGammaSol_of_cubicScalarResidual_eq_zero hrho hmu hgamma⟩
 
 /-- Analytical cubic conjugacy update vector `p_{k+1}^{(3)}` for `(p, z) = (1, 1)`. -/
-noncomputable def cubicUpdateVec (rho mu : ℝ) (pCurr tau : EuclideanSpace ℝ ι) :
+@[expose] noncomputable def cubicUpdateVec (rho mu : ℝ) (pCurr tau : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   bVec rho pCurr -
     ((mu / (1 + rho)) * |cubicGammaSol rho mu tau (bVec rho pCurr)| *
@@ -747,7 +754,7 @@ theorem isMinOn_penaltyObj_cubicUpdateVec {rho mu : ℝ} (hrho : 0 ≤ rho) (hmu
 
 /-- Two-branch analytical cubic conjugacy diagonal matrix update `P_{k+1}^{(3)}` for
 `(p, z) = (1, 1)`. -/
-noncomputable def cubicUpdateMat [DecidableEq ι] (rho mu : ℝ)
+@[expose] noncomputable def cubicUpdateMat [DecidableEq ι] (rho mu : ℝ)
     (pCurr tau : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   if ⟪tau, bVec rho pCurr⟫_ℝ ≠ 0 then
     bDiag rho pCurr -
@@ -821,6 +828,104 @@ theorem eq_cubicUpdateMat_of_isDiag_isMinOn [DecidableEq ι] {rho mu : ℝ} (hrh
   exact hQ_eq.trans hU_eq.symm
 
 end CubicModel
+
+/-! ### Operational `OpProg` implementations of quadratic and cubic updates -/
+
+section OperationalUpdates
+
+/-- Operational `OpProg` core for the closed-form quadratic conjugacy update `quadUpdateVec`
+(without re-allocating inputs `(pCurr, dPrev, dCurr)`). -/
+@[expose] noncomputable def quadUpdateCoreProg (rho mu : ℝ) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) :
+    OpProg (EuclideanSpace ℝ (Fin n)) :=
+  .step (.vecMap2 (.mul (.arg 0) (.arg 1)) dPrev dCurr) fun tau ↦
+  .step (.scalarEval (.add (.lit 1) (.lit rho)) Fin.elim0) fun onePlusRho ↦
+  .step (.vecMap1 (.div (.add (.arg 0) (.div (.lit rho) (.arg 0))) (.lit onePlusRho)) pCurr)
+    fun b ↦
+  .step (.vecDot tau b) fun tb ↦
+  .step (.vecDot tau tau) fun tauNormSq ↦
+  .step (.scalarEval
+    (.div (.mul (.lit mu) (.arg 0)) (.add (.add (.mul (.lit mu) (.arg 1)) (.lit rho)) (.lit 1)))
+    ![tb, tauNormSq]) fun coeff ↦
+  .step (.vecMap2 (.sub (.arg 0) (.mul (.lit coeff) (.arg 1))) b tau) fun pNext ↦
+  .pure pNext
+
+/-- Exact operational execution semantics of `quadUpdateCoreProg`: computes
+`quadUpdateVec rho mu pCurr (hadamardProd dPrev dCurr)` in `10 * n + 6` arithmetic operations,
+`3 * n + 4` storage entries, and `0` oracle calls. -/
+theorem quadUpdateCoreProg_run (rho mu : ℝ) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) :
+    (quadUpdateCoreProg rho mu pCurr dPrev dCurr).run =
+      (quadUpdateVec rho mu pCurr (hadamardProd dPrev dCurr), 10 * n + 6, 3 * n + 4, 0) := by
+  have htau : WithLp.toLp 2 (fun i : Fin n ↦ dPrev i * dCurr i) = hadamardProd dPrev dCurr := rfl
+  have hb : WithLp.toLp 2 (fun i : Fin n ↦ (pCurr i + rho / pCurr i) / (1 + rho)) =
+      bVec rho pCurr := rfl
+  have hnorm : ⟪hadamardProd dPrev dCurr, hadamardProd dPrev dCurr⟫_ℝ =
+      ‖hadamardProd dPrev dCurr‖ ^ 2 := real_inner_self_eq_norm_sq _
+  simp only [quadUpdateCoreProg, OpProg.run_step, OpProg.run_pure, BaseOp.run_vecMap2,
+    BaseOp.run_scalarEval, BaseOp.run_vecMap1, BaseOp.run_vecDot, ScalarTerm.eval_arg,
+    ScalarTerm.eval_lit, ScalarTerm.eval_add, ScalarTerm.eval_sub, ScalarTerm.eval_mul,
+    ScalarTerm.eval_div, ScalarTerm.ops_arg, ScalarTerm.ops_lit, ScalarTerm.ops_add,
+    ScalarTerm.ops_sub, ScalarTerm.ops_mul, ScalarTerm.ops_div, Matrix.cons_val_zero,
+    Matrix.cons_val_one, htau, hb, hnorm, quadUpdateVec_def]
+  refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl))
+  · dsimp only; omega
+  · dsimp only; omega
+
+/-- Operational `OpProg` core for the closed-form cubic conjugacy update `cubicUpdateVec`
+(without re-allocating inputs `(pCurr, dPrev, dCurr)`). -/
+@[expose] noncomputable def cubicUpdateCoreProg (rho mu : ℝ) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) :
+    OpProg (EuclideanSpace ℝ (Fin n)) :=
+  .step (.vecMap2 (.mul (.arg 0) (.arg 1)) dPrev dCurr) fun tau ↦
+  .step (.scalarEval (.add (.lit 1) (.lit rho)) Fin.elim0) fun onePlusRho ↦
+  .step (.vecMap1 (.div (.add (.arg 0) (.div (.lit rho) (.arg 0))) (.lit onePlusRho)) pCurr)
+    fun b ↦
+  .step (.vecDot tau b) fun tb ↦
+  .step (.vecDot tau tau) fun tauNormSq ↦
+  .step (.scalarEval (.mul (.div (.lit mu) (.lit onePlusRho)) (.arg 0)) ![tauNormSq])
+    fun eta ↦
+  .step (.scalarEval
+    (.mul (.sign (.arg 0))
+      (.div (.mul (.lit 2) (.abs (.arg 0)))
+        (.add (.lit 1)
+          (.sqrt (.add (.lit 1) (.mul (.mul (.lit 4) (.lit eta)) (.abs (.arg 0))))))))
+    ![tb]) fun gamma ↦
+  .step (.scalarEval
+    (.mul (.mul (.div (.lit mu) (.lit onePlusRho)) (.abs (.arg 0))) (.arg 0))
+    ![gamma]) fun coeff ↦
+  .step (.vecMap2 (.sub (.arg 0) (.mul (.lit coeff) (.arg 1))) b tau) fun pNext ↦
+  .pure pNext
+
+/-- Exact operational execution semantics of `cubicUpdateCoreProg`: computes
+`cubicUpdateVec rho mu pCurr (hadamardProd dPrev dCurr)` in `10 * n + 18` arithmetic operations,
+`3 * n + 6` storage entries, and `0` oracle calls. -/
+theorem cubicUpdateCoreProg_run (rho mu : ℝ) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) :
+    (cubicUpdateCoreProg rho mu pCurr dPrev dCurr).run =
+      (cubicUpdateVec rho mu pCurr (hadamardProd dPrev dCurr), 10 * n + 18, 3 * n + 6, 0) := by
+  have htau : WithLp.toLp 2 (fun i : Fin n ↦ dPrev i * dCurr i) = hadamardProd dPrev dCurr := rfl
+  have hb : WithLp.toLp 2 (fun i : Fin n ↦ (pCurr i + rho / pCurr i) / (1 + rho)) =
+      bVec rho pCurr := rfl
+  have hnorm : ⟪hadamardProd dPrev dCurr, hadamardProd dPrev dCurr⟫_ℝ =
+      ‖hadamardProd dPrev dCurr‖ ^ 2 := real_inner_self_eq_norm_sq _
+  simp only [cubicUpdateCoreProg, OpProg.run_step, OpProg.run_pure, BaseOp.run_vecMap2,
+    BaseOp.run_scalarEval, BaseOp.run_vecMap1, BaseOp.run_vecDot, ScalarTerm.eval_arg,
+    ScalarTerm.eval_lit, ScalarTerm.eval_add, ScalarTerm.eval_sub, ScalarTerm.eval_mul,
+    ScalarTerm.eval_div, ScalarTerm.eval_abs, ScalarTerm.eval_sqrt, ScalarTerm.eval_sign,
+    ScalarTerm.ops_arg, ScalarTerm.ops_lit, ScalarTerm.ops_add, ScalarTerm.ops_sub,
+    ScalarTerm.ops_mul, ScalarTerm.ops_div, ScalarTerm.ops_abs, ScalarTerm.ops_sqrt,
+    ScalarTerm.ops_sign, Matrix.cons_val_zero, Matrix.cons_val_one, htau, hb, hnorm]
+  change (WithLp.toLp 2 (fun i ↦ bVec rho pCurr i -
+      (mu / (1 + rho) * |cubicGammaSol rho mu (hadamardProd dPrev dCurr) (bVec rho pCurr)| *
+        cubicGammaSol rho mu (hadamardProd dPrev dCurr) (bVec rho pCurr)) *
+        hadamardProd dPrev dCurr i),
+    _, _, 0) = _
+  refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl))
+  · dsimp only; omega
+  · dsimp only; omega
+
+end OperationalUpdates
 
 /-! ### Concrete non-degenerate `Fin 2` witnesses -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frédéric Vrins, Damiano Brigo, "Exact
-   calibration of structural models via time-change", arXiv:2609.12666 (v1),
+   calibration of structural models via time-change", arXiv:2609.12666 (v2),
    https://arxiv.org/abs/2609.12666. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 This module formalizes Section 4.2 (`\label{sec:AT1P}`), Section 4.3, Appendix A.2
 (`\label{app:AT1PasTC}`), and Appendix A.3 (`\label{app:CalAT1P}`) of Frédéric Vrins and Damiano
-Brigo, *Exact calibration of structural models via time-change* (`arXiv:2609.12666v1`), under
+Brigo, *Exact calibration of structural models via time-change* (`arXiv:2609.12666v2`), under
 standard Lean axioms:
 
 1. **AT1P firm-value and barrier reduction (Eqs. (14)–(15) & Appendix A.2)**: `at1pFirmValue`,
@@ -60,7 +60,7 @@ standard Lean axioms:
 ## Source correspondence
 
 * Frédéric Vrins and Damiano Brigo, *Exact calibration of structural models via time-change*,
-  `arXiv:2609.12666v1`, Section 4.2, Section 4.3, Appendix A.2, and Appendix A.3:
+  `arXiv:2609.12666v2`, Section 4.2, Section 4.3, Appendix A.2, and Appendix A.3:
   * AT1P firm value and barrier (Eqs. (14)–(15)): `at1pFirmValue`, `at1pBarrier`,
     `at1pFirmValue_le_at1pBarrier_iff`, `barrierFirstPassage_at1p_eq_firstPassageBelow`.
   * AT1P survival probability (Eq. (16), Appendix A.2): `at1pSurvival`,

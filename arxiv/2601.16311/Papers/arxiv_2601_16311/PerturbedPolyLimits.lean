@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Title: A Non-Autonomous Model for Parabolic Implosion
 Authors: Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
-Source: arXiv:2601.16311 (v3), https://arxiv.org/abs/2601.16311
+Source: arXiv:2601.16311 (v1), https://arxiv.org/abs/2601.16311
 Copyright: Copyright (c) 2026 Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License URL: https://creativecommons.org/licenses/by/4.0/
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 /-!
 # Cancellation Corollaries and Perturbation Limits for `polyQ` and `polyR`
 
-Section 3 cancellation corollaries and limit theorems for `arXiv:2601.16311v3` (*A Non-Autonomous
+Section 3 cancellation corollaries and limit theorems for `arXiv:2601.16311v1` (*A Non-Autonomous
 Model for Parabolic Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas).
 
 ## Main declarations
@@ -38,7 +38,7 @@ Model for Parabolic Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, 
 
 ## Source correspondence
 
-`arXiv:2601.16311v3`, Section 3 (`sec:orthogonalpolynomials`):
+`arXiv:2601.16311v1`, Section 3 (`sec:orthogonalpolynomials`):
 
 * `sum_consecutive_mul_unpertT_le`: `\label{consecutive}`.
 * `sum_expsums_mul_unpertT_eq_zero`, `norm_sum_expsums_mul_unpertT_le`: `\label{expsums}`.
@@ -48,7 +48,7 @@ Model for Parabolic Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, 
 
 ## Formalization Notes
 
-None. Formalization notes for `arXiv:2601.16311v3`, Section 3:
+None. Formalization notes for `arXiv:2601.16311v1`, Section 3:
 
 * In the recurrences of Section 3 (`\label{prop:qklimits}` and `\label{lem:r_kdiffeq}`), the
   recurrence relation is written for `k ≥ 2`, whereas computing `q_2`, `r_2`, and `s_2` from the

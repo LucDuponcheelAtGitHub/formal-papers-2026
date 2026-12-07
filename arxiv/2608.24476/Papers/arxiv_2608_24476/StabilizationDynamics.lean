@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Stabilization Dynamics: Non-Classical $S_{n,2}$, Regions $(A, B, C)$, and Exact-Round Data
 
-Formalization of Section 6 and Section 6.1 of `arXiv:2608.24476v1`:
+Formalization of Section 6 and Section 6.1 of `arXiv:2608.24476v2`:
 
 1. **Non-classicality of $S_{\bullet,2}$** (`prop:S2_not_classical`): explicit witnesses
    $\rho = (2, 3, 0, 1) \notin S_{4,2}$ and $\pi = (3, 4, 1, 0, 2) \in S_{5,2}$ containing

@@ -45,12 +45,13 @@ Formalization of Sections 6.1 and 6.2 of Grabchak, Li, and Sonin, *The Test and 
   `tfExactMBoxesRandStrategyExpectedReward_le_of_isExactMBoxesOptimalSubset`,
   `tfExactMBoxesOptimalReward`, `tfExactMBoxesOptimalReward_eq_sum_max`,
   `tfExactMBoxes_greedy_alpha_counterexample`, `isExactMBoxesOptimalSubset_uniform_iff_sum_pow`,
-  `isExactMBoxesOptimalSubset_uniform_iff`.
+  `isExactMBoxesOptimalSubset_uniform_iff`,
+  `isExactMBoxesOptimalSubset_uniform_of_eq`, `isExactMBoxesOptimalSubset_uniform_of_rule`,
+  `isExactMBoxesOptimalSubset_uniform_eq_counterexample`.
 
 ## Source correspondence
 
-Formalizes Sections 6.1 and 6.2 (`\label{sec: gen variant}`,
-`\eqref{eq:eta star}`, lines 457–507) of `arXiv:2608.29390v1`.
+Formalizes Sections 6.1 and 6.2 (Eq. (19), lines 457–507) of `arXiv:2608.29390v1`.
 
 ## Formalization Notes
 
@@ -63,6 +64,12 @@ Formalizes Sections 6.1 and 6.2 (`\label{sec: gen variant}`,
   Demonstrated on `n = 1, k = 1, a = b = 3/4, C = 1` in
   `tfAllBoxesOptimalReward_line465_counterexample` and repaired in
   `tfAllBoxesOptimalReward_eq_sum_max`.
+* **`GraLiSon.tex` lines 505–506 (`arXiv:2608.29390v1`, Section 6.2)**:
+  `isExactMBoxesOptimalSubset_uniform_iff` includes the non-degeneracy hypothesis `k < n` for the
+  sharp `↔` characterization, because when `k = n` every `m`-subset is optimal
+  (`isExactMBoxesOptimalSubset_uniform_of_eq`, witnessed by
+  `isExactMBoxesOptimalSubset_uniform_eq_counterexample`). The selection rule itself remains
+  sufficient for all `m ≤ k ≤ n` (`isExactMBoxesOptimalSubset_uniform_of_rule`).
 -/
 
 public section
@@ -774,7 +781,7 @@ private lemma sum_tfExactMBoxesPayoff_mul_jointProb {n k : ℕ} (m : ℕ) (C : �
     · simp [hall]
   · exact Finset.sum_eq_zero fun γ _ ↦ by simp [hA]
 
-/-- Optimal $m$-subset selection predicate `\eqref{eq:eta star}` for Extension II. -/
+/-- Optimal $m$-subset selection predicate (Eq. (19)) for Extension II. -/
 def IsExactMBoxesOptimalSubset {n k : ℕ} (a b : Fin n → ℝ) (π : PMF (TFAllocation n k))
     (m : ℕ) (s : TFSignal n) (ηStar : TFSubsetCard n m) : Prop :=
   ∀ η : TFSubsetCard n m,
@@ -995,12 +1002,9 @@ theorem tfExactMBoxes_greedy_alpha_counterexample :
         ← ENNReal.ofReal_add (by norm_num) (by norm_num),
         ← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
     let π : PMF (TFAllocation 5 2) := PMF.ofFintype w hw
-    tfEmptyBoxProb a b π 0 s = 11 / 25 ∧
-    tfEmptyBoxProb a b π 1 s = 14 / 25 ∧
-    tfEmptyBoxProb a b π 2 s = 15 / 25 ∧
-    tfEmptyBoxProb a b π 3 s = 17 / 25 ∧
-    tfEmptyBoxProb a b π 4 s = 18 / 25 ∧
-    tfSubsetHitProb a b π {0, 1} s = 0 ∧
+    tfEmptyBoxProb a b π 0 s = 11 / 25 ∧ tfEmptyBoxProb a b π 1 s = 14 / 25 ∧
+    tfEmptyBoxProb a b π 2 s = 15 / 25 ∧ tfEmptyBoxProb a b π 3 s = 17 / 25 ∧
+    tfEmptyBoxProb a b π 4 s = 18 / 25 ∧ tfSubsetHitProb a b π {0, 1} s = 0 ∧
     tfSubsetHitProb a b π {0, 2} s = 2 / 5 ∧
     ¬ IsExactMBoxesOptimalSubset a b π 2 s ⟨{0, 1}, by decide⟩ := by
   intro a b s γ₁ γ₂ γ₃ γ₄ w hw π
@@ -1020,19 +1024,10 @@ theorem tfExactMBoxes_greedy_alpha_counterexample :
       (if γ = γ₁ then (10 / 25 : ℝ) else 0) + (if γ = γ₂ then (8 / 25 : ℝ) else 0) +
       (if γ = γ₃ then (4 / 25 : ℝ) else 0) + (if γ = γ₄ then (3 / 25 : ℝ) else 0) := fun γ ↦ by
     change (w γ).toReal = _
-    by_cases h1 : γ = γ₁
-    · rw [h1]; simp only [w, ↓reduceIte, h12, h13, h14]
-      rw [ENNReal.toReal_ofReal (by norm_num)]; norm_num
-    · by_cases h2 : γ = γ₂
-      · rw [h2]; simp only [w, h12.symm, ↓reduceIte, h23, h24]
-        rw [ENNReal.toReal_ofReal (by norm_num)]; norm_num
-      · by_cases h3 : γ = γ₃
-        · rw [h3]; simp only [w, h13.symm, h23.symm, ↓reduceIte, h34]
-          rw [ENNReal.toReal_ofReal (by norm_num)]; norm_num
-        · by_cases h4 : γ = γ₄
-          · rw [h4]; simp only [w, h14.symm, h24.symm, h34.symm, ↓reduceIte]
-            rw [ENNReal.toReal_ofReal (by norm_num)]; norm_num
-          · simp [w, h1, h2, h3, h4]
+    by_cases h1 : γ = γ₁ <;> by_cases h2 : γ = γ₂ <;>
+      by_cases h3 : γ = γ₃ <;> by_cases h4 : γ = γ₄ <;>
+      simp [w, h1, h2, h3, h4, h12, h13, h14, h23, h24, h34,
+        h12.symm, h13.symm, h14.symm, h23.symm, h24.symm, h34.symm] <;> norm_num
   have hsum_pred : ∀ (P : TFAllocation 5 2 → Prop) [DecidablePred P],
       (∑ γ ∈ Finset.univ.filter P, tfPosteriorProb a b π γ s) =
         (if P γ₁ then (10 / 25 : ℝ) else 0) + (if P γ₂ then (8 / 25 : ℝ) else 0) +
@@ -1042,11 +1037,7 @@ theorem tfExactMBoxes_greedy_alpha_counterexample :
           if P γ₀ then c else 0 := fun γ₀ c ↦ by rw [Finset.sum_eq_single γ₀] <;> simp_all
     simp_rw [hpost, hw_real, Finset.sum_add_distrib, Finset.sum_filter, hpt]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, fun hopt ↦ ?_⟩
-  · rw [tfEmptyBoxProb_def, hsum_pred]; simp [γ₁, γ₂, γ₃, γ₄]; norm_num
-  · rw [tfEmptyBoxProb_def, hsum_pred]; simp [γ₁, γ₂, γ₃, γ₄]; norm_num
-  · rw [tfEmptyBoxProb_def, hsum_pred]; simp [γ₁, γ₂, γ₃, γ₄]; norm_num
-  · rw [tfEmptyBoxProb_def, hsum_pred]; simp [γ₁, γ₂, γ₃, γ₄]; norm_num
-  · rw [tfEmptyBoxProb_def, hsum_pred]; simp [γ₁, γ₂, γ₃, γ₄]; norm_num
+  all_goals try (rw [tfEmptyBoxProb_def, hsum_pred]; simp [γ₁, γ₂, γ₃, γ₄]; norm_num)
   · rw [tfSubsetHitProb_def, hsum_pred]; simp [γ₁, γ₂, γ₃, γ₄]
   · rw [tfSubsetHitProb_def, hsum_pred]; simp [γ₁, γ₂, γ₃, γ₄]; norm_num
   · have h01 : tfSubsetHitProb a b π {0, 1} s = 0 := by
@@ -1087,7 +1078,7 @@ theorem sum_filter_subset_tfJointProb_uniform_eq {n k : ℕ} (hk : k ≤ n) {a b
     rw [← pow_add, Nat.add_sub_of_le hbnd.1]
   rw [hpow]; field_simp [(pow_pos hrpos _).ne']
 
-/-- Equivalence `\eqref{eq:eta star}` in the symmetric model (`GraLiSon.tex` line 504). -/
+/-- Equivalence Eq. (19) in the symmetric model (`GraLiSon.tex` line 504). -/
 theorem isExactMBoxesOptimalSubset_uniform_iff_sum_pow {n k : ℕ} (hk : k ≤ n) {a b : ℝ}
     (ha : 1 / 2 ≤ a ∧ a < 1) (hb : 1 / 2 ≤ b ∧ b < 1) (m : ℕ) (s : TFSignal n)
     (ηStar : TFSubsetCard n m) :
@@ -1162,17 +1153,13 @@ private lemma sum_pow_single_swap_lt {n k : ℕ} (hk : k < n) {r : ℝ} (hr0 : 0
         simp [(Finset.mem_filter.mp (Finset.mem_filter.mp hγ₁).1).2 o₀ ho₀]
       have ho₂ : o₀ ∈ (tfAllocationEquivPowersetCard n k γ₂).1 := by
         simp [(Finset.mem_filter.mp (Finset.mem_filter.mp hγ₂).1).2 o₀ ho₀]
-      have hz₁ : z₀ ∉ (tfAllocationEquivPowersetCard n k γ₁).1.erase o₀ := by
-        simp [(Finset.mem_filter.mp hγ₁).2]
-      have hz₂ : z₀ ∉ (tfAllocationEquivPowersetCard n k γ₂).1.erase o₀ := by
-        simp [(Finset.mem_filter.mp hγ₂).2]
       have h2 := congrArg (fun S : Finset (Fin n) ↦ S.erase z₀) h1
-      rw [Finset.erase_insert hz₁, Finset.erase_insert hz₂] at h2
+      rw [Finset.erase_insert (by simp [(Finset.mem_filter.mp hγ₁).2]),
+        Finset.erase_insert (by simp [(Finset.mem_filter.mp hγ₂).2])] at h2
       exact (tfAllocationEquivPowersetCard n k).injective (Subtype.ext (by
         rw [← Finset.insert_erase ho₁, ← Finset.insert_erase ho₂, h2]))
     · have hz' : z₀ ∈ (tfAllocationEquivPowersetCard n k γ').1 := by
-        simp [(Finset.mem_filter.mp (Finset.mem_filter.mp hγ').1).2 z₀
-          (Finset.mem_insert_self _ _)]
+        simp [(Finset.mem_filter.mp (Finset.mem_filter.mp hγ').1).2 z₀ (Finset.mem_insert_self _ _)]
       have ho' : o₀ ∉ (tfAllocationEquivPowersetCard n k γ').1.erase z₀ := by
         simp [(Finset.mem_filter.mp hγ').2]
       let γ : TFAllocation n k := (tfAllocationEquivPowersetCard n k).symm
@@ -1211,16 +1198,14 @@ private lemma sum_pow_single_swap_lt {n k : ℕ} (hk : k < n) {r : ℝ} (hr0 : 0
         rw [Finset.card_erase_of_mem hzU, Finset.card_sdiff,
           Finset.inter_eq_left.mpr (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin]
         omega)
-    have hdisjηC : Disjoint η C := Finset.disjoint_left.mpr fun i hiη hiC ↦
-      (Finset.mem_sdiff.mp (Finset.mem_of_mem_erase (hCU hiC))).2 hiη
     let γ₀ : TFAllocation n k := (tfAllocationEquivPowersetCard n k).symm
-      ⟨η ∪ C, by rw [Finset.card_union_of_disjoint hdisjηC, hCcard]; omega⟩
-    have hz_not : z₀ ∉ η ∪ C := by
-      simp only [Finset.mem_union, not_or]
-      exact ⟨hz₀, fun hzC ↦ (Finset.ne_of_mem_erase (hCU hzC)) rfl⟩
+      ⟨η ∪ C, by
+        rw [Finset.card_union_of_disjoint (Finset.disjoint_left.mpr fun i hiη hiC ↦
+          (Finset.mem_sdiff.mp (Finset.mem_of_mem_erase (hCU hiC))).2 hiη), hCcard]; omega⟩
     exact ⟨γ₀, Finset.mem_filter.mpr
       ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun i hi ↦ by simp [γ₀, hi]⟩,
-        by simp [γ₀, hz_not]⟩⟩
+        by simp [γ₀, Finset.mem_union, hz₀, show z₀ ∉ C from
+          fun hzC ↦ (Finset.ne_of_mem_erase (hCU hzC)) rfl]⟩⟩
   change (∑ γ ∈ Γ₂, r ^ tfFalseZeroCount γ.1 s) < ∑ γ ∈ Γ₁, r ^ tfFalseZeroCount γ.1 s
   rw [hsplit Γ₂ o₀, hsplit Γ₁ z₀, hsame, hbij, add_lt_add_iff_left]
   refine Finset.sum_lt_sum_of_nonempty hnonempty fun γ _ ↦ ?_
@@ -1236,28 +1221,25 @@ private lemma sum_pow_eq_of_finset_perm {n k : ℕ} (r : ℝ) (s : TFSignal n)
       r ^ tfFalseZeroCount γ.1 s := by
   have hdiff : (η₁ \ η₂).card = (η₂ \ η₁).card := by
     have := Finset.card_sdiff_add_card_inter η₁ η₂
-    have := Finset.card_sdiff_add_card_inter η₂ η₁
-    rw [Finset.inter_comm] at this; omega
+    have := Finset.card_sdiff_add_card_inter η₂ η₁; rw [Finset.inter_comm] at this; omega
   let e : (η₁ \ η₂ : Finset (Fin n)) ≃ (η₂ \ η₁ : Finset (Fin n)) := Finset.equivOfCardEq hdiff
   let f : Fin n → Fin n := fun i ↦
     if h1 : i ∈ η₁ \ η₂ then (e ⟨i, h1⟩).1
     else if h2 : i ∈ η₂ \ η₁ then (e.symm ⟨i, h2⟩).1 else i
   have hdisj : Disjoint (η₁ \ η₂) (η₂ \ η₁) := Finset.disjoint_left.mpr fun _ h1 h2 ↦
     (Finset.mem_sdiff.mp h2).2 (Finset.mem_sdiff.mp h1).1
-  have hf_mem₁ : ∀ {i : Fin n} (h1 : i ∈ η₁ \ η₂), f i = (e ⟨i, h1⟩).1 := fun _ ↦ by
-    dsimp only [f]; split_ifs; rfl
-  have hf_mem₂ : ∀ {i : Fin n} (_ : i ∉ η₁ \ η₂) (h2 : i ∈ η₂ \ η₁), f i = (e.symm ⟨i, h2⟩).1 :=
-    fun _ _ ↦ by dsimp only [f]; split_ifs; rfl
-  have hf_out : ∀ {i : Fin n}, i ∉ η₁ \ η₂ → i ∉ η₂ \ η₁ → f i = i := fun _ _ ↦ by
-    dsimp only [f]; split_ifs; rfl
+  have hf_mem₁ : ∀ {i} (h1 : i ∈ η₁ \ η₂), f i = (e ⟨i, h1⟩).1 :=
+    fun _ ↦ by dsimp [f]; split_ifs; rfl
+  have hf_mem₂ : ∀ {i}, i ∉ η₁ \ η₂ → (h2 : i ∈ η₂ \ η₁) → f i = (e.symm ⟨i, h2⟩).1 :=
+    fun _ _ ↦ by dsimp [f]; split_ifs; rfl
+  have hf_out : ∀ {i}, i ∉ η₁ \ η₂ → i ∉ η₂ \ η₁ → f i = i := fun _ _ ↦ by dsimp [f]; split_ifs; rfl
   have hinv : ∀ i, f (f i) = i := fun i ↦ by
     by_cases h1 : i ∈ η₁ \ η₂
-    · have hy := (e ⟨i, h1⟩).2
-      rw [hf_mem₁ h1, hf_mem₂ (Finset.disjoint_right.mp hdisj hy) hy]
+    · have hy := (e ⟨i, h1⟩).2; rw [hf_mem₁ h1, hf_mem₂ (Finset.disjoint_right.mp hdisj hy) hy]
       exact congrArg Subtype.val (e.symm_apply_apply ⟨i, h1⟩)
     · by_cases h2 : i ∈ η₂ \ η₁
-      · have hy := (e.symm ⟨i, h2⟩).2
-        rw [hf_mem₂ h1 h2, hf_mem₁ hy]; exact congrArg Subtype.val (e.apply_symm_apply ⟨i, h2⟩)
+      · rw [hf_mem₂ h1 h2, hf_mem₁ (e.symm ⟨i, h2⟩).2]
+        exact congrArg Subtype.val (e.apply_symm_apply ⟨i, h2⟩)
       · rw [hf_out h1 h2, hf_out h1 h2]
   let σ : Fin n ≃ Fin n := ⟨f, f, hinv, hinv⟩
   have hσ_s : ∀ i, s (σ i) = s i := fun i ↦ by
@@ -1271,10 +1253,8 @@ private lemma sum_pow_eq_of_finset_perm {n k : ℕ} (r : ℝ) (s : TFSignal n)
     · exact ⟨fun hi ↦ False.elim ((Finset.mem_sdiff.mp h2).2 hi),
         fun hy ↦ False.elim ((Finset.mem_sdiff.mp (e.symm ⟨i, h2⟩).2).2 hy)⟩
     · by_cases hi1 : i ∈ η₁
-      · have hi2 : i ∈ η₂ := by by_contra hi2; exact h1 (Finset.mem_sdiff.mpr ⟨hi1, hi2⟩)
-        exact ⟨fun _ ↦ hi2, fun _ ↦ hi1⟩
-      · have hi2 : i ∉ η₂ := fun hi2 ↦ h2 (Finset.mem_sdiff.mpr ⟨hi2, hi1⟩)
-        exact ⟨fun h ↦ False.elim (hi1 h), fun h ↦ False.elim (hi2 h)⟩
+      · exact ⟨fun _ ↦ by by_contra hi2; exact h1 (Finset.mem_sdiff.mpr ⟨hi1, hi2⟩), fun _ ↦ hi1⟩
+      · exact ⟨fun h ↦ False.elim (hi1 h), fun h ↦ False.elim (h2 (Finset.mem_sdiff.mpr ⟨h, hi1⟩))⟩
   let act : TFAllocation n k → TFAllocation n k := fun γ ↦
     ⟨fun j ↦ γ.1 (σ.symm j), by rw [Equiv.sum_comp σ.symm (fun j ↦ (γ.1 j : ℕ))]; exact γ.2⟩
   refine Finset.sum_bij (fun γ _ ↦ act γ) (fun γ hγ ↦ ?_) (fun γ₁ _ γ₂ _ heq ↦ ?_)
@@ -1363,10 +1343,33 @@ theorem isExactMBoxesOptimalSubset_uniform_iff {n k m : ℕ} (hm : m ≤ k) (hk 
         hOcard, hBcard]; omega⟩, ?_⟩
       rw [Finset.union_inter_distrib_right, Finset.disjoint_iff_inter_eq_empty.mp hdisj,
         Finset.empty_union, Finset.inter_eq_left.mpr hBZ, hBcard]
-  have hconstO : ∀ i ∈ O, ∀ j ∈ O, s i = s j := fun i hi j hj ↦
-    (Finset.mem_filter.mp hi).2.trans (Finset.mem_filter.mp hj).2.symm
-  have hconstZ : ∀ i ∈ Z, ∀ j ∈ Z, s i = s j := fun i hi j hj ↦
-    (Finset.mem_filter.mp hi).2.trans (Finset.mem_filter.mp hj).2.symm
+  have heq_sum : ∀ {A₁ A₂ : Finset (Fin n)}, A₁.card = m → A₂.card = m →
+      (A₁ ∩ Z).card = m - (n - tfZeroCount s) → (A₂ ∩ Z).card = m - (n - tfZeroCount s) →
+      (∑ γ ∈ Finset.univ.filter (fun γ : TFAllocation n k ↦ ∀ i ∈ A₁, γ.1 i = 1),
+        (((1 - a) * (1 - b)) / (a * b)) ^ tfFalseZeroCount γ.1 s) =
+      ∑ γ ∈ Finset.univ.filter (fun γ : TFAllocation n k ↦ ∀ i ∈ A₂, γ.1 i = 1),
+        (((1 - a) * (1 - b)) / (a * b)) ^ tfFalseZeroCount γ.1 s := by
+    intro A₁ A₂ hc₁ hc₂ hm₁ hm₂
+    have h1 := (hmin_iff ⟨A₁, hc₁⟩).mp hm₁; have h2 := (hmin_iff ⟨A₂, hc₂⟩).mp hm₂
+    have hconstO : ∀ i ∈ O, ∀ j ∈ O, s i = s j := fun i hi j hj ↦
+      (Finset.mem_filter.mp hi).2.trans (Finset.mem_filter.mp hj).2.symm
+    have hconstZ : ∀ i ∈ Z, ∀ j ∈ Z, s i = s j := fun i hi j hj ↦
+      (Finset.mem_filter.mp hi).2.trans (Finset.mem_filter.mp hj).2.symm
+    by_cases hle : m ≤ n - tfZeroCount s
+    · rw [ite_eq_left_iff.mpr fun hn ↦ False.elim (hn hle)] at h1 h2
+      exact sum_pow_eq_of_finset_perm _ s (hc₁.trans hc₂.symm)
+        (Finset.sdiff_subset.trans fun i hi ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ i, h1 i hi⟩)
+        (Finset.sdiff_subset.trans fun i hi ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ i, h2 i hi⟩)
+        hconstO
+    · rw [ite_eq_right_iff.mpr fun hp ↦ False.elim (hle hp)] at h1 h2
+      exact sum_pow_eq_of_finset_perm _ s (hc₁.trans hc₂.symm)
+        (fun i hi ↦ (fin_two_eq_zero_or_one (s i)).elim
+          (fun hs0 ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hs0⟩)
+          (fun hs1 ↦ False.elim ((Finset.mem_sdiff.mp hi).2 (h2 i hs1))))
+        (fun i hi ↦ (fin_two_eq_zero_or_one (s i)).elim
+          (fun hs0 ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hs0⟩)
+          (fun hs1 ↦ False.elim ((Finset.mem_sdiff.mp hi).2 (h1 i hs1))))
+        hconstZ
   have hlt_of_min : ∀ η₁ η₂ : TFSubsetCard n m,
       (η₁.1 ∩ Z).card = m - (n - tfZeroCount s) → (η₁.1 ∩ Z).card < (η₂.1 ∩ Z).card →
       (∑ γ ∈ Finset.univ.filter (fun γ : TFAllocation n k ↦ ∀ i ∈ η₂.1, γ.1 i = 1),
@@ -1437,56 +1440,58 @@ theorem isExactMBoxesOptimalSubset_uniform_iff {n k m : ℕ} (hm : m ≤ k) (hk 
           fun hi₂' ↦ hi₂ (Or.inr ⟨fun hiz ↦ hz₀_not (hiz ▸ hi₁), hi₂'⟩)⟩, ?_⟩
         rintro ⟨hio, hi₁, hi₂'⟩; exact ⟨hi₁, fun h ↦ h.elim hio fun ⟨_, hi⟩ ↦ hi₂' hi⟩
       rcases eq_or_lt_of_le (by omega : (A₁ ∩ Z).card ≤ (A₂' ∩ Z).card) with heq' | hlt'
-      · have hm₁' := hmin_iff ⟨A₁, hc₁⟩; rw [hmin₁] at hm₁'
-        have hm₂' := hmin_iff ⟨A₂', hA₂'card⟩; rw [← heq', hmin₁] at hm₂'
-        by_cases hle : m ≤ n - tfZeroCount s
-        · rw [ite_eq_left_iff.mpr fun hn ↦ False.elim (hn hle)] at hm₁' hm₂'
-          rw [sum_pow_eq_of_finset_perm _ s (hA₂'card.trans hc₁.symm)
-            (Finset.sdiff_subset.trans fun i hi ↦
-              Finset.mem_filter.mpr ⟨Finset.mem_univ i, hm₂'.mp rfl i hi⟩)
-            (Finset.sdiff_subset.trans fun i hi ↦
-              Finset.mem_filter.mpr ⟨Finset.mem_univ i, hm₁'.mp rfl i hi⟩) hconstO] at hswap_lt
-          exact hswap_lt
-        · rw [ite_eq_right_iff.mpr fun hp ↦ False.elim (hle hp)] at hm₁' hm₂'
-          rw [sum_pow_eq_of_finset_perm _ s (hA₂'card.trans hc₁.symm)
-            (fun i hi ↦ (fin_two_eq_zero_or_one (s i)).elim
-              (fun hs0 ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hs0⟩)
-              (fun hs1 ↦ False.elim ((Finset.mem_sdiff.mp hi).2 (hm₁'.mp rfl i hs1))))
-            (fun i hi ↦ (fin_two_eq_zero_or_one (s i)).elim
-              (fun hs0 ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hs0⟩)
-              (fun hs1 ↦ False.elim ((Finset.mem_sdiff.mp hi).2 (hm₂'.mp rfl i hs1)))) hconstZ]
-            at hswap_lt
-          exact hswap_lt
+      · rw [heq_sum hA₂'card hc₁ (heq'.symm.trans hmin₁) hmin₁] at hswap_lt; exact hswap_lt
       · exact hswap_lt.trans (ih A₁ A₂' (by
           rw [hdiff', Finset.card_erase_of_mem (Finset.mem_sdiff.mpr ⟨ho₀, ho₀_not⟩)]; omega)
           hc₁ hA₂'card hmin₁ hlt')
   rw [← hmin_iff ηStar, isExactMBoxesOptimalSubset_uniform_iff_sum_pow hk.le ha hb]
   constructor
-  · intro hopt
-    obtain ⟨η₀, hη₀_min⟩ := hex
-    have hle := hopt η₀
+  · intro hopt; obtain ⟨η₀, hη₀_min⟩ := hex; have hle := hopt η₀
     refine le_antisymm (le_of_not_gt fun hgt ↦ ?_) (card_inter_zero_ge_sub s ηStar.2)
     linarith [hlt_of_min η₀ ηStar hη₀_min (hη₀_min ▸ hgt)]
   · intro heq η
     rcases eq_or_lt_of_le (heq ▸ card_inter_zero_ge_sub s η.2 :
         (ηStar.1 ∩ Z).card ≤ (η.1 ∩ Z).card) with heq' | hlt
-    · have hm₁ := hmin_iff ηStar; rw [heq] at hm₁
-      have hm₂ := hmin_iff η; rw [← heq', heq] at hm₂
-      by_cases hle : m ≤ n - tfZeroCount s
-      · rw [ite_eq_left_iff.mpr fun hn ↦ False.elim (hn hle)] at hm₁ hm₂
-        exact (sum_pow_eq_of_finset_perm _ s (ηStar.2.trans η.2.symm)
-          (Finset.sdiff_subset.trans fun i hi ↦
-            Finset.mem_filter.mpr ⟨Finset.mem_univ i, hm₁.mp rfl i hi⟩)
-          (Finset.sdiff_subset.trans fun i hi ↦
-            Finset.mem_filter.mpr ⟨Finset.mem_univ i, hm₂.mp rfl i hi⟩) hconstO).ge
-      · rw [ite_eq_right_iff.mpr fun hp ↦ False.elim (hle hp)] at hm₁ hm₂
-        exact (sum_pow_eq_of_finset_perm _ s (ηStar.2.trans η.2.symm)
-          (fun i hi ↦ (fin_two_eq_zero_or_one (s i)).elim
-            (fun hs0 ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hs0⟩)
-            (fun hs1 ↦ False.elim ((Finset.mem_sdiff.mp hi).2 (hm₂.mp rfl i hs1))))
-          (fun i hi ↦ (fin_two_eq_zero_or_one (s i)).elim
-            (fun hs0 ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hs0⟩)
-            (fun hs1 ↦ False.elim ((Finset.mem_sdiff.mp hi).2 (hm₁.mp rfl i hs1)))) hconstZ).ge
+    · exact (heq_sum ηStar.2 η.2 heq (heq'.symm.trans heq)).ge
     · exact (hlt_of_min ηStar η heq hlt).le
+
+/-- When `k = n`, every `m`-subset is optimal under the uniform prior (`m ≤ n`). -/
+theorem isExactMBoxesOptimalSubset_uniform_of_eq {n m : ℕ} (a b : ℝ)
+    (s : TFSignal n) (ηStar : TFSubsetCard n m) :
+    IsExactMBoxesOptimalSubset (Function.const (Fin n) a) (Function.const (Fin n) b)
+      (tfUniformPrior n n le_rfl) m s ηStar := by
+  intro η
+  have huniq : ∀ γ : TFAllocation n n, ∀ i : Fin n, γ.1 i = 1 := fun γ i ↦ by
+    by_contra h0
+    have hi0 : (γ.1 i : ℕ) = 0 := by rcases fin_two_eq_zero_or_one (γ.1 i) <;> simp_all
+    exact ((Finset.sum_lt_sum (fun j _ ↦ fin_two_val_le_one (γ.1 j))
+      ⟨i, Finset.mem_univ i, by omega⟩).trans_eq (by simp)).ne γ.2
+  simp [huniq]
+
+/-- For all `m ≤ k ≤ n`, $1/2 \le a, b < 1$, and $(a, b) \ne (1/2, 1/2)$, the selection rule of
+`GraLiSon.tex` lines 505–506 always produces an optimal $m$-subset. -/
+theorem isExactMBoxesOptimalSubset_uniform_of_rule {n k m : ℕ} (hm : m ≤ k) (hk : k ≤ n)
+    {a b : ℝ} (ha : 1 / 2 ≤ a ∧ a < 1) (hb : 1 / 2 ≤ b ∧ b < 1) (hne : a ≠ 1 / 2 ∨ b ≠ 1 / 2)
+    (s : TFSignal n) (ηStar : TFSubsetCard n m)
+    (hrule : if m ≤ n - tfZeroCount s then ∀ i ∈ ηStar.1, s i = 1
+      else ∀ i : Fin n, s i = 1 → i ∈ ηStar.1) :
+    IsExactMBoxesOptimalSubset (Function.const (Fin n) a) (Function.const (Fin n) b)
+      (tfUniformPrior n k hk) m s ηStar :=
+  hk.lt_or_eq.elim
+    (fun hklt ↦ (isExactMBoxesOptimalSubset_uniform_iff hm hklt ha hb hne s ηStar).mpr hrule)
+    (fun hkeq ↦ hkeq ▸ isExactMBoxesOptimalSubset_uniform_of_eq a b s ηStar)
+
+/-- Witness showing why `k < n` is needed for the forward direction of
+`isExactMBoxesOptimalSubset_uniform_iff`: at `n = 2, k = 2, m = 1, s = (1, 0)`, `{1}` is optimal
+even though `s 1 = 0 ≠ 1`. -/
+theorem isExactMBoxesOptimalSubset_uniform_eq_counterexample :
+    let s : TFSignal 2 := ![1, 0]
+    let ηStar : TFSubsetCard 2 1 := ⟨{1}, by decide⟩
+    IsExactMBoxesOptimalSubset (Function.const (Fin 2) (3 / 4 : ℝ))
+      (Function.const (Fin 2) (3 / 4 : ℝ)) (tfUniformPrior 2 2 le_rfl) 1 s ηStar ∧
+    ¬ (if 1 ≤ 2 - tfZeroCount s then ∀ i ∈ ηStar.1, s i = 1
+        else ∀ i : Fin 2, s i = 1 → i ∈ ηStar.1) :=
+  ⟨isExactMBoxesOptimalSubset_uniform_of_eq _ _ _ _,
+    by dsimp; rw [tfZeroCount_eq_card_filter_zero]; decide⟩
 
 end Papers.arxiv_2608_29390

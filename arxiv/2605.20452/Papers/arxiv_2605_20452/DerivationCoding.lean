@@ -48,7 +48,7 @@ recursively enumerable (`REPred`).
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 3.1, Proposition 3.3
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 3.1, Proposition 3.3
   (`prop:casesUndecidable`); Section 3.2, Proposition 3.7 (`prop:SetsUndec`)).
 
 ## Formalization Notes

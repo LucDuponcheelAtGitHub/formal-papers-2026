@@ -42,7 +42,7 @@ $\mathcal{K}(\mu, \nu)$.
 
 ## Source correspondence
 
-- `version_05.tex` (`arXiv:2608.14839v5`):
+- `version_05.tex` (`arXiv:2608.14839v1`):
   - Section 1 (`\stategraph`): `stateGraph`, `stateGraph_adj_iff`.
   - `\label{prop:connected-fibers}`, `\label{prop:intro-connected-fibers}`:
     `treesContaining`, `exists_walk_stateGraph_induce_treesContaining`,

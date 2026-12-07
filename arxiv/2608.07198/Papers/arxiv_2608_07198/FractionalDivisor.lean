@@ -56,16 +56,16 @@ following Nicolas Robles, "Heath-Brown identities for fractional powers of $\zet
 ## Source correspondence
 
 `main_HB_fractional.tex` (`arXiv:2608.07198`):
-- : `generalizedDivisor`, `realGeneralizedDivisor`,
+- Eq. (1.1) (`eq:dz-def`), Section 2.3: `generalizedDivisor`, `realGeneralizedDivisor`,
   `expSum`, `expSum_zero_freq`, `expSum_periodic`, `continuous_expSum`,
   `norm_expSum_le_of_abs_le_one`, `integral_norm_expSum_sq`.
-- : `binomCoeff`, `binomCoeffC`,
+- Eq. (2.3) (`eq:gk-def`): `binomCoeff`, `binomCoeffC`,
   `binomCoeff_eq_choose_neg`.
-- : `binomSeriesFun`, `differentiableOn_binomSeriesFun`,
+- Lemma 2.7 (`lem:binom`): `binomSeriesFun`, `differentiableOn_binomSeriesFun`,
   `hasSum_binomSeriesFun`, `summable_norm_binomSeriesFun`, `binomSeriesFun_mul`,
   `one_sub_mul_binomSeriesFun_one`, `binomCoeff_pos_and_le_one`, `abs_binomCoeff_neg_le`,
   `taylorCoeff_mul_eq_cauchyProduct`.
-- : `generalizedDivisor_mul_generalizedDivisor`,
+- Lemma 2.8 (`lem:dz`): `generalizedDivisor_mul_generalizedDivisor`,
   `generalizedDivisor_mul_generalizedDivisorC`, `realGeneralizedDivisor_mul_realGeneralizedDivisor`,
   `generalizedDivisor_zero`, `generalizedDivisor_one`, `generalizedDivisor_natCast`,
   `generalizedDivisor_neg_one`, `generalizedDivisor_pow_eq`, `generalizedDivisor_mul_neg`,

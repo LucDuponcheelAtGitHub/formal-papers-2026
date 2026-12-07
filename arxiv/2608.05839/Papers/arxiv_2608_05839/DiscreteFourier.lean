@@ -23,19 +23,19 @@ import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 /-!
 # Continuous Convolution, 2D DFT, and Trigonometric Interpolation
 
-Formalization of Section 3.1.1 (`\label{aa_sec:integral}`–`\label{aa_thm:discconvthm}`) of
-Auras, Burger, Kabri, Moeller, and Schopf-Kuester (`arXiv:2608.05839v1`):
+Formalization of Subsection 3.1.1 (Section 3, `aa_sec:integral` through Theorem 2,
+`aa_thm:discconvthm`) of Auras, Burger, Kabri, Moeller, and Schopf-Kuester (`arXiv:2608.05839v1`):
 
 1. Torus projection (`toTorus2D`, `gridTorusPoint`, `sampleTorusGrid`), continuous convolutions
-   (`torusConv`, `omegaConv`), and midpoint quadrature (`\eqref{aa_eq:contconv}`,
-   `\eqref{aa_eq:discreteIntegralApproximation}`).
+   (`torusConv`, `omegaConv`), and midpoint quadrature (Eq. (6), `aa_eq:contconv`; Eq. (7),
+   `aa_eq:discreteIntegralApproximation`).
 2. 2D trigonometric polynomials (`torusMode`, `trigPoly2D`, `mFourierCoeff_trigPoly2D`,
-   `torusConv_trigPoly2D`, `\eqref{aa_eq:trigonoPoly}`).
+   `torusConv_trigPoly2D`, Eq. (10), `aa_eq:trigonoPoly`).
 3. 2D DFT / IDFT (`dft2D`, `idft2D`), character-dual bridge (`prodAddChar`, `prodAddCharEquiv`),
-   periodicity, inversion (`idft2D_dft2D`, `dft2D_idft2D`), and orthogonality (`\eqref{aa_eq:dft}`,
-   `\eqref{aa_eq:idft}`).
+   periodicity, inversion (`idft2D_dft2D`, `dft2D_idft2D`), and orthogonality (Eq. (8),
+   `aa_eq:dft`; Eq. (9), `aa_eq:idft`).
 4. Exact DFT sampling (`exact_dft_trigPoly2D`) and trigonometric
-   interpolation (`trigInterpKernel`, `trigInterp`, `\eqref{aa_eq:trigointerp}`).
+   interpolation (`trigInterpKernel`, `trigInterp`, Eq. (11), `aa_eq:trigointerp`).
 5. Discrete convolution theorem (`discConvCirc_eq_idft2D_mul_dft2D`).
 6. Non-degenerate concrete sanity check on `m = 2, n = 4`.
 
@@ -128,7 +128,7 @@ theorem torusConv_def (κ u : UnitAddTorus (Fin 2) → ℂ) :
     (x : UnitAddTorus (Fin 2)) :
     torusConv κ u x = ∫ y : UnitAddTorus (Fin 2), κ y * u (x - y) := by rfl
 
-/-- Continuous convolution on `Ω = (-0.5, 0.5)^2` (`\eqref{aa_eq:contconv}`). -/
+/-- Continuous convolution on `Ω = (-0.5, 0.5)^2` (Eq. (6), `aa_eq:contconv`). -/
 noncomputable def omegaConv (κ u : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∫ y in omegaSet, κ y * u (x - y)
@@ -360,7 +360,7 @@ private lemma torusConv_sub_midpoint_norm_le {n : ℕ} (hn : 0 < n)
         have hn0 : (n : ℝ) ≠ 0 := hnR.ne'; field_simp
 
 /-- Explicit $O(1/n)$ midpoint quadrature error bound
-(`\eqref{aa_eq:discreteIntegralApproximation}`) for bounded Lipschitz periodic functions
+(Eq. (7), `aa_eq:discreteIntegralApproximation`) for bounded Lipschitz periodic functions
 `κ, u : UnitAddTorus (Fin 2) → ℂ`. -/
 theorem norm_div_sq_mul_discConvCirc_sub_torusConv_le {Kκ Ku : NNReal} {Mκ Mu : ℝ}
     {κ u : UnitAddTorus (Fin 2) → ℂ} (hκ : LipschitzWith Kκ κ) (hu : LipschitzWith Ku u)
@@ -393,7 +393,7 @@ theorem norm_div_sq_mul_discConvCirc_sub_torusConv_le {Kκ Ku : NNReal} {Mκ Mu 
           (mul_le_mul (hMκ _) hu_diff (norm_nonneg _) hMκ0)
     _ = ((Kκ : ℝ) * Mu + Mκ * (Ku : ℝ)) / (2 * n) := by ring
 
-/-- Uniform midpoint quadrature convergence (`\eqref{aa_eq:discreteIntegralApproximation}`)
+/-- Uniform midpoint quadrature convergence (Eq. (7), `aa_eq:discreteIntegralApproximation`)
 for continuous functions `κ, u : UnitAddTorus (Fin 2) → ℂ`. -/
 theorem uniform_tendsto_midpointQuadrature {κ u : UnitAddTorus (Fin 2) → ℂ}
     (hκ : Continuous κ) (hu : Continuous u) {ε : ℝ} (hε : 0 < ε) :
@@ -443,7 +443,7 @@ theorem uniform_tendsto_midpointQuadrature {κ u : UnitAddTorus (Fin 2) → ℂ}
         have hMu_ne : Mu ≠ 0 := hMu_pos.ne'; have hMκ_ne : Mκ ≠ 0 := hMκ_pos.ne'; field_simp; ring
 
 /-- Midpoint quadrature convergence of `(1 / n^2) * discConvCirc n n` to `torusConv`
-(`\eqref{aa_eq:discreteIntegralApproximation}`). -/
+(Eq. (7), `aa_eq:discreteIntegralApproximation`). -/
 theorem tendsto_div_sq_mul_discConvCirc_sub_torusConv {κ u : UnitAddTorus (Fin 2) → ℂ}
     (hκ : Continuous κ) (hu : Continuous u) (i : ℕ → ℤ × ℤ) :
     Filter.Tendsto (fun n : ℕ ↦
@@ -497,7 +497,7 @@ private lemma mFourier_apply_sub (l : Fin 2 → ℤ) (x y : UnitAddTorus (Fin 2)
   simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, Pi.neg_apply]
   exact Finset.prod_congr rfl fun i _ ↦ by simp only [fourier_apply, smul_neg, neg_smul]
 
-/-- Two-dimensional trigonometric polynomial (`\eqref{aa_eq:trigonoPoly}`). -/
+/-- Two-dimensional trigonometric polynomial (Eq. (10), `aa_eq:trigonoPoly`). -/
 noncomputable def trigPoly2D (m : ℕ) (uHat : (ℤ × ℤ) → ℂ) (x : UnitAddTorus (Fin 2)) : ℂ :=
   ∑ k ∈ centeredBoxFinset m, uHat k * UnitAddTorus.mFourier (torusMode k) x
 
@@ -595,7 +595,7 @@ end TrigPoly
 
 section DiscreteFourier2D
 
-/-- Two-dimensional discrete Fourier transform on `[n]^2` (`\eqref{aa_eq:dft}`). -/
+/-- Two-dimensional discrete Fourier transform on `[n]^2` (Eq. (8), `aa_eq:dft`). -/
 noncomputable def dft2D (n : ℕ) (u : (ℤ × ℤ) → ℂ) (k : ℤ × ℤ) : ℂ :=
   (1 / (n : ℂ) ^ 2) * ∑ j ∈ centeredBoxFinset n,
     u j * Complex.exp (-2 * Real.pi * Complex.I * (((j.1 : ℂ) / n) * k.1 + ((j.2 : ℂ) / n) * k.2))
@@ -610,7 +610,7 @@ theorem dft2D_def (n : ℕ) (u : (ℤ × ℤ) → ℂ) :
       Complex.exp (-2 * Real.pi * Complex.I * (((j.1 : ℂ) / n) * k.1 + ((j.2 : ℂ) / n) * k.2)) :=
   by rfl
 
-/-- Two-dimensional inverse discrete Fourier transform on `[n]^2` (`\eqref{aa_eq:idft}`). -/
+/-- Two-dimensional inverse discrete Fourier transform on `[n]^2` (Eq. (9), `aa_eq:idft`). -/
 noncomputable def idft2D (n : ℕ) (uHat : (ℤ × ℤ) → ℂ) (j : ℤ × ℤ) : ℂ :=
   ∑ k ∈ centeredBoxFinset n, uHat k *
     Complex.exp (2 * Real.pi * Complex.I * (((j.1 : ℂ) / n) * k.1 + ((j.2 : ℂ) / n) * k.2))
@@ -906,7 +906,7 @@ theorem trigInterp_def (n : ℕ) (uVals : (ℤ × ℤ) → ℂ) : trigInterp n u
     (x : UnitAddTorus (Fin 2)) : trigInterp n uVals x =
     ∑ j ∈ centeredBoxFinset n, uVals j * trigInterpKernel n (x - gridTorusPoint n j) := by rfl
 
-/-- Equivalence (`\eqref{aa_eq:trigointerp}`) between kernel trigonometric interpolation and
+/-- Equivalence (Eq. (11), `aa_eq:trigointerp`) between kernel trigonometric interpolation and
 evaluating the trigonometric polynomial with DFT coefficients `dft2D n uVals`. -/
 theorem trigInterp_eq_trigPoly2D_dft2D (n : ℕ) (uVals : (ℤ × ℤ) → ℂ)
     (x : UnitAddTorus (Fin 2)) : trigInterp n uVals x = trigPoly2D n (dft2D n uVals) x := by
@@ -936,7 +936,7 @@ theorem trigInterp_gridTorusPoint_eq_circPadGrid (n : ℕ) [NeZero n] (uVals : (
     (j : ℤ × ℤ) : trigInterp n uVals (gridTorusPoint n j) = circPadGrid n uVals j := by
   rw [trigInterp_eq_trigPoly2D_dft2D, trigPoly2D_gridTorusPoint, ← idft2D_apply, idft2D_dft2D]
 
-/-- Exact sampling-interpolation reproduction (`\eqref{aa_eq:trigointerp}`) for trigonometric
+/-- Exact sampling-interpolation reproduction (Eq. (11), `aa_eq:trigointerp`) for trigonometric
 polynomials of degree `m ≤ n`. -/
 theorem trigInterp_trigPoly2D_eq {m n : ℕ} (hmn : m ≤ n) (hn : 0 < n) (uHat : (ℤ × ℤ) → ℂ)
     (x : UnitAddTorus (Fin 2)) :
@@ -965,7 +965,7 @@ theorem dft2D_discConvCirc (n : ℕ) [NeZero n] (κ u : (ℤ × ℤ) → ℂ) (k
     ext p; exact toZModGrid_discConvCirc_self_eq_discreteConv n κ u p
   rw [hconv, AddChar.dft_discreteConv_apply]; field_simp
 
-/-- Theorem (`\label{aa_thm:discconvthm}`, Discrete Convolution Theorem):
+/-- Theorem 2 (`aa_thm:discconvthm`, Discrete Convolution Theorem):
 `(1 / n^2) • discConvCirc n n κ u = idft2D n (fun k ↦ dft2D n κ k * dft2D n u k)`. -/
 theorem discConvCirc_eq_idft2D_mul_dft2D (n : ℕ) [NeZero n] (κ u : (ℤ × ℤ) → ℂ) :
     (1 / (n : ℂ) ^ 2) • discConvCirc n n κ u = idft2D n (fun k ↦ dft2D n κ k * dft2D n u k) := by

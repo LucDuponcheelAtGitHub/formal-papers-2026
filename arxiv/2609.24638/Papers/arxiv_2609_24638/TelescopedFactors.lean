@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kai Bergermann, Francesco Gravili, Valeria
    Simoncini, Martin Stoll, "Edge-based Katz centralities for spatio-temporal multiplex
-   networks", arXiv:2609.24638 (v1), https://arxiv.org/abs/2609.24638. Original paper copyright
+   networks", arXiv:2609.24638 (v2), https://arxiv.org/abs/2609.24638. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module formalizes the rank-1 Schur resolvent difference identity, the teles
 and left boundary factors `telescopedCoreMatrix` and `telescopedLeftBoundary`, and their
 spectral `H^{-1/2}` operator-norm decay bounds supporting Proposition 4.7 (`prop:block_decay`) of
 Bergermann, Gravili, Simoncini, and Stoll (*Edge-based Katz centralities for spatio-temporal
-multiplex networks*, `arXiv:2609.24638v1`), verified under standard Lean axioms.
+multiplex networks*, `arXiv:2609.24638v2`), verified under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2602.14314v1` (Campbell, 2026)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of John M. Campbell's paper *"The construction of $q$-analogues via
 $_3\phi_2$-series and $q$-difference equations"* (`arXiv:2602.14314v1`, compiled source
 `qaccelerateV238.tex`, lines 1–1936). All declarations live in

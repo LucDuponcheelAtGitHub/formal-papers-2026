@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,12 +33,12 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 import TauCeti.Topology.Instances.ENNReal
 
 /-!
-# Cramér–Rao Lower Bounds, Optimal Reconstruction, and $P$-Optimality (`arXiv:2603.11523v1`)
+# Cramér–Rao Lower Bounds, Optimal Reconstruction, and $P$-Optimality (`arXiv:2603.11523v2`)
 
 Formalizes Sections 3.1–3.2 and Appendix B (`thm:L2_fisher`, `thm:optimized_q`,
 `eq:urp_p_optimal` ($\mathcal{L}_2$ part), `thm:var_theta_to_f`, and the $\mathcal{L}_2$
 $P$-optimality theorems) of Mingen Pan, *"Strict Optimality of Frequency and Distribution Estimation
-Under Local Differential Privacy"* (`arXiv:2603.11523v1`). Source:
+Under Local Differential Privacy"* (`arXiv:2603.11523v2`). Source:
 `usenix.tex` (lines 432–538, 916–1019).
 
 ## Formalization notes

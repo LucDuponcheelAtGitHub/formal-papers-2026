@@ -10,11 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.CompactSVD
 public import PaperLib.Analysis.Matrix.NuclearNorm
 public import PaperLib.Analysis.Matrix.SchattenNorm
 public import PaperLib.Analysis.Matrix.SingularSubspacePerturbation
-public import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
 public import PaperLib.LinearAlgebra.Matrix.KroneckerRearrangement
 public import TauCeti.Analysis.Convex.Subdifferential
 public import TauCeti.Analysis.Matrix.Frobenius
@@ -28,7 +26,7 @@ import PaperLib.Analysis.Matrix.VonNeumannTrace
 This module defines the generalized matrix nearness optimization problems, orthogonally invariant
 norms, extended Schatten `p`-norms (`p ∈ [1, ∞]`), Frobenius subdifferentials, the structured
 matrix constraint sets of Sections 1 and 3, and the Dykstra alternating-direction iteration of
-Algorithm 5.1.
+Algorithm 2.
 
 ## Main declarations
 
@@ -50,27 +48,26 @@ Algorithm 5.1.
   `Papers.arxiv_2605_30181.doublyStochasticSet`,
   `Papers.arxiv_2605_30181.kroneckerRankConstraintSet`,
   `Papers.arxiv_2605_30181.partialTraceConstraintSet`: feasible constraint families.
-* `Papers.arxiv_2605_30181.IsDykstraSequence`: recurrence defining Algorithm 5.1.
+* `Papers.arxiv_2605_30181.IsDykstraSequence`: recurrence defining Algorithm 2.
 
 ## Source correspondence
 
 Corresponds to `arXiv.tex` (`arXiv:2605.30181`):
-* Section 1 (`\label{sec:intro}`, items `\label{it:rank}`–`\label{it:pos}`): constraint sets.
-* Section 2 (Conventions and notations, `\eqref{eq:sch}`): `schattenExtendedNorm`,
+* Section 1 (items (1)–(7), lines 108–114): constraint sets.
+* Section 2 (Conventions and notations, `(2.3)`): `schattenExtendedNorm`,
   `IsOrthogonallyInvariant`, `matSubdiff`.
 * Sections 3.3–3.4:
   `kroneckerRankConstraintSet`, `partialTraceConstraintSet`.
-* Section 5.1 (`\label{alg:general}`, `\eqref{eq:X_step}`–`\eqref{eq:D_step}`):
+* Section 5.1 (Algorithm 2, `(5.2)`–`(5.4)`):
   `IsDykstraSequence`.
 
 ## Formalization Notes
 
 None in the definitions below; see `README.md#formalization-notes` for discrepancies in
-Proposition 3.5, Corollary 3.6, Section 5.1 (`lem:opt`, `lem:sufficient_descent`, `thm:conv`),
-and Lemma 5.6.
+Proposition 3.5, Corollary 3.6, Section 5.1 (Lemmas 5.1–5.2 and Theorem 5.3), and Lemma 5.6.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_30181
 
@@ -83,7 +80,7 @@ section Objective
 variable {m n p q : Type*} [Fintype p] [Fintype q]
 
 /-- `Xstar` is a global minimizer of `X ↦ f (A - B * X * C)` over `S`. -/
-def IsNearnessMinimizer (f : Matrix m n ℝ → ℝ) (A : Matrix m n ℝ)
+@[expose] def IsNearnessMinimizer (f : Matrix m n ℝ → ℝ) (A : Matrix m n ℝ)
     (B : Matrix m p ℝ) (C : Matrix q n ℝ) (S : Set (Matrix p q ℝ))
     (Xstar : Matrix p q ℝ) : Prop :=
   Xstar ∈ S ∧ IsMinOn (fun X ↦ f (A - B * X * C)) S Xstar
@@ -97,7 +94,6 @@ theorem isNearnessMinimizer_def (f : Matrix m n ℝ → ℝ) (A : Matrix m n ℝ
   simp [IsNearnessMinimizer, isMinOn_iff]
 
 /-- Characterization of `IsNearnessMinimizer`. -/
-@[simp]
 theorem isNearnessMinimizer_iff {f : Matrix m n ℝ → ℝ} {A : Matrix m n ℝ}
     {B : Matrix m p ℝ} {C : Matrix q n ℝ} {S : Set (Matrix p q ℝ)}
     {Xstar : Matrix p q ℝ} :
@@ -113,7 +109,7 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
 /-- A real matrix function `f : Matrix m n ℝ → ℝ` is *orthogonally invariant* if
 `f (U * X * V) = f X` for all orthogonal matrices `U ∈ O(m)` and `V ∈ O(n)`. -/
-def IsOrthogonallyInvariant (f : Matrix m n ℝ → ℝ) : Prop :=
+@[expose] def IsOrthogonallyInvariant (f : Matrix m n ℝ → ℝ) : Prop :=
   ∀ (U : Matrix.orthogonalGroup m ℝ) (V : Matrix.orthogonalGroup n ℝ) (X : Matrix m n ℝ),
     f ((U : Matrix m m ℝ) * X * (V : Matrix n n ℝ)) = f X
 
@@ -192,7 +188,7 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
 
 /-- Extended Schatten `p`-norm for `p : ℝ≥0∞`: equals `Matrix.spectralNorm X` when `p = ⊤`,
 `Matrix.nuclearNorm X` when `p = 1`, and `Matrix.schattenNorm p.toReal X` otherwise. -/
-noncomputable def schattenExtendedNorm (p : ℝ≥0∞) (X : Matrix m n ℝ) : ℝ :=
+@[expose] noncomputable def schattenExtendedNorm (p : ℝ≥0∞) (X : Matrix m n ℝ) : ℝ :=
   if p = ⊤ then Matrix.spectralNorm X
   else if p = 1 then Matrix.nuclearNorm X
   else Matrix.schattenNorm p.toReal X
@@ -239,7 +235,7 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Subdifferential of a real matrix function `f : Matrix m n ℝ → ℝ` with respect to the
 Frobenius trace inner product `⟨G, Y - X⟩_F = tr(Gᵀ * (Y - X))`. -/
-def matSubdiff (f : Matrix m n ℝ → ℝ) (X : Matrix m n ℝ) : Set (Matrix m n ℝ) :=
+@[expose] def matSubdiff (f : Matrix m n ℝ → ℝ) (X : Matrix m n ℝ) : Set (Matrix m n ℝ) :=
   TauCeti.subdifferential (Matrix.frobeniusBilin m n) (fun Z ↦ (f Z : EReal)) X
 
 /-- Definitional expansion of `matSubdiff`. -/
@@ -267,92 +263,95 @@ section Constraints
 variable {p q a b : Type*} [Fintype p] [Fintype q]
 
 /-- Rank constraint set `{X : Matrix p q ℝ | X.rank ≤ r}`. -/
-def rankConstraintSet (r : ℕ) : Set (Matrix p q ℝ) :=
+@[expose] def rankConstraintSet (r : ℕ) : Set (Matrix p q ℝ) :=
   {X | X.rank ≤ r}
 
 /-- Frobenius norm ball `{X : Matrix p q ℝ | ‖X‖ ≤ ρ}`. -/
-def frobeniusBallSet (ρ : ℝ) : Set (Matrix p q ℝ) :=
+@[expose] def frobeniusBallSet (ρ : ℝ) : Set (Matrix p q ℝ) :=
   {X | ‖X‖ ≤ ρ}
 
 /-- Two-sided linear matrix equation constraint `{X : Matrix p q ℝ | F * X * G = H}`. -/
-def productConstraintSet (F : Matrix a p ℝ) (G : Matrix q b ℝ) (H : Matrix a b ℝ) :
+@[expose] def productConstraintSet (F : Matrix a p ℝ) (G : Matrix q b ℝ) (H : Matrix a b ℝ) :
     Set (Matrix p q ℝ) :=
   {X | F * X * G = H}
 
 /-- Prescribed eigenvalue constraint `{X : Matrix p p ℝ | ∃ v ≠ 0, X *ᵥ v = lam • v}`. -/
-def eigenvalueConstraintSet (lam : ℝ) : Set (Matrix p p ℝ) :=
+@[expose] def eigenvalueConstraintSet (lam : ℝ) : Set (Matrix p p ℝ) :=
   {X | ∃ v : p → ℝ, v ≠ 0 ∧ X *ᵥ v = lam • v}
 
 /-- Prescribed eigenvector constraint `{X : Matrix p p ℝ | X *ᵥ v = lam • v}`. -/
-def eigenvectorConstraintSet (v : p → ℝ) (lam : ℝ) : Set (Matrix p p ℝ) :=
+@[expose] def eigenvectorConstraintSet (v : p → ℝ) (lam : ℝ) : Set (Matrix p p ℝ) :=
   {X | X *ᵥ v = lam • v}
 
 /-- Symmetric matrix constraint `{X : Matrix p p ℝ | X.IsSymm}`. -/
-def symmetricSet : Set (Matrix p p ℝ) :=
+@[expose] def symmetricSet : Set (Matrix p p ℝ) :=
   {X | X.IsSymm}
 
 /-- Skew-symmetric matrix constraint `{X : Matrix p p ℝ | Xᵀ = -X}`. -/
-def skewSymmetricSet : Set (Matrix p p ℝ) :=
+@[expose] def skewSymmetricSet : Set (Matrix p p ℝ) :=
   {X | Xᵀ = -X}
 
-/-- Toeplitz matrix constraint `{X : Matrix (Fin n) (Fin n) ℝ | X i j depends only on i - j}`. -/
-def toeplitzSet (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
-  {X | ∀ i j i' j' : Fin n, (i : ℤ) - (j : ℤ) = (i' : ℤ) - (j' : ℤ) → X i j = X i' j'}
+/-- Toeplitz matrix constraint `{X : Matrix (Fin p) (Fin q) ℝ | X i j depends only on i - j}`. -/
+@[expose] def toeplitzSet (p q : ℕ) : Set (Matrix (Fin p) (Fin q) ℝ) :=
+  {X | ∀ (i : Fin p) (j : Fin q) (i' : Fin p) (j' : Fin q),
+    (i : ℤ) - (j : ℤ) = (i' : ℤ) - (j' : ℤ) → X i j = X i' j'}
 
-/-- Hankel matrix constraint `{X : Matrix (Fin n) (Fin n) ℝ | X i j depends only on i + j}`. -/
-def hankelSet (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
-  {X | ∀ i j i' j' : Fin n, (i : ℕ) + (j : ℕ) = (i' : ℕ) + (j' : ℕ) → X i j = X i' j'}
+/-- Hankel matrix constraint `{X : Matrix (Fin p) (Fin q) ℝ | X i j depends only on i + j}`. -/
+@[expose] def hankelSet (p q : ℕ) : Set (Matrix (Fin p) (Fin q) ℝ) :=
+  {X | ∀ (i : Fin p) (j : Fin q) (i' : Fin p) (j' : Fin q),
+    (i : ℕ) + (j : ℕ) = (i' : ℕ) + (j' : ℕ) → X i j = X i' j'}
 
 /-- Circulant matrix constraint `{X : Matrix (Fin n) (Fin n) ℝ | ∀ i j, X i j = X 0 (j - i)}`. -/
-def circulantSet (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
+@[expose] def circulantSet (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   {X | ∀ i j : Fin n, X i j = X ⟨0, i.pos⟩ (j - i)}
 
 /-- Positive semidefinite matrix cone `{X : Matrix p p ℝ | X.PosSemidef}`. -/
-def posSemidefSet : Set (Matrix p p ℝ) :=
+@[expose] def posSemidefSet : Set (Matrix p p ℝ) :=
   {X | X.PosSemidef}
 
 /-- Correlation matrix set `{X : Matrix p p ℝ | X.PosSemidef ∧ ∀ i, X i i = 1}`. -/
-def correlationSet : Set (Matrix p p ℝ) :=
+@[expose] def correlationSet : Set (Matrix p p ℝ) :=
   {X | X.PosSemidef ∧ ∀ i, X i i = 1}
 
 /-- Entrywise nonnegative matrix cone `{X : Matrix p q ℝ | ∀ i j, 0 ≤ X i j}`. -/
-def nonnegEntrySet : Set (Matrix p q ℝ) :=
+@[expose] def nonnegEntrySet : Set (Matrix p q ℝ) :=
   {X | ∀ i j, 0 ≤ X i j}
 
 /-- Row-stochastic matrix set `{X : Matrix p p ℝ | (∀ i j, 0 ≤ X i j) ∧ ∀ i, ∑ j, X i j = 1}`. -/
-def stochasticSet : Set (Matrix p p ℝ) :=
+@[expose] def stochasticSet : Set (Matrix p p ℝ) :=
   {X | (∀ i j, 0 ≤ X i j) ∧ ∀ i, ∑ j, X i j = 1}
 
 /-- Doubly stochastic matrix set (Birkhoff polytope). -/
-def doublyStochasticSet : Set (Matrix p p ℝ) :=
+@[expose] def doublyStochasticSet : Set (Matrix p p ℝ) :=
   {X | (∀ i j, 0 ≤ X i j) ∧ (∀ i, ∑ j, X i j = 1) ∧ ∀ j, ∑ i, X i j = 1}
 
 /-- Kronecker rank constraint set `{X : Matrix (p₁ × p₂) (q₁ × q₂) ℝ | X.kroneckerRank ≤ r}`. -/
-def kroneckerRankConstraintSet {p₁ p₂ q₁ q₂ : Type*} [Fintype p₁] [Fintype q₁]
+@[expose] def kroneckerRankConstraintSet {p₁ p₂ q₁ q₂ : Type*} [Fintype p₁] [Fintype q₁]
     (r : ℕ) : Set (Matrix (p₁ × p₂) (q₁ × q₂) ℝ) :=
   {X | X.kroneckerRank ≤ r}
 
 /-- Prescribed left partial-trace eigenmatrix constraint set
 `{X : Matrix (p × p) (p × p) ℝ | ∃ W ≠ 0, partialTraceLeft (X * (W ⊗ₖ 1)) = lam • W}`. -/
-def partialTraceConstraintSet [DecidableEq p] (lam : ℝ) :
+@[expose] def partialTraceConstraintSet [DecidableEq p] (lam : ℝ) :
     Set (Matrix (p × p) (p × p) ℝ) :=
   {X | ∃ W : Matrix p p ℝ, W ≠ 0 ∧
     Matrix.partialTraceLeft (X * (W ⊗ₖ (1 : Matrix p p ℝ))) = lam • W}
 
 end Constraints
 
-/-! ### 4. Dykstra Alternating-Direction Iteration (Algorithm 5.1) -/
+/-! ### 4. Dykstra Alternating-Direction Iteration (Algorithm 2) -/
 
 section Dykstra
 
 variable {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p] [Fintype q]
 
 /-- A sequence `(X, Y, Δ)` satisfies the Dykstra alternating-direction recurrence of
-Algorithm 5.1 for `min_{X ∈ S} f (A - B * X * C)` with penalty parameter `μ > 0`. -/
-def IsDykstraSequence (f : Matrix m n ℝ → ℝ) (A : Matrix m n ℝ)
+Algorithm 2 for `min_{X ∈ S} f (A - B * X * C)` with penalty parameter `μ > 0`. -/
+@[expose] def IsDykstraSequence (f : Matrix m n ℝ → ℝ) (A : Matrix m n ℝ)
     (B : Matrix m p ℝ) (C : Matrix q n ℝ) (S : Set (Matrix p q ℝ)) (μ : ℝ)
     (X : ℕ → Matrix p q ℝ) (Y : ℕ → Matrix m n ℝ) (Δ : ℕ → Matrix m n ℝ) : Prop :=
-  (∀ k : ℕ, IsMinOn (fun X' ↦ ‖Y k - A + B * X' * C - Δ k‖ ^ 2) S (X (k + 1))) ∧
+  (∀ k : ℕ, X (k + 1) ∈ S ∧
+    IsMinOn (fun X' ↦ ‖Y k - A + B * X' * C - Δ k‖ ^ 2) S (X (k + 1))) ∧
   (∀ k : ℕ, IsMinOn
     (fun Y' ↦ f Y' + (μ / 2) * ‖Y' - A + B * X (k + 1) * C - Δ k‖ ^ 2)
     Set.univ (Y (k + 1))) ∧
@@ -363,7 +362,8 @@ theorem isDykstraSequence_def (f : Matrix m n ℝ → ℝ) (A : Matrix m n ℝ)
     (B : Matrix m p ℝ) (C : Matrix q n ℝ) (S : Set (Matrix p q ℝ)) (μ : ℝ)
     (X : ℕ → Matrix p q ℝ) (Y : ℕ → Matrix m n ℝ) (Δ : ℕ → Matrix m n ℝ) :
     IsDykstraSequence f A B C S μ X Y Δ ↔
-      (∀ k : ℕ, IsMinOn (fun X' ↦ ‖Y k - A + B * X' * C - Δ k‖ ^ 2) S (X (k + 1))) ∧
+      (∀ k : ℕ, X (k + 1) ∈ S ∧
+        IsMinOn (fun X' ↦ ‖Y k - A + B * X' * C - Δ k‖ ^ 2) S (X (k + 1))) ∧
       (∀ k : ℕ, IsMinOn
         (fun Y' ↦ f Y' + (μ / 2) * ‖Y' - A + B * X (k + 1) * C - Δ k‖ ^ 2)
         Set.univ (Y (k + 1))) ∧

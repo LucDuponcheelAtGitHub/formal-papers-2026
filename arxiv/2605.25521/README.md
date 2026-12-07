@@ -1,5 +1,7 @@
 # CS-PQ: Cache-Friendly SIMD Product Quantization for Large-Scale ANNS Index Construction
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical foundations, ranking-oriented distance
 reformulation, centroid-parallel SIMD algorithm (Algorithm 1), and chunk-centric blocked execution
 organization of *CS-PQ: Cache-Friendly SIMD Product Quantization for Large-Scale ANNS Index
@@ -10,7 +12,7 @@ Construction* (`arXiv:2605.25521`).
 - **Title**: *CS-PQ: Cache-Friendly SIMD Product Quantization for Large-Scale ANNS Index Construction*
 - **Author(s)**: Y. T. Ma, K. C. Huang, X. K. Jiang, M. L. Wang, X. Yao, R. H. Chen, G. Zhang, Z. L. Shao
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2605.25521 (`arXiv:2605.25521`)
+- **Source**: https://arxiv.org/abs/2605.25521 (`arXiv:2605.25521v1`)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

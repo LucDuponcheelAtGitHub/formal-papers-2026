@@ -1,5 +1,7 @@
 # Adjoint-Compatible Surrogates of the Expected Information Gain for Optimal Experimental Design
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in **Luc de Montella and Sebastian Sager**,
 *"Adjoint-Compatible Surrogates of the Expected Information Gain for Optimal Experimental Design"* (`arXiv:2603.26431v3`, 2026).
 

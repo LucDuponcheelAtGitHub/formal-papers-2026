@@ -38,7 +38,7 @@ This module formalizes Section 6 of Djordjević, Dinčić, and Djurić, `arXiv:2
 * `Papers.arxiv_2607_09720.ex4A₁`, `Papers.arxiv_2607_09720.ex4A₂`,
   `Papers.arxiv_2607_09720.ex4A`, `Papers.arxiv_2607_09720.ex4Y₂`,
   `Papers.arxiv_2607_09720.ex4Y₃`, `Papers.arxiv_2607_09720.ex4Y`,
-  `Papers.arxiv_2607_09720.ex4A_fin5`, `Papers.arxiv_2607_09720.ex4Y_fin5`: the `5 × 5`
+  `Papers.arxiv_2607_09720.ex4AFin5`, `Papers.arxiv_2607_09720.ex4YFin5`: the `5 × 5`
   square-cyclic matrix `A` and commutator matrix `Y` in `Fin 3 ⊕ Fin 2` and `Fin 5` coordinates.
 * `Papers.arxiv_2607_09720.ex4A_pow_four`, `Papers.arxiv_2607_09720.ex4_hatY₂`,
   `Papers.arxiv_2607_09720.ex4_hatY₃`, `Papers.arxiv_2607_09720.ex4_syl_X₁_iff`,
@@ -48,16 +48,16 @@ This module formalizes Section 6 of Djordjević, Dinčić, and Djurić, `arXiv:2
   `Papers.arxiv_2607_09720.ex4_innerInverse_step`, `Papers.arxiv_2607_09720.ex4_inhom_X₁_iff`,
   `Papers.arxiv_2607_09720.ex4_hom_X₄_iff`, `Papers.arxiv_2607_09720.ex4_main_iff`,
   `Papers.arxiv_2607_09720.ex4_main_fin5_iff`: intermediate block steps and final four-parameter
-  solution family for `commutatorSolSet ex4A ex4Y` and `commutatorSolSet ex4A_fin5 ex4Y_fin5`.
+  solution family for `commutatorSolSet ex4A ex4Y` and `commutatorSolSet ex4AFin5 ex4YFin5`.
 
 ## Source correspondence
 
 * `Djordjevic_Dincic_Djuric-Manuscript.tex`:
-  - Section 6, Example `\label{Ex3}` (L1357–1458, `\eqref{E2}`–`\eqref{E9}`):
+  - Section 6, Example 6.1 (L1357–1458, Eqs. (92)–(99)):
     `ex3_inhom_eq_iff`, `ex3S`, `ex3_caseA_consistent_iff`, `ex3_caseA_sol_iff`,
     `ex3_caseB_consistent_iff`, `ex3_caseB_sol_iff`.
-  - Section 6, Example `\label{Ex4}` (L1460–1616):
-    `ex4A₁`, `ex4A₂`, `ex4A`, `ex4Y₂`, `ex4Y₃`, `ex4Y`, `ex4A_fin5`, `ex4Y_fin5`,
+  - Section 6, Example 6.2 (L1460–1616):
+    `ex4A₁`, `ex4A₂`, `ex4A`, `ex4Y₂`, `ex4Y₃`, `ex4Y`, `ex4AFin5`, `ex4YFin5`,
     `ex4A_pow_four`, `ex4A_fin5_pow_four`, `ex4_hatY₂`, `ex4_hatY₃`, `ex4_syl_X₁_iff`,
     `ex4_syl_X₄_iff`, `ex4_commutator_eq_iff`, `ex4_coupledRhs_eq_zero`, `ex4_coupled_iff`,
     `ex4_hatY₂_mul_A₂_mul_hatY₃`, `ex4_innerInverse_step`, `ex4_inhom_X₁_iff`,
@@ -67,7 +67,7 @@ This module formalizes Section 6 of Djordjević, Dinčić, and Djurić, `arXiv:2
 
 ## Formalization notes
 
-* In Example `\label{Ex4}` (L1583), the `(3, 2)` entry of `\widetilde{X_1}` is printed as `w_{23}`
+* In Example 6.2 (L1583), the `(3, 2)` entry of `\widetilde{X_1}` is printed as `w_{23}`
   while L1585 and L1610 list the free parameter as `w_{32}` / `x_{32}`; `ex4_inhom_X₁_iff` uses
   the consistent parameter name `w₃₂`. Both `ex4_inhom_X₁_iff` and `ex4_hom_X₄_iff` explicitly
   include the standing diagonal commutator constraints `ex4A₁ * X₁ - X₁ * ex4A₁ = 0` and
@@ -348,33 +348,33 @@ theorem ex4Y_def : ex4Y = fromBlocks 0 ex4Y₂ ex4Y₃ 0 := rfl
     ex4Y (Sum.inr i) (Sum.inr j) = 0 := rfl
 
 /-- Explicit `5 × 5` matrix representation of `A = diag(J₂(0), J₁(0), i, -i)` on `Fin 5`. -/
-@[expose] noncomputable def ex4A_fin5 : Matrix (Fin 5) (Fin 5) ℂ :=
+@[expose] noncomputable def ex4AFin5 : Matrix (Fin 5) (Fin 5) ℂ :=
   !![0, 1, 0, 0, 0; 0, 0, 0, 0, 0; 0, 0, 0, 0, 0; 0, 0, 0, Complex.I, 0; 0, 0, 0, 0, -Complex.I]
 
-/-- Definitional characterization of `ex4A_fin5`. -/
-theorem ex4A_fin5_def : ex4A_fin5 =
+/-- Definitional characterization of `ex4AFin5`. -/
+theorem ex4A_fin5_def : ex4AFin5 =
     !![0, 1, 0, 0, 0; 0, 0, 0, 0, 0; 0, 0, 0, 0, 0;
        0, 0, 0, Complex.I, 0; 0, 0, 0, 0, -Complex.I] := rfl
 
 /-- Explicit `5 × 5` matrix representation of the prescribed commutator `Y` on `Fin 5`. -/
-@[expose] noncomputable def ex4Y_fin5 : Matrix (Fin 5) (Fin 5) ℂ :=
+@[expose] noncomputable def ex4YFin5 : Matrix (Fin 5) (Fin 5) ℂ :=
   !![0, 0, 0, -Complex.I, Complex.I; 0, 0, 0, 0, 0; 0, 0, 0, 0, 0;
      0, Complex.I, 0, 0, 0; 0, -1, 0, 0, 0]
 
-/-- Definitional characterization of `ex4Y_fin5`. -/
-theorem ex4Y_fin5_def : ex4Y_fin5 =
+/-- Definitional characterization of `ex4YFin5`. -/
+theorem ex4Y_fin5_def : ex4YFin5 =
     !![0, 0, 0, -Complex.I, Complex.I; 0, 0, 0, 0, 0; 0, 0, 0, 0, 0;
        0, Complex.I, 0, 0, 0; 0, -1, 0, 0, 0] := rfl
 
-/-- Reindexing `ex4A_fin5` along `finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5` recovers `ex4A`. -/
+/-- Reindexing `ex4AFin5` along `finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5` recovers `ex4A`. -/
 theorem ex4A_fin5_submatrix :
-    ex4A_fin5.submatrix (finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5)
+    ex4AFin5.submatrix (finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5)
         (finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5) = ex4A := by
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> rfl
 
-/-- Reindexing `ex4Y_fin5` along `finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5` recovers `ex4Y`. -/
+/-- Reindexing `ex4YFin5` along `finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5` recovers `ex4Y`. -/
 theorem ex4Y_fin5_submatrix :
-    ex4Y_fin5.submatrix (finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5)
+    ex4YFin5.submatrix (finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5)
         (finSumFinEquiv : Fin 3 ⊕ Fin 2 ≃ Fin 5) = ex4Y := by
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> rfl
 
@@ -404,14 +404,14 @@ theorem ex4A_pow_four : ex4A ^ 4 = (-1 : ℂ) • ex4A ^ 2 := by
     Matrix.fromBlocks_smul]
   simp
 
-/-- Square-cyclicity of `ex4A_fin5` on `Fin 5`: `ex4A_fin5 ^ 4 = (-1 : ℂ) • ex4A_fin5 ^ 2`. -/
-theorem ex4A_fin5_pow_four : ex4A_fin5 ^ 4 = (-1 : ℂ) • ex4A_fin5 ^ 2 := by
+/-- Square-cyclicity of `ex4AFin5` on `Fin 5`: `ex4AFin5 ^ 4 = (-1 : ℂ) • ex4AFin5 ^ 2`. -/
+theorem ex4A_fin5_pow_four : ex4AFin5 ^ 4 = (-1 : ℂ) • ex4AFin5 ^ 2 := by
   let e : Fin 3 ⊕ Fin 2 ≃ Fin 5 := finSumFinEquiv
   refine Matrix.submatrix_injective e.surjective e.surjective ?_
   dsimp only
   have hreidx (M : Matrix (Fin 5) (Fin 5) ℂ) :
       M.submatrix e e = Matrix.reindexAlgEquiv ℂ ℂ e.symm M := rfl
-  rw [hreidx, hreidx, map_pow, map_smul, map_pow, ← hreidx ex4A_fin5, ex4A_fin5_submatrix,
+  rw [hreidx, hreidx, map_pow, map_smul, map_pow, ← hreidx ex4AFin5, ex4A_fin5_submatrix,
     ex4A_pow_four]
 
 /-- Explicit evaluation of the unique upper-right off-diagonal block `hatY₂ ex4A₁ ex4A₂ ex4Y₂`. -/
@@ -691,9 +691,9 @@ theorem ex4_main_iff (X : Matrix (Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 2) ℂ) :
       mem_inhomYbmeSolSet_iff_eq_add.mp hInhom₁, by simpa only [Matrix.mul_assoc] using hC.1,
       by simpa only [Matrix.mul_assoc] using hC.2, mem_ybmeSolSet_iff.mp hHom₄⟩
 
-/-- Complete characterization of `commutatorSolSet ex4A_fin5 ex4Y_fin5` on `Fin 5`. -/
+/-- Complete characterization of `commutatorSolSet ex4AFin5 ex4YFin5` on `Fin 5`. -/
 theorem ex4_main_fin5_iff (X : Matrix (Fin 5) (Fin 5) ℂ) :
-    X ∈ commutatorSolSet ex4A_fin5 ex4Y_fin5 ↔
+    X ∈ commutatorSolSet ex4AFin5 ex4YFin5 ↔
       ∃ s x₁₂ x₁₃ x₃₂ x₃₃ : ℂ,
         s ^ 2 = 1 - Complex.I ∧
         X = !![s, x₁₂, x₁₃, 1, 1; 0, s, 0, 0, 0; 0, x₃₂, x₃₃, 0, 0;
@@ -701,7 +701,7 @@ theorem ex4_main_fin5_iff (X : Matrix (Fin 5) (Fin 5) ℂ) :
   let e : Fin 3 ⊕ Fin 2 ≃ Fin 5 := finSumFinEquiv
   have h1 : (1 : Matrix (Fin 5) (Fin 5) ℂ)⁻¹ = 1 := Matrix.inv_eq_right_inv (Matrix.one_mul 1)
   have hconj := mem_commutatorSolSet_conj_submatrix_iff (Q := (1 : Matrix (Fin 5) (Fin 5) ℂ))
-    (A := ex4A_fin5) (Y := ex4Y_fin5) (X := X) isUnit_one e
+    (A := ex4AFin5) (Y := ex4YFin5) (X := X) isUnit_one e
   simp only [h1, Matrix.one_mul, Matrix.mul_one, e, ex4A_fin5_submatrix,
     ex4Y_fin5_submatrix] at hconj
   rw [← hconj, ex4_main_iff]
@@ -723,8 +723,8 @@ theorem ex4_commutatorSolSet_nonempty : (commutatorSolSet ex4A ex4Y).Nonempty :=
     !![1, 1; 0, 0; 0, 0] !![0, 1, 0; 0, -Complex.I, 0] 0, ?_⟩
   exact (ex4_main_iff _).mpr ⟨s, 0, 0, 0, 0, by rw [sq, ← hs], rfl⟩
 
-/-- Nonemptiness of `commutatorSolSet ex4A_fin5 ex4Y_fin5` over `ℂ`. -/
-theorem ex4_commutatorSolSet_fin5_nonempty : (commutatorSolSet ex4A_fin5 ex4Y_fin5).Nonempty := by
+/-- Nonemptiness of `commutatorSolSet ex4AFin5 ex4YFin5` over `ℂ`. -/
+theorem ex4_commutatorSolSet_fin5_nonempty : (commutatorSolSet ex4AFin5 ex4YFin5).Nonempty := by
   obtain ⟨s, hs⟩ := IsAlgClosed.isSquare (1 - Complex.I)
   refine ⟨!![s, 0, 0, 1, 1; 0, s, 0, 0, 0; 0, 0, 0, 0, 0;
              0, 1, 0, 0, 0; 0, -Complex.I, 0, 0, 0], ?_⟩

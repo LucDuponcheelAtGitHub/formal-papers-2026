@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ component masses or loses mass strictly along a zero of the binding energy $G_{z
 coincides with the unique maximizer `xiCrit Φ z w`), and that every relative-entropy minimizing
 sequence concentrates its excess cluster mass asymptotically around the critical composition ray
 `r / (r + s) ≈ xiCrit Φ z w`, for Jens Scholten,
-*Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v1`.
+*Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ sequence concentrates its excess cluster mass asymptotically around the critical
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
@@ -358,6 +358,7 @@ private lemma exists_log_equil_off_xiCrit_le {Q : ℕ × ℕ → ℝ} {Φ : ℝ 
 
 /-- Off-ray truncation set $\Gamma_{M,\delta} = \{(r, s) \in \Omega \mid r + s \le M \text{ or }
 |r / (r + s) - \xi_{\mathrm{crit}}(z, w)| \ge \delta\}$. -/
+@[expose]
 def critDirectionGamma (Φ : ℝ → ℝ) (z w : ℝ) (M : ℕ) (δ : ℝ) : Set (ℕ × ℕ) :=
   {p : ℕ × ℕ | p ∈ Omega ∧ (p.1 + p.2 ≤ M ∨ |(p.1 : ℝ) / ((p.1 + p.2 : ℕ) : ℝ) - xiCrit Φ z w| ≥ δ)}
 

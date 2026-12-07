@@ -14,8 +14,8 @@ public import Papers.arxiv_2601_00193.Defs
 
 /-! # Discrete Periodic Grid Inequalities, Summation by Parts, and Compact Padé Operators
 Periodic grid functional-analytic, Poincaré-Sobolev, summation-by-parts, and Padé operator
-lemmas on `ZMod M → ℝ` under standard Lean axioms (`V2.tex`,
-Section 2: `\label{lem-a}`–`\label{lem-f}`; see `README.md#formalization-notes`). -/
+lemmas on `ZMod M → ℝ` under standard Lean axioms (`V2.tex` (`arXiv:2601.00193v1`),
+Section 2, Lemmas 2.1–2.6 (`V2.tex:220-311`); see `README.md#formalization-notes`). -/
 
 public section
 open scoped BigOperators Matrix

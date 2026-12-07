@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,10 +23,10 @@ import CslibFrontier.Tactic.PPT
 import CslibFrontier.Tactic.PolyTime
 
 /-!
-# Lemma 17: Soundness of Construction 1
+# Lemma 18: Soundness of Construction 1
 
-Formalizes Lemma 17 (`lemma:soundness`, `main.tex:912–940`) of Huang–Lee–Raffel–Tang
-(`arXiv:2608.03174`).
+Formalizes Lemma 18 (`lemma:soundness`, `main.tex:912–940`) of Huang–Lee–Raffel–Tang
+(`arXiv:2608.03174v1`).
 
 Following the paper's exact three-step hybrid argument (`p₀ → p₁ → p₂`):
 1. Replace `CPRF.Eval(msk, x*)` with a fresh uniform `r* ∈ {0, 1}^{outLen κ}` using CPRF security
@@ -535,7 +535,7 @@ private theorem succProbability_soundGame2_le (K : ConstructionComponents encSym
 
 end SoundnessProof
 
-/-- **Lemma 17 (`lemma:soundness`, `main.tex:912–940`, sharp pre-challenge CPRF form)**:
+/-- **Lemma 18 (`lemma:soundness`, `main.tex:912–940`, sharp pre-challenge CPRF form)**:
 Construction 1 (`abWatermarkScheme K`) satisfies soundness (`def:soundness`, `main.tex:592–607`)
 under literal pre-challenge-only CPRF security (`main.tex:759–768`), PRG pseudorandomness,
 strictly monotone CPRF output length, and PRC soundness. -/
@@ -635,7 +635,7 @@ theorem lemma_soundness_of_preChallenge {Sym : Type} [DecidableEq Sym] {encSym :
       add_le_add hp2 le_rfl
     _ = _ := by ring
 
-/-- **Lemma 17 (`lemma:soundness`, `main.tex:912–940`, adaptive CPRF form)**:
+/-- **Lemma 18 (`lemma:soundness`, `main.tex:912–940`, adaptive CPRF form)**:
 Construction 1 satisfies soundness (`def:soundness`, `main.tex:592–607`) under Boneh–Waters
 adaptive CPRF security, PRG pseudorandomness, strictly monotone CPRF output length, and PRC
 soundness. -/

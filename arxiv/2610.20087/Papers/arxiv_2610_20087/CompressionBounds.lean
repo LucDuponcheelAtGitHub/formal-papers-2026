@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hassan Ou-azzou, Imad Kissami, and El Houcine Bergou, "Binary Cyclic Gradient Coding: Exact
-Recovery and Robustness to Compression", arXiv:2610.20087 (v1),
-https://arxiv.org/abs/2610.20087v1. Original paper copyright (c) 2026 Hassan Ou-azzou, Imad
+Recovery and Robustness to Compression", arXiv:2610.20087 (v2),
+https://arxiv.org/abs/2610.20087v2. Original paper copyright (c) 2026 Hassan Ou-azzou, Imad
 Kissami, and El Houcine Bergou, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 # Compatibility of Binary Gradient Coding with Gradient Compression
 
 Formalization of Section 4 (`\label{Sec_Compression}`, `\label{eq:coded}` through Corollary 4.8
-`\label{cor:topk}`) of Ou-azzou, Kissami, and Bergou (`arXiv:2610.20087v1`, `main.tex`).
+`\label{cor:topk}`) of Ou-azzou, Kissami, and Bergou (`arXiv:2610.20087v2`, `main.tex`).
 
 ## Main declarations (in `Papers.arxiv_2610_20087`)
 

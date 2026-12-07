@@ -19,7 +19,7 @@ import Papers.arxiv_2611_11397.MainTheorem
 # Inverse Problem for Linear Algebraic Groups with Cyclic Component Group (Theorem 1.1)
 
 This module combines `MainTheorem.exists_rigidity_coeffMatrix_of_isCyclic_componentGroup` with
-`Criterion.criterion` to obtain **Theorem 1.1** (`\label{result_original_1_1,main}`) of
+`Criterion.criterion` to obtain **Theorem 1.1** of
 Ruyong Feng's *Inverse problem in difference Galois theory*: every linear algebraic group
 $G = V(I) \subseteq \mathrm{GL}_n(C)$ over an algebraically closed field $C$ of characteristic $0$
 whose component group $G / G^\circ$ is cyclic is realizable as a difference Galois group over the
@@ -37,7 +37,7 @@ universe u
 
 open CategoryTheory
 
-/-- **Theorem 1.1** (`\label{result_original_1_1,main}`): Let
+/-- **Theorem 1.1**: Let
 $G = V(I) \subseteq \mathrm{GL}_n(C)$ be a linear algebraic group over an algebraically closed
 field $C$ of characteristic $0$ whose component group $G / G^\circ$ is cyclic (for any
 $n : \mathbb{N}$, and in particular $n \ge 1$). Then there exist $A \in G(C(x))$, a difference

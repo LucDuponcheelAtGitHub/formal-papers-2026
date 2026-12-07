@@ -8,19 +8,22 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.MastLower
-public import Papers.arxiv_2609_26162.MastUpper
+public import Mathlib.Probability.Distributions.Exponential
+public import Papers.arxiv_2609_26162.GraphConnectivity
+public import Papers.arxiv_2609_26162.RandomMarkedGraph
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2609_26162.MastLower
+import Papers.arxiv_2609_26162.MastUpper
 import TauCeti.MeasureTheory.Constructions.Pi
 import TauCeti.MeasureTheory.Integral.LayerCake
 
 /-!
 # MAST Repeater Corollary (`cor_repeat_mast`)
 
-Formalization of Example 1, Corollary 1 (`\label{cor_repeat_mast}`), and the Section 7 proof of
-Corollary 1 (`\label{sec_pf_mast_cor}`) of Ghurumuruhan Ganesan,
+Formalization of Example 1, Corollary 1 (lines 284–312), and the Section 7 proof of
+Corollary 1 (lines 1322–1345) of Ghurumuruhan Ganesan,
 *"Extremal Spanning Trees of Random Marked Graphs with Independent Edge Weights"*
 (`arXiv:2609.26162v1`).
 
@@ -29,16 +32,14 @@ Corollary 1 (`\label{sec_pf_mast_cor}`) of Ghurumuruhan Ganesan,
 - `repeaterMarkMeasure`, `repeaterCostFactor`: canonical vertex-mark law `(2.12)` and edge-cost
   factor `(2.13)` for the terminals-with-repeaters network model.
 - `cor_repeat_mast`: high-probability connectivity and $\Theta(n \log n)$ bounds, expectation
-  bounds, and $L^2$ law of large numbers for Rayleigh-fading repeater networks
-  (`\label{cor_repeat_mast}`).
+  bounds, and $L^2$ law of large numbers for Rayleigh-fading repeater networks (eq. `(2.14)`).
 
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`):
-  - Section 2, Example 1 & Corollary 1 (`\label{cor_repeat_mast}`, `\label{faap}`,
-    `\label{cost_def_obi}`, `\label{faap_gen}`, lines 284–312, `(2.12)`–`(2.14)`).
-  - Section 7 (`\label{sec_pf_mast_cor}`, lines 1322–1345): proof of Corollary 1, extended to the
-    full range $n^{-\beta} \le p_n < 1$ via a dense-regime expander/star construction.
+  - Section 2, Example 1 & Corollary 1 (lines 284–312, eqs. `(2.12)`–`(2.14)`).
+  - Section 7 (lines 1322–1345): proof of Corollary 1, extended to the full range
+    $n^{-\beta} \le p_n < 1$ via a dense-regime expander/star construction.
 -/
 
 public section

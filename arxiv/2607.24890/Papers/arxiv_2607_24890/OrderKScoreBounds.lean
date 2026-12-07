@@ -23,7 +23,7 @@ Formalization in Lean with standard axioms of the $k$-th-order regularity condit
 higher-score subspace inclusion $W_\theta^{(k)} \subseteq W_\theta$, and order-$k$ expectation
 differentiation and Bhattacharya bounds (Statement 11E) from Sections 4.1 and
 5.1 of Paul W. Vos, *A New Look at the Classical Estimation Problem*
-(`arXiv:2607.24890v1`).
+(`arXiv:2607.24890v2`).
 
 ## Main declarations
 

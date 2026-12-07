@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Adaptive Bonferroni-Corrected Truncated $\chi^2$ Test (Lemma 17)
 
-Formalizes Appendix B.6.3 (`\label{lem_ub_ada_max}`, Lemma 17) of `arXiv:2605.09569v1` under
+Formalizes Appendix B.6.3 (`\label{lem_ub_ada_max}`, Lemma 17) of `arXiv:2605.09569v2` under
 standard Lean axioms (the genuine-carrier counterexample to the literal additive shape condition
 is proved in `AdaptiveCounterexamples.lean`, and Proposition 2 is proved in `AdaptiveTests.lean`).
 
@@ -38,7 +38,7 @@ Appendix B.6.3 (lines 2190–2314).
 
 ## Formalization Notes
 
-In Appendix B.6.3 (`\label{lem_ub_ada_max}`, line 2207 of `arXiv:2605.09569v1`), the shape
+In Appendix B.6.3 (`\label{lem_ub_ada_max}`, line 2207 of `arXiv:2605.09569v2`), the shape
 hypothesis is written additively in $s_2^*$ as $s_2^* + \log \log d_1 \ge C' \log \log d_2$, and
 line 2224 lower-bounds $\frac{1}{2} s_1^* s_2^- \mu^2$ using $C_\mu \frac{s_2^-}{2} \log(1 + c)
 \ge C'_\mu s_2^*$. When $s_2^* \to \infty$ with $d_2 / (s_2^*)^2$ bounded (e.g., $d_1 = 9$,
@@ -111,7 +111,7 @@ lemma adaMaxOmegaGrid_def (c : ℝ) (d₁ d₂ : ℕ) : adaMaxOmegaGrid c d₁ d
   classical simp only [adaMaxOmegaGrid_def, Finset.mem_filter, Finset.mem_product, and_assoc]
 
 /-- Adaptive Bonferroni-corrected truncated $\chi^2$ test
-$\Delta^{\mathrm{ada}}_{\mathrm{max-trunc}-\chi^2}$ from Lemma 17 (`arXiv:2605.09569v1`
+$\Delta^{\mathrm{ada}}_{\mathrm{max-trunc}-\chi^2}$ from Lemma 17 (`arXiv:2605.09569v2`
 lines 2208–2209). -/
 noncomputable def adaMaxTruncChiSqTest₁ (α c : ℝ) (d₁ d₂ : ℕ) :
     Matrix (Fin d₁) (Fin d₂) ℝ → ℝ :=

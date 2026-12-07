@@ -1,5 +1,7 @@
 # Formalization of *Effects of Heterogeneity in Two-Cell Feedforward Networks* (`arXiv:2602.12434v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Abdullah Ahmed, Maria Cameron, Antonio Palacios, Hengyuan Qi, and Samir Sahoo, *Effects of Heterogeneity in Two-Cell Feedforward Networks* (`arXiv:2602.12434v1`, 2026-02-12), implemented in `namespace Papers.arxiv_2602_12434` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

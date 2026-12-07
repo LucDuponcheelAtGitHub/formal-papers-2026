@@ -1,5 +1,7 @@
 # Spectral Duality for Some Modal and Residuated Groupoid Expansions of De Morgan Algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, representation theorems, algebraic realization theorems,
 and categorical spectral dualities in Joseph McDonald, *Spectral duality for some modal and
 residuated groupoid expansions of De Morgan algebras* (`arXiv:2606.03389v1`).

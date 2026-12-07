@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ replacement, equal-size stratified, and equal-size clustered), Horvitz–Thompso
 control variate estimators, closed-form variance minimization, plug-in Horvitz–Thompson
 coefficient estimation, and consistency, variance equivalence, and Studentized asymptotic
 normality from Jinglong Zhao, *"Optimal Control Variates for Survey Sampling and Causal
-Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
+Inference"* (`arXiv:2608.15333v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,27 +45,25 @@ Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
-- Section 2.1 (`\label{sec:Setup}`, lines 289–403) and Section EC.3
-  (`\label{sec:AdditionalExamples}`, lines 2170–2194): `\label{eqn:Mean}`, Assumption 1,
-  Examples 1–3, and Example EC.5.
-- Section 2.2 (`\label{sec:CVEstimator}`, lines 407–468) and Section EC.5.1 (lines 2246–2297):
-  `\label{eqn:gammaexpression}`, and Lemma 1.
-- Section 2.3 (`\label{sec:EstimatingCoefficient}`, lines 471–539) and Section EC.5.2 (lines
-  2301–2646): `\label{eqn:gamma-hat}`, Assumption 2, Lemma EC.4, and Theorem 1.
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
+- Section 2.1 (`main.tex:289–403`) and Section EC.3
+  (`main.tex:2170–2194`): Eq. (1), Assumption 1, Examples 1–3, and Example EC.5.
+- Section 2.2 (`main.tex:407–468`) and Section EC.5.1 (`main.tex:2246–2297`):
+  Eq. (2), and Lemma 1.
+- Section 2.3 (`main.tex:471–539`) and Section EC.5.2 (`main.tex:2301–2646`):
+  Eq. (4), Assumption 2, Lemma EC.5, and Theorem 1.
 
 ## Formalization notes
 
-- Definition 1 (`\label{defn:DependencyNeighborhood}`, line 310) and Assumption 1-(ii) state
-  singleton complement independence `W_i ⊥ {W_j}_{j ∉ N_i}` alone, whereas Lemma
-  `\label{lem:DependencyNeighborhoodCLT}` (line 2201) and Claim 3 of Theorem 1
-  (`\label{thm:AsymptoticBehavior}`, line 526) also require reflexive symmetric neighborhoods and
-  pairwise complement independence `(W_i, W_j) ⊥ {W_k}_{k ∉ N_i ∪ N_j}`, encoded in
-  `HasDependencyNeighborhoods`; see `Papers/arxiv_2608_15333/README.md`
+- Definition 1 (`main.tex:310`) and Assumption 1-(ii) state
+  singleton complement independence `W_i ⊥ {W_j}_{j ∉ N_i}` alone, whereas Lemma EC.2
+  (`main.tex:2201`) and Claim 3 of Theorem 1 (`main.tex:526`) also require reflexive symmetric
+  neighborhoods and pairwise complement independence `(W_i, W_j) ⊥ {W_k}_{k ∉ N_i ∪ N_j}`,
+  encoded in `HasDependencyNeighborhoods`; see `Papers/arxiv_2608_15333/README.md`
   (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set unitInterval
 open scoped ENNReal Matrix NNReal ProbabilityTheory Topology
@@ -79,9 +77,17 @@ section Setup
 /-- Finite-population mean $\mu_n = \frac{1}{n} \sum_{i=1}^n Y_i$ of outcomes `Y : Fin n → ℝ`. -/
 noncomputable def surveyMean {n : ℕ} (Y : Fin n → ℝ) : ℝ := (1 / (n : ℝ)) * ∑ i : Fin n, Y i
 theorem surveyMean_def {n : ℕ} (Y : Fin n → ℝ) :
-    surveyMean Y = (1 / (n : ℝ)) * ∑ i : Fin n, Y i := rfl
+    surveyMean Y = (1 / (n : ℝ)) * ∑ i : Fin n, Y i := by rfl
 @[simp, grind =] theorem surveyMean_zero {n : ℕ} : surveyMean (0 : Fin n → ℝ) = 0 := by
   simp [surveyMean_def]
+
+private lemma hasDependencyNeighborhoods_boolIndicator {Ω ι : Type*} [MeasurableSpace Ω]
+    [DecidableEq ι] {P : Measure Ω} {W : ι → Ω → Bool} {N : ι → Finset ι}
+    (h : HasDependencyNeighborhoods P W N) :
+    HasDependencyNeighborhoods P (boolIndicator W) N := by
+  have heq : (fun i ω ↦ (fun b : Bool ↦ if b then (1 : ℝ) else 0) (W i ω)) = boolIndicator W := by
+    ext i ω; simp [boolIndicator_apply]
+  exact heq ▸ h.comp fun _ ↦ Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0)
 
 section MeasurableSetup
 variable {Ω : Type*} {n : ℕ} [MeasurableSpace Ω]
@@ -91,24 +97,26 @@ variable (P : Measure Ω) (W : Fin n → Ω → Bool)
 
 /-- Marginal sampling probability $\pi_i = \mathbb{P}(W_i = \mathrm{true})$ of `i : Fin n`. -/
 noncomputable def surveyPi (i : Fin n) : ℝ := P.real {ω | W i ω = true}
-theorem surveyPi_def (i : Fin n) : surveyPi P W i = P.real {ω | W i ω = true} := rfl
+theorem surveyPi_def (i : Fin n) : surveyPi P W i = P.real {ω | W i ω = true} := by rfl
 
 /-- Diagonal matrix $\Pi = \mathrm{diag}(\pi_1, \dots, \pi_n)$ of marginal probabilities. -/
 noncomputable def surveyPiMatrix : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (surveyPi P W)
-theorem surveyPiMatrix_def : surveyPiMatrix P W = Matrix.diagonal (surveyPi P W) := rfl
+theorem surveyPiMatrix_def : surveyPiMatrix P W = Matrix.diagonal (surveyPi P W) := by rfl
 @[simp, grind =] theorem surveyPiMatrix_apply (i j : Fin n) :
-    surveyPiMatrix P W i j = if i = j then surveyPi P W i else 0 := Matrix.diagonal_apply _ _ _
+    surveyPiMatrix P W i j = if i = j then surveyPi P W i else 0 := by
+  rw [surveyPiMatrix_def, Matrix.diagonal_apply]
 
 theorem isSymm_surveyPiMatrix_inv : ((surveyPiMatrix P W)⁻¹).IsSymm := by
   rw [surveyPiMatrix_def, Matrix.inv_diagonal]; exact Matrix.isSymm_diagonal _
 
 /-- Pairwise covariance matrix $\Sigma = \mathrm{Var}_{\mathcal{W}}(W)$ of `boolIndicator W`. -/
 noncomputable def surveyCovMatrix : Matrix (Fin n) (Fin n) ℝ := covMatrixOfRV P (boolIndicator W)
-theorem surveyCovMatrix_def : surveyCovMatrix P W = covMatrixOfRV P (boolIndicator W) := rfl
+theorem surveyCovMatrix_def : surveyCovMatrix P W = covMatrixOfRV P (boolIndicator W) := by rfl
 @[simp, grind =] theorem surveyCovMatrix_apply (i j : Fin n) :
-    surveyCovMatrix P W i j = covariance (boolIndicator W i) (boolIndicator W j) P := rfl
-theorem isSymm_surveyCovMatrix : (surveyCovMatrix P W).IsSymm :=
-  isSymm_covMatrixOfRV P (boolIndicator W)
+    surveyCovMatrix P W i j = covariance (boolIndicator W i) (boolIndicator W j) P := by
+  rw [surveyCovMatrix_def, covMatrixOfRV_apply]
+theorem isSymm_surveyCovMatrix : (surveyCovMatrix P W).IsSymm := by
+  rw [surveyCovMatrix_def]; exact isSymm_covMatrixOfRV P (boolIndicator W)
 
 /-- Positivity and dependency-neighborhood design conditions on `(P, W)` with neighborhoods `N`:
 $\pi_i \ge \underline{\pi} n^{-\beta}$ (`0 < π_lo`, `0 ≤ β < 1`) and `W` admits dependency
@@ -169,7 +177,7 @@ theorem IsSurveySamplingDesign.surveyPi_pos (h : IsSurveySamplingDesign P W N π
 theorem IsSurveySamplingDesign.dep_boolIndicator
     (h : IsSurveySamplingDesign P W N π_lo d_bar α β) :
     HasDependencyNeighborhoods P (boolIndicator W) N :=
-  h.dep.comp fun _ ↦ Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0)
+  hasDependencyNeighborhoods_boolIndicator h.dep
 
 end DesignAccessors
 end ImplicitPW
@@ -240,9 +248,9 @@ theorem isSurveySamplingDesign_bernoulliDesignMeasure {n : ℕ} {π : Fin n → 
 `Finset (Fin n)`. -/
 def srsworSampling (n : ℕ) (i : Fin n) (S : Finset (Fin n)) : Bool := decide (i ∈ S)
 theorem srsworSampling_def (n : ℕ) (i : Fin n) :
-    srsworSampling n i = fun S ↦ decide (i ∈ S) := rfl
+    srsworSampling n i = fun S ↦ decide (i ∈ S) := by rfl
 @[simp, grind =] theorem srsworSampling_apply (n : ℕ) (i : Fin n) (S : Finset (Fin n)) :
-    srsworSampling n i S = decide (i ∈ S) := rfl
+    srsworSampling n i S = decide (i ∈ S) := by rfl
 theorem measurable_srsworSampling (n : ℕ) (i : Fin n) : Measurable (srsworSampling n i) :=
   Measurable.of_discrete
 
@@ -341,10 +349,10 @@ theorem eq_univ_of_hasDependencyNeighborhoods_srsworSampling {n n₁ : ℕ} (hn�
     ext j; simp only [Finset.mem_univ, iff_true]
     by_cases hij : i = j; · exact hij ▸ hN.self_mem i
     by_contra hj
-    have h0 : surveyCovMatrix (uniformSubsetMeasure (Fin n) n₁) (srsworSampling n) i j = 0 :=
-      covMatrixOfRV_eq_zero_of_not_mem
-        (hN.comp fun _ ↦ Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0))
-        (boolIndicator_mem_Icc _) hj
+    have h0 : surveyCovMatrix (uniformSubsetMeasure (Fin n) n₁) (srsworSampling n) i j = 0 := by
+      rw [surveyCovMatrix_def]
+      exact covMatrixOfRV_eq_zero_of_not_mem
+        (hasDependencyNeighborhoods_boolIndicator hN) (boolIndicator_mem_Icc _) hj
     rw [surveyCovMatrix_srsworSampling_apply (by omega) hlt.le i j] at h0
     simp only [hij, ↓reduceIte] at h0
     have hn1_pos : (0 : ℝ) < (n : ℝ) - 1 := sub_pos.mpr (by exact_mod_cast (show 1 < n by omega))
@@ -386,7 +394,7 @@ theorem not_isSurveySamplingDesign_srswor_of_small_neighborhood {n n₁ : ℕ} (
 noncomputable def stratifiedDesignMeasure (m s : ℕ) : Measure (Fin m → Fin s) :=
   Measure.pi fun _ ↦ uniformOn (Set.univ : Set (Fin s))
 theorem stratifiedDesignMeasure_def (m s : ℕ) :
-    stratifiedDesignMeasure m s = Measure.pi fun _ ↦ uniformOn (Set.univ : Set (Fin s)) := rfl
+    stratifiedDesignMeasure m s = Measure.pi fun _ ↦ uniformOn (Set.univ : Set (Fin s)) := by rfl
 theorem isProbabilityMeasure_stratifiedDesignMeasure (m : ℕ) {s : ℕ} (hs : 0 < s) :
     IsProbabilityMeasure (stratifiedDesignMeasure m s) := by
   have _ : IsProbabilityMeasure (uniformOn (Set.univ : Set (Fin s))) :=
@@ -404,7 +412,7 @@ noncomputable def clusteredDesignMeasure (m : ℕ) : Measure (Fin m → Bool) :=
   bernoulliDesignMeasure (fun _ : Fin m ↦ (⟨1 / 2, by norm_num⟩ : unitInterval))
 theorem clusteredDesignMeasure_def (m : ℕ) :
     clusteredDesignMeasure m =
-      bernoulliDesignMeasure (fun _ : Fin m ↦ (⟨1 / 2, by norm_num⟩ : unitInterval)) := rfl
+      bernoulliDesignMeasure (fun _ : Fin m ↦ (⟨1 / 2, by norm_num⟩ : unitInterval)) := by rfl
 
 /-- `clusteredDesignMeasure m` is a probability measure. -/
 instance instIsProbabilityMeasureClusteredDesignMeasure (m : ℕ) :
@@ -425,10 +433,11 @@ def unitInStratum (hs : 0 < s) (i : Fin (m * s)) : Fin s := ⟨i.1 % s, Nat.mod_
 def stratifiedSampling (hs : 0 < s) (i : Fin (m * s)) (ω : Fin m → Fin s) : Bool :=
   decide (ω (stratumOf hs i) = unitInStratum hs i)
 theorem stratifiedSampling_def (hs : 0 < s) (i : Fin (m * s)) :
-    stratifiedSampling hs i = fun ω ↦ decide (ω (stratumOf hs i) = unitInStratum hs i) := rfl
+    stratifiedSampling hs i = fun ω ↦ decide (ω (stratumOf hs i) = unitInStratum hs i) := by
+  rfl
 @[simp, grind =] theorem stratifiedSampling_apply (hs : 0 < s) (i : Fin (m * s))
     (ω : Fin m → Fin s) :
-    stratifiedSampling hs i ω = decide (ω (stratumOf hs i) = unitInStratum hs i) := rfl
+    stratifiedSampling hs i ω = decide (ω (stratumOf hs i) = unitInStratum hs i) := by rfl
 theorem measurable_stratifiedSampling (hs : 0 < s) (i : Fin (m * s)) :
     Measurable (stratifiedSampling hs i) :=
   (Measurable.of_discrete (f := fun u : Fin s ↦ decide (u = unitInStratum hs i))).comp
@@ -519,10 +528,11 @@ theorem surveyCovMatrix_stratifiedSampling_apply (hs : 0 < s) (i j : Fin (m * s)
         intro h1 h2; rw [hst] at h1; exact hne_u (h1.symm.trans h2), measureReal_empty]
       field_simp [hs_ne]; ring
     · simp only [hst, ↓reduceIte]
+      rw [surveyCovMatrix_def]
       exact covMatrixOfRV_eq_zero_of_not_mem
-        ((hasDependencyNeighborhoods_stratifiedSampling hs).comp
-          fun _ ↦ Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0))
-        (boolIndicator_mem_Icc _) (by simp [stratumNeighborhood, Ne.symm hst])
+        (hasDependencyNeighborhoods_boolIndicator
+          (hasDependencyNeighborhoods_stratifiedSampling hs))
+        (boolIndicator_mem_Icc _) (by simpa [stratumNeighborhood] using Ne.symm hst)
 
 theorem positivity_stratifiedSampling_iff (hm : 0 < m) (hs : 0 < s) {π_lo : ℝ}
     (hπ_lo : 0 < π_lo) (β : ℝ) :
@@ -576,10 +586,10 @@ theorem stratumNeighborhood_subset_of_hasDependencyNeighborhoods (hs : 0 < s)
     · exact hij ▸ hN'.self_mem i
     · by_contra hj_not
       have h0 :
-          surveyCovMatrix (stratifiedDesignMeasure m s) (stratifiedSampling hs) i j = 0 :=
-        covMatrixOfRV_eq_zero_of_not_mem (hN'.comp fun _ ↦
-          Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0))
-          (boolIndicator_mem_Icc _) hj_not
+          surveyCovMatrix (stratifiedDesignMeasure m s) (stratifiedSampling hs) i j = 0 := by
+        rw [surveyCovMatrix_def]
+        exact covMatrixOfRV_eq_zero_of_not_mem
+          (hasDependencyNeighborhoods_boolIndicator hN') (boolIndicator_mem_Icc _) hj_not
       rw [surveyCovMatrix_stratifiedSampling_apply hs i j] at h0
       simp only [hij, ↓reduceIte, hj.symm] at h0
       have hs_pos : (0 : ℝ) < (s : ℝ) := Nat.cast_pos.mpr hs
@@ -614,9 +624,9 @@ theorem not_isSurveySamplingDesign_stratified_of_large_stratum_dep (hm : 0 < m) 
 def clusteredSampling (hs : 0 < s) (i : Fin (m * s)) (ω : Fin m → Bool) : Bool :=
   ω (stratumOf hs i)
 theorem clusteredSampling_def (hs : 0 < s) (i : Fin (m * s)) :
-    clusteredSampling hs i = fun ω ↦ ω (stratumOf hs i) := rfl
+    clusteredSampling hs i = fun ω ↦ ω (stratumOf hs i) := by rfl
 @[simp, grind =] theorem clusteredSampling_apply (hs : 0 < s) (i : Fin (m * s))
-    (ω : Fin m → Bool) : clusteredSampling hs i ω = ω (stratumOf hs i) := rfl
+    (ω : Fin m → Bool) : clusteredSampling hs i ω = ω (stratumOf hs i) := by rfl
 theorem measurable_clusteredSampling (hs : 0 < s) (i : Fin (m * s)) :
     Measurable (clusteredSampling hs i) := measurable_pi_apply (stratumOf hs i)
 @[simp] theorem surveyPi_clusteredSampling (hs : 0 < s) (i : Fin (m * s)) :
@@ -627,7 +637,10 @@ theorem hasDependencyNeighborhoods_clusteredSampling (hs : 0 < s) :
     HasDependencyNeighborhoods (clusteredDesignMeasure m) (clusteredSampling hs)
       (stratumNeighborhood hs) := by
   rw [clusteredDesignMeasure_def]
-  exact hasDependencyNeighborhoods_of_iIndepFun_block
+  have heq : (fun i ω ↦ id (bernoulliCoord (stratumOf hs i) ω)) =
+      clusteredSampling (m := m) hs := by
+    ext i ω; simp [bernoulliCoord_apply, clusteredSampling_apply]
+  exact heq ▸ hasDependencyNeighborhoods_of_iIndepFun_block
     (iIndepFun_bernoulliCoord (fun _ : Fin m ↦ (⟨1 / 2, by norm_num⟩ : unitInterval)))
     measurable_bernoulliCoord (stratumOf hs) (fun _ ↦ measurable_id)
 
@@ -645,10 +658,10 @@ theorem surveyCovMatrix_clusteredSampling_apply (hs : 0 < s) (i j : Fin (m * s))
       variance_boolIndicator_eq (measurable_clusteredSampling hs) i, ← surveyPi_def,
       surveyPi_clusteredSampling hs i]; norm_num
   · simp only [hst, ↓reduceIte]
+    rw [surveyCovMatrix_def]
     exact covMatrixOfRV_eq_zero_of_not_mem
-      ((hasDependencyNeighborhoods_clusteredSampling hs).comp
-        fun _ ↦ Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0))
-      (boolIndicator_mem_Icc _) (by simp [stratumNeighborhood, Ne.symm hst])
+      (hasDependencyNeighborhoods_boolIndicator (hasDependencyNeighborhoods_clusteredSampling hs))
+      (boolIndicator_mem_Icc _) (by simpa [stratumNeighborhood] using Ne.symm hst)
 
 /-- Equal-size clustered sampling satisfies `IsSurveySamplingDesign` whenever `0 < π_lo ≤ 1 / 2`
 and `s ≤ d_bar * (m * s) ^ α`. -/
@@ -680,10 +693,10 @@ theorem clusterNeighborhood_subset_of_hasDependencyNeighborhoods (hs : 0 < s)
     intro j hj
     simp only [stratumNeighborhood, Finset.mem_filter, Finset.mem_univ, true_and] at hj
     by_contra hj_not
-    have h0 : surveyCovMatrix (clusteredDesignMeasure m) (clusteredSampling hs) i j = 0 :=
-      covMatrixOfRV_eq_zero_of_not_mem (hN'.comp fun _ ↦
-        Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0))
-        (boolIndicator_mem_Icc _) hj_not
+    have h0 : surveyCovMatrix (clusteredDesignMeasure m) (clusteredSampling hs) i j = 0 := by
+      rw [surveyCovMatrix_def]
+      exact covMatrixOfRV_eq_zero_of_not_mem
+        (hasDependencyNeighborhoods_boolIndicator hN') (boolIndicator_mem_Icc _) hj_not
     rw [surveyCovMatrix_clusteredSampling_apply hs i j,
       ite_eq_left_iff.mpr fun h ↦ absurd hj.symm h] at h0
     norm_num at h0
@@ -714,10 +727,11 @@ $\widehat{X}(\omega) = \frac{1}{n} \sum_{i=1}^n a_i \mathbb{I}\{W_i(\omega) = \m
 noncomputable def surveyBasisCV {Ω : Type*} {n : ℕ} (W : Fin n → Ω → Bool) (a : Fin n → ℝ)
     (ω : Ω) : ℝ := (1 / (n : ℝ)) * ∑ i : Fin n, a i * boolIndicator W i ω
 theorem surveyBasisCV_def {Ω : Type*} {n : ℕ} (W : Fin n → Ω → Bool) (a : Fin n → ℝ) :
-    surveyBasisCV W a = fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a i * boolIndicator W i ω := rfl
+    surveyBasisCV W a = fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a i * boolIndicator W i ω := by
+  rfl
 @[simp, grind =] theorem surveyBasisCV_apply {Ω : Type*} {n : ℕ} (W : Fin n → Ω → Bool)
     (a : Fin n → ℝ) (ω : Ω) :
-    surveyBasisCV W a ω = (1 / (n : ℝ)) * ∑ i : Fin n, a i * boolIndicator W i ω := rfl
+    surveyBasisCV W a ω = (1 / (n : ℝ)) * ∑ i : Fin n, a i * boolIndicator W i ω := by rfl
 
 section MeasurableDefs
 variable {Ω : Type*} {n : ℕ} [MeasurableSpace Ω]
@@ -732,10 +746,10 @@ noncomputable def surveyHT (Y : Fin n → ℝ) (ω : Ω) : ℝ :=
   (1 / (n : ℝ)) * ∑ i : Fin n, Y i * boolIndicator W i ω / surveyPi P W i
 theorem surveyHT_def (Y : Fin n → ℝ) :
     surveyHT P W Y =
-      fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, Y i * boolIndicator W i ω / surveyPi P W i := rfl
+      fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, Y i * boolIndicator W i ω / surveyPi P W i := by rfl
 @[simp, grind =] theorem surveyHT_apply (Y : Fin n → ℝ) (ω : Ω) :
     surveyHT P W Y ω =
-      (1 / (n : ℝ)) * ∑ i : Fin n, Y i * boolIndicator W i ω / surveyPi P W i := rfl
+      (1 / (n : ℝ)) * ∑ i : Fin n, Y i * boolIndicator W i ω / surveyPi P W i := by rfl
 
 /-- Equivalence between `surveyHT` and `(1 / n) * ProbabilityTheory.horvitzThompsonEst`. -/
 theorem surveyHT_eq_horvitzThompsonEst (Y : Fin n → ℝ) (ω : Ω) :
@@ -753,10 +767,10 @@ $\widehat{\mu}^{\mathrm{CV}}(\gamma)(\omega) = \widehat{\mu}^{\mathrm{HT}}(\omeg
 noncomputable def surveyCV (Y a : Fin n → ℝ) (γ : ℝ) (ω : Ω) : ℝ :=
   surveyHT P W Y ω - γ * (surveyBasisCV W a ω - (1 / (n : ℝ)) * ∑ i : Fin n, a i * surveyPi P W i)
 theorem surveyCV_def (Y a : Fin n → ℝ) (γ : ℝ) : surveyCV P W Y a γ = fun ω ↦ surveyHT P W Y ω -
-    γ * (surveyBasisCV W a ω - (1 / (n : ℝ)) * ∑ i : Fin n, a i * surveyPi P W i) := rfl
+    γ * (surveyBasisCV W a ω - (1 / (n : ℝ)) * ∑ i : Fin n, a i * surveyPi P W i) := by rfl
 @[simp, grind =] theorem surveyCV_apply (Y a : Fin n → ℝ) (γ : ℝ) (ω : Ω) :
     surveyCV P W Y a γ ω = surveyHT P W Y ω -
-      γ * (surveyBasisCV W a ω - (1 / (n : ℝ)) * ∑ i : Fin n, a i * surveyPi P W i) := rfl
+      γ * (surveyBasisCV W a ω - (1 / (n : ℝ)) * ∑ i : Fin n, a i * surveyPi P W i) := by rfl
 
 /-- Variance-minimizing control variate coefficient
 $\gamma^* = \frac{Y^\top \Pi^{-1} \Sigma a}{a^\top \Sigma a}$. -/
@@ -765,7 +779,7 @@ noncomputable def surveyOptGamma (Y a : Fin n → ℝ) : ℝ :=
     dotProduct a ((surveyCovMatrix P W).mulVec a)
 theorem surveyOptGamma_def (Y a : Fin n → ℝ) : surveyOptGamma P W Y a =
     dotProduct Y (((surveyPiMatrix P W)⁻¹ * surveyCovMatrix P W).mulVec a) /
-      dotProduct a ((surveyCovMatrix P W).mulVec a) := rfl
+      dotProduct a ((surveyCovMatrix P W).mulVec a) := by rfl
 
 end ExplicitDefs
 
@@ -995,9 +1009,9 @@ $\widehat{Y}_i(\omega) = Y_i \frac{\mathbb{I}\{W_i(\omega) = \mathrm{true}\}}{\p
 noncomputable def surveyYHat (Y : Fin n → ℝ) (i : Fin n) (ω : Ω) : ℝ :=
   Y i * boolIndicator W i ω / surveyPi P W i
 theorem surveyYHat_def (Y : Fin n → ℝ) (i : Fin n) :
-    surveyYHat P W Y i = fun ω ↦ Y i * boolIndicator W i ω / surveyPi P W i := rfl
+    surveyYHat P W Y i = fun ω ↦ Y i * boolIndicator W i ω / surveyPi P W i := by rfl
 @[simp, grind =] theorem surveyYHat_apply (Y : Fin n → ℝ) (i : Fin n) (ω : Ω) :
-    surveyYHat P W Y i ω = Y i * boolIndicator W i ω / surveyPi P W i := rfl
+    surveyYHat P W Y i ω = Y i * boolIndicator W i ω / surveyPi P W i := by rfl
 
 /-- Plug-in Horvitz–Thompson coefficient estimator
 $\widehat{\gamma}^{\mathrm{HT}}(\omega) = \frac{\widehat{Y}(\omega)^\top \Pi^{-1} \Sigma a}
@@ -1009,21 +1023,21 @@ noncomputable def surveyGammaHat (Y a : Fin n → ℝ) (ω : Ω) : ℝ :=
 theorem surveyGammaHat_def (Y a : Fin n → ℝ) : surveyGammaHat P W Y a = fun ω ↦
     dotProduct (fun i ↦ surveyYHat P W Y i ω)
       (((surveyPiMatrix P W)⁻¹ * surveyCovMatrix P W).mulVec a) /
-      dotProduct a ((surveyCovMatrix P W).mulVec a) := rfl
+      dotProduct a ((surveyCovMatrix P W).mulVec a) := by rfl
 @[simp, grind =] theorem surveyGammaHat_apply (Y a : Fin n → ℝ) (ω : Ω) :
     surveyGammaHat P W Y a ω =
       dotProduct (fun i ↦ surveyYHat P W Y i ω)
         (((surveyPiMatrix P W)⁻¹ * surveyCovMatrix P W).mulVec a) /
-        dotProduct a ((surveyCovMatrix P W).mulVec a) := rfl
+        dotProduct a ((surveyCovMatrix P W).mulVec a) := by rfl
 
 /-- Plug-in survey control variate estimator
 $\widehat{\mu}^{\mathrm{CV}}(\widehat{\gamma}^{\mathrm{HT}})(\omega)$. -/
 noncomputable def surveyPlugInCV (Y a : Fin n → ℝ) (ω : Ω) : ℝ :=
   surveyCV P W Y a (surveyGammaHat P W Y a ω) ω
 theorem surveyPlugInCV_def (Y a : Fin n → ℝ) :
-    surveyPlugInCV P W Y a = fun ω ↦ surveyCV P W Y a (surveyGammaHat P W Y a ω) ω := rfl
+    surveyPlugInCV P W Y a = fun ω ↦ surveyCV P W Y a (surveyGammaHat P W Y a ω) ω := by rfl
 @[simp, grind =] theorem surveyPlugInCV_apply (Y a : Fin n → ℝ) (ω : Ω) :
-    surveyPlugInCV P W Y a ω = surveyCV P W Y a (surveyGammaHat P W Y a ω) ω := rfl
+    surveyPlugInCV P W Y a ω = surveyCV P W Y a (surveyGammaHat P W Y a ω) ω := by rfl
 
 /-- Plug-in minus oracle decomposition of `surveyPlugInCV`. -/
 theorem surveyPlugInCV_eq_surveyCV_opt_sub (Y a : Fin n → ℝ) (ω : Ω) :

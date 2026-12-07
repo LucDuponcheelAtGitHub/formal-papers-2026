@@ -24,7 +24,7 @@ This module formalizes the general-DAG local loss factorization `eq:loss_factori
 the lifted gradient-flow, preconditioned lifted-flow, and natural-gradient lifted-flow ODEs
 (`eq:path_dyn`, Section 4, `new_file.tex:460-472`, and Appendix B, `new_file.tex:949-969`) for
 Arthur Lebeurrier, Titouan Vayer, and Rémi Gribonval, *Path-conditioned training: a principled way
-to rescale ReLU neural networks* (`arXiv:2602.19799v1`), proved under standard Lean axioms.
+to rescale ReLU neural networks* (`arXiv:2602.19799v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

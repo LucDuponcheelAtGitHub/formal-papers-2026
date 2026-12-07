@@ -21,7 +21,7 @@ import Mathlib.NumberTheory.Bertrand
 
 This module formalizes Theorem 3.2 of Bennett, Hhan, Li, and
 Stephens-Davidowitz, "Lattices with Large Kissing Number from Local Density", arXiv:2610.14380
-(2026-10-09), including both the `q ∤ s` case (via Proposition 2.7 in `Sparsification`) and the
+(2026-10-09), including both the `q ∤ s` case (via Proposition 2.11 in `Sparsification`) and the
 `q ∣ s` case noted in the remark at the end of Appendix A.
 
 ## Main declarations
@@ -30,18 +30,18 @@ Stephens-Davidowitz, "Lattices with Large Kissing Number from Local Density", ar
   rank-$n$ lattice, $t \in \mathrm{span}_{\mathbb{R}}(L) \setminus L$, $r > 0$,
   $A = A(L, t, r) < \infty$, and $G / A \ge 64$, then there exist a rank-$n$ sublattice
   $L' \le L$ and target $t'$ forming a $(p, n, \lceil G / (8 A) \rceil)$-exact locally dense
-  lattice with $\kappa_p(L' + \mathbb{Z} t') \ge \lceil G / (8 A) \rceil$ (`thm:sparsification`).
+  lattice with $\kappa_p(L' + \mathbb{Z} t') \ge \lceil G / (8 A) \rceil$ (Theorem 3.2).
 
 ## Source correspondence
 
-- `\label{thm:sparsification}`: `exists_isExactLocallyDense_of_sparsification`
+- Theorem 3.2: `exists_isExactLocallyDense_of_sparsification`
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -54,6 +54,7 @@ private lemma mulVec_mem_sparsifiedSublattice_iff' {m n q : ℕ} {B : Matrix (Fi
     (hB : LinearIndependent ℝ (fun j : Fin n ↦ B.col j)) (a : Fin n → ZMod q) (x : Fin n → ℤ) :
     B *ᵥ (fun j ↦ (x j : ℝ)) ∈ sparsifiedSublattice B a ↔
       dotProduct (fun j ↦ (x j : ZMod q)) a = 0 := by
+  rw [mem_sparsifiedSublattice_iff]
   constructor
   · rintro ⟨x', hx', hdot⟩
     have h0 : B *ᵥ (fun j ↦ ((x' j - x j : ℤ) : ℝ)) = 0 := by
@@ -415,7 +416,8 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
           exact ht_span.imp fun c hc ↦ hc.symm
         let c0 : ℝ := r / lpNorm p b0
         have hsub : goodSet p L t r ⊆ {(α + c0) • b0, (α - c0) • b0} := by
-          rintro v ⟨hvL, hvr⟩
+          intro v hv
+          obtain ⟨hvL, hvr⟩ := mem_goodSet.mp hv
           obtain ⟨x, rfl⟩ := (mem_colLatticeSubmodule_iff B v).mp hvL
           have hveq : B *ᵥ (fun j : Fin 1 ↦ (x j : ℝ)) = (x 0 : ℝ) • b0 := by
             ext i; simp [Matrix.mulVec, dotProduct, b0, Matrix.col, mul_comm]
@@ -425,7 +427,8 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
           rcases (abs_eq (div_pos hr hb0_pos).le).mp habs with hpos | hneg
           · left; congr 1; linarith
           · right; congr 1; linarith
-        change (goodSet p L t r).ncard ≤ 2
+        dsimp only [G]
+        rw [goodCount_def]
         exact (Set.ncard_le_ncard hsub (Set.toFinite _)).trans
           ((Set.ncard_insert_le _ _).trans (by simp))
       omega
@@ -483,7 +486,8 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
           B *ᵥ (fun j ↦ (d j : ℝ)) - (s : ℝ) • (B *ᵥ (fun j ↦ (liftZ zM j : ℝ))) := by
         rw [← Matrix.mulVec_smul, ← Matrix.mulVec_sub]; congr 1; funext j; simp
       rw [hsub, hd, ← Int.cast_smul_eq_zsmul ℝ (s : ℤ) t, Int.cast_natCast,
-        ← Int.cast_smul_eq_zsmul ℝ (s : ℤ) (shiftedTarget B t (liftZ zM)), Int.cast_natCast]
+        ← Int.cast_smul_eq_zsmul ℝ (s : ℤ) (shiftedTarget B t (liftZ zM)), Int.cast_natCast,
+        shiftedTarget_def]
       exact smul_sub (s : ℝ) t (B *ᵥ (fun j ↦ (liftZ zM j : ℝ)))
     rw [heq, mulVec_mem_sparsifiedSublattice_iff' hB]
     have hs0 : ((s : ℤ) : ZMod q) = 0 := by
@@ -514,8 +518,8 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
   have hA2_fin : A2.Finite := hAfin.sdiff
   have h0_mem : (0 : Fin m → ℝ) ∈ annoyingSet p L t r := zero_mem_annoyingSet hp0 L t hr
   have hA2_card : hA2_fin.toFinset.card + 1 = A := by
-    change hA2_fin.toFinset.card + 1 = (annoyingSet p L t r).ncard
-    rw [← Set.ncard_eq_toFinset_card A2 hA2_fin]
+    dsimp only [A]
+    rw [annoyingCount_def, ← Set.ncard_eq_toFinset_card A2 hA2_fin]
     exact Set.ncard_sdiff_singleton_add_one h0_mem hAfin
   have hbad_w : ∀ w ∈ hA2_fin.toFinset,
       q * (Ω0.filter fun ω ↦ w ∈ sparsifiedSublattice B ω.1 ⊔
@@ -523,8 +527,10 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
     intro w hwS
     have hwA2 : w ∈ A2 := hA2_fin.mem_toFinset.mp hwS
     have hw0 : w ≠ 0 := hwA2.2
-    have hwnorm : lpNorm p w < r := hwA2.1.2
-    obtain ⟨y0, hy0L, k0, hw_eq0⟩ := hwA2.1.1
+    have hwA : w ∈ annoyingSet p L t r := hwA2.1
+    rw [mem_annoyingSet] at hwA
+    have hwnorm : lpNorm p w < r := hwA.2
+    obtain ⟨y0, hy0L, k0, hw_eq0⟩ := hwA.1
     let k : ℤ := k0 % (s : ℤ)
     have hk_nn : 0 ≤ k := Int.emod_nonneg k0 (Int.natCast_ne_zero.mpr hs_pos.ne')
     have hk_lt : k < (s : ℤ) := Int.emod_lt_of_pos k0 (Nat.cast_pos.mpr hs_pos)
@@ -545,10 +551,8 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
             B *ᵥ (fun j ↦ (x j : ℝ)) - (k : ℝ) • (B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ))) := by
           rw [← Matrix.mulVec_smul, ← Matrix.mulVec_sub]
           congr 1; funext j; simp
-        rw [hsub, Int.cast_smul_eq_zsmul ℝ, hx_eq, hw_eq]
-        change y - k • t = y - k • (B *ᵥ fun j ↦ (liftZ ω.2 j : ℝ)) -
-          k • (t - B *ᵥ fun j ↦ (liftZ ω.2 j : ℝ))
-        rw [smul_sub]; abel
+        rw [hsub, Int.cast_smul_eq_zsmul ℝ, hx_eq, hw_eq, shiftedTarget_def, smul_sub]
+        abel
       have hstep1 :
           w ∈ sparsifiedSublattice B ω.1 ⊔ Submodule.span ℤ {shiftedTarget B t (liftZ ω.2)} ↔
             B *ᵥ (fun j ↦ ((x - k • liftZ ω.2) j : ℝ)) ∈ sparsifiedSublattice B ω.1 := by
@@ -582,9 +586,7 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
                 (sparsifiedSublattice_le_colLattice B ω.1 hy1L')
             have h2 : (k - e) • t = (k - e) • shiftedTarget B t (liftZ ω.2) +
                 (k - e) • (B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ))) := by
-              change (k - e) • t = (k - e) • (t - B *ᵥ fun j ↦ (liftZ ω.2 j : ℝ)) +
-                (k - e) • (B *ᵥ fun j ↦ (liftZ ω.2 j : ℝ))
-              rw [smul_sub]; abel
+              rw [shiftedTarget_def, smul_sub]; abel
             rw [h2]; exact L.add_mem h1 (L.smul_mem _ hBzL)
           have hke0 : k = e := by
             obtain ⟨c, hc⟩ := hord_eq (k - e) hke_t
@@ -721,12 +723,14 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
           _ = Hd0.card * q ^ n := by rw [hqn]
       exact hcalc.le
   have hGfin : (goodSet p L t r).Finite := finite_goodSet hp hL_rank.isLattice t r
-  have hGcard : hGfin.toFinset.card = G := (Set.ncard_eq_toFinset_card _ hGfin).symm
+  have hGcard : hGfin.toFinset.card = G := by
+    dsimp only [G]
+    rw [goodCount_def, Set.ncard_eq_toFinset_card _ hGfin]
   let eG : Fin G ≃ hGfin.toFinset :=
     (Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hGcard])).symm
   let v : Fin G → (Fin m → ℝ) := fun i ↦ (eG i).1
   have hv_good : ∀ i : Fin G, v i ∈ L ∧ lpNorm p (v i - t) = r := fun i ↦
-    hGfin.mem_toFinset.mp (eG i).2
+    mem_goodSet.mp (hGfin.mem_toFinset.mp (eG i).2)
   have hv_inj : Function.Injective v := fun i₁ i₂ h ↦ eG.injective (Subtype.ext h)
   let x : Fin G → (Fin n → ℤ) := fun i ↦
     ((mem_colLatticeSubmodule_iff B (v i)).mp (hv_good i).1).choose
@@ -873,6 +877,7 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
     have h_tM : t ∈ M := (le_sup_right : Submodule.span ℤ {t} ≤ M) (Submodule.subset_span rfl)
     have h_BzL : B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ)) ∈ L :=
       (mem_colLatticeSubmodule_iff B _).mpr ⟨_, rfl⟩
+    dsimp only [t']; rw [shiftedTarget_def]
     exact M.sub_mem h_tM ((le_sup_left : L ≤ M) h_BzL)
   have hno_short : ∀ w ∈ L' ⊔ Submodule.span ℤ {t'}, w ≠ 0 → r ≤ lpNorm p w := by
     intro w hwM' hw0
@@ -917,17 +922,13 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
       rwa [hvec]
     refine ⟨u, huL', ?_⟩
     have hdiff : u - t' = v i - t := by
-      change (v i - B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ))) -
-        (t - B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ))) = v i - t
-      abel
+      dsimp only [u, t']; rw [shiftedTarget_def]; abel
     rw [hdiff, (hv_good i).2]
   have ht'_not : t' ∉ L' := by
     intro ht'L'
     have htL : t ∈ L := by
       have h1 : t = t' + B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ)) := by
-        change t = (t - B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ))) +
-          B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ))
-        abel
+        dsimp only [t']; rw [shiftedTarget_def]; abel
       rw [h1]
       exact L.add_mem (sparsifiedSublattice_le_colLattice B ω.1 ht'L')
         ((mem_colLatticeSubmodule_iff B _).mpr ⟨_, rfl⟩)
@@ -965,11 +966,10 @@ private theorem exists_exactLocallyDense_of_sparsification_dvd {p : ℝ} (hp : 1
         have hvec : (fun j ↦ (((x i - liftZ ω.2) j : ℤ) : ZMod q)) = xMod i - ω.2 := by
           funext j; simp [xMod, hliftZ_cast]
         rwa [hvec]
+      rw [cvpSet_def]
       refine ⟨huL', ?_⟩
       have hdiff : (v i - B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ))) - t' = v i - t := by
-        change (v i - B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ))) - (t - B *ᵥ (fun j ↦ (liftZ ω.2 j : ℝ))) =
-          v i - t
-        abel
+        dsimp only [t']; rw [shiftedTarget_def]; abel
       rw [hdiff, (hv_good i).2, hdist_eq]
     · intro i₁ _ i₂ _ heq
       exact hv_inj (sub_left_inj.mp heq)
@@ -1119,8 +1119,7 @@ theorem exists_isExactLocallyDense_of_sparsification {p : ℝ} (hp : 1 ≤ p) {m
         intro hmem
         have htL : t ∈ colLatticeSubmodule B := by
           have h1 : t = t' + B *ᵥ (fun j ↦ (z j : ℝ)) := by
-            change t = (t - B *ᵥ (fun j ↦ (z j : ℝ))) + B *ᵥ (fun j ↦ (z j : ℝ))
-            abel
+            dsimp only [t']; rw [shiftedTarget_def]; abel
           rw [h1]
           exact (colLatticeSubmodule B).add_mem (sparsifiedSublattice_le_colLattice B a hmem)
             ((mem_colLatticeSubmodule_iff B _).mpr ⟨z, rfl⟩)
@@ -1134,10 +1133,12 @@ theorem exists_isExactLocallyDense_of_sparsification {p : ℝ} (hp : 1 ≤ p) {m
           {w ∈ (fun v ↦ v - t') '' (L' a : Set (Fin m → ℝ)) | lpNorm p w ≤ r} =
             (fun v ↦ v - t') '' cvpSet p t' (L' a) := by
         have hex_mem : ∃ v ∈ L' a, lpNorm p (v - t') ≤ r := by
+          have hcnt_pos' := hcnt_pos
+          rw [closedBallCount_def] at hcnt_pos'
           have hne := (Set.ncard_pos (by
             have hfin_pre := finite_inter_lpBall hp hL'a.isLattice t' r
             refine (hfin_pre.image (fun v ↦ v - t')).subset ?_
-            rintro w ⟨⟨v, hv, rfl⟩, hle⟩; exact ⟨v, ⟨hv, hle⟩, rfl⟩)).mp hcnt_pos
+            rintro w ⟨⟨v, hv, rfl⟩, hle⟩; exact ⟨v, ⟨hv, hle⟩, rfl⟩)).mp hcnt_pos'
           obtain ⟨w, ⟨v, hv, rfl⟩, hle⟩ := hne
           exact ⟨v, hv, hle⟩
         have hdist_eq : distToLattice p t' (L' a) = r := by
@@ -1172,10 +1173,15 @@ theorem exists_isExactLocallyDense_of_sparsification {p : ℝ} (hp : 1 ≤ p) {m
               Set.ncard_image_of_injective _ (fun _ _ h ↦ sub_left_inj.mp h)]
           rw [hcard_eq] at hcnt_pos
           exact (Set.ncard_pos (cvpSet_finite hp t' hL'a.isLattice)).mp hcnt_pos
-        obtain ⟨v, hvL', hv_eq⟩ := hne
+        obtain ⟨v, hv⟩ := hne
+        rw [cvpSet_def] at hv
+        obtain ⟨hvL', hv_eq⟩ := hv
         have hv_ball :
             v - t' ∈ {w ∈ (fun u ↦ u - t') '' (L' a : Set (Fin m → ℝ)) | lpNorm p w ≤ r} := by
-          rw [hball_eq_cvp]; exact ⟨v, ⟨hvL', hv_eq⟩, rfl⟩
+          rw [hball_eq_cvp]
+          refine ⟨v, ?_, rfl⟩
+          rw [cvpSet_def]
+          exact ⟨hvL', hv_eq⟩
         have hge : r ≤ lpNorm p (v - t') :=
           hno_short (v - t')
             (Submodule.sub_mem _ ((le_sup_left : L' a ≤ L' a ⊔ Submodule.span ℤ {t'}) hvL')

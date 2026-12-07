@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratibha Bhandari, Soumyendu Raha,
    "Community Detection using the Edge Laplacian Dynamics vis-a-vis Ricci Flow",
-   arXiv:2609.38988, https://arxiv.org/abs/2609.38988. Original paper copyright (c) 2026 the
+   arXiv:2609.38988v1, https://arxiv.org/abs/2609.38988v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,8 +25,8 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 # General Metric-Space and Metric-Graph $(\beta, q)$-Lazy Ollivier–Ricci Curvature
 
 Formalization under standard Lean axioms of general metric-space Ollivier–Ricci curvature and the
-metric-graph $(\beta, q)$-lazy random walk from Section 2.2 (Eqs. (1)–(3)) of Bhandari–Raha
-(`arXiv:2609.38988`).
+metric-graph $(\beta, q)$-lazy random walk from Section 2.2 (`main.tex`, lines 224–247) of
+Bhandari–Raha (`arXiv:2609.38988v1`).
 
 ## Main declarations
 
@@ -59,14 +59,14 @@ metric-graph $(\beta, q)$-lazy random walk from Section 2.2 (Eqs. (1)–(3)) of 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal
 
 namespace Papers.arxiv_2609_38988
 
-/-! ### 1. General Metric-Space Ollivier–Ricci Curvature (Section 2.2, Eq. (1)) -/
+/-! ### 1. General Metric-Space Ollivier–Ricci Curvature (`main.tex`, lines 224–229) -/
 
 section GeneralMetricSpace
 
@@ -80,7 +80,8 @@ noncomputable def metricOllivierRicci (m : X → Measure X) (x y : X) : ℝ :=
 /-- Definitional equation for `metricOllivierRicci`. -/
 theorem metricOllivierRicci_def (m : X → Measure X) (x y : X) :
     metricOllivierRicci m x y =
-      1 - (TauCeti.wassersteinEDist 1 (m x) (m y)).toReal / dist x y := rfl
+      1 - (TauCeti.wassersteinEDist 1 (m x) (m y)).toReal / dist x y := by
+  rw [metricOllivierRicci]
 
 /-- Symmetry of `metricOllivierRicci` when `edist` is jointly measurable on `X × X`. -/
 theorem metricOllivierRicci_comm_of_measurable_edist
@@ -120,7 +121,7 @@ theorem metricOllivierRicci_ge_of_wassersteinEDist_le {m : X → Measure X} {x y
 
 end GeneralMetricSpace
 
-/-! ### 2. Metric-Graph $(\beta, q)$-Lazy Random Walk & Curvature (Section 2.2, Eqs. (2)–(3)) -/
+/-! ### 2. Metric-Graph $(\beta, q)$-Lazy Random Walk & Curvature (`main.tex`, lines 231–247) -/
 
 section LazyWalkSupport
 
@@ -133,11 +134,11 @@ def metricLazyWalkSupport (x : V) : Option (G.neighborFinset x) → V
 
 /-- Evaluation of `metricLazyWalkSupport` at `none`. -/
 @[simp, grind =] theorem metricLazyWalkSupport_none (x : V) :
-    metricLazyWalkSupport G x none = x := rfl
+    metricLazyWalkSupport G x none = x := by rw [metricLazyWalkSupport]
 
 /-- Evaluation of `metricLazyWalkSupport` at `some y`. -/
 @[simp, grind =] theorem metricLazyWalkSupport_some (x : V) (y : G.neighborFinset x) :
-    metricLazyWalkSupport G x (some y) = y.1 := rfl
+    metricLazyWalkSupport G x (some y) = y.1 := by rw [metricLazyWalkSupport]
 
 end LazyWalkSupport
 
@@ -151,7 +152,8 @@ noncomputable def metricLazyWalkNorm (q : ℝ) (x : V) : ℝ :=
 
 /-- Definitional equation for `metricLazyWalkNorm`. -/
 theorem metricLazyWalkNorm_def (q : ℝ) (x : V) :
-    metricLazyWalkNorm G q x = ∑ z ∈ G.neighborFinset x, Real.exp (-(dist x z ^ q)) := rfl
+    metricLazyWalkNorm G q x = ∑ z ∈ G.neighborFinset x, Real.exp (-(dist x z ^ q)) := by
+  rw [metricLazyWalkNorm]
 
 /-- Positivity of `metricLazyWalkNorm G q x` whenever `0 < G.degree x`. -/
 theorem metricLazyWalkNorm_pos (q : ℝ) {x : V} (hx : 0 < G.degree x) :
@@ -167,12 +169,13 @@ noncomputable def metricLazyWalkWeight (β q : ℝ) (x : V) : Option (G.neighbor
 
 /-- Definitional equation for `metricLazyWalkWeight` at `none`. -/
 @[simp, grind =] theorem metricLazyWalkWeight_none (β q : ℝ) (x : V) :
-    metricLazyWalkWeight G β q x none = β := rfl
+    metricLazyWalkWeight G β q x none = β := by rw [metricLazyWalkWeight]
 
 /-- Definitional equation for `metricLazyWalkWeight` at `some y`. -/
 @[simp, grind =] theorem metricLazyWalkWeight_some (β q : ℝ) (x : V) (y : G.neighborFinset x) :
     metricLazyWalkWeight G β q x (some y) =
-      (1 - β) / metricLazyWalkNorm G q x * Real.exp (-(dist x y.1 ^ q)) := rfl
+      (1 - β) / metricLazyWalkNorm G q x * Real.exp (-(dist x y.1 ^ q)) := by
+  rw [metricLazyWalkWeight]
 
 /-- For $\beta \in [0, 1]$ and `0 < G.degree x`, `metricLazyWalkWeight G β q x` is a probability
 weight vector (`MeasureTheory.IsWeightVec`). -/
@@ -223,7 +226,7 @@ noncomputable def metricLazyWalkMeasure [MeasurableSpace V] (β q : ℝ) (x : V)
 theorem metricLazyWalkMeasure_def [MeasurableSpace V] (β q : ℝ) (x : V) :
     metricLazyWalkMeasure G β q x =
       MeasureTheory.finiteProbMeasure (metricLazyWalkSupport G x)
-        (metricLazyWalkWeight G β q x) := rfl
+        (metricLazyWalkWeight G β q x) := by rw [metricLazyWalkMeasure]
 
 /-- For $\beta \in [0, 1]$ and `0 < G.degree x`, `metricLazyWalkMeasure G β q x` is a probability
 measure on `V`. -/
@@ -293,7 +296,8 @@ noncomputable def metricGeneralizedOllivierRicci [MeasurableSpace V] (β q : ℝ
 /-- Definitional equation for `metricGeneralizedOllivierRicci`. -/
 theorem metricGeneralizedOllivierRicci_def [MeasurableSpace V] (β q : ℝ) (x y : V) :
     metricGeneralizedOllivierRicci G β q x y =
-      metricOllivierRicci (metricLazyWalkMeasure G β q) x y := rfl
+      metricOllivierRicci (metricLazyWalkMeasure G β q) x y := by
+  rw [metricGeneralizedOllivierRicci]
 
 private lemma finiteProbMeasure_smul_normalized {α X : Type*} [Fintype α] [MeasurableSpace X]
     [MeasurableSingletonClass X] (s : α → X) (w : α → ℝ) {c : ℝ≥0∞} (hc0 : c ≠ 0)
@@ -528,25 +532,26 @@ section NonUnitMetricWitness
 def witnessMetricSpace : Set ℝ := {(0 : ℝ), 1, 3}
 
 /-- Definitional equation for `witnessMetricSpace`. -/
-theorem witnessMetricSpace_def : witnessMetricSpace = {(0 : ℝ), 1, 3} := rfl
+theorem witnessMetricSpace_def : witnessMetricSpace = {(0 : ℝ), 1, 3} := by
+  rw [witnessMetricSpace]
 
 /-- Basepoint `0` in `witnessMetricSpace`. -/
 def witnessV0 : witnessMetricSpace := ⟨0, by simp [witnessMetricSpace_def]⟩
 
 /-- Real coordinate of `witnessV0`. -/
-@[simp, grind =] theorem witnessV0_coe : (witnessV0 : ℝ) = 0 := rfl
+@[simp, grind =] theorem witnessV0_coe : (witnessV0 : ℝ) = 0 := by rw [witnessV0]
 
 /-- Central vertex `1` in `witnessMetricSpace`. -/
 def witnessV1 : witnessMetricSpace := ⟨1, by simp [witnessMetricSpace_def]⟩
 
 /-- Real coordinate of `witnessV1`. -/
-@[simp, grind =] theorem witnessV1_coe : (witnessV1 : ℝ) = 1 := rfl
+@[simp, grind =] theorem witnessV1_coe : (witnessV1 : ℝ) = 1 := by rw [witnessV1]
 
 /-- Far vertex `3` in `witnessMetricSpace`. -/
 def witnessV3 : witnessMetricSpace := ⟨3, by simp [witnessMetricSpace_def]⟩
 
 /-- Real coordinate of `witnessV3`. -/
-@[simp, grind =] theorem witnessV3_coe : (witnessV3 : ℝ) = 3 := rfl
+@[simp, grind =] theorem witnessV3_coe : (witnessV3 : ℝ) = 3 := by rw [witnessV3]
 
 /-- Path graph `v₀ — v₁ — v₃` on `witnessMetricSpace`. -/
 def witnessMetricGraph : SimpleGraph witnessMetricSpace :=
@@ -556,7 +561,8 @@ def witnessMetricGraph : SimpleGraph witnessMetricSpace :=
 theorem witnessMetricGraph_def :
     witnessMetricGraph =
       SimpleGraph.fromRel fun a b : witnessMetricSpace ↦
-        (a = witnessV0 ∧ b = witnessV1) ∨ (a = witnessV1 ∧ b = witnessV3) := rfl
+        (a = witnessV0 ∧ b = witnessV1) ∨ (a = witnessV1 ∧ b = witnessV3) := by
+  rw [witnessMetricGraph]
 
 /-- Local finiteness of `witnessMetricGraph` on `witnessMetricSpace`. -/
 noncomputable instance instLocallyFiniteWitnessMetricGraph : witnessMetricGraph.LocallyFinite :=

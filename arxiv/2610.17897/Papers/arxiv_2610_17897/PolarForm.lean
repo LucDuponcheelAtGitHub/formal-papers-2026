@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueying Lou, Youle Xu, Qichun Wang, "The
-   Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116", arXiv:2610.17897 (v1),
-   https://arxiv.org/abs/2610.17897v1. Original paper copyright (c) 2026 the author(s), licensed
+   Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116", arXiv:2610.17897 (v2),
+   https://arxiv.org/abs/2610.17897v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Papers.arxiv_2610_17897.WalshCongruence
 # Polar Forms, Polar Radicals, Polar Rank, and Walsh Spectrum of Quadratic Boolean Functions
 
 This module formalizes the polar-form theory of quadratic Boolean functions and Lemma 2
-(Proposition 55 of Carlet) from Subsection 3.2 of arXiv:2610.17897v1 under standard Lean axioms:
+(Proposition 55 of Carlet) from Subsection 3.2 of arXiv:2610.17897v2 under standard Lean axioms:
 
 1. **Polar form and radical**: `polarForm`, `polarRadical`, `polarRadicalSubmodule`,
    `polarFormLinear`, and `apply_add_of_mem_polarRadical`.

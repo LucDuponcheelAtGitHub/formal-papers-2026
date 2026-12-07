@@ -1,5 +1,7 @@
 # Jensen-type inequalities on pairs of measure spaces and their applications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shankhadeep Mondal, P. D. Johnson, R. N. Mohapatra, and David Guinovart,
 *Jensen-type inequalities on pairs of measure spaces and their applications* (`arXiv:2609.14359v1`,
 compiled source `jensen.tex`, lines 1–830).

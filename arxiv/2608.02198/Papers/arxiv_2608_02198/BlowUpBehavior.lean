@@ -60,7 +60,7 @@ $-\lambda_N(D^2 u) + |Du|^p + \alpha u = g(x)$ on bounded $C^2$ domains for $p \
 ## Source correspondence
 
 Corresponds to `BirGalIsh2026v14.tex` (`arXiv:2608.02198`):
-* Section 5, lines 2788–2885 (`\label{boundbeh}`, `\label{27apr26eq1}`–`\label{26ape29eq2p}`):
+* Section 5, lines 2788–2885 (Proposition 5.8, Eqs. (5.17)–(5.23)):
   Proposition 5.8 and its upper and lower asymptotic bounds for $p \in (1, 2)$ and $p = 2$.
 * Section 5, lines 3344–3347: extension of Proposition 5.8 to damped
   equations ($\alpha \ge 0$) and the ratio limit $u_1 / u_2 \to 1$ as $d(x) \to 0^+$.

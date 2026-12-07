@@ -1,5 +1,7 @@
 # The Wanted Extension of Fujii and Tsurumaru's Formula for the Spectral Radius of the Bell–CHSH Operator
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source file: `Fujii-Tsurumaru-v3-aXv.tex` (`arXiv:2601.09392v3`).

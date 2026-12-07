@@ -14,7 +14,6 @@ public import PaperLib.Probability.Concentration.BoundedDifferences
 public import PaperLib.Probability.IncreasingSubsequence.Asymptotics
 public import Mathlib.Probability.ConditionalProbability
 public import Papers.arxiv_2610_30382.Defs
-import all Papers.arxiv_2610_30382.Defs
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.MeanValue

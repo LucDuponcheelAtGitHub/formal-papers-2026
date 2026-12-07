@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianfeng Xu, "Rate-Distortion Theory for
-   Deductive Sources under Closure Fidelity", arXiv:2604.15698 (v1),
+   Deductive Sources under Closure Fidelity", arXiv:2604.15698 (v4),
    https://arxiv.org/abs/2604.15698. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Deterministic length-`n` channel block codes for statement alphabets and their s
 and deductive closure decoding error probabilities (average and maximum over finite message sets),
 underlying Section VII.A of
 Jianfeng Xu, *Rate-Distortion Theory for Deductive Sources under Closure Fidelity*
-(`arXiv:2604.15698v1`).
+(`arXiv:2604.15698v4`).
 
 ## Main declarations
 

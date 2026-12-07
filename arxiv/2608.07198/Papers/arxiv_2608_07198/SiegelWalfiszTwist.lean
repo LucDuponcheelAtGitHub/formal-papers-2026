@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2608_07198.ArithAppTools
-public import Papers.arxiv_2608_07198.SiegelWalfiszLogBound
 
 import PaperLib.Dynamics.NilfactorGowers.LandauLogDeriv
 import PaperLib.Dynamics.NilfactorGowers.PerronContour
@@ -20,6 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Papers.arxiv_2608_07198.SiegelWalfiszLogBound
 import TauCeti.NumberTheory.ArithmeticDirichletSeries.Perron.Formula
 
 /-!
@@ -33,9 +33,9 @@ Lean axioms, building on `SiegelWalfiszLogBound.lean`.
 
 - `prop_SW_of_abs_le_one`: Siegel–Walfisz bound for $\sum_{1 \le n \le x} d_z(n)\chi(n)$ valid
   for all real $|z| \le 1$.
-- `prop_SW`: Proposition  for real $0 < |z| \le 1$, $A, B > 0$,
+- `prop_SW`: Proposition 5.2 (`prop:SW`) for real $0 < |z| \le 1$, $A, B > 0$,
   $q \le (\log x)^B$, and nonprincipal $\chi \bmod q$.
-- `prop_SW_charTwistedSum`: Proposition  stated directly in terms of
+- `prop_SW_charTwistedSum`: Proposition 5.2 (`prop:SW`) stated directly in terms of
   `charTwistedSum`.
 -/
 

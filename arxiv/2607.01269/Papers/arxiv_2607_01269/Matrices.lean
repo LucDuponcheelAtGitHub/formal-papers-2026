@@ -69,7 +69,7 @@ formulas.
     `mersenneEulerMatrix_three_entries`, `mersenneEulerMatrix_three_inv_entries`
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -211,6 +211,17 @@ Theorem 3.2 (line 609). -/
 def mersennePascalMatrixOne {R : Type*} [Semiring R] (n : ℕ) : Matrix (Fin n) (Fin n) R :=
   mersennePascalMatrix n (1 : R)
 
+/-- Definitional unfolding of `mersennePascalMatrixOne`. -/
+theorem mersennePascalMatrixOne_def {R : Type*} [Semiring R] (n : ℕ) :
+    mersennePascalMatrixOne (R := R) n = mersennePascalMatrix n (1 : R) := by
+  rw [mersennePascalMatrixOne]
+
+/-- Lower-triangular unfolding of `mersennePascalMatrixOne`. -/
+theorem mersennePascalMatrixOne_eq_lowerTri {R : Type*} [CommRing R] (n : ℕ) :
+    mersennePascalMatrixOne (R := R) n = lowerTriMMatrix n fun _ ↦ (1 : R) := by
+  ext i j
+  simp [mersennePascalMatrixOne, mersennePascalMatrix, lowerTriMMatrix]
+
 /-- Zero-indexed inverse Mersenne-Pascal coefficient sequence $c'_{m} = c_{m+1}$ (line 572),
 defined by $c'_0 = 1$ and $c'_m = -\sum_{k=0}^{m-1} \binom{m}{k}_M c'_k$ for $m \ge 1$. -/
 def mersennePascalInvSeq : ℕ → ℚ
@@ -271,8 +282,16 @@ def mersennePascalInvMatrix {R : Type*} [CommRing R] [Algebra ℚ R] (n : ℕ) (
     Matrix (Fin n) (Fin n) R :=
   lowerTriMMatrix n fun d ↦ algebraMap ℚ R (mersennePascalInvSeq d) * x ^ d
 
+/-- Lower-triangular unfolding of `mersennePascalInvMatrix`. -/
+theorem mersennePascalInvMatrix_eq_lowerTri {R : Type*} [CommRing R] [Algebra ℚ R]
+    (n : ℕ) (x : R) :
+    mersennePascalInvMatrix n x =
+      lowerTriMMatrix n fun d ↦ algebraMap ℚ R (mersennePascalInvSeq d) * x ^ d := by
+  rw [mersennePascalInvMatrix]
+
 theorem mersennePascalMatrix_eq_lowerTri {R : Type*} [CommRing R] (n : ℕ) (x : R) :
-    mersennePascalMatrix n x = lowerTriMMatrix n fun d ↦ x ^ d :=
+    mersennePascalMatrix n x = lowerTriMMatrix n fun d ↦ x ^ d := by
+  unfold mersennePascalMatrix lowerTriMMatrix
   rfl
 
 /-- Product $\mathcal{M}_n(x) \mathcal{M}_n^{\mathrm{inv}}(x) = I_n$. -/
@@ -356,6 +375,12 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 $\frac{1}{M_{i-j+1}} \binom{i-1}{j-1}_M$ for $i \ge j$ and $0$ otherwise. -/
 def mersenneBernoulliInvMatrix (n : ℕ) : Matrix (Fin n) (Fin n) R :=
   lowerTriMMatrix n fun d ↦ algebraMap ℚ R (1 / (mersenne (d + 1) : ℚ))
+
+/-- Lower-triangular unfolding of `mersenneBernoulliInvMatrix`. -/
+theorem mersenneBernoulliInvMatrix_eq_lowerTri (n : ℕ) :
+    (mersenneBernoulliInvMatrix n : Matrix (Fin n) (Fin n) R) =
+      lowerTriMMatrix n fun d ↦ algebraMap ℚ R (1 / (mersenne (d + 1) : ℚ)) := by
+  rw [mersenneBernoulliInvMatrix]
 
 /-- Left inverse identity $\mathcal{Q}_n \mathcal{B}_n = I_n$ (lines 598–605). -/
 theorem mersenneBernoulliInvMatrix_mul_mersenneBernoulliMatrixZero (n : ℕ) :
@@ -442,12 +467,24 @@ with $(i, j)$ entry $\binom{i-1}{j-1}_M B_{i-j,M}(x +_M y)$ for $i \ge j$ and $0
 noncomputable def mersenneBernoulliMatrixMBinom (n : ℕ) (x y : R) : Matrix (Fin n) (Fin n) R :=
   lowerTriMMatrix n fun d ↦ evalMBinom (mersenneBernoulliPolyOver R d) x y
 
+/-- Lower-triangular unfolding of `mersenneBernoulliMatrixMBinom`. -/
+theorem mersenneBernoulliMatrixMBinom_eq_lowerTri (n : ℕ) (x y : R) :
+    mersenneBernoulliMatrixMBinom n x y =
+      lowerTriMMatrix n fun d ↦ evalMBinom (mersenneBernoulliPolyOver R d) x y := by
+  rw [mersenneBernoulliMatrixMBinom]
+
 /-- The $M$-binomial-shifted Mersenne-Euler matrix $\mathcal{E}_n(x +_M y)$ (line 628),
 with $(i, j)$ entry $\binom{i-1}{j-1}_M E_{i-j,M}(x +_M y)$ for $i \ge j$ and $0$ otherwise. -/
 noncomputable def mersenneEulerMatrixMBinom (n : ℕ) (x y : R) : Matrix (Fin n) (Fin n) R :=
   lowerTriMMatrix n fun d ↦ evalMBinom (mersenneEulerPolyOver R d) x y
 
-/-- Theorem 3.3 (Eq. `(26)`, line 624):
+/-- Lower-triangular unfolding of `mersenneEulerMatrixMBinom`. -/
+theorem mersenneEulerMatrixMBinom_eq_lowerTri (n : ℕ) (x y : R) :
+    mersenneEulerMatrixMBinom n x y =
+      lowerTriMMatrix n fun d ↦ evalMBinom (mersenneEulerPolyOver R d) x y := by
+  rw [mersenneEulerMatrixMBinom]
+
+/-- Theorem 3.3 (Eq. `(25)`, line 624):
 $\mathcal{B}_n(x +_M y) = \mathcal{B}_n(x)\mathcal{M}_n(y)$. -/
 theorem mersenneBernoulliMatrixMBinom_eq_mul (n : ℕ) (x y : R) :
     mersenneBernoulliMatrixMBinom n x y =
@@ -480,7 +517,7 @@ theorem mersenneBernoulliMatrixMBinom_eq_mul' (n : ℕ) (x y : R) :
     ring
   · simp only [lowerTriMMatrix_apply_of_lt _ (not_le.mp hij), hij, ↓reduceIte]
 
-/-- Theorem 3.3 (Eq. `(27)`, line 628):
+/-- Theorem 3.3 (Eq. `(26)`, line 628):
 $\mathcal{E}_n(x +_M y) = \mathcal{E}_n(x)\mathcal{M}_n(y)$. -/
 theorem mersenneEulerMatrixMBinom_eq_mul (n : ℕ) (x y : R) :
     mersenneEulerMatrixMBinom n x y =

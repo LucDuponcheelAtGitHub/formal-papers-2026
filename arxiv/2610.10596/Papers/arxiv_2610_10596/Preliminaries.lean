@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shengbao Wang,
 "Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness",
-arXiv:2610.10596 (v1), https://arxiv.org/abs/2610.10596.
+arXiv:2610.10596 (v2), https://arxiv.org/abs/2610.10596.
 Original paper copyright (c) 2026 Shengbao Wang, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.EquivFin
 
 Formalization of Section 2 (Preliminaries, Subsections 2.1–2.2, and Figure 1) of Shengbao Wang,
 *Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness*
-(`main.tex`, `arXiv:2610.10596v1`):
+(`main.tex`, `arXiv:2610.10596v2`):
 
 1. Strict positivity and monotonicity of additive path weights along proper extensions, prefix
    simplicity of vertex-simple walks, and strictly length- and weight-reducing cycle removal on
@@ -55,7 +55,7 @@ Formalization of Section 2 (Preliminaries, Subsections 2.1–2.2, and Figure 1) 
   `finThreeStep_witness`.
 
 ## Source correspondence
-In `main.tex` (`arXiv:2610.10596v1`):
+In `main.tex` (`arXiv:2610.10596v2`):
 - Section 2 (`\label{sec:prelim}`): `path_addWeight_pos_of_length_pos`,
   `path_addWeight_pos_iff_length_pos`, `path_addWeight_lt_addWeight_comp_of_length_pos`,
   `path_addWeight_le_addWeight_comp_of_nonneg`, `path_nodup_vertices_left_of_comp`,

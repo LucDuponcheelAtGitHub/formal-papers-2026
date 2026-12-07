@@ -31,9 +31,8 @@ spanning-tree decomposition of the line graph.
 
 ## Source correspondence
 
-- Section 3.1 (`submission_arxiv2026.tex`, Proof of
-  `\label{thm:general_uppbnd}`): `IsConnected.order_le_size_mul_pred_add_one`,
-  `ncard_connected_subhypergraphs_mem_le`.
+- Section 3.1 (`submission_arxiv2026.tex:204-292`, proof of Theorem 1):
+  `IsConnected.order_le_size_mul_pred_add_one`, `ncard_connected_subhypergraphs_mem_le`.
 
 ## Formalization Notes
 

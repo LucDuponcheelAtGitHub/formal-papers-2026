@@ -18,7 +18,7 @@ public import Papers.arxiv_2609_06281.InductionAndConjecture
 
 This module formalizes Section 10 ("Examples and known results",
 `BellPolynomialDraft06.tex:666-927`) of Sophia Li and Shannon Starr, *About the Cramér Large
-Deviation Property for Bell Polynomials* (`arXiv:2609.06281v1`). Section 12 (labeled trees and the
+Deviation Property for Bell Polynomials* (`arXiv:2609.06281v2`). Section 12 (labeled trees and the
 condensation phase) is formalized in `Papers.arxiv_2609_06281.CondensationExample`.
 
 ## Main declarations

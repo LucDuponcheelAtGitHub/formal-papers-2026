@@ -200,8 +200,11 @@ AIS generator (Theorem 3, eq. 805). -/
 omit [Nonempty Y] [PolishSpace Z] [BorelSpace Z] in
 theorem measurable_aisPolicy [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerator Y A Z)
     {ε δ : ℕ → ℝ} (hAIS : IsAISGenerator P G ε δ) :
-    MeasurableHistoryPolicy (aisPolicy P G hAIS) := fun t ↦
-  (measurable_mdpOptimalPolicy G.toMDP hAIS.measurableSelection t).comp (G.compressMeasurable t)
+    MeasurableHistoryPolicy (aisPolicy P G hAIS) := by
+  intro t
+  change Measurable fun h ↦ aisOptimalPolicy P G hAIS t (G.compress t h)
+  exact (measurable_mdpOptimalPolicy G.toMDP hAIS.measurableSelection t).comp
+    (G.compressMeasurable t)
 
 /-- Sub-optimality bound sequence `α_t = ε_t + ∑_{τ=t}^{T-2} [δ_τ Lip(V_{τ+1}) + ε_{τ+1}]`
 (eq. 814). -/
@@ -238,23 +241,136 @@ theorem aisBound_step {T : ℕ} (ε δ : ℕ → ℝ) (V : ℕ → Z → ℝ) {t
   rw [Finset.sum_eq_sum_Ico_succ_bot ht_sub]
   ring
 
+omit [StandardBorelSpace S] [Nonempty S] [StandardBorelSpace Y] [Nonempty Y]
+  [PolishSpace Z] [MeasurableSpace Z] [BorelSpace Z] in
+theorem aisBound_nonneg {T : ℕ} {ε δ : ℕ → ℝ} {V : ℕ → Z → ℝ} {t : ℕ}
+    (ht : t < T) (hε : ∀ τ, t ≤ τ → τ < T → 0 ≤ ε τ)
+    (hδ : ∀ τ, t ≤ τ → τ + 1 < T → 0 ≤ δ τ) :
+    0 ≤ aisBound T ε δ V t := by
+  rw [aisBound_of_lt _ _ _ ht]
+  refine add_nonneg (hε t le_rfl ht) (Finset.sum_nonneg fun τ hτ ↦ ?_)
+  rw [Finset.mem_Ico] at hτ
+  exact add_nonneg (mul_nonneg (hδ τ hτ.1 (by omega)) (lipConst_nonneg _))
+    (hε (τ + 1) (by omega) (by omega))
+
+/-- Extended nonnegative real sub-optimality bound
+`α_t = ε_t + ∑_{τ=t}^{T-2} [δ_τ Lip(V_{τ+1}) + ε_{τ+1}]` in `ℝ≥0∞`, handling `Lip(V_{τ+1}) = ∞`
+without requiring a finite-Lipschitz assumption. -/
+def aisEBound (T : ℕ) (ε δ : ℕ → ℝ) (V : ℕ → Z → ℝ) (t : ℕ) : ℝ≥0∞ :=
+  if t < T then
+    ENNReal.ofReal (ε t) +
+      ∑ τ ∈ Finset.Ico t (T - 1),
+        (ENNReal.ofReal (δ τ) * MeasureTheory.lipENorm (V (τ + 1)) + ENNReal.ofReal (ε (τ + 1)))
+  else
+    0
+
+omit [StandardBorelSpace S] [Nonempty S] [StandardBorelSpace Y] [Nonempty Y]
+  [PolishSpace Z] [MeasurableSpace Z] [BorelSpace Z] in
+theorem aisEBound_of_lt {T : ℕ} (ε δ : ℕ → ℝ) (V : ℕ → Z → ℝ) {t : ℕ} (ht : t < T) :
+    aisEBound T ε δ V t =
+      ENNReal.ofReal (ε t) +
+        ∑ τ ∈ Finset.Ico t (T - 1),
+          (ENNReal.ofReal (δ τ) * MeasureTheory.lipENorm (V (τ + 1)) +
+            ENNReal.ofReal (ε (τ + 1))) := by
+  simp [aisEBound, ht]
+
+omit [StandardBorelSpace S] [Nonempty S] [StandardBorelSpace Y] [Nonempty Y]
+  [PolishSpace Z] [MeasurableSpace Z] [BorelSpace Z] in
+theorem aisEBound_mono {T : ℕ} {ε₁ ε₂ δ₁ δ₂ : ℕ → ℝ} (V : ℕ → Z → ℝ) {t : ℕ} (ht : t < T)
+    (hε : ∀ τ < T, ε₁ τ ≤ ε₂ τ) (hδ : ∀ τ, τ + 1 < T → δ₁ τ ≤ δ₂ τ) :
+    aisEBound T ε₁ δ₁ V t ≤ aisEBound T ε₂ δ₂ V t := by
+  rw [aisEBound_of_lt _ _ _ ht, aisEBound_of_lt _ _ _ ht]
+  refine add_le_add (ENNReal.ofReal_le_ofReal (hε t ht)) (Finset.sum_le_sum fun τ hτ ↦ ?_)
+  rw [Finset.mem_Ico] at hτ
+  exact add_le_add
+    (mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal (hδ τ (by omega))) zero_le)
+    (ENNReal.ofReal_le_ofReal (hε (τ + 1) (by omega)))
+
+omit [StandardBorelSpace S] [Nonempty S] [StandardBorelSpace Y] [Nonempty Y]
+  [PolishSpace Z] [MeasurableSpace Z] [BorelSpace Z] in
+theorem aisEBound_ne_top_imp {T : ℕ} {ε δ : ℕ → ℝ} {V : ℕ → Z → ℝ} {t : ℕ}
+    (htop : aisEBound T ε δ V t ≠ ⊤) (ht : t < T)
+    (hδ : ∀ τ, t ≤ τ → τ + 1 < T → 0 ≤ δ τ) :
+    ∀ τ, t ≤ τ → τ + 1 < T → δ τ = 0 ∨ MeasureTheory.lipENorm (V (τ + 1)) ≠ ⊤ := by
+  intro τ hτt hτ1
+  rw [aisEBound_of_lt _ _ _ ht] at htop
+  have hmem : τ ∈ Finset.Ico t (T - 1) := Finset.mem_Ico.2 ⟨hτt, by omega⟩
+  have hsum_ne :
+      ∑ τ' ∈ Finset.Ico t (T - 1),
+        (ENNReal.ofReal (δ τ') * MeasureTheory.lipENorm (V (τ' + 1)) +
+          ENNReal.ofReal (ε (τ' + 1))) ≠ ⊤ :=
+    (ENNReal.add_ne_top.1 htop).2
+  have hterm_le :
+      ENNReal.ofReal (δ τ) * MeasureTheory.lipENorm (V (τ + 1)) ≤
+        ∑ τ' ∈ Finset.Ico t (T - 1),
+          (ENNReal.ofReal (δ τ') * MeasureTheory.lipENorm (V (τ' + 1)) +
+            ENNReal.ofReal (ε (τ' + 1))) :=
+    le_trans le_self_add (Finset.single_le_sum
+      (f := fun τ' ↦ ENNReal.ofReal (δ τ') * MeasureTheory.lipENorm (V (τ' + 1)) +
+        ENNReal.ofReal (ε (τ' + 1)))
+      (fun _ _ ↦ zero_le) hmem)
+  have hmul_ne : ENNReal.ofReal (δ τ) * MeasureTheory.lipENorm (V (τ + 1)) ≠ ⊤ :=
+    ne_top_of_le_ne_top hsum_ne hterm_le
+  by_cases hδ0 : δ τ = 0
+  · exact Or.inl hδ0
+  · right
+    have hδpos : 0 < δ τ := lt_of_le_of_ne (hδ τ hτt hτ1) (Ne.symm hδ0)
+    have hpos : ENNReal.ofReal (δ τ) ≠ 0 := ENNReal.ofReal_ne_zero_iff.2 hδpos
+    intro hinf
+    rw [hinf, ENNReal.mul_top hpos] at hmul_ne
+    exact hmul_ne rfl
+
+omit [StandardBorelSpace S] [Nonempty S] [StandardBorelSpace Y] [Nonempty Y]
+  [PolishSpace Z] [MeasurableSpace Z] [BorelSpace Z] in
+theorem aisEBound_eq_ofReal {T : ℕ} {ε δ : ℕ → ℝ} {V : ℕ → Z → ℝ} {t : ℕ}
+    (ht : t < T)
+    (hε : ∀ τ, t ≤ τ → τ < T → 0 ≤ ε τ)
+    (hδ : ∀ τ, t ≤ τ → τ + 1 < T → 0 ≤ δ τ)
+    (hfin : ∀ τ, t ≤ τ → τ + 1 < T → δ τ = 0 ∨ MeasureTheory.lipENorm (V (τ + 1)) ≠ ⊤) :
+    aisEBound T ε δ V t = ENNReal.ofReal (aisBound T ε δ V t) := by
+  rw [aisEBound_of_lt _ _ _ ht, aisBound_of_lt _ _ _ ht]
+  have hsum_nonneg :
+      0 ≤ ∑ τ ∈ Finset.Ico t (T - 1), (δ τ * lipConst (V (τ + 1)) + ε (τ + 1)) := by
+    refine Finset.sum_nonneg fun τ hτ ↦ ?_
+    rw [Finset.mem_Ico] at hτ
+    exact add_nonneg (mul_nonneg (hδ τ hτ.1 (by omega)) (lipConst_nonneg _))
+      (hε (τ + 1) (by omega) (by omega))
+  rw [ENNReal.ofReal_add (hε t le_rfl ht) hsum_nonneg]
+  congr 1
+  rw [ENNReal.ofReal_sum_of_nonneg]
+  · refine Finset.sum_congr rfl fun τ hτ ↦ ?_
+    rw [Finset.mem_Ico] at hτ
+    have hτ1 : τ + 1 < T := by omega
+    have hδτ := hδ τ hτ.1 hτ1
+    have hετ := hε (τ + 1) (by omega) (by omega)
+    rw [ENNReal.ofReal_add (mul_nonneg hδτ (lipConst_nonneg _)) hετ]
+    congr 1
+    rcases hfin τ hτ.1 hτ1 with h0 | hnt
+    · simp [h0]
+    · rw [lipConst_apply, ENNReal.ofReal_mul hδτ, ENNReal.ofReal_toReal hnt]
+  · intro τ hτ
+    rw [Finset.mem_Ico] at hτ
+    exact add_nonneg (mul_nonneg (hδ τ hτ.1 (by omega)) (lipConst_nonneg _))
+      (hε (τ + 1) (by omega) (by omega))
+
 omit [Nonempty Y] in
 /-- **Backward-induction upper and lower value approximation bounds for AIS (Theorem 3 core).**
 For every stage `t < T` with `T - t = k + 1`:
 1. `W^{P, μ^{AIS}}_t(h_t) - V^{AIS}_t(σ^{AIS}_t(h_t)) ≤ α_t`, and
 2. `V^{AIS}_t(σ^{AIS}_t(h_t)) - W^{P, μ}_t(h_t) ≤ α_t` for every measurable policy `μ`. -/
 theorem ais_induction_bounds [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerator Y A Z)
-    {ε δ : ℕ → ℝ} (hAIS : IsAISGenerator P G ε δ)
-    (hfin : ∀ τ, τ + 1 < P.horizon →
-      δ τ = 0 ∨ MeasureTheory.lipENorm (aisOptimalValue P G hAIS (τ + 1)) ≠ ⊤) :
-    ∀ (k t : ℕ), t < P.horizon → P.horizon - t = k + 1 → ∀ (h : History Y A t),
-      (pomdpPolicyValue P (aisPolicy P G hAIS) t h -
-        aisOptimalValue P G hAIS t (G.compress t h) ≤
-          aisBound P.horizon ε δ (aisOptimalValue P G hAIS) t) ∧
-      (∀ (μ : HistoryPolicy Y A), MeasurableHistoryPolicy μ →
-        aisOptimalValue P G hAIS t (G.compress t h) - pomdpPolicyValue P μ t h ≤
-          aisBound P.horizon ε δ (aisOptimalValue P G hAIS) t)
-  | 0, t, ht, hkt, h => by
+    {ε δ : ℕ → ℝ} (hAIS : IsAISGenerator P G ε δ) :
+    ∀ (k t : ℕ), t < P.horizon → P.horizon - t = k + 1 →
+      (∀ τ, t ≤ τ → τ + 1 < P.horizon →
+        δ τ = 0 ∨ MeasureTheory.lipENorm (aisOptimalValue P G hAIS (τ + 1)) ≠ ⊤) →
+      ∀ (h : History Y A t),
+        (pomdpPolicyValue P (aisPolicy P G hAIS) t h -
+          aisOptimalValue P G hAIS t (G.compress t h) ≤
+            aisBound P.horizon ε δ (aisOptimalValue P G hAIS) t) ∧
+        (∀ (μ : HistoryPolicy Y A), MeasurableHistoryPolicy μ →
+          aisOptimalValue P G hAIS t (G.compress t h) - pomdpPolicyValue P μ t h ≤
+            aisBound P.horizon ε δ (aisOptimalValue P G hAIS) t)
+  | 0, t, ht, hkt, _, h => by
     have hlast : t + 1 = P.horizon := by omega
     have hlast_M : t + 1 = G.toMDP.horizon := hlast.trans hAIS.horizon_eq.symm
     have ht_G : t < G.toMDP.horizon := by omega
@@ -290,7 +406,7 @@ theorem ais_induction_bounds [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerat
       have hcost_eq : G.toMDP.cost t (G.compress t h) (μ t h) = G.cost t (G.compress t h) (μ t h) :=
         rfl
       linarith
-  | k + 1, t, ht, hkt, h => by
+  | k + 1, t, ht, hkt, hfin, h => by
     have ht1 : t + 1 < P.horizon := by omega
     have hkt1 : P.horizon - (t + 1) = k + 1 := by omega
     have ht_G : t < G.horizon := by rw [hAIS.horizon_eq]; exact ht
@@ -330,7 +446,7 @@ theorem ais_induction_bounds [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerat
           (((G.horizon - (t + 1) : ℕ) : ℝ) * G.costBound)
           (.of_forall fun z' ↦ by rw [Real.norm_eq_abs]; exact hV_bdd z')
       exact abs_integral_sub_integral_le_lipConst_of_wassersteinEDist_one_le
-        hint1 hint2 (hAIS.delta_nonneg t ht1) (hAIS.ap2 t ht1 h a) (hfin t ht1)
+        hint1 hint2 (hAIS.delta_nonneg t ht1) (hAIS.ap2 t ht1 h a) (hfin t le_rfl ht1)
     refine ⟨?_, ?_⟩
     · set a := aisPolicy P G hAIS t h
       rw [pomdpPolicyValue_eq P (aisPolicy P G hAIS) ht h]
@@ -377,7 +493,8 @@ theorem ais_induction_bounds [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerat
             ≤ ∫ _ : Y, aisBound P.horizon ε δ (aisOptimalValue P G hAIS) (t + 1)
                 ∂predObsBelief P t (h, a) :=
               integral_mono (hint_w.sub hint_v) (integrable_const _) fun y' ↦
-                (ais_induction_bounds P G hAIS hfin k (t + 1) ht1 hkt1 (History.step h a y')).1
+                (ais_induction_bounds P G hAIS k (t + 1) ht1 hkt1
+                  (fun τ hτ ↦ hfin τ (by omega)) (History.step h a y')).1
           _ = aisBound P.horizon ε δ (aisOptimalValue P G hAIS) (t + 1) := by simp
       change condExpState P t (fun s ↦ P.cost t s a) h +
           ∫ y', pomdpPolicyValue P (aisPolicy P G hAIS) (t + 1) (History.step h a y')
@@ -424,7 +541,8 @@ theorem ais_induction_bounds [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerat
             ≤ ∫ _ : Y, aisBound P.horizon ε δ (aisOptimalValue P G hAIS) (t + 1)
                 ∂predObsBelief P t (h, a) :=
               integral_mono (hint_v.sub hint_w) (integrable_const _) fun y' ↦
-                (ais_induction_bounds P G hAIS hfin k (t + 1) ht1 hkt1 (History.step h a y')).2 μ hμ
+                (ais_induction_bounds P G hAIS k (t + 1) ht1 hkt1
+                  (fun τ hτ ↦ hfin τ (by omega)) (History.step h a y')).2 μ hμ
           _ = aisBound P.horizon ε δ (aisOptimalValue P G hAIS) (t + 1) := by simp
       change aisOptimalValue P G hAIS t (G.compress t h) -
           (condExpState P t (fun s ↦ P.cost t s a) h +
@@ -436,25 +554,53 @@ theorem ais_induction_bounds [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerat
       linarith
 
 omit [Nonempty Y] in
-/-- **Theorem 3 (`thm:AIS`, Section 4.2).**
-For any `(ε, δ)`-AIS generator `G = (σ^{AIS}, c^{AIS}, P^{AIS})` on a Polish Borel space `Z`
-such that `δ_τ = 0` or `Lip(V^{AIS}_{τ+1}) < ∞` at every future stage `τ`, the AIS-optimal
-policy `μ^{AIS}_t(h_t) = π^{AIS}_t(σ^{AIS}_t(h_t))` satisfies
-`W^{P, μ^{AIS}}_t(h_t) - W^P_t(h_t) ≤ 2 α_t` for every `t < T` and every history `h_t`. -/
-theorem theorem_3_ais [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerator Y A Z)
+/-- **Theorem 3 (`thm:AIS`, Section 4.2, real-valued specialization).**
+When `δ_τ = 0` or `Lip(V^{AIS}_{τ+1}) < ∞` at every future stage `τ ≥ t`, the AIS-optimal policy
+`μ^{AIS}_t(h_t) = π^{AIS}_t(σ^{AIS}_t(h_t))` satisfies
+`W^{P, μ^{AIS}}_t(h_t) - W^P_t(h_t) ≤ 2 α_t` in `ℝ`. -/
+theorem theorem_3_ais_real [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerator Y A Z)
     {ε δ : ℕ → ℝ} (hAIS : IsAISGenerator P G ε δ)
-    (hfin : ∀ τ, τ + 1 < P.horizon →
+    {t : ℕ} (ht : t < P.horizon)
+    (hfin : ∀ τ, t ≤ τ → τ + 1 < P.horizon →
       δ τ = 0 ∨ MeasureTheory.lipENorm (aisOptimalValue P G hAIS (τ + 1)) ≠ ⊤)
-    {t : ℕ} (ht : t < P.horizon) (h : History Y A t) :
+    (h : History Y A t) :
     pomdpPolicyValue P (aisPolicy P G hAIS) t h - pomdpOptimalValue P t h ≤
       2 * aisBound P.horizon ε δ (aisOptimalValue P G hAIS) t := by
   obtain ⟨k, hk⟩ : ∃ k : ℕ, P.horizon - t = k + 1 := ⟨P.horizon - t - 1, by omega⟩
-  obtain ⟨hup, hlow⟩ := ais_induction_bounds P G hAIS hfin k t ht hk h
+  obtain ⟨hup, hlow⟩ := ais_induction_bounds P G hAIS k t ht hk hfin h
   have hopt : aisOptimalValue P G hAIS t (G.compress t h) -
       aisBound P.horizon ε δ (aisOptimalValue P G hAIS) t ≤ pomdpOptimalValue P t h := by
     refine le_pomdpOptimalValue P t h fun μ hμ ↦ ?_
     linarith [hlow μ hμ]
   linarith
+
+omit [Nonempty Y] in
+/-- **Theorem 3 (`thm:AIS`, Section 4.2).**
+For any `(ε, δ)`-AIS generator `G = (σ^{AIS}, c^{AIS}, P^{AIS})` on a Polish Borel space `Z`,
+unconditionally (with no finite-Lipschitz assumption on `V^{AIS}_{τ+1}`), the AIS-optimal policy
+`μ^{AIS}_t(h_t) = π^{AIS}_t(σ^{AIS}_t(h_t))` satisfies
+`W^{P, μ^{AIS}}_t(h_t) - W^P_t(h_t) ≤ 2 α_t` in `ℝ≥0∞`. -/
+theorem theorem_3_ais [Nonempty A] (P : POMDPModel S Y A) (G : AISGenerator Y A Z)
+    {ε δ : ℕ → ℝ} (hAIS : IsAISGenerator P G ε δ)
+    {t : ℕ} (ht : t < P.horizon) (h : History Y A t) :
+    ENNReal.ofReal (pomdpPolicyValue P (aisPolicy P G hAIS) t h - pomdpOptimalValue P t h) ≤
+      2 * aisEBound P.horizon ε δ (aisOptimalValue P G hAIS) t := by
+  by_cases htop : aisEBound P.horizon ε δ (aisOptimalValue P G hAIS) t = ⊤
+  · rw [htop, ENNReal.mul_top (by norm_num)]
+    exact le_top
+  · have hfin : ∀ τ, t ≤ τ → τ + 1 < P.horizon →
+        δ τ = 0 ∨ MeasureTheory.lipENorm (aisOptimalValue P G hAIS (τ + 1)) ≠ ⊤ :=
+      aisEBound_ne_top_imp htop ht fun τ _ hτ1 ↦ hAIS.delta_nonneg τ hτ1
+    have hreal := theorem_3_ais_real P G hAIS ht hfin h
+    have heq := aisEBound_eq_ofReal (T := P.horizon) (ε := ε) (δ := δ)
+      (V := aisOptimalValue P G hAIS) ht
+      (fun τ _ hτ ↦ hAIS.eps_nonneg τ hτ) (fun τ _ hτ ↦ hAIS.delta_nonneg τ hτ) hfin
+    calc ENNReal.ofReal (pomdpPolicyValue P (aisPolicy P G hAIS) t h - pomdpOptimalValue P t h)
+        ≤ ENNReal.ofReal (2 * aisBound P.horizon ε δ (aisOptimalValue P G hAIS) t) :=
+          ENNReal.ofReal_le_ofReal hreal
+      _ = 2 * ENNReal.ofReal (aisBound P.horizon ε δ (aisOptimalValue P G hAIS) t) := by
+          rw [ENNReal.ofReal_mul (by norm_num)]; norm_num
+      _ = 2 * aisEBound P.horizon ε δ (aisOptimalValue P G hAIS) t := by rw [heq]
 
 end AISTheory
 

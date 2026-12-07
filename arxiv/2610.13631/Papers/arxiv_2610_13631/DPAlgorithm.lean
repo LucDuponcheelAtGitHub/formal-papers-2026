@@ -81,21 +81,18 @@ Robust Federated Multiclass Classification"*):
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4 (`\label{sec:dp_algorithm}`, lines 315–383) and Algorithm 2
-    (`\label{alg:dp_fed_dro}`, lines 327–355).
-  - Section 6 (`\label{sec:convergence}`, lines 514–560).
-  - Appendix A.5 (`\label{app:aux_lemmas}`, lines 1684–2082): Lemma `\label{lem:coercive}`
-    (lines 1687–1693) and Lemma `\label{lem:bounded_traj}` (lines 1968–2011).
-  - Subgradient estimates in Appendices A.2 (`\label{app:proof_lem_sens_M}`, lines 927–1013),
-    A.3 (`\label{app:proof_lem_sens_lambda}`, lines 1015–1088), and A.7 (`\label{app:proof_thm3}`,
-    lines 3032–3115).
+  - Section 4 (lines 315–383) and Algorithm 2 (lines 327–355).
+  - Section 6 (lines 514–560).
+  - Appendix A.5 (lines 1684–2082): Lemma 4 (lines 1687–1693) and Lemma 5 (lines 1968–2011).
+  - Subgradient estimates in Appendices A.2 (lines 927–1013), A.3 (lines 1015–1088), and A.7
+    (lines 3032–3115).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Matrix Matrix.Norms.Frobenius RealInnerProductSpace
@@ -109,6 +106,7 @@ section Objectives
 /-- Bertsekas quadratic penalty term
 `(2 * γ)⁻¹ * ((max 0 (τ_g + γ * (φ(M_g) - λ_g))) ^ 2 - τ_g ^ 2)`
 moving the dual-norm constraint `φ(M_g) ≤ λ_g` into the unconstrained client objective. -/
+@[expose]
 noncomputable def bertsekasPenalty {K P : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (γ τ_g : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (lam_g : ℝ) : ℝ :=
@@ -140,6 +138,7 @@ theorem bertsekasPenalty_nonpos_of_dualNormPenalty_le {K P : ℕ} {E : Type*} [N
 
 /-- Nonsmooth part `f(M_g, λ_g)` of client `g`'s augmented objective, combining the empirical
 robust Crammer–Singer loss average with the Bertsekas quadratic penalty. -/
+@[expose]
 noncomputable def localNonsmoothObj {K P N_g : ℕ} [NeZero K] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ γ : ℝ)
     (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K)) (τ_g : ℝ)
@@ -159,6 +158,7 @@ theorem localNonsmoothObj_def {K P N_g : ℕ} [NeZero K] {E : Type*}
 
 /-- Augmented non-consensus local client objective
 `h_g(M_g, λ_g; τ_g) := λ_g r_g + f(M_g, λ_g)`. -/
+@[expose]
 noncomputable def localAugmentedObj {K P N_g : ℕ} [NeZero K] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (r_g κ γ : ℝ)
     (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K)) (τ_g : ℝ)
@@ -231,6 +231,7 @@ end Objectives
 section Subgradients
 
 /-- Explicit scalar subgradient `∂_{λ_g} R_g(M_g, λ_g; τ_g)` of the Bertsekas quadratic penalty. -/
+@[expose]
 noncomputable def subgradBertsekasLam {K P : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (γ τ_g : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (lam_g : ℝ) : ℝ :=
@@ -259,6 +260,7 @@ variable {K P : ℕ} [NeZero K] {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 
 /-- Active class index pair `(y_star, c_star) : Fin K × Fin K` attaining the outer and inner maxima
 in `localRobustLoss e κ M_g x_n y_n lam_g`. -/
+@[expose]
 noncomputable def robustLossActivePair (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (x_n : E) (y_n : EuclideanSpace ℝ (Fin K))
     (lam_g : ℝ) : Fin K × Fin K :=
@@ -305,6 +307,7 @@ private lemma localRobustLoss_eq_sup'_prod (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (
 
 /-- Explicit matrix subgradient `∂_{M_g} L_n(M_g, λ_g) = (v_{(c^*)} - v_{(k^*)}) (e x_n)ᵀ`
 of the sample-wise robust Crammer–Singer loss. -/
+@[expose]
 noncomputable def subgradRobustLossM (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (x_n : E) (y_n : EuclideanSpace ℝ (Fin K))
     (lam_g : ℝ) : Matrix (Fin K) (Fin P) ℝ :=
@@ -313,6 +316,7 @@ noncomputable def subgradRobustLossM (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ : �
 
 /-- Explicit scalar subgradient `∂_{λ_g} L_n(M_g, λ_g) ∈ {-κ, 0}` of the sample-wise robust
 Crammer–Singer loss. -/
+@[expose]
 noncomputable def subgradRobustLossLam (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (x_n : E) (y_n : EuclideanSpace ℝ (Fin K))
     (lam_g : ℝ) : ℝ :=
@@ -410,6 +414,7 @@ theorem abs_subgradRobustLossLam_le (e : E ≃ₗ[ℝ] (Fin P → ℝ)) {κ : �
   exact abs_le.mpr ⟨hlo, by linarith⟩
 
 /-- Explicit matrix subgradient `∂_{M_g} R_g(M_g, λ_g; τ_g)` of the Bertsekas quadratic penalty. -/
+@[expose]
 noncomputable def subgradBertsekasM (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (γ τ_g : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (lam_g : ℝ) : Matrix (Fin K) (Fin P) ℝ :=
   max 0 (τ_g + γ * (dualNormPenalty e M_g - lam_g)) • subgradDualNormPenalty e M_g
@@ -499,6 +504,7 @@ theorem abs_subgradBertsekasLam_le_norm (e : E ≃ₗ[ℝ] (Fin P → ℝ)) {γ 
   linarith
 
 /-- Explicit matrix subgradient `∂_{M_g} f(M_g, λ_g)` of `localNonsmoothObj`. -/
+@[expose]
 noncomputable def subgradNonsmoothM {N_g : ℕ} (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ γ : ℝ)
     (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K)) (τ_g : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (lam_g : ℝ) : Matrix (Fin K) (Fin P) ℝ :=
@@ -507,6 +513,7 @@ noncomputable def subgradNonsmoothM {N_g : ℕ} (e : E ≃ₗ[ℝ] (Fin P → �
     subgradBertsekasM e γ τ_g M_g lam_g
 
 /-- Explicit scalar subgradient `∂_{λ_g} f(M_g, λ_g)` of `localNonsmoothObj`. -/
+@[expose]
 noncomputable def subgradNonsmoothLam {N_g : ℕ} (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ γ : ℝ)
     (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K)) (τ_g : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (lam_g : ℝ) : ℝ :=
@@ -592,12 +599,14 @@ theorem abs_r_add_subgradRobustLossLam_avg_le {N_g : ℕ} (e : E ≃ₗ[ℝ] (Fi
     by linarith [le_max_left r_g (κ - r_g)]⟩
 
 /-- Explicit matrix subgradient `∂_{M_g} h_g(M_g, λ_g; τ_g)` of `localAugmentedObj`. -/
+@[expose]
 noncomputable def subgradAugmentedObjM {N_g : ℕ} (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ γ : ℝ)
     (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K)) (τ_g : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (lam_g : ℝ) : Matrix (Fin K) (Fin P) ℝ :=
   subgradNonsmoothM e κ γ samples τ_g M_g lam_g
 
 /-- Explicit scalar subgradient `∂_{λ_g} h_g(M_g, λ_g; τ_g)` of `localAugmentedObj`. -/
+@[expose]
 noncomputable def subgradAugmentedObjLam {N_g : ℕ} (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (r_g κ γ : ℝ)
     (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K)) (τ_g : ℝ)
     (M_g : Matrix (Fin K) (Fin P) ℝ) (lam_g : ℝ) : ℝ :=
@@ -775,6 +784,7 @@ variable {K P N_g : ℕ} [NeZero K] {E : Type*} [NormedAddCommGroup E] [NormedSp
 
 /-- Proximal linearized client surrogate `L̂_{ρ,g}^t(M_g, λ_g)` around the previous perturbed
 iterate `(M̃_g^{t-1}, λ̃_g^{t-1})`. -/
+@[expose]
 noncomputable def proxLinearizedLagrangian (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (r_g κ γ ρ η_g ν_g : ℝ) (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K))
     (M_prev M_tilde_prev : Matrix (Fin K) (Fin P) ℝ) (lam_tilde_prev : ℝ)
@@ -810,6 +820,7 @@ theorem proxLinearizedLagrangian_def (e : E ≃ₗ[ℝ] (Fin P → ℝ))
 
 /-- Closed-form client primal model update
 `M_g^t := (ρ + η_g⁻¹)⁻¹ • (-g_M + ρ • (M^{t-1} - μ_g^{t-1}) + η_g⁻¹ • M̃_g^{t-1})`. -/
+@[expose]
 noncomputable def dpClientUpdateM (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (κ γ ρ η_g : ℝ) (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K))
     (M_prev M_tilde_prev : Matrix (Fin K) (Fin P) ℝ) (lam_tilde_prev : ℝ)
@@ -830,6 +841,7 @@ theorem dpClientUpdateM_def (e : E ≃ₗ[ℝ] (Fin P → ℝ))
   rfl
 
 /-- Closed-form client DRO dual update `λ_g^t := λ̃_g^{t-1} - ν_g * (r_g + g_λ)`. -/
+@[expose]
 noncomputable def dpClientUpdateLam (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (r_g κ γ ν_g : ℝ) (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K))
     (M_tilde_prev : Matrix (Fin K) (Fin P) ℝ) (lam_tilde_prev tau_prev : ℝ) : ℝ :=
@@ -1097,16 +1109,16 @@ end Coercivity
 section DPFedDRO
 
 /-- State of the DP-Fed DRO algorithm at round `t`, storing the global consensus model `M`,
-perturbed client models `M_tilde`, perturbed client DRO dual variables `lam_tilde`, scaled ADMM
+perturbed client models `MTilde`, perturbed client DRO dual variables `lamTilde`, scaled ADMM
 consensus dual variables `mu`, and Bertsekas penalty multipliers `tau`. -/
 @[ext]
 structure DPFedDROState (G K P : ℕ) where
   /-- Global consensus model `M^(t) ∈ ℝ^{K × P}`. -/
   M : Matrix (Fin K) (Fin P) ℝ
   /-- Perturbed local client models `M̃_g^(t) ∈ ℝ^{K × P}`. -/
-  M_tilde : Fin G → Matrix (Fin K) (Fin P) ℝ
+  MTilde : Fin G → Matrix (Fin K) (Fin P) ℝ
   /-- Perturbed local DRO dual variables `λ̃_g^(t) ∈ ℝ`. -/
-  lam_tilde : Fin G → ℝ
+  lamTilde : Fin G → ℝ
   /-- Scaled ADMM consensus dual variables `μ_g^(t) ∈ ℝ^{K × P}`. -/
   mu : Fin G → Matrix (Fin K) (Fin P) ℝ
   /-- Bertsekas quadratic penalty multipliers `τ_g^(t) ≥ 0`. -/
@@ -1120,15 +1132,16 @@ variable {G K P : ℕ} [NeZero K] {E : Type*} [NormedAddCommGroup E] [NormedSpac
 
 /-- One round of the DP-Fed DRO algorithm given the previous state `state` and realized client
 perturbations `(ξ, ζ)`. -/
+@[expose]
 noncomputable def dpFedDROStep (state : DPFedDROState G K P)
     (ξ : Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : Fin G → ℝ) :
     DPFedDROState G K P :=
   let M_tilde_next : Fin G → Matrix (Fin K) (Fin P) ℝ := fun g ↦
     dpClientUpdateM e κ γ ρ (η g) (samples g)
-      state.M (state.M_tilde g) (state.lam_tilde g) (state.mu g) (state.tau g) + ξ g
+      state.M (state.MTilde g) (state.lamTilde g) (state.mu g) (state.tau g) + ξ g
   let lam_tilde_next : Fin G → ℝ := fun g ↦
     dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
-      (state.M_tilde g) (state.lam_tilde g) (state.tau g) + ζ g
+      (state.MTilde g) (state.lamTilde g) (state.tau g) + ζ g
   let M_next : Matrix (Fin K) (Fin P) ℝ :=
     ∑ g : Fin G, α g • (M_tilde_next g + state.mu g)
   let mu_next : Fin G → Matrix (Fin K) (Fin P) ℝ := fun g ↦
@@ -1136,25 +1149,25 @@ noncomputable def dpFedDROStep (state : DPFedDROState G K P)
   let tau_next : Fin G → ℝ := fun g ↦
     max 0 (state.tau g + γ * (dualNormPenalty e (M_tilde_next g) - lam_tilde_next g))
   { M := M_next
-    M_tilde := M_tilde_next
-    lam_tilde := lam_tilde_next
+    MTilde := M_tilde_next
+    lamTilde := lam_tilde_next
     mu := mu_next
     tau := tau_next }
 
 @[simp]
 theorem dpFedDROStep_M_tilde (state : DPFedDROState G K P)
     (ξ : Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : Fin G → ℝ) (g : Fin G) :
-    (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).M_tilde g =
+    (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).MTilde g =
       dpClientUpdateM e κ γ ρ (η g) (samples g)
-        state.M (state.M_tilde g) (state.lam_tilde g) (state.mu g) (state.tau g) + ξ g :=
+        state.M (state.MTilde g) (state.lamTilde g) (state.mu g) (state.tau g) + ξ g :=
   rfl
 
 @[simp]
 theorem dpFedDROStep_lam_tilde (state : DPFedDROState G K P)
     (ξ : Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : Fin G → ℝ) (g : Fin G) :
-    (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).lam_tilde g =
+    (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).lamTilde g =
       dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
-        (state.M_tilde g) (state.lam_tilde g) (state.tau g) + ζ g :=
+        (state.MTilde g) (state.lamTilde g) (state.tau g) + ζ g :=
   rfl
 
 @[simp]
@@ -1162,14 +1175,14 @@ theorem dpFedDROStep_M (state : DPFedDROState G K P)
     (ξ : Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : Fin G → ℝ) :
     (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).M =
       ∑ g : Fin G, α g •
-        ((dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).M_tilde g + state.mu g) :=
+        ((dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).MTilde g + state.mu g) :=
   rfl
 
 @[simp]
 theorem dpFedDROStep_mu (state : DPFedDROState G K P)
     (ξ : Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : Fin G → ℝ) (g : Fin G) :
     (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).mu g =
-      state.mu g + (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).M_tilde g -
+      state.mu g + (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).MTilde g -
         (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).M :=
   rfl
 
@@ -1178,12 +1191,13 @@ theorem dpFedDROStep_tau (state : DPFedDROState G K P)
     (ξ : Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : Fin G → ℝ) (g : Fin G) :
     (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).tau g =
       max 0 (state.tau g + γ *
-        (dualNormPenalty e ((dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).M_tilde g) -
-          (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).lam_tilde g)) :=
+        (dualNormPenalty e ((dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).MTilde g) -
+          (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).lamTilde g)) :=
   rfl
 
 /-- Trajectory generated by the DP-Fed DRO algorithm starting from zero initialization
 `(M^0, M̃_g^0, λ̃_g^0, μ_g^0, τ_g^0) = (0, 0, 0, 0, 0)`. -/
+@[expose]
 noncomputable def dpFedDROTrace (ξ : ℕ → Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : ℕ → Fin G → ℝ) :
     ℕ → DPFedDROState G K P
   | 0 => ⟨0, 0, 0, 0, 0⟩
@@ -1210,14 +1224,14 @@ theorem dpFedDROStep_dual_sum_eq_zero (state : DPFedDROState G K P)
     (hα : ∑ g : Fin G, α g = 1) :
     ∑ g : Fin G, α g • (dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ).mu g = 0 := by
   let s1 := dpFedDROStep e r κ γ ρ η ν α N samples state ξ ζ
-  change ∑ g : Fin G, α g • (state.mu g + s1.M_tilde g - s1.M) = 0
+  change ∑ g : Fin G, α g • (state.mu g + s1.MTilde g - s1.M) = 0
   have hsplit :
-      ∑ g : Fin G, α g • (state.mu g + s1.M_tilde g - s1.M) =
-        (∑ g : Fin G, α g • (s1.M_tilde g + state.mu g)) - ∑ g : Fin G, α g • s1.M := by
+      ∑ g : Fin G, α g • (state.mu g + s1.MTilde g - s1.M) =
+        (∑ g : Fin G, α g • (s1.MTilde g + state.mu g)) - ∑ g : Fin G, α g • s1.M := by
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun g _ ↦ ?_
     rw [add_comm (state.mu g), smul_sub]
-  have hM : ∑ g : Fin G, α g • (s1.M_tilde g + state.mu g) = s1.M := rfl
+  have hM : ∑ g : Fin G, α g • (s1.MTilde g + state.mu g) = s1.M := rfl
   rw [hsplit, hM, ← Finset.sum_smul, hα, one_smul, sub_self]
 
 /-- Weighted consensus dual sum vanishes at every positive round `t + 1` along `dpFedDROTrace`
@@ -1253,14 +1267,14 @@ realized perturbation sequence `(ξ, ζ)`, there exists `E_T > 0` uniformly boun
 theorem dpFedDRO_trajectory_bounded
     (ξ : ℕ → Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : ℕ → Fin G → ℝ) (T : ℕ) :
     ∃ E_T > 0, ∀ (g : Fin G) (t : ℕ), t ≤ T →
-      ‖(dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t).M_tilde g‖ ≤ E_T ∧
-      |(dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t).lam_tilde g| ≤ E_T ∧
+      ‖(dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t).MTilde g‖ ≤ E_T ∧
+      |(dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t).lamTilde g| ≤ E_T ∧
       ‖(dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t).M‖ ≤ E_T ∧
       ‖(dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t).mu g‖ ≤ E_T ∧
       |(dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ t).tau g| ≤ E_T := by
   let s := dpFedDROTrace e r κ γ ρ η ν α N samples ξ ζ
   let term : ℕ → Fin G → ℝ := fun t g ↦
-    ‖(s t).M_tilde g‖ + |(s t).lam_tilde g| + ‖(s t).M‖ + ‖(s t).mu g‖ + |(s t).tau g|
+    ‖(s t).MTilde g‖ + |(s t).lamTilde g| + ‖(s t).M‖ + ‖(s t).mu g‖ + |(s t).tau g|
   have hterm_nonneg : ∀ t g, 0 ≤ term t g := fun t g ↦
     add_nonneg (add_nonneg (add_nonneg (add_nonneg (norm_nonneg _) (abs_nonneg _))
       (norm_nonneg _)) (norm_nonneg _)) (abs_nonneg _)
@@ -1277,8 +1291,8 @@ theorem dpFedDRO_trajectory_bounded
   have hle_ET : term t g ≤ E_T := by
     dsimp [E_T]
     linarith
-  have hM_tilde_0 : 0 ≤ ‖(s t).M_tilde g‖ := norm_nonneg _
-  have hlam_0 : 0 ≤ |(s t).lam_tilde g| := abs_nonneg _
+  have hM_tilde_0 : 0 ≤ ‖(s t).MTilde g‖ := norm_nonneg _
+  have hlam_0 : 0 ≤ |(s t).lamTilde g| := abs_nonneg _
   have hM_0 : 0 ≤ ‖(s t).M‖ := norm_nonneg _
   have hmu_0 : 0 ≤ ‖(s t).mu g‖ := norm_nonneg _
   have htau_0 : 0 ≤ |(s t).tau g| := abs_nonneg _
@@ -1294,15 +1308,15 @@ theorem dpFedDROTrace_client_isMin (hρ : 0 < ρ)
     IsMinOn
       (fun z : Matrix (Fin K) (Fin P) ℝ × ℝ ↦
         proxLinearizedLagrangian e (r g) κ γ ρ (η g) (ν g) (samples g)
-          st.M (st.M_tilde g) (st.lam_tilde g) (st.mu g) (st.tau g) z.1 z.2)
+          st.M (st.MTilde g) (st.lamTilde g) (st.mu g) (st.tau g) z.1 z.2)
       Set.univ
       (dpClientUpdateM e κ γ ρ (η g) (samples g)
-        st.M (st.M_tilde g) (st.lam_tilde g) (st.mu g) (st.tau g),
+        st.M (st.MTilde g) (st.lamTilde g) (st.mu g) (st.tau g),
        dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
-        (st.M_tilde g) (st.lam_tilde g) (st.tau g)) := by
+        (st.MTilde g) (st.lamTilde g) (st.tau g)) := by
   intro st
   exact (isMin_proxLinearizedLagrangian_iff e (r g) κ γ hρ (hη g) (hν g) (samples g)
-    st.M (st.M_tilde g) (st.lam_tilde g) (st.mu g) (st.tau g) _ _).mpr ⟨rfl, rfl⟩
+    st.M (st.MTilde g) (st.lamTilde g) (st.mu g) (st.tau g) _ _).mpr ⟨rfl, rfl⟩
 
 end TraceAPI
 

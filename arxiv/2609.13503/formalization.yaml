@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2609.13503"
     source_category: "arxiv"
     arxiv: "2609.13503"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-09-28"
     updated_date: "2026-09-30"
     venue: "arXiv physics.flu-dyn (2026)"

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,10 +23,9 @@ import Mathlib.GroupTheory.Perm.Fin
 # Generator Signs and Alternating/Symmetric Parity Dichotomy
 
 This module formalizes Proposition 2.3 in Section 2 and the parity dichotomy
-for generalized pile shuffle groups in Section 9 (`\label{sec:pile-groups}`, Theorem 9.1(iii)
-`\label{thm:cycle-containing-pile-groups}` and Corollary 9.2
-`\label{cor:alternating-pile-groups-odd}`) of Benjamin Marsh, *Cyclic Shuffle Groups: Universal
-Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
+for generalized pile shuffle groups in Section 9 (Theorem 9.1(iii)
+and Corollary 9.2) of Benjamin Marsh, *Cyclic Shuffle Groups: Universal
+Two-Transitivity and Complete Classification* (`arXiv:2608.12526v1`):
 
 1. **Inversion count and generator signs**:
    - `sign_shufflePerm`: counts the exact $\binom{k}{2}\binom{n}{2}$ array inversions of
@@ -47,7 +46,7 @@ Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
      `pileShuffleGroup_dichotomy_of_alternatingGroup_le`, and the alternating-pile specializations
      `pileShuffleGroup_alternatingGroup_le_alternatingGroup_iff` and
      `pileShuffleGroup_alternatingGroup_dichotomy_of_alternatingGroup_le`
-     (`\label{thm:cycle-containing-pile-groups}`(iii)).
+     (Theorem 9.1(iii)).
 
 ## Main declarations
 
@@ -67,18 +66,18 @@ Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2608.12526`):
+`main.tex` (`arXiv:2608.12526v1`):
 - Section 2:
-  - `\label{prop:signs}`, `\label{eq:pile-cycle-sign}`
+  - Proposition 2.3, Eqs. (9)–(10)
     (`lines 231–246`): `sign_shufflePerm`, `sign_pilePerm`, `sign_pileCyclePerm`,
     `cyclicShuffleGroup_le_alternatingGroup_iff`, `cyclicShuffleGroup_eq_alternatingGroup_iff`,
     `cyclicShuffleGroup_dichotomy_of_alternatingGroup_le`.
 - Section 9:
-  - `\label{thm:cycle-containing-pile-groups}`(iii) parity step (`lines 1187–1197, 1206–1212`):
+  - Theorem 9.1(iii) parity step (`lines 1187–1197, 1206–1212`):
     `sign_pilePerm`, `pileShuffleGroup_le_alternatingGroup_iff`,
     `pileShuffleGroup_eq_alternatingGroup_iff`,
     `pileShuffleGroup_dichotomy_of_alternatingGroup_le`.
-  - `\label{cor:alternating-pile-groups-odd}` parity step (`lines 1214–1233`):
+  - Corollary 9.2 parity step (`lines 1214–1233`):
     `cyclicPileGroup_le_alternatingGroup_of_odd`,
     `pileShuffleGroup_alternatingGroup_le_alternatingGroup_iff`,
     `pileShuffleGroup_alternatingGroup_dichotomy_of_alternatingGroup_le`.
@@ -356,7 +355,7 @@ theorem pileShuffleGroup_eq_alternatingGroup_iff {k : ℕ}
     fun hCond ↦ le_antisymm ((pileShuffleGroup_le_alternatingGroup_iff P n).mpr hCond) hAlt⟩
 
 /-- Complete parity dichotomy for $J_{P, n}$ whenever $\mathrm{Alt}(\mathrm{Fin}(k \cdot n)) \le
-J_{P, n}$ (`\label{thm:cycle-containing-pile-groups}`(iii)): $J_{P, n} =
+J_{P, n}$ (Theorem 9.1(iii)): $J_{P, n} =
 \mathrm{Alt}(\mathrm{Fin}(k \cdot n))$ if $\binom{k}{2}\binom{n}{2}$ is even and either $n$ is
 even or $P \le \mathrm{Alt}(\mathrm{Fin}(k))$, and $J_{P, n} = \top$ otherwise. -/
 theorem pileShuffleGroup_dichotomy_of_alternatingGroup_le {k : ℕ}

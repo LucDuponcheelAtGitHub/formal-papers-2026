@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from:
    Moses Charikar, Prasanna Ramakrishnan, Kangning Wang,
    "An Exposition of Five Candidates Suffice for a Majority",
-   arXiv:2606.14666 (v1), https://arxiv.org/abs/2606.14666.
+   arXiv:2606.14666 (v2), https://arxiv.org/abs/2606.14666.
    Original paper copyright (c) 2026 Moses Charikar, Prasanna Ramakrishnan, Kangning Wang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ $c^* / (\sqrt{k} + 8)^2 \le \alpha_{\mathrm{rec}}(k)$, the exact supremum
 $\sup_{k \ge 1} k \cdot \alpha_{\mathrm{rec}}(k) = c^*$, and the refutation of
 $k \cdot \alpha_{\mathrm{rec}}(k) \le 4.9108$ at $k = 10^{14}$ for the Section 3 recurrence
 (`main.tex`, line 414) of Moses Charikar, Prasanna Ramakrishnan, and Kangning Wang,
-*An Exposition of Five Candidates Suffice for a Majority* (`arXiv:2606.14666v1`).
+*An Exposition of Five Candidates Suffice for a Majority* (`arXiv:2606.14666v2`).
 
 ## Main declarations
 

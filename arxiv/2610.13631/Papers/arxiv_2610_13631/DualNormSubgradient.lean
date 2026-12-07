@@ -40,9 +40,8 @@ pairing identity (`inner_subgradDualNormPenalty_self`), exact subgradient inequa
 
 ## Source correspondence
 
-- `main.tex`, Section `\label{sec:dp_algorithm}` (lines 315–383),
-  Section `\label{sec:privacy}` (`\label{thm:composition}`, lines 484–511), and Appendix A.6
-  (`\label{app:proof_comp_theorem}`, lines 2084–2601).
+- `main.tex`, Section 4 (lines 315–383), Section 5 (Theorem 2, lines 484–511), and
+  Appendix A.6 (lines 2084–2601).
 
 ## Formalization Notes
 

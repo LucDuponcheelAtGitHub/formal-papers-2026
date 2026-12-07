@@ -1,5 +1,7 @@
 # Formalization of *Another Way to Lower the Bound for Distinct Squares*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes the results of Eitatsu Tomita and Tomohiro I, *"Another Way to Lower the Bound for Distinct Squares"* (`arXiv:2602.12711v1`), in Lean 4 (`v4.36.0`). All definitions and theorems live under `namespace Papers.arxiv_2602_12711` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with one sharp boundary adjustment to Lemma 10 documented in [Formalization Notes](#formalization-notes) below.
 
 ## Source & Attribution

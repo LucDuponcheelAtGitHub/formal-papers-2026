@@ -13,10 +13,13 @@ module
 
 public import Papers.arxiv_2609_17713.LPApprox
 public import Papers.arxiv_2609_17713.SecondDP
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Int.Interval
 
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -26,9 +29,9 @@ import Mathlib.Tactic.Ring
 # Color-by-Color FPTAS for the Colored Knapsack Problem
 
 This module formalizes Section 6 (Part B) of Ciccarelli and Furini (`arXiv:2609.17713v1`),
-defining the profit-scaled color-by-color approximation scheme (Algorithm 6.2
-`\label{alg:secondDP-fptas}`) and proving its feasibility and $(1 - \varepsilon)\mathrm{OPT}$
-approximation guarantee (Proposition 6.2 `\label{prop:secondDP}`) under standard Lean axioms.
+defining the profit-scaled color-by-color approximation scheme (Algorithm 6.2,
+`manuscript.tex:1047-1052`) and proving its feasibility and $(1 - \varepsilon)\mathrm{OPT}$
+approximation guarantee (Proposition 6.2, `manuscript.tex:1025-1121`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,21 +39,26 @@ approximation guarantee (Proposition 6.2 `\label{prop:secondDP}`) under standard
   `ColoredKnapsack.zMax`: profit scaling parameter $\lambda = \varepsilon \cdot \mathrm{LB} / n$,
   scaled profits $\hat p_i = \lfloor p_i / \lambda \rfloor$, and scaled profit window
   $[z_{\min}, z_{\max}]$.
-- `ColoredKnapsack.restrictedInnerDPList`, `ColoredKnapsack.restrictedInnerDPTable`,
+- `ColoredKnapsack.restrictedInnerDPList`, `ColoredKnapsack.restrictedInnerDPBacktrack`,
+  `ColoredKnapsack.restrictedInnerDPBacktrack_spec`, `ColoredKnapsack.restrictedInnerDPTable`,
   `ColoredKnapsack.restrictedAttainablePairs`, `ColoredKnapsack.restrictedOuterDPTable`,
+  `ColoredKnapsack.restrictedOuterDPBacktrack`, `ColoredKnapsack.restrictedOuterDPBacktrack_spec`,
   `ColoredKnapsack.restrictedTerminalStates`, `ColoredKnapsack.secondFPTAS`: profit-window and
-  capacity-pruned inner/outer DP tables and Algorithm 6.2.
+  capacity-pruned inner/outer DP tables, explicit backtracking, and Algorithm 6.2.
 - `ColoredKnapsack.secondFPTAS_isFeasible`, `ColoredKnapsack.secondFPTAS_approx_guarantee`:
-  feasibility and $(1 - \varepsilon)\mathrm{OPT}$ approximation guarantee (Proposition 6.2
-  `\label{prop:secondDP}`).
+  feasibility and $(1 - \varepsilon)\mathrm{OPT}$ approximation guarantee (Proposition 6.2,
+  `manuscript.tex:1025-1121`).
 
 ## Source correspondence
 
-- `\label{alg:secondDP-fptas}`, `\label{prop:secondDP}` (`manuscript.tex`, lines 1025–1121):
+- Section 6, Algorithm 6.2 (`manuscript.tex:1047-1052`), and Proposition 6.2
+  (`manuscript.tex:1025-1121`):
   `ColoredKnapsack.scaleFactor`, `ColoredKnapsack.secondFPTASScaledProfit`, `ColoredKnapsack.zMin`,
   `ColoredKnapsack.zMax`, `ColoredKnapsack.restrictedInnerDPList`,
+  `ColoredKnapsack.restrictedInnerDPBacktrack`, `ColoredKnapsack.restrictedInnerDPBacktrack_spec`,
   `ColoredKnapsack.restrictedInnerDPTable`, `ColoredKnapsack.restrictedAttainablePairs`,
-  `ColoredKnapsack.restrictedOuterDPTable`, `ColoredKnapsack.restrictedTerminalStates`,
+  `ColoredKnapsack.restrictedOuterDPTable`, `ColoredKnapsack.restrictedOuterDPBacktrack`,
+  `ColoredKnapsack.restrictedOuterDPBacktrack_spec`, `ColoredKnapsack.restrictedTerminalStates`,
   `ColoredKnapsack.secondFPTAS`, `ColoredKnapsack.secondFPTAS_isFeasible`,
   `ColoredKnapsack.secondFPTAS_approx_guarantee`.
 
@@ -59,7 +67,7 @@ approximation guarantee (Proposition 6.2 `\label{prop:secondDP}`) under standard
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17713
 
@@ -69,14 +77,31 @@ namespace ColoredKnapsack
 
 variable {n m : ℕ} (I : ColoredKnapsack n m)
 
+private theorem withTop_inf_lt_top_iff {α : Type*} {S : Finset α} {f : α → WithTop ℤ} :
+    S.inf f < ⊤ ↔ ∃ x ∈ S, f x < ⊤ := by
+  constructor
+  · intro h
+    rcases S.eq_empty_or_nonempty with rfl | hne
+    · simp at h
+    · obtain ⟨x, hx, hfx⟩ := Finset.exists_mem_eq_inf S hne f
+      exact ⟨x, hx, hfx ▸ h⟩
+  · rintro ⟨x, hx, hfx⟩
+    exact lt_of_le_of_lt (Finset.inf_le hx) hfx
+
+private theorem withTop_exists_eq_inf {α : Type*} {S : Finset α} {f : α → WithTop ℤ}
+    (h : S.inf f < ⊤) : ∃ x ∈ S, S.inf f = f x := by
+  obtain ⟨x, hx, _⟩ := withTop_inf_lt_top_iff.mp h
+  exact Finset.exists_mem_eq_inf S ⟨x, hx⟩ f
+
 /-! ### Profit Scaling and Restricted DP Tables -/
 
 /-- Scaling factor $\lambda = \varepsilon \cdot \mathrm{LB} / n$ in Algorithm 6.2. -/
-noncomputable def scaleFactor (_I : ColoredKnapsack n m) (LB : ℤ) (ε : ℝ) : ℝ :=
+@[expose] noncomputable def scaleFactor (_I : ColoredKnapsack n m) (LB : ℤ) (ε : ℝ) : ℝ :=
   ε * (LB : ℝ) / (n : ℝ)
 
 theorem scaleFactor_def (_I : ColoredKnapsack n m) (LB : ℤ) (ε : ℝ) :
-    _I.scaleFactor LB ε = ε * (LB : ℝ) / (n : ℝ) := rfl
+    _I.scaleFactor LB ε = ε * (LB : ℝ) / (n : ℝ) := by
+  unfold scaleFactor; rfl
 
 theorem scaleFactor_pos [NeZero n] {LB : ℤ} {ε : ℝ} (hLB : 0 < LB) (hε : 0 < ε) :
     0 < I.scaleFactor LB ε := by
@@ -86,14 +111,15 @@ theorem scaleFactor_pos [NeZero n] {LB : ℤ} {ε : ℝ} (hLB : 0 < LB) (hε : 0
   positivity
 
 /-- Scaled item profit $\hat p_i = \lfloor p_i / \lambda \rfloor$. -/
-noncomputable def secondFPTASScaledProfit (LB : ℤ) (ε : ℝ) (i : Fin n) : ℤ :=
+@[expose] noncomputable def secondFPTASScaledProfit (LB : ℤ) (ε : ℝ) (i : Fin n) : ℤ :=
   ⌊(I.profit i : ℝ) / I.scaleFactor LB ε⌋
 
 theorem secondFPTASScaledProfit_def (LB : ℤ) (ε : ℝ) (i : Fin n) :
-    I.secondFPTASScaledProfit LB ε i = ⌊(I.profit i : ℝ) / I.scaleFactor LB ε⌋ := rfl
+    I.secondFPTASScaledProfit LB ε i = ⌊(I.profit i : ℝ) / I.scaleFactor LB ε⌋ := by
+  unfold secondFPTASScaledProfit; rfl
 
 /-- Lower endpoint $z_{\min}$ of the scaled profit window $\mathcal{Z}$ in Algorithm 6.2. -/
-noncomputable def zMin [NeZero n] (LB : ℤ) (ε : ℝ) : ℤ :=
+@[expose] noncomputable def zMin [NeZero n] (LB : ℤ) (ε : ℝ) : ℤ :=
   if ∀ i : Fin n, 0 ≤ I.profit i then
     0
   else
@@ -102,10 +128,11 @@ noncomputable def zMin [NeZero n] (LB : ℤ) (ε : ℝ) : ℤ :=
 theorem zMin_def [NeZero n] (LB : ℤ) (ε : ℝ) :
     I.zMin LB ε =
       if ∀ i : Fin n, 0 ≤ I.profit i then 0
-      else ⌊-(n : ℝ) * (I.pMax : ℝ) / I.scaleFactor LB ε⌋ := rfl
+      else ⌊-(n : ℝ) * (I.pMax : ℝ) / I.scaleFactor LB ε⌋ := by
+  unfold zMin; rfl
 
 /-- Upper endpoint $z_{\max}$ of the scaled profit window $\mathcal{Z}$ in Algorithm 6.2. -/
-noncomputable def zMax [NeZero n] (LB : ℤ) (ε : ℝ) : ℤ :=
+@[expose] noncomputable def zMax [NeZero n] (LB : ℤ) (ε : ℝ) : ℤ :=
   if ∀ i : Fin n, 0 ≤ I.profit i then
     ⌈((3 * LB : ℤ) : ℝ) / I.scaleFactor LB ε⌉
   else
@@ -116,11 +143,12 @@ theorem zMax_def [NeZero n] (LB : ℤ) (ε : ℝ) :
       if ∀ i : Fin n, 0 ≤ I.profit i then
         ⌈((3 * LB : ℤ) : ℝ) / I.scaleFactor LB ε⌉
       else
-        ⌈(((3 * LB : ℤ) + (n : ℤ) * I.pMax : ℤ) : ℝ) / I.scaleFactor LB ε⌉ := rfl
+        ⌈(((3 * LB : ℤ) + (n : ℤ) * I.pMax : ℤ) : ℝ) / I.scaleFactor LB ε⌉ := by
+  unfold zMax; rfl
 
 /-- Restricted item-by-item inner DP retaining only states with profit in $[z_{\min}, z_{\max}]$
 and weight at most $b$. -/
-def restrictedInnerDPList (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
+@[expose] def restrictedInnerDPList (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
     List (Fin n) → ℕ → ℤ → WithTop ℤ
   | [], k, ζ =>
       if k = 0 ∧ ζ = 0 ∧ zMin ≤ 0 ∧ 0 ≤ zMax then (0 : ℤ) else ⊤
@@ -136,21 +164,20 @@ def restrictedInnerDPList (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
         if w ≤ (I.capacity : WithTop ℤ) then w else ⊤
       else ⊤
 
-theorem innerDPList_le_restrictedInnerDPList (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
-    ∀ (L : List (Fin n)) (k : ℕ) (ζ : ℤ),
-      I.innerDPList L k ζ ≤ I.restrictedInnerDPList zMin zMax L k ζ
-  | [], k, ζ => by
-      simp only [innerDPList, restrictedInnerDPList]
+theorem innerDPList_le_restrictedInnerDPList (I : ColoredKnapsack n m) (zMin zMax : ℤ)
+    (L : List (Fin n)) (k : ℕ) (ζ : ℤ) :
+    I.innerDPList L k ζ ≤ I.restrictedInnerDPList zMin zMax L k ζ := by
+  induction L generalizing k ζ with
+  | nil =>
+      simp only [innerDPList_nil, restrictedInnerDPList]
       split_ifs <;> simp_all
-  | i :: rest, k, ζ => by
-      simp only [innerDPList, restrictedInnerDPList]
+  | cons i rest ih =>
+      simp only [innerDPList_cons, restrictedInnerDPList]
       split_ifs <;>
         first
         | exact le_top
-        | exact min_le_min (I.innerDPList_le_restrictedInnerDPList zMin zMax rest k ζ) le_top
-        | exact min_le_min (I.innerDPList_le_restrictedInnerDPList zMin zMax rest k ζ)
-            (add_le_add_left
-              (I.innerDPList_le_restrictedInnerDPList zMin zMax rest (k - 1) (ζ - I.profit i)) _)
+        | exact min_le_min (ih k ζ) le_top
+        | exact min_le_min (ih k ζ) (add_le_add_left (ih (k - 1) (ζ - I.profit i)) _)
 
 theorem restrictedInnerDPList_le_of_subset (I : ColoredKnapsack n m) (zMin zMax : ℤ)
     {S : Finset (Fin n)}
@@ -226,21 +253,147 @@ theorem restrictedInnerDPList_le_of_subset (I : ColoredKnapsack n m) (zMin zMax 
         rw [ite_eq_left_iff.mpr fun hnot ↦ absurd (le_trans hmin_le hw_all) hnot]
         exact hmin_le
 
+/-- Explicit item-by-item restricted inner DP backtracking matching `restrictedInnerDPList`
+(Algorithm 6.2, `manuscript.tex:1047-1052`). -/
+@[expose] def restrictedInnerDPBacktrack (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
+    List (Fin n) → ℕ → ℤ → Finset (Fin n)
+  | [], _, _ => ∅
+  | i :: rest, k, ζ =>
+      if zMin ≤ ζ ∧ ζ ≤ zMax then
+        let target := I.restrictedInnerDPList zMin zMax (i :: rest) k ζ
+        let wNo := I.restrictedInnerDPList zMin zMax rest k ζ
+        let wYes :=
+          if 1 ≤ k then
+            I.restrictedInnerDPList zMin zMax rest (k - 1) (ζ - I.profit i) +
+              (I.weight i : WithTop ℤ)
+          else ⊤
+        if wNo = target then
+          I.restrictedInnerDPBacktrack zMin zMax rest k ζ
+        else if 1 ≤ k ∧ wYes = target then
+          insert i (I.restrictedInnerDPBacktrack zMin zMax rest (k - 1) (ζ - I.profit i))
+        else ∅
+      else ∅
+
+theorem restrictedInnerDPBacktrack_spec (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
+    ∀ (L : List (Fin n)), L.Nodup → ∀ (k : ℕ) (ζ : ℤ),
+      I.restrictedInnerDPList zMin zMax L k ζ < ⊤ →
+      I.restrictedInnerDPBacktrack zMin zMax L k ζ ⊆ L.toFinset ∧
+        (I.restrictedInnerDPBacktrack zMin zMax L k ζ).card = k ∧
+        I.totalProfit (I.restrictedInnerDPBacktrack zMin zMax L k ζ) = ζ ∧
+        (I.totalWeight (I.restrictedInnerDPBacktrack zMin zMax L k ζ) : WithTop ℤ) ≤
+          I.restrictedInnerDPList zMin zMax L k ζ
+  | [], _, k, ζ, hlt => by
+      simp only [restrictedInnerDPList] at hlt
+      by_cases h : k = 0 ∧ ζ = 0 ∧ zMin ≤ 0 ∧ 0 ≤ zMax
+      · rcases h with ⟨rfl, rfl, hz1, hz2⟩
+        simp [restrictedInnerDPBacktrack, restrictedInnerDPList, hz1, hz2]
+      · simp [h] at hlt
+  | i :: rest, hnodup, k, ζ, hlt => by
+      rw [List.nodup_cons] at hnodup
+      rcases hnodup with ⟨hi_not_mem, hrest_nodup⟩
+      have hi_not_fin : i ∉ rest.toFinset := by simpa using hi_not_mem
+      have ih := I.restrictedInnerDPBacktrack_spec zMin zMax rest hrest_nodup
+      have hz : zMin ≤ ζ ∧ ζ ≤ zMax := by
+        by_contra hnot
+        simp only [restrictedInnerDPList, hnot, ↓reduceIte] at hlt
+        exact lt_irrefl (⊤ : WithTop ℤ) hlt
+      let target := I.restrictedInnerDPList zMin zMax (i :: rest) k ζ
+      let wNo := I.restrictedInnerDPList zMin zMax rest k ζ
+      let wYes :=
+        if 1 ≤ k then
+          I.restrictedInnerDPList zMin zMax rest (k - 1) (ζ - I.profit i) +
+            (I.weight i : WithTop ℤ)
+        else ⊤
+      have hw_cap : min wNo wYes ≤ (I.capacity : WithTop ℤ) := by
+        by_contra hnot
+        have htop : target = ⊤ := by
+          dsimp only [target, wNo, wYes]
+          rw [restrictedInnerDPList, ite_eq_left hz, ite_eq_right hnot]
+        exact lt_irrefl (⊤ : WithTop ℤ) (htop ▸ hlt)
+      have htarget_eq : target = min wNo wYes := by
+        dsimp only [target, wNo, wYes]
+        rw [restrictedInnerDPList, ite_eq_left hz, ite_eq_left hw_cap]
+      simp only [restrictedInnerDPBacktrack, hz]
+      change (if wNo = target then
+          I.restrictedInnerDPBacktrack zMin zMax rest k ζ
+        else if 1 ≤ k ∧ wYes = target then
+          insert i (I.restrictedInnerDPBacktrack zMin zMax rest (k - 1) (ζ - I.profit i))
+        else ∅) |> fun S ↦
+          S ⊆ (i :: rest).toFinset ∧ S.card = k ∧ I.totalProfit S = ζ ∧
+            (I.totalWeight S : WithTop ℤ) ≤ target
+      by_cases heq : wNo = target
+      · simp only [heq, ↓reduceIte]
+        have hlt_rest : wNo < ⊤ := heq ▸ hlt
+        obtain ⟨hsub, hcard, hprof, hw⟩ := ih k ζ hlt_rest
+        refine ⟨Finset.Subset.trans hsub ?_, hcard, hprof, ?_⟩
+        · simp
+        · rw [← heq]
+          exact hw
+      · have hwYes_eq : wYes = target := by
+          rw [htarget_eq]
+          rcases min_choice wNo wYes with h1 | h2
+          · exact absurd (h1.symm.trans htarget_eq.symm) heq
+          · exact h2.symm
+        have hk : 1 ≤ k := by
+          by_contra hk_not
+          have htop : wYes = ⊤ := ite_eq_right hk_not
+          rw [hwYes_eq] at htop
+          exact lt_irrefl (⊤ : WithTop ℤ) (htop ▸ hlt)
+        simp only [heq, hk, hwYes_eq, and_self, ↓reduceIte]
+        have hb_eq :
+            target =
+              I.restrictedInnerDPList zMin zMax rest (k - 1) (ζ - I.profit i) +
+                (I.weight i : WithTop ℤ) := by
+          simpa [wYes, hk] using hwYes_eq.symm
+        have hlt_rest : I.restrictedInnerDPList zMin zMax rest (k - 1) (ζ - I.profit i) < ⊤ := by
+          by_contra htop
+          rw [not_lt, top_le_iff] at htop
+          have htop' : target = ⊤ := by
+            rw [hb_eq, htop]
+            simp
+          exact lt_irrefl (⊤ : WithTop ℤ) (htop' ▸ hlt)
+        obtain ⟨hsub, hcard, hprof, hw⟩ := ih (k - 1) (ζ - I.profit i) hlt_rest
+        have hiS : i ∉ I.restrictedInnerDPBacktrack zMin zMax rest (k - 1) (ζ - I.profit i) :=
+          fun hi ↦ hi_not_fin (hsub hi)
+        refine ⟨?_, ?_, ?_, ?_⟩
+        · intro x hx
+          rcases Finset.mem_insert.mp hx with rfl | hx'
+          · simp
+          · simp [List.toFinset_cons, hsub hx']
+        · rw [Finset.card_insert_of_notMem hiS, hcard]
+          omega
+        · rw [I.totalProfit_insert hiS, hprof]
+          ring
+        · have hw_ins :
+              (I.totalWeight
+                (insert i
+                  (I.restrictedInnerDPBacktrack zMin zMax rest (k - 1) (ζ - I.profit i))) :
+                WithTop ℤ) =
+                (I.totalWeight
+                  (I.restrictedInnerDPBacktrack zMin zMax rest (k - 1) (ζ - I.profit i)) :
+                  WithTop ℤ) +
+                  (I.weight i : WithTop ℤ) := by
+            rw [I.totalWeight_insert hiS, add_comm]
+            rfl
+          rw [hw_ins, hb_eq]
+          exact add_le_add_left hw _
+
 /-- Restricted inner DP table for color $c$. -/
-def restrictedInnerDPTable (zMin zMax : ℤ) (c : Fin m) (k : ℕ) (ζ : ℤ) : WithTop ℤ :=
+@[expose] def restrictedInnerDPTable (zMin zMax : ℤ) (c : Fin m) (k : ℕ) (ζ : ℤ) : WithTop ℤ :=
   I.restrictedInnerDPList zMin zMax ((I.colorClass c).sort (· ≤ ·)) k ζ
 
 theorem innerDPTable_le_restrictedInnerDPTable (zMin zMax : ℤ) (c : Fin m) (k : ℕ) (ζ : ℤ) :
-    I.innerDPTable c k ζ ≤ I.restrictedInnerDPTable zMin zMax c k ζ :=
-  I.innerDPList_le_restrictedInnerDPList zMin zMax _ k ζ
+    I.innerDPTable c k ζ ≤ I.restrictedInnerDPTable zMin zMax c k ζ := by
+  rw [innerDPTable_def]
+  exact I.innerDPList_le_restrictedInnerDPList zMin zMax _ k ζ
 
 /-- Restricted attainable pairs $\mathcal{S}_c$ within $[z_{\min}, z_{\max}]$ and weight $\le b$. -/
-def restrictedAttainablePairs (zMin zMax : ℤ) (c : Fin m) : Finset (ℕ × ℤ) :=
+@[expose] def restrictedAttainablePairs (zMin zMax : ℤ) (c : Fin m) : Finset (ℕ × ℤ) :=
   (Finset.Iic (I.colorClass c).card ×ˢ Finset.Icc zMin zMax).filter fun p ↦
     I.restrictedInnerDPTable zMin zMax c p.1 p.2 ≤ (I.capacity : WithTop ℤ)
 
 /-- Restricted outer DP table over color stages $c \in \{0, \dots, m\}$. -/
-def restrictedOuterDPTable (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
+@[expose] def restrictedOuterDPTable (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
     ℕ → ℕ → ℕ → ℤ → WithTop ℤ
   | 0, t, d, z =>
       if t = 0 ∧ d = 0 ∧ z = 0 ∧ zMin ≤ 0 ∧ 0 ≤ zMax then (0 : ℤ) else ⊤
@@ -261,51 +414,288 @@ theorem outerDPTable_le_restrictedOuterDPTable (I : ColoredKnapsack n m) (zMin z
     ∀ (c t d : ℕ) (z : ℤ),
       I.outerDPTable c t d z ≤ I.restrictedOuterDPTable zMin zMax c t d z
   | 0, t, d, z => by
-      simp only [outerDPTable, restrictedOuterDPTable]
+      simp only [outerDPTable_zero, restrictedOuterDPTable]
       split_ifs <;> simp_all
   | c + 1, t, d, z => by
-      simp only [outerDPTable, restrictedOuterDPTable]
+      simp only [restrictedOuterDPTable]
       split_ifs with hc hz hw
       · apply Finset.le_inf
         rintro ⟨⟨t', d'⟩, ⟨k, ζ⟩⟩ hq
         simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Iic,
           restrictedAttainablePairs, Finset.mem_Icc] at hq
-        rcases hq with ⟨⟨⟨ht', hd'⟩, ⟨⟨hk, _⟩, hp_lt⟩⟩, ht_eq, hd_eq⟩
+        rcases hq with ⟨⟨⟨_, _⟩, ⟨⟨hk, _⟩, hp_lt⟩⟩, ht_eq, hd_eq⟩
         have hp_att : (k, ζ) ∈ I.attainablePairs ⟨c, hc⟩ := by
           rw [mem_attainablePairs_iff, ← I.innerDPTable_eq_innerDPExact]
           exact ⟨hk, lt_of_le_of_lt (I.innerDPTable_le_restrictedInnerDPTable zMin zMax ⟨c, hc⟩ k ζ)
             (lt_of_le_of_lt hp_lt (WithTop.coe_lt_top _))⟩
-        have hmem : ((t', d'), (k, ζ)) ∈
-            ((Finset.Iic t ×ˢ Finset.Iic d) ×ˢ I.attainablePairs ⟨c, hc⟩).filter
-              fun q ↦ q.1.1 + q.2.1 = t ∧ max q.1.2 q.2.1 = d := by
-          simp [ht', hd', hp_att, ht_eq, hd_eq]
-        exact le_trans (Finset.inf_le hmem)
+        have hstep := I.outerDPTable_succ_le_transition hc (t' := t') (d' := d')
+          (z' := z - ζ) hp_att
+        rw [ht_eq, hd_eq, sub_add_cancel] at hstep
+        exact le_trans hstep
           (add_le_add (I.outerDPTable_le_restrictedOuterDPTable zMin zMax c t' d' (z - ζ))
             (I.innerDPTable_le_restrictedInnerDPTable zMin zMax ⟨c, hc⟩ k ζ))
       · exact le_top
       · exact le_top
-      · exact I.outerDPTable_le_restrictedOuterDPTable zMin zMax c t d z
+      · rw [I.outerDPTable_succ_of_not_lt hc]
+        exact I.outerDPTable_le_restrictedOuterDPTable zMin zMax c t d z
+
+/-- Explicit outer DP backtracking matching `restrictedOuterDPTable`
+(Algorithm 6.2, `manuscript.tex:1047-1052`). -/
+@[expose] def restrictedOuterDPBacktrack (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
+    ℕ → ℕ → ℕ → ℤ → Finset (Fin n)
+  | 0, _, _, _ => ∅
+  | c + 1, t, d, z =>
+      if hc : c < m then
+        if zMin ≤ z ∧ z ≤ zMax then
+          let cands : List (ℕ × ℕ × ℕ × ℤ) :=
+            (List.range (t + 1)).flatMap fun t' ↦
+              (List.range (d + 1)).flatMap fun d' ↦
+                (List.range ((I.colorClass ⟨c, hc⟩).card + 1)).flatMap fun k ↦
+                  ((List.range (zMax + 1 - zMin).toNat).map
+                      fun r : ℕ ↦ zMin + (r : ℤ)).map fun ζ ↦ (t', d', k, ζ)
+          match cands.find? fun q ↦
+              let (t', d', k, ζ) := q
+              decide (t' + k = t ∧ max d' k = d ∧
+                I.restrictedInnerDPTable zMin zMax ⟨c, hc⟩ k ζ ≤ (I.capacity : WithTop ℤ) ∧
+                I.restrictedOuterDPTable zMin zMax c t' d' (z - ζ) +
+                  I.restrictedInnerDPTable zMin zMax ⟨c, hc⟩ k ζ =
+                  I.restrictedOuterDPTable zMin zMax (c + 1) t d z) with
+          | some (t', d', k, ζ) =>
+              I.restrictedOuterDPBacktrack zMin zMax c t' d' (z - ζ) ∪
+                I.restrictedInnerDPBacktrack zMin zMax
+                  ((I.colorClass ⟨c, hc⟩).sort (· ≤ ·)) k ζ
+          | none => ∅
+        else ∅
+      else
+        I.restrictedOuterDPBacktrack zMin zMax c t d z
+
+theorem restrictedOuterDPBacktrack_spec (I : ColoredKnapsack n m) (zMin zMax : ℤ) :
+    ∀ {c : ℕ}, c ≤ m → ∀ (t d : ℕ) (z : ℤ),
+      I.restrictedOuterDPTable zMin zMax c t d z < ⊤ →
+      (∀ i ∈ I.restrictedOuterDPBacktrack zMin zMax c t d z, (I.color i).val < c) ∧
+        (I.restrictedOuterDPBacktrack zMin zMax c t d z).card = t ∧
+        I.maxColorCount (I.restrictedOuterDPBacktrack zMin zMax c t d z) = d ∧
+        I.totalProfit (I.restrictedOuterDPBacktrack zMin zMax c t d z) = z ∧
+        (I.totalWeight (I.restrictedOuterDPBacktrack zMin zMax c t d z) : WithTop ℤ) ≤
+          I.restrictedOuterDPTable zMin zMax c t d z
+  | 0, _, t, d, z, hlt => by
+      simp only [restrictedOuterDPTable] at hlt
+      by_cases h : t = 0 ∧ d = 0 ∧ z = 0 ∧ zMin ≤ 0 ∧ 0 ≤ zMax
+      · rcases h with ⟨rfl, rfl, rfl, hz1, hz2⟩
+        simp [restrictedOuterDPBacktrack, restrictedOuterDPTable, hz1, hz2]
+      · simp [h] at hlt
+  | c + 1, hc_le, t, d, z, hlt => by
+      have hc : c < m := Nat.lt_of_succ_le hc_le
+      have ih := I.restrictedOuterDPBacktrack_spec zMin zMax (Nat.le_of_lt hc)
+      have hz : zMin ≤ z ∧ z ≤ zMax := by
+        by_contra hnot
+        simp only [restrictedOuterDPTable, hc, ↓reduceDIte, hnot, ↓reduceIte] at hlt
+        exact lt_irrefl (⊤ : WithTop ℤ) hlt
+      let w := (((Finset.Iic t ×ˢ Finset.Iic d) ×ˢ
+          I.restrictedAttainablePairs zMin zMax ⟨c, hc⟩).filter fun q ↦
+            q.1.1 + q.2.1 = t ∧ max q.1.2 q.2.1 = d).inf fun q ↦
+          I.restrictedOuterDPTable zMin zMax c q.1.1 q.1.2 (z - q.2.2) +
+            I.restrictedInnerDPTable zMin zMax ⟨c, hc⟩ q.2.1 q.2.2
+      have hw_cap : w ≤ (I.capacity : WithTop ℤ) := by
+        by_contra hnot
+        have htop : I.restrictedOuterDPTable zMin zMax (c + 1) t d z = ⊤ := by
+          rw [restrictedOuterDPTable, dite_eq_left hc, ite_eq_left hz]
+          exact ite_eq_right hnot
+        exact lt_irrefl (⊤ : WithTop ℤ) (htop ▸ hlt)
+      have htable_eq : I.restrictedOuterDPTable zMin zMax (c + 1) t d z = w := by
+        rw [restrictedOuterDPTable, dite_eq_left hc, ite_eq_left hz]
+        exact ite_eq_left hw_cap
+      have htable_lt : w < ⊤ := lt_of_le_of_lt hw_cap (WithTop.coe_lt_top _)
+      obtain ⟨⟨⟨t', d'⟩, ⟨k, ζ⟩⟩, hq_mem, hq_eq⟩ := withTop_exists_eq_inf htable_lt
+      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Iic,
+        restrictedAttainablePairs, Finset.mem_Icc] at hq_mem
+      rcases hq_mem with ⟨⟨⟨ht', hd'⟩, ⟨⟨hk, hζ_lo, hζ_hi⟩, hinner_cap⟩⟩, ht_eq, hd_eq⟩
+      let cands : List (ℕ × ℕ × ℕ × ℤ) :=
+        (List.range (t + 1)).flatMap fun t' ↦
+          (List.range (d + 1)).flatMap fun d' ↦
+            (List.range ((I.colorClass ⟨c, hc⟩).card + 1)).flatMap fun k ↦
+              ((List.range (zMax + 1 - zMin).toNat).map
+                  fun r : ℕ ↦ zMin + (r : ℤ)).map fun ζ ↦ (t', d', k, ζ)
+      let pred : ℕ × ℕ × ℕ × ℤ → Bool := fun q ↦
+        let (t', d', k, ζ) := q
+        decide (t' + k = t ∧ max d' k = d ∧
+          I.restrictedInnerDPTable zMin zMax ⟨c, hc⟩ k ζ ≤ (I.capacity : WithTop ℤ) ∧
+          I.restrictedOuterDPTable zMin zMax c t' d' (z - ζ) +
+            I.restrictedInnerDPTable zMin zMax ⟨c, hc⟩ k ζ =
+            I.restrictedOuterDPTable zMin zMax (c + 1) t d z)
+      let r : ℕ := (ζ - zMin).toNat
+      have hr_coe : (r : ℤ) = ζ - zMin := Int.toNat_of_nonneg (by omega)
+      have hz_span : ((zMax + 1 - zMin).toNat : ℤ) = zMax + 1 - zMin :=
+        Int.toNat_of_nonneg (by omega)
+      have hr_lt : r < (zMax + 1 - zMin).toNat := by omega
+      have hcands_mem : (t', d', k, ζ) ∈ cands := by
+        simp only [cands, List.mem_flatMap, List.mem_map, List.mem_range]
+        exact ⟨t', Nat.lt_succ_of_le ht', d', Nat.lt_succ_of_le hd',
+          k, Nat.lt_succ_of_le hk, ζ, ⟨r, hr_lt, by omega⟩, rfl⟩
+      have hpred_mem : pred (t', d', k, ζ) = true := by
+        simp only [pred, decide_eq_true_eq]
+        exact ⟨ht_eq, hd_eq, hinner_cap, htable_eq.symm ▸ hq_eq.symm⟩
+      simp only [restrictedOuterDPBacktrack, hc, ↓reduceDIte, hz]
+      change (match cands.find? pred with
+        | some (t', d', k, ζ) =>
+            I.restrictedOuterDPBacktrack zMin zMax c t' d' (z - ζ) ∪
+              I.restrictedInnerDPBacktrack zMin zMax
+                ((I.colorClass ⟨c, hc⟩).sort (· ≤ ·)) k ζ
+        | none => ∅) |> fun S ↦
+          (∀ i ∈ S, (I.color i).val < c + 1) ∧ S.card = t ∧ I.maxColorCount S = d ∧
+            I.totalProfit S = z ∧
+            (I.totalWeight S : WithTop ℤ) ≤ I.restrictedOuterDPTable zMin zMax (c + 1) t d z
+      cases hfind : cands.find? pred with
+      | none =>
+          exfalso
+          have hnone := List.find?_eq_none.mp hfind (t', d', k, ζ) hcands_mem
+          exact hnone hpred_mem
+      | some q =>
+          rcases q with ⟨t0, d0, k0, ζ0⟩
+          have hq_pred := List.find?_some hfind
+          simp only [pred, decide_eq_true_eq] at hq_pred
+          rcases hq_pred with ⟨ht_eq0, hd_eq0, hinner_cap0, hsum_eq0⟩
+          have hinner_lt0 : I.restrictedInnerDPTable zMin zMax ⟨c, hc⟩ k0 ζ0 < ⊤ :=
+            lt_of_le_of_lt hinner_cap0 (WithTop.coe_lt_top _)
+          have houter_lt0 : I.restrictedOuterDPTable zMin zMax c t0 d0 (z - ζ0) < ⊤ := by
+            by_contra htop
+            rw [not_lt, top_le_iff] at htop
+            rw [htop] at hsum_eq0
+            simp only [WithTop.top_add] at hsum_eq0
+            rw [← hsum_eq0] at hlt
+            exact lt_irrefl (⊤ : WithTop ℤ) hlt
+          obtain ⟨hcol_prev, hcard_prev, hmax_prev, hprof_prev, hw_prev⟩ :=
+            ih t0 d0 (z - ζ0) houter_lt0
+          obtain ⟨hsub_cur, hcard_cur, hprof_cur, hw_cur⟩ :=
+            I.restrictedInnerDPBacktrack_spec zMin zMax
+              ((I.colorClass ⟨c, hc⟩).sort (· ≤ ·)) (Finset.sort_nodup _ _) k0 ζ0 hinner_lt0
+          rw [Finset.sort_toFinset] at hsub_cur
+          let S_prev := I.restrictedOuterDPBacktrack zMin zMax c t0 d0 (z - ζ0)
+          let S_cur :=
+            I.restrictedInnerDPBacktrack zMin zMax ((I.colorClass ⟨c, hc⟩).sort (· ≤ ·)) k0 ζ0
+          change (∀ i ∈ S_prev ∪ S_cur, (I.color i).val < c + 1) ∧
+            (S_prev ∪ S_cur).card = t ∧ I.maxColorCount (S_prev ∪ S_cur) = d ∧
+            I.totalProfit (S_prev ∪ S_cur) = z ∧
+            (I.totalWeight (S_prev ∪ S_cur) : WithTop ℤ) ≤
+              I.restrictedOuterDPTable zMin zMax (c + 1) t d z
+          have hdisj : Disjoint S_prev S_cur := by
+            rw [Finset.disjoint_left]
+            intro i hi1 hi2
+            have h1 := hcol_prev i hi1
+            have h2 : (I.color i).val = c :=
+              congrArg Fin.val (I.mem_colorClass_iff.mp (hsub_cur hi2))
+            omega
+          have hcc_self : I.colorCount (S_prev ∪ S_cur) ⟨c, hc⟩ = k0 := by
+            have hinter : (S_prev ∪ S_cur) ∩ I.colorClass ⟨c, hc⟩ = S_cur := by
+              ext i
+              simp only [Finset.mem_inter, Finset.mem_union, I.mem_colorClass_iff]
+              constructor
+              · rintro ⟨hi1 | hi2, hcol⟩
+                · exact absurd (congrArg Fin.val hcol) (Nat.ne_of_lt (hcol_prev i hi1))
+                · exact hi2
+              · intro hi2
+                exact ⟨Or.inr hi2, I.mem_colorClass_iff.mp (hsub_cur hi2)⟩
+            rw [colorCount_def, hinter, hcard_cur]
+          have hcc_prev_self : I.colorCount S_prev ⟨c, hc⟩ = 0 := by
+            rw [colorCount_def, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+            intro i hi
+            simp only [Finset.mem_inter, I.mem_colorClass_iff] at hi
+            exact absurd (congrArg Fin.val hi.2) (Nat.ne_of_lt (hcol_prev i hi.1))
+          have hcc_ne : ∀ j : Fin m, j ≠ ⟨c, hc⟩ →
+              I.colorCount (S_prev ∪ S_cur) j = I.colorCount S_prev j := by
+            intro j hj
+            have hinter : (S_prev ∪ S_cur) ∩ I.colorClass j = S_prev ∩ I.colorClass j := by
+              ext i
+              simp only [Finset.mem_inter, Finset.mem_union, I.mem_colorClass_iff]
+              constructor
+              · rintro ⟨hi1 | hi2, hcol⟩
+                · exact ⟨hi1, hcol⟩
+                · exact absurd ((I.mem_colorClass_iff.mp (hsub_cur hi2)).symm.trans hcol) hj.symm
+              · rintro ⟨hi1, hcol⟩
+                exact ⟨Or.inl hi1, hcol⟩
+            rw [colorCount_def, colorCount_def, hinter]
+          refine ⟨?_, ?_, ?_, ?_, ?_⟩
+          · intro i hi
+            rcases Finset.mem_union.mp hi with hi1 | hi2
+            · exact Nat.lt_succ_of_lt (hcol_prev i hi1)
+            · have h2 : (I.color i).val = c :=
+                congrArg Fin.val (I.mem_colorClass_iff.mp (hsub_cur hi2))
+              omega
+          · rw [Finset.card_union_of_disjoint hdisj, hcard_prev, hcard_cur, ht_eq0]
+          · rw [← hd_eq0, ← hmax_prev]
+            apply le_antisymm
+            · rw [maxColorCount_le_iff]
+              intro j
+              by_cases hj : j = ⟨c, hc⟩
+              · subst hj
+                rw [hcc_self]
+                exact le_max_right _ _
+              · rw [hcc_ne j hj]
+                exact le_trans (I.colorCount_le_maxColorCount S_prev j) (le_max_left _ _)
+            · apply max_le
+              · rw [maxColorCount_le_iff]
+                intro j
+                by_cases hj : j = ⟨c, hc⟩
+                · subst hj
+                  rw [hcc_prev_self]
+                  exact Nat.zero_le _
+                · rw [← hcc_ne j hj]
+                  exact I.colorCount_le_maxColorCount (S_prev ∪ S_cur) j
+              · rw [← hcc_self]
+                exact I.colorCount_le_maxColorCount (S_prev ∪ S_cur) ⟨c, hc⟩
+          · rw [totalProfit_def, Finset.sum_union hdisj, ← totalProfit_def, ← totalProfit_def,
+              hprof_prev, hprof_cur]
+            ring
+          · have hw_union : (I.totalWeight (S_prev ∪ S_cur) : WithTop ℤ) =
+                (I.totalWeight S_prev : WithTop ℤ) + (I.totalWeight S_cur : WithTop ℤ) := by
+              rw [totalWeight_def, Finset.sum_union hdisj, ← totalWeight_def, ← totalWeight_def]
+              rfl
+            rw [hw_union, ← hsum_eq0]
+            exact add_le_add hw_prev hw_cur
 
 /-- Feasible terminal states at stage $m$ of the restricted outer DP. -/
-def restrictedTerminalStates (zMin zMax : ℤ) : Finset (ℕ × ℕ × ℤ) :=
+@[expose] def restrictedTerminalStates (zMin zMax : ℤ) : Finset (ℕ × ℕ × ℤ) :=
   (Finset.Iic n ×ˢ (Finset.Iic n ×ˢ Finset.Icc zMin zMax)).filter fun s ↦
     2 * s.2.1 ≤ s.1 + 1 ∧
       I.restrictedOuterDPTable zMin zMax m s.1 s.2.1 s.2.2 ≤ (I.capacity : WithTop ℤ)
 
-/-- Feasible subset $\hat S \subseteq \mathcal{I}$ returned by Algorithm 6.2: runs the
-restricted inner and outer DPs on scaled profits
+/-- Feasible subset $\hat S \subseteq \mathcal{I}$ returned by Algorithm 6.2
+(`manuscript.tex:1047-1052`): runs the restricted inner and outer DPs on scaled profits
 $\hat p_i = \lfloor p_i / \lambda \rfloor$ within $[z_{\min}, z_{\max}]$ and capacity $b$,
-and recovers a feasible subset achieving the maximum retained scaled profit level. -/
-noncomputable def secondFPTAS [NeZero n] (LB : ℤ) (ε : ℝ) : Finset (Fin n) :=
+and recovers a feasible subset achieving the maximum retained scaled profit level via explicit
+outer and inner backtracking. -/
+@[expose] noncomputable def secondFPTAS [NeZero n] (LB : ℤ) (ε : ℝ) : Finset (Fin n) :=
   let I' := I.withProfit (I.secondFPTASScaledProfit LB ε)
   let terms := I'.restrictedTerminalStates (I.zMin LB ε) (I.zMax LB ε)
   if hne : terms.Nonempty then
     let zBest := (terms.image fun s ↦ s.2.2).max' (hne.image _)
-    let cands := I.feasibleSubsets.filter fun S ↦ I'.totalProfit S = zBest
-    if hcands : cands.Nonempty then
-      Classical.choose hcands
-    else ∅
+    let cands : List (ℕ × ℕ) :=
+      (List.range (n + 1)).flatMap fun t ↦
+        (List.range (n + 1)).map fun d ↦ (t, d)
+    match cands.find? fun td ↦
+        decide (2 * td.2 ≤ td.1 + 1 ∧
+          I'.restrictedOuterDPTable (I.zMin LB ε) (I.zMax LB ε) m td.1 td.2 zBest ≤
+            (I'.capacity : WithTop ℤ)) with
+    | some (t, d) => I'.restrictedOuterDPBacktrack (I.zMin LB ε) (I.zMax LB ε) m t d zBest
+    | none => ∅
   else ∅
+
+theorem secondFPTAS_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.secondFPTAS LB ε =
+      (let I' := I.withProfit (I.secondFPTASScaledProfit LB ε)
+      let terms := I'.restrictedTerminalStates (I.zMin LB ε) (I.zMax LB ε)
+      if hne : terms.Nonempty then
+        let zBest := (terms.image fun s ↦ s.2.2).max' (hne.image _)
+        let cands : List (ℕ × ℕ) :=
+          (List.range (n + 1)).flatMap fun t ↦
+            (List.range (n + 1)).map fun d ↦ (t, d)
+        match cands.find? fun td ↦
+            decide (2 * td.2 ≤ td.1 + 1 ∧
+              I'.restrictedOuterDPTable (I.zMin LB ε) (I.zMax LB ε) m td.1 td.2 zBest ≤
+                (I'.capacity : WithTop ℤ)) with
+        | some (t, d) => I'.restrictedOuterDPBacktrack (I.zMin LB ε) (I.zMax LB ε) m t d zBest
+        | none => ∅
+      else ∅) := rfl
 
 /-! ### Approximation Guarantee -/
 
@@ -339,7 +729,7 @@ private theorem scaleFactor_lt_pMax [NeZero n] {LB : ℤ} {ε : ℝ}
     linarith
   nlinarith
 
-private theorem scaleFactor_mul_secondFPTASScaledProfit_bounds [NeZero n] {LB : ℤ} {ε : ℝ}
+theorem scaleFactor_mul_secondFPTASScaledProfit_bounds [NeZero n] {LB : ℤ} {ε : ℝ}
     (hLB : 0 < LB) (hε : 0 < ε) (S : Finset (Fin n)) :
     I.scaleFactor LB ε * ((I.withProfit (I.secondFPTASScaledProfit LB ε)).totalProfit S : ℝ) ≤
       (I.totalProfit S : ℝ) ∧
@@ -361,7 +751,7 @@ private theorem scaleFactor_mul_secondFPTASScaledProfit_bounds [NeZero n] {LB : 
     rw [mul_add, mul_one] at hfl
     linarith
 
-private theorem secondFPTASScaledProfit_subset_opt_in_window [NeZero n] {LB : ℤ} {ε : ℝ}
+theorem secondFPTASScaledProfit_subset_opt_in_window [NeZero n] {LB : ℤ} {ε : ℝ}
     (hrange : I.HasBoundedProfitRange) (hLB_lo : I.pMax ≤ LB) (hLB_hi : LB ≤ I.opt)
     (hUB : I.opt ≤ 3 * LB) (hε_pos : 0 < ε) (hε_lt : ε < 1)
     {Sstar : Finset (Fin n)} (hopt : I.IsOptimal Sstar)
@@ -660,16 +1050,13 @@ private theorem restrictedOuterDPTable_le_of_subset (I : ColoredKnapsack n m) (z
       rw [ite_eq_left_iff.mpr fun hnot ↦ absurd (le_trans hinf_le hw_all) hnot]
       exact hinf_le
 
-private theorem secondFPTAS_terminal_and_cands [NeZero n] {LB : ℤ} {ε : ℝ}
+private theorem secondFPTAS_spec [NeZero n] {LB : ℤ} {ε : ℝ}
     (hrange : I.HasBoundedProfitRange) (hLB_lo : I.pMax ≤ LB) (hLB_hi : LB ≤ I.opt)
     (hUB : I.opt ≤ 3 * LB) (hε_pos : 0 < ε) (hε_lt : ε < 1)
     {Sstar : Finset (Fin n)} (hopt : I.IsOptimal Sstar) :
     let I' := I.withProfit (I.secondFPTASScaledProfit LB ε)
-    let terms := I'.restrictedTerminalStates (I.zMin LB ε) (I.zMax LB ε)
-    ∃ (hne : terms.Nonempty),
-      (Sstar.card, I.maxColorCount Sstar, I'.totalProfit Sstar) ∈ terms ∧
-      (I.feasibleSubsets.filter fun S ↦
-        I'.totalProfit S = (terms.image fun s ↦ s.2.2).max' (hne.image _)).Nonempty := by
+    I.IsFeasible (I.secondFPTAS LB ε) ∧
+      I'.totalProfit Sstar ≤ I'.totalProfit (I.secondFPTAS LB ε) := by
   dsimp only
   let I' := I.withProfit (I.secondFPTASScaledProfit LB ε)
   let terms := I'.restrictedTerminalStates (I.zMin LB ε) (I.zMax LB ε)
@@ -692,22 +1079,70 @@ private theorem secondFPTAS_terminal_and_cands [NeZero n] {LB : ℤ} {ε : ℝ}
     exact ⟨⟨hcard_le, hmax_le, hwin Sstar (Finset.Subset.refl Sstar)⟩, hopt.1.2,
       le_trans houter (WithTop.coe_le_coe.mpr hopt.1.1)⟩
   have hne : terms.Nonempty := ⟨_, hterm_mem⟩
-  refine ⟨hne, hterm_mem, ?_⟩
   let zBest := (terms.image fun s ↦ s.2.2).max' (hne.image _)
+  have hmem_img : I'.totalProfit Sstar ∈ terms.image (fun s ↦ s.2.2) :=
+    Finset.mem_image.mpr ⟨_, hterm_mem, rfl⟩
+  have hzBest_ge : I'.totalProfit Sstar ≤ zBest :=
+    Finset.le_max' _ _ hmem_img
   obtain ⟨s, hs_mem, hs_eq⟩ :=
     Finset.mem_image.mp ((terms.image fun s ↦ s.2.2).max'_mem (hne.image _))
-  simp only [terms, restrictedTerminalStates, Finset.mem_filter] at hs_mem
-  have houter_exact : I'.outerDPTable m s.1 s.2.1 s.2.2 ≤ (I'.capacity : WithTop ℤ) :=
-    le_trans (I'.outerDPTable_le_restrictedOuterDPTable _ _ m s.1 s.2.1 s.2.2) hs_mem.2.2
-  obtain ⟨S_cand, hcard, hmax, hprof, hw_cand⟩ := I'.exists_subset_of_outerDPTable_le houter_exact
-  have hfeas_cand : I.IsFeasible S_cand := by
-    refine ⟨hw_cand, ?_⟩
-    rw [isColorFeasible_iff]
-    change 2 * I'.maxColorCount S_cand ≤ S_cand.card + 1
-    rw [hmax, hcard]
-    exact hs_mem.2.1
-  exact ⟨S_cand, Finset.mem_filter.mpr
-    ⟨I.mem_feasibleSubsets_iff.mpr hfeas_cand, hprof.trans hs_eq⟩⟩
+  have hs_z : s.2.2 = zBest := hs_eq
+  simp only [terms, restrictedTerminalStates, Finset.mem_filter, Finset.mem_product,
+    Finset.mem_Iic, Finset.mem_Icc] at hs_mem
+  rcases hs_mem with ⟨⟨ht_le, hd_le, _⟩, hcol_feas, houter_le⟩
+  rw [hs_z] at houter_le
+  let cands : List (ℕ × ℕ) :=
+    (List.range (n + 1)).flatMap fun t ↦
+      (List.range (n + 1)).map fun d ↦ (t, d)
+  let pred : ℕ × ℕ → Bool := fun td ↦
+    decide (2 * td.2 ≤ td.1 + 1 ∧
+      I'.restrictedOuterDPTable (I.zMin LB ε) (I.zMax LB ε) m td.1 td.2 zBest ≤
+        (I'.capacity : WithTop ℤ))
+  have hcands_mem : (s.1, s.2.1) ∈ cands := by
+    simp only [cands, List.mem_flatMap, List.mem_map, List.mem_range]
+    exact ⟨s.1, Nat.lt_succ_of_le ht_le, s.2.1, Nat.lt_succ_of_le hd_le, rfl⟩
+  have hpred_mem : pred (s.1, s.2.1) = true := by
+    simp only [pred, decide_eq_true_eq]
+    exact ⟨hcol_feas, houter_le⟩
+  have h_secondFPTAS :
+      I.secondFPTAS LB ε =
+        match cands.find? pred with
+        | some (t, d) =>
+            I'.restrictedOuterDPBacktrack (I.zMin LB ε) (I.zMax LB ε) m t d zBest
+        | none => ∅ := by
+    rw [secondFPTAS]
+    exact dite_eq_left hne
+  rw [h_secondFPTAS]
+  cases hfind : cands.find? pred with
+  | none =>
+      exfalso
+      have hnone := List.find?_eq_none.mp hfind (s.1, s.2.1) hcands_mem
+      exact hnone hpred_mem
+  | some td =>
+      rcases td with ⟨t, d⟩
+      have htd_pred := List.find?_some hfind
+      simp only [pred, decide_eq_true_eq] at htd_pred
+      rcases htd_pred with ⟨hcol_td, houter_td⟩
+      have hlt :
+          I'.restrictedOuterDPTable (I.zMin LB ε) (I.zMax LB ε) m t d zBest < ⊤ :=
+        lt_of_le_of_lt houter_td (WithTop.coe_lt_top I'.capacity)
+      obtain ⟨_, hcard, hmax, hprof, hw⟩ :=
+        I'.restrictedOuterDPBacktrack_spec (I.zMin LB ε) (I.zMax LB ε) (le_refl m) t d zBest hlt
+      have hw_le :
+          I.totalWeight
+              (I'.restrictedOuterDPBacktrack (I.zMin LB ε) (I.zMax LB ε) m t d zBest) ≤
+            I.capacity :=
+        WithTop.coe_le_coe.mp (le_trans hw houter_td)
+      refine ⟨⟨hw_le, ?_⟩, ?_⟩
+      · rw [isColorFeasible_iff]
+        change
+          2 * I'.maxColorCount
+              (I'.restrictedOuterDPBacktrack (I.zMin LB ε) (I.zMax LB ε) m t d zBest) ≤
+            (I'.restrictedOuterDPBacktrack (I.zMin LB ε) (I.zMax LB ε) m t d zBest).card + 1
+        rw [hmax, hcard]
+        exact hcol_td
+      · rw [hprof]
+        exact hzBest_ge
 
 /-- First part of Proposition 6.2: for every $\varepsilon \in (0, 1)$,
 Algorithm 6.2 returns a feasible $\mathrm{ColKP}$ solution $\hat S \subseteq \mathcal{I}$. -/
@@ -717,11 +1152,7 @@ theorem secondFPTAS_isFeasible [NeZero n] {LB : ℤ} {ε : ℝ}
     (hε_pos : 0 < ε) (hε_lt : ε < 1) :
     I.IsFeasible (I.secondFPTAS LB ε) := by
   obtain ⟨Sstar, hopt⟩ := I.exists_isOptimal
-  obtain ⟨hne, _, hcands⟩ :=
-    I.secondFPTAS_terminal_and_cands hrange hLB_lo hLB_hi hUB hε_pos hε_lt hopt
-  simp only [secondFPTAS]
-  split_ifs
-  exact I.mem_feasibleSubsets_iff.mp (Finset.mem_filter.mp (Classical.choose_spec hcands)).1
+  exact (I.secondFPTAS_spec hrange hLB_lo hLB_hi hUB hε_pos hε_lt hopt).1
 
 /-- Second part of Proposition 6.2: for every $\varepsilon \in (0, 1)$,
 Algorithm 6.2 returns a solution $\hat S$ with $p(\hat S) \ge (1 - \varepsilon)\mathrm{OPT}$. -/
@@ -733,23 +1164,10 @@ theorem secondFPTAS_approx_guarantee [NeZero n] {LB : ℤ} {ε : ℝ}
   have hLB_pos : 0 < LB := lt_of_lt_of_le hrange.1 hLB_lo
   have hlam : 0 < I.scaleFactor LB ε := I.scaleFactor_pos hLB_pos hε_pos
   obtain ⟨Sstar, hopt⟩ := I.exists_isOptimal
-  obtain ⟨hne, hterm_mem, hcands⟩ :=
-    I.secondFPTAS_terminal_and_cands hrange hLB_lo hLB_hi hUB hε_pos hε_lt hopt
   let I' := I.withProfit (I.secondFPTASScaledProfit LB ε)
-  let terms := I'.restrictedTerminalStates (I.zMin LB ε) (I.zMax LB ε)
-  let zBest := (terms.image fun s ↦ s.2.2).max' (hne.image _)
-  have hmem_img : I'.totalProfit Sstar ∈ terms.image (fun s ↦ s.2.2) :=
-    Finset.mem_image.mpr ⟨_, hterm_mem, rfl⟩
-  have hzBest_ge : I'.totalProfit Sstar ≤ zBest :=
-    Finset.le_max' _ _ hmem_img
-  have hShat_eq : I'.totalProfit (I.secondFPTAS LB ε) = zBest := by
-    simp only [secondFPTAS]
-    split_ifs
-    exact (Finset.mem_filter.mp (Classical.choose_spec hcands)).2
   have hscaled_dom : (I'.totalProfit Sstar : ℝ) ≤
       (I'.totalProfit (I.secondFPTAS LB ε) : ℝ) := by
-    rw [hShat_eq]
-    exact_mod_cast hzBest_ge
+    exact_mod_cast (I.secondFPTAS_spec hrange hLB_lo hLB_hi hUB hε_pos hε_lt hopt).2
   have h1 :=
     (I.scaleFactor_mul_secondFPTASScaledProfit_bounds hLB_pos hε_pos (I.secondFPTAS LB ε)).1
   have h2 := (I.scaleFactor_mul_secondFPTASScaledProfit_bounds hLB_pos hε_pos Sstar).2
@@ -774,7 +1192,8 @@ theorem secondFPTAS_lpLowerBound_isFeasible [NeZero n]
     {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1) :
     I.IsFeasible (I.secondFPTAS I.lpLowerBound ε) :=
   I.secondFPTAS_isFeasible hrange I.pMax_le_lpLowerBound
-    (I.lpLowerBound_le_opt hw) I.opt_le_lpUpperBound hε_pos hε_lt
+    (I.lpLowerBound_le_opt hw)
+    (by rw [← lpUpperBound_eq]; exact I.opt_le_lpUpperBound) hε_pos hε_lt
 
 /-- **Proposition 6.2 approximation guarantee with
 $\mathrm{LB} = p(\textsc{LP-Round})$**: instantiating Algorithm 6.2 with `I.lpLowerBound` yields
@@ -784,7 +1203,8 @@ theorem secondFPTAS_lpLowerBound_approx_guarantee [NeZero n]
     {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1) :
     (1 - ε) * (I.opt : ℝ) ≤ (I.totalProfit (I.secondFPTAS I.lpLowerBound ε) : ℝ) :=
   I.secondFPTAS_approx_guarantee hrange I.pMax_le_lpLowerBound
-    (I.lpLowerBound_le_opt hw) I.opt_le_lpUpperBound hε_pos hε_lt
+    (I.lpLowerBound_le_opt hw)
+    (by rw [← lpUpperBound_eq]; exact I.opt_le_lpUpperBound) hε_pos hε_lt
 
 end ColoredKnapsack
 

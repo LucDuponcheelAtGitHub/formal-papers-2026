@@ -38,10 +38,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Prototype Nonlinear PDE Entropies, Energy Defects, and Strict-Jensen Dirac Selection
 
 Lean 4 formalization of Section 2.2 (Examples 1–3, lines 335–390) and Appendices A.1–A.3
-(`\label{sec:burgers}`, `\label{sec:beuler}`, `\label{sec:allencahn}`, lines 908–916, 1066–1077,
-and 1162–1220) of Shi Jin, Nana Liu, Maria Lukáčová-Medviďová, and Yuhuan Yuan, *Quantum algorithms
-for Young measures -- applications to nonlinear partial differential equations*
-(`arXiv:2604.11825v1`, `arXiv1.tex`), verified under standard Lean
+(lines 908–916, 1066–1077, and 1162–1220) of Shi Jin, Nana Liu, Maria Lukáčová-Medviďová, and
+Yuhuan Yuan, *Quantum algorithms for Young measures -- applications to nonlinear partial
+differential equations* (`arXiv:2604.11825v1`, `arXiv1.tex`), verified under standard Lean
 axioms:
 
 1. **Bregman strict-Jensen Dirac selection on general convex sets**: `bregmanDivergence`,
@@ -71,29 +70,29 @@ axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.11825».bregmanDivergence`,
-  `Papers.«arxiv-2604.11825».strictJensen_youngPairing_iff_dirac`,
-  `Papers.«arxiv-2604.11825».strictJensen_concave_youngPairing_iff_dirac`,
-  `Papers.«arxiv-2604.11825».dirac_unique_maximizer_of_strictConcaveOn`.
-- `Papers.«arxiv-2604.11825».burgersEnergyDefect_eq_variance`,
-  `Papers.«arxiv-2604.11825».burgers_fixedMean_selection_iff`,
-  `Papers.«arxiv-2604.11825».barotropicFlux`,
-  `Papers.«arxiv-2604.11825».barotropicTotalEnergy`,
-  `Papers.«arxiv-2604.11825».strictConvexOn_barotropicEnergyDensity`,
-  `Papers.«arxiv-2604.11825».barotropicEnergyDefect_eq_zero_iff_dirac`,
-  `Papers.«arxiv-2604.11825».fullEulerFlux`,
-  `Papers.«arxiv-2604.11825».fullEulerEnergy_decomp`,
-  `Papers.«arxiv-2604.11825».strictConcaveOn_fullEulerEntropy`,
-  `Papers.«arxiv-2604.11825».fullEulerEntropy_youngPairing_eq_iff_dirac`.
-- `Papers.«arxiv-2604.11825».youngPairing_allenCahnTwoDiracMeasure_lt_dirac`,
-  `Papers.«arxiv-2604.11825».strictConvexOn_allenCahnRegPotential_iff`,
-  `Papers.«arxiv-2604.11825».allenCahnRegPotential_unique_dirac_minimizer`,
-  `Papers.«arxiv-2604.11825».allenCahnRegFullDefect_sub_fullDefect`.
+- `Papers.arxiv_2604_11825.bregmanDivergence`,
+  `Papers.arxiv_2604_11825.strictJensen_youngPairing_iff_dirac`,
+  `Papers.arxiv_2604_11825.strictJensen_concave_youngPairing_iff_dirac`,
+  `Papers.arxiv_2604_11825.dirac_unique_maximizer_of_strictConcaveOn`.
+- `Papers.arxiv_2604_11825.burgersEnergyDefect_eq_variance`,
+  `Papers.arxiv_2604_11825.burgers_fixedMean_selection_iff`,
+  `Papers.arxiv_2604_11825.barotropicFlux`,
+  `Papers.arxiv_2604_11825.barotropicTotalEnergy`,
+  `Papers.arxiv_2604_11825.strictConvexOn_barotropicEnergyDensity`,
+  `Papers.arxiv_2604_11825.barotropicEnergyDefect_eq_zero_iff_dirac`,
+  `Papers.arxiv_2604_11825.fullEulerFlux`,
+  `Papers.arxiv_2604_11825.fullEulerEnergy_decomp`,
+  `Papers.arxiv_2604_11825.strictConcaveOn_fullEulerEntropy`,
+  `Papers.arxiv_2604_11825.fullEulerEntropy_youngPairing_eq_iff_dirac`.
+- `Papers.arxiv_2604_11825.youngPairing_allenCahnTwoDiracMeasure_lt_dirac`,
+  `Papers.arxiv_2604_11825.strictConvexOn_allenCahnRegPotential_iff`,
+  `Papers.arxiv_2604_11825.allenCahnRegPotential_unique_dirac_minimizer`,
+  `Papers.arxiv_2604_11825.allenCahnRegFullDefect_sub_fullDefect`.
 
 ## Source correspondence
 
-- Section 2.2 (lines 338–381), `\label{sec:burgers}` (lines 908–915), `\label{sec:beuler}`
-  (lines 1066–1077), and `\label{sec:allencahn}` (lines 1162–1220).
+- Section 2.2 (lines 338–381), Appendix A.1 (lines 908–915), Appendix A.2
+  (lines 1066–1077), and Appendix A.3 (lines 1162–1220).
 -/
 
 public section
@@ -584,7 +583,7 @@ private lemma hasFDerivAt_barotropicKinetic {d : ℕ} {z : BarotropicState d}
 
 /-- **Exact thermodynamic Fréchet derivative of `barotropicEnergyDensity γ`** on
 `barotropicDomain d`. -/
-theorem hasFDerivAt_barotropicEnergyDensity {d : ℕ} (γ : ℝ) {z : BarotropicState d}
+theorem hasFDerivAt_barotropicEnergyDensity {d : ℕ} (γ : ℝ) (hγ : γ ≠ 1) {z : BarotropicState d}
     (hz : z ∈ barotropicDomain d) :
     HasFDerivAt (barotropicEnergyDensity γ)
       ((γ * z.1 ^ (γ - 1) / (γ - 1) - ‖z.2‖ ^ 2 / (2 * z.1 ^ 2)) •
@@ -596,7 +595,9 @@ theorem hasFDerivAt_barotropicEnergyDensity {d : ℕ} (γ : ℝ) {z : Barotropic
     ).comp_hasFDerivAt z fstL.hasFDerivAt
   refine ((hasFDerivAt_barotropicKinetic hz).add hrpow).congr_fderiv
     (ContinuousLinearMap.ext fun v ↦ ?_)
-  simp [fstL]; ring
+  have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
+  have hz0 : z.1 ≠ 0 := (mem_barotropicDomain_iff.mp hz).ne'
+  simp [fstL]; field_simp [hγ1, hz0]; ring
 
 private lemma integral_pos_of_ae_pos {α : Type*} [MeasurableSpace α] {μ : Measure α}
     [IsProbabilityMeasure μ] {f : α → ℝ} (hf : Integrable f μ) (hpos : ∀ᵐ z ∂μ, 0 < f z) :
@@ -629,7 +630,7 @@ theorem barotropicEnergyDefect_nonneg {d : ℕ} {γ : ℝ} (hγ : 1 < γ)
   have hbar := measureBarycenter_mem_barotropicDomain hmem hid
   have hle := apply_measureBarycenter_le_youngPairing_of_hasFDerivAt
     (strictConvexOn_barotropicEnergyDensity hγ).convexOn hmem hid hEi hbar
-    (hasFDerivAt_barotropicEnergyDensity γ hbar)
+    (hasFDerivAt_barotropicEnergyDensity γ hγ.ne' hbar)
   rw [barotropicEnergyDefect_def]; linarith
 
 /-- **Barotropic Euler Dirac selection** (`1 < γ`): `barotropicEnergyDefect γ μ = 0` iff
@@ -643,7 +644,7 @@ theorem barotropicEnergyDefect_eq_zero_iff_dirac {d : ℕ} {γ : ℝ} (hγ : 1 <
   have hbar := measureBarycenter_mem_barotropicDomain hmem hid
   obtain ⟨_, hiff⟩ := strictJensen_youngPairing_iff_dirac
     (strictConvexOn_barotropicEnergyDensity hγ) hmem hid hEi hbar
-    (hasFDerivAt_barotropicEnergyDensity γ hbar)
+    (hasFDerivAt_barotropicEnergyDensity γ hγ.ne' hbar)
   rw [barotropicEnergyDefect_def, sub_eq_zero]; exact hiff
 
 end BarotropicEuler

@@ -47,7 +47,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 /-!
 # Undamped Hamiltonian Skeleton, Bounded Lemniscate Geometry, and Homoclinic Orbit
 
-Formalizes Section 3 and the homoclinic / lobe-area calculations of Appendix B.2 of Stephen
+Formalizes Section 3 and the homoclinic / lobe-area calculations of Appendix A.2 of Stephen
 Wiggins, *Lobe Dynamics, Phase-Space Transport, and Non-Adiabatic Leakage Thresholds in the
 Nonautonomous Kerr-Cat Qubit* (`arXiv:2604.24042v1`) under standard Lean axioms, together with
 refutations and exact repairs for three localized discrepancies in the source preprint:
@@ -1347,9 +1347,9 @@ theorem canonicalLobeArea_ne_paper_claim {K p₀ : ℝ} (hK : 0 < K) (hp₀ : 0 
   rw [show 4 * p₀ / (3 * K) = (4 / 3 : ℝ) * (p₀ / K) by ring] at h
   linarith
 
-/-! #### Appendix B.2 Homoclinic Time Orientation (`Kerr_cat_qubit_Arxiv.tex:1488-1495`) -/
+/-! #### Appendix A.2 Homoclinic Time Orientation (`Kerr_cat_qubit_Arxiv.tex:1488-1495`) -/
 
-/-- The Appendix B.2 homoclinic ansatz (`Kerr_cat_qubit_Arxiv.tex:1488-1495`) with reversed
+/-- The Appendix A.2 homoclinic ansatz (`Kerr_cat_qubit_Arxiv.tex:1488-1495`) with reversed
 exponential signs: `paperHomoclinicAnsatz K p₀ t = canonicalHomoclinic K p₀ (-t)`. -/
 noncomputable def paperHomoclinicAnsatz (K p₀ t : ℝ) : ℝ × ℝ :=
   (Real.sqrt (p₀ / K) * Real.exp (p₀ * t) / Real.cosh (2 * p₀ * t),

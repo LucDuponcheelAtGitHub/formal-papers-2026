@@ -19,7 +19,7 @@ This module formalizes the asymptotic power theorems for Procedure 1 combined wi
 under both general two-way random effects (Theorem 2) and the cell-only
 ($\eta = \xi = 0$) specialization (Theorem 3), conditional-in-probability
 convergence given $(\mathbf{X}, \mathbf{D})$, non-degenerate Rademacher witnesses, and a
-variance-normalization counterexample to `\label{eq:e_moments}` from Guo, Toulis, and Wang (2026),
+variance-normalization counterexample to Eq. (20) from Guo, Toulis, and Wang (2026),
 *Finite-sample Valid Permutation Inference under Multi-way Clustering* (`arXiv:2601.08610v2`).
 
 ## Main declarations
@@ -44,23 +44,22 @@ variance-normalization counterexample to `\label{eq:e_moments}` from Guo, Toulis
 * `nonvacuity_thm2_power_rademacher`, `nonvacuity_thm3_power_iid_rademacher`: Non-degenerate
   Rademacher witnesses for Theorems 2 and 3.
 * `not_exists_scale_eq_e_moments_counterexample`: Genuine-carrier counterexample showing the
-  simultaneous covariate variance normalization in `\label{eq:e_moments}` is not without loss of
+  simultaneous covariate variance normalization in Eq. (20) is not without loss of
   generality.
 
 ## Source correspondence
 
-* Section 4 (`\label{sec:power}`, lines 410–430): Theorem 2 and Theorem 3.
-* Appendix G (`\label{sec:proof_IPT_power}`, lines 1265–1267, 1477–1517): Equation
-  `\label{eq:e_moments}`, proof of Theorem 2, and
+* Section 4 (lines 410–430): Theorem 2 and Theorem 3.
+* Appendix G (lines 1265–1267, 1477–1517): Equation (20), proof of Theorem 2, and
   Appendix G.2 proof of Theorem 3.
 
 ## Formalization Notes
 
-* Assumption 4 (`\label{asmp:err}`, lines 397–407) and Theorem 3 (`\label{thm:power_iid}`,
-  lines 424–430) jointly require $0 < \mathbb{E}|\eta_1|^{1+t}$ and $\eta = \xi = 0$ a.s.;
-  `thm3_power_iid_*` replaces the contradictory strict positivity on $(\eta, \xi)$ with
-  `IsIidErrorMomentAssumption` under $\mu_\eta = \mu_\xi = \delta_0$.
-* Appendix G (`\label{eq:e_moments}`, lines 1265–1267, and line 1441) claims WLOG simultaneous
+* Assumption 4 (lines 397–407) and Theorem 3 (lines 424–430) jointly require
+  $0 < \mathbb{E}|\eta_1|^{1+t}$ and $\eta = \xi = 0$ a.s.; `thm3_power_iid_*` replaces the
+  contradictory strict positivity on $(\eta, \xi)$ with `IsIidErrorMomentAssumption` under
+  $\mu_\eta = \mu_\xi = \delta_0$.
+* Appendix G (Eq. (20), lines 1265–1267, and line 1441) claims WLOG simultaneous
   variance normalization $1 \le \mathbb{E}[(\xi_1^e)^2] \le 2$,
   $1 \le \mathbb{E}[(\eta_1^e)^2] < 2$, $1 \le \mathbb{E}[(\zeta_{11}^e)^2] \le 2$;
   `not_exists_scale_eq_e_moments_counterexample` refutes simultaneous rescaling. All theorems here
@@ -626,7 +625,7 @@ private lemma tendsto_zero_of_eventually_le_prob {f : ℕ → ℝ} (hf : ∀ n, 
   filter_upwards [hev (ε / 2) (half_pos hε)] with n hn
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (hf n)]; linarith
 
-/-- Theorem 2 (`\label{thm:power}`, $t \in [0, 1)$ under `IsErrorMomentFinite`): type-II error
+/-- Theorem 2 ($t \in [0, 1)$ under `IsErrorMomentFinite`): type-II error
 converges to $0$ under $|\beta_n| = \Omega(n^{-t/(1+t)})$. -/
 theorem thm2_power_lt_one_finite {K : ℕ} [NeZero K]
     {μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ} {t κ m_gap : ℝ} (hm : 0 < m_gap)
@@ -654,7 +653,7 @@ theorem thm2_power_lt_one_finite {K : ℕ} [NeZero K]
       with n hpn hbn hn
     exact hn (p n) hpn (X n) (β_D n) (γ n) hbn (π_row n) (π_col n) (V n) (hV n)
 
-/-- Theorem 2 (`\label{thm:power}`, $t \in [0, 1)$ under `IsErrorMomentAssumption`). -/
+/-- Theorem 2 ($t \in [0, 1)$ under `IsErrorMomentAssumption`). -/
 theorem thm2_power_lt_one {K : ℕ} [NeZero K]
     {μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ} {t κ m_gap : ℝ} (hm : 0 < m_gap)
     (hMod : IsRandomEffectsErrorModel μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe)
@@ -678,7 +677,7 @@ theorem thm2_power_lt_one {K : ℕ} [NeZero K]
             (γ n) (fun _ ↦ b n) (randomEffectsVec n q.2))}) atTop (𝓝 0) :=
   thm2_power_lt_one_finite hm hMod hMom.toFinite ht1 hp X β_D γ hc_β hb π_row π_col V hV
 
-/-- Theorem 2 (`\label{thm:power}`, $t = 1$ under `IsErrorMomentFinite`): type-II error converges
+/-- Theorem 2 ($t = 1$ under `IsErrorMomentFinite`): type-II error converges
 to $0$ under $|\beta_n| = \omega(n^{-1/2})$. -/
 theorem thm2_power_eq_one_finite {K : ℕ} [NeZero K]
     {μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ} {κ m_gap : ℝ} (hm : 0 < m_gap)
@@ -705,7 +704,7 @@ theorem thm2_power_eq_one_finite {K : ℕ} [NeZero K]
     filter_upwards [hp, hb M₀ hM₀, hev] with n hpn hbn hn
     exact hn (p n) hpn (X n) (β_D n) (γ n) hbn (π_row n) (π_col n) (V n) (hV n)
 
-/-- Theorem 2 (`\label{thm:power}`, $t = 1$ under `IsErrorMomentAssumption`). -/
+/-- Theorem 2 ($t = 1$ under `IsErrorMomentAssumption`). -/
 theorem thm2_power_eq_one {K : ℕ} [NeZero K]
     {μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ} {κ m_gap : ℝ} (hm : 0 < m_gap)
     (hMod : IsRandomEffectsErrorModel μ_η μ_ξ μ_ζ μ_ηe μ_ξe μ_ζe)
@@ -977,7 +976,7 @@ theorem eventually_thm3_iid_typeII_lt_of_abs_trace_le_of_eq_one {K : ℕ} [NeZer
   · rw [measureReal_prod_perm_proj_ge_eq]
     exact hupp_n (n ^ 2 - 2 * p) (V k) (hV k).transpose_mul_self
 
-/-- Theorem 3 (`\label{thm:power_iid}`, $t \in [0, 1)$): under $\mu_\eta = \mu_\xi = \delta_0$ and
+/-- Theorem 3 ($t \in [0, 1)$): under $\mu_\eta = \mu_\xi = \delta_0$ and
 `IsIidErrorMomentAssumption`, type-II error converges to $0$ when $|\beta_n| =
 \Omega(n^{-2t/(1+t)})$. -/
 theorem thm3_power_iid_lt_one {K : ℕ} [NeZero K]
@@ -1007,7 +1006,7 @@ theorem thm3_power_iid_lt_one {K : ℕ} [NeZero K]
       (fun k ↦ algConstructPerm K (π_row n) k.succ) (fun k ↦ algConstructPerm K (π_col n) k.succ)
       (hV n) (fun k ↦ abs_trace_dyadicPermMat_algConstructPerm_le (π_row n) (π_col n) k)
 
-/-- Theorem 3 (`\label{thm:power_iid}`, $t = 1$): under $\mu_\eta = \mu_\xi = \delta_0$ and
+/-- Theorem 3 ($t = 1$): under $\mu_\eta = \mu_\xi = \delta_0$ and
 `IsIidErrorMomentAssumption`, type-II error converges to $0$ when $|\beta_n| = \omega(n^{-1})$. -/
 theorem thm3_power_iid_eq_one {K : ℕ} [NeZero K]
     {μ_ζ μ_ηe μ_ξe μ_ζe : Measure ℝ} {κ m_gap : ℝ} (hm : 0 < m_gap)
@@ -1105,7 +1104,7 @@ theorem thm3_power_iid_cond_eq_one {K : ℕ} [NeZero K]
 
 /-! ### 4. Rademacher Non-Vacuity Witnesses and Variance-Normalization Counterexample -/
 
-/-- Joint non-vacuity witness for Theorem 2 (`\label{thm:power}`, $t = 0$, $p = 1$, $K = 1$,
+/-- Joint non-vacuity witness for Theorem 2 ($t = 0$, $p = 1$, $K = 1$,
 $\kappa = 1/2$, $m_{\mathrm{gap}} = 1$): all hypotheses hold jointly on six Rademacher laws with
 arbitrary design sequence $(X_n)$ and constant alternative $\beta = 1$. -/
 theorem nonvacuity_thm2_power_rademacher
@@ -1147,7 +1146,7 @@ theorem nonvacuity_thm2_power_rademacher
   have hb : (1 : ℝ) * (n : ℝ) ^ (-((0 : ℝ) / (1 + 0))) ≤ |(1 : ℝ)| := by simp
   exact hn 1 hp (X n) (β_D n) (γ n) hb 1 1 (V n) (hV n h5)
 
-/-- Joint non-vacuity witness for Theorem 3 (`\label{thm:power_iid}`, $t = 0$, $p = 1$, $K = 1$,
+/-- Joint non-vacuity witness for Theorem 3 ($t = 0$, $p = 1$, $K = 1$,
 $\kappa = 1/2$, $m_{\mathrm{gap}} = 1$, $\mu_\eta = \mu_\xi = \delta_0$). -/
 theorem nonvacuity_thm3_power_iid_rademacher
     (X : ∀ n : ℕ, Matrix (Fin (n ^ 2)) (Fin 1) ℝ) (β_D γ : ℕ → Fin 1 → ℝ) :
@@ -1196,7 +1195,7 @@ theorem nonvacuity_thm3_power_iid_rademacher
     (fun k ↦ algConstructPerm 1 1 k.succ) (hV n h5)
     (fun k ↦ abs_trace_dyadicPermMat_algConstructPerm_le 1 1 k)
 
-/-- Counterexample to WLOG simultaneous covariate variance normalization (`\label{eq:e_moments}`,
+/-- Counterexample to WLOG simultaneous covariate variance normalization (Eq. (20),
 `arxiv_v2.tex:1265-1267`): there exist zero-mean covariate error laws satisfying
 `IsCovariateErrorMoment` (e.g., $\eta^e \sim \mathrm{Rad}$, $\xi^e, \zeta^e \sim 2\,\mathrm{Rad}$
 with $\kappa = 1/2$) such that no common rescaling $c \in \mathbb{R}$ simultaneously places all

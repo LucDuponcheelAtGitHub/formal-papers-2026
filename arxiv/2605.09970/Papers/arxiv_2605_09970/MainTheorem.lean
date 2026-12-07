@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Pham, Hoang Ta, "A Fast Hierarchical
-   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v1),
+   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v2),
    https://arxiv.org/abs/2605.09970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Main Recovery Theorem (Theorem 1) and General $k$-Uniform Scaling
 
-This module completes the formalization of Pham and Ta (arXiv:2605.09970v1), proving Theorem 1
+This module completes the formalization of Pham and Ta (arXiv:2605.09970v2), proving Theorem 1
 (`\label{thm:main}`) on both power-of-three vertex counts `n = 3 ^ L` and general vertex counts
 `n : ℕ` via dummy-vertex padding (`Section 2.1`), as well as the combinatorial scaling bound
 `\binom{k^2}{k} \ge k^k` (`Section 4.1`):

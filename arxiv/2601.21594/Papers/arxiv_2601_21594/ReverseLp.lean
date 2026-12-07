@@ -69,7 +69,7 @@ Carbery's problems*, `arXiv:2601.21594`, 2026):
   core `L^p` power, Hölder, and `lpNorm` bridges.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal

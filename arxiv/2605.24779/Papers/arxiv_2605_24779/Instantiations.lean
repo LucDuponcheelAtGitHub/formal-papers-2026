@@ -12,7 +12,9 @@ module
 
 public import PaperLib.Optimization.Combinatorial.SubmodularObjectives
 public import Papers.arxiv_2605_24779.Framework
+public import Mathlib.Analysis.Matrix.PosDef
 
+import PaperLib.Analysis.Matrix.LogDetSubmodular
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -33,7 +35,8 @@ from Section 4 (Table 1) and Appendix A.5--A.6 of Rishabh Iyer,
    $2\lambda \sum_{i \in A, j \in V \setminus A} s_{ij}$ for symmetric $s$ and to
    $\sum_{i \in A, j \in V \setminus A} s_{ij}$ when $\lambda = 1/2$.
 3. **LogDet Complement Information (`logDetCI`, Section 4.3)**:
-   $\mathrm{LogDetCI}(A) = \log\det(S_A) + \log\det(S_{V \setminus A}) - \log\det(S_V)$.
+   $\mathrm{LogDetCI}(A) = \log\det(S_A) + \log\det(S_{V \setminus A}) - \log\det(S_V)$,
+   which is symmetric submodular when $S$ is positive definite.
 4. **Probabilistic Set Cover Complement Information (`pscci`, Section 4.4)**:
    $\mathrm{PSCCI}(A) = \sum_{i \in V} \left(1 - \prod_{j \in A}(1 - p_{ij})\right)
    \left(1 - \prod_{j \in V \setminus A}(1 - p_{ij})\right)$, and its binary specialization
@@ -52,12 +55,17 @@ from Section 4 (Table 1) and Appendix A.5--A.6 of Rishabh Iyer,
 * `Papers.arxiv_2605_24779.gcci`, `Papers.arxiv_2605_24779.gcci_eq_lam_mul`,
   `Papers.arxiv_2605_24779.gcci_eq_two_mul_lam_of_symm`,
   `Papers.arxiv_2605_24779.gcci_eq_cut_of_symm_half`,
+  `Papers.arxiv_2605_24779.gcci_isSymmSubmodular`,
   `Papers.arxiv_2605_24779.exists_gcci_scale_witness`.
-* `Papers.arxiv_2605_24779.logDetCI`, `Papers.arxiv_2605_24779.logDetCI_eq`.
+* `Papers.arxiv_2605_24779.logDetCI`, `Papers.arxiv_2605_24779.logDetCI_eq`,
+  `Papers.arxiv_2605_24779.logDetCI_isSymmSubmodular`.
 * `Papers.arxiv_2605_24779.pscci`, `Papers.arxiv_2605_24779.pscci_eq_sum_prod`,
+  `Papers.arxiv_2605_24779.pscci_isSymmSubmodular`,
   `Papers.arxiv_2605_24779.setCoverCI_eq_card_both`.
-* `Papers.arxiv_2605_24779.scci`, `Papers.arxiv_2605_24779.scci_eq_sum_min`.
-* `Papers.arxiv_2605_24779.fbci`, `Papers.arxiv_2605_24779.fbci_eq`.
+* `Papers.arxiv_2605_24779.scci`, `Papers.arxiv_2605_24779.scci_eq_sum_min`,
+  `Papers.arxiv_2605_24779.scci_isSymmSubmodular`.
+* `Papers.arxiv_2605_24779.fbci`, `Papers.arxiv_2605_24779.fbci_eq`,
+  `Papers.arxiv_2605_24779.fbci_isSymmSubmodular`.
 -/
 
 public section
@@ -75,6 +83,7 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 @[expose] noncomputable def flci (s : E → E → ℝ) (A : Finset E) : ℝ :=
   csi (Optimization.facilityLocation s) A
 
+/-- Definitional expansion of `flci`. -/
 theorem flci_def (s : E → E → ℝ) (A : Finset E) :
     flci s A = csi (Optimization.facilityLocation s) A := rfl
 
@@ -130,6 +139,7 @@ theorem flci_eq_sum_min {s : E → E → ℝ} (hs : ∀ i j, 0 ≤ s i j) (A : F
   dsimp only [x, y] at hmax hmm
   linarith
 
+/-- For nonnegative similarities `s`, `flci s` is symmetric and submodular. -/
 theorem flci_isSymmSubmodular {s : E → E → ℝ} (hs : ∀ i j, 0 ≤ s i j) :
     TauCeti.IsSymmSubmodular (flci s) :=
   csi_isSymmSubmodular (Optimization.isPolymatroidFn_facilityLocation hs).submodular
@@ -141,6 +151,7 @@ theorem flci_isSymmSubmodular {s : E → E → ℝ} (hs : ∀ i j, 0 ≤ s i j) 
 @[expose] def gcci (s : E → E → ℝ) (lam : ℝ) (A : Finset E) : ℝ :=
   csi (Optimization.graphCut s lam) A
 
+/-- Definitional expansion of `gcci`. -/
 theorem gcci_def (s : E → E → ℝ) (lam : ℝ) (A : Finset E) :
     gcci s lam A = csi (Optimization.graphCut s lam) A := rfl
 
@@ -199,22 +210,45 @@ theorem gcci_eq_cut_of_symm_half {s : E → E → ℝ} (hsymm : ∀ i j, s i j =
   rw [gcci_eq_two_mul_lam_of_symm hsymm (1 / 2) A]
   ring
 
+/-- For nonnegative weights `s` and `lam ≥ 0`, `gcci s lam` is symmetric and submodular. -/
 theorem gcci_isSymmSubmodular {s : E → E → ℝ} (hs : ∀ i j, 0 ≤ s i j) {lam : ℝ}
     (hlam : 0 ≤ lam) :
     TauCeti.IsSymmSubmodular (gcci s lam) :=
   csi_isSymmSubmodular (Optimization.isSubmodular_graphCut hs hlam)
 
 /-- Concrete `Fin 2` witness showing that `gcci` carries the factor `2 * lam` when `lam ≠ 1 / 2`
-(Section 4.2 normalization erratum). -/
+even when `Optimization.graphCut s lam` satisfies Section 3.1's standing polymatroid assumptions
+(Section 4.2 normalization discrepancy). -/
 theorem exists_gcci_scale_witness :
     ∃ (s : Fin 2 → Fin 2 → ℝ) (lam : ℝ) (A : Finset (Fin 2)),
       (∀ i j, 0 ≤ s i j) ∧ (∀ i j, s i j = s j i) ∧ 0 ≤ lam ∧
+        IsPolymatroidFn (Optimization.graphCut s lam) ∧
         gcci s lam A ≠ ∑ i ∈ A, ∑ j ∈ Finset.univ \ A, s i j := by
-  refine ⟨fun _ _ ↦ 1, 1, {(0 : Fin 2)}, fun _ _ ↦ zero_le_one, fun _ _ ↦ rfl, zero_le_one, ?_⟩
-  rw [gcci_eq_two_mul_lam_of_symm (fun _ _ ↦ rfl) 1 {(0 : Fin 2)}]
+  let s : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 1
+  have hpoly : IsPolymatroidFn (Optimization.graphCut s (1 / 4 : ℝ)) := by
+    refine ⟨Optimization.graphCut_empty s (1 / 4), ?_,
+      Optimization.isSubmodular_graphCut (fun _ _ ↦ zero_le_one) (by norm_num)⟩
+    have hval : ∀ S : Finset (Fin 2),
+        Optimization.graphCut s (1 / 4) S =
+          (2 : ℝ) * (S.card : ℝ) - (1 / 4 : ℝ) * (S.card : ℝ) ^ 2 := by
+      intro S
+      rw [Optimization.graphCut_def]
+      simp [s, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+      ring
+    intro A B hAB
+    rw [hval A, hval B]
+    have hc : (A.card : ℝ) ≤ (B.card : ℝ) := by exact_mod_cast Finset.card_le_card hAB
+    have hB2 : (B.card : ℝ) ≤ 2 := by
+      have hcard : B.card ≤ 2 :=
+        (Finset.card_le_univ B).trans_eq (by decide : (Finset.univ : Finset (Fin 2)).card = 2)
+      exact_mod_cast hcard
+    have hA0 : 0 ≤ (A.card : ℝ) := Nat.cast_nonneg _
+    nlinarith
+  refine ⟨s, 1 / 4, {(0 : Fin 2)}, fun _ _ ↦ zero_le_one, fun _ _ ↦ rfl, by norm_num, hpoly, ?_⟩
+  rw [gcci_eq_two_mul_lam_of_symm (fun _ _ ↦ rfl) (1 / 4) {(0 : Fin 2)}]
   have hcomp : (Finset.univ \ {(0 : Fin 2)} : Finset (Fin 2)) = ({1} : Finset (Fin 2)) := by decide
   rw [hcomp]
-  norm_num
+  norm_num [s]
 
 /-! ### 3. LogDet Complement Information (LogDetCI, Section 4.3) -/
 
@@ -223,6 +257,7 @@ theorem exists_gcci_scale_witness :
 @[expose] noncomputable def logDetCI (S : Matrix E E ℝ) (A : Finset E) : ℝ :=
   csi (Optimization.logDetSetFn S) A
 
+/-- Definitional expansion of `logDetCI`. -/
 theorem logDetCI_def (S : Matrix E E ℝ) (A : Finset E) :
     logDetCI S A = csi (Optimization.logDetSetFn S) A := rfl
 
@@ -238,15 +273,37 @@ theorem logDetCI_eq (S : Matrix E E ℝ) (A : Finset E) :
   rw [logDetCI_def, csi_eq_sub_univ, Optimization.logDetSetFn_def,
     Optimization.logDetSetFn_def, Optimization.logDetSetFn_def]
 
+/-- `logDetCI S ∅ = 0`. -/
 @[simp]
 theorem logDetCI_empty (S : Matrix E E ℝ) :
     logDetCI S ∅ = 0 :=
   csi_empty (Optimization.logDetSetFn_empty S)
 
+/-- `logDetCI S Finset.univ = 0`. -/
 @[simp]
 theorem logDetCI_univ (S : Matrix E E ℝ) :
     logDetCI S Finset.univ = 0 :=
   csi_univ (Optimization.logDetSetFn_empty S)
+
+omit [Fintype E] in
+private lemma logDetSetFn_isSubmodular {S : Matrix E E ℝ} (hS : S.PosDef) :
+    TauCeti.IsSubmodular (Optimization.logDetSetFn S) := by
+  have heq : Optimization.logDetSetFn S = fun A : Finset E ↦ Real.log (S.principalMinor A) := by
+    ext A
+    rw [Optimization.logDetSetFn_def, Matrix.principalMinor_def]
+  rw [heq]
+  exact hS.isSubmodular_log_principalMinor
+
+/-- For any positive-definite matrix `S : Matrix E E ℝ`, `logDetCI S` is symmetric and
+submodular (Proposition 2 applied to `logDetSetFn S`). -/
+theorem logDetCI_isSymmSubmodular {S : Matrix E E ℝ} (hS : S.PosDef) :
+    TauCeti.IsSymmSubmodular (logDetCI S) :=
+  csi_isSymmSubmodular (logDetSetFn_isSubmodular hS)
+
+/-- For any positive-definite matrix `S : Matrix E E ℝ`, `0 ≤ logDetCI S A`. -/
+theorem logDetCI_nonneg {S : Matrix E E ℝ} (hS : S.PosDef) (A : Finset E) :
+    0 ≤ logDetCI S A :=
+  csi_nonneg (Optimization.logDetSetFn_empty S) (logDetSetFn_isSubmodular hS) A
 
 /-! ### 4. Probabilistic Set Cover Complement Information (PSCCI, Section 4.4) -/
 
@@ -255,6 +312,7 @@ theorem logDetCI_univ (S : Matrix E E ℝ) :
 @[expose] def pscci (p : E → E → ℝ) (A : Finset E) : ℝ :=
   csi (Optimization.probSetCover p) A
 
+/-- Definitional expansion of `pscci`. -/
 theorem pscci_def (p : E → E → ℝ) (A : Finset E) :
     pscci p A = csi (Optimization.probSetCover p) A := rfl
 
@@ -275,6 +333,8 @@ theorem pscci_eq_sum_prod (p : E → E → ℝ) (A : Finset E) :
   rw [hprod]
   ring
 
+/-- For coverage probabilities `p` with `0 ≤ p i j ≤ 1`, `pscci p` is symmetric and
+submodular. -/
 theorem pscci_isSymmSubmodular {p : E → E → ℝ} (hp0 : ∀ i j, 0 ≤ p i j)
     (hp1 : ∀ i j, p i j ≤ 1) :
     TauCeti.IsSymmSubmodular (pscci p) :=
@@ -326,6 +386,7 @@ threshold `α` (Section 4.5). -/
 @[expose] def scci (s : E → E → ℝ) (α : ℝ) (A : Finset E) : ℝ :=
   csi (Optimization.saturatedCoverage s α) A
 
+/-- Definitional expansion of `scci`. -/
 theorem scci_def (s : E → E → ℝ) (α : ℝ) (A : Finset E) :
     scci s α A = csi (Optimization.saturatedCoverage s α) A := rfl
 
@@ -391,6 +452,7 @@ theorem scci_eq_sum_min {s : E → E → ℝ} (hs : ∀ i j, 0 ≤ s i j) {α : 
     (Finset.sum_nonneg fun j _ ↦ hs i j)
     (Finset.sum_nonneg fun j _ ↦ hs i j)
 
+/-- For `s i j ≥ 0` and `α ≥ 0`, `scci s α` is symmetric and submodular. -/
 theorem scci_isSymmSubmodular {s : E → E → ℝ} (hs : ∀ i j, 0 ≤ s i j) {α : ℝ} (hα : 0 ≤ α) :
     TauCeti.IsSymmSubmodular (scci s α) :=
   csi_isSymmSubmodular (Optimization.isPolymatroidFn_saturatedCoverage hs hα).submodular
@@ -403,6 +465,7 @@ function `ψ` (Section 4.5). -/
     (A : Finset E) : ℝ :=
   csi (Optimization.featureCoverage features x ψ) A
 
+/-- Definitional expansion of `fbci`. -/
 theorem fbci_def {ι : Type*} (features : Finset ι) (x : E → ι → ℝ) (ψ : ℝ → ℝ)
     (A : Finset E) :
     fbci features x ψ A = csi (Optimization.featureCoverage features x ψ) A := rfl
@@ -420,6 +483,8 @@ theorem fbci_eq {ι : Type*} (features : Finset ι) (x : E → ι → ℝ) (ψ :
   rw [fbci_def, csi_eq_sub_univ, Optimization.featureCoverage_def,
     Optimization.featureCoverage_def, Optimization.featureCoverage_def]
 
+/-- For `x j l ≥ 0` and `ψ` normalized, monotone, and concave on `[0, ∞)`, `fbci features x ψ`
+is symmetric and submodular. -/
 theorem fbci_isSymmSubmodular {ι : Type*} (features : Finset ι) {x : E → ι → ℝ}
     (hx : ∀ j l, 0 ≤ x j l) {ψ : ℝ → ℝ} (hψ0 : ψ 0 = 0)
     (hψ_mono : MonotoneOn ψ (Set.Ici 0)) (hψ_conc : ConcaveOn ℝ (Set.Ici 0) ψ) :

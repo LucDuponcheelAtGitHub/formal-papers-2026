@@ -48,7 +48,7 @@ Eric F. Bravo, and Florian Luca, *Cullen and Woodall numbers in Padovan and Perr
 ## Source correspondence
 
 - `Cullen_and_Woodall_numbers_in_Padovan_and_Perrin_sequences.tex`
-  (Abstract, §1, §2.1, §3, §4, Appendix `\label{app1}`): Cullen and Woodall numbers, Padovan
+  (Abstract, §1, §2.1, §3, §4, Appendix A.1): Cullen and Woodall numbers, Padovan
   and Perrin recurrences, $m^2 \le 2^m$ ($m \ge 4$), and modular companion matrix
   exponentiation.
 

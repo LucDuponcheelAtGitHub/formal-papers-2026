@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jaehwan Kim, "Three-sign cancellation hypernumber systems and associator curvature",
-arXiv:2602.21207 (v2), https://arxiv.org/abs/2602.21207. Original paper copyright (c) 2026
+arXiv:2602.21207 (v1), https://arxiv.org/abs/2602.21207. Original paper copyright (c) 2026
 Jaehwan Kim, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2602_21207.CancellationMonoid
 
 This module formalizes Sections 6.2 (`\label{subsec:ambient-link-H}`) and 6.3
 (`\label{subsec:ambient-nogo}`) of Jaehwan Kim, *Three-sign cancellation hypernumber systems and
-associator curvature* (`arXiv:2602.21207v2`).
+associator curvature* (`arXiv:2602.21207v1`).
 
 ## Main declarations
 
@@ -94,7 +94,7 @@ Mapping against `main_submission_v2.tex`:
 
 ## Formalization notes
 
-- `\label{lem:PLambda-basic}` (3) (`arXiv:2602.21207v2`, lines 4568–4590): the piecewise formula
+- `\label{lem:PLambda-basic}` (3) (`arXiv:2602.21207v1`, lines 4568–4590): the piecewise formula
   for `P_Λ(λ x, λ c)` states the zero branch as `λ = 0, (x, c) = (0, 0)` (conjunction), leaving
   `(λ = 0, (x, c) ≠ (0, 0))` and `(λ > 0, (x, c) = (0, 0))` in the `"otherwise"` branch
   `(Λ, λ(|x| + c)) = (Λ, 0) ∉ H` even though `P_Λ(λ x, λ c) = 0`, and the proof (lines

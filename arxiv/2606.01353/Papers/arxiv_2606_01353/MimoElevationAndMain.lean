@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # MIMO Elevation, Virtual Broadcast Decomposition, and Vandermonde Channel Realizations
 
-This module completes Section III of `arXiv:2606.01353v1` by elevating the shared-cache virtual
+This module completes Section III of `arXiv:2606.01353v2` by elevating the shared-cache virtual
 MISO (V-MISO) delivery scheme to the multi-antenna broadcast channel, proving both sufficiency and
 spatial-dimension necessity of intra-group zero-forcing (ZF) beamforming, assembling the complete
 constructive `LinearMimoCachingScheme` establishing the main virtual broadcast-channel

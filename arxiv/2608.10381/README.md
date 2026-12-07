@@ -1,5 +1,7 @@
 # Reconstruction of Torsion-Free Abelian Groups from Rational Group Fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jinyu Lin and Xiaodong Wang, *Reconstruction of Torsion-Free Abelian Groups from Rational Group Fields* (`arXiv:2608.10381v1`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiaqi Liao, "EKR Results for Cuspidal
 Representations of GL_2(q)" ("EKR Results for Some Cuspidal Representations"),
-arXiv:2610.38472 (v1), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
+arXiv:2610.38472 (v3), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
 Jiaqi Liao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,7 +37,7 @@ import TauCeti.RepresentationTheory.Simple.Basic
 # Explicit Function-Space Cuspidal Model of `GL₂(𝔽_q)`
 
 This module formalizes the explicit function-space cuspidal representation `S_χ` of `GL₂(𝔽_q)`
-(`Theorem \ref{cusp}` of `arXiv:2610.38472v1`):
+(`Theorem \ref{cusp}` of `arXiv:2610.38472v3`):
 
 1. **Function space `cuspidalSubspace` (`S_χ`) and dimension**:
    functions `f : K → ℂ` transforming under `𝕂¹` via `f(yx) = f(x) / χ(y)` form a
@@ -73,7 +73,7 @@ This module formalizes the explicit function-space cuspidal representation `S_χ
 
 ## Source correspondence
 
-Corresponds to `EKR06.tex` (`arXiv:2610.38472v1`):
+Corresponds to `EKR06.tex` (`arXiv:2610.38472v3`):
 * Section 2.1 (`Theorem \ref{cusp}`, lines 189–198): all definitions, generator actions,
   character formula, equivalence, and irreducibility (established for every prime power `q`,
   strengthening the odd-`q` hypothesis stated in the source text).

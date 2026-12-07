@@ -15,6 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Set.Card
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Papers.arxiv_2607_00091.Basic
+public import Papers.arxiv_2607_00091.NovikovYakovenkoMultiplicity
 
 import PaperLib.Analysis.ODE.NovikovYakovenko
 import Mathlib.Topology.Order.IntermediateValue
@@ -33,10 +34,11 @@ This module completes the proof of the main theorem and its affine integral pers
    $a \in S^{n-1}$, the algebraic neighborhood $U_\varepsilon(H) = \{y \in K : |a \cdot y + b| <
    \varepsilon\}$ coincides with the Euclidean metric neighborhood $\{y \in K : \mathrm{dist}_2(y,
    H) < \varepsilon\}$.
-2. **Uniform boundary intersections** (`uniform_boundary_intersections`): via the compact-set
-   Novikov–Yakovenko bound, the number of isolated intersections of any trajectory segment
-   $\Phi^{[t_0, t_0 + T_0]}(x)$ ($x \in K$) with each boundary hyperplane $\{a \cdot y + b = \pm
-   \varepsilon\}$ is uniformly bounded by a constant $N \in \mathbb{N}$.
+2. **Uniform boundary intersections** (`uniform_boundary_intersections`,
+   `uniform_boundary_intersections_multiplicity`): via the compact-set Novikov–Yakovenko bound,
+   the number of isolated intersections (and intersections counted with multiplicity) of any
+   trajectory segment $\Phi^{[t_0, t_0 + T_0]}(x)$ ($x \in K$) with each boundary hyperplane
+   $\{a \cdot y + b = \pm \varepsilon\}$ is uniformly bounded by a constant $N \in \mathbb{N}$.
 3. **Unit-block sojourn bound** (`unit_block_sojourn_bound`): combining the uniform boundary
    intersection bound with the uniform exit-time bound outside $W_\delta$, the sojourn time in
    $U_\varepsilon(H)$ on each unit time block $[j, j + 1]$ is bounded by the sojourn time in
@@ -52,6 +54,8 @@ This module completes the proof of the main theorem and its affine integral pers
   the Euclidean $\varepsilon$-neighborhood via `Metric.infDist`.
 - `Papers.arxiv_2607_00091.uniform_boundary_intersections`: uniform Novikov–Yakovenko bound on
   intersections with the boundary hyperplanes $\{a \cdot y + b = \pm \varepsilon\}$.
+- `Papers.arxiv_2607_00091.uniform_boundary_intersections_multiplicity`: multiplicity-counted
+  uniform Novikov–Yakovenko bound on intersections with $\{a \cdot y + b = \pm \varepsilon\}$.
 - `Papers.arxiv_2607_00091.unit_block_sojourn_bound`: uniform unit-block sojourn inequality
   relating visits to $U_\varepsilon(H)$ and visits to $W_\delta$.
 - `Papers.arxiv_2607_00091.main_nonsticking`: absence of sticking to affine hyperplanes on a
@@ -65,16 +69,21 @@ This module completes the proof of the main theorem and its affine integral pers
 
 Corresponds to `main_34_.tex`:
 
-- `\label{prop:novikov_yakovenko}`, `\label{prop:novikov_yakovenko_2}`: imported from
-  `PaperLib.Analysis.ODE.NovikovYakovenko` (`ODE.novikovYakovenko_hyperplane_intersections` and
-  `ODE.novikovYakovenko_compact_uniform_intersections`).
-- `\label{eq:main_nonsticking_2}` (Euclidean distance formulation): `hyperplaneNbhd_eq_infDist`,
+- Proposition 11:
+  `ODE.novikovYakovenko_hyperplane_intersections` and
+  `ODE.novikovYakovenko_compact_uniform_intersections` in `PaperLib.Analysis.ODE.NovikovYakovenko`
+  (distinct intersection count), upgraded to intersections counted with multiplicity in
+  `Papers.arxiv_2607_00091.NovikovYakovenkoMultiplicity`
+  (`novikovYakovenko_hyperplane_intersections_multiplicity` and
+  `novikovYakovenko_compact_uniform_intersections_multiplicity`).
+- Eq. (5) (Euclidean distance formulation): `hyperplaneNbhd_eq_infDist`,
   `main_nonsticking_infDist`.
-- `\label{lem:intersect}`, `\label{lem:intersect_2}`: `uniform_boundary_intersections`.
-- `\label{app:proof_main_theorem_2}`, Steps 3–6: `unit_block_sojourn_bound`.
-- `\label{thm:main_nonsticking_2}`, `\label{eq:main_nonsticking_2}`: `main_nonsticking`,
+- Lemma 12: `uniform_boundary_intersections`,
+  `uniform_boundary_intersections_multiplicity`.
+- Appendix D, Steps 3–6: `unit_block_sojourn_bound`.
+- Theorem 4, Eq. (5): `main_nonsticking`,
   `main_nonsticking_infDist`.
-- `\label{thm:main_nonsticking_2}`, Corollary `\label{eq:main_ipe_2}`:
+- Theorem 4, Corollary 5 (Eq. (6)):
   `main_nonsticking_and_affine_ipe`.
 
 ## Formalization Notes
@@ -208,6 +217,62 @@ theorem uniform_boundary_intersections (sys : ConservativePolyODESystem n)
   exact ⟨N, fun {x} hx t₀ a b ε ↦
     ⟨shifted_intersections_bound sys hN hx t₀ a b ε,
       shifted_intersections_bound sys hN hx t₀ a b (-ε)⟩⟩
+
+private lemma shifted_intersections_bound_multiplicity (sys : ConservativePolyODESystem n)
+    {T₀ : ℝ} {N : ℕ}
+    (hN : ∀ {t₀ : ℝ} {Γ : ℝ → Fin n → ℝ},
+      (∀ t ∈ Set.Icc t₀ (t₀ + T₀),
+        HasDerivAt Γ (fun i ↦ MvPolynomial.eval (Γ t) (sys.polyField i)) t) →
+      (∀ t ∈ Set.Icc t₀ (t₀ + T₀), Γ t ∈ sys.domain) →
+      ∀ (a : Fin n → ℝ) (b : ℝ),
+        (∃ t ∈ Set.Icc t₀ (t₀ + T₀), dotProduct a (Γ t) + b ≠ 0) →
+        let Z : Set ℝ := {t ∈ Set.Icc t₀ (t₀ + T₀) | dotProduct a (Γ t) + b = 0}
+        ∃ hZ : Z.Finite,
+          (∑ t ∈ hZ.toFinset, intersectionMultiplicity Γ a b t₀ (t₀ + T₀) t) ≤ N)
+    {x : Fin n → ℝ} (hx : x ∈ sys.domain) (t₀ : ℝ) (a : Fin n → ℝ) (b c : ℝ)
+    (hne : ∃ t ∈ Set.Icc t₀ (t₀ + T₀), dotProduct a (sys.flow t x) + b ≠ c) :
+    let Z : Set ℝ := {t ∈ Set.Icc t₀ (t₀ + T₀) | dotProduct a (sys.flow t x) + b = c}
+    ∃ hZ : Z.Finite,
+      (∑ t ∈ hZ.toFinset,
+        intersectionMultiplicity (fun s ↦ sys.flow s x) a (b - c) t₀ (t₀ + T₀) t) ≤ N := by
+  have hne' : ∃ t ∈ Set.Icc t₀ (t₀ + T₀), dotProduct a (sys.flow t x) + (b - c) ≠ 0 := by
+    obtain ⟨t, ht, hne_t⟩ := hne
+    exact ⟨t, ht, fun h ↦ hne_t (by linarith)⟩
+  have hderiv : ∀ t ∈ Set.Icc t₀ (t₀ + T₀),
+      HasDerivAt (fun s ↦ sys.flow s x)
+        (fun i ↦ MvPolynomial.eval (sys.flow t x) (sys.polyField i)) t := fun t _ ↦ by
+    simpa only [polyVecFieldEval_def] using sys.hasDerivAt_flow x hx t
+  obtain ⟨hZ, hsum⟩ := hN hderiv (fun t _ ↦ sys.mapsTo_flow t hx) a (b - c) hne'
+  have hset :
+      {t ∈ Set.Icc t₀ (t₀ + T₀) | dotProduct a (sys.flow t x) + (b - c) = 0} =
+        {t ∈ Set.Icc t₀ (t₀ + T₀) | dotProduct a (sys.flow t x) + b = c} := by
+    ext t
+    simp only [mem_ofPred_eq]
+    constructor <;> rintro ⟨ht, h⟩ <;> exact ⟨ht, by linarith⟩
+  rw [← hset]
+  exact ⟨hZ, hsum⟩
+
+/-- Uniform upper bound on the multiplicity-counted number of intersections of any trajectory
+segment $\Phi^{[t_0, t_0 + T_0]}(x)$ ($x \in K$) with the shifted boundary hyperplanes
+$\{y : a \cdot y + b = \pm \varepsilon\}$. -/
+theorem uniform_boundary_intersections_multiplicity (sys : ConservativePolyODESystem n)
+    {T₀ : ℝ} (hT₀ : 0 ≤ T₀) :
+    ∃ N : ℕ, ∀ {x : Fin n → ℝ}, x ∈ sys.domain → ∀ (t₀ : ℝ) (a : Fin n → ℝ) (b ε : ℝ),
+      ((∃ t ∈ Set.Icc t₀ (t₀ + T₀), dotProduct a (sys.flow t x) + b ≠ ε) →
+        let Z_pos := {t ∈ Set.Icc t₀ (t₀ + T₀) | dotProduct a (sys.flow t x) + b = ε}
+        ∃ hZ : Z_pos.Finite,
+          (∑ t ∈ hZ.toFinset,
+            intersectionMultiplicity (fun s ↦ sys.flow s x) a (b - ε) t₀ (t₀ + T₀) t) ≤ N) ∧
+      ((∃ t ∈ Set.Icc t₀ (t₀ + T₀), dotProduct a (sys.flow t x) + b ≠ -ε) →
+        let Z_neg := {t ∈ Set.Icc t₀ (t₀ + T₀) | dotProduct a (sys.flow t x) + b = -ε}
+        ∃ hZ : Z_neg.Finite,
+          (∑ t ∈ hZ.toFinset,
+            intersectionMultiplicity (fun s ↦ sys.flow s x) a (b - -ε) t₀ (t₀ + T₀) t) ≤ N) := by
+  obtain ⟨N, hN⟩ := novikovYakovenko_compact_uniform_intersections_multiplicity
+    sys.polyField sys.isCompact_domain hT₀
+  exact ⟨N, fun {x} hx t₀ a b ε ↦
+    ⟨shifted_intersections_bound_multiplicity sys hN hx t₀ a b ε,
+      shifted_intersections_bound_multiplicity sys hN hx t₀ a b (-ε)⟩⟩
 
 end BoundaryIntersections
 

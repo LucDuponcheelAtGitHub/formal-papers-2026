@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.15831`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Superconvergence of Centered Finite Difference Approximations** by
 Mario J. Bencomo, Joseph Igot, and Emma Maltes.
 
@@ -96,7 +98,7 @@ together with formal Lean counterexamples and amended statements proved in `Pape
 
 - **Title**: Superconvergence of Centered Finite Difference Approximations
 - **Authors**: Mario J. Bencomo, Joseph Igot, Emma Maltes
-- **Source**: [arXiv:2609.15831](https://arxiv.org/abs/2609.15831) (`arXiv:2609.15831`, staged
+- **Source**: [arXiv:2609.15831v1](https://arxiv.org/abs/2609.15831) (`arXiv:2609.15831`, staged
   LaTeX source `main.tex` dated February 7, 2026; arXiv publication
   date `2026-09-14` per `SOURCE_LICENSE.txt`; no sub-version tag
   `vN` is present in the staged metadata)

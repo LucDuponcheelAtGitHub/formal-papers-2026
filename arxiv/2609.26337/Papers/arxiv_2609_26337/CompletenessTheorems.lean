@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Pairing
 # Completeness Theorems and Good Limit Justifications for $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$
 
 Completes the proof of completeness for $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ (`completeness.tex`
-Theorem 10 and `app-completeness.tex` lines 352–526):
+Theorem 6.1 and `app-completeness.tex` lines 352–526):
 
 - Constructs good limit justifications `J_ω` along an untraceable branch `π` of the
   unrestricted-cut search tree `searchTree` and proves `prop_cnt_models_defs`: the quotient
@@ -29,19 +29,19 @@ Theorem 10 and `app-completeness.tex` lines 352–526):
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».hasGoodJustification_of_modelsDom_iff`: Good limit justification
+- `Papers.arxiv_2609_26337.hasGoodJustification_of_modelsDom_iff`: Good limit justification
   $J_\omega$ for any domain fact matching classical evaluation in $\mathcal{I}_\omega$.
-- `Papers.«arxiv-2609.26337».prop_cnt_models_defs`: $\mathcal{I}_\omega \models_{\mathrm{wf}}
-  \Phi$ (`prop:cnt-models-defs`).
-- `Papers.«arxiv-2609.26337».thm_completeness`,
-  `Papers.«arxiv-2609.26337».thm_soundness_and_completeness_inf`: Completeness and soundness-and-
-  completeness for $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ (`thm:completeness`).
+- `Papers.arxiv_2609_26337.prop_cnt_models_defs`: $\mathcal{I}_\omega \models_{\mathrm{wf}}
+  \Phi$ (Proposition D.10).
+- `Papers.arxiv_2609_26337.thm_completeness`,
+  `Papers.arxiv_2609_26337.thm_soundness_and_completeness_inf`: Completeness and soundness-and-
+  completeness for $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ (Theorem 6.1).
 
 ## Source correspondence
 
-- `completeness.tex`: `\label{thm:completeness}` (lines 5–8).
-- `app-completeness.tex`: `\label{prop:cnt-models-defs}` (lines
-  352–513) and proof of Theorem 10 (lines 515–525).
+- `completeness.tex`: Theorem 6.1 (lines 5–8).
+- `app-completeness.tex`: Proposition D.10 (lines 352–513) and proof of Theorem 6.1 (lines
+  515–525).
 
 ## Formalization notes
 
@@ -542,8 +542,8 @@ theorem hasGoodJustification_of_modelsDom_iff
       (Classical.choose_spec (Classical.choose_spec spec)).2.2.1,
       n.stage :: n.parentEdge⟩
   let Jω : Justification S.defn (countermodel hfair hbr) (LimitJustNode hfair hbr) :=
-    { edge := fun n m ↦
-        ∃ (hγ : m.fact ∈ (expandLimitNode hfair hbr n).1), m = chMap n m.fact hγ
+    { edgeSet := { p |
+        ∃ (hγ : p.2.fact ∈ (expandLimitNode hfair hbr p.1).1), p.2 = chMap p.1 p.2.fact hγ }
       root := rootNode
       label := fun n ↦ n.fact
       isBud := fun _ ↦ false
@@ -557,6 +557,7 @@ theorem hasGoodJustification_of_modelsDom_iff
           · rintro ⟨m, ⟨hγ, _⟩, rfl⟩; exact hγ
           · intro hα
             exact ⟨chMap n α hα, ⟨hα, rfl⟩, rfl⟩
+        simp only [Set.mem_ofPred_eq]
         rw [hset]
         exact (expandLimitNode hfair hbr n).2.1 }
   refine ⟨LimitJustNode hfair hbr, Jω, rfl, fun _ ↦ rfl, fun b hb ↦ ?_⟩
@@ -569,6 +570,7 @@ theorem hasGoodJustification_of_modelsDom_iff
   have hseg : ∀ k : ℕ, IsBranchTraceSeg (searchTree S (fun _ ↦ True) sched) π
       (b k).stage (b (k + 1)).stage (b k).foForm (b (k + 1)).foForm := fun k ↦ by
     rcases hb.2 k with ⟨hγ, heq⟩
+    dsimp only at heq
     have hraw := (Classical.choose_spec (Classical.choose_spec
       ((expandLimitNode hfair hbr (b k)).2.2 (b (k + 1)).fact hγ))).2.2.2.1
     rw [heq]; exact hraw
@@ -576,6 +578,7 @@ theorem hasGoodJustification_of_modelsDom_iff
       IsBranchProgSeg (searchTree S (fun _ ↦ True) sched) π
         (b k).stage (b (k + 1)).stage (b k).foForm (b (k + 1)).foForm := fun k hat hpos ↦ by
     rcases hb.2 k with ⟨hγ, heq⟩
+    dsimp only at heq
     have hraw := (Classical.choose_spec (Classical.choose_spec
       ((expandLimitNode hfair hbr (b k)).2.2 (b (k + 1)).fact hγ))).2.2.2.2 hat hpos
     rw [heq]; exact hraw
@@ -589,9 +592,9 @@ theorem hasGoodJustification_of_modelsDom_iff
 
 end LimitJustificationProof
 
-/-! ### Section 2: Countermodel Definition Satisfaction and Completeness (`thm:completeness`) -/
+/-! ### Section 2: Countermodel Definition Satisfaction and Completeness (Theorem 6.1) -/
 
-/-- Proposition 34 (`prop:cnt-models-defs`, `app-completeness.tex` line 352): along any untraceable
+/-- Proposition D.10 (`app-completeness.tex` line 352): along any untraceable
 branch `π` of the unrestricted-cut search tree under a fair schedule, the quotient countermodel
 $\mathcal{I}_\omega$ satisfies `S.defn` under the well-founded semantics. -/
 theorem prop_cnt_models_defs {S : FOIDSequent}

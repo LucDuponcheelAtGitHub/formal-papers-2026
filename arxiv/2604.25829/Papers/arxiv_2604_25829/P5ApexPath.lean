@@ -14,10 +14,10 @@ public import Papers.arxiv_2604_25829.P5ThreeConnected
 public import Papers.arxiv_2604_25829.EdgeAmalgam
 
 /-!
-# 2-Cut Completion and Apex-Dominated Path Structure for `Theorem \ref{P_5}`
+# 2-Cut Completion and Apex-Dominated Path Structure for Theorem 1.4
 
 Formalizes the 2-cut completion lemma (`main.tex:1218`) and the apex-dominated connected path
-structure lemma (`main.tex:1223`) used in the proof of **Theorem 1.4 (`\label{P_5}`)** of
+structure lemma (`main.tex:1223`) used in the proof of **Theorem 1.4** of
 `arXiv:2604.25829` under standard Lean axioms:
 
 * `addCliqueOn_two_cut_isInducedSubgraphFree_pathFive` (`main.tex:1218`): adding the missing edge

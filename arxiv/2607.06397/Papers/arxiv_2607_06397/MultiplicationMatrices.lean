@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Demin and Fabrice Rouillier,
-   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v1),
+   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v2),
    https://arxiv.org/abs/2607.06397. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the quotient monomial basis representation, variable and linear-form
 multiplication matrices, the three-case column construction of multiplication tables from a
 reduced Gröbner basis, Case-3 strict monomial-order descent, and the matrix density analysis of
-Demin and Rouillier (`arXiv:2607.06397v1`, Sections 3, 4.1, and 5.1). All declarations live in
+Demin and Rouillier (`arXiv:2607.06397v2`, Sections 3, 4.1, and 5.1). All declarations live in
 `Papers.arxiv_2607_06397`.
 
 Given a field `k`, a monomial order `m : MonomialOrder σ`, and an ideal

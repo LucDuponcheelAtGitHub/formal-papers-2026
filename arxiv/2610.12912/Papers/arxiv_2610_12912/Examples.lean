@@ -161,21 +161,17 @@ end DirectProductHelpers
 
 section LucasAndMoebiusHelpers
 
-/-- `Nat.lucas 3 = 4`. -/
-lemma lucas_three : Nat.lucas 3 = 4 := by
+private lemma lucas_three : Nat.lucas 3 = 4 := by
   rw [show 3 = 1 + 2 from rfl, Nat.lucas_add_two, Nat.lucas_one, Nat.lucas_two]
-/-- `Nat.lucas 4 = 7`. -/
-lemma lucas_four : Nat.lucas 4 = 7 := by
+private lemma lucas_four : Nat.lucas 4 = 7 := by
   rw [show 4 = 2 + 2 from rfl, Nat.lucas_add_two, Nat.lucas_two, lucas_three]
 private lemma lucas_five : Nat.lucas 5 = 11 := by
   rw [show 5 = 3 + 2 from rfl, Nat.lucas_add_two, lucas_three, lucas_four]
-/-- `Nat.lucas 6 = 18`. -/
-lemma lucas_six : Nat.lucas 6 = 18 := by
+private lemma lucas_six : Nat.lucas 6 = 18 := by
   rw [show 6 = 4 + 2 from rfl, Nat.lucas_add_two, lucas_four, lucas_five]
 private lemma lucas_seven : Nat.lucas 7 = 29 := by
   rw [show 7 = 5 + 2 from rfl, Nat.lucas_add_two, lucas_five, lucas_six]
-/-- `Nat.lucas 8 = 47`. -/
-lemma lucas_eight : Nat.lucas 8 = 47 := by
+private lemma lucas_eight : Nat.lucas 8 = 47 := by
   rw [show 8 = 6 + 2 from rfl, Nat.lucas_add_two, lucas_six, lucas_seven]
 private lemma moebius_two_pow {k : ℕ} (hk : 2 ≤ k) : ArithmeticFunction.moebius (2 ^ k) = 0 := by
   rw [ArithmeticFunction.moebius_apply_prime_pow Nat.prime_two (by omega), ite_eq_right (by omega)]

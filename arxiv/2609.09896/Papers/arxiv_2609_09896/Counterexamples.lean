@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vidya S, Prasanna Poojary, Bilal Ahmad
    Rather, Vadiraja Bhatta G R, "Metric Bases of Barycentric and Matching Subdivisions of
-   Zero-Divisor Graphs", arXiv:2609.09896 (v3), https://arxiv.org/abs/2609.09896v3. Original
+   Zero-Divisor Graphs", arXiv:2609.09896 (v1), https://arxiv.org/abs/2609.09896v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes concrete counterexamples on canonical `SimpleGraph.zeroDivisorGraph (ZMod (p * q))` and
 `SimpleGraph.subdivideEdges` carriers documenting the three Section 3 discrepancies of *Metric
-Bases of Barycentric and Matching Subdivisions of Zero-Divisor Graphs* (`arXiv:2609.09896v3`) under
+Bases of Barycentric and Matching Subdivisions of Zero-Divisor Graphs* (`arXiv:2609.09896v1`) under
 standard Lean axioms (all `Fin` indices `0`-based; shift by `+1` for paper labels):
 
 1. `counterexample_lemma_3_4`: counterexample on `Γ(ℤ_35)` (`p = 5, q = 7`) showing that a good
@@ -40,7 +40,7 @@ standard Lean axioms (all `Fin` indices `0`-based; shift by `+1` for paper label
 ## Source correspondence
 
 * `zero_divisor_subdivision_metric_dimension_v3.tex`
-  (`arXiv:2609.09896v3`, Section 3):
+  (`arXiv:2609.09896v1`, Section 3):
   * `\label{lemma-3.4}` (L440–442) and `\label{coro-3.2}` (L453–455): `counterexample_lemma_3_4`,
     `counterexample_lemma_3_4_and_coro_3_2`.
   * `\label{thm-general-matching}` proof witness (L556–564):

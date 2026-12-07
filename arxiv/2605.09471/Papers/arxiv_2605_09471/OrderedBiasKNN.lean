@@ -47,14 +47,14 @@ Companion to `Papers.arxiv_2605_09471.OrderedBias` completing Section 4.1 of
 ## Source correspondence
 
 - `JMLR-sections/adaptable-config.tex`:
-  - `\label{eq:rad-def-section}` counterexample witness:
+  - Eq. (4.2) counterexample witness:
     `rawConfidenceRadius_uncalibrated_counterexample`.
   - Adaptive kNN remark (lines 139–166): `knnOrderPerm`, `knnSortedVector`,
     `knnIntersectionEstimator`, `knnOrderPerm_uniformGrid_dist_le`, `knnOracleRate_le`,
     `knnIntersectionEstimator_highProb_le`, `knnIntersectionEstimator_mse_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,17 +63,17 @@ open scoped BigOperators ENNReal InnerProductSpace NNReal ProbabilityTheory Topo
 
 namespace Papers.arxiv_2605_09471
 
-/-! ### 1. Counterexample to Uncalibrated `C₀ = 1` in `\label{eq:rad-def-section}` -/
+/-! ### 1. Counterexample to Uncalibrated `C₀ = 1` in Eq. (4.2) -/
 
 section Counterexample
 
-/-- **Counterexample to uncalibrated `C₀ = 1` in `\label{eq:rad-def-section}`**:
+/-- **Counterexample to uncalibrated `C₀ = 1` in Eq. (4.2)**:
 taking `d = 1`, `m = 1`, `n = ![1, 1]`, `τ = 1`, `Cτ = 10 ^ 6`, `δ = 1 / 2`, and `P` equal to
 the product of the symmetric two-point distribution `±5` on coordinate `0` and `Measure.dirac 0`
 on coordinate `1` yields `P ∈ transferClass 1 1 0 ![1, 1] 1 (10 ^ 6)` with `targetMean P = 0`,
 yet `P.real {ω | 2 * rawConfidenceRadius 1 1 ![1, 1] 1 (1 / 2) 0 < ‖prefixEstimator ![1, 1] ω 0 -
 targetMean P‖} = 1 > 1 / 2`, demonstrating that a `Cτ`-dependent calibration factor `C₀(Cτ)` is
-required in `\label{eq:rad-def-section}`. -/
+required in Eq. (4.2). -/
 theorem rawConfidenceRadius_uncalibrated_counterexample :
     ∃ P ∈ transferClass 1 1 (0 : Fin 1 → ℝ) ![1, 1] 1 (10 ^ 6),
       targetMean P = 0 ∧
@@ -201,7 +201,7 @@ end Counterexample
 section AdaptiveKNN
 
 /-- Permutation sorting `Fin m` design points by increasing distance `|X i - x₀|`. -/
-def knnOrderPerm (m : ℕ) (x₀ : ℝ) (X : Fin m → ℝ) : Equiv.Perm (Fin m) :=
+@[expose] def knnOrderPerm (m : ℕ) (x₀ : ℝ) (X : Fin m → ℝ) : Equiv.Perm (Fin m) :=
   Tuple.sort (fun i ↦ |X i - x₀|)
 
 lemma knnOrderPerm_def (m : ℕ) (x₀ : ℝ) (X : Fin m → ℝ) :
@@ -214,7 +214,7 @@ theorem monotone_dist_knnOrderPerm (m : ℕ) (x₀ : ℝ) (X : Fin m → ℝ) :
 
 /-- Rearranged 1-D Euclidean response vector `(Y_{(1)}, ..., Y_{(m)})` indexed by
 `Fin ((m - 1) + 1)` (defined as `0` when `m = 0`). -/
-def knnSortedVector (m : ℕ) (x₀ : ℝ) (X Y : Fin m → ℝ) :
+@[expose] def knnSortedVector (m : ℕ) (x₀ : ℝ) (X Y : Fin m → ℝ) :
     Fin ((m - 1) + 1) → EuclideanSpace ℝ (Fin 1) :=
   if hm : 1 ≤ m then
     fun i ↦ Y (knnOrderPerm m x₀ X (Fin.cast (Nat.sub_add_cancel hm) i)) •
@@ -247,6 +247,7 @@ theorem measurable_knnSortedVector (m : ℕ) (x₀ : ℝ) (X : Fin m → ℝ) :
 
 /-- Data-driven adaptive kNN regressor (`adaptable-config.tex:139-166`) obtained by running
 `intersectionEstimator` on `knnSortedVector m x₀ X Y` with `d = 1`, `n = 1`, `τ = 1`, `Cτ = 1`. -/
+@[expose]
 def knnIntersectionEstimator (m : ℕ) (x₀ : ℝ) (X : Fin m → ℝ) (δ : ℝ) (Y : Fin m → ℝ) : ℝ :=
   (intersectionEstimator 1 (m - 1) (fun _ ↦ 1) 1 1 δ (knnSortedVector m x₀ X Y)) 0
 
@@ -810,7 +811,7 @@ theorem orderedBias_gaussian_witness :
     let P := Measure.pi fun k : Fin 3 ↦ multivariateGaussian (θ k)
       (((1 : ℝ) ^ 2 / (n k : ℝ)) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
     let N_total : ℝ := ∑ k : Fin 3, (n k : ℝ)
-    let δ : ℝ := (1 / 2 : ℝ) * ((2 : ℝ) * 1 ^ 2 / ((2 + 1 : ℝ) ^ 3 * N_total)) ^ 2
+    let δ : ℝ := (2 : ℝ) * 1 ^ 2 / N_total
     h ∈ orderedBiasClass 2 ∧
     P ∈ transferClass 2 2 h n 1 1 ∧
     ((2 : ℝ) * (1 : ℝ) ^ 2 / (n 0 : ℝ) ≤ 1) ∧

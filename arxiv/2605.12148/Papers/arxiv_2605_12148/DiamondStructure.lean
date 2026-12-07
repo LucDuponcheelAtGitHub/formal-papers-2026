@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, Denis Krotov, Minjia Shi,
    Wenhao Song, "Closed Expressions for the Weight Distributions of Codes Associated with
-   Perfect Codes", arXiv:2605.12148, https://arxiv.org/abs/2605.12148. Original paper copyright
+   Perfect Codes", arXiv:2605.12148v1, https://arxiv.org/abs/2605.12148v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,16 +63,15 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `WD_PC_AR.tex` (`arXiv:2605.12148`,
-  lines 287–412):
-  * `\label{lem:SCRcover}`: `lem_SCRcover`, `isDiamondCode_iff_isCompletelyRegularCode`.
-  * `\label{lem:paramSCR}`: `two_pow_eq_pred_mul_natCard_of_isDiamondCode`,
+* `WD_PC_AR.tex` (`arXiv:2605.12148v1`, `WD_PC_AR.tex:287–412`):
+  * Lemma 4 (`WD_PC_AR.tex:328–331`): `lem_SCRcover`, `isDiamondCode_iff_isCompletelyRegularCode`.
+  * Lemma 5 (`WD_PC_AR.tex:335–350`): `two_pow_eq_pred_mul_natCard_of_isDiamondCode`,
     `lem_paramSCR_general`, `lem_paramSCR`, `natCard_eq_of_isDiamondCode_pow`.
-  * `\label{prop:OTO_ENP_CR}` (diamond-to-ENP1CC direction):
+  * Proposition 1 (`WD_PC_AR.tex:352–375`, diamond-to-ENP1CC direction):
     `midwordSet_evenSlice_of_isDiamondCode`, `midwordSet_oddSlice_of_isDiamondCode`,
     `isENP1CC_evenSlice_of_isDiamondCode`, `isENP1CC_oddSlice_of_isDiamondCode`.
-  * `\label{cor:CodeCycles}`: `diamondCycleOf`, `cor_CodeCycles`.
-  * `\label{thm:WD_SR}`: `diamond_weightDistribution_recurrence`, `thm_WD_SR_zeroed`,
+  * Corollary 1 (`WD_PC_AR.tex:380–385`): `diamondCycleOf`, `cor_CodeCycles`.
+  * Theorem 2 (`WD_PC_AR.tex:390–394`): `diamond_weightDistribution_recurrence`, `thm_WD_SR_zeroed`,
     `thm_WD_SR_nonzeroed`, `thm_WD_SR`.
 
 ## Formalization Notes
@@ -87,7 +86,7 @@ public section
 
 namespace Papers.arxiv_2605_12148
 
-open Finset Function Set SimpleGraph TauCeti
+open Finset Function Set SimpleGraph TauCeti PaperLib.InformationTheory.Coding
 
 /-! ### 1. Quotient Matrix, Translation Invariance, Covering Radius, and Complete Regularity -/
 
@@ -247,7 +246,8 @@ completely regular of covering radius `1` with intersection array `(m - 2; 1)`. 
 theorem isDiamondCode_iff_isCompletelyRegularCode {m : ℕ} (hm : 2 ≤ m)
     {C_hat : Set (Fin m → ZMod 2)} :
     IsDiamondCode C_hat ↔
-      TauCeti.IsCompletelyRegularCode C_hat 1 ⟨fun _ ↦ m - 2, fun _ ↦ 1⟩ := by
+      PaperLib.InformationTheory.Coding.IsCompletelyRegularCode C_hat 1
+        ⟨fun _ ↦ m - 2, fun _ ↦ 1⟩ := by
   constructor
   · intro hD
     have hcov := lem_SCRcover hD
@@ -260,7 +260,7 @@ theorem isDiamondCode_iff_isCompletelyRegularCode {m : ℕ} (hm : 2 ≤ m)
         le_antisymm (hx ▸ (hammingDistInf_le_coveringRadius hne x).trans_eq hcov) hl
       subst hl1
       rw [IntersectionArray.cVal_def]
-      simp only [zero_lt_one, le_refl, ↓reduceDIte, neighborShellCount_def]
+      simp only [zero_lt_one, le_refl, ↓reduceDIte, neighborShellCount]
       have hset : ({y : Fin m → ZMod 2 | hammingDist x y = 1} ∩ codeDistShell C_hat 0) =
           {y : Fin m → ZMod 2 | hammingDist x y = 1 ∧ y ∈ C_hat} := by
         ext y; simp [mem_codeDistShell, hammingDistInf_eq_zero_iff_mem hne]
@@ -269,14 +269,16 @@ theorem isDiamondCode_iff_isCompletelyRegularCode {m : ℕ} (hm : 2 ≤ m)
     · rw [mem_codeDistShell] at hx
       by_cases hl0 : l = 0
       · subst hl0
-        rw [IntersectionArray.bVal_eq_of_lt _ zero_lt_one, neighborShellCount_def]
+        rw [IntersectionArray.bVal_eq_of_lt _ zero_lt_one]
+        dsimp only [neighborShellCount]
         have hset : ({y : Fin m → ZMod 2 | hammingDist x y = 1} ∩ codeDistShell C_hat 1) =
             {y : Fin m → ZMod 2 | hammingDist x y = 1 ∧ y ∉ C_hat} := by
           ext y; simp [mem_codeDistShell, hshell1]
         rw [hset, ← noncodeNeighborCount_def]
         simpa using (hcode x ((hammingDistInf_eq_zero_iff_mem hne).mp hx)).2
-      · rw [IntersectionArray.bVal_eq_zero_of_le _ (by omega), neighborShellCount_def,
-          Set.ncard_eq_zero]
+      · rw [IntersectionArray.bVal_eq_zero_of_le _ (by omega)]
+        dsimp only [neighborShellCount]
+        rw [Set.ncard_eq_zero]
         ext y
         simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, mem_codeDistShell,
           Set.mem_empty_iff_false, iff_false, not_and]
@@ -294,8 +296,8 @@ theorem isDiamondCode_iff_isCompletelyRegularCode {m : ℕ} (hm : 2 ≤ m)
     rw [isDiamondCode_def, hasQuotientMatrix_def]
     refine ⟨hne, hcompl_ne, fun c hc ↦ ?_, fun x hx ↦ ?_⟩
     · have hb := hb_spec (mem_codeDistShell.mpr ((hammingDistInf_eq_zero_iff_mem hne).mpr hc))
-      rw [IntersectionArray.bVal_eq_of_lt _ zero_lt_one, neighborShellCount_def] at hb
-      dsimp only at hb
+      rw [IntersectionArray.bVal_eq_of_lt _ zero_lt_one] at hb
+      dsimp only [neighborShellCount] at hb
       have hset : ({y : Fin m → ZMod 2 | hammingDist c y = 1} ∩ codeDistShell C_hat 1) =
           {y : Fin m → ZMod 2 | hammingDist c y = 1 ∧ y ∉ C_hat} := by
         ext y; simp [mem_codeDistShell, hshell1]
@@ -304,7 +306,7 @@ theorem isDiamondCode_iff_isCompletelyRegularCode {m : ℕ} (hm : 2 ≤ m)
       rw [Fintype.card_fin] at hsum; simp; omega
     · have hc1 := hc_spec le_rfl (mem_codeDistShell.mpr ((hshell1 x).mpr hx))
       rw [IntersectionArray.cVal_def] at hc1
-      simp only [zero_lt_one, le_refl, ↓reduceDIte, neighborShellCount_def] at hc1
+      simp only [zero_lt_one, le_refl, ↓reduceDIte, neighborShellCount] at hc1
       have hset : ({y : Fin m → ZMod 2 | hammingDist x y = 1} ∩ codeDistShell C_hat 0) =
           {y : Fin m → ZMod 2 | hammingDist x y = 1 ∧ y ∈ C_hat} := by
         ext y; simp [mem_codeDistShell, hammingDistInf_eq_zero_iff_mem hne]

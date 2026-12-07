@@ -1,5 +1,7 @@
 # Weak arcs and applications to the DNA-based storage access problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2608.19550v1` (*Weak arcs and applications to the DNA-based storage access problem*, by Geertrui Van de Voorde and Ferdinando Zullo), compiled from `arxivversion19Aug.tex`.
 
 All formalizable compiled definitions, constructions, lemmas, propositions, theorems, corollaries, and quantitative remarks in `arxivversion19Aug.tex` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2608_19550`, built atop canonical `Mathlib` and `PaperLib` carriers (including `PaperLib.LinearAlgebra.Projectivization.{Frame,Subspace}`, `PaperLib.LinearAlgebra.FiniteDimensional.SubspaceCount`, and `PaperLib.Combinatorics.Additive.Kneser`). Discrepancies in the Section 2.1.2 Remark (exponent $n$ vs. $1/n$) and Section 4.3 Remark  (integer weights $(19q^2, 18q, 0)$) are formalized with counterexamples and repairs in [`ProbabilisticEasyBound.lean`](Papers/arxiv_2608_19550/ProbabilisticEasyBound.lean) and [`PlanarStrataRemark.lean`](Papers/arxiv_2608_19550/PlanarStrataRemark.lean) and recorded in [Formalization Notes](#formalization-notes).

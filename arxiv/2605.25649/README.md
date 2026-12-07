@@ -1,10 +1,12 @@
 # Formalization of `arXiv:2605.25649`
 
-Lean 4 (`v4.36.0`) formalization of Paweł Nurowski, *"What if we decompose a simple tone? The Chinese remainder theorem and structured Levi graphs in music"* (`arXiv:2605.25649v2`, 2026-05-26), carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Paweł Nurowski, *"What if we decompose a simple tone? The Chinese remainder theorem and structured Levi graphs in music"* (`arXiv:2605.25649v1`, 2026-05-26), carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Every item below cites the exact compiled location in `what_if.tex` (`arXiv:2605.25649v2`, dated `2026-05-26`), states the discrepancy, points to a compiling Lean counterexample on canonical carriers satisfying all standing hypotheses of the paper, and references the sharp amended statement proved under standard Lean axioms.
+Every item below cites the exact compiled location in `what_if.tex` (`arXiv:2605.25649v1`, dated `2026-05-26`), states the discrepancy, points to a compiling Lean counterexample on canonical carriers satisfying all standing hypotheses of the paper, and references the sharp amended statement proved under standard Lean axioms.
 
 ---
 
@@ -51,7 +53,7 @@ Every item below cites the exact compiled location in `what_if.tex` (`arXiv:2605
 - **Title**: *What if we decompose a simple tone? The Chinese remainder theorem and structured Levi graphs in music*
 - **Author(s)**: Paweł Nurowski
 - **Copyright**: Copyright © 2026 Paweł Nurowski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.25649v2 (`arXiv:2605.25649v2`, version `2026-05-26`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2605.25649v1 (`arXiv:2605.25649v1`, version `2026-05-26`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -23,7 +23,7 @@ Core partial-function primitives, left-continuous piecewise-linear function clas
 subclasses, binary composition bracketings, and breakpoint-chain representations for Florian
 Rascoussier, Romain Billot, Lina Fahed, and Christine Solnon, *KAYROS: An Anytime and Exact Solver
 for the Time-Dependent Vehicle Routing Problem with Time Windows - Extended Version*
-(`arXiv:2609.29597v2`).
+(`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ for the Time-Dependent Vehicle Routing Problem with Time Windows - Extended Vers
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `def:selected` (`subsec:taxonomy`): `IsBreakpointChain`, `HasNoVerticalRun`, `linearInterp`,
     `selectedFun`, `RepresentsChain`, `evalTotal_selectedFun_at_first`,
     `evalTotal_selectedFun_head`, `evalTotal_selectedFun_between`,

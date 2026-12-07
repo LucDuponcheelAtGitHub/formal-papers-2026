@@ -20,7 +20,7 @@ public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 
 This module formalizes the neural network engine, spectral-probe window normalization, task
 embedding architectures, logarithmic convergence-ratio objective, clamped three-term training
-losses, and dynamic layer-weight schedule of the `AutoSpec` framework (`arXiv:2602.09530v1`,
+losses, and dynamic layer-weight schedule of the `AutoSpec` framework (`arXiv:2602.09530v2`,
 Section 3.3, Section 4, Appendix B, and Appendix C.2).
 
 ## Main declarations

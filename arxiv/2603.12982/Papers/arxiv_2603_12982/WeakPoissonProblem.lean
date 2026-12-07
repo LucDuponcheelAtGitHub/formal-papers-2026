@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Pablo Herrera, Jamie M. Taylor, Carlos Uriarte,
 Ignacio Muga, David Pardo, and Kristoffer G. van der Zee, "RUNNs: Ritz-Uzawa Neural Networks for
-Solving Variational Problems", arXiv:2603.12982 (v1), https://arxiv.org/abs/2603.12982.
+Solving Variational Problems", arXiv:2603.12982 (v2), https://arxiv.org/abs/2603.12982.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 Formalization of the continuous 1D weak Poisson problem, Deep Ritz and Uzawa residual step
 functionals, manufactured sine eigenmodes ($m = 1$ and $m = 40$), and hard Dirichlet boundary
-cutoff studied on $\Omega = (-1, 1) \subset \mathbb{R}$ in Section 5.1 of `arXiv:2603.12982v1`:
+cutoff studied on $\Omega = (-1, 1) \subset \mathbb{R}$ in Section 5.1 of `arXiv:2603.12982v2`:
 
 - Hilbert space `H1ZeroUnitInterval` ($W^{1,2}_0(-1, 1)$), Dirichlet form `weakPoissonBilin`,
   load `weakPoissonLoad`, Poincaré coercivity (`isCoercive_weakPoissonBilin`), inf--sup stability,
@@ -53,7 +53,7 @@ cutoff studied on $\Omega = (-1, 1) \subset \mathbb{R}$ in Section 5.1 of `arXiv
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2603.12982v1`):
+* `main.tex` (`arXiv:2603.12982v2`):
   * `\label{section:Numerical_experiments}`, `\label{eq:Elliptic-ode-weak}` (Section 5.1,
     Equations (26)--(27), lines 673--700): `H1ZeroUnitInterval`, `weakPoissonBilin`,
     `weakPoissonLoad`, `weakPoissonSol`, `weakDeepRitzObj`, `weakUzawaStepObj`, `parabolicCutoff`,

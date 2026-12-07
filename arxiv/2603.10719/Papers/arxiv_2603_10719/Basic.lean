@@ -47,7 +47,7 @@ of two coninvolutions. All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `DGM-3.tex` (`arXiv:2603.10719`):
+* `DGM-3.tex` (`arXiv:2603.10719v1`):
   - Section 1 (lines 269–281, 327–337, 349–350): $\mathrm{Aff}(n, \mathbb{C})$, semidirect
     product identification, $c$-reversibility, strong $c$-reversibility, coninvolutions,
     consimilarity equivalence relation, and unit-modulus determinant obstruction.
@@ -56,7 +56,7 @@ of two coninvolutions. All results are proved under standard Lean axioms.
     coninvolutions.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_10719
 
@@ -70,7 +70,7 @@ abbrev AffComplex (n : ℕ) := (Fin n → ℂ) ≃ᵃ[ℂ] (Fin n → ℂ)
 
 /-- Construct an affine transformation `x ↦ A.1 *ᵥ x + v` in $\mathrm{Aff}(n, \mathbb{C})$ from
 a linear part `A ∈ GL(n, ℂ)` and a translation vector `v ∈ ℂ^n`. -/
-def affOfPair {n : ℕ} (A : Matrix.GeneralLinearGroup (Fin n) ℂ) (v : Fin n → ℂ) :
+@[expose] def affOfPair {n : ℕ} (A : Matrix.GeneralLinearGroup (Fin n) ℂ) (v : Fin n → ℂ) :
     AffComplex n :=
   (Matrix.GeneralLinearGroup.toLin A).toLinearEquiv.toAffineEquiv.trans
     (AffineEquiv.vaddConst ℂ v)
@@ -101,14 +101,14 @@ theorem affOfPair_inv {n : ℕ} (A : Matrix.GeneralLinearGroup (Fin n) ℂ) (v :
 
 /-- The linear part homomorphism $L : \mathrm{Aff}(n, \mathbb{C}) \to \mathrm{GL}(n, \mathbb{C})$.
 -/
-def linearPartHom {n : ℕ} : AffComplex n →* Matrix.GeneralLinearGroup (Fin n) ℂ :=
+@[expose] def linearPartHom {n : ℕ} : AffComplex n →* Matrix.GeneralLinearGroup (Fin n) ℂ :=
   Matrix.GeneralLinearGroup.toLin.symm.toMonoidHom.comp
     ((LinearMap.GeneralLinearGroup.generalLinearEquiv ℂ (Fin n → ℂ)).symm.toMonoidHom.comp
       AffineEquiv.linearHom)
 
 /-- The linear part $L(g) \in \mathrm{GL}(n, \mathbb{C})$ of an affine transformation
 $g \in \mathrm{Aff}(n, \mathbb{C})$. -/
-def linearPart {n : ℕ} (g : AffComplex n) : Matrix.GeneralLinearGroup (Fin n) ℂ :=
+@[expose] def linearPart {n : ℕ} (g : AffComplex n) : Matrix.GeneralLinearGroup (Fin n) ℂ :=
   linearPartHom g
 
 theorem linearPart_def {n : ℕ} (g : AffComplex n) :
@@ -148,7 +148,7 @@ theorem linearPart_affOfPair {n : ℕ} (A : Matrix.GeneralLinearGroup (Fin n) �
 
 /-- The translation part $g(0) \in \mathbb{C}^n$ of an affine transformation
 $g \in \mathrm{Aff}(n, \mathbb{C})$. -/
-def transPart {n : ℕ} (g : AffComplex n) : Fin n → ℂ :=
+@[expose] def transPart {n : ℕ} (g : AffComplex n) : Fin n → ℂ :=
   g 0
 
 theorem transPart_def {n : ℕ} (g : AffComplex n) :
@@ -214,7 +214,7 @@ theorem affOfPair_inj {n : ℕ} {A₁ A₂ : Matrix.GeneralLinearGroup (Fin n) �
 /-- The linear action of $\mathrm{GL}(n, \mathbb{C})$ on $\mathbb{C}^n$ as a homomorphism into
 $\mathrm{Aut}(\mathrm{Multiplicative}(\mathbb{C}^n))$, defining the semidirect product
 $\mathbb{C}^n \rtimes \mathrm{GL}(n, \mathbb{C})$. -/
-def affAction (n : ℕ) :
+@[expose] def affAction (n : ℕ) :
     Matrix.GeneralLinearGroup (Fin n) ℂ →* MulAut (Multiplicative (Fin n → ℂ)) where
   toFun A :=
     { toFun := fun u => Multiplicative.ofAdd (A.1 *ᵥ u.toAdd)
@@ -239,7 +239,7 @@ theorem affAction_apply {n : ℕ} (A : Matrix.GeneralLinearGroup (Fin n) ℂ)
 
 /-- The group isomorphism
 $\mathrm{Aff}(n, \mathbb{C}) \cong \mathbb{C}^n \rtimes \mathrm{GL}(n, \mathbb{C})$. -/
-def affEquivSemidirect (n : ℕ) :
+@[expose] def affEquivSemidirect (n : ℕ) :
     AffComplex n ≃*
       Multiplicative (Fin n → ℂ) ⋊[affAction n] Matrix.GeneralLinearGroup (Fin n) ℂ where
   toFun g := ⟨Multiplicative.ofAdd (transPart g), linearPart g⟩
@@ -264,7 +264,7 @@ theorem affEquivSemidirect_symm_apply {n : ℕ}
 
 /-- Entrywise complex conjugation on $\mathrm{GL}(n, \mathbb{C})$, distinct from conjugate
 transpose `star`. -/
-def conjGL {n : ℕ} :
+@[expose] def conjGL {n : ℕ} :
     Matrix.GeneralLinearGroup (Fin n) ℂ ≃* Matrix.GeneralLinearGroup (Fin n) ℂ where
   toFun := Matrix.GeneralLinearGroup.map (starRingEnd ℂ)
   invFun := Matrix.GeneralLinearGroup.map (starRingEnd ℂ)
@@ -292,7 +292,7 @@ theorem conjGL_det {n : ℕ} (A : Matrix.GeneralLinearGroup (Fin n) ℂ) :
 
 /-- Entrywise complex conjugation on $\mathrm{Aff}(n, \mathbb{C})$, sending $g$ to
 $x \mapsto \overline{g(\overline{x})}$. -/
-def conjAff {n : ℕ} : AffComplex n ≃* AffComplex n :=
+@[expose] def conjAff {n : ℕ} : AffComplex n ≃* AffComplex n :=
   let conjMap : AffComplex n → AffComplex n := fun g =>
     { toFun := fun x => star (g (star x))
       invFun := fun x => star (g.symm (star x))
@@ -365,7 +365,7 @@ theorem transPart_conjAff {n : ℕ} (g : AffComplex n) :
 
 /-- An affine transformation $h \in \mathrm{Aff}(n, \mathbb{C})$ is a coninvolution if
 $h \overline{h} = e$. -/
-def IsConinvolution {n : ℕ} (h : AffComplex n) : Prop :=
+@[expose] def IsConinvolution {n : ℕ} (h : AffComplex n) : Prop :=
   h * conjAff h = 1
 
 theorem isConinvolution_def {n : ℕ} (h : AffComplex n) :
@@ -441,7 +441,7 @@ theorem IsConinvolution.norm_det_linearPart {n : ℕ} {h : AffComplex n} (hh : I
 
 /-- An affine transformation $g \in \mathrm{Aff}(n, \mathbb{C})$ is $c$-reversible if there
 exists $h \in \mathrm{Aff}(n, \mathbb{C})$ such that $h g h^{-1} = \overline{g}^{-1}$. -/
-def IsCReversible {n : ℕ} (g : AffComplex n) : Prop :=
+@[expose] def IsCReversible {n : ℕ} (g : AffComplex n) : Prop :=
   ∃ h : AffComplex n, h * g * h⁻¹ = (conjAff g)⁻¹
 
 theorem isCReversible_def {n : ℕ} (g : AffComplex n) :
@@ -450,7 +450,7 @@ theorem isCReversible_def {n : ℕ} (g : AffComplex n) :
 /-- An affine transformation $g \in \mathrm{Aff}(n, \mathbb{C})$ is strongly $c$-reversible if
 there exists a coninvolution $h \in \mathrm{Aff}(n, \mathbb{C})$ such that
 $h g h^{-1} = \overline{g}^{-1}$. -/
-def IsStronglyCReversible {n : ℕ} (g : AffComplex n) : Prop :=
+@[expose] def IsStronglyCReversible {n : ℕ} (g : AffComplex n) : Prop :=
   ∃ h : AffComplex n, h * g * h⁻¹ = (conjAff g)⁻¹ ∧ IsConinvolution h
 
 theorem isStronglyCReversible_def {n : ℕ} (g : AffComplex n) :
@@ -466,7 +466,7 @@ theorem IsStronglyCReversible.isCReversible {n : ℕ} {g : AffComplex n}
 /-- An affine transformation $g \in \mathrm{Aff}(n, \mathbb{C})$ is consimilar to
 $h \in \mathrm{Aff}(n, \mathbb{C})$ if there exists $k \in \mathrm{Aff}(n, \mathbb{C})$ such
 that $h = k g \overline{k}^{-1}$. -/
-def IsConsimilar {n : ℕ} (g h : AffComplex n) : Prop :=
+@[expose] def IsConsimilar {n : ℕ} (g h : AffComplex n) : Prop :=
   ∃ k : AffComplex n, h = k * g * (conjAff k)⁻¹
 
 theorem isConsimilar_def {n : ℕ} (g h : AffComplex n) :
@@ -488,7 +488,7 @@ theorem equivalence_isConsimilar (n : ℕ) : Equivalence (IsConsimilar (n := n))
 
 /-- An affine transformation $g \in \mathrm{Aff}(n, \mathbb{C})$ is a product of $k$
 coninvolutions if it equals the product of a list of $k$ coninvolutions. -/
-def IsProdConinvolutions {n : ℕ} (k : ℕ) (g : AffComplex n) : Prop :=
+@[expose] def IsProdConinvolutions {n : ℕ} (k : ℕ) (g : AffComplex n) : Prop :=
   ∃ l : List (AffComplex n), l.length = k ∧ (∀ a ∈ l, IsConinvolution a) ∧ l.prod = g
 
 theorem isProdConinvolutions_def {n : ℕ} (k : ℕ) (g : AffComplex n) :

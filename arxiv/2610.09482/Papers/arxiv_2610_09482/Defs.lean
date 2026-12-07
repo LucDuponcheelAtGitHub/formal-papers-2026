@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gabriel Lacerda, "Typical expansive measures for
-infinite-dimensional maps", arXiv:2610.09482 (v2), https://arxiv.org/abs/2610.09482. Original paper
+infinite-dimensional maps", arXiv:2610.09482 (v1), https://arxiv.org/abs/2610.09482. Original paper
 copyright (c) 2026 Gabriel Lacerda, licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -79,7 +79,7 @@ Specifically, we formalize:
 ## Source correspondence
 
 Corresponds to Gabriel Lacerda, *Typical expansive measures for infinite-dimensional maps*,
-`arXiv:2610.09482v2`:
+`arXiv:2610.09482v1`:
 
 - Section 1 and Section 2 (`\label{eq:metric_hilbert_cube}`, Section 2.2):
   `Papers.«arxiv-2610.09482».hilbertCubeMetricSpace`,

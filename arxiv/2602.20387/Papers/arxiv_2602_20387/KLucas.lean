@@ -66,7 +66,7 @@ for Wagstaff primes in the $k$-generalized Lucas number sequence from Herbert Ba
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_20387
 
@@ -74,7 +74,7 @@ namespace Papers.arxiv_2602_20387
 
 /-- A natural number `w` is a **Wagstaff number** if `3 * w = 2 ^ p + 1` for some odd prime
 `p ≥ 3`. -/
-def IsWagstaffNumber (w : ℕ) : Prop :=
+@[expose] def IsWagstaffNumber (w : ℕ) : Prop :=
   ∃ p : ℕ, Nat.Prime p ∧ 3 ≤ p ∧ 3 * w = 2 ^ p + 1
 
 /-- Definitional equality for `IsWagstaffNumber`. -/
@@ -90,7 +90,7 @@ theorem isWagstaffNumber_iff (w : ℕ) :
 
 /-- A natural number `w` is a **Wagstaff prime** if `w` is prime and `w = (2 ^ p + 1) / 3` for
 some odd prime `p ≥ 3`. -/
-def IsWagstaffPrime (w : ℕ) : Prop :=
+@[expose] def IsWagstaffPrime (w : ℕ) : Prop :=
   Nat.Prime w ∧ IsWagstaffNumber w
 
 /-- Definitional equality for `IsWagstaffPrime`. -/
@@ -238,7 +238,7 @@ theorem kLucas_nonneg (k : ℕ) (n : ℤ) : 0 ≤ kLucas k n := by
         · rw [kLucas_of_neg k (by omega)]
 
 /-- Natural-number version of the $k$-generalized Lucas sequence for non-negative indices `n`. -/
-def kLucasNat (k n : ℕ) : ℕ :=
+@[expose] def kLucasNat (k n : ℕ) : ℕ :=
   (kLucas k (n : ℤ)).toNat
 
 /-- Definitional equality for `kLucasNat`. -/
@@ -499,7 +499,7 @@ private lemma iter_step_specWindow (k steps : ℕ) :
     rw [Function.iterate_succ_apply', ih, step_specWindow (by omega)]
 
 /-- Linear-time sliding-window evaluator for `kLucasNat k n`. -/
-def kLucasFast (k n : ℕ) : ℕ :=
+@[expose] def kLucasFast (k n : ℕ) : ℕ :=
   match k with
   | 0 => match n with | 0 => 2 | 1 => 1 | _ + 2 => 0
   | 1 => match n with | 0 => 2 | _ + 1 => 1

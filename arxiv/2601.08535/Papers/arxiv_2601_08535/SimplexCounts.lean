@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.Probability.ProbabilityMassFunction.Basic
 
 This module sets up the canonical Section II-A probability-simplex and sample-count carriers for
 Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
-(`arXiv:2601.08535v1`, lines 51–60):
+(`arXiv:2601.08535v2`, lines 51–60):
 
 * `EuclideanSpace ℝ (Fin d)` with canonical `Convex.probSimplex (Fin d)`,
   `Convex.probSimplexInt (Fin d)`, `Convex.simplexBarycenter (Fin d)`, `‖π‖`, `dist π π₀`, and

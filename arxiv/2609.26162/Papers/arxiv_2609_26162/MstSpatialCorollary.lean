@@ -8,21 +8,26 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.MstWeak
-public import Papers.arxiv_2609_26162.MstStrong
-public import Papers.arxiv_2609_26162.SpatialMst
+public import Mathlib.Probability.CDF
+public import Papers.arxiv_2609_26162.GraphConnectivity
+public import Papers.arxiv_2609_26162.RandomMarkedGraph
+public import Papers.arxiv_2609_26162.SpatialGeometry
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_2609_26162.MstLightSubgraph
+import Papers.arxiv_2609_26162.MstStrong
+import Papers.arxiv_2609_26162.MstWeak
+import Papers.arxiv_2609_26162.SpatialMst
 
 /-!
 # Spatial MST Phase Transition (`cor_example_two_mst`)
 
-Formalization of Corollary 4 (`\label{cor_example_two_mst}`, `(2.36)`–`(2.37)`) and its Section 11
-proof (`\label{sec_pf_cor_mst}`) of Ghurumuruhan Ganesan, *"Extremal Spanning Trees of Random
+Formalization of Corollary 4 (eqs. `(2.36)`–`(2.37)`, lines 493–503) and its Section 11
+proof (lines 2039–2112) of Ghurumuruhan Ganesan, *"Extremal Spanning Trees of Random
 Marked Graphs with Independent Edge Weights"* (`arXiv:2609.26162v1`).
 
 ## Main declarations
@@ -38,9 +43,8 @@ Marked Graphs with Independent Edge Weights"* (`arXiv:2609.26162v1`).
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`):
-  - Section 2, Corollary 4 (`\label{cor_example_two_mst}`, `\label{skilp_fa}`,
-    `\label{skilp_ga}`, lines 493–503, `(2.36)`–`(2.37)`).
-  - Section 11 (`\label{sec_pf_cor_mst}`, lines 2039–2112): proofs of Corollary 4(a) and 4(b).
+  - Section 2, Corollary 4 (lines 493–503, eqs. `(2.36)`–`(2.37)`).
+  - Section 11 (lines 2039–2112): proofs of Corollary 4(a) and 4(b).
 
 ## Formalization notes
 

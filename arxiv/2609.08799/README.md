@@ -1,5 +1,7 @@
 # A Study of $m$-ary Partitions Whose Conjugates Are $q$-ary (`arXiv:2609.08799`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Geoffrey D. Dietz, Timothy B. Flowers, and Shannon R. Lockard,
 *"A study of $m$-ary partitions whose conjugates are $q$-ary"*, *Journal of Algebra Combinatorics
 Discrete Structures and Applications* 13(3) (2026), 385–407.
@@ -9,7 +11,7 @@ Discrete Structures and Applications* 13(3) (2026), 385–407.
 The notes below record four mathematical statement discrepancies found while formalizing the compiled
 source `Conjugate_Partitions_FINAL_JACODESMATH.tex` (*Journal of
 Algebra Combinatorics Discrete Structures and Applications* 13(3) (2026), 385–407,
-`DOI: 10.13069/jacodesmath.v13i3.393`, `arXiv:2609.08799`). Each item includes a compiling Lean 4
+`DOI: 10.13069/jacodesmath.v13i3.393`, `arXiv:2609.08799v1`). Each item includes a compiling Lean 4
 counterexample on genuine `Papers.arxiv_2609_08799.ConjAryPartition` objects satisfying all
 standing assumptions of the article, together with the sharp amended formulation proved under
 standard Lean axioms.

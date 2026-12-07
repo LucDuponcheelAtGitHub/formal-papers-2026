@@ -24,17 +24,17 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Group.Measure
 
 /-!
-# Spatial Tail Asymptotics of Stationary Lateral Densities (`Theorem thm:infty`)
+# Spatial Tail Asymptotics of Stationary Lateral Densities (Theorem 4.4)
 
 This module completes Section 4.2 of Jules Flin, *Stationary Distribution of
-Brownian Motion in the Half-Plane with Two-sided Reflections* (`arXiv:2604.27951`), proving spatial
-exponential-polynomial tail asymptotics of both lateral stationary densities $\pi_+(u)$ as
+Brownian Motion in the Half-Plane with Two-sided Reflections* (`arXiv:2604.27951v2`), proving
+spatial exponential-polynomial tail asymptotics of both lateral stationary densities $\pi_+(u)$ as
 $u \to +\infty$ and $\pi_-(u)$ as $u \to -\infty$ across all three phase-transition regimes via
 `LaplaceTransform.doetsch_laplace_singularity_transfer_real` (Doetsch, 1974, Theorem 37.1) and
 horizontal coordinate reflection $(u, v) \mapsto (-u, v)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -995,7 +995,7 @@ private lemma isTheta_atTop_of_tendsto_mul_pos {f : ℝ → ℝ} {κ γ C : ℝ}
       _ ≤ (C / 2)⁻¹ * f u :=
           mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr (half_pos hC).le)
 
-/-- **Theorem `thm:infty` (Positive-axis spatial lateral density tail asymptotics,
+/-- **Theorem 4.4 (Positive-axis spatial lateral density tail asymptotics,
 `main.tex`, lines 555--571)**: spatial asymptotic $\pi_+(u) \asymp u^{-\kappa} e^{-\gamma u}$ as
 $u \to +\infty$ across all three regimes $r_+ < r_+^\star$, $r_+ = r_+^\star$, $r_+ > r_+^\star$. -/
 theorem stationary_lateral_density_tail_pos {rPos rNeg mu1 mu2 : ℝ}
@@ -1104,25 +1104,26 @@ theorem stationary_lateral_density_tail_pos {rPos rNeg mu1 mu2 : ℝ}
 /-! ### 4. Negative-Axis Reflection Symmetry, Continuation, and Spatial Tail Theorem -/
 
 /-- Magnitude $p_- := 2\frac{\mu_1 - r_- \mu_2}{1 + r_-^2} > 0$ of the negative-half-plane pole. -/
-def continuationPoleNeg (rNeg mu1 mu2 : ℝ) : ℝ := 2 * (mu1 - rNeg * mu2) / (1 + rNeg ^ 2)
+@[expose] def continuationPoleNeg (rNeg mu1 mu2 : ℝ) : ℝ :=
+  2 * (mu1 - rNeg * mu2) / (1 + rNeg ^ 2)
 
-/-- Exponential tail decay rate $\gamma_-$ of $\pi_-(u)$ as $u \to -\infty$ (`thm:infty`). -/
-def tailDecayRateNeg (rNeg mu1 mu2 : ℝ) : ℝ :=
+/-- Exponential tail decay rate $\gamma_-$ of $\pi_-(u)$ as $u \to -\infty$ (Theorem 4.4). -/
+@[expose] def tailDecayRateNeg (rNeg mu1 mu2 : ℝ) : ℝ :=
   if critReflNeg mu1 mu2 < rNeg then discriminantBranchPointNeg mu1 mu2
   else if rNeg = critReflNeg mu1 mu2 then -mu2 / rNeg
   else continuationPoleNeg rNeg mu1 mu2
 
 /-- Polynomial tail exponent $\kappa_-$ of $\pi_-(u)$ as $u \to -\infty$. -/
-def tailPolyExponentNeg (rNeg mu1 mu2 : ℝ) : ℝ :=
+@[expose] def tailPolyExponentNeg (rNeg mu1 mu2 : ℝ) : ℝ :=
   if critReflNeg mu1 mu2 < rNeg then 3 / 2 else if rNeg = critReflNeg mu1 mu2 then 1 / 2 else 0
 
 /-- Real meromorphic continuation formula for $\phi_-(x)$ on $x \in (-x_-, 0)$. -/
-def meromorphicContinuationNeg (rPos rNeg mu1 mu2 : ℝ) (φPos : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def meromorphicContinuationNeg (rPos rNeg mu1 mu2 : ℝ) (φPos : ℝ → ℝ) (x : ℝ) : ℝ :=
   -((rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) /
       (rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) * φPos x
 
 /-- Complex meromorphic continuation of $\phi_-(x)$ across $\mathrm{Re}(x) = 0$. -/
-def complexMeromorphicContinuationNeg (rPos rNeg mu1 mu2 : ℝ)
+@[expose] def complexMeromorphicContinuationNeg (rPos rNeg mu1 mu2 : ℝ)
     (πPos πNeg : Measure ℝ) (x : ℂ) : ℂ :=
   if 0 ≤ x.re then lateralLaplaceNeg πNeg x
   else -(boundaryPolyPos rPos x (kernelRootNeg mu1 mu2 x) /
@@ -1285,7 +1286,7 @@ lemma complexMeromorphicContinuationNeg_eq_pos_reflect (rPos rNeg mu1 mu2 : ℝ)
 
 /-- BAR-grounded meromorphic continuation, positivity $\phi_+(-\gamma_-) > 0$, and local singular
 expansions of $\phi_-(x)$ as $x \to (-\gamma_-)^+$ across all three negative-axis regimes
-$r_- > r_-^\star$, $r_- = r_-^\star$, and $r_- < r_-^\star$ (`\label{thm:infty}`, line 572). -/
+$r_- > r_-^\star$, $r_- = r_-^\star$, and $r_- < r_-^\star$ (Theorem 4.4, line 572). -/
 theorem bar_lateralLaplaceNeg_singular_asymptotics {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2)
     {πMeasure : Measure (ℝ × ℝ)} [IsProbabilityMeasure πMeasure]
@@ -1414,7 +1415,7 @@ private lemma volume_withDensity_map_neg {g : ℝ → ℝ} (_hg : Measurable g) 
     simp only [e1, MeasurableEquiv.neg_apply, neg_neg]
   · rw [Set.indicator_of_notMem hu, Set.indicator_of_notMem (by exact hu)]
 
-/-- **Theorem `thm:infty` (Negative-axis spatial lateral density tail asymptotics,
+/-- **Theorem 4.4 (Negative-axis spatial lateral density tail asymptotics,
 `main.tex`, line 572)**: spatial asymptotic $\pi_-(u) \asymp (-u)^{-\kappa_-} e^{\gamma_- u}$ as
 $u \to -\infty$ across all three negative-axis regimes $r_- > r_-^\star$, $r_- = r_-^\star$, and
 $r_- < r_-^\star$. -/

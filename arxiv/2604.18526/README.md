@@ -1,5 +1,7 @@
 # Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth (`arXiv:2604.18526v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Abilio Rodrigues and Marcelo E. Coniglio, *Positive, Negative, and Reliable Information in a First-Order Logic of Evidence and Truth* (`arXiv:2604.18526v1`), covering Sections 2–5 (`TwistAlgebra` through `FirstOrderProps`, plus counterexample verification in `Errata`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), isolated inside `namespace Papers.arxiv_2604_18526`.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Run Zheng, "Minimum distances of primitive narrow-sense BCH codes via good zero-sets",
-arXiv:2609.21994 (v1), https://arxiv.org/abs/2609.21994v1. Original paper copyright (c) 2026 Run
+arXiv:2609.21994 (v2), https://arxiv.org/abs/2609.21994v2. Original paper copyright (c) 2026 Run
 Zheng, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
@@ -18,7 +18,7 @@ import Mathlib.Algebra.Polynomial.BigOperators
 # $\mathbb{F}_q$-Good Zero-Sets, Euler--Jacobi Vanishing, and the Minimum-Distance Criterion
 
 This module formalizes the foundational definitions and criterion of Run Zheng,
-*"Minimum distances of primitive narrow-sense BCH codes via good zero-sets"* (`arXiv:2609.21994v1`,
+*"Minimum distances of primitive narrow-sense BCH codes via good zero-sets"* (`arXiv:2609.21994v2`,
 Sections I and III):
 
 1. **$\mathbb{F}_q$-good zero-sets and strict $\mathbb{F}_q$-good zero-sets
@@ -52,7 +52,7 @@ Sections I and III):
 
 ## Source correspondence
 
-* `submission_version.tex` (`arXiv:2609.21994v1`):
+* `submission_version.tex` (`arXiv:2609.21994v2`):
   * Definition 1: `IsGoodZeroSet`, `IsStrictGoodZeroSet`.
   * Lemma 1: `eulerJacobi_vanishing`.
   * Theorem 1: `hammingMinDist_bchCode_eq_iff_exists_isGoodZeroSet`.

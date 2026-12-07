@@ -1,5 +1,7 @@
 # Agentic Autoresearch for Cell-Edge Power Control: Radically Redefining the Researcher's Role (`arXiv:2608.26093v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, fixed-point SINR balancing theory, and minimum-percentile cut-clamp exactness guarantee from Ahmad Khan, Akram Bin Sediq, Sara Azadegi Naeini, and Raviraj S. Adve, *Agentic Autoresearch for Cell-Edge Power Control: Radically Redefining the Researcher's Role* (`arXiv:2608.26093v1`). All declarations and proofs are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Source & Attribution

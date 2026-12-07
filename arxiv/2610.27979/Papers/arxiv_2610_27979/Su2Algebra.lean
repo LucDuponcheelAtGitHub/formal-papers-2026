@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Bagnasacco, Daniel Burgarth,
    Vittorio Giovannetti, Kazuya Yuasa, "Fer expansion of driven spins: closed-form recursion and
-   no-go theorems for termination", arXiv:2610.27979 (v1), https://arxiv.org/abs/2610.27979.
+   no-go theorems for termination", arXiv:2610.27979 (v2), https://arxiv.org/abs/2610.27979.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import TauCeti.Geometry.Lie.Adjoint.OperatorExponential
 This module develops the $\mathbb{R}^3$ vector algebra and $\mathfrak{su}(2)$ Lie-algebra
 representation theory used in the closed-form resummation and rigidity analysis of the Fer
 expansion for driven spin systems (Sections III–IV and Appendices A–B of Bagnasacco, Burgarth,
-Giovannetti, and Yuasa, `arXiv:2610.27979v1`).
+Giovannetti, and Yuasa, `arXiv:2610.27979v2`).
 
 ## Main declarations
 

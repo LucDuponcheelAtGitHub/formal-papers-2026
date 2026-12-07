@@ -46,17 +46,17 @@ approximation theorem of Eisenbrand, Fiorini, Rohwedder, and Wei under standard 
 ## Source correspondence
 
 Formalizes Section 5 (`main/extended_formulations_small_rhs.tex`,
-lines 12–82, `\label{lem:small-rhs}` and `\label{thm:main-2}`) and `\label{thm:main-2}` in
+lines 12–82, Lemma 11 and Theorem 3) and Theorem 3 in
 `main/introduction.tex` (lines 130–135) of `arXiv:2607.09222v1`.
 
 
-- In `main/extended_formulations_small_rhs.tex` (lines 12–15, `\label{lem:small-rhs}`), the
+- In `main/extended_formulations_small_rhs.tex` (lines 12–15, Lemma 11), the
   literal extended-formulation size formula `n ^ (2 * δ_max * log₂ n)` evaluates to `1 ^ 0 = 1`
   when `n = 1`. However, for `P = {x ∈ ℝ¹_{≥ 0} : 1 · x₀ ≤ 1} = [0, 1]`, any extended
   formulation capturing `0 ≤ x₀ ≤ 1` requires at least `2` inequalities (`size ≥ 2`). This is
   disproved in `not_exists_small_rhs_ef_of_card_one` and repaired cleanly by excluding `n = 1`
   (`exists_small_rhs_ef_of_ne_one`) or taking `max 2 (...)` (`exists_small_rhs_ef`). In
-  `thm:main-2`, since `P ⊆ [0, 1]^1` forces `m ≥ 1`, `m + 1 ^ (...) ≥ 2` holds directly and the
+  Theorem 3, since `P ⊆ [0, 1]^1` forces `m ≥ 1`, `m + 1 ^ (...) ≥ 2` holds directly and the
   theorem holds verbatim in all dimensions.
 -/
 

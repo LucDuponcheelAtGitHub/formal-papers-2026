@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Converse $2j-k$ Riemann--Hilbert Characterization
 
-Sharp repaired converse Theorem `\ref{thm:Y converse P entries}`
+Sharp repaired converse Theorem 4
 (`matrixY_converse_of_isYRHPSolution`), together with re-exports of the uniqueness, column-symmetry,
 large-$z$ orthogonality, forward origin-nondegeneracy, and Erratum 1 counterexample results
 (`YRHPUniqueness` and `YRHPOriginAndErratum1`), following Gharakhloo and Witte
@@ -34,7 +34,7 @@ large-$z$ orthogonality, forward origin-nondegeneracy, and Erratum 1 counterexam
 
 ## Main declarations
 
-* `matrixY_converse_of_isYRHPSolution`: sharp repaired Theorem `\ref{thm:Y converse P entries}`
+* `matrixY_converse_of_isYRHPSolution`: sharp repaired Theorem 4
   under the origin nondegeneracy hypotheses $Y_{33}(0) \neq 0$ and
   $Y_{23}(0) (Y_{33}''(0)/2) - (Y_{23}''(0)/2) Y_{33}(0) \neq 0$.
 
@@ -217,7 +217,7 @@ private lemma entry_entire_of_eqOn_sphere {f fp fm : ℂ → ℂ}
 
 end Helpers
 
-/-! ### Repaired Converse Theorem `\ref{thm:Y converse P entries}` -/
+/-! ### Repaired Converse Theorem 4 -/
 
 section ConverseTheorem
 
@@ -1173,7 +1173,7 @@ private lemma converse_gCoeff_ne_zero {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
     exact tendsto_nhds_unique hlim_G hlim_G'
   rw [hg_eq_β]; exact hβ0
 
-/-- Sharp repaired Theorem `\ref{thm:Y converse P entries}`: assuming `IsYRHPSolution w m r Y` for
+/-- Sharp repaired Theorem 4: assuming `IsYRHPSolution w m r Y` for
 an `α`-Hölder weight `w` (`α ∈ (0, 1)`) together with the origin nondegeneracy conditions
 `Y 0 2 2 ≠ 0` and
 `Y 0 1 2 * (2⁻¹ * iteratedDeriv 2 (fun z ↦ Y z 2 2) 0) -`

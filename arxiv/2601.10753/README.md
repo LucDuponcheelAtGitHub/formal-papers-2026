@@ -1,5 +1,7 @@
 # Fredholm Theory on Twisted Hilbert Scales (`arXiv:2601.10753v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Fredholm Theory on Twisted Hilbert Scales: A Frame-Theoretic Approach to Half-Integer Fourier Modes*
@@ -14,18 +16,13 @@
 
 All definitions, propositions, theorems, corollaries, and examples from Sections 2–8 and Appendix A of `Main.tex` (`arXiv:2601.10753v1`) are formalized in Lean 4 inside `namespace Papers.arxiv_2601_10753` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Three statements in `arXiv:2601.10753v1` (Corollary 7.4, Section A.4's formula for $\zeta_{|D|}(s)$, and Proposition A.7, together with the factor-of-2 Jacobi theta convention on line 835) exhibit mathematical discrepancies under their literal compiled statements; for each, concrete standard-Lean-axioms counterexamples and proved sharp repairs are documented under `## Refuted Key Results` and `## Formalization Notes` below. No downstream claims in `Main.tex` depend on the refuted statements.
-
-## Refuted Key Results
-
-- **Corollary 7.4** (`Main.tex:561`, `arXiv:2601.10753v1`): Disproved by `Papers.arxiv_2601_10753.corollary_7_4_counterexample` (and repaired under small/invertible perturbations by `Papers.arxiv_2601_10753.corollary_7_4_repair` and `Papers.arxiv_2601_10753.corollary_7_4_repair_of_zero_mem_resolventSet`); all remaining claims in `Main.tex` are formalized (`0` downstream dependencies).
-- **Proposition A.7** (`Main.tex:839`, `arXiv:2601.10753v1`): Disproved by `Papers.arxiv_2601_10753.proposition_A_7_counterexample` and `Papers.arxiv_2601_10753.proposition_A_7_isBigO_counterexample` (and repaired by `Papers.arxiv_2601_10753.proposition_A_7_repair` and `Papers.arxiv_2601_10753.twistedHeatTrace_isLittleO_sub_sqrt_pi_div`); all remaining claims in `Main.tex` are formalized (`0` downstream dependencies).
+Three statements in `arXiv:2601.10753v1` (Corollary 7.4, Section A.4's formula for $\zeta_{|D|}(s)$, and Proposition A.7, together with the factor-of-2 Jacobi theta convention on line 835) exhibit mathematical discrepancies under their literal compiled statements; for each, concrete standard-Lean-axioms counterexamples and proved sharp repairs are documented under `## Formalization Notes` below. No downstream claims in `Main.tex` depend on these statements.
 
 ## Formalization Notes
 
 1. **Corollary 7.4 (`Main.tex:561–567`, `arXiv:2601.10753v1`)**:
    - Compiled claim: *"If $B_t$ is compact for all $t \in [0,1]$, then $\operatorname{sf}\{\widetilde{A}_t\}_{t \in [0,1]} = 0$."*
-   - Discrepancy & counterexample: Compact perturbations preserve the essential spectrum, yet can move discrete eigenvalues across $0$ and produce non-zero Phillips spectral flow. Taking the norm-continuous rank-one self-adjoint compact family $B_t = -t P_0$ on $H^s_{1/2}$ moves the $k = 0$ eigenvalue $\frac{1}{2} - t$ downward across $0$ at $t = \frac{1}{2}$, yielding `Papers.arxiv_2601_10753.corollary_7_4_counterexample` with `twistedSpectralFlow B = -1 ≠ 0`.
+   - Discrepancy & counterexample: Compact perturbations preserve the essential spectrum, yet can move discrete eigenvalues across $0$ and produce non-zero Phillips spectral flow. Taking the norm-continuous rank-one self-adjoint compact family $B_t = -t P_0$ on $H^s_{1/2}$ moves the $k = 0$ eigenvalue $\frac{1}{2} - t$ downward across $0$ at $t = \frac{1}{2}$, yielding `Papers.arxiv_2601_10753.corollary_7_4_counterexample` with `twistedSpectralFlow B = -1 ≠ 0` (`0` downstream dependencies; all remaining claims in `Main.tex` are formalized).
    - Sharp repair: `Papers.arxiv_2601_10753.corollary_7_4_repair` proves $\operatorname{sf}\{\widetilde{A}_t\}_{t \in [0,1]} = 0$ whenever $\|B_t\| < \frac{1}{2}$ for all $t \in [0,1]$ (since $\|(\widetilde{A}_s)^{-1}\| \le 2$), and `Papers.arxiv_2601_10753.corollary_7_4_repair_of_zero_mem_resolventSet` proves vanishing whenever $0 \in \rho(\widetilde{A}_t)$ for all $t \in [0,1]$.
 
 2. **Section A.4 (`Main.tex:780–789`, `arXiv:2601.10753v1`)**:
@@ -34,7 +31,7 @@ Three statements in `arXiv:2601.10753v1` (Corollary 7.4, Section A.4's formula f
 
 3. **Section A.6 and Proposition A.7 (`Main.tex:835, 839–852`, `arXiv:2601.10753v1`)**:
    - Compiled claims: Line 835 writes $\operatorname{Tr}(e^{-t|\widetilde{A}|^2}) = 2\vartheta_2(0, e^{-t})$, and Proposition A.7 (`Main.tex:842`) states $\operatorname{Tr}(e^{-t|\widetilde{A}|^2}) \sim \frac{1}{\sqrt{\pi t}} + O(1)$ as $t \to 0^+$ (with proof line 849 writing $\frac{1}{2\sqrt{t}}$).
-   - Discrepancies & repairs: Under the standard Jacobi theta normalization $\vartheta_2(0, q) = 2 q^{1/4} \sum_{n=0}^\infty q^{n(n+1)}$ (`Real.jacobiTheta2`), the exact heat trace equals $\vartheta_2(0, e^{-t})$ without an extra factor of $2$ (`Papers.arxiv_2601_10753.twistedHeatTrace_eq_jacobiTheta2`, `Papers.arxiv_2601_10753.twistedHeatTrace_ne_two_mul_jacobiTheta2`). By the modular identity (`Papers.arxiv_2601_10753.twistedHeatTrace_modular`), $\operatorname{Tr}(e^{-t|\widetilde{A}|^2}) - \sqrt{\pi/t} \to 0$ (`Papers.arxiv_2601_10753.twistedHeatTrace_sub_sqrt_pi_div_tendsto_zero`, `Papers.arxiv_2601_10753.twistedHeatTrace_isLittleO_sub_sqrt_pi_div`, `Papers.arxiv_2601_10753.proposition_A_7_repair`), refuting both $\sqrt{t}\operatorname{Tr}(e^{-t|\widetilde{A}|^2}) \to 1/\sqrt{\pi}$ (`Papers.arxiv_2601_10753.proposition_A_7_counterexample`) and $\operatorname{Tr}(e^{-t|\widetilde{A}|^2}) - 1/\sqrt{\pi t} = O(1)$ (`Papers.arxiv_2601_10753.proposition_A_7_isBigO_counterexample`).
+   - Discrepancies & repairs: Under the standard Jacobi theta normalization $\vartheta_2(0, q) = 2 q^{1/4} \sum_{n=0}^\infty q^{n(n+1)}$ (`Real.jacobiTheta2`), the exact heat trace equals $\vartheta_2(0, e^{-t})$ without an extra factor of $2$ (`Papers.arxiv_2601_10753.twistedHeatTrace_eq_jacobiTheta2`, `Papers.arxiv_2601_10753.twistedHeatTrace_ne_two_mul_jacobiTheta2`). By the modular identity (`Papers.arxiv_2601_10753.twistedHeatTrace_modular`), $\operatorname{Tr}(e^{-t|\widetilde{A}|^2}) - \sqrt{\pi/t} \to 0$ (`Papers.arxiv_2601_10753.twistedHeatTrace_sub_sqrt_pi_div_tendsto_zero`, `Papers.arxiv_2601_10753.twistedHeatTrace_isLittleO_sub_sqrt_pi_div`, `Papers.arxiv_2601_10753.proposition_A_7_repair`), refuting both $\sqrt{t}\operatorname{Tr}(e^{-t|\widetilde{A}|^2}) \to 1/\sqrt{\pi}$ (`Papers.arxiv_2601_10753.proposition_A_7_counterexample`) and $\operatorname{Tr}(e^{-t|\widetilde{A}|^2}) - 1/\sqrt{\pi t} = O(1)$ (`Papers.arxiv_2601_10753.proposition_A_7_isBigO_counterexample`) (`0` downstream dependencies; all remaining claims in `Main.tex` are formalized).
 
 ## Module Map
 

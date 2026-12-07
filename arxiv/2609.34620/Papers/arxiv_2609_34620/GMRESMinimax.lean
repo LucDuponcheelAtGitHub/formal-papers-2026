@@ -57,21 +57,20 @@ $\rho_{\mathrm{est}}$ under standard Lean axioms.
 
 ## Source correspondence
 
-- `IRK_HyperbTAI.tex`, Section `\label{sec_IntroBckgrnd}`
-  (lines 148–175) and Section `\label{sec_precGMRESbeh}` (lines 503–508):
-  - `\label{eqn_secSolv_GMRESPolyInEigenvals}`: `polyMaxOnDiscrete`, `polyMaxOnDiscrete_def`,
+- `IRK_HyperbTAI.tex`, Section 1.2 (lines 148–175) and Section 4 (lines 503–508):
+  - Eq. (7): `polyMaxOnDiscrete`, `polyMaxOnDiscrete_def`,
     `polyMaxOnDiscrete_nonneg`, `polyMaxOnDiscrete_one`, `polyMaxOnDiscrete_mul_le`,
     `discreteMinimaxValue`, `discreteMinimaxValue_def`, `discreteMinimaxValue_zero`,
     `discreteMinimaxValue_nonneg`, `discreteMinimaxValue_le_one`, `discreteMinimaxValue_antitone`,
     `discreteMinimaxValue_eq_one_of_exists_eq_zero`, `discreteMinimaxValue_eq_zero_of_card_le`,
     `isLeast_discreteMinimaxValue`, `gmres_residual_le_l2CondNumber_mul_discreteMinimaxValue`,
     `gmres_residual_div_le_l2CondNumber_mul_discreteMinimaxValue`.
-  - `\label{eqn_secSolv_GMRESPolyOverSigmaNonDiscr}` and Footnote 2: `polySupOnSet`,
+  - Eq. (8) and Footnote 2: `polySupOnSet`,
     `polySupOnSet_def`, `setMinimaxValue`, `setMinimaxValue_def`, `nonempty_frontier_of_isCompact`,
     `isCompact_frontier_of_isCompact`, `polySupOnSet_eq_frontier`, `setMinimaxValue_eq_frontier`,
     `discreteMinimaxValue_le_setMinimaxValue_frontier`,
     `gmres_residual_le_setMinimaxValue_frontier`, `gmres_residual_div_le_setMinimaxValue_frontier`.
-  - `\label{eqn_secSolv_GMRESAsymptConvEst}` and line 166: `setMinimaxValue_add_le_mul`,
+  - Eq. (9) and line 166: `setMinimaxValue_add_le_mul`,
     `asymptoticConvRate`, `asymptoticConvRate_def`, `asymptoticConvRate_nonneg`,
     `asymptoticConvRate_le_one`, `asymptoticConvRate_eq_frontier`,
     `pow_asymptoticConvRate_le_setMinimaxValue`, `tendsto_setMinimaxValue_rpow_inv_atTop`,

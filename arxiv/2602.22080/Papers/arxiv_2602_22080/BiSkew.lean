@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Damele and Vicent Pérez-Calabuig,
-   "On a Cauchy theorem for finite skew braces", arXiv:2602.22080 (arXiv:2602.22080v1),
-   https://arxiv.org/abs/2602.22080v1 (2026). Public domain dedication under CC0 1.0 Universal
+   "On a Cauchy theorem for finite skew braces", arXiv:2602.22080 (arXiv:2602.22080v2),
+   https://arxiv.org/abs/2602.22080v2 (2026). Public domain dedication under CC0 1.0 Universal
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (Section 4(b)
    of https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -19,8 +19,8 @@ import Mathlib.GroupTheory.Perm.Fin
 # Cauchy's Theorem for Finite Bi-Skew Braces
 
 This module formalizes Section 4 and Theorem B of Marco Damele and Vicent Pérez-Calabuig,
-*"On a Cauchy theorem for finite skew braces"*, `arXiv:2602.22080v1` (2026),
-`https://arxiv.org/abs/2602.22080v1`.
+*"On a Cauchy theorem for finite skew braces"*, `arXiv:2602.22080v2` (2026),
+`https://arxiv.org/abs/2602.22080v2`.
 
 Working in `namespace Papers.arxiv_2602_22080` on a bi-skew brace $B$ (`BiSkewBrace B`), we
 establish:
@@ -55,7 +55,7 @@ establish:
 
 ## Source correspondence
 
-- `main2.tex` (`arXiv:2602.22080v1`, Section 1 and Section 4):
+- `main2.tex` (`arXiv:2602.22080v2`, Section 1 and Section 4):
   - Section 4 introductory $\lambda$-automorphism and $\lambda$-homomorphism identities:
     `BiSkewBrace.val_swap_lambdaFun_inv`, `BiSkewBrace.lambdaFun_mul_right`,
     `BiSkewBrace.lambdaBraceEquiv`, `BiSkewBrace.lambda_lambdaFun_mul_self`,

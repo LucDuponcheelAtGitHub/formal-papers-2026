@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2602.04867"
-  description: "Lean 4 formalization of \"A 910-block explicit construction guaranteeing a triple intersection with every $6$-subset of $[60]$\" (arXiv:2602.04867v2)."
+  description: "Lean 4 formalization of \"A 910-block explicit construction guaranteeing a triple intersection with every $6$-subset of $[60]$\" (arXiv:2602.04867v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -12,16 +12,17 @@ sources:
   - title: "A 910-block explicit construction guaranteeing a triple intersection with every $6$-subset of $[60]$"
     authors:
       - "Paulo Henrique Cunha Gomes"
-    id: "https://arxiv.org/abs/2602.04867v2"
+    id: "https://arxiv.org/abs/2602.04867v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2602.04867v2"
+    url: "https://arxiv.org/abs/2602.04867v1"
     source_category: "arxiv"
-    arxiv: "2602.04867v2"
+    arxiv: "2602.04867"
+    arxiv_version: "v1"
     submitted_date: "2026-02-04"
     updated_date: "2026-02-05"
 

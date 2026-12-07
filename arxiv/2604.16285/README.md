@@ -1,5 +1,7 @@
 # Formalization of *"How to unitarily map between any two pure states with a single closed-form exponential"* (`arXiv:2604.16285v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *How to unitarily map between any two pure states with a single closed-form exponential*

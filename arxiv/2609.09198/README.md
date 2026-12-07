@@ -1,5 +1,7 @@
 # Local derivations is a Lie algebra (`arXiv:2609.09198`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zeyu Hao and Liangyun Chen, *Local derivations is a Lie algebra*
 (`arXiv:2609.09198`, Israel J. Math., 2026).
 
@@ -8,7 +10,7 @@ Lean 4 formalization of Zeyu Hao and Liangyun Chen, *Local derivations is a Lie 
 - **Title**: *Local derivations is a Lie algebra*
 - **Author(s)**: Zeyu Hao, Liangyun Chen
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2609.09198 (`arXiv:2609.09198`); Israel J. Math., 2026
+- **Source**: https://arxiv.org/abs/2609.09198 (`arXiv:2609.09198v1`); Israel J. Math., 2026
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

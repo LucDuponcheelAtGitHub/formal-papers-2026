@@ -21,7 +21,7 @@ public import Papers.arxiv_2607_13025.K11Graph
 Formalizes Section 5.1 (Wagner-planar graphs, Corollary 17, The Balanced Four-Color Theorem, and
 tightness of $K_{1,1,n-2}$), Sections 1.3 & 6 (color-critical gadgets over all proper subgraphs,
 $4$-criticality, triangle-freeness, and lower bounds for the Grötzsch graph and gadget, plus
-large-$k$ independent-set peeling), and Conjecture 21 (`\label{conj:grotzsch}`) of Ken-ichi
+large-$k$ independent-set peeling), and Conjecture 21 of Ken-ichi
 Kawarabayashi, Hirotaka Yoneda, and Masataka Yoneda, *The Balanced Four-Color Theorem*
 (`arXiv:2607.13025v1`).
 -/
@@ -189,10 +189,7 @@ theorem exists_colorClass_ge_threshold_k11Graph {m k : ℕ} (hm : 1 ≤ m) (hk :
 /-! ### Section 1.3 & Section 6: Color-Critical Gadget, Grötzsch Bound, Peeling & Conjectures -/
 
 /-- A simple graph $H$ is *$k$-chromatic-critical* ($k$-critical) if $\chi(H) = k$ and every proper
-subgraph $H' < \top$ satisfies $\chi(H') < k$. Defined locally in this paper namespace because
-`PaperLib.Combinatorics.SimpleGraph.ChromaticCritical` does not currently compile on `HEAD`
-(failing in pre-existing upstream `CactusGraph.Basic`, `SimpleGraph.Degeneracy`, and
-`SimpleGraph.OddGirth`). -/
+subgraph $H' < \top$ satisfies $\chi(H') < k$. -/
 def IsChromaticCritical {W : Type*} (H : SimpleGraph W) (k : ℕ) : Prop :=
   H.chromaticNumber = k ∧ ∀ H' : H.Subgraph, H' < ⊤ → H'.coe.chromaticNumber < k
 /-- Definitional expansion of `IsChromaticCritical`. -/
@@ -407,10 +404,7 @@ theorem IsChromaticCritical.exists_colorClass_ge_criticalGadgetGraph {W : Type*}
   Papers.arxiv_2607_13025.exists_colorClass_ge_criticalGadgetGraph hk
     (isChromaticCritical_succ_iff_colorable.mp hcrit).1 a b t φ
 
-/-- The $11$-vertex Grötzsch graph (Mycielskian of $C_5$) on `Fin 11`. Defined locally in this
-paper namespace because `PaperLib.Combinatorics.StructuralDecomposition.PlanarColoring` does
-not currently compile on `HEAD` (failing in pre-existing upstream `Topology.Path.Arc`,
-`FrameworkGlobalRigidity.Henneberg`, and `StructuralDecomposition.KostochkaYancey`). -/
+/-- The $11$-vertex Grötzsch graph (Mycielskian of $C_5$) on `Fin 11`. -/
 def grotzschGraph : SimpleGraph (Fin 11) where
   Adj u v := (u.val < 5 ∧ v.val < 5 ∧ ((u.val + 1) % 5 = v.val ∨ (v.val + 1) % 5 = u.val)) ∨
     (u.val < 5 ∧ 5 ≤ v.val ∧ v.val < 10 ∧
@@ -694,7 +688,7 @@ theorem exists_balanced_coloring_succ_of_peel {V : Type*} [Finite V] {k : ℕ}
           fun ⟨_, _, hEq, rfl⟩ ↦ congrArg Fin.castSucc hEq⟩
     rw [himg, Set.ncard_image_of_injective _ Subtype.val_injective]; exact hψ i
 
-/-- **Conjecture 21** (`\label{conj:grotzsch}`): every triangle-free planar graph on $n \ge 2$
+/-- **Conjecture 21**: every triangle-free planar graph on $n \ge 2$
 vertices admits a $3$-coloring with each color class of size at most $n / 2$. -/
 def BalancedGrotzschConjecture : Prop :=
   ∀ ⦃V : Type⦄ [Finite V] (G : SimpleGraph V),

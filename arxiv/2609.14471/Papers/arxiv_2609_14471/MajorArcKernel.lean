@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,9 +18,9 @@ import PaperLib.NumberTheory.SmoothNumbers.DivisorTotient
 import Papers.arxiv_2609_14471.CharacterSum
 
 /-!
-# Physical-Space Major-Arc Kernel and Major-Arc Extraction for `arXiv:2609.14471v4`
+# Physical-Space Major-Arc Kernel and Major-Arc Extraction for `arXiv:2609.14471v2`
 
-This module formalizes Section 3 (`\label{lem 2}` and `\label{extract major arc}`) of
+This module formalizes Section 3 (Lemma 3.1 and Lemma 3.2) of
 `conditional_paper_v4.tex`, comparing $\Lambda \ast b_R$ against $\Lambda_R$ under
 `GeneralizedRiemannHypothesis` (with an unconditionalized companion via Dirichlet GRH) and
 proving major-arc extraction by $b_R$ on the Fourier side.
@@ -35,7 +35,7 @@ proving major-arc extraction by $b_R$ on the Fourier side.
 - `Papers.arxiv_2609_14471.norm_fourierSum_majorArcKernel_sub_one_le_of_mem_majorArc`,
   `Papers.arxiv_2609_14471.norm_fourierSum_majorArcKernel_le_of_mem_minorArcs`:
   Fourier bounds for $\widehat{b_R}$ on $\mathfrak{M}(R)$ and $\mathfrak{m}(R)$
-  (`\eqref{estimate b_R}`).
+  (equation (3.2)).
 - `Papers.arxiv_2609_14471.norm_trigPoly_sub_addConvFn_majorArcKernel_le_of_minorArc_bound`,
   `Papers.arxiv_2609_14471.norm_trigPoly_sub_addConvFn_majorArcKernel_le`:
   Fourier-side major-arc extraction by $b_R$.

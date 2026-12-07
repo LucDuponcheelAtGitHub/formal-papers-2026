@@ -20,7 +20,7 @@ import Mathlib.GroupTheory.GroupAction.Basic
 
 Formalization of the main representation theorems and orbit-restriction / non-uniqueness remarks in
 Sections 4 and 5 of Francesco Conti, Patrizio Frosini, and Nicola Quercioli, *An Algebraic
-Representation Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
+Representation Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v3`):
 
 1. **Linear GEO representation (`\ref{maint}`)**: `isLinearGEO_iff_exists_permutantMeasure`.
 2. **Norm identity (`\ref{lemma:ne}`)**: `sum_abs_associated_measure_eq_opNorm` equating the
@@ -49,7 +49,7 @@ Representation Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2601.03910v1`), Sections 4–5:
+- `main.tex` (`arXiv:2601.03910v3`), Sections 4–5:
   - Section 4 non-transitive orbit-restriction remark (lines 320–326):
     `Papers.arxiv_2601_03910.targetOrbit`, `Papers.arxiv_2601_03910.targetOrbitResHom`,
     `Papers.arxiv_2601_03910.targetOrbitResHom_isTransitiveOnTarget`,

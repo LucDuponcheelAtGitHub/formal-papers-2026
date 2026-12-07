@@ -10,14 +10,16 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Algebra.Lie.OptimalSubalgebra
 public import Papers.arxiv_2607_02534.LieAlgebras
-public import Papers.arxiv_2607_02534.OptimalSystemSolvers
+
+import Papers.arxiv_2607_02534.OptimalSystemSolvers
 
 /-!
 # Optimal One-Dimensional and Subalgebra Systems for All Six Admitted Algebras
 
 This module instantiates the generic solvers from `OptimalSystemSolvers.lean` on the six admitted
-Lie algebras `algG1_1`..`algG2_3` from `LieAlgebras.lean`, proving both
+Lie algebras `algG1_1`..`algG23` from `LieAlgebras.lean`, proving both
 `LieAlgebra.IsOptimalOneDimSystem` and `LieSubalgebra.IsOptimalSubalgebraSystem` for each algebra
 under repaired generic parameter exclusions, together with Lean counterexamples for every
 discrepancy in Section 3 of Manjit Singh and Radhika (`arXiv:2607.02534`).
@@ -26,15 +28,15 @@ discrepancy in Section 3 of Manjit Singh and Radhika (`arXiv:2607.02534`).
 
 * `Papers.arxiv_2607_02534.optVec1_1`, `optAlg1_1`, `isOptimalOneDim_G1_1`,
   `isOptimalSubalgebra_G1_1`.
-* `Papers.arxiv_2607_02534.optVec2_1_repaired`, `optAlg2_1_repaired`, `isOptimalOneDim_G2_1`,
+* `Papers.arxiv_2607_02534.optVec21Repaired`, `optAlg21Repaired`, `isOptimalOneDim_G2_1`,
   `isOptimalSubalgebra_G2_1`.
 * `Papers.arxiv_2607_02534.optVec1_2`, `optAlg1_2`, `isOptimalOneDim_G1_2`,
   `isOptimalSubalgebra_G1_2`.
-* `Papers.arxiv_2607_02534.optVec2_2_repaired`, `optAlg2_2_repaired`, `isOptimalOneDim_G2_2`,
+* `Papers.arxiv_2607_02534.optVec22Repaired`, `optAlg22Repaired`, `isOptimalOneDim_G2_2`,
   `isOptimalSubalgebra_G2_2`.
-* `Papers.arxiv_2607_02534.optVec1_3_repaired`, `optAlg1_3_repaired`, `isOptimalOneDim_G1_3`,
+* `Papers.arxiv_2607_02534.optVec13Repaired`, `optAlg13Repaired`, `isOptimalOneDim_G1_3`,
   `isOptimalSubalgebra_G1_3`.
-* `Papers.arxiv_2607_02534.optVec2_3_repaired`, `optAlg2_3_repaired`, `isOptimalOneDim_G2_3`,
+* `Papers.arxiv_2607_02534.optVec23Repaired`, `optAlg23Repaired`, `isOptimalOneDim_G2_3`,
   `isOptimalSubalgebra_G2_3`.
 * `Papers.arxiv_2607_02534.not_isOptimal_printedO1_1_at_q_eq_2p`,
   `not_isOptimal_printedO2_1`, `printedO2_2_alpha_zero_redundant`,
@@ -45,11 +47,11 @@ discrepancy in Section 3 of Manjit Singh and Radhika (`arXiv:2607.02534`).
 
 * `main.tex` (`arXiv:2607.02534`, Section 3):
   - `O^(1)_1` (`main.tex:910-918`): `optVec1_1`, `isOptimalOneDim_G1_1`.
-  - `O^(2)_1` (`main.tex:936-950`): `optVec2_1_repaired`, `isOptimalOneDim_G2_1`.
+  - `O^(2)_1` (`main.tex:936-950`): `optVec21Repaired`, `isOptimalOneDim_G2_1`.
   - `O^(1)_2` (`main.tex:962-970`): `optVec1_2`, `isOptimalOneDim_G1_2`.
-  - `O^(2)_2` (`main.tex:983-996`): `optVec2_2_repaired`, `isOptimalOneDim_G2_2`.
-  - `O^(1)_3` (`main.tex:1015-1029`): `optVec1_3_repaired`, `isOptimalOneDim_G1_3`.
-  - `O^(2)_3` (`main.tex:1046-1071`): `optVec2_3_repaired`, `isOptimalOneDim_G2_3`.
+  - `O^(2)_2` (`main.tex:983-996`): `optVec22Repaired`, `isOptimalOneDim_G2_2`.
+  - `O^(1)_3` (`main.tex:1015-1029`): `optVec13Repaired`, `isOptimalOneDim_G1_3`.
+  - `O^(2)_3` (`main.tex:1046-1071`): `optVec23Repaired`, `isOptimalOneDim_G2_3`.
 
 ## Formalization Notes
 
@@ -64,7 +66,7 @@ discrepancy in Section 3 of Manjit Singh and Radhika (`arXiv:2607.02534`).
   and `⟨∂_z⟩`, allows `α = 0`, and omits `p ≠ q` (`not_isOptimal_printedO2_3`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,10 +90,10 @@ def weightsG1_2 (p : ℝ) : Fin 3 → ℝ := ![0, p, p + 1]
 def weightsG2_2 (p : ℝ) : Fin 4 → ℝ := ![0, p, p, p + 1]
 
 /-- Adjoint weights of `X^(3)` on `(X^(3), ∂_t, ∂_w, z ∂_w)` in `g^(1)_3`. -/
-def weightsG1_3 (p q : ℝ) : Fin 4 → ℝ := ![0, p, p + q, q]
+def weightsG13 (p q : ℝ) : Fin 4 → ℝ := ![0, p, p + q, q]
 
 /-- Adjoint weights of `X^(3)` on `(X^(3), ∂_t, ∂_z, ∂_w, z ∂_w)` in `g^(2)_3`. -/
-def weightsG2_3 (p q : ℝ) : Fin 5 → ℝ := ![0, p, p, p + q, q]
+def weightsG23 (p q : ℝ) : Fin 5 → ℝ := ![0, p, p, p + q, q]
 
 lemma g1_1_br0 (p q : ℝ) (i : Fin 3) :
     ⁅basisG1_1 p q 0, basisG1_1 p q i⁆ = -(weightsG1_1 p q i) • basisG1_1 p q i := by
@@ -161,40 +163,40 @@ lemma g2_2_br_nil (p : ℝ) (i j : Fin 4) (hi : i ≠ 0) (hj : j ≠ 0) :
   fin_cases i <;> fin_cases j <;> simp at hi hj ⊢
 
 lemma g1_3_br0 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) (i : Fin 4) :
-    ⁅basisG1_3 p q n hpqn 0, basisG1_3 p q n hpqn i⁆ =
-      -(weightsG1_3 p q i) • basisG1_3 p q n hpqn i := by
+    ⁅basisG13 p q n hpqn 0, basisG13 p q n hpqn i⁆ =
+      -(weightsG13 p q i) • basisG13 p q n hpqn i := by
   apply Subtype.ext; simp only [LieSubalgebra.coe_bracket, SetLike.val_smul, basisG1_3_apply]
   fin_cases i
-  · simp [weightsG1_3]
-  · simp [weightsG1_3, lie_vfX3_vfT]
-  · simp [weightsG1_3, lie_vfX3_vfW]
-  · simp [weightsG1_3, lie_vfX3_vfZW]
+  · simp [weightsG13]
+  · simp [weightsG13, lie_vfX3_vfT]
+  · simp [weightsG13, lie_vfX3_vfW]
+  · simp [weightsG13, lie_vfX3_vfZW]
 
 lemma g1_3_br_nil (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) (i j : Fin 4)
     (hi : i ≠ 0) (hj : j ≠ 0) :
-    ⁅basisG1_3 p q n hpqn i, basisG1_3 p q n hpqn j⁆ = 0 := by
+    ⁅basisG13 p q n hpqn i, basisG13 p q n hpqn j⁆ = 0 := by
   apply Subtype.ext
   simp only [LieSubalgebra.coe_bracket, ZeroMemClass.coe_zero, basisG1_3_apply]
   fin_cases i <;> fin_cases j <;> simp at hi hj ⊢
 
 lemma g2_3_br0 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) (i : Fin 5) :
-    ⁅basisG2_3 p q n hpqn 0, basisG2_3 p q n hpqn i⁆ =
-      -(weightsG2_3 p q i) • basisG2_3 p q n hpqn i := by
+    ⁅basisG23 p q n hpqn 0, basisG23 p q n hpqn i⁆ =
+      -(weightsG23 p q i) • basisG23 p q n hpqn i := by
   apply Subtype.ext; simp only [LieSubalgebra.coe_bracket, SetLike.val_smul, basisG2_3_apply]
   fin_cases i
-  · simp [weightsG2_3]
-  · simp [weightsG2_3, lie_vfX3_vfT]
-  · simp [weightsG2_3, lie_vfX3_vfZ]
-  · simp [weightsG2_3, lie_vfX3_vfW]
-  · simp [weightsG2_3, lie_vfX3_vfZW]
+  · simp [weightsG23]
+  · simp [weightsG23, lie_vfX3_vfT]
+  · simp [weightsG23, lie_vfX3_vfZ]
+  · simp [weightsG23, lie_vfX3_vfW]
+  · simp [weightsG23, lie_vfX3_vfZW]
 
 lemma g2_3_br24 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
-    ⁅basisG2_3 p q n hpqn 2, basisG2_3 p q n hpqn 4⁆ = basisG2_3 p q n hpqn 3 := by
+    ⁅basisG23 p q n hpqn 2, basisG23 p q n hpqn 4⁆ = basisG23 p q n hpqn 3 := by
   apply Subtype.ext; simp [basisG2_3_apply, lie_vfZ_vfZW]
 
 lemma g2_3_br_nil (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) (i j : Fin 5)
     (hi : i ≠ 0) (hj : j ≠ 0) (h24 : ¬(i = 2 ∧ j = 4)) (h42 : ¬(i = 4 ∧ j = 2)) :
-    ⁅basisG2_3 p q n hpqn i, basisG2_3 p q n hpqn j⁆ = 0 := by
+    ⁅basisG23 p q n hpqn i, basisG23 p q n hpqn j⁆ = 0 := by
   apply Subtype.ext
   simp only [LieSubalgebra.coe_bracket, ZeroMemClass.coe_zero, basisG2_3_apply]
   fin_cases i <;> fin_cases j <;> simp at hi hj h24 h42 ⊢
@@ -241,17 +243,17 @@ def innerAutG2_1 (p q : ℝ) : Set (↥(algG2_1 p q) ≃ₗ⁅ℝ⁆ ↥(algG2_1
     (hw_of_abelian_nil _ _ (by decide) rfl (g2_1_br0 p q) (g2_1_br_nil p q))
 
 /-- Repaired optimal 1-dimensional representative set `O^(2)_1` for `algG2_1 p q`. -/
-def optVec2_1_repaired (p q : ℝ) : Set ↥(algG2_1 p q) := optVecFin4Distinct (basisG2_1 p q)
+def optVec21Repaired (p q : ℝ) : Set ↥(algG2_1 p q) := optVecFin4Distinct (basisG2_1 p q)
 
 /-- Repaired optimal 1-dimensional Lie subalgebra system for `algG2_1 p q`. -/
-def optAlg2_1_repaired (p q : ℝ) : Set (LieSubalgebra ℝ ↥(algG2_1 p q)) :=
-  LieAlgebra.oneDimSubalgebra ℝ '' optVec2_1_repaired p q
+def optAlg21Repaired (p q : ℝ) : Set (LieSubalgebra ℝ ↥(algG2_1 p q)) :=
+  LieAlgebra.oneDimSubalgebra ℝ '' optVec21Repaired p q
 
-/-- `optVec2_1_repaired p q` is a 1-dimensional optimal system of `algG2_1 p q` for `p ≠ 0`,
+/-- `optVec21Repaired p q` is a 1-dimensional optimal system of `algG2_1 p q` for `p ≠ 0`,
 `p + q ≠ 0`, `2 * q - p ≠ 0`, and `q ≠ 2 * p`. -/
 theorem isOptimalOneDim_G2_1 (p q : ℝ) (hp : p ≠ 0) (hpq : p + q ≠ 0)
     (h2qp : 2 * q - p ≠ 0) (hq2p : q ≠ 2 * p) :
-    LieAlgebra.IsOptimalOneDimSystem (innerAutG2_1 p q) (optVec2_1_repaired p q) :=
+    LieAlgebra.IsOptimalOneDimSystem (innerAutG2_1 p q) (optVec21Repaired p q) :=
   isOptimalOneDimSystem_fin4_distinct (basisG2_1 p q) (weightsG2_1 p q) rfl
     (g2_1_br0 p q) (g2_1_br_nil p q)
     (div_ne_zero hpq (by norm_num))
@@ -261,11 +263,11 @@ theorem isOptimalOneDim_G2_1 (p q : ℝ) (hp : p ≠ 0) (hpq : p + q ≠ 0)
     (fun h ↦ hq2p (by change (p + q) / 3 = p at h; linarith))
     (fun h ↦ hq2p (by change (2 * q - p) / 3 = p at h; linarith))
 
-/-- `optAlg2_1_repaired p q` is an optimal subalgebra system of `algG2_1 p q`. -/
+/-- `optAlg21Repaired p q` is an optimal subalgebra system of `algG2_1 p q`. -/
 theorem isOptimalSubalgebra_G2_1 (p q : ℝ) (hp : p ≠ 0) (hpq : p + q ≠ 0)
     (h2qp : 2 * q - p ≠ 0) (hq2p : q ≠ 2 * p) :
     LieSubalgebra.IsOptimalSubalgebraSystem (innerAutG2_1 p q)
-      (LieAlgebra.oneDimSubalgebras ℝ ↥(algG2_1 p q)) (optAlg2_1_repaired p q) :=
+      (LieAlgebra.oneDimSubalgebras ℝ ↥(algG2_1 p q)) (optAlg21Repaired p q) :=
   (isOptimalOneDim_G2_1 p q hp hpq h2qp hq2p).isOptimalSubalgebraSystem
     (isAutSubgroup_innerAutGroup _ _ _).refl_mem
 
@@ -302,93 +304,93 @@ def innerAutG2_2 (p : ℝ) : Set (↥(algG2_2 p) ≃ₗ⁅ℝ⁆ ↥(algG2_2 p))
     (hw_of_abelian_nil _ _ (by decide) rfl (g2_2_br0 p) (g2_2_br_nil p))
 
 /-- Repaired optimal 1-dimensional representative set `O^(2)_2` for `algG2_2 p` (`α ≠ 0`). -/
-def optVec2_2_repaired (p : ℝ) : Set ↥(algG2_2 p) := optVecFin4Equal12 (basisG2_2 p)
+def optVec22Repaired (p : ℝ) : Set ↥(algG2_2 p) := optVecFin4Equal12 (basisG2_2 p)
 
 /-- Repaired optimal 1-dimensional Lie subalgebra system for `algG2_2 p`. -/
-def optAlg2_2_repaired (p : ℝ) : Set (LieSubalgebra ℝ ↥(algG2_2 p)) :=
-  LieAlgebra.oneDimSubalgebra ℝ '' optVec2_2_repaired p
+def optAlg22Repaired (p : ℝ) : Set (LieSubalgebra ℝ ↥(algG2_2 p)) :=
+  LieAlgebra.oneDimSubalgebra ℝ '' optVec22Repaired p
 
-/-- `optVec2_2_repaired p` is a 1-dimensional optimal system of `algG2_2 p` for `p ≠ 0` and
+/-- `optVec22Repaired p` is a 1-dimensional optimal system of `algG2_2 p` for `p ≠ 0` and
 `p + 1 ≠ 0`. -/
 theorem isOptimalOneDim_G2_2 (p : ℝ) (hp : p ≠ 0) (hp1 : p + 1 ≠ 0) :
-    LieAlgebra.IsOptimalOneDimSystem (innerAutG2_2 p) (optVec2_2_repaired p) :=
+    LieAlgebra.IsOptimalOneDimSystem (innerAutG2_2 p) (optVec22Repaired p) :=
   isOptimalOneDimSystem_fin4_eq12 (basisG2_2 p) (weightsG2_2 p) rfl
     (g2_2_br0 p) (g2_2_br_nil p) hp hp1 rfl (by simp [weightsG2_2])
 
-/-- `optAlg2_2_repaired p` is an optimal subalgebra system of `algG2_2 p`. -/
+/-- `optAlg22Repaired p` is an optimal subalgebra system of `algG2_2 p`. -/
 theorem isOptimalSubalgebra_G2_2 (p : ℝ) (hp : p ≠ 0) (hp1 : p + 1 ≠ 0) :
     LieSubalgebra.IsOptimalSubalgebraSystem (innerAutG2_2 p)
-      (LieAlgebra.oneDimSubalgebras ℝ ↥(algG2_2 p)) (optAlg2_2_repaired p) :=
+      (LieAlgebra.oneDimSubalgebras ℝ ↥(algG2_2 p)) (optAlg22Repaired p) :=
   (isOptimalOneDim_G2_2 p hp hp1).isOptimalSubalgebraSystem
     (isAutSubgroup_innerAutGroup _ _ _).refl_mem
 
 /-- Inner automorphism group `Int(g^(1)_3)`. -/
-def innerAutG1_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
-    Set (↥(algG1_3 p q n) ≃ₗ⁅ℝ⁆ ↥(algG1_3 p q n)) :=
-  innerAutGroup (basisG1_3 p q n hpqn) (weightsG1_3 p q)
+def innerAutG13 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
+    Set (↥(algG13 p q n) ≃ₗ⁅ℝ⁆ ↥(algG13 p q n)) :=
+  innerAutGroup (basisG13 p q n hpqn) (weightsG13 p q)
     (hw_of_abelian_nil _ _ (by decide) rfl (g1_3_br0 p q n hpqn) (g1_3_br_nil p q n hpqn))
 
-/-- Repaired optimal 1-dimensional representative set `O^(1)_3` for `algG1_3 p q n`. -/
-def optVec1_3_repaired (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Set ↥(algG1_3 p q n) :=
-  optVecFin4Distinct (basisG1_3 p q n hpqn)
+/-- Repaired optimal 1-dimensional representative set `O^(1)_3` for `algG13 p q n`. -/
+def optVec13Repaired (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Set ↥(algG13 p q n) :=
+  optVecFin4Distinct (basisG13 p q n hpqn)
 
-/-- Repaired optimal 1-dimensional Lie subalgebra system for `algG1_3 p q n`. -/
-def optAlg1_3_repaired (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
-    Set (LieSubalgebra ℝ ↥(algG1_3 p q n)) :=
-  LieAlgebra.oneDimSubalgebra ℝ '' optVec1_3_repaired p q n hpqn
+/-- Repaired optimal 1-dimensional Lie subalgebra system for `algG13 p q n`. -/
+def optAlg13Repaired (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
+    Set (LieSubalgebra ℝ ↥(algG13 p q n)) :=
+  LieAlgebra.oneDimSubalgebra ℝ '' optVec13Repaired p q n hpqn
 
-/-- `optVec1_3_repaired` is a 1-dimensional optimal system of `algG1_3 p q n` for `p ≠ 0`,
+/-- `optVec13Repaired` is a 1-dimensional optimal system of `algG13 p q n` for `p ≠ 0`,
 `q ≠ 0`, `p + q ≠ 0`, and `p ≠ q`. -/
 theorem isOptimalOneDim_G1_3 (p q n : ℝ) (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p + q ≠ 0)
     (hneq : p ≠ q) :
-    LieAlgebra.IsOptimalOneDimSystem (innerAutG1_3 p q n (.inl hp))
-      (optVec1_3_repaired p q n (.inl hp)) :=
-  isOptimalOneDimSystem_fin4_distinct (basisG1_3 p q n (.inl hp)) (weightsG1_3 p q) rfl
+    LieAlgebra.IsOptimalOneDimSystem (innerAutG13 p q n (.inl hp))
+      (optVec13Repaired p q n (.inl hp)) :=
+  isOptimalOneDimSystem_fin4_distinct (basisG13 p q n (.inl hp)) (weightsG13 p q) rfl
     (g1_3_br0 p q n (.inl hp)) (g1_3_br_nil p q n (.inl hp))
     hp hpq hq
     (fun h ↦ hq (by change p = p + q at h; linarith))
     hneq
     (fun h ↦ hp (by change p + q = q at h; linarith))
 
-/-- `optAlg1_3_repaired` is an optimal subalgebra system of `algG1_3 p q n`. -/
+/-- `optAlg13Repaired` is an optimal subalgebra system of `algG13 p q n`. -/
 theorem isOptimalSubalgebra_G1_3 (p q n : ℝ) (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p + q ≠ 0)
     (hneq : p ≠ q) :
-    LieSubalgebra.IsOptimalSubalgebraSystem (innerAutG1_3 p q n (.inl hp))
-      (LieAlgebra.oneDimSubalgebras ℝ ↥(algG1_3 p q n)) (optAlg1_3_repaired p q n (.inl hp)) :=
+    LieSubalgebra.IsOptimalSubalgebraSystem (innerAutG13 p q n (.inl hp))
+      (LieAlgebra.oneDimSubalgebras ℝ ↥(algG13 p q n)) (optAlg13Repaired p q n (.inl hp)) :=
   (isOptimalOneDim_G1_3 p q n hp hq hpq hneq).isOptimalSubalgebraSystem
     (isAutSubgroup_innerAutGroup _ _ _).refl_mem
 
 /-- Inner automorphism group `Int(g^(2)_3)`. -/
-def innerAutG2_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
-    Set (↥(algG2_3 p q n) ≃ₗ⁅ℝ⁆ ↥(algG2_3 p q n)) :=
-  innerAutGroup (basisG2_3 p q n hpqn) (weightsG2_3 p q)
+def innerAutG23 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
+    Set (↥(algG23 p q n) ≃ₗ⁅ℝ⁆ ↥(algG23 p q n)) :=
+  innerAutGroup (basisG23 p q n hpqn) (weightsG23 p q)
     (hw_of_g23 _ _ rfl rfl
       (g2_3_br0 p q n hpqn) (g2_3_br24 p q n hpqn) (g2_3_br_nil p q n hpqn))
 
-/-- Repaired optimal 1-dimensional representative set `O^(2)_3` for `algG2_3 p q n`. -/
-def optVec2_3_repaired (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Set ↥(algG2_3 p q n) :=
-  optVecFin5G23 (basisG2_3 p q n hpqn)
+/-- Repaired optimal 1-dimensional representative set `O^(2)_3` for `algG23 p q n`. -/
+def optVec23Repaired (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Set ↥(algG23 p q n) :=
+  optVecFin5G23 (basisG23 p q n hpqn)
 
-/-- Repaired optimal 1-dimensional Lie subalgebra system for `algG2_3 p q n`. -/
-def optAlg2_3_repaired (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
-    Set (LieSubalgebra ℝ ↥(algG2_3 p q n)) :=
-  LieAlgebra.oneDimSubalgebra ℝ '' optVec2_3_repaired p q n hpqn
+/-- Repaired optimal 1-dimensional Lie subalgebra system for `algG23 p q n`. -/
+def optAlg23Repaired (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
+    Set (LieSubalgebra ℝ ↥(algG23 p q n)) :=
+  LieAlgebra.oneDimSubalgebra ℝ '' optVec23Repaired p q n hpqn
 
-/-- `optVec2_3_repaired` is a 1-dimensional optimal system of `algG2_3 p q n` for `p ≠ 0`,
+/-- `optVec23Repaired` is a 1-dimensional optimal system of `algG23 p q n` for `p ≠ 0`,
 `q ≠ 0`, `p + q ≠ 0`, and `p ≠ q`. -/
 theorem isOptimalOneDim_G2_3 (p q n : ℝ) (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p + q ≠ 0)
     (hneq : p ≠ q) :
-    LieAlgebra.IsOptimalOneDimSystem (innerAutG2_3 p q n (.inl hp))
-      (optVec2_3_repaired p q n (.inl hp)) :=
-  isOptimalOneDimSystem_fin5_g23 (basisG2_3 p q n (.inl hp)) (weightsG2_3 p q) rfl rfl
+    LieAlgebra.IsOptimalOneDimSystem (innerAutG23 p q n (.inl hp))
+      (optVec23Repaired p q n (.inl hp)) :=
+  isOptimalOneDimSystem_fin5_g23 (basisG23 p q n (.inl hp)) (weightsG23 p q) rfl rfl
     (g2_3_br0 p q n (.inl hp)) (g2_3_br24 p q n (.inl hp)) (g2_3_br_nil p q n (.inl hp))
     hp hq rfl hneq hpq
 
-/-- `optAlg2_3_repaired` is an optimal subalgebra system of `algG2_3 p q n`. -/
+/-- `optAlg23Repaired` is an optimal subalgebra system of `algG23 p q n`. -/
 theorem isOptimalSubalgebra_G2_3 (p q n : ℝ) (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p + q ≠ 0)
     (hneq : p ≠ q) :
-    LieSubalgebra.IsOptimalSubalgebraSystem (innerAutG2_3 p q n (.inl hp))
-      (LieAlgebra.oneDimSubalgebras ℝ ↥(algG2_3 p q n)) (optAlg2_3_repaired p q n (.inl hp)) :=
+    LieSubalgebra.IsOptimalSubalgebraSystem (innerAutG23 p q n (.inl hp))
+      (LieAlgebra.oneDimSubalgebras ℝ ↥(algG23 p q n)) (optAlg23Repaired p q n (.inl hp)) :=
   (isOptimalOneDim_G2_3 p q n hp hq hpq hneq).isOptimalSubalgebraSystem
     (isAutSubgroup_innerAutGroup _ _ _).refl_mem
 
@@ -429,15 +431,15 @@ def printedO2_2 (p : ℝ) : Set ↥(algG2_2 p) :=
     (∃ α : ℝ, ∃ s ∈ ({1, -1} : Set ℝ), v = B 1 + α • B 2 + s • B 3) }
 
 /-- Printed candidate set `O^(1)_3` in Section 3 of `main.tex` (with `±1` coefficients). -/
-def printedO1_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Set ↥(algG1_3 p q n) :=
-  let B := basisG1_3 p q n hpqn
+def printedO13 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Set ↥(algG13 p q n) :=
+  let B := basisG13 p q n hpqn
   {B 0, B 1, B 2, B 3, B 1 + B 2, B 1 - B 2, B 1 + B 3, B 1 - B 3, B 2 + B 3, B 2 - B 3,
     B 1 + B 2 + B 3, B 1 + B 2 - B 3, B 1 - B 2 + B 3, B 1 - B 2 - B 3}
 
 /-- Printed candidate set `O^(2)_3` in Section 3 of `main.tex` (retaining `∂_z + ∂_w` and `∂_z`).
 -/
-def printedO2_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Set ↥(algG2_3 p q n) :=
-  let B := basisG2_3 p q n hpqn
+def printedO23 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Set ↥(algG23 p q n) :=
+  let B := basisG23 p q n hpqn
   { v | v ∈ ({B 0, B 1, B 2, B 3, B 4, B 1 + B 3, B 1 - B 3, B 1 + B 4, B 1 - B 4,
         B 2 + B 3, B 2 - B 3, B 2 + B 4, B 2 - B 4, B 3 + B 4, B 3 - B 4} : Set _) ∨
     (∃ α : ℝ, v = B 1 + α • B 2) ∨
@@ -650,15 +652,15 @@ theorem not_isOptimal_printedO2_2_at_p_eq_neg_one :
   all_goals first | exact one_ne_zero h0 | exact one_ne_zero h3
 
 /-- Under generic parameters `p ≠ 0, q ≠ 0, p + q ≠ 0, p ≠ q`, the printed finite list
-`printedO1_3` fails to cover `∂_t + ∂_w + 2 z ∂_w` under `Int(g^(1)_3)`. -/
+`printedO13` fails to cover `∂_t + ∂_w + 2 z ∂_w` under `Int(g^(1)_3)`. -/
 theorem not_isOptimal_printedO1_3 (p q n : ℝ) (hp : p ≠ 0) (hq : q ≠ 0) :
-    ¬ LieAlgebra.IsOptimalOneDimSystem (innerAutG1_3 p q n (.inl hp))
-      (printedO1_3 p q n (.inl hp)) :=
-  not_isOptimal_fin4_printed14 (basisG1_3 p q n (.inl hp)) (weightsG1_3 p q)
+    ¬ LieAlgebra.IsOptimalOneDimSystem (innerAutG13 p q n (.inl hp))
+      (printedO13 p q n (.inl hp)) :=
+  not_isOptimal_fin4_printed14 (basisG13 p q n (.inl hp)) (weightsG13 p q)
     (hw_of_abelian_nil _ _ (by decide) rfl (g1_3_br0 p q n (.inl hp))
       (g1_3_br_nil p q n (.inl hp))) rfl
     (g1_3_br0 p q n (.inl hp)) (g1_3_br_nil p q n (.inl hp))
-    (by simp [weightsG1_3, hq]) (fun h ↦ hq (by simp [weightsG1_3] at h; linarith))
+    (by simp [weightsG13, hq]) (fun h ↦ hq (by simp [weightsG13] at h; linarith))
 
 private lemma fin4_printed14_not_13_only {L : Type*} [AddCommGroup L] [Module ℝ L]
     (B : Basis (Fin 4) ℝ L) {y : L}
@@ -670,24 +672,24 @@ private lemma fin4_printed14_not_13_only {L : Type*} [AddCommGroup L] [Module �
   rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl <;> simp_all
 
-/-- When `p = q ≠ 0` (satisfying `p ≠ 0, q ≠ 0, p + q ≠ 0` in `main.tex`), `printedO1_3` also
+/-- When `p = q ≠ 0` (satisfying `p ≠ 0, q ≠ 0, p + q ≠ 0` in `main.tex`), `printedO13` also
 fails to cover `∂_t + 2 z ∂_w`, showing that `p ≠ q` is necessary. -/
 theorem not_isOptimal_printedO1_3_at_p_eq_q (p n : ℝ) (hp : p ≠ 0) :
-    ¬ LieAlgebra.IsOptimalOneDimSystem (innerAutG1_3 p p n (.inl hp))
-      (printedO1_3 p p n (.inl hp)) := by
-  let B := basisG1_3 p p n (.inl hp)
+    ¬ LieAlgebra.IsOptimalOneDimSystem (innerAutG13 p p n (.inl hp))
+      (printedO13 p p n (.inl hp)) := by
+  let B := basisG13 p p n (.inl hp)
   intro hopt
   have hcover := ((LieAlgebra.isOptimalOneDimSystem_def _ _).mp hopt).2.1
   have hv_ne : B 1 + (2 : ℝ) • B 3 ≠ 0 := fun h ↦ by
     have h1 := congrArg (fun z ↦ B.repr z 1) h; simp [B] at h1
   obtain ⟨y, hy, g, hg, c, hc, hgv⟩ := hcover (B 1 + (2 : ℝ) • B 3) hv_ne
-  obtain ⟨hg0, ε, hgε⟩ := innerAutGroup_abelian_invariant B (weightsG1_3 p p) _ (by decide)
+  obtain ⟨hg0, ε, hgε⟩ := innerAutGroup_abelian_invariant B (weightsG13 p p) _ (by decide)
     rfl (g1_3_br0 p p n (.inl hp)) (g1_3_br_nil p p n (.inl hp))
-    ⟨1, by decide, by simp [weightsG1_3, hp]⟩ hg
+    ⟨1, by decide, by simp [weightsG13, hp]⟩ hg
   have h0 := abelian_conj_coord0_eq B (by decide) hgv hg0
-  have h1 := abelian_conj_coord_eq B (weightsG1_3 p p) (by decide) hgv (by simp [B]) hgε 1
-  have h2 := abelian_conj_coord_eq B (weightsG1_3 p p) (by decide) hgv (by simp [B]) hgε 2
-  have h3 := abelian_conj_coord_eq B (weightsG1_3 p p) (by decide) hgv (by simp [B]) hgε 3
+  have h1 := abelian_conj_coord_eq B (weightsG13 p p) (by decide) hgv (by simp [B]) hgε 1
+  have h2 := abelian_conj_coord_eq B (weightsG13 p p) (by decide) hgv (by simp [B]) hgε 2
+  have h3 := abelian_conj_coord_eq B (weightsG13 p p) (by decide) hgv (by simp [B]) hgε 3
   have hx0 : B.repr (B 1 + (2 : ℝ) • B 3) ⟨0, by decide⟩ = 0 := by simp [B]
   have hx1 : B.repr (B 1 + (2 : ℝ) • B 3) 1 = 1 := by simp [B]
   have hx2 : B.repr (B 1 + (2 : ℝ) • B 3) 2 = 0 := by simp [B]
@@ -699,74 +701,74 @@ theorem not_isOptimal_printedO1_3_at_p_eq_q (p n : ℝ) (hp : p ≠ 0) :
   have hy2 : B.repr y 2 = 0 := (mul_eq_zero.mp h2.symm).resolve_left hc
   have hy1 : B.repr y 1 ≠ 0 := fun hz ↦ Real.exp_ne_zero _ (by rw [h1, hz, mul_zero])
   have hy3 : B.repr y 3 ≠ 0 := fun hz ↦ by
-    have hz' : Real.exp (ε * weightsG1_3 p p 3) * 2 = 0 := by rw [h3, hz, mul_zero]
+    have hz' : Real.exp (ε * weightsG13 p p 3) * 2 = 0 := by rw [h3, hz, mul_zero]
     exact Real.exp_ne_zero _ ((mul_eq_zero.mp hz').resolve_right two_ne_zero)
-  have hw13 : weightsG1_3 p p 1 = weightsG1_3 p p 3 := by simp [weightsG1_3]
+  have hw13 : weightsG13 p p 1 = weightsG13 p p 3 := by simp [weightsG13]
   rw [← hw13] at h3
   rcases fin4_printed14_not_13_only B hy hy0 hy1 hy2 hy3 with
       ⟨r1, r3⟩ | ⟨r1, r3⟩ | ⟨r1, r3⟩ | ⟨r1, r3⟩ <;>
     rw [r1] at h1 <;> rw [r3] at h3 <;>
-    linarith [Real.exp_pos (ε * weightsG1_3 p p 1)]
+    linarith [Real.exp_pos (ε * weightsG13 p p 1)]
 
-/-- Because `main.tex` omits `[∂_z, z ∂_w] = ∂_w`, the printed list `printedO2_3` retains both
-`∂_z` and `∂_z + ∂_w`, which are conjugate via `expAd (-z ∂_w)`, so `printedO2_3` fails to be an
+/-- Because `main.tex` omits `[∂_z, z ∂_w] = ∂_w`, the printed list `printedO23` retains both
+`∂_z` and `∂_z + ∂_w`, which are conjugate via `expAd (-z ∂_w)`, so `printedO23` fails to be an
 optimal system for every `(p, q, n) ≠ (0, 0, 0)`. -/
 theorem not_isOptimal_printedO2_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
-    ¬ LieAlgebra.IsOptimalOneDimSystem (innerAutG2_3 p q n hpqn) (printedO2_3 p q n hpqn) := by
+    ¬ LieAlgebra.IsOptimalOneDimSystem (innerAutG23 p q n hpqn) (printedO23 p q n hpqn) := by
   intro hopt
   have hdisj := ((LieAlgebra.isOptimalOneDimSystem_def _ _).mp hopt).2.2
-  have h2_mem : basisG2_3 p q n hpqn 2 ∈ printedO2_3 p q n hpqn := by simp [printedO2_3]
-  have h23_mem : basisG2_3 p q n hpqn 2 + basisG2_3 p q n hpqn 3 ∈ printedO2_3 p q n hpqn := by
-    simp [printedO2_3]
-  have hnil : ∀ y : ↥(algG2_3 p q n),
-      ∃ m, ((LieAlgebra.ad ℝ _ (-basisG2_3 p q n hpqn 4)) ^ m) y = 0 := by
+  have h2_mem : basisG23 p q n hpqn 2 ∈ printedO23 p q n hpqn := by simp [printedO23]
+  have h23_mem : basisG23 p q n hpqn 2 + basisG23 p q n hpqn 3 ∈ printedO23 p q n hpqn := by
+    simp [printedO23]
+  have hnil : ∀ y : ↥(algG23 p q n),
+      ∃ m, ((LieAlgebra.ad ℝ _ (-basisG23 p q n hpqn 4)) ^ m) y = 0 := by
     intro y; refine ⟨2, ?_⟩
-    have hy0 : ⁅-basisG2_3 p q n hpqn 4, ⁅-basisG2_3 p q n hpqn 4, y⁆⁆ = 0 := by
-      have hs : y = (basisG2_3 p q n hpqn).repr y 0 • basisG2_3 p q n hpqn 0 +
-          (y - (basisG2_3 p q n hpqn).repr y 0 • basisG2_3 p q n hpqn 0) := by abel
-      have h40 : ⁅basisG2_3 p q n hpqn 4, basisG2_3 p q n hpqn 0⁆ =
-          (weightsG2_3 p q 4) • basisG2_3 p q n hpqn 4 := by
+    have hy0 : ⁅-basisG23 p q n hpqn 4, ⁅-basisG23 p q n hpqn 4, y⁆⁆ = 0 := by
+      have hs : y = (basisG23 p q n hpqn).repr y 0 • basisG23 p q n hpqn 0 +
+          (y - (basisG23 p q n hpqn).repr y 0 • basisG23 p q n hpqn 0) := by abel
+      have h40 : ⁅basisG23 p q n hpqn 4, basisG23 p q n hpqn 0⁆ =
+          (weightsG23 p q 4) • basisG23 p q n hpqn 4 := by
         rw [← lie_skew, g2_3_br0, neg_smul, neg_neg]
       rw [neg_lie, neg_lie, lie_neg, neg_neg]
       conv_lhs => arg 2; rw [hs]
       rw [lie_add, lie_smul, h40, lie_add, lie_smul, lie_smul]
-      have h44 : ⁅basisG2_3 p q n hpqn 4, basisG2_3 p q n hpqn 4⁆ = 0 := lie_self _
-      have hsub : (basisG2_3 p q n hpqn).repr
-          (y - (basisG2_3 p q n hpqn).repr y 0 • basisG2_3 p q n hpqn 0) 0 = 0 := by simp
-      have hnil2 : ⁅basisG2_3 p q n hpqn 4,
-            y - (basisG2_3 p q n hpqn).repr y 0 • basisG2_3 p q n hpqn 0⁆ =
-          (-(basisG2_3 p q n hpqn).repr
-            (y - (basisG2_3 p q n hpqn).repr y 0 • basisG2_3 p q n hpqn 0) 2) •
-            basisG2_3 p q n hpqn 3 := by
-        conv_lhs => arg 2; rw [← (basisG2_3 p q n hpqn).sum_repr
-          (y - (basisG2_3 p q n hpqn).repr y 0 • basisG2_3 p q n hpqn 0)]
+      have h44 : ⁅basisG23 p q n hpqn 4, basisG23 p q n hpqn 4⁆ = 0 := lie_self _
+      have hsub : (basisG23 p q n hpqn).repr
+          (y - (basisG23 p q n hpqn).repr y 0 • basisG23 p q n hpqn 0) 0 = 0 := by simp
+      have hnil2 : ⁅basisG23 p q n hpqn 4,
+            y - (basisG23 p q n hpqn).repr y 0 • basisG23 p q n hpqn 0⁆ =
+          (-(basisG23 p q n hpqn).repr
+            (y - (basisG23 p q n hpqn).repr y 0 • basisG23 p q n hpqn 0) 2) •
+            basisG23 p q n hpqn 3 := by
+        conv_lhs => arg 2; rw [← (basisG23 p q n hpqn).sum_repr
+          (y - (basisG23 p q n hpqn).repr y 0 • basisG23 p q n hpqn 0)]
         rw [lie_sum, Fin.sum_univ_five]
         simp only [lie_smul, hsub, zero_smul, lie_zero, zero_add]
-        have h41 : ⁅basisG2_3 p q n hpqn 4, basisG2_3 p q n hpqn 1⁆ = 0 :=
+        have h41 : ⁅basisG23 p q n hpqn 4, basisG23 p q n hpqn 1⁆ = 0 :=
           g2_3_br_nil p q n hpqn 4 1 (by decide) (by decide) (by decide) (by decide)
-        have h42 : ⁅basisG2_3 p q n hpqn 4, basisG2_3 p q n hpqn 2⁆ = -basisG2_3 p q n hpqn 3 := by
+        have h42 : ⁅basisG23 p q n hpqn 4, basisG23 p q n hpqn 2⁆ = -basisG23 p q n hpqn 3 := by
           rw [← lie_skew, g2_3_br24 p q n hpqn]
-        have h43 : ⁅basisG2_3 p q n hpqn 4, basisG2_3 p q n hpqn 3⁆ = 0 :=
+        have h43 : ⁅basisG23 p q n hpqn 4, basisG23 p q n hpqn 3⁆ = 0 :=
           g2_3_br_nil p q n hpqn 4 3 (by decide) (by decide) (by decide) (by decide)
         rw [h41, h42, h43, h44, smul_zero, zero_add, smul_zero, add_zero, smul_zero, add_zero,
           smul_neg, neg_smul]
-      have h43 : ⁅basisG2_3 p q n hpqn 4, basisG2_3 p q n hpqn 3⁆ = 0 :=
+      have h43 : ⁅basisG23 p q n hpqn 4, basisG23 p q n hpqn 3⁆ = 0 :=
         g2_3_br_nil p q n hpqn 4 3 (by decide) (by decide) (by decide) (by decide)
       rw [h44, smul_zero, smul_zero, zero_add, hnil2, lie_smul, h43, smul_zero]
     rw [pow_two, Module.End.mul_eq_comp, LinearMap.comp_apply, LieAlgebra.ad_apply,
       LieAlgebra.ad_apply, hy0]
-  have hbr : ⁅-basisG2_3 p q n hpqn 4, basisG2_3 p q n hpqn 2⁆ = basisG2_3 p q n hpqn 3 := by
+  have hbr : ⁅-basisG23 p q n hpqn 4, basisG23 p q n hpqn 2⁆ = basisG23 p q n hpqn 3 := by
     rw [neg_lie, ← lie_skew, g2_3_br24 p q n hpqn, neg_neg]
-  have hconj : expAdReal (-basisG2_3 p q n hpqn 4) hnil (basisG2_3 p q n hpqn 2) =
-      basisG2_3 p q n hpqn 2 + basisG2_3 p q n hpqn 3 := by
+  have hconj : expAdReal (-basisG23 p q n hpqn 4) hnil (basisG23 p q n hpqn 2) =
+      basisG23 p q n hpqn 2 + basisG23 p q n hpqn 3 := by
     rw [expAdReal_apply_of_lie_lie_eq_zero hnil (by
       rw [hbr, neg_lie, ← lie_skew, g2_3_br_nil p q n hpqn 3 4 (by decide) (by decide)
         (by decide) (by decide), neg_zero, neg_zero]),
       hbr]
   have heq := hdisj _ h2_mem _ h23_mem
-    ⟨expAdReal (-basisG2_3 p q n hpqn 4) hnil, .expAd hnil, (1 : ℝ), one_ne_zero,
+    ⟨expAdReal (-basisG23 p q n hpqn 4) hnil, .expAd hnil, (1 : ℝ), one_ne_zero,
       by simpa using hconj⟩
-  have h3 := congrArg (fun z ↦ (basisG2_3 p q n hpqn).repr z 3) heq
+  have h3 := congrArg (fun z ↦ (basisG23 p q n hpqn).repr z 3) heq
   simp at h3
 
 end Section3Counterexamples

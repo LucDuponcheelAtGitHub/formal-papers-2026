@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,11 +21,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Optimized Count Mean Sketch (OCMS): Hash Family and Mixture Equivalence (`arXiv:2603.11523v1`)
+# Optimized Count Mean Sketch (OCMS): Hash Family and Mixture Equivalence (`arXiv:2603.11523v2`)
 
 Formalization of the affine prime-modulo hash family and conditional mixture equivalence of
 Optimized Count Mean Sketch (Section 5.2 and Appendix D) from Mingen Pan, *"Strict Optimality of
-Frequency and Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v1`):
+Frequency and Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v2`):
 
 - `OCMSHash`, `ocmsRawHash`, `ocmsBucketHash`, `ocmsRawHash_unique_for_distinct_pairs`
   (`lem:uniform_pairwise_distinctness`), exact bucket collision counts and probability.
@@ -33,7 +33,7 @@ Frequency and Distribution Estimation Under Local Differential Privacy"* (`arXiv
   `ocmsHighWeight_eq_mod_div_iff`, `ocmsPerturb_eq_mixture` (repaired `thm:cms_equivalance`).
 
 ## Source correspondence
-- `usenix.tex` lines 674–705 and 1269–1294 (`arXiv:2603.11523v1`).
+- `usenix.tex` lines 674–705 and 1269–1294 (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 - In `thm:cms_equivalance` (`usenix.tex:697-698`), the conditional mixture weight is

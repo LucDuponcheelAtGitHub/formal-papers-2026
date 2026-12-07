@@ -1,5 +1,7 @@
 # Optimal Feedback Communication with Information Maximization and Distortion Minimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, `sorry`-free Lean 4 formalization of Aolin Xu, *Optimal Feedback Communication with Information Maximization and Distortion Minimization* (`arXiv:2606.09698v1`, `arxiv_feedback.tex`, Figure `feedback.png`).
 
 All definitions, lemmas, and theorems live inside `namespace Papers.arxiv_2606_09698` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.

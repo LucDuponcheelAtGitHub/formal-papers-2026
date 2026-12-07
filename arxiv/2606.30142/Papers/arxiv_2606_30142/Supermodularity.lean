@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes **Proposition 1** and **Algorithm 1** of
 Hoang Phi Dung and Duong Khanh Ly, *"Minimizing cumulative infections in SIS epidemic models over
-networks via an edge deletion algorithm"* (`arXiv:2606.30142v1`):
+networks via an edge deletion algorithm"* (`arXiv:2606.30142v2`):
 
 1. **Proposition 1 (`\label{supermodularity}`, Section 3 & Appendix)**:
    - Entrywise antitonicity and supermodularity of the resolvent

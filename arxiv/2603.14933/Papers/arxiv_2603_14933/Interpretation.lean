@@ -650,35 +650,36 @@ mutual
 end
 
 /-- Every single proposition rewrite step `PropStep A B` yields `Qfs.Equiv A B`. -/
-theorem Qfs.equiv_of_propStep {A B : QfProp L []} (h : PropStep A B) : Qfs.Equiv A B := by
+theorem Qfs.equiv_of_propStep {Γ : List Ty} {A B : QfProp L Γ} (h : PropStep A B) :
+    Qfs.Equiv A B := by
   match h with
   | @PropStep.relArg _ _ n r ts i s' hs =>
-    let C : QfProp L [.iota] :=
-      .rel r (Function.update (fun j ↦ (ts j).liftClosed) i (.bvar .vz))
+    let C : QfProp L (.iota :: Γ) :=
+      .rel r (Function.update (fun j ↦ (ts j).weaken (W := .iota)) i (.bvar .vz))
     have hC1 : C.subst0 (ts i) = .rel r ts := by
       simp only [C, QfProp.subst0_rel]
       congr 1; funext j
       by_cases hj : j = i
       · subst hj; simp [Function.update_self]
-      · simp [Function.update_of_ne hj]
+      · simp [Function.update_of_ne hj, Term.subst0_weaken]
     have hC2 : C.subst0 s' = .rel r (Function.update ts i s') := by
       simp only [C, QfProp.subst0_rel]
       congr 1; funext j
       by_cases hj : j = i
       · subst hj; simp [Function.update_self]
-      · simp [Function.update_of_ne hj]
+      · simp [Function.update_of_ne hj, Term.subst0_weaken]
     rw [← hC1, ← hC2]
     exact Qfs.equiv_subst0 C (.conv (.rel _ _ hs))
   | @PropStep.eqL _ _ U u u' v hs =>
-    let C : QfProp L [U] := .eq (.bvar .vz) v.liftClosed
-    have h1 : C.subst0 u = .eq u v := by simp [C]
-    have h2 : C.subst0 u' = .eq u' v := by simp [C]
+    let C : QfProp L (U :: Γ) := .eq (.bvar .vz) (v.weaken (W := U))
+    have h1 : C.subst0 u = .eq u v := by simp [C, Term.subst0_weaken]
+    have h2 : C.subst0 u' = .eq u' v := by simp [C, Term.subst0_weaken]
     rw [← h1, ← h2]
     exact Qfs.equiv_subst0 C (.conv (.rel _ _ hs))
   | @PropStep.eqR _ _ U u v v' hs =>
-    let C : QfProp L [U] := .eq u.liftClosed (.bvar .vz)
-    have h1 : C.subst0 v = .eq u v := by simp [C]
-    have h2 : C.subst0 v' = .eq u v' := by simp [C]
+    let C : QfProp L (U :: Γ) := .eq (u.weaken (W := U)) (.bvar .vz)
+    have h1 : C.subst0 v = .eq u v := by simp [C, Term.subst0_weaken]
+    have h2 : C.subst0 v' = .eq u v' := by simp [C, Term.subst0_weaken]
     rw [← h1, ← h2]
     exact Qfs.equiv_subst0 C (.conv (.rel _ _ hs))
   | PropStep.orL B h' => exact Qfs.equiv_or (Qfs.equiv_of_propStep h') (Qfs.equiv_refl B)
@@ -686,7 +687,8 @@ theorem Qfs.equiv_of_propStep {A B : QfProp L []} (h : PropStep A B) : Qfs.Equiv
   | PropStep.notCong h' => exact Qfs.equiv_not (Qfs.equiv_of_propStep h')
 
 /-- Any `PropConv A B` yields `Qfs.Equiv A B`. -/
-theorem Qfs.equiv_of_propConv {A B : QfProp L []} (h : PropConv A B) : Qfs.Equiv A B := by
+theorem Qfs.equiv_of_propConv {Γ : List Ty} {A B : QfProp L Γ} (h : PropConv A B) :
+    Qfs.Equiv A B := by
   induction h with
   | rel _ _ hs => exact Qfs.equiv_of_propStep hs
   | refl A => exact Qfs.equiv_refl A
@@ -729,8 +731,8 @@ theorem propConv_winForm {Γ : List Ty} (A : Formula L [])
 
 /-- **Proposition 3** (`main.tex:950-953`): if `u₀ ≡ u₁` and `v₀ ≡ v₁`, then
 `QF ⊢ |A|^{u₀}_{v₀} ↔ |A|^{u₁}_{v₁}`. -/
-theorem winForm_equiv_of_conv (A : Formula L [])
-    {u₀ u₁ : Term L [] (evidenceTy A)} {v₀ v₁ : Term L [] (counterEvidenceTy A)}
+theorem winForm_equiv_of_conv {Γ : List Ty} (A : Formula L [])
+    {u₀ u₁ : Term L Γ (evidenceTy A)} {v₀ v₁ : Term L Γ (counterEvidenceTy A)}
     (hu : Conv u₀ u₁) (hv : Conv v₀ v₁) :
     Qfs.Equiv (winForm A u₀ v₀) (winForm A u₁ v₁) :=
   Qfs.equiv_of_propConv (propConv_winForm A hu hv)

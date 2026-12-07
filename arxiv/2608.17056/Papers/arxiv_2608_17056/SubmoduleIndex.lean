@@ -39,7 +39,7 @@ Fields* (`arXiv:2608.17056v1`) under standard Lean axioms:
 
 - `Papers.arxiv_2608_17056.ker_mkQ_domRestrict`,
   `Papers.arxiv_2608_17056.mem_ker_mkQ_domRestrict_iff`,
-  `Papers.arxiv_2608_17056.quot_inter_equiv_range_mkQ`,
+  `Papers.arxiv_2608_17056.quotInterEquivRangeMkQ`,
   `Papers.arxiv_2608_17056.relIndex_inf_dvd_cardQuot`,
   `Papers.arxiv_2608_17056.relIndex_inf_eq_prime`,
   `Papers.arxiv_2608_17056.relIndex_mul_relIndex_submodule`,
@@ -47,10 +47,10 @@ Fields* (`arXiv:2608.17056v1`) under standard Lean axioms:
 - `Papers.arxiv_2608_17056.vecGcd`, `Papers.arxiv_2608_17056.vecGcd_def`,
   `Papers.arxiv_2608_17056.span_vecGcd_eq_iSup_span`,
   `Papers.arxiv_2608_17056.range_dotProduct_eq_zmultiples_vecGcd`,
-  `Papers.arxiv_2608_17056.quot_dotModSubmodule_equiv_range`,
+  `Papers.arxiv_2608_17056.quotDotModSubmoduleEquivRange`,
   `Papers.arxiv_2608_17056.cardQuot_dotModSubmodule`,
   `Papers.arxiv_2608_17056.surjective_dotModHom_of_coprime`,
-  `Papers.arxiv_2608_17056.quot_dotModSubmodule_equiv_of_coprime`,
+  `Papers.arxiv_2608_17056.quotDotModSubmoduleEquivOfCoprime`,
   `Papers.arxiv_2608_17056.cardQuot_dotModSubmodule_of_coprime`.
 - `Papers.arxiv_2608_17056.vecGcd_muVec`, `Papers.arxiv_2608_17056.cardQuot_submoduleNi`,
   `Papers.arxiv_2608_17056.not_submoduleNi_le_submoduleNi`,
@@ -71,37 +71,41 @@ Fields* (`arXiv:2608.17056v1`) under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Subsection 5.2 of `first-paper_versao_17_ago.tex` (`arXiv:2608.17056v1`):
-- `\label{lem-2}`: `ker_mkQ_domRestrict`, `mem_ker_mkQ_domRestrict_iff`,
-  `quot_inter_equiv_range_mkQ`, `relIndex_inf_dvd_cardQuot`.
-- `\label{cor-2}`: `relIndex_inf_eq_prime`.
-- `\label{lem-3}`: `relIndex_mul_relIndex_submodule`, `cardQuot_eq_cardQuot_mul_relIndex`.
-- `\label{lem-4}`: `vecGcd`, `span_vecGcd_eq_iSup_span`, `range_dotProduct_eq_zmultiples_vecGcd`.
-- `\label{cor-3}` and `\label{eq-nova}`: `quot_dotModSubmodule_equiv_range`,
+- Lemma 11 (`first-paper_versao_17_ago.tex:290`): `ker_mkQ_domRestrict`,
+  `mem_ker_mkQ_domRestrict_iff`, `quotInterEquivRangeMkQ`, `relIndex_inf_dvd_cardQuot`.
+- Lemma 12 (`first-paper_versao_17_ago.tex:292`): `relIndex_inf_eq_prime`.
+- Lemma 13 (`first-paper_versao_17_ago.tex:294`): `relIndex_mul_relIndex_submodule`,
+  `cardQuot_eq_cardQuot_mul_relIndex`.
+- Lemma 14 (`first-paper_versao_17_ago.tex:296`): `vecGcd`, `span_vecGcd_eq_iSup_span`,
+  `range_dotProduct_eq_zmultiples_vecGcd`.
+- Lemma 15 (`first-paper_versao_17_ago.tex:298-303`) and Equation (12)
+  (`first-paper_versao_17_ago.tex:306-309`): `quotDotModSubmoduleEquivRange`,
   `cardQuot_dotModSubmodule`, `surjective_dotModHom_of_coprime`,
-  `quot_dotModSubmodule_equiv_of_coprime`, `cardQuot_dotModSubmodule_of_coprime`.
-- `\label{lem-5}`: `cardQuot_submoduleNi`, `not_submoduleNi_le_submoduleNi`,
-  `submoduleNi_ne_submoduleNi`.
-- `\label{eq-nova2}`: `relIndex_prefixInterN_succ`, `cardQuot_prefixInterN`,
-  `counterexample_eq_nova2`.
-- `\label{prop-3}`: `cardQuot_submoduleMp`, `cardQuot_submoduleMp_odd`,
-  `cardQuot_submoduleMp_even`.
-- `\label{corol_indice}`: `relIndex_submoduleMtilde_submoduleMp`, `cardQuot_submoduleMtilde`,
-  `cardQuot_submoduleMtilde_odd`, `cardQuot_submoduleMtilde_even`,
+  `quotDotModSubmoduleEquivOfCoprime`, `cardQuot_dotModSubmodule_of_coprime`.
+- Lemma 16 (`first-paper_versao_17_ago.tex:314`): `cardQuot_submoduleNi`,
+  `not_submoduleNi_le_submoduleNi`, `submoduleNi_ne_submoduleNi`.
+- Equation (13) (`first-paper_versao_17_ago.tex:319`): `relIndex_prefixInterN_succ`,
+  `cardQuot_prefixInterN`, `counterexample_eq_nova2`.
+- Theorem 17 (`first-paper_versao_17_ago.tex:326`): `cardQuot_submoduleMp`,
+  `cardQuot_submoduleMp_odd`, `cardQuot_submoduleMp_even`.
+- Corollary 18 (`first-paper_versao_17_ago.tex:347`): `relIndex_submoduleMtilde_submoduleMp`,
+  `cardQuot_submoduleMtilde`, `cardQuot_submoduleMtilde_odd`, `cardQuot_submoduleMtilde_even`,
   `counterexample_corol_indice_two`.
 
 ## Formalization Notes
 
-1. In display `\label{eq-nova2}`, the intermediate prefix-intersection index is printed as
-   $[\mathbb{Z}^s : \mathcal{N}_0 \cap \dots \cap \mathcal{N}_i] = p^i$, whereas multiplying
-   $[\mathbb{Z}^s : \mathcal{N}_0] = p$ by $i$ successive relative indices equal to $p$ yields
-   $p^{i+1}$ (`cardQuot_prefixInterN`; note `\label{prop-3}` already evaluates $p^{i+1}$ at
-   $i = \lfloor s / 2 \rfloor$). A concrete counterexample to $p^i$ at $p = 3, s = 2, \alpha = 2,
-   i = 1$ is verified in `counterexample_eq_nova2`.
-2. In `\label{corol_indice}`, surjectivity of $\psi : \mathcal{M}_p \to \mathbb{Z}/2\mathbb{Z}$
-   requires $p \ne 2$ in the odd-degree branch $s \equiv 1 \pmod{2}$ (for even $s$, $s \mid p - 1$
-   already implies $p \ne 2$, as formalized in `cardQuot_submoduleMtilde_even`). At $p = 2$,
-   $L = \mathbb{Q}$, $K = \mathbb{Q}$ ($s = 1$), one has $\tilde{\mathcal{M}}_2 = \mathcal{M}_2 =
-   2\mathbb{Z}$ of index $2 \ne 2 \cdot 2^1 = 4$, verified in `counterexample_corol_indice_two`.
+1. In Equation (13) (`first-paper_versao_17_ago.tex:319`), the intermediate prefix-intersection
+   index is printed as $[\mathbb{Z}^s : \mathcal{N}_0 \cap \dots \cap \mathcal{N}_i] = p^i$,
+   whereas multiplying $[\mathbb{Z}^s : \mathcal{N}_0] = p$ by $i$ successive relative indices
+   equal to $p$ yields $p^{i+1}$ (`cardQuot_prefixInterN`; note Theorem 17 already evaluates
+   $p^{i+1}$ at $i = \lfloor s / 2 \rfloor$). A concrete counterexample to $p^i$ at $p = 3, s = 2,
+   \alpha = 2, i = 1$ is verified in `counterexample_eq_nova2`.
+2. In Corollary 18 (`first-paper_versao_17_ago.tex:347`), surjectivity of
+   $\psi : \mathcal{M}_p \to \mathbb{Z}/2\mathbb{Z}$ requires $p \ne 2$ in the odd-degree branch
+   $s \equiv 1 \pmod{2}$ (for even $s$, $s \mid p - 1$ already implies $p \ne 2$, as formalized in
+   `cardQuot_submoduleMtilde_even`). At $p = 2$, $L = \mathbb{Q}$, $K = \mathbb{Q}$ ($s = 1$),
+   one has $\tilde{\mathcal{M}}_2 = \mathcal{M}_2 = 2\mathbb{Z}$ of index $2 \ne 2 \cdot 2^1 = 4$,
+   verified in `counterexample_corol_indice_two`.
 -/
 
 public section
@@ -128,7 +132,7 @@ theorem mem_ker_mkQ_domRestrict_iff {N : Type*} [AddCommGroup N] (N₁ N₂ : Su
 
 /-- First isomorphism theorem for the restricted quotient map $N_1 \to N / N_2$, identifying
 $N_1 / (N_1 \cap N_2)$ with the image of $N_1$ inside $N / N_2$. -/
-noncomputable def quot_inter_equiv_range_mkQ {N : Type*} [AddCommGroup N]
+noncomputable def quotInterEquivRangeMkQ {N : Type*} [AddCommGroup N]
     (N₁ N₂ : Submodule ℤ N) :
     (N₁ ⧸ N₂.comap N₁.subtype) ≃ₗ[ℤ] LinearMap.range (N₂.mkQ.domRestrict N₁) :=
   (Submodule.quotEquivOfEq _ _ (ker_mkQ_domRestrict N₁ N₂).symm).trans
@@ -144,7 +148,7 @@ private lemma relIndex_inf_eq_card_range_mkQ {N : Type*} [AddCommGroup N]
   have hsub : N₂.toAddSubgroup.addSubgroupOf N₁.toAddSubgroup =
       (N₂.comap N₁.subtype).toAddSubgroup := rfl
   rw [hsub, AddSubgroup.index_eq_card]
-  exact Nat.card_congr (quot_inter_equiv_range_mkQ N₁ N₂).toEquiv
+  exact Nat.card_congr (quotInterEquivRangeMkQ N₁ N₂).toEquiv
 
 /-- If $N / N_2$ is finite, then the relative index $[N_1 : N_1 \cap N_2]$ is finite (nonzero)
 and divides $[N : N_2]$. -/
@@ -262,7 +266,7 @@ theorem range_dotProduct_eq_zmultiples_vecGcd {s : ℕ} (v : Fin s → ℤ) :
 /-- First isomorphism theorem for `dotModHom`: $\mathbb{Z}^s / \mathcal{M}_{\mathbf{v}}$ is
 isomorphic as a $\mathbb{Z}$-module to
 $\mathrm{Im}(\pi_{m,\mathbf{v}}) \le \mathbb{Z}/m\mathbb{Z}$. -/
-noncomputable def quot_dotModSubmodule_equiv_range (m : ℕ) {s : ℕ} (v : Fin s → ℤ) :
+noncomputable def quotDotModSubmoduleEquivRange (m : ℕ) {s : ℕ} (v : Fin s → ℤ) :
     ((Fin s → ℤ) ⧸ dotModSubmodule m v) ≃ₗ[ℤ] LinearMap.range (dotModHom m v) :=
   (Submodule.quotEquivOfEq _ _ (dotModSubmodule_def m v)).trans
     (dotModHom m v).quotKerEquivRange
@@ -293,7 +297,7 @@ private lemma range_dotModHom_toAddSubgroup_eq (m : ℕ) {s : ℕ} (v : Fin s �
 $\mathcal{M}_{\mathbf{v}}$ in $\mathbb{Z}^s$ equals $m / \gcd(m, \mathrm{vecGcd}(\mathbf{v}))$. -/
 theorem cardQuot_dotModSubmodule {m s : ℕ} (hm : 0 < m) (v : Fin s → ℤ) :
     (dotModSubmodule m v).cardQuot = m / Nat.gcd m (vecGcd v) := by
-  rw [Submodule.cardQuot_apply, Nat.card_congr (quot_dotModSubmodule_equiv_range m v).toEquiv]
+  rw [Submodule.cardQuot_apply, Nat.card_congr (quotDotModSubmoduleEquivRange m v).toEquiv]
   have hcard : Nat.card (LinearMap.range (dotModHom m v)) =
       Nat.card (AddSubgroup.zmultiples ((vecGcd v : ℕ) : ZMod m)) := by
     change Nat.card (LinearMap.range (dotModHom m v)).toAddSubgroup = _
@@ -329,7 +333,7 @@ theorem surjective_dotModHom_of_coprime {m s : ℕ} {v : Fin s → ℤ}
 /-- When $\gcd(m, \mathrm{vecGcd}(\mathbf{v})) = 1$, the quotient
 $\mathbb{Z}^s / \mathcal{M}_{\mathbf{v}}$ is isomorphic as a $\mathbb{Z}$-module to
 $\mathbb{Z}/m\mathbb{Z}$. -/
-noncomputable def quot_dotModSubmodule_equiv_of_coprime {m s : ℕ} {v : Fin s → ℤ}
+noncomputable def quotDotModSubmoduleEquivOfCoprime {m s : ℕ} {v : Fin s → ℤ}
     (hcop : Nat.Coprime m (vecGcd v)) :
     ((Fin s → ℤ) ⧸ dotModSubmodule m v) ≃ₗ[ℤ] ZMod m :=
   (Submodule.quotEquivOfEq _ _ (dotModSubmodule_def m v)).trans

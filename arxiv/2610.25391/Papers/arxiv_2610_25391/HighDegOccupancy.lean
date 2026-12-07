@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Data.Sym.Card
 /-!
 # Small Occupancy of High-Degree Vertices on Long Paths
 
-Formalizes `lem:high-degree-small-occupancy` from `arXiv:2610.25391v1`
+Formalizes `lem:high-degree-small-occupancy` from `arXiv:2610.25391v2`
 (`section/random-graph-property.tex`): deterministic witness extraction on locally
 tree-or-unicyclic graphs (`exists_treeOrUnicyclic_highDeg_of_not_majorGood`), conditional
 high-degree bound (`cond_witness_highDeg_le`), tree/unicyclic enumeration giving the explicit
@@ -37,7 +37,7 @@ All declarations reside in `namespace Papers.arxiv_2610_25391`.
 ## Source correspondence
 
 `section/random-graph-property.tex`
-(`lem:high-degree-small-occupancy`, `arXiv:2610.25391v1`).
+(`lem:high-degree-small-occupancy`, `arXiv:2610.25391v2`).
 
 ## Formalization Notes
 
@@ -56,7 +56,7 @@ open scoped ENNReal Finset ProbabilityTheory Topology
 section RateAndAlgebra
 
 /-- Exponential decay rate `C_η = (1 / 2) * ((1 + η / 4) * log (1 + η / 4) - η / 4)` appearing
-in the high-degree occupancy bound (`arXiv:2610.25391v1`, `lem:high-degree-small-occupancy`). -/
+in the high-degree occupancy bound (`arXiv:2610.25391v2`, `lem:high-degree-small-occupancy`). -/
 noncomputable def occupancyDecayConst (η : ℝ) : ℝ :=
   (1 / 2) * ((1 + η / 4) * Real.log (1 + η / 4) - η / 4)
 
@@ -171,7 +171,7 @@ private lemma isTreeOrUnicyclic_induce_subset_closedBall {n ℓ : ℕ} {G : Simp
   rw [isTreeOrUnicyclic_iff] at hVJB ⊢; refine ⟨hconn, ?_⟩
   rw [← gIso.card_edgeFinset_eq, ← Fintype.card_congr gIso.toEquiv] at hVJB; exact hVJB.2
 
-/-- **Deterministic witness extraction** (`arXiv:2610.25391v1`, Proof of Lemma
+/-- **Deterministic witness extraction** (`arXiv:2610.25391v2`, Proof of Lemma
 `lem:high-degree-small-occupancy`): on `EventLocalTreeOrUnicyclic n ℓ`, every failure of
 `EventMajorGood n D L₀ r` with `L₀ - 1 + r ≤ ℓ` yields `1 ≤ L₀`, a connected
 tree-or-unicyclic subgraph `H` on `1 ≤ |V_J| ≤ (r + 1) * L₀` vertices, and a high-degree
@@ -332,7 +332,7 @@ private lemma ncard_edgeSet_map_of_injective {α β : Type*} (f : α ↪ β) (H 
         · exact ⟨b, a, he'.symm, rfl, rfl⟩
   rw [heq, Set.ncard_image_of_injective _ (Sym2.map.injective f.injective)]
 
-/-- **Conditional witness high-degree bound** (`arXiv:2610.25391v1`, Proof of Lemma
+/-- **Conditional witness high-degree bound** (`arXiv:2610.25391v2`, Proof of Lemma
 `lem:high-degree-small-occupancy`): applying `cond_joint_highDegVerts_bound` at
 `z = (1 / 2) * log ((D - 8(r + 1)(2r + 1)) / d)` bounds the conditional probability of
 `S ⊆ highDegVerts G D` given `J ≤ G` by `exp (-C_η d L₀ / (8r + 4))`. -/
@@ -542,7 +542,7 @@ private lemma prob_witnessSet_le {n D L₀ r : ℕ} {η d : ℝ}
   exact mul_le_mul_of_nonneg_left (cond_witness_highDeg_le hη hd hdn hgap VJ H S hSL hEH)
     (pow_nonneg (div_nonneg hd.le hn0.le) _)
 
-/-- **Explicit non-asymptotic joint high-degree occupancy bound** (`arXiv:2610.25391v1`, Proof
+/-- **Explicit non-asymptotic joint high-degree occupancy bound** (`arXiv:2610.25391v2`, Proof
 of Lemma `lem:high-degree-small-occupancy`): for `η > 0`, `d > 1`, `d ≤ n`, `L₀ + r ≤ 5L`, and
 `(1 + η / 4) d ≤ D - 8(r + 1)(2r + 1)`, the joint probability of
 `(EventMajorGood n D L₀ r)ᶜ ∩ EventLocalTreeOrUnicyclic n (5L)` is bounded by
@@ -746,7 +746,7 @@ theorem high_degree_small_occupancy_joint_tendsto_of_bound {r : ℕ} {η d : ℝ
       = C₀ * ((n : ℝ) * (n : ℝ) ^ (-5 : ℝ)) := by dsimp [C₀]; ring
     _ = C₀ * (n : ℝ) ^ (-4 : ℝ) := by rw [hrpow_eq]
 
-/-- **Asymptotic conditional limit under explicit degree conditions** (`arXiv:2610.25391v1`,
+/-- **Asymptotic conditional limit under explicit degree conditions** (`arXiv:2610.25391v2`,
 Lemma `lem:high-degree-small-occupancy`): under the explicit degree threshold conditions on
 `d` and `r`, the conditional probability of `EventMajorGood` given
 `EventLocalTreeOrUnicyclic n (5 * erL d n)` tends to `1` as `n → ∞`. -/
@@ -799,7 +799,7 @@ private lemma eventually_mul_log5_le {c K : ℝ} (hc : 0 < c) (hK : 0 < K) :
   rw [div_le_iff₀ hx0] at hx
   exact (mul_le_mul_of_nonneg_left hx hK.le).trans_eq (by field_simp [hK.ne'])
 
-/-- **High-degree small-occupancy theorem for `r ≤ C (ln d)^2`** (`arXiv:2610.25391v1`,
+/-- **High-degree small-occupancy theorem for `r ≤ C (ln d)^2`** (`arXiv:2610.25391v2`,
 Lemma `lem:high-degree-small-occupancy`): for any `η > 0` and `C ≥ 0`, there exists `d₀ > 1`
 such that for all `d ≥ d₀` and all `r : ℕ` with `(r : ℝ) ≤ C * (Real.log d) ^ 2`, the
 conditional probability of `EventMajorGood` given `EventLocalTreeOrUnicyclic n (5 * erL d n)`
@@ -863,7 +863,7 @@ theorem high_degree_small_occupancy_tendsto_of_le {η C : ℝ} (hη : 0 < η) (h
     linarith
   exact high_degree_small_occupancy_tendsto_of_bound hη hd1 hgap hrate
 
-/-- **High-degree small-occupancy theorem for `r = ⌈C (ln d)^2⌉`** (`arXiv:2610.25391v1`,
+/-- **High-degree small-occupancy theorem for `r = ⌈C (ln d)^2⌉`** (`arXiv:2610.25391v2`,
 Lemma `lem:high-degree-small-occupancy`): for any `η > 0` and `C ≥ 0`, there exists `d₀ > 1`
 such that for all `d ≥ d₀`, taking `r = Nat.ceil (C * (Real.log d) ^ 2)`, the conditional
 probability of `EventMajorGood` given `EventLocalTreeOrUnicyclic n (5 * erL d n)` tends to `1`

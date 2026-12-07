@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jack Heimrath,
    Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya, "The distribution of $k$-free
-   ideals in ray class groups", arXiv:2608.13509, https://arxiv.org/abs/2608.13509. Original
+   ideals in ray class groups", arXiv:2608.13509v2, https://arxiv.org/abs/2608.13509v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes the divisibility bijection for bounded-norm ideals in a r
 finite complement form of the inclusion--exclusion principle, the ideal Möbius function $\mu_K$
 on integral ideals of a number field $K$, and the Möbius sieve identity expressing the counting
 function $Q_K^{k,r}(X; \boldsymbol{\mathfrak{A}})$ of relatively $k$-free $r$-tuples of ideals in
-prescribed ray classes in terms of ray-class ideal counting functions (`arXiv:2608.13509`), proved
+prescribed ray classes in terms of ray-class ideal counting functions (`arXiv:2608.13509v2`), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -52,18 +52,17 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `ideals-in-ray-classes.tex` (`arXiv:2608.13509`), Section 3:
-  * Lemma 3.1 (`\label{lem:number-of-ideals-in-a-ray-class-divisible-by-an-ideal}`):
-    `idealsInRayClassDivisibleEquiv`, `idealsInRayClassDivisibleEquiv_apply_coe`,
+* `ideals-in-ray-classes.tex` (`arXiv:2608.13509v2`), Section 3:
+  * Lemma 3.1: `idealsInRayClassDivisibleEquiv`, `idealsInRayClassDivisibleEquiv_apply_coe`,
     `lem_idealCountRayClassDivisible`.
-  * Proposition 3.2 (`\label{prop:inclusion-exclusion}`) and Remark 3.3:
-    `prop_inclusion_exclusion`, `filter_forall_mem_empty`, `filter_forall_mem_eq_inf'`.
+  * Proposition 3.2 and Remark 3.3: `prop_inclusion_exclusion`, `filter_forall_mem_empty`,
+    `filter_forall_mem_eq_inf'`.
   * Ideal Möbius function $\mu_K$ (lines 1664--1669): `idealMoebius`, `idealMoebius_def`,
     `idealMoebius_top`, `idealMoebius_bot`, `idealMoebius_of_not_squarefree`,
     `idealMoebius_of_prime_sq_dvd`, `idealMoebius_prod_primes`,
     `coe_idealMoebius_eq_idealArithmeticFunction_moebius`.
-  * Proposition 3.4 (`\label{prop:Q-identity-with-moebius}`):
-    `idealCountRayClass_eq_zero_of_lt_one`, `prop_relKFreeRayClassTupleCount_eq_sum_moebius`,
+  * Proposition 3.4: `idealCountRayClass_eq_zero_of_lt_one`,
+    `prop_relKFreeRayClassTupleCount_eq_sum_moebius`,
     `relKFreeRayClassTupleCount_eq_sum_moebius_real`, `kFreeRayClassCount_eq_sum_moebius_real`.
 
 ## Formalization notes

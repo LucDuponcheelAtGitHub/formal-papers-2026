@@ -48,7 +48,8 @@ axioms.
 
 ## References
 
-* `main.tex` (`arXiv:2605.17232v5`): `\label{eq:ES_triangle}`, `\label{lemma:early_stop_masked}`.
+* `main.tex` (`arXiv:2605.17232v5`): `Eq. (49)` (`main.tex:1072`),
+  `Lemma G.2` (`main.tex:1862-1867`).
 -/
 
 public section

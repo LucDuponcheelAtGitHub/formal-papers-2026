@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linara Adilova, Henning Petzka, Asja
    Fischer, Bernhard C. Geiger, "Geometric and Information Compression of Representations in
-   Deep Learning", arXiv:2606.21593 (v1), https://arxiv.org/abs/2606.21593. Original paper
+   Deep Learning", arXiv:2606.21593 (v2), https://arxiv.org/abs/2606.21593. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Formalization of the Neural Collapse (NC1) clustering statistic, bounded `tanh` 
 two-dimensional Gaussian toy encoder mutual information and variance formulas, and min-max
 normalized rank / Pearson correlation properties from Linara Adilova, Henning Petzka, Asja
 Fischer, and Bernhard C. Geiger, *Geometric and Information Compression of Representations in
-Deep Learning* (`arXiv:2606.21593v1`), proved using standard Lean axioms on canonical `Mathlib`,
+Deep Learning* (`arXiv:2606.21593v2`), proved using standard Lean axioms on canonical `Mathlib`,
 `TauCeti`, and `PaperLib` carriers.
 
 ## Main results

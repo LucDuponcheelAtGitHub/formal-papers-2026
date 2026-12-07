@@ -24,6 +24,7 @@ import Mathlib.MeasureTheory.Measure.DiracProba
 import Mathlib.MeasureTheory.Measure.LevyConvergence
 import Mathlib.Probability.Independence.CharacteristicFunction
 import Mathlib.Probability.Independence.InfinitePi
+import TauCeti.Analysis.Matrix.PosDef
 import TauCeti.MeasureTheory.Constructions.BorelSpace.Basic
 import TauCeti.MeasureTheory.Function.TendstoInDistribution
 
@@ -45,13 +46,17 @@ Matrices"*, `arXiv:2608.27209v1` (`paper.tex`, lines 252–289):
   (`tendstoInDistribution_neff_mul_quotientAffineDist_sq_locationScale`),
   equal-sample (`n₁ = n₂ = n`, `tendstoInDistribution_equalSample_mul_quotientAffineDist_sq`),
   and bivariate (`p = 2`, `d = 1`, `tendstoInDistribution_neff_mul_bivariate_fisherZ_sq`)
-  specializations prove `n_eff · d_Q(R₁, R₂)² →ᵈ 4 χ²_d` with `d = p(p - 1)/2`.
+  specializations prove `n_eff · d_Q(R₁, R₂)² →ᵈ 4 χ²_d` with `d = p(p - 1)/2`, discharging
+  almost-sure positive definiteness of `sampleCorrMatrix` for `n_r > p` directly from Gaussian
+  sampling (`ae_posDef_sampleCorrMatrix`).
 * **Joint non-vacuity witness**:
-  `Papers.arxiv_2608_27209.witness_corollary1_bivariate` instantiates the hypotheses on a
-  genuine probability space for `Fin 2`.
+  `Papers.arxiv_2608_27209.witness_corollary1_bivariate` instantiates all joint hypotheses of
+  `tendstoInDistribution_twoSampleContrast`, `tendstoInDistribution_neff_mul_quotientAffineDist_sq`,
+  and `tendstoInDistribution_neff_mul_bivariate_fisherZ_sq` on a genuine probability space for
+  `Fin 2`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -331,6 +336,91 @@ lemma aemeasurable_quotientAffineDist
   have hS' : @MeasurableSet (Matrix n n ℝ × Matrix n n ℝ) Prod.instMeasurableSpace S := hS
   exact (hR₁.prodMk hR₂).nullMeasurable hS'
 
+omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
+/-- Quotient-affine geodesic distance extended by `0` outside positive-definite matrices.
+Whenever `A.PosDef` and `B.PosDef`, this equals
+`Matrix.PosDefMatrix.quotientAffineDist ⟨A, hA⟩ ⟨B, hB⟩`. -/
+def quotientAffineDistMat (A B : Matrix n n ℝ) : ℝ :=
+  by classical exact
+    if h : A.PosDef ∧ B.PosDef then
+      Matrix.PosDefMatrix.quotientAffineDist ⟨A, h.1⟩ ⟨B, h.2⟩
+    else 0
+
+omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
+lemma quotientAffineDistMat_of_posDef {A B : Matrix n n ℝ} (hA : A.PosDef) (hB : B.PosDef) :
+    quotientAffineDistMat A B = Matrix.PosDefMatrix.quotientAffineDist ⟨A, hA⟩ ⟨B, hB⟩ := by
+  classical
+  simp [quotientAffineDistMat, hA, hB]
+
+omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
+lemma measurable_quotientAffineDistMat :
+    Measurable (fun p : Matrix n n ℝ × Matrix n n ℝ ↦ quotientAffineDistMat p.1 p.2) := by
+  let emb : Matrix.PosDefMatrix n × Matrix.PosDefMatrix n → (n → n → ℝ) × (n → n → ℝ) :=
+    fun p ↦ ((p.1 : Matrix n n ℝ), (p.2 : Matrix n n ℝ))
+  have hemb_ind : Topology.IsInducing emb :=
+    (Matrix.PosDefMatrix.isEmbedding_coe.prodMap
+      Matrix.PosDefMatrix.isEmbedding_coe).isInducing
+  have hmeas_borel : @Measurable (Matrix.PosDefMatrix n × Matrix.PosDefMatrix n) ℝ
+      (borel (Matrix.PosDefMatrix n × Matrix.PosDefMatrix n)) _
+      (fun p ↦ Matrix.PosDefMatrix.quotientAffineDist p.1 p.2) :=
+    @measurable_generateFrom _ _ (borel (Matrix.PosDefMatrix n × Matrix.PosDefMatrix n)) _ _
+      fun U hU ↦
+        MeasurableSpace.measurableSet_generateFrom
+          (continuous_quotientAffineDist.isOpen_preimage U hU)
+  have hmeas_comap : @Measurable (Matrix.PosDefMatrix n × Matrix.PosDefMatrix n) ℝ
+      ((borel ((n → n → ℝ) × (n → n → ℝ))).comap emb) _
+      (fun p ↦ Matrix.PosDefMatrix.quotientAffineDist p.1 p.2) := by
+    rwa [hemb_ind.comap_borel]
+  let S : Set (Matrix n n ℝ × Matrix n n ℝ) :=
+    {A : Matrix n n ℝ | A.PosDef} ×ˢ {B : Matrix n n ℝ | B.PosDef}
+  have hS_meas : MeasurableSet S :=
+    TauCeti.measurableSet_setOfPred_posDef.prod TauCeti.measurableSet_setOfPred_posDef
+  intro U hU
+  obtain ⟨T, hT, hTeq⟩ := hmeas_comap hU
+  rw [← BorelSpace.measurable_eq (α := (n → n → ℝ) × (n → n → ℝ))] at hT
+  have hT' : @MeasurableSet (Matrix n n ℝ × Matrix n n ℝ) Prod.instMeasurableSpace T := hT
+  by_cases h0 : (0 : ℝ) ∈ U
+  · have hpre : (fun p : Matrix n n ℝ × Matrix n n ℝ ↦ quotientAffineDistMat p.1 p.2) ⁻¹' U =
+        (T ∩ S) ∪ Sᶜ := by
+      ext ⟨A, B⟩
+      simp only [Set.mem_preimage]
+      by_cases hp : A.PosDef ∧ B.PosDef
+      · have hval : quotientAffineDistMat A B =
+            Matrix.PosDefMatrix.quotientAffineDist ⟨A, hp.1⟩ ⟨B, hp.2⟩ :=
+          quotientAffineDistMat_of_posDef hp.1 hp.2
+        have hmem : Matrix.PosDefMatrix.quotientAffineDist ⟨A, hp.1⟩ ⟨B, hp.2⟩ ∈ U ↔
+            (A, B) ∈ T :=
+          (Set.ext_iff.mp hTeq (⟨A, hp.1⟩, ⟨B, hp.2⟩)).symm
+        rw [hval, hmem]
+        exact ⟨fun h ↦ Or.inl ⟨h, hp⟩, fun h ↦ h.elim And.left fun hc ↦ absurd hp hc⟩
+      · have hval : quotientAffineDistMat A B = 0 := by
+          classical
+          simp [quotientAffineDistMat, hp]
+        rw [hval]
+        exact ⟨fun _ ↦ Or.inr hp, fun _ ↦ h0⟩
+    rw [hpre]
+    exact (hT'.inter hS_meas).union hS_meas.compl
+  · have hpre : (fun p : Matrix n n ℝ × Matrix n n ℝ ↦ quotientAffineDistMat p.1 p.2) ⁻¹' U =
+        T ∩ S := by
+      ext ⟨A, B⟩
+      simp only [Set.mem_preimage]
+      by_cases hp : A.PosDef ∧ B.PosDef
+      · have hval : quotientAffineDistMat A B =
+            Matrix.PosDefMatrix.quotientAffineDist ⟨A, hp.1⟩ ⟨B, hp.2⟩ :=
+          quotientAffineDistMat_of_posDef hp.1 hp.2
+        have hmem : Matrix.PosDefMatrix.quotientAffineDist ⟨A, hp.1⟩ ⟨B, hp.2⟩ ∈ U ↔
+            (A, B) ∈ T :=
+          (Set.ext_iff.mp hTeq (⟨A, hp.1⟩, ⟨B, hp.2⟩)).symm
+        rw [hval, hmem]
+        exact ⟨fun h ↦ ⟨h, hp⟩, And.left⟩
+      · have hval : quotientAffineDistMat A B = 0 := by
+          classical
+          simp [quotientAffineDistMat, hp]
+        rw [hval]
+        exact ⟨fun h ↦ absurd h h0, fun h ↦ absurd h.2 hp⟩
+    rw [hpre]
+    exact hT'.inter hS_meas
+
 /-- Uniform stochastic boundedness (tightness) of a sequence converging in distribution. -/
 lemma exists_eventually_measureReal_norm_ge_lt
     {F Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
@@ -582,7 +672,9 @@ theorem tendstoInDistribution_twoSampleContrast
 For fixed dimension `p = Fintype.card n`, under independent Gaussian sampling with common
 correlation matrix `C ∈ Cor_+(p)` and sample sizes `n₁(m), n₂(m) → ∞` satisfying
 `n₁(m)/(n₁(m) + n₂(m)) → η ∈ (0, 1)`, the scaled squared quotient-affine distance
-`n_eff(m) · d_Q(R₁(m), R₂(m))²` converges in distribution to `4 χ²_d` with `d = p(p - 1)/2`. -/
+`n_eff(m) · d_Q(R₁(m), R₂(m))²` converges in distribution to `4 χ²_d` with `d = p(p - 1)/2`.
+Almost-sure positive definiteness of `R₁(m), R₂(m)` for `n₁(m), n₂(m) > p` is proved directly
+from Gaussianity via `ae_posDef_sampleCorrMatrix`. -/
 theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
     {l : Filter J} [l.IsCountablyGenerated]
     (C : Matrix.PosDefCorrMatrix n)
@@ -594,23 +686,15 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
     {n₁ n₂ : J → ℕ}
     (hn₁ : Tendsto n₁ l atTop) (hn₂ : Tendsto n₂ l atTop)
     {η : ℝ} (hη : η ∈ Set.Ioo (0 : ℝ) 1)
-    (hratio : Tendsto (fun m ↦ (n₁ m : ℝ) / ((n₁ m : ℝ) + (n₂ m : ℝ))) l (𝓝 η))
-    (R₁ R₂ : J → Ω → Matrix.PosDefCorrMatrix n)
-    (hR₁_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      ((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₁ (n₁ m) ω)
-    (hR₂_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₂ (n₂ m) ω)
-    (hR₁_meas : ∀ m, AEMeasurable (fun ω ↦ matToVec ((R₁ m ω : Matrix.PosDefMatrix n) :
-      Matrix n n ℝ)) P)
-    (hR₂_meas : ∀ m, AEMeasurable (fun ω ↦ matToVec ((R₂ m ω : Matrix.PosDefMatrix n) :
-      Matrix n n ℝ)) P) :
+    (hratio : Tendsto (fun m ↦ (n₁ m : ℝ) / ((n₁ m : ℝ) + (n₂ m : ℝ))) l (𝓝 η)) :
     let _ : IsProbabilityMeasure
         (TauCeti.Probability.chiSquaredMeasure
           ((Fintype.card n : ℝ) * ((Fintype.card n : ℝ) - 1) / 2)) :=
       TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure (nonneg_half_card_mul_sub_one n)
     TendstoInDistribution
       (fun m ω ↦ effectiveSampleSize (n₁ m : ℝ) (n₂ m : ℝ) *
-        Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2)
+        quotientAffineDistMat (sampleCorrMatrix X₁ (n₁ m) ω)
+          (sampleCorrMatrix X₂ (n₂ m) ω) ^ 2)
       l (fun x : ℝ ↦ 4 * x) (fun _ ↦ P)
       (TauCeti.Probability.chiSquaredMeasure
         ((Fintype.card n : ℝ) * ((Fintype.card n : ℝ) - 1) / 2)) := by
@@ -757,14 +841,19 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
       rwa [heq] at ht⟩
   have htarget_meas (m : J) : AEMeasurable
       (fun ω ↦ effectiveSampleSize (n₁ m : ℝ) (n₂ m : ℝ) *
-        Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2) P := by
+        quotientAffineDistMat (sampleCorrMatrix X₁ (n₁ m) ω)
+          (sampleCorrMatrix X₂ (n₂ m) ω) ^ 2) P := by
     have hmat_meas : Measurable (fun v : EuclideanSpace ℝ (n × n) ↦ vecToMat v) :=
       measurable_pi_iff.mpr fun i ↦ measurable_pi_iff.mpr fun j ↦
         (EuclideanSpace.proj (𝕜 := ℝ) (i, j)).measurable
+    have hm₁ : AEMeasurable (fun ω ↦ sampleCorrMatrix X₁ (n₁ m) ω) P := by
+      simpa only [Function.comp_def, vecToMat_matToVec] using
+        hmat_meas.comp_aemeasurable (hmeasR₁ m)
+    have hm₂ : AEMeasurable (fun ω ↦ sampleCorrMatrix X₂ (n₂ m) ω) P := by
+      simpa only [Function.comp_def, vecToMat_matToVec] using
+        hmat_meas.comp_aemeasurable (hmeasR₂ m)
     exact (measurable_const_mul _).comp_aemeasurable
-      ((aemeasurable_quotientAffineDist
-        (hmat_meas.comp_aemeasurable (hR₁_meas m))
-        (hmat_meas.comp_aemeasurable (hR₂_meas m))).pow_const 2)
+      ((measurable_quotientAffineDistMat.comp_aemeasurable (hm₁.prodMk hm₂)).pow_const 2)
   refine tendstoInDistribution_of_tendsto_measure_dist_ge hquad_to_4chi htarget_meas fun ε hε ↦ ?_
   obtain ⟨δ, hδ, K, hK, htaylor⟩ :=
     Matrix.PosDefMatrix.exists_quotientAffineDist_sq_sub_quotientAffineMetric_le C.val
@@ -776,6 +865,14 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
   have hclt₂ :=
     (tendstoInDistribution_sampleCorrMatrix_multivariateGaussian C hindep₂ hident₂
       hZ_id).comp_tendsto hn₂
+  have hR₁_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P, (sampleCorrMatrix X₁ (n₁ m) ω).PosDef := by
+    filter_upwards [hn₁.eventually (Filter.eventually_gt_atTop (Fintype.card n))] with m hm
+    filter_upwards [ae_posDef_sampleCorrMatrix C.val.prop hindep₁ hident₁ hm] with ω hω
+    exact hω.1
+  have hR₂_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P, (sampleCorrMatrix X₂ (n₂ m) ω).PosDef := by
+    filter_upwards [hn₂.eventually (Filter.eventually_gt_atTop (Fintype.card n))] with m hm
+    filter_upwards [ae_posDef_sampleCorrMatrix C.val.prop hindep₂ hident₂ hm] with ω hω
+    exact hω.1
   rw [Metric.tendsto_nhds]
   intro η_prob hη_prob
   have hcons₁ := tendsto_measureReal_norm_sub_ge_of_tendstoInDistribution_smul
@@ -813,15 +910,15 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
     nlinarith
   have ha_nn : 0 ≤ twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) :=
     (twoSampleRate_pos hn₁_pos hn₂_pos).le
-  have hnull_meas : P {ω | ¬(((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) =
-      sampleCorrMatrix X₁ (n₁ m) ω ∧
-      ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₂ (n₂ m) ω)} = 0 := by
+  have hnull_meas : P {ω | ¬((sampleCorrMatrix X₁ (n₁ m) ω).PosDef ∧
+      (sampleCorrMatrix X₂ (n₂ m) ω).PosDef)} = 0 := by
     rw [← ae_iff]
     filter_upwards [hR₁m, hR₂m] with ω h1 h2
     exact ⟨h1, h2⟩
   have hsub_ae : {ω | ε ≤ dist
         (effectiveSampleSize (n₁ m : ℝ) (n₂ m : ℝ) *
-          Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2)
+          quotientAffineDistMat (sampleCorrMatrix X₁ (n₁ m) ω)
+            (sampleCorrMatrix X₂ (n₂ m) ω) ^ 2)
         (2 * twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) *
           C.val.quotientAffineMetric
             (sampleCorrMatrix X₁ (n₁ m) ω - sampleCorrMatrix X₂ (n₂ m) ω)
@@ -834,61 +931,60 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
           (matToVec (sampleCorrMatrix X₁ (n₁ m) ω) - matToVec (C.val : Matrix n n ℝ))‖} ∪
         {ω | B₂ ≤ ‖Real.sqrt (n₂ m : ℝ) •
           (matToVec (sampleCorrMatrix X₂ (n₂ m) ω) - matToVec (C.val : Matrix n n ℝ))‖}) ∪
-      {ω | ¬(((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) =
-        sampleCorrMatrix X₁ (n₁ m) ω ∧
-        ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₂ (n₂ m) ω)} := by
+      {ω | ¬((sampleCorrMatrix X₁ (n₁ m) ω).PosDef ∧
+        (sampleCorrMatrix X₂ (n₂ m) ω).PosDef)} := by
     intro ω hω
-    by_cases hgood : ((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) =
-        sampleCorrMatrix X₁ (n₁ m) ω ∧
-        ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₂ (n₂ m) ω
+    by_cases hgood : (sampleCorrMatrix X₁ (n₁ m) ω).PosDef ∧
+        (sampleCorrMatrix X₂ (n₂ m) ω).PosDef
     · left
       by_contra hnot
       simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at hnot
       rcases hnot with ⟨⟨⟨h1δ, h2δ⟩, h1b⟩, h2b⟩
+      let R₁ω : Matrix.PosDefMatrix n := ⟨sampleCorrMatrix X₁ (n₁ m) ω, hgood.1⟩
+      let R₂ω : Matrix.PosDefMatrix n := ⟨sampleCorrMatrix X₂ (n₂ m) ω, hgood.2⟩
       have hf₁ : Matrix.PosDefMatrix.frobNorm
-          (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ≤ δ := by
-        rw [hgood.1, ← norm_matToVec_eq_frobNorm, matToVec_sub]
+          ((R₁ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ≤ δ := by
+        rw [← norm_matToVec_eq_frobNorm, matToVec_sub]
         exact h1δ.le
       have hf₂ : Matrix.PosDefMatrix.frobNorm
-          (((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ≤ δ := by
-        rw [hgood.2, ← norm_matToVec_eq_frobNorm, matToVec_sub]
+          ((R₂ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ≤ δ := by
+        rw [← norm_matToVec_eq_frobNorm, matToVec_sub]
         exact h2δ.le
-      have ht := htaylor (R₁ m ω) (R₂ m ω) hf₁ hf₂
+      have ht := htaylor R₁ω R₂ω hf₁ hf₂
+      have hdist_eq : quotientAffineDistMat (sampleCorrMatrix X₁ (n₁ m) ω)
+          (sampleCorrMatrix X₂ (n₂ m) ω) =
+          Matrix.PosDefMatrix.quotientAffineDist R₁ω R₂ω :=
+        quotientAffineDistMat_of_posDef hgood.1 hgood.2
       have hdiff_eq : effectiveSampleSize (n₁ m : ℝ) (n₂ m : ℝ) *
-            Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2 -
+            quotientAffineDistMat (sampleCorrMatrix X₁ (n₁ m) ω)
+              (sampleCorrMatrix X₂ (n₂ m) ω) ^ 2 -
           2 * twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) *
             C.val.quotientAffineMetric
               (sampleCorrMatrix X₁ (n₁ m) ω - sampleCorrMatrix X₂ (n₂ m) ω)
               (sampleCorrMatrix X₁ (n₁ m) ω - sampleCorrMatrix X₂ (n₂ m) ω) =
           (2 * twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ)) *
-            (Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2 -
+            (Matrix.PosDefMatrix.quotientAffineDist R₁ω R₂ω ^ 2 -
               C.val.quotientAffineMetric
-                (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-                  ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ))
-                (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-                  ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ))) := by
-        rw [effectiveSampleSize_def, hgood.1, hgood.2]
+                ((R₁ω : Matrix n n ℝ) - (R₂ω : Matrix n n ℝ))
+                ((R₁ω : Matrix n n ℝ) - (R₂ω : Matrix n n ℝ))) := by
+        rw [effectiveSampleSize_def, hdist_eq]
         ring
       have hcub_pow₁ : (n₁ m : ℝ) * Matrix.PosDefMatrix.frobNorm
-          (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-            (C.val : Matrix n n ℝ)) ^ 3 ≤ c_err := by
+          ((R₁ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ^ 3 ≤ c_err := by
         have hnn : 0 ≤ Matrix.PosDefMatrix.frobNorm
-            (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) :=
+            ((R₁ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) :=
           Matrix.PosDefMatrix.frobNorm_nonneg _
         have hle : Real.sqrt (n₁ m : ℝ) * Matrix.PosDefMatrix.frobNorm
-            (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-              (C.val : Matrix n n ℝ)) ≤ B₁ := by
-          rw [hgood.1, ← norm_matToVec_eq_frobNorm, matToVec_sub,
+            ((R₁ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ≤ B₁ := by
+          rw [← norm_matToVec_eq_frobNorm, matToVec_sub,
             ← Real.norm_of_nonneg hsqrt₁_pos.le, ← norm_smul]
           exact h1b.le
         have hpow : (Real.sqrt (n₁ m : ℝ) * Matrix.PosDefMatrix.frobNorm
-            (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-              (C.val : Matrix n n ℝ))) ^ 3 ≤ B₁ ^ 3 :=
+            ((R₁ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ))) ^ 3 ≤ B₁ ^ 3 :=
           pow_le_pow_left₀ (mul_nonneg hsqrt₁_pos.le hnn) hle 3
         have hB₁_le : B₁ ^ 3 ≤ Real.sqrt (n₁ m : ℝ) * c_err :=
           (div_le_iff₀ hc_err).mp ((le_max_left _ _).trans hs₁)
-        set f₁ := Matrix.PosDefMatrix.frobNorm
-            (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) - (C.val : Matrix n n ℝ))
+        set f₁ := Matrix.PosDefMatrix.frobNorm ((R₁ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ))
         have hident : (Real.sqrt (n₁ m : ℝ) * f₁) ^ 3 =
             Real.sqrt (n₁ m : ℝ) * ((n₁ m : ℝ) * f₁ ^ 3) := by
           calc
@@ -901,25 +997,21 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
         rw [hident] at hpow
         exact le_of_mul_le_mul_left (hpow.trans hB₁_le) hsqrt₁_pos
       have hcub_pow₂ : (n₂ m : ℝ) * Matrix.PosDefMatrix.frobNorm
-          (((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-            (C.val : Matrix n n ℝ)) ^ 3 ≤ c_err := by
+          ((R₂ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ^ 3 ≤ c_err := by
         have hnn : 0 ≤ Matrix.PosDefMatrix.frobNorm
-            (((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) :=
+            ((R₂ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) :=
           Matrix.PosDefMatrix.frobNorm_nonneg _
         have hle : Real.sqrt (n₂ m : ℝ) * Matrix.PosDefMatrix.frobNorm
-            (((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-              (C.val : Matrix n n ℝ)) ≤ B₂ := by
-          rw [hgood.2, ← norm_matToVec_eq_frobNorm, matToVec_sub,
+            ((R₂ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ≤ B₂ := by
+          rw [← norm_matToVec_eq_frobNorm, matToVec_sub,
             ← Real.norm_of_nonneg hsqrt₂_pos.le, ← norm_smul]
           exact h2b.le
         have hpow : (Real.sqrt (n₂ m : ℝ) * Matrix.PosDefMatrix.frobNorm
-            (((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-              (C.val : Matrix n n ℝ))) ^ 3 ≤ B₂ ^ 3 :=
+            ((R₂ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ))) ^ 3 ≤ B₂ ^ 3 :=
           pow_le_pow_left₀ (mul_nonneg hsqrt₂_pos.le hnn) hle 3
         have hB₂_le : B₂ ^ 3 ≤ Real.sqrt (n₂ m : ℝ) * c_err :=
           (div_le_iff₀ hc_err).mp ((le_max_right _ _).trans hs₂)
-        set f₂ := Matrix.PosDefMatrix.frobNorm
-            (((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) - (C.val : Matrix n n ℝ))
+        set f₂ := Matrix.PosDefMatrix.frobNorm ((R₂ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ))
         have hident : (Real.sqrt (n₂ m : ℝ) * f₂) ^ 3 =
             Real.sqrt (n₂ m : ℝ) * ((n₂ m : ℝ) * f₂ ^ 3) := by
           calc
@@ -932,17 +1024,16 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
         rw [hident] at hpow
         exact le_of_mul_le_mul_left (hpow.trans hB₂_le) hsqrt₂_pos
       have hterm₁ : twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) * Matrix.PosDefMatrix.frobNorm
-          (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-            (C.val : Matrix n n ℝ)) ^ 3 ≤ c_err :=
+          ((R₁ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ^ 3 ≤ c_err :=
         (mul_le_mul_of_nonneg_right ha_le₁ (pow_nonneg
           (Matrix.PosDefMatrix.frobNorm_nonneg _) 3)).trans hcub_pow₁
       have hterm₂ : twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) * Matrix.PosDefMatrix.frobNorm
-          (((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-            (C.val : Matrix n n ℝ)) ^ 3 ≤ c_err :=
+          ((R₂ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ^ 3 ≤ c_err :=
         (mul_le_mul_of_nonneg_right ha_le₂ (pow_nonneg
           (Matrix.PosDefMatrix.frobNorm_nonneg _) 3)).trans hcub_pow₂
       have habs : |effectiveSampleSize (n₁ m : ℝ) (n₂ m : ℝ) *
-            Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2 -
+            quotientAffineDistMat (sampleCorrMatrix X₁ (n₁ m) ω)
+              (sampleCorrMatrix X₂ (n₂ m) ω) ^ 2 -
           2 * twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) *
             C.val.quotientAffineMetric
               (sampleCorrMatrix X₁ (n₁ m) ω - sampleCorrMatrix X₂ (n₂ m) ω)
@@ -951,28 +1042,22 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
         rw [hdiff_eq, abs_mul, abs_of_nonneg (mul_nonneg zero_le_two ha_nn)]
         calc
           2 * twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) *
-              |Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2 -
+              |Matrix.PosDefMatrix.quotientAffineDist R₁ω R₂ω ^ 2 -
                 C.val.quotientAffineMetric
-                  (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-                    ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ))
-                  (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-                    ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ))|
+                  ((R₁ω : Matrix n n ℝ) - (R₂ω : Matrix n n ℝ))
+                  ((R₁ω : Matrix n n ℝ) - (R₂ω : Matrix n n ℝ))|
               ≤ 2 * twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) *
                   (K * (Matrix.PosDefMatrix.frobNorm
-                    (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-                      (C.val : Matrix n n ℝ)) ^ 3 +
+                    ((R₁ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ^ 3 +
                     Matrix.PosDefMatrix.frobNorm
-                    (((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-                      (C.val : Matrix n n ℝ)) ^ 3)) :=
+                    ((R₂ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ^ 3)) :=
             mul_le_mul_of_nonneg_left ht (mul_nonneg zero_le_two ha_nn)
           _ = 2 * K * (twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) *
                 Matrix.PosDefMatrix.frobNorm
-                  (((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-                    (C.val : Matrix n n ℝ)) ^ 3 +
+                  ((R₁ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ^ 3 +
                 twoSampleRate (n₁ m : ℝ) (n₂ m : ℝ) *
                 Matrix.PosDefMatrix.frobNorm
-                  (((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) -
-                    (C.val : Matrix n n ℝ)) ^ 3) := by ring
+                  ((R₂ω : Matrix n n ℝ) - (C.val : Matrix n n ℝ)) ^ 3) := by ring
           _ ≤ 2 * K * (c_err + c_err) :=
             mul_le_mul_of_nonneg_left (add_le_add hterm₁ hterm₂) (mul_nonneg zero_le_two hK)
           _ = 2 * K * (2 * c_err) := by ring
@@ -984,9 +1069,8 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
       linarith
     · exact Or.inr hgood
   have hmono := measureReal_mono (μ := P) hsub_ae
-  have hnull_real : P.real {ω | ¬(((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) =
-      sampleCorrMatrix X₁ (n₁ m) ω ∧
-      ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₂ (n₂ m) ω)} = 0 := by
+  have hnull_real : P.real {ω | ¬((sampleCorrMatrix X₁ (n₁ m) ω).PosDef ∧
+      (sampleCorrMatrix X₂ (n₂ m) ω).PosDef)} = 0 := by
     rw [Measure.real, hnull_meas, ENNReal.toReal_zero]
   have hunion1 := measureReal_union_le (μ := P)
     ({ω | δ ≤ ‖matToVec (sampleCorrMatrix X₁ (n₁ m) ω) -
@@ -997,9 +1081,8 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq
         (matToVec (sampleCorrMatrix X₁ (n₁ m) ω) - matToVec (C.val : Matrix n n ℝ))‖} ∪
       {ω | B₂ ≤ ‖Real.sqrt (n₂ m : ℝ) •
         (matToVec (sampleCorrMatrix X₂ (n₂ m) ω) - matToVec (C.val : Matrix n n ℝ))‖})
-    {ω | ¬(((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) =
-      sampleCorrMatrix X₁ (n₁ m) ω ∧
-      ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₂ (n₂ m) ω)}
+    {ω | ¬((sampleCorrMatrix X₁ (n₁ m) ω).PosDef ∧
+      (sampleCorrMatrix X₂ (n₂ m) ω).PosDef)}
   have hunion2 := measureReal_union_le (μ := P)
     ({ω | δ ≤ ‖matToVec (sampleCorrMatrix X₁ (n₁ m) ω) -
         matToVec (C.val : Matrix n n ℝ)‖} ∪
@@ -1041,42 +1124,24 @@ theorem tendstoInDistribution_neff_mul_quotientAffineDist_sq_locationScale
     {n₁ n₂ : J → ℕ}
     (hn₁ : Tendsto n₁ l atTop) (hn₂ : Tendsto n₂ l atTop)
     {η : ℝ} (hη : η ∈ Set.Ioo (0 : ℝ) 1)
-    (hratio : Tendsto (fun m ↦ (n₁ m : ℝ) / ((n₁ m : ℝ) + (n₂ m : ℝ))) l (𝓝 η))
-    (R₁ R₂ : J → Ω → Matrix.PosDefCorrMatrix n)
-    (hR₁_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      ((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) =
-        sampleCorrMatrix (fun k ω' ↦ μ₁ + (Matrix.diagonal σ₁).toEuclideanLin (X₁ k ω'))
-          (n₁ m) ω)
-    (hR₂_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) =
-        sampleCorrMatrix (fun k ω' ↦ μ₂ + (Matrix.diagonal σ₂).toEuclideanLin (X₂ k ω'))
-          (n₂ m) ω)
-    (hR₁_meas : ∀ m, AEMeasurable (fun ω ↦ matToVec ((R₁ m ω : Matrix.PosDefMatrix n) :
-      Matrix n n ℝ)) P)
-    (hR₂_meas : ∀ m, AEMeasurable (fun ω ↦ matToVec ((R₂ m ω : Matrix.PosDefMatrix n) :
-      Matrix n n ℝ)) P) :
+    (hratio : Tendsto (fun m ↦ (n₁ m : ℝ) / ((n₁ m : ℝ) + (n₂ m : ℝ))) l (𝓝 η)) :
     let _ : IsProbabilityMeasure
         (TauCeti.Probability.chiSquaredMeasure
           ((Fintype.card n : ℝ) * ((Fintype.card n : ℝ) - 1) / 2)) :=
       TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure (nonneg_half_card_mul_sub_one n)
     TendstoInDistribution
       (fun m ω ↦ effectiveSampleSize (n₁ m : ℝ) (n₂ m : ℝ) *
-        Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2)
+        quotientAffineDistMat
+          (sampleCorrMatrix (fun k ω' ↦ μ₁ + (Matrix.diagonal σ₁).toEuclideanLin (X₁ k ω'))
+            (n₁ m) ω)
+          (sampleCorrMatrix (fun k ω' ↦ μ₂ + (Matrix.diagonal σ₂).toEuclideanLin (X₂ k ω'))
+            (n₂ m) ω) ^ 2)
       l (fun x : ℝ ↦ 4 * x) (fun _ ↦ P)
       (TauCeti.Probability.chiSquaredMeasure
         ((Fintype.card n : ℝ) * ((Fintype.card n : ℝ) - 1) / 2)) := by
-  have hR₁_inv : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      ((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₁ (n₁ m) ω := by
-    filter_upwards [hR₁_ae] with m hm
-    filter_upwards [hm] with ω hω
-    rwa [sampleCorrMatrix_shift_scale μ₁ hσ₁] at hω
-  have hR₂_inv : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₂ (n₂ m) ω := by
-    filter_upwards [hR₂_ae] with m hm
-    filter_upwards [hm] with ω hω
-    rwa [sampleCorrMatrix_shift_scale μ₂ hσ₂] at hω
+  simp_rw [sampleCorrMatrix_shift_scale μ₁ hσ₁, sampleCorrMatrix_shift_scale μ₂ hσ₂]
   exact tendstoInDistribution_neff_mul_quotientAffineDist_sq C hindep₁ hindep₂ hident₁ hident₂
-    hindep_samples hn₁ hn₂ hη hratio R₁ R₂ hR₁_inv hR₂_inv hR₁_meas hR₂_meas
+    hindep_samples hn₁ hn₂ hη hratio
 
 /-- **Equal-sample specialization (`n₁ = n₂ = n`, Section 4)**: when both samples have equal
 size `N(m) → ∞`, `n_eff(m) = N(m)` and `N(m) · d_Q(R₁(m), R₂(m))² →ᵈ 4 χ²_d`. -/
@@ -1088,23 +1153,15 @@ theorem tendstoInDistribution_equalSample_mul_quotientAffineDist_sq
     (hident₁ : ∀ k, HasLaw (X₁ k) (multivariateGaussian 0 C.val.val) P)
     (hident₂ : ∀ k, HasLaw (X₂ k) (multivariateGaussian 0 C.val.val) P)
     (hindep_samples : IndepFun (fun ω k ↦ X₁ k ω) (fun ω k ↦ X₂ k ω) P)
-    {N : J → ℕ} (hN : Tendsto N l atTop)
-    (R₁ R₂ : J → Ω → Matrix.PosDefCorrMatrix n)
-    (hR₁_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      ((R₁ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₁ (N m) ω)
-    (hR₂_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      ((R₂ m ω : Matrix.PosDefMatrix n) : Matrix n n ℝ) = sampleCorrMatrix X₂ (N m) ω)
-    (hR₁_meas : ∀ m, AEMeasurable (fun ω ↦ matToVec ((R₁ m ω : Matrix.PosDefMatrix n) :
-      Matrix n n ℝ)) P)
-    (hR₂_meas : ∀ m, AEMeasurable (fun ω ↦ matToVec ((R₂ m ω : Matrix.PosDefMatrix n) :
-      Matrix n n ℝ)) P) :
+    {N : J → ℕ} (hN : Tendsto N l atTop) :
     let _ : IsProbabilityMeasure
         (TauCeti.Probability.chiSquaredMeasure
           ((Fintype.card n : ℝ) * ((Fintype.card n : ℝ) - 1) / 2)) :=
       TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure (nonneg_half_card_mul_sub_one n)
     TendstoInDistribution
       (fun m ω ↦ (N m : ℝ) *
-        Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2)
+        quotientAffineDistMat (sampleCorrMatrix X₁ (N m) ω)
+          (sampleCorrMatrix X₂ (N m) ω) ^ 2)
       l (fun x : ℝ ↦ 4 * x) (fun _ ↦ P)
       (TauCeti.Probability.chiSquaredMeasure
         ((Fintype.card n : ℝ) * ((Fintype.card n : ℝ) - 1) / 2)) := by
@@ -1119,24 +1176,32 @@ theorem tendstoInDistribution_equalSample_mul_quotientAffineDist_sq
         ((Fintype.card n : ℝ) * ((Fintype.card n : ℝ) - 1) / 2)) :=
     TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure (nonneg_half_card_mul_sub_one n)
   have hmain := tendstoInDistribution_neff_mul_quotientAffineDist_sq C hindep₁ hindep₂
-    hident₁ hident₂ hindep_samples hN hN
-    ⟨by norm_num, by norm_num⟩ hratio R₁ R₂ hR₁_ae hR₂_ae hR₁_meas hR₂_meas
+    hident₁ hident₂ hindep_samples hN hN ⟨by norm_num, by norm_num⟩ hratio
+  have hmeasR₁ (m : J) : AEMeasurable (fun ω ↦ matToVec (sampleCorrMatrix X₁ (N m) ω)) P :=
+    aemeasurable_sampleCorrMatrix (fun k ↦ (hident₁ k).aemeasurable) (N m)
+  have hmeasR₂ (m : J) : AEMeasurable (fun ω ↦ matToVec (sampleCorrMatrix X₂ (N m) ω)) P :=
+    aemeasurable_sampleCorrMatrix (fun k ↦ (hident₂ k).aemeasurable) (N m)
   refine hmain.congr' ?_ ?_ (.of_forall fun _ ↦ rfl)
   · intro m
     have hmat_meas : Measurable (fun v : EuclideanSpace ℝ (n × n) ↦ vecToMat v) :=
       measurable_pi_iff.mpr fun i ↦ measurable_pi_iff.mpr fun j ↦
         (EuclideanSpace.proj (𝕜 := ℝ) (i, j)).measurable
+    have hm₁ : AEMeasurable (fun ω ↦ sampleCorrMatrix X₁ (N m) ω) P := by
+      simpa only [Function.comp_def, vecToMat_matToVec] using
+        hmat_meas.comp_aemeasurable (hmeasR₁ m)
+    have hm₂ : AEMeasurable (fun ω ↦ sampleCorrMatrix X₂ (N m) ω) P := by
+      simpa only [Function.comp_def, vecToMat_matToVec] using
+        hmat_meas.comp_aemeasurable (hmeasR₂ m)
     exact (measurable_const_mul _).comp_aemeasurable
-      ((aemeasurable_quotientAffineDist
-        (hmat_meas.comp_aemeasurable (hR₁_meas m))
-        (hmat_meas.comp_aemeasurable (hR₂_meas m))).pow_const 2)
+      ((measurable_quotientAffineDistMat.comp_aemeasurable (hm₁.prodMk hm₂)).pow_const 2)
   · filter_upwards [hN.eventually (Filter.eventually_ge_atTop 1)] with m hm
     refine .of_forall fun ω ↦ ?_
     have hne : (N m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     rw [effectiveSampleSize_eq_self hne]
 
 /-- **Bivariate Fisher-z specialization (`p = 2`, Section 2 & Corollary 1)**:
-for `p = 2` (`Fin 2`), `d = 1` and `n_eff(m) · 2 (arctanh ρ₁(m) - arctanh ρ₂(m))² →ᵈ 4 χ²_1`. -/
+for `p = 2` (`Fin 2`), `d = 1` and `n_eff(m) · 2 (arctanh r₁(m) - arctanh r₂(m))² →ᵈ 4 χ²_1`,
+where `r_s(m) = (sampleCorrMatrix X_s (n_s m)) 0 1` is the empirical sample correlation. -/
 theorem tendstoInDistribution_neff_mul_bivariate_fisherZ_sq
     {l : Filter J} [l.IsCountablyGenerated]
     (ρ : ℝ) (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1)
@@ -1152,46 +1217,17 @@ theorem tendstoInDistribution_neff_mul_bivariate_fisherZ_sq
     {n₁ n₂ : J → ℕ}
     (hn₁ : Tendsto n₁ l atTop) (hn₂ : Tendsto n₂ l atTop)
     {η : ℝ} (hη : η ∈ Set.Ioo (0 : ℝ) 1)
-    (hratio : Tendsto (fun m ↦ (n₁ m : ℝ) / ((n₁ m : ℝ) + (n₂ m : ℝ))) l (𝓝 η))
-    (ρ₁ ρ₂ : J → Ω → ℝ)
-    (hρ₁ : ∀ m ω, ρ₁ m ω ∈ Set.Ioo (-1 : ℝ) 1)
-    (hρ₂ : ∀ m ω, ρ₂ m ω ∈ Set.Ioo (-1 : ℝ) 1)
-    (hρ₁_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      (Matrix.PosDefCorrMatrix.bivariate (ρ₁ m ω) (hρ₁ m ω) : Matrix (Fin 2) (Fin 2) ℝ) =
-        sampleCorrMatrix X₁ (n₁ m) ω)
-    (hρ₂_ae : ∀ᶠ m in l, ∀ᵐ ω ∂P,
-      (Matrix.PosDefCorrMatrix.bivariate (ρ₂ m ω) (hρ₂ m ω) : Matrix (Fin 2) (Fin 2) ℝ) =
-        sampleCorrMatrix X₂ (n₂ m) ω)
-    (hρ₁_meas : ∀ m, AEMeasurable (ρ₁ m) P)
-    (hρ₂_meas : ∀ m, AEMeasurable (ρ₂ m) P) :
+    (hratio : Tendsto (fun m ↦ (n₁ m : ℝ) / ((n₁ m : ℝ) + (n₂ m : ℝ))) l (𝓝 η)) :
     let _ : IsProbabilityMeasure (TauCeti.Probability.chiSquaredMeasure 1) :=
       TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure zero_le_one
     TendstoInDistribution
       (fun m ω ↦ effectiveSampleSize (n₁ m : ℝ) (n₂ m : ℝ) *
-        (2 * (Real.fisherZ (ρ₂ m ω) - Real.fisherZ (ρ₁ m ω)) ^ 2))
+        (2 * (Real.fisherZ (sampleCorrMatrix X₂ (n₂ m) ω 0 1) -
+          Real.fisherZ (sampleCorrMatrix X₁ (n₁ m) ω 0 1)) ^ 2))
       l (fun x : ℝ ↦ 4 * x) (fun _ ↦ P) (TauCeti.Probability.chiSquaredMeasure 1) := by
-  let R₁ : J → Ω → Matrix.PosDefCorrMatrix (Fin 2) :=
-    fun m ω ↦ Matrix.PosDefCorrMatrix.bivariate (ρ₁ m ω) (hρ₁ m ω)
-  let R₂ : J → Ω → Matrix.PosDefCorrMatrix (Fin 2) :=
-    fun m ω ↦ Matrix.PosDefCorrMatrix.bivariate (ρ₂ m ω) (hρ₂ m ω)
-  have hbiv_meas (r : J → Ω → ℝ) (hr : ∀ m ω, r m ω ∈ Set.Ioo (-1 : ℝ) 1)
-      (hrm : ∀ m, AEMeasurable (r m) P) (m : J) :
-      AEMeasurable (fun ω ↦ matToVec
-        ((Matrix.PosDefCorrMatrix.bivariate (r m ω) (hr m ω) : Matrix.PosDefMatrix (Fin 2)) :
-          Matrix (Fin 2) (Fin 2) ℝ)) P := by
-    refine (WithLp.measurable_toLp 2 _).comp_aemeasurable
-      (aemeasurable_pi_iff.mpr fun ⟨i, j⟩ ↦ ?_)
-    fin_cases i <;> fin_cases j <;> simp [hrm m]
+  let C := Matrix.PosDefCorrMatrix.bivariate ρ hρ
   have hmain := tendstoInDistribution_neff_mul_quotientAffineDist_sq
-    (Matrix.PosDefCorrMatrix.bivariate ρ hρ) hindep₁ hindep₂ hident₁ hident₂
-    hindep_samples hn₁ hn₂ hη hratio R₁ R₂ hρ₁_ae hρ₂_ae
-    (hbiv_meas ρ₁ hρ₁ hρ₁_meas) (hbiv_meas ρ₂ hρ₂ hρ₂_meas)
-  have heq (m : J) (ω : Ω) :
-      Matrix.PosDefMatrix.quotientAffineDist (R₁ m ω).val (R₂ m ω).val ^ 2 =
-        2 * (Real.fisherZ (ρ₂ m ω) - Real.fisherZ (ρ₁ m ω)) ^ 2 := by
-    rw [bivariateQuotientAffineDist (ρ₁ m ω) (ρ₂ m ω) (hρ₁ m ω) (hρ₂ m ω), mul_pow,
-      Real.sq_sqrt zero_le_two, sq_abs]
-  simp only [heq] at hmain
+    C hindep₁ hindep₂ hident₁ hident₂ hindep_samples hn₁ hn₂ hη hratio
   have h1 : (Fintype.card (Fin 2) : ℝ) * ((Fintype.card (Fin 2) : ℝ) - 1) / 2 = 1 := by
     norm_num
   have : IsProbabilityMeasure
@@ -1201,32 +1237,86 @@ theorem tendstoInDistribution_neff_mul_bivariate_fisherZ_sq
       (nonneg_half_card_mul_sub_one (Fin 2))
   have : IsProbabilityMeasure (TauCeti.Probability.chiSquaredMeasure 1) :=
     TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure zero_le_one
-  refine ⟨hmain.forall_aemeasurable, (measurable_const_mul 4).aemeasurable, ?_⟩
-  have ht := hmain.tendsto
-  have hp1 : IsProbabilityMeasure ((TauCeti.Probability.chiSquaredMeasure
-      ((Fintype.card (Fin 2) : ℝ) * ((Fintype.card (Fin 2) : ℝ) - 1) / 2)).map
-      (fun x : ℝ ↦ 4 * x)) :=
-    ⟨by rw [Measure.map_apply (measurable_const_mul (4 : ℝ)) MeasurableSet.univ,
-      Set.preimage_univ, measure_univ]⟩
-  have hp2 : IsProbabilityMeasure
-      ((TauCeti.Probability.chiSquaredMeasure 1).map (fun x : ℝ ↦ 4 * x)) :=
-    ⟨by rw [Measure.map_apply (measurable_const_mul (4 : ℝ)) MeasurableSet.univ,
-      Set.preimage_univ, measure_univ]⟩
-  have hpm : (⟨_, hp1⟩ : ProbabilityMeasure ℝ) = ⟨_, hp2⟩ :=
-    Subtype.ext (by dsimp; rw [h1])
-  rwa [hpm] at ht
+  have hmain₁ : TendstoInDistribution
+      (fun m ω ↦ effectiveSampleSize (n₁ m : ℝ) (n₂ m : ℝ) *
+        quotientAffineDistMat (sampleCorrMatrix X₁ (n₁ m) ω)
+          (sampleCorrMatrix X₂ (n₂ m) ω) ^ 2)
+      l (fun x : ℝ ↦ 4 * x) (fun _ ↦ P) (TauCeti.Probability.chiSquaredMeasure 1) := by
+    refine ⟨hmain.forall_aemeasurable, (measurable_const_mul 4).aemeasurable, ?_⟩
+    have ht := hmain.tendsto
+    have hp1 : IsProbabilityMeasure ((TauCeti.Probability.chiSquaredMeasure
+        ((Fintype.card (Fin 2) : ℝ) * ((Fintype.card (Fin 2) : ℝ) - 1) / 2)).map
+        (fun x : ℝ ↦ 4 * x)) :=
+      ⟨by rw [Measure.map_apply (measurable_const_mul (4 : ℝ)) MeasurableSet.univ,
+        Set.preimage_univ, measure_univ]⟩
+    have hp2 : IsProbabilityMeasure
+        ((TauCeti.Probability.chiSquaredMeasure 1).map (fun x : ℝ ↦ 4 * x)) :=
+      ⟨by rw [Measure.map_apply (measurable_const_mul (4 : ℝ)) MeasurableSet.univ,
+        Set.preimage_univ, measure_univ]⟩
+    have hpm : (⟨_, hp1⟩ : ProbabilityMeasure ℝ) = ⟨_, hp2⟩ :=
+      Subtype.ext (by dsimp; rw [h1])
+    rwa [hpm] at ht
+  have hmeas_entry₁ (m : J) : AEMeasurable (fun ω ↦ sampleCorrMatrix X₁ (n₁ m) ω 0 1) P := by
+    have hcomp : (fun ω ↦ sampleCorrMatrix X₁ (n₁ m) ω 0 1) =
+        (EuclideanSpace.proj (𝕜 := ℝ) ((0 : Fin 2), (1 : Fin 2))) ∘
+          (fun ω ↦ matToVec (sampleCorrMatrix X₁ (n₁ m) ω)) := rfl
+    rw [hcomp]
+    exact (EuclideanSpace.proj (𝕜 := ℝ) ((0 : Fin 2), (1 : Fin 2))).measurable.comp_aemeasurable
+      (aemeasurable_sampleCorrMatrix (fun k ↦ (hident₁ k).aemeasurable) (n₁ m))
+  have hmeas_entry₂ (m : J) : AEMeasurable (fun ω ↦ sampleCorrMatrix X₂ (n₂ m) ω 0 1) P := by
+    have hcomp : (fun ω ↦ sampleCorrMatrix X₂ (n₂ m) ω 0 1) =
+        (EuclideanSpace.proj (𝕜 := ℝ) ((0 : Fin 2), (1 : Fin 2))) ∘
+          (fun ω ↦ matToVec (sampleCorrMatrix X₂ (n₂ m) ω)) := rfl
+    rw [hcomp]
+    exact (EuclideanSpace.proj (𝕜 := ℝ) ((0 : Fin 2), (1 : Fin 2))).measurable.comp_aemeasurable
+      (aemeasurable_sampleCorrMatrix (fun k ↦ (hident₂ k).aemeasurable) (n₂ m))
+  have hfisher_meas : Measurable Real.fisherZ := by
+    unfold Real.fisherZ
+    exact measurable_const.mul
+      (Real.measurable_log.comp ((measurable_const.add measurable_id).div
+        (measurable_const.sub measurable_id)))
+  have htarget_meas (m : J) : AEMeasurable
+      (fun ω ↦ effectiveSampleSize (n₁ m : ℝ) (n₂ m : ℝ) *
+        (2 * (Real.fisherZ (sampleCorrMatrix X₂ (n₂ m) ω 0 1) -
+          Real.fisherZ (sampleCorrMatrix X₁ (n₁ m) ω 0 1)) ^ 2)) P :=
+    (measurable_const_mul _).comp_aemeasurable
+      ((measurable_const_mul _).comp_aemeasurable
+        (((hfisher_meas.comp_aemeasurable (hmeas_entry₂ m)).sub
+          (hfisher_meas.comp_aemeasurable (hmeas_entry₁ m))).pow_const 2))
+  refine hmain₁.congr' htarget_meas ?_ (.of_forall fun _ ↦ rfl)
+  filter_upwards [hn₁.eventually (Filter.eventually_gt_atTop (Fintype.card (Fin 2))),
+    hn₂.eventually (Filter.eventually_gt_atTop (Fintype.card (Fin 2)))] with m hm1 hm2
+  filter_upwards [ae_posDef_sampleCorrMatrix C.val.prop hindep₁ hident₁ hm1,
+    ae_posDef_sampleCorrMatrix C.val.prop hindep₂ hident₂ hm2] with ω hR₁ hR₂
+  obtain ⟨hpos₁, hdiag₁⟩ := hR₁
+  obtain ⟨hpos₂, hdiag₂⟩ := hR₂
+  obtain ⟨hm₁, hmat₁⟩ := posDefCorrMatrix_bivariate_eq_of_posDef hpos₁ (hdiag₁ 0) (hdiag₁ 1)
+  obtain ⟨hm₂, hmat₂⟩ := posDefCorrMatrix_bivariate_eq_of_posDef hpos₂ (hdiag₂ 0) (hdiag₂ 1)
+  rw [quotientAffineDistMat_of_posDef hpos₁ hpos₂]
+  have heq₁ : (⟨sampleCorrMatrix X₁ (n₁ m) ω, hpos₁⟩ : Matrix.PosDefMatrix (Fin 2)) =
+      (Matrix.PosDefCorrMatrix.bivariate (sampleCorrMatrix X₁ (n₁ m) ω 0 1) hm₁ :
+        Matrix.PosDefMatrix (Fin 2)) :=
+    Matrix.PosDefMatrix.ext hmat₁.symm
+  have heq₂ : (⟨sampleCorrMatrix X₂ (n₂ m) ω, hpos₂⟩ : Matrix.PosDefMatrix (Fin 2)) =
+      (Matrix.PosDefCorrMatrix.bivariate (sampleCorrMatrix X₂ (n₂ m) ω 0 1) hm₂ :
+        Matrix.PosDefMatrix (Fin 2)) :=
+    Matrix.PosDefMatrix.ext hmat₂.symm
+  rw [heq₁, heq₂, bivariateQuotientAffineDist _ _ hm₁ hm₂, mul_pow, Real.sq_sqrt zero_le_two,
+    sq_abs]
 
 end CorollaryOne
 
-/-! ### 3. Joint Non-Vacuity Witness for Two-Sample CLT and Horizontal Dimension on `Fin 2` -/
+/-! ### 3. Joint Non-Vacuity Witness for Corollary 1 and Horizontal Dimension on `Fin 2` -/
 
 section Witness
 
 /-- Concrete joint non-vacuity witness on `Fin 2` (`p = 2`, `d = 1`): constructs a genuine
 probability space carrying two independent i.i.d. sequences of standard bivariate Gaussian vectors
 (`C = I₂ ∈ Cor_+(2)`) and equal sample sizes `n₁(m) = n₂(m) = m + 1` (`η = 1/2`), verifying that
-the horizontal subspace has dimension `d = 1` and the two-sample contrast satisfies the joint CLT
-`tendstoInDistribution_twoSampleContrast`. -/
+the horizontal subspace has dimension `d = 1`, `sampleCorrMatrix` is a.s. positive definite with
+unit diagonal for `m + 1 > 2`, and the joint CLT (`tendstoInDistribution_twoSampleContrast`),
+Corollary 1 (`tendstoInDistribution_neff_mul_quotientAffineDist_sq`), and its bivariate Fisher-$z$
+specialization (`tendstoInDistribution_neff_mul_bivariate_fisherZ_sq`) all hold. -/
 theorem witness_corollary1_bivariate :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
       (C : Matrix.PosDefCorrMatrix (Fin 2))
@@ -1236,7 +1326,12 @@ theorem witness_corollary1_bivariate :
       (∀ k, HasLaw (X₁ k) (multivariateGaussian 0 C.val.val) P) ∧
       (∀ k, HasLaw (X₂ k) (multivariateGaussian 0 C.val.val) P) ∧
       IndepFun (fun ω k ↦ X₁ k ω) (fun ω k ↦ X₂ k ω) P ∧
-      let μZ := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2 × Fin 2))
+      (∀ m, 2 ≤ m → ∀ᵐ ω ∂P,
+        (sampleCorrMatrix X₁ (m + 1) ω).PosDef ∧
+        (∀ i, sampleCorrMatrix X₁ (m + 1) ω i i = 1) ∧
+        (sampleCorrMatrix X₂ (m + 1) ω).PosDef ∧
+        (∀ i, sampleCorrMatrix X₂ (m + 1) ω i i = 1)) ∧
+      (let μZ := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2 × Fin 2))
         (wishartCovMatrix (C.val : Matrix (Fin 2) (Fin 2) ℝ))
       TendstoInDistribution
         (fun m ω ↦ Real.sqrt (twoSampleRate ((m + 1 : ℕ) : ℝ) ((m + 1 : ℕ) : ℝ)) •
@@ -1245,8 +1340,28 @@ theorem witness_corollary1_bivariate :
         (fun q : EuclideanSpace ℝ (Fin 2 × Fin 2) × EuclideanSpace ℝ (Fin 2 × Fin 2) ↦
           corrNormalizeFDerivCLM (C.val : Matrix (Fin 2) (Fin 2) ℝ)
             (Real.sqrt (1 - (1 / 2 : ℝ)) • q.1 - Real.sqrt (1 / 2 : ℝ) • q.2))
-        (fun _ ↦ P) (μZ.prod μZ) := by
-  let C : Matrix.PosDefCorrMatrix (Fin 2) := 1
+        (fun _ ↦ P) (μZ.prod μZ)) ∧
+      (let _ : IsProbabilityMeasure
+          (TauCeti.Probability.chiSquaredMeasure
+            ((Fintype.card (Fin 2) : ℝ) * ((Fintype.card (Fin 2) : ℝ) - 1) / 2)) :=
+        TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure
+          (nonneg_half_card_mul_sub_one (Fin 2))
+      TendstoInDistribution
+        (fun m ω ↦ effectiveSampleSize ((m + 1 : ℕ) : ℝ) ((m + 1 : ℕ) : ℝ) *
+          quotientAffineDistMat (sampleCorrMatrix X₁ (m + 1) ω)
+            (sampleCorrMatrix X₂ (m + 1) ω) ^ 2)
+        atTop (fun x : ℝ ↦ 4 * x) (fun _ ↦ P)
+        (TauCeti.Probability.chiSquaredMeasure
+          ((Fintype.card (Fin 2) : ℝ) * ((Fintype.card (Fin 2) : ℝ) - 1) / 2))) ∧
+      (let _ : IsProbabilityMeasure (TauCeti.Probability.chiSquaredMeasure 1) :=
+        TauCeti.Probability.isProbabilityMeasure_chiSquaredMeasure zero_le_one
+      TendstoInDistribution
+        (fun m ω ↦ effectiveSampleSize ((m + 1 : ℕ) : ℝ) ((m + 1 : ℕ) : ℝ) *
+          (2 * (Real.fisherZ (sampleCorrMatrix X₂ (m + 1) ω 0 1) -
+            Real.fisherZ (sampleCorrMatrix X₁ (m + 1) ω 0 1)) ^ 2))
+        atTop (fun x : ℝ ↦ 4 * x) (fun _ ↦ P) (TauCeti.Probability.chiSquaredMeasure 1)) := by
+  let h0 : (0 : ℝ) ∈ Set.Ioo (-1 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  let C : Matrix.PosDefCorrMatrix (Fin 2) := Matrix.PosDefCorrMatrix.bivariate 0 h0
   have hd : Module.finrank ℝ (horizSubspace C.val) = 1 := by
     rw [finrank_horizSubspace]
     decide
@@ -1324,6 +1439,15 @@ theorem witness_corollary1_bivariate :
       exact ⟨fun h ↦ ⟨trivial, h⟩, fun h ↦ h.2⟩
     rw [hpre, hpre₁, hpre₂, Measure.prod_prod, Measure.prod_prod, Measure.prod_prod,
       measure_univ, mul_one, one_mul]
+  have hpos_ae (m : ℕ) (hm : 2 ≤ m) : ∀ᵐ ω ∂P,
+      (sampleCorrMatrix X₁ (m + 1) ω).PosDef ∧
+      (∀ i, sampleCorrMatrix X₁ (m + 1) ω i i = 1) ∧
+      (sampleCorrMatrix X₂ (m + 1) ω).PosDef ∧
+      (∀ i, sampleCorrMatrix X₂ (m + 1) ω i i = 1) := by
+    have hN : Fintype.card (Fin 2) < m + 1 := by simp; omega
+    filter_upwards [ae_posDef_sampleCorrMatrix C.val.prop hindep₁ hident₁ hN,
+      ae_posDef_sampleCorrMatrix C.val.prop hindep₂ hident₂ hN] with ω h1 h2
+    exact ⟨h1.1, h1.2, h2.1, h2.2⟩
   have hn : Tendsto (fun m : ℕ ↦ m + 1) atTop atTop :=
     tendsto_add_atTop_nat 1
   have hratio : Tendsto (fun m : ℕ ↦ ((m + 1 : ℕ) : ℝ) /
@@ -1334,8 +1458,12 @@ theorem witness_corollary1_bivariate :
     ring
   have hclt := tendstoInDistribution_twoSampleContrast C hindep₁ hindep₂ hident₁ hident₂
     hindep_samples hn hn ⟨by norm_num, by norm_num⟩ hratio
+  have hcor1 := tendstoInDistribution_neff_mul_quotientAffineDist_sq C hindep₁ hindep₂
+    hident₁ hident₂ hindep_samples hn hn ⟨by norm_num, by norm_num⟩ hratio
+  have hcor1_biv := tendstoInDistribution_neff_mul_bivariate_fisherZ_sq 0 h0 hindep₁ hindep₂
+    hident₁ hident₂ hindep_samples hn hn ⟨by norm_num, by norm_num⟩ hratio
   exact ⟨Ω, inferInstance, P, hP, C, X₁, X₂, hd, hindep₁, hindep₂, hident₁, hident₂,
-    hindep_samples, hclt⟩
+    hindep_samples, hpos_ae, hclt, hcor1, hcor1_biv⟩
 
 end Witness
 

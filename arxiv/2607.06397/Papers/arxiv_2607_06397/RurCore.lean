@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Demin and Fabrice Rouillier,
-   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v1),
+   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v2),
    https://arxiv.org/abs/2607.06397. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the core definitions and zero-dimensional ideal bridges needed for the
 Rational Univariate Representation (RUR) of zero-dimensional polynomial ideals over a base field
-`k` and an algebraically closed extension `K` (`arXiv:2607.06397v1`, Sections 1, 2.1, and 2.2),
+`k` and an algebraically closed extension `K` (`arXiv:2607.06397v2`, Sections 1, 2.1, and 2.2),
 proved under standard Lean axioms.
 
 1. **Separating linear forms**: `linearFormPoly` ($t = \sum_{i \in \sigma} a_i x_i$) and its
@@ -57,14 +57,14 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2607.06397v1`): `linearFormPoly`, `linearFormEval`, `rurPoint`,
+* Section 1 (`arXiv:2607.06397v2`): `linearFormPoly`, `linearFormEval`, `rurPoint`,
   `IsRationalUnivariateRepr`, `IsRationalUnivariateRepr.rootEquivZeroLocus`,
   `isRationalUnivariateRepr_radical_iff`.
-* Section 2.1 (`arXiv:2607.06397v1`): `zeroLocus_nonempty_of_ne_top`,
+* Section 2.1 (`arXiv:2607.06397v2`): `zeroLocus_nonempty_of_ne_top`,
   `finrank_quotient_eq_sum_pointMultiplicity`,
   `pointMultiplicity_eq_one_of_isRadical_perfectField`,
   `ncard_zeroLocus_eq_finrank_of_isRadical_perfectField`.
-* Section 2.2 (`arXiv:2607.06397v1`): `exists_injOn_linearFormEval_of_infinite`,
+* Section 2.2 (`arXiv:2607.06397v2`): `exists_injOn_linearFormEval_of_infinite`,
   `exists_injOn_linearFormEval_zeroLocus_of_infinite`.
 -/
 

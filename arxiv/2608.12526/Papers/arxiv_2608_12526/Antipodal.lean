@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,10 +22,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Antipodal Residual Cycles and Universal Two-Transitivity
 
-This module formalizes Section 6 (`\label{sec:antipodal}`, Proposition 6.1) and the main
+This module formalizes Section 6 (Proposition 6.1) and the main
 two-transitivity theorem Theorem 1.2 of Benjamin Marsh,
 *Cyclic Shuffle Groups: Universal Two-Transitivity and Complete Classification*
-(`arXiv:2608.12526`):
+(`arXiv:2608.12526v1`):
 
 1. **Antipodal automorphisms**:
    When $k = 2h$ ($h \ge 1$) and $t = \mathrm{residualPart}(k, n) = h(2m + 1)$:
@@ -64,17 +64,17 @@ two-transitivity theorem Theorem 1.2 of Benjamin Marsh,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.12526`):
+- `main.tex` (`arXiv:2608.12526v1`):
   - Section 6:
-    - `\label{eq:antipodal-hypothesis}`, `\label{eq:antipodal-residual}`:
+    - Eqs. (27)–(28):
       `antipodal_residual_decomposition`
-    - `\label{eq:eta-definitions}`, `\label{eq:eta-star-action}`:
+    - Eq. (29) and the subsequent action formulas for $\eta$ and $\eta^*$:
       `antipodalEta`, `antipodalEtaStar`, `antipodalEta_apply`, `antipodalEtaStar_apply`
-    - `\label{eq:theta-definition}`, `\label{eq:theta-action}`:
+    - Eqs. (30)–(31):
       `antipodalTheta`, `antipodalTheta_apply`, `antipodalTheta_fix_zero`
-    - `\label{prop:antipodal}`: `two_pretransitive_of_antipodal`
+    - Proposition 6.1: `two_pretransitive_of_antipodal`
   - Section 1:
-    - `\label{thm:two-transitive}`: `cyclicShuffleGroup_two_pretransitive`
+    - Theorem 1.2: `cyclicShuffleGroup_two_pretransitive`
 
 ## Formalization Notes
 

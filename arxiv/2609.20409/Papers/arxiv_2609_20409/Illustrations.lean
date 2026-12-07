@@ -10,9 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_20409.MSE
-public import Papers.arxiv_2609_20409.BiasRecursion
-public import Papers.arxiv_2609_20409.PoissonBias
+public import Papers.arxiv_2609_20409.Defs
 
 import PaperLib.Analysis.ODE.RouthHurwitz
 import Mathlib.Analysis.Calculus.MeanValue
@@ -33,7 +31,7 @@ models from Appendix F of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast
 Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
 (`arXiv:2609.20409v1`), under standard Lean axioms:
 
-- **Appendix F.1 (`\eqref{eq:example_smooth_apx}`, `illustrations.tex:20-29`)**:
+- **Appendix F.1 (Example 1, `Sections/Appendix_Sections/illustrations.tex:20-29`)**:
   A one-dimensional nonlinear TTSA driven by a symmetric four-state Markov chain `(ξ^x, ξ^y)` on
   `Fin 2 × Fin 2` with transition probability `3 / 10` per coordinate flip and uniform stationary
   distribution `1 / 4`, equilibrium map `h(y) = y`, and unique Lambert-W equilibrium
@@ -41,7 +39,7 @@ Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
   `-2` that agrees identically with `exp(-t)` on `[-2, ∞)` (and in particular on `[-2, 2]` and
   along every trajectory), we establish all standing assumptions `A.1`, `A.2`, `A.3`, `A.4`, and
   `B.1`.
-- **Appendix F.2 (`\eqref{eq:example circle}`, `illustrations.tex:137-144`)**:
+- **Appendix F.2 (Example 2, `Sections/Appendix_Sections/illustrations.tex:137-144`)**:
   A two-dimensional circle-stabilized escape TTSA on `EuclideanSpace ℝ (Fin 2)` with parameter
   `γ ∈ (0, 1)` and Rademacher noise on `Fin 2`. We verify `A.2`, `A.3` (`h(y) = y`), and joint
   continuity of `g`, while proving that `A.4` fails due to multiple equilibria (`y = 0` and the
@@ -49,7 +47,7 @@ Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
 
 ## Main declarations
 
-- **Example 1 (`\eqref{eq:example_smooth_apx}`)**:
+- **Example 1 (`Sections/Appendix_Sections/illustrations.tex:20-29`)**:
   `Papers.arxiv_2609_20409.illus1K`, `Papers.arxiv_2609_20409.illus1K_isUnichain`,
   `Papers.arxiv_2609_20409.illus1K_stationary`, `Papers.arxiv_2609_20409.illus1F`,
   `Papers.arxiv_2609_20409.illus1G`, `Papers.arxiv_2609_20409.illus1H`,
@@ -65,7 +63,7 @@ Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
   `Papers.arxiv_2609_20409.illus1_assumptionA3`,
   `Papers.arxiv_2609_20409.illus1_assumptionA4`,
   `Papers.arxiv_2609_20409.illus1_assumptionB1`.
-- **Example 2 (`\eqref{eq:example circle}`)**:
+- **Example 2 (`Sections/Appendix_Sections/illustrations.tex:137-144`)**:
   `Papers.arxiv_2609_20409.illus2K`, `Papers.arxiv_2609_20409.illus2K_isUnichain`,
   `Papers.arxiv_2609_20409.illus2K_stationary`, `Papers.arxiv_2609_20409.illus2F`,
   `Papers.arxiv_2609_20409.illus2G`, `Papers.arxiv_2609_20409.illus2H`,
@@ -84,10 +82,10 @@ Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
 
 ## Source correspondence
 
-- Appendix F.1 (`Sections/Appendix_Sections/illustrations.tex:20-29`,
-  `\eqref{eq:example_smooth_apx}`): `illus1K`--`illus1_assumptionB1`.
-- Appendix F.2 (`Sections/Appendix_Sections/illustrations.tex:137-144, 175`,
-  `\eqref{eq:example circle}`): `illus2K`--`illus2_not_assumptionA4`.
+- Appendix F.1 (`Sections/Appendix_Sections/illustrations.tex:20-29`):
+  `illus1K`--`illus1_assumptionB1`.
+- Appendix F.2 (`Sections/Appendix_Sections/illustrations.tex:137-144, 175`):
+  `illus2K`--`illus2_not_assumptionA4`.
 
 ## Formalization Notes
 
@@ -279,7 +277,7 @@ private lemma ttsaPair_adapted {ι_x ι_y Ξ : Type*} [Finite ι_x] [Finite ι_y
 
 end SharedHelpers
 
-/-! ### 2. Appendix F.1: Smooth 1D Nonlinear TTSA (`\eqref{eq:example_smooth_apx}`) -/
+/-! ### 2. Appendix F.1: Smooth 1D Nonlinear TTSA (Example 1, `illustrations.tex:20-29`) -/
 
 section Illustration1
 
@@ -569,7 +567,7 @@ private lemma abs_illus1ExpNegSecond_le (t : ℝ) : |illus1ExpNegSecond t| ≤ R
     rw [abs_mul, abs_of_pos (Real.exp_pos 2), abs_of_pos hdiv_pos]
     exact mul_le_of_le_one_right (Real.exp_pos 2).le hdiv_le
 
-/-- Fast vector field `f(x, y, ξ) = x - y + ξ_x e_0` for `\eqref{eq:example_smooth_apx}`. -/
+/-- Fast vector field `f(x, y, ξ) = x - y + ξ_x e_0` for Example 1 (`illustrations.tex:24`). -/
 def illus1F (x y : EuclideanSpace ℝ (Fin 1)) (ξ : Fin 2 × Fin 2) :
     EuclideanSpace ℝ (Fin 1) :=
   x - y + (if ξ.1 = 0 then (-1 : ℝ) else 1) • EuclideanSpace.single (0 : Fin 1) (1 : ℝ)
@@ -579,8 +577,8 @@ theorem illus1F_def (x y : EuclideanSpace ℝ (Fin 1)) (ξ : Fin 2 × Fin 2) :
     illus1F x y ξ = x - y +
       (if ξ.1 = 0 then (-1 : ℝ) else 1) • EuclideanSpace.single (0 : Fin 1) (1 : ℝ) := by rfl
 
-/-- Slow vector field `g(x, y, ξ)` for `\eqref{eq:example_smooth_apx}`, coinciding identically with
-`2 y - exp(-y) e_0 - x + ξ_y e_0` for `y_0 ≥ -2` (in particular on `[-2, 2]` and along every
+/-- Slow vector field `g(x, y, ξ)` for Example 1 (`illustrations.tex:25`), coinciding identically
+with `2 y - exp(-y) e_0 - x + ξ_y e_0` for `y_0 ≥ -2` (in particular on `[-2, 2]` and along every
 trajectory) and extended `C^2`-smoothly with bounded derivatives below `-2`. -/
 def illus1G (x y : EuclideanSpace ℝ (Fin 1)) (ξ : Fin 2 × Fin 2) :
     EuclideanSpace ℝ (Fin 1) :=
@@ -612,13 +610,13 @@ theorem illus1G_eq_exp_of_mem_closedBall {x y : EuclideanSpace ℝ (Fin 1)}
   have hy_norm : ‖y‖ ≤ 2 := by simpa only [Metric.mem_closedBall, dist_zero_right] using hy
   exact illus1G_eq_exp_of_ge (abs_le.mp (vec1_norm_eq_abs y ▸ hy_norm)).1 ξ
 
-/-- Fast equilibrium map `h(y) = y` for `\eqref{eq:example_smooth_apx}`. -/
+/-- Fast equilibrium map `h(y) = y` for Example 1 (`illustrations.tex:20-29`). -/
 def illus1H (y : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) := y
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.illus1H`. -/
 theorem illus1H_def (y : EuclideanSpace ℝ (Fin 1)) : illus1H y = y := by rfl
 
-/-- Stationary averaged fast field `f̄(x, y) = x - y` for `\eqref{eq:example_smooth_apx}`. -/
+/-- Stationary averaged fast field `f̄(x, y) = x - y` for Example 1 (`illustrations.tex:20-29`). -/
 theorem avgFastField_illus1F (x y : EuclideanSpace ℝ (Fin 1)) :
     avgFastField illus1F illus1K illus1K_isUnichain x y = x - y := by
   ext i; obtain rfl : i = 0 := Subsingleton.elim i 0
@@ -627,7 +625,7 @@ theorem avgFastField_illus1F (x y : EuclideanSpace ℝ (Fin 1)) :
     PiLp.sub_apply, PiLp.single_apply, smul_eq_mul]
   ring
 
-/-- Stationary averaged slow field `ḡ(x, y)` for `\eqref{eq:example_smooth_apx}`. -/
+/-- Stationary averaged slow field `ḡ(x, y)` for Example 1 (`illustrations.tex:20-29`). -/
 theorem avgSlowField_illus1G (x y : EuclideanSpace ℝ (Fin 1)) :
     avgSlowField illus1G illus1K illus1K_isUnichain x y =
       (2 : ℝ) • y - illus1ExpNeg (y.ofLp 0) • EuclideanSpace.single (0 : Fin 1) (1 : ℝ) - x := by
@@ -734,11 +732,13 @@ private def illus1Pair (α β : ℝ) : ℕ → (ℕ → Fin 2 × Fin 2) → Vec1
       (p.1 - α • illus1F p.1 p.2 (illus1Noise (k + 1) ω),
         p.2 - β • illus1G p.1 p.2 (illus1Noise (k + 1) ω))
 
-/-- Fast iterate sequence `(x_k)` for `\eqref{eq:example_smooth_apx}` initialized at `x_0 = 0`. -/
+/-- Fast iterate sequence `(x_k)` for Example 1 (`illustrations.tex:24`) initialized at
+`x_0 = 0`. -/
 def illus1X (α β : ℝ) (k : ℕ) (ω : ℕ → Fin 2 × Fin 2) : EuclideanSpace ℝ (Fin 1) :=
   (illus1Pair α β k ω).1
 
-/-- Slow iterate sequence `(y_k)` for `\eqref{eq:example_smooth_apx}` initialized at `y_0 = 0`. -/
+/-- Slow iterate sequence `(y_k)` for Example 1 (`illustrations.tex:25`) initialized at
+`y_0 = 0`. -/
 def illus1Y (α β : ℝ) (k : ℕ) (ω : ℕ → Fin 2 × Fin 2) : EuclideanSpace ℝ (Fin 1) :=
   (illus1Pair α β k ω).2
 
@@ -1156,7 +1156,7 @@ theorem illus1_assumptionB1 :
 
 end Illustration1
 
-/-! ### 3. Appendix F.2: 2D Circle-Stabilized Escape TTSA (`\eqref{eq:example circle}`) -/
+/-! ### 3. Appendix F.2: 2D Circle-Stabilized Escape TTSA (`illustrations.tex:137-144`) -/
 
 section Illustration2
 
@@ -1195,7 +1195,8 @@ theorem illus2K_stationary (x y : EuclideanSpace ℝ (Fin 2)) (ξ : Fin 2) :
     norm_num
   exact (congrFun ((illus2K_isUnichain x y).eq_stationary hprob hstat) ξ).symm
 
-/-- Fast vector field `f(x, y, ξ) = x - y + (1 / 10) (±1) e_0` for `\eqref{eq:example circle}`. -/
+/-- Fast vector field `f(x, y, ξ) = x - y + (1 / 10) (±1) e_0` for Example 2
+(`illustrations.tex:140`). -/
 def illus2F (x y : EuclideanSpace ℝ (Fin 2)) (ξ : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
   x - y + ((1 / 10 : ℝ) * (if ξ = 0 then (-1 : ℝ) else 1)) •
     EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
@@ -1206,8 +1207,8 @@ theorem illus2F_def (x y : EuclideanSpace ℝ (Fin 2)) (ξ : Fin 2) :
       ((1 / 10 : ℝ) * (if ξ = 0 then (-1 : ℝ) else 1)) •
         EuclideanSpace.single (0 : Fin 2) (1 : ℝ) := by rfl
 
-/-- Slow vector field `g(x, y, ξ) = ‖x - y‖^{-γ} (x - y) + tanh(‖y‖^2 - 1) y` for
-`\eqref{eq:example circle}`. -/
+/-- Slow vector field `g(x, y, ξ) = ‖x - y‖^{-γ} (x - y) + tanh(‖y‖^2 - 1) y` for Example 2
+(`illustrations.tex:141`). -/
 def illus2G (γ : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) (_ : Fin 2) :
     EuclideanSpace ℝ (Fin 2) :=
   (if x = y then 0 else ‖x - y‖ ^ (-γ) • (x - y)) + Real.tanh (‖y‖ ^ 2 - 1) • y
@@ -1217,19 +1218,19 @@ theorem illus2G_def (γ : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) (ξ : Fin 2) :
     illus2G γ x y ξ =
       (if x = y then 0 else ‖x - y‖ ^ (-γ) • (x - y)) + Real.tanh (‖y‖ ^ 2 - 1) • y := by rfl
 
-/-- Fast equilibrium map `h(y) = y` for `\eqref{eq:example circle}`. -/
+/-- Fast equilibrium map `h(y) = y` for Example 2 (`illustrations.tex:137-144`). -/
 def illus2H (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) := y
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.illus2H`. -/
 theorem illus2H_def (y : EuclideanSpace ℝ (Fin 2)) : illus2H y = y := by rfl
 
-/-- Initial fast iterate `x_0 = [1, 0]` for `\eqref{eq:example circle}`. -/
+/-- Initial fast iterate `x_0 = [1, 0]` for Example 2 (`illustrations.tex:136`). -/
 def illus2X0 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.illus2X0`. -/
 theorem illus2X0_def : illus2X0 = EuclideanSpace.single (0 : Fin 2) (1 : ℝ) := by rfl
 
-/-- Initial slow iterate `y_0 = [1, 1 / 10]` for `\eqref{eq:example circle}`. -/
+/-- Initial slow iterate `y_0 = [1, 1 / 10]` for Example 2 (`illustrations.tex:136`). -/
 def illus2Y0 : EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.single (0 : Fin 2) (1 : ℝ) + EuclideanSpace.single (1 : Fin 2) (1 / 10 : ℝ)
 
@@ -1238,7 +1239,8 @@ theorem illus2Y0_def :
     illus2Y0 = EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
       EuclideanSpace.single (1 : Fin 2) (1 / 10 : ℝ) := by rfl
 
-/-- Stationary averaged fast field `f̄(x, y) = x - y` for `\eqref{eq:example circle}`. -/
+/-- Stationary averaged fast field `f̄(x, y) = x - y` for Example 2
+(`illustrations.tex:137-144`). -/
 theorem avgFastField_illus2F (x y : EuclideanSpace ℝ (Fin 2)) :
     avgFastField illus2F illus2K illus2K_isUnichain x y = x - y := by
   ext i; fin_cases i <;>
@@ -1246,7 +1248,8 @@ theorem avgFastField_illus2F (x y : EuclideanSpace ℝ (Fin 2)) :
       ↓reduceIte, one_ne_zero, PiLp.smul_apply, PiLp.add_apply, PiLp.sub_apply, PiLp.single_apply,
       smul_eq_mul]; ring)
 
-/-- Stationary averaged slow field `ḡ(x, y) = illus2G γ x y 0` for `\eqref{eq:example circle}`. -/
+/-- Stationary averaged slow field `ḡ(x, y) = illus2G γ x y 0` for Example 2
+(`illustrations.tex:137-144`). -/
 theorem avgSlowField_illus2G (γ : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     avgSlowField (illus2G γ) illus2K illus2K_isUnichain x y =
       (if x = y then 0 else ‖x - y‖ ^ (-γ) • (x - y)) + Real.tanh (‖y‖ ^ 2 - 1) • y := by
@@ -1267,7 +1270,7 @@ theorem illus2InitMeasure_def :
         (by rw [Fin.sum_univ_two]; exact ENNReal.add_halves 1)).toMeasure := by rfl
 
 /-- `illus2InitMeasure` is a probability measure. -/
-instance instIsProbabilityMeasureIllus2InitMeasure :
+private instance instIsProbabilityMeasureIllus2InitMeasure :
     IsProbabilityMeasure illus2InitMeasure :=
   PMF.toMeasure.isProbabilityMeasure _
 
@@ -1296,11 +1299,13 @@ private def illus2Pair (α β γ : ℝ) : ℕ → (ℕ → Fin 2) → Vec2 × Ve
       (p.1 - α • illus2F p.1 p.2 (illus2Noise (k + 1) ω),
         p.2 - β • illus2G γ p.1 p.2 (illus2Noise (k + 1) ω))
 
-/-- Fast iterate sequence `(x_k)` for `\eqref{eq:example circle}` initialized at `illus2X0`. -/
+/-- Fast iterate sequence `(x_k)` for Example 2 (`illustrations.tex:140`) initialized at
+`illus2X0`. -/
 def illus2X (α β γ : ℝ) (k : ℕ) (ω : ℕ → Fin 2) : EuclideanSpace ℝ (Fin 2) :=
   (illus2Pair α β γ k ω).1
 
-/-- Slow iterate sequence `(y_k)` for `\eqref{eq:example circle}` initialized at `illus2Y0`. -/
+/-- Slow iterate sequence `(y_k)` for Example 2 (`illustrations.tex:141`) initialized at
+`illus2Y0`. -/
 def illus2Y (α β γ : ℝ) (k : ℕ) (ω : ℕ → Fin 2) : EuclideanSpace ℝ (Fin 2) :=
   (illus2Pair α β γ k ω).2
 

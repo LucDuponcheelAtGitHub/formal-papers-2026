@@ -43,22 +43,22 @@ Appendix A (`supp-sec-3.tex`, lines 4--311) under standard Lean axioms:
 ## Source correspondence
 
 - `JMLR-sections/adapt-temp.tex` (`arXiv:2605.09471v1`):
-  - `\label{thm:cost-fixed-m}` (lines 14--24): `intrinsicCost_fixed_m_lower`,
+  - Theorem 6 (lines 14--24): `intrinsicCost_fixed_m_lower`,
     `intrinsicCost_fixed_m_lower_of_qual`, `intrinsicCost_fixed_m_upper`,
     `intrinsicCost_fixed_m_two_sided`.
-  - `\label{eq:two-source-lower-bound-construction}` and `\label{eq:lb-m2-eq-1}` (lines
+  - Eq. (3.1) and Eq. (3.2) (lines
     169--214): `intrinsicCost_pair_swap_ratio_ge`.
-  - `\label{eq:adaptation-cost-lb-m2}` (lines 224--238): `symmClosureTwoSource`,
+  - Eq. (3.3) (lines 224--238): `symmClosureTwoSource`,
     `intrinsicCost_symmClosure_ge`.
 - `JMLR-supp/supp-sec-3.tex` (`arXiv:2605.09471v1`):
-  - `\label{lem:two-point}` (lines 112--294): `scalarTwoPointLaw`,
+  - Lemma 27 (lines 112--294): `scalarTwoPointLaw`,
     `scalarTwoPoint_klDiv_eq`, `scalar_twoPoint_lower_bound`.
-  - `\label{supp:proof:thm:cost-fixed-m}` (lines 4--311): `intrinsicCost_fixed_m_lower`,
+  - Appendix B.1 (proof of Theorem 6) (lines 4--311): `intrinsicCost_fixed_m_lower`,
     `intrinsicCost_fixed_m_upper`, `intrinsicCost_fixed_m_two_sided`.
 
 ## Necessity of the target-noise bound
 
-The proof of `\label{thm:cost-fixed-m}` uses the small-signal regime $g_2 \le \tau / (2\sqrt{n_0})$
+The proof of Theorem 6 uses the small-signal regime $g_2 \le \tau / (2\sqrt{n_0})$
 inside $[0, 1]^m$, requiring $\tau / \sqrt{n_0}$ to be bounded (guaranteed by the standing
 assumption $d\tau^2 / n_0 \le 1$ of `setup_v3.tex:69`, which gives $\tau \le \sqrt{n_0} \le
 2\sqrt{n_0}$). `allPooled_adaptationCost_unitCube_le`, `fixedM_large_tau_counterexample`, and
@@ -341,7 +341,7 @@ theorem intrinsicCost_pair_swap_ratio_ge {d n₀ n_src : ℕ} (hd : 1 ≤ d) (hn
   rw [← mul_div_assoc]
   exact intrinsicCost_pair_swap_ge hd hn₀ hn_src hτ hCτ hg0 hg01 hg1
 
-/-- Pointwise form of `\label{eq:adaptation-cost-lb-m2}` on `symmClosureTwoSource G`. -/
+/-- Pointwise form of Eq. (3.3) on `symmClosureTwoSource G`. -/
 theorem intrinsicCost_symmClosure_ge_of_mem {d n₀ n_src : ℕ} (hd : 1 ≤ d) (hn₀ : 1 ≤ n₀)
     (hn_src : 1 ≤ n_src) {τ Cτ : ℝ} (hτ : 0 < τ) (hCτ : 1 / 2 ≤ Cτ)
     {G : Set (Fin 2 → ℝ)} {g : Fin 2 → ℝ} (hg : g ∈ G) (hg0 : 0 ≤ g 0)
@@ -823,7 +823,7 @@ theorem fixedM_large_tau_counterexample {n_src : ℕ} (hn_src : 1 ≤ n_src) :
   rw [hmax, heq]
   norm_num
 
-/-- **Necessity of bounding $\tau / \sqrt{n_0}$ in `\label{thm:cost-fixed-m}`**: no universal
+/-- **Necessity of bounding $\tau / \sqrt{n_0}$ in Theorem 6**: no universal
 constant `c_L > 0` can satisfy `c_L * max (n_src / (d * n₀)) 1 ≤ intrinsicCost d 2
 (unitCubeBiasClass 2) (Fin.cases n₀ (fun _ ↦ n_src)) τ Cτ` uniformly over all `τ > 0` and
 `Cτ ≥ 1 / 2` without the target-noise bound `τ ≤ 2 * √n₀` (or `d * τ ^ 2 / n₀ ≤ 1`). -/
@@ -852,7 +852,7 @@ theorem fixedM_refutes_unconditional_lower_bound :
   have hreal : c_L * (n_src : ℝ) ≤ 8 := (ENNReal.ofReal_le_ofReal_iff (by norm_num)).mp hlow
   linarith
 
-/-- **Gaussian non-vacuity witness for `\label{thm:cost-fixed-m}`**: at `d = 2, m = 2, n₀ = 4,
+/-- **Gaussian non-vacuity witness for Theorem 6**: at `d = 2, m = 2, n₀ = 4,
 n_src = 16, τ = 1, Cτ = 1`, all hypotheses of `intrinsicCost_fixed_m_two_sided` (together with
 `d * τ ^ 2 / n₀ ≤ 1`) hold jointly with a concrete product Gaussian distribution
 `P ∈ transferClass 2 2 h n_vec 1 1` and heterogeneous biases `h = ![1 / 4, 1 / 2]`. -/

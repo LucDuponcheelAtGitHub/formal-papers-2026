@@ -40,10 +40,10 @@ and Sekitani (`arXiv:2605.05860v1`), building on `Papers.«arxiv-2605.05860».Ex
 
 ## Source correspondence
 
-- Section 4 (`\label{sec:effMeasure}`, `\label{thm:closest}`, `\label{eqClosest}`):
-  `singleOutputLpSet`, `singleOutputMax`, `singleInputLpSet`, `singleInputMin`, `closestPhiStar`,
+- Section 4 (Extended Max Russell Graph Measure, Theorem 4.3): `singleOutputLpSet`,
+  `singleOutputMax`, `singleInputLpSet`, `singleInputMin`, `closestPhiStar`,
   `closestThetaStar`, `extMaxRgmScore_eq_closestTarget`, `exists_singleCoord_isExtMaxRgmOptimal`.
-- Section 7 (`\label{sec:conclusion}`): `exists_singleCoord_isExtMaxRgmOptimal`.
+- Section 7 (Conclusions): `exists_singleCoord_isExtMaxRgmOptimal`.
 -/
 
 public section

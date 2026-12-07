@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Akihiro Munemasa and Guillermo Núñez Ponasso,
-"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v1),
+"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v2),
 https://arxiv.org/abs/2607.00825. Original paper copyright (c) 2026 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2607_00825.Defs
 This module formalizes the fifth-root algebraic identities, reduced cyclotomic sum sets `Σ_5^0(n)`,
 phase-shift reductions, and coupled nearest-integer rounding bounds from Section 2 and Sections
 3–4 of Akihiro Munemasa and Guillermo Núñez Ponasso, *The
-Minimal Absolute Value of Sums of Fifth Roots of Unity* (`arXiv:2607.00825v1`):
+Minimal Absolute Value of Sums of Fifth Roots of Unity* (`arXiv:2607.00825v2`):
 
 1. **Fifth-root geometry and `ℤ`-linear independence**: defines `zeta5 = exp(2πi / 5)` and
    `goldenShift = φ + 2`, proving `1 + ζ + ζ² + ζ³ + ζ⁴ = 0`, `ζ + ζ⁴ = 1 / φ`, `ζ² + ζ³ = -φ`,

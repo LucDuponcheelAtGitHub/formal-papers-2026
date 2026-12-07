@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Change-of-measure inequalities and expectation comparison bounds between nested one-dimensional
 truncated Gaussian distributions $\mathcal{N}(\nu, 1, S)$ and $\mathcal{N}(\nu, 1, T)$ for
 $S \subseteq T$ from Appendix E of *Linear Regression with Unknown Truncation Beyond Gaussian
-Features* (`arXiv:2602.12534v1`):
+Features* (`arXiv:2602.12534v2`):
 
 1. **Change of measure (`prop:changeOfMeasure`)**:
    - `truncatedNormalMeasure_real_le_mul_of_subset`,

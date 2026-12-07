@@ -46,7 +46,7 @@ open Filter MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2609_36709
 
-@[expose] public section
+public section
 
 /-! ### 1. Cauchy Derivative Bounds and Repaired Legendre Coefficient Decay -/
 

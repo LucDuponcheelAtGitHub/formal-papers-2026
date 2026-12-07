@@ -17,7 +17,7 @@ public import Papers.arxiv_2605_19097.BiLipschitz
 
 Formalization of `main.tex` lines 566–605 of Subhash Chandra,
 *Some topological properties and bi-Lipschitz equivalence of graph-directed attractors*
-(`arXiv:2605.19097v1`).
+(`arXiv:2605.19097v2`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Formalization of `main.tex` lines 566–605 of Subhash Chandra,
 
 ## Source correspondence
 
-- Theorem 2.6 (`main.tex` lines 566–605): `areBiLipschitzEquiv_union_of_selfSimilarBDP`,
+- Theorem 2.7 (`main.tex` lines 566–605): `areBiLipschitzEquiv_union_of_selfSimilarBDP`,
   `areBiLipschitzEquiv_biUnion_of_selfSimilarBDP`, and `theorem_2_6`.
 
 ## Formalization Notes

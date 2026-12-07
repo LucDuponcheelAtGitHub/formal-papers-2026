@@ -25,7 +25,7 @@ import PaperLib.Optimization.LinearProgramming.StrongDuality
 /-!
 # Equivalence of the Affine Filtering SDP, Primal LPs, and Dual LP
 
-Formalization of Sections 3.5 and 3.6 of `arXiv:2606.07852v1` under standard Lean axioms
+Formalization of Sections 3.5 and 3.6 of `arXiv:2606.07852v2` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 - POVM from `β` & SDP-to-LP reduction (`thm:affine usd sdp-lp equivalence`): `povmFromBeta`,
   `betaOfPOVM`, `isFeasible_povmFromBeta`, `isBetaLPFeasible_betaOfPOVM`,

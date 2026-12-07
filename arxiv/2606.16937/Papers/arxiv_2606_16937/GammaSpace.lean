@@ -112,10 +112,10 @@ characterizations, club-tower lemmas, and counterexamples from the section:
 
 - In `arXiv:2606.16937v1`, Section 6 defines a $\kappa$-tower as $X = \{x_\alpha : \alpha <
   \lambda\} \subseteq [\kappa]^\kappa$ for an arbitrary ordinal $\lambda$ (L1014–1016), while the
-  proof of `\label{thm:gamma}` (L1279) indexes $X$ by the initial ordinal
+  proof of Theorem 6.3 (L1279) indexes $X$ by the initial ordinal
   $\mathrm{ord}(\mathfrak{p}_\kappa) = \mathrm{ord}(\mathfrak{b}_\kappa)$ so that every proper
   initial segment has cardinality $< \mathfrak{p}_\kappa$. Accordingly,
-  `isGammaKappaSpace_tower_union_smallSubsetsSpace` states `\label{thm:gamma}` for unbounded
+  `isGammaKappaSpace_tower_union_smallSubsetsSpace` states Theorem 6.3 for unbounded
   $\kappa$-tower sequences indexed by `(Cardinal.kappaPseudoIntersectionNumber κ).ord` (which
   exist whenever $\mathfrak{p}_\kappa = \mathfrak{b}_\kappa$ by
   `exists_unbounded_kappaTowerSeq_of_p_eq_b`). A counterexample at ordinal index

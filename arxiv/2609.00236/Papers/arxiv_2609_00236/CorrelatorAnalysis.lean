@@ -37,8 +37,8 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 /-!
 # Preamble Correlator Moments, SINR, and Detection Tail Probabilities
 
-Formalizes Section III (`\label{MoreGranAnalysis}`, Lemma 1, Eqs. (5)–(8), (13)–(14)) and
-Appendix A (`\label{Ap:Cor}`, Eqs. (20)–(24)) of Alireza Karami and Dmitry Trukhachev,
+Formalizes Section III (Lemma 1, Eqs. (5)–(8), (13)–(14)) and
+Appendix A (Eqs. (20)–(24)) of Alireza Karami and Dmitry Trukhachev,
 *"An Approach to Asynchronous Unsourced Random Access"*, `arXiv:2609.00236v1`.
 
 ## Main declarations
@@ -48,21 +48,23 @@ Appendix A (`\label{Ap:Cor}`, Eqs. (20)–(24)) of Alireza Karami and Dmitry Tru
 - `awgnNoiseMeasure`, `awgn_correlation_variance_prob`, `correlatorJointMeasure`,
   `correlatorTotalOutput`, `integral_correlatorTotalOutput`, `variance_correlatorTotalOutput`,
   `exactCorrelatorSINR_eq_signal_sq_div_variance`, `paperLemma1SNRCor_lt_exactCorrelatorSINR`,
-  `lemma1_chip_power_counterexample`: AWGN variance, joint SINR, and Lemma 1 counterexample.
+  `lemma1_chip_power_counterexample`, `lemma1_joint_measure_counterexample`:
+  AWGN variance, joint SINR, and Lemma 1 counterexamples.
 - `correlatorFalseAlarmProb`, `correlatorMissedDetectionProb`, `iterPositionMissedDetectionProb`,
   `iterPositionSuccessProb`: Gaussian tail detection probabilities (Eqs. (6)–(8), (13)–(14)).
 
 ## Source correspondence
 
-- Section III, Lemma 1 (`\label{eq:SNRCor}`, Eq. (5)),
+- Section III, Lemma 1 (Eq. (5)),
   Eqs. (6)–(8), (13)–(14).
 - Appendix A, Eqs. (20)–(24).
 
 ## Formalization Notes
 
-- Lemma 1 (Eq. (5), line 467) and Appendix A (Eq. (23), line 692) omit a `1 / M` factor in the
-  multi-user cross-correlation variance under chip power `1 / M` (see
-  `lemma1_chip_power_counterexample` and `README.md#formalization-notes`).
+- Lemma 1 (Eq. (5), lines 465–469) and Appendix A (Eq. (23), lines 686–693) omit a `1 / M`
+  factor in the multi-user cross-correlation variance under chip power `1 / M` (see
+  `lemma1_chip_power_counterexample`, `lemma1_joint_measure_counterexample`, and
+  `README.md#formalization-notes`).
 -/
 
 public section
@@ -587,6 +589,30 @@ theorem lemma1_chip_power_counterexample :
   ⟨by rw [rademacherVariance_cross_correlation (by omega : 0 < 2) ⟨0, by omega⟩]; norm_num,
     by rw [exactCorrelatorSINR_def]; norm_num, by rw [paperLemma1SNRCor_def]; norm_num,
     by rw [exactCorrelatorSINR_def, paperLemma1SNRCor_def]; norm_num⟩
+
+/-- Direct joint-measure refutation of Lemma 1 Eq. (5) and Appendix A Eq. (23) at
+`L = 2, N_p = 1, M = 2, σ^2 = 1`: cross-correlation variance is `1 / 2 ≠ (2 - 1) * 1` and
+`(𝔼[Z])^2 / Var[Z]` under `correlatorJointMeasure` equals `2 / 3 ≠ paperLemma1SNRCor 2 1 1`. -/
+theorem lemma1_joint_measure_counterexample :
+    rademacherVariance (fun ω : RademacherOmega 2 (2 * 1) ↦
+        ∑ i ∈ Finset.univ.erase ⟨0, by omega⟩, ∑ k : Fin (2 * 1),
+          rademacherChip 2 ω ⟨0, by omega⟩ k * rademacherChip 2 ω i k) ≠
+        (((2 : ℝ) - 1) * (1 : ℝ)) ∧
+      (∫ p, correlatorTotalOutput 2 1 2 ⟨0, by omega⟩ p ∂(correlatorJointMeasure 2 2 1 1)) ^ 2 /
+          ProbabilityTheory.variance (correlatorTotalOutput 2 1 2 ⟨0, by omega⟩)
+            (correlatorJointMeasure 2 2 1 1) = 2 / 3 ∧
+      (∫ p, correlatorTotalOutput 2 1 2 ⟨0, by omega⟩ p ∂(correlatorJointMeasure 2 2 1 1)) ^ 2 /
+          ProbabilityTheory.variance (correlatorTotalOutput 2 1 2 ⟨0, by omega⟩)
+            (correlatorJointMeasure 2 2 1 1) ≠
+        paperLemma1SNRCor 2 1 1 := by
+  have hvar := lemma1_chip_power_counterexample.1
+  have hsinr := exactCorrelatorSINR_eq_signal_sq_div_variance (N_p := 1) (L := 2)
+    (by omega : 0 < 2) ⟨0, by omega⟩ (1 : ℝ≥0)
+  simp only [NNReal.coe_one, Real.sqrt_one] at hsinr
+  refine ⟨by rw [hvar]; norm_num, ?_, ?_⟩
+  · rw [hsinr, lemma1_chip_power_counterexample.2.1]
+  · rw [hsinr, lemma1_chip_power_counterexample.2.1, lemma1_chip_power_counterexample.2.2.1]
+    norm_num
 
 /-! ### 5. Gaussian Tail False-Alarm and Missed-Detection Probabilities (Eqs. (6)–(14)) -/
 

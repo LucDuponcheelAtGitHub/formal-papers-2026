@@ -43,12 +43,12 @@ edge-subdivided graph optimization formulation in Kaizhao Sun, Baihao Wu, Kun Yu
 
 ## Source correspondence
 
-- `main.tex` Section 2.3 and `\label{eq: substitute_2block_edge}` (lines 515--595):
+- `main.tex` Section 2.3 and Eq. (11) (lines 515--595):
   `GraphProblem.subdividedGraphProblem`, `GraphProblem.subdivLift`,
   `subdividedGraphProblem_isEdgeFeasible_iff`, `subdivLift_isFeasible_iff`,
   `exists_subdividedGraphProblem_isFeasible_iff`, `subdividedGraphProblem_objective_eq`,
   `subdividedGraphProblem_isOptimal_iff`, `subdivLift_isOptimal_iff`.
-- `main.tex` `\label{alg:bipartite construction}` (lines 666--694):
+- `main.tex` Algorithm 3 (lines 666--694):
   `isBipartiteWith_bipartiteConstructedGraph_iff`,
   `isFullBipartition_bipartiteConstructedGraph_iff`, `IsEdgeBipartization.isBipartite`,
   `bipartiteConstructedGraphSingleIso`, `card_subdivVertex`,
@@ -56,7 +56,7 @@ edge-subdivided graph optimization formulation in Kaizhao Sun, Baihao Wu, Kun Yu
 
 ## Formalization Notes
 
-- In `main.tex` `\label{alg:bipartite construction}` (lines 679--690), when $\sigma(e)[1] = 1$,
+- In `main.tex` Algorithm 3 (lines 679--690), when $\sigma(e)[1] = 1$,
   the pseudocode appends the subdivision vertex $w$ to $\mathrm{L}$ or $\mathrm{R}$ without
   explicitly writing the insertion of $\{u, w\}$ and $\{v, w\}$ into $\widehat{E}$. Theorem
   `errata_alg3_literal_loses_constraint` shows on `SimpleGraph.completeGraph (Fin 3)` that
@@ -111,8 +111,7 @@ private lemma mem_left_right_or_iff_subdivSide_ne {G : SimpleGraph V}
   cases subdivSide c σ a <;> cases subdivSide c σ b <;> simp
 
 /-- Exact characterization of when `(leftPart c σ, rightPart c σ)` is a bipartition of
-`bipartiteConstructedGraph G σ` (`\label{alg:bipartite construction}`, `main.tex` lines
-666--694). -/
+`bipartiteConstructedGraph G σ` (Algorithm 3, `main.tex` lines 666--694). -/
 theorem isBipartiteWith_bipartiteConstructedGraph_iff (G : SimpleGraph V)
     (c : V → Bool) (σ : G.edgeSet → Bool × Bool) :
     (bipartiteConstructedGraph G σ).IsBipartiteWith (leftPart c σ) (rightPart c σ) ↔
@@ -403,7 +402,7 @@ end BipartitionCharacterization
 
 section Alg3LiteralCounterexample
 
-/-- Literal graph produced by lines 679--690 of `\label{alg:bipartite construction}` (`main.tex`),
+/-- Literal graph produced by lines 679--690 of Algorithm 3 (`main.tex`),
 keeping unsubdivided edges while leaving subdivision nodes `Sum.inr e` isolated. -/
 def alg3LiteralGraph {V : Type*} (G : SimpleGraph V)
     (σ : G.edgeSet → Bool × Bool) : SimpleGraph (SubdivVertex G σ) where
@@ -514,7 +513,7 @@ noncomputable def alg3LiteralGraphProblem {V : Type*} {G : SimpleGraph V}
 /-- Triangle KCL `GraphProblem` from Example 1 (`main.tex` lines 122--126) on
 `SimpleGraph.completeGraph (Fin 3)` with injection vector `J : Fin 3 → ℝ`
 ($I_0 - I_2 = J_0$, $I_1 - I_0 = J_1$, $I_2 - I_1 = J_2$). -/
-noncomputable def kclTriangleGraphProblem (J : Fin 3 → ℝ) :
+@[expose] noncomputable def kclTriangleGraphProblem (J : Fin 3 → ℝ) :
     GraphProblem (Fin 3) (SimpleGraph.completeGraph (Fin 3)) (fun _ ↦ ℝ) (fun _ ↦ ℝ) where
   f _ x := x ^ 2
   g _ _ := 0
@@ -608,7 +607,7 @@ variable {V : Type*} {G : SimpleGraph V} {X : V → Type u} {Ye : G.edgeSet → 
 
 /-- Predicate identifying the subdivided half-edge `{Sum.inl (src e).1, Sum.inr e}` incident to
 the designated source endpoint `(src e.1).1`, carrying $Q^e_i(x_i) - w_e = 0$
-(`\eqref{eq: substitute_2block_edge}`, `main.tex` line 590). -/
+(Eq. (11), `main.tex` line 590). -/
 def IsSrcHalfEdge {σ : G.edgeSet → Bool × Bool}
     (src : ∀ e : G.edgeSet, { v : V // v ∈ (e : Sym2 V) })
     (he : (bipartiteConstructedGraph G σ).edgeSet) : Prop :=
@@ -636,8 +635,7 @@ theorem isSrcHalfEdge_inl_inr_iff {σ : G.edgeSet → Bool × Bool}
   · exact False.elim (Sum.inl_ne_inr h1)
 
 /-- Algebraic edge-subdivision reformulation of `gp : GraphProblem V G X Ye` on
-`bipartiteConstructedGraph G σ` (`\eqref{eq: substitute_2block_edge}`, `main.tex` lines
-588--595). -/
+`bipartiteConstructedGraph G σ` (Eq. (11), `main.tex` lines 588--595). -/
 noncomputable def GraphProblem.subdividedGraphProblem
     (gp : GraphProblem V G X Ye) (σ : G.edgeSet → Bool × Bool)
     (src : ∀ e : G.edgeSet, { v : V // v ∈ (e : Sym2 V) }) :

@@ -1,20 +1,22 @@
-# The Marcus–Minc Transform Inequality (`arXiv:2609.29262v2`)
+# The Marcus–Minc Transform Inequality (`arXiv:2609.29262v1`)
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Yair Lavi's preprint *"The Marcus–Minc Transform Inequality"* (`arXiv:2609.29262v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero additional axioms.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete, `sorry`-free Lean 4 formalization of Yair Lavi's preprint *"The Marcus–Minc Transform Inequality"* (`arXiv:2609.29262v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero additional axioms.
 
 ## Source & Attribution
 
 - **Title**: *The Marcus-Minc Transform Inequality*
 - **Author(s)**: Yair Lavi
 - **Copyright**: Copyright © 2026 Yair Lavi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.29262 (`arXiv:2609.29262v2`); arXiv math.CO (2026), dated 24 September 2026
+- **Source**: https://arxiv.org/abs/2609.29262 (`arXiv:2609.29262v1`); arXiv math.CO (2026), dated 24 September 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2609.29262v2` (`marcus-minc-transform-inequality.tex`), covering every definition, proposition, lemma, theorem, and equation across Sections 1–6.
+- **Formalized version**: `arXiv:2609.29262v1` (`marcus-minc-transform-inequality.tex`), covering every definition, proposition, lemma, theorem, and equation across Sections 1–6.
 
 ## Main Formalized Results
 

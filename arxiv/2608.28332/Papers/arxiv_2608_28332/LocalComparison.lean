@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yotam Svoray, "The Algebraicity Problem for
-   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v6,
+   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v2,
    https://arxiv.org/abs/2608.28332. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Local-field valuation growth of $p$-power iterates, Teichmüller convergence at 
 the three-way $\mathfrak{p}$-adic valuation trichotomy for algebraic hard-core entropy constants
 $\kappa_d$, $\mathfrak{p}$-adic valuation pinning of the $p$-adic companion $\kappa_d^{(p)}$ at
 tame primes, and the local comparison theorem separating $\kappa_d^{(p)}$ from
-$\{\kappa_d^{p^{kd}}\}_{k \ge 1}$ (`arXiv:2608.28332v6`), verified under standard Lean axioms.
+$\{\kappa_d^{p^{kd}}\}_{k \ge 1}$ (`arXiv:2608.28332v2`), verified under standard Lean axioms.
 
 ## Main declarations
 

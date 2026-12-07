@@ -97,32 +97,31 @@ and Assumption 5 of Section 3.1):
 
 ## Source correspondence
 
-- `article_arx.tex` (`arXiv:2608.27275v1`, ,
-  , ):
-  - , , :
+- `article_arx.tex` (`arXiv:2608.27275v1`, Section 2.1, Section 2.2, Section 3.1):
+  - Eq. (1), Eq. (2), Eq. (3):
     `IsUniquelySolvableOperatorEq`, `operatorSolutionMap`,
     `operatorSolutionMap_spec`,
     `eq_operatorSolutionMap_of_eq_zero`,
     `operatorSolutionMap_unique`.
-  - , , , :
+  - Eq. (5), Eq. (6), Eq. (9), Eq. (11), Eq. (12):
     `failureOpenSet`, `isOpen_failureOpenSet`,
     `compositeQoI`, `failureIndicator`,
     `failureIndicator_compositeQoI_eq`,
     `measureReal_preimage_failureOpenSet_eq_integral`,
     `measureReal_lt_zero_eq_integral_failureIndicator`,
     `measureReal_preimage_failureOpenSet_eq_compositeQoI`.
-  -  and Proposition 1 (lines 233--246):
+  - Eqs. (5), (9), and Proposition 1 (lines 233--246):
     `abs_compositeQoI_le`,
     `memLp_solution_and_compositeQoI`,
     `memLp_operatorSolutionMap_and_compositeQoI`.
 - `article_arx.tex`:
-  - , :
+  - Eq. (13), Eq. (14):
     `IsDenseFiniteDimHierarchy`, `IsLevelDiscreteSolution`.
-  - Assumption 2 (, lines 270--280):
+  - Assumption 2 (lines 270--280):
     `HasQoIApproxRate`, `tendsto_of_hasQoIApproxRate`,
     `HasLevelWorkBound`, `HasMultilevelApproxAndWork`.
 - `article_arx.tex`:
-  - Assumption 5 (, , lines 325--333):
+  - Assumption 5 (Eq. (17), lines 325--333):
     `HasThresholdRegularity`,
     `measureReal_abs_le_of_hasThresholdRegularity`.
 
@@ -131,7 +130,7 @@ and Assumption 5 of Section 3.1):
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped ENNReal
@@ -198,7 +197,7 @@ def failureOpenSet {H : Type*} (g : H → ℝ) : Set H :=
 
 /-- Set-builder unfolding formula for `failureOpenSet`. -/
 lemma failureOpenSet_def {H : Type*} (g : H → ℝ) :
-    failureOpenSet g = {v : H | g v < 0} :=
+    failureOpenSet g = {v : H | g v < 0} := by
   rfl
 
 /-- Membership characterization for `failureOpenSet`. -/
@@ -221,13 +220,13 @@ def compositeQoI {P H : Type*} (g : H → ℝ) (u : P → H) (y : P) : ℝ :=
 
 /-- Function-level composition identity for `compositeQoI`. -/
 lemma compositeQoI_def {P H : Type*} (g : H → ℝ) (u : P → H) :
-    compositeQoI g u = g ∘ u :=
+    compositeQoI g u = g ∘ u := by
   rfl
 
 /-- Pointwise evaluation formula for `compositeQoI`. -/
 @[simp, grind =]
 lemma compositeQoI_apply {P H : Type*} (g : H → ℝ) (u : P → H) (y : P) :
-    compositeQoI g u y = g (u y) :=
+    compositeQoI g u y = g (u y) := by
   rfl
 
 /-- Measurability of `compositeQoI g u` for continuous $g$ and measurable $u$. -/
@@ -250,7 +249,7 @@ noncomputable def failureIndicator {P : Type*} (G : P → ℝ) (y : P) : ℝ :=
 
 /-- Function-level indicator representation of `failureIndicator`. -/
 lemma failureIndicator_def {P : Type*} (G : P → ℝ) :
-    failureIndicator G = {z : P | G z < 0}.indicator 1 :=
+    failureIndicator G = {z : P | G z < 0}.indicator 1 := by
   rfl
 
 /-- Conditional `if`-`then`-`else` representation of `failureIndicator`. -/
@@ -463,7 +462,7 @@ def IsDenseFiniteDimHierarchy {H : Type*} [NormedAddCommGroup H] [InnerProductSp
   (∀ ℓ : ℕ, FiniteDimensional ℝ (HSub ℓ)) ∧ Dense (⋃ ℓ : ℕ, (HSub ℓ : Set H))
 
 /-- Definitional characterization of `IsDenseFiniteDimHierarchy`. -/
-@[simp, grind =]
+@[grind =]
 lemma isDenseFiniteDimHierarchy_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {HSub : ℕ → Submodule ℝ H} :
     IsDenseFiniteDimHierarchy HSub ↔
@@ -492,7 +491,7 @@ def HasQoIApproxRate {P : Type*} (G : P → ℝ) (GApprox : ℕ → P → ℝ) (
     ∀ (ℓ : ℕ) (y : P), |G y - GApprox ℓ y| ≤ CG * α ^ (q * (ℓ : ℝ))
 
 /-- Definitional characterization of `HasQoIApproxRate`. -/
-@[simp, grind =]
+@[grind =]
 lemma hasQoIApproxRate_iff {P : Type*} {G : P → ℝ} {GApprox : ℕ → P → ℝ} {CG α q : ℝ} :
     HasQoIApproxRate G GApprox CG α q ↔
       0 < CG ∧ 0 < α ∧ α < 1 ∧ 0 < q ∧
@@ -522,7 +521,7 @@ def HasLevelWorkBound (W : ℕ → ℝ) (α r : ℝ) : Prop :=
     ∃ CW > 0, ∀ ℓ : ℕ, W ℓ ≤ CW * α ^ (-r * (ℓ : ℝ))
 
 /-- Definitional characterization of `HasLevelWorkBound`. -/
-@[simp, grind =]
+@[grind =]
 lemma hasLevelWorkBound_iff {W : ℕ → ℝ} {α r : ℝ} :
     HasLevelWorkBound W α r ↔
       (∀ ℓ : ℕ, 0 < W ℓ) ∧ Monotone W ∧ 0 < r ∧
@@ -535,7 +534,7 @@ def HasMultilevelApproxAndWork {P : Type*} (G : P → ℝ) (GApprox : ℕ → P 
   HasQoIApproxRate G GApprox CG α q ∧ HasLevelWorkBound W α r
 
 /-- Definitional characterization of `HasMultilevelApproxAndWork`. -/
-@[simp, grind =]
+@[grind =]
 lemma hasMultilevelApproxAndWork_iff {P : Type*} {G : P → ℝ} {GApprox : ℕ → P → ℝ}
     {W : ℕ → ℝ} {CG α q r : ℝ} :
     HasMultilevelApproxAndWork G GApprox W CG α q r ↔
@@ -551,7 +550,7 @@ def HasThresholdRegularity {P : Type*} [MeasurableSpace P] (μ : Measure P) (G :
     ∃ Creg > 0, ∀ ε : ℝ, 0 < ε → ε < ε₀ → μ.real {y : P | G y ∈ Set.Ioo (-ε) ε} ≤ Creg * ε
 
 /-- Definitional characterization of `HasThresholdRegularity`. -/
-@[simp, grind =]
+@[grind =]
 lemma hasThresholdRegularity_iff {P : Type*} [MeasurableSpace P] {μ : Measure P} {G : P → ℝ}
     {ε₀ CG : ℝ} :
     HasThresholdRegularity μ G ε₀ CG ↔

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Schadt, Christoph Coijanovic,
-   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871,
+   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871v1,
    https://arxiv.org/abs/2603.12871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,8 +70,7 @@ theorem hasProductSampleKC_iff (H : HIBE) (sampleK sampleC : ℕ → ProbComp (L
     HasProductSampleKC H sampleK sampleC ↔
       ∀ n, ProbComp.eval (H.sampleKC n) =
         (ProbComp.eval (sampleK n)).bind fun k =>
-          (ProbComp.eval (sampleC n)).map fun c => (k, c) :=
-  Iff.rfl
+          (ProbComp.eval (sampleC n)).map fun c => (k, c) := by rfl
 
 private theorem pmf_map_const_eq_pure {α β : Type*} (p : PMF α) (b : β) :
     p.map (fun _ => b) = PMF.pure b := by

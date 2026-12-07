@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Kurucz, Péter Bereczky, Dániel
-   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892,
+   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892v1,
    https://arxiv.org/abs/2609.34892, DOI: https://doi.org/10.4204/EPTCS.452.13 (EPTCS 452, 2026,
    pp. 191-216). Original paper copyright (c) 2026 Á. Kurucz, P. Bereczky & D. Horpácsi, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -53,15 +53,16 @@ quantifiers without requiring decidable equality on sorts or variable names.
 
 ## Source correspondence
 
-* `\label{def-model}` — Many-sorted matching logic models (`Model`, `Model.carrierNonempty`).
-* `\label{eq-appext}` — Extended polyadic symbol application on subsets (`HList.memSet`,
-  `Model.appExt`, `mem_appExt_iff`, `appExt_singleton`).
-* `\label{def-valuations}` — Element and set variable valuations and updates (`Valuation`,
+* Definition 4 (`main.tex:490–496`) — Many-sorted matching logic models (`Model`,
+  `Model.carrierNonempty`).
+* Eq. (`\textsc{AppExt}`, `main.tex:500`) — Extended polyadic symbol application on subsets
+  (`HList.memSet`, `Model.appExt`, `mem_appExt_iff`, `appExt_singleton`).
+* Definition 5 (`main.tex:506–508`) — Element and set variable valuations and updates (`Valuation`,
   `Valuation.updateEV`, `Valuation.updateSV`).
-* `\label{def:sem}` — Pattern interpretation and least-fixpoint semantics (`lfpSet`, `evalAux`,
-  `evalListAux`, `eval`, `evalList`, `eval_exists_eq_of_notMem_fvEV`, `eval_exists_eq_freshEV`,
-  `eval_mu_eq_of_notMem_fvSV`, `eval_mu_eq_freshSV`, `eval_congr_on_fv`).
-* `\label{def:sat}` — Pattern and theory satisfaction (`Theory`, `SatisfiesPattern`,
+* Definition 6 (`main.tex:512–527`) — Pattern interpretation and least-fixpoint semantics (`lfpSet`,
+  `evalAux`, `evalListAux`, `eval`, `evalList`, `eval_exists_eq_of_notMem_fvEV`,
+  `eval_exists_eq_freshEV`, `eval_mu_eq_of_notMem_fvSV`, `eval_mu_eq_freshSV`, `eval_congr_on_fv`).
+* Definition 7 (`main.tex:531–533`) — Pattern and theory satisfaction (`Theory`, `SatisfiesPattern`,
   `SatisfiesTheory`).
 
 ## Formalization Notes
@@ -69,7 +70,7 @@ quantifiers without requiring decidable equality on sorts or variable names.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_34892
 
@@ -94,7 +95,7 @@ theorem Model.carrierNonempty {sig : Signature.{u}} (M : Model sig) (s : sig.Sor
 
 /-- Pointwise set-membership predicate holding when each entry of a heterogeneous element tuple
 `as : HList F xs` belongs to the corresponding subset entry of `As : HList (Set ∘ F) xs`. -/
-def HList.memSet {A : Type u} {F : A → Type v} :
+@[expose] def HList.memSet {A : Type u} {F : A → Type v} :
     {xs : List A} → HList F xs → HList (fun a ↦ Set (F a)) xs → Prop
   | [], .hnil, .hnil => True
   | _ :: _, .hcons a as, .hcons S Ss => a ∈ S ∧ HList.memSet as Ss
@@ -132,7 +133,7 @@ theorem HList.memSet_self_singleton {xs : List A} (as : HList F xs) :
 
 /-- Pointwise subset relation between two heterogeneous lists of carrier subsets over the same
 index list. -/
-def HList.Subset : {xs : List A} → HList (fun a ↦ Set (F a)) xs →
+@[expose] def HList.Subset : {xs : List A} → HList (fun a ↦ Set (F a)) xs →
     HList (fun a ↦ Set (F a)) xs → Prop
   | [], .hnil, .hnil => True
   | _ :: _, .hcons S Ss, .hcons T Ts => S ⊆ T ∧ HList.Subset Ss Ts
@@ -161,7 +162,7 @@ theorem HList.memSet_map_image_equiv (e : ∀ a, F a ≃ G a) :
     {xs : List A} → (bs : HList G xs) → (As : HList (fun a ↦ Set (F a)) xs) →
       (HList.memSet bs (As.map fun a S ↦ e a '' S) ↔
         HList.memSet (bs.map fun a b ↦ (e a).symm b) As)
-  | [], .hnil, .hnil => Iff.rfl
+  | [], .hnil, .hnil => by exact Iff.rfl
   | x :: xs, .hcons b bs, .hcons S Ss => by
     simp only [HList.map_hcons, HList.memSet_hcons, HList.memSet_map_image_equiv e bs Ss]
     refine and_congr_left' ⟨?_, ?_⟩
@@ -175,7 +176,7 @@ theorem HList.memSet_map_image_equiv (e : ∀ a, F a ≃ G a) :
     (l : List A) → (as : HList H (l.map f)) → (As : HList (fun b ↦ Set (H b)) (l.map f)) →
       (HList.memSet (HList.mapMoveEquiv H f l as)
         (HList.mapMoveEquiv (fun b ↦ Set (H b)) f l As) ↔ HList.memSet as As)
-  | [], .hnil, .hnil => Iff.rfl
+  | [], .hnil, .hnil => by exact Iff.rfl
   | x :: xs, .hcons a as, .hcons S Ss => by
     simp [HList.memSet_mapMoveEquiv H f xs as Ss]
 
@@ -184,7 +185,7 @@ theorem HList.memSet_map_image_equiv (e : ∀ a, F a ≃ G a) :
     (l : List A) → (as : HList (H ∘ f) l) → (As : HList (fun a ↦ Set (H (f a))) l) →
       (HList.memSet ((HList.mapMoveEquiv H f l).symm as)
         ((HList.mapMoveEquiv (fun b ↦ Set (H b)) f l).symm As) ↔ HList.memSet as As)
-  | [], .hnil, .hnil => Iff.rfl
+  | [], .hnil, .hnil => by exact Iff.rfl
   | x :: xs, .hcons a as, .hcons S Ss => by
     simp [HList.memSet_mapMoveEquiv_symm H f xs as Ss]
 
@@ -199,7 +200,7 @@ end HListMemSetAPI
 
 /-- Pointwise subset extension $\sigma_M(A_1, \dots, A_n) := \bigcup_{a_i \in A_i}
 \sigma_M(a_1, \dots, a_n)$ of polyadic symbol application in model `M`. -/
-def Model.appExt {sig : Signature.{u}} (M : Model sig) (σ : sig.Symb)
+@[expose] def Model.appExt {sig : Signature.{u}} (M : Model sig) (σ : sig.Symb)
     (As : HList (fun s ↦ Set (M.carrier s)) (sig.params σ)) : Set (M.carrier (sig.ret σ)) :=
   ⋃ (as : HList M.carrier (sig.params σ)) (_ : HList.memSet as As), M.app σ as
 
@@ -222,7 +223,7 @@ to `M.app σ as` for some argument tuple `as` chosen pointwise from `As`. -/
     (as : HList M.carrier (sig.params σ)) :
     M.appExt σ (as.map fun _ a ↦ ({a} : Set _)) = M.app σ as := by
   ext y
-  simp
+  simp [mem_appExt_iff (M := M)]
 
 /-- Extended symbol application `M.appExt σ` is monotone with respect to pointwise subset inclusion
 `HList.Subset`. -/
@@ -248,7 +249,7 @@ structure Valuation (sig : Signature.{u}) (M : Model sig) : Type u where
 /-- Update a valuation `ρ` by mapping the free element variable `x` of sort `s` to `c : M.carrier s`
 and leaving all other element variables and all set variables unchanged, defined classically without
 decidable equality on sorts or variable names. -/
-noncomputable def Valuation.updateEV {sig : Signature.{u}} {M : Model sig}
+@[expose] noncomputable def Valuation.updateEV {sig : Signature.{u}} {M : Model sig}
     (ρ : Valuation sig M) {s : sig.Sorts} (x : sig.EV s) (c : M.carrier s) : Valuation sig M where
   evarVal s' y := by
     classical
@@ -258,7 +259,7 @@ noncomputable def Valuation.updateEV {sig : Signature.{u}} {M : Model sig}
 /-- Update a valuation `ρ` by mapping the free set variable `X` of sort `s` to
 `A : Set (M.carrier s)` and leaving all element variables and all other set variables unchanged,
 defined classically without decidable equality on sorts or variable names. -/
-noncomputable def Valuation.updateSV {sig : Signature.{u}} {M : Model sig}
+@[expose] noncomputable def Valuation.updateSV {sig : Signature.{u}} {M : Model sig}
     (ρ : Valuation sig M) {s : sig.Sorts} (X : sig.SV s) (A : Set (M.carrier s)) :
     Valuation sig M where
   evarVal := ρ.evarVal
@@ -362,7 +363,7 @@ end ValuationAPI
 /-- Least fixpoint operator on subsets of `α`, defined for an arbitrary operator
 `F : Set α → Set α` as the intersection $\bigcap \{ A \subseteq \alpha \mid F(A) \subseteq A \}$ of
 all pre-fixpoints of `F`. -/
-def lfpSet {α : Type u} (F : Set α → Set α) : Set α :=
+@[expose] def lfpSet {α : Type u} (F : Set α → Set α) : Set α :=
   ⋂₀ { A : Set α | F A ⊆ A }
 
 /-- Unfolding equation for `lfpSet`. -/
@@ -435,7 +436,7 @@ theorem Equiv.image_lfpSet {α : Type u} {β : Type v} (e : α ≃ β)
 
 /-- Prepend a newly bound interpretation `v : F s'` at index `0` (`In.inEq`) to a bound-variable
 environment over `l`. -/
-def consBEnv {A : Type u} {F : A → Type v} {s' : A} {l : List A}
+@[expose] def consBEnv {A : Type u} {F : A → Type v} {s' : A} {l : List A}
     (v : F s') (env : ∀ r, In r l → F r) : ∀ r, In r (s' :: l) → F r
   | _, .inEq => v
   | r, .inCons i => env r i
@@ -454,7 +455,7 @@ mutual
 
 /-- Structural evaluation of a pattern in model `M` under free-variable valuation `ρ` and optional
 bound element-variable and set-variable environments `benvE` and `benvS` (mapping `none` to `∅`). -/
-def evalAux {sig : Signature.{u}} (M : Model sig) (ρ : Valuation sig M) :
+@[expose] def evalAux {sig : Signature.{u}} (M : Model sig) (ρ : Valuation sig M) :
     {ex mu : List sig.Sorts} → {s : sig.Sorts} →
       (∀ r, In r ex → Option (M.carrier r)) →
       (∀ r, In r mu → Option (Set (M.carrier r))) →
@@ -476,7 +477,7 @@ def evalAux {sig : Signature.{u}} (M : Model sig) (ρ : Valuation sig M) :
 
 /-- Structural evaluation of an argument pattern list producing a heterogeneous list of carrier
 subsets. -/
-def evalListAux {sig : Signature.{u}} (M : Model sig) (ρ : Valuation sig M) :
+@[expose] def evalListAux {sig : Signature.{u}} (M : Model sig) (ρ : Valuation sig M) :
     {ex mu xs : List sig.Sorts} →
       (∀ r, In r ex → Option (M.carrier r)) →
       (∀ r, In r mu → Option (Set (M.carrier r))) →
@@ -489,12 +490,12 @@ end
 
 /-- Semantic interpretation $\bar{\rho}(\varphi)$ of a pattern `φ` in model `M` under valuation `ρ`,
 evaluating any dangling bound de Bruijn indices to the empty set `∅`. -/
-def eval {sig : Signature.{u}} {ex mu : List sig.Sorts} {s : sig.Sorts}
+@[expose] def eval {sig : Signature.{u}} {ex mu : List sig.Sorts} {s : sig.Sorts}
     (M : Model sig) (ρ : Valuation sig M) (φ : Pattern sig ex mu s) : Set (M.carrier s) :=
   evalAux M ρ (fun _ _ ↦ none) (fun _ _ ↦ none) φ
 
 /-- Semantic interpretation of an argument pattern list in model `M` under valuation `ρ`. -/
-def evalList {sig : Signature.{u}} {ex mu xs : List sig.Sorts}
+@[expose] def evalList {sig : Signature.{u}} {ex mu xs : List sig.Sorts}
     (M : Model sig) (ρ : Valuation sig M) (args : PatternList sig ex mu xs) :
     HList (fun s ↦ Set (M.carrier s)) xs :=
   evalListAux M ρ (fun _ _ ↦ none) (fun _ _ ↦ none) args
@@ -507,38 +508,38 @@ variable {sig : Signature.{u}} {ex mu ss : List sig.Sorts} {s s' : sig.Sorts}
 
 /-- Unfolding equation for `eval` in terms of `evalAux`. -/
 theorem eval_def (φ : Pattern sig ex mu s) :
-    eval M ρ φ = evalAux M ρ (fun _ _ ↦ none) (fun _ _ ↦ none) φ := rfl
+    eval M ρ φ = evalAux M ρ (fun _ _ ↦ none) (fun _ _ ↦ none) φ := by rfl
 
 /-- Unfolding equation for `evalList` in terms of `evalListAux`. -/
 theorem evalList_def (args : PatternList sig ex mu ss) :
-    evalList M ρ args = evalListAux M ρ (fun _ _ ↦ none) (fun _ _ ↦ none) args := rfl
+    evalList M ρ args = evalListAux M ρ (fun _ _ ↦ none) (fun _ _ ↦ none) args := by rfl
 
 @[simp] theorem evalAux_fevar (x : sig.EV s) :
-    evalAux M ρ benvE benvS (.fevar x) = {ρ.evarVal s x} := rfl
+    evalAux M ρ benvE benvS (.fevar x) = {ρ.evarVal s x} := by rfl
 @[simp] theorem evalAux_fsvar (X : sig.SV s) :
-    evalAux M ρ benvE benvS (.fsvar X) = ρ.svarVal s X := rfl
+    evalAux M ρ benvE benvS (.fsvar X) = ρ.svarVal s X := by rfl
 @[simp] theorem evalAux_bevar (i : In s ex) :
-    evalAux M ρ benvE benvS (.bevar i) = (benvE s i).elim ∅ singleton := rfl
+    evalAux M ρ benvE benvS (.bevar i) = (benvE s i).elim ∅ singleton := by rfl
 @[simp] theorem evalAux_bsvar (i : In s mu) :
-    evalAux M ρ benvE benvS (.bsvar i) = (benvS s i).elim ∅ id := rfl
+    evalAux M ρ benvE benvS (.bsvar i) = (benvS s i).elim ∅ id := by rfl
 @[simp] theorem evalAux_app (σ : sig.Symb) (args : PatternList sig ex mu (sig.params σ)) :
-    evalAux M ρ benvE benvS (.app σ args) = M.appExt σ (evalListAux M ρ benvE benvS args) := rfl
+    evalAux M ρ benvE benvS (.app σ args) = M.appExt σ (evalListAux M ρ benvE benvS args) := by rfl
 @[simp] theorem evalAux_not (φ : Pattern sig ex mu s) :
-    evalAux M ρ benvE benvS φ.not = (evalAux M ρ benvE benvS φ)ᶜ := rfl
+    evalAux M ρ benvE benvS φ.not = (evalAux M ρ benvE benvS φ)ᶜ := by rfl
 @[simp] theorem evalAux_and (φ₁ φ₂ : Pattern sig ex mu s) :
     evalAux M ρ benvE benvS (φ₁.and φ₂) =
-      evalAux M ρ benvE benvS φ₁ ∩ evalAux M ρ benvE benvS φ₂ := rfl
+      evalAux M ρ benvE benvS φ₁ ∩ evalAux M ρ benvE benvS φ₂ := by rfl
 @[simp] theorem evalAux_exists (φ : Pattern sig (s' :: ex) mu s) :
     evalAux M ρ benvE benvS (.exists_ s' φ) =
-      ⋃ c : M.carrier s', evalAux M ρ (consBEnv (some c) benvE) benvS φ := rfl
+      ⋃ c : M.carrier s', evalAux M ρ (consBEnv (some c) benvE) benvS φ := by rfl
 @[simp] theorem evalAux_mu (φ : Pattern sig ex (s :: mu) s) :
     evalAux M ρ benvE benvS φ.mu =
-      lfpSet (fun A ↦ evalAux M ρ benvE (consBEnv (some A) benvS) φ) := rfl
+      lfpSet (fun A ↦ evalAux M ρ benvE (consBEnv (some A) benvS) φ) := by rfl
 @[simp] theorem evalListAux_nil :
-    evalListAux M ρ benvE benvS (.nil : PatternList sig ex mu []) = .hnil := rfl
+    evalListAux M ρ benvE benvS (.nil : PatternList sig ex mu []) = .hnil := by rfl
 @[simp] theorem evalListAux_cons (φ : Pattern sig ex mu s) (φs : PatternList sig ex mu ss) :
     evalListAux M ρ benvE benvS (.cons φ φs) =
-      .hcons (evalAux M ρ benvE benvS φ) (evalListAux M ρ benvE benvS φs) := rfl
+      .hcons (evalAux M ρ benvE benvS φ) (evalListAux M ρ benvE benvS φs) := by rfl
 
 /-- Evaluating `PatternList.ofHList args` under `evalListAux` maps `evalAux` across `args`. -/
 @[simp] theorem evalListAux_ofHList {xs : List sig.Sorts}
@@ -550,15 +551,15 @@ theorem evalList_def (args : PatternList sig ex mu ss) :
   | hcons _ _ ih => simp [ih]
 
 @[simp] theorem eval_fevar (x : sig.EV s) :
-    eval M ρ (.fevar (ex := ex) (mu := mu) x) = {ρ.evarVal s x} := rfl
+    eval M ρ (.fevar (ex := ex) (mu := mu) x) = {ρ.evarVal s x} := by rfl
 @[simp] theorem eval_fsvar (X : sig.SV s) :
-    eval M ρ (.fsvar (ex := ex) (mu := mu) X) = ρ.svarVal s X := rfl
+    eval M ρ (.fsvar (ex := ex) (mu := mu) X) = ρ.svarVal s X := by rfl
 @[simp] theorem eval_bevar (i : In s ex) :
-    eval M ρ (.bevar (mu := mu) i) = ∅ := rfl
+    eval M ρ (.bevar (mu := mu) i) = ∅ := by rfl
 @[simp] theorem eval_bsvar (i : In s mu) :
-    eval M ρ (.bsvar (ex := ex) i) = ∅ := rfl
+    eval M ρ (.bsvar (ex := ex) i) = ∅ := by rfl
 @[simp] theorem eval_not (φ : Pattern sig ex mu s) :
-    eval M ρ φ.not = (eval M ρ φ)ᶜ := rfl
+    eval M ρ φ.not = (eval M ρ φ)ᶜ := by rfl
 
 /-- Negation interprets as set difference from `Set.univ` ($M_s \setminus \bar{\rho}(\varphi)$). -/
 theorem eval_not_eq_diff (φ : Pattern sig ex mu s) :
@@ -566,7 +567,7 @@ theorem eval_not_eq_diff (φ : Pattern sig ex mu s) :
   simp [Set.compl_eq_univ_sdiff]
 
 @[simp] theorem eval_and (φ₁ φ₂ : Pattern sig ex mu s) :
-    eval M ρ (φ₁.and φ₂) = eval M ρ φ₁ ∩ eval M ρ φ₂ := rfl
+    eval M ρ (φ₁.and φ₂) = eval M ρ φ₁ ∩ eval M ρ φ₂ := by rfl
 @[simp] theorem eval_or (φ₁ φ₂ : Pattern sig ex mu s) :
     eval M ρ (φ₁.or φ₂) = eval M ρ φ₁ ∪ eval M ρ φ₂ := by
   rw [Pattern.or_def]; simp
@@ -574,11 +575,11 @@ theorem eval_not_eq_diff (φ : Pattern sig ex mu s) :
     eval M ρ (φ₁.imp φ₂) = (eval M ρ φ₁)ᶜ ∪ eval M ρ φ₂ := by
   rw [Pattern.imp_def, eval_or, eval_not]
 @[simp] theorem evalList_nil :
-    evalList M ρ (.nil : PatternList sig ex mu []) = .hnil := rfl
+    evalList M ρ (.nil : PatternList sig ex mu []) = .hnil := by rfl
 @[simp] theorem evalList_cons (φ : Pattern sig ex mu s) (φs : PatternList sig ex mu ss) :
-    evalList M ρ (.cons φ φs) = .hcons (eval M ρ φ) (evalList M ρ φs) := rfl
+    evalList M ρ (.cons φ φs) = .hcons (eval M ρ φ) (evalList M ρ φs) := by rfl
 @[simp] theorem eval_app (σ : sig.Symb) (args : PatternList sig ex mu (sig.params σ)) :
-    eval M ρ (.app σ args) = M.appExt σ (evalList M ρ args) := rfl
+    eval M ρ (.app σ args) = M.appExt σ (evalList M ρ args) := by rfl
 
 /-- Evaluating `PatternList.ofHList args` under `evalList` maps `eval M ρ` fiberwise across
 `args`. -/
@@ -640,16 +641,16 @@ private theorem evalAux_insertBEVarAt {sig : Signature.{u}} (M : Model sig) (ρ 
       cases hs
       exact False.elim (hx ⟨rfl, hyx.symm⟩)
     · rfl
-  | _, _, _, _, _, _, .fsvar _, _ => rfl
+  | _, _, _, _, _, _, .fsvar _, _ => by rfl
   | exPre, _, _, _, _, _, .bevar i, _ => by
-    dsimp [insertBEnvAt]
+    dsimp [evalAux, insertBEnvAt]
     conv in Pattern.substBEVarAt _ _ _ => whnf
     cases splitInMid exPre i with
     | inl h =>
       subst h
       simp
     | inr j => rfl
-  | _, _, _, _, _, _, .bsvar _, _ => rfl
+  | _, _, _, _, _, _, .bsvar _, _ => by rfl
   | exPre, _, _, _, benvE, benvS, .app σ args, hx => by
     simp only [Pattern.substBEVarAt_app, evalAux_app]
     congr 1
@@ -684,7 +685,7 @@ private theorem evalListAux_insertBEVarAt {sig : Signature.{u}} (M : Model sig)
       x ∉ args.fvEV s' →
       evalListAux M ρ (insertBEnvAt exPre (some c) benvE) benvS args =
         evalListAux M (ρ.updateEV x c) benvE benvS (PatternList.substBEVarAt exPre (.fevar x) args)
-  | _, _, _, _, _, _, .nil, _ => rfl
+  | _, _, _, _, _, _, .nil, _ => by rfl
   | exPre, _, _, _, benvE, benvS, .cons φ φs, hx => by
     simp only [PatternList.fvEV_cons, Set.mem_union, not_or] at hx
     exact congrArg₂ (HList.hcons (F := fun s ↦ Set (M.carrier s)))
@@ -704,7 +705,7 @@ private theorem evalAux_insertBSVarAt {sig : Signature.{u}} (M : Model sig) (ρ 
       X ∉ φ.fvSV s' →
       evalAux M ρ benvE (insertBEnvAt muPre (some A) benvS) φ =
         evalAux M (ρ.updateSV X A) benvE benvS (Pattern.substBSVarAt muPre (.fsvar X) φ)
-  | _, _, _, _, _, _, .fevar _, _ => rfl
+  | _, _, _, _, _, _, .fevar _, _ => by rfl
   | muPre, _, _, s, _, _, .fsvar Y, hX => by
     simp only [Pattern.substBSVarAt_fsvar, evalAux_fsvar]
     dsimp [Valuation.updateSV]
@@ -713,9 +714,9 @@ private theorem evalAux_insertBSVarAt {sig : Signature.{u}} (M : Model sig) (ρ 
       cases hs
       exact False.elim (hX ⟨rfl, hYX.symm⟩)
     · rfl
-  | _, _, _, _, _, _, .bevar _, _ => rfl
+  | _, _, _, _, _, _, .bevar _, _ => by rfl
   | muPre, _, _, _, _, _, .bsvar i, _ => by
-    dsimp [insertBEnvAt]
+    dsimp [evalAux, insertBEnvAt]
     conv in Pattern.substBSVarAt _ _ _ => whnf
     cases splitInMid muPre i with
     | inl h =>
@@ -756,7 +757,7 @@ private theorem evalListAux_insertBSVarAt {sig : Signature.{u}} (M : Model sig)
       X ∉ args.fvSV s' →
       evalListAux M ρ benvE (insertBEnvAt muPre (some A) benvS) args =
         evalListAux M (ρ.updateSV X A) benvE benvS (PatternList.substBSVarAt muPre (.fsvar X) args)
-  | _, _, _, _, _, _, .nil, _ => rfl
+  | _, _, _, _, _, _, .nil, _ => by rfl
   | muPre, _, _, _, benvE, benvS, .cons φ φs, hX => by
     simp only [PatternList.fvSV_cons, Set.mem_union, not_or] at hX
     exact congrArg₂ (HList.hcons (F := fun s ↦ Set (M.carrier s)))
@@ -818,36 +819,34 @@ mutual
 
 /-- Structural evaluation `evalAux` depends on the valuation `ρ` only at free element and set
 variables actually occurring in `φ`. -/
-theorem evalAux_congr_on_fv {sig : Signature.{u}} (M : Model sig) {ρ₁ ρ₂ : Valuation sig M} :
-    {ex mu : List sig.Sorts} → {s : sig.Sorts} →
-      (benvE : ∀ r, In r ex → Option (M.carrier r)) →
-      (benvS : ∀ r, In r mu → Option (Set (M.carrier r))) →
-      (φ : Pattern sig ex mu s) →
-      (∀ r (x : sig.EV r), x ∈ φ.fvEV r → ρ₁.evarVal r x = ρ₂.evarVal r x) →
-      (∀ r (X : sig.SV r), X ∈ φ.fvSV r → ρ₁.svarVal r X = ρ₂.svarVal r X) →
-      evalAux M ρ₁ benvE benvS φ = evalAux M ρ₂ benvE benvS φ
-  | _, _, s, _, _, .fevar x, hEV, _ =>
-      congrArg singleton (hEV s x (Pattern.mem_fvEV_fevar_self x))
-  | _, _, s, _, _, .fsvar X, _, hSV =>
-      hSV s X (Pattern.mem_fvSV_fsvar_self X)
-  | _, _, _, _, _, .bevar _, _, _ => rfl
-  | _, _, _, _, _, .bsvar _, _, _ => rfl
-  | _, _, _, benvE, benvS, .app σ args, hEV, hSV =>
-      congrArg (M.appExt σ) (evalListAux_congr_on_fv M benvE benvS args hEV hSV)
-  | _, _, _, benvE, benvS, .not φ, hEV, hSV =>
-      congrArg compl (evalAux_congr_on_fv M benvE benvS φ hEV hSV)
-  | _, _, _, benvE, benvS, .and φ₁ φ₂, hEV, hSV =>
-      congrArg₂ (· ∩ ·)
+theorem evalAux_congr_on_fv {sig : Signature.{u}} (M : Model sig) {ρ₁ ρ₂ : Valuation sig M}
+    {ex mu : List sig.Sorts} {s : sig.Sorts}
+    (benvE : ∀ r, In r ex → Option (M.carrier r))
+    (benvS : ∀ r, In r mu → Option (Set (M.carrier r)))
+    (φ : Pattern sig ex mu s)
+    (hEV : ∀ r (x : sig.EV r), x ∈ φ.fvEV r → ρ₁.evarVal r x = ρ₂.evarVal r x)
+    (hSV : ∀ r (X : sig.SV r), X ∈ φ.fvSV r → ρ₁.svarVal r X = ρ₂.svarVal r X) :
+    evalAux M ρ₁ benvE benvS φ = evalAux M ρ₂ benvE benvS φ := by
+  match φ with
+  | .fevar x => exact congrArg singleton (hEV s x (Pattern.mem_fvEV_fevar_self x))
+  | .fsvar X => exact hSV s X (Pattern.mem_fvSV_fsvar_self X)
+  | .bevar _ => rfl
+  | .bsvar _ => rfl
+  | .app σ args =>
+      exact congrArg (M.appExt σ) (evalListAux_congr_on_fv M benvE benvS args hEV hSV)
+  | .not φ => exact congrArg compl (evalAux_congr_on_fv M benvE benvS φ hEV hSV)
+  | .and φ₁ φ₂ =>
+      exact congrArg₂ (· ∩ ·)
         (evalAux_congr_on_fv M benvE benvS φ₁
           (fun r x hx ↦ hEV r x (Set.mem_union_left _ hx))
           (fun r X hX ↦ hSV r X (Set.mem_union_left _ hX)))
         (evalAux_congr_on_fv M benvE benvS φ₂
           (fun r x hx ↦ hEV r x (Set.mem_union_right _ hx))
           (fun r X hX ↦ hSV r X (Set.mem_union_right _ hX)))
-  | _, _, _, benvE, benvS, .exists_ _ φ, hEV, hSV =>
-      Set.iUnion_congr fun c ↦
+  | .exists_ _ φ =>
+      exact Set.iUnion_congr fun c ↦
         evalAux_congr_on_fv M (consBEnv (some c) benvE) benvS φ hEV hSV
-  | _, _, _, benvE, benvS, .mu φ, hEV, hSV => by
+  | .mu φ =>
       simp only [evalAux_mu]
       congr 1
       funext A
@@ -855,16 +854,17 @@ theorem evalAux_congr_on_fv {sig : Signature.{u}} (M : Model sig) {ρ₁ ρ₂ :
 
 /-- Structural evaluation `evalListAux` depends on `ρ` only at free variables occurring in
 `args`. -/
-theorem evalListAux_congr_on_fv {sig : Signature.{u}} (M : Model sig) {ρ₁ ρ₂ : Valuation sig M} :
-    {ex mu xs : List sig.Sorts} →
-      (benvE : ∀ r, In r ex → Option (M.carrier r)) →
-      (benvS : ∀ r, In r mu → Option (Set (M.carrier r))) →
-      (args : PatternList sig ex mu xs) →
-      (∀ r (x : sig.EV r), x ∈ args.fvEV r → ρ₁.evarVal r x = ρ₂.evarVal r x) →
-      (∀ r (X : sig.SV r), X ∈ args.fvSV r → ρ₁.svarVal r X = ρ₂.svarVal r X) →
-      evalListAux M ρ₁ benvE benvS args = evalListAux M ρ₂ benvE benvS args
-  | _, _, _, _, _, .nil, _, _ => rfl
-  | _, _, _, benvE, benvS, .cons φ φs, hEV, hSV => by
+theorem evalListAux_congr_on_fv {sig : Signature.{u}} (M : Model sig) {ρ₁ ρ₂ : Valuation sig M}
+    {ex mu xs : List sig.Sorts}
+    (benvE : ∀ r, In r ex → Option (M.carrier r))
+    (benvS : ∀ r, In r mu → Option (Set (M.carrier r)))
+    (args : PatternList sig ex mu xs)
+    (hEV : ∀ r (x : sig.EV r), x ∈ args.fvEV r → ρ₁.evarVal r x = ρ₂.evarVal r x)
+    (hSV : ∀ r (X : sig.SV r), X ∈ args.fvSV r → ρ₁.svarVal r X = ρ₂.svarVal r X) :
+    evalListAux M ρ₁ benvE benvS args = evalListAux M ρ₂ benvE benvS args := by
+  match args with
+  | .nil => rfl
+  | .cons φ φs =>
       simp only [evalListAux_cons]
       rw [evalAux_congr_on_fv M benvE benvS φ
           (fun r x hx ↦ hEV r x (Set.mem_union_left _ hx))
@@ -893,13 +893,13 @@ abbrev Theory (sig : Signature.{u}) : Type u :=
 
 /-- A closed-environment pattern `φ` of sort `s` holds in model `M` ($M \models \varphi$) when
 `eval M ρ φ = Set.univ` for every variable valuation `ρ`. -/
-def SatisfiesPattern {sig : Signature.{u}} (M : Model sig) {s : sig.Sorts}
+@[expose] def SatisfiesPattern {sig : Signature.{u}} (M : Model sig) {s : sig.Sorts}
     (φ : Pattern sig [] [] s) : Prop :=
   ∀ ρ : Valuation sig M, eval M ρ φ = Set.univ
 
 /-- Model `M` satisfies (validates) a theory `Γ` ($M \models \Gamma$) when every axiom pattern in
 `Γ` holds in `M`. -/
-def SatisfiesTheory {sig : Signature.{u}} (M : Model sig) (Γ : Theory sig) : Prop :=
+@[expose] def SatisfiesTheory {sig : Signature.{u}} (M : Model sig) (Γ : Theory sig) : Prop :=
   ∀ p ∈ Γ, SatisfiesPattern M p.2
 
 section SatisfactionAPI
@@ -933,6 +933,7 @@ theorem satisfiesTheory_iff {Γ : Theory sig} :
 /-- Every model satisfies the empty theory. -/
 @[simp] theorem satisfiesTheory_empty (M : Model sig) :
     SatisfiesTheory M (∅ : Theory sig) := by
+  change ∀ p ∈ (∅ : Theory sig), SatisfiesPattern M p.2
   intro _ hp
   exact False.elim hp
 
@@ -940,13 +941,13 @@ theorem satisfiesTheory_iff {Γ : Theory sig} :
 @[simp] theorem satisfiesTheory_singleton (M : Model sig)
     (p : (s : sig.Sorts) × Pattern sig [] [] s) :
     SatisfiesTheory M ({p} : Theory sig) ↔ SatisfiesPattern M p.2 := by
-  simp [SatisfiesTheory]
+  simp [satisfiesTheory_iff (M := M)]
 
 /-- Satisfaction of `insert p Γ` splits into satisfaction of `p.2` and satisfaction of `Γ`. -/
 @[simp] theorem satisfiesTheory_insert (M : Model sig)
     (p : (s : sig.Sorts) × Pattern sig [] [] s) (Γ : Theory sig) :
     SatisfiesTheory M (insert p Γ) ↔ SatisfiesPattern M p.2 ∧ SatisfiesTheory M Γ := by
-  simp [SatisfiesTheory]
+  simp [satisfiesTheory_iff (M := M)]
 
 /-- A model satisfies the union of two theories if and only if it satisfies each constituent
 theory. -/
@@ -971,7 +972,7 @@ end SatisfactionAPI
 /-- Standard arithmetic model for `lnExampleSignature` interpreting `nat` as `ℕ`, `bool` as `Bool`,
 `isZero` as the singleton zero-test `{decide (n = 0)}`, and `plus` as singleton addition
 `{n + m}`. -/
-def lnExampleModel : Model lnExampleSignature where
+@[expose] def lnExampleModel : Model lnExampleSignature where
   carrier
     | .nat => ℕ
     | .bool => Bool
@@ -984,7 +985,7 @@ def lnExampleModel : Model lnExampleSignature where
 
 /-- Canonical default variable valuation in `lnExampleModel` mapping element variables to `0` /
 `true` and set variables to `∅`. -/
-def lnExampleValuation : Valuation lnExampleSignature lnExampleModel where
+@[expose] def lnExampleValuation : Valuation lnExampleSignature lnExampleModel where
   evarVal
     | .nat, _ => (0 : ℕ)
     | .bool, _ => true

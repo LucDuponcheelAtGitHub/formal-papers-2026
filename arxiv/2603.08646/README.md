@@ -1,5 +1,7 @@
 # On the Expressive Power of Inquisitive Team Logic and Inquisitive First-Order Logic (`arXiv:2603.08646v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following formalization notes record mathematical discrepancies observed in the compiled v2 source `Kontinen_Ciardelli_revised.tex` (`arXiv:2603.08646v2`, EPTCS 447, 2026) together with compiling counterexamples and amended bounds in Lean 4.

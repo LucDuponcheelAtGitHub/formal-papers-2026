@@ -66,7 +66,7 @@ together with graph-Laplacian, Schatten-norm, and design-covariance APIs.
 None in this module (`arXiv:2601.17145v3`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,10 +80,10 @@ section BasicVectors
 variable {ι : Type*}
 
 /-- Constant all-ones vector on an index type. -/
-def onesVec (ι : Type*) : ι → ℝ := fun _ ↦ (1 : ℝ)
+@[expose] def onesVec (ι : Type*) : ι → ℝ := fun _ ↦ (1 : ℝ)
 
 /-- Constant all-ones matrix `1 1ᵀ`. -/
-def onesMatrix (ι : Type*) : Matrix ι ι ℝ := Matrix.of fun _ _ ↦ (1 : ℝ)
+@[expose] def onesMatrix (ι : Type*) : Matrix ι ι ℝ := Matrix.of fun _ _ ↦ (1 : ℝ)
 
 @[simp]
 theorem onesVec_apply (i : ι) : onesVec ι i = 1 := by
@@ -126,19 +126,19 @@ section GraphLaplacian
 variable {ι : Type*} [Fintype ι]
 
 /-- Weighted vertex degree `d_i = ∑_j W_{ij}`. -/
-def weightedDegree (W : Matrix ι ι ℝ) (i : ι) : ℝ := ∑ j, W i j
+@[expose] def weightedDegree (W : Matrix ι ι ℝ) (i : ι) : ℝ := ∑ j, W i j
 
 /-- Undirected weighted graph Laplacian `L = D - W`. -/
-def weightedLaplacian [DecidableEq ι] (W : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+@[expose] def weightedLaplacian [DecidableEq ι] (W : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Matrix.diagonal (weightedDegree W) - W
 
 /-- Standing conditions for an undirected weighted graph with nonnegative weights and no
 self-loops. -/
-def IsWeightedGraph (W : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsWeightedGraph (W : Matrix ι ι ℝ) : Prop :=
   W.IsSymm ∧ (∀ i j, 0 ≤ W i j) ∧ (∀ i, W i i = 0)
 
 /-- The unweighted support graph of a weighted graph has edges where `0 < W i j`. -/
-def supportGraph (W : Matrix ι ι ℝ) (hW : IsWeightedGraph W) : SimpleGraph ι where
+@[expose] def supportGraph (W : Matrix ι ι ℝ) (hW : IsWeightedGraph W) : SimpleGraph ι where
   Adj i j := 0 < W i j
   symm := ⟨fun i j hij ↦ by
     have hsym : W j i = W i j := by
@@ -201,7 +201,7 @@ theorem weightedLaplacian_mulVec_one [DecidableEq ι] (W : Matrix ι ι ℝ) :
   simp [weightedDegree, Matrix.mulVec, dotProduct]
 
 /-- Connected Laplacian predicate: `L` is PSD and its kernel is precisely the constant vectors. -/
-def IsConnectedLaplacian (L : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsConnectedLaplacian (L : Matrix ι ι ℝ) : Prop :=
   L.PosSemidef ∧ ∀ g : ι → ℝ, L *ᵥ g = 0 ↔ ∃ c : ℝ, g = fun _ ↦ c
 
 /-- A weighted graph whose positive-weight support graph is connected has a connected
@@ -338,7 +338,7 @@ theorem sqrt_mul_sqrt_pseudoInverse {L : Matrix ι ι ℝ} (hL : L.PosSemidef) :
   · rw [← Real.sqrt_mul hx0, mul_inv_cancel₀ hpos.ne', Real.sqrt_one]
 
 /-- Orthogonal projection `I - L L†` onto `ker(L)`. -/
-def kernelProj (L : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+@[expose] def kernelProj (L : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   1 - L * L.covariancePseudoInverse
 
 /-- Definitional equation for `kernelProj`. -/
@@ -459,13 +459,13 @@ section PotentialOutcomes
 variable {ι : Type*}
 
 /-- Binary treatment vector predicate: `z_i ∈ {0, 1}` for all units `i`. -/
-def IsBinaryVec (z : ι → ℝ) : Prop := ∀ i, z i = 0 ∨ z i = 1
+@[expose] def IsBinaryVec (z : ι → ℝ) : Prop := ∀ i, z i = 0 ∨ z i = 1
 
 /-- Rademacher assignment vector predicate: `x_i ∈ {-1, 1}` for all units `i`. -/
-def IsRademacherVec (x : ι → ℝ) : Prop := ∀ i, x i = -1 ∨ x i = 1
+@[expose] def IsRademacherVec (x : ι → ℝ) : Prop := ∀ i, x i = -1 ∨ x i = 1
 
 /-- Affine map `x = 2z - 1` sending `{0, 1}ⁿ` to `{-1, 1}ⁿ`. -/
-def binaryToRademacher (z : ι → ℝ) : ι → ℝ := fun i ↦ 2 * z i - 1
+@[expose] def binaryToRademacher (z : ι → ℝ) : ι → ℝ := fun i ↦ 2 * z i - 1
 
 /-- `binaryToRademacher` maps binary vectors to Rademacher vectors. -/
 theorem isRademacherVec_binaryToRademacher {z : ι → ℝ} (hz : IsBinaryVec z) :
@@ -476,31 +476,31 @@ theorem isRademacherVec_binaryToRademacher {z : ι → ℝ} (hz : IsBinaryVec z)
   · right; simp [binaryToRademacher, h]; norm_num
 
 /-- Generalized `(η, K)`-homophily: `gᵀ K g ≤ η` (Section 2.1, Remark 2; Appendix C.1, Remark 6). -/
-def IsKernelHomophilous [Fintype ι] (K : Matrix ι ι ℝ) (η : ℝ) (g : ι → ℝ) : Prop :=
+@[expose] def IsKernelHomophilous [Fintype ι] (K : Matrix ι ι ℝ) (η : ℝ) (g : ι → ℝ) : Prop :=
   dotProduct g (K *ᵥ g) ≤ η
 
 /-- `η`-homophily with respect to a graph Laplacian `L`: `gᵀ L g ≤ η`
 (Definition `m-homophily`). -/
-def IsHomophilous [Fintype ι] (L : Matrix ι ι ℝ) (η : ℝ) (g : ι → ℝ) : Prop :=
+@[expose] def IsHomophilous [Fintype ι] (L : Matrix ι ι ℝ) (η : ℝ) (g : ι → ℝ) : Prop :=
   IsKernelHomophilous L η g
 
 /-- Generalized `(γ, K)`-interference: `s(z)ᵀ K† s(z) ≤ γ` for all binary assignments `z`. -/
-def IsKernelInterferent [Fintype ι] [DecidableEq ι] (K : Matrix ι ι ℝ) (γ : ℝ)
+@[expose] def IsKernelInterferent [Fintype ι] [DecidableEq ι] (K : Matrix ι ι ℝ) (γ : ℝ)
     (s : (ι → ℝ) → ι → ℝ) : Prop :=
   ∀ z : ι → ℝ, IsBinaryVec z → dotProduct (s z) (K.covariancePseudoInverse *ᵥ s z) ≤ γ
 
 /-- `γ`-interference with respect to a graph Laplacian `L`: `s(z)ᵀ L† s(z) ≤ γ` for all
 `z ∈ {0, 1}ⁿ` (Definition `gamma-interference`). -/
-def IsInterferent [Fintype ι] [DecidableEq ι] (L : Matrix ι ι ℝ) (γ : ℝ)
+@[expose] def IsInterferent [Fintype ι] [DecidableEq ι] (L : Matrix ι ι ℝ) (γ : ℝ)
     (s : (ι → ℝ) → ι → ℝ) : Prop :=
   IsKernelInterferent L γ s
 
 /-- Potential outcomes model `Y_i(z) = α_i + φ_i z_i + s_i(z)` (`potential_outcome_model`). -/
-def potentialOutcome (α φ : ι → ℝ) (s : (ι → ℝ) → ι → ℝ) (z : ι → ℝ) : ι → ℝ :=
+@[expose] def potentialOutcome (α φ : ι → ℝ) (s : (ι → ℝ) → ι → ℝ) (z : ι → ℝ) : ι → ℝ :=
   fun i ↦ α i + φ i * z i + s z i
 
 /-- Global Average Treatment Effect (GATE) `τ = (1/n) ⟨1, Y(1) - Y(0)⟩` (Definition `def:gate`). -/
-def gate [Fintype ι] (α φ : ι → ℝ) (s : (ι → ℝ) → ι → ℝ) : ℝ :=
+@[expose] def gate [Fintype ι] (α φ : ι → ℝ) (s : (ι → ℝ) → ι → ℝ) : ℝ :=
   (1 / (Fintype.card ι : ℝ)) *
     dotProduct (onesVec ι) (potentialOutcome α φ s (onesVec ι) - potentialOutcome α φ s 0)
 
@@ -516,19 +516,19 @@ theorem gate_eq_mean_phi [Fintype ι] (α φ : ι → ℝ) (s : (ι → ℝ) →
   ring
 
 /-- Weight vector `z / (pn) - (1 - z) / ((1 - p)n)` for the vanilla Horvitz--Thompson estimator. -/
-def horvitzThompsonWeights [Fintype ι] (p : ℝ) (z : ι → ℝ) : ι → ℝ :=
+@[expose] def horvitzThompsonWeights [Fintype ι] (p : ℝ) (z : ι → ℝ) : ι → ℝ :=
   fun i ↦ z i / (p * (Fintype.card ι : ℝ)) - (1 - z i) / ((1 - p) * (Fintype.card ι : ℝ))
 
 /-- Vanilla Horvitz--Thompson GATE estimator `τ̂ = ⟨Y, z / (pn) - (1 - z) / ((1 - p)n)⟩`. -/
-def horvitzThompsonEst [Fintype ι] (p : ℝ) (z Y : ι → ℝ) : ℝ :=
+@[expose] def horvitzThompsonEst [Fintype ι] (p : ℝ) (z Y : ι → ℝ) : ℝ :=
   dotProduct Y (horvitzThompsonWeights p z)
 
 /-- Weight vector `z / n₁ - (1 - z) / n₀` for the Difference-in-Means estimator. -/
-def diffInMeansWeights (n₁ n₀ : ℝ) (z : ι → ℝ) : ι → ℝ :=
+@[expose] def diffInMeansWeights (n₁ n₀ : ℝ) (z : ι → ℝ) : ι → ℝ :=
   fun i ↦ z i / n₁ - (1 - z i) / n₀
 
 /-- Difference-in-Means GATE estimator `τ̂_DiM = ⟨Y, z / n₁ - (1 - z) / n₀⟩`. -/
-def diffInMeansEst [Fintype ι] (n₁ n₀ : ℝ) (z Y : ι → ℝ) : ℝ :=
+@[expose] def diffInMeansEst [Fintype ι] (n₁ n₀ : ℝ) (z Y : ι → ℝ) : ℝ :=
   dotProduct Y (diffInMeansWeights n₁ n₀ z)
 
 /-- Exact Horvitz--Thompson estimation error decomposition in terms of the centered Rademacher
@@ -596,7 +596,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Unified Schatten `q`-norm (`1 ≤ q ≤ ∞`) of a real square matrix, defined directly via
 `TauCeti.UnitarilyInvariantSeminorm.schatten`. -/
-def matrixSchattenNorm (q : ℝ≥0∞) [Fact (1 ≤ q)] (A : Matrix ι ι ℝ) : ℝ :=
+@[expose] def matrixSchattenNorm (q : ℝ≥0∞) [Fact (1 ≤ q)] (A : Matrix ι ι ℝ) : ℝ :=
   TauCeti.UnitarilyInvariantSeminorm.schatten ℝ (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι) q
     A.toEuclideanLin
 
@@ -824,11 +824,11 @@ variable {Ω ι : Type*} [MeasurableSpace Ω]
 
 /-- Covariance matrix `Cov(x)` of a random vector `x : Ω → ι → ℝ`, defined directly via
 `TauCeti.covMatrix`. -/
-def designCovMatrix (P : Measure Ω) (x : Ω → ι → ℝ) : Matrix ι ι ℝ :=
+@[expose] def designCovMatrix (P : Measure Ω) (x : Ω → ι → ℝ) : Matrix ι ι ℝ :=
   TauCeti.covMatrix (P.map fun ω ↦ WithLp.toLp 2 (x ω))
 
 /-- Uncentered second-moment matrix `𝔼[x xᵀ]` of a random vector `x : Ω → ι → ℝ`. -/
-def secondMomentMatrix (P : Measure Ω) (x : Ω → ι → ℝ) : Matrix ι ι ℝ :=
+@[expose] def secondMomentMatrix (P : Measure Ω) (x : Ω → ι → ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ ∫ ω, x ω i * x ω j ∂P
 
 /-- Coordinatewise entry formula for `designCovMatrix`. -/

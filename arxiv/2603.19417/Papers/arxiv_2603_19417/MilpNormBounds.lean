@@ -11,15 +11,17 @@ module
 
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Topology.EMetricSpace.Lipschitz
-public import Papers.arxiv_2603_19417.Defs
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Papers.arxiv_2603_19417.Defs
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 /-!
@@ -60,14 +62,14 @@ under standard Lean axioms.
 - `main.tex` Section 2.3.2 (lines 746--750): `piLpBlockDiagCLM`,
   `opNorm_piLp_blockDiag_eq_fold_max`, `opNorm_piLp_blockDiag_eq_sup`,
   `opNorm_piLp_blockDiag_reindex`, `opNorm_comp_piLpBlockDiag_linearIsometryEquiv`.
-- `main.tex` `\label{eq: contribution}` (lines 752--756): `nodalGram`, `nodalGram_isHermitian`,
+- `main.tex` Eq. (15) (lines 752--756): `nodalGram`, `nodalGram_isHermitian`,
   `nodalGram_posSemidef`, `nodalContribution`, `nodalVerticalOp`,
   `nodalBlock_opNorm_eq_contribution`.
-- `main.tex` Section 2.3.2 item 2 (line 757) and `\label{eq: two_block_reformulation_constraint}`,
-  `\label{eq: substitute_2block_edge}` (lines 559--560, 590): `subdivVerticalOp`,
-  `subdivNegVerticalOp`, `subdivBlock_opNorm_le_sqrt_two`, `subdivBlock_opNorm_eq_sqrt_two`,
-  `subdivNegBlock_opNorm_le_sqrt_two`, `subdivNegBlock_opNorm_eq_sqrt_two`.
-- `main.tex` `\label{eq: surrogate}` (lines 793--797): `nodalContribution_le_sqrt_sum_opNorm_sq`,
+- `main.tex` Section 2.3.2 item 2 (line 757) and Eqs. (10)--(11) (lines 559--560, 590):
+  `subdivVerticalOp`, `subdivNegVerticalOp`, `subdivBlock_opNorm_le_sqrt_two`,
+  `subdivBlock_opNorm_eq_sqrt_two`, `subdivNegBlock_opNorm_le_sqrt_two`,
+  `subdivNegBlock_opNorm_eq_sqrt_two`.
+- `main.tex` Eq. (18) (lines 793--797): `nodalContribution_le_sqrt_sum_opNorm_sq`,
   `sqrt_sum_opNorm_sq_le_sqrt_sum_frobenius_sq`, `nodalContribution_le_sqrt_sum_frobenius_sq`.
 - `main.tex` Remark 2, Objective Components (line 814): `piLpSeparableSum`,
   `differentiable_piLpSeparableSum`, `gradient_piLpSeparableSum`,

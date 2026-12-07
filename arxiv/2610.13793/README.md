@@ -1,5 +1,7 @@
 # Analysis of an inexact Schwarz domain decomposition method in 3D (`arXiv:2610.13793`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nibedita Ghosh's preprint *Analysis of an inexact Schwarz domain decomposition method in 3D* (`arXiv:2610.13793`).
 
 ## Formalization Notes
@@ -47,7 +49,7 @@ In `Papers/arxiv_2610_13793/KernelPositivity.lean`, `\label{thm:main}` is proved
 - **Title**: Analysis of an inexact Schwarz domain decomposition method in 3D
 - **Author**: Nibedita Ghosh (Institute for Geometry and Practical Mathematics, RWTH Aachen University)
 - **Original Copyright**: Copyright © 2026 Nibedita Ghosh (the author, retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2610.13793](https://arxiv.org/abs/2610.13793) (`arXiv:2610.13793`, journal tag `arXiv math.NA (2026)`, publication date `2026-10-09`; note the arXiv source metadata records `arXiv:2610.13793` without a separate `vN` revision tag or DOI)
+- **Source**: [https://arxiv.org/abs/2610.13793](https://arxiv.org/abs/2610.13793) (`arXiv:2610.13793v1`, journal tag `arXiv math.NA (2026)`, publication date `2026-10-09`; note the arXiv source metadata records `arXiv:2610.13793` without a separate `vN` revision tag or DOI)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source preprint and adapted material are provided "as-is" and without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2610_13793.lean`, `Papers/arxiv_2610_13793/*.lean`), and `README.md` are an AI-generated formalization adapted from Nibedita Ghosh's preprint `arXiv:2610.13793`, translating and formalizing the mathematical definitions, statements, and proofs into Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.

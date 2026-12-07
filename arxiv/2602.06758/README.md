@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2602.06758v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *The infimum values of three probability functions for the Laplace
 distribution and the student's $t$ distribution* by Rong-Sheng Hu, Ze-Chun Hu, Zhen Huang, and
 Mu-Xuan Li (`arXiv:2602.06758v1`, manuscript dated 2026-02-06).

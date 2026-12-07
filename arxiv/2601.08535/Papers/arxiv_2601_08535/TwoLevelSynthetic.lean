@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ Formalizes the Section IV Model 2 synthetic two-level distribution
 (`main.tex`, lines 285–292), zero two-level oracle error vs.
 positive one-level oracle error and expected gain (eq. (26)), and
 conditional MSE counterexamples refuting the unscaled bound of Section VI-F, eq. (51)
-(lines 593–601) in Balasundaram & Thangaraj (`arXiv:2601.08535v1`), on
+(lines 593–601) in Balasundaram & Thangaraj (`arXiv:2601.08535v2`), on
 `EuclideanSpace ℝ (Fin d)` / `Convex.probSimplex (Fin d)` / `Convex.probSimplexInt (Fin d)`
 under standard Lean axioms.
 

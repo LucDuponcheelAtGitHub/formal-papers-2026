@@ -60,11 +60,11 @@ conduction (`arXiv:2606.12786`, Section 3):
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{definition:A-2}` (L1099–1120): `memoryDomain`, `memoryOp`, component accessors.
-  - `\label{dissipative-2}` (L1139–1157): `re_inner_memoryOp`,
+  - `eq. (149)` (L1099–1120): `memoryDomain`, `memoryOp`, component accessors.
+  - `Lemma 3.4` (L1139–1157): `re_inner_memoryOp`,
     `re_inner_memoryOp_eq_integral_deriv`, `re_inner_memoryOp_le`, `re_inner_memoryOp_nonpos`,
     `isDissipative_memoryOp`.
-  - `\label{Resolvent equations-2}` (L1415–1428): `memory_resolvent_imag_eq_iff`.
+  - `eq. (187)` (L1415–1428): `memory_resolvent_imag_eq_iff`.
 -/
 
 public section
@@ -144,7 +144,7 @@ private def memoryDomainPred (p : BridgeParameters) (mk : MemoryKernel p)
   (∃ ζ : HistorySpace p mk, pastHistoryPrimitive mk.hg ζ = U.η)
 
 /-- Domain $\mathcal{D}(\mathcal{A}_2) \subset \mathcal{H}_2$ of the viscoelastic suspension bridge
-operator (`\eqref{definition:A-2}`). -/
+operator (`eq. (149)`). -/
 def memoryDomain (p : BridgeParameters) (mk : MemoryKernel p) :
     Submodule ℂ (MemoryPhaseSpace p mk) where
   carrier := {U | memoryDomainPred p mk U}
@@ -216,8 +216,7 @@ theorem mem_memoryDomain_iff (p : BridgeParameters) (mk : MemoryKernel p)
         (mk.bTilde : ℂ) • U.ψ.deriv +
           (pastHistoryIntegralCLM mk.hg.integrableOn mk.hg.ae_nonneg_Ioi U.η).deriv) ∧
       (∃ qW : H1Interval p.L, W12Complex.value qW = U.q) ∧
-      (∃ ζ : HistorySpace p mk, pastHistoryPrimitive mk.hg ζ = U.η) := by
-  rfl
+      (∃ ζ : HistorySpace p mk, pastHistoryPrimitive mk.hg ζ = U.η) := by rfl
 
 private def memLiftH1ZeroMeanGrad {M : Type*} [AddCommGroup M] [Module ℂ M] {L : ℝ}
     (f : M →ₗ[ℂ] L2Interval L) (hmem : ∀ x, f x ∈ zeroMeanL2Submodule 0 L)
@@ -380,7 +379,7 @@ private lemma memoryOp_Φ_mem {p : BridgeParameters} {mk : MemoryKernel p}
 
 /-- The unbounded complex-linear operator $\mathcal{A}_2 : \mathcal{D}(\mathcal{A}_2) \subset
 \mathcal{H}_2 \to \mathcal{H}_2$ for the viscoelastic thermoelastic suspension bridge system
-(`\eqref{definition:A-2}`). -/
+(`eq. (149)`). -/
 def memoryOp (p : BridgeParameters) (mk : MemoryKernel p) :
     MemoryPhaseSpace p mk →ₗ.[ℂ] MemoryPhaseSpace p mk where
   domain := memoryDomain p mk
@@ -495,8 +494,7 @@ theorem mem_memoryOp_domain_iff (p : BridgeParameters) (mk : MemoryKernel p)
         (mk.bTilde : ℂ) • U.ψ.deriv +
           (pastHistoryIntegralCLM mk.hg.integrableOn mk.hg.ae_nonneg_Ioi U.η).deriv) ∧
       (∃ qW : H1Interval p.L, W12Complex.value qW = U.q) ∧
-      (∃ ζ : HistorySpace p mk, pastHistoryPrimitive mk.hg ζ = U.η) := by
-  rfl
+      (∃ ζ : HistorySpace p mk, pastHistoryPrimitive mk.hg ζ = U.η) := by rfl
 
 /-! ### Canonical Domain Sobolev and Past-History Extractors -/
 
@@ -722,7 +720,7 @@ private lemma mem_inv_smul_sub_eq_iff {E : Type*} [AddCommGroup E] [Module ℂ E
 
 /-- Exact equivalence between the imaginary-axis resolvent equation
 $(i\lambda I - \mathcal{A}_2) U = F$ and the nine coupled component equations
-(`\eqref{Resolvent equations-2}`). -/
+(`eq. (187)`). -/
 theorem memory_resolvent_imag_eq_iff (p : BridgeParameters) (mk : MemoryKernel p) (lam : ℝ)
     (U : (memoryOp p mk).domain) (F : MemoryPhaseSpace p mk) :
     ((lam : ℂ) * Complex.I) • (U : MemoryPhaseSpace p mk) - memoryOp p mk U = F ↔

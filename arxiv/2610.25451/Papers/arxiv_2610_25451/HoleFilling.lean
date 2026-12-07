@@ -23,7 +23,7 @@ Jordan domain (`ProbabilityTheory.IsHexJordanDomain`).
 
 ## Main declarations
 
-- `selectedComponents`, `selectedComponentCount`, `voronoiUnion`,
+- `mem_primalComp_self`, `selectedComponents`, `selectedComponentCount`, `voronoiUnion`,
   `isConnected_voronoiUnion_of_mem_selectedComponents`,
   `voronoiUnion_disjoint_of_mem_selectedComponents`,
   `natCard_connectedComponents_voronoiUnion_eq`: primal connected components $c$ of the selected
@@ -47,7 +47,7 @@ Jordan domain (`ProbabilityTheory.IsHexJordanDomain`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_25451
 
@@ -120,7 +120,7 @@ noncomputable def selectedComponentCount (R : Finset (ℤ × ℤ)) : ℕ :=
   (selectedComponents (R.image staggeredToTri)).card
 
 theorem selectedComponentCount_def (R : Finset (ℤ × ℤ)) :
-    selectedComponentCount R = (selectedComponents (R.image staggeredToTri)).card := rfl
+    selectedComponentCount R = (selectedComponents (R.image staggeredToTri)).card := by rfl
 
 theorem mem_selectedComponents_iff {D C : Finset (ℤ × ℤ)} :
     C ∈ selectedComponents D ↔ ∃ v ∈ D, ProbabilityTheory.primalComp D v = C := by
@@ -169,7 +169,7 @@ def voronoiUnion (D : Finset (ℤ × ℤ)) : Set ℂ :=
   ⋃ v ∈ D, ProbabilityTheory.triangularVoronoiCell 1 v
 
 theorem voronoiUnion_def (D : Finset (ℤ × ℤ)) :
-    voronoiUnion D = ⋃ v ∈ D, ProbabilityTheory.triangularVoronoiCell 1 v := rfl
+    voronoiUnion D = ⋃ v ∈ D, ProbabilityTheory.triangularVoronoiCell 1 v := by rfl
 
 theorem voronoiUnion_mono {A B : Finset (ℤ × ℤ)} (hAB : A ⊆ B) :
     voronoiUnion A ⊆ voronoiUnion B := by
@@ -339,6 +339,11 @@ def boundingBox (D : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :=
   (Finset.Icc (-(boundRadius D : ℤ)) (boundRadius D)) ×ˢ
     (Finset.Icc (-(boundRadius D : ℤ)) (boundRadius D))
 
+theorem boundingBox_def (D : Finset (ℤ × ℤ)) :
+    boundingBox D =
+      (Finset.Icc (-(boundRadius D : ℤ)) (boundRadius D)) ×ˢ
+        (Finset.Icc (-(boundRadius D : ℤ)) (boundRadius D)) := by rfl
+
 /-- Outer corner anchor of `boundingBox D`. -/
 def farAnchor (D : Finset (ℤ × ℤ)) : ℤ × ℤ :=
   ((boundRadius D : ℤ), (boundRadius D : ℤ))
@@ -405,7 +410,7 @@ noncomputable def outerCompl (D S : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :
   ProbabilityTheory.primalComp (boundingBox D \ S) (farAnchor D)
 
 theorem outerCompl_def (D S : Finset (ℤ × ℤ)) :
-    outerCompl D S = ProbabilityTheory.primalComp (boundingBox D \ S) (farAnchor D) := rfl
+    outerCompl D S = ProbabilityTheory.primalComp (boundingBox D \ S) (farAnchor D) := by rfl
 
 /-- Hole-filled closure of `S` inside `boundingBox D`, obtained by adjoining all bounded
 complementary components of `S`. -/
@@ -413,7 +418,7 @@ noncomputable def fillHoles (D S : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :=
   boundingBox D \ outerCompl D S
 
 theorem fillHoles_def (D S : Finset (ℤ × ℤ)) :
-    fillHoles D S = boundingBox D \ outerCompl D S := rfl
+    fillHoles D S = boundingBox D \ outerCompl D S := by rfl
 
 private lemma triAdj_right_h (a b : ℤ) :
     SimpleGraph.triangularLatticeGraph.Adj (a, b) (a + 1, b) := by

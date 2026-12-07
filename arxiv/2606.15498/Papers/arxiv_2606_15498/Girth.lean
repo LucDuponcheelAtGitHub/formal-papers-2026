@@ -46,7 +46,7 @@ Hana Safari, Farzad Shaveisi, and Reza Nikandish) under standard Lean axioms.
 ## Source correspondence
 
 * `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`):
-  `\label{girth}` (lines 216–233) and `\label{cgirth}` (lines 236–250).
+  Theorem 2.4 (lines 216–233) and Corollary 2.1 (lines 236–250).
 -/
 
 public section
@@ -105,7 +105,7 @@ private lemma enatCard_nonZeroZeroDivisors_add_one_eq (R : Type*) [CommSemiring 
     ENat.card (Ring.nonZeroZeroDivisors R ⊕ Unit)).trans (ENat.card_congr e)
 
 /-- If $\lvert Z(R)\rvert \le 3$, then $\Gamma'(R)$ has extended girth `⊤`.
-Source correspondence: `\label{cgirth}` (`InclusionGraph-Annihilators.tex:241`,
+Source correspondence: Corollary 2.1 (`InclusionGraph-Annihilators.tex:241`,
 `arXiv:2606.15498v1`). -/
 theorem egirth_inclusionAnnGraph_eq_top_of_card_zeroDivisors_le_three {R : Type*}
     [CommSemiring R] (hcard : ENat.card (Ring.zeroDivisors R) ≤ 3) :
@@ -185,21 +185,21 @@ private lemma zmod_three_ne_zero {n : ℕ} (hn : n ≤ 2) (x y z : ZMod (n + 1))
   have : y.1 ≠ z.1 := fun h ↦ hyz (Fin.ext h); omega
 
 /-- The inclusion graph $\Gamma'(\mathbb{Z}_2 \times \mathbb{Z}_2)$ has extended girth `⊤`.
-Source correspondence: `\label{girth}` (`InclusionGraph-Annihilators.tex:231, 241`,
+Source correspondence: Theorem 2.4 (`InclusionGraph-Annihilators.tex:231, 241`,
 `arXiv:2606.15498v1`). -/
 theorem egirth_inclusionAnnGraph_zmod2_prod_zmod2 :
     (inclusionAnnGraph (ZMod 2 × ZMod 2)).egirth = ⊤ :=
   egirth_prod_domains_eq_top (zmod_three_ne_zero (by omega)) (zmod_three_ne_zero (by omega))
 
 /-- The inclusion graph $\Gamma'(\mathbb{Z}_2 \times \mathbb{Z}_3)$ has extended girth `⊤`.
-Source correspondence: `\label{girth}` (`InclusionGraph-Annihilators.tex:231, 241`,
+Source correspondence: Theorem 2.4 (`InclusionGraph-Annihilators.tex:231, 241`,
 `arXiv:2606.15498v1`). -/
 theorem egirth_inclusionAnnGraph_zmod2_prod_zmod3 :
     (inclusionAnnGraph (ZMod 2 × ZMod 3)).egirth = ⊤ :=
   egirth_prod_domains_eq_top (zmod_three_ne_zero (by omega)) (zmod_three_ne_zero (by omega))
 
 /-- The inclusion graph $\Gamma'(\mathbb{Z}_3 \times \mathbb{Z}_3)$ has extended girth `⊤`.
-Source correspondence: `\label{girth}` (`InclusionGraph-Annihilators.tex:231, 241`,
+Source correspondence: Theorem 2.4 (`InclusionGraph-Annihilators.tex:231, 241`,
 `arXiv:2606.15498v1`). -/
 theorem egirth_inclusionAnnGraph_zmod3_prod_zmod3 :
     (inclusionAnnGraph (ZMod 3 × ZMod 3)).egirth = ⊤ :=
@@ -245,7 +245,7 @@ private def cycle6ToInclusionAnnCubeIso :
 
 /-- Explicit graph isomorphism $\Gamma'(\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2)
 \simeq_g C_6$.
-Source correspondence: `\label{girth}` (`InclusionGraph-Annihilators.tex:228, 239`,
+Source correspondence: Theorem 2.4 (`InclusionGraph-Annihilators.tex:228, 239`,
 `arXiv:2606.15498v1`). -/
 def inclusionAnnGraphZMod2CubeIso :
     inclusionAnnGraph (ZMod 2 × ZMod 2 × ZMod 2) ≃g SimpleGraph.cycleGraph 6 :=
@@ -253,7 +253,7 @@ def inclusionAnnGraphZMod2CubeIso :
 
 /-- The inclusion graph $\Gamma'(\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2)$ has
 extended girth `6`.
-Source correspondence: `\label{girth}` (`InclusionGraph-Annihilators.tex:228, 239`,
+Source correspondence: Theorem 2.4 (`InclusionGraph-Annihilators.tex:228, 239`,
 `arXiv:2606.15498v1`). -/
 theorem egirth_inclusionAnnGraph_zmod2Cube :
     (inclusionAnnGraph (ZMod 2 × ZMod 2 × ZMod 2)).egirth = 6 :=
@@ -262,7 +262,7 @@ theorem egirth_inclusionAnnGraph_zmod2Cube :
 
 /-- The inclusion graph $\Gamma'(\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2)$ has
 girth `6`.
-Source correspondence: `\label{girth}` (`InclusionGraph-Annihilators.tex:228, 239`,
+Source correspondence: Theorem 2.4 (`InclusionGraph-Annihilators.tex:228, 239`,
 `arXiv:2606.15498v1`). -/
 theorem girth_inclusionAnnGraph_zmod2Cube :
     (inclusionAnnGraph (ZMod 2 × ZMod 2 × ZMod 2)).girth = 6 :=
@@ -270,7 +270,7 @@ theorem girth_inclusionAnnGraph_zmod2Cube :
     (SimpleGraph.girth_cycleGraph_of_three_le (by omega))
 
 /-- The ring $\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2$ has `7` zero divisors.
-Source correspondence: `\label{cgirth}` (`InclusionGraph-Annihilators.tex:239-244`,
+Source correspondence: Corollary 2.1 (`InclusionGraph-Annihilators.tex:239-244`,
 `arXiv:2606.15498v1`). -/
 theorem enatCard_zeroDivisors_zmod2Cube :
     ENat.card (Ring.zeroDivisors (ZMod 2 × ZMod 2 × ZMod 2)) = 7 := by
@@ -652,7 +652,7 @@ private lemma egirth_inclusionAnnGraph_cases (R : Type*) [CommRing R] : GirthCla
 
 /-- **Girth trichotomy** for the inclusion graph of annihilators: for every commutative ring $R$,
 $\mathrm{gr}(\Gamma'(R)) \in \{3, 6, \infty\}$.
-Source correspondence: `\label{girth}` (`InclusionGraph-Annihilators.tex:216-233`,
+Source correspondence: Theorem 2.4 (`InclusionGraph-Annihilators.tex:216-233`,
 `arXiv:2606.15498v1`). -/
 theorem egirth_inclusionAnnGraph_mem (R : Type*) [CommRing R] :
     (inclusionAnnGraph R).egirth ∈ ({3, 6, ⊤} : Set ℕ∞) := by
@@ -660,7 +660,7 @@ theorem egirth_inclusionAnnGraph_mem (R : Type*) [CommRing R] :
 
 /-- Finite-valued girth trichotomy: for every commutative ring $R$,
 `(inclusionAnnGraph R).girth ∈ {0, 3, 6}` (where `0` represents an acyclic graph).
-Source correspondence: `\label{girth}` (`InclusionGraph-Annihilators.tex:216-233`,
+Source correspondence: Theorem 2.4 (`InclusionGraph-Annihilators.tex:216-233`,
 `arXiv:2606.15498v1`). -/
 theorem girth_inclusionAnnGraph_mem (R : Type*) [CommRing R] :
     (inclusionAnnGraph R).girth ∈ ({0, 3, 6} : Set ℕ) := by
@@ -668,7 +668,7 @@ theorem girth_inclusionAnnGraph_mem (R : Type*) [CommRing R] :
 
 /-- Characterization of extended girth `6`: $\mathrm{gr}(\Gamma'(R)) = 6$ if and only if
 $R \simeq \mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2$.
-Source correspondence: `\label{cgirth}` part `(1)` (`InclusionGraph-Annihilators.tex:239`,
+Source correspondence: Corollary 2.1 part `(1)` (`InclusionGraph-Annihilators.tex:239`,
 `arXiv:2606.15498v1`). -/
 theorem egirth_inclusionAnnGraph_eq_six_iff {R : Type*} [CommRing R] :
     (inclusionAnnGraph R).egirth = 6 ↔ Nonempty (R ≃+* ZMod 2 × ZMod 2 × ZMod 2) := by
@@ -681,7 +681,7 @@ theorem egirth_inclusionAnnGraph_eq_six_iff {R : Type*} [CommRing R] :
 
 /-- Characterization of girth `6`: `(inclusionAnnGraph R).girth = 6` if and only if
 $R \simeq \mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2$.
-Source correspondence: `\label{cgirth}` part `(1)` (`InclusionGraph-Annihilators.tex:239`,
+Source correspondence: Corollary 2.1 part `(1)` (`InclusionGraph-Annihilators.tex:239`,
 `arXiv:2606.15498v1`). -/
 theorem girth_inclusionAnnGraph_eq_six_iff {R : Type*} [CommRing R] :
     (inclusionAnnGraph R).girth = 6 ↔ Nonempty (R ≃+* ZMod 2 × ZMod 2 × ZMod 2) := by
@@ -692,7 +692,7 @@ theorem girth_inclusionAnnGraph_eq_six_iff {R : Type*} [CommRing R] :
 `(inclusionAnnGraph R).egirth = ⊤` iff $\lvert Z(R)\rvert \le 3$ or $R$ is isomorphic to
 $\mathbb{Z}_3 \times \mathbb{Z}_3$, $\mathbb{Z}_2 \times \mathbb{Z}_3$, or
 $\mathbb{Z}_2 \times \mathbb{Z}_2$.
-Source correspondence: `\label{cgirth}` part `(2)` (`InclusionGraph-Annihilators.tex:241`,
+Source correspondence: Corollary 2.1 part `(2)` (`InclusionGraph-Annihilators.tex:241`,
 `arXiv:2606.15498v1`). -/
 theorem egirth_inclusionAnnGraph_eq_top_iff {R : Type*} [CommRing R] :
     (inclusionAnnGraph R).egirth = ⊤ ↔
@@ -710,7 +710,7 @@ theorem egirth_inclusionAnnGraph_eq_top_iff {R : Type*} [CommRing R] :
     · exact (inclusionAnnGraphIso e22).egirth_eq.trans egirth_inclusionAnnGraph_zmod2_prod_zmod2
 
 /-- Characterization of acyclic inclusion graphs via `SimpleGraph.girth` (`girth = 0`).
-Source correspondence: `\label{cgirth}` part `(2)` (`InclusionGraph-Annihilators.tex:241`,
+Source correspondence: Corollary 2.1 part `(2)` (`InclusionGraph-Annihilators.tex:241`,
 `arXiv:2606.15498v1`). -/
 theorem girth_inclusionAnnGraph_eq_zero_iff {R : Type*} [CommRing R] :
     (inclusionAnnGraph R).girth = 0 ↔
@@ -722,7 +722,7 @@ theorem girth_inclusionAnnGraph_eq_zero_iff {R : Type*} [CommRing R] :
 and $R$ is not isomorphic to $\mathbb{Z}_3 \times \mathbb{Z}_3$,
 $\mathbb{Z}_2 \times \mathbb{Z}_3$, $\mathbb{Z}_2 \times \mathbb{Z}_2$, or
 $\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2$.
-Source correspondence: `\label{cgirth}` part `(3)` (`InclusionGraph-Annihilators.tex:243-244`,
+Source correspondence: Corollary 2.1 part `(3)` (`InclusionGraph-Annihilators.tex:243-244`,
 `arXiv:2606.15498v1`). -/
 theorem egirth_inclusionAnnGraph_eq_three_iff {R : Type*} [CommRing R] :
     (inclusionAnnGraph R).egirth = 3 ↔
@@ -749,7 +749,7 @@ theorem egirth_inclusionAnnGraph_eq_three_iff {R : Type*} [CommRing R] :
 $\lvert Z(R)\rvert \ge 4$ and $R$ is not isomorphic to $\mathbb{Z}_3 \times \mathbb{Z}_3$,
 $\mathbb{Z}_2 \times \mathbb{Z}_3$, $\mathbb{Z}_2 \times \mathbb{Z}_2$, or
 $\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2$.
-Source correspondence: `\label{cgirth}` part `(3)` (`InclusionGraph-Annihilators.tex:243-244`,
+Source correspondence: Corollary 2.1 part `(3)` (`InclusionGraph-Annihilators.tex:243-244`,
 `arXiv:2606.15498v1`). -/
 theorem girth_inclusionAnnGraph_eq_three_iff {R : Type*} [CommRing R] :
     (inclusionAnnGraph R).girth = 3 ↔

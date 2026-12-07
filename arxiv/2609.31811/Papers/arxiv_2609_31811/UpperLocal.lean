@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_31811.Defs
 
 This module formalizes Section 5.1 (Retained edges and the local defect equations) and Section 5.2
 (Owners, orientations and auxiliary weights) of John Fairfax-Ball, *"The stacking number of a tree"*
-(`arXiv:2609.31811v1`, `sections/upper.tex:1–176`).
+(`arXiv:2609.31811v2`, `sections/upper.tex:1–176`).
 
 ## Main definitions and results
 

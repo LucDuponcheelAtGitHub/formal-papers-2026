@@ -21,7 +21,7 @@ import Mathlib.Algebra.Order.Star.Real
 Formalization under standard Lean axioms of the threshold preliminaries, the two-dimensional
 balanced zig-zag threshold counterexample, the general two-eigendirection invariant orbit family,
 and the higher-dimensional diagonal embedding from Yu Li and Qihang Wang,
-*Counterexamples to R-Superlinear Convergence of Cyclic Steepest Descent* (`arXiv:2610.00939v1`):
+*Counterexamples to R-Superlinear Convergence of Cyclic Steepest Descent* (`arXiv:2610.00939v2`):
 
 1. **Threshold formulations and one-dimensional termination**: exact equivalence of the three
    threshold conditions $\lceil(n + 1)/2\rceil \le m$, $(n + 1)/2 \le m$, and $n < 2m$ for all
@@ -106,7 +106,7 @@ and the higher-dimensional diagonal embedding from Yu Li and Qihang Wang,
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2610.00939v1`):
+Anchored to `main.tex` (`arXiv:2610.00939v2`):
 - Section 1 & Section 2 (, lines 79–92 and 173–201):
   `csd_threshold_ceil_iff`, `csd_threshold_lt_two_mul_iff`, `CSDThresholdRSuperlinear`,
   `UniversalCSDThresholdRSuperlinear`, `csd_fin1_terminates_one_step`,

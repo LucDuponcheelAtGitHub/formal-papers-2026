@@ -1,8 +1,10 @@
-# Formalization of *Analytic approaches to perturbations of strongly coupled Yang-Mills plasma* (`arXiv:2606.12529v1`)
+# Formalization of *Analytic approaches to perturbations of strongly coupled Yang-Mills plasma* (`arXiv:2606.12529v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Title**: *Analytic approaches to perturbations of strongly coupled Yang-Mills plasma*
 - **Authors**: Inês Aniceto, Paolo Arnaudo, Alex Ratcliffe, Michał Spaliński
-- **Source**: `arXiv:2606.12529v1` (`https://arxiv.org/abs/2606.12529`)
+- **Source**: `arXiv:2606.12529v2` (`https://arxiv.org/abs/2606.12529`)
 - **Root Lean Module**: [`Papers/arxiv_2606_12529.lean`](Papers/arxiv_2606_12529/) (`namespace Papers.arxiv_2606_12529`)
 
 ## Source & Attribution
@@ -10,14 +12,14 @@
 - **Title**: *Analytic approaches to perturbations of strongly coupled Yang-Mills plasma*
 - **Author(s)**: Inês Aniceto, Paolo Arnaudo, Alex Ratcliffe, Michał Spaliński
 - **Copyright**: Copyright (c) 2026 the author(s) (Inês Aniceto, Paolo Arnaudo, Alex Ratcliffe, Michał Spaliński; retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.12529 (`arXiv:2606.12529v1`); arXiv hep-th (2026)
+- **Source**: https://arxiv.org/abs/2606.12529 (`arXiv:2606.12529v2`); arXiv hep-th (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Coverage
 
-This formalization covers all analytical derivations, differential equation equivalences, connection formulas, contour period evaluations, Borel-Laplace and Stokes discontinuity theorems, and perturbative/transseries recurrences across **Sections 2–6** and **Appendices A–F** of `article.tex` (`arXiv:2606.12529v1`):
+This formalization covers all analytical derivations, differential equation equivalences, connection formulas, contour period evaluations, Borel-Laplace and Stokes discontinuity theorems, and perturbative/transseries recurrences across **Sections 2–6** and **Appendices A–F** of `article.tex` (`arXiv:2606.12529v2`):
 
 | Source Section / Appendix | Key Equations / Results | Lean Module(s) | Core Formalized Declarations |
 | --- | --- | --- | --- |
@@ -46,12 +48,12 @@ This formalization covers all analytical derivations, differential equation equi
 
 ## Formalization Notes
 
-Nine minor typographical, sign, index, and prefactor discrepancies were identified in `article.tex` (`arXiv:2606.12529v1`) during its formalization in `Papers.arxiv_2606_12529`. All algebraic and analytic equation discrepancies (Items 1–8) are paired with explicit counterexample theorems to the literal source expressions in `ErrataCounterexamples.lean`, while purely syntactic or notational typos (the omitted `= 0` at `article.tex:1678`, unbound variable `s` at `article.tex:1799`, sector subscript $D_3$ at `article.tex:2078`, and undefined index $b_1^{(1)}$ at `article.tex:2673`) and every consistent mathematical statement are documented and verified directly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Nine minor typographical, sign, index, and prefactor discrepancies were identified in `article.tex` (`arXiv:2606.12529v2`) during its formalization in `Papers.arxiv_2606_12529`. All algebraic and analytic equation discrepancies (Items 1–8) are paired with explicit counterexample theorems to the literal source expressions in `ErrataCounterexamples.lean`, while purely syntactic or notational typos (the omitted `= 0` at `article.tex:1678`, unbound variable `s` at `article.tex:1799`, sector subscript $D_3$ at `article.tex:2078`, and undefined index $b_1^{(1)}$ at `article.tex:2673`) and every consistent mathematical statement are documented and verified directly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Appendix A (`article.tex:1590`, quantum Seiberg-Witten ODE): Spurious Leading $\hbar^2$ in the Quantum Seiberg-Witten ODE
 
-- **Source location**: `article.tex:1590` (Appendix A, quantum Seiberg-Witten ODE, `arXiv:2606.12529v1`).
-- **Literal source expression (`arXiv:2606.12529v1`)**:
+- **Source location**: `article.tex:1590` (Appendix A, quantum Seiberg-Witten ODE, `arXiv:2606.12529v2`).
+- **Literal source expression (`arXiv:2606.12529v2`)**:
   $$\hbar^2\,\psi''(y) - \frac{1}{4 y^2 \hbar^2 (t - (t+1)y + y^2)^2}\bigl[\dots\bigr]\psi(y) = 0.$$
   Because the potential denominator already contains $\hbar^2$ (matching the $\hbar \to 0$ classical Seiberg-Witten curve at `article.tex:1624–1632` and the Heun normal-form dictionary at `article.tex:1598–1608`), the leading coefficient on $\psi''(y)$ should be $1$ rather than $\hbar^2$.
 - **Counterexample (`ErrataCounterexamples.lean`)**: `Papers.arxiv_2606_12529.erratum_swQuantumODE_leading_hbar_sq` exhibits explicit parameters (`M₁ = 2`, `M₂ = 0`, `M₃ = 0`, `M₄ = 0`, `t = 3`, `hbar = 2`, `lam = 2`, `y = 2`) and `ψ(w) = w^2 - 2` satisfying the normalized ODE `Papers.arxiv_2606_12529.IsSWQuantumODESolution` for which $\hbar^2 \psi''(y) + V_{\mathrm{SW}}(y)\psi(y) \neq 0$.
@@ -59,8 +61,8 @@ Nine minor typographical, sign, index, and prefactor discrepancies were identifi
 
 ### 2. Appendix B.1 (`article.tex:1655`, `article.tex:1678`): Variable Typo in Fuchsian Heun ODE and Omitted `= 0` in Three-Term Recurrence
 
-- **Source locations**: `article.tex:1655` and `article.tex:1678` (Appendix B.1, Fuchsian Heun ODE and Floquet three-term recurrence, `arXiv:2606.12529v1`).
-- **Literal source expressions (`arXiv:2606.12529v1`)**:
+- **Source locations**: `article.tex:1655` and `article.tex:1678` (Appendix B.1, Fuchsian Heun ODE and Floquet three-term recurrence, `arXiv:2606.12529v2`).
+- **Literal source expressions (`arXiv:2606.12529v2`)**:
   1. At `article.tex:1655`, the Fuchsian Heun equation writes
      $$w''(y) + \left(\frac{\gamma}{y} + \frac{\delta}{y-1} + \frac{\epsilon}{y-t}\right)w'(y) + \frac{\alpha\,\beta\,z - q_{\text{Heun}}}{y(y-1)(y-t)}\,w(y) = 0,$$
      using `z` instead of the independent variable `y` in the numerator term $\alpha\,\beta\,y - q_{\text{Heun}}$.
@@ -71,8 +73,8 @@ Nine minor typographical, sign, index, and prefactor discrepancies were identifi
 
 ### 3. Appendix C (`article.tex:1791`, `article.tex:1798–1799`, `article.tex:1819`): Arm/Leg Swap, Unbound Variable in $z_{\text{vec}}$, and $U(1)$ Prefactor Sign
 
-- **Source locations**: `article.tex:1791`, `article.tex:1798–1799`, and `article.tex:1819` (Appendix C, Nekrasov-Shatashvili conventions, `arXiv:2606.12529v1`).
-- **Literal source expressions (`arXiv:2606.12529v1`)**:
+- **Source locations**: `article.tex:1791`, `article.tex:1798–1799`, and `article.tex:1819` (Appendix C, Nekrasov-Shatashvili conventions, `arXiv:2606.12529v2`).
+- **Literal source expressions (`arXiv:2606.12529v2`)**:
   1. At `article.tex:1791`, for a Young diagram $Y$ with column heights $(Y_1 \ge Y_2 \ge \dots)$ and row lengths $(Y'_1 \ge Y'_2 \ge \dots)$ and box $(i, j)$, the arm and leg lengths are printed with swapped roles:
      $$A_Y(i, j) = Y_j - i, \qquad L_Y(i, j) = Y'_i - j.$$
   2. At `article.tex:1798–1799`, the second product in the vector multiplet contribution $z_{\text{vec}}(\vec{a}, \vec{Y})$ over $t \in Y_j$ writes
@@ -88,8 +90,8 @@ Nine minor typographical, sign, index, and prefactor discrepancies were identifi
 
 ### 4. Appendix D.1 (`article.tex:2078`, `article.tex:2224`): Sector Subscript Typo and Omitted `+` in Minus Connection Matrix
 
-- **Source locations**: `article.tex:2078` and `article.tex:2224` (Appendix D.1, minus Stokes-graph connection formula, `arXiv:2606.12529v1`).
-- **Literal source expressions (`arXiv:2606.12529v1`)**:
+- **Source locations**: `article.tex:2078` and `article.tex:2224` (Appendix D.1, minus Stokes-graph connection formula, `arXiv:2606.12529v2`).
+- **Literal source expressions (`arXiv:2606.12529v2`)**:
   1. At `article.tex:2078`, the lower component of the WKB column vector prior to crossing out of Stokes region $D_4$ is printed as $\psi_{\sqrt{1-s^2}, D_3}^-$ instead of $\psi_{\sqrt{1-s^2}, D_4}^-$.
   2. At `article.tex:2224`, the `(0, 1)` entry of the minus Stokes graph connection matrix is printed as
      $$\mathrm{i}(1 - \mathrm{e}^{-\pi q s})^{-1}(\mathrm{e}^\alpha + \mathrm{e}^{\beta - \pi q s})\,\mathrm{i}\,\mathrm{e}^{\beta},$$
@@ -99,8 +101,8 @@ Nine minor typographical, sign, index, and prefactor discrepancies were identifi
 
 ### 5. Appendix D.2 (`article.tex:2256–2268`, `article.tex:2320`, `article.tex:2325–2326`): Hankel Indices/Signs and Intermediate Boundary-Condition Displays
 
-- **Source locations**: `article.tex:2256–2268` (Appendix D.2, intermediate boundary-condition displays), `article.tex:2320` (Bessel-to-Hankel decomposition), and `article.tex:2325–2326` (WKB Hankel basis definitions, `arXiv:2606.12529v1`).
-- **Literal source expressions (`arXiv:2606.12529v1`)**:
+- **Source locations**: `article.tex:2256–2268` (Appendix D.2, intermediate boundary-condition displays), `article.tex:2320` (Bessel-to-Hankel decomposition), and `article.tex:2325–2326` (WKB Hankel basis definitions, `arXiv:2606.12529v2`).
+- **Literal source expressions (`arXiv:2606.12529v2`)**:
   1. At `article.tex:2320`, the decomposition of $J_2(q\xi^{1/2})$ into Hankel functions is written $\frac{\xi^{1/2}}{2(\xi')^{1/2}}(H_1^{(2)}(q\xi^{1/2}) + H_2^{(2)}(q\xi^{1/2}))$ instead of $H_2^{(1)}(q\xi^{1/2}) + H_2^{(2)}(q\xi^{1/2})$, and the WKB Hankel basis display (`article.tex:2325–2326`) writes
      $$\varphi_0^+(\xi) = -\sqrt{\pi}\,\xi^{1/2}\,H_1^{(2)}(q\xi^{1/2}), \qquad \varphi_0^-(\xi) = -i\sqrt{\pi}\,\xi^{1/2}\,H_1^{(2)}(q\xi^{1/2}),$$
      using order `1` instead of `2` (and $H_1^{(2)}$ instead of $H_2^{(1)}$ in $\varphi_0^+$) and `-i` instead of `+i` in $\varphi_0^-$, which would make $\varphi_0^+ + \mathrm{i}\varphi_0^-$ vanish identically instead of reproducing $J_2(q\xi^{1/2})$.
@@ -112,8 +114,8 @@ Nine minor typographical, sign, index, and prefactor discrepancies were identifi
 
 ### 6. Appendix D.3 (`article.tex:2411`, `article.tex:2416`, `article.tex:2418`, `article.tex:2461`): Contour Phase, $S^+_{-1}/S^+_1$ Signs, and $A^{3/2}$ Prefactor
 
-- **Source locations**: `article.tex:2411` (Appendix D.3, trigonometric formula for $P(k, m)$), `article.tex:2416` & `article.tex:2418` (low-order $S^+_j$ terms), and `article.tex:2461` (`arXiv:2606.12529v1`).
-- **Literal source expressions (`arXiv:2606.12529v1`)**:
+- **Source locations**: `article.tex:2411` (Appendix D.3, trigonometric formula for $P(k, m)$), `article.tex:2416` & `article.tex:2418` (low-order $S^+_j$ terms), and `article.tex:2461` (`arXiv:2606.12529v2`).
+- **Literal source expressions (`arXiv:2606.12529v2`)**:
   1. At `article.tex:2411`, the Beta-function formula for $P(k, m) = \oint_\gamma u^k (1 - u^2)^m\,\mathrm{d}u$ ($k, m \in \mathbb{Z} + \frac{1}{2}$) writes the phase factor $\mathrm{e}^{\pi\mathrm{i}(m + k/2 + 3/2)}$ instead of $\mathrm{e}^{\pi\mathrm{i}(m + k/2 + 1/2)}$ (an extra sign $-1$).
   2. At `article.tex:2416`, $S^+_{-1}(z)$ is written as $\sqrt{\frac{s^2 - 1 + z^2}{4z(z^2 - 1)^2}}$, whose square equals $-V_0(z)$ rather than $+V_0(z)$, and at `article.tex:2418`, $S^+_1(z)$ is written with the opposite overall numerator sign from the Riccati recursion generated by the `article.tex:2416` radical `wkbSneg1Branch` ($S_{-1}^2 = -V_0(z)$, whereas $S^+_2(z)$ at `article.tex:2419–2420` matches that `wkbSneg1Branch` Riccati recursion verbatim, and switching to $\sqrt{+V_0(z)} = \mathrm{i}\cdot\mathrm{wkbSneg1Branch}$ scales $S^+_i$ by $(-\mathrm{i})^i$).
   3. At `article.tex:2461`, the finite sum for $\alpha_m = \oint_{\gamma_\alpha} S_{\mathrm{odd}, 2m-1}(z)\,\mathrm{d}z$ is written as $\alpha_m = \sum_{k=0}^{2m-1} c_{m, 2m-k}\,A^{2k - 3m}$, omitting the overall factor $A^{3/2} = (1 - s^2)^{3/4}$ present in the Section 4.4 large-$q$ expansion of $\alpha$ (`article.tex:898`).
@@ -125,8 +127,8 @@ Nine minor typographical, sign, index, and prefactor discrepancies were identifi
 
 ### 7. Sections 4.5, 5.3, and 5.4 (`article.tex:1021`, `article.tex:1179`, `article.tex:1263`): Recurrence Denominator and Non-Perturbative Log Index
 
-- **Source locations**: `article.tex:1021` (Section 4.5, $E_n$ recurrence), `article.tex:1179` (Section 5.3), and `article.tex:1263` (Section 5.4, resummed $E_n$ recursion, `arXiv:2606.12529v1`).
-- **Literal source expressions (`arXiv:2606.12529v1`)**:
+- **Source locations**: `article.tex:1021` (Section 4.5, $E_n$ recurrence), `article.tex:1179` (Section 5.3), and `article.tex:1263` (Section 5.4, resummed $E_n$ recursion, `arXiv:2606.12529v2`).
+- **Literal source expressions (`arXiv:2606.12529v2`)**:
   1. At `article.tex:1021` and `article.tex:1263`, the denominator of the $E_n$ recurrence is written $\mathcal{E}\bigl[\nu + D_1(T_0(E\mathcal{E}))\bigr]$ (resp. $\mathcal{E}\bigl[\nu + D_1(\mathcal{S}_\pm[\mathcal{T}_0^\pm](E\mathcal{E}))\bigr]$). By the chain rule (`Papers.arxiv_2606_12529.seriesD_one_compWithScaledE`), $D_1(T_0(E\mathcal{E})) = \mathcal{E}\,T_0'(\mathcal{E})\,E_1$, whereas the coefficient multiplying $E_n$ in the $\hbar^n$ expansion of $\alpha_n$ is $\mathcal{E}\bigl[\nu + T_0'(\mathcal{E})\bigr]$ (resp. $\mathcal{E}\bigl[\nu + \partial_x \mathcal{S}_\pm[\mathcal{T}_0^\pm](\mathcal{E})\bigr]$).
   2. At `article.tex:1179`, the intermediate logarithm is written $\log\!\left(1 + \eta \sum_{n=0}^\infty \frac{\hbar^n E^{4n/3}}{n!} B_n\right)$ starting at $n = 0$ ($B_0 = 1$) instead of $n = 1$ (which is corrected immediately in `article.tex:1180`).
 - **Counterexample (`ErrataCounterexamples.lean`)**: `Papers.arxiv_2606_12529.erratum_E_recur_denominator_and_log_index` proves via `seriesD_one_compWithScaledE` that for `nu = 1`, `eps = 1`, `tDeriv := fun _ _ ↦ 1`, and `E := 1 + 2 • PowerSeries.X`, `eps * (nu + seriesD 1 (compWithScaledE (tDeriv 0) eps E)) = 3 ≠ 2 = eps * (nu + tDeriv 0 1)`, and verifies that starting the truncated sum inside the logarithm at `n = 0` shifts the constant coefficient to `1 + η ≠ 1` at `η = 1 / 2`.
@@ -134,8 +136,8 @@ Nine minor typographical, sign, index, and prefactor discrepancies were identifi
 
 ### 8. Appendix E.1–E.2 (`article.tex:2516`, `article.tex:2573`, `article.tex:2598`): Complete Bell Recurrence, $1/n!$ in $\mathrm{e}^{\beta_0}$, and $(2\pi\mathrm{i})^{-k}$ in Transseries Recurrence
 
-- **Source locations**: `article.tex:2516` (Appendix E.1), `article.tex:2573`, and `article.tex:2598` (Appendix E.2, $\mathcal{E}_\pm^{(n)}$ transseries recurrence, `arXiv:2606.12529v1`).
-- **Literal source expressions (`arXiv:2606.12529v1`)**:
+- **Source locations**: `article.tex:2516` (Appendix E.1), `article.tex:2573`, and `article.tex:2598` (Appendix E.2, $\mathcal{E}_\pm^{(n)}$ transseries recurrence, `arXiv:2606.12529v2`).
+- **Literal source expressions (`arXiv:2606.12529v2`)**:
   1. At `article.tex:2516`, the complete exponential Bell polynomial recurrence writes
      $$B_{n+1}(f_1, \dots, n! f_n) = \sum_{i=0}^n \binom{n}{i} (i+1)! f_i B_{n-i}(f_1, \dots, (n-i)! f_{n-i}),$$
      writing $f_i$ instead of $f_{i+1}$ in the summand and truncating the left-hand side arguments at $n! f_n$ instead of $(n+1)! f_{n+1}$.
@@ -146,8 +148,8 @@ Nine minor typographical, sign, index, and prefactor discrepancies were identifi
 
 ### 9. Appendix F (`article.tex:2673`): Initial Condition Index in the Airy Taylor Recursion
 
-- **Source location**: `article.tex:2673` (Appendix F, prose following the Airy Taylor recursion around $\kappa_0$, `arXiv:2606.12529v1`).
-- **Literal source expression (`arXiv:2606.12529v1`)**: Following $b_{\ell+2}^{(0)} = \ell\,b_{\ell-1}^{(0)} + \kappa_0\,b_\ell^{(0)}$ ($\ell \ge 0$), the prose states *"with $b_0^{(0)}$ and $b_1^{(1)}$ being initial conditions"*, writing $b_1^{(1)}$ instead of $b_1^{(0)} = \mathrm{Ai}'(\kappa_0)$.
+- **Source location**: `article.tex:2673` (Appendix F, prose following the Airy Taylor recursion around $\kappa_0$, `arXiv:2606.12529v2`).
+- **Literal source expression (`arXiv:2606.12529v2`)**: Following $b_{\ell+2}^{(0)} = \ell\,b_{\ell-1}^{(0)} + \kappa_0\,b_\ell^{(0)}$ ($\ell \ge 0$), the prose states *"with $b_0^{(0)}$ and $b_1^{(1)}$ being initial conditions"*, writing $b_1^{(1)}$ instead of $b_1^{(0)} = \mathrm{Ai}'(\kappa_0)$.
 - **Repaired formalization (`Papers/arxiv_2606_12529/BorelAiry.lean`)**: `Papers.arxiv_2606_12529.airyTaylorCoeff`, `Papers.arxiv_2606_12529.airyTaylorCoeff_recur`, and `Papers.arxiv_2606_12529.airyAi_hasSum_taylorSeries` formalize the Taylor coefficients $\{b_\ell^{(0)}\}_{\ell \ge 0}$ initialized by $b_0^{(0)} = \mathrm{Ai}(\kappa_0)$ and $b_1^{(0)} = \mathrm{Ai}'(\kappa_0)$.
 
 ## Canonical Upstream Carriers

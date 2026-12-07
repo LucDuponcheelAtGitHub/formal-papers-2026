@@ -75,6 +75,7 @@ Specifically, we formalize:
 * `Papers.arxiv_2607_06348.eigenvalues₀_conj_eq_sqrt_conj`,
   `Papers.arxiv_2607_06348.abs_eigenvalues₀_conj_sub_le`,
   `Papers.arxiv_2607_06348.eigenvalue_perturbation_bound`,
+  `Papers.arxiv_2607_06348.eigenvalue_perturbation_bound_param`,
   `Papers.arxiv_2607_06348.eigenvalue_perturbation_bound_full_cylinder_time_hardy`: Weyl
   eigenvalue perturbation bounds and unconditional end-to-end PCA eigenvalue error estimates.
 * `Papers.arxiv_2607_06348.nonvacuous_eigenvalue_perturbation_instantiation`: non-degenerate
@@ -84,19 +85,22 @@ Specifically, we formalize:
 
 * `paper_NCA.tex` (`arXiv:2607.06348v1`):
   * Section 3.3, lines 301–328: main quantitative eigenvalue error bound.
-  * Appendix D, lines 918–1117 and 1283–1299: `continuumCovariance`,
+  * Appendix D, line 880, lines 918–1117, and lines 1283–1299: `continuumCovariance`,
     `continuumCovariance_sub_conj_l2_opNorm_le`, `eigenvalues₀_conj_eq_sqrt_conj`,
-    `abs_eigenvalues₀_conj_sub_le`, `eigenvalue_perturbation_bound`, and
+    `abs_eigenvalues₀_conj_sub_le`, `eigenvalue_perturbation_bound`,
+    `eigenvalue_perturbation_bound_param`, and
     `eigenvalue_perturbation_bound_full_cylinder_time_hardy`.
 
 ## Formalization Notes
 
-* Section 3.3 (lines 301–328) and Appendix D (lines 1257–1299): because the singular-time `H¹_x`
-  stability bound down to `t = 0` is refuted on `(0, π) × (0, 1)`
+* Section 3.3 (lines 301–328) and Appendix D (line 880, lines 1257–1299): because the
+  singular-time `H¹_x` stability bound down to `t = 0` is refuted on `(0, π) × (0, 1)`
   (`not_singular_time_h1_stability_bound` in `BurgersCounterexample`),
-  `eigenvalue_perturbation_bound` establishes the unconditional bound
-  in terms of the viscous Burgers residuals `ε, ε̂` on `(xMin, xMax) × (0, T)` for any positive-time
-  window `D_τ = (xMin, xMax) × (τ, T)` (`0 < τ < T`, with factor `K_{H¹} / (1 - exp(-τ))`), and
+  `eigenvalue_perturbation_bound` (for fixed viscosity `ν > 0`) and
+  `eigenvalue_perturbation_bound_param` (for parametric viscosity `ν(θ) ≥ ν_min > 0` over a
+  parameter measure space `(Ω, μ_Ω)`) establish unconditional bounds in terms of the viscous
+  Burgers residuals `ε, ε̂` on `(xMin, xMax) × (0, T)` for any positive-time window
+  `D_τ = (xMin, xMax) × (τ, T)` (`0 < τ < T`, with factor `K_{H¹} / (1 - exp(-τ))`), while
   `eigenvalue_perturbation_bound_full_cylinder_time_hardy` establishes the full-cylinder `[0, T]`
   eigenvalue bound via `‖∂_t ∂_x(ψ - ψ̂)‖_{L²(D)}`; see `README.md#formalization-notes`.
 -/
@@ -870,8 +874,8 @@ theorem eigenvalue_perturbation_bound {n : ℕ} {ν xMin xMax τ T M_ψ M_ψhat_
     (hHhat_meas : AEStronglyMeasurable H_hat (cylinderMeasure xMin xMax τ T))
     (hH_int : Integrable (fun ξ ↦ ∑ i : Fin n, (H ξ i) ^ 2) (cylinderMeasure xMin xMax τ T))
     (hHhat_int : Integrable (fun ξ ↦ ∑ i : Fin n, (H_hat ξ i) ^ 2) (cylinderMeasure xMin xMax τ T))
-    (hψ : ∀ i, ContDiff ℝ 2 (fun ξ ↦ ψ ξ i))
-    (hψ_hat : ∀ i, ContDiff ℝ 2 (fun ξ ↦ ψ_hat ξ i))
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc 0 T))
+    (hψ_hat : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ_hat ξ i) (Icc xMin xMax ×ˢ Icc 0 T))
     (hbc_min : ∀ t ∈ Icc 0 T, ∀ i, ψ (xMin, t) i = ψ_hat (xMin, t) i)
     (hbc_max : ∀ t ∈ Icc 0 T, ∀ i, ψ (xMax, t) i = ψ_hat (xMax, t) i)
     (hic : ∀ x ∈ Icc xMin xMax, ∀ i, ψ (x, 0) i = ψ_hat (x, 0) i)
@@ -909,6 +913,75 @@ theorem eigenvalue_perturbation_bound {n : ℕ} {ν xMin xMax τ T M_ψ M_ψhat_
   have hprod := mul_le_mul_of_nonneg_left hq_bound hpref_nn
   linarith
 
+/-- **Parametric-Viscosity Quantitative PCA Eigenvalue Error Bound on Positive-Time Windows**
+(Appendix D, line 880 and lines 1283–1299):
+Parametric-PDE extension of `eigenvalue_perturbation_bound` over a finite parameter measure space
+`(Ω, μ_Ω)` with uniformly positive viscosity `0 < ν_min ≤ ν θ`, controlling `|λ_k(C) - λ_k(Ĉ)|`
+on `D_τ × Ω = (xMin, xMax) × ((τ, T) × Ω)` in terms of `parabolicH1Const ν_min T M_ψ M_ψhat_x`
+and the parameter-averaged residual energies `∫ ε(θ) dμ_Ω`, `∫ ε̂(θ) dμ_Ω`. -/
+theorem eigenvalue_perturbation_bound_param {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    (μ_Ω : Measure Ω) [IsFiniteMeasure μ_Ω] {ν_min xMin xMax τ T M_ψ M_ψhat_x : ℝ}
+    (hν_min : 0 < ν_min) (hx : xMin < xMax) (hτ : 0 < τ) (hτT : τ < T)
+    (hM_ψ_nn : 0 ≤ M_ψ) (hM_ψhat_nn : 0 ≤ M_ψhat_x)
+    (ν : Ω → ℝ) (hν_ge : ∀ θ, ν_min ≤ ν θ)
+    (W W_hat : Matrix (Fin n) (Fin n) ℝ)
+    (H H_hat ψ ψ_hat : ℝ × (ℝ × Ω) → Fin n → ℝ)
+    (hH_meas : AEStronglyMeasurable H
+      ((volume.restrict (Ioo xMin xMax)).prod ((volume.restrict (Ioo τ T)).prod μ_Ω)))
+    (hHhat_meas : AEStronglyMeasurable H_hat
+      ((volume.restrict (Ioo xMin xMax)).prod ((volume.restrict (Ioo τ T)).prod μ_Ω)))
+    (hH_int : Integrable (fun ξ ↦ ∑ i : Fin n, (H ξ i) ^ 2)
+      ((volume.restrict (Ioo xMin xMax)).prod ((volume.restrict (Ioo τ T)).prod μ_Ω)))
+    (hHhat_int : Integrable (fun ξ ↦ ∑ i : Fin n, (H_hat ξ i) ^ 2)
+      ((volume.restrict (Ioo xMin xMax)).prod ((volume.restrict (Ioo τ T)).prod μ_Ω)))
+    (hψ_meas : Measurable ψ) (hψhat_meas : Measurable ψ_hat)
+    (hψ : ∀ θ i, ContDiffOn ℝ 2 (fun p ↦ ψ (p.1, (p.2, θ)) i) (Icc xMin xMax ×ˢ Icc 0 T))
+    (hψ_hat : ∀ θ i, ContDiffOn ℝ 2 (fun p ↦ ψ_hat (p.1, (p.2, θ)) i) (Icc xMin xMax ×ˢ Icc 0 T))
+    (hbc_min : ∀ θ, ∀ t ∈ Icc 0 T, ∀ i, ψ (xMin, (t, θ)) i = ψ_hat (xMin, (t, θ)) i)
+    (hbc_max : ∀ θ, ∀ t ∈ Icc 0 T, ∀ i, ψ (xMax, (t, θ)) i = ψ_hat (xMax, (t, θ)) i)
+    (hic : ∀ θ, ∀ x ∈ Icc xMin xMax, ∀ i, ψ (x, (0, θ)) i = ψ_hat (x, (0, θ)) i)
+    (hM_ψ : ∀ θ, ∀ x ∈ Ioo xMin xMax, ∀ t ∈ Ioo 0 T, ∀ i, |ψ (x, (t, θ)) i| ≤ M_ψ)
+    (hM_ψhat_x : ∀ θ, ∀ x ∈ Ioo xMin xMax, ∀ t ∈ Ioo 0 T, ∀ i,
+      |spatialDeriv (fun p ↦ ψ_hat (p.1, (p.2, θ))) (x, t) i| ≤ M_ψhat_x)
+    (hε_int : Integrable (fun θ ↦ burgersResidualEnergy (ν θ) xMin xMax 0 T
+      (fun p ↦ ψ (p.1, (p.2, θ)))) μ_Ω)
+    (hεhat_int : Integrable (fun θ ↦ burgersResidualEnergy (ν θ) xMin xMax 0 T
+      (fun p ↦ ψ_hat (p.1, (p.2, θ)))) μ_Ω)
+    (hrel : ∀ᵐ ξ ∂((volume.restrict (Ioo xMin xMax)).prod
+        ((volume.restrict (Ioo τ T)).prod μ_Ω)),
+      H ξ - (W⁻¹ * W_hat) *ᵥ H_hat ξ =
+        W⁻¹ *ᵥ quotientFactor xMin xMax Prod.fst (fun p i ↦ ψ p i - ψ_hat p i) ξ)
+    (k : Fin (Fintype.card (Fin n))) :
+    let volDτΩ := (volume.restrict (Ioo xMin xMax)).prod ((volume.restrict (Ioo τ T)).prod μ_Ω)
+    let A := W⁻¹ * W_hat
+    let C := continuumCovariance volDτΩ H
+    let C_hat := continuumCovariance volDτΩ H_hat
+    let hC : C.IsHermitian := continuumCovariance_isHermitian volDτΩ H
+    let hChat : C_hat.PosSemidef :=
+      continuumCovariance_posSemidef_of_sq_integrable volDτΩ H_hat hHhat_meas hHhat_int
+    |hC.eigenvalues₀ k - hChat.isHermitian.eigenvalues₀ k| ≤
+      (continuumL2Norm volDτΩ H + continuumL2Norm volDτΩ (fun ξ ↦ A *ᵥ H_hat ξ)) *
+        ‖W⁻¹‖ *
+        ((4 * (xMax - xMin) * parabolicH1Const ν_min T M_ψ M_ψhat_x / timeWeight τ) *
+          (Real.sqrt (∫ θ, burgersResidualEnergy (ν θ) xMin xMax 0 T
+              (fun p ↦ ψ (p.1, (p.2, θ))) ∂μ_Ω) +
+            Real.sqrt (∫ θ, burgersResidualEnergy (ν θ) xMin xMax 0 T
+              (fun p ↦ ψ_hat (p.1, (p.2, θ))) ∂μ_Ω))) +
+      ‖Aᵀ * A - 1‖ * ‖C_hat‖ := by
+  intro volDτΩ A C C_hat hC hChat
+  obtain ⟨hQz_meas, hQz_int, hq_bound⟩ := quotientFactor_l2_le_burgers_window_param μ_Ω
+    hν_min hx hτ hτT hM_ψ_nn hM_ψhat_nn ν hν_ge ψ ψ_hat hψ_meas hψhat_meas hψ hψ_hat
+    hbc_min hbc_max hic hM_ψ hM_ψhat_x hε_int hεhat_int
+  have hweyl := abs_eigenvalues₀_sub_le_of_conj A hC hChat k
+  have hcov := continuumCovariance_sub_conj_l2_opNorm_le_quotient volDτΩ W W_hat H H_hat
+    hH_meas hHhat_meas hH_int hHhat_int hQz_meas hQz_int hrel
+  have hpref_nn :
+      0 ≤ (continuumL2Norm volDτΩ H + continuumL2Norm volDτΩ (fun ξ ↦ A *ᵥ H_hat ξ)) * ‖W⁻¹‖ :=
+    mul_nonneg (add_nonneg (continuumL2Norm_nonneg _ _) (continuumL2Norm_nonneg _ _))
+      (norm_nonneg _)
+  have hprod := mul_le_mul_of_nonneg_left hq_bound hpref_nn
+  linarith
+
 /-- **Full-Cylinder `[0, T]` Space-Time Hardy PCA Eigenvalue Error Bound**:
 On the full cylinder `D = (xMin, xMax) × (0, T)` down to `t = 0`, combining
 `quotientFactor_l2_le_full_cylinder_time_hardy` with
@@ -922,8 +995,8 @@ theorem eigenvalue_perturbation_bound_full_cylinder_time_hardy {n : ℕ} {xMin x
     (hHhat_meas : AEStronglyMeasurable H_hat (cylinderMeasure xMin xMax 0 T))
     (hH_int : Integrable (fun ξ ↦ ∑ i : Fin n, (H ξ i) ^ 2) (cylinderMeasure xMin xMax 0 T))
     (hHhat_int : Integrable (fun ξ ↦ ∑ i : Fin n, (H_hat ξ i) ^ 2) (cylinderMeasure xMin xMax 0 T))
-    (hψ : ∀ i, ContDiff ℝ 2 (fun ξ ↦ ψ ξ i))
-    (hψ_hat : ∀ i, ContDiff ℝ 2 (fun ξ ↦ ψ_hat ξ i))
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc 0 T))
+    (hψ_hat : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ_hat ξ i) (Icc xMin xMax ×ˢ Icc 0 T))
     (hbc_min : ∀ t ∈ Icc 0 T, ∀ i, ψ (xMin, t) i = ψ_hat (xMin, t) i)
     (hbc_max : ∀ t ∈ Icc 0 T, ∀ i, ψ (xMax, t) i = ψ_hat (xMax, t) i)
     (hic : ∀ x ∈ Ioo xMin xMax, ∀ i, ψ (x, 0) i = ψ_hat (x, 0) i)
@@ -946,7 +1019,8 @@ theorem eigenvalue_perturbation_bound_full_cylinder_time_hardy {n : ℕ} {xMin x
       ‖Aᵀ * A - 1‖ * ‖C_hat‖ := by
   intro volD A C C_hat hC hChat
   let z : ℝ × ℝ → Fin n → ℝ := fun p i ↦ ψ p i - ψ_hat p i
-  have hz : ∀ i, ContDiff ℝ 2 (fun ξ ↦ z ξ i) := fun i ↦ (hψ i).sub (hψ_hat i)
+  have hz : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ z ξ i) (Icc xMin xMax ×ˢ Icc 0 T) :=
+    fun i ↦ (hψ i).sub (hψ_hat i)
   have hz_min : ∀ t ∈ Icc 0 T, ∀ i, z (xMin, t) i = 0 :=
     fun t ht i ↦ sub_eq_zero.mpr (hbc_min t ht i)
   have hz_max : ∀ t ∈ Icc 0 T, ∀ i, z (xMax, t) i = 0 :=
@@ -1132,6 +1206,7 @@ theorem nonvacuous_eigenvalue_perturbation_instantiation :
     continuumCovariance_posSemidef_of_sq_integrable volDτ H_hat hHhat_meas hHhat_int, fun k ↦ ?_⟩
   exact eigenvalue_perturbation_bound zero_lt_one zero_lt_one (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) W W_hat H H_hat ψ ψ_hat hH_meas hHhat_meas hH_int hHhat_int
-    hψ_cd hψhat_cd hbc_min hbc_max hic hM_ψ hM_ψhat_x hrel k
+    (fun i ↦ (hψ_cd i).contDiffOn) (fun i ↦ (hψhat_cd i).contDiffOn)
+    hbc_min hbc_max hic hM_ψ hM_ψhat_x hrel k
 
 end Papers.arxiv_2607_06348

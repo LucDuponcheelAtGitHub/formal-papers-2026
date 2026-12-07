@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manh Tuan Hoang, "A Mathematical Study of
    an SIS Epidemic Model: Global Asymptotic Stability Analysis and Construction of Nonstandard
-   Numerical Schemes", arXiv:2609.29567, https://arxiv.org/abs/2609.29567. Original paper
+   Numerical Schemes", arXiv:2609.29567v1, https://arxiv.org/abs/2609.29567v1. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 This module formalizes the continuous-time susceptible–infectious–susceptible (SIS) epidemic
 model with saturating contact rate introduced in Lan et al. (2019) and studied in Section 2 of
 Manh Tuan Hoang, *A Mathematical Study of an SIS Epidemic Model: Global Asymptotic Stability
-Analysis and Construction of Nonstandard Numerical Schemes* (`arXiv:2609.29567`), together with
+Analysis and Construction of Nonstandard Numerical Schemes* (`arXiv:2609.29567v1`), together with
 its $(I, N)$ coordinate transformation, disease-free and endemic equilibria, basic reproduction
 number $\mathcal{R}_0$, and positively invariant compact feasible region $\Omega$.
 
@@ -49,10 +49,10 @@ number $\mathcal{R}_0$, and positively invariant compact feasible region $\Omega
 ## Source correspondence
 
 - Compiled source: `Hoang_BookChapter_August2026.tex`
-  (`arXiv:2609.29567`):
-  - Section 1 (`\label{eq:1}`, lines 159–184): `SISParams`, `satDenom`, `contactRate`, `sisField`,
+  (`arXiv:2609.29567v1`):
+  - Section 1 (Eq. (1.1), lines 159–184): `SISParams`, `satDenom`, `contactRate`, `sisField`,
     `basicReproNumber`.
-  - Section 2 (lines 220–255, `\label{eq:1new}` lines 296–302): `dfe`, `dee`, `existsUnique_dee`,
+  - Section 2 (lines 220–255, Eq. (2.3) lines 296–302): `dfe`, `dee`, `existsUnique_dee`,
     `sisINField`, `siToIN`, `feasibleRegion`, `nonnegQuadrant`, total-population differential
     inequalities and asymptotic bounds.
 
@@ -61,7 +61,7 @@ number $\mathcal{R}_0$, and positively invariant compact feasible region $\Omega
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 
@@ -100,7 +100,7 @@ structure SISParams where
 
 /-- Auxiliary denominator function `h(N) = 1 + b * N + √(1 + 2 * b * N)` in the saturating
 contact rate. -/
-noncomputable def satDenom (b N : ℝ) : ℝ :=
+@[expose] noncomputable def satDenom (b N : ℝ) : ℝ :=
   1 + b * N + Real.sqrt (1 + 2 * b * N)
 
 theorem satDenom_def (b N : ℝ) :
@@ -110,7 +110,7 @@ theorem satDenom_def (b N : ℝ) :
     satDenom b N = 1 + b * N + Real.sqrt (1 + 2 * b * N) := rfl
 
 /-- Saturating contact rate function `C(N) = b * N / h(N)`. -/
-noncomputable def contactRate (b N : ℝ) : ℝ :=
+@[expose] noncomputable def contactRate (b N : ℝ) : ℝ :=
   b * N / satDenom b N
 
 theorem contactRate_def (b N : ℝ) :
@@ -120,7 +120,7 @@ theorem contactRate_def (b N : ℝ) :
     contactRate b N = b * N / satDenom b N := rfl
 
 /-- Ratio `N / h(N)` appearing in the incidence term `β * S * I / h(N)`. -/
-noncomputable def satRatio (b N : ℝ) : ℝ :=
+@[expose] noncomputable def satRatio (b N : ℝ) : ℝ :=
   N / satDenom b N
 
 theorem satRatio_def (b N : ℝ) :
@@ -210,7 +210,7 @@ theorem satRatio_le_satRatio {b N₁ N₂ : ℝ} (hb : 0 < b) (hN₁ : 0 ≤ N�
 /-! ### 2. Continuous-Time SIS Vector Fields and Coordinate Conjugacy -/
 
 /-- Right-hand side `(F(S, I), G(S, I))` of the SIS epidemic model in `(S, I)` coordinates. -/
-noncomputable def sisField (p : SISParams) (x : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def sisField (p : SISParams) (x : ℝ × ℝ) : ℝ × ℝ :=
   (p.Λ - p.β * x.1 * x.2 / satDenom p.b (x.1 + x.2) - p.μ * x.1 + p.γ * x.2,
    p.β * x.1 * x.2 / satDenom p.b (x.1 + x.2) - (p.μ + p.δ + p.γ) * x.2)
 
@@ -226,7 +226,7 @@ theorem sisField_def (p : SISParams) :
     (sisField p (S, I)).2 = p.β * S * I / satDenom p.b (S + I) - (p.μ + p.δ + p.γ) * I := rfl
 
 /-- Transformed vector field `(f(I, N), g(I, N))` in `(I, N)` coordinates where `N = S + I`. -/
-noncomputable def sisINField (p : SISParams) (y : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def sisINField (p : SISParams) (y : ℝ × ℝ) : ℝ × ℝ :=
   (p.β * (y.2 - y.1) * y.1 / satDenom p.b y.2 - (p.μ + p.δ + p.γ) * y.1,
    p.Λ - p.μ * y.2 - p.δ * y.1)
 
@@ -242,7 +242,7 @@ theorem sisINField_def (p : SISParams) :
     (sisINField p (I, N)).2 = p.Λ - p.μ * N - p.δ * I := rfl
 
 /-- Continuous linear equivalence `(S, I) ↦ (I, S + I)` relating `(S, I)` and `(I, N)`. -/
-def siToIN : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) where
+@[expose] def siToIN : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) where
   toLinearEquiv :=
     { toFun := fun x ↦ (x.2, x.1 + x.2)
       invFun := fun y ↦ (y.2 - y.1, y.1)
@@ -313,7 +313,7 @@ theorem sisINField_contDiffOn (p : SISParams) :
 
 /-- Basic reproduction number
 `ℛ₀ = Λ * β / (μ * (μ + δ + γ) * h(Λ / μ))`. -/
-noncomputable def basicReproNumber (p : SISParams) : ℝ :=
+@[expose] noncomputable def basicReproNumber (p : SISParams) : ℝ :=
   p.Λ * p.β / (p.μ * (p.μ + p.δ + p.γ) * satDenom p.b (p.Λ / p.μ))
 
 theorem basicReproNumber_def (p : SISParams) :
@@ -363,7 +363,7 @@ theorem one_lt_basicReproNumber_iff (p : SISParams) :
   · intro h; nlinarith
 
 /-- Disease-free equilibrium (DFE) `E₀ = (Λ / μ, 0)` in `(S, I)` coordinates. -/
-noncomputable def dfe (p : SISParams) : ℝ × ℝ :=
+@[expose] noncomputable def dfe (p : SISParams) : ℝ × ℝ :=
   (p.Λ / p.μ, 0)
 
 @[simp] theorem dfe_fst (p : SISParams) : (dfe p).1 = p.Λ / p.μ := rfl
@@ -371,7 +371,7 @@ noncomputable def dfe (p : SISParams) : ℝ × ℝ :=
 @[simp] theorem dfe_snd (p : SISParams) : (dfe p).2 = 0 := rfl
 
 /-- Disease-free equilibrium `Ê₀ = (0, Λ / μ)` in `(I, N)` coordinates. -/
-noncomputable def dfeIN (p : SISParams) : ℝ × ℝ :=
+@[expose] noncomputable def dfeIN (p : SISParams) : ℝ × ℝ :=
   (0, p.Λ / p.μ)
 
 @[simp] theorem dfeIN_fst (p : SISParams) : (dfeIN p).1 = 0 := rfl
@@ -570,7 +570,7 @@ noncomputable def dee (p : SISParams) : ℝ × ℝ :=
   else dfe p
 
 /-- Disease-endemic equilibrium `Ê_* = (I_*, N_*)` in `(I, N)` coordinates. -/
-noncomputable def deeIN (p : SISParams) : ℝ × ℝ :=
+@[expose] noncomputable def deeIN (p : SISParams) : ℝ × ℝ :=
   siToIN (dee p)
 
 theorem deeIN_def (p : SISParams) : deeIN p = siToIN (dee p) := rfl
@@ -609,7 +609,7 @@ theorem deeIN_spec {p : SISParams} (h : 1 < basicReproNumber p) :
 /-! ### 4. Feasible Region `Ω`, Positive Invariance, and Total-Population Bounds -/
 
 /-- Nonnegative quadrant `ℝ₊² = {(S, I) | 0 ≤ S ∧ 0 ≤ I}`. -/
-def nonnegQuadrant : Set (ℝ × ℝ) :=
+@[expose] def nonnegQuadrant : Set (ℝ × ℝ) :=
   {x : ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2}
 
 @[simp] theorem mem_nonnegQuadrant_iff {x : ℝ × ℝ} :
@@ -617,7 +617,7 @@ def nonnegQuadrant : Set (ℝ × ℝ) :=
 
 /-- Biologically feasible invariant region
 `Ω = {(S, I) | 0 ≤ S ∧ 0 ≤ I ∧ Λ / (μ + δ) ≤ S + I ∧ S + I ≤ Λ / μ}`. -/
-def feasibleRegion (p : SISParams) : Set (ℝ × ℝ) :=
+@[expose] def feasibleRegion (p : SISParams) : Set (ℝ × ℝ) :=
   {x : ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ p.Λ / (p.μ + p.δ) ≤ x.1 + x.2 ∧ x.1 + x.2 ≤ p.Λ / p.μ}
 
 @[simp] theorem mem_feasibleRegion_iff {p : SISParams} {x : ℝ × ℝ} :
@@ -625,7 +625,7 @@ def feasibleRegion (p : SISParams) : Set (ℝ × ℝ) :=
       0 ≤ x.1 ∧ 0 ≤ x.2 ∧ p.Λ / (p.μ + p.δ) ≤ x.1 + x.2 ∧ x.1 + x.2 ≤ p.Λ / p.μ := Iff.rfl
 
 /-- Feasible region `Ω̂` in `(I, N)` coordinates. -/
-def feasibleRegionIN (p : SISParams) : Set (ℝ × ℝ) :=
+@[expose] def feasibleRegionIN (p : SISParams) : Set (ℝ × ℝ) :=
   {y : ℝ × ℝ | 0 ≤ y.1 ∧ y.1 ≤ y.2 ∧ p.Λ / (p.μ + p.δ) ≤ y.2 ∧ y.2 ≤ p.Λ / p.μ}
 
 @[simp] theorem mem_feasibleRegionIN_iff {p : SISParams} {y : ℝ × ℝ} :

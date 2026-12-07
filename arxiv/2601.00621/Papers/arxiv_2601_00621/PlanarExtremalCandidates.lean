@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module proves that adding the edge between the two dominating vertices pres
 `IsCycleFreePlanar ℓ` (Claim 6 of Lemma `\label{spanning}`), and establishes that $K_{2,n-2}$,
 `extremalGraphSmall n ℓ`, and `extremalGraphLarge n ℓ` belong to $\mathcal{G}_{n,\ell}$ for
 Section 4 of Wenqian Zhang's *Some lemmas on spectral radius of graphs: including an application*
-(`arXiv:2601.00621v1`).
+(`arXiv:2601.00621v3`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Section 4 of Wenqian Zhang's *Some lemmas on spectral radius of graphs: includin
 ## Source correspondence
 
 Corresponds to Section 4 of `Lemmas_on_spectral_radius.tex`
-(`arXiv:2601.00621v1`):
+(`arXiv:2601.00621v3`):
 - Lines 475–477 (`\label{spanning}`): $K_{2,n-2} \in \mathcal{G}_{n,\ell}$.
 - Lines 596–609 (`\label{spanning}`): Claim 6 edge addition $G_3 = G + u' u''$.
 - Lines 138–144, 627–672 (`\label{cycle-planar}`): membership of `extremalGraphSmall` and

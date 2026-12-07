@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2602.09137v1`
+# Formalization of `arXiv:2602.09137v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The items below document mathematical discrepancies verified in the compiled LaTeX source `PRF2026_channel_wnl_arxiv_final.tex` of Dušan Božić, Anubhav Dwivedi, and Mihailo R. Jovanović, *"From oblique-wave forcing to streak reinforcement: A perturbation-based frequency-response framework"*, `arXiv:2602.09137v1`.
+The items below document mathematical discrepancies verified in the compiled LaTeX source `PRF2026_channel_wnl_arxiv_final.tex` of Dušan Božić, Anubhav Dwivedi, and Mihailo R. Jovanović, *"From oblique-wave forcing to streak reinforcement: A perturbation-based frequency-response framework"*, `arXiv:2602.09137v3`.
 
 ### 1. Missing $k_x$ Factor in Entry $(1,1)$ of $\mathcal{A}_{\mathbf{k}}$ (Eq. `(A1)` and Appendix G, Eq. `(G1)`)
 
-- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Eq. `(A1)` (label `eq.NSveta`, line 1993) and repeated in Appendix G Eq. `(G1)` (label `app.GalilTrEven`, line 2442) of `arXiv:2602.09137v1`.
+- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Eq. `(A1)` (label `eq.NSveta`, line 1993) and repeated in Appendix G Eq. `(G1)` (label `app.GalilTrEven`, line 2442) of `arXiv:2602.09137v3`.
 - **Note**: Entry $(1,1)$ of the Orr–Sommerfeld/Squire operator $\mathcal{A}_{\mathbf{k}}$ is printed as
   $$\Delta_{\mathbf{k}}^{-1}\!\left(\frac{1}{\mathrm{Re}}\Delta_{\mathbf{k}}^2 - \mathrm{i} k_x (U - c)\Delta_{\mathbf{k}} + \mathrm{i} U''\right),$$
   omitting the streamwise wavenumber factor $k_x$ on the final curvature term $+\mathrm{i} k_x U''$. For streamwise-constant modes ($k_x = 0$), the Orr–Sommerfeld operator decouples from the base flow and reduces to $\tfrac{1}{\mathrm{Re}}\Delta_{\mathbf{k}}^{-1}\Delta_{\mathbf{k}}^2$, whereas the printed formula retains a nonzero $\Delta_{\mathbf{k}}^{-1}(\mathrm{i} U'')$ term whenever $U'' \ne 0$.
@@ -15,14 +17,14 @@ The items below document mathematical discrepancies verified in the compiled LaT
 
 ### 2. Wavenumber Component in Entry $(1,3)$ of $\mathcal{B}_{\mathbf{k}}$ (Eq. `(A1)`)
 
-- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Eq. `(A1)` (label `eq.NSveta`, line 2002) of `arXiv:2602.09137v1`.
+- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Eq. `(A1)` (label `eq.NSveta`, line 2002) of `arXiv:2602.09137v3`.
 - **Note**: Entry $(1,3)$ of the forcing input matrix $\mathcal{B}_{\mathbf{k}}$ is printed as $-\mathrm{i} k_x \Delta_{\mathbf{k}}^{-1} \partial_y$ instead of $-\mathrm{i} k_z \Delta_{\mathbf{k}}^{-1} \partial_y$. In the $(v, \eta)$ elimination of the pressure gradient $\nabla_{\mathbf{k}}\varphi = [\mathrm{i} k_x \varphi,\, \partial_y \varphi,\, \mathrm{i} k_z \varphi]^\top$, $\mathcal{B}_{\mathbf{k}}$ must annihilate $\nabla_{\mathbf{k}}\varphi$, which requires the spanwise derivative weight $-\mathrm{i} k_z$ on the third forcing component $d_w$.
 - **Lean counterexample**: `erratum_osSqBPrinted_fails_pressure_annihilation` in [`OrrSommerfeldSquire.lean`](Papers/arxiv_2602_09137/OrrSommerfeldSquire.lean), showing at $\mathbf{k} = (1, 2)$ and $\varphi(y) = 1 - y^2 \in H^2(-1, 1)$ that `osSqBPrinted1 (1, 2) (modeGrad (1, 2) φ)` is nonzero on $[-1, 1]$.
 - **Formalized statement**: `osSqBRepaired1` in [`OrrSommerfeldSquire.lean`](Papers/arxiv_2602_09137/OrrSommerfeldSquire.lean) (using $-\mathrm{i} k_z \partial_y$), proved to annihilate $\nabla_{\mathbf{k}}\varphi$ for every $\varphi \in H^2(-1, 1)$ in `osSqBRepaired_modeGrad_eq_zero` and verified against the momentum equations in `osSq_system_equivalence`.
 
 ### 3. Sign discrepancy in Entry $(1,1)$ of $\mathcal{C}_{\mathbf{k}}$ (Eq. `(A1)`)
 
-- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Eq. `(A1)` (label `eq.NSveta`, line 2012) of `arXiv:2602.09137v1`.
+- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Eq. `(A1)` (label `eq.NSveta`, line 2012) of `arXiv:2602.09137v3`.
 - **Note**: Entry $(1,1)$ of the velocity-reconstruction matrix $\mathcal{C}_{\mathbf{k}}$ is printed as $-\mathrm{i} k_x \partial_y$ rather than $+\mathrm{i} k_x \partial_y$ in
   $$\mathbf{u} = \mathcal{C}_{\mathbf{k}}\begin{bmatrix} v \\ \eta \end{bmatrix}, \qquad u = \frac{1}{k_x^2 + k_z^2}\bigl(\mathrm{i} k_x \partial_y v - \mathrm{i} k_z \eta\bigr).$$
   With the printed minus sign, the reconstructed field $\mathcal{C}_{\mathbf{k}}[v, \eta]^\top$ is in general neither divergence-free ($\nabla_{\mathbf{k}}\cdot\mathbf{u} \ne 0$) nor compatible with the wall-normal vorticity $\eta = \mathrm{i} k_z u - \mathrm{i} k_x w$.
@@ -31,7 +33,7 @@ The items below document mathematical discrepancies verified in the compiled LaT
 
 ### 4. Reversed Mode-Gain Inequality Direction Above $2k_z \approx 0.9$ (Appendix I)
 
-- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Appendix I (label `app.Galerkin`, lines 2831–2835) of `arXiv:2602.09137v1`.
+- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Appendix I (label `app.Galerkin`, lines 2831–2835) of `arXiv:2602.09137v3`.
 - **Note**: Appendix I compares the leading symmetric-input streak-gain estimate $A_1(2k_z)/(\lambda_1(2k_z)\gamma_2(2k_z))$ and antisymmetric-input estimate $B_2(2k_z)/(\lambda_2(2k_z)\gamma_1(2k_z))$, notes that they cross near $2k_z \approx 0.9$, and writes that for $2k_z > 0.9$ one has
   $$\frac{B_2(2k_z)}{\lambda_2(2k_z)\gamma_1(2k_z)} > \frac{A_1(2k_z)}{\lambda_1(2k_z)\gamma_2(2k_z)}.$$
   The inequality direction is reversed relative to the $2k_z \approx 0.9$ threshold: the antisymmetric estimate dominates below the crossover ($2k_z < 0.9$), while the symmetric estimate dominates above it ($2k_z > 0.9$).
@@ -40,7 +42,7 @@ The items below document mathematical discrepancies verified in the compiled LaT
 
 ### 5. Missing $1 / \sigma_{\mathbf{k},1}(c)$ Factor in Eq. `(31)` (`eq.d4app`, Section 4.1)
 
-- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Section 4.1, Eq. `(31)` (label `eq.d4app`, lines 1530–1539; cf. `eq.uhat-eps1` line 858 and `eq.u3app` line 1525) of `arXiv:2602.09137v1`.
+- **Source location**: `PRF2026_channel_wnl_arxiv_final.tex`, Section 4.1, Eq. `(31)` (label `eq.d4app`, lines 1530–1539; cf. `eq.uhat-eps1` line 858 and `eq.u3app` line 1525) of `arXiv:2602.09137v3`.
 - **Note**: Substituting $\mathbf{u}_{(\pm k_x, k_z)}^{(1)} = \sigma_1 \boldsymbol{\vartheta}_{(\pm k_x, k_z), 1}$ (`eq.uhat-eps1`) and the phase-shifted approximation $\mathbf{u}_{(\pm k_x, k_z)}^{(3)} \approx \boldsymbol{\vartheta}_{(\pm k_x, k_z), 1} \mathrm{e}^{\pm \mathrm{i}\varphi}$ (`eq.u3app`) into $\widetilde{\mathcal{N}}_2(\mathbf{u}_{(k_x,k_z)}^{(1)}, \mathbf{u}_{(-k_x,k_z)}^{(3)}) + \widetilde{\mathcal{N}}_2(\mathbf{u}_{(-k_x,k_z)}^{(1)}, \mathbf{u}_{(k_x,k_z)}^{(3)})$ yields
   $$\frac{2\cos\varphi}{\sigma_1}\,\widetilde{\mathcal{N}}_2\!\left(\mathbf{u}_{(k_x,k_z)}^{(1)}, \mathbf{u}_{(-k_x,k_z)}^{(1)}\right),$$
   whereas Eq. `(31)` (`eq.d4app`) prints $2\widetilde{\mathcal{N}}_2(\mathbf{u}_{(k_x,k_z)}^{(1)}, \mathbf{u}_{(-k_x,k_z)}^{(1)})\cos\varphi$, omitting the $1/\sigma_1$ singular-value normalization factor when $\sigma_1 \ne 1$ (since $\boldsymbol{\vartheta}_1$ is unit-norm while $\mathbf{u}^{(1)} = \sigma_1 \boldsymbol{\vartheta}_1$).
@@ -52,7 +54,7 @@ The items below document mathematical discrepancies verified in the compiled LaT
 - **Title**: *From oblique-wave forcing to streak reinforcement: A perturbation-based frequency-response framework*
 - **Author(s)**: Dušan Božić, Anubhav Dwivedi, Mihailo R. Jovanović
 - **Copyright**: Copyright © 2026 Dušan Božić, Anubhav Dwivedi, Mihailo R. Jovanović (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.09137 (`arXiv:2602.09137v1`); DOI: https://doi.org/10.1103/sgrw-g148; arXiv physics.flu-dyn (2026)
+- **Source**: https://arxiv.org/abs/2602.09137 (`arXiv:2602.09137v3`); DOI: https://doi.org/10.1103/sgrw-g148; arXiv physics.flu-dyn (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -61,7 +63,7 @@ The items below document mathematical discrepancies verified in the compiled LaT
 
 ## Scope
 
-This formalization covers the analytical mathematical framework of `arXiv:2602.09137v1` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and zero unproved hypotheses.
+This formalization covers the analytical mathematical framework of `arXiv:2602.09137v3` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and zero unproved hypotheses.
 
 - **Formalized**: Channel Poiseuille base flow, Navier–Stokes perturbation recursion, Galilean frame shift, `(v, η)` state-space reduction and `k_x = 0` streamfunction-vorticity bridge, bounded streamwise-constant channel operators (`L_{2k_z}⁻¹`, `S_{2k_z}⁻¹`, `C_{p,2k_z}`, weak `Δ_ξ⁻¹ ∂_y`, `∂_y L_ξ⁻¹`), wall-normal parity involution and even/odd operator algebra, nonlinear oblique-to-streak forcing derivations, Theorem 1 `O(ε²)` streak scaling and Reynolds-number cascade factorization, compactness (`IsCompactOperator`) and rank-one SVD projection of `poiseuilleSteadyStreakOp`, Appendix C quartic homogeneity and divergence-free Poiseuille witness, frequency-response Galilean symmetry and `H_∞` norm bounds, Appendix G `3 × 3` block-parity conjugation, Poiseuille `(v, η)` state-space and `(u, v, w)` frequency-response parity with Hilbert adjoints, universal antisymmetry of `d_{ψ,2k_z}^{(2)}`, Section 4.1 alignment cosine `cos θ` (Eq. `(29)`) and `2 cos φ / σ₁` phase-shift scaling, harmonic-support parity cascade and Appendix J Vandermonde DNS extraction, Appendix K root-test / Shanks acceleration, rectangular `(x, z)`-box averaging and Appendix L `O(ε²)` (`(0, 0)` mean forcing and `u_{(0,0)}^{(2)}` annihilation) + fourth-order `(0, 0)` mean-flow forcing, Appendix H Squire and Orr–Sommerfeld spectral analysis including Rellich compactness and `H₀¹(-1, 1; ℂ)` energy `HilbertBasis` completeness (`Parseval` & modal expansion), Appendix I Galerkin Eq. `(I5)` closed form and mode-gain crossover, and Section 5 streaky base flows, Bloch-wave decomposition, 3D linearized incompressible Navier–Stokes projection onto lifted block-diagonal + asymmetric block-Toeplitz operators (including vertical Fourier modes `secStabUncoupledBlock`), and clamped Poiseuille channel Bloch witness.
 - **Outside Formalization Scope**: Direct numerical simulations (DNS), numerical harmonic-balance comparisons (Appendix D), numerical resolvent SVD computations, and numerical eigenvalue, optimal-gain, or Floquet growth-rate parameter sweeps presented in the paper's figures and tables.

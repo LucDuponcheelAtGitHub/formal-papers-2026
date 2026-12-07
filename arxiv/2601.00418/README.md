@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2601.00418` (CPPDD)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Consensus-Based Privacy-Preserving Data Distribution (CPPDD) protocol
 from Prajwal Panth and Sahaj Raj Malla, *"Secure, Verifiable, and Scalable Multi-Client Data
 Sharing via Consensus-Based Privacy-Preserving Data Distribution"* (`arXiv:2601.00418v1`).
@@ -30,11 +32,11 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `so
   necessary over `𝔽_p`, honest sequential execution, and a non-degenerate witness exercising all
   four operation codes.
 - **Theorem 2 (CDIF Integrity and Fairness)** (`CDIF.lean`): the literal claim of Theorem 2 is
-  formally refuted under all standing hypotheses (see `## Refuted Key Results` and
-  `## Formalization Notes` below). Alongside the refutations and a standing-hypothesis non-vacuity
-  witness, `CDIF.lean` proves the sound algebraic propagation step, atomic abort propagation, and
-  repaired detection guarantees (including exact `1 - 2^(-κ)` random-oracle detection when hashing
-  the full state vector or in the scalar `D = 1` case).
+  formally refuted under all standing hypotheses (see `## Formalization Notes` below). Alongside
+  the refutations and a standing-hypothesis non-vacuity witness, `CDIF.lean` proves the sound
+  algebraic propagation step, atomic abort propagation, and repaired detection guarantees
+  (including exact `1 - 2^(-κ)` random-oracle detection when hashing the full state vector or in
+  the scalar `D = 1` case).
 - **Theorem 3 (IND-CPA Semantic Security)** (`IndCPA.lean`): proved in both information-theoretic
   form for freshly sampled uniform affine keys (exact advantage `0` against all randomized
   two-stage adversaries, plus Shannon perfect secrecy via
@@ -48,23 +50,23 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `so
 - **Out of scope**: Sections 6–8 (empirical MNIST benchmarks, comparison tables, application case
   studies, and future work) contain no formal theorems.
 
-## Refuted Key Results
-
-- **Theorem 2 (CDIF Integrity and Fairness, `main.tex:388-407`, `arXiv:2601.00418v1`)** — disproved under all standing hypotheses by `Papers.arxiv_2601_00418.cdif_refutation_zero_sum_evasion` (zero-sum vector evasion for any `D ≥ 2` and any hash `H`, yielding `0%` detection at `C_{j+1}`), `Papers.arxiv_2601_00418.cdif_refutation_full_chain_evasion` (full-chain silent corruption by `f = 1` corrupted client releasing `L₀ + e ≠ L₀` without abort), `Papers.arxiv_2601_00418.cdif_refutation_random_oracle_prob_zero` (detection probability `0 < 1 - 2^(-κ)` even under a uniform random `κ`-bit hash for `D ≥ 2`), `Papers.arxiv_2601_00418.cdif_refutation_last_client` (last client `C_{N-1}` learns `L₀` and withholds with no subsequent honest client, even for `D = 1`), and `Papers.arxiv_2601_00418.cdif_refutation_colluding_cancellation` (`f = 2` colluding clients cancel deviations so execution succeeds, falsifying the literal biconditional even for `D = 1` and injective `H`), paired with standing-hypothesis non-vacuity witness `Papers.arxiv_2601_00418.cdif_standing_hypotheses_nonvacuity` (see `## Formalization Notes`, Note 2).
-
-Downstream results not formalized (depend on refuted Theorem 2): None — no subsequent theorem in `main.tex` depends on Theorem 2.
-
 ## Formalization Notes
 
 1. **Theorem 1 (`main.tex:159, 218, 275, 344-382`, `arXiv:2601.00418v1`) — Clarified key
    invertibility and non-vanishing aggregate hypotheses**:
    - Sections 3.3 and 4.1.2 (`main.tex:159, 218`) specify consensus keys `K_c ⊂ 𝔽_p^D` uniformly at
-     random while allowing `θ_i ∈ {+, -, ×, ÷}`. When `θ_i ∈ {×, ÷}` and some coordinate satisfies
-     `k_{c,i,d} = 0`, multiplication by `0` collapses `𝔽_p` to `{0}` and has no inverse on `𝔽_p`,
-     so Items 1 and 3 fail (`Papers.arxiv_2601_00418.correctness_fails_zero_mul_key`). Adding the
-     sharp hypothesis `ConsensusKeysInvertible θ kc` (`(θ i = .mul ∨ θ i = .div) → kc i d ≠ 0`)
-     restores Items 1 and 3 verbatim (`correctness_aggregate_recovery`,
-     `correctness_step_checksums`).
+     random while allowing `θ_i ∈ {+, -, ×, ÷}`. When `θ_i = ×` and some coordinate satisfies
+     `k_{c,i,d} = 0`, forward decryption (`applyOp .mul _ 0`, multiplication by `0`) collapses
+     `𝔽_p` to `{0}` and has no left inverse on `𝔽_p`; when `θ_i = ÷` and `k_{c,i,d} = 0`,
+     `0 ∉ 𝔽_p^×` so division by `0` is undefined in `𝔽_p`, and the complementary encryption map
+     `applyInvOp .div _ 0` (multiplication by `0`) collapses `𝔽_p` to `{0}` and has no left
+     inverse. In both cases, Items 1 and 3 fail
+     (`Papers.arxiv_2601_00418.correctness_fails_zero_mul_key`,
+     `Papers.arxiv_2601_00418.correctness_fails_zero_div_key`). Adding the sharp hypothesis
+     `ConsensusKeysInvertible θ kc` (`(θ i = .mul ∨ θ i = .div) → kc i d ≠ 0`) restores Items 1 and
+     3 verbatim (`correctness_aggregate_recovery`, `correctness_step_checksums`), and holds
+     automatically when all operations are `+` or `-` (`consensusKeysInvertible_of_add_sub`,
+     `theorem_correctness_add_sub`).
    - Item 4 (`main.tex:275, 351`) defines `σ_{D,d} = (∑_i O_{i,d}) / L^(N)_d` and claims
      `σ_{D,d} = 1` and `∑_d σ_{D,d} = D`. Over `𝔽_p`, even when all payloads are nonzero and the
      overflow bound `p > max_i |D_i| + N · max_i |r_i|` holds, the obfuscated sum `∑_i O_{i,d}` can
@@ -82,17 +84,23 @@ Downstream results not formalized (depend on refuted Theorem 2): None — no sub
      dimensional kernel; a single corrupted client `C_j` can shift its broadcast by a
      key-compensated zero-sum vector (`compensatedPerturb`), producing `L'_{j+1} ≠ L*_{j+1}` with
      identical coordinate sum and therefore identical `σ_{S,j+1}` for *every* hash function `H`
-     (even injective or uniformly random; `cdif_refutation_zero_sum_evasion`,
-     `cdif_refutation_full_chain_evasion`, `cdif_refutation_random_oracle_prob_zero`).
+     (even injective or uniformly random), yielding `0%` detection at `C_{j+1}`
+     (`Papers.arxiv_2601_00418.cdif_refutation_zero_sum_evasion`), full-chain silent corruption by
+     `f = 1` corrupted client releasing `L₀ + e ≠ L₀` without abort
+     (`Papers.arxiv_2601_00418.cdif_refutation_full_chain_evasion`), and detection probability
+     `0 < 1 - 2^(-κ)` even under a uniform random `κ`-bit hash for `D ≥ 2`
+     (`Papers.arxiv_2601_00418.cdif_refutation_random_oracle_prob_zero`).
    - Even when `D = 1`, two additional gaps arise: (a) if the last client `C_{N-1}` is corrupted,
      there is no subsequent client `C_N` to detect withholding after `C_{N-1}` learns `L₀`
-     (`cdif_refutation_last_client`, noted qualitatively as a future-work limitation in
-     `main.tex:691`), and (b) when `f ≥ 2` and `N ≥ 3`, two corrupted clients can deviate and
-     cancel each other's deviation so the protocol still succeeds
-     (`cdif_refutation_colluding_cancellation`), falsifying the literal biconditional. Joint
-     inhabitation of all standing hypotheses together with silent full-chain corruption is
-     witnessed unconditionally by
-     `Papers.arxiv_2601_00418.cdif_standing_hypotheses_nonvacuity`.
+     (`Papers.arxiv_2601_00418.cdif_refutation_last_client`, noted qualitatively as a future-work
+     limitation in `main.tex:691`), and (b) when `f ≥ 2` and `N ≥ 3`, two corrupted clients can
+     deviate and cancel each other's deviation so the protocol still succeeds
+     (`Papers.arxiv_2601_00418.cdif_refutation_colluding_cancellation`), falsifying the literal
+     biconditional even for `D = 1` and injective `H`. Joint inhabitation of all standing
+     hypotheses together with silent full-chain corruption by `f = 1` corrupted client `C_0`
+     (`C_1, C_2` honest) is witnessed unconditionally by
+     `Papers.arxiv_2601_00418.cdif_standing_hypotheses_nonvacuity`. No subsequent theorem in
+     `main.tex` depends on Theorem 2.
    - Repaired positive guarantees: the algebraic propagation step `L' ≠ L*_j → L'_{j+1} ≠ L*_{j+1}`
      holds for all invertible layers (`step_deviation_propagates`), atomic abort propagation holds
      (`cdif_atomic_abort_propagation`), and if the protocol hashes the full state vector
@@ -101,13 +109,19 @@ Downstream results not formalized (depend on refuted Theorem 2): None — no sub
      (`cdif_repaired_collision_of_undetected`) and is detected with exact probability `1 - 2^(-κ)`
      under a uniformly random `κ`-bit hash
      (`cdif_repaired_full_vector_random_oracle_detection`, `cdif_scalar_random_oracle_detection`).
+     Moreover, in the scalar `D = 1` case with `f = 1` non-last corrupted client (`j + 1 < N`),
+     injective `H`, and `ConsensusKeysInvertible`, full `runProtocol` execution obeys the exact
+     repaired atomic-abort biconditional (`cdif_repaired_scalar_protocol_abort`,
+     `cdif_repaired_scalar_protocol_iff`).
 
 3. **Section 5.1 PRF Preliminary (`main.tex:327`, `arXiv:2601.00418v1`) — Single-query vs.
    multi-query PRF behavior of affine masking**:
    - Section 5.1 (`main.tex:327`) states that `F_{(λ, r)}(x) = λ · x + r` is a secure PRF family.
      With 3 queries (`0, 1, 2`), an explicit distinguisher achieves exact advantage
      `1 - p^(-D) ≥ 2/3` for every prime `p ≥ 3` and `D ≥ 1`
-     (`Papers.arxiv_2601_00418.affine_not_multiquery_prf_three_queries`).
+     (`Papers.arxiv_2601_00418.affine_not_multiquery_prf_three_queries`), and for `p = 2, D ≥ 1`
+     a 2-query distinguisher already achieves exact advantage `1 - 2^(-D) ≥ 1/2`
+     (`Papers.arxiv_2601_00418.affine_not_multiquery_prf_two_queries_p2`).
    - However, Theorem 3's single-session IND-CPA game queries the honest client's fresh key pair
      `(λ_k, r_k)` only once, on which affine masking is information-theoretically uniform and
      perfectly secret (`obfuscate_dist_eq_uniform`, `affineObfEncScheme_perfectlySecret`,
@@ -121,17 +135,20 @@ Downstream results not formalized (depend on refuted Theorem 2): None — no sub
      and `O(N · D)` total field operations (`clientRelayFieldOps_isBigO`,
      `totalRelayFieldOps_isBigO`). By contrast, the literal loop in Algorithm 2 (`main.tex:291-295`),
      where client `i` restarts from `L_C` and re-applies `j = 1, ..., i`, performs
-     `N(N + 1)/2 · D` total decryption operations (`algorithm2FromLCDecryptOps_eq`).
+     `N(N + 1)/2 · D` total decryption operations (`algorithm2FromLCDecryptOps_eq`), scaling as
+     `O(N^2 · D)` (`algorithm2FromLCDecryptOps_isBigO`) and strictly exceeding
+     `totalRelayFieldOps` for all `N ≥ 8, D ≥ 1`
+     (`algorithm2FromLCDecryptOps_gt_totalRelayFieldOps`).
 
 ## Module Structure & Source Correspondence
 
 | Source item (`main.tex`) | Lean module | Main declaration(s) | Status |
 | :--- | :--- | :--- | :--- |
 | §3–4, Eq. (1), Algorithms 1–2 (`L126-338`) | `Defs.lean` | `OpCode`, `applyOp`, `applyInvOp`, `ObfKey`, `obfuscate`, `deobfuscate`, `encryptState`, `decryptState`, `coordStepChecksums`, `dataChecksum`, `runProtocol`, `OverflowCondition` | Faithful |
-| Theorem 1 (`L344-382`) | `Correctness.lean` | `theorem_correctness`, `correctness_aggregate_recovery`, `correctness_deobfuscation`, `correctness_step_checksums`, `correctness_data_checksums`, `honest_protocol_succeeds`, `correctness_fails_zero_mul_key`, `dataChecksum_fails_zero_aggregate`, `correctness_nonvacuity` | Clarified & proved |
-| Theorem 2 (`L388-407`) | `CDIF.lean` | `cdif_refutation_zero_sum_evasion`, `cdif_refutation_full_chain_evasion`, `cdif_refutation_random_oracle_prob_zero`, `cdif_refutation_last_client`, `cdif_refutation_colluding_cancellation`, `cdif_standing_hypotheses_nonvacuity`, `step_deviation_propagates`, `cdif_atomic_abort_propagation`, `cdif_repaired_collision_of_undetected`, `cdif_repaired_full_vector_random_oracle_detection`, `cdif_scalar_random_oracle_detection` | Refuted + repaired positive theorems |
-| Theorem 3 (`L409-436`) & §5.1 (`L327`) | `IndCPA.lean` | `obfuscate_dist_eq_uniform`, `affineObfEncScheme_perfectlySecret`, `initialAggregate_dist_eq_uniform`, `consensusLocked_dist_eq_uniform`, `theorem_indcpa_affine`, `theorem_indcpa_affine_asymptotic`, `theorem_indcpa_prf_reduction`, `theorem_indcpa_of_secure_prf`, `affine_not_multiquery_prf_three_queries`, `indcpa_nonvacuity` | Faithful / Generalizes (+ §5.1 note) |
-| §5.5 Complexity Analysis (`L438-444`) | `Complexity.lean` | `coordinatorFieldOps_isBigO`, `clientRelayFieldOps_isBigO`, `totalRelayFieldOps_isBigO`, `clientStorageFieldElements_isBigO`, `communicationBits_isBigO`, `algorithm2FromLCDecryptOps_eq` | Faithful |
+| Theorem 1 (`L344-382`) | `Correctness.lean` | `theorem_correctness`, `theorem_correctness_add_sub`, `correctness_aggregate_recovery`, `correctness_deobfuscation`, `correctness_step_checksums`, `correctness_data_checksums`, `honest_protocol_succeeds`, `correctness_fails_zero_mul_key`, `correctness_fails_zero_div_key`, `dataChecksum_fails_zero_aggregate`, `correctness_nonvacuity` | Clarified & proved |
+| Theorem 2 (`L388-407`) | `CDIF.lean` | `cdif_refutation_zero_sum_evasion`, `cdif_refutation_full_chain_evasion`, `cdif_refutation_random_oracle_prob_zero`, `cdif_refutation_last_client`, `cdif_refutation_colluding_cancellation`, `cdif_standing_hypotheses_nonvacuity`, `step_deviation_propagates`, `cdif_atomic_abort_propagation`, `cdif_repaired_collision_of_undetected`, `cdif_repaired_full_vector_random_oracle_detection`, `cdif_scalar_random_oracle_detection`, `cdif_repaired_scalar_protocol_abort`, `cdif_repaired_scalar_protocol_iff` | Refuted + repaired positive theorems |
+| Theorem 3 (`L409-436`) & §5.1 (`L327`) | `IndCPA.lean` | `obfuscate_dist_eq_uniform`, `affineObfEncScheme_perfectlySecret`, `initialAggregate_dist_eq_uniform`, `consensusLocked_dist_eq_uniform`, `theorem_indcpa_affine`, `theorem_indcpa_affine_asymptotic`, `theorem_indcpa_prf_reduction`, `theorem_indcpa_of_secure_prf`, `affine_not_multiquery_prf_three_queries`, `affine_not_multiquery_prf_two_queries_p2`, `indcpa_nonvacuity`, `indcpa_affine_nonvacuity` | Faithful / Generalizes (+ §5.1 note) |
+| §5.5 Complexity Analysis (`L438-444`) | `Complexity.lean` | `coordinatorFieldOps_isBigO`, `clientRelayFieldOps_isBigO`, `totalRelayFieldOps_isBigO`, `clientStorageFieldElements_isBigO`, `communicationBits_isBigO`, `algorithm2FromLCDecryptOps_eq`, `algorithm2FromLCDecryptOps_isBigO`, `algorithm2FromLCDecryptOps_gt_totalRelayFieldOps` | Faithful |
 
 ## Upstream Declarations Reused
 
