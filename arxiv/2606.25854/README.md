@@ -73,4 +73,4 @@ The notes below record mathematical discrepancies between the compiled text of R
 
 ### Reusable `PaperLib` Prerequisites
 - [`PaperLib/Geometry/Convex/BallCoveringDensity.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Geometry/Convex/BallCoveringDensity.lean) — Canonical Euclidean unit-ball covering density $\vartheta(B^d)$ and Böröczky (2001) asymptotic covering number for compact Jordan-measurable sets with nonempty interior.
-- [`PaperLib/Probability/Distributions/PivotalSampling.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/Distributions/PivotalSampling.lean) — Pivotal sampling probability law on finite product spaces and the Chauvet–Ruiz-Gazen (2017) theorem on unbiasedness, cardinality, and reduced variance.
+- [`Papers/arxiv_2606_25854/Prerequisites/Probability/Distributions/PivotalSampling.lean`](Papers/arxiv_2606_25854/Prerequisites/Probability/Distributions/PivotalSampling.lean) — Pivotal sampling probability law on finite product spaces and the Chauvet–Ruiz-Gazen (2017) theorem on unbiasedness, cardinality, and reduced variance.

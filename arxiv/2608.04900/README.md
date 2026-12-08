@@ -37,3 +37,7 @@ Complete Lean 4 (`v4.36.0`, `module` system) formalization of:
 
 - **Fidelity & Axioms**: All 9 theorem-like statements (Theorem 1, Corollary 1, Proposition 1, Proposition 2, and Lemmas 1–5) as well as Remark 1's hypergeometric variational identity $C_N^\star = \mathcal{V}_N$ are formalized faithfully with complete proofs depending only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). There are no mathematical divergences from the source paper.
 - **Total-function conventions**: Following Section 2's $N \ge 2$ convention, `gammaN` and `hypergeomVariationalConst` are defined for all $N : \mathbb{N}$ by returning $0$ when $N < 2$, and all main theorems explicitly assume `2 ≤ N`.
+
+## Related formalizations
+
+- **Companion Lean formalization (Seongchan Lee, Ilmun Kim)** ([https://github.com/statchan1106/exchangeable-hoeffding-lean](https://github.com/statchan1106/exchangeable-hoeffding-lean)) — Original Lean formalization referenced in arXiv:2608.04900; this Lean 4 package is an independent AI-generated formalization from the paper.

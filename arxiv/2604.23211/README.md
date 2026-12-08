@@ -99,3 +99,7 @@ Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
     `curveNeighborhoodComputable_s0_three_three`).
 - `## Formalization Notes`: formalization notes on source statement
   discrepancies.
+
+## Related formalizations
+
+- **Original Lean formalization (Yihe Huang, Sizhe Cui, Jiaqi Wang et al.)** — Original Lean formalization described in arXiv:2604.23211; this Lean 4 package is an independent AI-generated formalization from the paper.

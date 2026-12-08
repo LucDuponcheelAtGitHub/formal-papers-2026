@@ -48,3 +48,7 @@ under standard Lean axioms.
 - **Even-interval induction bound (`\eqref{eq:even-target}`)**: Every triple-free `A ⊆ [1, 2H]` satisfies `|A| ≤ (5 / 4) H + 6` (`card_le_of_isTripleFree_two_mul`).
 - **Main theorem (`thm:main`)**: There exists `C > 0` (`C = 7` explicitly in `hasPairwiseSumTriple_of_card_ge`) such that every `A ⊆ [1, N]` with `|A| ≥ (5 / 8) N + C` contains a pairwise-sum triple (`exists_const_hasPairwiseSumTriple`).
 - **Sharpness & Asymptotic**: `[M, 2M] ∪ [4M, 8M]` is triple-free of size `5M + 2`, showing `f₃(8M) ≥ 5M + 3`, `f₃(N) ≥ (5 / 8) N - 4`, `5 / 8` is best possible (`not_exists_lt_five_eighths_bound`), and `|f₃(N) - (5 / 8) N| ≤ 61 / 8` for all `N : ℕ` (`pairwiseSumThreshold_asymptotic`).
+
+## Related formalizations
+
+- **Companion Lean formalization (Ricky Cipollini)** ([https://github.com/mrricky22/erdos-865-lean](https://github.com/mrricky22/erdos-865-lean)) — Original Lean formalization referenced in arXiv:2606.29361; this Lean 4 package is an independent AI-generated formalization from the paper.

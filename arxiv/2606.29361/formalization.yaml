@@ -35,6 +35,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/mrricky22/erdos-865-lean"
+    name: "Companion Lean formalization (Ricky Cipollini)"
+    relationship: "independent"
+    url: "https://github.com/mrricky22/erdos-865-lean"
+    note: "Original Lean formalization referenced in arXiv:2606.29361; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

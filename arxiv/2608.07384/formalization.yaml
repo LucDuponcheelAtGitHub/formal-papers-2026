@@ -37,6 +37,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2608.07384"
+    name: "Original Lean formalization (Daniel Goldberg, Antoine Vinciguerra)"
+    relationship: "independent"
+    note: "Original Lean formalization described in arXiv:2608.07384; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

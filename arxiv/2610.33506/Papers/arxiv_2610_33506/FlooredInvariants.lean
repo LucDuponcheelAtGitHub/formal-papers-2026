@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Topology.Cardinal.WeakLindelof
+public import Papers.arxiv_2610_33506.Prerequisites.Topology.Cardinal.WeakLindelof
 public import PaperLib.Topology.ContinuousMap.Quasicontinuous
 
 import Mathlib.Analysis.Real.Cardinality

@@ -41,12 +41,12 @@ This Lean 4 formalization covers every definition, lemma, proposition, theorem, 
 
 ## Module Overview & Source Mapping
 
-General-frame and modal-subalgebra foundations live in [`PaperLib/Logic/NonClassical/GeneralFrame.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Logic/NonClassical/GeneralFrame.lean); all paper-specific constructions and proofs live inside `namespace Papers.arxiv_2606_02941` and are re-exported by [`Papers/arxiv_2606_02941.lean`](Papers/arxiv_2606_02941/).
+General-frame and modal-subalgebra foundations live in [`Papers/arxiv_2606_02941/Prerequisites/Logic/NonClassical/GeneralFrame.lean`](Papers/arxiv_2606_02941/Prerequisites/Logic/NonClassical/GeneralFrame.lean); all paper-specific constructions and proofs live inside `namespace Papers.arxiv_2606_02941` and are re-exported by [`Papers/arxiv_2606_02941.lean`](Papers/arxiv_2606_02941/).
 
 | Source Section / Item | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| §2 General frames, $R$-tuned partitions, Def. 2.1 | `PaperLib.Logic.NonClassical.GeneralFrame` | `KripkeFrame.GeneralFrame`, `ModalAlgebra.stoneGeneralFrameEquiv`, `KripkeFrame.IsSetPartition`, `KripkeFrame.IsRTuned`, `KripkeFrame.GeneralFrame.IsTunable`, `KripkeFrame.IsTunable` |
-| §2 Prop. 2.2 & FMP quotient bridge | `PaperLib.Logic.NonClassical.GeneralFrame` | `KripkeFrame.GeneralFrame.isLocallyFinite_iff_isTunable`, `KripkeFrame.isLocallyFinite_complexAlgebra_iff_isTunable`, `KripkeFrame.exists_finite_quotient_refuting_of_isTunable`, `ModalAlgebra.exists_finite_modalAlgebra_refuting_of_isLocallyFinite` |
+| §2 General frames, $R$-tuned partitions, Def. 2.1 | `Papers.arxiv_2606_02941.Prerequisites.Logic.NonClassical.GeneralFrame` | `KripkeFrame.GeneralFrame`, `ModalAlgebra.stoneGeneralFrameEquiv`, `KripkeFrame.IsSetPartition`, `KripkeFrame.IsRTuned`, `KripkeFrame.GeneralFrame.IsTunable`, `KripkeFrame.IsTunable` |
+| §2 Prop. 2.2 & FMP quotient bridge | `Papers.arxiv_2606_02941.Prerequisites.Logic.NonClassical.GeneralFrame` | `KripkeFrame.GeneralFrame.isLocallyFinite_iff_isTunable`, `KripkeFrame.isLocallyFinite_complexAlgebra_iff_isTunable`, `KripkeFrame.exists_finite_quotient_refuting_of_isTunable`, `ModalAlgebra.exists_finite_modalAlgebra_refuting_of_isLocallyFinite` |
 | §3 Prop. 3.1 (Splitting partitions) | `Splitting.lean` | `splitPartition`, `restrictSplitPartition`, `splitPartition_finite_isSetPartition_refinement`, `restrictSplitPartition_properties` |
 | §3 Prop. 3.2 (Relative tuning) | `Splitting.lean` | `IsRTunedWrt`, `exists_refinement_isRTunedWrt` |
 | §3 Def. 3.3 (Infinite descending $\Diamond$-towers) | `Splitting.lean` | `IsDiamondTower`, `HasInfiniteDiamondTower`, `IsDiamondTower.le_diamond_of_lt`, `IsDiamondTower.disjoint_diamond_of_lt` |

@@ -11,7 +11,7 @@ module
 
 public import Papers.arxiv_2608_07387.StandardTranslation
 public import Papers.arxiv_2608_07387.ArithmeticModels
-public import PaperLib.Logic.Modal.Conditional.HilbertCQ
+public import Papers.arxiv_2608_07387.Prerequisites.Logic.Modal.Conditional.HilbertCQ
 public import PaperLib.ModelTheory.Arithmetic.GodelIncompleteness
 import PaperLib.ModelTheory.Arithmetic.SyntaxCoding
 

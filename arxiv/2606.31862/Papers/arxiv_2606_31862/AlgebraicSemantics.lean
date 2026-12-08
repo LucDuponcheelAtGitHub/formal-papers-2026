@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.Modal.SigmaModalAlgebra.Basic
+public import Papers.arxiv_2606_31862.Prerequisites.Logic.Modal.SigmaModalAlgebra.Basic
 public import Papers.arxiv_2606_31862.Syntax
 
 /-!

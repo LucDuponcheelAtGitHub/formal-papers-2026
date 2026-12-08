@@ -100,3 +100,7 @@ This section documents statement discrepancies, explicit side-conditions, type c
 
 - **Dimension (`Defs.lean:dim`, `JoinsAndCones.lean:cone_dim`, `dim_of_join`)**: `main.tex:224` parameterizes `dim` by a `[Fintype K.faces]` typeclass argument. `Defs.lean` instead defines `dim K` directly via `K.faces.Finite` (defaulting to `-1` outside finite-face complexes), which is mathematically equivalent on finite complexes while avoiding `Fintype` instance-synthesis diamonds on joins and cones. Correspondingly, `cone_dim` (Proposition 2.18, `main.tex:468`) and `dim_of_join` (Proposition 2.26, `main.tex:552`) take `K.faces.Finite` (and `L.faces.Finite`).
 - **Cone apex (`JoinsAndCones.lean:cone`, `coneSimplicialIso`, `cone_dim`, Proposition 2.18, `main.tex:450-470`)**: Because the tagged join `(simplex {x}) ⋆ K` in `E × 𝕜` separates `{x}` from `K` automatically via tags `0` and `1`, `cone`, `coneSimplicialIso`, and `cone_dim` omit the source's fresh-apex assumptions `x ∉ V(K)` and `y ∉ V(L)` (`main.tex:452, 467`), strictly generalizing the stated results.
+
+## Related formalizations
+
+- **Companion Lean/Rocq/Coq formalization (Garett Cunningham, Daniel Zach, Stefan Friedl)** ([https://github.com/not-gary/pachner](https://github.com/not-gary/pachner)) — Original Lean/Rocq/Coq formalization referenced in arXiv:2607.10216; this Lean 4 package is an independent AI-generated formalization from the paper.

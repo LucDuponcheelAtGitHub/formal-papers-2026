@@ -35,6 +35,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/joseph-vidal-rosset/core_logic_is_not_paraconsistent"
+    name: "Companion Rocq/Coq formalization (Joseph Vidal-Rosset)"
+    relationship: "independent"
+    url: "https://github.com/joseph-vidal-rosset/core_logic_is_not_paraconsistent"
+    note: "Original Rocq/Coq formalization referenced in arXiv:2606.05953; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

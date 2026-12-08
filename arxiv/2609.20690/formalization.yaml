@@ -37,6 +37,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/JuliusAZeiss/Lean-Verification-and-More-Quantum-Hedetniemi-conjecture"
+    name: "Companion Lean formalization (Julius A. Zeiss)"
+    relationship: "independent"
+    url: "https://github.com/JuliusAZeiss/Lean-Verification-and-More-Quantum-Hedetniemi-conjecture"
+    note: "Original Lean formalization referenced in arXiv:2609.20690; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

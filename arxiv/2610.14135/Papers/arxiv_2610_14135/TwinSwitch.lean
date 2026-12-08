@@ -9,7 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.SimpleGraph.TokenGraph.Basic
+public import Papers.arxiv_2610_14135.Prerequisites.Combinatorics.SimpleGraph.TokenGraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 import Mathlib.Tactic.FinCases

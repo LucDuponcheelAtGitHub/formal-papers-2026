@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.Analysis.CalculusOfVariations.TopologicalMountainPass
-public import PaperLib.Optimization.VariationalAnalysis.AlphaPLGrowth
+public import Papers.arxiv_2604_12045.Prerequisites.Optimization.VariationalAnalysis.AlphaPLGrowth
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 import Mathlib.Analysis.Calculus.Deriv.Inv

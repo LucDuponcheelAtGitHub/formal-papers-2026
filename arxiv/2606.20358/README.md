@@ -31,3 +31,7 @@ This repository formalizes the definitions, constructions, algebraic structures,
 | **Sections 1, 4.3, 7**: Quotient Group, $\operatorname{PGL}(2,\mathbb{C}) \cong \operatorname{PSL}(2,\mathbb{C})$, and $S_4$ Subgroup | `Papers/arxiv_2606_20358/QuotientAndSubgroups.lean` | `Proportional`, `funEq_iff_proportional`, `lftsetoid`, `quotMul`, `quotInv`, `quotOne`, `Group (Quotient lftsetoid)`, `MulAction (Quotient lftsetoid) EComplex`, `FaithfulSMul`, `quotientEquivPGL`, `pslEquivQuotient`, `s4ToQuotient`, `s4ToQuotient_injective` |
 | **Section 5**: Three-Point Mapping & Sharp 3-Transitivity | `Papers/arxiv_2606_20358/ThreePointMapping.lean` | `fixes_three_is_id`, `lft_uniqueness`, `lftInftyFirst`, `lftInftySecond`, `lftInftyThird`, `lftFiniteToZeroOneInfty`, `exist_LFT_to_zero_one_infty`, `exist_LFT_mapping_three_point`, `unique_exist_LFT_mapping_three_point`, `existsUnique_quotient_mapping_three_point` |
 | **Section 6**: Cross Ratio, Möbius Invariance & Six-Value $S_4$ Orbit | `Papers/arxiv_2606_20358/CrossRatio.lean` | `cross_ratio`, `cross_ratio_coe`, `cross_ratio_infty_{first,second,third,fourth}`, `cross_ratio_eq_onePoint_crossRatio`, `cross_ratio_ne_zero_one_infty`, `cross_ratio_invariant`, `cross_ratio_swap_12_complement`, `cross_ratio_swap_13_inv`, `cross_ratio_six_values`, `cross_ratio_perm_mem_six` |
+
+## Related formalizations
+
+- **Original Lean formalization (Fubin Yan, Kenneth W. Shum)** — Original Lean formalization described in arXiv:2606.20358; this Lean 4 package is an independent AI-generated formalization from the paper.

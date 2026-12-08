@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -34,6 +35,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/alexoltean61/hybrid_logic_lean"
+    name: "Companion Lean/Isabelle/AFP formalization (Lars Warren Ericson)"
+    relationship: "independent"
+    url: "https://github.com/alexoltean61/hybrid_logic_lean"
+    note: "Original Lean/Isabelle/AFP formalization referenced in arXiv:2606.19761; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

@@ -12,7 +12,7 @@ module
 
 public import Papers.arxiv_2606_23949.BinaryTreeHT
 public import Papers.arxiv_2606_23949.BinaryTreeHTWitnesses
-public import PaperLib.NumericalAnalysis.LinearAlgebra.TreeTensorNetwork.Gauge
+public import Papers.arxiv_2606_23949.Prerequisites.NumericalAnalysis.LinearAlgebra.TreeTensorNetwork.Gauge
 public import PaperLib.NumericalAnalysis.LinearAlgebra.TreeTensorNetwork.Barrier
 public import PaperLib.Analysis.Matrix.CompactSVD
 

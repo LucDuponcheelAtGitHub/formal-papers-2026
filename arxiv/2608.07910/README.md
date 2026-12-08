@@ -46,3 +46,7 @@ None.
 | Section 4 (Lemma 3, finiteness of $b_m$) | Lines 296–308, 323 | `Papers.arxiv_2608_07910.ConcatInjectivity` | `concatMults`, `pullback_concatMults_subset_and_nonempty`, `affineComp_concatMults_injective`, `returnPathSet`, `returnPathSet_finite`, `returnPathCount` |
 | Section 4 (return-law normalization (Equation (3)), finite mean exponent (Equation (4))) | Lines 316–333 | `Papers.arxiv_2608_07910.ReturnMeasure` | `ReturnPath.blockExcursion`, `tsum_returnPath_prob_eq_one`, `tsum_returnPathCount_div_qSlope_pow_eq_one`, `summable_mul_returnPathCount_div_qSlope_pow`, `meanReturnExp` |
 | Section 1 & Section 4 (Theorem 1, arithmetic renewal limit, positive lower density) | Lines 47–53, 335–372 | `Papers.arxiv_2608_07910.MainTheorem` | `returnExpDist`, `concatSet`, `concatCount`, `concatCount_div_qSlope_pow_eq_sum_discreteRenewalConv`, `tendsto_concatCount_mul_period_div_qSlope_pow`, `positive_lower_density_hofstadterSet`, `positive_lower_density_hofstadterSet_real`, `positive_lower_density_natInitialDensity` |
+
+## Related formalizations
+
+- **Companion Lean formalization (Samuel Korsky)** ([https://github.com/plby/lean-proofs](https://github.com/plby/lean-proofs)) — Original Lean formalization referenced in arXiv:2608.07910; this Lean 4 package is an independent AI-generated formalization from the paper.

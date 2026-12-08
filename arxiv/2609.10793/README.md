@@ -63,3 +63,7 @@ All numbered theorems, propositions, and examples in Sections 2.3, 3, 4, and 5 o
 | `Papers/arxiv-2609.10793/InfluenceFunctional.lean` | Section 4 & Section 6: HK identifications, factorisation, matrix determinant bounds, higher quartic-moment derivatives, explicit application identities & counterexamples |
 | `Papers/arxiv-2609.10793/ChernoffSplitting.lean` | Section 5: Banach-algebra exponential bounds, strong Chernoff/Lie--Trotter splitting, commutator asymptotics & two-level witness |
 | `Papers/arxiv-2609.10793/formalization.yaml` | `mathlib-initiative/formalization.yaml` `v0.4` provenance, license, axiom, and fidelity manifest |
+
+## Related formalizations
+
+- **Companion Lean formalization (Yuri N. Berdinsky)** ([https://doi.org/10.5281/zenodo.21364715](https://doi.org/10.5281/zenodo.21364715)) — Original Lean formalization referenced in arXiv:2609.10793; this Lean 4 package is an independent AI-generated formalization from the paper.

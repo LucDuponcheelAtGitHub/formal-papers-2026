@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.Modal.TabularTense
+public import Papers.arxiv_2606_31863.Prerequisites.Logic.Modal.TabularTense
 public import Papers.arxiv_2606_31863.MinskySimulation
 
 import Mathlib.Data.Finset.Max

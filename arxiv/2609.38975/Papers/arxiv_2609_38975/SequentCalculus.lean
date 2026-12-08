@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.Modal.PathConditions
+public import Papers.arxiv_2609_38975.Prerequisites.Logic.Modal.PathConditions
 public import Papers.arxiv_2609_38975.NonContingency
 import Mathlib.Data.Finset.Prod
 

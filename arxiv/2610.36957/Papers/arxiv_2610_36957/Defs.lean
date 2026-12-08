@@ -57,7 +57,7 @@ orthogonality to a Hilbert-basis vector `e_k`, and the corresponding operations 
 None in this module (pure definitions and identities).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Set TopologicalSpace
 open scoped Convolution FourierTransform RealInnerProductSpace SchwartzMap Topology
@@ -76,7 +76,7 @@ abbrev SchwartzDual (n : ℕ) (H : Type*) [NormedAddCommGroup H] [InnerProductSp
 
 /-- Continuous `ℝ`-bilinear reversed inner product `(u, v) ↦ inner ℂ v u`, matching the
 paper's first-argument-linear convention `⟨u, v⟩`. -/
-noncomputable def bilinInnerRev (H : Type*) [NormedAddCommGroup H]
+@[expose] noncomputable def bilinInnerRev (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] : H →L[ℝ] H →L[ℝ] ℂ :=
   LinearMap.mkContinuous₂
     { toFun := fun u ↦
@@ -95,22 +95,22 @@ noncomputable def bilinInnerRev (H : Type*) [NormedAddCommGroup H]
 /-- Evaluation of `bilinInnerRev`. -/
 @[simp, grind =]
 theorem bilinInnerRev_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    (u v : H) : bilinInnerRev H u v = inner ℂ v u :=
+    (u v : H) : bilinInnerRev H u v = inner ℂ v u := by
   rfl
 
 /-- Continuous `ℂ`-bilinear scalar multiplication `ℂ →L[ℂ] H →L[ℂ] H`. -/
-noncomputable def bilinCSmul (H : Type*) [NormedAddCommGroup H]
+@[expose] noncomputable def bilinCSmul (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] : ℂ →L[ℂ] H →L[ℂ] H :=
   ContinuousLinearMap.lsmul ℂ ℂ
 
 /-- Evaluation of `bilinCSmul`. -/
 @[simp, grind =]
 theorem bilinCSmul_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    (c : ℂ) (u : H) : bilinCSmul H c u = c • u :=
+    (c : ℂ) (u : H) : bilinCSmul H c u = c • u := by
   rfl
 
 /-- Reflection map `f ↦ (x ↦ f (-x))` as a `ℂ`-continuous linear map on `𝓢(E, F)`. -/
-noncomputable def reflectCLM (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] noncomputable def reflectCLM (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] : 𝓢(E, F) →L[ℂ] 𝓢(E, F) :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (LinearIsometryEquiv.neg ℝ (E := E))
 
@@ -118,7 +118,7 @@ noncomputable def reflectCLM (E F : Type*) [NormedAddCommGroup E] [NormedSpace �
 @[simp, grind =]
 theorem reflectCLM_apply {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] (f : 𝓢(E, F)) (x : E) :
-    reflectCLM E F f x = f (-x) :=
+    reflectCLM E F f x = f (-x) := by
   rfl
 
 /-- Double reflection is the identity. -/
@@ -134,24 +134,24 @@ section Operations
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- Reflected Hilbert inner-product pairing `(f × g)(x) = inner ℂ (g (-x)) (f x)`. -/
-noncomputable def hilbertProd (f g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
+@[expose] noncomputable def hilbertProd (f g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
     𝓢(EuclideanSpace ℝ (Fin n), ℂ) :=
   SchwartzMap.pairing (bilinInnerRev H) f (reflectCLM _ H g)
 
 /-- Definitional unfolding of `hilbertProd`. -/
 theorem hilbertProd_def (f g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    hilbertProd f g = SchwartzMap.pairing (bilinInnerRev H) f (reflectCLM _ H g) :=
+    hilbertProd f g = SchwartzMap.pairing (bilinInnerRev H) f (reflectCLM _ H g) := by
   rfl
 
 /-- Pointwise evaluation of `hilbertProd`: `(f × g)(x) = inner ℂ (g (-x)) (f x)`. -/
 @[simp, grind =]
 theorem hilbertProd_apply (f g : 𝓢(EuclideanSpace ℝ (Fin n), H))
     (x : EuclideanSpace ℝ (Fin n)) :
-    hilbertProd f g x = inner ℂ (g (-x)) (f x) :=
+    hilbertProd f g x = inner ℂ (g (-x)) (f x) := by
   rfl
 
 /-- Left-argument continuous `ℂ`-linear map `( · × g)`. -/
-noncomputable def hilbertProdLeftCLM (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
+@[expose] noncomputable def hilbertProdLeftCLM (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
     𝓢(EuclideanSpace ℝ (Fin n), H) →L[ℂ] 𝓢(EuclideanSpace ℝ (Fin n), ℂ) :=
   { toFun := fun f ↦ hilbertProd f g
     map_add' := fun f₁ f₂ ↦ by ext x; simp [inner_add_right]
@@ -161,7 +161,7 @@ noncomputable def hilbertProdLeftCLM (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
 /-- Evaluation of `hilbertProdLeftCLM`. -/
 @[simp]
 theorem hilbertProdLeftCLM_apply (g f : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    hilbertProdLeftCLM g f = hilbertProd f g :=
+    hilbertProdLeftCLM g f = hilbertProd f g := by
   rfl
 
 /-- Pointwise scalar-vector multiplication `(h ■ g)(x) = h x • g x`. -/
@@ -173,7 +173,7 @@ noncomputable def scalarVecMul (h : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
 /-- Definitional unfolding of `scalarVecMul`. -/
 theorem scalarVecMul_def (h : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    scalarVecMul h g = SchwartzMap.smulLeftCLM H (h : EuclideanSpace ℝ (Fin n) → ℂ) g :=
+    scalarVecMul h g = SchwartzMap.smulLeftCLM H (h : EuclideanSpace ℝ (Fin n) → ℂ) g := by
   rfl
 
 /-- Pointwise evaluation of `scalarVecMul`. -/
@@ -197,7 +197,7 @@ theorem scalarVecMulLeftCLM_apply (g : 𝓢(EuclideanSpace ℝ (Fin n), H))
   simp [scalarVecMulLeftCLM]
 
 /-- Scalar-vector convolution `(f ⊙ g)(x) = ∫ y, f y • g (x - y) = ∫ y, f (x - y) • g y`. -/
-noncomputable def scalarVecConv (f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
+@[expose] noncomputable def scalarVecConv (f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
     𝓢(EuclideanSpace ℝ (Fin n), H) :=
   SchwartzMap.convolution (bilinCSmul H) f g
@@ -205,11 +205,11 @@ noncomputable def scalarVecConv (f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
 /-- Definitional unfolding of `scalarVecConv`. -/
 theorem scalarVecConv_def (f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    scalarVecConv f g = SchwartzMap.convolution (bilinCSmul H) f g :=
+    scalarVecConv f g = SchwartzMap.convolution (bilinCSmul H) f g := by
   rfl
 
 /-- Right-argument continuous `ℂ`-linear map `(f ⊙ ·)`. -/
-noncomputable def scalarVecConvRightCLM (f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
+@[expose] noncomputable def scalarVecConvRightCLM (f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     𝓢(EuclideanSpace ℝ (Fin n), H) →L[ℂ] 𝓢(EuclideanSpace ℝ (Fin n), H) :=
   SchwartzMap.convolution (bilinCSmul H) f
 
@@ -217,11 +217,11 @@ noncomputable def scalarVecConvRightCLM (f : 𝓢(EuclideanSpace ℝ (Fin n), �
 @[simp]
 theorem scalarVecConvRightCLM_apply (f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    scalarVecConvRightCLM f g = scalarVecConv f g :=
+    scalarVecConvRightCLM f g = scalarVecConv f g := by
   rfl
 
 /-- Left-argument continuous `ℂ`-linear map `( · ⊙ g)`. -/
-noncomputable def scalarVecConvLeftCLM (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
+@[expose] noncomputable def scalarVecConvLeftCLM (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
     𝓢(EuclideanSpace ℝ (Fin n), ℂ) →L[ℂ] 𝓢(EuclideanSpace ℝ (Fin n), H) :=
   SchwartzMap.convolution (bilinCSmul H).flip g
 
@@ -234,17 +234,17 @@ theorem scalarVecConvLeftCLM_apply (g : 𝓢(EuclideanSpace ℝ (Fin n), H))
 
 /-- Hilbert-valued convolution `(f * g)(x) = ∫ y, inner ℂ (g (x - y)) (f y)`, defined via
 inverse Fourier transform of `hilbertProd (𝓕 f) (𝓕 g)`. -/
-noncomputable def hilbertConv (f g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
+@[expose] noncomputable def hilbertConv (f g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
     𝓢(EuclideanSpace ℝ (Fin n), ℂ) :=
   𝓕⁻ (hilbertProd (𝓕 f) (𝓕 g))
 
 /-- Definitional unfolding of `hilbertConv`. -/
 theorem hilbertConv_def (f g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    hilbertConv f g = 𝓕⁻ (hilbertProd (𝓕 f) (𝓕 g)) :=
+    hilbertConv f g = 𝓕⁻ (hilbertProd (𝓕 f) (𝓕 g)) := by
   rfl
 
 /-- Left-argument continuous `ℂ`-linear map `( · * g)`. -/
-noncomputable def hilbertConvLeftCLM (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
+@[expose] noncomputable def hilbertConvLeftCLM (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
     𝓢(EuclideanSpace ℝ (Fin n), H) →L[ℂ] 𝓢(EuclideanSpace ℝ (Fin n), ℂ) :=
   (FourierTransform.fourierInvCLM ℂ _).comp
     ((hilbertProdLeftCLM (𝓕 g)).comp (FourierTransform.fourierCLM ℂ _))
@@ -252,7 +252,7 @@ noncomputable def hilbertConvLeftCLM (g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
 /-- Evaluation of `hilbertConvLeftCLM`. -/
 @[simp]
 theorem hilbertConvLeftCLM_apply (g f : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    hilbertConvLeftCLM g f = hilbertConv f g :=
+    hilbertConvLeftCLM g f = hilbertConv f g := by
   rfl
 
 /-- Fourier transform of `hilbertConv f g` equals `hilbertProd (𝓕 f) (𝓕 g)`. -/
@@ -381,7 +381,7 @@ section Distributions
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- Tensor product Schwartz function `(φ ⊗ v)(x) = φ x • v`. -/
-noncomputable def tensorVec (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (v : H) :
+@[expose] noncomputable def tensorVec (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (v : H) :
     𝓢(EuclideanSpace ℝ (Fin n), H) :=
   φ.postcompCLM (ContinuousLinearMap.toSpanSingleton ℂ v)
 
@@ -389,11 +389,11 @@ noncomputable def tensorVec (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (v : H)
 @[simp, grind =]
 theorem tensorVec_apply (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (v : H)
     (x : EuclideanSpace ℝ (Fin n)) :
-    tensorVec φ v x = φ x • v :=
+    tensorVec φ v x = φ x • v := by
   rfl
 
 /-- `tensorVec · v` as a continuous `ℂ`-linear map `𝓢(E, ℂ) →L[ℂ] 𝓢(E, H)`. -/
-noncomputable def tensorVecCLM (n : ℕ) (v : H) :
+@[expose] noncomputable def tensorVecCLM (n : ℕ) (v : H) :
     𝓢(EuclideanSpace ℝ (Fin n), ℂ) →L[ℂ] 𝓢(EuclideanSpace ℝ (Fin n), H) :=
   SchwartzMap.postcompCLM (𝕜 := ℂ) (E := EuclideanSpace ℝ (Fin n))
     (ContinuousLinearMap.toSpanSingleton ℂ v)
@@ -401,11 +401,11 @@ noncomputable def tensorVecCLM (n : ℕ) (v : H) :
 /-- Evaluation of `tensorVecCLM`. -/
 @[simp]
 theorem tensorVecCLM_apply (v : H) (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
-    tensorVecCLM n v φ = tensorVec φ v :=
+    tensorVecCLM n v φ = tensorVec φ v := by
   rfl
 
 /-- Orthogonal projection `v ↦ inner ℂ u v` composed with a Schwartz function. -/
-noncomputable def innerProj (u : H) (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
+@[expose] noncomputable def innerProj (u : H) (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
     𝓢(EuclideanSpace ℝ (Fin n), ℂ) :=
   φ.postcompCLM (innerSL ℂ u)
 
@@ -413,20 +413,20 @@ noncomputable def innerProj (u : H) (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
 @[simp, grind =]
 theorem innerProj_apply (u : H) (φ : 𝓢(EuclideanSpace ℝ (Fin n), H))
     (x : EuclideanSpace ℝ (Fin n)) :
-    innerProj u φ x = inner ℂ u (φ x) :=
+    innerProj u φ x = inner ℂ u (φ x) := by
   rfl
 
 /-- Orthogonality of `Λ ∈ S_H'` to `v ∈ H`: `Λ (φ • v) = 0` for all `φ ∈ S_ℂ`. -/
-def IsOrthoTo (Λ : SchwartzDual n H) (v : H) : Prop :=
+@[expose] def IsOrthoTo (Λ : SchwartzDual n H) (v : H) : Prop :=
   ∀ φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ), Λ (tensorVec φ v) = 0
 
 /-- Definitional unfolding of `IsOrthoTo`. -/
 theorem isOrthoTo_iff (Λ : SchwartzDual n H) (v : H) :
-    IsOrthoTo Λ v ↔ ∀ φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ), Λ (tensorVec φ v) = 0 :=
-  Iff.rfl
+    IsOrthoTo Λ v ↔ ∀ φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ), Λ (tensorVec φ v) = 0 := by
+  rfl
 
 /-- Vector-valued Dirac delta distribution `δ_y^v` acting by `φ ↦ inner ℂ v (φ y)`. -/
-noncomputable def deltaVec (y : EuclideanSpace ℝ (Fin n)) (v : H) : SchwartzDual n H :=
+@[expose] noncomputable def deltaVec (y : EuclideanSpace ℝ (Fin n)) (v : H) : SchwartzDual n H :=
   SchwartzMap.mkCLMtoNormedSpace (fun φ ↦ inner ℂ v (φ y))
     (fun φ₁ φ₂ ↦ by simp [inner_add_right])
     (fun c φ ↦ by simp [inner_smul_right])
@@ -440,11 +440,11 @@ noncomputable def deltaVec (y : EuclideanSpace ℝ (Fin n)) (v : H) : SchwartzDu
 @[simp, grind =]
 theorem deltaVec_apply (y : EuclideanSpace ℝ (Fin n)) (v : H)
     (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    deltaVec y v φ = inner ℂ v (φ y) :=
+    deltaVec y v φ = inner ℂ v (φ y) := by
   rfl
 
 /-- Vector-valued Dirac delta `δ_y^k` associated with orthonormal basis vector `e k`. -/
-noncomputable def deltaCoord (e : HilbertBasis ℕ ℂ H) (y : EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def deltaCoord (e : HilbertBasis ℕ ℂ H) (y : EuclideanSpace ℝ (Fin n))
     (k : ℕ) : SchwartzDual n H :=
   deltaVec y (e k)
 
@@ -452,7 +452,7 @@ noncomputable def deltaCoord (e : HilbertBasis ℕ ℂ H) (y : EuclideanSpace �
 @[simp, grind =]
 theorem deltaCoord_apply (e : HilbertBasis ℕ ℂ H) (y : EuclideanSpace ℝ (Fin n)) (k : ℕ)
     (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    deltaCoord e y k φ = inner ℂ (e k) (φ y) :=
+    deltaCoord e y k φ = inner ℂ (e k) (φ y) := by
   rfl
 
 /-- Constant vector `u ∈ H` viewed as a tempered distribution `φ ↦ ∫ x, inner ℂ u (φ x)`. -/
@@ -463,11 +463,11 @@ noncomputable def constDist (u : H) : SchwartzDual n H :=
 /-- Evaluation of `constDist u` on `φ`. -/
 @[simp, grind =]
 theorem constDist_apply (u : H) (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    constDist u φ = ∫ x, inner ℂ u (φ x) :=
+    constDist u φ = ∫ x, inner ℂ u (φ x) := by
   rfl
 
 /-- Canonical embedding `S_H ↪ S_H'` sending `f` to `φ ↦ ∫ x, inner ℂ (f x) (φ x)`. -/
-noncomputable def embedSchwartz (f : 𝓢(EuclideanSpace ℝ (Fin n), H)) : SchwartzDual n H :=
+@[expose] noncomputable def embedSchwartz (f : 𝓢(EuclideanSpace ℝ (Fin n), H)) : SchwartzDual n H :=
   SchwartzMap.mkCLMtoNormedSpace (fun φ ↦ ∫ x, inner ℂ (f x) (φ x))
     (fun φ₁ φ₂ ↦ by
       have h₁ : Integrable (fun x ↦ inner ℂ (f x) (φ₁ x)) :=
@@ -494,7 +494,7 @@ noncomputable def embedSchwartz (f : 𝓢(EuclideanSpace ℝ (Fin n), H)) : Schw
 /-- Evaluation of `embedSchwartz f` on `φ`. -/
 @[simp, grind =]
 theorem embedSchwartz_apply (f φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    embedSchwartz f φ = ∫ x, inner ℂ (f x) (φ x) :=
+    embedSchwartz f φ = ∫ x, inner ℂ (f x) (φ x) := by
   rfl
 
 /-- Distributional Fourier transform on `S_H'` extending `𝓕` on `S_H`: `Λ ↦ Λ ∘ 𝓕⁻`. -/
@@ -504,7 +504,7 @@ noncomputable def distFourier (Λ : SchwartzDual n H) : SchwartzDual n H :=
 /-- Evaluation of `distFourier`. -/
 @[simp, grind =]
 theorem distFourier_apply (Λ : SchwartzDual n H) (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    distFourier Λ φ = Λ (𝓕⁻ φ) :=
+    distFourier Λ φ = Λ (𝓕⁻ φ) := by
   rfl
 
 /-- Distributional inverse Fourier transform on `S_H'` extending `𝓕⁻`: `Λ ↦ Λ ∘ 𝓕`. -/
@@ -514,7 +514,7 @@ noncomputable def distFourierInv (Λ : SchwartzDual n H) : SchwartzDual n H :=
 /-- Evaluation of `distFourierInv`. -/
 @[simp, grind =]
 theorem distFourierInv_apply (Λ : SchwartzDual n H) (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    distFourierInv Λ φ = Λ (𝓕 φ) :=
+    distFourierInv Λ φ = Λ (𝓕 φ) := by
   rfl
 
 /-- `distFourier` and `distFourierInv` are mutual inverses. -/
@@ -538,11 +538,11 @@ noncomputable def distReflect (Λ : SchwartzDual n H) : SchwartzDual n H :=
 /-- Evaluation of `distReflect`. -/
 @[simp, grind =]
 theorem distReflect_apply (Λ : SchwartzDual n H) (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    distReflect Λ φ = Λ (reflectCLM _ H φ) :=
+    distReflect Λ φ = Λ (reflectCLM _ H φ) := by
   rfl
 
 /-- Distributional triple convolution `((Λ ⧆ g) ⊛ h)(φ) = Λ ((φ * \tilde h) ⊙ \tilde g)`. -/
-noncomputable def distTripleConv (Λ : SchwartzDual n H)
+@[expose] noncomputable def distTripleConv (Λ : SchwartzDual n H)
     (g h : 𝓢(EuclideanSpace ℝ (Fin n), H)) : SchwartzDual n H :=
   Λ.comp ((scalarVecConvLeftCLM (reflectCLM _ H g)).comp
     (hilbertConvLeftCLM (reflectCLM _ H h)))
@@ -552,7 +552,7 @@ noncomputable def distTripleConv (Λ : SchwartzDual n H)
 theorem distTripleConv_apply (Λ : SchwartzDual n H)
     (g h φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
     distTripleConv Λ g h φ =
-      Λ (scalarVecConv (hilbertConv φ (reflectCLM _ H h)) (reflectCLM _ H g)) :=
+      Λ (scalarVecConv (hilbertConv φ (reflectCLM _ H h)) (reflectCLM _ H g)) := by
   rfl
 
 /-- Distributional triple product `((Λ ■ g) ⊗ h)(φ) = Λ ((φ × \tilde h) ■ \tilde g)`. -/
@@ -578,7 +578,7 @@ end ContinuousDefs
 section DiscreteBasicDefs
 
 /-- Constant vector-valued function `1_v` on `ZMod n`. -/
-def discConst {n : ℕ} {H : Type*} (v : H) : ZMod n → H :=
+@[expose] def discConst {n : ℕ} {H : Type*} (v : H) : ZMod n → H :=
   fun _ ↦ v
 
 /-- Discrete Kronecker vector delta `δ_j^v` supported at `j ∈ ZMod n`. -/
@@ -593,19 +593,19 @@ def discScalarMul {n : ℕ} {H : Type*} [SMul ℂ H] (a : ZMod n → ℂ) (b : Z
 
 @[simp, grind =]
 theorem discConst_apply {n : ℕ} {H : Type*} (v : H) (l : ZMod n) :
-    (discConst v : ZMod n → H) l = v :=
+    (discConst v : ZMod n → H) l = v := by
   rfl
 
 @[simp, grind =]
 theorem discDelta_apply {n : ℕ} {H : Type*} [Zero H] [DecidableEq (ZMod n)]
     (j l : ZMod n) (v : H) :
-    discDelta j v l = if l = j then v else 0 :=
+    discDelta j v l = if l = j then v else 0 := by
   rfl
 
 @[simp, grind =]
 theorem discScalarMul_apply {n : ℕ} {H : Type*} [SMul ℂ H] (a : ZMod n → ℂ) (b : ZMod n → H)
     (l : ZMod n) :
-    discScalarMul a b l = a l • b l :=
+    discScalarMul a b l = a l • b l := by
   rfl
 
 end DiscreteBasicDefs
@@ -619,12 +619,12 @@ noncomputable def discProd (a b : ZMod n → H) (l : ZMod n) : ℂ :=
   inner ℂ (b (-l)) (a l)
 
 /-- Discrete orthogonality `a ⊥ u`: `inner ℂ u (a j) = 0` for all `j ∈ ZMod n`. -/
-def DiscOrthoTo (a : ZMod n → H) (u : H) : Prop :=
+@[expose] def DiscOrthoTo (a : ZMod n → H) (u : H) : Prop :=
   ∀ j : ZMod n, inner ℂ u (a j) = 0
 
 @[simp, grind =]
 theorem discProd_apply (a b : ZMod n → H) (l : ZMod n) :
-    discProd a b l = inner ℂ (b (-l)) (a l) :=
+    discProd a b l = inner ℂ (b (-l)) (a l) := by
   rfl
 
 end DiscreteInnerDefs
@@ -642,7 +642,7 @@ def discScalarConv (a : ZMod n → ℂ) (b : ZMod n → H) (l : ZMod n) : H :=
   ∑ j : ZMod n, a j • b (l - j)
 
 /-- Sum `E[a] = ∑ j, a j` of a function on `ZMod n`. -/
-def discSum (a : ZMod n → H) : H :=
+@[expose] def discSum (a : ZMod n → H) : H :=
   ∑ j : ZMod n, a j
 
 /-- Scalar discrete convolution `(a * b)(l) = ∑ j, a j * b (l - j)` on `ZMod n → ℂ`. -/
@@ -651,17 +651,17 @@ def discScalarSelfConv (a b : ZMod n → ℂ) (l : ZMod n) : ℂ :=
 
 @[simp, grind =]
 theorem discConv_apply (a b : ZMod n → H) (l : ZMod n) :
-    discConv a b l = ∑ j : ZMod n, inner ℂ (b (l - j)) (a j) :=
+    discConv a b l = ∑ j : ZMod n, inner ℂ (b (l - j)) (a j) := by
   rfl
 
 @[simp, grind =]
 theorem discScalarConv_apply (a : ZMod n → ℂ) (b : ZMod n → H) (l : ZMod n) :
-    discScalarConv a b l = ∑ j : ZMod n, a j • b (l - j) :=
+    discScalarConv a b l = ∑ j : ZMod n, a j • b (l - j) := by
   rfl
 
 @[simp, grind =]
 theorem discScalarSelfConv_apply (a b : ZMod n → ℂ) (l : ZMod n) :
-    discScalarSelfConv a b l = ∑ j : ZMod n, a j * b (l - j) :=
+    discScalarSelfConv a b l = ∑ j : ZMod n, a j * b (l - j) := by
   rfl
 
 end DiscreteDefs

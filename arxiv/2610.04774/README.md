@@ -90,3 +90,7 @@ custom axioms inside `namespace Papers.arxiv_2610_04774`, reusing canonical shar
 | Sections II-B & IV (Theorem 1 `\label{the:1}`) | `Papers/arxiv-2610.04774/LayeredCharacterization.lean` | `block_eq_series`, `implementable_block`, `implementable_phaseDiagonal`, `implementable_blockDiagonal`, `implementable_if_layered`, `implementable_only_if_layered`, `implementable_iff_layered`, `implementable_iff_layered_canonical`, `blockDiagonalAdjacent_eq_reindex_blockDiagonal`, `implementable_iff_layeredAdjacent_canonical`, `isMatched_isReciprocal_implementable_iff_exists_layered` |
 | Section V (DFT & Theorem `implementable_dft`) | `Papers/arxiv-2610.04774/DiscreteFourierTransform.lean` | `dft`, `dft_apply_eq`, `dft_one`, `butterfly`, `butterfly_eq_block`, `implementable_butterfly`, `dft_two`, `parallelBlocks`, `implementable_parallelBlocks`, `butterflyStage`, `dft_add_self_eq`, `implementable_dft`, `exists_layered_dft`, `exists_layered_canonical_dft`, `exists_layeredAdjacent_canonical_dft`, `isLossless_dft_two_pow`, `implementable_dft_four` |
 | Top-level Paper Export | `Papers/arxiv-2610.04774.lean` | Re-exports all modules of `Papers.arxiv_2610_04774` |
+
+## Related formalizations
+
+- **Companion Lean formalization (Matteo Nerini, Xuekang Liu, Bruno Clerckx)** ([https://github.com/matteonerini/formalizing-analog-computing](https://github.com/matteonerini/formalizing-analog-computing)) — Original Lean formalization referenced in arXiv:2610.04774; this Lean 4 package is an independent AI-generated formalization from the paper.

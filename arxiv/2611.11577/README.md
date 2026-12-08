@@ -54,3 +54,7 @@ All 48 separation certificates (12 real-case trees and 36 complex-case trees) ar
 | Lemma `lem:ker` ($\ker(\operatorname{Im} T)$) | `icosahedron-rational-faces-en.tex:286` | `exists_unit_ker_im` (`Frames.lean`) |
 | Proposition `prop:span` (non-real span) | `icosahedron-rational-faces-en.tex:296` | `nonreal_case_span` (`Frames.lean`) |
 | Kernel arithmetic, bounds, 48 certificates | §4, Table `tab:stats` | `ZPhi`, `FTerm`, `checkTreeR`, `checkTreeC` (`KCheck.lean`), `KSound.lean`, `CertR0..5`, `CertC00..35`, `CertAll.lean` |
+
+## Related formalizations
+
+- **Companion Lean formalization (Mikhail Levit)** ([https://github.com/MikhailLevit1987/icosahedron-rational-faces](https://github.com/MikhailLevit1987/icosahedron-rational-faces)) — Original Lean formalization referenced in arXiv:2611.11577; this Lean 4 package is an independent AI-generated formalization from the paper.

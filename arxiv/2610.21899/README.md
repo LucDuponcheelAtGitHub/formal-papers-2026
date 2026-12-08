@@ -58,3 +58,7 @@ None.
 | `thm:ms` | Mosquera–Shmerkin polynomial Fourier decay | `fourierDecay_smoothImage` |
 | `thm:del` | Davenport–Erdős–LeVeque normality from Fourier decay | `ae_tendsto_weylAvg_zero_of_summable_div`, `ae_simplyNormal_of_fourierDecay`, `ae_tendsto_freq_of_fourierDecay`, `ae_isNormalInBase_two_of_fourierDecay` |
 | `lem:cantor` | Injectivity, non-atomicity, and sparsity for Cantor `1/8` | `cantor8_injective`, `mu8_singleton`, `bdig_cantor8_off`, `cnt_cantor8_le` |
+
+## Related formalizations
+
+- **Companion Lean formalization (Ralf Stephan)** ([https://github.com/rwst/lean-code](https://github.com/rwst/lean-code)) — Original Lean formalization referenced in arXiv:2610.21899; this Lean 4 package is an independent AI-generated formalization from the paper.

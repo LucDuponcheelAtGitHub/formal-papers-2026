@@ -46,3 +46,7 @@ None. All mathematical definitions, boundary theorems, ball-volume identities, s
 - [`VanLaarhovenData.lean`](Papers/arxiv_2606_09600/VanLaarhovenData.lean) — Section 8: base-`3` word packing (`encodeTernary`, `decodeTernary`), depth-indexed `TernaryTrie`, local cover/coset move checkers (`CoverMove`, `CosetMove`), and verified code/syndrome data.
 - [`VanLaarhoven.lean`](Papers/arxiv_2606_09600/VanLaarhoven.lean) — Sections 8 & 9.3: `ExplicitQaryUpper`, 1-coset lifting (`coversFinset_liftCosetCode`), Blokhuis–Lam construction (`coversFinset_blokhuisLamCode`), and kernel-checked certificates `vanLaarhoven6Upper_valid` ($K_3(6, 1) \le 73$), `vanLaarhoven7Upper_valid` ($K_3(7, 1) \le 186$), and `vanLaarhoven8Upper_valid` ($K_3(8, 1) \le 486$).
 - [`Database.lean`](Papers/arxiv_2606_09600/Database.lean) — Section 9, Table 4, Table 5, & Table 7: `UpperPrimitive`, `LowerPrimitive`, `UpperTrace`, `LowerTrace`, replay theorems (`UpperTrace.valid`, `LowerTrace.valid`), `BestBounds`, `bestBounds`, `bestBounds_consistent`, `bestBounds_exact`, verified Table 5 and van Laarhoven query checks, and Table 7 constructor demonstrations.
+
+## Related formalizations
+
+- **Companion Lean formalization (Andreas Florath)** ([https://github.com/florath/covering-codes-lean](https://github.com/florath/covering-codes-lean)) — Original Lean formalization referenced in arXiv:2606.09600; this Lean 4 package is an independent AI-generated formalization from the paper.

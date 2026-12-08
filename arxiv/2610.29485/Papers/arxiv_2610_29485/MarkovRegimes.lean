@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.MarkovChain.HamiltonFilter
+public import Papers.arxiv_2610_29485.Prerequisites.Probability.MarkovChain.HamiltonFilter
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.Linarith

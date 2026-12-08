@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -39,6 +40,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/not-gary/pachner"
+    name: "Companion Lean/Rocq/Coq formalization (Garett Cunningham, Daniel Zach, Stefan Friedl)"
+    relationship: "independent"
+    url: "https://github.com/not-gary/pachner"
+    note: "Original Lean/Rocq/Coq formalization referenced in arXiv:2607.10216; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -48,9 +54,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

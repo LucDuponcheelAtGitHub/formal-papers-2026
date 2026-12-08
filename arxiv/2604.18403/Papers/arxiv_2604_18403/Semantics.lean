@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2604_18403.SyntaxOps
-public import PaperLib.Logic.Modal.PathConditions
+public import Papers.arxiv_2604_18403.Prerequisites.Logic.Modal.PathConditions
 public import PaperLib.Logic.Modal.Correspondence
 public import Mathlib.Logic.Relation
 

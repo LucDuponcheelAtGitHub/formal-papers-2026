@@ -90,12 +90,16 @@ This directory formalizes the mathematical definitions, constructions, intermedi
 ## Shared Prerequisite Modules in `PaperLib`
 
 - `PaperLib.Combinatorics.Additive.AbelianFolnerDensity`
-- `PaperLib.Combinatorics.Additive.AsymmetricSumset`
-- `PaperLib.Combinatorics.Additive.RestrictedSumsetTranslate`
+- `Papers.arxiv_2610_39637.Prerequisites.Combinatorics.Additive.AsymmetricSumset`
+- `Papers.arxiv_2610_39637.Prerequisites.Combinatorics.Additive.RestrictedSumsetTranslate`
 - `PaperLib.Combinatorics.Additive.UnrestrictedSumsetDensity`
 - `PaperLib.Dynamics.Ergodic.AbelianFolnerSpectral`
 - `PaperLib.Dynamics.Ergodic.AbelianKroneckerFactor`
 - `PaperLib.Dynamics.Ergodic.FurstenbergCorrespondence`
 - `PaperLib.Dynamics.Ergodic.ProgressiveCubeMeasure`
-- `PaperLib.NumberTheory.BoundedPrimeGaps.PrimeProducingChain`
+- `Papers.arxiv_2610_39637.Prerequisites.NumberTheory.BoundedPrimeGaps.PrimeProducingChain`
 - `PaperLib.SetTheory.Descriptive.IllFoundedTree`
+
+## Related formalizations
+
+- **Companion Lean formalization (Shisheng Li, Yong Su)** ([https://github.com/daizisheng/kmrr25](https://github.com/daizisheng/kmrr25)) — Original Lean formalization referenced in arXiv:2610.39637; this Lean 4 package is an independent AI-generated formalization from the paper.

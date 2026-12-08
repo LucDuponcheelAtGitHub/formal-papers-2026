@@ -11,7 +11,7 @@ module
 -/
 
 public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
-public import PaperLib.Analysis.PDE.PhononBoltzmann
+public import Papers.arxiv_2606_01358.Prerequisites.Analysis.PDE.PhononBoltzmann
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct

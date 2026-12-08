@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.NonClassical.SufficiencyAlgebra
+public import Papers.arxiv_2601_05843.Prerequisites.Logic.NonClassical.SufficiencyAlgebra
 public import Papers.arxiv_2601_05843.ApproximationSpace
 
 /-!

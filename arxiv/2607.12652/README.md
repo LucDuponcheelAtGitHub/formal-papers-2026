@@ -171,3 +171,7 @@ From the repository root:
 lake build
 lake exe axioms --module 'Papers.arxiv_2607_12652.ContextLemma'
 ```
+
+## Related formalizations
+
+- **Companion Rocq/Coq/Agda formalization (Lea Trogni, Gabriele Cecilia, Alberto Momigliano)** ([https://github.com/LeaTrogni/formalizing-barbed-similarity-for-the-pi-calculus-in-beluga](https://github.com/LeaTrogni/formalizing-barbed-similarity-for-the-pi-calculus-in-beluga)) — Original Rocq/Coq/Agda formalization referenced in arXiv:2607.12652; this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -39,6 +39,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/TTony2019/fixed-point-iterations-in-lean"
+    name: "Companion Lean/Rocq/Coq formalization (Yifan Bai, Yantao Li, Jian Yu et al.)"
+    relationship: "independent"
+    url: "https://github.com/TTony2019/fixed-point-iterations-in-lean"
+    note: "Original Lean/Rocq/Coq formalization referenced in arXiv:2602.17064; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

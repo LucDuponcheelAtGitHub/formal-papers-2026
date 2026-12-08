@@ -38,6 +38,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/cslib-community/cslib-frontier"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2607.22524"
+    name: "Original Lean formalization (Junye Ji)"
+    relationship: "independent"
+    note: "Original Lean formalization described in arXiv:2607.22524; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

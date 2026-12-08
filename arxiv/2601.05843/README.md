@@ -20,7 +20,7 @@ The notes below record statement discrepancies identified between the compiled L
 
 - **Compiled source**: Following eq. `(3.1)` ($\llbracket R \rrbracket(Y) \coloneqq \{x : (\forall y)[y \in Y \Rightarrow x \mathrel{R} y]\} = \{x : Y \subseteq R(x)\}$), the prose on line 311 writes $\llbracket R \rrbracket(Y) \coloneqq \{x \in X : R(x) \subseteq Y\}$.
 - **Note**: The condition $R(x) \subseteq Y$ defines the necessity operator $[R](Y)$ rather than the sufficiency operator $\llbracket R \rrbracket(Y)$: on $X = \mathrm{Fin}\, 2$ with $R = \mathrm{Eq}$, $\{x \in X : R(x) \subseteq \emptyset\} = \emptyset \ne X$, violating co-normality $\llbracket R \rrbracket(\emptyset) = X$ (`reversed_suff_inclusion_counterexample`).
-- **Resolution**: `SufficiencyDiversity.lean` and `PaperLib.Logic.NonClassical.SufficiencyAlgebra` use eq. `(3.1)`, $\llbracket R \rrbracket(Y) = \{x \in X : \forall y \in Y,\; x \mathrel{R} y\} = \{x \in X : Y \subseteq R(x)\}$.
+- **Resolution**: `SufficiencyDiversity.lean` and `Papers.arxiv_2601_05843.Prerequisites.Logic.NonClassical.SufficiencyAlgebra` use eq. `(3.1)`, $\llbracket R \rrbracket(Y) = \{x \in X : \forall y \in Y,\; x \mathrel{R} y\} = \{x \in X : Y \subseteq R(x)\}$.
 
 ### 3. Union Instead of Intersection in the Second Coordinate of Rough Set Meet (Section 4, eq. `(4.2)`, line 377)
 
@@ -95,7 +95,7 @@ All definitions, intermediate lemmas, representation theorems, discrete dualitie
 
 ### Reusable Library Modules (`PaperLib`)
 
-- [`PaperLib/Logic/NonClassical/SufficiencyAlgebra.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Logic/NonClassical/SufficiencyAlgebra.lean): Sufficiency algebras, diversity algebras, Boolean complement duality, and discrete Kripke-frame duality.
-- [`PaperLib/Logic/NonClassical/DeMorganDuality.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Logic/NonClassical/DeMorganDuality.lean): De Morgan frames, bundled De Morgan homomorphisms/isomorphisms, complex upper-set algebras, canonical prime-filter frames, and discrete Stone-type duality.
+- [`Papers/arxiv_2601_05843/Prerequisites/Logic/NonClassical/SufficiencyAlgebra.lean`](Papers/arxiv_2601_05843/Prerequisites/Logic/NonClassical/SufficiencyAlgebra.lean): Sufficiency algebras, diversity algebras, Boolean complement duality, and discrete Kripke-frame duality.
+- [`Papers/arxiv_2601_05843/Prerequisites/Logic/NonClassical/DeMorganDuality.lean`](Papers/arxiv_2601_05843/Prerequisites/Logic/NonClassical/DeMorganDuality.lean): De Morgan frames, bundled De Morgan homomorphisms/isomorphisms, complex upper-set algebras, canonical prime-filter frames, and discrete Stone-type duality.
 - [`PaperLib/Order/Lattice/DoubleStoneAlgebra.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Order/Lattice/DoubleStoneAlgebra.lean): Double Stone algebras, equational calculus, morphisms, and Varlet's regularity characterization.
 - [`PaperLib/Order/Lattice/DoubleStoneDuality.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Order/Lattice/DoubleStoneDuality.lean): Extremal prime filters, RDSA posets, Varlet's prime-filter chain theorem, and discrete duality for regular double Stone algebras.

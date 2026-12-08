@@ -66,7 +66,7 @@ All modules live under `Papers/arxiv_2602_04073/` inside `namespace Papers.arxiv
 | Module | Contents | Source Sections |
 | :--- | :--- | :--- |
 | `Syntax.lean` | Languages $\mathcal{L}$, $\mathcal{L}_E$, $\mathcal{L}_=$, abbreviations, `subst`, `PForm` tautologies, `existsEqCard`, `dsFormula` | §2 (Definition 1), §3 (Definition 12), §4, §5.1 |
-| `SelectionSemantics.lean` | Set selection frames/models reusing canonical `PaperLib.Logic.Modal.Conditional.Defs` carriers, domain & Stalnakerian/WLA conditions, Remarks 1–2, satisfaction, `IsSelectionFrameIncomplete` | §2.1 (Definitions 2–8) |
+| `SelectionSemantics.lean` | Set selection frames/models reusing canonical `Papers.arxiv_2602_04073.Prerequisites.Logic.Modal.Conditional.Defs` carriers, domain & Stalnakerian/WLA conditions, Remarks 1–2, satisfaction, `IsSelectionFrameIncomplete` | §2.1 (Definitions 2–8) |
 | `QuasiSelectionSemantics.lean` | Formula-indexed quasi-selection frames/models, `IsStalnakerianLiteral`, `IsStalnakerian` (`sel_congr`), derived `sel_subst`, `toQuasiSelectionModel` | §2.1 (Definition 9) |
 | `OrderSemantics.lean` | Ordering frames/models, Lewisian & Stalnakerian conditions, minimal-world reduction, Stalnakerian equivalence | §2.2 (Definitions 10–11) |
 | `Logics.lean` | `QSTProves`, `QSTLiteralProves`, `QC2Proves`, `QC2EqProves`, `QC2ModalBFProves`, `QC2EqModalBFProves`, `QC2vProves`, `QC2cProves`, `C2Proves`, `C2Proves.mod`, `dsRelFormula` | §3 (Definitions 13–15, $\mathsf{MOD}$) |

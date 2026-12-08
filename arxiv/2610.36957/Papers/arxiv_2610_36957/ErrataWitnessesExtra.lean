@@ -46,11 +46,13 @@ on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers for statements and pr
 * `Papers.arxiv_2610_36957.erratum_alesker_dim_zero`
 * `Papers.arxiv_2610_36957.erratum_disc_jaming_n1`
 * `Papers.arxiv_2610_36957.erratum_main_discrete_even_counterexample`
+* `Papers.arxiv_2610_36957.erratum_cor_main_discrete_even_counterexample`
 
 ## Source correspondence
 
 * `Fourier_Char.tex` (arXiv:2610.36957v1):
-  `L53-60` (`th: alesker`), `L62-68` (`th: 1.2`), `L259-270`, `L332-338`, `L756`, `L1455-1479`.
+  `L53-60` (`th: alesker`), `L62-68` (`th: 1.2`), `L259-270`, `L284-315`, `L332-338`, `L756`,
+  `L1455-1479`, `L1711-1721`.
 -/
 
 public section
@@ -477,6 +479,91 @@ theorem erratum_main_discrete_even_counterexample (m : ℕ) [NeZero m] {H : Type
     · refine hno ⟨η, Or.inr fun a b j ↦ ?_⟩
       obtain ⟨a', rfl⟩ := ZMod.dft.surjective a; obtain ⟨b', rfl⟩ := ZMod.dft.surjective b
       exact h2 a' b' j
+
+/-- Even-order counterexample to `cor_main_discrete` (`L1711-1721`) and `th_intro_discrete`
+(`L284-315`): for every `n = 2 * m ≥ 2`, `U = evenHalfShift m ∘ ZMod.dft` additionally satisfies
+`U (discDelta 0 (e k)) = discConst (e k)` for all `k`, yet fails the vector-level DFT
+characterization conclusion for every unit `η : (ZMod (2 * m))ˣ`. -/
+theorem erratum_cor_main_discrete_even_counterexample (m : ℕ) [NeZero m] {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] (e : HilbertBasis ℕ ℂ H) :
+    let _ : NeZero (2 * m) := ⟨mul_ne_zero two_ne_zero (NeZero.ne m)⟩
+    ∃ U : (ZMod (2 * m) → H) → (ZMod (2 * m) → H),
+      Function.Bijective U ∧
+      (∀ k : ℕ, Continuous (fun c : ℂ ↦ U (discDelta 0 (c • e k)))) ∧
+      (∀ a b c : ZMod (2 * m) → H,
+        U (discScalarMul (discProd a b) c) =
+          (((2 * m : ℕ) : ℂ) ^ 2)⁻¹ • discScalarConv (discConv (U a) (U b)) (U c)) ∧
+      (∀ a b c : ZMod (2 * m) → H,
+        U (discScalarConv (discConv a b) c) = discScalarMul (discProd (U a) (U b)) (U c)) ∧
+      (∀ (a : ZMod (2 * m) → H) (k : ℕ), DiscOrthoTo a (e k) → DiscOrthoTo (U a) (e k)) ∧
+      (∀ k : ℕ, U (discDelta 0 (e k)) = discConst (e k)) ∧
+      ¬ ∃ η : (ZMod (2 * m))ˣ,
+        (∀ (a : ZMod (2 * m) → H) (j : ZMod (2 * m)), U a (η.val * j) = ZMod.dft a j) ∨
+        (∀ (a : ZMod (2 * m) → H) (j : ZMod (2 * m)),
+          U a (η.val * j) = ∑' k : ℕ, starRingEnd ℂ (inner ℂ (e k) (ZMod.dft a j)) • e k) := by
+  have : NeZero (2 * m) := ⟨mul_ne_zero two_ne_zero (NeZero.ne m)⟩
+  have hdft_delta0 : ∀ v : H, ZMod.dft (discDelta (0 : ZMod (2 * m)) v) = discConst v := by
+    intro v; ext l; rw [ZMod.dft_apply, Finset.sum_eq_single 0]
+    · simp [discDelta_apply, discConst_apply]
+    · intro x _ hx; simp [discDelta_apply, hx]
+    · intro h0; exact absurd (Finset.mem_univ 0) h0
+  have heven_smul : ∀ (z : ℂ) (f : ZMod (2 * m) → H),
+      evenHalfShift m (z • f) = z • evenHalfShift m f := by
+    intro z f
+    have hmul : ∀ g : ZMod (2 * m) → H,
+        discScalarMul (discProd (discConst (z • e 0)) (discConst (e 0))) g = z • g := by
+      intro g; ext j
+      simp [discScalarMul_apply, discProd_apply, discConst_apply, inner_smul_right,
+        e.orthonormal.1 0]
+    have h := evenHalfShift_tripleProd (m := m) (discConst (z • e 0)) (discConst (e 0)) f
+    rwa [evenHalfShift_discConst, evenHalfShift_discConst, hmul, hmul] at h
+  refine ⟨fun a ↦ evenHalfShift m (ZMod.dft a),
+    (evenHalfShift_bijective m).comp ZMod.dft.bijective, fun k ↦ ?_, fun a b c ↦ ?_,
+    fun a b c ↦ ?_, fun a k ha ↦ ?_, fun k ↦ ?_, ?_⟩
+  · have hEq : (fun c : ℂ ↦ evenHalfShift m (ZMod.dft (discDelta 0 (c • e k)))) =
+        fun c : ℂ ↦ fun _ ↦ c • e k := by
+      ext c j; rw [hdft_delta0, evenHalfShift_discConst, discConst_apply]
+    dsimp only; rw [hEq]; exact continuous_pi fun _ ↦ continuous_id.smul continuous_const
+  · dsimp only
+    rw [dft_tripleProd, Nat.cast_mul, Nat.cast_ofNat, heven_smul, evenHalfShift_tripleConv]
+  · dsimp only; rw [dft_discScalarConv, dft_discConv, evenHalfShift_tripleProd]
+  · refine evenHalfShift_ortho fun l ↦ ?_
+    rw [ZMod.dft_apply, inner_sum]
+    exact Finset.sum_eq_zero fun j _ ↦ by rw [inner_smul_right, ha j, mul_zero]
+  · dsimp only; rw [hdft_delta0, evenHalfShift_discConst]
+  · have hm_lt : m < 2 * m := by have := NeZero.pos m; omega
+    have hm_ne : (m : ZMod (2 * m)) ≠ 0 := by
+      intro h
+      have hv := congrArg ZMod.val h
+      rw [ZMod.val_natCast_of_lt hm_lt, ZMod.val_zero] at hv
+      exact NeZero.ne m hv
+    have hneg_m_ne : -(m : ZMod (2 * m)) ≠ 0 := neg_ne_zero.mpr hm_ne
+    have he0_ne : e 0 ≠ 0 := fun h0 ↦ by
+      have hn := e.orthonormal.1 0; rw [h0, norm_zero] at hn; exact zero_ne_one hn
+    let a : ZMod (2 * m) → H := ZMod.dft.symm (discDelta 0 (e 0))
+    have ha_dft : ZMod.dft a = discDelta 0 (e 0) := ZMod.dft.apply_symm_apply _
+    have hlhs_zero : ∀ η : (ZMod (2 * m))ˣ,
+        evenHalfShift m (ZMod.dft a) (η.val * 0) = 0 := fun η ↦ by
+      rw [evenHalfShift_apply, mul_zero, zero_sub, ha_dft, discDelta_apply]
+      simp [hneg_m_ne]
+    rintro ⟨η, h1 | h2⟩
+    · have h0 := h1 a 0
+      dsimp only at h0
+      rw [hlhs_zero η, ha_dft, discDelta_apply] at h0
+      simp only [↓reduceIte] at h0
+      exact he0_ne h0.symm
+    · have h0 := h2 a 0
+      dsimp only at h0
+      rw [hlhs_zero η, ha_dft, discDelta_apply] at h0
+      simp only [↓reduceIte] at h0
+      have htsum : (∑' k : ℕ, starRingEnd ℂ (inner ℂ (e k) (e 0)) • e k) = e 0 := by
+        rw [tsum_eq_single 0]
+        · have hi : inner ℂ (e 0) (e 0) = (1 : ℂ) := by
+            rw [inner_self_eq_norm_sq_to_K, e.orthonormal.1 0]; norm_num
+          rw [hi, map_one, one_smul]
+        · intro k hk; simp [e.orthonormal.2 hk]
+      rw [htsum] at h0
+      exact he0_ne h0.symm
 
 end EvenMainDiscrete
 

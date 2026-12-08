@@ -69,3 +69,7 @@ All Lean declarations reside inside `namespace Papers.arxiv_2610_20368` and buil
 lake build
 lake exe axioms --module 'Papers.arxiv_2610_20368'
 ```
+
+## Related formalizations
+
+- **Companion Lean formalization (Sanjaye Ramgoolam, Michał Studziński)** ([https://github.com/the-omega-institute/degeneracy-graph-lean](https://github.com/the-omega-institute/degeneracy-graph-lean)) — Original Lean formalization referenced in arXiv:2610.20368; this Lean 4 package is an independent AI-generated formalization from the paper.

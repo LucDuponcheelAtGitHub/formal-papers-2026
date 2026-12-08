@@ -75,3 +75,7 @@ All claims above are proved in `Papers/arxiv_2609_06309/Sharpness.lean` and `Pap
 * `Papers.arxiv_2609_06309.hasAsymptoticDensity_ratioSet_zero` (Lemma 4): Natural density zero for `A_q(F)` for every `q ∈ (0, 1)` (with `hasAsymptoticDensity_ratioSet_zero_of_irrational` isolating the degree-`≥ 2` positive-leading-coefficient irrational case of Remark 5).
 * `Papers.arxiv_2609_06309.not_hasVisibilityDensity_one_of_card_roots_le_one`, `Papers.arxiv_2609_06309.not_hasVisibilityDensity_one_of_natDegree_eq_one`: Unconditional sharpness of the two-root hypothesis.
 * `Papers.arxiv_2609_06309.hasVisibilityDensity_linear_pow_of_u_le_two`, `Papers.arxiv_2609_06309.hasVisibilityDensity_three_mul_X_add_one`, `Papers.arxiv_2609_06309.not_hasVisibilityDensity_three_mul_X_add_one_eulerProduct`: Adjusted formulation and counterexample for the Euler product formula in Remark 2 (Sharpness).
+
+## Related formalizations
+
+- **Companion Lean formalization (Abraham Lobsenz)** ([https://github.com/abelobsenz/polynomial-visibility-lean](https://github.com/abelobsenz/polynomial-visibility-lean)) — Original Lean formalization referenced in arXiv:2609.06309; this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -10,7 +10,7 @@ module
    author is implied. See README.md.
 -/
 
-public import PaperLib.NumberTheory.UnitEquation.NConjecture.Conjectures
+public import Papers.arxiv_2610_16323.Prerequisites.NumberTheory.UnitEquation.NConjecture.Conjectures
 public import Papers.arxiv_2610_16323.VWPair
 
 /-!

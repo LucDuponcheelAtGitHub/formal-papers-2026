@@ -39,6 +39,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/plby/lean-proofs"
+    name: "Companion Lean formalization (Samuel Korsky)"
+    relationship: "independent"
+    url: "https://github.com/plby/lean-proofs"
+    note: "Original Lean formalization referenced in arXiv:2608.07910; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

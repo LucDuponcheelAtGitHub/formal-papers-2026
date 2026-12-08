@@ -70,3 +70,7 @@ This development formalizes the mathematical foundations, certificate verificati
 ```bash
 lake build
 ```
+
+## Related formalizations
+
+- **Companion Lean formalization (Zhipeng Cao, Peiyang Song, Nikolaus Vertovec et al.)** ([https://github.com/FormalCert-AI/llm2cert](https://github.com/FormalCert-AI/llm2cert)) — Original Lean formalization referenced in arXiv:2610.30524; this Lean 4 package is an independent AI-generated formalization from the paper.

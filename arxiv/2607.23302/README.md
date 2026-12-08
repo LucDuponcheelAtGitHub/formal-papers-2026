@@ -38,3 +38,7 @@ All paper-specific definitions, lemmas, theorems, and instances reside inside `n
 ## Verification
 
 Built and checked against `Papers.arxiv_2607_23302` (`lake build`, `lake exe runLinter --no-build`, `lake exe module-system`, `lake exe axioms --module`, and static hygiene checks) with zero `sorry`s, zero warnings, and standard axioms only.
+
+## Related formalizations
+
+- **Companion Lean formalization (Ricky Cipollini)** ([https://github.com/Woett/Lean-files](https://github.com/Woett/Lean-files)) — Original Lean formalization referenced in arXiv:2607.23302; this Lean 4 package is an independent AI-generated formalization from the paper.

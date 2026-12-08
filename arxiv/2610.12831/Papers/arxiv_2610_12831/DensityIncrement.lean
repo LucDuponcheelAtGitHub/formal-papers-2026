@@ -11,8 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Additive.AbelianEmbedding
-public import PaperLib.Probability.Concentration.EfronSteinNoise
+public import Papers.arxiv_2610_12831.Prerequisites.Combinatorics.Additive.AbelianEmbedding
+public import Papers.arxiv_2610_12831.Prerequisites.Probability.Concentration.EfronSteinNoise
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real

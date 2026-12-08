@@ -46,6 +46,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/FormalCert-AI/llm2cert"
+    name: "Companion Lean formalization (Zhipeng Cao, Peiyang Song, Nikolaus Vertovec et al.)"
+    relationship: "independent"
+    url: "https://github.com/FormalCert-AI/llm2cert"
+    note: "Original Lean formalization referenced in arXiv:2610.30524; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

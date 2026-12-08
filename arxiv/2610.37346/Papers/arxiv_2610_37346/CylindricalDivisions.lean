@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.MeasureTheory.Constructions.CylindricalPremeasure
+public import Papers.arxiv_2610_37346.Prerequisites.MeasureTheory.Constructions.CylindricalPremeasure
 public import TauCeti.Probability.Distributions.Gaussian.Density
 
 /-!

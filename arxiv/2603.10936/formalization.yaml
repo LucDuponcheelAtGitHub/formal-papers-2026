@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -36,6 +37,10 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2603.10936"
+    name: "Original Rocq/Coq/Isabelle/AFP formalization (Sam Arkle, Andrew Polonsky)"
+    relationship: "independent"
+    note: "Original Rocq/Coq/Isabelle/AFP formalization described in arXiv:2603.10936; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

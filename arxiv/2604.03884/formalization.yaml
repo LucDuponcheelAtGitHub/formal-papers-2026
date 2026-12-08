@@ -35,6 +35,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/cslib-community/cslib-frontier"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2604.03884"
+    name: "Original Lean formalization (Tianrun Zhao, Nengkun Yu)"
+    relationship: "independent"
+    note: "Original Lean formalization described in arXiv:2604.03884; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

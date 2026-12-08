@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.NonClassical.PartialBooleanAlgebra
+public import Papers.arxiv_2608_09262.Prerequisites.Logic.NonClassical.PartialBooleanAlgebra
 public import PaperLib.Order.BooleanAlgebra.Atomic
 public import Mathlib.Data.List.TFAE
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real

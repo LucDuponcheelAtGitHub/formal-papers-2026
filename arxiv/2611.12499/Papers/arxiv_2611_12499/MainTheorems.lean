@@ -15,7 +15,7 @@ public import Papers.arxiv_2611_12499.DynamicKripke
 public import Papers.arxiv_2611_12499.LimitConstruction
 import Papers.arxiv_2611_12499.TreeCommutativity
 public import Mathlib.Topology.TietzeExtension
-import PaperLib.Logic.Modal.DynamicTopologicalCompleteness
+import Papers.arxiv_2611_12499.Prerequisites.Logic.Modal.DynamicTopologicalCompleteness
 
 /-!
 # Main Completeness Results for $\mathbf{DTL}$ on $\mathbb{R}^2$

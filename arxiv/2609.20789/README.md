@@ -32,3 +32,7 @@ This formalization covers all definitions, theorems, corollaries, claims, and wo
 | Section 6 (`sections/value-and-regret.tex`) | Value decomposition and committed-loss identities | [`Game.lean`](Papers/arxiv_2609_20789/Game.lean) |
 | Section 7 (`sections/peer-prediction.tex`) | CA commitment vs. VPP reoptimization timing, equilibrium transfer, total-variation Boolean game, worked bit-flip example | [`Game.lean`](Papers/arxiv_2609_20789/Game.lean), [`PeerPrediction.lean`](Papers/arxiv_2609_20789/PeerPrediction.lean) |
 | Umbrella Export | Re-exports all seven submodules | [`../arxiv-2609.20789.lean`](Papers/arxiv_2609_20789/) |
+
+## Related formalizations
+
+- **Companion Lean formalization (Zachary Robertson)** ([https://github.com/zrobertson466920/mutual-evaluation](https://github.com/zrobertson466920/mutual-evaluation)) — Original Lean formalization referenced in arXiv:2609.20789; this Lean 4 package is an independent AI-generated formalization from the paper.

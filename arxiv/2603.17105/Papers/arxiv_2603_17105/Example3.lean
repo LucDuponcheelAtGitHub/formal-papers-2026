@@ -17,7 +17,7 @@ public import Papers.arxiv_2603_17105.NormBounds
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 import PaperLib.Analysis.QuantitativeRates.SabachShtern
-import PaperLib.Analysis.QuantitativeRates.SeriesModuli
+import Papers.arxiv_2603_17105.Prerequisites.Analysis.QuantitativeRates.SeriesModuli
 import Mathlib.Tactic.Positivity
 
 /-!

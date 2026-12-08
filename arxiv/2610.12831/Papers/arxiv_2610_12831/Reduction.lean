@@ -15,7 +15,7 @@ public import Papers.arxiv_2610_12831.Defs
 public import Papers.arxiv_2610_12831.SameChar
 public import Papers.arxiv_2610_12831.QualitativeRank
 public import Papers.arxiv_2610_12831.QuantitativeRank
-public import PaperLib.Combinatorics.Additive.AbelianEmbedding
+public import Papers.arxiv_2610_12831.Prerequisites.Combinatorics.Additive.AbelianEmbedding
 
 import TauCeti.LinearAlgebra.Matrix.Rank
 import Mathlib.Algebra.CharP.Basic

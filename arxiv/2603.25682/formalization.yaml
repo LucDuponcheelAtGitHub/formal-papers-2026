@@ -40,6 +40,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2603.25682"
+    name: "Original Lean/Rocq/Coq formalization (Kubra Aksoy, Adnan Rashid, Osman Hasan et al.)"
+    relationship: "independent"
+    note: "Original Lean/Rocq/Coq formalization described in arXiv:2603.25682; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

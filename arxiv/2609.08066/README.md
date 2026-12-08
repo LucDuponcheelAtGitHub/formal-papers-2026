@@ -90,3 +90,7 @@ lake exe runLinter --no-build
 lake exe module-system 'Papers.arxiv_2609_08066'
 lake exe axioms --module 'Papers.arxiv_2609_08066'
 ```
+
+## Related formalizations
+
+- **Companion Lean formalization (Mohit Sinha)** ([https://github.com/math-experiments/finite-precision-krylov-lean](https://github.com/math-experiments/finite-precision-krylov-lean)) — Original Lean formalization referenced in arXiv:2609.08066; this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.OperatorIdeal.GelfandBernstein.FiniteSequenceWidths
+public import Papers.arxiv_2611_12558.Prerequisites.Analysis.OperatorIdeal.GelfandBernstein.FiniteSequenceWidths
 public import PaperLib.Analysis.NormedSpace.QuasiBanach
 public import Mathlib.Analysis.Fourier.AddCircleMulti
 public import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus

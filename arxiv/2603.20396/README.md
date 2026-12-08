@@ -57,3 +57,7 @@ All formalized definitions and theorems are proved unconditionally under standar
 - `Papers/arxiv_2603_20396/FreeProbabilistic.lean` — Early-substring halving lemma, Borel–Cantelli covering, recursive halving, and superlinear expansion in $F_n$ (`ae_randomMacro_superlinear`, `free_probabilistic_superlinear_expansion`, `exists_randomMacro_asymptotic_density_erratum`).
 - `Papers/arxiv_2603_20396/AbelianAppendix.lean` — Double-logarithmic greedy recurrence, finite-macro linear expansion in $A_1$ and $A_n$ (`abelian_double_log_expansion_one`, `abelian_double_log_expansion`, `abelian_finite_expansion_one`, `abelian_finite_expansion`), and Section 3.5.3 wrapped length and depth formulas (`abelianDepth_doubleLog`, `abelianDepth_doubleLog_zero`).
 - `Papers/arxiv_2603_20396/PageRank.lean` — Combined compression score `combinedCompression`, transition stochasticity/positivity, existence and uniqueness of the stationary distribution (`existsUnique_pageRankStationary`), and strict positivity of `pageRankStationary`.
+
+## Related formalizations
+
+- **Companion Lean formalization (Vitaly Aksenov, Eve Bodnia, Michael H. Freedman et al.)** ([https://github.com/Aksenov239/lean-fun](https://github.com/Aksenov239/lean-fun)) — Original Lean formalization referenced in arXiv:2603.20396; this Lean 4 package is an independent AI-generated formalization from the paper.

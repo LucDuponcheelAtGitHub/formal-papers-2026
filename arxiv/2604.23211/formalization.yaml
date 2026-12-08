@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -40,6 +41,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2604.23211"
+    name: "Original Lean formalization (Yihe Huang, Sizhe Cui, Jiaqi Wang et al.)"
+    relationship: "independent"
+    note: "Original Lean formalization described in arXiv:2604.23211; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

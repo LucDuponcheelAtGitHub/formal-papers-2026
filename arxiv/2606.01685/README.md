@@ -45,3 +45,7 @@ Every mathematical definition, lemma, proposition, and theorem in `arXiv:2606.01
 | Upper bound: product step | `Papers/arxiv_2606_01685/ProductStep.lean` | Fiber-wise composition across $Q_{a + m} \simeq_g Q_a \mathbin{\square} Q_m$ and $o(Q_n) \le (1 + \delta)\lvert E \rvert (4/3)^a$. |
 | Upper bound: recursion & Stirling estimates | `Papers/arxiv_2606_01685/RecursionBounds.lean`, `Papers/arxiv_2606_01685/UpperBound.lean` | Stirling mode bound on $\min_r 2^r 2^n / B(n, r)$, cutoff $N_0 = (128 \cdot 217^2)^2$ threshold estimates, recursive solvable family $D_n$, telescoping geometric loss bound, and $o(Q_n) = O((4/3)^n)$. |
 | Main theorem & certified bounds | `Papers/arxiv_2606_01685/MainTheorem.lean`, `Papers/arxiv_2606_01685.lean` | $o(Q_n) = \Theta((4/3)^n)$, integer and natural relational predicates, certified two-sided bounds $(4/3)^n \le k \le C_{\mathrm{Lean}}(4/3)^n$, and umbrella re-export. |
+
+## Related formalizations
+
+- **Companion Lean formalization (Lior Pachter)** ([https://github.com/pachterlab/P_2026_2](https://github.com/pachterlab/P_2026_2)) — Original Lean formalization referenced in arXiv:2606.01685; this Lean 4 package is an independent AI-generated formalization from the paper.

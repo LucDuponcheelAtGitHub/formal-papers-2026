@@ -108,3 +108,7 @@ None.
   provided without warranties ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode));
   no endorsement by the original author is implied.
 * **Errata:** See `## Formalization Notes` (`None.`).
+
+## Related formalizations
+
+- **Companion Lean formalization (Julius A. Zeiss)** ([https://github.com/JuliusAZeiss/Lean-Verification-and-More-Quantum-Hedetniemi-conjecture](https://github.com/JuliusAZeiss/Lean-Verification-and-More-Quantum-Hedetniemi-conjecture)) — Original Lean formalization referenced in arXiv:2609.20690; this Lean 4 package is an independent AI-generated formalization from the paper.

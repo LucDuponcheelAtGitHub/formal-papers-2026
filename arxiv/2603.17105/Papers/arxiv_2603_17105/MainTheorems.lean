@@ -14,7 +14,7 @@ module
 public import PaperLib.Analysis.QuantitativeRates.ProductDecay
 public import Papers.arxiv_2603_17105.NormBounds
 
-import PaperLib.Analysis.QuantitativeRates.SeriesModuli
+import Papers.arxiv_2603_17105.Prerequisites.Analysis.QuantitativeRates.SeriesModuli
 import PaperLib.Analysis.QuantitativeRates.XuLemma
 import Mathlib.Tactic.Positivity
 

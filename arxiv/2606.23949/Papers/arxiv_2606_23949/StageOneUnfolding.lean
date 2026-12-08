@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.Analysis.Matrix.CompactSVD
-public import PaperLib.NumericalAnalysis.LinearAlgebra.TreeTensorNetwork.Gauge
+public import Papers.arxiv_2606_23949.Prerequisites.NumericalAnalysis.LinearAlgebra.TreeTensorNetwork.Gauge
 public import PaperLib.NumericalAnalysis.LinearAlgebra.TreeTensorNetwork.Messages
 public import Papers.arxiv_2606_23949.BinaryTreeHT
 

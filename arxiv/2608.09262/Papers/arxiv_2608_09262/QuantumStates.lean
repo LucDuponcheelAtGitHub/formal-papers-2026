@@ -11,8 +11,8 @@ module
 -/
 
 public import PaperLib.LinearAlgebra.QuantumInformation.ProjectiveMeasurement
-public import PaperLib.Logic.NonClassical.PartialBooleanAlgebra
-public import PaperLib.Logic.NonClassical.PartialBooleanAlgebra.Subspace
+public import Papers.arxiv_2608_09262.Prerequisites.Logic.NonClassical.PartialBooleanAlgebra
+public import Papers.arxiv_2608_09262.Prerequisites.Logic.NonClassical.PartialBooleanAlgebra.Subspace
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.InnerProductSpace.Trace

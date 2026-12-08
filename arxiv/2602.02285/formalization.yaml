@@ -42,6 +42,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2602.02285"
+    name: "Original Lean formalization (Yuanhe Zhang, Jason D. Lee, Fanghui Liu)"
+    relationship: "independent"
+    note: "Original Lean formalization described in arXiv:2602.02285; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

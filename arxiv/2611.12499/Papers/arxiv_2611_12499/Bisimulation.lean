@@ -10,7 +10,7 @@ module
    implied. See README.md.
 -/
 
-public import PaperLib.Logic.Modal.DynamicTopological
+public import Papers.arxiv_2611_12499.Prerequisites.Logic.Modal.DynamicTopological
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.Connected.LocallyConnected
 

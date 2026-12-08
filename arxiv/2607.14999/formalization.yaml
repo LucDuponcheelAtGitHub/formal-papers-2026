@@ -39,6 +39,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/cslib-community/cslib-frontier"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2607.14999"
+    name: "Original Rocq/Coq formalization (Julia Dijkstra, Benedikt Ahrens)"
+    relationship: "independent"
+    note: "Original Rocq/Coq formalization described in arXiv:2607.14999; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

@@ -60,3 +60,7 @@ The formalization reuses shared carriers and theorems from `Mathlib`, `TauCeti`,
 |  | `hasAsymptoticDensity_choose_dvd_central_binom` | `EffectiveBounds.lean` |
 |  | `hasAsymptoticDensity_prod_Icc_dvd_central_binom` | `EffectiveBounds.lean` |
 |  | `hasAsymptoticDensity_not_prod_Icc_dvd_central_binom` | `PopcountSharpness.lean` |
+
+## Related formalizations
+
+- **Companion Lean formalization (Nat Sothanaphan)** ([https://github.com/plby/lean-proofs](https://github.com/plby/lean-proofs)) — Original Lean formalization referenced in arXiv:2601.07421; this Lean 4 package is an independent AI-generated formalization from the paper.

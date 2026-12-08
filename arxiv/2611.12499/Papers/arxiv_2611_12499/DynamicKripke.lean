@@ -10,7 +10,7 @@ module
    implied. See README.md.
 -/
 
-public import PaperLib.Logic.Modal.DynamicTopological
+public import Papers.arxiv_2611_12499.Prerequisites.Logic.Modal.DynamicTopological
 
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fintype.Pigeonhole

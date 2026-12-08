@@ -12,7 +12,7 @@ module
 
 public import Papers.arxiv_2611_12558.WienerGelfandSubtwo
 public import PaperLib.Analysis.FunctionalSpaces.MixedBesov.HyperbolicGelfand
-public import PaperLib.Analysis.FunctionalSpaces.MixedBesov.HyperbolicBlockLq
+public import Papers.arxiv_2611_12558.Prerequisites.Analysis.FunctionalSpaces.MixedBesov.HyperbolicBlockLq
 
 import Papers.arxiv_2611_12558.Defs
 import Papers.arxiv_2611_12558.Embeddings

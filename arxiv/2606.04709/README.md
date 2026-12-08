@@ -81,7 +81,7 @@ This directory formalizes the mathematical theory developed in `journal_paper.te
 
 Built on canonical types and theorems from `Mathlib`, `TauCeti`, and `PaperLib`:
 
-- **Gene regulatory network carriers, logistic blocks, and standard GRN models**: `PaperLib.Dynamics.Ergodic.RegulatoryNetwork.Basic` (`Dynamics.RegulatoryNetwork`, `Dynamics.RegExpr`, `Dynamics.logisticAct`, `Dynamics.logisticRep`, `Dynamics.deMorganOr`, `Dynamics.RegulatoryNetwork.prodReg`, `Dynamics.RegulatoryNetwork.wgtReg`).
+- **Gene regulatory network carriers, logistic blocks, and standard GRN models**: `Papers.arxiv_2606_04709.Prerequisites.Dynamics.Ergodic.RegulatoryNetwork.Basic` (`Dynamics.RegulatoryNetwork`, `Dynamics.RegExpr`, `Dynamics.logisticAct`, `Dynamics.logisticRep`, `Dynamics.deMorganOr`, `Dynamics.RegulatoryNetwork.prodReg`, `Dynamics.RegulatoryNetwork.wgtReg`).
 - **Sigmoid & log-odds analysis**: `Mathlib.Analysis.SpecialFunctions.Sigmoid` (`Real.sigmoid`) and `TauCeti.Analysis.SpecialFunctions.Sigmoid` (logit inversion, `log_1 + exp` calculus).
 - **Global ODE well-posedness & regularity**: `TauCeti.Analysis.ODE.GlobalSolution` and `TauCeti.Analysis.ODE.Regularity`.
 - **Real-analytic level submanifolds**: `TauCeti.Geometry.Manifold.RegularValue.Level` and `TauCeti.Geometry.Manifold.AnalyticSubmanifold.Transport`.

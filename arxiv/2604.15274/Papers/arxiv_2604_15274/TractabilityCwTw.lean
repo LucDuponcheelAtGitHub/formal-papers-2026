@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.SecondOrder.MonadicDigraph
+public import Papers.arxiv_2604_15274.Prerequisites.Logic.SecondOrder.MonadicDigraph
 public import Papers.arxiv_2604_15274.ComplexityDefs
 public import Papers.arxiv_2604_15274.ParametersDirectedCw
 public import Papers.arxiv_2604_15274.TractabilityCwDPTime

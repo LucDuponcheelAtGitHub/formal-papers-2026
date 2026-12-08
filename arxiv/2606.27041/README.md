@@ -143,3 +143,6 @@ under [`Papers/arxiv_2606_27041/`](Papers/arxiv_2606_27041/).
   `isBase` and `Proof.inFragment isBase` are non-vacuous (`isBase_nom_false`, `isBase_svar_false`,
   `inFragment_nonvacuous`).
 
+## Related formalizations
+
+- **Companion Lean/Rocq/Coq formalization (Alexandru Oltean, Bogdan Macovei, Ioana Leuştean)** ([https://github.com/alexoltean61/msphml-lean](https://github.com/alexoltean61/msphml-lean)) — Original Lean/Rocq/Coq formalization referenced in arXiv:2606.27041; this Lean 4 package is an independent AI-generated formalization from the paper.

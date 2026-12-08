@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.Propositional.Lindenbaum
-public import PaperLib.Logic.NonClassical.PartialBooleanAlgebra
+public import Papers.arxiv_2608_09262.Prerequisites.Logic.Propositional.Lindenbaum
+public import Papers.arxiv_2608_09262.Prerequisites.Logic.NonClassical.PartialBooleanAlgebra
 
 /-!
 # Core of a Theory, Induced Theory, and Core Representation

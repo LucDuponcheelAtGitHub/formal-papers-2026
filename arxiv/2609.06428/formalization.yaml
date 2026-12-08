@@ -41,6 +41,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/tvdlinde/snake-lean"
+    name: "Companion Lean formalization (Elena Caviglia, Luca Mesiti, Tim Van der Linden)"
+    relationship: "independent"
+    url: "https://github.com/tvdlinde/snake-lean"
+    note: "Original Lean formalization referenced in arXiv:2609.06428; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

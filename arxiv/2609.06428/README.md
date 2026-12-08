@@ -87,3 +87,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Related formalizations
+
+- **Companion Lean formalization (Elena Caviglia, Luca Mesiti, Tim Van der Linden)** ([https://github.com/tvdlinde/snake-lean](https://github.com/tvdlinde/snake-lean)) — Original Lean formalization referenced in arXiv:2609.06428; this Lean 4 package is an independent AI-generated formalization from the paper.

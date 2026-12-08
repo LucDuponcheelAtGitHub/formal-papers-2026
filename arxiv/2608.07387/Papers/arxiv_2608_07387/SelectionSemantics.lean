@@ -9,7 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.Modal.Conditional.Defs
+public import Papers.arxiv_2608_07387.Prerequisites.Logic.Modal.Conditional.Defs
 public import Mathlib.Data.Set.Lattice.Indexed
 
 /-!

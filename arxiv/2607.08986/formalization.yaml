@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -42,6 +43,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/Hydrodynamical/Vlasov_Meanfield_Formalization"
+    name: "Companion Lean formalization (Joseph K. Miller)"
+    relationship: "independent"
+    url: "https://github.com/Hydrodynamical/Vlasov_Meanfield_Formalization"
+    note: "Original Lean formalization referenced in arXiv:2607.08986; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

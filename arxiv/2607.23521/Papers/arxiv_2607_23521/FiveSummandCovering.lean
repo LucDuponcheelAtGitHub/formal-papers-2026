@@ -9,7 +9,7 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
 README.md. -/
 
-public import PaperLib.NumberTheory.AsymptoticBasis.DigitLifting
+public import Papers.arxiv_2607_23521.Prerequisites.NumberTheory.AsymptoticBasis.DigitLifting
 public import Papers.arxiv_2607_23521.MotzkinCoding
 public import Papers.arxiv_2607_23521.FiniteCertificates
 import Mathlib.Tactic.FinCases

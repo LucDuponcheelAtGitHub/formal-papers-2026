@@ -37,3 +37,7 @@ Consistent with the scope of `arXiv:2605.01028v1`, integration domains are unit 
 | §7 & §10.1 | [`CubicalChains.lean`](Papers/arxiv_2605_01028/CubicalChains.lean) | `CubicalBox`, `CubicalChain`, `stokes_cubicalChain`, `subdivision_stokes_equiv`, `Adjacent`, `shared_face_cancel`, `adjacent_boundary_simplifies`, `bdry_sq_sign_cancel`, `double_boundary_same_face`, `bdry_sq_geometric` |
 | §2.4 & §11 (`Demo`) | [`Examples.lean`](Papers/arxiv_2605_01028/Examples.lean) | `annulusCube`, `annulusOneForm`, `annulus_singularStokes`, `annulus_integral_eq`, `unitSplit_adjacent`, `boxStokes_4d`, `boxStokes_5d`, `boxStokes_10d`, `singularStokes_4d`, `singularStokes_10d` |
 | Root export | [`../arxiv-2605.01028.lean`](Papers/arxiv_2605_01028/) | Re-exports all seven modules |
+
+## Related formalizations
+
+- **Companion Lean/Rocq/Coq formalization (David B. Hulak, Arthur F. Ramos, Ruy J. G. B. de Queiroz)** ([https://github.com/d0d1/lean-stokes-theorem](https://github.com/d0d1/lean-stokes-theorem)) — Original Lean/Rocq/Coq formalization referenced in arXiv:2605.01028; this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -84,7 +84,7 @@ This document records discrepancies identified during the Lean 4 formalization o
 
 The formalization builds directly on canonical shared declarations from `Mathlib` and `PaperLib`:
 
-- `PaperLib.Logic.Modal.PathConditions`: `SetRel.PathLetter` (`fwd`, `bwd`), `SetRel.PathWord`, `SetRel.PathWord.converse`, `SetRel.PathRule`, `SetRel.PathGrammar`, `SetRel.PathGrammar.ofGpcSet`, `SetRel.PathGrammar.Step`, `SetRel.PathGrammar.Derives`, `SetRel.PathGrammar.lang`, `SetRel.PathGrammar.IsSymm`, `SetRel.letterRel`, `SetRel.wordRel`, `SetRel.GpcSatisfied`, and `SetRel.IsGpcFrame`.
+- `Papers.arxiv_2604_18403.Prerequisites.Logic.Modal.PathConditions`: `SetRel.PathLetter` (`fwd`, `bwd`), `SetRel.PathWord`, `SetRel.PathWord.converse`, `SetRel.PathRule`, `SetRel.PathGrammar`, `SetRel.PathGrammar.ofGpcSet`, `SetRel.PathGrammar.Step`, `SetRel.PathGrammar.Derives`, `SetRel.PathGrammar.lang`, `SetRel.PathGrammar.IsSymm`, `SetRel.letterRel`, `SetRel.wordRel`, `SetRel.GpcSatisfied`, and `SetRel.IsGpcFrame`.
 - `PaperLib.Logic.Modal.Correspondence`: `SetRel.IsSerial`.
 
 ## Module Inventory (30 Submodules + Umbrella)
@@ -131,7 +131,7 @@ The formalization builds directly on canonical shared declarations from `Mathlib
 | §2.1 (`def:frame`, `def:model`) | Normal constant-outer-domain frames and models with locally rigid constants | `Frame`, `Model`, `Model.Satisfies`, `ValidOnFrameClass`, `Model.satisfies_existsPred_iff` | `Semantics.lean` |
 | §2.1 (`prop:eq-sat-global`) | Global rigidity and truth invariance of equality literals on connected components | `Model.IsConnected`, `prop_eq_sat_global_one`, `prop_eq_sat_global_two` | `Semantics.lean` |
 | §2.1 (`fig:axioms-baselog`, `fig:axioms-related-conditions`, `rmk:axs-closed-under-consequence`) | Hilbert system `H Q°.K(C)`, frame conditions, consequence closure, soundness | `FrameCond`, `FrameClass`, `FrameCond.closure`, `QML`, `HProof`, `HProof.sound`, `HProof.axUI0_named`, `HProof.axUI0_neq_self`, `exists_nontrivial_model_all_conds` | `Semantics.lean`, `HilbertCalculus.lean`; `HProof.ebr` uses `boxedChain` (`SyntaxOps.lean`) matching `BR(n + 1)` |
-| §2.2 (`def:grammar`, `def:semi-thue-deriv-lang`) | Semi-Thue path grammars `S4`, `S5`, `S(G)` and languages | `s4`, `s5`, `SetRel.PathGrammar.ofGpcSet`, `mem_s4_lang_iff`, `s5_lang_eq_univ` | `PathGrammars.lean` + `PaperLib.Logic.Modal.PathConditions` |
+| §2.2 (`def:grammar`, `def:semi-thue-deriv-lang`) | Semi-Thue path grammars `S4`, `S5`, `S(G)` and languages | `s4`, `s5`, `SetRel.PathGrammar.ofGpcSet`, `mem_s4_lang_iff`, `s5_lang_eq_univ` | `PathGrammars.lean` + `Papers.arxiv_2604_18403.Prerequisites.Logic.Modal.PathConditions` |
 | §2.2 (`lem:S4-with-S(G)-is-S4-or-S5`) | Converse closure of `S(G)` and `S4 ∪ S(G) ∈ {S4, S5}` dichotomy | `mem_ofGpcSet_lang_converse_iff`, `s4_union_ofGpcSet_lang_eq` | `PathGrammars.lean` |
 | §3.1 (`definition:tns`, `def:sequent-semantics`, `fm`) | Nested sequents, trees `tr(G)`, sequent satisfaction, formula interpretation | `NestedSequent`, `WellNamed`, `vertices`, `edges`, `NodeEqv`, `Model.SeqSatisfies`, `SeqValid`, `NestedSequent.fm` | `NestedSequent.lean`, `NodeEqv.lean`, `SequentSemantics.lean` |
 | §3.1 (`prop:equiv-model-form-interp`) | Model vs. formula-interpretation equivalence | `prop_equiv_model_form_interp_bwd`, `prop_equiv_model_form_interp_counterexample`, `prop_equiv_model_form_interp_repaired`, `seqValid_iff_valid_fm` | **Note 1** (`## Formalization Notes`) |

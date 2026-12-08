@@ -29,14 +29,18 @@ This formalization covers all definitions, lemmas, propositions, theorems, corol
 | Section 6 (`sec:asymptotic`) | `Papers/arxiv_2607_23521/RecurringObstruction.lean` | `obstructionSeq`, `recurring_obstruction` (`lem:obstruction`: $x_k = 10 \cdot 4^k - 2 \notin F_4(\mathcal{P})$ and $x_k - 1 \notin F_2(\mathcal{P})$ for $k \ge 2$) |
 | Section 5 & Theorem 1 (`thm:classification`) | `Papers/arxiv_2607_23521/Classification.lean` | `small_multiples_of_four` (`lem:smallmultiples`), `exceptionalSetSeven`, `classification` (`thm:classification`), `threshold_848` (`cor:threshold`), `cor_eight` (`cor:eight`), `NpD_exact_relative_order_eight` |
 | Section 6 & Theorem 2 (`thm:asymptotic-order`) | `Papers/arxiv_2607_23521/AsymptoticOptimality.lean` | `cor_orderfive` (`cor:orderfive`), `repCount_multiplesOfFourSeq` (`cor:five-multiples`), `asymptotic_order` (`thm:asymptotic-order`), `NpD_exact_relative_asymptotic_order_six`, `repCount_four_mul_le_five_of_ge_212` |
-| Reusable Prerequisite | `PaperLib/NumberTheory/AsymptoticBasis/DigitLifting.lean` | General interval digit lifting on `ℤ` and `ℕ`, base-`b` and base-`4` tail propagation, computable recursive tail algorithm `Nat.digitLiftingTailRep`, logarithmic stage complexity `Nat.digitLiftingStages`, and concrete base-`4` sharpness witnesses |
+| Reusable Prerequisite | `Papers/arxiv_2607_23521/Prerequisites/NumberTheory/AsymptoticBasis/DigitLifting.lean` | General interval digit lifting on `ℤ` and `ℕ`, base-`b` and base-`4` tail propagation, computable recursive tail algorithm `Nat.digitLiftingTailRep`, logarithmic stage complexity `Nat.digitLiftingStages`, and concrete base-`4` sharpness witnesses |
 
 ## Verification
 
 Build and audit the full paper formalization:
 
 ```bash
-lake build PaperLib.NumberTheory.AsymptoticBasis.DigitLifting
+lake build Papers.arxiv_2607_23521.Prerequisites.NumberTheory.AsymptoticBasis.DigitLifting
 lake exe axioms --module 'Papers.arxiv_2607_23521'
-lake exe axioms --module PaperLib.NumberTheory.AsymptoticBasis.DigitLifting
+lake exe axioms --module Papers.arxiv_2607_23521.Prerequisites.NumberTheory.AsymptoticBasis.DigitLifting
 ```
+
+## Related formalizations
+
+- **Companion Lean formalization (Takayuki Kuriyama)** ([https://github.com/growupkuriyama-hub/lean_cfg_project](https://github.com/growupkuriyama-hub/lean_cfg_project)) — Original Lean formalization referenced in arXiv:2607.23521; this Lean 4 package is an independent AI-generated formalization from the paper.

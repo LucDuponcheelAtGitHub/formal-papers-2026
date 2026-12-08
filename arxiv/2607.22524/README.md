@@ -50,3 +50,7 @@ All claims live in `namespace Papers.arxiv_2607_22524`:
 - `TauCeti.LinearAlgebra.Matrix.SmithNormalForm.Int`: `Matrix.exists_smith_normal_form_of_det_ne_zero`, `Matrix.smith_normal_form_unique` (canonical reference Smith normal form and uniqueness).
 - `CslibFrontier.Computability.Circuit.Bird`: `Cslib.Circuits.Bird.spec_eq_det` (equivalence between Bird's division-free determinant recurrence and `Matrix.det`).
 - `Mathlib`: `BirdDet.Spec.birdDet`, `BirdDet.Spec.stepEntry`, `Nat.size`, `Nat.bits`, `Matrix.det`, `Matrix.adjugate`, `Matrix.mul_adjugate`, `Matrix.fromBlocks`.
+
+## Related formalizations
+
+- **Original Lean formalization (Junye Ji)** — Original Lean formalization described in arXiv:2607.22524; this Lean 4 package is an independent AI-generated formalization from the paper.

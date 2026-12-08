@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.PDE.PhononBoltzmann
+public import Papers.arxiv_2606_01358.Prerequisites.Analysis.PDE.PhononBoltzmann
 public import Papers.arxiv_2606_01358.LinearizedOperator
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

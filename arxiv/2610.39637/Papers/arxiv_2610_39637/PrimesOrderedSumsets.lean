@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumberTheory.BoundedPrimeGaps.PrimeProducingChain
+public import Papers.arxiv_2610_39637.Prerequisites.NumberTheory.BoundedPrimeGaps.PrimeProducingChain
 public import Papers.arxiv_2610_39637.Defs
 
 /-!

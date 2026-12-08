@@ -11,7 +11,7 @@ module
    Lean 4; no endorsement by the original author is implied.
    See README.md. -/
 public import PaperLib.Logic.Propositional.Clone
-public import PaperLib.Logic.Propositional.Duality
+public import Papers.arxiv_2602_11848.Prerequisites.Logic.Propositional.Duality
 public import Mathlib.Data.Matrix.Mul
 
 /-!

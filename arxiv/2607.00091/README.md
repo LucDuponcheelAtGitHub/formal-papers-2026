@@ -146,3 +146,7 @@ Conservative Polynomial ODEs with Higher-Order Interactions* (`arXiv:2607.00091v
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Related formalizations
+
+- **Companion Lean formalization (Aleksandr Semenov, Alexander Fradkov)** ([https://github.com/Sashkasem/IPE_proof_lean](https://github.com/Sashkasem/IPE_proof_lean)) — Original Lean formalization referenced in arXiv:2607.00091; this Lean 4 package is an independent AI-generated formalization from the paper.

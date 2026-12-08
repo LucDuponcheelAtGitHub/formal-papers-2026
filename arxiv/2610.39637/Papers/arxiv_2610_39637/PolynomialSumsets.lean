@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Additive.AsymmetricSumset
+public import Papers.arxiv_2610_39637.Prerequisites.Combinatorics.Additive.AsymmetricSumset
 public import PaperLib.Combinatorics.Additive.UnrestrictedSumsetDensity
 public import Papers.arxiv_2610_39637.PolynomialResidueLemmas
 

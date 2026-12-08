@@ -13,7 +13,7 @@ module
 
 public import Papers.arxiv_2603_17105.Defs
 
-import PaperLib.Analysis.QuantitativeRates.SeriesModuli
+import Papers.arxiv_2603_17105.Prerequisites.Analysis.QuantitativeRates.SeriesModuli
 import Mathlib.Tactic.Positivity
 
 /-!

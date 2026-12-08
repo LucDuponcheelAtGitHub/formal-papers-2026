@@ -11,7 +11,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.NeighborhoodModal.Products
+public import Papers.arxiv_2606_31852.Prerequisites.Logic.NeighborhoodModal.Products
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!

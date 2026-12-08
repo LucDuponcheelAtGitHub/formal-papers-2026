@@ -75,3 +75,7 @@ strictly inside `namespace Papers.arxiv_2602_17064` and built on canonical `Math
 | [KrasnoselskiiMann.lean](Papers/arxiv_2602_17064/KrasnoselskiiMann.lean) | Section 4.1 | `IsFejerMonotone` with boundedness, distance-limit convergence, and Opial weak convergence (`existsUnique_mem_tendstoWeakly_of_isFejerMonotone`); one-step KM squared-norm descent (`KM.norm_succ_sub_sq_le`), residual antitonicity and asymptotic regularity, Groetsch's theorem (`groetsch_theorem`, `groetsch_convergence`), and the `lp (fun _ : ℕ ↦ ℝ) 2` joint-satisfiability example `groetsch_neg_lp_closedBall`. |
 | [Halpern.lean](Papers/arxiv_2602_17064/Halpern.lean) | Section 4.2 | Xu's scalar recurrence lemmas, Hilbert projection onto `Fix T ∩ D` (`exists_proj_fixedPoints_inter`), Steps 1–4 for the anchor trajectory `x₀ = u` (including the Step 3 `limsup` bound without separability and the Step 4 `3ε + ‖x_m - p‖^2 exp(-∑ α_k)` bound), Case 2 synthesis (`halpern_convergence`, `halpern_convergence_iterate`), and the non-anchor `lp (fun _ : ℕ ↦ ℝ) 2` example `halpern_neg_lp_closedBall`. |
 | [../arxiv-2602.17064.lean](Papers/arxiv_2602_17064/) | Root umbrella | Re-exports all five formalization modules. |
+
+## Related formalizations
+
+- **Companion Lean/Rocq/Coq formalization (Yifan Bai, Yantao Li, Jian Yu et al.)** ([https://github.com/TTony2019/fixed-point-iterations-in-lean](https://github.com/TTony2019/fixed-point-iterations-in-lean)) — Original Lean/Rocq/Coq formalization referenced in arXiv:2602.17064; this Lean 4 package is an independent AI-generated formalization from the paper.

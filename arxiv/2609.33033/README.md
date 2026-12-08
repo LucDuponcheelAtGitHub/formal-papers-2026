@@ -68,3 +68,7 @@ This formalization establishes in Lean 4 **under standard Lean axioms** (`propex
 | Proposition 7.1 (`prop:hilbert-projectors`) | `hilbertBasisSubspace`, `hilbertBasisProj`, `tendsto_hilbertBasisProj`, `tendsto_opNorm_sub_hilbertBasisProj_comp_of_isCompactOperator` | `SpectralBases` |
 | Theorem 7.2 (`thm:spectral-l2-compactness`) | `exists_subseq_tendsto_Lp_and_uniform_proj`, `spectral_l2_compactness` | `SpectralBases` |
 | Theorem 9.1 (`thm:forced-galerkin`) | `exists_forced_boxSpectralGalerkin_family` | `RectangleGalerkin` |
+
+## Related formalizations
+
+- **Companion Lean/Rocq/Coq formalization (Weinan Wang)** ([https://github.com/wwang-math/FluidGalerkinLean](https://github.com/wwang-math/FluidGalerkinLean)) — Original Lean/Rocq/Coq formalization referenced in arXiv:2609.33033; this Lean 4 package is an independent AI-generated formalization from the paper.

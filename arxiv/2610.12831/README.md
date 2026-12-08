@@ -80,13 +80,17 @@ under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### Reusable Library Modules (`PaperLib`)
 
-- `PaperLib.Probability.Concentration.EfronSteinNoise`: Noise operator (`noiseOp`), $\rho$-noise
+- `Papers.arxiv_2610_12831.Prerequisites.Probability.Concentration.EfronSteinNoise`: Noise operator (`noiseOp`), $\rho$-noise
   stability (`noiseStability`), coordinate conditional expectation (`coordCondExp`), Efron--Stein
   decomposition (`efronSteinProj`), degree-$\le d$ weight (`efronSteinLowWeight`), stability
   contrapositive bound (`efronSteinLowWeight_ge_of_noiseStability`), and coordinate-padding
   invariance (`noiseStability_comp_emb`, `noiseStability_castLE`).
-- `PaperLib.Combinatorics.Additive.AbelianEmbedding`: Universe-polymorphic abelian embeddings
+- `Papers.arxiv_2610_12831.Prerequisites.Combinatorics.Additive.AbelianEmbedding`: Universe-polymorphic abelian embeddings
   (`IsAbelianEmbedding`, `IsTrivialAbelianEmbedding`, `AdmitsNontrivialAbelianEmbedding`),
   `FreeAbelianGroup` quotient transfer (`admitsNontrivialAbelianEmbedding_of_exists`), reindexing
   invariance, iterated-exponential parameter (`bklmDelta`), and the explicit inverse hypothesis
   `Additive.BKLMAbelianEmbeddingInverseHypothesis` together with concrete witnesses.
+
+## Related formalizations
+
+- **Companion Lean formalization (Alex Burgin, Anastasios Fragkos, David Kruzel et al.)** ([https://github.com/lacey-gatech/restricted-polynomials-lean/](https://github.com/lacey-gatech/restricted-polynomials-lean/)) — Original Lean formalization referenced in arXiv:2610.12831; this Lean 4 package is an independent AI-generated formalization from the paper.

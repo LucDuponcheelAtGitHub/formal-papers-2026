@@ -14,7 +14,7 @@ public import PaperLib.Geometry.Euclidean.OrientedCircle.Basic
 public import PaperLib.Geometry.Euclidean.OrientedCircle.CurvatureElement
 public import PaperLib.Geometry.Euclidean.OrientedCircle.Inversion
 public import PaperLib.Geometry.Euclidean.OrientedCircle.InversiveInvariant
-public import PaperLib.Geometry.Euclidean.OrientedCircle.Pencil
+public import Papers.arxiv_2601_05795.Prerequisites.Geometry.Euclidean.OrientedCircle.Pencil
 public import PaperLib.Geometry.Euclidean.OrientedCircle.RigidMotion
 
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic

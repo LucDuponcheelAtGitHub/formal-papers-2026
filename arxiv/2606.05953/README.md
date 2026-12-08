@@ -59,3 +59,7 @@ Building on the paper-independent refutation framework in [`PaperLib.Logic.Proof
 | Section 3 | Explicit collapse of the negated-conclusion antisequent $\lnot A, A \nvdash \lnot B$ | `Fragment.lean`, `Inversion.lean`, `Refutation.lean` |
 | Section 4 | Consistency, Cut admissibility in $\mathcal{F}_{\mathbf{M}}$, subformula failure, $\mathbb{C}\mathrm{ut}$ loop, ND normalization failure | `Fragment.lean`, `Inversion.lean`, `Diagnosis.lean` |
 | Appendix A (`\label{app:coq}`, Blocks A–F) | Certified Coq blocks A–F replayed in Lean 4 | `Defs.lean`, `Fragment.lean`, `Inversion.lean`, `Refutation.lean` |
+
+## Related formalizations
+
+- **Companion Rocq/Coq formalization (Joseph Vidal-Rosset)** ([https://github.com/joseph-vidal-rosset/core_logic_is_not_paraconsistent](https://github.com/joseph-vidal-rosset/core_logic_is_not_paraconsistent)) — Original Rocq/Coq formalization referenced in arXiv:2606.05953; this Lean 4 package is an independent AI-generated formalization from the paper.

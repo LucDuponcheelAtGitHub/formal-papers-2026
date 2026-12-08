@@ -7,7 +7,7 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See README.md. -/
 
-public import PaperLib.Analysis.Distribution.AdmissibleSymbol
+public import Papers.arxiv_2607_00863.Prerequisites.Analysis.Distribution.AdmissibleSymbol
 public import PaperLib.Analysis.Distribution.SphereMultiLayer
 
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral

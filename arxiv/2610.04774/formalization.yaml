@@ -43,6 +43,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/matteonerini/formalizing-analog-computing"
+    name: "Companion Lean formalization (Matteo Nerini, Xuekang Liu, Bruno Clerckx)"
+    relationship: "independent"
+    url: "https://github.com/matteonerini/formalizing-analog-computing"
+    note: "Original Lean formalization referenced in arXiv:2610.04774; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

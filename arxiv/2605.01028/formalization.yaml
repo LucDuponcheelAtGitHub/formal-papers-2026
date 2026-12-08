@@ -39,6 +39,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/d0d1/lean-stokes-theorem"
+    name: "Companion Lean/Rocq/Coq formalization (David B. Hulak, Arthur F. Ramos, Ruy J. G. B. de Queiroz)"
+    relationship: "independent"
+    url: "https://github.com/d0d1/lean-stokes-theorem"
+    note: "Original Lean/Rocq/Coq formalization referenced in arXiv:2605.01028; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

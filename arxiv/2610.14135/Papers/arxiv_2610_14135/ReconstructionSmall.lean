@@ -10,7 +10,7 @@ module
 -/
 
 public import PaperLib.Combinatorics.SimpleGraph.AffineProduct
-public import PaperLib.Combinatorics.SimpleGraph.TokenGraph.Basic
+public import Papers.arxiv_2610_14135.Prerequisites.Combinatorics.SimpleGraph.TokenGraph.Basic
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum

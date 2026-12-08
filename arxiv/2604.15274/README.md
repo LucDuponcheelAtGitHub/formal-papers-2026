@@ -34,7 +34,7 @@ and `FPT(nd + χ)` results—is proved purely under standard Lean axioms (`prope
 ### Shared `PaperLib` Leaves Added
 
 - `PaperLib.Combinatorics.StructuralDecomposition.DirectedCliqueWidth`: directed `ℓ`-expressions `DirCwExpr`, `directedCliqueWidth`, isomorphism invariance, and `cw(U(D)) ≤ dcw(D) ≤ 2 · cw(U(D))` on symmetric digraphs.
-- `PaperLib.Logic.SecondOrder.MonadicDigraph`: `MSO₁` syntax (`Formula`, `Sentence`), satisfaction semantics `Realize`, formula size, and canonical prefix-token encoding `encSentence`.
+- `Papers.arxiv_2604_15274.Prerequisites.Logic.SecondOrder.MonadicDigraph`: `MSO₁` syntax (`Formula`, `Sentence`), satisfaction semantics `Realize`, formula size, and canonical prefix-token encoding `encSentence`.
 
 ### `Papers/arxiv-2604.15274/` Modules
 

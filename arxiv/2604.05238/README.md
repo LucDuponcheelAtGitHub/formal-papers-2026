@@ -64,3 +64,7 @@ All declarations below are inside `namespace Papers.arxiv_2604_05238`.
 - Linter: `lake exe runLinter --no-build`
 - Module system: `lake exe module-system PaperLib Papers`
 - Axiom check: `lake exe axioms --module Papers.arxiv_2604_05238`
+
+## Related formalizations
+
+- **NagataFactoriality (Lean 4 formalization by Ramos, de Queiroz, and de Oliveira)** ([https://github.com/Arthur742Ramos/NagataFactoriality](https://github.com/Arthur742Ramos/NagataFactoriality)) — Authors' original Lean 4 formalization of Nagata's factoriality theorem accompanying arXiv:2604.05238.

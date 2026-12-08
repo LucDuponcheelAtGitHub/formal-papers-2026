@@ -48,3 +48,7 @@ This package formalizes all mathematical definitions, operational rules, Bromwic
   - Standard transform pairs (`laplaceTransform_one`, `laplaceTransform_pow`, `laplaceTransform_exp`, `laplaceTransform_cos`, `laplaceTransform_sin`) prove integrability directly on their open half-planes of convergence rather than requiring external integrability hypotheses.
   - `laplaceTransform_deriv` derives the vanishing of `e^{-sT} f(T)` automatically from integrability of `f(t) e^{-st}` and `f'(t) e^{-st}` via `tendsto_cexp_mul_zero_of_integrable`, while `laplaceTransform_deriv_of_tendsto` also preserves the explicit boundary-limit interface.
   - In `isInverseLaplace`, integrability of `f(t) e^{-γt}` and `f'(t) e^{-γt}` is required only on `[0, ∞)` (`IntegrableOn ... (Ici 0)`) rather than on all of `ℝ`, and continuity and measurability of `f` are inferred from `Differentiable ℝ f`. The domain-restricted map `inverseLaplaceFunction` omits the unused proof argument while `isInverseLaplace` retains the integrability hypothesis `h_inv` on `S`.
+
+## Related formalizations
+
+- **Original Lean formalization (Daniel Goldberg, Antoine Vinciguerra)** — Original Lean formalization described in arXiv:2608.07384; this Lean 4 package is an independent AI-generated formalization from the paper.

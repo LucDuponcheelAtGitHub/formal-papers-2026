@@ -38,6 +38,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/LeaTrogni/formalizing-barbed-similarity-for-the-pi-calculus-in-beluga"
+    name: "Companion Rocq/Coq/Agda formalization (Lea Trogni, Gabriele Cecilia, Alberto Momigliano)"
+    relationship: "independent"
+    url: "https://github.com/LeaTrogni/formalizing-barbed-similarity-for-the-pi-calculus-in-beluga"
+    note: "Original Rocq/Coq/Agda formalization referenced in arXiv:2607.12652; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -47,9 +52,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

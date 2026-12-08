@@ -62,7 +62,7 @@ The notes below record statement discrepancies identified while formalizing Augu
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of Augusto Ferrante, *"On the Lyapunov equation with the state matrix in companion form"* (`arXiv:2606.16492v1`, compiled source `Companion-Lyapunov.tex`), proven under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and no additional axioms or unproved external hypotheses.
 
-All declarations specific to this paper live inside `namespace Papers.arxiv_2606_16492` and are exported through the umbrella module `Papers.arxiv_2606_16492` (`Papers/arxiv_2606_16492.lean`). Reusable mathematical foundations developed for this formalization—specifically Jacobi's complementary-minor identity, Pinkus's alternating-sign inverse theorem for totally positive matrices, total positivity of Vandermonde and Cauchy kernels, Cauchy-like elementary symmetric matrices, and algebraic Lyapunov equation solvers—live in `PaperLib.Analysis.TotalPositivity.JacobiInverse` and `PaperLib.Analysis.Matrix.CompanionLyapunov`.
+All declarations specific to this paper live inside `namespace Papers.arxiv_2606_16492` and are exported through the umbrella module `Papers.arxiv_2606_16492` (`Papers/arxiv_2606_16492.lean`). Reusable mathematical foundations developed for this formalization—specifically Jacobi's complementary-minor identity, Pinkus's alternating-sign inverse theorem for totally positive matrices, total positivity of Vandermonde and Cauchy kernels, Cauchy-like elementary symmetric matrices, and algebraic Lyapunov equation solvers—live in `PaperLib.Analysis.TotalPositivity.JacobiInverse` and `Papers.arxiv_2606_16492.Prerequisites.Analysis.Matrix.CompanionLyapunov`.
 
 ### Mathematical Summary
 

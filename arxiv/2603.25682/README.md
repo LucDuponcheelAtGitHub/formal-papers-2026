@@ -157,3 +157,7 @@ concrete counterexamples and adjusted formulations matching the paper's valid Is
 | [Witnesses.lean](Papers/arxiv_2603_25682/Witnesses.lean) | §4–§5 Benchmarks (`NTM.tex:345–468`, Figs. `Fig:weidgad`, `Fig: degrees`) | `ieee5BusSys`, `ieee5BusBinarySys`, entrywise IEEE 5-bus matrix checks (`ieee5BusSys_adjMat_entries`, `ieee5BusSys_dOut_entries`, `ieee5BusSys_dIn_entries`, `ieee5BusSys_lapMat_entries`), `ieee5BusSys_properties`, `weightedBalancedCycleSys`, `symBinaryTriangleSys`, and joint non-vacuity `networkHierarchy_joint_witnesses` |
 
 Root entry module: [Papers/arxiv_2603_25682.lean](Papers/arxiv_2603_25682/).
+
+## Related formalizations
+
+- **Original Lean/Rocq/Coq formalization (Kubra Aksoy, Adnan Rashid, Osman Hasan et al.)** — Original Lean/Rocq/Coq formalization described in arXiv:2603.25682; this Lean 4 package is an independent AI-generated formalization from the paper.

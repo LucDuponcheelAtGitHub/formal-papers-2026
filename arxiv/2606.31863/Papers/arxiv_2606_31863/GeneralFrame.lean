@@ -12,7 +12,7 @@ module
 -/
 
 public import PaperLib.Computability.Halting.MinskyMachine
-public import PaperLib.Logic.NeighborhoodModal.Tense
+public import Papers.arxiv_2606_31863.Prerequisites.Logic.NeighborhoodModal.Tense
 
 import Mathlib.Basic.Finite.Defs
 import Mathlib.Data.Set.Finite.Basic

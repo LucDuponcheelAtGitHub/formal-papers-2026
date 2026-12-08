@@ -42,7 +42,7 @@ Section 3 Step 1 product identities from `Fourier_Char.tex`
   `Papers.arxiv_2610_36957.dsupport_sum_distMultiDeriv_deltaCoord`:
   orthonormal-basis convergence in `S_H` and point-support structure in `S_H'`.
 * `Papers.arxiv_2610_36957.InProdSubalgebra`, `Papers.arxiv_2610_36957.prodSubalgebraElem`,
-  `Papers.arxiv_2610_36957.distProdTripleOp`, `Papers.arxiv_2610_36957.distProdTripleOp_ek`,
+  `Papers.arxiv_2610_36957.distProdTripleOp`, `Papers.arxiv_2610_36957.distProdTripleOpEk`,
   `Papers.arxiv_2610_36957.eq_T_ONB_1`, `Papers.arxiv_2610_36957.eq_T_ONB_2`:
   product subalgebra `S₁` and Section 3 Step 1 associativity identities.
 
@@ -902,18 +902,18 @@ theorem distProdTripleOp_constDist_ek [CompleteSpace H] (e : HilbertBasis ℕ �
   distProdTripleOp_constDist_eq (e k) (e k) φ
 
 /-- Extended product `(Δ ⊗ constDist u) ■ constDist v` acting via `φ ↦ Δ (⟨φ, v⟩ u)`. -/
-noncomputable def distProdTripleOp_ek (Δ : SchwartzDual n H) (u v : H) : SchwartzDual n H :=
+noncomputable def distProdTripleOpEk (Δ : SchwartzDual n H) (u v : H) : SchwartzDual n H :=
   Δ.comp ((tensorVecCLM n u).comp (SchwartzMap.postcompCLM (𝕜 := ℂ) (innerSL ℂ v)))
 
-/-- Evaluation of `distProdTripleOp_ek Δ u v` on `φ`. -/
+/-- Evaluation of `distProdTripleOpEk Δ u v` on `φ`. -/
 @[simp]
 theorem distProdTripleOp_ek_apply (Δ : SchwartzDual n H) (u v : H)
     (φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    distProdTripleOp_ek Δ u v φ = Δ (tensorVec (innerProj v φ) u) := by rfl
+    distProdTripleOpEk Δ u v φ = Δ (tensorVec (innerProj v φ) u) := by rfl
 
 /-- Scaling identity `((c • e_k) ⊗ e_k) ■ e_k = c • e_k` and `(e_k ⊗ e_k) ■ e_k = e_k`. -/
 theorem distProdTripleOp_ek_smul_self (e : HilbertBasis ℕ ℂ H) (k : ℕ) (c : ℂ) :
-    distProdTripleOp_ek (c • constDist (n := n) (e k)) (e k) (e k) =
+    distProdTripleOpEk (c • constDist (n := n) (e k)) (e k) (e k) =
       c • constDist (n := n) (e k) := by
   ext φ
   simp [distProdTripleOp_ek_apply, constDist_apply, tensorVec_apply, innerProj_apply,
@@ -921,7 +921,7 @@ theorem distProdTripleOp_ek_smul_self (e : HilbertBasis ℕ ℂ H) (k : ℕ) (c 
 
 /-- Cubic scaling `((constDist (α • e_k) ⊗ α • e_k) ■ α • e_k) = ‖α‖^2 • constDist (α • e_k)`. -/
 theorem distProdTripleOp_ek_constDist_smul (e : HilbertBasis ℕ ℂ H) (k : ℕ) (α : ℂ) :
-    distProdTripleOp_ek (constDist (n := n) (α • e k)) (α • e k) (α • e k) =
+    distProdTripleOpEk (constDist (n := n) (α • e k)) (α • e k) (α • e k) =
       (‖α‖ ^ 2 : ℂ) • constDist (n := n) (α • e k) := by
   have hek : inner ℂ (e k) (e k) = 1 := by
     rw [inner_self_eq_norm_sq_to_K, e.orthonormal.1 k]; norm_num
@@ -951,7 +951,7 @@ theorem eq_T_ONB_1 (u v : H) (ψ₁ f g : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
 /-- Step 1 triple-product associativity `(((Δ ⊗ u) ■ v) ■ ψ₁) ⊗ ψ₂ = (Δ ■ ((u ⊗ ψ₁) ■ v)) ⊗ ψ₂`. -/
 theorem eq_T_ONB_2 (Δ : SchwartzDual n H) (u v : H)
     (ψ₁ ψ₂ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
-    distTripleProd (distProdTripleOp_ek Δ u v) ψ₁ ψ₂ =
+    distTripleProd (distProdTripleOpEk Δ u v) ψ₁ ψ₂ =
       distTripleProd Δ (tensorVec (innerProj v ψ₁) u) ψ₂ := by
   ext φ
   rw [distTripleProd_apply, distProdTripleOp_ek_apply, distTripleProd_apply]

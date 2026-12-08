@@ -13,7 +13,7 @@ implied. See README.md. -/
 
 public import PaperLib.Logic.ProofTheory.BaseExtension.BethFrame
 public import PaperLib.Logic.ProofTheory.BaseExtension.Defs
-public import PaperLib.Logic.ProofTheory.BaseExtension.MaximalConsistent
+public import Papers.arxiv_2610_38871.Prerequisites.Logic.ProofTheory.BaseExtension.MaximalConsistent
 
 /-!
 # Syntax and Natural Deduction System $\mathsf{NEp}$ for Prawitz's Ecumenical Logic

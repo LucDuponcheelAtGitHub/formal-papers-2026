@@ -62,3 +62,7 @@ This formalization covers all definitions, lemmas, propositions, theorems, corol
 ## Formalization Notes
 
 None.
+
+## Related formalizations
+
+- **Companion Lean formalization (Julius A. Zeiss)** ([https://github.com/JuliusAZeiss/Lean-Verification-for-Optimal-entanglement-assisted-source-coding-under-a-balanced-di-erence-promise](https://github.com/JuliusAZeiss/Lean-Verification-for-Optimal-entanglement-assisted-source-coding-under-a-balanced-di-erence-promise)) — Original Lean formalization referenced in arXiv:2609.15757; this Lean 4 package is an independent AI-generated formalization from the paper.

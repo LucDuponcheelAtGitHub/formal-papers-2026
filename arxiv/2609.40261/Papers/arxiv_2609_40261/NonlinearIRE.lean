@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Dynamics.Interval.Rearrangement.Induction
+public import Papers.arxiv_2609_40261.Prerequisites.Dynamics.Interval.Rearrangement.Induction
 public import Papers.arxiv_2609_40261.CommutingCollection
 
 import Mathlib.Tactic.Linarith

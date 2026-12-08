@@ -17,7 +17,7 @@
 ## Overview, Scope, and Verification
 
 - **Root module**: `Papers.arxiv_2606_01358` (`Papers/arxiv_2606_01358.lean`)
-- **Reusable kinetic theory module**: `PaperLib.Analysis.PDE.PhononBoltzmann` (`PaperLib/Analysis/PDE/PhononBoltzmann.lean`)
+- **Reusable kinetic theory module**: `Papers.arxiv_2606_01358.Prerequisites.Analysis.PDE.PhononBoltzmann` (`Papers/arxiv_2606_01358/Prerequisites/Analysis/PDE/PhononBoltzmann.lean`)
 - **Axioms and scope**: Every file compiles in Lean 4 with zero `sorry`s, zero custom axioms, and zero conditional `Prop` hypotheses, depending strictly on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Specifically:
   - All theorems, propositions, lemmas, and corollaries in Sections 2.4, 5, 6, 7, 8 (homogeneous well-posedness, unconditional dispersive $\varepsilon^{-4}$-lifespan inhomogeneous local well-posedness Theorem 9, linearized spectral gap, pointwise linearized decay, and global nonlinear stability), and the algebraic/analytic identities in Sections 9–12 are proved unconditionally under standard Lean axioms.
   - Purely heuristic, numerical, and expository sections (e.g., the formal wave-turbulence limit derivations in Sections 3–4 and historical simulation curves in Section 10) contain no formalizable theorem statements beyond the rigorous identities captured in `ResonantSets`, `OscillatorChainModels`, `KineticWaveProperties`, and `HydrodynamicIdentities`.
@@ -28,9 +28,9 @@
 ## Verification Commands
 
 ```bash
-lake build PaperLib.Analysis.PDE.PhononBoltzmann
-lake exe runLinter --no-build PaperLib.Analysis.PDE.PhononBoltzmann
-lake env .lake/build/bin/module-system Papers.arxiv_2606_01358 PaperLib.Analysis.PDE.PhononBoltzmann
+lake build Papers.arxiv_2606_01358.Prerequisites.Analysis.PDE.PhononBoltzmann
+lake exe runLinter --no-build Papers.arxiv_2606_01358.Prerequisites.Analysis.PDE.PhononBoltzmann
+lake env .lake/build/bin/module-system Papers.arxiv_2606_01358 Papers.arxiv_2606_01358.Prerequisites.Analysis.PDE.PhononBoltzmann
 ```
 
 ---
@@ -39,7 +39,7 @@ lake env .lake/build/bin/module-system Papers.arxiv_2606_01358 PaperLib.Analysis
 
 | Module | LOC | Mathematical Content |
 | :--- | ---: | :--- |
-| [`PhononBoltzmann.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/PDE/PhononBoltzmann.lean) | 1,489 | Brillouin torus `AddCircle (2 * Real.pi)` & `brillouinMeasure`, `fputDispersion`, `fputGroupVelocity`, resonant denominators `fputDenominatorPlus`/`Minus`, resonant map `fputResonantMap`, collision operator `fputCollisionOp`, Rayleigh–Jeans states, dispersive transport bounds, inhomogeneous norms |
+| [`PhononBoltzmann.lean`](Papers/arxiv_2606_01358/Prerequisites/Analysis/PDE/PhononBoltzmann.lean) | 1,489 | Brillouin torus `AddCircle (2 * Real.pi)` & `brillouinMeasure`, `fputDispersion`, `fputGroupVelocity`, resonant denominators `fputDenominatorPlus`/`Minus`, resonant map `fputResonantMap`, collision operator `fputCollisionOp`, Rayleigh–Jeans states, dispersive transport bounds, inhomogeneous norms |
 | [`ResonantSets.lean`](Papers/arxiv_2606_01358/ResonantSets.lean) | 676 | Sec. 2.4: three- and four-phonon resonant sets, strict subadditivity of nearest-neighbor dispersion $\omega_\delta$, effective FPUT resonant set parametrization |
 | [`OscillatorChainModels.lean`](Papers/arxiv_2606_01358/OscillatorChainModels.lean) | 386 | Sec. 5: $\mathrm{FPUT}(\alpha+\beta)$ potential & kernel, Toda lattice Taylor matching & kernel vanishing, $\mathrm{FPUT}\alpha$ normal-form resonant identity |
 | [`KineticWaveProperties.lean`](Papers/arxiv_2606_01358/KineticWaveProperties.lean) | 700 | Sec. 6: four-way collision bracket symmetrization, mass/energy conservation, $H$-theorem and entropy dissipation characterization |
@@ -125,7 +125,7 @@ Seven minor statement discrepancies identified in the compiled LaTeX source of `
    - Line 2751 prints $F^-(\xi_0, \xi_1) = [\cos(\xi_0/2) - \cos(\xi_1/2)]^2 - 4\sin(\xi_0/2)\sin(\xi_1/2)$, whereas the squared Jacobian on the effective resonant manifold has a plus sign inside the cosine bracket:
      $$F^-_{\mathrm{actual}}(\xi_0, \xi_1) = \left[\cos\!\left(\frac{\xi_0}{2}\right) + \cos\!\left(\frac{\xi_1}{2}\right)\right]^2 - 4\sin\!\left(\frac{\xi_0}{2}\right)\sin\!\left(\frac{\xi_1}{2}\right).$$
    - **Counterexample**: `Papers.arxiv_2606_01358.counterexample_printed_fputDenominatorMinus_sign` (`LinearizedSemigroup.lean`), evaluating at the effective resonance $(\xi_0, \xi_1, \xi_2, \xi_3) = (2\pi/3, \pi/3, 4\pi/3, 5\pi/3)$.
-   - **Sharp repair**: `PhononBoltzmann.fputDenominatorMinus` (`PaperLib/Analysis/PDE/PhononBoltzmann.lean`) and `Papers.arxiv_2606_01358.fputDenominatorMinus_resonant_eq` (`LinearizedSemigroup.lean`).
+   - **Sharp repair**: `PhononBoltzmann.fputDenominatorMinus` (`Papers/arxiv_2606_01358/Prerequisites/Analysis/PDE/PhononBoltzmann.lean`) and `Papers.arxiv_2606_01358.fputDenominatorMinus_resonant_eq` (`LinearizedSemigroup.lean`).
 
 5. **Multiplicity factor of $2$ in the symmetric kernel $K_1(\xi, \xi_1)$** (Section 8.3, `Final_version_kinetic_theory_of_oscillator_chains.tex:2744`, `arXiv:2606.01358v1`):
    - Line 2744 prints $K_1(\xi, \xi_1) = \frac{\mathbf{1}_{F^-_{0,1} > 0}}{\sqrt{F^-_{0,1}}} \omega\omega_1\omega_2\omega_3 \mathfrak{f}_2 \mathfrak{f}_3$. Because $h(\xi_0, \xi_2) = \xi_1$ has two symmetric preimages $\xi_2, \xi_3 \in (0, 2\pi)$ for each $(\xi_0, \xi_1)$ with $F^-_{0,1} > 0$, pulling back the $\xi_2$-integral to $\xi_1$ introduces a factor of $2$.

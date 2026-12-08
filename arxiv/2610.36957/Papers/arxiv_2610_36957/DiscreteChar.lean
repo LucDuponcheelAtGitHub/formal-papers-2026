@@ -41,6 +41,9 @@ characterizations of `ZMod.dft` up to coprime frequency scaling and coordinatewi
 * `Papers.arxiv_2610_36957.th_main_discrete_unit`, `Papers.arxiv_2610_36957.th_main_discrete`,
   `Papers.arxiv_2610_36957.cor_main_discrete`, `Papers.arxiv_2610_36957.th_intro_discrete`:
   inner-product and vector-level characterizations of `ZMod.dft` on `ZMod n → H`.
+* `Papers.arxiv_2610_36957.nonvacuity_th_T4_4`,
+  `Papers.arxiv_2610_36957.nonvacuity_th_main_discrete`: non-vacuity witnesses on
+  `ZMod 3 → ℓ²(ℕ, ℂ)`.
 
 ## Source correspondence
 
@@ -1058,6 +1061,64 @@ theorem th_intro_discrete {n : ℕ} [NeZero n] (hn : 1 < n) (hn_odd : Odd n)
   obtain ⟨u, hu⟩ := cor_main_discrete hn hn_odd e U hU_bij hU_cont hU_prod hU_conv hU_ortho hU_fix
   obtain ⟨η, hη_mem, hη_cop, hη_cast⟩ := unit_to_ico_coprime hn u
   exact ⟨η, hη_mem, hη_cop, by simpa only [hη_cast] using hu⟩
+
+/-- Non-vacuity witness for `th_T4_4` and `th_T4_4_unit` at `n = 3` on the infinite-dimensional
+separable Hilbert space `ℓ²(ℕ, ℂ)` via `T = id`. -/
+theorem nonvacuity_th_T4_4 :
+    let H := lp (fun _ : ℕ ↦ ℂ) 2
+    let e : HilbertBasis ℕ ℂ H := default
+    let T : (ZMod 3 → H) → (ZMod 3 → H) := id
+    1 < (3 : ℕ) ∧ Odd (3 : ℕ) ∧ e 0 ≠ e 1 ∧
+    Function.Bijective T ∧
+    (∀ k : ℕ, Continuous (fun c : ℂ ↦ T (discConst (c • e k)))) ∧
+    (∀ k : ℕ, ∃ v : H, T (discConst (e k)) = discConst v) ∧
+    (∀ a b c : ZMod 3 → H,
+      T (discScalarMul (discProd a b) c) = discScalarMul (discProd (T a) (T b)) (T c)) ∧
+    (∀ a b c : ZMod 3 → H,
+      T (discScalarConv (discConv a b) c) = discScalarConv (discConv (T a) (T b)) (T c)) ∧
+    (∀ (a : ZMod 3 → H) (k : ℕ), DiscOrthoTo a (e k) → DiscOrthoTo (T a) (e k)) := by
+  let H := lp (fun _ : ℕ ↦ ℂ) 2
+  let e : HilbertBasis ℕ ℂ H := default
+  refine ⟨by norm_num, by decide, fun h01 ↦ ?_, Function.bijective_id, fun k ↦ ?_,
+    fun k ↦ ⟨e k, rfl⟩, (fun _ _ _ ↦ rfl), (fun _ _ _ ↦ rfl), fun _ _ h ↦ h⟩
+  · have h1 : inner ℂ (e 0) (e 1) = 0 := e.orthonormal.2 zero_ne_one
+    rw [← h01, inner_basis_self] at h1
+    exact one_ne_zero h1
+  · exact continuous_pi fun _ ↦ continuous_id.smul continuous_const
+
+/-- Joint non-vacuity witness for `th_main_discrete`, `th_main_discrete_unit`,
+`cor_main_discrete`, and `th_intro_discrete` at `n = 3` on the infinite-dimensional separable
+Hilbert space `ℓ²(ℕ, ℂ)` via `U = ZMod.dft`. -/
+theorem nonvacuity_th_main_discrete :
+    let H := lp (fun _ : ℕ ↦ ℂ) 2
+    let e : HilbertBasis ℕ ℂ H := default
+    let U : (ZMod 3 → H) → (ZMod 3 → H) := ZMod.dft
+    1 < (3 : ℕ) ∧ Odd (3 : ℕ) ∧ e 0 ≠ e 1 ∧
+    Function.Bijective U ∧
+    (∀ k : ℕ, Continuous (fun c : ℂ ↦ U (c • discDelta 0 (e k)))) ∧
+    (∀ k : ℕ, ∃ v : H, U (discDelta 0 (e k)) = discConst v) ∧
+    (∀ a b c : ZMod 3 → H, U (discScalarMul (discProd a b) c) =
+      (((3 : ℕ) : ℂ)⁻¹ ^ 2) • discScalarConv (discConv (U a) (U b)) (U c)) ∧
+    (∀ a b c : ZMod 3 → H,
+      U (discScalarConv (discConv a b) c) = discScalarMul (discProd (U a) (U b)) (U c)) ∧
+    (∀ (a : ZMod 3 → H) (k : ℕ), DiscOrthoTo a (e k) → DiscOrthoTo (U a) (e k)) ∧
+    (∀ k : ℕ, U (discDelta 0 (e k)) = discConst (e k)) := by
+  let H := lp (fun _ : ℕ ↦ ℂ) 2
+  let e : HilbertBasis ℕ ℂ H := default
+  refine ⟨by norm_num, by decide, fun h01 ↦ ?_, ZMod.dft.bijective, fun k ↦ ?_,
+    fun k ↦ ⟨e k, dft_discDelta_zero (e k)⟩, th_dis_pro_to_conv, th_dis_conv_to_pro,
+    fun a k ha l ↦ ?_, fun k ↦ dft_discDelta_zero (e k)⟩
+  · have h1 : inner ℂ (e 0) (e 1) = 0 := e.orthonormal.2 zero_ne_one
+    rw [← h01, inner_basis_self] at h1
+    exact one_ne_zero h1
+  · have hEq : (fun c : ℂ ↦ ZMod.dft (c • discDelta (0 : ZMod 3) (e k))) =
+        fun c : ℂ ↦ fun _ ↦ c • e k := by
+      ext c j
+      rw [map_smul, dft_discDelta_zero, Pi.smul_apply, discConst_apply]
+    rw [hEq]
+    exact continuous_pi fun _ ↦ continuous_id.smul continuous_const
+  · rw [ZMod.dft_apply, inner_sum]
+    exact Finset.sum_eq_zero fun j _ ↦ by rw [inner_smul_right, ha j, mul_zero]
 
 end HilbertDiscreteCharacterization
 

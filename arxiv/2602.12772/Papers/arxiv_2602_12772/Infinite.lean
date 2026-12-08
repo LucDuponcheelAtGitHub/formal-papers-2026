@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.RingTheory.Groebner.Embedding
+public import Papers.arxiv_2602_12772.Prerequisites.RingTheory.Groebner.Embedding
 
 /-!
 # Finite Characterization of Infinite Gröbner Bases

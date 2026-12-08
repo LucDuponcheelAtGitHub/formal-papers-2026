@@ -9,7 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.Distributions.PivotalSampling
+public import Papers.arxiv_2606_25854.Prerequisites.Probability.Distributions.PivotalSampling
 public import Papers.arxiv_2606_25854.Defs
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Data.Fin.Tuple.Sort

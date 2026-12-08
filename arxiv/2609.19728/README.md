@@ -45,3 +45,7 @@ All graph definitions, paths, bipartiteness, acyclicity, and block-cut decomposi
 | `bhm_proof.tex` (`prop:single-class`, `eq:balance`, `eq:path-decimation`, `eq:partition-bound`), `main.tex` (`thm:bhm`) | Single-class comparison, binomial-half concavity/balancing, path decimation, BHM induction | [`BhmTheorem.lean`](Papers/arxiv_2609_19728/BhmTheorem.lean) |
 | `lnr_corollary.tex` (`prop:lazy-contraction`, `prop:implication`), `main.tex` (`cor:lnr`), `example_setup.tex`, `example_lnr.tex` | Contraction comparison, BHM ⇒ LNR, Corollary LNR, concrete checks on `K_{2,3}` and `K_3` | [`LnrCorollary.lean`](Papers/arxiv_2609_19728/LnrCorollary.lean) |
 | Root export | Umbrella public re-export of the formalization | [`../arxiv-2609.19728.lean`](Papers/arxiv_2609_19728/) |
+
+## Related formalizations
+
+- **Companion Lean formalization (Yinfeng Zhu)** ([https://github.com/yinfengzhu7-oss/graph-indexed-random-walk-lean](https://github.com/yinfengzhu7-oss/graph-indexed-random-walk-lean)) — Original Lean formalization referenced in arXiv:2609.19728; this Lean 4 package is an independent AI-generated formalization from the paper.

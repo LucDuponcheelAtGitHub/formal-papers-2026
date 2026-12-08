@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.Modal.PathConditions
+public import Papers.arxiv_2604_18403.Prerequisites.Logic.Modal.PathConditions
 
 /-!
 # Path Grammars (`S4`, `S5`, `S(G)`) and Reachability Collapse

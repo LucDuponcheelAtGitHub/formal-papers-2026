@@ -41,6 +41,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/Arthur742Ramos/NagataFactoriality"
+    name: "NagataFactoriality (Lean 4 formalization by Ramos, de Queiroz, and de Oliveira)"
+    relationship: "independent"
+    url: "https://github.com/Arthur742Ramos/NagataFactoriality"
+    note: "Authors' original Lean 4 formalization of Nagata's factoriality theorem accompanying arXiv:2604.05238."
 
 automation:
   methods:

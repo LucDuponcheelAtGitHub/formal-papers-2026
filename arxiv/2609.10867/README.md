@@ -72,3 +72,7 @@ reductions proved in the preprint and quantitative numerical tasks deferred by t
 | `Papers/arxiv_2609_10867/HighOrderLeibniz.lean` | Short Sec. 3.8; Supp. Secs. 4.5–4.7, 12.2 | Iterated bivariate Leibniz expansion on $\mathbb{R}^2$, first transport commutators, meridional fixed-point diagonal retention, and exact top-order linearized operator decomposition into transport, retained couplings, and remainders |
 | `Papers/arxiv_2609_10867/HighOrderDamping.lean` | Short Secs. 3.7–3.9; Supp. Secs. 3.9, 4.7–4.8, 12.2 | Complete $3(k+1) \times 3(k+1)$ symmetric high-order damping matrix $\mathbb{M}_{\mathcal{L}}^{(k),\mathrm{full}}$, origin weight-ratio regularity, matrix-level low/high compatibility, assembly of net linear constants, certificate gap functional $\mathcal{J}$, and smooth $k = 4$ strict damping witness |
 | `Papers/arxiv_2609_10867.lean` | Paper umbrella | Re-exports all eight modules in `namespace Papers.arxiv_2609_10867` |
+
+## Related formalizations
+
+- **Companion Lean formalization (Adarsh Ganeshram, Valentin Duruisseaux, Anima Anandkumar)** ([https://github.com/lean-dojo/Euler](https://github.com/lean-dojo/Euler)) — Original Lean formalization referenced in arXiv:2609.10867; this Lean 4 package is an independent AI-generated formalization from the paper.

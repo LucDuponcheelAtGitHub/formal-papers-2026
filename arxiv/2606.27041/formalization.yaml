@@ -34,6 +34,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
+  - id: "https://github.com/alexoltean61/msphml-lean"
+    name: "Companion Lean/Rocq/Coq formalization (Alexandru Oltean, Bogdan Macovei, Ioana Leuştean)"
+    relationship: "independent"
+    url: "https://github.com/alexoltean61/msphml-lean"
+    note: "Original Lean/Rocq/Coq formalization referenced in arXiv:2606.27041; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -43,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

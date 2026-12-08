@@ -177,7 +177,7 @@ imported megatheorems, and zero unproven conjecture assumptions:
   * `PaperLib/Analysis/Distribution/Lizorkin.lean`: physics-normalized Fourier transforms,
     Lizorkin space $\mathcal{Z}(E)$ and Fourier-flat space $\Psi(E)$, duals $\mathcal{Z}'(E)$ and
     $\Psi'(E)$, polynomial vanishing, and the logarithmic Laplacian $\log(-\Delta)$.
-  * `PaperLib/Analysis/Distribution/AdmissibleSymbol.lean`: quotient surjectivity and zero-avoiding
+  * `Papers/arxiv_2607_00863/Prerequisites/Analysis/Distribution/AdmissibleSymbol.lean`: quotient surjectivity and zero-avoiding
     canonical representatives, Kurokawa's admissible symbol class `SchwartzMap.IsAdmissibleSymbol`,
     algebra closure, continuity on $\Psi(E)$, and transpose calculus $P(i\nabla)$ on $\mathcal{Z}'(E)$.
   * `PaperLib/Analysis/Distribution/SphereSingleLayer.lean`,

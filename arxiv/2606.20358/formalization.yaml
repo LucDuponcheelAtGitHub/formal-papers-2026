@@ -39,6 +39,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2606.20358"
+    name: "Original Lean formalization (Fubin Yan, Kenneth W. Shum)"
+    relationship: "independent"
+    note: "Original Lean formalization described in arXiv:2606.20358; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

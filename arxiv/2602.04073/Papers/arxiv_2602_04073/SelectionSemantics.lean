@@ -10,7 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2602_04073.Syntax
-public import PaperLib.Logic.Modal.Conditional.Defs
+public import Papers.arxiv_2602_04073.Prerequisites.Logic.Modal.Conditional.Defs
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Logic.Equiv.Defs
 

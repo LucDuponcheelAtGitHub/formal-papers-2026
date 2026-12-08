@@ -10,7 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2610_14135.DifferenceOperator
-public import PaperLib.Combinatorics.SimpleGraph.TokenGraph.Basic
+public import Papers.arxiv_2610_14135.Prerequisites.Combinatorics.SimpleGraph.TokenGraph.Basic
 public import Mathlib.Algebra.Module.LinearMap.End
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.DotProduct

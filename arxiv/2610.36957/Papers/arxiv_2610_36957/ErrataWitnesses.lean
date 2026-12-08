@@ -24,9 +24,10 @@ literally printed:
 1. **Theorem `T4.4` (`L1482-1500`) and Step 3 (`L1544`) for even `n ≥ 2`**: the half-period shift
    `evenHalfShift m a j = a (j - m)` on `ZMod (2 * m) → H` satisfies all hypotheses of `T4.4`,
    yet fails the conclusion `L1494` for every unit `η : (ZMod (2 * m))ˣ`.
-2. **Intro discrete theorem (`L284-315`) and discrete corollary (`L1711-1721`)**: for every
-   `n ≥ 2`, `b_k = 1_k + 𝓕(1_k)` fails `𝓕(b_k) = b_k`, and no operator `U` satisfying the
-   conclusion of `th: main discrete` can satisfy `U(b_k) = b_k`.
+2. **Intro discrete theorem (`L284-315`), `th: main discrete` (`L1456`), and discrete corollary
+   (`L1711-1721`)**: for every `n ≥ 2`, `b_k = 1_k + 𝓕(1_k)` fails `𝓕(b_k) = b_k` and no operator
+   `U` satisfying `th: main discrete`'s conclusion can satisfy `U(b_k) = b_k` or map `1_k` to a
+   constant function (`erratum_disc_bk_impossible`, `erratum_disc_1k_const_impossible`).
 3. **Theorem `th: main th r` (`L185`) and second corollary (`L1362`)**: for `n ≥ 1`,
    `𝓕(e_k) = δ_0^k` is not constant in `H`, and no bijection `U` on `S_H` with bijective extension
    `U'` intertwining `(⧆)⊛` with `(■)⊗` can satisfy `U'(e_k) ∈ H`.
@@ -52,6 +53,11 @@ section EvenDiscreteErratum
 /-- Half-period translation `(T a)(j) = a(j - m)` on `ZMod (2 * m) → H`. -/
 def evenHalfShift (m : ℕ) {H : Type*} (a : ZMod (2 * m) → H) (j : ZMod (2 * m)) : H :=
   a (j - (m : ZMod (2 * m)))
+
+/-- Pointwise evaluation of `evenHalfShift`. -/
+theorem evenHalfShift_apply (m : ℕ) {H : Type*} (a : ZMod (2 * m) → H) (j : ZMod (2 * m)) :
+    evenHalfShift m a j = a (j - (m : ZMod (2 * m))) := by
+  rfl
 
 private theorem evenHalfShift_add_self (m : ℕ) :
     (m : ZMod (2 * m)) + (m : ZMod (2 * m)) = 0 := by
@@ -243,6 +249,59 @@ theorem erratum_disc_bk_impossible {n : ℕ} (hn : 1 < n) {H : Type*} [NormedAdd
       have hnat : (1 + n) * (1 + n) = (2 * n) * (2 * n) := Nat.cast_injective happ
       nlinarith
 
+/-- Counterexample to reading `L285` and `L1456` with `U` in place of `T = U ∘ 𝓕⁻¹`: for every
+`n ≥ 2`, `ZMod.dft (discConst (e k))` is non-constant, and no map `U` satisfying
+`th: main discrete`'s conclusion can map `discConst (e k)` to a constant function. -/
+theorem erratum_disc_1k_const_impossible {n : ℕ} (hn : 1 < n) {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] (e : HilbertBasis ℕ ℂ H) (k : ℕ) :
+    let _ : NeZero n := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one hn)⟩
+    ZMod.dft (discConst (n := n) (e k)) ∉ Set.range (discConst (n := n) (H := H)) ∧
+    ¬ ∃ U : (ZMod n → H) → (ZMod n → H),
+      (∃ v : H, U (discConst (e k)) = discConst v) ∧
+      ∃ η : (ZMod n)ˣ,
+        (∀ a c j, inner ℂ (U c (η.val * j)) (U a (η.val * j)) =
+          inner ℂ (ZMod.dft c j) (ZMod.dft a j)) ∨
+        (∀ a c j, inner ℂ (U c (η.val * j)) (U a (η.val * j)) =
+          inner ℂ (ZMod.dft a j) (ZMod.dft c j)) := by
+  have : NeZero n := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one hn)⟩
+  have h1_ne : (1 : ZMod n) ≠ 0 := by
+    have : Fact (1 < n) := ⟨hn⟩
+    intro h
+    have hmod := congrArg ZMod.val h
+    rw [ZMod.val_one, ZMod.val_zero] at hmod
+    exact one_ne_zero hmod
+  have he_norm : inner ℂ (e k) (e k) = (1 : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K, e.orthonormal.1 k]; norm_num
+  have hn_ne : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
+  refine ⟨?_, ?_⟩
+  · rintro ⟨v, hv⟩
+    have h0 := congrArg (fun f : ZMod n → H ↦ inner ℂ (e k) (f 0)) hv
+    have h1 := congrArg (fun f : ZMod n → H ↦ inner ℂ (e k) (f 1)) hv
+    change inner ℂ (e k) v = inner ℂ (e k) (ZMod.dft (discConst (e k)) 0) at h0
+    change inner ℂ (e k) v = inner ℂ (e k) (ZMod.dft (discConst (e k)) 1) at h1
+    simp only [dft_discConst, ↓reduceIte, inner_smul_right, he_norm, mul_one] at h0
+    simp only [dft_discConst, h1_ne, ↓reduceIte, inner_zero_right] at h1
+    exact hn_ne (h0.symm.trans h1)
+  · rintro ⟨U, ⟨v, hUv⟩, η, h1 | h2⟩
+    · have ha := h1 (discConst (e k)) (discConst (e k)) 0
+      have hb := h1 (discConst (e k)) (discConst (e k)) 1
+      simp only [hUv, discConst_apply, dft_discConst, ↓reduceIte,
+        inner_smul_left, inner_smul_right, he_norm, mul_one] at ha
+      simp only [hUv, discConst_apply, dft_discConst, h1_ne, ↓reduceIte,
+        inner_zero_left] at hb
+      have hsq : ((n : ℂ) * (n : ℂ)) = 0 := by
+        simpa [Complex.conj_natCast] using ha.symm.trans hb
+      exact hn_ne (mul_self_eq_zero.mp hsq)
+    · have ha := h2 (discConst (e k)) (discConst (e k)) 0
+      have hb := h2 (discConst (e k)) (discConst (e k)) 1
+      simp only [hUv, discConst_apply, dft_discConst, ↓reduceIte,
+        inner_smul_left, inner_smul_right, he_norm, mul_one] at ha
+      simp only [hUv, discConst_apply, dft_discConst, h1_ne, ↓reduceIte,
+        inner_zero_left] at hb
+      have hsq : ((n : ℂ) * (n : ℂ)) = 0 := by
+        simpa [Complex.conj_natCast] using ha.symm.trans hb
+      exact hn_ne (mul_self_eq_zero.mp hsq)
+
 end DiscreteFixedPointErratum
 
 section ContinuousConstantErratum
@@ -362,6 +421,12 @@ private lemma re_pi_pos : (0 : ℝ) < (Real.pi : ℂ).re := by
 /-- Self-dual normalized Gaussian tensor `g_k(x) = e^{-π |x|^2} e_k` in `S_H`. -/
 noncomputable def unitGaussianVec (v : H) : 𝓢(EuclideanSpace ℝ (Fin n), H) :=
   tensorVec (SchwartzMap.gaussian (b := (Real.pi : ℂ)) re_pi_pos) v
+
+/-- Pointwise evaluation of `unitGaussianVec`. -/
+theorem unitGaussianVec_apply (v : H) (x : EuclideanSpace ℝ (Fin n)) :
+    unitGaussianVec (n := n) v x =
+      Complex.exp (-(Real.pi : ℂ) * (‖x‖ : ℂ) ^ 2) • v := by
+  simp [unitGaussianVec, tensorVec_apply, SchwartzMap.gaussian_apply]
 
 /-- Evaluation of `𝓕 (unitGaussianVec v)` at `0`. -/
 theorem fourier_unitGaussianVec_zero [CompleteSpace H] (v : H) :
@@ -624,6 +689,13 @@ noncomputable def distTripleProdUnrefl {n : ℕ} {H : Type*} [NormedAddCommGroup
     [InnerProductSpace ℂ H] (Λ : SchwartzDual n H)
     (g h : 𝓢(EuclideanSpace ℝ (Fin n), H)) : SchwartzDual n H :=
   Λ.comp ((scalarVecMulLeftCLM g).comp (hilbertProdLeftCLM h))
+
+/-- Evaluation of `distTripleProdUnrefl`. -/
+theorem distTripleProdUnrefl_apply {n : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] (Λ : SchwartzDual n H)
+    (g h φ : 𝓢(EuclideanSpace ℝ (Fin n), H)) :
+    distTripleProdUnrefl Λ g h φ = Λ (scalarVecMul (hilbertProd φ h) g) := by
+  simp [distTripleProdUnrefl]
 
 /-- Witness for `L160` vs `L164`: omitting the reflections `\tilde h, \tilde g` in `L160`
 invalidates the Fourier intertwining identity `L164` for every `n ≥ 1`. -/

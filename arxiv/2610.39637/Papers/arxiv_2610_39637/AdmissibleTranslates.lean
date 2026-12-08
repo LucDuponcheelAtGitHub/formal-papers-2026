@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.Combinatorics.Additive.AbelianFolnerDensity
-public import PaperLib.Combinatorics.Additive.RestrictedSumsetTranslate
+public import Papers.arxiv_2610_39637.Prerequisites.Combinatorics.Additive.RestrictedSumsetTranslate
 public import Mathlib.Order.Minimal
 import Papers.arxiv_2610_39637.Defs
 

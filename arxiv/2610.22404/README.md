@@ -87,3 +87,7 @@ All theorems are proved under **standard Lean axioms** (`propext`, `Classical.ch
 | Finite-block & asymptotic converse (Sec. 6.1) | `rateDistortionFunction_expectedDistortion_le_codeRate`, `rateDistortionRightContinuousAt_all`, `rate_distortion_converse_asymptotic` |
 | Random-coding bounds & selection (Sec. 6.2) | `exists_nat_one_sub_le_goodBlockPairProbability`, `codebookMissProbability_le_exp_neg_quarter_exp_rateGap_of_conditionalGood`, `exists_nat_forall_exists_testChannelCode_bound`, `exists_diagonalCodeSequence_of_eventually_codes` |
 | Equality-rate achievability at `R = R_I(D)` (Sec. 6.3) | `exists_testChannel_strict_rate_with_distortion_slack`, `rate_distortion_zero_rate_achievable_pointwise`, `rate_distortion_achievability_at_boundary`, `rate_distortion_achievability_at_boundary_asymptotic` |
+
+## Related formalizations
+
+- **Original Lean/Rocq/Coq formalization (Fubin Yan, Ruxuan Dong, Ruoxuan Shi et al.)** — Original Lean/Rocq/Coq formalization described in arXiv:2610.22404; this Lean 4 package is an independent AI-generated formalization from the paper.

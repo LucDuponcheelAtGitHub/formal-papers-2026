@@ -40,3 +40,7 @@ All paper-specific definitions, theorems, and instances reside in `namespace Pap
 | Section 3 | Parametric `family_certificate`, $18$-vertex witness $G_{1,3}$, and formal disproof of Conjecture 194 | [`MainResults.lean`](Papers/arxiv_2609_19195/MainResults.lean): `family_certificate`, `equalityGraph_one_three_counterexample`, `not_wowIIConjecture194` |
 | Section 4 (Concluding remarks) | Strict inequality for $m > M_s(r,t)$ and failure of the equality-boundary variant | [`Invariants.lean`](Papers/arxiv_2609_19195/Invariants.lean): `indepNum_lt_one_add_avgNeighborIndepNum_familyGraph_iff`<br>[`MainResults.lean`](Papers/arxiv_2609_19195/MainResults.lean): `familyGraph_strict_counterexample`, `not_wowIIConjecture194_equality` |
 | Top-level export | Re-exports all definitions, invariants, obstruction proofs, and main theorems | [`../arxiv-2609.19195.lean`](Papers/arxiv_2609_19195/) |
+
+## Related formalizations
+
+- **Companion Lean formalization (Cameron Beeley)** ([https://github.com/anagnorisis2peripeteia/formal-conjectures](https://github.com/anagnorisis2peripeteia/formal-conjectures)) — Original Lean formalization referenced in arXiv:2609.19195; this Lean 4 package is an independent AI-generated formalization from the paper.

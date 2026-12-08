@@ -10,7 +10,7 @@ module
    source preprint; no endorsement by the original authors or licensors is implied.
 -/
 
-public import PaperLib.NumberTheory.Diophantine.FixedUnknowns
+public import Papers.arxiv_2606_12776.Prerequisites.NumberTheory.Diophantine.FixedUnknowns
 import Papers.arxiv_2606_12776.AuxiliaryFacts
 
 /-!

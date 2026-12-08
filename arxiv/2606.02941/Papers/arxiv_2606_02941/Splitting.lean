@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.NonClassical.GeneralFrame
+public import Papers.arxiv_2606_02941.Prerequisites.Logic.NonClassical.GeneralFrame
 
 /-!
 # Partition Splitting, Relative Tuning, and Infinite Descending $\Diamond$-Towers

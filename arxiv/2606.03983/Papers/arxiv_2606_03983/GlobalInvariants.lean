@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Geometry.DifferentialGeometry.GeneralizedRicciSoliton
+public import Papers.arxiv_2606_03983.Prerequisites.Geometry.DifferentialGeometry.GeneralizedRicciSoliton
 public import Papers.arxiv_2606_03983.Asymptotics
 public import Papers.arxiv_2606_03983.Completeness
 public import Papers.arxiv_2606_03983.CylindricalCurvature

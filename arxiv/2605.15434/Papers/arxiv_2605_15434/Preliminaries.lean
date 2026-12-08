@@ -854,8 +854,8 @@ theorem not_sawtooth_fourier_approx_pos_sign :
 private lemma sum_coprime_stdExp_eq_ite_ramanujanExpSum (y : ℕ) (n : ℤ) :
     (∑ t ∈ (Finset.Icc 1 y).filter (fun t ↦ Nat.Coprime t y),
         CircleMethod.stdExp ((n : ℝ) * t / y)) =
-      if 0 ≤ n then Complex.ramanujanExpSum y n.natAbs
-      else star (Complex.ramanujanExpSum y n.natAbs) := by
+      if 0 ≤ n then PaperLib.Complex.ramanujanExpSum y n.natAbs
+      else star (PaperLib.Complex.ramanujanExpSum y n.natAbs) := by
   have hterm : ∀ t : ℕ,
       CircleMethod.stdExp (((n.natAbs : ℕ) : ℝ) * (t : ℝ) / (y : ℝ)) =
         Complex.exp (2 * Real.pi * Complex.I / (y : ℂ)) ^ (t * n.natAbs) := by
@@ -865,12 +865,12 @@ private lemma sum_coprime_stdExp_eq_ite_ramanujanExpSum (y : ℕ) (n : ℤ) :
     push_cast
     ring
   split_ifs with hn
-  · rw [Complex.ramanujanExpSum_def]
+  · rw [PaperLib.Complex.ramanujanExpSum_def]
     refine Finset.sum_congr rfl fun t _ ↦ ?_
     have hn_eq : (n : ℝ) = ((n.natAbs : ℕ) : ℝ) := by
       rw [← Int.cast_natCast, Int.natAbs_of_nonneg hn]
     rw [hn_eq, hterm t]
-  · rw [Complex.ramanujanExpSum_def, star_sum]
+  · rw [PaperLib.Complex.ramanujanExpSum_def, star_sum]
     refine Finset.sum_congr rfl fun t _ ↦ ?_
     have hn_eq : (n : ℝ) = -((n.natAbs : ℕ) : ℝ) := by
       rw [← Int.cast_natCast, Int.ofNat_natAbs_of_nonpos (le_of_not_ge hn), Int.cast_neg, neg_neg]
@@ -884,11 +884,11 @@ theorem norm_ramanujanSum_le (y : ℕ) (n : ℤ) :
       ∑ d ∈ (Nat.gcd n.natAbs y).divisors, (d : ℝ) := by
   rw [sum_coprime_stdExp_eq_ite_ramanujanExpSum]
   have hnorm_eq :
-      ‖if 0 ≤ n then Complex.ramanujanExpSum y n.natAbs
-        else star (Complex.ramanujanExpSum y n.natAbs)‖ =
-        ‖Complex.ramanujanExpSum y n.natAbs‖ := by
+      ‖if 0 ≤ n then PaperLib.Complex.ramanujanExpSum y n.natAbs
+        else star (PaperLib.Complex.ramanujanExpSum y n.natAbs)‖ =
+        ‖PaperLib.Complex.ramanujanExpSum y n.natAbs‖ := by
     split_ifs <;> simp
-  rw [hnorm_eq, Complex.ramanujanExpSum_eq_ramanujanSum, Nat.ramanujanSum_def,
+  rw [hnorm_eq, PaperLib.Complex.ramanujanExpSum_eq_ramanujanSum, PaperLib.Nat.ramanujanSum_def,
     Nat.gcd_comm y n.natAbs, ← Complex.ofReal_intCast, Complex.norm_real, Real.norm_eq_abs]
   push_cast
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d _ ↦ ?_)

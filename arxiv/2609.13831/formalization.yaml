@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -28,6 +29,11 @@ sources:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/sichen-wang/tuza-lean"
+    name: "Companion Lean formalization (Sichen Wang)"
+    relationship: "independent"
+    url: "https://github.com/sichen-wang/tuza-lean"
+    note: "Original Lean formalization referenced in arXiv:2609.13831; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

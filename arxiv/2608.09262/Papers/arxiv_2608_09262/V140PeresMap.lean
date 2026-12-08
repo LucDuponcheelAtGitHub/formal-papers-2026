@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.NonClassical.PartialBooleanAlgebra
-public import PaperLib.Logic.NonClassical.PartialBooleanAlgebra.Subspace
+public import Papers.arxiv_2608_09262.Prerequisites.Logic.NonClassical.PartialBooleanAlgebra
+public import Papers.arxiv_2608_09262.Prerequisites.Logic.NonClassical.PartialBooleanAlgebra.Subspace
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Papers.arxiv_2608_09262.V140Config
 public import Papers.arxiv_2608_09262.V140Algebra

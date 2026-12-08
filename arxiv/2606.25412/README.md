@@ -36,3 +36,7 @@ All declarations live in `namespace Papers.arxiv_2606_25412` and are stated dire
   - Subsequence dominance (`subseq_sum_le_full_sum`), contradiction core (`globalConvergenceCore`), gradient-norm infimum convergence (`gradient_norm_inf_zero`, `globalConvergence`, `steepestDescentWolfeGlobalConvergence`), and joint hypothesis non-vacuity witnesses (`exists_general_zoutendijk_witness`, `exists_globalConvergence_witness`).
 - **`Papers/arxiv_2606_25412.lean`**:
   - Top-level public export module re-exporting all formalization submodules.
+
+## Related formalizations
+
+- **Companion Lean formalization (Yiyang Zhang, Kenneth W. Shum)** ([https://github.com/AquilaCheung/LEAN-formalization-lineSearchMethods](https://github.com/AquilaCheung/LEAN-formalization-lineSearchMethods)) — Original Lean formalization referenced in arXiv:2606.25412; this Lean 4 package is an independent AI-generated formalization from the paper.

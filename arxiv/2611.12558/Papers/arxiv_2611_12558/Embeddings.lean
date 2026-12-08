@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Approximation.L2SamplingWidth.SparseFourierSampling
-public import PaperLib.Analysis.FunctionalSpaces.MixedBesov.HyperbolicBlockLq
+public import Papers.arxiv_2611_12558.Prerequisites.Analysis.Approximation.L2SamplingWidth.SparseFourierSampling
+public import Papers.arxiv_2611_12558.Prerequisites.Analysis.FunctionalSpaces.MixedBesov.HyperbolicBlockLq
 public import PaperLib.Analysis.FunctionalSpaces.MixedBesov.HyperbolicGelfand
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions

@@ -52,7 +52,7 @@ and triple convolutions (`L243` of `arXiv:2610.36957v1`).
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter LineDeriv MeasureTheory Set TopologicalSpace
 open scoped ContDiff Convolution FourierTransform RealInnerProductSpace SchwartzMap Topology

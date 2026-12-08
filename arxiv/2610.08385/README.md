@@ -54,3 +54,7 @@ Scope notes:
 ## Verification
 
 Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) via scoped `lake build`, `lake exe runLinter --no-build`, `lake exe module-system 'Papers.arxiv_2610_08385'`, and `lake exe axioms --module 'Papers.arxiv_2610_08385'`.
+
+## Related formalizations
+
+- **Companion Lean formalization (Andrei Smolensky)** ([https://github.com/special-linear/conjugacy_diameters_porc_lean](https://github.com/special-linear/conjugacy_diameters_porc_lean)) — Original Lean formalization referenced in arXiv:2610.08385; this Lean 4 package is an independent AI-generated formalization from the paper.

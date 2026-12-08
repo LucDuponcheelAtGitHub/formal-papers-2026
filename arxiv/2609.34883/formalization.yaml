@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -32,6 +33,10 @@ sources:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2609.34883"
+    name: "Original Dafny/F* formalization (Ştefan Ciobâcă, Diana-Elena Gratie, Dragoş-Irinel Rotariu)"
+    relationship: "independent"
+    note: "Original Dafny/F* formalization described in arXiv:2609.34883; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

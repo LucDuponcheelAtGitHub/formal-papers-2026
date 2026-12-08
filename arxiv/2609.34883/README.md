@@ -51,3 +51,7 @@ As emphasized in Section 4 (`paper.tex`, lines 394 and 401), deterministic fresh
 ### Qualitative Sections Outside Deductive Scope
 
 Sections 1, 2, 5, and 6 contain qualitative methodological discussion (comparisons between Dafny and interactive theorem provers, proposed future work on NP-completeness and evaluation-strategy comparisons, and observations on using conversational and autonomous AI assistants during development) that carry no additional theorem obligations beyond Sections 3 and 4.
+
+## Related formalizations
+
+- **Original Dafny/F* formalization (Ştefan Ciobâcă, Diana-Elena Gratie, Dragoş-Irinel Rotariu)** — Original Dafny/F* formalization described in arXiv:2609.34883; this Lean 4 package is an independent AI-generated formalization from the paper.

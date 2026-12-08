@@ -37,6 +37,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/Sashkasem/IPE_proof_lean"
+    name: "Companion Lean formalization (Aleksandr Semenov, Alexander Fradkov)"
+    relationship: "independent"
+    url: "https://github.com/Sashkasem/IPE_proof_lean"
+    note: "Original Lean formalization referenced in arXiv:2607.00091; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -46,9 +51,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.Concentration.EfronSteinNoise
+public import Papers.arxiv_2610_12831.Prerequisites.Probability.Concentration.EfronSteinNoise
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Papers.arxiv_2610_12831.Defs

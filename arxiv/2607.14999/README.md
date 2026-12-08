@@ -98,3 +98,7 @@ The formalization directly reuses upstream canonical carriers and relation theor
   padded with `t = numVars f` and truncated to length `t`. For every well-formed partial assignment
   with `n = t` decisions, the `(t + 1)`-th segment `mₜ` is necessarily empty (score `t`), so length
   `t` stays within `PrefixLt t` while matching the score table (`main.tex:898-909`) identically.
+
+## Related formalizations
+
+- **Original Rocq/Coq formalization (Julia Dijkstra, Benedikt Ahrens)** — Original Rocq/Coq formalization described in arXiv:2607.14999; this Lean 4 package is an independent AI-generated formalization from the paper.

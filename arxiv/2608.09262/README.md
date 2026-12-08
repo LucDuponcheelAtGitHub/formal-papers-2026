@@ -28,13 +28,13 @@ paper `arXiv:2608.09262v1` (Sections 2–16 and Appendices A–C) are formalized
 
 ### Shared Foundation Modules (`PaperLib`)
 
-- `PaperLib/Logic/Propositional/Lindenbaum.lean`: Classical propositional formulas, Boolean
+- `Papers/arxiv_2608_09262/Prerequisites/Logic/Propositional/Lindenbaum.lean`: Classical propositional formulas, Boolean
   valuations, models, consistency, semantic consequence, theories, and the Lindenbaum–Tarski
   Boolean algebra (`§§2, 2.1`).
-- `PaperLib/Logic/NonClassical/PartialBooleanAlgebra.lean`: Partial Boolean algebras, local
+- `Papers/arxiv_2608_09262/Prerequisites/Logic/NonClassical/PartialBooleanAlgebra.lean`: Partial Boolean algebras, local
   compatible operations, orthogonality, weak orthomodular law, isomorphisms, two-valued
   homomorphisms, and the Boolean-algebra embedding (`§4`, `§8.1`).
-- `PaperLib/Logic/NonClassical/PartialBooleanAlgebra/Subspace.lean`: Partial Boolean algebra of
+- `Papers/arxiv_2608_09262/Prerequisites/Logic/NonClassical/PartialBooleanAlgebra/Subspace.lean`: Partial Boolean algebra of
   subspaces of a finite-dimensional inner product space (`§8.1`, Examples 2–3).
 - `PaperLib/Order/BooleanAlgebra/Atomic.lean`: Finite atomic Boolean algebra utilities used for
   finite-spectrum observables.

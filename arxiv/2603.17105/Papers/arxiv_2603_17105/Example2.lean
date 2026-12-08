@@ -14,7 +14,7 @@ module
 public import Papers.arxiv_2603_17105.Example1
 public import Papers.arxiv_2603_17105.MainTheorems
 
-import PaperLib.Analysis.QuantitativeRates.SeriesModuli
+import Papers.arxiv_2603_17105.Prerequisites.Analysis.QuantitativeRates.SeriesModuli
 import PaperLib.Analysis.QuantitativeRates.XuLemma
 import Mathlib.Tactic.Positivity
 

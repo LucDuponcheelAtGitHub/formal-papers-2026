@@ -12,7 +12,7 @@ module
 
 public import PaperLib.Geometry.Riemannian.DissectingReflection
 public import PaperLib.Geometry.Riemannian.InvariantCompleteMetric
-public import PaperLib.Geometry.Riemannian.ReflectionFundamentalDomain
+public import Papers.arxiv_2609_26452.Prerequisites.Geometry.Riemannian.ReflectionFundamentalDomain
 public import Papers.arxiv_2609_26452.FreeLocusAndTransitivity
 
 import Mathlib.Topology.Algebra.ProperAction.CompactlyGenerated

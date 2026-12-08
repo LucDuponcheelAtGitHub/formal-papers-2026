@@ -81,3 +81,7 @@ This directory provides a complete, `sorry`-free Lean 4 formalization of every c
 - `lake exe runLinter --no-build`
 - `lake exe module-system 'Papers.arxiv_2609_11576'`
 - `lake exe axioms --module 'Papers.arxiv_2609_11576'`
+
+## Related formalizations
+
+- **Companion Lean formalization (Pawel Pawlowski)** ([https://github.com/Haptism89/medvedev-lean](https://github.com/Haptism89/medvedev-lean)) — Original Lean formalization referenced in arXiv:2609.11576; this Lean 4 package is an independent AI-generated formalization from the paper.

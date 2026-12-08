@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.PolynomialMethod.Sunflower
+public import Papers.arxiv_2606_30593.Prerequisites.Combinatorics.PolynomialMethod.Sunflower
 public import PaperLib.Combinatorics.Additive.PartitionRank.DiagonalRank
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Data.Finset.Slice

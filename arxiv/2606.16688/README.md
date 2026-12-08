@@ -60,3 +60,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 | §5.5 (`subsec:common-block-contradiction` binary lemma) | `BinaryStrengthTwo.lean` | `IsStrengthTwoBinaryArray`, `four_le_card_of_isStrengthTwoBinaryArray`, `no_binary_four_column_strength_two_at_most_four_rows`, `exists_strengthTwoBinaryArray_five_rows` |
 | §5.5 (`prop:block-contradiction`, `thm:k842-lower`) & §1 ($K_8(4, 2) = 23$) | `BlockContradiction.lean` | `blockComponent`, `not_card_le_twenty_two_of_hasCommonThreeThreeTwoBlocks`, `twenty_three_le_card_of_cover_eight_four_two`, `twenty_three_le_minCoveringCard_eight_four_two`, `minCoveringCard_eight_four_two` |
 | Full paper export | `../arxiv-2606.16688.lean` | Re-exports all modules above |
+
+## Related formalizations
+
+- **Companion Lean formalization (Andreas Florath)** ([https://github.com/florath/covering-codes-lean](https://github.com/florath/covering-codes-lean)) — Original Lean formalization referenced in arXiv:2606.16688; this Lean 4 package is an independent AI-generated formalization from the paper.

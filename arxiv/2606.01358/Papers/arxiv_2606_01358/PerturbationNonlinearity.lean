@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.PDE.PhononBoltzmann
+public import Papers.arxiv_2606_01358.Prerequisites.Analysis.PDE.PhononBoltzmann
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Papers.arxiv_2606_01358.DenominatorMinusBounds
 public import Papers.arxiv_2606_01358.HydrodynamicIdentities

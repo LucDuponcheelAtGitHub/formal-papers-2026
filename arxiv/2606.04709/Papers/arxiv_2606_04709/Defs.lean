@@ -10,7 +10,7 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
-public import PaperLib.Dynamics.Ergodic.RegulatoryNetwork.Basic
+public import Papers.arxiv_2606_04709.Prerequisites.Dynamics.Ergodic.RegulatoryNetwork.Basic
 
 /-!
 # Core Carriers, Logistic Building Blocks, and GRN Model Definitions (§§2.1–2.5)

@@ -58,3 +58,7 @@ All numbered theorems and propositions of Sam Arkle and Andrew Polonsky, *A Form
 - **Subcommutativity premise (`Definitions.tex:67-68`)**: The paper writes `c ←*_R a →*_R b ⟹ ∃ d, c →^r_R d ←^r_R b` (`IsLiteralSubcommutative`) instead of the standard one-step diamond premise `c ←_R a →_R b` (`IsSubcommutative`). Both predicates are formalized in `Defs.lean`, separated in `exists_isSubcommutative_not_isLiteralSubcommutative`, and shown to imply global confluence in `Theorems.lean` (`isSubcommutative_imp_isConfluent`, `isLiteralSubcommutative_imp_isConfluent`).
 - **Predecessor-finite branching (`Well-foundedness.tex:314-315`)**: Section 5 reverses the relation convention (`r y x` for `x → y`), whereas Figure 3 displays `FB` with `R a b → b ∈ xs`. Both `WFMinDNENeg ∧ FB → WFAccNeg` and Observation 5 require finitely many `r`-predecessors, formalized as `FBPred r := IsFinitelyBranching (flip r)`.
 - **Nested-type universe level (`Applications.tex:11-16`)**: Because `Lam.abs` applies `Lam` to `Option X` inside a universe-polymorphic inductive family (`X : Type u`), Lean 4's predicative universe rules place `Lam : Type u → Type (u + 1)`, preserving full universe polymorphism and Agda-style `Lam.rec` induction.
+
+## Related formalizations
+
+- **Original Rocq/Coq/Isabelle/AFP formalization (Sam Arkle, Andrew Polonsky)** — Original Rocq/Coq/Isabelle/AFP formalization described in arXiv:2603.10936; this Lean 4 package is an independent AI-generated formalization from the paper.

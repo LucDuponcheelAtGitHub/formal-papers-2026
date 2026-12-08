@@ -95,7 +95,7 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 
 - **$\mathrm{DTL}_1$ Locally Finite Kripke Completeness (`Theorem \ref{aleks}`)**:
   `dtl1_topSatisfiable_iff_locallyFiniteKripkeSatisfiable` is proved unconditionally in
-  `PaperLib.Logic.Modal.DynamicTopologicalCompleteness` and recalled in
+  `Papers.arxiv_2611_12499.Prerequisites.Logic.Modal.DynamicTopologicalCompleteness` and recalled in
   `Papers.arxiv_2611_12499.MainTheorems`.
 - **Main Theorem & $\mathrm{DTL}_0$ / $\mathrm{DTL}_1$ Completeness for $\mathbb{R}^2$**:
   `dtl_locallyFinite_satisfiable_plane`, `dtl_locallyFinite_kripke_complete_plane`,
@@ -111,7 +111,7 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 
 | Source Section | Content | Module(s) |
 |---|---|---|
-| Section 1 | Locally finite dynamic Kripke completeness for $\mathrm{DTL}_1$ (`dtl1_topSatisfiable_iff_locallyFiniteKripkeSatisfiable`) | `PaperLib.Logic.Modal.DynamicTopologicalCompleteness`, `MainTheorems` |
+| Section 1 | Locally finite dynamic Kripke completeness for $\mathrm{DTL}_1$ (`dtl1_topSatisfiable_iff_locallyFiniteKripkeSatisfiable`) | `Papers.arxiv_2611_12499.Prerequisites.Logic.Modal.DynamicTopologicalCompleteness`, `MainTheorems` |
 | Section 2 | Topological bisimulation (`topological_bisimulation`, `topological_bisimulation_isOpen`) | `Papers.arxiv_2611_12499.Bisimulation` |
 | Section 3 | Open ball trees, $\varepsilon$-grids, $\varepsilon$-refinements, $\mathbf{S4}$ completeness for $\mathbb{R}^2$ | `OpenBallTrees`, `EpsGrid`, `OpenBallRefinement` |
 | Section 4 | Stratified dynamic Kripke models and commuting limit maps (`stratification_theorem`) | `DynamicKripke` |

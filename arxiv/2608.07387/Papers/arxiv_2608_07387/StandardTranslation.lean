@@ -10,7 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2608_07387.ArithmeticEncoding
-public import PaperLib.Logic.Modal.Conditional.GodelCoding
+public import Papers.arxiv_2608_07387.Prerequisites.Logic.Modal.Conditional.GodelCoding
 public import PaperLib.ModelTheory.Arithmetic.SemiringLanguage
 public import PaperLib.ModelTheory.Arithmetic.GodelCoding
 import PaperLib.ModelTheory.Arithmetic.SyntaxCoding
