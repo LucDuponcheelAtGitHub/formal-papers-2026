@@ -38,6 +38,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/aria1th/Torus-Hamilton-Decomposition"
+    name: "aria1th/Torus-Hamilton-Decomposition (Lean 4 formalization by SangHyun Park)"
+    relationship: "independent"
+    url: "https://github.com/aria1th/Torus-Hamilton-Decomposition"
+    note: "Author's original Lean 4 formalization (formal/TorusD3Odd, formal/TorusD3Even, formal/TorusD3Odometer) accompanying arXiv:2603.24708 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

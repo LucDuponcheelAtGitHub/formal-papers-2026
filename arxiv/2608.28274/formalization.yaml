@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -42,6 +43,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/ttieli/Colombo1928"
+    name: "ttieli/Colombo1928 (Lean 4 formalization by Kun Li, Li Tie, Peng Wang, and Zihan Liu)"
+    relationship: "independent"
+    url: "https://github.com/ttieli/Colombo1928"
+    note: "Authors' original Lean 4 formalization accompanying arXiv:2608.28274 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

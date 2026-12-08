@@ -41,3 +41,7 @@ All public declarations reside in `namespace Papers.arxiv_2610_15974` and are re
 ## Formalization Notes
 
 - **Theorem 5.5 (Bahadur-type MoM-CVaR)**: In the preprint (`Theorem 5.5`), both $F(q_\alpha) = \alpha$ and the local Lipschitz condition $|F(c) - \alpha| \le L |c - q_\alpha|$ for $|c - q_\alpha| \le \varepsilon$ are stated. Evaluating the Lipschitz bound at $c = q_\alpha$ automatically implies $F(q_\alpha) = \alpha$, so `Papers.arxiv_2610_15974.measureReal_plugInMomCVaR_sub_ge_le_rio` (and its specializations) omits the redundant $F(q_\alpha) = \alpha$ hypothesis, strictly generalizing the statement.
+
+## Related formalizations
+
+- **Companion Lean 4 formalization (Attila Lovas, Marcell Tukora)** — Authors' companion Lean 4 formalization described in arXiv:2610.15974 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper.

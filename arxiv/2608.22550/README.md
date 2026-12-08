@@ -78,3 +78,7 @@ Every formalizable mathematical definition, lemma, theorem, remark, and worked e
 | `rem:choices` | `lexLeast`, `resCandidates`, `resIdx`, `gradedPredecessors_finite`, `lex_infinite_predecessors` | [`Construction.lean`](Papers/arxiv_2608_22550/Construction.lean) |
 | `rem:order-transverse` | `not_dense_Ico_of_strictMono`, `not_dense_Ico_of_strictAnti` | [`Main.lean`](Papers/arxiv_2608_22550/Main.lean) |
 | `stage(u,v)`, `hit(u,v)` | `existsUnique_stageOf`, `stageOf`, `stageOf_spec`, `exists_coveringFamily_enum`, `hitOf`, `hitOf_mem`, `hitOf_min`, `hitOf_spec` | [`Main.lean`](Papers/arxiv_2608_22550/Main.lean) |
+
+## Related formalizations
+
+- **jansn19/lattice-line-covers (Lean 4 formalization by Jan Snellman)** ([https://gitlab.liu.se/jansn19/lattice-line-covers](https://gitlab.liu.se/jansn19/lattice-line-covers)) — Author's original Lean 4 / Mathlib formalization accompanying arXiv:2608.22550 (LiTH-MAT-R 2026:02, 2026; also bundled in the arXiv anc/ directory); this Lean 4 package is an independent AI-generated formalization from the paper.

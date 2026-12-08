@@ -43,3 +43,7 @@ for sufficiently large $x$ from Ramanujan's prime-counting inequality. Our forma
 | Section 7 | Major-arc cosine product, $\pm M$ pairing, positivity (Proposition 7.1) | `Papers/arxiv_2609_32140/MajorArcs.lean` | `majorArcCosProd`, `majorArcSum`, `majorArcSum_eq_real`, `majorArcSum_ge_inv_graphMod` |
 | Section 8 | Cosine Gaussian bound (Lemma 8.1), invisible-prime spacing (Lemma 8.2), single-column separation (Lemma 8.3), no wrap-around (Lemma 8.4) | `Papers/arxiv_2609_32140/ElementaryTools.lean`, `Papers/arxiv_2609_32140/SeparationCount.lean`, `Papers/arxiv_2609_32140/MinorArcs.lean` | `abs_cos_pi_mul_le_exp`, `card_invisible_testPrimes_le`, `colWeight_mul_le_eps_sq`, `colWeight_le_eps_of_forall_nint_testPrimes_le`, `exists_int_abs_le_of_forall_nint_edgePhase_le` |
 | Section 9 | Minor-arc bounds for Cases II & III (Proposition 9.1) | `Papers/arxiv_2609_32140/MinorArcs.lean` | `sum_caseII_le_quarter`, `sum_caseIII_le_quarter`, `sum_minor_arcs_le_half` |
+
+## Related formalizations
+
+- **Companion Lean 4 formalization (Shisheng Li, arXiv ancillary files)** ([https://arxiv.org/src/2609.32140v1/anc](https://arxiv.org/src/2609.32140v1/anc)) — Authors' original Lean 4 formalization bundled as arXiv ancillary files with arXiv:2609.32140v1; this Lean 4 package is an independent AI-generated formalization from the paper.

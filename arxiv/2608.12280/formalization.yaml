@@ -39,6 +39,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/lukasliehr/GrothendieckBessel"
+    name: "GrothendieckBessel (Lean 4 formalization by Lukas Liehr, Mitchell A. Taylor, and Peiyang Yu)"
+    relationship: "independent"
+    url: "https://github.com/lukasliehr/GrothendieckBessel"
+    note: "Authors' original Lean 4/Mathlib formalization of Grothendieck's theorem for Bessel sequences accompanying arXiv:2608.12280 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

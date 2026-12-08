@@ -37,3 +37,7 @@ lake build
 lake exe runLinter --no-build
 lake exe axioms --module 'Papers.arxiv_2609_37754'
 ```
+
+## Related formalizations
+
+- **jfairfaxball-348/pascal-minus-one (Lean 4 formalization by John Fairfax-Ball)** ([https://github.com/jfairfaxball-348/pascal-minus-one](https://github.com/jfairfaxball-348/pascal-minus-one)) — Author's original Lean 4 formalization accompanying arXiv:2609.37754 (2026; Palomar PALOMAR-2026-09-25-000017); this Lean 4 package is an independent AI-generated formalization from the paper.

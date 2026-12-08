@@ -50,3 +50,7 @@ This formalization covers all mathematical definitions, constructions, lemmas, p
 - Linter: `lake exe runLinter --no-build`
 - Module system: scoped `lake exe module-system 'Papers.«arxiv-2608.05480»'` and touched `PaperLib` leaves
 - Axiom audit: `lake exe axioms --module 'Papers.«arxiv-2608.05480»'`
+
+## Related formalizations
+
+- **AxiomMath/RR_a3 (Lean 4 formalization by Kenny Lau, Ken Ono, and AxiomProver)** ([https://github.com/AxiomMath/RR_a3](https://github.com/AxiomMath/RR_a3)) — Authors' original AxiomProver Lean 4 formalization accompanying arXiv:2608.05480 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

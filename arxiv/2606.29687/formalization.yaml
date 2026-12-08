@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -45,6 +46,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/urikol/QuantumOptimization"
+    name: "urikol/QuantumOptimization (Lean 4 formalization by Uri Kol, Maor Ben-Shahar, Kfir Sulimany, and Dirk Englund)"
+    relationship: "independent"
+    url: "https://github.com/urikol/QuantumOptimization"
+    note: "Authors' original Lean 4 / Mathlib formalization resolving the Farhi-Goldstone-Gutmann QAOA ring-of-disagrees conjecture accompanying arXiv:2606.29687 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

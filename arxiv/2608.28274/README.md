@@ -136,3 +136,7 @@ This document records statement discrepancies identified between the compiled La
   paper (`Proposition 3.1`, `Theorem 1.1`, `Corollary 1.2`, and `Proposition 4.1`) applies Theorem
   2.4 to a binary form $F$ with at least two nonproportional real linear factors, which therefore
   cannot equal $c L^d$, and all downstream proofs are carried through in full.
+
+## Related formalizations
+
+- **ttieli/Colombo1928 (Lean 4 formalization by Kun Li, Li Tie, Peng Wang, and Zihan Liu)** ([https://github.com/ttieli/Colombo1928](https://github.com/ttieli/Colombo1928)) — Authors' original Lean 4 formalization accompanying arXiv:2608.28274 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

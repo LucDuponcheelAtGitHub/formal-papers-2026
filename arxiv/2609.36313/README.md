@@ -54,3 +54,7 @@ This project formalizes all definitions, facts, remarks, lemmas, propositions, t
 ## Verification
 
 Scoped verification targets the Lake library `Papers_arxiv_2609_36313` (all 18 modules in `Papers/arxiv_2609_36313/`), checking compilation, linter hygiene, `module-system`, and axiom usage (standard Lean axioms `propext`, `Classical.choice`, `Quot.sound` only).
+
+## Related formalizations
+
+- **Companion Lean 4 formalization (Grzegorz Jagiella)** — Authors' companion Lean 4 formalization described in arXiv:2609.36313 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper.

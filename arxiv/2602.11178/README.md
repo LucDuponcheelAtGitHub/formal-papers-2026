@@ -51,3 +51,7 @@ All statements from Sections 1–3 of the source preprint (`lifting_normal.tex`)
 - `Papers/arxiv_2602_11178/UrysohnLifting.lean`: Modified interval `I₀¹`, open embedding of `[0, 1]`, strict fiber inclusions, and lifting characterization of `NormalSpace`.
 - `Papers/arxiv_2602_11178/HereditarilyNormalLifting.lean`: Hoisted finite spaces, open-subspace closed-pair classification, lifting characterization of `CompletelyNormalSpace`, and sharpness witnesses.
 - `## Formalization Notes`: Formalization formalization notes.
+
+## Related formalizations
+
+- **robertmaxton42/mathlib4 (branch separation, Lean 4 formalization by Robert Maxton)** ([https://github.com/robertmaxton42/mathlib4/tree/separation](https://github.com/robertmaxton42/mathlib4/tree/separation)) — Author's original Lean 4/Mathlib formalization (Mathlib/Topology/Category/Lifting/Separation.lean) of lifting-property characterizations of normal (via Urysohn's lemma) and hereditarily normal spaces accompanying arXiv:2602.11178 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

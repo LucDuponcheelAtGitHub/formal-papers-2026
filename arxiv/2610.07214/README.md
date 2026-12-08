@@ -88,3 +88,7 @@ Source: Shen Harman and Dana Paquin, *"The One-Power Erdős Conjecture for Prime
      - Both the statement of `lem:herchercorrected` (`7636.79...` and `< 7637`) and all downstream results (`Papers.arxiv_2610_07214.hercher_corrected_bound` and `Papers.arxiv_2610_07214.hercher_propagated_bound`) hold as stated.
 
 *(Note: Appendix A of `arXiv:2610.07214` itself identifies and corrects an error in Lemma 2 of the cited preprint C. Hercher, `arXiv:2411.01964`; that external literature refutation is formalized in `Papers.arxiv_2610_07214.hercher_original_bound_false` and `Papers.arxiv_2610_07214.hercher_original_lemma_false`.)*
+
+## Related formalizations
+
+- **erdos-7-mod-36 (Lean 4 formalization by Shen Harman)** ([https://github.com/shenharman/erdos-7-mod-36](https://github.com/shenharman/erdos-7-mod-36)) — First author's partial Lean 4 formalization (covering the elementary reductions in Section 2.1) accompanying arXiv:2610.07214 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

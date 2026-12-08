@@ -36,6 +36,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/rndmx/Integ-Circ"
+    name: "Integ-Circ (Lean 4 formalization by Arnaud Mayeux)"
+    relationship: "independent"
+    url: "https://github.com/rndmx/Integ-Circ"
+    note: "Author's original Lean 4/Mathlib formalization (release v1, built on the author's companion IIT 4.0 library https://github.com/rndmx/Integ) proving exclusion and the quadratic-exponent integrated-information lower bound accompanying arXiv:2610.02219 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

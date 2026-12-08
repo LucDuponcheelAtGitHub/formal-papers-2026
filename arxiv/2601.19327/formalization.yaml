@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -37,6 +38,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/boonsuan/entropy-inequality"
+    name: "entropy-inequality (Lean 4 formalization by Boon Suan Ho)"
+    relationship: "independent"
+    url: "https://github.com/boonsuan/entropy-inequality"
+    note: "Author's original Lean 4 formalization accompanying arXiv:2601.19327 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

@@ -50,3 +50,7 @@ The headline theorem (`Papers.arxiv_2603_24708.main_all`, together with its Cayl
 - `Papers/arxiv_2603_24708/RouteESplice.lean` — Appendix C.5 arithmetic family-block `SpliceDecomposition`s and single-cycle corollaries for colors $1$ and $0$, together with the residue-$3$ primary-geometry color-$1$ cycle split for $m \equiv 4 \pmod 6$.
 - `Papers/arxiv_2603_24708/RouteEObstruction.lean` — Section 4.2 canonical induced lane map `routeEInducedLaneMap`, primary-geometry obstruction (`routeEPrimary_obstruction`), Case II repair-deletion noninjectivity (`routeEBoundaryNoGo_obstruction`), and $m = 10$ color-$1$ example (`routeE_m10_color1_example`).
 - `Papers/arxiv_2603_24708/Main.lean` — Unified splice normal form (`routeE_splice_normal_form`), Route E return-map single-cycle corollaries, even-$m$ Route E decomposition (`routeE_even_main`), and completion for all $m \ge 3$ (`main_all`, `main_all_cayley`, `main_all_piCartesianSum`, `main_all_cartesianSum`).
+
+## Related formalizations
+
+- **aria1th/Torus-Hamilton-Decomposition (Lean 4 formalization by SangHyun Park)** ([https://github.com/aria1th/Torus-Hamilton-Decomposition](https://github.com/aria1th/Torus-Hamilton-Decomposition)) — Author's original Lean 4 formalization (formal/TorusD3Odd, formal/TorusD3Even, formal/TorusD3Odometer) accompanying arXiv:2603.24708 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

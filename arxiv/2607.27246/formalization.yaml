@@ -38,6 +38,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/qscqesze/graffiti-pc-conjecture-387"
+    name: "qscqesze/graffiti-pc-conjecture-387 (Lean 4 formalization by Jun Qing)"
+    relationship: "independent"
+    url: "https://github.com/qscqesze/graffiti-pc-conjecture-387"
+    note: "Author's original Lean 4 (Mathlib) formalization accompanying arXiv:2607.27246 (2026; also archived at https://zenodo.org/records/21621226, doi:10.5281/zenodo.21621226); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

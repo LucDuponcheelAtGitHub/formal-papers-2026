@@ -39,3 +39,7 @@ All Lean declarations reside in namespace `Papers.arxiv_2607_08656.CantorFourier
 
 - **Bernoulli product measure (`uniformBoolSeq`)**: Section 5.1 of `paper.tex` uses the deprecated `PMF.uniformOfFintype`; this formalization uses `Measure.uniformOfFinset (Finset.univ : Finset (Fin 2))`, which defines the identical fair Bernoulli measure on `Fin 2`.
 - **Trigonometric bound (Lemma 3.2)**: `cos_sq_ge_inv_sq_mul_sin_sq_mul_cos_sq_mul` is proved for all odd natural numbers `b` (including `b = 1` trivially, in addition to `b > 1`).
+
+## Related formalizations
+
+- **jaumededios/Cantor_Measure_Frames (Lean 4 formalization by Jaume de Dios Pont, Lukas Liehr, and Mitchell A. Taylor)** ([https://github.com/jaumededios/Cantor_Measure_Frames](https://github.com/jaumededios/Cantor_Measure_Frames)) — Authors' original Lean 4/Mathlib formalization accompanying arXiv:2607.08656 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

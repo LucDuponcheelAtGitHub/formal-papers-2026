@@ -44,3 +44,7 @@ All modules export definitions and theorems inside `namespace Papers.arxiv_2610_
 | [`LinearRank.lean`](Papers/arxiv_2610_12211/LinearRank.lean) | §3, App. H–I (`thm:rank`, `cor:waste`, eqs. (9)–(11)) | Linear source banks over `ZMod 2`, affine fibers, eq. (9) $I(A;Z_S) = \rho(S)$, `thm9_rect`, `thm9_total`, `minHardCap`, source-first & interleaved call excess |
 | [`LinearQSP.lean`](Papers/arxiv_2610_12211/LinearQSP.lean) | §3, App. M, I (`thm:qsp`, `cor:waste`, eqs. (12)–(13)) | Quotient space & `targetGain`, `thm10_qsp`, `closureEnum`, `qBinom` bound $\mathcal{N}_h \le (h+1)2^{h^2/4+2}$, checkable `QSPCertificate`, `nuisanceCost` |
 | [`LinearCoding.lean`](Papers/arxiv_2610_12211/LinearCoding.lean) | §3–4, App. N–O, T (`thm:learnlinear`, eqs. (14)–(15), (32)–(33)) | RGHW eq. (14) on `TauCeti.LinearCode`, Forney `euclideanDual` bijection, syndrome decoding, eq. (15) ruler, sampling/ordered guesses/per-bit Jensen, Proposition 14 & semantic transfer |
+
+## Related formalizations
+
+- **Companion Lean 4 formalization (Hazar Yueksel, arXiv ancillary files)** ([https://arxiv.org/src/2610.12211v1/anc](https://arxiv.org/src/2610.12211v1/anc)) — Authors' original Lean 4 formalization bundled as arXiv ancillary files with arXiv:2610.12211v1; this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -42,3 +42,7 @@ This formalization covers all definitions, lemmas, theorems, corollaries, and pr
 | Section 5.2, Equation (5.1) & Lemma 8 | `Papers/arxiv_2608_16205/ScaledReversal.lean` | `parity_adjugate_identity`, `scaledReversalMatrix`, `scaled_reversal` |
 | Section 5.2, Theorem 9 | `Papers/arxiv_2608_16205/MainTheorems.lean` | `IsProdSum`, `mulVec_surjective_of_transpose`, `mulVec_surjective_iff_transpose` |
 | Section 5.2, Corollary 10 | `Papers/arxiv_2608_16205/MainTheorems.lean` | `isUnital_of_mulVec_surjective`, `isUnit_of_mulVec_surjective` |
+
+## Related formalizations
+
+- **transpose-injectivity (Lean 4 formalization by Sixuan Gu, Wei Qi, and Yaoyu Cheng)** ([https://github.com/wqirocks/transpose-injectivity](https://github.com/wqirocks/transpose-injectivity)) — Authors' original Lean 4 formalization accompanying arXiv:2608.16205 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

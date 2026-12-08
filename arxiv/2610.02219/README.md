@@ -56,3 +56,7 @@ All definitions, intermediate lemmas, propositions, and main theorems are formal
 | Section 6 (Effect repertoires & arc geometry) | [`ArcRepertoires.lean`](Papers/arxiv_2610_02219/ArcRepertoires.lean) | `interiorUnits`, `arcAt_injOn`, `eq_univ_or_arcAt_of_interior_irreducible`, `mechEffectRep_circNet_allOnes`, `one_le_mechPhiE_arc`, `interior_irreducible_of_pos_mechPhiE` |
 | Section 6 (Proposition 6.1, Proposition 6.2) | [`ArcDistinctions.lean`](Papers/arxiv_2610_02219/ArcDistinctions.lean) | `causeDetMechSet`, `one_div_two_pow_le_mechPhiCausePurview_arc`, `isDistinctionMech_arc`, `mem_support_of_isCongruentMaxPair_arc`, `one_div_two_pow_le_mechPhiD_arc`, `isDistinctionMech_iff_arc`, `card_distinctionMechs_circNet` |
 | Section 7 & Theorem 3.5 (Lemma 7.1) | [`LowerBound.lean`](Papers/arxiv_2610_02219/LowerBound.lean) | `le_phiMax_circNet_of_statedUnit_family`, `arcFamilyThroughZero`, `eight_le_card_arcFamilyThroughZero`, `two_pow_sq_le_PhiMax_circNet` |
+
+## Related formalizations
+
+- **Integ-Circ (Lean 4 formalization by Arnaud Mayeux)** ([https://github.com/rndmx/Integ-Circ](https://github.com/rndmx/Integ-Circ)) — Author's original Lean 4/Mathlib formalization (release v1, built on the author's companion IIT 4.0 library https://github.com/rndmx/Integ) proving exclusion and the quadratic-exponent integrated-information lower bound accompanying arXiv:2610.02219 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

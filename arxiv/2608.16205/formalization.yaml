@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -30,6 +31,11 @@ sources:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/wqirocks/transpose-injectivity"
+    name: "transpose-injectivity (Lean 4 formalization by Sixuan Gu, Wei Qi, and Yaoyu Cheng)"
+    relationship: "independent"
+    url: "https://github.com/wqirocks/transpose-injectivity"
+    note: "Authors' original Lean 4 formalization accompanying arXiv:2608.16205 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

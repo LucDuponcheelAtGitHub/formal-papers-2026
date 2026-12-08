@@ -35,6 +35,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://gitlab.liu.se/jansn19/lattice-line-covers"
+    name: "jansn19/lattice-line-covers (Lean 4 formalization by Jan Snellman)"
+    relationship: "independent"
+    url: "https://gitlab.liu.se/jansn19/lattice-line-covers"
+    note: "Author's original Lean 4 / Mathlib formalization accompanying arXiv:2608.22550 (LiTH-MAT-R 2026:02, 2026; also bundled in the arXiv anc/ directory); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

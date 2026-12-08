@@ -39,6 +39,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/AxiomMath/quadratic-dinv"
+    name: "AxiomMath/quadratic-dinv (Lean 4 formalization by Yifeng Huang, Kenny Lau, and AxiomMath)"
+    relationship: "independent"
+    url: "https://github.com/AxiomMath/quadratic-dinv"
+    note: "Authors' original Lean 4 / Mathlib formalization (produced with AxiomProver, documented in Kenny Lau's appendix) accompanying arXiv:2604.13238 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

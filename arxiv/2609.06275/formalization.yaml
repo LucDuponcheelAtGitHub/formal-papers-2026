@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -30,6 +31,16 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/jhumpherys/papers/tree/main/riccati-stability/lean"
+    name: "jhumpherys/papers riccati-stability/lean (Lean 4 formalization by Jeffrey Humpherys)"
+    relationship: "independent"
+    url: "https://github.com/jhumpherys/papers/tree/main/riccati-stability/lean"
+    note: "Author's original Lean 4/Mathlib formalization of Sections 2-4 of 'Riccati Stability Without Auxiliary Matrices' accompanying arXiv:2609.06275 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
+  - id: "https://zenodo.org/records/23287150"
+    name: "Lean formalization of Riccati Stability Without Auxiliary Matrices (Zenodo archive by Jeffrey Humpherys)"
+    relationship: "independent"
+    url: "https://zenodo.org/records/23287150"
+    note: "Author's archived Lean 4/Mathlib formalization (doi:10.5281/zenodo.23287150) accompanying arXiv:2609.06275 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

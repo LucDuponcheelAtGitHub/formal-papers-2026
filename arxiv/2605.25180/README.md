@@ -76,3 +76,7 @@ All declarations below live in `namespace Papers.arxiv_2605_25180`.
    - **Property 4 (Non-invertibility):** `addPeriod_not_invertible` and `addPeriod_not_injective` in `DatePeriod.lean`.
    - **`Hybrid_init_epoch` variant:** `encodeHybridInitEpoch` (alongside `encodeHybrid` / `encodeHybridInitYmd`) in `Encodings.lean` and its evaluation equivalence and equisatisfiability theorems (`eq_hybridInitEpoch`, `equisat_hybridInitEpoch`, `lia_equisat_hybridInitEpoch`, `equisat_hybrid_epoch`, `lia_equisat_hybrid_epoch_sem`).
    - **Direct semantic equisatisfiability and `𝒯_LIA` interpretability:** `equisat_naive`, `sharp_interpretability`, and `dateSAT_interpretability` in `Equisatisfiability.lean`, as well as `legal_irc338g_9month_sat` using `Period(0, 9, 0)` (matching the 26 U.S.C. §338(g) statute text at `main.tex:326`) alongside `legal_irc338g_sat` (`Period(0, 8, 0)` from `main.tex:511-514`).
+
+## Related formalizations
+
+- **cmu-pasta/DateSAT proofs (Verus formalization by Leyi Cui, Shrey Tiwari, and Rohan Padhye)** ([https://github.com/cmu-pasta/DateSAT/tree/main/proofs](https://github.com/cmu-pasta/DateSAT/tree/main/proofs)) — Authors' original Verus formalization proving equisatisfiability of the DateSAT encodings accompanying arXiv:2605.25180 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

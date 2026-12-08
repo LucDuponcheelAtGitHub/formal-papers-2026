@@ -41,3 +41,8 @@ All declarations live strictly in `namespace Papers.arxiv_2610_14985` and are ex
 ## Formalization Notes
 
 None.
+
+## Related formalizations
+
+- **exterior-convex (Lean 4 formalization by Jan Snellman)** ([https://gitlab.liu.se/jansn19/exterior-convex](https://gitlab.liu.se/jansn19/exterior-convex)) — Author's original Lean 4/Mathlib formalization (in lean/, also included in the arXiv ancillary directory) accompanying arXiv:2610.14985 (report LiTH-MAT-R 2026:06, 2026); this Lean 4 package is an independent AI-generated formalization from the paper.
+- **exterior-convex (Zenodo v1 archive of Lean 4/Mathlib formalization by Jan Snellman)** ([https://zenodo.org/records/24288405](https://zenodo.org/records/24288405)) — Author's archived Lean 4/Mathlib formalization snapshot (doi:10.5281/zenodo.24288405, concept doi:10.5281/zenodo.24288404) accompanying arXiv:2610.14985 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

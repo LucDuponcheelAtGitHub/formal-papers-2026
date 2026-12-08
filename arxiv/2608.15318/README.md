@@ -37,3 +37,7 @@ This formalization covers all definitions, structural properties, lower bounds, 
 | Proposition (`prop:second`) & independence | `witnessM'`, `witnessM'_isEulerMagic`, `witnessM'_isProper`, `witnessM'_isPrimitive`, `witnessM'_det`, `witnessM_absMultiset_ne_witnessM'`, `witnessM'_not_smul_witnessM`, `witnessM'_not_signed_perm_witnessM` | `Papers/arxiv_2608_15318/Witnesses.lean` |
 | Proposition (`prop:bound`) | `sum_sq_finset_ge_range`, `order_mul_constant_ge_sum_range_sq`, `constant_ge_of_order_six` | `Papers/arxiv_2608_15318/LowerBound.lean` |
 | Section (`sec:method`) | `IsGoodPerm`, `isEulerMagic_submatrix_iff`, `submatrix_conj_diag_sq_sum`, `isEulerMagic_submatrix_of_goodPerm`, `exists_conj_revPerm_iff_fixedPointFree_involution` | `Papers/arxiv_2608_15318/Defs.lean` |
+
+## Related formalizations
+
+- **Companion Lean 4 formalization (Sanjit Singh Mehat)** — Authors' companion Lean 4 formalization described in arXiv:2608.15318 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper.

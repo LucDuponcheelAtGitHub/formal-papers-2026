@@ -40,6 +40,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/jaumededios/Cantor_Measure_Frames"
+    name: "jaumededios/Cantor_Measure_Frames (Lean 4 formalization by Jaume de Dios Pont, Lukas Liehr, and Mitchell A. Taylor)"
+    relationship: "independent"
+    url: "https://github.com/jaumededios/Cantor_Measure_Frames"
+    note: "Authors' original Lean 4/Mathlib formalization accompanying arXiv:2607.08656 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

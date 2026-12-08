@@ -41,6 +41,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2610.15974-lean-4"
+    name: "Companion Lean 4 formalization (Attila Lovas, Marcell Tukora)"
+    relationship: "independent"
+    note: "Authors' companion Lean 4 formalization described in arXiv:2610.15974 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

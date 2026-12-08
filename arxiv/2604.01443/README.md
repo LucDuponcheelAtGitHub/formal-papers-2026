@@ -65,3 +65,7 @@ This formalization covers all definitions, propositions, corollaries, theorems, 
 ```bash
 lake build PaperLib.Probability.Bayesian.ValueOfInformation
 ```
+
+## Related formalizations
+
+- **nidhishs/all-substitution-is-local (Lean 4 formalization by Nidhish Shah, Shaurjya Mandal, and Asfandyar Azhar)** ([https://github.com/nidhishs/residual-expertise-is-not-decision-value/tree/archive/all-substitution-is-local](https://github.com/nidhishs/residual-expertise-is-not-decision-value/tree/archive/all-substitution-is-local)) — Authors' original Lean 4 formalization accompanying arXiv:2604.01443 (2026), preserved on the archive/all-substitution-is-local branch of the renamed repository (https://github.com/nidhishs/all-substitution-is-local); this Lean 4 package is an independent AI-generated formalization from the paper.

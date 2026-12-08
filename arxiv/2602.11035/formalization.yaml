@@ -35,6 +35,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
+  - id: "https://zenodo.org/records/20294284"
+    name: "Zenodo 20294284 — PRO_SaEF and PRO_Perm (Isabelle/HOL formalization by Noé Delorme and Sophie Tourret)"
+    relationship: "independent"
+    url: "https://zenodo.org/records/20294284"
+    note: "Authors' original Isabelle/HOL companion theories (DOI 10.5281/zenodo.20294284) accompanying arXiv:2602.11035 (IJCAR 2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -44,9 +49,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

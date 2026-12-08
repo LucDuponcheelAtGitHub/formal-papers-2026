@@ -36,6 +36,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/catskillsresearch/cardb"
+    name: "catskillsresearch/cardb (Lean 4 formalization by Lars Warren Ericson)"
+    relationship: "independent"
+    url: "https://github.com/catskillsresearch/cardb"
+    note: "Author's original Lean 4 / Mathlib formalization accompanying arXiv:2609.14102 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

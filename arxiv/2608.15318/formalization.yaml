@@ -34,6 +34,10 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2608.15318-lean-4"
+    name: "Companion Lean 4 formalization (Sanjit Singh Mehat)"
+    relationship: "independent"
+    note: "Authors' companion Lean 4 formalization described in arXiv:2608.15318 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

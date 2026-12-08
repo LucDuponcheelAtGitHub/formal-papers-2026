@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -35,6 +36,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2609.36313-lean-4"
+    name: "Companion Lean 4 formalization (Grzegorz Jagiella)"
+    relationship: "independent"
+    note: "Authors' companion Lean 4 formalization described in arXiv:2609.36313 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -44,9 +49,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -61,3 +61,7 @@ lake exe runLinter --no-build
 lake exe module-system 'Papers.arxiv_2604_07541'
 lake exe axioms --module 'Papers.arxiv_2604_07541'
 ```
+
+## Related formalizations
+
+- **Pjotr5/ReliabilityRoots (Lean 4 formalization by Pjotr Buys)** ([https://github.com/Pjotr5/ReliabilityRoots](https://github.com/Pjotr5/ReliabilityRoots)) — Author's original Lean 4 formalization accompanying arXiv:2604.07541 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

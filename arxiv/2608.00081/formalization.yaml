@@ -41,6 +41,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/Iluvmagick/rronce"
+    name: "Iluvmagick/rronce (Lean 4 formalization by Alexey Yashunsky and Dmitrii Tabalin)"
+    relationship: "independent"
+    url: "https://github.com/Iluvmagick/rronce"
+    note: "Authors' original Lean 4 formalization accompanying arXiv:2608.00081 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

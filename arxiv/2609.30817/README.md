@@ -44,3 +44,7 @@ All mathematical theorems, propositions, lemmas, corollaries, and algorithmic re
 | Section 5 (, , Figure 4) | `HubPaddingStates.lean`, `HubLowerMachine.lean`, `HubLowerPacking.lean`, `HubLowerWitness.lean`, `HubLowerMatrices.lean`, `HubLowerCode.lean`, `Mortality.lean` | `HubLower.exact_omitted_code`, `HubLower.sharp_binary_family`, `HubLower.padded_binary_family`, `HubLower.all_dimensions_quadratic_lower` |
 | Appendix A | `MatrixCore.lean`, `QuadraticBound.lean` | `killing_rotations_product_of_power`, `four_rotations_of_mass_le_eight`, `forty_two_rotations_of_mass_le_fifteen`, `equality_threshold_counterexample`, `CodeAutomaton.uncompletable_of_mass_power` |
 | Appendix B | `KraftCompleteness.lean` | `CodeAutomaton.kraft_eq_one_complete` |
+
+## Related formalizations
+
+- **Companion Lean 4 formalization (Rahul Chandelkar, Samrath Singh Chadha, arXiv ancillary files)** ([https://arxiv.org/src/2609.30817v2/anc](https://arxiv.org/src/2609.30817v2/anc)) — Authors' original Lean 4 formalization bundled as arXiv ancillary files with arXiv:2609.30817v2; this Lean 4 package is an independent AI-generated formalization from the paper.

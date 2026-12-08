@@ -53,3 +53,7 @@ Notes on scope and generality:
 | Sec. 3, Lemma 4 (, `lines 198–214`) | `uFun`, `strictAntiOn_uFun` | Strict antitonicity of $U(x) = \log(x)\log(1 - x)/h(x)$ on $(0, 1/2]$. |
 | Sec. 3, Lemma 5 (, `lines 217–226`) | `eq_one_div_one_add_alphaParam_of_rpow_eq` | Unique solution to $x^k = 1 - x$ on $[0, \infty)$. |
 | Sec. 1 (for Cor. 1) | `alphaParam_mul_binEntropy_prod_ge` | Multivariable Boppana–Yuster inequality via concavity of $t \mapsto e^t h(e^{-t})$. |
+
+## Related formalizations
+
+- **entropy-inequality (Lean 4 formalization by Boon Suan Ho)** ([https://github.com/boonsuan/entropy-inequality](https://github.com/boonsuan/entropy-inequality)) — Author's original Lean 4 formalization accompanying arXiv:2601.19327 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

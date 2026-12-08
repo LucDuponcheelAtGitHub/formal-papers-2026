@@ -57,3 +57,7 @@ Following the explicit note in Proposition E.1 (`prop:B-volume-exact`, `all_q_st
 | `Papers/arxiv-2608.00081/ReadOnce.lean` | Disjoint-variable independence and convolution laws `valueDist_op_of_disjoint`, `valueDist_eval_mem_of_closed`, extremal-atom spread region `naiveSpreadRegion`, and five-element multiplicative counterexample `naiveSpreadRegion_not_mulConv_closed_zmod5` (`rem:obstruction`). |
 | `Papers/arxiv-2608.00081/MainTheorems.lean` | Distribution-level `kk_core` (`thm:KK-core`), `k_core` (`thm:K-core`), `d_core` (`thm:D-core`), absorbing-zero quasigroup and field multiplication closure `opConv_mem_body_of_isAbsorbingZeroQuasigroupOp` and `mulConv_mem_body` (`thm:multiplication`), `quasigroup_gates_mem_body` (`thm:quasigroup`), `body_stable` (`thm:body`), read-once value distributions `IsReadOncePoly.valueDist_eval_mem_body` and `ReadOnceFormula.valueDist_eval_mem_body` (`cor:readonce`), `volumeFraction` asymptotics `exact_volume_exponential_asymptotics` and `exact_volume_root_asymptotics` (`prop:B-volume-exact`), and `ZMod 5` intended-domain checks. |
 | `Papers/arxiv-2608.00081.lean` | Public umbrella module re-exporting all modules of the formalization. |
+
+## Related formalizations
+
+- **Iluvmagick/rronce (Lean 4 formalization by Alexey Yashunsky and Dmitrii Tabalin)** ([https://github.com/Iluvmagick/rronce](https://github.com/Iluvmagick/rronce)) — Authors' original Lean 4 formalization accompanying arXiv:2608.00081 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

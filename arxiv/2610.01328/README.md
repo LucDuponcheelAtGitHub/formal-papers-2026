@@ -58,3 +58,7 @@ Formalization note on generality: Proposition 3.1 holds without using the standi
 | Example ($r_p(m) = 1$ at $(5, 3)$) | `RestrictedBinomialGcd.example_five_three_minPowGt`, `RestrictedBinomialGcd.example_five_three_valuation` |
 | Remarks ($a \ge 2$ and $(2, 3, 6)$ instance) | `RestrictedBinomialGcd.example_two_three_minPowGt`, `RestrictedBinomialGcd.example_two_three_radixCarry`, `RestrictedBinomialGcd.example_two_three_valuation`, `RestrictedBinomialGcd.example_two_three_leastExtremalRow`, `RestrictedBinomialGcd.pow_add_one_leastExtremalRow_ne_at_one` |
 | Non-$p^a+1$ instantiation ($(2, 7, 35)$) | `RestrictedBinomialGcd.example_two_seven_minPowGt`, `RestrictedBinomialGcd.example_two_seven_thirtyFive` |
+
+## Related formalizations
+
+- **jfairfaxball-348/Pascal-Extremes (Lean 4 formalization by John Fairfax-Ball)** ([https://github.com/jfairfaxball-348/Pascal-Extremes](https://github.com/jfairfaxball-348/Pascal-Extremes)) — Author's original Lean 4/Mathlib formalization (registered on Palomar as PALOMAR-2026-09-30-000033 v1) accompanying arXiv:2610.01328 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -71,3 +71,7 @@ Shared paper-independent prerequisites used:
 ## Formalization Notes
 
 Source: Junjie Liao, *Palindromic Length in Free Groups: Reflections, Noncrossing Matchings, and Catalan Forms*, `arXiv:2609.17027v1` (`2026-09-15`).
+
+## Related formalizations
+
+- **Companion Lean 4 formalization (Junjie Liao, arXiv ancillary files)** ([https://arxiv.org/src/2609.17027v1/anc](https://arxiv.org/src/2609.17027v1/anc)) — Authors' original Lean 4 formalization bundled as arXiv ancillary files with arXiv:2609.17027v1; this Lean 4 package is an independent AI-generated formalization from the paper.

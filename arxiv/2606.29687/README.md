@@ -133,3 +133,7 @@ compiling counterexample and sharp repair in [Counterexamples.lean](Papers/arxiv
   $t_\varphi = -\varphi/2 - \pi/4$ (allowing a right outer diagonal factor $D(\theta_0)$ as well),
   or for a left-to-right product `equatorialProd z φ` use the reversed/re-paired extraction
   `anglesOfPhaseList` (`BlochQSP.lean`, `exists_angles_of_equatorial_product`).
+
+## Related formalizations
+
+- **urikol/QuantumOptimization (Lean 4 formalization by Uri Kol, Maor Ben-Shahar, Kfir Sulimany, and Dirk Englund)** ([https://github.com/urikol/QuantumOptimization](https://github.com/urikol/QuantumOptimization)) — Authors' original Lean 4 / Mathlib formalization resolving the Farhi-Goldstone-Gutmann QAOA ring-of-disagrees conjecture accompanying arXiv:2606.29687 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

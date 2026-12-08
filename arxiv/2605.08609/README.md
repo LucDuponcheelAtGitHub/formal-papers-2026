@@ -64,3 +64,7 @@ This formalization covers Josh Gibson's preprint *"Sheaves as a Means of Maintai
 | Section 7, Proposition 7.2 | Unique determination of global designs over covers of `X` | `unique_global_design`, `unique_global_design_types`, `sectionDesignPresheaf_unique_global_design` |
 | Section 7, Proposition 7.3 | Functorial inheritance of consistency along limit-preserving functors | `functorial_inheritance_of_consistency`, `functorial_inheritance_unique_global_design` |
 | Section 7, Proposition 7.4 | Bundled machine-checkable consistency certification | `machine_checkable_consistency_certification`, `threeView_unique_global_design_witness`, `threeView_functorial_inheritance_witness` |
+
+## Related formalizations
+
+- **Companion Lean 4 formalization (Josh Gibson)** — Authors' companion Lean 4 formalization described in arXiv:2605.08609 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -62,3 +62,7 @@ are constructed and proved bijective directly on `Nat.Partition` (`Mathlib` / `T
 - `Papers.arxiv_2608_05142.verification_table_16` &
   `Papers.arxiv_2608_05142.card_strictFiberE_16_1_1` (`sec:table`): verification of all 15 rows
   and exhaustiveness of $\mathcal{D}_{1,1}(16)$.
+
+## Related formalizations
+
+- **AxiomMath/BerkovichUncu (Lean 4 formalization by Michal Mogielnicki, Ken Ono, Niels Voss, and Jujian Zhang)** ([https://github.com/AxiomMath/BerkovichUncu](https://github.com/AxiomMath/BerkovichUncu)) — Authors' original Lean 4/Mathlib formalization (produced with AxiomProver) accompanying arXiv:2608.05142 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

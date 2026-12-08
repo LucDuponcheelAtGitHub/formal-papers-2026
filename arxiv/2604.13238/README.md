@@ -118,3 +118,7 @@ together with `TauCeti.NumberTheory.NumericalSemigroup.Basic`,
 | Section 3.2 Figure 2, Lemma 3.2, Figure 3 | `lem_main_bijection`, `blueSelfBijection`, `redSelfBijection`, `figure2_arrows_four_seven`, `figure3_main_bijection_five_seven` |
 | Section 4 Lemma 4.1 & bijections | `gapRawBilin_indicator_eq`, `blueCrossBijection`, `redCrossBijection`, `card_blueCrossCells_add_redCrossCells_swap` |
 | Section 5 Lemma 5.1 & joint witness | `lem_decompose_strictAnti`, `lem_decompose_strictMono`, `lem_decompose`, `norm_eq_apply_gapMaxCell`, `joint_witness_four_five` |
+
+## Related formalizations
+
+- **AxiomMath/quadratic-dinv (Lean 4 formalization by Yifeng Huang, Kenny Lau, and AxiomMath)** ([https://github.com/AxiomMath/quadratic-dinv](https://github.com/AxiomMath/quadratic-dinv)) — Authors' original Lean 4 / Mathlib formalization (produced with AxiomProver, documented in Kenny Lau's appendix) accompanying arXiv:2604.13238 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

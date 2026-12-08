@@ -38,3 +38,7 @@ Lean 4 formalization of *Dead ends in square-free digit walks* (`arXiv:2602.0509
 | `Papers/arxiv_2602_05095/PrimePowerTails.lean` | Prime-reciprocal-power tail series $S_k = \sum_{p > 73} p^{-2k}$ and certified rational enclosures for $S_1$, $S_2$, and $S_3$ from $\zeta(2) = \pi^2/6$, $\zeta(4) = \pi^4/90$, and $\zeta(6) = \pi^6/945$ (Section 4.2). |
 | `Papers/arxiv_2602_05095/NumericalDensity.lean` | Exact rational linear-combination reductions over $\prod_{p \ge 7}(1 - a/p^2)$, certified enclosure $1.31705 \times 10^{-9} < c_{\mathrm{dead}} < 1.31706 \times 10^{-9}$, ratio comparison showing $\rho P_1 / c_{\mathrm{dead}} \in (39600, 39700)$, and certified enclosures for Table 1 prime bases $b \in \{2, 3, 5, 7\}$. |
 | `Papers/arxiv_2602_05095.lean` | Top-level umbrella re-exporting all modules and `Papers.arxiv_2602_05095.main_decimal_deadEnd_theorem`. |
+
+## Related formalizations
+
+- **AxiomMath/dead-ends (Lean 4 formalization by Evan Chen, Kenny Lau, Seewoo Lee, Ken Ono, Jujian Zhang et al.)** ([https://github.com/AxiomMath/dead-ends](https://github.com/AxiomMath/dead-ends)) — Authors' original Lean 4/Mathlib formalization (produced with AxiomProver) accompanying arXiv:2602.05095 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

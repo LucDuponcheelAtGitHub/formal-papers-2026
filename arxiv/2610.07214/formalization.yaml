@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -31,6 +32,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/shenharman/erdos-7-mod-36"
+    name: "erdos-7-mod-36 (Lean 4 formalization by Shen Harman)"
+    relationship: "independent"
+    url: "https://github.com/shenharman/erdos-7-mod-36"
+    note: "First author's partial Lean 4 formalization (covering the elementary reductions in Section 2.1) accompanying arXiv:2610.07214 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

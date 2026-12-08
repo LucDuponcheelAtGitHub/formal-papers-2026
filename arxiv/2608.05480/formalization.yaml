@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -40,6 +41,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/AxiomMath/RR_a3"
+    name: "AxiomMath/RR_a3 (Lean 4 formalization by Kenny Lau, Ken Ono, and AxiomProver)"
+    relationship: "independent"
+    url: "https://github.com/AxiomMath/RR_a3"
+    note: "Authors' original AxiomProver Lean 4 formalization accompanying arXiv:2608.05480 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

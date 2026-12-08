@@ -60,3 +60,7 @@ In particular, the cited external Diophantine classification of Szalay (2002) fo
 | Sedaghat Conjectures 3 & 4 | `qMinus_tendsto_atTop_of_contains_two_pow_sub_one_elementary`, `qMinus_seven_tendsto_atTop`, `exists_unbounded_orbit_qMinus` | `Criterion` |
 | Eq. (10), density $0$ for $Q_-$ | `sieve_Icc_card_sub_mul_prod_le`, `tendsto_sum_inv_primesMod_eight_seven_atTop`, `qMinus_bounded_density_zero`, `hasAsymptoticDensity_isBoundedOrbit_qMinus_zero` | `CriterionDensity` |
 | Obstructions for $Q_+$ and $S$ | `dvd_two_pow_ordTwo_sub_one`, `not_exists_odd_not_dvd_two_pow_sub_one`, `oddPart_dvd_terminal_of_isBoundedOrbit_qPlus`, `not_dvd_symMap_of_odd` | `CriterionDensity` |
+
+## Related formalizations
+
+- **xuda-ye-math/Collatz (Lean 4 formalization by Xuda Ye)** ([https://github.com/xuda-ye-math/Collatz](https://github.com/xuda-ye-math/Collatz)) — Author's original Lean 4 / Mathlib formalization accompanying arXiv:2610.10660 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -43,3 +43,7 @@ All definitions, lemmas, finite certificates (Appendices A and B), and theorems 
 ## Formalization Notes
 
 Source: SangHyun Park, *Hamilton decompositions of the directed 5-torus for odd modulus* (`arXiv:2604.27140v1`, `d5_odd.tex`).
+
+## Related formalizations
+
+- **aria1th/Torus-Hamilton-Decomposition-Program (Lean 4 formalization by SangHyun Park)** ([https://github.com/aria1th/Torus-Hamilton-Decomposition-Program](https://github.com/aria1th/Torus-Hamilton-Decomposition-Program)) — Author's original Lean 4 formalization (D5Odd/ modules and D5_odd_shared_cayley_uniform) accompanying arXiv:2604.27140 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -57,3 +57,7 @@ theorems, lemmas, and sharpness remarks are proved under standard Lean axioms (`
 `Classical.choice`, `Quot.sound`), with all paper-specific declarations scoped inside
 `namespace Papers.arxiv_2607_27246` and reusable graph domination definitions factored into
 `PaperLib/Combinatorics/Domination/MultiDomination.lean`.
+
+## Related formalizations
+
+- **qscqesze/graffiti-pc-conjecture-387 (Lean 4 formalization by Jun Qing)** ([https://github.com/qscqesze/graffiti-pc-conjecture-387](https://github.com/qscqesze/graffiti-pc-conjecture-387)) — Author's original Lean 4 (Mathlib) formalization accompanying arXiv:2607.27246 (2026; also archived at https://zenodo.org/records/21621226, doi:10.5281/zenodo.21621226); this Lean 4 package is an independent AI-generated formalization from the paper.

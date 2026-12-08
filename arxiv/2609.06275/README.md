@@ -92,3 +92,8 @@ lake exe axioms --module 'Papers.arxiv_2609_06275'
 Compiled manuscript inspected: `Riccati_final.tex` (Jeffrey
 Humpherys, *Riccati Stability Without Auxiliary Matrices*, `arXiv:2609.06275v2`, 436 compiled
 lines ending at `\end{document}`).
+
+## Related formalizations
+
+- **jhumpherys/papers riccati-stability/lean (Lean 4 formalization by Jeffrey Humpherys)** ([https://github.com/jhumpherys/papers/tree/main/riccati-stability/lean](https://github.com/jhumpherys/papers/tree/main/riccati-stability/lean)) — Author's original Lean 4/Mathlib formalization of Sections 2-4 of 'Riccati Stability Without Auxiliary Matrices' accompanying arXiv:2609.06275 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.
+- **Lean formalization of Riccati Stability Without Auxiliary Matrices (Zenodo archive by Jeffrey Humpherys)** ([https://zenodo.org/records/23287150](https://zenodo.org/records/23287150)) — Author's archived Lean 4/Mathlib formalization (doi:10.5281/zenodo.23287150) accompanying arXiv:2609.06275 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.

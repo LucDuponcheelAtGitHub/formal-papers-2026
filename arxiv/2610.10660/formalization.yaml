@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -30,6 +31,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/xuda-ye-math/Collatz"
+    name: "xuda-ye-math/Collatz (Lean 4 formalization by Xuda Ye)"
+    relationship: "independent"
+    url: "https://github.com/xuda-ye-math/Collatz"
+    note: "Author's original Lean 4 / Mathlib formalization accompanying arXiv:2610.10660 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

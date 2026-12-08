@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -30,6 +31,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://arxiv.org/src/2609.17027v1/anc"
+    name: "Companion Lean 4 formalization (Junjie Liao, arXiv ancillary files)"
+    relationship: "independent"
+    url: "https://arxiv.org/src/2609.17027v1/anc"
+    note: "Authors' original Lean 4 formalization bundled as arXiv ancillary files with arXiv:2609.17027v1; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

@@ -56,6 +56,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/AxiomMath/dead-ends"
+    name: "AxiomMath/dead-ends (Lean 4 formalization by Evan Chen, Kenny Lau, Seewoo Lee, Ken Ono, Jujian Zhang et al.)"
+    relationship: "independent"
+    url: "https://github.com/AxiomMath/dead-ends"
+    note: "Authors' original Lean 4/Mathlib formalization (produced with AxiomProver) accompanying arXiv:2602.05095 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

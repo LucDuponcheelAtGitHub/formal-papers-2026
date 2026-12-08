@@ -37,6 +37,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/boonsuan/FerrersBound"
+    name: "boonsuan/FerrersBound (Lean 4 formalization by Boon Suan Ho)"
+    relationship: "independent"
+    url: "https://github.com/boonsuan/FerrersBound"
+    note: "Author's original Lean 4 / Mathlib formalization accompanying arXiv:2603.17997 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
