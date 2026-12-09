@@ -1,10 +1,14 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Borja Sierra Miranda, Yunsong Wang, Lukas Zenger, "Proof Theory for Non-Contingency Logic", arXiv:2609.38975, https://arxiv.org/abs/2609.38975.
-   Original paper copyright (c) 2026 the author(s), licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
-   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement
-   by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization; shared prerequisite from arXiv:2609.38975
+   imported by arxiv:2604.18403) from: Borja Sierra Miranda, Yunsong Wang, Lukas Zenger,
+   "Proof Theory for Non-Contingency Logic", arXiv:2609.38975,
+   https://arxiv.org/abs/2609.38975v1.
+   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
+   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement by
+   the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Basic.Rel
