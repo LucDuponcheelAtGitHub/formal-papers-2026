@@ -31,6 +31,10 @@ All declarations specific to this paper reside strictly inside `namespace Papers
 | `Papers.arxiv_2602_03500.TruncatedSMT` | Section 6 Theorem 6.2 (`theorem6.2`, `6f1`–`6f2`), Corollary 6.4 (`cor6.3`, `6f3`–`6f4`) | `tropShift_counting_diff_estimate`, `tropCasoratian_sub_diagShift_estimate`, `tropTruncatedSMT_estimate`, `tropTruncatedSMT_isLittleO`, `tropTruncatedSMT_one_estimate`, `tropTruncatedSMT_one_isLittleO` |
 | `Papers.arxiv_2602_03500.TruncatedSMTExamples` | Section 6 Example 6.3 and Corollary 6.4 sharpness example | `example63Curve`, `example63_simplified_rhs_fails`, `sharpness64Curve`, `sharpness64_hyperOrder`, `sharpness64_cor63_fails` |
 
+## Related formalizations
+
+- [https://github.com/czdg7tg2jk-crypto/nth-tropical-nevanlinna-formalization](https://github.com/czdg7tg2jk-crypto/nth-tropical-nevanlinna-formalization) — Independent Lean 4 formalization referencing arXiv:2602.03500.
+
 ## Verification
 
 Build and check the full paper umbrella and its supporting `PaperLib` module:

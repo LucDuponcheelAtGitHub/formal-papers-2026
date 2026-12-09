@@ -59,3 +59,7 @@ The paper refutes this conjecture in dimension $n = 8$:
 ## Formalization Notes
 
 **Paper:** Yair Lavi, *A counterexample to the Foregger–Sinkhorn tie-point conjecture*, `arXiv:2608.13025v1` (13 August 2026), https://arxiv.org/abs/2608.13025.
+
+## Related formalizations
+
+- [https://github.com/77ig/foregger-sinkhorn-tie-point-disproof](https://github.com/77ig/foregger-sinkhorn-tie-point-disproof) — Independent Lean 4 formalization (Disproof of the Foregger-Sinkhorn Tie-Point Conjecture in Dimension Eight) of arXiv:2608.13025.

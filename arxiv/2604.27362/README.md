@@ -51,3 +51,7 @@ In addition to all elementary inequalities of Sections 3--6 (including the paper
 - `Papers/arxiv_2604_27362/PolyaSzego.lean`: Lemma 1 (Hermite--Hadamard proof), classical $e < (1 + 1/n)^{n + 1/2}$ bound, Buchbinder--Feldman's loose bound, analytic Proposition 2, and Section 5 query contraction.
 - `Papers/arxiv_2604_27362/SharpBound.lean`: Lemma 3, Theorem 4 (upper bound and $O(\ell^{-4})$ asymptotic agreement), strict bijectivity of $\phi$, `ellStar`/`ellTilde`, Proposition 5 asymptotics and rounding note, constructive certificate, and Table 1 verifications.
 - `Papers/arxiv_2604_27362/SubmodularMatroid.lean`: Buchbinder--Feldman [BF24, Proposition 1.1], Propositions 2 and 5 on finite matroids and monotone submodular functions, and the non-degenerate joint-hypothesis witness.
+
+## Related formalizations
+
+- [https://github.com/daizisheng/bf24-note](https://github.com/daizisheng/bf24-note) — Independent Lean 4 formalization referencing arXiv:2604.27362.

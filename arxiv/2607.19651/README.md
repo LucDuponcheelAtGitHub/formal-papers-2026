@@ -138,3 +138,7 @@ which is disjoint from $\mathcal{C}^0$.
   - `Papers.arxiv_2607_19651.appendix_lemma2_nonvacuous`: verifies `appendixLemma2Counterexample.val ∈ stSet 3 4 0` with witness $r = 2/3, n = 1, a_0 = 1$.
   - `Papers.arxiv_2607_19651.appendix_lemma2_false`: proves under standard Lean axioms that the intersection of the $5$ greedy events with $\{\tilde{U}_5^{\beta,u} \notin \mathcal{C}^0\}$ has strictly positive probability for all $\beta \in \mathbb{R}$.
 - **Downstream completion**: The paper applies Lemma 20 only inside Appendix A (`Penafiel_Laxa_arxiv.tex:1120–1132`) to prove Proposition 7 (`Penafiel_Laxa_arxiv.tex:380–386`). In `GreedyDynamics.lean`, `Papers.arxiv_2607_19651.prop3` (and `prop3_2` in `BiasedGreedyDynamics.lean`) is proved directly and unconditionally from `appendix_lemma1` (`unbiasedLadder_greedy_closed` plus an `offColMax` descent analysis), so `prop3`, `prop4`, and all downstream concentration and metastability results hold without modification.
+
+## Related formalizations
+
+- [https://github.com/FelipePenafiel/social_network_lean](https://github.com/FelipePenafiel/social_network_lean) — Independent Lean 4 formalization referencing arXiv:2607.19651.

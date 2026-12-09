@@ -85,3 +85,7 @@ All declarations live strictly in `namespace Papers.arxiv_2608_30238` and are re
 | Theorem `thm:jetsaturation` | `no_second_useful_gate`, `jetsaturation_nonvacuous` |
 | Theorem `thm:main` | `mc_mul_four`, `mc_mul_frontier` |
 | Section 10 (`ρ_3(5)`, Conjecture `conj:multidefect`) | `threeDefectQuadraticCapacity`, `ThreeDefectBooleanEnvelopeConjecture`, `mc_mul_five_ge_thirteen_of_conjecture` |
+
+## Related formalizations
+
+- [https://github.com/GregoryMorse/unrestricted-boolean-mul](https://github.com/GregoryMorse/unrestricted-boolean-mul) — Independent Lean 4 formalization (Unrestricted Boolean multiplicative complexity of four-term polynomial multiplication) of arXiv:2608.30238.

@@ -48,3 +48,7 @@ All combinatorial, probabilistic (symmetric Lovász Local Lemma and Erdős–Lov
 | Section 4.1 | `fixed_r_erdos_lovasz_ratio_tendsto` | Standard Lean axioms |
 | Section 4.2, Equation (4.1) | `rZeroRate`, `rZeroRate_le_opt`, `rZeroRate_opt`, `rZeroRate_eq_opt_iff` | Standard Lean axioms |
 | Section 4.4 | `effective_main_theorem` | Standard + Baker–Harman–Pintz axiom |
+
+## Related formalizations
+
+- [https://github.com/jbaelaw/erdos190-lean](https://github.com/jbaelaw/erdos190-lean) — Independent Lean 4 formalization (Erdős Problem 190: every canonical N exceeds (Ck)^k for large k, and H(k)^{1/k}/k → ∞ under the existence hypothesis — a Lean 4 formalization of the qualitative statement of arXiv:2604.20588) of arXiv:2604.20588.

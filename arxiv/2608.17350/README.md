@@ -40,3 +40,7 @@ Planarity is modeled on canonical `SimpleGraph` carriers via topological planar 
 | Section 6 Sphere Splicing | `Papers/arxiv_2608_17350/AnnularSplice.lean` | Sphere rotation reflection and general 6-edge annular join preserving triangular `PlanarRotation`s |
 | Sections 1, 6, 7 | `Papers/arxiv_2608_17350/AnnularFamily.lean` | Family $M_k$, sphere-triangulation topology, $a(M_k) = 15k$, $\delta(M_k) = 5$, full degree histogram and $\Delta(M_k) = 9$, $\kappa(M_k) = 3$ and separating triangle $P_1$, Main Theorem, and disproof of the Albertson–Berman conjecture |
 | Paper Umbrella | `Papers/arxiv_2608_17350.lean` | Public re-export of all paper modules |
+
+## Related formalizations
+
+- [https://github.com/dcposch/albertson-berman-lean](https://github.com/dcposch/albertson-berman-lean) — Independent Lean 4 formalization referencing arXiv:2608.17350.

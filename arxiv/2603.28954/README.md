@@ -100,3 +100,7 @@ and `thm:conjunctive-compression`, and `2 ≤ k` in `lem:disjointgridcompression
 | Lemma `lem-dis-grid-unsat` | `main.tex:825-827` | `lem_disjunctive_grid_compression_unsat` |
 | Lemma `lem-dis-grid-sat` | `main.tex:834-837` | `lem_disjunctive_grid_compression_sat` |
 | Theorem `thm:disjunctive-compression` | `main.tex:213-215` | `thm_disjunctive_compression` |
+
+## Related formalizations
+
+- [https://github.com/kpcpark/two-cnf-amo-lower-bound](https://github.com/kpcpark/two-cnf-amo-lower-bound) — Independent Lean 4 formalization referencing arXiv:2603.28954.

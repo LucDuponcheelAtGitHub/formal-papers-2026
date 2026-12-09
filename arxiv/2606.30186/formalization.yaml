@@ -38,6 +38,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/0thernes/erdos-142-ten-frontiers"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization (Four 2026 Additive Combinatorics Theorems in Zero-Mathlib Lean 4: Sabatini Class-2 Baer Transfer, Csajbók–Nagy Cyclic 3-AP Saturation, Karingula–Lovett 4-AP Slice Rank, and Elsholtz–Roth Discrete Block Induction) of arXiv:2606.30186."
 
 automation:
   methods:

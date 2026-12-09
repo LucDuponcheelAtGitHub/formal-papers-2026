@@ -40,3 +40,7 @@ Lean 4 formalization of Philemon Urbain Mballa, *"A unified parametric approach 
 | [TauberianCounterexample.lean](Papers/arxiv_2602_20036/TauberianCounterexample.lean) | Section 3, Subsection 4 (`lines 717–722`) | `tauberian_o_one_div_sub_one_counterexample`, `tauberian_nonneg_hypotheses_nonvacuous` |
 | [NaturalDensity.lean](Papers/arxiv_2602_20036/NaturalDensity.lean) | Section 3, Subsections 4–5 (`lines 384, 588–590, 696–757`) | `tendsto_Icc_card_div_real_iff_hasAsymptoticDensity`, `hasAsymptoticDensity_oneModFourAllPrimesOneModFour_zero`, `hasZeroDensityIn_oneModFourAllPrimesOneModFour`, `hasAsymptoticDensity_mod_four_eq_one`, `hasAsymptoticDensity_mod_four_ne_one`, `hasAsymptoticDensity_oneModFourHasThreeModFourPrime`, `hasFullDensityIn_oneModFourHasThreeModFourPrime`, `hasAsymptoticDensity_hasSymmetricEgyptianThreeSol`, `hasAsymptoticDensity_hasThreeTermEgyptianRep_four`, `hasAsymptoticDensity_isErdosStrausSolution`, `hasFullDensityIn_erdosStraus` |
 | [../arxiv-2602.20036.lean](Papers/arxiv_2602_20036/) | Top-level export | Re-exports all six modules in `namespace Papers.arxiv_2602_20036` |
+
+## Related formalizations
+
+- [https://github.com/PhilemonMballa/erdos-straus-parametric-lean4](https://github.com/PhilemonMballa/erdos-straus-parametric-lean4) — Independent Lean 4 formalization referencing arXiv:2602.20036.

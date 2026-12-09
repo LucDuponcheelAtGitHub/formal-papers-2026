@@ -36,6 +36,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/cslib-community/cslib-frontier"
     relationship: "builds-on"
+  - id: "https://github.com/sragavan99/lean-unclonable-enc-paulis"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization referencing arXiv:2607.21811."
 
 automation:
   methods:

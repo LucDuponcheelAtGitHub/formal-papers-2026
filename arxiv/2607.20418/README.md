@@ -80,3 +80,7 @@ with `Cslib.Privacy.HammingAdjacent` and accompanied by concrete non-vacuity wit
   - `Real.tanh_le_self`, `Real.tanh_half_eq_exp_sub_one_div` (`CslibFrontier.Foundations.Analysis.SpecialFunctions.Hyperbolic`)
 - **Probability, Hamming distance & analysis (`Mathlib`)**:
   - `PMF`, `PMF.ofFintype`, `PMF.map`, `PMF.pure`, `hammingDist`, `Real.inner_le_Lp_mul_Lq_of_nonneg`, `convexOn_rpow`, `strictConcaveOn_log_Ioi`, `Real.exp_one_gt_d9`, `Real.exp_one_lt_d9`, `Real.log_two_gt_d9`.
+
+## Related formalizations
+
+- [https://doi.org/10.5281/zenodo.21836931](https://doi.org/10.5281/zenodo.21836931) — Independent Lean artifact on Zenodo (Lean 4 Artifact for Pure-DP Statistical Query Release at the Conjectured Square-Root Rate) related to arXiv:2607.20418.

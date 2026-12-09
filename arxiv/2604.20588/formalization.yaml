@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -32,6 +33,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/jbaelaw/erdos190-lean"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization (Erdős Problem 190: every canonical N exceeds (Ck)^k for large k, and H(k)^{1/k}/k → ∞ under the existence hypothesis — a Lean 4 formalization of the qualitative statement of arXiv:2604.20588) of arXiv:2604.20588."
 
 automation:
   methods:
@@ -41,10 +45,10 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    - PaperLib.Nat.baker_harman_pintz_short_interval_primes
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+    - "PaperLib.Nat.baker_harman_pintz_short_interval_primes"
   sorry_count: 0
   sorry_in_definitions: 0
 

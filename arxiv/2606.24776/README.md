@@ -40,3 +40,7 @@ This formalization covers all definitions, lemmas, claims, and theorems in `unif
 | `Papers/arxiv_2606_24776/Certificate.lean` | Five-case missing-trace certificate, `finDisproofFamily` | Section 2 (`claim:main-certificate`) |
 | `Papers/arxiv_2606_24776/MainTheorem.lean` | Lower bound, conjecture refutation, `Fin 10` witness | Section 1 (`thm:main`, `conj:witness`), Section 2 |
 | `## Formalization Notes` | Formalization notes and formalization notes | — |
+
+## Related formalizations
+
+- [https://github.com/iiis-lean/UniformMissingTraceFamily](https://github.com/iiis-lean/UniformMissingTraceFamily) — Independent Lean 4 formalization referencing arXiv:2606.24776.

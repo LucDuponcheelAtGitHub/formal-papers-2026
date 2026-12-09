@@ -53,3 +53,7 @@ All definitions, intermediate lemmas, remarks, theorems, and propositions in the
 | Parametric transversality & convex-hull finiteness | `counterexample.tex:312–325` | `surjective_fderiv_electricField_prod`, `ae_hasNondegenerateCriticalPointsOn_coulombPotential`, `coulombPotential_crit_mem_convexHull`, `coulombPotential_crit_finite_of_morse`, `exists_morse_charge_perturbation` |
 | Remark 3 (and Equation (2)) | `counterexample.tex:327–341` | `exists_analyticOnNhd_rescaled_pair_expansion`, `axialPotentialWith_cK_tendsto_zero_off_zero`, `remark_three_iteration_step`, `exists_iterated_configuration` |
 | Proposition 1 | `counterexample.tex:343–347` | `proposition_one`, `proposition_one_asymptotic_ratio` |
+
+## Related formalizations
+
+- [https://github.com/yooeonwoo/maxwell-conjecture-lean](https://github.com/yooeonwoo/maxwell-conjecture-lean) — Independent Lean 4 formalization referencing arXiv:2607.27197.

@@ -68,3 +68,7 @@ Wang disproves this conjecture by establishing:
 | Section 3 (, Lemmas 3.1–3.3) & Section 4 (, Lemmas 4.1–4.3) | `Papers.arxiv_2609_25101.PrincipalBlocks` | `gridBlock`, `gridCloneSet`, `gridCloneFamily`, `gridCloneSet_injective`, `card_and_coordFreq_gridCloneFamily`, `card_image_gridCloneSet_union_powerset_eq_and_le`, `ExtGround`, `principalClass`, `principalUnion`, `classMultiUnion`, `principalClass_emptyFree_supClosed_card`, `card_coordSlice_principalUnion_real`, `card_classMultiUnion_real` |
 | Section 5 (, Lemmas 5.1–5.6) | `Papers.arxiv_2609_25101.ExtensionCount` | `completedExtension`, `mem_completedExtension_iff_normalForm`, `le_card_completedExtension_real`, `card_oneClassOldFamily_real_le`, `card_multiClassOldFamily_real_le`, `extensionRemainder_real_le`, `coordFreq_rareExtension_le`, `exists_rareCoord_extension`, `card_rareExtGround` |
 | Section 6 & Theorems 1.3–1.4 (, Lemmas 6.1–6.3, , ) | `Papers.arxiv_2609_25101.IteratedChain` | `extendChain`, `extendLabeling`, `isGenerationLabeling_extendLabeling`, `IteratedGround`, `card_iteratedGround_succ`, `exists_nested_unionClosed_chain_isGenerationLabeling`, `exists_isAdmissibleWeight_maxWeightCoordFreq_le`, `exists_isAdmissibleWeight_maxWeightCoordFreq_lt`, `exists_nat_isAdmissibleWeight_maxWeightCoordFreq_lt`, `not_weightedUnionSetConjecture` |
+
+## Related formalizations
+
+- [https://github.com/viftode4/weighted-union-set-lean](https://github.com/viftode4/weighted-union-set-lean) — Independent Lean 4 formalization (The weighted union-set conjecture is false) of arXiv:2609.25101.

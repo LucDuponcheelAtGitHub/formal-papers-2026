@@ -37,6 +37,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/cslib-community/cslib-frontier"
     relationship: "builds-on"
+  - id: "https://github.com/GregoryMorse/unrestricted-boolean-mul"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization (Unrestricted Boolean multiplicative complexity of four-term polynomial multiplication) of arXiv:2608.30238."
 
 automation:
   methods:

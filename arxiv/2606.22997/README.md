@@ -41,3 +41,4 @@ lake exe module-system 'Papers.arxiv_2606_22997'
 ## Related formalizations
 
 - **Companion Lean formalization (Dakai Guo, Ruichen Qiu, Yichuan Cao et al.)** ([https://github.com/guodk/formal-conjectures](https://github.com/guodk/formal-conjectures)) — Original Lean formalization referenced in arXiv:2606.22997; this Lean 4 package is an independent AI-generated formalization from the paper.
+- [https://github.com/MechMath/binomial-gcd](https://github.com/MechMath/binomial-gcd) — Independent Lean 4 formalization referencing arXiv:2606.22997.

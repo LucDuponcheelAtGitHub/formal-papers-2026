@@ -42,3 +42,7 @@ Every compiled definition, lemma, proposition, theorem, corollary, and worked ex
 - **Section 4 (`eq:lambda`, `lem:orderbound`, `lem:lambdabound`, `cor:primeonly`, `eq:mu`, Theorem `Explicit cycle counts`, Corollaries (i)–(ii), `ex:orderbound`)**: `CycleCombinatorics.lean` and `CycleLengths.lean` (`permCycleCount_sym2Perm`, `projOrderTwo`, `lem_orderbound`, `lem_lambdabound`, `cor_primeonly`, `mu`, `thm_explicit_cycle_counts`, `cor_gt_17_two_cycles`, `cor_unique_cycle_iff`, `ex_orderbound_nine`, `ex_orderbound_eleven`).
 - **Section 1.3 & Section 5 (`cor:length`, `cor:primecriterion`, base-5 remark, `ex:counting`)**: `CycleLengths.lean` (`cor_length`, `cor_primecriterion`, `maxTerminalCycleLen_base_five`, `ex_counting_seven`, `ex_counting_eleven`).
 - **Section 1.1 (`ex:main-examples` for $B = 7, 9, 11, 17$)**: `Examples.lean` (`ex_base7`, `ex_base11`, `ex_base9`, `ex_base17`).
+
+## Related formalizations
+
+- [https://github.com/AxiomMath/kaprekar4](https://github.com/AxiomMath/kaprekar4) — Independent Lean 4 formalization (Kaprekar4) of arXiv:2606.20439.

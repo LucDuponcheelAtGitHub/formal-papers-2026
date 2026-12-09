@@ -43,3 +43,4 @@ All Lean declarations reside in namespace `Papers.arxiv_2607_08656.CantorFourier
 ## Related formalizations
 
 - **jaumededios/Cantor_Measure_Frames (Lean 4 formalization by Jaume de Dios Pont, Lukas Liehr, and Mitchell A. Taylor)** ([https://github.com/jaumededios/Cantor_Measure_Frames](https://github.com/jaumededios/Cantor_Measure_Frames)) — Authors' original Lean 4/Mathlib formalization accompanying arXiv:2607.08656 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.
+- [https://github.com/jaumededios/cantor-frames-palomar](https://github.com/jaumededios/cantor-frames-palomar) — Independent Lean 4 formalization (Cantor measures with odd base do not admit Fourier frames) of arXiv:2607.08656.

@@ -38,3 +38,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of the paper *Unimodality of I
 | [`FourierCLT.lean`](Papers/arxiv_2609_20961/FourierCLT.lean) | §6.2 (`eq:standardized-fourier`) | `charFun_standardizedSizeLaw_eq`, `exists_uniform_compact_charFun_convergence`, `exists_standardized_charFun_gaussian_bound` |
 | [`Curvature.lean`](Papers/arxiv_2609_20961/Curvature.lean) | §6.2 (`prop:curvature`, `eq:curvature-limit`, `eq:mean-lc`) | `lattice_fourier_inversion_second_diff`, `exists_curvature_limit`, `exists_mean_interval_logConcave` |
 | [`MainResults.lean`](Papers/arxiv_2609_20961/MainResults.lean) | §1, §7, §8 (`thm:central`, `thm:main`), non-vacuity witnesses | `central_logConcave`, `forest_indepSeq_unimodal`, `exists_large_forest_witness`, `exists_large_tree_unimodal_witness` |
+
+## Related formalizations
+
+- [https://github.com/junwei-lu/Erdos_993_Tree_Independent_Set_Unimodality](https://github.com/junwei-lu/Erdos_993_Tree_Independent_Set_Unimodality) — Independent Lean 4 formalization referencing arXiv:2609.20961.

@@ -116,3 +116,7 @@ $|\mathcal{D}_k(F)| \ge \gamma n$, allowing a union bound over $\mathcal{F}$ to 
 | [`Varnavides.lean`](Papers/arxiv_2610_18859/Varnavides.lean) | Sec. 2, Theorem 2.1 & $k = 1$ boundary witness | `varnavides`, `varnavides_arithProgHypergraph`, `not_varnavides_one`, `card_arithProgsIn_two`, `varnavides_two_explicit`, `exists_dense_subset_arithProgsIn_ge` |
 | [`ArithmeticKakeya.lean`](Papers/arxiv_2610_18859/ArithmeticKakeya.lean) | Sec. 2, Theorem 2.2 & Section 5 base-$Q$ construction | `log_log_pos_of_three_le`, `card_image_sq_add_mul_zmod_le`, `exists_modular_kakeya_block`, `green_ruzsa_arithmetic_kakeya_explicit`, `green_ruzsa_arithmetic_kakeya`, `green_ruzsa_arithmetic_kakeya_diffFinset` |
 | [`Main.lean`](Papers/arxiv_2610_18859/Main.lean) | Sec. 1, Theorem 1.1, Lemma 1.2, Eqs. (1)–(2) & Sec. 2 proof of Lemma 1.2 | `fingerprints`, `fingerprints_explicit`, `fingerprints_diffSet`, `avoidsRandomDiffs_union_bound`, `prob_arithProgDiffSet_inter_eq_empty`, `prob_arithProgDiffSet_inter_eq_empty_le`, `szemeredi_random_differences_bound`, `szemeredi_random_differences`, `szemeredi_random_differences_hypergraph`, `exists_sparse_threshold_prob_seq`, `szemeredi_random_differences_nonvacuous` |
+
+## Related formalizations
+
+- [https://github.com/gdahia/SzemerediWithRandomDifferences](https://github.com/gdahia/SzemerediWithRandomDifferences) — Independent Lean 4 formalization referencing arXiv:2610.18859.

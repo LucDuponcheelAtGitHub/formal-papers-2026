@@ -38,6 +38,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/cslib-community/cslib-frontier"
     relationship: "builds-on"
+  - id: "https://github.com/daizisheng/bf24-note"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization referencing arXiv:2604.27362."
 
 automation:
   methods:

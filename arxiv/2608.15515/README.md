@@ -55,3 +55,7 @@ proved with the explicit universal constant `mainWeakTypeConst = 620000`. All de
 - `BandContraction.lean`, `BandLayerBounds.lean`: band-contraction inequality (`lem:band-contraction-summary`), $\theta$-averaged active discrepancy layer decomposition, and inactive starting-band reciprocal-martingale tail bounds.
 - `FixedBandEstimate.lean`: lower-order absorption for $\ell \ge 64 K_a^2$, recurrence closure, small-$\ell$ estimate, and Proposition `prop:fixed-band`.
 - `MainTheorem.lean`: level-set band decomposition, $v \uparrow u$ and $\varepsilon \downarrow 0$ limit arguments, Theorem `thm:main`, and the $n = 2$ non-vacuity witness.
+
+## Related formalizations
+
+- [https://github.com/junwei-lu/TalagrandConvolutionConjecture](https://github.com/junwei-lu/TalagrandConvolutionConjecture) — Independent Lean 4 formalization referencing arXiv:2608.15515.
