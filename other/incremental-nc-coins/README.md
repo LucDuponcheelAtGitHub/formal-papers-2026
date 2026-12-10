@@ -6,9 +6,10 @@ non-empty `(n,q)`-queens solutions for `1 ≤ q ≤ n`* on top of
 
 ## Source & Attribution
 
-- **Authors:** Marc Duponcheel and Luc Duponcheel (2026)
+- **Authors:** Luc Duponcheel and Marc Duponcheel (2026)
 - **Companion repository:** <https://github.com/LucDuponcheelAtGitHub/incremental-nc-coins-paper>
 - **Palomar Lean repository:** <https://github.com/LucDuponcheelAtGitHub/incremental-nc-coins>
+- **Original Lean repository** <https://github.com/NofanTasi/incremental-nc-coins-problem>
 - **License:** Apache-2.0
 
 ## Structure
