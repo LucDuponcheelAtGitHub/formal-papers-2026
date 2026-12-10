@@ -50,5 +50,8 @@ status:
   sorry_count: 0
   sorry_in_definitions: 0
 
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
 review:
   status: "agent-reviewed"
