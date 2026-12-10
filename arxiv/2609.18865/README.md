@@ -52,3 +52,7 @@ The formalization establishes that in the four-input, binary-output bipartite Be
 | [`RussellTwoProj.lean`](Papers/arxiv_2609_18865/RussellTwoProj.lean) | Two-projection functional calculus envelope and endpoint inequalities |  |
 | [`RussellThreeInput.lean`](Papers/arxiv_2609_18865/RussellThreeInput.lean) | Unconditional synchronous 3-input collapse `C_q = C_{qa} = C_{qc}` and semialgebraicity (`n ≤ 3`) |  |
 | [`Obstructions.lean`](Papers/arxiv_2609_18865/Obstructions.lean) | Nonsemialgebraicity, failure of semianalyticity, no finite lifts, tail intervals, thresholds | , , , , ,  |
+
+## Related formalizations
+
+- [https://github.com/liuchliuch/nonsemialgebraic-quantum-behaviors-lean](https://github.com/liuchliuch/nonsemialgebraic-quantum-behaviors-lean) — Independent Lean 4 formalization referencing arXiv:2609.18865.

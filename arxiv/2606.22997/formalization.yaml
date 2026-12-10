@@ -44,6 +44,9 @@ related_formalizations:
     relationship: "independent"
     url: "https://github.com/guodk/formal-conjectures"
     note: "Original Lean formalization referenced in arXiv:2606.22997; this Lean 4 package is an independent AI-generated formalization from the paper."
+  - id: "https://github.com/MechMath/binomial-gcd"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization referencing arXiv:2606.22997."
 
 automation:
   methods:

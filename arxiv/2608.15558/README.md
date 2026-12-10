@@ -44,3 +44,7 @@ Every compiled definition, intermediate lemma, proposition, theorem, corollary, 
 | `Papers.arxiv_2608_15558.P4Scalar` | Section 4 rational optimization of `Φ(z, s)` and `f(s)` at `s₀`, links to `tangZhangRoot 4 2` |
 | `Papers.arxiv_2608_15558.P4` | Unitary polar factorization, noncommutative trace bounds, `thm:p4`, sharpness, direct-sum extremals |
 | `Papers.arxiv_2608_15558` | Root module re-exporting all formalization modules |
+
+## Related formalizations
+
+- [https://github.com/77ig/tang-zhang-schatten-disproof](https://github.com/77ig/tang-zhang-schatten-disproof) — Independent Lean 4 formalization (Disproof of the Tang-Zhang Schatten p = 3/2 Norm Conjecture) of arXiv:2608.15558.

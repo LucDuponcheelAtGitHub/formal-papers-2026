@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -39,6 +40,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/77ig/tang-zhang-schatten-disproof"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization (Disproof of the Tang-Zhang Schatten p = 3/2 Norm Conjecture) of arXiv:2608.15558."
 
 automation:
   methods:

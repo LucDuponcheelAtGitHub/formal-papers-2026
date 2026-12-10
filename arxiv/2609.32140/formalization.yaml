@@ -40,6 +40,9 @@ related_formalizations:
     relationship: "independent"
     url: "https://arxiv.org/src/2609.32140v1/anc"
     note: "Authors' original Lean 4 formalization bundled as arXiv ancillary files with arXiv:2609.32140v1; this Lean 4 package is an independent AI-generated formalization from the paper."
+  - id: "https://github.com/daizisheng/erdos-306"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization referencing arXiv:2609.32140."
 
 automation:
   methods:

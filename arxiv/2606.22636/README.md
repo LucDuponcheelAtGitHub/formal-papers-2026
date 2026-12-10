@@ -46,3 +46,7 @@ Complete, `sorry`-free Lean 4 formalization of Weibo Fu, Qian Qin, and Guanyang 
 ## Formalization Notes
 
 None.
+
+## Related formalizations
+
+- [https://github.com/guanyangwang/ktv-swap-lean-comparator](https://github.com/guanyangwang/ktv-swap-lean-comparator) — Independent Lean 4 formalization (KTV Swap Chain Comparator) of arXiv:2606.22636.

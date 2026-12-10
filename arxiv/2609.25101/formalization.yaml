@@ -34,6 +34,9 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/viftode4/weighted-union-set-lean"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization (The weighted union-set conjecture is false) of arXiv:2609.25101."
 
 automation:
   methods:

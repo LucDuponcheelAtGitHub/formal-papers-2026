@@ -39,3 +39,7 @@ A supporting paper-independent Euclidean Lipschitz bound for `Finset.univ.softma
 | Section 3, Appendix B (`def:profile`, `prop:beta_bound`) | [`DifficultyProfile.lean`](Papers/arxiv_2605_17153/DifficultyProfile.lean) | `mHatMin`, `ibpRelativeGap`, `slopeOscillation`, `unstableFraction`, `affCoverNumber`, `localClarkeLipschitz`, `aTauStar`, `aTauEmpirical`, `effectiveGradDim`, `difficultyProfile`, `smoothAffineCoverBound`, `smoothAffineCoverBound_piLp`, `difficultyProfile_joint_witness` |
 | Root umbrella export | [`../arxiv-2605.17153.lean`](Papers/arxiv_2605_17153/) | Imports and exports all six `Papers.arxiv_2605_17153` submodules |
 | Source discrepancy notes | [Formalization Notes](#formalization-notes) | `None.` (no mathematical errata identified in `arXiv:2605.17153v1`) |
+
+## Related formalizations
+
+- [https://github.com/AIQ-Kitware/aiq-veristressgt-formalization](https://github.com/AIQ-Kitware/aiq-veristressgt-formalization) — Independent Lean 4 formalization (AIQ VeriStressGT formalization: robustness-certificate libraries for the UCLA TA1 thread) of arXiv:2605.17153.

@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -29,6 +30,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/77ig/foregger-sinkhorn-tie-point-disproof"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization (Disproof of the Foregger-Sinkhorn Tie-Point Conjecture in Dimension Eight) of arXiv:2608.13025."
 
 automation:
   methods:

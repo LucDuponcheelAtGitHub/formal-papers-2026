@@ -34,6 +34,9 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/iiis-lean/UniformMissingTraceFamily"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization referencing arXiv:2606.24776."
 
 automation:
   methods:

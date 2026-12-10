@@ -32,6 +32,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/cslib-community/cslib-frontier"
     relationship: "builds-on"
+  - id: "https://doi.org/10.5281/zenodo.21836931"
+    relationship: "independent"
+    note: "Independent Lean artifact on Zenodo (Lean 4 Artifact for Pure-DP Statistical Query Release at the Conjectured Square-Root Rate) related to arXiv:2607.20418."
 
 automation:
   methods:

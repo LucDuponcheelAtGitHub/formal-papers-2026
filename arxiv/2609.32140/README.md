@@ -47,3 +47,4 @@ for sufficiently large $x$ from Ramanujan's prime-counting inequality. Our forma
 ## Related formalizations
 
 - **Companion Lean 4 formalization (Shisheng Li, arXiv ancillary files)** ([https://arxiv.org/src/2609.32140v1/anc](https://arxiv.org/src/2609.32140v1/anc)) — Authors' original Lean 4 formalization bundled as arXiv ancillary files with arXiv:2609.32140v1; this Lean 4 package is an independent AI-generated formalization from the paper.
+- [https://github.com/daizisheng/erdos-306](https://github.com/daizisheng/erdos-306) — Independent Lean 4 formalization referencing arXiv:2609.32140.

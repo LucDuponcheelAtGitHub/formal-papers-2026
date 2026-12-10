@@ -50,3 +50,7 @@ This formalization covers all definitions, lemmas, theorems, corollaries, and st
 | §4 (`thm:horizon`, `thm:onehorizon`, `cor:bothhorizon`) & App. A | `Papers.arxiv_2609_09431.Horizon` | `Dynamics.Rule30.sharp_zero_horizon`, `Dynamics.Rule30.sharp_one_horizon`, `Dynamics.Rule30.sharp_both_horizon`, `Dynamics.Rule30.appendix_table_values` |
 | §5 (Prescribed traces & `H(2, w) ≥ w`) | `Papers.arxiv_2609_09431.Conclusion` | `Dynamics.Rule30.existsUnique_of_prescribed_trace`, `Dynamics.Rule30.periodTwo_horizon_ge` |
 | Paper umbrella | `Papers.arxiv_2609_09431` | Re-exports all modules above |
+
+## Related formalizations
+
+- [https://github.com/keithadler/rule30-constant-column-lean](https://github.com/keithadler/rule30-constant-column-lean) — Independent Lean 4 formalization referencing arXiv:2609.09431.

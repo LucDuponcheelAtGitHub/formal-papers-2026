@@ -54,6 +54,10 @@ None.
 | [`Papers/arxiv_2606_15394/PerronFrobenius.lean`](Papers/arxiv_2606_15394/PerronFrobenius.lean) | Sections 5, 6, 8: unconditional sign pattern of $M_n^h$, Theorem 5.1 (`th:PF`), Lemma 5.2 (`comparison`), Lemma 6.1 (`lem:primitive-Mnh`), Theorem 2.4 (`th:primitive`), Theorem 2.5 (`th:Mono`), and Corollary 2.6 ($\lim \rho_n^h \le 9.7225 \sup h$). |
 | [`Papers/arxiv_2606_15394/DominantZeros.lean`](Papers/arxiv_2606_15394/DominantZeros.lean) | Sections 2, 7, 9.2: Theorem 2.1 (`th:Darcais`), D'Arcais Euler product, Volterra--Eisenstein $E_2$ formal and analytic identities, Corollary 2.2 (`NO` for all $n \ge 1$), and relative spectral gap $\Delta_n^h > 0$. |
 
+## Related formalizations
+
+- [https://github.com/AxiomMath/challenge_3](https://github.com/AxiomMath/challenge_3) — Independent Lean 4 formalization (Challenge_3) of arXiv:2606.15394.
+
 ## Verification
 
 Built cleanly against Lean `v4.36.0` (`lake build`).

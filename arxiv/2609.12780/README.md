@@ -35,6 +35,10 @@ The construction proceeds in four stages:
 | Iterated safe prefixes $P^{(n)}$, explicit computable permutations of $\mathbb{N}$ and $\mathbb{N}^+$, initial 11-term benchmarks, and Main Theorem (lines 71–80, 318–354) | `Papers/arxiv_2609_12780/FourAPFreePerm.lean` | `Nat.fourAPFreePrefix`, `Nat.fourAPFreePerm`, `Nat.isFourAPFreeNat_fourAPFreePerm`, `Nat.fourAPFreePrefix_five`, `PNat.fourAPFreePerm`, `PNat.isFourAPFreePNat_fourAPFreePerm`, `PNat.map_val_fourAPFreePerm_range_eleven`, `PNat.exists_isFourAPFreePNat`, `PNat.exists_perm_no_fourAP_subsequence`, `PNat.exists_perm_no_fourAP_strictMono` |
 | Paper umbrella | `Papers/arxiv_2609_12780.lean` | Re-exports all four modules above |
 
+## Related formalizations
+
+- [https://github.com/boonsuan/4ap](https://github.com/boonsuan/4ap) — Independent Lean 4 formalization referencing arXiv:2609.12780.
+
 ## Verification
 
 To build and verify this formalization from the repository root:

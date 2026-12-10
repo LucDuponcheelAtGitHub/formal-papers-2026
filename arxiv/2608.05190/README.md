@@ -59,3 +59,7 @@ All definitions, propositions, lemmas, theorems, examples, and tables from Secti
 | `Papers/arxiv_2608_05190/StarGraphs.lean` | Section 4: star-graph degree and isomorphism uniqueness (`starGraph_unique_iso`, Definition 11), lower bound, shuttle upper bound, asymptotic `IsBigO` bounds, and exact equality for $t \ge \lceil n / 2 \rceil$ (Theorem 13). |
 | `Papers/arxiv_2608_05190/StarGraphsFloorSums.lean` | Section 4: specializations of Theorem 13 (`starMinTime_one_le_minCrossingTime_two`), partial floor-sum identities (`sum_floor_div_two_mul`, `sum_floor_div_four`), and Figure 7 table (`fig7_star_table`). |
 | `Papers/arxiv_2608_05190.lean` | Top-level umbrella re-exporting all modules of the formalization. |
+
+## Related formalizations
+
+- [https://github.com/WenVil/bridge-and-torch-generalizations](https://github.com/WenVil/bridge-and-torch-generalizations) — Independent Lean 4 formalization referencing arXiv:2608.05190.

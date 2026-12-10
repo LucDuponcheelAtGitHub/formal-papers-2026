@@ -33,3 +33,7 @@ This Lean 4 formalization covers all definitions, lemmas, propositions, theorems
 - [`PaperLib/Geometry/Sphere/CoveringRadius.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Geometry/Sphere/CoveringRadius.lean) — Angular distance, spherical covering radius, cosine covering radius, and optimal $m$-point spherical covering radius $\rho_{\mathrm{sph}}(n, m)$.
 - [`PaperLib/Geometry/Sphere/CircleCovering.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Geometry/Sphere/CircleCovering.lean) — Great-circle parametrization of $\mathbb{S}^1$, sharp $\pi / |C|$ covering lower bound, regular $m$-gon rigidity, and $\rho_{\mathrm{sph}}(2, m) = \pi / m$.
 - [`PaperLib/Geometry/Sphere/WynerCovering.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Geometry/Sphere/WynerCovering.lean) — Spherical cap covering numbers $M_c(n, \theta)$, uniform sphere Beta slice cap measure asymptotics, Wyner's theorem $\log M_c(n, \theta) / n \to -\log(\sin\theta)$, and exponential covering-radius upper bounds.
+
+## Related formalizations
+
+- [https://github.com/bardia01/Direction-Preserving-Number-Representations](https://github.com/bardia01/Direction-Preserving-Number-Representations) — Independent Lean 4 formalization referencing arXiv:2605.07662.

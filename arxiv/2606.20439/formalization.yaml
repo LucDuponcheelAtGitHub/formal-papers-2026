@@ -39,6 +39,9 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/AxiomMath/kaprekar4"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization (Kaprekar4) of arXiv:2606.20439."
 
 automation:
   methods:

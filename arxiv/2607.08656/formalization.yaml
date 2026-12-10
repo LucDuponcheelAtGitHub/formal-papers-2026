@@ -45,6 +45,9 @@ related_formalizations:
     relationship: "independent"
     url: "https://github.com/jaumededios/Cantor_Measure_Frames"
     note: "Authors' original Lean 4/Mathlib formalization accompanying arXiv:2607.08656 (2026); this Lean 4 package is an independent AI-generated formalization from the paper."
+  - id: "https://github.com/jaumededios/cantor-frames-palomar"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization (Cantor measures with odd base do not admit Fourier frames) of arXiv:2607.08656."
 
 automation:
   methods:

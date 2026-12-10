@@ -100,3 +100,7 @@ standard Lean axioms. Theorem B (`scsOrder_eq_scs_cyclicSquare`, `scsOrder_eq_sq
 | [`MainTheorems.lean`](Papers/arxiv_2610_18199/MainTheorems.lean) | 663 | Theorems A & B, section threshold/example verifications (Sections 8–11). |
 | [`Papers/arxiv_2610_18199.lean`](Papers/arxiv_2610_18199/) | 130 | Public umbrella exporting all six modules with source index. |
 | **Total** | **3,619** | Six implementation modules plus umbrella `Papers/arxiv_2610_18199.lean`. |
+
+## Related formalizations
+
+- [https://github.com/RichardBean/latin-quarter-lean](https://github.com/RichardBean/latin-quarter-lean) — Independent Lean 4 formalization referencing arXiv:2610.18199.

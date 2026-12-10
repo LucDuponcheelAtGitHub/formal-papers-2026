@@ -91,3 +91,4 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Related formalizations
 
 - **Companion Lean formalization (Elena Caviglia, Luca Mesiti, Tim Van der Linden)** ([https://github.com/tvdlinde/snake-lean](https://github.com/tvdlinde/snake-lean)) — Original Lean formalization referenced in arXiv:2609.06428; this Lean 4 package is an independent AI-generated formalization from the paper.
+- [https://doi.org/10.5281/zenodo.24742089](https://doi.org/10.5281/zenodo.24742089) — Independent Lean artifact on Zenodo (A two-categorical Snake Lemma: Lean 4 formalisation) related to arXiv:2609.06428.

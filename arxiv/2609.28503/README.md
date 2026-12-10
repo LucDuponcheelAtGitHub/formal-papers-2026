@@ -62,3 +62,7 @@ This package formalizes all definitions, lemmas, propositions, theorems, and cor
 ## Formalization Notes
 
 None.
+
+## Related formalizations
+
+- [https://github.com/PeaBrane/negative-riesz-lean](https://github.com/PeaBrane/negative-riesz-lean) — Independent Lean 4 formalization referencing arXiv:2609.28503.

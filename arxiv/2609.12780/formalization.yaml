@@ -34,6 +34,9 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/boonsuan/4ap"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization referencing arXiv:2609.12780."
 
 automation:
   methods:

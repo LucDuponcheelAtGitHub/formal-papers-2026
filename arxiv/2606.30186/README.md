@@ -31,3 +31,7 @@ Weil's bound for polynomial character sums of the quadratic character over odd-c
 - `Papers/arxiv_2606_30186/QuadraticGraph.lean`: Endpoint-midpoint complete $3$-AP-free sets, the Cartesian product saturation lemma, the quadratic graph criterion, and the subfield quadratic graph construction producing endpoint-midpoint complete subsets of $\mathbb{F}_p^{k(2L+1)}$ of size $p^{k(L+1)}$.
 - `Papers/arxiv_2606_30186/VectorSpace.lean`: Odd-order counting lower bound for complete $3$-AP-free sets, inductive dimension-padding construction, and Theorem 1.3 / Theorem 4.5: for every odd prime $p$ and $\varepsilon > 0$, $a(3\text{-}\mathrm{AP}, \mathbb{F}_p^n) \le C_{p,\varepsilon}\, n^{1+\varepsilon}\, p^{n/2}$ for all $n \ge 1$, together with the two-sided asymptotic $a(3\text{-}\mathrm{AP}, \mathbb{F}_p^n) = p^{n/2 + o(n)}$.
 - `Papers/arxiv_2606_30186.lean`: Top-level umbrella module re-exporting all five paper modules.
+
+## Related formalizations
+
+- [https://github.com/0thernes/erdos-142-ten-frontiers](https://github.com/0thernes/erdos-142-ten-frontiers) — Independent Lean 4 formalization (Four 2026 Additive Combinatorics Theorems in Zero-Mathlib Lean 4: Sabatini Class-2 Baer Transfer, Csajbók–Nagy Cyclic 3-AP Saturation, Karingula–Lovett 4-AP Slice Rank, and Elsholtz–Roth Discrete Block Induction) of arXiv:2606.30186.

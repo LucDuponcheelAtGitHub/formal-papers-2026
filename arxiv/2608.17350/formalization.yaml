@@ -36,6 +36,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/dcposch/albertson-berman-lean"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization referencing arXiv:2608.17350."
 
 automation:
   methods:

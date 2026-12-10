@@ -81,3 +81,7 @@ and single-qubit factorization claims of Main Theorem 1 are formalized in
   `O(n)` Turing/RAM runtime is left as an informal remark matching the paper's scope.
 - **Slight generalization in Theorem 6.2 (`separator_bound`)**: The formalized statement holds for
   any real `γ` provided `δ > 0`, subsuming the paper's `δ, γ > 0` hypothesis.
+
+## Related formalizations
+
+- [https://github.com/sragavan99/lean-unclonable-enc-paulis](https://github.com/sragavan99/lean-unclonable-enc-paulis) — Independent Lean 4 formalization referencing arXiv:2607.21811.

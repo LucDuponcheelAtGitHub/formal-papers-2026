@@ -48,3 +48,7 @@ Every formalizable definition, lemma, proposition, theorem, corollary, and quant
 | Section 3: The halved flag construction ($H_{k, q}$, Proposition 3.1, Remark 3.2) | `FlagCounting.lean`, `HalvedFlagMetric.lean`, `PrimeAsymptotics.lean`, `MooreAsymptotics.lean` |
 | Section 4: The edge version ($B(H)$, Lemma 4.1, Proof of Corollary 1.2) | `ExtremalBounds.lean`, `MooreAsymptotics.lean` |
 | Umbrella export | `Papers/arxiv_2608_03965.lean` |
+
+## Related formalizations
+
+- [https://github.com/woutercvb/wewantmoore](https://github.com/woutercvb/wewantmoore) — Independent Lean 4 formalization referencing arXiv:2608.03965.

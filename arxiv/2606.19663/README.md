@@ -34,6 +34,10 @@ Every mathematical definition, linear program, primal/dual certificate, table ve
 | Section 2: Table 2, $f^{++}(\mathbf{x}) \le 479 / 160$, gap $640 / 479 > 4 / 3$, refutation of Conjecture 1 | `Papers.arxiv_2606_19663.Disproof` | `dualLam0`, `dualLam1`, `dualLam2`, `dualEnvelope`, `isPairwiseIndepDualFeasible_dualLam`, `pairwiseIndepDualObj_counterexample_eq`, `pairwiseIndepExt_coverageCounterexampleFn_le`, `pairwiseIndepExt_coverageCounterexampleFn_eq`, `four_thirds_lt_pairwiseIndepCorrelationGap_counterexample`, `exists_counterexample_pairwise_indep_correlation_gap`, `not_pairwiseIndepCorrelationGapConjecture` |
 | Section 3: Table 3 dimension summary ($n = 2$, $n = 3$, open $n = 4$, $n \ge 5$) | `PaperLib.Optimization.CorrelationGap.LowDim`, `Papers.arxiv_2606_19663.Disproof` | `Optimization.pairwiseIndepCorrelationGapConjectureAt_two`, `Optimization.pairwiseIndepCorrelationGapConjectureAt_three`, `Optimization.PairwiseIndepCorrelationGapConjectureAt`, `not_pairwiseIndepCorrelationGapConjectureAt_of_five_le`, `pairwiseIndepCorrelationGap_dimension_status` |
 
+## Related formalizations
+
+- [https://github.com/iiis-lean/FinitePairwiseCoverageGap](https://github.com/iiis-lean/FinitePairwiseCoverageGap) — Independent Lean 4 formalization referencing arXiv:2606.19663.
+
 ## Verification
 
 ```bash

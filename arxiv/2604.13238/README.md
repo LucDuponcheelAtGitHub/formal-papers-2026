@@ -122,3 +122,4 @@ together with `TauCeti.NumberTheory.NumericalSemigroup.Basic`,
 ## Related formalizations
 
 - **AxiomMath/quadratic-dinv (Lean 4 formalization by Yifeng Huang, Kenny Lau, and AxiomMath)** ([https://github.com/AxiomMath/quadratic-dinv](https://github.com/AxiomMath/quadratic-dinv)) — Authors' original Lean 4 / Mathlib formalization (produced with AxiomProver, documented in Kenny Lau's appendix) accompanying arXiv:2604.13238 (2026); this Lean 4 package is an independent AI-generated formalization from the paper.
+- [https://github.com/Flaman55/NumericalSemigroups](https://github.com/Flaman55/NumericalSemigroups) — Independent Lean 4 formalization (NumericalSemigroups: Huang's quadratic form, its positivity, and its n-generator kernel windows) of arXiv:2604.13238.

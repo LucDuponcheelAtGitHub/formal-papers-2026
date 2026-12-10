@@ -72,3 +72,7 @@ All declarations live strictly in `namespace Papers.arxiv_2608_08478` and are pr
 | Proposition 9 (`prop:row-cone`) | `main.tex:432` | `nuMin_rowCone`, `kappa_rowCone`, `proposition_rowCone` |
 | Corollary 10 (`cor:infinite-family`) | `main.tex:496` | `corollary_infinite_family`, `isRectFerrersCode_codeEt`, `card_rank_codeEt_eq` |
 | Corollary 11 (`cor:every-distance`) | `main.tex:538` | `exists_counterexample_every_distance`, `exists_square_counterexample_every_distance`, `exists_minimal_counterexample_every_distance`, `exists_irreducible_counterexample_of_mfdTransport` |
+
+## Related formalizations
+
+- [https://github.com/innov8ion/counterexample-etzion](https://github.com/innov8ion/counterexample-etzion) — Independent Lean 4 formalization referencing arXiv:2608.08478.
