@@ -29,6 +29,14 @@ and use the Lean 4 `module` system:
 - Uses `IsLatinSquare`, `LatinSquare`, `LatinSquare.ofIsLatinRectangle`, `LatinSquare.add`,
   `LatinSquare.isotopicMap`, and `LatinSquare.rowEquiv` directly from
   `PaperLib.Combinatorics.LatinSquare.Basic`.
+- **Statement fidelity against the upstream literate source (`Literate-NQ-Queens-Proof.lean`):**
+  `IsCyclic` matches the row-shift convention `(L (incrIdx i 1) j).val = ((L i j).val + 1) % n`,
+  `IsIncremental` and `IsNQQueensSol` enforce the exact row, column, sum-diagonal, and
+  difference-diagonal capacity bounds `≤ q` for `1 ≤ q ≤ n`, the main existence theorems target
+  `n ≥ 4` (since `n = 1` is trivial and `n ∈ {2, 3}` have no $(n,1)$-queens solutions), and for
+  `n ∈ {4, 6}` the upstream source formally certifies `not_isCyclic_sqr4` and `not_isCyclic_sqr6`
+  while citing exhaustive search over $4!$ and $6!$ permutations for universal non-existence of
+  cyclic solutions.
 - Every proof compiles `sorry`-free with `0` warnings under standard Lean axioms.
 
 ## Building

@@ -5,7 +5,7 @@ Authors: Marc Duponcheel, Luc Duponcheel
 -/
 module
 
-public import Papers.incremental_nc_coins.DefsLemmasTheorems
+public import Papers.incremental_nc_coins.Defs
 
 import Mathlib.Data.Fintype.Card
 
@@ -28,7 +28,7 @@ variable {n : ℕ}
 private local instance decidable_forall_cell {P : Fin n × Fin n → Prop} [DecidablePred P] :
     Decidable (∀ ij : Fin n × Fin n, P ij) :=
   decidable_of_iff (∀ i : Fin n, ∀ j : Fin n, P (i, j))
-    ⟨fun h ij => h ij.1 ij.2, fun h i j => h (i, j)⟩
+    ⟨fun h (i, j) => h i j, fun h i j => h (i, j)⟩
 
 private lemma exists_cyclic_incremental_of_decide
     (cf : Fin n → ℕ)
@@ -36,14 +36,14 @@ private lemma exists_cyclic_incremental_of_decide
     (hall :
       (∀ j : Fin n, cf j < n) ∧
       (∀ j₁ j₂ : Fin n, j₁.val < j₂.val → cf j₁ ≠ cf j₂) ∧
-      (∀ ij : Fin n × Fin n, fs ij ≤ splitMod cf ij) ∧
-      (∀ ij : Fin n × Fin n, fd ij ≤ splitMod cf ij) ∧
-      (∀ ij₁ : Fin n × Fin n, ∀ j₂ : Fin n,
-        ij₁.2.val < j₂.val → j₂.val ≤ sumOf ij₁ → ∀ h : sumOf ij₁ - j₂.val < n,
-        fs ij₁ ≠ fs (⟨sumOf ij₁ - j₂.val, h⟩, j₂)) ∧
-      (∀ ij₁ : Fin n × Fin n, ∀ j₂ : Fin n,
-        ij₁.2.val < j₂.val → ∀ h : ij₁.1.val + j₂.val - ij₁.2.val < n,
-        fd ij₁ ≠ fd (⟨ij₁.1.val + j₂.val - ij₁.2.val, h⟩, j₂))) :
+      (∀ i j : Fin n, fs (i, j) ≤ splitMod cf (i, j)) ∧
+      (∀ i j : Fin n, fd (i, j) ≤ splitMod cf (i, j)) ∧
+      (∀ i₁ j₁ j₂ : Fin n,
+        j₁.val < j₂.val → j₂.val ≤ sumOf (i₁, j₁) → ∀ h : sumOf (i₁, j₁) - j₂.val < n,
+        fs (i₁, j₁) ≠ fs (⟨sumOf (i₁, j₁) - j₂.val, h⟩, j₂)) ∧
+      (∀ i₁ j₁ j₂ : Fin n,
+        j₁.val < j₂.val → ∀ h : i₁.val + j₂.val - j₁.val < n,
+        fd (i₁, j₁) ≠ fd (⟨i₁.val + j₂.val - j₁.val, h⟩, j₂))) :
     ∃ σ : Equiv.Perm (Fin n),
       IsCyclic (cyclicLatinSquare σ) ∧ IsIncremental (cyclicLatinSquare σ) := by
   rcases hall with ⟨h1, h2, h3, h4, h5, h6⟩
@@ -55,30 +55,30 @@ private lemma exists_cyclic_incremental_of_decide
     · exact absurd heq.symm (h2 j₂ j₁ hgt)
   · exact h3
   · exact h4
-  · intro ij₁ ij₂ hs hfeq
-    apply cell_ext_of_sum hs; dsimp only [sumOf] at hs
-    rcases lt_trichotomy ij₁.2.val ij₂.2.val with hlt | hval | hgt
-    · have hc2 : (⟨sumOf ij₁ - ij₂.2.val, by dsimp only [sumOf]; omega⟩, ij₂.2) = ij₂ :=
-        Prod.ext (Fin.ext (by dsimp only [sumOf]; omega)) rfl
+  · intro (i₁, j₁) (i₂, j₂) hs hfeq
+    apply cell_ext_of_sum hs; simp only [sumOf_mk] at hs
+    rcases lt_trichotomy j₁.val j₂.val with hlt | hval | hgt
+    · have hc2 : (⟨sumOf (i₁, j₁) - j₂.val, by simp only [sumOf_mk]; omega⟩, j₂) = (i₂, j₂) :=
+        Prod.ext (Fin.ext (by simp only [sumOf_mk]; omega)) rfl
       rw [← hc2] at hfeq
-      exact absurd hfeq (h5 ij₁ ij₂.2 hlt (by dsimp only [sumOf]; omega) _)
+      exact absurd hfeq (h5 i₁ j₁ j₂ hlt (by simp only [sumOf_mk]; omega) _)
     · exact hval
-    · have hc1 : (⟨sumOf ij₂ - ij₁.2.val, by dsimp only [sumOf]; omega⟩, ij₁.2) = ij₁ :=
-        Prod.ext (Fin.ext (by dsimp only [sumOf]; omega)) rfl
+    · have hc1 : (⟨sumOf (i₂, j₂) - j₁.val, by simp only [sumOf_mk]; omega⟩, j₁) = (i₁, j₁) :=
+        Prod.ext (Fin.ext (by simp only [sumOf_mk]; omega)) rfl
       rw [← hc1] at hfeq
-      exact absurd hfeq.symm (h5 ij₂ ij₁.2 hgt (by dsimp only [sumOf]; omega) _)
-  · intro ij₁ ij₂ hd hfeq
-    apply cell_ext_of_diff hd; dsimp only [diffOf] at hd
-    rcases lt_trichotomy ij₁.2.val ij₂.2.val with hlt | hval | hgt
-    · have hc2 : (⟨ij₁.1.val + ij₂.2.val - ij₁.2.val, by omega⟩, ij₂.2) = ij₂ :=
+      exact absurd hfeq.symm (h5 i₂ j₂ j₁ hgt (by simp only [sumOf_mk]; omega) _)
+  · intro (i₁, j₁) (i₂, j₂) hd hfeq
+    apply cell_ext_of_diff hd; simp only [diffOf_mk] at hd
+    rcases lt_trichotomy j₁.val j₂.val with hlt | hval | hgt
+    · have hc2 : (⟨i₁.val + j₂.val - j₁.val, by omega⟩, j₂) = (i₂, j₂) :=
         Prod.ext (Fin.ext (by dsimp only; omega)) rfl
       rw [← hc2] at hfeq
-      exact absurd hfeq (h6 ij₁ ij₂.2 hlt _)
+      exact absurd hfeq (h6 i₁ j₁ j₂ hlt _)
     · exact hval
-    · have hc1 : (⟨ij₂.1.val + ij₁.2.val - ij₂.2.val, by omega⟩, ij₁.2) = ij₁ :=
+    · have hc1 : (⟨i₂.val + j₁.val - j₂.val, by omega⟩, j₁) = (i₁, j₁) :=
         Prod.ext (Fin.ext (by dsimp only; omega)) rfl
       rw [← hc1] at hfeq
-      exact absurd hfeq.symm (h6 ij₂ ij₁.2 hgt _)
+      exact absurd hfeq.symm (h6 i₂ j₂ j₁ hgt _)
 
 /-! ### Small cyclic cases `n ∈ {8, 9, 15, 21}` -/
 
@@ -86,21 +86,23 @@ private def cf8 (j : Fin 8) : ℕ :=
   match j.val with
   | 0 => 0 | 1 => 4 | 2 => 1 | 3 => 3 | 4 => 6 | 5 => 2 | 6 => 7 | _ => 5
 
-private def cfs8 (ij : Fin 8 × Fin 8) : ℕ :=
-  match ij.2.val with
-  | 3 =>
-    if ij.1.val < 4 then ij.1.val + 1
-    else if ij.1.val = 4 then 3
-    else splitMod cf8 ij
-  | _ => splitMod cf8 ij
+private def cfs8 : Fin 8 × Fin 8 → ℕ
+  | (i, j) =>
+    match j.val with
+    | 3 =>
+      if i.val < 4 then i.val + 1
+      else if i.val = 4 then 3
+      else splitMod cf8 (i, j)
+    | _ => splitMod cf8 (i, j)
 
-private def cfd8 (ij : Fin 8 × Fin 8) : ℕ :=
-  match ij.2.val with
-  | 6 =>
-    if ij.1.val = 5 ∨ ij.1.val = 6 then ij.1.val - 5
-    else if ij.1.val = 7 then 5
-    else splitMod cf8 ij
-  | _ => splitMod cf8 ij
+private def cfd8 : Fin 8 × Fin 8 → ℕ
+  | (i, j) =>
+    match j.val with
+    | 6 =>
+      if i.val = 5 ∨ i.val = 6 then i.val - 5
+      else if i.val = 7 then 5
+      else splitMod cf8 (i, j)
+    | _ => splitMod cf8 (i, j)
 
 /-- Existence of an incremental cyclic `LatinSquare (Fin 8)`. -/
 theorem case8 :
@@ -112,17 +114,18 @@ private def cf9 (j : Fin 9) : ℕ :=
   match j.val with
   | 0 => 0 | 1 => 6 | 2 => 3 | 3 => 1 | 4 => 8 | 5 => 5 | 6 => 2 | 7 => 4 | _ => 7
 
-private def cfs9 (ij : Fin 9 × Fin 9) : ℕ :=
-  match ij.2.val with
-  | 5 =>
-    if ij.1.val < 3 then ij.1.val + 4
-    else if ij.1.val = 3 then 2
-    else splitMod cf9 ij
-  | 6 =>
-    if ij.1.val < 2 then ij.1.val
-    else if ij.1.val = 2 ∨ ij.1.val = 3 then 2 * ij.1.val - 3
-    else splitMod cf9 ij
-  | _ => splitMod cf9 ij
+private def cfs9 : Fin 9 × Fin 9 → ℕ
+  | (i, j) =>
+    match j.val with
+    | 5 =>
+      if i.val < 3 then i.val + 4
+      else if i.val = 3 then 2
+      else splitMod cf9 (i, j)
+    | 6 =>
+      if i.val < 2 then i.val
+      else if i.val = 2 ∨ i.val = 3 then 2 * i.val - 3
+      else splitMod cf9 (i, j)
+    | _ => splitMod cf9 (i, j)
 
 private def cfd9 : Fin 9 × Fin 9 → ℕ := splitMod cf9
 
@@ -140,20 +143,21 @@ private def cf15 (j : Fin 15) : ℕ :=
 
 private def cfs15 : Fin 15 × Fin 15 → ℕ := splitMod cf15
 
-private def cfd15 (ij : Fin 15 × Fin 15) : ℕ :=
-  let i := ij.1.val
-  match ij.2.val with
-  | 13 =>
-    if i = 10 then 5
-    else if 11 ≤ i ∧ i ≤ 14 then i - 8
-    else splitMod cf15 ij
-  | 14 =>
-    if i = 5 ∨ i = 6 then i - 5
-    else if 7 ≤ i ∧ i ≤ 10 then i - 6
-    else if i = 11 ∨ i = 12 ∨ i = 14 then 2
-    else if i = 13 then 1
-    else splitMod cf15 ij
-  | _ => splitMod cf15 ij
+private def cfd15 : Fin 15 × Fin 15 → ℕ
+  | (i, j) =>
+    let r := i.val
+    match j.val with
+    | 13 =>
+      if r = 10 then 5
+      else if 11 ≤ r ∧ r ≤ 14 then r - 8
+      else splitMod cf15 (i, j)
+    | 14 =>
+      if r = 5 ∨ r = 6 then r - 5
+      else if 7 ≤ r ∧ r ≤ 10 then r - 6
+      else if r = 11 ∨ r = 12 ∨ r = 14 then 2
+      else if r = 13 then 1
+      else splitMod cf15 (i, j)
+    | _ => splitMod cf15 (i, j)
 
 /-- Existence of an incremental cyclic `LatinSquare (Fin 15)`. -/
 theorem case15 :
@@ -167,33 +171,35 @@ private def cf21 (j : Fin 21) : ℕ :=
   | 7 => 7 | 8 => 4 | 9 => 1 | 10 => 14 | 11 => 17 | 12 => 10 | 13 => 16
   | 14 => 2 | 15 => 5 | 16 => 11 | 17 => 8 | 18 => 20 | 19 => 13 | _ => 19
 
-private def cfs21 (ij : Fin 21 × Fin 21) : ℕ :=
-  let i := ij.1.val
-  match ij.2.val with
-  | 7 => if i ≤ 12 then i + 6 else if i = 13 then 13 else splitMod cf21 ij
-  | 8 =>
-    if i ≤ 7 then i + 3
-    else if i ≤ 10 then i + 2
-    else if i = 11 ∨ i = 13 then i + 1
-    else if i = 12 then 9
-    else splitMod cf21 ij
-  | 9 =>
-    if i ≤ 7 then i
-    else if i = 11 then 7
-    else if i ≤ 13 then i - 2
-    else splitMod cf21 ij
-  | 14 => if i = 6 then 6 else if i ≤ 9 then i + 1 else splitMod cf21 ij
-  | _ => splitMod cf21 ij
+private def cfs21 : Fin 21 × Fin 21 → ℕ
+  | (i, j) =>
+    let r := i.val
+    match j.val with
+    | 7 => if r ≤ 12 then r + 6 else if r = 13 then 13 else splitMod cf21 (i, j)
+    | 8 =>
+      if r ≤ 7 then r + 3
+      else if r ≤ 10 then r + 2
+      else if r = 11 ∨ r = 13 then r + 1
+      else if r = 12 then 9
+      else splitMod cf21 (i, j)
+    | 9 =>
+      if r ≤ 7 then r
+      else if r = 11 then 7
+      else if r ≤ 13 then r - 2
+      else splitMod cf21 (i, j)
+    | 14 => if r = 6 then 6 else if r ≤ 9 then r + 1 else splitMod cf21 (i, j)
+    | _ => splitMod cf21 (i, j)
 
-private def cfd21 (ij : Fin 21 × Fin 21) : ℕ :=
-  let i := ij.1.val
-  match ij.2.val with
-  | 18 => if 16 ≤ i ∧ i ≤ 20 then i - 13 else splitMod cf21 ij
-  | 19 =>
-    if 14 ≤ i ∧ i ≤ 16 then i - 14
-    else if 17 ≤ i ∧ i ≤ 20 then i - 17
-    else splitMod cf21 ij
-  | _ => splitMod cf21 ij
+private def cfd21 : Fin 21 × Fin 21 → ℕ
+  | (i, j) =>
+    let r := i.val
+    match j.val with
+    | 18 => if 16 ≤ r ∧ r ≤ 20 then r - 13 else splitMod cf21 (i, j)
+    | 19 =>
+      if 14 ≤ r ∧ r ≤ 16 then r - 14
+      else if 17 ≤ r ∧ r ≤ 20 then r - 17
+      else splitMod cf21 (i, j)
+    | _ => splitMod cf21 (i, j)
 
 /-- Existence of an incremental cyclic `LatinSquare (Fin 21)`. -/
 theorem case21 :
@@ -204,11 +210,11 @@ theorem case21 :
 /-! ### Explicit non-cyclic incremental Latin squares for `n ∈ {4, 6}` -/
 
 private lemma slice_ok_of_empty {q : ℕ} {L : Fin n → Fin n → Fin n}
-    (P : Fin n × Fin n → Prop) [DecidablePred P] (hemp : ∀ ij, ¬ P ij) :
+    (P : Fin n × Fin n → Prop) [DecidablePred P] (hemp : ∀ i j, ¬ P (i, j)) :
     #(subLevelSlice q L P) ≤ q := by
   have hempty : subLevelSlice q L P = ∅ := by
-    ext ij
-    simp [subLevelSlice, hemp ij]
+    ext ⟨i, j⟩
+    simp [subLevelSlice, hemp i j]
   rw [hempty, card_empty]
   exact Nat.zero_le q
 
@@ -219,22 +225,23 @@ private lemma isIncremental_of_decide {L : Fin n → Fin n → Fin n} (hlat : Is
       (∀ q : Fin n, ∀ d : Fin (2 * n - 1),
         #(subLevelDDiag (q.val + 1) L ((d.val : ℤ) - ((n : ℤ) - 1))) ≤ q.val + 1)) :
     IsIncremental L := by
+  rcases hdiag with ⟨hsdiag, hddiag⟩
   rw [isIncremental_iff_diags_of_isLatinSquare hlat]
   intro q hq
   have hqeq : (⟨q - 1, by omega⟩ : Fin n).val + 1 = q := by dsimp; omega
   refine ⟨?_, ?_⟩
   · intro s
     by_cases hs : s < 2 * n - 1
-    · simpa only [hqeq] using hdiag.1 ⟨q - 1, by omega⟩ ⟨s, hs⟩
-    · exact slice_ok_of_empty _ (fun ij => by dsimp only [sumOf]; omega)
+    · simpa only [hqeq] using hsdiag ⟨q - 1, by omega⟩ ⟨s, hs⟩
+    · exact slice_ok_of_empty _ (fun i j => by simp only [sumOf_mk]; omega)
   · intro d
     by_cases hd : -(n : ℤ) + 1 ≤ d ∧ d ≤ (n : ℤ) - 1
     · let dNat : ℕ := (d + ((n : ℤ) - 1)).toNat
       have hdlt : dNat < 2 * n - 1 := by omega
       have hdeq : ((dNat : ℤ) - ((n : ℤ) - 1)) = d := by omega
       rw [← hdeq]
-      simpa only [hqeq] using hdiag.2 ⟨q - 1, by omega⟩ ⟨dNat, hdlt⟩
-    · exact slice_ok_of_empty _ (fun ij => by dsimp only [diffOf]; omega)
+      simpa only [hqeq] using hddiag ⟨q - 1, by omega⟩ ⟨dNat, hdlt⟩
+    · exact slice_ok_of_empty _ (fun i j => by simp only [diffOf_mk]; omega)
 
 /-- Entry lookup table for the order-`4` non-cyclic incremental Latin square. -/
 @[expose] def sqr4Val : ℕ → ℕ → ℕ

@@ -5,9 +5,10 @@ Authors: Marc Duponcheel, Luc Duponcheel
 -/
 module
 
-public import Papers.incremental_nc_coins.DefsLemmasTheorems
-public import Papers.incremental_nc_coins.Families
-public import Papers.incremental_nc_coins.SmallCases
+public import Papers.incremental_nc_coins.Defs
+
+import Papers.incremental_nc_coins.Families
+import Papers.incremental_nc_coins.SmallCases
 
 /-!
 # Main Existence Theorems for Incremental Cyclic Latin Squares and $(n,q)$-Queens
