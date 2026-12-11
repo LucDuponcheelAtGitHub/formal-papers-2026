@@ -325,8 +325,9 @@ theorem isLogConcaveMeasure_map_affine_of_toLp {m : ℕ} {μ : Measure (Fin m �
     (hμ : MeasureTheory.IsLogConcaveMeasure (μ.map (toLpEquiv m)))
     {w : Fin m → ℝ} (hw : w ≠ 0) (c : ℝ) : MeasureTheory.IsLogConcaveMeasure
       (μ.map (fun y : Fin m → ℝ ↦ (∑ k : Fin m, w k * y k) + c)) := by
-  have htrans := IsLogConcaveMeasure.map_add_const (hμ.map_inner (θ := toLpEquiv m w)
-    fun h0 ↦ hw <| funext fun k ↦ by simpa using congrArg (fun z ↦ z k) h0) c
+  have htrans := IsLogConcaveMeasure.map_add_const
+    (PaperLib.MeasureTheory.IsLogConcaveMeasure.map_inner hμ (θ := toLpEquiv m w)
+      fun h0 ↦ hw <| funext fun k ↦ by simpa using congrArg (fun z ↦ z k) h0) c
   rwa [Measure.map_map (by fun_prop) (by fun_prop),
     Measure.map_map (by fun_prop) (toLpEquiv m).measurable,
     show ((fun t ↦ t + c) ∘ fun x ↦ ⟪x, toLpEquiv m w⟫) ∘ toLpEquiv m =

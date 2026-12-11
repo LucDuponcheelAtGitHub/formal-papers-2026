@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "openai-math-332-metric-markov-cotype"
+  description: "Lean 4 formalization of \"Metric Markov Cotype Two of $\\ell_1$\" by OpenAI (October 5, 2026; https://github.com/openai/math commit 231fff3d8465; Apache-2.0)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Metric Markov Cotype Two of $\\ell_1$"
+    authors:
+      - "OpenAI"
+    id: "openai-math-332-metric-markov-cotype"
+    type: "other"
+    relationship: "formalizes"
+    license: "Apache-2.0"
+    license_url: "https://www.apache.org/licenses/LICENSE-2.0"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://github.com/openai/math/tree/231fff3d8465/preprints/Metric-Markov-Cotype-Two-of-l1-October-5-2026"
+    source_category: "other"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+review:
+  status: "agent-reviewed"
