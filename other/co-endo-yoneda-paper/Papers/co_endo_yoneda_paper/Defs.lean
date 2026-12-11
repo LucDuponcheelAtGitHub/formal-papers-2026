@@ -199,32 +199,38 @@ providing a direct bridge to `PaperLib.CategoryTheory.Monad.Idempotent.Basic`. -
     app := fun Z => TypeCat.ofHom (fun (mmz : M (M Z)) => (Bind.bind (m := M) mmz id : M Z))
     naturality := fun X Y f => by
       ext (mmz : M (M X))
-      change ((fun mz => f <$> mz) <$> mmz) >>= id = f <$> (mmz >>= id)
+      simp only [catMonadFunctor, Functor.comp_map, TypeCat.Fun.toFun_apply,
+        types_comp_apply, TypeCat.ofHom_apply]
       rw [← bind_pure_comp, bind_assoc, ← bind_pure_comp, bind_assoc]
       congr 1
       funext mz
-      rw [pure_bind, id_eq, ← bind_pure_comp]
-      rfl
+      rw [pure_bind, id_eq]
+      simp only [TypeCat.ofHom_apply, ← bind_pure_comp, id_eq]
   }
   assoc Z := by
     ext (mmmz : M (M (M Z)))
-    change ((fun mmz : M (M Z) => mmz >>= id) <$> mmmz) >>= id = (mmmz >>= id) >>= id
+    simp only [catMonadFunctor, TypeCat.Fun.toFun_apply,
+      types_comp_apply, TypeCat.ofHom_apply]
     rw [← bind_pure_comp, bind_assoc, bind_assoc]
     congr 1
     funext mmz
     rw [pure_bind, id_eq]
-    rfl
+    simp only [TypeCat.ofHom_apply, id_eq]
   left_unit Z := by
     ext (mz : M Z)
-    change (pure mz : M (M Z)) >>= id = mz
+    simp only [catMonadFunctor, TypeCat.Fun.toFun_apply, types_comp_apply,
+      types_id_apply, TypeCat.ofHom_apply]
     rw [pure_bind, id_eq]
   right_unit Z := by
+    dsimp only [catMonadFunctor]
     ext (mz : M Z)
-    change (pure <$> mz : M (M Z)) >>= id = mz
+    simp only [TypeCat.Fun.toFun_apply, types_comp_apply,
+      types_id_apply, TypeCat.ofHom_apply]
     rw [← bind_pure_comp, bind_assoc]
     have h : (fun z : Z => (pure (pure z : M Z) : M (M Z)) >>= id) = (pure : Z → M Z) := by
       funext z
       rw [pure_bind, id_eq]
+    simp only [TypeCat.ofHom_apply]
     rw [h, bind_pure]
 
 /-!
@@ -261,8 +267,9 @@ instance instLawfulMonadRead (R : Type u) : LawfulMonad (Read R) :=
 instance instMonadWrite (W : Type u) [Monoid W] : Monad (Write W) where
   pure z := (z, 1)
   bind mz z_to_wy :=
-    let (y, w) := z_to_wy mz.1
-    (y, mz.2 * w)
+    let (z, w₁) := mz
+    let (y, w₂) := z_to_wy z
+    (y, w₁ * w₂)
 
 /-- The `State S` monad `S → Z × S`. -/
 @[expose] def State (S Z : Type u) : Type u := S → Z × S

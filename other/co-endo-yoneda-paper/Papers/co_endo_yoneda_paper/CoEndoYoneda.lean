@@ -48,9 +48,8 @@ theorem ffHom_eq {Z Y : Type u} (f : Z → Y) :
 /-- `ffHom` preserves the identity function. -/
 @[simp]
 theorem ffHom_id (Z : Type u) :
-    ffHom FF (fun z : Z => z) = 𝟙 (FF.obj Z) := by
-  change FF.map (𝟙 Z) = 𝟙 (FF.obj Z)
-  exact FF.map_id Z
+    ffHom FF (fun z : Z => z) = 𝟙 (FF.obj Z) :=
+  FF.map_id Z
 
 /-- `ffHom` preserves composition of functions. -/
 @[simp]
@@ -142,10 +141,9 @@ theorem fz_to_τz_commute {EF : C ⥤ C} {Z Y X : C}
         (fun fft2gefy => fft2gefy ≫ (compGEF FF EF).map y2x)]
   rw [Category.assoc]
   have h_mu_nat := (FunctionalCategory.μ (C := C) (FF := FF)).naturality (EF.map y2x)
-  change ffHom FF (fzToGlobal FF fz Y) ≫
-      ((G FF ⋙ G FF).map (EF.map y2x) ≫ FunctionalCategory.μ.app (EF.obj X)) = _
+  rw [← G_map_eq FF ((compGEF FF EF).map y2x)]
+  dsimp only [compGEF, G, CYEF, Functor.comp_map] at h_mu_nat ⊢
   rw [h_mu_nat, ← Category.assoc]
-  rfl
 
 /-- Backward reconstruction map
 `fzToτz : (compCYFGEF FF EF).obj Z → (CYEF FF Z ⟶ compGEF FF EF)`. -/
@@ -219,12 +217,10 @@ theorem from_to_proof' {EF : C ⥤ C} {Z : C}
   rw [h_G_map]
   have h_nat := (BasicFunctionalCategory.η (C := C) (FF := FF)).naturality (τz.app Y)
   dsimp only [Functor.id_map] at h_nat
-  change ((BasicFunctionalCategory.η (C := C) (FF := FF)).app ((CYEF FF Z).obj Y) ≫
-      (G FF).map (τz.app Y)) ≫ FunctionalCategory.μ.app (EF.obj Y) = τz.app Y
+  dsimp only [CYEF, compGEF, Functor.comp_obj] at h_nat ⊢
   rw [← h_nat, Category.assoc]
   have h_id_l := FunctionalCategory.id_left (C := C) (FF := FF) (EF.obj Y)
-  change τz.app Y ≫ ((BasicFunctionalCategory.η (C := C) (FF := FF)).app ((G FF).obj (EF.obj Y)) ≫
-      FunctionalCategory.μ.app (EF.obj Y)) = τz.app Y
+  dsimp only [G, CYEF, Functor.comp_obj] at h_id_l
   rw [h_id_l]
   exact Category.comp_id (τz.app Y)
 

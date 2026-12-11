@@ -53,7 +53,7 @@ theorem list_not_pure : ¬ IsPure (ListM : Type u → Type u) := by
   have h_rhs :
       (pure xs : ListM (ListM T)) = ([[ttStar, ttStar]] : ListM (ListM T)) := rfl
   rw [h_lhs, h_rhs] at h1
-  have h2 := (List.cons.inj h1).2
+  obtain ⟨_, h2⟩ := List.cons.inj h1
   nomatch h2
 
 /-- **Theorem 5.1(3):** Environment reading (`Read R`) is pure only if `R` is a subsingleton. -/

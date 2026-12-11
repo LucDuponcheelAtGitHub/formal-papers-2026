@@ -6,16 +6,14 @@ Authors: Luc Duponcheel
 module
 
 public import Papers.co_endo_yoneda_paper.Defs
-public import Papers.co_endo_yoneda_paper.CoEndoYoneda
-public import Papers.co_endo_yoneda_paper.Purity
-public import Papers.co_endo_yoneda_paper.Examples
+
+import Papers.co_endo_yoneda_paper.Purity
 
 /-!
 # Main Entry Point: CoEndoYoneda and Pointfree Computational Purity
 
-Re-exports all definitions, theorems, `PaperLib` bridges, effect classifications, and the strict
-separation theorem for *A CoEndoYoneda Lemma and its Relationship to a Pointfree Categorical
-Characterization of Purity*.
+Indexes the headline results and provides the unconditional Kleisli non-vacuity witness for
+*A CoEndoYoneda Lemma and its Relationship to a Pointfree Categorical Characterization of Purity*.
 
 ## Headline Results
 
