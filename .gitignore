@@ -3,6 +3,7 @@
 /build/
 /.source/
 /source/
+/.howto/
 *.olean
 *.olean.*
 *.ilean

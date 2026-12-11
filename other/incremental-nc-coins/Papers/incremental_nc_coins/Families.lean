@@ -5,7 +5,7 @@ Authors: Marc Duponcheel, Luc Duponcheel
 -/
 module
 
-import Papers.incremental_nc_coins.Defs
+public import Papers.incremental_nc_coins.Defs
 
 /-!
 # Infinite Families of Incremental Cyclic Latin Squares ($F_1$–$F_4$)
