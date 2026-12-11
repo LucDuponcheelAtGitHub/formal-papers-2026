@@ -28,7 +28,7 @@ variable {n : ℕ}
 /-! ### Family $F_1$: `n % 6 = 1 ∨ n % 6 = 5` -/
 
 /-- Column function for Family $F_1$, computing `(-2 * j) % n`. -/
-def cif1 (j : Fin n) : ℕ :=
+private def cif1 (j : Fin n) : ℕ :=
   if j.val = 0 then 0
   else if 2 * j.val < n then n - 2 * j.val
   else 2 * n - 2 * j.val
@@ -66,7 +66,7 @@ theorem case_fam1 (hmod : n % 6 = 1 ∨ n % 6 = 5) :
 /-! ### Family $F_2$: `n % 6 = 2 ∨ n % 6 = 4`, `n ≥ 10` -/
 
 /-- Column function for Family $F_2$. -/
-def cif2 (j : Fin n) : ℕ :=
+private def cif2 (j : Fin n) : ℕ :=
   let m := n / 2
   if j.val < m then
     if 2 * j.val + m + 1 < n then 2 * j.val + m + 1
@@ -76,13 +76,13 @@ def cif2 (j : Fin n) : ℕ :=
     else 2 * (j.val - m) + m + 4 - n
 
 /-- Sum-diagonal majorant for Family $F_2$. -/
-def sifs2 : Fin n × Fin n → ℕ
+private def sifs2 : Fin n × Fin n → ℕ
   | (i, j) =>
     if i.val < 3 ∧ j.val ≥ n - 3 then j.val - (n - 3)
     else splitMod cif2 (i, j)
 
 /-- Difference-diagonal majorant for Family $F_2$. -/
-def sifd2 : Fin n × Fin n → ℕ
+private def sifd2 : Fin n × Fin n → ℕ
   | (i, j) =>
     if i.val = n - 1 ∧ j.val = n - 1 then 1
     else splitMod cif2 (i, j)
@@ -199,7 +199,7 @@ theorem case_fam2 (hmod : n % 6 = 2 ∨ n % 6 = 4) (hge : n ≥ 10) :
 /-! ### Family $F_3$: `n % 6 = 3`, `n ≥ 27` -/
 
 /-- Column function for Family $F_3$. -/
-def cif3 (j : Fin n) : ℕ :=
+private def cif3 (j : Fin n) : ℕ :=
   let k := n / 3
   if j.val < k then
     if 3 * j.val + 2 * k < n then 3 * j.val + 2 * k
@@ -212,7 +212,7 @@ def cif3 (j : Fin n) : ℕ :=
     else 3 * (j.val - 2 * k) + 2 * k + 8 - n
 
 /-- Sum-diagonal majorant for Family $F_3$. -/
-def sifs3 : Fin n × Fin n → ℕ
+private def sifs3 : Fin n × Fin n → ℕ
   | (i, j) =>
     let l := splitMod cif3 (i, j)
     let k := n / 3
@@ -221,7 +221,7 @@ def sifs3 : Fin n × Fin n → ℕ
     else l
 
 /-- Difference-diagonal majorant for Family $F_3$. -/
-def sifd3 : Fin n × Fin n → ℕ
+private def sifd3 : Fin n × Fin n → ℕ
   | (i, j) =>
     let l := splitMod cif3 (i, j)
     let k := n / 3
@@ -416,7 +416,7 @@ theorem case_fam3 (hmod : n % 6 = 3) (hge : n ≥ 27) :
 /-! ### Family $F_4$: `n % 6 = 0`, `n ≥ 12` -/
 
 /-- Column function for Family $F_4$. -/
-def cif4 (j : Fin n) : ℕ :=
+private def cif4 (j : Fin n) : ℕ :=
   let m := n / 2
   if j.val = 0 then n - 2
   else if j.val < m - 2 then 2 * j.val + 2
@@ -425,7 +425,7 @@ def cif4 (j : Fin n) : ℕ :=
   else 2
 
 /-- Sum-diagonal majorant for Family $F_4$. -/
-def sifs4 : Fin n × Fin n → ℕ
+private def sifs4 : Fin n × Fin n → ℕ
   | (i, j) =>
     if j.val = n / 2 - 1 ∧ i.val < n - 1 then splitMod cif4 (i, j) - 1
     else if j.val = n - 5 ∧ i.val + j.val < n then splitMod cif4 (i, j) - (n / 2 - 2)
@@ -433,7 +433,7 @@ def sifs4 : Fin n × Fin n → ℕ
     else splitMod cif4 (i, j)
 
 /-- Difference-diagonal majorant for Family $F_4$. -/
-def sifd4 : Fin n × Fin n → ℕ
+private def sifd4 : Fin n × Fin n → ℕ
   | (i, j) =>
     let l := splitMod cif4 (i, j)
     let m := n / 2

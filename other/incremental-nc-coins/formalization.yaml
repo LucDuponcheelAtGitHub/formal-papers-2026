@@ -18,8 +18,9 @@ version: "v0.4"
 project:
   name: "incremental-nc-coins"
   description: >-
-    Formalization of incremental cyclic Latin squares representing non-empty
-    (n, q)-queens solutions for all 1 <= q <= n and n >= 4, built on top of
+    Formalization of incremental Latin squares representing non-empty
+    (n, q)-queens solutions for all 1 <= q <= n and n >= 4 (cyclic for all
+    n >= 4 with n != 4, 6 and non-cyclic for n in {4, 6}), built on top of
     PaperLib.Combinatorics.LatinSquare.Basic.
   authors:
     - "Marc Duponcheel"
